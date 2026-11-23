@@ -9,6 +9,8 @@ using UnityEngine;
 //   - viscous drag along its face (skin friction, ITTC 1957 from the Reynolds number along the hull),
 //   - pressure drag against its face as it moves through the water (and suction behind it): Kerner's C_PD1, C_PD2,
 //     f_P and C_SD1, C_SD2, f_S, scaled so a face square-on feels about a flat plate's push and a fine one very little,
+//   - eddies off it as the hull turns (B284): the part of the piece's motion square to its face that comes from the turning
+//     alone, v_r, pushed against as rho A eddy |v_r| v_r, so a hull's rolling dies in the water and not by a fixed damping,
 //   - slamming: a face that goes under fast (a hull coming down off a crest) is stopped hard, the harder the faster
 //     its wetted area grows, up to the push that stops its share of the boat in one step, never past slamMost weights,
 //   - and along its length the wave-making drag, climbing steeply near the hull speed (a Froude number of 0.4).
@@ -26,6 +28,7 @@ public sealed class HullWater
     public float suctionLinear = 100f;
     public float suctionQuadratic = 200f;
     public float suctionFalloff = 2f;
+    public float eddy = 0.5f;
     public float slamAt = 160f;
     public float slamPower = 2f;
     public float slamMost = 8f;
@@ -170,7 +173,16 @@ public sealed class HullWater
             Vector3 force = Vector3.zero;
             Vector3 arm = at - centre;
 
-            Vector3 v = body.GetPointVelocity(at) - p.water;
+            Vector3 pointVelocity = body.GetPointVelocity(at);
+            if (eddy > 0f)
+            {
+                float vr = Vector3.Dot(pointVelocity - body.Velocity, n);
+                Vector3 swirl = -WaterDensity * eddy * area * Mathf.Abs(vr) * vr * n;
+                force += swirl;
+                TorqueByKind[2] += Vector3.Cross(arm, swirl);
+            }
+
+            Vector3 v = pointVelocity - p.water;
             float vm = v.magnitude;
             if (vm > 1e-4f)
             {
