@@ -20,3 +20,7 @@ R10 took the boats' reaches to the player to 0 and the land's from 17 to 10: `Ca
 ## Not in this task
 
 - The player reaching the network.
+
+## The curator's ruling (2026-11-23)
+
+The land's half is merged (983a3600). The save does not reach the sky: the save keeps the pace settings as a plain record of its own low in the map, and the sky reads it. No new reach.

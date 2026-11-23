@@ -22,3 +22,7 @@ D22: a module's own place to stand. A task in the sea should be able to see and 
 ## Not in this task
 
 - Taking the main scene's checks out of a batch.
+
+## The curator's ruling (2026-11-23)
+
+Split as the Mac proposed, built in this order as far as a batch reaches, each step merged when it proves itself: scenes laid out from their own list of parts; the build starts in a scene named on the command line; `views.mjs` and `bench.mjs` take `--scene` with kept views and lines; `layers.mjs` and `modules.mjs` name the scenes. The sea and sky alone and an island alone; the ship's scene left out until the ship's plan merges.

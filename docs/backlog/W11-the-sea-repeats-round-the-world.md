@@ -21,3 +21,7 @@ W02 found the crossing of the seam seamless to ride (0.001 m), but the sea diffe
 ## Not in this task
 
 - Moving positions across the seam (W12), two players across it (W13).
+
+## The curator's ruling (2026-11-23)
+
+Neither rounding each swell to a whole count (a turning swell jumps: 0.86 rad against 0.02) nor blending counts everywhere. The sea is left as it is over the whole world but in a band at the seam (say 20 km either side, a number): there the sea is the sea at x and the sea at x less the width, faded from one to the other across the band, worked out twice only inside the band. At the seam's two edges the two agree to the bit. Say how much lower the swell stands in the middle of the band (two swells out of step fade to about 0.7), and whether a boat crossing would see it; the frame rate inside the band against outside. `TheCrestsNeverJump` stays as it is.

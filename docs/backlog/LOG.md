@@ -10596,3 +10596,8 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
   one of the home island alone; the ship's left until its plan is merged, as the curator said); the build holding
   those scenes and the game starting in one by name; `views.mjs --scene` and `bench.mjs --scene` with each scene's
   kept views and line; `layers.mjs` and `modules.mjs` naming them.
+
+## The Mac's batch 9, the curator's ruling (2026-11-23)
+- B276 and B275 accepted, with what a player now sees: in a session the day moves 0.5 to 1.5 s after the gong; a boat over 250 m off flies its pennant in its own wind. `tools/modules-known.txt` made again, 136 down to 131.
+- R16: the save keeps the pace settings as a plain record the sky reads; no reach from the save to the sky. W11: a fade in a band at the seam, not swells rounded to whole counts. R06: split as the Mac proposed. The Mac gets its own frame-rate lines (T68).
+
