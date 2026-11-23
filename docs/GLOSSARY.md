@@ -295,6 +295,16 @@ and the sailing word follows once in brackets.
 **Module**
 : One system of the game that can be changed and checked alone (D22): its folder, its face to the others, its plan in the core, its own small scene and checks. `tools/modules.txt` is the map.
 
+**Reach across the map**
+: A place where a file of one module uses what the module map does not let it use (R01, D22): a type, a shader global
+  or an include of a module above it. `node tools/modules.mjs` lists them; the lint fails a new one, and the old ones
+  (`tools/modules-known.txt`) may only fall. Not the drawing distances of `Reach.cs`.
+
+**The islands' plan** (the `landplan` module)
+: Where the islands, their paths, rocks, trees and plants are, as plain sums of the seed (`IslandPlan`, `HillPath`,
+  `IslandRocks`, `ForestTrees`, `BeachPlants`, `InlandPlants`): the land's face, which the sea, the sky, the far
+  field and the shapes may read without leaning on the islands as raised.
+
 **Rope ladder** (ratlines)
 : The ladders of rope from the ship's rails up each mast (D21), climbed hand over hand.
 
