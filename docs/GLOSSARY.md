@@ -365,6 +365,10 @@ and the sailing word follows once in brackets.
 : One of the five cities of the world (D27): a great site only they have, a port with its quarters, spread one to
   each fifth of the world and joined by **sea lanes**.
 
+**Sight**, **vantage**, **approach** and **tell**
+: A sight is a thing worth seeing; a vantage, the place it is seen from; the approach, how it is reached (a trail, a
+  track, or wild); the tell, the sign that gives it away from further than it is seen (D34).
+
 **Gorge**, **falls**, **rope bridge** and **rim walk**
 : A gorge is a river cut deep below its falls (D33); a rope bridge spans it rim to rim, and from its middle the
   falls' lip is above you and the river twice as far below; the rim walk is the trail along the gorge's edge to the

@@ -510,3 +510,191 @@ row, from above (trail cream, bridge brown, falls white, your eye on the bridge 
 rim orange); on the right, the gorge cut along the river with the two lines of sight from the bridge:
 
 ![Three gorges](gameplay-loop-2026-11-23/gorge.png)
+
+## 16. Views: sights, the places to see them from, and the ways to reach them (added 2026-11-23, D34 proposed)
+
+The user: the bridge is one example. Make more views that inspire, themed by biome (and strange on the strange
+islands); not every one on a trail; some found in the jungle, often seen first from far off; and views that show you
+something else: you cross the bridge and look down on a cave, you reach the summit and see a canyon in the distance.
+
+### The model: a sight, a vantage, an approach, a tell
+
+- **A sight** is a thing worth seeing: a falls, a sea arch, a crater lake, a glowing river. Most are minor sites
+  (their kind is `Wonder`); the biggest are majors (the gorge). Each says what ground it needs, how big it is, from
+  how far it can be seen, and *when* it shows (always; at dusk, at night, at low water, at noon, at a set hour, with
+  the wind from one quarter: all from the clock, the tide and the weather, never a roll: D2).
+- **A vantage** is a place to see from: a summit, a rim, a bridge, a ledge, a headland, a climbed tree, a built tower,
+  a cave's mouth looking out, or the deck. The maker finds it by line of sight over the island's ground (as the
+  bridge's falls are found today): the sight in view, big enough in the eye to matter (a few degrees at least), and
+  framed (in front of you as you arrive).
+- **An approach** is how a crew gets there: a **trail** (made, worn, maybe marked), a **track** (faint: a goat path,
+  a stream bed, a ridge you follow), or **wild** (no way at all: you push through the forest toward it).
+- **A tell** is what gives a sight away from further than you can see it: the falls' roar, a mist plume over the
+  trees, birds wheeling, steam, a glow at night, a smell, a drum-boom in a swell. A tell is how a wild sight is found
+  fairly (D2: every hidden thing has a sign the player can learn to read).
+
+### The rules that make discovery
+
+1. **The island's lure has a trail;** the other sights are about a third trails, a third tracks, a third wild.
+2. **Nothing is found by luck alone:** every wild sight is seen from a vantage a crew can reach, from the sea, or
+   has a tell that reaches a trail or a beach.
+3. **Every vantage shows something you can't reach yet:** the bridge looks down on a cave mouth in the gorge's wall
+   with no way to it; the summit shows a canyon on the next island. A view is a promise.
+4. **Hide, then show:** a trail's last stretch keeps its sight out of view (the forest, a ridge, a bend) until the
+   vantage, and then the whole thing at once. The maker checks it: the sight unseen from the trail until its last
+   30 m or so, then in full view.
+5. **Views chain across the sea:** what a summit sees on other islands goes on the chart as a mark (seen, not
+   visited), which is a reason to sail there (charting, section 5).
+6. **The views are fixed by the seed:** the same world shows the same falls from the same rock at the same hour.
+
+How it pays: a sight seen goes in the journal; looking from a vantage charts what it sees (D7: *look* is already an
+action, so no new button); asks can name a view (a painter wants to hear of the glowing river; a mapmaker pays for
+bearings taken from the summit cairn).
+
+### Sights, biome by biome
+
+Each line: the sight, from where you see it, and its tell. The strange islands get stranger ones.
+
+**Palm isle** (ordinary)
+- A sea arch at the island's point, the surf through it; from the headland, or from the boat through it.
+- The lagoon from the ridge: the reef's rings of colour, white surf, turquoise, deep blue; from the summit.
+- A wreck under clear water, seen whole from the cliff above it; the tell is its mast just out at low water.
+- The green flash at sunset from the west point (dusk, clear sky).
+
+**Green downs** (ordinary)
+- A giant figure cut in the chalk, whole only from the sea or the facing hill (already a minor site).
+- A sunken lane: a path worn deep, the trees meeting overhead, that opens all at once on a chalk cliff.
+- A ring fort's banks from the beacon hill, the fields' patchwork round it.
+- A lone tree on the skyline: the island's mark from the sea.
+
+**Cloud jungle**
+- The gorge, the falls and the rope bridge (D33).
+- From the bridge, a cave mouth in the gorge's wall with no way down (wild; rule 3).
+- A stair of falls: pool after pool down a slope; the tell is the roar.
+- A temple swallowed by a fig tree, seen from above out of the canopy (from a climbed tree).
+- Above the clouds at dawn: from the summit the forest is under a white sea and only other peaks stand out.
+- A sinkhole with light falling into it at noon; the tell is the birds coming out at dusk.
+
+**Thorn scrub**
+- The one spring: a green dot in the red, from the ridge; the tell is goats and birds going there.
+- A dry falls: a cliff a waterfall left long ago, its pool now sand.
+- Wind-carved pillars at dusk, their shadows long.
+- A stone window: a hole in the ridge that frames the sea.
+
+**Mangrove maze**
+- A hidden lagoon at the end of a channel that opens only at high water (a set hour).
+- From the one tall tree, the whole maze as a map (a vantage that charts).
+- A tree full of herons, white against the green; the tell is their noise.
+- Trees that blink together at night (fireflies).
+
+**Pine fells**
+- A tarn that mirrors the peak, on a still morning.
+- A knife-edge ridge walk with a drop on both sides.
+- A fire lookout tower over the forest (a built vantage).
+- A fjord seen from its rim, the sea far below.
+
+**Wind moor**
+- A stone avenue that lines up with the midsummer sunset (a set day and hour).
+- A tor with a rocking stone at its top.
+- A sunken causeway through the bog, seen when the water is low.
+- A sea stack of puffins, from the cliff edge; the tell is the birds over the water.
+
+**Ice-bound skerry**
+- The ice wall at the world's edge, from the summit.
+- A blue ice cave.
+- A glacier front that calves at set times; the tell is a thunder crack heard at sea.
+- A ship frozen in the ice; the aurora at night.
+
+**Smoking cone**
+- The crater from its rim: steam, yellow sulphur, a glowing floor at night.
+- A crater lake of milky turquoise.
+- A lava tube's mouth, its roof fallen in to make skylights.
+- The plume: seen from three crossings away (the tell that is a sight).
+
+**Organ pipes**
+- Hexagon columns stepping down into the sea like a stair.
+- A sea cave of columns that booms in the swell; heard before seen.
+- A falls over a column cliff.
+- A column stair up to the summit.
+
+**Singing bamboo**
+- A bamboo tunnel that opens on a cliff over the sea.
+- A grove that sounds a chord when the wind is from one quarter.
+- A moon-viewing platform over a still pond (night).
+
+**Mushroom wood**
+- A ring of caps seen from a high cap.
+- Spore clouds drifting at dawn, lit gold.
+- A fallen cap that bridges a ravine (a natural bridge).
+- A hollow stem you climb up inside to a lookout.
+
+**Salt pans**
+- The pink lake from the crystal ridge.
+- A mirror flat after rain or at high water: the sky below you.
+- Salt pillars, white figures on the flat.
+- A salt cave of crystal.
+
+**Whalefall**
+- An avenue of rib arches.
+- A skull with a cave inside it: you look out of its eye socket.
+- A spine ridge walk to the head.
+- A blowhole that sounds like a whale.
+
+**Glass dunes**
+- A glass tree made by lightning (a minor site already).
+- A lens dune that focuses the noon sun to one bright point.
+- A mirror valley: the sky below you.
+- The dunes at sunset glowing green; dunes that sing when you slide down them.
+
+**Lodestone red**
+- A boulder held in the air by the lodestone.
+- Iron spires that draw lightning in a storm (a view and a warning).
+- A red canyon whose stream runs rust.
+- A ring of needle stones all pointing at the island's heart.
+
+**Risen reef**
+- The blue hole from the cliff: a dark circle in white water.
+- A row of blowholes firing one after another.
+- Fossil coral arches; a giant clam's fossil shell as an amphitheatre.
+
+**Geode isle**
+- Inside the geode: crystal all round, and at noon light through the crack.
+- The crack itself as a canyon to walk through.
+- Crystal spires on the rim.
+
+**Sleeping giant** (as strange as it gets)
+- Its eye opens at a set hour.
+- Its breath: vents that steam in time, and the island rises and falls a little.
+- From its shoulder, its hand on the sea floor under clear water.
+- The spine walk to the head.
+
+**Ash garden**
+- Warm terraced pools stepping down a slope.
+- The flower slopes in bands of colour from the ridge.
+- A geyser on a clock: it goes up at a known interval (the perfect D2 sight: learn it, time your arrival).
+
+**Lantern moss**
+- A river that glows at night, seen from the ridge.
+- A cave whose ceiling is a sky of glow-worms.
+- The glowing ring on the summit: a seamark from the sea.
+- A falls that runs upward (the strangest islands only).
+
+**Bird mountain**
+- The evening return: the sky goes dark with birds at dusk.
+- A cliff of nests in tiers, from a ledge.
+- A spire stack, and the white summit.
+
+**Anywhere strange** (strangeness over 0.7): a hole straight through the island with waves seen far below it; a stair
+up to nothing; a stone hand out of the hill; a second, upside-down island reflected in a lake that is not there.
+
+### How it goes into the maker (no Unity)
+
+- **V1: views from the ground as it is.** `SightType` entries beside `SiteTypes` (each a Wonder site with `seenKm`,
+  `when`, `tell` and the vantage kinds it suits); `Views.Plan(shape, sites)` finds each sight's vantage by line of
+  sight (`Gorge.Sees` generalised), picks the approach by the rules above, lays trails and tracks with `WayFinder`,
+  and checks hide-then-show and "every vantage shows something you can't reach"; `ViewsTests` hold the rules; the
+  island tool draws each island's sights and vantages with their sight lines, and the chart's card lists them.
+- **V2: sights that shape the ground:** the arch, the sinkhole, the crater, the stair of falls, the terraced pools, the
+  stone window, as earthworks.
+- **V3: the tells and the timed sights** as data for the game (where the sound, the plume or the glow is, and when).
+- **V4, in Unity:** drawing them (I01's raising steps, props and effects).

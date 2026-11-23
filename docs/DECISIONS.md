@@ -35,3 +35,4 @@
 | D31 | [The sea has seascapes: open ocean, scattered seas and archipelagos](adr/0031-the-sea-has-seascapes.md) | Accepted |
 | D32 | [Where the ship can lie, and how the canoe and the ship are earned](adr/0032-where-the-ship-can-lie-and-how-the-boats-are-earned.md) | Accepted |
 | D33 | [Rivers cut gorges, trails lead to views, and rope bridges cross them](adr/0033-trails-lead-to-views.md) | Proposed |
+| D34 | [Views: sights, the places to see them from, the ways to reach them, and their tells](adr/0034-views-sights-vantages-and-tells.md) | Proposed |
