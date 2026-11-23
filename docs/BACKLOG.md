@@ -69,11 +69,11 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 |---|---|---|---|---|---|---|---|
 | F01 | A new game's world bends as one of 2,000 km radius: the horizon 2.8 km from the deck (the user) | S | done | builder (pc) | T53 |  | `docs/backlog/F01-a-new-world-is-2000-km-round.md` |
 | F03 | The horizon's dip worked out in one place (the audit) | S | done | builder (pc) |  |  | `docs/backlog/F03-one-horizon-dip.md` |
-| F02 | One function gives the far haze's colour for any direction: the far field's owner (the audit) | M | ready | builder (pc) | T54 |  | `docs/backlog/F02-far-haze-by-direction.md` |
-| F04 | Under the horizon the sky draws the far haze, not a dark fill (the audit) | S | ready | builder (pc) | F02, F03 |  | `docs/backlog/F04-the-sky-fills-under-the-horizon-with-haze.md` |
-| F05 | The sea is bent by the world's shape and reaches the true horizon, to 500 m up (the user) | M | ready | builder (pc) | F03, T54 |  | `docs/backlog/F05-the-sea-is-bent-by-the-worlds-shape.md` |
-| F06 | The far sea takes its colour from the world, not the screen: the horizon copy removed (the user) | M | ready | builder (pc) | F02, F04, F05 |  | `docs/backlog/F06-the-far-sea-is-hazed-by-its-own-distance.md` |
-| F10 | Check: the black gaps in the waves (B192) and the muddy horizon (B239) are gone | S | ready | builder (pc) | F06 |  | `docs/backlog/F10-the-black-gaps-and-the-mud-are-gone.md` |
+| F02 | One function gives the far haze's colour for any direction: the far field's owner (the audit) | M | done | builder (pc) | T54 |  | `docs/backlog/F02-far-haze-by-direction.md` |
+| F04 | Under the horizon the sky draws the far haze, not a dark fill (the audit) | S | blocked | builder (pc) | F02, F03 |  | `docs/backlog/F04-the-sky-fills-under-the-horizon-with-haze.md` |
+| F05 | The sea is bent by the world's shape and reaches the true horizon, to 500 m up (the user) | M | done | builder (pc) | F03, T54 |  | `docs/backlog/F05-the-sea-is-bent-by-the-worlds-shape.md` |
+| F06 | The far sea takes its colour from the world, not the screen: the horizon copy removed (the user) | M | blocked | builder (pc) | F02, F04, F05 |  | `docs/backlog/F06-the-far-sea-is-hazed-by-its-own-distance.md` |
+| F10 | Check: the black gaps in the waves (B192) and the muddy horizon (B239) are gone | S | done | builder (pc) | F06 |  | `docs/backlog/F10-the-black-gaps-and-the-mud-are-gone.md` |
 | F07 | The far sea's drawing sits apart from the near sea's, each testable alone (the audit) | M | ready | builder (pc) | F06 |  | `docs/backlog/F07-the-far-sea-in-its-own-file.md` |
 | F08 | Boats, players, palms and sails take the same air as the land and sea: one fog law (the audit) | M | ready | builder (pc) | F02 |  | `docs/backlog/F08-one-fog-law-for-near-things.md` |
 | F09 | Far whitecaps only where a wave is drawn (the user, 0.0.8) | S | ready | builder (pc) | F07 |  | `docs/backlog/F09-far-whitecaps-where-a-wave-is.md` |

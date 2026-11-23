@@ -388,6 +388,14 @@ Since the last handoff:
   rules as guards** (T54: `horizon-black`, `-flat`, `-haze`, `-near`): the views flown at 250 and 500 m fail, the
   under-sea ones at 3 and 10 m fail, and a player across the horizon fails the near rule (B239's muddy horizon, seen).
 - **A new game's world is 2,000 km round** (F01): the horizon 2.8 km from the deck, a 10 m palm top seen from 9 km.
+- **The far field drawn from the world** (F02, F05, F04, F06, D20): one far haze by bearing (`FarHaze`, the sky's own
+  colour at the horizon, its mean the fog colour); the sea bent by the world's shape in its drawing and reaching the
+  true horizon from up to 500 m (`WorldBent`, `SeaRings`; the camera sees to 525 km); the sky under the horizon is the
+  far haze; the far sea hazed by its own distance toward it. The screen copy, its grey fall-back, the strip and the
+  dark fill the sky drew for it are gone. Still failing the horizon's rules: the night sea brighter than the sky
+  over the line (the reflection's, F11), the far sea's own smooth texture from 60 m and 500 m down (stage 3), the
+  under-sea views (T60). F10: the blank blocks on a low rolled horizon and the horizon changing behind a player,
+  seen before and gone after.
 
 ## Decisions from the user to keep
 

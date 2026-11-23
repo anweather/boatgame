@@ -9141,3 +9141,184 @@ entry is in `docs/backlog/README.md`.
 - For the other builder: the horizon guards keep their names and command line; there is a fifth, `horizon-block`;
   `horizon-rules.mjs --from <take>` prints a fifth column and exits 1 when a guard would; a guard's number is now the
   views failing that `tools/guards/horizon-known.txt` does not list, those it lists that pass, and those not taken.
+
+## F02 One function gives the far haze's colour for any direction (2026-11-22, Done)
+- Did: `FarHaze` (plain C#, in the core) is the sky's own colour at the horizon on 128 bearings, without its clouds,
+  sun, moon or stars: the air marched toward the sun (`Atmosphere.Sky`, its sums moved into the core, its textures into
+  `AtmosphereTables.cs`), the low sun's warmth, the night's glow, the gloom where the eye is, the cloud deck along each
+  bearing (`FarHaze.Along`, the sky shader's `DeckAlong`) and the haze under it, a storm's murk and a fog's grey. `Sky`
+  marches the air and the deck every half second (`FarHazeLit`) and fills the ring each frame (`FarHazeNow`);
+  `AirInPlay` writes it with the rest of the air (`_FarHaze`; under the water every bearing is the water) and the ring's
+  mean is the scene's fog colour (`Air.Hazed`). `Air.hlsl`'s `FarHaze(direction)` reads it as the core does, a
+  Catmull-Rom curve through four bearings (a second commit: straight lines between bearings showed as faint upright
+  stripes toward a low sun in F04's sea-off pictures). Switched to it: the far islands and their cap (`AiredToward`),
+  the forest's far rain, the fog wall (its grey from the haze behind it).
+- Proved:
+  - `FarHazeTests` (core, 6): between its bearings the ring is the sky's own sum 0.06 degrees over the horizon at 16
+    bearings by 8 hours in fair, grey and storm-edge weather within 2 of 255 a channel (worst 2, at 17.9 h toward the
+    sun; 64 bearings left 5, so 128); its mean is the fog colour; under the water every bearing is the water. The grey
+    case is a deck over every bearing, so its worst is 0. `FarHazeShaderTests` (Editor): Air.hlsl's FarHaze and the
+    core's at 256 bearings within 1/1024 (a compute shader reads the ring the C# filled).
+  - Lint (`tools/lib/far.mjs`): `unity_FogColor` read outside Air.hlsl in 7 lines before (FarRain 1, Sea 2, Sky 4), 6
+    after F02, 2 after F04, 0 after F06; no file waits now.
+  - The horizon set before (the tip's build) and after F02's build, `views.mjs compare`: 103 of 104 pictures within
+    the golden limits; the one that moved is alt-3000m-down (marked high). The fog views moved most (horizon 2.7 /
+    6.0 at most), the fog colour now being the ring's mean. `unity/Builds/f-batch/f02-compare/`.
+- Layers: far, sky, shared (`layers.mjs`). Compile, the shaders' messages, `dotnet test core --filter FarHazeTests`,
+  `tests.mjs --only FarHazeShaderTests,AirTests,FogLookTests,NightSkyTests`, lint, the tools' tests; the batch's below.
+- Not proved: the deck the ring reads is the weather sampled where it is (`WeatherCells.At`), the sky's from its
+  blended maps: not set side by side on the GPU. The sun breaking through a deck toward the sun (`SunBreaksThrough`)
+  is not in the ring.
+- For the user: none.
+
+## F05 The sea is bent by the world's shape and reaches the true horizon (2026-11-22, Done)
+- Did: the sea's drawing is bent: its vertex asks `Air.hlsl`'s `WorldBent` (the one copy of the drop, `WorldDrop`, from
+  the shape's own numbers, `_WorldShape`) and `WorldBentNormal`; nothing in the sea's code assumes a ball. The islands'
+  ground, trees, grass, reef, footprints and palms bend by the same drop (forward and depth passes; not their shadows);
+  URP's Lit things (huts, boats, players) do not (at most 1 m at 2 km on a 2,000 km world, a third of a pixel at 720
+  rows). `SeaRings` (core) plans the mesh: 5% past the horizon of an eye 500 m up (25.7 km at 600 km, 47.0 at 2,000,
+  83.8 at 6,371, 350 km on a flat world), the deck's rows as before to the bit, growing 15% a row past 6 km, and from
+  64 m up rows that thin with the distance in three dimensions (steps of 64, 128, 256 m; the mesh made again when the
+  eye crosses one). The camera sees to 525 km (8 km before; the scene rebuilt, one line). The boats, the waves' sums,
+  the foam and the physics stay flat. Views can draw the sea alone on magenta (`layer=sea`) or all but the sea
+  (`layer=nosea`); `tools/sea-edge-views.txt` and `tools/sea_edge.py` set the sea's edge beside the horizon.
+- Proved:
+  - The sea's drawn edge against `HorizonDip`, from the build's pictures of the sea alone (`f06-edge`, the batch's
+    F06 build; on F05 alone the old forced haze 4 to 5.8 km off still ate the far sea, so the edge sat 2 to 81 px low
+    from 60 m up): every column within 1 px of the horizon from 15, 60, 250 and 500 m at 600, 2,000 and 6,371 km and
+    flat (worst 1.0, the flat world's 250 and 500 m); from 2 m the mean within 0.4 px and the worst columns 1.5 to
+    9.9 px over the line, each a wave crest nearer than the horizon standing over it (the table:
+    `docs/backlog/pictures/F05/sea-edge-table.md`). The first measure set the horizon straight across between the
+    picture's corners and read the curve of a level camera's horizon as a 6% error; the second commit carries it as a
+    pinhole camera sees it and skips a thin spray streak.
+  - The forest island from 500 m, about 4 km off its shore, at the four radii: it sits on the sea (`sea-edge-and-island.jpg`).
+  - Near things: the raft near only, the raft whole and the village from about 100 m (`tools/near-views.txt`) before
+    (F02's build) and after F05 and after F06: every region within the golden limits (the raft near only 0.4/1.5 at
+    most); the near-only picture holds no sea.
+  - `SeaRingsTests` (core, 8): the reach at the three radii and flat, the deck's rows the old ones (194 rows to 5.8 km,
+    then 20 more to 47 km), the rows from high up as the spacing says within a tenth, the height steps.
+  - Lint: the drop written once in the shaders (three copies before: `EarthBent`, the far island's clip, the sky's
+    deck), no shader but Air.hlsl asks `WorldBend()`, the drop in C# only in the shapes.
+- Layers: far, middle (the land's shaders, named by the spec), near (the view taker, `Sea.cs`), shared (the scene).
+- Not proved: a hut, a dock or a boat unbent at the hand-over distances on a 600 km save (1.1 px at 2 km); the shadows
+  of the bent land are cast from the unbent land. The mesh made again when the eye crosses 64, 128 or 256 m: not
+  measured as a hitch.
+- For the user: none.
+
+## F04 Under the horizon the sky draws the far haze, not a dark fill (2026-11-22, Blocked: one "Done when" line cannot pass by the spec's own Build)
+- Did: every direction under the horizon line is `FarHaze` on its bearing, for every camera (`UnderTheHorizon`); the
+  cloud pass traces nothing more than 0.02 rad under the line; the sky's murk, fog and storm shield grey toward the far
+  haze on the pixel's bearing. Taken out: the dark fill the sea was trusted to cover (`_SeaHidesBelow`,
+  `CloudFeature.SeaHidesBelow`, 0.55 of the fog colour), the strip under the line drawn only for the sea to copy
+  (`UnderSeaHorizon`, its rain to the horizon, its clouds, B178's order), the directions just under level drawn as the
+  sky over it. A second commit, from F06's pictures at 250 and 500 m: the air's sum reaches down to the world's horizon
+  (`OverTheHorizon`), not to level, so no even band of the level sky's colour lies between level and the line. A third
+  (the night's glow down to the line) was tried and backed out: it stood a flat band of glow on the line in a night
+  storm (block 0.54, limit 0.2) and left the night sea as bright over the sky (21 against 24).
+- Proved:
+  - Never black with the sea's renderer off (`tools/horizon-nosea-views.txt`, 54 level views, `layer=nosea`): 0 of 54 by
+    T54's rule on F04's build; by T58's rule on the head 2 of 52 (hz-0000-grey and hz-2000-grey: the grey night's
+    haze itself, near black). Never flat with the sea off: 42 of 54 fail by T54's rule, 52 of 52 by T58's: the far haze
+    is one colour on a bearing, the same in every row under the line, by the spec's own Build ("the sky under the
+    horizon is FarHaze on that bearing"), and a picture with no sea is all that. **Not met; the curator's to rule**:
+    the line asks the sky's fill to hold texture the Build gives it none of. Pictures:
+    `docs/backlog/pictures/F04/sea-off-*.jpg`.
+  - The sky at the line meets the haze under it: at sunset, three columns, the last row over the line and the haze
+    under it equal to the byte (211,129,90 / 211,129,90 at x=1100).
+  - Lint: Sky.shader reads `unity_FogColor` no more (4 lines before).
+  - The sea views' frame rate: below (the batch's), within 7% of the kept lines.
+- Layers: sky, far (`layers.mjs`). Compile, the shaders' messages, lint; the batch's below.
+- Not proved: the scene view and the sky's reflection probe with the far haze under their horizon (no picture taken).
+- For the user: none.
+
+## F06 The far sea takes its colour from the world, not the screen (2026-11-22, Blocked: the night seas and the far sea from height fail T58's rules, each listed)
+- Did: the sea's last step is `AiredToward`: the water's own colour drawn toward `FarHaze` on its bearing by what the
+  air leaves at its distance from the eye. Taken out: the copy of the picture under the horizon (`IntoHorizonHaze`,
+  `HorizonUV`), its fall-back to the fog colour off the screen or behind a near thing (B239's grey), its open-sky
+  depth test, the far land copied over it, the forced haze toward the old mesh's edge (4 to 5.8 km). The known list of
+  the horizon's faults loses the 23 that passed in two takes of the head (its own commit).
+- Proved:
+  - The horizon set from the build (`unity/Builds/f-batch/head`, `head2`), views failing each rule (T58's rules, high
+    views not counted), before (the tip's build, `f-batch/base`) and after: never black 1 and 1; never untextured 14
+    and 8; the sea meets the haze 15 and 10 (9 in the second take); the same with a near thing 3 and 2 (0 in the
+    second take); no blank block 12 and 3 (5 in the second take, two of them the backed-out glow). By T54's rules
+    before T58 landed: 0/10/3/3 before and 0/3/0/0 after F06 (under-3m, under-10m, over-forest-500m).
+  - Still failing, each looked at: the night sea brighter than the sky just over the line by 14 to 26 of 255 (hz-0000
+    and hz-2000 in fair, fog, storm, wind 4; d0-hz-0000-fair; before 9.9 to 28.4): the far sea at 2.8 km is 95% its own
+    colour in clear air, and that colour at night is the probe's blurred reflection of the brighter sky over the
+    horizon, lit by the ambient: the reflection's (F11), not a copy; hz-0530-grey's near-black dawn sea (0.025, before
+    0.022); the far sea's own smooth texture from 60 m and 500 m down and over the islands (alt-60m-level 17.2,
+    -down30 12.2, alt-500m-down 11.9, over-home-500m 86.3, over-forest-500m 244.6: the sea's detail at a distance,
+    stage 3; before 10.4, 9.1, 19.9, 217, 245); the under-sea views (T60). New: hz-0618-fog block 0.21 and 0.209 (limit
+    0.2, before 0.129): the sun's glow on the line in the dawn fog, clipped flat; near-mast-noon 17.9 in one take (limit
+    16) and 9.7 at most in the other: the clouds' tracing a frame apart beside the mast (45 of 255 on cloud pixels with
+    nothing near), not the horizon.
+  - Lint: no far or sky shader reads the screen (0 lines); the sea's screen reads 12 lines (16 before), all near
+    water, the shore's wash or the reflections F11 to F14 replace (`Mirrored`, `SkyOnScreen`, `WithoutStars`,
+    `StarOnScreen`, `Frag`'s through-water and shore); `unity_FogColor` read outside Air.hlsl 0 lines (7 before the
+    batch).
+  - Films from the deck, noon and sunset, the raft in a 1.5 m swell, 20 s each: `docs/backlog/pictures/F06/`.
+  - The sea views' frame rate: below.
+- Layers: far, near (Sea.shader is both); the batch's below.
+- Not proved: the open-sky depth test is gone from the far sea but two copies stay in the calm-water reflections
+  (`SkyOnScreen`, `StarOnScreen`), F11's and F12's.
+- For the user: none.
+
+## F10 Check: the black gaps in the waves and the muddy horizon are gone (2026-11-22, Done: a report; B192 and B239 are the curator's to set)
+- Did: `tools/f10-views.txt`, ten views (54 pictures): the raft's deck riding a 1.5 m swell at noon and sunset looking
+  ahead, aside and astern; the camera 1.3 m over open sea rocking as on a raft in it, noon and sunset; a player and a
+  palm across the horizon in the swell, with and without. Taken on the tip before the batch (aad9f019, checked out and
+  built in this clone) and on the batch's head, judged by T58's rules.
+- Found:
+  - **Black gaps in the waves (B192):** not seen. Never black read 0.0000 in all 54 pictures before (and in the 86 of
+    the horizon set before, but the grey dawn's dark sea, 0.022), so the black itself was not caught on the old build
+    either; F04 took out the dark fill it could have come from.
+  - **Blank pale blocks on a low, rolled horizon with nothing in front** (the review's finding 3a): seen before: the
+    open-sea camera at 1.3 m in the swell, no blank block 1.97 at noon and 2.16 at sunset (limit 0.2); gone after:
+    0.0024 and 0.0003 (`swell-low-noon-2-before-after.jpg`).
+  - **The horizon changing behind a near thing (B239, finding 3b):** seen before: with the figure across the horizon
+    the near rule read 36.2 at noon and 45.0 at sunset (limit 16) and blocks of 0.95 and 1.01 stood by its hat; after
+    8.4 and 4.0, blocks 0.002 and 0.0003 (`swell-figure-noon-3-before-after.jpg`); the palm 3.4 and 2.1 before, 1.9 and
+    3.5 after. In the horizon set, near-figure-noon, -sunset and d0-near-figure-noon 35.9, 45.0, 36.2 before.
+  - The deck views fail before and after alike (untextured 30 to 107, a band and a block aside and astern): the sail
+    fills them, a flat cloth over half the picture, with its dotted see-through and the spray behind it (T52's note);
+    not the horizon.
+- Layers: none changed (a views file); the pictures from two builds.
+- For the user: none.
+
+## The PC's batch: F02, F05, F04, F06, F10 (2026-11-22)
+- Stacked on the tip, rebased over T58 and T59 (ea0bf88e) before judging; the slow checks once on the head:
+- Compile; the Editor's set (25 classes) all passed; `dotnet test core` 531 passed (517 before, 14 new), its long set
+  55 passed (24 min); lint (the fog colour read outside Air.hlsl 0 lines, the drop written once, no screen read in far
+  or sky code); the tools' tests 159.
+- The quick and the full scripted runs: c42270d57a05 and b5a26893676d, the tip's own to the bit (the kept files not
+  committed).
+- Two players (`net.mjs <folder> 30`): the raft at most 0.51 m apart, 2 and 2 players, the rudder 35 on both; agree.
+- The guards (27 min 49 s): 16 passed, 3 failed: `body` (0.061 m: B258's, now and then at the tip), `errors` (4: an
+  assertion in `RobotBody.Reach`'s `Quaternion.FromToRotation` during `walk`, not this batch's code), `horizon-near`
+  (near-sail-sunset 23.8 new, near-figure-noon mended): in three takes of one head the near rule failed a different
+  view each time (mast 17.9, sail 23.8, none), and every differing pixel is a cloud over the line beside the thing: the
+  cloud pass's quarter tracing a frame apart between the with and without pictures (up to 95 of 255 on a cloud pixel).
+  `horizon-black`, `-flat`, `-haze` and `-block` pass (no view new or mended once the known list lost the 23 mended).
+- The horizon's rules, views failing each (T58's rules; base = the tip's build, head = the batch's): never black 1/1,
+  never untextured 14/8, the sea meets the haze 15/10, the same with a near thing 3/2 (0 and 1 in the other takes), no
+  blank block 12/3 (3 of the head's are under-3m, under-10m and hz-0618-fog). Tables:
+  `docs/backlog/pictures/F06/table-before.md`, `table-after.md`.
+- The special cases on the sea and sky's seam (the audit's 16, horizon-history.md part 2): 11 taken out (the dark fill
+  and its black, its line moved by the curve, the strip under the line and its order, its no-sun and its clouds, the
+  sky just over level drawn below it, the copy's two grey fall-backs, the far land copied in, the forced haze 4 to 5.8
+  km); 5 left (the cloud pass skips under the horizon, now the world's line, not the sea's; the grey under a deck and
+  its rain-only dial; far rain fading 12 to 50 km; the far island's clip behind the curved sea); 1 added (the sky's air
+  spread from the line to twice the dip, `OverTheHorizon`). 16 before, 6 after.
+- The golden views: 0 approved, 24 NOT APPROVED; against the last batch's take of the tip
+  (`unity/Builds/batch/golden`): none moved; the nearest fog-bank's horizon, 3.0 / 13.6 (limit 3.5 / 14).
+- Frame rate: the head's build at 2560x1440, the Editor closed, one round against the kept lines: every view passes,
+  1.0% under (looking-down) to 7.9% over (reef-under); the sea views fair-sea +0.6%, swell-sea +0.1%, glass +0.4%,
+  sunset -0.9%. Not run three times: none within 7% under its line.
+- Statuses: F02, F05 and F10 done; F04 blocked (its first "Done when" line cannot pass by its own Build: the far haze
+  has no texture under the line); F06 blocked (its first "Done when" line: the night seas, the grey dawn and the far
+  sea from height still fail, each a known fault outside the far field's colour). Their code is on the tip: every
+  check held or improved against the tip and F02 and F05 stand with them; to take them off, revert the batch's commits.
+- Not proved: the scene view and the reflection probe's horizon (no pictures); the mesh made again as the eye crosses
+  64, 128 and 256 m, as a hitch.
+- For the user: none.

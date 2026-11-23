@@ -29,3 +29,9 @@ is fine.")
   copy of the screen. Seven tasks patched it and none removed it.
 - **Built by:** F01 to F10 (the far field), F11 to F14 (reflections), F15 to F22 (detail at a distance), checked by
   T52 to T54 (the build's own pictures and the horizon's rules).
+- **As built (2026-11-22, F02, F05, F04, F06):** the far haze is a ring of 128 bearings filled on the CPU from the
+  sky's own sums (`FarHaze`, core), read by `Air.hlsl`'s `FarHaze`; its mean is the fog colour, and `unity_FogColor` is
+  read in no shader but `Air.hlsl`. The bend is `Air.hlsl`'s `WorldDrop` (the shape's numbers, `_WorldShape`; in C#
+  `IWorldShape.Drop`), written once (lint, `tools/lib/far.mjs`); the sea, the islands' ground, trees, grass, reef and
+  palms take it; URP's Lit things do not. No far or sky shader reads the screen (lint); the sea's own screen reads
+  left are the near water's and the calm water's reflections (F11 to F14).
