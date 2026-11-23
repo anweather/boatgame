@@ -130,6 +130,18 @@ public class TourRunner : MonoBehaviour
         sky.driveSea = true;
     }
 
+    IEnumerator SwimUnder(Probe p, Castaway c, Sailor s, Boat raft)
+    {
+        var up = Vector3.up;
+        c.SkipToSea();
+        s.Strand(raft.transform.position + raft.transform.right * 3f - up * 1.5f, 0f);
+        s.TestLook(() => raft.transform.position - up * 0.6f);
+        s.TestHaul();
+        p.Begin("8 swimming at and under the raft", Vector3.zero);
+        p.Hurry(1f, 20f);
+        yield return Leg(p);
+    }
+
     public const float WrapFrom = 200f, WrapWind = 3f, WrapSeconds = 240f;
 
     IEnumerator Wrap(Probe p, Castaway c, Sailor s, Boat raft)
@@ -271,6 +283,17 @@ public class TourRunner : MonoBehaviour
             var q = Quaternion.LookRotation(way, up);
             raft.Body.rotation = q;
             raft.transform.rotation = q;
+        }
+
+        if (System.Array.IndexOf(args, "-tour-swim") >= 0)
+        {
+            Clear();
+            yield return SwimUnder(p, c, s, raft);
+            Line($"errors in the log: {errors}");
+            Active = false;
+            GameClock.UseReal();
+            Application.Quit();
+            yield break;
         }
 
         if (System.Array.IndexOf(args, "-tour-wrap") >= 0)
@@ -424,13 +447,7 @@ public class TourRunner : MonoBehaviour
             yield return Leg(p);
             // 8. Swimming at and under the raft in fair weather.
             Clear();
-            c.SkipToSea();
-            s.Strand(raft.transform.position + raft.transform.right * 3f - up * 1.5f, 0f);
-            s.TestLook(() => raft.transform.position - up * 0.6f);
-            s.TestHaul();
-            p.Begin("8 swimming at and under the raft", Vector3.zero);
-            p.Hurry(1f, 20f);
-            yield return Leg(p);
+            yield return SwimUnder(p, c, s, raft);
             Clear();
             p.WashedUp();
             yield return Leg(p);

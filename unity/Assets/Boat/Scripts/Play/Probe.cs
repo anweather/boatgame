@@ -217,6 +217,7 @@ public class Probe : MonoBehaviour
             if (parts > 0) bodyFrames++;
             if (inView) bodyIn++;
         }
+        Shoot(cam);
         int n = Physics.OverlapSphereNonAlloc(cam.transform.position, 0.12f, near, ~0, QueryTriggerInteraction.Ignore);
         if (n == 0) return;
         touching++;
@@ -812,6 +813,27 @@ public class Probe : MonoBehaviour
     }
 
     // What the player was doing, in a word (for where the body came nearest the eyes).
+
+    public static readonly float[] ShotsAt = { 0.5f, 0.6f, 2f, 5f, 10f };
+    static string shots;
+    int shot;
+
+    void Shoot(Camera cam)
+    {
+        if (!TourRunner.Active || cam == null) return;
+        if (shots == null)
+        {
+            shots = "";
+            var args = System.Environment.GetCommandLineArgs();
+            for (int i = 0; i + 1 < args.Length; i++) if (args[i] == "-tour-shots") shots = args[i + 1];
+        }
+        if (shots.Length == 0 || label == null || !label.StartsWith("8 ")) return;
+        if (time < 0.05f) shot = 0;
+        if (shot >= ShotsAt.Length || time < ShotsAt[shot]) return;
+        System.IO.Directory.CreateDirectory(shots);
+        ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(shots, string.Format(System.Globalization.CultureInfo.InvariantCulture, "swim-{0:0.0}s.png", ShotsAt[shot])));
+        shot++;
+    }
 
     static string Pose(Sailor s)
     {
