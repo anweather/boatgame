@@ -18,11 +18,11 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | R03 | Two-player tests and debug rows register themselves, not listed in shared files (the user) | S | doing | builder (pc) |  |  | `docs/backlog/R03-tests-and-debug-rows-register-themselves.md` |
 | R09 | The weather here and now as one plain value in the core, with tests: R04's half that needs no Unity (the user) | S | done | builder (pc2) |  |  | `docs/backlog/R09-the-weathers-frame-in-the-core.md` |
 | R04 | The weather is read by those who need it, not pushed into them by the sky's one file (the user) | M | ready | builder (pc) | R01, R09 |  | `docs/backlog/R04-the-weather-is-read-not-pushed.md` |
-| R10 | The boats and the land ask a crew interface, not the player's own class (found by R01: the boat and the player changed together in 28 commits) | M | later | builder (pc) | R01 |  |  |
+| R10 | The boats and the land ask a crew interface, not the player's own class (found by R01: the boat and the player changed together in 28 commits) | M | ready | builder (mac) | R01 |  | `docs/backlog/R10-a-crew-interface.md` |
 | R11 | The carried things and the wrecked start are modules of their own, out of the land's code (found by R01: 53 reaches out of the land) | M | later | builder (pc) | R01 |  |  |
-| R12 | A sound is asked of the sound module, not built by the land and boat code (found by R01) | S | later | builder (pc) | R01 |  |  |
-| R13 | The clock's speed has one owner (found by R01: written from four modules) | S | later | builder (pc) | R01 |  |  |
-| R14 | The player's settings are a plain value low in the map (found by R01) | S | later | builder (pc) | R01 |  |  |
+| R12 | A sound is asked of the sound module, not built by the land and boat code (found by R01) | S | ready | builder (mac) | R01 |  | `docs/backlog/R12-a-sound-is-asked-not-built.md` |
+| R13 | The clock's speed has one owner (found by R01: written from four modules) | S | ready | builder (mac) | R01 |  | `docs/backlog/R13-the-clocks-speed-has-one-owner.md` |
+| R14 | The player's settings are a plain value low in the map (found by R01) | S | ready | builder (mac) | R01 |  | `docs/backlog/R14-the-players-settings-low-in-the-map.md` |
 | R15 | The air's sums live in one module: the far view and the sky no longer loop through each other (found by R01) | M | later | builder (pc) | F25 |  |  |
 | R05 | An island is raised in steps each land feature brings (the user) | M | done | builder (mac) | R01 |  | `docs/backlog/R05-raising-an-island-in-steps-each-feature-brings.md` |
 | R06 | Each module has its own small scene, views and frame-rate line: the sea and sky alone, the ship alone, an island alone (the user) | M | ready | builder (pc) | R02 |  | `docs/backlog/R06-a-scene-for-each-module.md` |
