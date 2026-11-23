@@ -400,13 +400,13 @@ public class RobotBody : MonoBehaviour
     }
 
     public Boat Deck { get; set; }
+    public float DeckFloor { get; set; }
 
     void KeepOnDeck()
     {
         if (Deck == null) return;
         var p = Deck.transform.InverseTransformPoint(transform.position);
-        float floor = Sailor.Floor(Deck.design);
-        if (p.y < floor) transform.position = Deck.transform.TransformPoint(new Vector3(p.x, floor, p.z));
+        if (p.y < DeckFloor) transform.position = Deck.transform.TransformPoint(new Vector3(p.x, DeckFloor, p.z));
     }
 
     public const float FootOverSole = 0.11f, HeadRound = 0.12f, ChestRound = 0.14f, ShoulderRound = 0.08f, ElbowRound = 0.05f, ShinRound = 0.06f;

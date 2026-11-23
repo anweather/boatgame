@@ -872,6 +872,7 @@ public partial class Sailor : MonoBehaviour, ICrew
             // (A hand pulling a crew mate out of the water reaches down to them.)
             Vector3? Hand(int i) => Holding[i] != null || loose[i] ? at[i] : Pulling != null && held[i] ? Pulling.Eyes + Vector3.up * 0.15f : FreeHand(i, eyes, Quaternion.Euler(0f, heading + Body, 0f));
             robot.Deck = boat;
+            robot.DeckFloor = Floor(boat.design);
             robot.Pose(eyes, heading + Body, 0f, RobotBody.EyeHeight - eyeHeight + lowered, false, pitch, Hand(0), Hand(1), null, Pose, OnEdge);
         }
     }
