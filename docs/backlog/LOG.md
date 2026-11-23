@@ -9563,3 +9563,11 @@ entry is in `docs/backlog/README.md`.
   no entry mended by F26 alone. With F24 the haze entries named above would be mended and the 15 night block entries
   added.
 - For the user: F24's night horizon (`pictures/F24/night-before-after.jpg`) and the grey night's glow band.
+
+## T62, F24 and F25, the curator's ruling (2026-11-22, night)
+- T62: its fifth line (a view not depending on the views before it) is split off as T65; the rest (the views at 600 km, 6,371 km and flat, the mesh's slack, the count of screen reads on far pixels, `bench --rounds 3`) merges from its branch without the view-state change that thinned a storm's foam and let the raft drift.
+- F24: the look is mended (the night sky 2 degrees over the line 7 to 19 of 255 up to 28 to 29) but 9 to 15% of the frame is lost marching clouds past 60 km. It waits on F28 (the far band drawn cheaply) and merges with it. Melting far cloud into the lit air on its own bearing and height, not the flat far haze, is accepted: the spec's wording left a band.
+- A smooth glow down to the line is the right night horizon; the blank-block rule is wrong to fail it (T66).
+- F25: 28 numbers typed twice down to 0; its picture test fails because the far haze has no cloud in it. It waits on F28 and takes the far cloud band into the haze.
+- F26 merged alone: the sun from 500 m 32 by 46 pixels before, 32 by 32 now.
+

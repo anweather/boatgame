@@ -1,12 +1,14 @@
 # F25. The far haze and the sky are one set of sums, not two copies
 
-**Size:** M · **Milestone:** M1 · **Needs:** nothing · **Found by the review of the far field's batch (`docs/studies/audit-2026-11-22/review-batch2.md`, findings 5 and 8)**
+**Size:** M · **Milestone:** M1 · **Needs:** F28 · **Found by the review of the far field's batch (`docs/studies/audit-2026-11-22/review-batch2.md`, findings 5 and 8)**
 
 ## Goal
 
 `FarHaze` was built as a second copy of the sky's sums: about twenty numbers typed twice, the gloom weights already differing (`Sky.cs:515` against `Sky.shader:154`), the night fade frozen at level (`FarHaze.cs:129`), and its test is the function against itself. One owner means one sum.
 
 ## Build
+
+The first try (`origin/task/F25-the-far-haze-and-the-sky-share-one-sum`) took the numbers typed twice from 28 to 0, but its picture test fails: the sky just over the line differs from the far haze by up to 50 of 255 in fair weather and 100 in a grey dawn, because the far haze is worked out without clouds and far cloud now stands on the line (F24). The far field has one owner: the far haze takes in the far cloud band on its bearing. Start from that branch, after F28.
 
 1. The sky's shader and `FarHaze` take their numbers from one place (a shared include and one plain C# table the shader's values are set from), so a number is typed once.
 2. A test that reads the sky's drawn colour just over the horizon from the build's pictures at 16 bearings, 4 hours and 3 weathers against `FarHaze` there.

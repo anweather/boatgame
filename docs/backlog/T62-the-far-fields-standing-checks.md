@@ -12,16 +12,15 @@ What the last batch proved once and nothing holds: the horizon at 600 and 6,371 
 2. The sea's mesh is not rebuilt back and forth at one height: slack at its 64, 128 and 256 m steps (a core test: an eye bobbing 1 m about a step rebuilds once).
 3. `bench.mjs --rounds 3` judges the median of three against the kept lines, and the batch uses it.
 4. Until F07 gives the sea a far branch, the lint reports the screen reads that run on far pixels as a number that may only fall (12 today).
-5. A view's picture does not depend on the views taken before it: found by T60, `d0-alt-250m-level` reads 7.0 alone and 8.5 after the swimmer views, its clouds differing (the cloud pass keeps state from frame to frame). Each view starts the cloud pass from the same state.
 
 ## Done when
 
 - The eighteen views against the horizon's rules (the table), the failing ones named with their owner.
 - The core test of the mesh's slack.
-- Ten views taken alone and in the whole set: each pair within 1 of 255 at every pixel.
 - The lint's count: 12, and a thirteenth added on purpose fails it.
 - The check layers the change touches.
 
 ## Not in this task
 
 - Fixing what the new views show.
+- A view not depending on the views before it (the fifth line as first written) is T65: the curator, 2026-11-22.
