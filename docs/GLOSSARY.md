@@ -608,6 +608,11 @@ and the sailing word follows once in brackets.
   dry stone with a standing stone, two carved posts under a beam, shells and carved figures at its foot,
   facing the sunrise and the open sea. A place to stand and watch the weather come; nothing to do there.
 
+**Shared** (the network's port)
+: What the land and the boats ask of playing together (B171, `Shared`): whether this machine is the keeper (alone,
+  or the host), which player it is, and the sends a crew member's deed goes to the host by. Playing alone it is
+  `Alone`; in a session `NetWorld`.
+
 **Ship**
 : The bigger, faster boat (B247, `BoatDesign.Ship`): a planked hull 20 m long with three masts in a line, a square
   sail on each, room on deck for four, about twice the raft's speed. It is what makes the far islands reachable; the

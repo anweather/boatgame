@@ -6,6 +6,19 @@ GameObjects, one player hosting.
 
 ## What is where
 
+- **The network's port** (B171, `../Play/Shared.cs`, the world's module): `Shared.Keeper` (alone, or the host: the
+  one who decides), `Shared.Me` (this player's number, 0 alone), `Shared.Joined`, `Shared.Together`, `Shared.Crew`
+  (in a session and not the host), and `Shared.Send`, the sends the land makes (take, drop, lay, hang, stand, fit,
+  pull, gather, haul, tow, scoop, shelve, stamp, washed up, the mast's take, drop and step, the bell, the switches,
+  the deeds). Two adapters of `ISharedWorld`: `Alone` (the keeper, sends nothing) and `NetWorld`, which sets itself
+  as the port in `Awake`. A boat's own port is `ISharedBoat` (`Boat.Shared`: spawned, its id, asking a mooring and
+  the peg, a jump), which `NetBoat` is; a sail or boat named over the network is named by that id
+  (`ISharedBoat.Id`, Netcode's object id). The networked sailors are `Crews.Shared` (`IShared`: whose, eyes, look,
+  feet, in the water, the deck they stand on). So the land and the boats name no type of this folder.
+- **Every boat** (`Every<Boat>.All`, `../Play/Every.cs`): each boat joins in `OnEnable` and leaves in `OnDisable`;
+  ordered by instance id, and a change makes a new list, so a list held is a snapshot and a loop over it never
+  breaks. It replaces the scene searches for boats (`FindObjectsByType<Boat>`) everywhere but `NetSession` (kept
+  clear of R03).
 - `NetSession`: host or join, by address or by a Relay join code; the debug
   panel's buttons, and command-line flags for tests.
 - `NetWorld`: the host's clock, hurried time and hand-set wind, for everyone;
