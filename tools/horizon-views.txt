@@ -116,3 +116,23 @@ alt-500m-sunset-sun   17.9  sea:300,500    sun     0     60  as=flown           
 alt-500m-sunset-away  17.9  sea:300,500    sun+180 0     60  as=flown                                      -       -
 alt-500m-0000-sun     0     sea:300,500    sun     0     60  as=flown                                      -       -
 alt-500m-0000-away    0     sea:300,500    sun+180 0     60  as=flown                                      -       -
+
+# the other radii the menu gives (T62): the deck, 60 m and 500 m at noon and sunset at 600 km, 6,371 km and flat
+w600-deck-noon        12    sea:300,1.7    out     0     60  world=600                                     -       -
+w600-deck-sunset      17.9  sea:300,1.7    out     0     60  world=600                                     -       -
+w600-60m-noon         12    sea:300,60     out     0     60  world=600,as=flown                            -       -
+w600-60m-sunset       17.9  sea:300,60     out     0     60  world=600,as=flown                            -       -
+w600-500m-noon        12    sea:300,500    out     0     60  world=600,as=flown                            -       -
+w600-500m-sunset      17.9  sea:300,500    out     0     60  world=600,as=flown                            -       -
+w6371-deck-noon       12    sea:300,1.7    out     0     60  world=6371                                    -       -
+w6371-deck-sunset     17.9  sea:300,1.7    out     0     60  world=6371                                    -       -
+w6371-60m-noon        12    sea:300,60     out     0     60  world=6371,as=flown                           -       -
+w6371-60m-sunset      17.9  sea:300,60     out     0     60  world=6371,as=flown                           -       -
+w6371-500m-noon       12    sea:300,500    out     0     60  world=6371,as=flown                           -       -
+w6371-500m-sunset     17.9  sea:300,500    out     0     60  world=6371,as=flown                           -       -
+flat-deck-noon        12    sea:300,1.7    out     0     60  world=flat                                    -       -
+flat-deck-sunset      17.9  sea:300,1.7    out     0     60  world=flat                                    -       -
+flat-60m-noon         12    sea:300,60     out     0     60  world=flat,as=flown                           -       -
+flat-60m-sunset       17.9  sea:300,60     out     0     60  world=flat,as=flown                           -       -
+flat-500m-noon        12    sea:300,500    out     0     60  world=flat,as=flown                           -       -
+flat-500m-sunset      17.9  sea:300,500    out     0     60  world=flat,as=flown                           -       -

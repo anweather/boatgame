@@ -603,7 +603,7 @@ public class Sea : MonoBehaviour, ISeaSurface
         if (surface == null) return;
         if (cam == null) return;
         var t = cam.transform;
-        float height = SeaRings.HeightStep(t.position.y - level), reach = SeaRings.ReachFor(WorldShapes.Now);
+        float height = SeaRings.HeightStep(t.position.y - level, meshHeight), reach = SeaRings.ReachFor(WorldShapes.Now);
         if (height != meshHeight || reach != meshReach) Rings(reach, height);
         var ahead = Vector3.ProjectOnPlane(t.forward, Vector3.up);
         ahead = ahead.sqrMagnitude > 1e-4f ? ahead.normalized : Vector3.zero;
