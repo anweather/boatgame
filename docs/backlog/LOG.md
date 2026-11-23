@@ -11438,3 +11438,39 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
 
 ## B283, the curator's ruling (2026-11-23)
 - Accepted (`origin/task/B283-the-ships-speed-across-the-wind`, 7ac262ad): the ship is unchanged; most of the 1.4 knots was the measure (a 143 t ship still gathering way after 5 minutes, and a short measure that moves 0.3 to 0.5 knots between like runs). On the longer measure she makes 9.1, 9.0 and 7.7 knots against the plan's 9.4, 8.8 and 7.6, and the speed test now judges her against the plan's numbers written in the plan. The PC's builder merges it.
+## B283 The ship's speed across the wind is the plan's again, and her speeds are judged against the plan (2026-11-23, the PC's second clone; waits for a Unity merge)
+
+- Branch: `task/B283-the-ships-speed-across-the-wind`, from `task/B281-oars-that-work-in-a-fresh-sea`. Layer: near.
+  Tables: `docs/backlog/pictures/B283/`.
+- Where the 1.4 knots went, across a fresh wind (B281's ship; `toggles-short-measure.txt`, `across-by-measure.txt`):
+
+  | what | across, knots |
+  |---|---|
+  | B260's plan, steered, 5 minutes measured after 5 from a standstill | 9.4 |
+  | now, the same measure, steered | 9.0 |
+  | now, the same measure, the wheel held from the helm's average of the first 5 minutes | 8.0 |
+  | now, the wheel held, sailed 15, 20, 25, 30 minutes, the last 5 measured | 8.7, 8.9, 8.8, 8.9 |
+  | now, the wheel held, 900 s measured after 600, the mean of three starts | 9.1 (8.9 to 9.2) |
+  | the same short measure, her lean taken off / the wave wall off / B269's 1.6 m2 rudder | 8.5 / 8.4 / 8.3 |
+
+  So about 1.1 of the 1.4 knots was the measure: a 143 t ship takes more than 5 minutes to gather her way, and the
+  wheel held from the helm's average while she was still gathering it was set wrong (-3.8 degrees where she settles
+  at -2.6 to -3.0). The short measure also moves 0.3 to 0.5 knots between runs that differ in nothing she would
+  feel (the sea's turn on her), which is why it slid a tenth at a time. What is left, 0.3 knots across, is her lean's
+  2 to 3 degrees of leeway and the held wheel's drag (each 0.3 to 0.5 in the short measure, inside its noise); the
+  steering-driven oars B273 took off were worth 0.4 there. The wave wall is nothing at 9 knots (6 N).
+- Built: no change to her: `ShipPlan.PlannedKnots` (9.4, 8.8, 7.6) and `PlannedWithin` (0.05) in the plan, and
+  `QuickRun.ShipAtThePlansSpeed` (the wheel held, 900 s measured after 600 s, three starts 1000 s apart in the sea's
+  time); `ShipPlanTests.SheSailsAtThePlansSpeedsBesideB247sShip` judges her by them (B247's ship printed beside).
+  Tried and not kept: 10% more sail with her lean scaled down to keep her heel: across 9.6 by the plan's measure, but
+  across a strong wind her rail went under (81 s after she first rolled past 20) and a gale put it under 15 s after
+  20, B281's warning lost.
+- Her speeds by the plan's measure: across 9.1 knots (8.9 to 9.2; the plan's 9.4, -3%), broad 9.0 (8.9 to 9.2; 8.8,
+  +3%), running 7.7 (7.4 to 8.2; 7.6, +1%). Her top speed, turning, lean, balance and oars are B281's to the line: the
+  ship's code and numbers are B281's (only the plan's speeds and the measure added), so B281's tables stand
+  (`docs/backlog/pictures/B281/`).
+- Layers: near; `dotnet test core` 556 passed but the stopwatch test (the long runs beside it); long, the boats'
+  classes with `ShipParts` and `ShipSpeed`: 82 passed; the tools' tests 159 passed (run again alone: the lock's timing
+  test failed once under the long runs); lint no errors; `node tools/sailing.mjs` (the raft and canoes) line for line
+  as on B260's branch.
+- Unity side changed, NOT compiled in Unity: `ShipPlan.cs` (`PlannedKnots`, `PlannedWithin`: numbers only).

@@ -115,6 +115,7 @@ foreach (var a in asked)
             {
                 int cc = c;
                 jobs.Add(() => QuickRun.ShipSailed(BoatDesign.Ship, cc, held: true).line);
+                jobs.Add(() => QuickRun.ShipAtThePlansSpeed(BoatDesign.Ship, cc).line);
             }
             break;
         case "course":

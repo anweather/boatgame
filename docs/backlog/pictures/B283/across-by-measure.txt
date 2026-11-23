@@ -1,0 +1,10 @@
+600 s: across 90 held -3.8: 8.0 knots heel 6.6 leeway 3
+600 s: across 90: 9.0 knots heel 6.8 leeway 2
+900 s: across 90 held -2.6: 8.7 knots heel 6.5 leeway 2
+900 s: across 90: 8.7 knots heel 6.8 leeway 3
+1200 s: across 90 held -3.0: 8.9 knots heel 6.5 leeway 3
+1200 s: across 90: 9.0 knots heel 6.8 leeway 2
+1500 s: across 90 held -2.8: 8.8 knots heel 6.6 leeway 2
+1500 s: across 90: 8.8 knots heel 6.7 leeway 3
+1800 s: across 90 held -2.8: 8.9 knots heel 6.4 leeway 2
+1800 s: across 90: 9.0 knots heel 6.8 leeway 3

@@ -1,0 +1,21 @@
+now: across 90 wheel -3.8: 8.0 knots leeway 3
+now: broad 135 wheel -0.9: 9.0 knots leeway 1
+now: running 180 wheel 0.0: 7.3 knots leeway 0
+lean0: across 90 wheel -2.0: 8.5 knots leeway 1
+lean0: broad 135 wheel -0.3: 8.8 knots leeway 0
+lean0: running 180 wheel 0.0: 7.5 knots leeway 0
+wall0: across 90 wheel -3.5: 8.4 knots leeway 3
+wall0: broad 135 wheel -0.9: 9.3 knots leeway 1
+wall0: running 180 wheel 0.0: 7.5 knots leeway 0
+lean0wall0: across 90 wheel -2.0: 8.5 knots leeway 1
+lean0wall0: broad 135 wheel -1.0: 9.0 knots leeway 0
+lean0wall0: running 180 wheel 0.0: 7.4 knots leeway 0
+rudder16: across 90 wheel -3.5: 8.3 knots leeway 3
+rudder16: broad 135 wheel -1.0: 9.1 knots leeway 1
+rudder16: running 180 wheel 0.0: 7.5 knots leeway 0
+sail110: across 90 wheel -3.2: 9.0 knots leeway 3
+sail110: broad 135 wheel -1.1: 8.8 knots leeway 1
+sail110: running 180 wheel 0.0: 7.6 knots leeway 0
+helmed: across 90: 9.0 knots leeway 2
+helmed: broad 135: 8.9 knots leeway 1
+helmed: running 180: 7.3 knots leeway 0
