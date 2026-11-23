@@ -10477,3 +10477,122 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
 ## B279, the user's answers (2026-11-23)
 - Her roll: fine for now; a number so it can be changed later. Sails in a strong wind: lean her as real ones do. The oar ports: lids, shutting themselves for now, with the mechanic there so a player must do it later. A great storm's cost: fine as it is, tuned later. "Two-way decisions": make the parameter, decide the value later. Built by B280.
 
+
+## The Mac's batch 9: B276 and B275 done; R16's land half in, R16, W11 and R06 blocked (2026-11-23)
+
+- Taken on the curator's word: B275, B276, R16, W11 and R06 set `doing`, `by mac`, by id (cf462deb), and pushed
+  before any work.
+- The tip at the start: 9cf27f84 and the taking. Its baseline on this Mac: the quick run ab5bf6d60cc0, the kept
+  answer to the bit; the golden views and the horizon set taken from the tip's build (`boatgame-logs/b9/golden-tip`,
+  `horizon-tip`; the horizon take's last few minutes overlapped the batch's build, see below); two-player washup
+  (140 s) and switches (10 runs) on the tip's build (B275, B276).
+- Each task its own commit, stacked in the order B276, B275, R16 (its land half), rebased over fa010f10 and then b3d22396 (docs only both)
+  before the regression test.
+- The regression test once on the lot (`layers.mjs fa010f10`: near, middle, sky, shared):
+  - lint no errors, 131 old reaches (136 before R16), 0 new;
+  - compile and the scene rebuilt (the committed scene to the byte);
+  - the Editor's tests 29 classes, all passed; the tools' tests 179 passed;
+  - `dotnet test core` 540 of 541, the one failure `CheapOnTheWorkerThread` (the known timing test);
+  - the quick run ab5bf6d60cc0, the tip's to the bit;
+  - the golden views 24 of 24 within their limits against the tip's take, 0 moved;
+  - the horizon set (`views.mjs tools/horizon-views.txt`) and its rules, the batch's take and the tip's judged alike
+    (`guards/horizon-rules.mjs --from`): black 2 new, flat 19, haze 8, near 0, block 1 on the tip and 2 on the batch
+    (`w6371-500m-noon` 0.3247 and 0.3237 on both; `hz-1600-storm` 0.2197 on the tip's take, under its limit on the
+    batch's), the same views and numbers as the tip: the Mac's known T67 failures. The tip's take ran while the
+    batch's build was made in its last minutes; its pictures and the batch's are the same but for the moving sails,
+    figures and the sea under water;
+  - the `body` (0 m; its oar+oar measure moves from run to run, 0.030 m deep in batch 8, clear by 0.005 m here) and
+    `hands` (0.051 m) guards passing;
+  - build and two players (`net.mjs 30`: rudder 35, 2 players each, boats at most 0.64 m);
+  - the switches check 10 of 10 and the washup check 5 of 5 (B276, B275);
+  - one round of the frame rate: the Mac has no kept lines (`tools/bench-lines.mac.txt` does not exist), so nothing was judged; at 2560x1440 aboard-fair 23.8, fair-sea 22.3, swell-sea 22.3, sunset 17.1, the-storm 34.4 fps (`boatgame-logs/b9/bench.log`).
+  - How long: compile and the Editor's tests 2 min, the tools' tests 0.5 min, core 4.3 min, the quick run 11 min,
+    the golden take 2 min, the horizon take 9 min and its rules 9.5 min, the two near guards 3.4 min, two players
+    0.6 min, ten switches 11 min, five washups 12.3 min, the bench 5 min: about 71 min (the regression test
+    proper, without the ten and five repeats, about 47 min).
+- Not run (the nightly's): the full run, the core's long set, every other guard, three players.
+
+## B276 The joiner's hour at the gong is the host's, every time (2026-11-23, Done, the Mac)
+- Commit: `25073e4d`.
+- What was a tick out: the game. The host moved its day the moment the gong's deed reached it (`Sky.ShiftHour`) and
+  sent the new shift as a network variable, which the joiner learnt a network tick or two later. So at the
+  shared-clock moment straddling the deed the host logged the new hour and the joiner the old (4.32 h apart). The
+  check read both at the same shared moment, as it should.
+- Did: in a session the gong (and the Debug page's time) move the day at a moment of the shared clock: the next whole
+  second at least 0.5 s on (`SwitchPlan.DayMovesAt`). The host sends that moment and the shift with it (`NetWorld`'s
+  `hourNext`, a `HourNext`), and each machine's `Sky` takes the new shift once its own clock reaches it (`Sky.ShiftHourAt`,
+  `ShiftTo`, `NextShift`). Alone, the day moves at once, as before. Not in `NetSession` (R03).
+- Proved: the switches check (`net.mjs <folder> 60 local switches`): on the tip's build "the joiner's hour within
+  4.320 h" failed 7 of 10 runs; on the batch 10 of 10 passed ("within 0.000 h", 84 to 86 moments each). `SwitchTests.TheDayMovesOnAtAWholeSecondOfTheSharedClock`
+  (core). Logs: `boatgame-logs/b9/tip-switches-1..10`, `sw-1..10`.
+- Behaviour a player could notice: in a session the day moves on 0.5 to 1.5 s after the gong is struck (the gong's
+  sound at once); alone, no change.
+- Layers: the batch's.
+
+## B275 A joiner washed up comes ashore, and both see the pennant the same way (2026-11-23, Done, the Mac)
+- Commit: `030067a0`.
+- Seen wrong first, on the tip's build (`net.mjs <folder> 140 local washup`, `boatgame-logs/b9/tip-washup`):
+  - "the joiner never went from swimming to ashore" was batch 8's run being 60 s long; the check wants 140 s (the
+    joiner comes to at clock about 110). At 140 s on the tip both machines see the joiner go from swimming to ashore.
+  - The pennant: 1280 moments, at most 105.5 degrees apart (mean 6.5), FAIL. All of it the Log raft's (119 of 128
+    moments over 10 degrees), the boat the host stands on 900 m from the swimming joiner: the host's pennant points
+    downwind (about 185 degrees, the wind toward 185), the joiner's copy about 120.
+- The cause: `Boat.PennantWind` took the wind from `Sea.WindAt`, which is the wind round this machine's own view
+  (the sea's weather is made at the camera) with only the gusts looked up at the boat. A boat far from the view
+  showed the viewer's wind: on the joiner, 900 m out, a different breeze from the one at the raft.
+- The commit at fault: a5d8f260 (2026-11-22, "fix: every player sees the pennant fly"), which made every copy's
+  pennant feel `Sea.WindAt` and added the pennant check. Built and run at a5d8f260 in a scratch worktree (its Library
+  a copy of the main clone's): washup's pennant at most 106.1 degrees (mean 6.5), FAIL, the joiner ashore on both.
+  Before it a copy's pennant kept its built way and no pennant was reported, so there is nothing earlier to bisect;
+  the washup check last ran at 140 s at B57 (2026-11-19), before the pennant check.
+- Did: a boat more than 250 m from this machine's view feels the wind where it is (`Boat.WindAt`: the weather ahead
+  at its place, felt as the sky feels it, with the first breeze and the gusts there), looked up once a second; within
+  250 m it is the sea's wind as before. `Sky.PlaceHere`.
+- Proved: washup on the batch 5 of 5: the joiner from swimming to ashore on both machines each time (at clock 109 to 111), the pennant at most 3.9 to 5.8 degrees apart (mean 0.2) against 105.5 on the tip, the bundles as before (900 strewn and the same on both, 902 aboard). Logs: `boatgame-logs/b9/wu-1..5`.
+- Behaviour a player could notice: the pennant of a boat more than 250 m off points with the wind where that boat is
+  (it may turn a little as the boat comes within 250 m of you).
+- Layers: the batch's.
+
+## R16 The land's last reaches to the player (2026-11-23, Blocked: the save's reach to the pace settings, the land half in, the Mac)
+- Did (`983a3600`): the land asks for its player through a small face of its own, `ILandCrew` (`Land/LandCrew.cs`,
+  an `IHere` with what the land needs: the deck it stands on as a `Component`, whether it can board, what it looks
+  at, its hands, its weariness and sinking, its carrying; `LandCrew.Mine` is `Crews.Here`). `Sailor` is one
+  (explicit members where it has a field). `Castaway`, `LooseThings`, `Sandcastles`, `VillageMast` and `WashUp`
+  name `Sailor` nowhere; `LooseThings` takes the deck's floor from `Boat.Floor`.
+- Proved: the land's reaches to the player: 5 lines before (Castaway 16 uses, LooseThings 13, Sandcastles 7,
+  VillageMast 2, WashUp 2), 0 after; lint 136 old before, 131 after, 0 new; `modules-known.txt` not edited (5 lines
+  for the curator to take out). Nothing seen changes: the batch's quick run, golden views and two players.
+- Blocked, the save's half: `SaveGame` holds a `PaceSettings` (4 uses, save>sky). The pace settings read the weather
+  kinds' dials (`WeatherKinds`, `WeatherKind`, `WeatherSetting`, all sky), so mapping `PaceSettings.cs` into the world
+  module beside `Settings` gives 3 new world>sky reaches (tried, lint, not kept). Either the map lets the save use
+  the sky, or the pace's numbers are kept in the save as a plain record the sky reads: the curator's call.
+- Layers: the batch's.
+
+## W11 The sea is the same at x and at x less the world's width (2026-11-23, Blocked, the Mac)
+- Did (branch `task/W11-sea-repeats`, 04cbbd7d, not merged): a core test `SeaRepeatsTests`: the sea as play makes it
+  for a view (the bank, the far swell, the islands' bent swell, a storm's swell), at 200 places (100 by islands, 100
+  along the seam) and 4 times, at x and x - 240 km: height, slope and the crests' folding (the foam's measure).
+  - Before: height 1.705 m apart (the sea up to 2.08 m), slope 0.545, folding 0.190 (with storms' swells; W02's 0.54 m
+    was without).
+  - With the far and bent swell made whole counts round the world (`AddSwell` by `AroundTheWorld`) and each wave's
+    phase at the origin taken from its whole-count wave number in double (`WholeTimesRound`), the storm swell's phase
+    likewise: 0.411 mm, slope 0.00013, folding 0.000015.
+- Blocked, with the reason: a wave that turns cannot be a whole count round the world all the time. The far swell
+  wanders and a storm's swell turns as it is followed; each time its whole count steps by one, its crests at the view
+  jump by (2 pi / 240 km) times the distance from where its phase is pinned. `StormSwellTests.TheCrestsNeverJump`
+  shows it: 0.86 rad against its limit 0.02. The far swell would do the same (no test yet), about 0.13 rad 5 km out
+  and 1.3 rad 50 km out. Nothing was moved in play.
+- What would do it, for the curator: each turning wave drawn as its two nearest whole-count waves, its height shared
+  between them by how far between it is, so it turns without a jump (an amplitude beat 240 km long; twice the swell's
+  waves); or the swell's way held to whole counts and faded from one to the next. Either is more than this M.
+- The sailing and bench kept lines: not run (nothing merged).
+- Layers: `dotnet test core` on the branch (536 of 541: the 3 `SeaLookTests` sea-as-it-was asserts off by 1 ulp and
+  `TheCrestsNeverJump`, and the known `CheapOnTheWorkerThread`).
+
+## R06 Each module has its own small scene (2026-11-23, Blocked, the Mac: not started)
+- Not started: the batch's time went to B275's bisect and W11. Read: R02's `ScenePart`s and `SailingTestBuilder`
+  (one scene, every part found and laid in order; the build holds that one scene).
+- What it needs, for the curator to split: the parts laid by a scene's own list (a scene of the sea and sky alone,
+  one of the home island alone; the ship's left until its plan is merged, as the curator said); the build holding
+  those scenes and the game starting in one by name; `views.mjs --scene` and `bench.mjs --scene` with each scene's
+  kept views and line; `layers.mjs` and `modules.mjs` naming them.

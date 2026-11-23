@@ -20,13 +20,13 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | R04 | The weather is read by those who need it, not pushed into them by the sky's one file (the user) | M | ready | builder (pc) | R01, R09 |  | `docs/backlog/R04-the-weather-is-read-not-pushed.md` |
 | R10 | The boats and the land ask a crew interface, not the player's own class (found by R01: the boat and the player changed together in 28 commits) | M | done | builder (mac) | R01 |  | `docs/backlog/R10-a-crew-interface.md` |
 | R11 | The carried things and the wrecked start are modules of their own, out of the land's code (found by R01: 53 reaches out of the land) | M | later | builder (pc) | R01 |  |  |
-| R16 | The land's last 10 reaches to the player (weariness, sinking, held things, the mast holder's eyes) asked through the crew face or small faces of their own; the save's reach to the pace settings (left by R10 and R14) | S | doing | builder (mac) | R10 |  | `docs/backlog/R16-the-lands-last-reaches-to-the-player.md` |
+| R16 | The land's last 10 reaches to the player (weariness, sinking, held things, the mast holder's eyes) asked through the crew face or small faces of their own; the save's reach to the pace settings (left by R10 and R14) | S | blocked | builder (mac) | R10 |  | `docs/backlog/R16-the-lands-last-reaches-to-the-player.md` |
 | R12 | A sound is asked of the sound module, not built by the land and boat code (found by R01) | S | done | builder (mac) | R01 |  | `docs/backlog/R12-a-sound-is-asked-not-built.md` |
 | R13 | The clock's speed has one owner (found by R01: written from four modules) | S | done | builder (mac) | R01 |  | `docs/backlog/R13-the-clocks-speed-has-one-owner.md` |
 | R14 | The player's settings are a plain value low in the map (found by R01) | S | done | builder (mac) | R01 |  | `docs/backlog/R14-the-players-settings-low-in-the-map.md` |
 | R15 | The air's sums live in one module: the far view and the sky no longer loop through each other (found by R01) | M | later | builder (pc) | F25 |  |  |
 | R05 | An island is raised in steps each land feature brings (the user) | M | done | builder (mac) | R01 |  | `docs/backlog/R05-raising-an-island-in-steps-each-feature-brings.md` |
-| R06 | Each module has its own small scene, views and frame-rate line: the sea and sky alone, the ship alone, an island alone (the user) | M | doing | builder (mac) | R02 |  | `docs/backlog/R06-a-scene-for-each-module.md` |
+| R06 | Each module has its own small scene, views and frame-rate line: the sea and sky alone, the ship alone, an island alone (the user) | M | blocked | builder (mac) | R02 |  | `docs/backlog/R06-a-scene-for-each-module.md` |
 | R08 | The player's moving, hands and view are parts that do not edit each other (the user) | M | done | builder (mac) | R01 |  | `docs/backlog/R08-the-player-in-parts.md` |
 | R07 | The compiler holds the module map: an assembly a module (the user) | M | ready | builder (pc) | R01, R04 |  | `docs/backlog/R07-an-assembly-for-each-module.md` |
 | T64 | The slow checks run after each batch in the nightly's own clone, a step at a time, and name the range to bisect (the user) | S | done | builder (pc) |  |  | `docs/backlog/T64-the-slow-set-after-each-batch.md` |
@@ -227,8 +227,8 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B38 | The scripted run only marks the game as built once the build worked | S | done | builder (mac) |  |  | `docs/backlog/B38-built-only-if-built.md` |
 | B228 | A wave master for each domain: far apart, each player masters their own sea (D19, the user) | M | ready | builder (pc) | B145, B171 |  | `docs/backlog/B228-a-wave-master-for-each-domain.md` |
 | B229 | Wave masters meet and part without a jump (D19, the user) | M | ready | builder (pc) | B228 |  | `docs/backlog/B229-wave-masters-meet-and-part.md` |
-| B275 | A joiner washed up goes from swimming to ashore, and both machines see the pennant the same way (fails on the tip; found by the Mac) | S | doing | builder (mac) |  |  | `docs/backlog/B275-the-joiner-washed-up-comes-ashore.md` |
-| B276 | The joiner's hour at the gong is the host's every time: the switches check stops failing at random (found by the Mac) | S | doing | builder (mac) |  |  | `docs/backlog/B276-the-joiners-hour-at-the-gong.md` |
+| B275 | A joiner washed up goes from swimming to ashore, and both machines see the pennant the same way (fails on the tip; found by the Mac) | S | done | builder (mac) |  |  | `docs/backlog/B275-the-joiner-washed-up-comes-ashore.md` |
+| B276 | The joiner's hour at the gong is the host's every time: the switches check stops failing at random (found by the Mac) | S | done | builder (mac) |  |  | `docs/backlog/B276-the-joiners-hour-at-the-gong.md` |
 | B206 | The open-sea skip goes where storms come | S | done | builder (pc) |  |  | `docs/backlog/B206-the-open-sea-skip-goes-where-storms-come.md` |
 | T29 | loom.mjs runs through: a woven sail let go at the mast stays fitted | S | done | builder (pc) |  |  | `docs/backlog/T29-loom-mjs-runs-through.md` |
 | B129 | Clouds move smoothly, never jump (the user, watching the clips) | S | done | builder (pc) |  |  | `docs/backlog/B129-clouds-move-smoothly.md` |
@@ -394,7 +394,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B83 | A torch to carry: take one from the village, it lights the dark, goes out in water and dies in rain, relit at a fire (the user) | M | done | builder (mac) |  |  | `docs/backlog/B83-a-torch-to-carry.md` |
 | B162 | Whirlpools: a danger between islands, read by the foam - the Unity half: the whirlpools drawn and felt in play (its core part merged) | M | ready | builder (pc) | B157 |  | `docs/backlog/B162-whirlpools.md` |
 | B163 | Rogue waves: rare, much higher, warned of by the sets (the user, X03) | M | ready | builder (mac) | B158 |  | `docs/backlog/B163-rogue-waves.md` |
-| W11 | The sea is the same at x and at x less the world's width: the far swell and the islands' bent swell repeat (split from W02) | M | doing | builder (mac) |  |  | `docs/backlog/W11-the-sea-repeats-round-the-world.md` |
+| W11 | The sea is the same at x and at x less the world's width: the far swell and the islands' bent swell repeat (split from W02) | M | blocked | builder (mac) |  |  | `docs/backlog/W11-the-sea-repeats-round-the-world.md` |
 | W12 | Sailors, boats and loose things are moved across the world's seam with no jump (split from W02) | S | later | builder (mac) | W11 |  |  |
 | W13 | Two players either side of the world's seam see each other rightly (split from W02) | S | later | builder (mac) | W12, R03 |  |  |
 | W02 | The world wraps east to west - check in play that sailing past the edge wraps, and close it (its core part merged) | S | later | builder (mac) | W11, W12, W13 |  | `docs/backlog/W02-the-world-wraps.md` |
