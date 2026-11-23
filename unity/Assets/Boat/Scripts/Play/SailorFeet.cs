@@ -111,12 +111,9 @@ public partial class Sailor
 
     void Afoot(Vector2 move, bool took)
     {
-        LookingAt = null;
-        CouldHelp = Pulling = null;
+        OffBoat();
         float dt = GameClock.StepAtMost(0.05f);
         var sea = Sea.Instance;
-        if (Diving && Dive(sea, dt)) return;
-        if (HangingOn != null && Hang(sea, move, dt)) return;
         float look = Under > 0.05f ? standHeight - 0.05f : 3f;
         float ground = Ground(at, look, out var underfoot), water = -1000f;
         Vector3 flow = Vector3.zero;
@@ -154,86 +151,8 @@ public partial class Sailor
         stroke += step.magnitude * (Swimming ? 0.9f : 0.75f);
 
         moving = Mathf.Lerp(moving, Mathf.Clamp01(move.magnitude), 1f - Mathf.Exp(-dt / 0.25f));
-        if (Swimming)
-        {
-            at += new Vector3(flow.x, 0f, flow.z) * (carried * dt * Mathf.Exp(-Under / 3f));
-            var skull = at + Vector3.up * standHeight;
-            int near = Physics.OverlapSphereNonAlloc(skull, HullClear, overlaps, ~0, QueryTriggerInteraction.Ignore);
-            for (int i = 0; i < near; i++)
-            {
-                var hull = overlaps[i];
-                if (hull.attachedRigidbody == null || hull.GetComponentInParent<Boat>() == null) continue;
-                var off = skull - hull.ClosestPoint(skull);
-                float gap = off.magnitude;
-                if (gap >= HullClear) continue;
-                if (gap < 0.02f) { Under += 2.5f * dt; continue; }
-                var push = off / gap * (HullClear - gap);
-                at += new Vector3(push.x, 0f, push.z);
-                if (push.y < 0f) Under += -push.y;
-            }
-            floatAt = Mathf.Lerp(floatAt, water, 1f - Mathf.Exp(-dt / Mathf.Lerp(0.1f, 1.1f, swimCalm)));
-            floatAt = Mathf.Max(floatAt, water - headAbove + 0.05f);
-            float down = Mathf.Sin(pitch * Mathf.Deg2Rad) * move.y * swimSpeed;
-            if (Under <= 0f && pitch < 25f) down = 0f;
-            if (Breath <= 0f) down = -1.6f;
-            else if (Under > 0f) down -= 0.3f;
-            if (Sinking) down = 1.2f;
-            Under = Mathf.Clamp(Under + down * dt, 0f, Mathf.Min(deepest, Mathf.Max(0f, depth - 0.7f)));
-            if (testDepth is { } held)
-            {
-                Under = Mathf.Clamp(held, 0f, Mathf.Min(deepest, Mathf.Max(0f, depth - 0.7f)));
-                Breath = 1f;
-            }
-            if (Under > 0.05f)
-            {
-                float eyeNow = floatAt + headAbove - Under;
-                int over = Physics.RaycastNonAlloc(new Vector3(at.x, eyeNow, at.z), Vector3.up, hits, 3f, ~0, QueryTriggerInteraction.Ignore);
-                for (int i = 0; i < over; i++)
-                    if (hits[i].rigidbody == null && hits[i].distance < 0.4f) Under += 0.4f - hits[i].distance;
-            }
-            Breath = Mathf.Clamp01(Breath + (Under > 0.05f ? -dt / breathFor : dt / 3f));
-            if (Under > 0f) at -= step * (1f - Mathf.Cos(pitch * Mathf.Deg2Rad)) * Mathf.Clamp01(move.y);
-            at.y = floatAt + headAbove - Under - standHeight;
-            stroke += (Under > 0f ? 0.5f : 0.35f) * (1f - moving) * dt;
-        }
-        else
-        {
-            bool onGround = at.y <= nextGround + 0.03f;
-            if (onGround && jumped && depth < 0.5f)
-            {
-                rise = jumpSpeed;
-                var facing = fly.sqrMagnitude > 0.01f ? fly : Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
-                if (Ahead(at, facing, null, false, out var to, out var deck) == Beyond.Boat)
-                    fly = JumpFor(at, to, deck.Root.Body.GetPointVelocity(to));
-                JumpedFrom = at;
-                JumpTop = at.y;
-            }
-            if (!onGround || rise > 0f)
-            {
-                rise = Mathf.Max(rise - 9.81f * dt, -14f);
-                at.y += rise * dt;
-            }
-            if (at.y <= nextGround)
-            {
-                at.y = nextGround;
-                rise = 0f;
-            }
-            InAir = at.y > nextGround + 0.03f;
-            JumpTop = Mathf.Max(JumpTop, at.y);
-            if (InAir) TestTrail?.Append(string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0:0.00}s feet {1:0.00} {2:0.00} {3:0.00}, ground {4:0.00}, water {5:0.00}; ", GameClock.Time, at.x, at.y, at.z, nextGround, water));
-            if (InAir && rise <= 0f)
-            {
-                var deck = BoatUnder(at + Vector3.up * 1.2f, 1.3f, out var on);
-                if (deck != null && on.y >= at.y)
-                {
-                    Board(deck, on);
-                    return;
-                }
-            }
-            floatAt = water;
-            Under = 0f;
-            Breath = Mathf.Clamp01(Breath + dt / 3f);
-        }
+        if (Swimming) SwimStep(move, dt, water, depth, flow, step);
+        else if (WalkStep(dt, water, depth, nextGround)) return;
         transform.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f));
 
         CouldBoard = null;
@@ -287,78 +206,6 @@ public partial class Sailor
         return false;
     }
 
-    void StandUp()
-    {
-        Pose = Rest.Pose.Up;
-        OnEdge = false;
-    }
-
-    void Settle(bool pressed, bool walking, bool free, System.Func<bool> sitHere, System.Func<bool> lieHere)
-    {
-        bool canLie = Pose == Rest.Pose.Lying || pressed && Pose == Rest.Pose.Sitting && lieHere();
-        var next = Rest.Next(Pose, pressed, walking, Running, free, Carrying == 0, canLie);
-        if (next == Pose) return;
-        if (next == Rest.Pose.Sitting && !Rest.Seated(Pose))
-        {
-            BodyYaw = yaw;
-            OnEdge = sitHere();
-        }
-        if (next == Rest.Pose.Lying) pitch = Mathf.Min(pitch, Rest.LieLooks);
-        Pose = next;
-        if (!Rest.Seated(Pose)) OnEdge = false;
-    }
-
-    Vector3 Way => Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
-    Vector3 HeadBack => Quaternion.Euler(0f, BodyYaw, 0f) * Vector3.back * Rest.HeadAt;
-
-    bool SitAshore(float ground)
-    {
-        var from = at;
-        var way = Way;
-        var sea = Sea.Instance;
-        float Height(float d)
-        {
-            var p = from + way * d;
-            float g = Ground(p);
-            return sea != null ? Mathf.Max(g, sea.HeightAt(p)) : g;
-        }
-        if (!Rest.EdgeAt(ground, Height, out float seat)) return false;
-        at = from + way * seat;
-        at.y = Mathf.Max(Ground(at), ground - Rest.Level);
-        return true;
-    }
-
-    bool LieAshore(float ground)
-    {
-        var head = at + HeadBack;
-        float g = Ground(head), water = Sea.Instance != null ? Sea.Instance.HeightAt(head) : -1000f;
-        return Rest.CanLie(ground, g) && water - g < Rest.Wet;
-    }
-
-    static bool OnBoard(BoatDesign d, Vector3 local) => Mathf.Abs(local.z) <= d.length * 0.5f && Mathf.Abs(local.x) <= HullShape.HalfWidth(d, local.z);
-
-    bool SitAboard()
-    {
-        var d = boat.design;
-        if (!d.awash) return false;
-        var way = Way;
-        for (float s = Rest.EdgeStep; s <= Rest.EdgeReach + 1e-4f; s += Rest.EdgeStep)
-        {
-            if (OnBoard(d, feet + way * s)) continue;
-            feet += way * Mathf.Max(0f, s - Rest.EdgeIn);
-            feet.y = Floor(d);
-            return true;
-        }
-        return false;
-    }
-
-    bool LieAboard()
-    {
-        var d = boat.design;
-        var head = feet + HeadBack;
-        return OnBoard(d, head) && Mathf.Abs(head.x) <= HullShape.HalfWidth(d, head.z) * (d.awash ? 0.95f : 0.8f);
-    }
-
     float GoingAt(Vector3 heading, float ground, float look, Collider underfoot)
     {
         if (heading.sqrMagnitude < 1e-6f) return 1f;
@@ -386,5 +233,53 @@ public partial class Sailor
         for (int i = 0; i < n; i++)
             if (hits[i].rigidbody == null && hits[i].distance > 0f && Mathf.Abs(hits[i].normal.y) < 0.45f) return true;
         return false;
+    }
+
+    void OffBoat()
+    {
+        LookingAt = null;
+        CouldHelp = Pulling = null;
+    }
+
+    void PlaceAfoot(Vector3 headBack)
+    {
+        bool dived = Under > 0.05f;
+        float sway = Swimming ? 0.035f * Mathf.Sin(stroke * 2.2f) * (dived ? 0.3f : 1f) : 0.02f * Mathf.Abs(Mathf.Sin(stroke * 2.6f));
+        var head = ClearOfHulls(transform.position + Vector3.up * (standHeight - lowered + sway) + headBack);
+        var facing = Quaternion.Euler(pitch, yaw, Swimming ? 1.2f * Mathf.Sin(stroke * 1.1f) : 0f);
+        view.transform.SetPositionAndRotation(head, facing);
+        if (restFov > 0f) view.fieldOfView = Mathf.Lerp(view.fieldOfView, restFov, 1f - Mathf.Exp(-GameClock.Step / 0.6f));
+        var turned = Quaternion.Euler(0f, yaw, 0f);
+        CarryNow(head, facing);
+        var hand = new Vector3[2];
+        if (Swimming) PoseSwimming(head, facing, turned, dived, hand);
+        else PoseWalking(head, facing, turned, hand);
+        if (robot != null)
+        {
+            Vector3? Grip(int i) => Digging ? sandAt[i] : HangingOn != null && held[i]
+                ? HangingOn.transform.TransformPoint(HangAt) + turned * new Vector3(i == 0 ? -0.2f : 0.2f, 0.03f, 0f)
+                : Swimming ? null : HeldOn(i, head, turned) ?? FreeHand(i, head, Quaternion.Euler(0f, Body, 0f));
+            var from = HangingOn != null ? head - turned * new Vector3(0f, 0.22f, 0.45f) : Swimming && !Diving ? head - turned * new Vector3(0f, 0.3f, 0.5f) : head;
+            robot.Deck = null;
+            robot.Pose(from, Body, moving * (Swimming ? swimSpeed : landSpeed * RunsBy * Rest.Pace(Pose)), lowered, Swimming, HangingOn != null ? 0f : pitch, Grip(0), Grip(1), Diving ? DiveWay : (Vector3?)null, Pose, OnEdge);
+        }
+    }
+
+    sealed class OnItsFeet : WayOfBeing
+    {
+        public override int Order => 30;
+        public override bool Takes(Sailor s, in Frame f)
+        {
+            if (s.boat != null) return false;
+            s.Afoot(f.move, f.took);
+            return true;
+        }
+
+        public override bool Places(Sailor s, Vector3 headBack)
+        {
+            if (s.boat != null) return false;
+            s.PlaceAfoot(headBack);
+            return true;
+        }
     }
 }

@@ -345,39 +345,6 @@ public partial class Sailor : MonoBehaviour, ICrew
 
     public void Leave(Vector3 way) => Leave(way, 0.9f);
 
-    public bool Flying { get; private set; }
-
-    public void Fly(bool on)
-    {
-        if (on == Flying) return;
-        Flying = on;
-        if (on && boat != null) Leave(Vector3.up, 0.3f);
-        HangingOn = null;
-        Diving = false;
-        Climb = 0f;
-        Under = 0f;
-        Swimming = false;
-        StandUp();
-        InAir = true;
-        rise = 0f;
-        fly = Vector3.zero;
-        Debug.Log(on ? "FLY on, from " + at.ToString("F1") : "FLY off, dropping from " + at.ToString("F1"));
-    }
-
-    void FlyAbout(Vector2 move, bool up, bool down)
-    {
-        float dt = GameClock.StepAtMost(0.05f);
-        if (boat != null) Leave(Vector3.up, 0.3f);
-        at = Flight.Step(at, yaw, pitch, move, up, down, Running, dt);
-        moving = Mathf.Lerp(moving, Mathf.Clamp01(move.magnitude), 1f - Mathf.Exp(-dt / 0.25f));
-        LookingAt = null;
-        CouldHelp = Pulling = null;
-        CouldBoard = null;
-        Swimming = false;
-        InAir = true;
-        transform.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f));
-    }
-
     void Leave(Vector3 way, float outBy)
     {
         if (boat == null) return;
@@ -471,34 +438,13 @@ public partial class Sailor : MonoBehaviour, ICrew
         held[0] = hand[0];
         held[1] = hand[1];
         HandClosed = took;
-        if (Flying)
-        {
-            FlyAbout(move, intent.jumpHeld, intent.restHeld);
-            return;
-        }
-        if (boat == null)
-        {
-            Afoot(move, took);
-            return;
-        }
+        var frame = new Frame(move, hand, took, jump, rest, intent.jumpHeld, intent.restHeld);
+        foreach (var way in Ways)
+            if (way.Takes(this, frame)) return;
+    }
 
-        FindLookingAt();
-        FindPost();
-        for (int i = 0; i < 2; i++)
-        {
-            if (hand[i] && Holding[i] == null && !Laden[i] && !Reaching && LookingAt != null && LookingAt.HeldBy == null) Grab(i, LookingAt);
-            else if (!hand[i] && Holding[i] != null) LetGo(i);
-        }
-
-        bool fixedHand = System.Array.Exists(Holding, h => h != null && h.grip is Grip.Tiller or Grip.Oar or Grip.Sheet or Grip.Halyard or Grip.Anchor);
-        bool bails = System.Array.Exists(Holding, h => h != null && h.grip == Grip.Bucket) && Mathf.Abs(move.y) > 0.3f;
-        Settle(rest, move.magnitude > 0.2f && !fixedHand && !bails, true, SitAboard, LieAboard);
-        if (GustThrows()) return;
-        Work(move);
-        transform.localPosition = feet;
-        transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
-
-        // A crew mate in the water, looked at and within a reach down: a hand held on them pulls them aboard.
+    void FindCrewMateInWater()
+    {
         CouldHelp = null;
         if (LookingAt == null)
             foreach (var other in NetSailor.All)
@@ -507,30 +453,6 @@ public partial class Sailor : MonoBehaviour, ICrew
                 var to = other.Eyes - view.transform.position;
                 if (to.magnitude < reach + 1.4f && Vector3.Angle(view.transform.forward, to) < 28f) CouldHelp = other;
             }
-        bool pulls = CouldHelp != null && (hand[0] && Holding[0] == null && !Laden[0] || hand[1] && Holding[1] == null && !Laden[1]);
-        Pulling = pulls ? CouldHelp : null;
-        pulled = pulls ? pulled + GameClock.Step : 0f;
-        if (pulls && pulled >= pullFor)
-        {
-            pulled = 0f;
-            var toward = boat.transform.InverseTransformPoint(CouldHelp.Eyes) - feet;
-            toward.y = 0f;
-            CouldHelp.PullAboard(boat, feet + toward.normalized * 0.7f);
-            Debug.Log("NET PULL a crew mate out of the water");
-        }
-
-        if (jump && !HasTiller && System.Array.TrueForAll(Holding, h => h == null || h.carried))
-        {
-            var way = Quaternion.Euler(0f, yaw, 0f) * (move.sqrMagnitude > 0.01f ? new Vector3(move.x, 0f, move.y) : Vector3.forward);
-            var probe = feet + way.normalized * 0.7f;
-            if ((Within(boat.design, probe) - new Vector3(probe.x, Floor(boat.design), probe.z)).sqrMagnitude > 0.04f)
-            {
-                var over = boat.transform.TransformDirection(way);
-                if (Ahead(transform.position, over, boat, true, out var to, out _) != Beyond.Water) JumpOff(way, to);
-                else if (DeepEnoughToDive(transform.position, over)) Leap(way, true);
-                else JumpOff(way, Bottom(transform.position, over));
-            }
-        }
     }
 
     public void TestJump() => scripted.jump = true;
@@ -600,47 +522,6 @@ public partial class Sailor : MonoBehaviour, ICrew
 
     static float Ground(Vector3 p, float from = 3f) => Ground(p, from, out _);
 
-    static readonly System.Func<Vector3, Vector3> clearOnce = ClearOfHullsOnce;
-
-    static Vector3 ClearOfHulls(Vector3 eye) => ViewClear.Settled(eye, clearOnce);
-
-    static Vector3 ClearOfHullsOnce(Vector3 eye)
-    {
-        int n = Physics.OverlapSphereNonAlloc(eye, ViewClear.Search, overlaps, ~0, QueryTriggerInteraction.Ignore);
-        for (int i = 0; i < n; i++)
-        {
-            var hull = overlaps[i];
-            var body = hull.attachedRigidbody;
-            if (body == null || (hull is MeshCollider mesh && !mesh.convex) || hull.GetComponentInParent<Boat>() == null) continue;
-            var drawn = body.transform;
-            var asDrawn = Matrix4x4.TRS(body.position, body.rotation, Vector3.one) * Matrix4x4.TRS(drawn.position, drawn.rotation, Vector3.one).inverse;
-            var held = asDrawn * hull.transform.localToWorldMatrix;
-            eye = OutOf(hull, held, eye, asDrawn);
-            eye = OutOf(hull, held, eye, Matrix4x4.identity);
-            eye = OutOf(hull, held, eye, Matrix4x4.Translate(ViewClear.Coming(body.GetPointVelocity(eye), GameClock.Step)));
-        }
-        return eye;
-    }
-
-    static Vector3 OutOf(Collider hull, Matrix4x4 held, Vector3 eye, Matrix4x4 into)
-    {
-        var at = into.MultiplyPoint3x4(eye);
-        var nearest = hull.ClosestPoint(at);
-        var outward = Vector3.up;
-        float depth = 0f;
-        if ((at - nearest).sqrMagnitude < 1e-8f)
-        {
-            if (hull is MeshCollider mesh && mesh.sharedMesh != null)
-            {
-                var box = mesh.sharedMesh.bounds;
-                outward = held.MultiplyVector(ViewClear.OutOfBox(held.inverse.MultiplyPoint3x4(at), box.min, box.max, out depth));
-            }
-            else outward = ViewClear.OutOfBox(at, hull.bounds.min, hull.bounds.max, out depth);
-        }
-        var moved = ViewClear.Out(at, nearest, outward, depth, ViewClear.Clear);
-        return eye + into.inverse.MultiplyVector(moved - at);
-    }
-
     static float Ground(Vector3 p, float from, out Collider on)
     {
         int n = Physics.RaycastNonAlloc(new Vector3(p.x, p.y + from, p.z), Vector3.down, hits, 80f, ~0, QueryTriggerInteraction.Ignore);
@@ -655,14 +536,6 @@ public partial class Sailor : MonoBehaviour, ICrew
         return best;
     }
 
-    Vector3 LeanedAhead()
-    {
-        if (robot == null) return Vector3.zero;
-        var by = robot.HeadLeanedBy;
-        by.y = 0f;
-        return by;
-    }
-
     void LateUpdate()
     {
         using var cost = Cost.Of("Sailor.LateUpdate");
@@ -672,56 +545,6 @@ public partial class Sailor : MonoBehaviour, ICrew
     }
 
     public bool ThirdPersonNow => Settings.ThirdPerson;
-    public Vector3 DrawnFrom { get; private set; }
-    public float DrawnBack => drawnBack;
-    float drawnBack;
-    const float ViewRound = 0.12f;
-
-    void PlaceDrawnView()
-    {
-        bool third = ThirdPersonNow;
-        if (robot != null) robot.ShowsHead(third);
-        var eye = view.transform;
-        var eyes = eye.position;
-        if (!third)
-        {
-            DrawnFrom = eyes;
-            drawnBack = 0f;
-            return;
-        }
-        float over = ThirdPerson.Allowed(ThirdPerson.Over, OpenTo(eyes, Vector3.up, ThirdPerson.Over + ThirdPerson.Room));
-        var pivot = eyes + Vector3.up * over;
-        var behind = ThirdPerson.Behind(eye.rotation);
-        float open = OpenTo(pivot, behind, ThirdPerson.Back + ThirdPerson.Room);
-        var village = Village.Instance;
-        if (village != null)
-            foreach (var h in village.Huts)
-                if (HutPlan.Inside(h, eyes)) open = Mathf.Min(open, ThirdPerson.InRoom(pivot, behind, open, h.middle, h.r - ThirdPerson.Room, h.middle.y + h.wall) + ThirdPerson.Room);
-        drawnBack = ThirdPerson.Eased(drawnBack, ThirdPerson.Allowed(ThirdPerson.Back, open), GameClock.FrameTookSeconds);
-        var at = pivot + behind * drawnBack;
-        var sea = Sea.Instance;
-        DrawnFrom = sea != null ? ThirdPerson.OverTheSea(at, sea.HeightAt(at)) : at;
-    }
-
-    float OpenTo(Vector3 from, Vector3 way, float most)
-    {
-        float open = most;
-        int n = Physics.SphereCastNonAlloc(from, ViewRound, way, hits, most, ~0, QueryTriggerInteraction.Ignore);
-        for (int i = 0; i < n; i++)
-            if (hits[i].distance > 0f) open = Mathf.Min(open, hits[i].distance);
-        if (GameClock.Time - boatsFound > 2f || GameClock.Time < boatsFound)
-        {
-            boatsFound = GameClock.Time;
-            boatsNear = FindObjectsByType<Boat>(FindObjectsSortMode.InstanceID);
-        }
-        foreach (var b in boatsNear)
-            if (b != null && (b.transform.position - from).sqrMagnitude < (most + 30f) * (most + 30f))
-                open = Mathf.Min(open, b.SailCut(from, from + way * most) * most);
-        return open;
-    }
-
-    Boat[] boatsNear = System.Array.Empty<Boat>();
-    float boatsFound = -100f;
 
     void PlaceEyesAndBody()
     {
@@ -730,150 +553,7 @@ public partial class Sailor : MonoBehaviour, ICrew
         lowered = Mathf.Lerp(lowered, restLowered + (boat != null ? lean : 0f), settles);
         backBy = Mathf.Lerp(backBy, Rest.Back(Pose), settles);
         var headBack = Quaternion.Euler(0f, BodyYaw, 0f) * Vector3.back * backBy;
-        if (boat == null)
-        {
-            // On its own feet: the eyes over them, level; a little sway with each stride or stroke.
-            bool dived = Under > 0.05f;
-            float sway = Swimming ? 0.035f * Mathf.Sin(stroke * 2.2f) * (dived ? 0.3f : 1f) : 0.02f * Mathf.Abs(Mathf.Sin(stroke * 2.6f));
-            var head = ClearOfHulls(transform.position + Vector3.up * (standHeight - lowered + sway) + headBack);
-            var facing = Quaternion.Euler(pitch, yaw, Swimming ? 1.2f * Mathf.Sin(stroke * 1.1f) : 0f);
-            view.transform.SetPositionAndRotation(head, facing);
-            if (restFov > 0f) view.fieldOfView = Mathf.Lerp(view.fieldOfView, restFov, 1f - Mathf.Exp(-GameClock.Step / 0.6f));
-            var turned = Quaternion.Euler(0f, yaw, 0f);
-            CarryNow(head, facing);
-            var hand = new Vector3[2];
-            if (Swimming)
-            {
-                // A breaststroke, by how far it has swum: both hands reach ahead together, sweep out and
-                // back, and come in under the chest; the legs draw up and kick out behind. Under water
-                // the body lies along the way it looks; at the surface it hangs slanting from the head.
-                var lie = dived ? Quaternion.Euler(Mathf.Clamp(pitch, -60f, 75f), yaw, 0f) : turned;
-                float beat = Mathf.Repeat(stroke * 0.35f, 1f), size = 0.45f + 0.55f * moving;
-                // (0 to 0.35 the pull, 0.35 to 0.6 the hands come in, 0.6 to 1 the reach and the glide.)
-                Vector3 reach = new(0.07f, -0.24f, 0.62f), wide = new(0.4f, -0.44f, 0.24f), tucked = new(0.12f, -0.46f, 0.24f), across;
-                if (beat < 0.35f) across = Vector3.Lerp(reach, wide, Mathf.SmoothStep(0f, 1f, beat / 0.35f));
-                else if (beat < 0.6f) across = Vector3.Lerp(wide, tucked, Mathf.SmoothStep(0f, 1f, (beat - 0.35f) / 0.25f));
-                else across = Vector3.Lerp(tucked, reach, Mathf.SmoothStep(0f, 1f, (beat - 0.6f) / 0.4f));
-                across = Vector3.Lerp(new Vector3(0.22f, -0.32f, 0.4f), across, size);
-                for (int i = 0; i < 2; i++) hand[i] = head + lie * new Vector3(i == 0 ? -across.x : across.x, across.y, across.z);
-                // The kick: knees drawn up as the hands come in, feet thrown out and together on the reach.
-                float drawn = beat < 0.35f ? 0f : beat < 0.6f ? Mathf.SmoothStep(0f, 1f, (beat - 0.35f) / 0.25f) : 1f - Mathf.SmoothStep(0f, 1f, (beat - 0.6f) / 0.25f);
-                drawn *= size;
-                var hips = head + lie * (dived ? new Vector3(0f, -0.28f, -0.62f) : new Vector3(0f, -0.62f, -0.38f));
-                var back = dived ? new Vector3(0f, -0.05f, -1f) : new Vector3(0f, -0.72f, -0.7f).normalized;
-                var feet = new Vector3[2];
-                for (int i = 0; i < 2; i++)
-                {
-                    float sgn = i == 0 ? -1f : 1f;
-                    feet[i] = hips + lie * (back * Mathf.Lerp(0.86f, 0.45f, drawn) + new Vector3(sgn * Mathf.Lerp(0.1f, 0.34f, drawn), 0f, 0f));
-                }
-                if (arms != null)
-                {
-                    arms.Pose(head, lie, hand[0], hand[1], facing);
-                    arms.Stand(head, lie, hips, feet[0], feet[1], lie * new Vector3(0f, dived ? -1f : -0.3f, dived ? 0.2f : 1f));
-                }
-            }
-            else
-            {
-                // Ashore: hands low and ready, the feet under you, striding as you go.
-                for (int i = 0; i < 2; i++) hand[i] = Digging ? sandAt[i] : HeldOn(i, head, turned) ?? head + facing * new Vector3(i == 0 ? -0.24f : 0.24f, -0.3f, 0.45f);
-                var hips = head + turned * new Vector3(0f, -0.72f, -0.16f);
-                var feet = new Vector3[2];
-                for (int i = 0; i < 2; i++)
-                {
-                    float sgn = i == 0 ? -1f : 1f, swing = stroke * 2.6f + i * Mathf.PI;
-                    feet[i] = transform.position + turned * new Vector3(sgn * 0.11f, 0.04f + 0.09f * moving * Mathf.Max(0f, Mathf.Cos(swing)), -0.06f + 0.3f * moving * Mathf.Sin(swing));
-                }
-                if (arms != null)
-                {
-                    arms.Pose(head, turned, hand[0], hand[1], facing);
-                    arms.Stand(head, turned, hips, feet[0], feet[1], turned * Vector3.forward);
-                }
-            }
-            if (robot != null)
-            {
-                // Hanging on: the hands that hold are on the boat's side. Diving: head first, the way it goes.
-                // Carrying: both hands under what is carried.
-                Vector3? Grip(int i) => Digging ? sandAt[i] : HangingOn != null && held[i]
-                    ? HangingOn.transform.TransformPoint(HangAt) + turned * new Vector3(i == 0 ? -0.2f : 0.2f, 0.03f, 0f)
-                    : Swimming ? null : HeldOn(i, head, turned) ?? FreeHand(i, head, Quaternion.Euler(0f, Body, 0f));
-                // (Hanging on, its own body is kept back and low, out of its own eyes: only the arms come up into the view.)
-                // (Swimming too: leaning into its stroke, its shoulders would come up through the view.)
-                var from = HangingOn != null ? head - turned * new Vector3(0f, 0.22f, 0.45f) : Swimming && !Diving ? head - turned * new Vector3(0f, 0.3f, 0.5f) : head;
-                robot.Deck = null;
-                robot.Pose(from, Body, moving * (Swimming ? swimSpeed : landSpeed * RunsBy * Rest.Pace(Pose)), lowered, Swimming, HangingOn != null ? 0f : pitch, Grip(0), Grip(1), Diving ? DiveWay : (Vector3?)null, Pose, OnEdge);
-            }
-            return;
-        }
-        // The eyes: above the feet, the horizon level.
-        var fwd = Vector3.ProjectOnPlane(boat.transform.forward, Vector3.up);
-        float heading = fwd.sqrMagnitude > 1e-4f ? Mathf.Atan2(fwd.x, fwd.z) * Mathf.Rad2Deg : 0f;
-        // A landing off a crest knocks you down a little: the knees give and come back.
-        var root = boat.Root;
-        if (root.Slam > 0.8f && GameClock.Time - joltedAt > 0.3f)
-        {
-            joltedAt = GameClock.Time;
-            dipSpeed -= Mathf.Min(root.Slam, 6f) * joltBy;
-        }
-        if (root.StruckAt > struckSeen)
-        {
-            struckSeen = root.StruckAt;
-            dipSpeed -= Mathf.Min(root.StruckBy, 8f) * joltBy;
-        }
-        float dt = GameClock.StepAtMost(0.05f);
-        dipSpeed += (-dip * 180f - dipSpeed * 16f) * dt;
-        dip += dipSpeed * dt;
-        var eyes = transform.position + Vector3.up * (eyeHeight - lowered + Mathf.Clamp(dip, -0.35f, 0.1f)) + boat.transform.TransformVector(headBack) + Swayed();
-        bool seated = Rest.Seated(Pose);
-        steadyEyes = seated ? Rest.Steady(steadyEyes, eyes.y, GameClock.FrameTookSeconds) : eyes.y;
-        eyes.y = steadyEyes;
-        // The view takes a share of the boat's heel and pitch (all of it would turn the stomach; none
-        // and the boat seems to roll under a head that floats), and opens a little with speed.
-        var tilt = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(Vector3.up, boat.transform.up), seated ? Rest.TiltShare(rideShare, GameClock.Multiplier) : rideShare);
-        var turn = tilt * Quaternion.Euler(pitch, heading + yaw, 0f);
-        view.transform.SetPositionAndRotation(eyes + LeanedAhead(), turn);
-        var going = root.Body.linearVelocity; going.y = 0f;
-        view.fieldOfView = Mathf.Lerp(view.fieldOfView, restFov + Mathf.Clamp(going.magnitude - 3f, 0f, 9f) * widenBy, 1f - Mathf.Exp(-dt / 0.6f));
-
-        // The hands: on what they hold, or resting in front; a carried thing goes low in front, dipping
-        // into the bilge as you bail. The arms follow them.
-        var at = new Vector3[2];
-        var body = Quaternion.Euler(0f, heading + yaw, 0f);
-        CarryNow(eyes, turn);
-        var loose = new bool[2];
-        for (int i = 0; i < 2; i++)
-        {
-            var h = Holding[i];
-            if (h != null && h.carried)
-            {
-                float dip = boat.BailDip(Bailing);
-                var carry = ShoulderOf(eyes, body, i) + body * new Vector3(i == 0 ? 0.06f : -0.06f, -Grips.CarryBelow - dip - Grips.CarryOver, Grips.CarryAhead);
-                h.transform.position = carry;
-                at[i] = carry + Vector3.up * Grips.CarryOver;
-            }
-            else if (h != null) at[i] = h.HandAt(ShoulderOf(eyes, body, i), ArmReach(i));
-            else if (HeldOn(i, eyes, body) is Vector3 on)
-            {
-                at[i] = on;
-                loose[i] = true;
-            }
-            else at[i] = eyes + turn * new Vector3(i == 0 ? -0.24f : 0.24f, -0.24f, 0.5f); // low in view, ready
-        }
-        if (arms != null)
-        {
-            arms.Pose(eyes, body, at[0], at[1], turn);
-            // Kneeling on the deck: the hips over the heels, the knees forward on the boards.
-            var deck = transform.position;
-            var hips = deck + body * new Vector3(0f, 0.3f, -0.2f) + Vector3.up * Mathf.Clamp(dip, -0.2f, 0.05f);
-            arms.Stand(eyes, body, hips, deck + body * new Vector3(-0.13f, 0.06f, -0.42f), deck + body * new Vector3(0.13f, 0.06f, -0.42f), body * new Vector3(0f, -0.25f, 1f));
-        }
-        if (robot != null)
-        {
-            // (A hand pulling a crew mate out of the water reaches down to them.)
-            Vector3? Hand(int i) => Holding[i] != null || loose[i] ? at[i] : Pulling != null && held[i] ? Pulling.Eyes + Vector3.up * 0.15f : FreeHand(i, eyes, Quaternion.Euler(0f, heading + Body, 0f));
-            robot.Deck = boat;
-            robot.DeckFloor = Floor(boat.design);
-            robot.Pose(eyes, heading + Body, 0f, RobotBody.EyeHeight - eyeHeight + lowered, false, pitch, Hand(0), Hand(1), null, Pose, OnEdge);
-        }
+        foreach (var way in Ways)
+            if (way.Places(this, headBack)) return;
     }
 }

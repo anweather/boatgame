@@ -1,0 +1,133 @@
+using UnityEngine;
+
+public partial class Sailor
+{
+    void OnDeckFrame(Vector2 move, bool[] hand, bool jump, bool rest)
+    {
+        FindLookingAt();
+        FindPost();
+        for (int i = 0; i < 2; i++)
+        {
+            if (hand[i] && Holding[i] == null && !Laden[i] && !Reaching && LookingAt != null && LookingAt.HeldBy == null) Grab(i, LookingAt);
+            else if (!hand[i] && Holding[i] != null) LetGo(i);
+        }
+
+        bool fixedHand = System.Array.Exists(Holding, h => h != null && h.grip is Grip.Tiller or Grip.Oar or Grip.Sheet or Grip.Halyard or Grip.Anchor);
+        bool bails = System.Array.Exists(Holding, h => h != null && h.grip == Grip.Bucket) && Mathf.Abs(move.y) > 0.3f;
+        Settle(rest, move.magnitude > 0.2f && !fixedHand && !bails, true, SitAboard, LieAboard);
+        if (GustThrows()) return;
+        Work(move);
+        transform.localPosition = feet;
+        transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
+
+        FindCrewMateInWater();
+        bool pulls = CouldHelp != null && (hand[0] && Holding[0] == null && !Laden[0] || hand[1] && Holding[1] == null && !Laden[1]);
+        Pulling = pulls ? CouldHelp : null;
+        pulled = pulls ? pulled + GameClock.Step : 0f;
+        if (pulls && pulled >= pullFor)
+        {
+            pulled = 0f;
+            var toward = boat.transform.InverseTransformPoint(CouldHelp.Eyes) - feet;
+            toward.y = 0f;
+            CouldHelp.PullAboard(boat, feet + toward.normalized * 0.7f);
+            Debug.Log("NET PULL a crew mate out of the water");
+        }
+
+        if (jump && !HasTiller && System.Array.TrueForAll(Holding, h => h == null || h.carried))
+        {
+            var way = Quaternion.Euler(0f, yaw, 0f) * (move.sqrMagnitude > 0.01f ? new Vector3(move.x, 0f, move.y) : Vector3.forward);
+            var probe = feet + way.normalized * 0.7f;
+            if ((Within(boat.design, probe) - new Vector3(probe.x, Floor(boat.design), probe.z)).sqrMagnitude > 0.04f)
+            {
+                var over = boat.transform.TransformDirection(way);
+                if (Ahead(transform.position, over, boat, true, out var to, out _) != Beyond.Water) JumpOff(way, to);
+                else if (DeepEnoughToDive(transform.position, over)) Leap(way, true);
+                else JumpOff(way, Bottom(transform.position, over));
+            }
+        }
+    }
+
+    void PlaceAboard(Vector3 headBack)
+    {
+        var fwd = Vector3.ProjectOnPlane(boat.transform.forward, Vector3.up);
+        float heading = fwd.sqrMagnitude > 1e-4f ? Mathf.Atan2(fwd.x, fwd.z) * Mathf.Rad2Deg : 0f;
+        var root = boat.Root;
+        if (root.Slam > 0.8f && GameClock.Time - joltedAt > 0.3f)
+        {
+            joltedAt = GameClock.Time;
+            dipSpeed -= Mathf.Min(root.Slam, 6f) * joltBy;
+        }
+        if (root.StruckAt > struckSeen)
+        {
+            struckSeen = root.StruckAt;
+            dipSpeed -= Mathf.Min(root.StruckBy, 8f) * joltBy;
+        }
+        float dt = GameClock.StepAtMost(0.05f);
+        dipSpeed += (-dip * 180f - dipSpeed * 16f) * dt;
+        dip += dipSpeed * dt;
+        var eyes = transform.position + Vector3.up * (eyeHeight - lowered + Mathf.Clamp(dip, -0.35f, 0.1f)) + boat.transform.TransformVector(headBack) + Swayed();
+        bool seated = Rest.Seated(Pose);
+        steadyEyes = seated ? Rest.Steady(steadyEyes, eyes.y, GameClock.FrameTookSeconds) : eyes.y;
+        eyes.y = steadyEyes;
+        var tilt = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(Vector3.up, boat.transform.up), seated ? Rest.TiltShare(rideShare, GameClock.Multiplier) : rideShare);
+        var turn = tilt * Quaternion.Euler(pitch, heading + yaw, 0f);
+        view.transform.SetPositionAndRotation(eyes + LeanedAhead(), turn);
+        var going = root.Body.linearVelocity; going.y = 0f;
+        view.fieldOfView = Mathf.Lerp(view.fieldOfView, restFov + Mathf.Clamp(going.magnitude - 3f, 0f, 9f) * widenBy, 1f - Mathf.Exp(-dt / 0.6f));
+
+        var at = new Vector3[2];
+        var body = Quaternion.Euler(0f, heading + yaw, 0f);
+        CarryNow(eyes, turn);
+        var loose = new bool[2];
+        for (int i = 0; i < 2; i++)
+        {
+            var h = Holding[i];
+            if (h != null && h.carried)
+            {
+                float dip = boat.BailDip(Bailing);
+                var carry = ShoulderOf(eyes, body, i) + body * new Vector3(i == 0 ? 0.06f : -0.06f, -Grips.CarryBelow - dip - Grips.CarryOver, Grips.CarryAhead);
+                h.transform.position = carry;
+                at[i] = carry + Vector3.up * Grips.CarryOver;
+            }
+            else if (h != null) at[i] = h.HandAt(ShoulderOf(eyes, body, i), ArmReach(i));
+            else if (HeldOn(i, eyes, body) is Vector3 on)
+            {
+                at[i] = on;
+                loose[i] = true;
+            }
+            else at[i] = eyes + turn * new Vector3(i == 0 ? -0.24f : 0.24f, -0.24f, 0.5f);
+        }
+        if (arms != null)
+        {
+            arms.Pose(eyes, body, at[0], at[1], turn);
+            var deck = transform.position;
+            var hips = deck + body * new Vector3(0f, 0.3f, -0.2f) + Vector3.up * Mathf.Clamp(dip, -0.2f, 0.05f);
+            arms.Stand(eyes, body, hips, deck + body * new Vector3(-0.13f, 0.06f, -0.42f), deck + body * new Vector3(0.13f, 0.06f, -0.42f), body * new Vector3(0f, -0.25f, 1f));
+        }
+        if (robot != null)
+        {
+            Vector3? Hand(int i) => Holding[i] != null || loose[i] ? at[i] : Pulling != null && held[i] ? Pulling.Eyes + Vector3.up * 0.15f : FreeHand(i, eyes, Quaternion.Euler(0f, heading + Body, 0f));
+            robot.Deck = boat;
+            robot.DeckFloor = Floor(boat.design);
+            robot.Pose(eyes, heading + Body, 0f, RobotBody.EyeHeight - eyeHeight + lowered, false, pitch, Hand(0), Hand(1), null, Pose, OnEdge);
+        }
+    }
+
+    sealed class AboardNow : WayOfBeing
+    {
+        public override int Order => 40;
+        public override bool Takes(Sailor s, in Frame f)
+        {
+            if (s.boat == null) return false;
+            s.OnDeckFrame(f.move, f.hand, f.jump, f.rest);
+            return true;
+        }
+
+        public override bool Places(Sailor s, Vector3 headBack)
+        {
+            if (s.boat == null) return false;
+            s.PlaceAboard(headBack);
+            return true;
+        }
+    }
+}

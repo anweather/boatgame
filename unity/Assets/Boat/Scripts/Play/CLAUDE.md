@@ -9,10 +9,17 @@ actions: D7, `docs/adr/0007-two-hands-few-actions.md`.
 
 In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
 
-- **Its files** (B170): `Sailor.cs` keeps the state, the order of each frame's steps (`Update`), boarding, the view
-  kept out of the hulls and the camera (`LateUpdate`); `SailorFeet.cs` stepping, diving or jumping off an edge,
-  walking, wading, swimming, climbing aboard, resting; `SailorInWater.cs` the dive and hanging on to a boat's side;
-  `SailorHands.cs` keeping room, what the held things do, taking hold and letting go. One class (`partial`).
+- **Its files** (B170, R08): `Sailor.cs` keeps the state, reads the frame's intent (`Update`), boarding, and the
+  order of the camera's steps (`LateUpdate`). Each **way of being** is a part in its own file that the player hands
+  the frame to (`SailorWays.cs`: a `WayOfBeing` says by its `Order` and `Takes` whether this frame is its, and by
+  `Places` whether it places the eyes and the body; the ways are found by reflection, so a new one is a new file):
+  `SailorFlying.cs` (0), `SailorDiving.cs` the dive (10), `SailorHanging.cs` hanging on to a boat's side and hauling
+  aboard (20), `SailorFeet.cs` on its own feet (30: the ground and the water under it, then `SailorWalking.cs` walking,
+  wading and jumping or `SailorSwimming.cs` swimming, by the water's depth, each with its pose of the arms and legs),
+  `SailorAboard.cs` aboard and at a hold (40). `SailorResting.cs` crouching, sitting and lying, which a way settles
+  into; `SailorView.cs` the view apart from moving: kept out of the hulls, the head's lean, first and third person;
+  `SailorHands.cs` keeping room, what the held things do, taking hold and letting go. One class (`partial`). What
+  reaches another module (the network's crew mates, the settings, the menu) stays in `Sailor.cs`.
 - **What the player means, as data** (B170): each frame `Sailor.Update` reads one `SailorIntent` (move, look, each
   hand, jump, rest, running held or toggled, and from a test a thing to take and a place to look at). The keyboard,
   mouse and gamepad give it (`DeviceIntent`, an `IIntentSource`, with the settings and invert-Y); a test's or the
