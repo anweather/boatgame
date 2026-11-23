@@ -185,6 +185,9 @@ of parts (D9, `docs/adr/0009-boats-are-made-of-parts.md`).
   the blades in the water at mid-stroke. Every boat without blades is as it was. `node tools/sailing.mjs oars`
   (`QuickRun.ShipRowedInACalm`, `ShipTurnedByOars`, `ShipStoppedByOars`, `ShipRowedIntoTheWind`, `ShipRowedUnderSail`,
   `ShipRowedInASwell`); `core/Tests/ShipOarsTests.cs`; the kept table in `docs/backlog/pictures/B273/`.
+- **The ship in heavy weather (B277, measured only):** `node tools/sailing.mjs weather` (`QuickRun.ShipRides`,
+  `ShipSailsInto`, `ShipUnderEachSet`, `ShipRollsInStillWater`, `ShipFeels`, `RaftFeels`); the tables and the user's
+  page in `docs/backlog/pictures/B277/`.
 - **A raft of one's own (B182):** `OwnRafts` (the scene's "Own rafts", made by the builder) holds three spare
   rafts ("Own raft 1" to "3", `Boat.ownRaft`, stowed at the start). The debug panel's "a raft of my own"
   (`OwnRafts.Ask`) gives the player who presses it the one that is theirs (`OwnRaftBook`, by their sign-in id

@@ -1,4 +1,4 @@
-// Sailing's quick run without Unity (T16): `dotnet run --project core/Sailing -c Release -- [trip] [calm] [swell] [way] [cross] [roll] [ship] [course] [oars]` (or `leg <seed> <out|home> <craft> [<world>]`, one crossing leg; `plan`, the ship's plan as JSON for tools/ship-plan.py) prints QuickRun's lines (all four with none named), each as the scripted run or its Editor tool prints it, the scenes run side by side on the machine's cores and printed in order; tools/sailing.mjs says how long it took.
+// Sailing's quick run without Unity (T16): `dotnet run --project core/Sailing -c Release -- [trip] [calm] [swell] [way] [cross] [roll] [ship] [course] [oars] [weather]` (or `leg <seed> <out|home> <craft> [<world>]`, one crossing leg; `plan`, the ship's plan as JSON for tools/ship-plan.py) prints QuickRun's lines (all four with none named), each as the scripted run or its Editor tool prints it, the scenes run side by side on the machine's cores and printed in order; tools/sailing.mjs says how long it took.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -49,12 +49,12 @@ if (args.Length > 0 && args[0] == "leg")
     Console.WriteLine(QuickRun.Cross(legSeed, legOut, legCraft, legWorld).line);
     return 0;
 }
-var known = new[] { "trip", "calm", "swell", "way", "cross", "roll", "ship", "course", "oars" };
-var asked = args.Length == 0 ? known.Where(k => k != "cross" && k != "roll" && k != "ship" && k != "course" && k != "oars").ToArray() : args;
+var known = new[] { "trip", "calm", "swell", "way", "cross", "roll", "ship", "course", "oars", "weather" };
+var asked = args.Length == 0 ? known.Where(k => k != "cross" && k != "roll" && k != "ship" && k != "course" && k != "oars" && k != "weather").ToArray() : args;
 foreach (var a in asked)
     if (!known.Contains(a))
     {
-        Console.Error.WriteLine($"unknown scene {a}: trip, calm, swell, way, cross, roll, ship, course or oars");
+        Console.Error.WriteLine($"unknown scene {a}: trip, calm, swell, way, cross, roll, ship, course, oars or weather");
         return 2;
     }
 var jobs = new List<Func<string>>();
@@ -148,6 +148,45 @@ foreach (var a in asked)
             {
                 float o = off;
                 jobs.Add(() => QuickRun.ShipRowedInASwell(BoatDesign.Ship, o).line);
+            }
+            break;
+        case "weather":
+            jobs.Add(() => QuickRun.ShipRollsInStillWater(BoatDesign.Ship) + "\n" + QuickRun.ShipRollsInStillWater(BoatDesign.Ship, 30f) + "\n" + QuickRun.ShipWhereTheWaterMeets(BoatDesign.Ship));
+            for (int sea = 0; sea < QuickRun.HeavySeas.Length; sea++)
+            {
+                int ss = sea;
+                foreach (var way in QuickRun.SeaWays)
+                {
+                    float o = way.off;
+                    jobs.Add(() => QuickRun.ShipRides(BoatDesign.Ship, ss, o, QuickRun.Riding.Lying).line);
+                    jobs.Add(() => QuickRun.ShipRides(BoatDesign.Ship, ss, o, QuickRun.Riding.Rowed).line);
+                }
+                foreach (var way in QuickRun.SailWays)
+                {
+                    float o = way.off;
+                    jobs.Add(() => QuickRun.ShipRides(BoatDesign.Ship, ss, o, QuickRun.Riding.Sailing).line);
+                }
+            }
+            foreach (int sea in new[] { 1, 2 })
+                foreach (var sails in QuickRun.HoldSets)
+                {
+                    int ss = sea;
+                    string q = sails;
+                    jobs.Add(() => QuickRun.ShipUnderEachSet(BoatDesign.Ship, ss, q));
+                }
+            foreach (float wind in new[] { 2.5f, 3f, 3.5f, 4f, 5f })
+                foreach (var set in new[] { "m", "mf", "mfa" })
+                    foreach (float off in new[] { 90f, 135f, 180f })
+                    {
+                        float ww = wind, oo = off;
+                        string q = set;
+                        jobs.Add(() => QuickRun.ShipSailsInto(BoatDesign.Ship, ww, q, oo).line);
+                    }
+            for (int sea = 0; sea < 3; sea++)
+            {
+                int ss = sea;
+                jobs.Add(() => QuickRun.ShipFeels(BoatDesign.Ship, ss, 90f) + "\n" + QuickRun.RaftFeels(ss, 90f));
+                jobs.Add(() => QuickRun.ShipFeels(BoatDesign.Ship, ss, 0f) + "\n" + QuickRun.RaftFeels(ss, 0f));
             }
             break;
         case "way":

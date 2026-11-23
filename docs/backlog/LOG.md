@@ -9615,3 +9615,30 @@ entry is in `docs/backlog/README.md`.
 - Unity side changed, NOT compiled in Unity: `Oars.cs` (`ApplyBlades` and its fields), `BoatStep.cs` (the bladed
   path), `BoatDesign.cs` (`oarBlades`, `bladeArea`, `bladeHigh`, `placePower`), `ShipPlan.cs` (`OarBlades`, the
   numbers). Drawing the oars, the rowing places' hands and their sound are B263's.
+
+## B277 The ship in heavy weather, measured in the core (2026-11-23, the PC's second clone; measured only)
+
+- Branch: `task/B277-the-ship-in-heavy-weather`, from `task/B273-the-ships-oars-in-the-core` (not B274's). Layer:
+  near (the core's measures only; no game code changed). `node tools/sailing.mjs weather` (new: `QuickRun.ShipRides`,
+  `ShipSailsInto`, `ShipUnderEachSet`, `ShipRollsInStillWater`, `ShipWhereTheWaterMeets`, `ShipFeels`, `RaftFeels`).
+  Every line: `docs/backlog/pictures/B277/weather.txt`; the user's page: `the-ship-in-heavy-weather.md` beside it.
+- Her roll: period 5.2 s; from 10 degrees half gone in 8 s, from 30 in 6 s; metacentric height 0.62 m. The water
+  meets the lowest port's sill at about 13 degrees of heel, the main deck's edge at 33, her side's top at 40.
+- Lying still or rowed she lives through a great storm's 10 m sea (rolls to 39, 0 to 3% water). Under all sail she
+  goes over across the wind from wind level 3.5 (121 s), broad in a gale (74 s), on every wind at storm force (5 to
+  9 s); running she lives a gale at 32 knots. One sail lives across a gale (rolls to 44). Under sail in a strong wind
+  or a gale she makes 20 to 44 knots: nothing limits her speed, and the sails (along her line only, B259) do not heel
+  her (0.4 to 1.1 degrees across a fresh wind, 3 to 4 under one sail in a gale).
+- Dangers and their first signs, in order: the lee oar ports awash (from a sea of about 1.5 m: 3 to 14% of the time
+  lying in the fresh sea, 42% under sail across it, about half the time in a gale; water does not come in through
+  them: the water model lets it in over her side only); a lean past 20 degrees; the rail under and water aboard;
+  over.
+- A walker, lying still with the sea abeam, the deck's greatest tilt ship / raft: 3.6 / 5.7 degrees in a 1 m swell,
+  11 / 25 in the fresh sea, 35 / 28 in a gale; how fast the deck moves under the feet 0.8 / 0.6, 3.0 to 4.3 / 1.9,
+  5.3 to 7.0 / 2.9 m/s (the crow's nest and the bow most); the greatest lurch 0.1 / 0.2, 0.8 to 0.9 / 0.9, 1.2 to
+  1.4 / 0.9 g (over 1 g in a gale: the feet leave the deck for a moment).
+- For the user (the page's choices): her roll as it is or stiffer; the sails leaning her as real ones do, or reefing
+  as the warning, with her speed limited near 12 knots either way; lids on the oar ports, or water in through them as
+  a danger; what a great storm costs (now: any sail set loses her in seconds, sails down she lives).
+- Not proved: anything in Unity; the inferred "ships of her kind made 10 to 12 knots" is history, not measured.
+- Layers: near; `dotnet test core` 550 passed, as on B273's branch; lint no errors.
