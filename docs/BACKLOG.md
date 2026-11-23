@@ -123,7 +123,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B260 | The ship's plan: a pirate-ship hull of three levels (lower deck, main deck, wheel deck and fore deck over a cabin) that floats and sails, in the core (the user) | M | doing | builder (pc2) |  |  | `docs/backlog/B260-the-ships-plan-of-three-levels.md` |
 | B268 | The ship's parts list: every plank, rail and stair as kit parts, and the floors a walker meets, in the core: B261's half that needs no Unity (the user) | M | doing | builder (pc) | B260 |  | `docs/backlog/B268-the-ships-parts-in-the-core.md` |
 | B261 | The ship drawn from the kit and walked on every level (the user) | M | ready | builder (pc) | B260, B269, B268 |  | `docs/backlog/B261-the-ship-drawn-and-walked.md` |
-| B270 | The ship is balanced by a small held wheel on every wind and turns in five of her lengths, in the core (found by B269) | M | ready | builder (pc) | B269 |  | `docs/backlog/B270-the-ship-balanced-by-a-held-wheel.md` |
+| B270 | The ship is balanced by a small held wheel on every wind and turns in five of her lengths, in the core (found by B269) | M | doing | builder (pc2) | B269 |  | `docs/backlog/B270-the-ship-balanced-by-a-held-wheel.md` |
 | B262 | The wheel on the wheel deck steers the ship and holds where it is left (the user) | S | ready | builder (pc) | B261 |  | `docs/backlog/B262-the-wheel.md` |
 | B263 | Many oars worked from one rowing place on the lower deck; more players add power (the user) | M | ready | builder (pc) | B261 |  | `docs/backlog/B263-many-oars-from-one-rowing-place.md` |
 | B264 | Rope ladders up the masts and a crow's nest to stand in (the user) | M | ready | builder (pc) | B261 |  | `docs/backlog/B264-rope-ladders-and-the-crows-nest.md` |
