@@ -630,6 +630,14 @@ and the sailing word follows once in brackets.
   **verse** is found on an island and describes warning signs and landmarks,
   and several verses together point the way (D8).
 
+**Sheer**
+: The line of the top of a hull's side seen from the side (B268, `ShipParts.Sheer`): the ship's sweeps up from her
+  waist toward the bow and the stern, and her planks follow it.
+
+**Ship's parts**
+: Every plank, rail, stair and spar the ship is drawn from, each a building-kit part with its look, place, size and
+  turn, and the floors, walls and openings a walker meets (B268, `ShipParts`), worked out from her plan.
+
 **Spar**
 : A pole on a boat: a mast or a beam. A boat carries a spare to mend a broken
   mast or to lash on another boat.
@@ -701,6 +709,10 @@ and the sailing word follows once in brackets.
   nearest and before its clouds are in sight, growing as it nears; one that
   passes far off or beside sends less (B115, `StormSwell`). The swell dial scales
   it too. Not the **swell** that runs from one quarter all the time.
+
+**Strake** and **wale**
+: A strake is one line of planks along a hull from end to end (B268); a wale is a thicker strake that stands out
+  from the others, a dark band along her side.
 
 **Strain**
 : How hard a part is working: its load over what it can take. At 100% it

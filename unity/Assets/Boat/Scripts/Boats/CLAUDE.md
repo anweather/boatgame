@@ -205,6 +205,21 @@ of parts (D9, `docs/adr/0009-boats-are-made-of-parts.md`).
   stay as `BoatStep.PortsShut` is left). With the lids shut no water comes in and the oars cannot be worked.
   `QuickRun.AsToday` sets the ship as B278 left her (no lean, no port water, the lids never shutting):
   `node tools/sailing.mjs weather today` is B278's table to the line. `node tools/sailing.mjs lean`.
+- **The ship's parts (B268, D18):** `ShipParts` (plain, in the core) lists every piece B261 draws, worked out from
+  `ShipPlan` as building-kit parts (`ShipParts.All`: kind, `KitLook`, shape, middle, size, turn and the thing it
+  belongs to): the keel, a curved stem and the sternpost; 16 strakes a side that follow her lines from the keel to
+  the **sheer** (`ShipParts.Sheer`), which sweeps up from 0.45 m over the main deck midships to the wheel deck aft and
+  the fore deck forward, two of them wales, and the castles' sides above it to `CastleTop`; the flat stern's planks
+  round its four windows and their frames; each deck's boards 0.2 m apart with a 1 cm gap, a waterway along each side
+  and a collar round each mast, beams under them; the stairs' treads, stringers and hand rails; the hatch's coaming;
+  turned posts every 0.3 m and rails along every open edge; the bulkheads of the stern room, the cabin and the lower
+  deck with their doors; portholes and oar ports with frames; the masts (lower and top), yards and furled sails, the
+  crow's nest, the rope ladders' ropes and rungs, the pole over the bow, the wheel on its stand and a flag at each
+  mast's top. Beside them, what a walker meets: `Floors` (each deck and the nest, with the hatch as a hole), `Walls`
+  (walls, bulkheads and rails as segments with a bottom and a top) and `Openings` (doors, the hatch, windows,
+  portholes, oar ports). About 2,800 parts and 48,500 triangles (`TrianglesAll`, estimated a shape at a time:
+  a box 12, a round 28, a turned post 44, a ring 128; the budget 60,000). Its rules: `core/Tests/ShipPartsTests.cs`;
+  `python tools/ship-plan.py parts` draws her from the parts (`docs/backlog/pictures/B268/ship-parts.png`).
 - **A raft of one's own (B182):** `OwnRafts` (the scene's "Own rafts", made by the builder) holds three spare
   rafts ("Own raft 1" to "3", `Boat.ownRaft`, stowed at the start). The debug panel's "a raft of my own"
   (`OwnRafts.Ask`) gives the player who presses it the one that is theirs (`OwnRaftBook`, by their sign-in id

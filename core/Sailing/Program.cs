@@ -1,4 +1,4 @@
-// Sailing's quick run without Unity (T16): `dotnet run --project core/Sailing -c Release -- [trip] [calm] [swell] [way] [cross] [roll] [ship] [course] [oars] [weather] [limit]` (or `leg <seed> <out|home> <craft> [<world>]`, one crossing leg; `plan`, the ship's plan as JSON for tools/ship-plan.py) prints QuickRun's lines (all four with none named), each as the scripted run or its Editor tool prints it, the scenes run side by side on the machine's cores and printed in order; tools/sailing.mjs says how long it took.
+// Sailing's quick run without Unity (T16): `dotnet run --project core/Sailing -c Release -- [trip] [calm] [swell] [way] [cross] [roll] [ship] [course] [oars] [weather] [limit]` (or `leg <seed> <out|home> <craft> [<world>]`, one crossing leg; `plan`, the ship's plan as JSON for tools/ship-plan.py; `parts`, the ship's parts as JSON for its drawing from the parts) prints QuickRun's lines (all four with none named), each as the scripted run or its Editor tool prints it, the scenes run side by side on the machine's cores and printed in order; tools/sailing.mjs says how long it took.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -25,6 +25,11 @@ if (args.Length > 0 && args[0] == "sea")
 if (args.Length > 0 && args[0] == "plan")
 {
     Console.WriteLine(ShipPlanJson.Of());
+    return 0;
+}
+if (args.Length > 0 && args[0] == "parts")
+{
+    Console.WriteLine(ShipPartsJson.Of());
     return 0;
 }
 if (args.Length > 0 && args[0] == "leg")
