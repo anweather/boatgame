@@ -113,8 +113,9 @@ public class ViewTaker : MonoBehaviour
     sealed class Where
     {
         public Vector3 eye, island, bow, door;
-        public Boat raft;
-        public Vector3 onRaft;
+        public Boat raft, ship;
+        public Vector3 onRaft, onShip;
+        public float shipHeading;
         public GameObject thing;
     }
 
@@ -346,6 +347,19 @@ public class ViewTaker : MonoBehaviour
             case "xyz":
                 w.eye = new Vector3(N(n, 0), N(n, 1), N(n, 2));
                 break;
+            case "ship":
+                {
+                    var berth = OwnRafts.Instance;
+                    var ship = berth == null ? null : berth.ship != null && !berth.ship.Stowed ? berth.ship : berth.LayShip();
+                    if (ship == null) { why = "no ship"; return false; }
+                    w.ship = ship;
+                    w.onShip = new Vector3(N(n, 0), N(n, 1), N(n, 2));
+                    w.shipHeading = ship.transform.eulerAngles.y;
+                    w.eye = ship.transform.TransformPoint(w.onShip);
+                    w.bow = ship.transform.forward;
+                    w.island = ship.transform.position;
+                    break;
+                }
             default:
                 why = "no such place: " + v.place;
                 return false;
@@ -369,6 +383,7 @@ public class ViewTaker : MonoBehaviour
             "island" => w.island - w.eye,
             "bow" => w.bow,
             "door" => w.door,
+            "ship" => OwnRafts.Instance != null && OwnRafts.Instance.ship != null && !OwnRafts.Instance.ship.Stowed ? OwnRafts.Instance.ship.transform.position - w.eye : null,
             _ => null,
         };
         if (dir is { } d)
@@ -386,6 +401,11 @@ public class ViewTaker : MonoBehaviour
         var cam = Camera.main;
         var helm = FindFirstObjectByType<Helm>();
         var eye = w.eye;
+        if (w.ship != null)
+        {
+            eye = w.ship.transform.TransformPoint(w.onShip);
+            yaw += Mathf.DeltaAngle(w.shipHeading, w.ship.transform.eulerAngles.y);
+        }
         var turn = Quaternion.Euler(-v.pitch, yaw, 0f);
         if (w.raft != null)
         {

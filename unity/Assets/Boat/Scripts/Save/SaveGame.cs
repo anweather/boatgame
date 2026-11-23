@@ -3,7 +3,7 @@ using UnityEngine;
 
 // A save as plain numbers (B16, B173): the world's clock and hour, the raft and its rig, its anchor and tie, the raft's building (Beginning), the loose things and the pulled flax, the loom, the pace, where you are and each of the crew, and each player's own raft with its owner (B182, version 13), the raft's rudder where its tiller was left (B191, version 14), which own raft you and each of the crew are aboard (B184, version 15), the dock post each own raft is tied to (B226, version 16), and the ship: whether it is laid, where, each mast's sail and sheet, its tie, and who is aboard it (B257, version 17). It knows its version (a newer one is refused, an older one is brought up to today's), it is written whole or not at all to a store (a new name, then put in place, the last good one kept as the backup) and read back from it, the backup taken if the save will not read.
 [System.Serializable]
-public class SaveGame : ISerializationCallbackReceiver
+public class SaveGame
 {
     public const int Version = 17;
     public const string Newer = "Saved by a newer version";
@@ -29,8 +29,8 @@ public class SaveGame : ISerializationCallbackReceiver
     public List<CrewPlace> crew = new();
     public int tiedTo = -1;
     public float tieLength;
-    public PaceSettings pace;
-    public List<PaceSettings.Named> weather = new();
+    public PaceRecord pace;
+    public List<PaceRecord.Named> weather = new();
     public bool mastBroken, spareGone;
     public bool newMastUsed, newMastMoved;
     public Vector3 newMastAt;
@@ -53,10 +53,6 @@ public class SaveGame : ISerializationCallbackReceiver
     public int shipTiedTo = -1;
     public float shipTieLength;
     public bool aboardShip;
-
-    public void OnBeforeSerialize() => weather = pace.Kept();
-
-    public void OnAfterDeserialize() => pace = pace.WithKept(weather);
 
     [System.Serializable]
     public class Beginning
@@ -120,8 +116,8 @@ public class SaveGame : ISerializationCallbackReceiver
         shipSets ??= new List<float>();
         shipSheets ??= new List<float>();
         if (version < 7) loomSince = world;
-        if (version < 8) pace = PaceSettings.FromJson(PaceSettings.Inside(json, "pace"), pace, out _, true);
-        if (pace.KindGiven(Storms.Weather) && !json.Contains("\"" + WorldShapes.RadiusKm.name + "\"")) pace[WorldShapes.RadiusKm] = WorldShapes.EarthKm;
+        weather ??= new List<PaceRecord.Named>();
+        if (version < 8) weather.AddRange(PaceRecord.NamedIn(PaceRecord.Inside(json, "pace")));
         return this;
     }
 

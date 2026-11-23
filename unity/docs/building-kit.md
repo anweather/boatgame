@@ -75,3 +75,8 @@ a built thing. A part a structure needs and the kit lacks is added to the kit (a
   and a Shell look for its shells), so the forest island's old shrine (B154) passes `KitTheme.Forest`.
 - The village's own materials (`Village.thatch`, `wall`, `wood`, `bark`, `stone`) are filled from the kit when it
   builds, so what it hands on (the shrine, the loom, the flax rack, the new mast) draws with the kit's looks.
+- The ship (B268, listed, not yet drawn): `ShipParts` (core) lists her as kit parts: the hull's strakes, wales, keel,
+  stem and flat stern Sealed; decks, stairs, rail posts and frames FreshPlank; bulkheads WornPlank; beams, masts,
+  yards and the pole over the bow Pole; furled sails Sail; ladders Rope; flags Cloth; windows and ports Opening. B261
+  makes the meshes. New shapes it needs beside the kit's: a turned post, a ring (the wheel, a porthole's frame) and a
+  flag's cloth (`ShipParts.Shape`).

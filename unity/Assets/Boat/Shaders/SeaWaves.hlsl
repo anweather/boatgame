@@ -7,6 +7,8 @@
 #define SEA_MAX_WAVES 64
 float4 _SeaWaveSetA[SEA_MAX_WAVES];
 float4 _SeaWaveSetB[SEA_MAX_WAVES];
+float4 _SeaWaveSeam[SEA_MAX_WAVES];
+float4 _SeaSeam;
 int _SeaWaveCount;
 float _SeaLevel;
 float4 _SeaFine; // fine step, fine half-width, growth
@@ -228,6 +230,23 @@ float WashNumber(float count, float phase, float wobble)
     return count + floor(phase + wobble - 0.25);
 }
 
+float SeaSeamOther(float2 world)
+{
+    if (_SeaSeam.w == 0.0) return 0.0;
+    float t = saturate((world.x + _SeaSeam.z - _SeaSeam.x) * _SeaSeam.y);
+    float s = t * t * (3.0 - 2.0 * t);
+    return _SeaSeam.w > 0.0 ? s : 1.0 - s;
+}
+
+void SeaSeamTurn(int i, float other, inout float c, inout float s)
+{
+    float2 turn = _SeaWaveSeam[i].xy;
+    float cc = 1.0 - other + other * turn.x, ss = other * turn.y;
+    float sinNow = cc * s + ss * c;
+    c = cc * c - ss * s;
+    s = sinNow;
+}
+
 float WashTongues(float2 world, float wash)
 {
     float2 at = (world - _SeaBedRect.xy) / WashLobeSpan;
@@ -279,6 +298,7 @@ void SeaDisplace(float2 x0, float spacing, out float3 offset, out float3 normal,
     float2 slope = 0;
     float jxx = 1, jzz = 1, jxz = 0;
     float2 world = x0 + _SeaOrigin.xy;
+    float other = SeaSeamOther(world);
     for (int i = 0; i < _SeaWaveCount; i++)
     {
         float4 A = _SeaWaveSetA[i];
@@ -291,6 +311,7 @@ void SeaDisplace(float2 x0, float spacing, out float3 offset, out float3 normal,
         float q = B.x;
         float f = k * dot(d, x0) - B.y;
         float c = cos(f), s = sin(f);
+        if (other > 0.0) SeaSeamTurn(i, other, c, s);
         offset.xz += q * a * d * c;
         offset.y += a * s;
         slope += d * a * k * c;
@@ -317,12 +338,20 @@ void SeaDisplace(float2 x0, float spacing, out float3 offset, out float3 normal,
 float3 SeaLongSlope(float2 x0, float shortest)
 {
     float3 slopeAndBend = 0;
+    float other = SeaSeamOther(x0 + _SeaOrigin.xy);
     for (int i = 0; i < _SeaWaveCount; i++)
     {
         float4 A = _SeaWaveSetA[i];
         if (A.z > 6.2831853 / shortest) continue;
         float a = A.w * SeaShare(_SeaWaveSetB[i].w, x0 + _SeaOrigin.xy);
-        slopeAndBend.xy += A.xy * a * A.z * cos(A.z * dot(A.xy, x0) - _SeaWaveSetB[i].y);
+        float f = A.z * dot(A.xy, x0) - _SeaWaveSetB[i].y;
+        float c = cos(f), s = 0.0;
+        if (other > 0.0)
+        {
+            s = sin(f);
+            SeaSeamTurn(i, other, c, s);
+        }
+        slopeAndBend.xy += A.xy * a * A.z * c;
         slopeAndBend.z += a * A.z * A.z;
     }
     return slopeAndBend * SeaRough(x0 + _SeaOrigin.xy);

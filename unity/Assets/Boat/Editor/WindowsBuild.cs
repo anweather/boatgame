@@ -17,6 +17,14 @@ public static class WindowsBuild
     [MenuItem("Boat/Build Mac")]
     public static void BuildMac() => Build("Mac", MacApp, BuildTarget.StandaloneOSX);
 
+    public static string[] Scenes()
+    {
+        var scenes = new System.Collections.Generic.List<string> { SailingTestBuilder.ScenePath };
+        foreach (var s in ModuleScenes.All)
+            if (System.IO.File.Exists(System.IO.Path.GetFullPath(s.Path))) scenes.Add(s.Path);
+        return scenes.ToArray();
+    }
+
     static void Build(string machine, string path, BuildTarget target)
     {
         PlayerSettings.enableFrameTimingStats = true;
@@ -29,7 +37,7 @@ public static class WindowsBuild
         PlayerSettings.SetScriptingBackend(UnityEditor.Build.NamedBuildTarget.Standalone, ScriptingImplementation.Mono2x);
         var options = new BuildPlayerOptions
         {
-            scenes = new[] { "Assets/Boat/Scenes/SailingTest.unity" },
+            scenes = Scenes(),
             locationPathName = path,
             target = target,
             options = BuildOptions.None,

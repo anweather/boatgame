@@ -1,4 +1,4 @@
-// Builds the sailing test scene (U1; D1: scenes are made by builder scripts, never edited by hand): an empty scene, then every scene part each module brings (ScenePart, R02, D22), found by the builder itself and laid in their order; the file's ids made stable (T19). Run Boat > Build Sailing Test after changing a part; a module adds a part, and this file names none of them.
+// Builds the sailing test scene (U1; D1: scenes are made by builder scripts, never edited by hand): an empty scene, then every scene part each module brings (ScenePart, R02, D22), found by the builder itself and laid in their order (or a module scene's own list of them, ModuleScenes, R06); the file's ids made stable (T19). Run Boat > Build Sailing Test after changing a part; a module adds a part, and this file names none of them.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -21,14 +21,16 @@ public static class SailingTestBuilder
         .ThenBy(p => p.GetType().Name, StringComparer.Ordinal)
         .ToList();
 
-    public static void Lay(string path)
+    public static void Lay(string path) => Lay(path, Parts());
+
+    public static void Lay(string path, List<ScenePart> parts)
     {
         SceneKit.EnsureFolder(Folder + "/Scenes");
         SceneKit.EnsureFolder(Folder + "/Materials");
         SceneKit.EnsureFolder(Folder + "/Textures");
         var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         var build = new SceneBuild();
-        foreach (var part in Parts()) part.Lay(build);
+        foreach (var part in parts) part.Lay(build);
         EditorSceneManager.SaveScene(scene, path);
         KeepIdsStable(path);
         if (path == ScenePath) EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };

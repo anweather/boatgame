@@ -165,17 +165,17 @@ public class WeatherKindTests
         {
             var p = PaceSettings.Default;
             p[Squalls.Every] = 6f;
-            var save = new SaveGame { world = 500.0, pace = p };
+            var save = new SaveGame { world = 500.0, pace = p.Record, weather = p.Kept() };
             string json = JsonUtility.ToJson(save);
             StringAssert.Contains("testSquallDays", json);
             var read = SaveGame.Parse(json, PauseMenu.Format, out string problem);
             Assert.IsNull(problem);
-            Assert.AreEqual(p, read.pace);
+            Assert.AreEqual(p, PaceSettings.Of(read.pace, read.weather));
             var older = SaveGame.Parse("{\"version\":7,\"world\":500.0,\"pace\":{\"dayMinutes\":10.0,\"startHour\":7.0,\"weatherPace\":2.0,\"weatherStart\":1234.5,\"stormDays\":2.5,\"stormMinutes\":5.0,\"signMinutes\":8.0,\"quietDays\":0.5}}", PauseMenu.Format, out problem);
             Assert.IsNull(problem);
-            Assert.AreEqual(2.5f, older.pace[Storms.StormDays], "a save from before kept its storms by their names");
+            Assert.AreEqual(2.5f, PaceSettings.Of(older.pace, older.weather)[Storms.StormDays], "a save from before kept its storms by their names");
             Assert.AreEqual(10f, older.pace.dayMinutes);
-            Assert.IsFalse(older.pace.KindGiven(kind), "and has none of a kind it did not know");
+            Assert.IsFalse(PaceSettings.Of(older.pace, older.weather).KindGiven(kind), "and has none of a kind it did not know");
         });
     }
 #endif

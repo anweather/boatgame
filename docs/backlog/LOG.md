@@ -10761,3 +10761,677 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
 - The ship: `task/ships-info` (B260, B268, B273 with B270, B269, B259) compiles and the dock check passes with B273's hull; it merges in the PC's next batch. Her drift in Unity with the helm centred from a standstill (up to 30 degrees in two minutes under one or two sails) is not B270's measure (steered, then the wheel held at its balance); B269 and B270 are done on the core's numbers, and the held wheel is proved in Unity by B262 (the wheel). She rests aground at her berth: B282.
 - T64's slow set held the lock 34 minutes and left its Editor open: T69. The build-stamp test fails 2 in 5 on Windows: T70. F25 goes back to ready with what is left of it written at its foot.
 
+
+## The Mac's batch 10: R16, T68 and W11 done; R06's first two steps in (2026-11-23)
+
+- Taken on the curator's word, by id: R16, T68, W11, R06 set `doing`, `by mac` (503c525c), pushed before any work.
+- Each task its own commits, stacked R16, T68, W11, R06 (its steps 1 and 2), rebased over the PC's batch 2
+  (1f540f27: F07, F24, F28 and docs) before the regression test.
+- The regression test once on the lot (`layers.mjs origin/u1-sailing-test`: near, far, shared):
+  - lint no errors, 128 old reaches (131 before), 0 new; compile, and the sailing test's scene rebuilt to the byte;
+  - the Editor's tests 29 classes, all passed (2.7 min); the tools' tests 180 passed (with `dotnet` on the PATH);
+  - `dotnet test core` 543 of 544, the one failure `CheapOnTheWorkerThread` (the known timing test), 4.4 min;
+  - the quick run ab5bf6d60cc0, the kept answer to the bit (its kept file not committed: rule 8);
+  - the golden views 24 of 24 within their limits against the tip's take (`b10/golden-tip`), 0 moved;
+  - the horizon set and its rules, the batch's take and the tip's (`b10/horizon`, `b10/horizon-tip`): the same
+    verdicts on the same views (black 2 new, flat 18, haze 8, near 0, block 2 with hz-0000 and hz-2000 storm MENDED
+    on both): the Mac's known T67 failures, nothing of the batch's;
+  - the `body` (0 m) and `hands` (0.063 m) guards passing;
+  - build and two players (`net.mjs 30`): rudder 35, 2 players each, boats at most 0.77 m, the hour 0.000 h;
+  - one round of the sea views' frame rate against the Mac's new lines: all five FAIL, 10 to 13.5% under. The tip
+    (1f540f27) measured the same way at the same hour: within 2% of the batch (aboard-fair 22.4, fair-sea 20.4,
+    swell-sea 20.4, sunset 15.5, the-storm 31.5); the batch's starting tip (63e5a537) at the same hour 24.2, 22.7,
+    22.6, 17.6, 33.6, at its lines. So the PC's batch 2 (F07, F24, F28) takes about a tenth off the Mac's sea views;
+    not this batch's.
+  - How long: lint, compile and the Editor's tests 4 min, the tools' tests 0.5 min, core 4.4 min, the quick run 5 min,
+    the golden take 2 min, the horizon take 9.3 min and its rules 0.2 min, the near guards 3.6 min, two players 0.6 min,
+    the frame rate 2.5 min: about 32 min; with the tip's takes and the two bisecting benches about 60.
+- Not run (the nightly's): the full run, the core's long set, every other guard, three players.
+
+## R16 The save's last reach to the sky (2026-11-23, Done, the Mac)
+- Commits: `ec006638`, `597be21b`.
+- Did, as the curator ruled: the save keeps the pace as a plain record of its own, low in the map: `PaceRecord`
+  (`Sea/PaceRecord.cs`, module world, layer shared: the day's minutes, the start hour, the weather's pace and start, and
+  `PaceRecord.Named`, a setting by name) and the save's `weather` list of them, the same fields in the same order, so
+  a save's text is the same to the byte. The sky makes its pace from them (`PaceSettings.Of`: the dials by name, and a
+  save with storms but no radius keeps the earth's) and writes them (`Record`, `Kept`); the menu passes one to the other.
+  A save from before version 8 keeps its storms' numbers by name in the list (`PaceRecord.NamedIn`), as plain text.
+  `SaveGame` names neither `PaceSettings`, `Storms` nor `WorldShapes`.
+- Proved: the save's reaches: 3 lines before (`SaveGame.cs` PaceSettings 4 uses save>sky, Storms 1 save>sky,
+  WorldShapes 3 save>far), 0 after; lint 131 old, 128 after, 0 new. `modules-known.txt` not edited: those 3 lines for
+  the curator. Every version's save reads to the same game as the old reader (`SaveGameTests`, the old reader kept in
+  the test beside it), the core's text is Unity's (`SaveTests`), and the pace tests (`PaceTests`, `WeatherKindTests`,
+  `WorldShapeTests`) pass. Nothing seen changes: the batch's quick run, golden views and two players.
+- One thing that is not as before, only in tests: a save read and written again without the sky between keeps the
+  weather list it was read with (before, the save rewrote it from its pace). The game always writes a save from its
+  pace, so a player's save is the same; the save tests now pass the read save through the sky (`Loaded`) first.
+- Layers: the batch's.
+
+## T68 The Mac has its own kept frame-rate lines (2026-11-23, Done, the Mac)
+- Commits: `5254197d` (the test, the file named in what `bench.mjs` says), `05bd87cb` (the lines).
+- `bench.mjs` already read `tools/bench-lines.mac.txt` on the Mac (`linesFile`, since T55) but said
+  `bench-lines.txt`; it now names the file it judges by, and `benchlines.test.mjs` holds the pick by machine.
+- The lines: three rounds, one run of `bench.mjs 2560 1440 <out> --rounds 3` on 63e5a537 with R16 (nothing drawn
+  changed), with the Editor closed, at 2560x1440 in a window. The spread of the three rounds: 0.0 to 5.8% (dock-night
+  5.8, sunset 5.3, fog-island 4.9, hurricane 4.5; the rest under 3%). Lines 17 (sunset) to 35 (the-storm) fps.
+- Judged: a fourth round against the lines: 27 of 27 PASS (0.0 to 2.7% over, 0.3 to 2.1% under).
+- Slowed by a tenth (each view's frame times a tenth longer in that round's table, judged by the same code,
+  `boatgame-logs/b10/scripts/slowed.mjs`): 23 of 27 FAIL. 4 still pass (fair-sea, sunset, flax, torch-night): each ran
+  2.3 to 2.7% over its line, so a tenth slower lands 6.6 to 6.9% under. At 17 to 35 fps a whole-number line is a
+  coarse step (half a frame is 1.4 to 3%).
+- Layers: the tools' tests; the batch's.
+
+## W11 The sea is the same at x and at x less the world's width (2026-11-23, Done, the Mac)
+- Commits: `6c9853aa`, `09681113` (two bench views).
+- Did, as the curator ruled: the sea is left as it is but in a band of `World.SeamBand` (20 km) either side of the
+  seam; there it is the sea at x faded into the sea at x less the width (a smoothstep over the 40 km), worked out twice
+  only in the band (`SeaWaves`: `phaseOther`, `SeamShare`, `Sample`, `Displacement`, `Velocity`; the jobs' `Pack`; the
+  shader's `SeaSeamOther`, `SeaSeamTurn` and the foam's compute; `Sea.cs` writes `_SeaSeam` and `_SeaWaveSeam`, one
+  writer). A storm's swell is not faded: it is pinned to its storm, which the world copies with it, so it already
+  repeats (fading it was 1.47 m wrong). `TheCrestsNeverJump` untouched. `unity/docs/sea-and-waves.md`.
+- Proved (`SeaSeamTests`, core):
+  - the sea at 200 places in the band at 4 times, from a view at x and one at x less 240 km: height at most 0.497 mm
+    apart (slope 0.00011, foam 0.00002); on the old code by the same test 1717.6 mm (slope 0.65, foam 0.18);
+  - at the band's edges the sea is the sea outside to the bit: from a view each side, 40 places from each edge out,
+    the height, displacement and velocity the same bits with the other sea scrambled; the fade exactly 0, 0.5 and 1 at
+    the edges and the seam from both sides, 0 at the world's middle;
+  - mid-band (at the seam): the sea's rms height 0.93 times outside (the wind's sea repeats and is not lowered); the
+    waves that do not repeat 0.73 times. Each far-swell wave there stands at |cos(d/2)| of its height, d the two seas'
+    step, which moves 20 to 170 degrees a minute as the swell wanders: mid-band the far swell grows and fades over 2
+    to 18 minutes, from near nothing to its full height. Across the 40 km a raft at 3 m/s takes almost 4 hours, so the
+    change is slow; a sailor lying still at the seam could see the swell ease and come back.
+- The scripted crossing (`TOUR_ARGS="-tour-wrap"`, a build): at the seam ride 0.001 m, roll 0.06 and pitch 0.06
+  degrees, 0.003 m off its speed (W02: 0.001, 0.05, 0.04, 0.001); worst on the leg 0.008 m, 0.29, 0.42, 0.012 (W02:
+  0.008, 0.26, 0.46, 0.012). Its "sea at x and x - 240 km" reads 0.310 m (0.54 before): it asks one view for a place
+  240 km off, which this view's band does not reach; the two-view measure is the core test's.
+- Frame rate in the band (`bench.mjs ... -bench-views seam-sea,seam-off,swell-sea --rounds 3`, the swell-sea view's
+  weather at x = East and at 25 km west of the band): in the band 22.2 fps, outside 21.8 (the medians); no cost seen.
+  swell-sea 22.0, 2% under its new line, within the noise.
+- The sailing and bench kept lines: `sailing.mjs` the same as the tip's line for line; the bench's in the batch.
+- Behaviour a player could notice: only within 20 km of the seam (117 km east of home): the far swell lower and
+  slowly beating mid-band.
+- Layers: core, the touched Editor classes, the crossing, the batch's (with the horizon set).
+
+## R06 Each module has its own small scene: steps 1 and 2 (2026-11-23, back to ready, the Mac)
+- Step 1 (`969e6407`): the modules' scenes laid from their own list of parts (`Editor/ModuleScenes.cs`): `SeaSky`
+  (SkyPart, SeaPart, UnderSeaPart, CloudsPart) and `Island` (SkyPart, IslandsPart, CloudsPart), each with a still
+  camera of its own (`StandPart`, never in the sailing test), by the same builder (`SailingTestBuilder.Lay(path,
+  parts)`), Boat > Build Module Scenes, into `Scenes/Modules/` (committed, like the sailing test). Proved: the sailing
+  test rebuilt to the byte; the module scenes rebuilt twice to the same bytes; `ScenePartTests.EachModuleSceneHoldsItsOwnParts`.
+- Step 2 (`18d942bd`, `b79c8fc7`): the build holds the module scenes after the sailing test (`WindowsBuild.Scenes`),
+  and `-scene <name>` starts the game in one (`Play/StartScene.cs`, module measure, layer shared: the named scene is
+  loaded before the first scene's things wake). Proved in the build: `-scene SeaSky` logs "START SCENE SeaSky: Sky,
+  Sea, Sun, Main Camera, Under water", `-scene Island` "... Sky, Sun, Main Camera, Islands", no errors; started
+  without it the game logs no START SCENE and no exception; two players as before.
+- Not reached: step 3 (`views.mjs` and `bench.mjs --scene`, the kept views and lines: `ViewTaker` and `FrameMeter`
+  live in the sailing test and need a player or the helm) and step 4 (`layers.mjs`, `modules.mjs`). No pictures yet: the
+  Mac's `screencapture` gets only the desktop (no screen-recording leave).
+- Layers: the batch's.
+
+## Found on the way (batch 10)
+- The PC's batch 2 (F07, F24, F28) takes about a tenth off the Mac's sea views (aboard-fair 24.2 to 22.4, fair-sea
+  22.7 to 20.4, swell-sea 22.6 to 20.4, sunset 17.6 to 15.5, the-storm 33.6 to 31.5 fps; each build measured the same
+  hour, the Editor closed); against the Mac's new lines the tip fails five of five.
+- The tools' tests need `dotnet` on the PATH (`tools/sealook/spectrum.test.mjs`: six fail with ENOENT without it).
+- `tests.mjs --only WorldWrapTests` times out in the Editor (its long tests, over 10 min); `dotnet test core` runs it.
+
+## The Mac's batch 10, the curator's ruling (2026-11-23)
+- R16, T68, W11 accepted; R06's first two steps accepted, its last two written at the spec's foot (the view taker and frame meter work without a player or helm). `tools/modules-known.txt` made again, 131 down to 128. What a player sees: within 20 km of the seam the far swell stands lower (0.93 of the whole sea's height) and slowly beats.
+- The Mac's lines are not made again: the tenth the PC's batch 2 cost the Mac's sea views is a regression to win back (F29).
+- The Mac's lane is paused after this batch (the Mac's word: the user is moving it to another project). No batch 11 until the user says.
+
+## B281, the curator's ruling (2026-11-23)
+- Accepted (`origin/task/B281-oars-that-work-in-a-fresh-sea`, e21e46dc, with B268's parts merged in): the oar ports 1.4 m over the lower deck's floor, the oars worked the whole minute in a fresh sea, the rail clear in a strong wind and under 20 s after 20 degrees in a gale. The PC's builder merges this branch for the ship (it holds B277, B278, B280 and B268).
+- Not accepted as a habit: her speed across the wind has gone 9.4, 8.7, 8.5, 8.0 knots, each "within a tenth" of the task before, and the speed test moved each time. B283 puts it back and judges her against the plan.
+
+## B260 The ship's plan: a pirate-ship hull of three levels that floats and sails, in the core (2026-11-22, the PC's second clone; waits for a Unity merge)
+
+- Did: `ShipPlan` (core, `Scripts/Boats/ShipPlan.cs`): the hull's lines and every level as plain shapes, and
+  `BoatDesign.Ship` takes its hull, weight and masts from it (`ShipPlan.Lined`). The numbers and why:
+  - 28 m by 7 m (four to one, the user's picture), 4.6 m from gunwale to bottom, a 0.5 m keel, sections fuller than
+    B247's (squareness 3.4) and fuller ends (1.2), a flat stern for the windows (`BoatDesign.transom` 0.25, new:
+    `HullPlan` cuts the stern's narrowing short; 0 on every other boat, so they are as they were). Sheer 0.4.
+  - Heights from the gunwale's middle: the lower deck's floor -2.8 with 2.0 m to the main deck's beams (the 1.95 rule
+    and a bob); the main deck -0.6 (`deckBelow`, a 0.6 m bulwark and a rail to 1.0 m over it); the wheel deck +2.2
+    over the stern room (2.6 m inside) and the fore deck +1.6 over the cabin (2.0 m): the wheel deck higher so the
+    helm sees the sea over the fore deck's rail (equal decks: about 200 m of hidden sea ahead; this: 116 m).
+  - The waterline -2.9: 2.2 m of main deck over the water, the oar ports' sills 0.76 m over it; draws 2.2 m.
+  - 143 t, the water the hull puts aside at that waterline, from a table of parts (hull 46 t, decks, the rooms, masts
+    and yards by their size in wood, rigging, stores) with the ballast the rest (46 t of stone along the bottom); its
+    centre 1.73 m under the gunwale, 1.17 m over the water. GM 0.57 m; righting arm 0.33 m at 40 degrees, most 0.38
+    at 60, gone at about 90 (fixed heel, trim level).
+  - Masts at -5.25, 0.75 and 6.75 m (the sails' centre a little forward of the hull's middle: with the masts centred the
+    ship rounded up broad off a strong wind); the main 21 m over the deck, the fore 18.5, the mizzen 16; a course and a
+    topsail yard on each, 424 m2 in all (the physics still shares it in thirds, B256), its centre 8.3 m over the
+    gunwale. The crow's nest 11 m up the main mast, 2.6 m across. The pole over the bow 9 m at 14 degrees.
+  - 12 oar ports a side, 1.2 m apart; three rowing places on the lower deck's middle (one now, room for two more);
+    the hatch and its stair between the mizzen and the main mast; two stairs a side to each raised deck; doors to the
+    stern room and the cabin; two beds and four portholes in the cabin; four stern windows; the wheel 1.2 m across on
+    the wheel deck, its rim under the helm's eyes; rope ladders from the rails to the crow's nest and up the others.
+- Found and changed: PhysX's damping (0.01 a second, on every boat) was a 4.3 kN brake on 143 t at 3 m/s, half the
+  sails' drive; a boat heavier than B247's ship is now damped as that ship is (`BoatDesign.LinearDamping`; `Boat` and
+  `CoreBoat` use it; every lighter boat to the bit as before). The wave-making drag's cap is B247's force
+  (`planingDrag` 0.008 x 14 t / 143 t). `OwnRaftPlan.ShipDeep` is the plan's draft and 0.5 m (2.7).
+- Proved (`dotnet test core --filter ShipPlanTests`, 14 tests, one long): headroom 2.00 / 2.60 / 2.00 m and over every
+  stair tread; every place on each level (stairs' feet and heads, doors, the rowing places, the wheel, the rope
+  ladders, the beds) reached by a walker 0.9 m wide on a 5 cm grid, and every level from every other by stairs and
+  doors; stairs: the hatch 12 risers of 0.183 m going 0.22 (39.8 degrees), the wheel deck's 15 of 0.187 going 0.25
+  (36.7), the fore deck's 12 of 0.183 going 0.25 (36.3); from the wheel (eyes 6.72 m over the water) the sea seen at
+  102 of 121 bearings within 15 degrees of the bow, at worst 109 m past the bow, the masts hiding 4.8 degrees;
+  afloat at -2.908 (plan -2.900), trimmed 0.21 degrees, heeled 0.15; four aboard the lowest sill 0.72 m over still
+  water, heeled 8 degrees the lee sills 0.28 m; let go at 40 degrees, under 5 after 1.5 s, over to 26 the other
+  way, upright (0.6) after a minute, no water shipped.
+- Speeds (`node tools/sailing.mjs ship`, the core, a fresh wind, 10 minutes each, the last 5 measured): the ship 9.4
+  knots across, 8.8 broad, 7.6 running (heeled 7.5, 5.4, 3.6 degrees); B247's ship on the same sea 8.8, 9.2, 8.3
+  (Unity's polar had 9.3, 8.1 to 8.8): +7%, -4%, -8%. A strong wind (once, by hand): 16.5 across, heeled 18.
+- Plan drawing: `docs/backlog/pictures/B260/ship-plan.png` (`python tools/ship-plan.py`).
+- Unity side changed, NOT compiled in Unity: `BoatDesign.cs` (`transom`, `LinearDamping`, `Ship` from the plan),
+  `HullPlan.cs`, `ShipPlan.cs` and its `.meta`, `Boat.cs` (one line: `Body.linearDamping = design.LinearDamping`),
+  `OwnRaftPlan.cs` (`ShipDeep`). The ship in play is now 28 m and 143 t with the old drawing (B261 draws it): the
+  Debug page's laying, `net.mjs ... ship`, `landing.mjs ship` and the guards' body layer want a look in the merge.
+- Layers: near (`layers.mjs`: the body and hands guards, a Unity machine's); `dotnet test core` 545 passed, and with the long settings the boats' classes (QuickRun, Raft, Outrigger, SailSide, Tiller, Mast, Peg, ShipPlan) 65 passed (the whole long set not run); lint no errors; the
+  tools' tests (159 passed).
+- Not proved: anything in Unity; the stairs and ladders walked (B261); the sight line with the sails set (the mizzen's
+  course hides the way ahead from the wheel: B77's see-through, or raise its foot); rowing with one place (`rowers` is
+  still B247's 4 x 160 N: B263).
+- For the user: GM 0.57 m makes her roll slow and deep (to 26 degrees after a 40 degree knock); stiffer means more
+  ballast and a deeper hull. The stern room under the wheel deck is a new room (glossary): what is it for?
+
+## B268 The ship's parts list: every plank, rail and stair as kit parts, in the core (2026-11-23, Doing: waits for a Unity merge)
+- Did: `ShipParts` (`unity/Assets/Boat/Scripts/Boats/ShipParts.cs`, plain C#, built by `core/World/World.csproj`, the
+  ship's module by `Scripts/Boats/Ship*`) lists every part of the ship from `ShipPlan` (B260) as a building-kit part
+  with its look, shape, middle, size, turn and the thing it belongs to, and beside them the floors, walls and rails,
+  and openings a walker meets. The look: 16 strakes a side that follow her lines from the keel to the sheer, the sheer
+  sweeping up (a cube of the distance from midships) from 0.45 m over the main deck to the wheel deck at the stern and
+  the fore deck at the bow, two of the strakes thicker wales; the castles' sides above it; a curved stem, a keel that
+  follows her bottom and thins to its ends, and a sternpost, where the plan's first drawing had straight sides and a
+  slab keel; the flat stern planked round its four windows; turned posts and rails along every open edge; masts in
+  two pieces with a cap, yards with the sails furled along them, the crow's nest, rope ladders, the pole over the
+  bow, the wheel and a flag at each top. An original ship drawn from this plan's numbers, copying no named ship.
+  `sailing.dll parts` writes it as JSON (`core/Sailing/ShipPartsJson.cs`), and `python tools/ship-plan.py parts`
+  draws her from the parts. Branched from `task/B260-the-ships-plan` (B260 not yet merged on the tip at 09b2f13b).
+- The parts by kind (2,792): strakes 812, wales 116, castle sides 126, keel 23, stem 10, sternpost 2, the flat
+  stern's planks 35, deck boards 295, waterways 216, mast collars 7, beams 61, treads 61, stringers 10, stair hand
+  rails 10, the hatch's coaming 3, rail posts 353, rails 147, rail caps 113, bulkhead boards 88, door frames 6, doors 2,
+  windows 4 and their frames 20, portholes 4 and frames 4, oar ports 24 and frames 48, mast pieces 9, yards 6, furled
+  sails 6, the nest's bearers 2 and rim 16, the pole over the bow 1, ladder ropes 12, rungs 124, the wheel's stand 3,
+  wheel 1, spokes and hub 9, flags 3.
+- The triangles: about 48,240, against a budget of 60,000 (`ShipParts.BudgetTriangles`), each part counted as its
+  shape would be made (a box 12, a round of 8 sides 28, a turned post 44, a ring 128, a cloth 16). Beside them: a
+  hut's round thatched roof alone is 3,968 (B233's log) and the raft's hull shell 494 (`HullPlan.Shell`), so the ship
+  is about twelve huts' roofs: she is the one thing always near the eye. Strakes and posts are most of it (10k and
+  15.5k); B261 can lay each strake as one strip and cut that by half.
+- Proved: `dotnet test core` (`ShipPartsTests`, 6 tests): no part stands within 0.45 m of any of the plan's places
+  from 0.1 to 1.8 m over its floor, in a doorway or in a stair's way up (but the place's own ladder, stair, wheel or
+  door); every floor (the lower, main, wheel and fore decks and the crow's nest) covered by boards, waterways and
+  collars with no gap over 2 cm, read on 1,450 lines across and along; a rail or wall at least 0.9 m over the floor
+  within 0.35 m of every one of 727 edge points with a drop over 0.5 m, but at 100 by a stair's or a rope ladder's
+  head or the hatch; the sheer rising to the ends and the strakes' tops 1.5 m higher at the stern and 1 m at the bow
+  than midships; every kind there in a kit look with a size, the counts matching the plan's (a flag a mast, a furled
+  sail a yard, a tread a riser less a stair, every window, porthole, oar port and door); the count under 4,000 and the
+  triangles under the budget. Each rule seen to fail first on a broken list: the fore deck's front rail taken away
+  (two open edges), a door leaf hung in its doorway (both doors), the mast collars taken away (an 81 cm gap) and the
+  boards' gap made 2.5 cm (a 2.5 cm gap).
+- The drawing: `docs/backlog/pictures/B268/ship-parts.png`, from starboard, from the starboard bow a little above and
+  from the starboard quarter nearer, in the kit's colours without their textures.
+- Layers: the core (`dotnet test core`), lint, the tools' tests; on the tip with B260 under it, the module map's lint.
+  No Unity file but the new `ShipParts.cs` and its `.meta`: no Editor has compiled it, so it waits for a Unity
+  machine's merge (with B260's). No compile, scripted run or drawing layer here.
+- Not proved: how it looks in the game: the drawing is boxes and prisms in flat colours, not the kit's materials.
+  Ports and portholes lie over the planks, not cut through them (B261 cuts them). The furled sails are rounds, not
+  cloth. The rails' and stairs' walls are what a walker meets as the plan has them; walking them is B261's.
+- For the user: does the sweep look right (it is set by `SweepPower`, 3, and the ends' heights)? The flags are the
+  kit's pale cloth: want a colour of their own?
+
+## B269 The ship holds her course with the wheel centred, in the core (2026-11-23, the PC's second clone; partly met, waits for the curator and a Unity merge)
+
+- Branch: `task/B269-the-ship-holds-her-course`, from `task/B260-the-ships-plan` (B260 not yet merged, its row left as
+  it is) with `task/B259-sails-along` merged in (each of the ship's sails drives only along her line). Layer: near.
+- Seen wrong first (`node tools/sailing.mjs course`, new: `QuickRun.ShipHolds`, `ShipInSwell`, `ShipTurns`; sailed 4
+  minutes steered to her course, then 5 minutes with the helm centred; her heading averaged over 20 s to take out the
+  waves' swing, which is 2 to 12 degrees): on B260's hull with B259's sails, a fresh wind, her heading drifted 0.1 to
+  20 degrees a minute (worst minutes 4 to 76); lying still with no sail in a 1 m swell, 2 to 20 a minute. On flat
+  water at 3 m/s she was steady (a kick of 1 degree a second died in 5 s). B259's 60 s from a standstill measured a
+  ship of 143 t barely moving (0.15 m/s after a minute): it takes her minutes to get way on.
+- The cause, by numbers (a probe of `HullWater.TorqueByKind` under way): the waves turn her, and her shape barely
+  resists. In the fresh sea the water's pressure on her hull turns her about her middle at 200 kN m (rms), with a
+  slow part (its mean over 10 s) of -1 to 35 kN m that changes over tens of seconds; the sails now give none. Against it, only the rudder
+  answered a turn in proportion: `HullWater`'s faces push back as the square of the water's slant (falloff 2), so a
+  few degrees of slide or turn met almost nothing, and the ship's `slips` 0.1 cut even that to a tenth across her
+  (her keel was a tenth of a keel: B259's longer keel did not help). The waves' slow turn over the rudder's grip
+  (4 to 5 MN m s a radian a second at 8 to 10 knots, reckoned from its lift, not measured) is the drift seen. Also found, in the shared sums: `HullWater` puts each face's
+  buoyancy at the face's middle, not its centre of pressure, so a still hull feels a false turn (the ship 1.1 to
+  1.9 kN m on flat water; exact centres 0.2 to 0.5); it is not what turns her under way (with it mended she drifted
+  as much), so it is left as it is, for the raft's and canoes' kept numbers: a task for the curator. Neither the hull
+  mesh's fineness (36 stations against 18: as much drift) nor the hull's diagonals matter.
+- Built: her **lateral plane** (glossary) as a low wing in strips (`Fin`, `BoatDesign.fins`, `BoatStep` after the
+  rudder; `ShipPlan.LateralPlane`): 12 strips 2 m long of her body under the waterline and her keel (41 m2, Helmbold's
+  slope for its aspect ratio, 0.37 a radian), and a **skeg** (glossary) 4 m long and 1.8 m deep 3 m forward of the
+  stern (slope 1.35), so the plane's centre is aft of her middle; a plate's drag square across. And
+  `BoatDesign.slipsAcross`: the ship's faces feel the water across her line in full (1), `slips` 0.1 stays her ease
+  ahead. No force pins her heading and nothing damps her turning but these strips and the rudder, by the water's
+  slant across each. Every other boat has no fins and `slipsAcross` below 0 (as `slips`, the same sums bit for bit).
+- After (`docs/backlog/pictures/B269/course-before.txt`, `course-after.txt`; degrees a minute over 5 minutes,
+  before / after; middle, fore, aft, the pairs, all three):
+  - 135 degrees off: 3.6, 4.6, 2.1, 7.2, 1.3, 3.6, 5.9 / 2.5, 3.9, 2.4, 2.1, 2.7, 1.5, 3.9: every set under 5.
+  - 180: 1.7, 1.8, 3.8, 0.1, 0.7, 3.4, 1.7 / 2.7, 1.7, 1.5, 0.4, 0.2, 0.7, 0.2: every set under 5.
+  - 90: 7.8, 10.8, 9.8, 8.2, 9.8, 10.8, 12.7 / 2.1, 1.4, 7.5, 9.3, 8.3, 8.3, 10.6: one sail mostly under 5, two and
+    three not.
+  - 40: 16.0, 12.4, 13.9, 14.5, 6.6, 6.4, 19.8 / 7.1, 5.9, 7.5, 15.7, 13.4, 5.1, 14.0: not. A square sail 40 degrees
+    off the wind nearly luffs (the yard at its 38 degree stop): steered, she makes 1 to 2 m/s and the helm holds her
+    only within 10 to 20 degrees; she is not sailing there.
+  - The worst minute: 4 to 76 before, 5 to 31 after (135 and 180: 4.8 to 8.4).
+  - No sail, a 1 m swell 101 m long from 0, 45, 90, 135, 180 degrees off her bow, lying still: 20.5, 2.1, 9.0, 14.2,
+    18.3 / 15.8, 2.1, 4.5, 11.0, 12.6: not. With no way on, nothing pushes back but the plate's drag, which goes as the
+    square of her turning and is slight at a degree a second.
+- Her turn, one sail, 135 degrees off a fresh wind, the helm hard over away from the wind: before at 6.5 knots, 90
+  degrees in 76 s, 180 in 227 s, 290 m across; after at 5.4 knots, 90 in 74 s, 180 in 327 s, 384 m (a third more,
+  not within a quarter: her lateral plane now grips, so the same 1.6 m2 rudder turns more of her; a bigger rudder,
+  1.5 times, gave no steadier heading in a trial). With all three across the wind at 8.5 knots: 194 m.
+- Speeds (`sailing.mjs ship`, all three, 10 minutes steered, the last 5): 9.4 knots across, 9.3 broad, 7.6 running
+  (B260's 9.4, 8.8, 7.6: +0%, +6%, 0%; with B259's sails and no fins 9.3, 8.9, 7.7); leeway 0 to 1 degree.
+- Not met, for the curator: under 5 degrees a minute across the wind with two or three sails, 40 degrees off with
+  any, and lying still in a swell. Tripling her lateral plane (a trial, not kept) brought across under 5 with one or
+  two sails but not three (10.3), lying still 1.3 to 7.0, and her turn three times as wide (601 m): the sea's turn on
+  a 28 m hull in a fresh sea is too much for a shape that still answers the wheel. The choices: a gentler sea's turn
+  (the waves' pressure on her is as the sea's height, and the fresh sea here is about 2 m with the far swell), a
+  wheel that holds where it is left and a hand that corrects it (B262), or a drift under 5 judged only broad and
+  running.
+- Layers: near; `dotnet test core` 547 passed; with the long settings the boats' classes (ShipSails, ShipPlan, Raft,
+  Outrigger, QuickRun, Tiller, SailSide, Mast, Peg) 68 passed (the whole long set not run); the tools' tests 159 passed;
+  lint no errors; `node tools/sailing.mjs` (the raft and the canoes) line for line as on B260's branch.
+- Unity side changed, NOT compiled in Unity: `Fin.cs` and its `.meta` (new), `BoatDesign.cs` (`fins`,
+  `slipsAcross`), `BoatStep.cs` (the fins after the rudder), `HullWater.cs` (`slipsAcross`), `Hull.cs` and `Boat.cs`
+  (passing `slipsAcross`), `ShipPlan.cs` (`LateralPlane`, the skeg, `SlipsAcross`); B259's `Sail.cs`, `BoatStep.cs`,
+  `Autopilot.cs`, `PolarProbe.cs`. `BoatDesign.fins` is serialized with the ship's design in the scene: the scene
+  rebuilt. The third "Done when" (the drifts in Unity, `polar.mjs Ship --wind 2 --sails <set> --free`) is the Unity
+  builder's.
+
+## B270 The ship balanced by a small held wheel, turning in five of her lengths, in the core (2026-11-23, the PC's second clone; waits for a Unity merge)
+
+- Branch: `task/B270-the-ship-balanced-by-a-held-wheel`, from `task/B269-the-ship-holds-her-course` (not merged yet).
+  Layer: near. Kept tables: `docs/backlog/pictures/B270/course.txt`, `speeds.txt`.
+- Seen first: B269's ship (skeg, 1.6 m2 rudder) turns 384 m across hard over; across the wind she drifts 8 to 11
+  degrees a minute with the wheel centred, always the same way (the sea's steady turn from the windward side: with
+  the wind on her other side the wheel that balances her changes sign, -2.6 against +0.5 across).
+- The rudder's grip, measured from its own sums and the lateral plane's (`ShipSailsTests.Grip`, a plain body at
+  6 and 8 knots, not reckoned): B269's 1.6 m2 rudder turned her 12.0 and 21.3 kN m a degree and resisted a turn at
+  3.1 and 4.2 MN m s (B269 reckoned 4 to 5 at 8 to 10 knots); her lateral plane with the skeg 2.7 and 3.7. Now (2.4
+  m2, no skeg): 18.0 and 32.0 kN m a degree, 4.7 and 6.3 MN m s; the plane 0.9 and 1.2, and sliding a degree it
+  turns her 0 (before, with the skeg, 9.1 and 16.2 kN m toward the slide).
+- Changed by the plan's numbers: the skeg taken off (`ShipPlan.LateralPlane` is her body and keel only) and the rudder
+  2.4 m2 (`ShipPlan.RudderArea`, from 1.6). Trials, hard over at about 6 knots, how far across when round 180
+  degrees: with the skeg 191 to 240 m (1.6 m2), 138 to 152 (2.4); without it 120 to 125 (1.6), 107 to 123 (2.0),
+  110 to 132 (2.4); 3.2 and 4.0 m2 made her slower at 40 degrees and needed no less wheel there. No force or damping
+  added.
+- Her turn: all three set at 0.4, 90 degrees off a fresh wind at 5.8 knots, hard over away from the wind: round 90
+  degrees in 45 s, 180 in 126 s, 115 m across (five lengths are 140); her speed falls to 1.4 knots in the turn.
+- The balancing wheel (`QuickRun.ShipBalanced`: the wheel held at her steered average, then the secant on the drift,
+  at most 6 tries; drift averaged over 20 s, over 5 minutes held), degrees of rudder / degrees a minute:
+  - 90: -0.6 to -2.6 / 0.0 to 2.1, 4.9 to 8.1 knots. 135: -0.8 to -1.3 / 0.1 to 1.0, 5.2 to 9.3 knots. 180: -0.3 to
+    +0.9 / 0.0 to 2.0, 5.3 to 7.2 knots. Every set within 3 degrees and under 5 a minute.
+  - 40: one sail 0.2 to 1.1 knots (under 2: not judged); two or three 2.1 to 2.8 knots, balanced at -10.6 to -14.8
+    (drift 0.3 to 3.2): over the 10 degree limit. Square yards at their 38 degree stop barely drive her there, and
+    the rudder's grip goes as the square of her speed, so the sea's steady turn needs 11 to 15 degrees at 2 to 3
+    knots. A bigger rudder did not help (slower again). Not met: for the curator.
+- No sail, a 1 m swell, wheel centred, lying still (the bow off the swell's coming, start to 5 minutes on):
+  4 to 82 (16.1 a minute), 41 to 28 (2.5), 88 to 64 (4.7), 131 to 77 (10.9), 176 to 111 (13.3). Head and stern to
+  the swell she falls off toward the beam, as a ship lying ahull does: with no way on nothing holds her but the
+  plate's drag of her lateral plane, which goes as the square of her turning. Not a fault of the hull's sums, but
+  not settled exactly beam on in 5 minutes either (88 to 64).
+- Speeds (`sailing.mjs ship`, 10 minutes, the last 5 measured): with the wheel held at her balance for the last 5
+  (one player's way, D21) 9.1 knots across, 9.5 broad, 7.5 running (B260's 9.4, 8.8, 7.6: -3%, +8%, -1%); steered
+  all the way by the test's helm (error / 25 less turn rate / 40), 7.9, 9.0, 7.3: without the skeg that helm works
+  the rudder hard in the sea and across loses 16%. `ShipPlanTests.SheSailsAsB247sShipDid` now sails her held.
+- The false turn at rest (buoyancy at each face's middle): mended in a trial (each face's push at its centre of
+  pressure, `HullWater`): the raft's and canoes' `sailing.mjs` lines move, all inside their limits (11 of 17 within
+  15% against 10): the first crossing 6 min 01 s in both, the gust 102.3 m from the dock against 100.9, rowed in 58 s
+  against 56; the calm 1.24, 0.67, 0.47 m/s against 1.23, 0.63, 0.45; the swell's roll on the quarter 1.64 against
+  1.56; before the wind the raft's heading at the end 3 degrees off with the swell astern against -16, 3 on the
+  quarter against -3, -12 abeam against -18 (the false turn turns the raft too). `dotnet test core` passed with it
+  but for the stopwatch test. Not mended: "the raft's and canoes' `sailing.mjs` lines unchanged" rules it out here.
+  For the curator: worth its own task (the raft's yaw before the wind is B112's named gap).
+- Layers: near; `dotnet test core` 548 passed; long, the boats' classes (ShipSails, ShipPlan, Raft, Outrigger,
+  QuickRun, Tiller, SailSide, Mast, Peg) 70 passed; the tools' tests 159 passed; lint no errors;
+  `node tools/sailing.mjs` (the raft and the canoes) line for line as on B260's branch.
+- Unity side changed, NOT compiled in Unity: `ShipPlan.cs` (`RudderArea`, the skeg gone), `BoatDesign.cs` (the
+  ship's rudder from the plan; a tooltip); with B269's and B259's. The ship's design is serialized in the scene:
+  rebuild it. The held wheel in play is B262's.
+
+## B273 The ship under oars, in the core (2026-11-23, the PC's second clone; waits for a Unity merge)
+
+- Branch: `task/B273-the-ships-oars-in-the-core`, from `task/B270-the-ship-balanced-by-a-held-wheel`. Layer: near.
+  Kept table: `docs/backlog/pictures/B273/oars-and-speeds.txt` (`node tools/sailing.mjs oars ship`).
+- Built: a design with `oarBlades` is rowed by its blades (`Oars.ApplyBlades`, in the game's oar code beside the
+  crew's push the raft and canoes keep). The ship's 24 blades (`ShipPlan.OarBlades`): each an oar's outboard (3.8 m of
+  its 5.4) from its port, its middle 0.25 m under still water, 0.2 m2 by 0.5 m. In the drive (half of each 2.2 s
+  stroke) every wet blade is swept aft as fast as the players' power allows: per side, the sweep found by bisection
+  so that the blades' plate drag (1.2) at their speed through the water, times the sweep, is that side's share of
+  8 kW a player (`ShipPlan.PlacePower`); each blade pushes at its own place, so one side backing turns her, and a
+  blade half out of the sea pulls half. Every hand rowing is a player at a rowing place working every oar
+  (`Oars.pullers`); `Oars.Catches` and `Dips` count the blades in the water at mid-stroke. For a bladed boat the helm's
+  steer no longer rows her unless she is rowed (before, any steer worked the ship's old 4 x 160 N oars).
+- In a calm: one player 3.0 knots, two 3.8, three 4.3. Port pulling and starboard backing from a standstill: round
+  360 degrees in 254 s, her middle wandering 0.3 m: she turns within 29 m (her own length and a metre). From 3 knots,
+  backing every oar: stopped in 46 s and 30 m (let coast: 901 s and 371 m).
+- Where the sails fail, a fresh wind (about 2 m of sea), sails furled, one player: straight into the wind 1.1 knots,
+  40 degrees off it 1.0 (65 to 71% of the blades in the water at mid-stroke; she makes way). Under sail and rowing,
+  steered: 9.3 knots across, 9.2 broad (steered under sail alone 8.5, 8.8).
+- A 1 m swell 101 m long, no wind, one player: 96% of the blades in the water at mid-stroke abeam, 99 to 100% from
+  ahead, the bow, the quarter and astern (2616 strokes of each oar), 3.0 to 3.1 knots.
+- Her speeds under sail, the wheel held (B270's way): 8.7 knots across, 9.0 broad, 7.4 running (B270's 9.1, 9.5, 7.5;
+  B260's 9.4, 8.8, 7.6: -7%, +2%, -3%). The drop is the helm no longer rowing her while she gathered way. B270's held
+  wheels and drifts as before within 0.4 degrees and 1 a minute (`AWheelHeld...` passed); the turn 114 m.
+  `ShipPlanTests.SheSailsWithinATenthOfB260sSpeedsBesideB247sShip` (was `SheSailsAsB247sShipDid`) now holds her to a
+  tenth of B260's speeds: B247's ship, whose helm still works its oars, prints beside her.
+- Layers: near; `dotnet test core` 550 passed; long, the boats' classes and `ShipOarsTests` 74 passed (with the
+  renamed speed test run again alone); the tools' tests 159 passed; lint no errors; `node tools/sailing.mjs` (the raft
+  and the canoes) line for line as on B260's branch.
+- Unity side changed, NOT compiled in Unity: `Oars.cs` (`ApplyBlades` and its fields), `BoatStep.cs` (the bladed
+  path), `BoatDesign.cs` (`oarBlades`, `bladeArea`, `bladeHigh`, `placePower`), `ShipPlan.cs` (`OarBlades`, the
+  numbers). Drawing the oars, the rowing places' hands and their sound are B263's.
+
+## B277 The ship in heavy weather, measured in the core (2026-11-23, the PC's second clone; measured only)
+
+- Branch: `task/B277-the-ship-in-heavy-weather`, from `task/B273-the-ships-oars-in-the-core` (not B274's). Layer:
+  near (the core's measures only; no game code changed). `node tools/sailing.mjs weather` (new: `QuickRun.ShipRides`,
+  `ShipSailsInto`, `ShipUnderEachSet`, `ShipRollsInStillWater`, `ShipWhereTheWaterMeets`, `ShipFeels`, `RaftFeels`).
+  Every line: `docs/backlog/pictures/B277/weather.txt`; the user's page: `the-ship-in-heavy-weather.md` beside it.
+- Her roll: period 5.2 s; from 10 degrees half gone in 8 s, from 30 in 6 s; metacentric height 0.62 m. The water
+  meets the lowest port's sill at about 13 degrees of heel, the main deck's edge at 33, her side's top at 40.
+- Lying still or rowed she lives through a great storm's 10 m sea (rolls to 39, 0 to 3% water). Under all sail she
+  goes over across the wind from wind level 3.5 (121 s), broad in a gale (74 s), on every wind at storm force (5 to
+  9 s); running she lives a gale at 32 knots. One sail lives across a gale (rolls to 44). Under sail in a strong wind
+  or a gale she makes 20 to 44 knots: nothing limits her speed, and the sails (along her line only, B259) do not heel
+  her (0.4 to 1.1 degrees across a fresh wind, 3 to 4 under one sail in a gale).
+- Dangers and their first signs, in order: the lee oar ports awash (from a sea of about 1.5 m: 3 to 14% of the time
+  lying in the fresh sea, 42% under sail across it, about half the time in a gale; water does not come in through
+  them: the water model lets it in over her side only); a lean past 20 degrees; the rail under and water aboard;
+  over.
+- A walker, lying still with the sea abeam, the deck's greatest tilt ship / raft: 3.6 / 5.7 degrees in a 1 m swell,
+  11 / 25 in the fresh sea, 35 / 28 in a gale; how fast the deck moves under the feet 0.8 / 0.6, 3.0 to 4.3 / 1.9,
+  5.3 to 7.0 / 2.9 m/s (the crow's nest and the bow most); the greatest lurch 0.1 / 0.2, 0.8 to 0.9 / 0.9, 1.2 to
+  1.4 / 0.9 g (over 1 g in a gale: the feet leave the deck for a moment).
+- For the user (the page's choices): her roll as it is or stiffer; the sails leaning her as real ones do, or reefing
+  as the warning, with her speed limited near 12 knots either way; lids on the oar ports, or water in through them as
+  a danger; what a great storm costs (now: any sail set loses her in seconds, sails down she lives).
+- Not proved: anything in Unity; the inferred "ships of her kind made 10 to 12 knots" is history, not measured.
+- Layers: near; `dotnet test core` 550 passed, as on B273's branch; lint no errors.
+
+## B278 The ship's speed has a limit: the waves she makes hold her near 12 knots (2026-11-23, the PC's second clone; waits for a Unity merge)
+
+- Branch: `task/B278-the-ships-speed-has-a-limit`, from `task/B277-the-ship-in-heavy-weather` (B273's line, not B274's).
+  Layer: near.
+- Seen wrong first (B277): under sail in a strong wind or a gale 20 to 44 knots. The cause: B260 capped her
+  wave-making drag at B247's force (`planingDrag` 0.008 x 14 t / 143 t, 0.08% of her weight), so the wall a
+  displacement hull meets at her hull speed was gone.
+- The mend, for hulls that state it only: `BoatDesign.speedWall` (the ship's 0.2, `ShipPlan.SpeedWall`) adds to the
+  wave-making drag, after the planing cap, that share of her weight times (Froude number / 0.4) to the 24th power
+  (`HullWater.WallSteepness`): 0.0002% of her weight at 8.5 knots, 20% at her hull speed, 64% at 13 knots. Her
+  waterline is the plan's, where her bottom is under the plan's waterline (`ShipPlan.WaterlineOf`, 25.7 m; hull speed
+  12.3 knots); `BoatDesign.WaterlineLength` is every other boat's length as before (`Boat`, `CoreBoat`).
+- Her greatest speed through the water over any 10 s, wind level 3, 4 and 5, across, broad and running, under one
+  sail, two and three (`node tools/sailing.mjs limit`, `pictures/B278/limit-after.txt`): 8.6 to 11.3 knots in a
+  strong wind, 10.8 to 11.9 in a gale, 11.2 to 12.3 in a storm (before: 9.0 to 44 knots over the ground, B277). Over
+  the ground the storm's sea carries her faster: 13.6 to 16.2 knots over 10 s under two sails in a storm (one of
+  them while she went over), and for a moment on a wave face up to 19.5.
+- Fresh wind, the wheel held: 8.5, 8.8, 7.5 knots across, broad, running (B273's 8.7, 9.0, 7.4: -2%, -2%, +1%;
+  B260's 9.4, 8.8, 7.6: across 0.90 of it, the test's edge). Rowed: 3.0, 3.8, 4.3 knots as before.
+- B277's weather table made again (`pictures/B278/weather-before.txt`, `weather-after.txt`): under all sail she no
+  longer goes over in a gale (across 11.4 knots, rolls to 31; broad 11.3, to 41; running 11.3, to 17; before over
+  across and broad); in a great storm under all sail she still goes over on every wind. Across a gale with two or
+  three sails water comes aboard after 24 to 46 s and she lives; at storm force under all three across and broad she
+  goes over in 5 to 9 s, running in 22 s, under one sail across in 26 s, two across in 39 s. Her heel under sail as
+  before (the sails still push only along her line: B280). Lying still and rowed: as before.
+- Layers: near; `dotnet test core` 551 passed; long, the boats' classes 74 passed, `ShipSpeedTests` 2 passed;
+  the tools' tests 159 passed; lint no errors; `node tools/sailing.mjs` (the raft and canoes) line for line as on
+  B260's branch.
+- Unity side changed, NOT compiled in Unity: `HullWater.cs` (`speedWall`, `WallSteepness`), `Hull.cs` and `Boat.cs`
+  (passing them, `WaterlineLength`), `BoatDesign.cs` (`waterline`, `speedWall`, `WaterlineLength`), `ShipPlan.cs`
+  (`SpeedWall`, `WaterlineOf`).
+
+## B280 The ship leans under her sails and shuts her oar ports in a sea, each by a number (2026-11-23, the PC's second clone; waits for a Unity merge)
+
+- Branch: `task/B280-the-ship-leans-under-sail-and-shuts-her-ports`, from `task/B278-the-ships-speed-has-a-limit`.
+  Layer: near. Tables: `docs/backlog/pictures/B280/`.
+- The four numbers and the setting, in `ShipPlan` (the boats' topic file has them too), with their values now:
+  `BallastLower` 0 m (her roll as it is: lowers her weight's centre); `SailLean` 0.5 (the share of each sail's push
+  across her, at the sail's height and her middle, so it heels her and does not turn her; 0 was B259's); `PortLeak` 1
+  (the share of an open port's flow that comes in: 0.6 x 0.075 m2 x the square root of 2 g times the sea over the
+  sill); `MastHolds` 1 (the share of her sized mast strength: the wind that carries a sail away); and
+  `PortsShutThemselves`, on (the lids shut when the sea reaches a sill, open after 6 s with every sill 0.1 m clear).
+  A great storm's cost: as it was (under all sail in a great storm she goes over in 3 to 5 s; sails down she lives,
+  rolling to 33 to 50 degrees, 0 to 2% water); it turns on `SailLean`, `MastHolds` and `BallastLower`.
+- With every number at its as-today value (`QuickRun.AsToday`: no lean, no port water, the lids never shutting),
+  `node tools/sailing.mjs weather today` is B278's table to the line (`weather-as-today.txt` against
+  `B278/weather-after.txt`: no line differs).
+- Her lean across a fresh wind under all sail: 6.1 degrees on average (two sails 4.0, one 1.7); in a gale 17.1 (10.0
+  and 11.7). Across a strong wind under all sail: past 20 degrees after 2 s and the rail under after 4 s (rolling to
+  38): the rail at the water is the sign to take sail in; under one sail the same at wind 3, at 3.5 the rail after 39
+  s. In a gale under all sail she now lives (across water aboard after 12 s, rolling to 42; B278 to 31); at storm
+  force she goes over under three sails on every wind (3 to 46 s), under two across and running, under one never.
+- Her speeds, the wheel held, fresh wind: 8.6, 8.9, 7.3 knots (B278's 8.5, 8.8, 7.5; B273's 8.7, 9.0, 7.4), the wheel
+  across -3.6 degrees (B278's -2.0), leeway 3. Rowed: 3.0, 3.8, 4.3 knots as before; into a fresh wind 1.2, 40
+  degrees off it 0.9 (B278: 1.1, 1.0).
+- Ports, the fresh sea abeam: lids left open, 0.08 m3 in through the ports in a minute lying still, 1.25 rowed; in a
+  gale 18 and 31 m3 (8 to 12% of her hold). Lids shutting themselves: none, and the oars could be worked 47% of the
+  minute lying, 3% rowed (she rolls her lee sills under 14% of the time rowing); in a gale never. In a 1 m swell the
+  sills never go under and the lids stay open.
+- Layers: near; `dotnet test core` 550 passed but the stopwatch test (under the runs beside it); long, the boats'
+  classes and `ShipSpeedTests` 76 passed; the tools' tests 159 passed; lint no errors; `node tools/sailing.mjs` (the raft and canoes) line for line as on
+  B260's branch.
+- For the user: with the lids shutting themselves the oars are of little use in the fresh sea (3% of a minute rowed
+  abeam): when the mechanic is a player's, that is the choice they make; the lid's thresholds are named to tune.
+- Unity side changed, NOT compiled in Unity: `Sail.cs` (`lean`), `BoatStep.cs` (the ports and their lids, no oars
+  with the lids shut), `Bilge.cs` (`ported`), `BoatDesign.cs` (`sailLean`, `ports`, `portArea`, `portLeak`,
+  `portsShutThemselves`), `ShipPlan.cs` (the numbers, `PortSills`, `mastStrength` from `MastHolds`). Drawing the lids
+  and working them by hand: B263.
+
+## B268 The ship's parts list: every plank, rail and stair as kit parts, in the core (2026-11-23, Doing: waits for a Unity merge)
+- Did: `ShipParts` (`unity/Assets/Boat/Scripts/Boats/ShipParts.cs`, plain C#, built by `core/World/World.csproj`, the
+  ship's module by `Scripts/Boats/Ship*`) lists every part of the ship from `ShipPlan` (B260) as a building-kit part
+  with its look, shape, middle, size, turn and the thing it belongs to, and beside them the floors, walls and rails,
+  and openings a walker meets. The look: 16 strakes a side that follow her lines from the keel to the sheer, the sheer
+  sweeping up (a cube of the distance from midships) from 0.45 m over the main deck to the wheel deck at the stern and
+  the fore deck at the bow, two of the strakes thicker wales; the castles' sides above it; a curved stem, a keel that
+  follows her bottom and thins to its ends, and a sternpost, where the plan's first drawing had straight sides and a
+  slab keel; the flat stern planked round its four windows; turned posts and rails along every open edge; masts in
+  two pieces with a cap, yards with the sails furled along them, the crow's nest, rope ladders, the pole over the
+  bow, the wheel and a flag at each top. An original ship drawn from this plan's numbers, copying no named ship.
+  `sailing.dll parts` writes it as JSON (`core/Sailing/ShipPartsJson.cs`), and `python tools/ship-plan.py parts`
+  draws her from the parts. Branched from `task/B260-the-ships-plan` (B260 not yet merged on the tip at 09b2f13b).
+- The parts by kind (2,792): strakes 812, wales 116, castle sides 126, keel 23, stem 10, sternpost 2, the flat
+  stern's planks 35, deck boards 295, waterways 216, mast collars 7, beams 61, treads 61, stringers 10, stair hand
+  rails 10, the hatch's coaming 3, rail posts 353, rails 147, rail caps 113, bulkhead boards 88, door frames 6, doors 2,
+  windows 4 and their frames 20, portholes 4 and frames 4, oar ports 24 and frames 48, mast pieces 9, yards 6, furled
+  sails 6, the nest's bearers 2 and rim 16, the pole over the bow 1, ladder ropes 12, rungs 124, the wheel's stand 3,
+  wheel 1, spokes and hub 9, flags 3.
+- The triangles: about 48,240, against a budget of 60,000 (`ShipParts.BudgetTriangles`), each part counted as its
+  shape would be made (a box 12, a round of 8 sides 28, a turned post 44, a ring 128, a cloth 16). Beside them: a
+  hut's round thatched roof alone is 3,968 (B233's log) and the raft's hull shell 494 (`HullPlan.Shell`), so the ship
+  is about twelve huts' roofs: she is the one thing always near the eye. Strakes and posts are most of it (10k and
+  15.5k); B261 can lay each strake as one strip and cut that by half.
+- Proved: `dotnet test core` (`ShipPartsTests`, 6 tests): no part stands within 0.45 m of any of the plan's places
+  from 0.1 to 1.8 m over its floor, in a doorway or in a stair's way up (but the place's own ladder, stair, wheel or
+  door); every floor (the lower, main, wheel and fore decks and the crow's nest) covered by boards, waterways and
+  collars with no gap over 2 cm, read on 1,450 lines across and along; a rail or wall at least 0.9 m over the floor
+  within 0.35 m of every one of 727 edge points with a drop over 0.5 m, but at 100 by a stair's or a rope ladder's
+  head or the hatch; the sheer rising to the ends and the strakes' tops 1.5 m higher at the stern and 1 m at the bow
+  than midships; every kind there in a kit look with a size, the counts matching the plan's (a flag a mast, a furled
+  sail a yard, a tread a riser less a stair, every window, porthole, oar port and door); the count under 4,000 and the
+  triangles under the budget. Each rule seen to fail first on a broken list: the fore deck's front rail taken away
+  (two open edges), a door leaf hung in its doorway (both doors), the mast collars taken away (an 81 cm gap) and the
+  boards' gap made 2.5 cm (a 2.5 cm gap).
+- The drawing: `docs/backlog/pictures/B268/ship-parts.png`, from starboard, from the starboard bow a little above and
+  from the starboard quarter nearer, in the kit's colours without their textures.
+- Layers: the core (`dotnet test core`), lint, the tools' tests; on the tip with B260 under it, the module map's lint.
+  No Unity file but the new `ShipParts.cs` and its `.meta`: no Editor has compiled it, so it waits for a Unity
+  machine's merge (with B260's). No compile, scripted run or drawing layer here.
+- Not proved: how it looks in the game: the drawing is boxes and prisms in flat colours, not the kit's materials.
+  Ports and portholes lie over the planks, not cut through them (B261 cuts them). The furled sails are rounds, not
+  cloth. The rails' and stairs' walls are what a walker meets as the plan has them; walking them is B261's.
+- For the user: does the sweep look right (it is set by `SweepPower`, 3, and the ends' heights)? The flags are the
+  kit's pale cloth: want a colour of their own?
+
+## B281 The ship can be rowed in a fresh sea, and a strong wind warns before it puts her rail under (2026-11-23, the PC's second clone; waits for a Unity merge)
+
+- Branch: `task/B281-oars-that-work-in-a-fresh-sea`, from `task/B280-the-ship-leans-under-sail-and-shuts-her-ports`,
+  with `origin/task/B268-the-ships-parts` merged in (its rules run on the moved plan). Layer: near. Tables:
+  `docs/backlog/pictures/B281/`.
+- Moved in the plan: the oar ports from 0.8 to 1.4 m over the lower deck's floor (`ShipPlan.PortRise`): their middles
+  at -1.40 m (the main deck's beams under -0.80, the ports' tops at -1.25), the lowest sill 1.36 m over still water
+  (0.75 before); the oars as long, their blades at the same depth, so they lie steeper and reach 3.4 m out of the
+  side (3.6 before). The lower deck's floor and its 2.0 m of headroom are as they were; a rower's handles now come
+  well under the port (B263 to draw). B268's parts follow the ports (`ShipParts` lays the ports and their frames
+  from `OarPorts`); its rules (`ShipPartsTests`: no part in a walkway or doorway, every floor boarded, a rail or wall on every open edge) pass on the moved plan.
+- Rowed in the fresh sea with the lids shutting themselves (`node tools/sailing.mjs lean`): the oars worked 100% of
+  the minute ahead and abeam (B280: 85% ahead, 3% abeam), no water in; lying still abeam 100% (B280 47%). In a gale
+  the lids shut: 62% of the minute ahead, 100% abeam (lying abeam 75%). With the lids left open, a gale abeam lets in
+  1.6 to 2.5 m3 a minute (B280 18 to 31): the sills are higher.
+- `SailLean` from 0.5 to 0.55 (`node tools/sailing.mjs warns`: all sail set over 30 s after lying 30, across):
+  - a fresh wind: leaning 6.7 degrees on average, the rail 1.21 m over the sea at the least;
+  - a strong wind (level 3): settled leaning 14.7, the rail 1.83 m over the sea on average and 0.24 at the least,
+    never under in 5 minutes; she first rolls past 20 to leeward 28 s after sail is set;
+  - a gale: leaning 17.3, past 20 to leeward 20 s after sail is set and the rail under 20 s after that, under 2% of
+    the last 3 minutes; she does not go over.
+  Lean 0.6 put the rail under in a strong wind (once, 107 s after 20 degrees), 0.8 put her over in a gale.
+- Her speeds, the wheel held, fresh wind: 8.0, 9.0, 7.3 knots (B278's 8.5, 8.8, 7.5: -6%, +2%, -3%); the long test now
+  holds her to a tenth of B278's (`SheSailsWithinATenthOfB278sSpeedsBesideB247sShip`, was B260's: across 0.85 of
+  B260's 9.4). One player in a calm 3.0 knots, two 3.8, three 4.3; round on the spot 258 s; stopped from 3 knots in
+  46 s. Her turn hard over at 6.1 knots: 116 m (B270's 114 to 116).
+- Layers: near; `dotnet test core` 557 passed; long, the boats' classes with `ShipParts`, `ShipSpeed`: 82 passed;
+  the tools' tests 159 passed; lint no errors; `node tools/sailing.mjs` (the raft and canoes) line for line as on
+  B260's branch.
+- Unity side changed, NOT compiled in Unity: `ShipPlan.cs` (`PortRise`, `SailLean`); with B268's `ShipParts.cs`.
+
+## T69 The slow set gives up the graphics lock between every step and shuts its Editor (2026-11-23, the PC's first clone)
+- Did: the lock's waiters queue in the order they asked (`boatgame-graphics.lock.queue/`, a place a waiter beats as it
+  waits, dropped when its pid has gone or it has not beaten for a minute): a free lock is taken only by the first live
+  waiter, so a tool that frees it and asks again goes behind the one that waited. The cause of the 34 minutes:
+  `views.mjs`'s take (the horizon guards' pictures) took the lock in the guards' own process and never freed it, so
+  `guards.mjs --each`'s own free only brought its count down and the lock stayed held to the end of the guards; it now
+  frees it when its pictures are taken. The slow set shuts its clone's Editor when it ends (and before it starts),
+  checked by the machine's Unity processes whose `-projectPath` is the clone's (`editorsOf`), not a log line, and says
+  `after the run: no Unity process of the clone` (a `shut` step); a step stopped at its deadline whose last lock line
+  was a wait is reported `waited for the graphics lock past its deadline, not run`, not failed, and not bisected.
+- Proved (the tools' tests, `lib/lock.test.mjs`, `lib/nightly.test.mjs`): a free lock is not taken past a live waiter
+  that asked first (it waits 400 ms for it and says "which asked first"); a dead waiter's place is dropped at once;
+  the holder freeing and asking again goes behind a waiter in another process; a step stopped while waiting is
+  `waited` in the failures, the summary ("two players waited for the lock") and left out of the bisect checks; the
+  clone's Editor found among the machine's Unity processes by its project path (the Hub's `serve` and another clone's
+  Editor left alone).
+- Seen wrong first, today, under the old code (the nightly's run of 09:47 at bfbc09d): it held the lock as
+  `guards.mjs horizon-black` from 10:30 to 11:03 while this clone's berth check waited (all of the horizon, tied,
+  walk ... guards under one hold); this clone's quick scripted run then waited 14 min 11 s for its three rounds of
+  frame rate (11:59 to 12:13); its own full scripted run hit its 30-minute deadline at 11:33 after waiting for this
+  clone's pictures and berth check, reported `exit 1`, not waited. That run ended at 12:13 and left no Editor open
+  (only this clone's, pid 2208).
+- Not proved yet: a slow set with this code beside a builder's quick scripted run (the longest wait under 5 min), and
+  a step made to wait past its deadline on purpose, in the nightly's clone: they need T69 on the tip; the slow set
+  after this batch's push is that run (its entry follows).
+- Layers: the tools' tests, lint.
+
+## The ship into the game: B260, B268, B273 (with B270, B269, B259) and B277, B278, B280, B281 merged (2026-11-23, the PC's first clone)
+- `task/ships-info` merged onto the tip (its conflicts the boats' notes and the log), then, as the curator asked
+  mid-batch, `origin/task/B281-oars-that-work-in-a-fresh-sea` (e21e46dc: B277, B278, B280, B281 on B268's moved parts)
+  merged on top; the scene rebuilt for each (B278's speed wall, B280's lean and ports, B281's raised ports). B274 and
+  B283 not merged.
+- On the merged batch: compiled in Unity without error; the ship's core tests (`ShipPlanTests`, `ShipPartsTests`,
+  `ShipWalkTests`, `ShipMeshTests`, `OwnRaftTests`) 39 of 39; `landing.mjs ship` as meant (B282's entry);
+  `net.mjs <folder> 120 local ship`: the ship laid on both machines at 203 moments, at most 0.32 m apart, both players
+  aboard her on both at 203, under sail at 187 moments (2.2 knots over the second half, 100 degrees off the wind under
+  the middle and fore sails), the sails 1.00/1.00/0.00 on both.
+- Found and mended in its own commit (0c67584c, a line): the Debug page's "A ship by the dock" and "a raft of my own"
+  no longer boarded you on the tip: the land's crew face (983a3600, R16) dropped `IBoards` from `Sailor`, and
+  `OwnRafts.ShipForMe` and `Give` ask for it; the first two-player ship run had the host never aboard (0 moments).
+
+## B282 The ship lies afloat at her mooring (2026-11-23, Done)
+- Did: she is laid at a mooring off the dock's head (`OwnRaftPlan.ShipMooring`): a pile (a kit beam with a `Bollard`
+  on it, made when she is first laid) where the water is deeper than her draft by 0.5 m at the lowest sea (0.5 m
+  under the sea's level, half a 1 m swell; the game has no tide) everywhere she can swing on a 4 m rope, her length
+  and half her beam round it, the swing clear of the dock; she lies her rope and half her length off the pile, bow to
+  it. A save names the pile (`TiedToHerMooring`, -2), so no post's number moves; loaded tied with no one aboard she
+  rests where she was saved (`Boat.Settle`) until boarded or cast off, as a raft at the berth does. The way aboard
+  from the dock: swim out from its head (about 70 m from its head to her side) and climb her side. A guard, `berth`.
+- Seen wrong first: the last builder's probe (this log, "The ship's merges in Unity"): at the old berth her draft in
+  1.1 to 3.3 m of water, a load laying her afloat a metre higher and dropping her onto the bed; B260's hull slid 4 to
+  9 m. The cause: her 6 m painter (`Boat.PainterReach`) took her into the shallows by the dock's post.
+- Proved (`node tools/landing.mjs ship --times 10 --aboard`, the merged batch): at sea 0.26 m from where she was
+  saved; at her mooring the water under her keel (her keel's bottom along her, at three points across, every metre)
+  at least 18.53 m when laid; ten loads each 0.18 m from where she was saved (10 in 10 under 0.5 m), at least
+  15.83 m under her keel; a minute later still tied, 0.18 m off, 16.15 m under her keel; the scripted player stood on
+  the dock's head, jumped in, swam to her side in 38 s and climbed aboard onto the main deck (-0.60 m in her frame).
+  Before the rest on load, swinging on her rope, the ten reads were 0.24 to 0.50 m (one at 0.50) and 0.14 to 3.20 m
+  4 s on. `OwnRaftTests.TheShipIsMooredWhereEverySwingOfHerRopeIsDeepEnoughUnderHerKeel`; the guard's reading,
+  `guards/berth.test.mjs`.
+- Layers: near; the batch's below.
+
+## B261 The ship drawn from the kit and walked on every level (2026-11-23, all but the frame rate's line; the curator's to rule)
+- Did: `ShipLook` draws her from B268's parts list (after B281's move): `ShipMesh` (plain, in the core) makes each
+  part's triangles (a box; an eight-sided spar or rope; a six-sided turned post swelling at its middle; a sixteen-sided
+  ring; a flag as a thin box), a mesh a building-kit look in the kit's material: 8 meshes and 3 more for the furled
+  sails (shown while that mast's sail is down), 46,116 triangles, 86,210 vertices, 2,792 parts. The plain hull and
+  deck the boat drew are hidden (its shape, the sea's mask and the sails' cloth stay). Walking (`ShipWalk`, plain, in
+  the core; `BoatDesign.levels`): the feet stand on the highest deck, stair or floor within 0.35 m up or 0.45 m down
+  of where they were; a step is taken only where a surface carries on and no wall, bulkhead, rail or mast stands
+  across it from the knees to the head, and slides along one. The game's own pictures take her (`ship:<x>,<y>,<z>`
+  in her frame, `yaw ship`; `tools/ship-views.txt`); a bench view from her wheel (`ship-wheel`, named only).
+- Proved:
+  - Pictures from the build (`node tools/views.mjs tools/ship-views.txt`): `docs/backlog/pictures/B261/` (beside her,
+    three-quarter, the flat stern, from the dock, the wheel, the main deck, the fore deck, the lower deck, the cabin,
+    and a look from the crow's nest, stood there with her sails furled), and `ship-walk.mp4` (the Editor, from one's
+    own eyes: the walk below).
+  - The walk (`node tools/ship-walk.mjs --film <folder>`, under sail 100 degrees off the wind in a 1 m swell): from the
+    rowers' place up the hatch, aft up the starboard stair to the wheel, back down, forward past the masts, up to the
+    fore deck and the bow, back down and into the cabin: every step on a deck or a stair and aboard (685 reads), 15 of
+    15 marks reached within 0.35 m. In the core, `ShipWalkTests`: the same walk, and the mast, the rail, the cabin's
+    wall beside its door and the hatch's side each hold a walker.
+  - Two players on different levels (`net.mjs <folder> 120 local ship`, the joiner stood on the lower deck): the host
+    has itself at 3.21 m in her frame (the wheel deck) and the joiner at -1.80 (the lower deck); the joiner has the
+    host at 3.20 and itself at -1.80.
+  - **Not met: the frame rate from her wheel.** `bench.mjs 2560 1440 ... -bench-views aboard-fair,ship-wheel`, with
+    this clone's idle Editor open: ship-wheel 154.6 fps beside aboard-fair 196.2 in the same run (21% under it; its
+    kept line 230). The cost is her simulation, not her drawing: the GPU 2.28 against 2.31 ms, the main thread 5.58
+    against 4.25; our updates 4.37 against 3.19 ms a frame: `Hull.FixedUpdate` 1.31 against 0.72 (her hull's faces in
+    the water), `Boat.FixedUpdate` 0.49, `Boat.LateUpdate` 0.34 against 0.10; `ShipLook.LateUpdate` under 0.05.
+  - Her triangles and draw calls: 46,116 triangles in 11 meshes (8 looks, 3 furled sails' sets).
+- Not in it, and for the user: the sea shows inside her lower deck (B265); the rope ladders are not climbed (the
+  crow's nest is reached by being stood there); her hull is the kit's sealed look, a mid red-brown, not dark: the
+  user asked for a dark planked hull (a darker look is a line in `ShipParts`, the curator's or the user's call).
+- Layers: near, shared (the scene's builder, a new MonoBehaviour); the batch's below.
+
+## T71 The blank-block rule does not fail a night storm's smooth glow (2026-11-23, Done for the night; the day storm named)
+- Did: the sky over a run is read as the median of nine columns, not five (`BLOCK_ACROSS` 4): a star or a small cloud
+  1.5 degrees over a night storm's glow is a point, not an edge. No limit changed.
+- Proved: on the nightly's take of 09:47 (bfbc09d), `hz-0000-storm` 0.207 to 0.105 and `hz-2000-storm` 0.213 to
+  0.116 (limit 0.2); the clean `hz-0000-fair` 0.031 to 0.029; `horizon-rules.test.mjs`: every tampered fault still
+  fails its rule (T66's painted block on the glow, K, among them), the audit's 74 clean pictures as before, the three
+  storm pictures fixtures (`guards/fixtures/horizon/t71-*`, the rules' own 640-wide pictures).
+- Not mended: `hz-1600-storm` 0.272, alone or in the set: its run is the afternoon haze clipped white (250 to 254 of
+  255 for 3 degrees over the line), which the rule never excuses (T66); its fixture asserts it still fails. For the
+  curator: the two night lines can come off `horizon-known.txt`; `hz-1600-storm` is a look (overexposed haze), not the
+  rule.
+- Layers: the tools' tests.
+
+## The PC's batch A: T69, the ship (B260, B268, B273, B269, B270, B259, B277, B278, B280, B281), B282, B261, T71 (2026-11-23)
+- Stacked on the tip of 11:50 (21449493, then the Mac's batch 10 docs), each task its own commit; the ship's two
+  merges; the boarding mend (0c67584c).
+- The regression test (layers near and shared; `layers.mjs` also names `PaceRecord.cs`, the Mac's, in no row of
+  `layers.txt`), 11:57 to 12:31 and the reruns to 12:40 (the nightly's slow set held the lock to 12:13): lint no
+  errors; compiled; the Editor's tests 29 classes passed; the tools' tests 179 of 180 (`tour.test.mjs`'s B38, T70's
+  flake); `dotnet test core` 572 of 573 (`StormSwellTests.ItCostsLittle` 7.29 ms against 3 under the slow set's three
+  rounds of frame rate; alone 1.08 ms, passes: a timing test under load, named); the quick scripted run c42270d57a05
+  to the bit; `body` 0 m, `hands` 0.063 m; the golden views 24 of 24 within the limits against the nightly's take of
+  the tip of 09:47 (`docs/golden/` has no approved pictures: every view NOT APPROVED against it); two players plain
+  agree (boats 0.44 m, headings 4.7, players 0.41; pennants 4.2 degrees); two players with the ship agree (boats 0.40 m,
+  headings 2.3, players 0.76) but **its pennant check failed once: 28.4 degrees** of 1080 moments (68.3 in the run
+  before the boarding mend), the mean 0.3; the worst moments by the nearest report are the Log raft's left empty at
+  the start (10.1 at 7.4 s); not found further, not the plain run's (4.2), named for the curator.
+- Statuses: B260, B268, B259, B269, B270, B273, B277, B278, B280, B281, B282, T71 done; B261 left doing (the frame
+  rate); T69 done after the slow set's run (below).
+- Found on the way:
+  - **The kit's post draws its wet sleeve scaled twice** (`BuildingKit.Post`: the sleeve is a child of the scaled
+    post): every dock post has a thin dark pole standing far over it (`pictures/B261/ship-from-dock.jpg`, the post
+    in front), and the ship's 22 m pile drew one 225 m tall; the pile is a kit beam now. A land task.
+  - The ship sails 2.2 knots across the wind under two sails in the two-player test (B283's in hand).
+  - The nightly's 09:47 run: its frame rate failed with every view down (this clone's checks and builds beside it).

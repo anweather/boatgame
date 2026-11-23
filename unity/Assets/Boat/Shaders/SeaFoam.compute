@@ -13,6 +13,8 @@
 #define SEA_MAX_WAVES 64
 float4 _SeaWaveSetA[SEA_MAX_WAVES]; // (dir.x, dir.z, k, a), as SeaWaves.hlsl
 float4 _SeaWaveSetB[SEA_MAX_WAVES]; // (Q, phase, omega, 0)
+float4 _SeaWaveSeam[SEA_MAX_WAVES];
+float4 _SeaSeam;
 int _SeaWaveCount;
 float4 _SeaFine;
 
@@ -39,12 +41,22 @@ void Step(uint3 id : SV_DispatchThreadID)
     float r = max(abs(x0.x), abs(x0.y));
     float spacing = max(_Window.z, _SeaFine.x + max(0.0, sqrt(r * r + _SeaFine.w * _SeaFine.w) - _SeaFine.y) * (_SeaFine.z - 1.0));
     float jxx = 1, jzz = 1, jxz = 0;
+    float other = 0.0;
+    if (_SeaSeam.w != 0.0)
+    {
+        float t = saturate((x0.x + _SeaOrigin.x + _SeaSeam.z - _SeaSeam.x) * _SeaSeam.y);
+        other = t * t * (3.0 - 2.0 * t);
+        if (_SeaSeam.w < 0.0) other = 1.0 - other;
+    }
     for (int i = 0; i < _SeaWaveCount; i++)
     {
         float4 A = _SeaWaveSetA[i];
         float4 B = _SeaWaveSetB[i];
         float fade = saturate((6.2831853 / A.z / spacing - 2.0) * 0.5);
-        float qaks = B.x * A.w * fade * A.z * sin(A.z * dot(A.xy, x0) - B.y);
+        float f = A.z * dot(A.xy, x0) - B.y;
+        float s = sin(f);
+        if (other > 0.0) s = (1.0 - other + other * _SeaWaveSeam[i].x) * s + other * _SeaWaveSeam[i].y * cos(f);
+        float qaks = B.x * A.w * fade * A.z * s;
         jxx -= qaks * A.x * A.x;
         jzz -= qaks * A.y * A.y;
         jxz -= qaks * A.x * A.y;

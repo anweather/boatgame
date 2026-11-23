@@ -31,6 +31,7 @@ Scripts/Look/RobotBody.cs        near
 Scripts/Look/RobotKit.cs         near
 Scripts/Net/                     shared
 Scripts/Play/                    near
+Scripts/Play/StartScene.cs       shared
 Scripts/Save/                    shared
 Scripts/Sound/                   shared
 
@@ -88,6 +89,7 @@ Scripts/Sea/LandAndSeaBreeze.cs  shared
 Scripts/Sea/OpenSea.cs           shared
 Scripts/Sea/Pace.cs              shared
 Scripts/Sea/PaceSettings.cs      shared
+Scripts/Sea/PaceRecord.cs        shared
 Scripts/Sea/SeaSampler.cs        shared
 Scripts/Sea/SeaSound.cs          shared
 Scripts/Sea/SeaWaves.cs          shared

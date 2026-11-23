@@ -6,7 +6,7 @@ import { homedir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { holder, stale, lockFile } from './lib/lock.mjs';
-import { report, summaryLine, nightOf, gitChanges, benchRows, checksOf, bisectPlan, bisectHtml } from './lib/nightly.mjs';
+import { report, summaryLine, nightOf, gitChanges, benchRows, checksOf, bisectPlan, bisectHtml, waitedForLock, editorsOf } from './lib/nightly.mjs';
 import { linesFile, loadLines } from './lib/benchlines.mjs';
 
 const usage = `node tools/nightly.mjs [--force] [--home <folder>] [--only build,guards,playthrough,golden,net,bench] [--no-fetch] [--prepare]
@@ -62,8 +62,9 @@ function runCommand(label, exe, a, shown, { timeoutMinutes = 30, log = null, cwd
     child.on('exit', (code) => {
       clearTimeout(timer);
       const minutes = (Date.now() - t0) / 60000;
-      say(`${label}: exit ${code}, ${minutes.toFixed(1)} min`);
-      resolve({ code: code ?? 1, text, minutes });
+      const waited = waitedForLock(text);
+      say(`${label}: ${waited ? 'waited for the graphics lock past its deadline, not run' : `exit ${code}`}, ${minutes.toFixed(1)} min`);
+      resolve({ code: code ?? 1, text, minutes, ...(waited ? { waited: true } : {}) });
     });
   });
 }
@@ -95,9 +96,30 @@ function freshClone() {
   }
 }
 
+function unityProcesses() {
+  if (process.platform !== 'win32') return [];
+  try {
+    const out = execFileSync('powershell', ['-NoProfile', '-Command', `Get-CimInstance Win32_Process -Filter "Name='Unity.exe'" | ForEach-Object { "$($_.ProcessId)|$($_.CommandLine)" }`], { encoding: 'utf8' });
+    return out.split(/\r?\n/).filter(Boolean).map((l) => { const i = l.indexOf('|'); return { pid: Number(l.slice(0, i)), commandLine: l.slice(i + 1) }; });
+  } catch { return []; }
+}
+
+function shutEditor() {
+  const unity = path.join(clone, 'unity');
+  let left = editorsOf(unity, unityProcesses());
+  for (const pid of left) {
+    say(`the Editor of the clone still open after the run (pid ${pid}): shut by its pid`);
+    try { execFileSync('taskkill', ['/PID', String(pid), '/T', '/F'], { stdio: 'ignore' }); } catch { }
+  }
+  if (left.length) left = editorsOf(unity, unityProcesses());
+  say(left.length ? `after the run: Unity of the clone STILL running (pid ${left.join(', ')})` : 'after the run: no Unity process of the clone');
+  return !left.length;
+}
+
 function stopAll() {
   try { execFileSync(node, [path.join(clone, 'tools', 'reopen.mjs'), 'close'], { cwd: clone, stdio: 'ignore', timeout: 300000 }); } catch { }
   try { execFileSync('powershell', ['-NoProfile', '-Command', `Get-CimInstance Win32_Process -Filter "Name='Boat.exe'" | Where-Object { $_.ExecutablePath -like '${clone.replace(/'/g, "''")}*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }`], { stdio: 'ignore' }); } catch { }
+  return shutEditor();
 }
 
 async function main() {
@@ -225,7 +247,7 @@ async function insideAfterBatch() {
       }
     }
   } finally {
-    stopAll();
+    steps.shut = { code: stopAll() ? 0 : 1, minutes: 0 };
   }
   const minutes = (Date.now() - t0) / 60000;
   const before = last.folder && existsSync(last.folder) ? last.folder : null;
@@ -275,7 +297,7 @@ async function inside() {
     const gameBench = path.join(clone, 'unity', 'Builds', 'bench.log');
     if (steps.bench && existsSync(gameBench)) cpSync(gameBench, path.join(out, 'game-bench.log'));
   } finally {
-    stopAll();
+    steps.shut = { code: stopAll() ? 0 : 1, minutes: 0 };
     release();
   }
   const minutes = (Date.now() - t0) / 60000;

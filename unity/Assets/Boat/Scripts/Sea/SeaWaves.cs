@@ -44,6 +44,8 @@ public sealed partial class SeaWaves
     double atX, atZ;
     readonly float[] shareNow = new float[MaxDrawn];
     int shared;
+    bool seamEast;
+    float seamNow;
 
     /// <summary>The waves the shader draws (<see cref="drawn"/> of them): the swell's, then the bank's highest
     /// first. The CPU floats boats on the first <see cref="count"/>.</summary>
@@ -53,6 +55,7 @@ public sealed partial class SeaWaves
     readonly float[] floatA = new float[MaxDrawn];
     /// <summary>The phase of each wave now, in [0, 2 pi), at the origin: worked out from the clock in double precision.</summary>
     public readonly float[] phase = new float[MaxDrawn];
+    public readonly float[] phaseOther = new float[MaxDrawn];
 
     // The bank, and each of its waves' wavelength and way (degrees).
     readonly Wave[] bank = new Wave[BankSize];
@@ -382,12 +385,13 @@ public sealed partial class SeaWaves
     {
         atX = originX;
         atZ = originZ;
+        seamEast = originX >= World.West + World.Half;
+        double otherX = originX + (seamEast ? -World.Around : World.Around);
         for (int i = 0; i < drawn; i++)
         {
             ref var w = ref waves[i];
-            double p = w.omega * time + w.phase0 - w.k * (w.dir.x * originX + w.dir.y * originZ);
-            p -= System.Math.Floor(p / (2.0 * System.Math.PI)) * (2.0 * System.Math.PI);
-            phase[i] = (float)p;
+            phase[i] = PhaseAt(w, time, originX, originZ);
+            phaseOther[i] = StormSwell.IsStormWave(w.tag) ? phase[i] : PhaseAt(w, time, otherX, originZ);
         }
         float rung = Mathf.Clamp(Mathf.Log(meanPeriod / Surf.FirstPeriod) / Mathf.Log(Surf.PeriodRatio), 0f, 10f);
         int low = Mathf.Min((int)rung, 9);
@@ -399,6 +403,29 @@ public sealed partial class SeaWaves
         surfWashA = Surf.WashCount(time, surfPeriodA);
         surfWashB = Surf.WashCount(time, surfPeriodB);
     }
+
+    static float PhaseAt(in Wave w, double time, double originX, double originZ)
+    {
+        double p = w.omega * time + w.phase0 - w.k * (w.dir.x * originX + w.dir.y * originZ);
+        p -= System.Math.Floor(p / (2.0 * System.Math.PI)) * (2.0 * System.Math.PI);
+        return (float)p;
+    }
+
+    public float SeamShare(double worldX)
+    {
+        double u = worldX + (seamEast ? 0.0 : World.Around);
+        double t = (u - (World.East - World.SeamBand)) / (2.0 * World.SeamBand);
+        float s = t <= 0.0 ? 0f : t >= 1.0 ? 1f : (float)(t * t * (3.0 - 2.0 * t));
+        return seamEast ? s : 1f - s;
+    }
+
+    public Vector2 SeamTurn(int i)
+    {
+        double d = (double)phase[i] - phaseOther[i];
+        return new Vector2((float)System.Math.Cos(d), (float)System.Math.Sin(d));
+    }
+
+    public bool SeamEast => seamEast;
 
     public float MeanPeriod => meanPeriod;
 
@@ -421,6 +448,7 @@ public sealed partial class SeaWaves
     void Shares(Vector2 x0)
     {
         shared = 0;
+        seamNow = SeamShare(atX + x0.x);
         if (bend == null && storms == null) return;
         var world = new Vector2((float)(atX + x0.x), (float)(atZ + x0.y));
         for (int i = 0; i < count && waves[i].tag > 0.5f; i++)
@@ -432,7 +460,10 @@ public sealed partial class SeaWaves
 
     float ShareNow(int i) => i < shared ? shareNow[i] : 1f;
 
-    Vector3 Displaced(Vector2 x0)
+    Vector3 Displaced(Vector2 x0) =>
+        seamNow <= 0f ? DisplacedBy(phase, x0) : seamNow >= 1f ? DisplacedBy(phaseOther, x0) : Vector3.LerpUnclamped(DisplacedBy(phase, x0), DisplacedBy(phaseOther, x0), seamNow);
+
+    Vector3 DisplacedBy(float[] phase, Vector2 x0)
     {
         Vector3 o = Vector3.zero;
         for (int i = 0; i < count; i++)
@@ -451,6 +482,11 @@ public sealed partial class SeaWaves
     public Vector3 Velocity(Vector2 x0)
     {
         Shares(x0);
+        return seamNow <= 0f ? VelocityBy(phase, x0) : seamNow >= 1f ? VelocityBy(phaseOther, x0) : Vector3.LerpUnclamped(VelocityBy(phase, x0), VelocityBy(phaseOther, x0), seamNow);
+    }
+
+    Vector3 VelocityBy(float[] phase, Vector2 x0)
+    {
         Vector3 v = Vector3.zero;
         for (int i = 0; i < count; i++)
         {
@@ -479,7 +515,14 @@ public sealed partial class SeaWaves
             d = Displaced(x0) * rough;
             x0 = xz - new Vector2(d.x, d.z);
         }
-        // The height and the velocity at the resting point, in one pass over the waves.
+        var (height, v) = seamNow <= 0f ? HeightBy(phase, x0) : seamNow >= 1f ? HeightBy(phaseOther, x0) : Faded(HeightBy(phase, x0), HeightBy(phaseOther, x0), seamNow);
+        return (height * rough, v * rough);
+    }
+
+    static (float, Vector3) Faded((float h, Vector3 v) a, (float h, Vector3 v) b, float t) => (Mathf.LerpUnclamped(a.h, b.h, t), Vector3.LerpUnclamped(a.v, b.v, t));
+
+    (float, Vector3) HeightBy(float[] phase, Vector2 x0)
+    {
         float height = 0f;
         Vector3 v = Vector3.zero;
         for (int i = 0; i < count; i++)
@@ -492,7 +535,7 @@ public sealed partial class SeaWaves
             v.z += a * w.dir.y * w.omega * s;
             v.y -= a * w.omega * c;
         }
-        return (height * rough, v * rough);
+        return (height, v);
     }
 
     /// <summary>How many times as high the sea would stand, in time, in a wind so much stronger (or weaker) than this one.</summary>

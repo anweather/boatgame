@@ -174,6 +174,27 @@ copies before: `EarthBent`, the far island's clip and the sky's deck), no other 
 drop is written only in the world's shapes. The sea's drawn edge against the horizon: `tools/sea-edge-views.txt` (the sea
 alone on magenta, `layer=sea`, at four radii and five heights) and `python tools/sea_edge.py <take>`.
 
+## The sea at the world's seam (W11)
+
+The wind's sea (the bank) is made of whole counts of waves round the world (W02), so it is the same at x and at x
+less the world's width (240 km). The far swell, the swell bent round islands and a storm's swell are not: their
+lengths and ways turn as the weather does, and a wave that turns cannot stay a whole count round the world without a
+jump. So the sea is left as it is over the world but in a band at the seam, `World.SeamBand` (20 km) either side of
+`World.East`: there the sea is the sea at x faded into the sea at x less the width (a smoothstep across the band's
+40 km), worked out twice only inside the band. `SeaWaves.Advance` works out each wave's phase at the origin and at the
+origin a world's width away (`phaseOther`: less the width when the view is east of the world's middle, more when west);
+`SeamShare(x)` is how much of the other sea there is at a world x (0 outside the band, exactly; a half at the seam);
+`Sample`, `Displacement` and `Velocity` take one sea or the other outside the band, to the bit as before, and fade the
+two inside it. The jobs' sampler (`Pack`) folds the fade into each wave's height and phase at the boat's place (the two
+seas of one wave fade into one wave). The shader does the same per vertex: `Sea.cs` writes `_SeaSeam` (the band's
+start, one over its width, the frame's shift, which side, 0 when the view's reach does not touch the band) and
+`_SeaWaveSeam` (each wave's turn from one phase to the other, cos and sin); `SeaWaves.hlsl` (`SeaSeamOther`,
+`SeaSeamTurn`) and `SeaFoam.compute` fade the waves by it. The far sea (beyond the near mesh) is not faded.
+
+Mid-band two swells out of step stand lower (`SeaSeamTests.TheSwellMidBand` gives the numbers). `SeaSeamTests` holds
+the band: the sea at 200 places in the band and 4 times from a view at x and one at x less the width under 1 mm
+apart, and at the band's edges the sea is the sea outside to the bit (the other sea scrambled, nothing moves).
+
 ## The swell to steer by (H02)
 
 - On open water a long swell runs under the wind's waves from one quarter,

@@ -28,6 +28,15 @@ public class ScenePartTests
         Assert.That(parts.Select(p => p.Order), Is.Ordered);
     }
 
+    [Test]
+    public void EachModuleSceneHoldsItsOwnParts()
+    {
+        string Names(string scene) => string.Join(" ", ModuleScenes.Named(scene).Parts().Select(p => p.GetType().Name));
+        Assert.That(Names("SeaSky"), Is.EqualTo("SkyPart SeaPart UnderSeaPart StandPart CloudsPart"));
+        Assert.That(Names("Island"), Is.EqualTo("SkyPart IslandsPart StandPart CloudsPart"));
+        Assert.That(SailingTestBuilder.Parts().Any(p => p is StandPart), Is.False, "the sailing test has its own camera");
+    }
+
     [Test, Category("Long")]
     public void APartAddedElsewhereIsLaidInTheScene()
     {

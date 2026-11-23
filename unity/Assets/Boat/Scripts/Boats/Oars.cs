@@ -32,6 +32,97 @@ public class Oars
         period = d.strokePeriod;
         beam = d.beam * 0.5f;
         forward = 0f;
+        blades = d.oarBlades ?? new Vector3[0];
+        bladeArea = d.bladeArea;
+        bladeHigh = d.bladeHigh;
+        placePower = d.placePower;
+        wet = new float[blades.Length];
+    }
+
+    public const float BladeDrag = 1.2f, Drive = 0.5f, WaterDensity = 1025f;
+
+    public Vector3[] blades;
+    public float bladeArea, bladeHigh, placePower;
+    public int pullers;
+    public bool Bladed => blades.Length > 0;
+    public int Catches { get; private set; }
+    public int Dips { get; private set; }
+    public float Pull { get; private set; }
+
+    readonly float[] wet;
+    bool caught;
+
+    public void ApplyBlades(IBody body, float dt, System.Func<Vector3, float> seaHeightAt, Vector3 water)
+    {
+        Pull = 0f;
+        if (pullers <= 0 || (Mathf.Abs(port) < 0.01f && Mathf.Abs(starboard) < 0.01f))
+        {
+            Stroke = 0f;
+            time = 0f;
+            caught = false;
+            return;
+        }
+        time += dt;
+        Stroke = time / period % 1f;
+        bool drive = Stroke < Drive;
+        bool middle = Stroke >= Drive * 0.5f;
+        Vector3 ahead = Vector3.ProjectOnPlane(body.Forward, Vector3.up).normalized;
+        for (int i = 0; i < blades.Length; i++)
+        {
+            Vector3 at = body.TransformPoint(blades[i]);
+            float deep = seaHeightAt(at) - at.y;
+            wet[i] = Mathf.Clamp01(deep / bladeHigh + 0.5f);
+        }
+        if (drive && middle && !caught)
+        {
+            caught = true;
+            foreach (var w in wet)
+            {
+                Catches++;
+                if (w > 0.5f) Dips++;
+            }
+        }
+        if (!drive)
+        {
+            caught = false;
+            return;
+        }
+        SideBlades(body, -1f, port, ahead, water);
+        SideBlades(body, 1f, starboard, ahead, water);
+    }
+
+    void SideBlades(IBody body, float side, float effort, Vector3 ahead, Vector3 water)
+    {
+        if (Mathf.Abs(effort) < 0.01f) return;
+        float way = Mathf.Sign(effort), k = 0f, s = 0f;
+        float plate = 0.5f * WaterDensity * BladeDrag * bladeArea;
+        for (int i = 0; i < blades.Length; i++)
+        {
+            if (Mathf.Sign(blades[i].x) != side || wet[i] <= 0f) continue;
+            Vector3 at = body.TransformPoint(blades[i]);
+            k += plate * wet[i];
+            s += plate * wet[i] * Vector3.Dot(body.GetPointVelocity(at) - water, ahead) * way;
+        }
+        if (k <= 0f) return;
+        s /= k;
+        float power = pullers * placePower * Mathf.Abs(effort) * 0.5f;
+        float low = Mathf.Max(0f, s), high = low + 20f;
+        for (int n = 0; n < 30; n++)
+        {
+            float u = (low + high) * 0.5f, rel = u - s;
+            if (k * rel * Mathf.Abs(rel) * u > power) high = u;
+            else low = u;
+        }
+        float sweep = (low + high) * 0.5f;
+        for (int i = 0; i < blades.Length; i++)
+        {
+            if (Mathf.Sign(blades[i].x) != side || wet[i] <= 0f) continue;
+            Vector3 at = body.TransformPoint(blades[i]);
+            float rel = sweep - Vector3.Dot(body.GetPointVelocity(at) - water, ahead) * way;
+            float f = plate * wet[i] * rel * Mathf.Abs(rel);
+            Pull += f;
+            body.AddForceAtPosition(ahead * (way * f), at);
+        }
     }
 
     public void Apply(IBody body, float waterline, float dt, System.Func<Vector3, float> depthAt = null)

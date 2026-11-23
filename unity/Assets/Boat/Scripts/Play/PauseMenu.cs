@@ -563,7 +563,7 @@ public class PauseMenu : MonoBehaviour
             var raft = Raft();
             var save = new SaveGame
             {
-                when = System.DateTime.Now.ToString("s"), world = GameClock.World, hourShift = sky != null ? sky.HourShift : 0f, pace = Pace.Settings,
+                when = System.DateTime.Now.ToString("s"), world = GameClock.World, hourShift = sky != null ? sky.HourShift : 0f, pace = Pace.Settings.Record, weather = Pace.Settings.Kept(),
                 raftThere = raft != null && !raft.Stowed,
                 castaway = cast != null ? cast.Save() : null,
             };
@@ -705,7 +705,8 @@ public class PauseMenu : MonoBehaviour
             yield return null;
         }
         // The clock and the hour.
-        if (save.pace.Given) Pace.Use(save.pace);
+        var pace = PaceSettings.Of(save.pace, save.weather);
+        if (pace.Given) Pace.Use(pace);
         GameClock.MoveWorldTo(save.world);
         if (Sky.Instance != null) Sky.Instance.HourShift = save.hourShift;
         // The raft's building, its parts and the storm; then the raft itself where it was.

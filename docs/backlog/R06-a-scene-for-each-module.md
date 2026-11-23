@@ -26,3 +26,7 @@ D22: a module's own place to stand. A task in the sea should be able to see and 
 ## The curator's ruling (2026-11-23)
 
 Split as the Mac proposed, built in this order as far as a batch reaches, each step merged when it proves itself: scenes laid out from their own list of parts; the build starts in a scene named on the command line; `views.mjs` and `bench.mjs` take `--scene` with kept views and lines; `layers.mjs` and `modules.mjs` name the scenes. The sea and sky alone and an island alone; the ship's scene left out until the ship's plan merges.
+
+## After the Mac's batch 10 (the curator, 2026-11-23)
+
+Steps 1 and 2 are merged: the SeaSky and Island scenes in `Scenes/Modules/`, and `-scene <name>` starts the game in one. Left: steps 3 and 4. The view taker and the frame meter work without a player or a helm (they ask for a camera and a stand, which the main scene's player or a module scene's still camera gives); not a second taker for each scene.

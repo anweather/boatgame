@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A hull's shape as numbers, from its design (BoatDesign), for HullShape to make into meshes and for the core: sections across the hull at stations along it, port gunwale down round the bottom to the starboard gunwale, lofted into a closed shell with a deck over the gunwales and caps at the ends, and a keel fin under it laid in short segments so each face's push acts near its middle; every face turned to face out (cross(b - a, c - a), Hull's normal). Gunwale gives the gunwale's corners in the fine shell, stern to bow (Bilge: water comes over where they dip under the sea); HalfWidth, half the hull's width at the gunwale at a place along it. Local axes: +z forward, +y up, the gunwale's middle at y = 0.
+// A hull's shape as numbers, from its design (BoatDesign), for HullShape to make into meshes and for the core: sections across the hull at stations along it, port gunwale down round the bottom to the starboard gunwale, lofted into a closed shell with a deck over the gunwales and caps at the ends, and a keel fin under it laid in short segments so each face's push acts near its middle; every face turned to face out (cross(b - a, c - a), Hull's normal). Gunwale gives the gunwale's corners in the fine shell, stern to bow (Bilge: water comes over where they dip under the sea); HalfWidth, half the hull's width at the gunwale at a place along it, and HalfWidthAt at a height there, with TopAt and BottomAt the gunwale's and the bottom's heights; a design with a transom has its stern cut off square, flat across. Local axes: +z forward, +y up, the gunwale's middle at y = 0.
 public static class HullPlan
 {
     public const int Stations = 18, HalfSection = 6;
@@ -21,7 +21,35 @@ public static class HullPlan
         return (port, starboard);
     }
 
-    public static float HalfWidth(BoatDesign d, float z) => d.beam * 0.5f * Width(Mathf.Clamp(z / (d.length * 0.5f), -1f, 1f), d.endSharpness);
+    public static float HalfWidth(BoatDesign d, float z) => d.beam * 0.5f * Width(Cut(d, Mathf.Clamp(z / (d.length * 0.5f), -1f, 1f)), d.endSharpness);
+
+    public static float TopAt(BoatDesign d, float z)
+    {
+        float u = Mathf.Clamp(z / (d.length * 0.5f), -1f, 1f);
+        return d.sheer * u * u;
+    }
+
+    public static float BottomAt(BoatDesign d, float z)
+    {
+        float u = Mathf.Clamp(z / (d.length * 0.5f), -1f, 1f);
+        return d.sheer * u * u - Draft(d, u);
+    }
+
+    public static float HalfWidthAt(BoatDesign d, float z, float y)
+    {
+        float u = Mathf.Clamp(z / (d.length * 0.5f), -1f, 1f);
+        float top = d.sheer * u * u, draft = Draft(d, u), width = HalfWidth(d, z);
+        if (y >= top) return width;
+        if (y <= top - draft || draft <= 0f) return 0f;
+        float e = 2f / d.sectionSquareness;
+        float sn = Mathf.Pow((top - y) / draft, 1f / e);
+        float c = Mathf.Sqrt(Mathf.Max(0f, 1f - sn * sn));
+        return Mathf.Pow(c, e) * width;
+    }
+
+    static float Cut(BoatDesign d, float u) => u < 0f ? u * (1f - d.transom) : u;
+
+    static float Draft(BoatDesign d, float u) => d.depth * (1f - (d.endSharpness > 0f ? 0.35f : 0f) * u * u);
 
     public static (List<Vector3> verts, List<int> tris) Shell(BoatDesign d, int stations, int halfSection)
     {
@@ -32,9 +60,8 @@ public static class HullPlan
         {
             float u = s / (float)stations * 2f - 1f;
             float z = u * d.length * 0.5f;
-            float width = d.beam * 0.5f * Width(u, d.endSharpness);
-            float rocker = d.endSharpness > 0f ? 0.35f : 0f;
-            float draft = d.depth * (1f - rocker * u * u);
+            float width = d.beam * 0.5f * Width(Cut(d, u), d.endSharpness);
+            float draft = Draft(d, u);
             float top = d.sheer * u * u;
             for (int j = 0; j < ring; j++)
             {

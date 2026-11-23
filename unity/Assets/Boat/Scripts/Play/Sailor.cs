@@ -25,7 +25,7 @@ using UnityEngine;
 // Space or X jump (on the ground a jump; at a boat's edge, over the side). Shift held, or the left stick
 // pressed (it stays on until you stop), runs. Gamepad: left stick, right stick, left / right trigger, the
 // south button.
-public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew
+public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoards
 {
     public Boat boat;
     public Camera view;
@@ -271,6 +271,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew
         transform.SetParent(boat.transform, false);
         var d = boat.design;
         feet = new Vector3(0f, Floor(d), -d.length * 0.5f + Mathf.Min(1.2f, d.length * 0.2f));
+        if (ShipWalk.Walks(d)) feet.y = ShipWalk.TopAt(feet.x, feet.z, feet.y);
         yaw = 0f;
         pitch = 15f;
         Swimming = false;
@@ -289,6 +290,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew
         float facing = transform.eulerAngles.y, look = pitch;
         Board(b);
         feet = Within(b.design, b.transform.InverseTransformPoint(where));
+        if (ShipWalk.Walks(b.design)) feet.y = ShipWalk.TopAt(feet.x, feet.z, feet.y);
         yaw = Mathf.DeltaAngle(Heading(b), facing);
         pitch = look;
         OnDeck();
@@ -409,6 +411,8 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew
     /// <summary>The height a crew member's feet stand at on a boat's deck or floor, in its own frame.</summary>
     public static float Floor(BoatDesign d) => CrewSums.Floor(d);
 
+    float FloorHere(BoatDesign d) => ShipWalk.Walks(d) ? ShipWalk.FloorUnder(feet, feet.y) : Floor(d);
+
     void Update()
     {
         using var cost = Cost.Of("Sailor.Update");
@@ -522,6 +526,14 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew
     public void TestHands(bool left, bool right) => scripted.HandsClosed(left, right);
 
     public void TestMove(Vector2 move) => scripted.move = move;
+
+    public void TestStand(Vector3 onDeck)
+    {
+        if (boat == null) return;
+        feet = onDeck;
+        if (ShipWalk.Walks(boat.design)) feet.y = ShipWalk.FloorUnder(onDeck + Vector3.up * 0.1f, onDeck.y);
+        OnDeck();
+    }
 
     float? testDepth;
 

@@ -1,0 +1,24 @@
+B273 Ship in a calm, one player at the rowing places, every oar pulling: 3.0 knots
+B273 Ship in a calm, 2 players at the rowing places, every oar pulling: 3.8 knots
+B273 Ship in a calm, 3 players at the rowing places, every oar pulling: 4.3 knots
+B273 Ship in a calm from a standstill, one player: the port oars pulling and the starboard backing, round 360 degrees in 254 s, her middle wandering at most 0.3 m: she turns within 29 m
+B273 Ship in a calm at 3.0 knots, one player backing every oar: stopped (under 0.1 knots) in 46 s and 30 m; let coast, she is under 0.1 knots after 901 s and 375 m
+B273 Ship rowed 0 degrees off a wind level 2.0, the sails furled, one player: 1.2 knots made good along her heading; 70 % of the blades in the water at mid-stroke
+B273 Ship rowed 40 degrees off a wind level 2.0, the sails furled, one player: 0.9 knots made good along her heading; 68 % of the blades in the water at mid-stroke
+B273 Ship 90 degrees off a wind level 2.0, every sail set and one player rowing: 8.9 knots made good along her heading
+B273 Ship 135 degrees off a wind level 2.0, every sail set and one player rowing: 9.1 knots made good along her heading
+B273 Ship rowed by one player in a 1.0 m swell (101 m long) from 0 degrees off her bow, no wind: 100 % of the blades in the water at mid-stroke (2616 strokes of every oar), 3.0 knots
+B273 Ship rowed by one player in a 1.0 m swell (101 m long) from 45 degrees off her bow, no wind: 99 % of the blades in the water at mid-stroke (2616 strokes of every oar), 3.0 knots
+B273 Ship rowed by one player in a 1.0 m swell (101 m long) from 90 degrees off her bow, no wind: 96 % of the blades in the water at mid-stroke (2616 strokes of every oar), 3.0 knots
+B273 Ship rowed by one player in a 1.0 m swell (101 m long) from 135 degrees off her bow, no wind: 99 % of the blades in the water at mid-stroke (2616 strokes of every oar), 3.1 knots
+B273 Ship rowed by one player in a 1.0 m swell (101 m long) from 180 degrees off her bow, no wind: 100 % of the blades in the water at mid-stroke (2616 strokes of every oar), 3.1 knots
+B260 the ship in still water: her waterline at -2.91 m from the gunwale's middle (the plan -2.90), the lowest oar port's sill 0.76 m over it; let go heeled 40 degrees: under 5 degrees after 1.7 s, over the other way to -21.6, every 5 s 6.2, 0.0, -1.6, -2.3, -2.5, -2.3, -2.0, -1.5, -1.1, -0.7, -0.4 degrees; at most 0 % water
+B260 Ship across (90 degrees off a wind level 2.0, 8 m/s): 9.0 knots, heeled 6.5 deg, leeway 2 deg, at most 0 % water, the mast's strain 8 %
+B260 Ship broad (135 degrees off a wind level 2.0, 8 m/s): 8.9 knots, heeled 6.3 deg, leeway 1 deg, at most 0 % water, the mast's strain 5 %
+B260 Ship running (180 degrees off a wind level 2.0, 8 m/s): 7.3 knots, heeled 3.5 deg, leeway 0 deg, at most 0 % water, the mast's strain 2 %
+B260 Ship (B247) across (90 degrees off a wind level 2.0, 8 m/s): 10.5 knots, heeled 4.0 deg, leeway 12 deg, at most 0 % water, the mast's strain 8 %
+B260 Ship (B247) broad (135 degrees off a wind level 2.0, 8 m/s): 8.6 knots, heeled 2.2 deg, leeway 12 deg, at most 0 % water, the mast's strain 3 %
+B260 Ship (B247) running (180 degrees off a wind level 2.0, 8 m/s): 8.8 knots, heeled 1.9 deg, leeway 10 deg, at most 0 % water, the mast's strain 3 %
+B270 Ship across (90 degrees off a wind level 2.0, 8 m/s), the wheel held at -3.6 degrees for the last 5 minutes: 8.6 knots, heeled 6.3 deg, leeway 3 deg, at most 0 % water, the mast's strain 8 %
+B270 Ship broad (135 degrees off a wind level 2.0, 8 m/s), the wheel held at -0.9 degrees for the last 5 minutes: 8.9 knots, heeled 5.3 deg, leeway 0 deg, at most 0 % water, the mast's strain 4 %
+B270 Ship running (180 degrees off a wind level 2.0, 8 m/s), the wheel held at 0.0 degrees for the last 5 minutes: 7.3 knots, heeled 3.1 deg, leeway 0 deg, at most 0 % water, the mast's strain 2 %
