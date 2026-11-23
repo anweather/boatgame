@@ -13,7 +13,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 
 | ID | Task | Size | Status | Who | Needs | Waits on | Spec |
 |---|---|---|---|---|---|---|---|
-| R01 | The module map: who uses whom, written down, measured, and held by lint so coupling can only fall (the user) | M | doing | builder (pc2) |  |  | `docs/backlog/R01-the-module-map.md` |
+| R01 | The module map: who uses whom, written down, measured, and held by lint so coupling can only fall (the user) | M | done | builder (pc2) |  |  | `docs/backlog/R01-the-module-map.md` |
 | R02 | The scene is built from parts each module brings, not one shared function (the user) | M | doing | builder (pc) |  |  | `docs/backlog/R02-the-scene-is-built-from-parts.md` |
 | R03 | Two-player tests and debug rows register themselves, not listed in shared files (the user) | S | doing | builder (pc) |  |  | `docs/backlog/R03-tests-and-debug-rows-register-themselves.md` |
 | R04 | The weather is read by those who need it, not pushed into them by the sky's one file (the user) | M | ready | builder (pc) | R01 |  | `docs/backlog/R04-the-weather-is-read-not-pushed.md` |
@@ -34,7 +34,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | T54 | Four horizon rules as guards on the build's pictures: never black, never flat, the sea meets the haze, the same with a near thing (the audit) | M | done | builder (pc) | T53 |  | `docs/backlog/T54-four-horizon-rules-as-guards.md` |
 | T57 | Approve the first set of golden pictures, each known fault noted beside its picture | S | decide | user | T52, F01 | the user: half an hour with the contact sheet, once T52 and F01 are in; until then the golden compare can fail nothing |  |
 | T62 | The far field's standing checks: views at every radius, the frame rate from three rounds, and a count of screen reads on far pixels that may only fall (found by the review) | S | doing | builder (pc) |  |  | `docs/backlog/T62-the-far-fields-standing-checks.md` |
-| T66 | The blank-block rule does not fail a smooth night sky (found by F24) | S | doing | builder (pc2) |  |  | `docs/backlog/T66-the-block-rule-and-a-smooth-night-sky.md` |
+| T66 | The blank-block rule does not fail a smooth night sky (found by F24) | S | done | builder (pc2) |  |  | `docs/backlog/T66-the-block-rule-and-a-smooth-night-sky.md` |
 | T65 | A view taken alone is the same picture as in the whole set: foam, smoke and reflections begin from the view's own state (split from T62) | M | ready | builder (pc) |  |  | `docs/backlog/T65-a-view-alone-is-the-view-in-the-set.md` |
 | T63 | The ship is the test vehicle: the golden, horizon and bench views from her decks, and a start aboard her (the user) | S | ready | builder (pc) | B261 |  | `docs/backlog/T63-the-ship-as-the-test-vehicle.md` |
 | T44 | Guards: each playtest problem a check that fails while it is there, run nightly and each batch (the user) | M | done | builder (pc) |  |  | `docs/backlog/T44-guards.md` |
