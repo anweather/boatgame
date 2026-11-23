@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readLines, judgeLines, linesFrom, sayLine } from './benchlines.mjs';
+import path from 'node:path';
+import { readLines, judgeLines, linesFile, linesFrom, sayLine } from './benchlines.mjs';
 
 const kept = readLines('# the frame rate lines\n# size 2560x1440\naboard-fair 236\nfair-sea   191\n');
 
@@ -48,4 +49,10 @@ test('--rounds 3 runs three rounds into numbered tables and the view is judged b
   const lined = readLines('# size 2560x1440\nfair-sea 100\n');
   assert.equal(judgeLines(median, lined).failed.length, 0);
   assert.equal(judgeLines({ 'fair-sea': 80 }, lined).failed.length, 1, 'one slow round alone would fail');
+});
+
+test('each machine judges against its own kept lines: the Mac its bench-lines.mac.txt, the PC bench-lines.txt (T68)', () => {
+  assert.equal(path.basename(linesFile('/repo', 'darwin')), 'bench-lines.mac.txt');
+  assert.equal(path.basename(linesFile('/repo', 'win32')), 'bench-lines.txt');
+  assert.equal(path.dirname(linesFile('/repo', 'darwin')), path.join('/repo', 'tools'));
 });
