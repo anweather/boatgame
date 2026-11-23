@@ -10,7 +10,7 @@ public sealed class Landing
 
 public static class IslandCheck
 {
-    public const float BearingStep = 3f, MarchStep = 2f, Draft = 0.8f, LastStretch = 40f, InlandLook = 10f, HighestBeach = 2.8f;
+    public const float BearingStep = 3f, MarchStep = 2f, Draft = 0.8f, LastStretch = 40f, InlandLook = 10f, HighestBeach = 2.8f, MostlyRock = 900f;
 
     public static List<Landing> Landings(IslandShape shape)
     {
@@ -71,7 +71,7 @@ public static class IslandCheck
     {
         var faults = new List<string>();
         if (Landings(shape).Count == 0) faults.Add("no landing: no beach a boat can reach from the open sea");
-        if (draft.LandArea < 1500f) faults.Add($"too little land ({draft.LandArea:0} m2)");
+        if (draft.LandArea < MostlyRock) faults.Add($"too little land ({draft.LandArea:0} m2)");
         if (draft.LandAtTheEdge) faults.Add("land runs off the island's grid");
         return faults;
     }

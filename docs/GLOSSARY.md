@@ -205,6 +205,9 @@ and the sailing word follows once in brackets.
   blows at half strength and the crew rows in to the new mast; it is the
   same every game, and the same warning a real squall gives.
 
+**Field patch**, **plot** and **hedgerow**
+: Farmland on an island (D28): a ragged patch of plots, each its own crop, a hedgerow along every edge.
+
 **Flax**
 : A plant of long tough leaves the village has none of, the first thing worth
   a second crossing (B09; the village weaves it into a sail, B10). It grows in **stands**, clumps
@@ -427,6 +430,10 @@ and the sailing word follows once in brackets.
 : The island maker (D24, the `islandmaker` module) shapes an island from its **recipe**: biome, **landform** (dome,
   ridge, caldera, mesa, spires, twins, crescent, shelf), size, stretch, peak, beaches, cliffs and reef. It checks
   every island has a **landing** and shapes again until it does. `core/Islands` draws them.
+
+**Island scale**: **islet**, **small**, **medium**, **large**, **huge**
+: How big an island is (D28), drawn apart from its biome: an islet is 25 to 60 m across its radius, a huge island
+  560 to 900 m. Not to be confused with **Islet**, D13's old kind of steep rock.
 
 **Islet**
 : A steep rock standing out of deep water, with no beach or reef and rocks
@@ -922,6 +929,10 @@ and the sailing word follows once in brackets.
 : The sea's fixed set of waves for a seed. The weather changes how high each
   one is, never which waves there are, so the sea grows and turns smoothly;
   it remembers the wind of the last few minutes (D12).
+
+**Way**: **main street**, **street**, **ramp**, **path**, **steps**
+: A way cut into an island (D28): found where the climb is gentlest, winding and switching back, kept to its grade,
+  cut into the ground or banked up; where it can't keep its grade it climbs as **steps**.
 
 **Weather ahead**
 : What the weather will do at a place from now on, at the world's pace,

@@ -15,8 +15,8 @@ have any gaps.")
     30 km nearer, never within four squares of another city. A city is a great site only the five have.
   - **Then the other great sites**, in an order fixed by the seed: an island that would be a destination keeps its
     great site only if no island in a neighbouring square (the eight round it, across the world's wrap) has one,
-    and none within two squares of a city. Others become outposts. On seed 1: 5 cities and 77 other great sites, the
-    nearest two 12 km apart, the median 13 km.
+    and none within two squares of a city. Others become outposts. On seed 1 (before D28's island sizes): 5 cities and 77 other great sites, the
+    nearest two 12 km apart, the median 13 km; after D28, 85 in all, the same spacing.
   - **Sea lanes** join each city to its two nearest; traders (1 to 3 a lane) sail them on a timetable from the seed
     (3 m/s, six hours in port at each end): where a trader is is a sum of the time, the same on every machine (D2).
     A lane is a straight line for now; it will need to go round islands and reefs.
@@ -44,8 +44,8 @@ have any gaps.")
 - **Why:** great sites side by side would make neither special and leave empty quarters; cities joined by lanes give
   the world travellers to meet and follow (the asks of D23, traders as moving stalls); a city that ignores its
   ground looks pasted on; a height map can't hold a cave, but it can hold a hole whose edge the cave owns.
-- **Reopen if:** the five cities fall on islands too small or too odd for a city (seed 1 puts one on the sleeping
-  giant); straight lanes cross land; caves need mouths in overhangs a height map can't make (then the mouth's hill
+- **Reopen if:** the five cities fall on islands too small for a city (one stands on a sleeping giant by the user's
+  wish, D28); straight lanes cross land; caves need mouths in overhangs a height map can't make (then the mouth's hill
   is its own mesh, stitched the same way).
 - **Built by:** `Scripts/IslandMaker/WorldSites.cs`, `Earthwork.cs`, `CaveMouth.cs`, the planner's grants and mouths;
   `core/Tests/WorldSitesTests.cs`; the island tool's `census`, `world`, `cities` and `mouth`.

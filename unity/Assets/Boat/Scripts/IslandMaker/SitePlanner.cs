@@ -267,7 +267,7 @@ public static class SitePlanner
                         break;
                     }
                 if (!clear) continue;
-                if (type.radius > 15f && LandAround(shape, at, type.radius) < (Wet(type.need) ? 0.3f : 0.7f)) continue;
+                if (type.radius > 15f && LandAround(shape, at, type.radius) < (type.work == SiteWork.City ? 0.6f : Wet(type.need) ? 0.3f : 0.7f)) continue;
                 score += Seeded.Grain(shape.recipe.seed + salt * 7919, i, j) * 3f;
                 if (score > bestScore)
                 {
@@ -325,7 +325,7 @@ public static class SitePlanner
             case SiteNeed.Shore:
                 return ground == IslandGround.Beach ? 0f : float.MinValue;
             case SiteNeed.Landing:
-                if (!land || shore > 80f) return float.MinValue;
+                if (!land || shore > 140f) return float.MinValue;
                 float near = float.MaxValue;
                 foreach (var l in g.landings) near = Mathf.Min(near, (l - at).magnitude);
                 return near < 220f ? -near * 0.1f - slope * 20f : float.MinValue;

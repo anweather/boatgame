@@ -41,6 +41,14 @@ nothing in the game uses it yet (the islands in play are still `IslandPlan`'s fo
   the cut cells; the cave mesh joins `collar[k]` to `throat[k]`. A site's planned mouths are `IslandSite.mouths`
   (`MouthPlace`); the cut is made at raising, on the grid the ground is drawn on.
 
+- **Ways and farmland** (D28): `WayFinder.Find(height, from, to, kind)` gives a `Way` (`WayKind`: `MainStreet`,
+  `Street`, `Ramp`, `Path`; its graded `points`, `steps`, `Apply`, `On`); `IslandShape.ways` are applied after the
+  earthworks. `FieldPatch` (`Holds`, `Plot`: crop and hedge); `IslandShape.fields`, `FieldAt`. `IslandMaker.Shape`
+  lays earthworks, then farmland (`Farmland`: a farmed biome is one with its own `fields` crops), then the way
+  network (`Ways`), dropping harbours or ways that would take the island's last landing.
+- **Sizes:** `IslandScale` and `IslandRecipe.Radii(scale)`; `IslandRecipe.Of(biome, seed, scale)` makes one of a
+  size; `EstimatedLand` is what the world pass and the site rules size an island by.
+
 ## Rules
 
 - Plain arithmetic, any thread; the same recipe makes the same ground.
@@ -49,8 +57,11 @@ nothing in the game uses it yet (the islands in play are still `IslandPlan`'s fo
   and must print 0).
 - No great sites in neighbouring squares, five cities, every lane joined, no gap round a cave mouth
   (`WorldSitesTests`).
+- A ramp up a steep hill winds and is mostly ramp, not steps; no way fills the sea or cuts past its cap; a
+  settled island keeps its landing and the site rules (`WaysTests`).
 - Judge a change on the sheets: `dotnet run --project core/Islands -c Release -- sheet 1 biomes.png 20` and
-  `... sheet 1 near.png 20 world`; `census 1` for the counts, `faults 1` for why recipes fail.
+  `... sheet 1 near.png 20 world`; `census 1` for the counts, `faults 1` for why recipes fail; `closeup 1 c.png` for streets, ramps, terraces and
+  fields at 1 to 1.5 m a pixel; `lineup 1 l.png` for sizes at one scale; `biome 1 downs d.png` for ten of a biome.
 
 ## Not yet
 

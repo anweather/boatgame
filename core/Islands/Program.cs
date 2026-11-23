@@ -27,6 +27,19 @@ public static class Program
             case "cities":
                 Cities(seed, args.Length > 2 ? args[2] : "cities.png");
                 return 0;
+            case "lineup":
+                Lineup(seed, args.Length > 2 ? args[2] : "lineup.png");
+                return 0;
+            case "biome":
+                Tiles(args.Length > 3 ? args[3] : "biome.png", Enumerable.Range(0, 10).Select(k =>
+                {
+                    var shape = IslandMaker.Fitted(IslandRecipe.Of(Biomes.Find(args[2]), seed * 7 + k * 131, k < 2 ? IslandScale.Small : k < 6 ? IslandScale.Medium : k < 9 ? IslandScale.Large : IslandScale.Huge), out _);
+                    return (shape, IslandMaker.Settle(shape, SiteGrant.Own));
+                }).ToList());
+                return 0;
+            case "closeup":
+                Closeup(seed, args.Length > 2 ? args[2] : "closeup.png");
+                return 0;
             case "mouth":
                 Mouth(seed, args.Length > 2 ? args[2] : "mouth.png");
                 return 0;
@@ -90,6 +103,8 @@ public static class Program
         var greats = new Dictionary<string, int>();
         var ws = Sites(seed);
         var greatAt = new List<Vector2Int>();
+        var scales = new Dictionary<IslandScale, int>();
+        var lands = new List<float>();
         for (int j = -10; j < 10; j++)
             for (int i = -20; i < 20; i++)
             {
@@ -99,6 +114,8 @@ public static class Program
                 tried += tries;
                 if (tries > IslandMaker.Tries) forced++;
                 biomes[shape.recipe.biome.name] = biomes.TryGetValue(shape.recipe.biome.name, out var b) ? b + 1 : 1;
+                scales[shape.recipe.scale] = scales.TryGetValue(shape.recipe.scale, out var scc) ? scc + 1 : 1;
+                lands.Add(shape.recipe.EstimatedLand);
                 forms[shape.recipe.form] = forms.TryGetValue(shape.recipe.form, out var f) ? f + 1 : 1;
                 beaches += shape.recipe.beaches;
                 landings += IslandCheck.Landings(shape).Count;
@@ -114,6 +131,7 @@ public static class Program
             }
         Console.WriteLine($"{islands} islands shaped and checked; {tried / (float)islands:0.00} shapings each, {forced} given beaches by force; {beaches / (float)islands:0.0} beaches and {landings / (float)islands:0.0} landings an island");
         Console.WriteLine("biomes: " + string.Join(", ", biomes.OrderByDescending(k => k.Value).Select(k => $"{k.Key} {k.Value}")));
+        Console.WriteLine("scales: " + string.Join(", ", scales.OrderBy(k => k.Key).Select(k => $"{k.Key} {k.Value}")) + $"; land from {lands.Min() / 1e4f:0.##} ha to {lands.Max() / 1e4f:0} ha, median {lands.OrderBy(x => x).ElementAt(lands.Count / 2) / 1e4f:0.#} ha");
         Console.WriteLine("landforms: " + string.Join(", ", forms.OrderByDescending(k => k.Value).Select(k => $"{k.Key} {k.Value}")));
         Console.WriteLine();
         Console.WriteLine("# Sites (D26)");
@@ -163,13 +181,138 @@ public static class Program
             pic.Number((k % Cols) * Tile + 6, (k / Cols) * Tile + 6, k + 1, 3);
             var landings = IslandCheck.Landings(shape);
             Console.WriteLine($"{k + 1,2}. {shape.recipe.Line()}; {landings.Count} landing{(landings.Count == 1 ? "" : "s")}");
-            Console.WriteLine($"    {plan.size} {plan.profile}, {plan.Points} points; draw: {plan.Why}{(shape.works.Count > 0 ? "; earthworks: " + string.Join(", ", shape.works.Select(w => w.kind)) : "")}");
+            Console.WriteLine($"    {plan.size} {plan.profile}, {plan.Points} points; draw: {plan.Why}{(shape.works.Count > 0 ? "; earthworks: " + string.Join(", ", shape.works.Select(w => w.kind)) : "")}{(shape.ways.Count > 0 ? $"; {shape.ways.Count} ways, {shape.ways.Sum(w => w.Length) / 1000f:0.0} km" : "")}{(shape.fields.Count > 0 ? $"; {shape.fields.Count} field patch{(shape.fields.Count == 1 ? "" : "es")}" : "")}");
             foreach (var site in plan.sites.OrderByDescending(x => x.type.tier)) Console.WriteLine($"      {site.Line()}{(site.mouths.Count > 0 ? $"; {site.mouths.Count} cave mouth{(site.mouths.Count == 1 ? "" : "s")}" : "")}");
             var faults = SiteRules.Faults(plan);
             if (faults.Count > 0) Console.WriteLine("    FAULTS: " + string.Join("; ", faults));
         }
         pic.Save(path);
         Console.WriteLine($"wrote {path}");
+    }
+
+    static void Lineup(int seed, string path)
+    {
+        const float Mpp = 8f;
+        const int Width = 1400;
+        var shapes = new List<IslandShape>();
+        foreach (var scale in new[] { IslandScale.Islet, IslandScale.Small, IslandScale.Medium, IslandScale.Large, IslandScale.Huge })
+            for (int k = 0; k < 3; k++)
+            {
+                var b = Biomes.All[(k * 7 + (int)scale * 3) % Biomes.All.Length];
+                shapes.Add(IslandMaker.Fitted(IslandRecipe.Of(b, seed * 17 + k * 101 + (int)scale * 997, scale), out _));
+            }
+        var cells = shapes.Select(x => Mathf.CeilToInt(x.recipe.radius * x.recipe.stretch * 2.4f / Mpp) + 12).ToList();
+        int x0 = 0, y0 = 0, rowH = 0;
+        var at = new List<(int x, int y)>();
+        foreach (var c in cells)
+        {
+            if (x0 + c > Width)
+            {
+                x0 = 0;
+                y0 += rowH;
+                rowH = 0;
+            }
+            at.Add((x0, y0));
+            x0 += c;
+            rowH = Mathf.Max(rowH, c);
+        }
+        var pic = new Picture(Width, y0 + rowH);
+        for (int y = 0; y < pic.height; y++)
+            for (int x = 0; x < pic.width; x++) pic.Set(x, y, Biomes.DeepWater.colour.r, Biomes.DeepWater.colour.g, Biomes.DeepWater.colour.b);
+        for (int n = 0; n < shapes.Count; n++)
+        {
+            var shape = shapes[n];
+            int size = cells[n];
+            for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                {
+                    var p = new Vector2((x - size / 2) * Mpp, (size / 2 - y) * Mpp);
+                    float h = shape.Height(p);
+                    if (h <= 0f) continue;
+                    var c = shape.recipe.biome.Look(shape.GroundAt(p, Mpp)).colour;
+                    float light = Mathf.Clamp(1f + (shape.Height(p + new Vector2(-Mpp, Mpp)) - h) / Mpp * 0.5f, 0.6f, 1.3f);
+                    pic.Set(at[n].x + x, at[n].y + y, c.r * light, c.g * light, c.b * light);
+                }
+            Console.WriteLine($"{n + 1,2}. {shape.recipe.Line()}; about {shape.recipe.EstimatedLand / 1e4f:0.##} ha");
+        }
+        int bar = Mathf.RoundToInt(500f / Mpp);
+        for (int x = 0; x < bar; x++)
+            for (int t = 0; t < 3; t++) pic.Set(10 + x, pic.height - 12 + t, 1f, 1f, 1f);
+        pic.Save(path);
+        Console.WriteLine($"wrote {path}: every island at one scale, {Mpp:0} m a pixel; the white bar is 500 m");
+    }
+
+    static void Closeup(int seed, string path)
+    {
+        var ws = Sites(seed);
+        var picks = new List<(IslandShape shape, IslandSites plan, IslandSite site)>();
+        foreach (var c in ws.cities.Take(2))
+        {
+            var shape = IslandMaker.For(seed, c.x, c.y);
+            var plan = IslandMaker.Settle(shape, SiteGrant.City);
+            picks.Add((shape, plan, plan.draw));
+        }
+        foreach (var want in new[] { SiteWork.Crag, SiteWork.MarketTown, SiteWork.Farm, SiteWork.Knoll })
+        {
+            bool found = false;
+            for (int k = 0; k < 4000 && !found; k++)
+            {
+                var b = Biomes.All[k % Biomes.All.Length];
+                var shape = IslandMaker.Fitted(IslandRecipe.Of(b, 9000 + k * 37, k % 2 == 0 ? IslandScale.Large : IslandScale.Medium), out _);
+                var plan = SitePlanner.Plan(shape, want == SiteWork.Farm ? SiteGrant.None : SiteGrant.Great);
+                var site = plan.sites.FirstOrDefault(x => x.type.work == want);
+                if (site == null) continue;
+                IslandMaker.Shape(shape, plan);
+                picks.Add((shape, plan, site));
+                found = true;
+            }
+        }
+        const int Size = 400;
+        var pic = new Picture(Size * 3, Size * ((picks.Count + 2) / 3));
+        for (int n = 0; n < picks.Count; n++)
+        {
+            var (shape, plan, site) = picks[n];
+            float span = Mathf.Max(site.type.work == SiteWork.Farm ? 500f : 360f, site.type.radius * 3.2f);
+            Close(pic, shape, site.at, span / Size, (n % 3) * Size, (n / 3) * Size, Size);
+            pic.Number((n % 3) * Size + 6, (n / 3) * Size + 6, n + 1, 3);
+            Console.WriteLine($"{n + 1}. {site.Line()} on {shape.recipe.Line()}; {shape.ways.Count} ways ({string.Join(", ", shape.ways.GroupBy(w => w.kind).Select(g => $"{g.Count()} {g.Key}"))}), {shape.ways.Sum(w => w.Length) / 1000f:0.00} km, {shape.ways.Sum(w => w.steps)} stepped stretches; {span:0} m across, contours every 2 m");
+        }
+        pic.Save(path);
+        Console.WriteLine($"wrote {path}");
+    }
+
+    static void Close(Picture pic, IslandShape shape, Vector2 centre, float mpp, int ox, int oy, int size)
+    {
+        var biome = shape.recipe.biome;
+        var h = new float[(size + 1) * (size + 1)];
+        for (int y = 0; y <= size; y++)
+            for (int x = 0; x <= size; x++) h[y * (size + 1) + x] = shape.Height(centre + new Vector2((x - size / 2) * mpp, (size / 2 - y) * mpp));
+        for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                var p = centre + new Vector2((x - size / 2) * mpp, (size / 2 - y) * mpp);
+                float z = h[y * (size + 1) + x];
+                var g = shape.GroundAt(p, Mathf.Max(1f, mpp));
+                var c = biome.Look(g).colour;
+                if (g == IslandGround.Field && shape.FieldAt(p, out int crop, out bool hedge)) c = hedge ? (biome.hedge ?? Biomes.Hedgerow).colour : biome.Crops[crop % biome.Crops.Length].colour;
+                if (g == IslandGround.Deep || g == IslandGround.Shallows) c = Color.Lerp(Biomes.ShallowWater.colour, Biomes.DeepWater.colour, Mathf.Sqrt(Mathf.Clamp01(-z / 14f)));
+                else if (g != IslandGround.Lake)
+                {
+                    float dx = h[y * (size + 1) + x + 1] - z, dz = h[(y + 1) * (size + 1) + x] - z;
+                    float light = Mathf.Clamp(1f + (-dx - dz) / mpp * 0.5f, 0.5f, 1.4f);
+                    c = new Color(c.r * light, c.g * light, c.b * light, 1f);
+                    if (z > 0f && Mathf.Floor(z / 2f) != Mathf.Floor(h[y * (size + 1) + x + 1] / 2f)) c = new Color(c.r * 0.7f, c.g * 0.7f, c.b * 0.7f, 1f);
+                }
+                pic.Set(ox + x, oy + y, c.r, c.g, c.b);
+            }
+        for (int k = 0; k < size; k++)
+        {
+            pic.Set(ox + k, oy, 0f, 0f, 0f);
+            pic.Set(ox, oy + k, 0f, 0f, 0f);
+        }
+        int bar = Mathf.RoundToInt(50f / mpp);
+        for (int x = 0; x < bar; x++)
+            for (int t = 0; t < 2; t++) pic.Set(ox + 8 + x, oy + size - 10 + t, 1f, 1f, 1f);
     }
 
     static void Mouth(int seed, string path)
@@ -292,6 +435,7 @@ public static class Program
                 var g = d.grounds[k];
                 float h = d.heights[k];
                 var c = biome.Look(g).colour;
+                if (g == IslandGround.Field && shape.FieldAt(d.At(x, j), out int crop, out bool hedge)) c = hedge ? (biome.hedge ?? Biomes.Hedgerow).colour : biome.Crops[crop % biome.Crops.Length].colour;
                 if (g == IslandGround.Deep || g == IslandGround.Shallows)
                 {
                     float t = Mathf.Clamp01(-h / 14f);

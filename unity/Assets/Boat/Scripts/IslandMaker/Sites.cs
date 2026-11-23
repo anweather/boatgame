@@ -69,6 +69,8 @@ public enum SiteWork
     Crag,
     Knoll,
     Platform,
+    Farm,
+    MarketTown,
 }
 
 public enum SiteSize
@@ -119,8 +121,14 @@ public static class SiteTypes
         Minor("fusedtree", "a lightning-glass tree", SiteKind.Wonder, SiteNeed.Inland, "a fulgurite branch", "glass"),
         Minor("glowpool", "a glowing pool", SiteKind.Wonder, SiteNeed.Lake, "a seamark at night", "glowmoss", "fungus"),
         Minor("saltcairn", "a salt-crust cairn", SiteKind.Lookout, SiteNeed.Flat, "salt; a marker on a flat land", "salt"),
+        Minor("orchard", "an old orchard", SiteKind.Work, SiteNeed.Inland, "apples and cider", "downs", "pines", "moor", "bamboo", "palms"),
+        Minor("sheepfold", "a stone sheepfold", SiteKind.Work, SiteNeed.Slope, "wool; a shepherd's news", "downs", "moor", "pines"),
+        Minor("haystacks", "haystacks in a meadow", SiteKind.Work, SiteNeed.Flat, "a dry night out of the wind", "downs"),
+        Minor("chalkfigure", "a giant figure cut in the chalk", SiteKind.Sacred, SiteNeed.Slope, "seen from the sea: a landmark to chart by", "downs"),
         Minor("needle", "a spinning compass stone", SiteKind.Wonder, SiteNeed.Summit, "the needle points here: a lodestone", "rust"),
 
+        Major("farmstead", "a farmstead and its fields", SiteKind.Settlement, SiteNeed.Flat, 30f, 3, 6, "food, wool and flax; hands for hire at harvest", "downs", "pines", "moor", "palms", "bamboo", "thorn"),
+        Major("windmill", "a windmill on the hill", SiteKind.Work, SiteNeed.Summit, 10f, 2, 3, "flour; the miller sees every sail", "downs", "moor", "salt"),
         Major("village", "a small village", SiteKind.Settlement, SiteNeed.Landing, 40f, 5, 10, "people, a stall, asks, hirelings"),
         Major("cave", "a cave of a few rooms", SiteKind.Underground, SiteNeed.Cliff, 20f, 2, 3, "dark rooms, something kept there"),
         Major("keep", "a ruined keep", SiteKind.Stronghold, SiteNeed.Summit, 22f, 2, 4, "a view over the island; a strongroom"),
@@ -143,6 +151,8 @@ public static class SiteTypes
 
         Great("city", "a city with a port", SiteKind.Settlement, SiteNeed.Landing, 150f, 4, 12, 1, 2, "many asks, stalls, hirelings, a shipwright; the region's news",
             new[] { "port", "commercial quarter", "residential quarter", "industrial quarter" }, new[] { "old town", "temple quarter", "shipyards", "market square", "gardens", "citadel" }, SiteSize.Medium),
+        Great("markettown", "a market town amid its fields", SiteKind.Settlement, SiteNeed.Flat, 110f, 6, 14, 1, 2, "the fair, stalls of every good, farmers to hire, the harvest festival",
+            new[] { "market square", "inn", "mill", "fields" }, new[] { "fairground", "temple", "tannery", "brewery", "wool hall" }, SiteSize.Medium, "downs"),
         Great("tower", "a great tower", SiteKind.Stronghold, SiteNeed.Summit, 40f, 18, 40, 6, 14, "a climb of many floors; from the top, every island in sight",
             new[] { "gate", "stair", "top" }, new[] { "library", "bell room", "vault", "garden floor", "lamp room" }, SiteSize.Small),
         Great("castle", "a giant castle", SiteKind.Stronghold, SiteNeed.Summit, 110f, 15, 40, 2, 5, "halls, towers, a keep, a dungeon under it",
@@ -191,6 +201,10 @@ public static class SiteTypes
         Find("labyrinth").roomWord = "turns";
         Find("shipgraveyard").roomWord = "hulks";
         Find("city").work = SiteWork.City;
+        Find("farmstead").work = SiteWork.Farm;
+        Find("farmstead").weight = 2f;
+        Find("markettown").work = SiteWork.MarketTown;
+        Find("markettown").roomWord = "streets";
         Find("calderatown").work = SiteWork.Platform;
         foreach (var id in new[] { "castle", "icefortress" }) Find(id).work = SiteWork.Crag;
         Find("tower").work = SiteWork.Knoll;

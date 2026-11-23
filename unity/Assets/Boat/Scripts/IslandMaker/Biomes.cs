@@ -7,6 +7,13 @@ public static class Biomes
     public static readonly GroundLook ShallowWater = new("shallow water", C(0.16f, 0.52f, 0.58f));
     public static readonly GroundLook CoralReef = new("reef", C(0.62f, 0.72f, 0.62f));
     public static readonly GroundLook FreshWater = new("fresh water", C(0.20f, 0.38f, 0.48f));
+    public static readonly GroundLook PackedEarth = new("packed earth", C(0.55f, 0.47f, 0.36f));
+    public static readonly GroundLook Hedgerow = new("hedgerow", C(0.12f, 0.24f, 0.10f));
+    public static readonly GroundLook[] Crops =
+    {
+        new("wheat", C(0.80f, 0.68f, 0.34f)), new("barley", C(0.70f, 0.66f, 0.40f)), new("green crop", C(0.36f, 0.54f, 0.20f)),
+        new("ploughed earth", C(0.44f, 0.34f, 0.24f)), new("hay meadow", C(0.56f, 0.62f, 0.30f)), new("flax in flower", C(0.48f, 0.56f, 0.72f)),
+    };
 
     static Color C(float r, float g, float b) => new Color(r, g, b, 1f);
 
@@ -23,6 +30,17 @@ public static class Biomes
             growth = new[] { "coconut palm", "flax", "beach vine" }, roams = new[] { "land crab", "fruit bat" }, fish = new[] { "parrotfish", "reef snapper" },
             goods = new[] { "coconut", "flax", "pearl" }, wrecks = new[] { "old canoe" }, signs = new[] { "a still cloud", "noddies at dusk" },
             oddity = "nothing odd: the islands you grew up with",
+        },
+        new Biome
+        {
+            id = "downs", name = "Green downs", warmth = 0.64f, wetness = 0.58f, strangeness = 0.03f, reefShare = 0.05f, cliffShare = 0.3f,
+            peak = new Vector2(18f, 70f), radius = new Vector2(150f, 700f), forms = new[] { Landform.Rolling, Landform.Rolling, Landform.Rolling, Landform.Ridge },
+            beach = G("pale sand", 0.84f, 0.80f, 0.66f), low = G("meadow", 0.40f, 0.58f, 0.22f), mid = G("sheep pasture", 0.48f, 0.62f, 0.27f),
+            high = G("downland turf", 0.58f, 0.64f, 0.34f), cliff = G("white chalk", 0.92f, 0.92f, 0.86f), lake = G("mill pond", 0.22f, 0.40f, 0.42f),
+            road = G("chalk track", 0.82f, 0.80f, 0.70f), fields = Crops,
+            growth = new[] { "oak", "hawthorn hedge", "wildflowers", "flax" }, roams = new[] { "sheep", "hare", "skylark" }, fish = new[] { "mackerel", "bass" },
+            goods = new[] { "wool", "grain", "cheese", "flax", "cider" }, wrecks = new[] { "grain barge" }, signs = new[] { "green hills on the horizon", "smoke from farm chimneys", "the smell of cut hay" },
+            oddity = "nothing odd: rolling green hills, hedged fields and sheep, an easy place to land",
         },
         new Biome
         {

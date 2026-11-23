@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Which islands may hold a great site, over the whole world (D27). Five great cities stand round the world, one in each fifth of it east to west and turn about north and south of the middle, each on the island nearest its mark, a large island before a medium one up to 30 km nearer; then every other island that would be a destination keeps its great site only if no island in a neighbouring square already has one (two squares round a city), taken in an order fixed by the seed, so great sites spread evenly. The cities are joined by sea lanes, each city to its two nearest, and traders sail each lane on a timetable from the seed: where a trader is is a sum of the time.
+// Which islands may hold a great site, over the whole world (D27). Five great cities stand round the world, one in each fifth of it east to west and turn about north and south of the middle, each on the island nearest its mark, a large island before a medium one up to 30 km nearer, and one always on the back of a sleeping giant (the giant city, the user's wish); then every other island that would be a destination keeps its great site only if no island in a neighbouring square already has one (two squares round a city), taken in an order fixed by the seed, so great sites spread evenly. The cities are joined by sea lanes, each city to its two nearest, and traders sail each lane on a timetable from the seed: where a trader is is a sum of the time.
 public enum SiteGrant
 {
     Own,
@@ -21,6 +21,8 @@ public sealed class WorldSites
 {
     public const int Cities = 5, CityClear = 2, GreatClear = 1;
     public const float LargeIsWorth = 30000f;
+    public const string GiantBiome = "giant";
+    public const float GiantRoomIsWorth = 80f;
     public const float TraderMetresASecond = 3f, DwellSeconds = 6f * 3600f;
 
     public readonly int worldSeed;
@@ -53,11 +55,39 @@ public sealed class WorldSites
                 squares.Add((new Vector2Int(i, j), IslandRecipe.Roll(worldSeed, i, j), Seeded.Unit(worldSeed, IslandRecipe.Key(i, j), 61)));
             }
         float shift = Seeded.Unit(worldSeed, 7, 62);
+        var marks = new List<Vector2>();
         for (int k = 0; k < Cities; k++)
         {
             float x = World.West + (k + 0.25f + 0.5f * shift) * World.Around / Cities;
             float y = (k % 2 == 0 ? 1f : -1f) * World.NorthSouth * (0.2f + 0.1f * Seeded.Unit(worldSeed, k, 63));
-            var mark = new Vector2(x, y);
+            marks.Add(new Vector2(x, y));
+        }
+        int giantMark = -1;
+        float giantKm = float.MaxValue;
+        Vector2Int giant = default;
+        foreach (var s in squares)
+        {
+            if (s.recipe.biome.id != GiantBiome || SiteRules.SizeOf(s.recipe.EstimatedLand) < SiteSize.Small) continue;
+            for (int k = 0; k < marks.Count; k++)
+            {
+                float km = World.Distance(marks[k], Middle(s.at)) - Mathf.Sqrt(s.recipe.EstimatedLand) * GiantRoomIsWorth;
+                if (km < giantKm)
+                {
+                    giantKm = km;
+                    giantMark = k;
+                    giant = s.at;
+                }
+            }
+        }
+        if (giantMark >= 0)
+        {
+            w.cities.Add(giant);
+            w.grants[giant] = SiteGrant.City;
+        }
+        for (int k = 0; k < Cities; k++)
+        {
+            if (k == giantMark) continue;
+            var mark = marks[k];
             Vector2Int best = default;
             float bestKm = float.MaxValue;
             foreach (var s in squares)

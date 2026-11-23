@@ -453,3 +453,40 @@ mouth.
 **Next:** lanes that go round islands and reefs; traders that stop at islands on the way and carry real goods
 (a stall that moves, D23); asks that send you along a lane; the cities' own asks and news; the cave's inside as a
 graph of rooms from the site's room and level counts.
+
+## 13. Islands shaped by their people, a pastoral island, and every size (added 2026-11-23, D28)
+
+The user's follow-up: keep the giant city; streets, ramps and paths; reshaping that feels organic, "like someone
+worked hard to cut this island into a place where cities can be"; a pastoral island of rolling grass hills and
+farmland; a wide variety of sizes.
+
+**Ways.** Each is found by the cheapest route over the ground, where any grade steeper than the way allows costs
+hard and every turn costs, so ways wind up hills in long switchback legs; then they are rounded into curves, graded,
+and cut in or banked up (banks wider for deeper cuts). Where the grade can't be kept within a 3 m cut, the way
+climbs as steps. The first try made "micro-switchbacks", 9 m legs alternating direction that only averaged a legal
+grade and vanished when the line was smoothed; the turning cost fixed it (a ramp up a 1-in-2 cone: 255 m mostly
+steps before, 430 m of ramp after).
+
+Close up, at about 1.2 m a pixel with contours every 2 m: (1) the city on the sleeping giant's back, (2) the city on
+the salt pans, (3) a castle on its crag with its ramp along the flank, (4) a market town in its clearing among
+hedged fields, (5) a farmstead's fields on the thorn scrub, (6) a great tower's path climbing a mesa by stairs:
+
+![Great sites close up](gameplay-loop-2026-11-23/closeup.png)
+
+**The pastoral island.** Ten Green downs islands, small to huge, with farmsteads, windmills, market towns and their
+fields (lists in `downs.txt`):
+
+![Green downs](gameplay-loop-2026-11-23/downs.png)
+
+**Sizes.** Three islands of each size, from islets to huge, at one scale (8 m a pixel; the bar is 500 m):
+
+![Islands of every size at one scale](gameplay-loop-2026-11-23/lineup.png)
+
+Over the world on seed 1: 70 islets, 161 small, 180 medium, 74 large and 33 huge islands, land from 0.13 ha to
+240 ha (median 8 ha); 85 destinations, 248 outposts, 185 barren islands; no island breaking a site rule, no great
+sites in neighbouring squares. The five cities: the sleeping giant (95 km west), the salt pans (59 km), a whalefall
+island (40 km), a huge smoking cone (51 km) and a whalefall crescent (89 km), joined by six lanes.
+
+**Known:** the Risen reef biome takes 148 of 518 islands (its warmth, wetness and middling strangeness fit most of
+the sea); a castle's approach can still cut a short trench through its crag's rim; a tower on a mesa climbs mostly
+by stairs.

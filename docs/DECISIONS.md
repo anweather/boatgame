@@ -29,3 +29,4 @@
 | D25 | [Combat reopened: hunting, being hunted, and perhaps boats](adr/0025-combat-reopened.md) | Proposed (the user to choose) |
 | D26 | [Every island has sites in three tiers, and a reason to go there](adr/0026-every-island-has-sites-in-three-tiers.md) | Proposed |
 | D27 | [Great sites are spread over the world, five great cities are joined by sea lanes, and a great site shapes its island](adr/0027-great-sites-shape-the-world-and-their-islands.md) | Proposed |
+| D28 | [Islands are shaped by the people who live there, come in every size, and some are farmed](adr/0028-islands-are-shaped-by-their-people.md) | Proposed |

@@ -8,11 +8,22 @@ public enum ReefKind
     Barrier,
 }
 
+public enum IslandScale
+{
+    Unset,
+    Islet,
+    Small,
+    Medium,
+    Large,
+    Huge,
+}
+
 public sealed class IslandRecipe
 {
     public const float HomeCalm = 0.08f, HomeWarmth = 0.8f, StrangeFarKm = 130f, MostBeaches = 4, Square = World.Around / World.SquaresAround;
 
     public int seed;
+    public IslandScale scale;
     public Biome biome;
     public Landform form;
     public float radius = 150f, stretch = 1.2f, turn, rough = 0.3f;
@@ -24,9 +35,9 @@ public sealed class IslandRecipe
     public float reefOut = 60f, reefWidth = 18f, reefTop = 0.4f, lagoon = 3f, deep = 30f;
     public float warmth, wetness, strangeness;
 
-    public static IslandRecipe Of(Biome biome, int seed)
+    public static IslandRecipe Of(Biome biome, int seed, IslandScale scale = IslandScale.Unset)
     {
-        var r = new IslandRecipe { seed = seed, biome = biome, warmth = biome.warmth, wetness = biome.wetness, strangeness = biome.strangeness };
+        var r = new IslandRecipe { seed = seed, biome = biome, warmth = biome.warmth, wetness = biome.wetness, strangeness = biome.strangeness, scale = scale };
         r.Fill();
         return r;
     }
@@ -78,11 +89,15 @@ public sealed class IslandRecipe
         var b = biome;
         form = b.forms[Mathf.Min(b.forms.Length - 1, (int)(P(1) * b.forms.Length))];
         float size = P(2);
-        radius = Mathf.Lerp(b.radius.x, b.radius.y, size * size);
-        stretch = form == Landform.Twins ? Mathf.Lerp(1.6f, 2.2f, P(3)) : Mathf.Lerp(1f, 1.8f, P(3));
+        if (scale == IslandScale.Unset) scale = ScaleOf(P(20));
+        var range = Radii(scale);
+        float leaning = Mathf.Lerp(0.8f, 1.25f, Mathf.InverseLerp(100f, 500f, (b.radius.x + b.radius.y) * 0.5f));
+        radius = Mathf.Lerp(range.x, range.y, size) * leaning;
+        stretch = form == Landform.Twins ? Mathf.Lerp(1.6f, 2.2f, P(3)) : Mathf.Lerp(1f, scale == IslandScale.Huge ? 1.5f : 1.8f, P(3));
         turn = P(4) * Mathf.PI;
         rough = Mathf.Lerp(0.15f, 0.42f, P(5));
-        peak = Mathf.Lerp(b.peak.x, b.peak.y, Mathf.Lerp(size, P(6), 0.5f));
+        peak = Mathf.Lerp(b.peak.x, b.peak.y, Mathf.Lerp(size, P(6), 0.5f)) * Mathf.Lerp(0.35f, 1.7f, Mathf.InverseLerp(25f, 950f, radius));
+        if (scale == IslandScale.Islet) peak = Mathf.Min(peak, radius * 0.6f);
         if (form == Landform.Shelf) peak = Mathf.Min(peak, 12f);
         beaches = 1 + (int)(P(7) * P(7) * MostBeaches);
         beachArc = Mathf.Lerp(28f, 80f, P(8));
@@ -95,9 +110,23 @@ public sealed class IslandRecipe
         lagoon = Mathf.Lerp(1.8f, 6f, P(14));
     }
 
+    public static IslandScale ScaleOf(float roll) => roll < 0.14f ? IslandScale.Islet : roll < 0.44f ? IslandScale.Small : roll < 0.76f ? IslandScale.Medium : roll < 0.94f ? IslandScale.Large : IslandScale.Huge;
+
+    public static Vector2 Radii(IslandScale scale)
+    {
+        switch (scale)
+        {
+            case IslandScale.Islet: return new Vector2(25f, 60f);
+            case IslandScale.Small: return new Vector2(60f, 150f);
+            case IslandScale.Medium: return new Vector2(150f, 300f);
+            case IslandScale.Large: return new Vector2(300f, 560f);
+            default: return new Vector2(560f, 900f);
+        }
+    }
+
     public float EstimatedLand => Mathf.PI * radius * radius * stretch * (form == Landform.Twins ? 0.62f : form == Landform.Crescent ? 0.55f : 0.8f);
 
     public float Reach => radius * stretch * (1f + rough * 1.6f) + (reef != ReefKind.None ? reefOut + reefWidth : 0f) + 140f;
 
-    public string Line() => $"{biome.name} ({biome.id}), {form}, {radius:0} m x{stretch:0.0}, peak {peak:0} m, {beaches} beach{(beaches == 1 ? "" : "es")}, cliffs {cliffs:0.00}, reef {reef}";
+    public string Line() => $"{biome.name} ({biome.id}), {scale} {form}, {radius:0} m x{stretch:0.0}, peak {peak:0} m, {beaches} beach{(beaches == 1 ? "" : "es")}, cliffs {cliffs:0.00}, reef {reef}";
 }

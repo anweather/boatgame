@@ -12,6 +12,8 @@ public enum IslandGround
     High,
     Cliff,
     Lake,
+    Road,
+    Field,
 }
 
 public enum Landform
@@ -24,6 +26,7 @@ public enum Landform
     Twins,
     Crescent,
     Shelf,
+    Rolling,
 }
 
 public sealed class GroundLook
@@ -45,7 +48,8 @@ public sealed class Biome
     public float reefShare, cliffShare;
     public Vector2 peak = new Vector2(20f, 80f), radius = new Vector2(80f, 260f);
     public Landform[] forms = { Landform.Dome };
-    public GroundLook beach, low, mid, high, cliff, lake;
+    public GroundLook beach, low, mid, high, cliff, lake, road, hedge;
+    public GroundLook[] fields = System.Array.Empty<GroundLook>();
     public string[] growth = System.Array.Empty<string>();
     public string[] roams = System.Array.Empty<string>();
     public string[] hunts = System.Array.Empty<string>();
@@ -53,6 +57,8 @@ public sealed class Biome
     public string[] goods = System.Array.Empty<string>();
     public string[] wrecks = System.Array.Empty<string>();
     public string[] signs = System.Array.Empty<string>();
+
+    public GroundLook[] Crops => fields.Length > 0 ? fields : Biomes.Crops;
 
     public GroundLook Look(IslandGround g)
     {
@@ -64,6 +70,8 @@ public sealed class Biome
             case IslandGround.High: return high ?? mid ?? low;
             case IslandGround.Cliff: return cliff ?? high ?? low;
             case IslandGround.Lake: return lake ?? Biomes.FreshWater;
+            case IslandGround.Road: return road ?? Biomes.PackedEarth;
+            case IslandGround.Field: return Crops[0];
             case IslandGround.Reef: return Biomes.CoralReef;
             case IslandGround.Shallows: return Biomes.ShallowWater;
             default: return Biomes.DeepWater;

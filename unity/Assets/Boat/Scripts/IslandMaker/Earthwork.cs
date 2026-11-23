@@ -10,10 +10,19 @@ public enum EarthworkKind
 
 public sealed class Earthwork
 {
+    public const float CoreShare = 0.3f;
+
     public EarthworkKind kind;
     public Vector2 at;
     public float radius, rim = 30f, level, depth = 4f, terrace = 0f;
-    public int terraces;
+    public int terraces, seed;
+
+    public float Rim(Vector2 p)
+    {
+        var d = p - at;
+        float a = Mathf.Atan2(d.y, d.x);
+        return radius * (1f + 0.15f * Mathf.Sin(a * 3f + seed % 11) + 0.08f * Mathf.Sin(a * 5f + seed % 17) + 0.05f * Mathf.Sin(a * 9f + seed % 5));
+    }
 
     public float Apply(Vector2 p, float h)
     {
@@ -22,21 +31,24 @@ public sealed class Earthwork
         {
             case EarthworkKind.Level:
             {
-                if (h <= 0f || d >= radius + rim) return h;
+                if (h <= 0f) return h;
+                float edge = Rim(p);
+                if (d >= edge + rim) return h;
                 float target = level;
-                if (terraces > 0)
+                if (terraces > 0 && terrace > 0f)
                 {
-                    float band = radius / (terraces + 1);
-                    float stepUp = Mathf.Floor(d / band);
-                    float within = d / band - stepUp;
-                    target += terrace * (stepUp + IslandShape.Edge(0.82f, 1f, within));
+                    float q = (h - level) / terrace, k = Mathf.Floor(q);
+                    float stepped = level + terrace * (k + IslandShape.Edge(0.78f, 1f, q - k));
+                    float core = edge * CoreShare;
+                    target = Mathf.Lerp(level, stepped, IslandShape.Edge(core, core * 1.5f, d));
                 }
-                return Mathf.Lerp(h, target, 1f - IslandShape.Edge(radius, radius + rim, d));
+                return Mathf.Lerp(h, target, 1f - IslandShape.Edge(edge, edge + rim, d));
             }
             case EarthworkKind.Crag:
             {
-                if (h <= 0f || d >= radius) return h;
-                float w = 1f - IslandShape.Edge(radius * 0.55f, radius, d);
+                float edge = Rim(p);
+                if (h <= 0f || d >= edge) return h;
+                float w = 1f - IslandShape.Edge(edge * 0.55f, edge, d);
                 return Mathf.Max(h, Mathf.Lerp(h, level, w));
             }
             default:

@@ -38,6 +38,15 @@ public sealed class IslandShape
 
     float P(int k) => Seeded.Plan(recipe.seed, k);
 
+    public bool FieldAt(Vector2 p, out int crop, out bool hedge)
+    {
+        crop = 0;
+        hedge = false;
+        foreach (var f in fields)
+            if (f.Plot(p, out crop, out hedge)) return true;
+        return false;
+    }
+
     public static float Edge(float from, float to, float x)
     {
         float t = Mathf.InverseLerp(from, to, x);
@@ -145,6 +154,11 @@ public sealed class IslandShape
             case Landform.Shelf:
                 h = peak * Edge(0f, 0.35f, u);
                 break;
+            case Landform.Rolling:
+                float swell = 0.5f + 0.5f * Fbm(q / (recipe.radius * 0.28f) + new Vector2(41f, 7f));
+                float knolls = 0.5f + 0.5f * Noise(q / (recipe.radius * 0.12f) + new Vector2(3f, 88f));
+                h = peak * Edge(0f, 0.22f, u) * (0.25f + 0.55f * swell * swell + 0.2f * knolls);
+                break;
             case Landform.Twins:
                 h = peak * Edge(0f, 1f, u) * (q.x < 0f ? 1f : 0.7f);
                 break;
@@ -170,12 +184,15 @@ public sealed class IslandShape
     public float Height(Vector2 p) => Height(p, out _, out _);
 
     public readonly List<Earthwork> works = new();
+    public readonly List<Way> ways = new();
+    public readonly List<FieldPatch> fields = new();
 
     public float Height(Vector2 p, out float inland, out bool lake)
     {
         float h = Natural(p, out inland, out lake);
-        if (works.Count == 0) return h;
+        if (works.Count == 0 && ways.Count == 0) return h;
         foreach (var w in works) h = w.Apply(p, h);
+        foreach (var w in ways) h = w.Apply(p, h);
         if (h >= LandFloor) lake = false;
         return h;
     }
@@ -224,8 +241,13 @@ public sealed class IslandShape
         float gz = Height(p + new Vector2(0f, step)) - Height(p - new Vector2(0f, step));
         float slope = Mathf.Sqrt(gx * gx + gz * gz) / (2f * step);
         if (slope > 0.9f) return IslandGround.Cliff;
+        foreach (var w in ways)
+            if (w.On(p)) return IslandGround.Road;
         float beach = BeachAt(p);
         if ((beach > 0.3f && h < 2.6f) || h < 0.9f) return IslandGround.Beach;
+        if (slope < FieldPatch.SteepestField)
+            foreach (var patch in fields)
+                if (patch.Holds(p)) return IslandGround.Field;
         float f = h / Mathf.Max(recipe.peak, 1f);
         return f < 0.35f ? IslandGround.Low : f < 0.7f ? IslandGround.Mid : IslandGround.High;
     }
