@@ -21,6 +21,8 @@ public class Hull : MonoBehaviour
     public float suctionLinear = 100f;
     public float suctionQuadratic = 200f;
     [Range(0.1f, 3f)] public float suctionFalloff = 2f;
+    [Tooltip("The eddies off the hull as it turns (B284): a face's motion square to it from the turning alone is pushed against as rho A eddy |v| v.")]
+    public float eddy = 0.5f;
 
     [Header("Slamming")]
     [Tooltip("How fast a face's wetted area must grow (as a speed over a step, m/s^2) for the water to stop it dead.")]
@@ -98,6 +100,7 @@ public class Hull : MonoBehaviour
         water.suctionLinear = suctionLinear;
         water.suctionQuadratic = suctionQuadratic;
         water.suctionFalloff = suctionFalloff;
+        water.eddy = eddy;
         water.slamAt = slamAt;
         water.slamPower = slamPower;
         water.slamMost = slamMost;

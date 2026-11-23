@@ -54,12 +54,13 @@ if (args.Length > 0 && args[0] == "leg")
     Console.WriteLine(QuickRun.Cross(legSeed, legOut, legCraft, legWorld).line);
     return 0;
 }
-var known = new[] { "trip", "calm", "swell", "way", "cross", "roll", "ship", "course", "oars", "weather", "limit", "today", "lean", "warns" };
-var asked = args.Length == 0 ? known.Where(k => k != "cross" && k != "roll" && k != "ship" && k != "course" && k != "oars" && k != "weather" && k != "limit" && k != "today" && k != "lean" && k != "warns").ToArray() : args;
+var known = new[] { "trip", "calm", "swell", "way", "cross", "roll", "ship", "course", "oars", "weather", "limit", "today", "lean", "warns", "seas", "old" };
+var asked = args.Length == 0 ? known.Where(k => k != "cross" && k != "roll" && k != "ship" && k != "course" && k != "oars" && k != "weather" && k != "limit" && k != "today" && k != "lean" && k != "warns" && k != "seas" && k != "old").ToArray() : args;
+QuickRun.OldWater = args.Contains("old");
 foreach (var a in asked)
     if (!known.Contains(a))
     {
-        Console.Error.WriteLine($"unknown scene {a}: trip, calm, swell, way, cross, roll, ship, course, oars, weather, limit, lean or warns (today: weather as before B280)");
+        Console.Error.WriteLine($"unknown scene {a}: trip, calm, swell, way, cross, roll, ship, course, oars, weather, limit, lean, warns or seas (today: weather as before B280; old: seas with the water as before B284)");
         return 2;
     }
 var jobs = new List<Func<string>>();
@@ -258,6 +259,21 @@ foreach (var a in asked)
                     float oo = off;
                     jobs.Add(() => QuickRun.ShipPortsInASea(BoatDesign.Ship, ss, oo, true, true));
                 }
+            break;
+        case "seas":
+            for (int b = 0; b < QuickRun.SeaBoats.Length; b++)
+            {
+                int bb = b;
+                jobs.Add(() => QuickRun.RollsInStillWater(bb).line);
+            }
+            for (int sea = 0; sea < 2; sea++)
+                for (int b = 0; b < QuickRun.SeaBoats.Length; b++)
+                    foreach (float off in new[] { 90f, 0f })
+                    {
+                        int ss = sea, bb = b;
+                        float oo = off;
+                        jobs.Add(() => QuickRun.Lies(bb, ss, oo).line);
+                    }
             break;
         case "way":
             for (int i = 0; i < QuickRun.Ways.Length; i++)

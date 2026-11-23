@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
 
-public static class QuickRun
+public static partial class QuickRun
 {
     public const int Seed = 1;
     public const double TourClock = 31.0;

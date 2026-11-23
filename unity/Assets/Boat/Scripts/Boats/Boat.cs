@@ -383,7 +383,7 @@ public class Boat : MonoBehaviour
         Body.isKinematic = false;
         Body.mass = design.mass;
         Body.linearDamping = design.LinearDamping;
-        Body.angularDamping = 0.05f;
+        Body.angularDamping = BoatDesign.TurnDamping;
         Body.interpolation = RigidbodyInterpolation.Interpolate;
         Body.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
         Body.ResetInertiaTensor();
