@@ -213,6 +213,7 @@ MonoBehaviour:
   referenceSpeed: 1
   dragMass: 0
   planingDrag: 0
+  speedWall: 0
 --- !u!114 &890251098915004
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -256,6 +257,13 @@ MonoBehaviour:
     motorPush: 0
     motorSpeed: 12
     planingDrag: 0
+    waterline: 0
+    speedWall: 0
+    sailLean: 0
+    ports: []
+    portArea: 0
+    portLeak: 1
+    portsShutThemselves: 1
     rudderArea: 0.25
     fins: []
     sailArea: 12
@@ -476,6 +484,7 @@ MonoBehaviour:
   referenceSpeed: 1
   dragMass: 0
   planingDrag: 0
+  speedWall: 0
 --- !u!114 &1373699223124004
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -519,6 +528,13 @@ MonoBehaviour:
     motorPush: 0
     motorSpeed: 12
     planingDrag: 0
+    waterline: 0
+    speedWall: 0
+    sailLean: 0
+    ports: []
+    portArea: 0
+    portLeak: 1
+    portsShutThemselves: 1
     rudderArea: 0.25
     fins: []
     sailArea: 12
@@ -787,6 +803,7 @@ MonoBehaviour:
   referenceSpeed: 1
   dragMass: 0
   planingDrag: 0
+  speedWall: 0
 --- !u!114 &1989762727126004
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -830,6 +847,13 @@ MonoBehaviour:
     motorPush: 0
     motorSpeed: 12
     planingDrag: 0
+    waterline: 0
+    speedWall: 0
+    sailLean: 0
+    ports: []
+    portArea: 0
+    portLeak: 1
+    portsShutThemselves: 1
     rudderArea: 0.25
     fins: []
     sailArea: 12
@@ -1183,6 +1207,7 @@ MonoBehaviour:
   referenceSpeed: 1
   dragMass: 0
   planingDrag: 0
+  speedWall: 0
 --- !u!114 &3293181329649004
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1226,6 +1251,13 @@ MonoBehaviour:
     motorPush: 0
     motorSpeed: 12
     planingDrag: 0
+    waterline: 0
+    speedWall: 0
+    sailLean: 0
+    ports: []
+    portArea: 0
+    portLeak: 1
+    portsShutThemselves: 1
     rudderArea: 0.25
     fins: []
     sailArea: 12
@@ -1620,6 +1652,7 @@ MonoBehaviour:
   referenceSpeed: 1
   dragMass: 0
   planingDrag: 0
+  speedWall: 0
 --- !u!114 &3847822938933004
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1657,36 +1690,67 @@ MonoBehaviour:
     strokeSpeed: 3.6
     strokePeriod: 2.2
     oarBlades:
-    - {x: -6.7735395, y: -3.15, z: -6.6}
-    - {x: 6.7735395, y: -3.15, z: -6.6}
-    - {x: -6.876961, y: -3.15, z: -5.3999996}
-    - {x: 6.876961, y: -3.15, z: -5.3999996}
-    - {x: -6.9549637, y: -3.15, z: -4.2}
-    - {x: 6.9549637, y: -3.15, z: -4.2}
-    - {x: -7.0097685, y: -3.15, z: -2.9999998}
-    - {x: 7.0097685, y: -3.15, z: -2.9999998}
-    - {x: -7.043459, y: -3.15, z: -1.7999997}
-    - {x: 7.043459, y: -3.15, z: -1.7999997}
-    - {x: -7.058367, y: -3.15, z: -0.59999967}
-    - {x: 7.058367, y: -3.15, z: -0.59999967}
-    - {x: -7.057231, y: -3.15, z: 0.6000004}
-    - {x: 7.057231, y: -3.15, z: 0.6000004}
-    - {x: -7.030704, y: -3.15, z: 1.8000004}
-    - {x: 7.030704, y: -3.15, z: 1.8000004}
-    - {x: -6.970375, y: -3.15, z: 3.0000005}
-    - {x: 6.970375, y: -3.15, z: 3.0000005}
-    - {x: -6.8718386, y: -3.15, z: 4.200001}
-    - {x: 6.8718386, y: -3.15, z: 4.200001}
-    - {x: -6.7310867, y: -3.15, z: 5.4000006}
-    - {x: 6.7310867, y: -3.15, z: 5.4000006}
-    - {x: -6.5437536, y: -3.15, z: 6.6000004}
-    - {x: 6.5437536, y: -3.15, z: 6.6000004}
+    - {x: -6.585981, y: -3.15, z: -6.6}
+    - {x: 6.585981, y: -3.15, z: -6.6}
+    - {x: -6.68301, y: -3.15, z: -5.3999996}
+    - {x: 6.68301, y: -3.15, z: -5.3999996}
+    - {x: -6.7563977, y: -3.15, z: -4.2}
+    - {x: 6.7563977, y: -3.15, z: -4.2}
+    - {x: -6.80799, y: -3.15, z: -2.9999998}
+    - {x: 6.80799, y: -3.15, z: -2.9999998}
+    - {x: -6.839635, y: -3.15, z: -1.7999997}
+    - {x: 6.839635, y: -3.15, z: -1.7999997}
+    - {x: -6.853535, y: -3.15, z: -0.59999967}
+    - {x: 6.853535, y: -3.15, z: -0.59999967}
+    - {x: -6.852385, y: -3.15, z: 0.6000004}
+    - {x: 6.852385, y: -3.15, z: 0.6000004}
+    - {x: -6.8267126, y: -3.15, z: 1.8000004}
+    - {x: 6.8267126, y: -3.15, z: 1.8000004}
+    - {x: -6.76805, y: -3.15, z: 3.0000005}
+    - {x: 6.76805, y: -3.15, z: 3.0000005}
+    - {x: -6.6720204, y: -3.15, z: 4.200001}
+    - {x: 6.6720204, y: -3.15, z: 4.200001}
+    - {x: -6.5346794, y: -3.15, z: 5.4000006}
+    - {x: 6.5346794, y: -3.15, z: 5.4000006}
+    - {x: -6.351733, y: -3.15, z: 6.6000004}
+    - {x: 6.351733, y: -3.15, z: 6.6000004}
     bladeArea: 0.2
     bladeHigh: 0.5
     placePower: 8000
     motorPush: 0
     motorSpeed: 12
     planingDrag: 0.00078321685
+    waterline: 25.700062
+    speedWall: 0.2
+    sailLean: 0.55
+    ports:
+    - {x: -3.2129257, y: -1.55, z: -6.6}
+    - {x: 3.2129257, y: -1.55, z: -6.6}
+    - {x: -3.3099546, y: -1.55, z: -5.3999996}
+    - {x: 3.3099546, y: -1.55, z: -5.3999996}
+    - {x: -3.3833425, y: -1.55, z: -4.2}
+    - {x: 3.3833425, y: -1.55, z: -4.2}
+    - {x: -3.4349346, y: -1.55, z: -2.9999998}
+    - {x: 3.4349346, y: -1.55, z: -2.9999998}
+    - {x: -3.46658, y: -1.55, z: -1.7999997}
+    - {x: 3.46658, y: -1.55, z: -1.7999997}
+    - {x: -3.48048, y: -1.55, z: -0.59999967}
+    - {x: 3.48048, y: -1.55, z: -0.59999967}
+    - {x: -3.4793298, y: -1.55, z: 0.6000004}
+    - {x: 3.4793298, y: -1.55, z: 0.6000004}
+    - {x: -3.4536576, y: -1.55, z: 1.8000004}
+    - {x: 3.4536576, y: -1.55, z: 1.8000004}
+    - {x: -3.3949952, y: -1.55, z: 3.0000005}
+    - {x: 3.3949952, y: -1.55, z: 3.0000005}
+    - {x: -3.2989652, y: -1.55, z: 4.200001}
+    - {x: 3.2989652, y: -1.55, z: 4.200001}
+    - {x: -3.161624, y: -1.55, z: 5.4000006}
+    - {x: 3.161624, y: -1.55, z: 5.4000006}
+    - {x: -2.9786782, y: -1.55, z: 6.6000004}
+    - {x: 2.9786782, y: -1.55, z: 6.6000004}
+    portArea: 0.075
+    portLeak: 1
+    portsShutThemselves: 1
     rudderArea: 2.4
     fins:
     - forward: -11
@@ -1742,7 +1806,7 @@ MonoBehaviour:
     mastForward: 0.75
     squareSail: 1
     levels: 1
-    mastStrength: 0
+    mastStrength: 1189400.5
     masts: 3
     mastSpread: 6
   hullMaterial: {fileID: 2100000, guid: 90b9893b687f2e24982286257135df70, type: 2}
@@ -2057,6 +2121,7 @@ MonoBehaviour:
   referenceSpeed: 1
   dragMass: 0
   planingDrag: 0
+  speedWall: 0
 --- !u!114 &4352341443141004
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2100,6 +2165,13 @@ MonoBehaviour:
     motorPush: 0
     motorSpeed: 12
     planingDrag: 0
+    waterline: 0
+    speedWall: 0
+    sailLean: 0
+    ports: []
+    portArea: 0
+    portLeak: 1
+    portsShutThemselves: 1
     rudderArea: 0.08
     fins: []
     sailArea: 2
@@ -2320,6 +2392,7 @@ MonoBehaviour:
   referenceSpeed: 1
   dragMass: 0
   planingDrag: 0
+  speedWall: 0
 --- !u!114 &4392692957860004
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2363,6 +2436,13 @@ MonoBehaviour:
     motorPush: 0
     motorSpeed: 12
     planingDrag: 0
+    waterline: 0
+    speedWall: 0
+    sailLean: 0
+    ports: []
+    portArea: 0
+    portLeak: 1
+    portsShutThemselves: 1
     rudderArea: 0.25
     fins: []
     sailArea: 12
@@ -2845,6 +2925,7 @@ MonoBehaviour:
   referenceSpeed: 1
   dragMass: 0
   planingDrag: 0
+  speedWall: 0
 --- !u!114 &5492204586071004
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2888,6 +2969,13 @@ MonoBehaviour:
     motorPush: 0
     motorSpeed: 12
     planingDrag: 0
+    waterline: 0
+    speedWall: 0
+    sailLean: 0
+    ports: []
+    portArea: 0
+    portLeak: 1
+    portsShutThemselves: 1
     rudderArea: 0.25
     fins: []
     sailArea: 12
@@ -3594,6 +3682,7 @@ MonoBehaviour:
   referenceSpeed: 1
   dragMass: 0
   planingDrag: 0
+  speedWall: 0
 --- !u!114 &7759542137165004
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3637,6 +3726,13 @@ MonoBehaviour:
     motorPush: 0
     motorSpeed: 12
     planingDrag: 0
+    waterline: 0
+    speedWall: 0
+    sailLean: 0
+    ports: []
+    portArea: 0
+    portLeak: 1
+    portsShutThemselves: 1
     rudderArea: 0
     fins: []
     sailArea: 0
@@ -3886,6 +3982,7 @@ MonoBehaviour:
   referenceSpeed: 1
   dragMass: 0
   planingDrag: 0
+  speedWall: 0
 --- !u!114 &8414092666250004
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3929,6 +4026,13 @@ MonoBehaviour:
     motorPush: 2600
     motorSpeed: 16
     planingDrag: 0.12
+    waterline: 0
+    speedWall: 0
+    sailLean: 0
+    ports: []
+    portArea: 0
+    portLeak: 1
+    portsShutThemselves: 1
     rudderArea: 0.08
     fins: []
     sailArea: 0
