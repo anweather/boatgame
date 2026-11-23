@@ -24,6 +24,7 @@
     <Compile Include="$(Game)Sea/FlatWorld.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/WorldShapes.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/PaceSettings.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sea/PaceRecord.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/WeatherKind.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/IslandPlan.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/HillPath.cs" Link="Game/%(Filename)%(Extension)" />

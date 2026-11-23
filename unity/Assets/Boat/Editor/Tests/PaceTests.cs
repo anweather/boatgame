@@ -77,14 +77,15 @@ public class PaceTests
     [Test]
     public void ASaveKeepsItsPace()
     {
-        var save = new SaveGame { world = 500.0, pace = new PaceSettings { dayMinutes = 10f, startHour = 7f, weatherPace = 2f, weatherStart = 1234.5, [Storms.StormDays] = 2f, [Storms.StormMinutes] = 5f, [Storms.SignMinutes] = 8f, [Storms.QuietDays] = 0.5f, [Storms.GreatShare] = 0.4f, [Storms.StormDial] = 0.5f, [Storms.SeasKm] = 30f, [Storms.SeasWideKm] = 8f, [Storms.SeasShare] = 0.6f, [Storms.SeasGreat] = 0.5f, [Storms.HomeKm] = 3f, [Storms.HomeFadeKm] = 2f, [Storms.HomeShare] = 0.25f } };
+        var pace = new PaceSettings { dayMinutes = 10f, startHour = 7f, weatherPace = 2f, weatherStart = 1234.5, [Storms.StormDays] = 2f, [Storms.StormMinutes] = 5f, [Storms.SignMinutes] = 8f, [Storms.QuietDays] = 0.5f, [Storms.GreatShare] = 0.4f, [Storms.StormDial] = 0.5f, [Storms.SeasKm] = 30f, [Storms.SeasWideKm] = 8f, [Storms.SeasShare] = 0.6f, [Storms.SeasGreat] = 0.5f, [Storms.HomeKm] = 3f, [Storms.HomeFadeKm] = 2f, [Storms.HomeShare] = 0.25f };
+        var save = new SaveGame { world = 500.0, pace = pace.Record, weather = pace.Kept() };
         var read = SaveGame.Parse(JsonUtility.ToJson(save), PauseMenu.Format, out string problem);
         Assert.IsNull(problem);
-        Assert.AreEqual(save.pace, read.pace);
-        Assert.IsTrue(read.pace.Given);
+        Assert.AreEqual(pace, PaceSettings.Of(read.pace, read.weather));
+        Assert.IsTrue(PaceSettings.Of(read.pace, read.weather).Given);
         var old = SaveGame.Parse("{\"version\":3,\"world\":500.0}", PauseMenu.Format, out problem);
         Assert.IsNull(problem);
-        Assert.IsFalse(old.pace.Given, "a save from before there was a pace has none, and the world's own is kept");
+        Assert.IsFalse(PaceSettings.Of(old.pace, old.weather).Given, "a save from before there was a pace has none, and the world's own is kept");
     }
 
     [Test]
@@ -97,7 +98,7 @@ public class PaceTests
         {
             Pace.Use(PaceSettings.Default);
             Assert.AreEqual(PaceSettings.NewWorldHour, Pace.Settings.HourAt(0.0, 0f), 1e-4f, "a new world begins at 7:00 (B106)");
-            Pace.Use(old.pace);
+            Pace.Use(PaceSettings.Of(old.pace, old.weather));
             Assert.AreEqual(10f, Pace.Settings.startHour, "the save's own start");
             Assert.AreEqual(20f, Pace.Settings.HourAt(old.world, 0f), 1e-3f, "500 s into a 10:00 world is 20:00, as when it was saved");
         }
@@ -109,8 +110,8 @@ public class PaceTests
     {
         var old = SaveGame.Parse("{\"version\":5,\"world\":500.0,\"pace\":{\"dayMinutes\":10.0,\"startHour\":7.0,\"weatherPace\":2.0,\"weatherStart\":1234.5}}", PauseMenu.Format, out string problem);
         Assert.IsNull(problem);
-        Assert.IsTrue(old.pace.Given);
-        Assert.IsFalse(old.pace.KindGiven(Storms.Weather));
+        Assert.IsTrue(PaceSettings.Of(old.pace, old.weather).Given);
+        Assert.IsFalse(PaceSettings.Of(old.pace, old.weather).KindGiven(Storms.Weather));
         var was = Pace.Settings;
         try
         {
@@ -118,7 +119,7 @@ public class PaceTests
             world[Storms.StormDays] = 2.5f;
             world[Storms.QuietDays] = 0.5f;
             Pace.Use(world);
-            Pace.Use(old.pace);
+            Pace.Use(PaceSettings.Of(old.pace, old.weather));
             Assert.AreEqual(10f, Pace.Settings.dayMinutes);
             Assert.AreEqual(2.5f, Pace.Settings[Storms.StormDays], "the world's own storms");
             Assert.AreEqual(0.5f, Pace.Settings[Storms.QuietDays]);
@@ -132,15 +133,15 @@ public class PaceTests
     {
         var old = SaveGame.Parse("{\"version\":6,\"world\":500.0,\"pace\":{\"dayMinutes\":10.0,\"startHour\":7.0,\"weatherPace\":2.0,\"weatherStart\":1234.5,\"stormDays\":2.0,\"stormMinutes\":5.0,\"signMinutes\":8.0,\"quietDays\":0.5}}", PauseMenu.Format, out string problem);
         Assert.IsNull(problem);
-        Assert.IsTrue(old.pace.KindGiven(Storms.Weather));
-        Assert.IsFalse(old.pace.KindGiven(WeatherKinds.Named("home-waters")));
+        Assert.IsTrue(PaceSettings.Of(old.pace, old.weather).KindGiven(Storms.Weather));
+        Assert.IsFalse(PaceSettings.Of(old.pace, old.weather).KindGiven(WeatherKinds.Named("home-waters")));
         var was = Pace.Settings;
         try
         {
             var world = PaceSettings.Default;
             world[Storms.HomeShare] = 0.5f;
             Pace.Use(world);
-            Pace.Use(old.pace);
+            Pace.Use(PaceSettings.Of(old.pace, old.weather));
             Assert.AreEqual(2f, Pace.Settings[Storms.StormDays], "the save's storms");
             Assert.AreEqual(0.5f, Pace.Settings[Storms.HomeShare], "the world's home waters");
             Assert.AreEqual(PaceSettings.Default[Storms.HomeKm], Pace.Settings[Storms.HomeKm]);

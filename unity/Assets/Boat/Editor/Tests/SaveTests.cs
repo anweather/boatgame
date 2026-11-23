@@ -123,7 +123,8 @@ public class SaveTests
         a.raftCloth = 1;
         a.loomSince = 42.5;
         a.loomWoven = 12;
-        a.pace = PaceSettings.Default;
+        a.pace = PaceSettings.Default.Record;
+        a.weather = PaceSettings.Default.Kept();
         return a;
     }
 

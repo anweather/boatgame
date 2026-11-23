@@ -105,22 +105,18 @@ public struct PaceSettings : Unity.Netcode.INetworkSerializeByMemcpy, System.IEq
 
     static string Number(float v) => v.ToString("R", Inv);
 
-    static readonly System.Text.RegularExpressions.Regex Pair = new("\"(\\w+)\"\\s*:\\s*(-?[0-9][0-9.eE+-]*)");
-
     public static PaceSettings FromJson(string text, PaceSettings start, out bool any, bool kindsOnly = false)
     {
         var p = start;
         any = false;
         var named = new HashSet<string>();
-        foreach (System.Text.RegularExpressions.Match m in Pair.Matches(text ?? ""))
+        foreach (var (name, v) in PaceRecord.Pairs(text))
         {
-            if (!double.TryParse(m.Groups[2].Value, NumberStyles.Float, Inv, out double v)) continue;
-            var s = kindsOnly ? WeatherKinds.ByName(m.Groups[1].Value) : null;
-            if (kindsOnly && s == null) continue;
-            if (p.Set(m.Groups[1].Value, v))
+            if (kindsOnly && WeatherKinds.ByName(name) == null) continue;
+            if (p.Set(name, v))
             {
                 any = true;
-                named.Add(m.Groups[1].Value);
+                named.Add(name);
             }
         }
         return p.WithDefaultsBesideNamed(named);
@@ -140,20 +136,7 @@ public struct PaceSettings : Unity.Netcode.INetworkSerializeByMemcpy, System.IEq
         return p;
     }
 
-    public static string Inside(string json, string key)
-    {
-        int at = json.IndexOf("\"" + key + "\"", System.StringComparison.Ordinal);
-        if (at < 0) return "";
-        int open = json.IndexOf('{', at);
-        if (open < 0) return "";
-        int depth = 0;
-        for (int i = open; i < json.Length; i++)
-        {
-            if (json[i] == '{') depth++;
-            else if (json[i] == '}' && --depth == 0) return json.Substring(open, i - open + 1);
-        }
-        return "";
-    }
+    public static string Inside(string json, string key) => PaceRecord.Inside(json, key);
 
     public bool Set(string name, double v)
     {
@@ -197,21 +180,23 @@ public struct PaceSettings : Unity.Netcode.INetworkSerializeByMemcpy, System.IEq
         return s != null ? s.name : "";
     }
 
-    [System.Serializable]
-    public struct Named
+    public PaceRecord Record => new() { dayMinutes = dayMinutes, startHour = startHour, weatherPace = weatherPace, weatherStart = weatherStart };
+
+    public static PaceSettings Of(PaceRecord r, List<PaceRecord.Named> kept)
     {
-        public string name;
-        public float value;
+        var p = new PaceSettings { dayMinutes = r.dayMinutes, startHour = r.startHour, weatherPace = r.weatherPace, weatherStart = r.weatherStart }.WithKept(kept);
+        if (p.KindGiven(Storms.Weather) && (kept == null || !kept.Exists(n => n.name == WorldShapes.RadiusKm.name))) p[WorldShapes.RadiusKm] = WorldShapes.EarthKm;
+        return p;
     }
 
-    public List<Named> Kept()
+    public List<PaceRecord.Named> Kept()
     {
-        var list = new List<Named>();
-        foreach (var s in WeatherKinds.Settings) list.Add(new Named { name = s.name, value = this[s] });
+        var list = new List<PaceRecord.Named>();
+        foreach (var s in WeatherKinds.Settings) list.Add(new PaceRecord.Named { name = s.name, value = this[s] });
         return list;
     }
 
-    public PaceSettings WithKept(List<Named> kept)
+    public PaceSettings WithKept(List<PaceRecord.Named> kept)
     {
         var p = this;
         if (kept == null) return p;
