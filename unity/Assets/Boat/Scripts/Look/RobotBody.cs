@@ -287,6 +287,7 @@ public class RobotBody : MonoBehaviour
         // The whole figure: its feet under its eyes, standing, crouched or hanging in the water.
         var facing = Quaternion.Euler(0f, yaw, 0f);
         transform.SetPositionAndRotation(eyes - Vector3.up * (EyeHeight - (swimming ? 0f : crouch)) - facing * new Vector3(0f, 0f, back), facing);
+        if (Rest.Seated(resting)) KeepOnDeck();
         swims = swimming && !headFirst.HasValue;
         if (headFirst.HasValue)
         {
@@ -399,6 +400,14 @@ public class RobotBody : MonoBehaviour
     }
 
     public Boat Deck { get; set; }
+
+    void KeepOnDeck()
+    {
+        if (Deck == null) return;
+        var p = Deck.transform.InverseTransformPoint(transform.position);
+        float floor = Sailor.Floor(Deck.design);
+        if (p.y < floor) transform.position = Deck.transform.TransformPoint(new Vector3(p.x, floor, p.z));
+    }
 
     public const float FootOverSole = 0.11f, HeadRound = 0.12f, ChestRound = 0.14f, ShoulderRound = 0.08f, ElbowRound = 0.05f, ShinRound = 0.06f;
 
