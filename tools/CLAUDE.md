@@ -254,6 +254,9 @@ shows what changed.
   7% under it; the nightly judges its round against the lines too, not against the night before, so a slow slide of
   5% a night fails on the second night (`lib/benchlines.mjs`, `benchlines.test.mjs`). The lines move only by the
   curator's commit; a builder says what moved and why.
+  A view with a kept line and no row in the table fails (NOT measured; with `-bench-views` only those asked are
+  expected), as does a game that did not end cleanly; the nightly names each view not measured and never calls a
+  failed bench "held to its lines" (T59).
 - **What costs the main thread:** every Update, LateUpdate, FixedUpdate and
   OnGUI of ours opens with `using var cost = Cost.Of("Class.Method");`
   (`Scripts/Play/Cost.cs`); the benchmark writes each view's costs beside its
@@ -339,7 +342,11 @@ hour and the weather, puts the camera there (or the player, flown), waits for th
 made and at least 90 frames and 2 s, saves the game's own frame (`ScreenCapture` into a texture, never the screen: a
 firewall prompt over a new `Boat.exe` dims the screen, not the frame) as `<view>.png`, and quits; `views.txt` beside
 them says where each was taken from and how long it took. `--editor` runs the same code in the open Editor's Play mode
-(`ViewTaker.Run`), its Game view cut to 16:9 and scaled to 1280x720. Takes the graphics lock.
+(`ViewTaker.Run`), its Game view cut to 16:9 and scaled to 1280x720. Takes the graphics lock. A take from the build asks for
+the menu's default detail (`-detail 1`) and sets the machine's kept `pace.json` aside while it runs, so neither the menu nor a kept pace
+changes the pictures (T59; the Editor's take still uses the Editor's detail). A view counts as taken only with every
+picture `pictures.json` lists for it, and not when `views.txt` says it was taken before all was made: the tool names
+the others and exits 1.
 
 - **A views file** is the golden views' (`tools/golden-views.txt`'s columns: `name hour place yaw pitch fov weather
   with near`). Places: `sea:<out>,<up>[,<side>]` (from the dock's head; `<up>` below 0 is under the sea), `dock`,
@@ -383,7 +390,7 @@ them all (T52, above; `--editor`: the open Editor's Play mode, by the same code;
 `compare [folder]` sets each beside `docs/golden/<view>.jpg` by region (the sky, the horizon's band, the sea or
 ground below, the near thing) as a perceptual difference (CIE76 delta E in Lab on a picture 320 wide,
 `tools/golden.py`, Pillow alone with no numpy, so the Mac's python3 runs it, T48): a region moves past a mean of 3.5 or a 95th percentile of 14 (times the view's `loose`); each
-view's approved, taken and heat map side by side in `<folder>/compare/`; it exits 1 when any moved (a view with no
+view's approved, taken and heat map side by side in `<folder>/compare/`; it exits 1 when any moved (a view in the views file with no picture taken is `NOT TAKEN` and fails, and `take` names it and exits 1, T59; a view with no
 approved picture is `NOT APPROVED`: it compares nothing and fails nothing, and the nightly's line says how many, T55); `--golden
 <folder>` compares two takes. `sheet [folder] <out.jpg>` lays a take out for the user. `approve <view|all>
 [folder]` copies the taken one into `docs/golden/`: **only after the user has seen and approved it** (a builder

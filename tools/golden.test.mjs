@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { horizonShare, judged, nearBox, limits, looseOf, tampered } from './golden.mjs';
+import { horizonShare, judged, nearBox, limits, looseOf, tampered, untaken, sayResult } from './golden.mjs';
 
 test('the golden views: where the horizon falls, the regions judged, the places and ways read', () => {
   assert.equal(horizonShare(0, 60), 0.5);
@@ -24,4 +24,12 @@ test("a view's own looseness read from its weather", () => {
   assert.equal(looseOf('wind=4,loose=1.6'), 1.6);
   assert.equal(looseOf('-'), 1);
   assert.equal(judged({ name: 'a', regions: { below: { mean: 1, p95: limits.p95 * 1.5 } } }, 1.6).pass, true);
+});
+
+test('a view in the views file with no picture taken fails the compare, named, approved or not (T59)', () => {
+  const missing = untaken([{ name: 'dock-noon' }, { name: 'hill-dusk' }], (n) => n === 'dock-noon');
+  assert.deepEqual(missing, [{ name: 'hill-dusk', missing: 'taken' }]);
+  const r = judged(missing[0]);
+  assert.equal(r.pass, false);
+  assert.match(sayResult(r), /^NOT TAKEN hill-dusk/);
 });

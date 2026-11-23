@@ -21,14 +21,21 @@ export function readLines(text) {
 
 export const loadLines = (file) => (existsSync(file) ? readLines(readFileSync(file, 'utf8')) : null);
 
-export function judgeLines(now, lines, share = Share) {
+export function expectedViews(lines, args = []) {
+  const i = args.indexOf('-bench-views');
+  const only = i >= 0 && args[i + 1] ? args[i + 1].split(',').map((v) => v.trim()).filter(Boolean) : null;
+  return Object.keys(lines.views).filter((v) => !only || only.includes(v));
+}
+
+export function judgeLines(now, lines, share = Share, expected = Object.keys(lines.views)) {
   const rows = Object.entries(now).filter(([v]) => lines.views[v] !== undefined).map(([view, fps]) => {
     const line = lines.views[view];
     const under = 1 - fps / line;
     return { view, fps, line, under, pass: fps >= line * (1 - share) };
   });
   const unlined = Object.keys(now).filter((v) => lines.views[v] === undefined);
-  return { rows, unlined, failed: rows.filter((r) => !r.pass) };
+  const missing = expected.filter((v) => now[v] === undefined);
+  return { rows, unlined, missing, failed: rows.filter((r) => !r.pass) };
 }
 
 export const sayLine = (r) => `${r.pass ? 'PASS' : 'FAIL'} ${r.view}: ${r.fps.toFixed(0)} fps against its line ${r.line.toFixed(0)} (${r.under > 0 ? `${(r.under * 100).toFixed(1)}% under` : `${(-r.under * 100).toFixed(1)}% over`}; fails over ${(Share * 100).toFixed(0)}% under)`;

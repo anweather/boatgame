@@ -56,6 +56,7 @@ export function nightData({ out, before, night, tip, steps, minutes, lines = nul
     stops,
     net,
     bench, lastBench, lines: lines?.views ?? null, drops: lines ? lineDrops(bench, lines) : benchDrops(bench, lastBench),
+    unmeasured: lines && steps.bench ? Object.keys(lines.views).filter((v) => bench[v] === undefined) : [],
     errors: errorLogs,
     steps: Object.fromEntries(Object.entries(steps).map(([k, v]) => [k, { code: v.code, minutes: Math.round(v.minutes * 10) / 10 }])),
   };
@@ -68,10 +69,12 @@ export function failures(n) {
   for (const v of n.golden.filter((x) => !x.pass)) f.push(`golden view ${v.name} moved${v.moved ? ` (${v.moved.join(', ')})` : v.missing ? ` (no ${v.missing} picture)` : ''}`);
   for (const [m, code] of Object.entries(n.net)) if (code !== 0) f.push(`two players, ${m}: did not agree`);
   for (const d of n.drops) f.push(`frame rate ${d.view}: ${d.fps.toFixed(0)} fps against ${d.before.toFixed(0)} ${d.against ?? 'last night'}`);
+  for (const v of n.unmeasured ?? []) f.push(`frame rate ${v}: NOT measured`);
+  const benchSaid = n.drops.length > 0 || (n.unmeasured ?? []).length > 0;
   for (const s of n.stops.filter((x) => x.error)) f.push(`playthrough stop ${s.name}: ${s.error}`);
   const errs = n.errors.reduce((a, e) => a + e.found.length, 0);
   if (errs) f.push(`${errs} errors of ours in the logs`);
-  for (const [k, s] of Object.entries(n.steps)) if (s.code !== 0 && !['guards', 'golden', ...(n.lines ? ['bench'] : [])].includes(k) && !k.startsWith('net-')) f.push(`step ${k} ended ${s.code}`);
+  for (const [k, s] of Object.entries(n.steps)) if (s.code !== 0 && !['guards', 'golden', ...(n.lines && benchSaid ? ['bench'] : [])].includes(k) && !k.startsWith('net-')) f.push(`step ${k} ended ${s.code}`);
   return f;
 }
 
@@ -86,7 +89,7 @@ export function goldenHeadline(golden) {
 export function summaryLine(n, out) {
   const f = failures(n);
   const failedGuards = n.guards.filter((g) => !g.pass).map((g) => g.name);
-  return `- ${n.night} at ${n.tip.slice(0, 7)}, ${n.minutes} min: ${f.length ? `${f.length} failures` : 'all passed'}; guards ${n.guards.length - failedGuards.length}/${n.guards.length}${failedGuards.length ? ` (failed: ${failedGuards.join(', ')})` : ''}; ${goldenHeadline(n.golden)}; two players ${Object.values(n.net).every((c) => c === 0) ? 'agree' : 'NOT agreeing'}; frame rate ${n.drops.length ? `down in ${n.drops.map((d) => d.view).join(', ')}` : n.lines ? 'held to its lines' : 'held against last night (no kept lines)'}; ${path.join(out, 'index.html')}`;
+  return `- ${n.night} at ${n.tip.slice(0, 7)}, ${n.minutes} min: ${f.length ? `${f.length} failures` : 'all passed'}; guards ${n.guards.length - failedGuards.length}/${n.guards.length}${failedGuards.length ? ` (failed: ${failedGuards.join(', ')})` : ''}; ${goldenHeadline(n.golden)}; two players ${Object.values(n.net).every((c) => c === 0) ? 'agree' : 'NOT agreeing'}; frame rate ${n.drops.length ? `down in ${n.drops.map((d) => d.view).join(', ')}` : (n.unmeasured ?? []).length ? `NOT measured in ${n.unmeasured.length} views` : n.steps.bench && n.steps.bench.code !== 0 ? 'NOT held: the bench failed' : n.lines ? 'held to its lines' : 'held against last night (no kept lines)'}; ${path.join(out, 'index.html')}`;
 }
 
 function video(src) {

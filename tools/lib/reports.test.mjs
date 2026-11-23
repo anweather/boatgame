@@ -37,7 +37,7 @@ test('the thirty-second run: two players, the rudder hard over, the blade drawn 
     'host sees 2 players, client sees 2',
     "the host's rudder with the joiner at the tiller: 35 degrees (35 is hard over)",
     "the raft's blade as drawn (+ trailing edge to starboard): the host's 35.0 deg at rudder 35, the joiner's copy 35.0 deg at rudder 35 (B36)",
-    'the two copies at 23 moments: boats at most 0.54 m (Log raft at 18.7 s), headings 2.7 degrees (Log raft at 11.6 s), rudders 0 degrees, players 0.09 m (player 0 at 9.6 s), the hour 0.000 h; agree (limits 2 m, 10 and 10 degrees, 0.05 h)',
+    "the two copies at 23 moments, 46 boat and 41 player comparisons (31 of the players moving steadily, held within 0.25 s of the host's way): boats at most 0.54 m (Log raft at 18.7 s), headings 2.7 degrees (Log raft at 11.6 s), rudders 0 degrees, players 0.09 m (player 0 at 9.6 s), the hour 0.000 h; agree (limits 2 m, 10 and 10 degrees, 0.05 h)",
   ]);
   assert.equal(reports.compare(host, client).ok, true);
 });
@@ -70,6 +70,34 @@ test('a player who leaps (a skip) is left out at the leap, but a copy that is me
   assert.equal(r.worst.player.what, 'player 1');
   assert.ok(r.worst.player.v > 2.5, `${r.worst.player.v}`);
   assert.ok(r.worst.boat.v < 1);
+});
+
+const twin = (clock, boat, players) => `clock=${clock.toFixed(2)} hour=7.000${boat ? ` | ${boat} at (0.00,0.20,0.00) water=0.10 heading=0 rudder=0 roll=0.0 blade=0.0` : ''}${players.map(([id, x, me]) => ` | player ${id}${me ? ' (me)' : ''} at (${x.toFixed(2)},1.60,0.00) on Log raft`).join('')}`;
+
+test('two copies that share no boat or no player do not agree; what was compared is counted (T59)', () => {
+  const host = [5, 6, 7, 8, 9].map((c) => twin(c, 'Log raft', [[0, 1, true]])).join('\n');
+  const alone = [5.5, 6.5, 7.5, 8.5].map((c) => twin(c, 'Log raft', [[1, 50, true]])).join('\n');
+  const a = reports.agree(host, alone);
+  assert.equal(a.ok, false);
+  assert.match(a.lines[0], /0 player comparisons.*NOT compared: no player in both copies/);
+  const otherRaft = [5.5, 6.5, 7.5, 8.5].map((c) => twin(c, 'Log raft 2', [[0, 1, false]])).join('\n');
+  const b = reports.agree(host, otherRaft);
+  assert.equal(b.ok, false);
+  assert.match(b.lines[0], /0 boat and [1-9]\d* player comparisons.*NOT compared: no boat in both copies/);
+});
+
+test('a walker whose copy trails 5 m behind along the way the host had it, for 10 s, fails; one that steps aboard between two reports does not (T59)', () => {
+  const walk = (c) => 6 * c;
+  const host = Array.from({ length: 16 }, (_, k) => 5 + k).map((c) => twin(c, 'Log raft', [[0, 1, true], [1, walk(c), false]])).join('\n');
+  const trailing = Array.from({ length: 10 }, (_, k) => 7.5 + k).map((c) => twin(c, 'Log raft', [[0, 1, false], [1, walk(c) - 5, true]])).join('\n');
+  const r = reports.agree(host, trailing);
+  assert.equal(r.ok, false, r.lines[0]);
+  assert.ok(r.worst.player.v > 3, `${r.worst.player.v}`);
+  const step = (c) => (c < 9.6 ? 0 : 7);
+  const boarding = Array.from({ length: 10 }, (_, k) => 5 + k).map((c) => twin(c, 'Log raft', [[0, 1, true], [1, step(c), false]])).join('\n');
+  const joiner = [6.5, 7.5, 8.5, 9.3, 9.8, 10.5, 11.5].map((c) => twin(c, 'Log raft', [[0, 1, false], [1, c < 9.5 ? 0 : 7, true]])).join('\n');
+  const b = reports.agree(boarding, joiner);
+  assert.equal(b.ok, true, b.lines[0]);
 });
 
 test('no report from one side says which', () => {

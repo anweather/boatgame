@@ -9100,3 +9100,36 @@ entry is in `docs/backlog/README.md`.
   question in T54 still stands). The rules have not been run on a fresh take from the build.
 - For the user: is a night sea brighter than the sky just over it wrong (the rules now say so, limit 4 of 255)? Is the
   near-black sea under the dawn's glow in grey weather wrong?
+
+## T59 A crashed or short run fails, and two players who shared nothing do not agree (2026-11-22, Done, by the PC's second clone)
+- Did: **the golden views** fail a view in the views file with no picture taken (`NOT TAKEN`), and `take` names the
+  views not taken and exits 1. **The pictures** (`views.mjs`): a view is taken only with every picture
+  `pictures.json` lists for it (one of three rocking pictures, or a `--keep` leftover, no longer counts), and not when
+  `views.txt` says "NOT all made"; the horizon guards share the same list (T58). **A take** from the build asks for
+  the menu's default detail (`-detail 1`) and sets the kept `pace.json` aside while the game runs, putting it back
+  after, crash or not. **The frame rate**: a view with a kept line and no row in the table fails, NOT measured (with
+  `-bench-views` only the views asked); a game that did not end cleanly fails the bench; the nightly names each view
+  not measured and says "NOT held: the bench failed" for a crashed bench, never "held to its lines". **Two players**:
+  the copies fail when they share no boat or no player, and the line counts the boat and player comparisons; a
+  player the host had moving steadily (its speed within 1.5 m/s of the reports before and after) is held to where
+  the host had it within 0.25 s of the same clock, not anywhere along the host's second between reports; a step
+  (boarding, a skip) still takes the span. **The shader-global lint** follows `SetGlobalTextureAfterPass`'s second
+  argument, a choice of two ids (`i == 0 ? A : B`), an array of ids and a helper that forwards its id, and fails a
+  write it cannot name; `node tools/lint.mjs --globals` prints every global and its writer.
+- The 0.25 s, and why: the kept runs' players read, with no lag allowed, net30 0.53 m, nettie 0.10, netsave 0.06; with
+  0.1 s 0.23, 0.07, 0.05; with 0.25 s 0.09, 0.09, 0.06 (the two copies' clocks and snapshots differ by up to about
+  0.2 s); netwarp still fails at 2.69 m. A walker at 6 m/s trailing 5 m is 0.83 s behind: it reads 3.5 m and fails.
+- Proved (tool tests, 154 pass): a bench table missing a view fails (`benchlines.test.mjs`); a golden take missing a
+  view fails (`golden.test.mjs`); two reports with no boat in common, and with no player in common, fail; a player
+  trailing 5 m for 10 s fails and a boarding step between two reports passes (`reports.test.mjs`); a crashed bench
+  is NOT measured in the nightly (`nightly.test.mjs`); one of three rocking pictures is not a view taken, and the
+  pace is set aside and put back (`views.test.mjs`); the five writes found (`globals.test.mjs`). The lint's list
+  (`--globals`): 149 globals; newly found `_CloudsTex`, `_CloudRaysTex` (CloudFeature, after the pass), `_SeaStreakA`,
+  `_SeaStreakB` (Sea), `_SeaSmall0` to `2` (SmallWaves), and 37 that Sky writes through its SetF, SetV and SetT;
+  the one more shared global found is `_CloudStepScale` (CloudFeature and Sky), already in the known list. Lint
+  passes.
+- Layers: tools only; the tools' tests; lint. Not run: a bench, a take or two players on a build (no build here).
+- Not proved: the Editor's take (`--editor`) still uses the Editor's own detail; third person is not set by a take
+  (not in the spec). `unity/Assets/Boat/Scripts/Net/CLAUDE.md` may still describe the old player comparison (not
+  changed: nothing under unity/Assets in this task).
+- For the user: none.

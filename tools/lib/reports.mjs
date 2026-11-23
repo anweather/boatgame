@@ -102,7 +102,30 @@ function jumpsAt(rows, clock) {
   return false;
 }
 
-export const Agree = { metres: 2, degrees: 10, rudder: 10, hours: 0.05 };
+export const Agree = { metres: 2, degrees: 10, rudder: 10, hours: 0.05, lag: 0.25, steady: 1.5 };
+
+function playerAt(rows, id, clock) {
+  for (let i = 0; i + 1 < rows.length; i++) {
+    const a = rows[i], b = rows[i + 1], pa = a.players[id], pb = b.players[id];
+    if (pa && pb && a.clock <= clock && clock <= b.clock && b.clock > a.clock) {
+      const t = (clock - a.clock) / (b.clock - a.clock);
+      return pa.map((x, k) => x + (pb[k] - x) * t);
+    }
+  }
+  return null;
+}
+
+function velocity(a, b, id) {
+  const pa = a?.players[id], pb = b?.players[id];
+  if (!pa || !pb || b.clock <= a.clock) return null;
+  return [(pb[0] - pa[0]) / (b.clock - a.clock), (pb[2] - pa[2]) / (b.clock - a.clock)];
+}
+
+export function steadyAt(host, i, id, change = Agree.steady) {
+  const v = velocity(host[i], host[i + 1], id), before = velocity(host[i - 1], host[i], id), after = velocity(host[i + 1], host[i + 2], id);
+  if (!v || !before || !after) return false;
+  return Math.hypot(v[0] - before[0], v[1] - before[1]) <= change && Math.hypot(v[0] - after[0], v[1] - after[1]) <= change;
+}
 
 export function twinRows(text) {
   const out = [];
@@ -133,6 +156,7 @@ export function agree(hostText, clientText, limits = Agree) {
   const worst = { boat: { v: 0 }, heading: { v: 0 }, rudder: { v: 0 }, player: { v: 0 }, hour: { v: 0 } };
   const note = (k, v, what, clock) => { if (v > worst[k].v) worst[k] = { v, what, clock }; };
   let n = 0;
+  const shared = { boats: 0, players: 0, steady: 0 };
   const leapt = (rows, k, pick) => [k - 1, k + 1].some((j) => {
     const o = rows[j], a = o && pick(o), b = pick(rows[k]);
     return a && b && flatApart(a, b) / Math.max(Math.abs(o.clock - rows[k].clock), 1e-3) > JumpSpeed;
@@ -149,6 +173,7 @@ export function agree(hostText, clientText, limits = Agree) {
       if (!was || !then) continue;
       if (flatApart(was.at, then.at) / Math.max(h.b.clock - h.a.clock, 1e-3) > JumpSpeed) continue;
       const at = was.at.map((x, i) => x + (then.at[i] - x) * h.t);
+      shared.boats++;
       note('boat', flatApart(at, mine.at), name, c.clock);
       note('heading', Math.abs(turnOf(was.heading + turnOf(was.heading, then.heading) * h.t, mine.heading)), name, c.clock);
       note('rudder', Math.max(0, Math.min(was.rudder, then.rudder) - mine.rudder, mine.rudder - Math.max(was.rudder, then.rudder)), name, c.clock);
@@ -157,7 +182,14 @@ export function agree(hostText, clientText, limits = Agree) {
       const was = h.a.players[id], then = h.b.players[id];
       if (!was || !then || h.a.clock <= arrived[id]) continue;
       if (flatApart(was, then) / Math.max(h.b.clock - h.a.clock, 1e-3) > JumpSpeed || leapt(client, k, (r) => r.players[id])) continue;
-      note('player', offPath(mine, was, then), `player ${id}`, c.clock);
+      shared.players++;
+      const i = host.indexOf(h.a);
+      if (steadyAt(host, i, id, limits.steady ?? Agree.steady)) {
+        shared.steady++;
+        const lag = limits.lag ?? Agree.lag;
+        const early = playerAt(host, id, c.clock - lag) ?? was, late = playerAt(host, id, c.clock + lag) ?? then;
+        note('player', offPath(mine, early, late), `player ${id}`, c.clock);
+      } else note('player', offPath(mine, was, then), `player ${id}`, c.clock);
     }
     if (!Number.isNaN(c.hour) && !Number.isNaN(h.a.hour)) note('hour', Math.min(Math.abs(turnOf(h.a.hour * 15, c.hour * 15)), Math.abs(turnOf(h.b.hour * 15, c.hour * 15)), Math.abs(turnOf(h.a.hour * 15, c.hour * 15)) + Math.abs(turnOf(c.hour * 15, h.b.hour * 15)) - Math.abs(turnOf(h.a.hour * 15, h.b.hour * 15)) < 1e-3 ? 0 : Infinity) / 15, 'the hour', c.clock);
   }
@@ -165,10 +197,11 @@ export function agree(hostText, clientText, limits = Agree) {
     ['boat', limits.metres, 'm'], ['heading', limits.degrees, 'degrees'], ['rudder', limits.rudder, 'degrees'], ['player', limits.metres, 'm'], ['hour', limits.hours, 'h'],
   ].filter(([k, lim]) => worst[k].v > lim);
   const say = (k, unit, d) => `${f(worst[k].v, d)} ${unit}${worst[k].what ? ` (${worst[k].what} at ${f(worst[k].clock, 1)} s)` : ''}`;
-  const ok = n > 0 && over.length === 0;
+  const none = [shared.boats ? null : 'no boat', shared.players ? null : 'no player'].filter(Boolean);
+  const ok = n > 0 && over.length === 0 && none.length === 0;
   return {
-    ok, n, worst,
-    lines: [`the two copies at ${n} moments: boats at most ${say('boat', 'm', 2)}, headings ${say('heading', 'degrees', 1)}, rudders ${say('rudder', 'degrees', 0)}, players ${say('player', 'm', 2)}, the hour ${say('hour', 'h', 3)}; ${ok ? 'agree' : n === 0 ? 'NOT compared: no moment in both' : `NOT agreeing: ${over.map(([k, lim, unit]) => `${k} over ${lim} ${unit}`).join(', ')}`} (limits ${limits.metres} m, ${limits.degrees} and ${limits.rudder} degrees, ${limits.hours} h)`],
+    ok, n, worst, shared,
+    lines: [`the two copies at ${n} moments, ${shared.boats} boat and ${shared.players} player comparisons (${shared.steady} of the players moving steadily, held within ${limits.lag ?? Agree.lag} s of the host's way): boats at most ${say('boat', 'm', 2)}, headings ${say('heading', 'degrees', 1)}, rudders ${say('rudder', 'degrees', 0)}, players ${say('player', 'm', 2)}, the hour ${say('hour', 'h', 3)}; ${ok ? 'agree' : n === 0 ? 'NOT compared: no moment in both' : none.length ? `NOT compared: ${none.join(' and ')} in both copies` : `NOT agreeing: ${over.map(([k, lim, unit]) => `${k} over ${lim} ${unit}`).join(', ')}`} (limits ${limits.metres} m, ${limits.degrees} and ${limits.rudder} degrees, ${limits.hours} h)`],
   };
 }
 

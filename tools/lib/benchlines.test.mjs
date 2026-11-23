@@ -25,3 +25,12 @@ test('a slow slide fails against the line though each night is within 7% of the 
 test('the lines are the median of three runs', () => {
   assert.deepEqual(linesFrom([{ a: 100, b: 10 }, { a: 120, b: 30 }, { a: 90, b: 20 }]), { a: 100, b: 20 });
 });
+
+test('a view with a kept line and no row in the table is not measured and fails; with -bench-views only those asked are expected (T59)', async () => {
+  const { expectedViews } = await import('./benchlines.mjs');
+  const r = judgeLines({ 'aboard-fair': 236 }, kept);
+  assert.deepEqual(r.missing, ['fair-sea']);
+  assert.deepEqual(expectedViews(kept, ['-bench-views', 'aboard-fair']), ['aboard-fair']);
+  assert.deepEqual(judgeLines({ 'aboard-fair': 236 }, kept, undefined, expectedViews(kept, ['-bench-views', 'aboard-fair'])).missing, []);
+  assert.deepEqual(expectedViews(kept, []), ['aboard-fair', 'fair-sea']);
+});

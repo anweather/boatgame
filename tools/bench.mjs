@@ -7,7 +7,7 @@ import { columns } from './lib/frames.mjs';
 import { take } from './lib/lock.mjs';
 import { waitForEditors } from './lib/beside.mjs';
 import { benchRows } from './lib/nightly.mjs';
-import { judgeLines, linesFile, linesFrom, loadLines, sayLine } from './lib/benchlines.mjs';
+import { expectedViews, judgeLines, linesFile, linesFrom, loadLines, sayLine } from './lib/benchlines.mjs';
 
 const usage = `node tools/bench.mjs [width height] [out.csv] [more arguments for the game]     (default 2560 1440)
   e.g. node tools/bench.mjs 2560 1440 "" -bench-views fair-sea,island -bench-seconds 20
@@ -33,8 +33,9 @@ await take('bench.mjs');
 await waitForEditors();
 rmSync(out, { force: true });
 rmSync(drew, { force: true });
-await runGame(['-screen-width', w, '-screen-height', h, '-screen-fullscreen', '0', '-bench', out, '-logFile', path.join(root, 'unity', 'Builds', 'bench.log'), ...more]);
+const code = await runGame(['-screen-width', w, '-screen-height', h, '-screen-fullscreen', '0', '-bench', out, '-logFile', path.join(root, 'unity', 'Builds', 'bench.log'), ...more]);
 if (!existsSync(out)) { console.log(`no table: the game wrote nothing to ${out} (see unity/Builds/bench.log)`); process.exit(1); }
+if (code !== 0) console.log(`the game ended with ${code} (see unity/Builds/bench.log)`);
 for (const l of columns(readFileSync(out, 'utf8'))) console.log(l);
 if (existsSync(drew)) {
   console.log('\nthe weather each view drew:');
@@ -44,9 +45,11 @@ const lines = loadLines(linesFile(root));
 if (!lines) console.log('\nno kept lines (tools/bench-lines.txt): nothing judged');
 else if (lines.size !== `${w}x${h}`) console.log(`\nthe kept lines are at ${lines.size}, this run at ${w}x${h}: nothing judged`);
 else {
-  const j = judgeLines(benchRows(readFileSync(out, 'utf8')), lines);
+  const j = judgeLines(benchRows(readFileSync(out, 'utf8')), lines, undefined, expectedViews(lines, more));
   console.log('\nagainst the kept lines (tools/bench-lines.txt):');
   for (const r of j.rows) console.log(`  ${sayLine(r)}`);
   if (j.unlined.length) console.log(`  no line yet: ${j.unlined.join(', ')}`);
-  if (j.failed.length) { console.log(`frame rate: ${j.failed.length} view(s) more than 7% under their line`); process.exit(1); }
+  for (const v of j.missing) console.log(`  FAIL ${v}: NOT measured (a line kept and no row in the table)`);
+  if (j.failed.length || j.missing.length) { console.log(`frame rate: ${j.failed.length} view(s) more than 7% under their line, ${j.missing.length} not measured`); process.exit(1); }
 }
+if (code !== 0) process.exit(1);

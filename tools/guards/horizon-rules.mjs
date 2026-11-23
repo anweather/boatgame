@@ -4,7 +4,9 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { root, here } from '../lib/machine.mjs';
-import { takeViews, viewNames } from '../views.mjs';
+import { takeViews, viewNames, missingViews } from '../views.mjs';
+
+export { missingViews };
 
 const own = path.dirname(fileURLToPath(import.meta.url));
 export const viewsFile = path.join(root, 'tools', 'horizon-views.txt');
@@ -119,18 +121,6 @@ export function withoutPictures(pictures) {
     if (p.without) out.push({ ...p, name: `${p.name}-without`, file: p.without, without: null, outline: null, with: '-' });
   }
   return out;
-}
-
-export function missingViews(asked, pictures, said, exists) {
-  const missing = [];
-  for (const view of asked) {
-    const of = pictures.filter((p) => p.view === view);
-    if (!of.length) { missing.push({ view, why: 'no picture in pictures.json' }); continue; }
-    const gone = of.flatMap((p) => [p.file, p.without, p.outline]).filter((f) => f && !exists(f));
-    if (gone.length) missing.push({ view, why: `no ${gone.join(', ')}` });
-  }
-  for (const m of (said ?? '').matchAll(/^(\S+): eye [^\n]*NOT all made/gm)) if (asked.includes(m[1])) missing.push({ view: m[1], why: 'taken before the far shapes or islands were all made (views.txt)' });
-  return missing;
 }
 
 export function measureFolder(folder, { asked = null } = {}) {

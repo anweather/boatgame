@@ -6,7 +6,7 @@ import path from 'node:path';
 import * as editor from './lib/editor.mjs';
 import { root, here } from './lib/machine.mjs';
 import { readViews } from './lib/views.mjs';
-import { takeViews } from './views.mjs';
+import { takeViews, notTaken } from './views.mjs';
 
 const usage = `node tools/golden.mjs take [folder] [--editor] [--only a,b] [--tamper fog|palm]
     takes every view (default folder unity/Builds/golden/take), small JPEGs, from the build (node tools/build.mjs first;
@@ -77,27 +77,35 @@ async function takeAll(out, only, tamper, inEditor) {
   const r = await takeViews(file, out, { editor: inEditor, only, keep: !!only, before: tamper === 'palm' ? palmMoved : null });
   process.stdout.write(r.said);
   if (tamper) console.log(`tampered: ${tamper}`);
+  const missing = notTaken(out, r.asked);
   const j = py(['jpg', out]);
   if (j.status !== 0) throw new Error(`golden.py jpg: ${j.stderr}`);
   writeFileSync(path.join(out, 'views.json'), JSON.stringify(viewsJson(loadViews()), null, 1));
   console.log(`${r.pictures.length} pictures from ${inEditor ? 'the Editor' : 'the build'} in ${r.seconds.toFixed(0)} s`);
+  if (missing.length) throw new Error(`NOT taken: ${missing.map((m) => `${m.view} (${m.why})`).join(', ')}`);
+}
+
+export function untaken(views, taken) {
+  return views.filter((v) => !taken(v.name)).map((v) => ({ name: v.name, missing: 'taken' }));
 }
 
 export function compareFolders(taken, out, golden = goldenDir) {
   mkdirSync(out, { recursive: true });
-  const views = loadViews().filter((v) => existsSync(path.join(taken, `${v.name}.jpg`)));
+  const asked = loadViews();
+  const views = asked.filter((v) => existsSync(path.join(taken, `${v.name}.jpg`)));
   const vj = path.join(out, 'views.json');
   writeFileSync(vj, JSON.stringify(viewsJson(views), null, 1));
   const c = py(['compare', taken, golden, out, vj]);
   if (c.status !== 0) throw new Error(`golden.py compare: ${c.stderr}`);
   const loose = Object.fromEntries(views.map((v) => [v.name, looseOf(v.weather)]));
-  const results = JSON.parse(c.stdout).map((r) => judged(r, loose[r.name] ?? 1));
+  const results = [...JSON.parse(c.stdout), ...untaken(asked, (n) => existsSync(path.join(taken, `${n}.jpg`)))].map((r) => judged(r, loose[r.name] ?? 1));
   writeFileSync(path.join(out, 'compare.json'), JSON.stringify({ limits, results }, null, 1));
   return results;
 }
 
 export function sayResult(r) {
   if (r.unapproved) return `NOT APPROVED ${r.name}: no picture the user approved (docs/golden/${r.name}.jpg), so nothing compared`;
+  if (r.missing === 'taken') return `NOT TAKEN ${r.name}: in the views file and no picture taken`;
   if (r.missing) return `MOVED ${r.name}: no ${r.missing} picture`;
   const regions = Object.entries(r.regions).map(([k, x]) => `${k} ${x.mean.toFixed(1)}/${x.p95.toFixed(1)}`).join(', ');
   return `${r.pass ? 'PASS ' : 'MOVED'} ${r.name}: ${regions}${r.pass ? '' : ` (moved: ${r.moved.join(', ')})`}`;

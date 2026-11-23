@@ -3,14 +3,15 @@ import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { writers as globalWriters, findings as globalFindings } from './lib/globals.mjs';
+import { writers as globalWriters, findings as globalFindings, list as globalList } from './lib/globals.mjs';
 import { dipFindings } from './lib/dips.mjs';
 
-const usage = `node tools/lint.mjs [--base <commit>] [--warnings] [--staged]
+const usage = `node tools/lint.mjs [--base <commit>] [--warnings] [--staged] [--globals]
 The code's rules (CLAUDE.md). A line that breaks one is a warning where it was already in the code and an
 error, failing the run, where it is new or changed: in the working copy since the base (default: where the
 branch left origin/u1-sailing-test), or with --staged in what is about to be committed (since HEAD).
   --warnings   list every warning, not only how many each file has
+  --globals    print every shader global our C# writes and the class that writes it (D20)
 Rules:
   comment      no comments in C# or shader code (the game's, unity/Assets/Boat, and the .NET build's, core/), but for
                one at the top of the file, above its first type
@@ -252,7 +253,9 @@ function main() {
     try { texts.set(path, staged ? git('show', ':' + path) : readFileSync(join(root, path), 'utf8')); } catch { }
   }
   const unity = unityClasses([...texts].filter(([p]) => p.endsWith('.cs')).map(([, t]) => t));
-  const shaderGlobals = globalFindings(globalWriters([...texts].filter(([p]) => p.endsWith('.cs') && p.startsWith(scripts))));
+  const byGlobal = globalWriters([...texts].filter(([p]) => p.endsWith('.cs') && p.startsWith(scripts)));
+  if (args.includes('--globals')) for (const l of globalList(byGlobal)) console.log(l);
+  const shaderGlobals = globalFindings(byGlobal);
   errors.push(...shaderGlobals.errors);
   for (const w of shaderGlobals.warnings) console.log('warning: shader global ' + w);
   errors.push(...dipFindings([...texts].filter(([p]) => p.startsWith(scripts) || p.startsWith('unity/Assets/Boat/Shaders/'))));

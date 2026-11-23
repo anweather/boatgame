@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { nightOf, gitChanges, benchRows, benchDrops, lineDrops, goldenHeadline, report, summaryLine } from './nightly.mjs';
+import { nightOf, gitChanges, benchRows, benchDrops, lineDrops, goldenHeadline, report, summaryLine, nightData, failures } from './nightly.mjs';
 import { cmdFile } from '../nightly-install.mjs';
 
 test("a night's name is its date, with the time when that date has a report already", () => {
@@ -57,4 +57,19 @@ test('the frame rate held to the kept lines, not to last night, and the golden v
   assert.equal(goldenHeadline([{ name: 'a', pass: true, unapproved: true }, { name: 'b', pass: true, unapproved: true }]), 'golden views 0 of 2 as approved, 2 NOT APPROVED');
   assert.equal(goldenHeadline([{ name: 'a', pass: true }, { name: 'b', pass: false }, { name: 'c', pass: true, unapproved: true }]), 'golden views 1 of 3 as approved, 1 NOT APPROVED, moved: b');
   assert.equal(goldenHeadline([]), 'golden views not taken');
+});
+
+test('a bench that crashed is not held to its lines: each lined view with no row is NOT measured, and a failed bench step says so (T59)', () => {
+  const lines = { size: '2560x1440', views: { 'aboard-fair': 230, 'fair-sea': 189 } };
+  const empty = mkdtempSync(path.join(tmpdir(), 'night-'));
+  const n = nightData({ out: empty, before: null, night: 'n', tip: 'abcdef1234', steps: { bench: { code: 1, minutes: 1 } }, minutes: 5, lines });
+  assert.deepEqual(failures(n), ['frame rate aboard-fair: NOT measured', 'frame rate fair-sea: NOT measured']);
+  assert.match(summaryLine(n, empty), /frame rate NOT measured in 2 views/);
+  writeFileSync(path.join(empty, 'bench.csv'), 'view,fps\naboard-fair,231\nfair-sea,190\n');
+  const crashedLate = nightData({ out: empty, before: null, night: 'n', tip: 'abcdef1234', steps: { bench: { code: 1, minutes: 1 } }, minutes: 5, lines });
+  assert.deepEqual(failures(crashedLate), ['step bench ended 1']);
+  assert.match(summaryLine(crashedLate, empty), /frame rate NOT held: the bench failed/);
+  const held = nightData({ out: empty, before: null, night: 'n', tip: 'abcdef1234', steps: { bench: { code: 0, minutes: 1 } }, minutes: 5, lines });
+  assert.deepEqual(failures(held), []);
+  assert.match(summaryLine(held, empty), /frame rate held to its lines/);
 });
