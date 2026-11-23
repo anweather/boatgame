@@ -185,6 +185,11 @@ of parts (D9, `docs/adr/0009-boats-are-made-of-parts.md`).
   the blades in the water at mid-stroke. Every boat without blades is as it was. `node tools/sailing.mjs oars`
   (`QuickRun.ShipRowedInACalm`, `ShipTurnedByOars`, `ShipStoppedByOars`, `ShipRowedIntoTheWind`, `ShipRowedUnderSail`,
   `ShipRowedInASwell`); `core/Tests/ShipOarsTests.cs`; the kept table in `docs/backlog/pictures/B273/`.
+- **Buoyancy where the water pushes (B274):** `HullWater` puts each wet piece's hydrostatic push at its centre of
+  pressure (the depth-weighted middle of its corners), not its middle: at its middle a hull at rest in still water
+  was turned by its own buoyancy (the ship 1.5 to 1.8 kN m; the raft, canoes and float a few N m, enough to turn
+  them 16 to 86 degrees in 30 s). Now under 5 N m for every boat (`core/Tests/FalseTurnTests.cs`). The kept sailing
+  lines before and after: `docs/backlog/pictures/B274/`.
 - **A raft of one's own (B182):** `OwnRafts` (the scene's "Own rafts", made by the builder) holds three spare
   rafts ("Own raft 1" to "3", `Boat.ownRaft`, stowed at the start). The debug panel's "a raft of my own"
   (`OwnRafts.Ask`) gives the player who presses it the one that is theirs (`OwnRaftBook`, by their sign-in id

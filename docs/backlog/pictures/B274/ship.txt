@@ -1,0 +1,68 @@
+== before (B273's branch: docs/backlog/pictures/B273/oars-and-speeds.txt, B270's course: docs/backlog/pictures/B270/course.txt)
+== after (B274): sailing.dll ship oars course
+B260 the ship in still water: her waterline at -2.91 m from the gunwale's middle (the plan -2.90), the lowest oar port's sill 0.76 m over it; let go heeled 40 degrees: under 5 degrees after 1.6 s, over the other way to -24.5, every 5 s 9.0, 2.8, 1.1, 0.2, -0.2, -0.5, -0.6, -0.7, -0.7, -0.7, -0.7 degrees; at most 0 % water
+B260 Ship across (90 degrees off a wind level 2.0, 8 m/s): 8.0 knots, heeled 5.9 deg, leeway 2 deg, at most 0 % water, the mast's strain 11 %
+B260 Ship broad (135 degrees off a wind level 2.0, 8 m/s): 9.0 knots, heeled 7.0 deg, leeway 0 deg, at most 0 % water, the mast's strain 5 %
+B260 Ship running (180 degrees off a wind level 2.0, 8 m/s): 7.3 knots, heeled 3.3 deg, leeway 0 deg, at most 0 % water, the mast's strain 2 %
+B260 Ship (B247) across (90 degrees off a wind level 2.0, 8 m/s): 11.1 knots, heeled 4.4 deg, leeway 7 deg, at most 0 % water, the mast's strain 9 %
+B260 Ship (B247) broad (135 degrees off a wind level 2.0, 8 m/s): 10.4 knots, heeled 2.7 deg, leeway 5 deg, at most 0 % water, the mast's strain 4 %
+B260 Ship (B247) running (180 degrees off a wind level 2.0, 8 m/s): 8.8 knots, heeled 1.6 deg, leeway 1 deg, at most 0 % water, the mast's strain 2 %
+B270 Ship across (90 degrees off a wind level 2.0, 8 m/s), the wheel held at -2.3 degrees for the last 5 minutes: 8.1 knots, heeled 4.4 deg, leeway 1 deg, at most 0 % water, the mast's strain 9 %
+B270 Ship broad (135 degrees off a wind level 2.0, 8 m/s), the wheel held at -0.8 degrees for the last 5 minutes: 9.5 knots, heeled 6.5 deg, leeway 0 deg, at most 0 % water, the mast's strain 6 %
+B270 Ship running (180 degrees off a wind level 2.0, 8 m/s), the wheel held at 0.0 degrees for the last 5 minutes: 7.5 knots, heeled 3.3 deg, leeway 0 deg, at most 0 % water, the mast's strain 2 %
+B273 Ship in a calm, one player at the rowing places, every oar pulling: 3.0 knots
+B273 Ship in a calm, 2 players at the rowing places, every oar pulling: 3.8 knots
+B273 Ship in a calm, 3 players at the rowing places, every oar pulling: 4.3 knots
+B273 Ship in a calm from a standstill, one player: the port oars pulling and the starboard backing, round 360 degrees in 270 s, her middle wandering at most 0.3 m: she turns within 29 m
+B273 Ship in a calm at 3.0 knots, one player backing every oar: stopped (under 0.1 knots) in 46 s and 30 m; let coast, she is under 0.1 knots after 901 s and 391 m
+B273 Ship rowed 0 degrees off a wind level 2.0, the sails furled, one player: 1.8 knots made good along her heading; 74 % of the blades in the water at mid-stroke
+B273 Ship rowed 40 degrees off a wind level 2.0, the sails furled, one player: 1.2 knots made good along her heading; 65 % of the blades in the water at mid-stroke
+B273 Ship 90 degrees off a wind level 2.0, every sail set and one player rowing: 9.1 knots made good along her heading
+B273 Ship 135 degrees off a wind level 2.0, every sail set and one player rowing: 9.2 knots made good along her heading
+B273 Ship rowed by one player in a 1.0 m swell (101 m long) from 0 degrees off her bow, no wind: 100 % of the blades in the water at mid-stroke (2616 strokes of every oar), 3.0 knots
+B273 Ship rowed by one player in a 1.0 m swell (101 m long) from 45 degrees off her bow, no wind: 100 % of the blades in the water at mid-stroke (2616 strokes of every oar), 3.0 knots
+B273 Ship rowed by one player in a 1.0 m swell (101 m long) from 90 degrees off her bow, no wind: 98 % of the blades in the water at mid-stroke (2616 strokes of every oar), 3.0 knots
+B273 Ship rowed by one player in a 1.0 m swell (101 m long) from 135 degrees off her bow, no wind: 100 % of the blades in the water at mid-stroke (2616 strokes of every oar), 3.1 knots
+B273 Ship rowed by one player in a 1.0 m swell (101 m long) from 180 degrees off her bow, no wind: 100 % of the blades in the water at mid-stroke (2616 strokes of every oar), 3.1 knots
+B270 Ship middle, 40 degrees off a wind level 2.0, the wheel held at -18.7 degrees of rudder (steered: -20.7 on average; 2 tries): her heading (over 20 s) drifts 0.4 degrees a minute over 300 s, 23.1 in the worst minute, 2.1 knots
+B270 Ship fore, 40 degrees off a wind level 2.0, the wheel held at -20.8 degrees of rudder (steered: -20.8 on average; 6 tries): her heading (over 20 s) drifts 7.5 degrees a minute over 300 s, 46.1 in the worst minute, 1.8 knots
+B270 Ship aft, 40 degrees off a wind level 2.0, the wheel held at -19.0 degrees of rudder (steered: -21.0 on average; 2 tries): her heading (over 20 s) drifts 1.1 degrees a minute over 300 s, 25.2 in the worst minute, 1.8 knots
+B270 Ship middle+fore, 40 degrees off a wind level 2.0, the wheel held at -11.7 degrees of rudder (steered: -16.0 on average; 3 tries): her heading (over 20 s) drifts 3.7 degrees a minute over 300 s, 12.4 in the worst minute, 2.6 knots
+B270 Ship middle+aft, 40 degrees off a wind level 2.0, the wheel held at -10.5 degrees of rudder (steered: -10.5 on average; 6 tries): her heading (over 20 s) drifts 9.1 degrees a minute over 300 s, 41.1 in the worst minute, 1.0 knots
+B270 Ship fore+aft, 40 degrees off a wind level 2.0, the wheel held at -13.6 degrees of rudder (steered: -15.6 on average; 2 tries): her heading (over 20 s) drifts 3.2 degrees a minute over 300 s, 24.1 in the worst minute, 2.5 knots
+B270 Ship middle+fore+aft, 40 degrees off a wind level 2.0, the wheel held at -10.6 degrees of rudder (steered: -12.6 on average; 2 tries): her heading (over 20 s) drifts 2.6 degrees a minute over 300 s, 19.3 in the worst minute, 3.0 knots
+B270 Ship middle, 90 degrees off a wind level 2.0, the wheel held at -0.7 degrees of rudder (steered: -0.7 on average; 2 tries): her heading (over 20 s) drifts 0.1 degrees a minute over 300 s, 7.9 in the worst minute, 5.4 knots
+B270 Ship fore, 90 degrees off a wind level 2.0, the wheel held at -0.8 degrees of rudder (steered: -0.8 on average; 2 tries): her heading (over 20 s) drifts 0.2 degrees a minute over 300 s, 9.6 in the worst minute, 5.4 knots
+B270 Ship aft, 90 degrees off a wind level 2.0, the wheel held at -0.7 degrees of rudder (steered: -0.7 on average; 2 tries): her heading (over 20 s) drifts 0.0 degrees a minute over 300 s, 7.6 in the worst minute, 5.4 knots
+B270 Ship middle+fore, 90 degrees off a wind level 2.0, the wheel held at -1.8 degrees of rudder (steered: -1.8 on average; 2 tries): her heading (over 20 s) drifts 0.8 degrees a minute over 300 s, 6.5 in the worst minute, 7.3 knots
+B270 Ship middle+aft, 90 degrees off a wind level 2.0, the wheel held at -1.9 degrees of rudder (steered: -1.9 on average; 2 tries): her heading (over 20 s) drifts 0.8 degrees a minute over 300 s, 6.1 in the worst minute, 7.4 knots
+B270 Ship fore+aft, 90 degrees off a wind level 2.0, the wheel held at -1.9 degrees of rudder (steered: -1.9 on average; 2 tries): her heading (over 20 s) drifts 0.9 degrees a minute over 300 s, 6.1 in the worst minute, 7.4 knots
+B270 Ship middle+fore+aft, 90 degrees off a wind level 2.0, the wheel held at -2.4 degrees of rudder (steered: -2.4 on average; 2 tries): her heading (over 20 s) drifts 0.4 degrees a minute over 300 s, 4.1 in the worst minute, 8.0 knots
+B270 Ship middle, 135 degrees off a wind level 2.0, the wheel held at -1.5 degrees of rudder (steered: -1.5 on average; 2 tries): her heading (over 20 s) drifts 1.1 degrees a minute over 300 s, 4.5 in the worst minute, 5.3 knots
+B270 Ship fore, 135 degrees off a wind level 2.0, the wheel held at -1.2 degrees of rudder (steered: -1.2 on average; 2 tries): her heading (over 20 s) drifts 0.5 degrees a minute over 300 s, 3.7 in the worst minute, 5.4 knots
+B270 Ship aft, 135 degrees off a wind level 2.0, the wheel held at -1.5 degrees of rudder (steered: -1.5 on average; 2 tries): her heading (over 20 s) drifts 1.3 degrees a minute over 300 s, 6.1 in the worst minute, 5.2 knots
+B270 Ship middle+fore, 135 degrees off a wind level 2.0, the wheel held at -0.7 degrees of rudder (steered: -0.7 on average; 2 tries): her heading (over 20 s) drifts 0.3 degrees a minute over 300 s, 5.2 in the worst minute, 7.4 knots
+B270 Ship middle+aft, 135 degrees off a wind level 2.0, the wheel held at -0.7 degrees of rudder (steered: -0.7 on average; 2 tries): her heading (over 20 s) drifts 0.7 degrees a minute over 300 s, 3.7 in the worst minute, 7.3 knots
+B270 Ship fore+aft, 135 degrees off a wind level 2.0, the wheel held at -0.7 degrees of rudder (steered: -0.7 on average; 2 tries): her heading (over 20 s) drifts 1.1 degrees a minute over 300 s, 4.5 in the worst minute, 7.3 knots
+B270 Ship middle+fore+aft, 135 degrees off a wind level 2.0, the wheel held at -0.5 degrees of rudder (steered: -0.5 on average; 2 tries): her heading (over 20 s) drifts 0.8 degrees a minute over 300 s, 9.9 in the worst minute, 9.0 knots
+B270 Ship middle, 180 degrees off a wind level 2.0, the wheel held at -0.2 degrees of rudder (steered: -0.2 on average; 2 tries): her heading (over 20 s) drifts 0.5 degrees a minute over 300 s, 7.5 in the worst minute, 5.2 knots
+B270 Ship fore, 180 degrees off a wind level 2.0, the wheel held at -0.1 degrees of rudder (steered: -0.1 on average; 2 tries): her heading (over 20 s) drifts 0.1 degrees a minute over 300 s, 8.1 in the worst minute, 5.4 knots
+B270 Ship aft, 180 degrees off a wind level 2.0, the wheel held at -0.1 degrees of rudder (steered: -0.1 on average; 2 tries): her heading (over 20 s) drifts 1.9 degrees a minute over 300 s, 6.1 in the worst minute, 5.4 knots
+B270 Ship middle+fore, 180 degrees off a wind level 2.0, the wheel held at +1.0 degrees of rudder (steered: -1.0 on average; 2 tries): her heading (over 20 s) drifts 1.2 degrees a minute over 300 s, 9.9 in the worst minute, 6.4 knots
+B270 Ship middle+aft, 180 degrees off a wind level 2.0, the wheel held at +0.9 degrees of rudder (steered: -1.1 on average; 2 tries): her heading (over 20 s) drifts 1.7 degrees a minute over 300 s, 8.7 in the worst minute, 6.3 knots
+B270 Ship fore+aft, 180 degrees off a wind level 2.0, the wheel held at +0.9 degrees of rudder (steered: -1.1 on average; 2 tries): her heading (over 20 s) drifts 1.7 degrees a minute over 300 s, 10.8 in the worst minute, 6.3 knots
+B270 Ship middle+fore+aft, 180 degrees off a wind level 2.0, the wheel held at +0.1 degrees of rudder (steered: +0.1 on average; 2 tries): her heading (over 20 s) drifts 1.5 degrees a minute over 300 s, 5.0 in the worst minute, 7.2 knots
+B270 Ship no sail, the wheel centred, a 1.0 m swell (101 m long), lying still: her bow from 1 to 48 degrees off the swell's coming in 300 s; her heading (over 20 s) drifts 9.2 degrees a minute, 11.4 in the worst minute, swinging 0.4 about it
+B270 Ship no sail, the wheel centred, a 1.0 m swell (101 m long), lying still: her bow from 44 to 75 degrees off the swell's coming in 300 s; her heading (over 20 s) drifts 6.4 degrees a minute, 7.7 in the worst minute, swinging 0.5 about it
+B270 Ship no sail, the wheel centred, a 1.0 m swell (101 m long), lying still: her bow from 90 to 95 degrees off the swell's coming in 300 s; her heading (over 20 s) drifts 1.0 degrees a minute, 2.3 in the worst minute, swinging 0.2 about it
+B270 Ship no sail, the wheel centred, a 1.0 m swell (101 m long), lying still: her bow from 134 to 109 degrees off the swell's coming in 300 s; her heading (over 20 s) drifts 5.2 degrees a minute, 8.7 in the worst minute, swinging 0.5 about it
+B270 Ship no sail, the wheel centred, a 1.0 m swell (101 m long), lying still: her bow from 179 to 176 degrees off the swell's coming in 300 s; her heading (over 20 s) drifts 1.1 degrees a minute, 2.0 in the worst minute, swinging 0.2 about it
+B270 Ship middle+fore+aft set 0.40 at 5.6 knots, 90 degrees off a wind level 2.0, the wheel hard over away from the wind: round 90 degrees in 47 s (advance 82 m), 180 in 127 s: her turning circle (how far across she has come when round 180 degrees) 116 m, her speed down to 1.3 knots
+
+== the ship across with the wheel held (true) and steered (false), after, sailed 600, 900 and 1200 s, the last 300 s measured
+600 s: B270 Ship across , the wheel held at -2.3 degrees for the last 5 minutes: 8.1 knots, heeled 4.4 deg, leeway 1 deg, at most 0 % water, the mast's strain 9 %
+600 s: B260 Ship across : 8.0 knots, heeled 5.9 deg, leeway 2 deg, at most 0 % water, the mast's strain 11 %
+900 s: B270 Ship across , the wheel held at -2.5 degrees for the last 5 minutes: 7.9 knots, heeled 4.9 deg, leeway 2 deg, at most 0 % water, the mast's strain 10 %
+900 s: B260 Ship across : 7.7 knots, heeled 6.3 deg, leeway 2 deg, at most 0 % water, the mast's strain 11 %
+1200 s: B270 Ship across , the wheel held at -2.5 degrees for the last 5 minutes: 8.6 knots, heeled 4.7 deg, leeway 1 deg, at most 0 % water, the mast's strain 10 %
+1200 s: B260 Ship across : 7.7 knots, heeled 6.6 deg, leeway 2 deg, at most 0 % water, the mast's strain 11 %
