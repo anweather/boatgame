@@ -10370,7 +10370,7 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
     holders); tie (tied on both, 2.5 m); switches (the peg, the gong, the shrine and the calm stone worked by the
     joiner, each heard once on both, the host's day moved on); washup (the bundles held and aboard on both).
   - Two checks failed, and the same on the tip without B171, built and run here: switches' "the joiner's hour
-    within 0.05 h of the host's" failed 2 times of 3 on the batch and 1 of 3 on the tip. Each time it was one
+    within ... of the host's" failed (4.32 h apart at one moment) 2 times of 3 on the batch and 1 of 3 on the tip. Each time it was one
     shared-clock moment (0.5 s) where the joiner's hour followed the gong a moment after the host's. washup's "the
     joiner never went from swimming to ashore" and its pennant check (73 degrees) failed the same on both. Neither
     is from this task; for the curator (below).
