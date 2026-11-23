@@ -6,6 +6,9 @@ using UnityEngine;
 // A test of footprints seen by both players (B94; tools/net.mjs <folder> 80 local prints), on both copies (-net-test-prints; NetSession adds it). Both begin wrecked on the starting island. Once the joiner is in it is set on the sand above the waves' reach and walks along the beach for 14 s, then down into the wash and along it for 8 s, then stands still. Once a second of the shared clock each copy logs a NET PRINTS line: how many of the joiner's prints it has, how many the sea has taken, and their places; the tool holds the two against each other.
 public class NetPrintsTest : MonoBehaviour
 {
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void Register() => NetTests.Add<NetPrintsTest>("-net-test-prints");
+
     public const float High = 0.9f, Low = 0.1f, HighSeconds = 14f, LowSeconds = 8f;
 
     float stepAt;

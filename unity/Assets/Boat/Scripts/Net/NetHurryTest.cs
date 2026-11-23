@@ -5,6 +5,9 @@ using UnityEngine;
 // A test of hurrying a passage with two players (B131; tools/net.mjs <folder> 90 local hurry), on both copies (-net-test-hurry; NetSession adds it). Both begin aboard the raft; the host lays it 600 m off the village's dock, facing away from the land, and comes aboard. Both stand still in the middle and sit; the whole game eases up to its top on both; then the host stands and it drops back. Twice a second of the shared clock each copy logs a NET HURRY line: the game's multiplier and where it has the raft.
 public class NetHurryTest : MonoBehaviour
 {
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void Register() => NetTests.Add<NetHurryTest>("-net-test-hurry");
+
     double nextLog;
     float sitAt = -1f;
     int step;

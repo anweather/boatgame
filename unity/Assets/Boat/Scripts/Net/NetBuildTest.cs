@@ -13,6 +13,9 @@ using UnityEngine;
 // holds is from that player's eyes.
 public class NetBuildTest : MonoBehaviour
 {
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void Register() => NetTests.Add<NetBuildTest>("-net-test-build");
+
     float began = -1f, stepAt, nextLog, phaseFrom;
     int step;
     double raceAt = -1;
