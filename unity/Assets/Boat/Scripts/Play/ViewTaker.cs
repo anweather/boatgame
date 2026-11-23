@@ -8,6 +8,8 @@ using UnityEngine;
 // The game takes its own pictures of a list of views (T52; ViewList, tools/views.mjs): started by "-views <file> <folder>" in a build, or by ViewTaker.Run in the Editor's Play mode, the same code either way. For each view it holds the clock and the weather, puts the camera (or the player, flown) at the place, waits for the islands and far shapes to be made, and saves the game's own frame as a PNG; a near thing can be taken away for a second picture and drawn alone for its outline, the camera can rock as on a raft, and a layer (far or near) can be drawn alone.
 public class ViewTaker : MonoBehaviour
 {
+    const string TheViews = "the views";
+
     public const int Width = 1280, Height = 720;
     public const double Clock = 2400.0;
     public const float SettleSeconds = 3f;
@@ -86,7 +88,7 @@ public class ViewTaker : MonoBehaviour
         var sky = Sky.Instance;
         GameClock.Hold(false);
         CloudFeature.Still = false;
-        GameClock.Source = null;
+        GameClock.GiveUpSource(TheViews);
         if (sky != null) { sky.force = null; sky.held = null; sky.heldFog = null; sky.driveSea = true; }
         Lightning.Held = null;
         var body = GameObject.Find("View figure");
@@ -121,7 +123,7 @@ public class ViewTaker : MonoBehaviour
         var sky = Sky.Instance;
         var sea = Sea.Instance;
         var cam = Camera.main;
-        GameClock.Source = () => Clock;
+        GameClock.AskSource(TheViews, GameClock.Rank.Measurer, () => Clock);
         sky.SetHour(v.hour);
         Settings.Detail = v.detail ?? detailAsSet;
         Settings.Fov = v.fov;
@@ -163,7 +165,7 @@ public class ViewTaker : MonoBehaviour
             if (v.Rocks)
             {
                 double at = Clock + v.RockClock(m);
-                GameClock.Source = () => at;
+                GameClock.AskSource(TheViews, GameClock.Rank.Measurer, () => at);
                 yield return Settle(10, 0.3f);
             }
             if (!v.swimmer) Put(v, w, yaw, m);

@@ -19,6 +19,8 @@ public struct HostClock : INetworkSerializeByMemcpy, System.IEquatable<HostClock
 
 public class NetWorld : NetworkBehaviour
 {
+    const string TheHost = "the host";
+
     readonly NetworkVariable<HostClock> hostClock = new(new HostClock { times = 1f });
     readonly NetworkVariable<double> worldAhead = new();
     readonly NetworkVariable<float> hourShift = new();
@@ -214,6 +216,8 @@ public class NetWorld : NetworkBehaviour
     {
         if (!IsServer)
         {
+            GameClock.GiveUpSpeed(TheHost);
+            GameClock.GiveUpAhead(TheHost);
             GameClock.UseReal();
             GameClock.SetMultiplier(1f);
             Pace.Use(Pace.Mine);
@@ -335,8 +339,8 @@ public class NetWorld : NetworkBehaviour
         if (Loom.Instance != null) Loom.Instance.Follow(loomSince.Value, loomWoven.Value);
         if (CanoeYard.Instance != null) CanoeYard.Instance.Follow(canoeHave.Value & 15, canoeHave.Value >> 4, canoeLogsAt.Value, canoeLumpsAt.Value);
         // A crew member's machine: the host's time and weather. (It doesn't hurry time itself: it follows.)
-        GameClock.Speed = 1f;
-        GameClock.Ahead = worldAhead.Value;
+        GameClock.AskSpeed(TheHost, GameClock.Rank.Network, 1f);
+        GameClock.AskAhead(TheHost, GameClock.Rank.Network, worldAhead.Value);
         if (!Pace.Settings.Equals(pace.Value)) Pace.Use(pace.Value);
         if (GameClock.Multiplier != hostClock.Value.times) GameClock.SetMultiplier(hostClock.Value.times);
         if (sky != null)

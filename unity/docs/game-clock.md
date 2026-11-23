@@ -15,6 +15,15 @@ real time and why: D17, `docs/adr/0017-one-game-clock.md`.
 - `Next` and `Reached`: work done every so often on whole steps of game time.
 - `FrameTookSeconds`: a frame's real length, for a measure.
 - Its source: real, the host's, or scripted (`GameClock.Source`).
+- **Its speed, its `Ahead` and its source have one owner, the clock (R13, D22's one writer):** nobody sets them. A
+  module asks with a name and a rank (`GameClock.Rank`: the network's word over the menu's over a measurer's) and
+  gives it up: `AskSpeed`/`GiveUpSpeed`, `AskAhead`/`GiveUpAhead`, `AskSource`/`GiveUpSource`. The highest rank's
+  ask stands (of one rank the latest); none stands: the speed is 1, `Ahead` the clock's own, the source the one
+  `UseReal`, `UseHost` or `UseScript` chose. A crew member's machine asks the host's speed and `Ahead` as the
+  network; F5 and the Debug page's time row ask as the menu (`Faster`, `SpeedNormal`); the bench, the views and the
+  tools' scripts as measurers. A one-off move of the world's time is `MoveAhead`, `MoveAheadTo` or `MoveWorldTo`
+  (a save loaded, a test's hours on). An `Ahead` given up leaves the world's time where it stood, never back.
+  The Debug page's time row says who holds the speed (`SpeedHolder`). `ClockAsksTests`.
 - The multiplier makes the whole game faster, physics too (Shift F5). F4 puts
   both the hurried world and the multiplier back.
 - The weather runs on its own time made from `World` (`Pace.Weather`,
@@ -31,7 +40,7 @@ real time and why: D17, `docs/adr/0017-one-game-clock.md`.
   `DateTime.Now`), a test's own timeout (`Probe`'s `asked`), a test's own wall
   time and report (`TourRunner`'s `began`, `NetSession`'s report a second
   apart).
-- A tool that wants one moment sets `GameClock.Source` and puts it back.
+- A tool that wants one moment asks a source (`GameClock.AskSource`) and gives it up.
 - Work done every so often, so it falls on the same physics step at any
   multiplier:
 

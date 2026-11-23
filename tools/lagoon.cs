@@ -56,9 +56,8 @@ if (sky != null) sky.driveSea = false;
 var past = sea.past;
 sea.past = null;
 var keep = sea.weather;
-var own = GameClock.Source;
 double t = GameClock.Now;
-GameClock.Source = () => t;
+GameClock.AskSource("lagoon.cs", GameClock.Rank.Measurer, () => t);
 var publish = typeof(Sea).GetMethod("Publish", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
 int kernel = cs.FindKernel("Surface");
 var restBuffer = new UnityEngine.ComputeBuffer(count, 8);
@@ -132,7 +131,7 @@ drawnBuffer.Release();
 sea.weather = keep;
 sea.past = past;
 if (sky != null) sky.driveSea = drove;
-GameClock.Source = own;
+GameClock.GiveUpSource("lagoon.cs");
 r2.Append($"{"place",-26} {"x",8} {"z",8} {"depth",6} {"Hs 1 m",7} {"share",6} {"Hs 3 m",7} {"share",6}   (share: of the height 200 m outside)\n");
 for (int i = 0; i < count; i++)
 {

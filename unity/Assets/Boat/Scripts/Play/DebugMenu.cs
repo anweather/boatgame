@@ -95,13 +95,13 @@ public static class DebugMenu
 
     static void TimeNormal()
     {
-        GameClock.Speed = 1f;
+        GameClock.SpeedNormal();
         if (GameClock.SourceKind != GameClock.Kind.Host) GameClock.SetMultiplier(1f);
     }
 
     static void Clock(System.IFormatProvider inv)
     {
-        Add(string.Format(inv, "Time x{0:0}", GameClock.Speed), GameClock.Faster, way => { if (way > 0) GameClock.Faster(); else TimeNormal(); });
+        Add(string.Format(inv, "Time x{0:0}{1}", GameClock.Speed, GameClock.SpeedHolder != null ? ", " + GameClock.SpeedHolder + "'s" : ""), GameClock.Faster, way => { if (way > 0) GameClock.Faster(); else TimeNormal(); });
         if (GameClock.SourceKind != GameClock.Kind.Host)
             Add(string.Format(inv, "Whole game x{0:0}", GameClock.Multiplier), GameClock.Quicker, way => { if (way > 0) GameClock.Quicker(); else GameClock.SetMultiplier(1f); });
         var sky = Sky.Instance;

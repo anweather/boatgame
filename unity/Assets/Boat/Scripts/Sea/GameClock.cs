@@ -13,19 +13,77 @@ public static class GameClock
 
     public static Kind SourceKind { get; private set; } = Kind.Real;
 
-    static System.Func<double> source;
+    public enum Rank { Measurer, Menu, Network }
 
-    public static System.Func<double> Source
+    public sealed class Asks<T>
     {
-        get => source;
-        set
+        struct Ask
         {
-            source = value;
-            if (value == null && SourceKind != Kind.Scripted) SourceKind = Kind.Real;
+            public string who;
+            public Rank rank;
+            public T value;
+        }
+
+        readonly System.Collections.Generic.List<Ask> asks = new();
+
+        public void Take(string who, Rank rank, T value)
+        {
+            GiveUp(who);
+            asks.Add(new Ask { who = who, rank = rank, value = value });
+        }
+
+        public bool GiveUp(string who)
+        {
+            for (int i = 0; i < asks.Count; i++)
+                if (asks[i].who == who) { asks.RemoveAt(i); return true; }
+            return false;
+        }
+
+        int Standing()
+        {
+            int at = -1;
+            for (int i = 0; i < asks.Count; i++)
+                if (at < 0 || asks[i].rank >= asks[at].rank) at = i;
+            return at;
+        }
+
+        public bool Stands(out T value)
+        {
+            int at = Standing();
+            value = at >= 0 ? asks[at].value : default;
+            return at >= 0;
+        }
+
+        public string Holder
+        {
+            get
+            {
+                int at = Standing();
+                return at >= 0 ? asks[at].who : null;
+            }
         }
     }
 
-    public static double Now => source != null ? source() : Application.isPlaying ? UnityEngine.Time.timeAsDouble : EditorNow();
+    static System.Func<double> source;
+
+    static readonly Asks<System.Func<double>> sourceAsks = new();
+
+    public static System.Func<double> Source => sourceAsks.Stands(out var asked) ? asked : source;
+
+    public static void AskSource(string who, Rank rank, System.Func<double> asked) => sourceAsks.Take(who, rank, asked);
+
+    public static void GiveUpSource(string who) => sourceAsks.GiveUp(who);
+
+    public static string SourceHolder => sourceAsks.Holder;
+
+    public static double Now
+    {
+        get
+        {
+            var from = Source;
+            return from != null ? from() : Application.isPlaying ? UnityEngine.Time.timeAsDouble : EditorNow();
+        }
+    }
 
     public static float Time => Application.isPlaying ? UnityEngine.Time.time : (float)EditorNow();
 
@@ -105,9 +163,39 @@ public static class GameClock
         UnityEngine.Time.captureDeltaTime = Scripted ? UnityEngine.Time.fixedDeltaTime * Multiplier : 0f;
     }
 
-    public static float Speed = 1f;
+    public const string TheMenu = "the menu";
 
-    public static double Ahead;
+    static readonly Asks<float> speedAsks = new();
+
+    public static float Speed => speedAsks.Stands(out float asked) ? asked : 1f;
+
+    public static void AskSpeed(string who, Rank rank, float speed) => speedAsks.Take(who, rank, speed);
+
+    public static void GiveUpSpeed(string who) => speedAsks.GiveUp(who);
+
+    public static string SpeedHolder => speedAsks.Holder;
+
+    static double ahead;
+
+    static readonly Asks<double> aheadAsks = new();
+
+    public static double Ahead => aheadAsks.Stands(out double asked) ? asked : ahead;
+
+    public static void AskAhead(string who, Rank rank, double asked) => aheadAsks.Take(who, rank, asked);
+
+    public static void GiveUpAhead(string who)
+    {
+        double was = Ahead;
+        if (aheadAsks.GiveUp(who) && !aheadAsks.Stands(out _)) ahead = was;
+    }
+
+    public static string AheadHolder => aheadAsks.Holder;
+
+    public static void MoveAhead(double by) => ahead += by;
+
+    public static void MoveAheadTo(double to) => ahead = to;
+
+    public static void MoveWorldTo(double world) => ahead += world - World;
 
     public static double World => Now + Ahead;
 
@@ -117,7 +205,7 @@ public static class GameClock
     {
         if (!Application.isPlaying || UnityEngine.Time.frameCount == ranOn) return;
         ranOn = UnityEngine.Time.frameCount;
-        Ahead += (Speed - 1f) * (double)UnityEngine.Time.deltaTime;
+        ahead += (Speed - 1f) * (double)UnityEngine.Time.deltaTime;
     }
 
     public static readonly float[] Speeds = { 1f, 2f, 3f, 6f, 12f, 30f };
@@ -125,8 +213,10 @@ public static class GameClock
     public static void Faster()
     {
         int i = System.Array.IndexOf(Speeds, Speed);
-        Speed = Speeds[(i + 1) % Speeds.Length];
+        AskSpeed(TheMenu, Rank.Menu, Speeds[(i + 1) % Speeds.Length]);
     }
+
+    public static void SpeedNormal() => GiveUpSpeed(TheMenu);
 
     static double EditorNow()
     {

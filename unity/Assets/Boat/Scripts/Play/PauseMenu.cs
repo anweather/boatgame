@@ -706,7 +706,7 @@ public class PauseMenu : MonoBehaviour
         }
         // The clock and the hour.
         if (save.pace.Given) Pace.Use(save.pace);
-        GameClock.Ahead += save.world - GameClock.World;
+        GameClock.MoveWorldTo(save.world);
         if (Sky.Instance != null) Sky.Instance.HourShift = save.hourShift;
         // The raft's building, its parts and the storm; then the raft itself where it was.
         if (cast != null && cast.Begun && save.castaway != null && save.castaway.begun) cast.Load(save.castaway);

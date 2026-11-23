@@ -147,7 +147,7 @@ public class TourRunner : MonoBehaviour
         for (int i = 0; i + 1 < args.Length; i++)
             if (args[i] == "-tour-from") double.TryParse(args[i + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out clock);
         GameClock.UseScript(clock);
-        GameClock.Ahead = 0.0;
+        GameClock.MoveAheadTo(0.0);
         yield return Seconds(1f);
         var p = Probe.Instance;
         var s = Sailor.Mine;

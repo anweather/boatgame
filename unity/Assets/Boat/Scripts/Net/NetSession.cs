@@ -425,7 +425,7 @@ public class NetSession : MonoBehaviour
             else if (warpStep == 3 && GameClock.Time - testAt > 28f)
             {
                 warpStep = 4;
-                GameClock.Speed = 1f;
+                GameClock.SpeedNormal();
                 GameClock.SetMultiplier(1f);
                 Castaway.Instance.SkipToStorm();
                 Debug.Log("NET WARP the host jumps to the storm");

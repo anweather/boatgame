@@ -141,7 +141,7 @@ public class Helm : MonoBehaviour
         if (kb.f5Key.wasPressedThisFrame && shift && GameClock.SourceKind != GameClock.Kind.Host) GameClock.Quicker();
         if (kb.f4Key.wasPressedThisFrame)
         {
-            GameClock.Speed = 1f;
+            GameClock.SpeedNormal();
             if (GameClock.SourceKind != GameClock.Kind.Host) GameClock.SetMultiplier(1f);
         }
         // The time of day: 9 earlier, 0 later, half an hour a press (the test's own keys).

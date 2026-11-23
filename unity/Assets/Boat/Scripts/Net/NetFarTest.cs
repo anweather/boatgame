@@ -42,7 +42,7 @@ public class NetFarTest : MonoBehaviour
         if (host && !laid)
         {
             laid = true;
-            GameClock.Ahead += Target - GameClock.World;
+            GameClock.MoveWorldTo(Target);
             var at = StormPlace;
             at.y = Sea.Instance != null ? Sea.Instance.level + 0.3f : 0.3f;
             var body = raft.GetComponent<Rigidbody>();

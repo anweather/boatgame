@@ -61,11 +61,11 @@ public class NetSailTest : MonoBehaviour
                 Next(3f, "twelve hung");
                 break;
             case 3:
-                if (host) GameClock.Ahead += 6.0 * Loom.SecondsABundle;
+                if (host) GameClock.MoveAhead(6.0 * Loom.SecondsABundle);
                 Next(4f, "six hours on");
                 break;
             case 4:
-                if (host) GameClock.Ahead += 6.0 * Loom.SecondsABundle;
+                if (host) GameClock.MoveAhead(6.0 * Loom.SecondsABundle);
                 Next(4f, "twelve hours on");
                 break;
             case 5:

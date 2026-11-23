@@ -15,6 +15,8 @@ using UnityEngine;
 // views every run (D2), so a change can be measured.
 public class FrameMeter : MonoBehaviour
 {
+    const string TheBench = "the bench";
+
     public bool show = false; // (F3 opens it)
 
     public struct Times { public double frame, main, render, gpu, worst, p99; public int frames; }
@@ -117,9 +119,9 @@ public class FrameMeter : MonoBehaviour
     public static void Set(BenchView v)
     {
         double t0 = Time.timeAsDouble;
-        GameClock.Source = () => v.clock + (Time.timeAsDouble - t0);
-        GameClock.Speed = 1f;
-        GameClock.Ahead = 0.0;
+        GameClock.AskSource(TheBench, GameClock.Rank.Measurer, () => v.clock + (Time.timeAsDouble - t0));
+        GameClock.AskSpeed(TheBench, GameClock.Rank.Measurer, 1f);
+        GameClock.MoveAheadTo(0.0);
         var sky = Sky.Instance; var sea = Sea.Instance;
         var weather = v.weather;
         if (sky != null)

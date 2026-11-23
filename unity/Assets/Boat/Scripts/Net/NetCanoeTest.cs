@@ -40,15 +40,15 @@ public class NetCanoeTest : MonoBehaviour
                 Next(8f, "lets two timber logs go by the yard");
                 break;
             case 1:
-                GameClock.Ahead += 3.0 * hour;
+                GameClock.MoveAhead(3.0 * hour);
                 Next(8f, "moves the clock on 3 hours");
                 break;
             case 2:
-                GameClock.Ahead += 5.0 * hour;
+                GameClock.MoveAhead(5.0 * hour);
                 Next(8f, "moves the clock on 5 hours");
                 break;
             case 3:
-                GameClock.Ahead += 6.0 * hour;
+                GameClock.MoveAhead(6.0 * hour);
                 Next(8f, "moves the clock on 6 hours");
                 break;
             case 4:
@@ -60,11 +60,11 @@ public class NetCanoeTest : MonoBehaviour
                 Next(8f, "lets five lumps of resin go by the yard");
                 break;
             case 5:
-                GameClock.Ahead += 1.0 * hour;
+                GameClock.MoveAhead(1.0 * hour);
                 Next(8f, "moves the clock on 1 hour");
                 break;
             case 6:
-                GameClock.Ahead += 1.5 * hour;
+                GameClock.MoveAhead(1.5 * hour);
                 Next(8f, "moves the clock on 1.5 hours");
                 break;
             case 7:
