@@ -427,6 +427,17 @@ first, the guards against last night's, each stop's films beside last night's, t
 players, the frame rate against last night's, the errors, the commits since. A line a night in
 `C:\Users\Andrew\Nightly\summary.md`. `lib/nightly.mjs` makes the page (`lib/nightly.test.mjs`).
 
+- **After each batch (T64):** the curator, once a batch is pushed, starts `node tools/nightly.mjs --after-batch` (from any
+  clone; it works in the nightly's own clone, at the tip of `u1-sailing-test`): the slow set (the core's long set, every
+  guard, the full scripted run, the golden views, two players plain and with hands, three players, and three rounds of
+  the frame rate only when no other clone's tool has held the graphics lock in the last ten minutes,
+  `lock.mjs heldBesides`, read from `boatgame-graphics.lock.last`, which a tool writes as it frees the lock; no
+  playthrough films). It takes the lock a step at a time (`guards.mjs --each`: a guard at a time), so a builder's tool
+  waits for one step, not the set. For each check that fails it names the commits since that check last passed here
+  (`C:\Users\Andrew\Nightly\passes.json`, by branch) and prints the bisect command (`node tools/stack.mjs bisect
+  <base> [--unity] -- <the check>`) in its log, its page ("To bisect") and its line in `summary.md`. One already
+  running: a line "skipped" and nothing else; a tip already run: skipped unless `--force`. `--branch <b>` runs another
+  branch's tip, `--only build,core,guards,tour,golden,net,bench` and `--guards a,b` a part of it.
 - **The curator, each morning:** read the summary's last line; for each failure open the report, make a task of it
   (a guard that broke names its task; a stop's film shows what happened) and send the user the failing stops' films.
 
