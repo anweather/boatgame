@@ -362,6 +362,16 @@ not a bright band (`SkyCommon.hlsl`, `DeckAlong`, `DeckGrey`, `HazeUnderDeck`; `
   B199's clouds in it) and the directions just below level drawn as the sky over it (`OverSeaSeenAt`). A gap in the
   sea now shows the haze it stands in front of, never a dark or black shape (B178, B192). The pictures with the sea not
   drawn: `tools/horizon-nosea-views.txt` (`layer=nosea`), `docs/backlog/pictures/F04/`.
+- **Far clouds reach the horizon (F24).** The clouds are marched down to the horizon the eye sees (`Clouds`: nothing
+  under `UnderTheHorizon`, no cut at 60 km or at level), so from the deck and from 500 m alike the cloud layer runs on
+  under eye level to the line, and no cloudless strip or pale band stands between the far cloud and the line. Past the
+  weather map (128 km across round the camera) the clouds take the map's own mean weather (`RegionBeyond`, over a
+  quarter of the map past its edge, the maps' smallest mip), not its edge texels stretched outward into streaks. A
+  far cloud melts (12 to 58 km, at most 0.92) into the lit air on its own bearing and height with the night's glow in
+  it (`behind + NightGlowAt(d)`; `NightGlowAt` in `StarField.hlsl`, shared by the sky's own night), so at night far
+  cloud is the glow's colour, not a black bank. The night's glow reaches the horizon (no fade toward level: under the
+  line the sky is the far haze since F04, which holds the full glow too). Before: at midnight the 2 degrees over the
+  line read 2 to 7 of 255 against the sky's 28 at 10 degrees up; after, 24 to 29 (`docs/backlog/pictures/F24/`).
 - `tools/sky-horizon-views.txt`: the horizon from the raft's height and the hilltop at noon and sunset;
   under a storm's deck at 15:30 toward the sun (the user's frame), a great storm, looking away, a great
   storm 15 km off in fair sky; the sun 7 degrees up under the deck (no rays) and under fair cumulus

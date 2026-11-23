@@ -57,7 +57,6 @@ Shader "Boat/Sky"
             }
 
             // The night sky (D15, Sky.cs): the stars, the moon and its own small moon.
-            float3 _NightGlow;      // the night sky's own faint light
             float3 _TrueSun;        // where the sun is, though the light may be the moon's
             float4 _MoonDir;        // the way to the moon; its radius (radians)
             float4 _MoonSmall;      // the way to its small moon; its radius; negative when it is behind the moon
@@ -108,7 +107,6 @@ Shader "Boat/Sky"
 
             float3 Night(float3 d, float3 sky, float bodiesShown)
             {
-                float above = smoothstep(-0.01, 0.03, d.y);
                 float4 moon = Body(d, _MoonDir.xyz, _MoonDir.w, _TrueSun, 0.0);
                 float4 small = Body(d, _MoonSmall.xyz, abs(_MoonSmall.w), _TrueSun, 5.0);
                 if (_MoonSmall.w < 0.0) small.a *= 1.0 - moon.a; // behind the moon
@@ -117,8 +115,8 @@ Shader "Boat/Sky"
                 moon.a *= bodiesShown;
                 small.a *= bodiesShown;
                 float3 col = sky;
-                if (_Night.x > 0.001) col += (Stars(d) * bodiesShown * _Night.y * saturate(d.y * 6.0 + 0.1) * (1.0 - bodies) + _NightGlow * (1.0 - 0.5 * saturate(d.y))) * _Night.x * above;
-                col += (moon.rgb * moon.a + small.rgb * float3(1.0, 0.85, 0.75) * small.a) * _MoonLight * above;
+                if (_Night.x > 0.001) col += (Stars(d) * bodiesShown * _Night.y * saturate(d.y * 6.0 + 0.1) * (1.0 - bodies) * _Night.x + NightGlowAt(d));
+                col += (moon.rgb * moon.a + small.rgb * float3(1.0, 0.85, 0.75) * small.a) * _MoonLight;
                 return col;
             }
 
