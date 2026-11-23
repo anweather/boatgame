@@ -71,7 +71,7 @@ public static partial class QuickRun
     {
         var waves = new SeaWaves();
         waves.Build(Seed, w);
-        return new OpenSea(waves);
+        return new OpenSea(waves) { strength = w.windStrength };
     }
 
     static float Tipped(CoreBody b)

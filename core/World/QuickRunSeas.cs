@@ -78,11 +78,11 @@ public static partial class QuickRun
     public sealed class Lie
     {
         public string boat, sea, way, line;
-        public float rollMost, rollRms, water, filledAt = -1f, overAt = -1f, heading;
+        public float rollMost, rollRms, water, filledAt = -1f, overAt = -1f, heading, shipped, broke, ported;
         public bool Lived => filledAt < 0f && overAt < 0f;
     }
 
-    public static Lie Lies(int boat, int sea, float off, float seconds = LieSeconds)
+    public static Lie Lies(int boat, int sea, float off, float seconds = LieSeconds, bool portsShut = false)
     {
         var (seaName, wind) = Seas[sea];
         var w = HeavyWeather(wind, 0f);
@@ -92,6 +92,11 @@ public static partial class QuickRun
         b.wind = w.Wind;
         b.step.SetAll(0f);
         b.body.freezeYaw = true;
+        if (portsShut)
+        {
+            b.design.portsShutThemselves = false;
+            b.step.PortsShut = true;
+        }
         var r = new Lie { boat = SeaBoats[boat], sea = seaName, way = off == 0f ? "head to sea" : off == 90f ? "beam-on" : string.Format(Inv, "{0:0} degrees off the sea", off) };
         double roll2 = 0;
         int n = 0, bailers = boat == 3 ? 2 : boat == 0 ? 0 : 1;
@@ -104,15 +109,35 @@ public static partial class QuickRun
             n++;
             r.rollMost = Mathf.Max(r.rollMost, Mathf.Abs(ro));
             r.water = Mathf.Max(r.water, b.step.Bilge.Fill);
+            r.shipped = Mathf.Max(r.shipped, b.step.Bilge.Water);
+            r.broke += b.step.Bilge.Broke * Dt;
             if (r.filledAt < 0f && b.step.Bilge.Swamped) r.filledAt = t;
             if (r.overAt < 0f && b.body.Up.y < 0.17f) r.overAt = t;
         }
         r.rollRms = Mathf.Sqrt((float)(roll2 / n));
-        r.line = string.Format(Inv, "B284 {0} in {1} ({2:0.0} m significant), {3}, the sails down, {4}: roll {5:0.0} deg rms, {6:0.0} at most; at most {7:P0} water in it; {8}",
+        r.ported = b.step.PortsWater;
+        r.line = string.Format(Inv, "B284 {0} in {1} ({2:0.0} m significant), {3}, the sails down, {4}: roll {5:0.0} deg rms, {6:0.0} at most; at most {7:P0} water in it ({9:0.00} m3; {10:0.00} m3 poured in by breaking crests, {11:0.00} through the ports); {8}",
             r.boat, seaName, b.sea.waves.SignificantHeight, r.way, bailers == 0 ? "no one bailing" : bailers == 1 ? "one bailing" : bailers + " bailing", r.rollRms, r.rollMost, r.water,
-            r.overAt >= 0f ? string.Format(Inv, "OVER at {0:0} s", r.overAt) : r.filledAt >= 0f ? string.Format(Inv, "FILLED at {0:0} s", r.filledAt) : "lived");
+            r.overAt >= 0f ? string.Format(Inv, "OVER at {0:0} s", r.overAt) : r.filledAt >= 0f ? string.Format(Inv, "FILLED at {0:0} s", r.filledAt) : "lived", r.shipped, r.broke, r.ported);
         return r;
     }
+    public static string BreakingShare(int sea, int across = 60, float spacing = 3.7f)
+    {
+        var (seaName, wind) = Seas[sea];
+        var o = SeaOf(HeavyWeather(wind, 0f));
+        o.waves.Advance(TourClock);
+        int breaking = 0, full = 0, n = 0;
+        for (int i = 0; i < across; i++)
+            for (int j = 0; j < across; j++)
+            {
+                float b = o.BreakingAt(new Vector3(i * spacing, 0f, j * spacing));
+                if (b > 0f) breaking++;
+                if (b >= 1f) full++;
+                n++;
+            }
+        return string.Format(Inv, "B286 {0} ({1:0.0} m significant): breaking at {2:P1} of the sea's surface, fully at {3:P1}; its crests run at {4:0.0} m/s", seaName, o.waves.SignificantHeight, (float)breaking / n, (float)full / n, o.CrestVelocity.magnitude);
+    }
+
     public static readonly float[] ReachOffs = { 40f, 45f, 50f, 60f, 75f, 90f, 135f, 180f };
 
     public sealed class Reach

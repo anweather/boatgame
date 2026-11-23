@@ -266,7 +266,12 @@ foreach (var a in asked)
                 int bb = b;
                 jobs.Add(() => QuickRun.RollsInStillWater(bb).line);
             }
-            for (int sea = 0; sea < 2; sea++)
+            for (int sea = 0; sea < QuickRun.Seas.Length; sea++)
+            {
+                int ss = sea;
+                jobs.Add(() => QuickRun.BreakingShare(ss));
+            }
+            for (int sea = 0; sea < QuickRun.Seas.Length; sea++)
                 for (int b = 0; b < QuickRun.SeaBoats.Length; b++)
                     foreach (float off in new[] { 90f, 0f })
                     {

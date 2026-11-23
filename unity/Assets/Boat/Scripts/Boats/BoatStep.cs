@@ -159,7 +159,8 @@ public sealed class BoatStep
     {
         PortsInflow = 0f;
         if (d.ports == null || d.ports.Length == 0) return 0f;
-        float nearest = float.MinValue, flow = 0f;
+        float nearest = float.MinValue, flow = 0f, wide = Mathf.Sqrt(d.portArea);
+        var outward = body.TransformDirection(Vector3.right);
         int n = d.ports.Length;
         if (portsAt == null || portsAt.Length != n)
         {
@@ -175,6 +176,8 @@ public sealed class BoatStep
             float deep = portsSea[i] - at.y;
             nearest = Mathf.Max(nearest, deep);
             if (deep > 0f) flow += PortFlow * d.portArea * Mathf.Sqrt(2f * 9.81f * deep);
+            if (hull.Breaking && deep > -Breakers.Reach)
+                flow += Breakers.Inflow * wide * hull.BreakingAt(at) * Bilge.Facing(d.ports[i].x < 0f ? -outward : outward, hull.CrestVelocity);
         }
         if (d.portsShutThemselves)
         {

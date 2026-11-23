@@ -19,9 +19,9 @@ public class SeaFoam : MonoBehaviour
     [Tooltip("How fast a fold lays foam (a full fold fills a texel in 1 / this seconds).")]
     public float rate = 5f;
     [Tooltip("Foam starts where the surface's Jacobian is under this, for each wind strength (0 to 6): set so that as much of the sea is white as in a real one (tools/measure/sea/foam.cs).")]
-    public float[] breaksUnder = { 0.15f, 0.5f, 0.6f, 0.55f, 0.555f, 0.65f, 0.625f };
+    public float[] breaksUnder = (float[])Breakers.BreaksUnder.Clone();
     [Tooltip("How far under that is a full fold.")]
-    public float foldWidth = 0.3f;
+    public float foldWidth = Breakers.FoldWidth;
     [Tooltip("How much the small waves' squeeze sharpens a fold.")]
     public float small = 0.8f;
     [Tooltip("From this wind strength to the next number, old foam is drawn out into streaks along the wind.")]
@@ -47,11 +47,7 @@ public class SeaFoam : MonoBehaviour
     public RenderTexture Texture => now;
 
     /// <summary>Where a crest starts to break (the Jacobian it folds under) at a wind strength.</summary>
-    public float FoldAt(float strength)
-    {
-        float at = Mathf.Clamp(strength, 0f, breaksUnder.Length - 1.001f);
-        return Mathf.Lerp(breaksUnder[(int)at], breaksUnder[(int)at + 1], at - (int)at);
-    }
+    public float FoldAt(float strength) => Breakers.FoldAt(breaksUnder, strength);
 
     public float Streaking(float strength) => Mathf.Clamp01((strength - streaksFrom) / (streaksFull - streaksFrom)) * (1f - CalmWater.GlassHere);
 

@@ -132,7 +132,17 @@ public class Bilge
 
         // In: over each stretch of gunwale that's under the sea, and through the seams.
         float q = (design.leak + holed) * 0.001f + ported;
-        if (launching <= 0f && Vector3.Dot(body.Up, Vector3.up) > 0f) q += OverTheSide(hull, port) + OverTheSide(hull, starboard);
+        Broke = 0f;
+        if (launching <= 0f && Vector3.Dot(body.Up, Vector3.up) > 0f)
+        {
+            q += OverTheSide(hull, port) + OverTheSide(hull, starboard);
+            if (hull.Breaking)
+            {
+                var outward = body.TransformDirection(Vector3.right);
+                Broke = BrokenAboard(hull, port, -outward) + BrokenAboard(hull, starboard, outward);
+                q += Broke;
+            }
+        }
         Inflow = q;
         Water = Mathf.Min(Hold, Water + q * dt);
 
@@ -155,6 +165,32 @@ public class Bilge
         if (Vector3.Dot(body.Up, Vector3.up) < -0.2f) Water = Mathf.Max(0f, Water - 0.5f * dt);
 
         Slosh(body, dt);
+    }
+
+    public float Broke { get; private set; }
+
+    public static float Facing(Vector3 outward, Vector3 crest)
+    {
+        outward.y = 0f;
+        crest.y = 0f;
+        if (outward.sqrMagnitude < 1e-6f || crest.sqrMagnitude < 1e-6f) return 0f;
+        return Mathf.Max(0f, -Vector3.Dot(outward.normalized, crest.normalized));
+    }
+
+    float BrokenAboard(HullWater hull, int[] side, Vector3 outward)
+    {
+        float facing = Facing(outward, hull.CrestVelocity);
+        if (facing <= 0f) return 0f;
+        float q = 0f;
+        for (int i = 0; i + 1 < side.Length; i++)
+        {
+            float b = (hull.BreakingOf(side[i]) + hull.BreakingOf(side[i + 1])) * 0.5f;
+            if (b <= 0f) continue;
+            float over = -(hull.DepthOf(side[i]) + hull.DepthOf(side[i + 1])) * 0.5f;
+            if (over > Breakers.Reach) continue;
+            q += Breakers.Inflow * Vector3.Distance(hull.CornerOf(side[i]), hull.CornerOf(side[i + 1])) * b * facing;
+        }
+        return q;
     }
 
     float OverTheSide(HullWater hull, int[] side)
