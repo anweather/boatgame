@@ -11474,3 +11474,54 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
   test failed once under the long runs); lint no errors; `node tools/sailing.mjs` (the raft and canoes) line for line
   as on B260's branch.
 - Unity side changed, NOT compiled in Unity: `ShipPlan.cs` (`PlannedKnots`, `PlannedWithin`: numbers only).
+
+## F11 The sea reflects the sky from the sky itself (2026-11-23, the cause found; not built, the PC's first clone)
+- Did (Build 1 only): on a side branch (`task/F11-terms`, pushed, not for the tip) a switch in the sea shader draws one
+  term of the sea's colour at a time (`_SeaTerm`): the water's own light times what the mirror leaves, the sky it
+  mirrors times the mirror's share, the sky it mirrors alone, the foam times its light, the colour before the air, the
+  air's own addition, the mirror's share. Taken in the Editor's Play mode by the game's own view code at midnight
+  (fair and fog), noon and sunset, 300 m off the dock at eye height; each term's mean 0.5 to 1.5 degrees under the
+  line against the sky drawn 0.5 to 1.5 degrees over it (`docs/backlog/pictures/F11/terms-table.txt`, its script
+  `terms_band.py`, and `midnight-terms-x3.jpg`, the night's four bands brightened three times).
+- Found, with numbers (of 255, after the frame's tone and gamma): **the term at fault is the sky the water mirrors.**
+  At midnight the sky over the line is 28.4 and the sea under it 30.8; the sky the water mirrors there reads 63.2,
+  more than twice the sky it should be (28.4 over the line, 28.1 ten degrees up), and pale grey where the sky is blue
+  (the picture); times the mirror's share (0.49) it gives 26.0, the water's own light 7.4, the foam 0.2, the air 0.0.
+  In fog the same (63.1 mirrored against 28.7). At sunset the other way: the mirrored sky 109.5 under a glow of 160.4
+  over the line (the far sea dark under the glow); at noon 178.1 under 227.0. So the reflection probe's sky (a
+  128-pixel picture with no cloud pass, the review's reading) is brighter and greyer than the sky at night and
+  darker by day and dusk; the water's own light and the foam are not the excess.
+- Not built: Build 2 and 3 (the reflection asked of the sky itself, by its own sums or a picture of it made from
+  them). The batch had no room for it; the table above is its start. Every "Done when" line is open.
+
+## R03 Two-player tests and debug rows register themselves (2026-11-23, still blocked: on today's tip the plain run writes no report; the PC's first clone)
+- Its commit (e7d5d21f) applies to today's tip without a conflict (cherry-picked as cdb74574, pushed as
+  `task/R03-on-tip-blocked`); every `-net-test-*` switch the tip's `NetSession` and `tools/net.mjs` name is still
+  registered by a test's own file (none lost).
+- On its own blocked branch (the old base, 7e9a5266) built today, two players agreed 4 in 4 (`net.mjs` plain: boats
+  0.42 to 0.65 m, players 0.41 to 0.46 m): the 5-in-5 disagreement of the night did not come back (that run had the
+  nightly's Editor open beside it and the slow set running, T69's).
+- On today's tip with R03 (batch B, 13:12 to 13:36): lint, compile, the Editor's tests (29), the tools' tests (180),
+  `dotnet test core` 573 of 573, the quick scripted run c42270d57a05 to the bit, `body` 0 m, `hands` 0.081 m against
+  0.080 (0.063 in batch A an hour before; the core's long set ran beside it), the golden views 20 of 24 against batch A's
+  take (raft-deck-sail, village-from-sea, wreck-island and whitecaps moved, the rocking raft and the foam, taken at
+  half the speed beside the long set), `tie` and `hands` two-player runs agree (tie: boats 0.43 m, players 0.22 m;
+  hands: each hold within 0.07 m), **but the plain run, three in three, wrote no report on the host** ("no report from
+  the host": the games ran their 30 s, the host's log stops at "hosting here", no exception in it), and in `tie` the
+  joiner never tied the raft (0 reports tied on both, no `NET TIE` line from the joiner; on R03's own branch 28).
+  Not found in the time left; R03 stays blocked, not merged.
+
+## T69, proved beside the slow set (2026-11-23, Done)
+- The slow set after batch A (`nightly.mjs --after-batch`, the nightly's clone at b418436, this code): it says
+  `after the run: no Unity process of the clone` before it begins (12:58). Beside its guards (from 13:59, a guard at a
+  time), this clone's quick scripted run asked at 14:01:38 and waited for its `walk` guard, then took the lock at
+  14:04:04, **2 min 23 s**; its `hands` guard asked behind the slow set's `jump` guard, said "which asked first", and
+  took it after **54 s**. The run's hash c42270d57a05 to the bit; `hands` 0.063 m. Its core long set hit its own
+  60-minute deadline (exit 1, "60.0 min") with this clone's core runs and builds beside it; that step only waited for
+  the processor, not the lock, so it is reported failed, as meant. The slow set's end and its Editor's close: its
+  own log and `summary.md`. A step made to wait past its deadline on purpose: proved by the tools' tests only.
+
+## B283 merged (2026-11-23, Done)
+- `origin/task/B283-the-ships-speed-across-the-wind` (7ac262ad) merged on the tip (its conflict the log, both kept):
+  `dotnet test core` 573 of 573; compiled in Unity, the scene rebuilt the same; lint no errors; the Editor's tests
+  (29 classes) passed.
