@@ -24,12 +24,17 @@ public static class StartScene
             return;
         }
         foreach (var root in first.GetRootGameObjects()) root.SetActive(false);
+        wanted = name;
         SceneManager.sceneLoaded += Said;
+        Debug.Log($"START SCENE {name} in place of {first.name} ({first.rootCount} things put out)");
         SceneManager.LoadScene(name, LoadSceneMode.Single);
     }
 
+    static string wanted;
+
     static void Said(Scene scene, LoadSceneMode mode)
     {
+        if (scene.name != wanted) return;
         SceneManager.sceneLoaded -= Said;
         var names = new System.Collections.Generic.List<string>();
         foreach (var root in scene.GetRootGameObjects()) names.Add(root.name);
