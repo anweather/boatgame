@@ -359,7 +359,7 @@ public class PauseMenu : MonoBehaviour
     void Ring()
     {
         if (!byPad || chosenAt.width <= 0f) return;
-        if (ring == null) ring = HelmHud.Round(64, 0.74f, 0.92f);
+        if (ring == null) ring = PanelRows.Round(64, 0.74f, 0.92f);
         float size = 22f;
         GUI.DrawTexture(new Rect(chosenAt.x - size - 8f, chosenAt.y + (chosenAt.height - size) * 0.5f, size, size), ring);
     }

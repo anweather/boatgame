@@ -5,6 +5,13 @@ using UnityEngine;
 
 public class NetOwnRaftTest : MonoBehaviour
 {
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void Register()
+    {
+        NetTests.Add<NetOwnRaftTest>("-net-test-own");
+        NetTests.Add("-net-test-moored", nameof(NetOwnRaftTest), go => NetTests.Once<NetOwnRaftTest>(go).moored = true);
+    }
+
     public const float Apart = 1000f, MooredApart = 400f, Met = 60f, PictureAt = 70f, Wind = 3f, Times = 2f;
 
     public bool moored;

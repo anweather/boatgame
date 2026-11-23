@@ -21,6 +21,20 @@ GameObjects, one player hosting.
   clear of R03).
 - `NetSession`: host or join, by address or by a Relay join code; the debug
   panel's buttons, and command-line flags for tests.
+- **A two-player test registers itself (R03, D22):** its own file says its switch
+  (`[RuntimeInitializeOnLoadMethod] static void Register() => NetTests.Add<NetTieTest>("-net-test-tie");`,
+  `NetTests.cs`), and `NetSession` starts every one the command line asks for (`NetTests.StartAsked`), in the
+  order of their switches; `NetSession` names no test and no other module's thing (0 lines, from 69). The tests
+  once written inside `NetSession.Update` are each their own component now (`NetTillerTest`, `NetOverboardTest`,
+  `NetPullTest`, `NetWarpTest`, `NetEdgeTest`, `NetSaveTest`, `NetStillTest`, `NetTieTest`, `NetBreezeTest`,
+  `NetGustTest`, `NetWashUpSwimTest`, `NetGlassTest`), and `-net-film` is `NetFilmTest`. The report a second
+  (`-net-report`) is made of pieces each module registers at a place in the line (`NetTests.Reports`: the
+  clocks 100 and 120 here, the hour 110 and the wind 300 and the weather 400 in `SkyInTheNetReport`, the
+  breeze 310 in `BreezeInTheNetReport`, the boats 200 and their ties 500 in `BoatsInTheNetReport`,
+  the players 600 and the voice 700 here; the jumps 130 in `BreezeInTheNetReport`), all in this folder because the module
+  map (R01, `tools/modules.txt`) lets the network use the sky, the sea, the land and the boats and not the other way;
+  so the line is word for word as before and `net.mjs` reads it as it did.
+  A new test adds a file; nothing in `NetSession` changes.
 - `NetWorld`: the host's clock, hurried time and hand-set wind, for everyone;
   also the starting wind, the gust's moment and place and the new mast
   (`../Land/CLAUDE.md`), loose things (`LooseShared`, the pulls list and their RPCs)

@@ -6,6 +6,9 @@ using UnityEngine;
 // A test of the loom and the woven sail shared by two players (B10; tools/net.mjs <folder> 90 local sail), on both copies (-net-test-sail; NetSession adds it). Both begin wrecked; once the joiner is in, the host jumps to the village, hangs twelve bundles on the rack by script, moves the world's clock on six hours and six more, and puts the woven sail the loom made aboard the raft. The joiner then takes it up off the deck and lets it go at the mast. Twice a second each copy logs a NET SAIL line: the rack, the loom, the raft's sail and every rolled sail.
 public class NetSailTest : MonoBehaviour
 {
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void Register() => NetTests.Add<NetSailTest>("-net-test-sail");
+
     float stepAt, nextLog;
     int step;
     string doing = "waiting for the other";

@@ -5,6 +5,9 @@ using UnityEngine;
 // A test of flying with two players (B243; tools/net.mjs <folder> 50 local fly), on both copies (-net-test-fly; NetSession adds it). Both begin aboard the raft. The joiner takes to the air, hangs 25 m over the sea beside the raft, flies on along the raft, then stops flying and drops into the sea; the host watches it and saves a picture of it in the air. Twice a second of the shared clock each copy logs a NET FLY line: where the joiner's feet are as it has them, whether it flies and whether it is in the water.
 public class NetFlyTest : MonoBehaviour
 {
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void Register() => NetTests.Add<NetFlyTest>("-net-test-fly");
+
     int step;
     float stepAt;
     double nextLog;
