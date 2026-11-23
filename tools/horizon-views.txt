@@ -102,3 +102,17 @@ d0-alt-15m-level      12    sea:300,15     out     0     60  detail=0,as=flown  
 d0-alt-250m-level     12    sea:300,250    out     0     60  detail=0,as=flown                             -       -
 d0-alt-500m-level     12    sea:300,500    out     0     60  detail=0,as=flown                             -       -
 d0-near-figure-noon   12    sea:300,1.7    out     0     60  detail=0,rock=1,apart=1,loose=3               figure  -
+
+# from a height at sunset and at midnight, toward the sun (the moon at midnight) and away (F26)
+alt-60m-sunset-sun    17.9  sea:300,60     sun     0     60  as=flown                                      -       -
+alt-60m-sunset-away   17.9  sea:300,60     sun+180 0     60  as=flown                                      -       -
+alt-60m-0000-sun      0     sea:300,60     sun     0     60  as=flown                                      -       -
+alt-60m-0000-away     0     sea:300,60     sun+180 0     60  as=flown                                      -       -
+alt-250m-sunset-sun   17.9  sea:300,250    sun     0     60  as=flown                                      -       -
+alt-250m-sunset-away  17.9  sea:300,250    sun+180 0     60  as=flown                                      -       -
+alt-250m-0000-sun     0     sea:300,250    sun     0     60  as=flown                                      -       -
+alt-250m-0000-away    0     sea:300,250    sun+180 0     60  as=flown                                      -       -
+alt-500m-sunset-sun   17.9  sea:300,500    sun     0     60  as=flown                                      -       -
+alt-500m-sunset-away  17.9  sea:300,500    sun+180 0     60  as=flown                                      -       -
+alt-500m-0000-sun     0     sea:300,500    sun     0     60  as=flown                                      -       -
+alt-500m-0000-away    0     sea:300,500    sun+180 0     60  as=flown                                      -       -

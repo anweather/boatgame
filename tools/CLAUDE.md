@@ -372,11 +372,12 @@ the others and exits 1.
 - **Two takes side by side:** `node tools/views.mjs compare <folder a> <folder b> [out]` (the golden views' sums,
   `tools/golden.py`, by region, the horizon from `pictures.json`, the limits `lib/limits.mjs` times the view's
   `loose=`); `node tools/views.mjs sheet <folder> <out.jpg>` a contact sheet.
-- **The horizon set (T53):** `tools/horizon-views.txt`, 86 views: 300 m off the dock at eye height at 8 hours by 5
+- **The horizon set (T53):** `tools/horizon-views.txt`, 98 views: 300 m off the dock at eye height at 8 hours by 5
   weathers; 6 heights (2, 15, 60, 250, 500 m, 3,000 m marked `high=1`) level, 30 degrees down and straight down (85
   degrees flown); over the home and forest islands from 60, 300 and 500 m; a swimmer under the sea at 0.5, 3, 10 and 30 m (the last held at 25 m, the deepest play dives); a
   player, a palm, a sail and a mast across the horizon at noon and sunset, rocking (`loose=3`: the raft and the
-  figure are not the same from one take to the next); ten again at detail 0. About 4.5 minutes from the build. Its
+  figure are not the same from one take to the next); ten again at detail 0; from 60, 250 and 500 m at sunset and
+  midnight, toward the sun and away (F26). About 6 minutes from the build. Its
   rules: the `horizon-*` guards (T54).
 - **Near things before and after a far change:** `tools/near-views.txt` (the raft near only and whole, the village
   about 100 m off), taken before and after and set side by side with `views.mjs compare` (F05).
