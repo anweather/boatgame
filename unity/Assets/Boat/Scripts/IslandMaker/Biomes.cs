@@ -234,6 +234,12 @@ public static class Biomes
         },
     };
 
+    static Biomes()
+    {
+        foreach (var id in new[] { "palms", "downs", "pines", "moor" }) Find(id).share = 1.4f;
+        foreach (var id in new[] { "giant", "geode", "glass", "rust" }) Find(id).share = 0.7f;
+    }
+
     public static Biome Find(string id)
     {
         foreach (var b in All)

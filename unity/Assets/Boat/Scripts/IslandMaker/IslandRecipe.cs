@@ -46,27 +46,28 @@ public sealed class IslandRecipe
     {
         int square = Key(i, j);
         float U(int k) => Seeded.Unit(worldSeed, square, 40 + k);
-        float z = j * Square;
-        float x = i * Square;
-        float warm = Mathf.Clamp01((z > 0f ? HomeWarmth * (1f - z / World.North) : HomeWarmth + (1f - HomeWarmth) * z / World.South) + (U(0) - 0.5f) * 0.15f);
-        float wet = Mathf.Clamp01(0.5f + 0.4f * Broad(worldSeed, x, z, 3) + (U(1) - 0.5f) * 0.2f);
-        float far = new Vector2(World.Toward(0f, x), z).magnitude / 1000f;
-        float strange = Mathf.Clamp01(HomeCalm + 0.7f * Mathf.Pow(far / StrangeFarKm, 0.8f) + (U(2) - 0.5f) * 0.4f);
-        Biome best = null;
-        float bestFit = -1f;
-        for (int b = 0; b < Biomes.All.Length; b++)
-        {
-            float fit = Biomes.All[b].Fit(warm, wet, strange) * (0.75f + 0.5f * U(10 + b));
-            if (fit > bestFit)
-            {
-                bestFit = fit;
-                best = Biomes.All[b];
-            }
-        }
+        var climate = ClimateOf(worldSeed, i, j);
+        float warm = climate.x, wet = climate.y, strange = climate.z;
+        var best = BiomeChoice.Draw(worldSeed, warm, wet, strange, U(10));
         var r = new IslandRecipe { seed = (int)(U(3) * 1e9f), biome = best, warmth = warm, wetness = wet, strangeness = strange };
         r.Fill();
         return r;
     }
+
+    public static Vector3 ClimateOf(int worldSeed, int i, int j)
+    {
+        int square = Key(i, j);
+        float U(int k) => Seeded.Unit(worldSeed, square, 40 + k);
+        float z = j * Square, x = i * Square;
+        float warm = Mathf.Clamp01(WarmthAt(z) + (U(0) - 0.5f) * 0.15f);
+        float wet = Mathf.Clamp01(0.5f + 0.4f * Broad(worldSeed, x, z, 3) + (U(1) - 0.5f) * 0.2f);
+        float strange = Mathf.Clamp01(StrangenessAt(x, z) + (U(2) - 0.5f) * 0.4f);
+        return new Vector3(warm, wet, strange);
+    }
+
+    public static float WarmthAt(float z) => Mathf.Clamp01(z > 0f ? HomeWarmth * (1f - z / World.North) : HomeWarmth + (1f - HomeWarmth) * z / World.South);
+
+    public static float StrangenessAt(float x, float z) => Mathf.Clamp01(HomeCalm + 0.7f * Mathf.Pow(new Vector2(World.Toward(0f, x), z).magnitude / 1000f / StrangeFarKm, 0.8f));
 
     public static int Key(int i, int j) => (i + 4096) * 8192 + (j + 4096);
 

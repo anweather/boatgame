@@ -49,6 +49,9 @@ nothing in the game uses it yet (the islands in play are still `IslandPlan`'s fo
 - **Sizes:** `IslandScale` and `IslandRecipe.Radii(scale)`; `IslandRecipe.Of(biome, seed, scale)` makes one of a
   size; `EstimatedLand` is what the world pass and the site rules size an island by.
 
+- **The biome draw** (D29): `BiomeChoice.Draw(seed, warm, wet, strange, roll)`; `Balance(seed)` is computed once a
+  world from every square's `IslandRecipe.ClimateOf`, so each biome holds about its `Biome.share`.
+
 ## Rules
 
 - Plain arithmetic, any thread; the same recipe makes the same ground.
@@ -59,6 +62,7 @@ nothing in the game uses it yet (the islands in play are still `IslandPlan`'s fo
   (`WorldSitesTests`).
 - A ramp up a steep hill winds and is mostly ramp, not steps; no way fills the sea or cuts past its cap; a
   settled island keeps its landing and the site rules (`WaysTests`).
+- Every biome within half and twice its share; home's neighbours ordinary (`BiomeBalanceTests`).
 - Judge a change on the sheets: `dotnet run --project core/Islands -c Release -- sheet 1 biomes.png 20` and
   `... sheet 1 near.png 20 world`; `census 1` for the counts, `faults 1` for why recipes fail; `closeup 1 c.png` for streets, ramps, terraces and
   fields at 1 to 1.5 m a pixel; `lineup 1 l.png` for sizes at one scale; `biome 1 downs d.png` for ten of a biome.
