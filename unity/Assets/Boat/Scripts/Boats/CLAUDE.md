@@ -224,6 +224,31 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   the blades in the water at mid-stroke. Every boat without blades is as it was. `node tools/sailing.mjs oars`
   (`QuickRun.ShipRowedInACalm`, `ShipTurnedByOars`, `ShipStoppedByOars`, `ShipRowedIntoTheWind`, `ShipRowedUnderSail`,
   `ShipRowedInASwell`); `core/Tests/ShipOarsTests.cs`; the kept table in `docs/backlog/pictures/B273/`.
+- **The ship's mooring (B282):** the Debug page's ship (`OwnRafts.LayShip`) is laid at a mooring off the dock's head:
+  a pile (`The ship's mooring`, a kit post with a `Bollard` on it, made the first time she is laid) where the water is
+  deeper than her draft by `ShipUnderKeel` (0.5 m) at the lowest sea (`LowestSea`, 0.5 m under the sea's level: half
+  a 1 m swell's height; the game has no tide) everywhere she can swing on a `ShipRope` (4 m) from it, her length and
+  half her beam round (`OwnRaftPlan.ShipMooring`, `DeepAround`, `SwingReach`; the swing clear of the dock); she lies
+  her rope and half her length off the pile, bow to it. A save names the pile as `OwnRafts.TiedToHerMooring` (-2), so
+  no post's number moves. One reaches her from the dock by swimming out from its head and climbing her side.
+  Before, laid off the dock's head and tied to its post with the 6 m painter, she lay aground (her keel in 1.1 to
+  3.3 m of water). `node tools/landing.mjs ship --times 10 --aboard`: the water under her keel along her when laid,
+  after each of ten loads (each within 0.5 m of where she was saved) and a minute later (0.5 m at least), then the
+  swim out and the climb aboard. `OwnRaftTests.TheShipIsMooredWhereEverySwingOfHerRopeIsDeepEnoughUnderHerKeel`.
+- **The ship drawn and walked (B261):** `ShipLook` (on the ship, laid by `OwnRaftsPart`) draws her from her parts
+  list: `ShipMesh` (plain, in the core) makes every part's triangles (a box, an eight-sided spar or rope, a six-sided
+  turned post swelling at its middle, a sixteen-sided ring, a flag as a thin box), gathered a building-kit look at a
+  time, each in the kit's material for that look (`BuildingKit.Of`): eight meshes, about 46,000 triangles. The plain
+  hull and deck the boat draws are hidden (their shape, the sea's mask inside her and the sails' cloth stay); each
+  mast's furled sails show while its sail is down (`ShipLook.FurledBelow`). She is walked on her levels
+  (`BoatDesign.levels`, `ShipWalk`, plain, in the core): the feet stand on the highest deck, stair or floor under them
+  within a step up (`StepUp`, 0.35 m) or a short drop (`Drop`, 0.45 m) of where they were (`ShipParts.Floors`,
+  `ShipPlan.Stairs` as ramps), and a step is taken only where a surface carries on and no wall, bulkhead, rail or mast
+  stands across it from the knees to the head (`ShipParts.Walls`, `ShipPlan.Masts`); a step against one slides along
+  it. Another player's body on her is not held to one deck (`NetSailor`). `ShipWalkTests` walk from the rowers' place
+  up the hatch, aft to the wheel, forward to the fore deck and into the cabin; `ShipMeshTests`. The game's own pictures
+  of her: `tools/ship-views.txt` (the place `ship:<x>,<y>,<z>`, in her frame, lays her at her mooring and holds her
+  resting). Not yet: the rope ladders climbed to the crow's nest, and the sea kept out of her lower deck (B265).
 - **A raft of one's own (B182):** `OwnRafts` (the scene's "Own rafts", made by the builder) holds three spare
   rafts ("Own raft 1" to "3", `Boat.ownRaft`, stowed at the start). The debug panel's "a raft of my own"
   (`OwnRafts.Ask`) gives the player who presses it the one that is theirs (`OwnRaftBook`, by their sign-in id

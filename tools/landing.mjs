@@ -292,12 +292,14 @@ async function ship() {
       await wait(1500);
       if (n === 1) console.log(`moved away: ${JSON.stringify(await read())}`);
       await ev('UnityEngine.Object.FindFirstObjectByType<PauseMenu>().LoadNow(); return 1;');
-      await wait(4000);
+      await editor.until(`return (new UnityEngine.Vector2(OwnRafts.Instance.ship.transform.position.x, OwnRafts.Instance.ship.transform.position.z) - new UnityEngine.Vector2(${atDock.at[0]}f, ${atDock.at[1]}f)).magnitude < 20f;`, { seconds: 30, every: 50, what: 'the ship laid by the load' });
       const back = await read();
+      await wait(4000);
+      const after = await read();
       const under = await underKeel();
       worst = Math.max(worst, apart(back.at, atDock.at));
       worstUnder = Math.min(worstUnder, under.m);
-      check(back.laid === 'laid' && apart(back.at, atDock.at) < 0.5, `at the dock, load ${n} of ${times}: the ship ${back.laid} ${apart(back.at, atDock.at).toFixed(2)} m from where it was saved, ${under.m.toFixed(2)} m of water under her keel at its least`);
+      check(back.laid === 'laid' && apart(back.at, atDock.at) < 0.5, `at the dock, load ${n} of ${times}: the ship laid ${apart(back.at, atDock.at).toFixed(2)} m from where it was saved (${apart(after.at, atDock.at).toFixed(2)} m 4 s on, swinging on her rope), ${under.m.toFixed(2)} m of water under her keel at its least`);
       check(atDock.post >= 0 && back.post === atDock.post, `tied to post ${back.post} (saved tied to ${atDock.post})`);
     }
     if (times > 1) console.log(`over ${times} loads: at most ${worst.toFixed(2)} m from where she was saved, at least ${worstUnder.toFixed(2)} m under her keel`);

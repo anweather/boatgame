@@ -362,7 +362,7 @@ the others and exits 1.
 - **A views file** is the golden views' (`tools/golden-views.txt`'s columns: `name hour place yaw pitch fov weather
   with near`). Places: `sea:<out>,<up>[,<side>]` (from the dock's head; `<up>` below 0 is under the sea), `dock`,
   `hill`, `hut`, `deck` (a spare raft laid 60 m off the dock, from its stern), `palm`, `home:<off>,<up>` (off the home
-  island's middle along the village's way), `forest:<off>,<up>`, `wreck:<off>,<up>`, `xyz:<x>,<y>,<z>`. The weather, a
+  island's middle along the village's way), `forest:<off>,<up>`, `wreck:<off>,<up>`, `xyz:<x>,<y>,<z>`, `ship:<x>,<y>,<z>` (in the ship's own frame: she is laid at her mooring and held resting, B261; `tools/ship-views.txt`). The weather, a
   list of `key=value`: the sky's fields (`humidity`, `overcast`, `mid`, ...: `WeatherCells.Local`'s), `storm=<km>@<bearing>:<size>`,
   `flash=` or `bolt=<km>@<bearing>|off`, `fog=`, `wind=` (the sea's waves), `world=<km>|flat` (the world's radius in the
   drawing; a new game's when not given), `detail=0|1|2` (the menu's detail), `as=swimmer` (the player swimming at the place, held that far under the surface over it, so the underwater look comes on as in play: T60), `as=flown` (the player flown there, the
