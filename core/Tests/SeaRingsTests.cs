@@ -82,4 +82,23 @@ public class SeaRingsTests
         Assert.That(SeaRings.HeightStep(500f), Is.EqualTo(256f));
         Assert.That(SeaRings.HeightStep(3000f), Is.EqualTo(256f));
     }
+
+    [TestCase(64f)]
+    [TestCase(128f)]
+    [TestCase(256f)]
+    public void AnEyeBobbingAboutAStepRebuildsTheMeshOnce(float step)
+    {
+        float held = -1f;
+        int rebuilds = 0;
+        for (int i = 0; i < 400; i++)
+        {
+            float eye = step + Mathf.Sin(i * 0.37f) * 1f;
+            float now = SeaRings.HeightStep(eye, held);
+            if (now != held) rebuilds++;
+            held = now;
+        }
+        Assert.That(rebuilds, Is.EqualTo(1));
+        Assert.That(SeaRings.HeightStep(step * 1.2f, held), Is.EqualTo(SeaRings.HeightStep(step * 1.2f)), "past the slack the step follows the eye");
+        Assert.That(SeaRings.HeightStep(step * 0.8f, held), Is.EqualTo(SeaRings.HeightStep(step * 0.8f)));
+    }
 }
