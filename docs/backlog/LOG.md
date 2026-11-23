@@ -10047,3 +10047,10 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
   (the reach of a fire, the surf in a calm), the user's; the surf's placement is a fault that can be fixed once it can
   be heard. The tool is on `task/B67-fog-sounds`, not merged.
 - For the user: in fog, should the village's fire be heard at 300 m and the reef's surf at 150 m in near calm water?
+
+## The curator's rulings (2026-11-23, night)
+- B269's core half (`origin/task/B269-the-ship-holds-her-course`, 9985cbd7): accepted for broad and running (drift 0.2 to 3.9 degrees a minute). Across the wind and at 40 degrees a ship may want a little wheel: judged by B270 with the wheel held at its balancing angle, not centred. The turning circle of 384 m is not accepted: B270 (140 m). The PC's builder merges and compiles the branch; B269 is done when it compiles and its numbers hold in Unity.
+- R05 (the Mac): the 3 lines left in `Islands.cs` are material fields the scene's builder sets; accepted.
+- B145 (the Mac): a far boat rides the host's sea, not its own (B271). B67 waits on the user (B272).
+- The PC's first night builder was cut off by a server error with T62, T51, T64, R02 and R03 committed and not pushed; a second builder finishes the batch.
+
