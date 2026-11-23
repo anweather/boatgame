@@ -1,0 +1,78 @@
+using UnityEngine;
+
+// What an island is made of and what lives on it (the islandmaker module, D24): its climate, how strange it is, the names and colours of its eight grounds, the landforms it likes, and what grows, roams and can be taken there. Every biome names a beach ground: every island has at least one beach.
+public enum IslandGround
+{
+    Deep,
+    Shallows,
+    Reef,
+    Beach,
+    Low,
+    Mid,
+    High,
+    Cliff,
+    Lake,
+}
+
+public enum Landform
+{
+    Dome,
+    Ridge,
+    Caldera,
+    Mesa,
+    Spires,
+    Twins,
+    Crescent,
+    Shelf,
+}
+
+public sealed class GroundLook
+{
+    public readonly string name;
+    public readonly Color colour;
+
+    public GroundLook(string name, Color colour)
+    {
+        this.name = name;
+        this.colour = colour;
+    }
+}
+
+public sealed class Biome
+{
+    public string id, name, oddity;
+    public float warmth, wetness, strangeness;
+    public float reefShare, cliffShare;
+    public Vector2 peak = new Vector2(20f, 80f), radius = new Vector2(80f, 260f);
+    public Landform[] forms = { Landform.Dome };
+    public GroundLook beach, low, mid, high, cliff, lake;
+    public string[] growth = System.Array.Empty<string>();
+    public string[] roams = System.Array.Empty<string>();
+    public string[] hunts = System.Array.Empty<string>();
+    public string[] fish = System.Array.Empty<string>();
+    public string[] goods = System.Array.Empty<string>();
+    public string[] wrecks = System.Array.Empty<string>();
+    public string[] signs = System.Array.Empty<string>();
+
+    public GroundLook Look(IslandGround g)
+    {
+        switch (g)
+        {
+            case IslandGround.Beach: return beach;
+            case IslandGround.Low: return low;
+            case IslandGround.Mid: return mid ?? low;
+            case IslandGround.High: return high ?? mid ?? low;
+            case IslandGround.Cliff: return cliff ?? high ?? low;
+            case IslandGround.Lake: return lake ?? Biomes.FreshWater;
+            case IslandGround.Reef: return Biomes.CoralReef;
+            case IslandGround.Shallows: return Biomes.ShallowWater;
+            default: return Biomes.DeepWater;
+        }
+    }
+
+    public float Fit(float warm, float wet, float strange)
+    {
+        float dw = warm - warmth, dv = wet - wetness, ds = strange - strangeness;
+        return 1f / (1f + dw * dw * 6f + dv * dv * 4f + ds * ds * 5f);
+    }
+}

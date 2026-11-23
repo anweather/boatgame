@@ -1,0 +1,101 @@
+using UnityEngine;
+
+// An island's recipe (D24): the handful of numbers the island maker shapes one island from: its biome, landform, size, how long and ragged, how high, how many beaches (one at least) and how wide, how much of the rest of its shore is cliff, its reef. Rolled from the world's seed and the island's square: warmer to the south (the sand coast), colder to the north (the ice wall), stranger the farther from home.
+public enum ReefKind
+{
+    None,
+    Fringing,
+    Barrier,
+}
+
+public sealed class IslandRecipe
+{
+    public const float HomeCalm = 0.08f, HomeWarmth = 0.8f, StrangeFarKm = 130f, MostBeaches = 4, Square = World.Around / World.SquaresAround;
+
+    public int seed;
+    public Biome biome;
+    public Landform form;
+    public float radius = 150f, stretch = 1.2f, turn, rough = 0.3f;
+    public float peak = 40f;
+    public int beaches = 1;
+    public float beachArc = 50f, beachBearing;
+    public float cliffs = 0.2f;
+    public ReefKind reef = ReefKind.None;
+    public float reefOut = 60f, reefWidth = 18f, reefTop = 0.4f, lagoon = 3f, deep = 30f;
+    public float warmth, wetness, strangeness;
+
+    public static IslandRecipe Of(Biome biome, int seed)
+    {
+        var r = new IslandRecipe { seed = seed, biome = biome, warmth = biome.warmth, wetness = biome.wetness, strangeness = biome.strangeness };
+        r.Fill();
+        return r;
+    }
+
+    public static IslandRecipe Roll(int worldSeed, int i, int j)
+    {
+        int square = Key(i, j);
+        float U(int k) => Seeded.Unit(worldSeed, square, 40 + k);
+        float z = j * Square;
+        float x = i * Square;
+        float warm = Mathf.Clamp01((z > 0f ? HomeWarmth * (1f - z / World.North) : HomeWarmth + (1f - HomeWarmth) * z / World.South) + (U(0) - 0.5f) * 0.15f);
+        float wet = Mathf.Clamp01(0.5f + 0.4f * Broad(worldSeed, x, z, 3) + (U(1) - 0.5f) * 0.2f);
+        float far = new Vector2(World.Toward(0f, x), z).magnitude / 1000f;
+        float strange = Mathf.Clamp01(HomeCalm + 0.7f * Mathf.Pow(far / StrangeFarKm, 0.8f) + (U(2) - 0.5f) * 0.4f);
+        Biome best = null;
+        float bestFit = -1f;
+        for (int b = 0; b < Biomes.All.Length; b++)
+        {
+            float fit = Biomes.All[b].Fit(warm, wet, strange) * (0.75f + 0.5f * U(10 + b));
+            if (fit > bestFit)
+            {
+                bestFit = fit;
+                best = Biomes.All[b];
+            }
+        }
+        var r = new IslandRecipe { seed = (int)(U(3) * 1e9f), biome = best, warmth = warm, wetness = wet, strangeness = strange };
+        r.Fill();
+        return r;
+    }
+
+    public static int Key(int i, int j) => (i + 4096) * 8192 + (j + 4096);
+
+    static float Broad(int worldSeed, float x, float z, int salt)
+    {
+        const float Cell = 30000f;
+        float fx = x / Cell, fz = z / Cell;
+        int ix = Mathf.FloorToInt(fx), iz = Mathf.FloorToInt(fz);
+        float tx = fx - ix, tz = fz - iz;
+        tx = tx * tx * (3f - 2f * tx);
+        tz = tz * tz * (3f - 2f * tz);
+        float V(int a, int b) => Seeded.Unit(worldSeed, Key(a, b), 7 + salt) * 2f - 1f;
+        return Mathf.Lerp(Mathf.Lerp(V(ix, iz), V(ix + 1, iz), tx), Mathf.Lerp(V(ix, iz + 1), V(ix + 1, iz + 1), tx), tz);
+    }
+
+    float P(int k) => Seeded.Plan(seed, k);
+
+    void Fill()
+    {
+        var b = biome;
+        form = b.forms[Mathf.Min(b.forms.Length - 1, (int)(P(1) * b.forms.Length))];
+        float size = P(2);
+        radius = Mathf.Lerp(b.radius.x, b.radius.y, size * size);
+        stretch = form == Landform.Twins ? Mathf.Lerp(1.6f, 2.2f, P(3)) : Mathf.Lerp(1f, 1.8f, P(3));
+        turn = P(4) * Mathf.PI;
+        rough = Mathf.Lerp(0.15f, 0.42f, P(5));
+        peak = Mathf.Lerp(b.peak.x, b.peak.y, Mathf.Lerp(size, P(6), 0.5f));
+        if (form == Landform.Shelf) peak = Mathf.Min(peak, 12f);
+        beaches = 1 + (int)(P(7) * P(7) * MostBeaches);
+        beachArc = Mathf.Lerp(28f, 80f, P(8));
+        beachBearing = P(9) * 360f;
+        cliffs = Mathf.Clamp01(b.cliffShare + (P(10) - 0.5f) * 0.4f);
+        float reefRoll = P(11);
+        reef = reefRoll >= b.reefShare ? ReefKind.None : reefRoll < b.reefShare * 0.55f ? ReefKind.Barrier : ReefKind.Fringing;
+        reefOut = reef == ReefKind.Barrier ? Mathf.Lerp(60f, 160f, P(12)) : Mathf.Lerp(18f, 36f, P(12));
+        reefWidth = Mathf.Lerp(12f, 30f, P(13));
+        lagoon = Mathf.Lerp(1.8f, 6f, P(14));
+    }
+
+    public float Reach => radius * stretch * (1f + rough * 1.6f) + (reef != ReefKind.None ? reefOut + reefWidth : 0f) + 140f;
+
+    public string Line() => $"{biome.name} ({biome.id}), {form}, {radius:0} m x{stretch:0.0}, peak {peak:0} m, {beaches} beach{(beaches == 1 ? "" : "es")}, cliffs {cliffs:0.00}, reef {reef}";
+}

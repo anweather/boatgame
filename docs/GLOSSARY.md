@@ -25,6 +25,12 @@ and the sailing word follows once in brackets.
 : The wind a moving boat feels: the true wind minus the boat's own motion.
   The sail works in it, and the flag at the top of the mast shows it.
 
+**Ask**, **step** and **board**
+: What someone wants done (D23): its **steps** each count one kind of **deed** (this many, of this thing, at this
+  place), in order or not, by a time or not; doing them all earns its **reward**. Each place's **board** offers three
+  asks a day, fixed by the seed, the place and the day. An ask's **kind** (archetype) is fetch, carry, ferry, find,
+  chart, catch, raise, hunt, race, supply, sound or weather. The crew's taken asks are its **journal**.
+
 **Atoll**
 : A ring of reef round a deep lagoon, with low sandy islets on parts of the
   ring and no land in the middle. One of the four kinds of island (D13).
@@ -37,6 +43,12 @@ and the sailing word follows once in brackets.
 : One of the four reaches of the view, measured from the eye in 3D (D20): the near (hands, deck, one's own body), the
   middle (islands and boats about), the far (the horizon, far islands, storms) and the sky. Each thing drawn says
   what it draws in each.
+
+**Biome**
+: What an island is made of and what lives there (D24): its warmth, wetness and **strangeness**, its grounds' names
+  and colours, the landforms it takes, its plants, beasts, fish, goods, wrecks and warning signs. From the ordinary
+  (Palm isle, Pine fells) to the bizarre (Glass dunes, Sleeping giant). Replaces the four kinds of D13 and the
+  peoples' themes as what an island is.
 
 **Beam**
 : A pole lashed across two hulls to hold them together (D9). Two canoes and
@@ -125,6 +137,10 @@ and the sailing word follows once in brackets.
   the same files in `core/` (T08), so a machine with no Unity can work on it.
   The open Editor still checks it before a merge.
 
+**Cowrie**
+: The money (D23): a shell, held, counted in whole numbers. Kept in a **purse**, the **strongbox** or the **chest**
+  (see **Hoard**).
+
 **Crew** and **jobs**
 : The players on one boat. Each one's job is what their hands are holding:
   steering, bailing, watching, reefing the sail, patching, checking the
@@ -146,6 +162,11 @@ and the sailing word follows once in brackets.
 **Dock**
 : The village's walkway of boards on posts out into the lagoon, where a boat
   is brought in. Two torches burn at its end by night.
+
+**Deed**
+: One plain fact the game reports for the goals module (D23): got, gave, reached, sighted, charted, caught, raised,
+  hunted, escaped, weathered or sounded; with who, what, where, how many and when. Asks count deeds; nothing else
+  in the game knows about asks.
 
 **Domain** (of the sea)
 : The sea round a player or a crew together, and the boats on it (D19). Players far apart each have their own;
@@ -333,9 +354,17 @@ and the sailing word follows once in brackets.
   lagoon. The **home island** is the one with the village. One of the four
   kinds of island (D13).
 
+**Hireling**
+: Crew for hire (D23), not a player: rows, bails, fishes, dives, keeps lookout or mends, for a day's wage in cowries
+  paid from the strongbox. Owed more than two days, a hireling leaves at the next dock.
+
 **Hill path**
 : The worn earth path from the home village up the island's hill to the **shrine** at its top (B81): it
   winds, across the slope in long legs with hairpin bends, never straight up, with rocks beside it.
+
+**Hoard**: **purse**, **strongbox**, **chest**
+: Where cowries and goods are kept (D23). A **purse** is on a player and half of it is lost when they wash up; the
+  ship's **strongbox** goes down with the ship and lies in its wreck; the village's **chest** is safe.
 
 **Hold**
 : How much water a boat can take in before it is full of water.
@@ -381,6 +410,11 @@ and the sailing word follows once in brackets.
 : The speed at which a hull starts climbing its own bow wave and the drag
   soars. A longer hull has a higher one.
 
+**Island maker** and **island recipe**
+: The island maker (D24, the `islandmaker` module) shapes an island from its **recipe**: biome, **landform** (dome,
+  ridge, caldera, mesa, spires, twins, crescent, shelf), size, stretch, peak, beaches, cliffs and reef. It checks
+  every island has a **landing** and shapes again until it does. `core/Islands` draws them.
+
 **Islet**
 : A steep rock standing out of deep water, with no beach or reef and rocks
   around it. A landmark, not a landing. One of the four kinds of island
@@ -413,6 +447,10 @@ and the sailing word follows once in brackets.
   pace's `seaBreeze` (wind level 2), `landBreeze` (3), `breezeKm` (3) and
   the hours each begins, is strongest and ends. Not the **starting wind**
   (the first breeze), which still wins until the crew has landed.
+
+**Landing**
+: A stretch of beach a boat can come in to from the open sea (D24): nothing shoaler than 0.8 m until the last 40 m,
+  and sand you can walk up. Every island has at least one.
 
 **Lash**
 : Join with rope. A pole across two boats lashes them into one **craft**
@@ -645,6 +683,18 @@ and the sailing word follows once in brackets.
 **Stability**
 : The strongest wind a boat can take without water coming in over the side.
   It comes from the hull's shape and its load.
+
+**Stall** and **glut**
+: Where a place buys and sells goods for cowries (D23). It pays little for what its island has plenty of and much
+  for what it lacks; every unit sold to it makes the next pay less (a **glut**), wearing off over days.
+
+**Standing**
+: How well a place thinks of the crew (D23): the sum of the asks paid there. Opens better asks and what its
+  people will sell.
+
+**Strangeness**
+: How far from ordinary an island's biome is (D24): low round home, growing with distance, so the sea gets stranger
+  the farther you sail.
 
 **Starting island**
 : The low cay every new game begins on, 650 m north-east of the village's

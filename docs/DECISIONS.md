@@ -24,3 +24,6 @@
 | D20 | [The sea and the horizon are drawn from the world, not from the screen](adr/0020-the-sea-and-the-horizon-are-drawn-from-the-world.md) | Accepted |
 | D21 | [The ship is the boat the game is played from](adr/0021-the-ship-is-the-boat-the-game-is-played-from.md) | Accepted |
 | D22 | [Every system is a module that moves alone](adr/0022-every-system-is-a-module-that-moves-alone.md) | Accepted |
+| D23 | [Goals are asks made of deeds, and cowries pay for them](adr/0023-goals-are-asks-made-of-deeds.md) | Proposed |
+| D24 | [Islands are made from recipes and biomes, and every island has a beach](adr/0024-islands-are-made-from-recipes-and-biomes.md) | Proposed |
+| D25 | [Combat reopened: hunting, being hunted, and perhaps boats](adr/0025-combat-reopened.md) | Proposed (the user to choose) |

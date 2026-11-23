@@ -1,0 +1,388 @@
+# The gameplay loop: primitives, asks, cowries and a world of strange islands (2026-11-23)
+
+A brainstorm and a first build, asked for by the user on 2026-11-23: "Define a set of gameplay primitives and
+then build goals from these ... we need some currency or quest reward. Then a reason to have currency ... And a
+place to store currency. Think of other quest archetypes ... fishing, diving for treasure, other boats, boat
+combat or creatures on the island to hunt (or that hunt us), charting new islands ... evaluate how many islands we
+can fit in the world as is, and start building an island generator ... Each island's biome can be unique, and even
+esoteric / bizarre, as long as it has at least one beach. We had some initial theme rules, but I'd like to throw
+those out. Also we can revisit the no combat. Be creative and don't worry about building the wrong thing."
+
+What was built in this session (no Unity; all in the core, `dotnet test core`):
+
+- **The goals module** (`unity/Assets/Boat/Scripts/Goals/`, D23): deeds, asks of twelve kinds, the day's board
+  at a place, rewards, cowries and the three places they are kept, a stall with prices, hired crew and wages.
+  11 tests in `core/Tests/GoalsTests.cs`.
+- **The island maker** (`unity/Assets/Boat/Scripts/IslandMaker/`, D24): 20 biomes from ordinary to bizarre, a
+  recipe rolled from a square, a shape (eight landforms), a check that every island has a landing. 6 tests in
+  `core/Tests/IslandMakerTests.cs`.
+- **The island tool** (`core/Islands`, `dotnet run --project core/Islands -- <command>`): `census` (how many
+  islands fit), `sheet` (islands drawn from above into a PNG), `world` (the whole map, a dot an island),
+  `asks` (home's board for some days), `faults` (why recipes fail the check).
+- Three proposed decisions: **D23** (goals are asks made of deeds; cowries), **D24** (islands from a maker of
+  recipes and biomes, each with a beach; D13's four kinds and the village themes set aside), **D25** (combat
+  reopened: what's on the table).
+
+Nothing here is wired into the game yet. Each module only uses `world` (the seed and the world's size), so wiring
+is adding readers, not editing the sea or the boats (D22).
+
+---
+
+## 1. Where we stand
+
+You wake wrecked, build a raft, sail six minutes to the village, and bring flax home for a better sail. The ship
+(D21) is coming. After that, nothing asks anything of you. The loop in `IDEAS.md` (home, build, cross, chart,
+return) has its crossing and the first "bring something home"; it has no reason to choose *where* to go next,
+no way to measure that you did well, and no reason to come back with more than you need.
+
+What an exploring sailing game needs on top of sailing, from the games that do it well:
+
+| Game | What it does that we want | Its loop in one line |
+|---|---|---|
+| Dredge | Fishing as a puzzle of where and when; a hold that fills; things spoil; a strange sea that gets stranger further out | fish → sell → upgrade boat → go further at night |
+| Sea of Thieves | Voyages as cards from trading companies (gold hoarders, merchants, order of souls); reputation per company; loot is a physical thing carried aboard and can be lost | take a voyage → sail → dig/fight → carry loot home → hand in |
+| Sid Meier's Pirates! | A sea of ports with prices; every town wants something; reputation with nations | trade, fetch, chase, map pieces lead to treasure |
+| Outer Wilds | Knowledge is the progression; a journal of what you found | look → learn → the next place makes sense |
+| Valheim | The world's biomes ARE the progression: each needs better gear, each gives what makes the next possible | biome → materials → better kit → next biome |
+| Sunless Sea | Each port is a story; supplies and fuel make a crossing a risk; terror (read: our weather) | port stories → trade → push into the unknown |
+| Raft, Subnautica | Diving for what you can't get on the surface; the depth you can reach is gear | dive → salvage → build → dive deeper |
+| Sail Forth | Small sea of islands with people asking for things; collecting fish and charts | sail → meet → ask → reward → new waters |
+
+What we take: **Valheim's biome ladder**, **Dredge's spoiling hold and stranger-further-out sea**, **Sea of
+Thieves' loot that is a real thing in your hands and can be lost**, **Pirates!' prices that make routes**,
+**Outer Wilds' knowledge as progress** (charts and the song). What we keep from ours: no chance (D2), few
+actions (D7), co-op, the sea as the main danger.
+
+## 2. The primitives
+
+Three layers. The top two are new; only the first exists today.
+
+### 2.1 Body (unchanged, D7)
+
+Move, look, jump, two hands. A hand holds a thing and the thing decides the deed: a line fishes, a lead line
+sounds, a spear throws, a pencil and the chart trace a shore, a coin pouch pays.
+
+### 2.2 Deeds: what the game reports
+
+A **deed** is one plain fact: *who did what, to what, where, how many, when*. The game's modules report deeds;
+the goals module counts them. That is the whole coupling: the sea never knows an ask exists.
+
+| Deed | Reported by (today's module) | When |
+|---|---|---|
+| Got | land (loose things) | a hand takes a thing: a bundle of flax, a parcel, a passenger stepping aboard |
+| Gave | land | a thing is let go at a rack, a stall, a person or a place's dock |
+| Reached | boats/player | a boat ties up or a player walks up the beach of a place |
+| Sighted | far | an island's far shape is on screen, unhazed, for some seconds (or seen from the crow's nest) |
+| Charted | (new: charts) | a stretch of a shore is traced onto a chart; counted in hundredths of the shore |
+| Caught | (new: fishing) | a fish comes aboard |
+| Raised | (new: diving) | a thing comes up from the bottom to the surface |
+| Hunted | (new: creatures, D25) | a creature is driven off or taken |
+| Escaped | (new: creatures) | a creature hunting you gives up |
+| Weathered | sky | a crew at sea while a storm's heart passes over |
+| Sounded | boats (lead line) | the lead touches bottom at a marked place |
+
+### 2.3 Goals: what the game asks
+
+- An **ask** is someone's want: a list of **steps**, each "this many of this deed, of this thing, at this place",
+  in order or not, by a time or not, and a **reward**.
+- A **reward** is cowries, goods, **standing** with the asker's island, and sometimes an **unlock** (a verse of the
+  song, copies of a chart, a boat part's recipe, a villager who comes home with you).
+- The **board** at each place offers three asks a day, from the seed, the place and the day (D2: nothing rolled;
+  two crews on one seed see the same board). The **journal** holds what the crew took.
+
+Everything bigger is made from these: a story arc is a chain of asks where each one's unlock offers the next; a
+collection is one ask with many steps in any order; a race is an ask with a short time.
+
+## 3. Ask kinds (archetypes)
+
+Built (each one a class in `Goals/Archetypes.cs`, `dotnet run --project core/Islands -- asks 1 5` prints home's
+boards):
+
+| Kind | Words | Steps | Teaches / needs |
+|---|---|---|---|
+| fetch | "Bring me 6 coconut." | Gave X ×n here | where things grow; the hold |
+| carry | "Take this parcel to them." | Got parcel here → Gave parcel there | a known route |
+| ferry | "Take me across, and be quick." | Got passenger → Gave passenger there, by a time | speed, the weather ahead |
+| find | "The birds fly home that way at dusk. Find where they go." | Sighted an unknown island → Reached home | reading the signs; sometimes pays a **verse** |
+| chart | "Draw me its shore." | Charted 50 or 100 → Gave chart here | charting; pays chart copies to sell |
+| catch | "We feast tomorrow. 4 tuna, fresh." | Caught → Gave here, within a day | fishing; spoilage |
+| raise | "My grandfather's longship went down off that island. Bring up its anchor." | Raised there → Gave here | diving |
+| hunt | "The wolf on that island has taken two of ours. Drive it off." | Hunted there → Reached here | D25 |
+| race | "My boat is faster than yours. There and back by sundown." | Reached there → Reached here, by a time | sailing well |
+| supply | "The hermit out there is out of water again." | Gave fresh water ×n there | standing; a regular run |
+| sound | "Is the gap in its reef deep enough for a ship?" | Sounded ×3 there → Reached here | the lead line; pays well, the ship needs it |
+| weather | "No one is a sailor until they've ridden out a storm." | Weathered → Reached here | bravado; storms |
+
+More, not built yet:
+
+- **Message in a bottle.** A bottle washes up (fixed by the seed, on a fixed beach on a fixed day); the note's
+  words describe signs that point to a place ("where the red cliffs face the sunset"). Treasure maps with no
+  chance: the X is the seed's, the reading is yours.
+- **Castaway.** Someone is stranded on a cay (you see their smoke, the one exception to Q2's "smoke means a
+  village"): reach them before the water runs out; they become a villager or a hireling.
+- **Collection.** "One of every fish in these waters" / "a stone from every island you've charted": a museum or
+  shrine in the village that fills up and shows it. Long goals, no time.
+- **Keeper of the light.** Keep a beacon lit on a rock for three nights (bring fuel); the beacon then guides
+  every crew home.
+- **Escort.** A slow trader's boat on a fixed route through a reef; you lead it through the gap (other boats).
+- **Census.** Count the birds of a colony at dawn (Life already has colonies): naturalist asks, rewards standing.
+- **Pilgrimage / myth trials.** The myth islands of `IDEAS.md` as one-off asks with a verse at the end.
+- **Smuggling.** Carry something one island wants and another forbids; the forbidding island's boats look at
+  your hold (other boats; needs no combat).
+- **Village builds.** The village asks too: "the loom needs a frame: 4 timber"; paid not in cowries but in what
+  the village becomes (D6).
+
+## 4. Cowries: what pays, what costs, where it's kept
+
+**The currency is the cowrie** (a shell used as money across the Indian Ocean and West Africa for centuries:
+plain, of the sea, and a thing you can hold). Prices are small whole numbers.
+
+**Where it comes from:** paid asks; selling goods at a **stall**; salvage (raised things); treasure (bottles,
+myth islands); selling chart copies.
+
+**What it buys (the sinks), in the order they'd come:**
+
+1. **Hirelings.** The ship (D21) works with one player but works better with more hands. Hired crew row, bail,
+   fish, dive, keep lookout or mend, and want a **day's wage**. Owed more than two days, they leave at the next
+   dock. This is the steady drain that makes a voyage cost something.
+2. **What the village can't make:** a lens from the glass dunes, a lodestone for a compass, bronze fittings; bought
+   at far stalls, carried home.
+3. **Charts and verses** sold by other islands' people (a known route for cowries, or find it yourself for free).
+4. **Repairs and supplies** at foreign docks: water, food, pitch, a new mast.
+5. **The village's growth** (paying a shipwright from elsewhere to come home with you).
+
+**Where it's kept (a hoard, three kinds):**
+
+| Hoard | Where | Risk |
+|---|---|---|
+| **Purse** | on a player | half lost when you wash up (as held things already are, B57), strewn on that beach |
+| **Strongbox** | in the ship's cabin | goes down with the ship; lies in the wreck, a thing to dive for |
+| **Chest** | in the village | safe |
+
+So carrying cowries is a choice: bank at home and come back to spend, or carry a purse far out to buy what you
+find there, and risk it. Wages come out of the strongbox, so a ship that sinks with its box has a crew it can't
+pay.
+
+**Prices that make routes:** each stall pays little for what its island has plenty of (60%) and up to 150% for
+what it lacks (fixed by the seed per island and good), with a 25% margin each way. Every unit sold makes the next
+pay 5% less (a glut), and half the glut wears off each day. So a hold full of one thing is worth less than a
+mixed one, and the best trades are carried from one biome to another that lacks it: guano from Bird mountain
+to farming islands, salt from the Salt pans to fishing islands, timber from the Pine fells to everyone.
+
+**Spoiling:** fish spoil in a game day (glow moss in three); **salted fish** don't. A salt island near a fishing
+ground is worth knowing.
+
+**Numbers to start from** (to be judged in play): a fetch pays its goods' worth ×1.5 plus 6 cowries a km of trip;
+a hireling costs 2 to 7 a day; a pearl is 40, ambergris 120.
+
+## 5. The new activities
+
+### Fishing (no chance, D2)
+
+- **Where the fish are is the seed's:** each biome lists its fish; shoals (`Life/Shoal` already exists) are where
+  the seed puts them, by depth, time of day and season. **Signs:** birds diving, boiling water, the frigatebird
+  pirates (already in the glossary), other boats' fleets.
+- **Catching is skill, not luck:** a line is a held thing; a fish on it pulls; you give and take line by its
+  tension (a hand's grip), and it's landed or the line parts. From the ship, a net worked by two hands or a
+  fishing hireling.
+- **The hold and spoiling** make it a race home; salt turns it into a trade good.
+- Deeds: Caught. Asks: catch. Sells at every stall.
+
+### Diving for treasure
+
+- **Wrecks are the seed's:** each biome names its kind of wreck (a whaling ship at Whalefall, a junk off the
+  bamboo, a pearling lugger on the Risen reef). They lie at depths a diver can reach, or not yet.
+- **Breath** is the clock; deeper needs light (lantern caps, glow moss) and a weight to go down fast and a float
+  to bring heavy things up (a rope from the ship, a hand on it).
+- **Raised things** are loose things: an old anchor, a bronze bell, a giant clam, the strongbox of your own sunk
+  ship.
+- Pearls: dived for in lagoons; the reef's coral is already built (`Life/Reef`).
+
+### Other boats
+
+- **Traders** on fixed routes and fixed days between islands with stalls (moving stalls; meet them at sea).
+- **Fishing fleets** that are themselves a sign of fish.
+- **Rivals** for races; the boat that asks you to race is at the dock the next day.
+- **A ghost ship** seen only in fog, on a fixed night; follow it and it leads to a wreck.
+- Whether any of them can harm you is D25.
+
+### Creatures (D25)
+
+- **That hunt us:** each biome lists them: salt-water crocodile (mangrove), wolf (pine fells), white bear (ice),
+  tiger (bamboo), spore stalker (mushroom wood), glass scorpion (glass dunes), and the sleeping giant if woken.
+  Each has warning signs (D14: what it does shows what it needs) and a way out: up a tree, into the water, a torch
+  held up, back to the boat.
+- **That we hunt:** deer, goats, seals, walrus. A spear or harpoon is a held thing (D7: throw is what a hand
+  holding a spear does). Hides, ivory, oil.
+
+### Charting (discovery first, full mapping after)
+
+1. **Sighted:** an island seen; it gets a mark on your chart at a guessed place and a name (yours, or the one the
+   asker used).
+2. **Reached:** landed; its biome, its landing and its people (if any) are known.
+3. **Charted:** the shore traced, in hundredths: sailing along it traces the stretch you can see; from a peak,
+   bearings fix landmarks. Charted 100% shows the reefs and the gaps.
+4. **The chart is a thing** (IDEAS.md): copies sell, and an island's people will pay for a good one of theirs.
+
+## 6. Combat, revisited
+
+See D25 for the options. In short: **(A)** none, as D5; **(B)** creatures only: you can be hunted and you can
+hunt, with held tools, and the worst a creature does is put you in the water or send you to wash up; **(C)** B and
+boats against boats (ram, board, take a strongbox), no killing: a crew that's beaten washes up. My recommendation
+is **B** now, C later if races and smugglers make you want it.
+
+## 7. Storyboards
+
+Panels in order, each a moment the player would see. Words in quotes are the game's only words (an asker's line,
+shown in a speech bubble or spoken).
+
+**A. The first ask (after the raft lands, before the woven sail).**
+1. The dock, afternoon. A villager at the end of the dock, a basket at her feet, looking at you.
+2. Close: she holds up a coconut, then three fingers. "Bring me three."
+3. You look along the beach: palms. The aim ring over a fallen coconut.
+4. Two in hand, one more. The basket fills; a shell drops into your open hand: three cowries, then a fourth.
+5. Night: the board by the fire shows three carved tokens: a fish, a parcel, a bird flying west.
+
+**B. A catch against the clock.**
+1. The board's fish token: "We feast tomorrow. 4 tuna, fresh." The sun is low.
+2. The ship out past the reef at dawn. Birds diving a kilometre off: a boil of water under them.
+3. A line in your hand, taut, the tip of the rod bending, a friend at the wheel turning into it.
+4. Four tuna on the deck; a second player looks at the sky: a tower of cloud to the west.
+5. Run home before the storm; the fish laid on the dock as the first rain hits. "Fresh!" Cowries into the chest.
+
+**C. The wreck under the Risen reef.**
+1. A bottle on the white rubble beach. Inside: a drawing of three white cliffs and a blowhole.
+2. The ship anchored off three white cliffs; a blowhole booms.
+3. Under water: blue light, a pearling lugger on its side at 12 m, a glow cap held up for light.
+4. Back up for breath, down again with the rope; the strongbox lashed, the crew hauling.
+5. In the cabin: pearls, and a page of a song. A verse.
+
+**D. Charting the Lodestone red.**
+1. From the crow's nest: a red smear on the horizon where the chart has nothing. The compass card twitching.
+2. Closer: red cliffs, red water at their foot. The compass swings toward the island and won't settle.
+3. Steering by the sun instead; tracing the shore as you go round (the chart in one hand, the line drawing in).
+4. A landing on red sand. A lodestone in hand, heavy.
+5. Home: the village shipwright turns it over; next morning a compass sits on the ship's wheel.
+
+**E. Hunted on the Mushroom wood (D25 option B).**
+1. Dusk; the cap forest begins to glow. Something large moves between the stems, also glowing.
+2. It stops when you stop. Spores drift toward you: the warning (it hunts by scent, downwind).
+3. A friend shouts from the beach, holding up a torch; the stalker turns from the light.
+4. Running down the beach with a basket of lantern caps; the boat; pushing off as it reaches the surf and stops.
+5. At sea, the island glowing behind you. "Escaped".
+
+**F. The race.**
+1. A rival's canoe at the dock, its owner pointing at the far island and at the sun: "To there and back by
+   sundown."
+2. Both boats out through the gap together.
+3. The rival tacks inshore; you hold out to sea where the swell says the wind is stronger.
+4. Rounding the far island's rock, the rival's sail ahead on the way back.
+5. Into the lagoon as the sun touches the horizon, a length ahead. Cowries, and the rival's lend of their canoe.
+
+## 8. How many islands fit
+
+`dotnet run --project core/Islands -- census 1`, on seed 1:
+
+**Today:** 240 × 120 km (40 × 20 squares of 6 km), 62% of squares hold one: **518 islands** (High 221, Atoll 110,
+Cay 107, Islet 81, plus the wreck cay and the forest island). The land is 14 km² of 28,800 km² of sea (0.05%).
+Nearest neighbour: median 5.5 km (least 0.8 km, at the forest island, most 9.1 km).
+
+**Seen from how far** (the world's radius is a dial; a new game is 2,000 km):
+
+| world radius | from the deck to a 20 m palm top | to a 60 m hill | to a 150 m peak | hilltop to hilltop (60 m) |
+|---|---|---|---|---|
+| 600 km | 6.6 km | 10.2 km | 15.1 km | 17.0 km |
+| 2000 km | 12.1 km | 18.7 km | 27.7 km | 31.0 km |
+| 6371 km | 21.6 km | 33.3 km | 49.4 km | 55.3 km |
+
+So D13's "no island is ever seen from another" no longer holds: at today's radius, from a 60 m hilltop you see
+every hill within 31 km, a dozen islands. (Haze cuts this, `Reach.LowSeenTo` is 40 km.) That's fine and even
+good: a peak is where you see where to go next (IDEAS.md loop step 1). It does mean "found by reading signs" is
+for the low islands (cays, atolls, salt pans, the sleeping giant), not the high ones.
+
+**Other layouts of the same sea:**
+
+| layout | squares | islands | typical gap | raft (4 kn) | ship (8 kn) |
+|---|---|---|---|---|---|
+| today: 6 km, 62% hold one | 800 | 496 | 7.6 km | 1.0 h | 31 min |
+| 5 km, 62% | 1152 | 714 | 6.4 km | 51 min | 26 min |
+| 4 km, 62% | 1800 | 1116 | 5.1 km | 41 min | 21 min |
+| 3 km, 50% | 3200 | 1600 | 4.2 km | 34 min | 17 min |
+| 8 km, 75% | 450 | 338 | 9.2 km | 1.2 h | 38 min |
+| 12 km squares of archipelagos of 5 | 200 | 700 | 5.4 km in a group | 44 min | 22 min |
+| round the world | | | 240 km | 32 h | 16 h |
+
+(Real minutes are game minutes divided by the pace; a game day is 20 real minutes, so the ship crosses a 6 km gap
+in about half an hour of game time.)
+
+**Recommendation:** the number of islands is not the limit (500 already takes a hundred hours to visit); **the
+spread is.** Evenly scattered islands make every crossing the same. Try **archipelagos**: 12 km squares, most
+holding a group of 3 to 7 islands 1 to 3 km apart round a shared lagoon or bank, with empty quarters between. A
+group is a region (one biome family, one people, one stall), crossings inside it are short and safe, crossings
+between groups are the long voyages D13 wanted. The island maker doesn't care where it is put.
+
+**A bug found on the way:** `Seeded.Unit(seed, i, j, k)` gives the same number for square (i, j) and (−i, −j)
+when i is odd, so in today's world **84 of 518 islands are twins** of the island mirrored through home (same kind,
+size, shape and offset). The island maker keys squares as one number and avoids it
+(`IslandRecipe.Key`, tested by `MirroredSquaresMakeDifferentIslands`); `IslandPlan.For` still has it. A task for
+the curator: fix `IslandPlan.For` with a new `Seeded` variant (it changes every island but home, the wreck and the
+forest island, so the golden views move).
+
+## 9. The island maker
+
+Read `unity/Assets/Boat/Scripts/IslandMaker/CLAUDE.md` for how it works. What it is:
+
+- **A recipe** is ~15 numbers: biome, landform (dome, ridge, caldera, mesa, spires, twins, crescent, shelf),
+  radius, stretch, turn, roughness, peak, number of beaches (1 to 4), beach width, how much of the rest of the
+  shore is cliff, reef (none, fringing, barrier), lagoon depth.
+- **Rolled from the square:** warm (0.8) round home, cooling to 0 at the ice wall in the north and warming to 1 at
+  the sand coast in the south; wetness from a 30 km pattern; **strangeness** grows with distance from home (an
+  island 130 km out is about as strange as the strangest), plus a seeded nudge. The biome that best fits those
+  three (with a seeded nudge so neighbours differ) is chosen.
+- **Shaped:** the shore is a bent ring (two lobes for twins, a bitten ring for a crescent), the landform raises
+  the inside, each beach bends its stretch of shore down to a 1-in-18 sand slope with shallows off it, cliffs
+  stand much of the rest up, and a reef has a gap off the first beach.
+- **Checked:** for every 3° of bearing, march in from the open sea; a **landing** is where a boat drawing 0.8 m
+  meets nothing shoaler until the last 40 m, and the beach 10 m inland is under 2.8 m high. No landing, too little
+  land or land off the grid: shape again from the next seed; after six tries the cliffs and reef are taken away and
+  four beaches given. Over the 518 squares: 2 shapings an island on average, 2.6 landings an island.
+- **Biomes** (20): Palm isle, Thorn scrub, Mangrove maze, Pine fells, Wind moor, Ice-bound skerry, Smoking cone,
+  Organ pipes (basalt columns), Singing bamboo, Mushroom wood, Salt pans (a pink lake), Whalefall (bone hills),
+  Glass dunes, Lodestone red (pulls the compass), Risen reef (blowholes, a blue hole), Geode isle (a cracked
+  crystal egg), Sleeping giant (not an island), Ash garden, Lantern moss (glows at night), Bird mountain. Each has
+  names and colours for its eight grounds, what grows, roams and hunts there, its fish, its goods, its wreck, its
+  warning signs, and its oddity.
+
+The sheets (`sheet 1 out.png 20` one of each biome; `sheet 1 out.png 20 world` the 20 squares nearest home) are the
+way to judge it without Unity. Red dots are landings; the white bar is 100 m.
+
+One of each biome (numbered as in the list above):
+
+![One island of each biome](gameplay-loop-2026-11-23/biomes.png)
+
+The 20 squares nearest home, as the world would make them (warm and ordinary near home):
+
+![The islands nearest home](gameplay-loop-2026-11-23/near-home.png)
+
+The whole world, a dot an island coloured by its biome (north up; home white; the cold north, the strange far west
+and east):
+
+![The world's islands](gameplay-loop-2026-11-23/world.png)
+ Known faults: summits still show faint radial creases; the island grids are coarse
+for big islands (2 to 14 m a cell); landings are counted generously on low islands.
+
+**Not yet:** feeding the Unity side. `IslandPlan` and the raising (`Land/Raising`) know four kinds. The bridge is
+small: an `IslandPlan` that answers `Height` from an `IslandShape`, the ground's colours from the biome's eight
+grounds, plants from its growth list. The village and the home island stay hand-made.
+
+## 10. What to build next (proposed order)
+
+1. **The goals face in play:** a deed sink (the land module reports Got/Gave/Reached), a board carved by the
+   village fire, the journal held in a hand (no words on the screen: tokens and pictures), cowries as loose things and a chest in the village. *Needs Unity.*
+2. **Fishing on a line** (core first: the fish's pull and the line's tension as a plan; the shoals already exist).
+3. **The island maker behind IslandPlan** for squares away from home, so the strange islands can be sailed to.
+4. **Charting's Sighted and Charted deeds** (the far field already knows when an island is seen).
+5. **Stalls at a second village** (the forest island has none; a new people on a Palm isle near home).
+6. **Archipelagos** as a layout to try (census first).
+7. **D25's answer**, then creatures.
+8. **Diving and wrecks.**

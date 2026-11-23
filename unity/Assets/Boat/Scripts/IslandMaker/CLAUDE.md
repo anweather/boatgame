@@ -1,0 +1,38 @@
+# The island maker: islands from recipes and biomes (D24)
+
+Plain C# built in the core (`core/World/World.csproj` takes every file here), tested in
+`core/Tests/IslandMakerTests.cs`, drawn by `core/Islands`. It uses only the `world` module (`Seeded`, `World`);
+nothing in the game uses it yet (the islands in play are still `IslandPlan`'s four kinds).
+
+## Its face
+
+- **`Biome`** and **`Biomes.All`**: 20 biomes. A new biome is a new entry: warmth, wetness, strangeness (0 to 1),
+  the reef's and cliffs' shares, peak and radius ranges, the landforms it takes, a `GroundLook` (name and colour)
+  for beach, low, mid, high, cliff and lake (only beach and low are needed), and lists of growth, roams, hunts, fish,
+  goods, wrecks and signs, and its oddity in a line. `Biome.Fit(warm, wet, strange)` is how well it suits a place.
+- **`IslandRecipe`**: `Roll(seed, i, j)` for a square (warm round home: `HomeWarmth`; to 0 at `World.North`, to 1 at
+  `World.South`; wetness from a 30 km pattern; strangeness from `HomeCalm`, growing to about 0.8 at `StrangeFarKm`
+  from home), `Of(biome, seed)` for one of a biome; `Key(i, j)` a square as one int (`Seeded.Unit(seed, i, j, k)`
+  gives (i, j) and (-i, -j) the same number; don't use it for squares). `Reach` is how far its ground goes.
+- **`IslandShape`**: `Height(p)` (metres; below 0 under the sea), `GroundAt(p)` (`IslandGround`), `BeachAt`,
+  `CliffAt`, `ReefAt`, `beachBearings`, all round the island's middle at (0, 0). `Edge(a, b, x)` is a smooth step
+  between edges: Unity's `Mathf.SmoothStep(from, to, t)` is not one (it interpolates from and to by t).
+- **`IslandDraft`**: a grid of heights and grounds; land area, highest, land at the edge.
+- **`IslandCheck`**: `Landings(shape)` (a ray every 3 degrees from the open sea: nothing shoaler than `Draft` until
+  the last `LastStretch` metres, the ground `InlandLook` in under `HighestBeach`, beach at the shore), `Faults`,
+  `Fit`.
+- **`IslandMaker`**: `For(seed, i, j)`, `Fitted(recipe)` (shape, check, next seed up to `Tries`, then cliffs and reef
+  taken away and four beaches), `Sheet(seed, n)` (one of each biome in turn).
+
+## Rules
+
+- Plain arithmetic, any thread; the same recipe makes the same ground.
+- Every island it gives has a landing: a change that makes `EveryBiomesIslandsHaveALanding` fail is a broken maker.
+- Judge a change on the sheets: `dotnet run --project core/Islands -c Release -- sheet 1 biomes.png 20` and
+  `... sheet 1 near.png 20 world`; `census 1` for the counts, `faults 1` for why recipes fail.
+
+## Not yet
+
+The bridge into play: an `IslandPlan` whose height comes from an `IslandShape`, the land shader's colours from the
+biome's grounds, plants from its growth list, the far shape (`IslandFar`) from the draft. Known faults: faint radial
+creases at summits, coarse grids for big islands, landings counted generously on low islands.

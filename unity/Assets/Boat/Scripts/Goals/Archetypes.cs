@@ -1,0 +1,273 @@
+using System.Collections.Generic;
+
+// The kinds of ask (D23): each makes one ask from the asker's place, the day and a slot (all from the seed, D2) and what it may know of the world (IAskWorld): fetch, carry, ferry, find, chart, catch, raise, hunt, race, supply, sound, weather. A new kind is a new class here and a row in All; an archetype that finds nothing to ask (no wreck near, no fish) gives null and the board tries the next.
+public interface IAskWorld
+{
+    IReadOnlyList<int> Near(int place, int most);
+    bool Charted(int place);
+    bool Sighted(int place);
+    string[] GoodsOf(int place);
+    string[] FishOf(int place);
+    string[] BeastsOf(int place);
+    string[] WrecksOf(int place);
+    float KmBetween(int a, int b);
+}
+
+public readonly struct AskSeed
+{
+    public readonly int worldSeed, place, day, slot;
+
+    public AskSeed(int worldSeed, int place, int day, int slot)
+    {
+        this.worldSeed = worldSeed;
+        this.place = place;
+        this.day = day;
+        this.slot = slot;
+    }
+
+    public float U(int k) => Seeded.Unit(worldSeed, place, day * 64 + slot * 8 + 1, k);
+
+    public int Pick(int count, int k) => count <= 0 ? -1 : System.Math.Min(count - 1, (int)(U(k) * count));
+
+    public T Pick<T>(IReadOnlyList<T> list, int k) => list.Count == 0 ? default : list[Pick(list.Count, k)];
+
+    public double Start => day * Stall.Day;
+}
+
+public abstract class Archetype
+{
+    public const float CowriesPerKm = 6f, ShipMetresASecond = 4f;
+
+    public abstract string Id { get; }
+    public virtual float Weight => 1f;
+    public abstract Ask Make(AskSeed s, IAskWorld w);
+
+    protected Ask New(AskSeed s, string words, int cowries)
+    {
+        var a = new Ask { id = $"{s.place}:{s.day}:{s.slot}", archetype = Id, giver = s.place, words = words, offered = s.Start };
+        a.reward.cowries = cowries;
+        a.reward.standing = 1;
+        return a;
+    }
+
+    protected static AskStep S(DeedKind kind, string what, int where, int need) => new AskStep { kind = kind, what = what, where = where, need = need };
+
+    protected static int Elsewhere(AskSeed s, IAskWorld w, int k, System.Func<int, bool> fits = null)
+    {
+        var near = w.Near(s.place, 6);
+        var ok = new List<int>();
+        foreach (var p in near)
+            if (p != s.place && (fits == null || fits(p))) ok.Add(p);
+        return ok.Count == 0 ? -1 : s.Pick(ok, k);
+    }
+
+    protected static int Trip(IAskWorld w, int a, int b) => (int)(w.KmBetween(a, b) * CowriesPerKm);
+
+    public static readonly Archetype[] All =
+    {
+        new FetchAsk(), new CarryAsk(), new FerryAsk(), new FindAsk(), new ChartAsk(), new CatchAsk(), new RaiseAsk(), new HuntAsk(), new RaceAsk(), new SupplyAsk(), new SoundAsk(), new StormAsk(),
+    };
+}
+
+public sealed class FetchAsk : Archetype
+{
+    public override string Id => "fetch";
+    public override float Weight => 3f;
+
+    public override Ask Make(AskSeed s, IAskWorld w)
+    {
+        int from = Elsewhere(s, w, 1, p => w.GoodsOf(p).Length > 0);
+        if (from < 0) return null;
+        string good = s.Pick(w.GoodsOf(from), 2);
+        int n = 3 + (int)(s.U(3) * 8f);
+        var a = New(s, $"Bring me {n} {good}.", Goods.Value(good) * n * 3 / 2 + Trip(w, s.place, from));
+        a.steps.Add(S(DeedKind.Gave, good, s.place, n));
+        return a;
+    }
+}
+
+public sealed class CarryAsk : Archetype
+{
+    public override string Id => "carry";
+    public override float Weight => 2f;
+
+    public override Ask Make(AskSeed s, IAskWorld w)
+    {
+        int to = Elsewhere(s, w, 1, w.Sighted);
+        if (to < 0) return null;
+        var a = New(s, "Take this parcel to them over there.", Trip(w, s.place, to) + 10);
+        a.steps.Add(S(DeedKind.Got, "parcel", s.place, 1));
+        a.steps.Add(S(DeedKind.Gave, "parcel", to, 1));
+        return a;
+    }
+}
+
+public sealed class FerryAsk : Archetype
+{
+    public override string Id => "ferry";
+
+    public override Ask Make(AskSeed s, IAskWorld w)
+    {
+        int to = Elsewhere(s, w, 1, w.Sighted);
+        if (to < 0) return null;
+        var a = New(s, "Take me across, and be quick about it.", Trip(w, s.place, to) * 2);
+        a.steps.Add(S(DeedKind.Got, "passenger", s.place, 1));
+        a.steps.Add(S(DeedKind.Gave, "passenger", to, 1));
+        a.until = s.Start + w.KmBetween(s.place, to) * 1000f / ShipMetresASecond * 2f + Stall.Day * 0.25f;
+        return a;
+    }
+}
+
+public sealed class FindAsk : Archetype
+{
+    public override string Id => "find";
+
+    public override Ask Make(AskSeed s, IAskWorld w)
+    {
+        int it = Elsewhere(s, w, 1, p => !w.Sighted(p));
+        if (it < 0) return null;
+        var a = New(s, "The birds fly home that way at dusk. Find where they go.", Trip(w, s.place, it) * 2);
+        a.steps.Add(S(DeedKind.Sighted, AskStep.AnyThing, it, 1));
+        a.steps.Add(S(DeedKind.Reached, AskStep.AnyThing, s.place, 1));
+        a.reward.standing = 2;
+        if (s.U(4) < 0.25f) a.reward.unlock = "verse";
+        return a;
+    }
+}
+
+public sealed class ChartAsk : Archetype
+{
+    public override string Id => "chart";
+
+    public override Ask Make(AskSeed s, IAskWorld w)
+    {
+        int it = Elsewhere(s, w, 1, p => w.Sighted(p) && !w.Charted(p));
+        if (it < 0) return null;
+        int share = s.U(2) < 0.5f ? 50 : 100;
+        var a = New(s, share == 100 ? "Draw me all of its shore, every cove." : "Draw me its shore, enough to find the landing.", Trip(w, s.place, it) + share);
+        a.steps.Add(S(DeedKind.Charted, AskStep.AnyThing, it, share));
+        a.steps.Add(S(DeedKind.Gave, "chart", s.place, 1));
+        a.reward.unlock = $"chart copies of {it}";
+        return a;
+    }
+}
+
+public sealed class CatchAsk : Archetype
+{
+    public override string Id => "catch";
+    public override float Weight => 2f;
+
+    public override Ask Make(AskSeed s, IAskWorld w)
+    {
+        var here = w.FishOf(s.place);
+        if (here.Length == 0) return null;
+        string fish = s.Pick(here, 1);
+        int n = 2 + (int)(s.U(2) * 6f);
+        var a = New(s, $"We feast tomorrow. {n} {fish}, fresh.", Goods.Value(fish) * n * 2);
+        a.steps.Add(S(DeedKind.Caught, fish, Deed.Anywhere, n));
+        a.steps.Add(S(DeedKind.Gave, fish, s.place, n));
+        a.until = s.Start + Stall.Day;
+        return a;
+    }
+}
+
+public sealed class RaiseAsk : Archetype
+{
+    public override string Id => "raise";
+
+    public override Ask Make(AskSeed s, IAskWorld w)
+    {
+        int at = Elsewhere(s, w, 1, p => w.WrecksOf(p).Length > 0);
+        if (at < 0) return null;
+        string wreck = s.Pick(w.WrecksOf(at), 2);
+        string thing = s.U(3) < 0.5f ? "bronze bell" : "old anchor";
+        var a = New(s, $"My grandfather's {wreck} went down off that island. Bring up its {thing}.", Goods.Value(thing) + Trip(w, s.place, at));
+        a.steps.Add(S(DeedKind.Raised, thing, at, 1));
+        a.steps.Add(S(DeedKind.Gave, thing, s.place, 1));
+        a.reward.standing = 2;
+        return a;
+    }
+}
+
+public sealed class HuntAsk : Archetype
+{
+    public override string Id => "hunt";
+    public override float Weight => 0.75f;
+
+    public override Ask Make(AskSeed s, IAskWorld w)
+    {
+        int at = Elsewhere(s, w, 1, p => w.BeastsOf(p).Length > 0);
+        if (at < 0) return null;
+        string beast = s.Pick(w.BeastsOf(at), 2);
+        var a = New(s, $"The {beast} on that island has taken two of ours. Drive it off.", 40 + Trip(w, s.place, at));
+        a.steps.Add(S(DeedKind.Hunted, beast, at, 1));
+        a.steps.Add(S(DeedKind.Reached, AskStep.AnyThing, s.place, 1));
+        a.reward.standing = 3;
+        return a;
+    }
+}
+
+public sealed class RaceAsk : Archetype
+{
+    public override string Id => "race";
+    public override float Weight => 0.75f;
+
+    public override Ask Make(AskSeed s, IAskWorld w)
+    {
+        int to = Elsewhere(s, w, 1, w.Sighted);
+        if (to < 0) return null;
+        float km = w.KmBetween(s.place, to);
+        var a = New(s, "My boat is faster than yours. To there and back by sundown.", (int)(km * 10f));
+        a.steps.Add(S(DeedKind.Reached, AskStep.AnyThing, to, 1));
+        a.steps.Add(S(DeedKind.Reached, AskStep.AnyThing, s.place, 1));
+        a.until = s.Start + 2.0 * km * 1000.0 / ShipMetresASecond * 1.15;
+        return a;
+    }
+}
+
+public sealed class SupplyAsk : Archetype
+{
+    public override string Id => "supply";
+
+    public override Ask Make(AskSeed s, IAskWorld w)
+    {
+        int to = Elsewhere(s, w, 1, w.Sighted);
+        if (to < 0) return null;
+        int n = 4 + (int)(s.U(2) * 6f);
+        var a = New(s, $"The hermit out there is out of water again. Take {n} jars.", Trip(w, s.place, to) / 2);
+        a.steps.Add(S(DeedKind.Gave, "fresh water", to, n));
+        a.reward.standing = 3;
+        return a;
+    }
+}
+
+public sealed class SoundAsk : Archetype
+{
+    public override string Id => "sound";
+    public override float Weight => 0.5f;
+
+    public override Ask Make(AskSeed s, IAskWorld w)
+    {
+        int at = Elsewhere(s, w, 1, w.Charted);
+        if (at < 0) return null;
+        var a = New(s, "Is the gap in its reef deep enough for a ship? Sound it.", 25 + Trip(w, s.place, at) / 2);
+        a.steps.Add(S(DeedKind.Sounded, "gap", at, 3));
+        a.steps.Add(S(DeedKind.Reached, AskStep.AnyThing, s.place, 1));
+        return a;
+    }
+}
+
+public sealed class StormAsk : Archetype
+{
+    public override string Id => "weather";
+    public override float Weight => 0.4f;
+
+    public override Ask Make(AskSeed s, IAskWorld w)
+    {
+        var a = New(s, "No one is a sailor until they have ridden out a storm at sea.", 30);
+        a.steps.Add(S(DeedKind.Weathered, "storm", Deed.AtSea, 1));
+        a.steps.Add(S(DeedKind.Reached, AskStep.AnyThing, s.place, 1));
+        a.reward.standing = 2;
+        return a;
+    }
+}

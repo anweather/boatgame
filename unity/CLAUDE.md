@@ -28,6 +28,8 @@ detail is in `docs/` beside this file until it is split into subfolders
 | | saves, settings, playtest notes | `Assets/Boat/Scripts/Play/CLAUDE.md` |
 | `Scripts/Save/` | the save as a plain snapshot, its stores and its text | `Assets/Boat/Scripts/Save/CLAUDE.md` |
 | | the measurers and the frame meter | `../tools/CLAUDE.md` |
+| `Scripts/Goals/` | the gameplay loop's rules: deeds, asks, the board, cowries and their hoards, stalls, hirelings (D23) | `Assets/Boat/Scripts/Goals/CLAUDE.md` |
+| `Scripts/IslandMaker/` | islands from recipes and biomes, each with a landing (D24) | `Assets/Boat/Scripts/IslandMaker/CLAUDE.md` |
 | `Scripts/Life/` | birds, fish, the reef's growth | `Assets/Boat/Scripts/Life/CLAUDE.md` |
 | `Scripts/Look/` | shapes and textures from numbers, the players' body | `Assets/Boat/Scripts/Life/CLAUDE.md`, `Assets/Boat/Scripts/Play/CLAUDE.md` |
 | `Scripts/Sound/` | every sound, made from numbers; the sound meter | `Assets/Boat/Scripts/Sound/CLAUDE.md` |
