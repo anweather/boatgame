@@ -10325,7 +10325,7 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
   - lint no errors, 136 old reaches, 0 new;
   - compile and the scene rebuilt (the committed scene to the byte, with R02's builder);
   - the Editor's tests 29 classes, all passed; the tools' tests 173 passed;
-  - `dotnet test core` 536 of 537, the one failure `CheapOnTheWorkerThread` (the known timing test);
+  - `dotnet test core` 539 of 540, the one failure `CheapOnTheWorkerThread` (the known timing test);
   - the quick run ab5bf6d60cc0, the tip's to the bit;
   - the golden views 24 of 24 within their limits against batch 7's take (the same game code as the tip), 0 moved;
   - the `body` (0.030 m) and `hands` (0.062 m) guards passing;
