@@ -356,9 +356,7 @@ not a bright band (`SkyCommon.hlsl`, `DeckAlong`, `DeckGrey`, `HazeUnderDeck`; `
   the pixel's bearing, not toward one fog colour. The air's own sum (`Atmosphere`, its brightest at level) reaches down to the world's
   horizon, not to level (`OverTheHorizon`: from the line to twice the dip over it, the directions are spread over the
   air's level to twice the dip), so from high up there is no even band of the level sky's colour between level and the
-  horizon line; at the line the sky is the far haze's own colour (`FarHaze` is the air at level). The night's own glow and the moon reach down to
-  the line too: the fade that kept them off the sky drawn under the horizon (`Night`'s `above`) went with it, so at
-  night the sky just over the line is the night's glow, not a darker band than the sky over it. Gone with it: the dark fill under the line that the sea was trusted
+  horizon line; at the line the sky is the far haze's own colour (`FarHaze` is the air at level). Gone with it: the dark fill under the line that the sea was trusted
   to cover (`_SeaHidesBelow`, `CloudFeature.SeaHidesBelow`, the 0.55 haze since B192, black before), the thin strip
   under the line drawn only for the sea to copy (B139's `UnderSeaHorizon`, its rain to the horizon, B178's order,
   B199's clouds in it) and the directions just below level drawn as the sky over it (`OverSeaSeenAt`). A gap in the
