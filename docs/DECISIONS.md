@@ -22,3 +22,4 @@
 | D18 | [Built things come from the building kit](adr/0018-built-things-come-from-the-building-kit.md) | Accepted |
 | D19 | [Each player is the wave master of their own sea](adr/0019-each-player-is-the-wave-master-of-their-own-sea.md) | Accepted |
 | D20 | [The sea and the horizon are drawn from the world, not from the screen](adr/0020-the-sea-and-the-horizon-are-drawn-from-the-world.md) | Accepted |
+| D21 | [The ship is the boat the game is played from](adr/0021-the-ship-is-the-boat-the-game-is-played-from.md) | Accepted |

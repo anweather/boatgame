@@ -24,6 +24,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | T54 | Four horizon rules as guards on the build's pictures: never black, never flat, the sea meets the haze, the same with a near thing (the audit) | M | done | builder (pc) | T53 |  | `docs/backlog/T54-four-horizon-rules-as-guards.md` |
 | T57 | Approve the first set of golden pictures, each known fault noted beside its picture | S | decide | user | T52, F01 | the user: half an hour with the contact sheet, once T52 and F01 are in; until then the golden compare can fail nothing |  |
 | T62 | The far field's standing checks: views at every radius, the frame rate from three rounds, and a count of screen reads on far pixels that may only fall (found by the review) | S | doing | builder (pc) |  |  | `docs/backlog/T62-the-far-fields-standing-checks.md` |
+| T63 | The ship is the test vehicle: the golden, horizon and bench views from her decks, and a start aboard her (the user) | S | ready | builder (pc) | B261 |  | `docs/backlog/T63-the-ship-as-the-test-vehicle.md` |
 | T51 | The tied guard checks the rope reach over time, not one moment (fails at random) | S | ready | builder (pc) |  |  | `docs/backlog/T51-the-tied-guard-reads-the-rope.md` |
 | T44 | Guards: each playtest problem a check that fails while it is there, run nightly and each batch (the user) | M | done | builder (pc) |  |  | `docs/backlog/T44-guards.md` |
 | T43 | Golden views: the look the user approved, compared each night and each batch (the user) | M | done | builder (pc) |  |  | `docs/backlog/T43-golden-views.md` |
@@ -97,6 +98,12 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | F21 | Bench views for three players, flying fast and low over the forest, a dive and a storm arriving | S | later | builder (pc) | T55 |  |  |
 | F22 | Above 500 m, to 8 km and beyond: a simpler level of detail made for height (the user) | M | later | builder (pc) | F15, F18 |  |  |
 | B259 | The ship sails only for speed: any set of them holds the heading (the user) | S | ready | builder (pc) | B256 |  | `docs/backlog/B259-the-ship-s-sails-only-for-speed.md` |
+| B260 | The ship's plan: a pirate-ship hull of three levels (lower deck, main deck, wheel deck and fore deck over a cabin) that floats and sails, in the core (the user) | M | ready | builder (pc) | B259 |  | `docs/backlog/B260-the-ships-plan-of-three-levels.md` |
+| B261 | The ship drawn from the kit and walked on every level (the user) | M | ready | builder (pc) | B260 |  | `docs/backlog/B261-the-ship-drawn-and-walked.md` |
+| B262 | The wheel on the wheel deck steers the ship and holds where it is left (the user) | S | ready | builder (pc) | B261 |  | `docs/backlog/B262-the-wheel.md` |
+| B263 | Many oars worked from one rowing place on the lower deck; more players add power (the user) | M | ready | builder (pc) | B261 |  | `docs/backlog/B263-many-oars-from-one-rowing-place.md` |
+| B264 | Rope ladders up the masts and a crow's nest to stand in (the user) | M | ready | builder (pc) | B261 |  | `docs/backlog/B264-rope-ladders-and-the-crows-nest.md` |
+| B265 | The ship's inside: no sea within the hull, light below, the cabin's beds and portholes (the user) | M | ready | builder (pc) | B261, F07 |  | `docs/backlog/B265-the-ships-inside.md` |
 | B258 | Seated at the oars, the thighs clear of the cross beam (the body guard fails at random) | S | ready | builder (mac) |  |  | `docs/backlog/B258-the-seated-oars-clear-of-the-beam.md` |
 | B247 | A bigger, faster three-masted ship for playing together, from the debug menu (the user, 0.0.10) | M | done | builder (pc) | B249 |  | `docs/backlog/B247-a-three-masted-ship.md` |
 | B253 | An autopilot on the boat: a peg by the tiller that holds the heading (the user) | S | done | builder (pc) |  |  | `docs/backlog/B253-an-autopilot.md` |
@@ -349,6 +356,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 
 | ID | Task | Size | Status | Who | Needs | Waits on | Spec |
 |---|---|---|---|---|---|---|---|
+| B266 | How the canoe and then the ship are earned: the steps from the raft (the user: raft, then a canoe, then the ship) | M | decide | user | B261 | the user: how each boat is earned; until then the ship comes from the debug menu and the dock's bell |  |
 | B83 | A torch to carry: take one from the village, it lights the dark, goes out in water and dies in rain, relit at a fire (the user) | M | done | builder (mac) |  |  | `docs/backlog/B83-a-torch-to-carry.md` |
 | B162 | Whirlpools: a danger between islands, read by the foam - the Unity half: the whirlpools drawn and felt in play (its core part merged) | M | ready | builder (pc) | B157 |  | `docs/backlog/B162-whirlpools.md` |
 | B163 | Rogue waves: rare, much higher, warned of by the sets (the user, X03) | M | ready | builder (mac) | B158 |  | `docs/backlog/B163-rogue-waves.md` |
@@ -404,6 +412,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 
 | ID | Task | Size | Status | Who | Needs | Waits on | Spec |
 |---|---|---|---|---|---|---|---|
+| B267 | A setting that makes the ship need a crew or friends to sail and row (the user: later) | M | later | builder | B263 |  |  |
 | X04 | Storms that break trees and strip an island, perhaps the reason the village must leave (the user, later) | L | later | user |  |  | `docs/backlog/X04-storms-break-trees.md` |
 | B40 | On the longship the person steering cannot see over the stern, so cannot see the rudder: should they stand or sit higher? | S | decide | builder | B36 | Andrew's answer; the longship is not in the played game yet |  |
 | S02 | Story idea (the user, 2026-11-16): a great storm rolls through and destroys the village, and you must build a bigger boat to take the villagers to a new island | L | later | builder | B48, B32 | the design: the storm must come from the world's weather with its warning signs, not by chance; needs villagers and a bigger boat to build |  |

@@ -70,6 +70,9 @@ and the sailing word follows once in brackets.
   water runs in and up the sand (B06). In a lagoon they are a fifth as high
   as outside, as the reef breaks the open sea's waves (B53).
 
+**Cabin**
+: The room under the ship's fore deck (D21): beds and portholes.
+
 **Calm** (glassy calm)
 : Now and then the wind dies away over a region about 6 to 9 km across and
   the sea goes still: the sail hangs, with no wind on it at all, and the
@@ -136,6 +139,9 @@ and the sailing word follows once in brackets.
 : Two seas running across each other, from a wind that has turned or from
   two distant storms: lumpy, pointed waves. It is the warning sign of a
   rogue wave (D12).
+
+**Crow's nest**
+: The small platform high on the ship's middle mast, reached by the rope ladders (D21). The highest eye on a boat.
 
 **Dock**
 : The village's walkway of boards on posts out into the lagoon, where a boat
@@ -209,6 +215,9 @@ and the sailing word follows once in brackets.
   (1.08), rock slower (0.75), plants by how dense they stand; a gentle grade costs nothing and a steep one a lot,
   steep ground down less, so on the hill the path's switchbacks beat the straight line up.
 
+**Fore deck** (forecastle)
+: The ship's raised deck at the front, over the cabin, running out to the pole over the bow (the bowsprit) (D21).
+
 **Forest island**
 : The second island (D04, B147; `IslandPlan.Forest`, of its own kind `IslandKind.Tall`): 6 km from the village, big and tall (a 150 m peak), dark with tall forest, sheer cliffs on its weather side and one cove of black sand on the lee; nobody lives there. Its timber and resin build the canoe (B153), and the old shrine by its waterfall carries the song's first verse (B154). Seen from afar by its **cloud cap**, the cloud that stands over its peak.
 
@@ -276,6 +285,18 @@ and the sailing word follows once in brackets.
 **Layer**
 : Which band a piece of drawing code belongs to (near, middle, far, sky, or shared), listed in `tools/layers.txt`
   (D20, T56). A task names the layer it touches before it starts.
+
+**Lower deck**
+: The ship's inside level under the main deck (D21): the oars out through its sides and the rowing place.
+
+**Main deck**
+: The ship's open middle level (D21): the masts, the sails' ropes, the hatch down and the stairs up at each end.
+
+**Rope ladder** (ratlines)
+: The ladders of rope from the ship's rails up each mast (D21), climbed hand over hand.
+
+**Rowing place**
+: Where a player takes the ship's two oar handles on the lower deck (D21): one place works every oar along both sides; more places manned add power.
 
 **Trees in the wind**
 : How the palms and the forest's trees move (B165, B177, `SwayPlan`): still in a
@@ -817,6 +838,12 @@ and the sailing word follows once in brackets.
 **Weather cell**
 : A patch of weather tens of kilometres across that drifts with the wind,
   builds into towers, and then becomes a **storm** or fades (D10).
+
+**Wheel**
+: What steers the ship (D21), on the wheel deck: a hand on its spokes turns the rudder, and it holds where it is left.
+
+**Wheel deck** (quarterdeck)
+: The ship's raised deck at the back, up the stairs from the main deck, with the wheel (D21).
 
 **Wind level**
 : The wind's force on a scale of 0 to 6: 0 calm, 1 light, 2 fresh, 3 strong,
