@@ -15,32 +15,35 @@ public partial class Sailor
             var body = hull.attachedRigidbody;
             if (body == null || (hull is MeshCollider mesh && !mesh.convex) || hull.GetComponentInParent<Boat>() == null) continue;
             var drawn = body.transform;
-            var asDrawn = Matrix4x4.TRS(body.position, body.rotation, Vector3.one) * Matrix4x4.TRS(drawn.position, drawn.rotation, Vector3.one).inverse;
-            var held = asDrawn * hull.transform.localToWorldMatrix;
-            eye = OutOf(hull, held, eye, asDrawn);
-            eye = OutOf(hull, held, eye, Matrix4x4.identity);
-            eye = OutOf(hull, held, eye, Matrix4x4.Translate(ViewClear.Coming(body.GetPointVelocity(eye), GameClock.Step)));
+            var drawnPose = hull.transform.localToWorldMatrix;
+            var bodyPose = Matrix4x4.TRS(body.position, body.rotation, Vector3.one) * drawn.worldToLocalMatrix * drawnPose;
+            var coming = Matrix4x4.Translate(-ViewClear.Coming(body.GetPointVelocity(eye), GameClock.Step)) * bodyPose;
+            eye = OutOf(hull, drawnPose, eye);
+            eye = OutOf(hull, bodyPose, eye);
+            eye = OutOf(hull, coming, eye);
         }
         return eye;
     }
 
-    static Vector3 OutOf(Collider hull, Matrix4x4 held, Vector3 eye, Matrix4x4 into)
+    static Vector3 OutOf(Collider hull, Matrix4x4 pose, Vector3 eye)
     {
-        var at = into.MultiplyPoint3x4(eye);
-        var nearest = hull.ClosestPoint(at);
+        var nearest = Physics.ClosestPoint(eye, hull, pose.GetPosition(), pose.rotation);
         var outward = Vector3.up;
         float depth = 0f;
-        if ((at - nearest).sqrMagnitude < 1e-8f)
+        if ((eye - nearest).sqrMagnitude < 1e-8f)
         {
             if (hull is MeshCollider mesh && mesh.sharedMesh != null)
             {
                 var box = mesh.sharedMesh.bounds;
-                outward = held.MultiplyVector(ViewClear.OutOfBox(held.inverse.MultiplyPoint3x4(at), box.min, box.max, out depth));
+                outward = pose.MultiplyVector(ViewClear.OutOfBox(pose.inverse.MultiplyPoint3x4(eye), box.min, box.max, out depth));
             }
-            else outward = ViewClear.OutOfBox(at, hull.bounds.min, hull.bounds.max, out depth);
+            else
+            {
+                var by = pose.GetPosition() - hull.transform.position;
+                outward = ViewClear.OutOfBox(eye - by, hull.bounds.min, hull.bounds.max, out depth);
+            }
         }
-        var moved = ViewClear.Out(at, nearest, outward, depth, ViewClear.Clear);
-        return eye + into.inverse.MultiplyVector(moved - at);
+        return ViewClear.Out(eye, nearest, outward, depth, ViewClear.Clear);
     }
 
     Vector3 LeanedAhead()
