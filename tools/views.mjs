@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { here, root, runGame, stopGames } from './lib/machine.mjs';
-import { take as lock } from './lib/lock.mjs';
+import { release as unlock, take as lock } from './lib/lock.mjs';
 import { waitForEditors } from './lib/beside.mjs';
 import { views as parseViews } from './lib/views.mjs';
 
@@ -63,6 +63,14 @@ export async function takeViews(file, folder, { editor: inEditor = false, only =
   const list = path.join(out, 'views-asked.txt');
   writeFileSync(list, onlyText(readFileSync(file, 'utf8'), only));
   await lock('views.mjs');
+  try {
+    return await takeLocked(list, out, { inEditor, timeoutMinutes, before });
+  } finally {
+    unlock();
+  }
+}
+
+async function takeLocked(list, out, { inEditor, timeoutMinutes, before }) {
   const began = Date.now();
   if (inEditor) {
     const editor = await import('./lib/editor.mjs');

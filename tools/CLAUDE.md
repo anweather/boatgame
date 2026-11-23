@@ -150,6 +150,12 @@ folder and one settings key.
   waits, then `graphics lock: taken at <time>, after waiting ...`.
 - Freed when the tool exits. A holder that died is taken over at once (its pid
   gone); one that stopped beating (every 30 s) after 20 minutes.
+- **Waiters go in the order they asked (T69):** each waiter writes its place in `boatgame-graphics.lock.queue/`
+  (named by when it asked, beaten as it waits) and takes a free lock only when no live waiter asked before it, so a
+  tool that frees the lock and asks again (the slow set's next guard or step) goes behind the one that waited; a
+  place whose pid has gone, or that has not been beaten for a minute, is dropped. A waiter held back so prints
+  `graphics lock: waiting for <folder> (<tool>, pid <n>), which asked first`. `views.mjs`'s take frees the lock when
+  its pictures are taken (before T69 a guard's take kept it held to the end of the guards).
 - A tool started by the holder shares it (`BOAT_GRAPHICS_LOCK_TOKEN`);
   `BOAT_GRAPHICS_LOCK` names another file (the tests).
 - A stuck lock: read the file, and delete it only if its pid is not running.
@@ -435,7 +441,11 @@ players, the frame rate against last night's, the errors, the commits since. A l
   playthrough films). It takes the lock a step at a time (`guards.mjs --each`: a guard at a time), so a builder's tool
   waits for one step, not the set. For each check that fails it names the commits since that check last passed here
   (`C:\Users\Andrew\Nightly\passes.json`, by branch) and prints the bisect command (`node tools/stack.mjs bisect
-  <base> [--unity] -- <the check>`) in its log, its page ("To bisect") and its line in `summary.md`. A run already
+  <base> [--unity] -- <the check>`) in its log, its page ("To bisect") and its line in `summary.md`. When it ends (and before it starts) it shuts its clone's Editor, checked by
+  the machine's Unity processes whose `-projectPath` is the clone's (not by a log line), and says `after the run: no
+  Unity process of the clone` (the `shut` step; one still open is named and shut by its pid). A step stopped at its
+  deadline while its last lock line was a wait is reported `waited for the graphics lock past its deadline, not run`,
+  not failed, and is not bisected (T69). A run already
   in the clone (another after a batch, or the 03:00 night's, which skips the same way: `clone.running`): a line "skipped" and nothing else; a tip already run: skipped unless `--force`. `--branch <b>` runs another
   branch's tip, `--only build,core,guards,tour,golden,net,bench` and `--guards a,b` a part of it.
 - **The curator, each morning:** read the summary's last line; for each failure open the report, make a task of it

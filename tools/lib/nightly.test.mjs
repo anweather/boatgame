@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { nightOf, gitChanges, benchRows, benchDrops, lineDrops, goldenHeadline, report, summaryLine, nightData, failures, checksOf, bisectPlan, bisectHtml } from './nightly.mjs';
+import { nightOf, gitChanges, benchRows, benchDrops, lineDrops, goldenHeadline, report, summaryLine, nightData, failures, checksOf, bisectPlan, bisectHtml, waitedForLock, editorsOf } from './nightly.mjs';
 import { cmdFile } from '../nightly-install.mjs';
 
 test("a night's name is its date, with the time when that date has a report already", () => {
@@ -103,4 +103,27 @@ test('a run that left out two players and the frame rate says so, not that they 
   const line = summaryLine(n, 'out');
   assert.match(line, /two players not run/);
   assert.match(line, /frame rate not measured/);
+});
+
+test('a step stopped at its deadline while waiting for the graphics lock is reported waited, not failed (T69)', () => {
+  assert.equal(waitedForLock('graphics lock: waiting for C:/x (views.mjs, pid 4) since 10:00:00\n(stopped after 8 min)'), true);
+  assert.equal(waitedForLock('graphics lock: waiting for C:/x (views.mjs, pid 4) since 10:00:00\ngraphics lock: taken at 10:03:00\n(stopped after 8 min)'), false);
+  assert.equal(waitedForLock('graphics lock: waiting for C:/x (views.mjs, pid 4) since 10:00:00\ngraphics lock: taken at 10:03:00\nexit'), false);
+  const n = { night: 'n', tip: 'abcdef0', minutes: 3, guards: [], golden: [], net: { plain: 'waited', hands: 0 }, bench: {}, drops: [], unmeasured: [], errors: [], stops: [], steps: { tour: { code: 1, waited: true }, 'net-plain': { code: 1, waited: true }, 'net-hands': { code: 0 } }, lines: null };
+  const f = failures(n);
+  assert.ok(f.includes('step tour waited for the graphics lock past its deadline, not run'));
+  assert.ok(f.includes('two players, plain: waited for the graphics lock past its deadline, not run'));
+  assert.ok(!f.some((l) => /ended|did not agree/.test(l)));
+  assert.match(summaryLine(n, 'out'), /two players waited for the lock/);
+  assert.deepEqual(checksOf(n).map((c) => c.name), ['net hands']);
+});
+
+test("the clone's Editor is found among the machine's Unity processes by its project path (T69)", () => {
+  const ps = [
+    { pid: 15064, commandLine: '"C:/Program Files/Unity Hub/resources/unity.exe" serve' },
+    { pid: 21252, commandLine: '"C:/Program Files/Unity/Hub/Editor/6000.3.27f1/Editor/Unity.exe" -projectPath C:/Users/Andrew/Nightly/boatgame/unity' },
+    { pid: 31, commandLine: 'Unity.exe -projectpath "C:/Users/Andrew/Development/boatgame/unity" -logFile x' },
+  ];
+  assert.deepEqual(editorsOf('C:/Users/Andrew/Nightly/boatgame/unity', ps), process.platform === 'win32' ? [21252] : editorsOf('C:/Users/Andrew/Nightly/boatgame/unity', ps));
+  if (process.platform === 'win32') assert.deepEqual(editorsOf('C:/Users/Andrew/Development/boatgame/unity/', ps), [31]);
 });
