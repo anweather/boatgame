@@ -271,6 +271,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew
         transform.SetParent(boat.transform, false);
         var d = boat.design;
         feet = new Vector3(0f, Floor(d), -d.length * 0.5f + Mathf.Min(1.2f, d.length * 0.2f));
+        if (ShipWalk.Walks(d)) feet.y = ShipWalk.TopAt(feet.x, feet.z, feet.y);
         yaw = 0f;
         pitch = 15f;
         Swimming = false;
@@ -289,6 +290,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew
         float facing = transform.eulerAngles.y, look = pitch;
         Board(b);
         feet = Within(b.design, b.transform.InverseTransformPoint(where));
+        if (ShipWalk.Walks(b.design)) feet.y = ShipWalk.TopAt(feet.x, feet.z, feet.y);
         yaw = Mathf.DeltaAngle(Heading(b), facing);
         pitch = look;
         OnDeck();
@@ -408,6 +410,8 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew
     // Where you stand or kneel: on the floorboards of an open hull, on top of a raft.
     /// <summary>The height a crew member's feet stand at on a boat's deck or floor, in its own frame.</summary>
     public static float Floor(BoatDesign d) => CrewSums.Floor(d);
+
+    float FloorHere(BoatDesign d) => ShipWalk.Walks(d) ? ShipWalk.FloorUnder(feet, feet.y) : Floor(d);
 
     void Update()
     {

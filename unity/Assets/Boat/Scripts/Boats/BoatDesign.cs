@@ -89,6 +89,7 @@ public class BoatDesign
     public float mastForward = 0.4f;
     [Tooltip("A square sail can't be trimmed as close to the centreline as a fore-and-aft one, so it can't point as high.")]
     public bool squareSail;
+    public bool levels;
     [Tooltip("The most bending the mast takes at its foot (N m); 0 for a spar sized to its sail: it holds a reefed sail in a gale, or a full one running before it, but not a full one across the wind.")]
     public float mastStrength;
     [Tooltip("Masts in a line along the hull, the sail's area shared among them; the first at mastForward, the others this far fore and aft of it (m).")]

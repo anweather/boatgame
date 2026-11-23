@@ -37,7 +37,8 @@ public partial class Sailor
         {
             var way = Quaternion.Euler(0f, yaw, 0f) * (move.sqrMagnitude > 0.01f ? new Vector3(move.x, 0f, move.y) : Vector3.forward);
             var probe = feet + way.normalized * 0.7f;
-            if ((Within(boat.design, probe) - new Vector3(probe.x, Floor(boat.design), probe.z)).sqrMagnitude > 0.04f)
+            bool overEdge = ShipWalk.Walks(boat.design) ? !ShipWalk.SurfaceAt(probe, out _) : (Within(boat.design, probe) - new Vector3(probe.x, Floor(boat.design), probe.z)).sqrMagnitude > 0.04f;
+            if (overEdge)
             {
                 var over = boat.transform.TransformDirection(way);
                 if (Ahead(transform.position, over, boat, true, out var to, out _) != Beyond.Water) JumpOff(way, to);
@@ -108,7 +109,7 @@ public partial class Sailor
         {
             Vector3? Hand(int i) => Holding[i] != null || loose[i] ? at[i] : Pulling != null && held[i] ? Pulling.Eyes + Vector3.up * 0.15f : FreeHand(i, eyes, Quaternion.Euler(0f, heading + Body, 0f));
             robot.Deck = boat;
-            robot.DeckFloor = Floor(boat.design);
+            robot.DeckFloor = FloorHere(boat.design);
             robot.Pose(eyes, heading + Body, 0f, RobotBody.EyeHeight - eyeHeight + lowered, false, pitch, Hand(0), Hand(1), null, Pose, OnEdge);
         }
     }

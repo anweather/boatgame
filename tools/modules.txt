@@ -53,6 +53,9 @@ Scripts/Boats/                     boats
 Scripts/Boats/Ship*                ship
 Scripts/Boats/ShipPlan.cs          boats
 Scripts/Boats/ShipParts.cs         boats
+Scripts/Boats/ShipWalk.cs          boats
+Scripts/Boats/ShipLook.cs          boats
+Scripts/Boats/ShipMesh.cs          boats
 Scripts/Ship/                      ship
 Scripts/Land/                      land
 Scripts/Life/                      life

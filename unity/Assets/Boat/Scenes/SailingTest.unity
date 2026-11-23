@@ -262,6 +262,7 @@ MonoBehaviour:
     sailHeight: 1.9
     mastForward: 0.3
     squareSail: 1
+    levels: 0
     mastStrength: 0
     masts: 1
     mastSpread: 0
@@ -524,6 +525,7 @@ MonoBehaviour:
     sailHeight: 1.9
     mastForward: 0.3
     squareSail: 1
+    levels: 0
     mastStrength: 0
     masts: 1
     mastSpread: 0
@@ -834,6 +836,7 @@ MonoBehaviour:
     sailHeight: 1.9
     mastForward: 0.3
     squareSail: 1
+    levels: 0
     mastStrength: 0
     masts: 1
     mastSpread: 0
@@ -1229,6 +1232,7 @@ MonoBehaviour:
     sailHeight: 1.9
     mastForward: 0.3
     squareSail: 1
+    levels: 0
     mastStrength: 0
     masts: 1
     mastSpread: 0
@@ -1537,6 +1541,7 @@ GameObject:
   - component: {fileID: 3847822938933006}
   - component: {fileID: 3847822938933007}
   - component: {fileID: 3847822938933008}
+  - component: {fileID: 3847822938933009}
   m_Layer: 0
   m_Name: Ship
   m_TagString: Untagged
@@ -1736,6 +1741,7 @@ MonoBehaviour:
     sailHeight: 8.310263
     mastForward: 0.75
     squareSail: 1
+    levels: 1
     mastStrength: 0
     masts: 3
     mastSpread: 6
@@ -1753,6 +1759,18 @@ MonoBehaviour:
   bailing: 0
   beamStrength: 800
 --- !u!114 &3847822938933005
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3847822938933000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ca43bc88076e6cf4dac4aacf944fceac, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ShipLook
+--- !u!114 &3847822938933006
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1779,7 +1797,7 @@ MonoBehaviour:
   AutoObjectParentSync: 1
   SyncOwnerTransformWhenParented: 1
   AllowOwnerToParent: 0
---- !u!114 &3847822938933006
+--- !u!114 &3847822938933007
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1825,7 +1843,7 @@ MonoBehaviour:
   SwitchTransformSpaceWhenParented: 0
   Interpolate: 1
   SlerpPosition: 0
---- !u!114 &3847822938933007
+--- !u!114 &3847822938933008
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1842,7 +1860,7 @@ MonoBehaviour:
   UseRigidBodyForMotion: 0
   AutoUpdateKinematicState: 1
   AutoSetKinematicOnDespawn: 1
---- !u!114 &3847822938933008
+--- !u!114 &3847822938933009
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -2088,6 +2106,7 @@ MonoBehaviour:
     sailHeight: 1.2
     mastForward: 0.9
     squareSail: 0
+    levels: 0
     mastStrength: 0
     masts: 1
     mastSpread: 0
@@ -2350,6 +2369,7 @@ MonoBehaviour:
     sailHeight: 1.9
     mastForward: 0.3
     squareSail: 1
+    levels: 0
     mastStrength: 0
     masts: 1
     mastSpread: 0
@@ -2874,6 +2894,7 @@ MonoBehaviour:
     sailHeight: 1.9
     mastForward: 0.3
     squareSail: 1
+    levels: 0
     mastStrength: 0
     masts: 1
     mastSpread: 0
@@ -3622,6 +3643,7 @@ MonoBehaviour:
     sailHeight: 1.6
     mastForward: 0.4
     squareSail: 0
+    levels: 0
     mastStrength: 0
     masts: 1
     mastSpread: 0
@@ -3913,6 +3935,7 @@ MonoBehaviour:
     sailHeight: 1.6
     mastForward: 0.4
     squareSail: 0
+    levels: 0
     mastStrength: 0
     masts: 1
     mastSpread: 0

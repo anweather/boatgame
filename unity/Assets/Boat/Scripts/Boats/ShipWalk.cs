@@ -1,0 +1,97 @@
+using UnityEngine;
+
+// Walking the ship's levels (B261), the plan without the engine: where the feet stand at a place in the hull's frame (the highest deck, stair or floor under them no more than a step up and no more than a short drop down from where they were; ShipParts.Floors and ShipPlan.Stairs), and a step taken only where a surface carries on and no wall, bulkhead, rail or mast stands across it at the walker's knees to head (ShipParts.Walls); a step against a wall slides along it. Sailor walks the ship by it; ShipWalkTests (core) prove it.
+public static class ShipWalk
+{
+    public const float StepUp = 0.35f, Drop = 0.45f, Radius = 0.25f, Knee = 0.3f, Head = 1.75f;
+
+    public static bool Walks(BoatDesign d) => d != null && d.levels;
+
+    public static bool SurfaceAt(Vector3 feet, out float y)
+    {
+        y = float.NegativeInfinity;
+        foreach (var f in ShipParts.Floors)
+            if (f.Holds(feet.x, feet.z)) Highest(f.y, feet.y, ref y);
+        foreach (var s in ShipPlan.Stairs)
+            if (OnStair(s, feet.x, feet.z, out float sy)) Highest(sy, feet.y, ref y);
+        bool found = !float.IsNegativeInfinity(y);
+        if (!found) y = feet.y;
+        return found;
+    }
+
+    static void Highest(float s, float feetY, ref float y)
+    {
+        if (s > feetY + StepUp || s < feetY - Drop) return;
+        y = Mathf.Max(y, s);
+    }
+
+    public static bool OnStair(ShipPlan.Stair s, float x, float z, out float y)
+    {
+        y = 0f;
+        float run = s.head.z - s.foot.z;
+        if (Mathf.Abs(run) < 1e-4f) return false;
+        float t = (z - s.foot.z) / run;
+        if (t < 0f || t > 1f) return false;
+        float middle = Mathf.Lerp(s.foot.x, s.head.x, t);
+        if (Mathf.Abs(x - middle) > s.width * 0.5f) return false;
+        y = Mathf.Lerp(s.foot.y, s.head.y, t);
+        return true;
+    }
+
+    public static bool Blocked(Vector3 feet, out ShipParts.Wall by)
+    {
+        var p = new Vector2(feet.x, feet.z);
+        foreach (var w in ShipParts.Walls)
+        {
+            if (w.bottom >= feet.y + Head || w.top <= feet.y + Knee) continue;
+            if (w.Distance(p) < Radius) { by = w; return true; }
+        }
+        by = default;
+        foreach (var m in ShipPlan.Masts)
+            if ((p - new Vector2(0f, m.z)).magnitude < m.diameter * 0.5f + Radius && feet.y < m.truck) { by = new ShipParts.Wall(m.name, new Vector2(0f, m.z), new Vector2(0f, m.z), m.Foot, m.truck, false); return true; }
+        return false;
+    }
+
+    static float Nearest(Vector3 feet)
+    {
+        var p = new Vector2(feet.x, feet.z);
+        float near = float.PositiveInfinity;
+        foreach (var w in ShipParts.Walls)
+        {
+            if (w.bottom >= feet.y + Head || w.top <= feet.y + Knee) continue;
+            near = Mathf.Min(near, w.Distance(p));
+        }
+        foreach (var m in ShipPlan.Masts)
+            if (feet.y < m.truck) near = Mathf.Min(near, (p - new Vector2(0f, m.z)).magnitude - m.diameter * 0.5f);
+        return near;
+    }
+
+    static bool Takes(Vector3 from, Vector3 to, out Vector3 at)
+    {
+        at = to;
+        if (!SurfaceAt(new Vector3(to.x, from.y, to.z), out float y)) return false;
+        at.y = y;
+        if (!Blocked(at, out _)) return true;
+        return Nearest(at) > Nearest(from) + 1e-4f;
+    }
+
+    public static Vector3 Step(Vector3 from, Vector3 to)
+    {
+        if (!SurfaceAt(from, out float here)) return to;
+        from.y = here;
+        if (Takes(from, to, out var at)) return at;
+        if (Takes(from, new Vector3(to.x, from.y, from.z), out at)) return at;
+        if (Takes(from, new Vector3(from.x, from.y, to.z), out at)) return at;
+        return from;
+    }
+
+    public static float FloorUnder(Vector3 feet, float otherwise) => SurfaceAt(feet, out float y) ? y : otherwise;
+
+    public static float TopAt(float x, float z, float otherwise)
+    {
+        float y = float.NegativeInfinity;
+        foreach (var f in ShipParts.Floors)
+            if (f.Holds(x, z) && f.deck != ShipPlan.Deck.Nest) y = Mathf.Max(y, f.y);
+        return float.IsNegativeInfinity(y) ? otherwise : y;
+    }
+}
