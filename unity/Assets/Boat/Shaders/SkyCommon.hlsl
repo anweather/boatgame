@@ -55,6 +55,7 @@ float _SunDisc;
 float3 _HorizonColor, _AmbientTop, _AmbientBottom;
 
 #include "Air.hlsl"
+#include "StarField.hlsl"
 #define Earth WorldShell()
 
 bool UnderTheHorizon(float3 d)
@@ -69,7 +70,7 @@ float3 OverTheHorizon(float3 d)
     return normalize(float3(d.x, max(up, 0.0), d.z));
 }
 static const float LowSunBody = 0.35;
-static const float MaxDistance = 60000.0;
+static const float SunWayFarthest = 60000.0;
 static const int EmptyBeforeStriding = 4;
 static const float EmptyStride = 2.5;
 static const float EmptyStrideMost = 250.0;
@@ -102,15 +103,36 @@ float2 Smooth(float2 uv, float n)
 
 // The sheets a front brings, at a place (Sky.cs): r the high veil (cirrostratus), g the middle veil
 // (altostratus), b the rain sheet (nimbostratus), a stratus. They're broad and smooth: one read.
+static const float RegionBeyondFade = 0.25;
+static const float RegionWhole = 7.0;
+
+float RegionBeyond(float2 uv)
+{
+    float2 past = max(-uv, uv - 1.0);
+    return saturate(max(past.x, past.y) / RegionBeyondFade);
+}
+
 float4 Region2(float2 xz)
 {
-    return SAMPLE_TEXTURE2D_LOD(_CloudRegion2, sampler_CloudRegion2, (xz - _CloudRegionRect.xy) * _CloudRegionRect.z, 0);
+    float2 uv = (xz - _CloudRegionRect.xy) * _CloudRegionRect.z;
+    float4 mean = SAMPLE_TEXTURE2D_LOD(_CloudRegion2, sampler_CloudRegion2, saturate(uv), RegionWhole);
+    return lerp(SAMPLE_TEXTURE2D_LOD(_CloudRegion2, sampler_CloudRegion2, uv, 0), mean, RegionBeyond(uv));
 }
 
 // The regional weather at a place. Its texels are a kilometre across and tall clouds take their height
 // from it, so it's read through a cubic (B-spline) filter, four blended reads: no creases and no
 // terraces, which would show as slabs and boxes in the towers.
+float4 RegionNear(float2 xz);
+
 float4 Region(float2 xz)
+{
+    float2 uv = (xz - _CloudRegionRect.xy) * _CloudRegionRect.z;
+    float beyond = RegionBeyond(uv);
+    float4 mean = SAMPLE_TEXTURE2D_LOD(_CloudRegion, sampler_CloudRegion, saturate(uv), RegionWhole);
+    return beyond >= 1.0 ? mean : lerp(RegionNear(xz), mean, beyond);
+}
+
+float4 RegionNear(float2 xz)
 {
     const float n = 128.0;
     float2 t = (xz - _CloudRegionRect.xy) * _CloudRegionRect.z * n - 0.5;
@@ -330,7 +352,9 @@ float StormSummit(float dark)
 
 float4 RegionAt(float2 xz, float mip)
 {
-    return SAMPLE_TEXTURE2D_LOD(_CloudRegion, sampler_CloudRegion, Smooth((xz - _CloudRegionRect.xy) * _CloudRegionRect.z, 128.0 / exp2(mip)), mip);
+    float2 uv = (xz - _CloudRegionRect.xy) * _CloudRegionRect.z;
+    float4 mean = SAMPLE_TEXTURE2D_LOD(_CloudRegion, sampler_CloudRegion, saturate(uv), RegionWhole);
+    return lerp(SAMPLE_TEXTURE2D_LOD(_CloudRegion, sampler_CloudRegion, Smooth(uv, 128.0 / exp2(mip)), mip), mean, RegionBeyond(uv));
 }
 
 float4 RegionWide(float2 xz)
@@ -433,7 +457,7 @@ float DeckTowardSun(float3 sun)
     float deck = 0.0;
     [unroll] for (int k = 0; k < 3; k++)
     {
-        float t = clamp((_CloudBase + 1000.0 * k - _WorldSpaceCameraPos.y) / rise, 0.0, MaxDistance);
+        float t = clamp((_CloudBase + 1000.0 * k - _WorldSpaceCameraPos.y) / rise, 0.0, SunWayFarthest);
         deck += DeckAt(_WorldSpaceCameraPos.xz + way * t);
     }
     return deck / 3.0;
@@ -781,6 +805,9 @@ static const float RainHazeFrom = 12000.0;
 static const float RainHazeTo = 50000.0;
 static const float HazeHighFrom = 2500.0;
 static const float HazeHighTo = 9000.0;
+static const float FarBandFrom = 60000.0;
+static const int FarBandStrides = 10;
+static const int FarBandSunSamples = 1;
 
 float StormShadeBelow(float y)
 {
@@ -793,19 +820,29 @@ float RaysShown(float3 sun)
     return smoothstep(-0.1, -0.04, sun.y) * (1.0 - smoothstep(0.26, 0.34, sun.y));
 }
 
+float3 FarCloudMeltsInto(float3 d, float3 behind, float3 own)
+{
+    float3 glow = NightGlowAt(d);
+    if (glow.r + glow.g + glow.b <= 0.0) return behind;
+    float under, near, beyond;
+    return lerp(behind + glow, own, DeckAlong(d, under, near, beyond) * saturate(_Night.x));
+}
+
 float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
 {
-    if (d.y <= 0.0) return float4(0, 0, 0, 1);
+    if (UnderTheHorizon(d)) return float4(0, 0, 0, 1);
     float3 camera = _WorldSpaceCameraPos;
     float3 o = float3(0.0, Earth + camera.y, 0.0);
     float start = Exit(o, d, Earth + _CloudBase);
-    if (start > MaxDistance) return float4(0, 0, 0, 1);
-    float end = min(Exit(o, d, Earth + _CloudTop), MaxDistance);
+    float end = Exit(o, d, Earth + _CloudTop);
     // Steps grow with distance (level of detail): about 30 m overhead, up to 400 m toward the horizon,
     // where a cloud is a few pixels. Fewer steps all round for the skybox's own march (_CloudStepScale).
     float scale = 1.0 / max(_CloudStepScale, 0.1);
     float ds = clamp(25.0 + start * 0.006, 25.0, 400.0) * scale;
-    float t = start + ds * jitter;
+    float farFrom = max(start, FarBandFrom);
+    float farStride = max(end - farFrom, 0.0) / FarBandStrides;
+    bool inFarBand = start >= FarBandFrom;
+    float t = inFarBand ? farFrom + farStride * jitter : start + ds * jitter;
 
     float mu = dot(d, sun);
     float phase = lerp(Phase(mu, -0.15), Phase(mu, 0.7), 0.45);
@@ -818,9 +855,14 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
     int empty = 0;
     for (int i = 0; i < 220; i++)
     {
+        if (!inFarBand && t > FarBandFrom && end > FarBandFrom)
+        {
+            inFarBand = true;
+            t = farFrom + farStride * jitter;
+        }
         if (t > end || transmit < 0.01) break;
-        ds = clamp(25.0 + t * 0.006, 25.0, 400.0) * scale;
-        float stride = empty >= EmptyBeforeStriding ? max(ds, min(ds * EmptyStride, EmptyStrideMost)) : ds;
+        ds = inFarBand ? farStride : clamp(25.0 + t * 0.006, 25.0, 400.0) * scale;
+        float stride = !inFarBand && empty >= EmptyBeforeStriding ? max(ds, min(ds * EmptyStride, EmptyStrideMost)) : ds;
         float3 pc = o + d * t;
         float3 p = float3(camera.x + d.x * t, length(pc) - Earth, camera.z + d.z * t);
         if (AboveEveryCloud(p))
@@ -845,7 +887,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
         }
         empty = 0;
         {
-            float od = TowardSun(p, sun, t < 20000.0 ? 6 : 3);
+            float od = TowardSun(p, sun, inFarBand ? FarBandSunSamples : t < 20000.0 ? 6 : 3);
             // Sunlight through the cloud, the light scattered round inside it (the slower
             // fall-off), and the sky's light from above, dimmer at the base and under a storm.
             float sunlit = max(exp(-od), 0.65 * exp(-0.22 * od) * body) * phase;
@@ -872,7 +914,8 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
     float far = weight > 0.0 ? weighted / weight : start;
     float height = weight > 0.0 ? high / weight : _CloudBase;
     float haze = smoothstep(12000.0, 58000.0, far) * 0.92 * (1.0 - HazeLessHigh * smoothstep(HazeHighFrom, HazeHighTo, height));
-    light = lerp(light, behind * (1.0 - transmit), haze);
+    float3 own = light / max(1.0 - transmit, 1e-4);
+    light = lerp(light, FarCloudMeltsInto(d, behind, own) * (1.0 - transmit), haze);
     return float4(light, transmit);
 }
 

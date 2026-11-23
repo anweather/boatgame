@@ -17,6 +17,14 @@ public struct HostClock : INetworkSerializeByMemcpy, System.IEquatable<HostClock
     public bool Equals(HostClock o) => now == o.now && server == o.server && times == o.times;
 }
 
+public struct HourNext : INetworkSerializeByMemcpy, System.IEquatable<HourNext>
+{
+    public float to;
+    public double at;
+
+    public bool Equals(HourNext o) => to == o.to && at == o.at;
+}
+
 public class NetWorld : NetworkBehaviour, ISharedWorld
 {
     const string TheHost = "the host";
@@ -24,6 +32,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     readonly NetworkVariable<HostClock> hostClock = new(new HostClock { times = 1f });
     readonly NetworkVariable<double> worldAhead = new();
     readonly NetworkVariable<float> hourShift = new();
+    readonly NetworkVariable<HourNext> hourNext = new(new HourNext { at = double.PositiveInfinity });
     readonly NetworkVariable<PaceSettings> pace = new(PaceSettings.Default);
     readonly NetworkVariable<bool> byHand = new();
     readonly NetworkVariable<Vector3> wind = new();        // strength, and the way it blows (x, z)
@@ -351,6 +360,8 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
             if (sky != null)
             {
                 if (hourShift.Value != sky.HourShift) hourShift.Value = sky.HourShift;
+                var next = new HourNext { to = sky.NextShift.to, at = sky.NextShift.at };
+                if (!hourNext.Value.Equals(next)) hourNext.Value = next;
                 if (byHand.Value == sky.driveSea) byHand.Value = !sky.driveSea;
             }
             if (sea != null && byHand.Value)
@@ -379,6 +390,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
         if (sky != null)
         {
             sky.HourShift = hourShift.Value;
+            sky.ShiftTo(hourNext.Value.to, hourNext.Value.at);
             sky.driveSea = !byHand.Value;
         }
         if (cast != null && cast.Begun) cast.Storm(byHand.Value && seaByHand.Value.w > 0.5f);

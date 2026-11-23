@@ -72,7 +72,7 @@ public class Sandcastles : MonoBehaviour
         Book.most = most;
         bool keeper = LooseThings.Keeper;
         float now = GameClock.Time;
-        var s = Sailor.Mine;
+        var s = LandCrew.Mine;
         var cam = Camera.main;
         if (s != null && cam != null)
         {
@@ -99,10 +99,10 @@ public class Sandcastles : MonoBehaviour
         }
     }
 
-    void Hands(Sailor s, Transform eye, bool keeper, float now)
+    void Hands(ILandCrew s, Transform eye, bool keeper, float now)
     {
         var things = LooseThings.Instance;
-        bool afoot = !s.Aboard && !s.Swimming && !s.Diving && !s.InAir && s.HangingOn == null && s.Carrying == 0 && !s.Reaching && s.LookingAt == null && s.CouldBoard == null && !s.LooseAt.HasValue;
+        bool afoot = !s.Aboard && !s.Swimming && !s.Diving && !s.InAir && !s.Hanging && s.Carrying == 0 && !s.Reaching && s.LookedAt == null && !s.CanBoard && !s.LooseAt.HasValue;
         for (int h = 0; h < 2; h++)
         {
             if (!s.Down(h))
@@ -110,7 +110,7 @@ public class Sandcastles : MonoBehaviour
                 nextScoop[h] = 0f;
                 continue;
             }
-            if (!afoot || s.Digging || s.Holding[h] != null || s.Laden[h] || (things != null && things.InHand(h) != null) || now < nextScoop[h]) continue;
+            if (!afoot || s.Digging || s.Holds(h) || s.Laden[h] || (things != null && things.InHand(h) != null) || now < nextScoop[h]) continue;
             if (!SandLooked(s, eye, out var at)) continue;
             nextScoop[h] = now + scoopEvery;
             if (keeper) Scoop(at);
@@ -118,7 +118,7 @@ public class Sandcastles : MonoBehaviour
         }
     }
 
-    void WatchForMould(Sailor s, Transform eye)
+    void WatchForMould(ILandCrew s, Transform eye)
     {
         var things = LooseThings.Instance;
         var soft = SandPatch.Instance;
@@ -129,13 +129,13 @@ public class Sandcastles : MonoBehaviour
         if (SandLooked(s, eye, out var at)) soft.Watch(new Vector2(at.x, at.z));
     }
 
-    bool SandLooked(Sailor s, Transform eye, out Vector3 at)
+    bool SandLooked(ILandCrew s, Transform eye, out Vector3 at)
     {
         at = Vector3.zero;
         var isles = Islands.Instance;
         var sea = Sea.Instance;
         if (isles == null || sea == null) return false;
-        int n = Physics.RaycastNonAlloc(eye.position, eye.forward, hits, s.reach + 0.6f, ~0, QueryTriggerInteraction.Ignore);
+        int n = Physics.RaycastNonAlloc(eye.position, eye.forward, hits, s.ArmsReach + 0.6f, ~0, QueryTriggerInteraction.Ignore);
         float best = float.MaxValue;
         RaycastHit ground = default;
         bool found = false;
@@ -187,7 +187,7 @@ public class Sandcastles : MonoBehaviour
         return true;
     }
 
-    public bool Looked(Sailor s, Transform eye, out int id, out Vector3 top, out Vector3 beside)
+    public bool Looked(ILandCrew s, Transform eye, out int id, out Vector3 top, out Vector3 beside)
     {
         id = -1;
         top = beside = Vector3.zero;
@@ -197,7 +197,7 @@ public class Sandcastles : MonoBehaviour
             if (!Book.Stamps(h.id)) continue;
             var to = h.at + Vector3.up * h.height - eye.position;
             float a = Vector3.Angle(eye.forward, to);
-            if (to.magnitude > s.reach + 1.2f || a >= angle) continue;
+            if (to.magnitude > s.ArmsReach + 1.2f || a >= angle) continue;
             angle = a;
             id = h.id;
             top = h.at + Vector3.up * h.height;
@@ -209,14 +209,14 @@ public class Sandcastles : MonoBehaviour
         return id >= 0 || PouredLooked(s, eye, out top, out beside);
     }
 
-    bool PouredLooked(Sailor s, Transform eye, out Vector3 top, out Vector3 beside)
+    bool PouredLooked(ILandCrew s, Transform eye, out Vector3 top, out Vector3 beside)
     {
         top = beside = Vector3.zero;
         var soft = SandPatch.Instance;
         if (soft == null || !SandLooked(s, eye, out var at)) return false;
         if (!soft.PeakNear(new Vector2(at.x, at.z), PouredWithin, out top, out float height) || height < SandcastleBook.PouredFrom) return false;
         var to = top - eye.position;
-        if (to.magnitude > s.reach + 1.2f || Vector3.Angle(eye.forward, to) >= 22f) return false;
+        if (to.magnitude > s.ArmsReach + 1.2f || Vector3.Angle(eye.forward, to) >= 22f) return false;
         foreach (var h in Book.heaps)
             if (h.castle && SandcastleBook.Flat(h.at, top) < SandcastleBook.Joins) return false;
         var right = Vector3.Cross(Vector3.up, new Vector3(eye.forward.x, 0f, eye.forward.z)).normalized;
@@ -228,7 +228,7 @@ public class Sandcastles : MonoBehaviour
 
     void Knocks()
     {
-        var me = Sailor.Mine;
+        var me = LandCrew.Mine;
         if (me != null && !me.Aboard && !me.Swimming) KnockAt(me.transform.position, "this machine's player");
         foreach (var other in Crews.Shared)
             if (Crews.Alive(other) && other.IsSpawned && !other.IsOwner && other.Deck == null && !other.InWater) KnockAt(other.Feet, "player " + other.Who);

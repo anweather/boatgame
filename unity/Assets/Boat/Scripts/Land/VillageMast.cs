@@ -194,7 +194,7 @@ public class VillageMast : MonoBehaviour
     {
         if (!mine) return;
         mine = false;
-        var s = Sailor.Mine;
+        var s = LandCrew.Mine;
         if (s != null && s.Carrying == 2) s.Carrying = 0;
     }
 
@@ -215,7 +215,7 @@ public class VillageMast : MonoBehaviour
     void Update()
     {
         using var cost = Cost.Of("VillageMast.Update");
-        var s = Sailor.Mine;
+        var s = LandCrew.Mine;
         bool keeper = Keeper;
         if (pointed && s != null) s.LooseAt = null;
         pointed = false;
@@ -245,13 +245,13 @@ public class VillageMast : MonoBehaviour
             else if (keeper) DropAt(transform.position, transform.rotation);
         }
         if (s == null || cam == null) return;
-        bool afoot = !s.Aboard && s.HangingOn == null && !s.Diving;
+        bool afoot = !s.Aboard && !s.Hanging && !s.Diving;
         if (mine)
         {
             if (body != null) body.isKinematic = true;
             Carry(cam.transform.position, cam.transform.eulerAngles.y);
             s.Carrying = 2;
-            var boat = BrokenNear(cam.transform.position, s.reach + 4f);
+            var boat = BrokenNear(cam.transform.position, s.ArmsReach + 4f);
             bool fits = boat != null && Vector3.Angle(cam.transform.forward, boat.MastFoot - cam.transform.position) < 30f;
             if (fits)
             {
@@ -262,7 +262,7 @@ public class VillageMast : MonoBehaviour
             else if (!s.HandHeld) Let(fits);
             return;
         }
-        if (State != 0 || !afoot || s.Carrying != 0 || !LookedAt(cam.transform, s.reach + 1.2f, out var at)) return;
+        if (State != 0 || !afoot || s.Carrying != 0 || !LookedAt(cam.transform, s.ArmsReach + 1.2f, out var at)) return;
         s.LooseAt = at;
         pointed = true;
         if (s.HandClosed) Take();

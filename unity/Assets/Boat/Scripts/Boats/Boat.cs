@@ -239,13 +239,34 @@ public class Boat : MonoBehaviour
         }
         pennantWasAt = at;
         pennantKnown = true;
-        var wind = Sea.Instance != null ? Sea.Instance.WindAt(at) : Vector3.zero;
+        var wind = WindAt(at);
         var local = transform.InverseTransformDirection(wind - pennantGoing);
         local.y = 0f;
         return local;
     }
 
-    public const float PennantJumps = 25f, PennantSmooth = 0.6f, PennantTurnsFrom = 0.5f;
+    Vector3 WindAt(Vector3 at)
+    {
+        var sea = Sea.Instance;
+        var sky = Sky.Instance;
+        if (sea == null) return Vector3.zero;
+        var xz = new Vector2(at.x, at.z);
+        if (sky == null || !sky.driveSea || !Application.isPlaying || (xz - sky.PlaceHere).sqrMagnitude < PennantOwnWindPast * PennantOwnWindPast) return sea.WindAt(at);
+        double now = GameClock.World;
+        if (now - windHereAt >= PennantWindEvery || now < windHereAt)
+        {
+            windHereAt = now;
+            var m = WeatherAhead.At(sky.seed, xz, now, Pace.Settings, sky.HourShift, sky.latitude, windSystems);
+            windHere = WeatherHere.Breeze(WeatherHere.Felt(sea.weather, m.wind, m.local, m.still, sky.seed, m.weather, Pace.Settings), now, sky.FirstBreezeNow).Wind;
+        }
+        return windHere * sea.Gust(at);
+    }
+
+    Vector3 windHere;
+    double windHereAt = double.NegativeInfinity;
+    readonly WeatherCells.Systems windSystems = new();
+
+    public const float PennantJumps = 25f, PennantSmooth = 0.6f, PennantTurnsFrom = 0.5f, PennantOwnWindPast = 250f, PennantWindEvery = 1f;
     public const float PennantHangs = 80f, PennantLimpBelow = 0.2f, PennantStreamsFrom = 2f;
     Vector3 dryCentre, dryInertia;
     Quaternion dryInertiaRotation;

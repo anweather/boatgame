@@ -25,7 +25,7 @@ using UnityEngine;
 // Space or X jump (on the ground a jump; at a boat's edge, over the side). Shift held, or the left stick
 // pressed (it stays on until you stop), runs. Gamepad: left stick, right stick, left / right trigger, the
 // south button.
-public partial class Sailor : MonoBehaviour, IHere, ICrewMember, IBoards
+public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew
 {
     public Boat boat;
     public Camera view;
@@ -41,6 +41,12 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, IBoards
 
     /// <summary>What each hand holds (0 left, 1 right), or null.</summary>
     public readonly Handle[] Holding = new Handle[2];
+    Component ILandCrew.Deck => boat;
+    bool ILandCrew.CanBoard => CouldBoard != null;
+    Transform ILandCrew.LookedAt => LookingAt != null ? LookingAt.transform : null;
+    bool[] ILandCrew.Laden => Laden;
+    bool ILandCrew.Holds(int hand) => Holding[hand] != null;
+    void ILandCrew.BoardAt(Component deck, Vector3 where) => Board(deck as Boat, where);
 
     public float ArmsReach => reach;
 

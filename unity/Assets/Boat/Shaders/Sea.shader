@@ -64,8 +64,6 @@ Shader "Boat/Sea"
             #pragma multi_compile_fragment _ _REFLECTION_PROBE_BOX_PROJECTION
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
-            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareOpaqueTexture.hlsl"
-            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
             #include "SeaWaves.hlsl"
             #include "CloudShadow.hlsl"
             #include "Underwater.hlsl"
@@ -115,7 +113,6 @@ Shader "Boat/Sea"
             static const float SharpSkyBelow = 0.03, SharpSkyFade = 0.02, GlassMirrorMost = 0.85, NightMirrorMost = 0.97, NightMirrorPower = 0.6;
             static const float StarSkyWidth = 1.7, StarAside = 2.5, StarsKeptTo = 12.0, StarsGoneAt = 24.0, StarEase = 0.0025, StarSwellShortest = 50.0, StarFoldBy = 2.0, StarSwellShare = 0.5;
             static const float FarFlashBelow = 0.10, FarFlashGone = 0.16, FarFlashCloudInner = 4000.0, FarFlashCloudOuter = 7000.0, FarFlashGlow = 0.1, FarFlashNoBrighter = 1.1;
-            static const float FarWhiteMost = 0.35;
             static const float ThroughSteepFrom = 0.08, ThroughSteepFull = 0.25, ThroughCrestFrom = 0.25, ThroughCrestFull = 0.75, ThroughGlancingFrom = 0.35, ThroughGlancingFull = 0.12, ThroughBeyondUp = 0.2, ThroughPathThick = 5.0, ThroughPathThin = 1.5, ThroughGain = 1.4, ThroughGrey = 0.4, ThroughFlash = 0.2, ThroughFarKept = 0.3, ThroughSeaFrom = 1.5, ThroughSeaSpan = 2.0;
             static const float3 ThroughGreenAbsorbs = float3(0.05, 0.0, 0.2);
             float4 _SeaStreakA, _SeaStreakB;
@@ -151,22 +148,6 @@ Shader "Boat/Sea"
                 float4 local : TEXCOORD4; // the place from the sea mesh's middle (m): exact far from the world's; zw: where this water rests
                 float3 swell : TEXCOORD5;
             };
-
-            // The ripples' slope (dy/dx, dy/dz) and the wake's foam at a place.
-            float2 Wake(float2 xz, out float foam)
-            {
-                foam = 0.0;
-                if (_WakeRect.w < 0.5) return 0.0;
-                float2 uv = (xz - _WakeRect.xy) * _WakeRect.z;
-                float2 e = min(uv, 1.0 - uv);
-                float edge = saturate(min(e.x, e.y) * 16.0);
-                if (edge <= 0.0) return 0.0;
-                float t = _WakeTexel.x;
-                float dx = SAMPLE_TEXTURE2D(_WakeTex, sampler_LinearClamp, uv + float2(t, 0)).r - SAMPLE_TEXTURE2D(_WakeTex, sampler_LinearClamp, uv - float2(t, 0)).r;
-                float dz = SAMPLE_TEXTURE2D(_WakeTex, sampler_LinearClamp, uv + float2(0, t)).r - SAMPLE_TEXTURE2D(_WakeTex, sampler_LinearClamp, uv - float2(0, t)).r;
-                foam = saturate(SAMPLE_TEXTURE2D(_WakeTex, sampler_LinearClamp, uv).b + SAMPLE_TEXTURE2D(_WakeBurst, sampler_LinearClamp, uv).r) * edge;
-                return float2(dx, dz) / (2.0 * _WakeTexel.y) * edge;
-            }
 
             // A layer of the small waves: tiles of a size (m), turned by an angle (its cos and sin) so
             // the layers never line up, drifted. Its slope in the world's x and z, and its height.
@@ -302,51 +283,6 @@ Shader "Boat/Sea"
                 return (1.0 - f) * (1.0 - f) * Kept(lod - whole * 2.406) + f * f * Kept(lod - (whole + 1.0) * 2.406);
             }
 
-            // Things in the water: the reflected ray is followed across the picture of everything solid
-            // (drawn before the sea) in steps that grow, until it passes behind something; then the place
-            // is found more exactly between the last two steps. rgb: what is there; a: how sure (0: the ray
-            // met nothing, left the screen, or went behind something it can't see the back of).
-            half4 Mirrored(float3 from, float3 ray, float2 pixel, float2 screen)
-            {
-                // (Which way up the screen is depends on what is being drawn to: the pixel's own place tells.)
-                float2 own = ComputeNormalizedDeviceCoordinates(from, GetWorldToHClipMatrix());
-                bool flip = abs(own.y - screen.y) > abs(1.0 - own.y - screen.y);
-                float t = 0.3 * (0.8 + 0.4 * InterleavedGradientNoise(pixel, 0)), before = 0.0;
-                bool found = false;
-                for (int i = 0; i < 20; i++)
-                {
-                    float3 q = from + ray * t;
-                    float eye = LinearEyeDepth(q, GetWorldToViewMatrix());
-                    float2 uv = ComputeNormalizedDeviceCoordinates(q, GetWorldToHClipMatrix());
-                    if (flip) uv.y = 1.0 - uv.y;
-                    if (eye < 0.05 || any(uv < 0.0) || any(uv > 1.0)) break;
-                    float solid = LinearEyeDepth(SAMPLE_TEXTURE2D_X_LOD(_CameraDepthTexture, sampler_PointClamp, uv, 0).r, _ZBufferParams);
-                    if (solid < eye - 0.05)
-                    {
-                        found = eye - solid < max(1.5, (t - before) * 1.5);
-                        break;
-                    }
-                    before = t;
-                    t *= 1.45;
-                }
-                if (!found) return 0.0;
-                float near = before, far = t;
-                for (int j = 0; j < 4; j++)
-                {
-                    float mid = 0.5 * (near + far);
-                    float3 q = from + ray * mid;
-                    float2 uv = ComputeNormalizedDeviceCoordinates(q, GetWorldToHClipMatrix());
-                    if (flip) uv.y = 1.0 - uv.y;
-                    float solid = LinearEyeDepth(SAMPLE_TEXTURE2D_X_LOD(_CameraDepthTexture, sampler_PointClamp, uv, 0).r, _ZBufferParams);
-                    if (solid < LinearEyeDepth(q, GetWorldToViewMatrix())) far = mid;
-                    else near = mid;
-                }
-                float2 at = ComputeNormalizedDeviceCoordinates(from + ray * far, GetWorldToHClipMatrix());
-                if (flip) at.y = 1.0 - at.y;
-                float2 edge = min(at, 1.0 - at);
-                return half4(SAMPLE_TEXTURE2D_X_LOD(_CameraOpaqueTexture, sampler_LinearClamp, at, 0).rgb, saturate(min(edge.x, edge.y) * 10.0));
-            }
-
             half3 FlashOnWater(float3 p)
             {
                 if (_SeaFlashAt.z <= 0.0) return 0.0;
@@ -354,119 +290,8 @@ Shader "Boat/Sea"
                 return half3(0.72, 0.82, 1.0) * (_SeaFlashAt.z * exp(-dot(off, off) / (_SeaFlashAt.w * _SeaFlashAt.w)));
             }
 
-            float FarFlashAlong(float3 ray, out float glow)
-            {
-                glow = 0.0;
-                float kept = _SeaFarFlash.w;
-                if (kept <= 0.001) return 0.0;
-                float2 toFlash = _SeaFarFlash.xz - _WorldSpaceCameraPos.xz;
-                float away = max(length(toFlash), 1.0);
-                float across = acos(clamp(dot(normalize(ray.xz + 1e-6), toFlash / away), -1.0, 1.0));
-                float aside = 1.0 - smoothstep(FarFlashCloudInner / away, FarFlashCloudOuter / away, across);
-                glow = kept * FarFlashGlow * aside;
-                return saturate(kept * 4.0) * (1.0 - smoothstep(FarFlashBelow, FarFlashGone, ray.y));
-            }
-
-            bool ScreenFlipped(float3 from, float2 screen)
-            {
-                float2 own = ComputeNormalizedDeviceCoordinates(from, GetWorldToHClipMatrix());
-                return abs(own.y - screen.y) > abs(1.0 - own.y - screen.y);
-            }
-
-            half4 SkyOnScreen(float3 from, float3 ray, float2 screen, out float2 uv)
-            {
-                uv = 0.0;
-                bool flip = ScreenFlipped(from, screen);
-                float3 far = _WorldSpaceCameraPos + ray * 50000.0;
-                if (LinearEyeDepth(far, GetWorldToViewMatrix()) < 1.0) return 0.0;
-                uv = ComputeNormalizedDeviceCoordinates(far, GetWorldToHClipMatrix());
-                if (flip) uv.y = 1.0 - uv.y;
-                float2 edge = min(uv, 1.0 - uv);
-                float inside = saturate(min(edge.x, edge.y) * 12.0);
-                if (inside <= 0.0) return 0.0;
-                float raw = SAMPLE_TEXTURE2D_X_LOD(_CameraDepthTexture, sampler_PointClamp, uv, 0).r;
-            #if UNITY_REVERSED_Z
-                bool open = raw <= 1e-6;
-            #else
-                bool open = raw >= 1.0 - 1e-6;
-            #endif
-                if (!open) return 0.0;
-                return half4(SAMPLE_TEXTURE2D_X_LOD(_CameraOpaqueTexture, sampler_LinearClamp, uv, 0).rgb, inside);
-            }
-
-            half3 WithoutStars(float2 uv, half3 here, float aside)
-            {
-                float2 step = float2(aside * _ScreenSize.z, 0.0);
-                half3 round = max(SAMPLE_TEXTURE2D_X_LOD(_CameraOpaqueTexture, sampler_LinearClamp, uv + step, 0).rgb, SAMPLE_TEXTURE2D_X_LOD(_CameraOpaqueTexture, sampler_LinearClamp, uv - step, 0).rgb);
-                return min(here, round);
-            }
-
-            half3 StarOnScreen(float3 way, bool flip, float aside)
-            {
-                float3 far = _WorldSpaceCameraPos + way * 50000.0;
-                if (LinearEyeDepth(far, GetWorldToViewMatrix()) < 1.0) return 0.0;
-                float2 uv = ComputeNormalizedDeviceCoordinates(far, GetWorldToHClipMatrix());
-                if (flip) uv.y = 1.0 - uv.y;
-                if (any(uv < 0.0) || any(uv > 1.0)) return 0.0;
-                float raw = SAMPLE_TEXTURE2D_X_LOD(_CameraDepthTexture, sampler_PointClamp, uv, 0).r;
-            #if UNITY_REVERSED_Z
-                if (raw > 1e-6) return 0.0;
-            #else
-                if (raw < 1.0 - 1e-6) return 0.0;
-            #endif
-                half3 peak = SAMPLE_TEXTURE2D_X_LOD(_CameraOpaqueTexture, sampler_LinearClamp, uv, 0).rgb;
-                return max(peak - WithoutStars(uv, peak, aside), 0.0);
-            }
-
-            float PixelsAwaySquared(float3 off, float3 sx, float3 sy, float pixel)
-            {
-                float ease = StarEase * pixel * pixel;
-                float xx = dot(sx, sx) + ease, yy = dot(sy, sy) + ease, xy = dot(sx, sy);
-                float rx = dot(sx, off), ry = dot(sy, off);
-                float det = xx * yy - xy * xy;
-                float a = (yy * rx - xy * ry) / det, b = (xx * ry - xy * rx) / det;
-                float3 left = off - a * sx - b * sy;
-                return a * a + b * b + dot(left, left) / (pixel * pixel);
-            }
-
-            half3 StarSpot(float3 star, float3 s, float3 sx, float3 sy, float pixel, float radius, bool flip)
-            {
-                float glow = exp(-PixelsAwaySquared(star - s, sx, sy, pixel) / (radius * radius));
-                if (glow < 0.01) return 0.0;
-                return StarOnScreen(FromStars(star), flip, StarAside * radius) * glow;
-            }
-
-            half3 StarsInWater(float3 ray, float3 rayDx, float3 rayDy, bool flip, float pixel)
-            {
-                float3 s = ToStars(ray), sx = ToStars(rayDx), sy = ToStars(rayDy);
-                float spread = sqrt(max(dot(sx, sx), dot(sy, sy))) / pixel;
-                float kept = 1.0 - smoothstep(StarsKeptTo, StarsGoneAt, spread);
-                if (kept <= 0.0) return 0.0;
-                float2 uv;
-                float face;
-                StarFace(s, uv, face);
-                float size = max(StarSmallest, StarSkyWidth * pixel) / pixel;
-                half3 seen = 0.0;
-                float2 off;
-                float3 h;
-                if (StarInCell(uv, face, StarCellsCoarse, StarShareCoarse, off, h))
-                {
-                    float3 star = StarOffFace(uv - off, face);
-                    float3 a = abs(star);
-                    seen += StarSpot(star, s, sx, sy, pixel, size * StarCoarseLarger * max(a.x, max(a.y, a.z)), flip);
-                }
-                if (StarInCell(uv, face, StarCellsFine, StarShareFine, off, h))
-                {
-                    float3 star = StarOffFace(uv - off, face);
-                    float3 a = abs(star);
-                    seen += StarSpot(star, s, sx, sy, pixel, size * max(a.x, max(a.y, a.z)), flip);
-                }
-                seen += StarSpot(_PoleStar.xyz, s, sx, sy, pixel, size * StarFigureWidth, flip);
-                seen += StarSpot(_StarPointer0.xyz, s, sx, sy, pixel, size * StarFigureWidth, flip);
-                seen += StarSpot(_StarPointer1.xyz, s, sx, sy, pixel, size * StarFigureWidth, flip);
-                seen += StarSpot(_StarPointer2.xyz, s, sx, sy, pixel, size * StarFigureWidth, flip);
-                return seen * kept;
-            }
+            #include "SeaNear.hlsl"
+            #include "SeaFar.hlsl"
 
             // The foam's holes: three sizes of bubble (Sea.Lace), laid a number of times bigger.
             float Bubbles(float2 at, float bigger)
@@ -630,22 +455,9 @@ Shader "Boat/Sea"
                 // or two, green-blue under five, and not at all under twenty; a low sun or a glancing look
                 // reaches less deep.
                 float2 screen = GetNormalizedScreenSpaceUV(input.positionCS);
-                float here = input.positionCS.w;
-                float behind = LinearEyeDepth(SampleSceneDepth(screen), _ZBufferParams);
-                float2 bent = screen + n.xz * 0.04 * saturate((behind - here) * 0.5);
-                float bentBehind = LinearEyeDepth(SampleSceneDepth(bent), _ZBufferParams);
-                if (bentBehind > here) behind = bentBehind;
-                else bent = screen;
-                float along = max(0.0, behind - here) / max(dot(-v, -UNITY_MATRIX_V[2].xyz), 0.2);
-                float down = sqrt(1.0 - (1.0 - v.y * v.y) / 1.78); // the eye's ray bent into the water
-                float water = along + along * down / max(light.direction.y, 0.2);
-                half3 through = exp(-absorbed * water) * (1.0 - 0.75 * rain);
-                // The small waves gather the sun's light into bright moving lines on a shallow bed (each crest
-                // is a lens): brightest a metre or so down, washed out deeper.
-                float under = along * down;
-                float gathered = saturate(1.0 + squeeze * 2.2 * saturate(under / 0.7) * exp(-under / 5.0)) ;
-                half3 bed = SampleSceneColor(bent) * lerp(1.0, gathered * gathered * 1.15, saturate(light.shadowAttenuation * shade) * 0.8);
-                color = lerp(color, bed, through);
+                float nearWater = NearWaterShare(input.surf.z);
+                float along = FarWaterAlong;
+                [branch] if (nearWater > 0.0) color = SeenThrough(color, screen, input.positionCS.w, v, n, light, shade, absorbed, rain, squeeze, along);
 
                 // Light through the crests: the sun behind a wave shines through its thin top toward you.
                 // Only the top of a wave is thin enough, the thinner the higher; the light is coloured by
@@ -686,7 +498,7 @@ Shader "Boat/Sea"
                 float sharp = saturate((SharpSkyBelow - alpha) / SharpSkyFade);
                 float night = saturate(_Night.x);
                 half3 points = 0.0;
-                [branch] if (sharp > 0.0)
+                [branch] if (sharp > 0.0 && nearWater > 0.0)
                 {
                     float2 openAt;
                     half4 open = SkyOnScreen(p, mirrored, screen, openAt);
@@ -699,18 +511,19 @@ Shader "Boat/Sea"
                         float pixel = 2.0 / (abs(UNITY_MATRIX_P._m11) * _ScreenSize.y);
                         float aside = StarAside * StarCoarseLarger * max(StarSmallest, StarSkyWidth * pixel) / pixel;
                         if (open.a > 0.0) open.rgb = lerp(open.rgb, WithoutStars(openAt, open.rgb, aside), night);
-                        points = StarsInWater(starRay, starRayDx, starRayDy, ScreenFlipped(p, screen), pixel) * (sharp * night * (1.0 - lit));
+                        points = StarsInWater(starRay, starRayDx, starRayDy, ScreenFlipped(p, screen), pixel) * (sharp * night * (1.0 - lit) * nearWater);
                     }
-                    sky = lerp(sky, open.rgb, open.a * sharp);
+                    sky = lerp(sky, open.rgb, open.a * sharp * nearWater);
                 }
                 // Things in the water (an island, its palms, a boat), where the water is smooth enough to
                 // show them and looked at glancingly enough to reflect much. (By a calmer surface than the
                 // ripples': each pixel's own tilt would scatter the picture to noise.)
-                if (fresnel > 0.05 && alpha < 0.3)
+                if (fresnel > 0.05 && alpha < 0.3 && nearWater > 0.0)
                 {
                     float3 ray = reflect(-v, normalize(lerp(input.normalWS, n, 0.35)));
                     ray.y = max(ray.y, 0.02);
                     half4 thing = Mirrored(p, normalize(ray), input.positionCS.xy, screen);
+                    thing.a *= nearWater;
                     sky = lerp(sky, thing.rgb, thing.a * saturate(1.0 - alpha / 0.3));
                     points *= 1.0 - thing.a;
                 }
@@ -819,8 +632,7 @@ Shader "Boat/Sea"
                 // as a sea in that wind is (Monahan's whitecap cover, and more of it seen at a glancing
                 // look), in the lumps of the old ripple picture. So the water under a storm some
                 // kilometres off is a pale, streaked band under its dark cloud.
-                float cover = min(3.84e-6 * pow(max(wind, 0.0), 3.41) * 2.5, FarWhiteMost);
-                foam = max(foam, cover * (0.4 + 1.2 * a1.z) * saturate((input.surf.z - 350.0) / 700.0));
+                foam = max(foam, FarWhite(wind, a1.z, input.surf.z));
                 foam *= 1.0 - glass;
                 float breakDepth = max(_SeaHs * 0.9, 0.35);
                 float breaking = saturate((breakDepth - depth) / breakDepth) * saturate(depth * 4.0);
@@ -850,7 +662,7 @@ Shader "Boat/Sea"
                 color = lerp(color, _Foam.rgb * (SampleSH(half3(0, 1, 0)) * 1.7 * sqrt(shade) + sun * 0.5 + flash), foam);
 
                 half3 drawn = AiredToward(color, p);
-                return half4(lerp(SampleSceneColor(screen), drawn, wetShown), 1.0);
+                return half4(WetEdge(screen, drawn, wetShown, nearWater), 1.0);
             }
             ENDHLSL
         }

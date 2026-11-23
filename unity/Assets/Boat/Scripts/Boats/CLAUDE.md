@@ -141,7 +141,11 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   the sail's apparent wind: so a copy of a boat another machine runs feels
   the same as the boat itself, and every player sees the same pennant
   (`net.mjs` prints the pennants on both machines, `reports.pennant`); the
-  rocking of the masthead no longer flicks it in a calm.
+  rocking of the masthead no longer flicks it in a calm. A boat more than
+  250 m from this machine's view feels the weather where it is, looked up
+  once a second (`Boat.WindAt`, `PennantOwnWindPast`, B275): the sea's own
+  wind is the one round the view, and a joiner 900 m off saw the host's
+  pennant 105 degrees off.
 - **The ship (B247):** `BoatDesign.Ship`, a planked hull 20 m long, 5.5 m wide and 1.25 m deep with little sheer
   (0.2 m: with more, its ends rose over the eye and the sea showed inside the hull past the lid's mask), 14 t with its
   ballast low (its centre of mass 0.05 m over the bottom), a 1.3 m keel, a deck 0.45 m under the gunwale that the crew

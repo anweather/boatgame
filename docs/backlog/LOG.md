@@ -10467,3 +10467,297 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
 - The PC's batch: T62, T51, T64, R02 done. R03 blocked (two players disagree once it meets the Mac's batch 7) and B260 blocked (the ship saved tied at the dock loads metres away): both stay with the PC's builder.
 - The PC's builder's probe emptied the machine's save folder (a copy is in `unity/Builds/saves-kept-0304/` of the PC's clone): the user's to put back; told.
 
+## B273 and B274, the curator's ruling (2026-11-23)
+- B273 (`origin/task/B273-the-ships-oars-in-the-core`, 6f16e0b2) accepted: one player 3.0 knots in a calm, two 3.8, three 4.3; a turn on the spot in 254 s; 1.1 knots straight upwind. Her speeds under sail without the old steering-driven oars (8.7, 9.0, 7.4 knots) are within a tenth of B260's and stand. The renamed speed test stands. The PC's builder merges it with B270.
+- B274 (`origin/task/B274-buoyancy-where-the-water-pushes`, e34c7537) is held on its branch, blocked: the mend is right (the false turn at rest gone on every hull) but it changes how every boat rides, moves Unity's kept answers and puts the ship 14% under her speed across the wind. Not for a night's batch: it merges alone, with the user awake, after the ship is in Unity, and the ship's plan gets her speed back in the same change.
+
+## B277, the curator's ruling (2026-11-23)
+- Accepted as measured (`origin/task/B277-the-ship-in-heavy-weather`, c9e1a924). Her speed having no limit (20 to 44 knots in a gale) is a fault: B278. The four choices (her roll, sails that lean her or reefing, the oar ports, a great storm's cost) are the user's: B279.
+
+## B279, the user's answers (2026-11-23)
+- Her roll: fine for now; a number so it can be changed later. Sails in a strong wind: lean her as real ones do. The oar ports: lids, shutting themselves for now, with the mechanic there so a player must do it later. A great storm's cost: fine as it is, tuned later. "Two-way decisions": make the parameter, decide the value later. Built by B280.
+
+
+## The Mac's batch 9: B276 and B275 done; R16's land half in, R16, W11 and R06 blocked (2026-11-23)
+
+- Taken on the curator's word: B275, B276, R16, W11 and R06 set `doing`, `by mac`, by id (cf462deb), and pushed
+  before any work.
+- The tip at the start: 9cf27f84 and the taking. Its baseline on this Mac: the quick run ab5bf6d60cc0, the kept
+  answer to the bit; the golden views and the horizon set taken from the tip's build (`boatgame-logs/b9/golden-tip`,
+  `horizon-tip`; the horizon take's last few minutes overlapped the batch's build, see below); two-player washup
+  (140 s) and switches (10 runs) on the tip's build (B275, B276).
+- Each task its own commit, stacked in the order B276, B275, R16 (its land half), rebased over fa010f10 and then b3d22396 (docs only both)
+  before the regression test.
+- The regression test once on the lot (`layers.mjs fa010f10`: near, middle, sky, shared):
+  - lint no errors, 131 old reaches (136 before R16), 0 new;
+  - compile and the scene rebuilt (the committed scene to the byte);
+  - the Editor's tests 29 classes, all passed; the tools' tests 179 passed;
+  - `dotnet test core` 540 of 541, the one failure `CheapOnTheWorkerThread` (the known timing test);
+  - the quick run ab5bf6d60cc0, the tip's to the bit;
+  - the golden views 24 of 24 within their limits against the tip's take, 0 moved;
+  - the horizon set (`views.mjs tools/horizon-views.txt`) and its rules, the batch's take and the tip's judged alike
+    (`guards/horizon-rules.mjs --from`): black 2 new, flat 19, haze 8, near 0, block 1 on the tip and 2 on the batch
+    (`w6371-500m-noon` 0.3247 and 0.3237 on both; `hz-1600-storm` 0.2197 on the tip's take, under its limit on the
+    batch's), the same views and numbers as the tip: the Mac's known T67 failures. The tip's take ran while the
+    batch's build was made in its last minutes; its pictures and the batch's are the same but for the moving sails,
+    figures and the sea under water;
+  - the `body` (0 m; its oar+oar measure moves from run to run, 0.030 m deep in batch 8, clear by 0.005 m here) and
+    `hands` (0.051 m) guards passing;
+  - build and two players (`net.mjs 30`: rudder 35, 2 players each, boats at most 0.64 m);
+  - the switches check 10 of 10 and the washup check 5 of 5 (B276, B275);
+  - one round of the frame rate: the Mac has no kept lines (`tools/bench-lines.mac.txt` does not exist), so nothing was judged; at 2560x1440 aboard-fair 23.8, fair-sea 22.3, swell-sea 22.3, sunset 17.1, the-storm 34.4 fps (`boatgame-logs/b9/bench.log`).
+  - How long: compile and the Editor's tests 2 min, the tools' tests 0.5 min, core 4.3 min, the quick run 11 min,
+    the golden take 2 min, the horizon take 9 min and its rules 9.5 min, the two near guards 3.4 min, two players
+    0.6 min, ten switches 11 min, five washups 12.3 min, the bench 5 min: about 71 min (the regression test
+    proper, without the ten and five repeats, about 47 min).
+- Not run (the nightly's): the full run, the core's long set, every other guard, three players.
+
+## B276 The joiner's hour at the gong is the host's, every time (2026-11-23, Done, the Mac)
+- Commit: `25073e4d`.
+- What was a tick out: the game. The host moved its day the moment the gong's deed reached it (`Sky.ShiftHour`) and
+  sent the new shift as a network variable, which the joiner learnt a network tick or two later. So at the
+  shared-clock moment straddling the deed the host logged the new hour and the joiner the old (4.32 h apart). The
+  check read both at the same shared moment, as it should.
+- Did: in a session the gong (and the Debug page's time) move the day at a moment of the shared clock: the next whole
+  second at least 0.5 s on (`SwitchPlan.DayMovesAt`). The host sends that moment and the shift with it (`NetWorld`'s
+  `hourNext`, a `HourNext`), and each machine's `Sky` takes the new shift once its own clock reaches it (`Sky.ShiftHourAt`,
+  `ShiftTo`, `NextShift`). Alone, the day moves at once, as before. Not in `NetSession` (R03).
+- Proved: the switches check (`net.mjs <folder> 60 local switches`): on the tip's build "the joiner's hour within
+  4.320 h" failed 7 of 10 runs; on the batch 10 of 10 passed ("within 0.000 h", 84 to 86 moments each). `SwitchTests.TheDayMovesOnAtAWholeSecondOfTheSharedClock`
+  (core). Logs: `boatgame-logs/b9/tip-switches-1..10`, `sw-1..10`.
+- Behaviour a player could notice: in a session the day moves on 0.5 to 1.5 s after the gong is struck (the gong's
+  sound at once); alone, no change.
+- Layers: the batch's.
+
+## B275 A joiner washed up comes ashore, and both see the pennant the same way (2026-11-23, Done, the Mac)
+- Commit: `030067a0`.
+- Seen wrong first, on the tip's build (`net.mjs <folder> 140 local washup`, `boatgame-logs/b9/tip-washup`):
+  - "the joiner never went from swimming to ashore" was batch 8's run being 60 s long; the check wants 140 s (the
+    joiner comes to at clock about 110). At 140 s on the tip both machines see the joiner go from swimming to ashore.
+  - The pennant: 1280 moments, at most 105.5 degrees apart (mean 6.5), FAIL. All of it the Log raft's (119 of 128
+    moments over 10 degrees), the boat the host stands on 900 m from the swimming joiner: the host's pennant points
+    downwind (about 185 degrees, the wind toward 185), the joiner's copy about 120.
+- The cause: `Boat.PennantWind` took the wind from `Sea.WindAt`, which is the wind round this machine's own view
+  (the sea's weather is made at the camera) with only the gusts looked up at the boat. A boat far from the view
+  showed the viewer's wind: on the joiner, 900 m out, a different breeze from the one at the raft.
+- The commit at fault: a5d8f260 (2026-11-22, "fix: every player sees the pennant fly"), which made every copy's
+  pennant feel `Sea.WindAt` and added the pennant check. Built and run at a5d8f260 in a scratch worktree (its Library
+  a copy of the main clone's): washup's pennant at most 106.1 degrees (mean 6.5), FAIL, the joiner ashore on both.
+  Before it a copy's pennant kept its built way and no pennant was reported, so there is nothing earlier to bisect;
+  the washup check last ran at 140 s at B57 (2026-11-19), before the pennant check.
+- Did: a boat more than 250 m from this machine's view feels the wind where it is (`Boat.WindAt`: the weather ahead
+  at its place, felt as the sky feels it, with the first breeze and the gusts there), looked up once a second; within
+  250 m it is the sea's wind as before. `Sky.PlaceHere`.
+- Proved: washup on the batch 5 of 5: the joiner from swimming to ashore on both machines each time (at clock 109 to 111), the pennant at most 3.9 to 5.8 degrees apart (mean 0.2) against 105.5 on the tip, the bundles as before (900 strewn and the same on both, 902 aboard). Logs: `boatgame-logs/b9/wu-1..5`.
+- Behaviour a player could notice: the pennant of a boat more than 250 m off points with the wind where that boat is
+  (it may turn a little as the boat comes within 250 m of you).
+- Layers: the batch's.
+
+## R16 The land's last reaches to the player (2026-11-23, Blocked: the save's reach to the pace settings, the land half in, the Mac)
+- Did (`983a3600`): the land asks for its player through a small face of its own, `ILandCrew` (`Land/LandCrew.cs`,
+  an `IHere` with what the land needs: the deck it stands on as a `Component`, whether it can board, what it looks
+  at, its hands, its weariness and sinking, its carrying; `LandCrew.Mine` is `Crews.Here`). `Sailor` is one
+  (explicit members where it has a field). `Castaway`, `LooseThings`, `Sandcastles`, `VillageMast` and `WashUp`
+  name `Sailor` nowhere; `LooseThings` takes the deck's floor from `Boat.Floor`.
+- Proved: the land's reaches to the player: 5 lines before (Castaway 16 uses, LooseThings 13, Sandcastles 7,
+  VillageMast 2, WashUp 2), 0 after; lint 136 old before, 131 after, 0 new; `modules-known.txt` not edited (5 lines
+  for the curator to take out). Nothing seen changes: the batch's quick run, golden views and two players.
+- Blocked, the save's half: `SaveGame` holds a `PaceSettings` (4 uses, save>sky). The pace settings read the weather
+  kinds' dials (`WeatherKinds`, `WeatherKind`, `WeatherSetting`, all sky), so mapping `PaceSettings.cs` into the world
+  module beside `Settings` gives 3 new world>sky reaches (tried, lint, not kept). Either the map lets the save use
+  the sky, or the pace's numbers are kept in the save as a plain record the sky reads: the curator's call.
+- Layers: the batch's.
+
+## W11 The sea is the same at x and at x less the world's width (2026-11-23, Blocked, the Mac)
+- Did (branch `task/W11-sea-repeats`, 04cbbd7d, not merged): a core test `SeaRepeatsTests`: the sea as play makes it
+  for a view (the bank, the far swell, the islands' bent swell, a storm's swell), at 200 places (100 by islands, 100
+  along the seam) and 4 times, at x and x - 240 km: height, slope and the crests' folding (the foam's measure).
+  - Before: height 1.705 m apart (the sea up to 2.08 m), slope 0.545, folding 0.190 (with storms' swells; W02's 0.54 m
+    was without).
+  - With the far and bent swell made whole counts round the world (`AddSwell` by `AroundTheWorld`) and each wave's
+    phase at the origin taken from its whole-count wave number in double (`WholeTimesRound`), the storm swell's phase
+    likewise: 0.411 mm, slope 0.00013, folding 0.000015.
+- Blocked, with the reason: a wave that turns cannot be a whole count round the world all the time. The far swell
+  wanders and a storm's swell turns as it is followed; each time its whole count steps by one, its crests at the view
+  jump by (2 pi / 240 km) times the distance from where its phase is pinned. `StormSwellTests.TheCrestsNeverJump`
+  shows it: 0.86 rad against its limit 0.02. The far swell would do the same (no test yet), about 0.13 rad 5 km out
+  and 1.3 rad 50 km out. Nothing was moved in play.
+- What would do it, for the curator: each turning wave drawn as its two nearest whole-count waves, its height shared
+  between them by how far between it is, so it turns without a jump (an amplitude beat 240 km long; twice the swell's
+  waves); or the swell's way held to whole counts and faded from one to the next. Either is more than this M.
+- The sailing and bench kept lines: not run (nothing merged).
+- Layers: `dotnet test core` on the branch (536 of 541: the 3 `SeaLookTests` sea-as-it-was asserts off by 1 ulp and
+  `TheCrestsNeverJump`, and the known `CheapOnTheWorkerThread`).
+
+## R06 Each module has its own small scene (2026-11-23, Blocked, the Mac: not started)
+- Not started: the batch's time went to B275's bisect and W11. Read: R02's `ScenePart`s and `SailingTestBuilder`
+  (one scene, every part found and laid in order; the build holds that one scene).
+- What it needs, for the curator to split: the parts laid by a scene's own list (a scene of the sea and sky alone,
+  one of the home island alone; the ship's left until its plan is merged, as the curator said); the build holding
+  those scenes and the game starting in one by name; `views.mjs --scene` and `bench.mjs --scene` with each scene's
+  kept views and line; `layers.mjs` and `modules.mjs` naming them.
+
+## The Mac's batch 9, the curator's ruling (2026-11-23)
+- B276 and B275 accepted, with what a player now sees: in a session the day moves 0.5 to 1.5 s after the gong; a boat over 250 m off flies its pennant in its own wind. `tools/modules-known.txt` made again, 136 down to 131.
+- R16: the save keeps the pace settings as a plain record the sky reads; no reach from the save to the sky. W11: a fade in a band at the seam, not swells rounded to whole counts. R06: split as the Mac proposed. The Mac gets its own frame-rate lines (T68).
+
+## F28 The far cloud band drawn cheaply (2026-11-23, Done; the three rounds against the kept lines not proved)
+- Did: F24's branch taken as the start (merged first, its own commit). Past `FarBandFrom` (60 km, where F24's far cloud
+  has already melted 0.92 into the air) the cloud march takes `FarBandStrides` (10) equal strides to where the ray
+  leaves the cloud layer, each jittered as the near march is and lit by one look toward the sun (`FarBandSunSamples`)
+  instead of three; the near march to 60 km is as it was before F24. Chosen over a coarser picture or a band kept
+  over frames: what is left of a far cloud's own light there is 8%, the rest is the air behind it on its bearing, so
+  long strides cost nothing to the look and keep the cloud pass's one picture and its history as they are. Under a
+  deck at night a far cloud melts into its own light, not the glowing air (`FarCloudMeltsInto`, by night and by the
+  deck on that bearing only): F24 left the overcast night a pale glow band at the line, and taking the glow away
+  alone (the first try) left it a dark one (the line 8.1 against 13.1 at 10 degrees up).
+- Proved:
+  - The night table (`docs/backlog/pictures/F28/night-before.md`, `night-after.md`; `F24/night_band.py`, the horizon
+    set's take): the 2 degrees over the line, its darkest row and mean, against the sky 10 degrees up,
+    before (batch 1's take, the tip) and after: midnight fair 1.9/7.3 to 25.7/27.9 (28.1 up); fog 12.9/14.4 to
+    27.5/28.5 (28.2); storm 9.1/18.9 to 26.8/27.5 (27.6); wind 3.1/9.4 to 27.5/29.4 (28.4); overcast (grey)
+    0.1/2.3 to 5.1/13.4 (13.1: the mean no longer under the sky up; F24 alone left it 17.9/25.2, a pale band); 20:00
+    the same within 0.1 but wind 2.1/8.3 to 25.7/28.1; detail 0 1.9/7.4 to 25.7/27.9. The sea 0.5 to 1.5 degrees
+    under: 30.5 to 31.0 fair, 30.4 to 30.7 fog, 36.3 to 42.3 storm (F11's: the night sea still brighter than its sky
+    in fair, fog and storm, by 2 to 15).
+  - From 250 and 500 m, level and 30 degrees down, the block and untextured rules: block 0.3665, 0.2576, 0.4135 (alt-250m-level, alt-500m-level, alt-500m-down30)
+    to 0.0010, 0.0000, 0.0005, and at detail 0 0.3584, 0.2453 to 0.0029, 0.0013 (limit 0.2); untextured from 250 and
+    500 m level and 30 down 2.1 to 5.3 (limit 8), alt-500m-down 11.9 to 4.1, d0-alt-250m-level 8.47 to 6.94.
+  - Frame rate. **Not proved against the kept lines:** the three rounds (`bench.mjs --rounds 3`, this clone's Editor
+    closed) ran beside the nightly clone's Editor, left open by the slow set (its pid 5464, open since 05:04), and
+    another agent's `sailing.dll limit` run; rounds 1 and 3 fell to 2 to 70 fps in most views, round 2 was 3 to 19%
+    under the lines in every view. Measured instead against the tip in turn on the same machine within 15 minutes
+    (`bench.mjs ... -bench-views`, ten views with an open horizon, each build its own: tip, batch, batch, tip):
+    the batch against the tip beside it 0.3% under to 2.4% over on every view (aboard-fair 217.0/216.6,
+    fair-sea 178.6/179.1, swell-sea 178.7/178.7, sunset 141.7/138.4, glass 183.3/183.1, glass-night 185.8/186.8,
+    village-night 209.9/209.6, fog-sea 178.4/178.3, fog-night 215.9/215.2, storm-far 203.3/208.3, 2.4% under), where
+    F24 alone was 9 to 15% under its lines; over both pairs, 3.2 to 4.7% under, the first tip run being taken before
+    the other agent's run slowed the machine. The far clouds not streaked (B194): the noon view by eye at full size,
+    `day-before-after.jpg`.
+  - The far-cloud views before and after, for the user: `docs/backlog/pictures/F28/` (`day-before-after.jpg`: noon, sunset, the storm's edge and a grey day, the tip on the left; `night-before-after.jpg` and `night-storm-grey-before-after.jpg`, brightened 3 and 4 times).
+- Layers: sky (`SkyCommon.hlsl`), far (F24's `FarHaze.cs`); the batch's below.
+
+## F24 Far clouds reach the horizon, by day and by night (2026-11-23, Done, with F28)
+- Merged with F28 as the curator ruled (its block rule's change was already on the tip with T66's and is kept).
+  Its numbers on the batch: the night table and the 250 and 500 m rules above (F28's entry).
+
+## F07 The far sea's drawing sits apart from the near sea's (2026-11-23, Done)
+- Did: what the sea reads from the screen is in its near water's include, `Shaders/SeaNear.hlsl` (layer near):
+  seeing through to a hull or the bed (`SeenThrough`), the wash's edge (`WetEdge`), things mirrored (`Mirrored`),
+  the sharp sky and the stars in calm water (`SkyOnScreen`, `StarsInWater`), and the wake (`Wake`); each is asked
+  only where `NearWaterShare` is over 0 (1 at 2 km from the eye, 0 at 3 km) and fades with it. Past it the water is
+  drawn from the world alone: `Shaders/SeaFar.hlsl` (layer far: the far whitecaps `FarWhite`, a far flash
+  `FarFlashAlong`, `FarWaterAlong`), the sky in the water from the reflection probe. Lint: a screen read in the
+  sea's files outside `SeaNear.hlsl` fails, one in `SeaFar.hlsl` fails as far code, `MostFarPixelReads` 0.
+- Proved:
+  - The screen reads that can run on a far pixel: 12 before, 0 after (lint); one added to `SeaFar.hlsl` on purpose
+    fails ("the screen read in far or sky code"), one added to `Sea.shader` fails ("outside its near water's
+    include").
+  - F07 alone against the tip, both built and taken within the hour (`task/f07-only`; the views the batch moved or
+    whose verdict changed: hz-1200-fair, hz-1600-storm, alt-60m-down30, alt-500m-level, alt-3000m-level, w600, w6371
+    and flat from 60 m at noon): 8 of 8 within the golden limits, the sea's region 0.0 to 0.3 mean, and every rule's
+    number the same to the second figure. With F24 and F28 the batch moved the night horizons, the storm views' sea
+    and a few rocking views (the batch's entry): none of it is F07's.
+  - The two tables (`f07-views.txt`: four near-only views, all the sea seen within 1 km; four far-only views,
+    `layer=far` from 250 and 500 m): the far whitecaps doubled in `SeaFar.hlsl`: the far-only views from 500 m moved (the sea under the line 3.7 to 3.9 mean, past 3.5; from 250 m 3.1),
+    the near-only views within the limits as two takes of one build are (0.6 to 2.7 mean); the wake's foam off in
+    `SeaNear.hlsl`: every far-only view's sea 0.0 (the same to the bit), the near-only views within the limits (the
+    raft and the village have no wake in a still view, so this table proves only that the near include leaves the far
+    water alone).
+- Layers: near and far (the sea), the batch's below.
+
+## F25 The far haze and the sky are one set of sums (2026-11-23, Blocked again: the sky over the line differs from the haze by up to 79 of 255)
+- Merged on F28 for the batch's run (`task/F25-on-F28-blocked`, with `SkySums` placed in the far module), not pushed
+  to the tip: its picture test (`tools/sky-haze-views.txt`, `python tools/sky_haze.py`, the build's own pictures, 16
+  bearings by 4 hours by 3 weathers) on the batch's build: fair worst 37 of 255 (sh-1200-fair-000), grey 79
+  (sh-0618-grey-090), storm 75 (sh-1754-storm-000), against the limit 6 (on F25's own branch before F28: 50 and
+  100). The far haze still has no far cloud in it; F28 makes the far cloud nearly the air but the ring under the line
+  is not the sky over it. Its numbers typed twice stay 0 and its lint passes. Not done: the far haze taking in the
+  far cloud band on its bearing (the spec's Build 1 as the curator re-wrote it); bigger than this batch.
+
+## The PC's batch 2: F24, F28, F07; F25 blocked; the ship's merges blocked behind B260 (2026-11-23)
+- Stacked on 32c44a8e (batch 1): F24 merged (e6eb0a97), F28 (0c881095), F07 (d06c2b94), F28's night deck (bf1570d1),
+  F07's metas (80cf876c). F25 was in the first stack (on F28) and came out when its picture test failed; R04 not
+  started.
+- The regression test (layers near, far, sky, shared; 05:43 to 07:57 with the slow set after batch 1 running beside
+  it, most of it waiting for the graphics lock): lint no errors (0 new reaches, 0 screen reads on far pixels); compile
+  and every shader of ours without error (24); the Editor's tests (29 classes) and the tools' tests passed; `dotnet
+  test core` 539 of 540, `ForestTreeTests.CheapOnTheWorkerThread` 425 ms against 400 with the slow set's core run
+  beside it (it passed in the batch's first run, 542 of 542; a timing test under load, named); the quick scripted run
+  c42270d57a05 to the bit; `body` 0 m, `hands` 0.051 m; two players agree (boats 0.44 m, headings 5.2, players 0.43).
+  - The golden views against batch 1's take: 22 of 24 within the limits; moved dock-night and night-north, both at the
+    horizon (the black bank of far cloud gone: `pictures/F28/night-before-after.jpg`; the user's to approve).
+  - The horizon set against batch 1's take: 107 of 134 within the golden limits. Moved: the night horizons (F24's
+    look, the views at midnight and 20:00 and the 60 to 500 m midnight views), the storm views' sea at 10:00 to 17:54
+    (its foam lit and torn differently: F24 and F28, not F07, which leaves them as they were), the rocking near-thing
+    views (loose 3), alt-3000m (high), alt-15m-down and alt-60m-down (the flown body and a foam patch), under-0.5m's
+    sky, flat-deck-sunset and flat-60m-sunset at the line.
+  - The horizon rules against batch 1's take, every verdict that changed: haze mended on the eight
+    night views (hz-0000 and hz-2000 fair, fog, wind4, d0-hz-0000-fair: 16.2 to 24.5 before, -1.5 to 3.8 after) and
+    hz-0530-storm (6.15 to 0.33); block mended at 250 and 500 m (above) and w6371-500m-noon (0.29 to 0.00);
+    untextured mended at alt-500m-down (11.9 to 4.1) and d0-alt-250m-level. New: block at hz-0000-storm 0.255 and
+    hz-2000-storm 0.218 (limit 0.2: the night storm's smooth glow down to the line with stars over it,
+    `pictures/F28/night-storm-grey-before-after.jpg`; hz-1600-storm reads 0.27 on the tip itself when taken alone);
+    untextured w600-60m-noon 7.86 to 10.1 (it reads 8.19 on the tip itself taken alone: the view depends on the views
+    before it, T65). The known list is the curator's: views to take off it (mended) and the night storm's two to look at.
+  - Frame rate: F28's entry.
+- B260, B268 and B273 (with B270, B269, B259): not merged; B260's fault blocks all of them. On a side branch
+  (`task/ships-info`, the tip with B260, B268 and B273 merged; pushed) `dotnet test core` 561 of 562 (the same timing
+  test), and the core's course numbers as B270 says: helm held, broad and running drift 0.0 to 2.0 degrees a minute
+  over 5 minutes on every set of sails; across 0.0 to 2.1; 40 degrees off 0.3 to 3.2 (worst minute 24 to 33); lying
+  still in a 1 m swell 2.5 to 16.1; turning circle hard over at 5.8 knots 115 m. In Unity: the ship run on that branch follows in its own entry.
+- Found on the way:
+  - **T64's slow set holds the graphics lock from its horizon guards on.** In the run after batch 1 (`guards.mjs
+    --each`) the lock was freed between the first four guards and then held from horizon-black (05:50:43) to the end of
+    the guards (06:24:17): this clone's quick scripted run waited 38 minutes. Its later steps (the full scripted run,
+    the golden views, two players, the frame rate) each took the lock again before a waiting builder's tool could.
+  - **The slow set left its Editor open** (the nightly clone's Unity, pid 5464, open since 05:04, still open at 08:00
+    after the run ended at 07:33, though its log says "the Editor closed: exit 0" at 06:52). An idle Editor beside a
+    bench costs the sea views about 8%; it was beside every frame rate measured after it.
+  - The slow set's own two players plain "failed" by waiting 8 minutes for this clone's horizon take (the step's
+    deadline), not by disagreeing; its frame rate fell to 26 to 38 fps from torch-night on while this clone ran the
+    core's tests and the course numbers: both are this builder's doing, not the batch's.
+  - Another agent ran `core/Sailing/bin/Release/net8.0/sailing.dll limit` from 07:56 (not this clone's), during this
+    batch's three rounds.
+- After rebasing onto the Mac's batches 8 and 9 (game code: B171's port and list of boats, the land's player face, the
+  gong's shared moment): compile, the scene rebuilt the same, lint, the Editor's tests (29) passed; the tools' tests 172
+  of 173, `tour.test.mjs`'s B38 test (the Mac's, new) failing 2 runs in 5 on this machine (the stamp and the changed
+  file written within the file system's time step); the quick scripted run c42270d57a05; two players: three runs from
+  one build of 09:09 never got past the scene's load in either copy ("no report"), the tip's own build agreed 2 in 2,
+  and the batch built again agreed 4 in 5 (once a player 13.3 m apart 6.1 s in, the start's known flake).
+- Statuses: F24, F28, F07 done; F25 blocked; R04 not started.
+
+## The ship's merges in Unity: B260, B268 and B273 (with B270, B269, B259) (2026-11-23, the PC's first clone; not merged, the curator's to rule)
+- Branch `task/ships-info` (pushed): the tip of 06:00 (cf462deb) with B260 merged (`ShipPlan.cs` and `ShipParts.cs` the
+  boats' module's), B268, then B270 and on it B273 as the curator asked (B274 not merged); compiled in Unity without
+  error, the scene rebuilt for the ship (its own commit), the Editor's tests (29 classes) passed, lint no errors.
+  `dotnet test core` 561 of 562 (`ForestTreeTests.CheapOnTheWorkerThread` 412 ms against 400 with other runs beside it).
+- The core's numbers on it (`sailing.mjs course`, as B270's): the wheel held at its balancing angle, broad and running
+  0.0 to 2.0 degrees a minute over 5 minutes on every set of sails, across 0.0 to 2.1, 40 degrees off 0.3 to 3.2;
+  lying still in a 1 m swell 2.5 to 16.1; hard over at 5.8 knots 115 m across.
+- In Unity:
+  - `landing.mjs ship`: **as meant** at sea (0.24 m) and at the dock (0.95 m from where it was saved, 0.29 m 30 s later),
+    where B260 alone on batch 1 was 9.06 m. What lies under it (a probe, positions every 0.5 s): at her berth the ship
+    rests aground: her draft 2.90 m in 1.1 to 3.3 m of water (the bed 1.76 m under the sea at her middle, 1.12 at the
+    bow); a load lays her afloat, a metre higher than she lay, and she drops back onto the bed. B260's hull then slid
+    4 to 9 m off; B273's settles within a metre. Not mended, only no longer moving her: the berth beside the dock's
+    head is too shallow for her (`OwnRaftPlan.ShipOff` looks for water `ShipDeep` deep where she is laid, but her
+    painter of 6 m takes her into the shallows by the post).
+  - `polar.mjs Ship --wind 2 --sails <m, mf, mfa> --free --seconds 120` (the helm left centred, from a standstill, two
+    minutes: not B270's measure, which steers her four minutes first and then reads five): her heading drift over the
+    two minutes, broad (115 and 140 degrees) and running (165 and 180): middle alone 20.3, 18.4, 1.0, 13.5; middle and
+    fore 29.1, 30.4, 8.9, 7.1; all three 11.0, 4.3, 0.6, 4.0 degrees. In a minute's terms only all three sails are
+    under 5 everywhere broad and running (but 115, 5.5); she makes 4.2 to 8.8 knots in that time, short of her speed.
+    Her turning circle in Unity: not measured (no tool turns her hard over).
+- B269 and B270 left as they are: their Unity numbers do not hold as the core's in this measure; B260, B268 and B273's
+  rows also, for the curator (the dock check passes with B273 on it).
+
+## B278 and B280, the curator's ruling (2026-11-23)
+- B278 accepted (`origin/task/B278-the-ships-speed-has-a-limit`, 156d15e1): 12.3 knots at most through the water in a storm. B280's mechanics accepted (`origin/task/B280-the-ship-leans-under-sail-and-shuts-her-ports`, 135896c3): the four numbers and the setting as the user asked. Two of its values are wrong and are B281: the oars work 3% of the time rowed in a fresh sea, and the rail goes under 4 s after 20 degrees across a strong wind.
+
+## The PC's batch 2 and the ship's merges, the curator's ruling (2026-11-23)
+- F24, F28 and F07 accepted. The frame rate was judged against the tip beside it on the same machine (0.3% under to 2.4% over), not three rounds against the kept lines, because the slow set's Editor was open beside it: accepted for the night; the next quiet three rounds say it again. The night sea is still brighter than its sky by 2 to 15 of 255: F11, now free to start.
+- `tools/guards/horizon-known.txt`: 15 lines off (the eight night haze views and the dawn storm, the pale band from 250 and 500 m, two smooth far seas), 3 on (the night storm's glow under the block rule, T71; `w600-60m-noon`, T65).
+- The ship: `task/ships-info` (B260, B268, B273 with B270, B269, B259) compiles and the dock check passes with B273's hull; it merges in the PC's next batch. Her drift in Unity with the helm centred from a standstill (up to 30 degrees in two minutes under one or two sails) is not B270's measure (steered, then the wheel held at its balance); B269 and B270 are done on the core's numbers, and the held wheel is proved in Unity by B262 (the wheel). She rests aground at her berth: B282.
+- T64's slow set held the lock 34 minutes and left its Editor open: T69. The build-stamp test fails 2 in 5 on Windows: T70. F25 goes back to ready with what is left of it written at its foot.
+

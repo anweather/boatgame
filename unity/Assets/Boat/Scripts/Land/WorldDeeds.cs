@@ -27,12 +27,12 @@ public static class WorldDeeds
             {
                 var (name, to) = SwitchPlan.Hours[SwitchPlan.Next(sky.hour)];
                 float by = SwitchPlan.Forward(sky.hour, to);
-                sky.ShiftHour(by);
+                Shift(sky, by);
                 Debug.Log(string.Format(inv, "DEED the gong: the day on {0:0.0} h to {1} ({2:0.0} h)", by, name, to));
                 return true;
             }
             case Deed.TimeTo:
-                sky.ShiftHour(SwitchPlan.Nearest(sky.hour, hour));
+                Shift(sky, SwitchPlan.Nearest(sky.hour, hour));
                 Debug.Log(string.Format(inv, "DEED the time to {0:0.0} h", hour));
                 return true;
             case Deed.Storm:
@@ -55,6 +55,12 @@ public static class WorldDeeds
             }
         }
         return false;
+    }
+
+    static void Shift(Sky sky, float by)
+    {
+        if (Shared.Together) sky.ShiftHourAt(by, SwitchPlan.DayMovesAt(GameClock.Now));
+        else sky.ShiftHour(by);
     }
 
     static void HomeShare(float share)

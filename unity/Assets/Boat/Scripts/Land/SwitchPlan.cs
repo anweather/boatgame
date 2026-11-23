@@ -17,5 +17,9 @@ public static class SwitchPlan
 
     public static float Forward(float hour, float to) => Mathf.Repeat(to - hour, 24f);
 
+    public const double MovesAfter = 0.5;
+
+    public static double DayMovesAt(double now) => System.Math.Ceiling(now + MovesAfter);
+
     public static float Nearest(float hour, float to) => Mathf.DeltaAngle(hour * 15f, to * 15f) / 15f;
 }

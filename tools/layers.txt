@@ -7,7 +7,7 @@
 #   sky     the sky, the clouds, the sun, the moon and the stars, lightning
 #   shared  what every layer uses or nothing draws: the clock, the weather's numbers, the sea's sums, saves, sound,
 #           the network, the Editor's builder and tests, the scene and the materials
-# A row may name two layers (Sea.shader: near and far until F07 splits it).
+# A row may name two layers (Sea.shader: near and far; its near water, the only sea code that reads the screen, is SeaNear.hlsl, and its far water SeaFar.hlsl, F07).
 
 Editor/                          shared
 Scripts/Boats/Editor/            shared
@@ -134,8 +134,10 @@ Shaders/SailSeeThrough.hlsl      near
 Shaders/SandPatch.compute        middle
 Shaders/SandPatch.hlsl           middle
 Shaders/Sea.shader               near,far
+Shaders/SeaFar.hlsl              far
 Shaders/SeaFoam.compute          near
 Shaders/SeaGust.hlsl             near,far
+Shaders/SeaNear.hlsl             near
 Shaders/SeaWaves.hlsl            shared
 Shaders/Sky.shader               sky
 Shaders/SkyAmbient.compute       sky

@@ -536,6 +536,16 @@ In `Sea.shader`, looks only:
   (`SeaEdgeHazedFrom` and `To`, 4 to 5.8 km). The sea's screen reads left (12 lines, 16 before; lint lists them by
   function): seeing through near water, the wash at the shore, and the reflections found on the screen (the sharp
   sky and the stars on calm water, with their own open-sky depth test, and things mirrored), for F11 to F14.
+- **The near water and the far water (F07, D20).** The sea's pixel is `Sea.shader`'s `Frag`; what it reads from
+  the screen is all in its near water's include, `Shaders/SeaNear.hlsl` (layer near): seeing through the water to a
+  hull or the bed (`SeenThrough`), the wash's edge at the shore (`WetEdge`), things mirrored (`Mirrored`), the sharp
+  sky and the stars in calm water (`SkyOnScreen`, `StarsInWater`), and the wake (`Wake`). Each is asked only where
+  `NearWaterShare` (1 to 2 km from the eye, fading to 0 at `NearWaterReach`, 3 km) is over 0, and fades with it;
+  past it the water is the far water's: `Shaders/SeaFar.hlsl` (layer far: the whitecaps too far off to see a crest
+  break, `FarWhite`; a far flash under its cloud, `FarFlashAlong`; `FarWaterAlong`, the eye's ray taken as going
+  10 km into the water, so nothing is seen through it), the sky in the water from the reflection probe alone, and
+  no screen read at all. Lint (`tools/lib/far.mjs`): a screen read in the sea's files outside `SeaNear.hlsl` fails,
+  one in `SeaFar.hlsl` fails as far code, and `MostFarPixelReads` is 0.
 
 ## The surf (B06)
 

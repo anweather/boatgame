@@ -265,7 +265,7 @@ public class LooseThings : MonoBehaviour
     bool HolderAt(int who, Camera cam, out Vector3 hands)
     {
         hands = Vector3.zero;
-        var s = Sailor.Mine;
+        var s = LandCrew.Mine;
         if (who == Me && s != null && cam != null)
         {
             hands = Haul.Hands(cam.transform.position, cam.transform.eulerAngles.y, s.Swimming);
@@ -360,7 +360,7 @@ public class LooseThings : MonoBehaviour
         return best;
     }
 
-    void TakeTimber(Sailor s, Loose x, bool keeper)
+    void TakeTimber(ILandCrew s, Loose x, bool keeper)
     {
         hauling = x;
         x.Taken = GameClock.Time;
@@ -417,7 +417,7 @@ public class LooseThings : MonoBehaviour
         Shared.Send.Tow(x.Id, net.Id);
     }
 
-    void TimberHands(Sailor s, Camera cam, bool keeper)
+    void TimberHands(ILandCrew s, Camera cam, bool keeper)
     {
         if (timberPointed)
         {
@@ -425,7 +425,7 @@ public class LooseThings : MonoBehaviour
             s.Reaching = false;
             timberPointed = false;
         }
-        bool afoot = !s.Aboard && s.HangingOn == null && !s.Diving;
+        bool afoot = !s.Aboard && !s.Hanging && !s.Diving;
         var x = hauling;
         if (x != null)
         {
@@ -433,11 +433,11 @@ public class LooseThings : MonoBehaviour
             if (!still && GameClock.Time - x.Taken > 1.5f) hauling = null;
             else if (!afoot || cam == null || !s.HandHeld) LetGoTimber(x, keeper);
         }
-        else if (cam != null && mine[0] == null && mine[1] == null && HeldPart == null && s.Holding[0] == null && s.Holding[1] == null && (s.Carrying == 0 || s.Carrying == (int)LooseKind.Timber))
+        else if (cam != null && mine[0] == null && mine[1] == null && HeldPart == null && !s.Holds(0) && !s.Holds(1) && (s.Carrying == 0 || s.Carrying == (int)LooseKind.Timber))
         {
             if (afoot)
             {
-                var looked = TimberLooked(cam.transform, s.reach + Haul.TakeReach, out var point);
+                var looked = TimberLooked(cam.transform, s.ArmsReach + Haul.TakeReach, out var point);
                 if (looked != null)
                 {
                     s.LooseAt = point;
@@ -446,15 +446,15 @@ public class LooseThings : MonoBehaviour
                     if (s.HandClosed) TakeTimber(s, looked, keeper);
                 }
             }
-            else if (s.Aboard && s.boat != null && !s.boat.Stowed)
+            else if (s.Aboard && s.Deck is Boat aboard && aboard != null && !aboard.Stowed)
             {
-                var looked = TimberLooked(cam.transform, s.reach + Haul.TiesWithin, out var point);
+                var looked = TimberLooked(cam.transform, s.ArmsReach + Haul.TiesWithin, out var point);
                 if (looked != null && looked.State == LooseState.Free)
                 {
                     s.LooseAt = point;
                     s.Reaching = true;
                     timberPointed = true;
-                    if (s.HandClosed) Tie(looked, s.boat, keeper);
+                    if (s.HandClosed) Tie(looked, aboard, keeper);
                 }
             }
         }
@@ -624,7 +624,7 @@ public class LooseThings : MonoBehaviour
         boat.Fit(x.Cloth);
         Remove(x);
         var old = MakeSail(Loose.RolledSail(was), nextId++, boat.transform.position, boat.transform.rotation);
-        PutAboard(old, boat, Inside(boat.design, new Vector3(HullShape.HalfWidth(boat.design, 0f) * 0.45f, Sailor.Floor(boat.design) + RolledSailThick * 0.45f, boat.design.mastForward - 0.9f)), Quaternion.identity);
+        PutAboard(old, boat, Inside(boat.design, new Vector3(HullShape.HalfWidth(boat.design, 0f) * 0.45f, boat.Floor + RolledSailThick * 0.45f, boat.design.mastForward - 0.9f)), Quaternion.identity);
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "SAIL the {0} fitted to the {1} ({2:0.0} m2) at {3:0.0} s of the world's clock; the {4} rolled on its deck, thing {5}", boat.Cloth == SailCloth.Woven ? "woven sail" : "old sail", boat.design.name, boat.Sail.area, GameClock.World, was == SailCloth.Woven ? "woven sail" : "old sail", old.Id));
     }
 
@@ -976,7 +976,7 @@ public class LooseThings : MonoBehaviour
 
     public void Tick(bool building)
     {
-        var s = Sailor.Mine;
+        var s = LandCrew.Mine;
         var cam = Camera.main;
         bool keeper = Keeper;
         if (keeper) Flax.Prune();
@@ -1084,10 +1084,10 @@ public class LooseThings : MonoBehaviour
         }
     }
 
-    void PartHands(Sailor s, Camera cam, bool keeper)
+    void PartHands(ILandCrew s, Camera cam, bool keeper)
     {
         var cast = Castaway.Instance;
-        bool afoot = !s.Aboard && s.HangingOn == null && !s.Diving;
+        bool afoot = !s.Aboard && !s.Hanging && !s.Diving;
         s.LooseAt = null;
         var part = HeldPart;
         if (part != null && (!afoot || cam == null || part.State == LooseState.Used))
@@ -1097,7 +1097,7 @@ public class LooseThings : MonoBehaviour
         }
         if (afoot && cam != null && part == null && mine[0] == null && mine[1] == null)
         {
-            int n = Physics.SphereCastNonAlloc(cam.transform.position, 0.3f, cam.transform.forward, hits, s.reach + 1.2f, ~0, QueryTriggerInteraction.Ignore);
+            int n = Physics.SphereCastNonAlloc(cam.transform.position, 0.3f, cam.transform.forward, hits, s.ArmsReach + 1.2f, ~0, QueryTriggerInteraction.Ignore);
             float nearest = float.MaxValue;
             Loose looked = null;
             for (int h = 0; h < n; h++)
@@ -1162,7 +1162,7 @@ public class LooseThings : MonoBehaviour
         public float yaw;
     }
 
-    Put WhereItGoes(Sailor s, Transform eye, Loose x)
+    Put WhereItGoes(ILandCrew s, Transform eye, Loose x)
     {
         if (x.IsSail)
         {
@@ -1186,9 +1186,9 @@ public class LooseThings : MonoBehaviour
         {
             var to = rack.Middle - eye.position;
             int slot = FreeSlot();
-            if (slot >= 0 && to.magnitude < s.reach + 2.2f && Vector3.Angle(eye.forward, to) < 35f) return new Put { goes = Goes.Hangs, at = rack.SlotAt(slot) };
+            if (slot >= 0 && to.magnitude < s.ArmsReach + 2.2f && Vector3.Angle(eye.forward, to) < 35f) return new Put { goes = Goes.Hangs, at = rack.SlotAt(slot) };
         }
-        int n = Physics.RaycastNonAlloc(eye.position, eye.forward, hits, s.reach + 1.5f, ~0, QueryTriggerInteraction.Ignore);
+        int n = Physics.RaycastNonAlloc(eye.position, eye.forward, hits, s.ArmsReach + 1.5f, ~0, QueryTriggerInteraction.Ignore);
         float nearest = float.MaxValue;
         Boat deck = null;
         var point = Vector3.zero;
@@ -1204,15 +1204,15 @@ public class LooseThings : MonoBehaviour
         }
         var flat = Quaternion.Euler(0f, eye.eulerAngles.y, 0f);
         var toss = eye.position + eye.forward * Mathf.Clamp(Mathf.Min(TossedTo, nearest - 0.15f), 0.3f, TossedTo);
-        if (deck == null && s.boat != null && OnDeck(s.boat, toss))
+        if (deck == null && s.Deck is Boat on && on != null && OnDeck(on, toss))
         {
-            deck = s.boat;
+            deck = on;
             point = toss;
         }
         if (deck != null)
         {
             var local = deck.transform.InverseTransformPoint(point);
-            local.y = Sailor.Floor(deck.design) + (x.IsTorch ? Torches.Length * 0.5f - Torches.SunkIn : Flax.BundleThick * 0.45f);
+            local.y = deck.Floor + (x.IsTorch ? Torches.Length * 0.5f - Torches.SunkIn : Flax.BundleThick * 0.45f);
             var turn = Quaternion.Inverse(deck.transform.rotation) * flat;
             float yaw = turn.eulerAngles.y;
             return new Put { goes = Goes.Aboard, boat = deck, local = Inside(deck.design, local), turn = x.IsTorch ? Torches.Upright(yaw) : Quaternion.Euler(0f, yaw, 0f), at = deck.transform.TransformPoint(local) };
@@ -1222,7 +1222,7 @@ public class LooseThings : MonoBehaviour
         return new Put { goes = Goes.Falls, at = toss };
     }
 
-    int ShelfPlaceLooked(Sailor s, Transform eye)
+    int ShelfPlaceLooked(ILandCrew s, Transform eye)
     {
         if (!Moulds.Shelved) return -1;
         int best = -1;
@@ -1232,7 +1232,7 @@ public class LooseThings : MonoBehaviour
             if (ShelfTaken(i, null)) continue;
             var to = Moulds.ShelfAt(i) - eye.position;
             float a = Vector3.Angle(eye.forward, to);
-            if (to.magnitude < s.reach + 1.5f && a < angle)
+            if (to.magnitude < s.ArmsReach + 1.5f && a < angle)
             {
                 angle = a;
                 best = i;
@@ -1265,7 +1265,7 @@ public class LooseThings : MonoBehaviour
         if (x.Solid != null) x.Solid.enabled = true;
     }
 
-    int TorchPlaceLooked(Sailor s, Transform eye)
+    int TorchPlaceLooked(ILandCrew s, Transform eye)
     {
         if (!Torches.Placed) return -1;
         int best = -1;
@@ -1275,7 +1275,7 @@ public class LooseThings : MonoBehaviour
             if (TorchStandsIn(i, null)) continue;
             var to = Torches.PlaceAt(i) - eye.position;
             float a = Vector3.Angle(eye.forward, to);
-            if (to.magnitude < s.reach + 1.5f && a < angle)
+            if (to.magnitude < s.ArmsReach + 1.5f && a < angle)
             {
                 angle = a;
                 best = i;
@@ -1284,7 +1284,7 @@ public class LooseThings : MonoBehaviour
         return best;
     }
 
-    static Boat MastLooked(Sailor s, Transform eye, SailCloth cloth)
+    static Boat MastLooked(ILandCrew s, Transform eye, SailCloth cloth)
     {
         Boat best = null;
         float angle = 30f;
@@ -1293,7 +1293,7 @@ public class LooseThings : MonoBehaviour
             if (!Fits(b, cloth)) continue;
             var to = b.MastFoot - eye.position;
             float a = Vector3.Angle(eye.forward, to);
-            if (to.magnitude < s.reach + FitWithin && a < angle)
+            if (to.magnitude < s.ArmsReach + FitWithin && a < angle)
             {
                 angle = a;
                 best = b;
@@ -1317,7 +1317,7 @@ public class LooseThings : MonoBehaviour
         return local;
     }
 
-    void FlaxHands(Sailor s, Camera cam, bool keeper)
+    void FlaxHands(ILandCrew s, Camera cam, bool keeper)
     {
         if (pointed)
         {
@@ -1346,13 +1346,13 @@ public class LooseThings : MonoBehaviour
                 pointed = true;
             }
         }
-        if (HeldPart != null || s.Carrying != 0 || s.HangingOn != null || s.Diving) return;
+        if (HeldPart != null || s.Carrying != 0 || s.Hanging || s.Diving) return;
         int free = -1;
-        for (int h = 1; h >= 0; h--) if (mine[h] == null && s.Holding[h] == null) free = h;
+        for (int h = 1; h >= 0; h--) if (mine[h] == null && !s.Holds(h)) free = h;
         if (free < 0) return;
         var target = Looked(s, eye, out var stand, out var tree, out var at);
         if (target == null && stand == null && tree == null) return;
-        if (s.LookingAt != null && Vector3.Angle(eye.forward, s.LookingAt.transform.position - eye.position) <= Vector3.Angle(eye.forward, at - eye.position)) return;
+        if (s.LookedAt != null && Vector3.Angle(eye.forward, s.LookedAt.position - eye.position) <= Vector3.Angle(eye.forward, at - eye.position)) return;
         s.Reaching = true;
         if (!pointed)
         {
@@ -1362,7 +1362,7 @@ public class LooseThings : MonoBehaviour
         pointed = true;
         for (int h = 0; h < 2; h++)
         {
-            if (!s.Closed(h) || mine[h] != null || s.Holding[h] != null) continue;
+            if (!s.Closed(h) || mine[h] != null || s.Holds(h)) continue;
             if (target != null) TakeInHand(target, h);
             else if (tree != null)
             {
@@ -1454,7 +1454,7 @@ public class LooseThings : MonoBehaviour
         DropAt(x, beside, Quaternion.Euler(0f, yaw, 0f), Vector3.zero);
     }
 
-    Loose Looked(Sailor s, Transform eye, out FlaxStand stand, out ResinTree tree, out Vector3 at)
+    Loose Looked(ILandCrew s, Transform eye, out FlaxStand stand, out ResinTree tree, out Vector3 at)
     {
         stand = null;
         tree = null;
@@ -1465,7 +1465,7 @@ public class LooseThings : MonoBehaviour
         {
             if (x == null || !x.OneHanded || !(x.State == LooseState.Free || x.State == LooseState.Aboard || x.State == LooseState.Hung || x.State == LooseState.Stood)) continue;
             var half = x.transform.forward * (x.Length * 0.5f);
-            if (Toward(eye, x.transform.position - half, x.transform.position + half, s.reach + 1f, out var point, out float off) && off < bestOff)
+            if (Toward(eye, x.transform.position - half, x.transform.position + half, s.ArmsReach + 1f, out var point, out float off) && off < bestOff)
             {
                 bestOff = off;
                 best = x;
@@ -1480,7 +1480,7 @@ public class LooseThings : MonoBehaviour
             var look = r.Look(eye.position);
             var to = look - eye.position;
             float angle = Vector3.Angle(eye.forward, to);
-            if (to.magnitude < s.reach + Haul.ResinReach && angle < bestAngle)
+            if (to.magnitude < s.ArmsReach + Haul.ResinReach && angle < bestAngle)
             {
                 bestAngle = angle;
                 tree = r;
@@ -1493,7 +1493,7 @@ public class LooseThings : MonoBehaviour
             if (st.Left <= 0) continue;
             var to = st.Look - eye.position;
             float angle = Vector3.Angle(eye.forward, to);
-            if (to.magnitude < s.reach + 1.5f && angle < bestAngle)
+            if (to.magnitude < s.ArmsReach + 1.5f && angle < bestAngle)
             {
                 bestAngle = angle;
                 stand = st;

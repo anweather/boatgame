@@ -72,12 +72,36 @@ public partial class Sky : MonoBehaviour
     public float moonBright = 0.02f;
     [Tooltip("How big the moon looks (its radius, degrees; the real one's is a quarter of a degree).")]
     public float moonRadius = 1.1f;
-    float hourShift;
+    float hourShift, shiftTo;
+    double shiftAt = double.PositiveInfinity;
 
     /// <summary>How far the day has been moved on or back by hand (hours): the host's, for everyone (Net/NetWorld).</summary>
-    public float HourShift { get => hourShift; set => hourShift = value; }
+    public float HourShift
+    {
+        get => Shift;
+        set
+        {
+            if (Pending) shiftTo += value - hourShift;
+            else shiftAt = double.PositiveInfinity;
+            hourShift = value;
+        }
+    }
 
-    public double Days => Pace.Settings.Days(GameClock.World, hourShift);
+    float Shift => GameClock.Now >= shiftAt ? shiftTo : hourShift;
+
+    bool Pending => GameClock.Now < shiftAt && !double.IsPositiveInfinity(shiftAt);
+
+    public (float to, double at) NextShift => (shiftTo, shiftAt);
+
+    public void ShiftTo(float to, double at)
+    {
+        shiftTo = to;
+        shiftAt = at;
+    }
+
+    public double Days => Pace.Settings.Days(GameClock.World, Shift);
+
+    public Vector2 PlaceHere => placeHere;
 
     /// <summary>Puts the hour by hand, and it stands there (a tool's view).</summary>
     public void SetHour(float h)
@@ -89,8 +113,21 @@ public partial class Sky : MonoBehaviour
     /// <summary>Moves the time of day on or back (the test's keys): the day runs on from there.</summary>
     public void ShiftHour(float by)
     {
-        if (dayByClock) hourShift += by;
+        if (dayByClock) HourShift += by;
         else hour = Mathf.Repeat(hour + by, 24f);
+    }
+
+    public void ShiftHourAt(float by, double at)
+    {
+        if (!dayByClock)
+        {
+            ShiftHour(by);
+            return;
+        }
+        float from = Pending ? shiftTo : Shift;
+        hourShift = Shift;
+        shiftTo = from + by;
+        shiftAt = at;
     }
 
     /// <summary>The way to the moon now, and how much of its face is lit (0 new, 1 full).</summary>
@@ -764,7 +801,7 @@ public partial class Sky : MonoBehaviour
         return WeatherHere.Past(sea != null ? sea.weather : default, time, seed, placeHere, drift, force, held, pastSystems, Pace.Settings, FirstBreezeNow);
     }
 
-    public float HourAt(double world) => dayByClock && Application.isPlaying ? Pace.Settings.HourAt(world, hourShift) : hour;
+    public float HourAt(double world) => dayByClock && Application.isPlaying ? Pace.Settings.HourAt(world, Shift) : hour;
 
     public LandAndSeaBreeze.Here BreezeHere { get; private set; }
 

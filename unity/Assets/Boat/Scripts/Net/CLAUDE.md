@@ -58,7 +58,7 @@ hosting and one joining (the joiner takes the tiller), and prints whether they
 agree: at each moment of the joiner's report against the host's at the same clock, every boat both name within 2 m,
 its heading within 10 degrees and its rudder within 10 of the host's (the host's between its two reports), every
 player within 2 m of the way the host had it between those two reports (a boarding or a deed's put is a step, not a
-slide), the hour within 0.05 h of the host's span (the gong moves the day on at once) (`reports.agree`, T55; a moment across a skip or a raft's jump left out);
+slide), the hour within 0.05 h of the host's span (the gong moves the day on at one shared moment, B276) (`reports.agree`, T55; a moment across a skip or a raft's jump left out);
 one over fails the run (exit 1). Before T55 it passed whenever both wrote a report. It passes `-aboard`, copies the save folder and the settings aside
 before and puts them back after, and takes the graphics lock. `stopGames`
 stops only this clone's build, by its path, never another clone's.
@@ -142,6 +142,9 @@ stops only this clone's build, by its path, never another clone's.
   lets the peg go, six seconds apart (`Net/NetSwitchesTest`, by `WorldSwitch.Work` and `Boat.AskPeg`, as a hand does).
   Prints whether the host had the peg lashed and how near it held its heading, how often each machine heard each
   switch, that the host's day moved on and its storm was called and sent on, and how near the joiner's hour kept.
+  In a session the gong (and the Debug page's time) moves the day at the next whole second of the shared clock at
+  least 0.5 s on, on every machine at once (`SwitchPlan.DayMovesAt`, `Sky.ShiftHourAt`, `NetWorld`'s `hourNext`,
+  B276); before, the host moved at once and the joiner a network tick later, and the check failed 7 runs in 10.
 - `far` (200, B145): the host moves the shared clock to a great storm of seed 1 25 km south of home and lays the raft
   there; the joiner holds on aboard in it, the host stands on the village's dock (`farswap`: the other way round).
   `Net/NetFarTest` adds itself from its own file. Each machine logs `NET FAR` every 5 s for 2 minutes;

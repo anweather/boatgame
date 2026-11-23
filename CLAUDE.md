@@ -46,3 +46,4 @@ answer the question first.
 - `docs/HANDOFF.md`: where the work stands, and what is built.
 - `docs/GLOSSARY.md` (and `docs/backlog/L01-agreed-words.md`): the words.
 - `docs/DECISIONS.md` and `docs/adr/`: why things are as they are.
+- `docs/MODULES.md`: the modular approach on one page (D22), and where it stands.

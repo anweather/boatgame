@@ -33,4 +33,15 @@ public class SwitchTests
         Assert.AreEqual(-2f, SwitchPlan.Nearest(8f, 6f), 1e-4f);
         Assert.AreEqual(7f, SwitchPlan.Nearest(23f, 6f), 1e-4f);
     }
+
+    [Test]
+    public void TheDayMovesOnAtAWholeSecondOfTheSharedClock()
+    {
+        foreach (double now in new[] { 0.0, 33.2, 33.5, 33.9, 34.0, 1234.49, 86399.7 })
+        {
+            double at = SwitchPlan.DayMovesAt(now);
+            Assert.AreEqual(System.Math.Floor(at), at, $"from {now}: a whole second");
+            Assert.That(at - now, Is.GreaterThanOrEqualTo(SwitchPlan.MovesAfter).And.LessThan(SwitchPlan.MovesAfter + 1.0), $"from {now}: far enough on for the joiners to hear of it first");
+        }
+    }
 }

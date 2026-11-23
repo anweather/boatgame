@@ -25,3 +25,7 @@ The first try (`origin/task/F25-the-far-haze-and-the-sky-share-one-sum`) took th
 ## Not in this task
 
 - The sea's reflection (F11).
+
+## After F28 (the curator, 2026-11-23)
+
+On F28 its picture test still fails: fair 37 of 255, grey 79, storm 75 against 6 (`task/F25-on-F28-blocked`). What is left is the build's first line as re-written: the far haze takes in the far cloud band on its bearing, so the ring under the line is the sky over it. That is this task; it merges alone, with its pictures before and after.
