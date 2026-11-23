@@ -4,7 +4,8 @@ using UnityEngine;
 // A hull in the water as plain C# (T14): the per-triangle model from Jacques Kerner's "Water interaction model for boats
 // in video games" (2015), docs/IDEAS.md. Every physics step each triangle of a simple closed hull shell is cut at the
 // sea's surface (ISeaSurface under each corner), and each piece under water gets:
-//   - hydrostatic pressure on its face (buoyancy; it also rights or tips the boat),
+//   - hydrostatic pressure on its face (buoyancy; it also rights or tips the boat), pushing at the piece's centre of pressure
+//     (B274: pushed at its middle, a hull lying still in still water was turned by its own buoyancy),
 //   - viscous drag along its face (skin friction, ITTC 1957 from the Reynolds number along the hull),
 //   - pressure drag against its face as it moves through the water (and suction behind it): Kerner's C_PD1, C_PD2,
 //     f_P and C_SD1, C_SD2, f_S, scaled so a face square-on feels about a flat plate's push and a fine one very little,
@@ -160,9 +161,14 @@ public sealed class HullWater
             wet += area;
             waterSum += p.water * area;
 
-            Vector3 force = -WaterDensity * Gravity * d * area * n;
+            Vector3 held = -WaterDensity * Gravity * d * area * n;
+            float deep = p.da + p.db + p.dc;
+            Vector3 pressed = deep > 1e-6f ? (p.a * p.da + p.b * p.db + p.c * p.dc + (p.a + p.b + p.c) * deep) / (4f * deep) : at;
+            Vector3 heldTurn = Vector3.Cross(pressed - centre, held);
+            TorqueByKind[0] += heldTurn;
+            body.AddForceAtPosition(held, pressed);
+            Vector3 force = Vector3.zero;
             Vector3 arm = at - centre;
-            TorqueByKind[0] += Vector3.Cross(arm, force);
 
             Vector3 v = body.GetPointVelocity(at) - p.water;
             float vm = v.magnitude;
@@ -196,8 +202,8 @@ public sealed class HullWater
             }
 
             body.AddForceAtPosition(force, at);
-            forceSum += force;
-            torqueSum += Vector3.Cross(arm, force);
+            forceSum += held + force;
+            torqueSum += heldTurn + Vector3.Cross(arm, force);
         }
         forceSum += Slamming(body, centre, dt);
         WaveDrag(body, ownBody);

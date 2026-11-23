@@ -281,6 +281,11 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   portholes, oar ports). About 2,800 parts and 48,500 triangles (`TrianglesAll`, estimated a shape at a time:
   a box 12, a round 28, a turned post 44, a ring 128; the budget 60,000). Its rules: `core/Tests/ShipPartsTests.cs`;
   `python tools/ship-plan.py parts` draws her from the parts (`docs/backlog/pictures/B268/ship-parts.png`).
+- **Buoyancy where the water pushes (B274):** `HullWater` puts each wet piece's hydrostatic push at its centre of
+  pressure (the depth-weighted middle of its corners), not its middle: at its middle a hull at rest in still water
+  was turned by its own buoyancy (the ship 1.5 to 1.8 kN m; the raft, canoes and float a few N m, enough to turn
+  them 16 to 86 degrees in 30 s). Now under 5 N m for every boat (`core/Tests/FalseTurnTests.cs`). The kept sailing
+  lines before and after: `docs/backlog/pictures/B274/`.
 - **A raft of one's own (B182):** `OwnRafts` (the scene's "Own rafts", made by the builder) holds three spare
   rafts ("Own raft 1" to "3", `Boat.ownRaft`, stowed at the start). The debug panel's "a raft of my own"
   (`OwnRafts.Ask`) gives the player who presses it the one that is theirs (`OwnRaftBook`, by their sign-in id

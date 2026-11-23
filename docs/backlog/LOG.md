@@ -11525,3 +11525,44 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
 - `origin/task/B283-the-ships-speed-across-the-wind` (7ac262ad) merged on the tip (its conflict the log, both kept):
   `dotnet test core` 573 of 573; compiled in Unity, the scene rebuilt the same; lint no errors; the Editor's tests
   (29 classes) passed.
+## B274 Buoyancy acts where the water pushes on each face, not at its middle (2026-11-23, the PC's second clone; for the curator to accept the moved lines; waits for a Unity merge)
+
+- Branch: `task/B274-buoyancy-where-the-water-pushes`, from `task/B273-the-ships-oars-in-the-core`. Layer: near (the
+  shared hull sums: every boat).
+- The mend: `HullWater` pushes each wet piece's buoyancy at its centre of pressure (its corners weighted by their
+  depth: for a pressure growing evenly with depth over a flat piece, exactly where it acts), not at its middle.
+- The false turn at rest (`core/Tests/FalseTurnTests.cs`, still water, 10 to 30 s after laying her), the water's turn
+  about the upright, mean and most, and how far she turned in 30 s: before, the ship 1497 / 1768 N m (3.9 degrees),
+  the raft -1.2 / 1.4 (16.7), the dugout 0.4 / 0.4 (29.6), the motor canoe 0.9 / 0.9 (41.4), the longship 205 / 222
+  (56.8), the float -0.1 / 0.1 (85.7); after, the ship 0.0 / 3.6 N m (with her helm aboard 0.0 / 4.1), every other
+  0.0 / 0.0, none turned (the float 0.07 degrees). Under 0.1 kN m for all.
+- The kept sailing lines before and after (`docs/backlog/pictures/B274/raft-and-canoes.txt`, `node tools/sailing.mjs`
+  on B273's branch and here; the core keeps no file of its own lines, the kept ones are the Unity runs' they stand
+  beside, which do not move): every judged line inside its limit, 11 of 17 within 15% of the Unity run's (10
+  before), and no line newly over. The first crossing 6 min 01 s in both; the gust 100.9 m from the dock's head ->
+  102.3 (Unity 102.5), the mast broke 99.7 -> 100.0 (101.1), rowed in after 56 -> 58 s (61); the calm's made good
+  1.23, 0.63, 0.45, 0.34, 0.30, 0.22 -> 1.24, 0.67, 0.47, 0.34, 0.28, 0.22 m/s (the 10 to 30 s lines over 15% before
+  and after, named T20); the swell's roll rms ahead 1.10 -> 1.07, on the bow 1.36 -> 1.35, abeam 1.51 -> 1.50, on the
+  quarter 1.56 -> 1.64, astern 1.12 -> 1.07, pitch as before within 0.02; before the wind the raft's speed down it
+  1.12, 1.05, 1.13, 1.10 -> 1.11, 1.12, 1.14, 1.11 m/s (no swell now inside 15%, the rest named T20) and her heading
+  off the wind at the end 21, -16, -3, -18 -> 21, 3, 3, -12 degrees: the false turn was turning the raft before the
+  swell. The core's tests that hold the raft and canoes (Raft, Outrigger, QuickRun, Tiller, SailSide, Mast, Peg,
+  StormSeaRaft) pass.
+- The ship (`docs/backlog/pictures/B274/ship.txt`, before in `B273/` and `B270/`): under sail with the wheel held
+  8.7, 9.0, 7.4 -> 8.1, 9.5, 7.5 knots (B260's 9.4, 8.8, 7.6: across -14%, outside the tenth; sailed longer, the last
+  5 minutes of 15 and 20, across 7.9 and 8.6); steered by the test's helm 8.5, 8.8, 7.3 -> 8.0, 9.0, 7.3. The held
+  wheels within 2.4 degrees across, broad and running, drifts 0.0 to 1.9 a minute (40 degrees: 10.5 to 20.8 of
+  wheel at 1.0 to 3.0 knots, as ruled); her turn 114 -> 116 m. Rowed: 3.0, 3.8, 4.3 knots as before; round on the spot
+  254 -> 270 s; stopped from 3 knots in 46 s and 30 m as before; into a fresh wind 1.1 -> 1.8 knots, 40 degrees off it
+  1.0 -> 1.2. Lying still in a 1 m swell, no sail (her bow off the swell's coming, start to 5 minutes on): 1 to 48
+  (9.2 a minute), 44 to 75 (6.4), 90 to 95 (1.0), 134 to 109 (5.2), 179 to 176 (1.1): every one toward or at the beam
+  now (before 4 to 82, 41 to 28, 88 to 64, 131 to 77, 176 to 111). Let go heeled 40 degrees she settles at 0.7 the
+  other way after a minute (before 0.4 and still coming up).
+- For the curator: the across-the-wind speed (8.1 held, -14% of B260's) is the one line outside its limit, and
+  `ShipPlanTests.SheSailsWithinATenthOfB260sSpeedsBesideB247sShip` fails on it here (across 0.86 of B260's). Accept the line
+  (and the test's B260 numbers made again), or ask for her across speed back by the plan's numbers.
+- Layers: near; `dotnet test core` 550 passed but the stopwatch test (`ForestTreeTests.CheapOnTheWorkerThread`, 539
+  ms with the long runs beside it); long, the boats' classes with `ShipOars`, `StormSeaRaft` and `FalseTurn`:
+  74 of 75 passed, the one the across speed above; the tools' tests 159 passed; lint no errors.
+- Unity side changed, NOT compiled in Unity: `HullWater.cs` (every hull in play: the raft, the canoes, the float, the
+  ship). Unity's own runs (`tour.mjs quick`, `polar.mjs`, `swell.mjs`) will move with it: the curator's to keep again.

@@ -1,0 +1,105 @@
+== node tools/sailing.mjs before (B273's branch, the same as B260's):
+9 the first crossing: arrived in 6 min 01 s | raft went 640 m (1.77 m/s), 640 m the way meant | tipped to 16 deg | carried -0.8 to 1.4 m | the warning sign 120.0 m from the dock's head, the gust 100.9 m, the mast broke 99.7 m, 5 min 04 s into the trip; within 10 m of the dock's head 56 s after it broke
+B87 the raft under full sail set going at 2 m/s in a dead calm, made good each 10 s: 1.23, 0.63, 0.45, 0.34, 0.30, 0.22 m/s | the wind on the sail 0.000 m/s | its speed at the end 0.34 m/s
+H02 the swell 1.29 m crest to trough, 101 m long (8.0 s), from 91 degrees
+H02 swell ahead: roll 1.10 deg rms (2.9 at most), pitch 1.81 deg rms (3.5 at most)
+H02 swell on the bow: roll 1.36 deg rms (3.0 at most), pitch 1.42 deg rms (3.1 at most)
+H02 swell abeam: roll 1.51 deg rms (3.0 at most), pitch 0.80 deg rms (2.4 at most)
+H02 swell on the quarter: roll 1.56 deg rms (4.4 at most), pitch 1.34 deg rms (3.0 at most)
+H02 swell astern: roll 1.12 deg rms (2.9 at most), pitch 1.88 deg rms (3.9 at most)
+B112 no swell: 1.12 m/s down the wind, 0.42 across it, heading 21 degrees off the wind at the end
+B112 the swell astern: 1.05 m/s down the wind, -0.27 across it, heading -16 degrees off the wind at the end
+B112 the swell on the quarter: 1.13 m/s down the wind, -0.12 across it, heading -3 degrees off the wind at the end
+B112 the swell abeam: 1.10 m/s down the wind, -0.31 across it, heading -18 degrees off the wind at the end
+
+Beside the Unity run (the first crossing from tools\tour-quick.txt; the calm from glass.mjs on the Mac, T20 (2026-11-21; the glass skip point's own sea, a 1.56 m swell); the swell from swell.mjs on the Mac, T20 (2026-11-21); the way from swell.mjs on the Mac, T20 (2026-11-21)):
+Unity: 9 the first crossing: arrived in 6 min 03 s | raft went 640 m (1.76 m/s), 640 m the way meant | aground 2 s | tipped to 15 deg | carried -0.8 to 1.4 m | aboard 100% | slowest frame 50 ms | view in something 0.0% of frames | body nearest the view 0.21 m (aboard), in the view 0.0% | sound -29 dB (-34 to -21 a second), peak -7 dB, the loudest sea 1 dB over the rest, no voice 15 dB over the rest | the warning sign 120.0 m from the dock's head, the gust 102.5 m, the mast broke 101.1 m, 5 min 02 s into the trip; within 10 m of the dock's head 61 s after it broke | set out at 07:37, landed at 14:53, the sun 45 deg up
+9 the first crossing
+  arrived in                                     Unity   6 min 03 s   core   6 min 01 s     -1%  ok
+  raft went (m)                                  Unity          640   core          640     +0%  ok
+  its speed (m/s)                                Unity         1.76   core         1.77     +1%  ok
+  the gust struck, from the dock (m)             Unity        102.5   core        100.9     -2%  ok
+  the mast broke, from the dock (m)              Unity        101.1   core         99.7     -1%  ok
+  the mast broke, into the trip                  Unity   5 min 02 s   core   5 min 04 s     +1%  ok
+  rowed in after it broke (s)                    Unity           61   core           56     -8%  ok
+  tipped to (deg)                                Unity           15   core           16     +7%
+  carried, lowest (m)                            Unity         -0.8   core         -0.8     +0%
+  carried, highest (m)                           Unity          1.4   core          1.4     +0%
+B87 coasting in a calm
+  made good 0 to 10 s (m/s)                      Unity         1.11   core         1.23    +11%  ok
+  made good 10 to 20 s (m/s)                     Unity         0.49   core         0.63    +29%  over 15%, named (T20): Unity's calm is the glass skip point's sea, not the core's
+  made good 20 to 30 s (m/s)                     Unity         0.29   core         0.45    +55%  over 15%, named (T20): Unity's calm is the glass skip point's sea, not the core's
+  made good 30 to 40 s (m/s)                     Unity         0.25   core         0.34    +36%  over 15%, named (T20): Unity's calm is the glass skip point's sea, not the core's
+  made good 40 to 50 s (m/s)                     Unity         0.29   core          0.3     +3%  ok
+  made good 50 to 60 s (m/s)                     Unity          0.2   core         0.22    +10%  ok
+H02 the swell held
+  ahead: roll rms (deg)                          Unity         1.04   core          1.1     +6%
+  ahead: pitch rms (deg)                         Unity         1.61   core         1.81    +12%
+  on the bow: roll rms (deg)                     Unity         1.66   core         1.36    -18%
+  on the bow: pitch rms (deg)                    Unity         1.33   core         1.42     +7%
+  abeam: roll rms (deg)                          Unity         1.67   core         1.51    -10%
+  abeam: pitch rms (deg)                         Unity         0.57   core          0.8    +40%
+  on the quarter: roll rms (deg)                 Unity         1.18   core         1.56    +32%
+  on the quarter: pitch rms (deg)                Unity         1.21   core         1.34    +11%
+  astern: roll rms (deg)                         Unity          0.9   core         1.12    +24%
+  astern: pitch rms (deg)                        Unity         1.93   core         1.88     -3%
+B112 before the wind in the swell
+  no swell (m/s down the wind)                   Unity         0.97   core         1.12    +15%  over 15%, named (T20): Unity's raft goes slower and yaws further off since B112
+  the swell astern (m/s down the wind)           Unity          0.9   core         1.05    +17%  over 15%, named (T20): Unity's raft goes slower and yaws further off since B112
+  the swell on the quarter (m/s down the wind)   Unity         0.89   core         1.13    +27%  over 15%, named (T20): Unity's raft goes slower and yaws further off since B112
+  the swell abeam (m/s down the wind)            Unity         0.91   core          1.1    +21%  over 15%, named (T20): Unity's raft goes slower and yaws further off since B112
+the swell's shape: roll abeam 1.37 times roll ahead (Unity 1.61), pitch ahead 2.26 and astern 2.35 times pitch abeam (Unity 2.82, 3.39)
+times and speeds: 10 of 17 within 15% of the Unity run's; 7 over in the scenes named in docs/backlog/README.md (T20)
+
+== after (B274):
+9 the first crossing: arrived in 6 min 01 s | raft went 640 m (1.77 m/s), 640 m the way meant | tipped to 16 deg | carried -0.8 to 1.4 m | the warning sign 120.0 m from the dock's head, the gust 102.3 m, the mast broke 100.0 m, 5 min 03 s into the trip; within 10 m of the dock's head 58 s after it broke
+B87 the raft under full sail set going at 2 m/s in a dead calm, made good each 10 s: 1.24, 0.67, 0.47, 0.34, 0.28, 0.22 m/s | the wind on the sail 0.000 m/s | its speed at the end 0.39 m/s
+H02 the swell 1.29 m crest to trough, 101 m long (8.0 s), from 91 degrees
+H02 swell ahead: roll 1.07 deg rms (3.0 at most), pitch 1.81 deg rms (3.6 at most)
+H02 swell on the bow: roll 1.35 deg rms (3.2 at most), pitch 1.42 deg rms (3.1 at most)
+H02 swell abeam: roll 1.50 deg rms (2.8 at most), pitch 0.80 deg rms (2.4 at most)
+H02 swell on the quarter: roll 1.64 deg rms (4.4 at most), pitch 1.36 deg rms (3.0 at most)
+H02 swell astern: roll 1.07 deg rms (3.1 at most), pitch 1.88 deg rms (4.0 at most)
+B112 no swell: 1.11 m/s down the wind, 0.43 across it, heading 21 degrees off the wind at the end
+B112 the swell astern: 1.12 m/s down the wind, -0.00 across it, heading 3 degrees off the wind at the end
+B112 the swell on the quarter: 1.14 m/s down the wind, -0.02 across it, heading 3 degrees off the wind at the end
+B112 the swell abeam: 1.11 m/s down the wind, -0.28 across it, heading -12 degrees off the wind at the end
+
+Beside the Unity run (the first crossing from tools\tour-quick.txt; the calm from glass.mjs on the Mac, T20 (2026-11-21; the glass skip point's own sea, a 1.56 m swell); the swell from swell.mjs on the Mac, T20 (2026-11-21); the way from swell.mjs on the Mac, T20 (2026-11-21)):
+Unity: 9 the first crossing: arrived in 6 min 03 s | raft went 640 m (1.76 m/s), 640 m the way meant | aground 2 s | tipped to 15 deg | carried -0.8 to 1.4 m | aboard 100% | slowest frame 50 ms | view in something 0.0% of frames | body nearest the view 0.21 m (aboard), in the view 0.0% | sound -29 dB (-34 to -21 a second), peak -7 dB, the loudest sea 1 dB over the rest, no voice 15 dB over the rest | the warning sign 120.0 m from the dock's head, the gust 102.5 m, the mast broke 101.1 m, 5 min 02 s into the trip; within 10 m of the dock's head 61 s after it broke | set out at 07:37, landed at 14:53, the sun 45 deg up
+9 the first crossing
+  arrived in                                     Unity   6 min 03 s   core   6 min 01 s     -1%  ok
+  raft went (m)                                  Unity          640   core          640     +0%  ok
+  its speed (m/s)                                Unity         1.76   core         1.77     +1%  ok
+  the gust struck, from the dock (m)             Unity        102.5   core        102.3     -0%  ok
+  the mast broke, from the dock (m)              Unity        101.1   core          100     -1%  ok
+  the mast broke, into the trip                  Unity   5 min 02 s   core   5 min 03 s     +0%  ok
+  rowed in after it broke (s)                    Unity           61   core           58     -5%  ok
+  tipped to (deg)                                Unity           15   core           16     +7%
+  carried, lowest (m)                            Unity         -0.8   core         -0.8     +0%
+  carried, highest (m)                           Unity          1.4   core          1.4     +0%
+B87 coasting in a calm
+  made good 0 to 10 s (m/s)                      Unity         1.11   core         1.24    +12%  ok
+  made good 10 to 20 s (m/s)                     Unity         0.49   core         0.67    +37%  over 15%, named (T20): Unity's calm is the glass skip point's sea, not the core's
+  made good 20 to 30 s (m/s)                     Unity         0.29   core         0.47    +62%  over 15%, named (T20): Unity's calm is the glass skip point's sea, not the core's
+  made good 30 to 40 s (m/s)                     Unity         0.25   core         0.34    +36%  over 15%, named (T20): Unity's calm is the glass skip point's sea, not the core's
+  made good 40 to 50 s (m/s)                     Unity         0.29   core         0.28     -3%  ok
+  made good 50 to 60 s (m/s)                     Unity          0.2   core         0.22    +10%  ok
+H02 the swell held
+  ahead: roll rms (deg)                          Unity         1.04   core         1.07     +3%
+  ahead: pitch rms (deg)                         Unity         1.61   core         1.81    +12%
+  on the bow: roll rms (deg)                     Unity         1.66   core         1.35    -19%
+  on the bow: pitch rms (deg)                    Unity         1.33   core         1.42     +7%
+  abeam: roll rms (deg)                          Unity         1.67   core          1.5    -10%
+  abeam: pitch rms (deg)                         Unity         0.57   core          0.8    +40%
+  on the quarter: roll rms (deg)                 Unity         1.18   core         1.64    +39%
+  on the quarter: pitch rms (deg)                Unity         1.21   core         1.36    +12%
+  astern: roll rms (deg)                         Unity          0.9   core         1.07    +19%
+  astern: pitch rms (deg)                        Unity         1.93   core         1.88     -3%
+B112 before the wind in the swell
+  no swell (m/s down the wind)                   Unity         0.97   core         1.11    +14%  ok
+  the swell astern (m/s down the wind)           Unity          0.9   core         1.12    +24%  over 15%, named (T20): Unity's raft goes slower and yaws further off since B112
+  the swell on the quarter (m/s down the wind)   Unity         0.89   core         1.14    +28%  over 15%, named (T20): Unity's raft goes slower and yaws further off since B112
+  the swell abeam (m/s down the wind)            Unity         0.91   core         1.11    +22%  over 15%, named (T20): Unity's raft goes slower and yaws further off since B112
+the swell's shape: roll abeam 1.40 times roll ahead (Unity 1.61), pitch ahead 2.26 and astern 2.35 times pitch abeam (Unity 2.82, 3.39)
+times and speeds: 11 of 17 within 15% of the Unity run's; 6 over in the scenes named in docs/backlog/README.md (T20)
