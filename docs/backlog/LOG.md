@@ -9414,3 +9414,152 @@ entry is in `docs/backlog/README.md`.
   pictures).
 - Statuses: T61 and T60 done.
 - For the user: none but T60's.
+
+## T62 The far field's standing checks (2026-11-22, Blocked: a view alone and in the set still differ on the sea)
+- Did (branch `task/T62-the-far-fields-standing-checks`, one commit, not merged): eighteen views at 600 km, 6,371 km
+  and flat (the deck, 60 m and 500 m, noon and sunset); the sea's mesh keeps its height step within 10% of the step
+  (`SeaRings.HeightStep(eye, held)`, `HeightSlack`); `bench.mjs --rounds 3` runs the game three times and holds each
+  view's median to its kept line; lint counts the screen reads in a shader both near and far (`MostFarPixelReads`,
+  12: one more fails, fewer asks for the number to come down); each view starts the cloud pass afresh
+  (`CloudFeature.Afresh`: no history, its frame count from 0), the sea's foam and the sky's reflection afresh, on
+  fixed steps for 60 frames, the player put back aboard after a flown or swimming view.
+- Proved:
+  - The eighteen views (the tip's build with the views added): `docs/backlog/pictures/T62/radii-table.md`. Failing:
+    never untextured at 60 m and 500 m at sunset on all three, and at 60 m at noon on all three (9.0 to 389.7: the
+    far sea smooth from height, F23's); the sea meets the haze at flat-500m noon and sunset (the sea begins 1.0 degree
+    under the line: the flat world's sea from 500 m, the review's finding 13, no task yet). The deck views pass
+    everything at all three radii.
+  - `SeaRingsTests.AnEyeBobbingAboutAStepRebuildsTheMeshOnce` (64, 128, 256 m: an eye bobbing 1 m about the step for
+    400 samples makes the mesh once; with no slack the same eye crosses the step about 47 times).
+  - Lint: 12 screen reads on far pixels; a thirteenth added to `Sea.shader` on purpose fails ("13 lines, at most 12").
+  - `benchlines.test.mjs`: three rounds into numbered tables, the median judged (one slow round alone would fail).
+  - **Not met:** ten views alone against the whole set (`docs/backlog/pictures/T62/alone-vs-set.md`). The clouds now
+    agree to the bit (before, up to 130,863 pixels differed on the clouds), but the sea does not: foam specks (up to
+    55 of 255), a sunset view's whole sea by 10 to 20 (w600-deck-sunset 162 at worst, 323,923 pixels: its
+    reflection), the sea under a flown camera, the village's smoke. Two of ten within 3, none within 1. Tried: the
+    foam started afresh, the reflection probe asked again, 60 fixed steps, the player put back aboard.
+  - Side effects that also keep it out: the foam started afresh leaves a storm view with less foam than play has (60
+    frames of it); on the `deck` place the spare raft drifts during the 60 frames, so `raft-near` loses the raft.
+- Layers: near (the view taker, the sea's mesh), far, sky (`CloudFeature`), tools.
+- For the curator: the sea's state from one view to the next (foam, the reflection, the smoke) needs its own task, or
+  the line asks only the sky.
+
+## F24 Far clouds reach the horizon, by day and by night (2026-11-22, Blocked: the frame rate 9 to 15% under the kept lines)
+- Did (branch `task/F24-far-clouds-reach-the-horizon`, two commits, not merged): the clouds are drawn down to the horizon the eye sees (nothing under `UnderTheHorizon`, no cut at 60 km or at
+  level); past the weather map (128 km across) they take the map's mean weather, not its edge texels stretched into
+  streaks; a far cloud melts (as before, 12 to 58 km, at most 0.92) into the lit air on its own bearing and height
+  with the night's glow in it (`NightGlowAt`, shared with the sky's own night); the night's glow reaches the horizon
+  (its fade toward level gone; the far haze holds it in full at level too). The blank-block rule sees a band with a
+  slight slope: a run may change by half a level a row and 4 of 255 in all (`BLOCK_DRIFT`).
+- Not as the spec's Build 1 words it: tried first, far cloud melted into `FarHaze` itself. The ring is one colour on
+  a bearing at every height, so far cloud became a flat band one colour from the line up a degree at night and at
+  sunset (block 0.29 to 0.88 on 20 views, `unity/Builds/g-batch/head3`), and the dawn's clouds took the horizon's
+  red. Melting into the air on the cloud's own bearing and height, the glow in it, removes the cause (no unlit air)
+  and at the line it is the far haze. Also tried and backed out: melting by the world's air (`AirSeen`): in fog it
+  flattened every cloud and at dawn painted the clouds overhead red.
+- Seen wrong first: `docs/backlog/pictures/F24/before-tip.jpg` (the tip's build: the black bank of far cloud at
+  midnight, the cloudless strip at 16:00 by a storm, the pale band from 500 m). The tightened rule fails the far
+  field's batch's 250 and 500 m pictures (fixtures, `horizon-rules.test.mjs`) and on the tip's own take
+  alt-250m-level 0.37, alt-500m-level 0.26, alt-500m-down30 0.41, d0-alt-250m-level 0.36, d0-alt-500m-level 0.25, and
+  hz-1000-storm 0.24, hz-1600-storm 0.29 (the cloudless strip by day, the same cause); the old rule read 0.03 to 0.08
+  there. Those five 250 and 500 m views went back on the known list in the first commit and off it in the second.
+- Proved:
+  - The night: the sky over the line against 10 degrees up and the sea under it (`pictures/F24/night-before.md`,
+    `night-after.md`, `night_band.py`). Midnight fair: the darkest row in the 2 degrees over the line 1.9 before,
+    25.8 after, their mean 7.3 and 28.6, against 28.1 at 10 degrees up; fog 12.9/14.4 to 27.5/29.1 (28.2); storm
+    9.1/18.9 to 27.6/28.4 (27.6); wind 5.1/10.8 to 26.5/29.2 (28.1); 20:00 the same. The sea 0.5 to 1.5 degrees under:
+    27 to 42, unchanged (F11's). By the haze rule the night sea is no longer brighter than the sky over it in fair,
+    fog and wind at 00:00 and 20:00, at low detail and in the dawn storm (8 views MENDED); the storm nights still
+    are (21.3, 21.8: the foam, F11).
+  - From 250 and 500 m, level and 30 down: block 0.023, 0.019, 0.028, 0.044 (limit 0.2; before 0.37, 0.13, 0.26,
+    0.41); untextured 2.2, 3.5, 4.2, 5.6 (limit 8). `pictures/F24/day-before-after.jpg`.
+  - Not streaked (B194): the far clouds in the day views by eye at full size, no horizontal streaks; a far storm's
+    rain shaft now reaches down to the line under it.
+  - **Not met: the frame rate.** The batch's build with F24 and F26, the Editor closed, three rounds at 2560x1440,
+    each view's median against the kept lines: every view with open sky over a horizon 9 to 15% under (aboard-fair
+    12.6, fair-sea 12.7, swell-sea 13.2, sunset 13.3, glass 13.4, village-night 14.5, fog-night 14.9); views with a
+    closed sky or none hold (storm-near 1.4, hurricane 1.8, looking-down 0.5, deck 2.6). The cause: the cloud march no
+    longer stops at 60 km, so every pixel of the band from level to the line (and the far cloud a little over it)
+    marches up to 220 steps through cloud 60 to 200 km off. F26 alone holds its lines (below). Not tried: longer
+    steps or fewer samples past 60 km (B194's streaks came from long strides there), or tracing that band at a
+    coarser size.
+- Found: the grey night (overcast at midnight) now has a pale glow band at the line, 17.9 to 25 of 255 against 13 at
+  10 degrees up: the deck's far edge melted into glowing air (physically the deck hides the glow). hz-0530-grey's
+  known black dawn sea reads 0.54 (0.02 before): the sky over the line is brighter, so more of the near-black sea
+  counts. The night horizon is now smooth glow: the block rule (old or tightened alike; the black bank was exempt as
+  too dark) fails 15 night views by 0.24 to 1.18 degrees (below).
+- Layers: sky (`SkyCommon`, `Sky.shader`, `StarField.hlsl`), far (`FarHaze.cs`), tools.
+- For the curator: the look is right by the rules and by eye (the night's haze rule mended on 8 views); what blocks
+  it is the cost of marching the far cloud. A task to make that band cheap, then merge this branch.
+- For the user: the night horizon is now the sky's glow down to the line, smooth, with no black bank: right
+  (`pictures/F24/night-before-after.jpg`, brightened three times)?
+
+## F26 From a height the setting sun keeps its shape (2026-11-22, Done)
+- Did: `Atmosphere` asks the air at the direction spread down to the world's horizon (`OverTheHorizon`, now inside
+  it; its callers pass the true direction) and draws the sun's disc where the sun is. Twelve views from 60, 250 and
+  500 m at sunset and midnight, toward the sun and away.
+- Seen wrong first (the tip's build, clear evening air): 32 by 33 pixels from 60 m, 32 by 46 from 500 m, an upright
+  oval reaching the line (`pictures/F26/sun-before.jpg`, `disc-before.md`; in the seed's cloudy evening 34 by 38 and
+  34 by 45).
+- Proved: the disc from 2, 60 and 500 m at 17.9 h, 3.5 km off the home island in clear air
+  (`pictures/F26/sun-disc-views.txt`, `sun_disc.py --green 0.8`): 32 by 28, 32 by 32, 32 by 32 (`disc-after.md`,
+  `sun-after.jpg`). From 2 m the disc's foot fades into the glow at the line, as before (28 before and after): the
+  low sun's own squash by design.
+- The new views against the rules (F26 alone on the tip, `unity/Builds/g-batch/f26`), each failing one with its owner:
+  never untextured on all twelve (the far sea's smooth texture from height, F23: 8.25 to 726); the sea meets the haze at the six midnight views,
+  24.9 to 27.1 (the night sea brighter than the black bank of far cloud over it: F24's branch mends this, 4.9 at most
+  there, and F11); never black at alt-250m-0000-sun 0.013 and alt-500m-0000-sun 0.011 (dark specks in the moon's
+  path from height, F11). Their sunsets pass the haze and block rules. No other view of the set changed its verdict.
+- The sea views' frame rate, one round, F26 alone, the Editor closed: aboard-fair 1.1% over its line, fair-sea 0.3%
+  under, swell-sea 0.4, sunset 1.4, glass 0.9, glass-night 1.0, fog-sea 0.7.
+- Layers: sky.
+- For the user: none.
+
+## F25 The far haze and the sky are one set of sums (2026-11-22, Blocked: the sky over the line differs from the haze by up to 100 of 255)
+- Did (branch `task/F25-the-far-haze-and-the-sky-share-one-sum`, on top of F24's branch and F26, not merged): the numbers the
+  sky's shaders and `FarHaze` share are typed once in `SkySums.cs` (core); `Shaders/SkySums.hlsl` is made from it
+  (`SkySumsTests` fails when it is out of date) and included by `Air.hlsl`; the gloom and wet the sky dims by are the
+  sky's own, handed to the shader (`_SkyHere`, `SkySums.Gloom`: the shader's weights 0.8 and 0.7, where `Sky.cs` had
+  0.9 and 0.8); the sky's rain greys toward the far haze on its bearing; near land (ground, grass, reef, forest trees)
+  greys toward the haze on its own bearing (`Aired` is `AiredToward`). Lint fails a number typed in both
+  `FarHaze.cs` and `Sky.shader` or `SkyCommon.hlsl`. `tools/sky-haze-views.txt` (96 views, the sea not drawn) and
+  `tools/sky_haze.py`.
+- Proved: numbers typed twice, 28 before (128, 24, 0.3, 0.12, 25000, 0.04, 400, 0.15, 0.6, 0.4, 0.02, 0.005, 0.1,
+  0.55, 0.62, 0.36, 0.94, 1.08, the three luminance weights, 0.001, 1500, 0.8, 0.7, the glow fade's 0.01 and 0.03,
+  1e-6), 0 after; `far.test.mjs` fails a typed pair. `dotnet test core` 537 passed on the branch.
+- **Not met:** the picture test (`pictures/F25/sky-over-haze.md`, a build of the branch with T62 under it):
+  the sky 2 to 4 pixels over the line against the haze under it differs by up to 50 of 255 in fair weather (noon and
+  dusk toward the north) and 100 in the grey dawn. The cause (`pictures/F25/far-cloud-over-the-ring.jpg`): the ring
+  is the sky without its clouds, and since F24 far cloud stands to the line, so over the line is cloud melted into
+  air and under it a cloudless ring; under a deck the ring holds the deck's grey and the cloud over the line its lit
+  edge. One sum needs the ring to carry the far cloud's share, or the sky to hand the ring what it draws at the line:
+  bigger than this task.
+- Layers: far, sky, middle (the land's haze), core, tools.
+- For the curator: the ring and the far cloud need one owner; the branch's table, lint and rain and land changes stand.
+
+## The PC's batch: T62, F24, F26, F25 (2026-11-22)
+- Built each on its own branch, stacked, judged on the stack's build (`unity/Builds/g-batch/`), then cut down to what
+  passes. Merged: F26 alone (rebased on 6a560f31). Blocked, branches pushed: T62 (a view alone and in the set differ
+  on the sea), F24 (the frame rate), F25 (the ring and the sky over the line differ; it sits on F24's branch).
+- The horizon rules on the batch's 98 views (86 and F26's 12), the views failing each, before (the tip) and after:
+  - F24 and F26 stacked (the tightened block rule): black 3/3, flat 22/21, haze 16/3, near 0/0, block 11/19 (4 known
+    each time, the under-sea views). Haze MENDED: hz-0000 and hz-2000 fair, fog and wind 4, d0-hz-0000-fair,
+    hz-0530-storm. Block NEW: the 15 night views (the smooth glow on the line, F24's finding). Flat NEW: F26's 12 and
+    d0-alt-500m-level 8.67 (F23's); MENDED alt-500m-down, d0-alt-250m-level.
+  - F26 alone (merged): black 3, flat 22, haze 16, near 0, block 4: only F26's own new views fail beyond the known
+    list (black 2, flat 12, haze 6, all named in F26's entry).
+- Checks, on the stack of F24 and F26 (all passed): compile and every shader of ours without error; the Editor's set
+  (25 classes); `dotnet test core` 532 and its long set 55 (25 min); lint; the tools' tests 159; the quick and full
+  scripted runs c42270d57a05 and b5a26893676d, the kept answers to the bit; the guards (28 min 37 s) 15 passed, the
+  four horizon guards failing as above (no non-horizon guard failed; `errors` 0); the near views against the far
+  field batch's (raft near only, whole, village) within the golden limits; the golden views against the last batch's
+  take: 2 moved, dock-night and night-north, the night horizon's black band gone (`pictures/F24/*-compare.jpg`).
+  Frame rate there: three rounds, 9 to 15% under on the horizon views (F24's entry).
+- On F26 alone, after the curator's new rule (`docs/backlog/README.md`, "The batch's regression test"): compile and
+  every shader, the horizon set and its rules, one round of the sea views' frame rate (above). Left to the slow set
+  after the merge: the guards beyond the horizon ones, two players (no network or save touched), three rounds of
+  frame rate. The earlier full checks on the stack hold for F26, a subset of it.
+- Known list (`tools/guards/horizon-known.txt`, the curator's): F26's new views to add or own (named in its entry);
+  no entry mended by F26 alone. With F24 the haze entries named above would be mended and the 15 night block entries
+  added.
+- For the user: F24's night horizon (`pictures/F24/night-before-after.jpg`) and the grey night's glow band.

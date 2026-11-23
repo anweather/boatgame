@@ -1,0 +1,5 @@
+# The setting sun from 2, 60 and 500 m over open water 3.5 km off the home island in clear air (no far cloud bank to set behind), looking at it (F26; node tools/views.mjs <this file> <folder>, then python sun_disc.py <folder> sun-2m sun-60m sun-500m)
+# name  hour  place  yaw  pitch  fov  weather  with  near
+sun-2m        17.9  xyz:455,2,3500     sun  0  60  as=flown,humidity=0.05  -  -
+sun-60m       17.9  xyz:455,60,3500    sun  0  60  as=flown,humidity=0.05  -  -
+sun-500m      17.9  xyz:455,500,3500   sun  0  60  as=flown,humidity=0.05  -  -

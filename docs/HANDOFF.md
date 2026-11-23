@@ -396,6 +396,12 @@ Since the last handoff:
   over the line (the reflection's, F11), the far sea's own smooth texture from 60 m and 500 m down (stage 3), the
   under-sea views (T60). F10: the blank blocks on a low rolled horizon and the horizon changing behind a player,
   seen before and gone after.
+- **From a height the setting sun keeps its shape** (F26): the air is spread down to the world's horizon inside the
+  air's own sum and the sun's disc drawn where the sun is: from 500 m a setting sun is 32 by 32 pixels, as from 60 m
+  (32 by 46 before). Waiting, each blocked with its branch pushed: F24 (far clouds to the horizon: the night sky
+  glows to the line and the night sea is no longer brighter than it, but the far cloud march costs 9 to 15% of the
+  frame rate), T62 (the other radii, three rounds, the far-pixel count; a view alone and in the set still differ on
+  the sea) and F25 (one set of sums; the ring has no far cloud).
 
 ## Decisions from the user to keep
 
