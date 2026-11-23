@@ -11303,3 +11303,135 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
   the tools' tests 159 passed; lint no errors; `node tools/sailing.mjs` (the raft and canoes) line for line as on
   B260's branch.
 - Unity side changed, NOT compiled in Unity: `ShipPlan.cs` (`PortRise`, `SailLean`); with B268's `ShipParts.cs`.
+
+## T69 The slow set gives up the graphics lock between every step and shuts its Editor (2026-11-23, the PC's first clone)
+- Did: the lock's waiters queue in the order they asked (`boatgame-graphics.lock.queue/`, a place a waiter beats as it
+  waits, dropped when its pid has gone or it has not beaten for a minute): a free lock is taken only by the first live
+  waiter, so a tool that frees it and asks again goes behind the one that waited. The cause of the 34 minutes:
+  `views.mjs`'s take (the horizon guards' pictures) took the lock in the guards' own process and never freed it, so
+  `guards.mjs --each`'s own free only brought its count down and the lock stayed held to the end of the guards; it now
+  frees it when its pictures are taken. The slow set shuts its clone's Editor when it ends (and before it starts),
+  checked by the machine's Unity processes whose `-projectPath` is the clone's (`editorsOf`), not a log line, and says
+  `after the run: no Unity process of the clone` (a `shut` step); a step stopped at its deadline whose last lock line
+  was a wait is reported `waited for the graphics lock past its deadline, not run`, not failed, and not bisected.
+- Proved (the tools' tests, `lib/lock.test.mjs`, `lib/nightly.test.mjs`): a free lock is not taken past a live waiter
+  that asked first (it waits 400 ms for it and says "which asked first"); a dead waiter's place is dropped at once;
+  the holder freeing and asking again goes behind a waiter in another process; a step stopped while waiting is
+  `waited` in the failures, the summary ("two players waited for the lock") and left out of the bisect checks; the
+  clone's Editor found among the machine's Unity processes by its project path (the Hub's `serve` and another clone's
+  Editor left alone).
+- Seen wrong first, today, under the old code (the nightly's run of 09:47 at bfbc09d): it held the lock as
+  `guards.mjs horizon-black` from 10:30 to 11:03 while this clone's berth check waited (all of the horizon, tied,
+  walk ... guards under one hold); this clone's quick scripted run then waited 14 min 11 s for its three rounds of
+  frame rate (11:59 to 12:13); its own full scripted run hit its 30-minute deadline at 11:33 after waiting for this
+  clone's pictures and berth check, reported `exit 1`, not waited. That run ended at 12:13 and left no Editor open
+  (only this clone's, pid 2208).
+- Not proved yet: a slow set with this code beside a builder's quick scripted run (the longest wait under 5 min), and
+  a step made to wait past its deadline on purpose, in the nightly's clone: they need T69 on the tip; the slow set
+  after this batch's push is that run (its entry follows).
+- Layers: the tools' tests, lint.
+
+## The ship into the game: B260, B268, B273 (with B270, B269, B259) and B277, B278, B280, B281 merged (2026-11-23, the PC's first clone)
+- `task/ships-info` merged onto the tip (its conflicts the boats' notes and the log), then, as the curator asked
+  mid-batch, `origin/task/B281-oars-that-work-in-a-fresh-sea` (e21e46dc: B277, B278, B280, B281 on B268's moved parts)
+  merged on top; the scene rebuilt for each (B278's speed wall, B280's lean and ports, B281's raised ports). B274 and
+  B283 not merged.
+- On the merged batch: compiled in Unity without error; the ship's core tests (`ShipPlanTests`, `ShipPartsTests`,
+  `ShipWalkTests`, `ShipMeshTests`, `OwnRaftTests`) 39 of 39; `landing.mjs ship` as meant (B282's entry);
+  `net.mjs <folder> 120 local ship`: the ship laid on both machines at 203 moments, at most 0.32 m apart, both players
+  aboard her on both at 203, under sail at 187 moments (2.2 knots over the second half, 100 degrees off the wind under
+  the middle and fore sails), the sails 1.00/1.00/0.00 on both.
+- Found and mended in its own commit (0c67584c, a line): the Debug page's "A ship by the dock" and "a raft of my own"
+  no longer boarded you on the tip: the land's crew face (983a3600, R16) dropped `IBoards` from `Sailor`, and
+  `OwnRafts.ShipForMe` and `Give` ask for it; the first two-player ship run had the host never aboard (0 moments).
+
+## B282 The ship lies afloat at her mooring (2026-11-23, Done)
+- Did: she is laid at a mooring off the dock's head (`OwnRaftPlan.ShipMooring`): a pile (a kit beam with a `Bollard`
+  on it, made when she is first laid) where the water is deeper than her draft by 0.5 m at the lowest sea (0.5 m
+  under the sea's level, half a 1 m swell; the game has no tide) everywhere she can swing on a 4 m rope, her length
+  and half her beam round it, the swing clear of the dock; she lies her rope and half her length off the pile, bow to
+  it. A save names the pile (`TiedToHerMooring`, -2), so no post's number moves; loaded tied with no one aboard she
+  rests where she was saved (`Boat.Settle`) until boarded or cast off, as a raft at the berth does. The way aboard
+  from the dock: swim out from its head (about 70 m from its head to her side) and climb her side. A guard, `berth`.
+- Seen wrong first: the last builder's probe (this log, "The ship's merges in Unity"): at the old berth her draft in
+  1.1 to 3.3 m of water, a load laying her afloat a metre higher and dropping her onto the bed; B260's hull slid 4 to
+  9 m. The cause: her 6 m painter (`Boat.PainterReach`) took her into the shallows by the dock's post.
+- Proved (`node tools/landing.mjs ship --times 10 --aboard`, the merged batch): at sea 0.26 m from where she was
+  saved; at her mooring the water under her keel (her keel's bottom along her, at three points across, every metre)
+  at least 18.53 m when laid; ten loads each 0.18 m from where she was saved (10 in 10 under 0.5 m), at least
+  15.83 m under her keel; a minute later still tied, 0.18 m off, 16.15 m under her keel; the scripted player stood on
+  the dock's head, jumped in, swam to her side in 38 s and climbed aboard onto the main deck (-0.60 m in her frame).
+  Before the rest on load, swinging on her rope, the ten reads were 0.24 to 0.50 m (one at 0.50) and 0.14 to 3.20 m
+  4 s on. `OwnRaftTests.TheShipIsMooredWhereEverySwingOfHerRopeIsDeepEnoughUnderHerKeel`; the guard's reading,
+  `guards/berth.test.mjs`.
+- Layers: near; the batch's below.
+
+## B261 The ship drawn from the kit and walked on every level (2026-11-23, all but the frame rate's line; the curator's to rule)
+- Did: `ShipLook` draws her from B268's parts list (after B281's move): `ShipMesh` (plain, in the core) makes each
+  part's triangles (a box; an eight-sided spar or rope; a six-sided turned post swelling at its middle; a sixteen-sided
+  ring; a flag as a thin box), a mesh a building-kit look in the kit's material: 8 meshes and 3 more for the furled
+  sails (shown while that mast's sail is down), 46,116 triangles, 86,210 vertices, 2,792 parts. The plain hull and
+  deck the boat drew are hidden (its shape, the sea's mask and the sails' cloth stay). Walking (`ShipWalk`, plain, in
+  the core; `BoatDesign.levels`): the feet stand on the highest deck, stair or floor within 0.35 m up or 0.45 m down
+  of where they were; a step is taken only where a surface carries on and no wall, bulkhead, rail or mast stands
+  across it from the knees to the head, and slides along one. The game's own pictures take her (`ship:<x>,<y>,<z>`
+  in her frame, `yaw ship`; `tools/ship-views.txt`); a bench view from her wheel (`ship-wheel`, named only).
+- Proved:
+  - Pictures from the build (`node tools/views.mjs tools/ship-views.txt`): `docs/backlog/pictures/B261/` (beside her,
+    three-quarter, the flat stern, from the dock, the wheel, the main deck, the fore deck, the lower deck, the cabin,
+    and a look from the crow's nest, stood there with her sails furled), and `ship-walk.mp4` (the Editor, from one's
+    own eyes: the walk below).
+  - The walk (`node tools/ship-walk.mjs --film <folder>`, under sail 100 degrees off the wind in a 1 m swell): from the
+    rowers' place up the hatch, aft up the starboard stair to the wheel, back down, forward past the masts, up to the
+    fore deck and the bow, back down and into the cabin: every step on a deck or a stair and aboard (685 reads), 15 of
+    15 marks reached within 0.35 m. In the core, `ShipWalkTests`: the same walk, and the mast, the rail, the cabin's
+    wall beside its door and the hatch's side each hold a walker.
+  - Two players on different levels (`net.mjs <folder> 120 local ship`, the joiner stood on the lower deck): the host
+    has itself at 3.21 m in her frame (the wheel deck) and the joiner at -1.80 (the lower deck); the joiner has the
+    host at 3.20 and itself at -1.80.
+  - **Not met: the frame rate from her wheel.** `bench.mjs 2560 1440 ... -bench-views aboard-fair,ship-wheel`, with
+    this clone's idle Editor open: ship-wheel 154.6 fps beside aboard-fair 196.2 in the same run (21% under it; its
+    kept line 230). The cost is her simulation, not her drawing: the GPU 2.28 against 2.31 ms, the main thread 5.58
+    against 4.25; our updates 4.37 against 3.19 ms a frame: `Hull.FixedUpdate` 1.31 against 0.72 (her hull's faces in
+    the water), `Boat.FixedUpdate` 0.49, `Boat.LateUpdate` 0.34 against 0.10; `ShipLook.LateUpdate` under 0.05.
+  - Her triangles and draw calls: 46,116 triangles in 11 meshes (8 looks, 3 furled sails' sets).
+- Not in it, and for the user: the sea shows inside her lower deck (B265); the rope ladders are not climbed (the
+  crow's nest is reached by being stood there); her hull is the kit's sealed look, a mid red-brown, not dark: the
+  user asked for a dark planked hull (a darker look is a line in `ShipParts`, the curator's or the user's call).
+- Layers: near, shared (the scene's builder, a new MonoBehaviour); the batch's below.
+
+## T71 The blank-block rule does not fail a night storm's smooth glow (2026-11-23, Done for the night; the day storm named)
+- Did: the sky over a run is read as the median of nine columns, not five (`BLOCK_ACROSS` 4): a star or a small cloud
+  1.5 degrees over a night storm's glow is a point, not an edge. No limit changed.
+- Proved: on the nightly's take of 09:47 (bfbc09d), `hz-0000-storm` 0.207 to 0.105 and `hz-2000-storm` 0.213 to
+  0.116 (limit 0.2); the clean `hz-0000-fair` 0.031 to 0.029; `horizon-rules.test.mjs`: every tampered fault still
+  fails its rule (T66's painted block on the glow, K, among them), the audit's 74 clean pictures as before, the three
+  storm pictures fixtures (`guards/fixtures/horizon/t71-*`, the rules' own 640-wide pictures).
+- Not mended: `hz-1600-storm` 0.272, alone or in the set: its run is the afternoon haze clipped white (250 to 254 of
+  255 for 3 degrees over the line), which the rule never excuses (T66); its fixture asserts it still fails. For the
+  curator: the two night lines can come off `horizon-known.txt`; `hz-1600-storm` is a look (overexposed haze), not the
+  rule.
+- Layers: the tools' tests.
+
+## The PC's batch A: T69, the ship (B260, B268, B273, B269, B270, B259, B277, B278, B280, B281), B282, B261, T71 (2026-11-23)
+- Stacked on the tip of 11:50 (21449493, then the Mac's batch 10 docs), each task its own commit; the ship's two
+  merges; the boarding mend (0c67584c).
+- The regression test (layers near and shared; `layers.mjs` also names `PaceRecord.cs`, the Mac's, in no row of
+  `layers.txt`), 11:57 to 12:31 and the reruns to 12:40 (the nightly's slow set held the lock to 12:13): lint no
+  errors; compiled; the Editor's tests 29 classes passed; the tools' tests 179 of 180 (`tour.test.mjs`'s B38, T70's
+  flake); `dotnet test core` 572 of 573 (`StormSwellTests.ItCostsLittle` 7.29 ms against 3 under the slow set's three
+  rounds of frame rate; alone 1.08 ms, passes: a timing test under load, named); the quick scripted run c42270d57a05
+  to the bit; `body` 0 m, `hands` 0.063 m; the golden views 24 of 24 within the limits against the nightly's take of
+  the tip of 09:47 (`docs/golden/` has no approved pictures: every view NOT APPROVED against it); two players plain
+  agree (boats 0.44 m, headings 4.7, players 0.41; pennants 4.2 degrees); two players with the ship agree (boats 0.40 m,
+  headings 2.3, players 0.76) but **its pennant check failed once: 28.4 degrees** of 1080 moments (68.3 in the run
+  before the boarding mend), the mean 0.3; the worst moments by the nearest report are the Log raft's left empty at
+  the start (10.1 at 7.4 s); not found further, not the plain run's (4.2), named for the curator.
+- Statuses: B260, B268, B259, B269, B270, B273, B277, B278, B280, B281, B282, T71 done; B261 left doing (the frame
+  rate); T69 done after the slow set's run (below).
+- Found on the way:
+  - **The kit's post draws its wet sleeve scaled twice** (`BuildingKit.Post`: the sleeve is a child of the scaled
+    post): every dock post has a thin dark pole standing far over it (`pictures/B261/ship-from-dock.jpg`, the post
+    in front), and the ship's 22 m pile drew one 225 m tall; the pile is a kit beam now. A land task.
+  - The ship sails 2.2 knots across the wind under two sails in the two-player test (B283's in hand).
+  - The nightly's 09:47 run: its frame rate failed with every view down (this clone's checks and builds beside it).
