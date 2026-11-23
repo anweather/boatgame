@@ -9799,3 +9799,89 @@ entry is in `docs/backlog/README.md`.
   deck by `Sailor` and `NetSailor` (`RobotBody.DeckFloor`). Then: lint no errors, the tools' tests 171 passed,
   compile, the body guard passed (0 m; the oars seated clear by 0.030 m), build and two players (`net.mjs 30`: the
   raft at most 0.70 m apart, agree).
+
+## R09 The weather here and now as one plain value in the core (2026-11-23, Done)
+- Did: `WeatherHereNow` (`core/World/WeatherHereNow.cs`), one plain value of the weather where the eye is now, and
+  `WeatherHereNow.Of(Asked)`, which makes it from the core's own sums as `Sky.Apply`, `Feel` and `Gust` do (the
+  systems gathered or held, `WeatherCells.At` and `Wind`, `LandAndSeaBreeze`, `WeatherHere.Felt` and `Breeze`, `Fog`,
+  `Air.Of`, `Sky.SunDirection`, `Murk`, `FogDimmed`); what only the engine works out (the sky's light marched
+  through the air, the cloud's shadow read back from the GPU, lightning's flash) comes in through `Asked` and is
+  carried on unchanged. `Line()` writes it in the bench's words. Glossary: weather here and now.
+- Where it lives (a choice for the user): in `core/World/`, not beside `Sky.cs`, because R09 was to change no Unity
+  file and be merged without an Editor. R04 moves it to `Scripts/Sea/` (a `git mv`, a `.meta`, its row in
+  `World.csproj`, sky in `tools/modules.txt`) and has `Sky` make it. It copies five small sums that live in
+  Unity-only files today (`Sky.Veiled`, the night's fade, `GustComing`, `Gust`'s squall with `GustRuns` 14 and
+  `GustWide` 70, and `SkyFog`'s fog share, look and seen); R04 points those at the core's copy so there is one.
+- Proved: `dotnet test core` (536 of 537 passed; the one failure `ForestTreeTests.CheapOnTheWorkerThread`, the
+  stopwatch test known to fail on a busy PC). `WeatherHereNowTests` (5 tests): six of the bench's views made in the
+  core as `FrameMeter.Set` sets them (fair-sea, deck, storm-far, storm-near, the-storm, fog-sea) give the bench's kept
+  weather lines to the character (the PC's runs of 2026-11-22 behind `tools/bench-lines.txt`,
+  `unity/Builds/lines-1.weather.txt`, the three runs alike); at five places and four times of seed 1 the sea it gives
+  is `Feel`'s sum bit for bit, and the cloud, the wind, the fog bank and the weather at another place are
+  `WeatherCells`' and `Fog`'s own; the first breeze and its gust at eight moments are `Gust`'s sums; the light and the
+  air move the right way (under a storm the sun below 5%, by night the night 1, in fog less sun through it).
+- The table: every thing `Sky.cs` hands another module today, to whom, and the field that replaces it. Counted:
+  19 writes into other modules' things, 22 shader globals read by other modules' shaders, 1 read the other way
+  (`_RainFall`, made from the sea's wind), 17 members other modules read off `Sky.Instance`: 59 in all, each below.
+  Besides those, 30 of the 53 shader names in `Sky.cs` are read only by the sky's own shaders (`Sky.shader`,
+  `CloudPass.shader`, `SkyCommon.hlsl`, `StarField.hlsl`) and stay its own, and `_SeaFlash` is read (Lightning's).
+  Found by reading `Sky.cs`, a grep for every reader of `Sky.Instance`, and for the globals a script that looks
+  for each name in every shader and C# file and through their includes (modules by `tools/modules.txt`).
+
+  | # | What Sky hands out | Where in Sky.cs | To whom (module: file) | The field that replaces it |
+  |---|---|---|---|---|
+  | 1 | the sea's weather: the wind felt, its way, gusts, still, the sea below, the far swell | `Feel`: `sea.weather =` | sea: `Sea` (and through it the boats, the sounds, foam) | `sea` (`own` before the first breeze) |
+  | 2 | the sea below the wind zeroed when the wind is set by hand | `Feel`: `sea.weather = byHand` | sea: `Sea` | `sea` (`drivesSea` false: the sea as given, `seaBelow` 0) |
+  | 3 | the wind, gusts, still and sea below each frame of the first trip's gust | `Gust`: `sea.weather = w` | sea: `Sea` | `sea` (made every frame) |
+  | 4 | the waves' memory of the wind | `Apply`: `sea.past = Past` | sea: `Sea` | no field: a function; the sea calls `WeatherHere.Past` with `seed`, `at`, `firstBreeze` and the sky's drift, force and hold (R04 adds those three or hands the sea the function) |
+  | 5 | whether the hour stands still (set by hand) | `Apply`: `Colony.hourStandsStill` | life: `Colony` | `hourByHand` |
+  | 6 | the sun's turn | `Apply`: `sun.transform.rotation` | every lit thing, through the scene's one sun light | `light.sunWay` (by night the moon's: `light.sky.moonWay`) |
+  | 7 | the sun's colour through the air, warmed low, under the cloud's shadow | `Apply`: `sun.color` | every lit thing | `light.sky.sunLight`, `light.warmth`, `light.throughCloud` |
+  | 8 | the sun's strength under the cloud (put on the light by `SkyFog`) | `Feel`: `sunFelt` | every lit thing | `light.underCloud` (times `light.throughFog`) |
+  | 9 | the skybox | `OnEnable`: `RenderSettings.skybox` | Unity's settings (the builder writes it too) | none: the sky's drawing |
+  | 10 | the air's writer | `OnEnable`: `AddComponent<AirInPlay>` | far: `AirInPlay` | none: a component (the scene's parts, R02) |
+  | 11 | realtime reflection probes on | `MakeProbe`, `ProbesOn`: `QualitySettings` | Unity's settings | none: drawing |
+  | 12 | the sky's picture in the water | `Update`: `probe.RenderProbe` | sea: the water's reflection | none: drawing |
+  | 13 | the ambient light from the sky's picture | `Update`: `ambient.From` (`RenderSettings.ambientProbe`) | every lit thing | `light.sky.ambientTop`, `ambientBottom` (the picture stays the sky's) |
+  | 14 | the Editor's environment light | `EnvironmentAsPlayed`: `DynamicGI.UpdateEnvironment` | every lit thing, out of play | none: drawing |
+  | 15 | the far haze lit by the sun at the eye's height | `FarHazeLit`: `Far.Lit` | far: `FarHaze` | `light.sunWay` (the eye's height is the far field's own) |
+  | 16 | the cloud deck along each far way | `FarHazeLit`: `Far.Decked(DeckAt)` | far: `FarHaze` | `WeatherAt(xz)` |
+  | 17 | the far haze's sky: sun, its colour, exposure, eye, night glow, night, horizon, grey, gloom, wet, murk, fog depth | `FarHazeNow`: `Far.Fill` | far: `FarHaze` | `light.sunWay`, `light.sky.sunLight`, `.exposure`, `.adapt`, `.nightGlow`, `.horizon`, `light.night`, `fog.grey`, `cloudLook.gloom`, `sky.Dark` and `sky.rainSheet` (wet), `cloudLook.murk`, `fog.depth` |
+  | 18 | the air here, hazed by the far haze's mean | `FarHazeNow`: `AirHere =` | far: `AirInPlay`; land: `Village` | `air` (the far field hazes it, R04) |
+  | 19 | the clock run | `Apply`: `GameClock.Run()` | world: `GameClock` | none: the clock's one owner (R13) |
+  | 20 | how far into the night | `_Night` | sea: `Sea.shader` | `light.night` |
+  | 21-27 | the stars' sphere: its turn, the pole star, the three pointers | `_StarTurnX`, `_StarTurnY`, `_StarTurnZ`, `_PoleStar`, `_StarPointer0` to `2` | sea: `Sea.shader` (through `StarField.hlsl`) | none: the night sky's drawing, the sky's face to the water |
+  | 28-30 | the regional weather's maps and their square | `_CloudRegion`, `_CloudRegion2`, `_CloudRegionRect` | sea: `Sea.shader` | none: maps, the sky's face; the weather at a place is `WeatherAt(xz)` |
+  | 31 | the clouds' base | `_CloudBase` | sea: `Sea.shader` | none: a setting, not the weather now |
+  | 32 | the cirrus's cover shown | `_CirrusCover` | editor: `SkyMaterialKept` | `cloudLook.cirrus` |
+  | 33-34 | the first trip's gust as dark water: where, how far it has run, how plain; its way, width and run | `Gust`: `_SeaSquall`, `_SeaSquallWay` | sea: `Sea.shader`; shapes: `GrassWind.hlsl`; land: `Land.shader` | `squall.at`, `squall.way` |
+  | 35-36 | the sea breeze off the four nearest islands | `BreezeWater`: `_SeaBreeze4`, `_SeaBreezeWay4` | sea: `Sea.shader` | none here: the sea's setter works them from the islands' plan with `ownWind`, `sky.storm` and `hour` |
+  | 37-39 | the clouds' shadows: the picture, its square, the cloud over the view | `CloudShadows`: `_CloudShadowTex`, `_CloudShadowRect`, `_CloudShadowHere` | sea, land, life (`Reef`), shapes (grass, trees), far (`FarIsland`), through `CloudShadow.hlsl` | the picture and square: none (a GPU picture, the sky's face); the cloud over the view: `light.throughCloud` |
+  | 40-41 | the storms' map and its square | `Region`: `_SeaStorms`, `_SeaStormsRect` | sea: `SeaWaves.hlsl` (sea, wake, wet sand), `WetSand.cs` | none: a map; the storm here is `stormOverhead` |
+  | 42 | the rain's fall (Sky reads the sea's wind at the eye and `Spray.RainFall`) | `Apply`: `_RainFall` | read the other way: the sky from the sea (`Sea.WindAt`, `Sea.weather`, `Spray`) | `sea.windToward`, `sea.windStrength` (the gust patches at the eye stay the sea's) |
+  | 43 | the weather here | `Here` | net: `NetSession`; measure: `BenchViews`; sea: `CalmWater`, `Spray`; sound: `SeaSound` | `sky` (rain: `rain`) |
+  | 44 | the sea's weather as played | `WeatherAsPlayed` | sea: `Sea` | `sea` |
+  | 45-46 | the storm at a place, and whether the map is made | `StormAt`, `HasStorms` | sea: `Sea` (rough water); sound: `WorldSound` | none: the storm map; here `stormOverhead` |
+  | 47 | the weather at a place | `WeatherAt` | land: `LooseThings`; life: `Birds` | `WeatherAt(xz)` |
+  | 48 | the systems gathered | `Systems` | sea: `CalmWater`; measure: `BenchViews` | `systems` (the nearest storm: `nearestStorm`) |
+  | 49 | the calm here | `CalmHere` | net: `NetSession`; sea: `CalmWater` | `calm` |
+  | 50 | the land or sea breeze here | `BreezeHere` | sea: `CalmWater` | `breeze` |
+  | 51-52 | the fog here and how far you see | `FogHere`, `SeeHere` | net: `NetSession` | `fog.bank.fog`, `fog.see` |
+  | 53-54 | the first trip's gust coming, and its warning | `GustComing`, `GustWarning` | player: `Hurrying`; sound: `SeaSound` | `gustComing`, `gustWarning` |
+  | 55 | the sun through the cloud at the view | `SunThroughHere` | sea: `Underwater` | `light.throughCloud` |
+  | 56 | the weather in words for the readout | `Summary` | menu: `HelmHud` | `WeatherHere.Summary(sky, at, systems, forced)` |
+  | 57 | the hour | `hour` | land, life, net, menu, player, measure | `hour` |
+  | 58 | the seed | `seed` | land, net, menu, measure, sea | `seed` |
+  | 59 | the scene's sun light itself | `sun` | sea: `Underwater` | `light.sunWay` |
+
+  In `Sky`'s other files (not counted above): `SkyFog`'s `FogLook`, `FogSeen`, `GlowThrough`, `ShapeThrough` (land:
+  `Village`; measure: `BenchViews`) are `fog.look`, `fog.seen`, `fog.added`; its `AirHere` is `air`; the sun's
+  strength it sets is `light.underCloud` times `light.throughFog`; `SkyForestCap`'s `Cap` (far: `ForestBeacon`) is
+  `ForestCap.Of(forest, WeatherAt(top), the wind at top)`, for the far field to make. What others write into the sky
+  (`driveSea`, `force`, `held`, `heldFog`, the first breeze and the gust, `SetHour`, `ShiftHour`) is `Asked`'s.
+- Layers: the core (`dotnet test core`, its plain set), lint, the tools' tests. No game file changed: no compile, no
+  scripted run, no drawing layer. The long core set not run (nothing it covers changed).
+- Not proved: the light's own sums (the horizon's colour, the ambient, the moon) are carried, not made, in the core:
+  `Sky.Air` marches them now and then and `NightSky` places the moon; whether R04 moves them too is its choice. The
+  fog's and the cloud's look here are what they head for; `Sky` eases toward them, which stays the drawing's.
+- For the user: the value sits in the core's own folder until R04 moves it into the game (one move); fine?

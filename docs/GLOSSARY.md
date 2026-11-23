@@ -848,6 +848,13 @@ and the sailing word follows once in brackets.
   arrives and leaves, when the sun sets and rises. Nothing is rolled (D2), so
   every machine gets the same answer.
 
+**Weather here and now**
+: Everything the weather is where the eye is at one moment, as one plain value made once a frame (R09, D22,
+  `WeatherHereNow`, in the core): the wind felt and its gusts, the sea it raises, the first breeze and the first
+  trip's gust, the cloud's parts, rain, fog and how far you see, the storm overhead and the nearest, the light and the
+  air. The sea, the sound, the boats, life, the far field and the shaders read it (R04) instead of the sky pushing
+  each its share. Not the **weather ahead** (from now on), nor `WeatherHere` (the sums it is made with).
+
 **Weather cell**
 : A patch of weather tens of kilometres across that drifts with the wind,
   builds into towers, and then becomes a **storm** or fades (D10).
