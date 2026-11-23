@@ -32,3 +32,4 @@ d0-alt-250m-level block a pale band standing on the line from height: no cloud d
 d0-alt-500m-level block a pale band standing on the line from height: no cloud drawn at or under level (F24)
 hz-1000-storm block a pale clipped-white band standing on the line either side of the storm, under cloudless sky (F24 mends it; fails since the drift rule, T66)
 hz-1600-storm block a pale clipped-white band standing on the line either side of the storm, under cloudless sky (F24 mends it; fails since the drift rule, T66)
+d0-alt-500m-level flat the far sea smooth from 500 m at the low detail (F23); 8.33 on the Mac in two takes, 7.25 on the PC
