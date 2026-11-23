@@ -413,8 +413,10 @@ public class ShipPlanTests
         foreach (var p in ShipPlan.Weights) TestContext.Out?.WriteLine($"{p.name}: {p.mass:0} kg at {p.high:0.00} m");
     }
 
+    static readonly float[] B260Knots = { 9.4f, 8.8f, 7.6f };
+
     [Test, Category("Long")]
-    public void SheSailsAsB247sShipDid()
+    public void SheSailsWithinATenthOfB260sSpeedsBesideB247sShip()
     {
         var jobs = new List<System.Threading.Tasks.Task<QuickRun.ShipWay>>();
         foreach (var d in new[] { BoatDesign.Ship, QuickRun.ShipOf247 })
@@ -430,7 +432,7 @@ public class ShipPlanTests
         {
             TestContext.Out?.WriteLine(ways[c].line);
             TestContext.Out?.WriteLine(ways[n + c].line);
-            Assert.That(ways[c].knots / ways[n + c].knots, Is.InRange(0.85f, 1.15f), $"{ways[c].course}: within 15% of B247's ship");
+            Assert.That(ways[c].knots / B260Knots[c], Is.InRange(0.9f, 1.1f), $"{ways[c].course}: within a tenth of B260's");
             Assert.That(ways[c].heel, Is.LessThan(12f), $"{ways[c].course}: heeled");
             Assert.That(ways[c].water, Is.LessThan(0.02f), $"{ways[c].course}: no water shipped");
         }

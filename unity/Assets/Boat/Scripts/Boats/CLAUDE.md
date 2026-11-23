@@ -175,6 +175,16 @@ of parts (D9, `docs/adr/0009-boats-are-made-of-parts.md`).
   so; `ShipTurns`; `ShipInSwell`. The rudder's grip and her lateral plane's, from their own sums:
   `ShipSailsTests.Grip`. `node tools/sailing.mjs course` and `ship`; the kept tables in `docs/backlog/pictures/B269/`
   and `B270/`.
+- **The ship's oars (B273):** a design with `oarBlades` (the ship's: one at each of her 24 ports, `ShipPlan.OarBlades`,
+  an oar's outboard 3.8 m from its port, its blade's middle 0.25 m under still water) is rowed by its blades, not by
+  the crew's push: `Oars.ApplyBlades` sweeps every wet blade aft in the drive (half of each 2.2 s stroke) as fast as the
+  players' power allows (`placePower` 8 kW a player at a rowing place, the sweep found by bisection so the blades'
+  drag times their sweep is that power), each blade's drag a plate's (1.2, 0.2 m2, as much of it as is under the sea)
+  at its own place, so one side backing turns her. Every hand rowing is a player at a rowing place working every oar
+  (`Oars.pullers`); the helm's steer no longer rows a bladed boat unless she is rowed. `Oars.Catches` and `Dips` count
+  the blades in the water at mid-stroke. Every boat without blades is as it was. `node tools/sailing.mjs oars`
+  (`QuickRun.ShipRowedInACalm`, `ShipTurnedByOars`, `ShipStoppedByOars`, `ShipRowedIntoTheWind`, `ShipRowedUnderSail`,
+  `ShipRowedInASwell`); `core/Tests/ShipOarsTests.cs`; the kept table in `docs/backlog/pictures/B273/`.
 - **A raft of one's own (B182):** `OwnRafts` (the scene's "Own rafts", made by the builder) holds three spare
   rafts ("Own raft 1" to "3", `Boat.ownRaft`, stowed at the start). The debug panel's "a raft of my own"
   (`OwnRafts.Ask`) gives the player who presses it the one that is theirs (`OwnRaftBook`, by their sign-in id

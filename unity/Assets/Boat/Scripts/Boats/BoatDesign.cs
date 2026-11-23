@@ -59,6 +59,12 @@ public class BoatDesign
     public float strokeSpeed = 3.2f;
     [Tooltip("Seconds per stroke.")]
     public float strokePeriod = 1.6f;
+    [Tooltip("Oars pulled through the water by their blades (Oars.ApplyBlades): each blade's middle in the hull's frame at still water; none: the crew's push (rowers).")]
+    public Vector3[] oarBlades = new Vector3[0];
+    [Tooltip("Each blade's area (m^2) and height (m).")]
+    public float bladeArea = 0.2f, bladeHigh = 0.5f;
+    [Tooltip("The power one player at a rowing place puts through every oar in the drive (W).")]
+    public float placePower;
 
     [Header("Motor (the sailing test's own)")]
     [Tooltip("The motor's push at a standstill (N); 0 for none.")]

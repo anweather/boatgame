@@ -94,13 +94,24 @@ public sealed class BoatStep
             starboardHands += s.OarStarboard;
             if (s.Bailing) buckets++;
         }
-        float perSide = Mathf.Max(1f, design.rowers * 0.5f);
+        float perSide = Mathf.Max(1f, design.rowers * 0.5f), helm = steer;
+        bool blades = Oars.Bladed;
+        if (blades)
+        {
+            int pullers = 0;
+            foreach (var s in Crew)
+                if (Mathf.Abs(s.OarPort) + Mathf.Abs(s.OarStarboard) > 0.01f) pullers++;
+            bool rowing = Mathf.Abs(row) > 0.01f;
+            Oars.pullers = Mathf.Max(pullers, rowing ? 1 : 0);
+            perSide = Mathf.Max(1, pullers);
+            if (!rowing) steer = 0f;
+        }
 
         if (held) Rudder.Turn(tiller, dt);
-        Rudder.angle = Mathf.MoveTowards(Rudder.angle, Mathf.Clamp(Rudder.set + steer * Rudder.Most, -Rudder.Most, Rudder.Most), 90f * dt);
+        Rudder.angle = Mathf.MoveTowards(Rudder.angle, Mathf.Clamp(Rudder.set + helm * Rudder.Most, -Rudder.Most, Rudder.Most), 90f * dt);
         Oars.port = Mathf.Clamp(row + steer * 0.6f + portHands / perSide, -1f, 1f);
         Oars.starboard = Mathf.Clamp(row - steer * 0.6f + starboardHands / perSide, -1f, 1f);
-        if (Mathf.Abs(row) < 0.01f && Mathf.Abs(steer) > 0.01f && body.Velocity.magnitude < 0.6f)
+        if (!blades && Mathf.Abs(row) < 0.01f && Mathf.Abs(steer) > 0.01f && body.Velocity.magnitude < 0.6f)
         {
             Oars.port = steer * 0.7f;
             Oars.starboard = -steer * 0.7f;
@@ -108,7 +119,8 @@ public sealed class BoatStep
 
         Bilge.bailers = bailing + buckets;
         Bilge.Step(body, hull, dt);
-        Oars.Apply(body, WaterlineOf(design), dt, depthAt);
+        if (blades) Oars.ApplyBlades(body, dt, seaHeightAt, hull.WaterVelocity);
+        else Oars.Apply(body, WaterlineOf(design), dt, depthAt);
         Rudder.Apply(body, hull.WaterVelocity);
         if (design.fins != null)
             foreach (var f in design.fins) f.Apply(body, hull.WaterVelocity);
