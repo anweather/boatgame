@@ -54,13 +54,13 @@ if (args.Length > 0 && args[0] == "leg")
     Console.WriteLine(QuickRun.Cross(legSeed, legOut, legCraft, legWorld).line);
     return 0;
 }
-var known = new[] { "trip", "calm", "swell", "way", "cross", "roll", "ship", "course", "oars", "weather", "limit", "today", "lean", "warns", "seas", "old", "reach" };
-var asked = args.Length == 0 ? known.Where(k => k != "cross" && k != "roll" && k != "ship" && k != "course" && k != "oars" && k != "weather" && k != "limit" && k != "today" && k != "lean" && k != "warns" && k != "seas" && k != "old" && k != "reach").ToArray() : args;
+var known = new[] { "trip", "calm", "swell", "way", "cross", "roll", "ship", "course", "oars", "weather", "limit", "today", "lean", "warns", "seas", "old", "reach", "cone", "table" };
+var asked = args.Length == 0 ? known.Where(k => k != "cross" && k != "roll" && k != "ship" && k != "course" && k != "oars" && k != "weather" && k != "limit" && k != "today" && k != "lean" && k != "warns" && k != "seas" && k != "old" && k != "reach" && k != "cone" && k != "table").ToArray() : args;
 QuickRun.OldWater = args.Contains("old");
 foreach (var a in asked)
     if (!known.Contains(a))
     {
-        Console.Error.WriteLine($"unknown scene {a}: trip, calm, swell, way, cross, roll, ship, course, oars, weather, limit, lean, warns, seas or reach (today: weather as before B280; old: seas with the water as before B284)");
+        Console.Error.WriteLine($"unknown scene {a}: trip, calm, swell, way, cross, roll, ship, course, oars, weather, limit, lean, warns, seas, reach, cone or table (today: weather as before B280; old: seas with the water as before B284)");
         return 2;
     }
 var jobs = new List<Func<string>>();
@@ -280,6 +280,17 @@ foreach (var a in asked)
                         jobs.Add(() => QuickRun.Lies(bb, ss, oo).line);
                     }
             break;
+        case "cone":
+            foreach (int b in new[] { 2, 3 })
+                for (int sea = 1; sea < QuickRun.Seas.Length; sea++)
+                    foreach (bool head in new[] { true, false })
+                        foreach (bool cone in new[] { false, true })
+                        {
+                            int bb = b, ss = sea;
+                            bool cc = cone, hh = head;
+                            jobs.Add(() => QuickRun.Streams(bb, ss, cc, hh).line);
+                        }
+            break;
         case "reach":
             for (int b = 0; b < QuickRun.SeaBoats.Length; b++)
                 foreach (float off in QuickRun.ReachOffs)
@@ -297,6 +308,20 @@ foreach (var a in asked)
             }
             break;
     }
+if (asked.Contains("table"))
+{
+    var cellJobs = new List<Task<QuickRun.Cell>>();
+    for (int b = 0; b < QuickRun.SeaBoats.Length; b++)
+        for (int sea = 0; sea < QuickRun.Seas.Length; sea++)
+            foreach (bool head in new[] { false, true })
+            {
+                int bb = b, ss = sea;
+                bool hh = head;
+                cellJobs.Add(Task.Factory.StartNew(() => QuickRun.InTheSea(bb, ss, hh), TaskCreationOptions.LongRunning));
+            }
+    Console.WriteLine("B288 which boat lives in which sea: three minutes lying, the sails down, the crew bailing, the ports shut; lived, filled or over and when (s from laid), the largest roll (degrees), the most water in her (of what she holds)");
+    Console.WriteLine(QuickRun.Table(cellJobs.Select(t => t.Result).ToList()));
+}
 var running = jobs.Select(j => Task.Factory.StartNew(j, TaskCreationOptions.LongRunning)).ToArray();
 foreach (var t in running) Console.WriteLine(t.Result);
 return 0;

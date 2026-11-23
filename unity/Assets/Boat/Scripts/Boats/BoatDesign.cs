@@ -90,6 +90,10 @@ public class BoatDesign
     [Header("Steering")]
     [Tooltip("The rudder or steering oar's area under water (m^2).")]
     public float rudderArea = 0.12f;
+    [Tooltip("The sea anchor's cone (m^2): bent on the anchor's line for deep water (B287); 0 for none.")]
+    public float seaAnchorArea;
+    [Tooltip("What the wind finds of her above the water with the sails down, hull and rigging (m^2, drag coefficient 1; B287): it drives her downwind on bare poles. A set sail's own push was tuned with it in, so it counts only as far as her sails are down.")]
+    public float windage;
     [Tooltip("The strips of the hull's lateral plane felt as a low wing (Fin): her underwater side and keel; none on a boat whose faces alone hold her.")]
     public Fin[] fins = new Fin[0];
 
@@ -136,7 +140,7 @@ public class BoatDesign
         // the oars a little slower than that in a fair wind.
         slips = 0.1f,
         rowers = 2, pushPerRower = 150f, strokeSpeed = 2.6f, strokePeriod = 2.2f,
-        rudderArea = 0.25f,
+        rudderArea = 0.25f, windage = 1.5f,
         sailArea = 12f, sailHeight = 1.9f, mastForward = 0.3f, squareSail = true,
     });
 
@@ -150,7 +154,7 @@ public class BoatDesign
         // The crew sit low in the bottom: the centre of mass is low, and it still heels hard under sail.
         mass = 260f, centreOfMassHeight = 0.12f,
         rowers = 2, pushPerRower = 130f, strokeSpeed = 3.4f, strokePeriod = 1.3f,
-        rudderArea = 0.08f,
+        rudderArea = 0.08f, seaAnchorArea = 0.5f, windage = 0.8f,
         sailArea = 2.0f, sailHeight = 1.2f, mastForward = 0.9f, squareSail = false,
     });
 
@@ -190,7 +194,7 @@ public class BoatDesign
         sectionSquareness = 2.4f, endSharpness = 1.4f, sheer = 0.5f, keelDepth = 0.4f, keelLength = 0.8f,
         mass = 6500f, centreOfMassHeight = 0.42f,
         rowers = 12, pushPerRower = 140f, strokeSpeed = 3.6f, strokePeriod = 2.0f,
-        rudderArea = 0.6f,
+        rudderArea = 0.6f, seaAnchorArea = 1.5f, windage = 10f,
         sailArea = 45f, sailHeight = 4.5f, mastForward = 0.5f, squareSail = true,
     });
 

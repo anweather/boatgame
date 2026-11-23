@@ -121,6 +121,126 @@ public static partial class QuickRun
             r.overAt >= 0f ? string.Format(Inv, "OVER at {0:0} s", r.overAt) : r.filledAt >= 0f ? string.Format(Inv, "FILLED at {0:0} s", r.filledAt) : "lived", r.shipped, r.broke, r.ported);
         return r;
     }
+    public const float StreamSettle = 60f;
+
+    public sealed class Streamed
+    {
+        public string boat, line;
+        public float offTheSea, mostOffTheSea, drift, shipped, rollMost, pull, water, filledAt = -1f, overAt = -1f;
+        public bool cone, stoneHeld;
+        public bool Lived;
+    }
+
+    public static Streamed Streams(int boat, int sea, bool cone, bool laidHeadToSea = true, float seconds = LieSeconds)
+    {
+        var (seaName, wind) = Seas[sea];
+        var w = HeavyWeather(wind, 0f);
+        var headToSea = new Vector3(0f, 0f, -1f);
+        var b = SeaBoat(boat, SeaOf(w), Yaw(laidHeadToSea ? headToSea : Quaternion.Euler(0f, 90f, 0f) * headToSea));
+        b.time = TourClock;
+        b.wind = w.Wind;
+        b.step.SetAll(0f);
+        b.design.portsShutThemselves = false;
+        b.step.PortsShut = true;
+        b.step.ConeOnLine = cone;
+        if (cone) b.step.SeaAnchor.Restore(b.body.TransformPoint(b.step.SeaAnchor.cleat) + (laidHeadToSea ? b.body.Forward * b.step.SeaAnchor.line : Vector3.zero), b.step.SeaAnchor.line);
+        else b.step.Anchor.Restore(b.body.TransformPoint(b.step.Anchor.cleat), b.step.Anchor.line, false);
+        var r = new Streamed { boat = SeaBoats[boat], cone = cone };
+        int bailers = boat == 3 ? 2 : boat == 0 ? 0 : 1, n = 0;
+        double off = 0, pull = 0;
+        var from = Vector3.zero;
+        float filled = -1f, over = -1f;
+        for (int i = 0; i < Mathf.RoundToInt(seconds / Dt); i++)
+        {
+            b.bailing = b.step.Bilge.Fill > 0.01f ? bailers : 0;
+            b.Tick(Dt);
+            float t = (i + 1) * Dt;
+            r.shipped = Mathf.Max(r.shipped, b.step.Bilge.Water);
+            r.water = Mathf.Max(r.water, b.step.Bilge.Fill);
+            r.rollMost = Mathf.Max(r.rollMost, Mathf.Abs(Heeled(b.body)));
+            r.stoneHeld |= b.step.Anchor.Holding;
+            if (filled < 0f && b.step.Bilge.Swamped) filled = t;
+            if (over < 0f && b.body.Up.y < 0.17f) over = t;
+            if (t < StreamSettle) continue;
+            if (n == 0) from = b.body.position;
+            var fwd = Vector3.ProjectOnPlane(b.body.Forward, Vector3.up).normalized;
+            float a = Vector3.Angle(fwd, headToSea);
+            off += a;
+            r.mostOffTheSea = Mathf.Max(r.mostOffTheSea, a);
+            pull += b.step.SeaAnchor.Pull;
+            n++;
+        }
+        var moved = b.body.position - from;
+        moved.y = 0f;
+        r.offTheSea = (float)(off / n);
+        r.pull = (float)(pull / n);
+        r.drift = moved.magnitude / (n * Dt);
+        r.Lived = filled < 0f && over < 0f;
+        r.filledAt = filled;
+        r.overAt = over;
+        r.line = string.Format(Inv, "B287 {0} in {1} ({2:0.0} m significant), the sails down, {3}, laid {13} and let lie: from {4:0} s on {5:0} degrees off head to sea on average, {6:0} at most; drifting {7:0.00} m/s; the cone's pull {8:0.0} kN on average; rolled {9:0} at most; {10:0.00} m3 of water in her at most; {11}{12}",
+            r.boat, seaName, b.sea.waves.SignificantHeight, cone ? "the sea anchor streamed on " + b.step.SeaAnchor.line.ToString("0", Inv) + " m of line" : "the stone anchor let go on all its line in deep water", StreamSettle, r.offTheSea, r.mostOffTheSea, r.drift, r.pull / 1000f, r.rollMost, r.shipped,
+            over >= 0f ? string.Format(Inv, "OVER at {0:0} s", over) : filled >= 0f ? string.Format(Inv, "FILLED at {0:0} s", filled) : "lived", cone ? "" : r.stoneHeld ? "; the stone HELD" : "; the stone found no bottom", laidHeadToSea ? (cone ? "head to sea with the line streamed ahead" : "head to sea") : (cone ? "beam-on, the cone thrown over the bow" : "beam-on"));
+        return r;
+    }
+
+    public sealed class Cell
+    {
+        public string boat, sea, way, how, outcome;
+        public float when = -1f, rollMost, water, shipped;
+        public string Said => string.Format(Inv, "{0}{1}, rolled {2:0}, {3:P0} water", outcome, when >= 0f ? string.Format(Inv, " at {0:0} s", when) : "", rollMost, water);
+    }
+
+    public static bool HasCone(int boat) => boat == 1 || boat == 2 || boat == 3;
+
+    public static Cell InTheSea(int boat, int sea, bool headToSea)
+    {
+        var c = new Cell { boat = SeaBoats[boat], sea = Seas[sea].name, way = headToSea ? "head to sea" : "beam-on" };
+        if (headToSea && HasCone(boat))
+        {
+            var s = Streams(boat, sea, true);
+            c.how = "the sea anchor out";
+            c.outcome = s.overAt >= 0f ? "over" : s.filledAt >= 0f ? "filled" : "lived";
+            c.when = s.overAt >= 0f ? s.overAt : s.filledAt;
+            c.rollMost = s.rollMost;
+            c.water = s.water;
+            c.shipped = s.shipped;
+            return c;
+        }
+        var l = Lies(boat, sea, headToSea ? 0f : 90f, LieSeconds, true);
+        c.how = headToSea ? "held head to sea" : "held beam-on";
+        c.outcome = l.overAt >= 0f ? "over" : l.filledAt >= 0f ? "filled" : "lived";
+        c.when = l.overAt >= 0f ? l.overAt : l.filledAt;
+        c.rollMost = l.rollMost;
+        c.water = l.water;
+        c.shipped = l.shipped;
+        return c;
+    }
+
+    public static string Table(List<Cell> cells)
+    {
+        var sb = new System.Text.StringBuilder();
+        sb.Append("| Boat, lying | ");
+        foreach (var (name, _) in Seas) sb.Append(name).Append(" | ");
+        sb.AppendLine().Append("|---|");
+        foreach (var _ in Seas) sb.Append("---|");
+        sb.AppendLine();
+        for (int b = 0; b < SeaBoats.Length; b++)
+            foreach (bool head in new[] { false, true })
+            {
+                var row = cells.FindAll(x => x.boat == SeaBoats[b] && x.way == (head ? "head to sea" : "beam-on"));
+                if (row.Count == 0) continue;
+                sb.Append("| ").Append(SeaBoats[b]).Append(", ").Append(row[0].how).Append(" | ");
+                foreach (var (name, _) in Seas)
+                {
+                    var cell = row.Find(x => x.sea == name);
+                    sb.Append(cell != null ? cell.Said : "-").Append(" | ");
+                }
+                sb.AppendLine();
+            }
+        return sb.ToString().TrimEnd();
+    }
+
     public static string BreakingShare(int sea, int across = 60, float spacing = 3.7f)
     {
         var (seaName, wind) = Seas[sea];
