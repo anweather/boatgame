@@ -24,5 +24,5 @@
 | D20 | [The sea and the horizon are drawn from the world, not from the screen](adr/0020-the-sea-and-the-horizon-are-drawn-from-the-world.md) | Accepted |
 | D21 | [The ship is the boat the game is played from](adr/0021-the-ship-is-the-boat-the-game-is-played-from.md) | Accepted |
 | D22 | [Every system is a module that moves alone](adr/0022-every-system-is-a-module-that-moves-alone.md) | Accepted |
-| D23 | [Chance is rare, and seen when it happens](adr/0023-chance-is-rare-and-seen.md) | Proposed |
-| D24 | [There is combat: the hands and the hull fight](adr/0024-combat-the-hands-and-the-hull-fight.md) | Proposed |
+| D23 | [Chance is rare, and seen when it happens](adr/0023-chance-is-rare-and-seen.md) | Accepted |
+| D24 | [There is combat: the hands and the hull fight](adr/0024-combat-the-hands-and-the-hull-fight.md) | Accepted |

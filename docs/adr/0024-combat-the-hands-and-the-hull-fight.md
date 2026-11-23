@@ -1,6 +1,6 @@
 # D24. There is combat: the hands and the hull fight (2026-11-23)
 
-**Status:** Proposed (the user, 2026-11-23: "let's push our thoughts more, including revoking the no combat
+**Status:** Accepted (the user, 2026-11-23: "let's push our thoughts more, including revoking the no combat
 decision"). Replaces D5.
 
 - **Decision:** players can fight. Fighting is **physical**, like everything else the hands do, and mostly
@@ -30,7 +30,17 @@ decision"). Replaces D5.
     seized beam-on heels and ships water the way it does in a breaking sea.
 - **Why:** the ship is a pirate ship by the user's own words (D21), and the game wants stakes past the weather. A
   fight that is physical keeps it the same game: the same hands, the same water, the same boat.
-- **Open (for the user):** whether there are people to fight (raiders, another crew), or only creatures; whether
-  players can hurt each other (off by default); whether a boat can be sunk by a fight alone, or only left
-  sinking for the crew to save.
+- **Decided (the user, 2026-11-23):**
+  - **Who fights:** creatures, raiders and other players.
+  - **Raiders are territorial:** they hold certain islands or straits and attack only inside them; their flags,
+    smoke and patrols are the warning sign, so a crew that reads the chart can keep clear. (Where they live is the
+    world's.)
+  - **Players hurting players is off unless the host turns it on.**
+  - **A fight never sinks a boat on its own:** it holes the hull, cuts lines, tears sails, and leaves her taking
+    water. Bailing and patching can still save her; only the sea finishes a boat.
+  - **A badly hurt sailor is knocked down:** they fall and can't use their hands until a crewmate helps them up, or
+    they rest a while. Alone, they come to on the deck, or wash up ashore if they went overboard. No death.
+  - **The ship's mounted weapon is a bow harpoon gun** (a big crossbow on the bow, held like the wheel, firing a
+    harpoon on a line: it hunts big creatures and can pin or tow a raider). **Cannons are for later,** decided
+    after playing with the harpoon gun.
 - **Reopen if:** fighting starts to need its own buttons, its own screens or its own tuning ahead of the sea.

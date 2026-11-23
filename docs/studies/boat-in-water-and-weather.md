@@ -225,7 +225,7 @@ Size S. Needs 1 to 4 for the cells to mean what they say.
 | Great storm | All of the above at once; sails must come down | The storm's look (the world's) | 4, 5 |
 | Lightning | Strikes the tallest mast (chance, D23) | St Elmo's fire on the mastheads | D23 |
 
-## Order
+## Order (the user's choice, 2026-11-23)
 
 3 (rolling) first: it changes every boat's numbers and the others are tuned on
 it. Then 2 (the keel), then 1 (breakers), 4 (the sea anchor), and 5 (the table)

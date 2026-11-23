@@ -1,6 +1,6 @@
 # D23. Chance is rare, and seen when it happens (2026-11-23)
 
-**Status:** Proposed (the user, 2026-11-23: "some level of chance, but not like a dice roll chance ... pretty
+**Status:** Accepted (the user, 2026-11-23: "some level of chance, but not like a dice roll chance ... pretty
 visible and not super common so minimal chance and when there is a chance, it should be obvious that something is
 happening that's chance based"). Amends D2.
 
@@ -20,7 +20,7 @@ happening that's chance based"). Amends D2.
     a roll.
   - **The same for everyone.** The draw is a hash of the world's seed, the moment's place and the shared clock (the
     game's one seeded hash, `Seeded`), so every player sees the same outcome and a reload doesn't draw again.
-- **On the boat** (the world's own chance moments are the world's session's):
+- **On the boat,** all four chosen by the user (2026-11-23); the world's own chance moments are the world's session's:
 
   | Chance moment | Its sign while undecided | The odds | What can happen |
   |---|---|---|---|
