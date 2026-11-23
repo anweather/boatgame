@@ -9885,3 +9885,165 @@ entry is in `docs/backlog/README.md`.
   `Sky.Air` marches them now and then and `NightSky` places the moon; whether R04 moves them too is its choice. The
   fog's and the cloud's look here are what they head for; `Sky` eases toward them, which stays the drawing's.
 - For the user: the value sits in the core's own folder until R04 moves it into the game (one move); fine?
+
+## The Mac's batch 6: R05, R08, B145 done; B67 blocked (2026-11-23)
+
+- Taken on the curator's word: R05 and R08 are pc-lane rows, and `backlog.mjs take mac` would have taken B160, so the
+  four rows were set `doing` by id, `by mac` (09b2f13b), and pushed before any work.
+- The tip at the start: 09b2f13b, the baseline taken from it on this Mac: the full scripted run 5b12174e7f82 (the
+  kept answers to the bit), the quick run ab5bf6d60cc0, the golden views and the horizon set from the build, the
+  `body`, `hands`, `jump` and `walk` guards, the arrival bench. Each task its own commit, stacked; the new files' metas
+  in one commit at the head (Unity makes them at the first compile of the stack).
+- The batch's regression test on the stack of four (`layers.mjs`: near, middle, shared, and a new MonoBehaviour):
+  lint no errors, 187 old reaches, 0 new; compile with the scene rebuilt (the tree clean but the new metas); the
+  Editor's tests 26 classes, all passed; the tools' tests 165 passed; `dotnet test core` 536 of 537, the one failure
+  `CheapOnTheWorkerThread` (408 ms against 400, the known timing test, run beside the scripted run; not run again);
+  the quick run ab5bf6d60cc0 and the full run 5b12174e7f82, both the tip's to the bit, every line the same but the
+  slowest frames; the golden views 24 of 24 within their limits against the tip's take, 0 moved; the horizon set 116
+  of 116 pictures within the limits against the tip's take; build and two players (`net.mjs 30`): boats at most
+  0.61 m apart, agree. How long on the Mac: compile and tests 2.3 min, core 4.3 min, the quick run 11 min; with what
+  R05 and R08 asked besides (the full run 23 min, the horizon set 7.5 min, the four guards 6 min, the arrivals 3.5 min)
+  the whole set took 57 min.
+- B67 then measured itself (below) and was blocked, so its commit was taken out of the stack before the push: it
+  added only a tool mode and two helpers in the Editor's `SoundCheck`, nothing the others use; compiled again
+  without it.
+- Not run (after the merge, the nightly's): the core's long set, every guard.
+
+## R05 An island is raised in steps each land feature brings (2026-11-23, Done, the Mac)
+- Did: `Islands` runs `RaisingStep`s (`Scripts/Land/Raising/`, the land module, found by reflection) and names no
+  feature: the ground, the surf's bed, the palms, the forest, the flax, the rocks, the plants, the hill path, the
+  ground's look, the grass and the far shapes are each a step in its own file, with its `MakeOrder` (its work on the
+  other thread, into a `RaisedIsland`) and its `RaiseOrder` (its part of the raising, its `Later`, the meshes it makes
+  solid, its drawing each frame and its drop). The orders are the old code's, so every object, collider, texture and
+  draw is made in the order it was. What other modules ask of a feature (`IsRock`, `BedAt`, `RocksOf`,
+  `ForestTreeShader`) is a `partial class Islands` in that step's file, so no caller changed.
+- Proved: both scripted runs' hashes the tip's to the bit (5b12174e7f82, ab5bf6d60cc0); the golden views and the
+  horizon set within their limits against the tip's take; two players agree (0.61 m). The arrival bench's slowest
+  frame (2560x1440, the Editor open beside it both times): home 64.1 ms against the tip's 65.0, wreck 66.9 against
+  63.2 (+6%), forest 61.3 against 61.0: within 10%.
+- The lines in `Islands.cs` that name a feature (a grep for palm, flax, rock, path, forest, tree, trunk, grass,
+  plant, beach, inland, fallen, fern, surf, lagoon, reef, bed, shore, far shape, beacon, sand, shade, sway, frond,
+  leaf, tall): 202 of 840 before, 3 of 329 after. The three are the materials the scene's builder hands it (`grass`,
+  `palmTrunk, palmLeaf, palmFrond` and their tooltip): moving them needs `SailingTestBuilder.cs`, the PC's tonight,
+  and would reorder the scene's serialized fields. Not 0: for the curator.
+- Layers: the batch's (above), and the full run, the horizon set and the arrivals for this task's own proof.
+- Found on the way: the horizon rules (`guards/horizon-rules.mjs`) fail on this Mac's takes of the tip itself (black 2,
+  flat 11, haze 6 new views), the same on the stack's take; `block` read one known view (hz-1600-storm) as mended on
+  the stack's take and still failing on the tip's: the storm's take to take, not this task.
+- Module map: 0 lines off `tools/modules-known.txt` (Islands reached nothing outside the land's uses before or after).
+
+## R08 The player's moving, hands and view are parts that do not edit each other (2026-11-23, Done, the Mac)
+- Did: each way of being is a part in its own file that `Sailor.Update` hands the frame to (`SailorWays.cs`: a
+  `WayOfBeing` with its `Order`, `Takes` and `Places`, found by reflection): flying, diving, hanging on a boat's side,
+  on its own feet (handing on to walking or swimming by the water's depth, each with its own pose), aboard and at a
+  hold; resting in `SailorResting.cs`; the view apart from moving in `SailorView.cs` (kept out of the hulls, the head's
+  lean, first and third person). `SailorInWater.cs` became `SailorDiving.cs` and `SailorHanging.cs`. Code moved whole,
+  in its order; what reaches the network, the settings or the menu stayed in `Sailor.cs`, so the map gains no reach.
+  `HelmHud.cs` and `NetSession.cs` not touched.
+- Proved: both scripted runs' hashes the tip's to the bit; the golden views and the horizon set within their limits;
+  two players agree. The guards as on the tip, all passing: `body` 0.024 m (the tip 0.016; at most 0.030), `hands`
+  0.066 m (0.054; at most 0.080), `jump` 3.50 m (3.51), `walk` 0.950 (0.950). `body` and `hands` are Play mode in real
+  time and move from run to run; the scripted runs, which step the same each time, did not move at all.
+- The longest function in `Sailor.cs`: `PlaceEyesAndBody`, 153 lines, before; `Update`, 57, after (in every
+  `Sailor*.cs` the longest is now `SailorHands.Work`, 93, untouched). A new way of being touches one file: a nested
+  `WayOfBeing` in a new `Sailor<Way>.cs`.
+- Module map: 0 lines off `tools/modules-known.txt` (the reaches stayed in `Sailor.cs`).
+- Found on the way: `modules-known.txt` holds `RobotBody.cs type:Rest 13`; the tip's code has 14 (not this batch's;
+  the lint counts lines, so it does not fail).
+
+## B145 Two players far apart, one in a great storm (2026-11-23, Done, the Mac)
+- Did: `Net/NetFarTest` (`net.mjs <folder> 200 local far`, and `farswap` the other way round; it adds itself from its
+  own file, `RuntimeInitializeOnLoadMethod`, so `NetSession.cs` is untouched): the host moves the shared clock to a
+  great storm of seed 1 25 km south of home (0, -24700; overhead from 37252 s of the world's clock, size 0.81, by day:
+  `weather.mjs storms 25km@180 --days 60 --list --core`), 90 s into it, and lays the raft there; the stormy player holds
+  the tiller aboard, the other stands on the village's dock. Each machine logs every 5 s for 2 minutes; `tools/
+  far-storm.mjs <folder>` sets the two side by side. Nothing changed in play.
+- The host at the village, the joiner's raft in the storm (`far`):
+```
+world s | raft height host joiner | tilt host joiner | Hs at the raft host joiner | Hs at the eye host joiner | storm host joiner | apart m
+  37350 |   -1.08   -1.03 |     5.3     7.7 |    3.22    4.53 |    1.61    4.54 |    0.81    0.81 |    0.22
+  37355 |    1.59    1.70 |     6.2     3.6 |    3.23    4.65 |    1.62    4.65 |    0.82    0.82 |    0.14
+  37360 |   -0.43   -0.56 |     6.1     6.1 |    3.25    4.88 |    1.62    4.88 |    0.82    0.82 |    0.19
+  37365 |   -0.47   -0.36 |     2.7     3.2 |    3.26    5.04 |    1.63    5.03 |    0.82    0.82 |    0.16
+  37370 |    1.56    1.42 |     8.5     7.9 |    3.27    5.09 |    1.63    5.09 |    0.82    0.82 |    0.18
+  37375 |   -0.97   -0.93 |     1.9     2.0 |    3.28    5.09 |    1.64    5.09 |    0.82    0.82 |    0.13
+  37380 |    1.09    1.13 |     3.8     1.0 |    3.29    5.08 |    1.64    5.09 |    0.82    0.82 |    0.15
+  37385 |   -0.13   -0.19 |     3.4     3.0 |    3.30    5.09 |    1.65    5.09 |    0.82    0.82 |    0.17
+  37390 |    0.34    0.40 |     2.0     1.9 |    3.31    5.10 |    1.65    5.10 |    0.82    0.82 |    0.07
+  37395 |   -0.14   -0.21 |     2.1     1.7 |    3.32    5.14 |    1.66    5.14 |    0.82    0.82 |    0.10
+  37400 |   -0.05    0.01 |     6.4     1.0 |    3.34    5.20 |    1.67    5.20 |    0.82    0.82 |    0.08
+  37405 |    1.06    0.93 |     4.0     4.5 |    3.36    5.31 |    1.68    5.31 |    0.83    0.83 |    0.17
+  37410 |   -0.94   -0.92 |     2.3     1.2 |    3.38    5.53 |    1.69    5.53 |    0.83    0.83 |    0.10
+  37415 |    1.32    1.29 |     1.7     1.0 |    3.40    5.67 |    1.70    5.68 |    0.82    0.82 |    0.24
+  37420 |   -0.31   -0.34 |     4.7     4.2 |    3.43    5.75 |    1.71    5.75 |    0.82    0.82 |    0.04
+  37425 |    0.37    0.49 |     6.2     5.9 |    3.45    5.75 |    1.73    5.75 |    0.82    0.82 |    0.19
+  37430 |   -0.69   -0.77 |     2.9     2.5 |    3.48    5.75 |    1.74    5.75 |    0.82    0.82 |    0.13
+  37435 |    0.86    0.93 |     5.7     7.0 |    3.52    5.74 |    1.76    5.74 |    0.82    0.82 |    0.16
+  37440 |    0.17    0.14 |     0.1     0.7 |    3.55    5.74 |    1.77    5.74 |    0.82    0.82 |    0.14
+  37445 |   -0.74   -0.71 |     2.1     2.1 |    3.58    5.74 |    1.79    5.74 |    0.82    0.82 |    0.04
+  37450 |    1.85    1.76 |     4.2     2.5 |    3.62    5.74 |    1.81    5.74 |    0.82    0.82 |    0.30
+  37455 |   -0.83   -0.81 |     0.9     0.7 |    3.65    5.74 |    1.82    5.74 |    0.82    0.82 |    0.06
+  37460 |    0.73    0.80 |    10.0     6.3 |    3.68    5.75 |    1.84    5.75 |    0.82    0.82 |    0.16
+23 moments on both; the raft at most 0.30 m apart; the host's eye at 159,325, the joiner's at 2,-24706; aboard host 0, joiner 1
+```
+- The host aboard in the storm, the joiner at the village (`farswap`):
+```
+world s | raft height host joiner | tilt host joiner | Hs at the raft host joiner | Hs at the eye host joiner | storm host joiner | apart m
+  37350 |   -0.12    0.08 |     4.7     6.3 |    4.54    3.22 |    4.54    1.61 |    0.81    0.81 |    0.22
+  37355 |   -0.53   -0.58 |     2.3     2.2 |    4.65    3.23 |    4.65    1.62 |    0.81    0.81 |    0.10
+  37360 |   -1.38   -1.31 |     2.7     0.9 |    4.88    3.25 |    4.88    1.62 |    0.82    0.82 |    0.14
+  37365 |    1.61    1.38 |    11.7    14.0 |    5.02    3.26 |    5.02    1.63 |    0.82    0.82 |    0.35
+  37370 |   -1.48   -1.47 |     5.6     4.5 |    5.09    3.27 |    5.10    1.63 |    0.82    0.82 |    0.10
+  37375 |    1.91    1.82 |     6.4     9.0 |    5.09    3.28 |    5.09    1.64 |    0.82    0.82 |    0.21
+  37380 |   -1.02   -1.13 |     3.2     2.5 |    5.09    3.29 |    5.09    1.64 |    0.82    0.82 |    0.18
+  37385 |    2.85    2.81 |     3.1     6.3 |    5.09    3.30 |    5.09    1.65 |    0.82    0.82 |    0.32
+  37390 |   -1.63   -1.66 |     3.0     4.3 |    5.10    3.31 |    5.10    1.66 |    0.82    0.82 |    0.19
+  37395 |    3.21    3.58 |    29.5    14.4 |    5.13    3.32 |    5.13    1.66 |    0.82    0.82 |    0.55
+  37400 |   -1.00   -1.05 |     3.0     2.2 |    5.19    3.34 |    5.19    1.67 |    0.82    0.82 |    0.10
+  37405 |    1.36    1.56 |     9.9    11.3 |    5.27    3.36 |    5.27    1.68 |    0.82    0.82 |    0.28
+  37410 |   -1.99   -2.04 |     4.9     4.7 |    5.51    3.38 |    5.51    1.69 |    0.82    0.82 |    0.19
+  37415 |    2.65    2.61 |    10.5    10.7 |    5.66    3.40 |    5.66    1.70 |    0.82    0.82 |    0.26
+  37420 |   -1.09   -1.09 |     3.1     1.9 |    5.74    3.43 |    5.75    1.71 |    0.82    0.82 |    0.12
+  37425 |    2.56    2.65 |    12.2    14.3 |    5.74    3.46 |    5.74    1.73 |    0.82    0.82 |    0.27
+  37430 |   -1.86   -1.74 |     8.2     7.3 |    5.74    3.49 |    5.74    1.74 |    0.82    0.82 |    0.18
+  37435 |    2.25    2.13 |     8.2     3.3 |    5.74    3.52 |    5.74    1.76 |    0.82    0.82 |    0.21
+  37440 |   -2.05   -1.70 |    20.0    23.2 |    5.73    3.55 |    5.74    1.78 |    0.82    0.82 |    0.39
+  37445 |    2.47    2.33 |     5.9     4.5 |    5.73    3.58 |    5.74    1.79 |    0.82    0.82 |    0.25
+  37450 |   -1.91   -1.78 |     4.0     4.9 |    5.73    3.62 |    5.74    1.81 |    0.82    0.82 |    0.21
+  37455 |    2.33    2.27 |     5.2     4.2 |    5.73    3.65 |    5.74    1.83 |    0.82    0.82 |    0.18
+  37460 |   -2.48   -2.46 |     7.4     7.3 |    5.74    3.68 |    5.74    1.84 |    0.82    0.82 |    0.23
+23 moments on both; the raft at most 0.55 m apart; the host's eye at 0,-24701, the joiner's at 159,325; aboard host 1, joiner 0
+```
+- Who moves which boat, on which sea: every boat is moved by the host alone (`NetBoat`: `Boat.remote = !IsServer`;
+  a copy skips its physics and follows the host's NetworkTransform), on the host's sea: each machine builds one wave
+  set for the wind's past where its own camera is (`Sky.Past` from `Camera.main`, `Sea.past`), and a far place gets
+  that set scaled by how much stormier it is (`Sea.Rough`, held between half and twice). So with the host in clear
+  water the raft in the storm rides the host's calm set doubled, 3.2 to 3.7 m, where the joiner's own sea around it is
+  4.5 to 5.7 m: the raft heaves at most 1.9 m and tilts at most 10 degrees; with the host aboard in the storm the same
+  raft in the same storm rides 4.5 to 5.7 m, heaves 3.2 m and tilts 29.5. Both machines agree on where the raft is
+  (0.30 and 0.55 m), because the joiner only shows the host's: **a far boat rides the wrong waves whenever its host is
+  far from it**, and the joiner sees it ride water lower than the sea drawn round it. A swimmer is moved by its own
+  machine on its own sea (`SailorFeet`'s `sea.Sample`), so it is right where its player is; a far crew mate swimming
+  beside a host-moved raft would float on a different sea from that raft. Loose things are the host's
+  (`LooseThings`'s keeper, `Flotsam` on the host's sea): wrong the same way as boats. (The code reading by a reader;
+  the boats' numbers measured.)
+- Layers: lint, the tools' tests, build and two players (the batch's, and these two runs: both agree, exit 0).
+- For the curator (X02, B228): the numbers B228 was waiting on.
+
+## B67 Steering by sound in fog (2026-11-23, Blocked, the Mac)
+- Did: `node tools/fog.mjs sounds` (B66's tool): the fog brought and held at its thickest (40 m), the raft held 150 m
+  off the home island's reef on four bearings, a crew mate's horn 100 m off at 60 degrees, and 300 m off the village's
+  fire by day and by night; each sound's level and the rest's (the meter's own mix), and the bearing it is placed on
+  against the true one (the nearest water under 1 m for the surf, the speaker, the fire). Fog changes no sound (no
+  sound code reads it).
+- Measured (seen wrong first):
+  - the surf, 150 m off the reef: -59 to -69 dB, 29 to 38 dB under the rest (the raft's own wash and the wind): not
+    heard. Placed 11.5, 15.5 and 11.9 degrees off the nearest breaking water on three bearings, but 57.7 off on the
+    fourth (220 degrees): it is placed at the nearest shore by the bed's way (`WorldSound.Surfing`), not where the
+    waves break nearest.
+  - the horn at 100 m: -21 dB, 8.2 dB over the rest, from its true bearing: heard, as B64 made it.
+  - the village's fire at 300 m: silent by day and by night (it carries 70 m times its size, `WorldSound.Fires`).
+- Why blocked: making the surf and the fire heard that far is a loudness call on sounds nobody has listened to yet
+  (the reach of a fire, the surf in a calm), the user's; the surf's placement is a fault that can be fixed once it can
+  be heard. The tool is on `task/B67-fog-sounds`, not merged.
+- For the user: in fog, should the village's fire be heard at 300 m and the reef's surf at 150 m in near calm water?

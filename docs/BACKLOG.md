@@ -24,9 +24,9 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | R13 | The clock's speed has one owner (found by R01: written from four modules) | S | later | builder (pc) | R01 |  |  |
 | R14 | The player's settings are a plain value low in the map (found by R01) | S | later | builder (pc) | R01 |  |  |
 | R15 | The air's sums live in one module: the far view and the sky no longer loop through each other (found by R01) | M | later | builder (pc) | F25 |  |  |
-| R05 | An island is raised in steps each land feature brings (the user) | M | doing | builder (mac) | R01 |  | `docs/backlog/R05-raising-an-island-in-steps-each-feature-brings.md` |
+| R05 | An island is raised in steps each land feature brings (the user) | M | done | builder (mac) | R01 |  | `docs/backlog/R05-raising-an-island-in-steps-each-feature-brings.md` |
 | R06 | Each module has its own small scene, views and frame-rate line: the sea and sky alone, the ship alone, an island alone (the user) | M | ready | builder (pc) | R02 |  | `docs/backlog/R06-a-scene-for-each-module.md` |
-| R08 | The player's moving, hands and view are parts that do not edit each other (the user) | M | doing | builder (mac) | R01 |  | `docs/backlog/R08-the-player-in-parts.md` |
+| R08 | The player's moving, hands and view are parts that do not edit each other (the user) | M | done | builder (mac) | R01 |  | `docs/backlog/R08-the-player-in-parts.md` |
 | R07 | The compiler holds the module map: an assembly a module (the user) | M | ready | builder (pc) | R01, R04 |  | `docs/backlog/R07-an-assembly-for-each-module.md` |
 | T64 | The slow checks run after each batch in the nightly's own clone, a step at a time, and name the range to bisect (the user) | S | doing | builder (pc) |  |  | `docs/backlog/T64-the-slow-set-after-each-batch.md` |
 | T51 | The tied guard checks the rope reach over time, not one moment (fails at random) | S | doing | builder (pc) |  |  | `docs/backlog/T51-the-tied-guard-reads-the-rope.md` |
@@ -205,8 +205,8 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B160 | Spray clouds off breaking crests, and plumes where waves hit cliffs (the storm sea study) | M | ready | builder (mac) | B157, F06 |  | `docs/backlog/B160-spray-clouds-off-breaking-crests-and-plu.md` |
 | B161 | A breaking crest that leans over (a faked curl) (the storm sea study) | M | ready | builder (mac) | B157, F06 |  | `docs/backlog/B161-a-breaking-crest-that-leans-over-a-faked.md` |
 | B111 | The fog bank seen rolling in from clear water: a grey wall on the horizon that comes and swallows the islands (the user) | M | ready | builder (mac) | B66, F06 |  | `docs/backlog/B111-the-fog-bank-rolls-in.md` |
-| B67 | Steering by sound in fog: the surf, the horn and the village heard from their true direction | S | doing | builder (mac) | B66, B64 |  | `docs/backlog/B67-steering-by-sound.md` |
-| B145 | Two players far apart, one in a great storm: does the far raft ride the right waves on both machines? (the user) | S | doing | builder (mac) |  |  | `docs/backlog/B145-two-players-far-apart.md` |
+| B67 | Steering by sound in fog: the surf, the horn and the village heard from their true direction | S | blocked | builder (mac) | B66, B64 |  | `docs/backlog/B67-steering-by-sound.md` |
+| B145 | Two players far apart, one in a great storm: does the far raft ride the right waves on both machines? (the user) | S | done | builder (mac) |  |  | `docs/backlog/B145-two-players-far-apart.md` |
 | B91 | The masthead pennant moves on every player's screen, not only the one sailing the raft (found by B87) | S | done | builder (mac) |  |  | `docs/backlog/B91-pennant-for-the-crew.md` |
 | B128 | The village smoke thins and bends, not a waterspout; cloud edges not dotted (found filming) | S | ready | builder (pc) | F06 |  | `docs/backlog/B128-the-village-smoke-a-column-not-a-waterspout.md` |
 | B121 | No dark dashes on the glass near the horizon; stars as bright at the sides of a wide view (found by B90) | S | ready | builder (pc) | F06 |  | `docs/backlog/B121-glass-horizon-dashes.md` |

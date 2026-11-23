@@ -129,6 +129,11 @@ stops only this clone's build, by its path, never another clone's.
   lets the peg go, six seconds apart (`Net/NetSwitchesTest`, by `WorldSwitch.Work` and `Boat.AskPeg`, as a hand does).
   Prints whether the host had the peg lashed and how near it held its heading, how often each machine heard each
   switch, that the host's day moved on and its storm was called and sent on, and how near the joiner's hour kept.
+- `far` (200, B145): the host moves the shared clock to a great storm of seed 1 25 km south of home and lays the raft
+  there; the joiner holds on aboard in it, the host stands on the village's dock (`farswap`: the other way round).
+  `Net/NetFarTest` adds itself from its own file. Each machine logs `NET FAR` every 5 s for 2 minutes;
+  `node tools/far-storm.mjs <folder>` sets them side by side: the raft's height, tilt and place as each has it, the
+  wave height each machine's sea has at it, and how far apart.
 - Other modes: `pull`, `edge`, `tie`.
 - In a session started by hand: the debug panel's buttons (Esc frees the
   mouse).
