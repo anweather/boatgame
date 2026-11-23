@@ -77,7 +77,7 @@ public class ViewTaker : MonoBehaviour
         }
         Settings.Detail = detailWas;
         Settings.Fov = fovWas;
-        Settings.Apply(false);
+        SettingsApplied.Apply(false);
         WorldRadius(kmWas);
         Say(string.Format(Inv, "all {0} views in {1:0.0} s", views.Count, GameClock.Time - began));
         yield return Done();
@@ -127,7 +127,7 @@ public class ViewTaker : MonoBehaviour
         sky.SetHour(v.hour);
         Settings.Detail = v.detail ?? detailAsSet;
         Settings.Fov = v.fov;
-        Settings.Apply(false);
+        SettingsApplied.Apply(false);
         WorldRadius(v.worldKm ?? WorldShapes.NewGameKm);
         yield return null;
         yield return null;

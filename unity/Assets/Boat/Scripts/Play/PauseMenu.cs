@@ -42,7 +42,7 @@ public class PauseMenu : MonoBehaviour
     void Awake()
     {
         Settings.Load();
-        Settings.Apply();
+        SettingsApplied.Apply();
     }
 
     IEnumerator Start()
@@ -99,7 +99,7 @@ public class PauseMenu : MonoBehaviour
         if (row == null) return;
         row.set(Mathf.Clamp(value, row.min, row.max));
         Settings.Save();
-        Settings.Apply();
+        SettingsApplied.Apply();
     }
 
     void Nudge(Row row, int dir)

@@ -1,6 +1,4 @@
 using UnityEngine;
-using UnityEngine.Rendering;
-using UnityEngine.Rendering.Universal;
 
 // What a player sets in the menu and keeps between runs (B14): how loud the world and the voices are, how
 // fast the mouse and the pad turn the view and whether up is down, full screen or a window and its size,
@@ -97,41 +95,4 @@ public static class Settings
     /// <summary>Every key the settings keep (for a test that must leave PlayerPrefs as it found them).</summary>
     public static readonly string[] Keys = { "sound", "voices", "mouse", "pad", "invert", "fullscreen", "width", "height", "detail", "fov", "third" };
     public static string KeyOf(string name) => Key + name;
-
-#if UNITY_EDITOR
-    static float editorScale = -1f;
-#endif
-
-    /// <summary>Pushes the settings to where they act. (The screen: only in a build, and not when the size was
-    /// given on the command line. Sailor and NetVoice read theirs as they go.)</summary>
-    public static void Apply(bool screen = true)
-    {
-        AudioListener.volume = Sound;
-        if (screen && !Application.isEditor && !SizeGiven)
-        {
-            int w = Width > 0 ? Width : Display.main.systemWidth, h = Height > 0 ? Height : Display.main.systemHeight;
-            var mode = FullScreen ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed;
-            if (Screen.width != w || Screen.height != h || Screen.fullScreenMode != mode) Screen.SetResolution(w, h, mode);
-            Debug.Log($"SETTINGS the screen {w}x{h} {(FullScreen ? "full screen" : "in a window")}");
-        }
-        // Detail: the picture's scale (the URP asset's; in the Editor put back when Play mode ends, so the
-        // asset in git is not changed), and the clouds traced whole every frame or a quarter at a time.
-        if (GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset urp)
-        {
-#if UNITY_EDITOR
-            if (editorScale < 0f)
-            {
-                editorScale = urp.renderScale;
-                UnityEditor.EditorApplication.playModeStateChanged += change =>
-                {
-                    if (change == UnityEditor.PlayModeStateChange.ExitingPlayMode && GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset back)
-                        back.renderScale = editorScale;
-                };
-            }
-#endif
-            float scale = Detail == 0 ? 0.75f : 1f;
-            if (!Mathf.Approximately(urp.renderScale, scale)) urp.renderScale = scale;
-        }
-        CloudFeature.FullDetail = Detail >= 2;
-    }
 }

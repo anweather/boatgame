@@ -322,6 +322,12 @@ The save itself is `SaveGame`, in the core (`../Save/CLAUDE.md`); `PauseMenu` ma
 `Settings`, kept in PlayerPrefs. The sound level is 0.7 by default (the sound
 meter mixes at it, `../Sound/CLAUDE.md`).
 
+**Low in the module map (R14, D22):** `Settings` (`Settings.cs`) is the world's module: the plain values and
+what loads, saves and resets them, with nothing of the drawing, so every module reads a setting without reaching
+the menu. Pushing them to where they act (the listener's volume, the screen, the picture's scale and the clouds'
+detail) is the menu's `SettingsApplied.Apply` (`SettingsApplied.cs`), called by `PauseMenu` after a change and by
+the views (`ViewTaker`).
+
 ### Playtest notes
 
 In a build, F10 saves a picture of the view and a line of where it was and
