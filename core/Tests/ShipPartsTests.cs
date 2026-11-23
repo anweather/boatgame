@@ -304,7 +304,7 @@ public class ShipPartsTests
             Assert.That(p.size.x > 0f && p.size.y > 0f && p.size.z > 0f && !float.IsNaN(p.at.x + p.at.y + p.at.z), $"{p.kind} of {p.owner} has a size and a place");
             Assert.That(System.Enum.IsDefined(typeof(KitLook), p.look));
         }
-        Assert.That(ShipParts.All.Where(p => p.kind == ShipParts.Kind.Strake || p.kind == ShipParts.Kind.Wale).All(p => p.look == KitLook.Sealed), "a dark planked hull");
+        Assert.That(ShipParts.All.Where(p => p.kind == ShipParts.Kind.Strake || p.kind == ShipParts.Kind.Wale).All(p => p.look == KitLook.Tarred), "a dark planked hull");
     }
 
     [Test]

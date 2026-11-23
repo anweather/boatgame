@@ -9,7 +9,7 @@ public class ShipMeshTests
     {
         var pieces = ShipMesh.Build(ShipParts.All);
         int triangles = 0, inward = 0, vertices = 0;
-        foreach (var (look, piece) in pieces)
+        foreach (var (key, piece) in pieces)
         {
             triangles += piece.Triangles;
             vertices += piece.vertices.Count;
@@ -19,14 +19,14 @@ public class ShipMeshTests
                 var n = Vector3.Cross(piece.vertices[b] - piece.vertices[a], piece.vertices[c] - piece.vertices[a]);
                 if (n.sqrMagnitude > 1e-14f && Vector3.Dot(n, piece.normals[a] + piece.normals[b] + piece.normals[c]) < 0f) inward++;
             }
-            TestContext.Out?.WriteLine($"{look}: {piece.Triangles} triangles, {piece.vertices.Count} vertices");
+            TestContext.Out?.WriteLine($"{key.look}{(key.wet ? " wet" : "")}: {piece.Triangles} triangles, {piece.vertices.Count} vertices");
         }
         TestContext.Out?.WriteLine($"{pieces.Count} looks, {triangles} triangles, {vertices} vertices, {ShipParts.All.Count} parts");
         Assert.AreEqual(0, inward, "faces turned in");
         Assert.That(triangles, Is.LessThanOrEqualTo(ShipParts.BudgetTriangles * 1.5f), "within half again the budget");
-        var kinds = new System.Collections.Generic.HashSet<KitLook>();
-        foreach (var p in ShipParts.All) kinds.Add(p.look);
-        Assert.AreEqual(kinds.Count, pieces.Count, "a mesh for every look her parts have");
+        var kinds = new System.Collections.Generic.HashSet<(KitLook, bool)>();
+        foreach (var p in ShipParts.All) kinds.Add((p.look, ShipMesh.Wet(p)));
+        Assert.AreEqual(kinds.Count, pieces.Count, "a mesh for every look her parts have, wet and dry");
     }
 
     [Test]

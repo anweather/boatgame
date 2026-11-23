@@ -55,10 +55,10 @@ public class ShipLook : MonoBehaviour
         }
         Triangles = 0;
         Pieces = 0;
-        foreach (var (look, piece) in ShipMesh.Build(fixedParts)) Make(root, look.ToString(), look, piece);
+        foreach (var (key, piece) in ShipMesh.Build(fixedParts)) Make(root, key.look + (key.wet ? " wet" : ""), key.look, key.wet, piece);
         furled.Clear();
         foreach (var (m, list) in sails)
-            foreach (var (look, piece) in ShipMesh.Build(list)) furled.Add((m, Make(root, $"Furled sail {m}", look, piece)));
+            foreach (var (key, piece) in ShipMesh.Build(list)) furled.Add((m, Make(root, $"Furled sail {m}", key.look, key.wet, piece)));
         HidePlainHull();
     }
 
@@ -68,7 +68,7 @@ public class ShipLook : MonoBehaviour
         return 0;
     }
 
-    Renderer Make(Transform root, string name, KitLook look, ShipMesh.Piece piece)
+    Renderer Make(Transform root, string name, KitLook look, bool wet, ShipMesh.Piece piece)
     {
         var go = new GameObject(name);
         go.transform.SetParent(root, false);
@@ -80,7 +80,7 @@ public class ShipLook : MonoBehaviour
         mesh.RecalculateBounds();
         go.AddComponent<MeshFilter>().sharedMesh = mesh;
         var r = go.AddComponent<MeshRenderer>();
-        r.sharedMaterial = BuildingKit.Of(look);
+        r.sharedMaterial = BuildingKit.Of(look, KitTheme.Home, wet);
         Triangles += piece.Triangles;
         Pieces++;
         return r;
