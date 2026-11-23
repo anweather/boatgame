@@ -55,6 +55,38 @@ public static class ShipMesh
         }
     }
 
+    public const int HullAlong = 128, HullUp = 64;
+    public const float HullSeaMargin = 0.03f;
+
+    public static float HullBottom(BoatDesign d) => -d.depth - d.keelDepth;
+
+    public static float HullTop(BoatDesign d) => Mathf.Max(HullPlan.TopAt(d, -d.length * 0.5f), HullPlan.TopAt(d, d.length * 0.5f));
+
+    public static float[] HullHalves(BoatDesign d, out float most)
+    {
+        var halves = new float[HullAlong * HullUp];
+        most = 0f;
+        float bottom = HullBottom(d), top = HullTop(d);
+        for (int j = 0; j < HullUp; j++)
+            for (int i = 0; i < HullAlong; i++)
+            {
+                float z = (i + 0.5f) / HullAlong * d.length - d.length * 0.5f, y = bottom + (j + 0.5f) / HullUp * (top - bottom);
+                float half = y > HullPlan.TopAt(d, z) ? HullPlan.HalfWidth(d, z) : HullPlan.HalfWidthAt(d, z, y);
+                halves[j * HullAlong + i] = Mathf.Max(0f, half - HullSeaMargin);
+                most = Mathf.Max(most, half);
+            }
+        for (int k = 0; k < halves.Length; k++) halves[k] = most > 0f ? halves[k] / most : 0f;
+        return halves;
+    }
+
+    public static bool Inside(BoatDesign d, float[] halves, float most, Vector3 local)
+    {
+        float u = local.z / d.length + 0.5f, v = (local.y - HullBottom(d)) / (HullTop(d) - HullBottom(d));
+        if (u <= 0f || u >= 1f || v <= 0f || v >= 1f) return false;
+        int i = Mathf.Min(HullAlong - 1, (int)(u * HullAlong)), j = Mathf.Min(HullUp - 1, (int)(v * HullUp));
+        return Mathf.Abs(local.x) < halves[j * HullAlong + i] * most;
+    }
+
     public static SortedDictionary<KitLook, Piece> Build(IEnumerable<ShipParts.Part> parts)
     {
         var pieces = new SortedDictionary<KitLook, Piece>();

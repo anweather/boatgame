@@ -233,7 +233,13 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   it. Another player's body on her is not held to one deck (`NetSailor`). `ShipWalkTests` walk from the rowers' place
   up the hatch, aft to the wheel, forward to the fore deck and into the cabin; `ShipMeshTests`. The game's own pictures
   of her: `tools/ship-views.txt` (the place `ship:<x>,<y>,<z>`, in her frame, lays her at her mooring and holds her
-  resting). Not yet: the rope ladders climbed to the crow's nest, and the sea kept out of her lower deck (B265).
+  resting). Not yet: the rope ladders climbed to the crow's nest.
+- **No sea inside the ship (B301):** `ShipLook` hands the sea her hull's shape (`ShipMesh.HullHalves`: her half-width
+  by length and height, a 128 by 64 table, 3 cm inside her planking) and where she lies each frame
+  (`Sea/SeaKeptOut`, the sea's own globals); `Sea.shader` discards its surface, foam and wake inside her
+  (`InsideAHull`), at any heel, seen from inside or out. `tools/ship-dry.mjs` and the `dry` guard; the views' `nosea=1`
+  (the same held moment with the sea hidden) and `ship:<x>,<y>,<z>,<heel>` (she rests at that heel, `Boat.RestHeel`).
+  Water she takes in is the bilge's (`Bilge`): 5 m3 lies about 0.05 m deep in her bottom, under the lower deck's floor.
 - **The ship in heavy weather (B277, measured only):** `node tools/sailing.mjs weather` (`QuickRun.ShipRides`,
   `ShipSailsInto`, `ShipUnderEachSet`, `ShipRollsInStillWater`, `ShipFeels`, `RaftFeels`); the tables and the user's
   page in `docs/backlog/pictures/B277/`.
