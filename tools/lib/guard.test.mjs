@@ -55,9 +55,11 @@ test("the wrapped tools' numbers read from their lines", () => {
   assert.equal(worstGap(hands).value, 0.06);
   assert.equal(worstGap(hands).pass, true);
   assert.equal(worstGap(`${hands}\nraft sheet: not taken`).pass, false);
-  const t = tiedAfter('the save loaded: x\n  0.40 m from where it was saved\na minute later: Own raft at (1, 2) tied to post 3 on 3.00 m resting, owner me\n  0.52 m from where it was saved');
-  assert.equal(t.value, 0.52);
-  assert.equal(t.pass, true);
+  const swung = 'a minute later: Own raft at (1, 2) tied to post 3 on 3.00 m resting, owner me\n  1.89 m from where it was saved\nover the minute: tied to post 3 in 121 of 121 samples, the cleat at most 3.10 m from the post (at 12.5 s) on a 3.00 m rope, least 2.40 m';
+  assert.equal(tiedAfter(swung).value, 0.1);
+  assert.equal(tiedAfter(swung).pass, true);
+  assert.equal(tiedAfter(swung.replace('at most 3.10', 'at most 3.40')).pass, false);
+  assert.equal(tiedAfter(swung.replace('in 121 of', 'in 40 of')).pass, false);
   assert.equal(tiedAfter('a minute later: Own raft at (1, 2) untied').pass, false);
   const csv = '# card\nview,fps,frame_ms,main_ms,render_ms,gpu_ms,p99_ms,worst_ms,frames,hitches (when:ms over 25)\narrive-home,200,5,1,1,1,9,31.5,900,3.2:31.5\narrive-forest,180,5,1,1,1,9,22,900,';
   assert.deepEqual(arrivals(csv).map((r) => r.worst), [31.5, 22]);
