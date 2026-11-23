@@ -23,12 +23,22 @@ village: D6, `docs/adr/0006-the-village-works-while-you-sail.md`.
   there at the same step every run. It raises the flax stands with the ground
   (`../Assets/Boat/Scripts/Land/CLAUDE.md`). The forest's and the plants' shapes are worked out with the ground on
   the other thread (`ForestStand.Prepare`, `PlantStand.Prepare`), and the forest's trunks and the palms are made
-  after the island is raised, `Islands.TrunksAFrame` and `PalmsAFrame` a frame (`Islands.Later`, T34; at once out of
+  after the island is raised, `ForestStep.TrunksAFrame` and `PalmsStep.PalmsAFrame` a frame (`Islands.Later`, T34; at once out of
   Play mode and in a scripted run); `Islands.Ready` waits for them. The forest's trees are laid into their squares
   on the other thread too (`ForestStand.Lay`, T36), so the frame it lands in only hands them over. Arriving is
   measured in a build: `node tools/bench.mjs 2560 1440 "" -bench-views arrive-home,arrive-wreck,arrive-forest`
   (`BenchViews.Arriving`: the view starts 5.2 km off the island, beyond where it is dropped, and comes in at 60 m/s
   to 1.4 km, the worst frame and the hitches over 25 ms in the table; left out of the plain bench).
+- **Raising steps (R05, D22):** `Islands` names no land feature but the materials the scene's builder hands it. Each feature is a `RaisingStep` in its own file
+  in `Scripts/Land/Raising/` (the ground, the surf's bed, the palms, the forest, the flax, the rocks, the plants, the
+  hill path, the ground's look, the grass, the far shapes), found by reflection, each saying what it adds and when:
+  `MakeOrder` for its work on the other thread (into `RaisedIsland`: the ground's points, its layers and shade, and
+  `standing`, what the rocks keep clear of), `RaiseOrder` for its part of the raising on the main thread, its
+  `Later` (a few a frame), the meshes it makes solid (`Solid`, `Collide`), its drawing each frame (`DrawRound`) and
+  its `Drop`. A step keeps its own numbers on the island (`island.Of<T>()`) and what it keeps for every island on
+  `Islands` (`Kept<T>()`); what other modules ask of a feature (`IsRock`, `BedAt`, `RocksOf`) is a `partial class
+  Islands` in that step's file. A new feature is a new file. The orders are those of the code before R05, so the
+  islands are raised the same to the bit (the scripted runs' hashes).
 - `Land.shader`: the ground coloured by height and slope: sand, grass, rock,
   reef.
 - **The forest island (B147; GLOSSARY: forest island).** `IslandPlan.Forest(seed)`, one plan a seed, kept (as

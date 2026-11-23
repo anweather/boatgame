@@ -1,0 +1,89 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+public sealed class RaisedIsland
+{
+    public readonly IslandPlan plan;
+    public readonly int worldSeed;
+    public Islands owner;
+
+    public int n;
+    public float step;
+    public float[] heights;
+    public Vector3[] verts, normals;
+    public Color[] colors;
+    public GroundLayers.Map layers;
+    public PalmPlan.ShadeMap shade;
+    public readonly List<Vector2> standing = new();
+
+    public Task making, baking;
+    public GameObject root;
+    public Renderer ground;
+    public MeshCollider collider;
+    public bool solid;
+    public readonly List<Renderer> near = new(), far = new();
+    public readonly MaterialPropertyBlock shading = new();
+    public readonly List<IslandLods> lods = new();
+    public Renderer[] parts;
+    public bool shown = true;
+    public IEnumerator later;
+
+    readonly Dictionary<System.Type, object> state = new();
+
+    public RaisedIsland(IslandPlan plan, int worldSeed)
+    {
+        this.plan = plan;
+        this.worldSeed = worldSeed;
+    }
+
+    public T Of<T>() where T : class, new()
+    {
+        if (!state.TryGetValue(typeof(T), out var o)) state[typeof(T)] = o = new T();
+        return (T)o;
+    }
+
+    public Vector3 Centre => new(plan.centre.x, 0f, plan.centre.y);
+
+    public static Mesh MakeMesh(string name, Vector3[] verts, Vector3[] normals, Color[] colors, int[] tris)
+    {
+        var mesh = new Mesh { name = name, indexFormat = IndexFormat.UInt32, hideFlags = HideFlags.DontSave };
+        mesh.vertices = verts;
+        mesh.normals = normals;
+        mesh.colors = colors;
+        mesh.triangles = tris;
+        mesh.RecalculateBounds();
+        return mesh;
+    }
+
+    public static MeshRenderer Part(Transform parent, string name, Mesh mesh, Material material)
+    {
+        var go = new GameObject(name) { hideFlags = HideFlags.DontSave | HideFlags.NotEditable };
+        go.transform.SetParent(parent, false);
+        go.AddComponent<MeshFilter>().sharedMesh = mesh;
+        var draw = go.AddComponent<MeshRenderer>();
+        draw.sharedMaterial = material;
+        return draw;
+    }
+
+    public static Texture2D Map(string name, int width, int height, TextureFormat format)
+        => new(width, height, format, false, true) { name = name, wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.DontSave };
+
+    public static void Destroy(Object o)
+    {
+        if (o == null) return;
+        if (Application.isPlaying) Object.Destroy(o);
+        else Object.DestroyImmediate(o);
+    }
+}
+
+public sealed class IslandLods
+{
+    public LODGroup group;
+    public Renderer[] near, far;
+    public float size, nearTo, farTo;
+
+    public void Set(float fieldOfView) => group.SetLODs(new[] { new LOD(Reach.Share(size, nearTo, fieldOfView), near), new LOD(Reach.Share(size, farTo, fieldOfView), far) });
+}
