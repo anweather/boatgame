@@ -10726,3 +10726,28 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
   one build of 09:09 never got past the scene's load in either copy ("no report"), the tip's own build agreed 2 in 2,
   and the batch built again agreed 4 in 5 (once a player 13.3 m apart 6.1 s in, the start's known flake).
 - Statuses: F24, F28, F07 done; F25 blocked; R04 not started.
+
+## The ship's merges in Unity: B260, B268 and B273 (with B270, B269, B259) (2026-11-23, the PC's first clone; not merged, the curator's to rule)
+- Branch `task/ships-info` (pushed): the tip of 06:00 (cf462deb) with B260 merged (`ShipPlan.cs` and `ShipParts.cs` the
+  boats' module's), B268, then B270 and on it B273 as the curator asked (B274 not merged); compiled in Unity without
+  error, the scene rebuilt for the ship (its own commit), the Editor's tests (29 classes) passed, lint no errors.
+  `dotnet test core` 561 of 562 (`ForestTreeTests.CheapOnTheWorkerThread` 412 ms against 400 with other runs beside it).
+- The core's numbers on it (`sailing.mjs course`, as B270's): the wheel held at its balancing angle, broad and running
+  0.0 to 2.0 degrees a minute over 5 minutes on every set of sails, across 0.0 to 2.1, 40 degrees off 0.3 to 3.2;
+  lying still in a 1 m swell 2.5 to 16.1; hard over at 5.8 knots 115 m across.
+- In Unity:
+  - `landing.mjs ship`: **as meant** at sea (0.24 m) and at the dock (0.95 m from where it was saved, 0.29 m 30 s later),
+    where B260 alone on batch 1 was 9.06 m. What lies under it (a probe, positions every 0.5 s): at her berth the ship
+    rests aground: her draft 2.90 m in 1.1 to 3.3 m of water (the bed 1.76 m under the sea at her middle, 1.12 at the
+    bow); a load lays her afloat, a metre higher than she lay, and she drops back onto the bed. B260's hull then slid
+    4 to 9 m off; B273's settles within a metre. Not mended, only no longer moving her: the berth beside the dock's
+    head is too shallow for her (`OwnRaftPlan.ShipOff` looks for water `ShipDeep` deep where she is laid, but her
+    painter of 6 m takes her into the shallows by the post).
+  - `polar.mjs Ship --wind 2 --sails <m, mf, mfa> --free --seconds 120` (the helm left centred, from a standstill, two
+    minutes: not B270's measure, which steers her four minutes first and then reads five): her heading drift over the
+    two minutes, broad (115 and 140 degrees) and running (165 and 180): middle alone 20.3, 18.4, 1.0, 13.5; middle and
+    fore 29.1, 30.4, 8.9, 7.1; all three 11.0, 4.3, 0.6, 4.0 degrees. In a minute's terms only all three sails are
+    under 5 everywhere broad and running (but 115, 5.5); she makes 4.2 to 8.8 knots in that time, short of her speed.
+    Her turning circle in Unity: not measured (no tool turns her hard over).
+- B269 and B270 left as they are: their Unity numbers do not hold as the core's in this measure; B260, B268 and B273's
+  rows also, for the curator (the dock check passes with B273 on it).
