@@ -5,31 +5,25 @@
       Minor a lookout cairn
       Minor a shell midden
  2. Palm isle (palms), Dome, 128 m x1.6, peak 50 m, 2 beaches, cliffs 0.12, reef Barrier; 8 landings
-    Medium Destination, 18 points; draw: a cave network: chambers and passages, a way through to the sea, an underground lake
-      Great a cave network, 24 rooms on 3 levels: sea mouth, great chamber, deep passage, underground lake, smugglers' store
+    Small Destination, 17 points; draw: the great library: charts of the whole sea, for those who bring something new; earthworks: Level
+      Great the great library, 38 rooms on 5 levels: reading halls, chart room, stacks, scriptorium
       Minor an old beacon post
       Minor a shell midden
-      Minor a sea cave
+      Minor a sea cave; 1 cave mouth
       Minor tide pools
       Minor a standing stone
-      Minor a lookout cairn
  3. Mangrove maze (mangrove), Crescent, 184 m x1.2, peak 5 m, 1 beach, cliffs 0.12, reef Barrier; 5 landings
-    Medium Outpost, 15 points; draw: a drowned temple: dive for it: idols, a bell
-      Major a drowned temple, 2 rooms
-      Major a stargazer's tower, 3 rooms
+    Small Barren, 4 points; draw: a shrine in the trees: a carved verse, sometimes
       Minor a shrine in the trees
       Minor tide pools
       Minor a giant old tree
       Minor a fallen statue
-      Minor an abandoned camp
-      Minor an old well
-      Minor a fresh spring
  4. Singing bamboo (bamboo), Twins, 215 m x1.7, peak 61 m, 4 beaches, cliffs 0.14, reef None; 5 landings
     Medium Outpost, 10 points; draw: an old mine: ore, lodestone, a collapsed tunnel
-      Major an old mine, 4 rooms
+      Major an old mine, 4 rooms; 1 cave mouth
       Minor a shrine on a hill
       Minor a lone boat shed
-      Minor a sea cave
+      Minor a sea cave; 1 cave mouth
       Minor a waterfall pool
       Minor a stone fish weir
       Minor a giant old tree
@@ -55,17 +49,12 @@
       Minor a wreck on the beach
       Minor an old well
  7. Mangrove maze (mangrove), Shelf, 152 m x1.3, peak 4 m, 3 beaches, cliffs 0.00, reef None; 1 landing
-    Medium Outpost, 13 points; draw: a small village: people, a stall, asks, hirelings
-      Major a small village, 7 houses
+    Small Barren, 5 points; draw: a giant old tree: seen from the sea; climb it to look out
+      Minor a giant old tree
       Minor a fresh spring
       Minor a waterfall pool
       Minor an old well
       Minor a shell midden
-      Minor a giant old tree
-      Minor a fallen statue
-      Minor an abandoned camp
-      Minor a lookout cairn
-      Minor an old beacon post
  8. Palm isle (palms), Ridge, 199 m x1.2, peak 51 m, 1 beach, cliffs 0.17, reef Fringing; 11 landings
     Medium Barren, 5 points; draw: a carved rock: a clue to a verse
       Minor a carved rock
@@ -74,19 +63,14 @@
       Minor a fresh spring
       Minor a shell midden
  9. Palm isle (palms), Crescent, 114 m x1.1, peak 51 m, 1 beach, cliffs 0.04, reef Barrier; 3 landings
-    Small Outpost, 15 points; draw: a ruined keep: a view over the island; a strongroom
-      Major a ruined keep, 3 rooms
-      Major a cave of a few rooms, 3 rooms
+    Tiny Barren, 5 points; draw: a waterfall pool: fresh water; behind it, sometimes, a ledge
+      Minor a waterfall pool
       Minor tide pools
       Minor a wreck on the beach
       Minor a hermit's hut
       Minor a standing stone
-      Minor an abandoned camp
-      Minor a fallen statue
-      Minor a fresh spring
 10. Palm isle (palms), Crescent, 181 m x1.0, peak 60 m, 1 beach, cliffs 0.03, reef Fringing; 3 landings
-    Medium Destination, 23 points; draw: a city with a port: many asks, stalls, hirelings, a shipwright; the region's news
-      Great a city with a port, 9 streets on 2 levels: port, commercial quarter, residential quarter, industrial quarter, old town, market square, gardens, citadel
+    Small Outpost, 10 points; draw: pearl beds: pearls for the diving
       Major pearl beds
       Minor a seabird rookery
       Minor a stone fish weir
@@ -94,7 +78,6 @@
       Minor a blowhole
       Minor a giant old tree
       Minor a fallen statue
-      Minor a fresh spring
 11. Palm isle (palms), Dome, 256 m x1.7, peak 53 m, 2 beaches, cliffs 0.03, reef Barrier; 12 landings
     Large Outpost, 16 points; draw: a small village: people, a stall, asks, hirelings
       Major a small village, 10 houses
@@ -111,22 +94,25 @@
     Small Outpost, 10 points; draw: a cliff monastery: charts and star lore, for a gift
       Major a cliff monastery, 6 rooms
       Minor a shell midden
-      Minor a sea cave
+      Minor a sea cave; 1 cave mouth
       Minor an old well
       Minor a hermit's hut
       Minor a stone fish weir
       Minor a wreck on the beach
 13. Singing bamboo (bamboo), Twins, 99 m x2.2, peak 43 m, 1 beach, cliffs 0.33, reef Fringing; 7 landings
-    Tiny Barren, 5 points; draw: a fallen statue: whose face? another island's people
-      Minor a fallen statue
+    Small Outpost, 11 points; draw: an old mine: ore, lodestone, a collapsed tunnel
+      Major an old mine, 3 rooms; 1 cave mouth
       Minor a stone fish weir
       Minor a lookout cairn
       Minor tide pools
       Minor a shell midden
+      Minor a sea cave; 1 cave mouth
+      Minor an abandoned camp
+      Minor a fresh spring
 14. Palm isle (palms), Ridge, 86 m x1.3, peak 30 m, 2 beaches, cliffs 0.00, reef Fringing; 6 landings
-    Small Barren, 4 points; draw: a carved rock: a clue to a verse
+    Tiny Barren, 4 points; draw: a carved rock: a clue to a verse
       Minor a carved rock
-      Minor a sea cave
+      Minor a sea cave; 1 cave mouth
       Minor a hermit's hut
       Minor a waterfall pool
 15. Palm isle (palms), Dome, 81 m x1.1, peak 28 m, 2 beaches, cliffs 0.00, reef Fringing; 15 landings
@@ -136,7 +122,7 @@
       Minor a fallen statue
       Minor a stone fish weir
 16. Singing bamboo (bamboo), Twins, 199 m x1.9, peak 54 m, 1 beach, cliffs 0.46, reef None; 3 landings
-    Small Outpost, 13 points; draw: a cliff monastery: charts and star lore, for a gift
+    Medium Outpost, 14 points; draw: a cliff monastery: charts and star lore, for a gift
       Major a cliff monastery, 4 rooms
       Major a quarry
       Minor a wreck on the beach
@@ -144,19 +130,16 @@
       Minor a blowhole
       Minor a shrine in the trees
       Minor an abandoned camp
+      Minor a seabird rookery
 17. Organ pipes (organ), Spires, 80 m x1.2, peak 65 m, 4 beaches, cliffs 1.00, reef None; 4 landings
-    Small Outpost, 13 points; draw: a cave of a few rooms: dark rooms, something kept there
-      Major a cave of a few rooms, 3 rooms
-      Major terraced gardens
+    Tiny Barren, 3 points; draw: a fallen statue: whose face? another island's people
+      Minor a fallen statue
       Minor a grave mound
       Minor a lone boat shed
-      Minor a waterfall pool
-      Minor an abandoned camp
-      Minor an old beacon post
 18. Thorn scrub (thorn), Dome, 81 m x1.2, peak 17 m, 1 beach, cliffs 0.33, reef Barrier; 9 landings
     Tiny Barren, 5 points; draw: a grave mound: grave goods, and a reason to leave them
       Minor a grave mound
-      Minor a sea cave
+      Minor a sea cave; 1 cave mouth
       Minor a shrine in the trees
       Minor a fallen statue
       Minor a shrine on a hill

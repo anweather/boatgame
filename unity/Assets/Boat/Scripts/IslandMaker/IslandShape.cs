@@ -169,7 +169,20 @@ public sealed class IslandShape
 
     public float Height(Vector2 p) => Height(p, out _, out _);
 
+    public readonly List<Earthwork> works = new();
+
     public float Height(Vector2 p, out float inland, out bool lake)
+    {
+        float h = Natural(p, out inland, out lake);
+        if (works.Count == 0) return h;
+        foreach (var w in works) h = w.Apply(p, h);
+        if (h >= LandFloor) lake = false;
+        return h;
+    }
+
+    public float Natural(Vector2 p) => Natural(p, out _, out _);
+
+    public float Natural(Vector2 p, out float inland, out bool lake)
     {
         inland = Inland(p, out float size);
         lake = false;

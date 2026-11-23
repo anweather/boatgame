@@ -107,6 +107,11 @@ and the sailing word follows once in brackets.
 : A low bank of sand on a wide, shallow reef: a few palms and shallow water
   a long way out. One of the four kinds of island (D13).
 
+**Cave mouth**: **cut**, **collar**, **throat**
+: Where a cave meets the ground with no gap (D27): the **cut** is the whole cells of the ground's grid taken out,
+  the **collar** the one loop of the grid's own corners round the cut, at the ground's heights, and the **throat**
+  the ring inside the hill each collar corner is joined to. The cave's rooms hang from the throat.
+
 **Chart**
 : A map the players make. It is a thing to carry: it can be copied, given
   away, and be wrong. The **true chart** is the world as it really is.
@@ -340,6 +345,10 @@ and the sailing word follows once in brackets.
   thrashing there; in a great storm more again. Stronger in a gust where the tree stands, from the
   game's clock and the shared wind, so every player sees the same.
 
+**Great city**
+: One of the five cities of the world (D27): a great site only they have, a port with its quarters, spread one to
+  each fifth of the world and joined by **sea lanes**.
+
 **Gust** and **lull**
 : The wind blowing harder or lighter than usual for a few seconds, in
   patches a hundred metres across that drift with the clouds. A gust shows
@@ -357,6 +366,10 @@ and the sailing word follows once in brackets.
 **Hireling**
 : Crew for hire (D23), not a player: rows, bails, fishes, dives, keeps lookout or mends, for a day's wage in cowries
   paid from the strongbox. Owed more than two days, a hireling leaves at the next dock.
+
+**Earthwork**
+: How a great site shapes its island's ground (D27): a city's terraces in a bowl of hills and its dredged harbour, a
+  castle's crag, a tower's knoll, a temple's platform.
 
 **Hill path**
 : The worn earth path from the home village up the island's hill to the **shrine** at its top (B81): it
@@ -645,6 +658,10 @@ and the sailing word follows once in brackets.
 : The small built place at the top of the home island where the **hill path** ends (B81): a low platform of
   dry stone with a standing stone, two carved posts under a beam, shells and carved figures at its foot,
   facing the sunrise and the open sea. A place to stand and watch the weather come; nothing to do there.
+
+**Sea lane** and **trader**
+: A lane is the way between two great cities (D27); traders sail it on a timetable fixed by the seed, so where each
+  one is is known from the time.
 
 **Shared** (the network's port)
 : What the land and the boats ask of playing together (B171, `Shared`): whether this machine is the keeper (alone,

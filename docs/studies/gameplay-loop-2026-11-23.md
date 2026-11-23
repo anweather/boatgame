@@ -412,3 +412,44 @@ working orrery, a hanging bridge between twin peaks, a pirate's treasure hoard (
 guild, a festival ground that fills on fixed days. Rules to try next: no two great sites of one kind in a region;
 the great site shapes the ground (a city levels its land, a castle sits on a crag); sites feed the asks (a village
 offers a board, a library sells charts, a lighthouse is a beacon to keep lit).
+
+## 12. Great sites over the world, five cities, and ground shaped for its site (added 2026-11-23, D27)
+
+The user's follow-up: no great sites on neighbouring islands; five great cities spread evenly, with people
+travelling between them; great sites shaping their islands; and caves that meet the height map with no gap.
+
+**Over the world** (`census 1`): 5 cities and 77 other great sites, none in neighbouring squares, the nearest two
+12 km apart and the median 13 km; 82 destinations, 271 outposts, 165 barren. The cities on seed 1: a Pine fells
+island 25 km from home, a Thorn scrub ridge and a Mangrove shelf 60 to 70 km south, a Smoking cone 89 km east and a
+Sleeping giant 118 km west (a city on the giant's back). Six lanes join them, 51 to 105 km long, 13 traders between
+them, each round trip about a game day.
+
+White rings are the cities, gold rings the other great sites, blue lines the sea lanes, red dots traders at time 0
+(the lane off the left edge comes back on the right: the world wraps):
+
+![The world's great sites, cities and lanes](gameplay-loop-2026-11-23/world-sites.png)
+
+The five city islands, each levelled in terraces round its city (gold ring) with a harbour dredged off its landing
+(lists in `cities.txt`):
+
+![The five great cities](gameplay-loop-2026-11-23/cities.png)
+
+**Caves.** A cave network's mouth on a 2 m ground grid: the cut cells (black), the collar (gold) along the grid's
+own edges, its corners (orange) the vertices the cave mesh shares with the ground:
+
+![A cave mouth cut from the ground grid](gameplay-loop-2026-11-23/mouth.png)
+
+How the seam is made watertight, and why it stays so: the ground mesh is quads on a grid and simply leaves the cut
+cells out; its open edges are then exactly the cut's outline, and `CaveMouth` walks that outline as one loop of grid
+corners (cells that touch only at a corner are filled first, so the loop never pinches). The cave mesh's first row
+of quads joins those same corners, at the heights the ground gives them, to a ring inside the hill. So every edge
+of the hole is used by one ground quad and one cave quad: no gap, nothing to fill, no T-joins
+(`WorldSitesTests.ACaveMouthLeavesNoGap` builds the ground's edges and checks it). Two rules keep it so in play: the
+hole and the cave appear together on the near ground grid only (the far grids keep the ground whole), and the cave
+takes its rim from the ground's vertices rather than sampling the height again. Inside, rooms and passages are
+their own meshes hung from the throat; a cave network's 2 to 4 mouths are its ways in, one of them often a sea
+mouth.
+
+**Next:** lanes that go round islands and reefs; traders that stop at islands on the way and carry real goods
+(a stall that moves, D23); asks that send you along a lane; the cities' own asks and news; the cave's inside as a
+graph of rooms from the site's room and level counts.

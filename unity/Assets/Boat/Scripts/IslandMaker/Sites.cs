@@ -49,6 +49,8 @@ public sealed class SiteType
     public SiteSize smallest = SiteSize.Tiny;
     public float weight = 1f;
     public bool lure = true;
+    public SiteWork work;
+    public Vector2Int mouths;
 
     public bool Suits(Biome biome, float strangeness, SiteSize size)
     {
@@ -58,6 +60,15 @@ public sealed class SiteType
             if (b == biome.id) return true;
         return false;
     }
+}
+
+public enum SiteWork
+{
+    None,
+    City,
+    Crag,
+    Knoll,
+    Platform,
 }
 
 public enum SiteSize
@@ -179,6 +190,13 @@ public static class SiteTypes
         Find("rookerycity").roomWord = "galleries";
         Find("labyrinth").roomWord = "turns";
         Find("shipgraveyard").roomWord = "hulks";
+        Find("city").work = SiteWork.City;
+        Find("calderatown").work = SiteWork.Platform;
+        foreach (var id in new[] { "castle", "icefortress" }) Find(id).work = SiteWork.Crag;
+        Find("tower").work = SiteWork.Knoll;
+        foreach (var id in new[] { "temple", "labyrinth", "library", "giantsback", "glasscathedral" }) Find(id).work = SiteWork.Platform;
+        foreach (var id in new[] { "cavenetwork", "crystalcavern" }) Find(id).mouths = new Vector2Int(2, 4);
+        foreach (var id in new[] { "cave", "mine", "icehall", "seacave" }) Find(id).mouths = new Vector2Int(1, 1);
         foreach (var id in new[] { "cairn", "stone", "tidepool", "camp", "beacon", "weir", "midden", "boatshed", "well", "saltcairn" }) Find(id).lure = false;
     }
 

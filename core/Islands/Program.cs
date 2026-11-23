@@ -24,11 +24,17 @@ public static class Program
             case "faults":
                 Faults(seed);
                 return 0;
+            case "cities":
+                Cities(seed, args.Length > 2 ? args[2] : "cities.png");
+                return 0;
+            case "mouth":
+                Mouth(seed, args.Length > 2 ? args[2] : "mouth.png");
+                return 0;
             case "world":
                 WorldMap(seed, args.Length > 2 ? args[2] : "world.png");
                 return 0;
         }
-        Console.WriteLine("islands census|sheet|world [seed] [out.png] [count] [world]");
+        Console.WriteLine("islands census|sheet|world|cities|mouth|asks|faults [seed] [out.png] [count] [world]");
         return 1;
     }
 
@@ -82,6 +88,8 @@ public static class Program
         var profiles = new Dictionary<IslandProfile, int>();
         var sizes = new Dictionary<SiteSize, int>();
         var greats = new Dictionary<string, int>();
+        var ws = Sites(seed);
+        var greatAt = new List<Vector2Int>();
         for (int j = -10; j < 10; j++)
             for (int i = -20; i < 20; i++)
             {
@@ -94,7 +102,8 @@ public static class Program
                 forms[shape.recipe.form] = forms.TryGetValue(shape.recipe.form, out var f) ? f + 1 : 1;
                 beaches += shape.recipe.beaches;
                 landings += IslandCheck.Landings(shape).Count;
-                var plan = SitePlanner.Plan(shape);
+                var plan = IslandMaker.Settle(shape, ws.GrantOf(i, j));
+                if (plan.Count(SiteTier.Great) > 0) greatAt.Add(new Vector2Int(i, j));
                 profiles[plan.profile] = profiles.TryGetValue(plan.profile, out var pc) ? pc + 1 : 1;
                 sizes[plan.size] = sizes.TryGetValue(plan.size, out var sc) ? sc + 1 : 1;
                 points += plan.Points;
@@ -112,6 +121,106 @@ public static class Program
         Console.WriteLine("profiles: " + string.Join(", ", profiles.OrderBy(k => k.Key).Select(k => $"{k.Key} {k.Value}")));
         Console.WriteLine($"an island: {points / (float)islands:0.0} points, {minors / (float)islands:0.0} minor and {majors / (float)islands:0.0} major sites; islands breaking a site rule: {faulty}");
         Console.WriteLine("great sites: " + string.Join(", ", greats.OrderByDescending(k => k.Value).Select(k => $"{k.Key} {k.Value}")));
+        int touching = 0;
+        for (int a = 0; a < greatAt.Count; a++)
+            for (int b = a + 1; b < greatAt.Count; b++)
+                if (WorldSites.Apart(greatAt[a], greatAt[b]) <= WorldSites.GreatClear) touching++;
+        var nearest = greatAt.Select(a => greatAt.Where(b => b != a).Min(b => World.Distance(WorldSites.Middle(a), WorldSites.Middle(b))) / 1000f).OrderBy(x => x).ToList();
+        Console.WriteLine($"great sites in neighbouring squares: {touching}; great site to its nearest great site: least {nearest[0]:0.0} km, median {nearest[nearest.Count / 2]:0.0} km");
+        Console.WriteLine();
+        Console.WriteLine("# The great cities and their sea lanes (D27)");
+        foreach (var c in ws.cities)
+        {
+            var shape = IslandMaker.For(seed, c.x, c.y);
+            Console.WriteLine($"({c.x},{c.y}) {World.Distance(Vector2.zero, WorldSites.Middle(c)) / 1000f:0} km from home: {shape.recipe.biome.name}, {shape.recipe.form}, {shape.recipe.radius:0} m");
+        }
+        foreach (var l in ws.lanes) Console.WriteLine($"lane ({l.from.x},{l.from.y}) to ({l.to.x},{l.to.y}): {l.km:0} km, {l.traders} trader{(l.traders == 1 ? "" : "s")}, a round trip {ws.Round(l) / 86400f:0.0} game days");
+    }
+
+    static WorldSites Sites(int seed) => WorldSites.Make(seed, (i, j) => IslandPlan.For(seed, i, j) != null);
+
+    static void Cities(int seed, string path)
+    {
+        var ws = Sites(seed);
+        var shapes = new List<(IslandShape, IslandSites)>();
+        foreach (var c in ws.cities)
+        {
+            var shape = IslandMaker.For(seed, c.x, c.y);
+            shapes.Add((shape, IslandMaker.Settle(shape, SiteGrant.City)));
+        }
+        Tiles(path, shapes);
+    }
+
+    static void Tiles(string path, List<(IslandShape shape, IslandSites plan)> islands)
+    {
+        const int Tile = 240, Cols = 5;
+        int rows = (islands.Count + Cols - 1) / Cols;
+        var pic = new Picture(Tile * Cols, Tile * rows);
+        for (int k = 0; k < islands.Count; k++)
+        {
+            var (shape, plan) = islands[k];
+            Draw(pic, shape, plan, (k % Cols) * Tile, (k / Cols) * Tile, Tile);
+            pic.Number((k % Cols) * Tile + 6, (k / Cols) * Tile + 6, k + 1, 3);
+            var landings = IslandCheck.Landings(shape);
+            Console.WriteLine($"{k + 1,2}. {shape.recipe.Line()}; {landings.Count} landing{(landings.Count == 1 ? "" : "s")}");
+            Console.WriteLine($"    {plan.size} {plan.profile}, {plan.Points} points; draw: {plan.Why}{(shape.works.Count > 0 ? "; earthworks: " + string.Join(", ", shape.works.Select(w => w.kind)) : "")}");
+            foreach (var site in plan.sites.OrderByDescending(x => x.type.tier)) Console.WriteLine($"      {site.Line()}{(site.mouths.Count > 0 ? $"; {site.mouths.Count} cave mouth{(site.mouths.Count == 1 ? "" : "s")}" : "")}");
+            var faults = SiteRules.Faults(plan);
+            if (faults.Count > 0) Console.WriteLine("    FAULTS: " + string.Join("; ", faults));
+        }
+        pic.Save(path);
+        Console.WriteLine($"wrote {path}");
+    }
+
+    static void Mouth(int seed, string path)
+    {
+        var ws = Sites(seed);
+        IslandShape shape = null;
+        IslandSites plan = null;
+        foreach (var kv in ws.grants.OrderBy(k => k.Key.x * 1000 + k.Key.y))
+        {
+            if (kv.Value != SiteGrant.Great) continue;
+            var s = IslandMaker.For(seed, kv.Key.x, kv.Key.y);
+            var p = IslandMaker.Settle(s, kv.Value);
+            if (p.sites.Exists(x => x.mouths.Count > 0 && x.type.tier == SiteTier.Great))
+            {
+                shape = s;
+                plan = p;
+                Console.WriteLine($"({kv.Key.x},{kv.Key.y}): {s.recipe.Line()}");
+                break;
+            }
+        }
+        var site = plan.sites.First(x => x.mouths.Count > 0 && x.type.tier == SiteTier.Great);
+        var m = site.mouths[0];
+        const float Step = 2f;
+        var origin = new Vector2(Mathf.Floor(m.at.x / Step) * Step - 24f, Mathf.Floor(m.at.y / Step) * Step - 24f);
+        var cut = CaveMouth.Cut(shape.Height, Vector2.zero, Step, m.at, m.into, m.width, 10f);
+        const int Px = 20, Cells = 24;
+        var pic = new Picture(Cells * Px, Cells * Px);
+        int c0 = Mathf.FloorToInt(origin.x / Step), r0 = Mathf.FloorToInt(origin.y / Step);
+        for (int j = 0; j < Cells; j++)
+            for (int i = 0; i < Cells; i++)
+            {
+                var cell = new Vector2Int(c0 + i, r0 + j);
+                float h = shape.Height(cut.CellMiddle(cell));
+                bool hole = cut.cut.Contains(cell);
+                float g = Mathf.Clamp01(0.25f + h / 80f);
+                for (int y = 1; y < Px; y++)
+                    for (int x = 1; x < Px; x++) pic.Set(i * Px + x, (Cells - 1 - j) * Px + y, hole ? 0.05f : g * 0.6f, hole ? 0.05f : g, hole ? 0.08f : g * 0.5f);
+            }
+        for (int k = 0; k < cut.collarCorners.Count; k++)
+        {
+            var a = cut.collarCorners[k] - new Vector2Int(c0, r0);
+            var b = cut.collarCorners[(k + 1) % cut.collarCorners.Count] - new Vector2Int(c0, r0);
+            for (int t = 0; t <= Px; t++)
+            {
+                float x = Mathf.Lerp(a.x, b.x, t / (float)Px) * Px, y = (Cells - Mathf.Lerp(a.y, b.y, t / (float)Px)) * Px;
+                pic.Dot((int)x, (int)y, 1, 1f, 0.82f, 0.1f);
+            }
+            pic.Dot(a.x * Px, (Cells - a.y) * Px, 3, 1f, 0.3f, 0.1f);
+        }
+        pic.Save(path);
+        Console.WriteLine($"{site.Line()}: mouth {m.width:0} m wide facing {IslandShape.Bearing(-m.into):0} degrees; {cut.cut.Count} cells cut from a {Step:0} m grid, a collar of {cut.collar.Count} grid corners (each a throat vertex {Vector3.Distance(cut.collar[0], cut.throat[0]):0.0} m in); wrote {path}");
     }
 
     static void Asks(int seed, int days)
@@ -158,29 +267,21 @@ public static class Program
             for (int j = -10; j < 10; j++)
                 for (int i = -20; i < 20; i++)
                     if (!(i == 0 && j == 0) && IslandPlan.For(seed, i, j) != null) squares.Add((i, j));
-            foreach (var (i, j) in squares.OrderBy(s => s.i * s.i + s.j * s.j).Take(count)) shapes.Add(IslandMaker.For(seed, i, j));
+            var ws = Sites(seed);
+            var made = new List<(IslandShape, IslandSites)>();
+            foreach (var (i, j) in squares.OrderBy(s => s.i * s.i + s.j * s.j).Take(count))
+            {
+                var shape = IslandMaker.For(seed, i, j);
+                made.Add((shape, IslandMaker.Settle(shape, ws.GrantOf(i, j))));
+            }
+            Tiles(path, made);
+            return;
         }
-        else shapes = IslandMaker.Sheet(seed, count);
-        const int Tile = 240, Cols = 5;
-        int rows = (shapes.Count + Cols - 1) / Cols;
-        var pic = new Picture(Tile * Cols, Tile * rows);
-        for (int k = 0; k < shapes.Count; k++)
-        {
-            Draw(pic, shapes[k], (k % Cols) * Tile, (k / Cols) * Tile, Tile);
-            pic.Number((k % Cols) * Tile + 6, (k / Cols) * Tile + 6, k + 1, 3);
-            var landings = IslandCheck.Landings(shapes[k]);
-            var plan = SitePlanner.Plan(shapes[k]);
-            Console.WriteLine($"{k + 1,2}. {shapes[k].recipe.Line()}; {landings.Count} landing{(landings.Count == 1 ? "" : "s")}");
-            Console.WriteLine($"    {plan.size} {plan.profile}, {plan.Points} points; draw: {plan.Why}");
-            foreach (var site in plan.sites.OrderByDescending(x => x.type.tier)) Console.WriteLine($"      {site.Line()}");
-            var faults = SiteRules.Faults(plan);
-            if (faults.Count > 0) Console.WriteLine("    FAULTS: " + string.Join("; ", faults));
-        }
-        pic.Save(path);
-        Console.WriteLine($"wrote {path}");
+
+        Tiles(path, IslandMaker.Sheet(seed, count).Select(x => (x, IslandMaker.Settle(x, SiteGrant.Own))).ToList());
     }
 
-    static void Draw(Picture pic, IslandShape shape, int ox, int oy, int tile)
+    static void Draw(Picture pic, IslandShape shape, IslandSites plan, int ox, int oy, int tile)
     {
         var d = new IslandDraft(shape, tile + 1);
         var biome = shape.recipe.biome;
@@ -209,8 +310,9 @@ public static class Program
             int px = ox + (int)((l.shore.x + d.reach) / d.step), py = oy + tile - 1 - (int)((l.shore.y + d.reach) / d.step);
             pic.Dot(px, py, 3, 0.9f, 0.1f, 0.1f);
         }
-        foreach (var site in SitePlanner.Plan(shape).sites)
+        foreach (var site in plan.sites)
         {
+            foreach (var m in site.mouths) pic.Dot(ox + (int)((m.at.x + d.reach) / d.step), oy + tile - 1 - (int)((m.at.y + d.reach) / d.step), 2, 0.1f, 0.1f, 0.1f);
             int px = ox + (int)((site.at.x + d.reach) / d.step), py = oy + tile - 1 - (int)((site.at.y + d.reach) / d.step);
             if (site.type.tier == SiteTier.Great) Ring(pic, px, py, Mathf.Max(5, (int)(site.type.radius / d.step)), 1f, 0.82f, 0.1f);
             else if (site.type.tier == SiteTier.Major) Square(pic, px, py, 3, 1f, 0.5f, 0.05f);
@@ -251,15 +353,35 @@ public static class Program
         var pic = new Picture(w, h);
         for (int y = 0; y < h; y++)
             for (int x = 0; x < w; x++) pic.Set(x, y, 0.05f, 0.16f, 0.30f);
+        var ws = Sites(seed);
+        (int x, int y) At(Vector2 p) => ((int)((p.x - World.West) / IslandRecipe.Square * PerSquare), (int)((World.North - p.y) / IslandRecipe.Square * PerSquare));
+        foreach (var l in ws.lanes)
+        {
+            var a = WorldSites.Middle(l.from);
+            var b = World.Near(WorldSites.Middle(l.to), a);
+            for (int t = 0; t <= 400; t++)
+            {
+                var (x, y) = At(World.Wrap(Vector2.Lerp(a, b, t / 400f)));
+                pic.Set(x, y, 0.55f, 0.65f, 0.8f);
+            }
+            for (int n = 0; n < l.traders; n++)
+            {
+                var (x, y) = At(ws.TraderAt(l, n, 0.0, out _));
+                pic.Dot(x, y, 1, 1f, 0.3f, 0.3f);
+            }
+        }
         for (int j = -10; j < 10; j++)
             for (int i = -20; i < 20; i++)
             {
                 if (IslandPlan.For(seed, i, j) == null) continue;
                 int cx = (i + 20) * PerSquare + PerSquare / 2, cy = (9 - j) * PerSquare + PerSquare / 2;
                 Color c = i == 0 && j == 0 ? new Color(1f, 1f, 1f, 1f) : IslandRecipe.Roll(seed, i, j).biome.Look(IslandGround.Low).colour;
-                pic.Dot(cx, cy, 3, c.r, c.g, c.b);
+                pic.Dot(cx, cy, 2, c.r, c.g, c.b);
+                var g = ws.GrantOf(i, j);
+                if (g == SiteGrant.City) Ring(pic, cx, cy, 6, 1f, 1f, 1f);
+                else if (g == SiteGrant.Great) Ring(pic, cx, cy, 4, 1f, 0.82f, 0.1f);
             }
         pic.Save(path);
-        Console.WriteLine($"wrote {path} ({w} x {h}, a dot an island coloured by its biome's low ground; north up, home white)");
+        Console.WriteLine($"wrote {path} ({w} x {h}: a dot an island coloured by its biome; gold rings may hold a great site, white rings the five great cities, joined by their sea lanes with the traders red at time 0; north up, home white)");
     }
 }

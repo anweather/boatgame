@@ -95,6 +95,8 @@ public sealed class IslandRecipe
         lagoon = Mathf.Lerp(1.8f, 6f, P(14));
     }
 
+    public float EstimatedLand => Mathf.PI * radius * radius * stretch * (form == Landform.Twins ? 0.62f : form == Landform.Crescent ? 0.55f : 0.8f);
+
     public float Reach => radius * stretch * (1f + rough * 1.6f) + (reef != ReefKind.None ? reefOut + reefWidth : 0f) + 140f;
 
     public string Line() => $"{biome.name} ({biome.id}), {form}, {radius:0} m x{stretch:0.0}, peak {peak:0} m, {beaches} beach{(beaches == 1 ? "" : "es")}, cliffs {cliffs:0.00}, reef {reef}";

@@ -30,12 +30,25 @@ nothing in the game uses it yet (the islands in play are still `IslandPlan`'s fo
   parts) and the draw. `SiteRules`: the size bands, majors and minors allowed by size and profile, and
   `Faults(sites)`. A new site is an entry in `SiteTypes.All`; a biome-only one names its biome ids.
 
+- **The world's great sites** (D27): `WorldSites.Make(seed, holdsIsland)` (the caller says which squares hold an
+  island; the maker doesn't know the islands' plan) gives `grants` (`SiteGrant`: `City`, `Great`, `None`; `Own` is an
+  island deciding alone, for sheets), the five `cities`, the `lanes` (`SeaLane`) and `TraderAt(lane, n, time)`.
+  `IslandMaker.Settle(shape, grant)` plans the sites and shapes the ground for them (`Shape`).
+- **`Earthwork`** (`Level` with terraces, `Crag`, `Harbour`): `IslandShape.works`, applied in `Height` after
+  `Natural` (the island's own ground). A site kind's `work` (`SiteWork`) says which it makes.
+- **`CaveMouth.Cut(height, origin, step, at, into, width, depth)`**: on the ground mesh's own grid (its origin and
+  step), the `cut` cells, the `collarCorners` loop and the `collar` and `throat` rings. The ground mesh leaves out
+  the cut cells; the cave mesh joins `collar[k]` to `throat[k]`. A site's planned mouths are `IslandSite.mouths`
+  (`MouthPlace`); the cut is made at raising, on the grid the ground is drawn on.
+
 ## Rules
 
 - Plain arithmetic, any thread; the same recipe makes the same ground.
 - Every island it gives has a landing: a change that makes `EveryBiomesIslandsHaveALanding` fail is a broken maker.
 - Every island keeps the site rules (`SiteTests.EveryIslandKeepsTheSiteRules`; the census prints how many break one,
   and must print 0).
+- No great sites in neighbouring squares, five cities, every lane joined, no gap round a cave mouth
+  (`WorldSitesTests`).
 - Judge a change on the sheets: `dotnet run --project core/Islands -c Release -- sheet 1 biomes.png 20` and
   `... sheet 1 near.png 20 world`; `census 1` for the counts, `faults 1` for why recipes fail.
 

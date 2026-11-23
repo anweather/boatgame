@@ -1,0 +1,69 @@
+ 1. Sleeping giant (giant), Shelf, 289 m x1.3, peak 12 m, 2 beaches, cliffs 0.00, reef None; 1 landing
+    Large Destination, 28 points; draw: a city with a port: many asks, stalls, hirelings, a shipwright; the region's news; earthworks: Level, Harbour
+      Great a city with a port, 9 streets: port, commercial quarter, residential quarter, industrial quarter, temple quarter, shipyards, citadel
+      Major an old mine, 2 rooms
+      Major terraced gardens
+      Minor a shrine in the trees
+      Minor a hermit's hut
+      Minor a giant old tree
+      Minor a lone boat shed
+      Minor a giant's rib arch
+      Minor an abandoned camp
+      Minor an old beacon post
+      Minor a waterfall pool
+ 2. Thorn scrub (thorn), Ridge, 242 m x1.7, peak 55 m, 1 beach, cliffs 0.46, reef None; 5 landings
+    Large Destination, 28 points; draw: a city with a port: many asks, stalls, hirelings, a shipwright; the region's news; earthworks: Level, Harbour
+      Great a city with a port, 11 streets: port, commercial quarter, residential quarter, industrial quarter, old town, temple quarter, shipyards, market square, gardens, citadel
+      Major an old mine, 2 rooms; 1 cave mouth
+      Major a quarry
+      Minor a fresh spring
+      Minor a stone fish weir
+      Minor a blowhole
+      Minor a wreck on the beach
+      Minor a sea cave; 1 cave mouth
+      Minor a waterfall pool
+      Minor a fallen statue
+      Minor a hermit's hut
+ 3. Pine fells (pines), Dome, 292 m x1.8, peak 165 m, 2 beaches, cliffs 0.48, reef None; 5 landings
+    Large Destination, 33 points; draw: a city with a port: many asks, stalls, hirelings, a shipwright; the region's news; earthworks: Level, Harbour
+      Great a city with a port, 4 streets: port, commercial quarter, residential quarter, industrial quarter, old town, shipyards, market square, gardens
+      Major a small village, 10 houses
+      Major a stargazer's tower, 3 rooms
+      Major an old mine, 3 rooms; 1 cave mouth
+      Minor a waterfall pool
+      Minor a sea cave; 1 cave mouth
+      Minor a blowhole
+      Minor tide pools
+      Minor an old well
+      Minor an old beacon post
+      Minor a shell midden
+      Minor a wreck on the beach
+      Minor a grave mound
+ 4. Mangrove maze (mangrove), Shelf, 325 m x1.0, peak 8 m, 4 beaches, cliffs 0.00, reef None; 2 landings
+    Large Destination, 24 points; draw: a city with a port: many asks, stalls, hirelings, a shipwright; the region's news; earthworks: Level, Harbour
+      Great a city with a port, 12 streets: port, commercial quarter, residential quarter, industrial quarter, old town, citadel
+      Major temple ruins, 4 rooms
+      Minor a waterfall pool
+      Minor an abandoned camp
+      Minor a lone boat shed
+      Minor a shell midden
+      Minor a giant old tree
+      Minor a lookout cairn
+      Minor a fallen statue
+      Minor an old well
+ 5. Smoking cone (cone), Caldera, 413 m x1.6, peak 210 m, 1 beach, cliffs 0.51, reef None; 1 landing
+    Large Destination, 33 points; draw: a city with a port: many asks, stalls, hirelings, a shipwright; the region's news; earthworks: Level, Harbour
+      Great a city with a port, 9 streets on 2 levels: port, commercial quarter, residential quarter, industrial quarter, old town, temple quarter, shipyards, gardens
+      Major an islet in a crater lake
+      Major terraced gardens
+      Major a vent forge, 3 rooms
+      Minor a standing stone
+      Minor a stone fish weir
+      Minor an old well
+      Minor a hot spring
+      Minor a sea cave; 1 cave mouth
+      Minor a blowhole
+      Minor a fresh spring
+      Minor a fallen statue
+      Minor a grave mound
+wrote /tmp/claude-0/-home-user/10147137-b432-5725-b3eb-ec251d5778a9/scratchpad/cities.png

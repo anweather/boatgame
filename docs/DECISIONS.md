@@ -28,3 +28,4 @@
 | D24 | [Islands are made from recipes and biomes, and every island has a beach](adr/0024-islands-are-made-from-recipes-and-biomes.md) | Proposed |
 | D25 | [Combat reopened: hunting, being hunted, and perhaps boats](adr/0025-combat-reopened.md) | Proposed (the user to choose) |
 | D26 | [Every island has sites in three tiers, and a reason to go there](adr/0026-every-island-has-sites-in-three-tiers.md) | Proposed |
+| D27 | [Great sites are spread over the world, five great cities are joined by sea lanes, and a great site shapes its island](adr/0027-great-sites-shape-the-world-and-their-islands.md) | Proposed |

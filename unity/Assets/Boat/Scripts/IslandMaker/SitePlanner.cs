@@ -16,14 +16,22 @@ public sealed class IslandSite
     public float height;
     public int rooms, levels;
     public List<string> parts = new();
+    public readonly List<MouthPlace> mouths = new();
 
     public int Points => SiteTypes.Points(type.tier);
 
     public string Line() => $"{type.tier} {type.name}{(rooms > 1 ? $", {rooms} {type.roomWord}" : "")}{(levels > 1 ? $" on {levels} levels" : "")}{(parts.Count > 0 ? ": " + string.Join(", ", parts) : "")}";
 }
 
+public struct MouthPlace
+{
+    public Vector2 at, into;
+    public float width;
+}
+
 public sealed class IslandSites
 {
+    public SiteGrant grant;
     public IslandProfile profile;
     public SiteSize size;
     public float land;
@@ -55,6 +63,13 @@ public static class SiteRules
 {
     public const int MostGreat = 1, MostMinors = 10, LeastPoints = 3, LeastBarrenMinors = 3, MostBarrenMinors = 5;
     public const float TinyLand = 25000f, SmallLand = 80000f, MediumLand = 250000f, Gap = 12f;
+
+    public static IslandProfile ProfileOf(IslandRecipe recipe)
+    {
+        var size = SizeOf(recipe.EstimatedLand);
+        float roll = Seeded.Plan(recipe.seed, 300);
+        return roll < DestinationShare(size) ? IslandProfile.Destination : roll > 1f - BarrenShare(size) ? IslandProfile.Barren : IslandProfile.Outpost;
+    }
 
     public static SiteSize SizeOf(float land) => land < TinyLand ? SiteSize.Tiny : land < SmallLand ? SiteSize.Small : land < MediumLand ? SiteSize.Medium : SiteSize.Large;
 
@@ -112,17 +127,23 @@ public static class SitePlanner
         public List<Vector2> landings;
     }
 
-    public static IslandSites Plan(IslandShape shape)
+    public static IslandSites Plan(IslandShape shape, SiteGrant grant = SiteGrant.Own)
     {
         var g = Read(shape);
         float P(int k) => Seeded.Plan(shape.recipe.seed, 300 + k);
-        var plan = new IslandSites { land = g.draft.LandArea };
-        plan.size = SiteRules.SizeOf(plan.land);
-        float roll = P(0);
-        plan.profile = roll < SiteRules.DestinationShare(plan.size) ? IslandProfile.Destination : roll > 1f - SiteRules.BarrenShare(plan.size) ? IslandProfile.Barren : IslandProfile.Outpost;
+        var plan = new IslandSites { land = g.draft.LandArea, grant = grant };
+        plan.size = SiteRules.SizeOf(shape.recipe.EstimatedLand);
+        plan.profile = SiteRules.ProfileOf(shape.recipe);
+        if (grant == SiteGrant.None && plan.profile == IslandProfile.Destination) plan.profile = IslandProfile.Outpost;
+        if (grant == SiteGrant.Great || grant == SiteGrant.City) plan.profile = IslandProfile.Destination;
         var biome = shape.recipe.biome;
 
-        if (plan.profile == IslandProfile.Destination && Place(shape, g, plan, SiteTier.Great, 1, 10) == 0) plan.profile = IslandProfile.Outpost;
+        if (grant == SiteGrant.City)
+        {
+            var city = Put(shape, g, plan, SiteTypes.Find("city"), 1f, 9) ?? Put(shape, g, plan, SiteTypes.Find("city"), Tightest, 9) ?? AtLanding(shape, g, SiteTypes.Find("city"));
+            plan.sites.Add(city);
+        }
+        else if (plan.profile == IslandProfile.Destination && Place(shape, g, plan, SiteTier.Great, 1, 10) == 0) plan.profile = IslandProfile.Outpost;
         if (plan.profile != IslandProfile.Barren)
         {
             int most = SiteRules.MostMajors(plan.size);
@@ -135,7 +156,48 @@ public static class SitePlanner
         if (!plan.sites.Exists(x => x.type.tier > SiteTier.Minor)) Place(shape, g, plan, SiteTier.Minor, 1, 30, true);
         Place(shape, g, plan, SiteTier.Minor, Mathf.Min(minors, range.y) - plan.Count(SiteTier.Minor), 40);
         plan.draw = Draw(plan, biome);
+        foreach (var s in plan.sites) Mouths(shape, g, s);
         return plan;
+    }
+
+    static IslandSite AtLanding(IslandShape shape, Reading g, SiteType type)
+    {
+        var shore = g.landings.Count > 0 ? g.landings[0] : Vector2.zero;
+        var site = new IslandSite { type = type, at = shore - shore.normalized * type.radius * 0.5f, rooms = type.rooms.x, levels = type.levels.x };
+        site.height = shape.Height(site.at);
+        site.parts.AddRange(type.parts);
+        return site;
+    }
+
+    static void Mouths(IslandShape shape, Reading g, IslandSite site)
+    {
+        if (site.type.mouths.y <= 0) return;
+        var d = g.draft;
+        float U(int k) => Seeded.Plan(shape.recipe.seed, 900 + k + (int)(site.at.x * 7f) + (int)(site.at.y * 13f));
+        int want = site.type.mouths.x + (int)(U(0) * (site.type.mouths.y - site.type.mouths.x + 1));
+        float reach = Mathf.Max(site.type.radius, d.step * 3f);
+        var cells = new List<(float steep, int c)>();
+        for (int j = 1; j < d.cells - 1; j++)
+            for (int i = 1; i < d.cells - 1; i++)
+            {
+                int c = j * d.cells + i;
+                if (d.heights[c] < 1.5f || (d.At(i, j) - site.at).magnitude > reach) continue;
+                cells.Add((-g.slope[c], c));
+            }
+        cells.Sort((a, b) => a.steep.CompareTo(b.steep));
+        float width = site.type.tier == SiteTier.Great ? 8f : 5f;
+        foreach (var (steep, c) in cells)
+        {
+            if (site.mouths.Count >= want || -steep < 0.3f) break;
+            var p = d.At(c % d.cells, c / d.cells);
+            bool clear = true;
+            foreach (var m in site.mouths) clear &= (m.at - p).magnitude > reach * 0.5f;
+            if (!clear) continue;
+            int i0 = c % d.cells, j0 = c / d.cells;
+            var up = new Vector2(d.heights[c + 1] - d.heights[c - 1], d.heights[c + d.cells] - d.heights[c - d.cells]);
+            if (up.sqrMagnitude < 1e-6f) continue;
+            site.mouths.Add(new MouthPlace { at = d.At(i0, j0), into = up.normalized, width = width });
+        }
     }
 
     static IslandSite Draw(IslandSites plan, Biome biome)
@@ -160,7 +222,7 @@ public static class SitePlanner
         foreach (var t in SiteTypes.All)
         {
             k++;
-            if (t.tier != tier || (luresOnly && !t.lure) || !t.Suits(recipe.biome, recipe.strangeness, plan.size)) continue;
+            if (t.tier != tier || t.work == SiteWork.City || (luresOnly && !t.lure) || !t.Suits(recipe.biome, recipe.strangeness, plan.size)) continue;
             float w = t.weight * (t.biomes.Length > 0 ? 3f : 1f);
             float u = Mathf.Max(1e-6f, Seeded.Plan(recipe.seed, 400 + saltIndex * 97 + k));
             order.Add((-Mathf.Log(u) / w, t));

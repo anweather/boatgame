@@ -12,7 +12,7 @@
       Minor an old well
  2. Thorn scrub (thorn), Dome, 244 m x1.0, peak 65 m, 3 beaches, cliffs 0.40, reef None; 5 landings
     Medium Outpost, 17 points; draw: a cave of a few rooms: dark rooms, something kept there
-      Major a cave of a few rooms, 2 rooms
+      Major a cave of a few rooms, 2 rooms; 1 cave mouth
       Major terraced gardens
       Minor a standing stone
       Minor a giant old tree
@@ -23,8 +23,8 @@
       Minor a seabird rookery
       Minor a shrine on a hill
       Minor a fallen statue
- 3. Mangrove maze (mangrove), Crescent, 295 m x1.2, peak 9 m, 4 beaches, cliffs 0.00, reef None; 1 landing
-    Medium Destination, 21 points; draw: a giant castle: halls, towers, a keep, a dungeon under it
+ 3. Mangrove maze (mangrove), Crescent, 295 m x1.2, peak 9 m, 4 beaches, cliffs 0.00, reef None; 2 landings
+    Medium Destination, 21 points; draw: a giant castle: halls, towers, a keep, a dungeon under it; earthworks: Crag
       Great a giant castle, 20 rooms on 3 levels: gatehouse, bailey, keep, great hall, dungeon, sea gate, armoury
       Minor a wreck on the beach
       Minor a giant old tree
@@ -56,7 +56,7 @@
       Minor an abandoned camp
       Minor a grave mound
  7. Smoking cone (cone), Dome, 181 m x1.3, peak 153 m, 1 beach, cliffs 0.43, reef None; 7 landings
-    Medium Destination, 20 points; draw: a stone labyrinth: find the middle by its signs, and back
+    Medium Destination, 20 points; draw: a stone labyrinth: find the middle by its signs, and back; earthworks: Level
       Great a stone labyrinth, 34 turns on 2 levels: outer walls, middle, underground half
       Minor a shrine in the trees
       Minor a shrine on a hill
@@ -67,26 +67,28 @@
       Minor a giant old tree
       Minor a standing stone
  8. Organ pipes (organ), Mesa, 86 m x1.1, peak 75 m, 3 beaches, cliffs 0.74, reef Barrier; 4 landings
-    Small Outpost, 15 points; draw: terraced gardens: food for the crossing; seeds for home
-      Major terraced gardens
-      Major a cave of a few rooms, 3 rooms
+    Tiny Barren, 5 points; draw: a sea cave: shelter; something left inside
+      Minor a sea cave; 1 cave mouth
       Minor a fallen statue
       Minor a waterfall pool
       Minor a standing stone
       Minor an old well
-      Minor a lookout cairn
-      Minor a shrine in the trees
-      Minor a shrine on a hill
  9. Singing bamboo (bamboo), Twins, 150 m x2.0, peak 48 m, 4 beaches, cliffs 0.17, reef Fringing; 6 landings
-    Small Barren, 4 points; draw: a shrine in the trees: a carved verse, sometimes
-      Minor a shrine in the trees
+    Medium Outpost, 16 points; draw: a drowned temple: dive for it: idols, a bell
+      Major a drowned temple, 2 rooms
+      Major a stargazer's tower, 4 rooms
       Minor a lone boat shed
       Minor an abandoned camp
       Minor an old well
+      Minor a lookout cairn
+      Minor tide pools
+      Minor a shell midden
+      Minor a blowhole
+      Minor a sea cave; 1 cave mouth
 10. Mushroom wood (fungus), Dome, 226 m x1.2, peak 71 m, 1 beach, cliffs 0.01, reef None; 1 landing
-    Medium Destination, 25 points; draw: a great tower: a climb of many floors; from the top, every island in sight
+    Medium Destination, 25 points; draw: a great tower: a climb of many floors; from the top, every island in sight; earthworks: Crag
       Great a great tower, 27 rooms on 7 levels: gate, stair, top, lamp room
-      Major a cave of a few rooms, 3 rooms
+      Major a cave of a few rooms, 3 rooms; 1 cave mouth
       Minor a fresh spring
       Minor a seabird rookery
       Minor a hermit's hut
@@ -94,7 +96,7 @@
       Minor an abandoned camp
       Minor a lone boat shed
       Minor a grave mound
-      Minor a sea cave
+      Minor a sea cave; 1 cave mouth
       Minor a waterfall pool
 11. Salt pans (salt), Shelf, 145 m x1.2, peak 9 m, 4 beaches, cliffs 0.00, reef None; 1 landing
     Small Outpost, 15 points; draw: a lighthouse: a light seen 20 km at night; its keeper
@@ -104,7 +106,7 @@
       Minor an old beacon post
       Minor a salt-crust cairn
       Minor an old well
-      Minor a sea cave
+      Minor a sea cave; 1 cave mouth
       Minor a shell midden
       Minor a waterfall pool
 12. Whalefall (whalefall), Shelf, 104 m x1.2, peak 12 m, 3 beaches, cliffs 0.35, reef None; 6 landings
@@ -118,13 +120,10 @@
       Minor a lone boat shed
       Minor a blowhole
 13. Glass dunes (glass), Spires, 81 m x1.3, peak 12 m, 1 beach, cliffs 0.23, reef None; 1 landing
-    Small Outpost, 9 points; draw: a stargazer's tower: star charts for night crossings
-      Major a stargazer's tower, 3 rooms
+    Tiny Barren, 3 points; draw: a lightning-glass tree: a fulgurite branch
+      Minor a fallen statue
       Minor a blowhole
       Minor a lightning-glass tree
-      Minor a grave mound
-      Minor an old well
-      Minor a stone fish weir
 14. Lodestone red (rust), Spires, 186 m x1.2, peak 113 m, 2 beaches, cliffs 0.53, reef None; 4 landings
     Medium Outpost, 17 points; draw: a ruined keep: a view over the island; a strongroom
       Major a ruined keep, 4 rooms
@@ -149,7 +148,7 @@
       Minor an abandoned camp
 16. Geode isle (geode), Caldera, 129 m x1.1, peak 95 m, 3 beaches, cliffs 0.80, reef None; 3 landings
     Small Destination, 26 points; draw: the crystal cavern: the geode's heart: violet halls under the crater lake
-      Great the crystal cavern, 16 rooms on 4 levels: rim gate, violet hall, drowned geode
+      Great the crystal cavern, 16 rooms on 4 levels: rim gate, violet hall, drowned geode; 4 cave mouths
       Major temple ruins, 5 rooms
       Major a ruined keep, 3 rooms
       Minor a shrine in the trees
@@ -175,7 +174,7 @@
       Minor a seabird rookery
       Minor a shrine in the trees
 19. Lantern moss (glowmoss), Dome, 222 m x1.4, peak 52 m, 1 beach, cliffs 0.25, reef None; 3 landings
-    Medium Destination, 19 points; draw: a giant castle: halls, towers, a keep, a dungeon under it
+    Medium Destination, 19 points; draw: a giant castle: halls, towers, a keep, a dungeon under it; earthworks: Crag
       Great a giant castle, 39 rooms on 4 levels: gatehouse, bailey, keep, great hall, chapel, towers, sea gate, armoury
       Minor a shell midden
       Minor tide pools

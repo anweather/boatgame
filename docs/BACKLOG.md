@@ -461,6 +461,8 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | I03 | Twin islands: Seeded.Unit(seed, i, j, k) gives square (i, j) and (-i, -j) the same numbers, so 84 of 518 islands mirror another through home; a new Seeded variant for IslandPlan.For (moves every far island, so the golden views) | S | decide | curator |  | a spec, and whether to move every far island now or with I01 |  |
 | C10 | Combat reopened: choose none, creatures (hunt and be hunted, a held spear or torch), or creatures and boats against boats (D25) | S | decide | user |  | the user's choice in D25 |  |
 | I04 | Sites in play: an island's great, major and minor sites drawn on its ground (each a kit recipe or a marker at first), its draw seen from the sea, and the site rules kept as the islands are raised (D26) | L | decide | user | I01 | D24 and D26 accepted; then split by tier |  |
+| I05 | Cave mouths in the ground mesh: the near ground grid leaves out a mouth's cut cells and a cave mesh joins its collar to its throat, the seam checked watertight in the Editor (D27) | M | decide | user | I01 | D27 accepted |  |
+| I06 | Traders on the sea lanes: boats sailing between the five great cities on their timetables, seen at sea and met in port, their lanes bent round islands and reefs (D27) | L | decide | user | I01 | D27 accepted; then split (the lanes round land; the trader boats; trading with them) |  |
 
 ## Ideas with no task yet
 
