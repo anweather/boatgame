@@ -10761,3 +10761,116 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
 - The ship: `task/ships-info` (B260, B268, B273 with B270, B269, B259) compiles and the dock check passes with B273's hull; it merges in the PC's next batch. Her drift in Unity with the helm centred from a standstill (up to 30 degrees in two minutes under one or two sails) is not B270's measure (steered, then the wheel held at its balance); B269 and B270 are done on the core's numbers, and the held wheel is proved in Unity by B262 (the wheel). She rests aground at her berth: B282.
 - T64's slow set held the lock 34 minutes and left its Editor open: T69. The build-stamp test fails 2 in 5 on Windows: T70. F25 goes back to ready with what is left of it written at its foot.
 
+
+## The Mac's batch 10: R16, T68 and W11 done; R06's first two steps in (2026-11-23)
+
+- Taken on the curator's word, by id: R16, T68, W11, R06 set `doing`, `by mac` (503c525c), pushed before any work.
+- Each task its own commits, stacked R16, T68, W11, R06 (its steps 1 and 2), rebased over the PC's batch 2
+  (1f540f27: F07, F24, F28 and docs) before the regression test.
+- The regression test once on the lot (`layers.mjs origin/u1-sailing-test`: near, far, shared):
+  - lint no errors, 128 old reaches (131 before), 0 new; compile, and the sailing test's scene rebuilt to the byte;
+  - the Editor's tests 29 classes, all passed (2.7 min); the tools' tests 180 passed (with `dotnet` on the PATH);
+  - `dotnet test core` 543 of 544, the one failure `CheapOnTheWorkerThread` (the known timing test), 4.4 min;
+  - the quick run ab5bf6d60cc0, the kept answer to the bit (its kept file not committed: rule 8);
+  - the golden views 24 of 24 within their limits against the tip's take (`b10/golden-tip`), 0 moved;
+  - the horizon set and its rules, the batch's take and the tip's (`b10/horizon`, `b10/horizon-tip`): the same
+    verdicts on the same views (black 2 new, flat 18, haze 8, near 0, block 2 with hz-0000 and hz-2000 storm MENDED
+    on both): the Mac's known T67 failures, nothing of the batch's;
+  - the `body` (0 m) and `hands` (0.063 m) guards passing;
+  - build and two players (`net.mjs 30`): rudder 35, 2 players each, boats at most 0.77 m, the hour 0.000 h;
+  - one round of the sea views' frame rate against the Mac's new lines: all five FAIL, 10 to 13.5% under. The tip
+    (1f540f27) measured the same way at the same hour: within 2% of the batch (aboard-fair 22.4, fair-sea 20.4,
+    swell-sea 20.4, sunset 15.5, the-storm 31.5); the batch's starting tip (63e5a537) at the same hour 24.2, 22.7,
+    22.6, 17.6, 33.6, at its lines. So the PC's batch 2 (F07, F24, F28) takes about a tenth off the Mac's sea views;
+    not this batch's.
+  - How long: lint, compile and the Editor's tests 4 min, the tools' tests 0.5 min, core 4.4 min, the quick run 5 min,
+    the golden take 2 min, the horizon take 9.3 min and its rules 0.2 min, the near guards 3.6 min, two players 0.6 min,
+    the frame rate 2.5 min: about 32 min; with the tip's takes and the two bisecting benches about 60.
+- Not run (the nightly's): the full run, the core's long set, every other guard, three players.
+
+## R16 The save's last reach to the sky (2026-11-23, Done, the Mac)
+- Commits: `ec006638`, `597be21b`.
+- Did, as the curator ruled: the save keeps the pace as a plain record of its own, low in the map: `PaceRecord`
+  (`Sea/PaceRecord.cs`, module world, layer shared: the day's minutes, the start hour, the weather's pace and start, and
+  `PaceRecord.Named`, a setting by name) and the save's `weather` list of them, the same fields in the same order, so
+  a save's text is the same to the byte. The sky makes its pace from them (`PaceSettings.Of`: the dials by name, and a
+  save with storms but no radius keeps the earth's) and writes them (`Record`, `Kept`); the menu passes one to the other.
+  A save from before version 8 keeps its storms' numbers by name in the list (`PaceRecord.NamedIn`), as plain text.
+  `SaveGame` names neither `PaceSettings`, `Storms` nor `WorldShapes`.
+- Proved: the save's reaches: 3 lines before (`SaveGame.cs` PaceSettings 4 uses save>sky, Storms 1 save>sky,
+  WorldShapes 3 save>far), 0 after; lint 131 old, 128 after, 0 new. `modules-known.txt` not edited: those 3 lines for
+  the curator. Every version's save reads to the same game as the old reader (`SaveGameTests`, the old reader kept in
+  the test beside it), the core's text is Unity's (`SaveTests`), and the pace tests (`PaceTests`, `WeatherKindTests`,
+  `WorldShapeTests`) pass. Nothing seen changes: the batch's quick run, golden views and two players.
+- One thing that is not as before, only in tests: a save read and written again without the sky between keeps the
+  weather list it was read with (before, the save rewrote it from its pace). The game always writes a save from its
+  pace, so a player's save is the same; the save tests now pass the read save through the sky (`Loaded`) first.
+- Layers: the batch's.
+
+## T68 The Mac has its own kept frame-rate lines (2026-11-23, Done, the Mac)
+- Commits: `5254197d` (the test, the file named in what `bench.mjs` says), `05bd87cb` (the lines).
+- `bench.mjs` already read `tools/bench-lines.mac.txt` on the Mac (`linesFile`, since T55) but said
+  `bench-lines.txt`; it now names the file it judges by, and `benchlines.test.mjs` holds the pick by machine.
+- The lines: three rounds, one run of `bench.mjs 2560 1440 <out> --rounds 3` on 63e5a537 with R16 (nothing drawn
+  changed), with the Editor closed, at 2560x1440 in a window. The spread of the three rounds: 0.0 to 5.8% (dock-night
+  5.8, sunset 5.3, fog-island 4.9, hurricane 4.5; the rest under 3%). Lines 17 (sunset) to 35 (the-storm) fps.
+- Judged: a fourth round against the lines: 27 of 27 PASS (0.0 to 2.7% over, 0.3 to 2.1% under).
+- Slowed by a tenth (each view's frame times a tenth longer in that round's table, judged by the same code,
+  `boatgame-logs/b10/scripts/slowed.mjs`): 23 of 27 FAIL. 4 still pass (fair-sea, sunset, flax, torch-night): each ran
+  2.3 to 2.7% over its line, so a tenth slower lands 6.6 to 6.9% under. At 17 to 35 fps a whole-number line is a
+  coarse step (half a frame is 1.4 to 3%).
+- Layers: the tools' tests; the batch's.
+
+## W11 The sea is the same at x and at x less the world's width (2026-11-23, Done, the Mac)
+- Commits: `6c9853aa`, `09681113` (two bench views).
+- Did, as the curator ruled: the sea is left as it is but in a band of `World.SeamBand` (20 km) either side of the
+  seam; there it is the sea at x faded into the sea at x less the width (a smoothstep over the 40 km), worked out twice
+  only in the band (`SeaWaves`: `phaseOther`, `SeamShare`, `Sample`, `Displacement`, `Velocity`; the jobs' `Pack`; the
+  shader's `SeaSeamOther`, `SeaSeamTurn` and the foam's compute; `Sea.cs` writes `_SeaSeam` and `_SeaWaveSeam`, one
+  writer). A storm's swell is not faded: it is pinned to its storm, which the world copies with it, so it already
+  repeats (fading it was 1.47 m wrong). `TheCrestsNeverJump` untouched. `unity/docs/sea-and-waves.md`.
+- Proved (`SeaSeamTests`, core):
+  - the sea at 200 places in the band at 4 times, from a view at x and one at x less 240 km: height at most 0.497 mm
+    apart (slope 0.00011, foam 0.00002); on the old code by the same test 1717.6 mm (slope 0.65, foam 0.18);
+  - at the band's edges the sea is the sea outside to the bit: from a view each side, 40 places from each edge out,
+    the height, displacement and velocity the same bits with the other sea scrambled; the fade exactly 0, 0.5 and 1 at
+    the edges and the seam from both sides, 0 at the world's middle;
+  - mid-band (at the seam): the sea's rms height 0.93 times outside (the wind's sea repeats and is not lowered); the
+    waves that do not repeat 0.73 times. Each far-swell wave there stands at |cos(d/2)| of its height, d the two seas'
+    step, which moves 20 to 170 degrees a minute as the swell wanders: mid-band the far swell grows and fades over 2
+    to 18 minutes, from near nothing to its full height. Across the 40 km a raft at 3 m/s takes almost 4 hours, so the
+    change is slow; a sailor lying still at the seam could see the swell ease and come back.
+- The scripted crossing (`TOUR_ARGS="-tour-wrap"`, a build): at the seam ride 0.001 m, roll 0.06 and pitch 0.06
+  degrees, 0.003 m off its speed (W02: 0.001, 0.05, 0.04, 0.001); worst on the leg 0.008 m, 0.29, 0.42, 0.012 (W02:
+  0.008, 0.26, 0.46, 0.012). Its "sea at x and x - 240 km" reads 0.310 m (0.54 before): it asks one view for a place
+  240 km off, which this view's band does not reach; the two-view measure is the core test's.
+- Frame rate in the band (`bench.mjs ... -bench-views seam-sea,seam-off,swell-sea --rounds 3`, the swell-sea view's
+  weather at x = East and at 25 km west of the band): in the band 22.2 fps, outside 21.8 (the medians); no cost seen.
+  swell-sea 22.0, 2% under its new line, within the noise.
+- The sailing and bench kept lines: `sailing.mjs` the same as the tip's line for line; the bench's in the batch.
+- Behaviour a player could notice: only within 20 km of the seam (117 km east of home): the far swell lower and
+  slowly beating mid-band.
+- Layers: core, the touched Editor classes, the crossing, the batch's (with the horizon set).
+
+## R06 Each module has its own small scene: steps 1 and 2 (2026-11-23, back to ready, the Mac)
+- Step 1 (`969e6407`): the modules' scenes laid from their own list of parts (`Editor/ModuleScenes.cs`): `SeaSky`
+  (SkyPart, SeaPart, UnderSeaPart, CloudsPart) and `Island` (SkyPart, IslandsPart, CloudsPart), each with a still
+  camera of its own (`StandPart`, never in the sailing test), by the same builder (`SailingTestBuilder.Lay(path,
+  parts)`), Boat > Build Module Scenes, into `Scenes/Modules/` (committed, like the sailing test). Proved: the sailing
+  test rebuilt to the byte; the module scenes rebuilt twice to the same bytes; `ScenePartTests.EachModuleSceneHoldsItsOwnParts`.
+- Step 2 (`18d942bd`, `b79c8fc7`): the build holds the module scenes after the sailing test (`WindowsBuild.Scenes`),
+  and `-scene <name>` starts the game in one (`Play/StartScene.cs`, module measure, layer shared: the named scene is
+  loaded before the first scene's things wake). Proved in the build: `-scene SeaSky` logs "START SCENE SeaSky: Sky,
+  Sea, Sun, Main Camera, Under water", `-scene Island` "... Sky, Sun, Main Camera, Islands", no errors; started
+  without it the game logs no START SCENE and no exception; two players as before.
+- Not reached: step 3 (`views.mjs` and `bench.mjs --scene`, the kept views and lines: `ViewTaker` and `FrameMeter`
+  live in the sailing test and need a player or the helm) and step 4 (`layers.mjs`, `modules.mjs`). No pictures yet: the
+  Mac's `screencapture` gets only the desktop (no screen-recording leave).
+- Layers: the batch's.
+
+## Found on the way (batch 10)
+- The PC's batch 2 (F07, F24, F28) takes about a tenth off the Mac's sea views (aboard-fair 24.2 to 22.4, fair-sea
+  22.7 to 20.4, swell-sea 22.6 to 20.4, sunset 17.6 to 15.5, the-storm 33.6 to 31.5 fps; each build measured the same
+  hour, the Editor closed); against the Mac's new lines the tip fails five of five.
+- The tools' tests need `dotnet` on the PATH (`tools/sealook/spectrum.test.mjs`: six fail with ENOENT without it).
+- `tests.mjs --only WorldWrapTests` times out in the Editor (its long tests, over 10 min); `dotnet test core` runs it.
