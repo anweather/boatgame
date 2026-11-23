@@ -9665,3 +9665,27 @@ entry is in `docs/backlog/README.md`.
   8.33 is the Mac's GPU or the clouds before it (T62 names the clouds for d0-alt-250m-level).
 - For the curator: d0-alt-500m-level fails "never untextured" on the Mac only, by 0.33 square degrees; a line in
   `horizon-known.txt` or T62's scope.
+
+## B259 The ship's sails only for speed (2026-11-22, Blocked: the hull does not hold a heading with the helm centred, the Mac)
+
+- Taken by the Mac on the curator's word (a pc-lane task: the PC is busy and the ship's next tasks wait on it).
+- Seen wrong first: `polar.mjs Ship --wind 2 --sails <set> --free` (new on the branch: `--sails mfa` sets only those
+  masts' sails, `--free` leaves the helm centred, nobody steering, the sails trimmed, and reports the heading's drift
+  over the run): with every one of the seven sets the ship's heading drifts 25 to 180 degrees in 60 s at 40 to 180
+  degrees off a fresh wind (wind level 2, 8 m/s, a 2 m sea), the middle sail alone too (68 to 175):
+  `pictures/B259/polar-free-before.txt`. So the fore sail's pull (B256) is not the only turn; the hull turns itself.
+- Built (on `task/B259-sails-along`, not merged): each of a many-masted boat's sails pushes only along the boat's line,
+  at its mast on the centreline (`Sail.drivesAlong`, set by `BoatStep` when `masts > 1`; one-masted boats as before),
+  so which sails are set changes the speed, never the turn; the side force is gone, and with it the sails' yaw.
+- Measured after: still 25 to 158 degrees a minute for every set (`pictures/B259/polar-free-after.txt`); the speeds
+  as before within the drift's noise (all three 7.6 to 11.6 kn, one sail 5.7 to 6.8). The core gives the same
+  picture (`ShipSailsTests` on the branch, 30 s at 60 degrees): the bare hull with no sail set turns 140 to 160
+  degrees in 30 s in the same sea and on flat water, so the turn is the hull's own: a long hull with a centred rudder
+  and no skeg is not steady on a heading by itself. In the core a 4 m2 rudder (1.6 now) cut the middle sail's drift
+  at 60 degrees from 99 to 13 but not at 120 (44); a longer keel made it worse.
+- Why blocked, not done: the "Done when" (every set holds the heading with the tiller centred) cannot pass by the
+  sails alone. It needs a decision: give the ship a hull that holds a heading by itself (a skeg, a bigger rudder: it
+  changes how she turns), or read "holds its heading" as the wheel holding a course where it is left (B262).
+- Layers: lint (no errors), compile, the core's `ShipSailsTests` and `polar.mjs` on the branch; nothing merged, so no
+  batch layer applies.
+- For the curator: which of the two above? The branch's drive-along change is ready to go in with either.
