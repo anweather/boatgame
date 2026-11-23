@@ -23,7 +23,9 @@ node tools/landing.mjs moored [<folder>]
 node tools/landing.mjs tied
     a raft tied up when saved loads tied (B226): the bell struck, the player boards the raft at the berth, casts it off (it is theirs),
     makes it fast again to its post and steps ashore; saved; the raft laid 100 m away, untied; the save loaded: tied to
-    which post, where against where it was saved, and again a minute later (the save folder is put back after)
+    which post, where against where it was saved; then for a minute, as often as the Editor answers (about every 0.4 s on the PC), whether it is still tied and how
+    far its bow's cleat is from the post against the rope's length, "over the minute: ..." (T51; --cut casts it off
+    after the load, to see the reach fail; the save folder is put back after)
 node tools/landing.mjs ship
     the ship saved and loaded (B257): laid 400 m off the village with the player aboard, its sails set 1, 0.5 and 0
     (middle, fore, aft), saved; stowed and the player put ashore; loaded: laid, where against where it was saved, its
@@ -218,9 +220,23 @@ Sailor.Mine.Strand(Village.Instance.DockHead + UnityEngine.Vector3.up * 2f, 0f);
     await wait(4000);
     console.log(`the save loaded: ${editor.text(await editor.evaluate(state))}`);
     console.log(`  ${apart(editor.text(await editor.evaluate(where)).split(',').map(Number), saved)} m from where it was saved`);
-    await editor.seconds(60);
+    if (args.includes('--cut')) { await editor.evaluate('OwnRafts.Instance.rafts[0].MakeFast(null, 0f); return 1;'); console.log('cut loose on purpose (--cut)'); }
+    const reach = `var inv = System.Globalization.CultureInfo.InvariantCulture; var r = OwnRafts.Instance.rafts[0];
+var cleat = r.transform.TransformPoint(r.PainterCleat); var post = Bollard.At(${Math.floor(post / 100)});
+return string.Format(inv, "{0:0.000}|{1}|{2:0.000}|{3:0.000}", GameClock.Time, r.TiedTo != null ? r.TiedTo.Index : -1, (post.Top - cleat).magnitude, r.TieLength);`;
+    const samples = [];
+    const from = Number(editor.text(await editor.evaluate('return GameClock.Time;')));
+    for (;;) {
+      const [t, tiedTo, off, length] = editor.text(await editor.evaluate(reach)).split('|').map(Number);
+      samples.push({ t, tiedTo, off, length });
+      if (t - from >= 60) break;
+    }
+    const tiedAll = samples.filter((x) => x.tiedTo === Math.floor(post / 100)).length;
+    const most = samples.reduce((m, x) => (x.off > m.off ? x : m), samples[0]);
+    const rope = post % 100;
     console.log(`a minute later: ${editor.text(await editor.evaluate(state))}`);
     console.log(`  ${apart(editor.text(await editor.evaluate(where)).split(',').map(Number), saved)} m from where it was saved`);
+    console.log(`over the minute: tied to post ${Math.floor(post / 100)} in ${tiedAll} of ${samples.length} samples, the cleat at most ${most.off.toFixed(2)} m from the post (at ${(most.t - from).toFixed(1)} s) on a ${rope.toFixed(2)} m rope, least ${Math.min(...samples.map((x) => x.off)).toFixed(2)} m`);
   } finally {
     await stop();
     putBack(kept);
