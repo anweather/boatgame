@@ -353,7 +353,10 @@ not a bright band (`SkyCommon.hlsl`, `DeckAlong`, `DeckGrey`, `HazeUnderDeck`; `
   `SkyCommon.hlsl`: lower than `HorizonDip` from the eye over the sea) is drawn as `FarHaze` on its bearing ("The far
   haze", below), for every camera, and the cloud pass traces nothing more than 0.02 rad under the line
   (`CloudPass.shader`, `CloudsUnderTheHorizon`). The sky's murk, fog and the storm's shield grey toward the far haze on
-  the pixel's bearing, not toward one fog colour. Gone with it: the dark fill under the line that the sea was trusted
+  the pixel's bearing, not toward one fog colour. The air's own sum (`Atmosphere`, its brightest at level) reaches down to the world's
+  horizon, not to level (`OverTheHorizon`: from the line to twice the dip over it, the directions are spread over the
+  air's level to twice the dip), so from high up there is no even band of the level sky's colour between level and the
+  horizon line; at the line the sky is the far haze's own colour (`FarHaze` is the air at level). Gone with it: the dark fill under the line that the sea was trusted
   to cover (`_SeaHidesBelow`, `CloudFeature.SeaHidesBelow`, the 0.55 haze since B192, black before), the thin strip
   under the line drawn only for the sea to copy (B139's `UnderSeaHorizon`, its rain to the horizon, B178's order,
   B199's clouds in it) and the directions just below level drawn as the sky over it (`OverSeaSeenAt`). A gap in the

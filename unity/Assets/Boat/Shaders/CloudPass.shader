@@ -70,7 +70,7 @@ Shader "Hidden/Boat/Cloud Pass"
                 // Jimenez's interleaved gradient noise, moved on each frame.
                 float2 pixel = whole + 0.5 + _CloudFrame * 5.588238;
                 float jitter = frac(52.9829189 * frac(dot(pixel, float2(0.06711056, 0.00583715))));
-                float3 air = UnderDeck(d, Atmosphere(normalize(float3(d.x, max(d.y, 0.0), d.z)), sun), sun);
+                float3 air = UnderDeck(d, Atmosphere(OverTheHorizon(d), sun), sun);
                 o.clouds = CloudsAndRain(d, sun, whole + 0.5, jitter, air);
                 o.rays = RaysShade(d, sun, jitter, air);
                 return o;

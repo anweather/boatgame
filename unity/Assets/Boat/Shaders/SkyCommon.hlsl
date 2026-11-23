@@ -61,6 +61,13 @@ bool UnderTheHorizon(float3 d)
 {
     return d.y < -HorizonDip(EyeOver(_SeaLevel));
 }
+
+float3 OverTheHorizon(float3 d)
+{
+    float dip = HorizonDip(EyeOver(_SeaLevel));
+    float up = dip > 0.0 ? d.y + dip * saturate(1.0 - d.y / (2.0 * dip)) : d.y;
+    return normalize(float3(d.x, max(up, 0.0), d.z));
+}
 static const float LowSunBody = 0.35;
 static const float MaxDistance = 60000.0;
 static const int EmptyBeforeStriding = 4;
