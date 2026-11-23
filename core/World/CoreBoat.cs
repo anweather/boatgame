@@ -75,6 +75,7 @@ public sealed class CoreBoat
             dragMass = d.mass,
             planingDrag = d.planingDrag,
             slips = d.slips,
+            slipsAcross = d.slipsAcross,
         };
         w.Load(verts.ToArray(), tris.ToArray(), max - min);
         return w;

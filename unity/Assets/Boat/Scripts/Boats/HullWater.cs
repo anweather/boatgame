@@ -18,6 +18,7 @@ public sealed class HullWater
     public const float WaterDensity = 1025f, Gravity = 9.81f, Viscosity = 1.0e-6f;
 
     public float slips = 1f;
+    public float slipsAcross = -1f;
     public float pressureLinear = 100f;
     public float pressureQuadratic = 520f;
     public float pressureFalloff = 2f;
@@ -172,15 +173,21 @@ public sealed class HullWater
 
                 float cos = Vector3.Dot(v / vm, n);
                 float r = vm / referenceSpeed;
+                float slide = slips;
+                if (slipsAcross >= 0f)
+                {
+                    float across = Vector3.Dot(v, body.TransformDirection(Vector3.right)) / vm;
+                    slide = slips + (slipsAcross - slips) * across * across;
+                }
                 if (cos > 0f)
                 {
-                    Vector3 push = -(pressureLinear * r + pressureQuadratic * r * r) * slips * area * Mathf.Pow(cos, pressureFalloff) * n;
+                    Vector3 push = -(pressureLinear * r + pressureQuadratic * r * r) * slide * area * Mathf.Pow(cos, pressureFalloff) * n;
                     force += push;
                     TorqueByKind[2] += Vector3.Cross(arm, push);
                 }
                 else
                 {
-                    Vector3 pull = (suctionLinear * r + suctionQuadratic * r * r) * slips * area * Mathf.Pow(-cos, suctionFalloff) * n;
+                    Vector3 pull = (suctionLinear * r + suctionQuadratic * r * r) * slide * area * Mathf.Pow(-cos, suctionFalloff) * n;
                     force += pull;
                     TorqueByKind[3] += Vector3.Cross(arm, pull);
                 }

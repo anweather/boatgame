@@ -49,6 +49,8 @@ public class BoatDesign
     [Header("Oars")]
     [Tooltip("How much of the water's pressure drag the hull feels (Hull.slips): 1 as its shape has it.")]
     public float slips = 1f;
+    [Tooltip("How much of it the hull feels moving across her line (sideways, and her ends in a turn), when that differs from slips; below 0: as slips.")]
+    public float slipsAcross = -1f;
     [Tooltip("People rowing or paddling.")]
     public int rowers = 2;
     [Tooltip("Average push of one rower (N) at a standstill.")]
@@ -69,6 +71,8 @@ public class BoatDesign
     [Header("Steering")]
     [Tooltip("The rudder or steering oar's area under water (m^2).")]
     public float rudderArea = 0.12f;
+    [Tooltip("The strips of the hull's lateral plane felt as a low wing (Fin): her underwater side and keel; none on a boat whose faces alone hold her.")]
+    public Fin[] fins = new Fin[0];
 
     [Header("Sail")]
     [Tooltip("Sail area (m^2); 0 for none.")]
@@ -174,7 +178,6 @@ public class BoatDesign
         name = "Ship",
         slips = 0.1f,
         rowers = 4, pushPerRower = 160f, strokeSpeed = 3.6f, strokePeriod = 2.2f,
-        rudderArea = 1.6f,
         squareSail = true,
     });
 }

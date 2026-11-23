@@ -52,6 +52,7 @@ public sealed class BoatStep
             Sails[m] = new Sail(d);
             Sails[m].area = sailArea / Sails.Length;
             Sails[m].forward = d.mastForward + MastOffset(d, m);
+            Sails[m].drivesAlong = d.masts > 1;
         }
         Sail = Sails[0];
         MastStrength = d.MastStrength;
@@ -109,6 +110,8 @@ public sealed class BoatStep
         Bilge.Step(body, hull, dt);
         Oars.Apply(body, WaterlineOf(design), dt, depthAt);
         Rudder.Apply(body, hull.WaterVelocity);
+        if (design.fins != null)
+            foreach (var f in design.fins) f.Apply(body, hull.WaterVelocity);
         Anchor.Step(body, Mathf.Clamp(anchoring, -1f, 1f), bedAt, dt);
         Moor();
         Motor.throttle = Mathf.Clamp(throttle + lever, -1f, 1f);

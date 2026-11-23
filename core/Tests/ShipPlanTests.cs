@@ -422,7 +422,7 @@ public class ShipPlanTests
             {
                 var dd = d;
                 int cc = c;
-                jobs.Add(System.Threading.Tasks.Task.Factory.StartNew(() => QuickRun.ShipSailed(dd, cc), System.Threading.Tasks.TaskCreationOptions.LongRunning));
+                jobs.Add(System.Threading.Tasks.Task.Factory.StartNew(() => QuickRun.ShipSailed(dd, cc, held: dd.name == "Ship"), System.Threading.Tasks.TaskCreationOptions.LongRunning));
             }
         var ways = jobs.Select(j => j.Result).ToList();
         int n = QuickRun.ShipCourses.Length;
