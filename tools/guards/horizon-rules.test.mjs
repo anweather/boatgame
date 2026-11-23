@@ -57,7 +57,7 @@ test('a take that took fewer pictures than its views file asked fails, naming th
   assert.deepEqual(withoutPictures(pictures).map((p) => p.name), ['a', 'b', 'b-without']);
 });
 
-const expected = { A: 'black', A2: 'black', A3: 'black', B: 'flat', C: 'flat', D: 'black', F: 'haze', H: 'haze', H2: 'haze', I: 'haze', S1: 'black', J: 'block', N1: 'flat', N2: 'black', E: 'near', G: 'near' };
+const expected = { A: 'black', A2: 'black', A3: 'black', B: 'flat', C: 'flat', D: 'black', F: 'haze', H: 'haze', H2: 'haze', I: 'haze', S1: 'black', J: 'block', K: 'block', N1: 'flat', N2: 'black', E: 'near', G: 'near' };
 
 test("the picture sums: each of the review's tampered pictures fails its rule, the clean pictures under them pass but for the night sea, and the tip's blank blocks fail by name", () => {
   const out = mkdtempSync(path.join(os.tmpdir(), 'horizon-'));
@@ -81,6 +81,7 @@ test("the picture sums: each of the review's tampered pictures fails its rule, t
   assert.ok(fails('near-figure-noon-3-without').includes('block'));
   assert.deepEqual(fails('hz-0618-fog'), []);
   for (const name of ['alt-250m-level', 'alt-500m-level']) assert.ok(fails(name).includes('block'), `${name}: the far field's batch's band standing on the line from height, its slope 4 of 255, is a blank block (F24)`);
+  for (const name of ['f24-hz-0000-fair', 'f24-alt-250m-0000-away']) assert.ok(!fails(name).includes('block'), `${name}: F24's night glow runs smoothly from the line into the sky over it, no edge: not a blank block (T66)`);
   const fog = items.find((i) => i.name === 'hz-0618-fog');
   const sunless = path.join(out, 'sunless.json');
   writeFileSync(sunless, JSON.stringify([{ ...fog, sunAt: null }]));

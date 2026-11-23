@@ -30,3 +30,5 @@ alt-500m-level block a pale band standing on the line from height: no cloud draw
 alt-500m-down30 block a pale band standing on the line from height: no cloud drawn at or under level (F24)
 d0-alt-250m-level block a pale band standing on the line from height: no cloud drawn at or under level (F24)
 d0-alt-500m-level block a pale band standing on the line from height: no cloud drawn at or under level (F24)
+hz-1000-storm block a pale clipped-white band standing on the line either side of the storm, under cloudless sky (F24 mends it; fails since the drift rule, T66)
+hz-1600-storm block a pale clipped-white band standing on the line either side of the storm, under cloudless sky (F24 mends it; fails since the drift rule, T66)
