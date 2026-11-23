@@ -137,6 +137,12 @@ public sealed partial class SeaWaves
         hasBank = true;
     }
 
+    public static double WholeTimesRound(double kx)
+    {
+        double cycle = 2.0 * System.Math.PI / World.Around;
+        return System.Math.Round(kx / cycle) * cycle;
+    }
+
     public static (Vector2 dir, float k) AroundTheWorld(float length, float angle)
     {
         double k = 2.0 * System.Math.PI / length, r = angle * System.Math.PI / 180.0;
@@ -325,8 +331,8 @@ public sealed partial class SeaWaves
 
     void AddSwell(float angle, float wavelength, float a, float phase)
     {
-        float k = 2f * Mathf.PI / Mathf.Max(wavelength, 1f), r = angle * Mathf.Deg2Rad;
-        swell[swellCount++] = new Wave { dir = new Vector2(Mathf.Cos(r), Mathf.Sin(r)), k = k, a = a, omega = Mathf.Sqrt(Gravity * k), phase0 = phase * 6.2831853f, tag = SwellBend.OrdinaryWave };
+        var (dir, k) = AroundTheWorld(Mathf.Max(wavelength, 1f), angle);
+        swell[swellCount++] = new Wave { dir = dir, k = k, a = a, omega = Mathf.Sqrt(Gravity * k), phase0 = phase * 6.2831853f, tag = SwellBend.OrdinaryWave };
     }
 
     /// <summary>The sea a steady wind and swell would raise, all at once: for tests and a sea set by hand.</summary>
@@ -385,7 +391,7 @@ public sealed partial class SeaWaves
         for (int i = 0; i < drawn; i++)
         {
             ref var w = ref waves[i];
-            double p = w.omega * time + w.phase0 - w.k * (w.dir.x * originX + w.dir.y * originZ);
+            double p = w.omega * time + w.phase0 - WholeTimesRound((double)w.k * w.dir.x) * originX - (double)w.k * w.dir.y * originZ;
             p -= System.Math.Floor(p / (2.0 * System.Math.PI)) * (2.0 * System.Math.PI);
             phase[i] = (float)p;
         }

@@ -225,7 +225,7 @@ public sealed class StormSwell
     {
         var b = bands[swell * Bands + band];
         float length = Length(BandPeriod[band]);
-        double k = 2.0 * System.Math.PI / length, p = Phase(swells[swell].key, band) + k * ((double)b.toward.x * b.from.x + (double)b.toward.y * b.from.y);
+        double k = 2.0 * System.Math.PI / length, p = Phase(swells[swell].key, band) + SeaWaves.WholeTimesRound(k * b.toward.x) * b.from.x + k * b.toward.y * b.from.y;
         p -= System.Math.Floor(p / (2.0 * System.Math.PI)) * (2.0 * System.Math.PI);
         return (b.toward, length, 0.5f * b.height, (float)p);
     }
