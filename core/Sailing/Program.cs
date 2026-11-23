@@ -1,4 +1,4 @@
-// Sailing's quick run without Unity (T16): `dotnet run --project core/Sailing -c Release -- [trip] [calm] [swell] [way] [cross] [roll]` (or `leg <seed> <out|home> <craft> [<world>]`, one crossing leg) prints QuickRun's lines (all four with none named), each as the scripted run or its Editor tool prints it, the scenes run side by side on the machine's cores and printed in order; tools/sailing.mjs says how long it took.
+// Sailing's quick run without Unity (T16): `dotnet run --project core/Sailing -c Release -- [trip] [calm] [swell] [way] [cross] [roll] [ship]` (or `leg <seed> <out|home> <craft> [<world>]`, one crossing leg; `plan`, the ship's plan as JSON for tools/ship-plan.py) prints QuickRun's lines (all four with none named), each as the scripted run or its Editor tool prints it, the scenes run side by side on the machine's cores and printed in order; tools/sailing.mjs says how long it took.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -20,6 +20,11 @@ if (args.Length > 0 && args[0] == "sea")
         var place = new UnityEngine.Vector3(float.Parse(args[i + 1], inv), 0f, float.Parse(args[i + 2], inv));
         Console.WriteLine(QuickRun.SeaSaid(crossing, place, world));
     }
+    return 0;
+}
+if (args.Length > 0 && args[0] == "plan")
+{
+    Console.WriteLine(ShipPlanJson.Of());
     return 0;
 }
 if (args.Length > 0 && args[0] == "leg")
@@ -44,12 +49,12 @@ if (args.Length > 0 && args[0] == "leg")
     Console.WriteLine(QuickRun.Cross(legSeed, legOut, legCraft, legWorld).line);
     return 0;
 }
-var known = new[] { "trip", "calm", "swell", "way", "cross", "roll" };
-var asked = args.Length == 0 ? known.Where(k => k != "cross" && k != "roll").ToArray() : args;
+var known = new[] { "trip", "calm", "swell", "way", "cross", "roll", "ship" };
+var asked = args.Length == 0 ? known.Where(k => k != "cross" && k != "roll" && k != "ship").ToArray() : args;
 foreach (var a in asked)
     if (!known.Contains(a))
     {
-        Console.Error.WriteLine($"unknown scene {a}: trip, calm, swell, way, cross or roll");
+        Console.Error.WriteLine($"unknown scene {a}: trip, calm, swell, way, cross, roll or ship");
         return 2;
     }
 var jobs = new List<Func<string>>();
@@ -89,6 +94,16 @@ foreach (var a in asked)
                         var feels = QuickRun.Feels(40f, true, w, out var weather, o);
                         return $"B202 the village canoe in the core{(o ? "" : " without its outrigger")}, seated, held at each heading, {(w > 0f ? "the wind's waves at level " + w.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) : "the wind's waves stilled")}: {QuickRun.WeatherSaid(weather)}\n" + string.Join("\n", feels.Select(QuickRun.Said));
                     });
+                }
+            break;
+        case "ship":
+            jobs.Add(() => QuickRun.ShipRights().line);
+            foreach (var design in new[] { BoatDesign.Ship, QuickRun.ShipOf247 })
+                for (int c = 0; c < QuickRun.ShipCourses.Length; c++)
+                {
+                    var dd = design;
+                    int cc = c;
+                    jobs.Add(() => QuickRun.ShipSailed(dd, cc).line);
                 }
             break;
         case "way":

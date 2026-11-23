@@ -22,6 +22,8 @@ public class BoatDesign
     public float endSharpness = 1.6f;
     [Tooltip("How much the gunwale rises at the ends.")]
     public float sheer = 0.1f;
+    [Tooltip("A flat stern (a transom): the share of the stern's half-length its narrowing is cut short by; 0 pointed.")]
+    public float transom;
     [Tooltip("A keel fin under the hull: how deep (m, 0 for none) and how much of the length it runs.")]
     public float keelDepth;
     public float keelLength = 0.7f;
@@ -85,6 +87,8 @@ public class BoatDesign
 
     /// <summary>The sail's push acts this high above the mast's foot (m).</summary>
     public float MastArm => sailHeight + depth * 0.5f;
+    public const float Damping = 0.01f, DampedUpTo = ShipPlan.MassOf247;
+    public float LinearDamping => Damping * Mathf.Min(1f, DampedUpTo / Mathf.Max(mass, 1f));
     public float MastStrength => mastStrength > 0f ? mastStrength : sailArea * MastArm * (squareSail ? 1.15f : 1.3f) * 230f;
 
     public const float WovenSailShare = 1.5f, WovenMastHoldsWind = 36f;
@@ -165,16 +169,12 @@ public class BoatDesign
         sailArea = 45f, sailHeight = 4.5f, mastForward = 0.5f, squareSail = true,
     };
 
-    public static BoatDesign Ship => new()
+    public static BoatDesign Ship => ShipPlan.Lined(new()
     {
         name = "Ship",
-        length = 20f, beam = 5.5f, depth = 1.25f,
-        sectionSquareness = 2.6f, endSharpness = 1.5f, sheer = 0.2f, keelDepth = 1.3f, keelLength = 0.8f,
-        mass = 14000f, centreOfMassHeight = 0.05f,
         slips = 0.1f,
         rowers = 4, pushPerRower = 160f, strokeSpeed = 3.6f, strokePeriod = 2.2f,
         rudderArea = 1.6f,
-        sailArea = 300f, sailHeight = 6f, mastForward = 0.5f, squareSail = true,
-        masts = 3, mastSpread = 6f, planingDrag = 0.008f, deckBelow = 0.45f,
-    };
+        squareSail = true,
+    });
 }

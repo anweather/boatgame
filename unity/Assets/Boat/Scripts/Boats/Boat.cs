@@ -351,7 +351,7 @@ public class Boat : MonoBehaviour
         bool held = Body.isKinematic;
         Body.isKinematic = false;
         Body.mass = design.mass;
-        Body.linearDamping = 0.01f;
+        Body.linearDamping = design.LinearDamping;
         Body.angularDamping = 0.05f;
         Body.interpolation = RigidbodyInterpolation.Interpolate;
         Body.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;

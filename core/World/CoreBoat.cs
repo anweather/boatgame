@@ -52,6 +52,7 @@ public sealed class CoreBoat
         dryCentre = DryCentre(d);
         dryInertia = DryInertia(d);
         body.mass = d.mass;
+        body.linearDamping = d.LinearDamping;
         body.centerOfMass = dryCentre;
         body.inertiaTensor = dryInertia;
         body.position = at + Vector3.up * d.depth * 0.4f;

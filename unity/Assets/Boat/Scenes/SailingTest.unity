@@ -232,6 +232,7 @@ MonoBehaviour:
     sectionSquareness: 10
     endSharpness: 0
     sheer: 0
+    transom: 0
     keelDepth: 0
     keelLength: 0.7
     carved: 0
@@ -486,6 +487,7 @@ MonoBehaviour:
     sectionSquareness: 10
     endSharpness: 0
     sheer: 0
+    transom: 0
     keelDepth: 0
     keelLength: 0.7
     carved: 0
@@ -788,6 +790,7 @@ MonoBehaviour:
     sectionSquareness: 10
     endSharpness: 0
     sheer: 0
+    transom: 0
     keelDepth: 0
     keelLength: 0.7
     carved: 0
@@ -1175,6 +1178,7 @@ MonoBehaviour:
     sectionSquareness: 10
     endSharpness: 0
     sheer: 0
+    transom: 0
     keelDepth: 0
     keelLength: 0.7
     carved: 0
@@ -1596,18 +1600,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Boat
   design:
     name: Ship
-    length: 20
-    beam: 5.5
-    depth: 1.25
-    sectionSquareness: 2.6
-    endSharpness: 1.5
-    sheer: 0.2
-    keelDepth: 1.3
+    length: 28
+    beam: 7
+    depth: 4.6
+    sectionSquareness: 3.4
+    endSharpness: 1.2
+    sheer: 0.4
+    transom: 0.25
+    keelDepth: 0.5
     keelLength: 0.8
     carved: 0
-    deckBelow: 0.45
-    mass: 14000
-    centreOfMassHeight: 0.05
+    deckBelow: 0.6
+    mass: 143000
+    centreOfMassHeight: 2.8656406
     awash: 0
     shedsWater: 0
     leak: 0
@@ -1618,11 +1623,11 @@ MonoBehaviour:
     strokePeriod: 2.2
     motorPush: 0
     motorSpeed: 12
-    planingDrag: 0.008
+    planingDrag: 0.00078321685
     rudderArea: 1.6
-    sailArea: 300
-    sailHeight: 6
-    mastForward: 0.5
+    sailArea: 423.815
+    sailHeight: 8.310263
+    mastForward: 0.75
     squareSail: 1
     mastStrength: 0
     masts: 3
@@ -1946,6 +1951,7 @@ MonoBehaviour:
     sectionSquareness: 2.2
     endSharpness: 1.1
     sheer: 0.2
+    transom: 0
     keelDepth: 0.06
     keelLength: 0.8
     carved: 1
@@ -2200,6 +2206,7 @@ MonoBehaviour:
     sectionSquareness: 10
     endSharpness: 0
     sheer: 0
+    transom: 0
     keelDepth: 0
     keelLength: 0.7
     carved: 0
@@ -2716,6 +2723,7 @@ MonoBehaviour:
     sectionSquareness: 10
     endSharpness: 0
     sheer: 0
+    transom: 0
     keelDepth: 0
     keelLength: 0.7
     carved: 0
@@ -3456,6 +3464,7 @@ MonoBehaviour:
     sectionSquareness: 2
     endSharpness: 1.2
     sheer: 0.06
+    transom: 0
     keelDepth: 0
     keelLength: 0.7
     carved: 1
@@ -3739,6 +3748,7 @@ MonoBehaviour:
     sectionSquareness: 3
     endSharpness: 1.1
     sheer: 0.2
+    transom: 0
     keelDepth: 0.06
     keelLength: 0.8
     carved: 1
