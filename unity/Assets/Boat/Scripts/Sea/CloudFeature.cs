@@ -12,7 +12,7 @@ using UnityEngine.Rendering.Universal;
 // traced at half resolution with a clamped history. For other cameras (the sky's reflection probe, the
 // Scene view) it only says "no clouds from the pass", and the skybox marches them itself, more cheaply.
 //
-// Added to the URP renderer by the scene builder (SailingTestBuilder.EnsureCloudFeature).
+// Added to the URP renderer by the scene builder (CloudsPart, R02).
 public class CloudFeature : ScriptableRendererFeature
 {
     [Tooltip("The clouds' resolution on each axis, as a share of the screen's.")]
