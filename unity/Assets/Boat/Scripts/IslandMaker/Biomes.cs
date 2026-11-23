@@ -7,6 +7,7 @@ public static class Biomes
     public static readonly GroundLook ShallowWater = new("shallow water", C(0.16f, 0.52f, 0.58f));
     public static readonly GroundLook CoralReef = new("reef", C(0.62f, 0.72f, 0.62f));
     public static readonly GroundLook FreshWater = new("fresh water", C(0.20f, 0.38f, 0.48f));
+    public static readonly GroundLook RiverWater = new("river", C(0.24f, 0.46f, 0.50f));
     public static readonly GroundLook PackedEarth = new("packed earth", C(0.55f, 0.47f, 0.36f));
     public static readonly GroundLook Hedgerow = new("hedgerow", C(0.12f, 0.24f, 0.10f));
     public static readonly GroundLook[] Crops =
@@ -41,6 +42,16 @@ public static class Biomes
             growth = new[] { "oak", "hawthorn hedge", "wildflowers", "flax" }, roams = new[] { "sheep", "hare", "skylark" }, fish = new[] { "mackerel", "bass" },
             goods = new[] { "wool", "grain", "cheese", "flax", "cider" }, wrecks = new[] { "grain barge" }, signs = new[] { "green hills on the horizon", "smoke from farm chimneys", "the smell of cut hay" },
             oddity = "nothing odd: rolling green hills, hedged fields and sheep, an easy place to land",
+        },
+        new Biome
+        {
+            id = "jungle", name = "Cloud jungle", warmth = 0.85f, wetness = 0.95f, strangeness = 0.15f, reefShare = 0.4f, cliffShare = 0.45f,
+            peak = new Vector2(90f, 260f), radius = new Vector2(220f, 620f), forms = new[] { Landform.Ridge, Landform.Dome, Landform.Mesa },
+            beach = G("dark gold sand", 0.66f, 0.56f, 0.36f), low = G("rainforest", 0.10f, 0.32f, 0.10f), mid = G("cloud forest", 0.16f, 0.38f, 0.18f),
+            high = G("mossy crags", 0.30f, 0.42f, 0.26f), cliff = G("wet black rock", 0.16f, 0.17f, 0.16f), lake = G("jade pool", 0.18f, 0.46f, 0.38f),
+            growth = new[] { "tree fern", "strangler fig", "orchid", "giant liana" }, roams = new[] { "macaw", "tree frog", "tapir" }, hunts = new[] { "jaguar" }, fish = new[] { "river snapper", "grouper" },
+            goods = new[] { "vanilla", "rubber sap", "orchid", "hardwood" }, wrecks = new[] { "river trader" }, signs = new[] { "a white thread of falls on a green mountain", "cloud clinging to the peaks all day", "brown river water far out" },
+            oddity = "falls everywhere: the rivers cut gorges into the mountains, and the old trails cross them on rope bridges",
         },
         new Biome
         {

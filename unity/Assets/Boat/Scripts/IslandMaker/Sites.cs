@@ -71,6 +71,7 @@ public enum SiteWork
     Platform,
     Farm,
     MarketTown,
+    Gorge,
 }
 
 public enum SiteSize
@@ -127,6 +128,7 @@ public static class SiteTypes
         Minor("chalkfigure", "a giant figure cut in the chalk", SiteKind.Sacred, SiteNeed.Slope, "seen from the sea: a landmark to chart by", "downs"),
         Minor("needle", "a spinning compass stone", SiteKind.Wonder, SiteNeed.Summit, "the needle points here: a lodestone", "rust"),
 
+        Major("gorge", "a gorge and its falls", SiteKind.Wonder, SiteNeed.Slope, 60f, 0, 1, "a trail to the rim, a rope bridge, the falls above and the river far below", "jungle", "bamboo", "palms", "pines", "glowmoss", "fungus", "moor"),
         Major("farmstead", "a farmstead and its fields", SiteKind.Settlement, SiteNeed.Flat, 30f, 3, 6, "food, wool and flax; hands for hire at harvest", "downs", "pines", "moor", "palms", "bamboo", "thorn"),
         Major("windmill", "a windmill on the hill", SiteKind.Work, SiteNeed.Summit, 10f, 2, 3, "flour; the miller sees every sail", "downs", "moor", "salt"),
         Major("village", "a small village", SiteKind.Settlement, SiteNeed.Landing, 40f, 5, 10, "people, a stall, asks, hirelings"),
@@ -202,6 +204,8 @@ public static class SiteTypes
         Find("shipgraveyard").roomWord = "hulks";
         Find("city").work = SiteWork.City;
         Find("farmstead").work = SiteWork.Farm;
+        Find("gorge").work = SiteWork.Gorge;
+        Find("gorge").weight = 3f;
         Find("farmstead").weight = 2f;
         Find("markettown").work = SiteWork.MarketTown;
         Find("markettown").roomWord = "streets";

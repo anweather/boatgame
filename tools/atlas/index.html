@@ -271,6 +271,13 @@ body { background: var(--sea); color: var(--ink); font-family: var(--body); over
       }
       for (const m of t.mouths || []) { const [mx, my] = toScreen(m[0] + (x - isl.x), m[1]); ctx.fillStyle = '#111'; ctx.strokeStyle = C.ink; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(mx, my, 3 * dpr, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
     }
+    if (isl.gorge) {
+      const [ax, ay] = toScreen(isl.gorge.a[0] + (x - isl.x), isl.gorge.a[1]), [bx, by] = toScreen(isl.gorge.b[0] + (x - isl.x), isl.gorge.b[1]);
+      ctx.strokeStyle = '#8a5a2b'; ctx.lineWidth = Math.max(2 * dpr, 1.8 * s); ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
+      const [fx, fy] = toScreen(isl.gorge.falls[0] + (x - isl.x), isl.gorge.falls[1]);
+      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(fx, fy, 3.5 * dpr, 0, Math.PI * 2); ctx.fill();
+      if (size > 260) label('falls', fx, fy - 8 * dpr, 11, C.ink, false);
+    }
     if (isl.ship) {
       const [ax, ay] = toScreen(isl.ship.at[0] + (x - isl.x), isl.ship.at[1]), [lx, ly] = toScreen(isl.ship.to[0] + (x - isl.x), isl.ship.to[1]);
       ctx.strokeStyle = C.lane; ctx.lineWidth = 1 * dpr; ctx.setLineDash([3 * dpr, 3 * dpr]); ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(lx, ly); ctx.stroke(); ctx.setLineDash([]);
@@ -374,6 +381,7 @@ body { background: var(--sea); color: var(--ink); font-family: var(--body); over
       ${isl.draw ? `<p class="draw"><strong>${esc(isl.draw)}</strong>${isl.why ? ': ' + esc(isl.why) : ''}</p>` : ''}
       <p>${esc(isl.oddity)}</p>
       ${tiers}
+      ${isl.gorge ? `<div class="meta"><strong>The gorge</strong>: a trail along the rim to a rope bridge; from its middle the falls' lip is ${isl.gorge.above} m above you and the river ${isl.gorge.below} m below (the falls drop ${isl.gorge.drop} m)</div>` : ''}
       ${isl.ship ? `<div class="meta"><strong>The ship</strong>: ${isl.ship.quay ? `lies alongside the quay (${isl.ship.depth} m)` : isl.ship.close ? `comes in to a deep landing (${isl.ship.depth} m)` : `anchors ${isl.ship.row} m off in ${isl.ship.depth} m; the crew rows in`}</div>` : isl.special ? '' : `<div class="meta"><strong>The ship</strong>: no anchorage; small boats only</div>`}
       ${ways ? `<div class="meta">${ways}, ${isl.landings.length} landing${isl.landings.length === 1 ? '' : 's'}</div>` : ''}
       ${tags('Goods', isl.goods)}${tags('Fish', isl.fish)}${tags('Hunts here', isl.hunts)}${tags('Signs from the sea', isl.signs)}`;

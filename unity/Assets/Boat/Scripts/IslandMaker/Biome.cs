@@ -14,6 +14,7 @@ public enum IslandGround
     Lake,
     Road,
     Field,
+    River,
 }
 
 public enum Landform
@@ -72,6 +73,7 @@ public sealed class Biome
             case IslandGround.Lake: return lake ?? Biomes.FreshWater;
             case IslandGround.Road: return road ?? Biomes.PackedEarth;
             case IslandGround.Field: return Crops[0];
+            case IslandGround.River: return Biomes.RiverWater;
             case IslandGround.Reef: return Biomes.CoralReef;
             case IslandGround.Shallows: return Biomes.ShallowWater;
             default: return Biomes.DeepWater;

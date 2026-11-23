@@ -160,6 +160,12 @@ public static class Atlas
             pts.Add($"{F(centre.x + last.x)},{F(centre.y + last.z)}");
             return $"{{\"k\":{Q(w.kind.ToString())},\"steps\":{w.steps},\"p\":[{string.Join(",", pts)}]}}";
         })) + "],");
+        if (shape.gorge != null)
+        {
+            var g = shape.gorge;
+            var lip = Gorge.Lip(g);
+            sb.Append($"\"gorge\":{{\"a\":[{F(centre.x + g.bridgeA.x)},{F(centre.y + g.bridgeA.y)}],\"b\":[{F(centre.x + g.bridgeB.x)},{F(centre.y + g.bridgeB.y)}],\"falls\":[{F(centre.x + lip.x)},{F(centre.y + lip.z)}],\"drop\":{F(g.fallDrop)},\"above\":{F(lip.y - Gorge.Eye(g).y)},\"below\":{F(Gorge.Eye(g).y - Gorge.Pool(g).y)}}},");
+        }
         var anchor = ShipAccess.Best(shape);
         if (anchor != null) sb.Append($"\"ship\":{{\"at\":[{F(centre.x + anchor.at.x)},{F(centre.y + anchor.at.y)}],\"to\":[{F(centre.x + anchor.landing.x)},{F(centre.y + anchor.landing.y)}],\"row\":{F(anchor.row)},\"depth\":{F(anchor.depth)},\"quay\":{(anchor.quay ? "true" : "false")},\"close\":{(anchor.close ? "true" : "false")}}},");
         sb.Append("\"landings\":[" + string.Join(",", IslandCheck.Landings(shape).Select(l => $"[{F(centre.x + l.shore.x)},{F(centre.y + l.shore.y)}]")) + "]}");

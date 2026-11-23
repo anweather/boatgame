@@ -5,7 +5,8 @@ using UnityEngine;
 public static class IslandMaker
 {
     public const int Tries = 6, MostPatches = 7;
-    public const float FarmedLandPerPatch = 120000f, HarbourDepth = 5.5f;
+    public const float FarmedLandPerPatch = 120000f, HarbourDepth = 5.5f, RiverWetness = 0.7f, RiverPeak = 45f, BridgeSag = 0.6f;
+    public const string NoGorge = "ruins";
 
     public static IslandShape For(int worldSeed, int i, int j) => Fitted(IslandRecipe.Roll(worldSeed, i, j), out _);
 
@@ -40,6 +41,8 @@ public static class IslandMaker
         shape.works.Clear();
         shape.ways.Clear();
         shape.fields.Clear();
+        shape.rivers.Clear();
+        shape.gorge = null;
         int seed = shape.recipe.seed;
         foreach (var site in plan.sites)
         {
@@ -69,10 +72,32 @@ public static class IslandMaker
                     break;
             }
         }
+        Rivers(shape, plan);
         Farmland(shape, plan);
         Ways(shape, plan);
         if (shape.ways.Count > 0 && !IslandCheck.Fit(shape)) shape.ways.Clear();
         foreach (var site in plan.sites) site.height = shape.Height(site.at);
+    }
+
+    static void Rivers(IslandShape shape, IslandSites plan)
+    {
+        var site = plan.sites.Find(x => x.type.work == SiteWork.Gorge);
+        bool wants = site != null || (shape.recipe.wetness >= RiverWetness && shape.recipe.peak >= RiverPeak);
+        if (!wants) return;
+        var g = Gorge.River(shape, site != null);
+        if (site != null && !g.HasGorge) site.type = SiteTypes.Find(NoGorge);
+        if (g.river.Count == 0) return;
+        var work = new RiverWork(g);
+        shape.rivers.Add(work);
+        if (!IslandCheck.Fit(shape))
+        {
+            shape.rivers.Remove(work);
+            if (site != null) site.type = SiteTypes.Find(NoGorge);
+            return;
+        }
+        if (!g.HasGorge) return;
+        shape.gorge = g;
+        site.at = (g.bridgeA + g.bridgeB) * 0.5f;
     }
 
     static void Farmland(IslandShape shape, IslandSites plan)
@@ -125,11 +150,21 @@ public static class IslandMaker
         return best;
     }
 
-    static void Add(IslandShape shape, Vector2 from, Vector2 to, WayKind kind)
+    static bool Add(IslandShape shape, Vector2 from, Vector2 to, WayKind kind)
     {
-        if ((to - from).magnitude < 8f) return;
+        if ((to - from).magnitude < 8f) return true;
         var way = WayFinder.Find(shape.Height, from, to, kind);
         if (way != null) shape.ways.Add(way);
+        return way != null;
+    }
+
+    static bool Trailhead(IslandShape shape, Vector2 to)
+    {
+        var landings = IslandCheck.Landings(shape);
+        landings.Sort((a, b) => (a.shore - to).sqrMagnitude.CompareTo((b.shore - to).sqrMagnitude));
+        foreach (var l in landings)
+            if (Add(shape, Inland(shape, l.shore, to), to, WayKind.Path)) return true;
+        return Add(shape, Joint(shape, to), to, WayKind.Path);
     }
 
     static Vector2 OnLand(IslandShape shape, Vector2 from, Vector2 to)
@@ -202,6 +237,19 @@ public static class IslandMaker
                         if ((mid - site.at).magnitude > r * 0.25f) ring.Add(mid);
                     }
                     for (int k = 0; k < ring.Count; k++) Add(shape, ring[k], ring[(k + 1) % ring.Count], WayKind.Street);
+                    break;
+                }
+                case SiteWork.Gorge:
+                {
+                    var g = shape.gorge;
+                    if (g == null) break;
+                    float side = Trailhead(shape, Gorge.RimStart(g, 1f)) ? 1f : Trailhead(shape, Gorge.RimStart(g, -1f)) ? -1f : 1f;
+                    g.rimWalkFrom = Gorge.RimStart(g, side);
+                    g.lookout = Gorge.Lookout(g, side);
+                    var rim = Gorge.RimWalk(g, side);
+                    if (rim.Count > 1) shape.ways.Add(WayFinder.Along(shape.Height, rim, WayKind.Path));
+                    shape.ways.Add(WayFinder.Span(g.bridgeA, shape.Height(g.bridgeA), g.bridgeB, shape.Height(g.bridgeB), BridgeSag));
+                    Add(shape, Gorge.BridgeEnd(g, -side), g.lookout, WayKind.Path);
                     break;
                 }
                 case SiteWork.Crag:

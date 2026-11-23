@@ -27,6 +27,9 @@ public static class Program
             case "cities":
                 Cities(seed, args.Length > 2 ? args[2] : "cities.png");
                 return 0;
+            case "dials":
+                Horizon.Dials(seed);
+                return 0;
             case "horizon":
                 Horizon.Report(seed);
                 return 0;
@@ -42,6 +45,9 @@ public static class Program
                     var shape = IslandMaker.Fitted(IslandRecipe.Of(Biomes.Find(args[2]), seed * 7 + k * 131, k < 2 ? IslandScale.Small : k < 6 ? IslandScale.Medium : k < 9 ? IslandScale.Large : IslandScale.Huge), out _);
                     return (shape, IslandMaker.Settle(shape, SiteGrant.Own));
                 }).ToList());
+                return 0;
+            case "gorge":
+                GorgePictures(seed, args.Length > 2 ? args[2] : "gorge.png");
                 return 0;
             case "closeup":
                 Closeup(seed, args.Length > 2 ? args[2] : "closeup.png");
@@ -261,6 +267,107 @@ public static class Program
             for (int t = 0; t < 3; t++) pic.Set(10 + x, pic.height - 12 + t, 1f, 1f, 1f);
         pic.Save(path);
         Console.WriteLine($"wrote {path}: every island at one scale, {Mpp:0} m a pixel; the white bar is 500 m");
+    }
+
+    static void GorgePictures(int seed, string path)
+    {
+        var shapes = new List<IslandShape>();
+        for (int k = 0; k < 80 && shapes.Count < 3; k++)
+        {
+            var shape = IslandMaker.Fitted(IslandRecipe.Of(Biomes.Find("jungle"), seed * 300 + k * 17, k % 3 == 0 ? IslandScale.Huge : IslandScale.Large), out _);
+            var plan = SitePlanner.Plan(shape, SiteGrant.Own);
+            if (!plan.sites.Any(x => x.type.work == SiteWork.Gorge)) continue;
+            IslandMaker.Shape(shape, plan);
+            if (shape.gorge != null) shapes.Add(shape);
+        }
+        const int Size = 420;
+        var pic = new Picture(Size * 2, Size * shapes.Count);
+        for (int n = 0; n < shapes.Count; n++)
+        {
+            var shape = shapes[n];
+            var g = shape.gorge;
+            var eye = Gorge.Eye(g);
+            var lip = Gorge.Lip(g);
+            var mid = (new Vector2(eye.x, eye.z) + new Vector2(lip.x, lip.z)) * 0.5f;
+            float span = Mathf.Max(260f, (new Vector2(eye.x, eye.z) - g.rimWalkFrom).magnitude * 2.4f);
+            float mpp = span / Size;
+            Close(pic, shape, mid, mpp, 0, n * Size, Size);
+            (int, int) Px(Vector2 p) => ((int)((p.x - mid.x) / mpp) + Size / 2, n * Size + Size / 2 - (int)((p.y - mid.y) / mpp));
+            foreach (var w in shape.ways)
+            {
+                bool bridge = w.kind == WayKind.Bridge;
+                for (int k = 1; k < w.points.Count; k++)
+                {
+                    var (ax, ay) = Px(new Vector2(w.points[k - 1].x, w.points[k - 1].z));
+                    var (bx, by) = Px(new Vector2(w.points[k].x, w.points[k].z));
+                    for (int t = 0; t <= 8; t++)
+                    {
+                        int qx = ax + (bx - ax) * t / 8, qy = ay + (by - ay) * t / 8;
+                        if (qx < 3 || qx >= Size - 3 || qy < n * Size + 3 || qy >= (n + 1) * Size - 3) continue;
+                        pic.Dot(qx, qy, bridge ? 2 : 1, bridge ? 0.45f : 0.95f, bridge ? 0.28f : 0.85f, bridge ? 0.12f : 0.55f);
+                    }
+                }
+            }
+            var (fx, fy) = Px(new Vector2(lip.x, lip.z));
+            pic.Dot(fx, fy, 4, 1f, 1f, 1f);
+            var (ex, ey) = Px(new Vector2(eye.x, eye.z));
+            pic.Dot(ex, ey, 3, 1f, 0.82f, 0.1f);
+            var (sx, sy) = Px(g.rimWalkFrom);
+            pic.Dot(sx, sy, 3, 1f, 0.5f, 0.05f);
+            Profile(pic, shape, g, Size, n * Size, Size);
+            pic.Number(6, n * Size + 6, n + 1, 3);
+            Console.WriteLine($"{n + 1}. {shape.recipe.Line()}: falls {g.fallDrop:0} m; from the bridge's middle the lip is {lip.y - eye.y:0} m above your eye and the pool {eye.y - Gorge.Pool(g).y:0} m below; bridge {(g.bridgeA - g.bridgeB).magnitude:0} m; the rim walk {Gorge.WalkLength:0} m; plan {span:0} m across");
+        }
+        pic.Save(path);
+        Console.WriteLine($"wrote {path}: left, from above (trail cream, bridge brown, falls white, your eye on the bridge gold, where the trail reaches the rim orange); right, the gorge cut along the river (ground grey, bed and water blue, the bridge brown, the two lines of sight gold)");
+    }
+
+    static void Profile(Picture pic, IslandShape shape, GorgePlan g, int ox, int oy, int size)
+    {
+        for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++) pic.Set(ox + x, oy + y, 0.93f, 0.95f, 0.97f);
+        var r = g.river;
+        int from = Mathf.Max(0, g.falls - 4), to = Mathf.Min(r.Count - 1, g.bridge + 6);
+        var dist = new List<float> { 0f };
+        for (int k = from + 1; k <= to; k++) dist.Add(dist[dist.Count - 1] + (r[k].at - r[k - 1].at).magnitude);
+        float lo = float.MaxValue, hi = float.MinValue;
+        for (int k = from; k <= to; k++)
+        {
+            lo = Mathf.Min(lo, r[k].bed);
+            hi = Mathf.Max(hi, r[k].ground);
+        }
+        lo -= 5f;
+        hi += 10f;
+        float scale = Mathf.Min((size - 40) / dist[dist.Count - 1], (size - 40) / (hi - lo));
+        (int, int) P(float d, float h) => (ox + 20 + (int)(d * scale), oy + size - 20 - (int)((h - lo) * scale));
+        for (int k = from; k < to; k++)
+        {
+            float d0 = dist[k - from], d1 = dist[k - from + 1];
+            for (int t = 0; t <= 20; t++)
+            {
+                float d = Mathf.Lerp(d0, d1, t / 20f);
+                float ground = Mathf.Lerp(r[k].ground, r[k + 1].ground, t / 20f);
+                float bed = k == g.falls ? (t < 10 ? r[k].bed : r[k + 1].bed) : Mathf.Lerp(r[k].bed, r[k + 1].bed, t / 20f);
+                var (gx, gy) = P(d, ground);
+                var (bx, by) = P(d, bed);
+                for (int y = gy; y <= oy + size - 20; y++) pic.Set(gx, y, 0.55f, 0.53f, 0.50f);
+                for (int y = by; y <= oy + size - 20; y++) pic.Set(bx, y, 0.35f, 0.33f, 0.31f);
+                for (int y = by - 2; y < by; y++) pic.Set(bx, y, 0.24f, 0.46f, 0.6f);
+            }
+        }
+        var (lx, ly) = P(dist[g.falls - from] + (dist[g.falls - from + 1] - dist[g.falls - from]) * 0.5f, r[g.falls].bed);
+        var (px2, py2) = P(dist[g.falls - from] + (dist[g.falls - from + 1] - dist[g.falls - from]) * 0.5f, r[g.falls + 1].bed);
+        for (int y = ly; y <= py2; y++)
+            for (int w = -2; w <= 2; w++) pic.Set(lx + w, y, 1f, 1f, 1f);
+        float bd = dist[g.bridge - from];
+        var (dx, dy) = P(bd, g.deck);
+        for (int w = -12; w <= 12; w++)
+            for (int t = 0; t < 3; t++) pic.Set(dx + w, dy + t, 0.45f, 0.28f, 0.12f);
+        var (eyeX, eyeY) = P(bd, g.deck + 1.6f);
+        foreach (var (tx, ty) in new[] { (lx, ly), (px2, py2) })
+            for (int t = 0; t <= 60; t++)
+                if (t % 4 < 2) pic.Dot(eyeX + (tx - eyeX) * t / 60, eyeY + (ty - eyeY) * t / 60, 1, 0.9f, 0.7f, 0.1f);
+        pic.Dot(eyeX, eyeY, 3, 1f, 0.82f, 0.1f);
     }
 
     static void Closeup(int seed, string path)

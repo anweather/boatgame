@@ -8,11 +8,12 @@ public enum WayKind
     Street,
     MainStreet,
     Ramp,
+    Bridge,
 }
 
 public sealed class Way
 {
-    public const float BankBase = 1.5f, BankPerMetre = 1.2f;
+    public const float BankBase = 1.5f, BankPerMetre = 1.2f, WidestBank = 8f;
 
     public WayKind kind;
     public float halfWidth, grade;
@@ -20,7 +21,7 @@ public sealed class Way
     public readonly List<Vector3> points = new();
     Vector2 min, max;
 
-    public static float HalfWidthOf(WayKind kind) => kind == WayKind.MainStreet ? 5f : kind == WayKind.Street ? 3f : kind == WayKind.Ramp ? 2.5f : 1.2f;
+    public static float HalfWidthOf(WayKind kind) => kind == WayKind.Bridge ? 0.9f : kind == WayKind.MainStreet ? 5f : kind == WayKind.Street ? 3f : kind == WayKind.Ramp ? 2.5f : 1.2f;
 
     public static float GradeOf(WayKind kind) => kind == WayKind.MainStreet ? 0.08f : kind == WayKind.Street ? 0.12f : kind == WayKind.Ramp ? 0.14f : 0.2f;
 
@@ -73,11 +74,13 @@ public sealed class Way
 
     public float Apply(Vector2 p, float h)
     {
-        if (h <= 0f || !Near(p)) return h;
+        if (kind == WayKind.Bridge || h <= 0f || !Near(p)) return h;
         float d = Nearest(p, out float target);
-        float bank = BankBase + Mathf.Abs(h - target) * BankPerMetre;
+        float bank = Mathf.Min(BankBase + Mathf.Abs(h - target) * BankPerMetre, WidestBank);
         float w = 1f - IslandShape.Edge(halfWidth, halfWidth + bank, d);
-        return w <= 0f ? h : Mathf.Lerp(h, Mathf.Max(target, IslandShape.LandFloor), w);
+        if (w <= 0f) return h;
+        float level = Mathf.Clamp(Mathf.Max(target, IslandShape.LandFloor), h - WayFinder.MostCut, h + WayFinder.MostFill);
+        return Mathf.Lerp(h, level, w);
     }
 
     public bool On(Vector2 p) => Near(p) && Nearest(p, out _) <= halfWidth;
@@ -89,7 +92,7 @@ public static class WayFinder
 
     public const int MostCells = 170;
     public const float MostCut = 3f, MostFill = 2.5f, Wander = 0.6f, MeanderScale = 40f, TurnCost = 30f;
-    public const float Lowest = 0.4f, SteepCost = 900f, ClimbCost = 6f;
+    public const float Lowest = 0.2f, SteepCost = 900f, ClimbCost = 6f;
 
     static readonly int[] Dx = { 1, -1, 0, 0, 1, 1, -1, -1, 2, 2, -2, -2, 1, 1, -1, -1 };
     static readonly int[] Dy = { 0, 0, 1, -1, 1, -1, 1, -1, 1, -1, 1, -1, 2, -2, 2, -2 };
@@ -170,6 +173,29 @@ public static class WayFinder
         tx = tx * tx * (3f - 2f * tx);
         ty = ty * ty * (3f - 2f * ty);
         return Mathf.Lerp(Mathf.Lerp(Seeded.Grain(seed, ix, iy), Seeded.Grain(seed, ix + 1, iy), tx), Mathf.Lerp(Seeded.Grain(seed, ix, iy + 1), Seeded.Grain(seed, ix + 1, iy + 1), tx), ty);
+    }
+
+    public static Way Along(System.Func<Vector2, float> height, List<Vector2> line, WayKind kind)
+    {
+        var way = new Way { kind = kind, halfWidth = Way.HalfWidthOf(kind), grade = GradeOf(kind) };
+        foreach (var p in Resample(Round(line), 3f)) way.points.Add(new Vector3(p.x, height(p), p.y));
+        Grade(way);
+        way.Seal();
+        return way;
+    }
+
+    public static Way Span(Vector2 a, float aHeight, Vector2 b, float bHeight, float sag)
+    {
+        var way = new Way { kind = WayKind.Bridge, halfWidth = Way.HalfWidthOf(WayKind.Bridge), grade = 1f };
+        int n = Mathf.Max(2, Mathf.CeilToInt((b - a).magnitude / 2f));
+        for (int k = 0; k <= n; k++)
+        {
+            float t = k / (float)n;
+            var p = Vector2.Lerp(a, b, t);
+            way.points.Add(new Vector3(p.x, Mathf.Lerp(aHeight, bHeight, t) - sag * 4f * t * (1f - t), p.y));
+        }
+        way.Seal();
+        return way;
     }
 
     static List<Vector2> Round(List<Vector2> line)

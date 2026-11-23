@@ -501,3 +501,12 @@ giant fewest; the nearest green downs 12 km from home.
 **The chart.** `atlas` renders all 521 islands in 47 s into 11 picture sheets and a line of data an island; the
 page in `tools/atlas/` pans, zooms and wraps east to west, shows great sites, the five cities, their sea lanes and
 traders moving with a day slider, and a card for each island with its draw and every site.
+
+## 15. A trail to a view: the gorge, the falls and the rope bridge (added 2026-11-23, D33)
+
+The user's example, built: a trail winds through the jungle to a cliff edge, walks the gorge's rim, crosses a rope
+bridge, and from the bridge the falls come down from above you to the river twice as far below. On the left of each
+row, from above (trail cream, bridge brown, falls white, your eye on the bridge gold, where the trail reaches the
+rim orange); on the right, the gorge cut along the river with the two lines of sight from the bridge:
+
+![Three gorges](gameplay-loop-2026-11-23/gorge.png)

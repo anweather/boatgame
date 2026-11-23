@@ -82,6 +82,47 @@ public static class Horizon
         }
     }
 
+    public static void Dials(int seed)
+    {
+        var placed = IslandLayout.All(seed, Avoid(seed));
+        Console.WriteLine("# Emptying the horizon without moving it: dials on the seascapes, from the deck in the given air");
+        Console.WriteLine("| world | dial | open ocean: none in sight | scattered: median | archipelago: median | islands |");
+        Console.WriteLine("|---|---|---|---|---|---|");
+        foreach (var (km, name, peaks, reach, keepScattered) in new (float, string, float, float, float)[]
+        {
+            (2000f, "as built", 1f, Air.ClearReach, 1f),
+            (2000f, "everyday haze 25 km", 1f, 25000f, 1f),
+            (2000f, "everyday haze 15 km", 1f, 15000f, 1f),
+            (2000f, "lower islands (peaks x0.6)", 0.6f, Air.ClearReach, 1f),
+            (2000f, "sparser scattered seas (half)", 1f, Air.ClearReach, 0.5f),
+            (2000f, "haze 15 km, peaks x0.6, scattered half", 0.6f, 15000f, 0.5f),
+            (1000f, "as built", 1f, Air.ClearReach, 1f),
+            (1000f, "haze 15 km, peaks x0.6, scattered half", 0.6f, 15000f, 0.5f),
+            (600f, "as built", 1f, Air.ClearReach, 1f),
+        })
+        {
+            WorldRadius = km * 1000f;
+            var kept = placed.Where(p => p.sea != Seascape.Scattered || Seeded.Unit(seed, p.key, 77) < keepScattered).ToList();
+            var spots = Spots(kept).Select(s => new Spot { at = s.at, top = s.top * peaks, width = s.width }).ToList();
+            var line = new List<string>();
+            foreach (var sea in new[] { Seascape.Open, Seascape.Scattered, Seascape.Archipelago })
+            {
+                var counts = new List<int>();
+                for (int k = 0; k < 6000 && counts.Count < 500; k++)
+                {
+                    var e = new Vector2(World.West + Seeded.Unit(seed, k, 73) * World.Around, World.South + Seeded.Unit(seed, k, 74) * World.NorthSouth);
+                    int i = Mathf.FloorToInt(e.x / IslandRecipe.Square + 0.5f), j = Mathf.FloorToInt(e.y / IslandRecipe.Square + 0.5f);
+                    if (IslandLayout.SeaOf(seed, i, j) != sea || spots.Any(s => World.Distance(e, s.at) < s.width * 0.6f + 200f)) continue;
+                    counts.Add(Seen(spots, e, 2.5f, reach));
+                }
+                counts.Sort();
+                line.Add(sea == Seascape.Open ? $"{100f * counts.Count(c => c == 0) / counts.Count:0}%" : $"{counts[counts.Count / 2]}");
+            }
+            Console.WriteLine($"| {km:0} km | {name} | {line[0]} | {line[1]} | {line[2]} | {kept.Count} |");
+        }
+        WorldRadius = WorldShapes.NewGameKm * 1000f;
+    }
+
     public static List<Vector3> Avoid(int seed)
     {
         var list = new List<Vector3>();

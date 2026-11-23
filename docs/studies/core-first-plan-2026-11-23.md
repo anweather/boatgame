@@ -40,6 +40,28 @@ matters next to the curve (clear and damp days differ by one island). So "a sea 
 needs either a smaller world radius (B181's 600 km, which F01 moved to 2,000 km for the far field's look), open
 ocean broader than about 60 km, or thicker everyday haze. **The user's call** (K01).
 
+## The radius, tried as an experiment (the lead's answer, 2026-11-23)
+
+The lead: going back to 600 km is about a day's work and a two-way door (saves keep their own radius); little was
+tuned by eye at 2,000 km beyond three distances in km (the far cloud band at 60 km, the near water's fade at 2 to 3
+km, the seam's 20 km fade) and the kept frame-rate lines and known lists. The user: experiment.
+
+`islands dials` (from the deck, clear air, on the seascapes):
+
+| world | dial | open ocean, none in sight | scattered, median | archipelago, median |
+|---|---|---|---|---|
+| 2,000 km | as built | 11% | 20 | 51 |
+| 2,000 km | everyday haze 15 km | 11% | 19 | 51 |
+| 2,000 km | lower islands (peaks x0.6) | 24% | 13 | 36 |
+| 2,000 km | half the scattered islands | 16% | 16 | 48 |
+| 2,000 km | all three | 30% | 10 | 34 |
+| 1,000 km | as built | 30% | 9 | 28 |
+| 600 km | as built | 45% | 5 | 17 |
+
+Haze does almost nothing (the curve hides islands first); lower islands do the most. At 2,000 km the three dials
+together reach what 1,000 km gives as built. The next step is the lead's: a second column of the horizon set at
+1,000 km and at 600 km, and the user plays both.
+
 ## The path, in order
 
 Each step is core work unless it says Unity. The order puts what decides the most first.

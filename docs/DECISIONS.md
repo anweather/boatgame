@@ -34,3 +34,4 @@
 | D30 | [The world atlas is a chart in a browser](adr/0030-the-world-atlas-is-a-chart-in-a-browser.md) | Proposed |
 | D31 | [The sea has seascapes: open ocean, scattered seas and archipelagos](adr/0031-the-sea-has-seascapes.md) | Accepted |
 | D32 | [Where the ship can lie, and how the canoe and the ship are earned](adr/0032-where-the-ship-can-lie-and-how-the-boats-are-earned.md) | Accepted |
+| D33 | [Rivers cut gorges, trails lead to views, and rope bridges cross them](adr/0033-trails-lead-to-views.md) | Proposed |

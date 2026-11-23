@@ -68,6 +68,12 @@ nothing in the game uses it yet (the islands in play are still `IslandPlan`'s fo
   `SitesOf(seed, key)` is its sites. `MadeIslands.Stop()` gives the plan's own squares back. Nothing installs it
   in play yet (I01).
 
+- **Rivers and gorges** (D33): `Gorge.River(shape, gorge)` gives a `GorgePlan` (the river's points with ground,
+  bed, half width and wall; the falls and the bridge; the rim walk's start and the lookout); `RiverWork` carves it
+  (`IslandShape.rivers`; `IslandGround.River` where the water is); `Gorge.Sees`, `Eye`, `Lip`, `Pool` for the
+  views. `WayFinder.Span` is a rope bridge (`WayKind.Bridge`, never touching the ground), `WayFinder.Along` a way
+  along a given line (the rim walk).
+
 ## Rules
 
 - Plain arithmetic, any thread; the same recipe makes the same ground.
@@ -82,6 +88,8 @@ nothing in the game uses it yet (the islands in play are still `IslandPlan`'s fo
 - Seascapes hold their shares, no land touches, great sites keep 9 km apart (`IslandLayoutTests`); `horizon`
   for what a crew sees.
 - Every great city has a quay, every island an anchorage (`ShipAccessTests`).
+- From every gorge's bridge the lip and the pool are in sight, the lip about 20 m up and the river about twice as
+  far down; rivers run downhill; the trail reaches the rim and the bridge (`GorgeTests`).
 - Judge a change on the sheets: `dotnet run --project core/Islands -c Release -- sheet 1 biomes.png 20` and
   `... sheet 1 near.png 20 world`; `census 1` for the counts, `faults 1` for why recipes fail; `closeup 1 c.png` for streets, ramps, terraces and
   fields at 1 to 1.5 m a pixel; `lineup 1 l.png` for sizes at one scale; `biome 1 downs d.png` for ten of a biome.

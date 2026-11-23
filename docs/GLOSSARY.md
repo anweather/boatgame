@@ -365,6 +365,11 @@ and the sailing word follows once in brackets.
 : One of the five cities of the world (D27): a great site only they have, a port with its quarters, spread one to
   each fifth of the world and joined by **sea lanes**.
 
+**Gorge**, **falls**, **rope bridge** and **rim walk**
+: A gorge is a river cut deep below its falls (D33); a rope bridge spans it rim to rim, and from its middle the
+  falls' lip is above you and the river twice as far below; the rim walk is the trail along the gorge's edge to the
+  bridge.
+
 **Gust** and **lull**
 : The wind blowing harder or lighter than usual for a few seconds, in
   patches a hundred metres across that drift with the clouds. A gust shows
@@ -635,6 +640,10 @@ and the sailing word follows once in brackets.
   jump, the water or the air stand you up. Seen by every player; a crew
   sitting or lying low steadies a raft a little. Crouched or sitting on sand and
   looking down at it, you are **down at the sand** (B216).
+
+**River**
+: Water from an island's high ground to the sea, its bed cut a little into the ground (D33); where it falls, a
+  gorge.
 
 **Rocks** (on the land)
 : The boulders and outcrops on an island's land (B82): outcrops on the high
