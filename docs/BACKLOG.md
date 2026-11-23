@@ -90,7 +90,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 
 | ID | Task | Size | Status | Who | Needs | Waits on | Spec |
 |---|---|---|---|---|---|---|---|
-| B171 | A network port and one list of boats (the architecture review) | M | ready | builder (pc) |  |  | `docs/backlog/B171-a-network-port-and-one-list-of-boats.md` |
+| B171 | A network port and one list of boats (the architecture review) | M | doing | builder (mac) |  |  | `docs/backlog/B171-a-network-port-and-one-list-of-boats.md` |
 | F01 | A new game's world bends as one of 2,000 km radius: the horizon 2.8 km from the deck (the user) | S | done | builder (pc) | T53 |  | `docs/backlog/F01-a-new-world-is-2000-km-round.md` |
 | F03 | The horizon's dip worked out in one place (the audit) | S | done | builder (pc) |  |  | `docs/backlog/F03-one-horizon-dip.md` |
 | F02 | One function gives the far haze's colour for any direction: the far field's owner (the audit) | M | done | builder (pc) | T54 |  | `docs/backlog/F02-far-haze-by-direction.md` |
@@ -200,7 +200,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | T36 | Arriving at an island in a build: the slowest frames measured, and the tree sort and collision shape off that frame (found by T34) | M | done | builder (pc) |  |  | `docs/backlog/T36-arriving-at-an-island-in-a-build.md` |
 | T37 | The tools clean up after themselves: a stopped compile or build ends its own work, no stray run file (found by the PC batch 8) | S | done | builder (pc) |  |  | `docs/backlog/T37-tools-clean-up-after-themselves.md` |
 | B237 | The boats, the wreck and the carried things made of kit parts, not bare cubes and cylinders (found by B232) | M | ready | builder (pc) | B232 |  | `docs/backlog/B237-boats-and-carried-things-of-kit-parts.md` |
-| T40 | The view kept out of the raft logs when swimming under it in the bigger swell (found by B114) | S | ready | builder (pc) |  |  | `docs/backlog/T40-the-view-out-of-the-raft-s-logs.md` |
+| T40 | The view kept out of the raft logs when swimming under it in the bigger swell (found by B114) | S | doing | builder (mac) |  |  | `docs/backlog/T40-the-view-out-of-the-raft-s-logs.md` |
 | B116 | A swell running under a glass calm: the mirror heaving slowly, the oily calm (the user) | S | ready | builder (pc) | H02, B90, F06 |  | `docs/backlog/B116-swell-under-a-calm.md` |
 | B238 | A low sun that glows, squashed and soft-edged, not a flat brown circle (the user, on B235) | S | ready | builder (pc) | B235, F06 |  | `docs/backlog/B238-a-low-sun-that-glows.md` |
 | B118 | The swell's long crests seen in a breeze, not only felt (found by H02) | S | ready | builder (pc) | F06 |  | `docs/backlog/B118-swell-crests-readable.md` |
@@ -217,8 +217,8 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B121 | No dark dashes on the glass near the horizon; stars as bright at the sides of a wide view (found by B90) | S | ready | builder (pc) | F06 |  | `docs/backlog/B121-glass-horizon-dashes.md` |
 | B69 | The Editor's view out of Play mode has drifted from the game's again (sky 2.7 a pixel, the sea's colour 10 to 14, against 0.5 and 1.5 when B58 finished), and the console shows a Render Graph error and a null reference in the reflection probe round entering and leaving Play mode | S | ready | builder (pc) | B58 |  | `docs/backlog/B69-editor-view-drift.md` |
 | B71 | A 51 ms hitch about two minutes before a storm reaches the village (in the Editor; likely the wind stepping up), and 57 to 64 ms when a tool sets the weather: find and smooth it, judged in a build | S | ready | builder (pc) | B56 |  | `docs/backlog/B71-hitch-before-a-storm.md` |
-| B110 | The scripted run does not hang on the order things are made; the mast scene works from either dock post (found by B66) | S | ready | builder (pc) |  |  | `docs/backlog/B110-scripted-run-object-order.md` |
-| B38 | The scripted run only marks the game as built once the build worked | S | ready | builder (pc) |  |  | `docs/backlog/B38-built-only-if-built.md` |
+| B110 | The scripted run does not hang on the order things are made; the mast scene works from either dock post (found by B66) | S | doing | builder (mac) |  |  | `docs/backlog/B110-scripted-run-object-order.md` |
+| B38 | The scripted run only marks the game as built once the build worked | S | doing | builder (mac) |  |  | `docs/backlog/B38-built-only-if-built.md` |
 | B228 | A wave master for each domain: far apart, each player masters their own sea (D19, the user) | M | ready | builder (pc) | B145, B171 |  | `docs/backlog/B228-a-wave-master-for-each-domain.md` |
 | B229 | Wave masters meet and part without a jump (D19, the user) | M | ready | builder (pc) | B228 |  | `docs/backlog/B229-wave-masters-meet-and-part.md` |
 | B206 | The open-sea skip goes where storms come | S | done | builder (pc) |  |  | `docs/backlog/B206-the-open-sea-skip-goes-where-storms-come.md` |
@@ -386,7 +386,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B83 | A torch to carry: take one from the village, it lights the dark, goes out in water and dies in rain, relit at a fire (the user) | M | done | builder (mac) |  |  | `docs/backlog/B83-a-torch-to-carry.md` |
 | B162 | Whirlpools: a danger between islands, read by the foam - the Unity half: the whirlpools drawn and felt in play (its core part merged) | M | ready | builder (pc) | B157 |  | `docs/backlog/B162-whirlpools.md` |
 | B163 | Rogue waves: rare, much higher, warned of by the sets (the user, X03) | M | ready | builder (mac) | B158 |  | `docs/backlog/B163-rogue-waves.md` |
-| W02 | The world wraps east to west - check in play that sailing past the edge wraps, and close it (its core part merged) | S | ready | builder (pc) |  |  | `docs/backlog/W02-the-world-wraps.md` |
+| W02 | The world wraps east to west - check in play that sailing past the edge wraps, and close it (its core part merged) | S | doing | builder (mac) |  |  | `docs/backlog/W02-the-world-wraps.md` |
 | B214 | Rocks on the forest island: boulders, outcrops, scree, stones in the stream (the user) | S | done | builder (mac) |  |  | `docs/backlog/B214-rocks-on-the-forest-island.md` |
 | B219 | No white streaks down the forest island cliffs (the user) | S | done | builder (pc) |  |  | `docs/backlog/B219-white-streaks-down-the-forest-cliffs.md` |
 | B213 | The forest island own trees: pines, spruces, aspens and the growth under them (the user) | M | done | builder (pc) |  |  | `docs/backlog/B213-the-forest-island-s-own-trees.md` |
