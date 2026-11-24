@@ -12009,3 +12009,8 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
 - Bailing the ship at 0.12 cubic metres a stroke is a pump, not a bucket: the user's to say.
 - B307 is set blocked on those four, the user's.
 
+## Chance and combat in the core (B289, B295, B296, B291), the curator's ruling (2026-11-24)
+- Read, not merged: `task/B289-chance-moments` d53bd24b, `task/B295-ramming` a990e828, `task/B296-knocked-down` dbbe69aa, `task/B291-a-chafed-line-parts` bc163e6b (on B289). Each row stays doing: the core's lines are met, the lines that need Unity wait for a Unity builder to merge the branch and build the half that is seen.
+- For the Unity half of B289: each machine sets the same draw against its own reading of the sign, so two machines can settle a borderline tick differently; the host's sign is sent with the moment's start.
+- The user's to say: a blow of 4 m/s knocks a sailor down (the builder's number); a chafed line is only loaded hard in a gale (about 17 m/s), so it would part only in weather that nearly takes the mast.
+
