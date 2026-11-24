@@ -12250,3 +12250,6 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
 - A pole knocks a sailor down by "a full swing": B294's 40 J stands, to judge in play.
 - "No haze for now" over far islands. The biome colours: "Far ones duller only" (I17).
 - The curator: birds fishing where no fish are is a fault, not a choice: L11, later.
+
+## The user on the slowest frame (2026-11-24)
+- "Why is 50ms the frame time bar? We need to be targeting 60fps, so 16.6 ms per frame." The slowest frame's limit is 16.6 ms from here on (T75). I13, I14 and I16 were judged against 50 ms and stand as built; none of them meets the new bar at the city (48 ms) or the gorge island (35 ms).
