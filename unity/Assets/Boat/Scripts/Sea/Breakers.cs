@@ -5,6 +5,11 @@ public static class Breakers
 {
     public static readonly float[] BreaksUnder = { 0.15f, 0.5f, 0.6f, 0.55f, 0.555f, 0.65f, 0.625f };
     public const float FoldWidth = 0.3f, Reach = 0.4f, Inflow = 0.3f, Surge = 0.6f, SurgeDepth = 0.4f;
+    public const float StormBreaks = 6.4f, GaleStrength = 4f, StormStrength = 5.5f;
+
+    public static float Bigger(float strength) => Mathf.Lerp(1f, StormBreaks, (strength - GaleStrength) / (StormStrength - GaleStrength));
+    public static float ReachAt(float strength) => Reach * Bigger(strength);
+    public static float InflowAt(float strength) => Inflow * Bigger(strength);
 
     public static float FoldAt(float[] under, float strength)
     {
@@ -77,6 +82,8 @@ public static class Breakers
 public interface IBreakingSea
 {
     bool Breaks { get; }
+    float Reach { get; }
+    float Inflow { get; }
     float BreakingAt(Vector3 at);
     Vector3 CrestVelocity { get; }
 }

@@ -92,8 +92,13 @@ public class BoatDesign
     public float rudderArea = 0.12f;
     [Tooltip("The sea anchor's cone (m^2): bent on the anchor's line for deep water (B287); 0 for none.")]
     public float seaAnchorArea;
-    [Tooltip("What the wind finds of her above the water with the sails down, hull and rigging (m^2, drag coefficient 1; B287): it drives her downwind on bare poles. A set sail's own push was tuned with it in, so it counts only as far as her sails are down.")]
+    [Tooltip("What the wind finds of her above the water from abeam, hull and rigging (m^2, drag coefficient 1; B287, B307): it pushes her downwind whether her sails are set or down. From ahead or astern it finds windageAhead.")]
     public float windage;
+    [Tooltip("What the wind finds of her from ahead or astern (m^2, B307); 0 for the same as from abeam.")]
+    public float windageAhead;
+    public float WindageAhead => windageAhead > 0f ? windageAhead : windage;
+    [Tooltip("What one hand bails from her a stroke (m^3); 0 for a bucket's, Bilge.Bucket (B307).")]
+    public float bailScoop;
     [Tooltip("The strips of the hull's lateral plane felt as a low wing (Fin): her underwater side and keel; none on a boat whose faces alone hold her.")]
     public Fin[] fins = new Fin[0];
 
