@@ -12087,3 +12087,4 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
 - Found on the way, for the curator: a line chafes faster the harder it is loaded with no cap, so loaded past its
   strength it frays sooner than `FraysAfter` (600 s at full load): in a gale's 2.84 in under 3 minutes. Whether the
   wear should stop growing at full load is a question for the user.
+- `dotnet test core` (the plain set, under the Unity builder's load and the B307 measures): 658 of 659 passed, the one the known stopwatch test (`ForestTreeTests.CheapOnTheWorkerThread`). `node tools/lint.mjs`: no errors. Nothing here touches the boat's step, so the boats' long tests were not run for it.
