@@ -464,7 +464,7 @@ public static partial class QuickRun
     public static readonly float[] HoldOffs = { 40f, 90f, 135f, 180f };
     public static readonly string[] HoldSets = { "m", "f", "a", "mf", "ma", "fa", "mfa" };
     public static readonly float[] SwellOffs = { 0f, 45f, 90f, 135f, 180f };
-    public const float HoldSettle = 240f, HoldFree = 300f, HoldWindow = 60f, HoldSmooth = 20f, HoldSwell = 1f, TurnWind = 2f, TurnSet = 0.4f;
+    public const float HoldSettle = 240f, HoldFree = 300f, HoldWindow = 60f, HoldSmooth = 20f, HoldSwell = 1f, TurnWind = 2f, TurnSet = 0.5f;
 
     public sealed class Hold
     {

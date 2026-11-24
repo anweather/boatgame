@@ -327,7 +327,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   (`Bilge.Broke`); an open oar port likewise (`BoatStep.Ports`). `sailing.mjs seas` prints each sea's breaking share;
   `BreakingCrestsTests`.
 - **The wind on the hull and the sea anchor (B287):** `BoatDesign.windage` (m2, a drag coefficient of 1: the raft 1.5,
-  the canoe 0.8, the longship 10, the ship 120, `ShipPlan.Windage`) is the wind on her hull and rigging, pushed at her
+  the canoe 0.8, the longship 10, the ship 120, `ShipPlan.Windage`) is the wind on her hull and rigging from abeam (B307), pushed at her
   gunwale's middle each step (`BoatStep.WindageForce`); before it a boat with her sails down was not driven downwind at
   all. `SeaAnchor` (plain): a cone bent on the anchor's line in the stone's place (`BoatStep.ConeOnLine`), paid out and
   hauled in by the same hand (`ICrew.Anchoring`); streamed it hangs 2 m down where its line puts it and pulls the bow
@@ -337,6 +337,17 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
 - **Which boat lives in which sea (B288):** `sailing.mjs table` (`QuickRun.InTheSea`, `Table`): every boat in every sea
   three minutes, held beam-on and head to sea (by its sea anchor where it has one); the kept table in
   `docs/backlog/pictures/B288/table.md`, held cell by cell by `WhichSeaTests` (long).
+- **The wind on the hull always (B307, the user):** `BoatStep.Windage` pushes every boat's hull and rigging whether
+  her sails are set or down, 0.5 rho |w| (`windage` times the wind's part across her, `WindageAhead` times its part
+  along her), flat, at her gunwale's middle. `BoatDesign.windageAhead` is what the wind finds of her from ahead or
+  astern; 0 (every boat but the ship) means the same as from abeam; the ship's is her beam over her length of her 120
+  m2, 30 m2 (`ShipPlan.WindageAhead`): it is what lets one player row her into a fresh wind. Her rudder is 4 m2
+  (`ShipPlan.RudderArea`, 2.4 before) so she turns in 140 m with the wind on her. A great storm's breaking crests are
+  `Breakers.StormBreaks` (6.4) times a gale's, in how high their water reaches over a gunwale and how fast it comes
+  aboard (`Breakers.ReachAt`, `InflowAt`, by the sea's wind strength, a gale's and below as B286 left them; the sea
+  says them through `IBreakingSea.Reach` and `Inflow`); one hand bailing the ship moves `ShipPlan.BailScoop` (0.12
+  m3) a stroke, a bucket's 0.008 (`Bilge.Bucket`, `BoatDesign.bailScoop`). The ship's rows of the table lie 12
+  minutes (`QuickRun.ShipLieSeconds`). `node tools/sailing.mjs hull`; `HullWindTests`.
 - **A raft of one's own (B182):** `OwnRafts` (the scene's "Own rafts", made by the builder) holds three spare
   rafts ("Own raft 1" to "3", `Boat.ownRaft`, stowed at the start). The debug panel's "a raft of my own"
   (`OwnRafts.Ask`) gives the player who presses it the one that is theirs (`OwnRaftBook`, by their sign-in id

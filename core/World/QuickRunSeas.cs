@@ -10,7 +10,7 @@ public static partial class QuickRun
 
     public static readonly (string name, float wind)[] Seas = { ("a fresh sea", 2f), ("a strong sea", 3f), ("a gale's sea", 4f), ("a great storm's sea", 5.5f) };
 
-    public const float LieSeconds = 180f, RollLetGo = 15f, RollBackWithin = 5f, RollWatched = 60f;
+    public const float LieSeconds = 180f, ShipLieSeconds = 720f, RollLetGo = 15f, RollBackWithin = 5f, RollWatched = 60f;
 
     public static CoreBoat SeaBoat(int boat, OpenSea sea, float yaw)
     {
@@ -82,7 +82,7 @@ public static partial class QuickRun
         public bool Lived => filledAt < 0f && overAt < 0f;
     }
 
-    public static Lie Lies(int boat, int sea, float off, float seconds = LieSeconds, bool portsShut = false)
+    public static Lie Lies(int boat, int sea, float off, float seconds = LieSeconds, bool portsShut = false, int bailers = -1)
     {
         var (seaName, wind) = Seas[sea];
         var w = HeavyWeather(wind, 0f);
@@ -99,7 +99,8 @@ public static partial class QuickRun
         }
         var r = new Lie { boat = SeaBoats[boat], sea = seaName, way = off == 0f ? "head to sea" : off == 90f ? "beam-on" : string.Format(Inv, "{0:0} degrees off the sea", off) };
         double roll2 = 0;
-        int n = 0, bailers = boat == 3 ? 2 : boat == 0 ? 0 : 1;
+        int n = 0;
+        if (bailers < 0) bailers = Bailers(boat);
         for (int i = 0; i < Mathf.RoundToInt(seconds / Dt); i++)
         {
             b.bailing = b.step.Bilge.Fill > 0.01f ? bailers : 0;
@@ -121,6 +122,32 @@ public static partial class QuickRun
             r.overAt >= 0f ? string.Format(Inv, "OVER at {0:0} s", r.overAt) : r.filledAt >= 0f ? string.Format(Inv, "FILLED at {0:0} s", r.filledAt) : "lived", r.shipped, r.broke, r.ported);
         return r;
     }
+    public static float LieFor(int boat) => boat == 3 ? ShipLieSeconds : LieSeconds;
+
+    public static readonly (string name, float off, bool cone, int bailers)[] StormWays =
+    {
+        ("left beam-on, nobody bailing", 90f, false, 0),
+        ("beam-on and bailed", 90f, false, -1),
+        ("turned head to sea, nobody bailing", 0f, false, 0),
+        ("on her sea anchor, nobody bailing", 0f, true, 0),
+    };
+
+    public static (bool lived, float lostAt, string line) ShipLeftInAStorm(int way)
+    {
+        var (name, off, cone, bailers) = StormWays[way];
+        int storm = Seas.Length - 1;
+        if (cone)
+        {
+            var s = Streams(3, storm, true, true, ShipLieSeconds, bailers);
+            float at = s.overAt >= 0f ? s.overAt : s.filledAt;
+            return (s.Lived, at, "B307 " + name + ": " + s.line);
+        }
+        var l = Lies(3, storm, off, ShipLieSeconds, true, bailers);
+        return (l.Lived, l.overAt >= 0f ? l.overAt : l.filledAt, "B307 " + name + ": " + l.line);
+    }
+
+    public static int Bailers(int boat) => boat == 3 ? 2 : boat == 0 ? 0 : 1;
+
     public const float StreamSettle = 60f;
 
     public sealed class Streamed
@@ -131,7 +158,7 @@ public static partial class QuickRun
         public bool Lived;
     }
 
-    public static Streamed Streams(int boat, int sea, bool cone, bool laidHeadToSea = true, float seconds = LieSeconds)
+    public static Streamed Streams(int boat, int sea, bool cone, bool laidHeadToSea = true, float seconds = LieSeconds, int bailers = -1)
     {
         var (seaName, wind) = Seas[sea];
         var w = HeavyWeather(wind, 0f);
@@ -146,7 +173,8 @@ public static partial class QuickRun
         if (cone) b.step.SeaAnchor.Restore(b.body.TransformPoint(b.step.SeaAnchor.cleat) + (laidHeadToSea ? b.body.Forward * b.step.SeaAnchor.line : Vector3.zero), b.step.SeaAnchor.line);
         else b.step.Anchor.Restore(b.body.TransformPoint(b.step.Anchor.cleat), b.step.Anchor.line, false);
         var r = new Streamed { boat = SeaBoats[boat], cone = cone };
-        int bailers = boat == 3 ? 2 : boat == 0 ? 0 : 1, n = 0;
+        int n = 0;
+        if (bailers < 0) bailers = Bailers(boat);
         double off = 0, pull = 0;
         var from = Vector3.zero;
         float filled = -1f, over = -1f;
@@ -198,7 +226,7 @@ public static partial class QuickRun
         var c = new Cell { boat = SeaBoats[boat], sea = Seas[sea].name, way = headToSea ? "head to sea" : "beam-on" };
         if (headToSea && HasCone(boat))
         {
-            var s = Streams(boat, sea, true);
+            var s = Streams(boat, sea, true, true, LieFor(boat));
             c.how = "the sea anchor out";
             c.outcome = s.overAt >= 0f ? "over" : s.filledAt >= 0f ? "filled" : "lived";
             c.when = s.overAt >= 0f ? s.overAt : s.filledAt;
@@ -207,7 +235,7 @@ public static partial class QuickRun
             c.shipped = s.shipped;
             return c;
         }
-        var l = Lies(boat, sea, headToSea ? 0f : 90f, LieSeconds, true);
+        var l = Lies(boat, sea, headToSea ? 0f : 90f, LieFor(boat), true);
         c.how = headToSea ? "held head to sea" : "held beam-on";
         c.outcome = l.overAt >= 0f ? "over" : l.filledAt >= 0f ? "filled" : "lived";
         c.when = l.overAt >= 0f ? l.overAt : l.filledAt;

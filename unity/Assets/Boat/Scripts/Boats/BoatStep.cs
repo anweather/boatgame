@@ -158,12 +158,13 @@ public sealed class BoatStep
 
     void Windage(BoatDesign d, Vector3 wind)
     {
-        float set = 0f;
-        foreach (var s in Sails)
-            if (s.area > 0f) set = Mathf.Max(set, s.set);
         var apparent = wind - body.Velocity;
         apparent.y = 0f;
-        WindageForce = 0.5f * AirDensity * d.windage * (1f - set) * apparent.magnitude * apparent;
+        var ahead = Vector3.ProjectOnPlane(body.Forward, Vector3.up);
+        ahead = ahead.sqrMagnitude > 1e-6f ? ahead.normalized : Vector3.forward;
+        var along = Vector3.Dot(apparent, ahead) * ahead;
+        var felt = (apparent - along) * d.windage + along * d.WindageAhead;
+        WindageForce = 0.5f * AirDensity * apparent.magnitude * felt;
         if (d.windage > 0f) body.AddForceAtPosition(WindageForce, body.TransformPoint(Vector3.zero));
     }
 
@@ -195,8 +196,8 @@ public sealed class BoatStep
             float deep = portsSea[i] - at.y;
             nearest = Mathf.Max(nearest, deep);
             if (deep > 0f) flow += PortFlow * d.portArea * Mathf.Sqrt(2f * 9.81f * deep);
-            if (hull.Breaking && deep > -Breakers.Reach)
-                flow += Breakers.Inflow * wide * hull.BreakingAt(at) * Bilge.Facing(d.ports[i].x < 0f ? -outward : outward, hull.CrestVelocity);
+            if (hull.Breaking && deep > -hull.Reach)
+                flow += hull.Inflow * wide * hull.BreakingAt(at) * Bilge.Facing(d.ports[i].x < 0f ? -outward : outward, hull.CrestVelocity);
         }
         if (d.portsShutThemselves)
         {

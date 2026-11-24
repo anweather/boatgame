@@ -32,7 +32,8 @@ public class Bilge
     public int bailers;
 
     /// <summary>One scoop of a bucket (m^3), and a scoop every so many seconds.</summary>
-    public float scoop = 0.008f, scoopPeriod = 1.3f;
+    public float scoop = Bucket, scoopPeriod = 1.3f;
+    public const float Bucket = 0.008f;
 
     public bool Swamped => Hold > 0f && Water >= Hold * 0.95f;
     public float Fill => Hold > 0f ? Water / Hold : 0f;
@@ -101,6 +102,7 @@ public class Bilge
     public Bilge(BoatDesign d, HullWater hull)
     {
         design = d;
+        if (d.bailScoop > 0f) scoop = d.bailScoop;
         (port, starboard) = HullPlan.Gunwale();
         // Full, the hull's own volume holds up its weight and the water's: it floats awash.
         Hold = d.awash || d.shedsWater ? 0f : Mathf.Max(0f, hull.Volume - d.mass / WaterDensity);
@@ -187,8 +189,8 @@ public class Bilge
             float b = (hull.BreakingOf(side[i]) + hull.BreakingOf(side[i + 1])) * 0.5f;
             if (b <= 0f) continue;
             float over = -(hull.DepthOf(side[i]) + hull.DepthOf(side[i + 1])) * 0.5f;
-            if (over > Breakers.Reach) continue;
-            q += Breakers.Inflow * Vector3.Distance(hull.CornerOf(side[i]), hull.CornerOf(side[i + 1])) * b * facing;
+            if (over > hull.Reach) continue;
+            q += hull.Inflow * Vector3.Distance(hull.CornerOf(side[i]), hull.CornerOf(side[i + 1])) * b * facing;
         }
         return q;
     }

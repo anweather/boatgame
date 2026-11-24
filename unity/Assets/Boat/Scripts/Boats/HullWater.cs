@@ -54,6 +54,8 @@ public sealed class HullWater
     public bool Loaded => local != null;
     public Vector3 CrestVelocity { get; private set; }
     public bool Breaking { get; private set; }
+    public float Reach => breakers != null ? breakers.Reach : Breakers.Reach;
+    public float Inflow => breakers != null ? breakers.Inflow : Breakers.Inflow;
     public float BreakingOf(int vertex) => breaking != null && vertex < breaking.Length ? breaking[vertex] : 0f;
     public float BreakingAt(Vector3 at) => Breaking && breakers != null ? breakers.BreakingAt(at) : 0f;
     public float DepthOf(int vertex) => depth != null && vertex < depth.Length ? depth[vertex] : -1f;
