@@ -11726,3 +11726,29 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
   or the rule changed).
 - For the user: the wind on the hull is a new force, at the study's 120 m2 for the ship, and only with her sails
   down; whether it should also act under sail (the sails' sums then tuned again) is a question for you.
+
+## B288 Which boat lives in which sea: one table, held by a test (2026-11-23, the PC's second clone; for the curator; waits for a Unity merge)
+
+- Branch: `task/B288-which-boat-lives-in-which-sea`, from B287's. Layer: near (measures and a test only; the table's
+  code, `QuickRun.InTheSea` and `Table`, came in B287's commit).
+- `node tools/sailing.mjs table`: the raft, the bare dugout, the village canoe and the ship, in a fresh sea, a strong
+  one, a gale and a great storm, three minutes each, the sails down, the crew bailing, the ports shut; held beam-on,
+  and head to sea by the sea anchor where the boat has one (the raft held there). The design session's `Weather`
+  scenario's seas and three minutes, on the game's own `QuickRun` seas and boats. The table, with its conditions:
+  `docs/backlog/pictures/B288/table.md`; in the study, section "The table, as the game's core has it".
+- Done when, line by line: every cell measured (32). The raft never fills (lives every cell, 0% water). The canoe lost
+  beam-on in a strong sea: the bare dugout is (over at 63 s); the village canoe with its outrigger lives it (a fifth
+  full) and is lost in a gale (58 s). The ship lives a great storm head to sea on her sea anchor with her sails down
+  (rolled to 16, no water); beam-on she lives it too, rolling to 64 with an eighth of her hold full: handled badly she
+  does not yet die in three minutes. `WhichSeaTests.EveryCellIsAsTheKeptTableHasIt` (long, about 6 minutes under
+  load) fails when any cell's outcome moves.
+- For the curator: the table's promise "dies in one handled badly" is not kept for the ship within three minutes; a
+  longer run or a sail left set is what loses her (B277's: under all sail she goes over on every wind at storm force).
+- Checks on the stack's top (B274 to B288, the PC's second clone, under load): `dotnet test core` 588 of 589 passed,
+  the one the known stopwatch test (`ForestTreeTests.CheapOnTheWorkerThread`; `StormSwellTests.ItCostsLittle` failed
+  likewise on an earlier run under load); the boats' long classes (Raft, Outrigger, QuickRun, Tiller, SailSide, Mast,
+  Peg, StormSeaRaft, FalseTurn, ShipPlan, ShipSails, ShipSpeed, ShipOars and the five new) 96 of 99 passed in 2.2
+  hours, the three the kept lines named above for the curator (`QuickRunTests` the raft before the wind with the swell
+  on the quarter, B284; `ShipSailsTests` her turn hard over 142 m and `ShipOarsTests` rowed into the wind, B287); the
+  tools' tests 179 of 180 passed both here and on the tip without these tasks (the one `tour.test.mjs`' B38 stamp; the
+  lock's waiting test failed once under load); `node tools/lint.mjs` no errors.

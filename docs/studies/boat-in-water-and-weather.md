@@ -200,6 +200,34 @@ sea core's `Weather` scenario.
 **Task (proposed):** "Which boat lives in which sea: one table, held by a test".
 Size S. Needs 1 to 4 for the cells to mean what they say.
 
+## The table, as the game's core has it (B288, 2026-11-23)
+
+Built in the core (B284 to B287: the eddies off the hull, the keel and rudder as foils, the breaking crests, the wind
+on the hull and the sea anchor); `node tools/sailing.mjs table`, held cell by cell by `core/Tests/WhichSeaTests.cs`;
+the kept table with its conditions in `docs/backlog/pictures/B288/table.md`. Three minutes lying, the sails down, the
+crew bailing, the ship's ports shut; held beam-on, and head to sea by the sea anchor where the boat has one (the raft
+held there). Each cell: lived, or over and when (s from laid), the largest roll, the most water in her.
+
+| Boat, lying | a fresh sea | a strong sea | a gale's sea | a great storm's sea | 
+|---|---|---|---|---|
+| the raft, held beam-on | lived, rolled 20, 0 % water | lived, rolled 23, 0 % water | lived, rolled 55, 0 % water | lived, rolled 41, 0 % water | 
+| the raft, held head to sea | lived, rolled 6, 0 % water | lived, rolled 15, 0 % water | lived, rolled 24, 0 % water | lived, rolled 25, 0 % water | 
+| the dugout, held beam-on | lived, rolled 38, 21 % water | over at 63 s, rolled 180, 100 % water | over at 4 s, rolled 180, 100 % water | over at 4 s, rolled 180, 10 % water | 
+| the dugout, the sea anchor out | lived, rolled 19, 3 % water | lived, rolled 29, 3 % water | lived, rolled 46, 12 % water | over at 5 s, rolled 180, 100 % water | 
+| the village canoe, held beam-on | lived, rolled 24, 16 % water | lived, rolled 27, 20 % water | over at 58 s, rolled 180, 100 % water | over at 9 s, rolled 180, 100 % water | 
+| the village canoe, the sea anchor out | lived, rolled 10, 4 % water | lived, rolled 21, 14 % water | lived, rolled 15, 8 % water | over at 7 s, rolled 180, 100 % water | 
+| the ship, held beam-on | lived, rolled 14, 0 % water | lived, rolled 23, 0 % water | lived, rolled 35, 0 % water | lived, rolled 64, 12 % water | 
+| the ship, the sea anchor out | lived, rolled 8, 0 % water | lived, rolled 14, 0 % water | lived, rolled 21, 0 % water | lived, rolled 16, 0 % water |
+
+Beside the sea core's: the raft lives everything (it cannot fill); the bare dugout lives a fresh sea beam-on and is
+lost in a strong one (there at 140 s, here over at 63 s); the village canoe with its outrigger lives a strong sea
+beam-on (a fifth full; there 30%) and is lost in a gale (there at 99 s, here at 58 s); on its sea anchor the canoe
+lives a gale and no boat but the ship lives a great storm. The ship lives every sea; beam-on in a great storm she rolls
+to 64 degrees and takes in an eighth of what she holds, on her sea anchor she lies about 16 degrees off head to sea,
+rolls to 16 and ships nothing. Where the game's numbers differ from section 1's: the sea breaks at 1.7% of a fresh
+sea, 1.4% of a strong one, 1.8% of a gale and 4.9% of a great storm (the foam's own folds, `Breakers`; the sea core's
+1, 3 and 5%), and how hard a crest breaks is (fold - J) / fold as section 1 has it, not the foam's own width.
+
 ## Smaller things the sea core did
 
 - **Holes in solid parts let no water in.** A hole in an outrigger's float or a

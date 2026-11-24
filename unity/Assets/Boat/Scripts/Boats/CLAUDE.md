@@ -318,6 +318,9 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   toward it, 0.5 rho 1.3 A u^2 as she drags it (`BoatDesign.seaAnchorArea`: the canoe 0.5 m2, the longship 1.5, the ship
   7). Not yet in play: the hand that bends it on, its drawing, the line taut ahead. `sailing.mjs cone`
   (`QuickRun.Streams`); `SeaAnchorTests`.
+- **Which boat lives in which sea (B288):** `sailing.mjs table` (`QuickRun.InTheSea`, `Table`): every boat in every sea
+  three minutes, held beam-on and head to sea (by its sea anchor where it has one); the kept table in
+  `docs/backlog/pictures/B288/table.md`, held cell by cell by `WhichSeaTests` (long).
 - **A raft of one's own (B182):** `OwnRafts` (the scene's "Own rafts", made by the builder) holds three spare
   rafts ("Own raft 1" to "3", `Boat.ownRaft`, stowed at the start). The debug panel's "a raft of my own"
   (`OwnRafts.Ask`) gives the player who presses it the one that is theirs (`OwnRaftBook`, by their sign-in id
