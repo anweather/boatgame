@@ -7,7 +7,13 @@ public static class IslandFar
     public const float Step = 4f, CrownDip = 2.5f, Canopied = 2f, LowestCrown = 2.5f, DryFrom = 0.1f;
     public static readonly Color Sand = new(0.62f, 0.56f, 0.42f), Grass = new(0.16f, 0.26f, 0.09f), Dry = new(0.36f, 0.35f, 0.18f), Rock = new(0.3f, 0.29f, 0.26f), Palms = new(0.06f, 0.12f, 0.035f), PalmsLit = new(0.1f, 0.18f, 0.05f);
 
-    public static ForestFar.Shape For(IslandPlan plan, int worldSeed) => plan.tall != null ? ForestFar.Make(plan, ForestTrees.Place(plan)) : Make(plan, PalmGroves.Place(plan, worldSeed));
+    public static ForestFar.Shape For(IslandPlan plan, int worldSeed)
+    {
+        var shape = plan.tall != null ? ForestFar.Make(plan, ForestTrees.Place(plan)) : Make(plan, PalmGroves.Place(plan, worldSeed));
+        if (Dulls(plan))
+            for (int i = 0; i < shape.colors.Length; i++) shape.colors[i].a = DullsFar;
+        return shape;
+    }
 
     public static List<ForestFar.Top> Crowns(List<PalmGroves.Palm> palms)
     {
@@ -31,13 +37,6 @@ public static class IslandFar
     public static bool Dulls(IslandPlan plan) => plan.made != null || plan.outline;
 
     static Color ColourAt(IslandPlan plan, Vector3 local, float ground, float top, float rock, float ashore, float up)
-    {
-        var c = LookAt(plan, local, ground, top, rock, ashore, up);
-        c.a = Dulls(plan) ? DullsFar : HoldsFar;
-        return c;
-    }
-
-    static Color LookAt(IslandPlan plan, Vector3 local, float ground, float top, float rock, float ashore, float up)
     {
         float mottle = ForestFar.Mottle(plan.seed, local.x, local.z);
         if (top > ground + Canopied) return Color.Lerp(Palms, PalmsLit, mottle);

@@ -63,7 +63,7 @@ Shader "Boat/Far Island"
                 return o;
             }
 
-            static const float DullFrom = 3000.0, DullSpan = 12000.0;
+            static const float DullFrom = 3000.0, DullSpan = 8000.0;
             static const half3 Brightness = half3(0.2126, 0.7152, 0.0722);
 
             half3 DulledFar(half3 color, float3 trueWS, half dulls)
