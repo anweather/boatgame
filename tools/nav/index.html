@@ -1,0 +1,70 @@
+<!doctype html>
+<!-- The navigation prototype's page (N1): one crossing between real islands drawn from above, the true track beside the one the crew believes, by the aid chosen; serve tools/ and open nav/index.html, with loop/out/loop.json made by the island maker. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finding your way</title>
+<style>
+  :root { --bg: #f4f1ea; --ink: #1d2a33; --sea: #dfe8ee; --land: #7f9c6a; --true: #1f5fa8; --believed: #b3471d; --muted: #6b7780; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #12181d; --ink: #e4e9ec; --sea: #1b2a35; --land: #5d7a4c; --true: #6aa8ef; --believed: #ef8a5e; --muted: #94a1aa; } }
+  :root[data-theme="dark"] { --bg: #12181d; --ink: #e4e9ec; --sea: #1b2a35; --land: #5d7a4c; --true: #6aa8ef; --believed: #ef8a5e; --muted: #94a1aa; }
+  body { margin: 0; padding: 16px; background: var(--bg); color: var(--ink); font: 15px/1.4 system-ui, sans-serif; }
+  main { max-width: 900px; margin: 0 auto; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: 8px 0; }
+  canvas { width: 100%; height: auto; background: var(--sea); border-radius: 6px; display: block; }
+  .key span { display: inline-block; width: 18px; height: 3px; vertical-align: middle; margin-right: 4px; }
+  #say { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Finding your way</h1>
+  <div class="row">
+    <label>Held by <select id="aid"></select></label>
+    <label>Leg <select id="km"><option>5</option><option selected>15</option><option>40</option></select> km</label>
+    <label>World <select id="radius"><option value="2000000">2,000 km</option><option value="600000">600 km</option></select></label>
+    <label>Crossing <input id="n" type="number" min="0" max="99" value="0" style="width:4em"></label>
+    <label><input id="fixes" type="checkbox" checked> bearings to charted peaks</label>
+  </div>
+  <canvas id="c" width="900" height="600"></canvas>
+  <p class="key"><span style="background:var(--true)"></span>where the boat went <span style="background:var(--believed); margin-left:16px"></span>where the crew believed it was</p>
+  <p id="say"></p>
+</main>
+<script type="module">
+import * as N from './nav.js';
+const $ = id => document.getElementById(id);
+for (const [k, a] of Object.entries(N.Aids)) $('aid').add(new Option(a.name, k));
+$('aid').value = 'swell';
+const json = await (await fetch('../loop/out/loop.json')).json();
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function draw() {
+  const w = N.world(json, Number($('radius').value));
+  const km = Number($('km').value), ps = N.pairs(w, km, 100, 1, km === 40);
+  const n = Math.min(Number($('n').value), ps.length - 1);
+  const [a, b] = ps[n];
+  const r = N.leg(w, a, b, $('aid').value, { boat: N.LegBoat[km], seed: 1000 + n, fixes: $('fixes').checked, track: true });
+  const cv = $('c'), g = cv.getContext('2d');
+  const [dx, dz] = N.offset(w, a.x, a.z, b.x, b.z);
+  const cx = a.x + dx / 2, cz = a.z + dz / 2, span = Math.max(Math.hypot(dx, dz) * 1.5, 6000);
+  const s = Math.min(cv.width, cv.height) / span;
+  const px = (x, z) => { const [ox, oz] = N.offset(w, cx, cz, x, z); return [cv.width / 2 + ox * s, cv.height / 2 - oz * s]; };
+  g.clearRect(0, 0, cv.width, cv.height);
+  for (const i of N.within(w, cx, cz, span)) {
+    const [x, y] = px(i.x, i.z);
+    g.fillStyle = css('--land');
+    g.beginPath(); g.arc(x, y, Math.max(2, i.shore * s), 0, 7); g.fill();
+    if (i === a || i === b) { g.fillStyle = css('--ink'); g.fillText(i.name, x + 6, y - 6); }
+  }
+  const line = (pts, color, dash) => { g.strokeStyle = color; g.setLineDash(dash); g.lineWidth = 2; g.beginPath(); pts.forEach(([x, y], k) => (k ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke(); };
+  line(r.track.map(t => px(t.x, t.z)), css('--true'), []);
+  line(r.track.map(t => px(t.bx, t.bz)), css('--believed'), [6, 5]);
+  g.setLineDash([]);
+  const refs = Object.entries(r.refs).map(([k, v]) => `${k} ${Math.round(100 * v / r.track.length)}%`).join(', ');
+  $('say').textContent = `${a.name} to ${b.name}, ${r.km.toFixed(1)} km. ${r.found ? `The island was seen ${r.foundAtKm?.toFixed(1) ?? 'at the end'} km out and steered for.` : `Never seen: the boat ended ${(r.miss / 1000).toFixed(1)} km from its shore.`} Reckoning was ${(r.reckoningMiss / 1000).toFixed(1)} km out when it ended; ${r.fixes} fixes by bearings. Held by ${refs}.`;
+}
+for (const id of ['aid', 'km', 'radius', 'n', 'fixes']) $(id).addEventListener('input', draw);
+draw();
+</script>
+</body>
+</html>

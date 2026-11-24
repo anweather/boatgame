@@ -16,6 +16,9 @@ built in Unity. Keep the questions apart: "is sailing fun", "is risk fun",
 | P6 | The loop on the chart | Do asks and coins pull a crew out to sea, or feel like chores? Is the pace right from raft to canoe to ship? Is finding things from lookouts fun? (D25, D34, D36) | `tools/loop/` (a browser page on the generated world; below) |
 | E1 | A computer crew | Pacing in numbers: coins an hour by ask kind, hours of play to the canoe and the ship, where the time goes (K09) | `tools/loop/bot.mjs` on P6's rules (below) |
 | C1 | Every hand aboard | On one boat, does each of two to four friends have something that matters on a crossing, and how often must they act together? | `tools/coop/` (a crossing second by second; below) |
+| N1 | Finding your way | How far off does a crew land holding a heading by nothing, the swell, two swells, the sun, the pole star or a compass? How often is no land in sight on a 600 or a 2,000 km world? How wrong is the chart it draws? In fog, what can it hear and steer by, and how much warning does a fog bank give? | `tools/nav/` (on the generated world; below) |
+| H1 | Dangers and chance | Do warning signs give a crew that reads them time to act, and are chance moments rare, seen and never the whole loss? (D2, D23) | `tools/hazard/` (the loop's crossings with their dangers; below) |
+| B1 | Combat | Does avoiding a danger stay the better answer, how long does a fight last, how do numbers aboard change it, how often does a crew wash up, does bailing save a holed boat, is the harpoon gun enough before cannons? (D24, D27) | `tools/fight/` (encounters second by second; below) |
 | P5 | The village | Does coming home to a village that worked while you were away pull you back out? Are jobs without micromanaging enough to care about? (D6) | not written |
 
 P1 to P3 need: hex paper (or squared paper), pencils, a few tokens, a screen
@@ -149,3 +152,41 @@ water to bail, a fish to haul, a shoal to sound and steer through together, a st
 calm to row). The crew goes to the most urgent; the peg holds the course in fair weather. `node tools/coop/coop.mjs`
 prints the table; `tools/coop/index.html` shows the watch for any boat, weather and crew; `node --test
 tools/coop/crossing.test.mjs`. Findings: the study's section 20.
+
+## H1: dangers and chance (2026-11-24)
+
+The backlog's dangers and chance moments on the loop's crossings (`tools/loop/rules.js`: real minutes, its storms,
+its world), played second by second as the co-op crossing plays them. `tools/hazard/hazards.js` has each danger's
+warning sign, how long before and how plain, what a crew does once warned and what happens if not: the four chance
+moments of D23 (lightning on the mast, a chafed line parting, a freak wave, a bite on the line), each drawn once from
+a shared hash of the seed, the place and the clock, shown while undecided, at most one waiting; and the fixed
+dangers (rogue waves warned of by the sets, whirlpools in the narrows read by the foam, drifting ice and the ice
+wall calving, the sand blowing off the south coast). Crews read the signs well, badly or not at all.
+`node tools/hazard/hazard.mjs [--hours 200]` prints the tables; serve `tools/` and open `hazard/index.html` to play
+a crossing with its signs; `node --test tools/hazard/hazard.test.mjs`. Findings: `docs/studies/hazards-2026-11-24.md`.
+
+## N1: finding your way (2026-11-24)
+
+Built outside Unity for the backlog's refinement (`docs/studies/backlog-refinement-2026-11-24.md`, family F3).
+`tools/nav/nav.js` sails legs of 5 km (raft), 15 km (canoe) and 40 km (ship) between the island maker's real islands
+(`tools/loop/out/loop.json`), holding a heading by an aid with an error chosen for it (nothing, the swell, two swells
+learned or not, the sun by eye, a sun board, the pole star, sun board and star together, a found compass), the crew
+reckoning where it is from heading and time; a peak is seen when its top stands over the curve of the world (the
+island maker's horizon rule), only by day; bearings to charted peaks fix the crew's place. It also counts the islands
+in sight on a 600 and a 2,000 km world, draws the chart a crew makes on a voyage of twelve legs against the true one,
+reckons what is heard in fog against the boat's own noise, and how long a fog bank is seen before it arrives.
+`node tools/nav/nav.mjs [legs|radius|sky|chart|sound|fog]` prints the tables (about 40 s for all); serve `tools/` and
+open `nav/index.html` for one crossing's true and believed tracks; `node --test tools/nav/nav.test.mjs`. Findings:
+`docs/studies/navigation-2026-11-24.md`.
+
+## B1: combat (2026-11-24)
+
+`tools/fight/fight.js` plays encounters second by second, fixed by the seed and never rolled (D2, D23, D24, D27): a
+bear, a big cat or a griffin met ashore by one to four sailors holding nothing, torches, spears or oars, who walk in
+heedless, read the signs (wait for it to sleep, go round, back away from one that has fed) or hunt it; a shark or a
+sea serpent at the boat; a raider canoe or ship in its own waters (smoke, flags, a horn), kept clear of, turned from
+at the horn or fought: rammed (`Boat.Strike`'s holing), fended off, boarded; the ship's bow harpoon gun and, to
+compare, cannons; a holed boat's leak against bailing and patching; fire and wet on a deck's cells (X01). Harm is
+the body's and the boat's: limping, a hand that hangs, knocked down and helped up, overboard, washed up; holed,
+leaking, full of water. `node tools/fight/fight.mjs [--seeds 200] [--only ashore,down,pvp,sea,raiders,gun,ram,bilge,deck]`
+prints the tables; `node --test tools/fight/fight.test.mjs`. Findings: `docs/studies/combat-2026-11-24.md`.

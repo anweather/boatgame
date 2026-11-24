@@ -1,0 +1,150 @@
+<!doctype html>
+<!-- The hazard prototype's page (H1): plays one of the loop's crossings with its warning signs and chance moments, as a crew that reads the signs well, badly or not at all would meet them; serve tools/ with loop/out/loop.json and open hazard/index.html. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dangers and chance</title>
+<style>
+:root { --bg: #f6f4ef; --ink: #1d2328; --soft: #5d6770; --card: #fff; --line: #d9d4c8; --sign: #b5651d; --chance: #3a5fa8; --bad: #a8323a; --good: #2f7a4b; }
+@media (prefers-color-scheme: dark) { :root { --bg: #14181c; --ink: #e8e6e1; --soft: #9aa3ab; --card: #1d2227; --line: #333a41; --sign: #e0a060; --chance: #86a8ec; --bad: #e57a80; --good: #7cc596; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, sans-serif; }
+main { max-width: 900px; margin: 0 auto; padding: 16px; }
+h1 { font-size: 22px; margin: 4px 0 12px; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+select, button { font: inherit; padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--ink); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin-bottom: 12px; }
+.now { min-height: 90px; }
+.now .sign { color: var(--sign); }
+.now .odds { color: var(--chance); font-weight: 600; }
+.track { position: relative; height: 34px; background: var(--bg); border-radius: 6px; margin: 8px 0; overflow: hidden; }
+.track i { position: absolute; top: 0; bottom: 0; }
+.track .warn { background: color-mix(in srgb, var(--sign) 35%, transparent); }
+.track .hit { width: 3px; background: var(--bad); }
+.track .hit.ok { background: var(--good); }
+.track .storm { background: color-mix(in srgb, var(--soft) 25%, transparent); }
+.track .head { width: 2px; background: var(--ink); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+td, th { text-align: left; padding: 4px 6px; border-top: 1px solid var(--line); vertical-align: top; }
+.muted { color: var(--soft); }
+.bad { color: var(--bad); } .good { color: var(--good); } .chance { color: var(--chance); }
+</style>
+</head>
+<body>
+<main>
+<h1>Dangers and chance on a crossing</h1>
+<div class="bar">
+  <select id="boat"><option value="raft">the raft</option><option value="canoe" selected>the canoe</option><option value="ship">the ship</option></select>
+  <select id="crew"><option value="well">reads the signs well</option><option value="badly">reads them badly</option><option value="not">does not read them</option></select>
+  <select id="want"><option value="">any crossing with something on it</option><option value="storm">one under a storm</option><option value="whirl">one past a whirlpool</option><option value="ice">one in the ice</option><option value="chafe">one with a chafed line</option></select>
+  <button id="next">Next crossing</button>
+  <button id="play">Play</button>
+  <span class="muted" id="where"></span>
+</div>
+<div class="card now" id="now">Loading the world&hellip;</div>
+<div class="card">
+  <div class="track" id="track"></div>
+  <div class="muted">grey: a storm overhead; amber: a warning sign showing; red: harm, green: came through</div>
+</div>
+<div class="card"><table id="list"></table></div>
+</main>
+<script type="module">
+import { newGame, named } from '../loop/rules.js';
+import { crossing, run, legsFor, whirlpools, Severity } from './hazards.js';
+
+const $ = id => document.getElementById(id);
+let s, pools, index = 0, current = null, timer = null, head = 0;
+
+function find(from) {
+  const boat = $('boat').value, want = $('want').value, legs = legsFor(s, boat);
+  for (let i = from; i < from + 4000; i++) {
+    const [a, b] = legs[(i * 7919) % legs.length];
+    const c = crossing(s, boat, a, b, (i * 1777) % 7300);
+    c.pools = pools;
+    const r = run(c, $('crew').value);
+    const kinds = r.results.map(e => e.kind);
+    const ok = want === '' ? r.results.length > 0 : want === 'storm' ? c.minutes.some(k => k.over) && r.results.length : kinds.includes(want);
+    if (ok) return { i, c, r };
+  }
+  return null;
+}
+
+function mmss(sec) { const m = Math.floor(sec / 60); return `${m}:${String(Math.floor(sec % 60)).padStart(2, '0')}`; }
+
+function show() {
+  const { c, r } = current;
+  $('where').textContent = `${named(s.w.islands[c.from])} to ${named(s.w.islands[c.to])}, ${(c.gap / 1000).toFixed(1)} km, ${mmss(c.T)} of play`;
+  const W = c.T, track = $('track');
+  track.innerHTML = '';
+  for (const k of c.minutes) if (k.over) track.insertAdjacentHTML('beforeend', `<i class="storm" style="left:${k.m * 60 / W * 100}%;width:${60 / W * 100}%"></i>`);
+  for (const e of r.results) {
+    const from = Math.max(0, e.t - e.warning);
+    track.insertAdjacentHTML('beforeend', `<i class="warn" style="left:${from / W * 100}%;width:${Math.max(0.3, e.warning / W * 100)}%"></i>`);
+    track.insertAdjacentHTML('beforeend', `<i class="hit ${e.sev <= 1 ? 'ok' : ''}" style="left:${Math.min(99.7, e.t / W * 100)}%"></i>`);
+  }
+  track.insertAdjacentHTML('beforeend', `<i class="head" id="head" style="left:${head / W * 100}%"></i>`);
+  $('list').innerHTML = '<tr><th>when</th><th>what</th><th>the sign, and for how long</th><th>what the crew did</th><th>how it ended</th></tr>' + r.results.map(e => `<tr>
+    <td>${mmss(e.t)}</td>
+    <td>${e.chance ? `<span class="chance">${e.kind}</span> (chance, ${Math.round(e.odds * 100)}%)` : e.kind}</td>
+    <td>${e.sign}; ${e.warning} s</td>
+    <td>${e.acted ? `${e.what}${e.ready ? ', in time' : ', too late'}` : '<span class="muted">nothing</span>'}</td>
+    <td class="${e.sev >= 2 ? 'bad' : 'good'}">${outcome(e)}</td></tr>`).join('');
+  now();
+}
+
+function outcome(e) {
+  if (e.kind === 'bite') return e.fish ? 'a fish landed' : e.happened ? 'the fish shook off, the bait gone' : 'a bare hook';
+  const l = e.loss, bits = [];
+  if (e.chance) bits.push(e.happened ? 'it fell against them' : 'it passed');
+  if (l.part) bits.push(l.part);
+  if (l.water) bits.push(`water aboard (${Math.round(l.water * 100)}% of the hull)`);
+  if (l.hold) bits.push(l.hold >= 1 ? 'the hold lost' : 'the hold shifted');
+  if (l.hurt) bits.push('a hand hurt');
+  if (l.whirl) bits.push(l.whirl);
+  if (l.minutes) bits.push(`${l.minutes.toFixed(1)} min lost`);
+  if (l.ended) bits.push('washed up');
+  return `${bits.join(', ') || 'nothing'} (${Severity[e.sev]})`;
+}
+
+function now() {
+  const { c, r } = current;
+  const showing = r.results.filter(e => head >= e.t - e.warning && head < e.t);
+  const past = r.results.filter(e => head >= e.t && head < e.t + 20);
+  const k = c.minutes[Math.min(c.minutes.length - 1, Math.floor(head / 60))];
+  let html = `<div class="muted">${mmss(head)} of ${mmss(c.T)}; ${k.over ? 'a storm overhead' : k.signs ? 'a storm\'s signs on the horizon' : 'the wind at ' + k.wind}${k.night ? ', night' : ''}${k.fog ? ', fog' : ''}</div>`;
+  for (const e of showing) html += `<p><span class="sign">${e.sign}</span>${e.chance ? ` <span class="odds">undecided, about ${Math.round(e.odds * 100)}%</span>` : ''}: ${mmss(e.t - head)} to go.</p>`;
+  for (const e of past) html += `<p class="${e.sev >= 2 ? 'bad' : 'good'}">${e.kind}: ${outcome(e)}</p>`;
+  if (!showing.length && !past.length) html += '<p class="muted">Nothing showing. Watch the water and the sky.</p>';
+  $('now').innerHTML = html;
+  const h = $('head'); if (h) h.style.left = `${head / c.T * 100}%`;
+}
+
+function next(from = index + 1) {
+  stop();
+  head = 0;
+  current = find(from);
+  if (!current) { $('now').textContent = 'No such crossing found.'; return; }
+  index = current.i;
+  show();
+}
+
+function stop() { if (timer) clearInterval(timer); timer = null; $('play').textContent = 'Play'; }
+
+$('next').onclick = () => next();
+$('boat').onchange = $('want').onchange = () => next(0);
+$('crew').onchange = () => { current = find(index); show(); };
+$('play').onclick = () => {
+  if (timer) return stop();
+  $('play').textContent = 'Pause';
+  timer = setInterval(() => { head += 2; if (head >= current.c.T) { head = current.c.T; stop(); } now(); }, 100);
+};
+
+fetch('../loop/out/loop.json').then(r => r.json()).then(data => {
+  s = newGame(data, 1);
+  pools = whirlpools(s);
+  next(0);
+}).catch(() => { $('now').textContent = 'No world: run dotnet run --project core/Islands -c Release -- loop, then serve tools/ and open hazard/index.html.'; });
+</script>
+</body>
+</html>
