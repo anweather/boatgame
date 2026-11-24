@@ -12186,3 +12186,52 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
   asks for it again (1 at the end of the city's sail). (3) A stand-in's shape is its recipe's first try; the maker may
   fit a later one (the mangrove island), so its stand-in can be lower than the island.
 - For the user: does the hand-over at 2 km still show to you in `handover-before-after.jpg` or the film?
+
+## F11 The night sea no brighter than its sky (2026-11-24, the PC's first clone; built in part, blocked, not merged)
+- The cause, narrowed from the earlier entry's "the sky the water mirrors reads 63 against the sky's 28": the sea's sky
+  is the sky's own shader drawn into a 128-pixel reflection probe (`Sky.cs`), a pixel there about 0.7 degree; the sky
+  never draws a star smaller than a pixel or two (`Stars`: `fwidth` of the view), so in the probe every star was a blot
+  about a hundred times its area on screen, and the probe's night sky a pale grey glow over twice the sky's brightness.
+  The water's own light and the foam were not the excess (the earlier entry's table).
+- Did (on `task/F11-the-night-sea-no-brighter`, pushed, over I16): the sky draws its point stars only where a pixel is
+  narrower than `StarsBlurFrom` (0.006 rad), none past `StarsBlurGone` (0.01); every screen is well under it (at 0.75
+  render scale and a 90-degree view about 0.005), so the sky on screen is unchanged: its band over the line read 28.6,
+  22.0 and 164.8 of 255 before and 28.6, 21.9 and 164.8 after. The probe keeps the night's glow and the band of far stars.
+  A view can now hold the water glass (`glass=` in a views file, as the bench's `glass` views; `ViewListTests` pass).
+- Numbers (the build's own pictures, `tools/f11-views.txt`, `unity/Builds/F11/before` and `after`; the mean of the band
+  0.5 to 1.5 degrees over the line against the band as far under it): midnight sky 28.6, sea 33.4 before, **10.4 after**;
+  `night-north` sky 22.0, sea 35.4 / **10.9**; the held-glass sea at 22:00 sky 28.6, sea 45.0 / **16.9**; sunset glow 164.8,
+  sea 62.9 / 62.9 (unchanged: 38% of the glow).
+- The horizon set (`unity/Builds/batchH/horizon`, judged by `horizon-rules.mjs`; before: batch G's take; the tables in
+  `docs/backlog/pictures/F11/horizon-rules-before.txt` and `-after.txt`): **"the sea meets the haze" for a sea brighter than the sky:
+  8 views failed (alt-60m, alt-250m and alt-500m at midnight toward and away from the moon; hz-0000-storm and
+  hz-2000-storm, known), 0 after**; every night view reads 0.0 (before 2.3 to 21.5). But **two dawn views turn near-black**
+  under the "never black" rule: hz-0530-fair 0.0025 (limit 0.002) and hz-0530-wind4 0.0154, both 0 before; and the known
+  grey dawn 0.075 to 0.112. Two midnight views from 250 and 500 m that failed "never black" now pass. The night sea's
+  "untextured" numbers rise (it is darker: alt-60m-0000-sun 529 to 849, hz-0000-storm 0.8 to 7.9 against 8).
+- Why the dawn goes black: with the stars' false glow gone, what is left shows the other half of the fault the earlier
+  entry measured: the sky the rough water mirrors near the line is darker than the glow over it (at sunset 109 against
+  160, at noon 178 against 227 in that entry), so under a bright dawn glow the sea is too dark. That is Build 2 (the
+  reflection asked of the sky itself in the mirrored direction), not built.
+- Not done: Build 2; the sunset share (unchanged, 38%); the glass sea's stars (no star shows in the water in either take
+  of the held-glass view: its water is not smooth enough there to show them, before or after); the screen reads for the
+  sky's reflection (still `SkyOnScreen` and `WithoutStars` in the near water, 2 before and after); the sea views' frame
+  rate (not measured: nothing drawn per pixel was added, a star's sum is skipped). Set blocked, not merged: it would
+  bring two dawn views to "never black".
+- Layers: sky (`Sky.shader`), and the ambient light the probe gives everything at night (darker by the stars' false glow).
+- For the user: the night sea is now clearly darker than the sky (`docs/backlog/pictures/F11/midnight-before-after.jpg`,
+  `glass-night-before-after-x3.jpg`, three times brighter; the dawn: `dawn-wind4-before-after.jpg`; each before over after): is that dark enough or too dark? And should it merge before Build 2, with two dawn views
+  near-black?
+
+## The PC's batch H: I16 (F11 held back) (2026-11-24, the PC's first clone)
+- The machine was quiet: no other clone's test host or Editor at any timed run; the nightly's Hub process only. My own
+  core test run (12 min) ran beside one memory bench (`after2-past`, used for its heap only, not its frames).
+- F11 was stacked on I16 and judged on the horizon set; it mends the night sea but turns two dawn views near-black (its
+  entry), so it is held back on its branch and the batch is I16 alone, its three commits on 5079e749.
+- On I16's build: lint no errors; compiled; the Editor's tests 31 classes all passed; the tools' tests 188 of 188;
+  `dotnet test core` 651 of 651; the made-island long tests (`MadeIslandsMemoryTests`, `MadeIslandsOutlineSeenTests`,
+  `MadeIslandsLetGoTests`) pass; the quick scripted run **c42270d57a05** to the bit (its kept file not written); the golden
+  views 24 of 24 within their limits against batch G's take (none is approved in `docs/golden/` to compare with); the
+  horizon guards as on the tip (black 2, flat 21, haze 8, near 0, block 2, the same views); `body` 0 m, `hands` 0.053 m;
+  the sea views one round, no Editor open, 278, 307, 276, 237 fps against their lines 189, 230, 189, 150. Two players
+  not run: no network, save, startup, scene builder or new component in the batch. Outputs: `unity/Builds/batchH/`.
