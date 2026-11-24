@@ -146,7 +146,7 @@ public class BoatDesign
         slips = 0.1f,
         rowers = 2, pushPerRower = 150f, strokeSpeed = 2.6f, strokePeriod = 2.2f,
         rudderArea = 0.25f, windage = 1.5f,
-        sailArea = 12f, sailHeight = 1.9f, mastForward = 0.3f, squareSail = true,
+        sailArea = 10f, sailHeight = 1.9f, mastForward = 0.3f, squareSail = true,
     });
 
     // A dugout canoe: long, narrow, round: fast and light, tippy, paddles well; a little sail. Carved from
