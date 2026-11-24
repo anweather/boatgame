@@ -27,6 +27,7 @@
     <Compile Include="$(Game)Sea/PaceRecord.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/WeatherKind.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/IslandPlan.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sea/IslandSource.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/HillPath.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/PalmPlan.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/FrondPlan.cs" Link="Game/%(Filename)%(Extension)" />
@@ -121,5 +122,7 @@
     <Compile Include="$(Game)Save/Grisu.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)../Editor/WeatherTables.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)../Editor/SceneIds.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)IslandMaker/*.cs" Link="Game/IslandMaker/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Goals/*.cs" Link="Game/Goals/%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

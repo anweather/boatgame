@@ -1,0 +1,67 @@
+ 1. Sleeping giant (giant), Medium Shelf, 141 m x1.6, peak 12 m, 1 beach, cliffs 0.28, reef None; 2 landings
+    Small Destination, 21 points; draw: a city with a port: many asks, stalls, hirelings, a shipwright; the region's news; earthworks: Level, Harbour; 11 ways, 1.4 km
+      Great a city with a port, 4 streets: port, commercial quarter, residential quarter, industrial quarter, market square, gardens
+      Major a lighthouse, 5 rooms
+      Minor a giant's rib arch
+      Minor a blowhole
+      Minor an abandoned camp
+      Minor a giant old tree
+      Minor a lookout cairn
+ 2. Salt pans (salt), Large Shelf, 388 m x1.7, peak 9 m, 1 beach, cliffs 0.22, reef Fringing; 4 landings
+    Large Destination, 26 points; draw: a city with a port: many asks, stalls, hirelings, a shipwright; the region's news; earthworks: Level, Harbour; 11 ways, 1.6 km
+      Great a city with a port, 8 streets on 2 levels: port, commercial quarter, residential quarter, industrial quarter, old town, shipyards, market square, citadel
+      Major temple ruins, 5 rooms
+      Minor a salt-crust cairn
+      Minor a stone fish weir
+      Minor a shrine on a hill
+      Minor a blowhole
+      Minor a lookout cairn
+      Minor a standing stone
+      Minor a hermit's hut
+      Minor a giant old tree
+      Minor a fallen statue
+      Minor a wreck on the beach
+ 3. Whalefall (whalefall), Large Dome, 477 m x1.6, peak 38 m, 1 beach, cliffs 0.12, reef None; 1 landing
+    Large Destination, 32 points; draw: a city with a port: many asks, stalls, hirelings, a shipwright; the region's news; earthworks: Level, Harbour; 13 ways, 3.3 km
+      Great a city with a port, 5 streets on 2 levels: port, commercial quarter, residential quarter, industrial quarter, old town, market square, citadel
+      Major an abandoned whaling station, 5 rooms
+      Major a whale skeleton cathedral, 2 rooms
+      Major temple ruins, 5 rooms
+      Minor a shell midden
+      Minor tide pools
+      Minor a grave mound
+      Minor a wreck on the beach
+      Minor a waterfall pool
+      Minor a fallen statue
+      Minor a stone fish weir
+      Minor a standing stone
+ 4. Smoking cone (cone), Huge Dome, 797 m x1.3, peak 279 m, 4 beaches, cliffs 0.55, reef None; 7 landings
+    Large Destination, 26 points; draw: a city with a port: many asks, stalls, hirelings, a shipwright; the region's news; earthworks: Level, Harbour; 14 ways, 3.3 km
+      Great a city with a port, 10 streets: port, commercial quarter, residential quarter, industrial quarter, temple quarter, citadel
+      Major a drowned temple, 4 rooms
+      Minor a giant old tree
+      Minor a lookout cairn
+      Minor a standing stone
+      Minor a seabird rookery
+      Minor a stone fish weir
+      Minor an old well
+      Minor a fresh spring
+      Minor an old beacon post
+      Minor a shrine in the trees
+      Minor a hot spring
+ 5. Whalefall (whalefall), Large Crescent, 459 m x1.6, peak 22 m, 1 beach, cliffs 0.31, reef None; 3 landings
+    Large Destination, 33 points; draw: a city with a port: many asks, stalls, hirelings, a shipwright; the region's news; earthworks: Level, Harbour; 16 ways, 3.1 km
+      Great a city with a port, 9 streets on 2 levels: port, commercial quarter, residential quarter, industrial quarter, old town, temple quarter, shipyards, gardens
+      Major a stargazer's tower, 3 rooms
+      Major a whale skeleton cathedral, 2 rooms
+      Major a lighthouse, 5 rooms
+      Minor a standing stone
+      Minor a stone fish weir
+      Minor an old well
+      Minor a sea cave; 1 cave mouth
+      Minor a blowhole
+      Minor a giant's rib arch
+      Minor a fresh spring
+      Minor a fallen statue
+      Minor a wreck on the beach
+wrote /tmp/claude-0/-home-user/10147137-b432-5725-b3eb-ec251d5778a9/scratchpad/cities.png

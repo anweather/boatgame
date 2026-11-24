@@ -1,0 +1,118 @@
+# The island maker: islands from recipes and biomes (D26)
+
+Plain C# built in the core (`core/World/World.csproj` takes every file here), tested in
+`core/Tests/IslandMakerTests.cs`, drawn by `core/Islands`. It uses only the `world` module (`Seeded`, `World`);
+nothing in the game uses it yet (the islands in play are still `IslandPlan`'s four kinds).
+
+## Its face
+
+- **`Biome`** and **`Biomes.All`**: 20 biomes. A new biome is a new entry: warmth, wetness, strangeness (0 to 1),
+  the reef's and cliffs' shares, peak and radius ranges, the landforms it takes, a `GroundLook` (name and colour)
+  for beach, low, mid, high, cliff and lake (only beach and low are needed), and lists of growth, roams, hunts, fish,
+  goods, wrecks and signs, and its oddity in a line. `Biome.Fit(warm, wet, strange)` is how well it suits a place.
+- **`IslandRecipe`**: `Roll(seed, i, j)` for a square (warm round home: `HomeWarmth`; to 0 at `World.North`, to 1 at
+  `World.South`; wetness from a 30 km pattern; strangeness from `HomeCalm`, growing to about 0.8 at `StrangeFarKm`
+  from home), `Of(biome, seed)` for one of a biome; `Key(i, j)` a square as one int (`Seeded.Unit(seed, i, j, k)`
+  gives (i, j) and (-i, -j) the same number; don't use it for squares). `Reach` is how far its ground goes.
+- **`IslandShape`**: `Height(p)` (metres; below 0 under the sea), `GroundAt(p)` (`IslandGround`), `BeachAt`,
+  `CliffAt`, `ReefAt`, `beachBearings`, all round the island's middle at (0, 0). `Edge(a, b, x)` is a smooth step
+  between edges: Unity's `Mathf.SmoothStep(from, to, t)` is not one (it interpolates from and to by t).
+- **`IslandDraft`**: a grid of heights and grounds; land area, highest, land at the edge.
+- **`IslandCheck`**: `Landings(shape)` (a ray every 3 degrees from the open sea: nothing shoaler than `Draft` until
+  the last `LastStretch` metres, the ground `InlandLook` in under `HighestBeach`, beach at the shore), `Faults`,
+  `Fit`.
+- **`IslandMaker`**: `For(seed, i, j)`, `Fitted(recipe)` (shape, check, next seed up to `Tries`, then cliffs and reef
+  taken away and four beaches), `Sheet(seed, n)` (one of each biome in turn).
+- **Sites** (D28): `SiteTypes.All` (`SiteType`: tier, kind, the ground it needs as `SiteNeed`, footprint radius,
+  rooms and levels with the word for them, parts always and maybe, biomes, strangeness range, smallest island size,
+  weight, `lure`: whether it can be an island's reason to go); `SiteTypes.Points(tier)` (1, 4, 12).
+  `SitePlanner.Plan(shape)` gives `IslandSites`: size, profile, the sites (`IslandSite`: type, where, rooms, levels,
+  parts) and the draw. `SiteRules`: the size bands, majors and minors allowed by size and profile, and
+  `Faults(sites)`. A new site is an entry in `SiteTypes.All`; a biome-only one names its biome ids.
+
+- **The world's great sites** (D29): `WorldSites.Make(seed, holdsIsland)` (the caller says which squares hold an
+  island; the maker doesn't know the islands' plan) gives `grants` (`SiteGrant`: `City`, `Great`, `None`; `Own` is an
+  island deciding alone, for sheets), the five `cities`, the `lanes` (`SeaLane`) and `TraderAt(lane, n, time)`.
+  `IslandMaker.Settle(shape, grant)` plans the sites and shapes the ground for them (`Shape`).
+- **`Earthwork`** (`Level` with terraces, `Crag`, `Harbour`): `IslandShape.works`, applied in `Height` after
+  `Natural` (the island's own ground). A site kind's `work` (`SiteWork`) says which it makes.
+- **`CaveMouth.Cut(height, origin, step, at, into, width, depth)`**: on the ground mesh's own grid (its origin and
+  step), the `cut` cells, the `collarCorners` loop and the `collar` and `throat` rings. The ground mesh leaves out
+  the cut cells; the cave mesh joins `collar[k]` to `throat[k]`. A site's planned mouths are `IslandSite.mouths`
+  (`MouthPlace`); the cut is made at raising, on the grid the ground is drawn on.
+
+- **Ways and farmland** (D30): `WayFinder.Find(height, from, to, kind)` gives a `Way` (`WayKind`: `MainStreet`,
+  `Street`, `Ramp`, `Path`; its graded `points`, `steps`, `Apply`, `On`); `IslandShape.ways` are applied after the
+  earthworks. `FieldPatch` (`Holds`, `Plot`: crop and hedge); `IslandShape.fields`, `FieldAt`. `IslandMaker.Shape`
+  lays earthworks, then farmland (`Farmland`: a farmed biome is one with its own `fields` crops), then the way
+  network (`Ways`), dropping harbours or ways that would take the island's last landing.
+- **Sizes:** `IslandScale` and `IslandRecipe.Radii(scale)`; `IslandRecipe.Of(biome, seed, scale)` makes one of a
+  size; `EstimatedLand` is what the world pass and the site rules size an island by.
+
+- **The biome draw** (D31): `BiomeChoice.Draw(seed, warm, wet, strange, roll)`; `Balance(seed)` is computed once a
+  world from every square's `IslandRecipe.ClimateOf`, so each biome holds about its `Biome.share`.
+
+- **Where islands go** (D33): `IslandLayout.All(seed, avoid)` gives `PlacedIsland`s (key, square, index in the
+  square, centre, `Seascape`, recipe); `SeaOf(seed, i, j)`; `IslandRecipe.Roll(seed, i, j, k, scale, biomeRoll)`
+  for the k-th island of a square. `WorldSites.Make(seed, placed)` grants great sites by distance.
+
+- **The ship** (D34): `ShipAccess.All(shape)` and `Best(shape)` (`Anchorage`: where she lies, the landing, the
+  depth, the row, `close` for a deep landing, `quay` for a city's); `Deep` (4.5 m), `Swing` (58 m). A city's
+  harbour and its channel are `IslandMaker.Port`'s.
+
+- **Into the game** (K02): `MadeIslands.Use()` installs the made islands as `IslandPlan.Source`
+  (`Scripts/Sea/IslandSource.cs`, the landplan module's two hooks: `IIslandSource` for a square's islands and
+  `IMadeGround` for an island's ground); `IslandPlan.Near` then finds made islands (and home, the wreck and the
+  forest island, the plan's own), each an `IslandPlan` whose `made` is a `MadeGround` over its `IslandShape`, so
+  every system that asks the plan (raising, reef, fish, birds, sky, swell, the far view) gets the made island.
+  A `MadeGround` is worked out once on the ground mesh's own grid (`IslandPlan.GridPoints`), in tiles of 32 x 32
+  points as they are first asked for, and read between them by the mesh's own triangles; `Exactly` reads the shape.
+  `SitesOf(seed, key)` is its sites. `MadeIslands.Stop()` gives the plan's own squares back. Nothing installs it
+  in play yet (I01).
+
+- **Rivers and gorges** (D35): `Gorge.River(shape, gorge)` gives a `GorgePlan` (the river's points with ground,
+  bed, half width and wall; the falls and the bridge; the rim walk's start and the lookout); `RiverWork` carves it
+  (`IslandShape.rivers`; `IslandGround.River` where the water is); `Gorge.Sees`, `Eye`, `Lip`, `Pool` for the
+  views. `WayFinder.Span` is a rope bridge (`WayKind.Bridge`, never touching the ground), `WayFinder.Along` a way
+  along a given line (the rim walk).
+
+- **Views** (D36): `SightTypes.All` (`SightType`: where it stands as `SightPlace`, its size, how far it is seen, its
+  `tell`, when it `shows`, the `VantageKind`s it is seen from, its biomes; `flat` ones seen only from above); a biome's
+  `canopy` hides what lies beyond the forest. `Views.Plan(shape, sites, lay)` (run by `IslandMaker.Shape` after the
+  ways) gives `IslandViews` (`plan.views`): each `Sight` with its `Vantage`, its `ApproachKind` (`Trail` to its vantage,
+  `Track` to the sight, `Wild`), whether a way `reached` it, how it is `found`, and its `reveal`; `Faults(shape)`.
+  `Views.AcrossTheSea` and `SeenMetres` for what a summit sees on other islands.
+
+## Rules
+
+- Plain arithmetic, any thread; the same recipe makes the same ground.
+- Every island it gives has a landing: a change that makes `EveryBiomesIslandsHaveALanding` fail is a broken maker.
+- Every island keeps the site rules (`SiteTests.EveryIslandKeepsTheSiteRules`; the census prints how many break one,
+  and must print 0).
+- No great sites in neighbouring squares, five cities, every lane joined, no gap round a cave mouth
+  (`WorldSitesTests`).
+- A ramp up a steep hill winds and is mostly ramp, not steps; no way fills the sea or cuts past its cap; a
+  settled island keeps its landing and the site rules (`WaysTests`).
+- Every biome within half and twice its share; home's neighbours ordinary (`BiomeBalanceTests`).
+- Seascapes hold their shares, no land touches, great sites keep 9 km apart (`IslandLayoutTests`); `horizon`
+  for what a crew sees.
+- Every great city has a quay, every island an anchorage (`ShipAccessTests`).
+- From every gorge's bridge the lip and the pool are in sight, the lip about 20 m up and the river about twice as
+  far down; rivers run downhill; the trail reaches the rim and the bridge (`GorgeTests`).
+- An island's first sight has a way; every sight is in sight from its vantage and big enough in the eye; nothing is
+  found by luck alone; at most one island in ten has no vantage showing something out of reach; the bridge looks down
+  on a cave (`ViewsTests`).
+- Judge a change on the sheets: `dotnet run --project core/Islands -c Release -- sheet 1 biomes.png 20` and
+  `... sheet 1 near.png 20 world`; `census 1` for the counts, `faults 1` for why recipes fail; `closeup 1 c.png` for streets, ramps, terraces and
+  fields at 1 to 1.5 m a pixel; `lineup 1 l.png` for sizes at one scale; `biome 1 downs d.png` for ten of a biome.
+
+## Not yet
+
+Installing the source in play, as raising steps (I01): the ground step already reads the plan; new steps bring
+the biome's grounds and colours, the sites, the ways, the fields and the anchorage; the cave mouth needs one hook
+in the ground step to leave its cut cells out.
+
+
+The bridge into play: an `IslandPlan` whose height comes from an `IslandShape`, the land shader's colours from the
+biome's grounds, plants from its growth list, the far shape (`IslandFar`) from the draft. Known faults: faint radial
+creases at summits, coarse grids for big islands, landings counted generously on low islands.

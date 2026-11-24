@@ -10,10 +10,10 @@ answer the question first.
   seed and only *hidden*. Every danger has a warning sign the player can
   learn to read. The rare exception is a **chance moment** (D23): seen while
   undecided, readable odds, never a whole loss, about one in ten minutes.
-- **Combat is physical** (D24, replacing D5's no combat): a weapon is a thing
-  a hand holds, a boat can ram, harm shows on the body and the boat, never a
-  health bar or a roll. Avoiding a danger stays the better answer most of
-  the time.
+- **Combat is physical** (D24, replacing D5's no combat; D27, the user's choice of creatures and boats): a weapon
+  is a thing a hand holds (a thrown spear or harpoon, a torch, an oar), creatures hunt and are hunted, boats ram
+  and board; harm shows on the body and the boat, never a health bar or a roll; a beaten crew washes up, no
+  killing. Avoiding a danger stays the better answer most of the time.
 - **Few actions** (D7): move, look, jump and two hands; what a hand holds
   decides what it does. Don't add a button for a new job.
 - **Words:** use the words in `docs/GLOSSARY.md`; add one there before

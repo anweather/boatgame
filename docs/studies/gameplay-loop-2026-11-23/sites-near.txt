@@ -1,0 +1,190 @@
+ 1. Palm isle (palms), Small Crescent, 61 m x1.5, peak 11 m, 1 beach, cliffs 0.00, reef Fringing; 2 landings
+    Tiny Barren, 4 points; draw: an old orchard: apples and cider; 3 ways, 0.1 km
+      Minor an old orchard
+      Minor a hermit's hut
+      Minor a carved rock
+      Minor a lookout cairn
+ 2. Mangrove maze (mangrove), Small Shelf, 107 m x1.6, peak 3 m, 2 beaches, cliffs 0.02, reef Barrier; 13 landings
+    Small Destination, 17 points; draw: a ship graveyard: a maze of hulks in the shallows, holds to search
+      Great a ship graveyard, 24 hulks on 2 levels: outer hulks, the flagship, beached galleys
+      Minor an old beacon post
+      Minor a shell midden
+      Minor tide pools
+      Minor a standing stone
+      Minor a lookout cairn
+ 3. Mangrove maze (mangrove), Islet Crescent, 38 m x1.2, peak 2 m, 1 beach, cliffs 0.12, reef Barrier; 7 landings
+    Tiny Barren, 4 points; draw: a blowhole: heard from the sea in a swell; 1 ways, 0.0 km
+      Minor a blowhole
+      Minor tide pools
+      Minor a fallen statue
+      Minor an abandoned camp
+ 4. Singing bamboo (bamboo), Small Twins, 121 m x1.7, peak 30 m, 4 beaches, cliffs 0.14, reef None; 5 landings
+    Small Outpost, 9 points; draw: a small village: people, a stall, asks, hirelings; 4 ways, 0.4 km
+      Major a small village, 9 houses
+      Minor a shrine on a hill
+      Minor a lone boat shed
+      Minor an old orchard
+      Minor a sea cave; 1 cave mouth
+      Minor a waterfall pool
+ 5. Palm isle (palms), Small Dome, 118 m x1.2, peak 25 m, 2 beaches, cliffs 0.22, reef None; 1 landing
+    Small Outpost, 9 points; draw: a farmstead and its fields: food, wool and flax; hands for hire at harvest; 3 ways, 0.3 km; 1 field patch
+      Major a farmstead and its fields, 6 rooms
+      Minor tide pools
+      Minor a carved rock
+      Minor an old beacon post
+      Minor a shell midden
+      Minor a hermit's hut
+ 6. Singing bamboo (bamboo), Small Dome, 80 m x1.5, peak 17 m, 1 beach, cliffs 0.45, reef Barrier; 9 landings
+    Tiny Barren, 5 points; draw: a wreck on the beach: salvage, a name to look up; 2 ways, 0.1 km
+      Minor a wreck on the beach
+      Minor a stone fish weir
+      Minor a giant old tree
+      Minor a blowhole
+      Minor a fallen statue
+ 7. Mangrove maze (mangrove), Huge Shelf, 590 m x1.2, peak 5 m, 3 beaches, cliffs 0.00, reef None; 1 landing
+    Large Outpost, 14 points; draw: a stargazer's tower: star charts for night crossings; 2 ways, 1.5 km
+      Major a stargazer's tower, 3 rooms
+      Minor a fresh spring
+      Minor an old well
+      Minor a shell midden
+      Minor a giant old tree
+      Minor an abandoned camp
+      Minor a lookout cairn
+      Minor an old beacon post
+      Minor tide pools
+      Minor a blowhole
+      Minor a shrine in the trees
+ 8. Palm isle (palms), Large Ridge, 449 m x1.2, peak 50 m, 1 beach, cliffs 0.17, reef Fringing; 18 landings
+    Large Outpost, 14 points; draw: a farmstead and its fields: food, wool and flax; hands for hire at harvest; 7 ways, 0.7 km; 1 field patch
+      Major a farmstead and its fields, 3 rooms
+      Minor a fallen statue
+      Minor an old well
+      Minor a fresh spring
+      Minor a shell midden
+      Minor an old orchard
+      Minor a waterfall pool
+      Minor a wreck on the beach
+      Minor a stone fish weir
+      Minor a shrine on a hill
+      Minor a grave mound
+ 9. Palm isle (palms), Huge Crescent, 622 m x1.1, peak 62 m, 1 beach, cliffs 0.04, reef Barrier; 6 landings
+    Large Destination, 30 points; draw: the great library: charts of the whole sea, for those who bring something new; earthworks: Level; 7 ways, 1.5 km; 1 field patch
+      Great the great library, 30 rooms on 5 levels: reading halls, chart room, stacks, scriptorium
+      Major terraced gardens
+      Major a farmstead and its fields, 5 rooms
+      Minor tide pools
+      Minor a wreck on the beach
+      Minor a hermit's hut
+      Minor a standing stone
+      Minor an old orchard
+      Minor an abandoned camp
+      Minor a fallen statue
+      Minor a fresh spring
+      Minor an old beacon post
+      Minor a lone boat shed
+10. Singing bamboo (bamboo), Small Dome, 112 m x1.0, peak 29 m, 1 beach, cliffs 0.23, reef None; 4 landings
+    Small Outpost, 10 points; draw: terraced gardens: food for the crossing; seeds for home; 5 ways, 0.4 km
+      Major terraced gardens
+      Minor a seabird rookery
+      Minor a stone fish weir
+      Minor an old well
+      Minor a blowhole
+      Minor a giant old tree
+      Minor a fallen statue
+11. Green downs (downs), Small Rolling, 174 m x1.7, peak 26 m, 2 beaches, cliffs 0.23, reef Barrier; 13 landings
+    Medium Outpost, 11 points; draw: a farmstead and its fields: food, wool and flax; hands for hire at harvest; 6 ways, 0.4 km; 2 field patches
+      Major a farmstead and its fields, 6 rooms
+      Minor a grave mound
+      Minor a hermit's hut
+      Minor a carved rock
+      Minor a giant old tree
+      Minor a standing stone
+      Minor an old beacon post
+      Minor a shrine in the trees
+12. Palm isle (palms), Medium Dome, 169 m x1.4, peak 23 m, 4 beaches, cliffs 0.11, reef Fringing; 5 landings
+    Medium Outpost, 12 points; draw: a farmstead and its fields: food, wool and flax; hands for hire at harvest; 4 ways, 0.3 km; 1 field patch
+      Major a farmstead and its fields, 4 rooms
+      Minor a shell midden
+      Minor an old well
+      Minor a hermit's hut
+      Minor a stone fish weir
+      Minor a wreck on the beach
+      Minor a shrine on a hill
+      Minor an old orchard
+      Minor an abandoned camp
+13. Organ pipes (organ), Islet Mesa, 32 m x1.7, peak 19 m, 1 beach, cliffs 0.88, reef None; 1 landing
+    Tiny Barren, 5 points; draw: a fallen statue: whose face? another island's people; 1 ways, 0.1 km
+      Minor a fallen statue
+      Minor a stone fish weir
+      Minor a lookout cairn
+      Minor tide pools
+      Minor a shell midden
+14. Palm isle (palms), Medium Ridge, 156 m x1.3, peak 16 m, 2 beaches, cliffs 0.00, reef Fringing; 14 landings
+    Small Barren, 4 points; draw: an old orchard: apples and cider; 3 ways, 0.3 km
+      Minor an old orchard
+      Minor a hermit's hut
+      Minor a waterfall pool
+      Minor a fresh spring
+15. Palm isle (palms), Huge Dome, 512 m x1.1, peak 29 m, 2 beaches, cliffs 0.00, reef Fringing; 12 landings
+    Large Outpost, 17 points; draw: a small village: people, a stall, asks, hirelings; 2 ways, 0.4 km
+      Major a small village, 9 houses
+      Major pearl beds
+      Minor a fallen statue
+      Minor a stone fish weir
+      Minor a shell midden
+      Minor a shrine in the trees
+      Minor an old orchard
+      Minor a lookout cairn
+      Minor a wreck on the beach
+      Minor a standing stone
+      Minor an old beacon post
+16. Singing bamboo (bamboo), Large Twins, 449 m x1.9, peak 52 m, 1 beach, cliffs 0.46, reef None; 3 landings
+    Large Destination, 32 points; draw: a temple complex: the keepers of a song; a verse earned, not found; earthworks: Level; 9 ways, 1.6 km
+      Great a temple complex, 13 rooms: processional way, sanctuary, courts, oracle
+      Major terraced gardens
+      Major a cliff monastery, 5 rooms
+      Major a harbour fort, 5 rooms
+      Minor a wreck on the beach
+      Minor an old orchard
+      Minor a carved rock
+      Minor a blowhole
+      Minor a shrine in the trees
+      Minor an abandoned camp
+      Minor a seabird rookery
+      Minor a shell midden
+17. Ash garden (ashgarden), Medium Dome, 135 m x1.2, peak 18 m, 4 beaches, cliffs 0.38, reef None; 5 landings
+    Small Outpost, 13 points; draw: a lighthouse: a light seen 20 km at night; its keeper; 3 ways, 0.1 km
+      Major a lighthouse, 4 rooms
+      Major a quarry
+      Minor a grave mound
+      Minor a lone boat shed
+      Minor a waterfall pool
+      Minor an abandoned camp
+      Minor an old beacon post
+18. Palm isle (palms), Large Crescent, 280 m x1.2, peak 16 m, 1 beach, cliffs 0.08, reef Barrier; 11 landings
+    Medium Destination, 29 points; draw: the great library: charts of the whole sea, for those who bring something new; earthworks: Level; 9 ways, 0.7 km; 1 field patch
+      Great the great library, 30 rooms on 6 levels: reading halls, chart room, stacks, scriptorium, sealed wing
+      Major a farmstead and its fields, 6 rooms
+      Major an old mine, 3 rooms; 1 cave mouth
+      Minor a shrine in the trees
+      Minor a fallen statue
+      Minor a shrine on a hill
+      Minor a stone fish weir
+      Minor an old orchard
+      Minor a waterfall pool
+      Minor a standing stone
+      Minor an old well
+      Minor a hermit's hut
+19. Bird mountain (birdmount), Medium Spires, 145 m x1.2, peak 44 m, 1 beach, cliffs 0.51, reef None; 5 landings
+    Small Barren, 4 points; draw: a seabird rookery: eggs; a census ask; 2 ways, 0.3 km
+      Minor a seabird rookery
+      Minor a shrine in the trees
+      Minor a lookout cairn
+      Minor a blowhole
+20. Mangrove maze (mangrove), Small Crescent, 61 m x1.3, peak 2 m, 3 beaches, cliffs 0.00, reef None; 2 landings
+    Tiny Barren, 4 points; draw: a hermit's hut: a story, an ask, a trade; 3 ways, 0.1 km
+      Minor a hermit's hut
+      Minor a giant old tree
+      Minor a stone fish weir
+      Minor a shrine in the trees
+wrote /tmp/claude-0/-home-user/10147137-b432-5725-b3eb-ec251d5778a9/scratchpad/sites-near.png

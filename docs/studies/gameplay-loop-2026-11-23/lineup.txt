@@ -1,0 +1,16 @@
+ 1. Mangrove maze (mangrove), Islet Shelf, 38 m x1.1, peak 3 m, 1 beach, cliffs 0.12, reef None; about 0.41 ha
+ 2. Mushroom wood (fungus), Islet Twins, 35 m x2.0, peak 15 m, 1 beach, cliffs 0.01, reef None; about 0.49 ha
+ 3. Sleeping giant (giant), Islet Dome, 24 m x1.8, peak 6 m, 2 beaches, cliffs 0.16, reef None; about 0.25 ha
+ 4. Ice-bound skerry (ice), Small Spires, 120 m x1.5, peak 25 m, 1 beach, cliffs 0.53, reef None; about 5.53 ha
+ 5. Glass dunes (glass), Small Spires, 75 m x1.2, peak 16 m, 2 beaches, cliffs 0.08, reef None; about 1.76 ha
+ 6. Bird mountain (birdmount), Small Dome, 119 m x1.1, peak 73 m, 1 beach, cliffs 0.86, reef Barrier; about 3.82 ha
+ 7. Singing bamboo (bamboo), Medium Dome, 219 m x1.5, peak 35 m, 1 beach, cliffs 0.23, reef Fringing; about 18.24 ha
+ 8. Geode isle (geode), Medium Caldera, 154 m x1.0, peak 38 m, 3 beaches, cliffs 0.72, reef None; about 6.1 ha
+ 9. Thorn scrub (thorn), Medium Ridge, 242 m x1.6, peak 31 m, 3 beaches, cliffs 0.29, reef None; about 23.07 ha
+10. Whalefall (whalefall), Large Shelf, 329 m x1.8, peak 12 m, 2 beaches, cliffs 0.07, reef None; about 47.93 ha
+11. Lantern moss (glowmoss), Large Twins, 395 m x2.1, peak 59 m, 1 beach, cliffs 0.35, reef None; about 62.43 ha
+12. Wind moor (moor), Large Ridge, 376 m x1.6, peak 51 m, 1 beach, cliffs 0.62, reef None; about 57.54 ha
+13. Risen reef (dryreef), Huge Crescent, 657 m x1.0, peak 37 m, 1 beach, cliffs 0.67, reef Fringing; about 75.01 ha
+14. Green downs (downs), Huge Rolling, 705 m x1.4, peak 53 m, 1 beach, cliffs 0.39, reef Barrier; about 180.15 ha
+15. Organ pipes (organ), Huge Mesa, 755 m x1.0, peak 174 m, 1 beach, cliffs 0.90, reef Barrier; about 145.19 ha
+wrote /tmp/claude-0/-home-user/10147137-b432-5725-b3eb-ec251d5778a9/scratchpad/lineup.png: every island at one scale, 8 m a pixel; the white bar is 500 m

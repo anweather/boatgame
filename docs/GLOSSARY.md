@@ -21,9 +21,20 @@ and the sailing word follows once in brackets.
   hauls it in. It holds best with three times the water's depth of rope out,
   and drags when the pull is more than it can hold.
 
+**Anchorage**, **deep landing** and **quay**
+: Where the ship can lie off an island (D34): an anchorage is water 4.5 m deep with room to swing; a deep landing
+  brings that depth within 40 m of a beach; a quay is a deep landing in a great city's dredged harbour, where she
+  lies alongside. Not the same as the dock's **berth**, where a raft is held.
+
 **Apparent wind**
 : The wind a moving boat feels: the true wind minus the boat's own motion.
   The sail works in it, and the flag at the top of the mast shows it.
+
+**Ask**, **step** and **board**
+: What someone wants done (D25): its **steps** each count one kind of **deed** (this many, of this thing, at this
+  place), in order or not, by a time or not; doing them all earns its **reward**. Each place's **board** offers three
+  asks a day, fixed by the seed, the place and the day. An ask's **kind** (archetype) is fetch, carry, ferry, find,
+  chart, catch, raise, hunt, race, supply, sound or weather. The crew's taken asks are its **journal**.
 
 **Atoll**
 : A ring of reef round a deep lagoon, with low sandy islets on parts of the
@@ -37,6 +48,12 @@ and the sailing word follows once in brackets.
 : One of the four reaches of the view, measured from the eye in 3D (D20): the near (hands, deck, one's own body), the
   middle (islands and boats about), the far (the horizon, far islands, storms) and the sky. Each thing drawn says
   what it draws in each.
+
+**Biome**
+: What an island is made of and what lives there (D26): its warmth, wetness and **strangeness**, its grounds' names
+  and colours, the landforms it takes, its plants, beasts, fish, goods, wrecks and warning signs. From the ordinary
+  (Palm isle, Pine fells) to the bizarre (Glass dunes, Sleeping giant). Replaces the four kinds of D13 and the
+  peoples' themes as what an island is.
 
 **Beam**
 : A pole lashed across two hulls to hold them together (D9). Two canoes and
@@ -95,6 +112,11 @@ and the sailing word follows once in brackets.
 : A low bank of sand on a wide, shallow reef: a few palms and shallow water
   a long way out. One of the four kinds of island (D13).
 
+**Cave mouth**: **cut**, **collar**, **throat**
+: Where a cave meets the ground with no gap (D29): the **cut** is the whole cells of the ground's grid taken out,
+  the **collar** the one loop of the grid's own corners round the cut, at the ground's heights, and the **throat**
+  the ring inside the hill each collar corner is joined to. The cave's rooms hang from the throat.
+
 **Chance moment**
 : One of the few things left to chance (D23): it shows that it may happen while
   it is undecided (St Elmo's fire on the mastheads before lightning, a fraying
@@ -131,6 +153,10 @@ and the sailing word follows once in brackets.
   the same files in `core/` (T08), so a machine with no Unity can work on it.
   The open Editor still checks it before a merge.
 
+**Coin**: **bronze**, **silver**, **gold**
+: The money (D25): metal coins minted by the great cities, ten bronze to a silver and ten silver to a gold; every
+  sum is counted in bronze. Kept in a **purse**, the **strongbox** or the **chest** (see **Hoard**).
+
 **Crew** and **jobs**
 : The players on one boat. Each one's job is what their hands are holding:
   steering, bailing, watching, reefing the sail, patching, checking the
@@ -152,6 +178,11 @@ and the sailing word follows once in brackets.
 **Dock**
 : The village's walkway of boards on posts out into the lagoon, where a boat
   is brought in. Two torches burn at its end by night.
+
+**Deed**
+: One plain fact the game reports for the goals module (D25): got, gave, reached, sighted, charted, caught, raised,
+  hunted, escaped, weathered or sounded; with who, what, where, how many and when. Asks count deeds; nothing else
+  in the game knows about asks.
 
 **Domain** (of the sea)
 : The sea round a player or a crew together, and the boats on it (D19). Players far apart each have their own;
@@ -184,6 +215,9 @@ and the sailing word follows once in brackets.
   4 s and breaks the mast if its sail is up. After it the starting wind
   blows at half strength and the crew rows in to the new mast; it is the
   same every game, and the same warning a real squall gives.
+
+**Field patch**, **plot** and **hedgerow**
+: Farmland on an island (D30): a ragged patch of plots, each its own crop, a hedgerow along every edge.
 
 **Flax**
 : A plant of long tough leaves the village has none of, the first thing worth
@@ -333,6 +367,19 @@ and the sailing word follows once in brackets.
   thrashing there; in a great storm more again. Stronger in a gust where the tree stands, from the
   game's clock and the shared wind, so every player sees the same.
 
+**Great city**
+: One of the five cities of the world (D29): a great site only they have, a port with its quarters, spread one to
+  each fifth of the world and joined by **sea lanes**.
+
+**Sight**, **vantage**, **approach** and **tell**
+: A sight is a thing worth seeing; a vantage, the place it is seen from; the approach, how it is reached (a trail, a
+  track, or wild); the tell, the sign that gives it away from further than it is seen (D36).
+
+**Gorge**, **falls**, **rope bridge** and **rim walk**
+: A gorge is a river cut deep below its falls (D35); a rope bridge spans it rim to rim, and from its middle the
+  falls' lip is above you and the river twice as far below; the rim walk is the trail along the gorge's edge to the
+  bridge.
+
 **Gust** and **lull**
 : The wind blowing harder or lighter than usual for a few seconds, in
   patches a hundred metres across that drift with the clouds. A gust shows
@@ -347,9 +394,21 @@ and the sailing word follows once in brackets.
   lagoon. The **home island** is the one with the village. One of the four
   kinds of island (D13).
 
+**Hireling**
+: Crew for hire (D25), not a player: rows, bails, fishes, dives, keeps lookout or mends, for a day's wage in coins
+  paid from the strongbox. Owed more than two days, a hireling leaves at the next dock.
+
+**Earthwork**
+: How a great site shapes its island's ground (D29): a city's terraces in a bowl of hills and its dredged harbour, a
+  castle's crag, a tower's knoll, a temple's platform.
+
 **Hill path**
 : The worn earth path from the home village up the island's hill to the **shrine** at its top (B81): it
   winds, across the slope in long legs with hairpin bends, never straight up, with rocks beside it.
+
+**Hoard**: **purse**, **strongbox**, **chest**
+: Where coins and goods are kept (D25). A **purse** is on a player and half of it is lost when they wash up; the
+  ship's **strongbox** goes down with the ship and lies in its wreck; the village's **chest** is safe.
 
 **Hold**
 : How much water a boat can take in before it is full of water.
@@ -395,6 +454,15 @@ and the sailing word follows once in brackets.
 : The speed at which a hull starts climbing its own bow wave and the drag
   soars. A longer hull has a higher one.
 
+**Island maker** and **island recipe**
+: The island maker (D26, the `islandmaker` module) shapes an island from its **recipe**: biome, **landform** (dome,
+  ridge, caldera, mesa, spires, twins, crescent, shelf), size, stretch, peak, beaches, cliffs and reef. It checks
+  every island has a **landing** and shapes again until it does. `core/Islands` draws them.
+
+**Island scale**: **islet**, **small**, **medium**, **large**, **huge**
+: How big an island is (D30), drawn apart from its biome: an islet is 25 to 60 m across its radius, a huge island
+  560 to 900 m. Not to be confused with **Islet**, D13's old kind of steep rock.
+
 **Islet**
 : A steep rock standing out of deep water, with no beach or reef and rocks
   around it. A landmark, not a landing. One of the four kinds of island
@@ -427,6 +495,10 @@ and the sailing word follows once in brackets.
   pace's `seaBreeze` (wind level 2), `landBreeze` (3), `breezeKm` (3) and
   the hours each begins, is strongest and ends. Not the **starting wind**
   (the first breeze), which still wins until the crew has landed.
+
+**Landing**
+: A stretch of beach a boat can come in to from the open sea (D26): nothing shoaler than 0.8 m until the last 40 m,
+  and sand you can walk up. Every island has at least one.
 
 **Lash**
 : Join with rope. A pole across two boats lashes them into one **craft**
@@ -583,6 +655,10 @@ and the sailing word follows once in brackets.
   sitting or lying low steadies a raft a little. Crouched or sitting on sand and
   looking down at it, you are **down at the sand** (B216).
 
+**River**
+: Water from an island's high ground to the sea, its bed cut a little into the ground (D35); where it falls, a
+  gorge.
+
 **Rocks** (on the land)
 : The boulders and outcrops on an island's land (B82): outcrops on the high
   ground, boulders on the slopes, scree at the foot of steep ground, stones
@@ -631,6 +707,10 @@ and the sailing word follows once in brackets.
   dry stone with a standing stone, two carved posts under a beam, shells and carved figures at its foot,
   facing the sunrise and the open sea. A place to stand and watch the weather come; nothing to do there.
 
+**Sea lane** and **trader**
+: A lane is the way between two great cities (D29); traders sail it on a timetable fixed by the seed, so where each
+  one is is known from the time.
+
 **Shared** (the network's port)
 : What the land and the boats ask of playing together (B171, `Shared`): whether this machine is the keeper (alone,
   or the host), which player it is, and the sends a crew member's deed goes to the host by. Playing alone it is
@@ -658,6 +738,16 @@ and the sailing word follows once in brackets.
 : A hull coming down hard on the water off a wave's top, measured in the
   boat's own weights (`Boat.Slam`). From 1 up it is felt.
 
+**Site**: **great**, **major**, **minor**
+: A place on an island worth going to (D28), in three tiers worth points: a **minor** site is a thing to find (a
+  shrine, a spring, a carved rock: 1), a **major** site a place of a few rooms or people (a small village, a cave of
+  two or three rooms, ruins: 4), a **great** site a set piece (a city with a port, a great tower, a cave network: 12).
+  At most one great site an island. Not the same as a **storm site**.
+
+**Site profile**: **barren**, **outpost**, **destination**
+: How much an island holds (D28): a barren island only a handful of minor sites, an outpost a major site or more,
+  a destination one great site. Every island has a **draw**, the site that is its reason to go there.
+
 **Song** and **verse**
 : A song tells the way to a place no one has seen in generations. Each
   **verse** is found on an island and describes warning signs and landmarks,
@@ -678,6 +768,18 @@ and the sailing word follows once in brackets.
 **Stability**
 : The strongest wind a boat can take without water coming in over the side.
   It comes from the hull's shape and its load.
+
+**Stall** and **glut**
+: Where a place buys and sells goods for coins (D25). It pays little for what its island has plenty of and much
+  for what it lacks; every unit sold to it makes the next pay less (a **glut**), wearing off over days.
+
+**Standing**
+: How well a place thinks of the crew (D25): the sum of the asks paid there. Opens better asks and what its
+  people will sell.
+
+**Strangeness**
+: How far from ordinary an island's biome is (D26): low round home, growing with distance, so the sea gets stranger
+  the farther you sail.
 
 **Starting island**
 : The low cay every new game begins on, 650 m north-east of the village's
@@ -889,6 +991,10 @@ and the sailing word follows once in brackets.
 : The sea's fixed set of waves for a seed. The weather changes how high each
   one is, never which waves there are, so the sea grows and turns smoothly;
   it remembers the wind of the last few minutes (D12).
+
+**Way**: **main street**, **street**, **ramp**, **path**, **steps**
+: A way cut into an island (D30): found where the climb is gentlest, winding and switching back, kept to its grade,
+  cut into the ground or banked up; where it can't keep its grade it climbs as **steps**.
 
 **Weather ahead**
 : What the weather will do at a place from now on, at the world's pace,

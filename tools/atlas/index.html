@@ -1,0 +1,508 @@
+<meta charset="utf-8">
+<title>The Sea Chart</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* A full-screen chart: the sea fills the window, a slim chart-room bar on top, the island's card slides in at the right (a sheet from the bottom on a phone). One deliberate night-sea look. */
+:root {
+  --sea: #0c1a2b;
+  --sea-line: rgba(150, 190, 220, 0.10);
+  --ink: #e9e1cc;
+  --ink-dim: #a9b4bf;
+  --paper: #13243a;
+  --paper-edge: #26405e;
+  --gold: #e8c25a;
+  --city: #f6f1e4;
+  --lane: #8fb3d6;
+  --trader: #ff8a6b;
+  --major: #ef8f3a;
+  --display: "IM Fell English", "Iowan Old Style", Georgia, serif;
+  --display-sc: "IM Fell English SC", "Iowan Old Style", Georgia, serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: dark;
+}
+html, body { height: 100%; }
+[hidden] { display: none !important; }
+body { background: var(--sea); color: var(--ink); font-family: var(--body); overflow: hidden; }
+#map { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+#map.dragging { cursor: grabbing; }
+.bar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 7;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px;
+  padding-top: calc(env(safe-area-inset-top, 0px) + 10px); padding-bottom: 10px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  background: linear-gradient(to bottom, rgba(12, 26, 43, 0.96), rgba(12, 26, 43, 0.75));
+  border-bottom: 1px solid var(--paper-edge);
+}
+.bar h1 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 1.45rem; letter-spacing: 0.01em; text-wrap: balance; }
+.bar .sub { color: var(--ink-dim); font-size: 0.8rem; }
+.layers { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+.chip { display: inline-flex; align-items: center; gap: 6px; font: 500 0.78rem var(--body); color: var(--ink); background: transparent; border: 1px solid var(--paper-edge); border-radius: 999px; padding: 5px 11px; cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--paper-edge); border-color: #3c5d82; }
+.chip:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.clock { display: flex; align-items: center; gap: 8px; font-size: 0.78rem; color: var(--ink-dim); font-variant-numeric: tabular-nums; }
+.clock input { width: 140px; accent-color: var(--trader); }
+.clock button { font: 600 0.78rem var(--body); color: var(--ink); background: var(--paper-edge); border: 0; border-radius: 6px; padding: 5px 10px; cursor: pointer; }
+.card {
+  position: fixed; z-index: 6; right: 0; top: 0; bottom: 0; width: min(420px, 100%);
+  padding-top: calc(env(safe-area-inset-top, 0px) + 72px); padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 20px);
+  padding-left: 20px; padding-right: max(20px, env(safe-area-inset-right, 0px));
+  background: var(--paper); border-left: 1px solid var(--paper-edge); overflow-y: auto;
+  display: flex; flex-direction: column; gap: 14px;
+}
+.card h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 1.7rem; line-height: 1.15; text-wrap: balance; }
+.card .meta { color: var(--ink-dim); font-size: 0.82rem; font-variant-numeric: tabular-nums; }
+.card h3 { margin: 0; font-family: var(--display-sc); font-weight: 400; font-size: 0.95rem; letter-spacing: 0.06em; color: var(--gold); }
+.card p { margin: 0; line-height: 1.5; font-size: 0.9rem; max-width: 60ch; }
+.card .draw { border-left: 3px solid var(--gold); padding-left: 10px; }
+.tier { display: flex; flex-direction: column; gap: 6px; }
+.shot { margin: 0; display: flex; flex-direction: column; gap: 4px; }
+.shot img { width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 6px; border: 1px solid var(--paper-edge); background: var(--paper-edge); }
+.shot figcaption, .tier .note { font-size: 0.78rem; color: var(--ink-dim); line-height: 1.35; }
+.site { font-size: 0.86rem; line-height: 1.4; display: grid; grid-template-columns: 14px 1fr; gap: 8px; align-items: baseline; }
+.site small { color: var(--ink-dim); display: block; }
+.mark { width: 10px; height: 10px; display: inline-block; }
+.mark.Great { border: 2px solid var(--gold); border-radius: 50%; }
+.mark.Major { border: 2px solid var(--major); }
+.mark.Minor { background: var(--city); border-radius: 50%; width: 7px; height: 7px; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag { font-size: 0.75rem; border: 1px solid var(--paper-edge); border-radius: 4px; padding: 2px 7px; color: var(--ink); }
+.close { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 70px); right: max(14px, env(safe-area-inset-right, 0px)); font: 600 1.1rem var(--body); color: var(--ink-dim); background: none; border: 0; cursor: pointer; }
+.legend { display: flex; flex-direction: column; gap: 6px; font-size: 0.82rem; }
+.legend .row { display: grid; grid-template-columns: 12px 1fr auto; gap: 8px; align-items: center; font-variant-numeric: tabular-nums; }
+.legend button { all: unset; cursor: pointer; display: contents; }
+.foot { position: fixed; left: max(16px, env(safe-area-inset-left, 0px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); z-index: 5; font-size: 0.75rem; color: var(--ink-dim); font-variant-numeric: tabular-nums; display: flex; gap: 14px; flex-wrap: wrap; pointer-events: none; }
+.foot .scale { display: inline-flex; align-items: center; gap: 6px; }
+.foot .scale i { display: inline-block; height: 4px; border: 1px solid var(--ink); border-top: 0; }
+.status { position: fixed; inset: 0; display: grid; place-items: center; font-family: var(--display); font-size: 1.3rem; color: var(--ink-dim); pointer-events: none; z-index: 4; }
+@media (max-width: 720px) {
+  .card { top: auto; height: 55%; width: 100%; border-left: 0; border-top: 1px solid var(--paper-edge); padding-top: 18px; border-radius: 14px 14px 0 0; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .close { top: 12px; }
+  .layers { margin-left: 0; }
+  .clock input { width: 100px; }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+
+<canvas id="map" aria-label="Chart of the world's islands"></canvas>
+<div class="status" id="status">Laying out the chart…</div>
+
+<header class="bar">
+  <div>
+    <h1>The Sea Chart</h1>
+    <div class="sub" id="sub">World seed 1</div>
+  </div>
+  <div class="layers" role="group" aria-label="What the chart shows">
+    <button class="chip" id="l-great" aria-pressed="true"><span class="dot" style="border:2px solid var(--gold)"></span>Great sites</button>
+    <button class="chip" id="l-cities" aria-pressed="true"><span class="dot" style="background:var(--city)"></span>Cities &amp; lanes</button>
+    <button class="chip" id="l-traders" aria-pressed="true"><span class="dot" style="background:var(--trader)"></span>Traders</button>
+    <button class="chip" id="l-sites" aria-pressed="true"><span class="dot" style="background:var(--major)"></span>Sites</button>
+    <button class="chip" id="l-seas" aria-pressed="true"><span class="dot" style="background:#2b4a6b"></span>Seascapes</button>
+    <button class="chip" id="l-views" aria-pressed="true"><span class="dot" style="background:#3fbf55"></span>Views</button>
+    <button class="chip" id="l-squares" aria-pressed="false"><span class="dot" style="border:1px solid var(--lane)"></span>6 km squares</button>
+    <button class="chip" id="home">Home</button>
+  </div>
+  <div class="clock">
+    <button id="play" aria-label="Play the traders' clock">Play</button>
+    <label for="t">Day</label>
+    <input id="t" type="range" min="0" max="5" step="0.01" value="0">
+    <span id="tl">0.00</span>
+  </div>
+</header>
+
+<aside class="card" id="card" hidden>
+  <button class="close" id="close" aria-label="Close">×</button>
+  <div id="cardBody"></div>
+</aside>
+
+<div class="foot"><span class="scale"><i id="bar"></i><span id="barl"></span></span><span id="where"></span></div>
+
+<script>
+(() => {
+  const canvas = document.getElementById('map'), ctx = canvas.getContext('2d');
+  const status = document.getElementById('status');
+  let world, islands = [], sheets = [], dpr = 1;
+  const cam = { x: 0, z: 0, s: 0.004 };
+  const layers = { great: true, cities: true, traders: true, sites: true, squares: false, seas: true, views: true };
+  let selected = null, hover = null, biomeFilter = null, day = 0, playing = false;
+  const DAY = 86400;
+
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const C = {};
+  function colours() { for (const k of ['sea', 'sea-line', 'ink', 'ink-dim', 'gold', 'city', 'lane', 'trader', 'major']) C[k] = css('--' + k); }
+
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(innerWidth * dpr); canvas.height = Math.round(innerHeight * dpr);
+    draw();
+  }
+
+  const around = () => world.east - world.west;
+  function wrapX(x) { const a = around(); return ((x - world.west) % a + a) % a + world.west; }
+  function nearX(x, to) { const a = around(); let d = x - to; d -= a * Math.round(d / a); return to + d; }
+  function toScreen(x, z) { return [(x - cam.x) * cam.s * dpr + canvas.width / 2, (cam.z - z) * cam.s * dpr + canvas.height / 2]; }
+  function toWorld(px, py) { return [cam.x + (px * dpr - canvas.width / 2) / (cam.s * dpr), cam.z - (py * dpr - canvas.height / 2) / (cam.s * dpr)]; }
+
+  function clampCam() {
+    if (!world) return;
+    const minS = Math.min(innerWidth / around(), innerHeight / (world.north - world.south)) * 0.95;
+    cam.s = Math.max(minS, Math.min(cam.s, 1.2));
+    cam.x = wrapX(cam.x);
+    const half = innerHeight / 2 / cam.s;
+    const lo = world.south + Math.min(half, (world.north - world.south) / 2), hi = world.north - Math.min(half, (world.north - world.south) / 2);
+    cam.z = Math.max(lo, Math.min(hi, cam.z));
+  }
+
+  function draw() {
+    if (!world) return;
+    colours();
+    const W = canvas.width, H = canvas.height, s = cam.s * dpr;
+    ctx.fillStyle = C.sea; ctx.fillRect(0, 0, W, H);
+    const [yN] = [toScreen(0, world.north)[1]], yS = toScreen(0, world.south)[1];
+    ctx.fillStyle = 'rgba(255,255,255,0.03)';
+    if (yN > 0) ctx.fillRect(0, 0, W, yN);
+    if (yS < H) ctx.fillRect(0, yS, W, H - yS);
+    if (layers.seas && world.seas && world.layout === 'seascapes') seascapes();
+    if (layers.squares || s > 0.0008) grid(s);
+    const copies = [-1, 0, 1].map(k => k * around());
+    if (layers.cities) lanes(copies);
+    const view = toWorld(0, 0), view2 = toWorld(innerWidth, innerHeight);
+    for (const off of copies) {
+      for (const isl of islands) {
+        const x = isl.x + off;
+        if (x + isl.r < view[0] || x - isl.r > view2[0] || isl.z - isl.r > view[1] || isl.z + isl.r < view2[1]) continue;
+        island(isl, x, s);
+      }
+    }
+    if (layers.traders && layers.cities) traders(copies);
+    for (const off of copies) for (const isl of islands) marks(isl, isl.x + off, s);
+    foot();
+  }
+
+  function seascapes() {
+    const sq = world.square, cols = Math.round(around() / sq), rows = world.seas.length / cols;
+    const [x0, z0] = toWorld(0, 0), [x1, z1] = toWorld(innerWidth, innerHeight);
+    for (let x = Math.floor((x0 + sq / 2) / sq) * sq; x <= x1 + sq; x += sq) {
+      const col = ((Math.round(x / sq) + cols / 2) % cols + cols) % cols;
+      for (let z = Math.floor((z1 + sq / 2) / sq) * sq; z <= z0 + sq; z += sq) {
+        const row = rows / 2 - 1 - Math.round(z / sq);
+        if (row < 0 || row >= rows) continue;
+        const c = world.seas[row * cols + col];
+        if (c === 'S') continue;
+        ctx.fillStyle = c === 'O' ? 'rgba(0,0,0,0.28)' : 'rgba(120,170,210,0.10)';
+        const [a, b] = toScreen(x - sq / 2, z + sq / 2), [e, f] = toScreen(x + sq / 2, z - sq / 2);
+        ctx.fillRect(a, b, e - a + 1, f - b + 1);
+      }
+    }
+  }
+
+  function grid(s) {
+    const sq = world.square, alpha = layers.squares ? 0.22 : Math.min(0.12, (s - 0.0008) * 60);
+    if (alpha <= 0) return;
+    ctx.strokeStyle = `rgba(150,190,220,${alpha})`; ctx.lineWidth = 1;
+    const [x0, z0] = toWorld(0, 0), [x1, z1] = toWorld(innerWidth, innerHeight);
+    ctx.beginPath();
+    for (let x = Math.floor((x0 + sq / 2) / sq) * sq - sq / 2; x <= x1; x += sq) { const [px] = toScreen(x, 0); ctx.moveTo(px, 0); ctx.lineTo(px, canvas.height); }
+    for (let z = Math.floor((z1 + sq / 2) / sq) * sq - sq / 2; z <= z0; z += sq) { const [, py] = toScreen(0, z); ctx.moveTo(0, py); ctx.lineTo(canvas.width, py); }
+    ctx.stroke();
+  }
+
+  function dim(isl) { return biomeFilter && isl.bid !== biomeFilter; }
+
+  function island(isl, x, s) {
+    const size = 2 * isl.r * s;
+    const [px, py] = toScreen(x, isl.z);
+    ctx.globalAlpha = dim(isl) ? 0.18 : 1;
+    if (size < 10) {
+      const rad = Math.max(1.4 * dpr, Math.sqrt(isl.ha || 4) * 0.35 * s * 60 + 1.2 * dpr);
+      ctx.fillStyle = isl.special ? C.city : isl.col;
+      ctx.beginPath(); ctx.arc(px, py, Math.min(rad, size / 2 + 2.5 * dpr), 0, Math.PI * 2); ctx.fill();
+    } else {
+      const img = sheets[isl.sheet];
+      if (img && img.complete) {
+        ctx.imageSmoothingEnabled = true;
+        ctx.drawImage(img, isl.sx, isl.sy, isl.sw, isl.sw, px - size / 2, py - size / 2, size, size);
+      } else {
+        ctx.fillStyle = isl.col; ctx.beginPath(); ctx.arc(px, py, size / 6, 0, Math.PI * 2); ctx.fill();
+      }
+      if (s > 0.35 && isl.ways.length) {
+        ctx.strokeStyle = 'rgba(245,235,210,0.55)';
+        for (const w of isl.ways) {
+          ctx.lineWidth = Math.max(1, (w.k === 'MainStreet' ? 10 : w.k === 'Street' ? 6 : w.k === 'Ramp' ? 5 : 2.4) * s * 0.6);
+          ctx.beginPath();
+          for (let k = 0; k < w.p.length; k += 2) { const [a, b] = toScreen(w.p[k] + (x - isl.x), w.p[k + 1]); k ? ctx.lineTo(a, b) : ctx.moveTo(a, b); }
+          ctx.stroke();
+        }
+      }
+    }
+    ctx.globalAlpha = 1;
+    if (selected === isl || hover === isl) {
+      ctx.strokeStyle = selected === isl ? C.gold : 'rgba(233,225,204,0.6)'; ctx.lineWidth = 1.5 * dpr;
+      ctx.beginPath(); ctx.arc(px, py, Math.max(size * 0.3, 9 * dpr), 0, Math.PI * 2); ctx.stroke();
+    }
+  }
+
+  function marks(isl, x, s) {
+    if (dim(isl)) return;
+    const [px, py] = toScreen(x, isl.z);
+    if (px < -50 || py < -50 || px > canvas.width + 50 || py > canvas.height + 50) return;
+    const size = 2 * isl.r * s;
+    const great = isl.sites.find(t => t.t === 'Great');
+    if (size < 60) {
+      if (isl.special) label(isl.name, px, py - 7 * dpr, 13, C.city, true);
+      if (layers.views && isl.shots) { ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2 * dpr; ctx.beginPath(); ctx.arc(px, py, Math.max(size / 2 + 5 * dpr, 9 * dpr), 0, Math.PI * 2); ctx.stroke(); }
+      if (layers.great && great && isl.grant !== 'City') { ctx.strokeStyle = C.gold; ctx.lineWidth = 1.5 * dpr; ctx.beginPath(); ctx.arc(px, py, 5 * dpr, 0, Math.PI * 2); ctx.stroke(); }
+      if (layers.cities && isl.grant === 'City') {
+        ctx.strokeStyle = C.city; ctx.lineWidth = 2 * dpr; ctx.beginPath(); ctx.arc(px, py, 8 * dpr, 0, Math.PI * 2); ctx.stroke();
+        label('City · ' + isl.name, px, py - 12 * dpr, 13, C.city, true);
+      }
+      if (size > 18 && !isl.special) label(isl.name, px, py + size / 2 + 12 * dpr, 11, C['ink-dim'], false);
+      return;
+    }
+    if (!layers.sites) { label(isl.name, px, py - size / 2 - 6 * dpr, 14, C.ink, true); return; }
+    for (const t of isl.sites) {
+      const [sx, sy] = toScreen(t.x + (x - isl.x), t.z);
+      if (t.t === 'Great' && layers.great) {
+        ctx.strokeStyle = C.gold; ctx.lineWidth = 2 * dpr; ctx.setLineDash([5 * dpr, 4 * dpr]);
+        ctx.beginPath(); ctx.arc(sx, sy, Math.max(t.rad * s, 6 * dpr), 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+        if (size > 140) label(t.n, sx, sy - Math.max(t.rad * s, 6 * dpr) - 6 * dpr, 13, C.gold, true);
+      } else if (t.t === 'Major') {
+        const r = 4 * dpr; ctx.strokeStyle = C.major; ctx.lineWidth = 2 * dpr; ctx.strokeRect(sx - r, sy - r, 2 * r, 2 * r);
+        if (size > 260) label(t.n, sx, sy - 9 * dpr, 11, C.major, false);
+      } else if (t.t === 'Minor') {
+        ctx.fillStyle = C.city; ctx.beginPath(); ctx.arc(sx, sy, 2.2 * dpr, 0, Math.PI * 2); ctx.fill();
+        if (size > 520) label(t.n, sx, sy - 7 * dpr, 10, C['ink-dim'], false);
+      }
+      for (const m of t.mouths || []) { const [mx, my] = toScreen(m[0] + (x - isl.x), m[1]); ctx.fillStyle = '#111'; ctx.strokeStyle = C.ink; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(mx, my, 3 * dpr, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+    }
+    if (layers.views) for (const v of isl.views || []) {
+      const [vx, vy] = toScreen(v.x + (x - isl.x), v.z);
+      const col = v.a === 'Trail' ? '#3fbf55' : v.a === 'Track' ? '#e0a21a' : '#e0443a';
+      if (v.v && size > 140) {
+        const [ex, ey] = toScreen(v.v[0] + (x - isl.x), v.v[1]);
+        ctx.strokeStyle = 'rgba(255,214,60,0.85)'; ctx.lineWidth = 1 * dpr; ctx.setLineDash([2 * dpr, 3 * dpr]);
+        if (!v.sky) { ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(vx, vy); ctx.stroke(); }
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#111'; ctx.beginPath(); ctx.arc(ex, ey, 2.4 * dpr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+      if (v.sky) continue;
+      star(vx, vy, 4.2 * dpr, col);
+      if (size > 520) label(v.n, vx, vy - 9 * dpr, 10, C.ink, false);
+    }
+    if (isl.gorge) {
+      const [ax, ay] = toScreen(isl.gorge.a[0] + (x - isl.x), isl.gorge.a[1]), [bx, by] = toScreen(isl.gorge.b[0] + (x - isl.x), isl.gorge.b[1]);
+      ctx.strokeStyle = '#8a5a2b'; ctx.lineWidth = Math.max(2 * dpr, 1.8 * s); ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
+      const [fx, fy] = toScreen(isl.gorge.falls[0] + (x - isl.x), isl.gorge.falls[1]);
+      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(fx, fy, 3.5 * dpr, 0, Math.PI * 2); ctx.fill();
+      if (size > 260) label('falls', fx, fy - 8 * dpr, 11, C.ink, false);
+    }
+    if (isl.ship) {
+      const [ax, ay] = toScreen(isl.ship.at[0] + (x - isl.x), isl.ship.at[1]), [lx, ly] = toScreen(isl.ship.to[0] + (x - isl.x), isl.ship.to[1]);
+      ctx.strokeStyle = C.lane; ctx.lineWidth = 1 * dpr; ctx.setLineDash([3 * dpr, 3 * dpr]); ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(lx, ly); ctx.stroke(); ctx.setLineDash([]);
+      anchorMark(ax, ay, isl.ship.quay);
+    }
+    label(isl.special ? isl.name : isl.name, px, py - size / 2 - 6 * dpr, 15, C.ink, true);
+  }
+
+  function star(x, y, r, colour) {
+    ctx.fillStyle = colour; ctx.strokeStyle = '#111'; ctx.lineWidth = 1 * dpr; ctx.beginPath();
+    for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? r * 0.45 : r; ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+  }
+
+  function anchorMark(x, y, quay) {
+    const r = 6 * dpr;
+    ctx.strokeStyle = quay ? C.gold : C.lane; ctx.lineWidth = 1.8 * dpr;
+    ctx.beginPath(); ctx.arc(x, y - r * 0.9, r * 0.28, 0, Math.PI * 2);
+    ctx.moveTo(x, y - r * 0.62); ctx.lineTo(x, y + r * 0.8);
+    ctx.moveTo(x - r * 0.45, y - r * 0.25); ctx.lineTo(x + r * 0.45, y - r * 0.25);
+    ctx.moveTo(x - r * 0.8, y + r * 0.15); ctx.quadraticCurveTo(x - r * 0.6, y + r * 0.95, x, y + r * 0.8); ctx.quadraticCurveTo(x + r * 0.6, y + r * 0.95, x + r * 0.8, y + r * 0.15);
+    ctx.stroke();
+  }
+
+  function label(text, x, y, size, colour, display) {
+    ctx.font = `${size * dpr}px ${display ? css('--display') : css('--body')}`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    ctx.lineWidth = 3 * dpr; ctx.strokeStyle = 'rgba(12,26,43,0.85)'; ctx.strokeText(text, x, y);
+    ctx.fillStyle = colour; ctx.fillText(text, x, y);
+  }
+
+  function lanes(copies) {
+    ctx.strokeStyle = C.lane; ctx.lineWidth = 1.5 * dpr; ctx.setLineDash([7 * dpr, 6 * dpr]);
+    for (const off of copies) for (const l of world.lanes) {
+      const bx = nearX(l.b[0], l.a[0]);
+      const [ax, ay] = toScreen(l.a[0] + off, l.a[1]), [qx, qy] = toScreen(bx + off, l.b[1]);
+      ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(qx, qy); ctx.stroke();
+    }
+    ctx.setLineDash([]);
+  }
+
+  function traderAt(l, n, t) {
+    let phase = t / l.round + n / l.traders + l.phase; phase -= Math.floor(phase);
+    let u = phase * l.round;
+    const a = l.a, b = [nearX(l.b[0], l.a[0]), l.b[1]];
+    if (u < l.dwell) return [a[0], a[1], true];
+    u -= l.dwell;
+    if (u < l.sail) { const f = u / l.sail; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, false, b[0] - a[0], b[1] - a[1]]; }
+    u -= l.sail;
+    if (u < l.dwell) return [b[0], b[1], true];
+    u -= l.dwell; const f = u / l.sail;
+    return [b[0] + (a[0] - b[0]) * f, b[1] + (a[1] - b[1]) * f, false, a[0] - b[0], a[1] - b[1]];
+  }
+
+  function traders(copies) {
+    const t = day * DAY;
+    for (const off of copies) for (const l of world.lanes) for (let n = 0; n < l.traders; n++) {
+      const [x, z, docked, dx, dz] = traderAt(l, n, t);
+      const [px, py] = toScreen(x + off, z);
+      ctx.fillStyle = C.trader;
+      ctx.save(); ctx.translate(px, py);
+      if (!docked) ctx.rotate(Math.atan2(-dz, dx));
+      const r = 5 * dpr;
+      ctx.beginPath();
+      if (docked) ctx.arc(0, 0, r * 0.6, 0, Math.PI * 2); else { ctx.moveTo(r * 1.3, 0); ctx.lineTo(-r, r * 0.7); ctx.lineTo(-r * 0.5, 0); ctx.lineTo(-r, -r * 0.7); ctx.closePath(); }
+      ctx.fill(); ctx.restore();
+    }
+  }
+
+  function foot() {
+    const target = 120 / cam.s;
+    const steps = [10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000];
+    const m = steps.find(v => v >= target / 2) || 50000;
+    document.getElementById('bar').style.width = (m * cam.s) + 'px';
+    document.getElementById('barl').textContent = m >= 1000 ? `${m / 1000} km (${(m / 1852).toFixed(1)} nmi)` : `${m} m`;
+    const kmx = cam.x / 1000, kmz = cam.z / 1000;
+    document.getElementById('where').textContent = `${Math.abs(kmx).toFixed(1)} km ${kmx >= 0 ? 'E' : 'W'}, ${Math.abs(kmz).toFixed(1)} km ${kmz >= 0 ? 'N' : 'S'} of home`;
+  }
+
+  function pick(px, py) {
+    const [wx, wz] = toWorld(px, py);
+    let best = null, bd = Infinity;
+    for (const isl of islands) {
+      const dx = nearX(isl.x, wx) - wx, dz = isl.z - wz;
+      const d = Math.hypot(dx, dz), hit = Math.max(isl.r * 0.75, 10 / cam.s);
+      if (d < hit && d < bd) { bd = d; best = isl; }
+    }
+    return best;
+  }
+
+  const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  function show(isl) {
+    selected = isl;
+    const card = document.getElementById('card'), body = document.getElementById('cardBody');
+    if (!isl) { legend(); return; }
+    const km = Math.hypot(nearX(isl.x, 0), isl.z) / 1000;
+    const tiers = ['Great', 'Major', 'Minor'].map(t => {
+      const list = isl.sites.filter(s => s.t === t);
+      if (!list.length) return '';
+      return `<div class="tier"><h3>${t} site${list.length > 1 ? 's' : ''}</h3>${list.map(s => `<div class="site"><span class="mark ${t}"></span><div>${esc(s.n)}${s.rooms > 1 ? `, ${s.rooms} ${esc(s.word)}` : ''}${s.levels > 1 ? ` on ${s.levels} levels` : ''}${s.mouths && s.mouths.length ? `, ${s.mouths.length} cave mouth${s.mouths.length > 1 ? 's' : ''}` : ''}<small>${esc(s.gives)}${s.parts && s.parts.length ? ' · ' + s.parts.map(esc).join(', ') : ''}</small></div></div>`).join('')}</div>`;
+    }).join('');
+    const ways = isl.ways.length ? `${isl.ways.length} ways, ${(isl.ways.reduce((a, w) => a + w.p.length, 0) * 3 / 1000).toFixed(1)} km` : '';
+    const tags = (name, list) => list && list.length ? `<div><h3>${name}</h3><div class="tags">${list.map(g => `<span class="tag">${esc(g)}</span>`).join('')}</div></div>` : '';
+    body.innerHTML = `
+      <h2>${esc(isl.name)}</h2>
+      <div class="meta">${isl.special ? 'Hand-made' : `${esc(isl.scale)} ${esc(isl.form.toLowerCase())}, about ${isl.ha} ha, peak ${isl.peak} m${isl.reef !== 'None' ? `, ${esc(isl.reef.toLowerCase())} reef` : ''}`}<br>${km.toFixed(1)} km from home${isl.special ? '' : ` · ${esc(isl.profile.toLowerCase())}, ${isl.points} points`}${isl.grant === 'City' ? ' · one of the five great cities' : ''}</div>
+      ${isl.draw ? `<p class="draw"><strong>${esc(isl.draw)}</strong>${isl.why ? ': ' + esc(isl.why) : ''}</p>` : ''}
+      <p>${esc(isl.oddity)}</p>
+      ${tiers}
+      ${isl.shots ? `<div class="tier"><h3>What you would see</h3>${isl.shots.map(v => `<figure class="shot"><img src="${esc(v.f)}" alt="${esc(v.cap)}" loading="lazy"><figcaption>${esc(v.cap)}</figcaption></figure>`).join('')}<small class="note">Mock-ups of the intent, drawn from the island's own ground: the forest, the sea, the hour; the sight sketched in.</small></div>` : ''}
+      ${isl.views && isl.views.length ? `<div class="tier"><h3>Views</h3>${isl.views.map(v => `<div class="site"><span class="mark" style="background:${v.a === 'Trail' ? '#3fbf55' : v.a === 'Track' ? '#e0a21a' : '#e0443a'}"></span><div>${esc(v.line)}</div></div>`).join('')}</div>` : ''}
+      ${isl.far && isl.far.length ? `<div class="meta"><strong>From the summit, across the sea</strong>: ${isl.far.map(esc).join('; ')}</div>` : ''}
+      ${isl.gorge ? `<div class="meta"><strong>The gorge</strong>: a trail along the rim to a rope bridge; from its middle the falls' lip is ${isl.gorge.above} m above you and the river ${isl.gorge.below} m below (the falls drop ${isl.gorge.drop} m)</div>` : ''}
+      ${isl.ship ? `<div class="meta"><strong>The ship</strong>: ${isl.ship.quay ? `lies alongside the quay (${isl.ship.depth} m)` : isl.ship.close ? `comes in to a deep landing (${isl.ship.depth} m)` : `anchors ${isl.ship.row} m off in ${isl.ship.depth} m; the crew rows in`}</div>` : isl.special ? '' : `<div class="meta"><strong>The ship</strong>: no anchorage; small boats only</div>`}
+      ${ways ? `<div class="meta">${ways}, ${isl.landings.length} landing${isl.landings.length === 1 ? '' : 's'}</div>` : ''}
+      ${tags('Goods', isl.goods)}${tags('Fish', isl.fish)}${tags('Hunts here', isl.hunts)}${tags('Signs from the sea', isl.signs)}`;
+    card.hidden = false;
+    draw();
+  }
+
+  function legend() {
+    const counts = {};
+    for (const isl of islands) if (!isl.special) { counts[isl.bid] = counts[isl.bid] || { n: 0, name: isl.name, col: isl.col }; counts[isl.bid].n++; }
+    const rows = Object.entries(counts).sort((a, b) => b[1].n - a[1].n).map(([id, c]) => `<button data-b="${id}" class="row" style="opacity:${biomeFilter && biomeFilter !== id ? 0.45 : 1}"><span class="dot" style="background:${c.col}"></span><span>${esc(c.name)}</span><span>${c.n}</span></button>`).join('');
+    document.getElementById('cardBody').innerHTML = `
+      <h2>${islands.length} islands</h2>
+      <div class="meta">${((world.east - world.west) / 1000).toFixed(0)} × ${((world.north - world.south) / 1000).toFixed(0)} km, wrapping east to west · five great cities on ${world.lanes.length} sea lanes · ${islands.filter(i => i.sites.some(s => s.t === 'Great')).length} great sites</div>
+      <p>Pick an island for its sites. Pick a biome to pick it out on the chart.</p>
+      <div class="legend"><h3>Views</h3><div class="row"><span class="dot" style="background:transparent;border:2px solid #fff"></span><span>Islands ringed white have mock-ups of their views: click one</span><span>${islands.filter(i => i.shots).length}</span></div></div>
+      ${world.layout === 'seascapes' ? `<div class="legend"><h3>Seascapes</h3>${[['Open', 'Open ocean, a lone landmark now and then', 'rgba(0,0,0,0.5)'], ['Scattered', 'Scattered seas', '#2b4a6b'], ['Archipelago', 'Archipelagos, clusters of three to seven', '#78aad2']].map(([k, t, c]) => `<div class="row"><span class="dot" style="background:${c}"></span><span>${t}</span><span>${islands.filter(i => i.sea === k).length}</span></div>`).join('')}</div>` : ''}
+      <div class="legend"><h3>The five great cities</h3>${islands.filter(i => i.grant === 'City').map((c, k) => `<button data-c="${k}" class="row"><span class="dot" style="border:2px solid var(--city)"></span><span>City on the ${esc(c.name)}</span><span>${(Math.hypot(nearX(c.x, 0), c.z) / 1000).toFixed(0)} km</span></button>`).join('')}</div>
+      <div class="legend"><h3>Biomes</h3>${rows}</div>`;
+    const cities = islands.filter(i => i.grant === 'City');
+    document.getElementById('cardBody').querySelectorAll('[data-c]').forEach(b => b.addEventListener('click', () => go(cities[+b.dataset.c])));
+    document.getElementById('cardBody').querySelectorAll('[data-b]').forEach(b => b.addEventListener('click', () => { biomeFilter = biomeFilter === b.dataset.b ? null : b.dataset.b; legend(); draw(); }));
+    document.getElementById('card').hidden = innerWidth < 720;
+  }
+
+  function go(isl) { cam.x = isl.x; cam.z = isl.z; cam.s = Math.min(1.2, innerHeight * 0.7 / (2 * isl.r)); clampCam(); show(isl); }
+
+  let drag = null, pinch = null, moved = false;
+  canvas.addEventListener('pointerdown', e => { canvas.setPointerCapture(e.pointerId); drag = { x: e.clientX, y: e.clientY, cx: cam.x, cz: cam.z, id: e.pointerId }; moved = false; canvas.classList.add('dragging'); });
+  canvas.addEventListener('pointermove', e => {
+    if (drag && drag.id === e.pointerId && !pinch) {
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (Math.abs(dx) + Math.abs(dy) > 3) moved = true;
+      cam.x = drag.cx - dx / cam.s; cam.z = drag.cz + dy / cam.s; clampCam(); draw();
+    } else if (!drag) {
+      const h = pick(e.clientX, e.clientY);
+      if (h !== hover) { hover = h; canvas.title = h ? h.name : ''; draw(); }
+    }
+  });
+  canvas.addEventListener('pointerup', e => { canvas.classList.remove('dragging'); if (drag && !moved && !pinch) show(pick(e.clientX, e.clientY)); drag = null; });
+  canvas.addEventListener('pointercancel', () => { drag = null; canvas.classList.remove('dragging'); });
+  function zoomAt(px, py, f) {
+    const [wx, wz] = toWorld(px, py);
+    cam.s *= f; clampCam();
+    const [nx, nz] = toWorld(px, py);
+    cam.x += wx - nx; cam.z += wz - nz; clampCam(); draw();
+  }
+  canvas.addEventListener('wheel', e => { e.preventDefault(); zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * 0.0015)); }, { passive: false });
+  canvas.addEventListener('dblclick', e => zoomAt(e.clientX, e.clientY, 2.5));
+  const touches = new Map();
+  canvas.addEventListener('touchstart', e => { for (const t of e.changedTouches) touches.set(t.identifier, t); if (touches.size === 2) { const [a, b] = [...touches.values()]; pinch = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY); } }, { passive: true });
+  canvas.addEventListener('touchmove', e => {
+    for (const t of e.changedTouches) touches.set(t.identifier, t);
+    if (touches.size === 2 && pinch) { const [a, b] = [...touches.values()]; const d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY); zoomAt((a.clientX + b.clientX) / 2, (a.clientY + b.clientY) / 2, d / pinch); pinch = d; }
+  }, { passive: true });
+  canvas.addEventListener('touchend', e => { for (const t of e.changedTouches) touches.delete(t.identifier); if (touches.size < 2) pinch = null; }, { passive: true });
+  addEventListener('keydown', e => {
+    const step = 80 / cam.s;
+    if (e.key === '+' || e.key === '=') zoomAt(innerWidth / 2, innerHeight / 2, 1.5);
+    else if (e.key === '-') zoomAt(innerWidth / 2, innerHeight / 2, 1 / 1.5);
+    else if (e.key === 'ArrowLeft') { cam.x -= step; clampCam(); draw(); }
+    else if (e.key === 'ArrowRight') { cam.x += step; clampCam(); draw(); }
+    else if (e.key === 'ArrowUp') { cam.z += step; clampCam(); draw(); }
+    else if (e.key === 'ArrowDown') { cam.z -= step; clampCam(); draw(); }
+    else if (e.key === 'Escape') show(null);
+  });
+
+  for (const [id, key] of [['l-great', 'great'], ['l-cities', 'cities'], ['l-traders', 'traders'], ['l-sites', 'sites'], ['l-squares', 'squares'], ['l-seas', 'seas'], ['l-views', 'views']]) {
+    const b = document.getElementById(id);
+    b.addEventListener('click', () => { layers[key] = !layers[key]; b.setAttribute('aria-pressed', layers[key]); draw(); });
+  }
+  document.getElementById('home').addEventListener('click', () => { cam.x = 0; cam.z = 300; cam.s = 0.25; clampCam(); draw(); });
+  document.getElementById('close').addEventListener('click', () => { show(null); if (innerWidth < 720) document.getElementById('card').hidden = true; });
+  const slider = document.getElementById('t'), tl = document.getElementById('tl');
+  slider.addEventListener('input', () => { day = +slider.value; tl.textContent = day.toFixed(2); draw(); });
+  const play = document.getElementById('play');
+  play.addEventListener('click', () => { playing = !playing; play.textContent = playing ? 'Pause' : 'Play'; if (playing) tick(); });
+  let last = 0;
+  function tick(now) {
+    if (!playing) return;
+    if (last && now) { day = (day + (now - last) / 1000 / 20) % 5; slider.value = day; tl.textContent = day.toFixed(2); draw(); }
+    last = now || 0; requestAnimationFrame(tick);
+  }
+
+  addEventListener('resize', () => { clampCam(); resize(); });
+
+  fetch('world.json').then(r => r.json()).then(rows => {
+    world = rows[0]; islands = rows.slice(1);
+    document.getElementById('sub').textContent = `World seed ${world.world} · ${islands.length} islands · ${((world.east - world.west) / 1000).toFixed(0)} × ${((world.north - world.south) / 1000).toFixed(0)} km`;
+    for (let k = 0; k < world.sheets; k++) { const img = new Image(); img.onload = draw; img.src = `atlas-${k}.png`; sheets.push(img); }
+    cam.x = 0; cam.z = 0; cam.s = 0.001; clampCam();
+    status.hidden = true; legend(); resize();
+    document.fonts && document.fonts.ready.then(draw);
+  }).catch(() => { status.textContent = 'The chart data did not load.'; });
+})();
+</script>

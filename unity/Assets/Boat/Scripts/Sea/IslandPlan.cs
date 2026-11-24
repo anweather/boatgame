@@ -66,6 +66,8 @@ public sealed class IslandPlan
 
     Vector2 noiseAt;
     IslandPlan of;
+    public IMadeGround made;
+    public static IIslandSource Source;
     float east;
 
     public float MovedBy => east;
@@ -339,12 +341,27 @@ public sealed class IslandPlan
         float reach = range + Wander + 700f;
         int i0 = Mathf.FloorToInt((xz.x - reach) / Square + 0.5f), i1 = Mathf.FloorToInt((xz.x + reach) / Square + 0.5f);
         int j0 = Mathf.FloorToInt((xz.y - reach) / Square + 0.5f), j1 = Mathf.FloorToInt((xz.y + reach) / Square + 0.5f);
+        var made = Source != null ? new List<IslandPlan>() : null;
         for (int j = j0; j <= j1; j++)
             for (int i = i0; i <= i1; i++)
             {
+                if (made != null)
+                {
+                    made.Clear();
+                    Source.In(worldSeed, i, j, made);
+                    foreach (var m in made)
+                        if ((m.centre - xz).magnitude - m.half <= range) into.Add(m);
+                    continue;
+                }
                 var p = For(worldSeed, i, j);
                 if (p != null && (p.centre - xz).magnitude - p.half <= range) into.Add(p);
             }
+        if (made != null)
+        {
+            var h = Home(worldSeed);
+            h = h.Moved(World.Near(h.centre.x, xz.x) - h.centre.x);
+            if ((h.centre - xz).magnitude - h.half <= range) into.Add(h);
+        }
         var w = Wreck(worldSeed);
         w = w.Moved(World.Near(w.centre.x, xz.x) - w.centre.x);
         if ((w.centre - xz).magnitude - w.half <= range) into.Add(w);
@@ -401,6 +418,7 @@ public sealed class IslandPlan
     public float Shape(Vector2 xz, out float coral, out float rock, out float ashore, bool tunnels = true)
     {
         if (of != null) return of.Shape(new Vector2(xz.x - east, xz.y), out coral, out rock, out ashore, tunnels);
+        if (made != null) return made.Shape(xz - centre, out coral, out rock, out ashore);
         if (tall != null) return tall.Shape(xz, out coral, out rock, out ashore);
         // The island's own frame: turned, and squeezed along its length so a long island is round here.
         var d = xz - centre;

@@ -1,0 +1,128 @@
+ 1. Green downs (downs), Small Rolling, 170 m x1.2, peak 35 m, 3 beaches, cliffs 0.46, reef None; 4 landings
+    Medium Outpost, 10 points; draw: a farmstead and its fields: food, wool and flax; hands for hire at harvest; 4 ways, 0.3 km; 2 field patches
+      Major a farmstead and its fields, 6 rooms
+      Minor a lookout cairn
+      Minor a giant old tree
+      Minor haystacks in a meadow
+      Minor a shell midden
+      Minor an old orchard
+      Minor an old beacon post
+ 2. Green downs (downs), Small Rolling, 79 m x1.7, peak 19 m, 3 beaches, cliffs 0.38, reef None; 4 landings
+    Small Outpost, 11 points; draw: a lighthouse: a light seen 20 km at night; its keeper; 6 ways, 0.4 km; 1 field patch
+      Major a lighthouse, 3 rooms
+      Minor a fresh spring
+      Minor a sea cave; 1 cave mouth
+      Minor a shrine in the trees
+      Minor a lone boat shed
+      Minor a hermit's hut
+      Minor a stone sheepfold
+      Minor a giant figure cut in the chalk
+ 3. Green downs (downs), Medium Ridge, 253 m x1.1, peak 31 m, 1 beach, cliffs 0.14, reef None; 2 landings
+    Medium Outpost, 17 points; draw: a windmill on the hill: flour; the miller sees every sail; 8 ways, 0.8 km; 1 field patch
+      Major a windmill on the hill, 3 rooms
+      Major terraced gardens
+      Minor tide pools
+      Minor a carved rock
+      Minor haystacks in a meadow
+      Minor a waterfall pool
+      Minor an old beacon post
+      Minor an old orchard
+      Minor a fresh spring
+      Minor a standing stone
+      Minor a shrine on a hill
+ 4. Green downs (downs), Medium Rolling, 219 m x1.1, peak 30 m, 4 beaches, cliffs 0.41, reef None; 1 landing
+    Medium Destination, 25 points; draw: a stone labyrinth: find the middle by its signs, and back; earthworks: Level; 6 ways, 0.9 km; 1 field patch
+      Great a stone labyrinth, 29 turns on 2 levels: outer walls, middle, fallen sections, watch tower
+      Major a windmill on the hill, 2 rooms
+      Minor tide pools
+      Minor a blowhole
+      Minor an old orchard
+      Minor an abandoned camp
+      Minor a seabird rookery
+      Minor a lookout cairn
+      Minor a waterfall pool
+      Minor a fallen statue
+      Minor a standing stone
+ 5. Green downs (downs), Medium Rolling, 258 m x1.7, peak 30 m, 1 beach, cliffs 0.17, reef None; 1 landing
+    Large Destination, 34 points; draw: a temple complex: the keepers of a song; a verse earned, not found; earthworks: Level; 10 ways, 1.5 km; 2 field patches
+      Great a temple complex, 15 rooms on 3 levels: processional way, sanctuary, courts, pools, sky platform
+      Major a lighthouse, 3 rooms
+      Major a cave of a few rooms, 3 rooms; 1 cave mouth
+      Major a windmill on the hill, 3 rooms
+      Minor a lone boat shed
+      Minor a wreck on the beach
+      Minor a blowhole
+      Minor an abandoned camp
+      Minor tide pools
+      Minor a carved rock
+      Minor a stone sheepfold
+      Minor haystacks in a meadow
+      Minor a lookout cairn
+      Minor a grave mound
+ 6. Green downs (downs), Medium Rolling, 318 m x1.2, peak 35 m, 1 beach, cliffs 0.47, reef None; 4 landings
+    Large Destination, 33 points; draw: a market town amid its fields: the fair, stalls of every good, farmers to hire, the harvest festival; earthworks: Level; 16 ways, 2.3 km; 4 field patches
+      Great a market town amid its fields, 6 streets: market square, inn, mill, fields, fairground, brewery, wool hall
+      Major a cliff monastery, 5 rooms
+      Major a windmill on the hill, 3 rooms
+      Major a quarry
+      Minor haystacks in a meadow
+      Minor a giant figure cut in the chalk
+      Minor a shrine on a hill
+      Minor an old well
+      Minor a stone sheepfold
+      Minor a stone fish weir
+      Minor a grave mound
+      Minor an old orchard
+      Minor a sea cave; 1 cave mouth
+ 7. Green downs (downs), Large Rolling, 360 m x1.4, peak 27 m, 1 beach, cliffs 0.29, reef None; 3 landings
+    Large Destination, 32 points; draw: a market town amid its fields: the fair, stalls of every good, farmers to hire, the harvest festival; earthworks: Level; 18 ways, 2.2 km; 6 field patches
+      Great a market town amid its fields, 11 streets on 2 levels: market square, inn, mill, fields, brewery, wool hall
+      Major an old mine, 2 rooms; 1 cave mouth
+      Major a ruined keep, 4 rooms
+      Major a farmstead and its fields, 6 rooms
+      Minor a fallen statue
+      Minor a lookout cairn
+      Minor a giant figure cut in the chalk
+      Minor a hermit's hut
+      Minor a stone sheepfold
+      Minor tide pools
+      Minor a sea cave; 1 cave mouth
+      Minor a blowhole
+ 8. Green downs (downs), Large Ridge, 541 m x1.6, peak 54 m, 1 beach, cliffs 0.17, reef None; 1 landing
+    Large Destination, 22 points; draw: a stone labyrinth: find the middle by its signs, and back; earthworks: Level; 8 ways, 2.5 km; 7 field patches
+      Great a stone labyrinth, 47 turns on 2 levels: outer walls, middle, fallen sections, watch tower
+      Minor a shell midden
+      Minor a shrine on a hill
+      Minor an old orchard
+      Minor a grave mound
+      Minor an abandoned camp
+      Minor a blowhole
+      Minor a lookout cairn
+      Minor haystacks in a meadow
+      Minor a giant figure cut in the chalk
+      Minor a wreck on the beach
+ 9. Green downs (downs), Large Ridge, 424 m x1.8, peak 43 m, 1 beach, cliffs 0.38, reef None; 3 landings
+    Large Destination, 25 points; draw: a temple complex: the keepers of a song; a verse earned, not found; earthworks: Level; 4 ways, 1.4 km; 8 field patches
+      Great a temple complex, 29 rooms on 3 levels: processional way, sanctuary, courts, oracle, pools
+      Major a farmstead and its fields, 6 rooms
+      Minor a shrine on a hill
+      Minor a blowhole
+      Minor a shell midden
+      Minor haystacks in a meadow
+      Minor a fallen statue
+      Minor a giant figure cut in the chalk
+      Minor a stone fish weir
+      Minor a seabird rookery
+      Minor a carved rock
+10. Green downs (downs), Huge Rolling, 907 m x1.1, peak 80 m, 1 beach, cliffs 0.30, reef None; 1 landing
+    Large Destination, 20 points; draw: a market town amid its fields: the fair, stalls of every good, farmers to hire, the harvest festival; earthworks: Level; 14 ways, 4.9 km; 8 field patches
+      Great a market town amid its fields, 6 streets on 2 levels: market square, inn, mill, fields, fairground, wool hall
+      Minor a wreck on the beach
+      Minor a hermit's hut
+      Minor a blowhole
+      Minor a shrine on a hill
+      Minor a fresh spring
+      Minor a lookout cairn
+      Minor a grave mound
+      Minor haystacks in a meadow
+wrote /tmp/claude-0/-home-user/10147137-b432-5725-b3eb-ec251d5778a9/scratchpad/downs.png
