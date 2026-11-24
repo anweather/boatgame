@@ -3,7 +3,7 @@
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import * as editor from './lib/editor.mjs';
-import { setAside, putBack } from './lib/machine.mjs';
+import { clearEditorSaves } from './lib/machine.mjs';
 import { take } from './lib/lock.mjs';
 
 const usage = `node tools/landing.mjs save [--from 150]
@@ -67,7 +67,7 @@ async function stop() {
 }
 
 async function save() {
-  const kept = setAside();
+  clearEditorSaves();
   try {
     await begin(flag('--from', 150));
     await editor.evaluate('GameClock.SetMultiplier(2f); return 1;');
@@ -91,12 +91,12 @@ raft.MastBroken ? "broken" : "whole", c.GustDue ? "still due" : "not due", c.Gus
     for (const l of said) console.log(`  log: ${l.split('\n')[0].slice(0, 200)}`);
   } finally {
     await stop();
-    putBack(kept);
+    clearEditorSaves();
   }
 }
 
 async function own() {
-  const kept = setAside();
+  clearEditorSaves();
   const state = `var s = Sailor.Mine; var b = s.boat; var inv = System.Globalization.CultureInfo.InvariantCulture;
 var r = OwnRafts.Instance.rafts[0];
 return string.Format(inv, "aboard {0}, own raft 1 at ({1:0.00}, {2:0.00}){3}, the player at ({4:0.00}, {5:0.00}), feet on its deck ({6:0.00}, {7:0.00}, {8:0.00})",
@@ -126,12 +126,12 @@ Sailor.Mine.Strand(Village.Instance.DockHead + UnityEngine.Vector3.up * 2f, 0f);
     console.log(`10 s later: ${editor.text(await editor.evaluate(state))}`);
   } finally {
     await stop();
-    putBack(kept);
+    clearEditorSaves();
   }
 }
 
 async function moored(folder) {
-  const kept = setAside();
+  clearEditorSaves();
   const state = `var inv = System.Globalization.CultureInfo.InvariantCulture; var o = OwnRafts.Instance; var s = Sailor.Mine; var t = "aboard " + (s.boat == null ? "nothing" : s.boat.name);
 for (int i = 0; i < o.rafts.Length; i++) { var r = o.rafts[i]; t += string.Format(inv, " | {0}{1} at ({2:0.0}, {3:0.0}){4}{5}, owner {6}", r.name, r.Stowed ? " stowed" : "", r.transform.position.x, r.transform.position.z,
 r.TiedTo != null ? " tied to post " + r.TiedTo.Index : "", r.Resting ? " resting" : "", o.Book.OwnerOf(i) ?? "none"); }
@@ -186,12 +186,12 @@ Sailor.Mine.Strand(Village.Instance.DockHead + UnityEngine.Vector3.up * 2f, 0f);
     console.log(`the raft at the berth is ${Math.hypot(berthBack[0] - berthSaved[0], berthBack[1] - berthSaved[1]).toFixed(2)} m from where it was saved; ${editor.text(await editor.evaluate('var b = OwnRafts.Instance.AtBerth(); return b != null ? b.name + " at the berth" : "none at the berth";'))}`);
   } finally {
     await stop();
-    putBack(kept);
+    clearEditorSaves();
   }
 }
 
 async function tied() {
-  const kept = setAside();
+  clearEditorSaves();
   const state = `var inv = System.Globalization.CultureInfo.InvariantCulture; var r = OwnRafts.Instance.rafts[0];
 return string.Format(inv, "{0} at ({1:0.00}, {2:0.00}){3}{4}, owner {5}", r.name, r.transform.position.x, r.transform.position.z,
 r.TiedTo != null ? string.Format(inv, " tied to post {0} on {1:0.00} m", r.TiedTo.Index, r.TieLength) : " untied", r.Resting ? " resting" : "", OwnRafts.Instance.Book.OwnerOf(0) ?? "none");`;
@@ -242,12 +242,12 @@ return string.Format(inv, "{0:0.000}|{1}|{2:0.000}|{3:0.000}", GameClock.Time, r
     console.log(`over the minute: tied to post ${Math.floor(post / 100)} in ${tiedAll} of ${samples.length} samples, the cleat at most ${most.off.toFixed(2)} m from the post (at ${(most.t - from).toFixed(1)} s) on a ${rope.toFixed(2)} m rope, least ${Math.min(...samples.map((x) => x.off)).toFixed(2)} m`);
   } finally {
     await stop();
-    putBack(kept);
+    clearEditorSaves();
   }
 }
 
 async function ship() {
-  const kept = setAside();
+  clearEditorSaves();
   const ev = async (code) => editor.text(await editor.evaluate(`var inv = System.Globalization.CultureInfo.InvariantCulture; var o = OwnRafts.Instance; var sh = o.ship; var s = Sailor.Mine; ${code}`));
   const state = 'string sets = ""; for (int m = 0; m < sh.MastCount; m++) sets += (m > 0 ? "/" : "") + sh.SailOf(m).set.ToString("0.00", inv); return string.Format(inv, "{0}|{1:0.00}|{2:0.00}|{3}|{4}|{5}", sh.Stowed ? "stowed" : "laid", sh.transform.position.x, sh.transform.position.z, sets, sh.TiedTo != null ? sh.TiedTo.Index : -1, s.boat == sh ? "aboard" : "not aboard");';
   const read = async () => { const [laid, x, z, sets, post, aboard] = (await ev(state)).split('|'); return { laid, at: [Number(x), Number(z)], sets, post: Number(post), aboard }; };
@@ -333,7 +333,7 @@ async function ship() {
     }
   } finally {
     await stop();
-    putBack(kept);
+    clearEditorSaves();
   }
   console.log(ok ? 'ship: as meant' : 'ship: NOT as meant');
   if (!ok) process.exitCode = 1;

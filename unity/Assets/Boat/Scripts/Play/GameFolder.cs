@@ -1,0 +1,92 @@
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using UnityEngine;
+
+// The folder this run keeps its save, its pace and its notes in, and where its settings are kept (T73): the one a tool gave (SaveFolder), else in a build the player's own folder and PlayerPrefs, and in the Editor a folder of the project's own (Builds/editor-saves), never the player's.
+public static class GameFolder
+{
+    static string path;
+    static bool given;
+    static Dictionary<string, string> kept;
+
+    public static string EditorOwn => System.IO.Path.GetFullPath(System.IO.Path.Combine(Application.dataPath, "..", "Builds", "editor-saves"));
+
+    public static string Path
+    {
+        get
+        {
+            Choose();
+            return path;
+        }
+    }
+
+    public static bool Given
+    {
+        get
+        {
+            Choose();
+            return given;
+        }
+    }
+
+    public static bool PlayersOwn => !Given && !Application.isEditor;
+
+    static void Choose()
+    {
+        if (path != null) return;
+        var asked = SaveFolder.Given(System.Environment.GetCommandLineArgs(), System.Environment.GetEnvironmentVariable(SaveFolder.Variable));
+        given = asked != null;
+        path = given ? System.IO.Path.GetFullPath(asked) : Application.isEditor ? EditorOwn : Application.persistentDataPath;
+        try { Directory.CreateDirectory(path); }
+        catch (System.Exception e) { Debug.LogWarning("SAVES the folder " + path + " could not be made: " + e.Message); }
+        if (given) Debug.Log("SAVES in " + path + " (given)");
+    }
+
+    static string SettingsFile => System.IO.Path.Combine(Path, SaveFolder.SettingsName);
+
+    static Dictionary<string, string> Kept()
+    {
+        if (kept != null) return kept;
+        string text = "";
+        try { if (File.Exists(SettingsFile)) text = File.ReadAllText(SettingsFile); }
+        catch (System.Exception e) { Debug.LogWarning("SETTINGS " + SettingsFile + " will not read: " + e.Message); }
+        kept = SaveFolder.SettingsFrom(text);
+        return kept;
+    }
+
+    public static int GetInt(string key, int otherwise)
+    {
+        if (!Given) return PlayerPrefs.GetInt(key, otherwise);
+        return Kept().TryGetValue(key, out var v) && int.TryParse(v, NumberStyles.Integer, CultureInfo.InvariantCulture, out int i) ? i : otherwise;
+    }
+
+    public static float GetFloat(string key, float otherwise)
+    {
+        if (!Given) return PlayerPrefs.GetFloat(key, otherwise);
+        return Kept().TryGetValue(key, out var v) && float.TryParse(v, NumberStyles.Float, CultureInfo.InvariantCulture, out float f) ? f : otherwise;
+    }
+
+    public static void SetInt(string key, int value)
+    {
+        if (!Given) PlayerPrefs.SetInt(key, value);
+        else Kept()[key] = value.ToString(CultureInfo.InvariantCulture);
+    }
+
+    public static void SetFloat(string key, float value)
+    {
+        if (!Given) PlayerPrefs.SetFloat(key, value);
+        else Kept()[key] = value.ToString("R", CultureInfo.InvariantCulture);
+    }
+
+    public static void SaveSettings()
+    {
+        if (!Given)
+        {
+            PlayerPrefs.Save();
+            return;
+        }
+        try { File.WriteAllText(SettingsFile, SaveFolder.SettingsText(Kept())); }
+        catch (System.Exception e) { Debug.LogWarning("SETTINGS " + SettingsFile + " could not be written: " + e.Message); }
+    }
+}

@@ -145,7 +145,11 @@ public class ViewTaker : MonoBehaviour
             Say($"{v.name}: {why}");
             yield break;
         }
-        float yaw = Yaw(v.yaw, w);
+        if (!Yaw(v.yaw, w, out float yaw, out string noYaw))
+        {
+            Say($"{v.name}: {noYaw}");
+            yield break;
+        }
         Put(v, w, yaw, 0);
         Weather(v, w.eye);
         if (v.Rocks && v.place == "deck") sky.driveSea = false;
@@ -384,11 +388,18 @@ public class ViewTaker : MonoBehaviour
         return true;
     }
 
-    static float Yaw(string yaw, Where w)
+    static bool Yaw(string yaw, Where w, out float degrees, out string why)
     {
+        degrees = 0f;
+        why = null;
         int sign = yaw.IndexOfAny(new[] { '+', '-' }, 1);
         string head = sign > 0 ? yaw.Substring(0, sign) : yaw;
-        float off = sign > 0 ? float.Parse(yaw.Substring(sign), NumberStyles.Float, Inv) : 0f;
+        float off = 0f;
+        if (sign > 0 && !float.TryParse(yaw.Substring(sign), NumberStyles.Float, Inv, out off))
+        {
+            why = "no such direction: " + yaw;
+            return false;
+        }
         var home = IslandPlan.Home(Village.Instance.seed);
         var way = Way(home);
         Vector3? dir = head switch
@@ -406,9 +417,21 @@ public class ViewTaker : MonoBehaviour
         if (dir is { } d)
         {
             d.y = 0f;
-            return Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg + off;
+            degrees = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg + off;
+            return true;
         }
-        return float.Parse(head, NumberStyles.Float, Inv) + off;
+        if (head == "ship")
+        {
+            why = "looks at the ship, and no ship is laid in this list (a view placed at the ship lays it)";
+            return false;
+        }
+        if (!float.TryParse(head, NumberStyles.Float, Inv, out float given))
+        {
+            why = "no such direction: " + yaw;
+            return false;
+        }
+        degrees = given + off;
+        return true;
     }
 
     public const float RaftTiltShare = 0.6f;

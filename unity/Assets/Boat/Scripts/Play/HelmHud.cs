@@ -26,7 +26,7 @@ public class HelmHud : MonoBehaviour
     }
 
     /// <summary>Where a playtest's notes are kept: a picture each, and a line each in notes.txt.</summary>
-    public static string NotesFolder => System.IO.Path.Combine(Application.persistentDataPath, "notes");
+    public static string NotesFolder => System.IO.Path.Combine(GameFolder.Path, "notes");
     float noted = -10f;
 
     // A playtest note (F10): something looks or plays wrong, here, now. A picture of the view is saved

@@ -2,7 +2,7 @@ using UnityEngine;
 
 // What a player sets in the menu and keeps between runs (B14): how loud the world and the voices are, how
 // fast the mouse and the pad turn the view and whether up is down, full screen or a window and its size,
-// how much detail the picture has, how wide the view is, and first or third person (B244). Kept in PlayerPrefs; pushed to where each acts
+// how much detail the picture has, how wide the view is, and first or third person (B244). Kept in PlayerPrefs, or in a run given a folder of its own in a file there (GameFolder, T73); pushed to where each acts
 // by Apply (at the start, from PauseMenu, and after every change).
 public static class Settings
 {
@@ -41,28 +41,28 @@ public static class Settings
 
     public static bool MadeIslandsKept
     {
-        get => PlayerPrefs.GetInt(Key + "madeIslands", 0) != 0;
+        get => GameFolder.GetInt(Key + "madeIslands", 0) != 0;
         set
         {
-            PlayerPrefs.SetInt(Key + "madeIslands", value ? 1 : 0);
-            PlayerPrefs.Save();
+            GameFolder.SetInt(Key + "madeIslands", value ? 1 : 0);
+            GameFolder.SaveSettings();
         }
     }
 
     public static void Load()
     {
-        Sound = Mathf.Clamp01(PlayerPrefs.GetFloat(Key + "sound", SoundDefault));
-        Voices = Mathf.Clamp01(PlayerPrefs.GetFloat(Key + "voices", VoicesDefault));
-        Mouse = Mathf.Clamp(PlayerPrefs.GetFloat(Key + "mouse", MouseDefault), 0.25f, 3f);
-        Pad = Mathf.Clamp(PlayerPrefs.GetFloat(Key + "pad", PadDefault), 0.25f, 3f);
-        InvertY = PlayerPrefs.GetInt(Key + "invert", 0) != 0;
-        FullScreen = PlayerPrefs.GetInt(Key + "fullscreen", 1) != 0;
-        Width = Mathf.Clamp(PlayerPrefs.GetInt(Key + "width", 0), 0, 16384);
-        Height = Mathf.Clamp(PlayerPrefs.GetInt(Key + "height", 0), 0, 16384);
+        Sound = Mathf.Clamp01(GameFolder.GetFloat(Key + "sound", SoundDefault));
+        Voices = Mathf.Clamp01(GameFolder.GetFloat(Key + "voices", VoicesDefault));
+        Mouse = Mathf.Clamp(GameFolder.GetFloat(Key + "mouse", MouseDefault), 0.25f, 3f);
+        Pad = Mathf.Clamp(GameFolder.GetFloat(Key + "pad", PadDefault), 0.25f, 3f);
+        InvertY = GameFolder.GetInt(Key + "invert", 0) != 0;
+        FullScreen = GameFolder.GetInt(Key + "fullscreen", 1) != 0;
+        Width = Mathf.Clamp(GameFolder.GetInt(Key + "width", 0), 0, 16384);
+        Height = Mathf.Clamp(GameFolder.GetInt(Key + "height", 0), 0, 16384);
         if (Width < 320 || Height < 200) Width = Height = 0;
-        Detail = Mathf.Clamp(PlayerPrefs.GetInt(Key + "detail", DetailDefault), 0, 2);
-        Fov = Mathf.Clamp(PlayerPrefs.GetFloat(Key + "fov", FovDefault), 60f, 100f);
-        ThirdPerson = PlayerPrefs.GetInt(Key + "third", 0) != 0;
+        Detail = Mathf.Clamp(GameFolder.GetInt(Key + "detail", DetailDefault), 0, 2);
+        Fov = Mathf.Clamp(GameFolder.GetFloat(Key + "fov", FovDefault), 60f, 100f);
+        ThirdPerson = GameFolder.GetInt(Key + "third", 0) != 0;
         var args = System.Environment.GetCommandLineArgs();
         // (A test: a window of a size, kept as the menu would keep it.)
         int k = System.Array.IndexOf(args, "-settings-window");
@@ -81,18 +81,18 @@ public static class Settings
 
     public static void Save()
     {
-        PlayerPrefs.SetFloat(Key + "sound", Sound);
-        PlayerPrefs.SetFloat(Key + "voices", Voices);
-        PlayerPrefs.SetFloat(Key + "mouse", Mouse);
-        PlayerPrefs.SetFloat(Key + "pad", Pad);
-        PlayerPrefs.SetInt(Key + "invert", InvertY ? 1 : 0);
-        PlayerPrefs.SetInt(Key + "fullscreen", FullScreen ? 1 : 0);
-        PlayerPrefs.SetInt(Key + "width", Width);
-        PlayerPrefs.SetInt(Key + "height", Height);
-        PlayerPrefs.SetInt(Key + "detail", Detail);
-        PlayerPrefs.SetFloat(Key + "fov", Fov);
-        PlayerPrefs.SetInt(Key + "third", ThirdPerson ? 1 : 0);
-        PlayerPrefs.Save();
+        GameFolder.SetFloat(Key + "sound", Sound);
+        GameFolder.SetFloat(Key + "voices", Voices);
+        GameFolder.SetFloat(Key + "mouse", Mouse);
+        GameFolder.SetFloat(Key + "pad", Pad);
+        GameFolder.SetInt(Key + "invert", InvertY ? 1 : 0);
+        GameFolder.SetInt(Key + "fullscreen", FullScreen ? 1 : 0);
+        GameFolder.SetInt(Key + "width", Width);
+        GameFolder.SetInt(Key + "height", Height);
+        GameFolder.SetInt(Key + "detail", Detail);
+        GameFolder.SetFloat(Key + "fov", Fov);
+        GameFolder.SetInt(Key + "third", ThirdPerson ? 1 : 0);
+        GameFolder.SaveSettings();
     }
 
     /// <summary>Back to the defaults (not saved until Save).</summary>

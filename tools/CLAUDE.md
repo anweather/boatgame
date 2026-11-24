@@ -122,6 +122,15 @@ For trying how the storm sea looks before the Editor is opened. Two halves over 
 the build's place and menu (**Boat > Build Windows** into `Builds/Windows` on
 the PC, **Boat > Build Mac** into `Builds/Mac` on the Mac; not in git),
 starting and stopping it, the save folder and the build's settings.
+
+**The player's own saves are never touched (T73).** Every game a tool starts (`startGame`, `runGame`) is given
+`-save-folder unity/Builds/saves/<tool>-<n>`, made afresh, and keeps its save, pace, notes and settings there
+(`Play/GameFolder`: with a folder given the settings are a text file in it, not the registry or `defaults`); a tool
+may pass its own `-save-folder`, never inside the player's folder (`refuseUserSaves`). The Editor keeps its own in
+`unity/Builds/editor-saves`, which the Editor tools that save and load empty before and after
+(`clearEditorSaves`). Nothing copies, moves or deletes the player's folder any more; `own-saves.test.mjs` fails any
+tool that names it but `machine.mjs`, which names it only to refuse it. Unity's own bookkeeping in the build's
+registry key (its window size, session count) is still written by every start.
 `tools/lib/editor.mjs` drives the Editor, always this project's by
 `--project-path`, so another open Editor is never sent a command. Still in
 shell: `release.sh`.
@@ -358,7 +367,7 @@ made and at least 90 frames and 2 s, saves the game's own frame (`ScreenCapture`
 firewall prompt over a new `Boat.exe` dims the screen, not the frame) as `<view>.png`, and quits; `views.txt` beside
 them says where each was taken from and how long it took. `--editor` runs the same code in the open Editor's Play mode
 (`ViewTaker.Run`), its Game view cut to 16:9 and scaled to 1280x720. Takes the graphics lock. A take from the build asks for
-the menu's default detail (`-detail 1`) and sets the machine's kept `pace.json` aside while it runs, so neither the menu nor a kept pace
+the menu's default detail (`-detail 1`) and runs in a save folder of its own (T73), so neither the menu nor a kept pace
 changes the pictures (T59; the Editor's take still uses the Editor's detail). A view counts as taken only with every
 picture `pictures.json` lists for it, and not when `views.txt` says it was taken before all was made: the tool names
 the others and exits 1.

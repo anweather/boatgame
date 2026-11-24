@@ -3,7 +3,7 @@
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import * as editor from './lib/editor.mjs';
-import { setAside, putBack } from './lib/machine.mjs';
+import { clearEditorSaves } from './lib/machine.mjs';
 
 const usage = `node tools/mould-shelf.mjs [--pictures <folder>] [--verbose]
     each check, then "mould shelf: as meant" or "mould shelf: NOT as meant"`;
@@ -88,7 +88,7 @@ try {
   await gameSeconds(1);
   await picture('3-put-back');
   const list = 'var all = new System.Collections.Generic.List<string>(); foreach (var x in things.All) if (x != null && x.IsMould) all.Add(string.Format(inv, "{0} {1:0.00} {2:0.00} {3:0.00}", x.State, x.transform.position.x, x.transform.position.y, x.transform.position.z)); all.Sort(); return string.Join("; ", all);';
-  const kept = setAside();
+  clearEditorSaves();
   try {
     const before = await ev(list);
     await ev('UnityEngine.Object.FindFirstObjectByType<PauseMenu>().SaveNow(); return 1;');
@@ -99,7 +99,7 @@ try {
     const loaded = await ev(list);
     check(before === loaded && Number(await ev('return OnShelf();')) === 3, `saved and loaded, the moulds where they were (${await ev('return OnShelf();')} on the shelf):\n       before ${before}\n       after  ${loaded}`);
   } finally {
-    putBack(kept);
+    clearEditorSaves();
   }
   const { ours, renderGraph } = await editor.gameErrors();
   check(ours.length === 0, `errors in the console: ${ours.length}${ours.length ? ` (${String(ours[0]).slice(0, 160)})` : ''} (the Editor's own render graph errors, B203: ${renderGraph})`);

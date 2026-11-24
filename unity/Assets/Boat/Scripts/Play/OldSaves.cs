@@ -35,8 +35,8 @@ public static class OldSaves
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void AtStart()
     {
-        if (Application.isEditor) return;
-        var now = Application.persistentDataPath;
+        if (!GameFolder.PlayersOwn) return;
+        var now = GameFolder.Path;
         var old = OldFolder(now, Application.productName);
         try
         {

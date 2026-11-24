@@ -1,13 +1,15 @@
 // The machine module's places on each platform (node --test tools).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { machine } from './machine.mjs';
+import path from 'node:path';
+import { rmSync } from 'node:fs';
+import { machine, refuseUserSaves, withOwnSaves, toolSaves, here } from './machine.mjs';
 
 test('on Windows the build is Boat.exe under Builds/Windows and the saves under LocalLow', () => {
   const m = machine('win32', 'C:\\Users\\a', 'C:\\work\\boatgame');
   assert.equal(m.menu, 'Boat/Build Windows');
   assert.equal(m.game, 'C:\\work\\boatgame\\unity\\Builds\\Windows\\Boat.exe');
-  assert.equal(m.saves, 'C:\\Users\\a\\AppData\\LocalLow\\anweather\\Boat');
+  assert.equal(m.userSaves, 'C:\\Users\\a\\AppData\\LocalLow\\anweather\\Boat');
   assert.deepEqual(m.settings, { kind: 'registry', key: 'HKCU\\Software\\anweather\\Boat' });
   assert.equal(m.processName, 'Boat.exe');
 });
@@ -16,14 +18,14 @@ test('on the Mac the build is the app under Builds/Mac and the saves under Appli
   const m = machine('darwin', '/Users/a', '/work/boatgame', 'PlayerSettings:\n  companyName: Someone\n  productName: Boat\n  applicationIdentifier:\n    Android: com.a.b\n    Standalone: com.Some.boat\n    iPhone: com.c.d\n');
   assert.equal(m.menu, 'Boat/Build Mac');
   assert.equal(m.game, '/work/boatgame/unity/Builds/Mac/Boat.app/Contents/MacOS/Boat');
-  assert.equal(m.saves, '/Users/a/Library/Application Support/Someone/Boat');
+  assert.equal(m.userSaves, '/Users/a/Library/Application Support/Someone/Boat');
   assert.deepEqual(m.settings, { kind: 'defaults', domain: 'com.Some.boat' });
 });
 
 test('the game has its own company and bundle identifier, not the Unity template\'s (B45)', () => {
   const m = machine('darwin', '/Users/a');
   assert.equal(m.settings.domain, 'com.anweather.boat');
-  assert.equal(m.saves, '/Users/a/Library/Application Support/anweather/Boat');
+  assert.equal(m.userSaves, '/Users/a/Library/Application Support/anweather/Boat');
 });
 
 test('the tour keeps its lines in the PC\'s files on Windows and in the Mac\'s own on the Mac', () => {
@@ -37,4 +39,15 @@ test('the tour keeps its lines in the PC\'s files on Windows and in the Mac\'s o
 
 test('a machine with no build says so', () => {
   assert.throws(() => machine('linux', '/home/a', '/work'), /no builds for linux/);
+});
+
+test("a tool's game is given a folder of its own, never the player's (T73)", () => {
+  const given = withOwnSaves(['-aboard'], 'machine-test');
+  assert.deepEqual(given.slice(0, 2), ['-aboard', '-save-folder']);
+  assert.equal(given[2], path.join(toolSaves, 'machine-test'));
+  assert.deepEqual(withOwnSaves(['-save-folder', given[2]]), ['-save-folder', given[2]]);
+  assert.throws(() => withOwnSaves(['-save-folder', here.userSaves]), /the player's own save folder/);
+  assert.throws(() => refuseUserSaves(path.join(here.userSaves, 'notes')), /the player's own save folder/);
+  assert.equal(refuseUserSaves(toolSaves), toolSaves);
+  rmSync(given[2], { recursive: true, force: true });
 });
