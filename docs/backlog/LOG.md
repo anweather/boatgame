@@ -11566,3 +11566,18 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
   74 of 75 passed, the one the across speed above; the tools' tests 159 passed; lint no errors.
 - Unity side changed, NOT compiled in Unity: `HullWater.cs` (every hull in play: the raft, the canoes, the float, the
   ship). Unity's own runs (`tour.mjs quick`, `polar.mjs`, `swell.mjs`) will move with it: the curator's to keep again.
+
+## B274 on today's tip (2026-11-23, the PC's second clone, the curator's ruling: the first commit of the B284 line)
+
+- Cherry-picked onto `origin/u1-sailing-test` (8fcc8da8) as `task/B274-on-tip`; the conflicts were the log and the
+  boats' topic file (both sides kept), `HullWater.cs` came over clean. Every kept line on the tip before and after:
+  `docs/backlog/pictures/B274/kept-lines-on-the-tip.txt`.
+- The ship's speeds judged against the plan (`QuickRun.ShipAtThePlansSpeed`, B283's measure that replaced the
+  failing one): across 9.1 -> 9.3 knots (the plan's 9.4: -3% -> -2%), broad 9.0 (+3% -> +2%), running 7.7 -> 7.6
+  (+1% -> 0%): all within the plan's 5% before and after. Her turning circle 116 -> 112 m.
+- The raft: the first crossing 6 min 01 s in both, the gust 100.9 -> 102.3 m from the dock's head, the mast broke
+  99.7 -> 100.0 m, rowed in 56 -> 58 s; before the wind with the swell astern 1.05 -> 1.12 m/s and her heading at the
+  end -16 -> 3 degrees (the false turn was turning her). The bare dugout held in the swell with the wind's waves at
+  level 2.5 (B202's `roll`): over on the bow, abeam and astern before (rolls to 180), on the bow after (abeam now 12.5
+  at most, astern 20.2, ahead 167).
+- Waits for the curator and a Unity merge (not compiled in Unity).
