@@ -11761,3 +11761,11 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
 - Not run: build and two players (the scene's builder changed by one field). `net.mjs` sets the save folder aside by
   copying it out, deleting it and copying it back (`machine.mjs` `setAside`, `putBack`), and the brief forbids writing
   that folder; the nightly's slow set runs two players.
+
+## The PC's batch D, the curator's ruling (2026-11-23)
+- Accepted: I07 (the switch; off, nothing moves), B303 (the wheel's view 0.91 to 0.92 of the raft's in three rounds, from 0.78 to 0.88), B304. The frame-rate line `ship-wheel` is not written yet: 191 was read on a loaded machine; it is taken in three quiet rounds with the PC's other lines.
+- I07 with the switch on is not playable yet, and that is what it was for: no generated island is drawn from the deck (I11), and arriving freezes the game for 6 to 88 s (I12). Both go ahead of the islands' colours and plants.
+- For the island maker's session, from play: freezes grow with island size; about a dozen islands stand within a few km of the gorge island; low islands are hard to see even close (the city tops out at 12 m, the mangrove island at 3 m); the city reaches 616 m in the game against 1,672 m on the chart.
+- "2.2 knots across the wind under two sails" is not a fault on that evidence: a 143 t ship from a standstill in a light wind, measured in the first two minutes; the plan gives 6.1 knots at that wind once she has gathered way. Left to B262's Unity proof to measure after ten minutes.
+- The two-player tool deletes and restores the user's save folder, and the nightly runs in it: T73, first in the next batch. Two players were not run for batch D for that reason.
+
