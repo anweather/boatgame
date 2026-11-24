@@ -125,5 +125,6 @@
     <Compile Include="$(Game)../Editor/SceneIds.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)IslandMaker/*.cs" Link="Game/IslandMaker/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Goals/*.cs" Link="Game/Goals/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Patches/*.cs" Link="Game/Patches/%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

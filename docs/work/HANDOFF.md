@@ -54,6 +54,8 @@ All ADRs are in `docs/design/adr/` (index `docs/design/DECISIONS.md`). The ones 
 - **In hand** (`backlog.mjs next` lists them with who): chance and combat in the core (B289 to B296), each with its core
   half on a `task/...` branch and its Unity half waiting for a Unity builder; the boat in water and weather (B307, then
   B309 merges that stack in Unity).
+- **The patches** (D38; X11 to X18, the effects engine on the boat): the rules in the core on `task/X11-patches-in-the-core`
+  (wet, heat and fire with no rolls), boats and buildings cut into them on `task/X12-cut-into-patches`; nothing in play yet.
 - **Waiting to merge, on branches:** `task/F11-the-sky-from-the-sky` (the night sea no brighter than its sky: night mended,
   three views fail that passed; the user's to judge on the pictures); the world-design session's
   `origin/claude/boat-game-gameplay-loop-kdgtlr` (the loop and navigation prototypes, the economy's tasks K22 to K26 and

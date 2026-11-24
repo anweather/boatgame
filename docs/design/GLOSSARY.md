@@ -614,6 +614,13 @@ and the sailing word follows once in brackets.
   host's pace is everyone's, a save keeps it, and `pace.json` beside the save
   sets it.
 
+**Patch** and **skin** (a boat's, a building's)
+: A small square of one material on a thing's surface (D38): about 25 cm on wood, 50 cm on a sail. Each is dry,
+  damp or soaked, and may be warm, smoking, scorched, burning or burnt through; fire passes from patch to patch by
+  heat that builds, never a roll. A **skin** is a part's patches together (a deck, one side of the hull, a mast, a
+  sail, a roof), linked to the skins it touches. Not a weather cell, and not a field patch (farmland). "Skin", not
+  "sheet": a sheet is a sail's line.
+
 **Pirate** (a bird)
 : A bird that lives by robbing other birds of their catch: the frigatebird.
   It goes where others are fishing and no further (D14).

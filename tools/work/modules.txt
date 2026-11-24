@@ -6,6 +6,7 @@
 # a way the modules are meant to lean, so every cycle has a side that is a reach.
 #
 #   world    the clock, the world's size and seed, the cost lines, the player's settings, the sounds asked for by name, the crew's face (who is here, who is shared): what every module may use
+#   patches  the patches' rules (D38): wet, heat and fire on a thing's surface in small squares of a material, knowing nothing of what they cover
 #   goals    the gameplay loop's rules (D25): deeds, asks and their kinds, the board, rewards, cowries and where they are kept, stalls, hirelings
 #   islandmaker the island maker (D26): biomes, recipes, an island's shape from its recipe, the landing check; the islands it makes handed to the islands' plan (K02)
 #   landplan the islands' plan: where the islands, their paths, rocks, trees and plants are, as plain sums of the seed
@@ -29,6 +30,7 @@
 
 module world    uses
 module landplan uses world
+module patches  uses world
 module goals    uses world
 module islandmaker uses world landplan
 module save     uses world
@@ -36,14 +38,14 @@ module far      uses world landplan
 module sky      uses world landplan far
 module sea      uses world landplan sky far
 module look     uses world landplan sky far sea
-module land     uses world landplan save sky far sea look
-module life     uses world landplan sky far sea look land
-module boats    uses world landplan save sky far sea look land
-module ship     uses world landplan save sky far sea look land boats
-module player   uses world landplan save sky far sea look land life boats ship
-module sound    uses world landplan sky far sea land life boats ship player
-module net      uses world landplan save sky far sea look land life boats ship player sound
-module menu     uses world landplan save sky far sea look land life boats ship player sound net
+module land     uses world landplan save sky far sea look patches
+module life     uses world landplan sky far sea look land patches
+module boats    uses world landplan save sky far sea look land patches
+module ship     uses world landplan save sky far sea look land boats patches
+module player   uses world landplan save sky far sea look land life boats ship patches
+module sound    uses world landplan sky far sea land life boats ship player patches
+module net      uses world landplan save sky far sea look land life boats ship player sound patches
+module menu     uses world landplan save sky far sea look land life boats ship player sound net patches
 module measure  uses *
 module editor   uses *
 module tests    uses *
@@ -55,6 +57,7 @@ Shaders/                           sea
 
 Scripts/Boats/                     boats
 Scripts/Goals/                     goals
+Scripts/Patches/                   patches
 Scripts/IslandMaker/               islandmaker
 Scripts/Boats/Ship*                ship
 Scripts/Boats/ShipPlan.cs          boats
