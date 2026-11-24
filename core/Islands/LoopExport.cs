@@ -100,6 +100,10 @@ public static class LoopExport
         sb.Append("\"views\":[" + string.Join(",", plan.views.sights.Select(v => $"{{\"n\":{Q(v.type.name)},\"id\":{Q(v.type.id)},\"tell\":{Q(v.type.tell.ToString())},\"shows\":{Q(v.type.shows.ToString())},\"way\":{Q(v.approach.ToString())},\"from\":{Q(v.vantage?.kind.ToString())},\"reached\":{(v.reached ? "true" : "false")}}}")) + "],");
         sb.Append(anchor == null ? "\"ship\":null," : $"\"ship\":{{\"row\":{F(anchor.row)},\"quay\":{(anchor.quay ? "true" : "false")},\"close\":{(anchor.close ? "true" : "false")}}},");
         sb.Append($"\"gorge\":{(shape.gorge != null ? "true" : "false")},");
+        var life = IslandNature.For(r, plan.size);
+        sb.Append("\"hunters\":[" + string.Join(",", life.animals.Where(a => a.Hunts).Select(a => $"{{\"n\":{Q(a.name)},\"active\":{Q(a.active.ToString())},\"tell\":{Q(a.tell)},\"body\":{Q(a.body.ToString())},\"myth\":{(a.role == LifeRole.Myth ? "true" : "false")}}}")) + "],");
+        sb.Append("\"prey\":[" + string.Join(",", life.animals.Where(a => a.role == LifeRole.Prey).Select(a => Q(a.name))) + "],");
+        sb.Append($"\"water\":{(shape.recipe.wetness >= 0.45f || plan.sites.Any(x => x.type.id == "spring") ? "true" : "false")},");
         sb.Append($"\"coast\":{Coast(p => shape.Height(p), Vector2.zero, shape.recipe.Reach)},FAR}}");
         var e = new Entry { json = sb.ToString(), name = b.name, centre = placed.centre, summit = r.peak + Views.Eye };
         foreach (var v in plan.views.sights)
@@ -113,7 +117,7 @@ public static class LoopExport
         sb.Append($"{{\"id\":{index},\"key\":{-1 - index},\"x\":{F(plan.centre.x)},\"z\":{F(plan.centre.y)},\"reach\":{F(plan.half)},\"peak\":{F(plan.peak)},");
         sb.Append($"\"col\":\"#3f7a2c\",\"beach\":\"#dbcc9e\",\"high\":\"#56703f\",\"biome\":{Q(id)},\"name\":{Q(name)},\"scale\":\"Small\",\"sea\":\"Scattered\",\"grant\":\"None\",\"strange\":0,\"oddity\":{Q(oddity)},");
         sb.Append($"\"goods\":{List(goods)},\"fish\":{List(fish)},\"hunts\":[],\"wrecks\":{List(id == "wreck" ? new[] { "your own boat" } : Array.Empty<string>())},\"signs\":[],\"landings\":2,\"canopy\":{(id == "forest" ? "20" : "8")},");
-        sb.Append($"\"draw\":{Q(draw)},\"sites\":[{{\"n\":{Q(draw)},\"t\":\"Major\",\"kind\":{Q(kind)},\"gives\":{Q(oddity)}}}],\"views\":[],\"ship\":{{\"row\":120,\"quay\":false,\"close\":false}},\"gorge\":false,");
+        sb.Append($"\"draw\":{Q(draw)},\"sites\":[{{\"n\":{Q(draw)},\"t\":\"Major\",\"kind\":{Q(kind)},\"gives\":{Q(oddity)}}}],\"views\":[],\"ship\":{{\"row\":120,\"quay\":false,\"close\":false}},\"gorge\":false,\"hunters\":[],\"prey\":[],\"water\":true,");
         sb.Append($"\"coast\":{Coast(p => plan.Height(p), plan.centre, plan.half)},FAR}}");
         return new Entry { json = sb.ToString(), name = name, centre = plan.centre, summit = plan.peak + Views.Eye };
     }

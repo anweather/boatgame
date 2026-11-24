@@ -13,6 +13,57 @@ export const Paces = {
 
 export let Pace = Paces.today;
 
+export const Extras = { hunters: false, projects: false, provisions: false };
+
+export function useExtras(on) { Extras.hunters = Extras.projects = Extras.provisions = !!on; }
+
+export const Projects = [
+  { id: 'lookout', name: 'a lookout tower', coins: 80, goods: { timber: 3 }, minutes: 30, does: 'from it every island within 25 km of home is sighted' },
+  { id: 'smokehouse', name: 'a smokehouse', coins: 60, goods: { timber: 2 }, minutes: 30, does: 'fish salted at home keep for good: food for long crossings' },
+  { id: 'loft', name: 'a sail loft', coins: 120, goods: { flax: 12 }, minutes: 40, does: 'a sail woven from 4 flax, and a better sail makes the canoe a tenth faster' },
+  { id: 'market', name: 'a market', coins: 200, goods: { timber: 4, resin: 2 }, minutes: 60, does: 'two more asks on the home board each day, and a fifth more for goods sold at home' },
+  { id: 'shrine', name: 'a calm shrine', coins: 150, goods: { resin: 4 }, minutes: 40, does: 'no storm comes within 20 km of home' },
+  { id: 'quay', name: 'a dredged quay', coins: 300, goods: { timber: 6 }, minutes: 60, does: 'the ship lies alongside at home, no row' },
+];
+
+export function built(s, id) { return Extras.projects && s.projects?.[id] !== undefined && s.t >= s.projects[id]; }
+
+const Tame = /eagle|falcon|hawk|skua|otter|fox|kestrel|owl|osprey|lynx|wildcat|monitor/;
+const Bites = /adder|viper|snake|python|centipede|wolf|raptor|caiman|crocodile/;
+
+export function dangers(isl) { return (isl.hunters || []).filter(h => !Tame.test(h.n) && (h.myth || h.body === 'Large' || h.body === 'Huge' || Bites.test(h.n))); }
+
+export function awake(h, t) {
+  const hr = hour(t);
+  if (h.active === 'Always') return true;
+  if (h.active === 'Day') return hr >= 6 && hr < 18;
+  if (h.active === 'Dusk') return (hr >= 17 && hr < 21) || (hr >= 5 && hr < 7);
+  return hr >= 20 || hr < 6;
+}
+
+export function threat(s) { return Extras.hunters ? dangers(s.w.islands[s.at]).filter(h => awake(h, s.t)) : []; }
+
+export function crewOf(s) { return s.crew ?? { raft: 1, canoe: 2, ship: 4 }[s.boat]; }
+
+const Food = /coconut|salted fish|dates|bananas|cheese|grain|breadfruit|sea grapes|ration|fruit/;
+
+export function foodIn(s) { return s.hold.filter(h => (Food.test(h.good) || h.fish) && !spoiled(s, h)).reduce((a, h) => a + h.n, 0); }
+
+function eat(s, n) {
+  let left = n;
+  for (const h of s.hold) {
+    if (left <= 0) break;
+    if (!(Food.test(h.good) || h.fish) || spoiled(s, h)) continue;
+    const k = Math.min(h.n, left);
+    h.n -= k;
+    left -= k;
+  }
+  s.hold = s.hold.filter(h => h.n > 0);
+  return n - left;
+}
+
+export function needsFor(s, sailed) { return { water: Math.ceil(crewOf(s) * sailed / 60), food: Math.ceil(crewOf(s) * sailed / 120) }; }
+
 export const Costs = {
   canoe: { coins: 20, timber: 4, resin: 2 },
   ship: { coins: 600, timber: 10, resin: 6, sail: 3, standing: 5 },
@@ -57,7 +108,7 @@ const Goods = {
   amethyst: [30, 0.5], lens: [60, 0.2], lodestone: [45, 3], 'glow moss': [8, 0.5, 72], 'lantern cap': [9, 1, 48], guano: [2, 20],
   'walrus ivory': [35, 4], 'deer hide': [10, 6], 'goat hide': [6, 4], 'seal oil': [14, 8], parrotfish: [3, 2, 24], 'reef snapper': [4, 3, 24],
   tuna: [12, 20, 24], cod: [6, 6, 24], 'salted fish': [9, 3], 'bronze bell': [80, 30], 'old anchor': [25, 40], 'giant clam': [18, 15],
-  parcel: [0, 5], passenger: [0, 70], 'fresh water': [1, 10], sail: [30, 15],
+  parcel: [0, 5], passenger: [0, 70], 'fresh water': [1, 10], sail: [30, 15], torch: [3, 1], spear: [15, 2], ration: [2, 1],
 };
 
 export function good(id, fish = false) {
@@ -142,7 +193,7 @@ function onLane(s, x, z) {
 
 export function stormAt(s, x, z, t) {
   const [hx, hz] = offset(s.w, s.w.islands[s.w.home].x, s.w.islands[s.w.home].z, x, z);
-  if (Math.hypot(hx, hz) < Rules.homeCalmKm * 1000) return null;
+  if (Math.hypot(hx, hz) < (built(s, 'shrine') ? 20 : Rules.homeCalmKm) * 1000) return null;
   if (Pace.laneCalmKm > 0 && onLane(s, x, z) < Pace.laneCalmKm * 1000) return null;
   const cx = Math.floor(x / (Rules.stormCellKm * 1000)), cz = Math.floor(z / (Rules.stormCellKm * 1000));
   const phase = unit(s.seed, cx, cz, 11) * Rules.stormEvery;
@@ -170,7 +221,7 @@ export function money(c) {
 export function newGame(data, seed = 1) {
   const w = data.byId ? data : world(data);
   const s = {
-    w, seed, t: 0, at: w.home, boat: 'raft', damaged: false, coins: 0, hold: [], store: { timber: 0, resin: 0, sail: 0, flax: 0 },
+    w, seed, t: 0, at: w.home, boat: 'raft', damaged: false, coins: 0, hold: [], store: { timber: 0, resin: 0, sail: 0, flax: 0, salt: 0 }, projects: {}, weak: false, hurtUntil: 0,
     standing: {}, jobs: [], taken: new Set(), sighted: new Set([w.home]), charted: new Set([w.home]), visited: new Set([w.home]),
     seen: new Set(), climbed: new Set(), building: null, journal: [], stats: { hours: {}, asks: [], failed: [], swamped: 0, canoe: null, ship: null },
   };
@@ -189,7 +240,48 @@ export function nearestCity(s) {
 
 export function note(s, line) { s.journal.push({ t: s.t, line }); }
 
-function spend(s, what, minutes) { s.stats.hours[what] = (s.stats.hours[what] ?? 0) + minutes; s.t += minutes; }
+function spend(s, what, minutes) {
+  if (what !== 'sailing' && what !== 'waiting' && (s.t < s.hurtUntil || s.weak)) minutes *= 1.4;
+  s.stats.hours[what] = (s.stats.hours[what] ?? 0) + minutes;
+  s.t += minutes;
+  if (Extras.projects) for (const p of Projects) if (s.projects[p.id] !== undefined && s.t >= s.projects[p.id] && !s.finished?.has(p.id)) finish(s, p);
+}
+
+function finish(s, p) {
+  (s.finished ??= new Set()).add(p.id);
+  (s.stats.projects ??= []).push({ id: p.id, at: s.t });
+  note(s, `The village has finished ${p.name}: ${p.does}.`);
+  if (p.id === 'lookout') {
+    const home = s.w.islands[s.w.home];
+    let n = 0;
+    for (const isl of s.w.islands) if (!s.sighted.has(isl.id) && metres(s.w, home, isl) < 25000) { s.sighted.add(isl.id); n++; }
+    note(s, `From the tower ${n} more islands are on the chart.`);
+  }
+}
+
+function meet(s) {
+  const near = threat(s);
+  if (!near.length) return true;
+  const h = near[0];
+  s.stats.met = (s.stats.met ?? 0) + 1;
+  if (have(s, 'torch') > 0 && (!h.myth || have(s, 'spear') > 0)) {
+    take(s, 'torch', 1);
+    s.stats.drove = (s.stats.drove ?? 0) + 1;
+    note(s, `The ${h.n} comes out of the trees; you swing a burning torch${h.myth ? ' and level a spear' : ''} and it backs away.`);
+    return true;
+  }
+  if (!h.myth && have(s, 'spear') > 0 && crewOf(s) >= 2) {
+    s.stats.drove = (s.stats.drove ?? 0) + 1;
+    note(s, `The ${h.n} comes at you; your crew stand together with spears levelled and it turns away.`);
+    return true;
+  }
+  s.hold = s.hold.filter(x => ['parcel', 'passenger'].includes(x.good));
+  s.hurtUntil = s.t + 30;
+  s.stats.mauled = (s.stats.mauled ?? 0) + 1;
+  spend(s, 'hurt', 5);
+  note(s, `The ${h.n} was about; the signs were there (${h.tell}). It mauls you. You get back to the boat, but what you carried is lost, and you are slow for half an hour.`);
+  return false;
+}
 
 export function seesFrom(s, x, z, eye, isl) {
   const [dx, dz] = offset(s.w, x, z, isl.x, isl.z);
@@ -413,7 +505,7 @@ export function board(s, place = s.at) {
   if (!isl.settled) return [];
   const day = dayOf(s.t);
   const out = [];
-  for (let slot = 0; slot < Rules.slots + (isl.city ? 2 : 0); slot++) {
+  for (let slot = 0; slot < Rules.slots + (isl.city ? 2 : 0) + (place === s.w.home && built(s, 'market') ? 2 : 0); slot++) {
     let a = null;
     for (let tries = 0; tries < 4 && !a; tries++) a = makeAsk(s, place, day, slot, tries);
     if (a && !s.taken.has(a.id)) out.push(a);
@@ -483,9 +575,9 @@ export function legOf(s, to) {
   const boat = Boats[s.boat];
   const gap = Math.max(200, metres(s.w, a, b) - a.shore - b.shore);
   const wx = weather(s, dayOf(s.t));
-  const speed = boat.speed * windFactor(wx.wind) * (s.damaged ? 0.6 : 1);
+  const speed = boat.speed * windFactor(wx.wind) * (s.damaged ? 0.6 : 1) * (s.weak ? 0.75 : 1) * (s.boat === 'canoe' && built(s, 'loft') ? 1.1 : 1);
   let minutes = gap / speed / 60;
-  if (s.boat === 'ship') for (const isl of [a, b]) if (isl.ship && !isl.ship.quay && !isl.ship.close) minutes += isl.ship.row / Rules.rowMetresASecond / 60 * 2;
+  if (s.boat === 'ship') for (const isl of [a, b]) if (isl.ship && !isl.ship.quay && !isl.ship.close && !(isl.id === s.w.home && built(s, 'quay'))) minutes += isl.ship.row / Rules.rowMetresASecond / 60 * 2;
   const why = [];
   if (gap > boat.leg) why.push(`${boat.name} can't make ${(gap / 1000).toFixed(1)} km of open water (at most ${(boat.leg / 1000).toFixed(0)} km)`);
   const [dx, dz] = offset(s.w, a.x, a.z, b.x, b.z);
@@ -549,6 +641,15 @@ export function sail(s, to) {
     if (lost) note(s, 'The storm catches the canoe; you bail and hold on, but the cargo goes over the side.');
   }
   spend(s, 'sailing', leg.minutes + (leg.meets ? Rules.stormLasts : 0));
+  if (Extras.provisions) {
+    const need = needsFor(s, leg.sailed);
+    const drank = take(s, 'fresh water', need.water), ate = eat(s, need.food);
+    if (drank < need.water || ate < need.food) {
+      if (!s.weak) note(s, `The ${drank < need.water ? 'water' : 'food'} ran out on the crossing; the crew is weak until fed and watered ashore.`);
+      s.weak = true;
+      s.stats.short = (s.stats.short ?? 0) + 1;
+    }
+  }
   const found = lookAlong(s, from, dest);
   s.at = to;
   const first = !s.visited.has(to);
@@ -556,6 +657,11 @@ export function sail(s, to) {
   s.sighted.add(to);
   const more = look(s, dest, Rules.deckEye);
   note(s, `You sail ${(leg.gap / 1000).toFixed(1)} km to ${named(dest)} in ${played(leg.minutes)}${first ? ', the first time anyone of the village has landed there' : ''}${leg.meets ? ', riding out a storm on the way' : ''}.${found + more ? ` ${found + more} new island${found + more > 1 ? 's' : ''} on the horizon.` : ''}`);
+  if (Extras.provisions && s.weak && (dest.water || dest.settled)) {
+    if (dest.settled && s.coins >= crewOf(s)) { s.coins -= crewOf(s); s.weak = false; note(s, `You eat and drink in the village (${money(crewOf(s))}); the crew is strong again.`); }
+    else if (dest.water && eat(s, crewOf(s)) >= 1) { s.weak = false; note(s, 'You drink at the stream and eat from the hold; the crew is strong again.'); }
+  }
+  if (Extras.hunters && dangers(dest).length) note(s, `Signs here: ${dangers(dest).map(h => h.tell).join('; ')}.`);
   advance(s, { weathered: !!leg.meets && s.boat !== 'raft' });
   return null;
 }
@@ -584,10 +690,26 @@ export function options(s) {
   if (isl.settled) {
     for (const g of new Set(s.hold.map(x => x.good))) if (price(s, g) > 0 && have(s, g) > 0) o.push({ id: 'sell', good: g, label: `Sell ${have(s, g)} ${g} (${money(price(s, g))} each)`, minutes: Minutes.trade });
     if (s.damaged && s.coins >= Costs.mend) o.push({ id: 'mend', label: `Mend the hull (${money(Costs.mend)})`, minutes: Minutes.mend });
+    if (Extras.hunters) {
+      o.push({ id: 'buy', good: 'torch', price: 3, label: `Buy a torch (${money(3)})`, minutes: Minutes.trade, off: s.coins < 3 || room(s, 'torch') < 1 });
+      o.push({ id: 'buy', good: 'spear', price: 15, label: `Buy a spear (${money(15)})`, minutes: Minutes.trade, off: s.coins < 15 || room(s, 'spear') < 1 });
+    }
+    if (Extras.provisions) o.push({ id: 'buy', good: 'ration', price: 2, count: 4, label: `Buy 4 days' rations of dried food (${money(8)})`, minutes: Minutes.trade, off: s.coins < 8 || room(s, 'ration') < 4 });
+  }
+  for (const h of threat(s)) {
+    let wait = 1;
+    while (wait < Rules.dayMinutes && awake(h, s.t + wait)) wait++;
+    o.push({ id: 'rest', minutes: wait, label: `Wait in the boat until the ${h.n} sleeps (signs: ${h.tell})` });
   }
   if (isl.id === s.w.home) {
-    for (const g of ['timber', 'resin', 'flax', 'sail']) if (have(s, g) > 0) o.push({ id: 'store', good: g, label: `Leave ${have(s, g)} ${g} in the village's store`, minutes: Minutes.trade });
-    if (s.store.flax >= Costs.sailFlax) o.push({ id: 'weave', label: `Have a sail woven from ${Costs.sailFlax} flax`, minutes: 0 });
+    for (const g of ['timber', 'resin', 'flax', 'sail', 'salt']) if (have(s, g) > 0) o.push({ id: 'store', good: g, label: `Leave ${have(s, g)} ${g} in the village's store`, minutes: Minutes.trade });
+    const flax = built(s, 'loft') ? 4 : Costs.sailFlax;
+    if (s.store.flax >= flax) o.push({ id: 'weave', label: `Have a sail woven from ${flax} flax`, minutes: 0 });
+    if (Extras.projects) for (const p of Projects) if (s.projects[p.id] === undefined) {
+      const lacks = Object.entries(p.goods).filter(([g, n]) => (s.store[g] ?? 0) < n);
+      o.push({ id: 'project', project: p.id, label: `Have the village build ${p.name} (${money(p.coins)}${Object.entries(p.goods).map(([g, n]) => `, ${n} ${g}`).join('')}): ${p.does}`, minutes: 0, off: s.coins < p.coins || lacks.length > 0 });
+    }
+    if (built(s, 'smokehouse') && s.hold.some(h => h.fish)) o.push({ id: 'salt', label: 'Salt the fish in the smokehouse', minutes: Minutes.trade });
     const c = Costs.canoe;
     if (s.boat === 'raft' && !s.building && s.store.timber >= c.timber && s.store.resin >= c.resin && s.coins >= c.coins) o.push({ id: 'canoe', label: `Have the village build a canoe (${c.timber} timber, ${c.resin} resin, ${money(c.coins)})`, minutes: 0 });
   }
@@ -608,10 +730,13 @@ export function options(s) {
   return o;
 }
 
+const Unsold = new Set(['fresh water', 'ration', 'torch', 'spear', 'parcel', 'passenger']);
+
 export function price(s, g) {
+  if (Unsold.has(g)) return 0;
   const isl = s.w.islands[s.at];
   const local = isl.goods.includes(g) || isl.fish.includes(g);
-  return Math.max(good(g).value > 0 ? 1 : 0, Math.floor(good(g, isl.fish.includes(g)).value * (local ? 0.6 : 1) * (1 - Rules.margin)));
+  return Math.max(good(g).value > 0 ? 1 : 0, Math.floor(good(g, isl.fish.includes(g)).value * (local ? 0.6 : 1) * (1 - Rules.margin) * (isl.id === s.w.home && built(s, 'market') ? 1.2 : 1)));
 }
 
 export function act(s, o) {
@@ -622,6 +747,7 @@ export function act(s, o) {
     case 'ask': why = takeAsk(s, o.ask); break;
     case 'sail': why = sail(s, o.to); break;
     case 'climb': {
+      if (!meet(s)) break;
       spend(s, 'climbing', climbMinutes(isl));
       s.climbed.add(isl.id);
       const found = look(s, null, isl.peak + 1.6, isl.x, isl.z);
@@ -632,6 +758,7 @@ export function act(s, o) {
     }
     case 'chart': spend(s, 'charting', chartMinutes(s, isl)); s.charted.add(isl.id); note(s, `You chart ${named(isl)}'s shore.`); advance(s); break;
     case 'view': {
+      if (!meet(s)) break;
       spend(s, 'views', viewMinutes(isl.views[o.view], isl));
       const v = isl.views[o.view];
       s.seen.add(`${isl.id}:${o.view}`);
@@ -640,6 +767,7 @@ export function act(s, o) {
       break;
     }
     case 'gather': {
+      if (!meet(s)) break;
       spend(s, 'gathering', Minutes.gather);
       const n = put(s, o.good, Math.max(1, Math.round(Math.min(6, 16 / Math.max(good(o.good).value, 1)))));
       note(s, `You gather ${n} ${o.good}.`);
@@ -654,7 +782,7 @@ export function act(s, o) {
       break;
     }
     case 'dive': spend(s, 'diving', Minutes.dive); note(s, `You dive on the ${isl.wrecks[0]}.`); advance(s, { raised: isl.id }); break;
-    case 'hunt': spend(s, 'hunting', Minutes.hunt); note(s, `You track the ${isl.hunts[0]} to its lair and drive it off with fire.`); advance(s, { hunted: isl.id }); break;
+    case 'hunt': if (!meet(s)) break; spend(s, 'hunting', Minutes.hunt); note(s, `You track the ${isl.hunts[0]} to its lair and drive it off with fire.`); advance(s, { hunted: isl.id }); break;
     case 'sound': spend(s, 'sounding', Minutes.sound); note(s, 'You sound the gap with a lead line.'); advance(s, { sounded: isl.id }); break;
     case 'water': spend(s, 'gathering', Minutes.water); note(s, `You fill ${put(s, 'fresh water', 10)} jars.`); advance(s); break;
     case 'sell': {
@@ -666,7 +794,17 @@ export function act(s, o) {
       break;
     }
     case 'store': { const n = take(s, o.good, have(s, o.good)); s.store[o.good] += n; spend(s, 'trading', Minutes.trade); note(s, `You leave ${n} ${o.good} in the store.`); break; }
-    case 'weave': s.store.flax -= Costs.sailFlax; s.store.sail++; note(s, 'The village weaves a sail.'); break;
+    case 'weave': s.store.flax -= built(s, 'loft') ? 4 : Costs.sailFlax; s.store.sail++; note(s, 'The village weaves a sail.'); break;
+    case 'buy': { const n = o.count ?? 1; s.coins -= o.price * n; put(s, o.good, n); spend(s, 'trading', Minutes.trade); note(s, `You buy ${n === 1 ? 'a' : n} ${o.good}${n === 1 ? '' : 's'}.`); break; }
+    case 'project': {
+      const p = Projects.find(x => x.id === o.project);
+      s.coins -= p.coins;
+      for (const [g, n] of Object.entries(p.goods)) s.store[g] -= n;
+      s.projects[p.id] = s.t + p.minutes;
+      note(s, `The village starts on ${p.name}. It will be done in ${played(p.minutes)} of play, while you sail.`);
+      break;
+    }
+    case 'salt': { let n = 0; for (const h of s.hold) if (h.fish) { n += h.n; h.good = 'salted fish'; h.fish = false; } spend(s, 'trading', Minutes.trade); note(s, `You salt ${n} fish; they will keep.`); break; }
     case 'mend': s.coins -= Costs.mend; s.damaged = false; spend(s, 'mending', Minutes.mend); note(s, 'The hull is mended.'); break;
     case 'buysail': s.coins -= Costs.citySail; put(s, 'sail', 1); note(s, 'You buy a sail.'); break;
     case 'canoe': {

@@ -136,7 +136,7 @@ days, 4 minutes overhead after 6 minutes of signs, never within 10 km of home (`
 the goals module's twelve kinds and their pay (D25), plus a painter who pays to hear of a view (D36); the canoe and the
 ship are earned as D34 says. Prototype rules: the hash is the prototype's own, not `Seeded`.
 
-Run: `node tools/loop/bot.mjs --hours 60 --crews 8`; serve `tools/loop/` with `out/loop.json` beside it and open
+Run: `node tools/loop/bot.mjs --hours 60 --crews 8 [--tuned] [--extras]` (the tuned pace, section 19; the hunters, the village's projects and food and water, section 21); serve `tools/loop/` with `out/loop.json` beside it and open
 `index.html`; `node --test tools/loop/rules.test.mjs`. Findings: `docs/studies/gameplay-loop-2026-11-23.md`, section 17.
 
 ## C1: every hand aboard (2026-11-24)

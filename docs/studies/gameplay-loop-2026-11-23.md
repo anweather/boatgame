@@ -843,3 +843,47 @@ What it suggests:
    with the gaff), pulling a mate back aboard, rowing the ship in a calm.
 3. **The boat suits the crew**: the raft for one or two, the canoe for two or three, the ship for four or a hired crew,
    and the weather to pick by: a solo player stays near home in fair weather, a full crew can take on a storm.
+
+## 21. Hunters, the village's projects, and food and water (added 2026-11-24, P6 extras)
+
+The user's next explorations, built into the loop prototype behind one switch (`useExtras`, `bot.mjs --extras`, the
+page's "hunters, village projects, food and water", on by default):
+
+- **Hunters on the islands** (D37, D27): each island's own dangerous hunters from the field guide (large and huge
+  ones, wolves, raptors, crocodiles, venomous snakes and myths; foxes, eagles and otters are no danger to people),
+  their signs shown on landing, their waking hours (by day, at dawn and dusk, by night, at all hours). Going ashore to
+  gather, climb, see a view or hunt while one is awake: a torch drives it off (a myth wants a spear too); two or more
+  with a spear stand it off; alone with neither, it mauls you, what you carried is lost and you are slow for half an
+  hour. Or wait in the boat until it sleeps. Torches (3 bronze) and spears (15) at any village.
+- **The village's projects**, built while you sail: a lookout tower (every island within 25 km on the chart), a
+  smokehouse (salted fish keeps), a sail loft (sails from half the flax, the canoe a tenth faster), a market (two more
+  asks on the home board, a fifth more for goods sold at home), a calm shrine (no storm within 20 km of home), a
+  dredged quay (the ship alongside at home). 60 to 300 bronze and timber, resin or flax each.
+- **Food and water at sea**: a jar of water an hour and a ration every two hours for each of the crew (the raft one,
+  the canoe two, the ship four); short of either, the crew is weak (slower at sea and ashore) until fed and watered at
+  a village or a stream. Water jars fill free at any island with water; rations from villages.
+
+Eight crews, tuned pace, extras on (`node tools/loop/bot.mjs --hours 40 --crews 8 --tuned --extras`):
+
+- **The projects are a sink, but a short one.** Seven crews in eight build all six between hours 9 and 17 of play;
+  by hour 40 they hold 65 to 70 gold again with nothing left to buy.
+- **Provisions cost time, not danger.** Fishing and buying for the next crossing take 16% of the time (from 4%); the
+  canoe comes at 3.7 hours (from 1.9), the ship at 8.4 (from 6.8); crews ran short on a crossing 0 to 2 times in 40
+  hours.
+- **Nobody met a hunter.** The island-size rule (D37) keeps the home waters safe: no island within 24 km of home is
+  big enough for a dangerous hunter; the first bear and wolves are on the pine fells 24 to 27 km north. And the asks
+  never send a crew past about 10 km: a village asks about its six nearest islands. Scripted on Kek (24.5 km out,
+  wolves at dusk, a bear by day), the rules do what they should: without fire by day the bear mauls the crew and the
+  cargo is lost; with a torch it backs off; at night both sleep.
+- **Free goods must never be sellable**: the first run found a crew filling free water jars and selling them forever.
+
+What it suggests:
+
+1. **Something must pull crews outward**: asks about farther islands as a crew's standing grows (the city's board,
+   the far villages), the song's verses (S02), charting's rewards for islands no one has drawn, and the views and
+   gorges of the bigger islands out where the hunters are. The home waters safe and the farther seas dangerous is a
+   good shape; the game needs reasons to cross the line.
+2. **Lasting things to spend on**: more projects in tiers (each one opening the next), a second boat, a crew to hire
+   (G05), trade goods for the cities, offerings, and coins that can be lost (a purse strewn when washed up, G02).
+3. **Storm signs are on the horizon 40% of the time** with the tuned storms (every 45 minutes over a 12 km patch,
+   signs 15 minutes): fine for the sailing, but they should read as a sky to judge, not a list of bearings.

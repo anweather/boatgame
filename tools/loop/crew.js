@@ -125,6 +125,16 @@ function plan(s) {
     if (city !== null && s.coins >= c.ship.coins && (s.standing[city] ?? 0) >= c.ship.standing) return { at: city, act: 'ship' };
     if (R.Pace.shipAt === 'city' && city !== null && (s.standing[city] ?? 0) < c.ship.standing && s.at !== city && s.jobs.every(a => a.giver === city) && route(s, city)) return { at: city };
   }
+  if (s.boat === 'ship' && R.Extras.projects) {
+    const next = R.Projects.find(p => s.projects[p.id] === undefined);
+    if (next && s.coins >= next.coins) {
+      for (const [g, n] of Object.entries(next.goods)) {
+        if ((s.store[g] ?? 0) + R.have(s, g) < n) return g === 'flax' ? { at: s.w.home, act: 'gather', good: 'flax' } : { at: 2, act: 'gather', good: g };
+      }
+      if (Object.keys(next.goods).some(g => R.have(s, g))) return { at: s.w.home, act: 'store' };
+      return { at: s.w.home, act: 'project', project: next.id };
+    }
+  }
   return null;
 }
 
@@ -138,7 +148,24 @@ function feasible(s, want) {
 const nearestCity = R.nearestCity;
 
 function pick(s, o, want) {
-  return o.find(x => x.id === want.act && !x.off && (want.good === undefined || x.good === want.good) && (want.view === undefined || x.view === want.view));
+  return o.find(x => x.id === want.act && !x.off && (want.good === undefined || x.good === want.good) && (want.view === undefined || x.view === want.view) && (want.project === undefined || x.project === want.project));
+}
+
+const Ashore = new Set(['climb', 'view', 'gather', 'hunt']);
+
+function wary(s, want) {
+  if (!Ashore.has(want.act)) return null;
+  const near = R.threat(s);
+  if (!near.length || R.have(s, 'torch') > 0 && (!near.some(h => h.myth) || R.have(s, 'spear') > 0)) return null;
+  const wait = R.options(s).find(o => o.id === 'rest' && o.label.startsWith('Wait in the boat'));
+  return wait && wait.minutes <= 10 ? wait : 'skip';
+}
+
+function arm(s) {
+  if (!R.Extras.hunters) return;
+  const o = R.options(s);
+  if (R.have(s, 'torch') < 2 && s.coins >= 12) { const t = o.find(x => x.id === 'buy' && x.good === 'torch' && !x.off); if (t) R.act(s, t); }
+  if (R.have(s, 'spear') < 1 && s.coins >= 60 && s.boat !== 'raft') { const sp = o.find(x => x.id === 'buy' && x.good === 'spear' && !x.off); if (sp) R.act(s, sp); }
 }
 
 function takeAsks(s) {
@@ -156,12 +183,27 @@ function takeAsks(s) {
   }
 }
 
+function provision(s, leg) {
+  if (!R.Extras.provisions) return false;
+  const need = R.needsFor(s, leg.sailed);
+  const here = s.w.islands[s.at];
+  if (R.have(s, 'fresh water') < need.water && R.room(s, 'fresh water') > 0 && (here.water || here.settled)) { R.act(s, { id: 'water' }); return true; }
+  if (R.foodIn(s) < need.food) {
+    const buy = R.options(s).find(o => o.id === 'buy' && o.good === 'ration' && !o.off);
+    if (buy) { R.act(s, buy); return true; }
+    const fish = here.fish.find(f => R.room(s, f, true) > 0);
+    if (fish && !s.fishedFor?.has(Math.floor(s.t))) { (s.fishedFor ??= new Set()).add(Math.floor(s.t)); R.act(s, { id: 'fish', good: fish }); return R.foodIn(s) > 0; }
+  }
+  return false;
+}
+
 function go(s, to) {
   const p = route(s, to);
   if (!p || p.length < 2) return false;
   const next = p[1];
   const leg = R.legOf(s, next);
   if (leg.why.length) return false;
+  if (provision(s, leg)) return true;
   if (s.boat !== 'ship' && R.signsAlong(s, next)) { R.act(s, { id: 'rest', minutes: R.Minutes.wait }); return true; }
   R.sail(s, next);
   return true;
@@ -176,12 +218,16 @@ function turn(s) {
     if (!needed) R.act(s, x);
   }
   if (R.board(s).length) takeAsks(s);
+  if (s.w.islands[s.at].settled) arm(s);
   if (s.damaged) { const m = o.find(x => x.id === 'mend'); if (m) return R.act(s, m); }
   const wants = [plan(s), ...s.jobs.map(a => targetOf(s, a))].filter(w => w && feasible(s, w));
   wants.sort((p, q) => (p.at === s.at ? 0 : 1) - (q.at === s.at ? 0 : 1));
   for (const want of wants) {
     if (want.at !== s.at) { if (go(s, want.at)) return; continue; }
     if (!want.act) { R.act(s, { id: 'rest', minutes: 1 }); return; }
+    const care = wary(s, want);
+    if (care === 'skip') continue;
+    if (care) return R.act(s, care);
     const x = pick(s, R.options(s), want);
     if (x) return R.act(s, x);
   }
@@ -221,6 +267,7 @@ export function report(s) {
     hours: +(s.t / 60).toFixed(1), coins: s.coins, earned, perHour: Math.round(earned / (s.t / 60)), asks: s.stats.asks.length, failed: s.stats.failed.length, swamped: s.stats.swamped,
     canoe: s.stats.canoe === null ? null : +(s.stats.canoe / 60).toFixed(1), ship: s.stats.ship === null ? null : +(s.stats.ship / 60).toFixed(1),
     sighted: s.sighted.size, visited: s.visited.size, charted: s.charted.size, views: s.seen.size, stuck: s.stats.stuck ?? 0,
+    met: s.stats.met ?? 0, drove: s.stats.drove ?? 0, mauled: s.stats.mauled ?? 0, short: s.stats.short ?? 0, projects: (s.stats.projects ?? []).map(p => `${p.id} ${(p.at / 60).toFixed(1)} h`), purse: s.coins,
     kinds: Object.fromEntries(Object.entries(by).map(([k, v]) => [k, { n: v.n, perHour: Math.round(v.coins / Math.max(v.minutes, 1) * 60), mean: Math.round(v.coins / v.n), minutes: Math.round(v.minutes / v.n) }])),
     time: Object.fromEntries(mins.map(([k, v]) => [k, Math.round(v / total * 100)])),
   };

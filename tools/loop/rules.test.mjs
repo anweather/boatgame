@@ -1,4 +1,4 @@
-// The loop prototype's rules on a small made-up sea: the same seed plays the same game, sailing takes real minutes at the boat's speed, a storm is signed before it is overhead and never comes near home, the board offers asks, a carried parcel pays when delivered, and the computer crew earns the canoe.
+// The loop prototype's rules on a small made-up sea: the same seed plays the same game, sailing takes real minutes at the boat's speed, a storm is signed before it is overhead and never comes near home, the board offers asks, a carried parcel pays when delivered, the computer crew earns the canoe, a hunter mauls a crew without fire but not one with a torch or one that waits, and a crossing without food or water leaves the crew weak.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as R from './rules.js';
@@ -80,3 +80,53 @@ test('the computer crew earns the canoe', () => {
   const s = play(w, 1, 20);
   assert.ok(s.stats.canoe !== null, 'canoe within 20 hours of play');
 });
+
+test('a hunter about mauls a crew without fire, a torch drives it off, and its sleeping hours are safe', () => {
+  const data = sea();
+  data.islands[3].hunters = [{ n: 'brown bear', active: 'Day', tell: 'claw-scored trees and overturned stones', body: 'Huge', myth: false }];
+  const w = R.world(data);
+  R.useExtras(true);
+  try {
+    const s = R.newGame(w, 1);
+    s.at = 3;
+    s.t = 0;
+    assert.ok(R.hour(s.t) >= 6 && R.hour(s.t) < 18);
+    put(s, 'coconut', 3);
+    R.act(s, { id: 'gather', good: 'coconut' });
+    assert.equal(s.stats.mauled, 1);
+    assert.equal(R.have(s, 'coconut'), 0, 'what was carried is lost');
+    const t = R.newGame(w, 1);
+    t.at = 3;
+    R.put(t, 'torch', 1);
+    R.act(t, { id: 'gather', good: 'coconut' });
+    assert.equal(t.stats.drove, 1);
+    assert.ok(R.have(t, 'coconut') > 0);
+    const u = R.newGame(w, 1);
+    u.at = 3;
+    const wait = R.options(u).find(o => o.id === 'rest' && o.label.includes('sleeps'));
+    assert.ok(wait, 'the crew can wait for it to sleep');
+    R.act(u, wait);
+    assert.equal(R.threat(u).length, 0);
+    R.act(u, { id: 'gather', good: 'coconut' });
+    assert.equal(u.stats.mauled ?? 0, 0);
+  } finally { R.useExtras(false); }
+});
+
+test('a crossing eats and drinks by the crew; short of either the crew is weak until ashore', () => {
+  const w = R.world(sea());
+  R.useExtras(true);
+  try {
+    const s = R.newGame(w, 1);
+    const need = R.needsFor(s, R.legOf(s, 3).sailed);
+    assert.ok(need.water >= 1);
+    s.coins = 10;
+    R.sail(s, 3);
+    assert.equal(s.weak, false, 'fed and watered at the village on landing');
+    const t = R.newGame(w, 1);
+    t.coins = 0;
+    R.sail(t, 2);
+    assert.equal(t.weak, true, 'no water or food aboard and nothing to buy');
+  } finally { R.useExtras(false); }
+});
+
+function put(s, g, n) { return R.put(s, g, n); }

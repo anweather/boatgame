@@ -14,6 +14,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const hours = flag('--hours', 20), crews = flag('--crews', 8);
   const pace = args.includes('--tuned') ? 'tuned' : 'today';
   R.usePace(pace);
+  R.useExtras(args.includes('--extras'));
   console.log(`pace: ${R.Pace.label}`);
   const w = R.world(JSON.parse(readFileSync(file, 'utf8')));
   const all = [];
@@ -30,5 +31,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   console.log('where the time goes: ' + Object.entries(time).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v.toFixed(0)}%`).join(', '));
   const at = k => all.map(r => r[k]).filter(v => v !== null).sort((a, b) => a - b);
   const median = v => v.length ? v[Math.floor(v.length / 2)] : '-';
+  if (R.Extras.hunters) console.log(`hunters met ${all.map(r => r.met).join(', ')}; driven off ${all.map(r => r.drove).join(', ')}; mauled ${all.map(r => r.mauled).join(', ')}; crossings short of food or water ${all.map(r => r.short).join(', ')}; coins in hand at the end ${all.map(r => r.purse).join(', ')}`);
+  if (R.Extras.projects) for (const [k, r] of all.entries()) console.log(`  crew ${k + 1} village: ${r.projects.join(', ') || 'none'}`);
   console.log(`canoe: ${at('canoe').length} of ${all.length} crews, median after ${median(at('canoe'))} h of play; ship: ${at('ship').length} of ${all.length}, median after ${median(at('ship'))} h`);
 }

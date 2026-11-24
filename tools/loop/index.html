@@ -134,13 +134,14 @@ input[type="number"] { width: 70px; }
         <div class="row2">
           <label for="pace">pace</label>
           <select id="pace"><option value="tuned" selected>tuned</option><option value="today">as today</option></select>
+          <label for="extras"><input id="extras" type="checkbox" checked> hunters, village projects, food and water</label>
           <label for="seed">world seed for asks and storms</label>
           <input id="seed" type="number" value="1" min="1">
           <button id="newGame">New game</button>
           <button id="save">Save</button>
           <button id="load">Load</button>
         </div>
-        <p class="meta" id="saved">The world is seed 1 of the island maker; a game day is 20 minutes of play, as in the game. Tuned: an outrigger canoe under sail, the peg holding her on clear crossings (three times faster), asks paid by the minutes they take, storms rarer with longer signs and none on the way to the city, and the ship built at home.</p>
+        <p class="meta" id="saved">The world is seed 1 of the island maker; a game day is 20 minutes of play, as in the game. Extras: each island's dangerous hunters (from the field guide) with their signs and waking hours, torches and spears; six village projects the village builds while you sail; food and water used at sea by the crew. Tuned: an outrigger canoe under sail, the peg holding her on clear crossings (three times faster), asks paid by the minutes they take, storms rarer with longer signs and none on the way to the city, and the ship built at home.</p>
       </section>
     </aside>
   </main>
@@ -267,6 +268,9 @@ function render() {
     <div class="meta">${esc(isl.name)}${isl.scale ? ` · ${esc(isl.scale.toLowerCase())}` : ''} · peak ${Math.round(isl.peak)} m${isl.settled ? ' · people live here' : ''}</div>
     <p class="oddity">${esc(isl.oddity)}</p>
     ${isl.sites.length ? `<div class="meta">${isl.sites.map(x => esc(x.n)).join(' · ')}</div>` : ''}
+    ${R.Extras.hunters && R.dangers(isl).length ? `<div class="row2">${R.dangers(isl).map(x => `<span class="pill warn">${esc(x.n)} about ${x.active === 'Always' ? 'at all hours' : x.active === 'Day' ? 'by day' : x.active === 'Dusk' ? 'at dawn and dusk' : 'by night'}${R.awake(x, s.t) ? ', awake now' : ''}</span>`).join('')}</div>` : ''}
+    ${R.Extras.projects && s.at === W.home && Object.keys(s.projects).length ? `<div class="meta">The village: ${R.Projects.filter(p => s.projects[p.id] !== undefined).map(p => esc(p.name) + (R.built(s, p.id) ? '' : ' (building)')).join(', ')}</div>` : ''}
+    ${s.weak ? '<div class="row2"><span class="pill warn">the crew is weak: eat and drink ashore</span></div>' : ''}
     ${signs.length ? `<div class="row2">${signs.map(x => `<span class="pill warn">${x.overhead ? 'storm' : 'signs'} ${x.km ? `${x.km} km ` : ''}${x.bearing}</span>`).join('')}</div>` : ''}
     ${isl.settled ? `<h3>The board</h3><div class="list">${asks.length ? asks.map((o, i) => `<div class="ask"><p>${esc(o.ask.words)}</p><div class="row"><span>${R.money(o.ask.coins)} · standing +${o.ask.standing}${o.ask.until !== null ? ` · ${R.played(o.ask.until - s.t)} left` : ''}${o.ask.race ? ` · ${R.played(o.ask.race)} to do it` : ''}</span><button data-ask="${i}">Take</button></div></div>`).join('') : '<span class="meta">Nothing more today. The board changes at dawn.</span>'}</div>` : ''}
     <h3>Here</h3>
@@ -354,11 +358,12 @@ function restore(text) {
 }
 $('save').onclick = () => { try { localStorage.setItem('chart-and-purse', snapshot()); $('saved').textContent = `Saved at ${R.played(s.t)} of play, in this browser only.`; } catch { $('saved').textContent = 'This browser will not keep a save here.'; } };
 $('load').onclick = () => { try { const t = localStorage.getItem('chart-and-purse'); if (!t) { $('saved').textContent = 'No save in this browser yet.'; return; } s = restore(t); selected = null; cam.x = W.islands[s.at].x; cam.z = W.islands[s.at].z; render(); $('saved').textContent = `Loaded the game at ${R.played(s.t)} of play.`; } catch { $('saved').textContent = 'The save could not be read.'; } };
-$('newGame').onclick = () => { R.usePace($('pace').value); s = R.newGame(W, Math.max(1, +$('seed').value || 1)); selected = null; cam.x = W.islands[s.at].x; cam.z = W.islands[s.at].z; render(); };
+$('newGame').onclick = () => { R.usePace($('pace').value); R.useExtras($('extras').checked); s = R.newGame(W, Math.max(1, +$('seed').value || 1)); selected = null; cam.x = W.islands[s.at].x; cam.z = W.islands[s.at].z; render(); };
 
 const data = await (await fetch('loop.json')).json();
 W = R.world(data);
 R.usePace('tuned');
+R.useExtras(true);
 s = R.newGame(W, 1);
 cam.x = W.islands[s.at].x; cam.z = W.islands[s.at].z;
 window.addEventListener('resize', resize);
