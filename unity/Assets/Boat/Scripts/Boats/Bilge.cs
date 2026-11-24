@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The water in the bottom of a hull (docs/IDEAS.md: "water in the boat is real mass"). It comes in
+// The water in the bottom of a hull (docs/design/IDEAS.md: "water in the boat is real mass"). It comes in
 // over the side wherever the gunwale dips under the sea (heeled too far, or a wave higher than the
 // side), and through leaky seams. It's mass: the boat sits lower and sluggish. It runs to the low
 // side and sloshes there (the free-surface effect, which is why a little water makes a boat tippy),

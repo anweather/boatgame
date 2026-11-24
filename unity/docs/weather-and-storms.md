@@ -2,7 +2,7 @@
 
 Code in `Assets/Boat/Scripts/Sea/`. How the weather works, with its numbers
 for seed 1 (storm counts, gaps, sizes, the stormy seas, the home waters):
-D11's "As built" sections, `docs/adr/0011-weather-is-systems-fronts-and-cells.md`.
+D11's "As built" sections, `docs/design/adr/0011-weather-is-systems-fronts-and-cells.md`.
 This file says where things are and how to set and check them.
 
 ## The fronts and the wind (D11)

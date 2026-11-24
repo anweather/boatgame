@@ -5,7 +5,7 @@ using UnityEngine;
 
 // A probe for the sailing test (U1 step 6): puts copies of a boat out on the open sea, each held by an
 // autopilot at a fixed angle off the wind, lets them settle, and reports each one's steady speed, heel
-// and leeway: the boat's polar, to set beside its paper card (docs/paper/boats.md). Run it in Play mode:
+// and leeway: the boat's polar, to set beside its paper card (docs/design/paper/boats.md). Run it in Play mode:
 //   PolarProbe.Begin(BoatDesign.Canoe, seconds: 60)  ...  PolarProbe.Report
 // With pair > 0 each is two of the boat lashed side by side with that many beams (a catamaran), and
 // the report says how hard the beams worked and whether one snapped. With outrigger, each has a float

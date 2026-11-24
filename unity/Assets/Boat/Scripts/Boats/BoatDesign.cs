@@ -2,8 +2,8 @@ using UnityEngine;
 
 // What a boat is: its hull's shape and weight, its oars and its sail. A boat's handling comes out of
 // these through the water model (Hull) and the sail and oar models, not from tuned speeds, so a
-// better material or a new part (docs/IDEAS.md, "Boats") changes a number here and the boat sails
-// differently. The three presets are the paper prototypes' boats (docs/paper/boats.md). No motors:
+// better material or a new part (docs/design/IDEAS.md, "Boats") changes a number here and the boat sails
+// differently. The three presets are the paper prototypes' boats (docs/design/paper/boats.md). No motors:
 // oars (or paddles) and sails only. (But for the motor canoe, which is the sailing test's own: a
 // way to feel the sea at speed.)
 [System.Serializable]

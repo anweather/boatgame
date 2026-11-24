@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // A hull in the water as plain C# (T14): the per-triangle model from Jacques Kerner's "Water interaction model for boats
-// in video games" (2015), docs/IDEAS.md. Every physics step each triangle of a simple closed hull shell is cut at the
+// in video games" (2015), docs/design/IDEAS.md. Every physics step each triangle of a simple closed hull shell is cut at the
 // sea's surface (ISeaSurface under each corner), and each piece under water gets:
 //   - hydrostatic pressure on its face (buoyancy; it also rights or tips the boat),
 //   - viscous drag along its face (skin friction, ITTC 1957 from the Reynolds number along the hull),

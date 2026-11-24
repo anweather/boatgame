@@ -7,7 +7,7 @@ description: Take the next task off the boat game's backlog. Use when asked what
 
 The backlog is GitHub's issues (T72): one issue a task, its write-up the body, its status, size, who and machine
 labels, its milestone, what it needs and its place in the order in the body's head. The script is
-`tools/work/backlog.mjs`; how an issue is laid out is `docs/backlog/README.md`, "The backlog is GitHub's issues".
+`tools/work/backlog.mjs`; how an issue is laid out is `docs/work/how-we-work.md`, "The backlog is GitHub's issues".
 
 ## What is next
 
@@ -33,7 +33,7 @@ Then `node tools/work/backlog.mjs check`. A ruling that belongs to no task: a li
 - **Goal** (the user's words if they asked for it), **Build** (numbered, what not how), **Done when** (at most
   six lines, each a number, a table or a picture the user will judge), **Not in this task**. A "Now" section
   only when the builder would otherwise have to find it again.
-- The last "Done when" line is "The check layers the change touches" (`docs/backlog/README.md`, "The checks,
+- The last "Done when" line is "The check layers the change touches" (`docs/work/how-we-work.md`, "The checks,
   in layers"); never list the standard checks again.
 - `node tools/work/backlog.mjs check` fails on a ready builder task of size L or a spec with more than six "Done
   when" lines.
@@ -63,7 +63,7 @@ PC's 31 GB out (2026-11-17).
 
 1. The repository is on `u1-sailing-test`, clean, pushed; `unity status` answers.
 2. Start one agent on Opus (the Agent tool, `model: opus`) with: the task's id and plain name; its spec's
-   issue (`node tools/work/backlog.mjs show <id>`); the order to read `CLAUDE.md`, `unity/CLAUDE.md`, `docs/backlog/README.md`, then the write-up and the
+   issue (`node tools/work/backlog.mjs show <id>`); the order to read `CLAUDE.md`, `unity/CLAUDE.md`, `docs/work/how-we-work.md`, then the write-up and the
    topic files in `unity/docs/` it touches; what is
    already known that it need not find again; the commit trailers; the rule that it changes no task but
    its own; and what to report (done or blocked, the number or file behind each "Done when" line, what it

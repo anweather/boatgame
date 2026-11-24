@@ -4,7 +4,7 @@ using UnityEngine.Rendering;
 using UnityEngine.Rendering.RenderGraphModule;
 using UnityEngine.Rendering.Universal;
 
-// The clouds' own pass (phase 2 of reports/Realistic sky and weather.md), on URP's Render Graph: for
+// The clouds' own pass (phase 2 of docs/design/reports/Realistic sky and weather.md), on URP's Render Graph: for
 // the game camera, trace the clouds at low resolution with a different start each frame, blend the
 // result into a history kept from frame to frame (reprojected by the camera's turning alone: the sky is
 // at infinity, so a rocking boat costs nothing), and hand it to the skybox (Sky.shader), which looks it

@@ -1,5 +1,5 @@
 // The clouds traced at low resolution and kept from frame to frame (CloudFeature; the technique is the
-// shipped one, reports/Realistic sky and weather.md, phase 2):
+// shipped one, docs/design/reports/Realistic sky and weather.md, phase 2):
 //   0 Trace: march the clouds and the rain for each texel of a half-resolution view, starting each
 //     march at a different offset every frame (an animated interleaved-gradient pattern: fixed, not
 //     random, so it doesn't break D2);

@@ -24,9 +24,9 @@ low, not with the wind. The rest stands.
 - **Why:** the user wants weather patterns, not one sky: clouds that build
   and sometimes break into a dark storm, sometimes fade, sometimes storm in
   another part of the map; regional, not hyper-local. It makes the sky
-  something to read and route round, which is the game (docs/IDEAS.md, "Read
+  something to read and route round, which is the game (docs/design/IDEAS.md, "Read
   the sea").
-- **The air (phase 1 of `reports/Realistic sky and weather.md`):** the sky
+- **The air (phase 1 of `docs/design/reports/Realistic sky and weather.md`):** the sky
   is Earth's atmosphere (Hillaire 2020): blue by day, gold and pink at dusk,
   the sun coloured by the air for the scene and for each cloud at its own
   height, so a distant anvil glows after sunset. The time of day is a

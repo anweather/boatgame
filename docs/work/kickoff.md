@@ -12,13 +12,13 @@ against it.
 
 Read, in this order, before touching anything:
 1. CLAUDE.md and unity/CLAUDE.md
-2. docs/HANDOFF.md
-3. docs/backlog/README.md   (how to work a task, what you may not do, and
+2. docs/work/HANDOFF.md
+3. docs/work/how-we-work.md   (how to work a task, what you may not do, and
    the mistakes that cost time before: follow it exactly)
-4. docs/ROADMAP.md and docs/BACKLOG.md
+4. docs/work/ROADMAP.md and docs/BACKLOG.md
 
 Then:
-- Check the baseline as docs/backlog/README.md says (tests, the scripted
+- Check the baseline as docs/work/how-we-work.md says (tests, the scripted
   run tools/check/tour.mjs, tools/make/build.mjs, tools/make/net.mjs). If `unity status`
   does not answer, or the baseline fails and you cannot put it right, write why in
   docs/backlog/LOG.md, commit, push, and stop.

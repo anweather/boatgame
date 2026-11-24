@@ -1,5 +1,5 @@
 // The sky (Sky.cs): a blue dome with the sun, cirrus high up, and the clouds marched through per pixel,
-// after Guerrilla's Nubis clouds (docs/IDEAS.md). Two maps say where cloud is:
+// after Guerrilla's Nubis clouds (docs/design/IDEAS.md). Two maps say where cloud is:
 //   - the footprints (_CloudFoot, Sky.cs): round cells a few kilometres across, where clouds stand;
 //     cut by how damp the air is they're separate cumulus or join into a deck (SkyCommon.hlsl, Density);
 //   - the regional weather (_CloudRegion, WeatherCells, round the camera): r how damp the air is (more,

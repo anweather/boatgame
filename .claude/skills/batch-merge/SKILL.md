@@ -6,7 +6,7 @@ description: Merge several finished tasks into u1-sailing-test as one batch, run
 # Batch merge, then bisect
 
 The slow checks cost most of a task's time (the Editor's suite, the core's long set, the scripted runs, two
-players). They run **once a batch**, never once a task. The full rule is in `docs/backlog/README.md`
+players). They run **once a batch**, never once a task. The full rule is in `docs/work/how-we-work.md`
 ("Merging branches built without Unity, in a batch" and "Unity tasks in a batch too").
 
 ## Each task, on its own
@@ -15,14 +15,14 @@ players). They run **once a batch**, never once a task. The full rule is in `doc
    trailers. Never squash two tasks into one commit: a later bisect must land on one task.
 2. Its own proof while building: its spec's **Done when**, the tests of the classes it touches (`dotnet test
    core --filter`, the Editor's classes touched), lint, its pictures and its frame rate if it draws.
-3. Its own report on its issue (`node tools/work/backlog.mjs report <id> <file>`, `docs/backlog/README.md`, "The
+3. Its own report on its issue (`node tools/work/backlog.mjs report <id> <file>`, `docs/work/how-we-work.md`, "The
    report"); set it `done` (`node tools/work/backlog.mjs set <id> done`) only after the batch passes.
 
 ## The batch, once
 
 1. Stack every finished task (and every waiting `claude/...` or `task/...` branch) onto a fresh tip,
    rebasing or merging each in and resolving conflicts. A batch takes no new branch once its checks start.
-2. Run **the batch's regression test** on the whole, once, about 15 minutes (`docs/backlog/README.md`, "The
+2. Run **the batch's regression test** on the whole, once, about 15 minutes (`docs/work/how-we-work.md`, "The
    batch's regression test"; the user, 2026-11-22): always lint, compile, the Editor's tests, the tools' tests,
    `dotnet test core` (not its long set) and the quick scripted run; then only what the batch's layers call for
    (`node tools/work/layers.mjs <base>`): far or sky, the horizon set and its rules and one round of the sea views' frame

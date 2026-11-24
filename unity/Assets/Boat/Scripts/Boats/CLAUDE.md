@@ -1,8 +1,8 @@
 # Boats and sailing
 
 Code in `Assets/Boat/Scripts/Boats/`. Boats are boat stats sailed by one
-model (D4, `docs/adr/0004-boats-are-designs-sailed-by-one-model.md`) and made
-of parts (D9, `docs/adr/0009-boats-are-made-of-parts.md`).
+model (D4, `docs/design/adr/0004-boats-are-designs-sailed-by-one-model.md`) and made
+of parts (D9, `docs/design/adr/0009-boats-are-made-of-parts.md`).
 
 ## The crew's face (R10, D22)
 

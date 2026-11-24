@@ -2,7 +2,7 @@
 
 `GameClock` (`Scripts/Sea/GameClock.cs`) is the one clock the whole game tells
 the time by. The decision and its "As built", with the list of what may read
-real time and why: D17, `docs/adr/0017-one-game-clock.md`.
+real time and why: D17, `docs/design/adr/0017-one-game-clock.md`.
 
 ## What it tells
 

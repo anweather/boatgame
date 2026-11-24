@@ -15,20 +15,20 @@ There is an **alpha** in `unity/` (0.0.5 built, 0.0.4 released): it begins
 wrecked on a small island, the raft is built by hand from what washed up, and
 it is sailed to a village's smoke, by one player or two together with their
 voices. Nothing yet happens after arriving. Where it goes next is
-`docs/ROADMAP.md`; the paper prototypes (`docs/PROTOTYPES.md`) guard the parts
+`docs/work/ROADMAP.md`; the paper prototypes (`docs/design/PROTOTYPES.md`) guard the parts
 not built.
 
 | Read | For |
 |---|---|
-| `docs/IDEAS.md` | The game: the water, boats, risk, charting, multiplayer |
-| `docs/ROADMAP.md` | Where it is going, in milestones, and the questions still open |
-| GitHub's issues | Every task, its state and its write-up (`node tools/work/backlog.mjs next`); `docs/backlog/README.md` how a task is worked |
-| `docs/HANDOFF.md` | Where the work stands now |
-| `docs/PROTOTYPES.md` | What to prototype, in what order, and what each one answers |
-| `docs/paper/` | Rules for the three paper prototypes, ready to play |
-| `docs/design/water-and-boats.md` | How the sea and the boats work: the model, the numbers, what each boat does |
-| `rules/` | The sea and the boats as data (`sea.json`, `boats.json`) |
+| `docs/README.md` | The map of the docs: a line a file or folder |
+| `docs/design/IDEAS.md` | The game: the water, boats, risk, charting, multiplayer |
+| `docs/work/ROADMAP.md` | Where it is going, in milestones, and the questions still open |
+| GitHub's issues | Every task, its state and its write-up (`node tools/work/backlog.mjs next`); `docs/work/how-we-work.md` how a task is worked |
+| `docs/work/HANDOFF.md` | Where the work stands now |
+| `docs/design/PROTOTYPES.md` | What to prototype, in what order, and what each one answers |
+| `docs/design/paper/` | Rules for the three paper prototypes, ready to play |
+| `docs/design/research_notes/sea-core/` | The first sea and boats model, with its rules as data (`rules/sea.json`, `boats.json`) |
 | `core/` | The engine-free C# core (`Sea`), its tests and a scenario runner |
-| `docs/DECISIONS.md` | Decisions (ADRs in `docs/adr/`) |
-| `docs/GLOSSARY.md` | The words we use |
+| `docs/design/DECISIONS.md` | Decisions (ADRs in `docs/design/adr/`) |
+| `docs/design/GLOSSARY.md` | The words we use |
 | `unity/CLAUDE.md` | The Unity project's map: where things are, and the topic files in `unity/docs/` |

@@ -1,7 +1,7 @@
 # The islands and the village
 
-Islands: D13, `docs/adr/0013-islands-come-from-the-seed-far-apart.md`. The
-village: D6, `docs/adr/0006-the-village-works-while-you-sail.md`.
+Islands: D13, `docs/design/adr/0013-islands-come-from-the-seed-far-apart.md`. The
+village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
 
 ## The islands (`Scripts/Sea/`)
 

@@ -18,7 +18,7 @@
     creaking.
   - **Mend** with a spare part: a spar let go on a broken mast's step is a new
     mast; another beam strengthens a lashing.
-- **What the first slice shows** (`docs/playtests/2026-11-14-U1-probe.md`):
+- **What the first slice shows** (`docs/play/2026-11-14-U1-probe.md`):
   two lashed canoes heel 3° where one heels 11°, and sail faster. One beam
   holds in a strong wind (strain 66%) and snaps in a reefed gale, leaving a
   lone canoe heeling 27° and shipping water; two beams hold (70%). A full sail

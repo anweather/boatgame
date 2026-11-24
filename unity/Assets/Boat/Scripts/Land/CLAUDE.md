@@ -7,7 +7,7 @@ carries; `LandCrew.Mine` is `Crews.Here`. `Sailor` is one; no land file names `S
 ## The start: wrecked, the starting wind, the gust, washing up
 
 Code in `Assets/Boat/Scripts/Land/` (`Castaway`, `WashUp`) and `Sky`. The
-decision: D16, `docs/adr/0016-the-game-begins-wrecked-and-finding-the-way-is-learned-in-steps.md`.
+decision: D16, `docs/design/adr/0016-the-game-begins-wrecked-and-finding-the-way-is-learned-in-steps.md`.
 Glossary: the start, starting island, starting wind, first trip's gust, new
 mast, skip point, wash up, lost.
 

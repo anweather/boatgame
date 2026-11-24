@@ -37,7 +37,7 @@
 - **Amended (2026-11-20, B131): sitting together hurries a passage.** Not a
   key either: when every player is aboard and sitting, the whole game eases
   up to 4 times as fast; standing, leaving or anything the crew must act on
-  drops it back (`docs/GLOSSARY.md`, "Hurrying"). The hands still steer and
+  drops it back (`docs/design/GLOSSARY.md`, "Hurrying"). The hands still steer and
   trim while it is fast.
 - **Amended (2026-11-20, B176): the hurry is seen and heard, not written.**
   While the game runs faster the wake and the wind lines stretch (2.5 times as
@@ -50,4 +50,4 @@
   stick) move the left hand over the sand and the look (the mouse, the right stick) the right, as the
   tiller makes the stick steer; the triggers (the mouse buttons) close each hand on a handful and open it to
   pour. Standing up gives the sticks back. The actions stay move, look, jump, rest and two hands
-  (`docs/GLOSSARY.md`, "Down at the sand").
+  (`docs/design/GLOSSARY.md`, "Down at the sand").

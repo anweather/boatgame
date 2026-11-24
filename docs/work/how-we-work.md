@@ -2,7 +2,7 @@
 
 For an agent (or a person) taking tasks from the backlog (GitHub's issues, one a task; `node tools/work/backlog.mjs next`) with nobody
 to ask. Read this, then `CLAUDE.md`, `unity/CLAUDE.md` and
-`docs/HANDOFF.md`, then the task's write-up (its issue's body: `node tools/work/backlog.mjs show <id>`) and the topic files in
+`docs/work/HANDOFF.md`, then the task's write-up (its issue's body: `node tools/work/backlog.mjs show <id>`) and the topic files in
 `unity/docs/` it touches.
 
 ## Who does what (the user, 2026-11-16)
@@ -136,7 +136,7 @@ came in.
 
 ## Rules from the audit (the user, 2026-11-22)
 
-The audit (`docs/studies/audit-2026-11-22/report.md`) found that nothing looked at the built game's picture, and
+The audit (`docs/design/studies/audit-2026-11-22/report.md`) found that nothing looked at the built game's picture, and
 that faults were closed without having been seen. From now:
 
 1. **Seen wrong first.** A playtest fault is shown, in a build, before its fix is done: the picture, the film or
@@ -195,7 +195,7 @@ task's issue names the commit that last held its write-up, its log and its pictu
   files under `docs/work/new-tasks/<id>.md` on its branch, with a first line giving the `add` command's flags; the curator
   runs `add` for each and deletes the file in the merge.
 - **Without a network** a builder reads the copy (`--offline`) and writes nothing to the backlog until it has one again:
-  its report waits in a file under `unity/Builds/reports/`, and `report` and `set` are run once it can.
+  its report waits in a file under `unity/Builds/docs/design/reports/`, and `report` and `set` are run once it can.
 
 ## Before you start
 
@@ -228,7 +228,7 @@ close it with the proof (the picture or the number) rather than building a fix.
 
 ## The order
 
-Take the `Ready` rows in the order `docs/ROADMAP.md` gives ("the first
+Take the `Ready` rows in the order `docs/work/ROADMAP.md` gives ("the first
 batch": M1, then M2). A task that needs another (the tracker's "Needs") waits
 until that one is `Done`; if that one is `Blocked`, skip both. Skip `Decide`, `Blocked` and `Later` rows: do not answer the user's
 questions for them. A spec "written to the recommended answer" is for after
@@ -246,8 +246,8 @@ the user has said yes.
    the log. Commit your machine's new kept file of the scripted run if you ran it (`tools/check/tour.txt` on the
    PC, `tools/check/tour.mac.txt` on the Mac).
 6. Update the docs the change touches: the topic file in `unity/docs/` (where
-   things are, how to check them; `unity/CLAUDE.md` is only the map), `docs/GLOSSARY.md` for a new word, the ADR's "As
-   built" if a decision's state changed, `docs/HANDOFF.md`'s "What is built".
+   things are, how to check them; `unity/CLAUDE.md` is only the map), `docs/design/GLOSSARY.md` for a new word, the ADR's "As
+   built" if a decision's state changed, `docs/work/HANDOFF.md`'s "What is built".
 7. Commit on the task's branch, in the repository's style (a sentence saying
    what the game now does), with the trailers the session gives.
 8. **If every check passed:** merge into `u1-sailing-test` (fast-forward),
@@ -365,7 +365,7 @@ measure again before believing it) or an error of ours in a log is a task. Send 
 ## The report (in place of the log, T72)
 
 A comment on the task's issue, one a task (a batch's builder writes one on each task's issue, and may name the batch),
-written to a file under `unity/Builds/reports/` (ignored) and put there by `node tools/work/backlog.mjs report <id> <file>`:
+written to a file under `unity/Builds/docs/design/reports/` (ignored) and put there by `node tools/work/backlog.mjs report <id> <file>`:
 
 ```
 ## B07 The storm looks like a storm (2026-11-16, Done)

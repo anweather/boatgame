@@ -30,7 +30,7 @@ test('a long name is cut in the title only', () => {
 
 test('a task with no write-up reads back with none, and one in an ADR names it', () => {
   assert.equal(writeupOf(bodyOf({ ...row, spec: null }, {})), '');
-  assert.match(bodyOf({ ...row, spec: 'docs/adr/0037-islands-are-alive.md' }, {}), /docs\/adr\/0037/);
+  assert.match(bodyOf({ ...row, spec: 'docs/design/adr/0037-islands-are-alive.md' }, {}), /docs\/design\/adr\/0037/);
 });
 
 test("the write-up's Done when is counted inside the write-up only", () => {

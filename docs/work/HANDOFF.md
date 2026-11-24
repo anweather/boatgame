@@ -1,0 +1,116 @@
+# Handoff
+
+Where the work stands, 2026-11-24 (cut to today by T77; what it held before is in git's history, in the tasks' issues
+and in the ADRs). The work branch is `u1-sailing-test`, pushed. **Alpha 0.0.11 is released** (2026-11-24,
+`v0.0.11-alpha` on 9c67f93a; `main` is there too). A release is the curator's with the user: set the version in
+`WindowsBuild.cs` and the notes in `tools/make/release.mjs`, build, run the slow set on that build, then
+`node tools/make/release.mjs alpha` from a clean, pushed tree.
+
+## Read first
+
+1. `CLAUDE.md` (the rules) and `unity/CLAUDE.md` (the map of the Unity project; the detail in `unity/docs/`).
+2. `docs/README.md`, the map of the docs.
+3. `docs/work/how-we-work.md`: who does what, the machines, how a task is taken, built, proved and merged, the checks
+   in layers, the backlog as GitHub's issues.
+4. `node tools/work/backlog.mjs next` and `node tools/work/backlog.mjs tree` (the open tasks by theme, epic and feature).
+5. `.claude/skills/next-task/SKILL.md` (the curator's loop) and `.claude/skills/batch-merge/SKILL.md` (a batch).
+6. `docs/work/RULINGS.md`, then the last closed tasks' issues (their reports are their comments), and
+   `docs/work/ROADMAP.md` for the milestones.
+
+## The game today
+
+A co-op game of boats, the sea and finding your way, in Unity 6 (URP). You begin shipwrecked on a small island, build a
+raft by hand and sail about six minutes to a village's smoke; from there a canoe is built from the forest island's timber,
+and a three-masted ship (D21) can be tried from the Debug page. The world comes from a seed and one game clock, so every
+machine computes the same sea, weather and islands. Few actions (move, look, jump, two hands), no words on the screen
+outside the menu and the debug page.
+
+What a player has in 0.0.11, besides what came before: the ship as an early look (her planked wood, three levels, her
+wheel; no sea inside her; no gangway yet, so one swims to her; her rope ladders do not reach her masts), cleaner nights,
+and the island maker's generated islands behind the Debug page's switch, off by default (each wears its biome's colours,
+far ones pale toward the sky, a cheap stand-in far off that gains detail as you come closer).
+
+## Decisions that shape the work
+
+All ADRs are in `docs/design/adr/` (index `docs/design/DECISIONS.md`). The ones a builder meets most:
+
+- D2 and D23: nothing random in play but rare chance moments, seen while undecided.
+- D7: move, look, jump and two hands; what a hand holds decides what it does.
+- D20: the sea, the horizon and reflections are drawn from the world, on a globe (2,000 km for a new game), never from the
+  screen; one writer for each shader global.
+- D22: every system is a module that moves alone; `tools/work/modules-known.txt` holds the old reaches (128), and lint
+  fails a new one.
+- D24 and D27: combat is physical, by the hands and the hull; creatures and boats.
+- D25 to D37 (from the world-design session): goals made of deeds, islands from recipes and biomes, seascapes,
+  anchorages, trails to views, islands that are alive.
+
+## Where the work stands
+
+- **The backlog is GitHub's issues** since T72 (2026-11-24): 512 tasks, 356 done; every finished task's write-up, log and
+  pictures' commit are on its closed issue. `docs/work/how-we-work.md` says how a task is taken and closed.
+- **The docs are sorted** (T77): `docs/design/`, `docs/work/`, `docs/play/`, mapped by `docs/README.md`; a guard in the
+  tools' tests fails a doc path or link that is not there (`tools/work/doc-paths.mjs`), as one does for the tools'
+  paths (`tools/work/tool-paths.mjs`, T76).
+- **In hand** (`backlog.mjs next` lists them with who): chance and combat in the core (B289 to B296), each with its core
+  half on a `task/...` branch and its Unity half waiting for a Unity builder; the boat in water and weather (B307, then
+  B309 merges that stack in Unity).
+- **Waiting to merge, on branches:** `task/F11-the-sky-from-the-sky` (the night sea no brighter than its sky: night mended,
+  three views fail that passed; the user's to judge on the pictures); the world-design session's
+  `origin/claude/boat-game-gameplay-loop-kdgtlr` (the loop and navigation prototypes, the economy's tasks K22 to K26 and
+  G06, whose issues are already in the backlog; its own backlog files and `issues.mjs` changes are dropped in its merge,
+  since the backlog left the repository).
+- **The next on the PC**, by the order of the issues: the weather read where it is needed (R04), the module scenes
+  (R06), the slowest frame's bar at 16.6 ms (T75), a view taken alone the same as in the set (T65), the far haze
+  and the sky as one sum (F25), the afternoon storm's haze (F30), one fog law for near things (F08), far whitecaps only
+  where a wave is (F09), the far sea's waves from high up (F23), the ship's water seen in her lower deck (B305).
+- **The Mac is paused** by the user (moved to another project); no Mac batch until the user says.
+
+## Baselines not yet set
+
+- No golden picture is approved yet (T57, the user's): `check/golden.mjs compare` compares nothing.
+- The PC's frame-rate lines want three quiet rounds; the Mac's sea views are about a tenth under theirs (F29).
+- `tools/check/guards/horizon-known.txt` lists what is knowingly wrong at the horizon; the nightly and the 0.0.11 build
+  fail the same six guards (four horizon rules, the sea seen down the ship's hatch, arriving 50.6 ms against 50).
+- The slowest frame's limit is now 16.6 ms (the user); the city's 48 ms and the gorge island's 35 ms are over it (T75).
+
+## Machines
+
+- **The PC**: `C:\Users\Andrew\Development\boatgame` (the builder in Unity), `boatgame-2` (a second clone, light work and
+  core builds), the nightly's own clone `C:\Users\Andrew\Nightly\boatgame` (03:00, and after each batch).
+- **The Mac**: its own clone and Editor; paused.
+- **Cloud sessions**: build what the core covers without Unity, push `claude/...` branches, never merge; a Unity
+  machine merges them in a batch. A session with no `gh` writes its report in its branch's last commit
+  (`docs/work/how-we-work.md`, "The backlog is GitHub's issues").
+
+## How to work here
+
+- **The curator (Fable) does not build.** It keeps the issues, their order and write-ups, turns what builders find into
+  tasks, checks each finished task against its write-up, and tells the user in plain words. One full brief to a builder,
+  then nothing until the result; look at git and the issues instead of asking.
+- **A builder (Opus)** takes a task (`node tools/work/backlog.mjs take pc`), builds it on its own branch, proves its
+  "Done when", runs the check layers it touches, merges, sets it done and puts its report on the issue
+  (`backlog.mjs report <id> <file>`).
+- Everything in Unity goes through the `unity` command line against the open Editor: `node tools/make/compile.mjs`,
+  `node tools/check/tests.mjs --quiet`, `node tools/check/tour.mjs quick` (its last line, the run's hash, is
+  c42270d57a05 on the PC today), `node tools/make/build.mjs`, `node tools/make/net.mjs <folder> 30`,
+  `node tools/work/lint.mjs`, `node --test "tools/**/*.test.mjs"`.
+- One branch a task from `u1-sailing-test`, fast-forward merge, push. A builder using the project folder means the
+  curator commits from a spare worktree (`git worktree add <folder> origin/u1-sailing-test --detach`).
+- The player's own save folder is never read, listed, moved or deleted by a tool (T73); a proof that needs it is the
+  user's to allow.
+
+## Gotchas that cost time
+
+- The Editor grows over a long day: restart it (`node tools/make/reopen.mjs restart`) when free memory is low; with two
+  Editors on the PC restart only your own, by its pid.
+- Changing branches or rebasing under an open Editor when files under `unity/` differ leaves it stuck on a dialog:
+  close it first; a stale scene backup makes it hang on "Recovering Scene Backups" (`make/reopen.mjs` sets it aside).
+- In PowerShell an empty `""` argument is dropped: run such commands from Bash.
+- Shell heredocs mangle C# and backslashes: write files with the Write tool or a script file.
+- A serialized field's new default does nothing until the scene is rebuilt (`node tools/make/compile.mjs build`).
+- The PC and the Mac each repeat the scripted run exactly, but not each other's; its storm scenes prove less than the
+  calm ones.
+- The build-stamp test in `tools/lib/tour.test.mjs` fails about two runs in five on Windows (T70): run it again before
+  believing it.
+- A stopped builder cannot be continued by message: start a fresh one with what the last one found.
+- `Sky.mat` and `ProjectSettings.asset` show Editor drift: never commit it.

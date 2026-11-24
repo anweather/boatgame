@@ -21,7 +21,7 @@
   - **Variety, on fixed dates** (the user): planets, meteor showers, comets.
     Not built yet.
 - **Why:** night and the sky are how a crew without a chart finds its way
-  (docs/IDEAS.md, "Lost", "Night"), the birds already live by the hour
+  (docs/design/IDEAS.md, "Lost", "Night"), the birds already live by the hour
   (D14), and a sunset at sea is most of why anyone goes sailing.
 - **As built (2026-11-15, a first pass):**
   - **The clock** (`Sky`): `dayByClock` (on in play) sets the hour from

@@ -1,0 +1,41 @@
+# The docs
+
+A line a file or folder. The tasks themselves are GitHub's issues (`node tools/work/backlog.mjs next`); the Unity
+project's own topic files are in `unity/docs/`, mapped by `unity/CLAUDE.md`; the tools' are `tools/README.md` and
+`tools/CLAUDE.md`.
+
+## `design/`: what the game is and why
+
+| Path | What it is |
+|---|---|
+| `design/IDEAS.md` | The game: the water, boats, risk, charting, multiplayer |
+| `design/GLOSSARY.md` | The words we use in code, docs and talk |
+| `design/DECISIONS.md` | The decisions' index, one line each |
+| `design/adr/` | One file a decision (ADR), numbered |
+| `design/MODULES.md` | The modular approach on one page (D22), and where it stands |
+| `design/PROTOTYPES.md` | What to prototype, in what order, and what each answers |
+| `design/paper/` | The paper prototypes' rules and their boats |
+| `design/studies/` | Studies and reviews: the audit of 2026-11-22, the modules, the gameplay loop, the storm sea, the boat in water and weather |
+| `design/reports/` | The first research reports (better water, the sky and weather) and their frame-rate tables |
+| `design/research_notes/` | The research behind those reports, and the first sea and boats model (`sea-core/`) |
+
+## `work/`: how the work is done and where it stands
+
+| Path | What it is |
+|---|---|
+| `work/how-we-work.md` | How a task is taken, built, proved and merged; the checks in layers; the backlog as issues |
+| `work/HANDOFF.md` | Where the work stands today |
+| `work/ROADMAP.md` | The milestones and the questions still open |
+| `work/RULINGS.md` | The curator's rulings and the user's answers that belong to no task |
+| `work/kickoff.md` | The first unattended run's prompt (2026-11-15), kept as it was |
+
+## `play/`: what playing found
+
+| Path | What it is |
+|---|---|
+| `play/README.md` | How a playtest is written up |
+| `play/2026-*.md` | Each playtest, by its date |
+
+## Not in git
+
+- `golden/`: the pictures the user approved for the golden views, made by `node tools/check/golden.mjs approve`.

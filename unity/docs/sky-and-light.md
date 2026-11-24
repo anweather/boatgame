@@ -2,7 +2,7 @@
 
 Code in `Assets/Boat/Scripts/Sea/` (`Sky`, `Atmosphere`, `CloudFeature`),
 shaders in `Assets/Boat/Shaders/`. The day and the night: D15,
-`docs/adr/0015-the-day-runs-by-the-clock-and-the-night-sky-is-fixed.md`.
+`docs/design/adr/0015-the-day-runs-by-the-clock-and-the-night-sky-is-fixed.md`.
 
 ## What is where
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// A batch of tasks stacked on the tip, checked once and bisected on a regression (T21; docs/backlog/README.md, "Unity tasks in a batch too"): lists the commits since a base, and runs one check at a commit (bisecting between the base and the head to the first commit where it fails). Moving between commits closes this clone's Editor first and opens it after, as the files under unity/ change (unity/CLAUDE.md, top gotchas); a check that needs it waits for it to be ready and compiles.
+// A batch of tasks stacked on the tip, checked once and bisected on a regression (T21; docs/work/how-we-work.md, "Unity tasks in a batch too"): lists the commits since a base, and runs one check at a commit (bisecting between the base and the head to the first commit where it fails). Moving between commits closes this clone's Editor first and opens it after, as the files under unity/ change (unity/CLAUDE.md, top gotchas); a check that needs it waits for it to be ready and compiles.
 import { execFileSync, spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { root, unityDir } from '../lib/machine.mjs';

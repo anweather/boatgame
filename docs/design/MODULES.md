@@ -41,4 +41,4 @@
 | A scene per module | In progress on the Mac |
 | An assembly per module | Queued, last |
 
-The decision behind this is ADR 0022 (`docs/adr/0022-*.md`); the measurements are in `docs/studies/modules-2026-11-22.md`.
+The decision behind this is ADR 0022 (`docs/design/adr/0022-*.md`); the measurements are in `docs/design/studies/modules-2026-11-22.md`.

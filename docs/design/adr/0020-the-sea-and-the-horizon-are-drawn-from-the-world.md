@@ -24,7 +24,7 @@ is fine.")
   of near or middle. Each is pictured and checked alone.
 - **Height:** the far view is right for an eye up to 500 m; above that a simpler level of detail made for height
   takes over (later).
-- **Why:** the audit of 2026-11-22 (`docs/studies/audit-2026-11-22/report.md`) found one cause under the black wave
+- **Why:** the audit of 2026-11-22 (`docs/design/studies/audit-2026-11-22/report.md`) found one cause under the black wave
   shapes, the grey band and the muddy horizon behind a near thing: a flat sea under a round sky, the gap filled by a
   copy of the screen. Seven tasks patched it and none removed it.
 - **Built by:** F01 to F10 (the far field), F11 to F14 (reflections), F15 to F22 (detail at a distance), checked by

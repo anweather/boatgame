@@ -6,7 +6,7 @@ an archipelago area that has more density of islands")
 
 - **The finding:** with D13's squares (an island in 62% of 6 km squares) a crew on deck sees a median of 17
   islands on a 2,000 km world (the new game's radius since F01), and no point of the sea has none in sight
-  (`islands horizon`, `docs/studies/core-first-plan-2026-11-23.md`).
+  (`islands horizon`, `docs/design/studies/core-first-plan-2026-11-23.md`).
 - **Decision:** the sea is cut into **seascapes** by a broad pattern from the seed (80 km, wrapping with the
   world), ranked to their shares: **open ocean** 55% of the squares, one in twenty holding a lone island;
   **scattered seas** 35%, two in five holding one; **archipelagos** 10%, each square a cluster of three to seven

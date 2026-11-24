@@ -3,7 +3,7 @@
 ## The player, the hands, the menu and the body
 
 Code in `Assets/Boat/Scripts/Play/` and `Scripts/Look/`. Two hands and few
-actions: D7, `docs/adr/0007-two-hands-few-actions.md`.
+actions: D7, `docs/design/adr/0007-two-hands-few-actions.md`.
 
 ### The player (`Sailor`)
 

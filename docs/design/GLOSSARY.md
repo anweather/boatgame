@@ -712,7 +712,7 @@ and the sailing word follows once in brackets.
 **Sea anchor** (drogue)
 : A cone of sailcloth streamed from the bow on the anchor's line in deep
   water. It hangs where the waves barely move the water, so it holds the bow
-  into the sea in a storm (`docs/studies/boat-in-water-and-weather.md`, 4).
+  into the sea in a storm (`docs/design/studies/boat-in-water-and-weather.md`, 4).
 
 **Shrine**
 : The small built place at the top of the home island where the **hill path** ends (B81): a low platform of

@@ -21,7 +21,7 @@ public class Helm : MonoBehaviour
     public Sailor sailor;
     public BoatCamera overview;
     public bool aboard = true;
-    [Tooltip("The forgiving setting: the crew trims the sail for you (docs/IDEAS.md: sailing from forgiving to realistic).")]
+    [Tooltip("The forgiving setting: the crew trims the sail for you (docs/design/IDEAS.md: sailing from forgiving to realistic).")]
     public bool autoTrim = true;
 
     public Boat Boat => boats != null && boats.Length > 0 ? boats[Mathf.Clamp(current, 0, boats.Length - 1)] : null;

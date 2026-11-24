@@ -5,26 +5,27 @@ repository's own rules, `make/` building, releasing and the nightly, `check/` th
 pictures and the lists of views, `measure/` the measurers by area, `lib/` what they share. Each says what it does in its
 first line and with `--help`. Run them from the repo's root (`node tools/<folder>/<name>.mjs`); from `unity/`,
 `node ../tools/<folder>/<name>.mjs`. Below, a tool is named by its path inside `tools/`. A tool's path named anywhere
-live that is not there fails the tools' tests (`work/tool-paths.mjs`).
+live that is not there fails the tools' tests (`work/tool-paths.mjs`), and so does a doc's path or a Markdown link to a doc
+that is not there (`work/doc-paths.mjs`, T77).
 
 ## Every tool
 
 The everyday ones, in the order a task uses them. Which to run for a change
-is the backlog's "checks, in layers" (`docs/backlog/README.md`); the times are
+is the backlog's "checks, in layers" (`docs/work/how-we-work.md`); the times are
 from there.
 
 | Tool | What it proves | Takes |
 |---|---|---|
 | `work/lint.mjs` | no comment on a new or changed line, no direct read of Unity's time (`game-clock.md`), no `TestContext.WriteLine(` in a test, nothing that touches Unity in a MonoBehaviour's or ScriptableObject's field initializer (T33: it leaves the component's other fields empty), one writing class for each shader global (T56, D20: `work/rules/globals.mjs`; `_CloudsFromPass`, `_CloudStepScale` and `_FlashColor`, two writers each, warn until their task), the far field's rules (F02, F05, F06, D20: `work/rules/far.mjs`: `unity_FogColor` read only in `Air.hlsl`, the world's drop written once, no screen read in far or sky shaders, the sea's own listed by function; T62: the screen reads in a shader both near and far, which run on far pixels too, at most `MostFarPixelReads`, 0 since F07: the sea's screen reads are only in its near water's include, `SeaNear.hlsl`, and a screen read anywhere else in the sea's files fails), no new reach across the module map (R01, D22: `work/rules/modules.mjs`; the old ones in `work/modules-known.txt`, the curator's, their count printed); ends "no errors" | seconds |
 | `work/layers.mjs [base]` | which layers (near, middle, far, sky, shared; `tools/work/layers.txt`, T56, D20) the branch's changes touch since base, and the checks each needs; a file under `unity/Assets/Boat/` in no row fails it; `--all` every script and shader with its layer, `--tasks 10` the last ten task commits | seconds |
-| `work/modules.mjs [base]` | the module map (R01, D22; `tools/work/modules.txt`): module by module what each uses and what uses it, the cycles, the twenty worst reaches by count and by cost (commits touching both ends, from git), the module pairs by cost, the functions most tasks edit, the values with several writers, and what the method does not see; with a base, the modules (and layers) the branch touches; `--reaches <from> [to]` every reach out of a module, `--known` the list `work/modules-known.txt` holds (the curator's). The write-up of 2026-11-22: `docs/studies/modules-2026-11-22.md` | seconds |
+| `work/modules.mjs [base]` | the module map (R01, D22; `tools/work/modules.txt`): module by module what each uses and what uses it, the cycles, the twenty worst reaches by count and by cost (commits touching both ends, from git), the module pairs by cost, the functions most tasks edit, the values with several writers, and what the method does not see; with a base, the modules (and layers) the branch touches; `--reaches <from> [to]` every reach out of a module, `--known` the list `work/modules-known.txt` holds (the curator's). The write-up of 2026-11-22: `docs/design/studies/modules-2026-11-22.md` | seconds |
 | `make/compile.mjs [build]` | the Editor takes in changed files and compiles: C# errors, then "compiled"; `build` also rebuilds the scene | 1 to 2 min with the tests |
 | `check/tests.mjs [--quiet] [--all] [--only A,B]` | the EditMode tests (`tools/check/tests.cs`) only Unity can run (below, T21): a line a test, then "all passed"; exits 1 on a failure | under a minute on the PC; `--all` about 13 min |
 | `dotnet test core` | the weather's and the sea's numbers without Unity (below); the long ones with `--settings core/Tests/long.runsettings` | about 4 min on the Mac (T39); the long ones about 28 min there |
 | `node --test "tools/**/*.test.mjs"` | the tools' own tests; no Unity | seconds |
 | `check/sailing.mjs [trip] [calm] [swell] [way]` | sailing without Unity: the first crossing, a calm's coasting, the swell's feel and way, beside the Unity run's (below, "Without Unity"); `cross` the forest island's crossings, each home leg setting off when its out leg ends, the sea blended between 10 s knots as play blends it (B155, about 25 min on the Mac); `course` the ship with the wheel held at its balance, her heading's drift under each set of sails and lying in a swell, and her turn hard over (B269, B270, about 10 min on 16 cores); `oars` the ship rowed (B273, about 2 min); `weather` the ship in heavy weather (B277, about 8 min); `limit` the ship's speed limit (B278, about 2 min); `lean` the ship's lean and her ports (B280, about 3 min), `weather today` the ship as before B280; one leg alone: `dotnet core/Sailing/bin/Release/net8.0/sailing.dll leg <seed> <out\|home> <sailed\|paddled\|raft> [<world s>]` | about 1.5 min on 4 cores |
 | `dotnet run --project core/Islands -c Release -- census\|horizon\|dials\|gorge\|views\|spectacle\|ground\|loop\|nature\|sheet\|world\|atlas\|cities\|closeup\|lineup\|biome\|mouth\|asks\|faults [seed] [out.png] [count] [world]` | the island maker and the goals without Unity (D26, D25): `census` how many islands the world holds and could, `sheet` islands drawn from above into a PNG (one of each biome, or with `world` the squares nearest home), `world` the whole map a dot an island with the great sites, the five cities and their sea lanes, `cities` the five city islands, `mouth` a cave mouth's cut and collar on a 2 m grid, `closeup` great sites with their streets, ramps, terraces and fields close up, `lineup` islands of every size at one scale, `biome <id>` ten islands of one biome, `dials` the horizon under lower islands, haze and sparser seas at 2,000, 1,000 and 600 km; `gorge` three gorges from above and in section, with the lines of sight from the bridge (D35); `views [seed] [out.png]` nine islands' sights, lookouts and lines of sight from above, and `views <seed> counts <n>` the rules' numbers over n islands (D36); `spectacle [seed] [folder]` mock-ups of views from their lookouts (`Spectacle.cs`: rays marched over the ground, the forest's canopy, the sea and the sky at the sight's hour, the sight sketched in), which the chart also draws for every gorge and about one island in sixteen (ringed white); `nature [seed] [folder]` every biome's plants, stone and animals for the field guide (`tools/nature/out/nature.json`, not in git; serve `tools/nature/` with it beside the page; D37); `loop [seed] [folder]` the world for the loop prototype (`tools/loop/out/loop.json`, not in git: every island with its goods, sites, views, anchorage and coast; P6, about 50 s); `ground [seed] exact|tiles|error [passes]` a city island's ground read on the ground mesh's grid exactly or from `MadeGround`'s tiles, and how far the tiles are from exact between the grid's points (time the first two with `time`); `horizon` how many islands a crew sees from the deck, the crow's nest and a hilltop, today's squares against the seascapes, on 2,000 and 600 km worlds (D33); `atlas [seed] [folder] [squares]` the whole world (the seascapes, or today's squares) for the HTML chart in `tools/atlas/` (D32; into `tools/atlas/out/`, not in git; serve the folder and open `index.html`, about 50 s), `asks` home's board for some days, `faults` why recipes fail the landing check | about 30 s each |
-| `node tools/loop/bot.mjs [--hours 60] [--crews 8]` | the loop prototype's pacing (P6, E1; `docs/PROTOTYPES.md`): crews played by the computer on `tools/loop/rules.js` over the island maker's world, coins an hour by ask kind, hours of play to the canoe and the ship, where the time goes; `tools/loop/index.html` plays the same rules by hand (serve the folder with `out/loop.json`) | seconds |
+| `node tools/loop/bot.mjs [--hours 60] [--crews 8]` | the loop prototype's pacing (P6, E1; `docs/design/PROTOTYPES.md`): crews played by the computer on `tools/loop/rules.js` over the island maker's world, coins an hour by ask kind, hours of play to the canoe and the ship, where the time goes; `tools/loop/index.html` plays the same rules by hand (serve the folder with `out/loop.json`) | seconds |
 | `python tools/measure/boats/ship-plan.py [out.png]` | the ship's plan drawn from `ShipPlan`'s numbers: side, top, midships and each level (B260; into `unity/Builds/pictures/B260/ship-plan.png` by default) | seconds |
 | `python tools/measure/boats/ship-plan.py parts [out.png]` | the ship drawn from her parts (`ShipParts`, `sailing.dll parts`): from starboard, the starboard bow and the starboard quarter, in the kit's colours (B268; into `unity/Builds/pictures/B268/ship-parts.png` by default) | seconds |
 | `measure/sea/crossing-sea.mjs [--leg 2700]` | the crossing's wind and waves in play and in the core side by side (T28; below) | about 2 min |
@@ -78,7 +79,7 @@ The rest, each in its area's file:
   "Recovering Scene Backups" (a stale scene backup set aside, T26; `../unity/docs/editor-driving.md`).
   `work/stack.mjs --unity` sets the backup aside the same way.
 - `work/backlog.mjs`: the backlog, kept as GitHub's issues (T72): `next`, `take`, `show`, `set`, `report`, `add`, `need`,
-  `tree`, `check`, `fetch` (`docs/backlog/README.md`, "The backlog is GitHub's issues"); `lib/tasks.mjs` reads and writes a
+  `tree`, `check`, `fetch` (`docs/work/how-we-work.md`, "The backlog is GitHub's issues"); `lib/tasks.mjs` reads and writes a
   task's issue and keeps the copy in `.cache/backlog.json` (not in git). `work/issues.mjs`: the board, the ideas inbox and
   the tree's check.
 - `work/lint-install.mjs`: once a clone, has git refuse a commit that breaks the
@@ -290,7 +291,7 @@ shows what changed.
 - e.g. `node tools/measure/bench.mjs 2560 1440 "" -bench-views fair-sea,island -bench-seconds 20`;
   run that from Bash, as PowerShell drops the `""`.
 - A run is judged as the median of three no more than 7% below the tip's (the
-  PC's own noise is 4 to 7%; `docs/backlog/README.md`). `--rounds 3` (T62) runs the game three times
+  PC's own noise is 4 to 7%; `docs/work/how-we-work.md`). `--rounds 3` (T62) runs the game three times
   (`out-1.csv` to `out-3.csv`, logs `bench-1.log` ...) and holds each view's median of the three to its kept line:
   the way a batch measures (`node tools/measure/bench.mjs 2560 1440 unity/Builds/<batch>/bench.csv --rounds 3`).
 - **The kept lines (T55):** `tools/measure/bench-lines.txt` (the Mac's `measure/bench-lines.mac.txt`) holds a line a view, the median
@@ -364,7 +365,7 @@ their tests. `FrameMeter.Record` turns its pictures the right way up itself wher
 | `arrive` | T36 | `measure/bench.mjs`'s arrivals at the three islands at 1920x1080: the slowest frame (50 ms) |
 | `errors` | | exceptions of ours in the build's log, started as a player starts it and aboard, and in the Editor's console over the guards before it (none) |
 
-- **The rule (`docs/backlog/README.md`):** a playtest problem is done only with its guard in the set, failing
+- **The rule (`docs/work/how-we-work.md`):** a playtest problem is done only with its guard in the set, failing
   before the fix and passing after. A guard written before its fix fails until the fix lands; its limit is the
   spec's (B245's 5%, B242's twice as far), or, where the spec gives none, set from the first failing number and
   looked at again once the fix lands (the old `horizon` guard's 1.0; T54's `horizon-near` replaced it).
@@ -503,7 +504,7 @@ ends with a count a class and the number of classes.
   class and every long test; `--only A,B` the classes named, long ones too. Each class is its own `script eval`, given
   10 quiet minutes: past them the class is called hung, with how to kill the Editor by its pid. The run warns when
   the Editor has been up over 3 hours (it slows over hours of driving): restart it first. Times on the PC (2026-11-20, a fresh Editor): before T21 one call ran all 66 classes and every long test in 12.2 min; now the default runs 23 of 67 classes in 0.6 min, `--all` all 67 in 12.6.
-- **A batch** (`docs/backlog/README.md`, "Unity tasks in a batch too"): `node tools/work/stack.mjs list <base>` lists the
+- **A batch** (`docs/work/how-we-work.md`, "Unity tasks in a batch too"): `node tools/work/stack.mjs list <base>` lists the
   stacked commits; `node tools/work/stack.mjs bisect <base> [--unity] -- <check>` runs the check at the head, and on a
   failure halves back to the first commit where it fails (`--unity` closes and opens this clone's Editor around each
   checkout and compiles). `tools/lib/stack.mjs`, `stack.test.mjs`.
@@ -591,7 +592,7 @@ added to the core must not touch the engine; one that does breaks
   swell held at the scripted run's start. `QuickRunTests` (long) hold it within 15% of the Unity run's.
   Measured again in Unity on 2026-11-21 (T20, `measure/sea/swell.mjs` and `measure/sea/glass.mjs` on the Mac; `unityKept`): the swell held
   within 20% of the core's at every heading but the roll on the quarter (+32%), astern (+24%) and the pitch abeam
-  (+40%, the smallest number); the calm and the way before the wind apart for the reasons `docs/backlog/README.md`'s
+  (+40%, the smallest number); the calm and the way before the wind apart for the reasons `docs/work/how-we-work.md`'s
   check layers name, and the table marks those lines "named (T20)". `QuickRunTests` still hold the core to its own
   T16 agreement (the way 1.09 and 1.01, the calm's second 10 s 0.61).
   It does not replace the Unity scripted run: it comes before it.
@@ -608,4 +609,4 @@ added to the core must not touch the engine; one that does breaks
 - After changing the weather or the sea, `node tools/measure/weather/weather.mjs kept` (out of
   Play mode) writes the Editor's answers again; commit them with the change.
 - A change there is still compiled and tested in the Editor before a merge
-  (`docs/backlog/README.md`, "Without Unity").
+  (`docs/work/how-we-work.md`, "Without Unity").

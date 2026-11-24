@@ -1,7 +1,7 @@
 # Living things: birds, fish and the reef
 
 Code in `Assets/Boat/Scripts/Life/`, shapes in `Scripts/Look/`. The decision:
-D14, `docs/adr/0014-life-does-what-it-needs.md`. What each thing does comes
+D14, `docs/design/adr/0014-life-does-what-it-needs.md`. What each thing does comes
 from its needs and is fixed by the seed, the hour and the clock.
 
 ## Birds

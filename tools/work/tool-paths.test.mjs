@@ -16,8 +16,8 @@ test('a spoiled path fails, and a glob, a placeholder and a made folder do not',
 
 test('the history keeps the paths of its day', () => {
   const read = () => 'tools/old.mjs';
-  assert.deepEqual(missing({ files: ['docs/backlog/LOG.md', 'docs/studies/a.md', 'docs/backlog/B01-a.md'], read, exists: () => false }), []);
-  assert.equal(missing({ files: ['docs/backlog/README.md'], read, exists: () => false }).length, 1);
+  assert.deepEqual(missing({ files: ['docs/backlog/LOG.md', 'docs/design/studies/a.md', 'docs/backlog/B01-a.md'], read, exists: () => false }), []);
+  assert.equal(missing({ files: ['docs/work/how-we-work.md'], read, exists: () => false }).length, 1);
 });
 
 test('a path is read to its end, without the sentence after it', () => {

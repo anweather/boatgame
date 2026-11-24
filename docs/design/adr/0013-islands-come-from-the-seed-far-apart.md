@@ -28,7 +28,7 @@
   just see them in the distance", and the first test island's reef was a
   perfect circle that showed through the water. An exploring game needs the
   sea between islands to be a real crossing (D8: the song leads to the
-  island; docs/IDEAS.md, "Read the sea").
+  island; docs/design/IDEAS.md, "Read the sea").
 - **Built as the view comes near, never stopping the game:** an island's
   ground, palms and collider are worked out on other threads and handed to
   the scene when ready; it is dropped when the view has gone. Far off it is
@@ -95,7 +95,7 @@
 - **Not yet:** mending a holed hull (the test's Backspace puts a boat back
   whole); surf that throws a boat onto the reef; the other warning signs of an
   island a crew can't see (floating weed, the green of a lagoon on a
-  cloud's base, the song: docs/IDEAS.md); bushes, rocks
+  cloud's base, the song: docs/design/IDEAS.md); bushes, rocks
   and paths on land; surf on the beaches; palms that sway and can be walked
   into; a village; islands in groups; the cost on the GPU and in a build.
   The squares make islands evenly scattered: real seas have chains and

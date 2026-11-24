@@ -2,8 +2,8 @@
 
 Code in `Assets/Boat/Scripts/Sea/`, shaders in `Assets/Boat/Shaders/`. The
 decisions: the sea as one function on a shared clock (D3,
-`docs/adr/0003-the-sea-runs-on-a-shared-clock.md`) and a wave set that
-remembers the wind (D12, `docs/adr/0012-the-sea-is-a-wave-bank-that-remembers-the-wind.md`).
+`docs/design/adr/0003-the-sea-runs-on-a-shared-clock.md`) and a wave set that
+remembers the wind (D12, `docs/design/adr/0012-the-sea-is-a-wave-bank-that-remembers-the-wind.md`).
 
 ## The waves
 

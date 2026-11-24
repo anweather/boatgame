@@ -1,7 +1,7 @@
 # The tools
 
 Sorted by what a tool is for (T76). How each is used, and which to run for a change: `CLAUDE.md` here and the
-backlog's "checks, in layers" (`docs/backlog/README.md`). Run them from the repository's root: `node tools/<folder>/<name>.mjs`.
+backlog's "checks, in layers" (`docs/work/how-we-work.md`). Run them from the repository's root: `node tools/<folder>/<name>.mjs`.
 
 | Folder | What is in it |
 |---|---|

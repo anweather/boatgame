@@ -48,8 +48,8 @@
   and storms. One sky made thicker or thinner can't do that: a stratocumulus
   deck, a warm front's veil and a thunderstorm are different weather, and
   what makes them worth having in this game is that each one means something
-  about the next hours (docs/IDEAS.md, "Read the sea";
-  `reports/Realistic sky and weather.md`).
+  about the next hours (docs/design/IDEAS.md, "Read the sea";
+  `docs/design/reports/Realistic sky and weather.md`).
 - **Quick, not hyper-real** (the user): weather rolls in about **ten
   minutes** of play after its first warning sign, a front's cirrus or a cell's first
   towers. Sizes and speeds are the game's, not the Earth's (real systems are

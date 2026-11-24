@@ -2,7 +2,7 @@
 
 The gameplay loop's rules, plain C# built in the core (`core/World/World.csproj` takes every file here) and
 tested there (`core/Tests/GoalsTests.cs`). It uses only the `world` module (`Seeded`); nothing in the game uses it
-yet. The study behind it: `docs/studies/gameplay-loop-2026-11-23.md`.
+yet. The study behind it: `docs/design/studies/gameplay-loop-2026-11-23.md`.
 
 ## Its face
 

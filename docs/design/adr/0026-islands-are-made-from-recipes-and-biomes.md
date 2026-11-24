@@ -18,7 +18,7 @@ had some initial theme rules, but I'd like to throw those out.")
     cliffs and reef away.
   - This replaces **D13's four kinds** (high island, atoll, cay, islet, with their fixed shares) and the **themes**
     (each people a tint of the building kit, the glossary's "Building kit") as the rule for what an island is. D13's
-    squares, the world's size and its wrap stay until a layout is chosen (`docs/studies/gameplay-loop-2026-11-23.md`
+    squares, the world's size and its wrap stay until a layout is chosen (`docs/design/studies/gameplay-loop-2026-11-23.md`
     §8: archipelagos are proposed). The home island, the wreck cay and the forest island stay hand-made.
   - It is the **islandmaker** module (`Scripts/IslandMaker/`), using only the world module; `core/Islands` draws
     its islands into PNG sheets so they're judged without Unity.

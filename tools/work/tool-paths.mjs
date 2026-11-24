@@ -7,7 +7,7 @@ import { root } from '../lib/machine.mjs';
 export const made = ['tools/atlas/out', 'tools/loop/out', 'tools/nature/out', 'tools/sealook/data.js', 'tools/sealook/refs'];
 export const elsewhere = ['tools/workers/', 'tools/probe.sh'];
 export const gone = ['tools/tour.sh', 'tools/cost.sh', 'tools/sky.sh', 'tools/lint.mjs'];
-const history = /^(docs\/backlog\/[A-Z]+[0-9]+-[^/]*\.md$|docs\/backlog\/LOG\.md|docs\/backlog\/tasks\.json|docs\/BACKLOG\.md|docs\/studies\/|docs\/playtests\/|reports\/|research_notes\/|docs\/backlog\/pictures\/|docs\/backlog\/issues\.json)/;
+const history = /^(docs\/backlog\/[A-Z]+[0-9]+-[^/]*\.md$|docs\/backlog\/LOG\.md|docs\/backlog\/tasks\.json|docs\/BACKLOG\.md|docs\/design\/studies\/|docs\/play\/|docs\/design\/reports\/|docs\/design\/research_notes\/|docs\/work\/kickoff\.md|docs\/backlog\/pictures\/|docs\/backlog\/issues\.json)/;
 const readable = /\.(mjs|js|cs|md|txt|py|sh|json|html|compute|hlsl|shader|ps1|csproj|runsettings)$|(^|\/)\.gitignore$/i;
 const named = /(?<![A-Za-z0-9_.-])tools\/[A-Za-z0-9_./-]*/g;
 

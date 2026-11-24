@@ -18,7 +18,7 @@
     (D11) can now hit in seconds: the chop comes up at once, the big waves
     follow, and the old sea lingers after the wind has gone round. That
     lingering sea crossing the new one is a **crossing sea**, the warning sign of a
-    rogue wave (docs/IDEAS.md).
+    rogue wave (docs/design/IDEAS.md).
   - Patterns. Eight waves within 40 degrees of the wind repeat to the eye.
     The set's waves are nudged off any even grid of lengths and ways, and
     48 are drawn.
@@ -168,7 +168,7 @@
     keyed by its place in the list, so two players could count different
     flashes for the same cell; under the surface the sea isn't drawn.
 - **As built (realistic small waves and light, `SmallWaves`, `Sea.shader`,
-  2026-11-15; the research is `reports/Better water and 60 fps.md`):** the
+  2026-11-15; the research is `docs/design/reports/Better water and 60 fps.md`):** the
   user wants "more realistic water to set it apart", as the clouds are.
   - **The small waves are an FFT** (`SmallWaves`, `SmallWaves.compute`): every
     wave from 3.5 m down to 2.3 cm, as three tiling squares (37 m, 7.3 m,

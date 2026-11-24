@@ -2,7 +2,7 @@
 
 A co-op exploring and sailing game in Unity (see `README.md`). We are in the
 prototype phase (paper, and the U1 sailing test in `unity/`): before building
-something, check `docs/PROTOTYPES.md` for whether a paper prototype should
+something, check `docs/design/PROTOTYPES.md` for whether a paper prototype should
 answer the question first.
 
 - **Almost no chance** (D2, amended by D23): no dice, no shuffled decks, no
@@ -16,10 +16,10 @@ answer the question first.
   killing. Avoiding a danger stays the better answer most of the time.
 - **Few actions** (D7): move, look, jump and two hands; what a hand holds
   decides what it does. Don't add a button for a new job.
-- **Words:** use the words in `docs/GLOSSARY.md`; add one there before
+- **Words:** use the words in `docs/design/GLOSSARY.md`; add one there before
   naming a new idea.
-- **Decisions are ADRs:** `docs/DECISIONS.md` is the index, one file per
-  decision in `docs/adr/`.
+- **Decisions are ADRs:** `docs/design/DECISIONS.md` is the index, one file per
+  decision in `docs/design/adr/`.
 - **Unity infrastructure comes from `anweather/5e-compatible-game`** (D1):
   multiplayer, voice, the Velopack updater, the release tooling, the sea
   shader, the measurers (probes) and scene builders. It's a starting point,
@@ -47,13 +47,14 @@ answer the question first.
 
 ## Where to look
 
+- `docs/README.md`: the map of the docs, a line a file or folder (design, work, play).
 - `unity/CLAUDE.md`: the Unity project's map, its rules and top gotchas, and
   which topic file in `unity/docs/` has the detail for each part of the game.
-- `docs/backlog/README.md`: how a task is taken, built, proved and merged.
-- `docs/HANDOFF.md`: where the work stands, and what is built.
-- `docs/GLOSSARY.md` (and L01's issue, https://github.com/anweather/boatgame/issues/521): the words.
-- `docs/DECISIONS.md` and `docs/adr/`: why things are as they are.
+- `docs/work/how-we-work.md`: how a task is taken, built, proved and merged.
+- `docs/work/HANDOFF.md`: where the work stands, and what is built.
+- `docs/design/GLOSSARY.md` (and L01's issue, https://github.com/anweather/boatgame/issues/521): the words.
+- `docs/design/DECISIONS.md` and `docs/design/adr/`: why things are as they are.
 - GitHub's issues: the tasks by theme, epic and feature (`node tools/work/backlog.mjs tree`), and the ideas
-  waiting to be groomed (`node tools/work/issues.mjs ideas`; `docs/backlog/README.md` says how).
+  waiting to be groomed (`node tools/work/issues.mjs ideas`; `docs/work/how-we-work.md` says how).
 - `docs/work/RULINGS.md`: the curator's rulings and the user's answers that belong to no task.
-- `docs/MODULES.md`: the modular approach on one page (D22), and where it stands.
+- `docs/design/MODULES.md`: the modular approach on one page (D22), and where it stands.

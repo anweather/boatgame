@@ -17,7 +17,7 @@ on trails; discovery in the jungle, sights often seen first from far off; views 
   - Looking from a vantage charts what it sees (the look action, D7); a sight seen goes in the journal.
 - **Why:** a walk is worth taking for what it opens onto, and a view that shows the next thing is the loop of
   exploring in one look.
-- **The catalogue:** `docs/studies/gameplay-loop-2026-11-23.md`, section 16, about four sights a biome.
+- **The catalogue:** `docs/design/studies/gameplay-loop-2026-11-23.md`, section 16, about four sights a biome.
 - **Reopen if:** the share of trails feels wrong in play; vantages crowd one another; tells give too much away.
 - **Found in building V1:** the forest must hide things or nothing is found in the jungle (a biome's canopy in every
   line of sight but on cliffs); a lagoon or a lake is seen only from above it; "out of reach" is "no way goes to it",

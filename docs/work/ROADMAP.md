@@ -3,7 +3,7 @@
 Where the game is going, in the order that gets two friends playing something
 whole soonest. The tracker of single tasks is GitHub's issues, one a task
 with its write-up (`node tools/work/backlog.mjs next`, T72). Where the work stands day to day is
-`docs/HANDOFF.md`.
+`docs/work/HANDOFF.md`.
 
 ## Where we are: Alpha 0.0.5
 
@@ -24,7 +24,7 @@ Three days in. What exists is **the beginning and the sea**:
   a ten-minute scripted run that prints numbers, F10 playtest notes.
 
 What does not exist: **anything to do after arriving.** The loop in
-`docs/IDEAS.md` (home, build, cross, chart, return) has its crossing and
+`docs/design/IDEAS.md` (home, build, cross, chart, return) has its crossing and
 nothing else.
 
 And almost none of it has been played by a person for more than a few
@@ -116,7 +116,7 @@ that is ready.
 
 ## What can be built without you, and what can't
 
-**Overnight, by an agent with the Editor open** (see `docs/backlog/README.md`):
+**Overnight, by an agent with the Editor open** (see `docs/work/how-we-work.md`):
 anything whose spec has a "Done when" made of numbers and scripts. The first
 batch is B01, B22, B02, B19, B27, B04, B16, B14, B15, B08, B17, B20, in
 that order, then B03, B06, B07, B05; then M2: B11, B09, B10.

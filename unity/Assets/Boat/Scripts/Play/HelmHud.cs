@@ -6,7 +6,7 @@ using UnityEngine;
 // besides the panel is a soft ring on a thing a hand can take hold of (nothing when there is nothing to take).
 // In the panel: the boat, its speed and heading, the wind and the point of sail, the sail's trim,
 // heel and leeway, the hands, the strains, what just happened, and the keys (H). The words are
-// the glossary's (docs/GLOSSARY.md).
+// the glossary's (docs/design/GLOSSARY.md).
 public class HelmHud : MonoBehaviour
 {
     public Helm helm;

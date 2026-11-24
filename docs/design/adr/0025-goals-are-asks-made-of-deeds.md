@@ -26,5 +26,5 @@ reward. Then a reason to have currency, so a shop or paying crew on a boat. And 
 - **Reopen if:** asks feel like chores rather than reasons to sail (then fewer, bigger, story-led asks); money
   swamps the village's own making (D6), i.e. buying replaces building; players hoard coins with nothing to spend
   them on.
-- **Built by:** this session's study (`docs/studies/gameplay-loop-2026-11-23.md`), `Scripts/Goals/`,
+- **Built by:** this session's study (`docs/design/studies/gameplay-loop-2026-11-23.md`), `Scripts/Goals/`,
   `core/Tests/GoalsTests.cs`. Not yet wired into the game.

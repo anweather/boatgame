@@ -1,7 +1,7 @@
 # Playing together and the voices
 
 Code in `Assets/Boat/Scripts/Net/`. Ported from the 5e game (D1,
-`docs/adr/0001-unity-infrastructure-from-the-5e-game.md`): Netcode for
+`docs/design/adr/0001-unity-infrastructure-from-the-5e-game.md`): Netcode for
 GameObjects, one player hosting.
 
 ## What is where

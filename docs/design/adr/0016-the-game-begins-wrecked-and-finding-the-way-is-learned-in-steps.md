@@ -7,7 +7,7 @@
   it and sail to the **smoke** they can see over the water: the village
   (D6), which is home from then on. (The user, 2026-11-15: "Start game
   shipwrecked on an island. You build raft and sail to the smoke as step 1.")
-  This answers the open question in `docs/IDEAS.md` (start in the village,
+  This answers the open question in `docs/design/IDEAS.md` (start in the village,
   or washed up alone): washed up.
 - **Finding the way is learned in steps** (the user: "maybe we can graduate
   up? You can find a compass later. First could be smoke you can see in the
@@ -43,7 +43,7 @@
   - A volcano as a far landmark: "maybe".
   - Whether the fire's glow should carry further by night than the smoke
     does by day.
-- **Paper first?** `docs/PROTOTYPES.md` would have this tried on paper (P2,
+- **Paper first?** `docs/design/PROTOTYPES.md` would have this tried on paper (P2,
   the crossing). It was built straight in Unity at the user's word ("Build
   it"), as U1 was.
 

@@ -31,7 +31,7 @@ That's the loop we most want to feel.
 - Each rule that got argued about.
 - What we'd change, as a list, and which change goes into the next play.
 
-Write-ups go in `docs/playtests/` (one file per session, dated).
+Write-ups go in `docs/play/` (one file per session, dated).
 
 ## U1: the sailing test
 
@@ -136,4 +136,4 @@ the goals module's twelve kinds and their pay (D25), plus a painter who pays to 
 ship are earned as D34 says. Prototype rules: the hash is the prototype's own, not `Seeded`.
 
 Run: `node tools/loop/bot.mjs --hours 60 --crews 8`; serve `tools/loop/` with `out/loop.json` beside it and open
-`index.html`; `node --test tools/loop/rules.test.mjs`. Findings: `docs/studies/gameplay-loop-2026-11-23.md`, section 17.
+`index.html`; `node --test tools/loop/rules.test.mjs`. Findings: `docs/design/studies/gameplay-loop-2026-11-23.md`, section 17.
