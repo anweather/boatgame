@@ -11848,3 +11848,40 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
   analytics in the build (Project Settings, Services) so a tool's run leaves your folder wholly alone? It changes no
   play.
 - Set `blocked` on those two lines; the code is merged and in use.
+
+## I12 Arriving at a generated island does not freeze the game (2026-11-23, the PC's first clone; merged, not done)
+- Seen wrong first, the tip's build (I11 in), `bench.mjs 1920 1080 unity/Builds/I12/before.csv -made-islands
+  -bench-views arrive-home -bench-arrive "city@-11471,18858;gorge@29635,260;islet@-5370,-6324"`: the slowest frame
+  arriving home 26,218 ms, the city 13,800, the gorge island 87,244 (and 5,531), the islet 8.7 (its islands already
+  made in home's freeze); 219 islands made on the main thread (`before.log`): asked by the far view (`Reach.Wanted`)
+  196, whirlpools 10, the clouds over land 9, the swell's bend 4.
+- What each asker needs: the far view, the clouds over land, whirlpools, the swell's bend and the birds need an
+  island's place, outline and height, which its recipe gives at once; only the raising (the ground one stands on, its
+  collider) and the far shape's final look need the made island.
+- Did: `MadeIslands.Use(true)` in play: an island not yet made is given at once as its recipe's outline (`outline`
+  set on its `IslandPlan`) and queued; one worker makes the queued islands within 9 km of the eye (`IslandPlan.Focus`),
+  nearest first, works out its ground's tiles (`MadeGround.Warm`) and then hands it over (`IslandPlan.Changes`). The
+  raising leaves an outline alone and `Islands.Ready` waits for it; the far view draws the outline's shape and swaps in
+  the made one's when ready (`FarShapes`: no gap); a generated island's far shape is laid on at most 160 points a side
+  (`IslandFar.StepFor`: a 1,672 m island's was 837 by 837 at 4 m). The core's own use (`Use()`) is unchanged.
+  `MadeIslandsBackgroundTests` (long, the Editor's file built by the core too): an outline at once, the city made by
+  the worker in 9 to 10 s.
+- After, the same command: no island made on the main thread in any run (0 of 219). The slowest frames vary from run
+  to run on this shared machine: two workers, every island queued (`after.csv`): 327 / 275 / 384 / 337 ms; two
+  workers, laid at 160 points (`after2.csv`) 449 / 403 / 179 / 53; two workers within 9 km (`after3.csv`) **52.7 / 68.1
+  / 63.1** / 3,443 (the islet: a run of 280 to 510 ms frames from 20 s); one worker within 9 km, as merged
+  (`after4.csv`, a core test run beside it for part) 370 / 308 / 423 / 305. The islet alone: 1,651 and 279 ms.
+  Against the `arrive` guard's 50 ms none passes in every run; against I07's 9.3 s, 88 s, 6.1 s and 17 s every one
+  is under half a second.
+- What the long frames are not (timed in a build, `DIAG` lines, not kept): no raising, collider, later step, far
+  shape made or looked at took over 30 ms but one raising of a hand-made island (64 ms). Not found: the frames come
+  while the worker is making islands and stop when it is idle; the suspect is the garbage collector (the making
+  allocates heavily; Mono's collector stops the world) or the CPU shared with another builder's tests. The `Cost` lines
+  show none of it (their averages a frame: 1.4 to 2.5 ms of ours).
+- Switch off: the quick scripted run **c42270d57a05 to the bit**; the golden views 24 of 24 within their limits against
+  batch E's take; the Editor's tests 31 classes all passed (with `MadeIslandsBackgroundTests` and
+  `MadeIslandsAsChartedTests`); the tools' tests 187 of 187; the core's made-island tests 13 of 13 and the long one;
+  lint no errors, no new reach in the module map.
+- Layers: middle (the island maker, the raising), far (`FarShapes`, `IslandFar`: only for generated islands).
+- Not done: the film of sailing up to the gorge island from 5 km for the user; the slowest frame under 50 ms in every
+  run. Set blocked on those two; the code is merged (behind the switch, strictly better than before).
