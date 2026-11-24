@@ -11772,3 +11772,63 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
 
 ## The world-design session's islands that feel alive, the curator's merge (2026-11-23)
 - Merged `origin/claude/boat-game-gameplay-loop-kdgtlr` at aad018bd: D37 (proposed), `Nature.cs` and `Natures.cs` in the island maker, the loop and nature pages under `tools/`, K17 to K21 with their issues. Checked without Unity: no conflict, the backlog and issues checks, lint, every file in a layer row, the core builds and the island and nature tests pass (11 of 11). Not compiled in Unity: nothing in play calls it yet; the PC's builder says so if its Editor does not compile.
+
+## T73 The tools never touch the player's own saves (2026-11-23, the PC's first clone)
+- Seen wrong first: the new guard `tools/own-saves.test.mjs` on the tip names 35 lines in 11 tools that copy, move or
+  delete the player's folder (`setAside`, `putBack`, `here.saves`: `net.mjs`, `pace.mjs`, `views.mjs`, `landing.mjs`,
+  `canoe.mjs`, `haul.mjs`, `mould-shelf.mjs`, `torch.mjs`, `washup.mjs`, `guards/errors.mjs`, `weather.mjs`); the
+  `ship` view with no ship laid (`ship-from-dock` alone): the build threw `FormatException` in `ViewTaker.Yaw` and
+  never quit, killed after 213 s (`unity/Builds/T73/ship-before/game.log`).
+- Did: the game takes `-save-folder <dir>` (or `BOAT_SAVE_FOLDER`): its save, pace, notes and settings go there, the
+  settings as `settings.txt` in place of the registry (`Play/GameFolder`, the plain `Play/SaveFolder` in the core
+  with `SaveFolderTests`); the Editor keeps its own in `unity/Builds/editor-saves`. `machine.mjs`'s `startGame` and
+  `runGame` give every game a fresh folder under `unity/Builds/saves/` and refuse one inside the player's
+  (`refuseUserSaves`); `setAside`, `putBack` and `paceAside` are gone; the Editor tools that save and load empty the
+  Editor's own folder before and after (`clearEditorSaves`). A view looking at the ship in a list that lays none says
+  so and the take goes on to its end.
+- Proved: the guard passes (the tools' tests 186 of 187 with it in the batch's run; the one, `tour.test.mjs`'s B38 stamp test, passes alone, 7 of 7, and failed once the same way under load before); `machine.test.mjs`'s new test (a fresh folder given,
+  one given kept, the player's refused); the ship view: `ship-from-dock: looks at the ship, and no ship is laid in
+  this list`, the tool's exit in 17 s (`unity/Builds/T73/ship-after.txt`).
+- Layers: near (the Play files), shared (the save folder, the pace's path). The checks: the batch's (below).
+
+## I11 A generated island is seen from the deck (2026-11-23, the PC's first clone)
+- Why I07's deck pictures showed no land, measured in the Editor's Play mode with the switch on: the distant view does
+  draw the generated islands (from the gorge island's deck place, 45 far shapes drawn, each wanted island's shape made,
+  none left out by `Reach`; the islands seen in a film of 30 s from the first frame, `unity/Builds/I11/probe2/`). The
+  views hold the seed's own weather at each place: at the gorge island's the air was seen to only 3.35 km (the air's
+  Gaussian term 0.0007, against 100 km in the clear), so islands 2 to 3 km off were lost in haze; the city was a low
+  island besides.
+- The fault found: the game laid another island than the chart's at the same place. Seen wrong first:
+  `MadeIslandsAsChartedTests` (new, the Editor's) failed on the tip: the recipe seed of seed 1's square -2,3 was
+  526499450 in the Editor against the core's 526499456, so the green downs there were a medium island of 614 m reach
+  and peak 16 m in the game against the chart's large one of 1,672 m and peak 76 m. The Editor and the build (Mono)
+  work `U(3) * 1e9f` at double precision before the cast to int, .NET at single.
+- Did: the recipe's seed, and three other floats turned into ints in the island maker (`Fields`, `IslandShape`,
+  `WorldSites`' traders), cast to `float` first, so both round alike; the rule in the island maker's `CLAUDE.md`.
+  Nothing else in the distant view needed mending.
+- Proved: the test passes; the game's layout against a chart made again tonight (`core/Islands atlas 1`): 547 islands
+  in both, every one at the chart's place within 1 m. The city's reach in the game: 1,672 m, the chart's
+  (614 m before). The six islands from the deck 0.5, 1.5, 5 and 15 km off their reach in a clear sky
+  (`tools/made-island-distances.txt`, the build with `-made-islands`): `docs/backlog/pictures/I11/after-sheet.jpg`
+  (each with its horizon band enlarged four times) and `before-after.jpg` (I07's deck picture beside 1.5 km). Land is
+  drawn in 20 of the 24; not seen: the city at 15 km (its land under about 20 m, under a pixel at 16.7 km: specks),
+  the islet at 15 km (18 m, under a pixel), the mangrove island at 5 km (4 m, under a pixel) and at 15 km (under the
+  horizon from a 3 m eye: 13.3 km for a 4 m island).
+- Switch off: the quick scripted run c42270d57a05 to the bit and the golden views within their limits (the batch's).
+- Layers: middle (the island maker), shared (an Editor test). The checks: the batch's.
+- Not proved: whether the generated islands look right to the user from the deck (the sheet).
+- Found on the way: (1) the chart in `tools/atlas/out/` was made before I07 and still matches; but any float sum in
+  the island maker can differ in its last bits between the game and the core (Mono at double precision): only the
+  four casts to int were mended, the rest are within a hair. (2) The I07 views hold the seed's weather; a view of a
+  generated island for the user wants a weather given (`humidity=0.3,overcast=0.2,fog=0`, as the new file has).
+
+## The PC's batch E: T73, I11 (2026-11-23, the PC's first clone)
+- Stacked on the tip of 21:40 (f6d69594, the world-design session's `Nature.cs` and `Natures.cs` in: they compile in
+  the Editor), a commit each. Layers (`layers.mjs`): near, middle, shared.
+- The regression test, once on the lot (`unity/Builds/batchE/`): lint no errors; the tools' tests 186 of 187 (the B38
+  stamp test, passes alone); compiled; the Editor's tests 31 classes, all passed; `dotnet test core` 647 of 648
+  (`ForestTreeTests.CheapOnTheWorkerThread` 489 ms against 400, the timing test named in every batch); the quick
+  scripted run **c42270d57a05 to the bit** (its kept file not committed, rule 8); the golden views 24 of 24 within
+  their limits against batch D's take (`--golden unity/Builds/batchD/golden`; `docs/golden/` holds no approved
+  pictures in this clone); the `body` and `hands` guards pass (hands 0.044 m).
+- Build and two players: run after the merge, as T73's own proof (the brief: no two-player run before T73 is in).
