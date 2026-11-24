@@ -1,31 +1,31 @@
 #!/usr/bin/env node
-// The golden views (T43): a fixed set of views (tools/golden-views.txt: a place, an hour and a weather each, the shared clock held, seed 1) taken by the built game itself (T52, tools/views.mjs; --editor: in the open Editor's Play mode by the same code), each compared region by region (the sky, the horizon's band, the sea or ground below, the near thing) with the picture the user approved (docs/golden/<view>.jpg); a view moved past its limit fails, with the approved, the taken and where they differ side by side. approve takes a new picture as the golden one, only after the user has seen it.
+// The golden views (T43): a fixed set of views (tools/check/golden-views.txt: a place, an hour and a weather each, the shared clock held, seed 1) taken by the built game itself (T52, tools/views/views.mjs; --editor: in the open Editor's Play mode by the same code), each compared region by region (the sky, the horizon's band, the sea or ground below, the near thing) with the picture the user approved (docs/golden/<view>.jpg); a view moved past its limit fails, with the approved, the taken and where they differ side by side. approve takes a new picture as the golden one, only after the user has seen it.
 import { spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import * as editor from './lib/editor.mjs';
-import { root, here } from './lib/machine.mjs';
-import { readViews } from './lib/views.mjs';
-import { takeViews, notTaken } from './views.mjs';
+import * as editor from '../lib/editor.mjs';
+import { root, here } from '../lib/machine.mjs';
+import { readViews } from '../lib/views.mjs';
+import { takeViews, notTaken } from '../views/views.mjs';
 
-const usage = `node tools/golden.mjs take [folder] [--editor] [--only a,b] [--tamper fog|palm]
-    takes every view (default folder unity/Builds/golden/take), small JPEGs, from the build (node tools/build.mjs first;
-    T52: the game takes its own pictures, tools/views.mjs) or with --editor in the open Editor's Play mode by the same
+const usage = `node tools/check/golden.mjs take [folder] [--editor] [--only a,b] [--tamper fog|palm]
+    takes every view (default folder unity/Builds/golden/take), small JPEGs, from the build (node tools/make/build.mjs first;
+    T52: the game takes its own pictures, tools/views/views.mjs) or with --editor in the open Editor's Play mode by the same
     code; --tamper makes a deliberate change first (fog: a fog bank over every view; palm, with --editor: the palm
     nearest the dock moved 4 m), to prove the comparison finds it
-node tools/golden.mjs compare [folder] [--out <folder>] [--golden <folder>]
+node tools/check/golden.mjs compare [folder] [--out <folder>] [--golden <folder>]
     each taken view against docs/golden/: a line a view, its regions' difference, PASS or MOVED; compare.json and a
     picture of each view beside its approved one in --out (default <folder>/compare); exits 1 when any moved;
     --golden compares against another folder of views instead (two takes, to see how much a view moves by itself)
-node tools/golden.mjs sheet [folder] <out.jpg>
+node tools/check/golden.mjs sheet [folder] <out.jpg>
     a contact sheet of a folder of views, for the user to look over
-node tools/golden.mjs approve <view|all> [folder]
+node tools/check/golden.mjs approve <view|all> [folder]
     copies the taken view into docs/golden/ as the approved one: only after the user has seen and approved it`;
 
-import { limits } from './lib/limits.mjs';
+import { limits } from '../lib/limits.mjs';
 export { limits };
 export const columns = ['name', 'hour', 'place', 'yaw', 'pitch', 'fov', 'weather', 'with', 'near'];
-export const viewsFile = path.join(root, 'tools', 'golden-views.txt');
+export const viewsFile = path.join(root, 'tools', 'check', 'golden-views.txt');
 export const goldenDir = path.join(root, 'docs', 'golden');
 
 export function horizonShare(pitch, fov) {
@@ -51,7 +51,7 @@ function viewsJson(views) {
   return views.map((v) => ({ name: v.name, horizon: horizonShare(Number(v.pitch), Number(v.fov)), near: nearBox(v.near), loose: looseOf(v.weather) }));
 }
 
-const py = (args) => spawnSync(here.python, [path.join(root, 'tools', 'golden.py'), ...args], { encoding: 'utf8', maxBuffer: 1 << 26 });
+const py = (args) => spawnSync(here.python, [path.join(root, 'tools', 'check', 'golden.py'), ...args], { encoding: 'utf8', maxBuffer: 1 << 26 });
 
 export function tampered(text, tamper) {
   if (tamper !== 'fog') return text;

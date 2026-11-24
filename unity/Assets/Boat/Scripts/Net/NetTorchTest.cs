@@ -3,7 +3,7 @@ using System.Text;
 using Unity.Netcode;
 using UnityEngine;
 
-// A test of a torch with two players (B83; tools/net.mjs <folder> 120 local torch), on both copies (-net-test-torch; NetSession adds it). Once the joiner is in, the host moves the hour on to the night. The joiner takes the lit torch from the dock's post, carries it aboard the raft, lets it go over the side (out in the water), takes a spare from the rack by the fire, holds it to the fire (lit) and stands it in the ground. Then the host saves, puts that torch out and moves it, and loads. Twice a second of the shared clock each copy logs a NET TORCH line: every torch's state, place in a holder, flame and where it is.
+// A test of a torch with two players (B83; tools/make/net.mjs <folder> 120 local torch), on both copies (-net-test-torch; NetSession adds it). Once the joiner is in, the host moves the hour on to the night. The joiner takes the lit torch from the dock's post, carries it aboard the raft, lets it go over the side (out in the water), takes a spare from the rack by the fire, holds it to the fire (lit) and stands it in the ground. Then the host saves, puts that torch out and moves it, and loads. Twice a second of the shared clock each copy logs a NET TORCH line: every torch's state, place in a holder, flame and where it is.
 public class NetTorchTest : MonoBehaviour
 {
     const int DockTorch = Torches.FirstId, Spare = Torches.FirstId + Torches.OnPosts;

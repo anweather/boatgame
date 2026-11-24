@@ -2,10 +2,10 @@
 // The swell felt in the raft (H02) and the raft's way in it (B112), in Play mode in the open Editor: the raft on the open sea in the weather's own swell (SeaWaves.FarSwell), the weather held. First the sail down and the wind's waves stilled, the raft held at each heading to the swell (its turn about the vertical locked, nothing else), its roll and pitch over --seconds; then under its own sail (and with --woven the woven one) before the wind with the helm amidships, the swell put on the quarter, abeam and astern and taken away, what it made good down the wind and its heading at the end. With a folder, a picture from the raft looking along the swell's way with the swell ahead and abeam.
 import { existsSync, mkdirSync, statSync } from 'node:fs';
 import path from 'node:path';
-import * as editor from './lib/editor.mjs';
-import { take } from './lib/lock.mjs';
+import * as editor from '../../lib/editor.mjs';
+import { take } from '../../lib/lock.mjs';
 
-const usage = `node tools/swell.mjs [folder] [--seconds 40] [--wind 1] [--woven] [--no-way] [--no-feel]
+const usage = `node tools/measure/sea/swell.mjs [folder] [--seconds 40] [--wind 1] [--woven] [--no-way] [--no-feel]
   --seconds: game seconds each heading and each sail is measured over; --wind: the wind's level for the sailing part; --woven: each sailing case with the woven sail too; --no-way, --no-feel: leave out a part`;
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }

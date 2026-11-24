@@ -88,7 +88,7 @@ sailing to circle it) by 20 north to south (120 km), about 480 islands. Today th
   seasout`, `count seas`, `count village ... --home-share 1`, `home village`, `calm village`, `calm
   across60`, `fog village`, `fog across60`, `ahead seas ...`, `ahead crossing ...`, `waves 100`. The storm
   counts (`count village`, `wreck`, `crossing`, `across20/40/60`) did not change. **The Unity merge must write
-  them again from the Editor** (`node tools/weather.mjs kept`) and check `--both` agrees.
+  them again from the Editor** (`node tools/measure/weather/weather.mjs kept`) and check `--both` agrees.
 - **What moved for seed 1:** the home island, its village, dock and hill path, the starting island, the
   starting wind and the first crossing (its wind is the starting wind's until landing) are as they were. The
   storms are at the same sites and times, the home waters as calm. The calms at the village come at the same
@@ -154,13 +154,13 @@ What the Unity side must do, so a raft crosses the seam and nothing is seen or f
    island over the seam (if any) seen across it; two players across it together (one each side, then both
    over); the frame meter at the move.
 8. **After the merge, before any of that:** the fronts' wind has moved (above), so the scripted run's kept
-   numbers (`node tools/tour.mjs`), the core run against Unity (T20) and the Editor's weather answers must be
+   numbers (`node tools/check/tour.mjs`), the core run against Unity (T20) and the Editor's weather answers must be
    kept again on the Unity machine; the first crossing itself should match (the starting wind), the legs
    after it in the world's wind will not.
 
 ## Checked in play (2026-11-23, the Mac, batch 8)
 
-`TOUR_ARGS="-tour-wrap" node tools/tour.mjs <file>` (`TourRunner.Wrap`): the raft laid 200 m west of `World.East`
+`TOUR_ARGS="-tour-wrap" node tools/check/tour.mjs <file>` (`TourRunner.Wrap`): the raft laid 200 m west of `World.East`
 at the home island's z, wind level 3 blowing east by hand, sailed east by the helmsman for 240 s in a build.
 - It crossed the seam 64 s in and ended 508 m east of it: no jump. Frame to frame at the seam its ride over the sea
   moved 0.001 m, roll 0.05 and pitch 0.04 degrees, its step off its own speed 0.001 m (the worst frames anywhere on

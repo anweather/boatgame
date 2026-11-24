@@ -8,11 +8,11 @@ Found on the way, `docs/backlog/LOG.md`: B68 found the Editor's stopped view has
 
 ## Build
 
-1. Find what moved the stopped view since B58 (`tools/editview.mjs`), and put it right without cost in play.
+1. Find what moved the stopped view since B58 (`tools/views/editview.mjs`), and put it right without cost in play.
 2. Find and fix the console errors round Play mode and in builds.
 
 ## Done when
 
-- `tools/editview.mjs`: the sky and the sea's colour within B58's margins (two runs).
+- `tools/views/editview.mjs`: the sky and the sea's colour within B58's margins (two runs).
 - Entering and leaving Play mode three times and a build: no errors in the console or the build's log.
 - The check layers the change touches.

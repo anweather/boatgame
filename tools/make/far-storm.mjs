@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-// Two players far apart, one in a great storm (B145): after node tools/net.mjs <folder> 200 local far (or farswap), the NET FAR lines of both machines set side by side by the shared clock, every 5 s: the stormy raft's place, height and tilt as each has it, the wave height each machine's sea has at that raft, the bank's own height where each machine's eye is, and how far apart the two had the raft.
+// Two players far apart, one in a great storm (B145): after node tools/make/net.mjs <folder> 200 local far (or farswap), the NET FAR lines of both machines set side by side by the shared clock, every 5 s: the stormy raft's place, height and tilt as each has it, the wave height each machine's sea has at that raft, the bank's own height where each machine's eye is, and how far apart the two had the raft.
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
 const folder = process.argv[2];
 if (!folder || folder === '--help' || folder === '-h') {
-  console.log('node tools/far-storm.mjs <folder>   the table of a net.mjs far or farswap run (B145)');
+  console.log('node tools/make/far-storm.mjs <folder>   the table of a net.mjs far or farswap run (B145)');
   process.exit(folder ? 0 : 1);
 }
 const parse = (file) => {

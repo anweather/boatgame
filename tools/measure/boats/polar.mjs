@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // The sailing measurer: sails each boat on autopilot at fixed angles off the wind in the open Editor (PolarProbe) and prints its boat speed table: speed, tilt, sideways drift, speed made good upwind, the most water shipped.
-import * as editor from './lib/editor.mjs';
+import * as editor from '../../lib/editor.mjs';
 
-const usage = 'node tools/polar.mjs [Canoe|Raft|Longship ...] [--seconds 60] [--row 0] [--wind 2] [--sail 1] [--pair 0] [--outrigger] [--flat] [--woven] [--tow] [--masts n: only the first n masts set, the middle first] [--sails mfa: only the sails of those masts set (m middle, f fore, a aft)] [--free: the helm left centred, the drift of the heading reported]';
+const usage = 'node tools/measure/boats/polar.mjs [Canoe|Raft|Longship ...] [--seconds 60] [--row 0] [--wind 2] [--sail 1] [--pair 0] [--outrigger] [--flat] [--woven] [--tow] [--masts n: only the first n masts set, the middle first] [--sails mfa: only the sails of those masts set (m middle, f fore, a aft)] [--free: the helm left centred, the drift of the heading reported]';
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }
 const o = { seconds: '60', row: '0', sail: '1', pair: '0', masts: '0', sails: '', free: false, outrigger: false, wind: '', flat: false, woven: false, tow: false };

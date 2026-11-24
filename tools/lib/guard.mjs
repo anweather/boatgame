@@ -1,4 +1,4 @@
-// What every guard shares (T44, tools/guards.mjs): a guard's verdict from its number and its limit, the line it prints, Play mode begun afresh for it, the C# it runs in the Editor, a short film from one's own eyes or from beside, another tool run as a guard, and the results read and compared.
+// What every guard shares (T44, tools/check/guards.mjs): a guard's verdict from its number and its limit, the line it prints, Play mode begun afresh for it, the C# it runs in the Editor, a short film from one's own eyes or from beside, another tool run as a guard, and the results read and compared.
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import path from 'node:path';

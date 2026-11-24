@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Hurrying a passage, checked in play (B131, and how it shows, B176): Play mode in the open Editor, aboard the raft. On the open sea (F9) the player sits: the whole game eases up to its top speed (how long it took, in real seconds); then the first trip's gust is called up there and its band stops it; standing and sitting again, it hurries again 600 m off the village's dock facing it, and the raft jumped to 140 m off stops it (land ahead); back on the open sea, standing up stops it. Each stop: why, the time and place, and how long the drop to once took. With nobody sitting it never hurries. At the top every sound's pitch is lifted and the wake and the wind lines stretched; standing, back to their own.
-import * as editor from './lib/editor.mjs';
+import * as editor from '../../lib/editor.mjs';
 
-const usage = `node tools/hurry.mjs [--verbose]
+const usage = `node tools/measure/play/hurry.mjs [--verbose]
     a line a check, then "hurry: as meant" or "hurry: NOT as meant"`;
 
 const args = process.argv.slice(2);

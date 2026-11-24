@@ -5,13 +5,13 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const tools = path.dirname(fileURLToPath(import.meta.url));
+const tools = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const allowed = {
   'lib/machine.mjs': 'names it to refuse it',
   'lib/machine.test.mjs': 'checks the refusal',
-  'own-saves.test.mjs': 'this guard',
-  'release.mjs': "the release's notes tell the player where F10's notes are",
-  'release.sh': "the release's notes tell the player where F10's notes are",
+  'work/own-saves.test.mjs': 'this guard',
+  'make/release.mjs': "the release's notes tell the player where F10's notes are",
+  'make/release.sh': "the release's notes tell the player where F10's notes are",
 };
 const naming = /userSaves|persistentDataPath|LocalLow|Application Support|\.saves\b|setAside\(\)|putBack\(/;
 

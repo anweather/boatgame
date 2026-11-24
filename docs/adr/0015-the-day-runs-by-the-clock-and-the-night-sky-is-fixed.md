@@ -28,7 +28,7 @@
     `SeaClock`, starting at 10:00 (`startHour`). The test's `9` and `0` keys
     move the day on or back half an hour and it runs on from there. A tool
     that wants one hour to look at calls `Sky.SetHour` and the hour stands
-    (`tools/sky.mjs`, `tools/water.mjs`, the benchmark's views).
+    (`tools/views/sky.mjs`, `tools/views/water.mjs`, the benchmark's views).
     `Colony.hourStandsStill` follows it, so the birds' morning and evening
     streams are now the real ones.
   - **The stars** (`Sky.shader`, `Stars`): two sheets of stars on a cube

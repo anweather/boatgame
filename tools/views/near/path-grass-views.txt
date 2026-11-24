@@ -1,4 +1,4 @@
-# The hill path clear of grass (B245): along the path above the village, looking up it and down it; node tools/sky.mjs <folder> tools/path-grass-views.txt   (seed 1, by day)
+# The hill path clear of grass (B245): along the path above the village, looking up it and down it; node tools/views/sky.mjs <folder> tools/views/near/path-grass-views.txt   (seed 1, by day)
 # name        clock(s)  hour    x      y      z     yaw  pitch  fov
 path-up        2400   10.5   84.6    6.2  345.0   321   -14    70
 path-down      2400   10.5   72.3    5.3  360.4   141   -14    70

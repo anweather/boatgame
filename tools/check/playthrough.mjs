@@ -2,11 +2,11 @@
 // The playthrough of the problem areas (T42): Play mode in the open Editor, a fixed route of stops (walking the village and up the hill, into a hut, onto the dock, the raft the dock's bell brings taken, rowing, the sail raised, steering, a jump onto the dock and one into deep water, swimming under the raft, sailing toward the forest island, a sunset and a night at sea, a storm's edge), each set up by script and filmed for a few seconds from one's own eyes and again from a camera beside the body, as small MP4s named for the stop. Takes the graphics lock and leaves Play mode stopped.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import * as editor from './lib/editor.mjs';
-import { take } from './lib/lock.mjs';
-import { evaluator, fresh, film, stop, wait } from './lib/guard.mjs';
+import * as editor from '../lib/editor.mjs';
+import { take } from '../lib/lock.mjs';
+import { evaluator, fresh, film, stop, wait } from '../lib/guard.mjs';
 
-const usage = `node tools/playthrough.mjs <folder> [--only a,b] [--seconds 6] [--eyes-only]
+const usage = `node tools/check/playthrough.mjs <folder> [--only a,b] [--seconds 6] [--eyes-only]
     a film from one's own eyes (<stop>-eyes.mp4) and from beside (<stop>-beside.mp4) at each stop; stops.json lists them`;
 const args = process.argv.slice(2);
 if (!args[0] || args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(args[0] ? 0 : 1); }
@@ -56,7 +56,7 @@ async function main() {
       try {
         await ev(`${reset} Sky.Instance.SetHour(${st.hour}f); return 1;`);
         if (st.weather) {
-          const { held } = await import('./lib/views.mjs');
+          const { held } = await import('../lib/views.mjs');
           const p = (await ev(`${atSea(400)} var p = raft.transform.position; return p.x.ToString(inv) + "," + p.z.ToString(inv);`)).split(',');
           await ev(`Sky.Instance.held = ${held(st.weather, { x: p[0], z: p[1] })}; return 1;`);
         }

@@ -1,4 +1,4 @@
-// The ship's plan as JSON for its drawing (B260; `sailing.dll plan`, read by tools/ship-plan.py): the hull's outline at each height and station, every room with its blocks and places, the stairs, doors, masts and yards, the crow's nest, the rope ladders, the pole over the bow, the oar ports, the rowing places, the wheel, the windows, portholes and beds, the rails and the weights, all from ShipPlan's own numbers.
+// The ship's plan as JSON for its drawing (B260; `sailing.dll plan`, read by tools/measure/boats/ship-plan.py): the hull's outline at each height and station, every room with its blocks and places, the stairs, doors, masts and yards, the crow's nest, the rope ladders, the pole over the bow, the oar ports, the rowing places, the wheel, the windows, portholes and beds, the rails and the weights, all from ShipPlan's own numbers.
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;

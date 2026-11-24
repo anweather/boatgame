@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Text;
 using UnityEngine;
 
-// The weather's tables for tools/weather.mjs (B43, B50, B55, T08): the weather ahead at a place, the storms counted at a place over days, the home waters, the land and sea breezes (B61), the calms (B59) and the fogs (B60), and the sea's heights at places and times, and tools/weather.cs's weather at the start, as lines for the tool to print. Pure arithmetic from the seed and the pace, the same code in the open Editor and in the .NET build (core/), so the two give the same numbers.
+// The weather's tables for tools/measure/weather/weather.mjs (B43, B50, B55, T08): the weather ahead at a place, the storms counted at a place over days, the home waters, the land and sea breezes (B61), the calms (B59) and the fogs (B60), and the sea's heights at places and times, and tools/measure/weather/weather.cs's weather at the start, as lines for the tool to print. Pure arithmetic from the seed and the pace, the same code in the open Editor and in the .NET build (core/), so the two give the same numbers.
 public static class WeatherTables
 {
     static readonly CultureInfo Inv = CultureInfo.InvariantCulture;

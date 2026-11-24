@@ -2,10 +2,10 @@
 // How hurrying shows, filmed from the raft (B176): Play mode in the open Editor, on the open sea under sail, looking astern at the wake. The player sits (the hurry begins, the wake and the wind lines stretch, the sound lifts), then stands at the given second (it falls back); small pictures thirty times a second (FrameMeter.Record) and the game's multiplier, the pitch lift and the stretch each second.
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
-import * as editor from './lib/editor.mjs';
-import { take } from './lib/lock.mjs';
+import * as editor from '../../lib/editor.mjs';
+import { take } from '../../lib/lock.mjs';
 
-const usage = 'node tools/hurry-film.mjs <folder> [seconds, default 30] [stand at, default 20]';
+const usage = 'node tools/measure/play/hurry-film.mjs <folder> [seconds, default 30] [stand at, default 20]';
 const args = process.argv.slice(2);
 if (!args[0] || args[0] === '--help' || args[0] === '-h') { console.log(usage); process.exit(args[0] ? 0 : 1); }
 const out = path.resolve(args[0]);

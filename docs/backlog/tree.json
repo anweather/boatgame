@@ -1,5 +1,5 @@
 {
-  "about": "The open backlog grouped by theme, epic and feature. Tasks are the rows of tasks.json; this file only says where each open task belongs. `node tools/issues.mjs check` fails on an open task that is in no feature or in two. `node tools/issues.mjs sync` mirrors the tree to GitHub issues.",
+  "about": "The open backlog grouped by theme, epic and feature. Tasks are the rows of tasks.json; this file only says where each open task belongs. `node tools/work/issues.mjs check` fails on an open task that is in no feature or in two. `node tools/work/issues.mjs sync` mirrors the tree to GitHub issues.",
   "themes": [
     { "id": "sea-sky", "name": "The sea and the sky", "about": "How the world looks from the deck, from a hilltop and from high up, in every weather and hour.", "epics": [
       { "id": "far-view", "name": "The far view is drawn from the world, not from the screen", "about": "The horizon, the far sea, the haze and reflections follow the world's shape and the sky (D20).", "features": [

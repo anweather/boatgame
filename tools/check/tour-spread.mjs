@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 import { readFileSync } from 'node:fs';
 
-const usage = `node tools/tour-spread.mjs <run file> <run file> ...
-Several runs of the tour (tools/tour.mjs repeat) side by side: for each line, whether every run agreed, and where
+const usage = `node tools/check/tour-spread.mjs <run file> <run file> ...
+Several runs of the tour (tools/check/tour.mjs repeat) side by side: for each line, whether every run agreed, and where
 they did not, each number that moved as its lowest..highest. The slowest frame (real time) and the closing line
 of wall time are left out of the agreeing, and said apart.`;
 

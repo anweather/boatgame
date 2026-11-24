@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // The building kit checked in play (B223, B232): every renderer of the built and carried things (the village's dock, huts, shelter, bench, rack, loom, mast and shrine, the canoe yard, every boat, the wreck's parts and one of each loose thing) draws with a material the kit gave (BuildingKit.Made), and every one of the village's built things (and the torches and moulds) is a kit part, no bare cube, cylinder or sphere (BuildingKit.IsPart, B233); prints how many, any that do not, by name, and what is left out on purpose because it is not a structure (the clearing's earth, fire, flame and glow, the bilge's water and the hull's mask).
-import * as editor from './lib/editor.mjs';
+import * as editor from '../../lib/editor.mjs';
 
-const usage = 'node tools/kit.mjs     (Play mode is begun, the wreck laid out, one of each loose thing made, and Play stopped)';
+const usage = 'node tools/measure/land/kit.mjs     (Play mode is begun, the wreck laid out, one of each loose thing made, and Play stopped)';
 if (process.argv.includes('--help') || process.argv.includes('-h')) { console.log(usage); process.exit(0); }
 
 const make = `var things = LooseThings.Instance; var at = new UnityEngine.Vector3(5000f, 50f, 5000f);

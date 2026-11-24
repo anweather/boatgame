@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-// How much of the open sea is in whitecaps at each wind level (B218, B221): Play mode in the open Editor, the view held 400 m off the village's dock 3 m up (FrameMeter.Set) in a fair sky (ViewWeather.Fair) at each wind level, the wind blowing onshore, then tools/foam.cs: the share of the sea round the view that is thick foam and thin foam or more. With --pictures <folder>: from over the dock's foot looking out along it at levels 2, 3 and 4.
+// How much of the open sea is in whitecaps at each wind level (B218, B221): Play mode in the open Editor, the view held 400 m off the village's dock 3 m up (FrameMeter.Set) in a fair sky (ViewWeather.Fair) at each wind level, the wind blowing onshore, then tools/measure/sea/foam.cs: the share of the sea round the view that is thick foam and thin foam or more. With --pictures <folder>: from over the dock's foot looking out along it at levels 2, 3 and 4.
 import { mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import * as editor from './lib/editor.mjs';
+import * as editor from '../../lib/editor.mjs';
 
-const usage = `node tools/whitecaps.mjs [--levels 1,2,3,4,5,6] [--settle 50] [--pictures <folder>]
+const usage = `node tools/measure/sea/whitecaps.mjs [--levels 1,2,3,4,5,6] [--settle 50] [--pictures <folder>]
     a line for each wind level: the wind, the sea, where crests fold, the thick and the thin-or-more foam's shares`;
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }

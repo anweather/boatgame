@@ -1,4 +1,4 @@
-# The ship's views (B261): node tools/views.mjs tools/ship-views.txt <folder>. The ship laid at her mooring and held
+# The ship's views (B261): node tools/views/views.mjs tools/views/near/ship-views.txt <folder>. The ship laid at her mooring and held
 # resting (place ship:<x>,<y>,<z>, in her own frame: +z to the bow, +x to starboard, her gunwale's middle at y = 0). A yaw of ship looks toward her.
 # name  hour  place  yaw  pitch  fov  weather  with  near
 ship-laid          10    ship:-60,6,0           island     0    55  -   -   -

@@ -43,17 +43,17 @@ GameObjects, one player hosting.
   arrives (`VoiceMeter`, on the tap), so at arm's length it is over a great
   storm and by 8 m under it. The horn (`HornNear` 12 m, `HornFar` 260 m,
   its curve as before) carries it several times as far. The settings for
-  the curve are those numbers, `Steep` and `LoudDb`; `tools/sound.mjs voice`
+  the curve are those numbers, `Steep` and `LoudDb`; `tools/measure/sound/sound.mjs voice`
   prints what they give (`../Sound/CLAUDE.md`).
 - `VoiceMeter` (its own file): on each voice's tap: who, speaking, the
-  horn, the level arriving (before `LoudDb`), for `net.mjs online`.
+  horn, the level arriving (before `LoudDb`), for `make/net.mjs online`.
 - The project is linked to Unity Cloud, with Relay and Vivox on.
 - Netcode's rigidbody holds a body kinematic until spawned (`Boat.SetUpBody`).
 
-## Two players, checked: `tools/net.mjs`
+## Two players, checked: `tools/make/net.mjs`
 
-`node tools/net.mjs <folder> [seconds] [local | online] [mode]` runs two
-copies of the build on this machine (build first, `node tools/build.mjs`), one
+`node tools/make/net.mjs <folder> [seconds] [local | online] [mode]` runs two
+copies of the build on this machine (build first, `node tools/make/build.mjs`), one
 hosting and one joining (the joiner takes the tiller), and prints whether they
 agree: at each moment of the joiner's report against the host's at the same clock, every boat both name within 2 m,
 its heading within 10 degrees and its rudder within 10 of the host's (the host's between its two reports), every
@@ -63,7 +63,7 @@ one over fails the run (exit 1). Before T55 it passed whenever both wrote a repo
 before and puts them back after, and takes the graphics lock. `stopGames`
 stops only this clone's build, by its path, never another clone's.
 
-- `net.mjs <folder> 30`: the everyday check: two players and a rudder at 35
+- `make/net.mjs <folder> 30`: the everyday check: two players and a rudder at 35
   degrees.
 - `build` (90): the two build the raft together by script
   (`Net/NetBuildTest`: each carries a part to the frame, one is dropped and
@@ -124,7 +124,7 @@ stops only this clone's build, by its path, never another clone's.
   striking the dock's bell, boarding the raft it brings to the berth (B255) and casting it off, so it becomes theirs; the host tows it 30 m off the dock's head (the autopilot cannot get it out from beside the dock) before both sail 400 m apart and back (the autopilot does not bring them back: past 800 m the host lays the joiner's raft 40 m beside the raft); after they meet
   again the host saves and loads with both aboard (the NET OWN lines say who is aboard what after the load, and how far
   each player is from where they stood on their deck at the save: B227, within 0.3 m).
-- `dock` with `--three` (75, B246, B255; `net.mjs <folder> 75 local dock --three`): three players, the second
+- `dock` with `--three` (75, B246, B255; `make/net.mjs <folder> 75 local dock --three`): three players, the second
   joiner's files `client2.txt`, `client2.log`, `client2film` (`--three` works with any mode: a second joiner with
   the joiner's flags, compared with the host as the first is). The first joiner strikes the dock's bell (a raft comes
   to the berth); the second strikes it while the berth is taken (flat), then boards that raft and casts it off; the
@@ -148,10 +148,10 @@ stops only this clone's build, by its path, never another clone's.
 - `far` (200, B145): the host moves the shared clock to a great storm of seed 1 25 km south of home and lays the raft
   there; the joiner holds on aboard in it, the host stands on the village's dock (`farswap`: the other way round).
   `Net/NetFarTest` adds itself from its own file. Each machine logs `NET FAR` every 5 s for 2 minutes;
-  `node tools/far-storm.mjs <folder>` sets them side by side: the raft's height, tilt and place as each has it, the
+  `node tools/make/far-storm.mjs <folder>` sets them side by side: the raft's height, tilt and place as each has it, the
   wave height each machine's sea has at it, and how far apart.
 - Other modes: `pull`, `edge`, `tie`.
 - In a session started by hand: the debug panel's buttons (Esc frees the
   mouse).
-- `tools/pace.mjs net`: two players at the host's pace
+- `tools/measure/weather/pace.mjs net`: two players at the host's pace
   (`weather-and-storms.md`).

@@ -1,4 +1,4 @@
-"""The hand-over from an island's far shape to its raised ground (I16): for each pair of pictures taken just outside and just inside it (tools/made-island-handover.txt), the mean colour of the land over the horizon (the pixels over the horizon's row that are land: red or green over blue by 20 of 255, and coloured, not the grey or white of haze and cloud), and how far apart the two are, as a share of the far one's brightness. Usage: python tools/handover.py <take folder>"""
+"""The hand-over from an island's far shape to its raised ground (I16): for each pair of pictures taken just outside and just inside it (tools/views/far/made-island-handover.txt), the mean colour of the land over the horizon (the pixels over the horizon's row that are land: red or green over blue by 20 of 255, and coloured, not the grey or white of haze and cloud), and how far apart the two are, as a share of the far one's brightness. Usage: python tools/views/handover.py <take folder>"""
 import json
 import os
 import sys

@@ -1,0 +1,18 @@
+# The tools
+
+Sorted by what a tool is for (T76). How each is used, and which to run for a change: `CLAUDE.md` here and the
+backlog's "checks, in layers" (`docs/backlog/README.md`). Run them from the repository's root: `node tools/<folder>/<name>.mjs`.
+
+| Folder | What is in it |
+|---|---|
+| `work/` | the backlog and GitHub's issues, the lint and its hook, the layers and the module map, a batch stacked and bisected, the guards of the repository itself (the player's saves, the tools' paths); `work/rules/` the lint's rules |
+| `make/` | compiling, building, the release, two players on one machine, the Editor closed and opened, the nightly run and its task |
+| `check/` | what a task or a batch runs to see nothing got worse: the EditMode tests, the scripted run and its kept answers, sailing without Unity, the guards (`check/guards/`), the golden views, the playthrough |
+| `views/` | the game's own pictures, films and contact sheets; the lists of views by layer: `views/near/`, `views/far/`, `views/sky/` |
+| `measure/` | the frame rate and its kept lines; the checks in play of one area each: `measure/sea/`, `measure/weather/`, `measure/boats/`, `measure/land/`, `measure/play/` (the player's body, eyes and hands), `measure/sound/` |
+| `lib/` | what the tools share: driving the Editor, the graphics lock, the machine, the reports |
+| `sealook/` | the storm sea's look without Unity, and its bench in a browser |
+| `atlas/` | the world's chart in a browser |
+| `loop/` | the loop prototype, played by the computer and by hand |
+| `nature/` | the field guide's page |
+| `telemetry/` | what agent work cost, as commit trailers |

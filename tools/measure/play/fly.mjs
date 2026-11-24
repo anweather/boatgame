@@ -3,10 +3,10 @@
 import { mkdirSync, rmSync, readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
-import * as editor from './lib/editor.mjs';
-import { take } from './lib/lock.mjs';
+import * as editor from '../../lib/editor.mjs';
+import { take } from '../../lib/lock.mjs';
 
-const usage = `node tools/fly.mjs [--film <folder>]
+const usage = `node tools/measure/play/fly.mjs [--film <folder>]
     a line for each press and leg, then "fly: as meant" or "fly: NOT as meant"`;
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }

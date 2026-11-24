@@ -1,4 +1,4 @@
-// Reads the film's frames.csv (FrameMeter.Record) and says where the picture jumped and came straight back (tools/film.mjs), and lays out a CSV table in columns (tools/bench.mjs).
+// Reads the film's frames.csv (FrameMeter.Record) and says where the picture jumped and came straight back (tools/views/film.mjs), and lays out a CSV table in columns (tools/measure/bench.mjs).
 export function csvRows(text) {
   const [head, ...rest] = text.split(/\r?\n/).filter((l) => l.length > 0);
   const keys = head.split(',');

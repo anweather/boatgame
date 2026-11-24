@@ -2,9 +2,9 @@
 // The rudder seen (B36): in Play mode the scene's raft is made the raft, the canoe and the longship in turn, rowed ahead with the tiller hard to port, amidships and hard to starboard for 10 s each; printed are the blade as drawn, the bar's side, the yaw gained, and from the helm's eyes looking aft and down what of the blade is seen. With a folder, a picture of each. Leaves Play mode stopped.
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
-import * as editor from './lib/editor.mjs';
+import * as editor from '../../lib/editor.mjs';
 
-const usage = 'node tools/rudder.mjs [folder] [wind 0-6, default 2] [look down, degrees, default 35]';
+const usage = 'node tools/measure/boats/rudder.mjs [folder] [wind 0-6, default 2] [look down, degrees, default 35]';
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }
 const out = args[0] ? path.resolve(args[0]) : '';

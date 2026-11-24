@@ -1,5 +1,5 @@
 // The look bench's sea (spectrum.js) against the core's own (core/SeaLook's export) at the game's knobs and at changed ones;
-// skipped when the core's sealook tool has not been built (node tools/sealook.mjs bench builds it).
+// skipped when the core's sealook tool has not been built (node tools/sealook/sealook.mjs bench builds it).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';

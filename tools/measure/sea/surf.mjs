@@ -1,16 +1,16 @@
 #!/usr/bin/env node
-// The surf (B06), in Play mode in the open Editor. With no folder: the game begun wrecked on the starting island, then tools/surf.cs (twenty places in its surf, the graphics card's surface against Sea.Sample, at 1 m and 3 m waves, and how far out they break). With "shots <folder>": a picture of each view of tools/surf-views.txt after the sea has run some seconds in it, and a contact sheet.
+// The surf (B06), in Play mode in the open Editor. With no folder: the game begun wrecked on the starting island, then tools/measure/sea/surf.cs (twenty places in its surf, the graphics card's surface against Sea.Sample, at 1 m and 3 m waves, and how far out they break). With "shots <folder>": a picture of each view of tools/views/near/surf-views.txt after the sea has run some seconds in it, and a contact sheet.
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import * as editor from './lib/editor.mjs';
-import { here as machine, root } from './lib/machine.mjs';
-import { readViews } from './lib/views.mjs';
-import { take } from './lib/lock.mjs';
+import * as editor from '../../lib/editor.mjs';
+import { here as machine, root } from '../../lib/machine.mjs';
+import { readViews } from '../../lib/views.mjs';
+import { take } from '../../lib/lock.mjs';
 
-const usage = `node tools/surf.mjs [--stop]                       the drawn and the floated-on surf at twenty places, and whether they agree to 5 cm
-node tools/surf.mjs shots <folder> [seconds] [views]   pictures of the surf (views: tools/surf-views.txt)`;
+const usage = `node tools/measure/sea/surf.mjs [--stop]                       the drawn and the floated-on surf at twenty places, and whether they agree to 5 cm
+node tools/measure/sea/surf.mjs shots <folder> [seconds] [views]   pictures of the surf (views: tools/views/near/surf-views.txt)`;
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -38,7 +38,7 @@ var sea = Sea.Instance; var w = sea.weather; w.windToward = new UnityEngine.Vect
     for (let n = 0; n < 50 && !(existsSync(shot) && statSync(shot).size > 0); n++) await editor.tryEvaluate('return 1;');
     console.log(shot);
   }
-  execFileSync(machine.python, [path.join(root, 'tools', 'sheet.py'), out], { stdio: 'ignore' });
+  execFileSync(machine.python, [path.join(root, 'tools', 'views', 'sheet.py'), out], { stdio: 'ignore' });
   console.log(path.join(out, 'sheet.png'));
 }
 
@@ -46,7 +46,7 @@ try {
   if (args[0] === 'shots') await take('surf.mjs shots');
   await editor.ready();
   await editor.play();
-  if (args[0] === 'shots') await shots(args[1] ?? 'surf-shots', Number(args[2] ?? 12), path.resolve(args[3] ?? path.join(root, 'tools', 'surf-views.txt')));
+  if (args[0] === 'shots') await shots(args[1] ?? 'surf-shots', Number(args[2] ?? 12), path.resolve(args[3] ?? path.join(root, 'tools', 'views', 'near', 'surf-views.txt')));
   else await check();
   if (args.includes('--stop')) await editor.stopPlay();
 } catch (e) {

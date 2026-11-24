@@ -2,9 +2,9 @@
 // Wet sand and footprints, checked in play (B94): Play mode in the open Editor, the game begun wrecked on the starting island, a fair day's swell. Up a line of the beach from under the water to above the waves' reach: how long ago the drawn wet sand says the sea was at each place (WetSand), held against the sea's own height there sampled through the same time (Sea.HeightAt). Then the sea is calmed and the band the waves no longer reach dries back: its wetness at 30, 60 and 90 s. Then, with the swell back, the player walks along the beach above the waves and then along the wash, and stands: the prints laid on each line and those the sea took. With --pictures <folder>: the waterline as a wave runs up and as it draws back; a line of footprints, then after the waves; the band drying after the calm; each also with wet sand and prints off (as before B94).
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
-import * as editor from './lib/editor.mjs';
+import * as editor from '../../lib/editor.mjs';
 
-const usage = `node tools/beach.mjs [--pictures <folder>] [--verbose]
+const usage = `node tools/measure/land/beach.mjs [--pictures <folder>] [--verbose]
     the beach's line, the drying, the prints, then "beach: as meant" or "beach: NOT as meant"`;
 
 const args = process.argv.slice(2);

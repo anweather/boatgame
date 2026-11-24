@@ -1,4 +1,4 @@
-# name  clock(s)  hour  x  y  z  yaw  pitch  [fov  [weather]]     (seed 1; see tools/sky.mjs)
+# name  clock(s)  hour  x  y  z  yaw  pitch  [fov  [weather]]     (seed 1; see tools/views/sky.mjs)
 # The forest island seen from far off (B148): its middle is 6 km from the village's dock head on 25 degrees
 # (2695, 5763; the peak 153 m at 2780, 5815). From the dock's head, the crossing's middle (3 km out), 1.4 km off its
 # middle (about 1 km off its shore) and 20 km off, looking at it, by day (11 h) and at dusk (18.3 h), in dry air

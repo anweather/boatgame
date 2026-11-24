@@ -62,7 +62,7 @@ shaders in `Assets/Boat/Shaders/`. The day and the night: D15,
   a disc above the glare round it. As it sinks (B235, the user: "orange red") the disc turns to the glare round it
   reddened (`LowSunDisc`, `SunLowGlow`), crisp and less glaring than the white, from the sun 0.1 up to fully at 0.04;
   the glare near it and the sun's light (and so the sea's sun path) take the same warmth (`LowSunWarmth`, in the
-  shader and in `Sky.SunWarmth`, `SkyFigures.cs`). Pictures and the check: `node tools/sky.mjs <folder> tools/sun-pole-views.txt`
+  shader and in `Sky.SunWarmth`, `SkyFigures.cs`). Pictures and the check: `node tools/views/sky.mjs <folder> tools/views/sky/sun-pole-views.txt`
   (sunrise, sunset, the north at night, and one night every half hour: stacked, the stars turn round the pole star).
 - Shaders:
   - `Sky.shader`: the skybox (the air, cirrus, and the clouds composited).
@@ -126,7 +126,7 @@ shaders in `Assets/Boat/Shaders/`. The day and the night: D15,
     over all the air under it (the open sky above a patch went slate-grey
     under B68) does not. A pixel whose rays' picture is 1 (noon, night)
     skips it. A camera with no cloud pass (a reflection probe) draws no
-    rays. Measured (`tools/sky-rays-views.txt`): with one patch toward the
+    rays. Measured (`tools/views/sky/sky-rays-views.txt`): with one patch toward the
     sun the shadowed share of the air is 2 to 6%, about as much as under a
     sky full of cloud (2 to 3%), and the bands as deep, so no strength
     makes the full sky's rays deep and the lone patch's faint.
@@ -150,9 +150,9 @@ shaders in `Assets/Boat/Shaders/`. The day and the night: D15,
   times `RainFlash` (0.35). Under a great storm's rain (`Sky.Murk`) the fog's colour, so the rain round the
   eye, the closed sky and the far sea, brightens with a near flash: the sea's flash (`_SeaFlash`) times
   `Sky.MurkFlash` (0.2) times the murk, added in linear light (`Sky.cs`). A far storm's flash still lights
-  nothing of the sky away from it (`storm.mjs glow`: 20 km off, +0.1% looking away). The sea's flash
+  nothing of the sky away from it (`measure/weather/storm.mjs glow`: 20 km off, +0.1% looking away). The sea's flash
   (`_SeaFlash`) and the lightning's lamp on the boat are not the sky's: `weather-and-storms.md`.
-- `tools/sky-flash-views.txt` (B126): a great storm 8 km off from the hilltop with a flash held at its
+- `tools/views/sky/sky-flash-views.txt` (B126): a great storm 8 km off from the hilltop with a flash held at its
   middle (night, dusk with a bolt, day; unlit beside each), and under a great storm's heart a flash 2.5 km
   off (night, day, looking up, a bolt, looking away; unlit). A view's weather holds a flash with
   `flash=<km>@<bearing>` (`bolt=` strikes the sea; `flash=off` holds none), `Lightning.Held`.
@@ -211,7 +211,7 @@ shaft under it, bright-topped, fair sky round it, darker as it nears
   A stride is at most `EmptyStrideMost` (250 m) or one step, whichever is longer (B194): far off, where a
   step is 400 m, a 1 km stride stepped over small far puffs or into them by where each march began, and the
   kept picture held that as horizontal streaks across the far clouds (`docs/backlog/pictures/B194/`).
-- `tools/sky-storm-views.txt`: from the home island's hilltop, a great storm
+- `tools/views/sky/sky-storm-views.txt`: from the home island's hilltop, a great storm
   held exactly 30, 15 and 5 km off, a light and a middling one at 20 km, the
   great one at 40 km, toward the sun, at 11 h and among more cumulus.
 
@@ -252,7 +252,7 @@ island's day cloud) is shaped from one field, `towers` in `Density`:
 - **A feathered anvil:** the anvil's edge is carved by 1.5 km and 600 m
   noise as well as its 8 km (`AnvilFeather`, `AnvilCarve`) and comes in over
   a wider edge (`AnvilEdge`).
-- `tools/sky-tall-views.txt`: B122's great storm at 30, 15 and 5 km and the
+- `tools/views/sky/sky-tall-views.txt`: B122's great storm at 30, 15 and 5 km and the
   light one at 20 km, toward the sun, B81's shrine view, the towers east of
   the hilltop, tall clouds at noon from the hilltop, and a tower close up.
 
@@ -275,7 +275,7 @@ so from its heart the low deck ends 15 to 20 degrees up and the fair sky beyond 
   at 35, 85% overhead, so the deck overhead keeps its shape and the horizon is rain.
 - **Darker:** the scene's fog colour (the far sea and the murk) is taken down to `MurkDarkest` (0.5) of
   its brightness.
-- `tools/sky-heart-views.txt`: the stormy seas at clock 2000 (a great storm, 0.96) looking north, east,
+- `tools/views/sky/sky-heart-views.txt`: the stormy seas at clock 2000 (a great storm, 0.96) looking north, east,
   south, west and up, a great storm held over the eye looking west and east, and 6 and 12 km out looking
   back (the open sky there as before).
 
@@ -283,7 +283,7 @@ so from its heart the low deck ends 15 to 20 degrees up and the fair sky beyond 
 
 A deck (where the low clouds are stratus, `type` under 0.625; all of a storm's low deck) is varied from beneath by
 slow noise, not by the weather map, so it varies even when the weather is held the same everywhere (a bench view,
-`film-weather.mjs`) (`SkyCommon.hlsl`, `Density`, `DeckHeavyAt`, `ScudAt`):
+`views/film-weather.mjs`) (`SkyCommon.hlsl`, `Density`, `DeckHeavyAt`, `ScudAt`):
 
 - **Heavy and thin** (`DeckHeavyAt`: noise 15 km across and the 3 km noise that pushes the deck's cells): the deck's density goes from `DeckThin` (0.8) in
   the thin stretches to `DeckDense` (1.2) in the heavy masses, and the lumps are carved less deep where it is
@@ -302,9 +302,9 @@ slow noise, not by the weather map, so it varies even when the weather is held t
 - **No island's day cloud under a storm** (`Sky.LandClouds`): an island's own cloud is stilled by the storm where the
   camera is, as the sea breeze is (`LandAndSeaBreeze.Stilled`). Before, it hung under the deck as a smooth dark lens
   with a hard outline (the dark oval in the user's 15:30 frame).
-- `tools/sky-deck-views.txt`: from the hilltop and the raft under a light storm (B125's film's weather, the user's
+- `tools/views/sky/sky-deck-views.txt`: from the hilltop and the raft under a light storm (B125's film's weather, the user's
   15:30 view among them) and a great one, looking along and up, the deck at noon, and a great storm's heart overhead.
-  The user's own frame is `film-weather.mjs --at -15,23,357 --yaw 240` (held weather, the islands' clouds on).
+  The user's own frame is `views/film-weather.mjs --at -15,23,357 --yaw 240` (held weather, the islands' clouds on).
 
 ## The horizon under a deck (B127)
 
@@ -348,7 +348,7 @@ not a bright band (`SkyCommon.hlsl`, `DeckAlong`, `DeckGrey`, `HazeUnderDeck`; `
   least `DeckBelowLeast` (0.15) of the view's weight, and the whole fades out from `DeckAlongFadeFrom` (0.25)
   to `DeckAlongTop` (0.4, about 24 degrees up). Before, where a sample crossed the base (about 3.5, 7, 14
   and 27 degrees up) and at 0.4 the sky stepped from the deck's grey to the clear air: hard grey arcs across
-  the sky under a patchy deck (`tools/sky-break-views.txt`'s pictures before B138).
+  the sky under a patchy deck (`tools/views/sky/sky-break-views.txt`'s pictures before B138).
 - **Under the horizon the sky is the far haze (F04, D20).** Every direction under the horizon line (`UnderTheHorizon`,
   `SkyCommon.hlsl`: lower than `HorizonDip` from the eye over the sea) is drawn as `FarHaze` on its bearing ("The far
   haze", below), for every camera, and the cloud pass traces nothing more than 0.02 rad under the line
@@ -362,7 +362,7 @@ not a bright band (`SkyCommon.hlsl`, `DeckAlong`, `DeckGrey`, `HazeUnderDeck`; `
   under the line drawn only for the sea to copy (B139's `UnderSeaHorizon`, its rain to the horizon, B178's order,
   B199's clouds in it) and the directions just below level drawn as the sky over it (`OverSeaSeenAt`). A gap in the
   sea now shows the haze it stands in front of, never a dark or black shape (B178, B192). The pictures with the sea not
-  drawn: `tools/horizon-nosea-views.txt` (`layer=nosea`), `docs/backlog/pictures/F04/`.
+  drawn: `tools/views/far/horizon-nosea-views.txt` (`layer=nosea`), `docs/backlog/pictures/F04/`.
 - **Far clouds reach the horizon (F24).** The clouds are marched down to the horizon the eye sees (`Clouds`: nothing
   under `UnderTheHorizon`, no cut at 60 km or at level), so from the deck and from 500 m alike the cloud layer runs on
   under eye level to the line, and no cloudless strip or pale band stands between the far cloud and the line. Past the
@@ -384,7 +384,7 @@ not a bright band (`SkyCommon.hlsl`, `DeckAlong`, `DeckGrey`, `HazeUnderDeck`; `
   glowing air (`FarCloudMeltsInto`: the air and the night's glow where the sky is open, the cloud's own light as the
   deck closes, by night only): the air under a night deck is lit only as the deck is, so an overcast night has
   neither a pale glow band at the line nor a dark one, and by day nothing changes.
-- `tools/sky-horizon-views.txt`: the horizon from the raft's height and the hilltop at noon and sunset;
+- `tools/views/sky/sky-horizon-views.txt`: the horizon from the raft's height and the hilltop at noon and sunset;
   under a storm's deck at 15:30 toward the sun (the user's frame), a great storm, looking away, a great
   storm 15 km off in fair sky; the sun 7 degrees up under the deck (no rays) and under fair cumulus
   (rays).
@@ -414,10 +414,10 @@ overhead). Where it is on:
   where the sun's line from the water crosses 700 m over the cloud base (`SunWayAbove`, at most 60 km off),
   with a sun under about 17 degrees and no murk; it only ever brightens (never darker than the weather
   overhead). So the water under the deck catches the path of light from the gap.
-- `tools/sky-break-views.txt`: a middling storm (0.5) held over the eye in damp air, its edge a few km off,
+- `tools/views/sky/sky-break-views.txt`: a middling storm (0.5) held over the eye in damp air, its edge a few km off,
   from the raft and the hill at sunset and an hour before, looking up, looking away (B127's grey stays);
   under a full great storm (the deck everywhere) and a great storm held over the eye (its heart), none.
-  The sea's picture of the sky lags a view in `sky.mjs`, so the closed views come first.
+  The sea's picture of the sky lags a view in `views/sky.mjs`, so the closed views come first.
 
 ## The air (B166)
 
@@ -435,7 +435,7 @@ global and the skybox's). Nothing
 else sets them: before B166 three components wrote the fog's density each frame (the sky twice, the fog, the water,
 each keeping and putting back the others' value) and the forest island's far drawer set the far air for the whole game.
 Out of Play mode the Editor's view now takes the same air as play (the thickened haze too), not only while a camera
-draws. `node tools/sky.mjs <folder> <views> --air` writes `air.txt`, the air each view was drawn in to the last bit, to
+draws. `node tools/views/sky.mjs <folder> <views> --air` writes `air.txt`, the air each view was drawn in to the last bit, to
 compare two runs; a views line's `fog=<0 to 1>` holds a fog bank over the camera (`Sky.heldFog`).
 
 **One model in every shader (B167).** `Shaders/Air.hlsl` (was `FarAir.hlsl`): what is left of a shape at a distance is
@@ -468,7 +468,7 @@ the core at 256 bearings), and `AiredToward(colour, place)` hazes toward it. Sin
 the forest's far rain and the fog wall (its grey from the haze behind it, `_FogWallBright`) ask it. `FarHazeTests`: the
 ring, between its bearings, is the sky's own sum 0.06 degrees over the horizon within 2 of 255 a channel at 16
 bearings and 8 hours in fair, grey and storm-edge weather (64 bearings left 5 of 255 by the setting sun). Lint
-(`tools/lib/far.mjs`): `unity_FogColor` is read only in `Air.hlsl`; `Sea.shader` (until F06) is
+(`tools/work/rules/far.mjs`): `unity_FogColor` is read only in `Air.hlsl`; `Sea.shader` (until F06) is
 a warning.
 
 ## Fog as it looks (B66)
@@ -483,7 +483,7 @@ where the camera is (`Sky.SeeHere`, `Fog.SeeFar`; `weather-and-storms.md`):
   not 212; its thickest is still `fogSee`. A fog's edge is thinner (`Fog.Rim` 300 m, was 100), and a fog site
   within the home waters (`homeKm` and half `homeFadeKm`) rests every other period (`Fog.RestsNearHome`: the village
   0.45 of the set rate, was about 0.8). `SeeFarTests` (core) keeps the old model beside the new;
-  `tools/see-far-views.txt` the pictures.
+  `tools/views/far/see-far-views.txt` the pictures.
 - **How thick:** the fog's share (`Sky.ShareOf`: 0 in clear air, 1 at
   `fogSee`, on B60's log scale) is followed over half a second, and its look
   is the share to the power 1.5 (`LookOf`; the haze's 3 km share of 0.35
@@ -519,12 +519,12 @@ where the camera is (`Sky.SeeHere`, `Fog.SeeFar`; `weather-and-storms.md`):
   camera (by the look). `Sky.WallAt(way, out far)` reads it.
 - **Bench views** (`BenchViews`): `fog-sea`, `fog-island` and `fog-night`
   hold a fog at its thickest (`Sky.heldFog`).
-- `node tools/fog.mjs tell`: a fog brought over the raft and held at its
+- `node tools/measure/weather/fog.mjs tell`: a fog brought over the raft and held at its
   thickest; a dark post on the sea at 20 to 200 m, its contrast against the
   fog beside it, and where it is told (5%) against the setting.
-  `fog.mjs glow`: the raft set 40 to 320 m out from the village's fire, lit,
+  `measure/weather/fog.mjs glow`: the raft set 40 to 320 m out from the village's fire, lit,
   and how much brighter the glow is than the fog round it.
-  `fog.mjs shots <folder>`: the grey wall coming, the village and the sun in
+  `measure/weather/fog.mjs shots <folder>`: the grey wall coming, the village and the sun in
   it, the fire through it at night.
 
 ## The Editor's view out of Play mode (B58)
@@ -553,7 +553,7 @@ marks the quality settings changed. `Sky` turns them on once and leaves them
 on (Play mode does too) and clears the mark then; `Editor/SkyBeforeBuild`
 clears it again before a build, so a build does not rewrite
 `ProjectSettings/QualitySettings.asset`. An idle Editor out of Play mode draws
-no frames. `tools/editview.mjs` fails now and then on its first run after a
+no frames. `tools/views/editview.mjs` fails now and then on its first run after a
 recompile (blocky clouds, the sea without its sky): run it again.
 
 ## Gotchas
@@ -568,20 +568,20 @@ recompile (blocky clouds, the sea without its sky): run it again.
 
 ## Checks
 
-- `node tools/sky.mjs <folder> [views file] [--keep]` (Play mode stopped when done unless `--keep`, T09; a view with no `world=` drawn at the radius a new game gets, `WorldShapes.NewGameKm`, 2,000 km since F01, T27): the only way to judge
+- `node tools/views/sky.mjs <folder> [views file] [--keep]` (Play mode stopped when done unless `--keep`, T09; a view with no `world=` drawn at the radius a new game gets, `WorldShapes.NewGameKm`, 2,000 km since F01, T27): the only way to judge
   clouds. It reimports the sky shaders (printing their errors), starts Play
   mode, fixes `GameClock.Source` and `Sky.hour` for each view of
-  `tools/sky-views.txt`, waits 90 frames for the kept clouds to settle and
+  `tools/views/sky/sky-views.txt`, waits 90 frames for the kept clouds to settle and
   captures the Game view. Compare its sheet before and after a change.
   A view's weather can be a storm held exactly so far off on a bearing from
   the camera, at its height (`storm=<km>@<bearing>:<size>` among the fields,
   `Storms.Hold(..., there: true)`, the storm sites moved with it):
-  `tools/sky-storm-views.txt` (B122). A flash can be held too
-  (`flash=<km>@<bearing>`, `bolt=`, `flash=off`; `tools/sky-flash-views.txt`, B126).
-  `tools/sky-dawn-views.txt` holds the rays' views (B62): three mornings at
+  `tools/views/sky/sky-storm-views.txt` (B122). A flash can be held too
+  (`flash=<km>@<bearing>`, `bolt=`, `flash=off`; `tools/views/sky/sky-flash-views.txt`, B126).
+  `tools/views/sky/sky-dawn-views.txt` holds the rays' views (B62): three mornings at
   sunrise and sunset with an altocumulus field, one looking away from the
   sun, the start's cirrus at sunset, and three at noon.
-  `tools/sky-rays-views.txt` (B68): the first of those mornings from 10 km
+  `tools/views/sky/sky-rays-views.txt` (B68): the first of those mornings from 10 km
   west, the field between the eye and the sun, at 2 degrees below the
   horizon and 2, 5 and 10 up, the second morning, looking away, under the
   field itself, and two at noon; and (B70) a sky full of cloud (`full-*`:
@@ -595,14 +595,14 @@ recompile (blocky clouds, the sea without its sky): run it again.
   against its median; a step every 0.5 s of game time means the bakes. A
   bird or the village smoke in the view makes peaks of its own; lightning
   makes the biggest (keep it off: `Lightning` disabled, `_FlashColor` 0).
-- `node tools/storm.mjs glow <folder> [--hours 15,21]`: how much a flash
+- `node tools/measure/weather/storm.mjs glow <folder> [--hours 15,21]`: how much a flash
   brightens the sky (B78). Lightning off and the clock held, a flash set by
   hand at full light 3 km off in the forced storm, and at the middle of a
   storm held 20 km off over the open sea; for each, looking away from it,
   toward it and up, the mean of the picture's top 45% (the sky) and of its
   lowest band, 3 to 8 degrees up (the far sky), unlit, lit and unlit
   again (the last says the noise), and the pictures.
-- `node tools/editview.mjs <folder> [--clock 600]`: opens the scene afresh
+- `node tools/views/editview.mjs <folder> [--clock 600]`: opens the scene afresh
   with the clock held, takes the Game view from the scene's camera
   (`edit.png`), then the same camera, clock and hour in Play mode twice, 30
   frames apart (`play-1.png`, `play-2.png`, the boats and the fires' smoke

@@ -1,4 +1,4 @@
-// The lint's rules (tools/lint.mjs): a test that prints with TestContext.WriteLine is an error, and so is a component's field set from Unity where it is declared (T33) (node --test tools).
+// The lint's rules (tools/work/lint.mjs): a test that prints with TestContext.WriteLine is an error, and so is a component's field set from Unity where it is declared (T33) (node --test tools).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { unsafePrints, isTestFile, unityInitializers, unityClasses } from './lint.mjs';

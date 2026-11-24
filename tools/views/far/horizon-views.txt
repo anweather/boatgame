@@ -1,6 +1,6 @@
-# The horizon set (T53, T54): views of where the sea meets the sky, taken by the built game (node tools/views.mjs
-# tools/horizon-views.txt <folder>; the syntax: tools/CLAUDE.md, "The game's own pictures"), judged by the horizon's rules
-# (tools/guards/horizon-rules.mjs). Seed 1, the shared clock held at 2400 s. high=1 marks a view over 500 m, where D20
+# The horizon set (T53, T54): views of where the sea meets the sky, taken by the built game (node tools/views/views.mjs
+# tools/views/far/horizon-views.txt <folder>; the syntax: tools/CLAUDE.md, "The game's own pictures"), judged by the horizon's rules
+# (tools/check/guards/horizon-rules.mjs). Seed 1, the shared clock held at 2400 s. high=1 marks a view over 500 m, where D20
 # has a simpler level of detail take over later; straight down is 85 degrees for a player flown there (the look's limit).
 # name  hour  place  yaw  pitch  fov  weather  with  near
 

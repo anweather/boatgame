@@ -28,7 +28,7 @@
 - **A boat floats on exactly the water that's drawn:** the shader draws the
   48 highest waves and the CPU floats boats on the same 48. (First built
   floating on the 16 highest to save time; the user saw the boat "isn't
-  floating right", and that was taken back. `tools/float.cs` checks it: the
+  floating right", and that was taken back. `tools/measure/sea/float.cs` checks it: the
   two agree to under a centimetre as a rule, 3 cm at worst in a gale.)
 - **Build order** (each step leaves the sailing test better):
   1. The wave set, the sea's memory of the wind, and the origin near the
@@ -66,7 +66,7 @@
     hull corner's sample costs about 6 microseconds (48 waves, where the old
     sea had 8): 1.6 ms a physics step for the raft's 249 corners. More boats
     will need the sampling moved to a job.
-  - `tools/sea.cs` is the cheap check: the waves as they are, the costs, and
+  - `tools/measure/sea/sea.cs` is the cheap check: the waves as they are, the costs, and
     the biggest jolt in the water under a point over ten minutes of weather.
 - **As built (step 2, the surface, `Sea.shader`, `Sea.Detail`, 2026-11-14):** a
   first pass, tuned by eye on screenshots aboard at three wind levels.
@@ -186,10 +186,10 @@
     is GGX roughness for the sun's glitter and the sky's reflection, with the
     rough sea's mean Fresnel (Bruneton 2010). This replaced a guessed glint and
     pixels that were either sky or dark water.
-  - Checked by `tools/small.cs` (the slopes are the heights' own to 0.996; the
+  - Checked by `tools/measure/sea/small.cs` (the slopes are the heights' own to 0.996; the
     squares' slope variance comes to 0.94 of the 1 aimed at) and
-    `tools/water.mjs` (the close water from seven views at a wind by hand).
-    Cost: none measurable in the build's benchmark (`tools/bench.mjs`).
+    `tools/views/water.mjs` (the close water from seven views at a wind by hand).
+    Cost: none measurable in the build's benchmark (`tools/measure/bench.mjs`).
   - **Foam that stays** (`SeaFoam`, `SeaFoam.compute`): a square of sea round
     the view (512 m, half a metre a texel) remembers where crests have broken.
     Foam is laid where the surface folds over itself (the wave set's Jacobian,
@@ -199,7 +199,7 @@
     first from the middles of its bubbles (`Sea.Lace`, a pattern of packed
     bubbles painted from numbers, pulled about so it is never a net). How soon
     a crest breaks is set for each wind level so that as much of the sea is
-    white as in a real one (`SeaFoam.foldAt`; `tools/foam.cs` prints the
+    white as in a real one (`SeaFoam.foldAt`; `tools/measure/sea/foam.cs` prints the
     share: none at wind level 2, 3% at 3, 25% at 4, 56% at 5, 84% at 6, counting
     thin lace). Beyond the square the foam is where the surface folds now. It
     replaced the whitecaps laid by height in ragged white patches. Cost: about
@@ -239,7 +239,7 @@
     between half and twice (the same waves can't be scaled further without
     looping over). The shader and `Sea.Sample` read the same picture of the
     storms (Sky's regional weather, a kilometre a texel), so a boat over
-    there floats on the water drawn there (`tools/float.cs` still within
+    there floats on the water drawn there (`tools/measure/sea/float.cs` still within
     1.4 cm). The foam's fold, the whitecaps and the roughness go by the
     wind there too; and past where the mesh can show a crest break, the sea
     is as white as a sea in that wind is (Monahan's cover), so the water
@@ -269,7 +269,7 @@
     waves a third as high at the least. In the surf the open sea's own waves
     stand a fifth as high. The broken water carries a floating thing
     shoreward at up to 0.3 of the shallow-water speed. The drawn and the
-    floated-on agree to 1 cm (`tools/surf.mjs`, the graphics card's surface
+    floated-on agree to 1 cm (`tools/measure/sea/surf.mjs`, the graphics card's surface
     against `Sea.Sample` at twenty places). For looks only: the white on the
     crests and behind them, at the wash's edge, and the faces lit by their
     slope. Not built: waves bending round headlands beyond what the travel

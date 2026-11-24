@@ -1,17 +1,17 @@
 #!/bin/sh
-# Packs the Windows build (node tools/build.mjs first) into a zip and publishes it as a GitHub release of
+# Packs the Windows build (node tools/make/build.mjs first) into a zip and publishes it as a GitHub release of
 # this commit. The version is WindowsBuild.Version; the stage (alpha, beta, or nothing) is the
 # argument. Everything must be committed and pushed: the release's tag is made on the pushed commit.
-# Usage: tools/release.sh [alpha]        -> tag v0.0.1-alpha, Boat-0.0.1-alpha-windows.zip
+# Usage: tools/make/release.sh [alpha]        -> tag v0.0.1-alpha, Boat-0.0.1-alpha-windows.zip
 stage="${1:-}"
-here="$(cd "$(dirname "$0")/.." && pwd)"
+here="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$here" || exit 1
 version="$(sed -n 's/.*Version = "\([^"]*\)".*/\1/p' unity/Assets/Boat/Editor/WindowsBuild.cs)"
 [ -z "$version" ] && { echo "no version in WindowsBuild.cs"; exit 1; }
 name="$version${stage:+-$stage}"
 [ -n "$(git status --porcelain)" ] && { echo "uncommitted changes: commit and push first"; exit 1; }
 [ "$(git rev-parse HEAD)" = "$(git rev-parse '@{u}')" ] || { echo "this commit is not pushed"; exit 1; }
-[ -f unity/Builds/Windows/Boat.exe ] || { echo "no build: node tools/build.mjs first"; exit 1; }
+[ -f unity/Builds/Windows/Boat.exe ] || { echo "no build: node tools/make/build.mjs first"; exit 1; }
 zip="unity/Builds/Boat-$name-windows.zip"
 rm -f "$zip"
 python - "$zip" <<'EOF'

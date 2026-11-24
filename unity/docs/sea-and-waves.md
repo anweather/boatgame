@@ -10,14 +10,14 @@ remembers the wind (D12, `docs/adr/0012-the-sea-is-a-wave-bank-that-remembers-th
 - `SeaWaves`: the sea as one function, a fixed wave set whose heights follow
   the wind's last minutes. Told by `GameClock.Now` (see `game-clock.md`).
   The sea's memory of the wind stays on the game clock, not the weather's
-  pace. Check: `tools/sea.cs`.
+  pace. Check: `tools/measure/sea/sea.cs`.
   - **A storm's long ridges (B157):** above wind level 4 the wind sea's
     spread of ways narrows (`WaysNarrowing`: 1 up to a gale, 7 at a storm, 9
     at a hurricane), each band keeping its energy, and the crests' Q is 0.95
     of the usual (`CrestSharpness`), so a great storm's crests run 2.4
     wavelengths across (0.8 before) and fold as much. Below level 4 the sea is
     as it was to the bit. Check: `core/Tests/SeaLookTests.cs`,
-    `node tools/sealook.mjs stats --wind 5.05`.
+    `node tools/sealook/sealook.mjs stats --wind 5.05`.
   - **A storm's waves come in sets (B158):** the bank is 13 open bands of 16
     ways (1.6 m to about 300 m, each 1.55 times the last) and 11 set bands of
     32 ways (80 m to 270 m, each 1.13 times the last), 560 waves in all; 64 are
@@ -31,7 +31,7 @@ remembers the wind (D12, `docs/adr/0012-the-sea-is-a-wave-bank-that-remembers-th
     (2.8 waves, 22 s, before); crests still run 2.7 wavelengths. The set bands
     remember the wind as long waves do (300 s), so a storm's sea after it has
     passed differs a little from before. Check: `core/Tests/SeaLookTests.cs`
-    (`AStormsWavesComeInSets`), `node tools/sealook.mjs stats --wind 5.05`
+    (`AStormsWavesComeInSets`), `node tools/sealook/sealook.mjs stats --wind 5.05`
     (`--sets 0` is the sea without them).
 - `Sea`: the surface. It mixes the wave set's energy; its mesh's place is the
   origin waves are measured from.
@@ -43,15 +43,15 @@ remembers the wind (D12, `docs/adr/0012-the-sea-is-a-wave-bank-that-remembers-th
     "Without Unity").
 - `SmallWaves`: every wave shorter than 3.5 m, three tiling squares summed by
   an FFT on the graphics card each frame (`SmallWaves.compute`), for looks
-  only. Check: `tools/small.cs`.
+  only. Check: `tools/measure/sea/small.cs`.
 - `SeaFoam`: foam that stays where crests have broken; a square round the view
   that lays foam where the surface folds and lets it fade to lace
-  (`SeaFoam.compute`). `tools/foam.cs` prints how much of the sea is white.
+  (`SeaFoam.compute`). `tools/measure/sea/foam.cs` prints how much of the sea is white.
   - **Foam in a gale (B124), whitecaps by the wind (B218, halved by B221):** a crest breaks where the surface's Jacobian is
     under `breaksUnder` (by wind level 0 to 6: 0.15, 0.5, 0.6, 0.55, 0.555, 0.65, 0.625), set so the share of the
-    sea in whitecaps rises steeply with the wind (held weather at sea, `tools/foam.cs` "thin or more" after 45 s:
+    sea in whitecaps rises steeply with the wind (held weather at sea, `tools/measure/sea/foam.cs` "thin or more" after 45 s:
     0, 1.4, 3.2, 9.4, 11.9 and 12.7% at levels 1 to 6, halfway between before B218 and B218's, the user's "split the
-    difference"; `node tools/whitecaps.mjs [--pictures <folder>]`), so a rough sea shows from the beach under a clear sky. From
+    difference"; `node tools/measure/sea/whitecaps.mjs [--pictures <folder>]`), so a rough sea shows from the beach under a clear sky. From
     `streaksFrom` (4) to `streaksFull` (6.5) old foam is drawn into streaks
     along the wind: `FoamStreaks.hlsl` (shared by the compute and
     `Sea.shader`) lays fixed lines in the water, about 1.6 m wide and tens of
@@ -69,7 +69,7 @@ remembers the wind (D12, `docs/adr/0012-the-sea-is-a-wave-bank-that-remembers-th
     the lumps, at most 0.9 (`farOff`, `broken` in `Sea.shader`), so a far
     breaking crest is a soft broken patch, not a flat floe with a hard rim. The far sea's white (Monahan's
     cover) is held to `FarWhiteMost` (0.35) in `Sea.shader`. Check: the share
-    of the foam square that is white at wind 4, 5 and 6 (`tools/foam.cs`
+    of the foam square that is white at wind 4, 5 and 6 (`tools/measure/sea/foam.cs`
     after a minute in that wind): about 10%, 13% and 20% "thin or more"
     (before B124: 27%, 63% and 90%).
   - **Foam on the waves drawn (B193):** the foam square folds only the waves the sea's mesh draws at each texel
@@ -117,7 +117,7 @@ remembers the wind (D12, `docs/adr/0012-the-sea-is-a-wave-bank-that-remembers-th
   `sheetClear` (6 m). (B125: before, each streak lay along its drop's flight
   in the world, and in a gale, the rain nearly flat, they all ran to the
   point on the horizon the wind blew from or to, like a jump to light speed.)
-  Film it with `node tools/film-weather.mjs` (`../../tools/CLAUDE.md`).
+  Film it with `node tools/views/film-weather.mjs` (`../../tools/CLAUDE.md`).
   A burst of spray when a sea comes over a deck (`Spray.Awash`). From
   wind level `tearsFrom` (3.6) to one level more (`tearsAll`) the spray
   thrown up by crests, bows, slams and seas over a deck tears into fine
@@ -144,7 +144,7 @@ remembers the wind (D12, `docs/adr/0012-the-sea-is-a-wave-bank-that-remembers-th
   absorption plus `ThroughGreenAbsorbs`, then `ThroughGrey` (0.4) of it taken to grey, times
   `ThroughGain` (1.4). Only in a storm's sea (`ThroughSeaFrom` 1.5 m to full 2 m more). `_ThroughBright`
   (1) on the material; `ThroughFarKept` keeps 0.3 of it far off.
-  Pictures: `tools/film-weather.mjs` from a still place in a held gale (`--flash km@bearing` holds a
+  Pictures: `tools/views/film-weather.mjs` from a still place in a held gale (`--flash km@bearing` holds a
   near flash, B144); `docs/backlog/pictures/B144/`, `docs/backlog/pictures/B156/`.
 - `HullMask.shader` keeps the sea out of open hulls (a stencil), marked from the lid's upper face only (B198), so an eye below the gunwale still sees the sea beyond the far side.
 - `Sea.shader` and `SeaWaves.hlsl` do the same maths as `SeaWaves.cs`.
@@ -169,10 +169,10 @@ or more over the sea (kept in steps of 64, 128 and 256 m) gets rows that thin wi
 (no fine middle under a high eye), and `SeaSpacing` (the shader, `_SeaFine.w`, `_SeaFar`), `Sea.MeshSpacingAt` and the
 foam's kernel take the same spacing. The mesh is made again when the eye crosses a step (by 10% of the step, `SeaRings.HeightSlack`, so an eye bobbing about a step does not make it again each crossing, T62) or the world's radius changes.
 The camera sees to `Reach.CameraFar` (525 km, the flat sea's corner) where it saw to 8 km; the far shapes are still drawn
-nearer and smaller past `Reach.DrawnAt`. Lint (`tools/lib/far.mjs`): the drop is written once in the shaders (three
+nearer and smaller past `Reach.DrawnAt`. Lint (`tools/work/rules/far.mjs`): the drop is written once in the shaders (three
 copies before: `EarthBent`, the far island's clip and the sky's deck), no other shader asks `WorldBend()`, and in C# the
-drop is written only in the world's shapes. The sea's drawn edge against the horizon: `tools/sea-edge-views.txt` (the sea
-alone on magenta, `layer=sea`, at four radii and five heights) and `python tools/sea_edge.py <take>`.
+drop is written only in the world's shapes. The sea's drawn edge against the horizon: `tools/views/far/sea-edge-views.txt` (the sea
+alone on magenta, `layer=sea`, at four radii and five heights) and `python tools/views/sea_edge.py <take>`.
 
 ## The sea at the world's seam (W11)
 
@@ -234,14 +234,14 @@ apart, and at the band's edges the sea is the sea outside to the bit (the other 
   as well as up and down, as a real deep-water orbit does, not `q` times
   that. With `q` in it the swell's water ran to and fro at about 1.3 m/s,
   faster than the raft sails, and turned it across the swell and stopped it.
-- Check: `node tools/weather.mjs swell [crossing] [--minutes 60] [--step 1]
+- Check: `node tools/measure/weather/weather.mjs swell [crossing] [--minutes 60] [--step 1]
   [--from <s>] --core` (or the .NET tool directly: `dotnet
   core/Weather/bin/Release/net8.0/weather.dll swell crossing 20 1`): a line a
   minute on the way from the village's dock to the nearest island, the
   swell's way, height, length and period beside the wind sea's, and the most
   it turned. Tests: `WeatherTests.TheSwellHoldsItsQuarterAcrossACrossing`,
   `TheSwellStandsOutFromTheWindSeaOnTheFirstCrossing`.
-- Felt in the raft: `node tools/swell.mjs [folder] [--seconds 40] [--wind 1]`
+- Felt in the raft: `node tools/measure/sea/swell.mjs [folder] [--seconds 40] [--wind 1]`
   (Play mode, about ten minutes): on the open sea in the weather's swell,
   the sail down and the wind's waves stilled, the raft held at each heading
   to the swell (only its turn about the vertical locked): its roll and pitch;
@@ -313,8 +313,8 @@ built yet** (below).
 - **Drawn:** `_SeaWaveSetB[i].w` is the tag and `_SeaBend` (float4[6]) the islands (`Pack`); `SeaWaves.hlsl`'s
   `SeaShare` is `Share` line for line, in `SeaDisplace` and `SeaLongSlope`. `SeaFoam.compute` sums the swell at
   its full height (it barely folds anywhere: no foam to differ in the lee).
-- **Not taken in:** `tools/float.cs` still sums the waves without the share (it checks the open sea).
-- `node tools/swell-lee.mjs [--seconds 60] [--pictures <folder>]` (Play mode): the sea's height as boats float on
+- **Not taken in:** `tools/measure/sea/float.cs` still sums the waves without the share (it checks the open sea).
+- `node tools/measure/sea/swell-lee.mjs [--seconds 60] [--pictures <folder>]` (Play mode): the sea's height as boats float on
   it, sampled at the open sea upswell, in the home island's lee and where the bent swell crosses beside it, with
   the core's shares there.
 
@@ -413,7 +413,7 @@ most) at the village and 0.49 (1.34) at across20, under the far swell's 1.29.
   (`StormSwell.Wave`, tag `StormSwell.Tag`), counted in the sea's height and period; floated and drawn times the
   storm swell's own islands' lee (`StormSwell.Share`; `_SeaStormBend`, float4[18], and `SeaStormLee` in
   `SeaWaves.hlsl`).
-- `node tools/storm-swell.mjs` (Play mode): the storm swells off the village and at the open sea's skip point: each
+- `node tools/measure/sea/storm-swell.mjs` (Play mode): the storm swells off the village and at the open sea's skip point: each
   one's height, period, the way it comes from against the way to its storm, how far off and how long before it
   is overhead.
 
@@ -448,19 +448,19 @@ calm (`Calm`, B59; `weather-and-storms.md`) does to the drawn water.
   the far sea's white) goes; the surf's and the wake's stay.
 - The wave bank is unchanged: its wind sea dies as it remembers the wind
   (D12) and the swell stays, so what floats is unchanged (D3).
-- Check: `node tools/calm.mjs [folder]` (Play mode, the view 200 m off the
+- Check: `node tools/measure/sea/calm.mjs [folder]` (Play mode, the view 200 m off the
   dock's head, a calm brought over it, the game four times as fast) prints
-  `tools/calm.cs` before the signs, as the calm comes, in its middle, as the
+  `tools/measure/sea/calm.cs` before the signs, as the calm comes, in its middle, as the
   wind comes back and after: the calm, the glass there and 500 and 1000 m
   upwind, the wind, the small waves' significant height (from `SmallWaves`'
   squares at the shader's steepness), the foam round the view, the swell's
   and the whole sea's significant height; with a folder, pictures toward
   the island and toward the wind at four of those moments, and a sheet.
   `--film <folder> [--film-before 30]` films 20 s toward the wind from that
-  many seconds before the wind comes back, as `tools/film.mjs` does
+  many seconds before the wind comes back, as `tools/views/film.mjs` does
   (`--film-seconds` for longer, `--times 1` to draw every flash,
   `--no-lightning` to tell the lightning's part from the rest), then the
-  flashes seen and `tools/reflect.py flash`: the whole sea's brightness
+  flashes seen and `tools/measure/sea/reflect.py flash`: the whole sea's brightness
   from frame to frame, and in 72 patches.
 
 ## The glass sea's reflection (B74)
@@ -535,17 +535,17 @@ In `Sea.shader`, looks only:
   (`FlashOutOfProbe`, `FlashBack`, on the render pipeline's camera events
   for reflection cameras): a probe drawn during a flash held the lit cloud,
   and the ambient light from it, for its 2 s.
-- Check: `node tools/glass.mjs <folder> --reflect` (by day, at dusk toward
+- Check: `node tools/measure/sea/glass.mjs <folder> --reflect` (by day, at dusk toward
   the sun and at night away from the moon, a level picture each from 2.5 m
-  with a 60 degree view, `tools/reflect.py bands`: the water against the sky
+  with a 60 degree view, `tools/measure/sea/reflect.py bands`: the water against the sky
   the same angle above, at 2, 5, 10 and 20 degrees; at night the stars 2 to
-  25 degrees up and down, `tools/reflect.py stars`; then the night again,
+  25 degrees up and down, `tools/measure/sea/reflect.py stars`; then the night again,
   held, once the wind is back). `--moments 6` measures the night's glass
   at six moments 3 s apart and sums the stars: the swell under the view
   is one long slope at a time, so at one moment the stars sit higher or
   lower in the water than at the next and the count from 2 to 25 degrees
   moves with it (B90: 0.79 to 1.00 of the sky's from moment to moment). The far lightning:
-  `node tools/calm.mjs --film <folder> --times 1 --lead 60 --film-before 200 --film-seconds 80 --hour 22`.
+  `node tools/measure/sea/calm.mjs --film <folder> --times 1 --lead 60 --film-before 200 --film-seconds 80 --hour 22`.
 - **The far sea is hazed by its own distance (F06, D20).** The sea's last step is `Air.hlsl`'s `AiredToward`: the
   water's own colour, at every distance, is drawn toward the far haze on its bearing (`FarHaze`, `sky-and-light.md`
   "The far haze") by what the air leaves at its distance from the eye in three dimensions (`AirSeen`), as the land is.
@@ -565,7 +565,7 @@ In `Sea.shader`, looks only:
   past it the water is the far water's: `Shaders/SeaFar.hlsl` (layer far: the whitecaps too far off to see a crest
   break, `FarWhite`; a far flash under its cloud, `FarFlashAlong`; `FarWaterAlong`, the eye's ray taken as going
   10 km into the water, so nothing is seen through it), the sky in the water from the reflection probe alone, and
-  no screen read at all. Lint (`tools/lib/far.mjs`): a screen read in the sea's files outside `SeaNear.hlsl` fails,
+  no screen read at all. Lint (`tools/work/rules/far.mjs`): a screen read in the sea's files outside `SeaNear.hlsl` fails,
   one in `SeaFar.hlsl` fails as far code, and `MostFarPixelReads` is 0.
 
 ## The surf (B06)
@@ -618,8 +618,8 @@ the still water):
 - **The wet band** (`Land.shader`, B94's look): its edge is read through a warp of three octaves (0.6, 0.3 and
   0.08 m), how long it takes to dry varies 0.55 to 1.35 times along the beach (about 5 m across) and its
   darkness 0.7 to 1 (about 3 m), so it is never one even stripe.
-- Pictures: `node tools/surf.mjs shots <folder>` (its `wash-*` and `home-*` views); a film of washes on the
-  home island's lagoon beach: `node tools/film-weather.mjs <out.mp4> --fair --wind 3 --toward -0.87,0.5 --hour
+- Pictures: `node tools/measure/sea/surf.mjs shots <folder>` (its `wash-*` and `home-*` views); a film of washes on the
+  home island's lagoon beach: `node tools/views/film-weather.mjs <out.mp4> --fair --wind 3 --toward -0.87,0.5 --hour
   10.5 --at 122.5,1.7,229.5 --yaw 120 --pitch -14 --seconds 16 --settle 10` (`--fair`: a fair sky).
 
 ## The reef's shelter (B53)
@@ -726,28 +726,28 @@ lie 20, 18, 13, 7 and 3.
 
 ## Checks
 
-- `node tools/surf.mjs` (Play mode): the game begun wrecked on the starting
-  island, then `tools/surf.cs`: the drawn surface (`Editor/SurfCheck.compute`,
+- `node tools/measure/sea/surf.mjs` (Play mode): the game begun wrecked on the starting
+  island, then `tools/measure/sea/surf.cs`: the drawn surface (`Editor/SurfCheck.compute`,
   on the graphics card) against `Sea.Sample` at twenty places in the starting
   island's surf, at 1 m and 3 m waves, and how far out the waves break.
-  `surf.mjs shots <folder>` takes the views of `tools/surf-views.txt`.
-- `node tools/lagoon.mjs` (Play mode, by the home island): the significant
+  `measure/sea/surf.mjs shots <folder>` takes the views of `tools/views/near/surf-views.txt`.
+- `node tools/measure/sea/lagoon.mjs` (Play mode, by the home island): the significant
   height at a 1 m and a 3 m sea at five points across the home lagoon, the
   dock's head, the gap and 200 m outside, and the drawn against the
   floated-on surface there (1 cm); `raft` ties the raft at the dock in a 3 m
   sea for ten minutes (its greatest tilt and heave); `shots <folder>` the
   lagoon from the dock and the reef; `kinds` the share inside and outside
   the reef of an atoll, a cay, a high island and an islet (none for an islet).
-- The sea's check, in Play mode: `unity command eval --timeout 300 -- "$(cat ../tools/sea.cs)"`
+- The sea's check, in Play mode: `unity command eval --timeout 300 -- "$(cat ../tools/measure/sea/sea.cs)"`
   prints the waves, the costs and the biggest jolt in the water over ten
   minutes of weather.
 - Does a boat float on the drawn water: in Play mode,
-  `unity command eval --timeout 300 -- "$(cat ../tools/float.cs)"`.
-- The close water's look: `node tools/water.mjs <folder> [wind 0-6] [seconds] [views file]`
-  shoots the views in `tools/water-views.txt`, each after the sea has run some
+  `unity command eval --timeout 300 -- "$(cat ../tools/measure/sea/float.cs)"`.
+- The close water's look: `node tools/views/water.mjs <folder> [wind 0-6] [seconds] [views file]`
+  shoots the views in `tools/views/near/water-views.txt`, each after the sea has run some
   seconds in it (foam needs the waves to move).
-- A flicker in the water: `tools/film.mjs` (`../../tools/CLAUDE.md`). Two were
+- A flicker in the water: `tools/views/film.mjs` (`../../tools/CLAUDE.md`). Two were
   found this way: the sea flickering at each step of its mesh, and the sail
   changing sides every frame before the wind.
-- After changing the sea: `node tools/weather.mjs kept` (out of Play mode)
+- After changing the sea: `node tools/measure/weather/weather.mjs kept` (out of Play mode)
   writes the Editor's kept answers again; commit them with the change.

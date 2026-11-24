@@ -2,10 +2,10 @@
 // The loom checked in play (B10): Play mode in the open Editor, the game begun and jumped to the village. Twelve bundles hung on the rack by script and the world's clock moved on twelve hours (the rack and the loom empty, a woven sail on the dock's head?) and six (half the cloth, six left?), at the village and again four kilometres off; the woven sail carried from the dock to the raft by hand and let go at its mast (fitted, the old sail rolled on the deck?), then the old one put back the same way; a save between the steps, the state changed, loaded (the same?). With --pictures <folder>: the loom empty, half and full, and the raft under each sail.
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
-import * as editor from './lib/editor.mjs';
-import { take } from './lib/lock.mjs';
+import * as editor from '../../lib/editor.mjs';
+import { take } from '../../lib/lock.mjs';
 
-const usage = `node tools/loom.mjs [--times 2] [--pictures <folder>] [--verbose]
+const usage = `node tools/measure/land/loom.mjs [--times 2] [--pictures <folder>] [--verbose]
     each step's numbers, then "loom: as meant" or "loom: NOT as meant"`;
 
 const args = process.argv.slice(2);

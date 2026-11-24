@@ -1,8 +1,11 @@
 # The tools and the checks
 
-Every tool is in `tools/` at the repo's root and says what it does in its
-first line and with `--help`. Run them from the repo's root
-(`node tools/<name>.mjs`); from `unity/`, `node ../tools/<name>.mjs`.
+Every tool is in a folder of `tools/` by what it is for (`tools/README.md`, T76): `work/` the backlog and the
+repository's own rules, `make/` building, releasing and the nightly, `check/` the checks a batch runs, `views/` the
+pictures and the lists of views, `measure/` the measurers by area, `lib/` what they share. Each says what it does in its
+first line and with `--help`. Run them from the repo's root (`node tools/<folder>/<name>.mjs`); from `unity/`,
+`node ../tools/<folder>/<name>.mjs`. Below, a tool is named by its path inside `tools/`. A tool's path named anywhere
+live that is not there fails the tools' tests (`work/tool-paths.mjs`).
 
 ## Every tool
 
@@ -12,82 +15,82 @@ from there.
 
 | Tool | What it proves | Takes |
 |---|---|---|
-| `lint.mjs` | no comment on a new or changed line, no direct read of Unity's time (`game-clock.md`), no `TestContext.WriteLine(` in a test, nothing that touches Unity in a MonoBehaviour's or ScriptableObject's field initializer (T33: it leaves the component's other fields empty), one writing class for each shader global (T56, D20: `lib/globals.mjs`; `_CloudsFromPass`, `_CloudStepScale` and `_FlashColor`, two writers each, warn until their task), the far field's rules (F02, F05, F06, D20: `lib/far.mjs`: `unity_FogColor` read only in `Air.hlsl`, the world's drop written once, no screen read in far or sky shaders, the sea's own listed by function; T62: the screen reads in a shader both near and far, which run on far pixels too, at most `MostFarPixelReads`, 0 since F07: the sea's screen reads are only in its near water's include, `SeaNear.hlsl`, and a screen read anywhere else in the sea's files fails), no new reach across the module map (R01, D22: `lib/modules.mjs`; the old ones in `modules-known.txt`, the curator's, their count printed); ends "no errors" | seconds |
-| `layers.mjs [base]` | which layers (near, middle, far, sky, shared; `tools/layers.txt`, T56, D20) the branch's changes touch since base, and the checks each needs; a file under `unity/Assets/Boat/` in no row fails it; `--all` every script and shader with its layer, `--tasks 10` the last ten task commits | seconds |
-| `modules.mjs [base]` | the module map (R01, D22; `tools/modules.txt`): module by module what each uses and what uses it, the cycles, the twenty worst reaches by count and by cost (commits touching both ends, from git), the module pairs by cost, the functions most tasks edit, the values with several writers, and what the method does not see; with a base, the modules (and layers) the branch touches; `--reaches <from> [to]` every reach out of a module, `--known` the list `modules-known.txt` holds (the curator's). The write-up of 2026-11-22: `docs/studies/modules-2026-11-22.md` | seconds |
-| `compile.mjs [build]` | the Editor takes in changed files and compiles: C# errors, then "compiled"; `build` also rebuilds the scene | 1 to 2 min with the tests |
-| `tests.mjs [--quiet] [--all] [--only A,B]` | the EditMode tests (`tools/tests.cs`) only Unity can run (below, T21): a line a test, then "all passed"; exits 1 on a failure | under a minute on the PC; `--all` about 13 min |
+| `work/lint.mjs` | no comment on a new or changed line, no direct read of Unity's time (`game-clock.md`), no `TestContext.WriteLine(` in a test, nothing that touches Unity in a MonoBehaviour's or ScriptableObject's field initializer (T33: it leaves the component's other fields empty), one writing class for each shader global (T56, D20: `work/rules/globals.mjs`; `_CloudsFromPass`, `_CloudStepScale` and `_FlashColor`, two writers each, warn until their task), the far field's rules (F02, F05, F06, D20: `work/rules/far.mjs`: `unity_FogColor` read only in `Air.hlsl`, the world's drop written once, no screen read in far or sky shaders, the sea's own listed by function; T62: the screen reads in a shader both near and far, which run on far pixels too, at most `MostFarPixelReads`, 0 since F07: the sea's screen reads are only in its near water's include, `SeaNear.hlsl`, and a screen read anywhere else in the sea's files fails), no new reach across the module map (R01, D22: `work/rules/modules.mjs`; the old ones in `work/modules-known.txt`, the curator's, their count printed); ends "no errors" | seconds |
+| `work/layers.mjs [base]` | which layers (near, middle, far, sky, shared; `tools/work/layers.txt`, T56, D20) the branch's changes touch since base, and the checks each needs; a file under `unity/Assets/Boat/` in no row fails it; `--all` every script and shader with its layer, `--tasks 10` the last ten task commits | seconds |
+| `work/modules.mjs [base]` | the module map (R01, D22; `tools/work/modules.txt`): module by module what each uses and what uses it, the cycles, the twenty worst reaches by count and by cost (commits touching both ends, from git), the module pairs by cost, the functions most tasks edit, the values with several writers, and what the method does not see; with a base, the modules (and layers) the branch touches; `--reaches <from> [to]` every reach out of a module, `--known` the list `work/modules-known.txt` holds (the curator's). The write-up of 2026-11-22: `docs/studies/modules-2026-11-22.md` | seconds |
+| `make/compile.mjs [build]` | the Editor takes in changed files and compiles: C# errors, then "compiled"; `build` also rebuilds the scene | 1 to 2 min with the tests |
+| `check/tests.mjs [--quiet] [--all] [--only A,B]` | the EditMode tests (`tools/check/tests.cs`) only Unity can run (below, T21): a line a test, then "all passed"; exits 1 on a failure | under a minute on the PC; `--all` about 13 min |
 | `dotnet test core` | the weather's and the sea's numbers without Unity (below); the long ones with `--settings core/Tests/long.runsettings` | about 4 min on the Mac (T39); the long ones about 28 min there |
 | `node --test "tools/**/*.test.mjs"` | the tools' own tests; no Unity | seconds |
-| `sailing.mjs [trip] [calm] [swell] [way]` | sailing without Unity: the first crossing, a calm's coasting, the swell's feel and way, beside the Unity run's (below, "Without Unity"); `cross` the forest island's crossings, each home leg setting off when its out leg ends, the sea blended between 10 s knots as play blends it (B155, about 25 min on the Mac); `course` the ship with the wheel held at its balance, her heading's drift under each set of sails and lying in a swell, and her turn hard over (B269, B270, about 10 min on 16 cores); `oars` the ship rowed (B273, about 2 min); `weather` the ship in heavy weather (B277, about 8 min); `limit` the ship's speed limit (B278, about 2 min); `lean` the ship's lean and her ports (B280, about 3 min), `weather today` the ship as before B280; one leg alone: `dotnet core/Sailing/bin/Release/net8.0/sailing.dll leg <seed> <out\|home> <sailed\|paddled\|raft> [<world s>]` | about 1.5 min on 4 cores |
+| `check/sailing.mjs [trip] [calm] [swell] [way]` | sailing without Unity: the first crossing, a calm's coasting, the swell's feel and way, beside the Unity run's (below, "Without Unity"); `cross` the forest island's crossings, each home leg setting off when its out leg ends, the sea blended between 10 s knots as play blends it (B155, about 25 min on the Mac); `course` the ship with the wheel held at its balance, her heading's drift under each set of sails and lying in a swell, and her turn hard over (B269, B270, about 10 min on 16 cores); `oars` the ship rowed (B273, about 2 min); `weather` the ship in heavy weather (B277, about 8 min); `limit` the ship's speed limit (B278, about 2 min); `lean` the ship's lean and her ports (B280, about 3 min), `weather today` the ship as before B280; one leg alone: `dotnet core/Sailing/bin/Release/net8.0/sailing.dll leg <seed> <out\|home> <sailed\|paddled\|raft> [<world s>]` | about 1.5 min on 4 cores |
 | `dotnet run --project core/Islands -c Release -- census\|horizon\|dials\|gorge\|views\|spectacle\|ground\|loop\|nature\|sheet\|world\|atlas\|cities\|closeup\|lineup\|biome\|mouth\|asks\|faults [seed] [out.png] [count] [world]` | the island maker and the goals without Unity (D26, D25): `census` how many islands the world holds and could, `sheet` islands drawn from above into a PNG (one of each biome, or with `world` the squares nearest home), `world` the whole map a dot an island with the great sites, the five cities and their sea lanes, `cities` the five city islands, `mouth` a cave mouth's cut and collar on a 2 m grid, `closeup` great sites with their streets, ramps, terraces and fields close up, `lineup` islands of every size at one scale, `biome <id>` ten islands of one biome, `dials` the horizon under lower islands, haze and sparser seas at 2,000, 1,000 and 600 km; `gorge` three gorges from above and in section, with the lines of sight from the bridge (D35); `views [seed] [out.png]` nine islands' sights, lookouts and lines of sight from above, and `views <seed> counts <n>` the rules' numbers over n islands (D36); `spectacle [seed] [folder]` mock-ups of views from their lookouts (`Spectacle.cs`: rays marched over the ground, the forest's canopy, the sea and the sky at the sight's hour, the sight sketched in), which the chart also draws for every gorge and about one island in sixteen (ringed white); `nature [seed] [folder]` every biome's plants, stone and animals for the field guide (`tools/nature/out/nature.json`, not in git; serve `tools/nature/` with it beside the page; D37); `loop [seed] [folder]` the world for the loop prototype (`tools/loop/out/loop.json`, not in git: every island with its goods, sites, views, anchorage and coast; P6, about 50 s); `ground [seed] exact|tiles|error [passes]` a city island's ground read on the ground mesh's grid exactly or from `MadeGround`'s tiles, and how far the tiles are from exact between the grid's points (time the first two with `time`); `horizon` how many islands a crew sees from the deck, the crow's nest and a hilltop, today's squares against the seascapes, on 2,000 and 600 km worlds (D33); `atlas [seed] [folder] [squares]` the whole world (the seascapes, or today's squares) for the HTML chart in `tools/atlas/` (D32; into `tools/atlas/out/`, not in git; serve the folder and open `index.html`, about 50 s), `asks` home's board for some days, `faults` why recipes fail the landing check | about 30 s each |
 | `node tools/loop/bot.mjs [--hours 60] [--crews 8]` | the loop prototype's pacing (P6, E1; `docs/PROTOTYPES.md`): crews played by the computer on `tools/loop/rules.js` over the island maker's world, coins an hour by ask kind, hours of play to the canoe and the ship, where the time goes; `tools/loop/index.html` plays the same rules by hand (serve the folder with `out/loop.json`) | seconds |
-| `python tools/ship-plan.py [out.png]` | the ship's plan drawn from `ShipPlan`'s numbers: side, top, midships and each level (B260; `docs/backlog/pictures/B260/ship-plan.png`) | seconds |
-| `python tools/ship-plan.py parts [out.png]` | the ship drawn from her parts (`ShipParts`, `sailing.dll parts`): from starboard, the starboard bow and the starboard quarter, in the kit's colours (B268; `docs/backlog/pictures/B268/ship-parts.png`) | seconds |
-| `crossing-sea.mjs [--leg 2700]` | the crossing's wind and waves in play and in the core side by side (T28; below) | about 2 min |
-| `sealook.mjs stats\|compare\|bench` | the storm sea's look without Unity: its steepness, folding, crest length and sets in numbers, and a browser bench to tune it by eye (below, "The storm sea's look") | seconds; the bench stays up |
-| `tour.mjs [quick]` | the scripted run: has play got worse (below); it builds first only when code changed since a build that said it succeeded (B38: the build's line is read only from after this build began, and a failed build leaves no stamp, so the next run builds again); `TOUR_ARGS`: `-tour-post <n>` ties the first trip at that dock post (B110), `-tour-swim` the swim under the raft alone, `-tour-wrap` a crossing of the world's seam alone (W02), `-tour-shots <folder>` pictures of the swim under the raft at 0.5, 0.6, 2, 5 and 10 s (T40) | about 3 min on the PC (`quick` under 2), 11 on the Mac; the full run 23 min on the Mac |
-| `build.mjs`, then `net.mjs <folder> 30` | the build starts: two players and a rudder at 35 degrees (`../unity/Assets/Boat/Scripts/Net/CLAUDE.md`) | 5 to 10 min together |
-| `bench.mjs` | frame rate on a build (below) | 1 to 2 min a view, about 5 for all |
-| `guards.mjs` | each playtest problem and each kept proof as a pass or a fail with a number (below, T44) | about 25 min |
-| `views.mjs <views file> <folder> [--editor] [--game <arg>]` | the built game's own pictures of a list of views (below, T52) | about 3 s a view |
-| `golden.mjs take`, then `compare` | the look against the pictures the user approved, taken by the build (below, T43, T52) | about 2 min |
-| `playthrough.mjs <folder>` | films of the problem areas, from one's own eyes and from beside (below, T42) | about 6 min |
-| `nightly.mjs` | all of it, unattended at 03:00 in its own clone, a report a night (below, T42) | about 75 min |
+| `python tools/measure/boats/ship-plan.py [out.png]` | the ship's plan drawn from `ShipPlan`'s numbers: side, top, midships and each level (B260; `docs/backlog/pictures/B260/ship-plan.png`) | seconds |
+| `python tools/measure/boats/ship-plan.py parts [out.png]` | the ship drawn from her parts (`ShipParts`, `sailing.dll parts`): from starboard, the starboard bow and the starboard quarter, in the kit's colours (B268; `docs/backlog/pictures/B268/ship-parts.png`) | seconds |
+| `measure/sea/crossing-sea.mjs [--leg 2700]` | the crossing's wind and waves in play and in the core side by side (T28; below) | about 2 min |
+| `sealook/sealook.mjs stats\|compare\|bench` | the storm sea's look without Unity: its steepness, folding, crest length and sets in numbers, and a browser bench to tune it by eye (below, "The storm sea's look") | seconds; the bench stays up |
+| `check/tour.mjs [quick]` | the scripted run: has play got worse (below); it builds first only when code changed since a build that said it succeeded (B38: the build's line is read only from after this build began, and a failed build leaves no stamp, so the next run builds again); `TOUR_ARGS`: `-tour-post <n>` ties the first trip at that dock post (B110), `-tour-swim` the swim under the raft alone, `-tour-wrap` a crossing of the world's seam alone (W02), `-tour-shots <folder>` pictures of the swim under the raft at 0.5, 0.6, 2, 5 and 10 s (T40) | about 3 min on the PC (`quick` under 2), 11 on the Mac; the full run 23 min on the Mac |
+| `make/build.mjs`, then `make/net.mjs <folder> 30` | the build starts: two players and a rudder at 35 degrees (`../unity/Assets/Boat/Scripts/Net/CLAUDE.md`) | 5 to 10 min together |
+| `measure/bench.mjs` | frame rate on a build (below) | 1 to 2 min a view, about 5 for all |
+| `check/guards.mjs` | each playtest problem and each kept proof as a pass or a fail with a number (below, T44) | about 25 min |
+| `views/views.mjs <views file> <folder> [--editor] [--game <arg>]` | the built game's own pictures of a list of views (below, T52) | about 3 s a view |
+| `check/golden.mjs take`, then `compare` | the look against the pictures the user approved, taken by the build (below, T43, T52) | about 2 min |
+| `check/playthrough.mjs <folder>` | films of the problem areas, from one's own eyes and from beside (below, T42) | about 6 min |
+| `make/nightly.mjs` | all of it, unattended at 03:00 in its own clone, a report a night (below, T42) | about 75 min |
 
 The rest, each in its area's file:
 
-- `film.mjs`, `film-weather.mjs`, `tour-spread.mjs`, `tour-editor.mjs`: below.
+- `views/film.mjs`, `views/film-weather.mjs`, `check/tour-spread.mjs`, `check/tour-editor.mjs`: below.
 - **No gizmos in films or pictures (T24):** `editor.play()` (`lib/editor.mjs`) turns the Game view's gizmos off
   (the speakers' icons) every time a tool begins Play mode, and leaves them off; `editor.gizmos(on)` sets them.
-- `weather.mjs`, `pace.mjs`, `storm.mjs`, `tools/weather.cs`:
+- `measure/weather/weather.mjs`, `measure/weather/pace.mjs`, `measure/weather/storm.mjs`, `tools/measure/weather/weather.cs`:
   `weather-and-storms.md`.
-- `sky.mjs`, `editview.mjs`, `fog.mjs`: `sky-and-light.md`.
-- `surf.mjs`, `lagoon.mjs`, `water.mjs`, `calm.mjs`, `swell.mjs`, `swell-lee.mjs`, `storm-swell.mjs`, `calm.cs`, `tools/sea.cs`, `float.cs`, `foam.cs`, `small.cs`,
-  `surf.cs`: `sea-and-waves.md`.
-- `polar.mjs`, `fast.mjs`, `rudder.mjs`, `sail.mjs` (and `sail.cs`), `dock.mjs`, `aground.mjs`: `../unity/Assets/Boat/Scripts/Boats/CLAUDE.md`.
-- `landing.mjs`, `washup.mjs`, `glass.mjs`, `skip.mjs` (the skip points in a high sea, B37): `../unity/Assets/Boat/Scripts/Land/CLAUDE.md`.
-- `flax.mjs`, `loom.mjs`, `mast.mjs`, `carry.mjs`, `torch.mjs`, `haul.mjs`, `gust.mjs`: `../unity/Assets/Boat/Scripts/Land/CLAUDE.md`.
-- `shrine.mjs`, `shrine-views.txt`: `../unity/docs/islands-and-land.md`.
-- `beach.mjs` (wet sand and footprints): `../unity/docs/islands-and-land.md`.
-- `mould-shelf.mjs [--pictures <folder>]` (B231: the shelf of moulds, a mould taken, used and put back, saved and loaded) and `net.mjs <folder> 60 local shelf`: `../unity/Assets/Boat/Scripts/Land/CLAUDE.md`.
-- `sandcastle.mjs` (scooping, stamping, knocking down, the sea): `../unity/Assets/Boat/Scripts/Land/CLAUDE.md`.
-- `hands-ashore.mjs [--film <folder>]` (B217: each loose thing carried, every holding wrist against the drawn thing) and `net.mjs <folder> 100 local ashore`: `../unity/Assets/Boat/Scripts/Land/CLAUDE.md`.
-- `hurried-deeds.mjs [--times 4] [--as-before]` (B225: seated and hurried, the oars' dip sounds to each stroke drawn and the bucket's dips a second): `../unity/Assets/Boat/Scripts/Play/CLAUDE.md`.
-- `sand-hands.mjs [--film <folder>]` (down at the sand, B216: dig, carry and pour handfuls, push a channel, pat, a double handful, the sand's total read back after each) and `net.mjs <folder> 90 local sandhands` (the same seen by a second player): `../unity/Assets/Boat/Scripts/Land/CLAUDE.md`.
-- `whitecaps.mjs [--levels 1,2,3] [--pictures <folder>]` (the share of the sea in whitecaps by wind level, B218, B221): `../unity/docs/sea-and-waves.md`.
-- `poured-castle.mjs [--film <folder>] [--handfuls 40]` (B224: a heap poured by hand, a castle stamped on it, knocked down, a walk over the patch, the sand's total after each): `../unity/Assets/Boat/Scripts/Land/CLAUDE.md`.
-- `sand.mjs [--film <folder>]` (soft sand, B209: a scoop's mound and moat, prints, leaving and coming back, the sea over it): `../unity/Assets/Boat/Scripts/Land/CLAUDE.md`.
-- `sound.mjs`, `aboard-sounds.mjs`: `../unity/Assets/Boat/Scripts/Sound/CLAUDE.md`.
-- `third-person.mjs [--film <folder>]` (B244: third person set by the menu and kept, the aim the eyes', the camera pulled in at a hut's wall, in a hut and at the sail, never under the sea, one's own head drawn; a film a scene): `../unity/Assets/Boat/Scripts/Play/CLAUDE.md`.
-- `jump.mjs`, `looking-down.mjs` (and `own-view.cs`), `wading.mjs`, `footing.mjs`, `rest.mjs`, `view-clear.mjs`, `hurry.mjs`, `seated.mjs`, `hurry-film.mjs`, `hop.mjs` (B240: jumping off the raft: a dive only into deep water, a hop elsewhere, the edge holds), `debug-menu.mjs` (B249: the menu's Debug page worked with a gamepad made by the Input System): `../unity/Assets/Boat/Scripts/Play/CLAUDE.md`.
-- `peg.mjs [--minutes 5] [--film <folder>]` (B253: the autopilot peg holds a heading while the player walks the deck, and lets go for the tiller, for a second taking and near land): `../unity/Assets/Boat/Scripts/Boats/CLAUDE.md`.
-- `bell.mjs [--film <folder>]` (B255: the dock's bell struck by hand brings a raft to the berth, flat while one lies there) and `landing.mjs moored` (the berth's rafts saved and loaded): `../unity/Assets/Boat/Scripts/Boats/CLAUDE.md`.
-- `net.mjs` and its modes (`--three`: a second joiner, three players, B246): `../unity/Assets/Boat/Scripts/Net/CLAUDE.md`.
-- `switches.mjs [--film <folder>]` (B254: the gong, the storm shrine and the calm stone worked by hand, and the Debug page's time and storm rows): `../unity/docs/islands-and-land.md`.
-- `hut.mjs [--hour h] [--film <folder>]` (walking into a hut, B234): `../unity/docs/islands-and-land.md`.
-- `kit.mjs` and `kit-shots.mjs <folder> [boats|wreck|village|huts]` (the building kit checked in play, and a picture of each built thing): `../unity/docs/building-kit.md`.
-- `shots.mjs <folder>`: screenshots aboard each boat and from the overview
+- `views/sky.mjs`, `views/editview.mjs`, `measure/weather/fog.mjs`: `sky-and-light.md`.
+- `measure/sea/surf.mjs`, `measure/sea/lagoon.mjs`, `views/water.mjs`, `measure/sea/calm.mjs`, `measure/sea/swell.mjs`, `measure/sea/swell-lee.mjs`, `measure/sea/storm-swell.mjs`, `measure/sea/calm.cs`, `tools/measure/sea/sea.cs`, `measure/sea/float.cs`, `measure/sea/foam.cs`, `measure/sea/small.cs`,
+  `measure/sea/surf.cs`: `sea-and-waves.md`.
+- `measure/boats/polar.mjs`, `measure/boats/fast.mjs`, `measure/boats/rudder.mjs`, `measure/boats/sail.mjs` (and `measure/boats/sail.cs`), `measure/boats/dock.mjs`, `measure/boats/aground.mjs`: `../unity/Assets/Boat/Scripts/Boats/CLAUDE.md`.
+- `measure/land/landing.mjs`, `measure/land/washup.mjs`, `measure/sea/glass.mjs`, `measure/land/skip.mjs` (the skip points in a high sea, B37): `../unity/Assets/Boat/Scripts/Land/CLAUDE.md`.
+- `measure/land/flax.mjs`, `measure/land/loom.mjs`, `measure/land/mast.mjs`, `measure/land/carry.mjs`, `measure/land/torch.mjs`, `measure/land/haul.mjs`, `measure/land/gust.mjs`: `../unity/Assets/Boat/Scripts/Land/CLAUDE.md`.
+- `measure/land/shrine.mjs`, `views/near/shrine-views.txt`: `../unity/docs/islands-and-land.md`.
+- `measure/land/beach.mjs` (wet sand and footprints): `../unity/docs/islands-and-land.md`.
+- `measure/land/mould-shelf.mjs [--pictures <folder>]` (B231: the shelf of moulds, a mould taken, used and put back, saved and loaded) and `make/net.mjs <folder> 60 local shelf`: `../unity/Assets/Boat/Scripts/Land/CLAUDE.md`.
+- `measure/land/sandcastle.mjs` (scooping, stamping, knocking down, the sea): `../unity/Assets/Boat/Scripts/Land/CLAUDE.md`.
+- `measure/land/hands-ashore.mjs [--film <folder>]` (B217: each loose thing carried, every holding wrist against the drawn thing) and `make/net.mjs <folder> 100 local ashore`: `../unity/Assets/Boat/Scripts/Land/CLAUDE.md`.
+- `measure/play/hurried-deeds.mjs [--times 4] [--as-before]` (B225: seated and hurried, the oars' dip sounds to each stroke drawn and the bucket's dips a second): `../unity/Assets/Boat/Scripts/Play/CLAUDE.md`.
+- `measure/land/sand-hands.mjs [--film <folder>]` (down at the sand, B216: dig, carry and pour handfuls, push a channel, pat, a double handful, the sand's total read back after each) and `make/net.mjs <folder> 90 local sandhands` (the same seen by a second player): `../unity/Assets/Boat/Scripts/Land/CLAUDE.md`.
+- `measure/sea/whitecaps.mjs [--levels 1,2,3] [--pictures <folder>]` (the share of the sea in whitecaps by wind level, B218, B221): `../unity/docs/sea-and-waves.md`.
+- `measure/land/poured-castle.mjs [--film <folder>] [--handfuls 40]` (B224: a heap poured by hand, a castle stamped on it, knocked down, a walk over the patch, the sand's total after each): `../unity/Assets/Boat/Scripts/Land/CLAUDE.md`.
+- `measure/land/sand.mjs [--film <folder>]` (soft sand, B209: a scoop's mound and moat, prints, leaving and coming back, the sea over it): `../unity/Assets/Boat/Scripts/Land/CLAUDE.md`.
+- `measure/sound/sound.mjs`, `measure/sound/aboard-sounds.mjs`: `../unity/Assets/Boat/Scripts/Sound/CLAUDE.md`.
+- `measure/play/third-person.mjs [--film <folder>]` (B244: third person set by the menu and kept, the aim the eyes', the camera pulled in at a hut's wall, in a hut and at the sail, never under the sea, one's own head drawn; a film a scene): `../unity/Assets/Boat/Scripts/Play/CLAUDE.md`.
+- `measure/play/jump.mjs`, `measure/play/looking-down.mjs` (and `measure/play/own-view.cs`), `measure/play/wading.mjs`, `measure/play/footing.mjs`, `measure/play/rest.mjs`, `measure/play/view-clear.mjs`, `measure/play/hurry.mjs`, `measure/play/seated.mjs`, `measure/play/hurry-film.mjs`, `measure/play/hop.mjs` (B240: jumping off the raft: a dive only into deep water, a hop elsewhere, the edge holds), `measure/play/debug-menu.mjs` (B249: the menu's Debug page worked with a gamepad made by the Input System): `../unity/Assets/Boat/Scripts/Play/CLAUDE.md`.
+- `measure/boats/peg.mjs [--minutes 5] [--film <folder>]` (B253: the autopilot peg holds a heading while the player walks the deck, and lets go for the tiller, for a second taking and near land): `../unity/Assets/Boat/Scripts/Boats/CLAUDE.md`.
+- `measure/boats/bell.mjs [--film <folder>]` (B255: the dock's bell struck by hand brings a raft to the berth, flat while one lies there) and `measure/land/landing.mjs moored` (the berth's rafts saved and loaded): `../unity/Assets/Boat/Scripts/Boats/CLAUDE.md`.
+- `make/net.mjs` and its modes (`--three`: a second joiner, three players, B246): `../unity/Assets/Boat/Scripts/Net/CLAUDE.md`.
+- `measure/land/switches.mjs [--film <folder>]` (B254: the gong, the storm shrine and the calm stone worked by hand, and the Debug page's time and storm rows): `../unity/docs/islands-and-land.md`.
+- `measure/land/hut.mjs [--hour h] [--film <folder>]` (walking into a hut, B234): `../unity/docs/islands-and-land.md`.
+- `measure/land/kit.mjs` and `measure/land/kit-shots.mjs <folder> [boats|wreck|village|huts]` (the building kit checked in play, and a picture of each built thing): `../unity/docs/building-kit.md`.
+- `views/shots.mjs <folder>`: screenshots aboard each boat and from the overview
   camera; leaves Play mode stopped.
-- `python tools/sheet.py <folder>`: a contact sheet of a folder of
+- `python tools/views/sheet.py <folder>`: a contact sheet of a folder of
   screenshots (`sheet.png`).
-- `reopen.mjs close|open|restart`: this clone's Editor quit by its pid and opened again without the hang on
+- `make/reopen.mjs close|open|restart`: this clone's Editor quit by its pid and opened again without the hang on
   "Recovering Scene Backups" (a stale scene backup set aside, T26; `../unity/docs/editor-driving.md`).
-  `stack.mjs --unity` sets the backup aside the same way.
-- `backlog.mjs`: the backlog (`docs/backlog/README.md`).
-- `lint-install.mjs`: once a clone, has git refuse a commit that breaks the
+  `work/stack.mjs --unity` sets the backup aside the same way.
+- `work/backlog.mjs`: the backlog (`docs/backlog/README.md`).
+- `work/lint-install.mjs`: once a clone, has git refuse a commit that breaks the
   rules.
-- `release.sh` (and `release.mjs`, ported but not yet run): packs the Windows
+- `make/release.sh` (and `make/release.mjs`, ported but not yet run): packs the Windows
   build and publishes a GitHub release. Builders never run it.
 
-## The storm sea's look (`tools/sealook.mjs`)
+## The storm sea's look (`tools/sealook/sealook.mjs`)
 
 For trying how the storm sea looks before the Editor is opened. Two halves over the game's own sea code:
 
 - **The numbers** (`core/SeaLook`, plain .NET): `StormSea` is `SeaWaves.WindSea` and `Set` with the look's
   knobs on them (at the defaults it is the game's sea to the bit, `SeaLookTests`); `Measure` reads the drawn
   surface at a moment and four buoys over half an hour.
-  - `node tools/sealook.mjs stats [knobs]`: the height, steepness and Q; the share of the surface steeper than
+  - `node tools/sealook/sealook.mjs stats [knobs]`: the height, steepness and Q; the share of the surface steeper than
     20 and 30 degrees and its 99th percentile; the share folding (the foam's Jacobian, 0.46); how far crests run
     across the waves' way, in wavelengths; the buoys' highest third, highest wave, steepest wave and how many
     high waves come in a row; and the sets as one on deck counts them (ripples under a tenth of the sea's height not counted as waves):
@@ -107,19 +110,19 @@ For trying how the storm sea looks before the Editor is opened. Two halves over 
     (2.6 before), lulls of 5.9 waves, 49 s (2.8, 22 s), high waves 2.95 in a row over the highest third (1.46); crests run 2.7
     wavelengths (2.4), folding 1.7% (2.1%), 1.6% of the surface over 30 degrees (3.1%; slope 99th percentile 32.5 degrees, 37.3
     before), the steepest drawn wave's a k 0.080 (0.091), the buoys' steepest single wave H/L 0.214 (0.195). `--sets 0` gives the sea before.
-- **The bench** (`tools/sealook/`, three.js): `node tools/sealook.mjs bench [knobs]` writes the bank
+- **The bench** (`tools/sealook/`, three.js): `node tools/sealook/sealook.mjs bench [knobs]` writes the bank
   (`data.js`) and serves the page on http://127.0.0.1:8137/ (`serve` serves it again without building).
   `spectrum.js` is the sea's sums again in JavaScript, so the knobs move it live; the panel says whether it
   matches the core's (`spectrum.test.mjs`). The water's light (light through thin crests, lightning, foam where
   the surface folds, spray off breaking crests, the grade) is the bench's own, not `Sea.shader`'s: a guide to
   port, not the game's picture. Views, presets, a flash button, "Copy" for the `stats` line of the knobs on
   screen, "Save picture". The URL takes `preset`, `view`, any knob by name, `lit` (a held flash), `time` and
-  `bare` (no panel), for headless pictures. `node tools/sealook.mjs refs <images...>` puts reference pictures
+  `bare` (no panel), for headless pictures. `node tools/sealook/sealook.mjs refs <images...>` puts reference pictures
   beside the sea (both `data.js` and `refs/` stay out of git).
 
 ## On the PC and the Mac (T02)
 
-`tools/*.mjs` run the same on both. `tools/lib/machine.mjs` is what differs:
+The tools run the same on both. `tools/lib/machine.mjs` is what differs:
 the build's place and menu (**Boat > Build Windows** into `Builds/Windows` on
 the PC, **Boat > Build Mac** into `Builds/Mac` on the Mac; not in git),
 starting and stopping it, the save folder and the build's settings.
@@ -129,20 +132,20 @@ starting and stopping it, the save folder and the build's settings.
 (`Play/GameFolder`: with a folder given the settings are a text file in it, not the registry or `defaults`); a tool
 may pass its own `-save-folder`, never inside the player's folder (`refuseUserSaves`). The Editor keeps its own in
 `unity/Builds/editor-saves`, which the Editor tools that save and load empty before and after
-(`clearEditorSaves`). Nothing copies, moves or deletes the player's folder any more; `own-saves.test.mjs` fails any
+(`clearEditorSaves`). Nothing copies, moves or deletes the player's folder any more; `work/own-saves.test.mjs` fails any
 tool that names it but `machine.mjs`, which names it only to refuse it. Unity's own bookkeeping in the build's
 registry key (its window size, session count) is still written by every start. Unity's own analytics are off (T74: the Unity
 services' connection, engine diagnostics and hardware statistics off in `ProjectSettings`, the analytics module out of
-`Packages/manifest.json`). `node tools/players-folder.mjs take <file>` lists the player's folder (names, sizes and
+`Packages/manifest.json`). `node tools/work/players-folder.mjs take <file>` lists the player's folder (names, sizes and
 times, never its contents; `playersFolderListing` in `machine.mjs`) and `compare <before> <after>` says what changed:
 the proof that a run left it alone, run only with the user's leave (a builder was refused reading it, 2026-11-24).
 `tools/lib/editor.mjs` drives the Editor, always this project's by
 `--project-path`, so another open Editor is never sent a command. Still in
-shell: `release.sh`.
+shell: `make/release.sh`.
 
 ## One tool driving the Editor (T37)
 
-`compile.mjs` and `build.mjs` write their pid to `unity/Temp/boat-driver.json` (`lib/driver.mjs`). A run that finds
+`make/compile.mjs` and `make/build.mjs` write their pid to `unity/Temp/boat-driver.json` (`lib/driver.mjs`). A run that finds
 another's file whose node process still runs (a shell stopped under it, which does not stop the node it started)
 ends it and what it started, by its pid (`taskkill /T` on the PC), then goes on; the file goes when its tool ends. A
 build removes a stray `unity/Assets/Resources/PerformanceTestRunInfo.json` (an interrupted build's) before it starts
@@ -157,10 +160,10 @@ folder and one settings key.
   `boatgame-graphics.lock` in the user's temp folder
   (`%USERPROFILE%\AppData\Local\Temp` on the PC), naming its holder's folder,
   tool, pid and start time.
-- Taken before they begin by: `bench.mjs`, `film.mjs`, `film-weather.mjs`, `shots.mjs`, `flax.mjs`, `loom.mjs` (T09: they save),
-  `sky.mjs`, `fog.mjs`, `water.mjs`, `surf.mjs shots`, `storm.mjs`, `pace.mjs` with
+- Taken before they begin by: `measure/bench.mjs`, `views/film.mjs`, `views/film-weather.mjs`, `views/shots.mjs`, `measure/land/flax.mjs`, `measure/land/loom.mjs` (T09: they save),
+  `views/sky.mjs`, `measure/weather/fog.mjs`, `views/water.mjs`, `measure/sea/surf.mjs shots`, `measure/weather/storm.mjs`, `measure/weather/pace.mjs` with
   pictures (`sizes`, `seas`, `horizon` with a folder) and its `net` and
-  `save`, `landing.mjs`, `net.mjs` and `tour.mjs` (its slowest frames are
+  `save`, `measure/land/landing.mjs`, `make/net.mjs` and `check/tour.mjs` (its slowest frames are
   measured through the whole run, and its load would spoil a bench beside it).
 - A tool that finds it held prints
   `graphics lock: waiting for <folder> (<tool>, pid <n>) since <time>` and
@@ -171,22 +174,22 @@ folder and one settings key.
   (named by when it asked, beaten as it waits) and takes a free lock only when no live waiter asked before it, so a
   tool that frees the lock and asks again (the slow set's next guard or step) goes behind the one that waited; a
   place whose pid has gone, or that has not been beaten for a minute, is dropped. A waiter held back so prints
-  `graphics lock: waiting for <folder> (<tool>, pid <n>), which asked first`. `views.mjs`'s take frees the lock when
+  `graphics lock: waiting for <folder> (<tool>, pid <n>), which asked first`. `views/views.mjs`'s take frees the lock when
   its pictures are taken (before T69 a guard's take kept it held to the end of the guards).
 - A tool started by the holder shares it (`BOAT_GRAPHICS_LOCK_TOKEN`);
   `BOAT_GRAPHICS_LOCK` names another file (the tests).
 - A stuck lock: read the file, and delete it only if its pid is not running.
 - Compiling, the tests and an import are not locked.
 
-## The scripted run (`tools/tour.mjs`)
+## The scripted run (`tools/check/tour.mjs`)
 
 Has it got harder to play, or worse. It plays the same test scenes every time
 and writes a line of numbers for each to the machine's own kept file, then
 shows what changed.
 
 - Kept files, chosen by `tools/lib/machine.mjs` (T03; the two machines' runs
-  differ): `tools/tour.txt` (`tools/tour-quick.txt`) on the PC,
-  `tools/tour.mac.txt` (`tools/tour-quick.mac.txt`) on the Mac. A file named
+  differ): `tools/check/tour.txt` (`tools/check/tour-quick.txt`) on the PC,
+  `tools/check/tour.mac.txt` (`tools/check/tour-quick.mac.txt`) on the Mac. A file named
   on the command line is used as given. Commit your machine's file.
 - The test scenes: walking the beach, one's own body in one's own view, the
   first crossing (the first trip, `../unity/Assets/Boat/Scripts/Land/CLAUDE.md`), leaving the starting island,
@@ -205,7 +208,7 @@ shows what changed.
   raft off the village, the raft as the scene lays it, never set upright), and
   the raft is watched 30 s (`TourRunner.StartAboard`): how far it tipped, and by
   3 s, and whether you stayed aboard. Tipped to 15 degrees or thrown off, the
-  line ends "NOT upright" and `tour.mjs` exits 1. Not with `from`.
+  line ends "NOT upright" and `check/tour.mjs` exits 1. Not with `from`.
 - **The game runs it itself in a build** (`Play/TourRunner`, `-tour <file>`):
   the game clock is scripted from the first frame (one physics step a frame,
   the shared clock from a fixed moment, the islands' ground made in the frame
@@ -215,12 +218,12 @@ shows what changed.
   the slowest frames and the wall time, is the same).
 - The build is made first only if code, a shader or the scene changed; if that
   build fails, it stops: build by hand.
-- `tour.mjs quick from 1200`: the world's clock begins there, the first
+- `check/tour.mjs quick from 1200`: the world's clock begins there, the first
   crossing in later weather (B35); its lines go to `Builds/tour-from.txt`.
-- `tour.mjs [quick] repeat <n>`: runs it n times and prints, line by line,
-  whether they agreed and the spread where not (`tools/tour-spread.mjs`; the
+- `check/tour.mjs [quick] repeat <n>`: runs it n times and prints, line by line,
+  whether they agreed and the spread where not (`tools/check/tour-spread.mjs`; the
   runs in `Builds/repeat/`).
-- `tour.mjs quick times <x>`: the whole game x times as fast a frame
+- `check/tour.mjs quick times <x>`: the whole game x times as fast a frame
   (`Builds/tour-times.txt`).
 - `TOUR_ARGS` passes more to the game. `TILT` lines in `Builds/tour.log` say
   when and how each new worst tilt came.
@@ -232,16 +235,16 @@ shows what changed.
   near one's own body came to the view. The Mac's clone has had it since B84
   (2026-11-18: its models and motions only, no scripts: the pack's editor
   scripts need Cinemachine and stop the Editor compiling).
-- The old scripted run driven through the Editor: `node tools/tour-editor.mjs`
+- The old scripted run driven through the Editor: `node tools/check/tour-editor.mjs`
   (ten minutes).
 
 ## Frame rate
 
-- **Another Editor beside it (T09):** `bench.mjs` waits while any open Editor is in Play mode (it halved the
+- **Another Editor beside it (T09):** `measure/bench.mjs` waits while any open Editor is in Play mode (it halved the
   numbers) and names each one left open (an idle Editor costs the sea views about 8%; `tools/lib/beside.mjs`).
   `swell-sea` is `fair-sea` over the swell the game draws (1.1 m, 177 m; the other views keep 0.6 m).
-- **Judged on a build, not in the Editor:** `node tools/build.mjs`, then
-  `node tools/bench.mjs [width height] [out.csv] [more arguments for the game]`
+- **Judged on a build, not in the Editor:** `node tools/make/build.mjs`, then
+  `node tools/measure/bench.mjs [width height] [out.csv] [more arguments for the game]`
   (default 2560 1440): the table of nineteen views (`FrameMeter`,
   `-bench <file>`). B17 added the starting island's beach, the village and the
   dock at night, under water over the reef, the storm and the surf; B09
@@ -281,15 +284,15 @@ shows what changed.
   maker's worker has nothing left to make near the eye (up to 60 s) before it weighs the heap, and the `#` lines say what the
   maker, the far view, the raising and the birds held then; `-bench-weigh` lets each go in turn after the last sail and
   weighs the heap after each (the end of the run: no view may follow it).
-- e.g. `node tools/bench.mjs 2560 1440 "" -bench-views fair-sea,island -bench-seconds 20`;
+- e.g. `node tools/measure/bench.mjs 2560 1440 "" -bench-views fair-sea,island -bench-seconds 20`;
   run that from Bash, as PowerShell drops the `""`.
 - A run is judged as the median of three no more than 7% below the tip's (the
   PC's own noise is 4 to 7%; `docs/backlog/README.md`). `--rounds 3` (T62) runs the game three times
   (`out-1.csv` to `out-3.csv`, logs `bench-1.log` ...) and holds each view's median of the three to its kept line:
-  the way a batch measures (`node tools/bench.mjs 2560 1440 unity/Builds/<batch>/bench.csv --rounds 3`).
-- **The kept lines (T55):** `tools/bench-lines.txt` (the Mac's `bench-lines.mac.txt`) holds a line a view, the median
-  of three runs of a tip's build at 2560x1440 with no Editor open (`node tools/bench.mjs lines a.csv b.csv c.csv`
-  prints it). Run at that size, `bench.mjs` sets each view against its line and fails (exit 1) when one is more than
+  the way a batch measures (`node tools/measure/bench.mjs 2560 1440 unity/Builds/<batch>/bench.csv --rounds 3`).
+- **The kept lines (T55):** `tools/measure/bench-lines.txt` (the Mac's `measure/bench-lines.mac.txt`) holds a line a view, the median
+  of three runs of a tip's build at 2560x1440 with no Editor open (`node tools/measure/bench.mjs lines a.csv b.csv c.csv`
+  prints it). Run at that size, `measure/bench.mjs` sets each view against its line and fails (exit 1) when one is more than
   7% under it; the nightly judges its round against the lines too, not against the night before, so a slow slide of
   5% a night fails on the second night (`lib/benchlines.mjs`, `benchlines.test.mjs`). The lines move only by the
   curator's commit; a builder says what moved and why.
@@ -300,11 +303,11 @@ shows what changed.
   OnGUI of ours opens with `using var cost = Cost.Of("Class.Method");`
   (`Scripts/Play/Cost.cs`); the benchmark writes each view's costs beside its
   table (`<name>.costs.txt`). Give a new component's updates the same line.
-- **A flicker or a hitch:** `node tools/film.mjs <folder> [seconds, default 10]`
+- **A flicker or a hitch:** `node tools/views/film.mjs <folder> [seconds, default 10]`
   films Play mode (small pictures thirty times a second and `frames.csv`,
   `FrameMeter.Record`) and prints where the picture jumped and came straight
   back. Stills can't show these.
-- **A storm's look in motion:** `node tools/film-weather.mjs <out.mp4> [options]` (B125) holds a
+- **A storm's look in motion:** `node tools/views/film-weather.mjs <out.mp4> [options]` (B125) holds a
   weather (`--wind` level, `--toward`, the sky's `--storm`, `--sheet` and `--size`, or a fair sky, `--fair` (B179), `--hour`, `--clock`),
   films from the raft (`--raft x,z`: the camera that follows it, the raft moved that far first, default
   700 m off the village; `--deck` from the player's own eyes standing on it, B192) or a still place (`--at x,y,z`, `--yaw`, `--pitch`), the view turning `--turn`
@@ -317,7 +320,7 @@ shows what changed.
   `measure.txt` with the frames, and prints them and their means. `--flash <km>@<bearing>` (B144) holds a
   lightning flash at full strength that far off the eye the whole film (`Lightning.Held`). Takes the graphics lock and
   leaves Play mode stopped. E.g. rain ashore:
-  `node tools/film-weather.mjs out/rain.mp4 --storm 0.8 --size 0.5 --at 0,6,300 --yaw 200 --turn 15`.
+  `node tools/views/film-weather.mjs out/rain.mp4 --storm 0.8 --size 0.5 --at 0,6,300 --yaw 200 --turn 15`.
   **A storm met at sea (T25):** `--met <s>` holds no weather: after the settle the seed's own next storm is
   brought over the raft that many game seconds on (`WeatherAhead.StormIn`, by moving the weather's start, so
   it is the seed's storm, D2), and it comes as one meets it at sea, its signs first (`signMinutes`, 6, before
@@ -330,11 +333,11 @@ shows what changed.
 ## Guards (T44)
 
 Each playtest problem, and each thing a task's own tool once proved that still matters, is a **guard**: a pass or a
-fail with a number against its limit. `node tools/guards.mjs [name ...] [--out <folder>] [--no-film] [--list]`
-runs them one after another (each is a small file in `tools/guards/`, its first line saying what it measures),
+fail with a number against its limit. `node tools/check/guards.mjs [name ...] [--out <folder>] [--no-film] [--list]`
+runs them one after another (each is a small file in `tools/check/guards/`, its first line saying what it measures),
 prints `PASS` or `FAIL`, the number and the limit, and the time the set took; a failing guard leaves a short film (or
 pictures) of itself in `<folder>/<guard>/`; `guards.json` there holds the results; it exits 1 on any failure. The
-Editor must be open; the build guards need `node tools/build.mjs` first. `lib/guard.mjs` is what they share (Play mode
+Editor must be open; the build guards need `node tools/make/build.mjs` first. `lib/guard.mjs` is what they share (Play mode
 begun afresh, a film from one's own eyes or from a camera beside, another tool run as a guard), `lib/guard.test.mjs`
 their tests. `FrameMeter.Record` turns its pictures the right way up itself where the graphics API captures them upside down
 (`SystemInfo.graphicsUVStartsAtTop`: Direct3D on the PC and Metal on the Mac; T47), so no tool turns a film, and
@@ -346,37 +349,37 @@ their tests. `FrameMeter.Record` turns its pictures the right way up itself wher
 | `walk` | B245 | the walking pace the footing gives straight up the grassy hillside and up the path, against the flat path's (at least 0.95; the slowest tenth of samples, steps and edges, left out); and no grass drawn on the path |
 | `jump` | B240 | the shallowest water a jump off the raft went overboard into (at least 1.5 m): toward the shore into 0.3 to 0.9 m (the raft anchored where it is laid and laid again until that water is under the jump, T49), out to sea into water over 2.5 m (which must still dive) and off the dock's head |
 | `far` | B242 | how far half of a far shape is left on a clear and a grey day (`AirInPlay.Written.Seen`), against 0.0.10's 20.0 and 7.0 km (at least 1.8 times) |
-| `horizon-black`, `horizon-flat`, `horizon-haze`, `horizon-near`, `horizon-block` | T54, T58 | the horizon set (T53) taken by the build once for the five, judged by `guards/horizon_rules.py` (`horizon-rules.mjs`) on every picture at 640x360, a near thing's with its outline masked and its picture without the thing as a plain view, a view by its worst picture; day is the sun's sine over 0.2, night under -0.2, dusk and dawn between. **Never black**: the share of the sea from 0.2 to 3 degrees under the line darker than a tenth of the haze above it on its own bearing (at night a third of the night sea's median from 3 degrees down) (0.002: every clean picture reads 0 but the dawn's grey sea, a quarter of the review's smallest black wave, 0.008). **Never untextured**: the largest patch of sea 0.3 to 10 degrees under the line (the whole picture with no horizon, only sea-coloured pixels) whose 3x3 second differences are all under half a level, clipped white left out, in square degrees (8: three times the largest clean deck patch, 2.6; the review's flat band reads 71, its smear 45), a patch under 10 of 255 by its own limit (200: grey nights read up to 127, a black band 283). **The sea meets the haze**, on each bearing where the haze and the sea differ by 10: how far under the line the sea begins where the haze is the brighter (the 80th percentile, 0.5 degree: clean 0.33 at most, the review's 0.9-degree gap 0.83), how thick a band under the line is paler or darker than both by 10 (the median, 0.9 degree: clean storm foam 0.83, the spec's 1 degree fails), and at dusk, dawn and night how much brighter the sea 0.5 to 1.5 degrees under the line is than the haze as far over it (the median, 4 of 255: the sea reflects the sky with a reflectance under 1 and foam is lit by that sky, so a correct picture reads 0 or less, with a level or two of 8-bit noise; grey nights read 1.9 to 2.5). **The same with a near thing**: the worst 3x3 mean of the difference with and without the thing from its outline out to 12 pixels within 3 degrees of the line (16: the clean sail, mast and palm read 8.9 at most, 0.6 at most in five takes once the clouds are held still between the two pictures, T61; a 3-pixel halo 68), and the median difference everywhere else (2: clean 0, the picture 40 darker 40). **No blank block**: how high a block of one flat colour stands on the line, over half a degree, the mean across the width, the sun's own glow clipped white left out within 12 degrees of the sun where it stands up to 6 degrees over the line (pictures.json's `sunAt`; T61: hz-0618-fog's glow read 0.21 before; a block 20 degrees from the sun still fails, `--tamper`'s J; a run is not a block where the sky over it runs on from it with no edge, no step of 4 of 255 from one row to the next for 1.5 degrees over its top in the median of nine columns (T71: five let a star or a small cloud over a night storm's smooth glow count as its edge: hz-0000-storm 0.207 and hz-2000-storm 0.213 before, 0.105 and 0.116 after; `guards/fixtures/horizon/t71-*`), the sky there to see and not clipped white, never from under the sea: T66, the night's smooth glow down to the line, F24's night views 0.24 to 1.18 before and 0.16 at most after; a block painted on that glow, `--tamper`'s K, still fails) (0.2 degree: clean 0.16 at most, hz-0618-fog; the blank blocks of near-figure moment 3, 0.29 to 0.38). A guard's number is the views that fail and are not in `guards/horizon-known.txt` (the views failing today, each with what its picture shows; moved only by the curator's commit), the views in it that now pass, and the views asked and not taken, not all made (`views.txt`) or missing a picture: each named. Views marked `high` (3,000 m) listed and not counted (D20). Failing pictures and heat maps in the guard's folder; `node tools/guards/horizon-rules.mjs [--from <take>]` prints every view against each rule (five columns) and exits 1 when a guard would fail, `--tamper <take>` paints the review's fifteen faults on the take's own pictures and says which rules each fails; `horizon-rules.test.mjs` does the same on `guards/fixtures/horizon/` and holds the audit's 74 clean pictures' numbers |
-| `hands` | B208 | `hands.mjs`: a wrist's worst distance from its grip (0.08 m) |
-| `tied` | B226, T51 | `landing.mjs tied`: still tied to its post at every sample over the minute after the load (as often as the Editor answers, about every 0.4 s on the PC), and how far its bow's cleat came past the rope's length from the post (0.25 m, `RopeGive`; the raft swings on its rope, so where it lies at one moment, 0.96 to 1.89 m from where it was saved, is not judged). `landing.mjs tied --cut` casts it off after the load: the guard fails |
-| `berth` | B282 | `landing.mjs ship`: the least water under the ship's keel all along her at her mooring, when laid, as a save loads her and a minute on (at least 0.5 m) |
-| `dry` | B301 | `ship-dry.mjs`: the sea seen inside the ship from stands in her lower deck, down her hatch and in her cabin, in three seas, level and heeled 15 degrees: the build's own picture against the same moment with the sea hidden (`nosea=1`, `tools/ship-dry-views.txt`, `tools/ship_dry.py`), a 3x3 block all differing by more than 10 of 255; the most of a view (0.01%: what is left is a few pixels of frame-to-frame shimmer at board edges; before B301 the lower deck read 11 to 18%) |
-| `hut`, `gust`, `castle` | B234, B103, B224 | `hut.mjs`, `gust.mjs`, `poured-castle.mjs`: their checks not met (none); the castle counts only the errors logged after its own Play mode began (T49) |
-| `dock` | B246, B255 | `net.mjs <folder> 75 local dock --three`: three copies of the build, the bell struck, a raft brought to the berth, taken, towed off, a second brought and taken; the half-seconds any raft flickered on any copy (none) |
-| `switches` | T49 | `net.mjs <folder> 60 local switches`: the joiner lashes the autopilot peg, strikes the gong, makes an offering at the storm shrine, touches the calm stone and lets the peg go; the host sees each and the joiner keeps the host's hour; its checks not met (none) |
-| `bell` | B255 | `bell.mjs`: the bell brings a raft to an empty berth and sounds flat while one lies there; its checks not met (none) |
-| `arrive` | T36 | `bench.mjs`'s arrivals at the three islands at 1920x1080: the slowest frame (50 ms) |
+| `horizon-black`, `horizon-flat`, `horizon-haze`, `horizon-near`, `horizon-block` | T54, T58 | the horizon set (T53) taken by the build once for the five, judged by `check/guards/horizon_rules.py` (`horizon-rules.mjs`) on every picture at 640x360, a near thing's with its outline masked and its picture without the thing as a plain view, a view by its worst picture; day is the sun's sine over 0.2, night under -0.2, dusk and dawn between. **Never black**: the share of the sea from 0.2 to 3 degrees under the line darker than a tenth of the haze above it on its own bearing (at night a third of the night sea's median from 3 degrees down) (0.002: every clean picture reads 0 but the dawn's grey sea, a quarter of the review's smallest black wave, 0.008). **Never untextured**: the largest patch of sea 0.3 to 10 degrees under the line (the whole picture with no horizon, only sea-coloured pixels) whose 3x3 second differences are all under half a level, clipped white left out, in square degrees (8: three times the largest clean deck patch, 2.6; the review's flat band reads 71, its smear 45), a patch under 10 of 255 by its own limit (200: grey nights read up to 127, a black band 283). **The sea meets the haze**, on each bearing where the haze and the sea differ by 10: how far under the line the sea begins where the haze is the brighter (the 80th percentile, 0.5 degree: clean 0.33 at most, the review's 0.9-degree gap 0.83), how thick a band under the line is paler or darker than both by 10 (the median, 0.9 degree: clean storm foam 0.83, the spec's 1 degree fails), and at dusk, dawn and night how much brighter the sea 0.5 to 1.5 degrees under the line is than the haze as far over it (the median, 4 of 255: the sea reflects the sky with a reflectance under 1 and foam is lit by that sky, so a correct picture reads 0 or less, with a level or two of 8-bit noise; grey nights read 1.9 to 2.5). **The same with a near thing**: the worst 3x3 mean of the difference with and without the thing from its outline out to 12 pixels within 3 degrees of the line (16: the clean sail, mast and palm read 8.9 at most, 0.6 at most in five takes once the clouds are held still between the two pictures, T61; a 3-pixel halo 68), and the median difference everywhere else (2: clean 0, the picture 40 darker 40). **No blank block**: how high a block of one flat colour stands on the line, over half a degree, the mean across the width, the sun's own glow clipped white left out within 12 degrees of the sun where it stands up to 6 degrees over the line (pictures.json's `sunAt`; T61: hz-0618-fog's glow read 0.21 before; a block 20 degrees from the sun still fails, `--tamper`'s J; a run is not a block where the sky over it runs on from it with no edge, no step of 4 of 255 from one row to the next for 1.5 degrees over its top in the median of nine columns (T71: five let a star or a small cloud over a night storm's smooth glow count as its edge: hz-0000-storm 0.207 and hz-2000-storm 0.213 before, 0.105 and 0.116 after; `guards/fixtures/horizon/t71-*`), the sky there to see and not clipped white, never from under the sea: T66, the night's smooth glow down to the line, F24's night views 0.24 to 1.18 before and 0.16 at most after; a block painted on that glow, `--tamper`'s K, still fails) (0.2 degree: clean 0.16 at most, hz-0618-fog; the blank blocks of near-figure moment 3, 0.29 to 0.38). A guard's number is the views that fail and are not in `check/guards/horizon-known.txt` (the views failing today, each with what its picture shows; moved only by the curator's commit), the views in it that now pass, and the views asked and not taken, not all made (`views.txt`) or missing a picture: each named. Views marked `high` (3,000 m) listed and not counted (D20). Failing pictures and heat maps in the guard's folder; `node tools/check/guards/horizon-rules.mjs [--from <take>]` prints every view against each rule (five columns) and exits 1 when a guard would fail, `--tamper <take>` paints the review's fifteen faults on the take's own pictures and says which rules each fails; `horizon-rules.test.mjs` does the same on `guards/fixtures/horizon/` and holds the audit's 74 clean pictures' numbers |
+| `hands` | B208 | `measure/play/hands.mjs`: a wrist's worst distance from its grip (0.08 m) |
+| `tied` | B226, T51 | `measure/land/landing.mjs tied`: still tied to its post at every sample over the minute after the load (as often as the Editor answers, about every 0.4 s on the PC), and how far its bow's cleat came past the rope's length from the post (0.25 m, `RopeGive`; the raft swings on its rope, so where it lies at one moment, 0.96 to 1.89 m from where it was saved, is not judged). `measure/land/landing.mjs tied --cut` casts it off after the load: the guard fails |
+| `berth` | B282 | `measure/land/landing.mjs ship`: the least water under the ship's keel all along her at her mooring, when laid, as a save loads her and a minute on (at least 0.5 m) |
+| `dry` | B301 | `measure/boats/ship-dry.mjs`: the sea seen inside the ship from stands in her lower deck, down her hatch and in her cabin, in three seas, level and heeled 15 degrees: the build's own picture against the same moment with the sea hidden (`nosea=1`, `tools/views/near/ship-dry-views.txt`, `tools/measure/boats/ship_dry.py`), a 3x3 block all differing by more than 10 of 255; the most of a view (0.01%: what is left is a few pixels of frame-to-frame shimmer at board edges; before B301 the lower deck read 11 to 18%) |
+| `hut`, `gust`, `castle` | B234, B103, B224 | `measure/land/hut.mjs`, `measure/land/gust.mjs`, `measure/land/poured-castle.mjs`: their checks not met (none); the castle counts only the errors logged after its own Play mode began (T49) |
+| `dock` | B246, B255 | `make/net.mjs <folder> 75 local dock --three`: three copies of the build, the bell struck, a raft brought to the berth, taken, towed off, a second brought and taken; the half-seconds any raft flickered on any copy (none) |
+| `switches` | T49 | `make/net.mjs <folder> 60 local switches`: the joiner lashes the autopilot peg, strikes the gong, makes an offering at the storm shrine, touches the calm stone and lets the peg go; the host sees each and the joiner keeps the host's hour; its checks not met (none) |
+| `bell` | B255 | `measure/boats/bell.mjs`: the bell brings a raft to an empty berth and sounds flat while one lies there; its checks not met (none) |
+| `arrive` | T36 | `measure/bench.mjs`'s arrivals at the three islands at 1920x1080: the slowest frame (50 ms) |
 | `errors` | | exceptions of ours in the build's log, started as a player starts it and aboard, and in the Editor's console over the guards before it (none) |
 
 - **The rule (`docs/backlog/README.md`):** a playtest problem is done only with its guard in the set, failing
   before the fix and passing after. A guard written before its fix fails until the fix lands; its limit is the
   spec's (B245's 5%, B242's twice as far), or, where the spec gives none, set from the first failing number and
   looked at again once the fix lands (the old `horizon` guard's 1.0; T54's `horizon-near` replaced it).
-- **Left out, and why:** the tools that make pictures for eyes only (`sky.mjs`, `kit-shots.mjs`, `shots.mjs`,
-  `water.mjs`, `fog.mjs shots`: the golden views stand for them); those the scripted run (`tour.mjs`), the core
-  (`sailing.mjs`, `dotnet test core`) or the batch's two players already run every batch (`swell.mjs`, `glass.mjs`,
-  `calm.mjs`, `polar.mjs`, `landing.mjs save`, `washup.mjs`, `aground.mjs`, `dock.mjs`, `skip.mjs`); the slow or the
-  tuning ones (`crossing.mjs`, `crossing-sea.mjs`, `pace.mjs`, `storm.mjs`, `weather.mjs`, `sealook.mjs`, `sound.mjs`,
-  `aboard-sounds.mjs`, `whitecaps.mjs`); and the one-off proofs whose things nobody has seen break since (`flax.mjs`,
-  `loom.mjs`, `mast.mjs`, `carry.mjs`, `torch.mjs`, `haul.mjs`, `canoe.mjs`, the sand tools, `mould-shelf.mjs`,
-  `hands-ashore.mjs`, `rest.mjs`, `footing.mjs`, `wading.mjs`, `view-clear.mjs`, `looking-down.mjs`, the hurry tools,
-  `seated.mjs`, `beach.mjs`, `shrine.mjs`, `rudder.mjs`, `sail.mjs`, `kit.mjs`): each becomes a guard the day a
+- **Left out, and why:** the tools that make pictures for eyes only (`views/sky.mjs`, `measure/land/kit-shots.mjs`, `views/shots.mjs`,
+  `views/water.mjs`, `measure/weather/fog.mjs shots`: the golden views stand for them); those the scripted run (`check/tour.mjs`), the core
+  (`check/sailing.mjs`, `dotnet test core`) or the batch's two players already run every batch (`measure/sea/swell.mjs`, `measure/sea/glass.mjs`,
+  `measure/sea/calm.mjs`, `measure/boats/polar.mjs`, `measure/land/landing.mjs save`, `measure/land/washup.mjs`, `measure/boats/aground.mjs`, `measure/boats/dock.mjs`, `measure/land/skip.mjs`); the slow or the
+  tuning ones (`measure/boats/crossing.mjs`, `measure/sea/crossing-sea.mjs`, `measure/weather/pace.mjs`, `measure/weather/storm.mjs`, `measure/weather/weather.mjs`, `sealook/sealook.mjs`, `measure/sound/sound.mjs`,
+  `measure/sound/aboard-sounds.mjs`, `measure/sea/whitecaps.mjs`); and the one-off proofs whose things nobody has seen break since (`measure/land/flax.mjs`,
+  `measure/land/loom.mjs`, `measure/land/mast.mjs`, `measure/land/carry.mjs`, `measure/land/torch.mjs`, `measure/land/haul.mjs`, `measure/land/canoe.mjs`, the sand tools, `measure/land/mould-shelf.mjs`,
+  `measure/land/hands-ashore.mjs`, `measure/play/rest.mjs`, `measure/play/footing.mjs`, `measure/play/wading.mjs`, `measure/play/view-clear.mjs`, `measure/play/looking-down.mjs`, the hurry tools,
+  `measure/play/seated.mjs`, `measure/land/beach.mjs`, `measure/land/shrine.mjs`, `measure/boats/rudder.mjs`, `measure/boats/sail.mjs`, `measure/land/kit.mjs`): each becomes a guard the day a
   playtest finds its thing broken.
 - The Editor's console is cleared before each guard, so `errors` counts only what the guards' own runs logged. Each is named with the first line of our code in its stack (`[RobotBody:Reach ... RobotBody.cs:503]`, T61).
 
 ## The game's own pictures (T52)
 
-The built game takes its own pictures: `node tools/views.mjs <views file> <folder> [--editor] [--only a,b]` starts the
+The built game takes its own pictures: `node tools/views/views.mjs <views file> <folder> [--editor] [--only a,b]` starts the
 build (aboard, as the Editor starts; a 1280x720 window) with `-views <file> <folder>` (`Play/ViewTaker`, its list read by
 `Play/ViewList`, plain C# in the core, `ViewListTests`), which goes to each view, holds the shared clock (2400 s), the
 hour and the weather, puts the camera there (or the player, flown), waits for the far shapes and the islands to be
@@ -389,10 +392,10 @@ changes the pictures (T59; the Editor's take still uses the Editor's detail). A 
 picture `pictures.json` lists for it, and not when `views.txt` says it was taken before all was made: the tool names
 the others and exits 1.
 
-- **A views file** is the golden views' (`tools/golden-views.txt`'s columns: `name hour place yaw pitch fov weather
+- **A views file** is the golden views' (`tools/check/golden-views.txt`'s columns: `name hour place yaw pitch fov weather
   with near`). Places: `sea:<out>,<up>[,<side>]` (from the dock's head; `<up>` below 0 is under the sea), `dock`,
   `hill`, `hut`, `deck` (a spare raft laid 60 m off the dock, from its stern), `palm`, `home:<off>,<up>` (off the home
-  island's middle along the village's way), `forest:<off>,<up>`, `wreck:<off>,<up>`, `xyz:<x>,<y>,<z>`, `ship:<x>,<y>,<z>` (in the ship's own frame: she is laid at her mooring and held resting, B261; `tools/ship-views.txt`). The weather, a
+  island's middle along the village's way), `forest:<off>,<up>`, `wreck:<off>,<up>`, `xyz:<x>,<y>,<z>`, `ship:<x>,<y>,<z>` (in the ship's own frame: she is laid at her mooring and held resting, B261; `tools/views/near/ship-views.txt`). The weather, a
   list of `key=value`: the sky's fields (`humidity`, `overcast`, `mid`, ...: `WeatherCells.Local`'s), `storm=<km>@<bearing>:<size>`,
   `flash=` or `bolt=<km>@<bearing>|off`, `fog=`, `wind=` (the sea's waves), `world=<km>|flat` (the world's radius in the
   drawing; a new game's when not given), `detail=0|1|2` (the menu's detail), `as=swimmer` (the player swimming at the place, held that far under the surface over it, so the underwater look comes on as in play: T60), `as=flown` (the player flown there, the
@@ -401,8 +404,8 @@ the others and exits 1.
   clock apart; on `deck` the raft itself rides a swell that high and the view takes 0.6 of its tilt), `apart=1` (also
   `<view>-without.png`, the near thing hidden, and `<view>-outline.png`, the near thing alone on magenta),
   `layer=far` (only the sea and the sky: no boats, players, islands or near things), `layer=near` (only the boats
-  within 40 m and one's own body, on flat grey), `layer=sea` (the sea alone on magenta, F05: `tools/sea-edge-views.txt`
-  and `python tools/sea_edge.py <take>`, each column's first row of sea against the horizon's) or `layer=nosea`
+  within 40 m and one's own body, on flat grey), `layer=sea` (the sea alone on magenta, F05: `tools/views/far/sea-edge-views.txt`
+  and `python tools/views/sea_edge.py <take>`, each column's first row of sea against the horizon's) or `layer=nosea`
   (everything but the sea, F04), and `loose=` (the golden limits' times). `with`: `figure`, `beside`
   (another player), `palm`, `sail`, `mast` (the deck's raft, its sail up or down), `-`.
 - **Each picture's record:** `pictures.json` beside the pictures: its view, hour, field of view, pitch, the eye's height
@@ -410,10 +413,10 @@ the others and exits 1.
   from the top) at its left edge, middle and right edge, worked out from the camera and `IWorldShape.HorizonDip`
   (`ViewTaker.HorizonRows`), so a rocking or tilted horizon is where the picture has it. A near thing taken apart is
   shot with the game's time held (`GameClock.Hold`) and the clouds' pass held still (`CloudFeature.Still`: it traces nothing and hands on the clouds it last made, T61), so the with, without and outline pictures are of one moment and one set of clouds.
-- **Two takes side by side:** `node tools/views.mjs compare <folder a> <folder b> [out]` (the golden views' sums,
-  `tools/golden.py`, by region, the horizon from `pictures.json`, the limits `lib/limits.mjs` times the view's
-  `loose=`); `node tools/views.mjs sheet <folder> <out.jpg>` a contact sheet.
-- **The horizon set (T53):** `tools/horizon-views.txt`, 116 views: 300 m off the dock at eye height at 8 hours by 5
+- **Two takes side by side:** `node tools/views/views.mjs compare <folder a> <folder b> [out]` (the golden views' sums,
+  `tools/check/golden.py`, by region, the horizon from `pictures.json`, the limits `lib/limits.mjs` times the view's
+  `loose=`); `node tools/views/views.mjs sheet <folder> <out.jpg>` a contact sheet.
+- **The horizon set (T53):** `tools/views/far/horizon-views.txt`, 116 views: 300 m off the dock at eye height at 8 hours by 5
   weathers; 6 heights (2, 15, 60, 250, 500 m, 3,000 m marked `high=1`) level, 30 degrees down and straight down (85
   degrees flown); over the home and forest islands from 60, 300 and 500 m; a swimmer under the sea at 0.5, 3, 10 and 30 m (the last held at 25 m, the deepest play dives); a
   player, a palm, a sail and a mast across the horizon at noon and sunset, rocking (`loose=3`: the raft and the
@@ -421,8 +424,8 @@ the others and exits 1.
   midnight, toward the sun and away (F26); and the other radii the menu gives (T62), 600 km, 6,371 km and flat, each
   from the deck, 60 m and 500 m at noon and sunset. About 7 minutes from the build. Its
   rules: the `horizon-*` guards (T54).
-- **Near things before and after a far change:** `tools/near-views.txt` (the raft near only and whole, the village
-  about 100 m off), taken before and after and set side by side with `views.mjs compare` (F05).
+- **Near things before and after a far change:** `tools/views/near/near-views.txt` (the raft near only and whole, the village
+  about 100 m off), taken before and after and set side by side with `views/views.mjs compare` (F05).
 - Below the sea the underwater look comes on as in play for a swimmer (`as=swimmer`: `Underwater.UnderFor` reads the
   swimmer's own depth), not for a player flown there; a camera set there gets it from the sea over the eye, a path no
   player takes. `pictures.json`'s `under` is the depth the look was drawn for.
@@ -430,14 +433,14 @@ the others and exits 1.
 ## The golden views (T43)
 
 A fixed set of views, each with a picture the user approved, compared every night and in each batch.
-`tools/golden-views.txt` names them (a place by the dock, the hill, a hut, the raft's deck, a palm, the forest and
-wreck islands; an hour; a weather as `sky.mjs`'s, `wind=` for the sea, `loose=` for a view that moves by itself;
-another player in front or beside; the near thing's box). `node tools/golden.mjs take [folder]` has the build take
+`tools/check/golden-views.txt` names them (a place by the dock, the hill, a hut, the raft's deck, a palm, the forest and
+wreck islands; an hour; a weather as `views/sky.mjs`'s, `wind=` for the sea, `loose=` for a view that moves by itself;
+another player in front or beside; the near thing's box). `node tools/check/golden.mjs take [folder]` has the build take
 them all (T52, above; `--editor`: the open Editor's Play mode, by the same code; seed 1, the shared clock held at
 2400 s) as 640-wide JPEGs;
 `compare [folder]` sets each beside `docs/golden/<view>.jpg` by region (the sky, the horizon's band, the sea or
 ground below, the near thing) as a perceptual difference (CIE76 delta E in Lab on a picture 320 wide,
-`tools/golden.py`, Pillow alone with no numpy, so the Mac's python3 runs it, T48): a region moves past a mean of 3.5 or a 95th percentile of 14 (times the view's `loose`); each
+`tools/check/golden.py`, Pillow alone with no numpy, so the Mac's python3 runs it, T48): a region moves past a mean of 3.5 or a 95th percentile of 14 (times the view's `loose`); each
 view's approved, taken and heat map side by side in `<folder>/compare/`; it exits 1 when any moved (a view in the views file with no picture taken is `NOT TAKEN` and fails, and `take` names it and exits 1, T59; a view with no
 approved picture is `NOT APPROVED`: it compares nothing and fails nothing, and the nightly's line says how many, T55); `--golden
 <folder>` compares two takes. `sheet [folder] <out.jpg>` lays a take out for the user. `approve <view|all>
@@ -450,29 +453,29 @@ named in the log with its compare picture, before and after.
 
 ## The nightly run (T42)
 
-`node tools/nightly.mjs` runs on the PC at 03:00, started by Windows Task Scheduler (`node tools/nightly-install.mjs
+`node tools/make/nightly.mjs` runs on the PC at 03:00, started by Windows Task Scheduler (`node tools/make/nightly-install.mjs
 install [--at 03:00] | show | remove | run`: a task "Boatgame nightly", while the user is logged on, through
 `C:\Users\Andrew\Nightly\nightly.cmd`, which carries the PATH of the shell that installed it). It works in its own
 clone, `C:\Users\Andrew\Nightly\boatgame` (never a builder's; the robot figure copied in; its `Library` kept from
 night to night), and only when `origin/u1-sailing-test` has commits since the last night outside `docs/` (else a
 line "no changes, skipped" in the summary; `--force` runs it anyway). It waits up to an hour for the graphics lock
 (a builder's work) or skips the night and says so; then resets the clone to the tip, opens its own Editor, builds,
-and runs the guards, the playthrough (`tools/playthrough.mjs <folder>`: fifteen stops through the problem areas,
-each filmed from one's own eyes and from beside), the golden views, two players (`net.mjs` plain and hands; three at the dock are the `dock` guard),
+and runs the guards, the playthrough (`tools/check/playthrough.mjs <folder>`: fifteen stops through the problem areas,
+each filmed from one's own eyes and from beside), the golden views, two players (`make/net.mjs` plain and hands; three at the dock are the `dock` guard),
 one round of the frame rate, and counts the errors of ours in every log; each step has a deadline, and it closes its
 Editor and every game it started. A report a night in `C:\Users\Andrew\Nightly\<date>\index.html`: what failed
 first, the guards against last night's, each stop's films beside last night's, the golden views that moved, two
 players, the frame rate against last night's, the errors, the commits since. A line a night in
 `C:\Users\Andrew\Nightly\summary.md`. `lib/nightly.mjs` makes the page (`lib/nightly.test.mjs`).
 
-- **After each batch (T64):** the curator, once a batch is pushed, starts `node tools/nightly.mjs --after-batch` (from any
+- **After each batch (T64):** the curator, once a batch is pushed, starts `node tools/make/nightly.mjs --after-batch` (from any
   clone; it works in the nightly's own clone, at the tip of `u1-sailing-test`): the slow set (the core's long set, every
   guard, the full scripted run, the golden views, two players plain and with hands, three players, and three rounds of
   the frame rate only when no other clone's tool has held the graphics lock in the last ten minutes,
   `lock.mjs heldBesides`, read from `boatgame-graphics.lock.last`, which a tool writes as it frees the lock; no
-  playthrough films). It takes the lock a step at a time (`guards.mjs --each`: a guard at a time), so a builder's tool
+  playthrough films). It takes the lock a step at a time (`check/guards.mjs --each`: a guard at a time), so a builder's tool
   waits for one step, not the set. For each check that fails it names the commits since that check last passed here
-  (`C:\Users\Andrew\Nightly\passes.json`, by branch) and prints the bisect command (`node tools/stack.mjs bisect
+  (`C:\Users\Andrew\Nightly\passes.json`, by branch) and prints the bisect command (`node tools/work/stack.mjs bisect
   <base> [--unity] -- <the check>`) in its log, its page ("To bisect") and its line in `summary.md`. When it ends (and before it starts) it shuts its clone's Editor, checked by
   the machine's Unity processes whose `-projectPath` is the clone's (not by a log line), and says `after the run: no
   Unity process of the clone` (the `shut` step; one still open is named and shut by its pid). A step stopped at its
@@ -486,19 +489,19 @@ players, the frame rate against last night's, the errors, the commits since. A l
 ## The tests
 
 `unity command test run` stalls in this project (it never returns), so
-`tools/tests.cs` runs the NUnit tests through `script eval`. It finds them
+`tools/check/tests.cs` runs the NUnit tests through `script eval`. It finds them
 itself (T05): every class with a `[Test]` method in the Editor's assembly
 (`Editor/Tests/`), by reflection, so a new test file needs nothing more; it
 ends with a count a class and the number of classes.
 
-- **Only what needs Unity (T21):** `tests.mjs` runs by default only the classes `dotnet test core` does not build
+- **Only what needs Unity (T21):** `check/tests.mjs` runs by default only the classes `dotnet test core` does not build
   (the Editor test files `core/Tests/Tests.csproj` names, a class a file: `tools/lib/testset.mjs`), and leaves out
   every `[Category("Long")]` test (on its class or its method; the count line says how many). `--all` runs every
   class and every long test; `--only A,B` the classes named, long ones too. Each class is its own `script eval`, given
   10 quiet minutes: past them the class is called hung, with how to kill the Editor by its pid. The run warns when
   the Editor has been up over 3 hours (it slows over hours of driving): restart it first. Times on the PC (2026-11-20, a fresh Editor): before T21 one call ran all 66 classes and every long test in 12.2 min; now the default runs 23 of 67 classes in 0.6 min, `--all` all 67 in 12.6.
-- **A batch** (`docs/backlog/README.md`, "Unity tasks in a batch too"): `node tools/stack.mjs list <base>` lists the
-  stacked commits; `node tools/stack.mjs bisect <base> [--unity] -- <check>` runs the check at the head, and on a
+- **A batch** (`docs/backlog/README.md`, "Unity tasks in a batch too"): `node tools/work/stack.mjs list <base>` lists the
+  stacked commits; `node tools/work/stack.mjs bisect <base> [--unity] -- <check>` runs the check at the head, and on a
   failure halves back to the first commit where it fails (`--unity` closes and opens this clone's Editor around each
   checkout and compiles). `tools/lib/stack.mjs`, `stack.test.mjs`.
 
@@ -536,7 +539,7 @@ over about 5 s) and the slow questions in `EditorNumbersTests`' `LongQuestions` 
 about 4 minutes on the Mac (T39: it was 7 min 20 s with 491 tests, one after another; the 13 that took 7 s or more
 there, 234 s between them, are now long: the tiller's minute, the mast's three, the raft's two, the whirlpool's
 drift, the first breeze, the canoe let go heeled, the great and ordinary storms' seas and two of `StormTests`); `dotnet test core --settings core/Tests/long.runsettings` runs only them. The Editor's
-runner (`tools/tests.cs`) leaves the long ones out unless `--all` or `--only` (T21). On the PC (2026-11-20) the long set took 19 min (40 tests; `FogTests.AFogLastsItsMinutes` 4.2 min, `WorldWrapTests`' hand-over 2.0, the weather across the seam 1.8). Run side by side a fixture a core (NUnit `Parallelizable`, the pace- and kind-changing fixtures alone) it was slower, not faster: over 31 min and not done, one core busy (the weather's caches are kept a thread each, `[ThreadStatic]`, so each worker makes them again); so it runs one at a time. Tried again on the Mac (T39, fixtures side by side, 8 workers): five tests failed
+runner (`tools/check/tests.cs`) leaves the long ones out unless `--all` or `--only` (T21). On the PC (2026-11-20) the long set took 19 min (40 tests; `FogTests.AFogLastsItsMinutes` 4.2 min, `WorldWrapTests`' hand-over 2.0, the weather across the seam 1.8). Run side by side a fixture a core (NUnit `Parallelizable`, the pace- and kind-changing fixtures alone) it was slower, not faster: over 31 min and not done, one core busy (the weather's caches are kept a thread each, `[ThreadStatic]`, so each worker makes them again); so it runs one at a time. Tried again on the Mac (T39, fixtures side by side, 8 workers): five tests failed
 (timings and a plan kept by the seed) and it hung on one core for over 80 min.
 
 What reaches into the engine stays apart in its own file of the same class:
@@ -551,10 +554,10 @@ beside `BoatStep.cs` and `BoatWeight.cs`. A file
 added to the core must not touch the engine; one that does breaks
 `dotnet build core`.
 
-- `node tools/weather.mjs <the table> --core` prints a table from the .NET
+- `node tools/measure/weather/weather.mjs <the table> --core` prints a table from the .NET
   build; `--both` asks both and says where they differ. The tables' code is
   `WeatherTables` for both.
-- **Sailing's quick run without Unity (T16):** `node tools/sailing.mjs [trip] [calm] [swell] [way]`
+- **Sailing's quick run without Unity (T16):** `node tools/check/sailing.mjs [trip] [calm] [swell] [way]`
   (all four with none named; `--raw` the core's lines only; `--unity <file>` another kept run) builds
   `core/Sailing` and runs `core/World/QuickRun.cs`: the game's own boat and sea code (`BoatStep`,
   `HullWater`, `SeaWaves`, the gusts `Sea/WindGusts.cs`, the starting wind and the first trip's gust
@@ -564,12 +567,12 @@ added to the core must not touch the engine; one that does breaks
   at 120 m and the gust at 5 for 4 s (the mast breaks by its own load), steered as `Probe` steers (by the
   way it goes, the sheet trimmed by `Sail.BestSheet`), rowing once the mast is broken, arrived within
   10 m; its line as the scripted run's scene 9. `calm`: the raft under full sail, manned, set going at
-  2 m/s in a dead calm, made good each 10 s for a minute (`glass.mjs`, B87). `swell`: the raft held at
+  2 m/s in a dead calm, made good each 10 s for a minute (`measure/sea/glass.mjs`, B87). `swell`: the raft held at
   five headings to the swell, its turn locked, sail down, no wind, roll and pitch rms over 40 s
-  (`swell.mjs`, H02). `way`: before a level 1 wind with the helm amidships, no swell and the swell
-  astern, on the quarter and abeam, 40 s after 15 s (`swell.mjs`, B112). The scenes run side by side,
+  (`measure/sea/swell.mjs`, H02). `way`: before a level 1 wind with the helm amidships, no swell and the swell
+  astern, on the quarter and abeam, 40 s after 15 s (`measure/sea/swell.mjs`, B112). The scenes run side by side,
   then a table sets each number beside the Unity run's: the first crossing from the machine's kept
-  quick run (`tools/tour-quick.txt`), the others from the Editor tools' last measured numbers
+  quick run (`tools/check/tour-quick.txt`), the others from the Editor tools' last measured numbers
   (`tools/lib/sailing.mjs`, `unityKept`; written again when those tools are run again), each with how
   far apart and, for times and speeds, whether within 15%. On 2026-11-19: the first crossing 6 min 04 s
   in both, 1.75 m/s against 1.76, the gust 103.8 m from the dock's head against 103.2, the mast broken
@@ -583,23 +586,23 @@ added to the core must not touch the engine; one that does breaks
   the core's raft floats on the sea's physics surface (`SeaWaves.Sample`) with no surf or shoaling near
   the islands, the sea built at once from the wind (`SeaWaves.Build`) rather than remembered, and the
   swell held at the scripted run's start. `QuickRunTests` (long) hold it within 15% of the Unity run's.
-  Measured again in Unity on 2026-11-21 (T20, `swell.mjs` and `glass.mjs` on the Mac; `unityKept`): the swell held
+  Measured again in Unity on 2026-11-21 (T20, `measure/sea/swell.mjs` and `measure/sea/glass.mjs` on the Mac; `unityKept`): the swell held
   within 20% of the core's at every heading but the roll on the quarter (+32%), astern (+24%) and the pitch abeam
   (+40%, the smallest number); the calm and the way before the wind apart for the reasons `docs/backlog/README.md`'s
   check layers name, and the table marks those lines "named (T20)". `QuickRunTests` still hold the core to its own
   T16 agreement (the way 1.09 and 1.01, the calm's second 10 s 0.61).
   It does not replace the Unity scripted run: it comes before it.
-- **The crossing's wind and sea (T28):** `sailing.mjs cross` (`QuickRun.Cross`) sails in `CrossingSea`
+- **The crossing's wind and sea (T28):** `check/sailing.mjs cross` (`QuickRun.Cross`) sails in `CrossingSea`
   (`core/World`): every `WindEvery` (10 s) at the boat's place the wind as play's sky feels it
   (`WeatherAhead.At`, then `WeatherHere.Felt`) and the waves the last minutes' wind there raised
   (`SeaWaves.Remembered` on `WeatherHere.Past`, which play's `Sea` uses too), on the crossing's own seed;
-  the hour shift 0 and latitude 15, as the scene. `node tools/crossing-sea.mjs [--leg 2700]` (Play mode)
+  the hour shift 0 and latitude 15, as the scene. `node tools/measure/sea/crossing-sea.mjs [--leg 2700]` (Play mode)
   lays the village canoe at five points along the crossing, the clock put on to each point's share of a
   leg, reads the sea's weather and the waves' height there, then asks the core at the same seed, hour and
   place (`sailing.dll sea <seed> <hour shift> <world> <x> <z> ...`): within 0.3 of a wind level and 20% of
   the waves' height. The Render Graph's errors (B203's) are counted aside. Play's numbers on 2026-11-21 are
   `core/Tests/CrossingSeaTests.cs`'s.
-- After changing the weather or the sea, `node tools/weather.mjs kept` (out of
+- After changing the weather or the sea, `node tools/measure/weather/weather.mjs kept` (out of
   Play mode) writes the Editor's answers again; commit them with the change.
 - A change there is still compiled and tested in the Editor before a merge
   (`docs/backlog/README.md`, "Without Unity").

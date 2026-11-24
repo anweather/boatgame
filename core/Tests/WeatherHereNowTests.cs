@@ -1,4 +1,4 @@
-// The weather here and now (R09) against what the sky pushes today: five of the bench's views made in the core as FrameMeter sets them (BenchViews' weather, kept here as it has them) give the weather lines the bench drew on the PC on 2026-11-22 (unity/Builds/lines-1.weather.txt, the three runs behind tools/bench-lines.txt alike), and the wind, sea and gust it carries are Sky.Feel's and Sky.Gust's own sums bit for bit.
+// The weather here and now (R09) against what the sky pushes today: five of the bench's views made in the core as FrameMeter sets them (BenchViews' weather, kept here as it has them) give the weather lines the bench drew on the PC on 2026-11-22 (unity/Builds/lines-1.weather.txt, the three runs behind tools/measure/bench-lines.txt alike), and the wind, sea and gust it carries are Sky.Feel's and Sky.Gust's own sums bit for bit.
 using NUnit.Framework;
 using UnityEngine;
 

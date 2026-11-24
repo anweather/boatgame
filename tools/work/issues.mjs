@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const at = p => join(root, p);
 const readJson = p => JSON.parse(readFileSync(at(p), 'utf8'));
 const MAP = 'docs/backlog/issues.json';
@@ -17,7 +17,7 @@ const tasks = new Map(backlog.tasks.map(t => [t.id, t]));
 const groups = new Map(backlog.groups.map(g => [g.id, g.name]));
 const MILESTONES = ['M1', 'M2', 'M3', 'M4'];
 const MANAGED = /^(type|theme|status|machine|size):|^(asked-by-the-user|waits-on-the-user)$/;
-const FOOT = '\n\n---\n_Made from `docs/backlog/tasks.json` and `docs/backlog/tree.json` by `node tools/issues.mjs sync`. Change it there; comment here._';
+const FOOT = '\n\n---\n_Made from `docs/backlog/tasks.json` and `docs/backlog/tree.json` by `node tools/work/issues.mjs sync`. Change it there; comment here._';
 
 function gh(args, input) {
   return execFileSync('gh', args, { input, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, stdio: ['pipe', 'pipe', 'pipe'] });
@@ -223,7 +223,7 @@ function board(number) {
   if (problems.length) { console.error(problems.join('\n')); process.exit(1); }
   const b = (map._board ??= { number: Number(number), ideas: {} });
   if (number) b.number = Number(number);
-  if (!b.number) { console.error('say the project number once: node tools/issues.mjs board <number>'); process.exit(1); }
+  if (!b.number) { console.error('say the project number once: node tools/work/issues.mjs board <number>'); process.exit(1); }
   const owner = repo().split('/')[0];
   const p = graphql('query($o: String!, $n: Int!) { user(login: $o) { projectV2(number: $n) { id fields(first: 50) { nodes { ... on ProjectV2SingleSelectField { id name options { id name } } ... on ProjectV2FieldCommon { id name } } } } } }', { o: owner, n: b.number }).user.projectV2;
   const epics = list.filter(n => n.type === 'epic');
@@ -279,6 +279,6 @@ else if (cmd === 'ideas') ideas();
 else if (cmd === 'idea' && rest[0]) idea(rest[0], rest[1]);
 else if (cmd === 'groomed' && rest[1]) groomed(rest[0], rest[1]);
 else {
-  console.log('node tools/issues.mjs check | tree | sync | board [<project number>] | ideas | idea "<a line>" ["<more>"] | groomed <issue number> <task ids, comma separated>');
+  console.log('node tools/work/issues.mjs check | tree | sync | board [<project number>] | ideas | idea "<a line>" ["<more>"] | groomed <issue number> <task ids, comma separated>');
   process.exit(cmd ? 1 : 0);
 }

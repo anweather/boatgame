@@ -3,7 +3,7 @@
 // ahead seen through the sail: of the pixels the sail covers within the view's clear middle, how much of the
 // difference the sail made is gone (1 - mean |seen-through - none| / mean |whole - none|), and the middle's
 // contrast (the spread of its brightness over its mean) in each. Then from 10 m off and from another camera at the
-// eye, how many pixels the see-through changes (none should). FOLDER is replaced by tools/sail.mjs.
+// eye, how many pixels the see-through changes (none should). FOLDER is replaced by tools/measure/boats/sail.mjs.
 var inv = System.Globalization.CultureInfo.InvariantCulture;
 var cam = UnityEngine.Camera.main;
 var me = Sailor.Mine;

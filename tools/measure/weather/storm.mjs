@@ -1,20 +1,20 @@
 #!/usr/bin/env node
-// The forced storm (F8) looked at and counted (B07, B78), in Play mode in the open Editor. shots: the raft jumped to the storm and a fixed set of pictures at two hours (one's own view from the deck on a crest and in a trough and looking up, from alongside low, from 30 m up), and a contact sheet. film: ten seconds filmed (tools/film.mjs's numbers) and a frame a second on a sheet. flashes: sixty seconds from a fixed moment of the clock, how many times lightning lit the view and how near each strike on the sea came, and how many flashes were drawn a real second (at --speed, F5's hurrying). glow: with the clock held, a flash set by hand a distance off; how much the sky brightens looking away from it and toward it.
+// The forced storm (F8) looked at and counted (B07, B78), in Play mode in the open Editor. shots: the raft jumped to the storm and a fixed set of pictures at two hours (one's own view from the deck on a crest and in a trough and looking up, from alongside low, from 30 m up), and a contact sheet. film: ten seconds filmed (tools/views/film.mjs's numbers) and a frame a second on a sheet. flashes: sixty seconds from a fixed moment of the clock, how many times lightning lit the view and how near each strike on the sea came, and how many flashes were drawn a real second (at --speed, F5's hurrying). glow: with the clock held, a flash set by hand a distance off; how much the sky brightens looking away from it and toward it.
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
-import * as editor from './lib/editor.mjs';
-import { filmSummary } from './lib/frames.mjs';
-import { here as machine, root } from './lib/machine.mjs';
-import { take } from './lib/lock.mjs';
+import * as editor from '../../lib/editor.mjs';
+import { filmSummary } from '../../lib/frames.mjs';
+import { here as machine, root } from '../../lib/machine.mjs';
+import { take } from '../../lib/lock.mjs';
 
-const usage = `node tools/storm.mjs shots <folder> [--hours 15,18.5]   pictures of the storm from the deck, alongside and above
-node tools/storm.mjs film <folder> [seconds] [--hour 15] [--speed 1] [--many]   a film of the storm from the deck, and a frame a second on a sheet
-node tools/storm.mjs bolt <folder> [--hours 15,18.5]      the clock held at the next strike on the sea, a picture looking at it
-node tools/storm.mjs flashes [--seconds 60] [--clock 660] [--lit 0.2] [--speed 1] [--times 1] [--many]
+const usage = `node tools/measure/weather/storm.mjs shots <folder> [--hours 15,18.5]   pictures of the storm from the deck, alongside and above
+node tools/measure/weather/storm.mjs film <folder> [seconds] [--hour 15] [--speed 1] [--many]   a film of the storm from the deck, and a frame a second on a sheet
+node tools/measure/weather/storm.mjs bolt <folder> [--hours 15,18.5]      the clock held at the next strike on the sea, a picture looking at it
+node tools/measure/weather/storm.mjs flashes [--seconds 60] [--clock 660] [--lit 0.2] [--speed 1] [--times 1] [--many]
     how many times the view was lit over the threshold, and each strike's distance from the view; how many flashes the storms made
     and how many were drawn a real second (--speed: F5's hurrying; --times: Shift F5's; --many: twenty-five storms held round the open sea, not the forced storm)
-node tools/storm.mjs glow <folder> [--hours 15,21]
+node tools/measure/weather/storm.mjs glow <folder> [--hours 15,21]
     the clock held, a flash set by hand 3 km off in the forced storm and at the middle of a storm held 20 km off over the open sea:
     how much the sky looking away from it, toward it and up brightens, and pictures`;
 const args = process.argv.slice(2);
@@ -93,7 +93,7 @@ async function shots(folder) {
     await overview(`${tag}-above-30m`, out, 30, 48, 90);
     await r(`${raft} helm.Aboard(true); s.TestTake(Grip.Anchor, UnityEngine.Vector2.zero); return 1;`);
   }
-  execFileSync(machine.python, [path.join(root, 'tools', 'sheet.py'), out], { stdio: 'ignore' });
+  execFileSync(machine.python, [path.join(root, 'tools', 'views', 'sheet.py'), out], { stdio: 'ignore' });
   console.log(path.join(out, 'sheet.png'));
 }
 
@@ -119,7 +119,7 @@ async function film(folder, seconds) {
 from PIL import Image
 fs = sorted(glob.glob(os.path.join(r"${each}", "s*.jpg")))
 for f in fs: Image.open(f).save(f[:-4] + ".png")`], { stdio: 'ignore' });
-  execFileSync(machine.python, [path.join(root, 'tools', 'sheet.py'), each], { stdio: 'ignore' });
+  execFileSync(machine.python, [path.join(root, 'tools', 'views', 'sheet.py'), each], { stdio: 'ignore' });
   console.log(path.join(each, 'sheet.png'));
 }
 

@@ -4,7 +4,7 @@ import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { nightOf, gitChanges, benchRows, benchDrops, lineDrops, goldenHeadline, report, summaryLine, nightData, failures, checksOf, bisectPlan, bisectHtml, waitedForLock, editorsOf } from './nightly.mjs';
-import { cmdFile } from '../nightly-install.mjs';
+import { cmdFile } from '../make/nightly-install.mjs';
 
 test("a night's name is its date, with the time when that date has a report already", () => {
   const d = new Date(2026, 10, 23, 3, 0);
@@ -45,9 +45,9 @@ test('the report: failures first, films beside last night, a summary line', () =
 });
 
 test("the scheduler's command file carries the PATH and appends to the log", () => {
-  const c = cmdFile({ node: 'C:\\node\\node.exe', script: 'C:\\N\\boatgame\\tools\\nightly.mjs', home: 'C:\\N', pathEnv: 'C:\\a;C:\\b' });
+  const c = cmdFile({ node: 'C:\\node\\node.exe', script: 'C:\\N\\boatgame\\tools\\make\\nightly.mjs', home: 'C:\\N', pathEnv: 'C:\\a;C:\\b' });
   assert.match(c, /set "PATH=C:\\a;C:\\b"/);
-  assert.match(c, /"C:\\node\\node.exe" "C:\\N\\boatgame\\tools\\nightly.mjs" --home "C:\\N" >> "C:\\N\\scheduler.log" 2>&1/);
+  assert.match(c, /"C:\\node\\node.exe" "C:\\N\\boatgame\\tools\\make\\nightly.mjs" --home "C:\\N" >> "C:\\N\\scheduler.log" 2>&1/);
 });
 
 test('the frame rate held to the kept lines, not to last night, and the golden views not approved named (T55)', () => {
@@ -84,11 +84,11 @@ test('after a batch: each check that fails is bisected from where it last passed
   };
   const checks = checksOf(n);
   assert.deepEqual(checks.filter((c) => !c.pass).map((c) => c.name), ['core long', 'guard tied', 'guard walk', 'net plain-three']);
-  assert.equal(checks.find((c) => c.name === 'guard arrive').command, 'node tools/build.mjs && node tools/guards.mjs arrive --no-film');
-  assert.equal(checks.find((c) => c.name === 'net plain-three').command, 'node tools/build.mjs && node tools/net.mjs unity/Builds/bisect-net 40 local --three');
+  assert.equal(checks.find((c) => c.name === 'guard arrive').command, 'node tools/make/build.mjs && node tools/check/guards.mjs arrive --no-film');
+  assert.equal(checks.find((c) => c.name === 'net plain-three').command, 'node tools/make/build.mjs && node tools/make/net.mjs unity/Builds/bisect-net 40 local --three');
   const { plans, passes } = bisectPlan(checks, { 'guard tied': 'aaaaaaaaaaaa1111', 'core long': 'bbbbbbbbbbbb' }, 'cccccccccccc');
-  assert.equal(plans.find((p) => p.check === 'guard tied').command, 'node tools/stack.mjs bisect aaaaaaaaaa --unity -- node tools/guards.mjs tied --no-film');
-  assert.equal(plans.find((p) => p.check === 'core long').command, 'node tools/stack.mjs bisect bbbbbbbbbb -- dotnet test core --settings core/Tests/long.runsettings');
+  assert.equal(plans.find((p) => p.check === 'guard tied').command, 'node tools/work/stack.mjs bisect aaaaaaaaaa --unity -- node tools/check/guards.mjs tied --no-film');
+  assert.equal(plans.find((p) => p.check === 'core long').command, 'node tools/work/stack.mjs bisect bbbbbbbbbb -- dotnet test core --settings core/Tests/long.runsettings');
   assert.equal(plans.find((p) => p.check === 'guard walk').command, null);
   assert.match(plans.find((p) => p.check === 'net plain-three').command ?? 'none', /none/);
   assert.equal(passes['guard tied'], 'aaaaaaaaaaaa1111');

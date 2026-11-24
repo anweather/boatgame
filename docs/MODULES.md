@@ -6,9 +6,9 @@
 
 ## The five moves
 
-1. **A map of modules, written down.** One file (`tools/modules.txt`) says which module each source file belongs to and which modules it may use. The map runs one way: the world at the bottom (clock, settings, world size), then sea, sky, land, boats, player, sound, network, menu on top.
+1. **A map of modules, written down.** One file (`tools/work/modules.txt`) says which module each source file belongs to and which modules it may use. The map runs one way: the world at the bottom (clock, settings, world size), then sea, sky, land, boats, player, sound, network, menu on top.
 
-2. **A ratchet, not a rewrite.** Every existing coupling that breaks the map sits on a list (`tools/modules-known.txt`). The lint fails any new one, and the list may only shrink. It was 187 at the start of the night of 2026-11-22 and is 131 now.
+2. **A ratchet, not a rewrite.** Every existing coupling that breaks the map sits on a list (`tools/work/modules-known.txt`). The lint fails any new one, and the list may only shrink. It was 187 at the start of the night of 2026-11-22 and is 131 now.
 
 3. **Modules register themselves instead of being listed in shared files.** This is what removes the files everyone edits:
    - The scene is built from parts each module brings.

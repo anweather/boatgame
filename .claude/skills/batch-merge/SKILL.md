@@ -24,7 +24,7 @@ players). They run **once a batch**, never once a task. The full rule is in `doc
 2. Run **the batch's regression test** on the whole, once, about 15 minutes (`docs/backlog/README.md`, "The
    batch's regression test"; the user, 2026-11-22): always lint, compile, the Editor's tests, the tools' tests,
    `dotnet test core` (not its long set) and the quick scripted run; then only what the batch's layers call for
-   (`node tools/layers.mjs <base>`): far or sky, the horizon set and its rules and one round of the sea views' frame
+   (`node tools/work/layers.mjs <base>`): far or sky, the horizon set and its rules and one round of the sea views' frame
    rate; middle, the golden views; near, the `body` and `hands` guards; the network, saves, startup or the scene,
    build and two players; the weather, the long tests of the classes touched. **Not** the whole long set, every
    guard, the full scripted run or three rounds of frame rate: those run after the merge in the nightly's clone,

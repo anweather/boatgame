@@ -2,7 +2,7 @@
 # far field's change and on the tip: (a) blank or black shapes on the far sea when the eye is low and rolled in a swell,
 # nothing in front: the raft's deck riding a 1.5 m swell at noon and sunset, looking ahead, aside and astern, and the
 # camera set low over open sea rocking as on a raft in it; (b) the horizon changing behind a near thing: a player and a
-# palm across the horizon, rocking, with and without the thing. node tools/views.mjs tools/f10-views.txt <folder>.
+# palm across the horizon, rocking, with and without the thing. node tools/views/views.mjs tools/views/far/f10-views.txt <folder>.
 # name  hour  place  yaw  pitch  fov  weather  with  near
 swell-deck-noon         12    deck         bow       0   60  rock=1.5,loose=3                -       -
 swell-deck-noon-aside   12    deck         bow+90    0   60  rock=1.5,loose=3                -       -

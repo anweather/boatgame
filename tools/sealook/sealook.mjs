@@ -7,7 +7,7 @@ import { createServer } from 'node:http';
 import { basename, dirname, extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const bench = join(root, 'tools', 'sealook');
 const refs = join(bench, 'refs');
 const dll = join(root, 'core', 'SeaLook', 'bin', 'Release', 'net8.0', 'sealook.dll');
@@ -42,7 +42,7 @@ function serve(port) {
 }
 
 if (args.length === 0 || args[0] === '--help') {
-  console.log('node tools/sealook.mjs bench [knobs] [--port 8137] | serve [--port 8137] | refs <images...> | stats [knobs] | compare [knobs]');
+  console.log('node tools/sealook/sealook.mjs bench [knobs] [--port 8137] | serve [--port 8137] | refs <images...> | stats [knobs] | compare [knobs]');
   process.exit(args.length === 0 ? 1 : 0);
 }
 

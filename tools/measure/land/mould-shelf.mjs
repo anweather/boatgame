@@ -2,10 +2,10 @@
 // The shelf of moulds on the village's beach (B231), checked in play: Play mode in the open Editor, the sea calmed. Three moulds lie on a low shelf at the top of the village's beach by the path from the dock, above the high water, and the wreck's mould lies by the wreck. The player stands by the shelf, takes a mould by hand, stamps a castle with it on a mound on the beach below, takes it again and lets it go looking at the shelf (back in a free place, lying still); then saved, a mould moved, and loaded (the shelf as it was). With --pictures <folder>: the shelf from the dock's walk and close up.
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
-import * as editor from './lib/editor.mjs';
-import { clearEditorSaves } from './lib/machine.mjs';
+import * as editor from '../../lib/editor.mjs';
+import { clearEditorSaves } from '../../lib/machine.mjs';
 
-const usage = `node tools/mould-shelf.mjs [--pictures <folder>] [--verbose]
+const usage = `node tools/measure/land/mould-shelf.mjs [--pictures <folder>] [--verbose]
     each check, then "mould shelf: as meant" or "mould shelf: NOT as meant"`;
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }

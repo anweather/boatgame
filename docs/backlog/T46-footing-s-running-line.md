@@ -4,7 +4,7 @@
 
 ## Goal
 
-`tools/footing.mjs`'s "running on open village ground" reads 0.84 of full speed with the footing at 1.0: the run
+`tools/measure/play/footing.mjs`'s "running on open village ground" reads 0.84 of full speed with the footing at 1.0: the run
 hits something (a post, a plant's collider, a step in the ground), or the measure is wrong.
 
 ## Build

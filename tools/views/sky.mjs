@@ -2,13 +2,13 @@
 // Screenshots of the sky at fixed moments, for judging clouds: each view fixes the shared clock and the hour, puts the camera somewhere and looks a way; the sky shaders are reimported first and their errors printed.
 import { appendFileSync, existsSync, mkdirSync, rmSync, statSync } from 'node:fs';
 import path from 'node:path';
-import * as editor from './lib/editor.mjs';
-import { root } from './lib/machine.mjs';
-import { readViews, forced, held, flash, fog, worldKm } from './lib/views.mjs';
-import { take } from './lib/lock.mjs';
+import * as editor from '../lib/editor.mjs';
+import { root } from '../lib/machine.mjs';
+import { readViews, forced, held, flash, fog, worldKm } from '../lib/views.mjs';
+import { take } from '../lib/lock.mjs';
 
-const usage = `node tools/sky.mjs <folder> [views file] [--keep]
-  views file (default tools/sky-views.txt), one view a line:
+const usage = `node tools/views/sky.mjs <folder> [views file] [--keep]
+  views file (default tools/views/sky/sky-views.txt), one view a line:
     name  clock(s)  hour  x  y  z  yaw(deg, 0 north, 90 east)  pitch(deg up)  [fov  [weather]]
   weather sets the same weather everywhere by hand (Sky.force): the fields of WeatherCells.Local, e.g. high=0.8,humidity=0.2;
     with storm=<km>@<bearing>:<size> a storm at its height held exactly that far off that way from the camera over that
@@ -27,7 +27,7 @@ const args = all.filter((a) => a !== '--air' && a !== '--keep' && a !== '--stop'
 if (!args[0] || args[0] === '--help' || args[0] === '-h') { console.log(usage); process.exit(args[0] ? 0 : 1); }
 const out = path.resolve(args[0]);
 let file = args[1];
-file = path.resolve(file ?? path.join(root, 'tools', 'sky-views.txt'));
+file = path.resolve(file ?? path.join(root, 'tools', 'views', 'sky', 'sky-views.txt'));
 mkdirSync(out, { recursive: true });
 if (air) rmSync(path.join(out, 'air.txt'), { force: true });
 

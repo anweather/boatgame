@@ -1,5 +1,5 @@
-# The setting sun breaks through under a storm (B138): node tools/sky.mjs <folder> tools/sky-break-views.txt --stop
-# name  clock(s)  hour  x  y  z  yaw  pitch  [fov  [weather]]     (seed 1; see tools/sky.mjs)
+# The setting sun breaks through under a storm (B138): node tools/views/sky.mjs <folder> tools/views/sky/sky-break-views.txt --stop
+# name  clock(s)  hour  x  y  z  yaw  pitch  [fov  [weather]]     (seed 1; see tools/views/sky.mjs)
 # The sea's picture of the sky lags a view behind in sky.mjs (it shows the last view's sky for a while), so the
 # closed views come first and the open ones after them.
 # None of it under a full great storm: the deck everywhere (B127's storm-great weather), and a great storm

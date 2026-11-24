@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Wading and swimming in waist-deep water, checked in play (B86): Play mode in the open Editor, the game begun wrecked. On the starting island's shore, in a calm, in the start's own sea and on a fair day's swell, the player stands and walks along the shore 0.8, 1.0 and 1.2 m deep (the still water's depth) for 30 s of the game's clock and the switches between wading and swimming are counted, with the water's depth at the feet as the waves pass. Then it walks straight out from 0.6 m deep until it swims and back until it wades: the depth each happened at. With --old the margin is taken away (the switch as it was before B86: at 1.25 m, by the water's height at that moment).
-import * as editor from './lib/editor.mjs';
+import * as editor from '../../lib/editor.mjs';
 
-const usage = `node tools/wading.mjs [--seconds 30] [--old] [--verbose]
+const usage = `node tools/measure/play/wading.mjs [--seconds 30] [--old] [--verbose]
     a table of switches between wading and swimming, the depth going out and coming back, then
     "wading: as meant" or "wading: NOT as meant"`;
 

@@ -2,7 +2,7 @@
 // points of the sea's mesh are moved exactly as the shader moves them (every drawn wave), and the CPU
 // is asked for the water's height at each place they land (Sea.Sample, what boats float on). The two
 // must agree.
-//   unity command eval --timeout 300 -- "$(cat ../tools/float.cs)"
+//   unity command eval --timeout 300 -- "$(cat ../tools/measure/sea/float.cs)"
 var sea = Sea.Instance;
 if (sea == null || !UnityEngine.Application.isPlaying) return "start Play mode first";
 var r = new System.Text.StringBuilder();

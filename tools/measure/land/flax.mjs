@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // Flax checked in play (B09): Play mode in the open Editor, the game begun and the raft jumped to the flax (F11). Seven bundles pulled from the stands by hand and let go on the raft's deck; the raft jumped to the open sea and sailed 200 m before the wind (every bundle where it was on the deck?); one taken up and let go over the side (does it float and fall astern?); the raft jumped to the village and six carried to the rack, two at a time; saved, three taken off again, loaded (six on the rack?).
-import * as editor from './lib/editor.mjs';
-import { take } from './lib/lock.mjs';
+import * as editor from '../../lib/editor.mjs';
+import { take } from '../../lib/lock.mjs';
 
-const usage = `node tools/flax.mjs [--times 2] [--sail 200]
+const usage = `node tools/measure/land/flax.mjs [--times 2] [--sail 200]
     each step's numbers, then "flax: as meant" or "flax: NOT as meant"`;
 
 const args = process.argv.slice(2);

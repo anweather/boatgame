@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-// Resting, checked in play (B120): Play mode in the open Editor, begun wrecked. On the beach: the eyes' height and the pace standing, crouched while walking, sitting, lying and standing again; a jump while sitting stands you up; no rest wading or swimming. Then aboard the raft laid 70 m off the village's dock: the raft's roll over 15 s windows with the crew kneeling, sitting and lying in its middle (and the crew's middle over the deck); sitting on its starboard edge facing out (legs over), staying aboard as it rocks, lying back, sitting up and standing by walking in; sitting at the tiller and still steering. Then at the dock's end: sitting on its edge, legs over, lying back, standing. In each seated pose looking down, tools/own-view.cs's share of the view that sees into the wrap or inside a limb (0% each). With --pictures <folder>: the view in each pose.
+// Resting, checked in play (B120): Play mode in the open Editor, begun wrecked. On the beach: the eyes' height and the pace standing, crouched while walking, sitting, lying and standing again; a jump while sitting stands you up; no rest wading or swimming. Then aboard the raft laid 70 m off the village's dock: the raft's roll over 15 s windows with the crew kneeling, sitting and lying in its middle (and the crew's middle over the deck); sitting on its starboard edge facing out (legs over), staying aboard as it rocks, lying back, sitting up and standing by walking in; sitting at the tiller and still steering. Then at the dock's end: sitting on its edge, legs over, lying back, standing. In each seated pose looking down, tools/measure/play/own-view.cs's share of the view that sees into the wrap or inside a limb (0% each). With --pictures <folder>: the view in each pose.
 import { mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import * as editor from './lib/editor.mjs';
-import { root } from './lib/machine.mjs';
+import * as editor from '../../lib/editor.mjs';
+import { root } from '../../lib/machine.mjs';
 
-const usage = `node tools/rest.mjs [--pictures <folder>] [--window <seconds, 15>] [--verbose]
+const usage = `node tools/measure/play/rest.mjs [--pictures <folder>] [--window <seconds, 15>] [--verbose]
     a line a check, the roll table, then "rest: as meant" or "rest: NOT as meant"`;
 
 const args = process.argv.slice(2);
@@ -15,7 +15,7 @@ const pictures = flag('--pictures', null);
 const windowSeconds = Number(flag('--window', 15));
 const verbose = args.includes('--verbose');
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-const measure = readFileSync(path.join(root, 'tools', 'own-view.cs'), 'utf8');
+const measure = readFileSync(path.join(root, 'tools', 'measure', 'play', 'own-view.cs'), 'utf8');
 
 const pre = `var s = Sailor.Mine; var cam = UnityEngine.Camera.main.transform; var inv = System.Globalization.CultureInfo.InvariantCulture; var up = UnityEngine.Vector3.up;
 UnityEngine.Vector3 Flat(UnityEngine.Vector3 v) { v.y = 0f; return v; }

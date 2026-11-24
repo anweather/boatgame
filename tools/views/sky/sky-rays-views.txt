@@ -1,6 +1,6 @@
-# Rays at sunrise, second pass (B68): node tools/sky.mjs <folder> tools/sky-rays-views.txt --stop
-# name  clock(s)  hour  x  y  z  yaw  pitch  [fov  [weather]]     (seed 1; see tools/sky.mjs)
-# The first morning of tools/sky-dawn-views.txt (its field of altocumulus, the low clouds held few), seen
+# Rays at sunrise, second pass (B68): node tools/views/sky.mjs <folder> tools/views/sky/sky-rays-views.txt --stop
+# name  clock(s)  hour  x  y  z  yaw  pitch  [fov  [weather]]     (seed 1; see tools/views/sky.mjs)
+# The first morning of tools/views/sky/sky-dawn-views.txt (its field of altocumulus, the low clouds held few), seen
 # from 10 km west of it, so the field stands between the eye and the sun, as in the user's photograph.
 # The sun 2 degrees below the horizon (hour 5.862), 2 above (6.138), 5 above (6.345), 10 above (6.691).
 sun-2below  6000  5.862  -10000 6 -80   92 25 80 humidity=0.15

@@ -1,4 +1,4 @@
-# name  clock(s)  hour  x  y  z  yaw  pitch  [fov  [weather]]     (seed 1; see tools/sky.mjs)
+# name  clock(s)  hour  x  y  z  yaw  pitch  [fov  [weather]]     (seed 1; see tools/views/sky.mjs)
 # The forest island's tall forest (B150): under the canopy in the valley 15 m from the stream (the ground 7 m up),
 # looking up the valley and up into the crowns; at the forest's edge from the cove's landing; from the sea 450 m off
 # the cove and 1 km off the island's middle (inside the 1.2 km where the island itself is drawn); by day in dry air,

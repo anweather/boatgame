@@ -3,13 +3,13 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import path, { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const file = join(root, 'docs', 'backlog', 'tasks.json');
 const statuses = ['ready', 'doing', 'done', 'blocked', 'decide', 'later'];
 const lanes = ['pc', 'mac'];
 const takers = { pc: 'pc', pc2: 'pc', mac: 'mac' };
 const people = ['builder', 'curator', 'user', 'mac'];
-const usage = `node tools/backlog.mjs <command>
+const usage = `node tools/work/backlog.mjs <command>
   next [who]            what can be started now, in order (who: ${people.join(', ')})
   list [status]         every task, or those with one status
   show <id>             one task, what it needs and what needs it
@@ -75,7 +75,7 @@ const line = (data, t) => {
 };
 
 function render(data) {
-  const out = ['# Backlog', '', 'Made from `docs/backlog/tasks.json` by `node tools/backlog.mjs render`: change that file (or use', '`node tools/backlog.mjs set <id> <status>`), not this one. `node tools/backlog.mjs next` says what can be', 'started now. The why and the milestones are in `docs/ROADMAP.md`; how a task is worked is', '`docs/backlog/README.md`.', '', '**Status:** `ready` (can be started once what it needs is done) · `doing` · `done` · `blocked` · `decide`', '(waits on an answer from the user) · `later` (no spec yet). **Size:** S an hour or two · M half a day · L a', 'day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · user · mac.', ''];
+  const out = ['# Backlog', '', 'Made from `docs/backlog/tasks.json` by `node tools/work/backlog.mjs render`: change that file (or use', '`node tools/work/backlog.mjs set <id> <status>`), not this one. `node tools/work/backlog.mjs next` says what can be', 'started now. The why and the milestones are in `docs/ROADMAP.md`; how a task is worked is', '`docs/backlog/README.md`.', '', '**Status:** `ready` (can be started once what it needs is done) · `doing` · `done` · `blocked` · `decide`', '(waits on an answer from the user) · `later` (no spec yet). **Size:** S an hour or two · M half a day · L a', 'day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · user · mac.', ''];
   for (const g of data.groups) {
     const tasks = data.tasks.filter((t) => t.group === g.id);
     if (!tasks.length) continue;

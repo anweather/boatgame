@@ -1,4 +1,4 @@
-# Each piece of drawing and its layer (T56, D20; node tools/layers.mjs). A path under unity/Assets/Boat/, a folder ending
+# Each piece of drawing and its layer (T56, D20; node tools/work/layers.mjs). A path under unity/Assets/Boat/, a folder ending
 # in /; the longest row that holds a file is its layer (a file's own row over its folder's). Scripts/Sea/ and Shaders/ hold
 # every layer, so each of their files has its own row and a new one there is in no row until it is given one. The layers:
 #   near    one's own hands, body and view, the raft and the deck one stands on, the water at the hull

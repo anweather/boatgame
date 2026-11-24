@@ -2,9 +2,9 @@
 // Picking up the raft's parts and where they go, checked in play (B75): Play mode in the open Editor, the game begun wrecked. How far off the aim ring finds a log and the mast where they lie (the farthest a player standing by it, looking at it, sees the ring on it), and whether a hand takes each; holding a log at the frame, the ring on the next empty log place and letting go lays it; holding the mast with a log missing, the empty log places shown and the socket not; with every log laid, from 3 m, the angle off the socket at which the ring first shows on it, and letting go there steps the mast. With --pictures <folder>: the ring on the lying mast, the ring on the next log place, the empty log places with the mast in hand, the ring on the socket.
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
-import * as editor from './lib/editor.mjs';
+import * as editor from '../../lib/editor.mjs';
 
-const usage = `node tools/mast.mjs [--pictures <folder>] [--verbose]
+const usage = `node tools/measure/land/mast.mjs [--pictures <folder>] [--verbose]
     each step's numbers, then "mast: as meant" or "mast: NOT as meant"`;
 
 const args = process.argv.slice(2);

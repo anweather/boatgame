@@ -12,7 +12,7 @@ that every system moves as fast as a new project.")
 - **Decision:** the game is a set of **modules**: the sea, the sky and weather, the far field, the land, the boats,
   the ship, the player, life, sound, the network, the save, the tools. Each has:
   1. **Its own folder and a written face:** what it offers the others (a few plain interfaces and values, in the
-     core) and what it may use. `tools/modules.txt` holds the map; lint fails a new reach across it, and the count
+     core) and what it may use. `tools/work/modules.txt` holds the map; lint fails a new reach across it, and the count
      of old ones may only fall (D20's layers are the same idea for drawing).
   2. **Its plan in the core** with its tests (T12), so most of its work needs no Editor.
   3. **Its own place to stand:** a small scene of that module alone (the sea and sky with nothing on them, the ship

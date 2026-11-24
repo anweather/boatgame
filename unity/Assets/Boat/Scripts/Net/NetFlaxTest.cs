@@ -3,7 +3,7 @@ using System.Text;
 using Unity.Netcode;
 using UnityEngine;
 
-// A test of flax shared by two players (B09; tools/net.mjs <folder> 90 local flax), on both copies (-net-test-flax; NetSession adds it). Both begin wrecked; once the joiner is in, the host jumps to the flax (both aboard the raft off the first island it grows on). The joiner then stands ashore by the stand, pulls a bundle, comes aboard with it and lets it go looking at the deck; the host stands still. Twice a second each copy logs a NET FLAX line: the stand's bundles left, and every bundle's state, holder and place on the raft.
+// A test of flax shared by two players (B09; tools/make/net.mjs <folder> 90 local flax), on both copies (-net-test-flax; NetSession adds it). Both begin wrecked; once the joiner is in, the host jumps to the flax (both aboard the raft off the first island it grows on). The joiner then stands ashore by the stand, pulls a bundle, comes aboard with it and lets it go looking at the deck; the host stands still. Twice a second each copy logs a NET FLAX line: the stand's bundles left, and every bundle's state, holder and place on the raft.
 public class NetFlaxTest : MonoBehaviour
 {
     float stepAt, nextLog;

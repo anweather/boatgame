@@ -36,7 +36,7 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
 - **Ashore:** walking, running, a jump. Running with a loose thing in hand (a log,
   the mast, flax: `CarriesLoose`) is `carriedRuns` (0.8) of running empty-handed
   (`RunsBy`, ashore and on a deck; B76); a log or the mast gets no hard stroke in
-  the water and no running dive off a deck. `node tools/carry.mjs` measures it.
+  the water and no running dive off a deck. `node tools/measure/land/carry.mjs` measures it.
 - **The pace on foot** (B100, B245, `Footing`, pure C# built in the core): ashore the walking or running pace is
   multiplied by `Sailor.Going`, from what is underfoot and the climb. Since B245 (the user: "you don't slow down in
   grass... maybe very slightly going up a hill") no ground slows you: grass, plants, sand, rock, the path and a dock
@@ -45,7 +45,7 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   `UphillMost` (5%) slower, reached at a grade of 0.6 (`Steep`, the path's steepest) on a smooth step; down and across
   cost nothing; a rise or drop steeper than 1.5 (a dock's end, a rock's face) is an edge, not a slope. Not in the
   water (swimming) or in the air. Only one's own player moves by it. `FootingTests` (also in the core) and `node
-  tools/footing.mjs` (in play: flat speeds, and the climbs to the shrine by the path and straight up, walking and
+  tools/measure/play/footing.mjs` (in play: flat speeds, and the climbs to the shrine by the path and straight up, walking and
   running, empty-handed and with a torch; the slowest footing either way at least 0.95).
 - **Jumping** (B79): Space at a boat's edge looks `jumpReach` (3.5 m) ahead; with a
   dock, the shore or another boat there it is a real jump (`Sailor.JumpOff`: up at
@@ -55,14 +55,14 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   ordinary hop down onto the bottom 1.4 m out, on your feet (`Bottom`). Walking never takes you over: the deck's
   edge holds you (B240: the old walk-off after 0.3 s pushing at the edge is gone), and a deck tipping in a swell
   slides you to the edge, not over, unless it tips past `TippedOffFrom` (0.8, about 53 degrees); only a jump or a
-  gust with empty hands (B103) takes you over. `node tools/hop.mjs [--film <folder>]`: a dive in deep water, a hop
+  gust with empty hands (B103) takes you over. `node tools/measure/play/hop.mjs [--film <folder>]`: a dive in deep water, a hop
   onto the dock, into the shallows and onto the beach, and 20 s walking hard at the edge in a swell. Space
   on the ground with a boat's deck ahead (the way you move, or face) jumps for its
   deck; a jump that comes down on any boat's deck is aboard it (`Board`). In the air
   the way and speed are kept from the take-off (no steering), feet up to `scramble`
   (0.45 m) below a ledge's top scramble onto it, and over deep water the fall goes on
   until the head is at the surface (a splash, a little under), not straight to
-  swimming. `node tools/jump.mjs` checks it in play: raft to dock and back, carrying,
+  swimming. `node tools/measure/play/jump.mjs` checks it in play: raft to dock and back, carrying,
   on waves, off the dock's end, the dive in open water; `net.mjs <folder> 70 local
   jump` with two players.
 - **Wading or swimming** (B86): by the water's height at the feet taken over
@@ -70,7 +70,7 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   with a margin (`swimMargin`, 0.2 m) each way of `swimDepth` (1.25 m): a
   wader swims past 1.45 m, a swimmer finds its feet under 1.05 m, and water
   0.2 m over the eyes (`standHeight + swimMargin`) swims at once. The ground is not smoothed,
-  so a ledge or a drop changes it at once. `node tools/wading.mjs [--old]`
+  so a ledge or a drop changes it at once. `node tools/measure/play/wading.mjs [--old]`
   counts the switches standing and walking 0.8 to 1.2 m deep in a calm and
   in waves, and the depths walking out and back (`--old`: no margin, as before).
 - **Resting** (B120, `Rest`, pure C# built in the core; D7's amendment): the rest key (C, the pad's east button)
@@ -87,9 +87,9 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   follow the deck's rise and fall 0.15 s behind in real time, never over 0.06 m from it, and the view takes the hull's
   tilt divided by the game's multiplier (hurried, it no longer races with the waves); kneeling is as before. The crew's middle over the deck (`ICrew.High`) is 0.55 m kneeling, 0.36 sitting, 0.14
   lying. Shared (`NetSailor`'s `rest`: the pose, the edge and the body's way). `RestTests` (also in the core)
-  and `node tools/rest.mjs [--pictures <folder>]` (in play: the raft's roll and middle of weight kneeling,
+  and `node tools/measure/play/rest.mjs [--pictures <folder>]` (in play: the raft's roll and middle of weight kneeling,
   sitting and lying; its edge at sea; the tiller sitting; the ground; the water; the dock's end; one's own view
-  looking down in each); `net.mjs <folder> 90 local rest` with two players.
+  looking down in each); `make/net.mjs <folder> 90 local rest` with two players.
 - **Shoving a boat (B187):** on foot, wading or ashore with nothing carried, walking into a boat's hull leans on it and
   shoves it the way you walk (`Sailor.ShoveBoat`, `Shoving`; `../Boats/CLAUDE.md`, "Aground and off again").
 - **In the water:** wading, swimming and diving (a breath lasts 30 s),
@@ -106,7 +106,7 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   never under `AboveSea` (0.35 m) over the sea. `ThirdPersonView` moves the camera there just before it draws
   (`RenderPipelineManager.beginCameraRendering`) and back to the eyes after; the aim ring and the raft frame's empty
   places are put where the drawn camera sees them (`ThirdPersonView.Seen`); under water is never drawn in third person.
-  One's own head, its hat and chest band are drawn (`RobotBody.ShowsHead`). `node tools/third-person.mjs [--film
+  One's own head, its hat and chest band are drawn (`RobotBody.ShowsHead`). `node tools/measure/play/third-person.mjs [--film
   <folder>] [--only village,rowing,sailing,swimming,hut]` checks it in play and films each scene; it puts the setting
   back as it found it.
 - **The view kept out of the hulls** (B41, B34; `ViewClear`, pure C# built in the core): off a deck (swimming,
@@ -117,7 +117,7 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   none moves the eyes (`ViewClear.Settled`, at most `Rounds` 4; B174): moving out of one log, or out of where a heaving
   raft will be, could move them into another or into where it is drawn now. Only the view and the body drawn under
   it move: where the player is, and what it can reach, are as before. `ViewClearTests` (also in the core) and
-  `node tools/view-clear.mjs [--pictures <folder>]` (in play, fair and storm: swimming at each side and end,
+  `node tools/measure/play/view-clear.mjs [--pictures <folder>]` (in play, fair and storm: swimming at each side and end,
   under the deck's edge, hanging on each side, climbing aboard, over the side 3 m off the beam, the scripted
   run's scenes 7 and 8: the scripted run's "view in something", the eyes against a hull as drawn and the near
   plane inside a hull, each 0%).
@@ -157,15 +157,15 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   the hands work is shown behind the live world by all but that share (`Hurry.Behind`, kept in `Boat.KeepPace`): an
   oar's or a paddle's sweep (`Boat.ShownStroke`, from `Oars.Strokes`, so slow frames do not alias it) and a line's
   hand over hand (the sheet, the halyard, the anchor's line), so the hands stay on their grips at the plain pace; the
-  oars' dip and pull sounds come from the shown stroke and the bucket's dip from `Boat.ShownBailClock` (B225); the bucket's dip as drawn is `Boat.BailDip`, on one's own body and on another player's as every machine sees it (`NetSailor`, B230; `net.mjs <folder> 150 local hands` counts its dips a second on both). The
+  oars' dip and pull sounds come from the shown stroke and the bucket's dip from `Boat.ShownBailClock` (B225); the bucket's dip as drawn is `Boat.BailDip`, on one's own body and on another player's as every machine sees it (`NetSailor`, B230; `make/net.mjs <folder> 150 local hands` counts its dips a second on both). The
   tiller and the sheet's length follow the boat as the hold needs. Once anyone stands the shown strokes catch up with
   the live ones over `Hurry.CatchesUp` (0.5 s of real time), with no jump; another player's body steadies its eyes as
   one's own (`NetSailor`, `Rest.Steady`). The handles are laid in `Boat.Update`, before the hands are put on them.
-  `node tools/hurried-deeds.mjs [--times 4] [--as-before]` counts the dip sounds to each stroke drawn and the bucket's
+  `node tools/measure/play/hurried-deeds.mjs [--times 4] [--as-before]` counts the dip sounds to each stroke drawn and the bucket's
   dips a second (B225).
-  `node tools/hands.mjs --times 4 [--as-before] [--film <folder>]` measures it seated at 4 times (each hand's speed in
-  the boat in real time: the oars about 1 m/s hurried and at once, 3 as before); `net.mjs <folder> 110 local hands`
-  logs how fast the joiner's hands go (not yet seated at 4 times: see B220's log). `node tools/hurry.mjs` (Play mode), `node tools/seated.mjs [--film <folder>]` (the view's motion kneeling, sitting and sitting hurried, against the deck's) and `node tools/net.mjs <folder> 90 local hurry`.
+  `node tools/measure/play/hands.mjs --times 4 [--as-before] [--film <folder>]` measures it seated at 4 times (each hand's speed in
+  the boat in real time: the oars about 1 m/s hurried and at once, 3 as before); `make/net.mjs <folder> 110 local hands`
+  logs how fast the joiner's hands go (not yet seated at 4 times: see B220's log). `node tools/measure/play/hurry.mjs` (Play mode), `node tools/measure/play/seated.mjs [--film <folder>]` (the view's motion kneeling, sitting and sitting hurried, against the deck's) and `node tools/make/net.mjs <folder> 90 local hurry`.
 
 - **Down at the sand** (B216, `SailorSand`, a part of `Sailor`): crouched or sitting looking down at sand, the
   sticks move the hands over it instead of the feet and the eyes, and the hands dig, carry, pour, push and pat it:
@@ -185,9 +185,9 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
 - `RobotKit` in the scene holds the figure and its three motions. (It was once
   lost from a build by sharing a file: one MonoBehaviour a file.)
 - Its body seen looking down: `Arms` or the dressed robot: your belly, your own colour's belt (a little wider on
-  one's own body, `OwnBeltRound`, so it shows round the belly) and your toes. `node tools/looking-down.mjs
+  one's own body, `OwnBeltRound`, so it shows round the belly) and your toes. `node tools/measure/play/looking-down.mjs
   [--pictures <folder>]` checks it in play: standing, walking, running, wading, swimming, carrying a log, the mast,
-  a torch and flax, aboard and steering, each looking straight down; `tools/own-view.cs` casts rays over the view at
+  a torch and flax, aboard and steering, each looking straight down; `tools/measure/play/own-view.cs` casts rays over the view at
   one's own body and says the share that meets an inside face.
 - **Hands on what they hold (B208, `Boats/Grips`, plain C# built in the core):** each grip is a bar (the tiller,
   an oar's loom, a paddle's shaft), a line (the sheet, the halyard, the anchor's line) or a carried thing
@@ -201,9 +201,9 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   is held in front within reach of the shoulder, the hand on its top. The robot's shoulders are where they were
   last laid, from the eyes (`RobotBody.Shoulder`: read before the figure is laid each frame, its bones are in
   its motion's pose, half a metre higher than crouched aboard). Another player's body does the same from its
-  shared hold (`NetSailor`), and carries a carried thing in its hands. `node tools/hands.mjs [--film <folder>]`
+  shared hold (`NetSailor`), and carries a carried thing in its hands. `node tools/measure/play/hands.mjs [--film <folder>]`
   measures each hand's wrist against its grip (within 0.08 m, a hand's length) on the raft and seated in the
-  canoe, and films each hold from one's own eyes and from beside; `net.mjs <folder> 120 local hands` with two
+  canoe, and films each hold from one's own eyes and from beside; `make/net.mjs <folder> 120 local hands` with two
   players (the host watches the joiner work each hold and pictures it). Not yet: the hands ashore on the loom,
   the canoe yard, a raft frame's log places and the mast's lashings (B208's spec lists them).
 - **Never inside the boat (B241, the user: "you end up in the middle of the mast"):** the feet keep `MastRoom` (0.5 m)
@@ -215,7 +215,7 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   the head, chest or a shoulder would meet the mast or a cross beam); one's own view moves forward with the lean
   (`RobotBody.HeadLeanedBy`), so the torso never comes round the eyes. Its feet are slid off a cross beam to
   the side behind it (`Boat.OffCrossBeams`; seated, set on top of it), and an elbow that would go into one is bent outward instead (`RobotBody.Deck`, the boat it
-  stands on, set by `Sailor` and `NetSailor`). The `body` guard (`tools/guards/body.mjs`) measures how deep any bone
+  stands on, set by `Sailor` and `NetSailor`). The `body` guard (`tools/check/guards/body.mjs`) measures how deep any bone
   goes into the logs, beams, mast or yard at each hold, kneeling and seated (0.03 m).
 
 - **Free hands (B252, the user; `FreeHands`, plain C# built in the core):** with both hands empty (nothing held,
@@ -244,15 +244,15 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   wind by hand, every pace setting: left and right change a value, `-` and `+` for the mouse). Up and down choose
   (eleven rows shown round the chosen one), the south button takes, east goes back a page. A row that moves you
   shuts the menu first. F2 still opens the panel. A raft of one's own is the dock's bell now (B255). New debug jobs
-  (flying, the view) are rows in `DebugMenu.Rows`. `node tools/debug-menu.mjs [--film <folder>]` works it with a
+  (flying, the view) are rows in `DebugMenu.Rows`. `node tools/measure/play/debug-menu.mjs [--film <folder>]` works it with a
   gamepad made by the Input System (`InputSystem.AddDevice<Gamepad>`, no real pad needed) and checks each press.
 - **Flying** (B243, the Debug page's "Fly", then "Stop flying"; `Sailor.Fly`, `Flight`): off the boat, the move goes
   where you look (pitch too), jump held rises, rest held sinks (`SailorIntent.jumpHeld`, `restHeld`), the run (Shift,
   or the stick pressed) goes `Flight.Fast` (60 m/s) instead of `Flight.Speed` (12); nothing is in the way, not the sea
   nor the land. Stopping drops you where you are: onto the land on your feet, into the sea to swim. Boarding a boat
-  (a skip point) stops it. The others see you where you are (`NetSailor`'s place). `node tools/fly.mjs [--film
+  (a skip point) stops it. The others see you where you are (`NetSailor`'s place). `node tools/measure/play/fly.mjs [--film
   <folder>]` flies the village to the forest island with a gamepad and back with a keyboard, both made by the Input
-  System; `net.mjs <folder> 50 local fly` has the joiner fly, seen by the host, and drop into the sea.
+  System; `make/net.mjs <folder> 50 local fly` has the joiner fly, seen by the host, and drop into the sea.
 - F10 saves a playtest note (`CLAUDE.md`).
 
 ### For tests and tools
@@ -262,7 +262,7 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
 - `Probe`: the scripted run's measurer, its helmsman and its own test scenes
   (`../../../../../tools/CLAUDE.md`). `TourRunner` runs the scripted run in a build.
 - `ViewTaker` (`-views <file> <folder>`, or `ViewTaker.Run` in Play mode) and `ViewList` (plain C#, in the core): the game's
-  own pictures of a list of views, `tools/views.mjs` (T52; `../../../../../tools/CLAUDE.md`, "The game's own pictures").
+  own pictures of a list of views, `tools/views/views.mjs` (T52; `../../../../../tools/CLAUDE.md`, "The game's own pictures").
 - `FrameMeter` (`-bench <file>`: the nineteen views of `BenchViews`, each in the weather it names; `glass` and `glass-night` hold the water glass, `CalmWater.held`) and `Cost` (each update's main-thread cost):
   `../../../../../tools/CLAUDE.md`, "Frame rate".
 
@@ -297,19 +297,19 @@ The save itself is `SaveGame`, in the core (`../Save/CLAUDE.md`); `PauseMenu` ma
   - 14: the raft's rudder where its tiller was left (B191, `SaveGame.rudder`);
   - 15: which own raft you are aboard (B184, `SaveGame.aboardOwn`, and each of the crew's
     `CrewPlace.ownRaft`; -1 none): a load puts you back aboard it where you stood on its deck, as on the
-    main raft (`node tools/landing.mjs own`).
+    main raft (`node tools/measure/land/landing.mjs own`).
   - 16: the dock post each own raft is tied to and its line's length (B226, `SaveGame.OwnRaft.tiedTo`, -1
-    none, and `tieLength`): a raft tied up when saved loads tied (`node tools/landing.mjs tied`).
+    none, and `tieLength`): a raft tied up when saved loads tied (`node tools/measure/land/landing.mjs tied`).
   - 17: the ship (B257): whether it is laid (`shipLaid`), where (`shipAt`, `shipTurn`), each mast's sail and sheet
     (`shipSets`, `shipSheets`, middle, fore, aft), its tie (`shipTiedTo`, `shipTieLength`), whether you are aboard it
     (`aboardShip`) and each of the crew (`CrewPlace.onShip`); an older save loads with the ship stowed
-    (`OwnRafts.SaveShip`, `LoadShip`; `node tools/landing.mjs ship`).
+    (`OwnRafts.SaveShip`, `LoadShip`; `node tools/measure/land/landing.mjs ship`).
 - **A loaded raft is laid on the sea as it is now** (B227, `PauseMenu.OnTheSeaNow`): a load puts the world's
   clock back but not the shared clock the waves run on, so the raft's saved height and tilt meet another
   wave. Over open water (the ground more than `OpenWaterUnder`, 1 m, below the sea) the raft is set afloat
   and level on the sea where it was saved, as an own raft is (`OwnRafts.Lay`); over the shallows it keeps
   its saved place. Before, a raft saved on a crest could be dropped a metre onto a trough, and the
-  host was in the water a second later (`net.mjs <folder> 700 local moored`).
+  host was in the water a second later (`make/net.mjs <folder> 700 local moored`).
 - The starting wind is saved as `SaveGame.Beginning.breeze`.
 - `pace.json` beside the save holds the host's pace (`keep` on the debug
   panel).
@@ -340,9 +340,9 @@ lines first; open a picture only where a line doesn't say enough.
 
 ### Checks
 
-- `node tools/net.mjs <folder> 50 local save`: the host saves with the joiner
+- `node tools/make/net.mjs <folder> 50 local save`: the host saves with the joiner
   ashore, skips to the open sea and loads, and prints where the joiner is on
   each machine (B16; the joiner is held still with `-net-test-still`: an
   unscripted one ran down the beach by itself).
-- `node tools/landing.mjs save`, `tools/flax.mjs`, `tools/loom.mjs` and
-  `tools/pace.mjs save` each save and load what they made.
+- `node tools/measure/land/landing.mjs save`, `tools/measure/land/flax.mjs`, `tools/measure/land/loom.mjs` and
+  `tools/measure/weather/pace.mjs save` each save and load what they made.

@@ -1,5 +1,5 @@
 // Guard (B245): walking not slowed by grass, and at most 5% up the hill (the user, 2026-11-22, in place of 15%), and the path clear of grass. The player walks the flat path leaving the village (the pace to keep), then straight up the hill through the grass to the shrine, then up the path itself; the number is the walking pace the footing gives on either climb (Sailor.Going, a sample every quarter second while moving; the slowest tenth left out as steps and edges), against the flat path's. Also how much of the path's worn width the grass is drawn over (GrassPlan.Clear under 0.95), which must be none.
-import { evaluator, fresh, film, wait } from '../lib/guard.mjs';
+import { evaluator, fresh, film, wait } from '../../lib/guard.mjs';
 
 const ev = evaluator(`var plan = IslandPlan.Home(Islands.Instance.seed); var path = plan.path;
 UnityEngine.Vector3 On(UnityEngine.Vector2 xz) => new UnityEngine.Vector3(xz.x, plan.Height(xz) + 0.05f, xz.y);

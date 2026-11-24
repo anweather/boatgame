@@ -3,10 +3,10 @@
 import { mkdirSync, rmSync, readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
-import * as editor from './lib/editor.mjs';
-import { take } from './lib/lock.mjs';
+import * as editor from '../../lib/editor.mjs';
+import { take } from '../../lib/lock.mjs';
 
-const usage = `node tools/peg.mjs [--minutes 5] [--film <folder>]
+const usage = `node tools/measure/boats/peg.mjs [--minutes 5] [--film <folder>]
     the heading's drift, the peg let go by the tiller and by land, then "peg: as meant" or "peg: NOT as meant"`;
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }

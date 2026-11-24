@@ -2,7 +2,7 @@
 // costs, and the biggest jolt in the water's height under a point over ten minutes of the weather: the
 // most its rise over a tenth of a second differs from the tenth before (waves alone give a few
 // centimetres; a sea that jumped would show as much more).
-//   unity command eval --result-only --timeout 300 -- "$(cat ../tools/sea.cs)"
+//   unity command eval --result-only --timeout 300 -- "$(cat ../tools/measure/sea/sea.cs)"
 var sea = Sea.Instance;
 var sky = Sky.Instance;
 var r = new System.Text.StringBuilder();

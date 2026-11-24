@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // The village canoe's roll in play beside the core's (B202): Play mode in the open Editor, the open sea at 10:00 as swell.mjs has it, the village canoe (its outrigger lashed) laid there with the player sitting aft, its sail down and no paddling, held at each heading to the swell (its turn about the vertical locked, nothing else), its roll and pitch over --seconds; once with the wind's waves stilled and once at wind level 2.5 from the south (the crossing's own was 2.0 to 2.8). sailing.mjs roll prints the core's lines for the same.
-import * as editor from './lib/editor.mjs';
+import * as editor from '../../lib/editor.mjs';
 
-const usage = `node tools/canoe-roll.mjs [--seconds 40]
-    a line a heading, the wind's waves on and stilled, as the core's "B202" lines (node tools/sailing.mjs roll)`;
+const usage = `node tools/measure/boats/canoe-roll.mjs [--seconds 40]
+    a line a heading, the wind's waves on and stilled, as the core's "B202" lines (node tools/check/sailing.mjs roll)`;
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }
 const flag = (name, d) => { const i = args.indexOf(name); return i >= 0 ? Number(args[i + 1]) : d; };

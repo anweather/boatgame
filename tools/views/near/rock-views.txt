@@ -1,4 +1,4 @@
-# name  clock(s)  hour  x  y  z  yaw  pitch  [fov  [weather]]     (seed 1; see tools/sky.mjs)
+# name  clock(s)  hour  x  y  z  yaw  pitch  [fov  [weather]]     (seed 1; see tools/views/sky.mjs)
 # Rocks (B214): the forest island's weather cliffs from the sea 350 m off, the ridge below its peak, the cove's
 # black sand from the water, the stream below the waterfall looking up it; the home island's west headland from
 # the sea. By day in dry air.

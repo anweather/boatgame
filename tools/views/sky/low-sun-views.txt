@@ -1,4 +1,4 @@
-# name  clock(s)  hour  x  y  z  yaw  pitch  [fov  [weather]]     (seed 1; see tools/sky.mjs)
+# name  clock(s)  hour  x  y  z  yaw  pitch  [fov  [weather]]     (seed 1; see tools/views/sky.mjs)
 # Low sun on the home island's hilltop palms (T18): into the dawn sun, lit by it, by day and into the dusk sun, the
 # seed's own weather. Run in any order and in any Editor session the pictures' mean brightness agrees within 0.4%.
 dawn-into  2400  6.4  -10  27  345  80  5  60

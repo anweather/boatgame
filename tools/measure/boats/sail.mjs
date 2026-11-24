@@ -1,16 +1,16 @@
 #!/usr/bin/env node
-// Seeing past the sail (B77), in Play mode in the open Editor: aboard the raft under sail, the raft turned so its sail stands between the eye and the home island, the view held on the island; then tools/sail.cs's numbers (how much of the way ahead shows through the sail, the middle's contrast, the sail as before from 10 m off and from another camera) and, with a folder, its pictures before and after. Leaves Play mode stopped.
+// Seeing past the sail (B77), in Play mode in the open Editor: aboard the raft under sail, the raft turned so its sail stands between the eye and the home island, the view held on the island; then tools/measure/boats/sail.cs's numbers (how much of the way ahead shows through the sail, the middle's contrast, the sail as before from 10 m off and from another camera) and, with a folder, its pictures before and after. Leaves Play mode stopped.
 import { mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import * as editor from './lib/editor.mjs';
-import { root } from './lib/machine.mjs';
-import { take } from './lib/lock.mjs';
+import * as editor from '../../lib/editor.mjs';
+import { root } from '../../lib/machine.mjs';
+import { take } from '../../lib/lock.mjs';
 
-const usage = 'node tools/sail.mjs [folder]';
+const usage = 'node tools/measure/boats/sail.mjs [folder]';
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }
 const folder = args[0] ? path.resolve(args[0]) : '';
-const check = readFileSync(path.join(root, 'tools', 'sail.cs'), 'utf8').replace('@"FOLDER"', `@"${folder.replaceAll('\\', '/')}"`);
+const check = readFileSync(path.join(root, 'tools', 'measure', 'boats', 'sail.cs'), 'utf8').replace('@"FOLDER"', `@"${folder.replaceAll('\\', '/')}"`);
 const r = async (code) => editor.text(await editor.evaluate(code, { timeoutSeconds: 180 }));
 
 const aim = `var s = Sailor.Mine; var b = s.boat; var rb = b.GetComponent<UnityEngine.Rigidbody>(); var cam = UnityEngine.Camera.main;

@@ -2,10 +2,10 @@
 // Islands bend the swell, measured in play (B114): Play mode in the open Editor, the view taken to three places by the home island (upswell in the open, behind it in its lee, and beside its lee where the bent swell crosses the open), and at each the sea's height as the boats float on it (SeaSampler) read every quarter second of game time for a while: its significant height and the swell's share there from the core's sums (SwellBend), the open swell's height, the lee's and the crossing's. --pictures <folder>: a picture from 2 m over the water at each, looking downswell.
 import { existsSync, mkdirSync, statSync } from 'node:fs';
 import path from 'node:path';
-import * as editor from './lib/editor.mjs';
-import { take } from './lib/lock.mjs';
+import * as editor from '../../lib/editor.mjs';
+import { take } from '../../lib/lock.mjs';
 
-const usage = 'node tools/swell-lee.mjs [--seconds 60] [--pictures <folder>] [--hold-wind 1]';
+const usage = 'node tools/measure/sea/swell-lee.mjs [--seconds 60] [--pictures <folder>] [--hold-wind 1]';
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }
 const flag = (name, d) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : d; };

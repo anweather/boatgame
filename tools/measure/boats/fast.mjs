@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // The motor canoe at full throttle on autopilot in open water, four kilometres from land: each ten seconds its speed, how long it has been clear of the water, its longest flight, its hardest landing and the water in it.
-import * as editor from './lib/editor.mjs';
+import * as editor from '../../lib/editor.mjs';
 
-const usage = 'node tools/fast.mjs [wind strength 0-6, default 2] [degrees off the wind, default 0: into the waves] [seconds, default 60]';
+const usage = 'node tools/measure/boats/fast.mjs [wind strength 0-6, default 2] [degrees off the wind, default 0: into the waves] [seconds, default 60]';
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }
 const wind = args[0] ?? '2', off = args[1] ?? '0', run = Number(args[2] ?? 60);

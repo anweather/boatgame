@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // A storm's swell before the storm, in play (B115): Play mode in the open Editor, aboard off the village and then at the open sea's skip point (past the home waters, where storms come); at each the storm swells the sea has taken in (Sea.Storms: how high, how long a period, the way they run against the way to their storm, how far off it is), and how high the storm swell's waves stand in what is drawn and floated (SeaWaves, the waves tagged as a storm's).
-import * as editor from './lib/editor.mjs';
+import * as editor from '../../lib/editor.mjs';
 
-const usage = 'node tools/storm-swell.mjs';
+const usage = 'node tools/measure/sea/storm-swell.mjs';
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }
 const r = async (code) => editor.text(await editor.evaluate(code, { timeoutSeconds: 300 }));

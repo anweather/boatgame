@@ -3,10 +3,10 @@
 import { mkdirSync, rmSync, readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
-import * as editor from './lib/editor.mjs';
-import { take } from './lib/lock.mjs';
+import * as editor from '../../lib/editor.mjs';
+import { take } from '../../lib/lock.mjs';
 
-const usage = `node tools/poured-castle.mjs [--film <folder>] [--handfuls 40] [--until <m>]
+const usage = `node tools/measure/land/poured-castle.mjs [--film <folder>] [--handfuls 40] [--until <m>]
     a line for each step, then "poured castle: as meant" or "poured castle: NOT as meant"`;
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }

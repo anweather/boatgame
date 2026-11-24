@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-// Runs the EditMode tests (tools/tests.cs) in the open Editor, a class at a time, and prints a line a test, then "all passed" or how many failed; exits 1 on a failure. By default only the classes the core does not build (dotnet test core runs those) and no [Category("Long")] test (T21); --all every class and test, --only A,B the classes named. Warns when the Editor has been up over 3 hours; gives up on a class quiet for 10 minutes.
+// Runs the EditMode tests (tools/check/tests.cs) in the open Editor, a class at a time, and prints a line a test, then "all passed" or how many failed; exits 1 on a failure. By default only the classes the core does not build (dotnet test core runs those) and no [Category("Long")] test (T21); --all every class and test, --only A,B the classes named. Warns when the Editor has been up over 3 hours; gives up on a class quiet for 10 minutes.
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import * as editor from './lib/editor.mjs';
-import { root, unityDir } from './lib/machine.mjs';
-import { coreClasses, chosen, pidOf, startedAt, hoursUp } from './lib/testset.mjs';
+import * as editor from '../lib/editor.mjs';
+import { root, unityDir } from '../lib/machine.mjs';
+import { coreClasses, chosen, pidOf, startedAt, hoursUp } from '../lib/testset.mjs';
 
-const usage = `node tools/tests.mjs [--quiet] [--all] [--only Class,Class]
+const usage = `node tools/check/tests.mjs [--quiet] [--all] [--only Class,Class]
   default: the classes dotnet test core does not build (from core/Tests/Tests.csproj), long tests left out
   --all: every class and every long test, as the run was before T21
   --only: the classes named (their long tests too)
@@ -23,7 +23,7 @@ async function warnIfOld() {
   const pid = pidOf(r.out, unityDir);
   if (!pid) return null;
   const up = hoursUp(startedAt(pid));
-  if (up !== null && up > UpHours) console.log(`warning: the Editor (pid ${pid}) has been up ${up.toFixed(1)} h; it slows over hours of driving: restart it first (node tools/reopen.mjs restart)`);
+  if (up !== null && up > UpHours) console.log(`warning: the Editor (pid ${pid}) has been up ${up.toFixed(1)} h; it slows over hours of driving: restart it first (node tools/make/reopen.mjs restart)`);
   return pid;
 }
 
@@ -31,7 +31,7 @@ try {
   await editor.ready();
   await editor.answers();
   const pid = await warnIfOld();
-  const code = readFileSync(path.join(root, 'tools', 'tests.cs'), 'utf8');
+  const code = readFileSync(path.join(root, 'tools', 'check', 'tests.cs'), 'utf8');
   const fill = (o, long, list) => code.replace('@@ONLY@@', o).replace('@@LONG@@', long).replace('@@LIST@@', list);
   const listed = editor.text(await editor.script(fill('', 'no', 'yes'), { timeoutSeconds: 120 })).split('\n').filter(Boolean).map((l) => l.split(' ')[0]);
   const core = coreClasses(readFileSync(path.join(root, 'core', 'Tests', 'Tests.csproj'), 'utf8'));
@@ -45,7 +45,7 @@ try {
     let out;
     try { out = editor.text(await editor.script(fill(name, long, 'no'), { timeoutSeconds: QuietMinutes * 60 })); }
     catch (e) {
-      console.log(`FAIL ${name}: no answer in ${QuietMinutes} min (${e.message}); kill the Editor by its pid (${pid ?? 'unity status'}: taskkill //PID <pid> //F, or kill <pid>), then node tools/reopen.mjs open`);
+      console.log(`FAIL ${name}: no answer in ${QuietMinutes} min (${e.message}); kill the Editor by its pid (${pid ?? 'unity status'}: taskkill //PID <pid> //F, or kill <pid>), then node tools/make/reopen.mjs open`);
       process.exit(1);
     }
     let shown = 0;

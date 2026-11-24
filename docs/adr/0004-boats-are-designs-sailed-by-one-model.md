@@ -1,6 +1,6 @@
 # D4. Boats are their stats, sailed by one water model (2026-11-14)
 
-**Status:** Proposed (built: the raft, canoes, the longship and the motor canoe on one physics, crew weighed where they stand; the boat speed table (`tools/polar.mjs`) measured again after every boat's inertia was put right, B20; see "As built")
+**Status:** Proposed (built: the raft, canoes, the longship and the motor canoe on one physics, crew weighed where they stand; the boat speed table (`tools/measure/boats/polar.mjs`) measured again after every boat's inertia was put right, B20; see "As built")
 
 - **Decision:** a boat is its **boat stats**: hull length, beam, depth, section
   and ends, keel, weight, rowers, rudder and sail (`BoatDesign`). How it

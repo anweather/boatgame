@@ -1,4 +1,4 @@
-# name  clock(s)  hour  x  y  z  yaw  pitch  [fov  [weather]]     (seed 1; see tools/sky.mjs)
+# name  clock(s)  hour  x  y  z  yaw  pitch  [fov  [weather]]     (seed 1; see tools/views/sky.mjs)
 # Lightning's light in its cloud (B126). From the home island's hilltop, a great storm (0.9) held 8 km off to the south
 # over fair cumulus, a flash held at its middle (600 m over the cloud base): it must light the cloud round it softly,
 # following the cloud's shape, not a flat hard-edged oval. Night, dusk and day; unlit beside each.

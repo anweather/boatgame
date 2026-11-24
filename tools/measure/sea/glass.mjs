@@ -1,13 +1,13 @@
 #!/usr/bin/env node
-// The glass sea's skip point (B73, Shift F9), in Play mode in the open Editor: pressed four times (by day, at dusk, at night, by day again), each time after a few seconds the wind, the sun's height, the calm and tools/calm.cs's small waves, and with a folder a picture from the raft; then the raft under full sail set going at 2 m/s in the dead wind, its speed (and what it made good over each 10 s, the swell's to and fro left out), the wind on its sail and how far its pennant hangs below level every 10 s for a minute (B87; --no-sail leaves it out); then how long the calm holds and the wind after it, the game run faster. With --reflect (B74) and a folder: three presses, each with a picture level with the horizon and the reflection's strength above and below it (tools/reflect.py), at night the sky held clear (and the water held glass, CalmWater.held, as the clear sky's own wind would end the calm) and the stars counted in the sky and in the water, a near flash's light on the water, and the stars again at night once the wind is back.
+// The glass sea's skip point (B73, Shift F9), in Play mode in the open Editor: pressed four times (by day, at dusk, at night, by day again), each time after a few seconds the wind, the sun's height, the calm and tools/measure/sea/calm.cs's small waves, and with a folder a picture from the raft; then the raft under full sail set going at 2 m/s in the dead wind, its speed (and what it made good over each 10 s, the swell's to and fro left out), the wind on its sail and how far its pennant hangs below level every 10 s for a minute (B87; --no-sail leaves it out); then how long the calm holds and the wind after it, the game run faster. With --reflect (B74) and a folder: three presses, each with a picture level with the horizon and the reflection's strength above and below it (tools/measure/sea/reflect.py), at night the sky held clear (and the water held glass, CalmWater.held, as the clear sky's own wind would end the calm) and the stars counted in the sky and in the water, a near flash's light on the water, and the stars again at night once the wind is back.
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
-import * as editor from './lib/editor.mjs';
-import { here, root } from './lib/machine.mjs';
-import { take } from './lib/lock.mjs';
+import * as editor from '../../lib/editor.mjs';
+import { here, root } from '../../lib/machine.mjs';
+import { take } from '../../lib/lock.mjs';
 
-const usage = `node tools/glass.mjs [folder] [--settle 8] [--times 8] [--no-after] [--no-sail] [--reflect] [--moments 1]
+const usage = `node tools/measure/sea/glass.mjs [folder] [--settle 8] [--times 8] [--no-after] [--no-sail] [--reflect] [--moments 1]
   --settle: seconds of game time after each press before the numbers; --times: how much faster the game runs while waiting for the wind to come back; --no-after: stop after the presses; --no-sail: leave out the raft under sail in the dead wind;
   --reflect: by day, at dusk and at night only, a level picture each and the reflection measured, and the stars in the water again with the wind back (the night held); --moments: with --reflect, the night's glass measured at that many moments 3 s apart and summed, as the swell's tilt under the view moves the stars up or down the water`;
 const args = process.argv.slice(2);
@@ -17,7 +17,7 @@ const folder = args[0] && !args[0].startsWith('--') ? path.resolve(args[0]) : nu
 const settle = flag('--settle', 8), times = flag('--times', 8), moments = Math.max(1, flag('--moments', 1));
 const reflect = args.includes('--reflect') && folder;
 const fov = 60;
-const check = readFileSync(path.join(root, 'tools', 'calm.cs'), 'utf8');
+const check = readFileSync(path.join(root, 'tools', 'measure', 'sea', 'calm.cs'), 'utf8');
 const r = async (code) => editor.text(await editor.evaluate(code));
 const meant = { day: [20, 90], dusk: [-6, 3], night: [-90, -18] };
 
@@ -39,7 +39,7 @@ cam.transform.SetPositionAndRotation(new UnityEngine.Vector3(at.x, Sea.Instance.
   for (let n = 0; n < 50 && !(existsSync(shot) && statSync(shot).size > 0); n++) await editor.tryEvaluate('return 1;');
 }
 
-const py = (...a) => execFileSync(here.python, [path.join(root, 'tools', 'reflect.py'), ...a.map(String)], { encoding: 'utf8' }).trim();
+const py = (...a) => execFileSync(here.python, [path.join(root, 'tools', 'measure', 'sea', 'reflect.py'), ...a.map(String)], { encoding: 'utf8' }).trim();
 
 async function levelShot(name, yawFrom, before = '') {
   await r(`var cam = UnityEngine.Camera.main; ${yawFrom}
@@ -176,7 +176,7 @@ var hud = UnityEngine.Object.FindFirstObjectByType<HelmHud>(); if (hud != null) 
     await r('GameClock.SetMultiplier(1f); return 1;');
   }
   if (folder) {
-    execFileSync(here.python, [path.join(root, 'tools', 'sheet.py'), folder], { stdio: 'ignore' });
+    execFileSync(here.python, [path.join(root, 'tools', 'views', 'sheet.py'), folder], { stdio: 'ignore' });
     console.log(path.join(folder, 'sheet.png'));
   }
   await editor.stopPlay();

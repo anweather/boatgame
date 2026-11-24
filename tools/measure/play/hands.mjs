@@ -3,10 +3,10 @@
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, readdirSync, rmSync } from 'node:fs';
 import path from 'node:path';
-import * as editor from './lib/editor.mjs';
-import { take } from './lib/lock.mjs';
+import * as editor from '../../lib/editor.mjs';
+import { take } from '../../lib/lock.mjs';
 
-const usage = `node tools/hands.mjs [--film <folder>] [--seconds 4] [--only tiller,oar+oar,...,canoe,ship] [--hold] [--times 4 [--as-before]]
+const usage = `node tools/measure/play/hands.mjs [--film <folder>] [--seconds 4] [--only tiller,oar+oar,...,canoe,ship] [--hold] [--times 4 [--as-before]]
     a line for each hold, then "hands: as meant" (every hand, measured at the wrist, within 0.08 m of its grip: a hand's length) or "hands: NOT as meant"`;
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }

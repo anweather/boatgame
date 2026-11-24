@@ -1,7 +1,7 @@
-# The game's modules and which others each may use (R01, D22; node tools/modules.mjs, the lint). A path under
+# The game's modules and which others each may use (R01, D22; node tools/work/modules.mjs, the lint). A path under
 # unity/Assets/Boat/, a folder ending in /, a * for any run of a name's letters; the longest row that holds a file is
 # its module. "module <name> uses <others>" says what a module may use; * is every module. A reference the map does
-# not allow is a reach: the lint fails a new one, and the old ones are listed in tools/modules-known.txt (the
+# not allow is a reach: the lint fails a new one, and the old ones are listed in tools/work/modules-known.txt (the
 # curator's), whose count may only fall. The map says where the game is going, not where it is: each "uses" is
 # a way the modules are meant to lean, so every cycle has a side that is a reach.
 #

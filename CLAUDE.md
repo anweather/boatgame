@@ -31,12 +31,12 @@ answer the question first.
   change. A comment goes stale, costs every later change, and can excuse
   code that does the wrong thing. Say it with names and tests; a decision
   goes in an ADR, how to use a thing goes in its topic file in `unity/docs/`.
-  `node tools/lint.mjs` checks it: a comment already in the code is a
+  `node tools/work/lint.mjs` checks it: a comment already in the code is a
   warning (they are being taken out, task C02), one on a new or changed
   line is an error and fails the task and the commit
-  (`node tools/lint-install.mjs`, once a clone).
+  (`node tools/work/lint-install.mjs`, once a clone).
 - **The backlog is `docs/backlog/tasks.json`**: every task, its status and
-  what it needs. `node tools/backlog.mjs next` says what can be started;
+  what it needs. `node tools/work/backlog.mjs next` says what can be started;
   `set <id> <status>` changes a task and rewrites `docs/BACKLOG.md`, which
   is made from the file and never edited by hand.
 - **Say it plainly to the user:** a task by what it does, not its number
@@ -52,5 +52,5 @@ answer the question first.
 - `docs/GLOSSARY.md` (and `docs/backlog/L01-agreed-words.md`): the words.
 - `docs/DECISIONS.md` and `docs/adr/`: why things are as they are.
 - `docs/backlog/tree.json` and GitHub's issues: the open tasks by theme, epic and feature, and the ideas
-  waiting to be groomed (`node tools/issues.mjs`; `docs/backlog/README.md` says how).
+  waiting to be groomed (`node tools/work/issues.mjs`; `docs/backlog/README.md` says how).
 - `docs/MODULES.md`: the modular approach on one page (D22), and where it stands.

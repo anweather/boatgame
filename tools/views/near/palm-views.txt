@@ -1,4 +1,4 @@
-# name  clock(s)  hour  x  y  z  yaw  pitch  [fov  [weather]]     (seed 1; see tools/sky.mjs)
+# name  clock(s)  hour  x  y  z  yaw  pitch  [fov  [weather]]     (seed 1; see tools/views/sky.mjs)
 # Palm leaves (B143): the grove just below the home island's hilltop (palms at -5, 337 and round it, the ground
 # 17 to 21 m up), from above the hilltop looking down on the crowns, from under them looking up, and up close at the
 # crowns' height; by day in dry air.

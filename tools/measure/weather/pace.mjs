@@ -2,37 +2,37 @@
 // The world's pace checked in play (B43): the day's length and the weather's pace on the running game's clock, a storm brought by the weather's start, a save keeping its pace, a second player at the host's pace, and the weather's own storms reaching the village (B48). day, storm, village and save drive Play mode in the open Editor (the whole game run faster by the multiplier); net runs two copies of the build.
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import * as editor from './lib/editor.mjs';
-import { here, startGame, stopGames, clearEditorSaves } from './lib/machine.mjs';
-import { take } from './lib/lock.mjs';
+import * as editor from '../../lib/editor.mjs';
+import { here, startGame, stopGames, clearEditorSaves } from '../../lib/machine.mjs';
+import { take } from '../../lib/lock.mjs';
 
-const usage = `node tools/pace.mjs day [--times 4]
+const usage = `node tools/measure/weather/pace.mjs day [--times 4]
     a day of 10 minutes and the weather at twice the pace: the sun's height over 1150 s of game time (each sunset and
     sunrise, and the time between), the hours the village's fires are lit and put out, and when the wind at the first
     crossing's middle first reaches wind level 3.9 (the weather tool's answer at the same pace beside it)
-node tools/pace.mjs storm [--weather-pace 1] [--times 4]
+node tools/measure/weather/pace.mjs storm [--weather-pace 1] [--times 4]
     the raft taken 32 km off the village across the weather's way, where storms pass, and the weather's start set so the
     next storm there comes in 600 s: when the storm overhead passes 0.5, and how the wind and the waves rose around it
-node tools/pace.mjs village [--storms 3] [--lead 600] [--times 4]
+node tools/measure/weather/pace.mjs village [--storms 3] [--lead 600] [--times 4]
     the raft tied at the dock and, for each of the village's first storms of a new world (the weather tool's, with the
     home waters as stormy as anywhere, B55), the
     weather's start set so that storm comes in --lead seconds: when each sign comes in play (cirrus, the high veil,
     the grey veil, the storm's towers in sight, the wind rising) and the storm overhead passes 0.5, against the weather
     tool's forecast for the same settings; and what the storm did to the raft
-node tools/pace.mjs sizes [folder] [--lead 900] [--times 4]
+node tools/measure/weather/pace.mjs sizes [folder] [--lead 900] [--times 4]
     the raft tied at the dock and the village's first light, middling and great storm of a new world (the weather
     tool's, the home waters as stormy as anywhere, B55) each brought --lead seconds on (B50): from then, the coming storm's towers (how tall at its middle) and
     the first of its lightning seen, a picture looking at it 2.5 and 1 minutes before it comes (with a folder), and
     through it the wind level, the highest sea, the rain and how many of its flashes; a table at the end
-node tools/pace.mjs seas [folder]
+node tools/measure/weather/pace.mjs seas [folder]
     from the village's dock on a clear day (no storm, no veil overhead, the hour held at 11): the stormy seas' storms
     (B50) in that direction, how many of their towers stand within the sky's drawing range, how far and how tall,
     and with a folder a picture looking that way
-node tools/pace.mjs horizon [folder] [--from <s>]
+node tools/measure/weather/pace.mjs horizon [folder] [--from <s>]
     from the village's dock on a clear day in the home waters (B55: no storm, no veil overhead, the hour held at 11),
     the first storm of middling size or more 10 to 25 km off from --from after the quiet start: how far, which way,
     how tall, how many storms' towers stand within 60 km, and with a folder a picture looking at it
-node tools/pace.mjs breeze [--day 3] [--times 4] [--minutes 6] [--out 800] [--dawn] [--land-breeze <level>] [--land-breeze-most <h>] ...
+node tools/measure/weather/pace.mjs breeze [--day 3] [--times 4] [--minutes 6] [--out 800] [--dawn] [--land-breeze <level>] [--land-breeze-most <h>] ...
     leaving the village under sail on the land and sea breezes (B61), on a day of light weather (the weather tool's
     first day whose own wind stays under wind level 2 at the dock, or --day): the hour and the weather's start set to
     that day's dawn (6 h), the raft laid untied at the dock's head, bow out, its sail up, nobody rowing, steered for a
@@ -40,29 +40,29 @@ node tools/pace.mjs breeze [--day 3] [--times 4] [--minutes 6] [--out 800] [--da
     the same at 14 h; then at 14 h the raft laid --out m off on that way, sail up, steered for the dock's head: when it
     is within 15 m of it; the breeze's settings (--sea-breeze, --land-breeze, --breeze-km, --sea-breeze-from, -most, -to,
     --land-breeze-from, -most, -to) change the pace for the run; --dawn runs only the first
-node tools/pace.mjs calm [--lead 420] [--out 1500] [--times 4]
+node tools/measure/weather/pace.mjs calm [--lead 420] [--out 1500] [--times 4]
     a calm (B59) in play: the crew landed at the village, the raft laid --out m off the dock's head on the way out,
     its sail up, nobody rowing, steered before the weather's wind, and the weather's start set so the next calm there
     comes --lead seconds on; every 10 s the raft's speed, the wind there (m/s and wind level) and the calm (0 to 1):
     when the wind dies in play against the weather tool's forecast for the same place and settings, how fast the raft
     went before the signs and how long after the wind died it took to slow below 0.2 m/s, and when the wind came back
-node tools/pace.mjs calmsave [--lead 40] [--times 4]
+node tools/measure/weather/pace.mjs calmsave [--lead 40] [--times 4]
     a save and load across a calm (B59): the crew landed at the village, a calm brought over the camera --lead seconds
     on, saved a minute into its dead wind, the pace changed so the calm is gone, the save loaded: the calm and the
     wind where the camera is before saving, after the change and after loading (the save folder is put back after)
-node tools/pace.mjs fog [--lead 300] [--times 4]
+node tools/measure/weather/pace.mjs fog [--lead 300] [--times 4]
     a fog (B60) in play: the crew landed at the village, the weather's start set so the next fog where the camera is
     comes --lead seconds on; every moment the fog (0 to 1), how far you can see and the wind's stillness where the
     camera is: when the fog came (0.5) and lifted in play against the weather tool's forecast for the same place and
     settings, when its first sign (the wind falling light) began against the forecast's, and the least seen in it
-node tools/pace.mjs fogsave [--lead 40] [--times 4]
+node tools/measure/weather/pace.mjs fogsave [--lead 40] [--times 4]
     a save and load across a fog (B60): as calmsave, a fog brought over the camera, saved a minute into it, the pace
     changed so it is gone, the save loaded: the fog and how far you see where the camera is before saving, after the
     change and after loading (the save folder is put back after)
-node tools/pace.mjs save
+node tools/measure/weather/pace.mjs save
     a pace set (with the breezes' settings), saved, changed and the save loaded: the pace after and the breeze at the
     dock's head before saving, after the change and after loading (the save folder is put back after)
-node tools/pace.mjs net <folder> [seconds, default 45] [--storm-in <s>] [--calm-in <s>] [--fog-in <s>] [--storm-days <d>] [--home-share <x>]
+node tools/measure/weather/pace.mjs net <folder> [seconds, default 45] [--storm-in <s>] [--calm-in <s>] [--fog-in <s>] [--storm-days <d>] [--home-share <x>]
     two copies of the build, the host at a day of 10 minutes and the weather at twice the pace: the joiner's pace, and
     how far apart the two have the hour, the wind and the storm overhead at the same moment of the shared clock;
     --storm-in has the host bring the next storm over the raft that many seconds after it starts; --storm-days gives
@@ -226,7 +226,7 @@ long si = 0, sj = 0; if (here.Count > 0) { var ss = new WeatherCells.Systems(); 
 return string.Join(" ", w.ToString("0.000", inv), Pace.Settings.weatherStart.ToString("0.000", inv), here.Count > 0 ? here[0].arrives.ToString("0.000", inv) : "NaN", dock.Count > 0 ? dock[0].arrives.ToString("0.000", inv) : "NaN", at.x.ToString("0.0", inv), at.y.ToString("0.0", inv), si, sj);`)).split(' ').map(Number);
       const [w0, start, forecastHere, forecastDock] = set;
       console.log(`\nstorm ${k + 1}: at ${f(w0)} s of the world's clock the weather's start set to ${f(start, 3)} s; the forecast for the camera's place (${set[4]}, ${set[5]}): a storm overhead at ${f(forecastHere)} s, ${f(forecastHere - w0)} s on; for the dock's head ${f(forecastDock)} s`);
-      console.log(`  the tool, to check it: node tools/weather.mjs village --from ${f(w0, 3)} --weather-start ${f(start, 3)} --hours ${f((lead + 600) / 3600, 2)}`);
+      console.log(`  the tool, to check it: node tools/measure/weather/weather.mjs village --from ${f(w0, 3)} --weather-start ${f(start, 3)} --hours ${f((lead + 600) / 3600, 2)}`);
       const rows = await sample(`${raft} var sky = Sky.Instance; var sea = Sea.Instance; var inv = System.Globalization.CultureInfo.InvariantCulture; var h = sky.Here;
 var cam = UnityEngine.Camera.main.transform.position; var at = new UnityEngine.Vector2(cam.x, cam.z); var sys = sky.Systems; float near = 1e9f;
 if (Storms.SiteAt(${set[6]}, ${set[7]}, sys, out var own) && own.towers >= 0.3f) near = UnityEngine.Mathf.Min(near, (own.at - at).magnitude);
@@ -695,7 +695,7 @@ async function net() {
   const folder = args[1];
   if (!folder) { console.log(usage); process.exit(1); }
   const run = Number(args[2] && !args[2].startsWith('--') ? args[2] : 45);
-  if (!existsSync(here.game)) { console.log('no build: node tools/build.mjs first'); process.exit(1); }
+  if (!existsSync(here.game)) { console.log('no build: node tools/make/build.mjs first'); process.exit(1); }
   const outDir = path.resolve(folder);
   mkdirSync(outDir, { recursive: true });
   for (const n of ['host.txt', 'client.txt', 'host.log', 'client.log']) rmSync(path.join(outDir, n), { force: true });

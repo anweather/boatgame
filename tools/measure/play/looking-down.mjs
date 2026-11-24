@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-// Looking down at one's own body, checked in play (B84): Play mode in the open Editor, the game begun wrecked. Standing, walking and running on the beach, wading, swimming, carrying a log and the mast, aboard the raft and holding its tiller, carrying a torch on the village's dock and a bundle of flax on its island, each looking straight down (and aboard, down and back over each shoulder): tools/own-view.cs's share of the view that sees into the wrap or the inside of a limb or a held thing, and whether the eyes are in a collider, three times a pose; all must be 0% and none. Then another player's body stood in front, whole (its head, hat and belt drawn). With --pictures <folder>: the view in each pose.
+// Looking down at one's own body, checked in play (B84): Play mode in the open Editor, the game begun wrecked. Standing, walking and running on the beach, wading, swimming, carrying a log and the mast, aboard the raft and holding its tiller, carrying a torch on the village's dock and a bundle of flax on its island, each looking straight down (and aboard, down and back over each shoulder): tools/measure/play/own-view.cs's share of the view that sees into the wrap or the inside of a limb or a held thing, and whether the eyes are in a collider, three times a pose; all must be 0% and none. Then another player's body stood in front, whole (its head, hat and belt drawn). With --pictures <folder>: the view in each pose.
 import { mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import * as editor from './lib/editor.mjs';
-import { root } from './lib/machine.mjs';
+import * as editor from '../../lib/editor.mjs';
+import { root } from '../../lib/machine.mjs';
 
-const usage = `node tools/looking-down.mjs [--pictures <folder>] [--only <pose,...>] [--verbose]
+const usage = `node tools/measure/play/looking-down.mjs [--pictures <folder>] [--only <pose,...>] [--verbose]
     a line a pose, then "looking down: as meant" or "looking down: NOT as meant"`;
 
 const args = process.argv.slice(2);
@@ -15,7 +15,7 @@ const pictures = flag('--pictures', null);
 const only = flag('--only', null)?.split(',');
 const verbose = args.includes('--verbose');
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-const measure = readFileSync(path.join(root, 'tools', 'own-view.cs'), 'utf8');
+const measure = readFileSync(path.join(root, 'tools', 'measure', 'play', 'own-view.cs'), 'utf8');
 
 const pre = `var s = Sailor.Mine; var c = Castaway.Instance; var things = LooseThings.Instance; var cam = UnityEngine.Camera.main.transform; var inv = System.Globalization.CultureInfo.InvariantCulture; var up = UnityEngine.Vector3.up; var plan = IslandPlan.Wreck(c.seed);
 UnityEngine.Vector3 Flat(UnityEngine.Vector3 v) { v.y = 0f; return v; }

@@ -1,4 +1,4 @@
-# The home island's ground (B93): node tools/sky.mjs <folder> tools/ground-views.txt   (seed 1, by day)
+# The home island's ground (B93): node tools/views/sky.mjs <folder> tools/views/near/ground-views.txt   (seed 1, by day)
 # name        clock(s)  hour    x      y      z     yaw  pitch  fov
 island-300      2400   11.5   207.0    4.0  -59.0   330    1    50
 island-1km      2400   11.5   557.0    4.0 -665.0   330  0.5    35

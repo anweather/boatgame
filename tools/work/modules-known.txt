@@ -1,6 +1,6 @@
-# The reaches across tools/modules.txt that were in the code when R01 measured them: a line a file and what it reaches,
+# The reaches across tools/work/modules.txt that were in the code when R01 measured them: a line a file and what it reaches,
 # with its uses and the two modules. The lint fails a reach not listed here; one taken out of the code lowers the count
-# the lint prints. Moved only by the curator's commit (R01, D22). Made by node tools/modules.mjs --known.
+# the lint prints. Moved only by the curator's commit (R01, D22). Made by node tools/work/modules.mjs --known.
 Scripts/Land/CanoeYard.cs type:Boat  4  land>boats
 Scripts/Land/CanoeYard.cs type:BoatDesign  2  land>boats
 Scripts/Land/CanoeYard.cs type:HullPlan  1  land>boats

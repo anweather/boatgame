@@ -1,5 +1,5 @@
-# Rays at sunrise and sunset (B62): node tools/sky.mjs <folder> tools/sky-dawn-views.txt
-# name  clock(s)  hour  x  y  z  yaw  pitch  [fov  [weather]]     (seed 1; see tools/sky.mjs)
+# Rays at sunrise and sunset (B62): node tools/views/sky.mjs <folder> tools/views/sky/sky-dawn-views.txt
+# name  clock(s)  hour  x  y  z  yaw  pitch  [fov  [weather]]     (seed 1; see tools/views/sky.mjs)
 # Three mornings (the clouds as they stand at three moments) with a field of altocumulus to the east and
 # the low clouds held few (humidity 0.15; a held weather draws cirrus at 0.45). At 5.80 the sun is 2.8
 # degrees below the horizon: the rays fan up from under it.

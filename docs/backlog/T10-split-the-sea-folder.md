@@ -27,7 +27,7 @@ the weather, the sky and the islands. Its detail waits in `unity/docs/`.
 
 ## Done when
 
-- `node tools/compile.mjs build`, the EditMode tests and `dotnet test core`
+- `node tools/make/compile.mjs build`, the EditMode tests and `dotnet test core`
   pass; the quick scripted run's lines unchanged.
 - `git grep "Scripts/Sea/"` finds only the new subfolders' paths (and the
   log's history); `unity/docs/` holds only `editor-driving.md`.

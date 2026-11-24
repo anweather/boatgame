@@ -5,13 +5,13 @@ import { appendFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSyn
 import { homedir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { holder, stale, lockFile } from './lib/lock.mjs';
-import { report, summaryLine, nightOf, gitChanges, benchRows, checksOf, bisectPlan, bisectHtml, waitedForLock, editorsOf } from './lib/nightly.mjs';
-import { linesFile, loadLines } from './lib/benchlines.mjs';
+import { holder, stale, lockFile } from '../lib/lock.mjs';
+import { report, summaryLine, nightOf, gitChanges, benchRows, checksOf, bisectPlan, bisectHtml, waitedForLock, editorsOf } from '../lib/nightly.mjs';
+import { linesFile, loadLines } from '../lib/benchlines.mjs';
 
-const usage = `node tools/nightly.mjs [--force] [--home <folder>] [--only build,guards,playthrough,golden,net,bench] [--no-fetch] [--prepare]
-node tools/nightly.mjs --after-batch [--branch <b>] [--only build,core,guards,tour,golden,net,bench] [--guards a,b] [--force]
-    the nightly run (T42); started by Windows Task Scheduler at 03:00 (node tools/nightly-install.mjs).
+const usage = `node tools/make/nightly.mjs [--force] [--home <folder>] [--only build,guards,playthrough,golden,net,bench] [--no-fetch] [--prepare]
+node tools/make/nightly.mjs --after-batch [--branch <b>] [--only build,core,guards,tour,golden,net,bench] [--guards a,b] [--force]
+    the nightly run (T42); started by Windows Task Scheduler at 03:00 (node tools/make/nightly-install.mjs).
     --after-batch (T64): the slow set on the tip after a batch's push (the core's long set, every guard, the full
     scripted run, the golden views, two and three players, and three rounds of the frame rate only when no other
     clone's tool has held the graphics lock in the last ten minutes; no playthrough films), taking the graphics lock a
@@ -25,7 +25,7 @@ node tools/nightly.mjs --after-batch [--branch <b>] [--only build,core,guards,to
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }
 const flag = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
-const here = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const here = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const home = path.resolve(flag('--home', path.join(homedir(), 'Nightly')));
 const clone = path.join(home, 'boatgame');
 const branch = flag('--branch', 'u1-sailing-test');
@@ -117,7 +117,7 @@ function shutEditor() {
 }
 
 function stopAll() {
-  try { execFileSync(node, [path.join(clone, 'tools', 'reopen.mjs'), 'close'], { cwd: clone, stdio: 'ignore', timeout: 300000 }); } catch { }
+  try { execFileSync(node, [path.join(clone, 'tools', 'make', 'reopen.mjs'), 'close'], { cwd: clone, stdio: 'ignore', timeout: 300000 }); } catch { }
   try { execFileSync('powershell', ['-NoProfile', '-Command', `Get-CimInstance Win32_Process -Filter "Name='Boat.exe'" | Where-Object { $_.ExecutablePath -like '${clone.replace(/'/g, "''")}*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }`], { stdio: 'ignore' }); } catch { }
   return shutEditor();
 }
@@ -161,7 +161,7 @@ async function main() {
     git('checkout', '--quiet', '--force', '-B', branch, tip);
     git('clean', '-ffdxq', '-e', 'unity/Library', '-e', 'unity/Assets/Starter Assets', '-e', 'unity/Assets/Starter Assets.meta', '-e', 'unity/UserSettings', '-e', 'unity/Logs');
     say(`the clone at ${tip.slice(0, 7)}: ${git('log', '-1', '--format=%s', tip).slice(0, 120)}`);
-    const inner = spawn(node, [path.join(clone, 'tools', 'nightly.mjs'), '--inside', '--home', home, '--night', night, ...(only ? ['--only', only.join(',')] : [])], { cwd: clone, stdio: 'inherit', windowsHide: true });
+    const inner = spawn(node, [path.join(clone, 'tools', 'make', 'nightly.mjs'), '--inside', '--home', home, '--night', night, ...(only ? ['--only', only.join(',')] : [])], { cwd: clone, stdio: 'inherit', windowsHide: true });
     return new Promise((r) => inner.on('exit', (c) => { try { unlinkSync(runningFile); } catch { } r(c ?? 1); }));
   }
   return afterBatch ? insideAfterBatch() : inside();
@@ -198,7 +198,7 @@ async function outsideAfterBatch() {
     git('clean', '-ffdxq', '-e', 'unity/Library', '-e', 'unity/Assets/Starter Assets', '-e', 'unity/Assets/Starter Assets.meta', '-e', 'unity/UserSettings', '-e', 'unity/Logs');
     say(`after a batch: the clone at ${tip.slice(0, 7)} (${branch}): ${git('log', '-1', '--format=%s', tip).slice(0, 120)}`);
     const pass = ['--home', home, '--night', night, '--branch', branch, ...(only ? ['--only', only.join(',')] : []), ...(flag('--guards', null) ? ['--guards', flag('--guards')] : [])];
-    const inner = spawn(node, [path.join(clone, 'tools', 'nightly.mjs'), '--inside', '--after-batch', ...pass], { cwd: clone, stdio: 'inherit', windowsHide: true });
+    const inner = spawn(node, [path.join(clone, 'tools', 'make', 'nightly.mjs'), '--inside', '--after-batch', ...pass], { cwd: clone, stdio: 'inherit', windowsHide: true });
     return await new Promise((r) => inner.on('exit', (c) => r(c ?? 1)));
   } finally {
     try { unlinkSync(runningFile); } catch { }
@@ -218,31 +218,31 @@ async function insideAfterBatch() {
   const last = readJson(lastFile, {});
   const tip = git('rev-parse', 'HEAD');
   const steps = {};
-  const { heldBesides } = await import('./lib/lock.mjs');
+  const { heldBesides } = await import('../lib/lock.mjs');
   const guardsNamed = flag('--guards', null)?.split(',') ?? [];
   try {
-    steps.open = await run('the Editor', 'reopen.mjs', ['open'], { timeoutMinutes: 60 });
-    if (wanted('build')) steps.build = await run('the build', 'build.mjs', [], { timeoutMinutes: 40, log: path.join(out, 'build.log') });
+    steps.open = await run('the Editor', 'make/reopen.mjs', ['open'], { timeoutMinutes: 60 });
+    if (wanted('build')) steps.build = await run('the build', 'make/build.mjs', [], { timeoutMinutes: 40, log: path.join(out, 'build.log') });
     const built = existsSync(path.join(clone, 'unity', 'Builds', 'Windows', 'Boat.exe'));
     if (wanted('core')) steps.core = await runCommand('the core long set', 'dotnet', ['test', 'core', '--settings', 'core/Tests/long.runsettings'], 'dotnet test core --settings core/Tests/long.runsettings', { timeoutMinutes: 60, log: path.join(out, 'core.log') });
-    if (wanted('guards')) steps.guards = await run('the guards, the lock a guard at a time', 'guards.mjs', ['--each', '--out', path.join(out, 'guards'), ...guardsNamed], { timeoutMinutes: 60, log: path.join(out, 'guards.log') });
-    if (wanted('tour')) steps.tour = await run('the full scripted run', 'tour.mjs', [], { timeoutMinutes: 30, log: path.join(out, 'tour.log') });
+    if (wanted('guards')) steps.guards = await run('the guards, the lock a guard at a time', 'check/guards.mjs', ['--each', '--out', path.join(out, 'guards'), ...guardsNamed], { timeoutMinutes: 60, log: path.join(out, 'guards.log') });
+    if (wanted('tour')) steps.tour = await run('the full scripted run', 'check/tour.mjs', [], { timeoutMinutes: 30, log: path.join(out, 'tour.log') });
     if (wanted('golden')) {
-      steps.goldenTake = await run('the golden views', 'golden.mjs', ['take', path.join(out, 'golden')], { timeoutMinutes: 25, log: path.join(out, 'golden.log') });
-      steps.golden = await run('the golden views compared', 'golden.mjs', ['compare', path.join(out, 'golden'), '--out', path.join(out, 'golden', 'compare')], { timeoutMinutes: 5, log: path.join(out, 'golden.log') });
+      steps.goldenTake = await run('the golden views', 'check/golden.mjs', ['take', path.join(out, 'golden')], { timeoutMinutes: 25, log: path.join(out, 'golden.log') });
+      steps.golden = await run('the golden views compared', 'check/golden.mjs', ['compare', path.join(out, 'golden'), '--out', path.join(out, 'golden', 'compare')], { timeoutMinutes: 5, log: path.join(out, 'golden.log') });
     }
-    await run('the Editor closed', 'reopen.mjs', ['close'], { timeoutMinutes: 5 });
+    await run('the Editor closed', 'make/reopen.mjs', ['close'], { timeoutMinutes: 5 });
     if (wanted('net') && built) {
       for (const [mode, secs, three] of [['plain', 40, false], ['hands', 120, false], ['plain', 40, true]]) {
         const key = `net-${mode}${three ? '-three' : ''}`;
-        steps[key] = await run(`${three ? 'three' : 'two'} players, ${mode}`, 'net.mjs', [path.join(out, 'net', key.slice(4)), String(secs), 'local', ...(mode === 'plain' ? [] : [mode]), ...(three ? ['--three'] : [])], { timeoutMinutes: 8, log: path.join(out, `${key}.log`) });
+        steps[key] = await run(`${three ? 'three' : 'two'} players, ${mode}`, 'make/net.mjs', [path.join(out, 'net', key.slice(4)), String(secs), 'local', ...(mode === 'plain' ? [] : [mode]), ...(three ? ['--three'] : [])], { timeoutMinutes: 8, log: path.join(out, `${key}.log`) });
       }
     }
     if (wanted('bench') && built) {
       const busy = heldBesides(clone, 10);
       if (busy) say(`the frame rate not measured: ${busy} (a builder's tool in the last ten minutes)`);
       else {
-        steps.bench = await run('the frame rate, three rounds', 'bench.mjs', ['2560', '1440', path.join(out, 'bench.csv'), '--rounds', '3'], { timeoutMinutes: 30, log: path.join(out, 'bench.log') });
+        steps.bench = await run('the frame rate, three rounds', 'measure/bench.mjs', ['2560', '1440', path.join(out, 'bench.csv'), '--rounds', '3'], { timeoutMinutes: 30, log: path.join(out, 'bench.log') });
         medianBench([1, 2, 3].map((i) => path.join(out, `bench-${i}.csv`)), path.join(out, 'bench.csv'));
       }
     }
@@ -275,25 +275,25 @@ async function inside() {
   const last = readJson(lastFile, {});
   const tip = git('rev-parse', 'HEAD');
   const steps = {};
-  const { take, release } = await import('./lib/lock.mjs');
+  const { take, release } = await import('../lib/lock.mjs');
   await take('nightly.mjs');
   try {
-    steps.open = await run('the Editor', 'reopen.mjs', ['open'], { timeoutMinutes: 60 });
-    if (wanted('build')) steps.build = await run('the build', 'build.mjs', [], { timeoutMinutes: 40, log: path.join(out, 'build.log') });
+    steps.open = await run('the Editor', 'make/reopen.mjs', ['open'], { timeoutMinutes: 60 });
+    if (wanted('build')) steps.build = await run('the build', 'make/build.mjs', [], { timeoutMinutes: 40, log: path.join(out, 'build.log') });
     const built = existsSync(path.join(clone, 'unity', 'Builds', 'Windows', 'Boat.exe'));
-    if (wanted('guards')) steps.guards = await run('the guards', 'guards.mjs', ['--out', path.join(out, 'guards')], { timeoutMinutes: 50, log: path.join(out, 'guards.log') });
-    if (wanted('playthrough')) steps.playthrough = await run('the playthrough', 'playthrough.mjs', [path.join(out, 'films')], { timeoutMinutes: 30, log: path.join(out, 'playthrough.log') });
+    if (wanted('guards')) steps.guards = await run('the guards', 'check/guards.mjs', ['--out', path.join(out, 'guards')], { timeoutMinutes: 50, log: path.join(out, 'guards.log') });
+    if (wanted('playthrough')) steps.playthrough = await run('the playthrough', 'check/playthrough.mjs', [path.join(out, 'films')], { timeoutMinutes: 30, log: path.join(out, 'playthrough.log') });
     if (wanted('golden')) {
-      steps.goldenTake = await run('the golden views', 'golden.mjs', ['take', path.join(out, 'golden')], { timeoutMinutes: 25, log: path.join(out, 'golden.log') });
-      steps.golden = await run('the golden views compared', 'golden.mjs', ['compare', path.join(out, 'golden'), '--out', path.join(out, 'golden', 'compare')], { timeoutMinutes: 5, log: path.join(out, 'golden.log') });
+      steps.goldenTake = await run('the golden views', 'check/golden.mjs', ['take', path.join(out, 'golden')], { timeoutMinutes: 25, log: path.join(out, 'golden.log') });
+      steps.golden = await run('the golden views compared', 'check/golden.mjs', ['compare', path.join(out, 'golden'), '--out', path.join(out, 'golden', 'compare')], { timeoutMinutes: 5, log: path.join(out, 'golden.log') });
     }
-    await run('the Editor closed', 'reopen.mjs', ['close'], { timeoutMinutes: 5 });
+    await run('the Editor closed', 'make/reopen.mjs', ['close'], { timeoutMinutes: 5 });
     if (wanted('net') && built) {
       for (const [mode, secs] of [['plain', 40], ['hands', 120]]) {
-        steps[`net-${mode}`] = await run(`two players, ${mode}`, 'net.mjs', [path.join(out, 'net', mode), String(secs), 'local', ...(mode === 'plain' ? [] : [mode])], { timeoutMinutes: 8, log: path.join(out, `net-${mode}.log`) });
+        steps[`net-${mode}`] = await run(`two players, ${mode}`, 'make/net.mjs', [path.join(out, 'net', mode), String(secs), 'local', ...(mode === 'plain' ? [] : [mode])], { timeoutMinutes: 8, log: path.join(out, `net-${mode}.log`) });
       }
     }
-    if (wanted('bench') && built) steps.bench = await run('the frame rate', 'bench.mjs', ['2560', '1440', path.join(out, 'bench.csv')], { timeoutMinutes: 15, log: path.join(out, 'bench.log') });
+    if (wanted('bench') && built) steps.bench = await run('the frame rate', 'measure/bench.mjs', ['2560', '1440', path.join(out, 'bench.csv')], { timeoutMinutes: 15, log: path.join(out, 'bench.log') });
     const gameBench = path.join(clone, 'unity', 'Builds', 'bench.log');
     if (steps.bench && existsSync(gameBench)) cpSync(gameBench, path.join(out, 'game-bench.log'));
   } finally {

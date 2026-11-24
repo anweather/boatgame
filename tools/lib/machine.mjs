@@ -26,7 +26,7 @@ export function machine(platform = process.platform, home = homedir(), repo = ro
   const p = platform === 'win32' ? path.win32 : path.posix;
   const company = companyOf(settings);
   const builds = p.join(repo, 'unity', 'Builds');
-  const tours = (mark) => ({ tour: p.join(repo, 'tools', `tour${mark}.txt`), tourQuick: p.join(repo, 'tools', `tour-quick${mark}.txt`) });
+  const tours = (mark) => ({ tour: p.join(repo, 'tools', 'check', `tour${mark}.txt`), tourQuick: p.join(repo, 'tools', 'check', `tour-quick${mark}.txt`) });
   if (platform === 'win32') {
     return {
       name: 'Windows',
@@ -113,7 +113,7 @@ export function withOwnSaves(args, name = `${toolName()}-${++started}`) {
 }
 
 export function startGame(args, { game = here.game, saves } = {}) {
-  if (!existsSync(game)) throw new Error(`no build at ${game}: node tools/build.mjs first`);
+  if (!existsSync(game)) throw new Error(`no build at ${game}: node tools/make/build.mjs first`);
   return spawn(game, withOwnSaves(args, saves), { stdio: 'ignore' });
 }
 

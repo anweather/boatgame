@@ -63,7 +63,7 @@
   time to act belongs in P2 (the crossing): a forecast strip with a front on
   it. Worth doing before much tuning in Unity.
 - **Build order** (each step leaves the sailing test better):
-  1. The missing clouds in the shader, each seen in `tools/sky.mjs`: stratus
+  1. The missing clouds in the shader, each seen in `tools/views/sky.mjs`: stratus
      and fog, nimbostratus, altostratus and cirrostratus (veils that dim the
      sun, with a halo), cirrocumulus, a better anvil; a second regional
      texture for the high and middle sheets.
@@ -120,7 +120,7 @@
   minutes does (`Pace.QuietStart`, the quiet start; the start's own low and its tower are as they were). For
   seed 1 over 30 days of game time: 9 storms over the village, 10 over the wreck and the crossing's middle, and
   7 to 14 at the ten other places measured, up to 60 km off; the first over the village at 2 d 4 h 50 min. Still a pure
-  function of the seed, the clock and the place; `tools/weather.mjs storms` counts them. The storm skip point
+  function of the seed, the clock and the place; `tools/measure/weather/weather.mjs storms` counts them. The storm skip point
   (F8) still forces its storm.
 - **As built (B50, a storm about every day and a half, 2026-11-17):** the user wants days of 20 minutes and a
   storm over a place about every 1.5 of them (30 minutes of play), some by day and some by night, each still with
@@ -168,7 +168,7 @@
     world's own (119), and with `seasShare` 0 it is gone.
   - Seed 1 over 180 days of 20 minutes (60 hours): 119 storms at each of the village, the wreck, the crossing and
     three places 20 km apart (one every 30.3 minutes), gaps 17 to 42 minutes, 4.3 to 5.5 minutes overhead, 45 to 55%
-    at night, none bare, the first sign at least 6.5 minutes before. `tools/weather.mjs storms` counts them.
+    at night, none bare, the first sign at least 6.5 minutes before. `tools/measure/weather/weather.mjs storms` counts them.
 - **As built (B55, peaceful home waters, 2026-11-17):** the user, after B50: storms every half hour near the islands
   were too many; more peace near home, but for the first trip's gust, with storms to see in the distance. So the
   home waters are the stormy seas the other way: a storm site within `homeKm` (6 km) of the home island's middle

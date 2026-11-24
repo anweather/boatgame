@@ -1,5 +1,5 @@
-# The horizon (B127): node tools/sky.mjs <folder> tools/sky-horizon-views.txt --stop
-# name  clock(s)  hour  x  y  z  yaw  pitch  [fov  [weather]]     (seed 1; see tools/sky.mjs)
+# The horizon (B127): node tools/views/sky.mjs <folder> tools/views/sky/sky-horizon-views.txt --stop
+# name  clock(s)  hour  x  y  z  yaw  pitch  [fov  [weather]]     (seed 1; see tools/views/sky.mjs)
 # Where the sea meets the sky, by day, at sunset and under a storm: no hard bright band. From the raft's
 # height off the start and from the home island's hilltop (-15, 357, the ground 21 m up), a little over
 # the horizon so it crosses the picture's lower third.

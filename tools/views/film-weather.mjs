@@ -3,9 +3,9 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
-import * as editor from './lib/editor.mjs';
-import { take } from './lib/lock.mjs';
-import { usage, parse, holdWeather, bringStorm, film, lastFrame, ffmpegArgs, summary } from './lib/film-weather.mjs';
+import * as editor from '../lib/editor.mjs';
+import { take } from '../lib/lock.mjs';
+import { usage, parse, holdWeather, bringStorm, film, lastFrame, ffmpegArgs, summary } from '../lib/film-weather.mjs';
 
 const argv = process.argv.slice(2);
 if (argv.length === 0 || argv[0] === '--help' || argv[0] === '-h') { console.log(usage); process.exit(argv.length ? 0 : 1); }

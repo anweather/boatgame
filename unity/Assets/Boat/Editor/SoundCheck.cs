@@ -2,7 +2,7 @@ using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
-// The sound's checks for tools/sound.mjs (B05): a crew mate's voice made from numbers at a steady speaking level, played at a distance in front of the ears as a voice through Vivox is (NetVoice.Configure, VoiceMeter), plain or through the horn, and every sound the game makes alone at one metre at its loudest; under water (B104), a place to swim over water of a depth, a watch on the dulling as it comes and goes, and a recording's largest jump between two samples (a click); the sounds aboard alone, as the game plays them, mixed into short wav files for a person to judge (B190).
+// The sound's checks for tools/measure/sound/sound.mjs (B05): a crew mate's voice made from numbers at a steady speaking level, played at a distance in front of the ears as a voice through Vivox is (NetVoice.Configure, VoiceMeter), plain or through the horn, and every sound the game makes alone at one metre at its loudest; under water (B104), a place to swim over water of a depth, a watch on the dulling as it comes and goes, and a recording's largest jump between two samples (a click); the sounds aboard alone, as the game plays them, mixed into short wav files for a person to judge (B190).
 public static class SoundCheck
 {
     public const float SpeechDb = -18f;

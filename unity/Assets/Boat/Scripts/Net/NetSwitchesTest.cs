@@ -2,7 +2,7 @@ using System.Globalization;
 using Unity.Netcode;
 using UnityEngine;
 
-// A test of the autopilot peg (B253) and the world's switches (B254) worked by a joiner (T49; tools/net.mjs <folder> 60 local switches, the switches guard), on both copies (-net-test-switches; NetSession adds it). Both begin aboard the raft; the host lays it 600 m off the village's dock, facing away from the land, and comes aboard, and the joiner boards it. The joiner then lashes the peg, strikes the gong, makes an offering at the storm shrine, touches the calm stone and lets the peg go, a few seconds apart. Twice a second of the shared clock each copy logs a NET SWITCHES line: the hour, whether the raft is pegged and the heading it holds, and how many times it has heard each switch.
+// A test of the autopilot peg (B253) and the world's switches (B254) worked by a joiner (T49; tools/make/net.mjs <folder> 60 local switches, the switches guard), on both copies (-net-test-switches; NetSession adds it). Both begin aboard the raft; the host lays it 600 m off the village's dock, facing away from the land, and comes aboard, and the joiner boards it. The joiner then lashes the peg, strikes the gong, makes an offering at the storm shrine, touches the calm stone and lets the peg go, a few seconds apart. Twice a second of the shared clock each copy logs a NET SWITCHES line: the hour, whether the raft is pegged and the heading it holds, and how many times it has heard each switch.
 public class NetSwitchesTest : MonoBehaviour
 {
     public const float Lays = 12f, Boards = 16f, Pegs = 22f, Gong = 28f, Storm = 34f, Calm = 40f, LetsGo = 46f;

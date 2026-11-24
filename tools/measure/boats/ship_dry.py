@@ -1,4 +1,4 @@
-# The sea seen inside the ship (B301): for each view in a take of tools/ship-dry-views.txt, the share of pixels that differ by more than 10 of 255 in any channel between the view as drawn and the same view with the sea hidden (its -nosea picture), where a 3x3 block all differs (an edge's one- or two-pixel shimmer from frame to frame is not the sea), and a picture of where. python tools/ship_dry.py <take> prints a JSON list.
+# The sea seen inside the ship (B301): for each view in a take of tools/views/near/ship-dry-views.txt, the share of pixels that differ by more than 10 of 255 in any channel between the view as drawn and the same view with the sea hidden (its -nosea picture), where a 3x3 block all differs (an edge's one- or two-pixel shimmer from frame to frame is not the sea), and a picture of where. python tools/measure/boats/ship_dry.py <take> prints a JSON list.
 import json, os, sys
 from PIL import Image, ImageChops, ImageFilter
 

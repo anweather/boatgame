@@ -72,7 +72,7 @@ and the sailing word follows once in brackets.
 
 **Boat speed table** (polar)
 : How fast a boat goes at each angle to the wind, with how far it tilts and
-  drifts sideways. `tools/polar.mjs` measures it.
+  drifts sideways. `tools/measure/boats/polar.mjs` measures it.
 
 **Boat stats**
 : What a boat is made as: hull shape, weight, keel, oars, rudder and sail
@@ -323,7 +323,7 @@ and the sailing word follows once in brackets.
   same wind. From the game's clock, so every player sees the same.
 
 **Layer**
-: Which band a piece of drawing code belongs to (near, middle, far, sky, or shared), listed in `tools/layers.txt`
+: Which band a piece of drawing code belongs to (near, middle, far, sky, or shared), listed in `tools/work/layers.txt`
   (D20, T56). A task names the layer it touches before it starts.
 
 **Lid** (an oar port's)
@@ -341,12 +341,12 @@ and the sailing word follows once in brackets.
 : The ship's open middle level (D21): the masts, the sails' ropes, the hatch down and the stairs up at each end.
 
 **Module**
-: One system of the game that can be changed and checked alone (D22): its folder, its face to the others, its plan in the core, its own small scene and checks. `tools/modules.txt` is the map.
+: One system of the game that can be changed and checked alone (D22): its folder, its face to the others, its plan in the core, its own small scene and checks. `tools/work/modules.txt` is the map.
 
 **Reach across the map**
 : A place where a file of one module uses what the module map does not let it use (R01, D22): a type, a shader global
-  or an include of a module above it. `node tools/modules.mjs` lists them; the lint fails a new one, and the old ones
-  (`tools/modules-known.txt`) may only fall. Not the drawing distances of `Reach.cs`.
+  or an include of a module above it. `node tools/work/modules.mjs` lists them; the lint fails a new one, and the old ones
+  (`tools/work/modules-known.txt`) may only fall. Not the drawing distances of `Reach.cs`.
 
 **The islands' plan** (the `landplan` module)
 : Where the islands, their paths, rocks, trees and plants are, as plain sums of the seed (`IslandPlan`, `HillPath`,
@@ -487,7 +487,7 @@ and the sailing word follows once in brackets.
   command line, on the debug panel, sent by the host and kept in a save),
   says how much of it is at a place at a moment and so when it comes and
   goes, and lists its **warning signs** in order with their lead times.
-  `tools/weather.mjs kinds` lists them; `weather.mjs kind <name>` counts one.
+  `tools/measure/weather/weather.mjs kinds` lists them; `measure/weather/weather.mjs kind <name>` counts one.
 
 **Land breeze** and **sea breeze**
 : Each island's own wind, following the day (B61, `LandAndSeaBreeze`). From
@@ -704,7 +704,7 @@ and the sailing word follows once in brackets.
   (D14).
 
 **Scripted run**
-: `tools/tour.mjs`: the same test scenes played by script every time, with a
+: `tools/check/tour.mjs`: the same test scenes played by script every time, with a
   line of numbers for each, to see whether the game has become harder to
   play or worse without looking at pictures. Its closing line gives the run's
   hash.
@@ -1011,7 +1011,7 @@ and the sailing word follows once in brackets.
 **Weather ahead**
 : What the weather will do at a place from now on, at the world's pace,
   worked out the way the sky works it out (B43, `WeatherAhead`,
-  `tools/weather.mjs`): when the wind passes each wind level, when a storm
+  `tools/measure/weather/weather.mjs`): when the wind passes each wind level, when a storm
   arrives and leaves, when the sun sets and rises. Nothing is rolled (D2), so
   every machine gets the same answer.
 

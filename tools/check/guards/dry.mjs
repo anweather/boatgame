@@ -1,6 +1,6 @@
-// Guard (B301, wrapping tools/ship-dry.mjs): no sea drawn inside the ship, from stands in her lower deck, down her hatch and in her cabin, in three seas, level and heeled 15 degrees, from the build's own pictures; the number is the most of a view's pixels that are the sea's.
+// Guard (B301, wrapping tools/measure/boats/ship-dry.mjs): no sea drawn inside the ship, from stands in her lower deck, down her hatch and in her cabin, in three seas, level and heeled 15 degrees, from the build's own pictures; the number is the most of a view's pixels that are the sea's.
 import path from 'node:path';
-import { shipDry, SeaAllowed } from '../ship-dry.mjs';
+import { shipDry, SeaAllowed } from '../../measure/boats/ship-dry.mjs';
 
 export default {
   name: 'dry', task: 'B301', what: 'no sea drawn inside the ship', unit: 'of a view the sea inside her', order: 64, build: true,

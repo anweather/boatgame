@@ -1,17 +1,17 @@
 #!/usr/bin/env node
-// The scripted run, played by the game itself in a build (Play/TourRunner, the game clock scripted, D17): the same test scenes every time and a line of numbers for each, compared with the last run on this machine (tools/tour.txt on the PC, tools/tour.mac.txt on the Mac); the build is made first if code, a shader or the scene changed since it was.
+// The scripted run, played by the game itself in a build (Play/TourRunner, the game clock scripted, D17): the same test scenes every time and a line of numbers for each, compared with the last run on this machine (tools/check/tour.txt on the PC, tools/check/tour.mac.txt on the Mac); the build is made first if code, a shader or the scene changed since it was.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { here, root, runGame } from './lib/machine.mjs';
-import { difference, needsBuild, tourFile } from './lib/tour.mjs';
-import { take as takeLock } from './lib/lock.mjs';
+import { here, root, runGame } from '../lib/machine.mjs';
+import { difference, needsBuild, tourFile } from '../lib/tour.mjs';
+import { take as takeLock } from '../lib/lock.mjs';
 
-const usage = `node tools/tour.mjs [quick] [repeat <n>] [from <seconds>] [times <x>] [file to write, default this machine's: tools/tour.txt and tools/tour-quick.txt on the PC,
-                    tools/tour.mac.txt and tools/tour-quick.mac.txt on the Mac]
+const usage = `node tools/check/tour.mjs [quick] [repeat <n>] [from <seconds>] [times <x>] [file to write, default this machine's: tools/check/tour.txt and tools/check/tour-quick.txt on the PC,
+                    tools/check/tour.mac.txt and tools/check/tour-quick.mac.txt on the Mac]
   quick        three stretches (the crossing, off the wreck beach, the storm)
   repeat <n>   runs it n times on one build and prints, for each line, whether every run agreed and the spread where
-               they did not (tools/tour-spread.mjs); the runs go to unity/Builds/repeat/, not over the kept file
+               they did not (tools/check/tour-spread.mjs); the runs go to unity/Builds/repeat/, not over the kept file
   from <s>     the world's clock begins there, not at 30 s (B35); its lines go to unity/Builds/tour-from.txt
   times <x>    the game clock's multiplier (the whole game x times as fast a frame, physics too); its lines go to
                unity/Builds/tour-times.txt
@@ -19,7 +19,7 @@ Line 0 of both is the start aboard, a game of its own begun as the Editor begins
 raft watched 30 s as it lies; tipped to 15 degrees or the player thrown off, the line ends "NOT upright" and this exits 1.
 The file's last line sums the run up in one number (a hash of every line but the commit, the slowest frames and the
 wall time): two runs that agree have the same one. TOUR_ARGS in the environment are passed to the game as well.
-The old tour, driven step by step through the Editor, is tools/tour-editor.mjs.`;
+The old tour, driven step by step through the Editor, is tools/check/tour-editor.mjs.`;
 
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }
@@ -40,11 +40,11 @@ if (needsBuild(here.game, stamp, path.join(root, 'unity', 'Assets'))) {
   console.log('building first (code changed since the last build)');
   rmSync(stamp, { force: true });
   const began = new Date();
-  const b = spawnSync(process.execPath, [path.join(root, 'tools', 'build.mjs')], { encoding: 'utf8', maxBuffer: 1 << 26 });
+  const b = spawnSync(process.execPath, [path.join(root, 'tools', 'make', 'build.mjs')], { encoding: 'utf8', maxBuffer: 1 << 26 });
   const said = (b.stdout + b.stderr).trim().split('\n').pop() ?? '';
   console.log(said);
   if (b.status !== 0) {
-    console.error('the build did not succeed (the Editor busy? build by hand: node tools/build.mjs): no tour run');
+    console.error('the build did not succeed (the Editor busy? build by hand: node tools/make/build.mjs): no tour run');
     process.exit(1);
   }
   writeFileSync(stamp, '');
@@ -88,7 +88,7 @@ if (repeat) {
     console.log(`run ${k} of ${repeat}: ${lastLine(file)} (wall ${seconds(start)} s)`);
     files.push(file);
   }
-  const s = spawnSync(process.execPath, [path.join(root, 'tools', 'tour-spread.mjs'), ...files], { stdio: 'inherit' });
+  const s = spawnSync(process.execPath, [path.join(root, 'tools', 'check', 'tour-spread.mjs'), ...files], { stdio: 'inherit' });
   process.exit(s.status ?? 1);
 }
 

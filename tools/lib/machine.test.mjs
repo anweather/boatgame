@@ -31,11 +31,11 @@ test('the game has its own company and bundle identifier, not the Unity template
 
 test('the tour keeps its lines in the PC\'s files on Windows and in the Mac\'s own on the Mac', () => {
   const pc = machine('win32', 'C:\\Users\\a', 'C:\\work\\boatgame');
-  assert.equal(pc.tour, 'C:\\work\\boatgame\\tools\\tour.txt');
-  assert.equal(pc.tourQuick, 'C:\\work\\boatgame\\tools\\tour-quick.txt');
+  assert.equal(pc.tour, 'C:\\work\\boatgame\\tools\\check\\tour.txt');
+  assert.equal(pc.tourQuick, 'C:\\work\\boatgame\\tools\\check\\tour-quick.txt');
   const mac = machine('darwin', '/Users/a', '/work/boatgame', '');
-  assert.equal(mac.tour, '/work/boatgame/tools/tour.mac.txt');
-  assert.equal(mac.tourQuick, '/work/boatgame/tools/tour-quick.mac.txt');
+  assert.equal(mac.tour, '/work/boatgame/tools/check/tour.mac.txt');
+  assert.equal(mac.tourQuick, '/work/boatgame/tools/check/tour-quick.mac.txt');
 });
 
 test('a machine with no build says so', () => {

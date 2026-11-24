@@ -2,17 +2,17 @@
 // Asking the weather (B43): for a place, the next hours of the weather in words and numbers at the world's pace (WeatherAhead in the game): when the wind passes each wind level, when each storm arrives and leaves, when the sun sets and rises and the village's fires are lit. `storms` (B48) counts the storms overhead at several places over days; `breeze` (B61) the land and sea breezes at a place by the hour. Through the open Editor, in or out of Play mode, or with --core through the .NET build of the same code (core/, T08), on a machine with no Unity.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import * as editor from './lib/editor.mjs';
-import * as core from './lib/core.mjs';
-import { machine, root } from './lib/machine.mjs';
-import { compareWaves, differences, keptFile, readWaves, sayDifferences, waveColumns } from './lib/tables.mjs';
+import * as editor from '../../lib/editor.mjs';
+import * as core from '../../lib/core.mjs';
+import { machine, root } from '../../lib/machine.mjs';
+import { compareWaves, differences, keptFile, readWaves, sayDifferences, waveColumns } from '../../lib/tables.mjs';
 
-const usage = `node tools/weather.mjs [place] [--hours 3] [--from <s>] [--day-minutes <m>] [--start-hour <h>]
+const usage = `node tools/measure/weather/weather.mjs [place] [--hours 3] [--from <s>] [--day-minutes <m>] [--start-hour <h>]
        [--weather-pace <x>] [--weather-start <s>] [--storm-days <d>] [--storm-minutes <m>] [--sign-minutes <m>]
        [--quiet-days <d>] [--great-share <x>] [--storm-dial <x>] [--seas-km <km>] [--seas-wide-km <km>]
        [--seas-share <x>] [--seas-great <x>] [--home-km <km>] [--home-fade-km <km>] [--home-share <x>]
        [--sea-breeze <level>] [--land-breeze <level>] [--breeze-km <km>] [--reach <wind level>] [--storm-in <s>] [--core | --both]
-node tools/weather.mjs storms [places...] [--days 180] [--list] [the pace's flags] [--core | --both]
+node tools/measure/weather/weather.mjs storms [places...] [--days 180] [--list] [the pace's flags] [--core | --both]
        each storm overhead (storm over 0.5) at each place over so many days of the pace (B50: game days, each the
        pace's day long) from --from: how many, the first, the shortest and longest gap between, how many have their
        middle at night (the sun below the horizon), the shortest and longest time overhead, and their signs (the
@@ -21,39 +21,39 @@ node tools/weather.mjs storms [places...] [--days 180] [--list] [the pace's flag
        how many great, the shortest and longest time between great ones) and with --waves the highest sea any
        raised (the significant height, from the sea's memory of the wind as the game has it); with --list each
        one; the places by default the village, the wreck, the crossing and across20, across40, across60
-node tools/weather.mjs home [places...] [--days 180] [--step 60] [--no-sea] [the pace's flags] [--core | --both]
+node tools/measure/weather/weather.mjs home [places...] [--days 180] [--step 60] [--no-sea] [the pace's flags] [--core | --both]
        the home waters (B55) at each place over so many days of the pace: how far it is from the home island's
        middle and how much of the home waters it is, how much of the time at least one storm's towers stand in sight
        (towers of 0.3 and up, within the sky's drawing range, 60 km, and above the horizon from 3 m up), the longest
        stretch with none, how far off the nearest was, the strongest wind and the highest sea there (the sea
        sampled every 2 steps); the places by default the village, the wreck and the crossing
-node tools/weather.mjs breeze [place, default village] [--day <n>] [--light] [--strong] [the pace's flags] [--core | --both]
+node tools/measure/weather/weather.mjs breeze [place, default village] [--day <n>] [--light] [--strong] [the pace's flags] [--core | --both]
        the land and sea breezes (B61) at a place over one day of the pace, every game hour: the weather's own wind,
        the breeze alone, the wind felt (each the way it blows toward and its wind level), how far the wind felt is
        from straight off the island (its middle to the place) and what the breeze adds to the weather's own; the day
        --day (from 1), or with --light the first day whose own wind stays under wind level 2 all day, or with
        --strong the first whose own wind reaches 3.9 (the home waters never blow that hard: with --home-share 1)
-node tools/weather.mjs breeze reach [the pace's flags] [--core | --both]
+node tools/measure/weather/weather.mjs breeze reach [the pace's flags] [--core | --both]
        the breeze alone, in no weather of its own, along the way out from the home island past the village's dock
        (from the island's middle through the dock's head), at the shore and 0.5 to 6 km out, at the land breeze's
        strongest hour and the sea breeze's: its wind level and its share of the strength at the shore
-node tools/weather.mjs kinds [--core | --both]
+node tools/measure/weather/weather.mjs kinds [--core | --both]
        every kind of weather (W01, WeatherKind): its name, its settings (each with its flag, default, range and what it
        does) and its warning signs in order (each with its lead, a share of the kind's own, and the level it shows at)
-node tools/weather.mjs kind <name> [places...] [--days 180] [--list] [the pace's flags] [--core | --both]
+node tools/measure/weather/weather.mjs kind <name> [places...] [--days 180] [--list] [the pace's flags] [--core | --both]
        one kind of weather at each place over so many days of the pace, from the kind's one answer (how much of it is
        here, and when it comes and goes): how much of it is here at --from, how many times it came (over its own
        threshold, 0.5 for most), the first, the gaps, how long each stayed, the share of the time it was here, and its
        warning signs: how many came bare (a sign it must have missing), how many out of order, and the least time from
        the first sign; with --list each one; the places by default the six of B50 (as storms)
-node tools/weather.mjs calm [places...] [--days 180] [--list] [the pace's flags] [--core | --both]
+node tools/measure/weather/weather.mjs calm [places...] [--days 180] [--list] [the pace's flags] [--core | --both]
        the calms (B59) at each place over so many days of the pace: how many against the set rate (the span over
        calmDays), the first, the gaps, how long each stayed (its wind under a twentieth), the share of the time, the
        wind in each one's middle at most (m/s and wind level), how many met a storm overhead and how many had a storm's
        sign showing (0.4) at the place while they lasted, their signs (bare, out of order, the least time from the first)
        and how wide their regions were across (the narrowest and widest, through the region's middle); with --list each
        one; the places by default the village, the crossing and across20, across40, across60 (20 km apart)
-node tools/weather.mjs fog [places...] [--days 180] [--list] [the pace's flags] [--core | --both]
+node tools/measure/weather/weather.mjs fog [places...] [--days 180] [--list] [the pace's flags] [--core | --both]
        the fogs (B60) at each place over so many days of the pace: how many against the set rate (the span over
        fogDays), the first, the gaps, how long each stayed (fog over 0.5: you see about a kilometre or less), the share
        of the time, how many came within an hour of dawn and how many after rain there (it rained there at most an hour
@@ -62,15 +62,15 @@ node tools/weather.mjs fog [places...] [--days 180] [--list] [the pace's flags] 
        the most of those, and how many within 25% of fogSee), and its signs (bare, out of order, the least time from the
        first); with --list each one, its hour and its signs' leads; the places by default the village, the crossing and
        across20, across40, across60 (20 km apart)
-node tools/weather.mjs waves [--count 100] [the pace's flags] [--core | --both]
+node tools/measure/weather/weather.mjs waves [--count 100] [the pace's flags] [--core | --both]
        the sea (SeaWaves, D3) at so many places and times round the home island: the significant height from the
        sea's memory of the wind, the water's height and velocity at a point and how high the waves lift the place
-node tools/weather.mjs swell [crossing or a place] [--minutes 60] [--step 1] [--from <s>] [the pace's flags] [--core | --both]
+node tools/measure/weather/weather.mjs swell [crossing or a place] [--minutes 60] [--step 1] [--from <s>] [the pace's flags] [--core | --both]
        the swell (H02) a minute at a time on the way from the village's dock to the nearest island (crossing) or to a
        place: the way it comes from, its height, length and period, beside the wind sea's way, height and period
-node tools/weather.mjs script [--core | --both]
-       tools/weather.cs (the weather at one place over time, the map's sky, the cost of a bake)
-node tools/weather.mjs kept
+node tools/measure/weather/weather.mjs script [--core | --both]
+       tools/measure/weather/weather.cs (the weather at one place over time, the map's sky, the cost of a bake)
+node tools/measure/weather/weather.mjs kept
        writes the Editor's answers to the questions the .NET tests ask (core/Tests/editor-numbers.txt), out of Play
        mode; run it after changing the weather or the sea's code, and commit it
 place: here (the camera, in Play mode), crossing (the first crossing's middle, the default), village (the dock's
@@ -208,7 +208,7 @@ async function kinds() {
 
 async function kind() {
   const name = positional[1];
-  if (!name) { console.error('kind wants a name: node tools/weather.mjs kinds lists them'); process.exit(1); }
+  if (!name) { console.error('kind wants a name: node tools/measure/weather/weather.mjs kinds lists them'); process.exit(1); }
   const days = number('--days') ?? 180, list = args.includes('--list');
   const names = positional.length > 2 ? positional.slice(2) : ['village', 'wreck', 'crossing', 'across20', 'across40', 'across60'];
   const mins = (s) => (Number.isFinite(Number(s)) ? (Number(s) / 60).toFixed(1) : '-');
@@ -336,7 +336,7 @@ async function breezes() {
 }
 
 async function script() {
-  const code = readFileSync(path.join(root, 'tools', 'weather.cs'), 'utf8');
+  const code = readFileSync(path.join(root, 'tools', 'measure', 'weather', 'weather.cs'), 'utf8');
   const bake = (line) => line.startsWith('bake: ');
   const out = await ask(['script'], { code, skip: bake });
   console.log(out.trimEnd());

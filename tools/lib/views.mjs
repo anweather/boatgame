@@ -1,4 +1,4 @@
-// Reads a views file (tools/sky-views.txt, tools/water-views.txt): one view a line, fields split by spaces, # starts a comment line.
+// Reads a views file (tools/views/sky/sky-views.txt, tools/views/near/water-views.txt): one view a line, fields split by spaces, # starts a comment line.
 import { readFileSync } from 'node:fs';
 
 export function views(text, names) {

@@ -3,12 +3,11 @@ using UnityEditor.Build.Reporting;
 using UnityEngine;
 
 // Builds the sailing test for Windows into unity/Builds/Windows, or for the Mac into unity/Builds/Mac (not in git):
-// the Editor's frame times mislead, so 60 frames a second is judged on a build (tools/bench.mjs runs its benchmark).
+// the Editor's frame times mislead, so 60 frames a second is judged on a build (tools/measure/bench.mjs runs its benchmark).
 public static class WindowsBuild
 {
     public const string Exe = "Builds/Windows/Boat.exe";
     public const string MacApp = "Builds/Mac/Boat.app";
-    /// <summary>The version a build carries (and its release is named by: tools/release.sh).</summary>
     public const string Version = "0.0.11";
 
     [MenuItem("Boat/Build Windows")]

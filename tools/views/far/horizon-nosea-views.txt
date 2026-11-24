@@ -1,5 +1,5 @@
 # The horizon set's level views with the sea not drawn (F04, layer=nosea): what the sky draws under the horizon where
-# the sea is missing, judged by the horizon's rules (never black, never flat). Made from tools/horizon-views.txt.
+# the sea is missing, judged by the horizon's rules (never black, never flat). Made from tools/views/far/horizon-views.txt.
 # name  hour  place  yaw  pitch  fov  weather  with  near
 hz-0000-fair-nosea  0  sea:300,1.7  out  0  60  layer=nosea  -  -
 hz-0000-grey-nosea  0  sea:300,1.7  out  0  60  humidity=0.8,overcast=0.8,mid=0.6,layer=nosea  -  -

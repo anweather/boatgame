@@ -1,5 +1,5 @@
 # The sand (B207): the home island's lagoon beach south of the dock and the forest island's black-sand cove, from standing
-# height, close, and from higher up, in fair light (11:00) and low sun (7:20, the sun over the sea). node tools/sky.mjs <folder> tools/sand-views.txt
+# height, close, and from higher up, in fair light (11:00) and low sun (7:20, the sun over the sea). node tools/views/sky.mjs <folder> tools/views/near/sand-views.txt
 # name               clock(s)  hour    x       y      z      yaw  pitch  fov  weather
 home-stand            2400   11     122.5    1.7   229.5   120   -14   65   humidity=0.25
 home-close            2400   11     123.5    1.7   229.0   120   -40   65   humidity=0.25

@@ -1,4 +1,4 @@
-// Taking a task by lane (tools/backlog.mjs): the PC's two clones, pc and pc2, share the pc lane, each marked as the one that took it (node --test tools).
+// Taking a task by lane (tools/work/backlog.mjs): the PC's two clones, pc and pc2, share the pc lane, each marked as the one that took it (node --test tools).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { startable, takeFor } from './backlog.mjs';

@@ -2,10 +2,10 @@
 // Screenshots of the sailing test for checking the look: aboard each boat, then from the overview camera. Leaves Play mode stopped.
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
-import * as editor from './lib/editor.mjs';
-import { take } from './lib/lock.mjs';
+import * as editor from '../lib/editor.mjs';
+import { take } from '../lib/lock.mjs';
 
-const usage = 'node tools/shots.mjs <folder> [seconds to wait first, default 4]';
+const usage = 'node tools/views/shots.mjs <folder> [seconds to wait first, default 4]';
 const args = process.argv.slice(2);
 if (!args[0] || args[0] === '--help' || args[0] === '-h') { console.log(usage); process.exit(args[0] ? 0 : 1); }
 const out = path.resolve(args[0]);

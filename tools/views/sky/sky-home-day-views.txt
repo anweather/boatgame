@@ -1,4 +1,4 @@
-# name  clock(s)  hour  x  y  z  yaw  pitch  [fov  [weather]]     (seed 1; see tools/sky.mjs)
+# name  clock(s)  hour  x  y  z  yaw  pitch  [fov  [weather]]     (seed 1; see tools/views/sky.mjs)
 # The horizon from the home island's hilltop over a game day of the seed's own weather (B132): every 150 s of the
 # world's clock from the end of the quiet start, three ways round, wide, at 13 h; the storms' towers and showers.
 t1200-000  1200  13  -15  23  357  0  4  100

@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// The sea kept out of the ship (B301): the build takes tools/ship-dry-views.txt (stands inside her, looking down at a floor, in three seas, level and heeled 15 degrees, each as drawn and with the sea left out), and tools/ship_dry.py counts the pixels where the sea shows inside her; a line a view and the most, and a picture of where (<view>-sea.jpg) for each that shows any. Exits 1 when any view shows the sea over SeaAllowed of its pixels. node tools/ship-dry.mjs [<folder>] [--from <take>]
+// The sea kept out of the ship (B301): the build takes tools/views/near/ship-dry-views.txt (stands inside her, looking down at a floor, in three seas, level and heeled 15 degrees, each as drawn and with the sea left out), and tools/measure/boats/ship_dry.py counts the pixels where the sea shows inside her; a line a view and the most, and a picture of where (<view>-sea.jpg) for each that shows any. Exits 1 when any view shows the sea over SeaAllowed of its pixels. node tools/measure/boats/ship-dry.mjs [<folder>] [--from <take>]
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
-import { root, here } from './lib/machine.mjs';
-import { takeViews } from './views.mjs';
+import { root, here } from '../../lib/machine.mjs';
+import { takeViews } from '../../views/views.mjs';
 
 export const SeaAllowed = 0.0001;
 
@@ -13,8 +13,8 @@ export function verdict(rows) {
 }
 
 export async function shipDry(folder, from = null) {
-  const take = from ?? (await takeViews(path.join(root, 'tools', 'ship-dry-views.txt'), folder)).folder;
-  const r = spawnSync(here.python, [path.join(root, 'tools', 'ship_dry.py'), take], { encoding: 'utf8', maxBuffer: 1 << 24 });
+  const take = from ?? (await takeViews(path.join(root, 'tools', 'views', 'near', 'ship-dry-views.txt'), folder)).folder;
+  const r = spawnSync(here.python, [path.join(root, 'tools', 'measure', 'boats', 'ship_dry.py'), take], { encoding: 'utf8', maxBuffer: 1 << 24 });
   if (r.status !== 0) throw new Error(`ship_dry.py: ${r.stderr}`);
   const rows = JSON.parse(r.stdout);
   return { take, rows, ...verdict(rows) };
@@ -22,7 +22,7 @@ export async function shipDry(folder, from = null) {
 
 if (process.argv[1]?.endsWith('ship-dry.mjs')) {
   const args = process.argv.slice(2);
-  if (args.includes('--help')) { console.log('node tools/ship-dry.mjs [<folder>] [--from <take>]'); process.exit(0); }
+  if (args.includes('--help')) { console.log('node tools/measure/boats/ship-dry.mjs [<folder>] [--from <take>]'); process.exit(0); }
   const from = args.includes('--from') ? path.resolve(args[args.indexOf('--from') + 1]) : null;
   const folder = path.resolve(args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--from') ?? path.join(root, 'unity', 'Builds', 'ship-dry'));
   const res = await shipDry(folder, from);

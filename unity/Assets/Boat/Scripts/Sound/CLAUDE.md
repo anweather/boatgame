@@ -22,7 +22,7 @@ Nobody has listened to it yet: the levels are sane by number only.
 
 - The land, the boats and the player do not build their sounds: they ask
   `Sounds.Once(name, at, volume, pitch, near, far)` (`Sounds.cs`, the world's
-  module in `tools/modules.txt`, so any module may ask), and the hurry's lift is
+  module in `tools/work/modules.txt`, so any module may ask), and the hurry's lift is
   `Sounds.Lifted`. The sound module answers (`AskedSounds`, registered at load
   in a build and in the Editor): each name's recipe and the voice group it plays
   in (the bell's `Bell: rung` and `Bell: flat`, the switches' `Gong`, `Offering`
@@ -112,7 +112,7 @@ On the listener (put there by `SeaSound` with the dulling under water).
 
 ## Check
 
-`node tools/sound.mjs [levels] [voice] [alone] [wade] [record <folder>] [--seconds 10]`
+`node tools/measure/sound/sound.mjs [levels] [voice] [alone] [wade] [record <folder>] [--seconds 10]`
 (Play mode):
 
 - the level at the ears worked out and heard at the starting island's beach
@@ -137,7 +137,7 @@ On the listener (put there by `SeaSound` with the dulling under water).
   its spectrum; coming up (`surfacing.wav`, how soon the dulling clears, the largest jump between two
   samples, `SoundCheck.Jumps`); how often the dulling turned at the surface in the storm and diving off
   the raft (`SoundCheck.Watch`, `Watched`);
-- `node tools/aboard-sounds.mjs <folder> [--m4a]` (B190): the deck's sounds alone as the game plays
+- `node tools/measure/sound/aboard-sounds.mjs <folder> [--m4a]` (B190): the deck's sounds alone as the game plays
   them (`SoundCheck.Aboard`): rowing, the sail hauled up and filling, steps on the deck then sand, as wav
   files with their level and bands, for a person to judge;
 - ten seconds of the beach, wading knee deep and the storm as wav files, for

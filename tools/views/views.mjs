@@ -1,22 +1,22 @@
 #!/usr/bin/env node
-// The game takes its own pictures of a list of views (T52): node tools/views.mjs <views file> <folder> runs the build with -views (ViewTaker, ViewList; the golden views' syntax), which goes to each view, holds its clock and weather, waits for the islands and far shapes, saves its own frame as a PNG and quits; --editor runs the same code in the open Editor's Play mode, so the two can be set side by side.
+// The game takes its own pictures of a list of views (T52): node tools/views/views.mjs <views file> <folder> runs the build with -views (ViewTaker, ViewList; the golden views' syntax), which goes to each view, holds its clock and weather, waits for the islands and far shapes, saves its own frame as a PNG and quits; --editor runs the same code in the open Editor's Play mode, so the two can be set side by side.
 import { spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { clearEditorSaves, here, root, runGame, stopGames } from './lib/machine.mjs';
-import { release as unlock, take as lock } from './lib/lock.mjs';
-import { waitForEditors } from './lib/beside.mjs';
-import { views as parseViews } from './lib/views.mjs';
+import { clearEditorSaves, here, root, runGame, stopGames } from '../lib/machine.mjs';
+import { release as unlock, take as lock } from '../lib/lock.mjs';
+import { waitForEditors } from '../lib/beside.mjs';
+import { views as parseViews } from '../lib/views.mjs';
 
-const usage = `node tools/views.mjs <views file> <folder> [--editor] [--only a,b] [--keep] [--game <arg>]...
-    the build (node tools/build.mjs first) takes each view's picture into <folder> as <view>.png (1280x720), and
+const usage = `node tools/views/views.mjs <views file> <folder> [--editor] [--only a,b] [--keep] [--game <arg>]...
+    the build (node tools/make/build.mjs first) takes each view's picture into <folder> as <view>.png (1280x720), and
     views.txt says where each was taken from and how long it took; --editor takes them in the open Editor's Play
     mode instead, by the same code (ViewTaker); --only takes the views named; --keep leaves the folder's other files;
     --game passes an argument to the build (--game -made-islands: the island maker's islands, I07)
-node tools/views.mjs compare <folder a> <folder b> [out]
-    each picture of b beside a by region (the golden views' sums, tools/golden.py, the horizon from pictures.json; the
+node tools/views/views.mjs compare <folder a> <folder b> [out]
+    each picture of b beside a by region (the golden views' sums, tools/check/golden.py, the horizon from pictures.json; the
     limits times the view's loose=): a line a picture, compare.json and the pictures side by side in out; exits 1 when any moved
-node tools/views.mjs sheet <folder> <out.jpg> [title]
+node tools/views/views.mjs sheet <folder> <out.jpg> [title]
     a contact sheet of a take's pictures (not their -without and -outline)`;
 
 export const width = 1280, height = 720;
@@ -65,7 +65,7 @@ export async function takeViews(file, folder, { editor: inEditor = false, only =
 async function takeLocked(list, out, { inEditor, timeoutMinutes, before, game = [] }) {
   const began = Date.now();
   if (inEditor) {
-    const editor = await import('./lib/editor.mjs');
+    const editor = await import('../lib/editor.mjs');
     await editor.ready();
     if (await editor.playing()) { await editor.stopPlay(); await editor.until('return !UnityEngine.Application.isPlaying;', { seconds: 120 }); }
     clearEditorSaves();
@@ -78,7 +78,7 @@ async function takeLocked(list, out, { inEditor, timeoutMinutes, before, game = 
       await editor.stopPlay().catch(() => { });
     }
   } else {
-    if (!existsSync(here.game)) throw new Error('no build: node tools/build.mjs first');
+    if (!existsSync(here.game)) throw new Error('no build: node tools/make/build.mjs first');
     await waitForEditors();
     const code = await runGame(['-screen-width', String(width), '-screen-height', String(height), '-screen-fullscreen', '0', '-aboard', '-detail', String(detailMeant), '-views', list, out, '-logFile', path.join(out, 'game.log'), ...game], { timeoutSeconds: timeoutMinutes * 60 });
     stopGames();
@@ -90,7 +90,7 @@ async function takeLocked(list, out, { inEditor, timeoutMinutes, before, game = 
   return { folder: out, seconds, said, pictures, asked: viewNames(readFileSync(list, 'utf8')) };
 }
 
-const py = (args) => spawnSync(here.python, [path.join(root, 'tools', 'golden.py'), ...args], { encoding: 'utf8', maxBuffer: 1 << 26 });
+const py = (args) => spawnSync(here.python, [path.join(root, 'tools', 'check', 'golden.py'), ...args], { encoding: 'utf8', maxBuffer: 1 << 26 });
 
 export const mainPictures = (pictures) => pictures.filter((p) => !/-(without|outline)$/.test(p.name));
 
@@ -103,7 +103,7 @@ function jpgsOf(folder, names, into) {
 }
 
 export async function comparePictures(a, b, out) {
-  const { limits } = await import('./lib/limits.mjs');
+  const { limits } = await import('../lib/limits.mjs');
   const pictures = mainPictures(JSON.parse(readFileSync(path.join(b, 'pictures.json'), 'utf8')));
   const names = pictures.map((p) => p.name);
   jpgsOf(a, names, path.join(out, 'a'));

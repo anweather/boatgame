@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { judge, table, guardResult, limits, readKnown, missingViews, withoutPictures } from './horizon-rules.mjs';
-import { here } from '../lib/machine.mjs';
+import { here } from '../../lib/machine.mjs';
 
 const own = path.dirname(fileURLToPath(import.meta.url));
 const fixtures = path.join(own, 'fixtures', 'horizon');

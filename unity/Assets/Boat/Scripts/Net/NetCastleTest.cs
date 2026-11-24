@@ -3,7 +3,7 @@ using System.Text;
 using Unity.Netcode;
 using UnityEngine;
 
-// A test of sandcastles seen by both players (B99; tools/net.mjs <folder> 70 local castles), on both copies (-net-test-castles; NetSession adds it). Both begin wrecked on the starting island. Once the joiner is in it is set on the sand above the waves' reach, holds its left hand on the sand ahead for 4 s (a mound), takes the mould that lies by the wreck, lets it go looking at the mound (a castle), then walks into the castle (knocked down) and stands. Once a second of the shared clock each copy logs a NET CASTLES line: every heap it has (its id, height, castle or mound) and where the mould is; the tool holds the two against each other.
+// A test of sandcastles seen by both players (B99; tools/make/net.mjs <folder> 70 local castles), on both copies (-net-test-castles; NetSession adds it). Both begin wrecked on the starting island. Once the joiner is in it is set on the sand above the waves' reach, holds its left hand on the sand ahead for 4 s (a mound), takes the mould that lies by the wreck, lets it go looking at the mound (a castle), then walks into the castle (knocked down) and stands. Once a second of the shared clock each copy logs a NET CASTLES line: every heap it has (its id, height, castle or mound) and where the mould is; the tool holds the two against each other.
 public class NetCastleTest : MonoBehaviour
 {
     public const float Above = 0.9f, ScoopSeconds = 4f;

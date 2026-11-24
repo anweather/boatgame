@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 // Closes, opens or restarts this clone's Unity Editor without the hang on "Recovering Scene Backups" (T26): quits it by its own pid (never by name), sets a stale scene backup aside, starts the project's Editor version detached on the same log, and waits until it answers.
 import { execFileSync } from 'node:child_process';
-import { unityDir } from './lib/machine.mjs';
-import { answers, ready } from './lib/editor.mjs';
-import { alive, asideDir, commandLineOf, editorPid, launch, logFileOf, setAside, staleBackup } from './lib/reopen.mjs';
+import { unityDir } from '../lib/machine.mjs';
+import { answers, ready } from '../lib/editor.mjs';
+import { alive, asideDir, commandLineOf, editorPid, launch, logFileOf, setAside, staleBackup } from '../lib/reopen.mjs';
 
-const usage = `node tools/reopen.mjs close|open|restart [--log <file>] [--seconds <n>]
+const usage = `node tools/make/reopen.mjs close|open|restart [--log <file>] [--seconds <n>]
     close    quits this clone's Editor (unity close, then SIGTERM, then SIGKILL, each waited on by its pid)
     open     sets a stale Temp/__Backupscenes aside (in ${asideDir()}), starts Unity (the project's version)
              detached, and waits up to --seconds (default 900) until it answers

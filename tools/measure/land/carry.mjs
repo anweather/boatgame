@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Running while carrying, checked in play (B76): Play mode in the open Editor, the game begun wrecked. From the same place and the same way each time, the speed walking and running empty-handed and carrying a log, the mast, and (on the flax's island) a bundle of flax, as a table; running while carrying must be at least 0.75 of running empty. Then the thing is still in hand after the run, a log run to the raft's frame and let go is laid, the mast let go lies where it fell, and the flax let go lies near where it was let go.
-import * as editor from './lib/editor.mjs';
+import * as editor from '../../lib/editor.mjs';
 
-const usage = `node tools/carry.mjs [--least 0.75] [--verbose]
+const usage = `node tools/measure/land/carry.mjs [--least 0.75] [--verbose]
     the speeds as a table and each check, then "carry: as meant" or "carry: NOT as meant"`;
 
 const args = process.argv.slice(2);

@@ -1,4 +1,4 @@
-// The scripted run's closing hash (tools/tour.mjs) against the PC's kept runs, made there by sha1sum (node --test tools).
+// The scripted run's closing hash (tools/check/tour.mjs) against the PC's kept runs, made there by sha1sum (node --test tools).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, utimesSync, writeFileSync, mkdirSync } from 'node:fs';

@@ -1,20 +1,20 @@
 #!/usr/bin/env node
-// Screenshots of the close water at a wind level set by hand, for judging the sea's look: each view is shot after the sea has run some seconds in it (foam needs the waves to move), then a contact sheet (tools/sheet.py).
+// Screenshots of the close water at a wind level set by hand, for judging the sea's look: each view is shot after the sea has run some seconds in it (foam needs the waves to move), then a contact sheet (tools/views/sheet.py).
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, statSync } from 'node:fs';
 import path from 'node:path';
-import * as editor from './lib/editor.mjs';
-import { here, root } from './lib/machine.mjs';
-import { readViews } from './lib/views.mjs';
-import { take } from './lib/lock.mjs';
+import * as editor from '../lib/editor.mjs';
+import { here, root } from '../lib/machine.mjs';
+import { readViews } from '../lib/views.mjs';
+import { take } from '../lib/lock.mjs';
 
-const usage = `node tools/water.mjs <folder> [strength 0-6, default 2] [seconds to run each view, default 14] [views file]
-  the views (default tools/water-views.txt), one a line:  name  clock(s)  hour  x  y  z  yaw  pitch`;
+const usage = `node tools/views/water.mjs <folder> [strength 0-6, default 2] [seconds to run each view, default 14] [views file]
+  the views (default tools/views/near/water-views.txt), one a line:  name  clock(s)  hour  x  y  z  yaw  pitch`;
 const args = process.argv.slice(2);
 if (!args[0] || args[0] === '--help' || args[0] === '-h') { console.log(usage); process.exit(args[0] ? 0 : 1); }
 const out = path.resolve(args[0]);
 const wind = args[1] ?? '2', run = Number(args[2] ?? 14);
-const file = path.resolve(args[3] ?? path.join(root, 'tools', 'water-views.txt'));
+const file = path.resolve(args[3] ?? path.join(root, 'tools', 'views', 'near', 'water-views.txt'));
 mkdirSync(out, { recursive: true });
 
 const r = async (code) => editor.text(await editor.evaluate(code));
@@ -38,6 +38,6 @@ var hud = UnityEngine.Object.FindFirstObjectByType<HelmHud>(); if (hud != null) 
     if (!(await editor.capture(shot))) console.log(`capture failed: ${v.name}`);
     for (let n = 0; n < 50 && !(existsSync(shot) && statSync(shot).size > 0); n++) await editor.tryEvaluate('return 1;');
   }
-  execFileSync(here.python, [path.join(root, 'tools', 'sheet.py'), out], { stdio: 'ignore' });
+  execFileSync(here.python, [path.join(root, 'tools', 'views', 'sheet.py'), out], { stdio: 'ignore' });
   console.log(path.join(out, 'sheet.png'));
 } catch (e) { editor.fail(e); }

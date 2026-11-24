@@ -3,16 +3,16 @@ import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { writers as globalWriters, findings as globalFindings, list as globalList } from './lib/globals.mjs';
-import { dipFindings } from './lib/dips.mjs';
-import { farFindings, bendFindings, screenFindings, MostFarPixelReads } from './lib/far.mjs';
-import { readRows, layerOf } from './lib/layers.mjs';
-import { blanked } from './lib/csharp.mjs';
-import { reachFindings } from './lib/modules.mjs';
+import { writers as globalWriters, findings as globalFindings, list as globalList } from './rules/globals.mjs';
+import { dipFindings } from '../lib/dips.mjs';
+import { farFindings, bendFindings, screenFindings, MostFarPixelReads } from './rules/far.mjs';
+import { readRows, layerOf } from './rules/layers.mjs';
+import { blanked } from './rules/csharp.mjs';
+import { reachFindings } from './rules/modules.mjs';
 
 export { blanked };
 
-const usage = `node tools/lint.mjs [--base <commit>] [--warnings] [--staged] [--globals]
+const usage = `node tools/work/lint.mjs [--base <commit>] [--warnings] [--staged] [--globals]
 The code's rules (CLAUDE.md). A line that breaks one is a warning where it was already in the code and an
 error, failing the run, where it is new or changed: in the working copy since the base (default: where the
 branch left origin/u1-sailing-test), or with --staged in what is about to be committed (since HEAD).
@@ -24,16 +24,16 @@ Rules:
   clock        the game tells the time by GameClock (D17): no direct read of Unity's Time, real time, DateTime.Now
                or a Stopwatch in game code, but in the places listed as the clock's exceptions (clockFree)
   print        a C# test (in a Tests folder, or a file named *Tests.cs) prints with TestContext.Out?.WriteLine, never
-               TestContext.WriteLine: it passes in dotnet test but throws in the Editor's runner (tools/tests.cs);
+               TestContext.WriteLine: it passes in dotnet test but throws in the Editor's runner (tools/check/tests.cs);
                an error on any line, old or new
   initializer  a field of a MonoBehaviour or ScriptableObject (or a class made from one) is not set where it is
                declared from something that touches Unity (new MaterialPropertyBlock(), new Material(...),
                Shader.Find, Resources.Load, a Find, Camera.main ...): Unity runs such an initializer as it deserializes
                the component, and it leaves every other field empty (B209); set it in Awake or OnEnable
-  module       a reference from one module to another that tools/modules.txt does not allow (R01, D22) and that is not
-               among the old ones in tools/modules-known.txt: an error wherever it is; the old ones' count is printed`;
+  module       a reference from one module to another that tools/work/modules.txt does not allow (R01, D22) and that is not
+               among the old ones in tools/work/modules-known.txt: an error wherever it is; the old ones' count is printed`;
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const kinds = ['.cs', '.shader', '.hlsl', '.compute'];
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }
@@ -248,10 +248,10 @@ function main() {
   const bend = bendFindings([...texts].filter(([p]) => p.startsWith('unity/Assets/Boat/')));
   errors.push(...bend.errors);
   console.log(`the world's drop written in the shaders: ${bend.sums} times`);
-  const layerRows = readRows(readFileSync(join(root, 'tools', 'layers.txt'), 'utf8'));
-  const reach = reachFindings(new Map([...texts].filter(([p]) => /^unity\/Assets\/Boat\/(Scripts|Editor|Shaders)\//.test(p))), readFileSync(join(root, 'tools', 'modules.txt'), 'utf8'), readFileSync(join(root, 'tools', 'modules-known.txt'), 'utf8'));
+  const layerRows = readRows(readFileSync(join(root, 'tools', 'work', 'layers.txt'), 'utf8'));
+  const reach = reachFindings(new Map([...texts].filter(([p]) => /^unity\/Assets\/Boat\/(Scripts|Editor|Shaders)\//.test(p))), readFileSync(join(root, 'tools', 'work', 'modules.txt'), 'utf8'), readFileSync(join(root, 'tools', 'work', 'modules-known.txt'), 'utf8'));
   errors.push(...reach.errors);
-  console.log(`reaches across the module map (tools/modules.txt): ${reach.old} old, listed in tools/modules-known.txt${reach.gone.length ? `; ${reach.gone.length} listed and gone from the code (the curator takes them out)` : ''}; ${reach.errors.length} new`);
+  console.log(`reaches across the module map (tools/work/modules.txt): ${reach.old} old, listed in tools/work/modules-known.txt${reach.gone.length ? `; ${reach.gone.length} listed and gone from the code (the curator takes them out)` : ''}; ${reach.errors.length} new`);
   const screen = screenFindings([...texts].filter(([p]) => p.startsWith('unity/Assets/Boat/')), (p) => layerOf(p, layerRows));
   errors.push(...screen.errors);
   for (const w of screen.warnings) console.log('warning: ' + w);

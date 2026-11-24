@@ -1,7 +1,7 @@
 // Guard (B242): how far you see. On a clear day and on a grey day (the weather held over the view by hand, Sky.force), from 3 m over the sea off the village at ten in the morning, the distance at which the air leaves half of a far shape (the island half lost: AirInPlay.Written.Seen, the model every shader draws by); the number is the smaller of the two against 0.0.10's own (the user: "way too much fog"; B242 asks about twice as far; 0.0.10 measured by this guard on 2026-11-22: 20.0 km and 7.0 km); a failure leaves a picture of each day from the dock.
 import path from 'node:path';
-import * as editor from '../lib/editor.mjs';
-import { evaluator, fresh, wait } from '../lib/guard.mjs';
+import * as editor from '../../lib/editor.mjs';
+import { evaluator, fresh, wait } from '../../lib/guard.mjs';
 
 export const before = { clear: 20000, grey: 7000 };
 export const days = {

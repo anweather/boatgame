@@ -1,7 +1,7 @@
 // Tests of film-weather.mjs's command line and the C# it sends.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parse, holdWeather, bringStorm, film, ffmpegArgs, summary } from './lib/film-weather.mjs';
+import { parse, holdWeather, bringStorm, film, ffmpegArgs, summary } from '../lib/film-weather.mjs';
 
 test('the defaults film the raft in a gale for 12 s at 30 frames a second', () => {
   const o = parse(['a.mp4']);

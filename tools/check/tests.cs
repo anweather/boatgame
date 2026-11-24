@@ -1,4 +1,4 @@
-// Runs EditMode tests through `unity command script eval` (the Pipeline test runner stalls here): the classes named in Only (every class with a [Test] method in the Editor's own assembly, Assets/Boat/Editor/Tests, found by reflection, when List asks for them), a line a test, then a count a class; tests marked [Category("Long")] only when Long is yes. tools/tests.mjs fills in the three words and says which classes.
+// Runs EditMode tests through `unity command script eval` (the Pipeline test runner stalls here): the classes named in Only (every class with a [Test] method in the Editor's own assembly, Assets/Boat/Editor/Tests, found by reflection, when List asks for them), a line a test, then a count a class; tests marked [Category("Long")] only when Long is yes. tools/check/tests.mjs fills in the three words and says which classes.
 string only = "@@ONLY@@", longToo = "@@LONG@@", list = "@@LIST@@";
 var r = new System.Text.StringBuilder();
 var counts = new System.Text.StringBuilder();

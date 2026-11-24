@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 // The world's own switches (B254), checked in play: Play mode in the open Editor, begun at the village. The player is stood by the village's gong, looks at it (the ring shows on it) and closes a hand four times: the day moves on to dawn, noon, dusk and night in turn. Then at the shrine on the hill: a hand closed on the storm shrine's bowl calls the seed's next storm, and the world's clock is moved on 5 and then on to 9 and 10.5 minutes (the wind, how much of a storm is overhead and how far off the nearest is, read at each, looking out to sea: the home waters have none until the offering opens them); then a hand on the calm stone sends it on, and a minute later the wind is read again. Last, the menu's Debug page's time and storm rows are taken and read the same way (they call the same deeds). With --film <folder>: a still at each step, from one's own eyes.
 import path from 'node:path';
-import * as editor from './lib/editor.mjs';
-import { take } from './lib/lock.mjs';
+import * as editor from '../../lib/editor.mjs';
+import { take } from '../../lib/lock.mjs';
 
-const usage = `node tools/switches.mjs [--film <folder>]
+const usage = `node tools/measure/land/switches.mjs [--film <folder>]
     a line for each step and check, then "switches: as meant" or "switches: NOT as meant"`;
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }

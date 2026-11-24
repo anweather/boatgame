@@ -3,10 +3,10 @@
 import { mkdirSync, rmSync, readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
-import * as editor from './lib/editor.mjs';
-import { take } from './lib/lock.mjs';
+import * as editor from '../../lib/editor.mjs';
+import { take } from '../../lib/lock.mjs';
 
-const usage = `node tools/sand.mjs [--film <folder>] [--verbose]
+const usage = `node tools/measure/land/sand.mjs [--film <folder>] [--verbose]
     scoop, walk through, go and come back, the sea over it; then "sand: as meant" or "sand: NOT as meant"`;
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }

@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-// Packs the Windows build (node tools/build.mjs first) into a zip and publishes it as a GitHub release of this commit: the version is WindowsBuild.Version, the stage (alpha, beta, or nothing) the argument. Everything must be committed and pushed. Releases are made on the PC.
+// Packs the Windows build (node tools/make/build.mjs first) into a zip and publishes it as a GitHub release of this commit: the version is WindowsBuild.Version, the stage (alpha, beta, or nothing) the argument. Everything must be committed and pushed. Releases are made on the PC.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { here, root } from './lib/machine.mjs';
+import { here, root } from '../lib/machine.mjs';
 
-const usage = 'node tools/release.mjs [alpha]        -> tag v0.0.1-alpha, Boat-0.0.1-alpha-windows.zip';
+const usage = 'node tools/make/release.mjs [alpha]        -> tag v0.0.1-alpha, Boat-0.0.1-alpha-windows.zip';
 const stage = process.argv[2] ?? '';
 if (stage === '--help' || stage === '-h') { console.log(usage); process.exit(0); }
 const stop = (why) => { console.log(why); process.exit(1); };
@@ -19,7 +19,7 @@ if (git('status', '--porcelain')) stop('uncommitted changes: commit and push fir
 let upstream = '';
 try { upstream = git('rev-parse', '@{u}'); } catch { }
 if (git('rev-parse', 'HEAD') !== upstream) stop('this commit is not pushed');
-if (!existsSync(here.game)) stop('no build: node tools/build.mjs first');
+if (!existsSync(here.game)) stop('no build: node tools/make/build.mjs first');
 const zip = path.join(root, 'unity', 'Builds', `Boat-${name}-windows.zip`);
 rmSync(zip, { force: true });
 execFileSync(here.python, ['-c', `import os, sys, zipfile

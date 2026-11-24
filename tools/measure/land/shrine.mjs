@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // The hill path walked in play (B81): Play mode in the open Editor, the player set down where the path leaves the village and walked along it by script (looking a few metres ahead along it, the walk key held) to the shrine at the top. Prints how long it took by the game clock, how far the feet went against the straight line, the steepest stretch the feet climbed or came down, how far they strayed from the path, and whether they got there; "shrine: as meant" or "shrine: NOT as meant".
-import * as editor from './lib/editor.mjs';
+import * as editor from '../../lib/editor.mjs';
 
-const usage = `node tools/shrine.mjs [--most <grade, default 0.75>] [--seconds <limit, default 240>] [--verbose]
+const usage = `node tools/measure/land/shrine.mjs [--most <grade, default 0.75>] [--seconds <limit, default 240>] [--verbose]
     walks the home island's hill path from the village to the shrine and prints the numbers`;
 
 const args = process.argv.slice(2);

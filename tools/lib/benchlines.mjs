@@ -1,10 +1,10 @@
-// The frame rate's kept lines (T55): a line a view, the frames a second the view must hold, set by the curator's commit from the median of three runs of the tip's build with no Editor open (tools/bench-lines.txt on the PC, bench-lines.mac.txt on the Mac); a view more than 7% under its line fails, whatever the night before drew.
+// The frame rate's kept lines (T55): a line a view, the frames a second the view must hold, set by the curator's commit from the median of three runs of the tip's build with no Editor open (tools/measure/bench-lines.txt on the PC, bench-lines.mac.txt on the Mac); a view more than 7% under its line fails, whatever the night before drew.
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 export const Share = 0.07;
 
-export const linesFile = (repo, platform = process.platform) => path.join(repo, 'tools', platform === 'darwin' ? 'bench-lines.mac.txt' : 'bench-lines.txt');
+export const linesFile = (repo, platform = process.platform) => path.join(repo, 'tools', 'measure', platform === 'darwin' ? 'bench-lines.mac.txt' : 'bench-lines.txt');
 
 export function readLines(text) {
   const lines = { size: null, views: {} };

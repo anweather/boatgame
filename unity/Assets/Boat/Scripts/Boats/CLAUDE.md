@@ -45,9 +45,9 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   `awash` like the raft but has no sail, so it is never `IsTheRaft` (tools find the raft by `IsTheRaft`, never by
   `design.awash`). A jump (`LayOnSeaAgain`, `Castaway`'s placing: `Boat.Jumped`) and a body held kinematic put no
   load on the beams (they settle again); a snapped beam logs a `BEAM` line.
-- **The canoe's roll, core beside play (B202):** `node tools/canoe-roll.mjs` (Play mode) holds the village canoe,
+- **The canoe's roll, core beside play (B202):** `node tools/measure/boats/canoe-roll.mjs` (Play mode) holds the village canoe,
   seated, its sail down, at each heading to the swell for 40 s, the wind's waves stilled and at level 2.5;
-  `node tools/sailing.mjs roll` prints the core's lines for the same (and the bare dugout's). With the outrigger the
+  `node tools/check/sailing.mjs roll` prints the core's lines for the same (and the bare dugout's). With the outrigger the
   two agree within a degree typical (rms) and a few at worst.
 - `Anchor`: a stone on a 36 m line at the bow, worked by a hand on the line.
   It lies on the bed where the line reaches it, holds best with three depths
@@ -97,7 +97,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   before wind levels 1 and 2 as the scripted run's helm sails it, and turns with
   the tiller held over.
 
-- **Sailing without Unity (T16):** `node tools/sailing.mjs` sails the core's raft (`CoreBoat`) on the
+- **Sailing without Unity (T16):** `node tools/check/sailing.mjs` sails the core's raft (`CoreBoat`) on the
   core's sea: the first crossing as the scripted run steers it (`Probe`'s helm; the sheet by
   `Sail.BestSheet`, which `Helm.BestSheet` now calls), a calm's coasting, the swell's roll and pitch by
   heading and the raft's way in it, each beside the Unity run's (`../../../../../tools/CLAUDE.md`,
@@ -113,7 +113,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   past 18 (its spin further over is taken away), so it never capsizes and a
   player standing on it stays aboard (a raft's deck slides you off past about
   20). Only the host runs it (copies feel no water). Untied it is as before.
-  `node tools/dock.mjs [minutes] [--untied]` forces the storm skip point's
+  `node tools/measure/boats/dock.mjs [minutes] [--untied]` forces the storm skip point's
   storm over the village with the raft tied (or laid untied) at the dock:
   its greatest tilt and roll, the bow's distance from the post, whether it
   capsized or the line let go, and whether the player stayed aboard.
@@ -140,7 +140,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   how its body moves (`Boat.PennantWind`, smoothed over `PennantSmooth`), not
   the sail's apparent wind: so a copy of a boat another machine runs feels
   the same as the boat itself, and every player sees the same pennant
-  (`net.mjs` prints the pennants on both machines, `reports.pennant`); the
+  (`make/net.mjs` prints the pennants on both machines, `reports.pennant`); the
   rocking of the masthead no longer flicks it in a calm. A boat more than
   250 m from this machine's view feels the weather where it is, looked up
   once a second (`Boat.WindAt`, `PennantOwnWindPast`, B275): the sea's own
@@ -156,17 +156,17 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   middle, 1 the fore, 2 the aft; the fore's sheet to starboard, the aft's to port, each 1.6 m aft of its mast) and its own
   drawn cloth, yard and sheet line (`Boat.OtherRigs`, `FollowRigs`; only the pennant follows the middle one's). The mast's
   strain is the most any one sail pushes. Shared per mast (`NetBoat.rig`, `rig2`, `rig3`; `TrimRpc` names the mast); the
-  autopilot, the peg and the debug helm trim every sail. B256, `polar.mjs Ship --wind 2 --masts n` (fresh wind, knots
+  autopilot, the peg and the debug helm trim every sail. B256, `measure/boats/polar.mjs Ship --wind 2 --masts n` (fresh wind, knots
   from 40 to 180 degrees off it): one sail 2.8 to 5.7; two (the middle and the fore) 5.4 to 7.4, and it pulls off its
   course upwind (the fore sail pushes the bow away); all three 6.6 to 10.4 (before B256 8.1 to 9.3). In the scene stowed (`OwnRafts.ship`, made by the
   builder, shared as any boat by `NetBoat`); the menu's Debug page lays it off the dock's head on water 2.5 m deep
   over its keel and boards you (`OwnRafts.ShipForMe`, `LayShip`, `OwnRaftPlan.ShipOff`, host or alone). The dock's bell
   would bring it to the berth first (`OwnRafts.Brings`) once `OwnRafts.ShipUnlocked` is set, which it is not: the berth
   is made for a raft and too small for it. Saved (B257, save version 17: `OwnRafts.SaveShip`, `LoadShip`;
-  `landing.mjs ship`). `polar.mjs Ship`: in a fresh wind (level 2) 7 to 9.3 knots
+  `measure/land/landing.mjs ship`). `measure/boats/polar.mjs Ship`: in a fresh wind (level 2) 7 to 9.3 knots
   (9.3 across the wind, 8.1 to 8.3 running; the raft 4 to 4.7, the canoe 1.8 to 4); in a strong wind (level 3) 12 to
   17 knots (17 across and broad off it, 14 running; measured before the deck). The forest island's 6 km: about 22
-  minutes across a fresh wind and 25 running, about 12 across a strong one and 14 running. `net.mjs <folder> 120 local ship` (`Net/NetShipTest`): both players aboard, the host sailing it
+  minutes across a fresh wind and 25 running, about 12 across a strong one and 14 running. `make/net.mjs <folder> 120 local ship` (`Net/NetShipTest`): both players aboard, the host sailing it
   100 degrees off the wind.
 - **The ship's plan (B260, D21):** `ShipPlan` (plain, in the core) is the pirate-ship hull `BoatDesign.Ship` takes its
   hull, weight and masts from (`ShipPlan.Lined`): 28 m by 7 m, 4.6 m from gunwale to bottom with a 0.5 m keel and a flat
@@ -179,8 +179,8 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   (headroom, every place reached by a walker 0.9 m wide, stairs, the sight from the wheel, the oar ports over the
   water, floating level, coming back from 40 degrees; its speeds against B247's ship, long). A body heavier than
   B247's ship is damped as that ship is, not by its weight (`BoatDesign.LinearDamping`: PhysX's 0.01 a second on
-  143 t was a 4 kN brake), and its wave-making drag is capped at B247's force (`planingDrag`). `sailing.mjs ship`
-  sails both in the core; `python tools/ship-plan.py` draws the plan (`docs/backlog/pictures/B260/ship-plan.png`).
+  143 t was a 4 kN brake), and its wave-making drag is capped at B247's force (`planingDrag`). `check/sailing.mjs ship`
+  sails both in the core; `python tools/measure/boats/ship-plan.py` draws the plan (`docs/backlog/pictures/B260/ship-plan.png`).
 - **The ship keeps her line by her shape (B269):** each of a many-masted boat's sails pushes only along her line
   (`Sail.drivesAlong`, B259), so what holds her heading with the helm centred is her underwater shape. `HullWater`'s
   faces give the water's push as the square of its slant (falloff 2), so a few degrees of slide or turn meet almost
@@ -197,7 +197,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   (`ShipPlan.RudderArea`): hard over at 6 knots she comes round in 115 m. `QuickRun.ShipBalanced` finds the wheel by a
   plain search (the steered average, then the secant on the drift); `ShipSailed(..., held: true)` measures her speeds
   so; `ShipTurns`; `ShipInSwell`. The rudder's grip and her lateral plane's, from their own sums:
-  `ShipSailsTests.Grip`. `node tools/sailing.mjs course` and `ship`; the kept tables in `docs/backlog/pictures/B269/`
+  `ShipSailsTests.Grip`. `node tools/check/sailing.mjs course` and `ship`; the kept tables in `docs/backlog/pictures/B269/`
   and `B270/`.
 - **The ship's oars (B273):** a design with `oarBlades` (the ship's: one at each of her 24 ports, `ShipPlan.OarBlades`,
   an oar's outboard 3.8 m from its port, its blade's middle 0.25 m under still water) is rowed by its blades, not by
@@ -206,7 +206,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   drag times their sweep is that power), each blade's drag a plate's (1.2, 0.2 m2, as much of it as is under the sea)
   at its own place, so one side backing turns her. Every hand rowing is a player at a rowing place working every oar
   (`Oars.pullers`); the helm's steer no longer rows a bladed boat unless she is rowed. `Oars.Catches` and `Dips` count
-  the blades in the water at mid-stroke. Every boat without blades is as it was. `node tools/sailing.mjs oars`
+  the blades in the water at mid-stroke. Every boat without blades is as it was. `node tools/check/sailing.mjs oars`
   (`QuickRun.ShipRowedInACalm`, `ShipTurnedByOars`, `ShipStoppedByOars`, `ShipRowedIntoTheWind`, `ShipRowedUnderSail`,
   `ShipRowedInASwell`); `core/Tests/ShipOarsTests.cs`; the kept table in `docs/backlog/pictures/B273/`.
 - **The ship's mooring (B282):** the Debug page's ship (`OwnRafts.LayShip`) is laid at a mooring off the dock's head:
@@ -217,7 +217,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   her rope and half her length off the pile, bow to it. A save names the pile as `OwnRafts.TiedToHerMooring` (-2), so
   no post's number moves; loaded tied with no one aboard she rests where she was saved (`Boat.Settle`) until boarded or cast off, as a raft at the berth does. One reaches her from the dock by swimming out from its head and climbing her side.
   Before, laid off the dock's head and tied to its post with the 6 m painter, she lay aground (her keel in 1.1 to
-  3.3 m of water). `node tools/landing.mjs ship --times 10 --aboard`: the water under her keel along her when laid,
+  3.3 m of water). `node tools/measure/land/landing.mjs ship --times 10 --aboard`: the water under her keel along her when laid,
   after each of ten loads (each within 0.5 m of where she was saved) and a minute later (0.5 m at least), then the
   swim out and the climb aboard. `OwnRaftTests.TheShipIsMooredWhereEverySwingOfHerRopeIsDeepEnoughUnderHerKeel`.
 - **The ship drawn and walked (B261):** `ShipLook` (on the ship, laid by `OwnRaftsPart`) draws her from her parts
@@ -232,22 +232,22 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   stands across it from the knees to the head (`ShipParts.Walls`, `ShipPlan.Masts`); a step against one slides along
   it. Another player's body on her is not held to one deck (`NetSailor`). `ShipWalkTests` walk from the rowers' place
   up the hatch, aft to the wheel, forward to the fore deck and into the cabin; `ShipMeshTests`. The game's own pictures
-  of her: `tools/ship-views.txt` (the place `ship:<x>,<y>,<z>`, in her frame, lays her at her mooring and holds her
+  of her: `tools/views/near/ship-views.txt` (the place `ship:<x>,<y>,<z>`, in her frame, lays her at her mooring and holds her
   resting). Not yet: the rope ladders climbed to the crow's nest.
 - **No sea inside the ship (B301):** `ShipLook` hands the sea her hull's shape (`ShipMesh.HullHalves`: her half-width
   by length and height, a 128 by 64 table, 3 cm inside her planking) and where she lies each frame
   (`Sea/SeaKeptOut`, the sea's own globals); `Sea.shader` discards its surface, foam and wake inside her
-  (`InsideAHull`), at any heel, seen from inside or out. `tools/ship-dry.mjs` and the `dry` guard; the views' `nosea=1`
+  (`InsideAHull`), at any heel, seen from inside or out. `tools/measure/boats/ship-dry.mjs` and the `dry` guard; the views' `nosea=1`
   (the same held moment with the sea hidden) and `ship:<x>,<y>,<z>,<heel>` (she rests at that heel, `Boat.RestHeel`).
   Water she takes in is the bilge's (`Bilge`): 5 m3 lies about 0.05 m deep in her bottom, under the lower deck's floor.
-- **The ship in heavy weather (B277, measured only):** `node tools/sailing.mjs weather` (`QuickRun.ShipRides`,
+- **The ship in heavy weather (B277, measured only):** `node tools/check/sailing.mjs weather` (`QuickRun.ShipRides`,
   `ShipSailsInto`, `ShipUnderEachSet`, `ShipRollsInStillWater`, `ShipFeels`, `RaftFeels`); the tables and the user's
   page in `docs/backlog/pictures/B277/`.
 - **The ship's speed has a limit (B278):** `BoatDesign.speedWall` (the ship's 0.2, `ShipPlan.SpeedWall`; 0 on every
   other boat) adds to `HullWater`'s wave-making drag, past the planing cap, that share of her weight times the Froude
   number over 0.4 to the 24th power (`HullWater.WallSteepness`): nothing at her cruising speeds, a wall at her hull
   speed. Her waterline is the plan's (`BoatDesign.waterline`, `ShipPlan.WaterlineOf`, 25.7 m: hull speed 12.3
-  knots; every other boat's `WaterlineLength` is its length's as before). `node tools/sailing.mjs limit`;
+  knots; every other boat's `WaterlineLength` is its length's as before). `node tools/check/sailing.mjs limit`;
   `core/Tests/ShipSpeedTests.cs`; the tables in `docs/backlog/pictures/B278/`.
 - **The ship's four numbers and the ports' setting (B280, the user's B279 answers; each to be tuned later):** in
   `ShipPlan`: `BallastLower` (0 m: how far her weight's centre is lowered; her roll as it is), `SailLean` (0.55, B281:
@@ -259,13 +259,13 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   and open after 6 s with every sill 0.1 m clear: `BoatStep.PortsNear`, `PortsClear`, `PortsOpenAfter`; off, they
   stay as `BoatStep.PortsShut` is left). With the lids shut no water comes in and the oars cannot be worked.
   `QuickRun.AsToday` sets the ship as B278 left her (no lean, no port water, the lids never shutting):
-  `node tools/sailing.mjs weather today` is B278's table to the line. `node tools/sailing.mjs lean`.
+  `node tools/check/sailing.mjs weather today` is B278's table to the line. `node tools/check/sailing.mjs lean`.
 - **Rowed in a fresh sea, warned by a strong wind (B281):** the oar ports sit 1.4 m over the lower deck's floor
   (`ShipPlan.PortRise`, 0.8 before; their sills 1.36 m over still water, 0.75 before; the lower deck and its 2.0 m of
   headroom as they were; the blades shorter in reach with the steeper oars), so rowed in the fresh sea the lids stay
   open and the oars work the whole minute; in a gale they shut. `SailLean` 0.55: across a fresh wind under all sail
   she leans about 7 degrees, across a strong one 15 with her rail 0.24 m over the sea at the least and never under,
-  and only a gale puts it under, 20 s after she first rolls past 20 to leeward. `node tools/sailing.mjs warns`
+  and only a gale puts it under, 20 s after she first rolls past 20 to leeward. `node tools/check/sailing.mjs warns`
   (`QuickRun.ShipWarns`: sails set over 30 s after lying 30).
 - **Her speeds are judged against the plan (B283):** `ShipPlan.PlannedKnots` (9.4, 8.8, 7.6 across, broad and running
   in a fresh wind, B260's) within `ShipPlan.PlannedWithin` (a twentieth), measured by `QuickRun.ShipAtThePlansSpeed`:
@@ -293,7 +293,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   (walls, bulkheads and rails as segments with a bottom and a top) and `Openings` (doors, the hatch, windows,
   portholes, oar ports). About 2,800 parts and 48,500 triangles (`TrianglesAll`, estimated a shape at a time:
   a box 12, a round 28, a turned post 44, a ring 128; the budget 60,000). Its rules: `core/Tests/ShipPartsTests.cs`;
-  `python tools/ship-plan.py parts` draws her from the parts (`docs/backlog/pictures/B268/ship-parts.png`).
+  `python tools/measure/boats/ship-plan.py parts` draws her from the parts (`docs/backlog/pictures/B268/ship-parts.png`).
 - **A raft of one's own (B182):** `OwnRafts` (the scene's "Own rafts", made by the builder) holds three spare
   rafts ("Own raft 1" to "3", `Boat.ownRaft`, stowed at the start). The debug panel's "a raft of my own"
   (`OwnRafts.Ask`) gives the player who presses it the one that is theirs (`OwnRaftBook`, by their sign-in id
@@ -302,7 +302,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   away from them, and puts them aboard; on a joiner the ask goes to the host (`NetSailor.AskOwnRaft`), who lays
   it and has the joiner board. A spare is a raft as any other (floated by the host, sailed by whoever is
   aboard); `Boat.IsTheRaft` (an awash design that is not a spare) is how the game, the tools and the tests find
-  *the* raft. `OwnRaftTests` (core); `net.mjs <folder> 1000 local own` (`../Net/CLAUDE.md`).
+  *the* raft. `OwnRaftTests` (core); `make/net.mjs <folder> 1000 local own` (`../Net/CLAUDE.md`).
 - **The berth and the bell at the village dock (B255, replacing B215's two moored rafts and the debug panel's
   "a raft of my own"):** a bell hangs on a post at the dock head's end (`DockBell`, built by `Village.Bell` from the
   kit's parts). Struck with an empty hand (look at it, close a hand: the ring shows on it) while the berth beside the
@@ -314,13 +314,13 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   becomes theirs (`OwnRafts.Update`, "OWN RAFT n cast off from the berth"), and the berth is free for another. The
   scene has five spares (`OwnRaftsPart.OwnRaftsInScene`); what the berth brings is a list (`OwnRafts.Brings`:
   the raft now). Every laid spare is saved, owned or not (an unowned one with owner ""). `OwnRafts.Ask` still gives
-  a player their own (the `own` and `dock` tests). `tools/bell.mjs [--film <folder>]`.
+  a player their own (the `own` and `dock` tests). `tools/measure/boats/bell.mjs [--film <folder>]`.
   **Resting (B197's rule kept):** a moored raft rests
   (`Boat.Settle`): its hull off, its body kinematic, set each physics step on the sea's height there and laid to its
   slope (`Boat.Ride`, five heights a step), the sail not shaped; it stirs (`Boat.Stir`) when someone is aboard,
   something lies on it, it is untied, shoved, or struck by a moving body, and an own raft rests again after 15 s
-  tied, empty and still. Only the host rests a boat (a copy is moved by the host). An own raft tied to a post is saved tied, and loads tied to the same post on the same line (B226, save version 16; `landing.mjs tied`). `landing.mjs moored`;
-  `net.mjs <folder> 1000 local moored` (`../Net/CLAUDE.md`).
+  tied, empty and still. Only the host rests a boat (a copy is moved by the host). An own raft tied to a post is saved tied, and loads tied to the same post on the same line (B226, save version 16; `measure/land/landing.mjs tied`). `measure/land/landing.mjs moored`;
+  `make/net.mjs <folder> 1000 local moored` (`../Net/CLAUDE.md`).
 - **Spares and stowing:** `Boat.Spare`, `HasSpare` (the raft starts with no
   spare spar, `../Land/CLAUDE.md`); `Boat.Stow` keeps the raft hidden until built.
 - **Laid on the sea at the start (B134):** at its first physics step a lone boat
@@ -336,7 +336,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   nothing at `Oars.PoleSpeed` (1.2 m/s), never less than rowing; so rowing astern shoves a raft off the sand in a few
   seconds. A player on foot (wading or ashore, hands empty) who walks into a hull leans on it and shoves it
   (`Sailor.ShoveBoat`: `Sailor.ShovePush`, 700 N, the way they walk, while within 0.3 m; `Boat.Shove`, taken each
-  physics step), a joiner's shove sent to the host (`NetSailor`'s `shoving`). `node tools/aground.mjs` runs the raft
+  physics step), a joiner's shove sent to the host (`NetSailor`'s `shoving`). `node tools/measure/boats/aground.mjs` runs the raft
   in at the home beach, the wreck beach and the home reef (or lays it high, `--high`), rows astern, then shoves.
 - **Netcode** holds a body kinematic until spawned: anything measured from a
   boat's body at startup must allow for it (`Boat.SetUpBody`).
@@ -358,7 +358,7 @@ edges and the far parts still read as a sail; its shadow is the whole sail.
   with `Sailor.Mine` aboard; every other camera (the Scene view, reflection
   probes, a tool's own camera) and every other player's machine see the sail
   whole. `SailSeeThrough.On = false` turns it off (the tools' "before").
-- Check: `node tools/sail.mjs [folder]` (Play mode, about a minute): the raft
+- Check: `node tools/measure/boats/sail.mjs [folder]` (Play mode, about a minute): the raft
   turned so its sail stands between the eye and the home island; how much of
   the way ahead shows through the sail, the middle's contrast whole, seen
   through and with no sail, and the pixels the see-through changes from 10 m
@@ -392,7 +392,7 @@ compass heading it had then (`Boat.Peg`, `PegHeading`): each physics step `Boat.
 `Helm.BestSheet`. It lets go (a wooden knock, and `PegLetGo` says why) when the peg is taken again, when a hand takes
 the tiller, or when land is within 100 m (`PegPlan.LandNear`, sixteen bearings at 25, 50, 75 and 100 m, once a second):
 it never steers onto a shore. Only the host steers; a joiner's taking goes to the host (`NetBoat.AskPeg`) and the
-lashing is shared (`NetBoat`'s `pegged`). `PegTests` (core); `node tools/peg.mjs [--minutes 5] [--film <folder>]`: the
+lashing is shared (`NetBoat`'s `pegged`). `PegTests` (core); `node tools/measure/boats/peg.mjs [--minutes 5] [--film <folder>]`: the
 raft in the open sea in a fresh wind, the peg taken, the player walking the deck while the heading is read every 2 s,
 then the tiller taken, the peg worked twice, and the raft laid 60 m off the dock head (it lets go).
 
@@ -409,18 +409,18 @@ bar the other way (`Boat.BuildRudder`, `RudderBlade`, `RudderEdge`,
 
 ## Checks
 
-- `node tools/polar.mjs [Raft Canoe Longship] [--wind 0-4] [--sail 0.5] [--pair 2 | --outrigger] [--flat] [--seconds 60] [--woven]`
+- `node tools/measure/boats/polar.mjs [Raft Canoe Longship] [--wind 0-4] [--sail 0.5] [--pair 2 | --outrigger] [--flat] [--seconds 60] [--woven]`
   (the sailing measurer, `PolarProbe`): sails each boat on autopilot at fixed
   angles off the wind and prints its boat speed table: speed, tilt, sideways
   drift, speed made good upwind and the most water shipped (its crew bails).
   `--wind` takes the wind by hand (until B22 the weather set it back at once,
   and every run sailed the weather's wind). The cheap check that a physics
   change didn't break the boats.
-- `node tools/fast.mjs [wind 0-6, default 2] [degrees off the wind, default 0: into the waves] [seconds, default 60]`:
+- `node tools/measure/boats/fast.mjs [wind 0-6, default 2] [degrees off the wind, default 0: into the waves] [seconds, default 60]`:
   the motor canoe at full throttle on autopilot in open water, 4 km from land:
   each ten seconds its speed, how long it has been clear of the water, its
   longest flight, its hardest landing and the water in it.
-- `node tools/rudder.mjs [folder] [wind 0-6] [look down]` (about six minutes,
+- `node tools/measure/boats/rudder.mjs [folder] [wind 0-6] [look down]` (about six minutes,
   Play mode): the scene's raft made each of the raft, the canoe and the
   longship, rowed ahead with the tiller hard to port, amidships and hard to
   starboard for 10 s each: the blade's angle as drawn, the bar's side, the yaw
@@ -429,6 +429,6 @@ bar the other way (`Boat.BuildRudder`, `RudderBlade`, `RudderEdge`,
   hull: the colliders are convex, and the eyes are inside one), and how many
   of 49 points on the blade above the sea are seen. With a folder, a picture
   of each.
-- Does a boat float on the drawn water: `tools/float.cs` (`sea-and-waves.md`).
+- Does a boat float on the drawn water: `tools/measure/sea/float.cs` (`sea-and-waves.md`).
 - The boats' sounds (the sail flapping, the rope that raises the sail, the
   oars, the anchor): `../Sound/CLAUDE.md`.

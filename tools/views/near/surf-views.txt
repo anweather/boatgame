@@ -1,4 +1,4 @@
-# name  clock(s)  hour  x  y  z  yaw  pitch  strength  wind toward (x z)      The surf (B06, tools/surf.mjs shots). The wind blows onshore at each.
+# name  clock(s)  hour  x  y  z  yaw  pitch  strength  wind toward (x z)      The surf (B06, tools/measure/sea/surf.mjs shots). The wind blows onshore at each.
 # The starting island's beach where the raft is built (532, 857; the sea is to the south-west), at 1 m and 3 m waves.
 beach-1m        2400  10.5   537.5  2.6  865.2  215   -8   2.1   0.57  0.82
 low-1m          2400  10.5   520.6  1.4  840.9  355   -4   2.1   0.57  0.82

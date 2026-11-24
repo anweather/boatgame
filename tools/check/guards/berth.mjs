@@ -1,5 +1,5 @@
-// Guard (B282, wrapping tools/landing.mjs ship): the ship at her mooring off the dock's head has water under her keel all along her when laid, as a save loads her and a minute after; the number is the least water under her keel seen, against 0.5 m.
-import { wrapped } from '../lib/guard.mjs';
+// Guard (B282, wrapping tools/measure/land/landing.mjs ship): the ship at her mooring off the dock's head has water under her keel all along her when laid, as a save loads her and a minute after; the number is the least water under her keel seen, against 0.5 m.
+import { wrapped } from '../../lib/guard.mjs';
 
 export const UnderKeel = 0.5;
 
@@ -12,4 +12,4 @@ export function leastUnderKeel(out) {
   return { value: Number(least.toFixed(2)), min: UnderKeel, pass: least >= UnderKeel, ignoreExit: true, lines: lines.map((l) => l.trim()) };
 }
 
-export default wrapped({ name: 'berth', task: 'B282', what: 'the ship at her mooring has water under her keel all along her, laid, loaded and a minute on', unit: 'm under her keel at the least', order: 63, tool: 'landing.mjs', args: ['ship'], measure: leastUnderKeel });
+export default wrapped({ name: 'berth', task: 'B282', what: 'the ship at her mooring has water under her keel all along her, laid, loaded and a minute on', unit: 'm under her keel at the least', order: 63, tool: 'measure/land/landing.mjs', args: ['ship'], measure: leastUnderKeel });

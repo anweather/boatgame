@@ -1,4 +1,4 @@
-// The module map (R01, D22; tools/modules.txt): which module each file under unity/Assets/Boat/ is in and which others it may use, the references between modules found in the C# (a type defined in one file named in another) and the shaders (an include, a shader global read against the C# that writes it, a shader loaded by name), and the reaches the map does not allow, held against tools/modules-known.txt so their count may only fall.
+// The module map (R01, D22; tools/work/modules.txt): which module each file under unity/Assets/Boat/ is in and which others it may use, the references between modules found in the C# (a type defined in one file named in another) and the shaders (an include, a shader global read against the C# that writes it, a shader loaded by name), and the reaches the map does not allow, held against tools/work/modules-known.txt so their count may only fall.
 import { blanked } from './csharp.mjs';
 import { writes } from './globals.mjs';
 
@@ -12,16 +12,16 @@ export function readMap(text) {
     const words = l.split(/\s+/);
     if (words[0] === 'module') {
       const [, name, ...rest] = words;
-      if (uses.has(name)) throw new Error(`tools/modules.txt: module ${name} named twice`);
+      if (uses.has(name)) throw new Error(`tools/work/modules.txt: module ${name} named twice`);
       uses.set(name, new Set(rest.filter((w) => w !== 'uses')));
       order.push(name);
       continue;
     }
-    if (words.length !== 2) throw new Error(`tools/modules.txt: a row is a path and a module: ${l}`);
+    if (words.length !== 2) throw new Error(`tools/work/modules.txt: a row is a path and a module: ${l}`);
     rows.push({ at: words[0], module: words[1] });
   }
-  for (const r of rows) if (!uses.has(r.module)) throw new Error(`tools/modules.txt: no such module ${r.module} (${r.at})`);
-  for (const [m, set] of uses) for (const u of set) if (u !== '*' && !uses.has(u)) throw new Error(`tools/modules.txt: ${m} uses no such module ${u}`);
+  for (const r of rows) if (!uses.has(r.module)) throw new Error(`tools/work/modules.txt: no such module ${r.module} (${r.at})`);
+  for (const [m, set] of uses) for (const u of set) if (u !== '*' && !uses.has(u)) throw new Error(`tools/work/modules.txt: ${m} uses no such module ${u}`);
   return { rows, uses, order };
 }
 
@@ -211,7 +211,7 @@ export function reachFindings(files, mapText, knownText) {
   let old = 0;
   for (const [k, r] of now) {
     if (known.has(k)) { old++; continue; }
-    errors.push(`${r.path}:${r.lines[0]}: module: ${r.from} reaches ${r.to} (${r.kind} ${r.target}), which tools/modules.txt does not let ${r.from} use (D22); go through a face ${r.from} may use, or ask the curator to change the map`);
+    errors.push(`${r.path}:${r.lines[0]}: module: ${r.from} reaches ${r.to} (${r.kind} ${r.target}), which tools/work/modules.txt does not let ${r.from} use (D22); go through a face ${r.from} may use, or ask the curator to change the map`);
   }
   const gone = [...known].filter((k) => !now.has(k));
   return { errors, old, listed: known.size, gone, unmapped };

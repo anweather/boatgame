@@ -2,31 +2,31 @@
 // The first landing checked in play (B39): a game begun at the start, the raft laid on the first crossing's line short of the village, sailed at the dock in the starting wind until the gust takes its mast. save saves between the mast breaking and landing, goes to the open sea's skip point and loads; own and moored (B184, B215, B255: the berth's rafts) one's own raft saved and loaded, tied (B226) one tied up when saved; ship (B257) the ship saved at sea and at the dock; sign takes pictures of the warning sign coming from astern. Both drive Play mode in the open Editor.
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
-import * as editor from './lib/editor.mjs';
-import { clearEditorSaves } from './lib/machine.mjs';
-import { take } from './lib/lock.mjs';
+import * as editor from '../../lib/editor.mjs';
+import { clearEditorSaves } from '../../lib/machine.mjs';
+import { take } from '../../lib/lock.mjs';
 
-const usage = `node tools/landing.mjs save [--from 150]
+const usage = `node tools/measure/land/landing.mjs save [--from 150]
     the raft laid so many metres from the dock's head on the first crossing's line and sailed at it until the gust
     breaks its mast; saved; jumped to the open sea (the mast whole, no starting wind); the save loaded: whether the
     mast is broken, the gust due again, the starting wind blowing (the save folder is put back after)
-node tools/landing.mjs own
+node tools/measure/land/landing.mjs own
     aboard one's own raft (B184): the debug panel's "a raft of my own" asked off the village, sailed 20 s, saved; the
     raft laid 100 m away and the player put ashore; the save loaded: whether the player is aboard their own raft,
     where, and how far it is from where it was saved (the save folder is put back after)
-node tools/landing.mjs moored [<folder>]
+node tools/measure/land/landing.mjs moored [<folder>]
     the berth at the village dock (B215, B255): the bell struck brings a raft, where it lies, tied to which post,
     resting; a picture of the dock (with a folder); the player put on the dock boards it, casts it off and rows it
     astern 20 s: whose it is now; it is taken 35 m out, the bell struck again brings a second to the berth; saved; both rafts laid 100 m away
     and the player put ashore; the save loaded: aboard the first, how far each is from where it was saved, and the
     second at the berth (the save folder is put back after)
-node tools/landing.mjs tied
+node tools/measure/land/landing.mjs tied
     a raft tied up when saved loads tied (B226): the bell struck, the player boards the raft at the berth, casts it off (it is theirs),
     makes it fast again to its post and steps ashore; saved; the raft laid 100 m away, untied; the save loaded: tied to
     which post, where against where it was saved; then for a minute, as often as the Editor answers (about every 0.4 s on the PC), whether it is still tied and how
     far its bow's cleat is from the post against the rope's length, "over the minute: ..." (T51; --cut casts it off
     after the load, to see the reach fail; the save folder is put back after)
-node tools/landing.mjs ship [--times <n>] [--aboard]
+node tools/measure/land/landing.mjs ship [--times <n>] [--aboard]
     the ship saved and loaded (B257): laid 400 m off the village with the player aboard, its sails set 1, 0.5 and 0
     (middle, fore, aft), saved; stowed and the player put ashore; loaded: laid, where against where it was saved, its
     sails, the player aboard. Then laid off the dock's head and made fast to the nearest post, the player ashore,
@@ -35,7 +35,7 @@ node tools/landing.mjs ship [--times <n>] [--aboard]
     deep water off the dock's head) and tied to it, and the water under her keel along her is read when laid, after
     each load and a minute later (0.5 m at least); --times loads her that many times (each within 0.5 m of where she
     was saved); --aboard then swims from the dock's head to her side and climbs aboard
-node tools/landing.mjs sign <folder> [--from 135] [--every 1]
+node tools/measure/land/landing.mjs sign <folder> [--from 135] [--every 1]
     the same sail at the dock, the view looking astern from the raft: a picture every so many seconds of game time
     from the warning sign's start until the gust has passed (the folder gets them, and sheet.png if python is there)`;
 

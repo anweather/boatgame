@@ -1,18 +1,18 @@
 #!/usr/bin/env node
-// Which layers a branch touches (T56, D20): the files changed since a base (the merge base with origin/u1-sailing-test by default) sorted into near, middle, far, sky and shared by tools/layers.txt, and the checks each layer needs; --all lists every file under unity/Assets/Boat/Scripts and Shaders with its layer; --commits <range> a line a commit. A file under unity/Assets/Boat/ in no row fails it (exit 1).
+// Which layers a branch touches (T56, D20): the files changed since a base (the merge base with origin/u1-sailing-test by default) sorted into near, middle, far, sky and shared by tools/work/layers.txt, and the checks each layer needs; --all lists every file under unity/Assets/Boat/Scripts and Shaders with its layer; --commits <range> a line a commit. A file under unity/Assets/Boat/ in no row fails it (exit 1).
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readRows, sorted, checksFor, layerOf, Layers } from './lib/layers.mjs';
+import { readRows, sorted, checksFor, layerOf, Layers } from './rules/layers.mjs';
 
-const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const usage = `node tools/layers.mjs [base]          the layers the branch's changes touch since base (default: the merge base with origin/u1-sailing-test) and their checks
-node tools/layers.mjs --all            every file under unity/Assets/Boat/Scripts and Shaders with its layer, and the count of those in no row
-node tools/layers.mjs --commits <a..b>  a line a commit: its subject and the layers it touched
-node tools/layers.mjs --tasks <n> [rev]  the same for the last n task commits (not "docs:" or "backlog:") before rev (default origin/u1-sailing-test)`;
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const usage = `node tools/work/layers.mjs [base]          the layers the branch's changes touch since base (default: the merge base with origin/u1-sailing-test) and their checks
+node tools/work/layers.mjs --all            every file under unity/Assets/Boat/Scripts and Shaders with its layer, and the count of those in no row
+node tools/work/layers.mjs --commits <a..b>  a line a commit: its subject and the layers it touched
+node tools/work/layers.mjs --tasks <n> [rev]  the same for the last n task commits (not "docs:" or "backlog:") before rev (default origin/u1-sailing-test)`;
 const git = (...a) => execFileSync('git', ['-C', root, ...a], { encoding: 'utf8', maxBuffer: 1 << 26 }).trim();
-const rows = readRows(readFileSync(path.join(root, 'tools', 'layers.txt'), 'utf8'));
+const rows = readRows(readFileSync(path.join(root, 'tools', 'work', 'layers.txt'), 'utf8'));
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }
 
@@ -46,4 +46,4 @@ for (const l of Layers) if (s.by[l].length) console.log(`${l}: ${s.by[l].length}
 if (s.outside.length) console.log(`outside the drawing (tools, docs, core): ${s.outside.length}`);
 console.log(`layers touched: ${s.touched.join(', ') || 'none'}`);
 for (const c of checksFor(s.touched)) console.log(`  check: ${c}`);
-if (s.unlisted.length) { console.log(`in no row of tools/layers.txt: ${s.unlisted.join(', ')}: give each its layer`); process.exit(1); }
+if (s.unlisted.length) { console.log(`in no row of tools/work/layers.txt: ${s.unlisted.join(', ')}: give each its layer`); process.exit(1); }

@@ -29,7 +29,7 @@ village: D6, `docs/adr/0006-the-village-works-while-you-sail.md`.
   after the island is raised, `ForestStep.TrunksAFrame` and `PalmsStep.PalmsAFrame` a frame (`Islands.Later`, T34; at once out of
   Play mode and in a scripted run); `Islands.Ready` waits for them. The forest's trees are laid into their squares
   on the other thread too (`ForestStand.Lay`, T36), so the frame it lands in only hands them over. Arriving is
-  measured in a build: `node tools/bench.mjs 2560 1440 "" -bench-views arrive-home,arrive-wreck,arrive-forest`
+  measured in a build: `node tools/measure/bench.mjs 2560 1440 "" -bench-views arrive-home,arrive-wreck,arrive-forest`
   (`BenchViews.Arriving`: the view starts 5.2 km off the island, beyond where it is dropped, and comes in at 60 m/s
   to 1.4 km, the worst frame and the hitches over 25 ms in the table; left out of the plain bench).
 - **Raising steps (R05, D22):** `Islands` names no land feature but the materials the scene's builder hands it. Each feature is a `RaisingStep` in its own file
@@ -144,7 +144,7 @@ village: D6, `docs/adr/0006-the-village-works-while-you-sail.md`.
   `Land.shader`'s fallback chain carries it into a build). The ground under the forest is shaded by the trees
   (`ForestStand.Shade`: the palms' shade map, `PalmPlan.Map`, from each trunk's foot and crown). Trunks and logs
   are solid (`ForestStand.Trunks`: a capsule each, up to the crown). `ForestShapeTests` (core). Pictures:
-  `node tools/sky.mjs <folder> tools/forest-trees-views.txt`; bench views `forest-under` and `forest-sea`.
+  `node tools/views/sky.mjs <folder> tools/views/near/forest-trees-views.txt`; bench views `forest-under` and `forest-sea`.
 - **The forest island from far off (B148; GLOSSARY: forest island, cloud cap).** The one island tall enough to be a
   beacon across the crossing (D04), so it is drawn from wherever it stands over the horizon, not only within the 4.2 km
   the other islands are drawn to. `ForestFar.Make(plan, trees)` (plain C#, in the core) makes its far shape on a
@@ -176,8 +176,8 @@ village: D6, `docs/adr/0006-the-village-works-while-you-sail.md`.
   two, damp, days). **Its seabirds** (`Colony`): the forest island (`IslandKind.Tall`) keeps terns, boobies and
   frigatebirds, no hawk; its boobies roost on its weather cliffs (rock over 0.5, `CliffLow` 15 to `CliffHigh` 70 m up)
   in a colony `CliffColony` (3) times the usual (seed 1: 45 at 2937, 45, 5735), and fly home there at dusk as every
-  colony does. `ForestCapTests`, `ForestFarTests` (core). Pictures: `node tools/sky.mjs <folder>
-  tools/forest-far-views.txt` (from the dock, the crossing's middle, 1.4 km off, 20 km off, its weather side and its
+  colony does. `ForestCapTests`, `ForestFarTests` (core). Pictures: `node tools/views/sky.mjs <folder>
+  tools/views/far/forest-far-views.txt` (from the dock, the crossing's middle, 1.4 km off, 20 km off, its weather side and its
   cliffs; by day and dusk, damp and dry air).
 - **The home island and the wreck island from far off (B164).** Drawn as the forest island is, past
   `Reach.LowNear` (2 km) of each one's middle, so they no longer vanish in the scene's fog at 2 km.
@@ -186,7 +186,7 @@ village: D6, `docs/adr/0006-the-village-works-while-you-sail.md`.
   coloured pale sand at the shore, green to dry gold-green inland, grey rock, the palms dark green; only dry land is
   drawn (`DryFrom`, 0.1 m), so a shallow flat does not show as a sand streak. Seed 1: home 5,990 triangles (240 palms),
   the wreck island 726 (10 palms). The palms, the huts and the dock are URP Lit, matched to the air (B167).
-  `IslandFarTests` (core). Pictures: `node tools/sky.mjs <folder> tools/far-islands-views.txt` (from the raft's eye, 2
+  `IslandFarTests` (core). Pictures: `node tools/views/sky.mjs <folder> tools/views/far/far-islands-views.txt` (from the raft's eye, 2
   m up: the crossing's middle and further out, looking home and at the forest island, dry, damp and rain; narrow crops
   at the waterline; either side of the hand-over; a small cay from 1.5 to 6 km; either side of the forest island's).
 - **How far things are drawn (B168; GLOSSARY: far shape, hand-over).** One place for the world's distances, `Reach`
@@ -208,7 +208,7 @@ village: D6, `docs/adr/0006-the-village-works-while-you-sail.md`.
   `Reach.SeenTo`: the nearest of its top going under the curve of the world (`OverHorizon`), the air leaving less than
   1/255 of it (`AirSeenTo`, against `Air.Seen`) and `LowSeenTo` (40 km; the forest island's 60). A shape is dropped
   past 1.2 times how far it is looked for. The near-only fade at 2.25 to 2.5 km (B167) is gone. `FarShapes.Ready`:
-  every wanted shape made (`tools/sky.mjs` waits for it). `ReachTests`, `IslandFarTests` (core).
+  every wanted shape made (`tools/views/sky.mjs` waits for it). `ReachTests`, `IslandFarTests` (core).
 - **The world's radius (B175; one dial).** The world's shape as the drawing sees it is one port, `IWorldShape`
   (plain C#, in the core): how far a point is drawn below where a flat world would put it (`Drop`), the horizon from a
   height (`Horizon`), the map's wrap (`World`), and the value the shaders get (`ForShaders`). `SphereWorld` is a ball
@@ -234,9 +234,9 @@ village: D6, `docs/adr/0006-the-village-works-while-you-sail.md`.
   drawing only. The sky's own air (`Atmosphere`) stays the earth's. A far shape whose line from the eye meets the bent sea
   before it is hidden (`FarIsland.shader`'s `ClipBehindTheSea`, B181: past the sea mesh's edge nothing else hid
   it, and at 600 km the cay from the home hill showed as a box standing on the horizon). Pictures:
-  `node tools/sky.mjs <folder> tools/world-radius-views.txt` (the weather field `world=<km>` or `world=flat`);
+  `node tools/views/sky.mjs <folder> tools/views/far/world-radius-views.txt` (the weather field `world=<km>` or `world=flat`);
   600 km beside 6,371 from the starting island's beach, the raft, the dock and the home hill:
-  `tools/world-600-views.txt`.
+  `tools/views/far/world-600-views.txt`.
   `WorldShapeTests` (core) prints the reach of a 3, 10, 30 and 100 m island from the raft and the home hill in clear,
   damp and foggy air at 6,371, 600 and 38 km and flat.
 - **The ground's colours (B149; GLOSSARY: ground's colours).** `Look/GroundPalette` (plain C#, in the core) gives an
@@ -266,10 +266,10 @@ village: D6, `docs/adr/0006-the-village-works-while-you-sail.md`.
   the waterfall's foot, its pool is B151's). On the home island a few boulders of its own pale rock on its
   headlands (`OnTheHeadlands`: ground 0.5 to 6 m up with sea 30 m off in 7 of 12 ways, at most `MostHeadland` 40,
   never in the village by `Clear`). `MostTall` is 2,600 (seed 1: 1,152 rocks, 306 blocks, 276 columns, 80 outcrops,
-  229 scree, 214 boulders, 47 stones; the home island 173). Pictures: `node tools/sky.mjs <folder>
-  tools/rock-views.txt` (the weather cliffs, the ridge, the cove, the stream, the home island's west headland).
+  229 scree, 214 boulders, 47 stones; the home island 173). Pictures: `node tools/views/sky.mjs <folder>
+  tools/views/near/rock-views.txt` (the weather cliffs, the ridge, the cove, the stream, the home island's west headland).
   `GroundPaletteTests` (core), `RockTests.TheForestIslandHas...`, `RockTests.TheHomeIslandHasAFewRocksOnItsHeadlands`. Pictures:
-  `node tools/sky.mjs <folder> tools/forest-ground-views.txt` (the forest island's cove, floor and cliff's foot
+  `node tools/views/sky.mjs <folder> tools/views/near/forest-ground-views.txt` (the forest island's cove, floor and cliff's foot
   beside the home island's beach, slope and shore). Not built: mist in the valley (B149's item 2), ferns as plants.
 - **The ground's layers (B93; GLOSSARY: ground's layers).** `Look/GroundLayers` (plain C#, in the core) makes each
   island's layer map with its ground on its thread, a texel a point of the ground's grid (RGBA8): r lush (where the
@@ -282,8 +282,8 @@ village: D6, `docs/adr/0006-the-village-works-while-you-sail.md`.
   the palms' crown shade adds lush, noise of 12 m, 5 m and 2 m breaks the patches up, earth where the ground is
   steeper than about 0.6, `n.y` 0.86 to 0.68) and colour (`GroundTurf`: `_Grass`, `_Lush`, `_Dry`, `_Earth`, set
   by the builder); the shell grass (B98) includes the same file. Where the grass, sand and rock
-  begin is as before (`LandLook` unchanged). `GroundLayersTests` (core). Pictures: `node tools/sky.mjs <folder>
-  tools/ground-views.txt` (the home island from 300 m, 1 km and from the west, a slope ashore, a slope from above,
+  begin is as before (`LandLook` unchanged). `GroundLayersTests` (core). Pictures: `node tools/views/sky.mjs <folder>
+  tools/views/near/ground-views.txt` (the home island from 300 m, 1 km and from the west, a slope ashore, a slope from above,
   the hilltop two ways).
 - **The grass in the wind (B98; GLOSSARY: grass in the wind).** All in shaders, nothing per blade on the CPU.
   `Shaders/GrassWind.hlsl` (included by `Land.shader` and `Grass.shader`): how far the blades are laid over at a place
@@ -317,7 +317,7 @@ village: D6, `docs/adr/0006-the-village-works-while-you-sail.md`.
   no grass (`GroundGreen`, `GroundBare`, the layers' bare earth, the reef), and none where `GrassPlan.Clear` says
   (the patch's vertex colour a): the village (1.25 times its round), the way to the dock, the hill path and round the
   shrine, under 0.9 m. Hard shadows only, no shadow of its own. `-no-grass` leaves the shells out (to bench
-  without them). `GrassPlanTests` (core). Pictures: `node tools/sky.mjs <folder> tools/grass-views.txt`.
+  without them). `GrassPlanTests` (core). Pictures: `node tools/views/sky.mjs <folder> tools/views/near/grass-views.txt`.
 - **Wet sand and footprints (B94; GLOSSARY: wet sand, footprints).**
   `Sea/WetSand` (on the sea, `WetSand.compute`) keeps a square of 512 texels
   of 0.3 m round the view (154 m) that remembers how long ago the drawn sea
@@ -350,11 +350,11 @@ village: D6, `docs/adr/0006-the-village-works-while-you-sail.md`.
   multiplied into the ground (`Footprint.shader`: the hollow darker, its rim
   lighter). Each machine lays its own player's prints and sends each to the
   others (`NetSailor.SharePrint`), who lay it on their own ground at the same
-  place; one who joins later does not see those made before. Not saved. `FootprintTests`; `node tools/beach.mjs`
+  place; one who joins later does not see those made before. Not saved. `FootprintTests`; `node tools/measure/land/beach.mjs`
   (Play mode, begun wrecked: the wet sand against the sea's own height up a
   line of the beach, the band drying after a calm, prints kept above the
   waves and taken in the wash; `--pictures <folder>`); two players:
-  `net.mjs <folder> 80 local prints`.
+  `make/net.mjs <folder> 80 local prints`.
 - **Wash lines, the berm, ripple marks and grain (B207; GLOSSARY: wash lines and berm).** In `Land.shader`'s sand,
   in the shading only (the normal tilted, no geometry), from the height over the still sea (`SandShapeAt`, only from
   1.9 m under it to 1.9 m over): ridges along the shore at a spacing that widens up the beach (`14 * sqrt(h + 0.6)`
@@ -363,7 +363,7 @@ village: D6, `docs/adr/0006-the-village-works-while-you-sail.md`.
   soft step just under the weed line; short-crested ripple marks below 0.32 m (`0.009` m of height a ripple, about
   9 cm on a 1 in 10 beach). Each fades out where it would be finer than a pixel. Grain: 4 mm specks of light and
   dark sand, a few white and a few dark grains, gone by about 6 m away (`SandGrain`). Pictures:
-  `node tools/sky.mjs <folder> tools/sand-views.txt` (the home beach and the forest cove, at 11:00 and the low sun
+  `node tools/views/sky.mjs <folder> tools/views/near/sand-views.txt` (the home beach and the forest cove, at 11:00 and the low sun
   of 7:20).
 - `Look/PalmShape` (the palms, built with the island) and `Land/Flax.Shape`
   (a flax stand): made from numbers, drawn with Unity's lit shader with back
@@ -390,7 +390,7 @@ village: D6, `docs/adr/0006-the-village-works-while-you-sail.md`.
   one, 0.65 m in a gale and 1 m in a storm, swinging 0.03, 0.08, 0.3 and 0.45 m either side; the forest's crowns
   take the same ladder. Each
   tree takes its own phase from where it stands and the gust there (`SeaGust.hlsl`, the grass's). Shadows sway
-  with them. `SwayPlanTests` (core). Film: `film-weather.mjs` from `--at -10,7,345 --yaw 148` (the home island's
+  with them. `SwayPlanTests` (core). Film: `views/film-weather.mjs` from `--at -10,7,345 --yaw 148` (the home island's
   hilltop grove) and `--at 2623,1.7,5968 --yaw 116` (the forest's edge from the cove).
 - Where the palms stand and each one's numbers (B97, `Look/PalmGroves`, plain C# in the core; `Islands` calls
   `PalmGroves.Place` on the island's thread). Groves from a 30 m grid (`GroveCell`), each 6 to 15 m across, more
@@ -416,7 +416,7 @@ village: D6, `docs/adr/0006-the-village-works-while-you-sail.md`.
   middle, drooping to their tips, some torn short or torn away in runs. `Frond.png` (`Paint.Frond` =
   `FrondPlan.Painted`) holds the colours: u the face (top half, underside half `Underside` as bright and greyer) and
   the age, v from the midrib to a leaflet's tip (darker by the midrib, a yellower tip). `FrondPlanTests` (core).
-  Pictures: `node tools/sky.mjs <folder> tools/palm-views.txt`. Each island's palms lay a shade map (`PalmPlan.Map`, made with the
+  Pictures: `node tools/views/sky.mjs <folder> tools/views/near/palm-views.txt`. Each island's palms lay a shade map (`PalmPlan.Map`, made with the
   ground on its thread; texels of 0.5 m over the palms, at most 1024 a side; RG8): r darkens the earth round
   each foot (`FootDeep` 0.5 at the trunk, gone by `FootReach` 2.1 m times the palm's size), g keeps the sky's
   light off the ground under each crown (`CrownDeep` 0.28, over the crown's reach, centred where the trunk
@@ -536,7 +536,7 @@ village: D6, `docs/adr/0006-the-village-works-while-you-sail.md`.
   floor of trodden earth 0.1 m up; solid at the wall (0.6 m through, so a long step never passes it) and the posts
   only. Inside, all from the kit: the rafters under the thatch (lashed at the knee), a hearth ring (unlit), three
   sleeping mats, a net and a bundle of flax hung from the rafters. `Village.Indoors(p)`: the wind and the rain are
-  12 dB quieter and dulled inside (`SeaSound.Sheltered`, `Muffle`'s gain and cutoff). `node tools/hut.mjs [--hour h]
+  12 dB quieter and dulled inside (`SeaSound.Sheltered`, `Muffle`'s gain and cutoff). `node tools/measure/land/hut.mjs [--hour h]
   [--film <folder>]` walks in, looks round, sits, lies, walks at the back wall and out;
 - solid to walk on and into; nobody lives there yet;
 - the world's own switches (B254, `WorldSwitch`, built by `Village.Switches` from the kit), each worked with an empty
@@ -548,15 +548,15 @@ village: D6, `docs/adr/0006-the-village-works-while-you-sail.md`.
   great calm stone sends it on (the home waters closed again, the next calm here in a minute). What they do is
   `WorldDeeds`, which the menu's Debug page's time and storm rows call too. The host does it; a crew member's
   stroke goes to the host (`NetWorld.SwitchRpc`, `DeedRpc`) and every machine hears it (`SwitchSoundRpc`; a gong, a
-  knock in the bowl, a click on the stone). `node tools/switches.mjs [--film <folder>]`: the gong struck four times,
+  knock in the bowl, a click on the stone). `node tools/measure/land/switches.mjs [--film <folder>]`: the gong struck four times,
   the storm called and watched for 10.5 min of the world's clock, sent on, and the Debug page's rows;
 - also by `Village`: the shrine at the top of the hill path (`Shrine`, B81; not under the village, its own
   object): a dry-stone platform 3.4 by 2.4 m and 0.55 m high with a standing stone, two carved posts and a
   beam before it, shells, small carved figures and smooth stones at its foot, facing east; solid (the
-  platform, the stone, the posts), drawn to about 700 m. `node tools/shrine.mjs` (Play mode) walks the path
+  platform, the stone, the posts), drawn to about 700 m. `node tools/measure/land/shrine.mjs` (Play mode) walks the path
   by script from the village to it: the time by the game clock, the length against the straight line, the
-  steepest stretch underfoot, how far the feet strayed. Pictures: `node tools/sky.mjs <folder>
-  tools/shrine-views.txt` (the path from below, a bend, the shrine, the view from the top by day, at sunrise
+  steepest stretch underfoot, how far the feet strayed. Pictures: `node tools/views/sky.mjs <folder>
+  tools/views/near/shrine-views.txt` (the path from below, a bend, the shrine, the view from the top by day, at sunrise
   and with towers of cloud and a storm out to sea);
 - also by `Village`: the flax rack by the dock's foot and the loom under the
   shelter (`../Assets/Boat/Scripts/Land/CLAUDE.md`), and the new mast by the dock's landward end

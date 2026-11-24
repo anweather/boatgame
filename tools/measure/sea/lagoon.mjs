@@ -1,15 +1,15 @@
 #!/usr/bin/env node
-// The lagoon's calm (B53), in Play mode in the open Editor, by the home island. With no mode: tools/lagoon.cs (the significant height at a 1 m and a 3 m sea outside at five points across the lagoon, the dock's head, the gap and 200 m outside, and the drawn surface against the floated-on one there). "raft": the raft tied at the dock in a 3 m sea outside for some minutes of game time, its greatest tilt and heave. "shots <folder>": the lagoon from the dock and from the reef at a 3 m sea. "kinds": tools/lagoon-kinds.cs.
+// The lagoon's calm (B53), in Play mode in the open Editor, by the home island. With no mode: tools/measure/sea/lagoon.cs (the significant height at a 1 m and a 3 m sea outside at five points across the lagoon, the dock's head, the gap and 200 m outside, and the drawn surface against the floated-on one there). "raft": the raft tied at the dock in a 3 m sea outside for some minutes of game time, its greatest tilt and heave. "shots <folder>": the lagoon from the dock and from the reef at a 3 m sea. "kinds": tools/measure/sea/lagoon-kinds.cs.
 import { mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import * as editor from './lib/editor.mjs';
-import { take } from './lib/lock.mjs';
+import * as editor from '../../lib/editor.mjs';
+import { take } from '../../lib/lock.mjs';
 
-const usage = `node tools/lagoon.mjs [--stop]                      the lagoon's waves against outside at a 1 m and a 3 m sea, and the drawn against the floated-on there (1 cm)
-node tools/lagoon.mjs raft [minutes, default 10] [--times 4]   the raft tied at the dock in a 3 m sea outside: its greatest tilt and heave
-node tools/lagoon.mjs shots <folder> [seconds, default 12]     the lagoon from the dock and from the reef at a 3 m sea
-node tools/lagoon.mjs kinds                         the share of the open sea's waves inside and outside the reef of an atoll, a cay, a high island and an islet (tools/lagoon-kinds.cs)`;
+const usage = `node tools/measure/sea/lagoon.mjs [--stop]                      the lagoon's waves against outside at a 1 m and a 3 m sea, and the drawn against the floated-on there (1 cm)
+node tools/measure/sea/lagoon.mjs raft [minutes, default 10] [--times 4]   the raft tied at the dock in a 3 m sea outside: its greatest tilt and heave
+node tools/measure/sea/lagoon.mjs shots <folder> [seconds, default 12]     the lagoon from the dock and from the reef at a 3 m sea
+node tools/measure/sea/lagoon.mjs kinds                         the share of the open sea's waves inside and outside the reef of an atoll, a cay, a high island and an islet (tools/measure/sea/lagoon-kinds.cs)`;
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }
 const here = path.dirname(fileURLToPath(import.meta.url));

@@ -2,11 +2,11 @@
 // The crossing to the forest island, sailed in play (B155): Play mode in the open Editor, the village canoe paddled and sailed (B155, D05; --boat raft: the raft under the woven sail) in the weather as it comes, steered by the scripted run's helmsman (Probe) for the forest island's landing from 60 m off the village's dock, and back again from the landing, the whole game hurried; each way, how long it took, how near it came and where it ended. Each leg starts with the mast whole and the woven sail set (T22). With --film <folder>, the cove coming into sight from the crossing's middle (Shift F8), looking at the forest island, 20 s: at the first clear hour of the next two days (by day, no storm or fog, the air clear to --see times the island's distance, by the weather ahead as weather.mjs asks it), the world's clock moved on to it, seen from the bow, past the mast (T22).
 import { mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import * as editor from './lib/editor.mjs';
-import { take } from './lib/lock.mjs';
-import { filmSummary } from './lib/frames.mjs';
+import * as editor from '../../lib/editor.mjs';
+import { take } from '../../lib/lock.mjs';
+import { filmSummary } from '../../lib/frames.mjs';
 
-const usage = `node tools/crossing.mjs [--times 8] [--most 5400] [--film <folder>] [--film-from middle|round] [--only film] [--see 1.5] [--boat canoe|raft]
+const usage = `node tools/measure/boats/crossing.mjs [--times 8] [--most 5400] [--film <folder>] [--film-from middle|round] [--only film] [--see 1.5] [--boat canoe|raft]
     a line each way, then "crossing: as meant" or "crossing: NOT as meant"`;
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }

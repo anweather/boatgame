@@ -1,4 +1,4 @@
-// Sailing's quick run without Unity (T16), held to the Unity run's numbers within 15%: the first crossing (tools/tour-quick.txt: 6 min 04 s, 1.76 m/s, the mast broken about 101 m from the dock's head), the raft before the wind in the swell (swell.mjs, B112: 1.09, 1.09, 1.01, 1.01 m/s), the swell's roll abeam and pitch ahead and astern above the other (H02), and a raft coasting to a stop in a calm (B87). Long: about a minute and a half in all.
+// Sailing's quick run without Unity (T16), held to the Unity run's numbers within 15%: the first crossing (tools/check/tour-quick.txt: 6 min 04 s, 1.76 m/s, the mast broken about 101 m from the dock's head), the raft before the wind in the swell (swell.mjs, B112: 1.09, 1.09, 1.01, 1.01 m/s), the swell's roll abeam and pitch ahead and astern above the other (H02), and a raft coasting to a stop in a calm (B87). Long: about a minute and a half in all.
 using NUnit.Framework;
 
 [Category("Long")]

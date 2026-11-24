@@ -2,10 +2,10 @@
 // A torch, checked in play (B83): Play mode in the open Editor at night. A lit torch taken from the dock's head and carried aboard the raft (its light: the lamp's strength, reach and the light it puts on the deck), stood on the deck, taken again and let go over the side (out within a second), a spare from the rack by the fire lit at the fire, a second spare lit from it, the first in steady rain (its flame shrinking, out within the set time, not back once the rain stops), relit at the fire; saved and loaded (each torch's place and whether it burns). With --pictures <folder>: aboard the raft at night with the torch in hand burning and out, in the rain in hand, one stood in the ground with the village's fire beyond.
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
-import * as editor from './lib/editor.mjs';
-import { clearEditorSaves } from './lib/machine.mjs';
+import * as editor from '../../lib/editor.mjs';
+import { clearEditorSaves } from '../../lib/machine.mjs';
 
-const usage = `node tools/torch.mjs [--pictures <folder>] [--rain-out 12] [--verbose]
+const usage = `node tools/measure/land/torch.mjs [--pictures <folder>] [--rain-out 12] [--verbose]
     each check, then "torch: as meant" or "torch: NOT as meant"`;
 
 const args = process.argv.slice(2);

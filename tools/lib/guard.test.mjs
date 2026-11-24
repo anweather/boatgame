@@ -1,11 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { verdict, line, compare, notMet, limitText } from './guard.mjs';
-import { flickered } from '../guards/dock.mjs';
-import { exceptions } from '../guards/errors.mjs';
-import { worstGap } from '../guards/hands.mjs';
-import { tiedAfter } from '../guards/tied.mjs';
-import { arrivals } from '../guards/arrive.mjs';
+import { flickered } from '../check/guards/dock.mjs';
+import { exceptions } from '../check/guards/errors.mjs';
+import { worstGap } from '../check/guards/hands.mjs';
+import { tiedAfter } from '../check/guards/tied.mjs';
+import { arrivals } from '../check/guards/arrive.mjs';
 
 test('a guard passes within its limit and fails past it, or when it could not measure', () => {
   assert.equal(verdict({ value: 0.02, max: 0.03 }).pass, true);

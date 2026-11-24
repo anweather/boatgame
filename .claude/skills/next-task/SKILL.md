@@ -6,18 +6,18 @@ description: Take the next task off the boat game's backlog. Use when asked what
 # Next task
 
 The backlog is `docs/backlog/tasks.json`: every task, its status, who does it and what it needs.
-`docs/BACKLOG.md` is made from it. The script is `tools/backlog.mjs`.
+`docs/BACKLOG.md` is made from it. The script is `tools/work/backlog.mjs`.
 
 ## What is next
 
-1. `node tools/backlog.mjs check`, then `node tools/backlog.mjs next`. It lists what is in hand, what can
+1. `node tools/work/backlog.mjs check`, then `node tools/work/backlog.mjs next`. It lists what is in hand, what can
    be started (status `ready`, everything it needs `done`) in the order of work, and what waits on the user.
 2. Tell the user in plain words: each task by what it does, with its id after, never the id alone.
 
 ## Adding or changing a task
 
 Edit `docs/backlog/tasks.json` (one task a line; its place in the list is its place in the order), then
-`node tools/backlog.mjs check` and `node tools/backlog.mjs render`. A task for a builder is `later` until
+`node tools/work/backlog.mjs check` and `node tools/work/backlog.mjs render`. A task for a builder is `later` until
 it has a spec in `docs/backlog/` with a "Done when" made of numbers and scripts; then `ready`. A question
 only the user can answer is a task with status `decide`.
 
@@ -28,7 +28,7 @@ only the user can answer is a task with status `decide`.
   only when the builder would otherwise have to find it again.
 - The last "Done when" line is "The check layers the change touches" (`docs/backlog/README.md`, "The checks,
   in layers"); never list the standard checks again.
-- `node tools/backlog.mjs check` fails on a ready builder task of size L or a spec with more than six "Done
+- `node tools/work/backlog.mjs check` fails on a ready builder task of size L or a spec with more than six "Done
   when" lines.
 
 ## Splitting a big spec (a split node)
@@ -62,7 +62,7 @@ PC's 31 GB out (2026-11-17).
    its own; and what to report (done or blocked, the number or file behind each "Done when" line, what it
    found on the way, questions for the user, checked apart from inferred).
 3. When it reports: read its entry in `docs/backlog/LOG.md` and `git diff` against the spec, run
-   `node tools/lint.mjs --base <the commit before the task>`, and check the status it set. Turn what
+   `node tools/work/lint.mjs --base <the commit before the task>`, and check the status it set. Turn what
    it found into tasks. Then tell the user what was proved, what was not, and what waits on them.
 
 The curating session does not build. It may change the docs, the specs, `tasks.json` and this tooling,

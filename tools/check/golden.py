@@ -1,4 +1,4 @@
-# The golden views' pictures (T43, tools/golden.mjs): jpg makes the small JPEGs of a take; compare sets each taken view beside its approved one region by region (the sky, the horizon's band, the sea or ground below it, and the near thing's box) as a perceptual difference (CIE76 delta E in Lab, in plain Python with Pillow alone so it runs on the Mac's python3 too (T48), on a picture 320 wide softened a little), with a picture of the approved, the taken and where they differ; sheet lays a folder's views out on one contact sheet with their names.
+# The golden views' pictures (T43, tools/check/golden.mjs): jpg makes the small JPEGs of a take; compare sets each taken view beside its approved one region by region (the sky, the horizon's band, the sea or ground below it, and the near thing's box) as a perceptual difference (CIE76 delta E in Lab, in plain Python with Pillow alone so it runs on the Mac's python3 too (T48), on a picture 320 wide softened a little), with a picture of the approved, the taken and where they differ; sheet lays a folder's views out on one contact sheet with their names.
 import json
 import math
 import os

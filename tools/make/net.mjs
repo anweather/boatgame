@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-// Two copies of the build on this machine, one hosting and one joining it, for some seconds: do they agree? (node tools/build.mjs first.) With --three a second joiner joins too (three players). Modes: dock (three players: the rafts moored at the village dock), pull, warp, build, edge, save, tie, breeze, gust, washup, flax, sail, glass, jump, torch, prints, castles, shelf, rest, hands, ashore, sandhands, hurry, haul, canoe, ship, own, moored, fly; "online" meets through Relay and tries the voices.
+// Two copies of the build on this machine, one hosting and one joining it, for some seconds: do they agree? (node tools/make/build.mjs first.) With --three a second joiner joins too (three players). Modes: dock (three players: the rafts moored at the village dock), pull, warp, build, edge, save, tie, breeze, gust, washup, flax, sail, glass, jump, torch, prints, castles, shelf, rest, hands, ashore, sandhands, hurry, haul, canoe, ship, own, moored, fly; "online" meets through Relay and tries the voices.
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { here, startGame, stopGames } from './lib/machine.mjs';
-import * as reports from './lib/reports.mjs';
-import { take } from './lib/lock.mjs';
+import { here, startGame, stopGames } from '../lib/machine.mjs';
+import * as reports from '../lib/reports.mjs';
+import { take } from '../lib/lock.mjs';
 
-const usage = `node tools/net.mjs <folder> [seconds, default 40] [local|online] [dock|pull|warp|build|edge|save|tie|breeze|gust|washup|flax|sail|glass|jump|torch|prints|castles|shelf|rest|hands|ashore|sandhands|hurry|haul|canoe|ship|switches|own|moored|fly|far|farswap] [--three]
+const usage = `node tools/make/net.mjs <folder> [seconds, default 40] [local|online] [dock|pull|warp|build|edge|save|tie|breeze|gust|washup|flax|sail|glass|jump|torch|prints|castles|shelf|rest|hands|ashore|sandhands|hurry|haul|canoe|ship|switches|own|moored|fly|far|farswap] [--three]
 The joiner takes the tiller and puts it hard over. Printed: how far apart the two have the raft at the same
 moment of the shared clock, whether each sees both players, the host's rudder and each one's blade as drawn.
 The reports, the logs and a few pictures from each are left in the folder. The save folder and the build's
@@ -59,7 +59,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const out = path.resolve(folder);
 mkdirSync(out, { recursive: true });
 for (const n of ['host.txt', 'client.txt', 'host.log', 'client.log', 'hostfilm', 'clientfilm', 'client2.txt', 'client2.log', 'client2film']) rmSync(path.join(out, n), { recursive: true, force: true });
-if (!existsSync(here.game)) { console.log('no build: node tools/build.mjs first'); process.exit(1); }
+if (!existsSync(here.game)) { console.log('no build: node tools/make/build.mjs first'); process.exit(1); }
 
 const at = (n) => path.join(out, n);
 const common = [...(flags.aboard ? ['-aboard'] : []), '-screen-width', '1280', '-screen-height', '720', '-screen-fullscreen', '0'];

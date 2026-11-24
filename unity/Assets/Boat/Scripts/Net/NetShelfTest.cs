@@ -2,7 +2,7 @@ using System.Globalization;
 using Unity.Netcode;
 using UnityEngine;
 
-// A test of the shelf of moulds with two players (B231; tools/net.mjs <folder> 70 local shelf), on both copies (-net-test-shelf; NetSession adds it). Both begin aboard off the village; each is set by the shelf on the village's beach, looks at a mould on it and takes it by hand, the host first and then the joiner; then the joiner lets its mould go looking at the shelf (back on it). Once a second of the shared clock each copy logs a NET SHELF line: how many moulds lie on the shelf and which mould each player has in hand as it sees it.
+// A test of the shelf of moulds with two players (B231; tools/make/net.mjs <folder> 70 local shelf), on both copies (-net-test-shelf; NetSession adds it). Both begin aboard off the village; each is set by the shelf on the village's beach, looks at a mould on it and takes it by hand, the host first and then the joiner; then the joiner lets its mould go looking at the shelf (back on it). Once a second of the shared clock each copy logs a NET SHELF line: how many moulds lie on the shelf and which mould each player has in hand as it sees it.
 public class NetShelfTest : MonoBehaviour
 {
     float stepAt;

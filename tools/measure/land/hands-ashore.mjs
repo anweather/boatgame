@@ -3,10 +3,10 @@
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, readdirSync, rmSync } from 'node:fs';
 import path from 'node:path';
-import * as editor from './lib/editor.mjs';
-import { take } from './lib/lock.mjs';
+import * as editor from '../../lib/editor.mjs';
+import { take } from '../../lib/lock.mjs';
 
-const usage = `node tools/hands-ashore.mjs [--film <folder>] [--seconds 3] [--only log,mast,...]
+const usage = `node tools/measure/land/hands-ashore.mjs [--film <folder>] [--seconds 3] [--only log,mast,...]
     a line for each thing held, then "hands ashore: as meant" or "hands ashore: NOT as meant"`;
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }

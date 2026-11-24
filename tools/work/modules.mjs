@@ -1,25 +1,25 @@
 #!/usr/bin/env node
-// The module map's report (R01, D22; tools/modules.txt, tools/lib/modules.mjs): module by module what each uses of the others and what uses it, the cycles, the worst reaches by count and by what they cost in changes (git's history), the functions that commits for many modules edit, the globals with several writers; with a base, the modules a branch touches.
+// The module map's report (R01, D22; tools/work/modules.txt, tools/work/rules/modules.mjs): module by module what each uses of the others and what uses it, the cycles, the worst reaches by count and by what they cost in changes (git's history), the functions that commits for many modules edit, the globals with several writers; with a base, the modules a branch touches.
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readMap, moduleOf, references, reaches, readKnown, cycles, allowed, boat } from './lib/modules.mjs';
-import { readRows, sorted } from './lib/layers.mjs';
+import { readMap, moduleOf, references, reaches, readKnown, cycles, allowed, boat } from './rules/modules.mjs';
+import { readRows, sorted } from './rules/layers.mjs';
 
-const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const usage = `node tools/modules.mjs                the report: each module's uses and users, the cycles, the worst reaches by count and by cost, the
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const usage = `node tools/work/modules.mjs                the report: each module's uses and users, the cycles, the worst reaches by count and by cost, the
                                       functions many modules' commits edit, the globals with several writers
-node tools/modules.mjs <base>         the modules (and layers) the branch's changes touch since base
-node tools/modules.mjs --known        the reaches the map does not allow today, as tools/modules-known.txt holds them (the curator's)
-node tools/modules.mjs --reaches <from> [to]   every reach out of a module (into one), with file and lines
+node tools/work/modules.mjs <base>         the modules (and layers) the branch's changes touch since base
+node tools/work/modules.mjs --known        the reaches the map does not allow today, as tools/work/modules-known.txt holds them (the curator's)
+node tools/work/modules.mjs --reaches <from> [to]   every reach out of a module (into one), with file and lines
   --since <date>   count the history (churn, cost) from this date (git's --since), default all of it`;
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }
 const opt = (n) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : undefined; };
 const git = (...a) => execFileSync('git', ['-C', root, ...a], { encoding: 'utf8', maxBuffer: 1 << 28 });
-const map = readMap(readFileSync(path.join(root, 'tools', 'modules.txt'), 'utf8'));
+const map = readMap(readFileSync(path.join(root, 'tools', 'work', 'modules.txt'), 'utf8'));
 const codeFile = (f) => /\.(cs|shader|hlsl|compute)$/.test(f) && f.startsWith(boat) && !f.startsWith(boat + 'Scenes/');
 const list = git('ls-files', boat + 'Scripts', boat + 'Editor', boat + 'Shaders').split('\n').filter(codeFile);
 const files = new Map(list.map((f) => [f, readFileSync(path.join(root, f), 'utf8')]));
@@ -30,7 +30,7 @@ const pad = (s, n) => String(s).padEnd(n);
 const lpad = (s, n) => String(s).padStart(n);
 
 if (args[0] === '--known') {
-  console.log('# The reaches across tools/modules.txt that were in the code when R01 measured them: a line a file and what it reaches,\n# with its uses and the two modules. The lint fails a reach not listed here; one taken out of the code lowers the count\n# the lint prints. Moved only by the curator\'s commit (R01, D22). Made by node tools/modules.mjs --known.');
+  console.log('# The reaches across tools/work/modules.txt that were in the code when R01 measured them: a line a file and what it reaches,\n# with its uses and the two modules. The lint fails a reach not listed here; one taken out of the code lowers the count\n# the lint prints. Moved only by the curator\'s commit (R01, D22). Made by node tools/work/modules.mjs --known.');
   for (const r of [...now.values()].sort((a, b) => a.key.localeCompare(b.key))) console.log(`${r.key}  ${r.uses}  ${r.from}>${r.to}`);
   process.exit(0);
 }
@@ -56,8 +56,8 @@ if (args[0] && !args[0].startsWith('--')) {
   for (const m of [...map.order, '(in no row)']) if (by.has(m)) console.log(`${pad(m + ':', 10)} ${by.get(m).length} (${by.get(m).slice(0, 8).join(', ')}${by.get(m).length > 8 ? ', ...' : ''})`);
   const touched = map.order.filter((m) => by.has(m));
   console.log(`modules touched: ${touched.join(', ') || 'none'}`);
-  const layers = sorted(changed, readRows(readFileSync(path.join(root, 'tools', 'layers.txt'), 'utf8')));
-  console.log(`layers touched: ${layers.touched.join(', ') || 'none'} (node tools/layers.mjs ${base} for their checks)`);
+  const layers = sorted(changed, readRows(readFileSync(path.join(root, 'tools', 'work', 'layers.txt'), 'utf8')));
+  console.log(`layers touched: ${layers.touched.join(', ') || 'none'} (node tools/work/layers.mjs ${base} for their checks)`);
   process.exit(0);
 }
 
@@ -100,9 +100,9 @@ for (const r of now.values()) { stat.get(r.from).out++; stat.get(r.from).outUses
 
 console.log(`R01 module map: ${files.size} files (C# under Scripts and Editor, shaders), ${refs.length} references between modules, ${now.size} reaches the map does not allow (${[...now.values()].reduce((n, r) => n + r.uses, 0)} uses)`);
 console.log(`history: ${commits.length} commits touching game code${since ? ' since ' + since : ''}; ${commits.length - narrow.length} touching over ${wide} files left out of churn and cost; of the rest, ${many} (${Math.round(100 * many / narrow.length)}%) touched more than one game module (not counting tests, measurers, the builder)`);
-const known = readKnown(readFileSync(path.join(root, 'tools', 'modules-known.txt'), 'utf8'));
-console.log(`listed in tools/modules-known.txt: ${known.size}; in the code and listed: ${[...now.keys()].filter((k) => known.has(k)).length}; new: ${[...now.keys()].filter((k) => !known.has(k)).length}`);
-if (unmapped.length) console.log(`in no row of tools/modules.txt: ${unmapped.join(', ')}`);
+const known = readKnown(readFileSync(path.join(root, 'tools', 'work', 'modules-known.txt'), 'utf8'));
+console.log(`listed in tools/work/modules-known.txt: ${known.size}; in the code and listed: ${[...now.keys()].filter((k) => known.has(k)).length}; new: ${[...now.keys()].filter((k) => !known.has(k)).length}`);
+if (unmapped.length) console.log(`in no row of tools/work/modules.txt: ${unmapped.join(', ')}`);
 
 console.log('\n## Each module: files, lines, commits that touched it; what it uses (distinct file and name pairs, ! where the map does not allow it); reaches out and in');
 for (const m of mods) {
@@ -200,7 +200,7 @@ for (const r of refs) if (r.kind === 'global') { if (!readers.has(r.target)) rea
 const wide2 = [...readers].filter(([, s]) => s.size >= 2).sort((a, b) => b[1].size - a[1].size);
 console.log('    ' + wide2.map(([g, s]) => `${g} (${[...new Set([...globals.get(g).keys()].map((p) => moduleOf(p, map)))].join('/')} -> ${[...s].join(', ')})`).join('; '));
 const settingWrites = new Map(), fieldWrites = new Map();
-const { blanked } = await import('./lib/csharp.mjs');
+const { blanked } = await import('./rules/csharp.mjs');
 const typeHome = new Map();
 for (const [p, t] of files) if (p.endsWith('.cs')) for (const m of blanked(t).matchAll(/^(?:public |internal |static |sealed |abstract |partial )*(?:class|struct)\s+(\w+)/gm)) if (!typeHome.has(m[1])) typeHome.set(m[1], p);
 for (const [p, t] of files) {

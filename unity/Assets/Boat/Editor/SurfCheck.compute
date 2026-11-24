@@ -1,4 +1,4 @@
-// The drawn sea's surface at given resting places, as the sea's vertex stage works it out (SeaWaves.hlsl's SeaSurface): for tools/surf.cs to hold against Sea.Sample (B06).
+// The drawn sea's surface at given resting places, as the sea's vertex stage works it out (SeaWaves.hlsl's SeaSurface): for tools/measure/sea/surf.cs to hold against Sea.Sample (B06).
 #pragma kernel Surface
 
 #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl"

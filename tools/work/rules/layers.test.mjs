@@ -12,7 +12,7 @@ test('a file takes its own row over its folder, and two layers where it names tw
   assert.deepEqual(layerOf('unity/Assets/Boat/Scripts/Look/PalmShape.cs', kept), ['middle']);
   assert.deepEqual(layerOf('unity/Assets/Boat/Shaders/Sea.shader', kept), ['near', 'far']);
   assert.deepEqual(layerOf('unity/Assets/Boat/Shaders/Sky.shader.meta', kept), ['sky']);
-  assert.equal(layerOf('tools/lint.mjs', kept), null);
+  assert.equal(layerOf('tools/work/lint.mjs', kept), null);
 });
 
 test('a new file in a mixed folder is in no row until given one, and the checks follow the layers', () => {

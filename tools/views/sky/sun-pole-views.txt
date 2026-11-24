@@ -1,5 +1,5 @@
-# The sun low down and the pole star to steer by (H03): node tools/sky.mjs <folder> tools/sun-pole-views.txt   (seed 1, north of the home island, the eye 2 m up as on the raft)
-# name  clock(s)  hour  x  y  z  yaw  pitch  [fov  [weather]]     (seed 1; see tools/sky.mjs)
+# The sun low down and the pole star to steer by (H03): node tools/views/sky.mjs <folder> tools/views/sky/sun-pole-views.txt   (seed 1, north of the home island, the eye 2 m up as on the raft)
+# name  clock(s)  hour  x  y  z  yaw  pitch  [fov  [weather]]     (seed 1; see tools/views/sky.mjs)
 # turn-*: one night, every half hour (a day is 1200 s of the clock from 07:00), the clock and the hour together so the stars turn as in play; stacked they are the long exposure.
 sunrise     2400  6.15  -600 2 1500   90  2  40  humidity=0.15
 sunset      2400  17.85 150 2 -500  270  2  40  humidity=0.15

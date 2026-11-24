@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // The sound by number (B05), in Play mode in the open Editor: the level at the ears in each of the demo's places (the meter's own mix on the game clock, and what the speakers were sent), each voice's level there, a crew mate's voice by distance over a still day, a fair day and a great storm, every sound alone at one metre, and two ten-second recordings for a person to listen to.
 import path from 'node:path';
-import * as editor from './lib/editor.mjs';
+import * as editor from '../../lib/editor.mjs';
 
-const usage = `node tools/sound.mjs [levels] [voice] [alone] [wade] [under] [record <folder>] [--seconds 10]
+const usage = `node tools/measure/sound/sound.mjs [levels] [voice] [alone] [wade] [under] [record <folder>] [--seconds 10]
   levels          the wreck beach standing and walking, the raft at the village by day and by night, the open sea,
                   the storm, swimming under water: the level each second (worked out and heard), its peak, each voice
   voice           a still day, a fair day and a great storm, with a speaking crew mate (a voice made from numbers at

@@ -2,10 +2,10 @@
 // Pictures of the built things (B232, B233, B234): Play mode in the open Editor at ten in the morning, the camera set a few metres from each named thing (a boat, the wreck's parts, the village's built things, a hut from outside, a player in its doorway and the view from inside), one picture each, for before and after a change to the building kit.
 import { existsSync, mkdirSync, statSync } from 'node:fs';
 import path from 'node:path';
-import * as editor from './lib/editor.mjs';
-import { take } from './lib/lock.mjs';
+import * as editor from '../../lib/editor.mjs';
+import { take } from '../../lib/lock.mjs';
 
-const usage = `node tools/kit-shots.mjs <folder> [boats|wreck|village|huts ...] [--hour 10]
+const usage = `node tools/measure/land/kit-shots.mjs <folder> [boats|wreck|village|huts ...] [--hour 10]
   one picture a thing, the groups named (all when none): boats (the raft, the motor canoe), wreck (the raft's frame,
   the mast and rolled sail, the planks, the rag), village (the flax rack, the loom, the new mast, the torch rack, the
   shrine, the mould's tub, a hut), huts (a hut from outside, a player in its doorway, the view from inside)`;

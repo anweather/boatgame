@@ -31,7 +31,7 @@ beyond its reflection of the sky, and which term was not measured.
 ## Done when
 
 - The horizon set from the build: no night, dusk or dawn view fails "the sea meets the haze" for a sea brighter than
-  the sky (9 fail today), and they come off `tools/guards/horizon-known.txt`. The table before and after.
+  the sky (9 fail today), and they come off `tools/check/guards/horizon-known.txt`. The table before and after.
 - At sunset the far sea under the glow reads within a stated share of the glow above it (the number before and
   after, and the picture pair), for the user: `docs/backlog/pictures/F11/`.
 - The glass sea at night still mirrors the stars (the `night-north` golden view and a glass-sea picture, before and

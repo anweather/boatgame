@@ -19,7 +19,7 @@ Read, in this order, before touching anything:
 
 Then:
 - Check the baseline as docs/backlog/README.md says (tests, the scripted
-  run tools/tour.mjs, tools/build.mjs, tools/net.mjs). If `unity status`
+  run tools/check/tour.mjs, tools/make/build.mjs, tools/make/net.mjs). If `unity status`
   does not answer, or the baseline fails and you cannot put it right, write why in
   docs/backlog/LOG.md, commit, push, and stop.
 - Work the tasks marked Ready in docs/BACKLOG.md, one at a time, in this
@@ -37,7 +37,7 @@ Then:
   file, what you could not prove, what you found on the way, questions for
   the user), and the docs the change touches.
 
-You may not: publish a release or run tools/release.sh; push to main;
+You may not: publish a release or run tools/make/release.sh; push to main;
 answer a question that is the user's (the roadmap's open questions, or
 anything a spec calls the user's); add a package or an asset pack; break the
 rules in CLAUDE.md (no chance, no combat, no new button for a new job, no
@@ -46,7 +46,7 @@ works that you did not check. Pictures and sound are for the user to judge:
 build them, measure what can be measured, put the pictures where the spec
 says, and say plainly that they wait on the user.
 
-Prefer numbers to pictures: the scripted run (tools/tour.mjs) is the cheap
+Prefer numbers to pictures: the scripted run (tools/check/tour.mjs) is the cheap
 check. Keep going
 until the list is done or nothing more can be done; then finish with a
 summary at the end of docs/backlog/LOG.md of what is Done, what is Blocked

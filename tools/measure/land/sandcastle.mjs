@@ -2,9 +2,9 @@
 // Sandcastles, checked in play (B99): Play mode in the open Editor, the game begun wrecked on the starting island. With the sea calmed, the player holds an empty hand on the sand just above the still water (a mound heaps up, a scoop at a time), takes the mould from by the wreck and lets it go looking at the mound (a castle, the mould lying beside it); does the same higher up the beach, above the waves' reach; walks into the low castle (knocked down to its mound); then the swell comes back: the wave takes the low mound, and the high castle stays. With --pictures <folder>: the mound, the castle, the castle knocked down, the low place after the waves, and the high castle after them.
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
-import * as editor from './lib/editor.mjs';
+import * as editor from '../../lib/editor.mjs';
 
-const usage = `node tools/sandcastle.mjs [--pictures <folder>] [--verbose]
+const usage = `node tools/measure/land/sandcastle.mjs [--pictures <folder>] [--verbose]
     scoop, stamp, knock down, the sea takes it; then "sandcastle: as meant" or "sandcastle: NOT as meant"`;
 
 const args = process.argv.slice(2);

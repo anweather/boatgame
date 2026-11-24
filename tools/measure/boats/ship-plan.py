@@ -1,8 +1,8 @@
-# The ship's plan drawn from its numbers (B260): builds core/Sailing, asks `sailing.dll plan` for ShipPlan as JSON and draws her side, her top, her midship section and each level's floor (the lower deck; the main deck with the stern room and the cabin; the wheel deck and the fore deck) to a PNG. python tools/ship-plan.py [out.png] (default docs/backlog/pictures/B260/ship-plan.png); python tools/ship-plan.py parts [out.png] (B268) draws her instead from her parts (`sailing.dll parts`, ShipParts): from the side and three-quarter from the bow, each part's faces shaded and laid back to front in the kit's colours (default docs/backlog/pictures/B268/ship-parts.png)
+# The ship's plan drawn from its numbers (B260): builds core/Sailing, asks `sailing.dll plan` for ShipPlan as JSON and draws her side, her top, her midship section and each level's floor (the lower deck; the main deck with the stern room and the cabin; the wheel deck and the fore deck) to a PNG. python tools/measure/boats/ship-plan.py [out.png] (default docs/backlog/pictures/B260/ship-plan.png); python tools/measure/boats/ship-plan.py parts [out.png] (B268) draws her instead from her parts (`sailing.dll parts`, ShipParts): from the side and three-quarter from the bow, each part's faces shaded and laid back to front in the kit's colours (default docs/backlog/pictures/B268/ship-parts.png)
 import json, math, os, subprocess, sys
 from PIL import Image, ImageDraw, ImageFont
 
-root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+root = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
 out = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] != 'parts' else os.path.join(root, 'docs', 'backlog', 'pictures', 'B260', 'ship-plan.png')
 project = os.path.join(root, 'core', 'Sailing', 'Sailing.csproj')
 subprocess.run(['dotnet', 'build', project, '-c', 'Release', '-nologo', '-v', 'q'], check=True, stdout=subprocess.DEVNULL)

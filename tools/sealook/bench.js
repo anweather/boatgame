@@ -513,7 +513,7 @@ function updateCli() {
   const d = core.knobs;
   const flags = [['wind', 'wind'], ['spread', 'spread'], ['width', 'width'], ['hsScale', 'hs'], ['lengthScale', 'length'], ['qScale', 'q'], ['qMax', 'q-max'], ['swellHeight', 'swell'], ['swellLength', 'swell-length'], ['swellTurn', 'swell-turn'], ['sets', 'sets']]
     .filter(([k]) => sea[k] !== d[k] || k === 'wind').map(([k, f]) => `--${f} ${+(+sea[k]).toFixed(4)}`);
-  document.getElementById('cli').value = `node tools/sealook.mjs stats ${flags.join(' ')}`;
+  document.getElementById('cli').value = `node tools/sealook/sealook.mjs stats ${flags.join(' ')}`;
 }
 
 function resize() {

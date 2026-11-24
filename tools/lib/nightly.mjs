@@ -1,7 +1,7 @@
-// The nightly run's report (T42, tools/nightly.mjs): the night's name, which commits count as changes, and the page made from a night's folder against the last night's: what failed first, the guards' numbers against last night's, each stop's film beside last night's, the golden views that moved, two players, the frame rate, the errors in every game's log (those the games wrote in the night's subfolders and game-*.log, not the tools' own output), the commits since; and the one line for summary.md.
+// The nightly run's report (T42, tools/make/nightly.mjs): the night's name, which commits count as changes, and the page made from a night's folder against the last night's: what failed first, the guards' numbers against last night's, each stop's film beside last night's, the golden views that moved, two players, the frame rate, the errors in every game's log (those the games wrote in the night's subfolders and game-*.log, not the tools' own output), the commits since; and the one line for summary.md.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { exceptions } from '../guards/errors.mjs';
+import { exceptions } from '../check/guards/errors.mjs';
 import { compare as compareGuards } from './guard.mjs';
 
 export function nightOf(d, taken = () => false) {
@@ -175,20 +175,20 @@ const LongCore = 'dotnet test core --settings core/Tests/long.runsettings';
 export function checksOf(n) {
   const checks = [];
   const step = (k) => (n.steps[k]?.waited ? null : n.steps[k]);
-  if (step('build')) checks.push({ name: 'build', pass: step('build').code === 0, command: 'node tools/build.mjs', unity: true });
+  if (step('build')) checks.push({ name: 'build', pass: step('build').code === 0, command: 'node tools/make/build.mjs', unity: true });
   if (step('core')) checks.push({ name: 'core long', pass: step('core').code === 0, command: LongCore, unity: false });
-  if (step('tour')) checks.push({ name: 'tour', pass: step('tour').code === 0, command: 'node tools/tour.mjs', unity: true });
+  if (step('tour')) checks.push({ name: 'tour', pass: step('tour').code === 0, command: 'node tools/check/tour.mjs', unity: true });
   for (const g of n.guards) {
-    const guard = `node tools/guards.mjs ${g.name} --no-film`;
-    checks.push({ name: `guard ${g.name}`, pass: !!g.pass, command: g.build ? `node tools/build.mjs && ${guard}` : guard, unity: true });
+    const guard = `node tools/check/guards.mjs ${g.name} --no-film`;
+    checks.push({ name: `guard ${g.name}`, pass: !!g.pass, command: g.build ? `node tools/make/build.mjs && ${guard}` : guard, unity: true });
   }
-  if (n.golden.length) checks.push({ name: 'golden', pass: n.golden.every((g) => g.pass), command: 'node tools/build.mjs && node tools/golden.mjs take unity/Builds/bisect-golden && node tools/golden.mjs compare unity/Builds/bisect-golden', unity: true });
+  if (n.golden.length) checks.push({ name: 'golden', pass: n.golden.every((g) => g.pass), command: 'node tools/make/build.mjs && node tools/check/golden.mjs take unity/Builds/bisect-golden && node tools/check/golden.mjs compare unity/Builds/bisect-golden', unity: true });
   for (const [mode, code] of Object.entries(n.net)) {
     if (code === 'waited') continue;
     const [kind, ...more] = mode.split('-');
-    checks.push({ name: `net ${mode}`, pass: code === 0, command: `node tools/build.mjs && node tools/net.mjs unity/Builds/bisect-net 40 local${kind === 'plain' ? '' : ` ${kind}`}${more.includes('three') ? ' --three' : ''}`, unity: true });
+    checks.push({ name: `net ${mode}`, pass: code === 0, command: `node tools/make/build.mjs && node tools/make/net.mjs unity/Builds/bisect-net 40 local${kind === 'plain' ? '' : ` ${kind}`}${more.includes('three') ? ' --three' : ''}`, unity: true });
   }
-  if (step('bench')) checks.push({ name: 'bench', pass: !n.drops.length && !(n.unmeasured ?? []).length && step('bench').code === 0, command: 'node tools/build.mjs && node tools/bench.mjs 2560 1440 unity/Builds/bisect-bench.csv --rounds 3', unity: true });
+  if (step('bench')) checks.push({ name: 'bench', pass: !n.drops.length && !(n.unmeasured ?? []).length && step('bench').code === 0, command: 'node tools/make/build.mjs && node tools/measure/bench.mjs 2560 1440 unity/Builds/bisect-bench.csv --rounds 3', unity: true });
   return checks;
 }
 
@@ -199,7 +199,7 @@ export function bisectPlan(checks, passes, tip) {
     if (c.pass) { kept[c.name] = tip; continue; }
     const base = passes[c.name] ?? null;
     const quoted = c.command.includes('&&') ? `"${c.command}"` : c.command;
-    plans.push({ check: c.name, base, command: base ? `node tools/stack.mjs bisect ${base.slice(0, 10)}${c.unity ? ' --unity' : ''} -- ${quoted}` : null });
+    plans.push({ check: c.name, base, command: base ? `node tools/work/stack.mjs bisect ${base.slice(0, 10)}${c.unity ? ' --unity' : ''} -- ${quoted}` : null });
   }
   return { plans, passes: kept };
 }

@@ -2,10 +2,10 @@
 // The Editor's view out of Play mode against the game's (B58): the scene opened afresh with the clock held, the Game view taken from the scene's camera; then in Play mode the same camera, clock and hour, taken twice; how far the clouds and the sea's colour differ, and the drawn sea's highest point in view against the waves' highest crest.
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
-import * as editor from './lib/editor.mjs';
-import { take } from './lib/lock.mjs';
+import * as editor from '../lib/editor.mjs';
+import { take } from '../lib/lock.mjs';
 
-const usage = `node tools/editview.mjs <folder> [--clock 600]
+const usage = `node tools/views/editview.mjs <folder> [--clock 600]
   edit.png (out of Play mode), play-1.png and play-2.png (in Play mode, 30 frames apart, the boats and the fires' smoke hidden), and the numbers`;
 const args = process.argv.slice(2);
 if (!args[0] || args[0] === '--help' || args[0] === '-h') { console.log(usage); process.exit(args[0] ? 0 : 1); }

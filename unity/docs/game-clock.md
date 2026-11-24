@@ -33,7 +33,7 @@ real time and why: D17, `docs/adr/0017-one-game-clock.md`.
 
 - Game code tells the time by `GameClock` only, and only it sets
   `Time.timeScale` and `Time.captureDeltaTime`.
-- `node tools/lint.mjs` (rule `clock`) fails a new direct read. The
+- `node tools/work/lint.mjs` (rule `clock`) fails a new direct read. The
   exceptions are its `clockFree` list: the Editor's own code, the clock
   itself, the menu (`PauseMenu`, `Settings`), the frame meter and the cost
   lines, the voices (`NetVoice`), the playtest notes' file names (`HelmHud`,

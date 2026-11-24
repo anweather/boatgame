@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Jumping between the dock and the boat, checked in play (B79): Play mode in the open Editor, begun aboard the raft off the village. The raft laid alongside the dock's head and tied: a jump from the raft's edge onto the dock and from the dock's edge onto the raft, each with empty hands and carrying (flax from the raft, the village's new mast from the dock), and again with the raft moving on waves; from the dock's head with no boat there, a jump's height and how far out it meets the water; in open water the dive off the raft as before. For each: where the feet came down, how high they rose, how far they went, and whether the player ever dived or had its feet inside the dock.
-import * as editor from './lib/editor.mjs';
+import * as editor from '../../lib/editor.mjs';
 
-const usage = `node tools/jump.mjs [--verbose]
+const usage = `node tools/measure/play/jump.mjs [--verbose]
     a table of the jumps and each check, then "jump: as meant" or "jump: NOT as meant"`;
 
 const args = process.argv.slice(2);

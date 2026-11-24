@@ -2,7 +2,7 @@
 // slopes' variance (all three should come to about 1, shared by the octaves each holds), the heights'
 // spread, and whether the slopes are the heights' own (the slope along x against the height's change
 // from texel to texel: 1 is exact). A wrong FFT shows here before it shows in a picture.
-//   unity command eval --result-only --timeout 120 -- "$(cat ../tools/small.cs)"
+//   unity command eval --result-only --timeout 120 -- "$(cat ../tools/measure/sea/small.cs)"
 var small = UnityEngine.Object.FindFirstObjectByType<SmallWaves>();
 if (small == null || small.Square(0) == null) return "no small waves (Play mode?)";
 var sb = new System.Text.StringBuilder();

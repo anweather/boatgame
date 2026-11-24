@@ -20,6 +20,6 @@ can we make this better and less circle."
 
 ## Done when
 
-- Sunrise and sunset before-above-after at 0.5, 2 and 5 degrees up (`tools/sun-pole-views.txt`), in
+- Sunrise and sunset before-above-after at 0.5, 2 and 5 degrees up (`tools/views/sky/sun-pole-views.txt`), in
   `pictures/B238/`, for the user.
 - The check layers the change touches.

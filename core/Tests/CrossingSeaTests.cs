@@ -1,4 +1,4 @@
-// The crossing's wind and sea in the core are play's (T28): at seed 1, the points and hours tools/crossing-sea.mjs laid the village canoe at in play (the village, a quarter over, the middle, three quarters over, off the forest landing, the clock put on as a 45-minute leg passes them), the wind level and the waves' height as play read them there; and between the knots a crossing reads them at, the sea blends with no step; and the home leg sets off when the out leg ends, as in play (B155).
+// The crossing's wind and sea in the core are play's (T28): at seed 1, the points and hours tools/measure/sea/crossing-sea.mjs laid the village canoe at in play (the village, a quarter over, the middle, three quarters over, off the forest landing, the clock put on as a 45-minute leg passes them), the wind level and the waves' height as play read them there; and between the knots a crossing reads them at, the sea blends with no step; and the home leg sets off when the out leg ends, as in play (B155).
 using NUnit.Framework;
 using UnityEngine;
 

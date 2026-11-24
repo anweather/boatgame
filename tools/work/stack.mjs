@@ -2,18 +2,18 @@
 // A batch of tasks stacked on the tip, checked once and bisected on a regression (T21; docs/backlog/README.md, "Unity tasks in a batch too"): lists the commits since a base, and runs one check at a commit (bisecting between the base and the head to the first commit where it fails). Moving between commits closes this clone's Editor first and opens it after, as the files under unity/ change (unity/CLAUDE.md, top gotchas); a check that needs it waits for it to be ready and compiles.
 import { execFileSync, spawnSync } from 'node:child_process';
 import path from 'node:path';
-import { root, unityDir } from './lib/machine.mjs';
-import { firstFailing } from './lib/stack.mjs';
-import { asideDir, setAside, staleBackup } from './lib/reopen.mjs';
+import { root, unityDir } from '../lib/machine.mjs';
+import { firstFailing } from '../lib/stack.mjs';
+import { asideDir, setAside, staleBackup } from '../lib/reopen.mjs';
 
-const usage = `node tools/stack.mjs list <base>
+const usage = `node tools/work/stack.mjs list <base>
     the commits from <base> (not included) to HEAD, oldest first, one line each
-node tools/stack.mjs bisect <base> [--unity] -- <check command...>
+node tools/work/stack.mjs bisect <base> [--unity] -- <check command...>
     runs the check at HEAD; if it fails, at the commits between, halving, until the first commit where it fails
     (the base is taken to pass); prints each commit tried and its answer, and ends with the first that fails
     (or "all pass"). --unity: close this clone's Editor before each checkout, open it after, wait for it, compile.
     The work tree must be clean; HEAD's branch is checked out again at the end.
-  e.g. node tools/stack.mjs bisect origin/u1-sailing-test --unity -- node tools/tour.mjs quick`;
+  e.g. node tools/work/stack.mjs bisect origin/u1-sailing-test --unity -- node tools/check/tour.mjs quick`;
 
 const args = process.argv.slice(2);
 const mode = args[0];
@@ -68,7 +68,7 @@ function checkout(commit, withUnity) {
   git('checkout', '-q', commit);
   if (withUnity) {
     openEditor();
-    const c = spawnSync('node', [path.join(root, 'tools', 'compile.mjs')], { cwd: root, stdio: 'inherit' });
+    const c = spawnSync('node', [path.join(root, 'tools', 'make', 'compile.mjs')], { cwd: root, stdio: 'inherit' });
     if (c.status !== 0) return false;
   }
   return true;

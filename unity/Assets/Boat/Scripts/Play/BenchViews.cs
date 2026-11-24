@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
 
-// The frame-rate check's views (FrameMeter's bench, tools/bench.mjs): each a place, a clock, an hour and the weather it is drawn in, set directly and not from the seed's storms, the home waters or the pace (T06).
+// The frame-rate check's views (FrameMeter's bench, tools/measure/bench.mjs): each a place, a clock, an hour and the weather it is drawn in, set directly and not from the seed's storms, the home waters or the pace (T06).
 public struct ViewWeather
 {
     public float wind;

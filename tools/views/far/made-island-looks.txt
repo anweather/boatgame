@@ -1,4 +1,4 @@
-# I08: six of the island maker's islands (seed 1, I11's) from the deck 0.5 and 1.5 km off their reach, and from 700 m up over the 0.5 km place looking 35 degrees down, in a clear sky; node tools/views.mjs tools/made-island-looks.txt <folder> --game -made-islands.
+# I08: six of the island maker's islands (seed 1, I11's) from the deck 0.5 and 1.5 km off their reach, and from 700 m up over the 0.5 km place looking 35 degrees down, in a clear sky; node tools/views/views.mjs tools/views/far/made-island-looks.txt <folder> --game -made-islands.
 # name  hour  place  yaw  pitch  fov  weather  with  near
 made-city-0_5km  15.5  xyz:-10164,3,17123  323  1  60  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -
 made-city-above  15.5  xyz:-10164,700,17123  323  -35  60  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -

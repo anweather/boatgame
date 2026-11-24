@@ -12,7 +12,7 @@ unity status --until-ready                          # wait out imports and domai
 unity recompile --project-path "$UNITY_PROJECT_PATH"
 unity command editor invoke_menu --path "Boat/Build Sailing Test"
 unity command console get --level error --result-only
-unity command eval --timeout 300 -- "$(cat ../tools/sea.cs)"      # C# in the running Editor
+unity command eval --timeout 300 -- "$(cat ../tools/measure/sea/sea.cs)"      # C# in the running Editor
 unity command script eval --result-only -- --code 'return BirdTests.Report();'
 ```
 
@@ -21,13 +21,13 @@ unity command script eval --result-only -- --code 'return BirdTests.Report();'
   `}`; check it before trusting a silent `>/dev/null`.
 - In an eval, decimals need an `f` (`1.5f`).
 - `unity command test run` stalls here: run the tests with
-  `node tools/tests.mjs`.
+  `node tools/check/tests.mjs`.
 
 ## The scene
 
 Scenes are built by builder scripts, never edited by hand (D1).
 `Editor/SailingTestBuilder` is menu **Boat > Build Sailing Test**; run it
-after changing a scene part (`node tools/compile.mjs build`). A serialized
+after changing a scene part (`node tools/make/compile.mjs build`). A serialized
 field's new default does nothing until the scene is rebuilt. A conflict in
 `Scenes/SailingTest.unity` is resolved by rebuilding it.
 
@@ -46,7 +46,7 @@ edit of the builder; a part whose objects must stand between two of another modu
 sounds between the sea's two parts keep the sea object's components in the order they were). The material's
 numbers a part sets on a material (`_WaterBright` on the sea's) are set there, not left to the shader's defaults,
 as a material keeps the numbers it was first given. `ScenePartTests` (the parts in their order, and a marker
-part laid into a scene of its own, `[Category("Long")]`: `tests.mjs --only ScenePartTests`).
+part laid into a scene of its own, `[Category("Long")]`: `check/tests.mjs --only ScenePartTests`).
 
 **A rebuild writes the same file (T19).** Unity gives a new scene's objects random ids, so each rebuild
 renumbered every object (about 2,000 lines) and changed the order they load in, and with it the order physics
@@ -68,12 +68,12 @@ all of it the GPU's (2.00 ms against 2.08; the main thread the same); `flax` the
   rebase while it is in Play mode or mid-import.
 - **Stuck anyway:** kill that Editor by its pid from `unity status` run in its
   own folder (`taskkill //PID <pid> //F`), **never by name**: the PC can have
-  two Editors (T07). Then open it with `node tools/reopen.mjs open`: an
+  two Editors (T07). Then open it with `node tools/make/reopen.mjs open`: an
   Editor that did not quit cleanly leaves `unity/Temp/__Backupscenes`, and the
   next one waits on "Recovering Scene Backups" with nothing in its log; the
   tool sets that backup aside (in the system's temp folder, never deleted),
   starts the project's Unity version detached and waits until it answers (T26).
-- **Restarting:** `node tools/reopen.mjs restart` quits this clone's Editor by
+- **Restarting:** `node tools/make/reopen.mjs restart` quits this clone's Editor by
   its pid (`unity close`, then SIGTERM, then SIGKILL, each waited on), and opens
   it again on the same `-logFile`. `close` and `open` do each half.
 - **The Editor grows over a long day** (16 GB once): restart it when free
@@ -81,7 +81,7 @@ all of it the GPU's (2.00 ms against 2.08; the main thread the same); `flax` the
   only your own).
 - **`Sky.mat` no longer drifts** (T27): the sky sets `_CirrusCover` on it every frame, and a scene rebuild saved
   that (0.3 in place of 0.85); `Editor/SkyMaterialKept.cs` puts the file's own value back before it is saved.
-- **PowerShell drops an empty `""` argument** (`bench.mjs 2560 1440 ""` then
+- **PowerShell drops an empty `""` argument** (`measure/bench.mjs 2560 1440 ""` then
   misreads the rest): run such commands from Bash.
 - **Long shell heredocs mangle C#** (`\n` in strings, apostrophes): write the
   file with the Write tool, then run it.
@@ -98,7 +98,7 @@ all of it the GPU's (2.00 ms against 2.08; the main thread the same); `flax` the
   for the user.
 - **Don't poke the scene while Play mode is starting:** a change made then
   lands on the edited scene, not the played one. Wait for
-  `Application.isPlaying` first (`polar.mjs` does).
+  `Application.isPlaying` first (`measure/boats/polar.mjs` does).
 - **A gamepad left plugged in drifts** and moves the player in the Editor
   (`Sailor.TestLook`, `../Assets/Boat/Scripts/Play/CLAUDE.md`).
 - **On the Mac** the Editor first opens on an untitled scene; a tool that

@@ -1,6 +1,6 @@
 // Guard (B240): a jump off the raft's side sends you overboard (a dive, or swimming) only into water at least 1.5 m deep; in the shallows it is a hop down onto your feet. The raft is laid off the village at two fixed spots the seed's ground gives (T49): one where a jump toward the shore comes down in water 0.3 to 0.9 m deep (the raft anchored where it is laid on 1.5 m of line and laid again, up to five times, until the water 0.5 to 3.5 m off the side one stands at is so), one where a jump out to sea comes down in water over 2.5 m deep anywhere up to 8 m off, and alongside the dock's head (out to sea), and the player jumps off that side; the number is the shallowest water a jump sent you overboard into (the deep water's when only it did), and a jump in deep water must still go overboard.
-import * as editor from '../lib/editor.mjs';
-import { evaluator, fresh, film, wait } from '../lib/guard.mjs';
+import * as editor from '../../lib/editor.mjs';
+import { evaluator, fresh, film, wait } from '../../lib/guard.mjs';
 
 const ev = evaluator(`var c = Castaway.Instance; var v = Village.Instance; var plan = IslandPlan.Home(v.seed); float sea = Sea.Instance != null ? Sea.Instance.level : 0f;
 var way = new UnityEngine.Vector3(plan.villageWay.x, 0f, plan.villageWay.y).normalized; var side = new UnityEngine.Vector3(way.z, 0f, -way.x);

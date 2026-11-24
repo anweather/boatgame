@@ -1,13 +1,13 @@
 #!/usr/bin/env node
-// The old scripted run, driven step by step through the open Editor (Play/Probe): the same test scenes every time and a line of numbers for each, compared with the last run; under ten minutes (B01). The scripted run the game plays itself is tools/tour.mjs.
+// The old scripted run, driven step by step through the open Editor (Play/Probe): the same test scenes every time and a line of numbers for each, compared with the last run; under ten minutes (B01). The scripted run the game plays itself is tools/check/tour.mjs.
 import { execFileSync } from 'node:child_process';
 import { appendFileSync, existsSync, renameSync, rmSync } from 'node:fs';
 import path from 'node:path';
-import * as editor from './lib/editor.mjs';
-import { here, root } from './lib/machine.mjs';
-import { difference } from './lib/tour.mjs';
+import * as editor from '../lib/editor.mjs';
+import { here, root } from '../lib/machine.mjs';
+import { difference } from '../lib/tour.mjs';
 
-const usage = "node tools/tour-editor.mjs [file to write, default this machine's: tools/tour.txt on the PC, tools/tour.mac.txt on the Mac]";
+const usage = "node tools/check/tour-editor.mjs [file to write, default this machine's: tools/check/tour.txt on the PC, tools/check/tour.mac.txt on the Mac]";
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }
 const out = path.resolve(args[0] ?? here.tour);

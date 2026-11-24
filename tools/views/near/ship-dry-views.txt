@@ -1,4 +1,4 @@
-# The sea kept out of the ship (B301): node tools/ship-dry.mjs. Each stand inside her taken as drawn and again with
+# The sea kept out of the ship (B301): node tools/measure/boats/ship-dry.mjs. Each stand inside her taken as drawn and again with
 # the sea hidden in the same held moment (nosea=1); the pixels that differ are the sea seen there. Places ship:<x>,<y>,<z>,<heel degrees>
 # (in her frame, held resting at that heel); each looks down at a floor, clear of her ports and windows. The seas by
 # the wind's level: 0.5 calm, 2 about a metre, 3 fresh.

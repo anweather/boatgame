@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 
-// The tour, run by the game itself in a build (tools/tour.mjs): started with "-tour <file>" ("-tour-quick" for
+// The tour, run by the game itself in a build (tools/check/tour.mjs): started with "-tour <file>" ("-tour-quick" for
 // three stretches), it plays the same stretches as the old Editor tour did, through the same Probe, and writes a
 // line of numbers for each, then quits. The game clock is scripted (GameClock.UseScript, D17): a fixed step a frame
 // from a fixed start, one physics step a frame times the multiplier ("-tour-times <x>"), so the game runs as fast as

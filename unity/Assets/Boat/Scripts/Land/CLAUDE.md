@@ -19,11 +19,11 @@ mast, skip point, wash up, lost.
   and the mast are loose things (`CLAUDE.md`).
 - **A played build begins this way. Play mode in the Editor and every tool
   begin aboard the raft off the village** (a build too, with `-aboard`;
-  `tools/net.mjs` passes it).
+  `tools/make/net.mjs` passes it).
 - To try the beginning in the Editor: in Play mode,
   `unity command eval "Castaway.Instance.Begin(); return 1;"`.
   `Begin` lets a forced storm go first (`Storm(false)`, B63), as the other skip
-  points do, so a game begun after F8 has no storm overhead (`tools/skip.mjs`'s
+  points do, so a game begun after F8 has no storm overhead (`tools/measure/land/skip.mjs`'s
   last line).
 
 ### The skip points
@@ -42,7 +42,7 @@ starting wind. Each puts the raft where it floats on the sea there, still and
 level with the water under it (`PutOnSea`: `Boat.Floating` and `Boat.Level`, then laid again at its next physics step
 by `Boat.LayOnSea`, B37), never at a fixed height that a high sea's crest or
 trough would throw it out of; F6 lays the raft it has just built. A load and
-the tools' `Place` still put it where they say. `node tools/skip.mjs` (Play
+the tools' `Place` still put it where they say. `node tools/measure/land/skip.mjs` (Play
 mode) checks it in a 4 m swell and the storm's sea: F6, then F9 and F8 three
 times each, the raft within 0.2 m of its floating height at the skip, under
 0.5 m off it and under 30 deg of tilt over the next 5 s.
@@ -53,7 +53,7 @@ island's cove, off its landing (`Castaway.ForestLanding`), facing it. Shift F8 (
 (Shift F8)"): the same, halfway from 60 m off the village's dock (`Castaway.CrossingFrom`) to there, facing the
 forest island. Both as the other skip points: the storm and the starting wind gone, the boat laid on the sea.
 The canoe is the way across (D05): a raft makes no way against the wind of the first hours.
-`node tools/crossing.mjs [--film <folder>] [--boat canoe|raft]` (Play mode) sails the crossing both ways in the
+`node tools/measure/boats/crossing.mjs [--film <folder>] [--boat canoe|raft]` (Play mode) sails the crossing both ways in the
 village canoe, paddled and sailed (the player sitting aboard, the crew's stroke as `Boat.row`; out from 160 m off
 the dock, home from 60 m off the landing out along the cove, `Castaway.ForestOff`), or the raft under the woven sail,
 steered by the way round (`Castaway.CrossingWay`, `TallLand.Approach`, B155: the straight line to the cove crosses
@@ -63,7 +63,7 @@ a whole mast (T22); its film moves the world's clock on to the first clear hour 
 (by day, no storm or fog, the air clear to 1.5 times the island's distance, `WeatherAhead.At`) and looks from
 the bow, past the mast. The film's frames come out upside down on the Mac (`FrameMeter`'s capture on Metal):
 turn them over (`sips -f vertical`) for pictures;
-`node tools/sailing.mjs cross` sails it in the core on seeds 1 to 3 (`QuickRun.Cross`, by the same way round,
+`node tools/check/sailing.mjs cross` sails it in the core on seeds 1 to 3 (`QuickRun.Cross`, by the same way round,
 `QuickRun.CrossingWay`, in play's wind and sea, `CrossingSea`, T28): the canoe paddled and sailed, paddled, and the
 raft under the woven sail.
 
@@ -81,15 +81,15 @@ moved on with `Sky.ShiftHour`; both are the host's and shared, and a crew
 aboard comes along. It holds for the rest of the dead wind (3.5 to 7.5 min),
 then the wind comes back as it would. `GLASS` lines in the log.
 
-- `node tools/glass.mjs [folder]` (Play mode): presses it four times; after
+- `node tools/measure/sea/glass.mjs [folder]` (Play mode): presses it four times; after
   each, the hour, the sun's height, the weather's wind, the wind the sails
-  feel (under 0.2 m/s, B87) and `tools/calm.cs`'s small waves, and a picture
+  feel (under 0.2 m/s, B87) and `tools/measure/sea/calm.cs`'s small waves, and a picture
   from the raft; then the raft under full sail set going at 2 m/s, its speed,
   the wind on its sail and its pennant's droop every 10 s for a minute
   (`--no-sail` leaves it out); then the end of the dead wind and the wind back (the game 8 times as fast).
   `--reflect` measures the glass's reflection instead (`../../../../docs/sea-and-waves.md`, B74 and B90),
   `--moments <n>` the night's glass at n moments.
-- `node tools/net.mjs <folder> 130 local glass`: begun wrecked, the raft made
+- `node tools/make/net.mjs <folder> 130 local glass`: begun wrecked, the raft made
   with both aboard, the host presses four times 20 s apart; each machine's
   hour, sun, calm and raft 8 s after each press, and where the joiner is.
 
@@ -112,7 +112,7 @@ then the wind comes back as it would. `GLASS` lines in the log.
 
 - Its numbers and the wind's strength through it are plain C# (`Sea/StartingWind.cs`, T16):
   `Castaway`'s and `Sky`'s constants are its, `Sky` blows `StartingWind.Strength`, and the core's
-  quick run (`node tools/sailing.mjs trip`, `../../../../../tools/CLAUDE.md`) blows the same.
+  quick run (`node tools/check/sailing.mjs trip`, `../../../../../tools/CLAUDE.md`) blows the same.
 - The first time the raft comes within `Castaway.GustAt` (120 m) of the dock's
   head with the starting wind blowing, the warning sign comes for
   `Sky.GustWarns` (8 s): a dark ruffled band coming down the wind from astern
@@ -127,7 +127,7 @@ then the wind comes back as it would. `GLASS` lines in the log.
   (no tiller, oar, line, bucket or spar in either hand) off the boat as it strikes, downwind (`Sailor.GustThrows`,
   judged once a gust in its first `GustThrowsWithin`, 0.5 s; a `GUST threw` line); holding anything on the boat
   keeps you aboard. The dark band is the warning that gives time to take hold: it starts some 110 m upwind, is
-  full 6 s before the gust and runs down at `Sky.GustRuns` (14 m/s). `node tools/gust.mjs [--pictures <folder>]`.
+  full 6 s before the gust and runs down at `Sky.GustRuns` (14 m/s). `node tools/measure/land/gust.mjs [--pictures <folder>]`.
 - `Castaway.GustSparesLowered` (on; `-gust-spares-lowered 0` turns it off):
   off, the gust breaks the mast even with the sail down.
 - The raft starts with no spare spar (`Boat.Spare`, `HasSpare`). The
@@ -148,15 +148,15 @@ then the wind comes back as it would. `GLASS` lines in the log.
   `14 the new mast from the village` (fetched from the dock by script,
   stepped, sailed). `TOUR_ARGS="-tour-lower-sail 3"` lowers the sail 3 s into
   the warning sign.
-- `node tools/landing.mjs save [--from 150]` (Play mode): a save between the
+- `node tools/measure/land/landing.mjs save [--from 150]` (Play mode): a save between the
   mast breaking and landing, then the open sea's skip point, then the save
   loaded: whether the mast is broken, the gust due again, the starting wind
   blowing (the save folder is put back after).
-- `node tools/landing.mjs sign <folder> [--from 135] [--every 1]`: pictures of
+- `node tools/measure/land/landing.mjs sign <folder> [--from 135] [--every 1]`: pictures of
   the sign from the raft, looking astern.
-- `node tools/net.mjs <folder> 120 local gust`: two players; the mast breaks
+- `node tools/make/net.mjs <folder> 120 local gust`: two players; the mast breaks
   on both, the joiner fetches and steps the new mast.
-- `node tools/net.mjs <folder> 170 local breeze`: both begin wrecked, make the
+- `node tools/make/net.mjs <folder> 170 local breeze`: both begin wrecked, make the
   raft with both aboard and then lay it off the dock's head, and print how far
   apart the two have the wind while the starting wind blows and after it is
   let go (each report line has the wind and the starting wind).
@@ -207,11 +207,11 @@ then the wind comes back as it would. `GLASS` lines in the log.
 
 Checks:
 
-- `node tools/washup.mjs` (Play mode, the whole game 8 times as fast): a
+- `node tools/measure/land/washup.mjs` (Play mode, the whole game 8 times as fast): a
   swimmer 20 m from the raft for five minutes, one hanging on, one in the
   village's shallows and one in its lagoon (none lost), and one 300 m off
   (lost at 90 s, and where it came to).
-- `node tools/washup.mjs things [--pictures <folder>]` (B57, Play mode, 8
+- `node tools/measure/land/washup.mjs things [--pictures <folder>]` (B57, Play mode, 8
   times as fast): lost off the starting island holding a log, then the mast,
   then 300 m off the open sea's raft holding nothing, one and two bundles (one
   more on the raft's deck), torches, moulds, rolled sails, a bundle and a
@@ -221,7 +221,7 @@ Checks:
   (ground, not rock), the sand there, anything it is inside; then saved,
   moved and loaded. `StrewnTests` (core and Editor) holds the rules on every
   island of seed 1.
-- `node tools/net.mjs <folder> 140 local washup`: the joiner 900 m off the
+- `node tools/make/net.mjs <folder> 140 local washup`: the joiner 900 m off the
   raft, holding two bundles the host laid on its deck (`Net/NetWashUpTest`,
   a third stays aboard); prints its place going from the sea to the beach on
   both machines, the host's hour, and each machine's bundles at the end, held
@@ -249,9 +249,9 @@ every `Loose`:
   it, and letting go steps it. Carrying either within `PlacesShownWithin`
   (25 m) of the frame with a log missing, each empty log place shows a row of
   five small faint rings (`ShowsEmptyPlaces`, drawn by `HelmHud`), and the socket shows
-  nothing. `node tools/mast.mjs [--pictures <folder>]` checks it in play.
+  nothing. `node tools/measure/land/mast.mjs [--pictures <folder>]` checks it in play.
   Carrying any loose thing, Shift runs at 0.8 of running empty-handed (B76,
-  `Sailor.carriedRuns`); `node tools/carry.mjs` measures walking and running
+  `Sailor.carriedRuns`); `node tools/measure/land/carry.mjs` measures walking and running
   with each and checks it is still in hand and laid or let go as before;
 - bundles of flax: ids from 100, one a hand (`Sailor.Laden`, `Down`,
   `Closed`). A handle looked at more squarely than a bundle wins the hand;
@@ -279,8 +279,8 @@ point of its surface nearest to where the hand reaches from, low in front of its
 the core: every `LooseKind` has an axis, a new kind with none fails `LooseGripsTests`; `Loose.HandOn` gives each kind's
 length and thickness, `LooseThings.HandOn` finds what a player holds, a hauled timber log by its end). One's own body
 (`Sailor`, ashore and aboard) and another's (`NetSailor`) re-place what they carry after their eyes are set each frame
-(`CarryMine`, `CarryFor`), so the hands are never a frame behind it. `node tools/hands-ashore.mjs [--film <folder>]`
-measures each wrist against the drawn thing; `net.mjs <folder> 100 local ashore` the same seen by a second player.
+(`CarryMine`, `CarryFor`), so the hands are never a frame behind it. `node tools/measure/land/hands-ashore.mjs [--film <folder>]`
+measures each wrist against the drawn thing; `make/net.mjs <folder> 100 local ashore` the same seen by a second player.
 
 Let go: on the rack if looked at within reach, else on the deck looked at or
 under the hand, else it falls from where the look goes (at most `TossedTo`,
@@ -372,14 +372,14 @@ Shared as `NetWorld`'s `LooseShared` list and the pulls list (RPCs `TakeRpc`,
 - Shared (`LooseShared.flame`, `StandRpc`), saved (version 9: `flame`, the
   state and slot; a save older than 9 leaves the village's torches as they
   are). `TORCH` lines in the log.
-- `node tools/torch.mjs [--pictures <folder>] [--rain-out 12]` (Play mode, at
+- `node tools/measure/land/torch.mjs [--pictures <folder>] [--rain-out 12]` (Play mode, at
   night): the dock's lit, the spares out; a lit torch from the dock carried
   aboard (its light on the deck), stood on the deck, let go over the side (out
   within a second), a spare lit at the fire and another from it, in steady
   rain (shrinking, out within the set time, not back after), relit at the
   fire, stood in the ground, saved and loaded.
-- `node tools/net.mjs <folder> 120 local torch` (`Net/NetTorchTest`).
-- `node tools/bench.mjs 2560 1440 "" -bench-views torch-night`: the
+- `node tools/make/net.mjs <folder> 120 local torch` (`Net/NetTorchTest`).
+- `node tools/measure/bench.mjs 2560 1440 "" -bench-views torch-night`: the
   village at night with a lit torch stood in the view.
 
 ### Timber and resin (B152, `Haul`, `Tow`, `ResinTree`)
@@ -415,11 +415,11 @@ Shared as `NetWorld`'s `LooseShared` list and the pulls list (RPCs `TakeRpc`,
 - Shared: the loose list (a towed log's `on` is its boat), `HaulRpc`, `TowRpc`, `ResinRpc`. Saved
   (version 11: the logs where they lie, a log in tow of the raft towed again; an older save leaves the logs
   where they are). `TIMBER` and `RESIN` lines in the log.
-- `node tools/haul.mjs` (Play mode, one player): dragged down the slope (how fast against walking), let
+- `node tools/measure/land/haul.mjs` (Play mode, one player): dragged down the slope (how fast against walking), let
   go in the cove's water (floats), tied from the raft, towed 500 m on the autopilot, the raft jumped off
   the village with it, cast off and dragged ashore there (landed), a resin tree gathered bare, saved and
-  loaded. `node tools/polar.mjs Raft --tow`: the raft's speed table towing a log (against
-  `node tools/polar.mjs Raft`). `node tools/net.mjs <folder> 300 local haul` (`Net/NetHaulTest`): two lift
+  loaded. `node tools/measure/boats/polar.mjs Raft --tow`: the raft's speed table towing a log (against
+  `node tools/measure/boats/polar.mjs Raft`). `node tools/make/net.mjs <folder> 300 local haul` (`Net/NetHaulTest`): two lift
   a log into the water, the host tows it 500 m, the joiner drags it ashore at the village. `HaulTests`
   (core and Editor).
 
@@ -440,10 +440,10 @@ Shared as `NetWorld`'s `LooseShared` list and the pulls list (RPCs `TakeRpc`,
   sail (D6): nothing needs anyone there.
 - Shared (`NetWorld`: what is in and when; the canoe's stowing and place as any boat's), saved (version 12:
   `canoeLogs`, `canoeLumps`, `canoeLogsAt`, `canoeLumpsAt`, -1 for not yet).
-- `node tools/canoe.mjs [--pictures <folder>]` (Play mode): the yard empty, a log taken, both and the hollowing,
+- `node tools/measure/land/canoe.mjs [--pictures <folder>]` (Play mode): the yard empty, a log taken, both and the hollowing,
   the clock moved on through it, the shaped hull waiting for resin, saved and loaded, five lumps taken, sealing,
   launched afloat, then the player aboard sitting and the canoe sailed a minute on its autopilot.
-  `node tools/net.mjs <folder> 110 local canoe` (`Net/NetCanoeTest`): the host brings it all and moves the clock;
+  `node tools/make/net.mjs <folder> 110 local canoe` (`Net/NetCanoeTest`): the host brings it all and moves the clock;
   both machines' step held against each other. `CanoeBuildTests` (core and Editor).
 
 ### Sandcastles (B99, `Sandcastles`, `SandcastleBook`, `Moulds`)
@@ -468,8 +468,8 @@ Shared as `NetWorld`'s `LooseShared` list and the pulls list (RPCs `TakeRpc`,
   at a free place on it (`ShelfPlaces`, 25 degrees and within reach plus 1.5 m;
   the aim ring on it) goes back there, lying still (`LooseThings.Shelve`, a
   joiner's by `ShelveRpc`); saved as any still loose thing. A save from before
-  B231 keeps its two moulds. `node tools/mould-shelf.mjs [--pictures <folder>]`;
-  `node tools/net.mjs <folder> 60 local shelf` (`NetShelfTest`: each player
+  B231 keeps its two moulds. `node tools/measure/land/mould-shelf.mjs [--pictures <folder>]`;
+  `node tools/make/net.mjs <folder> 60 local shelf` (`NetShelfTest`: each player
   takes one, the joiner puts its back).
 - **Knocking down:** any player's feet within the tower's radius plus 0.25 m
   of a castle (walking or coming down from a jump) knock it down to its
@@ -486,14 +486,14 @@ Shared as `NetWorld`'s `LooseShared` list and the pulls list (RPCs `TakeRpc`,
   **Not saved** (a load clears them); the moulds are loose things, saved as
   the rest (save version 10; an older save leaves the moulds where they are).
   `SANDCASTLE` lines in the log.
-- `node tools/sandcastle.mjs [--pictures <folder>]` (Play mode, begun
+- `node tools/measure/land/sandcastle.mjs [--pictures <folder>]` (Play mode, begun
   wrecked): with the sea calmed, a mound just above the still water and a
   castle on it, another higher up, the low one walked into, then the swell
   back: the sea takes the low mound, the high castle stands.
-- `node tools/net.mjs <folder> 70 local castles` (`Net/NetCastleTest`): the
+- `node tools/make/net.mjs <folder> 70 local castles` (`Net/NetCastleTest`): the
   joiner scoops, stamps with the wreck's mould and walks into it; the two
   machines' heaps held against each other once a second.
-- `node tools/bench.mjs 2560 1440 "" -bench-views wreck-beach,castles`: the
+- `node tools/measure/bench.mjs 2560 1440 "" -bench-views wreck-beach,castles`: the
   wreck's beach with and without six heaps (four castles) in the view.
 
 ### Soft sand (B209, `SandPatch`, `SandPatchPlan`, `SandPatch.compute`; GLOSSARY: soft sand)
@@ -520,7 +520,7 @@ Shared as `NetWorld`'s `LooseShared` list and the pulls list (RPCs `TakeRpc`,
   keyword on only while the square is live). There the old drawing gives way: prints become hollows and the
   mounds the sand's own (`Footprints` and `Sandcastles` skip what `SandPatch.Shows`); the castles, the moulds and
   the sea taking them are as before. `shown` off: kept but not drawn, the old drawing back.
-- `node tools/sand.mjs [--film <folder>]` (Play mode, begun wrecked, the sea calmed): six scoops (the mound's middle
+- `node tools/measure/land/sand.mjs [--film <folder>]` (Play mode, begun wrecked, the sea calmed): six scoops (the mound's middle
   and its moat near and far read back from the square), walked through, 40 m away and back (kept), a mound low on
   the beach under the swell (smoothed away). `SandPatchPlanTests` (core).
 
@@ -554,27 +554,27 @@ Shared as `NetWorld`'s `LooseShared` list and the pulls list (RPCs `TakeRpc`,
 - **Prints keep the sand (B224):** a print's rim is raised by as much as its hollow presses, summed over the
   square's own texels (`SandPatchPlan.PrintRimFor`, `_StampC`), so walking neither makes nor loses sand (before,
   a rim at 0.35 lost about 130 cm3 a print).
-- `node tools/poured-castle.mjs [--film <folder>]`: pour a heap by hand, stamp it, walk into it and over the patch,
+- `node tools/measure/land/poured-castle.mjs [--film <folder>]`: pour a heap by hand, stamp it, walk into it and over the patch,
   the sand's total read back after each.
-- `node tools/sand-hands.mjs [--film <folder>]`; `node tools/net.mjs <folder> 90 local sandhands`.
+- `node tools/measure/land/sand-hands.mjs [--film <folder>]`; `node tools/make/net.mjs <folder> 90 local sandhands`.
 
 ### Checks
 
-- `node tools/flax.mjs [--times 2] [--sail 200] [--verbose]` (Play mode, the
+- `node tools/measure/land/flax.mjs [--times 2] [--sail 200] [--verbose]` (Play mode, the
   whole game twice as fast): pulls seven bundles by hand and lays them on the
   deck, skips to the open sea and sails 200 m (each where it was?), lets one go
   over the side (floats, falls astern?), skips to the village, hangs six on the
   rack, saves, takes three off and loads (six on the rack?).
-- `node tools/net.mjs <folder> 90 local flax` (`NetFlaxTest`): the joiner pulls
+- `node tools/make/net.mjs <folder> 90 local flax` (`NetFlaxTest`): the joiner pulls
   a bundle and lays it on the deck; the host sees it there.
-- `node tools/loom.mjs [--pictures <folder>]` (Play mode, twice as fast):
+- `node tools/measure/land/loom.mjs [--pictures <folder>]` (Play mode, twice as fast):
   twelve hung and the clock moved on six and twelve hours at the village and
   4 km off, the sail carried from the dock and fitted by hand, the old one put
   back, a save between the steps.
-- `node tools/net.mjs <folder> 100 local sail` (`NetSailTest`): the host hangs
+- `node tools/make/net.mjs <folder> 100 local sail` (`NetSailTest`): the host hangs
   twelve, moves the clock on twelve hours and puts the sail aboard; the joiner
   fits it.
-- `node tools/polar.mjs Raft --woven`: the raft's boat speed table under the
+- `node tools/measure/boats/polar.mjs Raft --woven`: the raft's boat speed table under the
   woven sail.
 - The scripted run's `16` lines: the open sea before the wind held by hand,
   under each sail in turn (the whole run only).

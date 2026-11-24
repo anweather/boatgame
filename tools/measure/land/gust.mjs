@@ -2,10 +2,10 @@
 // A gust you see coming and hold on for (B103), checked in play: Play mode in the open Editor, aboard the raft off the village, the first trip's gust brought 10 s ahead to strike at the raft (Sky.gustStrikes, its strength 5 and its way the starting wind's): once with both hands empty (thrown off, downwind, a GUST line) and once holding the tiller (still aboard); each time how far off the dark band is at 8, 5 and 2 s before it strikes (it runs at Sky.GustRuns). --pictures <folder>: then a third gust seen from 4 m over the raft looking upwind, at 8, 5 and 2 s before it and as it strikes.
 import { existsSync, mkdirSync, statSync } from 'node:fs';
 import path from 'node:path';
-import * as editor from './lib/editor.mjs';
-import { take } from './lib/lock.mjs';
+import * as editor from '../../lib/editor.mjs';
+import { take } from '../../lib/lock.mjs';
 
-const usage = 'node tools/gust.mjs [--pictures <folder>]';
+const usage = 'node tools/measure/land/gust.mjs [--pictures <folder>]';
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }
 const flag = (name, d) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : d; };

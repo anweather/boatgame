@@ -2,7 +2,7 @@ using System.Globalization;
 using Unity.Netcode;
 using UnityEngine;
 
-// A test of resting with two players (B120; tools/net.mjs <folder> 90 local rest), on both copies (-net-test-rest; NetSession adds it). Both begin aboard the raft at sea; the host lays it upright 70 m off the village's dock and comes aboard. The joiner goes to the raft's starboard side, facing out, and sits on its edge, lies back, sits up and stands by walking in; then the host does the same on the port side. Each watches the other and saves a picture of the other sitting and lying (in its film folder). Twice a second of the shared clock each copy logs a NET REST line: the pose, the edge and the eyes' height over the feet of the joiner and of the host, as it has them.
+// A test of resting with two players (B120; tools/make/net.mjs <folder> 90 local rest), on both copies (-net-test-rest; NetSession adds it). Both begin aboard the raft at sea; the host lays it upright 70 m off the village's dock and comes aboard. The joiner goes to the raft's starboard side, facing out, and sits on its edge, lies back, sits up and stands by walking in; then the host does the same on the port side. Each watches the other and saves a picture of the other sitting and lying (in its film folder). Twice a second of the shared clock each copy logs a NET REST line: the pose, the edge and the eyes' height over the feet of the joiner and of the host, as it has them.
 public class NetRestTest : MonoBehaviour
 {
     float stepAt;

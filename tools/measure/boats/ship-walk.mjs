@@ -2,11 +2,11 @@
 // The ship's levels walked by the player (B261), in the open Editor's Play mode: the ship laid at her mooring and cast off, her sails set and held 100 degrees off the wind in a 1 m swell, the player walks from the rowers' place on the lower deck up the hatch, aft up a stair to the wheel, forward up a stair to the fore deck, to the bow, back down and into the cabin, each step read back: on a deck or a stair (ShipWalk.SurfaceAt) and still aboard. Prints a line a leg and "the walk: every step on a deck" or the steps that were not; --film <folder> films it from one's own eyes (FrameMeter.Record, an MP4 by ffmpeg), and a picture from the crow's nest (stood there: the rope ladders are not yet climbed).
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
-import * as editor from './lib/editor.mjs';
-import { take } from './lib/lock.mjs';
-import { encode } from './lib/guard.mjs';
+import * as editor from '../../lib/editor.mjs';
+import { take } from '../../lib/lock.mjs';
+import { encode } from '../../lib/guard.mjs';
 
-const usage = 'node tools/ship-walk.mjs [--film <folder>]';
+const usage = 'node tools/measure/boats/ship-walk.mjs [--film <folder>]';
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }
 const filmAt = args.includes('--film') ? path.resolve(args[args.indexOf('--film') + 1]) : null;

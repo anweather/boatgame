@@ -2,9 +2,9 @@
 // The view kept out of the raft and every hull, checked in play (B41, B34): Play mode in the open Editor. In fair weather and in the storm, the player swims at the raft's sides and ends pressing into it, treads water under its deck's edge looking up, hangs on to each side, and climbs aboard; then goes over the side in the storm 3 m off the beam and swims back (B34's case). For each, the share of frames with the view in something as the scripted run measures it (Play/Probe, a 0.12 m ball at the eyes a frame late), the share with the eyes within 0.12 m of a boat's hull as it is drawn, and the share with the camera's near plane inside a hull as drawn; all must be 0%. With --pictures <folder>: the view in each case.
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
-import * as editor from './lib/editor.mjs';
+import * as editor from '../../lib/editor.mjs';
 
-const usage = `node tools/view-clear.mjs [--seconds 20] [--only <word>] [--pictures <folder>] [--verbose]
+const usage = `node tools/measure/play/view-clear.mjs [--seconds 20] [--only <word>] [--pictures <folder>] [--verbose]
     a table, a line a case: the scripted run's "view in something", the eyes against a hull as drawn, the near
     plane inside a hull, and when it was so (swimming, hanging on, climbing, aboard); then "view clear: as meant"
     or "view clear: NOT as meant"`;

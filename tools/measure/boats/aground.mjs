@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // A raft run aground and got off again (B187), in Play mode in the open Editor: at the home beach, the wreck island's beach and the home reef's shallowest coral, the raft is run in at speed with its oars full ahead (or laid high on the shore), then rowed full astern; if it is still on after the rowing, the player gets off at the bow and walks into it from the water. Prints the seconds each took to get it 3 m back and afloat.
-import * as editor from './lib/editor.mjs';
-import { take } from './lib/lock.mjs';
+import * as editor from '../../lib/editor.mjs';
+import { take } from '../../lib/lock.mjs';
 
-const usage = `node tools/aground.mjs [home wreck reef] [--high 0.1] [--sail] [--row 30] [--push 40]
+const usage = `node tools/measure/boats/aground.mjs [home wreck reef] [--high 0.1] [--sail] [--row 30] [--push 40]
     for each place: the raft brought 25 m off the shore facing it at 2.5 m/s with both oars full ahead until it
     stops aground (40 s at most), or with --high laid on the shore where the water is that deep (m) under its middle (less than 0: ground that far over the still sea);
     then rowed full astern (--row seconds) and, if it is not off, the player in the water at the bow walking into it

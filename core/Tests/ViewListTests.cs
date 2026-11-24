@@ -8,7 +8,7 @@ public class ViewListTests
     static string Repo()
     {
         var d = new DirectoryInfo(TestContext.CurrentContext.TestDirectory);
-        while (d != null && !File.Exists(Path.Combine(d.FullName, "tools", "golden-views.txt"))) d = d.Parent;
+        while (d != null && !File.Exists(Path.Combine(d.FullName, "tools", "check", "golden-views.txt"))) d = d.Parent;
         Assert.That(d, Is.Not.Null, "the repo's root");
         return d.FullName;
     }
@@ -16,7 +16,7 @@ public class ViewListTests
     [Test]
     public void EveryViewsFileReads()
     {
-        foreach (var name in new[] { "golden-views.txt", "horizon-views.txt", "t52-views.txt" })
+        foreach (var name in new[] { "check/golden-views.txt", "views/far/horizon-views.txt", "views/near/near-views.txt" })
         {
             var file = Path.Combine(Repo(), "tools", name);
             if (!File.Exists(file)) continue;
@@ -29,7 +29,7 @@ public class ViewListTests
     [Test]
     public void TheGoldenViewsAre24()
     {
-        var views = ViewList.Parse(File.ReadAllText(Path.Combine(Repo(), "tools", "golden-views.txt")));
+        var views = ViewList.Parse(File.ReadAllText(Path.Combine(Repo(), "tools", "check", "golden-views.txt")));
         Assert.That(views.Count, Is.EqualTo(24));
         var storm = views.Single(v => v.name == "storm-edge");
         Assert.That(storm.storm, Is.True);

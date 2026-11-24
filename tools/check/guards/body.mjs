@@ -1,6 +1,6 @@
 // Guard (B241): one's own body never inside the raft (its logs and beams), its mast or its yard, holding and working each hold (the tiller, both oars, the sheet, the halyard, the anchor's line, the horn) kneeling, and the tiller and the oars seated; the number is how deep the body went into any of them at worst, each part of it taken as thick as it is (the chest 0.12 m round its bone, an arm 0.05).
-import * as editor from '../lib/editor.mjs';
-import { evaluator, fresh, film, wait } from '../lib/guard.mjs';
+import * as editor from '../../lib/editor.mjs';
+import { evaluator, fresh, film, wait } from '../../lib/guard.mjs';
 
 const holds = [['Tiller'], ['Oar', 'Oar'], ['Sheet'], ['Halyard'], ['Anchor'], ['Horn']];
 const seatedHolds = [['Tiller'], ['Oar', 'Oar']];

@@ -3,9 +3,9 @@
 import { spawnSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
-import * as editor from './lib/editor.mjs';
+import * as editor from '../../lib/editor.mjs';
 
-const usage = `node tools/seated.mjs [--seconds 20] [--film <folder>] [--verbose]
+const usage = `node tools/measure/play/seated.mjs [--seconds 20] [--film <folder>] [--verbose]
     a table of the eyes' and the deck's motion kneeling, sitting and sitting hurried, then "seated: as meant"
     (seated, the eyes never move faster than the deck in real time and are steadier; hurried, 95% of frames carry at most 0.25 s of the world and the view takes no more of the hull's turning than at once)`;
 

@@ -1,7 +1,7 @@
 // The foam's check (in Play mode): how much of the sea round the view is foam now, as the share of
 // the square that is thick (over 0.6), thin (over 0.15) and its mean. Whitecaps cover about 1% of a
 // real sea in a fresh breeze, 5% in a gale and a fifth or more in a storm (with their fading patches).
-//   unity command eval --result-only --timeout 120 -- "$(cat ../tools/foam.cs)"
+//   unity command eval --result-only --timeout 120 -- "$(cat ../tools/measure/sea/foam.cs)"
 var foam = SeaFoam.Instance;
 if (foam == null || foam.Texture == null) return "no foam (Play mode?)";
 var rt = foam.Texture;

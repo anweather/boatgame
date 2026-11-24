@@ -81,15 +81,15 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   coral, and draws rivers and lakes as still water (flat, glossy). The far shape takes the same looks
   (`IslandFar`, `MadeLooks.Far`: 0.9 of the chart's colour in linear light, mottled; before I16 the chart's sRGB colour was
   taken as linear and the far shape stood a third brighter than the raised ground where one hands over to the other, 2 km
-  from the island's middle: `views.mjs tools/made-island-handover.txt <folder> --game -made-islands`, then
-  `python tools/handover.py <folder>` sets the land's colour either side against each other). Pictures: `views.mjs tools/made-island-looks.txt
+  from the island's middle: `views/views.mjs tools/views/far/made-island-handover.txt <folder> --game -made-islands`, then
+  `python tools/views/handover.py <folder>` sets the land's colour either side against each other). Pictures: `views.mjs tools/views/far/made-island-looks.txt
   <folder> --game -made-islands`; `docs/backlog/pictures/I08/`.
 - **In play, behind a switch** (I07): `MadeIslandsSwitch.On(args, kept)` (plain, `MadeIslandsSwitchTests`): on with
   `-made-islands` on the command line, or with the menu's Debug page's Advanced row "Generated islands" (`Settings.MadeIslandsKept`,
   from the next start); a run a tool drives (`-tour`, `-bench`, `-views`) ignores the kept choice. `InPlay/MadeIslandsInPlay`
   installs it before the scene loads (`ISLANDS made by the island maker` in the log); off, nothing changes. Both players
   must start with the same switch: the host does not send it. Arrivals: `bench.mjs ... -made-islands -bench-arrive
-  "<name>@<x>,<z>;..."` (from 5.2 km to 1.4 km off the island's reach); pictures: `views.mjs tools/made-island-views.txt
+  "<name>@<x>,<z>;..."` (from 5.2 km to 1.4 km off the island's reach); pictures: `views.mjs tools/views/far/made-island-views.txt
   <folder> --game -made-islands`.
 
 - **Made off the main thread in play** (I12): `MadeIslands.Use(true)` (what `MadeIslandsInPlay` installs) never makes an

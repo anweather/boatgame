@@ -44,11 +44,11 @@ Everything goes through the `unity` CLI against the open Editor, with
 
 ```sh
 unity status --until-ready      # wait out imports and domain reloads
-node tools/compile.mjs [build]  # compile, print C# errors; build also rebuilds the scene
-node tools/tests.mjs            # the EditMode tests, then "all passed"
-node tools/lint.mjs             # ends "no errors"
-node tools/tour.mjs [quick]     # the scripted run against this machine's kept numbers
-node tools/build.mjs; node tools/net.mjs <folder> 30   # the build starts, two players
+node tools/make/compile.mjs [build]  # compile, print C# errors; build also rebuilds the scene
+node tools/check/tests.mjs            # the EditMode tests, then "all passed"
+node tools/work/lint.mjs             # ends "no errors"
+node tools/check/tour.mjs [quick]     # the scripted run against this machine's kept numbers
+node tools/make/build.mjs; node tools/make/net.mjs <folder> 30   # the build starts, two players
 ```
 
 Read an eval's answer with `--result-only`. More: `docs/editor-driving.md`.
@@ -56,9 +56,9 @@ Read an eval's answer with `--result-only`. More: `docs/editor-driving.md`.
 ## Always
 
 - **Scenes are built by the builder, never edited by hand** (D1). After
-  changing the builder or a serialized default: `node tools/compile.mjs build`.
+  changing the builder or a serialized default: `node tools/make/compile.mjs build`.
 - **Tell the time by `GameClock`, never Unity's `Time`** (D17;
-  `docs/game-clock.md`); `lint.mjs` fails a new direct read.
+  `docs/game-clock.md`); `work/lint.mjs` fails a new direct read.
 - **No comments in code** but one at the top of a file (root `CLAUDE.md`).
 - **One MonoBehaviour a file, named as the file:** a second one is lost from a
   build, and its scene then will not load ("level0 is corrupted").
@@ -74,7 +74,7 @@ Read an eval's answer with `--result-only`. More: `docs/editor-driving.md`.
 - **A number from the seed comes from `Seeded`** (`Scripts/Sea/Seeded.cs`,
   B169), never a new private hash; a new variant goes there, with its old
   copy beside it in `core/Tests/SeededTests.cs` if it replaces one.
-- **Frame rate is judged on a build** (`tools/bench.mjs`), never in the Editor.
+- **Frame rate is judged on a build** (`tools/measure/bench.mjs`), never in the Editor.
 - **Tools that draw or measure frames take the graphics lock**
   (`../tools/CLAUDE.md`); stop only your own clone's Editor and build.
 
@@ -84,14 +84,14 @@ Read an eval's answer with `--result-only`. More: `docs/editor-driving.md`.
   `unity/` differ leaves it stuck ("ready" but answering nothing). Close it
   first (`unity close unity`).
 - **Kill a stuck Editor by its pid** from `unity status` in its own folder
-  (`taskkill //PID <pid> //F`), never by name; then `node tools/reopen.mjs open`
+  (`taskkill //PID <pid> //F`), never by name; then `node tools/make/reopen.mjs open`
   (it sets a stale `unity/Temp/__Backupscenes` aside, which else hangs the next
-  Editor on "Recovering Scene Backups"). `reopen.mjs restart` does both.
+  Editor on "Recovering Scene Backups"). `make/reopen.mjs restart` does both.
 - **A build or an Editor opening leaves the tree clean** (T27): a changed file after
   either is a fault. A new `WindowsBuild.Version` goes in with `bundleVersion` in
-  `ProjectSettings.asset` (`tools/build-version.test.mjs`).
+  `ProjectSettings.asset` (`tools/make/build-version.test.mjs`).
 - **PowerShell drops an empty `""` argument:** run such commands from Bash.
-- **`unity command test run` never returns** here: use `tools/tests.mjs`.
+- **`unity command test run` never returns** here: use `tools/check/tests.mjs`.
 - **A build starts wrecked on the starting island; the Editor and the tools
   start aboard off the village** (`-aboard` makes a build do the same).
 

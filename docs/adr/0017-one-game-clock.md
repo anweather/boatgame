@@ -33,13 +33,13 @@ Parent: D3 (the sea runs on a shared clock).
     threads as it goes. `Probe.Hurry` and `PolarProbe` set the multiplier in
     the Editor and put it back.
   - **What may read real time** (the only exceptions, listed in
-    `tools/lint.mjs`, `clockFree`, and in `unity/docs/game-clock.md`): the clock
+    `tools/work/lint.mjs`, `clockFree`, and in `unity/docs/game-clock.md`): the clock
     itself, the menu (`PauseMenu`, `Settings`), the frame meter and the cost
     lines, the voices, the playtest notes' file names, a test's own timeout
     (`Probe` ends a test scene nobody has asked about in 15 s) and a test's own
     wall time and report (`TourRunner`, `NetSession`). The slowest frame and
     a note's frames a second are measured by `GameClock.FrameTookSeconds`.
-  - **Kept so by a check:** `node tools/lint.mjs`, rule `clock`: a direct
+  - **Kept so by a check:** `node tools/work/lint.mjs`, rule `clock`: a direct
     read in game code outside the exceptions is a warning where it is old
     and an error where it is new or changed.
 - **Why:** every "proved" in this project rests on the scripted run, and

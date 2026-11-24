@@ -7,7 +7,7 @@ using UnityEngine;
 // at a pace, worked out by the same calls the sky makes for the camera (WeatherCells, Sky.FeltStrength): the wind
 // where it passes each wind level, each storm overhead (storm over 0.5) arriving and leaving, the sun setting and
 // rising, night and the village's fires; and the moment of the next storm, so a world can begin a set time before
-// it (StormIn, through the weather's start). Pure arithmetic from the seed and the settings (D2): tools/weather.mjs.
+// it (StormIn, through the weather's start). Pure arithmetic from the seed and the settings (D2): tools/measure/weather/weather.mjs.
 public static partial class WeatherAhead
 {
     public struct Moment

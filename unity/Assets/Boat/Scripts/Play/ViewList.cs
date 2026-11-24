@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Globalization;
 
-// A list of views for the game to take pictures of (T52, tools/views.mjs; the golden views' syntax, tools/golden-views.txt): a line a view, name hour place yaw pitch fov weather with near, the weather a list of key=value read here into what the view holds (the sky's fields, a storm in sight, a flash, fog, the wind, the world's radius, the detail, a rocking camera, a layer, the player flown there or the camera set, a view over 500 m marked high) and the pictures it makes.
+// A list of views for the game to take pictures of (T52, tools/views/views.mjs; the golden views' syntax, tools/check/golden-views.txt): a line a view, name hour place yaw pitch fov weather with near, the weather a list of key=value read here into what the view holds (the sky's fields, a storm in sight, a flash, fog, the wind, the world's radius, the detail, a rocking camera, a layer, the player flown there or the camera set, a view over 500 m marked high) and the pictures it makes.
 public sealed class ViewSpec
 {
     public string name, place, yaw, with, near;

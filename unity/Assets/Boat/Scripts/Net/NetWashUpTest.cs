@@ -4,7 +4,7 @@ using System.Text;
 using Unity.Netcode;
 using UnityEngine;
 
-// A test of washing up with things in hand, two players (B57; tools/net.mjs <folder> 140 local washup), on both copies (-net-test-washup on the joiner, -net-test-washup-host on the host; NetSession adds it). Once the joiner is in, the host lays two bundles of flax on its raft's deck and a third aboard to stay; the joiner, put in the sea 900 m off by NetSession, takes the two in its hands and holds them until it washes up. Every 5 s of the shared clock each copy logs a NET THINGS line: how many bundles it has, and each one's state and place (on the deck, where on it).
+// A test of washing up with things in hand, two players (B57; tools/make/net.mjs <folder> 140 local washup), on both copies (-net-test-washup on the joiner, -net-test-washup-host on the host; NetSession adds it). Once the joiner is in, the host lays two bundles of flax on its raft's deck and a third aboard to stay; the joiner, put in the sea 900 m off by NetSession, takes the two in its hands and holds them until it washes up. Every 5 s of the shared clock each copy logs a NET THINGS line: how many bundles it has, and each one's state and place (on the deck, where on it).
 public class NetWashUpTest : MonoBehaviour
 {
     public const int First = 900, Aboard = 902;

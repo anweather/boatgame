@@ -1,4 +1,4 @@
-// Runs the .NET build of the game's pure code (core/, T08), for machines with no Unity: the weather's tables, asked as tools/weather.mjs asks the Editor, and sailing's quick run (T16, tools/sailing.mjs); each project built once a run.
+// Runs the .NET build of the game's pure code (core/, T08), for machines with no Unity: the weather's tables, asked as tools/measure/weather/weather.mjs asks the Editor, and sailing's quick run (T16, tools/check/sailing.mjs); each project built once a run.
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { availableParallelism } from 'node:os';
 import { existsSync } from 'node:fs';

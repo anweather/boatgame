@@ -1,4 +1,4 @@
-# The glass sea's reflection measured (B74): on a picture taken level with the horizon (tools/glass.mjs --reflect), python tools/reflect.py bands <png> <vfov> | below <png> <vfov> | stars <png> <vfov> <from> <to> [threshold]; on a film (tools/calm.mjs --film), python tools/reflect.py flash <folder> <the horizon's height from the top, 0 to 1> [flipped]: the whole sea's brightness frame to frame
+# The glass sea's reflection measured (B74): on a picture taken level with the horizon (tools/measure/sea/glass.mjs --reflect), python tools/measure/sea/reflect.py bands <png> <vfov> | below <png> <vfov> | stars <png> <vfov> <from> <to> [threshold]; on a film (tools/measure/sea/calm.mjs --film), python tools/measure/sea/reflect.py flash <folder> <the horizon's height from the top, 0 to 1> [flipped]: the whole sea's brightness frame to frame
 import sys
 from PIL import Image, ImageChops, ImageFilter
 import math

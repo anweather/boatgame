@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 // The crossing's wind and sea in play and in the core side by side (T28): Play mode in the open Editor, the village canoe laid at points along the crossing to the forest island, each read as the player feels it there (the sea's weather, its waves' height); then the core asked at the same seed, hour and place (core/Sailing `sea`, CrossingSea, which QuickRun.Cross sails in).
-import * as editor from './lib/editor.mjs';
-import * as core from './lib/core.mjs';
-import { take } from './lib/lock.mjs';
+import * as editor from '../../lib/editor.mjs';
+import * as core from '../../lib/core.mjs';
+import { take } from '../../lib/lock.mjs';
 
-const usage = `node tools/crossing-sea.mjs [--leg 2700] [--wind 0.3] [--waves 0.2]
+const usage = `node tools/measure/sea/crossing-sea.mjs [--leg 2700] [--wind 0.3] [--waves 0.2]
     a line a point (play, then the core), then "crossing sea: as meant" or "crossing sea: NOT as meant"
     --leg: the seconds of the world's clock a leg takes (the clock is put on to each point's share of it, as a crossing passes it)
     --wind: the most the wind level may differ; --waves: the most the waves' height may differ, as a share`;

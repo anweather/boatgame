@@ -1,5 +1,5 @@
-// The calm sea's check (B65, in Play mode): the calm where the view is, how glassy the water is there and upwind, the small waves' significant height (4 times the rms of their heights, read back from SmallWaves' squares, at the steepness the sea's shader gives them here), the foam round the view (as tools/foam.cs), the swell's significant height and the whole sea's.
-//   unity command eval --result-only --timeout 120 -- "$(cat ../tools/calm.cs)"
+// The calm sea's check (B65, in Play mode): the calm where the view is, how glassy the water is there and upwind, the small waves' significant height (4 times the rms of their heights, read back from SmallWaves' squares, at the steepness the sea's shader gives them here), the foam round the view (as tools/measure/sea/foam.cs), the swell's significant height and the whole sea's.
+//   unity command eval --result-only --timeout 120 -- "$(cat ../tools/measure/sea/calm.cs)"
 var sea = Sea.Instance;
 var small = UnityEngine.Object.FindFirstObjectByType<SmallWaves>();
 var foam = SeaFoam.Instance;

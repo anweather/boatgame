@@ -3,17 +3,17 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, statSync } from 'node:fs';
 import path from 'node:path';
-import * as editor from './lib/editor.mjs';
-import { here as machine, root } from './lib/machine.mjs';
-import { take } from './lib/lock.mjs';
+import * as editor from '../../lib/editor.mjs';
+import { here as machine, root } from '../../lib/machine.mjs';
+import { take } from '../../lib/lock.mjs';
 
-const usage = `node tools/fog.mjs tell [--hours 6.2,10] [--told 0.05]
+const usage = `node tools/measure/weather/fog.mjs tell [--hours 6.2,10] [--told 0.05]
     a dark post 1.5 m wide stood on the sea at 20 to 200 m, in the fog at its thickest: its contrast against the fog beside it,
     the distance where it falls to --told (the fog's setting, within 25%), and at three times the setting
-node tools/fog.mjs glow [--hours 5.5,6.2] [--told 0.05]
+node tools/measure/weather/fog.mjs glow [--hours 5.5,6.2] [--told 0.05]
     the raft set 40 to 320 m out from the village's fire, lit, in the fog at its thickest: how much brighter the fire's glow is
     than the fog round it at each distance, and how far it is seen (at least four times the setting)
-node tools/fog.mjs shots <folder>
+node tools/measure/weather/fog.mjs shots <folder>
     pictures: the grey wall coming, in the fog by day, the sun through it, the fire through it at night; and a contact sheet`;
 const args = process.argv.slice(2);
 if (!args[0] || args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(args[0] ? 0 : 1); }
@@ -227,7 +227,7 @@ s.TestLook(() => Village.Instance.Fire + UnityEngine.Vector3.up * 1.2f); return 
 var at = v.Fire + way * 200f; at.y = Sea.Instance.level; raft.transform.SetPositionAndRotation(at, UnityEngine.Quaternion.LookRotation(-way)); raft.GetComponent<UnityEngine.Rigidbody>().position = at; return 1;`);
   await editor.seconds(10);
   console.log(await shot(path.join(out, '6-the-fire-through-it-200m.png')));
-  execFileSync(machine.python, [path.join(root, 'tools', 'sheet.py'), out], { stdio: 'ignore' });
+  execFileSync(machine.python, [path.join(root, 'tools', 'views', 'sheet.py'), out], { stdio: 'ignore' });
   console.log(path.join(out, 'sheet.png'));
   await r(`${raftSeen('true')} return 1;`);
 }

@@ -1,4 +1,4 @@
-// Which EditMode test classes tools/tests.mjs runs (T21): by default only those the core does not build (core/Tests/Tests.csproj names the Editor's test files it builds, a class a file), so a file moved into the core leaves the Editor's run by itself; --all every class; --only the classes named. And how long the Editor has been up, from its pid.
+// Which EditMode test classes tools/check/tests.mjs runs (T21): by default only those the core does not build (core/Tests/Tests.csproj names the Editor's test files it builds, a class a file), so a file moved into the core leaves the Editor's run by itself; --all every class; --only the classes named. And how long the Editor has been up, from its pid.
 import { execFileSync } from 'node:child_process';
 
 export function coreClasses(csproj) {

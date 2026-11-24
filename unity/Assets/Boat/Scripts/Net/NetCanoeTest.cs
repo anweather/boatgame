@@ -2,7 +2,7 @@ using System.Globalization;
 using Unity.Netcode;
 using UnityEngine;
 
-// A test of the village's canoe seen by two players (B153; tools/net.mjs <folder> 120 local canoe), on both copies (-net-test-canoe; NetSession adds it). Both begin aboard the raft off the village. The host lets two timber logs go by the canoe yard, then moves the world's clock on through the hollowing and the shaping, lets five lumps of resin go there, and moves it on through the sealing to the launch. Twice a second of the shared clock each copy logs a NET CANOE line: the step it shows, how far through, what the village has taken, and whether the canoe is afloat and where.
+// A test of the village's canoe seen by two players (B153; tools/make/net.mjs <folder> 120 local canoe), on both copies (-net-test-canoe; NetSession adds it). Both begin aboard the raft off the village. The host lets two timber logs go by the canoe yard, then moves the world's clock on through the hollowing and the shaping, lets five lumps of resin go there, and moves it on through the sealing to the launch. Twice a second of the shared clock each copy logs a NET CANOE line: the step it shows, how far through, what the village has taken, and whether the canoe is afloat and where.
 public class NetCanoeTest : MonoBehaviour
 {
     double nextLog;

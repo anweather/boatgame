@@ -36,7 +36,7 @@ This file says where things are and how to set and check them.
 weather's settings by their place in the list, below); `Pace.cs` (beside it)
 is the part that reaches into the engine. Each kind's settings are declared in
 its own file (`Storms.cs`, `LandAndSeaBreeze.cs`); the table is what they
-declare (`node tools/weather.mjs kinds` prints it from the code).
+declare (`node tools/measure/weather/weather.mjs kinds` prints it from the code).
 
 | Setting | Default | What | Flag |
 |---|---|---|---|
@@ -101,7 +101,7 @@ higher one, so no other setting moves).
   does, and for the debug panel a label and a step, or steps); read with
   `pace[Storms.StormDays]`. From the declarations alone: `pace.json`
   (`PaceSettings.ToJson`, `FromJson`), the command line (`-` and the name,
-  dashed: `-storm-days`), `weather.mjs`'s flags (`--storm-days`), the debug
+  dashed: `-storm-days`), `measure/weather/weather.mjs`'s flags (`--storm-days`), the debug
   panel (a row a kind, the settings with a label), the host's share (the pace is
   sent byte for byte, 48 settings at most: `WeatherDials.Count`) and the save
   (by name, `Save.weather`; version 8; an older save's flat names are read). A
@@ -120,7 +120,7 @@ higher one, so no other setting moves).
 - **A new kind** (calm, fog): one file with its class and settings; in the core
   add the file to `core/World/World.csproj` (it lists the game's files one by
   one). `WeatherKindTests` makes one in the tests alone and checks it reaches
-  `pace.json`, the command line, the save and `weather.mjs`.
+  `pace.json`, the command line, the save and `measure/weather/weather.mjs`.
 
 ## The land and sea breezes (`LandAndSeaBreeze`, B61)
 
@@ -135,9 +135,9 @@ higher one, so no other setting moves).
 - Signs: a band of darker, ruffled water moving out from the shore as each
   comes (`Sea.shader` `BreezeWater`, from `Sky`), the village's smoke leaning
   with it, the island's heaped cloud keeping the sea breeze's hours.
-- `weather.mjs breeze [place] [--day <n>] [--light] [--strong]`: a day by the
+- `measure/weather/weather.mjs breeze [place] [--day <n>] [--light] [--strong]`: a day by the
   game hour (the weather's own wind, the breeze alone, the wind felt, how far
-  from straight off the island); `weather.mjs breeze reach`: the breeze along
+  from straight off the island); `measure/weather/weather.mjs breeze reach`: the breeze along
   the way out from the dock. `pace.mjs breeze [--dawn] [--out <m>] [--minutes
   <n>]` (Play mode): the raft leaving the dock at dawn and at 14 h untied, sail
   up, nobody rowing, and sailing in at 14 h, minute by minute. `pace.mjs
@@ -182,14 +182,14 @@ higher one, so no other setting moves).
   answer (2026-11-17): a lower rate there is right; a calm never meets a
   storm or its signs. `CalmTests` holds the home waters and the crossing to
   0.5 to 2 times, every place to at most 2 and to no storm or sign.
-- `weather.mjs calm [places] [--days 180] [--list]`: the calms at each place
+- `measure/weather/weather.mjs calm [places] [--days 180] [--list]`: the calms at each place
   against the set rate, their minutes, the wind in their middles, any met a
-  storm, their signs, the regions' width; `weather.mjs <place>` lists each
+  storm, their signs, the regions' width; `measure/weather/weather.mjs <place>` lists each
   calm and its signs with the rest of the weather ahead.
-  `pace.mjs calm [--lead 420] [--out 1500]` (Play mode): the raft under sail
+  `measure/weather/pace.mjs calm [--lead 420] [--out 1500]` (Play mode): the raft under sail
   1.5 km off the dock and a calm brought there by the weather's start
   (`WeatherAhead.CalmIn`): its speed and the wind every 30 s, when the wind
-  died against the forecast. `pace.mjs calmsave [--lead 40]` (Play mode): a
+  died against the forecast. `measure/weather/pace.mjs calmsave [--lead 40]` (Play mode): a
   calm brought over the camera, saved a minute into it, the pace changed so it
   is gone, the save loaded: the calm back after loading.
 - The sea's memory of the wind (`Sky.Past`, the last minutes at the camera's
@@ -246,7 +246,7 @@ Its numbers; how it looks (B66) is in `sky-and-light.md`, "Fog as it looks"; ste
   view's held weather or while the starting wind blows.
   `WeatherAhead.Moment.fog`, `.see`, `.still`; the weather ahead says "a fog:
   the grey wall closes in", its signs, and "the fog lifts".
-- Seed 1, 60 hours (`weather.mjs fog`): the village and the crossing 144
+- Seed 1, 60 hours (`measure/weather/weather.mjs fog`): the village and the crossing 144
   fogs each, 0.80 of the set rate, 94% within an hour of dawn or after rain
   (it rained there at most an hour before the fog's first sign), 3.2 to 10.4
   minutes each, the wind in a fog at most level 1.9; in stormy waters fewer
@@ -255,15 +255,15 @@ Its numbers; how it looks (B66) is in `sky-and-light.md`, "Fog as it looks"; ste
   minutes ahead; at its thickest 40 m every time at home, 89 to 100% within
   25% of the setting elsewhere (the rest at a bank's edge, cut by the
   light-wind rule).
-- `weather.mjs fog [places] [--days 180] [--list]`: the fogs at each place
+- `measure/weather/weather.mjs fog [places] [--days 180] [--list]`: the fogs at each place
   against the set rate, their hours and minutes, at dawn or after rain, the
   wind in them and in their signs, how far you see at the thickest, their
   signs; `--list` each one and its bank's reason. `pace.mjs fog [--lead
   300]` (Play mode): a fog brought over the camera at the village by the
   weather's start (`WeatherAhead.FogIn`): when it came and lifted in play
   against the forecast, the wind falling light against its first sign, the
-  least seen. `pace.mjs fogsave`: a fog saved a minute in, the pace changed,
-  the save loaded: the fog back. `pace.mjs net <folder> 120 --fog-in 40`:
+  least seen. `measure/weather/pace.mjs fogsave`: a fog saved a minute in, the pace changed,
+  the save loaded: the fog back. `measure/weather/pace.mjs net <folder> 120 --fog-in 40`:
   two players' fog and distance at the same moment (the report's `fog=` and
   `see=`).
 - `FogTests` (core and Editor, over 20 days of the pace to stay short) hold the rate, the hours, the wind, the
@@ -352,7 +352,7 @@ Its numbers; how it looks (B66) is in `sky-and-light.md`, "Fog as it looks"; ste
   that size rather than the mean of several). How often a
   storm comes over each place is unchanged; from home a storm stands within
   30 km about a third of the time, in stretches of about 11 minutes. Not
-  with `homeShare` 1 (B50's again). `weather.mjs home` prints the share
+  with `homeShare` 1 (B50's again). `measure/weather/weather.mjs home` prints the share
   within 30 km and its longest clear and stormy stretches.
 - One storm worth watching (B132): `homeSightKm` is 44 km (32 before), so every storm whose tower could
   stand within 40 km of home comes in the window. In each window one site is the watched storm
@@ -415,7 +415,7 @@ Its numbers; how it looks (B66) is in `sky-and-light.md`, "Fog as it looks"; ste
   storm's rain the whole closed sky round the eye (B78, B126,
   `sky-and-light.md`); flashes fall nearer a storm's middle.
   `Lightning.Held` (a place, a strike, a strength) holds one flash in place
-  of the clock's, for pictures (`tools/sky.mjs`'s `flash=`). Thunder plays through `Voices`
+  of the clock's, for pictures (`tools/views/sky.mjs`'s `flash=`). Thunder plays through `Voices`
   (`../Assets/Boat/Scripts/Sound/CLAUDE.md`).
 - How often a storm flashes is its own (B108), a sign of its strength:
   `Storms.Flash(size, storm, towers)` is a share of
@@ -467,42 +467,42 @@ does.
 
 ## Checks
 
-`node tools/weather.mjs` (no Play mode needed, out of Play mode; `here` needs
+`node tools/measure/weather/weather.mjs` (no Play mode needed, out of Play mode; `here` needs
 Play mode):
 
-- `weather.mjs [place] [--hours 3] [--weather-pace 2] [--reach 3.9] [--storm-in 600]`:
+- `measure/weather/weather.mjs [place] [--hours 3] [--weather-pace 2] [--reach 3.9] [--storm-in 600]`:
   the weather ahead at a place (`crossing`, `village`, `wreck`, `lane`, `here`,
-  or `x,z`) at the game's pace or the flags'. `weather.mjs village --hours 1`
+  or `x,z`) at the game's pace or the flags'. `measure/weather/weather.mjs village --hours 1`
   lists each storm's signs and size with the sun and the fires.
-- `weather.mjs storms [places] [--days 180] [--list] [--storm-days 3 ...]`:
+- `measure/weather/weather.mjs storms [places] [--days 180] [--list] [--storm-days 3 ...]`:
   counts storms over days of the pace (places by default the village, the
   wreck, the crossing and `across20`, `across40`, `across60`, 20 to 60 km
   across the steering way): how many, the gaps, the time overhead, how many at
   night, their signs (how many bare, how many out of order, the least time
   from the first sign), their sizes (light, great, the gaps between great
   ones); `--waves` adds the highest sea each raised; `--great-share`,
-  `--storm-dial` set those. `weather.mjs storms seas seasout` counts at the
+  `--storm-dial` set those. `measure/weather/weather.mjs storms seas seasout` counts at the
   stormy seas' middle and 10 km past its edge, with the share of the time a
   storm is overhead (`--seas-share` and the rest set them).
-- `weather.mjs home [places] [--days 180] [--step 60] [--no-sea]`: for each
+- `measure/weather/weather.mjs home [places] [--days 180] [--step 60] [--no-sea]`: for each
   place, how much of the time a storm's towers stand in sight (towers of 0.3
   and up within 60 km, the sky's drawing range, and above the horizon; and
   within 30 km), the longest time with none, the strongest wind and the
   highest sea. A place can be `12km@120` (so far from the home island's middle
   on that bearing).
 - `--core` prints a table from the .NET build, `--both` asks both and says
-  where they differ; `weather.mjs kept` writes the Editor's kept answers
+  where they differ; `measure/weather/weather.mjs kept` writes the Editor's kept answers
   (`../../tools/CLAUDE.md`, "Without Unity").
-- `weather.mjs kinds`: every kind, its settings and its signs.
-  `weather.mjs kind <name> [places] [--days 180] [--list]`: one kind at each
+- `measure/weather/weather.mjs kinds`: every kind, its settings and its signs.
+  `measure/weather/weather.mjs kind <name> [places] [--days 180] [--list]`: one kind at each
   place (the six of `storms` by default) from its one answer: how much of it at
   the start, how many times it came, the gaps, how long it stayed, its share of
   the time, and its signs: how many bare, how many out of order, the least lead.
   For storms the same counts as `storms`.
-- `tools/weather.cs` prints the weather at the start over 45 minutes
+- `tools/measure/weather/weather.cs` prints the weather at the start over 45 minutes
   (`WeatherTables.AtTheStart`).
 
-`node tools/pace.mjs` (Play mode, the whole game sped up by the multiplier):
+`node tools/measure/weather/pace.mjs` (Play mode, the whole game sped up by the multiplier):
 
 - `day`: four times as fast, a day of 10 minutes and the weather at 2: the
   sun, the fires, the wind at the crossing.
@@ -531,7 +531,7 @@ Play mode):
 - With pictures (`sizes`, `seas`, `horizon` with a folder) and `net`, `save`, `calmsave`, `fogsave`,
   it takes the graphics lock (`../../tools/CLAUDE.md`).
 
-`node tools/storm.mjs` (Play mode, B07):
+`node tools/measure/weather/storm.mjs` (Play mode, B07):
 
 - `shots <folder> [--hours 15,18.5]`: the raft skipped to the storm (F8); from
   the deck on a crest, in a trough and looking up, from alongside low and from

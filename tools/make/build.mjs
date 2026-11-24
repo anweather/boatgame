@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 // Compiles and builds the player for this machine from the open Editor (Boat > Build Windows on the PC, Boat > Build Mac on the Mac) and prints the result.
-import * as editor from './lib/editor.mjs';
-import { claim, clearRunInfo } from './lib/driver.mjs';
-import { here } from './lib/machine.mjs';
-import { buildMark, buildSaid, buildWorked } from './lib/tour.mjs';
+import * as editor from '../lib/editor.mjs';
+import { claim, clearRunInfo } from '../lib/driver.mjs';
+import { here } from '../lib/machine.mjs';
+import { buildMark, buildSaid, buildWorked } from '../lib/tour.mjs';
 
-const usage = `node tools/build.mjs     (here: ${here.menu}, into ${here.folder})`;
+const usage = `node tools/make/build.mjs     (here: ${here.menu}, into ${here.folder})`;
 if (process.argv.includes('--help') || process.argv.includes('-h')) { console.log(usage); process.exit(0); }
 
 claim('build.mjs');

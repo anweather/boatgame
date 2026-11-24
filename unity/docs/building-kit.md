@@ -42,7 +42,7 @@ makes a material of its own. Glossary: building kit.
 | `Floor(parent, at, reach, high, theme, look)` | a round floor (trodden Earth), a hut's, a step up |
 | `Tub(parent, at, wide, high, turn, theme, look)` | a tub carved from one piece of wood, hollowed to a floor (`TubShape`, core; `KitTests`) |
 
-The kit knows every part it made (`BuildingKit.IsPart`): `tools/kit.mjs` fails a bare cube, cylinder or sphere in
+The kit knows every part it made (`BuildingKit.IsPart`): `tools/measure/land/kit.mjs` fails a bare cube, cylinder or sphere in
 a built thing. A part a structure needs and the kit lacks is added to the kit (and this table), never made beside it.
 
 ## A new structure
@@ -51,10 +51,10 @@ a built thing. A part a structure needs and the kit lacks is added to the kit (a
 2. Put it together from the parts above, in world positions, on one parent `GameObject` named for it.
 3. Colliders are the structure's own (a box or capsule where it should be solid); the parts are drawn only.
 4. Nothing random (D2): any choice (a plank's strip, a stone's turn) from the island's or village's seed.
-5. Check: `node tools/kit.mjs` (Play mode: the wreck laid out and one of each loose thing made) says every renderer
+5. Check: `node tools/measure/land/kit.mjs` (Play mode: the wreck laid out and one of each loose thing made) says every renderer
    of the village's structures, every boat, the wreck's parts and the carried things draws with a material the kit
    gave; the clearing's earth, the fire's glow, the bilge's water and the hull's mask are listed as left out on purpose.
-   `node tools/kit-shots.mjs <folder> [boats|wreck|village|huts]` takes a picture of each, for before and after.
+   `node tools/measure/land/kit-shots.mjs <folder> [boats|wreck|village|huts]` takes a picture of each, for before and after.
 
 ## Built from it
 

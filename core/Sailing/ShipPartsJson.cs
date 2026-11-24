@@ -1,4 +1,4 @@
-// The ship's parts as JSON for their drawing (B268; `sailing.dll parts`, read by tools/ship-plan.py parts): every part's kind, look, shape, middle, size and its three axes, the floors' outlines, the walls and the openings, the count by kind and the triangle estimate, all from ShipParts.
+// The ship's parts as JSON for their drawing (B268; `sailing.dll parts`, read by tools/measure/boats/ship-plan.py parts): every part's kind, look, shape, middle, size and its three axes, the floors' outlines, the walls and the openings, the count by kind and the triangle estimate, all from ShipParts.
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;

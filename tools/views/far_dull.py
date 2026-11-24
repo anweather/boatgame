@@ -1,4 +1,4 @@
-"""Far islands' colour against the sky's (I17): for each view <name> with its <name>-sky beside it (the same view with layer=far, the island hidden), the land is where the two differ by over 20 of 255, from 8 degrees over the horizon to half a degree under it; prints the land's mean colour, how saturated it is (HSV's S of the mean), the sky's mean colour behind the same pixels, and how far the land's colour is from the sky's (RGB distance, of 255). Usage: python tools/far_dull.py <take folder> [suffix, default -noon]"""
+"""Far islands' colour against the sky's (I17): for each view <name> with its <name>-sky beside it (the same view with layer=far, the island hidden), the land is where the two differ by over 20 of 255, from 8 degrees over the horizon to half a degree under it; prints the land's mean colour, how saturated it is (HSV's S of the mean), the sky's mean colour behind the same pixels, and how far the land's colour is from the sky's (RGB distance, of 255). Usage: python tools/views/far_dull.py <take folder> [suffix, default -noon]"""
 import json
 import os
 import sys

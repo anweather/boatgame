@@ -2,7 +2,7 @@ using System.Globalization;
 using Unity.Netcode;
 using UnityEngine;
 
-// A test of hands in the sand seen by both players (B216; tools/net.mjs <folder> 90 local sandhands), on both copies (-net-test-sand-hands; NetSession adds it). Both begin wrecked on the starting island. The joiner is set on the dry sand 1.2 m above the sea, sits looking down at it (down at the sand) and digs three handfuls with its left hand, pouring each into a wall to its left; the host stands 3 m off watching it and, with -net-film, pictures it three times. Every second each copy logs a NET SAND line: whether the joiner is down at the sand as this copy sees it, the soft sand's total volume in its own live square, and its deepest and highest sand, read back from the GPU.
+// A test of hands in the sand seen by both players (B216; tools/make/net.mjs <folder> 90 local sandhands), on both copies (-net-test-sand-hands; NetSession adds it). Both begin wrecked on the starting island. The joiner is set on the dry sand 1.2 m above the sea, sits looking down at it (down at the sand) and digs three handfuls with its left hand, pouring each into a wall to its left; the host stands 3 m off watching it and, with -net-film, pictures it three times. Every second each copy logs a NET SAND line: whether the joiner is down at the sand as this copy sees it, the soft sand's total volume in its own live square, and its deepest and highest sand, read back from the GPU.
 public class NetSandHandsTest : MonoBehaviour
 {
     public const float Above = 1.2f, From = 20f;

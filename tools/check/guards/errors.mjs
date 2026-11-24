@@ -1,7 +1,7 @@
 // Guard: no exception from our code. The build started as a player starts it (wrecked on the starting island) and aboard off the village, a minute each, its log read; and the Editor's console during each guard run before it in the same set (the runner clears the console before each guard and gathers what that guard's own run logged, so errors left by anything before the set, the Editor's tests for one, are not counted). The number is how many exceptions and errors of ours were logged; the Render Graph's own errors (B203) are counted aside.
 import { existsSync, readFileSync, rmSync } from 'node:fs';
 import path from 'node:path';
-import { here, runGame } from '../lib/machine.mjs';
+import { here, runGame } from '../../lib/machine.mjs';
 
 const notOurs = /Starter Assets|RobotKit|Render Graph Execution error|ZBinningJob|ReflectionProbeManager|Failed to handle \/api\//;
 
@@ -29,7 +29,7 @@ export default {
   build: true,
   order: 99,
   async run(ctx) {
-    if (!existsSync(here.game)) throw new Error('no build: node tools/build.mjs first');
+    if (!existsSync(here.game)) throw new Error('no build: node tools/make/build.mjs first');
     const lines = [];
     let count = 0;
     for (const [label, more] of [['started as a player starts it', []], ['started aboard off the village', ['-aboard']]]) {

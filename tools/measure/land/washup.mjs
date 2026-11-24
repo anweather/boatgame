@@ -2,12 +2,12 @@
 // Washing up checked in play (B11): Play mode in the open Editor, the game begun and the raft jumped to the open sea, the whole game 8 times as fast; a swimmer kept 20 m from the raft for five minutes, one hanging on to its side, one standing in the village's shallows and one swimming in its lagoon, the raft far off, for two minutes each: none should be lost; then one put 300 m from the raft: when it was lost, where it came to, and the hour. With "things" (B57): lost holding nothing, a log, the mast, and one, two and three things of each kind (bundles, torches, moulds, rolled sails, the new mast) with a bundle on the raft's deck: how many were lost, and where each kept one lies (from where the player came to, above the sea, the ground under it, on sand, inside nothing); two of the cases again, to give the same; then saved, moved and loaded. --pictures <folder>: the beach with the strewn things.
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
-import * as editor from './lib/editor.mjs';
-import { clearEditorSaves } from './lib/machine.mjs';
+import * as editor from '../../lib/editor.mjs';
+import { clearEditorSaves } from '../../lib/machine.mjs';
 
-const usage = `node tools/washup.mjs [--times 8] [--near 300] [--each 120]
+const usage = `node tools/measure/land/washup.mjs [--times 8] [--near 300] [--each 120]
     each case's most seconds adrift and whether it washed up, in game seconds; then the swimmer 300 m off
-node tools/washup.mjs things [--times 8] [--pictures <folder>]
+node tools/measure/land/washup.mjs things [--times 8] [--pictures <folder>]
     lost holding things: what is lost and where the rest lie (B57)`;
 
 const args = process.argv.slice(2);

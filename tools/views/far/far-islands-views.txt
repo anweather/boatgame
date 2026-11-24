@@ -1,4 +1,4 @@
-# name  clock(s)  hour  x  y  z  yaw  pitch  [fov  [weather]]     (seed 1; see tools/sky.mjs)
+# name  clock(s)  hour  x  y  z  yaw  pitch  [fov  [weather]]     (seed 1; see tools/views/sky.mjs)
 # The islands seen far off from the raft's eye (B164, 2 m up). The crossing's middle (1427, 3044): home's middle 3.1 km
 # off on 207.5, the wreck island's 2.3 km on 202, the forest island's peak 3.1 km on 26. Out toward the forest
 # (2103, 4494): home 4.7 km on 206.6, the wreck island 3.9 km on 203. In dry air (humidity 0.25), damp (0.75) and rain.

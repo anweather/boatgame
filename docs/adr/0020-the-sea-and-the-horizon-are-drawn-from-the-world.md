@@ -20,7 +20,7 @@ is fine.")
   pushed by each wave's tilt and blurred by the water's roughness.
 - **The one screen read left:** seeing down through near water to the hull, the seabed and the reef. Only the
   near-water part of the sea may read the screen, and lint holds that.
-- **Layers:** every piece of drawing code is near, middle, far or sky (`tools/layers.txt`). Far and sky read nothing
+- **Layers:** every piece of drawing code is near, middle, far or sky (`tools/work/layers.txt`). Far and sky read nothing
   of near or middle. Each is pictured and checked alone.
 - **Height:** the far view is right for an eye up to 500 m; above that a simpler level of detail made for height
   takes over (later).
@@ -32,6 +32,6 @@ is fine.")
 - **As built (2026-11-22, F02, F05, F04, F06):** the far haze is a ring of 128 bearings filled on the CPU from the
   sky's own sums (`FarHaze`, core), read by `Air.hlsl`'s `FarHaze`; its mean is the fog colour, and `unity_FogColor` is
   read in no shader but `Air.hlsl`. The bend is `Air.hlsl`'s `WorldDrop` (the shape's numbers, `_WorldShape`; in C#
-  `IWorldShape.Drop`), written once (lint, `tools/lib/far.mjs`); the sea, the islands' ground, trees, grass, reef and
+  `IWorldShape.Drop`), written once (lint, `tools/work/rules/far.mjs`); the sea, the islands' ground, trees, grass, reef and
   palms take it; URP's Lit things do not. No far or sky shader reads the screen (lint); the sea's own screen reads
   left are the near water's and the calm water's reflections (F11 to F14).

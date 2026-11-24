@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // The pace on foot checked in play (B100): Play mode in the open Editor, on the home island. The speed on flat open ground and on the hill path's flat stretch in the village, against the walking pace (open ground as before, the path a little quicker); then the time from where the path leaves the village to the shrine's levelled ground by the path (looking a few metres ahead along it) and by the straight line (looking at the top), walking and running, empty-handed and carrying a spare torch from the rack by the fire (one a climb), as a table. Since B245 (the user: no slowing in grass, a climb at most about 5%) the slowest footing either way must be at least --least (0.95) of the walking pace, and flat open ground and the path within 2% of it. Ends "footing: as meant" or "footing: NOT as meant".
-import * as editor from './lib/editor.mjs';
+import * as editor from '../../lib/editor.mjs';
 
-const usage = `node tools/footing.mjs [--least 0.95] [--seconds <limit a climb, default 300>] [--walk-only] [--verbose]
+const usage = `node tools/measure/play/footing.mjs [--least 0.95] [--seconds <limit a climb, default 300>] [--walk-only] [--verbose]
     flat speeds, then the climbs to the shrine by the path and straight up as a table, then each check`;
 
 const args = process.argv.slice(2);

@@ -1,6 +1,6 @@
 // film-weather.mjs's settings from its command line, and the C# it sends the Editor: the weather held, the view placed, and the frames taken at the game's own step.
 
-export const usage = `node tools/film-weather.mjs <out.mp4> [options]
+export const usage = `node tools/views/film-weather.mjs <out.mp4> [options]
   Films Play mode in a held weather at the game's own step (one frame a 1/fps of the game's time,
   however long each takes to draw) and makes an MP4 of it with ffmpeg; the frames stay beside it.
   --seconds 12        how long the film is, in the game's time

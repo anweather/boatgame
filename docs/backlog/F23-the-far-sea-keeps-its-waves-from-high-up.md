@@ -22,7 +22,7 @@ the mesh is too coarse there to carry the waves, and nothing stands in for them.
 ## Done when
 
 - The horizon set's views at 60, 250 and 500 m, level, 30 degrees down and straight down: none fails the
-  untextured rule, and they come off `tools/guards/horizon-known.txt`.
+  untextured rule, and they come off `tools/check/guards/horizon-known.txt`.
 - The crests in the pattern run within 10 degrees of the swell's and the wind sea's own directions and within 20% of
   their lengths, at three winds (a table from the pictures against the sea's numbers).
 - A film rising from the deck to 500 m and back, at noon and at sunset, for the user: `docs/backlog/pictures/F23/`.

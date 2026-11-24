@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readMap, moduleOf, references, reachFindings, typesIn, cycles } from './modules.mjs';
 
-const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const B = 'unity/Assets/Boat/';
 const mapText = `module world uses
 module sea uses world
@@ -36,7 +36,7 @@ test('a file is in the module of its longest row, a * standing for any run of a 
   assert.equal(moduleOf(B + 'Scripts/Net/NetDockTest.cs', map), 'tests');
   assert.equal(moduleOf(B + 'Scripts/Net/NetWorld.cs', map), 'net');
   assert.equal(moduleOf(B + 'Scripts/Play/Sailor.cs', map), '');
-  assert.equal(moduleOf('tools/lint.mjs', map), null);
+  assert.equal(moduleOf('tools/work/lint.mjs', map), null);
   assert.throws(() => readMap('module a uses b'));
   assert.throws(() => readMap('module a uses\nScripts/X/ b'));
 });
@@ -77,11 +77,11 @@ test('the cycles are the knots of modules that reach each other', () => {
 });
 
 test('the kept map holds every game file and the tip has no reach that is not listed', () => {
-  const map = readMap(readFileSync(path.join(root, 'tools', 'modules.txt'), 'utf8'));
+  const map = readMap(readFileSync(path.join(root, 'tools', 'work', 'modules.txt'), 'utf8'));
   const list = execFileSync('git', ['-C', root, 'ls-files', B + 'Scripts', B + 'Editor', B + 'Shaders'], { encoding: 'utf8' }).split('\n').filter((p) => /\.(cs|shader|hlsl|compute)$/.test(p));
   const f = new Map(list.map((p) => [p, readFileSync(path.join(root, p), 'utf8')]));
   assert.deepEqual(list.filter((p) => !moduleOf(p, map)), []);
-  const r = reachFindings(f, readFileSync(path.join(root, 'tools', 'modules.txt'), 'utf8'), readFileSync(path.join(root, 'tools', 'modules-known.txt'), 'utf8'));
+  const r = reachFindings(f, readFileSync(path.join(root, 'tools', 'work', 'modules.txt'), 'utf8'), readFileSync(path.join(root, 'tools', 'work', 'modules-known.txt'), 'utf8'));
   assert.deepEqual(r.errors, []);
   assert.ok(r.old > 0);
 });

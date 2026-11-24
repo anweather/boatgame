@@ -5,7 +5,7 @@
 ## Goal
 
 The user: "we should eventually cut over to GH issues fully and get backlog out of source". Since 2026-11-23 the issues
-mirror `tasks.json` (`tools/issues.mjs`). This task makes the issues the one backlog.
+mirror `tasks.json` (`tools/work/issues.mjs`). This task makes the issues the one backlog.
 
 ## Build
 
@@ -36,5 +36,5 @@ Asked what becomes of the 341 finished tasks' write-ups, the 925 pictures (139 M
 
 - puts every finished task's write-up in its closed issue (made if it has none), and its LOG entry as a comment on it, with the commit that last held its pictures named there;
 - puts every open task's write-up and LOG entries in its issue; rulings that belong to no task go, each as a line with its date, in one short file in the docs;
-- then deletes `docs/backlog/`'s write-ups, pictures, `LOG.md`, `tasks.json` and `BACKLOG.md` from the tree (history keeps them), and `tools/backlog.mjs` reads and writes the issues; pictures for the user from then on are made under an ignored folder and sent, not committed;
+- then deletes `docs/backlog/`'s write-ups, pictures, `LOG.md`, `tasks.json` and `BACKLOG.md` from the tree (history keeps them), and `tools/work/backlog.mjs` reads and writes the issues; pictures for the user from then on are made under an ignored folder and sent, not committed;
 - is proved by counts: tasks before against issues after by status, and ten issues read against their write-ups by hand.

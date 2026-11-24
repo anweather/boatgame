@@ -1,4 +1,4 @@
-# How far you see (B242): the home island from its dock's head and from 1.6 km out, clear, grey and in fog; node tools/sky.mjs <folder> tools/see-far-views.txt   (seed 1, by day)
+# How far you see (B242): the home island from its dock's head and from 1.6 km out, clear, grey and in fog; node tools/views/sky.mjs <folder> tools/views/far/see-far-views.txt   (seed 1, by day)
 # name               clock(s)  hour   x      y     z     yaw  pitch  fov  weather
 dock-clear             2400   11    160    2.6   336   258    2    65   humidity=0.25
 dock-grey              2400   11    160    2.6   336   258    2    65   humidity=0.9,overcast=0.85,stratus=0.6

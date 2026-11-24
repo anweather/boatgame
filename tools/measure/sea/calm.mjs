@@ -1,23 +1,23 @@
 #!/usr/bin/env node
-// The sea in a calm (B65), in Play mode in the open Editor: the crew landed at the village, the hour held, the view some way off the home island's dock looking back at it, a calm brought over the view (WeatherAhead.CalmIn), the whole game run faster; tools/calm.cs's numbers before the calm's signs, through it and after, and with a folder, pictures toward the island and toward the wind as the calm comes, in its middle and as the wind comes back.
+// The sea in a calm (B65), in Play mode in the open Editor: the crew landed at the village, the hour held, the view some way off the home island's dock looking back at it, a calm brought over the view (WeatherAhead.CalmIn), the whole game run faster; tools/measure/sea/calm.cs's numbers before the calm's signs, through it and after, and with a folder, pictures toward the island and toward the wind as the calm comes, in its middle and as the wind comes back.
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
-import * as editor from './lib/editor.mjs';
-import { here, root } from './lib/machine.mjs';
-import { take } from './lib/lock.mjs';
-import { filmSummary } from './lib/frames.mjs';
+import * as editor from '../../lib/editor.mjs';
+import { here, root } from '../../lib/machine.mjs';
+import { take } from '../../lib/lock.mjs';
+import { filmSummary } from '../../lib/frames.mjs';
 
-const usage = `node tools/calm.mjs [folder] [--lead 300] [--off 200] [--times 4] [--hour 15.5] [--film <folder> [--film-before 30] [--film-seconds 20] [--no-probe] [--no-lightning]]
+const usage = `node tools/measure/sea/calm.mjs [folder] [--lead 300] [--off 200] [--times 4] [--hour 15.5] [--film <folder> [--film-before 30] [--film-seconds 20] [--no-probe] [--no-lightning]]
   --lead: seconds from the asking to the calm's dead wind; --off: metres off the dock's head; --times: how much faster the game runs; --hour: the hour held all through;
-  --film: instead of the moments, films --film-seconds of real time from --film-before s of game time before the wind comes back, toward the wind, and says where the picture jumped (tools/film.mjs); --no-probe stops the sky's reflection probe from refreshing while filming; --no-lightning turns the lightning off while filming`;
+  --film: instead of the moments, films --film-seconds of real time from --film-before s of game time before the wind comes back, toward the wind, and says where the picture jumped (tools/views/film.mjs); --no-probe stops the sky's reflection probe from refreshing while filming; --no-lightning turns the lightning off while filming`;
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }
 const flag = (name, d) => { const i = args.indexOf(name); return i >= 0 ? Number(args[i + 1]) : d; };
 const folder = args[0] && !args[0].startsWith('--') ? path.resolve(args[0]) : null;
 const filmAt = args.includes('--film') ? path.resolve(args[args.indexOf('--film') + 1]) : null;
 const lead = flag('--lead', 300), off = flag('--off', 200), times = flag('--times', 4), hour = flag('--hour', 15.5);
-const check = readFileSync(path.join(root, 'tools', 'calm.cs'), 'utf8');
+const check = readFileSync(path.join(root, 'tools', 'measure', 'sea', 'calm.cs'), 'utf8');
 const r = async (code) => editor.text(await editor.evaluate(code));
 const wait = (ms) => new Promise((res) => setTimeout(res, ms));
 
@@ -89,7 +89,7 @@ return (ok && spells.Count > 0 ? "1" : "0") + " " + w0.ToString("0.0", inv) + " 
     for (const l of filmSummary(readFileSync(path.join(filmAt, 'frames.csv'), 'utf8'))) console.log(l);
     const seen1 = (await r('var inv = System.Globalization.CultureInfo.InvariantCulture; int n = 0; float near = float.MaxValue, far = 0f; foreach (var kv in Lightning.Seen) { n += kv.Value.count; near = UnityEngine.Mathf.Min(near, kv.Value.distance); far = UnityEngine.Mathf.Max(far, kv.Value.distance); } return n + " " + (n > 0 ? near : 0f).ToString("0", inv) + " " + far.ToString("0", inv);')).split(' ').map(Number);
     console.log(`lightning while filming: ${seen1[0] - seen0[0]} flashes (all seen so far: ${seen1[1]} to ${seen1[2]} m off)`);
-    console.log(execFileSync(here.python, [path.join(root, 'tools', 'reflect.py'), 'flash', filmAt, '0.394'], { encoding: 'utf8' }).trim());
+    console.log(execFileSync(here.python, [path.join(root, 'tools', 'measure', 'sea', 'reflect.py'), 'flash', filmAt, '0.394'], { encoding: 'utf8' }).trim());
     moments.length = 0;
   }
   const pictures = new Set(['coming', 'middle', 'back-coming', 'back']);
@@ -99,7 +99,7 @@ return (ok && spells.Count > 0 ? "1" : "0") + " " + w0.ToString("0.0", inv) + " 
     if (pictures.has(name)) await shoot(name);
   }
   if (folder) {
-    execFileSync(here.python, [path.join(root, 'tools', 'sheet.py'), folder], { stdio: 'ignore' });
+    execFileSync(here.python, [path.join(root, 'tools', 'views', 'sheet.py'), folder], { stdio: 'ignore' });
     console.log(path.join(folder, 'sheet.png'));
   }
   await r('Sky.noProbe = false; GameClock.SetMultiplier(1f); Pace.Use(PaceSettings.Default); return 1;').catch(() => { });

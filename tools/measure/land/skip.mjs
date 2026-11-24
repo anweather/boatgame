@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // The skip points in a high sea, checked in play (B37): Play mode in the open Editor, begun wrecked, the sea held high by hand (a hurricane's for F8). F6, then F9 and F8 several times each: the raft's height over the floating height on the sea under it at the moment of the skip (within 0.2 m), then over the next 5 s the most it stands off that height (under 0.5 m: not thrown), its fastest rise and its most tilt (upright: under 30 deg). Then a new game begun (B63): no storm overhead, no rain.
-import * as editor from './lib/editor.mjs';
+import * as editor from '../../lib/editor.mjs';
 
-const usage = `node tools/skip.mjs [--times <each, 3>] [--swell <m, 4>] [--verbose]
+const usage = `node tools/measure/land/skip.mjs [--times <each, 3>] [--swell <m, 4>] [--verbose]
     a line a skip, then "skip: as meant" or "skip: NOT as meant"`;
 
 const args = process.argv.slice(2);

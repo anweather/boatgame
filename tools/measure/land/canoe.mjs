@@ -2,11 +2,11 @@
 // The village builds the canoe, checked in play (B153): Play mode in the open Editor, by the village. The yard waits empty; two timber logs are brought ashore there (each landed and taken: one on the trestles, then the hollowing begins); the world's clock is moved on through the hollowing and the shaping, the shaped hull waits for its resin, five lumps are let go on the shore and taken, it is sealed and launched; saved and loaded on the way; then the player boards the launched canoe and sails it a minute from beside the dock. With --pictures <folder>, a picture of each step from the beach.
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
-import * as editor from './lib/editor.mjs';
-import { take } from './lib/lock.mjs';
-import { clearEditorSaves } from './lib/machine.mjs';
+import * as editor from '../../lib/editor.mjs';
+import { take } from '../../lib/lock.mjs';
+import { clearEditorSaves } from '../../lib/machine.mjs';
 
-const usage = `node tools/canoe.mjs [--pictures <folder>] [--verbose]
+const usage = `node tools/measure/land/canoe.mjs [--pictures <folder>] [--verbose]
     a line a check, then "canoe: as meant" or "canoe: NOT as meant"`;
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }

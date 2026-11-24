@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // The strokes' sound and the bailing hurried (B225): Play mode in the open Editor, seated at --times n (default 4) with the hurry's own easing off, first rowing the raft off the village, then paddling the village canoe, then bailing it. For each it counts, over --seconds of real time, the strokes drawn (Boat.ShownStroke), the strokes in the live world (Oars.Strokes) and the oars' dip sounds played (Voices' tracked shots, the sound meter held off so none is pruned), and for bailing the bucket's dips as drawn (its low points under the eyes, and the shown bailing clock's turns) against the plain pace's (one each scoop period of real time). Ends "deeds: as meant" when each side dips once to each stroke drawn and the bucket dips at the plain pace within 15%. --as-before keeps the boat's shown strokes and bailing on the live ones each frame (as before B220), to set beside.
-import * as editor from './lib/editor.mjs';
+import * as editor from '../../lib/editor.mjs';
 
-const usage = `node tools/hurried-deeds.mjs [--times 4] [--seconds 12] [--as-before]
+const usage = `node tools/measure/play/hurried-deeds.mjs [--times 4] [--seconds 12] [--as-before]
     a line for the raft's oars, the canoe's paddles and the canoe's bucket, then "deeds: as meant" or "deeds: NOT as meant"`;
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }

@@ -1,4 +1,4 @@
-// The far field's rules (D20, F02, F05, F06): no far or sky shader (tools/layers.txt) reads the screen's colour or depth, and the sea's screen reads are listed by function; the world's drop at a distance (the bend) worked out once, Air.hlsl's WorldDrop, every shader asking it (WorldBent, EarthBent) and no other shader touching WorldBend(), and in C# the drop written only in the world's shapes; the scene's fog colour, unity_FogColor (the far haze's mean, FarHaze.Mean), is read only in Air.hlsl, every other shader asking Air.hlsl (FarHaze for a bearing, Aired and AiredBy for its mean); a shader still reading it waits for the task named here and is a warning until then.
+// The far field's rules (D20, F02, F05, F06): no far or sky shader (tools/work/layers.txt) reads the screen's colour or depth, and the sea's screen reads are listed by function; the world's drop at a distance (the bend) worked out once, Air.hlsl's WorldDrop, every shader asking it (WorldBent, EarthBent) and no other shader touching WorldBend(), and in C# the drop written only in the world's shapes; the scene's fog colour, unity_FogColor (the far haze's mean, FarHaze.Mean), is read only in Air.hlsl, every other shader asking Air.hlsl (FarHaze for a bearing, Aired and AiredBy for its mean); a shader still reading it waits for the task named here and is a warning until then.
 const blank = (text) => text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
 
 export const fogColour = /\bunity_FogColor\b/;
@@ -70,6 +70,6 @@ export function screenFindings(files, layerOf, most = MostFarPixelReads) {
     });
   }
   if (farPixels.length > most) errors.push(`the screen read on far pixels: ${farPixels.length} lines, at most ${most} (T62, F07: a shader both near and far runs every line on far pixels too; the sea's screen reads are in its near water's include, SeaNear.hlsl, run only nearer than its reach): ${farPixels.join(', ')}`);
-  else if (farPixels.length < most) warnings.push(`the screen read on far pixels: ${farPixels.length} lines, fewer than the ${most} kept: lower MostFarPixelReads in tools/lib/far.mjs to ${farPixels.length}`);
+  else if (farPixels.length < most) warnings.push(`the screen read on far pixels: ${farPixels.length} lines, fewer than the ${most} kept: lower MostFarPixelReads in tools/work/rules/far.mjs to ${farPixels.length}`);
   return { errors, warnings, sea, farPixels };
 }

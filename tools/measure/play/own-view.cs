@@ -1,5 +1,5 @@
 // What one's own eyes see of one's own body this frame (B84, in Play mode): rays through a grid over the view from the camera's near plane, each to the first face of one's own body or of a thing near the eyes (not a boat's: a sail is drawn from both sides). "into the wrap": the ray went down through the wrap's open top, or met its inner face or something inside it; "inside": the face it met faces away (the inside of a limb, an arm band drawn from both sides, or a thing, or the near plane cutting through it); "body": it met one's own body at all (arms and legs in view); "near": how close the nearest of those faces is to the eyes (m); "in something": a collider within 0.12 m of the eyes (as the scripted run's "view in something").
-//   unity command eval --result-only -- "$(cat tools/own-view.cs)"
+//   unity command eval --result-only -- "$(cat tools/measure/play/own-view.cs)"
 var s = Sailor.Mine;
 var cam = UnityEngine.Camera.main;
 var inv = System.Globalization.CultureInfo.InvariantCulture;

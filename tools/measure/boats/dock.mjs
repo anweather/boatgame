@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // A raft at the village dock in a storm (B102), in Play mode in the open Editor: the storm skip point's storm (F8's hurricane sea) forced over the village with the raft tied at the dock on 3 m of line, or laid there untied; frame by frame its tilt and roll, its bow's distance from the post (untied: from where it lay), whether it capsized or the line let go, and whether the player stayed aboard.
-import * as editor from './lib/editor.mjs';
-import { take } from './lib/lock.mjs';
+import * as editor from '../../lib/editor.mjs';
+import { take } from '../../lib/lock.mjs';
 
-const usage = `node tools/dock.mjs [minutes, default 6] [--untied] [--times 4] [--line 3]
+const usage = `node tools/measure/boats/dock.mjs [minutes, default 6] [--untied] [--times 4] [--line 3]
     the raft made fast to the nearest dock post on --line m of line (or, --untied, laid there free), the player aboard
     with empty hands, and the storm skip point's storm forced over the village for some minutes of game time: the
     greatest tilt and roll, the bow's greatest distance from the post (untied: the raft's from where it lay), the
