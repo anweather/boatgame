@@ -153,6 +153,12 @@ calm to row). The crew goes to the most urgent; the peg holds the course in fair
 prints the table; `tools/coop/index.html` shows the watch for any boat, weather and crew; `node --test
 tools/coop/crossing.test.mjs`. Findings: the study's section 20.
 
+Hired crew (2026-11-24, #223): hirelings hired for a job (deckhand, rower, lookout, a bosun who steers short of a
+storm), slow when new and seasoned after six crossings, who keep their job's standing rule until a player gives an
+order by a word ("take the wheel", "all hands", "row", "stand easy"), and a turning weather (fair, fresh, a storm,
+easing). `node tools/coop/coop.mjs crew`. Findings: `docs/studies/hired-crew-2026-11-24.md` (one player hires three,
+two hire two; four orders do the work; 11 bronze a game day for three).
+
 ## H1: dangers and chance (2026-11-24)
 
 The backlog's dangers and chance moments on the loop's crossings (`tools/loop/rules.js`: real minutes, its storms,
