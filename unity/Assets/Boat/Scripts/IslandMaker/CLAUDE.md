@@ -67,7 +67,10 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   every system that asks the plan (raising, reef, fish, birds, sky, swell, the far view) gets the made island.
   A `MadeGround` is worked out once on the ground mesh's own grid (`IslandPlan.GridPoints`), in tiles of 32 x 32
   points as they are first asked for, and read between them by the mesh's own triangles; `Exactly` reads the shape.
-  `SitesOf(seed, key)` is its sites. `MadeIslands.Stop()` gives the plan's own squares back.
+  `SitesOf(seed, key)` is its sites. **Its look (K16):** `IMadeGround.Look(MadeLook)` is the biome's colour of each
+  of its grounds (beach, low, mid, high, cliff, road, lake, river, field), `LookAt(local)` the biome's colour of the
+  ground at a point (`IslandShape.GroundAt`, exact and slow: a worker's), `Peak` its recipe's peak; the landplan's
+  enum `MadeLook` stands for the maker's `IslandGround` (`MadeLookTests`). `MadeIslands.Stop()` gives the plan's own squares back.
 - **In play, behind a switch** (I07): `MadeIslandsSwitch.On(args, kept)` (plain, `MadeIslandsSwitchTests`): on with
   `-made-islands` on the command line, or with the menu's Debug page's Advanced row "Generated islands" (`Settings.MadeIslandsKept`,
   from the next start); a run a tool drives (`-tour`, `-bench`, `-views`) ignores the kept choice. `InPlay/MadeIslandsInPlay`

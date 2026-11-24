@@ -34,6 +34,28 @@ public sealed class MadeGround : IMadeGround
         }
     }
 
+    public float Peak => Mathf.Max(shape.recipe.peak, 1f);
+
+    public Color Look(MadeLook look) => shape.recipe.biome.Look(GroundOf(look)).colour;
+
+    public Color LookAt(Vector2 local) => shape.recipe.biome.Look(shape.GroundAt(local)).colour;
+
+    public static IslandGround GroundOf(MadeLook look)
+    {
+        switch (look)
+        {
+            case MadeLook.Beach: return IslandGround.Beach;
+            case MadeLook.Low: return IslandGround.Low;
+            case MadeLook.Mid: return IslandGround.Mid;
+            case MadeLook.High: return IslandGround.High;
+            case MadeLook.Cliff: return IslandGround.Cliff;
+            case MadeLook.Road: return IslandGround.Road;
+            case MadeLook.Lake: return IslandGround.Lake;
+            case MadeLook.River: return IslandGround.River;
+            default: return IslandGround.Field;
+        }
+    }
+
     public float Exactly(Vector2 local, out float coral, out float rock, out float ashore)
     {
         float h = shape.Height(local, out float inland, out _);

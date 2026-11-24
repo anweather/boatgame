@@ -11885,3 +11885,14 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
 - Layers: middle (the island maker, the raising), far (`FarShapes`, `IslandFar`: only for generated islands).
 - Not done: the film of sailing up to the gorge island from 5 km for the user; the slowest frame under 50 ms in every
   run. Set blocked on those two; the code is merged (behind the switch, strictly better than before).
+
+## K16 A generated island tells the game what its ground looks like (2026-11-23, the PC's first clone)
+- Did: one face on the islands' plan's made ground (`Sea/IslandSource.cs`, the landplan module): `Look(MadeLook)`,
+  the biome's colour of each ground (beach, low, mid, high, cliff, road, lake, river, field), `LookAt(local)`, the
+  biome's colour of the ground at a point (`IslandShape.GroundAt`: exact, slow, for a worker), and `Peak`; the
+  landplan's enum `MadeLook` stands for the maker's `IslandGround`, so the raising and the far view can colour a
+  generated island by its biome without reaching the island maker. Nothing calls it yet (I08 will).
+- Seen wrong first: `MadeLookTests` (the core) could not be built on the tip (no such face).
+- Proved: `MadeLookTests` passes (the green downs: each ground's look is its biome's, the middle one of its land
+  looks, 3 km out the deep sea's); the made-island tests 8 of 8; compiled in the Editor; lint no errors; no new reach.
+- Layers: shared (the plan's face), middle (the island maker). Nothing in play changes: no check of play run.
