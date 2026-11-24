@@ -6,6 +6,13 @@ export const Boats = {
   ship: { name: 'the ship', speed: 4.0, kg: 6000, leg: Infinity, night: true, swamps: false, dives: true },
 };
 
+export const Paces = {
+  today: { label: 'as today', raft: 1.7, canoe: 2.6, ship: 4.0, raftLeg: 6000, canoeLeg: 20000, pay: 'km', payPerMinute: 0, stormEvery: 30, stormSigns: 6, homeCalmKm: 10, laneCalmKm: 0, peg: 1, shipAt: 'city', standing: 5, spoilMinutes: 0, feast: 'tomorrow', canoeCost: { coins: 20, timber: 4, resin: 2 }, shipCost: { coins: 600, timber: 10, resin: 6, sail: 3 } },
+  tuned: { label: 'tuned', raft: 2.2, canoe: 3.5, ship: 4.8, raftLeg: 8000, canoeLeg: 25000, pay: 'time', payPerMinute: 1, stormEvery: 45, stormSigns: 15, homeCalmKm: 12, laneCalmKm: 3, peg: 3, shipAt: 'home', standing: 0, spoilMinutes: 90, feast: 'tonight', canoeCost: { coins: 30, timber: 2, resin: 2 }, shipCost: { coins: 500, timber: 8, resin: 4, sail: 2 } },
+};
+
+export let Pace = Paces.today;
+
 export const Costs = {
   canoe: { coins: 20, timber: 4, resin: 2 },
   ship: { coins: 600, timber: 10, resin: 6, sail: 3, standing: 5 },
@@ -13,6 +20,16 @@ export const Costs = {
   mend: 10,
   citySail: 30,
 };
+
+export function usePace(name) {
+  Pace = Paces[name] ?? Paces.today;
+  Boats.raft.speed = Pace.raft; Boats.canoe.speed = Pace.canoe; Boats.ship.speed = Pace.ship;
+  Boats.raft.leg = Pace.raftLeg; Boats.canoe.leg = Pace.canoeLeg;
+  Costs.canoe = { ...Pace.canoeCost };
+  Costs.ship = { ...Pace.shipCost, standing: Pace.standing };
+  Rules.stormEvery = Pace.stormEvery; Rules.stormSigns = Pace.stormSigns; Rules.homeCalmKm = Pace.homeCalmKm;
+  return Pace;
+}
 
 export const Rules = {
   coinsPerKm: 6,
@@ -114,9 +131,19 @@ export function weather(state, day) {
 
 const signs = ['cirrus mares\' tails high up', 'a halo round the sun', 'a long swell from the south-west', 'a grey veil thickening', 'the glass falling'];
 
+function onLane(s, x, z) {
+  const city = nearestCity(s);
+  if (city === null) return Infinity;
+  const h = s.w.islands[s.w.home], c = s.w.islands[city];
+  const [cx, cz] = offset(s.w, h.x, h.z, c.x, c.z), [px, pz] = offset(s.w, h.x, h.z, x, z);
+  const t = Math.max(0, Math.min(1, (px * cx + pz * cz) / Math.max(1, cx * cx + cz * cz)));
+  return Math.hypot(px - cx * t, pz - cz * t);
+}
+
 export function stormAt(s, x, z, t) {
   const [hx, hz] = offset(s.w, s.w.islands[s.w.home].x, s.w.islands[s.w.home].z, x, z);
   if (Math.hypot(hx, hz) < Rules.homeCalmKm * 1000) return null;
+  if (Pace.laneCalmKm > 0 && onLane(s, x, z) < Pace.laneCalmKm * 1000) return null;
   const cx = Math.floor(x / (Rules.stormCellKm * 1000)), cz = Math.floor(z / (Rules.stormCellKm * 1000));
   const phase = unit(s.seed, cx, cz, 11) * Rules.stormEvery;
   const k = Math.floor((t - phase) / Rules.stormEvery);
@@ -200,7 +227,7 @@ function lookAlong(s, a, b) {
 export function holdKg(s) { return s.hold.reduce((a, h) => a + good(h.good, h.fish).kg * h.n, 0); }
 export function room(s, id, fish = false) { return Math.floor((Boats[s.boat].kg - holdKg(s)) / Math.max(good(id, fish).kg, 0.01)); }
 export function have(s, id) { return s.hold.filter(h => h.good === id && !spoiled(s, h)).reduce((a, h) => a + h.n, 0); }
-function spoiled(s, h) { const g = good(h.good, h.fish); return g.spoils > 0 && s.t - h.got > g.spoils / 24 * Rules.dayMinutes; }
+function spoiled(s, h) { const g = good(h.good, h.fish); return g.spoils > 0 && s.t - h.got > (Pace.spoilMinutes || g.spoils / 24 * Rules.dayMinutes); }
 
 export function put(s, id, n, fish = false) {
   if (n <= 0) return 0;
@@ -221,7 +248,12 @@ export function take(s, id, n) {
   return n - left;
 }
 
-function trip(s, a, b) { return Math.floor(km(s.w, a, b) * Rules.coinsPerKm); }
+function trip(s, a, b) {
+  if (Pace.pay !== 'time') return Math.floor(km(s.w, a, b) * Rules.coinsPerKm);
+  const gap = Math.max(200, metres(s.w, s.w.islands[a], s.w.islands[b]) - s.w.islands[a].shore - s.w.islands[b].shore);
+  const boat = gap <= Boats.raft.leg ? Boats.raft : gap <= Boats.canoe.leg ? Boats.canoe : Boats.ship;
+  return Math.floor(gap / boat.speed / 60 * Pace.payPerMinute);
+}
 
 function nearFor(s, place, fits) {
   const isl = s.w.islands[place];
@@ -299,11 +331,11 @@ function makeAsk(s, place, day, slot, tries) {
       if (!isl.fish.length) return null;
       const f = pick(isl.fish, 1);
       const n = 2 + Math.floor(U(2) * 6);
-      ask.words = `We feast tomorrow. ${n} ${f}, fresh.`;
+      ask.words = `We feast ${Pace.feast}. ${n} ${f}, fresh.`;
       ask.coins = good(f, true).value * n * 2;
       ask.steps.push(S('gave', f, place, n));
       ask.fish = true;
-      ask.until = start + dayLong;
+      ask.until = start + (Pace.spoilMinutes || dayLong);
       break;
     }
     case 'raise': {
@@ -464,7 +496,8 @@ export function legOf(s, to) {
     const st = stormAt(s, a.x + dx * f, a.z + dz * f, s.t + minutes * f);
     if (st && st.overhead) meets = { at: f, st };
   }
-  return { gap, minutes, why, meets };
+  const played = meets ? minutes : minutes / Pace.peg;
+  return { gap, minutes: played, sailed: minutes, why, meets };
 }
 
 export function signsAlong(s, to) {
@@ -558,10 +591,14 @@ export function options(s) {
     const c = Costs.canoe;
     if (s.boat === 'raft' && !s.building && s.store.timber >= c.timber && s.store.resin >= c.resin && s.coins >= c.coins) o.push({ id: 'canoe', label: `Have the village build a canoe (${c.timber} timber, ${c.resin} resin, ${money(c.coins)})`, minutes: 0 });
   }
+  if (Pace.shipAt === 'home' && isl.id === s.w.home && s.boat !== 'ship' && !s.building) {
+    const c = Costs.ship;
+    o.push({ id: 'ship', label: `Have the village's shipwrights build the ship (${money(c.coins)}, and ${c.timber} timber, ${c.resin} resin, ${c.sail} sails in the store)`, minutes: 0, off: !(s.coins >= c.coins && s.store.timber >= c.timber && s.store.resin >= c.resin && s.store.sail >= c.sail) });
+  }
   if (isl.city) {
     const c = Costs.ship;
     o.push({ id: 'buysail', label: `Buy a sail at the city's loft (${money(Costs.citySail)})`, minutes: Minutes.trade, off: s.coins < Costs.citySail || room(s, 'sail') < 1 });
-    if (s.boat !== 'ship' && !s.building) o.push({ id: 'ship', label: `Commission the ship (${money(c.coins)}, standing ${c.standing} here, and ${c.timber} timber, ${c.resin} resin, ${c.sail} sails in the village's store)`, minutes: 0, off: !(s.coins >= c.coins && (s.standing[isl.id] ?? 0) >= c.standing && s.store.timber >= c.timber && s.store.resin >= c.resin && s.store.sail >= c.sail) });
+    if (Pace.shipAt === 'city' && s.boat !== 'ship' && !s.building) o.push({ id: 'ship', label: `Commission the ship (${money(c.coins)}, standing ${c.standing} here, and ${c.timber} timber, ${c.resin} resin, ${c.sail} sails in the village's store)`, minutes: 0, off: !(s.coins >= c.coins && (s.standing[isl.id] ?? 0) >= c.standing && s.store.timber >= c.timber && s.store.resin >= c.resin && s.store.sail >= c.sail) });
   }
   o.push({ id: 'rest', label: day ? `Wait ${Minutes.wait} minutes` : 'Sleep until dawn', minutes: day ? Minutes.wait : untilDawn(s.t) || Minutes.wait });
   for (const id of [...s.sighted].filter(i => i !== s.at)) {

@@ -801,3 +801,20 @@ field guide page (`islands nature`, `tools/nature/`), with a cross-section of ea
 
 Into play (tasks K18 to K21): plants by layer (with I09), stone as rocks and textures (with I08), animals from birds
 and shore life first to hunters with their signs, and the user's word on the proposal and the myths.
+
+## 19. The pace, tuned (added 2026-11-24, K17)
+
+The user chose to try the pace recommendations (K17, issue #241) in the prototype. `tools/loop/rules.js` has two
+presets, `Paces.today` and `Paces.tuned` (`usePace`); the page plays either, tuned by default; `bot.mjs --tuned`.
+
+Tuned: the raft at 2.2 m/s with its woven sail, an outrigger canoe under sail at 3.5, the ship at 4.8 (her 9.4 knots,
+B283); the autopilot peg holds her on a clear crossing and the crossing plays three times faster (a storm met plays in
+full); asks pay 1 bronze a minute the slowest boat able takes; fish keep 90 minutes of play; storms every 45 minutes
+over a patch, 15 minutes of signs, none within 3 km of the line home to the nearest city; the ship built at home (5
+gold, 8 timber, 4 resin, 2 sails); the canoe 2 timber, 2 resin, 3 silver.
+
+Eight crews, 20 hours of play (seed 1): the canoe after a median 1.9 hours (8 hours as today), the ship after 6.8 for
+all eight (none in 20 hours as today), a paid ask about every 25 minutes (50), sailing 72% of the time (89%), almost
+no crew caught by a storm. Still open: coins pile up after the ship with nothing to spend them on (the village's
+projects, section 21, are to be that sink); asks could come oftener; and the peg's speed-up is a choice for the game
+itself, not only a dial (the world's clock runs on while the crew rests on a clear crossing).

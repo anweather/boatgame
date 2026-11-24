@@ -43,7 +43,7 @@ export function route(s, to, boat = s.boat, from = s.at) {
 function routeMinutes(s, path) {
   let m = 0;
   for (let k = 1; k < path.length; k++) m += legGap(s, path[k - 1], path[k]) / R.Boats[s.boat].speed / 60;
-  return m;
+  return m / R.Pace.peg;
 }
 
 function step(a) { return a.steps.find(x => x.have < x.need); }
@@ -121,8 +121,9 @@ function plan(s) {
     if (store.sail + Math.floor((store.flax + R.have(s, 'flax')) / c.sailFlax) < c.ship.sail) return { at: s.w.home, act: 'gather', good: 'flax' };
     if (['timber', 'resin', 'flax'].some(g => R.have(s, g))) return { at: s.w.home, act: 'store' };
     if (store.flax >= c.sailFlax) return { at: s.w.home, act: 'weave' };
+    if (R.Pace.shipAt === 'home' && s.coins >= c.ship.coins) return { at: s.w.home, act: 'ship' };
     if (city !== null && s.coins >= c.ship.coins && (s.standing[city] ?? 0) >= c.ship.standing) return { at: city, act: 'ship' };
-    if (city !== null && (s.standing[city] ?? 0) < c.ship.standing && s.at !== city && s.jobs.every(a => a.giver === city) && route(s, city)) return { at: city };
+    if (R.Pace.shipAt === 'city' && city !== null && (s.standing[city] ?? 0) < c.ship.standing && s.at !== city && s.jobs.every(a => a.giver === city) && route(s, city)) return { at: city };
   }
   return null;
 }
@@ -145,7 +146,7 @@ function takeAsks(s) {
   const asks = R.board(s).map(a => ({ a, h: estimate(s, a) })).filter(x => Number.isFinite(x.h));
   for (const x of asks) x.score = x.a.coins / Math.max(5, x.h) * 60 * (x.a.giver === city && s.boat === 'canoe' ? 3 : 1);
   asks.sort((p, q) => q.score - p.score);
-  const forShip = s.boat === 'canoe' && s.coins >= R.Costs.ship.coins * 0.6 && (s.standing[city] ?? 0) < R.Costs.ship.standing;
+  const forShip = R.Pace.shipAt === 'city' && s.boat === 'canoe' && s.coins >= R.Costs.ship.coins * 0.6 && (s.standing[city] ?? 0) < R.Costs.ship.standing;
   for (const x of asks) {
     if (s.jobs.length >= R.Rules.mostJobs) break;
     if (forShip && x.a.giver !== city) continue;

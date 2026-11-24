@@ -12,6 +12,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const file = args.find(a => a.endsWith('.json')) ?? 'tools/loop/out/loop.json';
   const flag = (name, d) => { const k = args.indexOf(name); return k >= 0 ? Number(args[k + 1]) : d; };
   const hours = flag('--hours', 20), crews = flag('--crews', 8);
+  const pace = args.includes('--tuned') ? 'tuned' : 'today';
+  R.usePace(pace);
+  console.log(`pace: ${R.Pace.label}`);
   const w = R.world(JSON.parse(readFileSync(file, 'utf8')));
   const all = [];
   for (let c = 1; c <= crews; c++) {
