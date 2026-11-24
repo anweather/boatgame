@@ -11628,3 +11628,10 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
 - "Gangway would be fine": B306 is a gangway from the dock.
 - "The rope ladders up to the masts don't appear to connect right now": written at the foot of B264's spec.
 
+## The boat in water and weather in the core (B274, B284 to B288), the curator's ruling (2026-11-23)
+- Read, not merged: six stacked branches, top `origin/task/B288-which-boat-lives-in-which-sea` b7240daa; the core 588 of 589 (the timing test), the boats' long tests 96 of 99. They merge in Unity as B309.
+- Accepted as built: buoyancy where the water pushes (the raft no longer turns away running, -16 to +3 degrees); roll damping by the hull's own swirl; one foil for every keel and rudder (the raft's slide across the wind 31 to 21.5 degrees, the village canoe's 4.7 to 2.7); crests coming aboard where the foam breaks; the sea anchor; the table of which boat lives in which sea, held cell by cell.
+- Three kept answers fail and are not moved by me. The raft's quarter run (1.19 against Unity's 1.01 within 15%): Unity's measure decides, in B309. The ship's turning circle (142 m against 140) and one player rowing her into a fresh wind (-0.7 knots against 0.5): both come from the wind on her hull, which is the user's to keep or not (B307).
+- Not accepted as a method: the wind on the hull counted only as far as the sails are down. A hull has its windage whatever the sails do; if it is kept it is counted always and the sails are tuned to the plan again.
+- Unmet and said so: the ship's roll period 5.1 s against the study's 6; the ship beam-on in a great storm lives three minutes (rolled 64 degrees, 12% water); the canoe slides less than the ship across the wind. The foam breaks a fresh sea more often than a strong one: B308.
+
