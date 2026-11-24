@@ -1,4 +1,4 @@
-// Which boat lives in which sea (B288): every boat in every sea for three minutes, the sails down, the crew bailing, the ports shut, held beam-on and head to sea (by its sea anchor where it has one), each cell held as the kept table has it (docs/backlog/pictures/B288/table.md): a change to the water that moves a cell fails here.
+// Which boat lives in which sea (B288): every boat in every sea for three minutes (the ship twelve, B307), the sails down, the crew bailing, the ports shut, held beam-on and head to sea (by its sea anchor where it has one), each cell held as the kept table has it (docs/backlog/pictures/B288/table.md): a change to the water that moves a cell fails here.
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
