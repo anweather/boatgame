@@ -18,6 +18,7 @@ public enum MadeLook
     Lake,
     River,
     Field,
+    Sea,
 }
 
 public interface IMadeGround
@@ -28,5 +29,30 @@ public interface IMadeGround
 
     Color LookAt(Vector2 local);
 
+    MadeLook GroundAt(Vector2 local);
+
     float Peak { get; }
+}
+
+public static class MadeLooks
+{
+    public const float FarShade = 0.8f;
+
+    public static bool Water(MadeLook look) => look == MadeLook.Lake || look == MadeLook.River;
+
+    public static Color Drawn(IMadeGround ground, Vector2 local, out bool water)
+    {
+        var look = ground.GroundAt(local);
+        water = Water(look);
+        var c = ground.Look(look).linear;
+        c.a = look == MadeLook.Sea ? 0f : 1f;
+        return c;
+    }
+
+    public static Color Far(IMadeGround ground, Vector2 local, float mottle = 1f)
+    {
+        var c = ground.Look(ground.GroundAt(local)) * (FarShade * mottle);
+        c.a = 1f;
+        return c;
+    }
 }

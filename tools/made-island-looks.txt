@@ -1,0 +1,20 @@
+# I08: six of the island maker's islands (seed 1, I11's) from the deck 0.5 and 1.5 km off their reach, and from 700 m up over the 0.5 km place looking 35 degrees down, in a clear sky; node tools/views.mjs tools/made-island-looks.txt <folder> --game -made-islands.
+# name  hour  place  yaw  pitch  fov  weather  with  near
+made-city-0_5km  15.5  xyz:-10164,3,17123  323  1  60  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -
+made-city-above  15.5  xyz:-10164,700,17123  323  -35  60  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -
+made-city-1_5km  15.5  xyz:-9562,3,16325  323  1  60  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -
+made-gorge-0_5km  15.5  xyz:30506,3,-896  323  1  60  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -
+made-gorge-above  15.5  xyz:30506,700,-896  323  -35  60  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -
+made-gorge-1_5km  15.5  xyz:31108,3,-1695  323  1  60  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -
+made-islet-0_5km  15.5  xyz:-4943,3,-6891  323  1  60  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -
+made-islet-above  15.5  xyz:-4943,700,-6891  323  -35  60  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -
+made-islet-1_5km  15.5  xyz:-4341,3,-7690  323  1  60  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -
+made-downs-0_5km  15.5  xyz:1102,3,11239  323  1  60  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -
+made-downs-above  15.5  xyz:1102,700,11239  323  -35  60  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -
+made-downs-1_5km  15.5  xyz:1704,3,10441  323  1  60  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -
+made-mangrove-0_5km  15.5  xyz:6451,3,5246  323  1  60  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -
+made-mangrove-above  15.5  xyz:6451,700,5246  323  -35  60  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -
+made-mangrove-1_5km  15.5  xyz:7053,3,4447  323  1  60  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -
+made-pines-0_5km  15.5  xyz:23269,3,8828  323  1  60  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -
+made-pines-above  15.5  xyz:23269,700,8828  323  -35  60  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -
+made-pines-1_5km  15.5  xyz:23871,3,8029  323  1  60  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -

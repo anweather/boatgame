@@ -70,7 +70,17 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   `SitesOf(seed, key)` is its sites. **Its look (K16):** `IMadeGround.Look(MadeLook)` is the biome's colour of each
   of its grounds (beach, low, mid, high, cliff, road, lake, river, field), `LookAt(local)` the biome's colour of the
   ground at a point (`IslandShape.GroundAt`, exact and slow: a worker's), `Peak` its recipe's peak; the landplan's
-  enum `MadeLook` stands for the maker's `IslandGround` (`MadeLookTests`). `MadeIslands.Stop()` gives the plan's own squares back.
+  enum `MadeLook` stands for the maker's `IslandGround` (`MadeLookTests`). `GroundAt(local)` is the ground at the nearest point of
+  the mesh's grid, kept in the tiles beside the heights (`IslandShape.LandAt` with the tile's own heights for the
+  slope: the maker's own `GroundAt` at every grid point, `TheGroundOnTheMeshsGridIsTheMakersGround`), `MadeLook.Sea`
+  under the sea; `MadeLooks.Drawn` and `Far` are what the raising and the far view draw (below, I08). `MadeIslands.Stop()` gives the plan's own squares back.
+- **Its look in play (I08):** a generated island's ground mesh carries its biome's look at each point (`GroundStep`:
+  the mesh's second coordinates, linear colour, a = on land; a river or lake point has the vertex colour's a at 0) and
+  `GroundLookStep` sets `_MadeLook` on its ground's two renderers and the biome's palette (`GroundPalette.Of`, for the
+  grass) on the island; `Boat/Land` draws the look over its own sand and turf, keeping its grain, wet sand, worn ways and
+  coral, and draws rivers and lakes as still water (flat, glossy). The far shape takes the same looks
+  (`IslandFar`, `MadeLooks.Far`: 0.8 of the chart's colour, mottled). Pictures: `views.mjs tools/made-island-looks.txt
+  <folder> --game -made-islands`; `docs/backlog/pictures/I08/`.
 - **In play, behind a switch** (I07): `MadeIslandsSwitch.On(args, kept)` (plain, `MadeIslandsSwitchTests`): on with
   `-made-islands` on the command line, or with the menu's Debug page's Advanced row "Generated islands" (`Settings.MadeIslandsKept`,
   from the next start); a run a tool drives (`-tour`, `-bench`, `-views`) ignores the kept choice. `InPlay/MadeIslandsInPlay`

@@ -10,6 +10,7 @@ public sealed class MadeGround : IMadeGround
     public readonly IslandShape shape;
     public readonly float reach, cell;
     readonly Dictionary<long, float[]> tiles = new();
+    readonly Dictionary<long, byte[]> grounds = new();
 
     public MadeGround(IslandShape shape, float half, float cell)
     {
@@ -40,6 +41,35 @@ public sealed class MadeGround : IMadeGround
 
     public Color LookAt(Vector2 local) => shape.recipe.biome.Look(shape.GroundAt(local)).colour;
 
+    public MadeLook GroundAt(Vector2 local)
+    {
+        float fx = (local.x + reach) / cell, fy = (local.y + reach) / cell;
+        int i = Mathf.RoundToInt(fx), j = Mathf.RoundToInt(fy);
+        if (i < 0 || j < 0 || Mathf.Abs(local.x) >= reach || Mathf.Abs(local.y) >= reach) return LookOf(shape.GroundAt(local));
+        int ti = i / Tile, tj = j / Tile;
+        TileAt(ti, tj);
+        byte[] kinds;
+        lock (tiles) kinds = grounds[((long)ti << 32) | (uint)tj];
+        return LookOf((IslandGround)kinds[(j - tj * Tile) * Tile + (i - ti * Tile)]);
+    }
+
+    public static MadeLook LookOf(IslandGround g)
+    {
+        switch (g)
+        {
+            case IslandGround.Beach: return MadeLook.Beach;
+            case IslandGround.Low: return MadeLook.Low;
+            case IslandGround.Mid: return MadeLook.Mid;
+            case IslandGround.High: return MadeLook.High;
+            case IslandGround.Cliff: return MadeLook.Cliff;
+            case IslandGround.Road: return MadeLook.Road;
+            case IslandGround.Lake: return MadeLook.Lake;
+            case IslandGround.River: return MadeLook.River;
+            case IslandGround.Field: return MadeLook.Field;
+            default: return MadeLook.Sea;
+        }
+    }
+
     public static IslandGround GroundOf(MadeLook look)
     {
         switch (look)
@@ -52,7 +82,8 @@ public sealed class MadeGround : IMadeGround
             case MadeLook.Road: return IslandGround.Road;
             case MadeLook.Lake: return IslandGround.Lake;
             case MadeLook.River: return IslandGround.River;
-            default: return IslandGround.Field;
+            case MadeLook.Field: return IslandGround.Field;
+            default: return IslandGround.Deep;
         }
     }
 
@@ -95,18 +126,52 @@ public sealed class MadeGround : IMadeGround
         long key = ((long)ti << 32) | (uint)tj;
         lock (tiles)
             if (tiles.TryGetValue(key, out var known)) return known;
+        const int Wide = Tile + 2;
+        var heights = new float[Wide * Wide];
         var made = new float[Tile * Tile * 4];
+        var lakes = new bool[Tile * Tile];
+        var beaches = new float[Tile * Tile];
+        for (int y = -1; y <= Tile; y++)
+            for (int x = -1; x <= Tile; x++)
+            {
+                var p = new Vector2((ti * Tile + x) * cell - reach, (tj * Tile + y) * cell - reach);
+                bool inside = x >= 0 && y >= 0 && x < Tile && y < Tile;
+                if (!inside)
+                {
+                    heights[(y + 1) * Wide + x + 1] = shape.Height(p);
+                    continue;
+                }
+                int k = (y * Tile + x) * 4;
+                float h = shape.Height(p, out float inland, out lakes[y * Tile + x]);
+                heights[(y + 1) * Wide + x + 1] = h;
+                made[k] = h;
+                made[k + 3] = inland;
+                made[k + 1] = inland < 0f ? shape.ReefAt(p, inland) : 0f;
+                float beach = beaches[y * Tile + x] = shape.BeachAt(p);
+                made[k + 2] = inland > -10f ? shape.CliffAt(p, beach) * (1f - IslandShape.Edge(20f, 60f, inland)) : 0f;
+            }
+        var kinds = new byte[Tile * Tile];
         for (int y = 0; y < Tile; y++)
             for (int x = 0; x < Tile; x++)
             {
                 var p = new Vector2((ti * Tile + x) * cell - reach, (tj * Tile + y) * cell - reach);
-                int k = (y * Tile + x) * 4;
-                made[k] = Exactly(p, out made[k + 1], out made[k + 2], out made[k + 3]);
+                int c = (y + 1) * Wide + x + 1;
+                float h = heights[c], inland = made[(y * Tile + x) * 4 + 3];
+                IslandGround g;
+                if (h < 0f && inland <= 0f) g = shape.ReefAt(p, inland) > 0.5f ? IslandGround.Reef : h > -4f ? IslandGround.Shallows : IslandGround.Deep;
+                else if (lakes[y * Tile + x]) g = IslandGround.Lake;
+                else
+                {
+                    float gx = heights[c + 1] - heights[c - 1], gz = heights[c + Wide] - heights[c - Wide];
+                    g = shape.LandAt(p, h, Mathf.Sqrt(gx * gx + gz * gz) / (2f * cell), beaches[y * Tile + x]);
+                }
+                kinds[y * Tile + x] = (byte)g;
             }
         lock (tiles)
         {
             if (tiles.TryGetValue(key, out var raced)) return raced;
             tiles[key] = made;
+            grounds[key] = kinds;
             return made;
         }
     }

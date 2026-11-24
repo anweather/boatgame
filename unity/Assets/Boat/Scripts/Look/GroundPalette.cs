@@ -34,6 +34,10 @@ public sealed class GroundPalette
 
     public static GroundPalette For(IslandKind kind) => kind == IslandKind.Tall ? Forest : Home;
 
+    public static GroundPalette Of(IMadeGround made) => new(
+        made.Look(MadeLook.Beach), made.Look(MadeLook.Low), made.Look(MadeLook.Mid), made.Look(MadeLook.High),
+        made.Look(MadeLook.Road), made.Look(MadeLook.Cliff), made.Look(MadeLook.Road), 0f, 1f, 1f, 0f);
+
     public static bool OwnColours(IslandKind kind) => For(kind) != Home;
 
     public static float Brightness(Color c) => 0.2126f * c.r + 0.7152f * c.g + 0.0722f * c.b;

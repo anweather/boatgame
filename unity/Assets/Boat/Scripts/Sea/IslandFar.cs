@@ -30,6 +30,7 @@ public static class IslandFar
     {
         float mottle = ForestFar.Mottle(plan.seed, local.x, local.z);
         if (top > ground + Canopied) return Color.Lerp(Palms, PalmsLit, mottle);
+        if (plan.made != null) return MadeLooks.Far(plan.made, new Vector2(local.x, local.z), 0.92f + 0.16f * mottle);
         if (rock > 0.3f) return Rock;
         if (ground < 1.6f || ashore < 6f) return Sand;
         float dry = Mathf.Clamp01((ground - 6f) / 18f + (1f - up) * 1.5f);
