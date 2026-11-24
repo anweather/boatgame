@@ -105,6 +105,18 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   again at the worker's next turn (`LetGoFarFrom`; `Held`, `LetGo`), and given as its outline and made again if asked
   for (I13, `MadeIslandsLetGoTests`); `IslandPlan.Making` counts the islands being made or raised on a worker.
 
+- **Steps of detail (I14):** a generated island in play comes in three steps, each made on the one worker, nearest first,
+  and each drawn by the far view (`FarShapes` remakes its shape when the plan's `Detail` rises, and keeps its shape but
+  takes the lighter plan when it falls, so the made ground is let go): the **stand-in** (`outline`, `Detail` 0, the
+  recipe alone, at once, at any distance); the **coarse** island (`coarse`, `Detail` 1, `MadeIslands.CoarseOf`: the
+  maker's own shape, `Fitted`, without its sites, on `CoarsePoints` (160) points a side, worked at once: about 0.1 to
+  0.16 s and 3 MB for the city on the PC's core build), within `MakeWithin` (12 km) off its reach; the **whole**
+  island (`Detail` 2: shaped again, its sites and earthworks settled, its ground's tiles on the mesh's grid: about 5 s
+  and 37 MB for the city), within `WholeWithin` (5 km), which the raising alone waits for (`Islands` raises no
+  outline or coarse plan) and which is let back down to its coarse step past `WholeLetGoPast` (8 km), and all of it past
+  `LetGoPast` (15 km). Each step's cost: `MadeIslandStepsCostTests` (the Editor's file, built by the core; long). The
+  coarse shape is the whole one's but for the sites' earthworks: its far shape stands within a fifth of the whole's height.
+
 - **Rivers and gorges** (D35): `Gorge.River(shape, gorge)` gives a `GorgePlan` (the river's points with ground,
   bed, half width and wall; the falls and the bridge; the rim walk's start and the lookout); `RiverWork` carves it
   (`IslandShape.rivers`; `IslandGround.River` where the water is); `Gorge.Sees`, `Eye`, `Lip`, `Pool` for the

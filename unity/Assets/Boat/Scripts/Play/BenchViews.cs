@@ -114,7 +114,7 @@ public struct BenchView
     public float hour;
     public Vector3 at;
     public float yaw, pitch;
-    public bool aboard, torch, castles, ship, sail;
+    public bool aboard, torch, castles, ship, sail, past;
     public string place, arrive;
     public ViewWeather weather;
 }
@@ -175,6 +175,14 @@ public static class BenchViews
 
     public static float From(BenchView v) => v.sail ? SailFrom : ArriveFrom;
 
+    public static readonly Vector2 ArriveWay = new(0.6f, -0.8f), PassSide = new(0.8f, 0.6f);
+
+    public static Vector3 SailAt(IslandPlan p, float along, float level)
+    {
+        var at = p.centre + ArriveWay * along + PassSide * (p.half + SailTo);
+        return new Vector3(at.x, level + 3f, at.y);
+    }
+
     public static float To(BenchView v) => v.sail ? SailTo : ArriveTo;
 
     public static IslandPlan Arriving(string arrive, int seed) => arrive switch
@@ -194,13 +202,14 @@ public static class BenchViews
     static List<BenchView> Asked(string[] args, string flag, bool sail)
     {
         var asked = new List<BenchView>();
+        bool past = sail && System.Array.IndexOf(args, "-bench-sail-past") >= 0;
         int k = System.Array.IndexOf(args, flag);
         if (k < 0 || k + 1 >= args.Length) return asked;
         foreach (var one in args[k + 1].Split(';', System.StringSplitOptions.RemoveEmptyEntries))
         {
             int a = one.IndexOf('@');
             if (a <= 0) continue;
-            asked.Add(new BenchView { name = one.Substring(0, a), clock = 2400, hour = 15.5f, arrive = "at:" + one.Substring(a + 1), sail = sail, weather = Fair });
+            asked.Add(new BenchView { name = one.Substring(0, a), clock = 2400, hour = 15.5f, arrive = "at:" + one.Substring(a + 1), sail = sail, past = past, weather = Fair });
         }
         return asked;
     }
@@ -224,8 +233,7 @@ public static class BenchViews
 
     public static Vector3 ArriveAt(IslandPlan p, float from, float level)
     {
-        var way = new Vector2(0.6f, -0.8f);
-        var at = p.centre + way * from;
+        var at = p.centre + ArriveWay * from;
         return new Vector3(at.x, level + 3f, at.y);
     }
 

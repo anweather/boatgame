@@ -192,7 +192,7 @@ public partial class Islands : MonoBehaviour
             IslandPlan.Near(seed, at, Reach.BuildWithin, near);
             foreach (var plan in near)
             {
-                if (plan.outline)
+                if (plan.outline || plan.coarse)
                 {
                     outlineNear = true;
                     continue;

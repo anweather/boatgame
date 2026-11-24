@@ -186,15 +186,17 @@ public sealed class MadeIslands : IIslandSource
         public readonly Dictionary<int, IslandPlan> made = new();
         public readonly Dictionary<int, IslandSites> plans = new();
         public readonly Dictionary<int, IslandPlan> outlines = new();
+        public readonly Dictionary<int, IslandPlan> coarse = new();
         public readonly Dictionary<int, PlacedIsland> placed = new();
     }
 
     public const int Workers = 1;
-    public const float MakeWithin = 9000f, LetGoPast = 15000f, LookAgainEvery = 0.5f;
+    public const float MakeWithin = 12000f, WholeWithin = 5000f, WholeLetGoPast = 8000f, LetGoPast = 15000f, LookAgainEvery = 0.5f;
+    public const int CoarsePoints = 160;
 
     readonly Dictionary<int, Laid> worlds = new();
-    readonly List<(Laid w, PlacedIsland p)> waiting = new();
-    int working, madeCount, letGo;
+    readonly List<(Laid w, PlacedIsland p, bool whole)> waiting = new();
+    int working, madeCount, coarseCount, letGo, wholeLetGo;
     bool background;
 
     public static System.Action<int> Making;
@@ -203,7 +205,11 @@ public sealed class MadeIslands : IIslandSource
 
     public int LetGo => System.Threading.Volatile.Read(ref letGo);
 
-    public int Held
+    public int Coarsened => System.Threading.Volatile.Read(ref coarseCount);
+
+    public int WholeLetGo => System.Threading.Volatile.Read(ref wholeLetGo);
+
+    public int HeldWhole
     {
         get
         {
@@ -211,6 +217,18 @@ public sealed class MadeIslands : IIslandSource
             lock (worlds)
                 foreach (var w in worlds.Values)
                     lock (w) n += w.made.Count;
+            return n;
+        }
+    }
+
+    public int Held
+    {
+        get
+        {
+            int n = 0;
+            lock (worlds)
+                foreach (var w in worlds.Values)
+                    lock (w) n += w.made.Count + w.coarse.Count;
             return n;
         }
     }
@@ -223,16 +241,31 @@ public sealed class MadeIslands : IIslandSource
         foreach (var w in all)
             lock (w)
             {
-                List<int> far = null;
+                List<int> far = null, whole = null;
                 foreach (var pair in w.placed)
-                    if (World.Distance(pair.Value.centre, focus) - pair.Value.recipe.Reach > LetGoPast) (far ??= new List<int>()).Add(pair.Key);
+                {
+                    float off = World.Distance(pair.Value.centre, focus) - pair.Value.recipe.Reach;
+                    if (off > LetGoPast) (far ??= new List<int>()).Add(pair.Key);
+                    else if (off > WholeLetGoPast && w.made.ContainsKey(pair.Key) && w.coarse.ContainsKey(pair.Key)) (whole ??= new List<int>()).Add(pair.Key);
+                }
+                if (whole != null)
+                    foreach (int key in whole)
+                    {
+                        w.made.Remove(key);
+                        w.plans.Remove(key);
+                        lock (waiting) waiting.Add((w, w.placed[key], true));
+                        System.Threading.Interlocked.Increment(ref wholeLetGo);
+                        any = true;
+                    }
                 if (far == null) continue;
                 foreach (int key in far)
                 {
                     w.made.Remove(key);
                     w.plans.Remove(key);
                     w.outlines.Remove(key);
+                    w.coarse.Remove(key);
                     w.placed.Remove(key);
+                    lock (waiting) waiting.RemoveAll(x => x.w == w && x.p.key == key);
                     System.Threading.Interlocked.Increment(ref letGo);
                     any = true;
                 }
@@ -307,6 +340,7 @@ public sealed class MadeIslands : IIslandSource
             if (w.made.TryGetValue(p.key, out var known)) return known;
             if (background)
             {
+                if (w.coarse.TryGetValue(p.key, out var rough)) return rough;
                 if (!w.outlines.TryGetValue(p.key, out var outline))
                 {
                     w.outlines[p.key] = outline = Outline(p);
@@ -353,7 +387,7 @@ public sealed class MadeIslands : IIslandSource
     {
         lock (waiting)
         {
-            waiting.Add((w, p));
+            waiting.Add((w, p, false));
             if (working >= Workers) return;
             working++;
         }
@@ -365,7 +399,7 @@ public sealed class MadeIslands : IIslandSource
         while (true)
         {
             LetGoFarFrom(IslandPlan.Focus);
-            (Laid w, PlacedIsland p) next;
+            (Laid w, PlacedIsland p, bool whole) next;
             lock (waiting)
             {
                 if (waiting.Count == 0)
@@ -375,11 +409,11 @@ public sealed class MadeIslands : IIslandSource
                 }
                 var focus = IslandPlan.Focus;
                 int best = -1;
-                float nearest = MakeWithin;
+                float nearest = float.MaxValue;
                 for (int k = 0; k < waiting.Count; k++)
                 {
                     float d = World.Distance(waiting[k].p.centre, focus) - waiting[k].p.recipe.Reach;
-                    if (d < nearest)
+                    if (d < (waiting[k].whole ? WholeWithin : MakeWithin) && d < nearest)
                     {
                         nearest = d;
                         best = k;
@@ -398,10 +432,40 @@ public sealed class MadeIslands : IIslandSource
                 continue;
             }
             IslandPlan.MakingBegins();
-            try { Make(next.w, next.p); }
+            try
+            {
+                if (next.whole) Make(next.w, next.p);
+                else Coarse(next.w, next.p);
+            }
             catch (System.Exception e) { Failed = e; }
             finally { IslandPlan.MakingEnds(); }
         }
+    }
+
+    public static IslandPlan CoarseOf(PlacedIsland p, IslandShape shape)
+    {
+        var plan = Outline(p);
+        plan.outline = false;
+        plan.coarse = true;
+        var ground = new MadeGround(shape, plan.half, plan.half * 2f / (CoarsePoints - 1));
+        ground.Warm();
+        plan.made = ground;
+        return plan;
+    }
+
+    void Coarse(Laid w, PlacedIsland p)
+    {
+        Making?.Invoke(p.key);
+        var plan = CoarseOf(p, IslandMaker.Fitted(p.recipe, out _));
+        lock (w)
+        {
+            if (w.coarse.ContainsKey(p.key) || w.made.ContainsKey(p.key)) return;
+            w.coarse[p.key] = plan;
+            w.placed[p.key] = p;
+        }
+        lock (waiting) waiting.Add((w, p, true));
+        System.Threading.Interlocked.Increment(ref coarseCount);
+        IslandPlan.Changed();
     }
 
     IslandPlan Make(Laid w, PlacedIsland p)

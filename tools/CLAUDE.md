@@ -274,7 +274,10 @@ shows what changed.
   its reach at 120 m/s (`-bench-sail-speed`), and each 250 m writes to `<out>.seen.txt` whether anything of it was drawn
   (its far shape or its raised ground) and how many pixels it stands over the horizon (`Reach.PixelsOver`), against
   its plan's peak; a sample where the peak would stand 1.5 pixels over and nothing but its outline, or nothing, is drawn a
-  pixel high is `UNSEEN`, and each sail's last line (`#`) counts them.
+  pixel high is `UNSEEN`, and each sail's last line (`#`) counts them. `-bench-sail-past` sails on past it instead, 0.5 km off its reach, from 15 km before
+  its middle to as far beyond, looking at it (I14), and the `#` line gives the managed heap at the start and the end;
+  `-bench-film <folder>` films each sail from the deck (`<folder>/<view>/`, `FrameMeter.Record`, 6 pictures a second or
+  `-bench-film-rate`): a filmed run's frame times are not the bench's.
 - e.g. `node tools/bench.mjs 2560 1440 "" -bench-views fair-sea,island -bench-seconds 20`;
   run that from Bash, as PowerShell drops the `""`.
 - A run is judged as the median of three no more than 7% below the tip's (the

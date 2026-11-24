@@ -193,7 +193,8 @@ public class FarShapes : MonoBehaviour
             long key = Key(p);
             if (far.TryGetValue(key, out var had))
             {
-                if (had.plan.outline && !p.outline && had.making == null && had.next == null)
+                if (p.Detail < had.plan.Detail && had.making == null && had.next == null) had.plan = p;
+                else if (p.Detail > had.plan.Detail && had.making == null && had.next == null)
                 {
                     var made = p;
                     had.nextPlan = made;

@@ -67,8 +67,10 @@ public sealed class IslandPlan
     Vector2 noiseAt;
     IslandPlan of;
     public IMadeGround made;
-    public bool outline;
+    public bool outline, coarse;
     public static IIslandSource Source;
+
+    public int Detail => outline ? 0 : coarse ? 1 : 2;
     public static Vector2 Focus;
     static int changes;
     public static int Changes => System.Threading.Volatile.Read(ref changes);
