@@ -267,7 +267,8 @@ shows what changed.
   card (B58's view drew without end until it was fixed).
 - **Arriving at an island (T36):** `-bench-views arrive-home,arrive-wreck,arrive-forest` (named only; not in the
   plain run): the view comes in at 60 m/s from 5.2 km to 1.4 km off the island, so the island is raised in the
-  run; read the `worst_ms` and the hitches (`../unity/docs/islands-and-land.md`). `-bench-arrive "<name>@<x>,<z>;..."` adds arrivals at any island by its centre, from 5.2 to 1.4 km off its
+  run; read the `worst_ms` and the hitches (each `when:ms`, marked `gc` when the collector ran in that frame and `w` when
+  an island was being made or raised on a worker then, I13) (`../unity/docs/islands-and-land.md`). `-bench-arrive "<name>@<x>,<z>;..."` adds arrivals at any island by its centre, from 5.2 to 1.4 km off its
   reach (I07: the island maker's islands with `-made-islands`).
 - e.g. `node tools/bench.mjs 2560 1440 "" -bench-views fair-sea,island -bench-seconds 20`;
   run that from Bash, as PowerShell drops the `""`.

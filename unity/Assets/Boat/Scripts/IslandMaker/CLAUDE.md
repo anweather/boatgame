@@ -100,7 +100,9 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   outline; the raising (`Islands`) only made islands: an outline within reach is not raised and `Islands.Ready` is
   false until it is made. A made or outline island's far shape is laid on at most `IslandFar.MadeMostPoints` (160)
   points a side. `MadeIslands.Use()` (no argument, the core's tests and tools) makes on the asker's thread as before.
-  `MadeIslandsBackgroundTests` (long).
+  `MadeIslandsBackgroundTests` (long). A made island whose reach is over `LetGoPast` (15 km) from the focus is let go
+  again at the worker's next turn (`LetGoFarFrom`; `Held`, `LetGo`), and given as its outline and made again if asked
+  for (I13, `MadeIslandsLetGoTests`); `IslandPlan.Making` counts the islands being made or raised on a worker.
 
 - **Rivers and gorges** (D35): `Gorge.River(shape, gorge)` gives a `GorgePlan` (the river's points with ground,
   bed, half width and wall; the falls and the bridge; the rim walk's start and the lookout); `RiverWork` carves it

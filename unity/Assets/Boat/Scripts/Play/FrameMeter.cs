@@ -55,11 +55,13 @@ public class FrameMeter : MonoBehaviour
             gpuMs = Mathf.Lerp(gpuMs, (float)timing[0].gpuFrameTime, k);
         }
         worstSoFar = Mathf.Max(worstSoFar, ms);
+        int gcNow = System.GC.CollectionCount(0);
         if (Time.unscaledTime - worstSince > 1f) { worstMs = worstSoFar; worstSoFar = 0f; worstSince = Time.unscaledTime; }
         if (measuring != null)
         {
             measuring.Add(ms);
-            if (ms > 25f) hitches.Append($" {Time.realtimeSinceStartup - began:0.0}s:{ms:0}");
+            if (ms > 25f) hitches.Append($" {Time.realtimeSinceStartup - began:0.0}s:{ms:0}{(gcNow > lastGc ? "gc" : "")}{(IslandPlan.Making > 0 ? "w" : "")}");
+            lastGc = gcNow;
             if (got) { sumMain += timing[0].cpuMainThreadFrameTime; sumRender += timing[0].cpuRenderThreadFrameTime; sumGpu += timing[0].gpuFrameTime; timed++; }
         }
     }
@@ -89,13 +91,14 @@ public class FrameMeter : MonoBehaviour
     string benching;
     float began;
     readonly StringBuilder hitches = new();
+    int lastGc;
 
     /// <summary>Starts counting frames (Stop gives the times since).</summary>
     public void Begin()
     {
         measuring = new List<float>(4096);
         sumMain = sumRender = sumGpu = 0.0; timed = 0;
-        began = Time.realtimeSinceStartup; hitches.Clear();
+        began = Time.realtimeSinceStartup; hitches.Clear(); lastGc = System.GC.CollectionCount(0);
     }
 
     public Times Stop()

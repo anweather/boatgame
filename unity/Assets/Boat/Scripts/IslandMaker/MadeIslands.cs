@@ -186,19 +186,59 @@ public sealed class MadeIslands : IIslandSource
         public readonly Dictionary<int, IslandPlan> made = new();
         public readonly Dictionary<int, IslandSites> plans = new();
         public readonly Dictionary<int, IslandPlan> outlines = new();
+        public readonly Dictionary<int, PlacedIsland> placed = new();
     }
 
     public const int Workers = 1;
-    public const float MakeWithin = 9000f, LookAgainEvery = 0.5f;
+    public const float MakeWithin = 9000f, LetGoPast = 15000f, LookAgainEvery = 0.5f;
 
     readonly Dictionary<int, Laid> worlds = new();
     readonly List<(Laid w, PlacedIsland p)> waiting = new();
-    int working, madeCount;
+    int working, madeCount, letGo;
     bool background;
 
     public static System.Action<int> Making;
 
     public int Made => System.Threading.Volatile.Read(ref madeCount);
+
+    public int LetGo => System.Threading.Volatile.Read(ref letGo);
+
+    public int Held
+    {
+        get
+        {
+            int n = 0;
+            lock (worlds)
+                foreach (var w in worlds.Values)
+                    lock (w) n += w.made.Count;
+            return n;
+        }
+    }
+
+    public void LetGoFarFrom(Vector2 focus)
+    {
+        List<Laid> all;
+        lock (worlds) all = new List<Laid>(worlds.Values);
+        bool any = false;
+        foreach (var w in all)
+            lock (w)
+            {
+                List<int> far = null;
+                foreach (var pair in w.placed)
+                    if (World.Distance(pair.Value.centre, focus) - pair.Value.recipe.Reach > LetGoPast) (far ??= new List<int>()).Add(pair.Key);
+                if (far == null) continue;
+                foreach (int key in far)
+                {
+                    w.made.Remove(key);
+                    w.plans.Remove(key);
+                    w.outlines.Remove(key);
+                    w.placed.Remove(key);
+                    System.Threading.Interlocked.Increment(ref letGo);
+                    any = true;
+                }
+            }
+        if (any) IslandPlan.Changed();
+    }
 
     public int Waiting
     {
@@ -316,6 +356,7 @@ public sealed class MadeIslands : IIslandSource
     {
         while (true)
         {
+            LetGoFarFrom(IslandPlan.Focus);
             (Laid w, PlacedIsland p) next;
             lock (waiting)
             {
@@ -348,8 +389,10 @@ public sealed class MadeIslands : IIslandSource
                 System.Threading.Thread.Sleep((int)(LookAgainEvery * 1000f));
                 continue;
             }
+            IslandPlan.MakingBegins();
             try { Make(next.w, next.p); }
             catch (System.Exception e) { Failed = e; }
+            finally { IslandPlan.MakingEnds(); }
         }
     }
 
@@ -385,6 +428,7 @@ public sealed class MadeIslands : IIslandSource
             if (w.made.TryGetValue(p.key, out var raced)) return raced;
             w.made[p.key] = plan;
             w.plans[p.key] = sites;
+            w.placed[p.key] = p;
         }
         System.Threading.Interlocked.Increment(ref madeCount);
         IslandPlan.Changed();

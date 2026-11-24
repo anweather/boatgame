@@ -256,7 +256,12 @@ public partial class Islands : MonoBehaviour
 
     static void Make(RaisedIsland b)
     {
-        foreach (var s in RaisingStep.ByMake) s.Make(b);
+        IslandPlan.MakingBegins();
+        try
+        {
+            foreach (var s in RaisingStep.ByMake) s.Make(b);
+        }
+        finally { IslandPlan.MakingEnds(); }
     }
 
     void Raise(RaisedIsland b, bool atOnce)

@@ -73,6 +73,14 @@ public sealed class IslandPlan
     static int changes;
     public static int Changes => System.Threading.Volatile.Read(ref changes);
     public static void Changed() => System.Threading.Interlocked.Increment(ref changes);
+
+    static int making;
+
+    public static int Making => System.Threading.Volatile.Read(ref making);
+
+    public static void MakingBegins() => System.Threading.Interlocked.Increment(ref making);
+
+    public static void MakingEnds() => System.Threading.Interlocked.Decrement(ref making);
     float east;
 
     public float MovedBy => east;
