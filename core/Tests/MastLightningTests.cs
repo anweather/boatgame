@@ -1,7 +1,7 @@
 using NUnit.Framework;
 using UnityEngine;
 
-// Lightning on the mast (D23, B290): over many glows near 1 in 6 a minute of glow at a charge of 1, more the higher and the stormier; no strike without the glow first, none away from a storm with lightning; in a great storm the glow comes and goes; struck, the tallest mast's sail is down and the ship sails on the others.
+// Lightning on the mast (D23, B290): over many glows near 1 in 6 a minute of glow at a charge of 1 with her sails set, a half of that furled, more the higher and the stormier; no strike without the glow first, none away from a storm with lightning; in a great storm the glow comes and goes; struck, the tallest mast's sail is down and the ship sails on the others.
 public class MastLightningTests
 {
     const int Seed = 1;
@@ -29,14 +29,29 @@ public class MastLightningTests
     [Test]
     public void NearOneInSixAMinuteOfGlow()
     {
+        Assert.AreEqual(1f, MastLightning.Charge(MastLightning.FlashFull, MastLightning.Top(BoatDesign.Ship, 0)), 1e-5f, "a charge of 1 at the ship's main mast");
+        Assert.AreEqual(1f / 6f, RateOfGlow(1f), 0.02f, "near 1 in 6 a minute of glow");
+    }
+
+    [Test]
+    public void TakingSailInLowersTheOdds()
+    {
+        float set = RateOfGlow(1f), half = RateOfGlow(0.5f), furled = RateOfGlow(0f);
+        Assert.AreEqual(1f / 6f * MastLightning.FurledOdds, furled, 0.015f, "furled: the furled share of 1 in 6");
+        Assert.Less(furled, half);
+        Assert.Less(half, set);
+    }
+
+    static float RateOfGlow(float set)
+    {
         var ship = BoatDesign.Ship;
         float flash = MastLightning.FlashFull;
-        Assert.AreEqual(1f, MastLightning.Charge(flash, MastLightning.Top(ship, 0)), 1e-5f, "a charge of 1 at the ship's main mast");
         int runs = 4000, strikes = 0;
         double glowing = 0;
         for (long place = 0; place < runs; place++)
         {
             var sails = SailsOf(ship);
+            foreach (var sl in sails) sl.set = set;
             var book = new ChanceBook(Seed);
             var mast = new MastLightning(place);
             double now = 1000.0 + place * 13.0;
@@ -52,8 +67,8 @@ public class MastLightningTests
             }
         }
         float rate = (float)(strikes / (glowing / 60.0));
-        TestContext.Out?.WriteLine($"{runs} glows at the ship's main mast at a charge of 1: {glowing / 60.0:0} minutes of glow, {strikes} strikes, {rate:0.000} a minute of glow");
-        Assert.AreEqual(1f / 6f, rate, 0.02f, "near 1 in 6 a minute of glow");
+        TestContext.Out?.WriteLine($"{runs} glows at the ship's main mast at a charge of 1, her sails set {set:0.0}: {glowing / 60.0:0} minutes of glow, {strikes} strikes, {rate:0.000} a minute of glow (1 in {1f / rate:0.0})");
+        return rate;
     }
 
     [Test]

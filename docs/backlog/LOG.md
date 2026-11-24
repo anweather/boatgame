@@ -12079,3 +12079,14 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
   several. Taking the sail down (D23's hedge) changes nothing here: the charge is the mast's height and the storm; only
   getting off the mast saves the one aloft. If a furled sail should lower the odds, that is a rule to add (the curator's).
 - For the user: should taking the sail in make a strike less likely, as D23 suggests a crew can do?
+
+## B290 again: taking sail in lowers the odds of a strike (2026-11-24, the PC's second clone, no Unity; the user's answer; doing: the Unity half waits)
+- Did: while St Elmo's fire glows, the odds (and the glow's brightness, the sign) are the mast's charge times
+  `MastLightning.TakenIn` of the struck mast's sail set: `FurledOdds` (0.5, the one parameter) furled, rising
+  straight to the whole set.
+- The odds, the ship's main mast at a charge of 1 (the rule's, then 4,000 glows each, measured): set 1 in 6 (0.152 a
+  minute of glow measured, 1 in 6.6; unchanged from the first build), half set 1 in 8 (0.111, 1 in 9.0), furled
+  1 in 12 (0.074, 1 in 13.6). Before this, furled was the same as set.
+- Proved: `MastLightningTests` 6 of 6, the new `TakingSailInLowersTheOdds` (furled within 0.015 of half of 1 in 6,
+  furled under half set under set). No strike without the glow, none away from lightning, as before.
+- For the user: a half is my pick for how much taking sail in helps; any share is one number.

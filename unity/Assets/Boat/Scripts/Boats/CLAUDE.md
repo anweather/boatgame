@@ -429,6 +429,8 @@ the nearer the heart the more) a boat's tallest whole mast takes a charge (`Char
 a storm flashes half its most, up to 2; the raft's 4.3 m mast 0.41 at a great storm's heart, the canoe's too low to
 glow). Over 0.25, St Elmo's fire glows in the 20 s spells of the clock the seed lights (about 0.6 of them), and the glow
 is a chance moment (`ChanceBook`, `Glow` its brightness, about 1 in 6 a minute of glow at a charge of 1); the glow gone,
-it passes. Struck, the mast splits (`Sail.SplitMast`: its sail's area 0 until `MendMast` at the village), the boat sails
+it passes. Taking sail in lowers the odds (the user, 2026-11-24): the sign, and so the odds and the glow's brightness, is
+the charge times `TakenIn` of the struck mast's sail set, `FurledOdds` (0.5) furled up to 1 set: 1 in 6 a minute set,
+1 in 12 furled. Struck, the mast splits (`Sail.SplitMast`: its sail's area 0 until `MendMast` at the village), the boat sails
 on the others, and anyone on it higher than 2 m over the deck is thrown down (`ThrowsDown`, B296's `KnockedDown`). The
 glow, the hum, the flash and crack at the mast, the fall of the sail and the sailor are the Unity half.
