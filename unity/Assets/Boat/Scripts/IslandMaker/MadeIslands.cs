@@ -1,14 +1,16 @@
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using UnityEngine;
 
 // The island maker's islands handed to the islands' plan (K02): installed as IslandPlan.Source, it lays a world's islands out once a seed (the seascapes, D33; the great sites and the five cities, D29), makes each island the first time it is asked for (shaped, its sites planned and its ground worked, D28 to D30, D34) and gives it as an IslandPlan whose ground is the made island's own (MadeGround: worked out once, on the ground mesh's own grid, in tiles as they are first asked for, and read between its points as the mesh is drawn), wrapped east to west with the world. Home, the wreck cay and the forest island stay the plan's own. Safe to ask from any thread.
 public sealed class MadeGround : IMadeGround
 {
-    public const int Tile = 32;
+    public const int Tile = 32, TileBytes = Tile * Tile * (4 * 4 + 1);
 
     public readonly IslandShape shape;
     public readonly float reach, cell;
     readonly Dictionary<long, float[]> tiles = new();
+    readonly Dictionary<long, byte[]> grounds = new();
 
     public MadeGround(IslandShape shape, float half, float cell)
     {
@@ -17,11 +19,71 @@ public sealed class MadeGround : IMadeGround
         this.cell = cell;
     }
 
+    public void Warm()
+    {
+        int points = Mathf.CeilToInt(2f * reach / cell) + 2;
+        int tiles = (points + Tile - 1) / Tile;
+        for (int tj = 0; tj < tiles; tj++)
+            for (int ti = 0; ti < tiles; ti++) TileAt(ti, tj);
+    }
+
     public int TilesMade
     {
         get
         {
             lock (tiles) return tiles.Count;
+        }
+    }
+
+    public float Peak => Mathf.Max(shape.recipe.peak, 1f);
+
+    public Color Look(MadeLook look) => shape.recipe.biome.Look(GroundOf(look)).colour;
+
+    public Color LookAt(Vector2 local) => shape.recipe.biome.Look(shape.GroundAt(local)).colour;
+
+    public MadeLook GroundAt(Vector2 local)
+    {
+        float fx = (local.x + reach) / cell, fy = (local.y + reach) / cell;
+        int i = Mathf.RoundToInt(fx), j = Mathf.RoundToInt(fy);
+        if (i < 0 || j < 0 || Mathf.Abs(local.x) >= reach || Mathf.Abs(local.y) >= reach) return LookOf(shape.GroundAt(local));
+        int ti = i / Tile, tj = j / Tile;
+        TileAt(ti, tj);
+        byte[] kinds;
+        lock (tiles) kinds = grounds[((long)ti << 32) | (uint)tj];
+        return LookOf((IslandGround)kinds[(j - tj * Tile) * Tile + (i - ti * Tile)]);
+    }
+
+    public static MadeLook LookOf(IslandGround g)
+    {
+        switch (g)
+        {
+            case IslandGround.Beach: return MadeLook.Beach;
+            case IslandGround.Low: return MadeLook.Low;
+            case IslandGround.Mid: return MadeLook.Mid;
+            case IslandGround.High: return MadeLook.High;
+            case IslandGround.Cliff: return MadeLook.Cliff;
+            case IslandGround.Road: return MadeLook.Road;
+            case IslandGround.Lake: return MadeLook.Lake;
+            case IslandGround.River: return MadeLook.River;
+            case IslandGround.Field: return MadeLook.Field;
+            default: return MadeLook.Sea;
+        }
+    }
+
+    public static IslandGround GroundOf(MadeLook look)
+    {
+        switch (look)
+        {
+            case MadeLook.Beach: return IslandGround.Beach;
+            case MadeLook.Low: return IslandGround.Low;
+            case MadeLook.Mid: return IslandGround.Mid;
+            case MadeLook.High: return IslandGround.High;
+            case MadeLook.Cliff: return IslandGround.Cliff;
+            case MadeLook.Road: return IslandGround.Road;
+            case MadeLook.Lake: return IslandGround.Lake;
+            case MadeLook.River: return IslandGround.River;
+            case MadeLook.Field: return IslandGround.Field;
+            default: return IslandGround.Deep;
         }
     }
 
@@ -64,18 +126,52 @@ public sealed class MadeGround : IMadeGround
         long key = ((long)ti << 32) | (uint)tj;
         lock (tiles)
             if (tiles.TryGetValue(key, out var known)) return known;
+        const int Wide = Tile + 2;
+        var heights = new float[Wide * Wide];
         var made = new float[Tile * Tile * 4];
+        var lakes = new bool[Tile * Tile];
+        var beaches = new float[Tile * Tile];
+        for (int y = -1; y <= Tile; y++)
+            for (int x = -1; x <= Tile; x++)
+            {
+                var p = new Vector2((ti * Tile + x) * cell - reach, (tj * Tile + y) * cell - reach);
+                bool inside = x >= 0 && y >= 0 && x < Tile && y < Tile;
+                if (!inside)
+                {
+                    heights[(y + 1) * Wide + x + 1] = shape.Height(p);
+                    continue;
+                }
+                int k = (y * Tile + x) * 4;
+                float h = shape.Height(p, out float inland, out lakes[y * Tile + x]);
+                heights[(y + 1) * Wide + x + 1] = h;
+                made[k] = h;
+                made[k + 3] = inland;
+                made[k + 1] = inland < 0f ? shape.ReefAt(p, inland) : 0f;
+                float beach = beaches[y * Tile + x] = shape.BeachAt(p);
+                made[k + 2] = inland > -10f ? shape.CliffAt(p, beach) * (1f - IslandShape.Edge(20f, 60f, inland)) : 0f;
+            }
+        var kinds = new byte[Tile * Tile];
         for (int y = 0; y < Tile; y++)
             for (int x = 0; x < Tile; x++)
             {
                 var p = new Vector2((ti * Tile + x) * cell - reach, (tj * Tile + y) * cell - reach);
-                int k = (y * Tile + x) * 4;
-                made[k] = Exactly(p, out made[k + 1], out made[k + 2], out made[k + 3]);
+                int c = (y + 1) * Wide + x + 1;
+                float h = heights[c], inland = made[(y * Tile + x) * 4 + 3];
+                IslandGround g;
+                if (h < 0f && inland <= 0f) g = shape.ReefAt(p, inland) > 0.5f ? IslandGround.Reef : h > -4f ? IslandGround.Shallows : IslandGround.Deep;
+                else if (lakes[y * Tile + x]) g = IslandGround.Lake;
+                else
+                {
+                    float gx = heights[c + 1] - heights[c - 1], gz = heights[c + Wide] - heights[c - Wide];
+                    g = shape.LandAt(p, h, Mathf.Sqrt(gx * gx + gz * gz) / (2f * cell), beaches[y * Tile + x]);
+                }
+                kinds[y * Tile + x] = (byte)g;
             }
         lock (tiles)
         {
             if (tiles.TryGetValue(key, out var raced)) return raced;
             tiles[key] = made;
+            grounds[key] = kinds;
             return made;
         }
     }
@@ -89,20 +185,147 @@ public sealed class MadeIslands : IIslandSource
         public WorldSites sites;
         public readonly Dictionary<int, IslandPlan> made = new();
         public readonly Dictionary<int, IslandSites> plans = new();
+        public readonly Dictionary<int, IslandPlan> outlines = new();
+        public readonly Dictionary<int, IslandPlan> coarse = new();
+        public readonly Dictionary<int, PlacedIsland> placed = new();
     }
 
+    public const int Workers = 1;
+    public const float MakeWithin = 12000f, WholeWithin = 5000f, WholeLetGoPast = 8000f, LetGoPast = 15000f, LookAgainEvery = 0.5f;
+    public const int CoarsePoints = 160;
+
     readonly Dictionary<int, Laid> worlds = new();
+    readonly List<(Laid w, PlacedIsland p, bool whole)> waiting = new();
+    int working, madeCount, coarseCount, letGo, wholeLetGo;
+    bool background;
 
     public static System.Action<int> Making;
 
-    public static MadeIslands Use()
+    public int Made => System.Threading.Volatile.Read(ref madeCount);
+
+    public int LetGo => System.Threading.Volatile.Read(ref letGo);
+
+    public int Coarsened => System.Threading.Volatile.Read(ref coarseCount);
+
+    public int WholeLetGo => System.Threading.Volatile.Read(ref wholeLetGo);
+
+    public int HeldWhole
     {
-        var source = new MadeIslands();
+        get
+        {
+            int n = 0;
+            lock (worlds)
+                foreach (var w in worlds.Values)
+                    lock (w) n += w.made.Count;
+            return n;
+        }
+    }
+
+    public int Held
+    {
+        get
+        {
+            int n = 0;
+            lock (worlds)
+                foreach (var w in worlds.Values)
+                    lock (w) n += w.made.Count + w.coarse.Count;
+            return n;
+        }
+    }
+
+    public void LetGoFarFrom(Vector2 focus)
+    {
+        List<Laid> all;
+        lock (worlds) all = new List<Laid>(worlds.Values);
+        bool any = false;
+        foreach (var w in all)
+            lock (w)
+            {
+                List<int> far = null, whole = null;
+                foreach (var pair in w.placed)
+                {
+                    float off = World.Distance(pair.Value.centre, focus) - pair.Value.recipe.Reach;
+                    if (off > LetGoPast) (far ??= new List<int>()).Add(pair.Key);
+                    else if (off > WholeLetGoPast && w.made.ContainsKey(pair.Key) && w.coarse.ContainsKey(pair.Key)) (whole ??= new List<int>()).Add(pair.Key);
+                }
+                if (whole != null)
+                    foreach (int key in whole)
+                    {
+                        w.made.Remove(key);
+                        w.plans.Remove(key);
+                        lock (waiting) waiting.Add((w, w.placed[key], true));
+                        System.Threading.Interlocked.Increment(ref wholeLetGo);
+                        any = true;
+                    }
+                if (far == null) continue;
+                foreach (int key in far)
+                {
+                    w.made.Remove(key);
+                    w.plans.Remove(key);
+                    w.outlines.Remove(key);
+                    w.coarse.Remove(key);
+                    w.placed.Remove(key);
+                    lock (waiting) waiting.RemoveAll(x => x.w == w && x.p.key == key);
+                    System.Threading.Interlocked.Increment(ref letGo);
+                    any = true;
+                }
+            }
+        if (any) IslandPlan.Changed();
+    }
+
+    public int Waiting
+    {
+        get
+        {
+            lock (waiting) return waiting.Count + working;
+        }
+    }
+
+    public int Busy(Vector2 focus)
+    {
+        lock (waiting)
+        {
+            int n = working > 0 && IslandPlan.Making > 0 ? 1 : 0;
+            foreach (var x in waiting)
+                if (World.Distance(x.p.centre, focus) - x.p.recipe.Reach < (x.whole ? WholeWithin : MakeWithin)) n++;
+            return n;
+        }
+    }
+
+    public string Holding()
+    {
+        int whole = 0, coarse = 0, outlines = 0, placed = 0, sites = 0, tiles = 0, waits;
+        lock (worlds)
+            foreach (var w in worlds.Values)
+                lock (w)
+                {
+                    whole += w.made.Count;
+                    coarse += w.coarse.Count;
+                    outlines += w.outlines.Count;
+                    placed += w.placed.Count;
+                    sites += w.plans.Count;
+                    foreach (var p in w.made.Values) tiles += p.made is MadeGround g ? g.TilesMade : 0;
+                    foreach (var p in w.coarse.Values) tiles += p.made is MadeGround g ? g.TilesMade : 0;
+                }
+        lock (waiting) waits = waiting.Count;
+        return $"whole {whole}, coarse {coarse}, outlines {outlines}, placed {placed}, sites {sites}, ground tiles {tiles} ({tiles * MadeGround.TileBytes / 1048576.0:0.0} MB), waiting {waits}";
+    }
+
+    public System.Exception Failed { get; private set; }
+
+    public static MadeIslands Use(bool background = false)
+    {
+        var source = new MadeIslands { background = background };
         IslandPlan.Source = source;
         return source;
     }
 
-    public static void Stop() => IslandPlan.Source = null;
+    public static void Stop()
+    {
+        if (IslandPlan.Source is MadeIslands made)
+            lock (made.waiting) made.waiting.Clear();
+        IslandPlan.Source = null;
+    }
 
     Laid Of(int worldSeed)
     {
@@ -143,7 +366,158 @@ public sealed class MadeIslands : IIslandSource
     IslandPlan Plan(Laid w, PlacedIsland p)
     {
         lock (w)
+        {
             if (w.made.TryGetValue(p.key, out var known)) return known;
+            if (background)
+            {
+                if (w.coarse.TryGetValue(p.key, out var rough)) return rough;
+                if (!w.outlines.TryGetValue(p.key, out var outline))
+                {
+                    w.outlines[p.key] = outline = Outline(p);
+                    Ask(w, p);
+                }
+                return outline;
+            }
+        }
+        return Make(w, p);
+    }
+
+    public static IslandPlan Outline(PlacedIsland p)
+    {
+        var r = p.recipe;
+        float peak = OutlinePeak(r);
+        return new IslandPlan
+        {
+            kind = r.form == Landform.Shelf ? IslandKind.Cay : IslandKind.High,
+            seed = r.seed,
+            centre = p.centre,
+            half = Mathf.Ceil(r.Reach / 8f) * 8f,
+            radius = r.radius,
+            stretch = r.stretch,
+            turn = r.turn,
+            rough = r.rough,
+            peak = peak,
+            hills = OutlineHills(r, peak),
+            ridge = r.turn,
+            deep = r.deep,
+            reefAt = r.reef == ReefKind.None ? 0f : r.radius + r.reefOut,
+            reefWidth = r.reefWidth,
+            lagoon = r.lagoon,
+            palms = 0f,
+            rocks = 0,
+            outline = true,
+        };
+    }
+
+    public static float OutlinePeak(IslandRecipe r)
+    {
+        var shape = new IslandShape(r);
+        float highest = 0f, reach = r.Reach;
+        for (int j = 0; j < OutlineSamples; j++)
+            for (int i = 0; i < OutlineSamples; i++)
+            {
+                var at = new Vector2((i + 0.5f) / OutlineSamples * 2f - 1f, (j + 0.5f) / OutlineSamples * 2f - 1f) * reach;
+                highest = Mathf.Max(highest, shape.Height(at));
+            }
+        return Mathf.Min(highest, r.peak);
+    }
+
+    static float PalmsOf(IslandRecipe r) => r.biome.id == "palms" ? 1f : 0f;
+
+    public static int OutlineHills(IslandRecipe r, float peak) => peak < OutlineLowest ? 0 : Mathf.Clamp(1 + Mathf.FloorToInt(r.radius / OutlineHillApart), 1, OutlineMostHills);
+
+    public const float OutlineLowest = 5f, OutlineHillApart = 250f;
+    public const int OutlineMostHills = 4, OutlineSamples = 32;
+
+    void Ask(Laid w, PlacedIsland p)
+    {
+        lock (waiting)
+        {
+            waiting.Add((w, p, false));
+            if (working >= Workers) return;
+            working++;
+        }
+        Task.Run(Work);
+    }
+
+    void Work()
+    {
+        while (true)
+        {
+            LetGoFarFrom(IslandPlan.Focus);
+            (Laid w, PlacedIsland p, bool whole) next;
+            lock (waiting)
+            {
+                if (waiting.Count == 0)
+                {
+                    working--;
+                    return;
+                }
+                var focus = IslandPlan.Focus;
+                int best = -1;
+                float nearest = float.MaxValue;
+                for (int k = 0; k < waiting.Count; k++)
+                {
+                    float d = World.Distance(waiting[k].p.centre, focus) - waiting[k].p.recipe.Reach;
+                    if (d < (waiting[k].whole ? WholeWithin : MakeWithin) && d < nearest)
+                    {
+                        nearest = d;
+                        best = k;
+                    }
+                }
+                if (best < 0) next = default;
+                else
+                {
+                    next = waiting[best];
+                    waiting.RemoveAt(best);
+                }
+            }
+            if (next.w == null)
+            {
+                System.Threading.Thread.Sleep((int)(LookAgainEvery * 1000f));
+                continue;
+            }
+            IslandPlan.MakingBegins();
+            try
+            {
+                if (next.whole) Make(next.w, next.p);
+                else Coarse(next.w, next.p);
+            }
+            catch (System.Exception e) { Failed = e; }
+            finally { IslandPlan.MakingEnds(); }
+        }
+    }
+
+    public static IslandPlan CoarseOf(PlacedIsland p, IslandShape shape)
+    {
+        var plan = Outline(p);
+        plan.outline = false;
+        plan.coarse = true;
+        plan.peak = p.recipe.peak;
+        plan.palms = PalmsOf(p.recipe);
+        var ground = new MadeGround(shape, plan.half, plan.half * 2f / (CoarsePoints - 1));
+        ground.Warm();
+        plan.made = ground;
+        return plan;
+    }
+
+    void Coarse(Laid w, PlacedIsland p)
+    {
+        Making?.Invoke(p.key);
+        var plan = CoarseOf(p, IslandMaker.Fitted(p.recipe, out _));
+        lock (w)
+        {
+            if (w.coarse.ContainsKey(p.key) || w.made.ContainsKey(p.key)) return;
+            w.coarse[p.key] = plan;
+            w.placed[p.key] = p;
+        }
+        lock (waiting) waiting.Add((w, p, true));
+        System.Threading.Interlocked.Increment(ref coarseCount);
+        IslandPlan.Changed();
+    }
+
+    IslandPlan Make(Laid w, PlacedIsland p)
+    {
         Making?.Invoke(p.key);
         var shape = IslandMaker.Fitted(p.recipe, out _);
         var sites = IslandMaker.Settle(shape, w.sites.GrantOf(p));
@@ -162,17 +536,22 @@ public sealed class MadeIslands : IIslandSource
             reefAt = r.reef == ReefKind.None ? 0f : r.radius + r.reefOut,
             reefWidth = r.reefWidth,
             lagoon = r.lagoon,
-            palms = r.biome.id == "palms" ? 1f : 0f,
+            palms = PalmsOf(r),
             rocks = 0,
         };
         plan.GridPoints(out float step);
-        plan.made = new MadeGround(shape, plan.half, step);
+        var ground = new MadeGround(shape, plan.half, step);
+        if (background) ground.Warm();
+        plan.made = ground;
         lock (w)
         {
             if (w.made.TryGetValue(p.key, out var raced)) return raced;
             w.made[p.key] = plan;
             w.plans[p.key] = sites;
+            w.placed[p.key] = p;
         }
+        System.Threading.Interlocked.Increment(ref madeCount);
+        IslandPlan.Changed();
         return plan;
     }
 }

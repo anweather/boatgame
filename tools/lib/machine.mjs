@@ -1,6 +1,6 @@
-// What differs between the PC and the Mac: where the built game is and how to start and stop it, the build's menu, the player's own save folder (named only to refuse it: every game a tool starts is given a folder of its own, T73), and the machine's own kept files of the tour.
+// What differs between the PC and the Mac: where the built game is and how to start and stop it, the build's menu, the player's own save folder (named only to refuse it: every game a tool starts is given a folder of its own, T73; and to list its names, sizes and times, never its contents, T74), and the machine's own kept files of the tour.
 import { spawn, execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -69,6 +69,29 @@ const inside = (dir, folder) => {
 export function refuseUserSaves(dir, user = here.userSaves) {
   if (inside(dir, user)) throw new Error(`${dir} is the player's own save folder: a tool's game is given a folder of its own (T73)`);
   return dir;
+}
+
+export function playersFolderListing(folder = here.userSaves) {
+  const lines = [];
+  const walk = (dir) => {
+    let names;
+    try { names = readdirSync(dir, { withFileTypes: true }); } catch { return; }
+    for (const e of names.sort((a, b) => a.name.localeCompare(b.name))) {
+      const full = path.join(dir, e.name);
+      const rel = path.relative(folder, full).split(path.sep).join('/');
+      if (e.isDirectory()) { lines.push(`${rel}/`); walk(full); continue; }
+      let st;
+      try { st = statSync(full); } catch { continue; }
+      lines.push(`${rel}\t${st.size}\t${st.mtime.toISOString()}`);
+    }
+  };
+  walk(folder);
+  return lines;
+}
+
+export function listingChanges(before, after) {
+  const a = new Set(before), b = new Set(after);
+  return [...before.filter((l) => !b.has(l)).map((l) => `- ${l}`), ...after.filter((l) => !a.has(l)).map((l) => `+ ${l}`)];
 }
 
 export function freshFolder(dir) {

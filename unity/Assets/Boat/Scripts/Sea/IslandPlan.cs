@@ -67,7 +67,22 @@ public sealed class IslandPlan
     Vector2 noiseAt;
     IslandPlan of;
     public IMadeGround made;
+    public bool outline, coarse;
     public static IIslandSource Source;
+
+    public int Detail => outline ? 0 : coarse ? 1 : 2;
+    public static Vector2 Focus;
+    static int changes;
+    public static int Changes => System.Threading.Volatile.Read(ref changes);
+    public static void Changed() => System.Threading.Interlocked.Increment(ref changes);
+
+    static int making;
+
+    public static int Making => System.Threading.Volatile.Read(ref making);
+
+    public static void MakingBegins() => System.Threading.Interlocked.Increment(ref making);
+
+    public static void MakingEnds() => System.Threading.Interlocked.Decrement(ref making);
     float east;
 
     public float MovedBy => east;

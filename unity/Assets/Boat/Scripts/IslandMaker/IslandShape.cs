@@ -242,13 +242,16 @@ public sealed class IslandShape
         if (lake) return IslandGround.Lake;
         float gx = Height(p + new Vector2(step, 0f)) - Height(p - new Vector2(step, 0f));
         float gz = Height(p + new Vector2(0f, step)) - Height(p - new Vector2(0f, step));
-        float slope = Mathf.Sqrt(gx * gx + gz * gz) / (2f * step);
+        return LandAt(p, h, Mathf.Sqrt(gx * gx + gz * gz) / (2f * step), BeachAt(p));
+    }
+
+    public IslandGround LandAt(Vector2 p, float h, float slope, float beach)
+    {
         if (slope > 0.9f) return IslandGround.Cliff;
         foreach (var r in rivers)
             if (r.InWater(p, h)) return IslandGround.River;
         foreach (var w in ways)
             if (w.kind != WayKind.Bridge && w.On(p)) return IslandGround.Road;
-        float beach = BeachAt(p);
         if ((beach > 0.3f && h < 2.6f) || h < 0.9f) return IslandGround.Beach;
         if (slope < FieldPatch.SteepestField)
             foreach (var patch in fields)

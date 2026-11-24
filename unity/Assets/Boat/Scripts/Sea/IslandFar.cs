@@ -20,12 +20,17 @@ public static class IslandFar
         return tops;
     }
 
-    public static ForestFar.Shape Make(IslandPlan plan, List<PalmGroves.Palm> palms) => ForestFar.Lay(plan, Step, Crowns(palms), ColourAt, DryFrom);
+    public const int MadeMostPoints = 160;
+
+    public static float StepFor(IslandPlan plan) => plan.made != null || plan.outline ? Mathf.Max(Step, plan.half * 2f / MadeMostPoints) : Step;
+
+    public static ForestFar.Shape Make(IslandPlan plan, List<PalmGroves.Palm> palms) => ForestFar.Lay(plan, StepFor(plan), Crowns(palms), ColourAt, DryFrom);
 
     static Color ColourAt(IslandPlan plan, Vector3 local, float ground, float top, float rock, float ashore, float up)
     {
         float mottle = ForestFar.Mottle(plan.seed, local.x, local.z);
         if (top > ground + Canopied) return Color.Lerp(Palms, PalmsLit, mottle);
+        if (plan.made != null) return MadeLooks.Far(plan.made, new Vector2(local.x, local.z), 0.92f + 0.16f * mottle);
         if (rock > 0.3f) return Rock;
         if (ground < 1.6f || ashore < 6f) return Sand;
         float dry = Mathf.Clamp01((ground - 6f) / 18f + (1f - up) * 1.5f);

@@ -9,6 +9,8 @@
 // Each island its own colours (B149, GroundPalette): the forest island's black sand, moss, fern and dark basalt come
 // in a property block, with how wet it is (_Wet): darker damp ground, glossy rock and puddles in the flat hollows;
 // its cliffs jointed into basalt columns (_Columns).
+// A generated island's ground in its biome's looks (I08, _MadeLook on its ground's block): the mesh's second set of
+// coordinates holds the look's colour (a: on land), and a river or a lake (the colour's a at 0) is drawn as still water.
 Shader "Boat/Land"
 {
     Properties
@@ -27,6 +29,7 @@ Shader "Boat/Land"
         _GroundLayersRect ("Ground's layers' place", Vector) = (0, 0, 0, 0)
         _Wet ("How wet the ground is", Float) = 0
         _Columns ("Basalt columns in the cliffs", Float) = 0
+        _MadeLook ("A generated island's own ground looks", Float) = 0
     }
     SubShader
     {
@@ -89,7 +92,7 @@ Shader "Boat/Land"
         CBUFFER_START(UnityPerMaterial)
         half4 _Sand, _Grass, _Lush, _Dry, _Earth, _Rock, _Reef, _Worn;
         float4 _PalmShadeRect, _GroundLayersRect;
-        float _Wet, _Columns;
+        float _Wet, _Columns, _MadeLook;
         CBUFFER_END
 
         float Hash(float2 p)
@@ -178,6 +181,7 @@ Shader "Boat/Land"
                 float4 positionOS : POSITION;
                 float3 normalOS : NORMAL;
                 half4 color : COLOR;
+                float4 made : TEXCOORD1;
             };
 
             struct Varyings
@@ -187,6 +191,7 @@ Shader "Boat/Land"
                 float3 normalWS : TEXCOORD1;
                 half4 color : COLOR;
                 float bend : TEXCOORD4;
+                float4 made : TEXCOORD5;
                 float2 local : TEXCOORD3; // the place on the island (from its middle): the ground's patterns are read here, so they keep their precision far out at sea
             };
 
@@ -203,6 +208,7 @@ Shader "Boat/Land"
                 #endif
                 o.positionCS = TransformWorldToHClip(WorldBent(o.positionWS));
                 o.color = input.color;
+                o.made = input.made * _MadeLook;
                 o.bend = GrassWindAt(o.local, o.positionWS.xz).bend;
                 return o;
             }
@@ -266,6 +272,10 @@ Shader "Boat/Land"
                 float joint = smoothstep(0.09, 0.0, min(min(inCell.x, 1.0 - inCell.x), min(inCell.y, 1.0 - inCell.y)));
                 float face = _Columns * bare * (1.0 - smoothstep(0.3, 0.6, upright));
                 color = lerp(color, color * (0.55 + 1.0 * Hash(floor(jointed))) * (1.0 - 0.8 * joint), face);
+                float water = (1.0 - input.color.a) * _MadeLook;
+                half3 madeGround = input.made.rgb * (0.84 + 0.32 * rough) * lerp(0.92, 1.08, patchy) * lerp(1.0, 0.75, wet);
+                color = lerp(color, madeGround, saturate(input.made.a) * (1.0 - water));
+                color = lerp(color, input.made.rgb * lerp(0.9, 1.05, Noise(q * 0.5)), water);
                 float worn = input.color.b * smoothstep(0.15, 0.55, input.color.b + (Noise(q * 2.3) - 0.5) * 0.5);
                 half3 trodden = _Worn.rgb * (0.78 + 0.34 * rough) * lerp(half3(1, 1, 1), half3(0.86, 0.9, 0.95), smoothstep(0.6, 0.8, Noise(q * 0.9)));
                 color = lerp(color, trodden, worn);
@@ -281,7 +291,8 @@ Shader "Boat/Land"
                 color *= lerp(1.0, 0.72, damp);
                 color = lerp(color, color * 0.35, puddle);
 
-                float sandy = (1.0 - green) * (1.0 - bare) * (1.0 - worn) * (1.0 - coral);
+                float sandy = (1.0 - green) * (1.0 - bare) * (1.0 - worn) * (1.0 - coral) * (1.0 - water);
+                n = normalize(lerp(n, float3(0.0, 1.0, 0.0), water));
                 n = normalize(lerp(n, SandNormal(n, sandShape.steepen), sandy * smoothstep(0.5, 0.75, n.y)));
                 Light light = GetMainLight(TransformWorldToShadowCoord(p));
                 // The sun, through the clouds over this ground; and under water (seen from under it, on a
@@ -296,7 +307,7 @@ Shader "Boat/Land"
                 }
                 half3 lit = light.color * (saturate(dot(n, light.direction)) * light.shadowAttenuation * sunHere) + SampleSH(n) * (1.0 - palmShade.g);
                 float3 view = normalize(_WorldSpaceCameraPos - p);
-                float sheen = max(shine * sandy, max(_Wet * bare * 0.45 + damp * 0.12, puddle * 1.4));
+                float sheen = max(max(shine * sandy, water * 1.2), max(_Wet * bare * 0.45 + damp * 0.12, puddle * 1.4));
                 half3 glint = light.color * (pow(saturate(dot(n, normalize(light.direction + view))), 90.0) * light.shadowAttenuation * sunHere * 0.6) + SampleSH(reflect(-view, n)) * (0.04 + 0.5 * pow(1.0 - saturate(dot(n, view)), 5.0));
                 // (Seen from under the water, the ground fades into the water as it looks that way: dark
                 // looking down, lighter looking up, not one colour all round.)

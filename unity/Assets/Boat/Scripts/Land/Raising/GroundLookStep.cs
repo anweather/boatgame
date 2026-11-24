@@ -12,7 +12,7 @@ public sealed class GroundLookStep : RaisingStep
     static readonly int PalmShadeId = Shader.PropertyToID("_PalmShade"), PalmShadeRectId = Shader.PropertyToID("_PalmShadeRect");
     static readonly int LayersId = Shader.PropertyToID("_GroundLayers"), LayersRectId = Shader.PropertyToID("_GroundLayersRect");
     static readonly int SandId = Shader.PropertyToID("_Sand"), GrassId = Shader.PropertyToID("_Grass"), LushId = Shader.PropertyToID("_Lush"), DryId = Shader.PropertyToID("_Dry");
-    static readonly int EarthId = Shader.PropertyToID("_Earth"), RockId = Shader.PropertyToID("_Rock"), WornId = Shader.PropertyToID("_Worn"), WetId = Shader.PropertyToID("_Wet"), ColumnsId = Shader.PropertyToID("_Columns"), GrassLookId = Shader.PropertyToID("_GrassLook");
+    static readonly int EarthId = Shader.PropertyToID("_Earth"), RockId = Shader.PropertyToID("_Rock"), WornId = Shader.PropertyToID("_Worn"), WetId = Shader.PropertyToID("_Wet"), ColumnsId = Shader.PropertyToID("_Columns"), GrassLookId = Shader.PropertyToID("_GrassLook"), MadeLookId = Shader.PropertyToID("_MadeLook");
 
     public override int RaiseOrder => 30;
 
@@ -21,13 +21,14 @@ public sealed class GroundLookStep : RaisingStep
         var plan = island.plan;
         var g = island.Of<Made>();
         var shading = island.shading;
-        g.palette = GroundPalette.OwnColours(plan.kind) ? GroundPalette.For(plan.kind) : null;
+        g.palette = plan.made != null ? GroundPalette.Of(plan.made) : GroundPalette.OwnColours(plan.kind) ? GroundPalette.For(plan.kind) : null;
         if (g.palette != null) Colour(shading, g.palette, true);
         var layers = island.layers;
         g.layers = RaisedIsland.Map("Ground's layers", layers.width, layers.height, TextureFormat.RGBA32);
         g.layers.SetPixelData(layers.rgba, 0);
         g.layers.Apply(false, true);
         g.layersRect = new Vector4(layers.corner.x, layers.corner.y, layers.Per.x, layers.Per.y);
+        island.layers = null;
         shading.SetTexture(LayersId, g.layers);
         shading.SetVector(LayersRectId, g.layersRect);
         var shade = island.shade;
@@ -42,6 +43,14 @@ public sealed class GroundLookStep : RaisingStep
         }
         foreach (var part in island.near) part.SetPropertyBlock(shading);
         foreach (var part in island.far) part.SetPropertyBlock(shading);
+        if (plan.made != null)
+        {
+            var made = new MaterialPropertyBlock();
+            island.ground.GetPropertyBlock(made);
+            made.SetFloat(MadeLookId, 1f);
+            island.ground.SetPropertyBlock(made);
+            island.Of<GroundStep.Made>().farPart.SetPropertyBlock(made);
+        }
         var near = island.near.ToArray();
         var far = island.far.ToArray();
         var lod = island.root.AddComponent<LODGroup>();

@@ -135,7 +135,11 @@ may pass its own `-save-folder`, never inside the player's folder (`refuseUserSa
 `unity/Builds/editor-saves`, which the Editor tools that save and load empty before and after
 (`clearEditorSaves`). Nothing copies, moves or deletes the player's folder any more; `own-saves.test.mjs` fails any
 tool that names it but `machine.mjs`, which names it only to refuse it. Unity's own bookkeeping in the build's
-registry key (its window size, session count) is still written by every start.
+registry key (its window size, session count) is still written by every start. Unity's own analytics are off (T74: the Unity
+services' connection, engine diagnostics and hardware statistics off in `ProjectSettings`, the analytics module out of
+`Packages/manifest.json`). `node tools/players-folder.mjs take <file>` lists the player's folder (names, sizes and
+times, never its contents; `playersFolderListing` in `machine.mjs`) and `compare <before> <after>` says what changed:
+the proof that a run left it alone, run only with the user's leave (a builder was refused reading it, 2026-11-24).
 `tools/lib/editor.mjs` drives the Editor, always this project's by
 `--project-path`, so another open Editor is never sent a command. Still in
 shell: `release.sh`.
@@ -267,8 +271,20 @@ shows what changed.
   card (B58's view drew without end until it was fixed).
 - **Arriving at an island (T36):** `-bench-views arrive-home,arrive-wreck,arrive-forest` (named only; not in the
   plain run): the view comes in at 60 m/s from 5.2 km to 1.4 km off the island, so the island is raised in the
-  run; read the `worst_ms` and the hitches (`../unity/docs/islands-and-land.md`). `-bench-arrive "<name>@<x>,<z>;..."` adds arrivals at any island by its centre, from 5.2 to 1.4 km off its
+  run; read the `worst_ms` and the hitches (each `when:ms`, marked `gc` when the collector ran in that frame and `w` when
+  an island was being made or raised on a worker then, I13) (`../unity/docs/islands-and-land.md`). `-bench-arrive "<name>@<x>,<z>;..."` adds arrivals at any island by its centre, from 5.2 to 1.4 km off its
   reach (I07: the island maker's islands with `-made-islands`).
+- **Sailing toward a generated island (I15):** `-bench-sail "<name>@<x>,<z>;..."` flies the eye from 15 km to 0.5 km off
+  its reach at 120 m/s (`-bench-sail-speed`), and each 250 m writes to `<out>.seen.txt` whether anything of it was drawn
+  (its far shape or its raised ground) and how many pixels it stands over the horizon (`Reach.PixelsOver`), against
+  its plan's peak; a sample where the peak would stand 1.5 pixels over and nothing but its outline, or nothing, is drawn a
+  pixel high is `UNSEEN`, and each sail's last line (`#`) counts them. `-bench-sail-past` sails on past it instead, 0.5 km off its reach, from 15 km before
+  its middle to as far beyond, looking at it (I14), and the `#` line gives the managed heap at the start and the end;
+  `-bench-film <folder>` films each sail from the deck (`<folder>/<view>/`, `FrameMeter.Record`, 6 pictures a second or
+  `-bench-film-rate`): a filmed run's frame times are not the bench's. Since I16 a sail waits at each end until the island
+  maker's worker has nothing left to make near the eye (up to 60 s) before it weighs the heap, and the `#` lines say what the
+  maker, the far view, the raising and the birds held then; `-bench-weigh` lets each go in turn after the last sail and
+  weighs the heap after each (the end of the run: no view may follow it).
 - e.g. `node tools/bench.mjs 2560 1440 "" -bench-views fair-sea,island -bench-seconds 20`;
   run that from Bash, as PowerShell drops the `""`.
 - A run is judged as the median of three no more than 7% below the tip's (the

@@ -21,6 +21,14 @@ public static class Reach
 
     public static float OverHorizon(float eye, float top) => OverHorizon(WorldShapes.Now, eye, top);
 
+    public static float PixelsOver(IWorldShape shape, float top, float nearest, float eye, float fieldOfView, float rows)
+    {
+        float hidden = shape.Drop(Mathf.Max(0f, nearest - shape.Horizon(eye)), 0f);
+        float over = top - hidden;
+        if (over <= 0f) return 0f;
+        return over / (Mathf.Max(nearest, 1f) * 2f * Mathf.Tan(fieldOfView * 0.5f * Mathf.Deg2Rad)) * rows;
+    }
+
     public static float AirSeenTo(Air air)
     {
         if (!air.under && air.reach <= 0f) return float.MaxValue;

@@ -11848,3 +11848,405 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
   analytics in the build (Project Settings, Services) so a tool's run leaves your folder wholly alone? It changes no
   play.
 - Set `blocked` on those two lines; the code is merged and in use.
+
+## I12 Arriving at a generated island does not freeze the game (2026-11-23, the PC's first clone; merged, not done)
+- Seen wrong first, the tip's build (I11 in), `bench.mjs 1920 1080 unity/Builds/I12/before.csv -made-islands
+  -bench-views arrive-home -bench-arrive "city@-11471,18858;gorge@29635,260;islet@-5370,-6324"`: the slowest frame
+  arriving home 26,218 ms, the city 13,800, the gorge island 87,244 (and 5,531), the islet 8.7 (its islands already
+  made in home's freeze); 219 islands made on the main thread (`before.log`): asked by the far view (`Reach.Wanted`)
+  196, whirlpools 10, the clouds over land 9, the swell's bend 4.
+- What each asker needs: the far view, the clouds over land, whirlpools, the swell's bend and the birds need an
+  island's place, outline and height, which its recipe gives at once; only the raising (the ground one stands on, its
+  collider) and the far shape's final look need the made island.
+- Did: `MadeIslands.Use(true)` in play: an island not yet made is given at once as its recipe's outline (`outline`
+  set on its `IslandPlan`) and queued; one worker makes the queued islands within 9 km of the eye (`IslandPlan.Focus`),
+  nearest first, works out its ground's tiles (`MadeGround.Warm`) and then hands it over (`IslandPlan.Changes`). The
+  raising leaves an outline alone and `Islands.Ready` waits for it; the far view draws the outline's shape and swaps in
+  the made one's when ready (`FarShapes`: no gap); a generated island's far shape is laid on at most 160 points a side
+  (`IslandFar.StepFor`: a 1,672 m island's was 837 by 837 at 4 m). The core's own use (`Use()`) is unchanged.
+  `MadeIslandsBackgroundTests` (long, the Editor's file built by the core too): an outline at once, the city made by
+  the worker in 9 to 10 s.
+- After, the same command: no island made on the main thread in any run (0 of 219). The slowest frames vary from run
+  to run on this shared machine: two workers, every island queued (`after.csv`): 327 / 275 / 384 / 337 ms; two
+  workers, laid at 160 points (`after2.csv`) 449 / 403 / 179 / 53; two workers within 9 km (`after3.csv`) **52.7 / 68.1
+  / 63.1** / 3,443 (the islet: a run of 280 to 510 ms frames from 20 s); one worker within 9 km, as merged
+  (`after4.csv`, a core test run beside it for part) 370 / 308 / 423 / 305. The islet alone: 1,651 and 279 ms.
+  Against the `arrive` guard's 50 ms none passes in every run; against I07's 9.3 s, 88 s, 6.1 s and 17 s every one
+  is under half a second.
+- What the long frames are not (timed in a build, `DIAG` lines, not kept): no raising, collider, later step, far
+  shape made or looked at took over 30 ms but one raising of a hand-made island (64 ms). Not found: the frames come
+  while the worker is making islands and stop when it is idle; the suspect is the garbage collector (the making
+  allocates heavily; Mono's collector stops the world) or the CPU shared with another builder's tests. The `Cost` lines
+  show none of it (their averages a frame: 1.4 to 2.5 ms of ours).
+- Switch off: the quick scripted run **c42270d57a05 to the bit**; the golden views 24 of 24 within their limits against
+  batch E's take; the Editor's tests 31 classes all passed (with `MadeIslandsBackgroundTests` and
+  `MadeIslandsAsChartedTests`); the tools' tests 187 of 187; the core's made-island tests 13 of 13 and the long one;
+  lint no errors, no new reach in the module map.
+- Layers: middle (the island maker, the raising), far (`FarShapes`, `IslandFar`: only for generated islands).
+- Not done: the film of sailing up to the gorge island from 5 km for the user; the slowest frame under 50 ms in every
+  run. Set blocked on those two; the code is merged (behind the switch, strictly better than before).
+
+## K16 A generated island tells the game what its ground looks like (2026-11-23, the PC's first clone)
+- Did: one face on the islands' plan's made ground (`Sea/IslandSource.cs`, the landplan module): `Look(MadeLook)`,
+  the biome's colour of each ground (beach, low, mid, high, cliff, road, lake, river, field), `LookAt(local)`, the
+  biome's colour of the ground at a point (`IslandShape.GroundAt`: exact, slow, for a worker), and `Peak`; the
+  landplan's enum `MadeLook` stands for the maker's `IslandGround`, so the raising and the far view can colour a
+  generated island by its biome without reaching the island maker. Nothing calls it yet (I08 will).
+- Seen wrong first: `MadeLookTests` (the core) could not be built on the tip (no such face).
+- Proved: `MadeLookTests` passes (the green downs: each ground's look is its biome's, the middle one of its land
+  looks, 3 km out the deep sea's); the made-island tests 8 of 8; compiled in the Editor; lint no errors; no new reach.
+- Layers: shared (the plan's face), middle (the island maker). Nothing in play changes: no check of play run.
+
+## The PC's batch E and after (T73, I11, I12, K16), the curator's ruling (2026-11-23)
+- Accepted: I11 (the game's generated islands are the chart's again, the city 1,672 m; land drawn in 20 of 24 deck pictures, the other four under a pixel or under the horizon, which is right), K16, and I12 as far as it goes: no island made on the main thread, the worst frame from 9 to 88 s down to 0.05 to 0.42 s. I12 is set done; what it did not reach (every frame under 50 ms, the cause of the long frames, the film) is I13.
+- I07's finding "no generated island is drawn from the deck" was wrong as a cause: the pictures were taken in the seed's haze. The real fault was that the game laid another island than the chart (a seed rounded differently). For the island maker's session: any sum of floats in the maker can still differ in its last digits between the game and the core; four conversions were mended, the rest is not proved.
+- T73 is set done on what was shown: nothing of ours copies, moves or deletes the user's save folder, a guard fails a tool that names it, and `save.json` and all outside `Unity/` were the same before and after a two-player run. The proof by making the folder read-only is dropped: a builder was refused it, and the curator does not do for a builder what it was refused. Unity's own analytics still write under `Unity/` on every start: T74, the user's to say; the nightly's slow set with the folder watched goes with it.
+- The frame-rate lines and the kept scripted-run file were not written this batch.
+
+## The user on Unity's analytics (2026-11-24)
+- "Turn it off": T74 is a builder's task.
+
+## The user on islands far and near (2026-11-24)
+- "We need like an impostor for the islands when we're further out and then as we get closer, the fidelity of that gets better. Maybe there's a light fog over islands... obviously we wanna load stuff on demand as you approach." I14, after I13: steps of detail by distance, each made on demand. I13 mends the long frames with this in mind (a coarse island first is also the cheap one to make).
+
+## I08 Generated islands look like their biome (2026-11-24, the PC's first clone)
+- Seen wrong first: the tip's build, six of I11's islands from the deck 0.5 and 1.5 km off their reach and from 700 m up
+  (`tools/made-island-looks.txt`, new): every generated island wore the home island's sand, grass and grey rock, whatever
+  its biome (`docs/backlog/pictures/I08/before-sheet.jpg`).
+- Did: the made ground's tiles keep the island maker's ground at each point of the mesh's grid beside its heights
+  (`MadeGround.GroundAt`, a new face on `IMadeGround`, with `MadeLook.Sea`; the slope from the tile's own heights through
+  `IslandShape.LandAt`, split out of `GroundAt`); the raising puts the biome's look of each point on the ground mesh
+  (linear colour in its second coordinates, rivers and lakes marked in the vertex colour's alpha) and `Boat/Land` draws it
+  over its own sand and turf, keeping its grain, wet sand, worn ways and coral, rivers and lakes as flat glossy water;
+  the island's grass takes the biome's palette (`GroundPalette.Of`); the far shape past 4.2 km takes the same looks
+  (`IslandFar`, 0.8 of the chart's colour, mottled). Only islands with made ground change.
+- Proved: `MadeLookTests.TheGroundOnTheMeshsGridIsTheMakersGround` (the core): on the gorge island's grid 25,281 of
+  25,281 points read the maker's own ground, sea and lake exactly, 14 river or lake points drawn as water; every look's
+  colour linear. Pictures, before beside after: `docs/backlog/pictures/I08/above-pairs.jpg` (from 700 m),
+  `deck-0_5km-pairs.jpg`, `deck-1_5km-pairs.jpg` (the horizon enlarged), `after-sheet.jpg`. Seen: the downs and the city
+  bright meadow green with gold fields, the pine fells' grey high ground and cliffs and their river's mouth blue, the
+  mangrove island dark with its ways, the cloud jungle deep green with dark cliff patches.
+- Switch off: the quick scripted run **c42270d57a05** to the bit; the golden views 24 of 24 within their limits against
+  I12's take.
+- Layers: middle (the raising, the island maker, `Land.shader`) and far (`IslandFar`, only for generated islands; the
+  spec names no layer). The pair's checks: below.
+- Not proved: whether the colours are right to the user's eye (the chart's colours as they are; some are brighter than
+  the old islands' turf, the cloud jungle's cliff patches are dark and blotchy).
+- Found on the way: (1) on the tip (before this change, same build both ways: `far-5km-pairs.jpg`) the gorge island and
+  the pine fells are not drawn at all from 5 km off with the switch on; I11 saw both there before I12. A fault of the
+  background making's far shapes; I13's film from 5 km meets it. (2) Six islands were pictured, as the brief asked, not the
+  spec's eight biomes beside the chart.
+- For the user: are the biome colours as you want them from the deck, or should the far greens be duller?
+
+## T74 Unity's own analytics turned off (2026-11-24, the PC's first clone; merged, blocked on its proof)
+- Did: the Unity services' connection (`UnityConnectSettings` `m_Enabled`), engine diagnostics and the hardware
+  statistics (`submitAnalytics`) off, and the analytics module (`com.unity.modules.unityanalytics`, nothing of ours or of
+  any package uses it) taken out of `Packages/manifest.json`. The Editor reads analytics, performance reporting and crash
+  reporting all off. `tools/players-folder.mjs take|compare` and `machine.mjs`'s `playersFolderListing` list a folder's
+  names, sizes and times only, never its contents (`machine.test.mjs` on a folder of its own; `own-saves.test.mjs` passes).
+- Not proved: the folder's listing the same before and after a two-player run and the slow set. Reading the player's
+  folder's listing was refused this builder by the permission system, so it was not read, and the listing is not wired
+  into `net.mjs` or the nightly (that would read it on every run). The engine's own module files are still in the build's
+  folder (an incremental build leaves them; whether the engine still writes under `Unity/` is not seen).
+- Layers: startup and settings: build, two players (agree, 2 and 2 players, rudder 35). The scripted run's fingerprint
+  unchanged (the pair's quick run).
+- For the user: may a tool read the listing (names, sizes, times) of your save folder to prove this, or will you look?
+
+## The PC's batch F: I08, T74 (2026-11-24)
+- Stacked on the tip, each its own commit. The machine was not quiet: the second clone's builder had taken B307 and a
+  test run of its used about 9,500 CPU-seconds beside these checks.
+- Lint no errors; compiled; the Editor's tests 31 classes all passed; the tools' tests 188 of 188; `dotnet test core`
+  649 of 650 (`ForestTreeTests.CheapOnTheWorkerThread`, 517 ms against 400 beside the other clone's tests, 402 alone: the
+  timing test named before, nothing of the forest touched); the quick scripted run c42270d57a05 (its kept file not
+  written); the golden views 24 of 24 against I12's take; the horizon guards as on the tip (black 2, flat 21, haze 8,
+  near 0, block 2; `d0-alt-500m-level` passes now and is in `horizon-known.txt`, the curator's); two players agree; the
+  sea views one round 276, 274, 275, 235 fps against their lines 189, 189, 188, 161 (an Editor open beside).
+
+## I13 No long frame while generated islands are made (2026-11-24, the PC's first clone; merged in part, blocked)
+- The machine was not quiet: the second clone's `dotnet test` host (`boatgame-2`, started 22:49) ran the whole time,
+  about 4 cores' worth (21,000 CPU-seconds by 00:40, 31,700 by 01:14), the CPU at 100% for most of it. Not mine to stop.
+- Seen first (`bench.mjs 1920 1080 ... -made-islands -bench-views arrive-home -bench-arrive "city@-11471,18858;
+  gorge@29635,260;islet@-5370,-6324"`, `unity/Builds/I13/`): under that load every view ran at about 30 fps with long
+  frames throughout, as many when no worker was making anything (2,009 of 3,663 long frames) as when one was, and nine in
+  ten with no collection in them (`diag1`): our main thread's costs were ten times I12's quiet run's (Hull.FixedUpdate 6.4
+  against 0.35 ms a frame), as in I12's own loaded run (`after4`). Load from beside, not the islands, made those.
+- In a quieter stretch (`diag2`, the load at 34%), slowest frames: home 10.4 ms, city 56.8, gorge 19.4, islet 8.8 (I12's
+  quiet best 52.7 / 68.1 / 63.1 / 3,443). The only frames over 25 ms were the city's two, and both had a collection in
+  them. Three runs of that build (`diag2` to `diag4`): home 10 / 78 / 9, city 57 / 55 / 56, gorge 19 / 27 / 46, islet 9 /
+  8 / 497; the city's worst is a collection at about 37.5 s of its arrival in every run (its raising hands over at about
+  3 km), the others unflagged frames that come and go with the load.
+- The cause, as far as seen: a collection of about 55 ms when the city is raised (the collector runs about nine times a
+  second while the city is raised, the managed heap at about 200 MB of made islands by then); and the other clone's load.
+  Not seen: which raising step allocates (Unity's Mono gives no per-thread count, and the collector cannot be held in the
+  Editor); whether a quiet machine leaves only the collection.
+- Did: each long frame in a bench's hitch list says what was happening (`gc` the collector ran in that frame, `w` an
+  island was being made or raised on a worker: `IslandPlan.Making`), so the arrive guard's films and the bench name the
+  cause of the next one; a made island whose reach is over 15 km from the eye is let go again at the worker's next turn,
+  and made again if asked for (`MadeIslands.LetGoFarFrom`, `MadeIslandsLetGoTests`), which I14 needs for memory over a
+  long sail. With the let-go (`after1` to `after3`, loaded): home 9 / 20 / 34, city 115 / 58 / 53, gorge 812 / 23 / 22,
+  islet 702 / 65 / 15: the city's collection is still there. Not mended.
+- Checks: lint no errors; compiled; the Editor's tests all passed and `MadeIslandsBackgroundTests`; the core's
+  `MadeIslandsLetGoTests` and `MadeLookTests` pass; `dotnet test core` 649 of 651 under the other clone's load
+  (`ForestTreeTests.CheapOnTheWorkerThread` and `StormSwellTests.ItCostsLittle`, 3.84 ms against 3: timing tests of code
+  not touched; the second passes alone); the quick scripted run **c42270d57a05** (its kept file not written).
+- Not done: the slowest frame under 50 ms (the city's 55 ms collection; and a quiet machine to measure on); the film from
+  5 km (not made: and on the tip the gorge island is not drawn from 5 km at all, I08's finding). Blocked on those.
+- Layers: middle (the island maker's let-go), near (the frame meter's hitch list), no look changed.
+- For the user: none; for the curator: a quiet machine for I13's three runs (no other builder's tests), and whether the
+  collection is mended in I14's coarse first step (a coarse island allocates a tenth of a whole one).
+
+## The PC's batch F and I13, the curator's ruling (2026-11-24)
+- Accepted: I08 (the islands wear their biome's colours from the deck and from above; the pictures go to the user to judge the greens).
+- T74 is set done on the settings: Unity's services, diagnostics, hardware statistics and the analytics module are off. Its proof by listing the user's save folder is dropped: the builder was refused the listing, and the curator does not do for a builder what it was refused. The user may look at the folder's `Unity/` files' times after a run if they wish.
+- I13 is set done on what it found and merged (the long frames are the collector's, each named in a bench; islands 15 km behind let go). The 55 ms collection at the city's hand-over, the three quiet runs and the film pass to I14, written at the foot of its spec.
+- New, ahead of I14: the gorge island and the pine fells are not drawn at all from 5 km with the switch on (I15).
+- The frame timings of this run were taken beside the second clone's test host at four cores for hours; none is a kept line.
+
+## B307 in the core, the curator's ruling (2026-11-24)
+- Read, not merged: `origin/task/B307-the-wind-on-the-hull-always` 8b5f99c1 on top of the stack. Met: the ship's three speeds (9.4, 9.2, 7.8 knots against the plan's 9.4, 8.8, 7.6), her turn 127 m, one rower 0.52 knots into a fresh wind (thin), beam-on in a great storm lost at 9.6 minutes and living 12 turned, anchored or bailed.
+- Not accepted as it stands, and B309 does not merge it until the user has said: with the hull's side wind (120 square metres) counted under sail she hardly works to windward (0.2 knots made good at 40 to 50 degrees off the wind, 1.0 to 1.6 before; her best 0.68 at 60), she needs nearly full rudder to hold 40 degrees off, and under one sail in a storm she now goes over. That is a change to how the ship sails every day, paid for a rule about hull wind.
+- One kept answer of B287 fails and is not loosened: on her sea anchor in a great storm 4.65 cubic metres in three minutes (under 1 asked) and 0.95 m/s of drift (1 to 3 asked).
+- Bailing the ship at 0.12 cubic metres a stroke is a pump, not a bucket: the user's to say.
+- B307 is set blocked on those four, the user's.
+
+## Chance and combat in the core (B289, B295, B296, B291), the curator's ruling (2026-11-24)
+- Read, not merged: `task/B289-chance-moments` d53bd24b, `task/B295-ramming` a990e828, `task/B296-knocked-down` dbbe69aa, `task/B291-a-chafed-line-parts` bc163e6b (on B289). Each row stays doing: the core's lines are met, the lines that need Unity wait for a Unity builder to merge the branch and build the half that is seen.
+- For the Unity half of B289: each machine sets the same draw against its own reading of the sign, so two machines can settle a borderline tick differently; the host's sign is sent with the moment's start.
+- The user's to say: a blow of 4 m/s knocks a sailor down (the builder's number); a chafed line is only loaded hard in a gale (about 17 m/s), so it would part only in weather that nearly takes the mast.
+
+## More chance and combat in the core (B293, B290, B294), the curator's ruling (2026-11-24)
+- Read, not merged: `task/B293-a-bite-on-the-line` b45e3213 and `task/B290-lightning-on-the-mast` a690cafc (both on B289), `task/B294-held-weapons` d40460bd. Rows stay doing; their Unity halves wait. B299 was rightly not taken: it is network and save work.
+- Seven core branches of chance and combat and the boat-in-water stack now wait on a Unity builder. The no-Unity lane rests until some are merged: more unmerged branches cost more than they give.
+- The user's to say: a pole knocks a sailor down by a blow of 40 J (the hook's tip at 11 m/s, the oar's at 8.3), apart from B296's 4 m/s for rams and falls; whether taking sail in lowers the odds of a strike (D23 wants a crew to have an answer; today only the mast's height and the storm count); birds fish where no fish school is (two separate sums of the seed), for the living things' side.
+
+
+## I15 A generated island does not vanish at about 5 km (2026-11-24, the PC's first clone)
+- Seen wrong first: an island not yet made by the worker is drawn by its recipe's outline (I12), and the outline had no
+  hills (`hills` was never set), so every one was a 2.5 m dune whatever its peak: from the deck, under the horizon's
+  pixel from about 1.5 km. The far view's own state in the build (a dump, not kept) at the pine fells' 5 km place: the
+  pine fells an outline 2.6 m high where its recipe's peak is 88 m, still waiting for the one worker. New check, the
+  bench sailing toward each of I11's six islands from 15 to 0.5 km off its reach at 120 m/s with the switch on, each
+  250 m saying what of it was drawn and how many pixels it stood over the horizon (`-bench-sail`, `Reach.PixelsOver`):
+  on the tip the city 28 of 58 samples with nothing seen (15 to 8.25 km), the gorge island 26 and the pine fells 26
+  (15 to 8.75 km), until the worker made them (`docs/backlog/pictures/I15/sail-before.seen.txt`). The core's
+  `MadeIslandsOutlineSeenTests` (new, long) failed on the tip: every outline 2.5 to 2.7 m against the made islands' 4 to
+  177 m. The picture: `pines-5km-before-after.jpg` (before: only the white of its shallows).
+- Did: the outline stands on `OutlineHills` hills (one, and one more each 250 m of radius, up to four; none under a 1 m
+  peak) along its turn, its sea as deep as the recipe's. Nothing else.
+- Proved: the same sail after, every island, every sample: 0 of 58 with nothing seen where its peak stands 1.5 pixels
+  over the horizon (`sail-after.seen.txt`); `MadeIslandsOutlineSeenTests` passes (the outlines 7 to 124 m, each seen a
+  pixel high at every 250 m from 0.5 to 15 km where its made island stands 1.5 pixels high); the six from 5 km
+  (`docs/backlog/pictures/I15/far-5km-sheet.jpg`, the horizon band enlarged): the city, the gorge island, the downs and
+  the pine fells drawn; the islet a speck; the mangrove island under a pixel there as I11 found (4 m high).
+- Switch off: nothing of the outline is used; the batch's quick scripted run and golden views (below).
+- Layers: middle (the island maker's outline), far (`FarShapes` says what it drew; `Reach.PixelsOver`), near (the frame
+  meter's sail). The checks: the batch's.
+- Not proved: the samples judge by pixels over the horizon worked from the drawn shape's highest point, not by reading
+  the picture; the sheet is the eye's check.
+- Found on the way: (1) a sample at 1.5 pixels is a hair: the islet's outline (16 m) falls under a pixel at 7.5 km where
+  the made islet (17.5 m) is just over, so the check counts an island "seen" from 1.5 pixels. (2) The outline is not
+  inside the made island's shape: the city's outline stands 76 m to its made 59 m (the steps of I14 meet it).
+
+## I14 A generated island comes into detail in steps as you approach (2026-11-24, the PC's first clone)
+- What was there (I15's tip, the bench sailing past the gorge island 0.5 km off its reach, from 16 km before its middle
+  to as far beyond, at 120 m/s with the switch on, `-bench-sail-past`; `unity/Builds/I14/before-past.seen.txt`, the
+  film `docs/backlog/pictures/I14/sail-past-gorge-before.mp4`): its recipe's outline from 40 km in (I15's hills), the
+  whole island made by the one worker once within 9 km and swapped into the far view when made (seen at 8.4 km), raised
+  and shown in place of its far shape at 0.9 km off its reach (2 km from its middle), its far shape again 1.2 km past,
+  let go at 15 km behind. Where a change is seen from the deck: the far shape's swap to the raised island at 0.9 km
+  (the raised ground darker, a beach line); the outline's swap to the made shape at 8.4 km is a few pixels
+  (`before-steps-side-by-side.jpg`).
+- Did: three steps, each made on demand on the one worker, nearest first: the **stand-in** (the recipe's outline, at
+  once, any distance); the **coarse** island within 12 km off its reach (`MadeIslands.CoarseOf`: the maker's own
+  shape, `Fitted`, without its sites, its ground worked at once on 160 points a side; `IslandPlan.coarse`, `Detail` 1);
+  the **whole** island within 5 km (shaped again, sites and earthworks settled, its ground's tiles on the mesh's grid),
+  which alone is raised; a whole island past 8 km is let back down to its coarse step and all of it past 15 km.
+  `FarShapes` remakes a far shape when the plan's `Detail` rises and keeps the shape but takes the lighter plan when it
+  falls (so the made ground can be let go). The bench sails past (`-bench-sail-past`), films a sail (`-bench-film`) and
+  weighs the managed heap after a full collection before and after each sail.
+- The table (time and memory allocated on one core thread, the core's .NET build, `MadeIslandStepsCostTests`; points
+  drawn are the far shape's or the raised ground's grid):
+
+  | step | in, out (km off its reach) | points drawn | time to make: city / gorge / islet | allocated: city / gorge / islet |
+  |---|---|---|---|---|
+  | today: outline | any, until made | 160 x 160 | 0.2 ms + far shape 46 / 66 / 18 ms | 1.8 / 1.8 / 0.7 MB |
+  | today: whole, made | in at 9, out at 15 | far 160 x 160; raised from 2 km from its middle: 841 x 841 / 477 x 477 / 217 x 217 | 5.0 / 2.7 / 0.3 s + far 20 ms | 37 / 21 / 3.7 MB |
+  | stand-in | any, until coarse | 160 x 160 | as today's outline | as today's outline |
+  | coarse | in at 12, back to it past 8 | 160 x 160 | 156 / 140 / 96 ms + far 22 / 14 / 7 ms | 3.4 / 3.3 / 1.8 MB |
+  | whole | in at 5, out past 8 (to coarse) | as today's whole | as today's whole | as today's whole |
+
+  The coarse island stands within a fifth of the whole one's height (city 58 against 59 m, gorge 176 against 177, pines
+  90 against 90, islet 17 against 17: the test holds it); the stand-in does not lie inside it (the city's 76 m).
+- Seen from the deck after (the same sail, `sail-past-gorge-after.mp4`; `after-past.seen.txt`): the stand-in to 11.8 km,
+  coarse from 11.8 km, whole from 4.5 km, raised and shown at 0.9 km, the far shape again 1.2 km past, back to coarse at
+  8.2 km past, the stand-in from 15 km past. Every sample of both sails had something of the island a pixel high where
+  its peak stands 1.5 pixels over the horizon (128 of 128 for the gorge, 134 of 134 for the city). The stills of each
+  change, before and after side by side: `docs/backlog/pictures/I14/steps-side-by-side.jpg` (and today's,
+  `before-steps-side-by-side.jpg`): the stand-in's swap to the coarse island at 12 km and the coarse one's to the whole
+  at 4.5 km are a few pixels' change; the change that shows is the far shape's to the raised island at 0.9 km (the
+  raised ground darker and with its beach), which was there before.
+- The haze: not added. The far shapes are already drawn in the weather's own air (`Air.hlsl`), and the two new changes
+  are under a few pixels where they happen; the one change that shows is at 0.9 km, where a haze that hid it would hide
+  the island. No picture with and without, as nothing was built.
+- Sailing 15 km to the gorge island and on past it, after (`unity/Builds/I14/after2.csv`, the build at 1280x720,
+  120 m/s; the second clone's test host running beside it): the slowest frame 41.3 ms (the city's sail: 48.1 ms, a
+  collection); the managed heap after a full collection 54.4 MB before the gorge sail and 153.0 MB after it (the city's:
+  10.3 and 11.9 MB). Not within a tenth: the gorge's sail ends 16 km past it among the pine fells' and other islands,
+  each held there at its step; whether that is what is held at the end place on a fresh arrival is not measured.
+  Before (the same sail on I15's making; `before-past.csv`, the heap not settled): the slowest frame 30.9 ms, the heap
+  55 MB at the start and 199 MB at the end, unsettled; after, unsettled, 56 and 182 MB.
+- Switch off: nothing of the steps is used (`Islands` and `FarShapes` see no coarse plan); the quick scripted run
+  **c42270d57a05** to the bit, the golden views 24 of 24 within their limits against batch F's take (the batch's, below).
+- Layers: middle (the island maker's steps, the raising's choice), far (`FarShapes` by `Detail`), near (the frame meter's
+  sail, film and heap). The checks: the batch's.
+- Not done: the memory line (the gorge's sail ends with 153 MB held against 54 at its start, above); the three runs on a
+  quiet machine (the second clone's test host ran beside every timed run of this task; the nightly held the graphics
+  lock from 03:08 to 04:01). Set blocked on those two; the code is merged (behind the switch).
+- Found on the way: (1) the bench's heap without a collection (`GC.GetTotalMemory(false)`) counts garbage and swings
+  by 100 MB in a sail; only the settled number means anything. (2) What holds the 150 MB at the gorge's end place is not
+  found: the made grounds are a few MB each by the core's count; the raised islands, the far shapes' plans and the clouds',
+  birds' and swell's own caches are the suspects. (3) The far shape's hand-over to the raised island at 0.9 km is the one
+  change seen from the deck (darker ground, a beach line): older than this task.
+- For the user: the film `docs/backlog/pictures/I14/sail-past-gorge-after.mp4` (before: `...-before.mp4`, 4 times the
+  bench's own speed, which is itself about 15 times a ship's): do the steps show to you anywhere but at the last hand-over?
+
+## The PC's batch G: I15, I14 (2026-11-24, the PC's first clone)
+- Stacked on a8b40a5d, a commit each (code, then its docs). The second clone's test host ran beside every check, and the
+  nightly held the graphics lock 03:08 to 04:01 (I waited).
+- Lint no errors; compiled; the Editor's tests 31 classes all passed; the tools' tests 188 of 188; `dotnet test core`
+  650 of 651 (`ForestTreeTests.CheapOnTheWorkerThread`, 433 ms against 400 under load, the timing test named every
+  batch); the made-island long tests (`MadeIslandsBackgroundTests`: coarse in 0.2 s, whole in 5.8 s; `MadeIslandsLetGoTests`;
+  `MadeIslandsOutlineSeenTests`; `MadeIslandStepsCostTests`) pass; the quick scripted run **c42270d57a05** (its kept file
+  not written); the golden views 24 of 24 within their limits against batch F's take; the horizon guards as on the tip
+  (black 2, flat 21, haze 8, near 0, block 2); `body` 0 m, `hands` 0.028 m; the sea views one round 289, 307, 286, 252 fps
+  against their lines 189, 230, 189, 150 (an Editor open beside). Outputs: `unity/Builds/batchG/`.
+- My own core test host hung once (a lock taken in two orders in the first draft of the steps' worker, mended before
+  the commit); it was left to end by itself, as stopping it by its number was refused.
+
+## The PC's batch G (I15, I14), the curator's ruling (2026-11-24)
+- Accepted: I15 (the stand-in stood 2.5 m high whatever the island; it stands on hills now, and the sail toward six islands finds land drawn in every sample).
+- I14 is set done on its three steps, merged behind the switch; what it left is I16: memory over a long sail (54 MB to 153 MB past the gorge island), three quiet runs, the hand-over seen at 0.9 km, the stand-in taller than the made island.
+- No haze was added, and that stands until the user has seen the film: the builder's case is that the far shapes are drawn in the weather's own air already and the two new changes are a few pixels each.
+- A stale entry (process 9792, dead) lies in the graphics lock's queue folder: the next PC builder clears it by the lock's own tool.
+
+
+## I16 A long sail among generated islands holds its memory, and the last hand-over is not seen (2026-11-24, the PC's first clone)
+- The machine: no other clone's `testhost.exe` before or during the timed runs (`tasklist`, each run's `.out`); the
+  second clone's Editor was not open; one `dotnet.exe` of my own (the core build's server, 0.7 GB, idle) stood beside the
+  first set of runs and was gone before the last set. The nightly's Hub process only.
+- Seen wrong first (the tip's code with the bench's new weighing, `unity/Builds/I16/before-past.seen.txt`): the bench now
+  waits at each end of a sail until the island maker has nothing left to make near the eye, then weighs the managed heap
+  after a full collection. Sailing past the gorge island: **118.2 MB at the start, 151.7 MB at the end** (I14's 54 MB was
+  taken before the worker had made the start's islands). What held it, each let go in turn at the end (`-bench-weigh`):
+  the birds' colonies 5.6 MB (128 islands' birds; 5 of them hold a whole island's plan), **the raised islands 88.9 MB (five
+  of them)**, the far shapes 0.0, the island maker 0.0 (its worker still held it; by its own count 34.7 MB of ground tiles,
+  and the core's sail of the maker alone, `MadeIslandsMemoryTests`, 49.4 MB at the start and 30.3 at the end: the maker lets
+  go as it should). A raised island kept managed copies of everything its meshes were made from: the ground's points,
+  normals, colours, looks and triangles, its far mesh's, the ground's layers, the surf's field (two float4 a point) and its
+  rocks' meshes (the largest: 30 MB in five islands).
+- Did: a raised island lets go of those copies once its meshes and textures are made, keeping only its grid's heights and
+  its ground's colours as bytes (made on the worker), which the grass is laid from (`GrassPlan.Near` takes heights and
+  `Color32`; `GrassPlan.GroundNormal` is the ground's own normal, the same sum as before); the surf keeps its field only in
+  its native array and textures; the rocks keep their list. `core/UnityMath/Color32.cs` stands in for Unity's.
+- The stand-in: its peak is now `OutlinePeak`, the highest point of its recipe's own shape on a 32 x 32 grid (about 1 ms on
+  the asker's thread), not the recipe's peak; under 5 m it is a dune; it draws no palm crowns (at 12 km and more they are
+  under a pixel). `MadeIslandsOutlineSeenTests` holds both rules now (seen wherever the made island is, with the coarse
+  island standing for it inside 12 km as in play; no more than a tenth taller than the made island). Height, stand-in
+  against the made island's far shape, before / after: city 75.6 / 57.3 against 58.8; gorge 124.2 / 122.8 against 177.3;
+  islet 15.8 / 14.1 against 17.5; downs 28.1 / 24.4 against 22.3 (1.09); mangrove 6.8 / 2.5 against 4.4 (its made
+  island is its recipe's second try, which only the maker knows); pines 80.0 / 80.0 against 90.4.
+- The hand-over at 2 km from an island's middle (`Reach.LowNear`; I14's "0.9 km off its reach" for the gorge): the far
+  shape took the biome's chart colour, an sRGB value, as if it were linear, so it stood about a third brighter than the
+  raised ground, which takes the same colour in linear light. Now `MadeLooks.Far` takes `.linear` times 0.9. Measured on
+  the build's own pictures 50 m either side (`tools/made-island-handover.txt`, `python tools/handover.py <take>`: the mean
+  colour of the coloured land over the horizon, the far against the near): city 26% apart before, 6% after; gorge 35% / 2%;
+  pines 2% / 1%; downs 2% / 1%; the islet (5 pixels) and the mangrove island (none) too small to measure from there.
+  `docs/backlog/pictures/I16/handover-before-after.jpg` (six islands, before and after, far and near).
+- Proved, after (the final build, `unity/Builds/I16/final1` to `final3`, 1280x720, 120 m/s, switch on): sailing 15 km to
+  the gorge island and 16 km past, the heap after a full collection **74.5 MB at the start and 69.4 MB at the end** in each
+  of three runs (73.3 and 68.2 in `after3-past`, where at the end the birds held 5.6 MB and the raised islands 5.7);
+  the city's sail 19.5 to 11.9 MB. **The slowest frame, three quiet runs: the city 48.5, 48.6, 48.2 ms; the gorge island
+  35.5, 33.4, 34.8 ms** (the city's at 106.7 s each time, a collection or a frame beside it, as in I13 and I14; on the
+  middle build, before the rocks' and colours' let-go, the city's was 49.6, 53.1 and 47.5).
+  The core: `MadeIslandsMemoryTests` (new, long) and `MadeIslandsOutlineSeenTests` pass; `dotnet test core` 651 of 651;
+  the Editor's tests 31 classes all passed (`GrassPlanTests` with heights and byte colours); the tools' tests 188 of 188.
+- The film again, from the deck, sailing past the gorge island (the bench's 120 m/s, played at four times its pictures'
+  rate): `docs/backlog/pictures/I16/sail-past-gorge-after.mp4` (I14's before it: `docs/backlog/pictures/I14/`).
+- Switch off: what moves for the plan's own islands is only what a raised island keeps after it is drawn and the grass's
+  colours held as bytes (a step of 1/255 in the grass's coral and rock shares); the quick scripted run and the golden
+  views: the batch's, below.
+- Layers: middle (the raising's steps, the island maker), far (`FarShapes.Holding`, the far look), near (the grass, the
+  frame meter's weighing), shared (`GrassPlanTests`, the core's `Color32`).
+- Not proved: whether the user sees the hand-over now (the sheet and the film are for the eye); the islet and the mangrove
+  island are too small from 2 km for the measure.
+- Found on the way: (1) the birds' colonies keep the plan an island had when they were first asked for, for ever (up to
+  400 islands): a stand-in's or a coarse island's ground for their roosts, and a whole island's plan held after the maker
+  let it go (5 to 6 MB at the end of the gorge's sail); finding a roost again when the plan changes was an 85 ms hitch
+  once, so it is a task of its own. (2) The far view keeps a whole island's plan for an island the maker let go until it
+  asks for it again (1 at the end of the city's sail). (3) A stand-in's shape is its recipe's first try; the maker may
+  fit a later one (the mangrove island), so its stand-in can be lower than the island.
+- For the user: does the hand-over at 2 km still show to you in `handover-before-after.jpg` or the film?
+
+## F11 The night sea no brighter than its sky (2026-11-24, the PC's first clone; built in part, blocked, not merged)
+- The cause, narrowed from the earlier entry's "the sky the water mirrors reads 63 against the sky's 28": the sea's sky
+  is the sky's own shader drawn into a 128-pixel reflection probe (`Sky.cs`), a pixel there about 0.7 degree; the sky
+  never draws a star smaller than a pixel or two (`Stars`: `fwidth` of the view), so in the probe every star was a blot
+  about a hundred times its area on screen, and the probe's night sky a pale grey glow over twice the sky's brightness.
+  The water's own light and the foam were not the excess (the earlier entry's table).
+- Did (on `task/F11-the-night-sea-no-brighter`, pushed, over I16): the sky draws its point stars only where a pixel is
+  narrower than `StarsBlurFrom` (0.006 rad), none past `StarsBlurGone` (0.01); every screen is well under it (at 0.75
+  render scale and a 90-degree view about 0.005), so the sky on screen is unchanged: its band over the line read 28.6,
+  22.0 and 164.8 of 255 before and 28.6, 21.9 and 164.8 after. The probe keeps the night's glow and the band of far stars.
+  A view can now hold the water glass (`glass=` in a views file, as the bench's `glass` views; `ViewListTests` pass).
+- Numbers (the build's own pictures, `tools/f11-views.txt`, `unity/Builds/F11/before` and `after`; the mean of the band
+  0.5 to 1.5 degrees over the line against the band as far under it): midnight sky 28.6, sea 33.4 before, **10.4 after**;
+  `night-north` sky 22.0, sea 35.4 / **10.9**; the held-glass sea at 22:00 sky 28.6, sea 45.0 / **16.9**; sunset glow 164.8,
+  sea 62.9 / 62.9 (unchanged: 38% of the glow).
+- The horizon set (`unity/Builds/batchH/horizon`, judged by `horizon-rules.mjs`; before: batch G's take; the tables in
+  `docs/backlog/pictures/F11/horizon-rules-before.txt` and `-after.txt`): **"the sea meets the haze" for a sea brighter than the sky:
+  8 views failed (alt-60m, alt-250m and alt-500m at midnight toward and away from the moon; hz-0000-storm and
+  hz-2000-storm, known), 0 after**; every night view reads 0.0 (before 2.3 to 21.5). But **two dawn views turn near-black**
+  under the "never black" rule: hz-0530-fair 0.0025 (limit 0.002) and hz-0530-wind4 0.0154, both 0 before; and the known
+  grey dawn 0.075 to 0.112. Two midnight views from 250 and 500 m that failed "never black" now pass. The night sea's
+  "untextured" numbers rise (it is darker: alt-60m-0000-sun 529 to 849, hz-0000-storm 0.8 to 7.9 against 8).
+- Why the dawn goes black: with the stars' false glow gone, what is left shows the other half of the fault the earlier
+  entry measured: the sky the rough water mirrors near the line is darker than the glow over it (at sunset 109 against
+  160, at noon 178 against 227 in that entry), so under a bright dawn glow the sea is too dark. That is Build 2 (the
+  reflection asked of the sky itself in the mirrored direction), not built.
+- Not done: Build 2; the sunset share (unchanged, 38%); the glass sea's stars (no star shows in the water in either take
+  of the held-glass view: its water is not smooth enough there to show them, before or after); the screen reads for the
+  sky's reflection (still `SkyOnScreen` and `WithoutStars` in the near water, 2 before and after); the sea views' frame
+  rate (not measured: nothing drawn per pixel was added, a star's sum is skipped). Set blocked, not merged: it would
+  bring two dawn views to "never black".
+- Layers: sky (`Sky.shader`), and the ambient light the probe gives everything at night (darker by the stars' false glow).
+- For the user: the night sea is now clearly darker than the sky (`docs/backlog/pictures/F11/midnight-before-after.jpg`,
+  `glass-night-before-after-x3.jpg`, three times brighter; the dawn: `dawn-wind4-before-after.jpg`; each before over after): is that dark enough or too dark? And should it merge before Build 2, with two dawn views
+  near-black?
+
+## The PC's batch H: I16 (F11 held back) (2026-11-24, the PC's first clone)
+- The machine was quiet: no other clone's test host or Editor at any timed run; the nightly's Hub process only. My own
+  core test run (12 min) ran beside one memory bench (`after2-past`, used for its heap only, not its frames).
+- F11 was stacked on I16 and judged on the horizon set; it mends the night sea but turns two dawn views near-black (its
+  entry), so it is held back on its branch and the batch is I16 alone, its three commits on 5079e749.
+- On I16's build: lint no errors; compiled; the Editor's tests 31 classes all passed; the tools' tests 188 of 188;
+  `dotnet test core` 651 of 651; the made-island long tests (`MadeIslandsMemoryTests`, `MadeIslandsOutlineSeenTests`,
+  `MadeIslandsLetGoTests`) pass; the quick scripted run **c42270d57a05** to the bit (its kept file not written); the golden
+  views 24 of 24 within their limits against batch G's take (none is approved in `docs/golden/` to compare with); the
+  horizon guards as on the tip (black 2, flat 21, haze 8, near 0, block 2, the same views); `body` 0 m, `hands` 0.053 m;
+  the sea views one round, no Editor open, 278, 307, 276, 237 fps against their lines 189, 230, 189, 150. Two players
+  not run: no network, save, startup, scene builder or new component in the batch. Outputs: `unity/Builds/batchH/`.
+
+## The user on the night's questions (2026-11-24)
+- The hull's wind: "Hull wind only with sails down", having seen what always-on cost her to windward. B307 is built again that way; written at the foot of its spec.
+- On her sea anchor in a great storm: "Yes, some water is fine". "A hand pump on the ship" (B310 for the hand's half).
+- A worn line: a danger "from a fresh breeze up" (B291's foot). Lightning: "Taking sail in lowers the odds" (B290's foot).
+
+## The PC's batch H (I16) and F11, the curator's ruling (2026-11-24)
+- Accepted: I16. A long sail's memory holds (the gorge sail 74.5 to 69.4 MB in three runs; five walked islands had kept 89 MB of what their meshes were made from), three quiet runs under 50 ms (the city 48.2 to 48.6, thin), the hand-over's colour step 26% and 35% down to 6% and 2%, the stand-in no taller than the island.
+- F11's first half stays on `task/F11-the-night-sea-no-brighter` and is not merged with two dawn views near black: the second half (the reflection from the sky itself) is built on it first.
+- The birds holding old islands: L10.
+
+## The user on more of the night's questions (2026-11-24)
+- A pole knocks a sailor down by "a full swing": B294's 40 J stands, to judge in play.
+- "No haze for now" over far islands. The biome colours: "Far ones duller only" (I17).
+- The curator: birds fishing where no fish are is a fault, not a choice: L11, later.

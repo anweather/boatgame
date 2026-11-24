@@ -15,6 +15,8 @@ public sealed class RaisedIsland
     public float[] heights;
     public Vector3[] verts, normals;
     public Color[] colors;
+    public Color32[] colorBytes;
+    public Vector4[] looks;
     public GroundLayers.Map layers;
     public PalmPlan.ShadeMap shade;
     public readonly List<Vector2> standing = new();
@@ -47,12 +49,13 @@ public sealed class RaisedIsland
 
     public Vector3 Centre => new(plan.centre.x, 0f, plan.centre.y);
 
-    public static Mesh MakeMesh(string name, Vector3[] verts, Vector3[] normals, Color[] colors, int[] tris)
+    public static Mesh MakeMesh(string name, Vector3[] verts, Vector3[] normals, Color[] colors, int[] tris, Vector4[] looks = null)
     {
         var mesh = new Mesh { name = name, indexFormat = IndexFormat.UInt32, hideFlags = HideFlags.DontSave };
         mesh.vertices = verts;
         mesh.normals = normals;
         mesh.colors = colors;
+        if (looks != null) mesh.SetUVs(1, looks);
         mesh.triangles = tris;
         mesh.RecalculateBounds();
         return mesh;

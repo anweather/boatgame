@@ -55,11 +55,13 @@ public class FrameMeter : MonoBehaviour
             gpuMs = Mathf.Lerp(gpuMs, (float)timing[0].gpuFrameTime, k);
         }
         worstSoFar = Mathf.Max(worstSoFar, ms);
+        int gcNow = System.GC.CollectionCount(0);
         if (Time.unscaledTime - worstSince > 1f) { worstMs = worstSoFar; worstSoFar = 0f; worstSince = Time.unscaledTime; }
         if (measuring != null)
         {
             measuring.Add(ms);
-            if (ms > 25f) hitches.Append($" {Time.realtimeSinceStartup - began:0.0}s:{ms:0}");
+            if (ms > 25f) hitches.Append($" {Time.realtimeSinceStartup - began:0.0}s:{ms:0}{(gcNow > lastGc ? "gc" : "")}{(IslandPlan.Making > 0 ? "w" : "")}");
+            lastGc = gcNow;
             if (got) { sumMain += timing[0].cpuMainThreadFrameTime; sumRender += timing[0].cpuRenderThreadFrameTime; sumGpu += timing[0].gpuFrameTime; timed++; }
         }
     }
@@ -89,13 +91,14 @@ public class FrameMeter : MonoBehaviour
     string benching;
     float began;
     readonly StringBuilder hitches = new();
+    int lastGc;
 
     /// <summary>Starts counting frames (Stop gives the times since).</summary>
     public void Begin()
     {
         measuring = new List<float>(4096);
         sumMain = sumRender = sumGpu = 0.0; timed = 0;
-        began = Time.realtimeSinceStartup; hitches.Clear();
+        began = Time.realtimeSinceStartup; hitches.Clear(); lastGc = System.GC.CollectionCount(0);
     }
 
     public Times Stop()
@@ -146,7 +149,7 @@ public class FrameMeter : MonoBehaviour
         if (v.arrive != null)
         {
             var p = BenchViews.Arriving(v.arrive, sky != null ? sky.seed : 1);
-            var at = BenchViews.ArriveAt(p, BenchViews.ArriveFrom + BenchViews.OffShore(v, p), sea != null ? sea.level : 0f);
+            var at = BenchViews.ArriveAt(p, BenchViews.From(v) + BenchViews.OffShore(v, p), sea != null ? sea.level : 0f);
             cam.transform.SetPositionAndRotation(at, Quaternion.LookRotation(new Vector3(p.centre.x - at.x, 0f, p.centre.y - at.z)) * Quaternion.Euler(-2f, 0f, 0f));
             cam.fieldOfView = 60f;
             return;
@@ -299,6 +302,9 @@ public class FrameMeter : MonoBehaviour
         var asked = BenchViews.AskedArrivals(args);
         var views = new List<BenchView>(BenchViews.All);
         views.AddRange(asked);
+        views.AddRange(BenchViews.AskedSails(args));
+        seen = new StringBuilder().AppendLine("view,off_km,step,far,near,drawn_px,want_px,ok,heap_mb");
+        seenFile = Path.ChangeExtension(benchFile, ".seen.txt");
         for (int n = 0; n < views.Count; n++)
         {
             var v = views[n];
@@ -309,11 +315,29 @@ public class FrameMeter : MonoBehaviour
             // The islands near the view are built on other threads; the kept clouds settle.
             float until = Time.realtimeSinceStartup + settle;
             while (Time.realtimeSinceStartup < until || (Islands.Instance != null && !Islands.Instance.Ready && Time.realtimeSinceStartup < until + 30f)) yield return null;
+            double settledFrom = 0.0;
+            string heldFrom = null;
+            if (v.sail)
+            {
+                StartOfSail(v);
+                yield return Idle();
+                settledFrom = Settled();
+                heldFrom = Held();
+            }
             Begin();
             Cost.Report();
             if (v.arrive != null) yield return Arrive(v);
             else yield return new WaitForSecondsRealtime(seconds);
             var t = Stop();
+            if (v.sail)
+            {
+                yield return Idle();
+                seen.AppendLine($"# {v.name}: the managed heap after a full collection {settledFrom:0.0} MB before the sail, {Settled():0.0} MB after it");
+                seen.AppendLine($"# {v.name} held before: {heldFrom}");
+                seen.AppendLine($"# {v.name} held after: {Held()}");
+                if (n == views.Count - 1 && System.Array.IndexOf(args, "-bench-weigh") >= 0) Weigh();
+                File.WriteAllText(seenFile, seen.ToString());
+            }
             drew.AppendLine($"{v.name}: {BenchViews.Drawn(Sky.Instance, Sea.Instance, Camera.main.transform.position)}");
             File.WriteAllText(Path.ChangeExtension(benchFile, ".weather.txt"), drew.ToString());
             // (What each part of the game cost the main thread in this view, beside the table.)
@@ -326,18 +350,124 @@ public class FrameMeter : MonoBehaviour
         Application.Quit();
     }
 
+    static StringBuilder seen;
+    static string seenFile;
+
     static IEnumerator Arrive(BenchView v)
     {
         var sky = Sky.Instance; var sea = Sea.Instance;
-        var p = BenchViews.Arriving(v.arrive, sky != null ? sky.seed : 1);
+        int seed = sky != null ? sky.seed : 1;
+        var p = BenchViews.Arriving(v.arrive, seed);
         var cam = Camera.main.transform;
+        float level = sea != null ? sea.level : 0f;
+        float speed = v.sail ? Arg("-bench-sail-speed", BenchViews.SailSpeed) : BenchViews.ArriveSpeed;
+        float from0 = v.past ? BenchViews.From(v) + p.half : BenchViews.From(v), to = v.past ? -from0 : BenchViews.To(v);
+        float seconds = (from0 - to) / speed, nextSample = from0;
+        int samples = 0, wanted = 0;
+        var failing = new List<string>();
+        double heapFrom = Heap();
+        string film = Text("-bench-film");
+        if (film != null && v.sail) FindFirstObjectByType<FrameMeter>().Record(Path.Combine(film, v.name), seconds, Arg("-bench-film-rate", 6f));
         float start = Time.realtimeSinceStartup;
-        while (Time.realtimeSinceStartup - start < BenchViews.ArriveSeconds)
+        while (Time.realtimeSinceStartup - start < seconds)
         {
-            float from = BenchViews.ArriveFrom + BenchViews.OffShore(v, p) - (Time.realtimeSinceStartup - start) * BenchViews.ArriveSpeed;
-            cam.position = BenchViews.ArriveAt(p, from, sea != null ? sea.level : 0f);
+            float along = from0 - (Time.realtimeSinceStartup - start) * speed;
+            cam.position = v.past ? BenchViews.SailAt(p, along, level) : BenchViews.ArriveAt(p, along + BenchViews.OffShore(v, p), level);
+            if (v.past) cam.rotation = Quaternion.LookRotation(new Vector3(p.centre.x - cam.position.x, 0f, p.centre.y - cam.position.z)) * Quaternion.Euler(-2f, 0f, 0f);
+            yield return null;
+            if (!v.sail || along > nextSample) continue;
+            nextSample -= BenchViews.SailEvery;
+            samples++;
+            float off = v.past ? new Vector2(cam.position.x - p.centre.x, cam.position.z - p.centre.y).magnitude - p.half : along;
+            var s = Sample(p, seed, off, cam, level);
+            if (s.want >= BenchViews.SailClearly) wanted++;
+            bool ok = s.drawn >= BenchViews.SailPixel || s.want < BenchViews.SailClearly || s.made && s.far;
+            if (!ok) failing.Add((off / 1000f).ToString("0.00", CultureInfo.InvariantCulture));
+            seen.AppendLine(string.Format(CultureInfo.InvariantCulture, "{0},{1:0.00},{2},{3},{4},{5:0.00},{6:0.00},{7},{8:0.0}", v.name, off / 1000f, s.detail, s.far ? 1 : 0, s.near ? 1 : 0, s.drawn, s.want, ok ? "ok" : "UNSEEN", Heap()));
+        }
+        if (!v.sail) yield break;
+        string where = failing.Count > 0 ? ": " + string.Join(" ", failing) + " km" : "";
+        string path = v.past ? $"past it 0.5 km off its reach, from {from0 / 1000f:0.#} km before its middle to as far beyond" : $"from {from0 / 1000f:0.#} to {to / 1000f:0.#} km off its reach";
+        seen.AppendLine($"# {v.name}: {samples} samples each {BenchViews.SailEvery:0} m {path} at {speed:0} m/s, {wanted} where its own shape stands {BenchViews.SailClearly} px over the horizon, {failing.Count} with nothing of it drawn a pixel high{where}; the managed heap {heapFrom:0} MB at the start, {Heap():0} MB at the end");
+        File.WriteAllText(seenFile, seen.ToString());
+    }
+
+    static void StartOfSail(BenchView v)
+    {
+        int seed = Sky.Instance != null ? Sky.Instance.seed : 1;
+        var p = BenchViews.Arriving(v.arrive, seed);
+        float level = Sea.Instance != null ? Sea.Instance.level : 0f;
+        float from0 = v.past ? BenchViews.From(v) + p.half : BenchViews.From(v);
+        var cam = Camera.main.transform;
+        cam.position = v.past ? BenchViews.SailAt(p, from0, level) : BenchViews.ArriveAt(p, from0 + BenchViews.OffShore(v, p), level);
+    }
+
+    static IEnumerator Idle()
+    {
+        float until = Time.realtimeSinceStartup + 60f;
+        while (Time.realtimeSinceStartup < until)
+        {
+            var cam = Camera.main.transform.position;
+            if (!(IslandPlan.Source is MadeIslands made) || made.Busy(new Vector2(cam.x, cam.z)) == 0 && IslandPlan.Making == 0 && (Islands.Instance == null || Islands.Instance.Ready)) break;
             yield return null;
         }
+        for (int i = 0; i < 30; i++) yield return null;
+    }
+
+    static string Held()
+    {
+        var made = IslandPlan.Source as MadeIslands;
+        return $"the island maker: {(made != null ? made.Holding() : "off")}; the far view: {(FarShapes.Instance != null ? FarShapes.Instance.Holding() : "none")}; raised: {(Islands.Instance != null ? Islands.Instance.Built : 0)}; birds: {Colony.Holding()}";
+    }
+
+    static void Weigh()
+    {
+        double was = Settled();
+        seen.AppendLine($"# weighed at the end: {was:0.0} MB as it is");
+        void Less(string what, System.Action letGo)
+        {
+            letGo();
+            double now = Settled();
+            seen.AppendLine($"# weighed at the end: {now:0.0} MB with {what} let go ({was - now:0.0} MB)");
+            was = now;
+        }
+        Less("the birds' colonies", Colony.Forget);
+        Less("the raised islands", () => Islands.Instance?.DropAll());
+        Less("the far shapes", () => FarShapes.Instance?.LetGoAll());
+        Less("the island maker's islands", MadeIslands.Stop);
+    }
+
+    static double Settled()
+    {
+        System.GC.Collect();
+        System.GC.WaitForPendingFinalizers();
+        System.GC.Collect();
+        return System.GC.GetTotalMemory(true) / 1048576.0;
+    }
+
+    static double Heap() => System.GC.GetTotalMemory(false) / 1048576.0;
+
+    struct Seen { public bool made, far, near; public string detail; public float drawn, want; }
+
+    static Seen Sample(IslandPlan asked, int seed, float off, Transform cam, float level)
+    {
+        var near = new List<IslandPlan>();
+        IslandPlan.Near(seed, asked.centre, 10f, near);
+        var plan = near.Find(q => (q.centre - asked.centre).sqrMagnitude < 1f) ?? asked;
+        var shape = WorldShapes.Now;
+        float eye = cam.position.y - level, fov = Camera.main.fieldOfView, rows = Screen.height;
+        var r = new Seen { made = !plan.outline, detail = plan.outline ? "outline" : plan.coarse ? "coarse" : "whole", near = Islands.Instance != null && Islands.Instance.ShowsNear(plan), far = FarShapes.DrewLast(plan, out float top) };
+        r.want = Reach.PixelsOver(shape, Mathf.Max(plan.peak, 1f), off, eye, fov, rows);
+        r.drawn = r.near ? Reach.PixelsOver(shape, Mathf.Max(plan.peak, 1f), off, eye, fov, rows) : r.far ? Reach.PixelsOver(shape, top, off, eye, fov, rows) : 0f;
+        return r;
+    }
+
+    static string Text(string name)
+    {
+        var args = System.Environment.GetCommandLineArgs();
+        for (int i = 0; i + 1 < args.Length; i++)
+            if (args[i] == name) return args[i + 1];
+        return null;
     }
 
     static float Arg(string name, float otherwise)

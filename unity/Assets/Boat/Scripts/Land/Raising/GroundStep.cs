@@ -7,7 +7,9 @@ public sealed class GroundStep : RaisingStep
         public int[] tris, farTris;
         public Vector3[] farVerts, farNormals;
         public Color[] farColors;
+        public Vector4[] farLooks;
         public Mesh mesh, far;
+        public Renderer farPart;
     }
 
     public override int MakeOrder => 0;
@@ -23,6 +25,8 @@ public sealed class GroundStep : RaisingStep
         island.verts = new Vector3[n * n];
         island.normals = new Vector3[n * n];
         island.colors = new Color[n * n];
+        var made = plan.made;
+        island.looks = made != null ? new Vector4[n * n] : null;
         for (int j = 0; j < n; j++)
             for (int i = 0; i < n; i++)
             {
@@ -31,14 +35,15 @@ public sealed class GroundStep : RaisingStep
                 island.heights[j * n + i] = h;
                 island.verts[j * n + i] = new Vector3(local.x, h, local.y);
                 island.colors[j * n + i] = new Color(coral, rock, 0f, 1f);
+                if (made == null) continue;
+                island.looks[j * n + i] = MadeLooks.Drawn(made, local, out bool water);
+                if (water) island.colors[j * n + i].a = 0f;
             }
         for (int j = 0; j < n; j++)
             for (int i = 0; i < n; i++)
-            {
-                int l = Mathf.Max(i - 1, 0), r = Mathf.Min(i + 1, n - 1), d = Mathf.Max(j - 1, 0), u = Mathf.Min(j + 1, n - 1);
-                float dx = (island.heights[j * n + r] - island.heights[j * n + l]) / ((r - l) * step), dz = (island.heights[u * n + i] - island.heights[d * n + i]) / ((u - d) * step);
-                island.normals[j * n + i] = new Vector3(-dx, 1f, -dz).normalized;
-            }
+                island.normals[j * n + i] = GrassPlan.GroundNormal(island.heights, n, step, i, j);
+        island.colorBytes = new Color32[n * n];
+        for (int k = 0; k < n * n; k++) island.colorBytes[k] = island.colors[k];
         var g = island.Of<Made>();
         g.tris = Grid(n);
         island.layers = GroundLayers.Make(island.heights, n, step, plan.half, GroundLayers.WeatherFrom(island.worldSeed), plan.seed);
@@ -46,6 +51,7 @@ public sealed class GroundStep : RaisingStep
         g.farVerts = new Vector3[m * m];
         g.farNormals = new Vector3[m * m];
         g.farColors = new Color[m * m];
+        g.farLooks = made != null ? new Vector4[m * m] : null;
         for (int j = 0; j < m; j++)
             for (int i = 0; i < m; i++)
             {
@@ -53,6 +59,7 @@ public sealed class GroundStep : RaisingStep
                 g.farVerts[j * m + i] = island.verts[from];
                 g.farNormals[j * m + i] = island.normals[from];
                 g.farColors[j * m + i] = island.colors[from];
+                if (made != null) g.farLooks[j * m + i] = island.looks[from];
             }
         g.farTris = Grid(m);
     }
@@ -61,13 +68,21 @@ public sealed class GroundStep : RaisingStep
     {
         var g = island.Of<Made>();
         var material = island.owner.material;
-        g.mesh = RaisedIsland.MakeMesh("Island", island.verts, island.normals, island.colors, g.tris);
-        g.far = RaisedIsland.MakeMesh("Island, far", g.farVerts, g.farNormals, g.farColors, g.farTris);
+        g.mesh = RaisedIsland.MakeMesh("Island", island.verts, island.normals, island.colors, g.tris, island.looks);
+        g.far = RaisedIsland.MakeMesh("Island, far", g.farVerts, g.farNormals, g.farColors, g.farTris, g.farLooks);
         var ground = RaisedIsland.Part(island.root.transform, "Ground", g.mesh, material);
         island.ground = ground;
         var farGround = RaisedIsland.Part(island.root.transform, "Ground, far", g.far, material);
         island.near.Add(ground);
         island.far.Add(farGround);
+        g.farPart = farGround;
+        island.verts = island.normals = null;
+        island.colors = null;
+        island.looks = null;
+        g.tris = g.farTris = null;
+        g.farVerts = g.farNormals = null;
+        g.farColors = null;
+        g.farLooks = null;
     }
 
     public override Mesh Solid(RaisedIsland island) => island.Of<Made>().mesh;

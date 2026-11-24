@@ -24,3 +24,7 @@ and knots it.
 ## Not in this task
 
 - Wear on anything but lines.
+
+## The user (2026-11-24)
+
+A worn line is a danger "from a fresh breeze up", not only in a gale: a line's strength is set so a frayed line hauled hard in a fresh breeze (about 9 m/s) is loaded hard, and a sound line never parts. The numbers before beside after.

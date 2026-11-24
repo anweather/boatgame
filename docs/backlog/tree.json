@@ -26,7 +26,7 @@
         { "id": "ship-and-a-crew", "name": "The ship and a crew", "tasks": ["B267"] }
       ] },
       { "id": "boats-ride-the-sea", "name": "How boats ride the sea", "about": "One physics for every hull, true enough that seamanship works.", "features": [
-        { "id": "boat-in-water-and-weather", "name": "The boat in water and weather", "tasks": ["B274", "B284", "B285", "B286", "B287", "B288", "B307", "B309"] },
+        { "id": "boat-in-water-and-weather", "name": "The boat in water and weather", "tasks": ["B274", "B284", "B285", "B286", "B287", "B288", "B307", "B309", "B310"] },
         { "id": "riding-faults", "name": "Faults in how boats ride", "tasks": ["B33", "B34"] }
       ] },
       { "id": "small-boats", "name": "The raft, the canoes and carried things", "about": "The smaller boats and what is carried aboard.", "features": [
@@ -35,7 +35,7 @@
     ] },
     { "id": "world", "name": "The world", "about": "The islands, what is on them and the edges of the sea.", "epics": [
       { "id": "made-islands", "name": "Generated islands", "about": "Islands made from recipes and biomes (D26), seen and walked in play.", "features": [
-        { "id": "islands-in-play", "name": "Generated islands in play", "tasks": ["I01", "I07", "K16", "I08", "I09", "I10", "I11", "I12"] },
+        { "id": "islands-in-play", "name": "Generated islands in play", "tasks": ["I01", "I07", "K16", "I08", "I09", "I10", "I11", "I12", "I13", "I14", "I15", "I16", "L10", "I17", "L11"] },
         { "id": "where-islands-lie", "name": "Where the islands lie", "tasks": ["I02", "I03", "K01"] },
         { "id": "sites-and-caves", "name": "Sites, caves and their insides", "tasks": ["I04", "I05", "K03"] },
         { "id": "views-worth-the-walk", "name": "Views worth the walk", "tasks": ["K15", "K12", "K13", "K14"] },
@@ -91,7 +91,7 @@
       ] },
       { "id": "checks", "name": "Checks that can be trusted", "about": "Pictures, scripted runs and frame-rate lines that say the same thing twice.", "features": [
         { "id": "picture-checks", "name": "Picture checks", "tasks": ["T57", "T65", "T67"] },
-        { "id": "scripted-runs", "name": "Scripted runs and their numbers", "tasks": ["T70", "T04", "T46", "B46", "T73"] },
+        { "id": "scripted-runs", "name": "Scripted runs and their numbers", "tasks": ["T70", "T04", "T46", "B46", "T73", "T74"] },
         { "id": "backlog-in-issues", "name": "The backlog in GitHub's issues", "tasks": ["T72"] }
       ] },
       { "id": "tidy-code", "name": "Tidy code", "about": "The agreed words in the code and no stale comments.", "features": [

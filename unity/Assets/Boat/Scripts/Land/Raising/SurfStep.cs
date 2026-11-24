@@ -61,6 +61,7 @@ public sealed class SurfStep : RaisingStep
             cells = new NativeArray<Unity.Mathematics.float4>(g.shore, Allocator.Persistent), ways = new NativeArray<Unity.Mathematics.float4>(g.shoreWays, Allocator.Persistent), n = n, step = island.step,
             corner = new Unity.Mathematics.float2(g.mapRect.x, g.mapRect.y), present = true,
         };
+        g.shore = g.shoreWays = null;
     }
 
     public override void Looked(Islands islands, Vector2 eye) => BedFor(islands, eye);

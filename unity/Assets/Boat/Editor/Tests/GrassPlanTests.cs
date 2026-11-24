@@ -53,22 +53,20 @@ public class GrassPlanTests
     {
         var plan = IslandPlan.Home(1);
         int n = plan.GridPoints(out float step);
-        var verts = new Vector3[n * n];
-        var normals = new Vector3[n * n];
-        var colors = new Color[n * n];
+        var heights = new float[n * n];
+        var colors = new Color32[n * n];
         for (int j = 0; j < n; j++)
             for (int i = 0; i < n; i++)
             {
-                verts[j * n + i] = new Vector3(-plan.half + i * step, 5f, -plan.half + j * step);
-                normals[j * n + i] = Vector3.up;
-                colors[j * n + i] = new Color(0f, 0f, 0f, 1f);
+                heights[j * n + i] = 5f;
+                colors[j * n + i] = new Color32(0, 0, 0, 255);
             }
         int near = 0, grassedBefore = 0, grassedNow = 0;
         for (int m = 0; m < plan.path.points.Count; m += 4)
         {
             var p = plan.path.points[m];
             var eye = new Vector2(p.x, p.z);
-            var patch = GrassPlan.Near(plan, verts, normals, colors, n, step, eye, 8f);
+            var patch = GrassPlan.Near(plan, heights, colors, n, step, eye, 8f);
             for (int k = 0; k < patch.verts.Length; k++)
             {
                 var at = plan.centre + new Vector2(patch.verts[k].x, patch.verts[k].z);
@@ -88,20 +86,18 @@ public class GrassPlanTests
     {
         var plan = IslandPlan.Home(1);
         int n = plan.GridPoints(out float step);
-        var verts = new Vector3[n * n];
-        var normals = new Vector3[n * n];
-        var colors = new Color[n * n];
+        var heights = new float[n * n];
+        var colors = new Color32[n * n];
         for (int j = 0; j < n; j++)
             for (int i = 0; i < n; i++)
             {
-                verts[j * n + i] = new Vector3(-plan.half + i * step, 5f, -plan.half + j * step);
-                normals[j * n + i] = Vector3.up;
-                colors[j * n + i] = new Color(0f, 0f, 0f, 1f);
+                heights[j * n + i] = 5f;
+                colors[j * n + i] = new Color32(0, 0, 0, 255);
             }
         var eye = plan.village + new Vector2(30f, 25f);
         float reach = GrassPlan.Reach + GrassPlan.MovedBy;
-        var a = GrassPlan.Near(plan, verts, normals, colors, n, step, eye, reach);
-        var b = GrassPlan.Near(plan, verts, normals, colors, n, step, eye, reach);
+        var a = GrassPlan.Near(plan, heights, colors, n, step, eye, reach);
+        var b = GrassPlan.Near(plan, heights, colors, n, step, eye, reach);
         Assert.Greater(a.tris.Length, 0);
         Assert.AreEqual(a.verts, b.verts);
         Assert.AreEqual(a.colors, b.colors);

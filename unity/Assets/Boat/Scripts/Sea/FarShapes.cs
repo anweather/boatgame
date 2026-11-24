@@ -16,20 +16,31 @@ public class FarShapes : MonoBehaviour
     sealed class Far
     {
         public IslandPlan plan;
-        public Task<ForestFar.Shape> making;
+        public Task<ForestFar.Shape> making, next;
+        public IslandPlan nextPlan;
         public Mesh mesh;
         public float highest;
+        public int drawnAt = -1;
     }
 
     readonly Dictionary<long, Far> far = new();
     readonly List<IslandPlan> near = new(), wanted = new();
     readonly List<long> gone = new();
-    int madeFor = int.MinValue;
+    int madeFor = int.MinValue, changesSeen = -1, round;
     Vector2 lookedFrom;
     float lookedHeight = float.NaN;
     [System.NonSerialized] Material island;
 
     public int Drawn { get; private set; }
+
+    public string Holding()
+    {
+        var detail = new int[3];
+        foreach (var f in far.Values) detail[Mathf.Clamp(f.plan.Detail, 0, 2)]++;
+        return $"{far.Count} far shapes, their plans {detail[0]} stand-ins, {detail[1]} coarse, {detail[2]} whole";
+    }
+
+    public void LetGoAll() => Clear();
 
     public bool Ready
     {
@@ -49,6 +60,14 @@ public class FarShapes : MonoBehaviour
     {
         highest = 0f;
         if (Instance == null || !Instance.far.TryGetValue(Key(plan), out var f) || f.mesh == null) return false;
+        highest = f.highest;
+        return true;
+    }
+
+    public static bool DrewLast(IslandPlan plan, out float highest)
+    {
+        highest = 0f;
+        if (Instance == null || !Instance.far.TryGetValue(Key(plan), out var f) || f.mesh == null || f.drawnAt != Instance.round) return false;
         highest = f.highest;
         return true;
     }
@@ -94,6 +113,7 @@ public class FarShapes : MonoBehaviour
     {
         using var cost = Cost.Of("FarShapes.Update");
         Drawn = 0;
+        round++;
         var islands = Islands.Instance;
         int seed = islands != null ? islands.seed : 1;
         if (madeFor != seed)
@@ -105,7 +125,7 @@ public class FarShapes : MonoBehaviour
         if (cam == null) return;
         var eye = new Vector2(cam.transform.position.x, cam.transform.position.z);
         float height = cam.transform.position.y;
-        if (float.IsNaN(lookedHeight) || (eye - lookedFrom).magnitude > LookAgainPast || Mathf.Abs(height - lookedHeight) > LookAgainHigher) Look(seed, eye, height);
+        if (float.IsNaN(lookedHeight) || (eye - lookedFrom).magnitude > LookAgainPast || Mathf.Abs(height - lookedHeight) > LookAgainHigher || changesSeen != IslandPlan.Changes) Look(seed, eye, height);
         Make(seed);
         if (island == null) return;
         var air = AirInPlay.Written;
@@ -118,6 +138,7 @@ public class FarShapes : MonoBehaviour
             var at = new Vector3(centre.x, 0f, centre.y);
             var rp = new RenderParams(island) { worldBounds = Bounds(cam.transform.position, at, f.plan.half, f.highest), shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off, receiveShadows = false };
             Graphics.RenderMesh(rp, f.mesh, 0, Matrix4x4.Translate(at));
+            f.drawnAt = round;
             Drawn++;
         }
     }
@@ -126,12 +147,13 @@ public class FarShapes : MonoBehaviour
     {
         lookedFrom = eye;
         lookedHeight = height;
+        changesSeen = IslandPlan.Changes;
         Reach.Wanted(seed, eye, height, near, wanted);
         gone.Clear();
         foreach (var pair in far)
         {
             var f = pair.Value;
-            if (f.making != null) continue;
+            if (f.making != null || f.next != null) continue;
             if ((World.Near(f.plan.centre, eye) - eye).magnitude - f.plan.half > Reach.LooksTo(f.plan, height) * DropPast)
             {
                 Free(f);
@@ -156,11 +178,40 @@ public class FarShapes : MonoBehaviour
             else Raise(f, f.making.Result);
             f.making = null;
         }
+        foreach (var f in far.Values)
+        {
+            if (f.next == null) continue;
+            if (!f.next.IsCompleted && Application.isPlaying)
+            {
+                busy++;
+                continue;
+            }
+            if (f.next.IsFaulted) Debug.LogException(f.next.Exception);
+            else
+            {
+                Free(f);
+                Raise(f, f.next.Result);
+                f.plan = f.nextPlan;
+            }
+            f.next = null;
+            f.nextPlan = null;
+        }
         foreach (var p in wanted)
         {
             if (Application.isPlaying && busy >= Workers) break;
             long key = Key(p);
-            if (far.ContainsKey(key)) continue;
+            if (far.TryGetValue(key, out var had))
+            {
+                if (p.Detail < had.plan.Detail && had.making == null && had.next == null) had.plan = p;
+                else if (p.Detail > had.plan.Detail && had.making == null && had.next == null)
+                {
+                    var made = p;
+                    had.nextPlan = made;
+                    had.next = Task.Run(() => IslandFar.For(made, seed).Packed());
+                    busy++;
+                }
+                continue;
+            }
             var plan = p;
             far[key] = new Far { plan = plan, making = Task.Run(() => IslandFar.For(plan, seed).Packed()) };
             busy++;
