@@ -11646,3 +11646,40 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
   270 s.
 - Not in Unity: compiled in the core only. The scene's boats are designs held in the scene: they get their strips when
   the scene is built again.
+
+## B286 Breaking crests come aboard (2026-11-23, the PC's second clone; for the curator to accept the moved lines; waits for a Unity merge)
+
+- Branch: `task/B286-breaking-crests-come-aboard`, from B285's. Layers: near (the hull, the bilge, the ports) and the
+  sea's plain sums (`Breakers` in `Scripts/Sea/`; `SeaFoam` now reads its table from there, its look unchanged).
+- Built: `Breakers` has the foam's own number: a crest breaks where the drawn surface's Jacobian J is under the fold
+  for the wind's strength (`SeaFoam`'s `breaksUnder`, moved to `Breakers.BreaksUnder`), (fold - J) / fold hard (the
+  study's; with the foam's width, (fold - J) / 0.3, every canoe filled and went over in a fresh sea: tried and left).
+  A sea that knows its crests (`IBreakingSea`; the core's `OpenSea` when given the wind's strength, which every
+  `QuickRun` sea now is) says it at a place and how fast its crests run (the steepest waves' speed weighted by their
+  slope). `HullWater.Surge`: the water under each station surges with the crest, 0.6 of its speed times the breaking
+  at that side's gunwale, fading as exp(-depth / 0.4 m), so the drag and the rudder feel it. `Bilge`: a stretch of
+  gunwale within 0.4 m over a breaking crest on the side the sea comes from takes 0.3 m3/s a metre times the breaking
+  times how square it faces the sea (`Bilge.Broke`); an open oar port the same over its width (`BoatStep.Ports`).
+- How much of each sea breaks (`sailing.mjs seas`): a fresh sea 1.7% of its surface, a strong one 1.4%, a gale 1.8%,
+  a great storm 4.9% (the foam's folds: its table breaks a fresh sea more readily than a strong one; the sea core's
+  1, 3 and 5%). A swell with no wind never breaks (`BreakingCrestsTests`).
+- Seen wrong first, three minutes lying, sails down, bailing (B285 -> B286): the dugout beam-on in a fresh sea 4% ->
+  16% water (0.70 m3 poured in by the crests), head to sea 0 -> 5%; the village canoe beam-on fresh 0 -> 16%, strong
+  0 -> 17%; before, no crest ever poured water into any boat.
+- Done when, line by line: the dugout lives a fresh sea beam-on (16% water, rolled to 34) and is lost in a strong one
+  (over at 57 s, as before: it rolls over before it fills); head to sea in the strong one it lives (10% water). The
+  village canoe with its outrigger is not lost in a strong sea: it lives with 17% water (the study's sea core: the
+  outrigger lives a strong sea 30% full) and lives a gale with 20%. The raft never fills (it is awash). The ship in a
+  gale with her ports shut: 0.00 m3 in three minutes beam-on. Where water comes aboard is where the foam is: on a
+  gale's sea, 2500 places, the breaking that pours is above nothing exactly where the foam's own sum (`SeaFoam.compute`
+  written out, without the small waves) lays foam, 44 of them.
+- The kept lines (`docs/backlog/pictures/B286/kept-lines.txt`): the ship's barely: by the plan's measure across 9.7 ->
+  9.6 knots (+2%), broad 9.1 -> 9.0 (+3%), running 7.8 -> 7.7 (+1%); her turning circle 128 -> 124 m; lying in a gale
+  or a great storm her largest rolls within 3 degrees; the raft's first crossing as before (the gust 104.4 -> 104.8 m).
+  Moved most, for the curator: B202's village canoe held at each heading in the swell with the wind's waves at level
+  2.5 (`sailing.mjs roll`, set beside play's `canoe-roll.mjs`): with its outrigger, ahead 6.4 -> 24.2 degrees rms
+  and over (125 at most), on the bow over (177 rms), astern 7.1 -> 22.4 (118 at most); abeam and on the quarter as
+  before. Play has no breaking crests until `Sea` answers `IBreakingSea`, so core and play no longer agree there. The
+  bare dugout's lines at level 2.5 move as much.
+- Left for Unity: `Sea` to answer `IBreakingSea` in play (until then no crest breaks aboard in the game); green water
+  on deck drawn.

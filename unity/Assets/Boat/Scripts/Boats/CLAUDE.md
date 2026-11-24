@@ -301,6 +301,15 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   built before B285 holds its boats' designs without strips: build it again. `node tools/sailing.mjs reach`
   (`QuickRun.SailsAt`): each boat 40 to 180 degrees off a fresh wind, its speed, its slide and its way to windward;
   `KeelLiftTests`.
+- **Breaking crests come aboard (B286):** `Breakers` (`Scripts/Sea/`, plain) has the number the foam is laid from
+  (`SeaFoam`'s fold for the wind's strength, its table now `Breakers.BreaksUnder`): a crest breaks where the drawn
+  surface's Jacobian J is under the fold, (fold - J) / fold hard. A sea that knows its crests (`IBreakingSea`: the
+  core's `OpenSea` when given the wind's `strength`; in play `Sea` is still to answer it) says it at a place and how
+  fast its crests run. `HullWater.Surge`: the water under each station surges with the crest, 0.6 of its speed times
+  the breaking at that side's gunwale, fading as exp(-depth / 0.4 m). `Bilge`: a gunwale within 0.4 m over a breaking
+  crest on the side the sea comes from takes 0.3 m3/s a metre times the breaking times how square it faces the sea
+  (`Bilge.Broke`); an open oar port likewise (`BoatStep.Ports`). `sailing.mjs seas` prints each sea's breaking share;
+  `BreakingCrestsTests`.
 - **A raft of one's own (B182):** `OwnRafts` (the scene's "Own rafts", made by the builder) holds three spare
   rafts ("Own raft 1" to "3", `Boat.ownRaft`, stowed at the start). The debug panel's "a raft of my own"
   (`OwnRafts.Ask`) gives the player who presses it the one that is theirs (`OwnRaftBook`, by their sign-in id
