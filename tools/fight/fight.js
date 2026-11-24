@@ -1,4 +1,4 @@
-// The combat prototype (B1): encounters a second at a time, fixed by the seed and never rolled (D2, D23, D24, D27): a hunter met ashore (a bear, a big cat, a griffin) by one to four sailors holding torches, spears, oars or nothing; a shark or a sea serpent at the boat; a raider boat in its own waters (flags, smoke, a horn), ramming and boarding; the ship's bow harpoon gun, and cannons to compare; a holed boat's leaking against bailing; fire and wet on the cells of a deck. Harm is kept as the body and the boat show it (limping, a hand hanging, knocked down, overboard, washed up; holed, leaking, full of water). No page or Node code.
+// The combat prototype (B1): encounters a second at a time, fixed by the seed and never rolled (D2, D23, D24, D27): a hunter met ashore (a bear, a big cat, a griffin) by one to four sailors holding torches, spears, oars or nothing; a shark or a sea serpent at the boat; a raider boat in its own waters (flags, smoke, a horn), ramming and boarding; the ship's bow harpoon gun, and the ship fitted light and fast or with cannons, heavier and slower, loaded by players and hired hands; a holed boat's leaking against bailing; fire and wet on the cells of a deck. Harm is kept as the body and the boat show it (limping, a hand hanging, knocked down, overboard, washed up; holed, leaking, full of water). No page or Node code.
 
 export function unit(...keys) {
   let h = 0x9e3779b9 | 0;
@@ -328,19 +328,31 @@ export function atBoat(o) {
 
 export const Raiders = {
   canoe: { name: 'a raider canoe', boat: 'canoe', kg: 260 + 3 * 80, crew: 3, kit: ['club', 'club', 'hook'], speed: 3.8, breakAt: 5, fearDown: 2 },
-  ship: { name: 'a raider ship', boat: 'ship', kg: 6500 + 8 * 80, crew: 8, kit: ['club', 'club', 'hook', 'oar'], speed: 4.6, breakAt: 6, fearDown: 4 },
+  ship: { name: 'a raider ship', boat: 'ship', kg: 6500 + 8 * 80, crew: 8, kit: ['club', 'club', 'hook', 'oar'], speed: 4.8, spread: 0.8, breakAt: 6, fearDown: 4 },
 };
 
-export const Signs = { smoke: 10000, flags: 6000, horn: 'when they push off', sighted: [300, 900] };
+export const Cannon = { kg: 400, hands: 2, reload: 40, reach: { canoe: 150, ship: 250 }, holes: { canoe: 6, ship: 2.5 } };
+
+export function fitted(guns = 0, lost = null, kgPerGun = Cannon.kg) {
+  const kg = Boats.ship.kg + guns * kgPerGun;
+  const speed = lost === null ? Boats.ship.speed * Math.cbrt(Boats.ship.kg / kg) : Boats.ship.speed - lost;
+  return { guns, kg, speed: +speed.toFixed(2), lost: +(Boats.ship.speed - speed).toFixed(2) };
+}
+
+export const Signs = { smoke: 10000, flags: 6000, horn: 'when they push off', sighted: [150, 600] };
 
 export function raiders(o) {
-  const { raider = 'canoe', boat = 'ship', n = 4, mode = 'fight', seed = 1, gun = boat === 'ship', cannon = false, cap = true, host = {}, kit = ['oar', 'hook', 'oar', 'hook'], upAlone = 30 } = o;
-  const R = Raiders[raider], B = Boats[boat];
-  const us = Array.from({ length: n }, (_, i) => sailor(i, kit[i % kit.length], seed, 0));
+  const { raider = 'canoe', boat = 'ship', n = 4, mode = 'fight', seed = 1, gun = boat === 'ship', cannon = false, cap = true, host = {}, kit = ['oar', 'hook', 'oar', 'hook'], upAlone = 30, hired = 0, handsPerGun = Cannon.hands } = o;
+  const R0 = Raiders[raider], Bs = Boats[boat];
+  const R = R0.spread ? { ...R0, speed: +(R0.speed - R0.spread / 2 + unit(seed, 6) * R0.spread).toFixed(2), breakAt: +(R0.breakAt - 1.5 + unit(seed, 7) * 3).toFixed(1) } : R0;
+  const guns = boat === 'ship' ? (o.guns ?? (cannon ? 4 : 0)) : 0;
+  const fit = boat === 'ship' ? (o.fit ?? fitted(guns, o.lost ?? null)) : null;
+  const B = fit ? { ...Bs, speed: fit.speed, kg: fit.kg } : Bs;
+  const us = Array.from({ length: n + hired }, (_, i) => ({ ...sailor(i, i < n ? kit[i % kit.length] : 'hook', seed, 0), hired: i >= n }));
   const them = Array.from({ length: R.crew }, (_, i) => sailor(i, R.kit[i % R.kit.length], seed, 2));
-  const ourKg = B.kg + n * 80;
-  const out = { raider, boat, n, mode, seed, gun: gun && !!B.gun, cannon, seconds: 0, result: '', downs: 0, overboard: 0, washed: 0, lost: 0, holed: 0, theirHoles: 0, boarded: false, full: false, fullNoCap: false, ram: null };
-  const inside = 200 + unit(seed, 1) * 600;
+  const ourKg = B.kg + (n + hired) * 80;
+  const out = { raider, boat, n, hired, guns, speed: B.speed, raiderSpeed: R.speed, mode, seed, gun: gun && !!B.gun, cannon: guns > 0, seconds: 0, result: '', downs: 0, overboard: 0, washed: 0, lost: 0, holed: 0, theirHoles: 0, boarded: false, full: false, fullNoCap: false, ram: null };
+  const inside = 500 + unit(seed, 1) * 2500;
   const narrows = unit(seed, 2) < 0.25;
   const sightedAt = Signs.sighted[0] + unit(seed, 3) * (Signs.sighted[1] - Signs.sighted[0]);
   if (mode === 'keepout') {
@@ -357,12 +369,11 @@ export function raiders(o) {
   const closing = mode === 'turn' ? R.speed - B.speed + 0.8 : R.speed * 0.8;
   let gap = 250, t = 0, theirHoles = 0, pins = 0, reload = 0, cannonAt = 0;
   const gunner = out.gun ? us[0] : null;
-  const gunners = cannon && B.gun ? Math.min(2, Math.floor((n - 1) / 2)) : 0;
+  const gunners = guns > 0 ? Math.min(Math.ceil(guns / 2), Math.floor((n + hired - (gunner ? 1 : 0)) / handsPerGun)) : 0;
+  out.manned = gunners;
   while (gap > 0 && t < 400) {
     if (gunners && gap <= 250 && t >= cannonAt) {
-      const range = R.boat === 'ship' ? 250 : 150;
-      if (gap <= range) theirHoles += gunners * (R.boat === 'ship' ? 2.5 : 6);
-      cannonAt = t + 40;
+      if (gap <= Cannon.reach[R.boat]) { theirHoles += gunners * Cannon.holes[R.boat]; cannonAt = t + Cannon.reload; }
     }
     if (gunner && gap <= 60 && reload <= 0) {
       const range = R.boat === 'ship' ? 60 : 40;
@@ -416,11 +427,12 @@ export function raiders(o) {
     else { s.washed = true; out.washed++; }
   }
   const able = us.filter(s => !s.washed).length;
+  out.washedPlayers = us.filter(s => s.washed && !s.hired).length;
   const comeTo = beaten ? upAlone : 0;
   out.holed = +holes.reduce((a, b) => a + b, 0).toFixed(1);
   const patchers = able >= 2 && holes.length ? 1 : 0;
-  const withCap = bilge({ boat, holes, bailers: Math.max(0, able - patchers), patchers, comeTo, cap, crew: n });
-  const noCap = bilge({ boat, holes, bailers: Math.max(0, able - patchers), patchers, comeTo, cap: false, crew: n });
+  const withCap = bilge({ boat, holes, bailers: Math.max(0, able - patchers), patchers, comeTo, cap, crew: n + hired });
+  const noCap = bilge({ boat, holes, bailers: Math.max(0, able - patchers), patchers, comeTo, cap: false, crew: n + hired });
   out.full = withCap.full;
   out.fullNoCap = noCap.full;
   out.peak = withCap.share;

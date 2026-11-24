@@ -1,7 +1,7 @@
-// The combat prototype's rules: the same seed plays the same; a slow touch harms nothing and a full swing knocks down; the knocked down are helped up in 2 s or come to in 30; players' swings never harm players unless the host allows; a ram holes by its speed; a fight's holes never outrun a whole crew bailing; reading the signs never ends worse than hunting; the bow gun turns a serpent away; damp wood slows a fire and soaked wood stops it.
+// The combat prototype's rules: the same seed plays the same; a slow touch harms nothing and a full swing knocks down; the knocked down are helped up in 2 s or come to in 30; players' swings never harm players unless the host allows; a ram holes by its speed; a fight's holes never outrun a whole crew bailing; reading the signs never ends worse than hunting; the bow gun turns a serpent away; damp wood slows a fire and soaked wood stops it; cannons make the ship slower, take two hands each, and neither the light nor the gunned fitting always wins.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ashore, atBoat, raiders, ram, bilge, deck, sailor, hit, rise, up, looks, blow, Boats, Bail, Marks } from './fight.js';
+import { ashore, atBoat, raiders, ram, bilge, deck, sailor, hit, rise, up, looks, blow, fitted, Boats, Bail, Cannon, Marks } from './fight.js';
 
 const seeds = Array.from({ length: 60 }, (_, i) => i + 1);
 
@@ -104,4 +104,27 @@ test('damp wood slows a fire and soaked wood does not catch', () => {
   assert.ok(damp.outAt > dry.outAt);
   assert.equal(soaked.charred, 1);
   assert.ok(deck({ boat: 'ship', wet: 1, buckets: 2 }).charred < deck({ boat: 'ship', wet: 1, buckets: 1 }).charred);
+});
+
+test('cannons make the ship heavier and slower; four at 400 kg cost about a third of a metre a second', () => {
+  const f = fitted(4);
+  assert.equal(f.kg, Boats.ship.kg + 4 * Cannon.kg);
+  assert.ok(f.lost > 0.3 && f.lost < 0.4, `${f.lost}`);
+  assert.equal(fitted(0).lost, 0);
+});
+
+test('neither fitting always wins: light is safer for two alone, cannons win the fight for four with two hired hands', () => {
+  const beaten = rs => rs.filter(r => /beaten/.test(r.result)).length;
+  const lightRun = seeds.map(seed => raiders({ raider: 'ship', n: 2, guns: 0, mode: 'turn', seed }));
+  const gunsRun = seeds.map(seed => raiders({ raider: 'ship', n: 2, guns: 4, mode: 'turn', seed }));
+  assert.ok(beaten(lightRun) < beaten(gunsRun), `${beaten(lightRun)} ${beaten(gunsRun)}`);
+  const lightFight = seeds.map(seed => raiders({ raider: 'ship', n: 4, hired: 2, guns: 0, mode: 'fight', seed }));
+  const gunsFight = seeds.map(seed => raiders({ raider: 'ship', n: 4, hired: 2, guns: 4, mode: 'fight', seed }));
+  assert.ok(beaten(gunsFight) < beaten(lightFight) / 2, `${beaten(gunsFight)} ${beaten(lightFight)}`);
+});
+
+test('a cannon takes two hands: four players man one, two hired hands make it two', () => {
+  assert.equal(raiders({ raider: 'ship', n: 4, guns: 4, mode: 'fight', seed: 1 }).manned, 1);
+  assert.equal(raiders({ raider: 'ship', n: 4, hired: 2, guns: 4, mode: 'fight', seed: 1 }).manned, 2);
+  assert.equal(raiders({ raider: 'ship', n: 2, guns: 4, mode: 'fight', seed: 1 }).manned, 0);
 });

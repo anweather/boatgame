@@ -161,7 +161,11 @@ warning sign, how long before and how plain, what a crew does once warned and wh
 moments of D23 (lightning on the mast, a chafed line parting, a freak wave, a bite on the line), each drawn once from
 a shared hash of the seed, the place and the clock, shown while undecided, at most one waiting; and the fixed
 dangers (rogue waves warned of by the sets, whirlpools in the narrows read by the foam, drifting ice and the ice
-wall calving, the sand blowing off the south coast). Crews read the signs well, badly or not at all.
+wall calving, the sand blowing off the south coast). Crews read the signs well, badly or not at all. A wave that
+breaks aboard unready holes the boat (the user, on #110: "Wave could sink if crew doesn't repair it"): water comes in
+until a hand repairs the hole while the rest bail or pump, and she sinks only if it is not repaired in time; a crew
+that starts within a minute always saves her, one to four aboard. A sinking leaves the strongbox in the wreck and
+washes the crew up (#216).
 `node tools/hazard/hazard.mjs [--hours 200]` prints the tables; serve `tools/` and open `hazard/index.html` to play
 a crossing with its signs; `node --test tools/hazard/hazard.test.mjs`. Findings: `docs/studies/hazards-2026-11-24.md`.
 
@@ -185,8 +189,8 @@ open `nav/index.html` for one crossing's true and believed tracks; `node --test 
 bear, a big cat or a griffin met ashore by one to four sailors holding nothing, torches, spears or oars, who walk in
 heedless, read the signs (wait for it to sleep, go round, back away from one that has fed) or hunt it; a shark or a
 sea serpent at the boat; a raider canoe or ship in its own waters (smoke, flags, a horn), kept clear of, turned from
-at the horn or fought: rammed (`Boat.Strike`'s holing), fended off, boarded; the ship's bow harpoon gun and, to
-compare, cannons; a holed boat's leak against bailing and patching; fire and wet on a deck's cells (X01). Harm is
+at the horn or fought: rammed (`Boat.Strike`'s holing), fended off, boarded; the ship's bow harpoon gun; the ship fitted light
+and fast or with cannons, heavier and slower, loaded by players and hired hands (the user's choice, 2026-11-24); a holed boat's leak against bailing and patching; fire and wet on a deck's cells (X01). Harm is
 the body's and the boat's: limping, a hand that hangs, knocked down and helped up, overboard, washed up; holed,
-leaking, full of water. `node tools/fight/fight.mjs [--seeds 200] [--only ashore,down,pvp,sea,raiders,gun,ram,bilge,deck]`
+leaking, full of water. `node tools/fight/fight.mjs [--seeds 200] [--only ashore,down,pvp,sea,raiders,gun,fit,ram,bilge,deck]`
 prints the tables; `node --test tools/fight/fight.test.mjs`. Findings: `docs/studies/combat-2026-11-24.md`.

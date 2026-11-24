@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// The combat prototype from the command line (B1): `node tools/fight/fight.mjs [--seeds 200] [--only ashore,sea,raiders,gun,ram,bilge,deck,pvp,down]` prints, over many seeds, how encounters with hunters ashore, creatures at the boat and raiders in their waters go for a crew of one to four that avoids, ignores or fights: how long they last, who is knocked down or washed up, what is lost, how a holed boat's leak plays against bailing, the bow harpoon gun against cannons, and fire on a deck's cells.
-import { ashore, atBoat, raiders, ram, bilge, deck, Hunters, Boats, Raiders, Creatures, Held, strikeOf, Marks } from './fight.js';
+// The combat prototype from the command line (B1): `node tools/fight/fight.mjs [--seeds 200] [--only ashore,sea,raiders,gun,fit,ram,bilge,deck,pvp,down]` prints, over many seeds, how encounters with hunters ashore, creatures at the boat and raiders in their waters go for a crew of one to four that avoids, ignores or fights: how long they last, who is knocked down or washed up, what is lost, how a holed boat's leak plays against bailing, the bow harpoon gun, the ship fitted light or with cannons (and the speed the guns may cost), and fire on a deck's cells.
+import { ashore, atBoat, raiders, ram, bilge, deck, fitted, Hunters, Boats, Raiders, Creatures, Held, Cannon, strikeOf, Marks } from './fight.js';
 
 const args = process.argv.slice(2);
-if (args.includes('--help')) { console.log('node tools/fight/fight.mjs [--seeds 200] [--only ashore,sea,raiders,gun,ram,bilge,deck,pvp,down]'); process.exit(0); }
+if (args.includes('--help')) { console.log('node tools/fight/fight.mjs [--seeds 200] [--only ashore,sea,raiders,gun,fit,ram,bilge,deck,pvp,down]'); process.exit(0); }
 const flag = (n, d) => { const k = args.indexOf(n); return k >= 0 ? args[k + 1] : d; };
 const N = Number(flag('--seeds', 200));
 const only = flag('--only', '').split(',').filter(Boolean);
@@ -127,6 +127,41 @@ if (want('gun')) {
     const g = atBoat({ creature: 'serpent', boat: 'ship', n, mode: 'fights', gun: true });
     const h = atBoat({ creature: 'serpent', boat: 'ship', n, mode: 'fights', gun: false });
     console.log(`${n}  ${g.result} in ${g.seconds} s, ${g.gunHits} harpoons, towed ${g.towed} s, ${g.shipped} L shipped | ${h.result} in ${h.seconds} s, ${h.shipped} L shipped`);
+  }
+}
+
+if (want('fit')) {
+  head('Fitting the ship: light and fast (the bow harpoon gun only) or with cannons (heavier, slower; the harpoon gun too)');
+  const f4 = fitted(4);
+  console.log(`a cannon ${Cannon.kg} kg, ${Cannon.hands} hands to load it, ${Cannon.reload} s a shot, reaching ${Cannon.reach.ship} m at a ship and ${Cannon.reach.canoe} at a canoe; four (two a side, two bear) make her ${f4.kg} kg and ${f4.speed} m/s (light ${Boats.ship.speed}): every crossing ${Math.round(f4.lost / f4.speed * 100)}% longer`);
+  console.log('raider ships sail 4.4 to 5.2 m/s and break off at 4.5 to 7.5 L/s of holes, by the seed; hired hands load guns, bail and fight with a hook, never steer');
+  console.log('per row, run (turn at the horn, the guns firing astern if caught) | fight (heave to): got away % / won % / boarded % / beaten % / someone washed up %');
+  const cell = rs => `${lpad(pct(rs, x => /got away/.test(x.result)), 3)} /${lpad(pct(rs, x => /drove|fended/.test(x.result)), 3)} /${lpad(pct(rs, x => x.boarded), 3)} /${lpad(pct(rs, x => /beaten/.test(x.result)), 3)} /${lpad(pct(rs, x => x.washed > 0), 3)}`;
+  for (const r of Object.keys(Raiders)) for (const hired of [0, 2]) for (const n of [1, 2, 3, 4]) {
+    const cells = [['light', 0], ['4 cannons', 4]].map(([name, guns]) => `${pad(name, 10)}${cell(seeds.map(seed => raiders({ raider: r, boat: 'ship', n, hired, guns, mode: 'turn', seed })))} |${cell(seeds.map(seed => raiders({ raider: r, boat: 'ship', n, hired, guns, mode: 'fight', seed })))}`);
+    console.log(`${pad(Raiders[r].name, 16)}${n} + ${hired} hired  ${cells.join('    ')}`);
+  }
+  head('How much speed the cannons may cost: four cannons against a raider ship, four aboard');
+  console.log('speed lost (m/s), each gun\'s weight that costs it, crossings longer by: run got away / won | fight won / beaten, with 0 and 2 hired hands');
+  for (const lost of [0, 0.2, 0.35, 0.5, 0.6, 0.8, 1]) {
+    const kg = Math.round(((Boats.ship.kg * Math.pow(Boats.ship.speed / (Boats.ship.speed - lost), 3)) - Boats.ship.kg) / 4);
+    const cells = [0, 2].map(hired => {
+      const run = seeds.map(seed => raiders({ raider: 'ship', boat: 'ship', n: 4, hired, guns: 4, lost, mode: 'turn', seed }));
+      const fight = seeds.map(seed => raiders({ raider: 'ship', boat: 'ship', n: 4, hired, guns: 4, lost, mode: 'fight', seed }));
+      return `${hired} hired: ${pct(run, x => /got away/.test(x.result))} / ${pct(run, x => /drove/.test(x.result))} | ${pct(fight, x => /drove/.test(x.result))} / ${pct(fight, x => /beaten/.test(x.result))}`;
+    });
+    console.log(`${pad(lost, 5)}${pad(kg + ' kg', 9)}${pad(Math.round(lost / (Boats.ship.speed - lost) * 100) + '%', 6)}${cells.map(c => pad(c, 34)).join('')}`);
+  }
+  head('Hands to load a cannon: four cannons, four players, fighting a raider ship');
+  for (const handsPerGun of [1, 2, 3]) {
+    const cells = [0, 2].map(hired => { const rs = seeds.map(seed => raiders({ raider: 'ship', boat: 'ship', n: 4, hired, guns: 4, handsPerGun, mode: 'fight', seed })); return `${hired} hired: ${rs[0].manned} manned, won ${pct(rs, x => /drove/.test(x.result))}%, beaten ${pct(rs, x => /beaten/.test(x.result))}%`; });
+    const two = seeds.map(seed => raiders({ raider: 'ship', boat: 'ship', n: 2, guns: 4, handsPerGun, mode: 'fight', seed }));
+    console.log(`${handsPerGun} a gun: ${cells.join(' | ')} | two players alone: won ${pct(two, x => /drove/.test(x.result))}%`);
+  }
+  head('The harpoon gun on the light ship: against a raider canoe, fought');
+  for (const n of [1, 2, 4]) {
+    const g = seeds.map(seed => raiders({ raider: 'canoe', boat: 'ship', n, mode: 'fight', seed })), h = seeds.map(seed => raiders({ raider: 'canoe', boat: 'ship', n, gun: false, mode: 'fight', seed }));
+    console.log(`${n} aboard: with it won ${pct(g, x => /drove|fended/.test(x.result))}%, beaten ${pct(g, x => /beaten/.test(x.result))}% | without won ${pct(h, x => /drove|fended/.test(x.result))}%, beaten ${pct(h, x => /beaten/.test(x.result))}%`);
   }
 }
 
