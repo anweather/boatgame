@@ -11769,3 +11769,6 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
 - "2.2 knots across the wind under two sails" is not a fault on that evidence: a 143 t ship from a standstill in a light wind, measured in the first two minutes; the plan gives 6.1 knots at that wind once she has gathered way. Left to B262's Unity proof to measure after ten minutes.
 - The two-player tool deletes and restores the user's save folder, and the nightly runs in it: T73, first in the next batch. Two players were not run for batch D for that reason.
 
+
+## The world-design session's islands that feel alive, the curator's merge (2026-11-23)
+- Merged `origin/claude/boat-game-gameplay-loop-kdgtlr` at aad018bd: D37 (proposed), `Nature.cs` and `Natures.cs` in the island maker, the loop and nature pages under `tools/`, K17 to K21 with their issues. Checked without Unity: no conflict, the backlog and issues checks, lint, every file in a layer row, the core builds and the island and nature tests pass (11 of 11). Not compiled in Unity: nothing in play calls it yet; the PC's builder says so if its Editor does not compile.
