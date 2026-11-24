@@ -1,7 +1,7 @@
 using NUnit.Framework;
 using UnityEngine;
 
-// A chafed line parts (D23, B291): never unfrayed, never once eased; frayed and held hard, near 1 in 4 a minute over many lines; a danger from a fresh breeze up, its sheet hauled hard in 9 m/s loaded hard enough to part once frayed; parted, its sail lets fly, and knotted it sets again.
+// A chafed line parts (D23, B291): never unfrayed, never once eased; frayed and held hard, near 1 in 4 a minute over many lines; a danger from a fresh breeze up, its sheet hauled hard in 9 m/s loaded hard enough to part once frayed; its wear grows no faster once loaded to its full strength, so a sound line hauled hard takes ten minutes at the least to fray however hard the wind; parted, its sail lets fly, and knotted it sets again.
 public class LineChafeTests
 {
     const int Seed = 1;
@@ -84,9 +84,11 @@ public class LineChafeTests
         Assert.AreEqual(0.25f, rate, 0.03f, "near 1 in 4 a minute");
     }
 
-    static float HauledHard(float wind)
+    static float HauledHard(float wind, bool mastHolds = false)
     {
-        var raft = new CoreBoat(BoatDesign.Raft, new OpenSea(new SeaWaves()), Vector3.zero) { wind = new Vector3(wind, 0f, 0f) };
+        var design = BoatDesign.Raft;
+        if (mastHolds) design.mastStrength = 1e9f;
+        var raft = new CoreBoat(design, new OpenSea(new SeaWaves()), Vector3.zero) { wind = new Vector3(wind, 0f, 0f) };
         raft.crew.Add(new Hand { Place = Vector3.zero });
         raft.LayOnSea();
         raft.step.Sails[0].sheet = 60f;
@@ -121,6 +123,37 @@ public class LineChafeTests
         TestContext.Out?.WriteLine($"hauled hard in a fresh breeze it frays in {seconds / 60f:0} minutes");
         Hold(line, book, ref now, fresh, 7200.0);
         Assert.IsTrue(line.Parted, "frayed and hauled hard in a fresh breeze, in the end it parts");
+    }
+
+    static float FraysInBefore(float load) => load > LineChafe.ChafesFrom ? LineChafe.FraysAfter * (1f - LineChafe.ChafesFrom) / (load - LineChafe.ChafesFrom) : float.PositiveInfinity;
+
+    [Test]
+    public void HauledHardItTakesTenMinutesAtTheLeastToFrayHoweverHardTheWind()
+    {
+        float strength = LineChafe.StrengthOf(BoatDesign.Raft);
+        TestContext.Out?.WriteLine("the raft's sheet hauled hard, her mast made to hold so the 25 m/s line is the sail's whole pull (her own mast breaks in it):");
+        TestContext.Out?.WriteLine("| wind | the sheet's load | frays in, before | frays in, now (stepped) |");
+        TestContext.Out?.WriteLine("|---|---|---|---|");
+        foreach (float wind in new[] { 9f, 13f, 17f, 25f })
+        {
+            float load = HauledHard(wind, mastHolds: true) / strength;
+            var book = new ChanceBook(Seed);
+            var line = new LineChafe(11, strength);
+            double now = 0.0;
+            float seconds = 0f;
+            while (!line.Frayed && seconds < 7200f)
+            {
+                now += 1.0;
+                seconds += 1f;
+                line.Step(book, now, 1f, load * strength);
+            }
+            TestContext.Out?.WriteLine($"| {wind:0} m/s | {load:0.00} | {FraysInBefore(load) / 60f:0.0} min | {seconds / 60f:0.0} min |");
+            Assert.GreaterOrEqual(seconds, LineChafe.FraysAfter, $"{wind:0} m/s: ten minutes at the least");
+            Assert.AreEqual(LineChafe.FraysIn(load), seconds, 1.01f, "stepped as reckoned");
+        }
+        Assert.AreEqual(LineChafe.FraysAfter, LineChafe.FraysIn(1f), 1e-2f);
+        Assert.AreEqual(LineChafe.FraysAfter, LineChafe.FraysIn(5f), 1e-2f, "beyond its strength, no faster");
+        Assert.AreEqual(FraysInBefore(0.74f), LineChafe.FraysIn(0.74f), 1e-2f, "under its strength, as before");
     }
 
     [Test]

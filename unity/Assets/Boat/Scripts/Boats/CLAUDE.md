@@ -340,7 +340,8 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   in at the home beach, the wreck beach and the home reef (or lays it high, `--high`), rows astern, then shoves.
 - **A chafed line parts (B291, D23; its core half, nothing in play calls it yet):** `LineChafe` (plain, in the core) is
   a sheet that wears where it rubs: loaded over `ChafesFrom` (0.3) of its strength it chafes, the harder the faster,
-  frayed (the sign) after `FraysAfter` (600 s) at full load; frayed and loaded over half its strength it waits as a
+  frayed (the sign) after `FraysAfter` (600 s) at full load, and no faster loaded beyond it (`WearRate`, `FraysIn`; the
+  user, 2026-11-24: hauled hard, about 10 minutes at the least however hard the wind; a gale frayed it in under 3); frayed and loaded over half its strength it waits as a
   chance moment (`ChanceBook`, `ChanceRule.ChafedLine`: 1 in 4 a minute at three quarters), eased under half it
   never parts. Parted, its sail lets fly (`Sail.SheetParted`, spilled as an unmanned sail is: no push); `Knot` makes
   it whole a little shorter (`KnotTakes`, 0.25 m) and unfrayed, `Renew` is a new line at the village. Its strength
