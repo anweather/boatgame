@@ -22,14 +22,14 @@ public class BoatForceTests
         var body = new PlainBody { mass = 820f };
         sail.Apply(body, new Vector3(-5f, 0f, 0f), Step);
 
-        float q = 0.5f * 1.225f * 25f, normal = q * 12f * 1.15f, along = q * 12f * 0.05f;
+        float q = 0.5f * 1.225f * 25f, normal = q * BoatDesign.Raft.sailArea * 1.15f, along = q * BoatDesign.Raft.sailArea * 0.05f;
         Assert.AreEqual(-45f, sail.Boom, 1e-4f);
         Assert.AreEqual(45f, sail.AngleOfAttack, 1e-3f);
         Assert.AreEqual(1, body.Pushes.Count);
         Near(new Vector3(-normal * Root2 - along, 0f, normal * Root2), body.Force, 0.01f);
         Near(sail.Force, body.Pushes[0].force, 0f);
         Near(new Vector3(0f, 1.9f, 0.3f), body.Pushes[0].at, 1e-5f);
-        Assert.AreEqual(149.43f, body.Force.z, 0.01f);
+        Assert.AreEqual(124.52f, body.Force.z, 0.01f);
     }
 
     [Test]
@@ -40,7 +40,7 @@ public class BoatForceTests
         var body = new PlainBody { mass = 820f, rotation = Quaternion.Euler(0f, 90f, 0f), position = new Vector3(10f, 0f, -4f) };
         sail.Apply(body, new Vector3(0f, 0f, 5f), Step);
 
-        float q = 0.5f * 1.225f * 25f, normal = q * 12f * 1.15f, along = q * 12f * 0.05f;
+        float q = 0.5f * 1.225f * 25f, normal = q * BoatDesign.Raft.sailArea * 1.15f, along = q * BoatDesign.Raft.sailArea * 0.05f;
         Near(new Vector3(normal * Root2, 0f, normal * Root2 + along), body.Force, 0.01f);
         Near(new Vector3(10.3f, 1.9f, -4f), body.Pushes[0].at, 1e-4f);
     }
@@ -54,9 +54,9 @@ public class BoatForceTests
         sail.Apply(body, new Vector3(0f, 0f, 5f), Step);
 
         float q = 0.5f * 1.225f * 25f, rad = 88f * Mathf.Deg2Rad;
-        float normal = q * 12f * 1.15f;
+        float normal = q * BoatDesign.Raft.sailArea * 1.15f;
         Assert.AreEqual(88f, sail.AngleOfAttack, 1e-3f);
-        Near(new Vector3(Mathf.Cos(rad) * normal, 0f, Mathf.Sin(rad) * normal + q * 12f * 0.05f), body.Force, 0.01f);
+        Near(new Vector3(Mathf.Cos(rad) * normal, 0f, Mathf.Sin(rad) * normal + q * BoatDesign.Raft.sailArea * 0.05f), body.Force, 0.01f);
     }
 
     [Test]
