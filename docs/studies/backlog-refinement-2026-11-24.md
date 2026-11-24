@@ -122,7 +122,7 @@ Engineering items: their specs and checks refine them. Each keeps its issue as i
 
 - the far view, the sea and the sky's look (refined by the horizon set, the golden views and the bench): #4, #5, #6, #8, #9, #11, #12, #14, #15, #16, #19, #20, #21, #22, #23, #25, #26, #27, #30, #31, #32, #33, #35, #36, #43, #44, #45, #46, #47, #48, #194, #235
 - the boat in water and weather (prototyped already on the design branch's sea core, research_notes/sea-core; refined by its study): #66, #67, #68, #69, #70, #71, #73, #74, #236, #237
-- the ship built and walked (specs from the user's own play of her): #56, #57, #77, #195, #196, #265
+- the ship built and walked (specs from the user's own play of her): #56, #57, #77, #195, #196
 - tools, checks and how we work: #153, #154, #155, #156, #158, #159, #160, #164, #165, #167, #168, #169, #170, #173, #174, #193, #240
 - playing together over the network: #89, #90, #91, #137, #138, #139, #141
 - the shell and builds: #146, #148
@@ -157,3 +157,10 @@ The questions for the user from every group are on their issues, and gathered on
   proves it, any gap in its spec).
 - **Barter as a trade route** (#218): told of the barter villages, crews swap about 330 times in 40 hours but sail there
   to trade about once; each needs one good the markets want.
+- **What the engineering pass found** (75 comments; #265 in the first list was a slip and is gone): done or superseded
+  #238 to #240 (closed), #74 (folded into B41, can close), #66 to #71 (built on the core branches, waiting on #237), #139
+  (a duplicate of #137), #153 (its block was a flake), #174 and #165 partly done; numbers with no value in #4, #9, #30,
+  #33, #35, #137, #138, #148, #159, #164, #195; "done when" by eye alone in #14, #32, #36, #43, #45; specs out of date in
+  #57, #70, #158, #160, #167, #236 and #89 (the world's size, #207); overlaps #8 and #9, #46 and #97, #45 and #4, #194 and #5;
+  no spec yet for #15, #16, #19 (six wait on it), #20 to #23, #25 to #27, #44, #90, #91, #146, #155, #156, #168, #170,
+  #173, #235. The backlog file and the issues have drifted apart (noted on #193).
