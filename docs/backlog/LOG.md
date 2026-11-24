@@ -11908,3 +11908,56 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
 
 ## The user on islands far and near (2026-11-24)
 - "We need like an impostor for the islands when we're further out and then as we get closer, the fidelity of that gets better. Maybe there's a light fog over islands... obviously we wanna load stuff on demand as you approach." I14, after I13: steps of detail by distance, each made on demand. I13 mends the long frames with this in mind (a coarse island first is also the cheap one to make).
+
+## I08 Generated islands look like their biome (2026-11-24, the PC's first clone)
+- Seen wrong first: the tip's build, six of I11's islands from the deck 0.5 and 1.5 km off their reach and from 700 m up
+  (`tools/made-island-looks.txt`, new): every generated island wore the home island's sand, grass and grey rock, whatever
+  its biome (`docs/backlog/pictures/I08/before-sheet.jpg`).
+- Did: the made ground's tiles keep the island maker's ground at each point of the mesh's grid beside its heights
+  (`MadeGround.GroundAt`, a new face on `IMadeGround`, with `MadeLook.Sea`; the slope from the tile's own heights through
+  `IslandShape.LandAt`, split out of `GroundAt`); the raising puts the biome's look of each point on the ground mesh
+  (linear colour in its second coordinates, rivers and lakes marked in the vertex colour's alpha) and `Boat/Land` draws it
+  over its own sand and turf, keeping its grain, wet sand, worn ways and coral, rivers and lakes as flat glossy water;
+  the island's grass takes the biome's palette (`GroundPalette.Of`); the far shape past 4.2 km takes the same looks
+  (`IslandFar`, 0.8 of the chart's colour, mottled). Only islands with made ground change.
+- Proved: `MadeLookTests.TheGroundOnTheMeshsGridIsTheMakersGround` (the core): on the gorge island's grid 25,281 of
+  25,281 points read the maker's own ground, sea and lake exactly, 14 river or lake points drawn as water; every look's
+  colour linear. Pictures, before beside after: `docs/backlog/pictures/I08/above-pairs.jpg` (from 700 m),
+  `deck-0_5km-pairs.jpg`, `deck-1_5km-pairs.jpg` (the horizon enlarged), `after-sheet.jpg`. Seen: the downs and the city
+  bright meadow green with gold fields, the pine fells' grey high ground and cliffs and their river's mouth blue, the
+  mangrove island dark with its ways, the cloud jungle deep green with dark cliff patches.
+- Switch off: the quick scripted run **c42270d57a05** to the bit; the golden views 24 of 24 within their limits against
+  I12's take.
+- Layers: middle (the raising, the island maker, `Land.shader`) and far (`IslandFar`, only for generated islands; the
+  spec names no layer). The pair's checks: below.
+- Not proved: whether the colours are right to the user's eye (the chart's colours as they are; some are brighter than
+  the old islands' turf, the cloud jungle's cliff patches are dark and blotchy).
+- Found on the way: (1) on the tip (before this change, same build both ways: `far-5km-pairs.jpg`) the gorge island and
+  the pine fells are not drawn at all from 5 km off with the switch on; I11 saw both there before I12. A fault of the
+  background making's far shapes; I13's film from 5 km meets it. (2) Six islands were pictured, as the brief asked, not the
+  spec's eight biomes beside the chart.
+- For the user: are the biome colours as you want them from the deck, or should the far greens be duller?
+
+## T74 Unity's own analytics turned off (2026-11-24, the PC's first clone; merged, blocked on its proof)
+- Did: the Unity services' connection (`UnityConnectSettings` `m_Enabled`), engine diagnostics and the hardware
+  statistics (`submitAnalytics`) off, and the analytics module (`com.unity.modules.unityanalytics`, nothing of ours or of
+  any package uses it) taken out of `Packages/manifest.json`. The Editor reads analytics, performance reporting and crash
+  reporting all off. `tools/players-folder.mjs take|compare` and `machine.mjs`'s `playersFolderListing` list a folder's
+  names, sizes and times only, never its contents (`machine.test.mjs` on a folder of its own; `own-saves.test.mjs` passes).
+- Not proved: the folder's listing the same before and after a two-player run and the slow set. Reading the player's
+  folder's listing was refused this builder by the permission system, so it was not read, and the listing is not wired
+  into `net.mjs` or the nightly (that would read it on every run). The engine's own module files are still in the build's
+  folder (an incremental build leaves them; whether the engine still writes under `Unity/` is not seen).
+- Layers: startup and settings: build, two players (agree, 2 and 2 players, rudder 35). The scripted run's fingerprint
+  unchanged (the pair's quick run).
+- For the user: may a tool read the listing (names, sizes, times) of your save folder to prove this, or will you look?
+
+## The PC's batch F: I08, T74 (2026-11-24)
+- Stacked on the tip, each its own commit. The machine was not quiet: the second clone's builder had taken B307 and a
+  test run of its used about 9,500 CPU-seconds beside these checks.
+- Lint no errors; compiled; the Editor's tests 31 classes all passed; the tools' tests 188 of 188; `dotnet test core`
+  649 of 650 (`ForestTreeTests.CheapOnTheWorkerThread`, 517 ms against 400 beside the other clone's tests, 402 alone: the
+  timing test named before, nothing of the forest touched); the quick scripted run c42270d57a05 (its kept file not
+  written); the golden views 24 of 24 against I12's take; the horizon guards as on the tip (black 2, flat 21, haze 8,
+  near 0, block 2; `d0-alt-500m-level` passes now and is in `horizon-known.txt`, the curator's); two players agree; the
+  sea views one round 276, 274, 275, 235 fps against their lines 189, 189, 188, 161 (an Editor open beside).
