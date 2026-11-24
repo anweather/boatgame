@@ -8,10 +8,11 @@ import { release as unlock, take as lock } from './lib/lock.mjs';
 import { waitForEditors } from './lib/beside.mjs';
 import { views as parseViews } from './lib/views.mjs';
 
-const usage = `node tools/views.mjs <views file> <folder> [--editor] [--only a,b] [--keep]
+const usage = `node tools/views.mjs <views file> <folder> [--editor] [--only a,b] [--keep] [--game <arg>]...
     the build (node tools/build.mjs first) takes each view's picture into <folder> as <view>.png (1280x720), and
     views.txt says where each was taken from and how long it took; --editor takes them in the open Editor's Play
-    mode instead, by the same code (ViewTaker); --only takes the views named; --keep leaves the folder's other files
+    mode instead, by the same code (ViewTaker); --only takes the views named; --keep leaves the folder's other files;
+    --game passes an argument to the build (--game -made-islands: the island maker's islands, I07)
 node tools/views.mjs compare <folder a> <folder b> [out]
     each picture of b beside a by region (the golden views' sums, tools/golden.py, the horizon from pictures.json; the
     limits times the view's loose=): a line a picture, compare.json and the pictures side by side in out; exits 1 when any moved
@@ -56,7 +57,7 @@ export function paceAside(saves, run) {
   return Promise.resolve().then(run).finally(back);
 }
 
-export async function takeViews(file, folder, { editor: inEditor = false, only = null, keep = false, timeoutMinutes = 40, before = null } = {}) {
+export async function takeViews(file, folder, { editor: inEditor = false, only = null, keep = false, timeoutMinutes = 40, before = null, game = [] } = {}) {
   const out = path.resolve(folder);
   if (!keep) rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
@@ -64,13 +65,13 @@ export async function takeViews(file, folder, { editor: inEditor = false, only =
   writeFileSync(list, onlyText(readFileSync(file, 'utf8'), only));
   await lock('views.mjs');
   try {
-    return await takeLocked(list, out, { inEditor, timeoutMinutes, before });
+    return await takeLocked(list, out, { inEditor, timeoutMinutes, before, game });
   } finally {
     unlock();
   }
 }
 
-async function takeLocked(list, out, { inEditor, timeoutMinutes, before }) {
+async function takeLocked(list, out, { inEditor, timeoutMinutes, before, game = [] }) {
   const began = Date.now();
   if (inEditor) {
     const editor = await import('./lib/editor.mjs');
@@ -89,7 +90,7 @@ async function takeLocked(list, out, { inEditor, timeoutMinutes, before }) {
   } else {
     if (!existsSync(here.game)) throw new Error('no build: node tools/build.mjs first');
     await waitForEditors();
-    const code = await paceAside(here.saves, () => runGame(['-screen-width', String(width), '-screen-height', String(height), '-screen-fullscreen', '0', '-aboard', '-detail', String(detailMeant), '-views', list, out, '-logFile', path.join(out, 'game.log')], { timeoutSeconds: timeoutMinutes * 60 }));
+    const code = await paceAside(here.saves, () => runGame(['-screen-width', String(width), '-screen-height', String(height), '-screen-fullscreen', '0', '-aboard', '-detail', String(detailMeant), '-views', list, out, '-logFile', path.join(out, 'game.log'), ...game], { timeoutSeconds: timeoutMinutes * 60 }));
     stopGames();
     if (code !== 0) console.log(`the game ended with ${code}`);
   }
@@ -155,8 +156,9 @@ async function main() {
   }
   if (args.length < 2 || args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(args.length < 2 ? 1 : 0); }
   const flag = (n) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : null; };
-  const plain = args.filter((a, i) => !a.startsWith('--') && args[i - 1] !== '--only');
-  const r = await takeViews(path.resolve(plain[0]), plain[1], { editor: args.includes('--editor'), only: flag('--only')?.split(','), keep: args.includes('--keep') });
+  const plain = args.filter((a, i) => !a.startsWith('--') && args[i - 1] !== '--only' && args[i - 1] !== '--game');
+  const game = args.flatMap((a, i) => (args[i - 1] === '--game' ? [a] : []));
+  const r = await takeViews(path.resolve(plain[0]), plain[1], { editor: args.includes('--editor'), only: flag('--only')?.split(','), keep: args.includes('--keep'), game });
   process.stdout.write(r.said);
   const missing = notTaken(r.folder, r.asked);
   console.log(`${r.pictures.length} pictures in ${r.folder}, ${r.seconds.toFixed(0)} s from start to end${missing.length ? `; NOT taken: ${missing.map((m) => `${m.view} (${m.why})`).join(', ')}` : ''}`);

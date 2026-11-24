@@ -39,6 +39,16 @@ public static class Settings
 
     const string Key = "settings.";
 
+    public static bool MadeIslandsKept
+    {
+        get => PlayerPrefs.GetInt(Key + "madeIslands", 0) != 0;
+        set
+        {
+            PlayerPrefs.SetInt(Key + "madeIslands", value ? 1 : 0);
+            PlayerPrefs.Save();
+        }
+    }
+
     public static void Load()
     {
         Sound = Mathf.Clamp01(PlayerPrefs.GetFloat(Key + "sound", SoundDefault));

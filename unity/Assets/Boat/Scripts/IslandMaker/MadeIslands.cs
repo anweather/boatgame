@@ -93,6 +93,8 @@ public sealed class MadeIslands : IIslandSource
 
     readonly Dictionary<int, Laid> worlds = new();
 
+    public static System.Action<int> Making;
+
     public static MadeIslands Use()
     {
         var source = new MadeIslands();
@@ -142,6 +144,7 @@ public sealed class MadeIslands : IIslandSource
     {
         lock (w)
             if (w.made.TryGetValue(p.key, out var known)) return known;
+        Making?.Invoke(p.key);
         var shape = IslandMaker.Fitted(p.recipe, out _);
         var sites = IslandMaker.Settle(shape, w.sites.GrantOf(p));
         var r = shape.recipe;
@@ -169,7 +172,7 @@ public sealed class MadeIslands : IIslandSource
             if (w.made.TryGetValue(p.key, out var raced)) return raced;
             w.made[p.key] = plan;
             w.plans[p.key] = sites;
-            return plan;
         }
+        return plan;
     }
 }

@@ -11628,3 +11628,52 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
 - "Gangway would be fine": B306 is a gangway from the dock.
 - "The rope ladders up to the masts don't appear to connect right now": written at the foot of B264's spec.
 
+
+## I07 The island maker's islands at sea, behind a switch (2026-11-23, the PC's first clone)
+- Did: `-made-islands` on the command line, or the Debug page's Advanced row "Generated islands" (kept, from the next
+  start; `Settings.MadeIslandsKept`), installs the island maker's islands before the scene loads
+  (`IslandMaker/InPlay/MadeIslandsInPlay`, the rule `MadeIslandsSwitch`, tested in the core); a run a tool drives
+  (`-tour`, `-bench`, `-views`) ignores the kept choice. Home, the wreck cay and the forest island stay the plan's own.
+  Arrivals at any island by its centre (`bench.mjs ... -bench-arrive "<name>@<x>,<z>;..."`, 5.2 to 1.4 km off its reach),
+  `views.mjs --game <arg>`, `tools/made-island-views.txt` (six islands from the deck 1.5 km off their reach and from
+  300 m up, the player flown there). Each island made on the main thread is logged (`ISLAND <key> made on the main
+  thread, asked by <what>`). The first commit of the batch gave the island maker's and the goals' files their layers
+  (the pace record had its row already, 597be21b).
+- Proved, switch on (the build, seed 1): the six islands' pictures, `docs/backlog/pictures/I07/made-islands-sheet.jpg`
+  (a city 22 km from home, a jungle island with a gorge, a jungle islet, downs, mangrove, pines). From 300 m up every one
+  is drawn with today's ground, rocks, palms and colours. **From the deck 1.5 km off their reach none of the six is
+  drawn**: the shallows show, the land does not (city, gorge, downs: 2.0 to 3.2 km from their middles, past where a low
+  island is handed to its far shape at 2 km); not found why the far shapes do not show them.
+- The arrivals at 1920x1080 (`unity/Builds/I07/bench/on3.csv`), the slowest frame against the `arrive` guard's 50 ms:
+  home 17,147 ms (the first frame: the islands within 40 km made), the city 9,338, the gorge island 88,296 (and 5,610
+  the frame after), the islet 6,113; between those first frames they run at 99 to 261 fps with hitches of 30 to 65 ms.
+  The earlier run (on.csv) read 16,599 / 8,968 / 103,407 / 7,231.
+- What is slow: every island is made the first time anything asks for it, on the asker's thread. 219 were made on the
+  main thread in this run (`on3.log`), 0.2 to 4 s each (timed in the Editor: an islet 0.27 s, a mangrove island 0.32,
+  the city 1.4, downs 1.8, the gorge island 3.7, the pines island 7.7). Asked by: the far view's list of islands within
+  40 km (`Reach.Wanted`, from `FarShapes.Update`) 174, the clouds over land (`Sky.LandClouds`, 16 km) 31, whirlpools'
+  places 10, the swell's bend 4; in an earlier run the birds' colonies (`Colony.Near`) 37. The cost lines (`Cost.Of`)
+  did not show it: the bench's costs give 1.3 to 2.5 ms a frame of ours in each arrival; the long frames are not under
+  any cost line read in the window.
+- Switch off: nothing changes in play but the Debug page's new Advanced row; checked by the batch's quick scripted run
+  and golden views (below).
+- The errors: none of ours in the build's logs with the switch on (`views-on/game.log`, `bench/on3.log`).
+- What play will teach, for the island maker's session:
+  - Raising hitches by island size: making one costs 0.27 s (islet) to 7.7 s (a large pines island with a gorge) on
+    whatever thread asks; the far view asks for every island within 40 km at once, so arriving anywhere new holds the
+    game 6 to 100 s. The making wants a worker thread and a budget a frame, or the far view wants less than the made
+    island (its recipe's outline) until the island is made.
+  - Islands too big or too many on the horizon: from 300 m up off the gorge island a dozen islands stand round it
+    within a few km (an archipelago); the plan's squares gave one an island 6 km apart.
+  - Low islands: the city (top 12 m), the mangrove island (3 m) and the downs (43 m) are hard to see from the deck
+    even near; the city's ground at its middle is 6 m.
+  - A made island's `half` (the plan's reach, 584 to 1,248 m) differs from the chart's radius `r` (210 to 1,672 m):
+    the city's half is 616 m where the chart says 1,672.
+- Layers: middle (the island maker in play), near (the Debug row, the bench's views), shared (the switch). The checks:
+  the batch's (below).
+- Not proved: whether the user likes the islands as they look (the sheet); the far view of made islands (above).
+- Found on the way: from the deck the made islands vanish past 2 km (above). `views.mjs`, `golden.mjs` and the bench
+  move nothing in the save folder when there is no `pace.json` (none there today); `net.mjs`, `landing.mjs`,
+  `pace.mjs`, `canoe.mjs`, `haul.mjs`, `torch.mjs`, `washup.mjs` and `mould-shelf.mjs` copy the save folder aside,
+  delete it and copy it back (`machine.mjs` `setAside`, `putBack`): not run in this batch.
+- For the user: none.

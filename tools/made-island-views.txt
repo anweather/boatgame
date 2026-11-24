@@ -1,0 +1,14 @@
+# I07: six of the island maker's islands (seed 1; centres from tools/atlas/out/world.json, the reach the larger of the chart's and the plan's half), each from the deck 1.5 km off its reach and from 300 m up 600 m off it, the player flown there (the islands are raised round the player); taken with views.mjs --game -made-islands.
+# name  hour  place  yaw  pitch  fov  weather  with  near
+made-city-deck  15.5  xyz:-9568,3,16320  323  1  60  as=flown  -  -
+made-city-high  15.5  xyz:-10108,300,17040  323  -8  60  as=flown  -  -
+made-gorge-deck  15.5  xyz:31104,3,-1698  323  1  60  as=flown  -  -
+made-gorge-high  15.5  xyz:30564,300,-978  323  -11  60  as=flown  -  -
+made-islet-deck  15.5  xyz:-4340,3,-7697  323  1  60  as=flown  -  -
+made-islet-high  15.5  xyz:-4880,300,-6977  323  -20  60  as=flown  -  -
+made-downs-deck  15.5  xyz:2030,3,9998  323  1  60  as=flown  -  -
+made-downs-high  15.5  xyz:1490,300,10718  323  -9  60  as=flown  -  -
+made-mangrove-deck  15.5  xyz:7056,3,4437  323  1  60  as=flown  -  -
+made-mangrove-high  15.5  xyz:6516,300,5157  323  -17  60  as=flown  -  -
+made-pines-deck  15.5  xyz:23989,3,7864  323  1  60  as=flown  -  -
+made-pines-high  15.5  xyz:23449,300,8584  323  -12  60  as=flown  -  -
