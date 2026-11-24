@@ -12129,3 +12129,60 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
 - No haze was added, and that stands until the user has seen the film: the builder's case is that the far shapes are drawn in the weather's own air already and the two new changes are a few pixels each.
 - A stale entry (process 9792, dead) lies in the graphics lock's queue folder: the next PC builder clears it by the lock's own tool.
 
+
+## I16 A long sail among generated islands holds its memory, and the last hand-over is not seen (2026-11-24, the PC's first clone)
+- The machine: no other clone's `testhost.exe` before or during the timed runs (`tasklist`, each run's `.out`); the
+  second clone's Editor was not open; one `dotnet.exe` of my own (the core build's server, 0.7 GB, idle) stood beside the
+  first set of runs and was gone before the last set. The nightly's Hub process only.
+- Seen wrong first (the tip's code with the bench's new weighing, `unity/Builds/I16/before-past.seen.txt`): the bench now
+  waits at each end of a sail until the island maker has nothing left to make near the eye, then weighs the managed heap
+  after a full collection. Sailing past the gorge island: **118.2 MB at the start, 151.7 MB at the end** (I14's 54 MB was
+  taken before the worker had made the start's islands). What held it, each let go in turn at the end (`-bench-weigh`):
+  the birds' colonies 5.6 MB (128 islands' birds; 5 of them hold a whole island's plan), **the raised islands 88.9 MB (five
+  of them)**, the far shapes 0.0, the island maker 0.0 (its worker still held it; by its own count 34.7 MB of ground tiles,
+  and the core's sail of the maker alone, `MadeIslandsMemoryTests`, 49.4 MB at the start and 30.3 at the end: the maker lets
+  go as it should). A raised island kept managed copies of everything its meshes were made from: the ground's points,
+  normals, colours, looks and triangles, its far mesh's, the ground's layers, the surf's field (two float4 a point) and its
+  rocks' meshes (the largest: 30 MB in five islands).
+- Did: a raised island lets go of those copies once its meshes and textures are made, keeping only its grid's heights and
+  its ground's colours as bytes (made on the worker), which the grass is laid from (`GrassPlan.Near` takes heights and
+  `Color32`; `GrassPlan.GroundNormal` is the ground's own normal, the same sum as before); the surf keeps its field only in
+  its native array and textures; the rocks keep their list. `core/UnityMath/Color32.cs` stands in for Unity's.
+- The stand-in: its peak is now `OutlinePeak`, the highest point of its recipe's own shape on a 32 x 32 grid (about 1 ms on
+  the asker's thread), not the recipe's peak; under 5 m it is a dune; it draws no palm crowns (at 12 km and more they are
+  under a pixel). `MadeIslandsOutlineSeenTests` holds both rules now (seen wherever the made island is, with the coarse
+  island standing for it inside 12 km as in play; no more than a tenth taller than the made island). Height, stand-in
+  against the made island's far shape, before / after: city 75.6 / 57.3 against 58.8; gorge 124.2 / 122.8 against 177.3;
+  islet 15.8 / 14.1 against 17.5; downs 28.1 / 24.4 against 22.3 (1.09); mangrove 6.8 / 2.5 against 4.4 (its made
+  island is its recipe's second try, which only the maker knows); pines 80.0 / 80.0 against 90.4.
+- The hand-over at 2 km from an island's middle (`Reach.LowNear`; I14's "0.9 km off its reach" for the gorge): the far
+  shape took the biome's chart colour, an sRGB value, as if it were linear, so it stood about a third brighter than the
+  raised ground, which takes the same colour in linear light. Now `MadeLooks.Far` takes `.linear` times 0.9. Measured on
+  the build's own pictures 50 m either side (`tools/made-island-handover.txt`, `python tools/handover.py <take>`: the mean
+  colour of the coloured land over the horizon, the far against the near): city 26% apart before, 6% after; gorge 35% / 2%;
+  pines 2% / 1%; downs 2% / 1%; the islet (5 pixels) and the mangrove island (none) too small to measure from there.
+  `docs/backlog/pictures/I16/handover-before-after.jpg` (six islands, before and after, far and near).
+- Proved, after (the final build, `unity/Builds/I16/final1` to `final3`, 1280x720, 120 m/s, switch on): sailing 15 km to
+  the gorge island and 16 km past, the heap after a full collection **74.5 MB at the start and 69.4 MB at the end** in each
+  of three runs (73.3 and 68.2 in `after3-past`, where at the end the birds held 5.6 MB and the raised islands 5.7);
+  the city's sail 19.5 to 11.9 MB. **The slowest frame, three quiet runs: the city 48.5, 48.6, 48.2 ms; the gorge island
+  35.5, 33.4, 34.8 ms** (the city's at 106.7 s each time, a collection or a frame beside it, as in I13 and I14; on the
+  middle build, before the rocks' and colours' let-go, the city's was 49.6, 53.1 and 47.5).
+  The core: `MadeIslandsMemoryTests` (new, long) and `MadeIslandsOutlineSeenTests` pass; `dotnet test core` 651 of 651;
+  the Editor's tests 31 classes all passed (`GrassPlanTests` with heights and byte colours); the tools' tests 188 of 188.
+- The film again, from the deck, sailing past the gorge island (the bench's 120 m/s, played at four times its pictures'
+  rate): `docs/backlog/pictures/I16/sail-past-gorge-after.mp4` (I14's before it: `docs/backlog/pictures/I14/`).
+- Switch off: what moves for the plan's own islands is only what a raised island keeps after it is drawn and the grass's
+  colours held as bytes (a step of 1/255 in the grass's coral and rock shares); the quick scripted run and the golden
+  views: the batch's, below.
+- Layers: middle (the raising's steps, the island maker), far (`FarShapes.Holding`, the far look), near (the grass, the
+  frame meter's weighing), shared (`GrassPlanTests`, the core's `Color32`).
+- Not proved: whether the user sees the hand-over now (the sheet and the film are for the eye); the islet and the mangrove
+  island are too small from 2 km for the measure.
+- Found on the way: (1) the birds' colonies keep the plan an island had when they were first asked for, for ever (up to
+  400 islands): a stand-in's or a coarse island's ground for their roosts, and a whole island's plan held after the maker
+  let it go (5 to 6 MB at the end of the gorge's sail); finding a roost again when the plan changes was an 85 ms hitch
+  once, so it is a task of its own. (2) The far view keeps a whole island's plan for an island the maker let go until it
+  asks for it again (1 at the end of the city's sail). (3) A stand-in's shape is its recipe's first try; the maker may
+  fit a later one (the mangrove island), so its stand-in can be lower than the island.
+- For the user: does the hand-over at 2 km still show to you in `handover-before-after.jpg` or the film?
