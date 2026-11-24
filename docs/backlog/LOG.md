@@ -12014,3 +12014,8 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
 - For the Unity half of B289: each machine sets the same draw against its own reading of the sign, so two machines can settle a borderline tick differently; the host's sign is sent with the moment's start.
 - The user's to say: a blow of 4 m/s knocks a sailor down (the builder's number); a chafed line is only loaded hard in a gale (about 17 m/s), so it would part only in weather that nearly takes the mast.
 
+## More chance and combat in the core (B293, B290, B294), the curator's ruling (2026-11-24)
+- Read, not merged: `task/B293-a-bite-on-the-line` b45e3213 and `task/B290-lightning-on-the-mast` a690cafc (both on B289), `task/B294-held-weapons` d40460bd. Rows stay doing; their Unity halves wait. B299 was rightly not taken: it is network and save work.
+- Seven core branches of chance and combat and the boat-in-water stack now wait on a Unity builder. The no-Unity lane rests until some are merged: more unmerged branches cost more than they give.
+- The user's to say: a pole knocks a sailor down by a blow of 40 J (the hook's tip at 11 m/s, the oar's at 8.3), apart from B296's 4 m/s for rams and falls; whether taking sail in lowers the odds of a strike (D23 wants a crew to have an answer; today only the mast's height and the storm count); birds fish where no fish school is (two separate sums of the seed), for the living things' side.
+
