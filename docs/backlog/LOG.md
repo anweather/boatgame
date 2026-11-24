@@ -12245,3 +12245,8 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
 - Accepted: I16. A long sail's memory holds (the gorge sail 74.5 to 69.4 MB in three runs; five walked islands had kept 89 MB of what their meshes were made from), three quiet runs under 50 ms (the city 48.2 to 48.6, thin), the hand-over's colour step 26% and 35% down to 6% and 2%, the stand-in no taller than the island.
 - F11's first half stays on `task/F11-the-night-sea-no-brighter` and is not merged with two dawn views near black: the second half (the reflection from the sky itself) is built on it first.
 - The birds holding old islands: L10.
+
+## The user on more of the night's questions (2026-11-24)
+- A pole knocks a sailor down by "a full swing": B294's 40 J stands, to judge in play.
+- "No haze for now" over far islands. The biome colours: "Far ones duller only" (I17).
+- The curator: birds fishing where no fish are is a fault, not a choice: L11, later.
