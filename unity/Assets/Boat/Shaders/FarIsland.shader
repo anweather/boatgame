@@ -70,7 +70,7 @@ Shader "Boat/Far Island"
                 Light light = GetMainLight();
                 float sunHere = CloudShadow(input.trueWS.xz);
                 half3 lit = light.color * (saturate(dot(n, light.direction)) * sunHere) + SampleSH(n);
-                return half4(AiredToward(input.color.rgb * lit, input.trueWS), 1.0);
+                return half4(AiredToward(DulledFar(input.color.rgb * lit, input.trueWS, 1.0 - input.color.a), input.trueWS), 1.0);
             }
             ENDHLSL
         }

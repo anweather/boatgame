@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-// The hands on what they hold (B208): Play mode in the open Editor, aboard the raft off the village laid upright, then seated in the village canoe. For each hold in turn (the tiller, both oars, the sheet, the halyard, the anchor's line, the speaking horn; the canoe's two paddles) it takes hold and works it, and over a few seconds measures how far each hand of one's own body (the robot figure, or the plain arms without it) is from its grip, and how far the hand moved with the thing in the boat's own frame. With --times <n> (B220): seated aboard (the raft too), the game run n times as fast (the hurry's own easing off), and each line says how fast each hand went in the boat in real time, which is the plain pace's when the bodies do not race; --as-before shows them racing as before B220 (each frame the boat's shown strokes and lines kept on the live ones and the body's motions at the game's pace), for a film to set beside. With --film <folder>: each hold filmed from one's own eyes, then from a camera standing beside, as mp4s (ffmpeg), taking the graphics lock.
+// The hands on what they hold (B208): Play mode in the open Editor, aboard the raft off the village laid upright, then seated in the village canoe. For each hold in turn (the tiller, both oars, the sheet, the halyard, the anchor's line, the speaking horn; the canoe's two paddles; with --only ship, the ship's wheel, B262) it takes hold and works it, and over a few seconds measures how far each hand of one's own body (the robot figure, or the plain arms without it) is from its grip, and how far the hand moved with the thing in the boat's own frame. With --times <n> (B220): seated aboard (the raft too), the game run n times as fast (the hurry's own easing off), and each line says how fast each hand went in the boat in real time, which is the plain pace's when the bodies do not race; --as-before shows them racing as before B220 (each frame the boat's shown strokes and lines kept on the live ones and the body's motions at the game's pace), for a film to set beside. With --film <folder>: each hold filmed from one's own eyes, then from a camera standing beside, as mp4s (ffmpeg), taking the graphics lock.
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, readdirSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import * as editor from './lib/editor.mjs';
 import { take } from './lib/lock.mjs';
 
-const usage = `node tools/hands.mjs [--film <folder>] [--seconds 4] [--only tiller,oar+oar,...,canoe] [--hold] [--times 4 [--as-before]]
+const usage = `node tools/hands.mjs [--film <folder>] [--seconds 4] [--only tiller,oar+oar,...,canoe,ship] [--hold] [--times 4 [--as-before]]
     a line for each hold, then "hands: as meant" (every hand, measured at the wrist, within 0.08 m of its grip: a hand's length) or "hands: NOT as meant"`;
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }
@@ -137,6 +137,15 @@ return "aboard " + b.name + ", " + (s.Robot != null ? "the robot figure" : "the 
       console.log(r.line + ` (seated: ${await ev('return s.Pose.ToString();')})`);
       ok &&= r.ok;
     }
+  }
+  if (only?.includes('ship')) {
+    await ev('s.TestLetGo(); s.TestMove(UnityEngine.Vector2.zero); OwnRafts.Instance.ShipForMe(); return 1;');
+    await wait(3000);
+    console.log(await ev('var ship = s.boat; if (ship == null || !ship.design.wheel) return "not aboard the ship"; s.Board(ship, ship.transform.TransformPoint(ShipPlan.Helm)); return "aboard " + ship.name + " at her wheel";'));
+    await wait(2000);
+    const r = await hold('ship', ['Tiller']);
+    console.log(r.line + ` (the rudder at ${await ev('return b.Rudder.angle.ToString("0.0", inv) + " degrees, the wheel turned " + b.WheelTurn.ToString("0", inv);')})`);
+    ok &&= r.ok;
   }
   if (!args.includes('--hold')) await ev('s.TestLetGo(); s.TestMove(UnityEngine.Vector2.zero); return 1;');
   if (times !== 1) await ev('var hurry = UnityEngine.Object.FindAnyObjectByType<Hurrying>(UnityEngine.FindObjectsInactive.Include); if (hurry != null) hurry.enabled = true; GameClock.SetMultiplier(1f); return 1;');

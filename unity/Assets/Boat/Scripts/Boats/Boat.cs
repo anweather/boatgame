@@ -879,11 +879,18 @@ public class Boat : MonoBehaviour
         bilgeVisual.localScale = new Vector3(width * level * 0.9f, length * 0.9f, 1f);
     }
 
+    public float WheelTurn => Rudder != null ? ShipPlan.WheelTurn(Rudder.angle, Rudder.Most) : 0f;
+
     public (Vector3 a, Vector3 b, float worked) GripLine(Handle h, bool atRest = false)
     {
         var at = h.transform.position;
         switch (h.grip)
         {
+            case Grip.Tiller when design.wheel:
+            {
+                var spoke = transform.TransformPoint(ShipPlan.WheelGrip(WheelTurn));
+                return (spoke, spoke, 0f);
+            }
             case Grip.Tiller:
                 return (tillerVisual != null ? tillerVisual.TransformPoint(new Vector3(0f, 0f, 0.4f * HandleSize)) : at, at, 0f);
             case Grip.Oar:
@@ -1336,8 +1343,12 @@ public class Boat : MonoBehaviour
         pivot.SetParent(look, false);
         pivot.localPosition = new Vector3(0f, design.sheer + 0.05f, -half + 0.05f);
         tillerVisual = pivot;
-        Part(pivot, "Bar", trimMaterial, new Vector3(0f, 0f, 0.45f * size), new Vector3(0.05f, 0.05f, 0.9f * size));
-        AddHandle(pivot, Grip.Tiller, 0, new Vector3(0f, 0f, 0.85f * size)).motor = design.motorPush > 0f;
+        if (design.wheel) AddHandle(look, Grip.Tiller, 0, ShipPlan.WheelGrip(0f));
+        else
+        {
+            Part(pivot, "Bar", trimMaterial, new Vector3(0f, 0f, 0.45f * size), new Vector3(0.05f, 0.05f, 0.9f * size));
+            AddHandle(pivot, Grip.Tiller, 0, new Vector3(0f, 0f, 0.85f * size)).motor = design.motorPush > 0f;
+        }
         RudderBlade = RudderEdge = null;
         if (design.rudderArea > 0f && design.motorPush <= 0f) BuildRudder(pivot);
         if (design.motorPush > 0f)
@@ -1441,7 +1452,7 @@ public class Boat : MonoBehaviour
 
         if (design.sailArea > 0f)
         {
-            var peg = AddHandle(look, Grip.Peg, 0, new Vector3(-Mathf.Min(0.55f, beamHalf * 0.6f), design.sheer + 0.12f, -half + 0.5f * size));
+            var peg = AddHandle(look, Grip.Peg, 0, design.wheel ? ShipPlan.Peg : new Vector3(-Mathf.Min(0.55f, beamHalf * 0.6f), design.sheer + 0.12f, -half + 0.5f * size));
             Round(peg.transform, "Peg", trimMaterial, new Vector3(0f, -0.06f, 0f), 0.05f, 0.24f, Quaternion.identity);
             pegLashing = Round(peg.transform, "Peg lashing", RopeLook, new Vector3(0.28f, 0.02f, 0f), 0.025f, 0.56f, Quaternion.Euler(0f, 0f, 90f));
             pegLashing.gameObject.SetActive(Pegged);
