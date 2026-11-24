@@ -249,7 +249,7 @@ public static class ShipParts
         var up = Vector3.Cross(forward, outward).normalized;
         if (Vector3.Dot(up, across) < 0f) up = -up;
         var at = (m0 + m1) * 0.5f + outward * (proud - thick * 0.5f);
-        Add(kind, KitLook.Sealed, Shape.Box, at, new Vector3(thick, across.magnitude + 0.01f, (m1 - m0).magnitude + 0.02f), Quaternion.LookRotation(forward, up), owner);
+        Add(kind, KitLook.Tarred, Shape.Box, at, new Vector3(thick, across.magnitude + 0.01f, (m1 - m0).magnitude + 0.02f), Quaternion.LookRotation(forward, up), owner);
     }
 
     static void Hull()
@@ -326,10 +326,10 @@ public static class ShipParts
             float at = -half;
             foreach (var (from, to) in cuts)
             {
-                if (from > at) Add(Kind.Transom, KitLook.Sealed, Shape.Box, new Vector3((at + from) * 0.5f, mid, z), new Vector3(from - at, y1 - y + 0.01f, StrakeThick), Quaternion.identity, owner);
+                if (from > at) Add(Kind.Transom, KitLook.Tarred, Shape.Box, new Vector3((at + from) * 0.5f, mid, z), new Vector3(from - at, y1 - y + 0.01f, StrakeThick), Quaternion.identity, owner);
                 at = Mathf.Max(at, to);
             }
-            if (half > at) Add(Kind.Transom, KitLook.Sealed, Shape.Box, new Vector3((at + half) * 0.5f, mid, z), new Vector3(half - at, y1 - y + 0.01f, StrakeThick), Quaternion.identity, owner);
+            if (half > at) Add(Kind.Transom, KitLook.Tarred, Shape.Box, new Vector3((at + half) * 0.5f, mid, z), new Vector3(half - at, y1 - y + 0.01f, StrakeThick), Quaternion.identity, owner);
         }
         Between(Kind.Sternpost, KitLook.Sealed, Shape.Box, new Vector3(0f, bottom, ShipPlan.Stern - 0.1f), new Vector3(0f, top + 0.2f, ShipPlan.Stern - 0.1f), StemThick, 0.12f, owner, Vector3.forward);
         foreach (var w in ShipPlan.SternWindows)
@@ -418,7 +418,7 @@ public static class ShipParts
                 {
                     float s = joints[k] + (k > 0 ? BoardGap * 0.5f : 0f), e = joints[k + 1] - (k + 2 < joints.Count ? BoardGap * 0.5f : 0f);
                     if (e - s < 0.02f) continue;
-                    Add(Kind.Board, KitLook.FreshPlank, Shape.Box, new Vector3((x0 + x1) * 0.5f, f.y - BoardThick * 0.5f, (s + e) * 0.5f), new Vector3(BoardPitch - BoardGap, BoardThick, e - s), Quaternion.identity, owner);
+                    Add(Kind.Board, KitLook.WornPlank, Shape.Box, new Vector3((x0 + x1) * 0.5f, f.y - BoardThick * 0.5f, (s + e) * 0.5f), new Vector3(BoardPitch - BoardGap, BoardThick, e - s), Quaternion.identity, owner);
                 }
             }
         }

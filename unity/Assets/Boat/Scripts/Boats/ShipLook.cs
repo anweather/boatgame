@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// The ship drawn from the building kit (B261): her parts (ShipParts, ShipMesh) made into a mesh a kit look, each drawn in that look's material from the scene's kit, in place of the plain hull and deck the boat draws for itself (whose shape, the sea's mask inside her and the sails' cloth stay). The furled sails along each yard show while that mast's sail is down.
+// The ship drawn from the building kit (B261): her parts (ShipParts, ShipMesh) made into a mesh a kit look, each drawn in that look's material from the scene's kit, in place of the plain hull and deck the boat draws for itself (whose shape, the sea's mask inside her and the sails' cloth stay). The furled sails along each yard show while that mast's sail is down. It hands the sea her hull's shape (B301: a table of her half-width by length and height, ShipMesh.HullHalves, and where she lies), so the sea is not drawn inside her.
 [RequireComponent(typeof(Boat))]
 public class ShipLook : MonoBehaviour
 {
@@ -11,6 +11,8 @@ public class ShipLook : MonoBehaviour
 
     readonly List<(int mast, Renderer drawn)> furled = new List<(int, Renderer)>();
     Boat boat;
+    Texture2D hullHalves;
+    float hullMost;
     public int Triangles { get; private set; }
     public int Pieces { get; private set; }
 
@@ -18,7 +20,20 @@ public class ShipLook : MonoBehaviour
     {
         boat = GetComponent<Boat>();
         Draw();
+        MakeHullHalves();
     }
+
+    void MakeHullHalves()
+    {
+        var d = boat.design;
+        var halves = ShipMesh.HullHalves(d, out hullMost);
+        hullHalves = new Texture2D(ShipMesh.HullAlong, ShipMesh.HullUp, TextureFormat.RFloat, false, true) { name = "Ship hull halves", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Point };
+        hullHalves.SetPixelData(halves, 0);
+        hullHalves.Apply(false, true);
+        SeaKeptOut.Shape(hullHalves, hullMost);
+    }
+
+    void OnDisable() => SeaKeptOut.Off();
 
     public void Draw()
     {
@@ -40,10 +55,10 @@ public class ShipLook : MonoBehaviour
         }
         Triangles = 0;
         Pieces = 0;
-        foreach (var (look, piece) in ShipMesh.Build(fixedParts)) Make(root, look.ToString(), look, piece);
+        foreach (var (key, piece) in ShipMesh.Build(fixedParts)) Make(root, key.look + (key.wet ? " wet" : ""), key.look, key.wet, piece);
         furled.Clear();
         foreach (var (m, list) in sails)
-            foreach (var (look, piece) in ShipMesh.Build(list)) furled.Add((m, Make(root, $"Furled sail {m}", look, piece)));
+            foreach (var (key, piece) in ShipMesh.Build(list)) furled.Add((m, Make(root, $"Furled sail {m}", key.look, key.wet, piece)));
         HidePlainHull();
     }
 
@@ -53,7 +68,7 @@ public class ShipLook : MonoBehaviour
         return 0;
     }
 
-    Renderer Make(Transform root, string name, KitLook look, ShipMesh.Piece piece)
+    Renderer Make(Transform root, string name, KitLook look, bool wet, ShipMesh.Piece piece)
     {
         var go = new GameObject(name);
         go.transform.SetParent(root, false);
@@ -65,7 +80,7 @@ public class ShipLook : MonoBehaviour
         mesh.RecalculateBounds();
         go.AddComponent<MeshFilter>().sharedMesh = mesh;
         var r = go.AddComponent<MeshRenderer>();
-        r.sharedMaterial = BuildingKit.Of(look);
+        r.sharedMaterial = BuildingKit.Of(look, KitTheme.Home, wet);
         Triangles += piece.Triangles;
         Pieces++;
         return r;
@@ -86,6 +101,9 @@ public class ShipLook : MonoBehaviour
     {
         using var cost = Cost.Of("ShipLook.LateUpdate");
         if (boat == null) return;
+        var d = boat.design;
+        if (boat.Stowed) SeaKeptOut.Off();
+        else SeaKeptOut.Lies(transform.worldToLocalMatrix, d.length, ShipMesh.HullBottom(d), ShipMesh.HullTop(d));
         foreach (var (m, drawn) in furled)
             if (drawn != null && m < boat.MastCount) drawn.enabled = boat.SailOf(m).set < FurledBelow;
     }

@@ -15,7 +15,7 @@ public sealed class ViewSpec
     public int? detail;
     public float loose = 1f;
     public string layer = "all";
-    public bool flown, swimmer, apart, high;
+    public bool flown, swimmer, apart, high, noSea;
 
     public const float RockPeriod = 6f;
     public const int RockMoments = 3;
@@ -134,6 +134,7 @@ public static class ViewList
                     v.swimmer = value == "swimmer";
                     break;
                 case "apart": v.apart = value != "0"; break;
+                case "nosea": v.noSea = value != "0"; break;
                 case "high": v.high = value != "0"; break;
                 default:
                     if (typeof(WeatherCells.Local).GetField(key) == null) throw new System.FormatException($"{v.name}: no such weather: {key}");

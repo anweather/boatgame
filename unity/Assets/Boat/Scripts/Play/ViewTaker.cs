@@ -172,11 +172,23 @@ public class ViewTaker : MonoBehaviour
             if (!v.swimmer) Put(v, w, yaw, m);
             if (thing != null && (v.with == "figure" || v.with == "beside")) Near(v, w);
             bool apart = v.apart && thing != null;
-            if (apart) GameClock.Hold(true);
-            if (apart) CloudFeature.Still = true;
+            if (apart || v.noSea) GameClock.Hold(true);
+            if (apart || v.noSea) CloudFeature.Still = true;
             yield return null;
             yield return Shot(v, name);
             Record(v, name, apart);
+            if (v.noSea && Sea.Instance != null)
+            {
+                Seen(Sea.Instance.gameObject, false);
+                yield return null;
+                yield return Shot(v, name + "-nosea");
+                Seen(Sea.Instance.gameObject, true);
+                if (!apart)
+                {
+                    CloudFeature.Still = false;
+                    GameClock.Hold(false);
+                }
+            }
             if (apart)
             {
                 Seen(thing, false);
@@ -352,6 +364,11 @@ public class ViewTaker : MonoBehaviour
                     var berth = OwnRafts.Instance;
                     var ship = berth == null ? null : berth.ship != null && !berth.ship.Stowed ? berth.ship : berth.LayShip();
                     if (ship == null) { why = "no ship"; return false; }
+                    if (n.Length > 3)
+                    {
+                        ship.RestHeel = N(n, 3);
+                        ship.Settle();
+                    }
                     w.ship = ship;
                     w.onShip = new Vector3(N(n, 0), N(n, 1), N(n, 2));
                     w.shipHeading = ship.transform.eulerAngles.y;

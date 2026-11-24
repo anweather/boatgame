@@ -1,0 +1,259 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// One island's ground from its recipe, as plain arithmetic (D26): how high the ground is at a point and what ground it is, round the island's middle. The shore is a bent ring (two lobes for twins, a bitten ring for a crescent), the landform raises the inside, each beach bends the shore down to a gentle sand slope with shallow water off it, the cliffs stand the rest of the shore up, and a reef rings it with a gap off the first beach. Any thread, no scene.
+public sealed class IslandShape
+{
+    public const float BeachRise = 0.055f, BeachTop = 0.35f, LandFloor = 0.25f, GapWidth = 28f, LakeBelow = 0.6f, BeachDeep = 34f, CliffDeep = 60f, ShoreShelf = 70f, OpenSlope = 0.15f;
+
+    public readonly IslandRecipe recipe;
+    public readonly float[] beachBearings;
+    readonly Vector2 noiseAt;
+    readonly Vector2 ridgeWay, bayAt;
+    readonly float bayRadius;
+    readonly List<Vector3> spires = new();
+
+    public IslandShape(IslandRecipe recipe)
+    {
+        this.recipe = recipe;
+        noiseAt = new Vector2(P(100) * 5000f, P(101) * 5000f);
+        float ridge = P(102) * Mathf.PI;
+        ridgeWay = new Vector2(Mathf.Cos(ridge), Mathf.Sin(ridge));
+        float bay = P(103) * Mathf.PI * 2f;
+        bayRadius = recipe.radius * 0.62f;
+        bayAt = new Vector2(Mathf.Cos(bay), Mathf.Sin(bay)) * recipe.radius * 0.66f;
+        beachBearings = new float[recipe.beaches];
+        for (int k = 0; k < recipe.beaches; k++)
+            beachBearings[k] = Mathf.Repeat(recipe.beachBearing + k * 360f / recipe.beaches + (k == 0 ? 0f : (P(110 + k) - 0.5f) * 40f), 360f);
+        if (recipe.form == Landform.Spires)
+        {
+            int n = 4 + (int)(P(120) * 6f);
+            for (int k = 0; k < n; k++)
+            {
+                float a = P(121 + k * 3) * Mathf.PI * 2f, d = Mathf.Sqrt(P(122 + k * 3)) * 0.7f;
+                spires.Add(new Vector3(Mathf.Cos(a) * d, Mathf.Sin(a) * d, Mathf.Lerp(0.45f, 1f, P(123 + k * 3))));
+            }
+        }
+    }
+
+    float P(int k) => Seeded.Plan(recipe.seed, k);
+
+    public bool FieldAt(Vector2 p, out int crop, out bool hedge)
+    {
+        crop = 0;
+        hedge = false;
+        foreach (var f in fields)
+            if (f.Plot(p, out crop, out hedge)) return true;
+        return false;
+    }
+
+    public static float Edge(float from, float to, float x)
+    {
+        float t = Mathf.InverseLerp(from, to, x);
+        return t * t * (3f - 2f * t);
+    }
+
+    public static float Bearing(Vector2 p) => Mathf.Repeat(Mathf.Atan2(p.x, p.y) * Mathf.Rad2Deg, 360f);
+
+    public static Vector2 Compass(float bearing) => new Vector2(Mathf.Sin(bearing * Mathf.Deg2Rad), Mathf.Cos(bearing * Mathf.Deg2Rad));
+
+    public float Noise(Vector2 p)
+    {
+        p += noiseAt;
+        int ix = Mathf.FloorToInt(p.x), iy = Mathf.FloorToInt(p.y);
+        float tx = p.x - ix, ty = p.y - iy;
+        tx = tx * tx * (3f - 2f * tx);
+        ty = ty * ty * (3f - 2f * ty);
+        float V(int a, int b) => Seeded.Grain(recipe.seed, a, b) * 2f - 1f;
+        return Mathf.LerpUnclamped(Mathf.LerpUnclamped(V(ix, iy), V(ix + 1, iy), tx), Mathf.LerpUnclamped(V(ix, iy + 1), V(ix + 1, iy + 1), tx), ty);
+    }
+
+    float Fbm(Vector2 p) => Noise(p) * 0.6f + Noise(p * 2.03f + new Vector2(17f, 5f)) * 0.3f + Noise(p * 4.1f + new Vector2(3f, 41f)) * 0.1f;
+
+    Vector2 Local(Vector2 p)
+    {
+        float c = Mathf.Cos(-recipe.turn), s = Mathf.Sin(-recipe.turn);
+        var q = new Vector2(p.x * c - p.y * s, p.x * s + p.y * c);
+        return recipe.form == Landform.Twins ? q : new Vector2(q.x / recipe.stretch, q.y);
+    }
+
+    float Ring(Vector2 q, float radius, float salt)
+    {
+        float r = q.magnitude;
+        var d = r > 1e-3f ? q / r : Vector2.up;
+        float bend = Fbm(d * 1.4f + new Vector2(salt, 0f)) + 0.35f * Noise(d * 4.5f + new Vector2(0f, salt));
+        return radius * (1f + recipe.rough * bend * Edge(0f, radius * 0.7f, r)) - r;
+    }
+
+    public float Inland(Vector2 p, out float size)
+    {
+        var q = Local(p);
+        float R = recipe.radius;
+        size = R;
+        switch (recipe.form)
+        {
+            case Landform.Twins:
+                float off = R * recipe.stretch * 0.42f;
+                float a = Ring(q - new Vector2(-off, 0f), R * 0.62f, 3f), b = Ring(q - new Vector2(off, 0f), R * 0.5f, 9f);
+                size = R * 0.56f;
+                return Mathf.Max(a, b);
+            case Landform.Crescent:
+                size = R * 0.38f;
+                return Mathf.Min(Ring(q, R, 0f), (q - bayAt).magnitude - bayRadius);
+            default:
+                return Ring(q, R, 0f);
+        }
+    }
+
+    public float BeachAt(Vector2 p)
+    {
+        float bearing = Bearing(p), most = 0f;
+        foreach (var at in beachBearings)
+        {
+            float off = Mathf.Abs(Mathf.DeltaAngle(bearing, at)) / (recipe.beachArc * 0.5f);
+            most = Mathf.Max(most, 1f - Edge(0.35f, 1f, off));
+        }
+        return most;
+    }
+
+    public float CliffAt(Vector2 p, float beach)
+    {
+        if (recipe.cliffs <= 0f) return 0f;
+        var d = Compass(Bearing(p));
+        float v = (Fbm(d * 2.2f + new Vector2(61f, 13f)) + 1f) * 0.5f;
+        return Edge(-0.12f, 0.12f, recipe.cliffs - v) * (1f - beach);
+    }
+
+    float Raised(Vector2 p, float inland, float size)
+    {
+        float u = Mathf.Clamp01(inland / size), peak = recipe.peak;
+        var q = Local(p);
+        float h;
+        switch (recipe.form)
+        {
+            case Landform.Ridge:
+                float across = Mathf.Abs(Vector2.Dot(q, new Vector2(-ridgeWay.y, ridgeWay.x))) / recipe.radius;
+                h = peak * Mathf.Pow(u, 0.8f) * Mathf.Exp(-across * across * 3f);
+                break;
+            case Landform.Caldera:
+                float rim = (u - 0.45f) / 0.2f;
+                h = peak * Mathf.Exp(-rim * rim);
+                if (u > 0.6f) h -= (u - 0.6f) * peak * 1.6f;
+                break;
+            case Landform.Mesa:
+                h = peak * (0.45f * Edge(0.12f, 0.2f, u) + 0.55f * Edge(0.42f, 0.5f, u + 0.08f * Noise(q / 60f)));
+                break;
+            case Landform.Spires:
+                h = peak * 0.12f * Edge(0f, 1f, u);
+                foreach (var s in spires)
+                {
+                    float d = (q / recipe.radius - new Vector2(s.x, s.y)).magnitude / 0.07f;
+                    h = Mathf.Max(h, peak * s.z * Mathf.Exp(-d * d) * Edge(0f, 0.15f, u));
+                }
+                break;
+            case Landform.Shelf:
+                h = peak * Edge(0f, 0.35f, u);
+                break;
+            case Landform.Rolling:
+                float swell = 0.5f + 0.5f * Fbm(q / (recipe.radius * 0.28f) + new Vector2(41f, 7f));
+                float knolls = 0.5f + 0.5f * Noise(q / (recipe.radius * 0.12f) + new Vector2(3f, 88f));
+                h = peak * Edge(0f, 0.22f, u) * (0.25f + 0.55f * swell * swell + 0.2f * knolls);
+                break;
+            case Landform.Twins:
+                h = peak * Edge(0f, 1f, u) * (q.x < 0f ? 1f : 0.7f);
+                break;
+            default:
+                h = peak * Edge(0f, 1f, u);
+                break;
+        }
+        return h + peak * 0.1f * Fbm(q / 40f) * u;
+    }
+
+    public float ReefAt(Vector2 p, float inland)
+    {
+        if (recipe.reef == ReefKind.None) return 0f;
+        float beyond = -inland - recipe.reefOut;
+        float ring = Mathf.Clamp01(1f - Mathf.Abs(beyond - recipe.reefWidth * 0.5f) / (recipe.reefWidth * 0.5f));
+        if (ring <= 0f) return 0f;
+        float across = Mathf.Abs(Mathf.DeltaAngle(Bearing(p), beachBearings[0])) * Mathf.Deg2Rad * p.magnitude;
+        return ring * Edge(GapWidth * 0.5f, GapWidth * 0.5f + 8f, across);
+    }
+
+    public bool InsideReef(float inland) => recipe.reef != ReefKind.None && -inland < recipe.reefOut;
+
+    public float Height(Vector2 p) => Height(p, out _, out _);
+
+    public readonly List<Earthwork> works = new();
+    public readonly List<Way> ways = new();
+    public readonly List<FieldPatch> fields = new();
+    public readonly List<RiverWork> rivers = new();
+    public GorgePlan gorge;
+
+    public float Height(Vector2 p, out float inland, out bool lake)
+    {
+        float h = Natural(p, out inland, out lake);
+        if (works.Count == 0 && ways.Count == 0 && rivers.Count == 0) return h;
+        foreach (var w in works) h = w.Apply(p, h);
+        foreach (var r in rivers) h = r.Apply(p, h);
+        foreach (var w in ways) h = w.Apply(p, h);
+        if (h >= LandFloor) lake = false;
+        return h;
+    }
+
+    public float Natural(Vector2 p) => Natural(p, out _, out _);
+
+    public float Natural(Vector2 p, out float inland, out bool lake)
+    {
+        inland = Inland(p, out float size);
+        lake = false;
+        float beach = BeachAt(p), cliff = CliffAt(p, beach);
+        if (inland > 0f)
+        {
+            float raised = Raised(p, inland, size);
+            float beachH = BeachTop + BeachRise * inland + Mathf.Max(0f, inland - BeachDeep) * 0.5f;
+            float h = Mathf.Lerp(raised, Mathf.Min(raised, beachH), beach * (1f - Edge(BeachDeep, BeachDeep * 2.5f, inland)));
+            float cliffH = Mathf.Clamp(recipe.peak * 0.45f, 4f, 40f) * Edge(0f, 5f, inland);
+            h = Mathf.Lerp(h, Mathf.Max(h, cliffH), cliff * (1f - Edge(Mathf.Min(CliffDeep, size * 0.35f) * 0.5f, Mathf.Min(CliffDeep, size * 0.35f), inland)));
+            if (h < LandFloor)
+            {
+                lake = inland > 30f && h < LandFloor - LakeBelow;
+                h = lake ? h : LandFloor;
+            }
+            return h;
+        }
+        float dd = -inland;
+        float slope = Mathf.Lerp(Mathf.Lerp(0.12f, 0.045f, beach), 1.2f, cliff);
+        slope *= 0.75f + 0.5f * (Noise(p / 90f) * 0.5f + 0.5f);
+        float floor = -Mathf.Min(recipe.deep, 0.2f + slope * Mathf.Min(dd, ShoreShelf) + OpenSlope * Mathf.Max(0f, dd - ShoreShelf));
+        if (InsideReef(inland)) floor = Mathf.Max(floor, -recipe.lagoon);
+        float reef = ReefAt(p, inland);
+        if (reef > 0f) floor = Mathf.Lerp(floor, -recipe.reefTop, reef);
+        return floor;
+    }
+
+    public IslandGround GroundAt(Vector2 p, float step = 2f)
+    {
+        float h = Height(p, out float inland, out bool lake);
+        if (h < 0f && inland <= 0f)
+        {
+            if (ReefAt(p, inland) > 0.5f) return IslandGround.Reef;
+            return h > -4f ? IslandGround.Shallows : IslandGround.Deep;
+        }
+        if (lake) return IslandGround.Lake;
+        float gx = Height(p + new Vector2(step, 0f)) - Height(p - new Vector2(step, 0f));
+        float gz = Height(p + new Vector2(0f, step)) - Height(p - new Vector2(0f, step));
+        float slope = Mathf.Sqrt(gx * gx + gz * gz) / (2f * step);
+        if (slope > 0.9f) return IslandGround.Cliff;
+        foreach (var r in rivers)
+            if (r.InWater(p, h)) return IslandGround.River;
+        foreach (var w in ways)
+            if (w.kind != WayKind.Bridge && w.On(p)) return IslandGround.Road;
+        float beach = BeachAt(p);
+        if ((beach > 0.3f && h < 2.6f) || h < 0.9f) return IslandGround.Beach;
+        if (slope < FieldPatch.SteepestField)
+            foreach (var patch in fields)
+                if (patch.Holds(p)) return IslandGround.Field;
+        float f = h / Mathf.Max(recipe.peak, 1f);
+        return f < 0.35f ? IslandGround.Low : f < 0.7f ? IslandGround.Mid : IslandGround.High;
+    }
+}

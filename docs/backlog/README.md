@@ -160,6 +160,29 @@ that faults were closed without having been seen. From now:
    task that moved them: the builder says what moved and why.
 9. **A release:** build, then the guards, the golden views and the horizon set on that build, then the tag.
 
+## Themes, epics, features, and GitHub's issues (the user, 2026-11-23)
+
+`tasks.json` stays the source: builders read and change it, with no network. Over it:
+
+- **`docs/backlog/tree.json`** groups every open task: theme, epic, feature, task. A new task is put in a feature when its row
+  is written; `node tools/issues.mjs check` fails on an open task with no place. `node tools/issues.mjs tree` prints it.
+- **GitHub's issues are a mirror**, made by `node tools/issues.mjs sync` (the curator runs it after changing the backlog and
+  after a batch merges; a builder never needs to). A theme, an epic, a feature and a task are each an issue, each under its
+  parent as a sub-issue. A task's issue carries its spec and closes when its row is done. `docs/backlog/issues.json` keeps
+  which issue is which. Change a task in `tasks.json`, not on GitHub: the next sync writes over the title and body. Comments
+  and any label of your own are kept.
+- **Labels:** `type:` theme, epic, feature, task · `theme:` · `status:` as the row's · `size:` · `machine:` the lane ·
+  `asked-by-the-user` · `waits-on-the-user` (a decision or a judgment that is the user's) · the milestones M1 to M4 are
+  GitHub's milestones.
+- **The board** is the GitHub Project "Boat Game" (https://github.com/users/anweather/projects/4): every task and idea a card,
+  in columns by status (Ideas, Later, Waiting on the user, Blocked, Ready, In progress, Done), with its theme and epic as
+  fields. `node tools/issues.mjs board` after a sync puts new cards on it and moves the ones whose status changed.
+- **Ideas come in as issues** labelled `idea` and `needs-grooming`: from GitHub (the Idea form, or any new issue given the
+  `idea` label) or `node tools/issues.mjs idea "<a line>"`. `node tools/issues.mjs ideas` lists what waits. Grooming is
+  the curator's: an idea becomes one or more rows in `tasks.json` with a place in the tree (then
+  `node tools/issues.mjs groomed <issue> <task ids>` closes it with links), or it is closed with the reason, or it stays
+  an idea. An idea is never built from.
+
 ## Before you start
 
 - **The Unity Editor must be open on `unity/`** (6000.3.27f1). Everything is

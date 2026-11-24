@@ -82,6 +82,8 @@ public class Boat : MonoBehaviour
     int restShown;
     bool wakeAsked;
 
+    public float RestHeel { get; set; }
+
     public void Settle()
     {
         if (Stowed || remote || LashedTo != null || Body == null) return;
@@ -118,7 +120,7 @@ public class Boat : MonoBehaviour
         var at = restAt;
         at.y = sea.HeightAt(at) + restAfloat;
         Body.MovePosition(at);
-        Body.MoveRotation(Level(sea, at, Quaternion.Euler(0f, restYaw, 0f)));
+        Body.MoveRotation(Level(sea, at, Quaternion.Euler(0f, restYaw, 0f)) * Quaternion.Euler(0f, 0f, RestHeel));
     }
 
     void RestWhenStill()

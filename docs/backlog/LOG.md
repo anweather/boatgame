@@ -11752,3 +11752,116 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
   on the quarter, B284; `ShipSailsTests` her turn hard over 142 m and `ShipOarsTests` rowed into the wind, B287); the
   tools' tests 179 of 180 passed both here and on the tip without these tasks (the one `tour.test.mjs`' B38 stamp; the
   lock's waiting test failed once under load); `node tools/lint.mjs` no errors.
+
+## The world-design session's branch, the curator's ruling (2026-11-23)
+- `origin/claude/boat-game-gameplay-loop-kdgtlr` (b1b477ba: the island maker, goals, ADRs renumbered 0025 to 0036, tasks I07 to I10) checked without Unity: merges onto 8fcc8da8 with no conflict, 472 tasks and the check clean, lint no errors, the module rules hold with 131 known reaches. Not compiled in Unity: the PC's builder merges it as a step of its batch, then builds I07 (the made islands at sea behind a switch) ahead of the ship's frame rate, since the user wants to see the islands in play.
+- For the user to read side by side: the root CLAUDE.md's combat line now joins D24 (the hands and the hull) with D27 (combat reopened: creatures and boats).
+## B301 No sea inside the ship unless she is sinking (2026-11-23, Done but for her own water's line; the PC's first clone)
+- Seen wrong first, from the build (`node tools/ship-dry.mjs`, the tip with the guard): the sea's surface and foam
+  over her lower deck's floor (`pictures/B301/dry-lower-calm-0-before-after.jpg`, the left half): 11 to 22% of a view
+  looking down in the lower deck (calm 21.7%, 1 m 21.9%, fresh 18.5% level; 1.1 to 16.3% heeled 15), 0.002 to 0.03%
+  down the hatch and in the cabin (through the floor's 1 cm gaps). Why the mask that keeps the raft's and canoes'
+  insides dry did not keep hers: it is a lid over the gunwale that marks only what is seen through it from above
+  (B198); her lower deck lies 2.2 m under her gunwale and 0.1 m over her waterline, so an eye in it looks at the sea
+  from under the lid, where nothing marks it, and the sea's surface runs through her inside at her floor.
+- Did: she hands the sea her hull's shape (`ShipMesh.HullHalves`: her half-width by length and height, a 128 by 64
+  table, 3 cm inside her planking) and where she lies each frame, through the sea's own face (`Sea/SeaKeptOut`, its
+  globals the sea's: the module map has the sea used by the boats, not the other way); `Sea.shader` discards its
+  surface, foam and wake inside her (`InsideAHull`), at any heel, from inside or out; nothing when she is stowed. The
+  game's own pictures take a view twice in one held moment, as drawn and with the sea hidden (`nosea=1`), and a
+  ship stand at a heel (`ship:<x>,<y>,<z>,<heel>`, she rests at it: `Boat.RestHeel`). A guard, `dry`.
+- Proved: `ship-dry.mjs` after: none, 0.000 to 0.003% of a view in all 18 (the lower deck, the hatch, the cabin; calm,
+  about a metre, fresh; level and heeled 15); the guard's mark is 0.01% of a view, not 0: what is left is 1 to 32
+  pixels of frame-to-frame shimmer at board edges, a 3x3 block all changing (the first, plain count read 0.15 to 0.4%
+  of shimmer along every edge, before and after alike). `ShipMeshTests.TheSeaIsKeptOutOfHerHullAndOnlyHer`: every
+  point at her waterline inside her kept out and every one a hand's breadth outside kept. Pictures before beside
+  after: `pictures/B301/` (the lower deck calm and fresh heeled, down the hatch, the cabin).
+- **Not met: her own water.** Water she takes in is her bilge's (`Bilge`): 5 m3 lies about 0.05 m deep in her bottom,
+  1.7 m under the lower deck's floor, drawn there as before (`Boat.ShowBilge`), not in the lower deck; to show it in
+  the lower deck her bilge would need the lower deck's floor as its bottom (her hold below it is 190 m3): the
+  curator's or the user's call. Not tried in the build.
+- The raft's and canoes' insides: the golden views (below).
+- Layers: near and far (`Sea.shader`); the checks below.
+
+## B302 The ship's wood is darker and looks like wood (2026-11-23, the PC's first clone)
+- Why the kit did not give her wood: the kit paints its wooden looks as planks side by side (16 strips across the
+  dock's texture, 5 across the boards', 3 across the grain's), and a plank laid by the kit takes one strip along its
+  whole length (`DockDeck.Plank`). B261's `ShipMesh` laid every face's paint by the metre instead, so each 1 m of a
+  strake showed all of a texture's strips across a 0.3 m plank, repeated 28 times along her: no seams where her
+  planks meet, and from 20 m on the thin stripes average to one flat colour (her hull was `Sealed wood`, painted with
+  the grain texture of 3 seamless planks): "a brown slab".
+- Did: her planks are laid as the kit lays a plank (`ShipMesh.Planked`): a wooden look's box takes one strip of the
+  look's painted planks along its length (`KitPalette.Strips`, `PlankLength`: 16 strips and 6 m for the dock's planks
+  and the new tarred planks, 5 and 3 m for the boards, 3 for the grain), the strip chosen by which strake, castle
+  plank, deck board or piece it is (`ShipMesh.KeyOf`, from `Seeded`), the grain running on from one 1 m piece of a
+  strake to the next and the butts staggered strake to strake. The kit gains a look, `Tarred` ("Tarred planks": a dark
+  red-brown, 0.30/0.12/0.06, on `Paint.HullPlanks`, 16 planks with dark seams between them and at their butts, grain,
+  streaks and knots, each plank its own tone); her strakes, wales, castle sides and the flat stern's planks are tarred;
+  her decks the dock's paler worn planks (`Dock planks`); her keel, stem, rails and masts keep their looks. Parts under
+  her waterline (to 0.3 m over it) take the look's wet colour. What moved in the kit: a new look and its texture,
+  and `Strips`/`PlankLength` written down; no existing look changed, so a hut and the dock are as they were (no
+  picture needed; the village behind her in `wood-and-village`).
+- Pictures from the build, before beside after (`docs/backlog/pictures/B302/`): beside her at 50 m, at 5 m (by her
+  rail), her main deck underfoot, her stern, the village behind her.
+- Her triangles: as before (46,116; the same parts, three more meshes for the wet looks).
+- The frame rate from her wheel, before and after, each beside `aboard-fair` in the same run (the machine was shared
+  all afternoon: another agent's `sailing.mjs` runs and the slow set's three rounds, so only the pair in one run
+  means anything): before 146.4 against 143.6, after 51.8 against 52.1 (both under heavy load; the wheel 1.02 and
+  0.99 of the raft's view). Her drawing cost nothing to see; the main thread from her wheel is her simulation
+  (B303).
+- Layers: near (her look, the kit's new look and the scene), the batch's checks below.
+
+## The PC's batch C: B301, B302 (2026-11-23)
+- Stacked on the tip of 15:00 (4cba80cb), each its own commit.
+- B301's layers (near and far, `Sea.shader`): the horizon set and its rules against the slow set's run on the tip
+  (b418436) the same afternoon: every view's verdict the same but `near-mast-sunset` (the haze rule 7.26 against 4, a
+  rocking near-thing view, `loose=3`); `horizon-black` 2, `horizon-flat` 21, `horizon-haze` 9 (8 on the tip),
+  `horizon-near` 0, `horizon-block` 2, as on the tip, the ship stowed in every view; the golden views 22 of 24 against
+  batch A's take (wreck-island and whitecaps moved in their foam, taken at half speed beside the long set); `body`
+  0 m; `hands` could not be read once (NaN, beside the slow set's two-player runs) and read 0 m after B302.
+- B302: compiled, the scene rebuilt (the kit's new look), the Editor's tests passed, `dotnet test core` 573 of 574
+  (`ForestTreeTests.CheapOnTheWorkerThread` 555 ms against 400 under another agent's runs: the timing test named in
+  batch 2 and A), the quick scripted run c42270d57a05 to the bit, `hands` 0 m, the golden views 23 of 24 against
+  B301's take (raft-deck-sail moved: the rocking raft).
+- Found on the way: the slow set after batch A (12:58 to 16:21, the nightly's clone) failed `dock`, `switches`, net
+  plain and plain-three, and its frame rate, with this clone's builds and core runs and another agent's runs beside
+  it; its plain two-player run read "players 14.68 m (player 0 at 6.7 s)", the very failure that blocked R03 the night
+  before, on the tip without R03: the start's flake under load, not R03.
+
+## The world-design session's island maker merged (b1b477ba) (2026-11-23, the PC's first clone)
+- `origin/claude/boat-game-gameplay-loop-kdgtlr` merged on the tip of 17:20 (38e225de) as its own step; its one
+  conflict the backlog's rows (both sides kept: 472 tasks, `backlog.mjs check` no problems).
+- Checked: lint no errors; compiled in Unity without error and the scene rebuilt the same; `dotnet test core` 638
+  of 639 (`ForestTreeTests.CheapOnTheWorkerThread` under another agent's runs, the timing test named all day); the
+  quick scripted run c42270d57a05 to the bit; the golden views 20 of 24 against B302's take of the hour before
+  (raft-deck-sail, the rocking raft; storm-edge, wreck-island and whitecaps in their foam: the views that moved
+  between every loaded take this afternoon); the horizon set's pictures 122 of 134 within the golden limits against
+  B301's take (moved: the storm views' foam at 10:00 to 17:54, the two shallow under-water views, the rocking sail and
+  mast at sunset, as between takes before); every island view (over the home and forest islands, the fair horizons)
+  within them. Nothing installs the made islands yet, and nothing moved that the merge could move.
+- I07 (the made islands behind a switch): not started tonight.
+
+## The PC's batches A and C and the island maker's merge, the curator's ruling (2026-11-23)
+- Accepted: T69, T71 (the night views), B282, B301, B302, B283's merge, the ship's line, the island maker's merge (f8e82142: compiles, the core 638 of 639 with the one the usual timing test, the quick run the same to the bit, no island view moved).
+- B261 is done: its one unmet line, the frame rate from her wheel, is B303's.
+- B301's unmet line (her own water seen in the lower deck) is the user's to decide, since it means making the lower deck's floor the bottom of her hold: B305. How she is reached from the dock, a 70 m swim today: B306.
+- Found on the way, now tasks: a thin dark pole over every dock post (B304); the 16:00 storm's haze burnt to white over the line (F30). `PaceRecord.cs` is in no row of `tools/layers.txt`: the next builder's first commit.
+- Not ruled: "she sails only 2.2 knots across the wind under two sails". Two of her three masts' sails in what wind is not said; B303's builder says the wind and the plan's number for it before anyone calls it a fault.
+- The golden and horizon views were judged against the take before under a loaded machine (golden 20 of 24, horizon 122 of 134, the movers all foam, rocking and underwater views). Accepted for the day; it is another reason no kept picture means much until T57 and T65.
+
+## The user on the ship's second pictures (2026-11-23)
+- B302 accepted: "this looks way better now".
+- "If the ship takes on water, it should ride lower in the water": B305 is a task (the water seen in the lower deck, and her floating lower by its weight).
+- "Gangway would be fine": B306 is a gangway from the dock.
+- "The rope ladders up to the masts don't appear to connect right now": written at the foot of B264's spec.
+
+## The boat in water and weather in the core (B274, B284 to B288), the curator's ruling (2026-11-23)
+- Read, not merged: six stacked branches, top `origin/task/B288-which-boat-lives-in-which-sea` b7240daa; the core 588 of 589 (the timing test), the boats' long tests 96 of 99. They merge in Unity as B309.
+- Accepted as built: buoyancy where the water pushes (the raft no longer turns away running, -16 to +3 degrees); roll damping by the hull's own swirl; one foil for every keel and rudder (the raft's slide across the wind 31 to 21.5 degrees, the village canoe's 4.7 to 2.7); crests coming aboard where the foam breaks; the sea anchor; the table of which boat lives in which sea, held cell by cell.
+- Three kept answers fail and are not moved by me. The raft's quarter run (1.19 against Unity's 1.01 within 15%): Unity's measure decides, in B309. The ship's turning circle (142 m against 140) and one player rowing her into a fresh wind (-0.7 knots against 0.5): both come from the wind on her hull, which is the user's to keep or not (B307).
+- Not accepted as a method: the wind on the hull counted only as far as the sails are down. A hull has its windage whatever the sails do; if it is kept it is counted always and the sails are tuned to the plan again.
+- Unmet and said so: the ship's roll period 5.1 s against the study's 6; the ship beam-on in a great storm lives three minutes (rolled 64 degrees, 12% water); the canoe slides less than the ship across the wind. The foam breaks a fresh sea more often than a strong one: B308.
+
+## The user on the boat in water and weather (2026-11-23)
+- The wind on the hull: yes, always. One rower still makes way into a fresh wind. A ship left beam-on in a great storm is lost over ten minutes or so. Her roll period stays 5.1 s. All four are B307, in the core on top of the stack; B309 merges the lot in Unity after it.
+

@@ -1,0 +1,9 @@
+# The ship's wood (B302): node tools/views.mjs tools/ship-wood-views.txt <folder>. Beside her at 50 m and at 5 m, her
+# main deck underfoot, her stern, and the village behind her (a hut of the same kit). Places ship:<x>,<y>,<z> in her
+# frame; a yaw of ship looks toward her middle.
+# name  hour  place  yaw  pitch  fov  weather  with  near
+wood-50m          10    ship:-50,4,2          ship       -2   50  -   -   -
+wood-5m           10    ship:-8.5,1.2,-3      ship       8    60  -   -   -
+wood-deck         10    ship:1.5,1.0,-2       bow        -55  70  -   -   -
+wood-stern        15    ship:5,2.5,-26        ship       2    55  -   -   -
+wood-and-village  10    ship:-12,6,-26        village    -4   60  -   -   -

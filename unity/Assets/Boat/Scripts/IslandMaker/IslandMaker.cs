@@ -1,0 +1,303 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// The island maker's way in (D26): the island of a square from the world's seed, its recipe rolled and shaped, then checked; one that fails is shaped again from the next seed of the same recipe, and at the last its cliffs and reef are taken away, so every island has a beach to land on. The same square always makes the same island (D2).
+public static class IslandMaker
+{
+    public const int Tries = 6, MostPatches = 7;
+    public const float FarmedLandPerPatch = 120000f, HarbourDepth = 5.5f, RiverWetness = 0.7f, RiverPeak = 45f, BridgeSag = 0.6f;
+    public const string NoGorge = "ruins";
+
+    public static IslandShape For(int worldSeed, int i, int j) => Fitted(IslandRecipe.Roll(worldSeed, i, j), out _);
+
+    public static IslandShape Fitted(IslandRecipe recipe, out int tries)
+    {
+        int first = recipe.seed;
+        for (tries = 1; tries <= Tries; tries++)
+        {
+            var shape = new IslandShape(recipe);
+            if (IslandCheck.Fit(shape)) return shape;
+            var next = IslandRecipe.Of(recipe.biome, first + tries * 7919, recipe.scale);
+            next.warmth = recipe.warmth;
+            next.wetness = recipe.wetness;
+            next.strangeness = recipe.strangeness;
+            recipe = next;
+        }
+        recipe.cliffs = 0f;
+        recipe.reef = ReefKind.None;
+        recipe.beaches = (int)IslandRecipe.MostBeaches;
+        return new IslandShape(recipe);
+    }
+
+    public static IslandSites Settle(IslandShape shape, SiteGrant grant)
+    {
+        var plan = SitePlanner.Plan(shape, grant);
+        Shape(shape, plan);
+        return plan;
+    }
+
+    public static void Shape(IslandShape shape, IslandSites plan)
+    {
+        shape.works.Clear();
+        shape.ways.Clear();
+        shape.fields.Clear();
+        shape.rivers.Clear();
+        shape.gorge = null;
+        int seed = shape.recipe.seed;
+        foreach (var site in plan.sites)
+        {
+            float r = site.type.radius, ground = shape.Natural(site.at);
+            int s = seed + (int)(site.at.x * 3f) + (int)(site.at.y * 5f);
+            switch (site.type.work)
+            {
+                case SiteWork.City:
+                    shape.works.Add(new Earthwork { kind = EarthworkKind.Level, at = site.at, radius = r * 0.85f, rim = r * 0.45f, level = Mathf.Clamp(ground, 2.5f, 12f), terraces = 1, terrace = Mathf.Clamp(shape.recipe.peak * 0.05f, 2.5f, 4.5f), seed = s });
+                    Port(shape, site.at, r);
+                    break;
+                case SiteWork.Crag:
+                    shape.works.Add(new Earthwork { kind = EarthworkKind.Crag, at = site.at, radius = r * 1.1f, level = Mathf.Max(ground + 14f, 22f), seed = s });
+                    break;
+                case SiteWork.Knoll:
+                    shape.works.Add(new Earthwork { kind = EarthworkKind.Crag, at = site.at, radius = r * 1.6f, level = ground + 8f, seed = s });
+                    break;
+                case SiteWork.Platform:
+                    shape.works.Add(new Earthwork { kind = EarthworkKind.Level, at = site.at, radius = r * 0.9f, rim = r * 0.4f, level = Mathf.Max(ground, 1.5f), seed = s });
+                    break;
+                case SiteWork.MarketTown:
+                    shape.works.Add(new Earthwork { kind = EarthworkKind.Level, at = site.at, radius = r * 0.7f, rim = r * 0.5f, level = Mathf.Max(ground, 1.5f), terraces = 1, terrace = 2f, seed = s });
+                    shape.fields.Add(new FieldPatch { at = site.at, radius = r * 2.6f, hole = r * 1.05f, turn = Seeded.Plan(seed, 801) * Mathf.PI, seed = s });
+                    break;
+                case SiteWork.Farm:
+                    shape.fields.Add(new FieldPatch { at = site.at, radius = r * Mathf.Lerp(3f, 5f, Seeded.Plan(s, 802)), turn = Seeded.Plan(s, 803) * Mathf.PI, seed = s, plotLong = Mathf.Lerp(34f, 60f, Seeded.Plan(s, 804)), hole = 14f });
+                    break;
+            }
+        }
+        Rivers(shape, plan);
+        Farmland(shape, plan);
+        Ways(shape, plan);
+        if (shape.ways.Count > 0 && !IslandCheck.Fit(shape)) shape.ways.Clear();
+        int laid = shape.ways.Count;
+        plan.views = Views.Plan(shape, plan, (to, kind) => Keeps(shape, () => Add(shape, Joint(shape, to), to, kind)));
+        if (shape.ways.Count > laid && !IslandCheck.Fit(shape))
+        {
+            shape.ways.RemoveRange(laid, shape.ways.Count - laid);
+            plan.views = Views.Plan(shape, plan, (_, _) => false);
+        }
+        foreach (var site in plan.sites) site.height = shape.Height(site.at);
+    }
+
+    static void Rivers(IslandShape shape, IslandSites plan)
+    {
+        var site = plan.sites.Find(x => x.type.work == SiteWork.Gorge);
+        bool wants = site != null || (shape.recipe.wetness >= RiverWetness && shape.recipe.peak >= RiverPeak);
+        if (!wants) return;
+        var g = Gorge.River(shape, site != null);
+        if (site != null && !g.HasGorge) site.type = SiteTypes.Find(NoGorge);
+        if (g.river.Count == 0) return;
+        var work = new RiverWork(g);
+        shape.rivers.Add(work);
+        if (!IslandCheck.Fit(shape))
+        {
+            shape.rivers.Remove(work);
+            if (site != null) site.type = SiteTypes.Find(NoGorge);
+            return;
+        }
+        if (!g.HasGorge) return;
+        shape.gorge = g;
+        site.at = (g.bridgeA + g.bridgeB) * 0.5f;
+    }
+
+    static void Farmland(IslandShape shape, IslandSites plan)
+    {
+        var recipe = shape.recipe;
+        if (recipe.biome.fields.Length == 0) return;
+        int want = Mathf.Clamp(Mathf.RoundToInt(recipe.EstimatedLand / FarmedLandPerPatch), 1, MostPatches);
+        for (int k = 0, tries = 0; k < want && tries < 60; tries++)
+        {
+            float a = Seeded.Plan(recipe.seed, 830 + tries) * Mathf.PI * 2f, d = Mathf.Sqrt(Seeded.Plan(recipe.seed, 890 + tries)) * recipe.radius * 0.75f;
+            var local = new Vector2(Mathf.Cos(a) * d * recipe.stretch, Mathf.Sin(a) * d);
+            float c = Mathf.Cos(recipe.turn), s = Mathf.Sin(recipe.turn);
+            var p = new Vector2(local.x * c - local.y * s, local.x * s + local.y * c);
+            float h = shape.Natural(p);
+            float steep = Mathf.Abs(shape.Natural(p + new Vector2(10f, 0f)) - h) / 10f + Mathf.Abs(shape.Natural(p + new Vector2(0f, 10f)) - h) / 10f;
+            if (h < 2f || steep > FieldPatch.SteepestField) continue;
+            bool clear = true;
+            foreach (var site in plan.sites)
+                if (site.type.tier > SiteTier.Minor && site.type.work != SiteWork.Farm && (site.at - p).magnitude < site.type.radius * 1.3f) clear = false;
+            if (!clear) continue;
+            shape.fields.Add(new FieldPatch { at = p, radius = Mathf.Lerp(70f, 150f, Seeded.Plan(recipe.seed, 950 + k)), turn = Seeded.Plan(recipe.seed, 960 + k) * Mathf.PI, seed = recipe.seed + k * 7919, plotLong = Mathf.Lerp(34f, 64f, Seeded.Plan(recipe.seed, 970 + k)) });
+            k++;
+        }
+    }
+
+    static void Port(IslandShape shape, Vector2 city, float r)
+    {
+        var landings = IslandCheck.Landings(shape);
+        landings.Sort((a, b) => (a.shore - city).sqrMagnitude.CompareTo((b.shore - city).sqrMagnitude));
+        foreach (float reach in new[] { 0.7f, 1f })
+            foreach (var l in landings)
+            {
+                var seaward = IslandShape.Compass(l.bearing);
+                var harbour = new Earthwork { kind = EarthworkKind.Harbour, at = l.shore + seaward * 45f, radius = Mathf.Max(r * reach, 90f), depth = HarbourDepth };
+                var channel = new Earthwork { kind = EarthworkKind.Channel, at = l.shore, to = l.shore + seaward * (shape.recipe.Reach + ShipAccess.Swing), radius = ShipAccess.Swing, depth = HarbourDepth };
+                shape.works.Add(harbour);
+                shape.works.Add(channel);
+                var best = ShipAccess.Best(shape);
+                if (best != null && best.quay && IslandCheck.Fit(shape)) return;
+                shape.works.Remove(harbour);
+                shape.works.Remove(channel);
+            }
+    }
+
+    static Vector2? NearestLanding(IslandShape shape, Vector2 to)
+    {
+        Vector2? best = null;
+        foreach (var l in IslandCheck.Landings(shape))
+            if (!best.HasValue || (l.shore - to).sqrMagnitude < (best.Value - to).sqrMagnitude) best = l.shore;
+        return best;
+    }
+
+    static bool Add(IslandShape shape, Vector2 from, Vector2 to, WayKind kind)
+    {
+        if ((to - from).magnitude < 8f) return true;
+        var way = WayFinder.Find(shape.Height, from, to, kind);
+        if (way != null) shape.ways.Add(way);
+        return way != null;
+    }
+
+    static bool Trailhead(IslandShape shape, Vector2 to)
+    {
+        var landings = IslandCheck.Landings(shape);
+        landings.Sort((a, b) => (a.shore - to).sqrMagnitude.CompareTo((b.shore - to).sqrMagnitude));
+        foreach (var l in landings)
+            if (Add(shape, Inland(shape, l.shore, to), to, WayKind.Path)) return true;
+        return Add(shape, Joint(shape, to), to, WayKind.Path);
+    }
+
+    static bool Keeps(IslandShape shape, System.Func<bool> lay)
+    {
+        int before = shape.ways.Count;
+        if (!lay()) return false;
+        if (shape.ways.Count == before || IslandCheck.Landings(shape).Count > 0) return true;
+        shape.ways.RemoveRange(before, shape.ways.Count - before);
+        return false;
+    }
+
+    static Vector2 OnLand(IslandShape shape, Vector2 from, Vector2 to)
+    {
+        for (float t = 1f; t > 0.05f; t -= 0.05f)
+        {
+            var p = Vector2.Lerp(from, to, t);
+            if (shape.Height(p) > 1f) return p;
+        }
+        return from;
+    }
+
+    static Vector2 Inland(IslandShape shape, Vector2 shore, Vector2 toward)
+    {
+        var way = (toward - shore).sqrMagnitude > 1f ? (toward - shore).normalized : -shore.normalized;
+        for (float t = 4f; t < 60f; t += 2f)
+            if (shape.Height(shore + way * t) > 1.2f) return shore + way * t;
+        return shore + way * 12f;
+    }
+
+    static Vector2 Joint(IslandShape shape, Vector2 to)
+    {
+        Vector2 best = to;
+        float bestD = float.MaxValue;
+        foreach (var w in shape.ways)
+            foreach (var p in w.points)
+            {
+                var q = new Vector2(p.x, p.z);
+                float d = (q - to).sqrMagnitude;
+                if (d < bestD)
+                {
+                    bestD = d;
+                    best = q;
+                }
+            }
+        var landing = NearestLanding(shape, to);
+        if (landing.HasValue)
+        {
+            var inland = Inland(shape, landing.Value, to);
+            if ((inland - to).sqrMagnitude < bestD) best = inland;
+        }
+        return best;
+    }
+
+    static void Ways(IslandShape shape, IslandSites plan)
+    {
+        int seed = shape.recipe.seed;
+        var order = new List<IslandSite>(plan.sites);
+        order.Sort((a, b) => b.type.tier.CompareTo(a.type.tier));
+        foreach (var site in order)
+        {
+            if (shape.Natural(site.at) <= 0f) continue;
+            float r = site.type.radius;
+            switch (site.type.work)
+            {
+                case SiteWork.City:
+                case SiteWork.MarketTown:
+                {
+                    var landing = NearestLanding(shape, site.at);
+                    if (landing.HasValue) Add(shape, Inland(shape, landing.Value, site.at), site.at, WayKind.MainStreet);
+                    int radials = Mathf.Clamp(site.rooms / 2, 3, 7);
+                    float first = Seeded.Plan(seed, 810) * 360f;
+                    var ring = new List<Vector2>();
+                    for (int k = 0; k < radials; k++)
+                    {
+                        float bearing = first + k * 360f / radials + (Seeded.Plan(seed, 811 + k) - 0.5f) * 30f;
+                        var end = OnLand(shape, site.at, site.at + IslandShape.Compass(bearing) * r * Mathf.Lerp(0.7f, 0.95f, Seeded.Plan(seed, 820 + k)));
+                        Add(shape, site.at, end, WayKind.Street);
+                        var mid = OnLand(shape, site.at, site.at + IslandShape.Compass(bearing + 180f / radials) * r * 0.5f);
+                        if ((mid - site.at).magnitude > r * 0.25f) ring.Add(mid);
+                    }
+                    for (int k = 0; k < ring.Count; k++) Add(shape, ring[k], ring[(k + 1) % ring.Count], WayKind.Street);
+                    break;
+                }
+                case SiteWork.Gorge:
+                {
+                    var g = shape.gorge;
+                    if (g == null) break;
+                    float side = Trailhead(shape, Gorge.RimStart(g, 1f)) ? 1f : Trailhead(shape, Gorge.RimStart(g, -1f)) ? -1f : 1f;
+                    g.rimWalkFrom = Gorge.RimStart(g, side);
+                    g.lookout = Gorge.Lookout(g, side);
+                    var rim = Gorge.RimWalk(g, side);
+                    if (rim.Count > 1) shape.ways.Add(WayFinder.Along(shape.Height, rim, WayKind.Path));
+                    shape.ways.Add(WayFinder.Span(g.bridgeA, shape.Height(g.bridgeA), g.bridgeB, shape.Height(g.bridgeB), BridgeSag));
+                    Add(shape, Gorge.BridgeEnd(g, -side), g.lookout, WayKind.Path);
+                    break;
+                }
+                case SiteWork.Crag:
+                {
+                    var foot = Joint(shape, site.at);
+                    var landing = NearestLanding(shape, site.at);
+                    var toward = landing.HasValue ? (landing.Value - site.at).normalized : Vector2.up;
+                    var base_ = site.at + toward * r * 1.25f;
+                    if (shape.Height(base_) > 1f)
+                    {
+                        Add(shape, foot, base_, WayKind.Path);
+                        Add(shape, base_, site.at, WayKind.Ramp);
+                    }
+                    else Add(shape, foot, site.at, WayKind.Ramp);
+                    break;
+                }
+                default:
+                    if (site.type.tier == SiteTier.Minor && !site.type.lure) break;
+                    Add(shape, Joint(shape, site.at), site.at, site.type.tier == SiteTier.Great ? WayKind.Street : WayKind.Path);
+                    break;
+            }
+        }
+    }
+
+    public static List<IslandShape> Sheet(int worldSeed, int count)
+    {
+        var all = new List<IslandShape>();
+        for (int k = 0; k < count; k++)
+        {
+            var b = Biomes.All[k % Biomes.All.Length];
+            all.Add(Fitted(IslandRecipe.Of(b, worldSeed * 131 + k * 977), out _));
+        }
+        return all;
+    }
+}

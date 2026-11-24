@@ -23,6 +23,7 @@ public class VillagePart : ScenePart
         var cloth = building.looks[(int)KitLook.Cloth] = Mat("Kit cloth", Lit(), new Color(0.93f, 0.87f, 0.74f), smoothness: 0.05f, texture: Tex(Paint.Cloth()));
         cloth.SetFloat("_Cull", 0f);
         building.looks[(int)KitLook.Sealed] = Mat("Sealed wood", Lit(), new Color(0.32f, 0.17f, 0.06f), smoothness: 0.35f, texture: grain);
+        building.looks[(int)KitLook.Tarred] = Mat("Tarred planks", Lit(), new Color(0.3f, 0.12f, 0.06f), smoothness: 0.28f, texture: Tex(Paint.HullPlanks()));
         building.looks[(int)KitLook.Opening] = Mat("Doorway", Lit(), new Color(0.07f, 0.055f, 0.04f), smoothness: 0f);
         var sail = building.looks[(int)KitLook.Sail] = Mat("Kit sail", Shader.Find("Boat/Sail"), cloth.GetColor("_BaseColor"), smoothness: 0.05f, texture: cloth.GetTexture("_BaseMap") as Texture2D);
         sail.SetFloat("_Cull", 0f);

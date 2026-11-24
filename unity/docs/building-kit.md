@@ -7,7 +7,7 @@ makes a material of its own. Glossary: building kit.
 ## Where it is
 
 - `Scripts/Land/KitPalette.cs` (plain, in the core): `KitLook` (WornPlank, FreshPlank, Log, Pole, Rope, Thatch,
-  Mat, Stone, Cloth, Sealed, Opening, Sail, Resin, Flax, Shell, Earth), `KitTheme` (Home, Forest), `KitPalette.Tint` (a theme's tint for a look; Home is the look as
+  Mat, Stone, Cloth, Sealed, Opening, Sail, Resin, Flax, Shell, Earth, Tarred: a hull's dark red-brown planks, B302), `KitTheme` (Home, Forest), `KitPalette.Tint` (a theme's tint for a look; Home is the look as
   painted), `KitPalette.Of` (a colour for a look, theme and wetness), `TideLine` (0.35 m: below it wood is wet and
   dark, `WetBy`). `KitTests` (core).
 - `Scripts/Land/BuildingKit.cs` (the scene's "Building kit", made by `VillagePart`, R02): `looks`, one painted
@@ -18,6 +18,14 @@ makes a material of its own. Glossary: building kit.
 - `Scripts/Land/DockDeck.cs` (plain, in the core): a plank's box whose faces take one strip of
   `Paint.DockPlanks` (16 planks, each its own tone and grain, worn pale down its middle and green at its ends), and a
   decking of planks with a finger's gap between and ragged ends. `DockDeckTests` (core).
+
+- **A plank takes one strip of its look's painting along its length** (B302): the wooden looks are painted as planks
+  side by side, `KitPalette.Strips(look)` of them across the texture (Dock planks and Tarred planks 16, Dock boards 5,
+  Kit pole and Sealed wood 3), each plank's grain running along u, with dark seams between them (and, on Tarred
+  planks, at its butts: `Paint.HullPlanks`); a part laid as a plank maps v to its own strip and u to its length in
+  `KitPalette.PlankLength(look)` (6 m or 3 m), as the dock's deck does (`DockDeck.Plank`) and the ship's planks do
+  (`ShipMesh`). Laid by the metre instead (the ship before B302), a face showed every strip once a metre, and from
+  tens of metres the stripes averaged to one flat brown.
 
 ## The parts (`BuildingKit`, static; world positions, a parent to hang them on)
 

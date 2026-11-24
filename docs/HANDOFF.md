@@ -7,10 +7,46 @@ Dated 2026-11-17, updated through 2026-11-20 (rewritten whole; the history is in
 
 1. `CLAUDE.md` (the rules) and `unity/CLAUDE.md` (the map: where things are, the top gotchas; the detail in `unity/docs/`).
 2. `docs/backlog/README.md`: who does what, two builders on two machines, how a task is worked.
-3. `node tools/backlog.mjs next` (the backlog is `docs/backlog/tasks.json`; `docs/BACKLOG.md` is made from it).
+3. `node tools/backlog.mjs next` (the backlog is `docs/backlog/tasks.json`; `docs/BACKLOG.md` is made from it), and
+   `node tools/issues.mjs tree` (the open tasks by theme, epic and feature; the same on GitHub's issues).
 4. `.claude/skills/next-task/SKILL.md`: the curator's loop.
 5. `docs/backlog/L01-agreed-words.md`: the plain words agreed with the user.
 6. `docs/backlog/LOG.md`, the last entries (B39, B48), and `docs/ROADMAP.md` for the milestones.
+
+## The baseline, 2026-11-23 (the curator)
+
+Taken after three days of the audit's work. The tip is `u1-sailing-test`; the open backlog is 112 tasks (333 done), grouped by
+theme, epic and feature in `docs/backlog/tree.json` and mirrored to GitHub issues (`node tools/issues.mjs tree`).
+
+**Decisions since 0.0.8:** D20 the sea, horizon and reflections are drawn from the world, on a globe of 2,000 km radius (a
+setting of each save); D21 the ship; D22 modules; D23 rare chance moments, seen while undecided (amends D2); D24 combat by
+the hands and the hull (replaces D5). Waiting to merge from the world-design branch: D25 to D36 (goals, generated islands,
+sites, seascapes, anchorages, trails and views).
+
+**Built and merged:**
+- The far view: the far sea in its own shader file, the far cloud band from 60 km, no screen reads on far pixels (12 down to
+  0), the night's black bank and the pale band from 250 and 500 m gone. Still wrong: the night sea brighter than its sky by 2
+  to 15 of 255 (F11, cause found), the sky over the line against the haze (F25), a smooth far sea from height (F23).
+- The ship: 28 m, 143 t, three decks, three masts; in the game, walked on every level, moored afloat; 9.4, 8.8 and 7.6 knots
+  across, broad and running in a fresh wind, 3.0 knots under one player's oars; she leans under sail and shuts her oar ports.
+  Built and in check: no sea inside her, darker planked wood. Open: frame rate from her wheel 21% under the raft's, the
+  wheel, oars drawn, rope ladders, her inside.
+- Modules: allowed reaches between modules 187 down to 128; the scene built from parts, the island raised in steps, the
+  player in parts, the clock, settings, sounds, crew and network behind small faces; module scenes for the sea and sky and
+  for an island. Open: two-player tests registering themselves (R03, blocked), weather read not pushed (R04), assemblies
+  (R07).
+- The batch's regression test (about 15 minutes by layers), the horizon set and its five rules, the nightly slow set that
+  gives up the graphics lock.
+
+**On branches, not merged:** the boat in water and weather (the buoyancy fix, roll damping, keel lift, breaking crests, the
+sea anchor, the which-boat-lives table) on `boatgame-2`, waiting for a Unity check; the generated islands
+(`origin/claude/boat-game-gameplay-loop-kdgtlr`), checked without Unity, queued for the PC.
+
+**Baselines that are not yet set:** no golden picture is approved (T57, the user's); the PC's frame-rate lines were last
+judged beside a busy machine and want three quiet rounds; the Mac's sea views are 10 to 13.5% under their lines (F29); the
+horizon's known-faults list holds what is knowingly wrong (`tools/guards/horizon-known.txt`).
+
+**Machines:** the PC builds in Unity (`boatgame`) and without it (`boatgame-2`); the Mac is paused by the user.
 
 ## The project
 

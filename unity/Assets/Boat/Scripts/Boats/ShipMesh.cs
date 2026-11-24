@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The ship drawn (B261), the plan without the engine: every part of her parts list (ShipParts.All) as triangles, gathered a building-kit look at a time so she is drawn in as few pieces as she has looks: a box as six flat faces, a round spar or rope as an eight-sided log with its ends shut, a turned rail post as a six-sided one swelling at its middle, a ring (the wheel, a porthole's frame) as a sixteen-sided band, a cloth (a flag) as a thin box; each face's texture laid by its size in metres. ShipLook makes the meshes; ShipMeshTests (core) prove it.
+// The ship drawn (B261), the plan without the engine: every part of her parts list (ShipParts.All) as triangles, gathered a building-kit look at a time so she is drawn in as few pieces as she has looks: a box as six flat faces (a wooden look's box as a plank: one strip of the kit's painted planks along its length, a strip chosen by which strake, board or piece it is, its butts staggered, B302; parts under her waterline in the look's wet colour), a round spar or rope as an eight-sided log with its ends shut, a turned rail post as a six-sided one swelling at its middle, a ring (the wheel, a porthole's frame) as a sixteen-sided band, a cloth (a flag) as a thin box; each face's texture laid by its size in metres. ShipLook makes the meshes; ShipMeshTests (core) prove it.
 public static class ShipMesh
 {
     public const int RoundSides = 8, TurnedSides = 6, RingSides = 16;
@@ -33,6 +33,19 @@ public static class ShipMesh
             triangles.Add(turned ? b : c);
         }
 
+        public void Laid(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector2 ua, Vector2 ub, Vector2 uc, Vector2 ud, Vector3 outward)
+        {
+            var n = Vector3.Cross(b - a, d - a);
+            n = n.sqrMagnitude > 1e-12f ? n.normalized : outward.normalized;
+            if (Vector3.Dot(n, outward) < 0f) n = -n;
+            int i = vertices.Count;
+            vertices.Add(a); vertices.Add(b); vertices.Add(c); vertices.Add(d);
+            for (int k = 0; k < 4; k++) normals.Add(n);
+            uvs.Add(ua); uvs.Add(ub); uvs.Add(uc); uvs.Add(ud);
+            Triangle(i, i + 1, i + 2, n);
+            Triangle(i, i + 2, i + 3, n);
+        }
+
         public void Flat(Vector3 a, Vector3 b, Vector3 c, Vector3 d, float width, float height, Vector3 outward)
         {
             var n = Vector3.Cross(b - a, d - a);
@@ -55,16 +68,78 @@ public static class ShipMesh
         }
     }
 
-    public static SortedDictionary<KitLook, Piece> Build(IEnumerable<ShipParts.Part> parts)
+    public const int HullAlong = 128, HullUp = 64;
+    public const float HullSeaMargin = 0.03f;
+
+    public static float HullBottom(BoatDesign d) => -d.depth - d.keelDepth;
+
+    public static float HullTop(BoatDesign d) => Mathf.Max(HullPlan.TopAt(d, -d.length * 0.5f), HullPlan.TopAt(d, d.length * 0.5f));
+
+    public static float[] HullHalves(BoatDesign d, out float most)
     {
-        var pieces = new SortedDictionary<KitLook, Piece>();
+        var halves = new float[HullAlong * HullUp];
+        most = 0f;
+        float bottom = HullBottom(d), top = HullTop(d);
+        for (int j = 0; j < HullUp; j++)
+            for (int i = 0; i < HullAlong; i++)
+            {
+                float z = (i + 0.5f) / HullAlong * d.length - d.length * 0.5f, y = bottom + (j + 0.5f) / HullUp * (top - bottom);
+                float half = y > HullPlan.TopAt(d, z) ? HullPlan.HalfWidth(d, z) : HullPlan.HalfWidthAt(d, z, y);
+                halves[j * HullAlong + i] = Mathf.Max(0f, half - HullSeaMargin);
+                most = Mathf.Max(most, half);
+            }
+        for (int k = 0; k < halves.Length; k++) halves[k] = most > 0f ? halves[k] / most : 0f;
+        return halves;
+    }
+
+    public static bool Inside(BoatDesign d, float[] halves, float most, Vector3 local)
+    {
+        float u = local.z / d.length + 0.5f, v = (local.y - HullBottom(d)) / (HullTop(d) - HullBottom(d));
+        if (u <= 0f || u >= 1f || v <= 0f || v >= 1f) return false;
+        int i = Mathf.Min(HullAlong - 1, (int)(u * HullAlong)), j = Mathf.Min(HullUp - 1, (int)(v * HullUp));
+        return Mathf.Abs(local.x) < halves[j * HullAlong + i] * most;
+    }
+
+    public const float WetAbove = 0.3f;
+
+    public static bool Wet(ShipParts.Part p) => p.at.y < ShipPlan.Waterline + WetAbove;
+
+    public static SortedDictionary<(KitLook look, bool wet), Piece> Build(IEnumerable<ShipParts.Part> parts)
+    {
+        var pieces = new SortedDictionary<(KitLook look, bool wet), Piece>();
         foreach (var p in parts)
         {
-            if (!pieces.TryGetValue(p.look, out var piece)) pieces[p.look] = piece = new Piece();
+            var key = (p.look, Wet(p));
+            if (!pieces.TryGetValue(key, out var piece)) pieces[key] = piece = new Piece();
             Add(piece, p);
         }
         return pieces;
     }
+
+    public static int KeyOf(ShipParts.Part p)
+    {
+        int side = p.at.x < 0f ? 0 : 1;
+        switch (p.kind)
+        {
+            case ShipParts.Kind.Strake:
+            case ShipParts.Kind.Wale:
+                {
+                    float bottom = HullPlan.BottomAt(ShipPlan.Lines, p.at.z), top = ShipParts.Sheer(p.at.z);
+                    int k = Mathf.Clamp(Mathf.FloorToInt((p.at.y - bottom) / Mathf.Max(top - bottom, 0.01f) * ShipParts.Strakes), 0, ShipParts.Strakes - 1);
+                    return k * 2 + side;
+                }
+            case ShipParts.Kind.CastleSide:
+                return 100 + Mathf.FloorToInt((p.at.y - ShipParts.Sheer(p.at.z)) / ShipParts.CastlePlank) * 2 + side;
+            case ShipParts.Kind.Board:
+                return 1000 + Mathf.RoundToInt(p.at.x / ShipParts.BoardPitch) + Mathf.RoundToInt(p.at.y * 2f) * 97;
+            default:
+                return 5000 + Mathf.RoundToInt(p.at.x * 3f) * 7 + Mathf.RoundToInt(p.at.y * 3f) * 131 + Mathf.RoundToInt(p.at.z * 3f) * 1009;
+        }
+    }
+
+    public static int StripOf(int key, int strips) => Mathf.Min(strips - 1, Mathf.FloorToInt(Seeded.Unit(ShipStrips, key) * strips));
+
+    const int ShipStrips = 268;
 
     public static void Add(Piece piece, ShipParts.Part p)
     {
@@ -73,7 +148,10 @@ public static class ShipMesh
             case ShipParts.Shape.Round: Log(piece, p, RoundSides, 1f); break;
             case ShipParts.Shape.Turned: Log(piece, p, TurnedSides, TurnedSwell); break;
             case ShipParts.Shape.Ring: Ring(piece, p); break;
-            default: Box(piece, p); break;
+            default:
+                if (KitPalette.Strips(p.look) > 0) Planked(piece, p);
+                else Box(piece, p);
+                break;
         }
     }
 
@@ -87,6 +165,32 @@ public static class ShipMesh
         piece.Flat(c[2], c[6], c[7], c[3], z, x, p.Up);
         piece.Flat(c[0], c[2], c[3], c[1], y, x, -p.Forward);
         piece.Flat(c[4], c[5], c[7], c[6], x, y, p.Forward);
+    }
+
+    static void Planked(Piece piece, ShipParts.Part p)
+    {
+        var c = p.Corners();
+        var sizes = new[] { p.size.x, p.size.y, p.size.z };
+        var dirs = new[] { p.Right, p.Up, p.Forward };
+        int along = 0;
+        for (int k = 1; k < 3; k++) if (sizes[k] > sizes[along]) along = k;
+        int across = along == 0 ? 1 : 0;
+        for (int k = 0; k < 3; k++) if (k != along && sizes[k] > sizes[across]) across = k;
+        int strips = KitPalette.Strips(p.look), key = KeyOf(p), strip = StripOf(key, strips);
+        float length = KitPalette.PlankLength(p.look), shift = Seeded.Unit(ShipStrips + 1, key);
+        Vector2 Uv(Vector3 at)
+        {
+            float u = Vector3.Dot(at, dirs[along]) / length + shift;
+            float v = (strip + 0.5f + Vector3.Dot(at - p.at, dirs[across]) / Mathf.Max(sizes[across], 1e-4f) * KitPalette.StripFill) / strips;
+            return new Vector2(u, v);
+        }
+        void Face(int a, int b, int cc, int d, Vector3 outward) => piece.Laid(c[a], c[b], c[cc], c[d], Uv(c[a]), Uv(c[b]), Uv(c[cc]), Uv(c[d]), outward);
+        Face(0, 4, 6, 2, -p.Right);
+        Face(1, 3, 7, 5, p.Right);
+        Face(0, 1, 5, 4, -p.Up);
+        Face(2, 6, 7, 3, p.Up);
+        Face(0, 2, 3, 1, -p.Forward);
+        Face(4, 5, 7, 6, p.Forward);
     }
 
     static Vector3 Around(ShipParts.Part p, int k, int sides, float swell)

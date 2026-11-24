@@ -24,6 +24,8 @@ Prefabs/                         shared
 Textures/                        shared
 
 Scripts/Boats/                   near
+Scripts/Goals/                   shared
+Scripts/IslandMaker/             middle
 Scripts/Land/                    middle
 Scripts/Life/                    middle
 Scripts/Look/                    middle
@@ -55,6 +57,7 @@ Scripts/Sea/HillPath.cs          middle
 Scripts/Sea/InlandPlants.cs      middle
 Scripts/Sea/IslandFar.cs         far
 Scripts/Sea/IslandPlan.cs        middle
+Scripts/Sea/IslandSource.cs      middle
 Scripts/Sea/IslandRocks.cs       middle
 Scripts/Sea/Islands.cs           middle
 Scripts/Sea/IWorldShape.cs       far
@@ -62,6 +65,7 @@ Scripts/Sea/Lightning.cs         sky
 Scripts/Sea/NightStars.cs        sky
 Scripts/Sea/PlantStand.cs        middle
 Scripts/Sea/Reach.cs             far
+Scripts/Sea/SeaKeptOut.cs        near
 Scripts/Sea/Sea.cs               near,far
 Scripts/Sea/SeaFoam.cs           near
 Scripts/Sea/SeaRings.cs          far

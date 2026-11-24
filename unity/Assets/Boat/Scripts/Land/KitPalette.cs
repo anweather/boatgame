@@ -1,7 +1,7 @@
 using UnityEngine;
 
-// The building kit's looks and themes (B223; GLOSSARY: building kit), as numbers: the few looks every built thing is made of (worn and fresh plank, a log with its bark, a pole without, coir rope, thatch, a woven mat, stone, cloth, wood sealed dark with resin, the dark of a doorway, a sail's cloth, a lump of resin, a bundle of flax, a shell and trodden earth), and each island's people's theme as a tint over them (the home village's pale weathered wood, coral stone, palm thatch and coir rope as the looks are painted; the forest island's dark wood, basalt and bark), so a later island adds a palette, not new parts. Wet below the tide line. BuildingKit makes the materials; KitTests (core) proves it.
-public enum KitLook { WornPlank, FreshPlank, Log, Pole, Rope, Thatch, Mat, Stone, Cloth, Sealed, Opening, Sail, Resin, Flax, Shell, Earth }
+// The building kit's looks and themes (B223; GLOSSARY: building kit), as numbers: the few looks every built thing is made of (worn and fresh plank, a log with its bark, a pole without, coir rope, thatch, a woven mat, stone, cloth, wood sealed dark with resin, the dark of a doorway, a sail's cloth, a lump of resin, a bundle of flax, a shell, trodden earth and a hull's tarred planks, B302), how many planks run across each wooden look's painting, one a strip, and how long a painted plank is (Strips, PlankLength: a plank takes one strip along its length, as the dock's planks do), and each island's people's theme as a tint over them (the home village's pale weathered wood, coral stone, palm thatch and coir rope as the looks are painted; the forest island's dark wood, basalt and bark), so a later island adds a palette, not new parts. Wet below the tide line. BuildingKit makes the materials; KitTests (core) proves it.
+public enum KitLook { WornPlank, FreshPlank, Log, Pole, Rope, Thatch, Mat, Stone, Cloth, Sealed, Opening, Sail, Resin, Flax, Shell, Earth, Tarred }
 
 public enum KitTheme { Home, Forest }
 
@@ -36,4 +36,18 @@ public static class KitPalette
     }
 
     public static bool Wet(float y) => y < TideLine;
+
+    public const float StripFill = 0.9f;
+
+    public static int Strips(KitLook look) => look switch
+    {
+        KitLook.WornPlank => 16,
+        KitLook.Tarred => 16,
+        KitLook.FreshPlank => 5,
+        KitLook.Pole => 3,
+        KitLook.Sealed => 3,
+        _ => 0,
+    };
+
+    public static float PlankLength(KitLook look) => look == KitLook.WornPlank || look == KitLook.Tarred ? 6f : 3f;
 }
