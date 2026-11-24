@@ -492,22 +492,18 @@ Shader "Boat/Sea"
                 half3 bottleGreen = lerp(dot(green, half3(0.3, 0.59, 0.11)).xxx, green, 1.0 - ThroughGrey);
                 color += _ThroughBright * bottleGreen * beyondLight * thin * lerp(1.0, ThroughFarKept, far) * ThroughGain;
 
-                // The sky in the water and the sun's glitter, both by how rough the water is (GGX, with the
-                // roughness from the slopes the pixel can't see). A rough sea reflects less at a glancing
-                // angle than a mirror would (the facets you see face you: Bruneton's mean Fresnel), and
-                // what it reflects comes from higher in the sky.
                 float alpha = sqrt(mss);
                 float sigma = sqrt(0.5 * mss);
                 float nv = saturate(dot(n, v));
                 half fresnel = 0.02 + 0.98 * pow(1.0 - nv, 5.0 * exp(-2.69 * sigma)) / (1.0 + 22.7 * pow(sigma, 1.5));
                 float3 mirrored = reflect(-v, n);
                 mirrored.y = abs(mirrored.y);
-                mirrored = normalize(mirrored + float3(0.0, 1.0, 0.0) * 2.5 * alpha * (1.0 - nv));
+                mirrored = normalize(mirrored);
                 float2 starSwell = input.swell.xy * StarSwellShare * saturate(v.y * v.y / (StarFoldBy * input.swell.z * max(_WorldSpaceCameraPos.y - p.y, 0.5) + 1e-6));
                 float3 starRay = reflect(-v, normalize(float3(-starSwell.x, 1.0, -starSwell.y)));
                 starRay.y = abs(starRay.y);
                 float3 starRayDx = ddx(starRay), starRayDy = ddy(starRay);
-                half3 sky = GlossyEnvironmentReflection(mirrored, p, sqrt(alpha), 1.0, GetNormalizedScreenSpaceUV(input.positionCS));
+                half3 sky = SkyMirrored(mirrored, p, sigma, alpha, nv, screen);
                 float sharp = saturate((SharpSkyBelow - alpha) / SharpSkyFade);
                 float night = saturate(_Night.x);
                 half3 points = 0.0;

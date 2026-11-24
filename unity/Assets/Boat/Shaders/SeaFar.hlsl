@@ -17,6 +17,24 @@ float FarFlashAlong(float3 ray, out float glow)
     return saturate(kept * 4.0) * (1.0 - smoothstep(FarFlashBelow, FarFlashGone, ray.y));
 }
 
+static const float SkyLobeNode = 1.7320508, SkyLobeSideWeight = 0.1666667, SkyLobeMiddleWeight = 0.6666667;
+
+half3 SkyMirrored(float3 mirrored, float3 p, float sigma, float alpha, float nv, float2 screen)
+{
+    float rise = asin(saturate(mirrored.y));
+    float2 way = normalize(mirrored.xz + float2(1e-6, 0.0));
+    float spread = 2.0 * sigma * (1.0 - nv) * SkyLobeNode;
+    half perceptual = sqrt(alpha * nv);
+    half3 sum = 0.0;
+    [unroll] for (int k = -1; k <= 1; k++)
+    {
+        float e = min(abs(rise + k * spread), 1.5707963);
+        float3 d = float3(way.x * cos(e), sin(e), way.y * cos(e));
+        sum += GlossyEnvironmentReflection(d, p, perceptual, 1.0, screen) * (k == 0 ? SkyLobeMiddleWeight : SkyLobeSideWeight);
+    }
+    return sum;
+}
+
 float FarWhite(float wind, float lumps, float seenFrom)
 {
     float cover = min(3.84e-6 * pow(max(wind, 0.0), 3.41) * 2.5, FarWhiteMost);

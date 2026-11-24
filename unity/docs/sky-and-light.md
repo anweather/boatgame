@@ -557,6 +557,16 @@ screen the game draws is well under it, so the stars on screen are unchanged to 
 night's own glow and the band of far stars but no blots. The glass sea's stars are found again along its own
 mirrored ray (`StarsInWater`), not from the probe.
 
+The probe is the sky itself: at its sharpest level, looked up along the sea's flat mirror of the eye's ray, it reads
+within 1.2 of 255 of the sky drawn on screen over the line at midnight, dawn, noon and sunset (F11: 27.5 against
+27.9, 100.1 against 101.3, 226.0 against 228.1, 160.1 against 161.3). What the water mirrors is asked of it by
+`SkyMirrored` (`SeaFar.hlsl`, F11): the ray off the waves' own slope, folded at the horizon, and the lobe of the slopes
+too small to draw taken as three looks up and down the sky along that ray (a Gauss-Hermite rule, the reflected ray
+rising twice the facet's tilt, wider the more glancing the eye), blurred sideways by the probe's own levels only as
+much as the eye looks down (Bruneton 2010's sky lookup). Before, one look at the probe's blurred level along a ray
+lifted 2.5 alphas into the sky took both the darker sky high up and the haze drawn under the horizon: the sky
+mirrored under the sunset glow read 101.5 of 255 under a glow of 153.9, and now 134.2 under 159.5.
+
 The sky probe needs the realtime reflection probes on, and turning them on
 marks the quality settings changed. `Sky` turns them on once and leaves them
 on (Play mode does too) and clears the mark then; `Editor/SkyBeforeBuild`

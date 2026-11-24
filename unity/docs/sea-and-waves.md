@@ -564,7 +564,7 @@ In `Sea.shader`, looks only:
   `NearWaterShare` (1 to 2 km from the eye, fading to 0 at `NearWaterReach`, 3 km) is over 0, and fades with it;
   past it the water is the far water's: `Shaders/SeaFar.hlsl` (layer far: the whitecaps too far off to see a crest
   break, `FarWhite`; a far flash under its cloud, `FarFlashAlong`; `FarWaterAlong`, the eye's ray taken as going
-  10 km into the water, so nothing is seen through it), the sky in the water from the reflection probe alone, and
+  10 km into the water, so nothing is seen through it), the sky in the water from the reflection probe alone (`SkyMirrored`, F11: `docs/sky-and-light.md`), and
   no screen read at all. Lint (`tools/lib/far.mjs`): a screen read in the sea's files outside `SeaNear.hlsl` fails,
   one in `SeaFar.hlsl` fails as far code, and `MostFarPixelReads` is 0.
 
