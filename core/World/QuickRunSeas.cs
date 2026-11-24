@@ -92,6 +92,7 @@ public static partial class QuickRun
         b.wind = w.Wind;
         b.step.SetAll(0f);
         b.body.freezeYaw = true;
+        b.body.holdHeading = seconds > LieSeconds;
         if (portsShut)
         {
             b.design.portsShutThemselves = false;
