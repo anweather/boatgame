@@ -12253,3 +12253,122 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
 
 ## The user on the slowest frame (2026-11-24)
 - "Why is 50ms the frame time bar? We need to be targeting 60fps, so 16.6 ms per frame." The slowest frame's limit is 16.6 ms from here on (T75). I13, I14 and I16 were judged against 50 ms and stand as built; none of them meets the new bar at the city (48 ms) or the gorge island (35 ms).
+## F11 The sea reflects the sky from the sky itself (2026-11-24, the PC's first clone; its second step built, still blocked, not merged)
+- The machine: another agent's `testhost.exe` (pid 9984, a worktree in this session's scratchpad, not `boatgame-2`) ran
+  through most of this batch, and my own core runs beside the pictures; no other clone's Editor. Nothing here was timed
+  but the bench, which was spoiled by it (below).
+- Seen wrong first (the open Editor's Play mode by the game's own view code, five views at 300 m off the dock, each
+  picture cut in fifths, each fifth drawing one way of asking the probe; the band 0.5 to 1.5 degrees under the line
+  against the sky as far over it, of 255; `fifths.py` and the takes in the session's scratchpad): **the sky probe is
+  the sky itself**: at its sharpest level, along the flat mirror of the eye's ray, it reads 27.5 against the sky's 27.9
+  at midnight, 100.1 against 101.3 at dawn (wind 4), 226.0 against 228.1 at noon, 160.1 against 161.3 at sunset. What
+  darkened the mirrored sky was how it was asked: along the ray off the waves, unlifted, at the sharpest level, 156.2
+  under the sunset glow of 160.7; lifted 2.5 alphas into the sky as the sea did, 84.1; the sea's own (lifted and
+  blurred) 101.5. Unlifted but blurred as much, 129.7: the blur takes in the haze the probe draws under the horizon
+  (139.4 at sunset, 81.4 at dawn, 204.7 at noon, all darker than the glow over the line).
+- Did (`task/F11-the-sky-from-the-sky`, pushed, over the first step: the old branch could not take a rebased push without
+  force): `SkyMirrored` (`SeaFar.hlsl`) asks the probe along the ray off the waves' own slope, folded at the horizon, no
+  lift, and takes the slopes too small to draw as three looks up and down the sky along that ray (a Gauss-Hermite rule:
+  the reflected ray rises twice a facet's tilt; wider the more glancing the eye) at the sharp level, blurred sideways only
+  as much as the eye looks down (Bruneton 2010's sky lookup). `unity/docs/sky-and-light.md`, `sea-and-waves.md`.
+- The mirrored sky alone, before / after (the same fifths): sunset 101.5 / **134.2** under a glow of 153.9 / 159.5
+  (66% / **84%**); noon 169.1 / 181.5 under 225.5 / 228.8 (75% / 79%); dawn, wind 4, 36.5 / 48.9 under 72.0 / 89.3
+  (51% / 55%); midnight 23.5 / 25.9 under 28.2 / 28.4 (still under the sky).
+- The sea drawn under the sunset glow (the build's own pictures, `tools/f11-views.txt`, `sunset-fair`): 62.9 under
+  164.8 before both steps (38%), **70.6 under 160.4 now (44%)**: the rest is the rough sea's Fresnel (it mirrors about
+  half at that angle) and the higher sky its lobe reaches. Midnight: sky 28.4, sea 9.7 (33.4 before both steps, 10.4
+  after the first); `night-north` 21.3 / 7.1 (35.4, 10.9); the held glass at 22:00 28.4 / 15.9 (45.0, 16.9).
+- The horizon set (`unity/Builds/batchI/horizon`, `rules.txt`; the tip's: `unity/Builds/batchH/rules-I16.txt`): **"the sea
+  meets the haze": tip FAIL 8, now FAIL 4**, every night view's "sea brighter than the sky" mended (all 8 that failed);
+  the 4 left are flat-500m noon and sunset (the sea begins 0.83 degree under the line, as at the tip) counted twice by the
+  guard's rows. **Never black: tip FAIL 2, now FAIL 1**: alt-250m and alt-500m at midnight mended; hz-0530-fair passes
+  (0.0001; the first step's 0.0025); **hz-0530-wind4 fails 0.0054** (tip 0.0000, the first step's 0.0154): the rough sea
+  now mirrors the dark clouds standing in the dawn's glow, black specks in a red-lit sea where the tip drew an even dark
+  grey (`docs/backlog/pictures/F11/dawn-wind4-before-after.jpg`). **Never untextured: tip FAIL 21, now FAIL 23**: two new,
+  hz-0000-storm 8.75 against 8 (tip 0.81; the first step's darker night 7.9) and alt-250m-down30 9.6 (tip 3.5); four mended
+  (alt-60m-level 16.4 to 1.9, alt-60m-down30, d0-alt-500m-level, w600-60m-noon); the rest fail as at the tip. Blank block:
+  as at the tip. The golden views against batch H's take: 19 within, 5 moved (horizon-sunset, palm-sunset, dock-night,
+  dawn, night-north: the sea's look at dusk and night, meant).
+- So it is not merged: three views fail that passed on the tip. Each a judgment the curator or the user may make: the dawn's
+  specks are the clouds mirrored (the rule's "black" was set on a sea that mirrored no cloud), the night storm's sea is
+  smoother for being darker.
+- Not done: the screen reads for the sky's reflection, 2 before and after (`SkyOnScreen`, `WithoutStars`, in the near water
+  only, which the audit's rule 5 allows): taking them out leaves calm water mirroring a 128-pixel probe's clouds, which I
+  did not want to do without asking. The glass sea's stars: none show in the held-glass view before or after. The sea views'
+  frame rate: one round ran (`unity/Builds/batchI/bench.out`) with another agent's test host and my core run beside it:
+  fair-sea 267 fps against its line 189, then every view at 6 to 7 fps with `Hull.FixedUpdate` at 100 ms a frame (a physics
+  catch-up spiral on a loaded machine; I16's take on a quiet machine read 237 to 307); not a number to judge by.
+- Pictures, each before over after: `docs/backlog/pictures/F11/midnight-before-after-x3.jpg`, `night-north-before-after-x3.jpg`,
+  `glass-night-before-after-x3.jpg` (three times brighter), `sunset-before-after.jpg`, `hz-sunset-before-after.jpg`,
+  `dawn-fair-before-after.jpg`, `dawn-wind4-before-after.jpg` ("before" is the tip without either step).
+- Layers: far (`SeaFar.hlsl`), near (the sea's frag), sky (the first step's `Sky.shader`).
+- For the user: does the dawn sea look right with the glow and the dark clouds in it (`dawn-wind4-before-after.jpg`), and is
+  the sunset sea under the glow (44% of it) bright enough?
+
+## I17 Far generated islands are duller, fading toward the sky's colour with distance (2026-11-24, the PC's first clone)
+- Did: a generated island (`IslandFar.Dulls`: one the maker made, or its stand-in) gives its far shape's colours an alpha of
+  0 (`IslandFar.DullsFar`; every hand-made island's 1, as before), and its raised and coarse ground is drawn with
+  `_MadeLook`; both shaders call `DulledFar` (`Air.hlsl`): past `DullFrom` (3 km) the colour goes toward the sky's at the
+  horizon on its bearing (`FarHaze`), scaled to the land's own brightness, so it pales in hue and not in light (no haze),
+  by 1 - exp(-(d - 3 km) / `DullSpan`) (8 km): 22% of the way at 5 km, 78% at 15 km. Nothing changes within 3 km, so the
+  hand-over at 2 km stays as I16 left it.
+- Seen first, and the table (`tools/i17-views.txt`, `python tools/far_dull.py <take>`: six of the maker's islands from 0.5,
+  1.5, 5 and 15 km from their middles at noon in a clear sky, each against the same view with the islands hidden; the land's
+  saturation and its distance from the sky behind it, of 255), before / after (`unity/Builds/I17/before`, `after`):
+  | island | 0.5 km | 1.5 km | 5 km | 15 km |
+  |---|---|---|---|---|
+  | city | 0.496 / 0.505 | 0.264 / 0.263 | 0.215, 139 / **0.160, 124** | 0.187 / 0.210 (285 px) |
+  | gorge | 0.519 / 0.520 | 0.311 / 0.308 | 0.190, 237 / 0.168, 243 | 0.143 / 0.123 |
+  | islet | 0.276 / 0.286 | 0.190 / 0.160 | 0.214 / 0.194 | 0.202 / 0.238 (285 px) |
+  | downs | 0.277 / 0.235 | 0.123 / 0.132 | 0.172 / 0.178 | 0.160 / 0.156 |
+  | mangrove | 0.231 / 0.233 | 0.088 / 0.085 | 0.095 / 0.097 | 0.162 / 0.147 |
+  | pines | 0.065 / 0.064 | 0.122 / 0.115 | 0.086 / 0.077 | 0.208 / 0.206 |
+  The measure is weak and I say so: at 5 and 15 km from one island's middle the land over the line is mostly other, nearer
+  islands (the views look down the archipelago), the 15 km ones are a few hundred pixels, and the sky behind differs a
+  little between takes. The city at 5 km, the one view where the island itself fills the band, lost a quarter of its
+  saturation (0.215 to 0.160); the 0.5 and 1.5 km views are unchanged within the takes' noise, as meant.
+- Found on the way, mended in the task's own commits: a generated forest island's far shape is laid by the forest's plan
+  (`ForestFar.Make`), not `IslandFar.Make`, and from 2 to 12 km a generated island is drawn as its coarse raised ground
+  (`Land.shader`), not its far shape: the first take showed no change at all.
+- The hand-over (`tools/made-island-handover.txt`, `python tools/handover.py unity/Builds/batchI/handover`): city 6%, gorge
+  2%, downs 1%, pines 1% (I16's 6, 2, 1, 1); the islet's 5 pixels 32% (I16: too small to measure), the mangrove none: no
+  worse.
+- Switch off: the far shape's alpha is 1 and `_MadeLook` 0 on every hand-made island, so `DulledFar` returns the colour as
+  it was; the quick scripted run c42270d57a05 to the bit; the golden views (no generated islands in them): the batch's.
+- Pictures for the user, before (left) beside after (right), six islands at 5 and 15 km:
+  `docs/backlog/pictures/I17/islands-noon-before-after.jpg`, `islands-dusk-before-after.jpg`, `islands-cloud-before-after.jpg`.
+- Layers: far (`FarIsland.shader`, `IslandFar`), middle (`Land.shader`), shared (`Air.hlsl`).
+- For the user: duller enough, or too little? The two numbers are `DullFrom` (3 km) and `DullSpan` (8 km).
+
+## B262 The wheel on the wheel deck steers the ship and holds where it is left (2026-11-24, the PC's first clone)
+- Did: the ship (`BoatDesign.wheel`) has no tiller bar; her steering handle is on her wheel's rim, 30 degrees up from
+  her starboard side (`ShipPlan.WheelGrip`); A or D turns it at `Rudder.WheelRate` (14 degrees of rudder a second); it holds
+  where it is left (`Rudder.set`, as the tiller); the drawn wheel turns a turn and a quarter from amidships to hard over, its
+  top to the side the bow goes, by the rudder's angle (`ShipLook`'s "Wheel", so a second player sees the host's); the
+  autopilot peg stands beside it (`ShipPlan.Peg`); the handle says "wheel". `Boats/CLAUDE.md`, "The ship's wheel".
+- Proved: **hard over to hard over in 5.00 s** (the tiller's 1.75; `WheelTests`, core). **The turning circle at 6 knots:
+  116 m**, the old tiller's 116 m (`ShipSailsTests.HardOverAtSixKnots...`: the rudder is the same; the wheel changes only how
+  fast it is put over). **Let go, the wheel holds a minute**: set to 5.08 degrees and let go, 5.08 a minute on (`WheelTests`,
+  long); with the wheel at 5 degrees she turned 53.6 degrees in that minute, as she should; her drift with the wheel held at
+  her balance is B270's table (`docs/backlog/pictures/B270/`), the same rudder held the same way.
+- The hand on the wheel (`node tools/hands.mjs --only ship`, new, Play mode): on a spoke followed from spoke to spoke the
+  wrist was 0.12 m from its grip held still, 0.21 m at a change of spoke; on the rim, **0.000 m**, the rudder worked hard
+  over and back (35 degrees, the wheel 450 degrees round). Films from one's own eyes and from beside
+  (`hands.mjs --only ship --film`): `docs/backlog/pictures/B262/ship-tiller-eyes.mp4`, `ship-tiller-beside.mp4` (the
+  Editor's Play mode, not the build: no build tool yet takes the ship's helm).
+- Not proved: a second player seeing the wheel turn (the rudder is shared as before and the wheel is drawn from it; two
+  players were run plain, below, not on the ship).
+- Layers: near (the ship's handles and look), the scene's builder (a new field: the scene rebuilt; `Land.mat` gained the
+  `_MadeLook` the builder writes, which the tip's scene build had left out).
+
+## The PC's batch I: I17, B262 (F11 held back again) (2026-11-24, the PC's first clone)
+- F11's second step was stacked first and judged on the horizon set (its entry): three views fail that passed on the tip, so
+  it stays on `task/F11-the-sky-from-the-sky` and the batch is I17's three commits and B262's, cherry-picked onto b0e6d136.
+- On the batch's build (`unity/Builds/batchI2`): lint no errors; compiled, the scene rebuilt the same; the Editor's tests 31
+  classes all passed; the tools' tests 188 of 188 (on the stack with F11); `dotnet test core` 652 of 653, the one
+  `ForestTreeTests.CheapOnTheWorkerThread` 463 ms against 400 (a timing test, with another agent's test host and my own build
+  beside it; nothing it times was touched; not run again); the quick scripted run **c42270d57a05** to the bit (its kept file
+  not written); two players (`net.mjs 30`) agree: boats 0.47 m, players 0.44 m, rudders 0; the golden views 24 of 24 within
+  their limits against batch H's take; `body` 0.009 m and `hands` 0.046 m pass; `hands.mjs --only ship` 0.000 m. The horizon set not run
+  again on the batch: I17 changes only generated islands (none in the set, which runs without `-made-islands`) and B262 only
+  the ship; its run with F11 under them is F11's entry. Frame rate: not judged (F11's entry: the machine was loaded).
