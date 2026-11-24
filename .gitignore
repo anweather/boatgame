@@ -30,3 +30,4 @@ tools/sealook/data.js
 tools/sealook/refs/
 __pycache__/
 tools/atlas/out/
+tools/loop/out/

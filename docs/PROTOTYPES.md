@@ -13,6 +13,8 @@ built in Unity. Keep the questions apart: "is sailing fun", "is risk fun",
 | U1 | The sailing test | Is driving a boat fun? The water and boats for real | below; built but for the updater; its question waits on the M1 playtest |
 | U2 | Building boats | Is building and changing a boat from parts fun? (D9) | below; lashing, mending and the raft from its parts built |
 | U3 | Better boats | Does a new resource make a boat you can feel is better (and different)? | below; not started |
+| P6 | The loop on the chart | Do asks and coins pull a crew out to sea, or feel like chores? Is the pace right from raft to canoe to ship? Is finding things from lookouts fun? (D25, D34, D36) | `tools/loop/` (a browser page on the generated world; below) |
+| E1 | A computer crew | Pacing in numbers: coins an hour by ask kind, hours of play to the canoe and the ship, where the time goes (K09) | `tools/loop/bot.mjs` on P6's rules (below) |
 | P5 | The village | Does coming home to a village that worked while you were away pull you back out? Are jobs without micromanaging enough to care about? (D6) | not written |
 
 P1 to P3 need: hex paper (or squared paper), pencils, a few tokens, a screen
@@ -121,3 +123,17 @@ gale), a keel timber (less sideways drift, but the boat sits deeper). Bigger
 boats have pros and cons that come out of the physics: faster, steadier, more
 cargo and crew, but they draw more (the reef keeps them out of the shallows),
 need a crew to row and turn slowly. No motors: oars and sails only.
+## P6 and E1: the loop on the chart, and a crew played by the computer (2026-11-24)
+
+Built outside Unity (the user, 2026-11-24: "A and E"). `tools/loop/rules.js` is the loop's rules, with no page or Node
+code; `index.html` plays them by hand on a chart that shows only what has been sighted; `crew.js` plays them alone, and
+`bot.mjs` prints its pacing. The world is the island maker's (`islands loop 1 tools/loop/out`, about 50 s): every
+island with its goods, fish, beasts, wrecks, sites, views, anchorage and coast, home, the wreck cay and the forest
+island, and the five cities. The rules count **real minutes of play**: a game day is 20 of them (play's pace), boats
+sail at their real speeds (raft 1.7 m/s, canoe 2.6, ship 4), and storms come over each 12 km patch every 1.5 game
+days, 4 minutes overhead after 6 minutes of signs, never within 10 km of home (`Storms`' own numbers). The asks are
+the goals module's twelve kinds and their pay (D25), plus a painter who pays to hear of a view (D36); the canoe and the
+ship are earned as D34 says. Prototype rules: the hash is the prototype's own, not `Seeded`.
+
+Run: `node tools/loop/bot.mjs --hours 60 --crews 8`; serve `tools/loop/` with `out/loop.json` beside it and open
+`index.html`; `node --test tools/loop/rules.test.mjs`. Findings: `docs/studies/gameplay-loop-2026-11-23.md`, section 17.

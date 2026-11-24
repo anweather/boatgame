@@ -59,6 +59,9 @@ public static class Program
             case "ground":
                 GroundTool.Run(seed, args.Length > 2 ? args[2] : "error", args.Length > 3 ? int.Parse(args[3]) : 1);
                 return 0;
+            case "loop":
+                LoopExport.Write(seed, args.Length > 2 ? args[2] : "tools/loop/out");
+                return 0;
             case "closeup":
                 Closeup(seed, args.Length > 2 ? args[2] : "closeup.png");
                 return 0;

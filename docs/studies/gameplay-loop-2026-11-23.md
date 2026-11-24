@@ -729,3 +729,45 @@ a set; `Spectacle.cs` is a guide to the intent, not the game's picture.
   stone window, as earthworks.
 - **V3: the tells and the timed sights** as data for the game (where the sound, the plume or the glow is, and when).
 - **V4, in Unity:** drawing them (I01's raising steps, props and effects).
+
+## 17. The loop played: a crew on the chart, by hand and by the computer (added 2026-11-24, P6 and E1)
+
+The user chose to prototype the loop outside Unity (A) and a crew played by the computer (E). Both run one set of rules
+(`tools/loop/rules.js`) on the island maker's world; the page is at the chart's side, the numbers come from
+`node tools/loop/bot.mjs --hours 60 --crews 8`. The crew is greedy and simple: its numbers say what the rules allow, not
+what a good player would do, so read them as the shape of the pacing, not its last word.
+
+**The finding that changes the most: the two clocks.** A game day is 20 minutes of play, and boats move at their real
+speeds, so a 6 km raft crossing to the forest island takes about an hour of play: three game days. The goals module
+(D25) was written as if a day were 24 real hours: its deadlines (`Stall.Day` = 86,400 s), a ferry's "be quick", fish
+that spoil "in a day" and the race "by sundown" all assume the clock and the boats agree. In play, "we feast tomorrow"
+is 20 minutes away and fish spoil on the way home. Every time-bound ask needs its deadline in minutes of play, and
+"tomorrow" in the asks' words needs another meaning, or the world's day needs to be longer. That is the user's call.
+
+What eight crews did in 60 hours of play each (seed 1):
+
+- **Sailing is the game: 90% of the time.** Islands near home are 5 to 9 km apart: 45 to 90 minutes a crossing by raft,
+  30 to 60 by canoe. Everything else (gathering, fishing, climbing, views, trade) is 10%.
+- **The canoe comes after about 8 hours of play** (all eight crews, 4.7 to 9.1 h), most of it hauling timber and resin
+  from the forest island, a log at a time.
+- **The ship came to one crew in eight, after 35 hours.** The others had the coins (4 to 7 gold, the ship is 6) but not
+  the city's standing: the nearest great city is 22 km from home, the last 18 km open water, two to three hours by
+  canoe, and on that crossing a storm comes over most times (crews were caught 2 to 27 times in 60 hours). The city
+  is the wall.
+- **Pay: 1 to 4 silver an hour of play.** By kind, a feast's fish (caught at the village, 8 minutes) pays about 240
+  bronze an hour; carrying and fetching, paid at 6 bronze a km, pay 13 to 19 an hour, because a km by raft is 10 minutes.
+  Pay by the km rewards fast boats twelve times over the raft; pay by the hour would not.
+- **Exploring is slow.** Crews sight 20 to 50 islands and land on 6 to 11 in 60 hours.
+
+What it suggests (each a dial or a decision, none taken):
+
+1. **Decide the asks' clock** (the finding above): minutes of play, or a longer world day.
+2. **Pay by the time an ask takes for the boat it needs**, not by the km, so the raft's first hours pay their way.
+3. **Bring the city closer, or the crossing shorter**: a lane of islands toward it, a trader that tows a canoe, or the
+   ship commissioned from the village with the city's goods.
+4. **Fewer storms on the main crossings**, or signs long enough to turn back: a storm every half hour of play over a
+   patch meets most crossings over an hour.
+5. **Slow fish and fast feasts don't mix**: give the village's own asks room to be short and the far ones room to be
+   long.
+
+The page lets the user feel each of these by hand: take a parcel to the next island and watch the hour go.
