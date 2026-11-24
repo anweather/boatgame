@@ -63,4 +63,6 @@ test("the wrapped tools' numbers read from their lines", () => {
   assert.equal(tiedAfter('a minute later: Own raft at (1, 2) untied').pass, false);
   const csv = '# card\nview,fps,frame_ms,main_ms,render_ms,gpu_ms,p99_ms,worst_ms,frames,hitches (when:ms over 25)\narrive-home,200,5,1,1,1,9,31.5,900,3.2:31.5\narrive-forest,180,5,1,1,1,9,22,900,';
   assert.deepEqual(arrivals(csv).map((r) => r.worst), [31.5, 22]);
+  const now = '# card\nview,fps,frame_ms,main_ms,render_ms,gpu_ms,p99_ms,worst_ms,frames,over_16.6_pct,hitches (when:ms over 16.6)\narrive-home,200,5,1,1,1,9,17.5,900,0.11, 3.2:17.5gcw[Islands.Update:9.1]';
+  assert.deepEqual(arrivals(now).map((r) => [r.worst, r.over, r.hitches.trim()]), [[17.5, 0.11, '3.2:17.5gcw[Islands.Update:9.1]']]);
 });

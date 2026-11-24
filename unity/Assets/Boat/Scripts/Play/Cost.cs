@@ -18,7 +18,23 @@ public static class Cost
     static readonly Dictionary<string, int> ids = new();
     static readonly List<string> names = new();
     static long[] ticks = new long[64];
+    static long[] atLastLook = new long[64];
     static int sinceFrame = -1;
+
+    public static (string name, double ms) DearestSinceLastLook()
+    {
+        if (atLastLook.Length < ticks.Length) System.Array.Resize(ref atLastLook, ticks.Length);
+        string dearest = "";
+        long most = 0;
+        for (int i = 0; i < names.Count; i++)
+        {
+            long spent = ticks[i] - atLastLook[i];
+            if (spent < 0) spent = ticks[i];
+            if (spent > most) { most = spent; dearest = names[i]; }
+            atLastLook[i] = ticks[i];
+        }
+        return (dearest, most * 1000.0 / Stopwatch.Frequency);
+    }
 
     public static Scope Of(string name)
     {

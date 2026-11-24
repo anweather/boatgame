@@ -31,7 +31,7 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   on the other thread too (`ForestStand.Lay`, T36), so the frame it lands in only hands them over. Arriving is
   measured in a build: `node tools/measure/bench.mjs 2560 1440 "" -bench-views arrive-home,arrive-wreck,arrive-forest`
   (`BenchViews.Arriving`: the view starts 5.2 km off the island, beyond where it is dropped, and comes in at 60 m/s
-  to 1.4 km, the worst frame and the hitches over 25 ms in the table; left out of the plain bench).
+  to 1.4 km, the worst frame, the share of frames over 16.6 ms and the hitches over 16.6 ms in the table (T75: each hitch with the dearest part of ours in its frame, `[name:ms]`); left out of the plain bench).
 - **Raising steps (R05, D22):** `Islands` names no land feature but the materials the scene's builder hands it. Each feature is a `RaisingStep` in its own file
   in `Scripts/Land/Raising/` (the ground, the surf's bed, the palms, the forest, the flax, the rocks, the plants, the
   hill path, the ground's look, the grass, the far shapes), found by reflection, each saying what it adds and when:

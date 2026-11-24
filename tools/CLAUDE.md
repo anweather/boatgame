@@ -274,7 +274,7 @@ shows what changed.
   card (B58's view drew without end until it was fixed).
 - **Arriving at an island (T36):** `-bench-views arrive-home,arrive-wreck,arrive-forest` (named only; not in the
   plain run): the view comes in at 60 m/s from 5.2 km to 1.4 km off the island, so the island is raised in the
-  run; read the `worst_ms` and the hitches (each `when:ms`, marked `gc` when the collector ran in that frame and `w` when
+  run; read the `worst_ms`, the `over_16.6_pct` (the share of frames over a sixtieth of a second, T75) and the hitches over 16.6 ms (each `when:ms`, then `[part:ms]`, the dearest `Cost` name in that frame when it took 1 ms or more, T75, marked `gc` when the collector ran in that frame and `w` when
   an island was being made or raised on a worker then, I13) (`../unity/docs/islands-and-land.md`). `-bench-arrive "<name>@<x>,<z>;..."` adds arrivals at any island by its centre, from 5.2 to 1.4 km off its
   reach (I07: the island maker's islands with `-made-islands`).
 - **Sailing toward a generated island (I15):** `-bench-sail "<name>@<x>,<z>;..."` flies the eye from 15 km to 0.5 km off
@@ -362,7 +362,7 @@ their tests. `FrameMeter.Record` turns its pictures the right way up itself wher
 | `dock` | B246, B255 | `make/net.mjs <folder> 75 local dock --three`: three copies of the build, the bell struck, a raft brought to the berth, taken, towed off, a second brought and taken; the half-seconds any raft flickered on any copy (none) |
 | `switches` | T49 | `make/net.mjs <folder> 60 local switches`: the joiner lashes the autopilot peg, strikes the gong, makes an offering at the storm shrine, touches the calm stone and lets the peg go; the host sees each and the joiner keeps the host's hour; its checks not met (none) |
 | `bell` | B255 | `measure/boats/bell.mjs`: the bell brings a raft to an empty berth and sounds flat while one lies there; its checks not met (none) |
-| `arrive` | T36 | `measure/bench.mjs`'s arrivals at the three islands at 1920x1080: the slowest frame (50 ms) |
+| `arrive` | T36 | `measure/bench.mjs`'s arrivals at the three islands at 1920x1080: the slowest frame (16.6 ms, a sixtieth of a second, T75; 50 ms before) and each view's share of frames over it |
 | `errors` | | exceptions of ours in the build's log, started as a player starts it and aboard, and in the Editor's console over the guards before it (none) |
 
 - **The rule (`docs/work/how-we-work.md`):** a playtest problem is done only with its guard in the set, failing

@@ -19,7 +19,9 @@ public class FrameMeter : MonoBehaviour
 
     public bool show = false; // (F3 opens it)
 
-    public struct Times { public double frame, main, render, gpu, worst, p99; public int frames; }
+    public struct Times { public double frame, main, render, gpu, worst, p99, overLongShare; public int frames; }
+
+    public const float LongFrameMs = 1000f / 60f;
 
     readonly FrameTiming[] timing = new FrameTiming[1];
     float frameMs, mainMs, renderMs, gpuMs, worstMs, worstSoFar, worstSince;
@@ -60,7 +62,13 @@ public class FrameMeter : MonoBehaviour
         if (measuring != null)
         {
             measuring.Add(ms);
-            if (ms > 25f) hitches.Append($" {Time.realtimeSinceStartup - began:0.0}s:{ms:0}{(gcNow > lastGc ? "gc" : "")}{(IslandPlan.Making > 0 ? "w" : "")}");
+            var dearest = Cost.DearestSinceLastLook();
+            if (ms > LongFrameMs)
+            {
+                overLong++;
+                hitches.Append($" {Time.realtimeSinceStartup - began:0.0}s:{ms:0.0}{(gcNow > lastGc ? "gc" : "")}{(IslandPlan.Making > 0 ? "w" : "")}");
+                if (dearest.ms >= 1.0) hitches.Append($"[{dearest.name.Replace(' ', '_')}:{dearest.ms:0.0}]");
+            }
             lastGc = gcNow;
             if (got) { sumMain += timing[0].cpuMainThreadFrameTime; sumRender += timing[0].cpuRenderThreadFrameTime; sumGpu += timing[0].gpuFrameTime; timed++; }
         }
@@ -91,14 +99,14 @@ public class FrameMeter : MonoBehaviour
     string benching;
     float began;
     readonly StringBuilder hitches = new();
-    int lastGc;
+    int lastGc, overLong;
 
     /// <summary>Starts counting frames (Stop gives the times since).</summary>
     public void Begin()
     {
         measuring = new List<float>(4096);
         sumMain = sumRender = sumGpu = 0.0; timed = 0;
-        began = Time.realtimeSinceStartup; hitches.Clear(); lastGc = System.GC.CollectionCount(0);
+        began = Time.realtimeSinceStartup; hitches.Clear(); lastGc = System.GC.CollectionCount(0); overLong = 0; Cost.DearestSinceLastLook();
     }
 
     public Times Stop()
@@ -112,6 +120,7 @@ public class FrameMeter : MonoBehaviour
         t.frames = m.Count;
         t.frame = sum / m.Count;
         t.worst = m[^1];
+        t.overLongShare = 100.0 * overLong / m.Count;
         t.p99 = m[Mathf.Min(m.Count - 1, (int)(m.Count * 0.99f))];
         if (timed > 0) { t.main = sumMain / timed; t.render = sumRender / timed; t.gpu = sumGpu / timed; }
         return t;
@@ -291,7 +300,7 @@ public class FrameMeter : MonoBehaviour
         var inv = CultureInfo.InvariantCulture;
         var sb = new StringBuilder();
         sb.AppendLine($"# {SystemInfo.graphicsDeviceName}, {SystemInfo.processorType}, {Screen.width}x{Screen.height}, {SystemInfo.graphicsDeviceType}, {Application.unityVersion}");
-        sb.AppendLine("view,fps,frame_ms,main_ms,render_ms,gpu_ms,p99_ms,worst_ms,frames,hitches (when:ms over 25)");
+        sb.AppendLine("view,fps,frame_ms,main_ms,render_ms,gpu_ms,p99_ms,worst_ms,frames,over_16.6_pct,hitches (when:ms over 16.6)");
         yield return new WaitForSecondsRealtime(3f);
         string only = null;
         var args = System.Environment.GetCommandLineArgs();
@@ -343,8 +352,8 @@ public class FrameMeter : MonoBehaviour
             // (What each part of the game cost the main thread in this view, beside the table.)
             costs.AppendLine("== " + v.name).AppendLine(Cost.Report());
             File.WriteAllText(Path.ChangeExtension(benchFile, ".costs.txt"), costs.ToString());
-            sb.AppendLine(string.Format(inv, "{0},{1:0.0},{2:0.00},{3:0.00},{4:0.00},{5:0.00},{6:0.00},{7:0.00},{8},{9}",
-                v.name, t.frame > 0 ? 1000.0 / t.frame : 0, t.frame, t.main, t.render, t.gpu, t.p99, t.worst, t.frames, hitches));
+            sb.AppendLine(string.Format(inv, "{0},{1:0.0},{2:0.00},{3:0.00},{4:0.00},{5:0.00},{6:0.00},{7:0.00},{8},{9:0.00},{10}",
+                v.name, t.frame > 0 ? 1000.0 / t.frame : 0, t.frame, t.main, t.render, t.gpu, t.p99, t.worst, t.frames, t.overLongShare, hitches));
             File.WriteAllText(benchFile, sb.ToString());
         }
         Application.Quit();
