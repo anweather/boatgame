@@ -11865,3 +11865,45 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
 ## The user on the boat in water and weather (2026-11-23)
 - The wind on the hull: yes, always. One rower still makes way into a fresh wind. A ship left beam-on in a great storm is lost over ten minutes or so. Her roll period stays 5.1 s. All four are B307, in the core on top of the stack; B309 merges the lot in Unity after it.
 
+
+## B307 The wind on the hull always; one rower makes way; a ship left beam-on in a great storm is lost in about ten minutes (2026-11-24, the PC's second clone; for the curator; waits for a Unity merge, B309)
+
+- Branch: `task/B307-the-wind-on-the-hull-always`, from B288's (u1-sailing-test's tip merged in for the spec). Layer:
+  near (the boat's step: every boat) and the sea's plain sums (`Breakers`).
+- Seen wrong first, the wind on the hull counted always at the study's 120 m2 from every side (B288 otherwise): the
+  ship by the plan's measure across 9.0 knots (-4%), broad 9.3 (+5%), running 8.3 (+9%); her turn 166 m and only 4.7
+  knots at a 0.4 set; one rower straight into a fresh wind -0.7 knots, 40 degrees off 0.2 (two -0.2/0.3, three
+  0.1/0.6); and in a great storm left beam-on, nobody bailing, she lived the 12 minutes (12% water, all of it the
+  first seconds' own, nothing from the breaking crests: her rail is never within their 0.4 m). `HullWindTests`' two
+  plain tests fail on B288's code.
+- Built, each the user's answer by a named number: `BoatStep.Windage` pushes every boat's hull and rigging always,
+  flat, `BoatDesign.windage` times the wind's part across her and `BoatDesign.windageAhead` (0: the same) its part
+  along her. The ship's from ahead is her beam over her length of her 120 m2, 30 m2 (`ShipPlan.WindageAhead`); every
+  other boat's as abeam, so the canoes' and the raft's table cells stay as B288 kept them (a share for every boat by
+  its beam and length was tried first: it moved the dugout's fresh beam-on and both canoes' gale cells). The raft's
+  sail tuned again, 12 to 10 m2 (its hull now feels the wind under sail): its first crossing 5 min 54 -> 6 min 01 s
+  (Unity's 6 min 03), and `QuickRunTests`' raft before the wind with the swell on the quarter 1.18 -> 1.15 m/s (B284's
+  failure gone, within 15% of Unity's 1.01). The ship's rudder 2.4 -> 4 m2 (`ShipPlan.RudderArea`) for her turn, and
+  the turn's test set 0.4 -> 0.5 of sail (`QuickRun.TurnSet`) so she starts it at about 6 knots as the test means (at
+  0.4 she makes 4.7 with the wind on her hull, outside its 5.5 to 6.5). A great storm's breaking crests
+  `Breakers.StormBreaks` (6.4) times a gale's in how high their water reaches over a gunwale and how fast it comes
+  aboard (`ReachAt`, `InflowAt`, said by the sea through `IBreakingSea`; a gale and below as B286). One hand bailing
+  the ship moves 0.12 m3 a stroke (`ShipPlan.BailScoop`, `BoatDesign.bailScoop`; a bucket 0.008, `Bilge.Bucket`). A
+  lie longer than three minutes holds its heading exactly (`CoreBody.holdHeading`): the yaw rate stopped alone let her
+  wander 68 degrees off head to sea in 8 minutes, and she went over there at 521 s. The table's ship rows lie 12
+  minutes (`QuickRun.ShipLieSeconds`). Measure: `node tools/sailing.mjs hull`.
+- Done when, line by line: (1) the ship's three speeds 9.4 (+0%), 9.2 (+4%), 7.8 (+2%): within a twentieth; her turn
+  127 m at 6.1 knots. (2) Into a fresh wind one rower 0.5 knots (0.52; 40 degrees off 0.51), two 1.7 (0.8), three 2.6
+  (1.8). (3) Beam-on in a great storm, nobody bailing: over at 575 s (9.6 minutes); bailed by two (13%, 58 m3),
+  turned head to sea (1%) and on her sea anchor (19 m3) she lives the 12 minutes. (4) Kept lines:
+  `docs/backlog/pictures/B307/kept-lines.txt`; the table on 12 minutes: `docs/backlog/pictures/B307/table.md`, every
+  outcome as kept. (5) the tests: below.
+- Moved most, for the curator (all in the kept-lines file): the ship's way to windward under all sail, 40 to 50
+  degrees off a fresh wind, 0.97, 1.11, 1.58 -> 0.24, 0.15, 0.22 knots made good (leeway 9 to 13 -> 20 to 24
+  degrees; her best now 0.68 at 60): the 120 m2 abeam beats her sails close-hauled. Under one sail in a storm wind
+  (level 5) across and broad she now goes over (rolled 80, 0 knots), where she lived at 63 and 44 degrees. Heeled
+  across a gale under all sail 22.9 -> 28.3 degrees. On her sea anchor in a great storm she drifts 2.4 -> 0.95 m/s,
+  the cone pulling 33 -> 7 kN (the wind finds 30 m2 of her from ahead, not 120), lying 16 -> 22 degrees off. Her wheel
+  held at its balance 40 degrees off the wind under one sail -17 -> -35 degrees (the test asks it only from 90 off,
+  where it is -8 against 10). B202's canoe held in the swell (`sailing.mjs roll`) moves astern and on the quarter:
+  the core's canoe there has its sail set (play's is down), so its hull now feels the wind.

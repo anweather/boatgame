@@ -1,0 +1,383 @@
+B307 the wind on the hull always: every kept sailing line on B288 (before, b7240daa) and B307 (after); each line that moved, its numbers before -> after (a line whose wording changed, lived to OVER, is shown whole). default, seas and reach after the raft's sail was tuned again (d748f935); table after the ship's 12-minute lie held its heading exactly (4a3e6e43); the rest on 282e8831 (the ship's and the canoes' lines do not hang on the raft's sail). hull, the new measure, at the end, with its numbers on B288 and on the way.
+
+== default: 50 lines before, 50 after
+  9 the first crossing: arrived in 5 min 54 s | raft went 640 m (1.80 m/s), 640 m the way meant | tipped to 15 d: 5->6, 54->01, 1.80->1.77, 15->14, -0.7->-0.9, 104.8->104.2, 103.6->102.9, 4->5, 58->06
+  B87 the raft under full sail set going at 2 m/s in a dead calm, made good each 10 s: 1.20, 0.60, 0.41, 0.33, 0: 0.20->0.19
+  B112 no swell: 1.17 m/s down the wind, 0.33 across it, heading 21 degrees off the wind at the end: 1.17->1.16, 0.33->0.12, 21->5
+  B112 the swell astern: 1.19 m/s down the wind, -0.02 across it, heading 2 degrees off the wind at the end: 1.19->1.17, -0.02->0.04, 2->-1
+  B112 the swell on the quarter: 1.18 m/s down the wind, -0.02 across it, heading 4 degrees off the wind at the : 1.18->1.15, -0.02->-0.00, 4->3
+  B112 the swell abeam: 1.14->1.13, -0.21->-0.10, -10->-2
+    arrived in                                     Unity   6 min 03 s   core   5 min 54 s     -2%  ok: 5->6, 54->01, -2->-1
+  BEFORE:   its speed (m/s)                                Unity         1.76   core          1.8     +2%  ok
+  AFTER:    its speed (m/s)                                Unity         1.76   core         1.77     +1%  ok
+    the gust struck, from the dock (m)             Unity        102.5   core        104.8     +2%  ok: 104.8->104.2
+    the mast broke, from the dock (m)              Unity        101.1   core        103.6     +2%  ok: 103.6->102.9
+    the mast broke, into the trip                  Unity   5 min 02 s   core   4 min 58 s     -1%  ok: 4->5, 58->06, -1->+1
+    tipped to (deg)                                Unity           15   core           15     +0%: 15->14, +0->-7
+    carried, lowest (m)                            Unity         -0.8   core         -0.7    +13%: -0.7->-0.9, +13->-12
+  BEFORE:   made good 50 to 60 s (m/s)                     Unity          0.2   core          0.2     +0%  ok
+  AFTER:    made good 50 to 60 s (m/s)                     Unity          0.2   core         0.19     -5%  ok
+    no swell (m/s down the wind)                   Unity         0.97   core         1.17    +21%  over 15%, nam: 1.17->1.16, +21->+20
+    the swell astern (m/s down the wind)           Unity          0.9   core         1.19    +32%  over 15%, nam: 1.19->1.17, +32->+30
+    the swell on the quarter (m/s down the wind)   Unity         0.89   core         1.18    +33%  over 15%, nam: 1.18->1.15, +33->+29
+    the swell abeam (m/s down the wind)            Unity         0.91   core         1.14    +25%  over 15%, nam: 1.14->1.13, +25->+24
+== roll: 24 lines before, 24 after
+  H02 swell abeam: 157.36->157.38, 30.07->30.04
+  H02 swell on the quarter: 5.19->5.20, 6.22->6.23, 17.7->17.8
+  H02 swell astern: roll 12.36 deg rms (67.7 at most), pitch 15.57 deg rms (68.5 at most): 12.36->9.49, 67.7->48.6, 15.57->9.85, 68.5->57.8
+  H02 swell abeam: 146.70->146.52, 41.53->41.67
+  H02 swell on the quarter: 9.33->8.38, 27.3->23.4, 9.62->5.92, 59.7->13.6
+  H02 swell astern: 153.81->127.24, 51.19->46.69, 84.2->89.8
+== ship: 13 lines before, 13 after
+  B260 the ship in still water: her waterline at -2.91 m from the gunwale's middle (the plan -2.90), the lowest : 2.0->1.9, 0.2->0.1, -0.1->-0.2
+  B260 Ship across (90 degrees off a wind level 2.0, 8 m/s): 9.5 knots, heeled 6.3 deg, leeway 3 deg, at most 0 : 9.5->9.4, 6.3->7.3, 3->4, 7->8
+  B260 Ship broad (135 degrees off a wind level 2.0, 8 m/s): 9.1 knots, heeled 5.1 deg, leeway 1 deg, at most 0 : 9.1->8.9, 5.1->5.3
+  B260 Ship running (180 degrees off a wind level 2.0, 8 m/s): 7.6 knots, heeled 3.6 deg, leeway 0 deg, at most : 3.6->3.4
+  B270 Ship across (90 degrees off a wind level 2.0, 8 m/s), the wheel held at -2.0 degrees for the last 5 minut: -2.0->-3.9, 9.8->9.5, 5.5->7.2, 2->4, 8->7
+  B283 Ship across (90 degrees off a fresh wind), the wheel held, 900 s after 600 s under way, 3 starts: 9.6 kno: 9.6->9.4, 9.6->9.5, +2->+0
+  B270 Ship broad (135 degrees off a wind level 2.0, 8 m/s), the wheel held at -0.7 degrees for the last 5 minut: -0.7->-0.9, 9.2->9.0, 4.6->3.8, 4->3
+  B283 Ship broad (135 degrees off a fresh wind), the wheel held, 900 s after 600 s under way, 3 starts: 9.1 kno: 9.1->9.2, 9.2->9.3, +3->+4
+  B270 Ship running (180 degrees off a wind level 2.0, 8 m/s), the wheel held at +0.1 degrees for the last 5 min: +0.1->-0.3, 7.5->7.7, 3.1->3.3
+  B283 Ship running (180 degrees off a fresh wind), the wheel held, 900 s after 600 s under way, 3 starts: 7.7->7.8, 7.5->7.7, 7.8->7.9, +1->+2
+== course: 34 lines before, 34 after
+  B270 Ship middle, 40 degrees off a wind level 2.0, the wheel held at -17.4 degrees of rudder (steered: -17.4 o: -17.4->-35.0, -17.4->-33.6, 2->6, 1.8->6.8, 19.4->16.8, 0.6->0.9
+  B270 Ship fore, 40 degrees off a wind level 2.0, the wheel held at -19.5 degrees of rudder (steered: -17.5 on : -19.5->-35.0, -17.5->-33.3, 2->6, 2.2->6.8, 20.7->16.3, 0.6->0.9
+  B270 Ship aft, 40 degrees off a wind level 2.0, the wheel held at -19.3 degrees of rudder (steered: -17.3 on a: -19.3->-35.0, -17.3->-33.7, 2->6, 1.5->6.6, 25.9->17.1, 0.6->0.9
+  B270 Ship middle+fore, 40 degrees off a wind level 2.0, the wheel held at -17.1 degrees of rudder (steered: -1: -17.1->-31.1, -19.1->-29.1, 0.4->0.7, 20.6->9.4, 2.7->1.6
+  B270 Ship middle+aft, 40 degrees off a wind level 2.0, the wheel held at -18.6 degrees of rudder (steered: -18: -18.6->-31.2, -18.6->-29.2, 0.1->0.9, 11.8->10.8, 2.0->1.6
+  B270 Ship fore+aft, 40 degrees off a wind level 2.0, the wheel held at -18.1 degrees of rudder (steered: -18.1: -18.1->-29.2, -18.1->-29.2, 1.5->0.7, 11.9->11.6, 1.9->1.7
+  B270 Ship middle+fore+aft, 40 degrees off a wind level 2.0, the wheel held at -18.5 degrees of rudder (steered: -18.5->-26.1, -18.5->-26.1, 1.8->0.7, 17.5->8.0, 2.0->1.9
+  B270 Ship middle, 90 degrees off a wind level 2.0, the wheel held at -4.0 degrees of rudder (steered: -2.0 on : -4.0->-8.0, -2.0->-6.0, 0.3->1.5, 12.8->11.0, 5.1->4.9
+  B270 Ship fore, 90 degrees off a wind level 2.0, the wheel held at -4.0 degrees of rudder (steered: -2.0 on av: -4.0->-8.0, -2.0->-6.0, 0.3->1.3, 12.9->10.2, 5.1->4.8
+  B270 Ship aft, 90 degrees off a wind level 2.0, the wheel held at -2.0 degrees of rudder (steered: -2.0 on ave: -2.0->-6.0, -2.0->-6.0, 0.4->0.7, 7.6->7.0, 5.5->5.3
+  B270 Ship middle+fore, 90 degrees off a wind level 2.0, the wheel held at -3.0 degrees of rudder (steered: -3.: -3.0->-5.2, -3.0->-5.2, 0.8->0.7, 13.3->2.9, 8.1->7.4
+  B270 Ship middle+aft, 90 degrees off a wind level 2.0, the wheel held at -3.0 degrees of rudder (steered: -3.0: -3.0->-5.2, -3.0->-5.2, 0.8->0.6, 12.0->2.7, 8.1->7.4
+  B270 Ship fore+aft, 90 degrees off a wind level 2.0, the wheel held at -3.0 degrees of rudder (steered: -3.0 o: -3.0->-5.2, -3.0->-5.2, 1.0->0.7, 13.5->2.7, 8.1->7.4
+  B270 Ship middle+fore+aft, 90 degrees off a wind level 2.0, the wheel held at -2.3 degrees of rudder (steered:: -2.3->-6.0, -2.3->-4.0, 0.8->0.4, 5.7->9.2, 9.7->8.6
+  B270 Ship middle, 135 degrees off a wind level 2.0, the wheel held at -1.1 degrees of rudder (steered: -1.1 on: -1.1->-2.7, -1.1->-2.7, 0.3->0.8, 5.2->4.3, 5.9->6.0
+  B270 Ship fore, 135 degrees off a wind level 2.0, the wheel held at -1.1 degrees of rudder (steered: -1.1 on a: -1.1->-2.7, -1.1->-2.7, 1.8->0.8, 5.0->4.4, 6.2->6.0
+  B270 Ship aft, 135 degrees off a wind level 2.0, the wheel held at -1.1 degrees of rudder (steered: -1.1 on av: -1.1->-2.7, -1.1->-2.7, 0.1->0.8, 5.0->4.6, 5.9->6.0
+  B270 Ship middle+fore, 135 degrees off a wind level 2.0, the wheel held at -1.3 degrees of rudder (steered: -1: -1.3->-1.5, -1.3->-1.5, 0.3->0.6, 4.8->4.3, 7.8->7.7
+  B270 Ship middle+aft, 135 degrees off a wind level 2.0, the wheel held at -1.3 degrees of rudder (steered: -1.: -1.3->-1.5, -1.3->-1.5, 0.8->0.0, 5.1->4.2, 8.1->7.7
+  B270 Ship fore+aft, 135 degrees off a wind level 2.0, the wheel held at -1.3 degrees of rudder (steered: -1.3 : -1.3->-1.5, -1.3->-1.5, 0.8->1.4, 6.6->5.7, 8.2->7.8
+  B270 Ship middle+fore+aft, 135 degrees off a wind level 2.0, the wheel held at -0.5 degrees of rudder (steered: -0.5->-1.2, -0.5->-1.2, 1.0->0.9, 6.4->8.9, 8.8->9.1
+  B270 Ship middle, 180 degrees off a wind level 2.0, the wheel held at +0.5 degrees of rudder (steered: +0.5 on: +0.5->+0.6, +0.5->+0.6, 3.0->1.7, 7.3->9.2, 5.1->5.6
+  B270 Ship fore, 180 degrees off a wind level 2.0, the wheel held at +0.5 degrees of rudder (steered: +0.5 on a: 0.9->0.2, 6.8->7.4, 5.1->5.4
+  B270 Ship aft, 180 degrees off a wind level 2.0, the wheel held at +0.5 degrees of rudder (steered: +0.5 on av: +0.5->+0.4, +0.5->+0.4, 0.5->2.1, 7.5->6.3, 5.0->5.2
+  B270 Ship middle+fore, 180 degrees off a wind level 2.0, the wheel held at -0.1 degrees of rudder (steered: -0: -0.1->0.0, -0.1->0.0, 0.6->0.7, 4.7->6.4, 7.1->6.6
+  B270 Ship middle+aft, 180 degrees off a wind level 2.0, the wheel held at 0.0 degrees of rudder (steered: 0.0 : 1.4->2.5, 3.7->7.6, 6.8->6.6
+  B270 Ship fore+aft, 180 degrees off a wind level 2.0, the wheel held at 0.0 degrees of rudder (steered: 0.0 on: 1.3->0.2, 5.0->6.1, 6.9->6.6
+  B270 Ship middle+fore+aft, 180 degrees off a wind level 2.0, the wheel held at +0.1 degrees of rudder (steered: +0.1->-0.4, +0.1->-0.4, 1.0->3.4, 6.9->7.3, 7.6->7.5
+  B270 Ship no sail, the wheel centred, a 1.0 m swell (101 m long), lying still: her bow from 1 to 58 degrees of: 58->66, 11.9->13.0, 14.8->19.3, 0.6->0.5
+  B270 Ship no sail, the wheel centred, a 1.0 m swell (101 m long), lying still: her bow from 43 to 74 degrees o: 9.5->9.7
+  B270 Ship no sail, the wheel centred, a 1.0 m swell (101 m long), lying still: her bow from 91 to 95 degrees o: 0.8->0.7, 2.3->2.2
+  B270 Ship no sail, the wheel centred, a 1.0 m swell (101 m long), lying still: her bow from 135 to 108 degrees: 135->136, 108->111, 5.7->5.2, 7.4->6.8
+  B270 Ship no sail, the wheel centred, a 1.0 m swell (101 m long), lying still: her bow from 179 to 175 degrees: 175->176, 1.2->1.0, 2.3->2.0
+  B270 Ship middle+fore+aft set 0.40 at 6.1 knots, 90 degrees off a wind level 2.0, the wheel hard over away fro: 0.40->0.50, 40->38, 68->66, 136->115, 142->127
+== oars: 14 lines before, 14 after
+  B273 Ship in a calm, 2 players at the rowing places, every oar pulling: 3.8 knots: 3.8->3.7
+  B273 Ship in a calm, 3 players at the rowing places, every oar pulling: 4.3 knots: 4.3->4.2
+  B273 Ship in a calm from a standstill, one player: the port oars pulling and the starboard backing, round 360 : 270->282, 0.4->1.1, 29->30
+  B273 Ship in a calm at 3.0 knots, one player backing every oar: stopped (under 0.1 knots) in 46 s and 30 m; le: 396->386
+  B273 Ship rowed 0 degrees off a wind level 2.0, the sails furled, one player: -0.7 knots made good along her h: -0.7->0.5, 73->74
+  B273 Ship rowed 40 degrees off a wind level 2.0, the sails furled, one player: 0.2 knots made good along her h: 0.2->0.5, 66->65
+  B273 Ship 90 degrees off a wind level 2.0, every sail set and one player rowing: 9.6 knots made good along her: 9.6->9.3
+  B273 Ship 135 degrees off a wind level 2.0, every sail set and one player rowing: 9.3 knots made good along he: 9.3->9.2
+  B273 Ship rowed by one player in a 1.0 m swell (101 m long) from 45 degrees off her bow, no wind: 100 % of the: 2.9->3.0
+  B273 Ship rowed by one player in a 1.0 m swell (101 m long) from 90 degrees off her bow, no wind: 99 % of the : 2.9->3.0
+  B273 Ship rowed by one player in a 1.0 m swell (101 m long) from 135 degrees off her bow, no wind: 100 % of th: 3.0->3.1
+  B273 Ship rowed by one player in a 1.0 m swell (101 m long) from 180 degrees off her bow, no wind: 3.0->3.1
+== weather: 110 lines before, 110 after
+  B277 Ship heeled 10 degrees in still water and let go: 4.5->4.4, 3.7->3.6, 2.8->2.7, 1.9->1.8
+  B277 Ship heeled 30 degrees in still water and let go: 3.7->3.6, 2.0->1.9
+  B277 Ship in a 1 m swell (1.4 m significant), lying still, no sail, the sea ahead: roll 1.5 deg rms, 3.0 at mo: 1.5->1.6, 1.3->1.4
+  B277 Ship in a 1 m swell (1.4 m significant), rowed by one player, steered, the sea ahead: roll 0.1 deg rms, 0: 0.5->0.4, 3.0->3.1, 2.4->2.6
+  B277 Ship in a 1 m swell (1.4 m significant), rowed by one player, steered, the sea abeam: roll 2.2 deg rms, 3: 3.7->3.9, 1.9->2.0
+  B277 Ship in a 1 m swell (1.4 m significant), lying still, no sail, the sea astern: roll 0.2 deg rms, 0.4 at m: 0.4->0.5, 0.5->0.4
+  B277 Ship in a 1 m swell (1.4 m significant), rowed by one player, steered, the sea astern: roll 0.2 deg rms, : 0.5->0.6
+  B277 Ship in a 1 m swell (1.4 m significant), every sail set, steered, 90 degrees off the wind: roll 2.1 deg r: 2.1->2.2, 0.3->0.4, 0.6->0.7
+  B277 Ship in a 1 m swell (1.4 m significant), every sail set, steered, 135 degrees off the wind: roll 1.5 deg : 2.0->1.9, 1.3->1.4
+  B277 Ship in a 1 m swell (1.4 m significant), every sail set, steered, 180 degrees off the wind: roll 0.2 deg : 2.5->2.4
+  B277 Ship in the fresh sea (2.0 m significant), lying still, no sail, the sea ahead: roll 4.1 deg rms, 12.7 at: 4.1->3.4, 12.7->12.4, 6.5->6.7, 3.3->2.7, -0.8->-0.5
+  B277 Ship in the fresh sea (2.0 m significant), rowed by one player, steered, the sea ahead: roll 2.5 deg rms,: 6.6->8.9, 2.2->2.3, 6.8->7.1, 2.1->2.0, -0.7->0.2
+  B277 Ship in the fresh sea (2.0 m significant), lying still, no sail, the sea abeam: roll 4.0 deg rms, 14.0 at: 4.0->3.6, 14.0->13.3, 5.6->5.5, 3.3->2.9, 1.4->0.5
+  B277 Ship in the fresh sea (2.0 m significant), rowed by one player, steered, the sea abeam: roll 5.0 deg rms,: 5.0->4.9, 15.2->15.6, 1.7->1.9, 5.0->5.7, 4.0->3.9, 0.17->0.15, 0.9->0.8, 203->68
+  B277 Ship in the fresh sea (2.0 m significant), lying still, no sail, the sea astern: roll 2.2 deg rms, 6.3 at: 2.2->2.0, 6.3->5.7, 1.9->2.1, 4.5->6.6, 1.8->1.7, 4.3->2.4
+  B277 Ship in the fresh sea (2.0 m significant), rowed by one player, steered, the sea astern: roll 2.2 deg rms: 6.1->5.8, 1.9->2.0, 4.9->5.8, 5.0->3.7
+  BEFORE: B277 Ship in the fresh sea (2.0 m significant), every sail set, steered, 90 degrees off the wind: roll 7.8 deg rms, 16.6 at most; pitch 1.9 rms, 5.0 at most; heel 6.6 on average; a lee oar port's sill under the sea 1 % of the time (at most 0.12 m under); the rail under 0 %; at most 0 % water in her; 9.3 knots; first (s from laid): heeled past 20 never, a port under 4, the rail under never, water in her never, over never
+  AFTER:  B277 Ship in the fresh sea (2.0 m significant), every sail set, steered, 90 degrees off the wind: roll 8.7 deg rms, 20.2 at most; pitch 1.7 rms, 4.7 at most; heel 7.5 on average; a lee oar port's sill under the sea 0 % of the time (at most 0.21 m under); the rail under 0 %; at most 0 % water in her; 9.3 knots; first (s from laid): heeled past 20 78, a port under 4, the rail under never, water in her never, over never
+  B277 Ship in the fresh sea (2.0 m significant), every sail set, steered, 135 degrees off the wind: roll 6.2 de: 6.2->6.5, 16.7->18.9, 1.6->1.8, 4.8->5.0, 5.0->5.3, 9.2->9.1
+  B277 Ship in the fresh sea (2.0 m significant), every sail set, steered, 180 degrees off the wind: roll 2.8 de: 2.8->2.9, 7.0->7.5, 5.2->5.3, 2.3->2.4
+  B277 Ship in a gale's sea (4.0 m significant), lying still, no sail, the sea ahead: roll 8.3 deg rms, 26.8 at : 8.3->8.6, 26.8->22.9, 3.8->4.1, 12.3->12.4, 6.6->6.8, 0.58->0.34, -2.4->-1.2, 57->119
+  B277 Ship in a gale's sea (4.0 m significant), rowed by one player, steered, the sea ahead: roll 7.1 deg rms, : 7.1->6.9, 20.9->20.4, 4.4->5.2, 14.3->16.5, 1->2, 0.20->0.60, -2.4->-1.2, 57->224
+  B277 Ship in a gale's sea (4.0 m significant), lying still, no sail, the sea abeam: roll 8.9 deg rms, 26.0 at : 8.9->7.7, 26.0->25.6, 5.3->4.8, 12.5->16.4, 6.9->6.0, 6->2, 0.89->0.54, 1.9->0.6
+  B277 Ship in a gale's sea (4.0 m significant), rowed by one player, steered, the sea abeam: roll 11.9 deg rms,: 11.9->10.9, 37.1->29.1, 2.8->4.5, 7.5->13.4, 9.3->8.6, 10->8, 0.77->1.05, 0.2->0.6, 23->19
+  BEFORE: B277 Ship in a gale's sea (4.0 m significant), lying still, no sail, the sea astern: roll 6.7 deg rms, 18.9 at most; pitch 5.4 rms, 14.3 at most; heel 5.3 on average; a lee oar port's sill under the sea 0 % of the time (at most 0.00 m under); the rail under 0 %; at most 0 % water in her; 9.9 knots; first (s from laid): heeled past 20 never, a port under 0, the rail under 0, water in her never, over never
+  AFTER:  B277 Ship in a gale's sea (4.0 m significant), lying still, no sail, the sea astern: roll 6.1 deg rms, 15.7 at most; pitch 3.7 rms, 11.1 at most; heel 5.1 on average; a lee oar port's sill under the sea 0 % of the time (at most 0.00 m under); the rail under 0 %; at most 0 % water in her; 6.1 knots; first (s from laid): heeled past 20 22, a port under 0, the rail under 0, water in her never, over never
+  BEFORE: B277 Ship in a gale's sea (4.0 m significant), rowed by one player, steered, the sea astern: roll 6.2 deg rms, 15.2 at most; pitch 5.7 rms, 12.8 at most; heel 5.1 on average; a lee oar port's sill under the sea 1 % of the time (at most 0.27 m under); the rail under 0 %; at most 0 % water in her; 9.8 knots; first (s from laid): heeled past 20 never, a port under 0, the rail under 0, water in her never, over never
+  AFTER:  B277 Ship in a gale's sea (4.0 m significant), rowed by one player, steered, the sea astern: roll 7.4 deg rms, 19.9 at most; pitch 4.7 rms, 11.9 at most; heel 6.1 on average; a lee oar port's sill under the sea 2 % of the time (at most 0.25 m under); the rail under 0 %; at most 0 % water in her; 7.1 knots; first (s from laid): heeled past 20 22, a port under 0, the rail under 0, water in her never, over never
+  B277 Ship in a gale's sea (4.0 m significant), every sail set, steered, 90 degrees off the wind: roll 25.8 deg: 25.8->29.5, 45.7->49.9, 3.6->3.1, 10.8->10.7, 24.3->28.4, 65->86, 1.79->1.47, 3->2, 11.4->11.2, 11->12
+  B277 Ship in a gale's sea (4.0 m significant), every sail set, steered, 135 degrees off the wind: roll 12.5 de: 12.5->11.6, 33.3->29.0, 3.9->3.6, 10.1->9.6, 10.2->9.4, 8->4, 0.64->0.52
+  B277 Ship in a gale's sea (4.0 m significant), every sail set, steered, 180 degrees off the wind: roll 7.7 deg: 7.7->6.6, 21.9->17.6, 5.4->5.6, 14.3->14.5, 5.9->5.1, 0->1, 11.2->11.3
+  BEFORE: B277 Ship in a great storm's sea (10.4 m significant), lying still, no sail, the sea ahead: roll 19.5 deg rms, 43.9 at most; pitch 3.0 rms, 8.3 at most; heel 15.2 on average; a lee oar port's sill under the sea 30 % of the time (at most 1.16 m under); the rail under 0 %; at most 0 % water in her; -5.8 knots; first (s from laid): heeled past 20 42, a port under 0, the rail under 0, water in her never, over never
+  AFTER:  B277 Ship in a great storm's sea (10.4 m significant), lying still, no sail, the sea ahead: roll 17.5 deg rms, 45.3 at most; pitch 5.2 rms, 16.5 at most; heel 14.7 on average; a lee oar port's sill under the sea 29 % of the time (at most 2.17 m under); the rail under 2 %; at most 1 % water in her; -3.7 knots; first (s from laid): heeled past 20 53, a port under 0, the rail under 0, water in her 228, over never
+  B277 Ship in a great storm's sea (10.4 m significant), rowed by one player, steered, the sea ahead: roll 19.8 : 19.8->19.9, 55.5->47.9, 3.8->3.1, 16.5->10.6, 16.3->17.6, 30->31, 1.73->1.03, 1->0, -3.7->-2.6, 93->52
+  B277 Ship in a great storm's sea (10.4 m significant), lying still, no sail, the sea abeam: roll 14.5 deg rms,: 14.5->11.6, 38.2->29.2, 3.5->4.1, 11.3->11.1, 11.9->9.1, 25->15, 1.12->0.93, 11->10, 1.1->0.2
+  B277 Ship in a great storm's sea (10.4 m significant), rowed by one player, steered, the sea abeam: roll 13.0 : 13.0->14.8, 31.3->38.8, 2.8->3.4, 8.6->11.2, 11.3->12.5, 20->22, 0.53->1.03, 11->10, 1.2->0.4
+  B277 Ship in a great storm's sea (10.4 m significant), lying still, no sail, the sea astern: roll 3.1 deg rms,: 3.1->3.4, 8.8->8.9, 3.7->4.8, 10.2->10.7, 2.4->2.8, 0->1, 0.00->0.19, 11.3->9.5
+  B277 Ship in a great storm's sea (10.4 m significant), rowed by one player, steered, the sea astern: roll 2.4 : 2.4->3.0, 7.3->8.6, 3.7->5.2, 8.3->9.8, 1.8->2.4, 0->1, 0.00->0.16, 11.3->9.5
+  B277 Ship in a great storm's sea (10.4 m significant), every sail set, steered, 90 degrees off the wind: roll : 173.7->172.9, 5.2->4.3, 16.2->12.9, 173.6->172.8, 44->46, 1.18->1.07, 7.5->9.0
+  BEFORE: B277 Ship in a great storm's sea (10.4 m significant), every sail set, steered, 135 degrees off the wind: roll 136.9 deg rms, 153.9 at most; pitch 32.1 rms, 57.7 at most; heel 136.8 on average; a lee oar port's sill under the sea 100 % of the time (at most 16.05 m under); the rail under 100 %; at most 64 % water in her; 4.4 knots; SHE WENT OVER; first (s from laid): heeled past 20 1, a port under 0, the rail under 0, water in her 3, over 3
+  AFTER:  B277 Ship in a great storm's sea (10.4 m significant), every sail set, steered, 135 degrees off the wind: roll 172.5 deg rms, 180.0 at most; pitch 4.6 rms, 11.9 at most; heel 172.5 on average; a lee oar port's sill under the sea 53 % of the time (at most 0.97 m under); the rail under 100 %; at most 0 % water in her; 6.7 knots; SHE WENT OVER; first (s from laid): heeled past 20 1, a port under 0, the rail under 0, water in her never, over 3
+  BEFORE: B277 Ship in a great storm's sea (10.4 m significant), every sail set, steered, 180 degrees off the wind: roll 173.8 deg rms, 180.0 at most; pitch 5.2 rms, 14.1 at most; heel 173.7 on average; a lee oar port's sill under the sea 36 % of the time (at most 1.15 m under); the rail under 100 %; at most 0 % water in her; -0.6 knots; SHE WENT OVER; first (s from laid): heeled past 20 1, a port under 0, the rail under 0, water in her 3, over 3
+  AFTER:  B277 Ship in a great storm's sea (10.4 m significant), every sail set, steered, 180 degrees off the wind: roll 172.3 deg rms, 180.0 at most; pitch 4.7 rms, 13.7 at most; heel 172.2 on average; a lee oar port's sill under the sea 48 % of the time (at most 1.06 m under); the rail under 100 %; at most 0 % water in her; 0.5 knots; SHE WENT OVER; first (s from laid): heeled past 20 1, a port under 0, the rail under 0, water in her never, over 3
+  B277 Ship middle, across the fresh sea (wind level 2.0): heeled +1.8 deg to leeward on average (the sea's roll: +1.8->+2.7, 4.0->4.6, 14.8->17.1, 2.52->2.49, 1.24->1.36, 8->7
+  B277 Ship fore, across the fresh sea (wind level 2.0): heeled +1.8 deg to leeward on average (the sea's roll 4: +1.8->+2.7, 4.0->4.6, 15.0->16.4, 2.51->2.48, 1.23->1.50, 7->6
+  B277 Ship aft, across the fresh sea (wind level 2.0): heeled +1.8 deg to leeward on average (the sea's roll 4.: +1.8->+2.7, 4.0->4.6, 14.6->17.9, 2.52->2.49, 1.26->1.37, 8->7
+  B277 Ship middle+fore, across the fresh sea (wind level 2.0): heeled +4.0 deg to leeward on average (the sea's: +4.0->+5.1, 5.2->6.2, 15.4->22.1, 2.44->2.39, 1.47->1.50, 7->8
+  B277 Ship middle+aft, across the fresh sea (wind level 2.0): heeled +4.1 deg to leeward on average (the sea's : +4.1->+5.1, 5.2->6.1, 16.4->19.8, 2.44->2.39, 1.40->1.52, 7->8
+  B277 Ship fore+aft, across the fresh sea (wind level 2.0): heeled +4.0 deg to leeward on average (the sea's ro: +4.0->+5.1, 5.2->6.1, 16.2->20.4, 2.44->2.39, 1.42->1.52, 7->8
+  B277 Ship middle+fore+aft, across the fresh sea (wind level 2.0): heeled +6.2 deg to leeward on average (the s: +6.2->+7.3, 6.5->7.5, 17.6->21.8, 2.37->2.31, 1.37->1.24, 8->7
+  B277 Ship middle, across a gale's sea (wind level 4.0): heeled +9.9 deg to leeward on average (the sea's roll : +9.9->+16.4, 11.6->17.0, 44.2->52.3, 2.06->1.75, -0.14->-0.13, 36->33
+  B277 Ship fore, across a gale's sea (wind level 4.0): heeled +9.9 deg to leeward on average (the sea's roll 11: +9.9->+16.4, 11.6->17.0, 44.4->56.1, 2.08->1.75, -0.14->-0.13, 36->31
+  B277 Ship aft, across a gale's sea (wind level 4.0): heeled +9.8 deg to leeward on average (the sea's roll 11.: +9.8->+15.1, 11.6->15.9, 43.9->40.5, 2.07->1.81, -0.14->0.50, 37->34
+  B277 Ship middle+fore, across a gale's sea (wind level 4.0): heeled +16.7 deg to leeward on average (the sea's: +16.7->+23.6, 16.9->23.6, 44.1->48.9, 1.69->1.32, -0.96->-0.22, 33->31
+  B277 Ship middle+aft, across a gale's sea (wind level 4.0): heeled +16.7 deg to leeward on average (the sea's : +16.7->+23.5, 16.9->23.5, 44.4->47.9, 1.69->1.33, -0.94->-0.26, 33->30
+  B277 Ship fore+aft, across a gale's sea (wind level 4.0): heeled +16.7 deg to leeward on average (the sea's ro: +16.7->+23.5, 16.9->23.5, 44.2->48.1, 1.69->1.33, -0.96->-0.25, 33->30
+  B277 Ship middle+fore+aft, across a gale's sea (wind level 4.0): heeled +22.9 deg to leeward on average (the s: +22.9->+28.3, 22.9->28.3, 43.8->51.6, 1.25->0.99, -0.59->-0.81, 1->4, 34->30
+  B277 Ship middle, 90 degrees off a wind level 2.5 (2.3 m sea), steered, 240 s: rolled at most 24 degrees, 9.0 : 24->27, 9.0->7.9, 9.0->8.0, 9.9->9.0, 15->11, 4->3
+  B277 Ship middle, 135 degrees off a wind level 2.5 (2.3 m sea), steered, 240 s: rolled at most 28 degrees, 9.6: 9.7->9.5, 11.4->12.0, 22->10
+  B277 Ship middle, 180 degrees off a wind level 2.5 (2.3 m sea), steered, 240 s: rolled at most 10 degrees, 8.8: 10->11, 8.8->9.7, 8.9->9.8, 11.8->11.6, 10->7
+  BEFORE: B277 Ship middle+fore, 90 degrees off a wind level 2.5 (2.3 m sea), steered, 240 s: rolled at most 22 degrees, 10.3 knots through the water at the fastest over 10 s (10.2 over the ground, 11.1 for a moment on a wave), the rudder at most 12 degrees; first (s): heeled past 20 3, a port under 4, the rail under never, water in her never, over never
+  AFTER:  B277 Ship middle+fore, 90 degrees off a wind level 2.5 (2.3 m sea), steered, 240 s: rolled at most 29 degrees, 10.0 knots through the water at the fastest over 10 s (10.1 over the ground, 11.3 for a moment on a wave), the rudder at most 13 degrees; first (s): heeled past 20 3, a port under 4, the rail under 4, water in her never, over never
+  B277 Ship middle+fore, 135 degrees off a wind level 2.5 (2.3 m sea), steered, 240 s: rolled at most 21 degrees: 21->32, 13.0->12.8, 13->12, 17->10
+  B277 Ship middle+fore, 180 degrees off a wind level 2.5 (2.3 m sea), steered, 240 s: rolled at most 8 degrees,: 8->9, 10.1->9.9, 10.3->10.4, 12.5->12.6, 8->6
+  B277 Ship middle+fore+aft, 90 degrees off a wind level 2.5 (2.3 m sea), steered, 240 s: rolled at most 30 degr: 30->29, 10.9->10.7, 11.0->10.9, 12.5->11.9, 13->11, 3->2
+  B277 Ship middle+fore+aft, 135 degrees off a wind level 2.5 (2.3 m sea), steered, 240 s: rolled at most 24 deg: 24->25, 12.9->12.7, 12->10
+  B277 Ship middle+fore+aft, 180 degrees off a wind level 2.5 (2.3 m sea), steered, 240 s: rolled at most 9 degr: 9->10, 10.5->10.6, 10.7->11.0, 12.9->13.3, 8->6
+  B277 Ship middle, 90 degrees off a wind level 3.0 (2.6 m sea), steered, 240 s: rolled at most 23 degrees, 10.0: 23->30, 10.0->9.4, 10.0->9.5, 10.9->11.5, 10->14, 4->3
+  B277 Ship middle, 135 degrees off a wind level 3.0 (2.6 m sea), steered, 240 s: rolled at most 30 degrees, 10.: 30->29, 10.5->10.7, 10.7->10.9, 13.2->12.8, 15->14, 22->4
+  B277 Ship middle, 180 degrees off a wind level 3.0 (2.6 m sea), steered, 240 s: rolled at most 13 degrees, 9.5: 9.5->9.8, 9.7->9.9, 12.5->13.2, 13->7
+  B277 Ship middle+fore, 90 degrees off a wind level 3.0 (2.6 m sea), steered, 240 s: rolled at most 34 degrees,: 34->37, 11.0->10.7, 11.0->10.9, 12.9->12.6, 14->13, 3->2
+  B277 Ship middle+fore, 135 degrees off a wind level 3.0 (2.6 m sea), steered, 240 s: rolled at most 26 degrees: 26->31, 11.4->11.3, 13.4->13.6, 14->12, 16->4
+  B277 Ship middle+fore, 180 degrees off a wind level 3.0 (2.6 m sea), steered, 240 s: rolled at most 12 degrees: 12->10, 11.1->11.0, 11.2->11.3
+  B277 Ship middle+fore+aft, 90 degrees off a wind level 3.0 (2.6 m sea), steered, 240 s: rolled at most 32 degr: 32->36, 11.0->11.1, 13.1->12.4, 17->16
+  B277 Ship middle+fore+aft, 135 degrees off a wind level 3.0 (2.6 m sea), steered, 240 s: rolled at most 36 deg: 36->26, 13.5->13.7, 12->10, 17->10
+  B277 Ship middle+fore+aft, 180 degrees off a wind level 3.0 (2.6 m sea), steered, 240 s: rolled at most 12 deg: 12->11, 11.2->11.3, 11.4->11.6, 13.5->13.4, 10->9
+  B277 Ship middle, 90 degrees off a wind level 3.5 (3.3 m sea), steered, 240 s: rolled at most 39 degrees, 11.1: 39->41, 11.1->10.5, 11.1->10.6, 13.0->13.5, 16->17
+  B277 Ship middle, 135 degrees off a wind level 3.5 (3.3 m sea), steered, 240 s: rolled at most 44 degrees, 11.: 44->34, 11.4->11.2, 12.1->11.3, 15.1->13.8, 18->13
+  B277 Ship middle, 180 degrees off a wind level 3.5 (3.3 m sea), steered, 240 s: rolled at most 14 degrees, 11.: 14->15, 11.0->11.1, 14.2->14.1, 11->8
+  BEFORE: B277 Ship middle+fore, 90 degrees off a wind level 3.5 (3.3 m sea), steered, 240 s: rolled at most 44 degrees, 11.1 knots through the water at the fastest over 10 s (11.3 over the ground, 14.3 for a moment on a wave), the rudder at most 19 degrees; first (s): heeled past 20 2, a port under 0, the rail under never, water in her never, over never
+  AFTER:  B277 Ship middle+fore, 90 degrees off a wind level 3.5 (3.3 m sea), steered, 240 s: rolled at most 46 degrees, 11.2 knots through the water at the fastest over 10 s (11.6 over the ground, 14.5 for a moment on a wave), the rudder at most 21 degrees; first (s): heeled past 20 2, a port under 0, the rail under 65, water in her never, over never
+  B277 Ship middle+fore, 135 degrees off a wind level 3.5 (3.3 m sea), steered, 240 s: rolled at most 28 degrees: 28->33, 11.6->11.7, 11.6->12.1, 14.0->14.6, 16->18, 4->3
+  B277 Ship middle+fore, 180 degrees off a wind level 3.5 (3.3 m sea), steered, 240 s: rolled at most 18 degrees: 18->20, 11.4->11.5, 11.7->11.8, 14.2->14.1, 12->10
+  B277 Ship middle+fore+aft, 90 degrees off a wind level 3.5 (3.3 m sea), steered, 240 s: rolled at most 45 degr: 45->50, 11.4->11.3, 11.7->12.0, 14.1->14.6, 18->21, 2->1
+  B277 Ship middle+fore+aft, 135 degrees off a wind level 3.5 (3.3 m sea), steered, 240 s: rolled at most 38 deg: 38->30, 11.8->12.0, 14.4->14.0
+  B277 Ship middle+fore+aft, 180 degrees off a wind level 3.5 (3.3 m sea), steered, 240 s: rolled at most 20 deg: 20->21, 14.4->13.8, 11->9
+  B277 Ship middle, 90 degrees off a wind level 4.0 (4.0 m sea), steered, 240 s: rolled at most 39 degrees, 11.0: 39->49, 11.0->11.5, 13.0->15.7, 15->26, 21->2
+  B277 Ship middle, 135 degrees off a wind level 4.0 (4.0 m sea), steered, 240 s: rolled at most 29 degrees, 11.: 29->33, 11.6->11.7, 13.7->15.2, 14->19, 4->3
+  B277 Ship middle, 180 degrees off a wind level 4.0 (4.0 m sea), steered, 240 s: rolled at most 20 degrees, 11.: 20->24, 11.2->11.6, 15.2->14.8, 14->10
+  B277 Ship middle+fore, 90 degrees off a wind level 4.0 (4.0 m sea), steered, 240 s: rolled at most 49 degrees,: 49->54, 11.4->11.5, 11.6->12.1, 14.5->15.8, 22->21, 2->1
+  B277 Ship middle+fore, 135 degrees off a wind level 4.0 (4.0 m sea), steered, 240 s: rolled at most 41 degrees: 41->36, 11.6->11.7, 12.1->12.3, 14.9->15.4, 17->19
+  B277 Ship middle+fore, 180 degrees off a wind level 4.0 (4.0 m sea), steered, 240 s: rolled at most 29 degrees: 29->31, 11.7->11.6, 12.3->12.1, 14.6->14.5, 11->10
+  B277 Ship middle+fore+aft, 90 degrees off a wind level 4.0 (4.0 m sea), steered, 240 s: rolled at most 53 degr: 53->63, 11.5->11.6, 11.8->12.5, 14.8->15.0, 19->17, 11->12
+  B277 Ship middle+fore+aft, 135 degrees off a wind level 4.0 (4.0 m sea), steered, 240 s: rolled at most 38 deg: 38->47, 12.2->12.6, 14.5->14.4, 16->17
+  B277 Ship middle+fore+aft, 180 degrees off a wind level 4.0 (4.0 m sea), steered, 240 s: rolled at most 42 deg: 42->44, 11.8->11.9, 17->15
+  BEFORE: B277 Ship middle, 90 degrees off a wind level 5.0 (7.7 m sea), steered, 240 s: rolled at most 63 degrees, 10.8 knots through the water at the fastest over 10 s (10.9 over the ground, 14.0 for a moment on a wave), the rudder at most 20 degrees; first (s): heeled past 20 2, a port under 0, the rail under 0, water in her 3, over 22
+  AFTER:  B277 Ship middle, 90 degrees off a wind level 5.0 (7.7 m sea), steered, 240 s: rolled at most 80 degrees, 0.0 knots through the water at the fastest over 10 s (0.0 over the ground, 7.5 for a moment on a wave), the rudder at most 23 degrees; first (s): heeled past 20 1, a port under 0, the rail under 0, water in her never, over 3
+  BEFORE: B277 Ship middle, 135 degrees off a wind level 5.0 (7.7 m sea), steered, 240 s: rolled at most 44 degrees, 11.9 knots through the water at the fastest over 10 s (13.1 over the ground, 17.6 for a moment on a wave), the rudder at most 19 degrees; first (s): heeled past 20 2, a port under 0, the rail under 0, water in her 4, over never
+  AFTER:  B277 Ship middle, 135 degrees off a wind level 5.0 (7.7 m sea), steered, 240 s: rolled at most 81 degrees, 0.0 knots through the water at the fastest over 10 s (0.0 over the ground, 11.9 for a moment on a wave), the rudder at most 17 degrees; first (s): heeled past 20 2, a port under 0, the rail under 0, water in her 3, over 5
+  B277 Ship middle, 180 degrees off a wind level 5.0 (7.7 m sea), steered, 240 s: rolled at most 38 degrees, 11.: 38->40, 11.9->12.1, 12.8->13.2, 15.9->15.8, 10->8, 2->3
+  B277 Ship middle+fore, 90 degrees off a wind level 5.0 (7.7 m sea), steered, 240 s: rolled at most 80 degrees,: 7.9->7.6, 34->29, 3->2
+  BEFORE: B277 Ship middle+fore, 135 degrees off a wind level 5.0 (7.7 m sea), steered, 240 s: rolled at most 65 degrees, 12.2 knots through the water at the fastest over 10 s (14.9 over the ground, 18.9 for a moment on a wave), the rudder at most 29 degrees; first (s): heeled past 20 1, a port under 0, the rail under 0, water in her 3, over never
+  AFTER:  B277 Ship middle+fore, 135 degrees off a wind level 5.0 (7.7 m sea), steered, 240 s: rolled at most 80 degrees, 0.0 knots through the water at the fastest over 10 s (0.0 over the ground, 8.0 for a moment on a wave), the rudder at most 33 degrees; first (s): heeled past 20 1, a port under 0, the rail under 0, water in her never, over 3
+  B277 Ship middle+fore, 180 degrees off a wind level 5.0 (7.7 m sea), steered, 240 s: rolled at most 80 degrees: 8.9->8.0
+  B277 Ship middle+fore+aft, 90 degrees off a wind level 5.0 (7.7 m sea), steered, 240 s: rolled at most 80 degr: 80->81, 8.1->8.0, 34->32
+  BEFORE: B277 Ship middle+fore+aft, 135 degrees off a wind level 5.0 (7.7 m sea), steered, 240 s: rolled at most 81 degrees, 0.0 knots through the water at the fastest over 10 s (0.0 over the ground, 12.8 for a moment on a wave), the rudder at most 35 degrees; first (s): heeled past 20 1, a port under 0, the rail under 0, water in her 3, over 5
+  AFTER:  B277 Ship middle+fore+aft, 135 degrees off a wind level 5.0 (7.7 m sea), steered, 240 s: rolled at most 79 degrees, 0.0 knots through the water at the fastest over 10 s (0.0 over the ground, 8.3 for a moment on a wave), the rudder at most 35 degrees; first (s): heeled past 20 1, a port under 0, the rail under 0, water in her never, over 3
+  B277 Ship middle+fore+aft, 180 degrees off a wind level 5.0 (7.7 m sea), steered, 240 s: rolled at most 79 deg: 79->78, 8.7->9.0
+  B277 Ship in a 1 m swell, the sea abeam, lying still, what a walker feels: 3.5->3.6, 3.5->3.6, 0.74->0.76, 3.5->3.6, 0.76->0.75
+  B277 Ship in a 1 m swell, the sea ahead, lying still, what a walker feels: 3.2->3.3, 0.69->0.83, 3.2->3.3, 0.68->0.73, 0.11->0.12, 3.2->3.3, 0.66->0.67, 0.09->0.10
+  B277 Ship in the fresh sea, the sea abeam, lying still, what a walker feels: 14.0->13.3, 2.31->2.24, 0.44->0.51, 14.0->13.3, 1.97->2.65, 0.35->0.52, 14.0->13.3, 3.05->3.72, 0.50->0.69
+  B277 Ship in the fresh sea, the sea ahead, lying still, what a walker feels: 12.8->12.4, 2.49->2.65, 0.52->0.54, 12.8->12.4, 2.71->3.26, 0.51->0.68, 12.8->12.4, 2.98->2.67, 0.49->0.51
+  B277 Ship in a gale's sea, the sea abeam, lying still, what a walker feels: 27.3->25.8, 3.89->4.74, 0.65->1.06, 27.3->25.8, 3.11->5.01, 0.45->0.75, 27.3->25.8, 4.50->4.92, 0.60->0.84
+  B277 Ship in a gale's sea, the sea ahead, lying still, what a walker feels: 26.8->23.4, 4.97->4.80, 26.8->23.4, 4.30->4.52, 0.70->0.74, 26.8->23.4, 4.33->4.51, 0.66->0.71
+== limit: 34 lines before, 34 after
+  B277 Ship middle, 90 degrees off a wind level 3.0 (2.6 m sea), steered, 240 s: rolled at most 23 degrees, 10.0: 23->30, 10.0->9.4, 10.0->9.5, 10.9->11.5, 10->14, 4->3
+  B277 Ship middle, 135 degrees off a wind level 3.0 (2.6 m sea), steered, 240 s: rolled at most 30 degrees, 10.: 30->29, 10.5->10.7, 10.7->10.9, 13.2->12.8, 15->14, 22->4
+  B277 Ship middle, 180 degrees off a wind level 3.0 (2.6 m sea), steered, 240 s: rolled at most 13 degrees, 9.5: 9.5->9.8, 9.7->9.9, 12.5->13.2, 13->7
+  B277 Ship middle+fore, 90 degrees off a wind level 3.0 (2.6 m sea), steered, 240 s: rolled at most 34 degrees,: 34->37, 11.0->10.7, 11.0->10.9, 12.9->12.6, 14->13, 3->2
+  B277 Ship middle+fore, 135 degrees off a wind level 3.0 (2.6 m sea), steered, 240 s: rolled at most 26 degrees: 26->31, 11.4->11.3, 13.4->13.6, 14->12, 16->4
+  B277 Ship middle+fore, 180 degrees off a wind level 3.0 (2.6 m sea), steered, 240 s: rolled at most 12 degrees: 12->10, 11.1->11.0, 11.2->11.3
+  B277 Ship middle+fore+aft, 90 degrees off a wind level 3.0 (2.6 m sea), steered, 240 s: rolled at most 32 degr: 32->36, 11.0->11.1, 13.1->12.4, 17->16
+  B277 Ship middle+fore+aft, 135 degrees off a wind level 3.0 (2.6 m sea), steered, 240 s: rolled at most 36 deg: 36->26, 13.5->13.7, 12->10, 17->10
+  B277 Ship middle+fore+aft, 180 degrees off a wind level 3.0 (2.6 m sea), steered, 240 s: rolled at most 12 deg: 12->11, 11.2->11.3, 11.4->11.6, 13.5->13.4, 10->9
+  B277 Ship middle, 90 degrees off a wind level 4.0 (4.0 m sea), steered, 240 s: rolled at most 39 degrees, 11.0: 39->49, 11.0->11.5, 13.0->15.7, 15->26, 21->2
+  B277 Ship middle, 135 degrees off a wind level 4.0 (4.0 m sea), steered, 240 s: rolled at most 29 degrees, 11.: 29->33, 11.6->11.7, 13.7->15.2, 14->19, 4->3
+  B277 Ship middle, 180 degrees off a wind level 4.0 (4.0 m sea), steered, 240 s: rolled at most 20 degrees, 11.: 20->24, 11.2->11.6, 15.2->14.8, 14->10
+  B277 Ship middle+fore, 90 degrees off a wind level 4.0 (4.0 m sea), steered, 240 s: rolled at most 49 degrees,: 49->54, 11.4->11.5, 11.6->12.1, 14.5->15.8, 22->21, 2->1
+  B277 Ship middle+fore, 135 degrees off a wind level 4.0 (4.0 m sea), steered, 240 s: rolled at most 41 degrees: 41->36, 11.6->11.7, 12.1->12.3, 14.9->15.4, 17->19
+  B277 Ship middle+fore, 180 degrees off a wind level 4.0 (4.0 m sea), steered, 240 s: rolled at most 29 degrees: 29->31, 11.7->11.6, 12.3->12.1, 14.6->14.5, 11->10
+  B277 Ship middle+fore+aft, 90 degrees off a wind level 4.0 (4.0 m sea), steered, 240 s: rolled at most 53 degr: 53->63, 11.5->11.6, 11.8->12.5, 14.8->15.0, 19->17, 11->12
+  B277 Ship middle+fore+aft, 135 degrees off a wind level 4.0 (4.0 m sea), steered, 240 s: rolled at most 38 deg: 38->47, 12.2->12.6, 14.5->14.4, 16->17
+  B277 Ship middle+fore+aft, 180 degrees off a wind level 4.0 (4.0 m sea), steered, 240 s: rolled at most 42 deg: 42->44, 11.8->11.9, 17->15
+  BEFORE: B277 Ship middle, 90 degrees off a wind level 5.0 (7.7 m sea), steered, 240 s: rolled at most 63 degrees, 10.8 knots through the water at the fastest over 10 s (10.9 over the ground, 14.0 for a moment on a wave), the rudder at most 20 degrees; first (s): heeled past 20 2, a port under 0, the rail under 0, water in her 3, over 22
+  AFTER:  B277 Ship middle, 90 degrees off a wind level 5.0 (7.7 m sea), steered, 240 s: rolled at most 80 degrees, 0.0 knots through the water at the fastest over 10 s (0.0 over the ground, 7.5 for a moment on a wave), the rudder at most 23 degrees; first (s): heeled past 20 1, a port under 0, the rail under 0, water in her never, over 3
+  BEFORE: B277 Ship middle, 135 degrees off a wind level 5.0 (7.7 m sea), steered, 240 s: rolled at most 44 degrees, 11.9 knots through the water at the fastest over 10 s (13.1 over the ground, 17.6 for a moment on a wave), the rudder at most 19 degrees; first (s): heeled past 20 2, a port under 0, the rail under 0, water in her 4, over never
+  AFTER:  B277 Ship middle, 135 degrees off a wind level 5.0 (7.7 m sea), steered, 240 s: rolled at most 81 degrees, 0.0 knots through the water at the fastest over 10 s (0.0 over the ground, 11.9 for a moment on a wave), the rudder at most 17 degrees; first (s): heeled past 20 2, a port under 0, the rail under 0, water in her 3, over 5
+  B277 Ship middle, 180 degrees off a wind level 5.0 (7.7 m sea), steered, 240 s: rolled at most 38 degrees, 11.: 38->40, 11.9->12.1, 12.8->13.2, 15.9->15.8, 10->8, 2->3
+  B277 Ship middle+fore, 90 degrees off a wind level 5.0 (7.7 m sea), steered, 240 s: rolled at most 80 degrees,: 7.9->7.6, 34->29, 3->2
+  BEFORE: B277 Ship middle+fore, 135 degrees off a wind level 5.0 (7.7 m sea), steered, 240 s: rolled at most 65 degrees, 12.2 knots through the water at the fastest over 10 s (14.9 over the ground, 18.9 for a moment on a wave), the rudder at most 29 degrees; first (s): heeled past 20 1, a port under 0, the rail under 0, water in her 3, over never
+  AFTER:  B277 Ship middle+fore, 135 degrees off a wind level 5.0 (7.7 m sea), steered, 240 s: rolled at most 80 degrees, 0.0 knots through the water at the fastest over 10 s (0.0 over the ground, 8.0 for a moment on a wave), the rudder at most 33 degrees; first (s): heeled past 20 1, a port under 0, the rail under 0, water in her never, over 3
+  B277 Ship middle+fore, 180 degrees off a wind level 5.0 (7.7 m sea), steered, 240 s: rolled at most 80 degrees: 8.9->8.0
+  B277 Ship middle+fore+aft, 90 degrees off a wind level 5.0 (7.7 m sea), steered, 240 s: rolled at most 80 degr: 80->81, 8.1->8.0, 34->32
+  BEFORE: B277 Ship middle+fore+aft, 135 degrees off a wind level 5.0 (7.7 m sea), steered, 240 s: rolled at most 81 degrees, 0.0 knots through the water at the fastest over 10 s (0.0 over the ground, 12.8 for a moment on a wave), the rudder at most 35 degrees; first (s): heeled past 20 1, a port under 0, the rail under 0, water in her 3, over 5
+  AFTER:  B277 Ship middle+fore+aft, 135 degrees off a wind level 5.0 (7.7 m sea), steered, 240 s: rolled at most 79 degrees, 0.0 knots through the water at the fastest over 10 s (0.0 over the ground, 8.3 for a moment on a wave), the rudder at most 35 degrees; first (s): heeled past 20 1, a port under 0, the rail under 0, water in her never, over 3
+  B277 Ship middle+fore+aft, 180 degrees off a wind level 5.0 (7.7 m sea), steered, 240 s: rolled at most 79 deg: 79->78, 8.7->9.0
+  B270 Ship across (90 degrees off a wind level 2.0, 8 m/s), the wheel held at -2.0 degrees for the last 5 minut: -2.0->-3.9, 9.8->9.5, 5.5->7.2, 2->4, 8->7
+  B270 Ship broad (135 degrees off a wind level 2.0, 8 m/s), the wheel held at -0.7 degrees for the last 5 minut: -0.7->-0.9, 9.2->9.0, 4.6->3.8, 4->3
+  B270 Ship running (180 degrees off a wind level 2.0, 8 m/s), the wheel held at +0.1 degrees for the last 5 min: +0.1->-0.3, 7.5->7.7, 3.1->3.3
+  B273 Ship in a calm, 2 players at the rowing places, every oar pulling: 3.8 knots: 3.8->3.7
+  B273 Ship in a calm, 3 players at the rowing places, every oar pulling: 4.3 knots: 4.3->4.2
+== lean: 23 lines before, 23 after
+  B277 Ship middle, across the fresh sea (wind level 2.0): heeled +1.8 deg to leeward on average (the sea's roll: +1.8->+2.7, 4.0->4.6, 14.8->17.1, 2.52->2.49, 1.24->1.36, 8->7
+  B277 Ship middle+fore, across the fresh sea (wind level 2.0): heeled +4.0 deg to leeward on average (the sea's: +4.0->+5.1, 5.2->6.2, 15.4->22.1, 2.44->2.39, 1.47->1.50, 7->8
+  B277 Ship middle+fore+aft, across the fresh sea (wind level 2.0): heeled +6.2 deg to leeward on average (the s: +6.2->+7.3, 6.5->7.5, 17.6->21.8, 2.37->2.31, 1.37->1.24, 8->7
+  B277 Ship middle, across a gale's sea (wind level 4.0): heeled +9.9 deg to leeward on average (the sea's roll : +9.9->+16.4, 11.6->17.0, 44.2->52.3, 2.06->1.75, -0.14->-0.13, 36->33
+  B277 Ship middle+fore, across a gale's sea (wind level 4.0): heeled +16.7 deg to leeward on average (the sea's: +16.7->+23.6, 16.9->23.6, 44.1->48.9, 1.69->1.32, -0.96->-0.22, 33->31
+  B277 Ship middle+fore+aft, across a gale's sea (wind level 4.0): heeled +22.9 deg to leeward on average (the s: +22.9->+28.3, 22.9->28.3, 43.8->51.6, 1.25->0.99, -0.59->-0.81, 1->4, 34->30
+  BEFORE: B277 Ship middle+fore+aft, 90 degrees off a wind level 2.0 (2.0 m sea), steered, 240 s: rolled at most 18 degrees, 9.8 knots through the water at the fastest over 10 s (9.8 over the ground, 10.4 for a moment on a wave), the rudder at most 11 degrees; first (s): heeled past 20 never, a port under 4, the rail under never, water in her never, over never
+  AFTER:  B277 Ship middle+fore+aft, 90 degrees off a wind level 2.0 (2.0 m sea), steered, 240 s: rolled at most 20 degrees, 9.6 knots through the water at the fastest over 10 s (9.6 over the ground, 10.6 for a moment on a wave), the rudder at most 10 degrees; first (s): heeled past 20 78, a port under 4, the rail under never, water in her never, over never
+  B277 Ship middle+fore+aft, 135 degrees off a wind level 2.0 (2.0 m sea), steered, 240 s: rolled at most 17 deg: 17->19, 10.3->9.7, 10.1->9.7, 11.3->11.7, 11->9
+  B277 Ship middle+fore+aft, 90 degrees off a wind level 3.0 (2.6 m sea), steered, 240 s: rolled at most 32 degr: 32->36, 11.0->11.1, 13.1->12.4, 17->16
+  B277 Ship middle+fore+aft, 135 degrees off a wind level 3.0 (2.6 m sea), steered, 240 s: rolled at most 36 deg: 36->26, 13.5->13.7, 12->10, 17->10
+  B277 Ship middle+fore+aft, 90 degrees off a wind level 4.0 (4.0 m sea), steered, 240 s: rolled at most 53 degr: 53->63, 11.5->11.6, 11.8->12.5, 14.8->15.0, 19->17, 11->12
+  B277 Ship middle+fore+aft, 135 degrees off a wind level 4.0 (4.0 m sea), steered, 240 s: rolled at most 38 deg: 38->47, 12.2->12.6, 14.5->14.4, 16->17
+  B280 Ship in the fresh sea, the sea abeam, lying still, the lids left open: 0.00 m3 of water in through the po: 1.2->0.5
+  B280 Ship in a gale's sea, the sea abeam, lying still, the lids left open: 0.73 m3 of water in through the por: 0.73->0.90, 1.5->1.3, 1.8->0.1
+  B280 Ship in the fresh sea, the sea abeam, lying still, the lids shutting themselves: 0.00 m3 of water in thro: 0->10, 100->90, 1.2->0.5
+  B280 Ship in a gale's sea, the sea abeam, lying still, the lids shutting themselves: 0.00 m3 of water in throu: 62->30, 38->70, 2.1->0.1
+  B280 Ship in the fresh sea, the sea abeam, rowed by one player, the lids left open: 0.00 m3 of water in throug: 0.00->0.05, 1.0->0.9
+  B280 Ship in a gale's sea, the sea abeam, rowed by one player, the lids left open: 1.67 m3 of water in through: 1.67->1.47, 1.7->1.6, 1.1->0.8
+  B280 Ship in the fresh sea, the sea abeam, rowed by one player, the lids shutting themselves: 0.00 m3 of water: 0->11, 100->89, 1.0->0.9
+  B280 Ship in a gale's sea, the sea abeam, rowed by one player, the lids shutting themselves: 0.00 m3 of water : 73->38, 27->62
+  B270 Ship across (90 degrees off a wind level 2.0, 8 m/s), the wheel held at -2.0 degrees for the last 5 minut: -2.0->-3.9, 9.8->9.5, 5.5->7.2, 2->4, 8->7
+  B270 Ship broad (135 degrees off a wind level 2.0, 8 m/s), the wheel held at -0.7 degrees for the last 5 minut: -0.7->-0.9, 9.2->9.0, 4.6->3.8, 4->3
+  B270 Ship running (180 degrees off a wind level 2.0, 8 m/s), the wheel held at +0.1 degrees for the last 5 min: +0.1->-0.3, 7.5->7.7, 3.1->3.3
+== warns: 7 lines before, 7 after
+  BEFORE: B281 Ship all sail set over 30 s, 90 degrees off a wind level 2.0 (2.0 m sea): leaning 6.3 degrees on average over the last 3 minutes; the lowest point of her rail 2.36 m over the sea on average, 1.42 at the least, under 0 % of the time; first rolled past 20 to leeward never s after sail was set, her lean (over 10 s) past 20 never; the rail never under
+  AFTER:  B281 Ship all sail set over 30 s, 90 degrees off a wind level 2.0 (2.0 m sea): leaning 7.2 degrees on average over the last 3 minutes; the lowest point of her rail 2.33 m over the sea on average, 1.30 at the least, under 0 % of the time; first rolled past 20 to leeward 71 s after sail was set, her lean (over 10 s) past 20 never; the rail never under
+  BEFORE: B281 Ship all sail set over 30 s, 90 degrees off a wind level 3.0 (2.6 m sea): leaning 13.7 degrees on average over the last 3 minutes; the lowest point of her rail 1.93 m over the sea on average, 0.45 at the least, under 0 % of the time; first rolled past 20 to leeward 23 s after sail was set, her lean (over 10 s) past 20 never; the rail never under
+  AFTER:  B281 Ship all sail set over 30 s, 90 degrees off a wind level 3.0 (2.6 m sea): leaning 16.0 degrees on average over the last 3 minutes; the lowest point of her rail 1.78 m over the sea on average, 0.11 at the least, under 0 % of the time; first rolled past 20 to leeward 24 s after sail was set, her lean (over 10 s) past 20 59; the rail never under
+  B281 Ship all sail set over 30 s, 90 degrees off a wind level 4.0 (4.0 m sea): leaning 22.9 degrees on average: 22.9->29.3, 1.28->0.94, -0.68->-0.54, 2->7, 15->20, 30->28, 32->7
+  B280 Ship in the fresh sea, the sea ahead, rowed by one player, the lids shutting themselves: 0.00 m3 of water: -0.9->0.3
+  B280 Ship in the fresh sea, the sea abeam, rowed by one player, the lids shutting themselves: 0.00 m3 of water: 0->11, 100->89, 1.0->0.9
+  B280 Ship in a gale's sea, the sea ahead, rowed by one player, the lids shutting themselves: 0.02 m3 of water : 0.02->0.00, 11->16, 89->84, -2.3->-1.1
+  B280 Ship in a gale's sea, the sea abeam, rowed by one player, the lids shutting themselves: 73->38, 27->62
+== seas: 40 lines before, 40 after
+  B284 the ship heeled 15 degrees in still water from its rest (0.0) and let go: back within 5 degrees after 5.7: -3.1->-3.0
+  B284 the village canoe in a fresh sea (2.0 m significant), head to sea, the sails down, one bailing: roll 3.7 : 9.7->9.8
+  B284 the ship in a fresh sea (2.0 m significant), beam-on, the sails down, 2 bailing: roll 4.6 deg rms, 13.7 a: 13.7->12.8
+  B284 the ship in a fresh sea (2.0 m significant), head to sea, the sails down, 2 bailing: roll 2.0 deg rms, 6.: 2.0->2.5, 6.4->6.0
+  B284 the dugout in a strong sea (2.6 m significant), beam-on, the sails down, one bailing: roll 136.8 deg rms,: 136.8->137.6
+  B284 the ship in a strong sea (2.6 m significant), beam-on, the sails down, 2 bailing: roll 8.3 deg rms, 23.2 : 8.3->8.1, 23.2->22.9, 0.01->0.00, 0.01->0.00
+  B284 the ship in a strong sea (2.6 m significant), head to sea, the sails down, 2 bailing: roll 5.2 deg rms, 1: 5.2->4.5, 14.8->12.7
+  B284 the dugout in a gale's sea (4.0 m significant), head to sea, the sails down, one bailing: roll 156.0 deg : 156.0->156.1
+  B284 the ship in a gale's sea (4.0 m significant), beam-on, the sails down, 2 bailing: roll 11.4 deg rms, 35.3: 11.4->11.5, 35.3->37.8, 0.20->0.37
+  B284 the ship in a gale's sea (4.0 m significant), head to sea, the sails down, 2 bailing: roll 5.9 deg rms, 1: 5.9->6.9, 15.2->21.9, 0.01->0.00, 0.01->0.00
+  B284 the dugout in a great storm's sea (10.4 m significant), beam-on, the sails down, one bailing: roll 167.8 : 167.8->166.9, 10->100, 0.08->0.80, 0.03->1.47
+  B284 the dugout in a great storm's sea (10.4 m significant), head to sea, the sails down, one bailing: roll 16: 165.0->165.8, 0.02->0.11
+  B284 the village canoe in a great storm's sea (10.4 m significant), beam-on, the sails down, one bailing: roll: 169.9->170.5, 0.13->0.97, 9->7
+  B284 the village canoe in a great storm's sea (10.4 m significant), head to sea, the sails down, one bailing: : 0.05->0.30
+  B284 the ship in a great storm's sea (10.4 m significant), beam-on, the sails down, 2 bailing: roll 15.1 deg r: 15.1->15.6, 63.9->64.3, 12->13, 56.00->60.60, 0.00->5.73, 0.00->0.55
+  B284 the ship in a great storm's sea (10.4 m significant), head to sea, the sails down, 2 bailing: 8.3->4.4, 25.7->15.9, 0->1, 0.00->3.06, 0.00->1.80, 0.00->0.86
+== reach: 32 lines before, 32 after
+  B285 the raft 40 degrees off a wind level 2.0, every sail set, steered: 3.15 knots through the water, sliding : 3.15->2.84, 36.5->37.5, -1.57->-1.59, 3.8->4.0
+  B285 the raft 45 degrees off a wind level 2.0, every sail set, steered: 3.14 knots through the water, sliding : 3.14->2.87, 36.3->37.6, -1.57->-1.66, 3.8->4.1
+  B285 the raft 50 degrees off a wind level 2.0, every sail set, steered: 3.14 knots through the water, sliding : 3.14->2.86, 36.2->37.5, -1.57->-1.67, 3.8->3.9
+  B285 the raft 60 degrees off a wind level 2.0, every sail set, steered: 3.16 knots through the water, sliding : 3.16->2.96, 35.1->37.2, -1.62->-1.75
+  B285 the raft 75 degrees off a wind level 2.0, every sail set, steered: 3.38 knots through the water, sliding : 3.38->3.03, 29.2->31.2, -1.91->-1.84, 3.8->3.7
+  B285 the raft 90 degrees off a wind level 2.0, every sail set, steered: 3.51 knots through the water, sliding : 3.51->3.31, 22.0->23.9, -2.15->-2.13, 3.7->4.2
+  B285 the raft 135 degrees off a wind level 2.0, every sail set, steered: 4.35 knots through the water, sliding: 4.35->4.11, 7.1->11.2, -3.65->-3.69
+  B285 the raft 180 degrees off a wind level 2.0, every sail set, steered: 4.34 knots through the water, sliding: 4.34->4.20, 3.0->0.9, -4.32->-4.19, 1.5->1.4
+  B285 the dugout 40 degrees off a wind level 2.0, every sail set, steered: 1.34 knots through the water, slidin: 1.34->0.13, 7.4->7.7, -1.02->-0.13, 151.5->123.6
+  B285 the dugout 45 degrees off a wind level 2.0, every sail set, steered: 0.33 knots through the water, slidin: 0.33->1.53, 17.0->7.0, -0.26->-1.13, 130.3->151.4
+  B285 the dugout 50 degrees off a wind level 2.0, every sail set, steered: 2.25 knots through the water, slidin: 2.25->2.52, 1.4->3.1, -1.40->-1.69, 174.2->173.6
+  B285 the dugout 60 degrees off a wind level 2.0, every sail set, steered: 0.07 knots through the water, slidin: 0.07->2.26, 17.4->4.0, -0.07->-1.28, 127.6->173.6
+  B285 the dugout 75 degrees off a wind level 2.0, every sail set, steered: 1.86 knots through the water, slidin: 1.86->0.10, 3.2->17.7, -0.59->-0.10, 171.8->125.6
+  B285 the dugout 90 degrees off a wind level 2.0, every sail set, steered: 0.07 knots through the water, slidin: 0.07->1.06, 2.9->5.6, -0.04->-0.41, 122.5->150.9
+  B285 the dugout 135 degrees off a wind level 2.0, every sail set, steered: 1.64 knots through the water, slidi: 1.64->3.00, 10.7->1.2, -1.19->-2.22, 67.6->37.2
+  B285 the dugout 180 degrees off a wind level 2.0, every sail set, steered: 4.29 knots through the water, slidi: 4.29->4.53, 0.4->0.3, -4.29->-4.53, 8.4->6.5
+  B285 the village canoe 40 degrees off a wind level 2.0, every sail set, steered: 2.21 knots through the water,: 2.21->2.02, 0.4->4.3, -1.68->-1.65, 177.1->156.6
+  B285 the village canoe 45 degrees off a wind level 2.0, every sail set, steered: 2.26 knots through the water,: 2.26->1.97, 0.7->3.5, -1.61->-1.52, 177.4->156.5
+  B285 the village canoe 50 degrees off a wind level 2.0, every sail set, steered: 0.84 knots through the water,: 0.84->1.99, 29.6->2.2, -0.76->-1.46, 102.2->156.4
+  B285 the village canoe 60 degrees off a wind level 2.0, every sail set, steered: 1.60 knots through the water,: 1.60->1.19, 0.0->5.9, -0.98->-0.95, 154.2->122.1
+  B285 the village canoe 75 degrees off a wind level 2.0, every sail set, steered: 1.38 knots through the water,: 1.38->1.40, 3.6->0.4, -0.58->-0.73, 157.0->155.8
+  B285 the village canoe 90 degrees off a wind level 2.0, every sail set, steered: 1.81 knots through the water,: 1.81->1.78, 8.4->13.0, -0.29->-0.43
+  B285 the village canoe 135 degrees off a wind level 2.0, every sail set, steered: 0.81 knots through the water: 0.81->1.97, 32.9->20.2, -0.26->-1.71, 149.0->68.3
+  B285 the village canoe 180 degrees off a wind level 2.0, every sail set, steered: 3.80 knots through the water: 3.80->4.10, 0.7->0.9, -3.80->-4.10, 3.1->3.2
+  B285 the ship 40 degrees off a wind level 2.0, every sail set, steered: 2.64 knots through the water, sliding : 2.64->1.97, 13.4->23.6, +0.97->+0.24, 3.2->4.7
+  B285 the ship 45 degrees off a wind level 2.0, every sail set, steered: 3.14 knots through the water, sliding : 3.14->2.34, 11.7->22.7, +1.11->+0.15, 3.5->5.4
+  B285 the ship 50 degrees off a wind level 2.0, every sail set, steered: 4.09 knots through the water, sliding : 4.09->2.72, 8.9->19.8, +1.58->+0.22, 3.5->5.7
+  B285 the ship 60 degrees off a wind level 2.0, every sail set, steered: 5.09 knots through the water, sliding : 5.09->4.81, 9.0->12.2, +1.14->+0.68, 5.0->6.0
+  B285 the ship 75 degrees off a wind level 2.0, every sail set, steered: 7.55 knots through the water, sliding : 7.55->7.26, 5.1->7.2, +0.70->+0.29, 6.1->7.0
+  B285 the ship 90 degrees off a wind level 2.0, every sail set, steered: 9.66 knots through the water, sliding : 9.66->9.37, 3.0->4.0, -0.90->-1.16, 6.7->7.4
+  B285 the ship 135 degrees off a wind level 2.0, every sail set, steered: 9.16 knots through the water, sliding: 9.16->9.23, 0.6->1.3, -6.57->-6.77, 5.2->5.5
+  B285 the ship 180 degrees off a wind level 2.0, every sail set, steered: 8.00->7.64, 0.2->0.0, -8.00->-7.64
+== cone: 24 lines before, 24 after
+  B287 the village canoe in a gale's sea (4.0 m significant), the sails down, the stone anchor let go on all its: 151->152, 160->164, 2.56->2.48, 0.22->0.21
+  B287 the village canoe in a great storm's sea (10.4 m significant), the sails down, the stone anchor let go on: 148->151, 162->169, 3.24->3.27
+  B287 the village canoe in a great storm's sea (10.4 m significant), the sails down, the stone anchor let go on: 142->132, 161->156, 2.99->2.75, 8->7
+  B287 the village canoe in a great storm's sea (10.4 m significant), the sails down, the sea anchor streamed on: 7->8, 47->33, 1.01->1.02, 8->7
+  B287 the ship in a strong sea (2.6 m significant), the sails down, the stone anchor let go on all its line in : 61->54, 76->85, 0.52->0.38, 21->16
+  B287 the ship in a strong sea (2.6 m significant), the sails down, the sea anchor streamed on 36 m of line, la: 8->28, 21->35, 0.90->0.33, 4.5->1.1, 14->13
+  B287 the ship in a strong sea (2.6 m significant), the sails down, the stone anchor let go on all its line in : 147->154, 161->171, 2.78->1.74
+  B287 the ship in a strong sea (2.6 m significant), the sails down, the sea anchor streamed on 36 m of line, la: 109->128, 125->135, 0.58->0.55, 3.0->2.8
+  B287 the ship in a gale's sea (4.0 m significant), the sails down, the stone anchor let go on all its line in : 30->34, 46->63, 1.45->0.66, 21->23
+  B287 the ship in a gale's sea (4.0 m significant), the sails down, the sea anchor streamed on 36 m of line, la: 16->12, 35->25, 1.39->0.63, 11.6->3.5, 21->15, 0.00->0.01
+  B287 the ship in a gale's sea (4.0 m significant), the sails down, the stone anchor let go on all its line in : 146->142, 175->177, 3.38->1.29, 31->30, 0.17->0.16
+  B287 the ship in a gale's sea (4.0 m significant), the sails down, the sea anchor streamed on 36 m of line, la: 80->86, 100->113, 0.68->0.61, 4.4->3.4, 31->35, 0.17->0.16
+  B287 the ship in a great storm's sea (10.4 m significant), the sails down, the stone anchor let go on all its : 97->77, 154->124, 1.71->1.31, 44->45, 0.00->1.25
+  B287 the ship in a great storm's sea (10.4 m significant), the sails down, the sea anchor streamed on 36 m of : 16->22, 43->42, 2.43->0.95, 33.1->6.9, 16->27, 0.00->4.65
+  B287 the ship in a great storm's sea (10.4 m significant), the sails down, the stone anchor let go on all its : 93->115, 109->135, 1.17->1.24, 51.95->55.76
+  B287 the ship in a great storm's sea (10.4 m significant), the sails down, the sea anchor streamed on 36 m of : 37->69, 76->83, 1.78->1.03, 19.1->8.4, 51.95->55.76
+== table: 11 lines before, 11 after
+  BEFORE: B288 which boat lives in which sea: three minutes lying, the sails down, the crew bailing, the ports shut; lived, filled or over and when (s from laid), the largest roll (degrees), the most water in her (of what she holds)
+  AFTER:  B288 which boat lives in which sea: three minutes lying (the ship twelve), the sails down, the crew bailing, the ports shut; lived, filled or over and when (s from laid), the largest roll (degrees), the most water in her (of what she holds)
+  | the dugout, held beam-on | lived, rolled 38, 21 % water | over at 63 s, rolled 180, 100 % water | over at 4 : 10->100
+  | the village canoe, held beam-on | lived, rolled 24, 16 % water | lived, rolled 27, 20 % water | over at 58 s: 9->7
+  | the ship, held beam-on | lived, rolled 14, 0 % water | lived, rolled 23, 0 % water | lived, rolled 35, 0 % w: 14->15, 23->28, 35->38, 12->13
+  | the ship, the sea anchor out | lived, rolled 8, 0 % water | lived, rolled 14, 0 % water | lived, rolled 21, : 8->7, 14->15, 21->23, 16->27, 0->1
+
+== hull (B307, the new measure): after, on 4a3e6e43
+B283 Ship across (90 degrees off a fresh wind), the wheel held, 900 s after 600 s under way, 3 starts: 9.4 knots (9.4 to 9.5); the plan's 9.4: +0%
+B283 Ship broad (135 degrees off a fresh wind), the wheel held, 900 s after 600 s under way, 3 starts: 9.2 knots (9.0 to 9.3); the plan's 8.8: +4%
+B283 Ship running (180 degrees off a fresh wind), the wheel held, 900 s after 600 s under way, 3 starts: 7.8 knots (7.7 to 7.9); the plan's 7.6: +2%
+B270 Ship middle+fore+aft set 0.50 at 6.1 knots, 90 degrees off a wind level 2.0, the wheel hard over away from the wind: round 90 degrees in 38 s (advance 66 m), 180 in 115 s: her turning circle (how far across she has come when round 180 degrees) 127 m, her speed down to 1.2 knots
+B273 Ship rowed 0 degrees off a wind level 2.0, the sails furled, one player: 0.5 knots made good along her heading; 74 % of the blades in the water at mid-stroke
+B273 Ship rowed 40 degrees off a wind level 2.0, the sails furled, one player: 0.5 knots made good along her heading; 65 % of the blades in the water at mid-stroke
+B273 Ship rowed 0 degrees off a wind level 2.0, the sails furled, 2 players: 1.7 knots made good along her heading; 76 % of the blades in the water at mid-stroke
+B273 Ship rowed 40 degrees off a wind level 2.0, the sails furled, 2 players: 0.8 knots made good along her heading; 67 % of the blades in the water at mid-stroke
+B273 Ship rowed 0 degrees off a wind level 2.0, the sails furled, 3 players: 2.6 knots made good along her heading; 78 % of the blades in the water at mid-stroke
+B273 Ship rowed 40 degrees off a wind level 2.0, the sails furled, 3 players: 1.8 knots made good along her heading; 66 % of the blades in the water at mid-stroke
+B307 left beam-on, nobody bailing: B284 the ship in a great storm's sea (10.4 m significant), beam-on, the sails down, no one bailing: roll 63.9 deg rms, 180.0 at most; at most 100 % water in it (457.15 m3; 63.49 m3 poured in by breaking crests, 0.00 through the ports); OVER at 575 s
+B307 beam-on and bailed: B284 the ship in a great storm's sea (10.4 m significant), beam-on, the sails down, 2 bailing: roll 19.2 deg rms, 63.9 at most; at most 13 % water in it (58.42 m3; 8.34 m3 poured in by breaking crests, 0.00 through the ports); lived
+B307 turned head to sea, nobody bailing: B284 the ship in a great storm's sea (10.4 m significant), head to sea, the sails down, no one bailing: roll 4.1 deg rms, 16.9 at most; at most 1 % water in it (3.07 m3; 2.13 m3 poured in by breaking crests, 0.00 through the ports); lived
+B307 on her sea anchor, nobody bailing: B287 the ship in a great storm's sea (10.4 m significant), the sails down, the sea anchor streamed on 36 m of line, laid head to sea with the line streamed ahead and let lie: from 60 s on 22 degrees off head to sea on average, 45 at most; drifting 0.84 m/s; the cone's pull 6.5 kN on average; rolled 27 at most; 19.32 m3 of water in her at most; lived
+
+== hull on the way: seen wrong first, the wind on the hull always at the study's 120 m2 from every side, the ship's sails, rudder and the storm as B288 left them
+B283 Ship across (90 degrees off a fresh wind), the wheel held, 900 s after 600 s under way, 3 starts: 9.0 knots (8.7 to 9.4); the plan's 9.4: -4%
+B283 Ship broad (135 degrees off a fresh wind), the wheel held, 900 s after 600 s under way, 3 starts: 9.3 knots (9.2 to 9.4); the plan's 8.8: +5%
+B283 Ship running (180 degrees off a fresh wind), the wheel held, 900 s after 600 s under way, 3 starts: 8.3 knots (8.2 to 8.4); the plan's 7.6: +9%
+B270 Ship middle+fore+aft set 0.40 at 4.7 knots, 90 degrees off a wind level 2.0, the wheel hard over away from the wind: round 90 degrees in 39 s (advance 68 m), 180 in 152 s: her turning circle (how far across she has come when round 180 degrees) 166 m, her speed down to 1.3 knots
+B273 Ship rowed 0 degrees off a wind level 2.0, the sails furled, one player: -0.7 knots made good along her heading; 73 % of the blades in the water at mid-stroke
+B273 Ship rowed 40 degrees off a wind level 2.0, the sails furled, one player: 0.2 knots made good along her heading; 66 % of the blades in the water at mid-stroke
+B273 Ship rowed 0 degrees off a wind level 2.0, the sails furled, 2 players: -0.2 knots made good along her heading; 74 % of the blades in the water at mid-stroke
+B273 Ship rowed 40 degrees off a wind level 2.0, the sails furled, 2 players: 0.3 knots made good along her heading; 67 % of the blades in the water at mid-stroke
+B273 Ship rowed 0 degrees off a wind level 2.0, the sails furled, 3 players: 0.1 knots made good along her heading; 78 % of the blades in the water at mid-stroke
+B273 Ship rowed 40 degrees off a wind level 2.0, the sails furled, 3 players: 0.6 knots made good along her heading; 66 % of the blades in the water at mid-stroke
+B273 Ship in a calm, one player at the rowing places, every oar pulling: 2.9 knots
+B288 (no wind on the hull with sails set): across 9.6 knots (+2%), broad 9.1 (+3%), running 7.7 (+1%); her turn 142 m at 6.1 knots (set 0.4); one rower 0 degrees -0.7 knots, 40 degrees 0.2; beam-on in a great storm with nobody bailing, 12 minutes: lived, rolled 64, 12% water (56 m3, all of it in the first seconds; 0.00 m3 from breaking crests).
+Rowing, one player, straight into a fresh wind and 40 degrees off it, by the area the wind finds of her from every side (B307_W, the turn and storm as B288): 30 m2 0.7/0.7, 45 m2 0.4/0.7, 60 m2 0.0/0.4, 80 m2 -0.3/0.2, 120 m2 -0.7/0.2 knots; one rower in a calm 2.9 to 3.0 at each.
+The turn hard over, set 0.4/0.45/0.5, the rudder 2.4, 3, 3.5 and 4 m2 (the wind on her 120 m2 abeam, 30 ahead): 2.4 m2 155/-/148 m; 3 m2 144/138/131; 3.5 m2 139/137/146; 4 m2 124/132/126 (starting at 4.7, 5.6 and 6.1 knots).
+The great storm, left beam-on, nobody bailing, by StormBreaks: 5.6 lived (15% water), 6.0 lived (20%), 6.4 over at 575 s, 6.8 over at 451 s; bailed by two, head to sea and on the sea anchor lived 12 minutes at each. Water poured in at the start before laid beam-on: 15% over at 174 s, 20% and 30% over at 8 to 9 s, 12% (the first seconds' own) lives.

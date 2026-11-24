@@ -228,6 +228,35 @@ rolls to 16 and ships nothing. Where the game's numbers differ from section 1's:
 sea, 1.4% of a strong one, 1.8% of a gale and 4.9% of a great storm (the foam's own folds, `Breakers`; the sea core's
 1, 3 and 5%), and how hard a crest breaks is (fold - J) / fold as section 1 has it, not the foam's own width.
 
+## The wind on the hull always (B307, the user's answers, 2026-11-23)
+
+The wind now pushes every boat's hull and rigging whether her sails are set or down (B287 counted it only as far as her
+sails were down). Each answer is a named number, to change later:
+
+- **The wind on her hull:** `BoatDesign.windage`, what the wind finds of her from abeam (the ship's 120 m2 as section 4
+  has it, `ShipPlan.Windage`), and `BoatDesign.windageAhead`, what it finds from ahead or astern: the ship's is her beam
+  over her length of it, 30 m2 (`ShipPlan.WindageAhead`); every other boat's is the same as abeam, so the raft's and the
+  canoes' cells of the table above are as they were.
+- **Her speeds:** by the plan's measure across 9.4 knots (the plan 9.4), broad 9.2 (8.8, +4%), running 7.8 (7.6, +2%):
+  within a twentieth, the ship's sails as they were. The raft's sail was tuned again (12 to 10 m2, `BoatDesign.Raft`)
+  so its first crossing (6 min 01 s, Unity's 6 min 03) and its way before the wind in the swell hold.
+- **One rower:** straight into a fresh wind one player rows her at 0.5 knots (2 at 1.7, 3 at 2.6), 40 degrees off it
+  0.5 (0.8, 1.8): the hull's area from ahead gave, the oars are as they were (one player rows her at 3.0 knots in a
+  calm).
+- **Her turn:** hard over at 6.1 knots 127 m (140 or less), by her rudder, 4 m2 (`ShipPlan.RudderArea`, 2.4 before),
+  and the turn's test set at 0.5 of sail (`QuickRun.TurnSet`, 0.4 before) to start at about 6 knots with the wind on
+  her hull.
+- **A great storm:** its breaking crests are `Breakers.StormBreaks` (6.4) times a gale's, in how high their water reaches
+  over a gunwale and how fast it comes aboard (a gale's and smaller seas as B286 left them). Left beam-on with her sails
+  down and nobody bailing the ship fills and goes over at 575 s (9.6 minutes); bailed by two, turned head to sea, or on
+  her sea anchor, she lives the 12 minutes. One hand bailing her moves 0.12 m3 a stroke (`ShipPlan.BailScoop`; a bucket
+  0.008), what two need to keep up with what comes aboard. How fine the edge is: at 6.0 she lives the 12 minutes
+  left beam-on, at 6.8 she goes over at 7.5 minutes.
+- **Her roll period:** 5.1 s, unchanged.
+
+`node tools/sailing.mjs hull`; `HullWindTests`; the table's ship rows now lie 12 minutes, the heading held exactly
+(`CoreBody.holdHeading`). The kept lines that moved: `docs/backlog/pictures/B307/kept-lines.txt`.
+
 ## Smaller things the sea core did
 
 - **Holes in solid parts let no water in.** A hole in an outrigger's float or a
