@@ -12235,3 +12235,13 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
   horizon guards as on the tip (black 2, flat 21, haze 8, near 0, block 2, the same views); `body` 0 m, `hands` 0.053 m;
   the sea views one round, no Editor open, 278, 307, 276, 237 fps against their lines 189, 230, 189, 150. Two players
   not run: no network, save, startup, scene builder or new component in the batch. Outputs: `unity/Builds/batchH/`.
+
+## The user on the night's questions (2026-11-24)
+- The hull's wind: "Hull wind only with sails down", having seen what always-on cost her to windward. B307 is built again that way; written at the foot of its spec.
+- On her sea anchor in a great storm: "Yes, some water is fine". "A hand pump on the ship" (B310 for the hand's half).
+- A worn line: a danger "from a fresh breeze up" (B291's foot). Lightning: "Taking sail in lowers the odds" (B290's foot).
+
+## The PC's batch H (I16) and F11, the curator's ruling (2026-11-24)
+- Accepted: I16. A long sail's memory holds (the gorge sail 74.5 to 69.4 MB in three runs; five walked islands had kept 89 MB of what their meshes were made from), three quiet runs under 50 ms (the city 48.2 to 48.6, thin), the hand-over's colour step 26% and 35% down to 6% and 2%, the stand-in no taller than the island.
+- F11's first half stays on `task/F11-the-night-sea-no-brighter` and is not merged with two dawn views near black: the second half (the reflection from the sky itself) is built on it first.
+- The birds holding old islands: L10.

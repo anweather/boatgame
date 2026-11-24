@@ -24,3 +24,7 @@ A strike splits the mast and brings its sail down, and throws down anyone aloft;
 ## Not in this task
 
 - Fire spreading on deck.
+
+## The user (2026-11-24)
+
+"Taking sail in lowers the odds": while the glow shows, a mast with its sail taken in is struck less often than one with it set, by one parameter; say the odds set and furled.

@@ -36,3 +36,13 @@ The user's four answers on B284 to B288:
 ## Not in this task
 
 - Unity (B309). Her roll period.
+
+## The user on what it cost (2026-11-24)
+
+Built always-on, she hardly worked to windward (0.2 knots made good at 40 to 50 degrees), and the user chose "Hull wind only with sails down". So, on `task/B307-the-wind-on-the-hull-always`:
+
+- The hull's wind counts only as far as the sails are down (B287's way), and her sailing to windward, her rudder at 40 degrees off the wind, her heel across a gale and her living under one sail in a storm are B288's again; the raft's sail goes back to what its kept lines want.
+- Kept from B307: one rower makes way into a fresh wind (0.5 knots or more), her turn 140 m or less, beam-on in a great storm lost in 8 to 12 minutes and living 12 turned, anchored or pumped.
+- On her sea anchor in a great storm: "some water is fine". The line "under 1 cubic metre" becomes "she lives 12 minutes on it with nobody bailing"; her drift there 0.5 to 3 m/s (the curator: one rower making way counts for more than the drift).
+- "A hand pump on the ship": the 0.12 cubic metres a stroke is the pump's, named so; a bucket on the ship lifts a bucket's 0.008. The pump in the hand is B310.
+- Done when: the kept lines each beside B288's and B307's first build; no kept answer failing.
