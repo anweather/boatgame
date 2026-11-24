@@ -75,6 +75,8 @@ Shader "Boat/Sky"
                 return tint * (bright * (0.12 + 0.88 * pow(1.0 - how, 5.0)) * glow);
             }
 
+            static const float StarsBlurFrom = 0.006, StarsBlurGone = 0.01;
+
             float3 Stars(float3 d)
             {
                 float3 s = ToStars(d);
@@ -83,11 +85,12 @@ Shader "Boat/Sky"
                 StarFace(s, uv, face);
                 // (A star is never smaller than a pixel or two: it would flicker as the view turns.)
                 float size = max(StarSmallest, length(fwidth(d)) * 1.2);
-                float3 col = StarSheet(uv, face, StarCellsCoarse, StarShareCoarse, 3.0, size * StarCoarseLarger) + StarSheet(uv, face, StarCellsFine, StarShareFine, 0.7, size);
+                float points = 1.0 - smoothstep(StarsBlurFrom, StarsBlurGone, size);
+                float3 col = (StarSheet(uv, face, StarCellsCoarse, StarShareCoarse, 3.0, size * StarCoarseLarger) + StarSheet(uv, face, StarCellsFine, StarShareFine, 0.7, size)) * points;
                 // The band of far stars across the sky: a faint mottled glow.
                 float band = dot(s, normalize(float3(0.45, 0.35, 0.82)));
                 col += float3(0.6, 0.7, 1.0) * 0.05 * exp(-band * band / 0.025) * (0.35 + 0.65 * Noise2(s.xz * 7.0 + s.y * 3.0, 0.37));
-                col += FigureStars(s, size);
+                col += FigureStars(s, size) * points;
                 return col;
             }
 

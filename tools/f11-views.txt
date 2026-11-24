@@ -1,0 +1,6 @@
+# F11: the night sea against the sky it mirrors: the golden view night-north, the glass sea at night looking down at the stars in it, the sea at midnight and at sunset 300 m off the dock; taken with views.mjs before and after.
+# name  hour  place  yaw  pitch  fov  weather  with  near
+night-north       23    sea:300,1.7      0          25   70  -                                 -       -
+glass-night       22    xyz:0,2.5,0      150        2    60  glass=1,wind=0                    -       -
+midnight-fair     0     sea:300,1.7      out        0    60  -                                 -       -
+sunset-fair       17.9  sea:300,1.7      out        0    60  -                                 -       -
