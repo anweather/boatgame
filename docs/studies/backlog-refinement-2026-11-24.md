@@ -141,3 +141,19 @@ Every item above has a comment on its issue with what was tried, what it showed 
 - **F7**: a world per save needs its seed checked by the loop's rules and the computer crew before it is offered.
 
 The questions for the user from every group are on their issues, and gathered on the goal's issue.
+
+## The second pass (2026-11-24, after the user's "refine the entire backlog")
+
+- **Ideas** (#175 to #191): each has a comment saying which prototype refines it and whether to fold it into a task
+  (food and water, tides, the song, myths, villagers, the longship, charts, whales and weed lines), close it as covered
+  (fog, the rogue wave, bushes and paths, caves, better boats) or groom it (tiring in the water, seasons, ropes).
+  "Research" (#184) is unclear and asks what was meant.
+- **Tasks opened since the plan** (#163, #227, #253 to #256): each has its outcome; the hand pump (#253) has the
+  prototypes' numbers (a two-hand pump at about 24 L/s), the save and lockstep (#227) what the closed economy adds.
+- **The user's decisions made into tasks** (`docs/backlog/tasks.json`, specs in `docs/backlog/`): K22 the closed economy in
+  the core (#257), K23 home's sailcloth (#258), K24 far villages barter (#259), K25 treasure as a good (#260), K26 the
+  cities' coins (#261), G06 hired crew with jobs, skill and orders (#262).
+- **The engineering items** listed under "No prototype needed": each has its comment (why no prototype, the check that
+  proves it, any gap in its spec).
+- **Barter as a trade route** (#218): told of the barter villages, crews swap about 330 times in 40 hours but sail there
+  to trade about once; each needs one good the markets want.
