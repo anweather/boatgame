@@ -775,9 +775,9 @@ public static class ShipParts
         Add(Kind.WheelStand, KitLook.Sealed, Shape.Box, new Vector3(0f, w.y + 0.12f, w.z + 0.12f), new Vector3(0.6f, 0.12f, 0.3f), Quaternion.identity, wheel);
         Add(Kind.Wheel, KitLook.Sealed, Shape.Ring, w - Vector3.forward * 0.05f, new Vector3(ShipPlan.WheelDiameter, ShipPlan.WheelDiameter, 0.07f), Quaternion.identity, wheel);
         Add(Kind.Spoke, KitLook.Sealed, Shape.Round, w - Vector3.forward * 0.05f, new Vector3(0.16f, 0.16f, 0.14f), Quaternion.identity, wheel);
-        for (int k = 0; k < 8; k++)
+        for (int k = 0; k < ShipPlan.WheelSpokes; k++)
         {
-            float a = k / 8f * Mathf.PI * 2f;
+            float a = k / (float)ShipPlan.WheelSpokes * Mathf.PI * 2f;
             var way = new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0f);
             Between(Kind.Spoke, KitLook.Sealed, Shape.Round, w - Vector3.forward * 0.05f, w - Vector3.forward * 0.05f + way * (ShipPlan.WheelDiameter * 0.5f + 0.14f), 0.04f, 0.04f, wheel, Vector3.forward);
         }

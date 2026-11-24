@@ -103,6 +103,7 @@ public class BoatDesign
     [Tooltip("A square sail can't be trimmed as close to the centreline as a fore-and-aft one, so it can't point as high.")]
     public bool squareSail;
     public bool levels;
+    public bool wheel;
     public bool summedInWater;
     [Tooltip("The most bending the mast takes at its foot (N m); 0 for a spar sized to its sail: it holds a reefed sail in a gale, or a full one running before it, but not a full one across the wind.")]
     public float mastStrength;
@@ -198,6 +199,7 @@ public class BoatDesign
     {
         name = "Ship",
         slips = 0.1f,
+        wheel = true,
         rowers = 4, pushPerRower = 160f, strokeSpeed = 3.6f, strokePeriod = 2.2f,
         squareSail = true,
     });

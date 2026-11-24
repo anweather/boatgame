@@ -14,7 +14,8 @@ public static class ShipPlan
     public const float SeaAhead = 140f, SightFan = 15f, LadderLean = 25f;
     public const float PortHigh = 0.3f, PortWide = 0.25f, PortsFrom = -6.6f, PortSpacing = 1.2f, OarLength = 5.4f;
     public const int PortsASide = 12;
-    public const float WheelAt = -11f, WheelAxle = 0.95f, WheelDiameter = 1.2f, HelmBehind = 0.65f;
+    public const float WheelAt = -11f, WheelAxle = 0.95f, WheelDiameter = 1.2f, HelmBehind = 0.65f, WheelTurnsOver = 1.25f, WheelHeldAt = 30f, WheelFace = 0.05f;
+    public const int WheelSpokes = 8;
     public const float NestHigh = 11f, NestRadius = 1.3f, NestMast = 0.45f, SailFoot = 2.6f, MastSpread = 6f, MastForward = 0.75f;
     public const float Water = 1025f, Wood = 600f;
 
@@ -206,6 +207,16 @@ public static class ShipPlan
 
     public static readonly Vector3 Wheel = new Vector3(0f, WheelDeck + WheelAxle, WheelAt);
     public static readonly Vector3 Helm = new Vector3(0f, WheelDeck, WheelAt - HelmBehind);
+    public static readonly Vector3 WheelHub = Wheel - Vector3.forward * WheelFace;
+    public static readonly Vector3 Peg = new Vector3(0.42f, WheelDeck + WheelAxle - 0.35f, WheelAt + 0.12f);
+
+    public static float WheelTurn(float rudder, float most) => -rudder / most * WheelTurnsOver * 360f;
+
+    public static Vector3 WheelGrip(float turn)
+    {
+        float a = WheelHeldAt * Mathf.Deg2Rad;
+        return WheelHub + new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0f) * (WheelDiameter * 0.5f);
+    }
     public static Vector3 HelmEye => Helm + Vector3.up * Eye;
 
     public static readonly Vector3 BowspritHeel = new Vector3(0f, ForeDeck + 0.3f, 12.2f);

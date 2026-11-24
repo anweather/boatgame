@@ -159,11 +159,13 @@ public class Oars
 public class Rudder
 {
     const float WaterDensity = 1025f;
-    public const float Most = 35f, TillerRate = 40f;
+    public const float Most = 35f, TillerRate = 40f, WheelRate = 14f;
 
     public float set;
 
-    public void Turn(float push, float dt) => set = Mathf.Clamp(set + Mathf.Clamp(push, -1f, 1f) * TillerRate * dt, -Most, Most);
+    public float rate = TillerRate;
+
+    public void Turn(float push, float dt) => set = Mathf.Clamp(set + Mathf.Clamp(push, -1f, 1f) * rate * dt, -Most, Most);
 
     public float area, aft, low;
 
@@ -173,6 +175,7 @@ public class Rudder
     public Rudder(BoatDesign d)
     {
         area = d.rudderArea;
+        rate = d.wheel ? WheelRate : TillerRate;
         aft = -d.length * 0.5f;
         low = -d.depth * 0.8f;
     }

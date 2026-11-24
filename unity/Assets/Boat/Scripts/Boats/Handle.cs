@@ -29,6 +29,8 @@ public class Handle : MonoBehaviour
 
     public Boat Boat { get; set; }
 
+    bool Wheel => Boat != null && Boat.design.wheel;
+
     public Vector3 Sway()
     {
         if (Boat == null || grip != Grip.Oar) return Vector3.zero;
@@ -57,12 +59,13 @@ public class Handle : MonoBehaviour
         Grip.Anchor => "anchor line",
         Grip.Painter => "painter",
         Grip.Peg => "autopilot peg",
-        _ => "tiller",
+        _ => Wheel ? "wheel" : "tiller",
     };
 
     /// <summary>What the controls do while it's held.</summary>
     public string Use => grip switch
     {
+        Grip.Tiller when Wheel => "A/D turn the wheel (it stays where you leave it)",
         Grip.Tiller => motor ? "A/D move the tiller (it stays where you leave it), W/S the motor ahead / astern" : "A/D move the tiller (it stays where you leave it)",
         Grip.Oar => paddle ? "W/S paddle (a paddle in each hand: A/D turn)" : "W/S row (an oar in each hand: A/D turn)",
         Grip.Sheet => "W ease out / S haul in",

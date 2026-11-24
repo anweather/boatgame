@@ -10,6 +10,7 @@ public class ShipLook : MonoBehaviour
     public const float FurledBelow = 0.05f;
 
     readonly List<(int mast, Renderer drawn)> furled = new List<(int, Renderer)>();
+    Transform wheel;
     Boat boat;
     Texture2D hullHalves;
     float hullMost;
@@ -44,9 +45,11 @@ public class ShipLook : MonoBehaviour
         root.SetParent(transform, false);
         var fixedParts = new List<ShipParts.Part>();
         var sails = new Dictionary<int, List<ShipParts.Part>>();
+        var turning = new List<ShipParts.Part>();
         foreach (var p in ShipParts.All)
         {
-            if (p.kind == ShipParts.Kind.FurledSail)
+            if (p.kind is ShipParts.Kind.Wheel or ShipParts.Kind.Spoke) turning.Add(p);
+            else if (p.kind == ShipParts.Kind.FurledSail)
             {
                 int m = MastOf(p.owner);
                 if (!sails.TryGetValue(m, out var l)) sails[m] = l = new List<ShipParts.Part>();
@@ -60,6 +63,13 @@ public class ShipLook : MonoBehaviour
         furled.Clear();
         foreach (var (m, list) in sails)
             foreach (var (key, piece) in ShipMesh.Build(list)) furled.Add((m, Make(root, $"Furled sail {m}", key.look, key.wet, piece)));
+        wheel = new GameObject("Wheel").transform;
+        wheel.SetParent(root, false);
+        wheel.localPosition = ShipPlan.WheelHub;
+        var onAxle = new GameObject("On its axle").transform;
+        onAxle.SetParent(wheel, false);
+        onAxle.localPosition = -ShipPlan.WheelHub;
+        foreach (var (key, piece) in ShipMesh.Build(turning)) Make(onAxle, "Wheel " + key.look, key.look, key.wet, piece);
         HidePlainHull();
     }
 
@@ -107,5 +117,6 @@ public class ShipLook : MonoBehaviour
         else SeaKeptOut.Lies(transform.worldToLocalMatrix, d.length, ShipMesh.HullBottom(d), ShipMesh.HullTop(d));
         foreach (var (m, drawn) in furled)
             if (drawn != null && m < boat.MastCount) drawn.enabled = boat.SailOf(m).set < FurledBelow;
+        if (wheel != null) wheel.localRotation = Quaternion.Euler(0f, 0f, boat.WheelTurn);
     }
 }

@@ -372,6 +372,17 @@ button (D7). A helm's or a test's `Boat.steer` is laid on top of it as before. T
 (`NetBoat`'s rig), and the raft's is saved (`SaveGame.rudder`, version 14). `core/Tests/TillerTests.cs`: set 10 degrees
 and let go, the crew at the mast, it holds within 1 degree for a minute and the raft turns by it.
 
+## The ship's wheel (B262)
+
+The ship (`BoatDesign.wheel`) has no tiller bar: her `Grip.Tiller` handle is on her wheel on the wheel deck, the hand
+on its rim at `ShipPlan.WheelHeldAt` (30 degrees up from her starboard side: `ShipPlan.WheelGrip`), the rim turning
+through it (a hand following a spoke jumped 45 degrees at each change of spoke, 0.21 m from its grip). A or D turns it at `Rudder.WheelRate` (14 degrees of rudder
+a second: hard over to hard over in 5 s, the tiller's 1.75), and it holds where it is left as the tiller does
+(`Rudder.set`). The wheel drawn turns `ShipPlan.WheelTurnsOver` (a turn and a quarter) from amidships to hard over,
+its top to the side the bow goes (`ShipPlan.WheelTurn`, `ShipLook`'s "Wheel", by `Rudder.angle`, so a second player
+sees the host's). The rudder is hung at her stern as before; her turning circle is the rudder's (B270, 116 m at 6
+knots), not the wheel's. The autopilot peg stands beside the wheel (`ShipPlan.Peg`). `core/Tests/WheelTests.cs`.
+
 ## The autopilot peg (B253)
 
 A peg on the stern by the tiller on every boat with a sail (`Grip.Peg`, a handle: look at it and close a hand, D7).
