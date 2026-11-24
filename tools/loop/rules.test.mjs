@@ -1,4 +1,4 @@
-// The loop prototype's rules on a small made-up sea: the same seed plays the same game, sailing takes real minutes at the boat's speed, a storm is signed before it is overhead and never comes near home, the board offers asks, a carried parcel pays when delivered, the computer crew earns the canoe, a hunter mauls a crew without fire but not one with a torch or one that waits, and a crossing without food or water leaves the crew weak.
+// The loop prototype's rules on a small made-up sea: the same seed plays the same game, sailing takes real minutes at the boat's speed, a storm is signed before it is overhead and never comes near home, the board offers asks, a carried parcel pays when delivered, the computer crew earns the canoe, a hunter mauls a crew without fire but not one with a torch or one that waits, and a crossing without food or water leaves the crew weak; with the pulls outward, far asks and songs are the ship's and a song's every peak is seen from the last, prices fall where a good is sold and rise far from where it grows, and coins wait in the village chest.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as R from './rules.js';
@@ -130,3 +130,52 @@ test('a crossing eats and drinks by the crew; short of either the crew is weak u
 });
 
 function put(s, g, n) { return R.put(s, g, n); }
+
+test('far asks and songs are the ship\'s, and every verse of a song names a peak seen from the last one\'s top', () => {
+  const w = R.world(sea());
+  w.islands[5].peak = 300;
+  w.islands[4].peak = 200;
+  R.useOutward(true);
+  try {
+    const s = R.newGame(w, 1);
+    assert.equal(R.board(s).filter(a => a.kind === 'far' || a.kind === 'song').length, 0, 'not offered to the raft');
+    for (const chain of R.songs(w, 2)) for (let k = 1; k < chain.length; k++) {
+      const a = w.islands[chain[k - 1]], b = w.islands[chain[k]];
+      assert.ok(R.seesFrom({ w }, a.x, a.z, a.peak + 1.6, b), `${b.id} seen from ${a.id}'s top`);
+    }
+  } finally { R.useOutward(false); }
+});
+
+test('selling the same good in one place lowers its price there, which comes back over days; a good far from where it grows sells dearer', () => {
+  const w = R.world(sea());
+  R.useOutward(true);
+  try {
+    const s = R.newGame(w, 1);
+    s.at = 3;
+    const first = R.price(s, 'timber');
+    R.put(s, 'timber', 8);
+    R.sellAll(s, 'timber');
+    assert.ok(R.price(s, 'timber') < first);
+    s.t += 10 * R.Rules.dayMinutes;
+    assert.ok(R.price(s, 'timber') >= first - 1);
+    R.useOutward(false);
+    const plain = R.price(s, 'timber');
+    R.useOutward(true);
+    assert.ok(first > plain, 'timber grows only on the forest island, 6 km off');
+  } finally { R.useOutward(false); }
+});
+
+test('sailing from home leaves all but a purse\'s float in the village chest, and coming home takes it out again', () => {
+  const w = R.world(sea());
+  R.useOutward(true);
+  try {
+    const s = R.newGame(w, 1);
+    s.coins = 400;
+    R.sail(s, 3);
+    assert.equal(s.coins <= R.Trade.float + 100, true);
+    assert.equal(s.chest, 400 - R.Trade.float);
+    R.sail(s, 0);
+    assert.equal(s.chest, 0);
+    assert.ok(s.coins >= 400 - R.Trade.float);
+  } finally { R.useOutward(false); }
+});

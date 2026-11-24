@@ -13,7 +13,11 @@ export const Paces = {
 
 export let Pace = Paces.today;
 
-export const Extras = { hunters: false, projects: false, provisions: false };
+export const Extras = { hunters: false, projects: false, provisions: false, outward: false };
+
+export function useOutward(on) { Extras.outward = !!on; }
+
+export function wealth(s) { return s.coins + (s.chest ?? 0); }
 
 export function useExtras(on) { Extras.hunters = Extras.projects = Extras.provisions = !!on; }
 
@@ -222,7 +226,7 @@ export function newGame(data, seed = 1) {
   const w = data.byId ? data : world(data);
   const s = {
     w, seed, t: 0, at: w.home, boat: 'raft', damaged: false, coins: 0, hold: [], store: { timber: 0, resin: 0, sail: 0, flax: 0, salt: 0 }, projects: {}, weak: false, hurtUntil: 0,
-    standing: {}, jobs: [], taken: new Set(), sighted: new Set([w.home]), charted: new Set([w.home]), visited: new Set([w.home]),
+    chest: 0, sold: {}, standing: {}, jobs: [], taken: new Set(), sighted: new Set([w.home]), charted: new Set([w.home]), visited: new Set([w.home]),
     seen: new Set(), climbed: new Set(), building: null, journal: [], stats: { hours: {}, asks: [], failed: [], swamped: 0, canoe: null, ship: null },
   };
   look(s, w.islands[w.home], Rules.deckEye);
@@ -277,6 +281,7 @@ function meet(s) {
   }
   s.hold = s.hold.filter(x => ['parcel', 'passenger'].includes(x.good));
   s.hurtUntil = s.t + 30;
+  if (Extras.outward) { const lost = Math.floor(s.coins / 2); s.coins -= lost; s.stats.lostCoins = (s.stats.lostCoins ?? 0) + lost; }
   s.stats.mauled = (s.stats.mauled ?? 0) + 1;
   spend(s, 'hurt', 5);
   note(s, `The ${h.n} was about; the signs were there (${h.tell}). It mauls you. You get back to the boat, but what you carried is lost, and you are slow for half an hour.`);
@@ -510,7 +515,125 @@ export function board(s, place = s.at) {
     for (let tries = 0; tries < 4 && !a; tries++) a = makeAsk(s, place, day, slot, tries);
     if (a && !s.taken.has(a.id)) out.push(a);
   }
+  if (Extras.outward && s.boat === 'ship') {
+    const far = makeFar(s, place, day);
+    if (far && !s.taken.has(far.id)) out.push(far);
+    if (place === s.w.home) { const song = songAsk(s); if (song) out.push(song); }
+  }
   return out;
+}
+
+export function wayThrough(w, from, to, leg = Boats.canoe.leg) {
+  const key = `${from}|${to}|${leg}`;
+  w.ways ??= new Map();
+  if (w.ways.has(key)) return w.ways.get(key);
+  const gap = (a, b) => Math.max(200, metres(w, w.islands[a], w.islands[b]) - w.islands[a].shore - w.islands[b].shore);
+  const dist = new Map([[from, 0]]), prev = new Map(), done = new Set(), open = [[0, from]];
+  while (open.length) {
+    let k = 0;
+    for (let i = 1; i < open.length; i++) if (open[i][0] < open[k][0]) k = i;
+    const [d, at] = open.splice(k, 1)[0];
+    if (done.has(at)) continue;
+    done.add(at);
+    if (at === to) break;
+    for (const n of w.islands[at].near) {
+      const g = gap(at, n);
+      if (g > leg || done.has(n)) continue;
+      if (d + g + 300 < (dist.get(n) ?? Infinity)) { dist.set(n, d + g + 300); prev.set(n, at); open.push([d + g + 300, n]); }
+    }
+  }
+  let path = null;
+  if (dist.has(to)) { path = [to]; while (path[0] !== from) path.unshift(prev.get(path[0])); }
+  w.ways.set(key, path);
+  return path;
+}
+
+function makeFar(s, place, day) {
+  const isl = s.w.islands[place];
+  const [lo, hi] = Trade.farAsk;
+  const list = s.w.islands.filter(o => o.settled && o.id !== place && metres(s.w, isl, o) >= lo && metres(s.w, isl, o) <= hi);
+  if (!list.length) return null;
+  const to = list[Math.floor(unit(s.seed, place, day, 77) * list.length)];
+  const way = wayThrough(s.w, place, to.id);
+  if (!way) return null;
+  let sailed = 0;
+  for (let k = 1; k < way.length; k++) sailed += Math.max(200, metres(s.w, s.w.islands[way[k - 1]], s.w.islands[way[k]]) - s.w.islands[way[k - 1]].shore - s.w.islands[way[k]].shore);
+  const g = isl.goods[0] ?? 'parcel';
+  const coins = Pace.pay === 'time' ? Math.floor(sailed / Boats.canoe.speed / 60 * Pace.payPerMinute * Trade.farPay) + 40 : Math.floor(sailed / 1000 * Rules.coinsPerKm * Trade.farPay) + 40;
+  return {
+    id: `far:${place}:${day}`, kind: 'far', giver: place, coins, standing: 2, until: null, tells: way,
+    words: `A trader's cargo of ${g} for the village on ${named(to)}, ${(metres(s.w, isl, to) / 1000).toFixed(0)} km off, beyond the horizon. They tell you the way: by ${way.slice(1, -1).map(i => named(s.w.islands[i])).join(', ') || 'open water'}.`,
+    steps: [{ kind: 'got', what: 'parcel', where: place, need: 1, have: 0 }, { kind: 'gave', what: 'parcel', where: to.id, need: 1, have: 0 }],
+  };
+}
+
+const Compass = ['north', 'north-north-east', 'north-east', 'east-north-east', 'east', 'east-south-east', 'south-east', 'south-south-east', 'south', 'south-south-west', 'south-west', 'west-south-west', 'west', 'west-north-west', 'north-west', 'north-north-west'];
+
+export function bearing(w, a, b) {
+  const [dx, dz] = offset(w, a.x, a.z, b.x, b.z);
+  return Compass[Math.round(((Math.atan2(dx, dz) * 180 / Math.PI + 360) % 360) / 22.5) % 16];
+}
+
+export const Song = { landmark: 60, hop: [8000, 30000], length: 4, startKm: 25 };
+
+export function landmarksFrom(w, a) {
+  w.marks ??= new Map();
+  if (w.marks.has(a.id)) return w.marks.get(a.id);
+  const out = [];
+  for (const b of w.islands) {
+    if (b === a || b.peak < Song.landmark) continue;
+    const d = metres(w, a, b);
+    if (d < Song.hop[0] || d > Song.hop[1] || !seesFrom({ w }, a.x, a.z, a.peak + 1.6, b)) continue;
+    out.push({ to: b.id, km: +(d / 1000).toFixed(1) });
+  }
+  w.marks.set(a.id, out);
+  return out;
+}
+
+export function songs(w, length = Song.length, startKm = Song.startKm) {
+  const home = w.islands[w.home];
+  const out = [];
+  const walk = chain => {
+    if (out.length >= 4000) return;
+    if (chain.length === length + 1) { out.push([...chain]); return; }
+    for (const f of landmarksFrom(w, w.islands[chain[chain.length - 1]])) if (!chain.includes(f.to)) { chain.push(f.to); walk(chain); chain.pop(); }
+  };
+  for (const isl of w.islands) if (isl.id !== w.home && isl.peak >= Song.landmark && metres(w, home, isl) < startKm * 1000) walk([isl.id]);
+  const span = c => metres(w, home, w.islands[c[c.length - 1]]);
+  return out.sort((x, y) => span(y) - span(x) || x.join().localeCompare(y.join())).slice(0, 40);
+}
+
+export function verses(w, chain) {
+  const home = w.islands[w.home];
+  const first = w.islands[chain[0]];
+  const peak = i => i.key < 0 ? named(i) : `the ${i.name.toLowerCase()} peak`;
+  return [`Sail ${bearing(w, home, first)} from home to ${peak(first)}, ${(metres(w, home, first) / 1000).toFixed(0)} km off.`,
+    ...chain.slice(1).map((to, k) => {
+      const from = w.islands[chain[k]], b = w.islands[to];
+      return `From its top, ${peak(b)} stands ${bearing(w, from, b)}, ${(metres(w, from, b) / 1000).toFixed(0)} km: sail to it.`;
+    })];
+}
+
+function songAsk(s) {
+  const all = s.w.songs ??= songs(s.w);
+  if (!all.length) return null;
+  const n = s.songsDone ?? 0;
+  if (n >= 3) return null;
+  const chain = all[Math.floor(unit(s.seed, 91, n) * all.length)];
+  const id = `song:${n}`;
+  if (s.taken.has(id)) return null;
+  const first = wayThrough(s.w, s.w.home, chain[0]) ?? [s.w.home, chain[0]];
+  const ways = [first];
+  for (let k = 1; k < chain.length; k++) ways.push(wayThrough(s.w, chain[k - 1], chain[k], Boats.ship.leg === Infinity ? 60000 : Boats.ship.leg) ?? [chain[k - 1], chain[k]]);
+  let sailed = 0;
+  const path = ways.flat();
+  for (let k = 1; k < path.length; k++) sailed += metres(s.w, s.w.islands[path[k - 1]], s.w.islands[path[k]]);
+  sailed += metres(s.w, s.w.islands[chain[chain.length - 1]], s.w.islands[s.w.home]);
+  return {
+    id, kind: 'song', giver: s.w.home, coins: Math.floor(sailed / Boats.ship.speed / 60 * Math.max(Pace.payPerMinute, 1) * Trade.songPay) + Trade.songBonus, standing: 3, until: null, tells: ways.flat(), song: chain,
+    words: `The old song of the voyagers: ${verses(s.w, chain).join(' ')}`,
+    steps: [...chain.map(i => ({ kind: 'reached', what: null, where: i, need: 1, have: 0 })), { kind: 'reached', what: null, where: s.w.home, need: 1, have: 0 }],
+  };
 }
 
 function step(a) { return a.steps.find(x => x.have < x.need); }
@@ -520,6 +643,8 @@ export function takeAsk(s, a) {
   if (a.steps[0].kind === 'got' && room(s, a.steps[0].what) < 1) return `${Boats[s.boat].name} has no room for a ${a.steps[0].what}.`;
   s.taken.add(a.id);
   a.taken = s.t;
+  if (a.tells) for (const i of a.tells) s.sighted.add(i);
+  if (a.kind === 'song') s.songsDone = (s.songsDone ?? 0) + 1;
   if (a.race) a.until = s.t + a.race;
   s.jobs.push(a);
   note(s, `You take the ask: "${a.words}" (${money(a.coins)})`);
@@ -620,10 +745,13 @@ export function sail(s, to) {
   const leg = legOf(s, to);
   if (leg.why.length) return leg.why.join('; ');
   const from = s.w.islands[s.at], dest = s.w.islands[to];
+  if (Extras.outward && from.id === s.w.home && s.coins > Trade.float) { s.chest += s.coins - Trade.float; s.coins = Trade.float; }
+  if (Extras.outward) meetTraders(s, from, dest, leg);
   if (leg.meets && s.boat === 'raft') {
     spend(s, 'sailing', leg.minutes * leg.meets.at + Rules.stormLasts);
     const lost = Math.floor(s.coins / 2);
     s.coins -= lost;
+    s.stats.lostCoins = (s.stats.lostCoins ?? 0) + lost;
     s.hold = [];
     s.damaged = true;
     s.stats.swamped++;
@@ -652,6 +780,7 @@ export function sail(s, to) {
   }
   const found = lookAlong(s, from, dest);
   s.at = to;
+  if (Extras.outward && to === s.w.home && s.chest) { s.coins += s.chest; s.chest = 0; }
   const first = !s.visited.has(to);
   s.visited.add(to);
   s.sighted.add(to);
@@ -664,6 +793,59 @@ export function sail(s, to) {
   if (Extras.hunters && dangers(dest).length) note(s, `Signs here: ${dangers(dest).map(h => h.tell).join('; ')}.`);
   advance(s, { weathered: !!leg.meets && s.boat !== 'raft' });
   return null;
+}
+
+export function lanes(w) {
+  if (w.lanes) return w.lanes;
+  const seen = new Set();
+  w.lanes = [];
+  for (const a of w.cities) {
+    const others = w.cities.filter(b => b !== a).sort((p, q) => metres(w, w.islands[a], w.islands[p]) - metres(w, w.islands[a], w.islands[q]));
+    for (const b of others.slice(0, 2)) { const k = [a, b].sort((x, y) => x - y).join('-'); if (!seen.has(k)) { seen.add(k); w.lanes.push([a, b]); } }
+  }
+  return w.lanes;
+}
+
+export function tradersAt(s, t) {
+  const out = [];
+  const every = Trade.traderEvery * Rules.dayMinutes;
+  for (const [a, b] of lanes(s.w)) {
+    const A = s.w.islands[a], B = s.w.islands[b];
+    const [dx, dz] = offset(s.w, A.x, A.z, B.x, B.z);
+    const length = Math.hypot(dx, dz);
+    const minutes = length / Boats.ship.speed / 60;
+    for (const [sx, sz, dir] of [[A.x, A.z, 1], [B.x, B.z, -1]]) {
+      const phase = unit(s.seed, a, b, dir) * every;
+      for (let k = Math.floor((t - phase - minutes) / every); k <= Math.floor((t - phase) / every); k++) {
+        const f = (t - phase - k * every) / minutes;
+        if (f < 0 || f > 1) continue;
+        out.push({ lane: `${a}-${b}`, x: sx + dx * dir * f, z: sz + dz * dir * f });
+      }
+    }
+  }
+  return out;
+}
+
+function meetTraders(s, from, dest, leg) {
+  const [dx, dz] = offset(s.w, from.x, from.z, dest.x, dest.z);
+  const n = Math.max(2, Math.ceil(leg.sailed / 2));
+  for (let k = 0; k <= n; k++) {
+    const f = k / n, t = s.t + leg.sailed * f, x = from.x + dx * f, z = from.z + dz * f;
+    const near = tradersAt(s, t).find(tr => Math.hypot(...offset(s.w, x, z, tr.x, tr.z)) < Trade.traderMeetKm * 1000);
+    if (!near) continue;
+    s.stats.traders = (s.stats.traders ?? 0) + 1;
+    let coins = 0;
+    for (const h of [...s.hold]) {
+      if (Unsold.has(h.good) || ['timber', 'resin', 'flax', 'sail'].includes(h.good) || s.jobs.some(a => a.steps.some(st => st.what === h.good && st.have < st.need))) continue;
+      coins += Math.floor(good(h.good, h.fish).value * Trade.traderPays) * h.n;
+      h.n = 0;
+    }
+    s.hold = s.hold.filter(h => h.n > 0);
+    s.coins += coins;
+    s.stats.traderCoins = (s.stats.traderCoins ?? 0) + coins;
+    note(s, `A trader's ship on the ${near.lane} lane comes alongside${coins ? ` and buys your cargo for ${money(coins)}` : ''}.`);
+    return;
+  }
 }
 
 export const Minutes = { gather: 3, fish: 4, dive: 6, hunt: 10, sound: 4, water: 2, trade: 1, mend: 10, wait: 5 };
@@ -736,7 +918,40 @@ export function price(s, g) {
   if (Unsold.has(g)) return 0;
   const isl = s.w.islands[s.at];
   const local = isl.goods.includes(g) || isl.fish.includes(g);
-  return Math.max(good(g).value > 0 ? 1 : 0, Math.floor(good(g, isl.fish.includes(g)).value * (local ? 0.6 : 1) * (1 - Rules.margin) * (isl.id === s.w.home && built(s, 'market') ? 1.2 : 1)));
+  const far = Extras.outward ? Math.min(Trade.farMost, 1 + sourceKm(s.w, isl, g) / Trade.farKm) : 1;
+  return Math.max(good(g).value > 0 ? 1 : 0, Math.floor(good(g, isl.fish.includes(g)).value * (local ? 0.6 : 1) * (1 - Rules.margin) * (isl.id === s.w.home && built(s, 'market') ? 1.2 : 1) * far * glut(s, isl.id, g)));
+}
+
+export const Trade = { farKm: 25, farMost: 2.5, glutEach: 0.06, glutLeast: 0.3, glutHalfDays: 2, float: 40, traderEvery: 2, traderMeetKm: 2.5, traderPays: 0.9, farAsk: [15000, 60000], farPay: 4, songPay: 4, songBonus: 150 };
+
+export function sourceKm(w, isl, g) {
+  const key = `${isl.id}|${g}`;
+  w.sources ??= new Map();
+  if (w.sources.has(key)) return w.sources.get(key);
+  let best = Infinity;
+  for (const o of w.islands) if (o.goods.includes(g) || o.fish.includes(g)) best = Math.min(best, metres(w, isl, o));
+  const k = Number.isFinite(best) ? best / 1000 : 60;
+  w.sources.set(key, k);
+  return k;
+}
+
+function glutCount(s, at, g) {
+  const r = s.sold?.[`${at}|${g}`];
+  return r ? r.n * Math.pow(0.5, (s.t - r.t) / (Trade.glutHalfDays * Rules.dayMinutes)) : 0;
+}
+
+export function glut(s, at, g) { return Extras.outward ? Math.max(Trade.glutLeast, 1 - Trade.glutEach * glutCount(s, at, g)) : 1; }
+
+function sold(s, at, g, n) { s.sold[`${at}|${g}`] = { n: glutCount(s, at, g) + n, t: s.t }; }
+
+export function sellAll(s, g) {
+  const n = have(s, g);
+  let coins = 0;
+  for (let k = 0; k < n; k++) { coins += price(s, g); if (Extras.outward) sold(s, s.at, g, 1); }
+  take(s, g, n);
+  s.coins += coins;
+  (s.stats.sales ??= {})[g] = ((s.stats.sales ??= {})[g] ?? 0) + coins;
+  return { n, coins };
 }
 
 export function act(s, o) {
@@ -786,11 +1001,9 @@ export function act(s, o) {
     case 'sound': spend(s, 'sounding', Minutes.sound); note(s, 'You sound the gap with a lead line.'); advance(s, { sounded: isl.id }); break;
     case 'water': spend(s, 'gathering', Minutes.water); note(s, `You fill ${put(s, 'fresh water', 10)} jars.`); advance(s); break;
     case 'sell': {
-      const n = have(s, o.good), p = price(s, o.good);
-      take(s, o.good, n);
-      s.coins += n * p;
+      const { n, coins } = sellAll(s, o.good);
       spend(s, 'trading', Minutes.trade);
-      note(s, `You sell ${n} ${o.good} for ${money(n * p)}.`);
+      note(s, `You sell ${n} ${o.good} for ${money(coins)}.`);
       break;
     }
     case 'store': { const n = take(s, o.good, have(s, o.good)); s.store[o.good] += n; spend(s, 'trading', Minutes.trade); note(s, `You leave ${n} ${o.good} in the store.`); break; }

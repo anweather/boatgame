@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The computer-played crew from the command line (prototype E, K09): `node tools/loop/bot.mjs [loop.json] [--hours 20] [--crews 8]` plays crew.js on a world from `islands loop` and prints the pacing: coins an hour by ask kind, how many hours of play the canoe and the ship took, where the time went.
+// The computer-played crew from the command line (prototype E, K09): `node tools/loop/bot.mjs [loop.json] [--hours 20] [--crews 8] [--tuned] [--extras] [--outward]` plays crew.js on a world from `islands loop` and prints the pacing: coins an hour by ask kind, how many hours of play the canoe and the ship took, where the time went.
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import * as R from './rules.js';
@@ -15,6 +15,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const pace = args.includes('--tuned') ? 'tuned' : 'today';
   R.usePace(pace);
   R.useExtras(args.includes('--extras'));
+  R.useOutward(args.includes('--outward'));
   console.log(`pace: ${R.Pace.label}`);
   const w = R.world(JSON.parse(readFileSync(file, 'utf8')));
   const all = [];
@@ -32,6 +33,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const at = k => all.map(r => r[k]).filter(v => v !== null).sort((a, b) => a - b);
   const median = v => v.length ? v[Math.floor(v.length / 2)] : '-';
   if (R.Extras.hunters) console.log(`hunters met ${all.map(r => r.met).join(', ')}; driven off ${all.map(r => r.drove).join(', ')}; mauled ${all.map(r => r.mauled).join(', ')}; crossings short of food or water ${all.map(r => r.short).join(', ')}; coins in hand at the end ${all.map(r => r.purse).join(', ')}`);
+  if (R.Extras.outward) console.log(`far asks done ${all.map(r => r.far).join(', ')}; songs followed ${all.map(r => r.songs).join(', ')}; traders met at sea ${all.map(r => r.traders).join(', ')} (bought ${all.map(r => R.money(r.traderCoins)).join('; ')}); coins strewn when washed up or mauled ${all.map(r => r.lostCoins).join(', ')}; earned from selling goods ${all.map(r => Object.values(r.sales).reduce((a, b) => a + b, 0)).join(', ')}`);
   if (R.Extras.projects) for (const [k, r] of all.entries()) console.log(`  crew ${k + 1} village: ${r.projects.join(', ') || 'none'}`);
   console.log(`canoe: ${at('canoe').length} of ${all.length} crews, median after ${median(at('canoe'))} h of play; ship: ${at('ship').length} of ${all.length}, median after ${median(at('ship'))} h`);
 }

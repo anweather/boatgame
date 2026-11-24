@@ -88,6 +88,12 @@ function targetOf(s, a) {
 }
 
 function estimate(s, a) {
+  if (a.tells) {
+    if (a.kind === 'song' && s.boat !== 'ship') return Infinity;
+    let m = 0;
+    for (let k = 1; k < a.tells.length; k++) m += legGap(s, a.tells[k - 1], a.tells[k]) / R.Boats[s.boat].speed / 60;
+    return (a.kind === 'song' ? m * 2 : m) / R.Pace.peg + 6 * a.steps.length;
+  }
   let at = s.at, h = 0;
   for (const st of a.steps) {
     const where = st.where ?? at;
@@ -110,10 +116,10 @@ function plan(s) {
     if (store.timber + R.have(s, 'timber') < c.canoe.timber) return { at: 2, act: 'gather', good: 'timber' };
     if (store.resin + R.have(s, 'resin') < c.canoe.resin) return { at: 2, act: 'gather', good: 'resin' };
     if (R.have(s, 'timber') || R.have(s, 'resin')) return { at: s.w.home, act: 'store' };
-    if (s.coins >= c.canoe.coins) return { at: s.w.home, act: 'canoe' };
+    if (R.wealth(s) >= c.canoe.coins) return { at: s.w.home, act: 'canoe' };
     return null;
   }
-  if (s.boat === 'canoe' && s.coins >= c.ship.coins * 0.6) {
+  if (s.boat === 'canoe' && R.wealth(s) >= c.ship.coins * 0.6) {
     const city = nearestCity(s);
     const store = s.store;
     if (store.timber + R.have(s, 'timber') < c.ship.timber) return { at: 2, act: 'gather', good: 'timber' };
@@ -121,13 +127,13 @@ function plan(s) {
     if (store.sail + Math.floor((store.flax + R.have(s, 'flax')) / c.sailFlax) < c.ship.sail) return { at: s.w.home, act: 'gather', good: 'flax' };
     if (['timber', 'resin', 'flax'].some(g => R.have(s, g))) return { at: s.w.home, act: 'store' };
     if (store.flax >= c.sailFlax) return { at: s.w.home, act: 'weave' };
-    if (R.Pace.shipAt === 'home' && s.coins >= c.ship.coins) return { at: s.w.home, act: 'ship' };
+    if (R.Pace.shipAt === 'home' && R.wealth(s) >= c.ship.coins) return { at: s.w.home, act: 'ship' };
     if (city !== null && s.coins >= c.ship.coins && (s.standing[city] ?? 0) >= c.ship.standing) return { at: city, act: 'ship' };
     if (R.Pace.shipAt === 'city' && city !== null && (s.standing[city] ?? 0) < c.ship.standing && s.at !== city && s.jobs.every(a => a.giver === city) && route(s, city)) return { at: city };
   }
   if (s.boat === 'ship' && R.Extras.projects) {
     const next = R.Projects.find(p => s.projects[p.id] === undefined);
-    if (next && s.coins >= next.coins) {
+    if (next && R.wealth(s) >= next.coins) {
       for (const [g, n] of Object.entries(next.goods)) {
         if ((s.store[g] ?? 0) + R.have(s, g) < n) return g === 'flax' ? { at: s.w.home, act: 'gather', good: 'flax' } : { at: 2, act: 'gather', good: g };
       }
@@ -173,7 +179,7 @@ function takeAsks(s) {
   const asks = R.board(s).map(a => ({ a, h: estimate(s, a) })).filter(x => Number.isFinite(x.h));
   for (const x of asks) x.score = x.a.coins / Math.max(5, x.h) * 60 * (x.a.giver === city && s.boat === 'canoe' ? 3 : 1);
   asks.sort((p, q) => q.score - p.score);
-  const forShip = R.Pace.shipAt === 'city' && s.boat === 'canoe' && s.coins >= R.Costs.ship.coins * 0.6 && (s.standing[city] ?? 0) < R.Costs.ship.standing;
+  const forShip = R.Pace.shipAt === 'city' && s.boat === 'canoe' && R.wealth(s) >= R.Costs.ship.coins * 0.6 && (s.standing[city] ?? 0) < R.Costs.ship.standing;
   for (const x of asks) {
     if (s.jobs.length >= R.Rules.mostJobs) break;
     if (forShip && x.a.giver !== city) continue;
@@ -267,7 +273,8 @@ export function report(s) {
     hours: +(s.t / 60).toFixed(1), coins: s.coins, earned, perHour: Math.round(earned / (s.t / 60)), asks: s.stats.asks.length, failed: s.stats.failed.length, swamped: s.stats.swamped,
     canoe: s.stats.canoe === null ? null : +(s.stats.canoe / 60).toFixed(1), ship: s.stats.ship === null ? null : +(s.stats.ship / 60).toFixed(1),
     sighted: s.sighted.size, visited: s.visited.size, charted: s.charted.size, views: s.seen.size, stuck: s.stats.stuck ?? 0,
-    met: s.stats.met ?? 0, drove: s.stats.drove ?? 0, mauled: s.stats.mauled ?? 0, short: s.stats.short ?? 0, projects: (s.stats.projects ?? []).map(p => `${p.id} ${(p.at / 60).toFixed(1)} h`), purse: s.coins,
+    traders: s.stats.traders ?? 0, traderCoins: s.stats.traderCoins ?? 0, lostCoins: s.stats.lostCoins ?? 0, songs: s.stats.asks.filter(a => a.kind === 'song').length, far: s.stats.asks.filter(a => a.kind === 'far').length, sales: s.stats.sales ?? {},
+    purse: R.wealth(s), met: s.stats.met ?? 0, drove: s.stats.drove ?? 0, mauled: s.stats.mauled ?? 0, short: s.stats.short ?? 0, projects: (s.stats.projects ?? []).map(p => `${p.id} ${(p.at / 60).toFixed(1)} h`),
     kinds: Object.fromEntries(Object.entries(by).map(([k, v]) => [k, { n: v.n, perHour: Math.round(v.coins / Math.max(v.minutes, 1) * 60), mean: Math.round(v.coins / v.n), minutes: Math.round(v.minutes / v.n) }])),
     time: Object.fromEntries(mins.map(([k, v]) => [k, Math.round(v / total * 100)])),
   };
