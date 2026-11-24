@@ -156,6 +156,18 @@ and the sailing word follows once in brackets.
 **Coin**: **bronze**, **silver**, **gold**
 : The money (D25): metal coins minted by the great cities, ten bronze to a silver and ten silver to a gold; every
   sum is counted in bronze. Kept in a **purse**, the **strongbox** or the **chest** (see **Hoard**).
+  In the closed economy (K05, `tools/loop/economy.js`) every coin in the world is counted: none is made or lost
+  but those strewn at sea, and a settlement's chest pays its asks. A **coin of a city**: each great city's people
+  may mint their own, traded at an **exchange rate** that floats with what each coin buys; a **forged** coin is
+  one minted in secret, and its rate falls.
+
+**Barter** and **the money good**
+: Goods traded for goods with no coin, where each side wants what the other has (K05). A **money good** is one
+  every settlement takes as payment (salt, salted fish), so barter needs no double want.
+
+**Treasure**
+: A thing found, not made (pearls, ambergris, a wreck's bell): sold as a good it moves coins and grows cheaper the
+  more is found; as new coins (found gold minted) it adds to the money in the world and every price rises (K05).
 
 **Crew** and **jobs**
 : The players on one boat. Each one's job is what their hands are holding:
@@ -408,7 +420,12 @@ and the sailing word follows once in brackets.
 
 **Hireling**
 : Crew for hire (D25), not a player: rows, bails, fishes, dives, keeps lookout or mends, for a day's wage in coins
-  paid from the strongbox. Owed more than two days, a hireling leaves at the next dock.
+  paid from the strongbox. Owed more than two days, a hireling leaves at the next dock. Each is hired for a **job**
+  (**deckhand**: sheets and pump; **rower**: oars and pump; **lookout**: crow's nest and lead line; **bosun**: sheets,
+  pump and oars, and the wheel short of a storm) and keeps that job's **standing rule** until a player gives an
+  **order** (a word, or a walk to them when the wind drowns it: "take the wheel", "trim the main", "pump", "row",
+  "keep a lookout", "all hands", "stand easy"); no button (D7). New, a hireling reacts later and works slower; their
+  skill grows with crossings (C1, `tools/coop/crossing.js`).
 
 **Earthwork**
 : How a great site shapes its island's ground (D29): a city's terraces in a bowl of hills and its dredged harbour, a

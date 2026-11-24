@@ -116,7 +116,7 @@ const Goods = {
   amethyst: [30, 0.5], lens: [60, 0.2], lodestone: [45, 3], 'glow moss': [8, 0.5, 72], 'lantern cap': [9, 1, 48], guano: [2, 20],
   'walrus ivory': [35, 4], 'deer hide': [10, 6], 'goat hide': [6, 4], 'seal oil': [14, 8], parrotfish: [3, 2, 24], 'reef snapper': [4, 3, 24],
   tuna: [12, 20, 24], cod: [6, 6, 24], 'salted fish': [9, 3], 'bronze bell': [80, 30], 'old anchor': [25, 40], 'giant clam': [18, 15],
-  parcel: [0, 5], passenger: [0, 70], 'fresh water': [1, 10], sail: [30, 15], torch: [3, 1], spear: [15, 2], ration: [2, 1],
+  parcel: [0, 5], passenger: [0, 70], consignment: [0, 40], 'fresh water': [1, 10], sail: [30, 15], torch: [3, 1], spear: [15, 2], ration: [2, 1],
 };
 
 export function good(id, fish = false) {
@@ -525,6 +525,7 @@ export function board(s, place = s.at) {
     if (far && !s.taken.has(far.id)) out.push(far);
     if (place === s.w.home) { const song = songAsk(s); if (song) out.push(song); }
   }
+  if (Extras.closed && place === s.w.home && s.boat === 'ship') { const m = marketAsk(s, day); if (m && !s.taken.has(m.id)) out.push(m); }
   return out;
 }
 
@@ -551,6 +552,42 @@ export function wayThrough(w, from, to, leg = Boats.canoe.leg) {
   if (dist.has(to)) { path = [to]; while (path[0] !== from) path.unshift(prev.get(path[0])); }
   w.ways.set(key, path);
   return path;
+}
+
+export const Market = { most: 60, share: 0.25, reach: 40000 };
+
+function marketAsk(s, day) {
+  const home = s.w.islands[s.w.home];
+  const goods = [...home.goods, ...home.fish].map(g => [g, Math.min(Market.most, E.surplus(s, home.id, g))]).filter(x => x[1] > 0);
+  if (!goods.length) return null;
+  let best = null;
+  for (const isl of s.w.islands) {
+    if (!isl.settled || isl.id === home.id || metres(s.w, home, isl) > Market.reach) continue;
+    let worth = 0;
+    for (const [g, n] of goods) worth += E.price(s, isl.id, g) * n;
+    worth = Math.min(worth, E.place(s, isl.id).chest);
+    if (!best || worth > best.worth) best = { to: isl.id, worth };
+  }
+  if (!best) return null;
+  return {
+    id: `market:${day}`, kind: 'market', giver: home.id, coins: Math.floor(best.worth * Market.share), standing: 1, until: null, goods, to: best.to, tells: wayThrough(s.w, home.id, best.to, 60000) ?? undefined,
+    words: `Take the village's ${goods.map(([g, n]) => `${n} ${g}`).join(', ')} to market on ${named(s.w.islands[best.to])} and sell it for us; a quarter of what it fetches is yours.`,
+    steps: [{ kind: 'got', what: 'consignment', where: home.id, need: 1, have: 0 }, { kind: 'gave', what: 'consignment', where: best.to, need: 1, have: 0 }],
+  };
+}
+
+function sellMarket(s, a) {
+  const home = E.place(s, s.w.home), city = E.place(s, a.to);
+  let fetched = 0;
+  for (const [g, n] of a.goods) for (let k = 0; k < n; k++) {
+    const pr = E.price(s, a.to, g);
+    if (city.chest < pr) break;
+    city.chest -= pr; fetched += pr; city.stock[g] = (city.stock[g] ?? 0) + 1;
+  }
+  const mine = Math.floor(fetched * Market.share);
+  home.chest += fetched - mine;
+  s.stats.marketFor = (s.stats.marketFor ?? 0) + fetched - mine;
+  return mine;
 }
 
 function makeFar(s, place, day) {
@@ -649,6 +686,7 @@ export function takeAsk(s, a) {
   s.taken.add(a.id);
   a.taken = s.t;
   if (a.tells) for (const i of a.tells) s.sighted.add(i);
+  if (a.kind === 'market') { const home = E.place(s, s.w.home); for (const [g, n] of a.goods) home.stock[g] = Math.max(0, (home.stock[g] ?? 0) - n); }
   if (a.kind === 'song') s.songsDone = (s.songsDone ?? 0) + 1;
   if (a.race) a.until = s.t + a.race;
   s.jobs.push(a);
@@ -690,7 +728,7 @@ export function advance(s, event = {}) {
         changed = true;
         if (!step(a)) {
           s.jobs = s.jobs.filter(x => x !== a);
-          const paid = Extras.closed ? E.pay(s, a.giver, a.coins) : a.coins;
+          const paid = a.kind === 'market' ? sellMarket(s, a) : Extras.closed ? E.pay(s, a.giver, a.coins) : a.coins;
           if (Extras.closed) { s.gained = (s.gained ?? 0) + paid; s.stats.unpaid = (s.stats.unpaid ?? 0) + a.coins - paid; }
           s.coins += paid;
           s.standing[a.giver] = (s.standing[a.giver] ?? 0) + a.standing;
@@ -920,7 +958,7 @@ export function options(s) {
   return o;
 }
 
-const Unsold = new Set(['fresh water', 'ration', 'torch', 'spear', 'parcel', 'passenger']);
+const Unsold = new Set(['fresh water', 'ration', 'torch', 'spear', 'parcel', 'passenger', 'consignment']);
 
 export function price(s, g) {
   if (Unsold.has(g)) return 0;

@@ -4,7 +4,7 @@ import * as P from './people.js';
 
 export const Econ = {
   coinsEach: 20, makes: { fisher: 4, grower: 4, gatherer: 2, few: 1.5 }, eats: 1, wants: { timber: 0.1, resin: 0.05, salt: 0.03, sail: 0.02, flax: 0.05 },
-  worth: 10, liquid: 0, money: 'coins', factions: false, rateMoves: 0.05, luxury: 0.01, days: 7, least: 0.25, most: 4, fishKeeps: 0.5, stockMost: 60, keep: 3, traderCoins: 2000, traderCargo: 30, askShare: 0.25,
+  worth: 10, liquid: 0.5, money: 'coins', factions: false, rateMoves: 0.05, luxury: 0.01, days: 7, least: 0.25, most: 4, fishKeeps: 0.5, stockMost: 60, keep: 3, traderCoins: 2000, traderCargo: 30, askShare: 0.25,
 };
 
 const FoodWord = /coconut|salted fish|dates|bananas|cheese|grain|breadfruit|sea grapes|ration|fruit|taro|yam/;
