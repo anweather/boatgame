@@ -11907,3 +11907,19 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
   held at its balance 40 degrees off the wind under one sail -17 -> -35 degrees (the test asks it only from 90 off,
   where it is -8 against 10). B202's canoe held in the swell (`sailing.mjs roll`) moves astern and on the quarter:
   the core's canoe there has its sail set (play's is down), so its hull now feels the wind.
+- (5) The tests, on this clone under the Unity builder's load: the boats' long classes (the 18 of B288 and
+  `HullWindTests`), 102 tests in 2.6 hours: the three failures of B287 gone (`QuickRunTests`' raft with the swell on
+  the quarter 1.15 m/s, `HardOverAtSixKnotsSheTurnsInFiveOfHerLengths` 127 m, `SheTurnsAndStopsByOarsAndMakesWayIntoTheWind`
+  0.52 and 0.51 knots: both thin over 0.5), `SheSailsAtThePlansSpeedsBesideB247sShip` and the wheel's balance passed;
+  `HullWindTests` and `WhichSeaTests` again on the final commit, passed. **One new failure, for the curator and the
+  user:** `SeaAnchorTests.InAGreatStormTheConeHoldsTheShipsBowToTheSeaWhereTheStoneHoldsNothing` (B287's, from the
+  study's section 4): on her sea anchor in a great storm for three minutes she ships 4.65 m3 (under 1 asked; she
+  lies 22 degrees off head to sea on average, 30 asked, met), and drifts 0.95 m/s (1 to 3 asked; it asserts the water
+  first). The water is the great storm's breaking crests made 6.4 times a gale's so that left beam-on she is lost in
+  ten minutes; without that (6.4 back to 1) she ships 0.49 m3 and lies 17 degrees off. The drift is the 30 m2 the wind
+  finds of her from ahead: tried at 36 m2 and with a 5 and a 10 m2 cone, it stays 0.91 to 0.96 m/s; at 120 m2 (B287)
+  it was 2.4, and one rower then went backwards. Not loosened. `dotnet test core`: see the report.
+- `dotnet test core` (the plain set) on the final code: 657 of 657 after `BoatForceTests`' three sail sums took the
+  raft's sail area from its design (they had 12 m2 written out; the one written-out push 149.43 -> 124.52 N, in the
+  kept-lines file). Earlier runs under load: `ForestTreeTests.CheapOnTheWorkerThread` failed once (the known stopwatch
+  test). `node tools/lint.mjs`: no errors.
