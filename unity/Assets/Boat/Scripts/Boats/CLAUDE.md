@@ -307,6 +307,16 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   ahead. The body's own turn damping is `BoatDesign.TurnDamping`, 0.005 a second (0.05 before, as PhysX's), in the core
   and in `Boat`. `node tools/check/sailing.mjs seas` (`QuickRun.RollsInStillWater`, `Lies`; `seas old`: the water as before):
   every boat heeled 15 degrees in still water and let go, and lying three minutes in each sea; `RollDampingTests`.
+- **The keel is a foil (B285):** `Fin` is the one foil for every boat: Helmbold's slope for its aspect ratio (the hull
+  above it a mirror) to an 18 degree stall (`Fin.StallAt`), a flat plate's sin 2 alpha after it scaled to meet, induced
+  drag CL^2 / (pi AR 0.8) and 1.2 sin^2 alpha stalled, counted only as far as it is under the sea (`Fin.WetShare`; the
+  skin's friction stays `HullWater`'s). Every boat's lateral plane is strips of its hull and keel below its waterline
+  (`Fin.LateralPlane`; `BoatDesign.Finned` finds the waterline from the shell and the weight, one strip each 2 m, 3 to
+  14; the ship's from her plan's waterline as before, `ShipPlan.LateralPlane`). The rudder lifts by the same slope for
+  a blade `BoatDesign.RudderAspect` (2) times as deep as long, with induced drag and 0.01 of profile drag. A scene
+  built before B285 holds its boats' designs without strips: build it again. `node tools/sailing.mjs reach`
+  (`QuickRun.SailsAt`): each boat 40 to 180 degrees off a fresh wind, its speed, its slide and its way to windward;
+  `KeelLiftTests`.
 - **A raft of one's own (B182):** `OwnRafts` (the scene's "Own rafts", made by the builder) holds three spare
   rafts ("Own raft 1" to "3", `Boat.ownRaft`, stowed at the start). The debug panel's "a raft of my own"
   (`OwnRafts.Ask`) gives the player who presses it the one that is theirs (`OwnRaftBook`, by their sign-in id
