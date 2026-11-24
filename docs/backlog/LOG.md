@@ -12019,3 +12019,30 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
 - Seven core branches of chance and combat and the boat-in-water stack now wait on a Unity builder. The no-Unity lane rests until some are merged: more unmerged branches cost more than they give.
 - The user's to say: a pole knocks a sailor down by a blow of 40 J (the hook's tip at 11 m/s, the oar's at 8.3), apart from B296's 4 m/s for rams and falls; whether taking sail in lowers the odds of a strike (D23 wants a crew to have an answer; today only the mast's height and the storm count); birds fish where no fish school is (two separate sums of the seed), for the living things' side.
 
+
+## I15 A generated island does not vanish at about 5 km (2026-11-24, the PC's first clone)
+- Seen wrong first: an island not yet made by the worker is drawn by its recipe's outline (I12), and the outline had no
+  hills (`hills` was never set), so every one was a 2.5 m dune whatever its peak: from the deck, under the horizon's
+  pixel from about 1.5 km. The far view's own state in the build (a dump, not kept) at the pine fells' 5 km place: the
+  pine fells an outline 2.6 m high where its recipe's peak is 88 m, still waiting for the one worker. New check, the
+  bench sailing toward each of I11's six islands from 15 to 0.5 km off its reach at 120 m/s with the switch on, each
+  250 m saying what of it was drawn and how many pixels it stood over the horizon (`-bench-sail`, `Reach.PixelsOver`):
+  on the tip the city 28 of 58 samples with nothing seen (15 to 8.25 km), the gorge island 26 and the pine fells 26
+  (15 to 8.75 km), until the worker made them (`docs/backlog/pictures/I15/sail-before.seen.txt`). The core's
+  `MadeIslandsOutlineSeenTests` (new, long) failed on the tip: every outline 2.5 to 2.7 m against the made islands' 4 to
+  177 m. The picture: `pines-5km-before-after.jpg` (before: only the white of its shallows).
+- Did: the outline stands on `OutlineHills` hills (one, and one more each 250 m of radius, up to four; none under a 1 m
+  peak) along its turn, its sea as deep as the recipe's. Nothing else.
+- Proved: the same sail after, every island, every sample: 0 of 58 with nothing seen where its peak stands 1.5 pixels
+  over the horizon (`sail-after.seen.txt`); `MadeIslandsOutlineSeenTests` passes (the outlines 7 to 124 m, each seen a
+  pixel high at every 250 m from 0.5 to 15 km where its made island stands 1.5 pixels high); the six from 5 km
+  (`docs/backlog/pictures/I15/far-5km-sheet.jpg`, the horizon band enlarged): the city, the gorge island, the downs and
+  the pine fells drawn; the islet a speck; the mangrove island under a pixel there as I11 found (4 m high).
+- Switch off: nothing of the outline is used; the batch's quick scripted run and golden views (below).
+- Layers: middle (the island maker's outline), far (`FarShapes` says what it drew; `Reach.PixelsOver`), near (the frame
+  meter's sail). The checks: the batch's.
+- Not proved: the samples judge by pixels over the horizon worked from the drawn shape's highest point, not by reading
+  the picture; the sheet is the eye's check.
+- Found on the way: (1) a sample at 1.5 pixels is a hair: the islet's outline (16 m) falls under a pixel at 7.5 km where
+  the made islet (17.5 m) is just over, so the check counts an island "seen" from 1.5 pixels. (2) The outline is not
+  inside the made island's shape: the city's outline stands 76 m to its made 59 m (the steps of I14 meet it).
