@@ -38,7 +38,7 @@ public sealed class FieldPatch
         int column = Mathf.FloorToInt(along / width);
         float fx = along / width - column, fy = q.y / plotShort - row;
         hedge = fx * width < HedgeWidth || fy * plotShort < HedgeWidth;
-        crop = (int)(Seeded.Grain(seed, column * 31 + 7, row) * 1000f);
+        crop = (int)(float)(Seeded.Grain(seed, column * 31 + 7, row) * 1000f);
         return true;
     }
 }

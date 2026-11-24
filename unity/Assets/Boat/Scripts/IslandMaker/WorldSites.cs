@@ -163,7 +163,7 @@ public sealed class WorldSites
                 var key = (Mathf.Min(a, b), Mathf.Max(a, b));
                 if (!seen.Add(key)) continue;
                 float km = World.Distance(centres[cityKeys[a]], centres[cityKeys[b]]) / 1000f;
-                lanes.Add(new SeaLane { from = cities[key.Item1], to = cities[key.Item2], a = centres[cityKeys[key.Item1]], b = centres[cityKeys[key.Item2]], km = km, traders = 1 + (int)(Seeded.Unit(worldSeed, key.Item1 * 8 + key.Item2, 64) * 2.99f) });
+                lanes.Add(new SeaLane { from = cities[key.Item1], to = cities[key.Item2], a = centres[cityKeys[key.Item1]], b = centres[cityKeys[key.Item2]], km = km, traders = 1 + (int)(float)(Seeded.Unit(worldSeed, key.Item1 * 8 + key.Item2, 64) * 2.99f) });
             }
         }
     }

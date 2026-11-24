@@ -98,6 +98,10 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
 ## Rules
 
 - Plain arithmetic, any thread; the same recipe makes the same ground.
+- **The game makes the core's islands (I11):** the Editor and the build (Mono) work a float sum at double precision,
+  the core (.NET) at single; a float turned into an int (a recipe's seed, `(int)(U(3) * 1e9f)`) is cast to `float`
+  first, so both round alike, or the game lays another island than the chart's at the same place (seed 1's green
+  downs at square -2,3: 614 m against the chart's 1,672 m). `MadeIslandsAsChartedTests` (the Editor's) holds it.
 - Every island it gives has a landing: a change that makes `EveryBiomesIslandsHaveALanding` fail is a broken maker.
 - Every island keeps the site rules (`SiteTests.EveryIslandKeepsTheSiteRules`; the census prints how many break one,
   and must print 0).

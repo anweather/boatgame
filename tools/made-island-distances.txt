@@ -1,0 +1,26 @@
+# I11: six of the island maker's islands (seed 1, the chart's centres and reaches) from the deck 0.5, 1.5, 5 and 15 km off their reach, looking at them, in a clear sky; node tools/views.mjs tools/made-island-distances.txt <folder> --game -made-islands.
+# name  hour  place  yaw  pitch  fov  weather  with  near
+made-city-0_5km  15.5  xyz:-10164,3,17123  323  1  60  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -
+made-city-1_5km  15.5  xyz:-9562,3,16325  323  1  60  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -
+made-city-5km  15.5  xyz:-7456,3,13530  323  1  60  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -
+made-city-15km  15.5  xyz:-1438,3,5543  323  1  60  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -
+made-gorge-0_5km  15.5  xyz:30506,3,-896  323  1  60  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -
+made-gorge-1_5km  15.5  xyz:31108,3,-1695  323  1  60  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -
+made-gorge-5km  15.5  xyz:33215,3,-4490  323  1  60  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -
+made-gorge-15km  15.5  xyz:39233,3,-12477  323  1  60  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -
+made-islet-0_5km  15.5  xyz:-4943,3,-6891  323  1  60  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -
+made-islet-1_5km  15.5  xyz:-4341,3,-7690  323  1  60  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -
+made-islet-5km  15.5  xyz:-2235,3,-10485  323  1  60  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -
+made-islet-15km  15.5  xyz:3784,3,-18471  323  1  60  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -
+made-downs-0_5km  15.5  xyz:1102,3,11239  323  1  60  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -
+made-downs-1_5km  15.5  xyz:1704,3,10441  323  1  60  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -
+made-downs-5km  15.5  xyz:3810,3,7645  323  1  60  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -
+made-downs-15km  15.5  xyz:9828,3,-341  323  1  60  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -
+made-mangrove-0_5km  15.5  xyz:6451,3,5246  323  1  60  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -
+made-mangrove-1_5km  15.5  xyz:7053,3,4447  323  1  60  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -
+made-mangrove-5km  15.5  xyz:9160,3,1652  323  1  60  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -
+made-mangrove-15km  15.5  xyz:15178,3,-6334  323  1  60  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -
+made-pines-0_5km  15.5  xyz:23269,3,8828  323  1  60  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -
+made-pines-1_5km  15.5  xyz:23871,3,8029  323  1  60  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -
+made-pines-5km  15.5  xyz:25977,3,5234  323  1  60  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -
+made-pines-15km  15.5  xyz:31995,3,-2753  323  1  60  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -

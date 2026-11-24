@@ -52,7 +52,7 @@ public sealed class IslandRecipe
         var climate = ClimateOf(worldSeed, i, j);
         float warm = climate.x, wet = climate.y, strange = climate.z;
         var best = BiomeChoice.Draw(worldSeed, warm, wet, strange, biomeRoll >= 0f ? biomeRoll : U(10));
-        var r = new IslandRecipe { seed = (int)(U(3) * 1e9f), biome = best, warmth = warm, wetness = wet, strangeness = strange, scale = scale };
+        var r = new IslandRecipe { seed = (int)(float)(U(3) * 1e9f), biome = best, warmth = warm, wetness = wet, strangeness = strange, scale = scale };
         r.Fill();
         return r;
     }

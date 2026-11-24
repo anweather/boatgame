@@ -27,7 +27,7 @@ public sealed class IslandShape
             beachBearings[k] = Mathf.Repeat(recipe.beachBearing + k * 360f / recipe.beaches + (k == 0 ? 0f : (P(110 + k) - 0.5f) * 40f), 360f);
         if (recipe.form == Landform.Spires)
         {
-            int n = 4 + (int)(P(120) * 6f);
+            int n = 4 + (int)(float)(P(120) * 6f);
             for (int k = 0; k < n; k++)
             {
                 float a = P(121 + k * 3) * Mathf.PI * 2f, d = Mathf.Sqrt(P(122 + k * 3)) * 0.7f;
