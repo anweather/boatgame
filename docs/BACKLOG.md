@@ -137,8 +137,8 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B302 | The ship's wood is darker, keeps its red, and looks like planks, not a brown slab (the user) | S | done | builder (pc) | B261 |  | `docs/backlog/B302-the-ships-wood-looks-like-wood.md` |
 | B303 | The frame rate from the ship's wheel is within a tenth of the raft's: her hull in the water costs 21% of the frame (found by B261) | S | ready | builder (pc) | B261 |  | `docs/backlog/B303-the-ships-frame-rate.md` |
 | B304 | No thin dark pole stands over a dock's post: the kit's post scales its wet sleeve twice (found by the PC) | S | ready | builder (pc) |  |  | `docs/backlog/B304-no-dark-pole-over-a-dock-post.md` |
-| B305 | Should water the ship has taken in be seen in the lower deck? Today 5 cubic metres lies out of sight under its floor (B301's unmet line; the user's) | S | decide | user |  |  |  |
-| B306 | How the ship is reached from the dock: today a swim of about 70 m to her mooring; or a small boat, or a gangway (B282; the user's) | S | decide | user |  |  |  |
+| B305 | Water the ship takes in is seen in her lower deck, and she rides lower for it (the user) | M | ready | builder (pc) | B301 |  | `docs/backlog/B305-water-taken-in-is-seen-and-sinks-her-lower.md` |
+| B306 | A gangway from the dock to the ship, in place of a 70 m swim (the user) | S | ready | builder (pc) | B282 |  | `docs/backlog/B306-a-gangway-to-the-ship.md` |
 | B262 | The wheel on the wheel deck steers the ship and holds where it is left (the user) | S | ready | builder (pc) | B261 |  | `docs/backlog/B262-the-wheel.md` |
 | B273 | The ship under oars in the core: one player's speed, turning and stopping by oars, making way upwind where her sails fail: B263's half that needs no Unity (the user) | M | done | builder (pc2) | B270 |  | `docs/backlog/B273-the-ships-oars-in-the-core.md` |
 | B274 | Buoyancy acts where the water pushes on each face, not at its middle: no false turn at rest (found by B269) | S | blocked | builder (pc2) | B270 |  | `docs/backlog/B274-buoyancy-where-the-water-pushes.md` |

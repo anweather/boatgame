@@ -22,3 +22,7 @@ The user: "rope that goes up to the mast and a crow's nest".
 ## Not in this task
 
 - Working the sails from aloft.
+
+## The user on the first pictures (2026-11-23)
+
+"The rope ladders up to the masts don't appear to connect right now." See it wrong first: each ladder's foot and head against the rail and the mast they should be made fast to, the gap in metres, from the build. Done when adds: every ladder's foot at the rail (or the channel outside it) and its head at the mast under the top, within 0.1 m, in a picture from the deck and from abeam.

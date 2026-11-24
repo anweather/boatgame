@@ -11622,3 +11622,9 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
 - Not ruled: "she sails only 2.2 knots across the wind under two sails". Two of her three masts' sails in what wind is not said; B303's builder says the wind and the plan's number for it before anyone calls it a fault.
 - The golden and horizon views were judged against the take before under a loaded machine (golden 20 of 24, horizon 122 of 134, the movers all foam, rocking and underwater views). Accepted for the day; it is another reason no kept picture means much until T57 and T65.
 
+## The user on the ship's second pictures (2026-11-23)
+- B302 accepted: "this looks way better now".
+- "If the ship takes on water, it should ride lower in the water": B305 is a task (the water seen in the lower deck, and her floating lower by its weight).
+- "Gangway would be fine": B306 is a gangway from the dock.
+- "The rope ladders up to the masts don't appear to connect right now": written at the foot of B264's spec.
+
