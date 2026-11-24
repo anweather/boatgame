@@ -11923,3 +11923,49 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
   raft's sail area from its design (they had 12 m2 written out; the one written-out push 149.43 -> 124.52 N, in the
   kept-lines file). Earlier runs under load: `ForestTreeTests.CheapOnTheWorkerThread` failed once (the known stopwatch
   test). `node tools/lint.mjs`: no errors.
+
+## B307 again: the hull's wind only as far as the sails are down (2026-11-24, the PC's second clone, no Unity; the user's answer; doing: waits for its Unity merge, B309)
+- Branch: `task/B307-the-wind-on-the-hull-always`, new commits on 8b5f99c1 (906f68e5, c77d380c, 16cdb15b and this). Layer:
+  near (the boat's step) and the sea's plain sums, as before.
+- Did: `BoatStep.Windage` counts the hull's wind times (1 - the most any sail is set) again, summed as B287 summed it
+  with the part along her added (`windageAhead` less `windage`), so a boat whose windage is the same from ahead feels
+  to the bit what she felt on B288; the ship's 30 m2 from ahead is kept (it is what lets one rower make way). The
+  raft's sail back to 12 m2 (`BoatForceTests`' push 124.52 -> 149.43 N again). The ship's rudder back to B288's 2.4 m2:
+  B307's 4 m2 put her over under one sail in a storm wind across and broad (tried: 4 m2 over at 6 s; 3 m2 rolled 65,
+  0 knots; 2.4 m2 rolled 63 and lived, B288's). The turn's set 0.5 -> 0.339 (`QuickRun.TurnSet`). The 0.12 m3 a
+  stroke is the ship's hand pump (`ShipPlan.PumpStroke`, `BoatDesign.pumpStroke`, `Bilge.pumpers`, the core's
+  `CoreBoat.pumping`; the ship's crew in the seas' runs work her pumps, `QuickRun.Hands`, the lines saying "2 at the
+  pumps"); a bucket on her lifts a bucket's 0.008 (her other runs bail by buckets as on B288). `SeaAnchorTests`' great
+  storm: she lies 12 minutes on the cone with nobody pumping and lives, drift 0.5 to 3 m/s (was: under 1 m3 in three
+  minutes, drift 1 to 3). `HullWindTests`: the hull's wind full with the sails down, half at half set, none set.
+- Done when, line by line (`node tools/sailing.mjs hull` on 16cdb15b):
+  - Kept from B307: one rower into a fresh wind 0.5 knots (B288 -0.7; the test's over 0.5 passes), 40 degrees off
+    0.6 (0.2); two 1.7 and 1.1; three 2.4 and 1.6. Her turn hard over 138 m at 6.4 knots (140 asked). Beam-on in a
+    great storm, nobody pumping: over at 708 s, 11.8 minutes (8 to 12); pumped by two (12 %, 53 m3), turned head to
+    sea (1 %) and on her sea anchor (19.6 m3, 19 degrees off on average, drifting 0.91 m/s) she lives the 12 minutes.
+  - B288's again, to the digit: her way to windward under all sail 40, 45, 50, 60 degrees off a fresh wind 0.97,
+    1.11, 1.58, 1.14 knots made good (B307's first 0.24, 0.15, 0.22, 0.68); her wheel at its balance 40 off under one
+    sail -17.4 degrees (first -35.0); under one sail in a storm wind across 63 degrees rolled, 10.8 knots, lived
+    (first over at 3 s), broad rolled 44, lived (first over at 5 s); the raft's first crossing 5 min 54 s
+    and its way before the wind as B288 (first 6 min 01 s). Her three speeds by the plan's measure 9.6, 9.1, 7.7
+    knots (+2, +3, +1 %; B288's own).
+  - The kept lines, each beside B288's and B307's first build: `docs/backlog/pictures/B307/kept-lines-again.txt`
+    (212 of the lines that differ anywhere are back to B288's exactly, marked); the table over 12 minutes,
+    `docs/backlog/pictures/B307/table.md`, every outcome as kept.
+- Moved from B288 and not back, for the curator: lines where the ship's sails are part set or set over time (her
+  turn, the sails set over 30 s, a gale's heel) feel the 30 m2 from ahead and take another path: her heel across a
+  gale under all sail 22.9 -> 18.0 degrees in the lean scene and 22.9 -> 24.2 in the warns scene (the same measure,
+  B288 22.9 in both: path, not a new force); her lying and rowing lines with her sails down move by the ahead area
+  as B307's first build had them (her sea anchor lines in the cone scene as B307's first, drift 2.4 -> 0.95 m/s in
+  three minutes); the canoes' lines are B288's (their windage is the same from ahead) but for their great storm's
+  stone-anchor and cone runs, a degree or so (the ship's change does not reach them; the storms' breaking crests do).
+- The turn is thin, for the curator: with the hull's wind on her at a part set, her speed and circle jump with the
+  set (0.33: 5.5 knots, 150 m; 0.335: 6.0, 142; 0.339: 6.4, 138; 0.34: 6.5, 134, outside the test's 5.5 to 6.5
+  knots). B307's 4 m2 rudder gave 127 m easily but cost her the storm under one sail; the user's two answers meet
+  only in that band.
+- The tests, on this clone under the Unity builder's load: the long set (69 tests, 1.95 hours) 68 passed, the one
+  `QuickRunTests.BeforeTheWindInTheSwellTheRaftKeepsSwellMjssWay(2, 1.01)`, the raft with the swell on the quarter
+  1.18 m/s against Unity's 1.01 within 15 %: B288's failure back (B307's first build had passed it only by the raft's
+  smaller sail); the curator ruled on B288 that Unity's measure decides it in B309. `HardOverAtSixKnots...`,
+  `SheTurnsAndStopsByOarsAndMakesWayIntoTheWind`, `SeaAnchorTests`, `HullWindTests`, `WhichSeaTests` passed.
+- `dotnet test core` (the plain set) on 16cdb15b: 657 of 657. `node tools/lint.mjs`: no errors.
