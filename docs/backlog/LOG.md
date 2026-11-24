@@ -12045,3 +12045,37 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
   The new files are the world module's (`tools/modules.txt`: `Scripts/Sea/Chance*`), with the clock and the seed,
   as every module's chance moments use them.
 - For the user: none.
+
+## B290 Lightning on the mast, the core half (2026-11-24, the PC's second clone, no Unity; on B289; doing: the Unity half waits)
+- Did: `MastLightning` (`Scripts/Boats/`, in the core): how much a storm flashes where the boat is (`FlashNear`: each
+  storm site's flash and the fronts' storm cells', less away from the heart); the charge on the tallest whole mast
+  (`Charge`, the flash over half its most times the mast's height over the ship's main mast's 21 m, at most 2); over
+  0.25 St Elmo's fire glows in the 20 s spells of the clock the seed lights for that boat (0.6 of them), and the glow
+  is the sign of a chance moment (B289's book: its odds the lightning rule's, 1 in 6 a minute at a charge of 1, up to 1
+  in 3); the glow gone, the moment passes. Struck, the tallest whole mast splits: `Sail.SplitMast` takes its sail's
+  area (down, it can't be set) until `MendMast`; `ThrowsDown` says one more than 2 m over the deck is thrown down.
+  Mast heights: the ship's from her plan (21, 18.5, 16 m), the others' as `Boat.BuildRig` draws them (the raft 4.3 m,
+  the canoe 2.6 m).
+- Proved (`dotnet test core --filter MastLightningTests`):
+  - The rate: 4,000 glows at the ship's main mast at a charge of 1: 2,700 minutes of glow, 410 strikes, 0.152 a minute
+    of glow (1 in 6 is 0.167; the first 5 s of each glow are seen and never drawn) (`NearOneInSixAMinuteOfGlow`).
+  - In a great storm: 40 ships, each an hour 600 m off a great storm's heart from as it comes: about 3.8 minutes each
+    charged enough to glow, the glow came and went 40 times, 17.1 minutes of glow at a mean charge of 0.92, 3 strikes,
+    none without the glow first (`InAGreatStormTheGlowComesAndGoesAndNeverAStrikeWithoutIt`).
+  - None outside a storm with lightning: six hours at home, no flash near, no glow, no moment begun (`NoneAwayFromAStormWithLightning`).
+  - The higher and the stormier: the canoe's charge at a great storm's heart 0.24 (under the glow), the raft's 0.41, the
+    ship's 2.00; at a middling storm's heart the raft 0.10, the ship 0.50 (`MoreTheHigherAndTheStormier`).
+  - Struck, the sail down and she sails on: the ship in an 8 m/s beam wind pushes 14,084 N on her three sails; the
+    main mast struck (the tallest), its sail 0 N, the other two 9,255 N, she makes 2.08 m/s; mended, it is whole
+    (`StruckTheMastsSailIsDownAndTheShipSailsOnTheOthers`; the strike drawn by the book, not set by hand).
+  - `dotnet test core`: 659 of 660 passed (13 min 3 s): `ForestTreeTests.CheapOnTheWorkerThread` 434 ms against 400 again, the timing test, nothing of the forest touched (it passed alone at 366 ms on B293 an hour before).
+- Waits for the Unity half: the glow crawling up the mastheads and the hum, brighter the likelier, and a clip of the glow
+  and a strike (the flash and crack at the mast, the sail coming down); one aloft knocked down (B296's `KnockedDown`,
+  on its own branch: `ThrowsDown` is the rule, the call waits for both to be merged); the mast mended at the village;
+  the split saved and shared; the flash near taken from the sky's gathered weather each step.
+- Layers: lint; the core tests.
+- Found on the way: a storm is overhead for 4 minutes by default (`stormMinutes`), and the budget allows one moment in
+  ten minutes, so a ship meets about one glow a storm: "the glow comes and goes" is one glow that comes and goes, not
+  several. Taking the sail down (D23's hedge) changes nothing here: the charge is the mast's height and the storm; only
+  getting off the mast saves the one aloft. If a furled sail should lower the odds, that is a rule to add (the curator's).
+- For the user: should taking the sail in make a strike less likely, as D23 suggests a crew can do?

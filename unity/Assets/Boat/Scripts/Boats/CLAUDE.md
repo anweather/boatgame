@@ -421,3 +421,14 @@ bar the other way (`Boat.BuildRudder`, `RudderBlade`, `RudderEdge`,
 - Does a boat float on the drawn water: `tools/float.cs` (`sea-and-waves.md`).
 - The boats' sounds (the sail flapping, the rope that raises the sail, the
   oars, the anchor): `../Sound/CLAUDE.md`.
+
+## Lightning on the mast (B290)
+
+`MastLightning` (core): in a storm with lightning (`FlashNear`: Storms' sites and the fronts' storm cells, their flash,
+the nearer the heart the more) a boat's tallest whole mast takes a charge (`Charge`: 1 at the ship's 21 m main mast where
+a storm flashes half its most, up to 2; the raft's 4.3 m mast 0.41 at a great storm's heart, the canoe's too low to
+glow). Over 0.25, St Elmo's fire glows in the 20 s spells of the clock the seed lights (about 0.6 of them), and the glow
+is a chance moment (`ChanceBook`, `Glow` its brightness, about 1 in 6 a minute of glow at a charge of 1); the glow gone,
+it passes. Struck, the mast splits (`Sail.SplitMast`: its sail's area 0 until `MendMast` at the village), the boat sails
+on the others, and anyone on it higher than 2 m over the deck is thrown down (`ThrowsDown`, B296's `KnockedDown`). The
+glow, the hum, the flash and crack at the mast, the fall of the sail and the sailor are the Unity half.

@@ -1,0 +1,113 @@
+using UnityEngine;
+
+// Lightning on the mast (D23, B290): in a storm with lightning (Storms' sites and the fronts' storm cells, their flash), a boat's masts gather a charge, the higher and the nearer the storm's heart the more (Charge: 1 at the ship's main mast where a great storm flashes half its most, up to 2); over GlowFrom, St Elmo's fire glows on the mastheads in the spells of the clock the seed lights (about GlowsShare of them), and the glow is the sign of a chance moment (ChanceBook, about 1 in 6 a minute of glow at a charge of 1, up to 1 in 3); the glow gone, it passes. Struck, the tallest whole mast splits and its sail comes down (Sail.SplitMast) until mended at the village, the boat sailing on the others, and anyone on it higher than AloftFrom over the deck is thrown down. Plain C#, built in the core.
+public sealed class MastLightning
+{
+    public const float GlowFrom = 0.25f;
+    public const float GlowsShare = 0.6f;
+    public const double Spell = 20.0;
+    public const float FlashFull = 0.5f;
+    public const float AloftFrom = 2f;
+    public const float FrontCellSize = 0.75f;
+
+    public readonly long place;
+    public float Glow { get; private set; }
+    public int Struck { get; private set; } = -1;
+    public int Strikes { get; private set; }
+
+    long lookedTo = long.MinValue;
+
+    public MastLightning(long place) => this.place = place;
+
+    public static float ShipTop => ShipPlan.MainMast.Height;
+
+    public static float Top(BoatDesign d, int mast)
+    {
+        if (ShipWalk.Walks(d) && d.masts == ShipPlan.Masts.Length) return ShipPlan.Masts[mast].Height;
+        if (d.sailArea <= 0f) return 0f;
+        float sail = Mathf.Sqrt(d.sailArea / Mathf.Max(1, d.masts)) * (d.squareSail ? 1f : 1.25f);
+        return Mathf.Max(0.4f, d.sailHeight - sail * 0.5f) + sail + 0.4f;
+    }
+
+    public static float FlashNear(WeatherCells.Systems s, Vector2 at)
+    {
+        float most = 0f;
+        for (int i = 0; s.sites != null && i < Storms.Count(s); i++)
+        {
+            var site = s.sites[i];
+            if (site.flash > 0f) most = Mathf.Max(most, site.flash * Near(site.at, Storms.CloudRadius, at));
+        }
+        for (int i = 0; i < s.cellCount; i++)
+        {
+            var cell = s.cells[i];
+            if (cell.storm > 0.35f) most = Mathf.Max(most, Storms.Flash(FrontCellSize, cell.storm, 0f) * Near(cell.at, cell.radius, at));
+        }
+        return most;
+    }
+
+    static float Near(Vector2 middle, float radius, Vector2 at)
+    {
+        float r = (middle - at).magnitude / Mathf.Max(radius, 1f);
+        return 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.2f, 1f, r));
+    }
+
+    public static float Charge(float flashNear, float top) => Mathf.Min(ChanceRule.Lightning.most, flashNear / FlashFull * top / ShipTop);
+
+    public static bool GlowsIn(int seed, long place, long spell) => Seeded.Chance(seed, (int)ChanceKind.Lightning, place, spell, 3) < GlowsShare;
+
+    public static long SpellOf(double time) => (long)System.Math.Floor(time / Spell);
+
+    public bool Waiting(ChanceBook book) => book.IsWaiting && book.Waiting.Kind == ChanceKind.Lightning && book.Waiting.place == place;
+
+    int Tallest(BoatDesign d, Sail[] sails, out float top)
+    {
+        int best = -1;
+        top = 0f;
+        for (int m = 0; m < sails.Length; m++)
+        {
+            float t = Top(d, m);
+            if (sails[m].Split || t <= top) continue;
+            top = t;
+            best = m;
+        }
+        return best;
+    }
+
+    public float Sign(int seed, double time, float flashNear, BoatDesign d, Sail[] sails)
+    {
+        if (Tallest(d, sails, out float top) < 0) return 0f;
+        float charge = Charge(flashNear, top);
+        return charge >= GlowFrom && GlowsIn(seed, place, SpellOf(time)) ? charge : 0f;
+    }
+
+    public ChanceEnd Step(ChanceBook book, double now, float flashNear, BoatDesign d, Sail[] sails)
+    {
+        Glow = 0f;
+        if (Waiting(book)) return Settle(book, book.Step(now, Sign(book.Seed, now, flashNear, d, sails)), d, sails, now, flashNear);
+        long last = ChanceBook.TickOf(now);
+        long from = lookedTo == long.MinValue ? last : lookedTo + 1;
+        lookedTo = last;
+        for (long k = from; k <= last; k++)
+        {
+            double began = k * ChanceBook.Tick;
+            float sign = Sign(book.Seed, began, flashNear, d, sails);
+            if (sign <= 0f || !book.Begin(ChanceKind.Lightning, place, began, sign)) continue;
+            return Settle(book, book.Step(now, Sign(book.Seed, now, flashNear, d, sails)), d, sails, now, flashNear);
+        }
+        return ChanceEnd.None;
+    }
+
+    ChanceEnd Settle(ChanceBook book, ChanceEnd end, BoatDesign d, Sail[] sails, double now, float flashNear)
+    {
+        if (end == ChanceEnd.Waiting) Glow = Sign(book.Seed, now, flashNear, d, sails);
+        if (end != ChanceEnd.Happened) return end;
+        int m = Tallest(d, sails, out _);
+        if (m < 0) return end;
+        sails[m].SplitMast();
+        Struck = m;
+        Strikes++;
+        return end;
+    }
+
+    public static bool ThrowsDown(float overDeck) => overDeck > AloftFrom;
+}
