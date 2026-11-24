@@ -14,7 +14,8 @@ public sealed class CoreBody : IBody
     public Quaternion inertiaTensorRotation = Quaternion.identity;
     public float linearDamping = 0.01f, angularDamping = 0.05f, maxAngularVelocity = 7f;
     public Vector3 gravity = new Vector3(0f, -9.81f, 0f);
-    public bool freezeYaw;
+    public bool freezeYaw, holdHeading;
+    float heldHeading = float.NaN;
 
     Vector3 force, torque;
 
@@ -57,9 +58,19 @@ public sealed class CoreBody : IBody
 
         var centre = WorldCenterOfMass + velocity * dt;
         rotation = Turned(rotation, angularVelocity * dt);
+        if (holdHeading) rotation = Held(rotation);
         position = centre - rotation * centerOfMass;
         force = Vector3.zero;
         torque = Vector3.zero;
+    }
+
+    Quaternion Held(Quaternion q)
+    {
+        var f = q * Vector3.forward;
+        if (f.x * f.x + f.z * f.z < 1e-6f) return q;
+        float now = Mathf.Atan2(f.x, f.z) * Mathf.Rad2Deg;
+        if (float.IsNaN(heldHeading)) heldHeading = now;
+        return Quaternion.AngleAxis(Mathf.DeltaAngle(now, heldHeading), Vector3.up) * q;
     }
 
     public static Quaternion Inverse(Quaternion q) => new Quaternion(-q.x, -q.y, -q.z, q.w);
