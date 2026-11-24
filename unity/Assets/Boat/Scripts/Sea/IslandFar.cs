@@ -26,7 +26,18 @@ public static class IslandFar
 
     public static ForestFar.Shape Make(IslandPlan plan, List<PalmGroves.Palm> palms) => ForestFar.Lay(plan, StepFor(plan), Crowns(palms), ColourAt, DryFrom);
 
+    public const float DullsFar = 0f, HoldsFar = 1f;
+
+    public static bool Dulls(IslandPlan plan) => plan.made != null || plan.outline;
+
     static Color ColourAt(IslandPlan plan, Vector3 local, float ground, float top, float rock, float ashore, float up)
+    {
+        var c = LookAt(plan, local, ground, top, rock, ashore, up);
+        c.a = Dulls(plan) ? DullsFar : HoldsFar;
+        return c;
+    }
+
+    static Color LookAt(IslandPlan plan, Vector3 local, float ground, float top, float rock, float ashore, float up)
     {
         float mottle = ForestFar.Mottle(plan.seed, local.x, local.z);
         if (top > ground + Canopied) return Color.Lerp(Palms, PalmsLit, mottle);
