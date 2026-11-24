@@ -343,9 +343,11 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   to windward (0.2 knots made good at 40 to 50 degrees), so a set sail's push keeps the plan's speeds with it in, as
   B287 had it. `BoatDesign.windageAhead` is what the wind finds of her from ahead or astern; 0 (every boat but the
   ship) means the same as from abeam; the ship's is her beam over her length of her 120 m2, 30 m2
-  (`ShipPlan.WindageAhead`): it is what lets one player row her into a fresh wind. Her rudder is 4 m2
-  (`ShipPlan.RudderArea`, 2.4 before) so she turns in 140 m with the wind on her at a part set (`QuickRun.TurnSet`
-  0.34: her speed there falls from 6.3 knots at 0.34 to 3.7 at 0.32). A great storm's breaking crests are
+  (`ShipPlan.WindageAhead`): it is what lets one player row her into a fresh wind. Her rudder is B288's 2.4 m2
+  (`ShipPlan.RudderArea`; B307's first build had 4, which turned her in 127 m but put her over under one sail in a storm
+  wind across and broad); her turn hard over at about 6 knots is measured at a 0.339 set (`QuickRun.TurnSet`), 138 m:
+  thin, since with the wind on her at a part set her speed and her circle jump with the set (0.335: 6.0 knots, 142 m;
+  0.34: 6.5 knots, 134 m; 0.32: 3.7 knots). A great storm's breaking crests are
   `Breakers.StormBreaks` (6.4) times a gale's, in how high their water reaches over a gunwale and how fast it comes
   aboard (`Breakers.ReachAt`, `InflowAt`, by the sea's wind strength, a gale's and below as B286 left them; the sea
   says them through `IBreakingSea.Reach` and `Inflow`). A bucket lifts 0.008 m3 a stroke (`Bilge.Bucket`) on every
