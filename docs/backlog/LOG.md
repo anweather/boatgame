@@ -12122,3 +12122,10 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
   against their lines 189, 230, 189, 150 (an Editor open beside). Outputs: `unity/Builds/batchG/`.
 - My own core test host hung once (a lock taken in two orders in the first draft of the steps' worker, mended before
   the commit); it was left to end by itself, as stopping it by its number was refused.
+
+## The PC's batch G (I15, I14), the curator's ruling (2026-11-24)
+- Accepted: I15 (the stand-in stood 2.5 m high whatever the island; it stands on hills now, and the sail toward six islands finds land drawn in every sample).
+- I14 is set done on its three steps, merged behind the switch; what it left is I16: memory over a long sail (54 MB to 153 MB past the gorge island), three quiet runs, the hand-over seen at 0.9 km, the stand-in taller than the made island.
+- No haze was added, and that stands until the user has seen the film: the builder's case is that the far shapes are drawn in the weather's own air already and the two new changes are a few pixels each.
+- A stale entry (process 9792, dead) lies in the graphics lock's queue folder: the next PC builder clears it by the lock's own tool.
+
