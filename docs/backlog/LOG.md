@@ -11896,3 +11896,10 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
 - Proved: `MadeLookTests` passes (the green downs: each ground's look is its biome's, the middle one of its land
   looks, 3 km out the deep sea's); the made-island tests 8 of 8; compiled in the Editor; lint no errors; no new reach.
 - Layers: shared (the plan's face), middle (the island maker). Nothing in play changes: no check of play run.
+
+## The PC's batch E and after (T73, I11, I12, K16), the curator's ruling (2026-11-23)
+- Accepted: I11 (the game's generated islands are the chart's again, the city 1,672 m; land drawn in 20 of 24 deck pictures, the other four under a pixel or under the horizon, which is right), K16, and I12 as far as it goes: no island made on the main thread, the worst frame from 9 to 88 s down to 0.05 to 0.42 s. I12 is set done; what it did not reach (every frame under 50 ms, the cause of the long frames, the film) is I13.
+- I07's finding "no generated island is drawn from the deck" was wrong as a cause: the pictures were taken in the seed's haze. The real fault was that the game laid another island than the chart (a seed rounded differently). For the island maker's session: any sum of floats in the maker can still differ in its last digits between the game and the core; four conversions were mended, the rest is not proved.
+- T73 is set done on what was shown: nothing of ours copies, moves or deletes the user's save folder, a guard fails a tool that names it, and `save.json` and all outside `Unity/` were the same before and after a two-player run. The proof by making the folder read-only is dropped: a builder was refused it, and the curator does not do for a builder what it was refused. Unity's own analytics still write under `Unity/` on every start: T74, the user's to say; the nightly's slow set with the folder watched goes with it.
+- The frame-rate lines and the kept scripted-run file were not written this batch.
+
