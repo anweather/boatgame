@@ -548,6 +548,15 @@ changes, so these are set up for each Game or Scene view camera as it is drawn
   clouds traced 32 times a draw as play's history would build them
   (`CloudFeature`).
 
+The sky probe is the sky the sea mirrors and the ambient light comes from. Its faces are 128 pixels across, a
+pixel about 0.7 degree, and a star is never drawn smaller than a pixel or two, so before F11 every star in it was a
+blot a hundred times the size it is on screen and the probe's night sky came out pale grey, more than twice as bright
+as the sky it stands for (the mirrored sky read 63 of 255 at midnight against the sky's 28). The sky now draws its
+point stars only where a pixel is narrower than `StarsBlurFrom` (0.006 rad), gone by `StarsBlurGone` (0.01): every
+screen the game draws is well under it, so the stars on screen are unchanged to the bit, and the probe keeps the
+night's own glow and the band of far stars but no blots. The glass sea's stars are found again along its own
+mirrored ray (`StarsInWater`), not from the probe.
+
 The sky probe needs the realtime reflection probes on, and turning them on
 marks the quality settings changed. `Sky` turns them on once and leaves them
 on (Play mode does too) and clears the mark then; `Editor/SkyBeforeBuild`

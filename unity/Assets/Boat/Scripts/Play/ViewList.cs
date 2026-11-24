@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Globalization;
 
-// A list of views for the game to take pictures of (T52, tools/views.mjs; the golden views' syntax, tools/golden-views.txt): a line a view, name hour place yaw pitch fov weather with near, the weather a list of key=value read here into what the view holds (the sky's fields, a storm in sight, a flash, fog, the wind, the world's radius, the detail, a rocking camera, a layer, the player flown there or the camera set, a view over 500 m marked high) and the pictures it makes.
+// A list of views for the game to take pictures of (T52, tools/views.mjs; the golden views' syntax, tools/golden-views.txt): a line a view, name hour place yaw pitch fov weather with near, the weather a list of key=value read here into what the view holds (the sky's fields, a storm in sight, a flash, fog, the wind, the water held glass, the world's radius, the detail, a rocking camera, a layer, the player flown there or the camera set, a view over 500 m marked high) and the pictures it makes.
 public sealed class ViewSpec
 {
     public string name, place, yaw, with, near;
@@ -11,7 +11,7 @@ public sealed class ViewSpec
     public float stormKm, stormBearing, stormSize;
     public bool flash, bolt, flashOff;
     public float flashKm, flashBearing;
-    public float? fog, wind, worldKm, rock;
+    public float? fog, wind, glass, worldKm, rock;
     public int? detail;
     public float loose = 1f;
     public string layer = "all";
@@ -119,6 +119,7 @@ public static class ViewList
                         break;
                     }
                 case "fog": v.fog = Number(value, v.name); break;
+                case "glass": v.glass = Number(value, v.name); break;
                 case "wind": v.wind = Number(value, v.name); break;
                 case "world": v.worldKm = value == "flat" ? 0f : Number(value, v.name); break;
                 case "loose": v.loose = Number(value, v.name); break;

@@ -394,7 +394,7 @@ the others and exits 1.
   `hill`, `hut`, `deck` (a spare raft laid 60 m off the dock, from its stern), `palm`, `home:<off>,<up>` (off the home
   island's middle along the village's way), `forest:<off>,<up>`, `wreck:<off>,<up>`, `xyz:<x>,<y>,<z>`, `ship:<x>,<y>,<z>` (in the ship's own frame: she is laid at her mooring and held resting, B261; `tools/ship-views.txt`). The weather, a
   list of `key=value`: the sky's fields (`humidity`, `overcast`, `mid`, ...: `WeatherCells.Local`'s), `storm=<km>@<bearing>:<size>`,
-  `flash=` or `bolt=<km>@<bearing>|off`, `fog=`, `wind=` (the sea's waves), `world=<km>|flat` (the world's radius in the
+  `flash=` or `bolt=<km>@<bearing>|off`, `fog=`, `wind=` (the sea's waves), `glass=<0 to 1>` (the water held that glassy, `CalmWater.held`, as the bench's `glass` views; F11), `world=<km>|flat` (the world's radius in the
   drawing; a new game's when not given), `detail=0|1|2` (the menu's detail), `as=swimmer` (the player swimming at the place, held that far under the surface over it, so the underwater look comes on as in play: T60), `as=flown` (the player flown there, the
   view its own eyes, so all that follows the player follows; else the camera is set there with the player left
   aboard), `rock=<m>` (the camera rocks as on a raft in a swell that high: three pictures `<view>-1` to `-3`, 2 s of the
