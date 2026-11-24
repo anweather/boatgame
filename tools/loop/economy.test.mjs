@@ -1,4 +1,4 @@
-// The closed economy's money: buying a village out drives the price up as its stock runs down; barter trades goods with no coin in the world; with a coin for each city's people every coin stays its own city's, and a coin forged more each day falls against the others.
+// The closed economy's money: buying a village out drives the price up as its stock runs down; barter trades goods with no coin in the world; with a coin for each city's people every coin stays its own city's, and a coin forged more each day falls against the others; weavers make sailcloth from flax; a village far from any city keeps no coins and pays in goods.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as R from './rules.js';
@@ -48,4 +48,28 @@ test('a coin for each city: each city\'s coins stay its own, and a forged coin f
   assert.deepEqual([0, 1].map(f => E.moneyOf(plain.e, f)), plain.start);
   const fake = year(0.005);
   assert.ok(fake.e.rates[1] / fake.e.rates[0] < plain.e.rates[1] / plain.e.rates[0], `${(fake.e.rates[1] / fake.e.rates[0]).toFixed(2)} against ${(plain.e.rates[1] / plain.e.rates[0]).toFixed(2)}`);
+}));
+
+test('weavers make sailcloth from flax', () => withEcon({ sailcloth: true }, () => {
+  const s = R.newGame(R.world(sea()), 1);
+  const e = E.setUp(s);
+  const p = e.places.get(0);
+  p.jobs.weaver = 3;
+  p.stock.flax = 40;
+  e.day++; E.day(s, e);
+  assert.ok(e.log.woven >= 3 && (p.stock.sail ?? 0) >= 1, `woven ${e.log.woven}, in stock ${p.stock.sail}`);
+}));
+
+test('a village far from any city keeps no coins and pays its asks in goods', () => withEcon({ barterKm: 10 }, () => {
+  const data = sea();
+  data.islands.push({ ...data.islands[0], id: 3, key: 2003, x: 60000, grant: 'None' });
+  const s = R.newGame(R.world(data), 1);
+  const e = E.setUp(s);
+  const p = e.places.get(3);
+  assert.equal(p.barter, true);
+  assert.equal(p.chest, 0);
+  const coins = s.coins;
+  assert.equal(E.pay(s, 3, 200), 0);
+  assert.equal(s.coins, coins);
+  assert.ok(s.hold.length > 0, 'paid in goods');
 }));

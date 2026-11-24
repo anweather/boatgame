@@ -1,14 +1,16 @@
 #!/usr/bin/env node
-// The closed economy's money experiments (K05, the user 2026-11-24): `node tools/loop/money.mjs [loop.json] [--days 360] [treasure|barter|factions|buyout|all]` runs the world's settlements and trade ships for a game year with a crew that finds treasure and spends what it earns, and prints how the money in the world, the price of everything (prices over their worth, averaged), the treasure's own price, hunger and trade move: treasure sold as a good against treasure that is money (new coins), prices that follow the money a settlement holds, barter, salt as the money, a coin for each faction with rates that float and a faction whose coin is forged, and buying a village out.
+// The closed economy's money experiments (K05, the user 2026-11-24): `node tools/loop/money.mjs [loop.json] [--days 360] [treasure|barter|factions|buyout|all]` runs the world's settlements and trade ships for a game year with a crew that finds treasure and spends what it earns, and prints how the money in the world, the price of everything (prices over their worth, averaged), the treasure's own price, hunger and trade move: treasure sold as a good against treasure that is money (new coins), prices that follow the money a settlement holds, barter, salt as the money, a coin for each faction with rates that float and a faction whose coin is forged, and buying a village out; `crews` plays six computer crews for 40 hours in the closed economy as it was, with home's sailcloth, and with sailcloth and the far villages bartering.
 import { readFileSync } from 'node:fs';
 import * as R from './rules.js';
 import * as E from './economy.js';
+import { play, report } from './crew.js';
 
 const args = process.argv.slice(2);
 const file = args.find(a => a.endsWith('.json')) ?? 'tools/loop/out/loop.json';
 const flag = (n, d) => { const k = args.indexOf(n); return k >= 0 ? Number(args[k + 1]) : d; };
 const days = flag('--days', 360);
-const which = ['treasure', 'barter', 'factions', 'buyout'].filter(k => args.includes(k) || args.includes('all') || !args.some(a => ['treasure', 'barter', 'factions', 'buyout', 'all'].includes(a)));
+const Modes = ['treasure', 'barter', 'factions', 'buyout', 'crews'];
+const which = Modes.filter(k => args.includes(k) || args.includes('all') || (!args.some(a => [...Modes, 'all'].includes(a)) && k !== 'crews'));
 const data = JSON.parse(readFileSync(file, 'utf8'));
 const defaults = { ...E.Econ };
 
@@ -132,4 +134,19 @@ if (which.includes('buyout')) {
   while ((p.stock[g] ?? 0) > 0 && prices.length < 200) { prices.push(priceOf(s, e, p.id, g)); p.stock[g]--; }
   console.log(`  ${R.named(isl)} (${p.n} people), ${g}: ${prices.length} bought; the 1st at ${prices[0]}, the ${Math.ceil(prices.length / 2)}th at ${prices[Math.ceil(prices.length / 2) - 1]}, the last at ${prices[prices.length - 1]}; the whole lot ${prices.reduce((a, b) => a + b, 0)}`);
   R.useClosed(false);
+}
+
+if (which.includes('crews')) {
+  console.log('\nCREWS: six computer crews, 40 hours each, the tuned pace, the closed economy');
+  R.usePace('tuned'); R.useExtras(true); R.useOutward(true); R.useClosed(true);
+  const med = v => [...v].sort((a, b) => a - b)[Math.floor(v.length / 2)];
+  for (const [label, o] of [['as it was', { sailcloth: false, barterKm: 0 }], ['with home\'s sailcloth', { barterKm: 0 }], ['sailcloth, and the villages over 40 km from a city barter', {}]]) {
+    Object.assign(E.Econ, defaults, o);
+    const w = R.world(JSON.parse(JSON.stringify(data)));
+    const rs = [1, 2, 3, 4, 5, 6].map(c => report(play(w, c, 40)));
+    const m = k => med(rs.map(k));
+    console.log(`  ${label}: earned ${m(r => r.earned)}, ship after ${m(r => r.ship ?? 99)} h, islands landed on ${m(r => r.visited)}, home's chest at the end ${m(r => r.closed.homeChest)}, asks unpaid ${m(r => r.closed.unpaid)}, home's markets ${m(r => r.closed.markets)} bringing it ${m(r => r.closed.marketFor)}, sails woven in the world ${m(r => r.closed.woven)}, goods-paid asks ${m(r => r.closed.barterAsks)}, swaps ${m(r => r.closed.swaps)}`);
+  }
+  Object.assign(E.Econ, defaults);
+  R.useExtras(false); R.useOutward(false); R.useClosed(false);
 }

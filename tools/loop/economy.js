@@ -1,10 +1,10 @@
-// The loop's closed economy (K05, the user 2026-11-24: "Trade should be an economy. I want a closed economy game, or at least explore it."): every settlement's people make goods by their jobs from what their island has and eat and use goods every game day; each good's price there follows its stock against its need; each settlement keeps a chest of coins, and every coin in the world is counted: asks are paid from the giver's chest, a crew's sales are bought with it and what a crew spends goes into it, and the trade ships buy where a good is cheap and sell where it is dear along the city lanes. No coin is made or destroyed but those strewn at sea.
+// The loop's closed economy (K05, the user 2026-11-24: "Trade should be an economy. I want a closed economy game, or at least explore it."): every settlement's people make goods by their jobs from what their island has and eat and use goods every game day; each good's price there follows its stock against its need; each settlement keeps a chest of coins, and every coin in the world is counted: asks are paid from the giver's chest, a crew's sales are bought with it and what a crew spends goes into it, and the trade ships buy where a good is cheap and sell where it is dear along the city lanes. No coin is made or destroyed but those strewn at sea. Weavers make sailcloth from flax (home's export, the user 2026-11-24); villages far from any city barter, keeping no coins, paying asks in their own goods and swapping goods for goods, each swap judged on its own.
 import * as R from './rules.js';
 import * as P from './people.js';
 
 export const Econ = {
   coinsEach: 20, makes: { fisher: 4, grower: 4, gatherer: 2, few: 1.5 }, eats: 1, wants: { timber: 0.1, resin: 0.05, salt: 0.03, sail: 0.02, flax: 0.05 },
-  worth: 10, liquid: 0.5, money: 'coins', factions: false, rateMoves: 0.05, luxury: 0.01, days: 7, least: 0.25, most: 4, fishKeeps: 0.5, stockMost: 60, keep: 3, traderCoins: 2000, traderCargo: 30, askShare: 0.25,
+  worth: 10, liquid: 0.5, sailcloth: true, weave: { flax: 4, each: 1 }, barterKm: 40, money: 'coins', factions: false, rateMoves: 0.05, luxury: 0.01, days: 7, least: 0.25, most: 4, fishKeeps: 0.5, stockMost: 60, keep: 3, traderCoins: 2000, traderCargo: 30, askShare: 0.25,
 };
 
 const FoodWord = /coconut|salted fish|dates|bananas|cheese|grain|breadfruit|sea grapes|ration|fruit|taro|yam/;
@@ -25,7 +25,8 @@ export function setUp(s) {
     else for (const j of P.Jobs) jobs[j.id] = Math.round(n * j.share);
     const stock = {};
     for (const g of goodsOf(isl)) stock[g] = Math.round(n * 2);
-    e.places.set(isl.id, { id: isl.id, n, jobs, stock, chest: Econ.money === 'coins' ? n * Econ.coinsEach : 0, short: 0, faction: factionOf(w, isl) });
+    const barter = Econ.barterKm > 0 && !isl.city && isl.id !== w.home && cityKm(w, isl) > Econ.barterKm;
+    e.places.set(isl.id, { id: isl.id, n, jobs, stock, chest: Econ.money === 'coins' && !barter ? n * Econ.coinsEach : 0, short: 0, faction: factionOf(w, isl), barter });
   }
   e.rates = w.cities.map(() => 1);
   e.traders.chests = w.cities.map(() => Econ.money === 'coins' ? Econ.traderCoins / w.cities.length : 0);
@@ -33,6 +34,14 @@ export function setUp(s) {
   s.econ = e;
   return e;
 }
+
+export function cityKm(w, isl) {
+  let best = Infinity;
+  for (const c of w.cities) best = Math.min(best, R.metres(w, isl, w.islands[c]));
+  return best / 1000;
+}
+
+export function barters(s, at) { const p = s.econ ? s.econ.places.get(at) : place(s, at); return !!p?.barter; }
 
 export function factionOf(w, isl) {
   if (!Econ.factions || !w.cities.length) return 0;
@@ -75,6 +84,10 @@ export function day(s, e = s.econ ?? setUp(s)) {
     if (isl.fish.length) p.stock[isl.fish[0]] = (p.stock[isl.fish[0]] ?? 0) + fishers;
     if (food.length) p.stock[food[0]] = (p.stock[food[0]] ?? 0) + (p.jobs.grower ?? 0) * Econ.makes.grower + few;
     other.forEach((g, k) => { p.stock[g] = (p.stock[g] ?? 0) + Math.round((p.jobs.gatherer ?? 0) * Econ.makes.gatherer / other.length + (k === 0 ? 0 : 0)); });
+    if (Econ.sailcloth && p.jobs.weaver) {
+      const n = Math.min(p.jobs.weaver * Econ.weave.each, Math.floor((p.stock.flax ?? 0) / Econ.weave.flax));
+      if (n > 0) { p.stock.flax -= n * Econ.weave.flax; p.stock.sail = (p.stock.sail ?? 0) + n; e.log.woven = (e.log.woven ?? 0) + n; }
+    }
     let hungry = p.n * Econ.eats;
     for (const g of Object.keys(p.stock).filter(g => isFood(isl, g)).sort((a, b) => (p.stock[b] ?? 0) - (p.stock[a] ?? 0))) {
       const ate = Math.min(hungry, p.stock[g]);
@@ -225,8 +238,44 @@ export function tick(s) {
   while (e.day < now) { e.day++; day(s, e); }
 }
 
+function spareGood(s, at, not) {
+  const p = place(s, at);
+  let best = null, most = 0;
+  for (const g of Object.keys(p.stock)) { if (g === not) continue; const n = surplus(s, at, g); if (n > most) { most = n; best = g; } }
+  return best;
+}
+
+function give(s, at, worth, not = null) {
+  const e = s.econ, p = place(s, at), isl = s.w.islands[at];
+  let credit = worth, given = 0;
+  const got = {};
+  for (let tries = 0; tries < 6 && credit > 0; tries++) {
+    const h = spareGood(s, at, not);
+    if (!h) break;
+    const each = worthIn(s, e, at, h);
+    if (credit < each) break;
+    while (credit >= each && surplus(s, at, h) > 0 && R.room(s, h, isl.fish.includes(h)) > 0) {
+      p.stock[h]--; R.put(s, h, 1, isl.fish.includes(h)); credit -= each; given += each; got[h] = (got[h] ?? 0) + 1;
+    }
+    if (R.room(s, h, isl.fish.includes(h)) < 1) break;
+  }
+  return { given, got };
+}
+
 export function sell(s, g) {
   const p = place(s, s.at);
+  if (p.barter) {
+    let n = 0, worth = 0;
+    while (R.have(s, g) > 0 && n < 60) {
+      R.take(s, g, 1);
+      p.stock[g] = (p.stock[g] ?? 0) + 1;
+      worth += worthIn(s, s.econ, s.at, g); n++;
+    }
+    const r = give(s, s.at, worth, g);
+    s.stats.swaps = (s.stats.swaps ?? 0) + 1;
+    s.stats.swapped = (s.stats.swapped ?? 0) + r.given;
+    return { n, coins: 0, got: r.got };
+  }
   let n = 0, coins = 0;
   while (R.have(s, g) > 0) {
     const pr = price(s, s.at, g);
@@ -245,6 +294,7 @@ export function surplus(s, at, g) {
 
 export function buy(s, g, most) {
   const p = place(s, s.at);
+  if (p.barter) return { n: 0, coins: 0 };
   let n = 0, coins = 0;
   while (n < most && (place(s, s.at).stock[g] ?? 0) > 0 && R.room(s, g, s.w.islands[s.at].fish.includes(g)) > 0) {
     const pr = price(s, s.at, g);
@@ -257,6 +307,14 @@ export function buy(s, g, most) {
 
 export function pay(s, giver, coins) {
   const p = place(s, giver);
+  if (p.barter) {
+    const at = s.at;
+    s.at = giver;
+    const r = give(s, giver, coins);
+    s.at = at;
+    s.stats.paidInGoods = (s.stats.paidInGoods ?? 0) + r.given;
+    return 0;
+  }
   const paid = Math.max(0, Math.min(coins, p.chest));
   p.chest -= paid;
   return paid;
@@ -269,6 +327,7 @@ export function received(s, at, coins) {
 
 export function slots(s, at, n) {
   const p = place(s, at);
+  if (p?.barter) return n;
   return p ? Math.max(1, Math.min(n, Math.floor(p.chest * Econ.askShare / 40))) : n;
 }
 
