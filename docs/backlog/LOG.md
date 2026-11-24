@@ -11612,3 +11612,37 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
   -> 29.3, astern 33.3 -> 20.2; let go from 30 degrees her swings 17.3, 10.3, 7.9 -> 14.0, 7.0, 5.7; the bare dugout
   in B202's swell no longer goes over ahead (167 -> 35 at most).
 - Not in Unity: compiled in the core only. Unity's own runs will move with it.
+
+## B285 The keel holds a boat across the wind: every boat's lateral plane and its rudder are foils (2026-11-23, the PC's second clone; for the curator to accept the moved lines; waits for a Unity merge)
+
+- Branch: `task/B285-the-keel-makes-lift`, from B284's. Layer: near (the shared foils: every boat).
+- Built: `Fin` is the one foil. Helmbold's slope for its aspect ratio with the hull above it a mirror (at a low aspect
+  ratio the same as the study's 2 pi alpha / (1 + 2 / AR) of the strip alone; the ship's strips had it already) up to
+  an 18 degree stall, then a flat plate's sin 2 alpha scaled to meet (before: full to 15 degrees, nothing at 40);
+  drag, the induced CL^2 / (pi AR 0.8) and 1.2 sin^2 alpha once stalled (before 0.6 sin^2 alpha at every angle; the
+  study's 0.01 profile drag left out: the skin's friction on the hull and keel is `HullWater`'s already); only the
+  share of the strip under the sea counts (`Fin.WetShare`). Every boat now has its lateral plane, its hull and keel
+  below its waterline in strips (`Fin.LateralPlane`, moved from `ShipPlan`; `BoatDesign.Finned` finds the waterline
+  from the hull and the weight): the raft 3 strips, 0.36 m2; the dugout 3, 0.82 m2; the longship 5, 7.2 m2; the ship
+  12, 41 m2 as before. The rudder: the same slope for a blade twice as deep as long (mirrored, aspect ratio 4: 3.88 a
+  radian, 2 pi before), the same stall and plate, induced drag and 0.01 of profile drag (0.02 before).
+  `BoatForceTests`' three rudder tests take the new sums. Measure: `node tools/sailing.mjs reach`.
+- Seen wrong first, the slide off the heading in a fresh wind, every sail set, steered (B284 -> B285): the raft 40
+  degrees off the wind 35.6 -> 36.5, 60 off 35.5 -> 34.8, across 31.1 -> 21.5, broad 14.4 -> 5.7; the village canoe 40
+  off 17.1 -> 16.4, 60 off 10.7 -> 8.9, across 4.7 -> 2.7; the ship 40 off 14.2 -> 13.4, 60 off 8.0 -> 8.9, 75 off
+  5.6 -> 4.8, across 2.6 -> 3.0 (9.6 knots). The bare dugout goes over under its sail on the wind, before and after.
+- Done when, line by line: the ship under 8 degrees at full speed: across (9.6 knots) 3.0, 75 off (7.6 knots) 4.8;
+  on a close reach at 60 degrees she makes only 5.1 knots and slides 8.9 (8.0 before): not met there. The raft over
+  20 degrees from 40 to 90 off the wind (21.5 to 36.5; broad 5.7 and running 2.3, where nothing slides). The canoe
+  between: under the raft on every heading, but across the wind it slides less than the ship (2.7 against 3.0).
+  The ship's closest course with way on: 40 degrees off the wind she still makes 0.97 knots to windward at 2.6 knots
+  through the water, her best way to windward at 50 degrees (1.56 knots); the same before (0.98 at 40, 1.37 at 45 and
+  50): the 40 degrees comes from her square sails' bracing (`Sail.minBoom`) and the foils together, not a new limit.
+- Speeds within a tenth (`docs/backlog/pictures/B285/kept-lines.txt`): the ship by the plan's measure across 9.5 ->
+  9.7 knots (+3% of the plan's), broad 9.0 -> 9.1 (+4%), running 7.5 -> 7.8 (+2%); the raft's first crossing 6 min 05
+  -> 5 min 56 s, 1.75 -> 1.79 m/s; the raft across a fresh wind 4.14 -> 3.56 knots (-14%: the strips' drag sliding at
+  30 degrees; the raft sails no kept line across the wind). Her turning circle hard over 114 -> 128 m, round 90
+  degrees in 39 -> 45 s (the rudder's slope by its aspect ratio): within B284's 140. Rowed round on the spot 243 ->
+  270 s.
+- Not in Unity: compiled in the core only. The scene's boats are designs held in the scene: they get their strips when
+  the scene is built again.
