@@ -54,6 +54,18 @@ half3 AiredToward(half3 color, float3 trueWS)
     return lerp(FarHaze(toward), color, AirSeen(length(toward)));
 }
 
+static const float DullFrom = 3000.0, DullSpan = 8000.0;
+static const half3 DullLuma = half3(0.2126, 0.7152, 0.0722);
+
+half3 DulledFar(half3 color, float3 trueWS, half dulls)
+{
+    float3 toward = trueWS - _WorldSpaceCameraPos;
+    float dull = dulls * (1.0 - exp(-max(length(toward.xz) - DullFrom, 0.0) / DullSpan));
+    half3 sky = FarHaze(toward);
+    half3 skyAsBright = sky * (dot(color, DullLuma) / max(dot(sky, DullLuma), 1e-4));
+    return lerp(color, skyAsBright, dull);
+}
+
 float WorldDrop(float flat)
 {
     return flat * flat * 0.5 * WorldBend();

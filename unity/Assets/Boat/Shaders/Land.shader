@@ -316,7 +316,7 @@ Shader "Boat/Land"
                     float3 toward = normalize(p - _WorldSpaceCameraPos);
                     return half4(lerp(UnderWater(toward, _Time.y), color * lit, AirSeen(length(p - _WorldSpaceCameraPos))), 1.0);
                 }
-                return half4(Aired(color * lit + glint * sheen, p), 1.0);
+                return half4(Aired(DulledFar(color * lit + glint * sheen, p, _MadeLook), p), 1.0);
             }
             ENDHLSL
         }

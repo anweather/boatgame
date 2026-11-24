@@ -63,18 +63,6 @@ Shader "Boat/Far Island"
                 return o;
             }
 
-            static const float DullFrom = 3000.0, DullSpan = 8000.0;
-            static const half3 Brightness = half3(0.2126, 0.7152, 0.0722);
-
-            half3 DulledFar(half3 color, float3 trueWS, half dulls)
-            {
-                float3 toward = trueWS - _WorldSpaceCameraPos;
-                float dull = dulls * (1.0 - exp(-max(length(toward.xz) - DullFrom, 0.0) / DullSpan));
-                half3 sky = FarHaze(toward);
-                half3 skyAsBright = sky * (dot(color, Brightness) / max(dot(sky, Brightness), 1e-4));
-                return lerp(color, skyAsBright, dull);
-            }
-
             half4 Frag(Varyings input) : SV_Target
             {
                 ClipBehindTheSea(input.trueWS);
