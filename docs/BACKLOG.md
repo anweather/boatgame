@@ -450,6 +450,10 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B11 | Losing the boat is not the end: you wash up, and the wreck stays where it sank | M | done | builder (mac) |  |  | `docs/backlog/B11-washed-up.md` |
 | B09 | Flax: something to find on another island and carry home | M | done | builder (mac) |  |  | `docs/backlog/B09-something-to-carry.md` |
 | B10 | The village weaves the flax into a bigger sail, and the raft is faster for it | L | done | builder (mac) | B09 |  | `docs/backlog/B10-the-village-makes.md` |
+| K22 | The closed economy in the core: settlements make and use goods by their people's jobs, prices by stock against need, asks paid from the giver's chest, every coin counted (the user) | M | ready | builder |  |  | `docs/backlog/K22-the-closed-economy.md` |
+| K23 | Home's sailcloth goes to market: home's weavers make sails from its flax, and the ship sells home's spare goods for it, a quarter to the crew (the user) | S | ready | builder | K22 |  | `docs/backlog/K23-home-sails-its-sailcloth.md` |
+| K24 | Far villages barter: over 40 km from a city no coins, asks paid in goods, each swap judged on its own, one good the markets want; the elders tell of them (the user) | M | ready | builder | K22 |  | `docs/backlog/K24-far-villages-barter.md` |
+| G06 | Hired crew with jobs, skill and orders: bosun, deckhand, rower, lookout; orders by a word; wages that rise with skill (the user) | M | ready | builder |  |  | `docs/backlog/G06-hired-crew-and-orders.md` |
 
 ## M3. Finding your way
 
@@ -540,6 +544,8 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | K19 | Stone underfoot in play: each biome's beach, stream, cliff and high stone as rocks and ground looks (rounded, angular, columns, crystals, salt crust, bone), sharp ones marked (extends I08, D37) | M | later | builder (pc) | I08 |  | `docs/adr/0037-islands-are-alive.md` |
 | K20 | Animals in play: an island's own share by its size and seed, birds and shore life first, then prey that flee and hunters with their signs (D37, D27, D24) | L | later | builder (pc) | I07 |  | `docs/adr/0037-islands-are-alive.md` |
 | K21 | The user decides on islands that are alive (D37): the layers, the stone, the island-size rule, and which creatures of myth stay (dinosaurs, griffins, unicorns, the roc, the phoenix and the rest) | S | decide | user |  | the user's word on D37 | `docs/adr/0037-islands-are-alive.md` |
+| K25 | Treasure is sold as a good, never minted: its price falls as more is found and the money in the world is unchanged | S | later | builder | K22 |  | `docs/backlog/K25-treasure-is-a-good.md` |
+| K26 | The cities' own coins, with rates that float and a money changer, once the far voyages exist (the user: one coin first) | M | later | builder | K22, K24 |  | `docs/backlog/K26-the-cities-coins.md` |
 
 ## Ideas with no task yet
 
