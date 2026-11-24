@@ -1,11 +1,11 @@
-// The hazard prototype's tests: one shared draw, odds that rise with their signs, about six chance moments an hour with one waiting at a time, none ending a voyage, the whirlpool's drift at 50, 150 and 300 m, and crews that read the signs coming through better.
+// The hazard prototype's tests: one shared draw, odds that rise with their signs, about six chance moments an hour with one waiting at a time, a holed boat lost only when the crew does not repair it, the whirlpool's drift at 50, 150 and 300 m, and crews that read the signs coming through better.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { newGame } from '../loop/rules.js';
-import { draw, lightningOdds, biteOdds, freakOdds, whirl, simulate, summary, crossing, run, legsFor, whirlpools } from './hazards.js';
+import { draw, lightningOdds, biteOdds, freakOdds, whirl, simulate, summary, crossing, run, legsFor, whirlpools, flood, latestRepair, Leak } from './hazards.js';
 
 const file = join(dirname(fileURLToPath(import.meta.url)), '..', 'loop', 'out', 'loop.json');
 const noWorld = !existsSync(file) && 'needs tools/loop/out/loop.json (dotnet run --project core/Islands -c Release -- loop)';
@@ -60,11 +60,27 @@ test('about six chance moments an hour, at most one waiting, each seen for 5 s o
   }
 });
 
-test('chance never ends a voyage, and never comes unseen or out of its weather', { skip: noWorld }, () => {
-  for (const r of Object.values(sim())) for (const list of Object.values(r.runs)) for (const x of list) for (const e of x.results.filter(q => q.chance)) {
-    assert.ok(!e.loss.ended && e.sev <= 3, `${e.kind} sev ${e.sev}`);
+test('chance ends a voyage only when a holed boat goes unrepaired, and never comes unseen or out of its weather', { skip: noWorld }, () => {
+  for (const r of Object.values(sim())) for (const [ck, list] of Object.entries(r.runs)) for (const x of list) for (const e of x.results.filter(q => q.chance)) {
+    if (e.loss.ended) assert.ok(e.loss.sunk && ck === 'not' && e.loss.flood.repairedAt === null, `${e.kind} ended a voyage for ${ck}`);
     if (e.kind === 'lightning' || e.kind === 'freak') assert.ok(e.inStorm, `${e.kind} outside a storm`);
   }
+});
+
+test('a crew that repairs the hole promptly always saves her, one to four aboard, in a storm', () => {
+  for (const boat of ['raft', 'canoe', 'ship']) for (let n = 1; n <= 4; n++) {
+    for (const ck of ['well', 'badly']) assert.equal(flood(boat, n, ck).fate, 'saved', `${boat} ${n} ${ck}`);
+    assert.ok(latestRepair(boat, n) > Leak.wellSees + 60, `${boat} ${n}: ${latestRepair(boat, n)} s`);
+  }
+  for (const boat of ['raft', 'canoe', 'ship']) assert.equal(flood(boat, 1, 'not').fate, 'sunk', boat);
+  assert.ok(flood('ship', 4, 'not').at > flood('ship', 1, 'not').at);
+  assert.ok(Leak.ship.founders / Leak.ship.inflow >= 600);
+});
+
+test('a sinking leaves the strongbox in the wreck and the crew washed up', { skip: noWorld }, () => {
+  const lost = Object.values(sim()).flatMap(r => r.runs.not.flatMap(x => x.results)).filter(e => e.loss.sunk);
+  assert.ok(lost.length > 0);
+  for (const e of lost) assert.ok(e.loss.wreck.purses === 0.5 && e.loss.wreck.inWreck.includes('hold') && e.sev === 4);
 });
 
 test('a frayed line eased never parts; only a crew that never eases it loses one', { skip: noWorld }, () => {

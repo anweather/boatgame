@@ -103,7 +103,8 @@ function outcome(e) {
   if (l.hurt) bits.push('a hand hurt');
   if (l.whirl) bits.push(l.whirl);
   if (l.minutes) bits.push(`${l.minutes.toFixed(1)} min lost`);
-  if (l.ended) bits.push('washed up');
+  if (l.ended) bits.push(l.sunk ? `she sank, ${l.wreck.inWreck} left in the wreck, the crew washed up ${l.wreck.shoreKm} km off with half their purses` : 'washed up');
+  else if (l.flood) bits.push(`patched after ${Math.round(l.flood.repairedAt ?? 0)} s`);
   return `${bits.join(', ') || 'nothing'} (${Severity[e.sev]})`;
 }
 

@@ -3,8 +3,8 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { newGame } from '../loop/rules.js';
-import { simulate, summary, whirl, Severity, Chance, Fixed, Crews, Boats } from './hazards.js';
+import { newGame, Paces } from '../loop/rules.js';
+import { simulate, summary, whirl, flood, latestRepair, Leak, Severity, Chance, Fixed, Crews, Boats } from './hazards.js';
 
 const args = process.argv.slice(2);
 if (args.includes('--help')) { console.log('node tools/hazard/hazard.mjs [--hours 200] [--seed 1] [--crew n]: the hazards on the loop\'s crossings (H1, docs/PROTOTYPES.md); needs tools/loop/out/loop.json (dotnet run --project core/Islands -c Release -- loop)'); process.exit(0); }
@@ -17,6 +17,7 @@ const sim = simulate(s, { hours, seed, crewSize });
 const sum = summary(sim);
 const pad = (x, n) => String(x).padEnd(n);
 const f1 = x => (Number.isFinite(x) ? x.toFixed(1) : '-');
+const mmss = sec => `${Math.floor(sec / 60)}:${String(Math.round(sec % 60)).padStart(2, '0')}`;
 const pct = (a, b) => (b ? `${Math.round(a / b * 100)}%` : '-');
 const kinds = ['bite', 'lightning', 'freak', 'chafe', 'rogue', 'whirl', 'ice', 'calving', 'sand'];
 
@@ -65,6 +66,25 @@ for (const boat of Object.keys(sum)) {
     console.log(`    ${pad(ck, 6)}${cells.join(', ')}; chance moments ${f1(st.momentsAnHour)}/h (${f1(st.skippedAnHour)}/h held back, one at a time), worst by chance ${st.worstChance}`);
   }
 }
+
+console.log('\nholed by a wave that breaks aboard unready (a rogue wave, or a freak wave beam-on), under the storm: the leak, the repair and the bailing');
+for (const boat of Object.keys(Boats)) {
+  const L = Leak[boat];
+  console.log(`  ${Boats[boat].name}: ${L.bail ? `${L.inflow} L/s in, founders at ${L.founders} L (${f1(L.founders / L.inflow / 60)} min with nobody ${L.bails})` : `the lashings parted, she comes apart in ${f1(L.founders / L.inflow / 60)} min`}; repair: ${L.what}, ${L.repair} hand-seconds, at most ${L.hands} hands, ${L.walk} s to the hole${L.bail ? `; ${L.bails}: ${L.bail} L/s a hand` : ''}`);
+  for (let n = 1; n <= 4; n++) {
+    const cells = Object.keys(Crews).map(ck => { const f = flood(boat, n, ck); return pad(`${ck}: ${f.fate}${f.at ? ` at ${mmss(f.at)}` : ''}, ${Math.round(f.peak * 100)}% full`, 40); });
+    console.log(`    crew of ${n}: the repair must start within ${mmss(latestRepair(boat, n))} | ${cells.join('')}`);
+  }
+}
+const sunk = Object.entries(sim).flatMap(([boat, r]) => Object.entries(r.runs).map(([ck, list]) => {
+  const all = list.flatMap(x => x.results).filter(e => e.loss.sunk);
+  if (!all.length) return null;
+  const km = all.map(e => e.loss.wreck.shoreKm).sort((p, q) => p - q);
+  return `${boat}, ${ck}: ${all.length} in ${f1(r.hours)} h (${all.filter(e => e.kind === 'rogue').length} rogue, ${all.filter(e => e.kind === 'freak').length} freak; shore a median ${km[km.length >> 1]} km off)`;
+})).filter(Boolean);
+const cost = Object.entries(Paces.today.shipCost).map(([k, v]) => `${v} ${k}`).join(', ');
+console.log(`  lost on the crossings: ${sunk.join('; ') || 'none'}`);
+console.log(`  a sinking: the strongbox (on the ship) and the hold stay in the wreck where she went down, to be dived for; the crew washes up on the nearest shore ${f1(Leak.washUpMinutes)} min later (three game hours), half of each purse strewn on the beach; the ship built again (${cost}) or raised`);
 
 console.log('\nthe whirlpool: a raft drifting past at 0.6 m/s, and sailing past at 1.7 m/s');
 for (const off of [50, 100, 150, 200, 300]) {

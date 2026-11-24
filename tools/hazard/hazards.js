@@ -1,5 +1,5 @@
-// The hazard prototype (H1): the dangers and chance moments a crew meets on the loop's crossings (tools/loop/rules.js), second by second as the co-op crossing (tools/coop/crossing.js) plays them: each with its warning sign, how long before and how plain, what a crew can do once warned, and what happens if it does not; chance moments drawn once from a shared hash, shown while undecided, at most one waiting. No page or Node code.
-import { unit, stormAt, weather, dayOf, hour, Rules, offset, metres, Boats as LoopBoats } from '../loop/rules.js';
+// The hazard prototype (H1): the dangers and chance moments a crew meets on the loop's crossings (tools/loop/rules.js), second by second as the co-op crossing (tools/coop/crossing.js) plays them: each with its warning sign, how long before and how plain, what a crew can do once warned, and what happens if it does not (a wave that breaks aboard unready holes the boat, and she sinks only if the crew does not repair the hole in time); chance moments drawn once from a shared hash, shown while undecided, at most one waiting. No page or Node code.
+import { unit, stormAt, weather, dayOf, hour, Rules, offset, metres, Boats as LoopBoats, Paces } from '../loop/rules.js';
 
 export const Boats = {
   raft: { name: 'the raft', mast: 4, turn: 4, walk: 2, crew: 1, line: true },
@@ -28,6 +28,55 @@ export const Fixed = {
   calving: { band: 2000, every: 15, lead: 120, plain: 30, safe: 1000, falls: 300 },
   sand: { band: 3000, blowShare: 0.25, lead: 1200, plain: 300, after: 120, act: { what: 'stand off three kilometres, or anchor in a lee', hands: 1, work: 60 }, standOff: 3 },
 };
+
+export const Leak = {
+  ship: { inflow: 40, founders: 24000, repair: 180, hands: 2, walk: 12, bail: 12, what: 'fother a sail over the sprung planks and nail a patch', bails: 'pumping' },
+  canoe: { inflow: 5, founders: 900, repair: 30, hands: 1, walk: 3, bail: 3, what: 'plug the split plank', bails: 'bailing' },
+  raft: { inflow: 1, founders: 300, repair: 90, hands: 2, walk: 2, bail: 0, what: 'lash the parted logs again', bails: null },
+  wellSees: 5, plainShare: 0.2, notBailsAt: 0.3, stormSlow: 1.5, washUpMinutes: 3 / 24 * Rules.dayMinutes,
+};
+
+export function flood(boat, crew, crewKind, { storm = true, left = Infinity, startAt = null } = {}) {
+  const L = Leak[boat];
+  const helm = storm && crew >= 2 ? 1 : 0, free = crew - helm;
+  const slow = storm && crew === 1 ? Leak.stormSlow : 1;
+  let water = 0, done = 0, repairedAt = null, sees = startAt ?? (crewKind === 'well' ? Leak.wellSees : Infinity), peak = 0;
+  const repairs = startAt !== null || crewKind !== 'not';
+  for (let t = 1; t <= 7200; t++) {
+    if (crewKind === 'badly' && startAt === null && !Number.isFinite(sees) && water >= Leak.plainShare * L.founders) sees = t;
+    const working = repairs && repairedAt === null && t >= sees + L.walk;
+    const fixers = working ? Math.min(L.hands, free) : 0;
+    if (working) { done += fixers / slow; if (done >= L.repair) repairedAt = t; }
+    const bailsNow = crewKind === 'not' && startAt === null ? Math.max(peak, water) >= Leak.notBailsAt * L.founders : t >= sees;
+    const bailers = bailsNow ? free - fixers : 0;
+    water = Math.max(0, water + (repairedAt === null ? L.inflow : 0) - L.bail * bailers);
+    peak = Math.max(peak, water);
+    if (water >= L.founders) return { fate: 'sunk', at: t, repairedAt, peak: 1, alone: L.founders / L.inflow };
+    if (t >= left || (repairedAt !== null && water === 0)) break;
+  }
+  return { fate: repairedAt === null && water > 0 ? 'afloat, leaking, in port' : 'saved', at: repairedAt, repairedAt, peak: peak / L.founders, alone: L.founders / L.inflow };
+}
+
+export function latestRepair(boat, crew, storm = true) {
+  let lo = 0, hi = 7200;
+  if (flood(boat, crew, 'well', { storm, startAt: 0 }).fate === 'sunk') return -1;
+  while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (flood(boat, crew, 'well', { storm, startAt: mid }).fate === 'sunk') hi = mid; else lo = mid; }
+  return lo;
+}
+
+export function sinking(c, sec) {
+  const [x, z] = c.at(sec);
+  let near = Infinity;
+  for (const isl of c.s.w.islands) near = Math.min(near, Math.hypot(x - isl.x, z - isl.z) - isl.shore);
+  const cost = c.boat === 'ship' ? Paces.today.shipCost : c.boat === 'canoe' ? Paces.today.canoeCost : null;
+  return { shoreKm: +(Math.max(0, near) / 1000).toFixed(1), washUpMinutes: Leak.washUpMinutes, inWreck: c.boat === 'ship' ? 'the strongbox and the hold' : 'the hold', purses: 0.5, boat: cost };
+}
+
+function holed(c, crewKind, sec, also = {}) {
+  const f = flood(c.boat, c.crew, crewKind, { storm: true, left: c.T - sec });
+  if (f.fate === 'sunk') return loss({ ended: true, hold: 1, sunk: true, wreck: sinking(c, sec), flood: f, minutes: f.at / 60 + Leak.washUpMinutes });
+  return loss({ ...also, part: also.part ? `${also.part}, holed and patched` : 'holed and patched', water: f.peak, minutes: (also.minutes ?? 0) + (f.repairedAt ?? 0) / 60, flood: f });
+}
 
 export const Signs = {
   lightning: 'a blue glow crawls up the masthead and the rigging hums; the brighter, the likelier the strike',
@@ -209,14 +258,14 @@ function respond(c, crew, e, busy, kAt, walk = true) {
   return { sign, seen: seen + crew.delay, done };
 }
 
-function harmFixed(c, e, r) {
+function harmFixed(c, e, r, crewKind) {
   const ready = r.done <= e.t, late = !ready && r.seen <= e.t;
   const b = c.boat;
   switch (e.kind) {
     case 'rogue':
       if (ready) return loss({ water: b === 'ship' ? 0.15 : 0.3, minutes: 1 });
       if (late) return loss({ water: 0.5, minutes: 3, hurt: c.crew > 1 ? 0 : 0, mend: true });
-      return b === 'raft' ? loss({ ended: true, hold: 1 }) : b === 'canoe' ? loss({ hold: 1, water: 1, minutes: 5 }) : loss({ hold: 0.5, part: 'a mast', water: 0.4, minutes: 5 });
+      return holed(c, crewKind, e.t, b === 'ship' ? { hold: 0.5, part: 'a mast', minutes: 2 } : { hold: 1, minutes: 2 });
     case 'whirl': {
       if (ready) return loss({ minutes: Fixed.whirl.detour });
       const res = whirl(e.off, { speed: c.speed, current: 0.6, escapeAt: late ? Fixed.whirl.plainAt : -1 });
@@ -292,7 +341,7 @@ export function run(c, crewKind) {
     if (e.t0 === undefined && e.kind !== 'chafe') {
       const r = respond(c, crew, e, busy, kAt(e.t));
       if (Number.isFinite(r.done)) busy = Math.max(busy, r.done);
-      const l = harmFixed(c, e, r);
+      const l = harmFixed(c, e, r, crewKind);
       minutesLost += l.minutes;
       results.push({ kind: e.kind, chance: false, t: e.t, warning: Math.round(e.t - r.sign), readFor: Number.isFinite(r.seen) ? Math.max(0, Math.round(e.t - r.seen)) : 0, acted: Number.isFinite(r.done), ready: r.done <= e.t, inStorm: kAt(e.t).over, loss: l, sev: severity(l), sign: Signs[e.kind], what: e.act.what });
       continue;
@@ -303,7 +352,7 @@ export function run(c, crewKind) {
       open = waiting + 1; delayed++;
     }
     if (e.kind === 'chafe' && open + 5 > c.T) continue;
-    const res = resolveChance(c, crew, e, open, busy, kAt);
+    const res = resolveChance(c, crew, e, open, busy, kAt, crewKind);
     busy = Math.max(busy, res.busy);
     waiting = res.settled;
     if (res.fish) fish++;
@@ -315,7 +364,7 @@ export function run(c, crewKind) {
   return { boat, crewKind, crew: c.crew, T: c.T, results, skipped, delayed, fish, minutesLost, moments: results.filter(r => r.chance).length };
 }
 
-function resolveChance(c, crew, e, open, busy, kAt) {
+function resolveChance(c, crew, e, open, busy, kAt, crewKind) {
   const { s } = c;
   const k = kAt(open);
   const [x, z] = c.at(open);
@@ -343,7 +392,7 @@ function resolveChance(c, crew, e, open, busy, kAt) {
     if (happened) {
       if (ready) l = loss({ water: b === 'ship' ? 0.2 : 0.4, minutes: 1 });
       else if (half) l = loss({ water: b === 'ship' ? 0.35 : 0.6, minutes: 2, mend: true });
-      else l = b === 'raft' ? loss({ hold: 1, hurt: 1, minutes: 4 }) : b === 'canoe' ? loss({ hold: 1, water: 1, minutes: 5 }) : loss({ hold: 0.5, part: 'a mast', water: 0.4, minutes: 5 });
+      else l = holed(c, crewKind, settled, b === 'raft' ? { hold: 1, hurt: 1, minutes: 2 } : b === 'canoe' ? { hold: 1, minutes: 2 } : { hold: 0.5, part: 'a mast', minutes: 2 });
     }
     return { settled, odds: e.odds, readFor: seesIt ? Math.max(0, settled - seen) : 0, acted: seesIt, ready, happened, loss: l, busy: seesIt ? seen + turn : busy, what: 'put her head to the sea and every hand hold on' };
   }
