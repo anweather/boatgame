@@ -16,12 +16,12 @@
         { "id": "storm-sea", "name": "The storm sea", "tasks": ["B159", "B160", "B161", "B135"] },
         { "id": "calm-and-swell", "name": "Calm and swell", "tasks": ["B116", "B118", "B117"] },
         { "id": "fog", "name": "Fog seen and heard", "tasks": ["B111", "B67", "B272"] },
-        { "id": "light-and-sky-faults", "name": "The sun, the light and faults in the sky", "tasks": ["B238", "B72", "B121", "B128", "B69", "B71"] }
+        { "id": "light-and-sky-faults", "name": "The sun, the light and faults in the sky", "tasks": ["B238", "B72", "B121", "B128", "B69", "B71", "F30"] }
       ] }
     ] },
     { "id": "boats", "name": "Boats", "about": "The raft, the canoes and the ship: how they are built, worked by hand and ride the sea.", "epics": [
       { "id": "the-ship", "name": "The ship", "about": "The pirate-ship style main vehicle: three decks, three masts, a wheel at the stern, oars one player can work (D21).", "features": [
-        { "id": "ship-drawn-and-walked", "name": "The ship drawn and walked", "tasks": ["B261", "B301", "B302", "B303", "B265", "T63"] },
+        { "id": "ship-drawn-and-walked", "name": "The ship drawn and walked", "tasks": ["B261", "B301", "B302", "B303", "B265", "T63", "B305", "B306"] },
         { "id": "ship-worked-by-hand", "name": "The ship worked by hand: wheel, oars, ladders", "tasks": ["B262", "B263", "B264"] },
         { "id": "ship-and-a-crew", "name": "The ship and a crew", "tasks": ["B267"] }
       ] },
@@ -46,7 +46,7 @@
       ] },
       { "id": "islands-by-hand", "name": "Hand-made islands and their people", "about": "The second island, villages and who lives in them.", "features": [
         { "id": "second-island", "name": "The second island", "tasks": ["B151", "B154"] },
-        { "id": "villages-and-people", "name": "Villages and their people", "tasks": ["B13", "B31", "B32", "K04"] }
+        { "id": "villages-and-people", "name": "Villages and their people", "tasks": ["B13", "B31", "B32", "K04", "B304"] }
       ] }
     ] },
     { "id": "play", "name": "Play", "about": "What there is to do: dangers, fights, reasons to go and come back, finding the way.", "epics": [

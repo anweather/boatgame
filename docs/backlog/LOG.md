@@ -11613,3 +11613,12 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
   mast at sunset, as between takes before); every island view (over the home and forest islands, the fair horizons)
   within them. Nothing installs the made islands yet, and nothing moved that the merge could move.
 - I07 (the made islands behind a switch): not started tonight.
+
+## The PC's batches A and C and the island maker's merge, the curator's ruling (2026-11-23)
+- Accepted: T69, T71 (the night views), B282, B301, B302, B283's merge, the ship's line, the island maker's merge (f8e82142: compiles, the core 638 of 639 with the one the usual timing test, the quick run the same to the bit, no island view moved).
+- B261 is done: its one unmet line, the frame rate from her wheel, is B303's.
+- B301's unmet line (her own water seen in the lower deck) is the user's to decide, since it means making the lower deck's floor the bottom of her hold: B305. How she is reached from the dock, a 70 m swim today: B306.
+- Found on the way, now tasks: a thin dark pole over every dock post (B304); the 16:00 storm's haze burnt to white over the line (F30). `PaceRecord.cs` is in no row of `tools/layers.txt`: the next builder's first commit.
+- Not ruled: "she sails only 2.2 knots across the wind under two sails". Two of her three masts' sails in what wind is not said; B303's builder says the wind and the plan's number for it before anyone calls it a fault.
+- The golden and horizon views were judged against the take before under a loaded machine (golden 20 of 24, horizon 122 of 134, the movers all foam, rocking and underwater views). Accepted for the day; it is another reason no kept picture means much until T57 and T65.
+
