@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // The game takes its own pictures of a list of views (T52): node tools/views.mjs <views file> <folder> runs the build with -views (ViewTaker, ViewList; the golden views' syntax), which goes to each view, holds its clock and weather, waits for the islands and far shapes, saves its own frame as a PNG and quits; --editor runs the same code in the open Editor's Play mode, so the two can be set side by side.
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { here, root, runGame, stopGames } from './lib/machine.mjs';
+import { clearEditorSaves, here, root, runGame, stopGames } from './lib/machine.mjs';
 import { release as unlock, take as lock } from './lib/lock.mjs';
 import { waitForEditors } from './lib/beside.mjs';
 import { views as parseViews } from './lib/views.mjs';
@@ -48,15 +48,6 @@ export function notTaken(folder, asked) {
   return missingViews(asked, listed, said, (f) => existsSync(path.join(folder, f)));
 }
 
-export function paceAside(saves, run) {
-  const kept = path.join(saves, 'pace.json'), aside = path.join(saves, 'pace.json.set-aside-by-views');
-  if (existsSync(aside) && !existsSync(kept)) renameSync(aside, kept);
-  const moved = existsSync(kept);
-  if (moved) renameSync(kept, aside);
-  const back = () => { if (moved && existsSync(aside)) renameSync(aside, kept); };
-  return Promise.resolve().then(run).finally(back);
-}
-
 export async function takeViews(file, folder, { editor: inEditor = false, only = null, keep = false, timeoutMinutes = 40, before = null, game = [] } = {}) {
   const out = path.resolve(folder);
   if (!keep) rmSync(out, { recursive: true, force: true });
@@ -77,20 +68,19 @@ async function takeLocked(list, out, { inEditor, timeoutMinutes, before, game = 
     const editor = await import('./lib/editor.mjs');
     await editor.ready();
     if (await editor.playing()) { await editor.stopPlay(); await editor.until('return !UnityEngine.Application.isPlaying;', { seconds: 120 }); }
-    await paceAside(here.saves, async () => {
-      await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && Village.Instance != null && Islands.Instance != null && Sky.Instance != null', seconds: 300 });
-      try {
-        if (before) console.log(await editor.text(await editor.evaluate(before)));
-        await editor.evaluate(`ViewTaker.Run(${JSON.stringify(list)}, ${JSON.stringify(out)}, false); return 1;`);
-        await editor.until('return ViewTaker.Finished;', { seconds: timeoutMinutes * 60, every: 2000, what: 'the views taken' });
-      } finally {
-        await editor.stopPlay().catch(() => { });
-      }
-    });
+    clearEditorSaves();
+    await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && Village.Instance != null && Islands.Instance != null && Sky.Instance != null', seconds: 300 });
+    try {
+      if (before) console.log(await editor.text(await editor.evaluate(before)));
+      await editor.evaluate(`ViewTaker.Run(${JSON.stringify(list)}, ${JSON.stringify(out)}, false); return 1;`);
+      await editor.until('return ViewTaker.Finished;', { seconds: timeoutMinutes * 60, every: 2000, what: 'the views taken' });
+    } finally {
+      await editor.stopPlay().catch(() => { });
+    }
   } else {
     if (!existsSync(here.game)) throw new Error('no build: node tools/build.mjs first');
     await waitForEditors();
-    const code = await paceAside(here.saves, () => runGame(['-screen-width', String(width), '-screen-height', String(height), '-screen-fullscreen', '0', '-aboard', '-detail', String(detailMeant), '-views', list, out, '-logFile', path.join(out, 'game.log'), ...game], { timeoutSeconds: timeoutMinutes * 60 }));
+    const code = await runGame(['-screen-width', String(width), '-screen-height', String(height), '-screen-fullscreen', '0', '-aboard', '-detail', String(detailMeant), '-views', list, out, '-logFile', path.join(out, 'game.log'), ...game], { timeoutSeconds: timeoutMinutes * 60 });
     stopGames();
     if (code !== 0) console.log(`the game ended with ${code}`);
   }

@@ -313,10 +313,11 @@ The save itself is `SaveGame`, in the core (`../Save/CLAUDE.md`); `PauseMenu` ma
 - The starting wind is saved as `SaveGame.Beginning.breeze`.
 - `pace.json` beside the save holds the host's pace (`keep` on the debug
   panel).
-- The save folder and the build's settings are per machine
-  (`tools/lib/machine.mjs`): the registry on the PC, the `defaults` domain of
-  the project's bundle identifier on the Mac. `net.mjs` and the other tools
-  that set them aside take the graphics lock (`../../../../../tools/CLAUDE.md`).
+- **A folder of its own (T73, `GameFolder`, `SaveFolder` plain in the core):** a run given `-save-folder <dir>` (or
+  `BOAT_SAVE_FOLDER`) keeps its save, `pace.json`, notes and settings there (the settings as `settings.txt`, not in
+  PlayerPrefs), and never carries old saves over; every tool gives one (`../../../../../tools/CLAUDE.md`, "On the PC
+  and the Mac"). The Editor keeps its own in `unity/Builds/editor-saves`, never the player's folder; its settings
+  stay in the Editor's PlayerPrefs. A player's build, given nothing, uses the folder and settings above.
 
 ### Settings (B14)
 

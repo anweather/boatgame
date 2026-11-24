@@ -139,8 +139,7 @@ function sayComparisons() {
 
 function sayWhere() {
   if (source !== 'core') return;
-  const kept = process.platform === 'linux' ? null : path.join(machine().saves, 'pace.json');
-  if (kept && existsSync(kept)) console.log(`(the .NET build takes the default pace and the flags, not ${kept} as the Editor would)`);
+  console.log('(the .NET build takes the default pace and the flags, not a pace.json the Editor may have in its own save folder)');
   console.log('(worked out by the .NET build, core/, not the Editor)');
 }
 

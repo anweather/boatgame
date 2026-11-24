@@ -3,7 +3,7 @@
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import * as editor from './lib/editor.mjs';
-import { setAside, putBack } from './lib/machine.mjs';
+import { clearEditorSaves } from './lib/machine.mjs';
 
 const usage = `node tools/washup.mjs [--times 8] [--near 300] [--each 120]
     each case's most seconds adrift and whether it washed up, in game seconds; then the swimmer 300 m off
@@ -165,7 +165,7 @@ async function strewn() {
     }
   }
   const list = 'var all = new System.Collections.Generic.List<string>(); foreach (var x in things.All) if (x != null && x.OneHanded && x.State == LooseState.Free && (x.transform.position - w.CameTo).magnitude < 45f) all.Add(string.Format(inv, "{0} ({1:0.0}, {2:0.0}, {3:0.0})", x.Kind, x.transform.position.x, x.transform.position.y, x.transform.position.z)); all.Add(string.Format(inv, "mast ({0:0.0}, {1:0.0}, {2:0.0})", m.transform.position.x, m.transform.position.y, m.transform.position.z)); all.Sort(); return string.Join("; ", all);';
-  const kept = setAside();
+  clearEditorSaves();
   try {
     const before = await evp(list);
     await evp('UnityEngine.Object.FindFirstObjectByType<PauseMenu>().SaveNow(); return 1;');
@@ -179,7 +179,7 @@ async function strewn() {
     console.log(`${same ? 'ok  ' : 'NOT '} saved after washing up, moved and loaded: the strewn things where they lay\n       before ${before}\n       after  ${loaded}`);
     ok = ok && same;
   } finally {
-    putBack(kept);
+    clearEditorSaves();
   }
 }
 

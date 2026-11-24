@@ -4,7 +4,7 @@ import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import * as editor from './lib/editor.mjs';
 import { take } from './lib/lock.mjs';
-import { setAside, putBack } from './lib/machine.mjs';
+import { clearEditorSaves } from './lib/machine.mjs';
 
 const usage = `node tools/canoe.mjs [--pictures <folder>] [--verbose]
     a line a check, then "canoe: as meant" or "canoe: NOT as meant"`;
@@ -90,7 +90,7 @@ try {
   check(/^Shaping 1\.00 timber 2 resin 0 canoe stowed/.test(waits), `14 hours after the timber the shaped hull waits, empty, for its resin: ${waits}`);
   await picture('5-shaped-waits-for-resin');
 
-  kept = setAside();
+  kept = clearEditorSaves();
   await ev('UnityEngine.Object.FindFirstObjectByType<PauseMenu>().SaveNow(); return 1;');
   await wait(1500);
   await ev('y.Load(0, 0, double.NaN, double.NaN); return 1;');
@@ -140,7 +140,7 @@ try {
   console.error(e?.message ?? String(e));
   ok = false;
 } finally {
-  if (kept) putBack(kept);
+  if (kept) clearEditorSaves();
   await gizmos(true).catch(() => { });
   await editor.stopPlay().catch(() => { });
   await editor.autoTick(false).catch(() => { });

@@ -3,7 +3,7 @@
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import * as editor from './lib/editor.mjs';
-import { here, startGame, stopGames, setAside, putBack } from './lib/machine.mjs';
+import { here, startGame, stopGames, clearEditorSaves } from './lib/machine.mjs';
 import { take } from './lib/lock.mjs';
 
 const usage = `node tools/pace.mjs day [--times 4]
@@ -508,7 +508,7 @@ async function breeze() {
 
 async function calmsave() {
   const times = flag('--times', 4), lead = flag('--lead', 40);
-  const kept = setAside();
+  clearEditorSaves();
   await startPlay(times);
   try {
     await editor.evaluate('Castaway.Instance.SkipToVillage(); return 1;');
@@ -538,7 +538,7 @@ return (ok && spells.Count > 0 ? "1" : "0") + " " + w0.ToString("0.000", inv) + 
     console.log(Number(after[1]) >= 0.95 && inside ? 'the calm is back after loading, inside the forecast\'s dead wind' : `NOT back after loading (the calm ${after[1]}, ${inside ? 'inside' : 'outside'} the forecast's dead wind)`);
   } finally {
     await stopPlay();
-    putBack(kept);
+    clearEditorSaves();
   }
 }
 
@@ -578,7 +578,7 @@ async function fog() {
 
 async function fogsave() {
   const times = flag('--times', 4), lead = flag('--lead', 40);
-  const kept = setAside();
+  clearEditorSaves();
   await startPlay(times);
   try {
     await editor.evaluate('Castaway.Instance.SkipToVillage(); return 1;');
@@ -603,7 +603,7 @@ async function fogsave() {
     console.log(Number(after[1]) >= 0.5 && inside ? 'the fog is back after loading, inside the forecast\'s fog' : `NOT back after loading (the fog ${after[1]}, ${inside ? 'inside' : 'outside'} the forecast's fog)`);
   } finally {
     await stopPlay();
-    putBack(kept);
+    clearEditorSaves();
   }
 }
 
@@ -650,7 +650,7 @@ var bz = LandAndSeaBreeze.At(1, home.DockHead, h, Pace.Settings);
 return "at the dock's head at " + h.ToString("0.00", inv) + " h, wind level " + WeatherCells.Strength(bz.breeze.magnitude).ToString("0.00", inv) + " (land breeze " + bz.land.ToString("0.00", inv) + ", sea breeze " + bz.sea.ToString("0.00", inv) + ")";`;
 
 async function save() {
-  const kept = setAside();
+  clearEditorSaves();
   await startPlay(1);
   try {
     const r = editor.text(await editor.evaluate(`var menu = UnityEngine.Object.FindFirstObjectByType<PauseMenu>();
@@ -670,7 +670,7 @@ return "made with: " + made + " | in the file: " + saved.pace;`));
     console.log(`after loading: ${editor.text(await editor.evaluate('return Pace.Settings.ToString() + (Pace.Settings.Equals(new PaceSettings { dayMinutes = 10f, startHour = 7f, weatherPace = 2f, weatherStart = 1234.5, [Storms.StormDays] = 3f, [Storms.StormMinutes] = 5f, [Storms.SignMinutes] = 8f, [Storms.QuietDays] = 0.5f, [Storms.GreatShare] = 0.4f, [Storms.StormDial] = 0.5f, [Storms.SeasKm] = 30f, [Storms.SeasWideKm] = 8f, [Storms.SeasShare] = 0.6f, [Storms.SeasGreat] = 0.5f, [Storms.HomeKm] = 4f, [Storms.HomeFadeKm] = 3f, [Storms.HomeShare] = 0.25f, [LandAndSeaBreeze.SeaBreeze] = 1.5f, [LandAndSeaBreeze.LandBreeze] = 2.5f, [LandAndSeaBreeze.BreezeKm] = 4f, [LandAndSeaBreeze.SeaBreezeFrom] = 10f, [LandAndSeaBreeze.SeaBreezeMost] = 14f, [LandAndSeaBreeze.SeaBreezeTo] = 19f, [LandAndSeaBreeze.LandBreezeFrom] = 22f, [LandAndSeaBreeze.LandBreezeMost] = 5f, [LandAndSeaBreeze.LandBreezeTo] = 10f }) ? " (the pace it was saved with)" : " (NOT the pace it was saved with)");'))}`);
   } finally {
     await stopPlay();
-    putBack(kept);
+    clearEditorSaves();
   }
 }
 
@@ -701,7 +701,6 @@ async function net() {
   for (const n of ['host.txt', 'client.txt', 'host.log', 'client.log']) rmSync(path.join(outDir, n), { force: true });
   const at = (n) => path.join(outDir, n);
   const common = ['-aboard', '-screen-width', '960', '-screen-height', '540', '-screen-fullscreen', '0'];
-  const kept = setAside();
   const games = [];
   try {
     const stormIn = flag('--storm-in', NaN), calmIn = flag('--calm-in', NaN), fogIn = flag('--fog-in', NaN), stormDays = flag('--storm-days', NaN), homeShare = flag('--home-share', NaN);
@@ -713,7 +712,6 @@ async function net() {
   } finally {
     stopGames(games);
     await wait(1000);
-    putBack(kept);
   }
   const read = (n) => (existsSync(at(n)) ? readFileSync(at(n), 'utf8') : '');
   const host = rowsOf(read('host.txt')).filter((r) => r.who === 'host'), client = rowsOf(read('client.txt')).filter((r) => r.who === 'client');

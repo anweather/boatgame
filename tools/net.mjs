@@ -2,7 +2,7 @@
 // Two copies of the build on this machine, one hosting and one joining it, for some seconds: do they agree? (node tools/build.mjs first.) With --three a second joiner joins too (three players). Modes: dock (three players: the rafts moored at the village dock), pull, warp, build, edge, save, tie, breeze, gust, washup, flax, sail, glass, jump, torch, prints, castles, shelf, rest, hands, ashore, sandhands, hurry, haul, canoe, ship, own, moored, fly; "online" meets through Relay and tries the voices.
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { here, startGame, stopGames, setAside, putBack } from './lib/machine.mjs';
+import { here, startGame, stopGames } from './lib/machine.mjs';
 import * as reports from './lib/reports.mjs';
 import { take } from './lib/lock.mjs';
 
@@ -65,7 +65,6 @@ const at = (n) => path.join(out, n);
 const common = [...(flags.aboard ? ['-aboard'] : []), '-screen-width', '1280', '-screen-height', '720', '-screen-fullscreen', '0'];
 const read = (n) => (existsSync(at(n)) ? readFileSync(at(n), 'utf8') : '');
 await take('net.mjs');
-const kept = setAside();
 const games = [];
 let code = 0;
 try {
@@ -114,6 +113,5 @@ try {
   code = 1;
 } finally {
   stopGames(games);
-  putBack(kept);
 }
 process.exit(code);

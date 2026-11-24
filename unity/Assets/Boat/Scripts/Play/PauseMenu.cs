@@ -20,8 +20,8 @@ public class PauseMenu : MonoBehaviour
     public static bool Open { get; private set; }
 
     public const string SaveName = "save.json";
-    public static string SaveFile => Path.Combine(Application.persistentDataPath, SaveName);
-    public static ISaveStore Store => new FileSaveStore(Application.persistentDataPath);
+    public static string SaveFile => Path.Combine(GameFolder.Path, SaveName);
+    public static ISaveStore Store => new FileSaveStore(GameFolder.Path);
     public static readonly ISaveFormat Format = new UnitySaveJson();
 
     enum Page { Main, Together, Keys, Code, Settings, Debug, Advanced }

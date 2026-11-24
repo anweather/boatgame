@@ -1,6 +1,6 @@
-// What differs between the PC and the Mac: where the built game is and how to start and stop it, the build's menu, the save and settings places, and the machine's own kept files of the tour.
+// What differs between the PC and the Mac: where the built game is and how to start and stop it, the build's menu, the player's own save folder (named only to refuse it: every game a tool starts is given a folder of its own, T73), and the machine's own kept files of the tour.
 import { spawn, execFileSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { homedir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -34,7 +34,7 @@ export function machine(platform = process.platform, home = homedir(), repo = ro
       folder: p.join(builds, 'Windows'),
       game: p.join(builds, 'Windows', 'Boat.exe'),
       processName: 'Boat.exe',
-      saves: p.join(home, 'AppData', 'LocalLow', company, product),
+      userSaves: p.join(home, 'AppData', 'LocalLow', company, product),
       settings: { kind: 'registry', key: `HKCU\\Software\\${company}\\${product}` },
       python: 'python',
       ...tours(''),
@@ -47,7 +47,7 @@ export function machine(platform = process.platform, home = homedir(), repo = ro
       folder: p.join(builds, 'Mac'),
       game: p.join(builds, 'Mac', 'Boat.app', 'Contents', 'MacOS', product),
       processName: product,
-      saves: p.join(home, 'Library', 'Application Support', company, product),
+      userSaves: p.join(home, 'Library', 'Application Support', company, product),
       settings: { kind: 'defaults', domain: bundleId(settings) },
       python: 'python3',
       ...tours('.mac'),
@@ -58,13 +58,44 @@ export function machine(platform = process.platform, home = homedir(), repo = ro
 
 export const here = (() => { try { return machine(); } catch (e) { return new Proxy({}, { get() { throw e; } }); } })();
 
-export function startGame(args, { game = here.game } = {}) {
-  if (!existsSync(game)) throw new Error(`no build at ${game}: node tools/build.mjs first`);
-  return spawn(game, args, { stdio: 'ignore' });
+export const toolSaves = path.join(root, 'unity', 'Builds', 'saves');
+export const editorSaves = path.join(root, 'unity', 'Builds', 'editor-saves');
+
+const inside = (dir, folder) => {
+  const rel = path.relative(path.resolve(folder), path.resolve(dir));
+  return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel));
+};
+
+export function refuseUserSaves(dir, user = here.userSaves) {
+  if (inside(dir, user)) throw new Error(`${dir} is the player's own save folder: a tool's game is given a folder of its own (T73)`);
+  return dir;
 }
 
-export function runGame(args, { timeoutSeconds, game = here.game } = {}) {
-  const child = startGame(args, { game });
+export function freshFolder(dir) {
+  refuseUserSaves(dir);
+  rmSync(dir, { recursive: true, force: true });
+  mkdirSync(dir, { recursive: true });
+  return dir;
+}
+
+export const clearEditorSaves = () => freshFolder(editorSaves);
+
+let started = 0;
+const toolName = () => path.basename(process.argv[1] ?? 'tool').replace(/\.m?js$/, '');
+
+export function withOwnSaves(args, name = `${toolName()}-${++started}`) {
+  const i = args.indexOf('-save-folder');
+  if (i >= 0) { refuseUserSaves(args[i + 1]); return args; }
+  return [...args, '-save-folder', freshFolder(path.join(toolSaves, name))];
+}
+
+export function startGame(args, { game = here.game, saves } = {}) {
+  if (!existsSync(game)) throw new Error(`no build at ${game}: node tools/build.mjs first`);
+  return spawn(game, withOwnSaves(args, saves), { stdio: 'ignore' });
+}
+
+export function runGame(args, { timeoutSeconds, game = here.game, saves } = {}) {
+  const child = startGame(args, { game, saves });
   return new Promise((resolve) => {
     const timer = timeoutSeconds ? setTimeout(() => child.kill('SIGKILL'), timeoutSeconds * 1000) : null;
     child.on('exit', (code) => { if (timer) clearTimeout(timer); resolve(code); });
@@ -79,32 +110,4 @@ export function stopGames(children = []) {
       execFileSync('powershell', ['-NoProfile', '-Command', `Get-CimInstance Win32_Process -Filter "Name='${here.processName}'" | Where-Object { $_.ExecutablePath -eq '${game}' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }`], { stdio: 'ignore' });
     } else execFileSync('pkill', ['-9', '-f', here.game], { stdio: 'ignore' });
   } catch { }
-}
-
-export function setAside(stash = path.join(root, 'unity', 'Builds', 'set-aside')) {
-  rmSync(stash, { recursive: true, force: true });
-  mkdirSync(stash, { recursive: true });
-  const kept = { stash, saves: false, settings: false };
-  if (existsSync(here.saves)) { cpSync(here.saves, path.join(stash, 'saves'), { recursive: true }); kept.saves = true; }
-  const file = path.join(stash, here.settings.kind === 'registry' ? 'settings.reg' : 'settings.plist');
-  try {
-    if (here.settings.kind === 'registry') execFileSync('reg', ['export', here.settings.key, file, '/y'], { stdio: 'ignore' });
-    else execFileSync('defaults', ['export', here.settings.domain, file], { stdio: 'ignore' });
-    kept.settings = existsSync(file);
-  } catch { }
-  kept.file = file;
-  return kept;
-}
-
-export function putBack(kept) {
-  rmSync(here.saves, { recursive: true, force: true });
-  if (kept.saves) cpSync(path.join(kept.stash, 'saves'), here.saves, { recursive: true });
-  const quiet = (cmd, args) => { try { execFileSync(cmd, args, { stdio: 'ignore' }); } catch { } };
-  if (here.settings.kind === 'registry') {
-    quiet('reg', ['delete', here.settings.key, '/f']);
-    if (kept.settings) execFileSync('reg', ['import', kept.file], { stdio: 'ignore' });
-  } else {
-    quiet('defaults', ['delete', here.settings.domain]);
-    if (kept.settings) execFileSync('defaults', ['import', here.settings.domain, kept.file], { stdio: 'ignore' });
-  }
 }

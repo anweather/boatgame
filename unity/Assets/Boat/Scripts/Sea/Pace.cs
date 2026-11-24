@@ -7,7 +7,7 @@ public static partial class Pace
 {
     public static string ReadFrom { get; private set; } = "the defaults";
 
-    public static string FilePath => Path.Combine(Application.persistentDataPath, "pace.json");
+    public static string FilePath => Path.Combine(GameFolder.Path, "pace.json");
 
     public static double WeatherNow => Settings.Weather(GameClock.World);
 

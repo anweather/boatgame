@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Timber and resin from the forest island, checked in play by one player (B152): Play mode in the open Editor. The raft laid off the forest island's landing; the player walks empty-handed by a timber log, then takes its lower end and drags it down the logs' slope to the cove's water (how fast, against walking), lets it go there (it floats), boards the raft and ties it astern looking at it; the raft sails 500 m on its autopilot with the log in tow (the line's length and pull, the log astern), is jumped off the village's beach (the log comes along astern), and the player swims to it, casts it off by taking it and drags it ashore to the village ("landed"). Then resin: a resin tree's lumps gathered by hand until it has none. Saved and loaded: the log and the lumps where they were.
 import * as editor from './lib/editor.mjs';
-import { setAside, putBack } from './lib/machine.mjs';
+import { clearEditorSaves } from './lib/machine.mjs';
 
 const usage = `node tools/haul.mjs [--verbose]
     a line a check, then "haul: as meant" or "haul: NOT as meant"`;
@@ -174,7 +174,7 @@ try {
   }
   check(lumps[0] === 'Resin left 2' && lumps[1] === 'Resin left 1' && lumps[2] === 'Resin left 0' && lumps[3] === 'nothing left 0', `an empty hand at a resin tree's scored bark gathers a lump, ${3} a tree: ${lumps.join('; ')}`);
 
-  kept = setAside();
+  kept = clearEditorSaves();
   const listed = 'var all = new System.Collections.Generic.List<string>(); foreach (var x in things.All) if (x != null && (x.IsTimber || x.IsResin)) all.Add(string.Format(inv, "{0} {1} {2:0} {3:0} {4:0}", x.Kind, x.State, x.transform.position.x, x.transform.position.y, x.transform.position.z)); all.Sort(); return string.Join("; ", all);';
   await wait(4000);
   const near = (a, b) => { const A = a.split('; '), B = b.split('; '); return A.length === B.length && A.every((l, i) => { const p = l.split(' '), q = B[i].split(' '); return p[0] === q[0] && p[1] === q[1] && [2, 3, 4].every((k) => Math.abs(Number(p[k]) - Number(q[k])) <= 1.5); }); };
@@ -193,7 +193,7 @@ try {
   console.error(e?.message ?? String(e));
   ok = false;
 } finally {
-  if (kept) putBack(kept);
+  if (kept) clearEditorSaves();
   await editor.evaluate('GameClock.SetMultiplier(1f); return 1;').catch(() => { });
   await editor.stopPlay().catch(() => { });
   await editor.autoTick(false).catch(() => { });

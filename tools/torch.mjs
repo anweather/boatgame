@@ -3,7 +3,7 @@
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import * as editor from './lib/editor.mjs';
-import { setAside, putBack } from './lib/machine.mjs';
+import { clearEditorSaves } from './lib/machine.mjs';
 
 const usage = `node tools/torch.mjs [--pictures <folder>] [--rain-out 12] [--verbose]
     each check, then "torch: as meant" or "torch: NOT as meant"`;
@@ -167,7 +167,7 @@ try {
   await picture('torch-in-the-sand');
 
   const list = 'var sb = new System.Text.StringBuilder(); var all = new System.Collections.Generic.List<string>(); foreach (var t in Torch.All) all.Add(string.Format(inv, "{0} {1} {2} {3:0} {4:0} {5:0}", t.Thing.State, t.Thing.Slot, t.Burning ? "burning" : "out", t.transform.position.x, t.transform.position.y, t.transform.position.z)); all.Sort(); return string.Join("; ", all);';
-  const kept = setAside();
+  clearEditorSaves();
   try {
     const before = await ev(list);
     await ev('UnityEngine.Object.FindFirstObjectByType<PauseMenu>().SaveNow(); return 1;');
@@ -180,7 +180,7 @@ try {
     const still = (txt) => txt.split('; ').filter((l) => !l.startsWith('Free')).join('; ');
     check(still(before) === still(loaded) && before.split('; ').length === loaded.split('; ').length, `saved and loaded, the torches stood and aboard as they were:\n       before ${before}\n       after  ${loaded}`);
   } finally {
-    putBack(kept);
+    clearEditorSaves();
   }
 
   const errs = (await editor.errors()).filter((m) => !/Starter Assets|RobotKit|UnityEditor\.Search|Failed to handle \/api\//.test(m));
