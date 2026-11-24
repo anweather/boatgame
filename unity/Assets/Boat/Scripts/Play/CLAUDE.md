@@ -90,6 +90,13 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   and `node tools/rest.mjs [--pictures <folder>]` (in play: the raft's roll and middle of weight kneeling,
   sitting and lying; its edge at sea; the tiller sitting; the ground; the water; the dock's end; one's own view
   looking down in each); `net.mjs <folder> 90 local rest` with two players.
+- **Knocked down** (B296, D24; `KnockedDown`, pure C# in the core, nothing in play calls it yet): a blow that
+  changes a sailor's speed by `KnocksAt` (4 m/s) or more puts them down (`Blow`, true when the hands must let go):
+  lying (`Pose`, Rest's lying pose), the hands holding and taking nothing, no walking and no jump, the eyes still
+  free (`Gate` on the frame's `SailorIntent`). A crewmate's hand held on them `HelpTakes` (2 s) helps them up, the
+  help starting again if the hand lets go; alone they come to after `ComesToAfter` (30 s); down in the water they
+  wash up (`KnockEnd.WashedUp`, for the washed-up start). No number on the screen: the fall is the sign.
+  `KnockedDownTests`.
 - **Shoving a boat (B187):** on foot, wading or ashore with nothing carried, walking into a boat's hull leans on it and
   shoves it the way you walk (`Sailor.ShoveBoat`, `Shoving`; `../Boats/CLAUDE.md`, "Aground and off again").
 - **In the water:** wading, swimming and diving (a breath lasts 30 s),

@@ -12009,3 +12009,25 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
 - Bailing the ship at 0.12 cubic metres a stroke is a pump, not a bucket: the user's to say.
 - B307 is set blocked on those four, the user's.
 
+
+## B296 Knocked down, helped up, the core half (2026-11-24, the PC's second clone, no Unity; doing: the Unity half waits)
+- Did: `KnockedDown` (`Scripts/Play/`, in the core): a blow that changes a sailor's speed by 4 m/s or more puts them
+  down (`Blow` says the hands must let go); down they lie (Rest's lying pose), the frame's intent is gated so the
+  hands hold and take nothing and they neither walk nor jump (the eyes still look); a crewmate's hand held on them
+  for 2 s helps them up (taken away, the help starts again); alone they come to at 30 s; down in the water they wash
+  up. No health and no number: the fall and the getting up are the sign.
+- Proved (`dotnet test core --filter KnockedDownTests`):
+  - Knocked down, the hands hold nothing until up: every frame down, both hands, the up button and a grip asked for
+    come out empty; up again, they are the player's (`AHardBlowKnocksDownAndTheHandsHoldNothingUntilUp`).
+  - Helped up 2.0 s after a crewmate's hand is on them; a hand let go at 1.5 s and back at 10 s: up at 12.0 s;
+    alone, up at 30.02 s (a 60th of a second's step) (`HelpedUpInAbout2SAloneUpInAbout30`). Down in the water:
+    washed up (`DownInTheWaterTheyWashUp`).
+  - `dotnet test core`: 654 of 654 passed (12 min 32 s).
+- Waits for the Unity half: no text on the screen with the fall and the getting up seen, and the clip: `Sailor`
+  holding a `KnockedDown`, the body laid down and stood up as the rest key's lying does, its hands let go (the
+  carried thing dropped), the crewmate's hand on the body as a grip, the knock shared (`NetSailor`), and the washed-up
+  start called on `WashedUp`. What deals the blow (a ram's jolt, a fall, a creature) is each one's own: none calls
+  `Blow` yet. The 4 m/s mark is mine, to be judged once something hits.
+- Layers: lint; the core tests.
+- Found on the way: nothing.
+- For the user: none.
