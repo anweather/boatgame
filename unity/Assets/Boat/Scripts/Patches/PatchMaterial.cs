@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// What a patch is made of (D38, X11): the heat it catches at (a damp patch must first be held at it for dampHolds seconds, smoking, while the heat drives the damp off; a soaked one never catches), how long it burns, the heat it gives each neighbour a second while it burns, and how long sun and a fresh wind take to dry it a step (damp to dry, soaked to damp). Worked into whole numbers a step (Patches.StepSeconds) once, so the step is the same sums on every machine. Its numbers follow the 5e game's materials (docs/design/studies/5e-effects-engine.md) and the deck prototype (issue #79): plank burns about 30 s, thatch and canvas fast, a mast's timber long, tar hot.
+// What a patch is made of (D38, X11): the heat it catches at (a damp patch must first be held at it for dampHolds seconds, smoking, while the heat drives the damp off; a soaked one never catches), how long it burns, the heat it gives each neighbour a second while it burns, and how long sun and a fresh wind take to dry it a step (damp to dry, soaked to damp). Worked into whole numbers a step (Patches.StepSeconds) once, so the step is the same sums on every machine. Its numbers follow the 5e game's materials (docs/design/studies/5e-effects-engine.md) and the deck prototype (issue #79): plank burns about 30 s, thatch and canvas fast, a mast's timber long, tar hot; a hut's woven wall (X12) between plank and thatch.
 public sealed class PatchMaterial
 {
     public const int HeatScale = 16, WeightOne = 16;
@@ -31,8 +31,9 @@ public sealed class PatchMaterial
     public static readonly PatchMaterial Canvas = new("canvas", 50f, 8f, 40f, 5f, 120f, 300f);
     public static readonly PatchMaterial Thatch = new("thatch", 40f, 15f, 60f, 6f, 300f, 900f);
     public static readonly PatchMaterial TarredPlank = new("tarred plank", 75f, 45f, 24f, 10f, 600f, 1200f);
+    public static readonly PatchMaterial Wattle = new("woven wall", 60f, 20f, 30f, 8f, 400f, 900f);
 
-    public static readonly PatchMaterial[] All = { Plank, MastTimber, Canvas, Thatch, TarredPlank };
+    public static readonly PatchMaterial[] All = { Plank, MastTimber, Canvas, Thatch, TarredPlank, Wattle };
 
     public int CatchAt(Wetness wet) => wet == Wetness.Soaked ? int.MaxValue : catchAt;
 

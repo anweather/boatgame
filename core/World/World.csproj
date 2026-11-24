@@ -101,6 +101,8 @@
     <Compile Include="$(Game)Land/ThatchShape.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/TubShape.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/HutPlan.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/BuildingPatches.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Boats/BoatPatches.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/LooseGrips.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/Strewn.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/Haul.cs" Link="Game/%(Filename)%(Extension)" />

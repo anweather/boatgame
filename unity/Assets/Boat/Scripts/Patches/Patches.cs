@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A thing's patches (D38, X11): small squares of one material each, laid in skins (a deck, a side of the hull, a mast, a sail, a roof), each patch with its neighbours in its skin and links to the patches of other skins it touches. Each step (StepSeconds) wets and dries a step at a time, passes heat from every burning patch to its neighbours at its material's rate (twice as much upward, half as much downward), cools every patch a little, lights a patch whose heat reaches its catch (a damp patch is held there smoking while the heat drives the damp off, a soaked one never catches), burns it for its time and leaves it burnt through. No roll anywhere: whole-number sums in a fixed order, so the same start gives the same fire on any machine and any thread (Hash). Knows nothing of boats or huts. Plain C#, built in the core.
+// A thing's patches (D38, X11): small squares of one material each, laid in skins (a deck, a side of the hull, a mast, a sail, a roof), each patch with its neighbours in its skin and links to the patches of other skins it touches. Each step (StepSeconds) wets and dries a step at a time, passes heat from every burning patch to its neighbours at its material's rate (twice as much upward, half as much downward), cools every patch a little, lights a patch whose heat reaches its catch (a damp patch is held there smoking while the heat drives the damp off, a soaked one never catches), burns it for its time and leaves it burnt through. No roll anywhere: whole-number sums in a fixed order, so the same start gives the same fire on any machine and any thread (Hash). Knows nothing of boats or huts: BoatPatches and BuildingPatches cut them, in the shapes PatchShapes gives; ShapeHash is a cut's own hash. Plain C#, built in the core.
 public sealed class Patches
 {
     public const float StepSeconds = 0.25f;
@@ -58,7 +58,7 @@ public sealed class Patches
     public double Seconds => Steps * (double)StepSeconds;
     public int BurningCount { get; private set; }
 
-    public Skin AddSkin(string name, PatchMaterial material, int cols, int rows, float size, Place place, bool wraps = false)
+    public Skin AddSkin(string name, PatchMaterial material, int cols, int rows, float size, Place place, bool wraps = false, float linkReach = 0f)
     {
         var s = new Skin(name, skins.Count, Count, material, cols, rows, wraps);
         skins.Add(s);
@@ -81,6 +81,11 @@ public sealed class Patches
                 rowOf.Add(r);
                 s.Count++;
             }
+        if (linkReach > 0f)
+        {
+            LinkWithin(s.first, s.End, s.first, s.End, linkReach);
+            return s;
+        }
         for (int r = 0; r < rows; r++)
             for (int c = 0; c < cols; c++)
             {
@@ -310,6 +315,43 @@ public sealed class Patches
         int from = skin?.first ?? 0, to = skin?.End ?? Count, c = 0;
         for (int i = from; i < to; i++) if (which(i)) c++;
         return c;
+    }
+
+    public ulong ShapeHash()
+    {
+        ulong h = 14695981039346656037UL;
+        void Mix(int v)
+        {
+            for (int b = 0; b < 4; b++)
+            {
+                h ^= (byte)(v >> (8 * b));
+                h *= 1099511628211UL;
+            }
+        }
+        foreach (var s in skins)
+        {
+            foreach (char ch in s.name) Mix(ch);
+            Mix(s.first);
+            Mix(s.Count);
+            Mix(s.cols);
+            Mix(s.rows);
+            Mix(materials.IndexOf(s.material));
+        }
+        for (int i = 0; i < Count; i++)
+        {
+            var p = placeOf[i];
+            Mix(Mathf.RoundToInt(p.x * 1000f));
+            Mix(Mathf.RoundToInt(p.y * 1000f));
+            Mix(Mathf.RoundToInt(p.z * 1000f));
+            Mix(colOf[i]);
+            Mix(rowOf[i]);
+            for (int k = linkStart[i]; k < linkStart[i + 1]; k++)
+            {
+                Mix(linkTo[k]);
+                Mix(linkWeight[k]);
+            }
+        }
+        return h;
     }
 
     public ulong Hash()
