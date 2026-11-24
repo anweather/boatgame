@@ -11600,3 +11600,16 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
   plain and plain-three, and its frame rate, with this clone's builds and core runs and another agent's runs beside
   it; its plain two-player run read "players 14.68 m (player 0 at 6.7 s)", the very failure that blocked R03 the night
   before, on the tip without R03: the start's flake under load, not R03.
+
+## The world-design session's island maker merged (b1b477ba) (2026-11-23, the PC's first clone)
+- `origin/claude/boat-game-gameplay-loop-kdgtlr` merged on the tip of 17:20 (38e225de) as its own step; its one
+  conflict the backlog's rows (both sides kept: 472 tasks, `backlog.mjs check` no problems).
+- Checked: lint no errors; compiled in Unity without error and the scene rebuilt the same; `dotnet test core` 638
+  of 639 (`ForestTreeTests.CheapOnTheWorkerThread` under another agent's runs, the timing test named all day); the
+  quick scripted run c42270d57a05 to the bit; the golden views 20 of 24 against B302's take of the hour before
+  (raft-deck-sail, the rocking raft; storm-edge, wreck-island and whitecaps in their foam: the views that moved
+  between every loaded take this afternoon); the horizon set's pictures 122 of 134 within the golden limits against
+  B301's take (moved: the storm views' foam at 10:00 to 17:54, the two shallow under-water views, the rocking sail and
+  mast at sunset, as between takes before); every island view (over the home and forest islands, the fair horizons)
+  within them. Nothing installs the made islands yet, and nothing moved that the merge could move.
+- I07 (the made islands behind a switch): not started tonight.
