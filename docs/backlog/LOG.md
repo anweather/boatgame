@@ -11903,3 +11903,5 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
 - T73 is set done on what was shown: nothing of ours copies, moves or deletes the user's save folder, a guard fails a tool that names it, and `save.json` and all outside `Unity/` were the same before and after a two-player run. The proof by making the folder read-only is dropped: a builder was refused it, and the curator does not do for a builder what it was refused. Unity's own analytics still write under `Unity/` on every start: T74, the user's to say; the nightly's slow set with the folder watched goes with it.
 - The frame-rate lines and the kept scripted-run file were not written this batch.
 
+## The user on Unity's analytics (2026-11-24)
+- "Turn it off": T74 is a builder's task.
