@@ -12253,3 +12253,6 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
 
 ## The user on the slowest frame (2026-11-24)
 - "Why is 50ms the frame time bar? We need to be targeting 60fps, so 16.6 ms per frame." The slowest frame's limit is 16.6 ms from here on (T75). I13, I14 and I16 were judged against 50 ms and stand as built; none of them meets the new bar at the city (48 ms) or the gorge island (35 ms).
+
+## The user on the repository's order (2026-11-24)
+- "The docs folder, everything is sort of super messy... the tools folder is just a folder of like 1000 different JS files... let's organize this." T76 (the tools by purpose), T72 (the backlog to the issues; finished tasks "Issues only, delete from the repo"), T77 (the docs sorted, after T72). They run after the release, with no other builder running: a tool moved under a running builder breaks it.

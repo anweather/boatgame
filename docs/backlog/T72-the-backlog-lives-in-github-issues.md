@@ -29,3 +29,12 @@ mirror `tasks.json` (`tools/issues.mjs`). This task makes the issues the one bac
 ## Not in this task
 
 - Moving decisions (ADRs) or the glossary out of the repository.
+
+## The user on finished tasks (2026-11-24)
+
+Asked what becomes of the 341 finished tasks' write-ups, the 925 pictures (139 MB) and the 12,000-line log: "Issues only, delete from the repo". So the cutover also:
+
+- puts every finished task's write-up in its closed issue (made if it has none), and its LOG entry as a comment on it, with the commit that last held its pictures named there;
+- puts every open task's write-up and LOG entries in its issue; rulings that belong to no task go, each as a line with its date, in one short file in the docs;
+- then deletes `docs/backlog/`'s write-ups, pictures, `LOG.md`, `tasks.json` and `BACKLOG.md` from the tree (history keeps them), and `tools/backlog.mjs` reads and writes the issues; pictures for the user from then on are made under an ignored folder and sent, not committed;
+- is proved by counts: tasks before against issues after by status, and ten issues read against their write-ups by hand.
