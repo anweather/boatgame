@@ -51,4 +51,6 @@ answer the question first.
 - `docs/HANDOFF.md`: where the work stands, and what is built.
 - `docs/GLOSSARY.md` (and `docs/backlog/L01-agreed-words.md`): the words.
 - `docs/DECISIONS.md` and `docs/adr/`: why things are as they are.
+- `docs/backlog/tree.json` and GitHub's issues: the open tasks by theme, epic and feature, and the ideas
+  waiting to be groomed (`node tools/issues.mjs`; `docs/backlog/README.md` says how).
 - `docs/MODULES.md`: the modular approach on one page (D22), and where it stands.
