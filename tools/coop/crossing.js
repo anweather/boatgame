@@ -37,7 +37,7 @@ export function unit(...keys) {
   return (h >>> 0) / 4294967296;
 }
 
-export function plan(boat, weather, minutes, seed) {
+export function plan(boat, weather, minutes, seed, opts = {}) {
   const b = Boats[boat], w = Weathers[weather];
   const T = Math.round(minutes * 60);
   const events = [];
@@ -51,13 +51,18 @@ export function plan(boat, weather, minutes, seed) {
   if (T > 300) events.push({ t: T - 240, kind: 'shoal', at: b.stations.includes('lead line') ? 'lead line' : lookOf(boat), also: helmOf(boat), window: 20, work: 180, why: 'shoal water at the landing: sound the depth and steer through together' });
   if (w.storm) events.push({ t: Math.floor(T * 0.4), kind: 'reef', at: sheetsOf(boat)[0], also: sheetsOf(boat)[1] ?? bailOf(boat), window: 45, work: 60, why: 'the storm comes over: shorten sail together' });
   events.sort((a, c) => a.t - c.t);
-  return { boat, weather, T, events, needsHelm: !(b.peg && w.wind <= 2), helm: helmOf(boat) };
+  return { boat, weather, T, events, needsHelm: !(b.peg && opts.wheelHolds !== false && w.wind <= 2), helm: helmOf(boat) };
 }
 
-export function run(boat, weather, players, minutes = 40, seed = 1) {
-  const p = plan(boat, weather, minutes, seed);
+export const HandCan = ['pump', 'bail', 'oars', 'paddle'];
+
+export function run(boat, weather, players, minutes = 40, seed = 1, opts = {}) {
+  const p = plan(boat, weather, minutes, seed, opts);
   const b = Boats[boat];
-  const crew = Array.from({ length: players }, (_, i) => ({ id: i, at: i === 0 ? p.helm : lookOf(boat), busyUntil: 0, task: null, busy: 0, engaged: 0, idle: 0, moves: 0, log: [] }));
+  const hands = opts.hands ?? 0;
+  const crew = Array.from({ length: players + hands }, (_, i) => ({ id: i, hand: i >= players, at: i >= players ? bailOf(boat) : i === 0 ? p.helm : lookOf(boat), busyUntil: 0, task: null, busy: 0, engaged: 0, idle: 0, moves: 0, log: [] }));
+  const aboard = players + hands;
+  const pairs = e => (opts.crewed && boat === 'ship' && ['trim', 'gust', 'reef'].includes(e.kind) ? 2 : 1);
   const open = [];
   const done = [], missed = [];
   let together = 0, slow = 0, bilge = 0, helmUnmanned = 0, lookoutSecs = 0;
@@ -66,20 +71,22 @@ export function run(boat, weather, players, minutes = 40, seed = 1) {
     while (queue.length && queue[0].t <= t) open.push({ ...queue.shift(), people: [], left: 0 });
     for (const e of open) if (e.started === undefined && t > e.t + e.window) { e.missed = true; missed.push(e); for (const c of e.people) c.task = null; }
     for (let i = open.length - 1; i >= 0; i--) if (open[i].missed) open.splice(i, 1);
-    const needs = (e) => Math.min(players, (e.also ? 2 : 1) * (e.rowers ?? 1));
+    const needs = (e) => Math.min(aboard, (e.also ? 2 : 1) * (e.rowers ?? 1) * pairs(e));
     const want = [...open].filter(e => e.started === undefined && e.people.length < needs(e)).sort((a, c) => (a.t + a.window) - (c.t + c.window));
     for (const e of want) {
       const free = crew.filter(c => c.busyUntil <= t && !c.task).sort((x, y) => (x.at === e.at ? -1 : 0) - (y.at === e.at ? -1 : 0));
       const helmsman = p.needsHelm ? crew.find(c => c.at === p.helm && !c.task) : null;
       for (const c of free) {
         if (e.people.length >= needs(e)) break;
+        const station0 = e.people.length === 1 && e.also ? e.also : e.at;
+        if (c.hand && !HandCan.includes(station0)) continue;
         if (c === helmsman && players > 1 && e.at !== p.helm) continue;
         const station = e.people.length === 1 && e.also ? e.also : e.at;
         if (c.at !== station) { c.busyUntil = t + b.walk; c.moves++; c.at = station; }
         c.task = e;
         e.people.push(c);
       }
-      if (e.people.length >= needs(e)) { e.started = t; e.left = e.work * ((e.also ? 2 : 1) * (e.rowers ?? 1)) / e.people.length; if (e.people.length > 1) together++; }
+      if (e.people.length >= needs(e)) { e.started = t; e.left = e.work * ((e.also ? 2 : 1) * (e.rowers ?? 1) * pairs(e)) / e.people.length; if (e.people.length > 1) together++; }
     }
     for (const e of open.filter(x => x.started !== undefined)) {
       if (e.people.every(c => c.busyUntil <= t)) e.left--;
@@ -105,7 +112,7 @@ export function run(boat, weather, players, minutes = 40, seed = 1) {
       else c.idle++;
     }
     for (const c of crew) {
-      if (c.task || c.busyUntil > t) continue;
+      if (c.task || c.busyUntil > t || c.hand) continue;
       if (p.needsHelm && !crew.some(x => x.at === p.helm && !x.task)) { c.busyUntil = t + b.walk; c.at = p.helm; c.moves++; continue; }
       if (!crew.some(x => x.at === lookOf(boat) && !x.task) && c.at !== p.helm) { c.busyUntil = t + b.walk; c.at = lookOf(boat); c.moves++; }
     }
@@ -122,8 +129,19 @@ export function run(boat, weather, players, minutes = 40, seed = 1) {
     helmUnmanned: Math.round(helmUnmanned / T * 100),
     lookout: Math.round(lookoutSecs / T * 100),
     needsHelm: p.needsHelm,
-    crew: crew.map(c => ({ engaged: Math.round(c.engaged / T * 100), busy: Math.round(c.busy / T * 100), idle: Math.round(c.idle / T * 100), moves: c.moves })),
+    hands, crew: crew.filter(c => !c.hand).map(c => ({ engaged: Math.round(c.engaged / T * 100), busy: Math.round(c.busy / T * 100), idle: Math.round(c.idle / T * 100), moves: c.moves })),
     byKind,
     timeline: p.events.map(e => ({ t: e.t, kind: e.kind, at: e.at, also: e.also ?? null, why: e.why, done: done.includes(e) || done.some(d => d.t === e.t && d.kind === e.kind), missed: missed.some(m => m.t === e.t && m.kind === e.kind) })),
   };
+}
+
+export const Rowing = { first: 0.6, more: 0.35, most: 4, coast: 0.25 };
+
+export function rowed(rowers, metres) {
+  const speed = rowers > 0 ? Rowing.first + Rowing.more * (Math.min(rowers, Rowing.most) - 1) : Rowing.coast;
+  return { speed: +speed.toFixed(2), minutes: +(metres / speed / 60).toFixed(1) };
+}
+
+export function seenFrom(eye, height, radius = 2000000) {
+  return +((Math.sqrt(2 * radius * eye) + Math.sqrt(2 * radius * height)) / 1000).toFixed(1);
 }
