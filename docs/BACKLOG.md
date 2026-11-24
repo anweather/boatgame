@@ -44,6 +44,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | T62 | The far field's standing checks: views at every radius, the frame rate from three rounds, and a count of screen reads on far pixels that may only fall (found by the review) | S | done | builder (pc) |  |  | `docs/backlog/T62-the-far-fields-standing-checks.md` |
 | T66 | The blank-block rule does not fail a smooth night sky (found by F24) | S | done | builder (pc2) |  |  | `docs/backlog/T66-the-block-rule-and-a-smooth-night-sky.md` |
 | T69 | The slow set after a batch gives up the graphics lock between every step and shuts its Editor (a builder waited 38 minutes; found by the PC) | S | done | builder (pc) |  |  | `docs/backlog/T69-the-slow-set-gives-up-the-lock-and-its-editor.md` |
+| T72 | The backlog lives in GitHub's issues and its file leaves the source: the issue is the task, its spec, status and needs (the user) | M | later | curator |  |  | `docs/backlog/T72-the-backlog-lives-in-github-issues.md` |
 | T70 | The scripted run's build-stamp test passes every time on Windows (fails 2 in 5; found by the PC) | S | ready | builder (mac) |  |  | `docs/backlog/T70-the-build-stamps-test-on-windows.md` |
 | T71 | The blank-block rule does not fail a night storm's smooth glow (found by the PC) | S | done | builder (pc) |  |  | `docs/backlog/T71-the-block-rule-and-a-night-storms-glow.md` |
 | T65 | A view taken alone is the same picture as in the whole set: foam, smoke and reflections begin from the view's own state (split from T62) | M | ready | builder (pc) |  |  | `docs/backlog/T65-a-view-alone-is-the-view-in-the-set.md` |
@@ -486,7 +487,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 
 ## Ideas with no task yet
 
-Food and water on a crossing · tiring in the water · tides over a reef · seasons · fog · the rogue wave · the song's verses and the special island · the myth islands · villagers with jobs · research · better boats · the longship and a crew to row it · charts as items · whales, weed lines · bushes, rocks, paths and fresh water on islands · real caves · ropes that are ropes.
+Ideas are GitHub issues labelled idea: node tools/issues.mjs ideas.
 
 ## Before this list
 
