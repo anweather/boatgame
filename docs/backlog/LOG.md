@@ -12045,3 +12045,28 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
   The new files are the world module's (`tools/modules.txt`: `Scripts/Sea/Chance*`), with the clock and the seed,
   as every module's chance moments use them.
 - For the user: none.
+
+## B291 A chafed line parts, the core half (2026-11-24, the PC's second clone, no Unity; on B289; doing: the Unity half waits)
+- Did: `LineChafe` (`Scripts/Boats/`, in the core): a sheet loaded over 0.3 of its strength chafes, the harder the
+  faster, and shows frayed after 600 s at full load (the sign); frayed and loaded over half its strength it begins a
+  chance moment (B289's book, so the budget and the one-at-a-time hold) and is drawn 1 in 4 a minute at three
+  quarters of its strength; eased under half the moment passes and it never parts. Parted, the sail lets fly
+  (`Sail.SheetParted`, spilled as a sail with nobody aboard is, in `BoatStep`); a knot makes it whole, 0.25 m shorter
+  and unfrayed; `Renew` is a new line. Its strength is the push on the sail that would break the mast.
+- Proved (`dotnet test core --filter LineChafeTests`):
+  - Never parts unfrayed: 200 lines held at 0.8 for 700 s, none frayed, none waiting, none parted; then frayed at
+    full load and eased to 0.45 for an hour: none parted, each one's moment passed (`ALineNeverPartsUnfrayedNorFrayedAndEased`).
+  - The parting rate: 3,000 lines frayed and held at three quarters, 763 parted in their first minute of draws
+    (0.254, against 1 in 4) (`FrayedAndHeldHardItPartsNear1In4AMinute`).
+  - Knotted, the sail sets again: the raft's sail in a 9 m/s beam wind pushes 438 N, parted 0 N, knotted 396 N
+    (`PartedTheSailLetsFlyAndKnottedItSetsAgain`; the line parted by the draws, not set by hand).
+  - `dotnet test core`: 658 of 658 passed (12 min 43 s; B289 and B291 together).
+- Waits for the Unity half: a picture of a frayed line (its strands, then one sprung loose); the sail flogging when
+  parted; the hand on both ends knotting it (D7: two hands holding the two ends); a new line at the village; the
+  line's chafe saved and shared. Nothing in play makes a `LineChafe` yet.
+- Layers: lint; the core tests.
+- Found on the way: with the line's strength at the push that breaks the mast, the raft's sheet at 9 m/s carries 14%
+  of it; half its strength needs about 17 m/s, a gale, so in play a line would part only in weather that nearly
+  takes the mast. If a chafed line should be a fresh breeze's danger, its strength wants to be lower (the curator's,
+  or the user's: how hard is "loaded hard").
+- For the user: should a chafed line be a danger of a fresh breeze, or only of a gale?

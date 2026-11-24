@@ -71,6 +71,7 @@
     <Compile Include="$(Game)Boats/IBody.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/BoatDesign.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/Sail.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Boats/LineChafe.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/Oars.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/Fin.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/Motor.cs" Link="Game/%(Filename)%(Extension)" />

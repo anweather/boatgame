@@ -338,6 +338,13 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   (`Sailor.ShoveBoat`: `Sailor.ShovePush`, 700 N, the way they walk, while within 0.3 m; `Boat.Shove`, taken each
   physics step), a joiner's shove sent to the host (`NetSailor`'s `shoving`). `node tools/aground.mjs` runs the raft
   in at the home beach, the wreck beach and the home reef (or lays it high, `--high`), rows astern, then shoves.
+- **A chafed line parts (B291, D23; its core half, nothing in play calls it yet):** `LineChafe` (plain, in the core) is
+  a sheet that wears where it rubs: loaded over `ChafesFrom` (0.3) of its strength it chafes, the harder the faster,
+  frayed (the sign) after `FraysAfter` (600 s) at full load; frayed and loaded over half its strength it waits as a
+  chance moment (`ChanceBook`, `ChanceRule.ChafedLine`: 1 in 4 a minute at three quarters), eased under half it
+  never parts. Parted, its sail lets fly (`Sail.SheetParted`, spilled as an unmanned sail is: no push); `Knot` makes
+  it whole a little shorter (`KnotTakes`, 0.25 m) and unfrayed, `Renew` is a new line at the village. Its strength
+  (`StrengthOf`) is the push on the sail that would break the mast. `LineChafeTests`.
 - **Netcode** holds a body kinematic until spawned: anything measured from a
   boat's body at startup must allow for it (`Boat.SetUpBody`).
 

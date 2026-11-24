@@ -137,7 +137,7 @@ public sealed class BoatStep
         float pushed = 0f;
         foreach (var s in Sails)
         {
-            s.Spilled = !manned;
+            s.Spilled = !manned || s.SheetParted;
             s.Apply(body, wind, dt);
             pushed = Mathf.Max(pushed, s.Force.magnitude);
         }
