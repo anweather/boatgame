@@ -11635,3 +11635,6 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
 - Not accepted as a method: the wind on the hull counted only as far as the sails are down. A hull has its windage whatever the sails do; if it is kept it is counted always and the sails are tuned to the plan again.
 - Unmet and said so: the ship's roll period 5.1 s against the study's 6; the ship beam-on in a great storm lives three minutes (rolled 64 degrees, 12% water); the canoe slides less than the ship across the wind. The foam breaks a fresh sea more often than a strong one: B308.
 
+## The user on the boat in water and weather (2026-11-23)
+- The wind on the hull: yes, always. One rower still makes way into a fresh wind. A ship left beam-on in a great storm is lost over ten minutes or so. Her roll period stays 5.1 s. All four are B307, in the core on top of the stack; B309 merges the lot in Unity after it.
+

@@ -406,7 +406,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B286 | Breaking crests come aboard: where the foam is, the sea pours in and knocks a small boat down (the user's order: third) | M | ready | builder | B285 |  | `docs/backlog/B286-breaking-crests-come-aboard.md` |
 | B287 | A sea anchor for deep water: a cone on the anchor's line holds the bow into a storm (the user's order: fourth) | M | ready | builder | B286 |  | `docs/backlog/B287-a-sea-anchor.md` |
 | B288 | Which boat lives in which sea: one table of every boat in every sea, held by a test (the user's order: last) | S | ready | builder | B287 |  | `docs/backlog/B288-which-boat-lives-in-which-sea.md` |
-| B307 | The wind on a boat's hull: keep the ship's 120 square metres (one player can then no longer row her into a fresh wind), count it under sail too, her roll period, and whether a badly handled ship is lost in a great storm (the core builder's questions; the user's) | S | decide | user |  |  |  |
+| B307 | The wind pushes on a boat's hull always, sails tuned to the plan again; one rower still makes way into a fresh wind; a ship left beam-on in a great storm is lost in about ten minutes (the user) | M | ready | builder (pc) | B288 |  | `docs/backlog/B307-the-wind-on-the-hull-always.md` |
 | B309 | The boat in water and weather merged and proved in Unity: the six core branches, crests breaking aboard in play, the sea anchor in the hand | M | later | builder (pc) | B307 |  | `docs/backlog/B309-the-boat-in-water-stack-in-unity.md` |
 | B308 | The foam breaks a fresh sea more often than a strong one (1.7% against 1.4%): the foam's table by wind made to rise with the sea (found by B286) | S | later | builder (pc) |  |  |  |
 
