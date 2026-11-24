@@ -174,6 +174,9 @@ that faults were closed without having been seen. From now:
 - **Labels:** `type:` theme, epic, feature, task · `theme:` · `status:` as the row's · `size:` · `machine:` the lane ·
   `asked-by-the-user` · `waits-on-the-user` (a decision or a judgment that is the user's) · the milestones M1 to M4 are
   GitHub's milestones.
+- **The board** is the GitHub Project "Boat Game" (https://github.com/users/anweather/projects/4): every task and idea a card,
+  in columns by status (Ideas, Later, Waiting on the user, Blocked, Ready, In progress, Done), with its theme and epic as
+  fields. `node tools/issues.mjs board` after a sync puts new cards on it and moves the ones whose status changed.
 - **Ideas come in as issues** labelled `idea` and `needs-grooming`: from GitHub (the Idea form, or any new issue given the
   `idea` label) or `node tools/issues.mjs idea "<a line>"`. `node tools/issues.mjs ideas` lists what waits. Grooming is
   the curator's: an idea becomes one or more rows in `tasks.json` with a place in the tree (then
