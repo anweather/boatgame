@@ -11832,3 +11832,19 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
   their limits against batch D's take (`--golden unity/Builds/batchD/golden`; `docs/golden/` holds no approved
   pictures in this clone); the `body` and `hands` guards pass (hands 0.044 m).
 - Build and two players: run after the merge, as T73's own proof (the brief: no two-player run before T73 is in).
+
+## T73, after the merge: the player's folder in a two-player run (2026-11-23, the PC's first clone)
+- `net.mjs unity/Builds/T73/net 30` on the merged tip: passes (the raft at most 0.48 m apart, each sees 2 players, the
+  rudder 35 degrees on both); the two games ran in `unity/Builds/saves/net-1` and `net-2`.
+- The player's folder listed before and after (`unity/Builds/T73/user-before.txt`, `user-after-net.txt`, names, sizes
+  and times): `save.json` and everything outside `Unity/` the same; **`Unity/<project id>/Analytics`, `Insights` and
+  `ShaderVariantAnalytics` changed** (files written and cleared): the Unity engine's own analytics cache, which every
+  start of any build writes under the persistent data folder (`UnityConnectSettings.asset`'s first `m_Enabled: 1`),
+  not our code. So "the listing the same" holds for the game's files and not for the engine's.
+- Not done: making the folder read-only for the run (an `icacls` deny on the player's folder): the session's
+  permission check refused it; it is the user's to allow or to do by hand. The nightly's slow set was not run with the
+  folder watched (it runs the same `machine.mjs` in its own clone: the curator's after-batch run is its check).
+- For the user: (1) may the builder deny writes on your save folder for a test run, or will you? (2) Turn off Unity's
+  analytics in the build (Project Settings, Services) so a tool's run leaves your folder wholly alone? It changes no
+  play.
+- Set `blocked` on those two lines; the code is merged and in use.
