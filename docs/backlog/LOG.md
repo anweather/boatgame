@@ -11717,3 +11717,22 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
 - Layers: near (the ship's hull, step and cloth; the scene rebuilt for the design's field), shared (`HullWater`,
   `BoatStep`: every boat). The checks: the batch's.
 - Not proved: how she feels in play after it (B262's wheel trials sail her).
+
+## B304 No thin dark pole over a dock's post (2026-11-23, the PC's first clone)
+- Seen wrong first: `KitPostTests.TheSleeveStaysOnThePost` (new, the Editor's) on the tip: a 1 m post standing in the
+  water had its wet sleeve end 0.80 m up where the wet line is 0.48 (failed); the build's own pictures before
+  (`docs/backlog/pictures/B304/*-before-after.jpg`, the left halves): a thin dark pole over each dock post, over the
+  post by the dock's head far up out of the picture.
+- Why: the sleeve is a child of the post (so it moves with it), laid with a world size into a parent already scaled to
+  the post's thickness and half its length: scaled twice (0.13 m thick and 1.5 m long for a 3 m post's 1.5 m sleeve
+  became 0.016 m by 2.25 m, from the foot up past the top).
+- Did: the sleeve laid in the post's own frame (`BuildingKit.Post`: a share of the post's length, `WetSleeve` 1.07 of
+  its thickness), so it is scaled once; the ship's mooring pile is a kit post again (`OwnRafts.Pile`; it was a beam to
+  hide the pole), its sleeve wet below the tide line like every pile.
+- Proved: `KitPostTests` passes for posts of 1, 3 and 10 m upright and 3 m leaning 20 degrees (the sleeve no higher
+  than the wet line, from the post's foot, as thick as the post); the pictures after (the right halves): no pole over
+  the dock's posts or the dock head's, the mooring pile a plain post.
+- Layers: middle (the kit's posts: the dock, huts, the rack, the loom, the gong, the shrine, the canoe yard), near
+  (the ship's mooring pile). The checks: the batch's (the golden views have the dock and huts).
+- Found on the way: a view whose yaw is `ship` outside a file that lays the ship (`ship-from-dock` alone) throws in
+  `ViewTaker.Yaw` (a `FormatException`) and the game never quits: `views.mjs` waits on it until its timeout.

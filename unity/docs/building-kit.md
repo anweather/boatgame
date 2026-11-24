@@ -31,7 +31,7 @@ makes a material of its own. Glossary: building kit.
 
 | Part | What it makes |
 |---|---|
-| `Post(parent, foot, top, thick, theme, look)` | a round post (Log), with a wet sleeve from its foot to the tide line |
+| `Post(parent, foot, top, thick, theme, look)` | a round post (Log), with a wet sleeve from its foot to the tide line, `WetSleeve` (1.07) times as thick, laid in the post's own frame so it is scaled once (B304: it was scaled by the post's size twice, a thin dark pole over every post; `KitPostTests`) |
 | `Beam(parent, from, to, thick, theme, look, name)` | a round beam or bearer between two points |
 | `Lashing(parent, at, along, round, theme)` | a band of coir rope round a piece where another crosses it |
 | `Plank(parent, at, turn, length, wide, thick, strip, theme)` | one plank (WornPlank), its strip of the painted planks |
