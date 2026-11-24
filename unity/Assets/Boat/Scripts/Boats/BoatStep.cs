@@ -158,13 +158,16 @@ public sealed class BoatStep
 
     void Windage(BoatDesign d, Vector3 wind)
     {
+        float set = 0f;
+        foreach (var s in Sails)
+            if (s.area > 0f) set = Mathf.Max(set, s.set);
         var apparent = wind - body.Velocity;
         apparent.y = 0f;
         var ahead = Vector3.ProjectOnPlane(body.Forward, Vector3.up);
         ahead = ahead.sqrMagnitude > 1e-6f ? ahead.normalized : Vector3.forward;
         var along = Vector3.Dot(apparent, ahead) * ahead;
         var felt = (apparent - along) * d.windage + along * d.WindageAhead;
-        WindageForce = 0.5f * AirDensity * apparent.magnitude * felt;
+        WindageForce = 0.5f * AirDensity * (1f - set) * apparent.magnitude * felt;
         if (d.windage > 0f) body.AddForceAtPosition(WindageForce, body.TransformPoint(Vector3.zero));
     }
 

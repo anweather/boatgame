@@ -104,7 +104,7 @@ public static partial class QuickRun
         if (bailers < 0) bailers = Bailers(boat);
         for (int i = 0; i < Mathf.RoundToInt(seconds / Dt); i++)
         {
-            b.bailing = b.step.Bilge.Fill > 0.01f ? bailers : 0;
+            Hands(b, b.step.Bilge.Fill > 0.01f ? bailers : 0);
             b.Tick(Dt);
             float t = (i + 1) * Dt, ro = Heeled(b.body);
             roll2 += ro * ro;
@@ -119,7 +119,7 @@ public static partial class QuickRun
         r.rollRms = Mathf.Sqrt((float)(roll2 / n));
         r.ported = b.step.PortsWater;
         r.line = string.Format(Inv, "B284 {0} in {1} ({2:0.0} m significant), {3}, the sails down, {4}: roll {5:0.0} deg rms, {6:0.0} at most; at most {7:P0} water in it ({9:0.00} m3; {10:0.00} m3 poured in by breaking crests, {11:0.00} through the ports); {8}",
-            r.boat, seaName, b.sea.waves.SignificantHeight, r.way, bailers == 0 ? "no one bailing" : bailers == 1 ? "one bailing" : bailers + " bailing", r.rollRms, r.rollMost, r.water,
+            r.boat, seaName, b.sea.waves.SignificantHeight, r.way, Bailing(b, bailers), r.rollRms, r.rollMost, r.water,
             r.overAt >= 0f ? string.Format(Inv, "OVER at {0:0} s", r.overAt) : r.filledAt >= 0f ? string.Format(Inv, "FILLED at {0:0} s", r.filledAt) : "lived", r.shipped, r.broke, r.ported);
         return r;
     }
@@ -127,10 +127,10 @@ public static partial class QuickRun
 
     public static readonly (string name, float off, bool cone, int bailers)[] StormWays =
     {
-        ("left beam-on, nobody bailing", 90f, false, 0),
-        ("beam-on and bailed", 90f, false, -1),
-        ("turned head to sea, nobody bailing", 0f, false, 0),
-        ("on her sea anchor, nobody bailing", 0f, true, 0),
+        ("left beam-on, nobody pumping", 90f, false, 0),
+        ("beam-on and pumped", 90f, false, -1),
+        ("turned head to sea, nobody pumping", 0f, false, 0),
+        ("on her sea anchor, nobody pumping", 0f, true, 0),
     };
 
     public static (bool lived, float lostAt, string line) ShipLeftInAStorm(int way)
@@ -148,6 +148,17 @@ public static partial class QuickRun
     }
 
     public static int Bailers(int boat) => boat == 3 ? 2 : boat == 0 ? 0 : 1;
+
+    public static void Hands(CoreBoat b, int hands)
+    {
+        bool pump = b.design.pumpStroke > 0f;
+        b.pumping = pump ? hands : 0;
+        b.bailing = pump ? 0 : hands;
+    }
+
+    public static string Bailing(CoreBoat b, int hands) => b.design.pumpStroke > 0f
+        ? hands == 0 ? "no one pumping" : hands == 1 ? "one at the pump" : hands + " at the pumps"
+        : hands == 0 ? "no one bailing" : hands == 1 ? "one bailing" : hands + " bailing";
 
     public const float StreamSettle = 60f;
 
@@ -181,7 +192,7 @@ public static partial class QuickRun
         float filled = -1f, over = -1f;
         for (int i = 0; i < Mathf.RoundToInt(seconds / Dt); i++)
         {
-            b.bailing = b.step.Bilge.Fill > 0.01f ? bailers : 0;
+            Hands(b, b.step.Bilge.Fill > 0.01f ? bailers : 0);
             b.Tick(Dt);
             float t = (i + 1) * Dt;
             r.shipped = Mathf.Max(r.shipped, b.step.Bilge.Water);

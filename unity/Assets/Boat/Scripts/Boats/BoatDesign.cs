@@ -92,13 +92,13 @@ public class BoatDesign
     public float rudderArea = 0.12f;
     [Tooltip("The sea anchor's cone (m^2): bent on the anchor's line for deep water (B287); 0 for none.")]
     public float seaAnchorArea;
-    [Tooltip("What the wind finds of her above the water from abeam, hull and rigging (m^2, drag coefficient 1; B287, B307): it pushes her downwind whether her sails are set or down. From ahead or astern it finds windageAhead.")]
+    [Tooltip("What the wind finds of her above the water from abeam, hull and rigging (m^2, drag coefficient 1; B287, B307): it pushes her downwind as far as her sails are down, since a set sail's push was tuned to the plan's speeds with it in. From ahead or astern it finds windageAhead.")]
     public float windage;
     [Tooltip("What the wind finds of her from ahead or astern (m^2, B307); 0 for the same as from abeam.")]
     public float windageAhead;
     public float WindageAhead => windageAhead > 0f ? windageAhead : windage;
-    [Tooltip("What one hand bails from her a stroke (m^3); 0 for a bucket's, Bilge.Bucket (B307).")]
-    public float bailScoop;
+    [Tooltip("What one hand at her pump lifts a stroke (m^3); 0 for no pump (B307).")]
+    public float pumpStroke;
     [Tooltip("The strips of the hull's lateral plane felt as a low wing (Fin): her underwater side and keel; none on a boat whose faces alone hold her.")]
     public Fin[] fins = new Fin[0];
 
@@ -148,7 +148,7 @@ public class BoatDesign
         slips = 0.1f,
         rowers = 2, pushPerRower = 150f, strokeSpeed = 2.6f, strokePeriod = 2.2f,
         rudderArea = 0.25f, windage = 1.5f,
-        sailArea = 10f, sailHeight = 1.9f, mastForward = 0.3f, squareSail = true,
+        sailArea = 12f, sailHeight = 1.9f, mastForward = 0.3f, squareSail = true,
     });
 
     // A dugout canoe: long, narrow, round: fast and light, tippy, paddles well; a little sail. Carved from
