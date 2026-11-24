@@ -11961,3 +11961,36 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
   written); the golden views 24 of 24 against I12's take; the horizon guards as on the tip (black 2, flat 21, haze 8,
   near 0, block 2; `d0-alt-500m-level` passes now and is in `horizon-known.txt`, the curator's); two players agree; the
   sea views one round 276, 274, 275, 235 fps against their lines 189, 189, 188, 161 (an Editor open beside).
+
+## I13 No long frame while generated islands are made (2026-11-24, the PC's first clone; merged in part, blocked)
+- The machine was not quiet: the second clone's `dotnet test` host (`boatgame-2`, started 22:49) ran the whole time,
+  about 4 cores' worth (21,000 CPU-seconds by 00:40, 31,700 by 01:14), the CPU at 100% for most of it. Not mine to stop.
+- Seen first (`bench.mjs 1920 1080 ... -made-islands -bench-views arrive-home -bench-arrive "city@-11471,18858;
+  gorge@29635,260;islet@-5370,-6324"`, `unity/Builds/I13/`): under that load every view ran at about 30 fps with long
+  frames throughout, as many when no worker was making anything (2,009 of 3,663 long frames) as when one was, and nine in
+  ten with no collection in them (`diag1`): our main thread's costs were ten times I12's quiet run's (Hull.FixedUpdate 6.4
+  against 0.35 ms a frame), as in I12's own loaded run (`after4`). Load from beside, not the islands, made those.
+- In a quieter stretch (`diag2`, the load at 34%), slowest frames: home 10.4 ms, city 56.8, gorge 19.4, islet 8.8 (I12's
+  quiet best 52.7 / 68.1 / 63.1 / 3,443). The only frames over 25 ms were the city's two, and both had a collection in
+  them. Three runs of that build (`diag2` to `diag4`): home 10 / 78 / 9, city 57 / 55 / 56, gorge 19 / 27 / 46, islet 9 /
+  8 / 497; the city's worst is a collection at about 37.5 s of its arrival in every run (its raising hands over at about
+  3 km), the others unflagged frames that come and go with the load.
+- The cause, as far as seen: a collection of about 55 ms when the city is raised (the collector runs about nine times a
+  second while the city is raised, the managed heap at about 200 MB of made islands by then); and the other clone's load.
+  Not seen: which raising step allocates (Unity's Mono gives no per-thread count, and the collector cannot be held in the
+  Editor); whether a quiet machine leaves only the collection.
+- Did: each long frame in a bench's hitch list says what was happening (`gc` the collector ran in that frame, `w` an
+  island was being made or raised on a worker: `IslandPlan.Making`), so the arrive guard's films and the bench name the
+  cause of the next one; a made island whose reach is over 15 km from the eye is let go again at the worker's next turn,
+  and made again if asked for (`MadeIslands.LetGoFarFrom`, `MadeIslandsLetGoTests`), which I14 needs for memory over a
+  long sail. With the let-go (`after1` to `after3`, loaded): home 9 / 20 / 34, city 115 / 58 / 53, gorge 812 / 23 / 22,
+  islet 702 / 65 / 15: the city's collection is still there. Not mended.
+- Checks: lint no errors; compiled; the Editor's tests all passed and `MadeIslandsBackgroundTests`; the core's
+  `MadeIslandsLetGoTests` and `MadeLookTests` pass; `dotnet test core` 649 of 651 under the other clone's load
+  (`ForestTreeTests.CheapOnTheWorkerThread` and `StormSwellTests.ItCostsLittle`, 3.84 ms against 3: timing tests of code
+  not touched; the second passes alone); the quick scripted run **c42270d57a05** (its kept file not written).
+- Not done: the slowest frame under 50 ms (the city's 55 ms collection; and a quiet machine to measure on); the film from
+  5 km (not made: and on the tip the gorge island is not drawn from 5 km at all, I08's finding). Blocked on those.
+- Layers: middle (the island maker's let-go), near (the frame meter's hitch list), no look changed.
+- For the user: none; for the curator: a quiet machine for I13's three runs (no other builder's tests), and whether the
+  collection is mended in I14's coarse first step (a coarse island allocates a tenth of a whole one).
