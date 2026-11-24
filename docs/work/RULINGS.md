@@ -42,6 +42,13 @@ New ones are added here by the curator, newest last.
   against 50 ms and stand as built (the user).
 - 2026-11-24: Unity's own analytics are off (the user: "Turn it off").
 - 2026-11-24: Islands far off are a cheap stand-in that gains detail as you come closer, made on demand (the user).
+- 2026-11-24: The order of work, agreed by the user: (1) smooth and trusted: 60 frames a second, the golden pictures, the
+  release's six failing guards; (2) the ship playable end to end: gangway, ladders, water below, the boat-in-water stack
+  merged in Unity, many oars, her inside, and the effects engine on the boat's own surfaces (X01; the user: "it's time",
+  "let's add that as phase 2"); (3) dangers and things to do at sea: chance moments, combat, whirlpools; (4) a reason to
+  go and come back: asks, coins, the stall, fishing, hired hands, moved up as fast as the user's answers allow; (5) land
+  worth going to; (6) the sea and sky's polish, faults only, the rest parked; (7) housekeeping, one or two between
+  feature batches.
 
 ## Releases
 
