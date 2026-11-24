@@ -302,6 +302,11 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   was turned by its own buoyancy (the ship 1.5 to 1.8 kN m; the raft, canoes and float a few N m, enough to turn
   them 16 to 86 degrees in 30 s). Now under 5 N m for every boat (`core/Tests/FalseTurnTests.cs`). The kept sailing
   lines before and after: https://github.com/anweather/boatgame/tree/549c35ee/docs/backlog/pictures/B274/.
+- **The water damps the roll (B284):** `HullWater` pushes against the part of each wet piece's motion square to its face
+  that comes from the hull turning alone, rho A `eddy` |v_r| v_r (`eddy` 0.5, `Hull`'s setting too); it adds nothing going
+  ahead. The body's own turn damping is `BoatDesign.TurnDamping`, 0.005 a second (0.05 before, as PhysX's), in the core
+  and in `Boat`. `node tools/check/sailing.mjs seas` (`QuickRun.RollsInStillWater`, `Lies`; `seas old`: the water as before):
+  every boat heeled 15 degrees in still water and let go, and lying three minutes in each sea; `RollDampingTests`.
 - **A raft of one's own (B182):** `OwnRafts` (the scene's "Own rafts", made by the builder) holds three spare
   rafts ("Own raft 1" to "3", `Boat.ownRaft`, stowed at the start). The debug panel's "a raft of my own"
   (`OwnRafts.Ask`) gives the player who presses it the one that is theirs (`OwnRaftBook`, by their sign-in id
