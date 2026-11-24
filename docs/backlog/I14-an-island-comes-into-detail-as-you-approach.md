@@ -37,3 +37,7 @@ within 9 km, swapped in when ready (I12).
 ## Not in this task
 
 - The hand-made islands (a later task if this goes well). The view from above 500 m (F22).
+
+## Left by I13 (the curator, 2026-11-24)
+
+I13 found the long frames are the garbage collector's: about 55 ms when the city's whole island is handed over at about 3 km, the collector running nine times a second while it is made, 200 MB in use. Each long frame in a bench now says `gc` or `w`. This task mends it (the coarse step is the cheap one; the whole island's making allocates less or is spread), takes the three runs on a quiet machine (no `testhost` of another clone running: look, and say), and makes the film I13 owed.

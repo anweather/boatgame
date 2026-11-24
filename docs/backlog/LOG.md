@@ -11994,3 +11994,11 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
 - Layers: middle (the island maker's let-go), near (the frame meter's hitch list), no look changed.
 - For the user: none; for the curator: a quiet machine for I13's three runs (no other builder's tests), and whether the
   collection is mended in I14's coarse first step (a coarse island allocates a tenth of a whole one).
+
+## The PC's batch F and I13, the curator's ruling (2026-11-24)
+- Accepted: I08 (the islands wear their biome's colours from the deck and from above; the pictures go to the user to judge the greens).
+- T74 is set done on the settings: Unity's services, diagnostics, hardware statistics and the analytics module are off. Its proof by listing the user's save folder is dropped: the builder was refused the listing, and the curator does not do for a builder what it was refused. The user may look at the folder's `Unity/` files' times after a run if they wish.
+- I13 is set done on what it found and merged (the long frames are the collector's, each named in a bench; islands 15 km behind let go). The 55 ms collection at the city's hand-over, the three quiet runs and the film pass to I14, written at the foot of its spec.
+- New, ahead of I14: the gorge island and the pine fells are not drawn at all from 5 km with the switch on (I15).
+- The frame timings of this run were taken beside the second clone's test host at four cores for hours; none is a kept line.
+
