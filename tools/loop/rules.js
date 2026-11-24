@@ -13,7 +13,11 @@ export const Paces = {
 
 export let Pace = Paces.today;
 
-export const Extras = { hunters: false, projects: false, provisions: false, outward: false };
+import * as E from './economy.js';
+
+export const Extras = { hunters: false, projects: false, provisions: false, outward: false, closed: false };
+
+export function useClosed(on) { Extras.closed = !!on; }
 
 export function useOutward(on) { Extras.outward = !!on; }
 
@@ -510,7 +514,8 @@ export function board(s, place = s.at) {
   if (!isl.settled) return [];
   const day = dayOf(s.t);
   const out = [];
-  for (let slot = 0; slot < Rules.slots + (isl.city ? 2 : 0) + (place === s.w.home && built(s, 'market') ? 2 : 0); slot++) {
+  const count = Rules.slots + (isl.city ? 2 : 0) + (place === s.w.home && built(s, 'market') ? 2 : 0);
+  for (let slot = 0; slot < (Extras.closed ? E.slots(s, place, count) : count); slot++) {
     let a = null;
     for (let tries = 0; tries < 4 && !a; tries++) a = makeAsk(s, place, day, slot, tries);
     if (a && !s.taken.has(a.id)) out.push(a);
@@ -685,7 +690,9 @@ export function advance(s, event = {}) {
         changed = true;
         if (!step(a)) {
           s.jobs = s.jobs.filter(x => x !== a);
-          s.coins += a.coins;
+          const paid = Extras.closed ? E.pay(s, a.giver, a.coins) : a.coins;
+          if (Extras.closed) { s.gained = (s.gained ?? 0) + paid; s.stats.unpaid = (s.stats.unpaid ?? 0) + a.coins - paid; }
+          s.coins += paid;
           s.standing[a.giver] = (s.standing[a.giver] ?? 0) + a.standing;
           s.stats.asks.push({ kind: a.kind, coins: a.coins, hours: s.t - a.taken, day: dayOf(s.t) });
           note(s, `Done: "${a.words}" You are paid ${money(a.coins)}.`);
@@ -746,7 +753,7 @@ export function sail(s, to) {
   if (leg.why.length) return leg.why.join('; ');
   const from = s.w.islands[s.at], dest = s.w.islands[to];
   if (Extras.outward && from.id === s.w.home && s.coins > Trade.float) { s.chest += s.coins - Trade.float; s.coins = Trade.float; }
-  if (Extras.outward) meetTraders(s, from, dest, leg);
+  if (Extras.outward && !Extras.closed) meetTraders(s, from, dest, leg);
   if (leg.meets && s.boat === 'raft') {
     spend(s, 'sailing', leg.minutes * leg.meets.at + Rules.stormLasts);
     const lost = Math.floor(s.coins / 2);
@@ -787,7 +794,7 @@ export function sail(s, to) {
   const more = look(s, dest, Rules.deckEye);
   note(s, `You sail ${(leg.gap / 1000).toFixed(1)} km to ${named(dest)} in ${played(leg.minutes)}${first ? ', the first time anyone of the village has landed there' : ''}${leg.meets ? ', riding out a storm on the way' : ''}.${found + more ? ` ${found + more} new island${found + more > 1 ? 's' : ''} on the horizon.` : ''}`);
   if (Extras.provisions && s.weak && (dest.water || dest.settled)) {
-    if (dest.settled && s.coins >= crewOf(s)) { s.coins -= crewOf(s); s.weak = false; note(s, `You eat and drink in the village (${money(crewOf(s))}); the crew is strong again.`); }
+    if (dest.settled && s.coins >= crewOf(s)) { s.coins -= crewOf(s); if (Extras.closed) { E.received(s, to, crewOf(s)); s.bought = (s.bought ?? 0) + crewOf(s); } s.weak = false; note(s, `You eat and drink in the village (${money(crewOf(s))}); the crew is strong again.`); }
     else if (dest.water && eat(s, crewOf(s)) >= 1) { s.weak = false; note(s, 'You drink at the stream and eat from the hold; the crew is strong again.'); }
   }
   if (Extras.hunters && dangers(dest).length) note(s, `Signs here: ${dangers(dest).map(h => h.tell).join('; ')}.`);
@@ -869,6 +876,7 @@ export function options(s) {
   if (day && isl.hunts.length) o.push({ id: 'hunt', label: `Track the ${isl.hunts[0]}`, minutes: Minutes.hunt });
   if (s.boat !== 'raft' && isl.landings > 0 && s.charted.has(isl.id)) o.push({ id: 'sound', label: 'Sound the gap in its reef', minutes: Minutes.sound });
   if (room(s, 'fresh water') > 0) o.push({ id: 'water', label: 'Fill water jars', minutes: Minutes.water });
+  if (isl.settled && Extras.closed) for (const g of [...isl.goods, ...isl.fish]) if (E.surplus(s, isl.id, g) > 0 && room(s, g, isl.fish.includes(g)) > 0) o.push({ id: 'buygood', good: g, label: `Buy ${g} (${money(price(s, g))} each, ${E.surplus(s, isl.id, g)} to spare)`, minutes: Minutes.trade, off: s.coins < price(s, g) });
   if (isl.settled) {
     for (const g of new Set(s.hold.map(x => x.good))) if (price(s, g) > 0 && have(s, g) > 0) o.push({ id: 'sell', good: g, label: `Sell ${have(s, g)} ${g} (${money(price(s, g))} each)`, minutes: Minutes.trade });
     if (s.damaged && s.coins >= Costs.mend) o.push({ id: 'mend', label: `Mend the hull (${money(Costs.mend)})`, minutes: Minutes.mend });
@@ -916,6 +924,7 @@ const Unsold = new Set(['fresh water', 'ration', 'torch', 'spear', 'parcel', 'pa
 
 export function price(s, g) {
   if (Unsold.has(g)) return 0;
+  if (Extras.closed) return s.w.islands[s.at].settled ? E.price(s, s.at, g) : 0;
   const isl = s.w.islands[s.at];
   const local = isl.goods.includes(g) || isl.fish.includes(g);
   const far = Extras.outward ? Math.min(Trade.farMost, 1 + sourceKm(s.w, isl, g) / Trade.farKm) : 1;
@@ -945,6 +954,12 @@ export function glut(s, at, g) { return Extras.outward ? Math.max(Trade.glutLeas
 function sold(s, at, g, n) { s.sold[`${at}|${g}`] = { n: glutCount(s, at, g) + n, t: s.t }; }
 
 export function sellAll(s, g) {
+  if (Extras.closed) {
+    const r = E.sell(s, g);
+    s.gained = (s.gained ?? 0) + r.coins;
+    (s.stats.sales ??= {})[g] = (s.stats.sales[g] ?? 0) + r.coins;
+    return r;
+  }
   const n = have(s, g);
   let coins = 0;
   for (let k = 0; k < n; k++) { coins += price(s, g); if (Extras.outward) sold(s, s.at, g, 1); }
@@ -957,6 +972,7 @@ export function sellAll(s, g) {
 export function act(s, o) {
   const isl = s.w.islands[s.at];
   const before = s.t;
+  const purse0 = s.coins + (s.chest ?? 0), gained0 = s.gained ?? 0, bought0 = s.bought ?? 0, lost0 = s.stats.lostCoins ?? 0;
   let why = null;
   switch (o.id) {
     case 'ask': why = takeAsk(s, o.ask); break;
@@ -1043,6 +1059,19 @@ export function act(s, o) {
       break;
     }
     case 'rest': spend(s, 'waiting', o.minutes ?? Minutes.wait); advance(s); break;
+    case 'buygood': {
+      const r = E.buy(s, o.good, o.most ?? 999);
+      s.bought = (s.bought ?? 0) + r.coins;
+      spend(s, 'trading', Minutes.trade);
+      note(s, `You buy ${r.n} ${o.good} for ${money(r.coins)}.`);
+      break;
+    }
+  }
+  if (Extras.closed) {
+    const lost = (s.stats.lostCoins ?? 0) - lost0;
+    const spent = purse0 + ((s.gained ?? 0) - gained0) - (s.coins + (s.chest ?? 0)) - ((s.bought ?? 0) - bought0) - lost;
+    if (spent > 0) E.received(s, s.at, spent);
+    if (lost > 0) s.econ.sea += lost;
   }
   if (s.t > before) {
     const fresh = signsHere(s).filter(st => !st.overhead && !s.warned?.has(st.start));

@@ -1,8 +1,9 @@
-// The loop prototype's rules on a small made-up sea: the same seed plays the same game, sailing takes real minutes at the boat's speed, a storm is signed before it is overhead and never comes near home, the board offers asks, a carried parcel pays when delivered, the computer crew earns the canoe, a hunter mauls a crew without fire but not one with a torch or one that waits, and a crossing without food or water leaves the crew weak; with the pulls outward, far asks and songs are the ship's and a song's every peak is seen from the last, prices fall where a good is sold and rise far from where it grows, and coins wait in the village chest.
+// The loop prototype's rules on a small made-up sea: the same seed plays the same game, sailing takes real minutes at the boat's speed, a storm is signed before it is overhead and never comes near home, the board offers asks, a carried parcel pays when delivered, the computer crew earns the canoe, a hunter mauls a crew without fire but not one with a torch or one that waits, and a crossing without food or water leaves the crew weak; with the pulls outward, far asks and songs are the ship's and a song's every peak is seen from the last, prices fall where a good is sold and rise far from where it grows, and coins wait in the village chest; in the closed economy every coin is counted.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as R from './rules.js';
 import { play, report } from './crew.js';
+import * as E from './economy.js';
 
 function sea() {
   const coast = Array(48).fill(300);
@@ -178,4 +179,15 @@ test('sailing from home leaves all but a purse\'s float in the village chest, an
     assert.equal(s.chest, 0);
     assert.ok(s.coins >= 400 - R.Trade.float);
   } finally { R.useOutward(false); }
+});
+
+test('in the closed economy no coin is made or lost but those strewn at sea, and the same seed plays the same', () => {
+  const w = R.world(sea());
+  R.useExtras(true); R.useOutward(true); R.useClosed(true);
+  try {
+    let first = null;
+    const s = play(w, 2, 6, st => { const t = E.total(st); first ??= t; assert.equal(t + 0, first, `coins in the world at ${R.played(st.t)}`); });
+    assert.ok(first > 0);
+    assert.deepEqual(report(play(w, 2, 6)), report(s));
+  } finally { R.useExtras(false); R.useOutward(false); R.useClosed(false); }
 });

@@ -1,5 +1,6 @@
 // The computer-played crew's mind (prototype E, K09), with no Node or page code, so the command line (bot.mjs) and the page (index.html) both run it: on the loop's rules it takes the asks that pay best for the minutes they cost, gathers for the canoe and then the ship, works for the city's standing once it can afford the ship, waits ashore while a storm is signed on its course, and explores when idle.
 import * as R from './rules.js';
+import * as E from './economy.js';
 
 const legGap = (s, a, b) => Math.max(200, R.metres(s.w, s.w.islands[a], s.w.islands[b]) - s.w.islands[a].shore - s.w.islands[b].shore);
 
@@ -189,6 +190,34 @@ function takeAsks(s) {
   }
 }
 
+export const Trader = { mostMinutes: 45, leastPerMinute: 2 };
+
+function trade(s) {
+  const here = s.w.islands[s.at];
+  let best = null;
+  for (const g of [...here.goods, ...here.fish]) {
+    const spare = E.surplus(s, s.at, g);
+    if (spare < 3 || ['timber', 'resin', 'flax'].includes(g) && s.boat !== 'ship') continue;
+    const cost = R.price(s, g);
+    const n = Math.min(spare, R.room(s, g, here.fish.includes(g)), Math.floor(s.coins / Math.max(cost, 1)));
+    if (n < 2) continue;
+    for (const id of s.sighted) {
+      const to = s.w.islands[id];
+      if (id === s.at || !to.settled) continue;
+      const path = route(s, id);
+      if (!path) continue;
+      const m = routeMinutes(s, path) + 3;
+      if (m > Trader.mostMinutes) continue;
+      const sell = E.price(s, id, g) * 0.8;
+      const per = (sell - cost) * n / m;
+      if (per > Trader.leastPerMinute && (!best || per > best.per)) best = { to: id, good: g, n, per };
+    }
+  }
+  if (!best) return;
+  R.act(s, { id: 'buygood', good: best.good, most: best.n });
+  if (R.have(s, best.good) > 0) s.cargo = { to: best.to, good: best.good };
+}
+
 function provision(s, leg) {
   if (!R.Extras.provisions) return false;
   const need = R.needsFor(s, leg.sailed);
@@ -219,14 +248,16 @@ function turn(s) {
   const o = R.options(s);
   const launch = o.find(x => x.id === 'launch');
   if (launch) return R.act(s, launch);
+  if (s.cargo && s.at === s.cargo.to) s.cargo = null;
   for (const x of o.filter(x => x.id === 'sell')) {
-    const needed = s.jobs.some(a => step(a)?.what === x.good) || ['timber', 'resin', 'flax', 'sail'].includes(x.good);
+    const needed = s.jobs.some(a => step(a)?.what === x.good) || ['timber', 'resin', 'flax', 'sail'].includes(x.good) || (s.cargo && s.cargo.good === x.good);
     if (!needed) R.act(s, x);
   }
   if (R.board(s).length) takeAsks(s);
   if (s.w.islands[s.at].settled) arm(s);
+  if (R.Extras.closed && !s.cargo && s.w.islands[s.at].settled) trade(s);
   if (s.damaged) { const m = o.find(x => x.id === 'mend'); if (m) return R.act(s, m); }
-  const wants = [plan(s), ...s.jobs.map(a => targetOf(s, a))].filter(w => w && feasible(s, w));
+  const wants = [plan(s), ...s.jobs.map(a => targetOf(s, a)), s.cargo ? { at: s.cargo.to } : null].filter(w => w && feasible(s, w));
   wants.sort((p, q) => (p.at === s.at ? 0 : 1) - (q.at === s.at ? 0 : 1));
   for (const want of wants) {
     if (want.at !== s.at) { if (go(s, want.at)) return; continue; }
@@ -251,12 +282,13 @@ function turn(s) {
   return R.act(s, { id: 'rest', minutes: R.Minutes.wait });
 }
 
-export function play(data, seed, hours = 20) {
+export function play(data, seed, hours = 20, watch = null) {
   const s = R.newGame(data, seed);
   let guard = 0, still = 0;
   while (s.t < hours * 60 && guard++ < 400000) {
     const t = s.t, n = s.journal.length;
     turn(s);
+    if (watch) watch(s);
     still = s.t === t && s.journal.length === n ? still + 1 : 0;
     if (still > 2) { s.stats.stuck = (s.stats.stuck ?? 0) + 1; R.act(s, { id: 'rest', minutes: 1 }); still = 0; }
   }
@@ -273,6 +305,7 @@ export function report(s) {
     hours: +(s.t / 60).toFixed(1), coins: s.coins, earned, perHour: Math.round(earned / (s.t / 60)), asks: s.stats.asks.length, failed: s.stats.failed.length, swamped: s.stats.swamped,
     canoe: s.stats.canoe === null ? null : +(s.stats.canoe / 60).toFixed(1), ship: s.stats.ship === null ? null : +(s.stats.ship / 60).toFixed(1),
     sighted: s.sighted.size, visited: s.visited.size, charted: s.charted.size, views: s.seen.size, stuck: s.stats.stuck ?? 0,
+    closed: s.econ ? { total: E.total(s), sea: s.econ.sea, shortDays: s.econ.log.shortDays, trades: s.econ.log.trades, unpaid: s.stats.unpaid ?? 0, chests: [...s.econ.places.values()].reduce((a, p) => a + p.chest, 0), homeChest: s.econ.places.get(s.w.home).chest, traderChest: s.econ.traders.chest, bought: s.bought ?? 0 } : null,
     traders: s.stats.traders ?? 0, traderCoins: s.stats.traderCoins ?? 0, lostCoins: s.stats.lostCoins ?? 0, songs: s.stats.asks.filter(a => a.kind === 'song').length, far: s.stats.asks.filter(a => a.kind === 'far').length, sales: s.stats.sales ?? {},
     purse: R.wealth(s), met: s.stats.met ?? 0, drove: s.stats.drove ?? 0, mauled: s.stats.mauled ?? 0, short: s.stats.short ?? 0, projects: (s.stats.projects ?? []).map(p => `${p.id} ${(p.at / 60).toFixed(1)} h`),
     kinds: Object.fromEntries(Object.entries(by).map(([k, v]) => [k, { n: v.n, perHour: Math.round(v.coins / Math.max(v.minutes, 1) * 60), mean: Math.round(v.coins / v.n), minutes: Math.round(v.minutes / v.n) }])),
