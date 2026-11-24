@@ -11581,3 +11581,34 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
   level 2.5 (B202's `roll`): over on the bow, abeam and astern before (rolls to 180), on the bow after (abeam now 12.5
   at most, astern 20.2, ahead 167).
 - Waits for the curator and a Unity merge (not compiled in Unity).
+
+## B284 The water damps a boat's roll: eddies off the hull (2026-11-23, the PC's second clone; for the curator to accept the moved lines; waits for a Unity merge)
+
+- Branch: `task/B284-the-water-damps-the-roll`, from `task/B274-on-tip`. Layer: near (the shared hull sums).
+- Built: `HullWater` pushes against the part of each wet piece's motion square to its face that comes from the hull
+  turning, rho A eddy |v_r| v_r (eddy 0.5; `Hull.eddy` hands it over in play); it adds nothing going ahead
+  (`RollDampingTests`). The body's turn damping `BoatDesign.TurnDamping` 0.005 a second, the core's and `Boat`'s
+  (0.05 before). Measure: `node tools/sailing.mjs seas` (`seas old`: the water as before).
+- Seen wrong first: rolling at 0.3 rad/s the water's turn against the roll, before -> after: the raft 75 -> 209 N m,
+  the dugout 1.8 -> 2.3, the ship 458 -> 500 kN m (`RollDampingTests.RollingTheEddiesPushAgainstTheRoll` fails on
+  the old code); the turn damping 0.05 fails `TheBodyIsDampedInTurningByAlmostNothing`.
+- Heeled 15 degrees in still water and let go, back within 5 degrees after, before -> after: the raft 3.0 -> 0.4 s,
+  the dugout 7.1 -> 7.0, the village canoe 0.3 -> 0.4, the ship 8.3 -> 5.8 (every one inside 15 s before as well:
+  this line did not fail on the old code). Roll periods unchanged: the raft 0.6 s, the dugout 3.3, the village canoe
+  0.6, the ship 5.1 (the study's "the ship over 6 s" is not met by the eddies: her period is her inertia's and her
+  metacentric height's, 0.66 m, for the curator). The first swing back: the ship 11.0 -> 9.7 degrees, the dugout
+  12.0 -> 11.4, the raft 12.4 -> 5.6.
+- Beam-on three minutes (sails down, bailing), the largest roll before -> after: in a strong sea the village canoe 25.1
+  -> 24.4, the ship 22.9 -> 19.2, the bare dugout over at 48 s in both; in a fresh sea none past 60 (the most, the
+  dugout, 38.4 -> 37.2).
+- Speeds and the turn (`docs/backlog/pictures/B284/kept-lines.txt`, every kept line before and after): the ship by
+  the plan's measure across 9.3 -> 9.5 knots (+1% of the plan's 9.4), broad 9.0 -> 9.0 (+2%), running 7.6 -> 7.5
+  (-1%); her turning circle 112 -> 114 m (140 or less). The raft's first crossing 6 min 01 -> 6 min 05 s, 1.77 -> 1.75
+  m/s; before the wind 1.11, 1.12, 1.14, 1.11 -> 1.15, 1.16, 1.19, 1.14 m/s; its calm 1.24, 0.67, 0.47 -> 1.19, 0.60,
+  0.42. All within a tenth of their own before, but one past a kept answer:
+  `QuickRunTests.BeforeTheWindInTheSwellTheRaftKeepsSwellMjssWay(2)`, the swell on the quarter, holds the core within 15% of Unity's 1.01 m/s (1.16 at the
+  most): 1.14 -> 1.19, so it fails from here on (1.18 at the top of the stack). For the curator: accept the line, or
+  Unity's swell.mjs taken again. Moved most: the ship lying in a gale's sea ahead rolls 32.4 -> 22.8 at most, abeam 35.2
+  -> 29.3, astern 33.3 -> 20.2; let go from 30 degrees her swings 17.3, 10.3, 7.9 -> 14.0, 7.0, 5.7; the bare dugout
+  in B202's swell no longer goes over ahead (167 -> 35 at most).
+- Not in Unity: compiled in the core only. Unity's own runs will move with it.

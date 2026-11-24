@@ -70,6 +70,12 @@ and the sailing word follows once in brackets.
   water runs in and up the sand (B06). In a lagoon they are a fifth as high
   as outside, as the reef breaks the open sea's waves (B53).
 
+**Breaking crest** (white water)
+: A wave's top tumbling over out at sea, where the foam is laid (B286, `Breakers`): the harder it blows the more of
+  the sea breaks. Near a boat's gunwale or an open port on the side the sea comes from it pours in, and its water
+  surges along with it and can knock a small boat down. The foam you see is exactly the water that can come aboard.
+  Not the **breaking wave** on a shore.
+
 **Cabin**
 : The room under the ship's fore deck (D21): beds and portholes.
 
@@ -300,6 +306,10 @@ and the sailing word follows once in brackets.
 : A hull's underwater side seen from abeam: her body below the waterline and her keel. Water meeting it at a slant
   pushes it sideways, as a low wing, in proportion to the slant (`Fin`, B269): it resists her turning and her sliding.
 
+**Lying beam-on** (lying ahull)
+: A boat with her sails down left side-on to the sea: she rolls her most and ships the most water. **Head to sea**:
+  her bow held into the waves (by oars, a sea anchor), pitching instead of rolling.
+
 **Lower deck**
 : The ship's inside level under the main deck (D21): the oars out through its sides and the rowing place.
 
@@ -318,6 +328,11 @@ and the sailing word follows once in brackets.
 : Where the islands, their paths, rocks, trees and plants are, as plain sums of the seed (`IslandPlan`, `HillPath`,
   `IslandRocks`, `ForestTrees`, `BeachPlants`, `InlandPlants`): the land's face, which the sea, the sky, the far
   field and the shapes may read without leaning on the islands as raised.
+
+**Roll's damping** (eddies off the hull)
+: What stops a boat rolling on and on (B284): the water swirling off each face of the hull as it turns
+  (`HullWater.eddy`), not one fixed number for every boat. A roll that has not died before the next wave is the
+  sign she is lying wrong to the sea.
 
 **Rope ladder** (ratlines)
 : The ladders of rope from the ship's rails up each mast (D21), climbed hand over hand.
@@ -644,7 +659,8 @@ and the sailing word follows once in brackets.
   the first boat. For now it is laid off the village dock's head from the menu's Debug page.
 
 **Sideways drift** (leeway)
-: How much a boat slides sideways in the wind. A keel keeps it small.
+: How much a boat slides sideways in the wind. A keel keeps it small: it is a foil, lifting against the slide at a
+  few degrees, the more the faster she goes (B285, `Fin`), so a boat that has lost her way slides off.
 
 **Skip point**
 : A debug shortcut past the beginning, for playing it again: F6 the raft

@@ -396,7 +396,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B33 | The raft stops dead in a light wind when old waves are still running from another direction | M | later | builder |  | a spec; found by B01, docs/backlog/LOG.md |  |
 | B21 | Leaving the village under sail (the wind that brings you pins you there) (closed by the user, 2026-11-17) | M | done | builder |  |  |  |
 | B28 | Voices and the horn heard by real people | S | blocked | user |  | two people on two machines |  |
-| B284 | The water damps a boat's roll: eddies off the hull, not one fixed damping for every boat (the user's order: first) | S | ready | builder |  |  | `docs/backlog/B284-the-water-damps-the-roll.md` |
+| B284 | The water damps a boat's roll: eddies off the hull, not one fixed damping for every boat (the user's order: first) | S | doing | builder (pc2) |  |  | `docs/backlog/B284-the-water-damps-the-roll.md` |
 | B285 | The keel holds a boat across the wind: keels and the rudder are foils with lift, so leeway is small at speed (the user's order: second) | S | ready | builder | B284 |  | `docs/backlog/B285-the-keel-makes-lift.md` |
 | B286 | Breaking crests come aboard: where the foam is, the sea pours in and knocks a small boat down (the user's order: third) | M | ready | builder | B285 |  | `docs/backlog/B286-breaking-crests-come-aboard.md` |
 | B287 | A sea anchor for deep water: a cone on the anchor's line holds the bow into a storm (the user's order: fourth) | M | ready | builder | B286 |  | `docs/backlog/B287-a-sea-anchor.md` |
