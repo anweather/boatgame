@@ -12014,3 +12014,34 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
 - For the Unity half of B289: each machine sets the same draw against its own reading of the sign, so two machines can settle a borderline tick differently; the host's sign is sent with the moment's start.
 - The user's to say: a blow of 4 m/s knocks a sailor down (the builder's number); a chafed line is only loaded hard in a gale (about 17 m/s), so it would part only in weather that nearly takes the mast.
 
+
+## B294 Held weapons, the core half (2026-11-24, the PC's second clone, no Unity; from the tip; doing: the Unity half waits)
+- Did: `HeldPole` (`Scripts/Boats/`, in the core): a boat hook (2.4 m, 2 kg) or an oar (2.6 m, 3.5 kg) gripped at its
+  end, its tip following the hand along the way it points (`Tip`, `TipVelocity` from the hand's speed and the swing's
+  turn). Fending (`Fend`): the arm presses the tip on what it meets as a stiff spring (3,000 N a metre pressed in, 400 N
+  per m/s closing), never more than 300 N, on that body at the tip and the same back on the holder at the hand.
+  Striking (`Strike`): the struck body takes the blow's impulse (a third of the pole's mass at its tip, a little
+  rebound); the blow is that mass's energy at the tip's closing speed; 40 J or more knocks a sailor down (`Knocks`).
+- Proved (`dotnet test core --filter HeldPoleTests`):
+  - Fending off a drifting canoe moves it by the push: the canoe drifting at 0.8 m/s onto the raft's side, the boat
+    hook's tip on its side and the arm then straightened 0.6 m in a second: the push at most 294 N, the canoe kept 2.1 m
+    off the hand, it leaves at 0.34 m/s outward after 2.5 s (its twin, left alone, still drifting in at 0.17); the push
+    gave 142 N s and its momentum against its twin's changed by 133 N s (the rest the water's); the most it moved in one
+    step 9.6 mm, as its drift does: no teleport (`FendingOffADriftingCanoeMovesItByThePush`).
+  - A slow touch harms nothing, a fast swing knocks down: a touch at 1 m/s 0.3 J (the hook), 0.6 J (the oar); a swing
+    whose tip comes at 12 m/s 48 J and 84 J; the hook knocks down from 11.0 m/s at the tip, the oar from 8.3
+    (`ASlowTouchHarmsNothingAFastSwingKnocksDown`).
+  - `dotnet test core`: 652 of 653 passed (12 min 56 s): `ForestTreeTests.CheapOnTheWorkerThread` 401 ms against 400, the timing test, nothing of the forest touched.
+- Waits for the Unity half: no new button (holding the hook or an oar decides what the hand does, D7: the hand's
+  place and swing drive the tip, the tip's touch found by the physics' contacts); the knock-down called on the struck
+  sailor (`KnockedDown.Knock`, B296, on its own branch); the hit's sound; the push and the blow shared between
+  machines; a clip.
+- Layers: lint; the core tests.
+- Found on the way: B296's mark (a blow that changes a sailor's speed by 4 m/s) can never be met by a held pole: a
+  third of a 2 kg hook's mass at even 20 m/s changes an 80 kg sailor's speed by under 0.5 m/s. A pole's strike harms by
+  its blow's energy at the tip, not by the shove, so B294 has its own mark (40 J) and calls `Knock` itself; the 4 m/s
+  speed mark stays for rams and falls. The 40 J is mine, to be judged once a swing is felt in play (a boat hook's tip
+  needs 11 m/s, a hard swing; a slow push never comes near).
+  B294 is small in the core: the push, the blow and its mark. Most of it (the hand's swing, the contacts, the controls)
+  is Unity's.
+- For the user: is a hard swing of the hook or an oar (its tip at about 10 m/s) the right blow to knock a sailor down?
