@@ -219,6 +219,12 @@ and the sailing word follows once in brackets.
 **Field patch**, **plot** and **hedgerow**
 : Farmland on an island (D30): a ragged patch of plots, each its own crop, a hedgerow along every edge.
 
+**Fishing line**, its **float** and a **twitch**
+: A line trailed from the stern, held or made fast, with a float on it in the wake (not the canoe's float).
+  Where fish are under it the float **twitches** and bobs (more where birds are fishing): a chance moment
+  (B293), about one twitch in three a fish on the hook, else the bait taken. Hauled in, a fish or a bare
+  hook; a bare hook twitches no more until it is baited.
+
 **Flax**
 : A plant of long tough leaves the village has none of, the first thing worth
   a second crossing (B09; the village weaves it into a sail, B10). It grows in **stands**, clumps

@@ -12045,3 +12045,36 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
   The new files are the world module's (`tools/modules.txt`: `Scripts/Sea/Chance*`), with the clock and the seed,
   as every module's chance moments use them.
 - For the user: none.
+
+## B293 A bite on a fishing line, the core half (2026-11-24, the PC's second clone, no Unity; on B289; doing: the Unity half waits)
+- Did: `FishingLine` (`Scripts/Life/`, in the core): how much fish is under the float (`Water`: each school or pack of
+  `Shoal` whose middle is within 30 m, and 2 more while birds of a colony are fishing over it, `BirdsOver`, `Colony.At`'s
+  own birds); with water under it, on each whole 5 s of the world's clock a twitch may begin, fixed by the seed, the line
+  and the tick (`Seeded.Chance`, salt 2), about every 2 minutes over one school; the twitch is a chance moment (B289's
+  book: the budget and the one-at-a-time hold), drawn once after the float has bobbed 6 s, 1 in 3 a fish on the hook,
+  else the bait taken. `HaulIn` brings the fish (`LineHaul.Fish`) or a bare hook (`BareHook`); hauled while it bobs,
+  the bait is gone; a bare hook or a fish on twitches no more; `Bait` baits it again. Glossary: **fishing line**, its
+  **float** (not the canoe's) and a **twitch**.
+- Proved (`dotnet test core --filter FishingLineTests`):
+  - No twitch where there are no fish: 120 places across the open sea, 118 with no fish within 30 m, not one twitch
+    in ten minutes at any; trailed over 12 schools of baitfish off reefs for 15 minutes, all 12 twitched
+    (`NoTwitchWhereThereAreNoFish`).
+  - More where birds fish: the terns' fishing ground at noon has 12 birds fishing over it (none in a storm); the mean
+    wait for a twitch over one school 114 s, under fishing birds 37 s, over 2,000 lines each (`MoreTwitchesWhereBirdsAreFishing`).
+  - About a third: 3,000 twitches, 999 fish (0.333), 2,001 bare hooks, each settled at least 6 s after the twitch
+    (`AboutAThirdOfTwitchesLandAFish`).
+  - A bare hook lies still until baited, a fish taken off leaves it bare, hauled while it bobs the bait is gone
+    (`ABareHookTwitchesNoMoreUntilBaited`); 300 lines on a host at 60 steps a second and a second machine at 23: the
+    same twitch at the same moment and the same end (`TheSameOnTwoMachines`).
+  - `dotnet test core`: 659 of 660 passed (14 min 26 s, beside my own short runs in two other folders): `ForestTreeTests.CheapOnTheWorkerThread` 442 ms against 400, the timing test named before, nothing of the forest touched; alone it passes (366 ms).
+- Waits for the Unity half: the float's bob seen from the stern and a clip of a bite (the line a thing a hand holds or
+  ties to the rail, its float in the wake, the twitch drawn and heard); the fish an item, food; the bait an item; the
+  water taken where the float is each 5 s (the hour, the clock and the storm from the sky); the moment's start sent
+  (B289's `ChanceShared`). Nothing in play trails a line yet.
+- Layers: lint; the core tests.
+- Found on the way: a trailed line in the open sea is almost always over no fish (2 of 120 places): the open sea's
+  schools are one 420 m square in three, 30 m wide. A line pays near reefs and under birds. The birds' fishing ground
+  (`Colony.Ground`) and the schools (`Shoal`) are placed apart, from different sums of the seed: no school was within
+  30 m of the terns' ground; the line counts fishing birds as fish under it, as a sailor would. If the birds should
+  fish where the schools are, that is life's (D14) to join.
+- For the user: none.
