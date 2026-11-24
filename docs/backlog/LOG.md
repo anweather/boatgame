@@ -12046,3 +12046,79 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
 - Found on the way: (1) a sample at 1.5 pixels is a hair: the islet's outline (16 m) falls under a pixel at 7.5 km where
   the made islet (17.5 m) is just over, so the check counts an island "seen" from 1.5 pixels. (2) The outline is not
   inside the made island's shape: the city's outline stands 76 m to its made 59 m (the steps of I14 meet it).
+
+## I14 A generated island comes into detail in steps as you approach (2026-11-24, the PC's first clone)
+- What was there (I15's tip, the bench sailing past the gorge island 0.5 km off its reach, from 16 km before its middle
+  to as far beyond, at 120 m/s with the switch on, `-bench-sail-past`; `unity/Builds/I14/before-past.seen.txt`, the
+  film `docs/backlog/pictures/I14/sail-past-gorge-before.mp4`): its recipe's outline from 40 km in (I15's hills), the
+  whole island made by the one worker once within 9 km and swapped into the far view when made (seen at 8.4 km), raised
+  and shown in place of its far shape at 0.9 km off its reach (2 km from its middle), its far shape again 1.2 km past,
+  let go at 15 km behind. Where a change is seen from the deck: the far shape's swap to the raised island at 0.9 km
+  (the raised ground darker, a beach line); the outline's swap to the made shape at 8.4 km is a few pixels
+  (`before-steps-side-by-side.jpg`).
+- Did: three steps, each made on demand on the one worker, nearest first: the **stand-in** (the recipe's outline, at
+  once, any distance); the **coarse** island within 12 km off its reach (`MadeIslands.CoarseOf`: the maker's own
+  shape, `Fitted`, without its sites, its ground worked at once on 160 points a side; `IslandPlan.coarse`, `Detail` 1);
+  the **whole** island within 5 km (shaped again, sites and earthworks settled, its ground's tiles on the mesh's grid),
+  which alone is raised; a whole island past 8 km is let back down to its coarse step and all of it past 15 km.
+  `FarShapes` remakes a far shape when the plan's `Detail` rises and keeps the shape but takes the lighter plan when it
+  falls (so the made ground can be let go). The bench sails past (`-bench-sail-past`), films a sail (`-bench-film`) and
+  weighs the managed heap after a full collection before and after each sail.
+- The table (time and memory allocated on one core thread, the core's .NET build, `MadeIslandStepsCostTests`; points
+  drawn are the far shape's or the raised ground's grid):
+
+  | step | in, out (km off its reach) | points drawn | time to make: city / gorge / islet | allocated: city / gorge / islet |
+  |---|---|---|---|---|
+  | today: outline | any, until made | 160 x 160 | 0.2 ms + far shape 46 / 66 / 18 ms | 1.8 / 1.8 / 0.7 MB |
+  | today: whole, made | in at 9, out at 15 | far 160 x 160; raised from 2 km from its middle: 841 x 841 / 477 x 477 / 217 x 217 | 5.0 / 2.7 / 0.3 s + far 20 ms | 37 / 21 / 3.7 MB |
+  | stand-in | any, until coarse | 160 x 160 | as today's outline | as today's outline |
+  | coarse | in at 12, back to it past 8 | 160 x 160 | 156 / 140 / 96 ms + far 22 / 14 / 7 ms | 3.4 / 3.3 / 1.8 MB |
+  | whole | in at 5, out past 8 (to coarse) | as today's whole | as today's whole | as today's whole |
+
+  The coarse island stands within a fifth of the whole one's height (city 58 against 59 m, gorge 176 against 177, pines
+  90 against 90, islet 17 against 17: the test holds it); the stand-in does not lie inside it (the city's 76 m).
+- Seen from the deck after (the same sail, `sail-past-gorge-after.mp4`; `after-past.seen.txt`): the stand-in to 11.8 km,
+  coarse from 11.8 km, whole from 4.5 km, raised and shown at 0.9 km, the far shape again 1.2 km past, back to coarse at
+  8.2 km past, the stand-in from 15 km past. Every sample of both sails had something of the island a pixel high where
+  its peak stands 1.5 pixels over the horizon (128 of 128 for the gorge, 134 of 134 for the city). The stills of each
+  change, before and after side by side: `docs/backlog/pictures/I14/steps-side-by-side.jpg` (and today's,
+  `before-steps-side-by-side.jpg`): the stand-in's swap to the coarse island at 12 km and the coarse one's to the whole
+  at 4.5 km are a few pixels' change; the change that shows is the far shape's to the raised island at 0.9 km (the
+  raised ground darker and with its beach), which was there before.
+- The haze: not added. The far shapes are already drawn in the weather's own air (`Air.hlsl`), and the two new changes
+  are under a few pixels where they happen; the one change that shows is at 0.9 km, where a haze that hid it would hide
+  the island. No picture with and without, as nothing was built.
+- Sailing 15 km to the gorge island and on past it, after (`unity/Builds/I14/after2.csv`, the build at 1280x720,
+  120 m/s; the second clone's test host running beside it): the slowest frame 41.3 ms (the city's sail: 48.1 ms, a
+  collection); the managed heap after a full collection 54.4 MB before the gorge sail and 153.0 MB after it (the city's:
+  10.3 and 11.9 MB). Not within a tenth: the gorge's sail ends 16 km past it among the pine fells' and other islands,
+  each held there at its step; whether that is what is held at the end place on a fresh arrival is not measured.
+  Before (the same sail on I15's making; `before-past.csv`, the heap not settled): the slowest frame 30.9 ms, the heap
+  55 MB at the start and 199 MB at the end, unsettled; after, unsettled, 56 and 182 MB.
+- Switch off: nothing of the steps is used (`Islands` and `FarShapes` see no coarse plan); the quick scripted run
+  **c42270d57a05** to the bit, the golden views 24 of 24 within their limits against batch F's take (the batch's, below).
+- Layers: middle (the island maker's steps, the raising's choice), far (`FarShapes` by `Detail`), near (the frame meter's
+  sail, film and heap). The checks: the batch's.
+- Not done: the memory line (the gorge's sail ends with 153 MB held against 54 at its start, above); the three runs on a
+  quiet machine (the second clone's test host ran beside every timed run of this task; the nightly held the graphics
+  lock from 03:08 to 04:01). Set blocked on those two; the code is merged (behind the switch).
+- Found on the way: (1) the bench's heap without a collection (`GC.GetTotalMemory(false)`) counts garbage and swings
+  by 100 MB in a sail; only the settled number means anything. (2) What holds the 150 MB at the gorge's end place is not
+  found: the made grounds are a few MB each by the core's count; the raised islands, the far shapes' plans and the clouds',
+  birds' and swell's own caches are the suspects. (3) The far shape's hand-over to the raised island at 0.9 km is the one
+  change seen from the deck (darker ground, a beach line): older than this task.
+- For the user: the film `docs/backlog/pictures/I14/sail-past-gorge-after.mp4` (before: `...-before.mp4`, 4 times the
+  bench's own speed, which is itself about 15 times a ship's): do the steps show to you anywhere but at the last hand-over?
+
+## The PC's batch G: I15, I14 (2026-11-24, the PC's first clone)
+- Stacked on a8b40a5d, a commit each (code, then its docs). The second clone's test host ran beside every check, and the
+  nightly held the graphics lock 03:08 to 04:01 (I waited).
+- Lint no errors; compiled; the Editor's tests 31 classes all passed; the tools' tests 188 of 188; `dotnet test core`
+  650 of 651 (`ForestTreeTests.CheapOnTheWorkerThread`, 433 ms against 400 under load, the timing test named every
+  batch); the made-island long tests (`MadeIslandsBackgroundTests`: coarse in 0.2 s, whole in 5.8 s; `MadeIslandsLetGoTests`;
+  `MadeIslandsOutlineSeenTests`; `MadeIslandStepsCostTests`) pass; the quick scripted run **c42270d57a05** (its kept file
+  not written); the golden views 24 of 24 within their limits against batch F's take; the horizon guards as on the tip
+  (black 2, flat 21, haze 8, near 0, block 2); `body` 0 m, `hands` 0.028 m; the sea views one round 289, 307, 286, 252 fps
+  against their lines 189, 230, 189, 150 (an Editor open beside). Outputs: `unity/Builds/batchG/`.
+- My own core test host hung once (a lock taken in two orders in the first draft of the steps' worker, mended before
+  the commit); it was left to end by itself, as stopping it by its number was refused.
