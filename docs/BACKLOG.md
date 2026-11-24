@@ -474,7 +474,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B290 | Lightning on the mast: St Elmo's fire crawls up the mastheads first, and a strike can split a mast (D23) | M | ready | builder | B289 |  | `docs/backlog/B290-lightning-on-the-mast.md` |
 | B291 | A chafed line can part: a hard-loaded line frays where it rubs, then may snap and the sail flogs (D23) | S | doing | builder | B289 |  | `docs/backlog/B291-a-chafed-line-parts.md` |
 | B292 | A freak wave in a great storm: a deep trough opens ahead and a wall of water breaks over the boat (D23) | S | ready | builder | B289, B286 |  | `docs/backlog/B292-a-freak-wave.md` |
-| B293 | A bite on a fishing line: a trailed line twitches and its float bobs, then a fish or the bait taken (D23) | S | ready | builder | B289 |  | `docs/backlog/B293-a-bite-on-the-line.md` |
+| B293 | A bite on a fishing line: a trailed line twitches and its float bobs, then a fish or the bait taken (D23) | S | doing | builder | B289 |  | `docs/backlog/B293-a-bite-on-the-line.md` |
 | B294 | Held weapons: a boat hook and an oar fend off and strike, by the swing of the hand (D24) | M | ready | builder |  |  | `docs/backlog/B294-held-weapons.md` |
 | B295 | Ramming: a boat struck by another's bow is holed and left sinking, never sunk outright (D24) | S | doing | builder |  |  | `docs/backlog/B295-ramming.md` |
 | B296 | Knocked down, helped up: a badly hurt sailor falls and can't use their hands until a crewmate helps them up or they rest (D24) | S | doing | builder |  |  | `docs/backlog/B296-knocked-down.md` |
