@@ -34,19 +34,17 @@ console.log(`unity/Builds/Boat-${name}-windows.zip ${Math.floor(statSync(zip).si
 const notes = path.join(root, 'unity', 'Builds', 'release-notes.md');
 writeFileSync(notes, `You begin wrecked on a small island. Build a raft from what washed up, and sail to the smoke on the horizon: a village. Alone or with friends, with voices. Windows, 64-bit. Unzip and run \`Boat/Boat.exe\`.
 
-**New in 0.0.10**
-- **Huts you can walk into.** The village's huts are bigger, with a doorway you walk through to an earth floor, rafters overhead, a hearth ring, mats, a net and flax inside. Indoors the wind and rain are quieter.
-- **Everything built from one set of materials.** The flax rack, the loom, the new mast, the torches and their rack, the fire's ring and seats, the canoe yard and the hut walls (woven panels round lashed posts) are built the same way as the dock; the boats, the wreck and what you carry take the same wood, rope, cloth and stone.
-- **Islands shape the swell.** Behind an island the swell is lower; beside it a bent swell crosses the open one. A storm's long swell now arrives before the storm itself: a warning to read.
-- **Hold on in a gust.** A strong gust throws someone standing empty-handed off the boat; holding the tiller, an oar, a line or a spar keeps you aboard. Its dark band comes down the wind from some 100 m off: time to take hold.
-- **The sky to steer by.** The pole star sits where it should, a little brighter than its neighbours, with three pointer stars leading to it, in the sky and in a glass sea. The low sun turns orange-red as it sinks.
-- **Sandcastles.** A shelf of moulds by the village beach (take one, put it back); a castle can be stamped on a heap you poured by hand.
-- **Together.** You see another player's bucket dip and their hands on what they carry ashore; hurried strokes splash.
-- **Fixed from 0.0.9:** a raft of your own tied up when you saved comes back tied after a load, and islands coming into view no longer pause the game.
+**New in 0.0.11**
+- **The ship, an early look.** From the menu's Debug page, a three-masted ship lies moored off the village dock's head: her tarred planks laid one by one, three levels to walk with stairs between them (the rowers' lower deck and its oar ports, the main deck under the masts, the wheel deck aft and the fore deck over the cabin), and no sea inside her. Swim out and climb her side. She is steered by the wheel on her wheel deck: take its rim, hold A or D, and it stays where you leave it.
+- **Nights.** Far clouds on an overcast night melt into their own light, and the line where the night sea meets the sky is clean.
+- **Generated islands, an early look, off by default.** The Debug page's advanced rows have a switch for islands made by the island maker, from the next start: each in its biome's colours, coming into view in steps as you sail toward it, far ones duller.
 
 **Known**
+- The ship has no gangway yet: reach her by swimming from the dock's head. Her rope ladders do not yet reach her masts, and cannot be climbed.
 - The sinking sun's disc is a flat, dull circle, darker than the glare round it: being reworked.
 - Swimming under the raft in a big swell, the view can dip into the logs for a moment.
+
+**New in 0.0.10**: huts you can walk into, everything built from one set of materials, islands shaping the swell and a storm's swell ahead of it, holding on in a gust, the pole star, the shelf of moulds and poured castles, more seen of each other together; a tied raft loads tied, islands come into view without a pause.
 
 **New in 0.0.9**: fixes from the first playtest, the frame rate won back, the canoe's outrigger and the crossing to the forest island, two rafts moored at the dock for a second player, hands on everything you hold, calm bodies when hurried, sand that looks like sand and moves, hands in the sand, whitecaps, F9 to the stormy open sea, one storm worth watching, the plank dock and frayed thatch, plants and rocks on both islands.
 
