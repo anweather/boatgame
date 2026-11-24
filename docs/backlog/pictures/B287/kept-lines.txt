@@ -1,0 +1,273 @@
+B287 the sea anchor and the wind on the hull: every kept sailing line on B286 (before) and B287 (after); each line that moved, its numbers before -> after (a line whose wording changed, lived to OVER, is shown whole); seas on both; cone, the new measure, on B287 (before it, the first try without the wind on the hull, the cone held nothing: see the log).
+
+== default: 50 lines before, 50 after
+  9 the first crossing: 56->54, 1.79->1.80, -0.9->-0.7, 57->56
+  H02 swell ahead: 1.11->1.12, 1.78->1.79, 3.8->3.9
+  H02 swell on the bow: 1.28->1.27, 2.7->3.0, 1.41->1.43, 3.3->3.4
+  H02 swell abeam: 2.5->2.4, 0.83->0.82, 2.3->2.2
+  H02 swell on the quarter: 1.40->1.43, 3.2->3.5, 1.33->1.37
+  H02 swell astern: 1.12->0.92, 3.3->2.3, 1.86->1.83
+    arrived in                                     Unity   6 min 03 s   core   5 min 54 s     -2%  ok: 56->54
+  NEW/CHANGED SHAPE:   its speed (m/s)                                Unity         1.76   core          1.8     +2%  ok
+    rowed in after it broke (s)                    Unity           61   core           56     -8%  ok: 57->56, -7->-8
+    carried, lowest (m)                            Unity         -0.8   core         -0.7    +13%: -0.9->-0.7, -12->+13
+    ahead: 1.11->1.12, +7->+8
+    ahead: 1.78->1.79
+    on the bow: 1.28->1.27
+    on the bow: 1.41->1.43, +6->+8
+    abeam: 0.83->0.82, +46->+44
+  NEW/CHANGED SHAPE:   on the quarter: roll rms (deg)                 Unity         1.18   core         1.43    +21%
+    on the quarter: 1.33->1.37, +10->+13
+  NEW/CHANGED SHAPE:   astern: roll rms (deg)                         Unity          0.9   core         0.92     +2%
+    astern: 1.86->1.83, -4->-5
+  the swell's shape: 1.30->1.29, 2.14->2.18, 2.24->2.23
+== roll: 24 lines before, 24 after
+  H02 swell ahead: 3.40->3.42, 6.1->6.2, 6.3->6.0
+  H02 swell on the bow: 3.48->3.49, 5.6->5.5
+  H02 swell abeam: 3.44->3.43, 5.9->6.1, 2.44->2.42, 4.2->4.0
+  H02 swell on the quarter: 7.0->6.9, 2.67->2.64, 5.9->5.2
+  H02 swell astern: 3.34->3.36, 6.0->5.5, 3.00->2.96, 6.1->6.6
+  H02 swell ahead: 24.19->5.27, 125.0->14.5, 20.16->4.88, 76.8->13.3
+  H02 swell on the bow: 176.66->4.48, 180.0->11.0, 3.45->7.04, 8.5->16.3
+  H02 swell abeam: 4.11->157.36, 10.5->180.0, 5.03->30.07, 12.6->77.0
+  H02 swell on the quarter: 4.57->5.19, 15.6->11.5, 6.52->6.22, 18.2->17.7
+  H02 swell astern: 22.41->12.36, 118.2->67.7, 20.42->15.57, 75.4->68.5
+  H02 swell ahead: 1.09->1.12, 4.0->3.6, 7.1->6.8
+  H02 swell on the bow: 1.99->2.09, 4.3->5.7, 6.0->6.1
+  H02 swell abeam: 1.88->1.90, 4.4->3.9, 2.94->2.92, 4.8->4.6
+  H02 swell on the quarter: 2.04->1.90, 5.0->4.6, 3.16->3.12, 6.3->5.6
+  H02 swell astern: 1.26->1.86, 3.2->4.6
+  H02 swell ahead: 49.44->12.56, 177.6->40.1, 38.05->5.20, 88.3->13.6
+  H02 swell on the bow: 153.03->7.95, 180.0->22.7, 50.66->6.62, 85.5->16.3
+  H02 swell abeam: 4.85->146.70, 12.1->180.0, 5.36->41.53, 14.9->85.4
+  H02 swell on the quarter: 7.79->9.33, 25.0->27.3, 6.35->9.62, 14.0->59.7
+  H02 swell astern: 30.78->153.81, 179.4->180.0, 30.80->51.19, 89.5->84.2
+== ship: 13 lines before, 13 after
+== course: 34 lines before, 34 after
+  B270 Ship no sail, the wheel centred, a 1.0 m swell (101 m long), lying still: 59->58, 12.0->11.9, 15.3->14.8
+  B270 Ship no sail, the wheel centred, a 1.0 m swell (101 m long), lying still: 9.4->9.5
+  B270 Ship no sail, the wheel centred, a 1.0 m swell (101 m long), lying still: 107->108
+  B270 Ship middle+fore+aft set 0.40 at 6.1 knots, 90 degrees off a wind level 2.0, the wheel hard over away fro: 5.3->6.1, 45->40, 79->68, 127->136, 124->142
+== oars: 14 lines before, 14 after
+  B273 Ship rowed 0 degrees off a wind level 2.0, the sails furled, one player: 2.0->-0.7, 77->73
+  B273 Ship rowed 40 degrees off a wind level 2.0, the sails furled, one player: 0.9->0.2, 68->66
+  B273 Ship rowed by one player in a 1.0 m swell (101 m long) from 0 degrees off her bow, no wind: 3.0->2.9
+  B273 Ship rowed by one player in a 1.0 m swell (101 m long) from 45 degrees off her bow, no wind: 3.0->2.9
+  B273 Ship rowed by one player in a 1.0 m swell (101 m long) from 90 degrees off her bow, no wind: 3.0->2.9
+  B273 Ship rowed by one player in a 1.0 m swell (101 m long) from 135 degrees off her bow, no wind: 3.1->3.0
+  B273 Ship rowed by one player in a 1.0 m swell (101 m long) from 180 degrees off her bow, no wind: 3.1->3.0
+== weather: 110 lines before, 110 after
+  B277 Ship in a 1 m swell (1.4 m significant), lying still, no sail, the sea ahead: 1.0->0.9, 2.1->2.0
+  B277 Ship in a 1 m swell (1.4 m significant), rowed by one player, steered, the sea ahead: 0.4->0.5, 3.1->3.0, 2.7->2.4
+  B277 Ship in a 1 m swell (1.4 m significant), lying still, no sail, the sea abeam: 3.6->3.5
+  B277 Ship in a 1 m swell (1.4 m significant), rowed by one player, steered, the sea abeam: 3.6->3.7, 2.8->2.7
+  B277 Ship in a 1 m swell (1.4 m significant), lying still, no sail, the sea astern: 0.5->0.4, 0.4->0.5
+  B277 Ship in a 1 m swell (1.4 m significant), rowed by one player, steered, the sea astern: 2.5->2.4
+  B277 Ship in the fresh sea (2.0 m significant), lying still, no sail, the sea ahead: 1.8->4.1, 7.8->12.7, 2.3->2.0, 7.5->6.5, 1.4->3.3, 0.1->-0.8
+  B277 Ship in the fresh sea (2.0 m significant), rowed by one player, steered, the sea ahead: 1.0->2.5, 3.0->6.6, 2.6->2.2, 8.9->6.8, 0.8->2.1, 1.4->-0.7
+  B277 Ship in the fresh sea (2.0 m significant), lying still, no sail, the sea abeam: 3.9->4.0, 12.0->14.0, 2.1->2.0, 6.3->5.6, 3.1->3.3, 0.3->1.4
+  B277 Ship in the fresh sea (2.0 m significant), rowed by one player, steered, the sea abeam: 12.4->15.2, 1.8->1.7, 6.1->5.0, 0.01->0.17, 0.8->0.9, 109->203
+  B277 Ship in the fresh sea (2.0 m significant), lying still, no sail, the sea astern: 2.9->2.2, 7.0->6.3, 2.2->1.9, 6.0->4.5, 2.5->1.8, 0.8->4.3
+  B277 Ship in the fresh sea (2.0 m significant), rowed by one player, steered, the sea astern: 2.3->2.2, 5.6->6.1, 2.1->1.9, 5.5->4.9, 1.9->1.8, 3.1->5.0
+  B277 Ship in a gale's sea (4.0 m significant), lying still, no sail, the sea ahead: 8.0->8.3, 23.7->26.8, 4.4->3.8, 15.0->12.3, 6.5->6.6, 2->3, 0.38->0.58, -0.6->-2.4, 166->57
+  B277 Ship in a gale's sea (4.0 m significant), rowed by one player, steered, the sea ahead: 8.5->7.1, 25.7->20.9, 3.9->4.4, 14.2->14.3, 6.9->5.6, 3->1, 0.79->0.20, -0.0->-2.4, 225->57
+  B277 Ship in a gale's sea (4.0 m significant), lying still, no sail, the sea abeam: 9.3->8.9, 27.4->26.0, 3.2->5.3, 9.3->12.5, 7.9->6.9, 0.86->0.89, 0.9->1.9, 16->23
+  B277 Ship in a gale's sea (4.0 m significant), rowed by one player, steered, the sea abeam: 10.4->11.9, 28.5->37.1, 2.6->2.8, 9.0->7.5, 8.8->9.3, 6->10, 0.59->0.77, 0.5->0.2, 16->23
+  B277 Ship in a gale's sea (4.0 m significant), lying still, no sail, the sea astern: 4.6->6.7, 13.0->18.9, 13.9->14.3, 3.7->5.3, 1->0, 0.35->0.00, 3.6->9.9
+  B277 Ship in a gale's sea (4.0 m significant), rowed by one player, steered, the sea astern: 5.2->6.2, 12.8->15.2, 5.6->5.7, 15.0->12.8, 4.2->5.1, 0->1, 0.25->0.27, 3.6->9.8
+  B277 Ship in a great storm's sea (10.4 m significant), lying still, no sail, the sea ahead: 11.3->19.5, 28.8->43.9, 3.4->3.0, 11.6->8.3, 9.4->15.2, 13->30, 0.83->1.16, -0.5->-5.8, 74->42
+  B277 Ship in a great storm's sea (10.4 m significant), rowed by one player, steered, the sea ahead: 10.9->19.8, 30.7->55.5, 3.6->3.8, 13.2->16.5, 9.0->16.3, 13->30, 1.23->1.73, 0->1, 0->1, -0.4->-3.7, 80->93
+  NEW/CHANGED SHAPE: B277 Ship in a great storm's sea (10.4 m significant), lying still, no sail, the sea abeam: roll 14.5 deg rms, 38.2 at most; pitch 3.5 rms, 11.3 at most; heel 11.9 on average; a lee oar port's sill un
+  NEW/CHANGED SHAPE: B277 Ship in a great storm's sea (10.4 m significant), rowed by one player, steered, the sea abeam: roll 13.0 deg rms, 31.3 at most; pitch 2.8 rms, 8.6 at most; heel 11.3 on average; a lee oar port's 
+  NEW/CHANGED SHAPE: B277 Ship in a great storm's sea (10.4 m significant), lying still, no sail, the sea astern: roll 3.1 deg rms, 8.8 at most; pitch 3.7 rms, 10.2 at most; heel 2.4 on average; a lee oar port's sill unde
+  B277 Ship in a great storm's sea (10.4 m significant), rowed by one player, steered, the sea astern: 5.2->2.4, 18.3->7.3, 6.7->3.7, 22.4->8.3, 4.1->1.8, 2->0, 0.72->0.00, 4.0->11.3
+  B277 Ship in a 1 m swell, the sea abeam, lying still, what a walker feels: 3.7->3.5, 0.17->0.16, 3.7->3.5, 0.14->0.13, 3.7->3.5, 0.74->0.76, 0.12->0.11
+  B277 the raft in a 1 m swell, the sea abeam, lying still: 5.1->5.3, 0.66->0.60, 0.25->0.22
+  B277 Ship in a 1 m swell, the sea ahead, lying still, what a walker feels: 3.3->3.2, 0.73->0.69, 3.3->3.2, 0.72->0.68, 3.3->3.2
+  B277 the raft in a 1 m swell, the sea ahead, lying still: 5.1->4.4, 0.60->0.59
+  B277 Ship in the fresh sea, the sea abeam, lying still, what a walker feels: 12.0->14.0, 3.56->2.31, 0.85->0.44, 12.0->14.0, 3.30->1.97, 0.62->0.35, 12.0->14.0, 3.44->3.05, 0.77->0.50
+  B277 the raft in the fresh sea, the sea abeam, lying still: 17.0->12.9, 1.90->1.28, 0.62->0.30
+  B277 Ship in the fresh sea, the sea ahead, lying still, what a walker feels: 8.2->12.8, 2.96->2.49, 0.51->0.52, 8.2->12.8, 2.73->2.71, 0.52->0.51, 8.2->12.8, 2.41->2.98, 0.42->0.49
+  B277 the raft in the fresh sea, the sea ahead, lying still: 18.6->15.8, 1.59->1.30, 0.67->0.36
+  B277 Ship in a gale's sea, the sea abeam, lying still, what a walker feels: 27.8->27.3, 5.31->3.89, 0.92->0.65, 27.8->27.3, 4.86->3.11, 0.93->0.45, 27.8->27.3, 5.43->4.50, 0.97->0.60
+  B277 the raft in a gale's sea, the sea abeam, lying still: 27.3->23.9, 2.87->2.39, 2.59->0.52
+  B277 Ship in a gale's sea, the sea ahead, lying still, what a walker feels: 23.7->26.8, 5.45->4.97, 1.02->0.81, 23.7->26.8, 6.08->4.30, 1.02->0.70, 23.7->26.8, 5.42->4.33, 0.88->0.66
+  B277 the raft in a gale's sea, the sea ahead, lying still: 29.0->26.9, 3.07->2.41, 0.61->0.39
+== limit: 34 lines before, 34 after
+== lean: 23 lines before, 23 after
+  B280 Ship in the fresh sea, the sea abeam, lying still, the lids left open: 0.4->1.2
+  B280 Ship in a gale's sea, the sea abeam, lying still, the lids left open: 2.16->0.73, 1.4->1.5, 0.2->1.8
+  B280 Ship in the fresh sea, the sea abeam, lying still, the lids shutting themselves: 0.4->1.2
+  B280 Ship in a gale's sea, the sea abeam, lying still, the lids shutting themselves: 59->62, 41->38, 0.3->2.1
+  B280 Ship in the fresh sea, the sea abeam, rowed by one player, the lids left open: 0.03->0.00
+  B280 Ship in a gale's sea, the sea abeam, rowed by one player, the lids left open: 1.76->1.67, 1.4->1.7, 0.2->1.1
+  B280 Ship in the fresh sea, the sea abeam, rowed by one player, the lids shutting themselves: 0.03->0.00
+  B280 Ship in a gale's sea, the sea abeam, rowed by one player, the lids shutting themselves: 85->73, 15->27, 0.2->0.8
+== warns: 7 lines before, 7 after
+  B281 Ship all sail set over 30 s, 90 degrees off a wind level 2.0 (2.0 m sea): 6.4->6.3, 2.37->2.36, 1.41->1.42
+  B281 Ship all sail set over 30 s, 90 degrees off a wind level 3.0 (2.6 m sea): 13.8->13.7, 1.91->1.93, 0.35->0.45, 40->23
+  B281 Ship all sail set over 30 s, 90 degrees off a wind level 4.0 (4.0 m sea): 23.5->22.9, 1.22->1.28, -0.59->-0.68, 3->2, 20->15, 29->30, 15->32
+  B280 Ship in the fresh sea, the sea ahead, rowed by one player, the lids shutting themselves: 1.2->-0.9
+  B280 Ship in the fresh sea, the sea abeam, rowed by one player, the lids shutting themselves: 0.03->0.00
+  B280 Ship in a gale's sea, the sea ahead, rowed by one player, the lids shutting themselves: 0.00->0.02, 26->11, 74->89, -0.1->-2.3
+  B280 Ship in a gale's sea, the sea abeam, rowed by one player, the lids shutting themselves: 85->73, 15->27, 0.2->0.8
+== seas: 40 lines before, 40 after
+  B284 the raft in a fresh sea (2.0 m significant), beam-on, the sails down, no one bailing: 5.1->5.3, 20.7->19.7
+  B284 the raft in a fresh sea (2.0 m significant), head to sea, the sails down, no one bailing: 6.5->6.0
+  B284 the dugout in a fresh sea (2.0 m significant), beam-on, the sails down, one bailing: 33.9->37.7, 16->21, 0.13->0.17, 0.70->0.66
+  B284 the dugout in a fresh sea (2.0 m significant), head to sea, the sails down, one bailing: 6.0->9.2, 17.8->30.6, 5->9, 0.04->0.07, 0.15->0.34
+  B284 the village canoe in a fresh sea (2.0 m significant), beam-on, the sails down, one bailing: 6.2->5.9, 21.7->23.6, 0.79->0.71
+  B284 the village canoe in a fresh sea (2.0 m significant), head to sea, the sails down, one bailing: 10.5->9.7, 0.04->0.05
+  B284 the ship in a fresh sea (2.0 m significant), beam-on, the sails down, 2 bailing: 3.8->4.6, 10.8->13.7
+  B284 the ship in a fresh sea (2.0 m significant), head to sea, the sails down, 2 bailing: 1.5->2.0, 5.1->6.4
+  B284 the raft in a strong sea (2.6 m significant), beam-on, the sails down, no one bailing: 6.6->6.7, 24.0->22.9
+  B284 the raft in a strong sea (2.6 m significant), head to sea, the sails down, no one bailing: 15.1->15.0
+  B284 the dugout in a strong sea (2.6 m significant), beam-on, the sails down, one bailing: 139.0->136.8, 0.14->0.07, 57->63
+  NEW/CHANGED SHAPE: B284 the dugout in a strong sea (2.6 m significant), head to sea, the sails down, one bailing: roll 60.7 deg rms, 180.0 at most; at most 100 % water in it (0.80 m3; 0.17 m3 poured in by breaking crest
+  B284 the village canoe in a strong sea (2.6 m significant), beam-on, the sails down, one bailing: 7.5->6.9, 27.0->27.3, 17->20, 0.14->0.16, 0.59->0.65
+  B284 the village canoe in a strong sea (2.6 m significant), head to sea, the sails down, one bailing: 4.6->4.2, 12.9->11.9, 7->3, 0.06->0.03, 0.12->0.03
+  B284 the ship in a strong sea (2.6 m significant), beam-on, the sails down, 2 bailing: 8.1->8.3, 20.2->23.2
+  B284 the ship in a strong sea (2.6 m significant), head to sea, the sails down, 2 bailing: 4.2->5.2, 10.3->14.8, 0.01->0.00, 0.01->0.00
+  B284 the raft in a gale's sea (4.0 m significant), beam-on, the sails down, no one bailing: 8.1->7.6, 51.3->55.3
+  B284 the raft in a gale's sea (4.0 m significant), head to sea, the sails down, no one bailing: 3.7->4.4, 23.7->23.8
+  B284 the dugout in a gale's sea (4.0 m significant), beam-on, the sails down, one bailing: 131.0->168.8, 0.20->0.00, 72->4
+  B284 the dugout in a gale's sea (4.0 m significant), head to sea, the sails down, one bailing: 60.5->156.0, 100->56, 0.80->0.45, 0.45->0.06, 152->31
+  NEW/CHANGED SHAPE: B284 the village canoe in a gale's sea (4.0 m significant), beam-on, the sails down, one bailing: roll 143.1 deg rms, 180.0 at most; at most 100 % water in it (0.80 m3; 0.23 m3 poured in by breaking c
+  B284 the village canoe in a gale's sea (4.0 m significant), head to sea, the sails down, one bailing: 4.8->4.7, 15.8->16.1, 4->6, 0.03->0.05, 0.03->0.11
+  B284 the ship in a gale's sea (4.0 m significant), beam-on, the sails down, 2 bailing: 9.1->11.4, 25.6->35.3, 0.00->0.20
+  B284 the ship in a gale's sea (4.0 m significant), head to sea, the sails down, 2 bailing: 5.6->5.9, 14.0->15.2, 0.02->0.01
+  B284 the raft in a great storm's sea (10.4 m significant), beam-on, the sails down, no one bailing: 10.0->9.9, 67.6->40.6
+  B284 the raft in a great storm's sea (10.4 m significant), head to sea, the sails down, no one bailing: 2.3->3.3, 13.7->25.4
+  B284 the dugout in a great storm's sea (10.4 m significant), beam-on, the sails down, one bailing: 163.8->167.8, 29->10, 0.23->0.08, 0.08->0.03
+  B284 the dugout in a great storm's sea (10.4 m significant), head to sea, the sails down, one bailing: 106.0->165.0, 0.48->0.02, 101->8
+  B284 the village canoe in a great storm's sea (10.4 m significant), beam-on, the sails down, one bailing: 168.7->169.9, 0.10->0.13, 7->9
+  B284 the village canoe in a great storm's sea (10.4 m significant), head to sea, the sails down, one bailing: 170.7->167.0, 7->8
+  B284 the ship in a great storm's sea (10.4 m significant), beam-on, the sails down, 2 bailing: 11.3->15.1, 32.2->63.9, 0->12, 0.05->56.00, 0.05->0.00
+  B284 the ship in a great storm's sea (10.4 m significant), head to sea, the sails down, 2 bailing: 6.0->8.3, 18.9->25.7, 1.76->0.00, 0.02->0.00
+
+== seas before (B286)
+B284 the raft heeled 15 degrees in still water from its rest (0.0) and let go: back within 5 degrees after 0.4 s; rolls with a period of 0.6 s; each swing's top -5.6, +3.6, -2.6, +2.1, -1.7, +1.4
+B284 the dugout heeled 15 degrees in still water from its rest (0.0) and let go: back within 5 degrees after 5.5 s; rolls with a period of 3.3 s; each swing's top -11.2, +8.1, -6.0, +4.9, -3.7, +3.2
+B284 the village canoe heeled 15 degrees in still water from its rest (+3.2) and let go: back within 5 degrees after 0.4 s; rolls with a period of 0.6 s; each swing's top -2.3, +1.0, -0.8, +0.7, -0.7, +0.6
+B284 the ship heeled 15 degrees in still water from its rest (0.0) and let go: back within 5 degrees after 5.7 s; rolls with a period of 5.1 s; each swing's top -9.5, +5.7, -4.6, +3.4, -3.1, +2.4
+B286 a fresh sea (2.0 m significant): breaking at 1.7 % of the sea's surface, fully at 0.0 %; its crests run at 3.7 m/s
+B286 a strong sea (2.6 m significant): breaking at 1.4 % of the sea's surface, fully at 0.0 %; its crests run at 4.6 m/s
+B286 a gale's sea (4.0 m significant): breaking at 1.8 % of the sea's surface, fully at 0.0 %; its crests run at 5.7 m/s
+B286 a great storm's sea (10.4 m significant): breaking at 4.9 % of the sea's surface, fully at 0.0 %; its crests run at 7.2 m/s
+B284 the raft in a fresh sea (2.0 m significant), beam-on, the sails down, no one bailing: roll 5.1 deg rms, 20.7 at most; at most 0 % water in it (0.00 m3; 0.00 m3 poured in by breaking crests, 0.00 through the ports); lived
+B284 the raft in a fresh sea (2.0 m significant), head to sea, the sails down, no one bailing: roll 1.8 deg rms, 6.5 at most; at most 0 % water in it (0.00 m3; 0.00 m3 poured in by breaking crests, 0.00 through the ports); lived
+B284 the dugout in a fresh sea (2.0 m significant), beam-on, the sails down, one bailing: roll 10.6 deg rms, 33.9 at most; at most 16 % water in it (0.13 m3; 0.70 m3 poured in by breaking crests, 0.00 through the ports); lived
+B284 the dugout in a fresh sea (2.0 m significant), head to sea, the sails down, one bailing: roll 6.0 deg rms, 17.8 at most; at most 5 % water in it (0.04 m3; 0.15 m3 poured in by breaking crests, 0.00 through the ports); lived
+B284 the village canoe in a fresh sea (2.0 m significant), beam-on, the sails down, one bailing: roll 6.2 deg rms, 21.7 at most; at most 16 % water in it (0.13 m3; 0.79 m3 poured in by breaking crests, 0.00 through the ports); lived
+B284 the village canoe in a fresh sea (2.0 m significant), head to sea, the sails down, one bailing: roll 3.7 deg rms, 10.5 at most; at most 3 % water in it (0.03 m3; 0.04 m3 poured in by breaking crests, 0.00 through the ports); lived
+B284 the ship in a fresh sea (2.0 m significant), beam-on, the sails down, 2 bailing: roll 3.8 deg rms, 10.8 at most; at most 0 % water in it (0.04 m3; 0.00 m3 poured in by breaking crests, 0.04 through the ports); lived
+B284 the ship in a fresh sea (2.0 m significant), head to sea, the sails down, 2 bailing: roll 1.5 deg rms, 5.1 at most; at most 0 % water in it (0.00 m3; 0.00 m3 poured in by breaking crests, 0.00 through the ports); lived
+B284 the raft in a strong sea (2.6 m significant), beam-on, the sails down, no one bailing: roll 6.6 deg rms, 24.0 at most; at most 0 % water in it (0.00 m3; 0.00 m3 poured in by breaking crests, 0.00 through the ports); lived
+B284 the raft in a strong sea (2.6 m significant), head to sea, the sails down, no one bailing: roll 2.9 deg rms, 15.1 at most; at most 0 % water in it (0.00 m3; 0.00 m3 poured in by breaking crests, 0.00 through the ports); lived
+B284 the dugout in a strong sea (2.6 m significant), beam-on, the sails down, one bailing: roll 139.0 deg rms, 180.0 at most; at most 100 % water in it (0.80 m3; 0.14 m3 poured in by breaking crests, 0.00 through the ports); OVER at 57 s
+B284 the dugout in a strong sea (2.6 m significant), head to sea, the sails down, one bailing: roll 9.5 deg rms, 28.8 at most; at most 10 % water in it (0.08 m3; 0.23 m3 poured in by breaking crests, 0.00 through the ports); lived
+B284 the village canoe in a strong sea (2.6 m significant), beam-on, the sails down, one bailing: roll 7.5 deg rms, 27.0 at most; at most 17 % water in it (0.14 m3; 0.59 m3 poured in by breaking crests, 0.00 through the ports); lived
+B284 the village canoe in a strong sea (2.6 m significant), head to sea, the sails down, one bailing: roll 4.6 deg rms, 12.9 at most; at most 7 % water in it (0.06 m3; 0.12 m3 poured in by breaking crests, 0.00 through the ports); lived
+B284 the ship in a strong sea (2.6 m significant), beam-on, the sails down, 2 bailing: roll 8.1 deg rms, 20.2 at most; at most 0 % water in it (0.01 m3; 0.00 m3 poured in by breaking crests, 0.01 through the ports); lived
+B284 the ship in a strong sea (2.6 m significant), head to sea, the sails down, 2 bailing: roll 4.2 deg rms, 10.3 at most; at most 0 % water in it (0.01 m3; 0.00 m3 poured in by breaking crests, 0.01 through the ports); lived
+B284 the raft in a gale's sea (4.0 m significant), beam-on, the sails down, no one bailing: roll 8.1 deg rms, 51.3 at most; at most 0 % water in it (0.00 m3; 0.00 m3 poured in by breaking crests, 0.00 through the ports); lived
+B284 the raft in a gale's sea (4.0 m significant), head to sea, the sails down, no one bailing: roll 3.7 deg rms, 23.7 at most; at most 0 % water in it (0.00 m3; 0.00 m3 poured in by breaking crests, 0.00 through the ports); lived
+B284 the dugout in a gale's sea (4.0 m significant), beam-on, the sails down, one bailing: roll 131.0 deg rms, 180.0 at most; at most 100 % water in it (0.80 m3; 0.20 m3 poured in by breaking crests, 0.00 through the ports); OVER at 72 s
+B284 the dugout in a gale's sea (4.0 m significant), head to sea, the sails down, one bailing: roll 60.5 deg rms, 180.0 at most; at most 100 % water in it (0.80 m3; 0.45 m3 poured in by breaking crests, 0.00 through the ports); OVER at 152 s
+B284 the village canoe in a gale's sea (4.0 m significant), beam-on, the sails down, one bailing: roll 7.7 deg rms, 23.5 at most; at most 20 % water in it (0.16 m3; 0.56 m3 poured in by breaking crests, 0.00 through the ports); lived
+B284 the village canoe in a gale's sea (4.0 m significant), head to sea, the sails down, one bailing: roll 4.8 deg rms, 15.8 at most; at most 4 % water in it (0.03 m3; 0.03 m3 poured in by breaking crests, 0.00 through the ports); lived
+B284 the ship in a gale's sea (4.0 m significant), beam-on, the sails down, 2 bailing: roll 9.1 deg rms, 25.6 at most; at most 0 % water in it (0.00 m3; 0.00 m3 poured in by breaking crests, 0.00 through the ports); lived
+B284 the ship in a gale's sea (4.0 m significant), head to sea, the sails down, 2 bailing: roll 5.6 deg rms, 14.0 at most; at most 0 % water in it (0.02 m3; 0.00 m3 poured in by breaking crests, 0.01 through the ports); lived
+B284 the raft in a great storm's sea (10.4 m significant), beam-on, the sails down, no one bailing: roll 10.0 deg rms, 67.6 at most; at most 0 % water in it (0.00 m3; 0.00 m3 poured in by breaking crests, 0.00 through the ports); lived
+B284 the raft in a great storm's sea (10.4 m significant), head to sea, the sails down, no one bailing: roll 2.3 deg rms, 13.7 at most; at most 0 % water in it (0.00 m3; 0.00 m3 poured in by breaking crests, 0.00 through the ports); lived
+B284 the dugout in a great storm's sea (10.4 m significant), beam-on, the sails down, one bailing: roll 163.8 deg rms, 180.0 at most; at most 29 % water in it (0.23 m3; 0.08 m3 poured in by breaking crests, 0.00 through the ports); OVER at 4 s
+B284 the dugout in a great storm's sea (10.4 m significant), head to sea, the sails down, one bailing: roll 106.0 deg rms, 180.0 at most; at most 100 % water in it (0.80 m3; 0.48 m3 poured in by breaking crests, 0.00 through the ports); OVER at 101 s
+B284 the village canoe in a great storm's sea (10.4 m significant), beam-on, the sails down, one bailing: roll 168.7 deg rms, 180.0 at most; at most 100 % water in it (0.80 m3; 0.10 m3 poured in by breaking crests, 0.00 through the ports); OVER at 7 s
+B284 the village canoe in a great storm's sea (10.4 m significant), head to sea, the sails down, one bailing: roll 170.7 deg rms, 180.0 at most; at most 100 % water in it (0.80 m3; 0.05 m3 poured in by breaking crests, 0.00 through the ports); OVER at 7 s
+B284 the ship in a great storm's sea (10.4 m significant), beam-on, the sails down, 2 bailing: roll 11.3 deg rms, 32.2 at most; at most 0 % water in it (0.05 m3; 0.05 m3 poured in by breaking crests, 0.00 through the ports); lived
+B284 the ship in a great storm's sea (10.4 m significant), head to sea, the sails down, 2 bailing: roll 6.0 deg rms, 18.9 at most; at most 0 % water in it (1.76 m3; 0.00 m3 poured in by breaking crests, 0.02 through the ports); lived
+(the quick run without Unity took 97.4 s on 16 cores, and 0.9 s to build)
+
+== seas after (B287)
+B284 the raft heeled 15 degrees in still water from its rest (0.0) and let go: back within 5 degrees after 0.4 s; rolls with a period of 0.6 s; each swing's top -5.6, +3.6, -2.6, +2.1, -1.7, +1.4
+B284 the dugout heeled 15 degrees in still water from its rest (0.0) and let go: back within 5 degrees after 5.5 s; rolls with a period of 3.3 s; each swing's top -11.2, +8.1, -6.0, +4.9, -3.7, +3.2
+B284 the village canoe heeled 15 degrees in still water from its rest (+3.2) and let go: back within 5 degrees after 0.4 s; rolls with a period of 0.6 s; each swing's top -2.3, +1.0, -0.8, +0.7, -0.7, +0.6
+B284 the ship heeled 15 degrees in still water from its rest (0.0) and let go: back within 5 degrees after 5.7 s; rolls with a period of 5.1 s; each swing's top -9.5, +5.7, -4.6, +3.4, -3.1, +2.4
+B286 a fresh sea (2.0 m significant): breaking at 1.7 % of the sea's surface, fully at 0.0 %; its crests run at 3.7 m/s
+B286 a strong sea (2.6 m significant): breaking at 1.4 % of the sea's surface, fully at 0.0 %; its crests run at 4.6 m/s
+B286 a gale's sea (4.0 m significant): breaking at 1.8 % of the sea's surface, fully at 0.0 %; its crests run at 5.7 m/s
+B286 a great storm's sea (10.4 m significant): breaking at 4.9 % of the sea's surface, fully at 0.0 %; its crests run at 7.2 m/s
+B284 the raft in a fresh sea (2.0 m significant), beam-on, the sails down, no one bailing: roll 5.3 deg rms, 19.7 at most; at most 0 % water in it (0.00 m3; 0.00 m3 poured in by breaking crests, 0.00 through the ports); lived
+B284 the raft in a fresh sea (2.0 m significant), head to sea, the sails down, no one bailing: roll 1.8 deg rms, 6.0 at most; at most 0 % water in it (0.00 m3; 0.00 m3 poured in by breaking crests, 0.00 through the ports); lived
+B284 the dugout in a fresh sea (2.0 m significant), beam-on, the sails down, one bailing: roll 10.6 deg rms, 37.7 at most; at most 21 % water in it (0.17 m3; 0.66 m3 poured in by breaking crests, 0.00 through the ports); lived
+B284 the dugout in a fresh sea (2.0 m significant), head to sea, the sails down, one bailing: roll 9.2 deg rms, 30.6 at most; at most 9 % water in it (0.07 m3; 0.34 m3 poured in by breaking crests, 0.00 through the ports); lived
+B284 the village canoe in a fresh sea (2.0 m significant), beam-on, the sails down, one bailing: roll 5.9 deg rms, 23.6 at most; at most 16 % water in it (0.13 m3; 0.71 m3 poured in by breaking crests, 0.00 through the ports); lived
+B284 the village canoe in a fresh sea (2.0 m significant), head to sea, the sails down, one bailing: roll 3.7 deg rms, 9.7 at most; at most 3 % water in it (0.03 m3; 0.05 m3 poured in by breaking crests, 0.00 through the ports); lived
+B284 the ship in a fresh sea (2.0 m significant), beam-on, the sails down, 2 bailing: roll 4.6 deg rms, 13.7 at most; at most 0 % water in it (0.04 m3; 0.00 m3 poured in by breaking crests, 0.04 through the ports); lived
+B284 the ship in a fresh sea (2.0 m significant), head to sea, the sails down, 2 bailing: roll 2.0 deg rms, 6.4 at most; at most 0 % water in it (0.00 m3; 0.00 m3 poured in by breaking crests, 0.00 through the ports); lived
+B284 the raft in a strong sea (2.6 m significant), beam-on, the sails down, no one bailing: roll 6.7 deg rms, 22.9 at most; at most 0 % water in it (0.00 m3; 0.00 m3 poured in by breaking crests, 0.00 through the ports); lived
+B284 the raft in a strong sea (2.6 m significant), head to sea, the sails down, no one bailing: roll 2.9 deg rms, 15.0 at most; at most 0 % water in it (0.00 m3; 0.00 m3 poured in by breaking crests, 0.00 through the ports); lived
+B284 the dugout in a strong sea (2.6 m significant), beam-on, the sails down, one bailing: roll 136.8 deg rms, 180.0 at most; at most 100 % water in it (0.80 m3; 0.07 m3 poured in by breaking crests, 0.00 through the ports); OVER at 63 s
+B284 the dugout in a strong sea (2.6 m significant), head to sea, the sails down, one bailing: roll 60.7 deg rms, 180.0 at most; at most 100 % water in it (0.80 m3; 0.17 m3 poured in by breaking crests, 0.00 through the ports); OVER at 151 s
+B284 the village canoe in a strong sea (2.6 m significant), beam-on, the sails down, one bailing: roll 6.9 deg rms, 27.3 at most; at most 20 % water in it (0.16 m3; 0.65 m3 poured in by breaking crests, 0.00 through the ports); lived
+B284 the village canoe in a strong sea (2.6 m significant), head to sea, the sails down, one bailing: roll 4.2 deg rms, 11.9 at most; at most 3 % water in it (0.03 m3; 0.03 m3 poured in by breaking crests, 0.00 through the ports); lived
+B284 the ship in a strong sea (2.6 m significant), beam-on, the sails down, 2 bailing: roll 8.3 deg rms, 23.2 at most; at most 0 % water in it (0.01 m3; 0.00 m3 poured in by breaking crests, 0.01 through the ports); lived
+B284 the ship in a strong sea (2.6 m significant), head to sea, the sails down, 2 bailing: roll 5.2 deg rms, 14.8 at most; at most 0 % water in it (0.00 m3; 0.00 m3 poured in by breaking crests, 0.00 through the ports); lived
+B284 the raft in a gale's sea (4.0 m significant), beam-on, the sails down, no one bailing: roll 7.6 deg rms, 55.3 at most; at most 0 % water in it (0.00 m3; 0.00 m3 poured in by breaking crests, 0.00 through the ports); lived
+B284 the raft in a gale's sea (4.0 m significant), head to sea, the sails down, no one bailing: roll 4.4 deg rms, 23.8 at most; at most 0 % water in it (0.00 m3; 0.00 m3 poured in by breaking crests, 0.00 through the ports); lived
+B284 the dugout in a gale's sea (4.0 m significant), beam-on, the sails down, one bailing: roll 168.8 deg rms, 180.0 at most; at most 100 % water in it (0.80 m3; 0.00 m3 poured in by breaking crests, 0.00 through the ports); OVER at 4 s
+B284 the dugout in a gale's sea (4.0 m significant), head to sea, the sails down, one bailing: roll 156.0 deg rms, 180.0 at most; at most 56 % water in it (0.45 m3; 0.06 m3 poured in by breaking crests, 0.00 through the ports); OVER at 31 s
+B284 the village canoe in a gale's sea (4.0 m significant), beam-on, the sails down, one bailing: roll 143.1 deg rms, 180.0 at most; at most 100 % water in it (0.80 m3; 0.23 m3 poured in by breaking crests, 0.00 through the ports); OVER at 58 s
+B284 the village canoe in a gale's sea (4.0 m significant), head to sea, the sails down, one bailing: roll 4.7 deg rms, 16.1 at most; at most 6 % water in it (0.05 m3; 0.11 m3 poured in by breaking crests, 0.00 through the ports); lived
+B284 the ship in a gale's sea (4.0 m significant), beam-on, the sails down, 2 bailing: roll 11.4 deg rms, 35.3 at most; at most 0 % water in it (0.20 m3; 0.00 m3 poured in by breaking crests, 0.00 through the ports); lived
+B284 the ship in a gale's sea (4.0 m significant), head to sea, the sails down, 2 bailing: roll 5.9 deg rms, 15.2 at most; at most 0 % water in it (0.01 m3; 0.00 m3 poured in by breaking crests, 0.01 through the ports); lived
+B284 the raft in a great storm's sea (10.4 m significant), beam-on, the sails down, no one bailing: roll 9.9 deg rms, 40.6 at most; at most 0 % water in it (0.00 m3; 0.00 m3 poured in by breaking crests, 0.00 through the ports); lived
+B284 the raft in a great storm's sea (10.4 m significant), head to sea, the sails down, no one bailing: roll 3.3 deg rms, 25.4 at most; at most 0 % water in it (0.00 m3; 0.00 m3 poured in by breaking crests, 0.00 through the ports); lived
+B284 the dugout in a great storm's sea (10.4 m significant), beam-on, the sails down, one bailing: roll 167.8 deg rms, 180.0 at most; at most 10 % water in it (0.08 m3; 0.03 m3 poured in by breaking crests, 0.00 through the ports); OVER at 4 s
+B284 the dugout in a great storm's sea (10.4 m significant), head to sea, the sails down, one bailing: roll 165.0 deg rms, 180.0 at most; at most 100 % water in it (0.80 m3; 0.02 m3 poured in by breaking crests, 0.00 through the ports); OVER at 8 s
+B284 the village canoe in a great storm's sea (10.4 m significant), beam-on, the sails down, one bailing: roll 169.9 deg rms, 180.0 at most; at most 100 % water in it (0.80 m3; 0.13 m3 poured in by breaking crests, 0.00 through the ports); OVER at 9 s
+B284 the village canoe in a great storm's sea (10.4 m significant), head to sea, the sails down, one bailing: roll 167.0 deg rms, 180.0 at most; at most 100 % water in it (0.80 m3; 0.05 m3 poured in by breaking crests, 0.00 through the ports); OVER at 8 s
+B284 the ship in a great storm's sea (10.4 m significant), beam-on, the sails down, 2 bailing: roll 15.1 deg rms, 63.9 at most; at most 12 % water in it (56.00 m3; 0.00 m3 poured in by breaking crests, 0.00 through the ports); lived
+B284 the ship in a great storm's sea (10.4 m significant), head to sea, the sails down, 2 bailing: roll 8.3 deg rms, 25.7 at most; at most 0 % water in it (0.00 m3; 0.00 m3 poured in by breaking crests, 0.00 through the ports); lived
+(the quick run without Unity took 94.4 s on 16 cores, and 0.9 s to build)
+
+== cone (B287)
+B287 the village canoe in a strong sea (2.6 m significant), the sails down, the stone anchor let go on all its line in deep water, laid head to sea and let lie: from 60 s on 149 degrees off head to sea on average, 165 at most; drifting 1.61 m/s; the cone's pull 0.0 kN on average; rolled 20 at most; 0.09 m3 of water in her at most; lived; the stone found no bottom
+B287 the village canoe in a strong sea (2.6 m significant), the sails down, the sea anchor streamed on 36 m of line, laid head to sea with the line streamed ahead and let lie: from 60 s on 5 degrees off head to sea on average, 17 at most; drifting 0.30 m/s; the cone's pull 0.1 kN on average; rolled 21 at most; 0.11 m3 of water in her at most; lived
+B287 the village canoe in a strong sea (2.6 m significant), the sails down, the stone anchor let go on all its line in deep water, laid beam-on and let lie: from 60 s on 159 degrees off head to sea on average, 166 at most; drifting 1.84 m/s; the cone's pull 0.0 kN on average; rolled 20 at most; 0.06 m3 of water in her at most; lived; the stone found no bottom
+B287 the village canoe in a strong sea (2.6 m significant), the sails down, the sea anchor streamed on 36 m of line, laid beam-on, the cone thrown over the bow and let lie: from 60 s on 47 degrees off head to sea on average, 108 at most; drifting 0.24 m/s; the cone's pull 0.0 kN on average; rolled 20 at most; 0.13 m3 of water in her at most; lived
+B287 the village canoe in a gale's sea (4.0 m significant), the sails down, the stone anchor let go on all its line in deep water, laid head to sea and let lie: from 60 s on 151 degrees off head to sea on average, 160 at most; drifting 2.56 m/s; the cone's pull 0.0 kN on average; rolled 21 at most; 0.22 m3 of water in her at most; lived; the stone found no bottom
+B287 the village canoe in a gale's sea (4.0 m significant), the sails down, the sea anchor streamed on 36 m of line, laid head to sea with the line streamed ahead and let lie: from 60 s on 11 degrees off head to sea on average, 38 at most; drifting 0.50 m/s; the cone's pull 0.2 kN on average; rolled 15 at most; 0.06 m3 of water in her at most; lived
+B287 the village canoe in a gale's sea (4.0 m significant), the sails down, the stone anchor let go on all its line in deep water, laid beam-on and let lie: from 60 s on 151 degrees off head to sea on average, 180 at most; drifting 2.31 m/s; the cone's pull 0.0 kN on average; rolled 180 at most; 0.80 m3 of water in her at most; OVER at 157 s; the stone found no bottom
+B287 the village canoe in a gale's sea (4.0 m significant), the sails down, the sea anchor streamed on 36 m of line, laid beam-on, the cone thrown over the bow and let lie: from 60 s on 14 degrees off head to sea on average, 73 at most; drifting 0.50 m/s; the cone's pull 0.1 kN on average; rolled 20 at most; 0.06 m3 of water in her at most; lived
+B287 the village canoe in a great storm's sea (10.4 m significant), the sails down, the stone anchor let go on all its line in deep water, laid head to sea and let lie: from 60 s on 148 degrees off head to sea on average, 162 at most; drifting 3.24 m/s; the cone's pull 0.0 kN on average; rolled 180 at most; 0.80 m3 of water in her at most; OVER at 8 s; the stone found no bottom
+B287 the village canoe in a great storm's sea (10.4 m significant), the sails down, the sea anchor streamed on 36 m of line, laid head to sea with the line streamed ahead and let lie: from 60 s on 8 degrees off head to sea on average, 43 at most; drifting 1.05 m/s; the cone's pull 0.4 kN on average; rolled 180 at most; 0.80 m3 of water in her at most; OVER at 7 s
+B287 the village canoe in a great storm's sea (10.4 m significant), the sails down, the stone anchor let go on all its line in deep water, laid beam-on and let lie: from 60 s on 142 degrees off head to sea on average, 161 at most; drifting 2.99 m/s; the cone's pull 0.0 kN on average; rolled 180 at most; 0.80 m3 of water in her at most; OVER at 8 s; the stone found no bottom
+B287 the village canoe in a great storm's sea (10.4 m significant), the sails down, the sea anchor streamed on 36 m of line, laid beam-on, the cone thrown over the bow and let lie: from 60 s on 7 degrees off head to sea on average, 47 at most; drifting 1.01 m/s; the cone's pull 0.4 kN on average; rolled 180 at most; 0.80 m3 of water in her at most; OVER at 8 s
+B287 the ship in a strong sea (2.6 m significant), the sails down, the stone anchor let go on all its line in deep water, laid head to sea and let lie: from 60 s on 61 degrees off head to sea on average, 76 at most; drifting 0.52 m/s; the cone's pull 0.0 kN on average; rolled 21 at most; 0.00 m3 of water in her at most; lived; the stone found no bottom
+B287 the ship in a strong sea (2.6 m significant), the sails down, the sea anchor streamed on 36 m of line, laid head to sea with the line streamed ahead and let lie: from 60 s on 8 degrees off head to sea on average, 21 at most; drifting 0.90 m/s; the cone's pull 4.5 kN on average; rolled 14 at most; 0.00 m3 of water in her at most; lived
+B287 the ship in a strong sea (2.6 m significant), the sails down, the stone anchor let go on all its line in deep water, laid beam-on and let lie: from 60 s on 147 degrees off head to sea on average, 161 at most; drifting 2.78 m/s; the cone's pull 0.0 kN on average; rolled 24 at most; 0.00 m3 of water in her at most; lived; the stone found no bottom
+B287 the ship in a strong sea (2.6 m significant), the sails down, the sea anchor streamed on 36 m of line, laid beam-on, the cone thrown over the bow and let lie: from 60 s on 109 degrees off head to sea on average, 125 at most; drifting 0.58 m/s; the cone's pull 3.0 kN on average; rolled 24 at most; 0.00 m3 of water in her at most; lived
+B287 the ship in a gale's sea (4.0 m significant), the sails down, the stone anchor let go on all its line in deep water, laid head to sea and let lie: from 60 s on 30 degrees off head to sea on average, 46 at most; drifting 1.45 m/s; the cone's pull 0.0 kN on average; rolled 21 at most; 0.00 m3 of water in her at most; lived; the stone found no bottom
+B287 the ship in a gale's sea (4.0 m significant), the sails down, the sea anchor streamed on 36 m of line, laid head to sea with the line streamed ahead and let lie: from 60 s on 16 degrees off head to sea on average, 35 at most; drifting 1.39 m/s; the cone's pull 11.6 kN on average; rolled 21 at most; 0.00 m3 of water in her at most; lived
+B287 the ship in a gale's sea (4.0 m significant), the sails down, the stone anchor let go on all its line in deep water, laid beam-on and let lie: from 60 s on 146 degrees off head to sea on average, 175 at most; drifting 3.38 m/s; the cone's pull 0.0 kN on average; rolled 31 at most; 0.17 m3 of water in her at most; lived; the stone found no bottom
+B287 the ship in a gale's sea (4.0 m significant), the sails down, the sea anchor streamed on 36 m of line, laid beam-on, the cone thrown over the bow and let lie: from 60 s on 80 degrees off head to sea on average, 100 at most; drifting 0.68 m/s; the cone's pull 4.4 kN on average; rolled 31 at most; 0.17 m3 of water in her at most; lived
+B287 the ship in a great storm's sea (10.4 m significant), the sails down, the stone anchor let go on all its line in deep water, laid head to sea and let lie: from 60 s on 97 degrees off head to sea on average, 154 at most; drifting 1.71 m/s; the cone's pull 0.0 kN on average; rolled 44 at most; 0.00 m3 of water in her at most; lived; the stone found no bottom
+B287 the ship in a great storm's sea (10.4 m significant), the sails down, the sea anchor streamed on 36 m of line, laid head to sea with the line streamed ahead and let lie: from 60 s on 16 degrees off head to sea on average, 43 at most; drifting 2.43 m/s; the cone's pull 33.1 kN on average; rolled 16 at most; 0.00 m3 of water in her at most; lived
+B287 the ship in a great storm's sea (10.4 m significant), the sails down, the stone anchor let go on all its line in deep water, laid beam-on and let lie: from 60 s on 93 degrees off head to sea on average, 109 at most; drifting 1.17 m/s; the cone's pull 0.0 kN on average; rolled 63 at most; 51.95 m3 of water in her at most; lived; the stone found no bottom
+B287 the ship in a great storm's sea (10.4 m significant), the sails down, the sea anchor streamed on 36 m of line, laid beam-on, the cone thrown over the bow and let lie: from 60 s on 37 degrees off head to sea on average, 76 at most; drifting 1.78 m/s; the cone's pull 19.1 kN on average; rolled 63 at most; 51.95 m3 of water in her at most; lived
+(the quick run without Unity took 90.2 s on 16 cores, and 0.9 s to build)
+
+== cone without the wind on the hull (the first try)
+B287 the village canoe in a strong sea (2.6 m significant), the sails down, the stone anchor let go on all its line in deep water, laid beam-on and let lie: from 60 s on 93 degrees off head to sea on average, 113 at most; drifting 0.03 m/s; the cone's pull 0.0 kN on average; rolled 25 at most; 0.11 m3 of water in her at most; lived; the stone found no bottom
+B287 the village canoe in a strong sea (2.6 m significant), the sails down, the sea anchor streamed on 36 m of line, laid beam-on and let lie: from 60 s on 93 degrees off head to sea on average, 113 at most; drifting 0.03 m/s; the cone's pull 0.0 kN on average; rolled 25 at most; 0.11 m3 of water in her at most; lived
+B287 the village canoe in a gale's sea (4.0 m significant), the sails down, the stone anchor let go on all its line in deep water, laid beam-on and let lie: from 60 s on 116 degrees off head to sea on average, 180 at most; drifting 0.29 m/s; the cone's pull 0.0 kN on average; rolled 180 at most; 0.80 m3 of water in her at most; OVER at 147 s; the stone found no bottom
+B287 the village canoe in a gale's sea (4.0 m significant), the sails down, the sea anchor streamed on 36 m of line, laid beam-on and let lie: from 60 s on 137 degrees off head to sea on average, 180 at most; drifting 0.41 m/s; the cone's pull 0.0 kN on average; rolled 19 at most; 0.14 m3 of water in her at most; lived
+B287 the village canoe in a great storm's sea (10.4 m significant), the sails down, the stone anchor let go on all its line in deep water, laid beam-on and let lie: from 60 s on 115 degrees off head to sea on average, 139 at most; drifting 0.82 m/s; the cone's pull 0.0 kN on average; rolled 180 at most; 0.80 m3 of water in her at most; OVER at 8 s; the stone found no bottom
+B287 the village canoe in a great storm's sea (10.4 m significant), the sails down, the sea anchor streamed on 36 m of line, laid beam-on and let lie: from 60 s on 72 degrees off head to sea on average, 93 at most; drifting 0.15 m/s; the cone's pull 0.0 kN on average; rolled 180 at most; 0.80 m3 of water in her at most; OVER at 8 s
+B287 the ship in a strong sea (2.6 m significant), the sails down, the stone anchor let go on all its line in deep water, laid beam-on and let lie: from 60 s on 128 degrees off head to sea on average, 138 at most; drifting 0.58 m/s; the cone's pull 0.0 kN on average; rolled 19 at most; 0.00 m3 of water in her at most; lived; the stone found no bottom
+B287 the ship in a strong sea (2.6 m significant), the sails down, the sea anchor streamed on 36 m of line, laid beam-on and let lie: from 60 s on 123 degrees off head to sea on average, 138 at most; drifting 0.44 m/s; the cone's pull 0.9 kN on average; rolled 19 at most; 0.00 m3 of water in her at most; lived
+B287 the ship in a gale's sea (4.0 m significant), the sails down, the stone anchor let go on all its line in deep water, laid beam-on and let lie: from 60 s on 119 degrees off head to sea on average, 142 at most; drifting 0.49 m/s; the cone's pull 0.0 kN on average; rolled 27 at most; 0.00 m3 of water in her at most; lived; the stone found no bottom
+B287 the ship in a gale's sea (4.0 m significant), the sails down, the sea anchor streamed on 36 m of line, laid beam-on and let lie: from 60 s on 119 degrees off head to sea on average, 141 at most; drifting 0.42 m/s; the cone's pull 0.8 kN on average; rolled 27 at most; 0.00 m3 of water in her at most; lived
+B287 the ship in a great storm's sea (10.4 m significant), the sails down, the stone anchor let go on all its line in deep water, laid beam-on and let lie: from 60 s on 126 degrees off head to sea on average, 138 at most; drifting 0.72 m/s; the cone's pull 0.0 kN on average; rolled 36 at most; 0.00 m3 of water in her at most; lived; the stone found no bottom
+B287 the ship in a great storm's sea (10.4 m significant), the sails down, the sea anchor streamed on 36 m of line, laid beam-on and let lie: from 60 s on 122 degrees off head to sea on average, 138 at most; drifting 0.42 m/s; the cone's pull 1.3 kN on average; rolled 37 at most; 0.00 m3 of water in her at most; lived

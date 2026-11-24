@@ -11683,3 +11683,46 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
   bare dugout's lines at level 2.5 move as much.
 - Left for Unity: `Sea` to answer `IBreakingSea` in play (until then no crest breaks aboard in the game); green water
   on deck drawn.
+
+## B287 A sea anchor for deep water, and the wind on her hull and rigging (2026-11-23, the PC's second clone; for the curator to accept the moved lines, and a question; waits for a Unity merge)
+
+- Branch: `task/B287-a-sea-anchor`, from B286's. Layer: near (the boat's step: every boat).
+- Built: `SeaAnchor` (plain, core and Unity): a cone bent on the anchor's line in the stone's place
+  (`BoatStep.ConeOnLine`), paid out and hauled in by the same hand on the line (D7); streamed, it hangs 2 m down where
+  its line puts it and, when the boat drags it, pulls her bow toward it with 0.5 rho 1.3 A u^2 (the canoe's cone 0.5
+  m2, the longship's 1.5, the ship's 7, `BoatDesign.seaAnchorArea`; at 2 m/s the ship's pulls 18.6 kN). The water at
+  the cone is taken as still. And `BoatDesign.windage`, the wind on her hull and rigging with the sails down (0.5
+  rho_air A |w| w at her gunwale's middle; the raft 1.5 m2, the canoe 0.8, the longship 10, the ship 120 as the
+  study has her), counted as far as her sails are down, since a set sail's push was tuned to the plan's speeds with
+  it in (counted in full under sail as well, it took the ship's running speed 9% over the plan's, her turning circle
+  hard over from 124 to 166 m, and the raft's way before the wind past its kept lines): the core had none, so a boat lying with her sails down was not driven downwind at all, and nothing
+  could stream a cone (the study's "Built (windage)" was wrong). Measure: `node tools/sailing.mjs cone`.
+- Seen wrong first: with the cone and no windage, the ship laid beam-on in a great storm lay 122 degrees off head to
+  sea with the cone out and 126 with the stone, drifting 0.4 to 0.7 m/s: the cone held nothing.
+- Done when, line by line (the ship in a great storm, sails down, ports shut, three minutes): beam-on she ships 52 m3
+  in the first seconds and rolls to 63; laid head to sea with the stone let go in deep water (it finds no bottom) she
+  falls off to 97 degrees on average; with the sea anchor out she lies 16 degrees off head to sea on average, 43 at the
+  most (the waves swing her past 30 for moments), rolls to 16 and ships nothing; her drift on it 2.4 m/s, the cone
+  pulling 33 kN on average. In a gale on it she drifts 1.4 m/s (the study's 2 m/s was reckoned for a 17 m/s wind; the
+  gale here blows 20) and lies 16 off; in a strong sea 0.9 m/s, 8 off. The village canoe on its cone: a strong sea 5
+  degrees off on average, a gale 11, a great storm over at 7 s with or without it. In deep water the stone holds
+  nothing in every run.
+- The kept lines (`docs/backlog/pictures/B287/kept-lines.txt`): with every sail set nothing moves (the ship's plan's
+  speeds and the raft's way before the wind to the digit). With sails down or reefed: the ship rowed by one player
+  straight into a fresh wind 2.0 -> -0.7 knots (the wind on her 120 m2 beats one player's oars), 40 degrees off it
+  0.9 -> 0.2; her turning circle at a 0.4 set of sail 124 -> 142 m (over B284's 140: she starts the turn at 6.1 knots,
+  not 5.3); lying still she now falls off the sea, so in a great storm with the sea ahead she rolls to 44 (29 before);
+  the raft's first crossing 5 min 56 -> 5 min 54 s (it rows the last of it with its mast broken). B202's canoe held in
+  the swell at wind level 2.5: with its outrigger over abeam now (over ahead, on the bow and astern after B286).
+- `BreakingCrestsTests`' dugout head to sea in a strong sea now lies on its sea anchor: held there by its turn alone,
+  with the wind on it, it goes over at 151 s (B286's line moved by this task).
+- Left for Unity: the hand that bends the cone on and streams it, its drawing, the line standing taut ahead (the
+  picture for the "Done when"). Where it is kept aboard and how it is made from sailcloth and spars (D18) is not
+  built: the spec leaves it to its answer.
+- Fails from here, for the curator and the user: `HardOverAtSixKnotsSheTurnsInFiveOfHerLengths` (142 m against
+  140: the wind on her at a 0.4 set of sail); and `ShipOarsTests.SheTurnsAndStopsByOarsAndMakesWayIntoTheWind`
+  (B273's rule: one player rows her at least 0.5 knots straight into a fresh wind): -0.7 knots. The study's 120 m2
+  and B273's rule cannot both hold; one of them is the user's to choose (more players at the oars, a smaller windage,
+  or the rule changed).
+- For the user: the wind on the hull is a new force, at the study's 120 m2 for the ship, and only with her sails
+  down; whether it should also act under sail (the sails' sums then tuned again) is a question for you.
