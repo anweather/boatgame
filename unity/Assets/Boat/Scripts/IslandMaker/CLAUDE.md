@@ -92,7 +92,8 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
 - **Made off the main thread in play** (I12): `MadeIslands.Use(true)` (what `MadeIslandsInPlay` installs) never makes an
   island on the asker's thread: an island asked for and not yet made is given at once as its recipe's **outline**
   (`MadeIslands.Outline`: an `IslandPlan` with the recipe's radius, stretch, peak and reef and `outline` set, its ground
-  the plan's own sums), and queued; `Workers` (1) makes the queued islands whose reach is within `MakeWithin` (9 km)
+  the plan's own sums, on `OutlineHills` hills along its turn so it stands about as high as the made island will: before I15
+  it had none and stood 2.5 m high, under the horizon from 5 km; `MadeIslandsOutlineSeenTests`), and queued; `Workers` (1) makes the queued islands whose reach is within `MakeWithin` (9 km)
   of `IslandPlan.Focus` (the eye, set by `Islands` each frame), nearest first, each with its ground's tiles worked
   out before it is handed over (`MadeGround.Warm`), and say so by `IslandPlan.Changes`. Who asks and what each needs:
   the far view (`Reach.Wanted`) the outline and height, until made (`FarShapes` remakes a shape when its island is

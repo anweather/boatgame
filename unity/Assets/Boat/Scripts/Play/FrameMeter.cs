@@ -149,7 +149,7 @@ public class FrameMeter : MonoBehaviour
         if (v.arrive != null)
         {
             var p = BenchViews.Arriving(v.arrive, sky != null ? sky.seed : 1);
-            var at = BenchViews.ArriveAt(p, BenchViews.ArriveFrom + BenchViews.OffShore(v, p), sea != null ? sea.level : 0f);
+            var at = BenchViews.ArriveAt(p, BenchViews.From(v) + BenchViews.OffShore(v, p), sea != null ? sea.level : 0f);
             cam.transform.SetPositionAndRotation(at, Quaternion.LookRotation(new Vector3(p.centre.x - at.x, 0f, p.centre.y - at.z)) * Quaternion.Euler(-2f, 0f, 0f));
             cam.fieldOfView = 60f;
             return;
@@ -302,6 +302,9 @@ public class FrameMeter : MonoBehaviour
         var asked = BenchViews.AskedArrivals(args);
         var views = new List<BenchView>(BenchViews.All);
         views.AddRange(asked);
+        views.AddRange(BenchViews.AskedSails(args));
+        seen = new StringBuilder().AppendLine("view,off_km,plan,far,near,drawn_px,want_px,ok");
+        seenFile = Path.ChangeExtension(benchFile, ".seen.txt");
         for (int n = 0; n < views.Count; n++)
         {
             var v = views[n];
@@ -329,18 +332,53 @@ public class FrameMeter : MonoBehaviour
         Application.Quit();
     }
 
+    static StringBuilder seen;
+    static string seenFile;
+
     static IEnumerator Arrive(BenchView v)
     {
         var sky = Sky.Instance; var sea = Sea.Instance;
-        var p = BenchViews.Arriving(v.arrive, sky != null ? sky.seed : 1);
+        int seed = sky != null ? sky.seed : 1;
+        var p = BenchViews.Arriving(v.arrive, seed);
         var cam = Camera.main.transform;
+        float speed = v.sail ? Arg("-bench-sail-speed", BenchViews.SailSpeed) : BenchViews.ArriveSpeed;
+        float from0 = BenchViews.From(v), to = BenchViews.To(v), seconds = (from0 - to) / speed, nextSample = from0;
+        int samples = 0, wanted = 0;
+        var failing = new List<string>();
         float start = Time.realtimeSinceStartup;
-        while (Time.realtimeSinceStartup - start < BenchViews.ArriveSeconds)
+        while (Time.realtimeSinceStartup - start < seconds)
         {
-            float from = BenchViews.ArriveFrom + BenchViews.OffShore(v, p) - (Time.realtimeSinceStartup - start) * BenchViews.ArriveSpeed;
-            cam.position = BenchViews.ArriveAt(p, from, sea != null ? sea.level : 0f);
+            float off = from0 - (Time.realtimeSinceStartup - start) * speed;
+            cam.position = BenchViews.ArriveAt(p, off + BenchViews.OffShore(v, p), sea != null ? sea.level : 0f);
             yield return null;
+            if (!v.sail || off > nextSample) continue;
+            nextSample -= BenchViews.SailEvery;
+            samples++;
+            var s = Sample(p, seed, off, cam, sea != null ? sea.level : 0f);
+            if (s.want >= BenchViews.SailClearly) wanted++;
+            bool ok = s.drawn >= BenchViews.SailPixel || s.want < BenchViews.SailClearly || s.made && s.far;
+            if (!ok) failing.Add((off / 1000f).ToString("0.00", CultureInfo.InvariantCulture));
+            seen.AppendLine(string.Format(CultureInfo.InvariantCulture, "{0},{1:0.00},{2},{3},{4},{5:0.00},{6:0.00},{7}", v.name, off / 1000f, s.made ? "made" : "outline", s.far ? 1 : 0, s.near ? 1 : 0, s.drawn, s.want, ok ? "ok" : "UNSEEN"));
         }
+        if (!v.sail) yield break;
+        string where = failing.Count > 0 ? ": " + string.Join(" ", failing) + " km" : "";
+        seen.AppendLine($"# {v.name}: {samples} samples each {BenchViews.SailEvery:0} m from {from0 / 1000f:0.#} to {to / 1000f:0.#} km off its reach at {speed:0} m/s, {wanted} where its own shape stands {BenchViews.SailClearly} px over the horizon, {failing.Count} with nothing of it drawn a pixel high{where}");
+        File.WriteAllText(seenFile, seen.ToString());
+    }
+
+    struct Seen { public bool made, far, near; public float drawn, want; }
+
+    static Seen Sample(IslandPlan asked, int seed, float off, Transform cam, float level)
+    {
+        var near = new List<IslandPlan>();
+        IslandPlan.Near(seed, asked.centre, 10f, near);
+        var plan = near.Find(q => (q.centre - asked.centre).sqrMagnitude < 1f) ?? asked;
+        var shape = WorldShapes.Now;
+        float eye = cam.position.y - level, fov = Camera.main.fieldOfView, rows = Screen.height;
+        var r = new Seen { made = !plan.outline, near = Islands.Instance != null && Islands.Instance.ShowsNear(plan), far = FarShapes.DrewLast(plan, out float top) };
+        r.want = Reach.PixelsOver(shape, Mathf.Max(plan.peak, 1f), off, eye, fov, rows);
+        r.drawn = r.near ? Reach.PixelsOver(shape, Mathf.Max(plan.peak, 1f), off, eye, fov, rows) : r.far ? Reach.PixelsOver(shape, top, off, eye, fov, rows) : 0f;
+        return r;
     }
 
     static float Arg(string name, float otherwise)

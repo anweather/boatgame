@@ -20,12 +20,13 @@ public class FarShapes : MonoBehaviour
         public IslandPlan nextPlan;
         public Mesh mesh;
         public float highest;
+        public int drawnAt = -1;
     }
 
     readonly Dictionary<long, Far> far = new();
     readonly List<IslandPlan> near = new(), wanted = new();
     readonly List<long> gone = new();
-    int madeFor = int.MinValue, changesSeen = -1;
+    int madeFor = int.MinValue, changesSeen = -1, round;
     Vector2 lookedFrom;
     float lookedHeight = float.NaN;
     [System.NonSerialized] Material island;
@@ -50,6 +51,14 @@ public class FarShapes : MonoBehaviour
     {
         highest = 0f;
         if (Instance == null || !Instance.far.TryGetValue(Key(plan), out var f) || f.mesh == null) return false;
+        highest = f.highest;
+        return true;
+    }
+
+    public static bool DrewLast(IslandPlan plan, out float highest)
+    {
+        highest = 0f;
+        if (Instance == null || !Instance.far.TryGetValue(Key(plan), out var f) || f.mesh == null || f.drawnAt != Instance.round) return false;
         highest = f.highest;
         return true;
     }
@@ -95,6 +104,7 @@ public class FarShapes : MonoBehaviour
     {
         using var cost = Cost.Of("FarShapes.Update");
         Drawn = 0;
+        round++;
         var islands = Islands.Instance;
         int seed = islands != null ? islands.seed : 1;
         if (madeFor != seed)
@@ -119,6 +129,7 @@ public class FarShapes : MonoBehaviour
             var at = new Vector3(centre.x, 0f, centre.y);
             var rp = new RenderParams(island) { worldBounds = Bounds(cam.transform.position, at, f.plan.half, f.highest), shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off, receiveShadows = false };
             Graphics.RenderMesh(rp, f.mesh, 0, Matrix4x4.Translate(at));
+            f.drawnAt = round;
             Drawn++;
         }
     }

@@ -332,6 +332,9 @@ public sealed class MadeIslands : IIslandSource
             turn = r.turn,
             rough = r.rough,
             peak = r.peak,
+            hills = OutlineHills(r),
+            ridge = r.turn,
+            deep = r.deep,
             reefAt = r.reef == ReefKind.None ? 0f : r.radius + r.reefOut,
             reefWidth = r.reefWidth,
             lagoon = r.lagoon,
@@ -340,6 +343,11 @@ public sealed class MadeIslands : IIslandSource
             outline = true,
         };
     }
+
+    public static int OutlineHills(IslandRecipe r) => r.peak < OutlineLowest ? 0 : Mathf.Clamp(1 + Mathf.FloorToInt(r.radius / OutlineHillApart), 1, OutlineMostHills);
+
+    public const float OutlineLowest = 1f, OutlineHillApart = 250f;
+    public const int OutlineMostHills = 4;
 
     void Ask(Laid w, PlacedIsland p)
     {

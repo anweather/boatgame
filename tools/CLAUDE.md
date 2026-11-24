@@ -270,6 +270,11 @@ shows what changed.
   run; read the `worst_ms` and the hitches (each `when:ms`, marked `gc` when the collector ran in that frame and `w` when
   an island was being made or raised on a worker then, I13) (`../unity/docs/islands-and-land.md`). `-bench-arrive "<name>@<x>,<z>;..."` adds arrivals at any island by its centre, from 5.2 to 1.4 km off its
   reach (I07: the island maker's islands with `-made-islands`).
+- **Sailing toward a generated island (I15):** `-bench-sail "<name>@<x>,<z>;..."` flies the eye from 15 km to 0.5 km off
+  its reach at 120 m/s (`-bench-sail-speed`), and each 250 m writes to `<out>.seen.txt` whether anything of it was drawn
+  (its far shape or its raised ground) and how many pixels it stands over the horizon (`Reach.PixelsOver`), against
+  its plan's peak; a sample where the peak would stand 1.5 pixels over and nothing but its outline, or nothing, is drawn a
+  pixel high is `UNSEEN`, and each sail's last line (`#`) counts them.
 - e.g. `node tools/bench.mjs 2560 1440 "" -bench-views fair-sea,island -bench-seconds 20`;
   run that from Bash, as PowerShell drops the `""`.
 - A run is judged as the median of three no more than 7% below the tip's (the
