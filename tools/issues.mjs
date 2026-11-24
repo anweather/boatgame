@@ -1,10 +1,11 @@
 #!/usr/bin/env node
-// Mirrors the backlog (docs/backlog/tasks.json, grouped by docs/backlog/tree.json) to GitHub issues, and keeps the ideas inbox.
+// Mirrors the backlog (docs/backlog/tasks.json, grouped by docs/backlog/tree.json) to GitHub issues, each task's open needs as GitHub's blocked-by links, and keeps the ideas inbox.
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { landing } from './lib/landing.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const at = p => join(root, p);
@@ -178,6 +179,39 @@ function sync() {
     }
   }
   console.log(`${made} made, ${changed} changed, ${linked} placed under a parent; ${live.length} issues in the tree${absent.length ? `; not on this branch yet: ${absent.join(', ')}` : ''}`);
+  dependencies();
+}
+
+export function wantedBlocks(data = backlog, issues = map) {
+  const out = new Map();
+  for (const [task, need] of landing(data).pairs) {
+    if (!issues[task] || !issues[need]) continue;
+    if (!out.has(task)) out.set(task, []);
+    out.get(task).push(issues[need].n);
+  }
+  for (const t of data.tasks) if (issues[t.id] && !out.has(t.id)) out.set(t.id, []);
+  for (const v of out.values()) v.sort((a, b) => a - b);
+  return out;
+}
+
+function dependencies() {
+  const want = wantedBlocks();
+  const idOf = new Map(Object.values(map).filter(m => m && m.n).map(m => [m.n, m.id]));
+  let added = 0, removed = 0;
+  for (const [task, blockers] of want) {
+    const m = map[task];
+    if (JSON.stringify(m.blockedBy ?? []) === JSON.stringify(blockers)) continue;
+    let now;
+    try { now = api('GET', `repos/${repo()}/issues/${m.n}/dependencies/blocked_by?per_page=100`).map(i => i.number); } catch (e) {
+      console.error(`GitHub's issue dependencies could not be read (#${m.n}): ${String(e.stderr || e.message).slice(0, 200)}; the needs stay in each issue's body`);
+      return;
+    }
+    for (const n of blockers) if (!now.includes(n)) { try { api('POST', `repos/${repo()}/issues/${m.n}/dependencies/blocked_by`, { issue_id: idOf.get(n) }); added++; } catch (e) { console.error(`#${m.n} blocked by #${n}: ${String(e.stderr || e.message).slice(0, 160)}`); } pause(300); }
+    for (const n of now) if (!blockers.includes(n) && idOf.has(n)) { try { api('DELETE', `repos/${repo()}/issues/${m.n}/dependencies/blocked_by/${idOf.get(n)}`); removed++; } catch (e) { console.error(`#${m.n} no longer blocked by #${n}: ${String(e.stderr || e.message).slice(0, 160)}`); } pause(300); }
+    m.blockedBy = blockers;
+    save();
+  }
+  console.log(`issue dependencies: ${added} blocked-by links added, ${removed} taken away (from each task's open needs)`);
 }
 
 function ideas() {
@@ -274,11 +308,12 @@ if (cmd === 'check') {
     console.log(`${'  '.repeat(depth)}${n.type === 'task' ? `${n.key} (${n.task.status}) ` : ''}${n.name.slice(0, 100)}${n.type === 'task' ? '' : `  [${leaves(n).filter(open).length} open]`}`);
   }
 } else if (cmd === 'sync') sync();
+else if (cmd === 'dependencies') dependencies();
 else if (cmd === 'board') board(rest[0]);
 else if (cmd === 'ideas') ideas();
 else if (cmd === 'idea' && rest[0]) idea(rest[0], rest[1]);
 else if (cmd === 'groomed' && rest[1]) groomed(rest[0], rest[1]);
 else {
-  console.log('node tools/issues.mjs check | tree | sync | board [<project number>] | ideas | idea "<a line>" ["<more>"] | groomed <issue number> <task ids, comma separated>');
+  console.log('node tools/issues.mjs check | tree | sync | dependencies | board [<project number>] | ideas | idea "<a line>" ["<more>"] | groomed <issue number> <task ids, comma separated>');
   process.exit(cmd ? 1 : 0);
 }

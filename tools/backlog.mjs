@@ -2,6 +2,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import path, { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { landing, render as renderLanding } from './lib/landing.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const file = join(root, 'docs', 'backlog', 'tasks.json');
@@ -17,7 +18,8 @@ const usage = `node tools/backlog.mjs <command>
   take <taker>          take the first task that machine's builder can start: marks it doing, by that taker
   set <id> <status>     change a task's status (${statuses.join(', ')}) and rewrite docs/BACKLOG.md
   check                 fail on an unknown id, a cycle, a bad status, a ready task with no spec, a ready L task (split it first), a spec with over 6 "Done when" lines
-  render                rewrite docs/BACKLOG.md from tasks.json`;
+  order                 what lands first: the waves, what each task holds back, the longest chains (docs/backlog/landing.md)
+  render                rewrite docs/BACKLOG.md and docs/backlog/landing.md from tasks.json`;
 
 const load = () => JSON.parse(readFileSync(file, 'utf8'));
 const save = (data) => writeFileSync(file, JSON.stringify(data, null, 2).replace(/\{\n\s+("id": "[^"]+",[\s\S]*?)\n\s+\}/g, (m) => compact(m)) + '\n');
@@ -85,6 +87,11 @@ function render(data) {
   }
   out.push('## Ideas with no task yet', '', data.ideas, '', '## Before this list', '', data.before, '');
   writeFileSync(join(root, 'docs', 'BACKLOG.md'), out.join('\n'));
+  writeFileSync(join(root, 'docs', 'backlog', 'landing.md'), renderLanding(data, landing(data), issueOf) + '\n');
+}
+
+function issueOf(id) {
+  try { return JSON.parse(readFileSync(join(root, 'docs', 'backlog', 'issues.json'), 'utf8'))[id]?.n ?? null; } catch { return null; }
 }
 
 export const startable = (data, taker) => data.tasks.filter((t) => t.status === 'ready' && !open(data, t).length && t.who === 'builder' && (!t.lane || t.lane === takers[taker]));
@@ -144,6 +151,16 @@ function main() {
     const bad = problems(data);
     if (bad.length) fail(bad);
     console.log(`${data.tasks.length} tasks, no problems`);
+  } else if (command === 'order') {
+    const bad = problems(data);
+    if (bad.length) fail(bad);
+    const l = landing(data);
+    console.log('Land these first (need nothing open, hold the most back):');
+    for (const id of l.first.slice(0, 15)) console.log(`  ${line(data, data.tasks.find((t) => t.id === id))}  [holds back ${l.holds.get(id)}]`);
+    console.log('The longest chains:');
+    for (const c of l.chains.slice(0, 8)) console.log(`  ${c.weight}: ${c.path.join(' -> ')}`);
+    console.log(`Waves: ${l.waves.map((w, k) => `${k + 1}: ${w?.length ?? 0}`).join(', ')}`);
+    render(data);
   } else if (command === 'render') {
     const bad = problems(data);
     if (bad.length) fail(bad);

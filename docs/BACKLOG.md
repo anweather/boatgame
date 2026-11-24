@@ -50,7 +50,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | T70 | The scripted run's build-stamp test passes every time on Windows (fails 2 in 5; found by the PC) | S | ready | builder (mac) |  |  | `docs/backlog/T70-the-build-stamps-test-on-windows.md` |
 | T71 | The blank-block rule does not fail a night storm's smooth glow (found by the PC) | S | done | builder (pc) |  |  | `docs/backlog/T71-the-block-rule-and-a-night-storms-glow.md` |
 | T65 | A view taken alone is the same picture as in the whole set: foam, smoke and reflections begin from the view's own state (split from T62) | M | ready | builder (pc) |  |  | `docs/backlog/T65-a-view-alone-is-the-view-in-the-set.md` |
-| T63 | The ship is the test vehicle: the golden, horizon and bench views from her decks, and a start aboard her (the user) | S | ready | builder (pc) | B261 |  | `docs/backlog/T63-the-ship-as-the-test-vehicle.md` |
+| T63 | The ship is the test vehicle: the golden, horizon and bench views from her decks, and a start aboard her (the user) | S | ready | builder (pc) | B261, B264, B265 |  | `docs/backlog/T63-the-ship-as-the-test-vehicle.md` |
 | T44 | Guards: each playtest problem a check that fails while it is there, run nightly and each batch (the user) | M | done | builder (pc) |  |  | `docs/backlog/T44-guards.md` |
 | T43 | Golden views: the look the user approved, compared each night and each batch (the user) | M | done | builder (pc) |  |  | `docs/backlog/T43-golden-views.md` |
 | T42 | The nightly run: a build of the tip played through its problem areas, filmed, with a report each morning (the user) | M | done | builder (pc) | T44, T43 |  | `docs/backlog/T42-the-nightly-run.md` |
@@ -451,9 +451,9 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B09 | Flax: something to find on another island and carry home | M | done | builder (mac) |  |  | `docs/backlog/B09-something-to-carry.md` |
 | B10 | The village weaves the flax into a bigger sail, and the raft is faster for it | L | done | builder (mac) | B09 |  | `docs/backlog/B10-the-village-makes.md` |
 | K22 | The closed economy in the core: settlements make and use goods by their people's jobs, prices by stock against need, asks paid from the giver's chest, every coin counted (the user) | M | ready | builder |  |  | `docs/backlog/K22-the-closed-economy.md` |
-| K23 | Home's sailcloth goes to market: home's weavers make sails from its flax, and the ship sells home's spare goods for it, a quarter to the crew (the user) | S | ready | builder | K22 |  | `docs/backlog/K23-home-sails-its-sailcloth.md` |
+| K23 | Home's sailcloth goes to market: home's weavers make sails from its flax, and the ship sells home's spare goods for it, a quarter to the crew (the user) | S | ready | builder | K22, B261 |  | `docs/backlog/K23-home-sails-its-sailcloth.md` |
 | K24 | Far villages barter: over 40 km from a city no coins, asks paid in goods, each swap judged on its own, one good the markets want; the elders tell of them (the user) | M | ready | builder | K22 |  | `docs/backlog/K24-far-villages-barter.md` |
-| G06 | Hired crew with jobs, skill and orders: bosun, deckhand, rower, lookout; orders by a word; wages that rise with skill (the user) | M | ready | builder |  |  | `docs/backlog/G06-hired-crew-and-orders.md` |
+| G06 | Hired crew with jobs, skill and orders: bosun, deckhand, rower, lookout; orders by a word; wages that rise with skill (the user) | M | ready | builder | B262, B263 |  | `docs/backlog/G06-hired-crew-and-orders.md` |
 
 ## M3. Finding your way
 
@@ -474,7 +474,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B26 | The updater, so friends always have the newest build | M | later | builder |  |  |  |
 | B29 | Quality settings; frame rate on an RTX 4070 and one weak machine | M | later | builder | B17 | another machine |  |
 | B18 | A player figure of our own in place of the dressed robot | M | decide | builder |  | Q6 in docs/ROADMAP.md |  |
-| B32 | Villagers: adults and children, pets, life in the village | L | later | builder | B18, B10 |  |  |
+| B32 | Villagers: adults and children, pets, life in the village | L | later | builder | B18, B10, K04 |  |  |
 | B289 | Chance moments: one shared draw that every player sees the same, shown while it's undecided (D23) | S | doing | builder |  |  | `docs/backlog/B289-chance-moments.md` |
 | B290 | Lightning on the mast: St Elmo's fire crawls up the mastheads first, and a strike can split a mast (D23) | M | doing | builder | B289 |  | `docs/backlog/B290-lightning-on-the-mast.md` |
 | B291 | A chafed line can part: a hard-loaded line frays where it rubs, then may snap and the sail flogs (D23) | S | doing | builder | B289 |  | `docs/backlog/B291-a-chafed-line-parts.md` |
@@ -500,7 +500,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B300 | Cannons along the ship's sides: decided after playing with the harpoon gun (the user, 2026-11-23) | M | later | builder | B297 |  |  |
 | G01 | The gameplay loop's first ask in play: the land reports got, gave and reached as deeds, the village's board by the fire offers the day's asks, a done ask pays coins into the village's chest (D25) | M | decide | user |  | D25 accepted, and how an ask is shown with no words on the screen |  |
 | G02 | Coins as things: a purse on each player, the ship's strongbox and the village's chest, saved; half a purse strewn when washed up, the strongbox left in a sunk ship's wreck (D25) | M | decide | user |  | D25 accepted |  |
-| G03 | Fishing on a line in the core: shoals by biome, depth and hour; the fish's pull and the line's tension as a plan; caught fish spoil in a day unless salted (D25, the study's section 5) | M | decide | user |  | D25 accepted |  |
+| G03 | Fishing on a line in the core: shoals by biome, depth and hour; the fish's pull and the line's tension as a plan; caught fish spoil in a day unless salted (D25, the study's section 5) | M | decide | user | L11 | D25 accepted |  |
 | G04 | A second village with a stall on a Palm isle near home, prices from Stall, so there is somewhere to sell and buy (D25) | M | decide | user |  | D25 accepted, and where the second village is |  |
 | G05 | Hirelings aboard the ship: hired at a dock, paid from the strongbox each day, one rows or bails, leave when unpaid (D25, D21) | M | decide | user |  | D25 accepted |  |
 | I01 | The island maker in play: MadeIslands installed as the islands' plan's source (K02, built in the core), and raising steps for the biome's grounds and colours, the sites, the ways, the fields, the anchorage and the cave mouths (D26, D28 to D30, D33, D34) | L | later | user |  | split into I07 to I10 (the user, 2026-11-23: start building in Unity) | `docs/backlog/I01-islands-in-play.md` |
@@ -542,7 +542,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | K17 | The loop's pace: decide the asks' clock, how asks pay, how far the city is and how often storms meet a crossing (the user: "seems way too slow") | S | decide | user |  | the user's choices on the five recommendations in the issue | `docs/studies/gameplay-loop-2026-11-23.md` |
 | K18 | Plants in layers in play: each biome's tall trees, understory, ground cover, shore and water plants from the catalogue, placed by their grounds and habits with their partners near them (extends I09, D37) | M | later | builder (pc) | I09 |  | `docs/adr/0037-islands-are-alive.md` |
 | K19 | Stone underfoot in play: each biome's beach, stream, cliff and high stone as rocks and ground looks (rounded, angular, columns, crystals, salt crust, bone), sharp ones marked (extends I08, D37) | M | later | builder (pc) | I08 |  | `docs/adr/0037-islands-are-alive.md` |
-| K20 | Animals in play: an island's own share by its size and seed, birds and shore life first, then prey that flee and hunters with their signs (D37, D27, D24) | L | later | builder (pc) | I07 |  | `docs/adr/0037-islands-are-alive.md` |
+| K20 | Animals in play: an island's own share by its size and seed, birds and shore life first, then prey that flee and hunters with their signs (D37, D27, D24) | L | later | builder (pc) | I07, B294 |  | `docs/adr/0037-islands-are-alive.md` |
 | K21 | The user decides on islands that are alive (D37): the layers, the stone, the island-size rule, and which creatures of myth stay (dinosaurs, griffins, unicorns, the roc, the phoenix and the rest) | S | decide | user |  | the user's word on D37 | `docs/adr/0037-islands-are-alive.md` |
 | K25 | Treasure is sold as a good, never minted: its price falls as more is found and the money in the world is unchanged | S | later | builder | K22 |  | `docs/backlog/K25-treasure-is-a-good.md` |
 | K26 | The cities' own coins, with rates that float and a money changer, once the far voyages exist (the user: one coin first) | M | later | builder | K22, K24 |  | `docs/backlog/K26-the-cities-coins.md` |

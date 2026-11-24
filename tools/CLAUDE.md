@@ -78,7 +78,7 @@ The rest, each in its area's file:
 - `reopen.mjs close|open|restart`: this clone's Editor quit by its pid and opened again without the hang on
   "Recovering Scene Backups" (a stale scene backup set aside, T26; `../unity/docs/editor-driving.md`).
   `stack.mjs --unity` sets the backup aside the same way.
-- `backlog.mjs`: the backlog (`docs/backlog/README.md`).
+- `backlog.mjs`: the backlog (`docs/backlog/README.md`); `order` what lands first, from each task's needs: the waves, what each task holds back and the longest chains (`lib/landing.mjs`, written to `docs/backlog/landing.md` by `render` too). `issues.mjs sync` (or `dependencies` alone) mirrors each task's open needs as GitHub's blocked-by links.
 - `lint-install.mjs`: once a clone, has git refuse a commit that breaks the
   rules.
 - `release.sh` (and `release.mjs`, ported but not yet run): packs the Windows
