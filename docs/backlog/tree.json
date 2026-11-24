@@ -13,7 +13,7 @@
         { "id": "seen-from-height", "name": "The world seen from height", "tasks": ["F18", "F22", "F21"] }
       ] },
       { "id": "sea-look", "name": "The sea's look in every weather", "about": "Storm, calm, swell, fog and the light on them.", "features": [
-        { "id": "storm-sea", "name": "The storm sea", "tasks": ["B159", "B160", "B161", "B135"] },
+        { "id": "storm-sea", "name": "The storm sea", "tasks": ["B159", "B160", "B161", "B135", "B308"] },
         { "id": "calm-and-swell", "name": "Calm and swell", "tasks": ["B116", "B118", "B117"] },
         { "id": "fog", "name": "Fog seen and heard", "tasks": ["B111", "B67", "B272"] },
         { "id": "light-and-sky-faults", "name": "The sun, the light and faults in the sky", "tasks": ["B238", "B72", "B121", "B128", "B69", "B71", "F30"] }
@@ -26,7 +26,7 @@
         { "id": "ship-and-a-crew", "name": "The ship and a crew", "tasks": ["B267"] }
       ] },
       { "id": "boats-ride-the-sea", "name": "How boats ride the sea", "about": "One physics for every hull, true enough that seamanship works.", "features": [
-        { "id": "boat-in-water-and-weather", "name": "The boat in water and weather", "tasks": ["B274", "B284", "B285", "B286", "B287", "B288"] },
+        { "id": "boat-in-water-and-weather", "name": "The boat in water and weather", "tasks": ["B274", "B284", "B285", "B286", "B287", "B288", "B307", "B309"] },
         { "id": "riding-faults", "name": "Faults in how boats ride", "tasks": ["B33", "B34"] }
       ] },
       { "id": "small-boats", "name": "The raft, the canoes and carried things", "about": "The smaller boats and what is carried aboard.", "features": [

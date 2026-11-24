@@ -11628,3 +11628,136 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
 - "Gangway would be fine": B306 is a gangway from the dock.
 - "The rope ladders up to the masts don't appear to connect right now": written at the foot of B264's spec.
 
+## The boat in water and weather in the core (B274, B284 to B288), the curator's ruling (2026-11-23)
+- Read, not merged: six stacked branches, top `origin/task/B288-which-boat-lives-in-which-sea` b7240daa; the core 588 of 589 (the timing test), the boats' long tests 96 of 99. They merge in Unity as B309.
+- Accepted as built: buoyancy where the water pushes (the raft no longer turns away running, -16 to +3 degrees); roll damping by the hull's own swirl; one foil for every keel and rudder (the raft's slide across the wind 31 to 21.5 degrees, the village canoe's 4.7 to 2.7); crests coming aboard where the foam breaks; the sea anchor; the table of which boat lives in which sea, held cell by cell.
+- Three kept answers fail and are not moved by me. The raft's quarter run (1.19 against Unity's 1.01 within 15%): Unity's measure decides, in B309. The ship's turning circle (142 m against 140) and one player rowing her into a fresh wind (-0.7 knots against 0.5): both come from the wind on her hull, which is the user's to keep or not (B307).
+- Not accepted as a method: the wind on the hull counted only as far as the sails are down. A hull has its windage whatever the sails do; if it is kept it is counted always and the sails are tuned to the plan again.
+- Unmet and said so: the ship's roll period 5.1 s against the study's 6; the ship beam-on in a great storm lives three minutes (rolled 64 degrees, 12% water); the canoe slides less than the ship across the wind. The foam breaks a fresh sea more often than a strong one: B308.
+
+## The user on the boat in water and weather (2026-11-23)
+- The wind on the hull: yes, always. One rower still makes way into a fresh wind. A ship left beam-on in a great storm is lost over ten minutes or so. Her roll period stays 5.1 s. All four are B307, in the core on top of the stack; B309 merges the lot in Unity after it.
+
+
+## I07 The island maker's islands at sea, behind a switch (2026-11-23, the PC's first clone)
+- Did: `-made-islands` on the command line, or the Debug page's Advanced row "Generated islands" (kept, from the next
+  start; `Settings.MadeIslandsKept`), installs the island maker's islands before the scene loads
+  (`IslandMaker/InPlay/MadeIslandsInPlay`, the rule `MadeIslandsSwitch`, tested in the core); a run a tool drives
+  (`-tour`, `-bench`, `-views`) ignores the kept choice. Home, the wreck cay and the forest island stay the plan's own.
+  Arrivals at any island by its centre (`bench.mjs ... -bench-arrive "<name>@<x>,<z>;..."`, 5.2 to 1.4 km off its reach),
+  `views.mjs --game <arg>`, `tools/made-island-views.txt` (six islands from the deck 1.5 km off their reach and from
+  300 m up, the player flown there). Each island made on the main thread is logged (`ISLAND <key> made on the main
+  thread, asked by <what>`). The first commit of the batch gave the island maker's and the goals' files their layers
+  (the pace record had its row already, 597be21b).
+- Proved, switch on (the build, seed 1): the six islands' pictures, `docs/backlog/pictures/I07/made-islands-sheet.jpg`
+  (a city 22 km from home, a jungle island with a gorge, a jungle islet, downs, mangrove, pines). From 300 m up every one
+  is drawn with today's ground, rocks, palms and colours. **From the deck 1.5 km off their reach none of the six is
+  drawn**: the shallows show, the land does not (city, gorge, downs: 2.0 to 3.2 km from their middles, past where a low
+  island is handed to its far shape at 2 km); not found why the far shapes do not show them.
+- The arrivals at 1920x1080 (`unity/Builds/I07/bench/on3.csv`), the slowest frame against the `arrive` guard's 50 ms:
+  home 17,147 ms (the first frame: the islands within 40 km made), the city 9,338, the gorge island 88,296 (and 5,610
+  the frame after), the islet 6,113; between those first frames they run at 99 to 261 fps with hitches of 30 to 65 ms.
+  The earlier run (on.csv) read 16,599 / 8,968 / 103,407 / 7,231.
+- What is slow: every island is made the first time anything asks for it, on the asker's thread. 219 were made on the
+  main thread in this run (`on3.log`), 0.2 to 4 s each (timed in the Editor: an islet 0.27 s, a mangrove island 0.32,
+  the city 1.4, downs 1.8, the gorge island 3.7, the pines island 7.7). Asked by: the far view's list of islands within
+  40 km (`Reach.Wanted`, from `FarShapes.Update`) 174, the clouds over land (`Sky.LandClouds`, 16 km) 31, whirlpools'
+  places 10, the swell's bend 4; in an earlier run the birds' colonies (`Colony.Near`) 37. The cost lines (`Cost.Of`)
+  did not show it: the bench's costs give 1.3 to 2.5 ms a frame of ours in each arrival; the long frames are not under
+  any cost line read in the window.
+- Switch off: nothing changes in play but the Debug page's new Advanced row; checked by the batch's quick scripted run
+  and golden views (below).
+- The errors: none of ours in the build's logs with the switch on (`views-on/game.log`, `bench/on3.log`).
+- What play will teach, for the island maker's session:
+  - Raising hitches by island size: making one costs 0.27 s (islet) to 7.7 s (a large pines island with a gorge) on
+    whatever thread asks; the far view asks for every island within 40 km at once, so arriving anywhere new holds the
+    game 6 to 100 s. The making wants a worker thread and a budget a frame, or the far view wants less than the made
+    island (its recipe's outline) until the island is made.
+  - Islands too big or too many on the horizon: from 300 m up off the gorge island a dozen islands stand round it
+    within a few km (an archipelago); the plan's squares gave one an island 6 km apart.
+  - Low islands: the city (top 12 m), the mangrove island (3 m) and the downs (43 m) are hard to see from the deck
+    even near; the city's ground at its middle is 6 m.
+  - A made island's `half` (the plan's reach, 584 to 1,248 m) differs from the chart's radius `r` (210 to 1,672 m):
+    the city's half is 616 m where the chart says 1,672.
+- Layers: middle (the island maker in play), near (the Debug row, the bench's views), shared (the switch). The checks:
+  the batch's (below).
+- Not proved: whether the user likes the islands as they look (the sheet); the far view of made islands (above).
+- Found on the way: from the deck the made islands vanish past 2 km (above). `views.mjs`, `golden.mjs` and the bench
+  move nothing in the save folder when there is no `pace.json` (none there today); `net.mjs`, `landing.mjs`,
+  `pace.mjs`, `canoe.mjs`, `haul.mjs`, `torch.mjs`, `washup.mjs` and `mould-shelf.mjs` copy the save folder aside,
+  delete it and copy it back (`machine.mjs` `setAside`, `putBack`): not run in this batch.
+- For the user: none.
+
+## B303 The frame rate from the ship's wheel within a tenth of the raft's (2026-11-23, the PC's first clone)
+- Seen wrong first, the tip's build (I07 on it, off), `bench.mjs 2560 1440 -bench-views aboard-fair,ship-wheel --rounds
+  3`, each pair in one run (`unity/Builds/B303/before-*.csv`): the wheel 151.9 against 83.6 (a round spoilt by load),
+  154.6 against 197.9 (0.78), 168.7 against 192.4 (0.88). Her costs a frame: `Hull.FixedUpdate` 1.33 ms against 0.72,
+  `Boat.FixedUpdate` 0.50, `Boat.LateUpdate` 0.34 against 0.10.
+- Where it went (measured a step at a time, each a build and a bench): her hull in the water called the engine three
+  times a face under water (a point's speed, a push at a point, her side's direction); her step asked the sea 24 times
+  a step on the main thread for her oar ports' sills (`Diag` cost lines, not kept: `seaHeightAt` 0.36 of
+  `Boat.FixedUpdate`'s 0.37 ms); and her three furled sails' cloth was shaped every frame behind the furled bundles.
+- Did: a design with `summedInWater` (the ship's, set in `ShipPlan.Lined`; the scene rebuilt, only that field added)
+  pushes a `SummedBody` (read once a step, a point's speed worked out in C#, the pushes added into one force and one
+  twist handed over at the end) from her hull and her step; her ports' sea comes in one batch (`BoatStep.seaHeightsAt`,
+  the sea's `SampleMany`, Burst on the workers; the core gives none and asks one at a time as before); a hull face
+  wholly out of the water no longer works out its speed for slamming (`HullWater.Slamming`: what it kept is only ever
+  multiplied by a wetness of 0, so every boat's sums are the same to the bit); a furled sail's cloth on a boat that
+  draws its furled bundles (`ShipLook` sets `Boat.furledDrawn`) is shaped once and left until it is set again.
+- Proved, the same command after (`after3-*.csv`): the wheel 195.9 against 213.5 (0.918), 190.8 against 210.0 (0.909),
+  191.5 against 208.1 (0.920): within a tenth in all three rounds. Her costs: `Hull.FixedUpdate` 0.79 against the
+  raft view's 0.50, `Boat.FixedUpdate` and `Boat.LateUpdate` under 0.12. The steps: her hull summed alone (`hull-*`)
+  0.84, 0.84, 0.83; with her step summed (`boat-*`) no better (her step's cost was the ports); with the ports batched
+  (`after-*`) 0.89, 0.89, 0.90; with the dry faces skipped (`after2-*`) 0.90, 0.89, 0.91; with the furled cloth
+  (`after3-*`) as above. The raft view gained too (its hulls' dry faces): 0.48 to 0.50 ms against 0.72.
+- **A kept line for the wheel, for the curator:** `ship-wheel 191` (the median of `after3`'s three rounds, 191.5;
+  `aboard-fair` read 208 to 214 in the same runs against its kept 230, the machine shared with a long core run).
+  Not written into `tools/bench-lines.txt` (the curator's).
+- Her tables: the core is unchanged in what it does (its ship runs on `CoreBody` with no batch, and the slamming change
+  is exact), so B283's speeds, B281's lean and B277's weather table are the same to the bit; `dotnet test core` in the
+  batch (below). In play her sums move only in their last bits (the order a force is added up in, Burst's sea at the
+  ports); the quick scripted run's hash, for the raft, is the batch's check that the shared change is exact.
+- "2.2 knots across the wind under two sails" (the two-player ship test of the ship's merge): that test raises the
+  middle and fore sails from a standstill at the mooring in the starting wind (about level 1.6) and measures the second
+  half of about 120 s. The plan for two sails 100 degrees off the wind (`QuickRun.ShipSailsInto`, the core, started at
+  3 m/s, the fastest 10 s): wind 1.0, 5.3 knots; 1.5, 6.1; 2.0, 8.3 after 120 s and 9.4 after 600 s (three sails 5.5,
+  7.2 to 7.5, 9.9 to 10.1). A 143 t ship takes over 5 minutes to gather her way (B283), so 2.2 knots a minute after
+  her sails are set from a standstill is not a fault on that evidence; a fault would be under about 5 knots after ten
+  minutes under two sails at level 1.5. Not measured in Unity from a standstill.
+- Layers: near (the ship's hull, step and cloth; the scene rebuilt for the design's field), shared (`HullWater`,
+  `BoatStep`: every boat). The checks: the batch's.
+- Not proved: how she feels in play after it (B262's wheel trials sail her).
+
+## B304 No thin dark pole over a dock's post (2026-11-23, the PC's first clone)
+- Seen wrong first: `KitPostTests.TheSleeveStaysOnThePost` (new, the Editor's) on the tip: a 1 m post standing in the
+  water had its wet sleeve end 0.80 m up where the wet line is 0.48 (failed); the build's own pictures before
+  (`docs/backlog/pictures/B304/*-before-after.jpg`, the left halves): a thin dark pole over each dock post, over the
+  post by the dock's head far up out of the picture.
+- Why: the sleeve is a child of the post (so it moves with it), laid with a world size into a parent already scaled to
+  the post's thickness and half its length: scaled twice (0.13 m thick and 1.5 m long for a 3 m post's 1.5 m sleeve
+  became 0.016 m by 2.25 m, from the foot up past the top).
+- Did: the sleeve laid in the post's own frame (`BuildingKit.Post`: a share of the post's length, `WetSleeve` 1.07 of
+  its thickness), so it is scaled once; the ship's mooring pile is a kit post again (`OwnRafts.Pile`; it was a beam to
+  hide the pole), its sleeve wet below the tide line like every pile.
+- Proved: `KitPostTests` passes for posts of 1, 3 and 10 m upright and 3 m leaning 20 degrees (the sleeve no higher
+  than the wet line, from the post's foot, as thick as the post); the pictures after (the right halves): no pole over
+  the dock's posts or the dock head's, the mooring pile a plain post.
+- Layers: middle (the kit's posts: the dock, huts, the rack, the loom, the gong, the shrine, the canoe yard), near
+  (the ship's mooring pile). The checks: the batch's (the golden views have the dock and huts).
+- Found on the way: a view whose yaw is `ship` outside a file that lays the ship (`ship-from-dock` alone) throws in
+  `ViewTaker.Yaw` (a `FormatException`) and the game never quits: `views.mjs` waits on it until its timeout.
+
+## The PC's batch D: I07, B303, B304 (2026-11-23, the PC's first clone)
+- Stacked on the tip of 20:30 (3f818d51), a commit each, after the first commit of the batch (e52b25cb: the island
+  maker's and the goals' layers). The batch's layers (`layers.mjs`): near, middle, shared (the scene: the ship's
+  design field).
+- The regression test, once on the lot (`unity/Builds/batchD/run.log`): lint no errors; the tools' tests 180 of 180;
+  compiled, the scene rebuilt the same as committed; the Editor's tests 30 classes, all passed; the quick scripted run
+  **c42270d57a05 to the bit** (the kept file's slowest frames higher under the machine's load, 34 to 201 ms; the kept
+  file not committed, rule 8); the golden views 24 of 24 within their limits against the island maker's merge's take
+  (`unity/Builds/wd/golden`, the tip's game code: nothing under `unity/` changed since); the `body` and `hands` guards
+  pass (hands 0.055 m); `dotnet test core` 640 of 641 (`ForestTreeTests.CheapOnTheWorkerThread` 502 ms against 400,
+  the timing test named in every batch today, under another builder's long run).
+- Not run: build and two players (the scene's builder changed by one field). `net.mjs` sets the save folder aside by
+  copying it out, deleting it and copying it back (`machine.mjs` `setAside`, `putBack`), and the brief forbids writing
+  that folder; the nightly's slow set runs two players.

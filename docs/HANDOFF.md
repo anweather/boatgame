@@ -443,6 +443,10 @@ Since the last handoff:
   in changes, the functions most tasks edit; the lint fails a new reach across the map, and the 187 old ones
   (`tools/modules-known.txt`, the curator's) may only fall. Today every module is in one knot and half the game's
   commits change two modules or more (`docs/studies/modules-2026-11-22.md`).
+- **The island maker's islands at sea, behind a switch** (I07): `-made-islands`, or the Debug page's Advanced "Generated islands"
+  row from the next start, puts the island maker's islands in the world (home, the wreck cay and the forest island as
+  before), raised by today's steps in today's colours; off by default, and then nothing changes. Slow: an island is made
+  the first time anything asks for it, on the main thread, and the far view asks for every one within 40 km.
 
 ## Decisions from the user to keep
 

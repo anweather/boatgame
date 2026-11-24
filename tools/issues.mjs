@@ -200,6 +200,66 @@ function groomed(number, where) {
   console.log(`#${number} closed as groomed into ${known}`);
 }
 
+const STATUS = [['Ideas', 'PURPLE'], ['Later', 'GRAY'], ['Waiting on the user', 'RED'], ['Blocked', 'ORANGE'], ['Ready', 'BLUE'], ['In progress', 'YELLOW'], ['Done', 'GREEN']];
+const COLUMN = { later: 'Later', decide: 'Waiting on the user', blocked: 'Blocked', ready: 'Ready', doing: 'In progress', done: 'Done' };
+
+function graphql(query, vars = {}) {
+  const r = JSON.parse(gh(['api', 'graphql', '--input', '-'], JSON.stringify({ query, variables: vars })));
+  if (r.errors) throw new Error(JSON.stringify(r.errors).slice(0, 400));
+  return r.data;
+}
+
+function options(project, fields, name, wanted) {
+  const input = wanted.map(([n, color]) => ({ name: n, color: color ?? 'GRAY', description: '' }));
+  const f = fields.find(x => x.name === name);
+  const pick = 'projectV2Field { ... on ProjectV2SingleSelectField { id options { id name } } }';
+  if (f && f.options && wanted.every(([n], i) => f.options[i]?.name === n) && f.options.length === wanted.length) return f;
+  if (f) return graphql(`mutation($f: ID!, $o: [ProjectV2SingleSelectFieldOptionInput!]) { updateProjectV2Field(input: { fieldId: $f, singleSelectOptions: $o }) { ${pick} } }`, { f: f.id, o: input }).updateProjectV2Field.projectV2Field;
+  return graphql(`mutation($p: ID!, $n: String!, $o: [ProjectV2SingleSelectFieldOptionInput!]) { createProjectV2Field(input: { projectId: $p, dataType: SINGLE_SELECT, name: $n, singleSelectOptions: $o }) { ${pick} } }`, { p: project, n: name, o: input }).createProjectV2Field.projectV2Field;
+}
+
+function board(number) {
+  const { list, problems } = nodes();
+  if (problems.length) { console.error(problems.join('\n')); process.exit(1); }
+  const b = (map._board ??= { number: Number(number), ideas: {} });
+  if (number) b.number = Number(number);
+  if (!b.number) { console.error('say the project number once: node tools/issues.mjs board <number>'); process.exit(1); }
+  const owner = repo().split('/')[0];
+  const p = graphql('query($o: String!, $n: Int!) { user(login: $o) { projectV2(number: $n) { id fields(first: 50) { nodes { ... on ProjectV2SingleSelectField { id name options { id name } } ... on ProjectV2FieldCommon { id name } } } } } }', { o: owner, n: b.number }).user.projectV2;
+  const epics = list.filter(n => n.type === 'epic');
+  const themes = list.filter(n => n.type === 'theme');
+  const status = options(p.id, p.fields.nodes, 'Status', STATUS);
+  const epic = options(p.id, p.fields.nodes, 'Epic', epics.map(e => [e.name.slice(0, 60)]));
+  const theme = options(p.id, p.fields.nodes, 'Theme', themes.map(t => [t.name, 'GREEN']));
+  const opt = (f, name) => f.options.find(o => o.name === name).id;
+  const nodeIds = new Map(JSON.parse(gh(['issue', 'list', '--state', 'all', '--limit', '1000', '--json', 'number,id,labels,state'])).map(i => [i.number, i]));
+  const cards = list.filter(n => n.type === 'task' && map[n.key]).map(n => ({ at: map[n.key], n: map[n.key].n, status: COLUMN[n.task.status], epic: n.parent.parent.name.slice(0, 60), theme: n.parent.parent.parent.name }));
+  for (const i of nodeIds.values()) {
+    if (!i.labels.some(l => l.name === 'idea')) continue;
+    if (i.state !== 'OPEN' && !b.ideas[i.number]) continue;
+    cards.push({ at: (b.ideas[i.number] ??= {}), n: i.number, status: i.state === 'OPEN' ? 'Ideas' : 'Done' });
+  }
+  let put = 0, set = 0;
+  for (const c of cards) {
+    if (!c.at.item) {
+      c.at.item = graphql('mutation($p: ID!, $c: ID!) { addProjectV2ItemById(input: { projectId: $p, contentId: $c }) { item { id } } }', { p: p.id, c: nodeIds.get(c.n).id }).addProjectV2ItemById.item.id;
+      put++;
+    }
+    const h = hash([c.status, c.epic, c.theme]);
+    if (c.at.board !== h) {
+      const one = (alias, f, o) => `${alias}: updateProjectV2ItemFieldValue(input: { projectId: "${p.id}", itemId: "${c.at.item}", fieldId: "${f.id}", value: { singleSelectOptionId: "${o}" } }) { clientMutationId }`;
+      const parts = [one('s', status, opt(status, c.status))];
+      if (c.epic) parts.push(one('e', epic, opt(epic, c.epic)), one('t', theme, opt(theme, c.theme)));
+      graphql(`mutation { ${parts.join(' ')} }`);
+      c.at.board = h;
+      set++;
+      pause(250);
+    }
+    save();
+  }
+  console.log(`${put} cards put on the board, ${set} set; ${cards.length} cards on https://github.com/users/${owner}/projects/${b.number}`);
+}
+
 const [cmd, ...rest] = process.argv.slice(2);
 if (cmd === 'check') {
   const { list, problems, absent } = nodes();
@@ -214,10 +274,11 @@ if (cmd === 'check') {
     console.log(`${'  '.repeat(depth)}${n.type === 'task' ? `${n.key} (${n.task.status}) ` : ''}${n.name.slice(0, 100)}${n.type === 'task' ? '' : `  [${leaves(n).filter(open).length} open]`}`);
   }
 } else if (cmd === 'sync') sync();
+else if (cmd === 'board') board(rest[0]);
 else if (cmd === 'ideas') ideas();
 else if (cmd === 'idea' && rest[0]) idea(rest[0], rest[1]);
 else if (cmd === 'groomed' && rest[1]) groomed(rest[0], rest[1]);
 else {
-  console.log('node tools/issues.mjs check | tree | sync | ideas | idea "<a line>" ["<more>"] | groomed <issue number> <task ids, comma separated>');
+  console.log('node tools/issues.mjs check | tree | sync | board [<project number>] | ideas | idea "<a line>" ["<more>"] | groomed <issue number> <task ids, comma separated>');
   process.exit(cmd ? 1 : 0);
 }

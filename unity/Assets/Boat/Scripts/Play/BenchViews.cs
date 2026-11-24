@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
 
@@ -174,8 +175,42 @@ public static class BenchViews
     {
         "wreck" => IslandPlan.Wreck(seed),
         "forest" => IslandPlan.Forest(seed),
+        _ when arrive.StartsWith("at:") => NearestTo(At(arrive.Substring(3)), seed) ?? IslandPlan.Home(seed),
         _ => IslandPlan.Home(seed),
     };
+
+    public static float OffShore(BenchView v, IslandPlan p) => v.arrive.StartsWith("at:") ? p.half : 0f;
+
+    public static List<BenchView> AskedArrivals(string[] args)
+    {
+        var asked = new List<BenchView>();
+        int k = System.Array.IndexOf(args, "-bench-arrive");
+        if (k < 0 || k + 1 >= args.Length) return asked;
+        foreach (var one in args[k + 1].Split(';', System.StringSplitOptions.RemoveEmptyEntries))
+        {
+            int a = one.IndexOf('@');
+            if (a <= 0) continue;
+            asked.Add(new BenchView { name = one.Substring(0, a), clock = 2400, hour = 15.5f, arrive = "at:" + one.Substring(a + 1), weather = Fair });
+        }
+        return asked;
+    }
+
+    static Vector2 At(string xz)
+    {
+        var parts = xz.Split(',');
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        return new Vector2(float.Parse(parts[0], inv), float.Parse(parts[1], inv));
+    }
+
+    static IslandPlan NearestTo(Vector2 xz, int seed)
+    {
+        var near = new List<IslandPlan>();
+        IslandPlan.Near(seed, xz, 2000f, near);
+        IslandPlan best = null;
+        foreach (var p in near)
+            if (best == null || (p.centre - xz).sqrMagnitude < (best.centre - xz).sqrMagnitude) best = p;
+        return best;
+    }
 
     public static Vector3 ArriveAt(IslandPlan p, float from, float level)
     {

@@ -214,10 +214,16 @@ public sealed class HullWater
         Vector3 sum = Vector3.zero;
         for (int t = 0; t < wetNow.Length; t++)
         {
+            float wet = wetNow[t], before = wetBefore[t];
+            if (wet == 0f)
+            {
+                wetBefore[t] = 0f;
+                wentBefore[t] = Vector3.zero;
+                continue;
+            }
             int i0 = tris[t * 3], i1 = tris[t * 3 + 1], i2 = tris[t * 3 + 2];
             Vector3 at = (world[i0] + world[i1] + world[i2]) / 3f;
             Vector3 v = body.GetPointVelocity(at) - (flow[i0] + flow[i1] + flow[i2]) / 3f;
-            float wet = wetNow[t], before = wetBefore[t];
             Vector3 went = wentBefore[t];
             wetBefore[t] = wet;
             wentBefore[t] = v;

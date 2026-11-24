@@ -146,7 +146,7 @@ public class FrameMeter : MonoBehaviour
         if (v.arrive != null)
         {
             var p = BenchViews.Arriving(v.arrive, sky != null ? sky.seed : 1);
-            var at = BenchViews.ArriveAt(p, BenchViews.ArriveFrom, sea != null ? sea.level : 0f);
+            var at = BenchViews.ArriveAt(p, BenchViews.ArriveFrom + BenchViews.OffShore(v, p), sea != null ? sea.level : 0f);
             cam.transform.SetPositionAndRotation(at, Quaternion.LookRotation(new Vector3(p.centre.x - at.x, 0f, p.centre.y - at.z)) * Quaternion.Euler(-2f, 0f, 0f));
             cam.fieldOfView = 60f;
             return;
@@ -296,9 +296,14 @@ public class FrameMeter : MonoBehaviour
         ownWeather = System.Array.IndexOf(args, "-bench-own-weather") >= 0;
         var costs = new System.Text.StringBuilder();
         var drew = new StringBuilder();
-        foreach (var v in BenchViews.All)
+        var asked = BenchViews.AskedArrivals(args);
+        var views = new List<BenchView>(BenchViews.All);
+        views.AddRange(asked);
+        for (int n = 0; n < views.Count; n++)
         {
-            if (only != null ? !only.Contains("," + v.name + ",") : v.arrive != null || v.ship) continue;
+            var v = views[n];
+            bool wanted = n >= BenchViews.All.Length || (only != null ? only.Contains("," + v.name + ",") : v.arrive == null && !v.ship);
+            if (!wanted) continue;
             benching = v.name;
             Set(v);
             // The islands near the view are built on other threads; the kept clouds settle.
@@ -329,7 +334,7 @@ public class FrameMeter : MonoBehaviour
         float start = Time.realtimeSinceStartup;
         while (Time.realtimeSinceStartup - start < BenchViews.ArriveSeconds)
         {
-            float from = BenchViews.ArriveFrom - (Time.realtimeSinceStartup - start) * BenchViews.ArriveSpeed;
+            float from = BenchViews.ArriveFrom + BenchViews.OffShore(v, p) - (Time.realtimeSinceStartup - start) * BenchViews.ArriveSpeed;
             cam.position = BenchViews.ArriveAt(p, from, sea != null ? sea.level : 0f);
             yield return null;
         }

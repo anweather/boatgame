@@ -321,6 +321,10 @@ public class Boat : MonoBehaviour
         }
     }
     UnityBody forces;
+    SummedBody summedForces;
+    [System.NonSerialized] public float furledDrawn;
+    readonly HashSet<Mesh> stillFurled = new();
+    Vector3[] seaFlow;
     System.Func<Vector3, float> seaHeightAt;
     System.Func<Vector2, float> bedAt;
     System.Func<Vector3, Vector3> windAt;
@@ -328,6 +332,12 @@ public class Boat : MonoBehaviour
     Transform anchorStone;
     Vector3 anchorRest;
     Handle sheetHandle;
+
+    void SeaHeights(Vector3[] at, int n, float[] into)
+    {
+        if (seaFlow == null || seaFlow.Length < n) seaFlow = new Vector3[n];
+        Sea.Instance.SampleMany(at, n, into, seaFlow);
+    }
 
     void Awake()
     {
@@ -360,6 +370,7 @@ public class Boat : MonoBehaviour
     {
         var shape = HullShape.Build(design);
         Hull.SetShape(shape);
+        Hull.summed = design.summedInWater;
         Hull.waterlineLength = design.WaterlineLength;
 
         if (!TryGetComponent(out MeshCollider collider)) collider = gameObject.AddComponent<MeshCollider>();
@@ -373,6 +384,7 @@ public class Boat : MonoBehaviour
         Hull.slips = design.slips;
         Hull.slipsAcross = design.slipsAcross;
         Step = new BoatStep(design, ClothArea, Hull.Water, Crew, forces, seaHeightAt, bedAt, windAt);
+        if (design.summedInWater) Step.seaHeightsAt = SeaHeights;
         BuildLook(shape);
     }
 
@@ -431,6 +443,13 @@ public class Boat : MonoBehaviour
             free.y = 0f;
             freeSpeed = free.magnitude;
         }
+        bool summing = design.summedInWater && LashedTo == null;
+        if (summing)
+        {
+            if (summedForces == null) summedForces = new SummedBody(Body, transform);
+            summedForces.Begin();
+            Step.body = summedForces;
+        }
         bool clear = true;
         foreach (var b in Craft) clear &= b.Hull.Submerged <= 0.0005f;
         float slam = 0f;
@@ -444,7 +463,13 @@ public class Boat : MonoBehaviour
         Step.tieLength = TieLength;
         Step.painterCleat = painterCleat;
         if (Pegged) HoldPeg(sea);
-        if (Step.Step(design, row, throttle, steer, bailing, manned, dt)) BreakMast();
+        bool breaks = Step.Step(design, row, throttle, steer, bailing, manned, dt);
+        if (summing)
+        {
+            summedForces.End();
+            Step.body = forces;
+        }
+        if (breaks) BreakMast();
         TakeShoves();
         if (TiedTo != null) Body.AddTorque(Berth.Upright(transform.up, Body.angularVelocity, dt), ForceMode.VelocityChange);
         RestWhenStill();
@@ -1011,6 +1036,11 @@ public class Boat : MonoBehaviour
         fill = Mathf.Lerp(fill, want, k);
         shiver = Mathf.Lerp(shiver, sail.Luffing ? 1f : 0f, dt <= 0f ? 1f : 1f - Mathf.Exp(-dt / 0.3f));
         float full = Mathf.Abs(fill), side = fill >= 0f ? 1f : -1f;
+        if (sail.set < Mathf.Min(furledDrawn, 0.01f) && full < 0.001f && shiver < 0.001f)
+        {
+            if (!stillFurled.Add(mesh)) return;
+        }
+        else stillFurled.Remove(mesh);
         float slack = 1f - full;
         float time = (float)(GameClock.Now % 1000.0);
         float wind = Mathf.Clamp01(sail.ApparentWind.magnitude / 12f);

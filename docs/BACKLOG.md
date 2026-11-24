@@ -135,8 +135,8 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B270 | The ship is balanced by a small held wheel on every wind and turns in five of her lengths, in the core (found by B269) | M | done | builder (pc2) | B269 |  | `docs/backlog/B270-the-ship-balanced-by-a-held-wheel.md` |
 | B301 | No sea inside the ship unless she is sinking: the sea is not drawn through her hull, and water she has taken in is her own (the user) | S | done | builder (pc) | B261 |  | `docs/backlog/B301-no-sea-inside-the-ship.md` |
 | B302 | The ship's wood is darker, keeps its red, and looks like planks, not a brown slab (the user) | S | done | builder (pc) | B261 |  | `docs/backlog/B302-the-ships-wood-looks-like-wood.md` |
-| B303 | The frame rate from the ship's wheel is within a tenth of the raft's: her hull in the water costs 21% of the frame (found by B261) | S | doing | builder (pc) | B261 |  | `docs/backlog/B303-the-ships-frame-rate.md` |
-| B304 | No thin dark pole stands over a dock's post: the kit's post scales its wet sleeve twice (found by the PC) | S | ready | builder (pc) |  |  | `docs/backlog/B304-no-dark-pole-over-a-dock-post.md` |
+| B303 | The frame rate from the ship's wheel is within a tenth of the raft's: her hull in the water costs 21% of the frame (found by B261) | S | done | builder (pc) | B261 |  | `docs/backlog/B303-the-ships-frame-rate.md` |
+| B304 | No thin dark pole stands over a dock's post: the kit's post scales its wet sleeve twice (found by the PC) | S | done | builder (pc) |  |  | `docs/backlog/B304-no-dark-pole-over-a-dock-post.md` |
 | B305 | Water the ship takes in is seen in her lower deck, and she rides lower for it (the user) | M | ready | builder (pc) | B301 |  | `docs/backlog/B305-water-taken-in-is-seen-and-sinks-her-lower.md` |
 | B306 | A gangway from the dock to the ship, in place of a 70 m swim (the user) | S | ready | builder (pc) | B282 |  | `docs/backlog/B306-a-gangway-to-the-ship.md` |
 | B262 | The wheel on the wheel deck steers the ship and holds where it is left (the user) | S | ready | builder (pc) | B261 |  | `docs/backlog/B262-the-wheel.md` |
@@ -406,6 +406,9 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B286 | Breaking crests come aboard: where the foam is, the sea pours in and knocks a small boat down (the user's order: third) | M | ready | builder | B285 |  | `docs/backlog/B286-breaking-crests-come-aboard.md` |
 | B287 | A sea anchor for deep water: a cone on the anchor's line holds the bow into a storm (the user's order: fourth) | M | ready | builder | B286 |  | `docs/backlog/B287-a-sea-anchor.md` |
 | B288 | Which boat lives in which sea: one table of every boat in every sea, held by a test (the user's order: last) | S | ready | builder | B287 |  | `docs/backlog/B288-which-boat-lives-in-which-sea.md` |
+| B307 | The wind pushes on a boat's hull always, sails tuned to the plan again; one rower still makes way into a fresh wind; a ship left beam-on in a great storm is lost in about ten minutes (the user) | M | ready | builder (pc) | B288 |  | `docs/backlog/B307-the-wind-on-the-hull-always.md` |
+| B309 | The boat in water and weather merged and proved in Unity: the six core branches, crests breaking aboard in play, the sea anchor in the hand | M | later | builder (pc) | B307 |  | `docs/backlog/B309-the-boat-in-water-stack-in-unity.md` |
+| B308 | The foam breaks a fresh sea more often than a strong one (1.7% against 1.4%): the foam's table by wind made to rise with the sea (found by B286) | S | later | builder (pc) |  |  |  |
 
 ## M2. A reason to go and a reason to come back
 
@@ -494,7 +497,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | G04 | A second village with a stall on a Palm isle near home, prices from Stall, so there is somewhere to sell and buy (D25) | M | decide | user |  | D25 accepted, and where the second village is |  |
 | G05 | Hirelings aboard the ship: hired at a dock, paid from the strongbox each day, one rows or bails, leave when unpaid (D25, D21) | M | decide | user |  | D25 accepted |  |
 | I01 | The island maker in play: MadeIslands installed as the islands' plan's source (K02, built in the core), and raising steps for the biome's grounds and colours, the sites, the ways, the fields, the anchorage and the cave mouths (D26, D28 to D30, D33, D34) | L | later | user |  | split into I07 to I10 (the user, 2026-11-23: start building in Unity) | `docs/backlog/I01-islands-in-play.md` |
-| I07 | The generated islands at sea behind a switch: -made-islands and a Debug row install the island maker as the islands' source; today's steps raise them; arrivals and pictures measured (the user) | S | doing | builder (pc) |  |  | `docs/backlog/I01-islands-in-play.md` |
+| I07 | The generated islands at sea behind a switch: -made-islands and a Debug row install the island maker as the islands' source; today's steps raise them; arrivals and pictures measured (the user) | S | done | builder (pc) |  |  | `docs/backlog/I01-islands-in-play.md` |
 | I08 | Generated islands look like their biome: the ground's colours from the biome's grounds, rivers and lakes drawn as water (the user) | M | ready | builder (pc) | I07, K16 |  | `docs/backlog/I01-islands-in-play.md` |
 | I09 | Generated islands' plants by biome (forest height, palms, open grass) and their streets, paths, tracks and fields drawn; a trail walked to a view (the user) | M | ready | builder (pc) | I08 |  | `docs/backlog/I01-islands-in-play.md` |
 | I10 | The gorge walk in play: the rope bridge, the falls and the cave below it; each sight a placeholder with its tell and hour; the ship's mooring buoy (the user) | M | ready | builder (pc) | I09 |  | `docs/backlog/I01-islands-in-play.md` |

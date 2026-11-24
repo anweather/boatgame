@@ -59,7 +59,10 @@ public class Hull : MonoBehaviour
 
     readonly HullWater water = new();
     UnityBody body;
+    SummedBody summedBody;
     bool ownBody;
+
+    [System.NonSerialized] public bool summed;
 
     void Awake()
     {
@@ -70,6 +73,7 @@ public class Hull : MonoBehaviour
     public void Attach(Rigidbody b)
     {
         body = b != null ? new UnityBody(b, transform) : null;
+        summedBody = b != null ? new SummedBody(b, transform) : null;
         ownBody = b != null && b.gameObject == gameObject;
     }
 
@@ -107,7 +111,13 @@ public class Hull : MonoBehaviour
         water.dragMass = dragMass;
         water.planingDrag = planingDrag;
         water.speedWall = speedWall;
-        water.Step(body, sea, ownBody, GameClock.PhysicsStep);
+        if (summed && ownBody)
+        {
+            summedBody.Begin();
+            water.Step(summedBody, sea, ownBody, GameClock.PhysicsStep);
+            summedBody.End();
+        }
+        else water.Step(body, sea, ownBody, GameClock.PhysicsStep);
     }
 
     void OnDrawGizmosSelected()

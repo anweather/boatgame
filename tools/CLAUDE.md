@@ -30,7 +30,7 @@ from there.
 | `build.mjs`, then `net.mjs <folder> 30` | the build starts: two players and a rudder at 35 degrees (`../unity/Assets/Boat/Scripts/Net/CLAUDE.md`) | 5 to 10 min together |
 | `bench.mjs` | frame rate on a build (below) | 1 to 2 min a view, about 5 for all |
 | `guards.mjs` | each playtest problem and each kept proof as a pass or a fail with a number (below, T44) | about 25 min |
-| `views.mjs <views file> <folder> [--editor]` | the built game's own pictures of a list of views (below, T52) | about 3 s a view |
+| `views.mjs <views file> <folder> [--editor] [--game <arg>]` | the built game's own pictures of a list of views (below, T52) | about 3 s a view |
 | `golden.mjs take`, then `compare` | the look against the pictures the user approved, taken by the build (below, T43, T52) | about 2 min |
 | `playthrough.mjs <folder>` | films of the problem areas, from one's own eyes and from beside (below, T42) | about 6 min |
 | `nightly.mjs` | all of it, unattended at 03:00 in its own clone, a report a night (below, T42) | about 75 min |
@@ -254,7 +254,8 @@ shows what changed.
   card (B58's view drew without end until it was fixed).
 - **Arriving at an island (T36):** `-bench-views arrive-home,arrive-wreck,arrive-forest` (named only; not in the
   plain run): the view comes in at 60 m/s from 5.2 km to 1.4 km off the island, so the island is raised in the
-  run; read the `worst_ms` and the hitches (`../unity/docs/islands-and-land.md`).
+  run; read the `worst_ms` and the hitches (`../unity/docs/islands-and-land.md`). `-bench-arrive "<name>@<x>,<z>;..."` adds arrivals at any island by its centre, from 5.2 to 1.4 km off its
+  reach (I07: the island maker's islands with `-made-islands`).
 - e.g. `node tools/bench.mjs 2560 1440 "" -bench-views fair-sea,island -bench-seconds 20`;
   run that from Bash, as PowerShell drops the `""`.
 - A run is judged as the median of three no more than 7% below the tip's (the

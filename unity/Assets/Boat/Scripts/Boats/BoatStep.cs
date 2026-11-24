@@ -34,6 +34,9 @@ public sealed class BoatStep
     readonly System.Func<Vector3, Vector3> windAt;
     readonly System.Func<Vector3, float> depthAt;
     float mastLoad;
+    public System.Action<Vector3[], int, float[]> seaHeightsAt;
+    Vector3[] portsAt;
+    float[] portsSea;
 
     public BoatStep(BoatDesign d, float sailArea, HullWater hull, List<ICrew> crew, IBody body,
         System.Func<Vector3, float> seaHeightAt, System.Func<Vector2, float> bedAt, System.Func<Vector3, Vector3> windAt)
@@ -157,10 +160,19 @@ public sealed class BoatStep
         PortsInflow = 0f;
         if (d.ports == null || d.ports.Length == 0) return 0f;
         float nearest = float.MinValue, flow = 0f;
-        foreach (var p in d.ports)
+        int n = d.ports.Length;
+        if (portsAt == null || portsAt.Length != n)
         {
-            var at = body.TransformPoint(p);
-            float deep = seaHeightAt(at) - at.y;
+            portsAt = new Vector3[n];
+            portsSea = new float[n];
+        }
+        for (int i = 0; i < n; i++) portsAt[i] = body.TransformPoint(d.ports[i]);
+        if (seaHeightsAt != null) seaHeightsAt(portsAt, n, portsSea);
+        else for (int i = 0; i < n; i++) portsSea[i] = seaHeightAt(portsAt[i]);
+        for (int i = 0; i < n; i++)
+        {
+            var at = portsAt[i];
+            float deep = portsSea[i] - at.y;
             nearest = Mathf.Max(nearest, deep);
             if (deep > 0f) flow += PortFlow * d.portArea * Mathf.Sqrt(2f * 9.81f * deep);
         }

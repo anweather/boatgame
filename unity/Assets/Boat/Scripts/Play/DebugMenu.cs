@@ -66,12 +66,17 @@ public static class DebugMenu
         if (hud != null) Add("Debug panel: " + Shown(hud.show), () => hud.show = !hud.show, _ => hud.show = !hud.show);
         var meter = Object.FindFirstObjectByType<FrameMeter>();
         if (meter != null) Add("Frame times: " + Shown(meter.show), () => meter.show = !meter.show, _ => meter.show = !meter.show);
+        Add(MadeIslandsRow, MadeIslandsToggled, _ => MadeIslandsToggled());
         Places();
         Clock(inv);
         Wind();
         PaceRows(inv);
         return rows;
     }
+
+    public static string MadeIslandsRow => "Generated islands: " + (Settings.MadeIslandsKept ? "on" : "off") + " from the next start (now " + (IslandPlan.Source != null ? "on" : "off") + ")";
+
+    public static void MadeIslandsToggled() => Settings.MadeIslandsKept = !Settings.MadeIslandsKept;
 
     public static void ThirdPersonToggled()
     {
