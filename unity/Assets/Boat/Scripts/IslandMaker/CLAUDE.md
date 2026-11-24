@@ -76,6 +76,19 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   "<name>@<x>,<z>;..."` (from 5.2 km to 1.4 km off the island's reach); pictures: `views.mjs tools/made-island-views.txt
   <folder> --game -made-islands`.
 
+- **Made off the main thread in play** (I12): `MadeIslands.Use(true)` (what `MadeIslandsInPlay` installs) never makes an
+  island on the asker's thread: an island asked for and not yet made is given at once as its recipe's **outline**
+  (`MadeIslands.Outline`: an `IslandPlan` with the recipe's radius, stretch, peak and reef and `outline` set, its ground
+  the plan's own sums), and queued; `Workers` (1) makes the queued islands whose reach is within `MakeWithin` (9 km)
+  of `IslandPlan.Focus` (the eye, set by `Islands` each frame), nearest first, each with its ground's tiles worked
+  out before it is handed over (`MadeGround.Warm`), and say so by `IslandPlan.Changes`. Who asks and what each needs:
+  the far view (`Reach.Wanted`) the outline and height, until made (`FarShapes` remakes a shape when its island is
+  made and swaps it in when ready); the clouds over land, whirlpools, the swell's bend and the birds the place and
+  outline; the raising (`Islands`) only made islands: an outline within reach is not raised and `Islands.Ready` is
+  false until it is made. A made or outline island's far shape is laid on at most `IslandFar.MadeMostPoints` (160)
+  points a side. `MadeIslands.Use()` (no argument, the core's tests and tools) makes on the asker's thread as before.
+  `MadeIslandsBackgroundTests` (long).
+
 - **Rivers and gorges** (D35): `Gorge.River(shape, gorge)` gives a `GorgePlan` (the river's points with ground,
   bed, half width and wall; the falls and the bridge; the rim walk's start and the lookout); `RiverWork` carves it
   (`IslandShape.rivers`; `IslandGround.River` where the water is); `Gorge.Sees`, `Eye`, `Lip`, `Pool` for the

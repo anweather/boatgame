@@ -17,7 +17,7 @@ public static class MadeIslandsInPlay
         MadeIslands.Making = null;
         if (On)
         {
-            MadeIslands.Use();
+            MadeIslands.Use(true);
             MadeIslands.Making = Making;
             Debug.Log("ISLANDS made by the island maker");
         }

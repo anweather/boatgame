@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using UnityEngine;
 
 // The island maker's islands handed to the islands' plan (K02): installed as IslandPlan.Source, it lays a world's islands out once a seed (the seascapes, D33; the great sites and the five cities, D29), makes each island the first time it is asked for (shaped, its sites planned and its ground worked, D28 to D30, D34) and gives it as an IslandPlan whose ground is the made island's own (MadeGround: worked out once, on the ground mesh's own grid, in tiles as they are first asked for, and read between its points as the mesh is drawn), wrapped east to west with the world. Home, the wreck cay and the forest island stay the plan's own. Safe to ask from any thread.
@@ -15,6 +16,14 @@ public sealed class MadeGround : IMadeGround
         this.shape = shape;
         reach = half;
         this.cell = cell;
+    }
+
+    public void Warm()
+    {
+        int points = Mathf.CeilToInt(2f * reach / cell) + 2;
+        int tiles = (points + Tile - 1) / Tile;
+        for (int tj = 0; tj < tiles; tj++)
+            for (int ti = 0; ti < tiles; ti++) TileAt(ti, tj);
     }
 
     public int TilesMade
@@ -89,20 +98,44 @@ public sealed class MadeIslands : IIslandSource
         public WorldSites sites;
         public readonly Dictionary<int, IslandPlan> made = new();
         public readonly Dictionary<int, IslandSites> plans = new();
+        public readonly Dictionary<int, IslandPlan> outlines = new();
     }
 
+    public const int Workers = 1;
+    public const float MakeWithin = 9000f, LookAgainEvery = 0.5f;
+
     readonly Dictionary<int, Laid> worlds = new();
+    readonly List<(Laid w, PlacedIsland p)> waiting = new();
+    int working, madeCount;
+    bool background;
 
     public static System.Action<int> Making;
 
-    public static MadeIslands Use()
+    public int Made => System.Threading.Volatile.Read(ref madeCount);
+
+    public int Waiting
     {
-        var source = new MadeIslands();
+        get
+        {
+            lock (waiting) return waiting.Count + working;
+        }
+    }
+
+    public System.Exception Failed { get; private set; }
+
+    public static MadeIslands Use(bool background = false)
+    {
+        var source = new MadeIslands { background = background };
         IslandPlan.Source = source;
         return source;
     }
 
-    public static void Stop() => IslandPlan.Source = null;
+    public static void Stop()
+    {
+        if (IslandPlan.Source is MadeIslands made)
+            lock (made.waiting) made.waiting.Clear();
+        IslandPlan.Source = null;
+    }
 
     Laid Of(int worldSeed)
     {
@@ -143,7 +176,98 @@ public sealed class MadeIslands : IIslandSource
     IslandPlan Plan(Laid w, PlacedIsland p)
     {
         lock (w)
+        {
             if (w.made.TryGetValue(p.key, out var known)) return known;
+            if (background)
+            {
+                if (!w.outlines.TryGetValue(p.key, out var outline))
+                {
+                    w.outlines[p.key] = outline = Outline(p);
+                    Ask(w, p);
+                }
+                return outline;
+            }
+        }
+        return Make(w, p);
+    }
+
+    public static IslandPlan Outline(PlacedIsland p)
+    {
+        var r = p.recipe;
+        return new IslandPlan
+        {
+            kind = r.form == Landform.Shelf ? IslandKind.Cay : IslandKind.High,
+            seed = r.seed,
+            centre = p.centre,
+            half = Mathf.Ceil(r.Reach / 8f) * 8f,
+            radius = r.radius,
+            stretch = r.stretch,
+            turn = r.turn,
+            rough = r.rough,
+            peak = r.peak,
+            reefAt = r.reef == ReefKind.None ? 0f : r.radius + r.reefOut,
+            reefWidth = r.reefWidth,
+            lagoon = r.lagoon,
+            palms = r.biome.id == "palms" ? 1f : 0f,
+            rocks = 0,
+            outline = true,
+        };
+    }
+
+    void Ask(Laid w, PlacedIsland p)
+    {
+        lock (waiting)
+        {
+            waiting.Add((w, p));
+            if (working >= Workers) return;
+            working++;
+        }
+        Task.Run(Work);
+    }
+
+    void Work()
+    {
+        while (true)
+        {
+            (Laid w, PlacedIsland p) next;
+            lock (waiting)
+            {
+                if (waiting.Count == 0)
+                {
+                    working--;
+                    return;
+                }
+                var focus = IslandPlan.Focus;
+                int best = -1;
+                float nearest = MakeWithin;
+                for (int k = 0; k < waiting.Count; k++)
+                {
+                    float d = World.Distance(waiting[k].p.centre, focus) - waiting[k].p.recipe.Reach;
+                    if (d < nearest)
+                    {
+                        nearest = d;
+                        best = k;
+                    }
+                }
+                if (best < 0) next = default;
+                else
+                {
+                    next = waiting[best];
+                    waiting.RemoveAt(best);
+                }
+            }
+            if (next.w == null)
+            {
+                System.Threading.Thread.Sleep((int)(LookAgainEvery * 1000f));
+                continue;
+            }
+            try { Make(next.w, next.p); }
+            catch (System.Exception e) { Failed = e; }
+        }
+    }
+
+    IslandPlan Make(Laid w, PlacedIsland p)
+    {
         Making?.Invoke(p.key);
         var shape = IslandMaker.Fitted(p.recipe, out _);
         var sites = IslandMaker.Settle(shape, w.sites.GrantOf(p));
@@ -166,13 +290,17 @@ public sealed class MadeIslands : IIslandSource
             rocks = 0,
         };
         plan.GridPoints(out float step);
-        plan.made = new MadeGround(shape, plan.half, step);
+        var ground = new MadeGround(shape, plan.half, step);
+        if (background) ground.Warm();
+        plan.made = ground;
         lock (w)
         {
             if (w.made.TryGetValue(p.key, out var raced)) return raced;
             w.made[p.key] = plan;
             w.plans[p.key] = sites;
         }
+        System.Threading.Interlocked.Increment(ref madeCount);
+        IslandPlan.Changed();
         return plan;
     }
 }

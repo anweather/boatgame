@@ -16,7 +16,8 @@ public class FarShapes : MonoBehaviour
     sealed class Far
     {
         public IslandPlan plan;
-        public Task<ForestFar.Shape> making;
+        public Task<ForestFar.Shape> making, next;
+        public IslandPlan nextPlan;
         public Mesh mesh;
         public float highest;
     }
@@ -24,7 +25,7 @@ public class FarShapes : MonoBehaviour
     readonly Dictionary<long, Far> far = new();
     readonly List<IslandPlan> near = new(), wanted = new();
     readonly List<long> gone = new();
-    int madeFor = int.MinValue;
+    int madeFor = int.MinValue, changesSeen = -1;
     Vector2 lookedFrom;
     float lookedHeight = float.NaN;
     [System.NonSerialized] Material island;
@@ -105,7 +106,7 @@ public class FarShapes : MonoBehaviour
         if (cam == null) return;
         var eye = new Vector2(cam.transform.position.x, cam.transform.position.z);
         float height = cam.transform.position.y;
-        if (float.IsNaN(lookedHeight) || (eye - lookedFrom).magnitude > LookAgainPast || Mathf.Abs(height - lookedHeight) > LookAgainHigher) Look(seed, eye, height);
+        if (float.IsNaN(lookedHeight) || (eye - lookedFrom).magnitude > LookAgainPast || Mathf.Abs(height - lookedHeight) > LookAgainHigher || changesSeen != IslandPlan.Changes) Look(seed, eye, height);
         Make(seed);
         if (island == null) return;
         var air = AirInPlay.Written;
@@ -126,12 +127,13 @@ public class FarShapes : MonoBehaviour
     {
         lookedFrom = eye;
         lookedHeight = height;
+        changesSeen = IslandPlan.Changes;
         Reach.Wanted(seed, eye, height, near, wanted);
         gone.Clear();
         foreach (var pair in far)
         {
             var f = pair.Value;
-            if (f.making != null) continue;
+            if (f.making != null || f.next != null) continue;
             if ((World.Near(f.plan.centre, eye) - eye).magnitude - f.plan.half > Reach.LooksTo(f.plan, height) * DropPast)
             {
                 Free(f);
@@ -156,11 +158,39 @@ public class FarShapes : MonoBehaviour
             else Raise(f, f.making.Result);
             f.making = null;
         }
+        foreach (var f in far.Values)
+        {
+            if (f.next == null) continue;
+            if (!f.next.IsCompleted && Application.isPlaying)
+            {
+                busy++;
+                continue;
+            }
+            if (f.next.IsFaulted) Debug.LogException(f.next.Exception);
+            else
+            {
+                Free(f);
+                Raise(f, f.next.Result);
+                f.plan = f.nextPlan;
+            }
+            f.next = null;
+            f.nextPlan = null;
+        }
         foreach (var p in wanted)
         {
             if (Application.isPlaying && busy >= Workers) break;
             long key = Key(p);
-            if (far.ContainsKey(key)) continue;
+            if (far.TryGetValue(key, out var had))
+            {
+                if (had.plan.outline && !p.outline && had.making == null && had.next == null)
+                {
+                    var made = p;
+                    had.nextPlan = made;
+                    had.next = Task.Run(() => IslandFar.For(made, seed).Packed());
+                    busy++;
+                }
+                continue;
+            }
             var plan = p;
             far[key] = new Far { plan = plan, making = Task.Run(() => IslandFar.For(plan, seed).Packed()) };
             busy++;

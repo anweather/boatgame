@@ -67,7 +67,12 @@ public sealed class IslandPlan
     Vector2 noiseAt;
     IslandPlan of;
     public IMadeGround made;
+    public bool outline;
     public static IIslandSource Source;
+    public static Vector2 Focus;
+    static int changes;
+    public static int Changes => System.Threading.Volatile.Read(ref changes);
+    public static void Changed() => System.Threading.Interlocked.Increment(ref changes);
     float east;
 
     public float MovedBy => east;

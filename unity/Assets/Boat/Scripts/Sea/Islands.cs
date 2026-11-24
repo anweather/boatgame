@@ -54,7 +54,7 @@ public partial class Islands : MonoBehaviour
         if (isActiveAndEnabled) rebuild = true;
     }
 
-    bool rebuild;
+    bool rebuild, outlineNear;
 
     void Update()
     {
@@ -173,6 +173,7 @@ public partial class Islands : MonoBehaviour
     {
         get
         {
+            if (outlineNear) return false;
             foreach (var b in built.Values)
                 if (b.root == null || !b.solid || b.later != null) return false;
             return true;
@@ -184,11 +185,18 @@ public partial class Islands : MonoBehaviour
     void Look(bool atOnce)
     {
         Eyes(eyes);
+        IslandPlan.Focus = eyes[0];
+        outlineNear = false;
         foreach (var at in eyes)
         {
             IslandPlan.Near(seed, at, Reach.BuildWithin, near);
             foreach (var plan in near)
             {
+                if (plan.outline)
+                {
+                    outlineNear = true;
+                    continue;
+                }
                 long key = Key(plan);
                 if (built.ContainsKey(key)) continue;
                 var b = new RaisedIsland(plan, seed);
