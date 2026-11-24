@@ -53,3 +53,9 @@ test('a spec with more than six "Done when" lines is too long; other sections do
   assert.equal(tooBig(task('S1'), spec(6)), null);
   assert.match(tooBig(task('S2'), spec(7)), /7 lines/);
 });
+
+test('a named task is taken only if that machine can start it', () => {
+  assert.equal(takeFor(board(), 'pc', 'F').id, 'F');
+  assert.equal(takeFor(board(), 'pc', 'B'), null);
+  assert.equal(takeFor(board(), 'pc', 'E'), null);
+});

@@ -15,7 +15,7 @@ const usage = `node tools/work/backlog.mjs <command> [--offline]
   list [status]           every task, or those with one status
   show <id>               one task: its issue, what it needs and what needs it, its write-up
   tree                    the open tasks by theme, epic and feature, with their issues' numbers
-  take <taker>            take the first task that machine's builder can start: labels it doing, by that taker
+  take <taker> [<id>]     take the first task that machine's builder can start (or the one named, if it can be): labels it doing, by that taker
   set <id> <status>       change a task's status (${statuses.join(', ')}): its label, open or closed, its card on the board
   report <id> <file>      put a builder's report (the file, Markdown) on the task's issue as a comment
   add <id> "<name>" --size S|M|L --who <who> --group <${groups.map((g) => g.id).join('|')}> --feature <issue>
@@ -79,8 +79,8 @@ export const line = (data, t) => {
 };
 
 export const startable = (data, taker) => data.tasks.filter((t) => t.status === 'ready' && !openNeeds(data, t).length && t.who === 'builder' && (!t.lane || t.lane === takers[taker]));
-export function takeFor(data, taker) {
-  const t = startable(data, taker)[0];
+export function takeFor(data, taker, id) {
+  const t = startable(data, taker).find((x) => !id || x.id === id);
   if (!t) return null;
   t.status = 'doing';
   t.by = taker;
@@ -183,8 +183,8 @@ function main() {
     if (!takers[a]) fail([`taker must be one of: ${Object.keys(takers).join(', ')}`]);
     const bad = problems(data);
     if (bad.length) fail(bad);
-    const t = takeFor(data, a);
-    if (!t) { console.log('Nothing can be started.'); process.exit(2); }
+    const t = takeFor(data, a, b);
+    if (!t) { console.log(b ? `${b} cannot be started by ${a}.` : 'Nothing can be started.'); process.exit(2); }
     writeStatus(data, t, 'doing');
     console.log(line(data, t));
     console.log(`  ${url(t)}  (its write-up: node tools/work/backlog.mjs show ${t.id})`);
