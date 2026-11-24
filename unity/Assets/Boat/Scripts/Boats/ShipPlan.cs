@@ -504,6 +504,7 @@ public static class ShipPlan
         d.keelLength = KeelLength;
         d.deckBelow = -MainDeck;
         d.levels = true;
+        d.summedInWater = true;
         d.mass = Mass;
         d.centreOfMassHeight = CentreOfMass + Depth;
         d.sailArea = SailAreaAll;
