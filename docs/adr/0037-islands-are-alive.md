@@ -25,7 +25,10 @@ option.")
 - **Why:** an island feels alive when what grows, what lies underfoot and what moves all belong together, and when
   the walk through it has a high and a low, a sound and a sign. Island size deciding the animals is how real islands
   work, and it makes the big islands worth the crossing.
-- **The catalogue:** `Scripts/IslandMaker/Natures.cs`, read on the field guide (`islands nature`, `tools/nature/`).
+- **The catalogue:** `Scripts/IslandMaker/Natures.cs`, read on the field guide (`islands nature`, `tools/nature/`):
+  https://claude.ai/artifact/8vNPKwMSEp84Z9CJGFAMzb (a cross-section of each biome from the sea to the summit, its
+  plants by layer, its stone and who eats whom, with island size and strangeness to slide). The user on it, 2026-11-24:
+  "This is awesome!"
 - **Reopen if:** the myths make the world feel like a menagerie rather than a sea of rumours (then fewer, rarer);
   hunters make the islands unwalkable (then their signs earlier, their numbers fewer).
 - **Built by:** `Nature.cs` (`Plant`, `Stone`, `Animal`, `IslandNature.For`), `Natures.cs` (22 biomes),
