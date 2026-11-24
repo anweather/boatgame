@@ -2,7 +2,7 @@
 
 Plain C# built in the core (`core/World/World.csproj` takes every file here), tested in
 `core/Tests/IslandMakerTests.cs`, drawn by `core/Islands`. It uses only the `world` module (`Seeded`, `World`);
-nothing in the game uses it yet (the islands in play are still `IslandPlan`'s four kinds).
+the game uses it only behind the switch (I07, below); otherwise the islands in play are `IslandPlan`'s four kinds.
 
 ## Its face
 
@@ -67,8 +67,14 @@ nothing in the game uses it yet (the islands in play are still `IslandPlan`'s fo
   every system that asks the plan (raising, reef, fish, birds, sky, swell, the far view) gets the made island.
   A `MadeGround` is worked out once on the ground mesh's own grid (`IslandPlan.GridPoints`), in tiles of 32 x 32
   points as they are first asked for, and read between them by the mesh's own triangles; `Exactly` reads the shape.
-  `SitesOf(seed, key)` is its sites. `MadeIslands.Stop()` gives the plan's own squares back. Nothing installs it
-  in play yet (I01).
+  `SitesOf(seed, key)` is its sites. `MadeIslands.Stop()` gives the plan's own squares back.
+- **In play, behind a switch** (I07): `MadeIslandsSwitch.On(args, kept)` (plain, `MadeIslandsSwitchTests`): on with
+  `-made-islands` on the command line, or with the menu's Debug page's Advanced row "Generated islands" (`Settings.MadeIslandsKept`,
+  from the next start); a run a tool drives (`-tour`, `-bench`, `-views`) ignores the kept choice. `InPlay/MadeIslandsInPlay`
+  installs it before the scene loads (`ISLANDS made by the island maker` in the log); off, nothing changes. Both players
+  must start with the same switch: the host does not send it. Arrivals: `bench.mjs ... -made-islands -bench-arrive
+  "<name>@<x>,<z>;..."` (from 5.2 km to 1.4 km off the island's reach); pictures: `views.mjs tools/made-island-views.txt
+  <folder> --game -made-islands`.
 
 - **Rivers and gorges** (D35): `Gorge.River(shape, gorge)` gives a `GorgePlan` (the river's points with ground,
   bed, half width and wall; the falls and the bridge; the rim walk's start and the lookout); `RiverWork` carves it

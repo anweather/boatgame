@@ -5,6 +5,9 @@ village: D6, `docs/adr/0006-the-village-works-while-you-sail.md`.
 
 ## The islands (`Scripts/Sea/`)
 
+- **The island maker's islands** (I07): with `-made-islands` or the Debug page's Advanced "Generated islands" row (from the next
+  start) `IslandPlan.Near` gives the island maker's islands instead of the plan's squares, all but home, the wreck and
+  the forest island; every step below raises them as it raises any island (`Scripts/IslandMaker/CLAUDE.md`).
 - `IslandPlan`: one island as numbers, its kind, place and shape from the
   seed, 6 km apart. It builds without Unity (`../../tools/CLAUDE.md`). Named
   places on it: `IslandPlan.Home` (the home island's village, below),
