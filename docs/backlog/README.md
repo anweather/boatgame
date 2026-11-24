@@ -1,8 +1,8 @@
 # Working the backlog unattended
 
-For an agent (or a person) taking tasks from the backlog (`docs/backlog/tasks.json`; `node tools/work/backlog.mjs next`) with nobody
+For an agent (or a person) taking tasks from the backlog (GitHub's issues, one a task; `node tools/work/backlog.mjs next`) with nobody
 to ask. Read this, then `CLAUDE.md`, `unity/CLAUDE.md` and
-`docs/HANDOFF.md`, then the spec of the task and the topic files in
+`docs/HANDOFF.md`, then the task's write-up (its issue's body: `node tools/work/backlog.mjs show <id>`) and the topic files in
 `unity/docs/` it touches.
 
 ## Who does what (the user, 2026-11-16)
@@ -10,14 +10,14 @@ to ask. Read this, then `CLAUDE.md`, `unity/CLAUDE.md` and
 - **The curator** (the user's own session, on Fable) keeps the backlog: which
   tasks are in it and in what order, each task's spec and its "Done when",
   the questions that are the user's, and the roadmap. It starts a builder
-  for one task at a time, and when the builder is done it reads the log
-  entry and the diff, checks the numbers against the spec, and says to the
+  for one task at a time, and when the builder is done it reads the
+  builder's report on the issue and the diff, checks the numbers against the spec, and says to the
   user what was proved and what waits on them. **It does not build.**
 - **The builder** (an agent on Opus, started by the curator for one task)
   builds that task as this file says, proves it, merges it or marks it
-  `Blocked`, and writes its log entry. **It does not change a spec's goal,
-  the order, or any row but its own task's**; what it finds goes in the
-  log under "Found on the way" and the curator makes the rows.
+  `Blocked`, and writes its report on the task's issue. **It does not change a write-up's goal,
+  the order, or any task but its own**; what it finds goes in the
+  report under "Found on the way" and the curator makes the tasks.
 - **The user** judges what needs eyes, ears and hands, and answers the
   questions.
 
@@ -25,14 +25,13 @@ to ask. Read this, then `CLAUDE.md`, `unity/CLAUDE.md` and
 
 The PC and the Mac each have a builder working through the backlog at the
 same time, each with its own Unity Editor, both merging into
-`u1-sailing-test`. A task's `lane` in `tasks.json` says which machine
+`u1-sailing-test`. A task's `machine:` label (its lane) says which machine
 builds it (none: either).
 
-- **Take a task** with `node tools/work/backlog.mjs take pc` (or `mac`): it marks
-  the first task your machine can start as `doing`, by you. Commit that
-  one change and push it to `u1-sailing-test` at once, before any work,
-  so the other builder sees it. If the push is refused, pull, and take
-  again.
+- **Take a task** with `node tools/work/backlog.mjs take pc` (or `mac`): it labels
+  the first task your machine can start `status:doing` and `by:<you>` on
+  its issue, and prints the issue; the other builder sees it at once, with
+  nothing to commit. Read the write-up with `node tools/work/backlog.mjs show <id>`.
 - **Your machine's numbers are your own.** The scripted run repeats
   exactly on each machine but the two machines differ from each other.
   Judge your change against a run made on your machine, from the tip you
@@ -46,10 +45,8 @@ builds it (none: either).
   compile and run the tests again (and the quick scripted run if game
   code came in). Then fast-forward and push. If the push is refused, the
   other builder got there first: fetch, rebase, check, push again.
-- **Conflicts in the made files:** `docs/BACKLOG.md` is made from
-  `tasks.json`: resolve it with `node tools/work/backlog.mjs render`. In
-  `docs/backlog/LOG.md` keep both entries. In `tasks.json` keep both
-  builders' changes (one task a line). The scene
+- **Conflicts in the made files:** the backlog is no longer a file, so two
+  builders' tasks never conflict in git. The scene
   (`unity/Assets/Boat/Scenes/SailingTest.unity`) is made by the builder
   script: resolve it by rebuilding it (`node tools/make/compile.mjs build`).
 - **When your task is done or blocked, take the next.** Stop when
@@ -133,7 +130,7 @@ full EditMode suite, `dotnet test core` and its long set, the quick and full scr
 the whole. All pass: push the lot and set each done. A regression: **bisect** over the stacked tasks
 (`git bisect` with the check that failed, or drop half and check again) until the task at fault is found;
 push the tasks before it, fix that one or hand it back, and go on. Each task keeps its own commit and its
-own LOG.md entry, so a later bisect lands on one task. A rebase over another machine's merge before the
+own report on its issue, so a later bisect lands on one task. A rebase over another machine's merge before the
 batch's checks costs nothing extra; one after them needs only compile and the quick run unless game code
 came in.
 
@@ -160,35 +157,52 @@ that faults were closed without having been seen. From now:
    task that moved them: the builder says what moved and why.
 9. **A release:** build, then the guards, the golden views and the horizon set on that build, then the tag.
 
-## Themes, epics, features, and GitHub's issues (the user, 2026-11-23)
+## The backlog is GitHub's issues (T72, the user, 2026-11-23 and 2026-11-24)
 
-`tasks.json` stays the source: builders read and change it, with no network. Over it:
+Every task is an issue of `anweather/boatgame`, open or closed, found by its id in its title (`<name> [<id>]`). Nothing of
+the backlog is a file in the repository any more (the files went in T72; git's history keeps them, and each finished
+task's issue names the commit that last held its write-up, its log and its pictures).
 
-- **`docs/backlog/tree.json`** groups every open task: theme, epic, feature, task. A new task is put in a feature when its row
-  is written; `node tools/work/issues.mjs check` fails on an open task with no place. `node tools/work/issues.mjs tree` prints it.
-- **GitHub's issues are a mirror**, made by `node tools/work/issues.mjs sync` (the curator runs it after changing the backlog and
-  after a batch merges; a builder never needs to). A theme, an epic, a feature and a task are each an issue, each under its
-  parent as a sub-issue. A task's issue carries its spec and closes when its row is done. `docs/backlog/issues.json` keeps
-  which issue is which. Change a task in `tasks.json`, not on GitHub: the next sync writes over the title and body. Comments
-  and any label of your own are kept.
-- **Labels:** `type:` theme, epic, feature, task · `theme:` · `status:` as the row's · `size:` · `machine:` the lane ·
-  `asked-by-the-user` · `waits-on-the-user` (a decision or a judgment that is the user's) · the milestones M1 to M4 are
-  GitHub's milestones.
-- **The board** is the GitHub Project "Boat Game" (https://github.com/users/anweather/projects/4): every task and idea a card,
-  in columns by status (Ideas, Later, Waiting on the user, Blocked, Ready, In progress, Done), with its theme and epic as
-  fields. `node tools/work/issues.mjs board` after a sync puts new cards on it and moves the ones whose status changed.
+- **What an issue holds.** Its body: a hidden head the tools read (`<!-- task {"id", "order", "needs", "waits", "spec"} -->`),
+  the task's name, its size, who, machine, milestone and needs as links, and the write-up (the spec: Goal, Build, Done when,
+  Not in this task). Its labels: `type:task`, `status:` ready, doing, done, blocked, decide or later (done is closed),
+  `size:`, `who:` builder, curator, user or mac, `machine:` the lane, `by:` who took it, `theme:`, `asked-by-the-user`,
+  `waits-on-the-user`. Its milestone: M1 to M4, "How we work" or "Later". What it needs: the head's ids (the tools'
+  truth) and GitHub's blocked-by links. Its comments: the builders' reports, and from before T72 its log entries.
+- **The tools.** `node tools/work/backlog.mjs`: `next`, `list`, `show <id>` (the write-up), `tree`, `check` read the issues
+  (and keep a copy in `.cache/backlog.json`, never committed; `--offline` reads only the copy, `fetch` makes it again);
+  `take <taker>`, `set <id> <status>`, `report <id> <file>`, `add` and `need` write them. Change a task through the tools
+  or on GitHub, but keep the head as the tools write it.
+- **The tree.** A theme, an epic and a feature are each an issue (`type:theme`, `type:epic`, `type:feature`), each under its
+  parent as a sub-issue, and every open task under a feature; `node tools/work/issues.mjs check` fails an open task under
+  none. `node tools/work/backlog.mjs tree` prints it with the issues' numbers.
+- **The board** is the GitHub Project "Boat Game" (https://github.com/users/anweather/projects/4): every open task and idea a
+  card, in columns by status (Ideas, Later, Waiting on the user, Blocked, Ready, In progress, Done), with its theme and epic
+  as fields. `set` and `take` move a task's card; `node tools/work/issues.mjs board` puts every card right.
 - **Ideas come in as issues** labelled `idea` and `needs-grooming`: from GitHub (the Idea form, or any new issue given the
   `idea` label) or `node tools/work/issues.mjs idea "<a line>"`. `node tools/work/issues.mjs ideas` lists what waits. Grooming is
-  the curator's: an idea becomes one or more rows in `tasks.json` with a place in the tree (then
+  the curator's: an idea becomes one or more tasks under a feature (`backlog.mjs add`, then
   `node tools/work/issues.mjs groomed <issue> <task ids>` closes it with links), or it is closed with the reason, or it stays
   an idea. An idea is never built from.
+- **A new task (the curator):** write its write-up in a file (Goal, Build, Done when of at most six lines, Not in this task),
+  then `node tools/work/backlog.mjs add <id> "<name>" --size S --who builder --group M1 --feature <the feature's issue>
+  [--lane pc] [--needs A,B] [--after <id>] [--status ready|later|decide] [--waits "<what>"] --spec <the file>`. It refuses an id
+  already in a title. Its place in the order is after `--after`'s task, or last.
+- **Rulings** that belong to no task (the curator's and the user's) go in `docs/work/RULINGS.md`, a line each with its date.
+- **A session with no `gh`** (a cloud session that can push a branch but not reach GitHub's issues): its report is
+  the body of its branch's last commit, under a line `Report:`; the machine that merges the branch puts it on the issue
+  (`backlog.mjs report`) and sets the status. A cloud session that designs the world writes its new tasks' write-ups as
+  files under `docs/work/new-tasks/<id>.md` on its branch, with a first line giving the `add` command's flags; the curator
+  runs `add` for each and deletes the file in the merge.
+- **Without a network** a builder reads the copy (`--offline`) and writes nothing to the backlog until it has one again:
+  its report waits in a file under `unity/Builds/reports/`, and `report` and `set` are run once it can.
 
 ## Before you start
 
 - **The Unity Editor must be open on `unity/`** (6000.3.27f1). Everything is
   driven through the `unity` CLI against the open Editor; there is no
   headless path. If `unity status` does not answer, stop and say so in
-  `docs/backlog/LOG.md`: nothing else can be done.
+  a report on your task's issue: nothing else can be done.
 - **One agent at a time in a clone.** Each clone has one Editor and one build folder; the PC has two clones (above).
 - `git status` is clean and you are on `u1-sailing-test`, up to date.
 - Run the baseline once and keep its output: the tests (`node tools/check/tests.mjs`), the scripted run (`tools/check/tour.mjs`),
@@ -222,9 +236,10 @@ the user has said yes.
 
 ## One task
 
-1. `node tools/work/backlog.mjs set <id> doing` (it rewrites `docs/BACKLOG.md`; never edit that file by hand).
+1. `node tools/work/backlog.mjs take pc` (or `set <id> doing`): the issue is labelled doing, by you. Read its write-up
+   (`node tools/work/backlog.mjs show <id>`).
 2. Branch from the tip of `u1-sailing-test`: `task/B07-the-storm-looks-it`.
-3. Build what the spec's **Build** says, inside its **Not in this task**.
+3. Build what the write-up's **Build** says, inside its **Not in this task**.
 4. Prove every line of **Done when**, with the commands it names. Keep the
    outputs.
 5. Run the check layers your change touches ("The checks, in layers", below), and say which in
@@ -240,7 +255,7 @@ the user has said yes.
    **If not, after an honest try:** push the branch as it is, mark the row
    `Blocked`, and do not merge. Go on to the next task from a clean
    `u1-sailing-test`.
-9. Add an entry to `docs/backlog/LOG.md` (below).
+9. Put your report on the task's issue (below): `node tools/work/backlog.mjs report <id> <file>`.
 
 ## The batch's regression test (the user, 2026-11-22: "Swiss cheese. Large changes in batches. Regression test the batch. Bisect to find regressions.")
 
@@ -347,9 +362,10 @@ nothing; a golden view that moved is shown to the user beside its approved pictu
 user likes it, approved (`check/golden.mjs approve <view>`); two players not agreeing, a frame rate down over 7% (one round:
 measure again before believing it) or an error of ours in a log is a task. Send the user the failing stops' films.
 
-## The log
+## The report (in place of the log, T72)
 
-`docs/backlog/LOG.md`, newest last, one entry a task:
+A comment on the task's issue, one a task (a batch's builder writes one on each task's issue, and may name the batch),
+written to a file under `unity/Builds/reports/` (ignored) and put there by `node tools/work/backlog.mjs report <id> <file>`:
 
 ```
 ## B07 The storm looks like a storm (2026-11-16, Done)
@@ -358,12 +374,17 @@ measure again before believing it) or an error of ours in a log is a task. Send 
 - Layers: the check layers run, and why any skipped did not apply.
 - Not proved: what only a person can judge, and where the pictures are.
 - Found on the way: anything broken or surprising outside the task (do not fix
-  it in this task unless it blocks; add a row to the tracker instead).
+  it in this task unless it blocks; the curator makes the tasks).
 - For the user: questions, in one line each.
 ```
 
-Pictures for the user to judge go in `docs/backlog/pictures/<task>/` (small
-jpgs or one contact sheet from `tools/views/sheet.py`; not more than 2 MB a task).
+"The log" elsewhere in this file means this report. Before T72 the reports were `docs/backlog/LOG.md`; each is now a
+comment on its task's issue.
+
+**Pictures for the user** are made under `unity/Builds/pictures/<task>/` (ignored: never committed), small jpgs or one
+contact sheet from `tools/views/sheet.py`, and sent to the user; the report names them. A picture a later task must
+compare against is put on the issue (dragged into a comment) or, if it is a kept reference, in `docs/golden/` by the
+curator.
 
 ## What you may not do
 

@@ -180,7 +180,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   water, floating level, coming back from 40 degrees; its speeds against B247's ship, long). A body heavier than
   B247's ship is damped as that ship is, not by its weight (`BoatDesign.LinearDamping`: PhysX's 0.01 a second on
   143 t was a 4 kN brake), and its wave-making drag is capped at B247's force (`planingDrag`). `check/sailing.mjs ship`
-  sails both in the core; `python tools/measure/boats/ship-plan.py` draws the plan (`docs/backlog/pictures/B260/ship-plan.png`).
+  sails both in the core; `python tools/measure/boats/ship-plan.py` draws the plan (https://github.com/anweather/boatgame/tree/56cbb66d/docs/backlog/pictures/B260/ship-plan.png).
 - **The ship keeps her line by her shape (B269):** each of a many-masted boat's sails pushes only along her line
   (`Sail.drivesAlong`, B259), so what holds her heading with the helm centred is her underwater shape. `HullWater`'s
   faces give the water's push as the square of its slant (falloff 2), so a few degrees of slide or turn meet almost
@@ -197,7 +197,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   (`ShipPlan.RudderArea`): hard over at 6 knots she comes round in 115 m. `QuickRun.ShipBalanced` finds the wheel by a
   plain search (the steered average, then the secant on the drift); `ShipSailed(..., held: true)` measures her speeds
   so; `ShipTurns`; `ShipInSwell`. The rudder's grip and her lateral plane's, from their own sums:
-  `ShipSailsTests.Grip`. `node tools/check/sailing.mjs course` and `ship`; the kept tables in `docs/backlog/pictures/B269/`
+  `ShipSailsTests.Grip`. `node tools/check/sailing.mjs course` and `ship`; the kept tables in https://github.com/anweather/boatgame/tree/56cbb66d/docs/backlog/pictures/B269/
   and `B270/`.
 - **The ship's oars (B273):** a design with `oarBlades` (the ship's: one at each of her 24 ports, `ShipPlan.OarBlades`,
   an oar's outboard 3.8 m from its port, its blade's middle 0.25 m under still water) is rowed by its blades, not by
@@ -208,7 +208,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   (`Oars.pullers`); the helm's steer no longer rows a bladed boat unless she is rowed. `Oars.Catches` and `Dips` count
   the blades in the water at mid-stroke. Every boat without blades is as it was. `node tools/check/sailing.mjs oars`
   (`QuickRun.ShipRowedInACalm`, `ShipTurnedByOars`, `ShipStoppedByOars`, `ShipRowedIntoTheWind`, `ShipRowedUnderSail`,
-  `ShipRowedInASwell`); `core/Tests/ShipOarsTests.cs`; the kept table in `docs/backlog/pictures/B273/`.
+  `ShipRowedInASwell`); `core/Tests/ShipOarsTests.cs`; the kept table in https://github.com/anweather/boatgame/tree/56cbb66d/docs/backlog/pictures/B273/.
 - **The ship's mooring (B282):** the Debug page's ship (`OwnRafts.LayShip`) is laid at a mooring off the dock's head:
   a pile (`The ship's mooring`, a kit post with a `Bollard` on it, made the first time she is laid) where the water is
   deeper than her draft by `ShipUnderKeel` (0.5 m) at the lowest sea (`LowestSea`, 0.5 m under the sea's level: half
@@ -242,13 +242,13 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   Water she takes in is the bilge's (`Bilge`): 5 m3 lies about 0.05 m deep in her bottom, under the lower deck's floor.
 - **The ship in heavy weather (B277, measured only):** `node tools/check/sailing.mjs weather` (`QuickRun.ShipRides`,
   `ShipSailsInto`, `ShipUnderEachSet`, `ShipRollsInStillWater`, `ShipFeels`, `RaftFeels`); the tables and the user's
-  page in `docs/backlog/pictures/B277/`.
+  page in https://github.com/anweather/boatgame/tree/56cbb66d/docs/backlog/pictures/B277/.
 - **The ship's speed has a limit (B278):** `BoatDesign.speedWall` (the ship's 0.2, `ShipPlan.SpeedWall`; 0 on every
   other boat) adds to `HullWater`'s wave-making drag, past the planing cap, that share of her weight times the Froude
   number over 0.4 to the 24th power (`HullWater.WallSteepness`): nothing at her cruising speeds, a wall at her hull
   speed. Her waterline is the plan's (`BoatDesign.waterline`, `ShipPlan.WaterlineOf`, 25.7 m: hull speed 12.3
   knots; every other boat's `WaterlineLength` is its length's as before). `node tools/check/sailing.mjs limit`;
-  `core/Tests/ShipSpeedTests.cs`; the tables in `docs/backlog/pictures/B278/`.
+  `core/Tests/ShipSpeedTests.cs`; the tables in https://github.com/anweather/boatgame/tree/56cbb66d/docs/backlog/pictures/B278/.
 - **The ship's four numbers and the ports' setting (B280, the user's B279 answers; each to be tuned later):** in
   `ShipPlan`: `BallastLower` (0 m: how far her weight's centre is lowered; her roll as it is), `SailLean` (0.55, B281:
   `BoatDesign.sailLean`, the share of each sail's push across her that leans her, at the sail's height and her
@@ -293,7 +293,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   (walls, bulkheads and rails as segments with a bottom and a top) and `Openings` (doors, the hatch, windows,
   portholes, oar ports). About 2,800 parts and 48,500 triangles (`TrianglesAll`, estimated a shape at a time:
   a box 12, a round 28, a turned post 44, a ring 128; the budget 60,000). Its rules: `core/Tests/ShipPartsTests.cs`;
-  `python tools/measure/boats/ship-plan.py parts` draws her from the parts (`docs/backlog/pictures/B268/ship-parts.png`).
+  `python tools/measure/boats/ship-plan.py parts` draws her from the parts (https://github.com/anweather/boatgame/tree/56cbb66d/docs/backlog/pictures/B268/ship-parts.png).
 - **A raft of one's own (B182):** `OwnRafts` (the scene's "Own rafts", made by the builder) holds three spare
   rafts ("Own raft 1" to "3", `Boat.ownRaft`, stowed at the start). The debug panel's "a raft of my own"
   (`OwnRafts.Ask`) gives the player who presses it the one that is theirs (`OwnRaftBook`, by their sign-in id

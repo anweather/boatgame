@@ -34,7 +34,7 @@
   - **The first crossing is about six minutes** ("let's make first crossing
     like 6 minutes"). So the village's island is in sight from the beach
     under its smoke; the middle with nothing in sight belongs to the
-    crossings after. To be built: `docs/backlog/B22-...`.
+    crossings after. To be built: B22's issue, https://github.com/anweather/boatgame/issues/524.
   - **Smoke means a village.** "Islands shouldn't smoke except if there is
     a village. Except maybe a volcano with a large plume of smoke /
     eruption." The crew lights no beacons (that was proposed and not

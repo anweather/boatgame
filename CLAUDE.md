@@ -35,10 +35,12 @@ answer the question first.
   warning (they are being taken out, task C02), one on a new or changed
   line is an error and fails the task and the commit
   (`node tools/work/lint-install.mjs`, once a clone).
-- **The backlog is `docs/backlog/tasks.json`**: every task, its status and
-  what it needs. `node tools/work/backlog.mjs next` says what can be started;
-  `set <id> <status>` changes a task and rewrites `docs/BACKLOG.md`, which
-  is made from the file and never edited by hand.
+- **The backlog is GitHub's issues** (T72): one issue a task, its write-up
+  the body, its status a label; no backlog file is in the repository.
+  `node tools/work/backlog.mjs next` says what can be started, `take pc`
+  takes one, `show <id>` prints its write-up, `set <id> <status>` changes it,
+  `report <id> <file>` puts the builder's report on its issue, `add` makes a
+  new task (the curator).
 - **Say it plainly to the user:** a task by what it does, not its number
   alone; what the player would see, not the project's coined words.
 - Line endings are LF.
@@ -49,8 +51,9 @@ answer the question first.
   which topic file in `unity/docs/` has the detail for each part of the game.
 - `docs/backlog/README.md`: how a task is taken, built, proved and merged.
 - `docs/HANDOFF.md`: where the work stands, and what is built.
-- `docs/GLOSSARY.md` (and `docs/backlog/L01-agreed-words.md`): the words.
+- `docs/GLOSSARY.md` (and L01's issue, https://github.com/anweather/boatgame/issues/521): the words.
 - `docs/DECISIONS.md` and `docs/adr/`: why things are as they are.
-- `docs/backlog/tree.json` and GitHub's issues: the open tasks by theme, epic and feature, and the ideas
-  waiting to be groomed (`node tools/work/issues.mjs`; `docs/backlog/README.md` says how).
+- GitHub's issues: the tasks by theme, epic and feature (`node tools/work/backlog.mjs tree`), and the ideas
+  waiting to be groomed (`node tools/work/issues.mjs ideas`; `docs/backlog/README.md` says how).
+- `docs/work/RULINGS.md`: the curator's rulings and the user's answers that belong to no task.
 - `docs/MODULES.md`: the modular approach on one page (D22), and where it stands.

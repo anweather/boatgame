@@ -1,22 +1,22 @@
 # Handoff
 
-Dated 2026-11-17, updated through 2026-11-20 (rewritten whole; the history is in git and `docs/backlog/LOG.md`). The main work branch is
+Dated 2026-11-17, updated through 2026-11-20 (rewritten whole; the history is in git and on the tasks' issues). The main work branch is
 `u1-sailing-test`, pushed. **Alpha 0.0.8 is released** (2026-11-21, at b1d34a8: https://github.com/anweather/boatgame/releases/tag/v0.0.8-alpha; 0.0.7 at 8700b70; 0.0.6 at 3c93054, 0.0.5 at f988e4e); the next is 0.0.9, when the user asks. A release: set the version in `WindowsBuild.cs` and the notes in `tools/make/release.mjs`, then build, test and `node tools/make/release.mjs alpha` from a clean, pushed tree (about 40 minutes).
 
 ## Read first
 
 1. `CLAUDE.md` (the rules) and `unity/CLAUDE.md` (the map: where things are, the top gotchas; the detail in `unity/docs/`).
 2. `docs/backlog/README.md`: who does what, two builders on two machines, how a task is worked.
-3. `node tools/work/backlog.mjs next` (the backlog is `docs/backlog/tasks.json`; `docs/BACKLOG.md` is made from it), and
-   `node tools/work/issues.mjs tree` (the open tasks by theme, epic and feature; the same on GitHub's issues).
+3. `node tools/work/backlog.mjs next` (the backlog is GitHub's issues, one a task, since T72), and
+   `node tools/work/backlog.mjs tree` (the open tasks by theme, epic and feature).
 4. `.claude/skills/next-task/SKILL.md`: the curator's loop.
-5. `docs/backlog/L01-agreed-words.md`: the plain words agreed with the user.
-6. `docs/backlog/LOG.md`, the last entries (B39, B48), and `docs/ROADMAP.md` for the milestones.
+5. L01's issue, https://github.com/anweather/boatgame/issues/521: the plain words agreed with the user.
+6. The last closed tasks' issues (their reports are comments), `docs/work/RULINGS.md`, and `docs/ROADMAP.md` for the milestones.
 
 ## The baseline, 2026-11-23 (the curator)
 
 Taken after three days of the audit's work. The tip is `u1-sailing-test`; the open backlog is 112 tasks (333 done), grouped by
-theme, epic and feature in `docs/backlog/tree.json` and mirrored to GitHub issues (`node tools/work/issues.mjs tree`).
+theme, epic and feature, then in `docs/backlog/tree.json` and mirrored to GitHub issues; since T72 the issues alone (`node tools/work/backlog.mjs tree`).
 
 **Decisions since 0.0.8:** D20 the sea, horizon and reflections are drawn from the world, on a globe of 2,000 km radius (a
 setting of each save); D21 the ship; D22 modules; D23 rare chance moments, seen while undecided (amends D2); D24 combat by
@@ -147,7 +147,7 @@ Since the last handoff:
 - **The village weaves the flax into a bigger sail** (B10, the Mac): twelve bundles on the rack become a woven sail
   in twelve hours of the day (a loom under the shelter, a small fire smoking while it works), rolled on the dock's
   head; let go at the raft's mast it is fitted (12 to 18 m2), the old one left on the deck. Shared and saved
-  (version 7). Only +14% before the wind, not the spec's 20%: a question for the user (`docs/backlog/LOG.md`). Its mast holds it to wind level 5, creaking first (B183).
+  (version 7). Only +14% before the wind, not the spec's 20%: a question for the user (B183's issue). Its mast holds it to wind level 5, creaking first (B183).
 - **Every test file runs** (T05, the Mac): `tools/check/tests.cs` finds the test classes itself, so a new one needs no
   list; the storm tests now run (15 classes, 93 tests).
 - **Peaceful home waters** (B55): within about 6 km of the home island no storm comes overhead and the wind never
@@ -186,15 +186,15 @@ Since the last handoff:
 - **The home island and the wreck island seen far off** (B164): drawn past 2 km as coarse shapes with their palms (`FarIslands`, `IslandFar`), in the same far air as the forest island, so they stay in sight across the crossing in clear air; the sea takes the same air, and near the horizon the water reflects a far island instead of turning pale under it (no more islands floating on a pale band). Palms and huts between 1 and 2 km still take the scene's thicker fog.
 - **Every island seen far off, and one distance policy** (B168): `Reach` holds every distance (hand-overs, seen-to over the curve of the world and through the air, the sea's reach, LOD shares from the real field of view); `FarShapes` draws every island's far shape (`FarIslands` gone, `ForestBeacon` only the cap and rain); B167's near-only fade gone.
 - **One owner of the air** (B166, nothing looks different): the haze, the fog, the storm's murk, the far air and the water's haze under the surface are one value (`Air`, plain C#, `AirTests`) made once a frame by the sky, and written into the drawing by one component (`AirInPlay`); before, three components each wrote the fog and the forest island's far drawer set the far air for the whole game. `views/sky.mjs --air` writes the air each view was drawn in.
-- **One model of the air in every shader** (B167): everything of ours is hazed by the same air (`Air.hlsl`: clear air thins a shape over tens of kilometres, rain and fog hide it as before), and URP's Lit things (boats, palms, the village) are matched to it, so far islands sit on the horizon instead of floating over a pale band, the home island's palms between 1 and 2 km are no longer paler than its ground, and in clear air the horizon is a sharp line (softer in damp air, rain and fog). An island with no far shape fades out between 2.25 and 2.5 km, its palms dropping out one by one. Rain, storms and fog look as before. Pictures `docs/backlog/pictures/B167/`.
+- **One model of the air in every shader** (B167): everything of ours is hazed by the same air (`Air.hlsl`: clear air thins a shape over tens of kilometres, rain and fog hide it as before), and URP's Lit things (boats, palms, the village) are matched to it, so far islands sit on the horizon instead of floating over a pale band, the home island's palms between 1 and 2 km are no longer paler than its ground, and in clear air the horizon is a sharp line (softer in damp air, rain and fog). An island with no far shape fades out between 2.25 and 2.5 km, its palms dropping out one by one. Rain, storms and fog look as before. Pictures https://github.com/anweather/boatgame/tree/56cbb66d/docs/backlog/pictures/B167/.
 - **The weather's rules out of the sky** (B172, nothing looks or feels different): the wind a sailor feels, the first breeze and the gust, the weather the waves remember, the readout's words and the storm set by hand are plain C# (`WeatherHere`), and the clouds' noise tables plain arrays (`CloudNoise`), both built and tested in the core bit for bit against Sky's old code; `Sky` keeps the drawing and calls them.
 - **The forest island's tall forest** (B150): 2,852 straight grey timber trees 25 to 35 m with buttress roots under a dark canopy, 36 gnarled resin trees weeping amber by the stream and the forest's edge, 5 windfalls on the logs' slope (`ForestTrees`, `ForestShapes`, `ForestStand`); dim under the canopy with the sun's patches, a dark mass from the sea; trunks solid.
 - **The forest island's ground** (B149): black sand at the cove, dark wet basalt cliffs jointed into columns with columns and tumbled blocks at their foot, moss and fern-green under the trees with short sparse grass, the ground darker and glossy, puddles in the flat hollows (`GroundPalette`; `Land.shader` `_Wet`, `_Columns`; `IslandRocks` `Column`, `Block`). No mist yet.
 - **The save as a plain snapshot** (B173, nothing plays differently): what a save holds, its version, the upgrades from every older version and writing it whole with a backup are plain C# (`SaveGame`, `Save/`), kept through a store (`ISaveStore`: a folder, or memory for tests) in a text (`ISaveFormat`: Unity's JSON as before, and the core's byte-for-byte twin); saves of every version from 1 to 10 load in the core to the same snapshot as before; the menu only makes and loads one.
-- **The world's radius, one dial** (B175; 2,000 km for a new game since F01, 600 from B181; a save keeps the radius it was made with, one from before the dial 6,371): how round the drawing bends the sea, the pace's `worldRadiusKm` (the earth's 6,371 km; 0 flat; to 20,000 km; `pace.json`, `-world-radius-km`, the debug panel's storms row, a save), behind one world-shape port (`IWorldShape`, sphere or flat); the far shapes' reach and the shaders follow it. The user picks a radius from `docs/backlog/pictures/B175/`.
+- **The world's radius, one dial** (B175; 2,000 km for a new game since F01, 600 from B181; a save keeps the radius it was made with, one from before the dial 6,371): how round the drawing bends the sea, the pace's `worldRadiusKm` (the earth's 6,371 km; 0 flat; to 20,000 km; `pace.json`, `-world-radius-km`, the debug panel's storms row, a save), behind one world-shape port (`IWorldShape`, sphere or flat); the far shapes' reach and the shaders follow it. The user picks a radius from https://github.com/anweather/boatgame/tree/56cbb66d/docs/backlog/pictures/B175/.
 - **Faster checks** (T21): the Editor runs only the 23 test classes the core does not build (0.6 min, from 12.2), `--all` every one; the core runs the rest; `tools/work/stack.mjs` bisects a batch.
 - **The player's intent as data, and its file split** (B170, nothing plays differently): `Sailor.Update` reads one `SailorIntent` from the devices (`DeviceIntent`) or a test's script (`ScriptedIntent`), gated by the menu (`MenuGate`), all but the devices plain C# in the core; `Sailor` is split into `Sailor`, `SailorFeet`, `SailorInWater` and `SailorHands`.
-- **Trees in the wind** (B165): the palms' fronds flutter in a breeze, stream out and thrash in a gale, their trunks lean and rock; the forest's crowns shimmer and its trees lean in a storm; still in a calm; from the shared wind and clock, each tree in its own phase and its gust (`SwayPlan`, `Sway.hlsl`, `Boat/Palm`). Films `docs/backlog/pictures/B165/`.
+- **Trees in the wind** (B165): the palms' fronds flutter in a breeze, stream out and thrash in a gale, their trunks lean and rock; the forest's crowns shimmer and its trees lean in a storm; still in a calm; from the shared wind and clock, each tree in its own phase and its gust (`SwayPlan`, `Sway.hlsl`, `Boat/Palm`). Films https://github.com/anweather/boatgame/tree/56cbb66d/docs/backlog/pictures/B165/.
 - **Palm leaves with structure** (B143): each frond a midrib with two rows of drooping leaflets, some torn; fronds differ in length, droop and age, fresh green to yellowing, a few dead brown ones hanging low (`FrondPlan`).
 - **The glass sea reflects** (B74): on glass the sky in the water is the sky itself, clouds, stars and moons as sharp
   as above, bent by the swell; a far storm's lightning is only a faint glow on the water toward it, a near one still
@@ -286,7 +286,7 @@ Since the last handoff:
   shallows), into and out of the water, swimming strokes, a rumble under water, the sail flapping and filling, the
   halyard, the oars, the anchor, the raft's logs; all made from numbers (`Scripts/Sound/`). A meter on the listener;
   the scripted run prints each stretch's sound level. A crew mate is heard by distance alone, louder the nearer, the horn further; nothing turns the weather down for a voice (B64).
-  `tools/measure/sound/sound.mjs`; two recordings in `docs/backlog/pictures/B05/` wait on the user's ears.
+  `tools/measure/sound/sound.mjs`; two recordings in https://github.com/anweather/boatgame/tree/56cbb66d/docs/backlog/pictures/B05/ wait on the user's ears.
   Under water (B104) everything heard goes about 12 dB down and muffled (a two-pole low-pass at 450 Hz), with a
   low hum and one's own breath bubbling out on the clock, and back within half a second of coming up (`UnderEar`,
   `Muffle`; `tools/measure/sound/sound.mjs under`).
@@ -547,7 +547,7 @@ started), B140, B141, B142, B144, B143, then B145 (two players far apart, one in
 machine computes the waves or a wave master an area: the user's to decide after B145). Watch the frame rate in
 storm views: B137 and B138 each cost 3 to 5%. The Editor was restarted at 15:55 (3 GB free then). The project
 folder is on `u1-sailing-test`; `Sky.mat` and `ProjectSettings.asset` show Editor drift, never committed.
-Gotcha: PowerShell's Get-Content/Set-Content rewrote `tasks.json`'s dots as ANSI once (mended in 4608a1e): edit
+Gotcha: PowerShell's Get-Content/Set-Content rewrote the old `tasks.json`'s dots as ANSI once (mended in 4608a1e): edit
 repo files with Node or the Write tool.
 
 **The storm sea's look (the user, 2026-11-19: "point the other session at it").** The user's six reference
@@ -603,7 +603,7 @@ https://claude.ai/artifact/MEr98LF7EDpRLRqvt2bWYd. Merging the branch is the cur
    https://claude.ai/artifact/X58bafJfDFoxeKhyyqiSdK (rocks, path, palms still to answer).
 4. **Ask the user**, none blocking:
    - The storms (B50), two left: the stormy seas' 25 km, 12 km and 80%, and 9 m seas there; storms on an
-     exact beat when the interval is under a storm's whole life. Pictures: `docs/backlog/pictures/B50/`.
+     exact beat when the interval is under a storm's whole life. Pictures: https://github.com/anweather/boatgame/tree/56cbb66d/docs/backlog/pictures/B50/.
    - The woven sail's scripted stretch gives +3% on the PC, +14% on the Mac: the sea differs by machine.
    - Great storms (B107, done): the seas now barely grow with a storm's size, 6.7 to 6.8 m in the open (8 m in the
      stormy seas): should the biggest reach 8 m in the open too?

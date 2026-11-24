@@ -209,7 +209,7 @@
   goes still. It never meets a storm: each calm is placed in a stretch of its period with no storm's sign at its
   region's middle, and gives way to one at a place. With storms every 1.5 days that leaves room for calms at 0.98 of
   the set rate at home, 0.71 at across60 and 0.52 at across40, but 0.04 at across20, where a storm's sign shows 76% of
-  the time: the user's question (`docs/backlog/LOG.md`, B59).
+  the time: the user's question (B59's log, now on its issue).
 - **As built (B60, fog, 2026-11-17):** fog is a kind of weather (`Fog`): banks 3.6 km in radius on a 6 km lattice,
   each drifting with the light wind, one a period (`fogDays`, 1) at each site after rain there or round dawn, only where
   the wind is under 7 m/s with no storm or rain. At a place 3 to 10 minutes, you see 40 m at its thickest; its signs from

@@ -19,7 +19,7 @@ village: D6, `docs/adr/0006-the-village-works-while-you-sail.md`.
   original; `MovedBy`, `Original`), and `Near` finds islands over the seam where they are seen from this side.
   The seam is a squares' edge (`World.East` 117 km, `World.West` -123 km); `World.North` and `World.South`
   are named for W03 and W04. `WorldWrapTests` (core). The Unity part (moving a raft over the seam):
-  `../../docs/backlog/W02-the-world-wraps.md`.
+  W02's issue, https://github.com/anweather/boatgame/issues/89.
 - `Islands`: builds the ones near the view on other threads, coarser far off,
   and drops them when the view has gone. In a scripted run an island's ground
   and collider are made in the frame they are asked for (D17), so the ground is

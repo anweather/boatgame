@@ -34,11 +34,11 @@
   (`Land/Village`). **Nobody lives in it yet**, by the user's word: "empty
   village for now".
 - **In time it is to be alive** (the user): "need villagers eventually:
-  adults and children, men and women, pets. Life." (`docs/BACKLOG.md`, B32.)
+  adults and children, men and women, pets. Life." (B32's issue.)
 - **The first work it does** (the user: "flax first to make boat faster is
   a good plan"): flax brought home is woven into a bigger sail while the
   crew is away, shown by a loom filling, not by people
-  (`docs/backlog/B09-...`, `B10-...`).
+  (B09's issue, https://github.com/anweather/boatgame/issues/598; B10's, https://github.com/anweather/boatgame/issues/599).
 
 ## As built: the loom (B10, 2026-11-17)
 

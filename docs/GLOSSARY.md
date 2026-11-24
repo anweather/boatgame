@@ -1,7 +1,7 @@
 # Glossary
 
 The words we use in code, docs and talk, agreed with the user on 2026-11-16
-(`docs/backlog/L01-agreed-words.md`). Add a word here before naming a new
+(L01's issue, https://github.com/anweather/boatgame/issues/521). Add a word here before naming a new
 idea. Where a sailing word has a plain version, the plain one is the entry
 and the sailing word follows once in brackets.
 

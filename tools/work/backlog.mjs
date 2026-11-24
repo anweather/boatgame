@@ -1,93 +1,84 @@
 #!/usr/bin/env node
-import { readFileSync, writeFileSync } from 'node:fs';
-import path, { dirname, join } from 'node:path';
+// The backlog, kept as GitHub's issues (T72): what can be started, taking a task, its status, a builder's report and a new task, read from the issues or from the copy fetched last.
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+  statuses, lanes, people, takers, groups, labelsOf, bodyOf, titleOf, idOfTitle, gh, api, pause, repo,
+  backlog, fetchAll, saveCache, milestones, ensureLabels, setLabels, moveCard,
+} from '../lib/tasks.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const file = join(root, 'docs', 'backlog', 'tasks.json');
-const statuses = ['ready', 'doing', 'done', 'blocked', 'decide', 'later'];
-const lanes = ['pc', 'mac'];
-const takers = { pc: 'pc', pc2: 'pc', mac: 'mac' };
-const people = ['builder', 'curator', 'user', 'mac'];
-const usage = `node tools/work/backlog.mjs <command>
-  next [who]            what can be started now, in order (who: ${people.join(', ')})
-  list [status]         every task, or those with one status
-  show <id>             one task, what it needs and what needs it
-  next builder <taker>  the same, for one machine's builder (taker: ${Object.keys(takers).join(', ')}; pc2 is the PC's second clone, pc's lane)
-  take <taker>          take the first task that machine's builder can start: marks it doing, by that taker
-  set <id> <status>     change a task's status (${statuses.join(', ')}) and rewrite docs/BACKLOG.md
-  check                 fail on an unknown id, a cycle, a bad status, a ready task with no spec, a ready L task (split it first), a spec with over 6 "Done when" lines
-  render                rewrite docs/BACKLOG.md from tasks.json`;
-
-const load = () => JSON.parse(readFileSync(file, 'utf8'));
-const save = (data) => writeFileSync(file, JSON.stringify(data, null, 2).replace(/\{\n\s+("id": "[^"]+",[\s\S]*?)\n\s+\}/g, (m) => compact(m)) + '\n');
-const compact = (m) => '{ ' + m.slice(1, -1).trim().replace(/\n\s+/g, ' ').replace(/\[ /g, '[').replace(/ \]/g, ']') + ' }';
+export { takers };
+const usage = `node tools/work/backlog.mjs <command> [--offline]
+  next [who]              what can be started now, in order (who: ${people.join(', ')})
+  next builder <taker>    the same, for one machine's builder (taker: ${Object.keys(takers).join(', ')}; pc2 is the PC's second clone, pc's lane)
+  list [status]           every task, or those with one status
+  show <id>               one task: its issue, what it needs and what needs it, its write-up
+  tree                    the open tasks by theme, epic and feature, with their issues' numbers
+  take <taker>            take the first task that machine's builder can start: labels it doing, by that taker
+  set <id> <status>       change a task's status (${statuses.join(', ')}): its label, open or closed, its card on the board
+  report <id> <file>      put a builder's report (the file, Markdown) on the task's issue as a comment
+  add <id> "<name>" --size S|M|L --who <who> --group <${groups.map((g) => g.id).join('|')}> --feature <issue>
+      [--lane pc|mac] [--needs A,B] [--after <id>] [--status ready] [--waits "<what>"] --spec <file>
+                          make a new task's issue, its write-up the file's text (the curator)
+  need <id> <ids|->       what a task needs, comma separated (- for nothing)
+  fetch                   read every task's issue into .cache/backlog.json, the copy used with --offline
+  check                   fail on an unknown need, a cycle, a bad status, a ready builder's task with no write-up, a ready L
+                          task (split it first), over 6 "Done when" lines, an open task under no feature, an id in two issues`;
 
 export const maxDoneWhen = 6;
 export const doneWhenLines = (text) => {
   const at = text.search(/^## Done when/m);
   if (at < 0) return 0;
   const rest = text.slice(at).split('\n').slice(1);
-  const end = rest.findIndex((l) => l.startsWith('## '));
+  const end = rest.findIndex((l) => l.startsWith('## ') || l.startsWith('<!-- /write-up'));
   return (end < 0 ? rest : rest.slice(0, end)).filter((l) => /^- /.test(l)).length;
 };
 export function tooBig(t, specText) {
   if (t.status !== 'ready' || t.who !== 'builder') return null;
   if (t.size === 'L') return `${t.id}: size L, ready for a builder: split it first (a curator task "Split ${t.id}" that it needs, its parts as tasks)`;
   const n = specText == null ? 0 : doneWhenLines(specText);
-  if (n > maxDoneWhen) return `${t.id}: its spec's "Done when" has ${n} lines (at most ${maxDoneWhen}): prune it, or split the task`;
+  if (n > maxDoneWhen) return `${t.id}: its write-up's "Done when" has ${n} lines (at most ${maxDoneWhen}): prune it, or split the task`;
   return null;
 }
-const readSpec = (p) => { try { return readFileSync(join(root, p), 'utf8'); } catch { return null; } };
 
-function problems(data, specOf = readSpec) {
-  const found = [];
+export function problems(data) {
+  const found = [...(data.odd ?? [])];
   const byId = new Map();
+  const features = new Set((data.tree ?? []).filter((n) => n.type === 'feature').map((n) => n.number));
   for (const t of data.tasks) {
-    const big = tooBig(t, t.spec ? specOf(t.spec) : null);
+    const big = tooBig(t, t.writeup ?? '');
     if (big) found.push(big);
-    if (byId.has(t.id)) found.push(`${t.id}: listed twice`);
+    if (byId.has(t.id)) found.push(`${t.id}: in two issues, #${byId.get(t.id).number} and #${t.number}`);
     byId.set(t.id, t);
     if (!statuses.includes(t.status)) found.push(`${t.id}: status "${t.status}"`);
     if (!people.includes(t.who)) found.push(`${t.id}: who "${t.who}"`);
-    if (!data.groups.some((g) => g.id === t.group)) found.push(`${t.id}: group "${t.group}"`);
+    if (!groups.some((g) => g.id === t.group)) found.push(`${t.id}: group "${t.group}"`);
     if (t.lane && !lanes.includes(t.lane)) found.push(`${t.id}: lane "${t.lane}"`);
-    if (t.status === 'ready' && t.who === 'builder' && !t.spec) found.push(`${t.id}: ready for a builder with no spec`);
+    if (t.status === 'ready' && t.who === 'builder' && !t.writeup && !t.spec) found.push(`${t.id}: ready for a builder with no write-up`);
+    if (data.tree && t.status !== 'done' && !features.has(t.parent)) found.push(`${t.id} (#${t.number}) is open and under no feature`);
   }
   for (const t of data.tasks) for (const n of t.needs) if (!byId.has(n)) found.push(`${t.id}: needs ${n}, which is not a task`);
   const state = new Map();
-  const walk = (id, path) => {
+  const walk = (id, trail) => {
     if (state.get(id) === 2 || !byId.has(id)) return;
-    if (state.get(id) === 1) { found.push(`a cycle: ${[...path, id].join(' -> ')}`); return; }
+    if (state.get(id) === 1) { found.push(`a cycle: ${[...trail, id].join(' -> ')}`); return; }
     state.set(id, 1);
-    for (const n of byId.get(id).needs) walk(n, [...path, id]);
+    for (const n of byId.get(id).needs) walk(n, [...trail, id]);
     state.set(id, 2);
   };
   for (const t of data.tasks) walk(t.id, []);
   return found;
 }
 
-const open = (data, t) => t.needs.filter((n) => data.tasks.find((x) => x.id === n)?.status !== 'done');
-const line = (data, t) => {
-  const waiting = open(data, t);
+const openNeeds = (data, t) => t.needs.filter((n) => data.tasks.find((x) => x.id === n)?.status !== 'done');
+export const line = (data, t) => {
+  const waiting = openNeeds(data, t);
   return `${t.id.padEnd(4)} ${t.status.padEnd(7)} ${t.size} ${t.who.padEnd(7)} ${t.name}` +
-    (t.lane ? `  [${t.lane}]` : '') + (t.by ? `  [by ${t.by}]` : '') + (waiting.length ? `  [needs ${waiting.join(', ')}]` : '') + (t.waits ? `  [waits on: ${t.waits}]` : '');
+    (t.lane ? `  [${t.lane}]` : '') + (t.by ? `  [by ${t.by}]` : '') + (waiting.length ? `  [needs ${waiting.join(', ')}]` : '') + (t.waits ? `  [waits on: ${t.waits}]` : '') + (t.number ? `  #${t.number}` : '');
 };
 
-function render(data) {
-  const out = ['# Backlog', '', 'Made from `docs/backlog/tasks.json` by `node tools/work/backlog.mjs render`: change that file (or use', '`node tools/work/backlog.mjs set <id> <status>`), not this one. `node tools/work/backlog.mjs next` says what can be', 'started now. The why and the milestones are in `docs/ROADMAP.md`; how a task is worked is', '`docs/backlog/README.md`.', '', '**Status:** `ready` (can be started once what it needs is done) · `doing` · `done` · `blocked` · `decide`', '(waits on an answer from the user) · `later` (no spec yet). **Size:** S an hour or two · M half a day · L a', 'day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · user · mac.', ''];
-  for (const g of data.groups) {
-    const tasks = data.tasks.filter((t) => t.group === g.id);
-    if (!tasks.length) continue;
-    out.push(`## ${g.name}`, '', '| ID | Task | Size | Status | Who | Needs | Waits on | Spec |', '|---|---|---|---|---|---|---|---|');
-    for (const t of tasks) out.push(`| ${t.id} | ${t.name} | ${t.size} | ${t.status} | ${t.who}${t.by ? ' (' + t.by + ')' : t.lane ? ' (' + t.lane + ')' : ''} | ${t.needs.join(', ')} | ${t.waits ?? ''} | ${t.spec ? '`' + t.spec + '`' : ''} |`);
-    out.push('');
-  }
-  out.push('## Ideas with no task yet', '', data.ideas, '', '## Before this list', '', data.before, '');
-  writeFileSync(join(root, 'docs', 'BACKLOG.md'), out.join('\n'));
-}
-
-export const startable = (data, taker) => data.tasks.filter((t) => t.status === 'ready' && !open(data, t).length && t.who === 'builder' && (!t.lane || t.lane === takers[taker]));
+export const startable = (data, taker) => data.tasks.filter((t) => t.status === 'ready' && !openNeeds(data, t).length && t.who === 'builder' && (!t.lane || t.lane === takers[taker]));
 export function takeFor(data, taker) {
   const t = startable(data, taker)[0];
   if (!t) return null;
@@ -96,16 +87,60 @@ export function takeFor(data, taker) {
   return t;
 }
 
-function main() {
-  const [command, a, b] = process.argv.slice(2);
-  const data = load();
-  const fail = (lines) => { console.error(lines.join('\n')); process.exit(1); };
+export function orderAfter(data, id) {
+  const i = data.tasks.findIndex((t) => t.id === id);
+  if (i < 0) return null;
+  const here = data.tasks[i].order;
+  const next = data.tasks[i + 1]?.order;
+  return next == null ? here + 10 : (here + next) / 2;
+}
 
-  if (command === 'next') {
+const url = (t) => `https://github.com/${repo()}/issues/${t.number}`;
+
+function writeStatus(data, t, status) {
+  t.status = status;
+  if (status === 'ready' || status === 'later') delete t.by;
+  setLabels(t.number, labelsOf(t));
+  api('PATCH', `repos/${repo()}/issues/${t.number}`, status === 'done' ? { state: 'closed', state_reason: 'completed' } : { state: 'open' });
+  try { moveCard(t.nodeId, status); } catch (e) { console.error(`the board's card not moved: ${String(e.message).slice(0, 160)}`); }
+  saveCache(data);
+}
+
+function blockedBy(data, t) {
+  for (const n of t.needs) {
+    const other = data.tasks.find((x) => x.id === n);
+    if (!other || other.status === 'done') continue;
+    try { api('POST', `repos/${repo()}/issues/${t.number}/dependencies/blocked_by`, { issue_id: other.databaseId }); } catch (e) {
+      if (!/already|exists|422/i.test(String(e.stderr || e.message))) console.error(`${t.id} blocked by ${n}: ${String(e.stderr || e.message).slice(0, 160)}`);
+    }
+    pause(500);
+  }
+}
+
+function flags(args) {
+  const out = { _: [] };
+  for (let i = 0; i < args.length; i++) {
+    if (args[i].startsWith('--')) { out[args[i].slice(2)] = args[i + 1] && !args[i + 1].startsWith('--') ? args[++i] : true; } else out._.push(args[i]);
+  }
+  return out;
+}
+
+function main() {
+  const f = flags(process.argv.slice(2));
+  const [command, a, b] = f._;
+  const fail = (lines) => { console.error(lines.join('\n')); process.exit(1); };
+  const reads = ['next', 'list', 'show', 'tree', 'check'];
+  if (!command || !['fetch', 'take', 'set', 'report', 'add', 'need', ...reads].includes(command)) { console.log(usage); process.exit(command ? 1 : 0); }
+  const data = command === 'fetch' ? fetchAll() : backlog({ offline: Boolean(f.offline) && reads.includes(command) });
+  const find = (id) => data.tasks.find((x) => x.id === id) ?? fail([`no task ${id}`]);
+
+  if (command === 'fetch') {
+    console.log(`${data.tasks.length} tasks and ${data.tree.length} themes, epics and features read into .cache/backlog.json`);
+  } else if (command === 'next') {
     const bad = problems(data);
     if (bad.length) fail(bad);
     if (b && !takers[b]) fail([`taker must be one of: ${Object.keys(takers).join(', ')}`]);
-    const can = b ? startable(data, b) : data.tasks.filter((t) => t.status === 'ready' && !open(data, t).length && (!a || t.who === a));
+    const can = b ? startable(data, b) : data.tasks.filter((t) => t.status === 'ready' && !openNeeds(data, t).length && (!a || t.who === a));
     const doing = data.tasks.filter((t) => t.status === 'doing' && (!a || t.who === a));
     if (doing.length) console.log('In hand:\n' + doing.map((t) => '  ' + line(data, t)).join('\n'));
     console.log(can.length ? 'Can be started, in order:\n' + can.map((t) => '  ' + line(data, t)).join('\n') : 'Nothing can be started.');
@@ -114,21 +149,35 @@ function main() {
   } else if (command === 'list') {
     console.log(data.tasks.filter((t) => !a || t.status === a).map((t) => line(data, t)).join('\n'));
   } else if (command === 'show') {
-    const t = data.tasks.find((x) => x.id === a);
-    if (!t) fail([`no task ${a}`]);
+    const t = find(a);
     console.log(line(data, t));
-    if (t.spec) console.log(`  spec: ${t.spec}`);
-    for (const n of t.needs) console.log('  needs: ' + line(data, data.tasks.find((x) => x.id === n)));
+    console.log(`  ${url(t)}`);
+    if (t.spec && !t.spec.startsWith('docs/backlog/')) console.log(`  write-up: ${t.spec}`);
+    for (const n of t.needs) console.log('  needs: ' + line(data, find(n)));
     for (const x of data.tasks.filter((x) => x.needs.includes(t.id))) console.log('  needed by: ' + line(data, x));
-  } else if (command === 'set') {
-    const t = data.tasks.find((x) => x.id === a);
-    if (!t) fail([`no task ${a}`]);
-    if (!statuses.includes(b)) fail([`status must be one of: ${statuses.join(', ')}`]);
-    t.status = b;
+    if (t.writeup) console.log('\n' + t.writeup);
+  } else if (command === 'tree') {
+    const kids = (n) => data.tree.filter((x) => x.parent === n);
+    const open = (feature) => data.tasks.filter((t) => t.parent === feature && t.status !== 'done');
+    for (const th of data.tree.filter((n) => n.type === 'theme')) {
+      console.log(`#${th.number} ${th.title}`);
+      for (const ep of kids(th.number)) {
+        console.log(`  #${ep.number} ${ep.title}`);
+        for (const fe of kids(ep.number)) {
+          console.log(`    #${fe.number} ${fe.title}  [${open(fe.number).length} open]`);
+          for (const t of open(fe.number)) console.log(`      ${t.id} (${t.status}) ${t.name.slice(0, 100)}  #${t.number}`);
+        }
+      }
+    }
+  } else if (command === 'check') {
     const bad = problems(data);
     if (bad.length) fail(bad);
-    save(data);
-    render(data);
+    const count = (s) => data.tasks.filter((t) => t.status === s).length;
+    console.log(`${data.tasks.length} tasks (${statuses.map((s) => `${count(s)} ${s}`).join(', ')}), no problems`);
+  } else if (command === 'set') {
+    const t = find(a);
+    if (!statuses.includes(b)) fail([`status must be one of: ${statuses.join(', ')}`]);
+    writeStatus(data, t, b);
     console.log(line(data, t));
   } else if (command === 'take') {
     if (!takers[a]) fail([`taker must be one of: ${Object.keys(takers).join(', ')}`]);
@@ -136,21 +185,66 @@ function main() {
     if (bad.length) fail(bad);
     const t = takeFor(data, a);
     if (!t) { console.log('Nothing can be started.'); process.exit(2); }
-    save(data);
-    render(data);
+    writeStatus(data, t, 'doing');
     console.log(line(data, t));
-    console.log(`  spec: ${t.spec}`);
-  } else if (command === 'check') {
+    console.log(`  ${url(t)}  (its write-up: node tools/work/backlog.mjs show ${t.id})`);
+  } else if (command === 'report') {
+    const t = find(a);
+    if (!b) fail(['say the report file: node tools/work/backlog.mjs report <id> <file>']);
+    const text = readFileSync(b, 'utf8');
+    if (text.length > 65000) fail([`the report is ${text.length} letters; GitHub takes 65,536 a comment: cut it or post it in two`]);
+    const r = api('POST', `repos/${repo()}/issues/${t.number}/comments`, { body: text });
+    console.log(r.html_url);
+  } else if (command === 'need') {
+    const t = find(a);
+    t.needs = !b || b === '-' ? [] : b.split(',');
+    for (const n of t.needs) find(n);
     const bad = problems(data);
     if (bad.length) fail(bad);
-    console.log(`${data.tasks.length} tasks, no problems`);
-  } else if (command === 'render') {
-    const bad = problems(data);
+    const now = api('GET', `repos/${repo()}/issues/${t.number}`);
+    const numberOf = (id) => data.tasks.find((x) => x.id === id)?.number;
+    const head = now.body.replace(/^<!-- task (\{.*?\}) -->/, (m, j) => `<!-- task ${JSON.stringify({ ...JSON.parse(j), needs: t.needs })} -->`)
+      .replace(/\*\*Needs:\*\* [^\n]*/, `**Needs:** ${t.needs.map((id) => `#${numberOf(id)} (${id})`).join(', ') || 'nothing'}`);
+    api('PATCH', `repos/${repo()}/issues/${t.number}`, { body: head });
+    blockedBy(data, t);
+    saveCache(data);
+    console.log(line(data, t));
+  } else if (command === 'add') {
+    const id = a;
+    const name = b;
+    if (!id || !/^[A-Z]+\d+[a-z]?$/.test(id) || !name) fail(['node tools/work/backlog.mjs add <id> "<name>" --size S --who builder --group M1 --feature <issue> --spec <file>']);
+    if (data.tasks.some((t) => t.id === id)) fail([`${id} is a task already`]);
+    const clash = JSON.parse(gh(['issue', 'list', '--state', 'all', '--search', `"[${id}]" in:title`, '--json', 'number,title'])).find((i) => idOfTitle(i.title) === id);
+    if (clash) fail([`${id} is in the title of #${clash.number} already`]);
+    const t = { id, name, size: f.size, who: f.who, group: f.group, status: f.status ?? (f.spec ? 'ready' : 'later'), needs: f.needs ? String(f.needs).split(',') : [] };
+    if (f.lane) t.lane = f.lane;
+    if (f.waits) t.waits = f.waits;
+    t.order = f.after ? orderAfter(data, f.after) : Math.max(0, ...data.tasks.map((x) => x.order)) + 10;
+    if (t.order == null) fail([`no task ${f.after} to put it after`]);
+    const feature = data.tree.find((n) => n.type === 'feature' && n.number === Number(f.feature));
+    if (!feature) fail([`--feature must be a feature's issue number (node tools/work/backlog.mjs tree lists them)`]);
+    const writeup = f.spec ? readFileSync(f.spec, 'utf8').replace(/^# .*\n+/, '') : null;
+    const bad = problems({ ...data, tasks: [...data.tasks, { ...t, writeup, parent: feature.number, number: 0 }] });
     if (bad.length) fail(bad);
-    render(data);
-    console.log('docs/BACKLOG.md written');
-  } else {
-    console.log(usage);
+    const theme = (() => { let n = feature; while (n.parent) n = data.tree.find((x) => x.number === n.parent) ?? { parent: null }; return n; })();
+    const ms = milestones();
+    const labels = [...labelsOf(t), ...(theme.theme ? [theme.theme] : [])];
+    ensureLabels(labels);
+    const numberOf = (x) => data.tasks.find((y) => y.id === x)?.number;
+    const r = api('POST', `repos/${repo()}/issues`, { title: titleOf(t), body: bodyOf(t, { numberOf, writeup }), labels, milestone: ms[t.group] });
+    t.number = r.number;
+    t.nodeId = r.node_id;
+    t.databaseId = r.id;
+    t.parent = feature.number;
+    t.writeup = writeup ?? '';
+    api('POST', `repos/${repo()}/issues/${feature.number}/sub_issues`, { sub_issue_id: r.id });
+    data.tasks.push(t);
+    data.tasks.sort((x, y) => x.order - y.order);
+    blockedBy(data, t);
+    try { moveCard(t.nodeId, t.status); } catch (e) { console.error(`not put on the board: ${String(e.message).slice(0, 160)}`); }
+    saveCache(data);
+    console.log(line(data, t));
+    console.log(`  ${r.html_url}`);
   }
 }
 

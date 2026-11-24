@@ -1,0 +1,55 @@
+# Rulings that belong to no task
+
+The curator's rulings and the user's answers that still bind and belong to no one task, a line each with its date. What
+belongs to a task is on its issue. Until T72 these were sections of `docs/backlog/LOG.md`; the whole of each, and the
+ones that no longer bind, are in git's history (the log as it last stood: commit 56cbb66d, `docs/backlog/LOG.md`).
+New ones are added here by the curator, newest last.
+
+## How we work
+
+- 2026-11-23: A tool that measures or takes pictures while another clone's tool runs is judged against the tip beside it
+  on the same machine, not against the kept lines; the next quiet three rounds say it again.
+- 2026-11-23: The curator does not do for a builder what the builder was refused (a builder refused listing or locking the
+  user's save folder: the proof that needs it is dropped, not done by the curator).
+- 2026-11-23: Unmerged branches cost more than they give: the no-Unity lane rests while seven or more core branches wait on
+  a Unity builder to merge them.
+- 2026-11-23: The Mac's lane is paused (the Mac's word: the user is moving it to another project). No Mac batch until the
+  user says.
+- 2026-11-23: `tools/work/modules-known.txt` (the module map's known reaches) is the curator's to make again after a batch
+  takes reaches out; 128 known on 2026-11-23.
+- 2026-11-23: No kept picture means much until the views taken alone are the same as in the whole set (T57, T65); a take
+  judged under a loaded machine is accepted for the day only.
+- 2026-11-24: The tools and the docs are moved only with no other builder running: a tool moved under a running builder
+  breaks it (the user, on the repository's order).
+- 2026-11-24: Finished tasks live in their closed issues only (the user: "Issues only, delete from the repo"); pictures
+  for the user are made under an ignored folder and sent, never committed (T72).
+
+## The game
+
+- 2026-11-23: A far boat rides the host's sea, not its own.
+- 2026-11-23: Combat: the root `CLAUDE.md`'s line joins D24 (the hands and the hull) with D27 (creatures and boats).
+- 2026-11-23: The ship: a hand-drawn line of 2.2 knots across the wind under two sails is not a fault on a standstill's
+  first two minutes; the plan's 6.1 knots at that wind is judged once she has gathered way.
+- 2026-11-23: The ship's roll period stays 5.1 s (the user).
+- 2026-11-24: The wind on a hull counts only while her sails are down (the user, having seen what always-on cost her to
+  windward).
+- 2026-11-24: Some water aboard on a sea anchor in a great storm is fine (the user).
+- 2026-11-24: A worn line is a danger from a fresh breeze up; taking sail in lowers the odds of a lightning strike (the user).
+- 2026-11-24: A pole knocks a sailor down by a full swing (40 J), to judge in play; rams and falls by 4 m/s (the user).
+- 2026-11-24: No haze over far islands for now; far islands' colours duller only (the user).
+- 2026-11-24: Birds fishing where no fish school is a fault, not a choice (the curator).
+- 2026-11-24: The slowest frame's limit is 16.6 ms (60 frames a second) from here on, not 50 ms; I13, I14 and I16 were judged
+  against 50 ms and stand as built (the user).
+- 2026-11-24: Unity's own analytics are off (the user: "Turn it off").
+- 2026-11-24: Islands far off are a cheap stand-in that gains detail as you come closer, made on demand (the user).
+
+## Releases
+
+- 2026-11-24: `v0.0.11-alpha` published at the user's word on 9c67f93a, and `main` moved to it; its slow set: guards 15
+  pass and 6 fail (the same six as the nightly on the tip), golden views 24 of 24, two players agree.
+- A release is the curator's with the user: a builder never runs `tools/make/release.sh`, tags or pushes to `main`.
+
+## Pictures that belong to no task
+
+- https://github.com/anweather/boatgame/tree/56cbb66d/docs/backlog/pictures/clips-2026-11-18/ and https://github.com/anweather/boatgame/tree/56cbb66d/docs/backlog/pictures/mac-far-field/ (the far field on the Mac,
+  2026-11-22, F06's issue): at commit 56cbb66d.

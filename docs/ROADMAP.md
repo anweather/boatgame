@@ -1,8 +1,8 @@
 # Roadmap (2026-11-15)
 
 Where the game is going, in the order that gets two friends playing something
-whole soonest. The tracker of single tasks is `docs/BACKLOG.md`; each task's
-spec is in `docs/backlog/`. Where the work stands day to day is
+whole soonest. The tracker of single tasks is GitHub's issues, one a task
+with its write-up (`node tools/work/backlog.mjs next`, T72). Where the work stands day to day is
 `docs/HANDOFF.md`.
 
 ## Where we are: Alpha 0.0.5

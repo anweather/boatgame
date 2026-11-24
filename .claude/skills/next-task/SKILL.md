@@ -5,8 +5,9 @@ description: Take the next task off the boat game's backlog. Use when asked what
 
 # Next task
 
-The backlog is `docs/backlog/tasks.json`: every task, its status, who does it and what it needs.
-`docs/BACKLOG.md` is made from it. The script is `tools/work/backlog.mjs`.
+The backlog is GitHub's issues (T72): one issue a task, its write-up the body, its status, size, who and machine
+labels, its milestone, what it needs and its place in the order in the body's head. The script is
+`tools/work/backlog.mjs`; how an issue is laid out is `docs/backlog/README.md`, "The backlog is GitHub's issues".
 
 ## What is next
 
@@ -16,10 +17,16 @@ The backlog is `docs/backlog/tasks.json`: every task, its status, who does it an
 
 ## Adding or changing a task
 
-Edit `docs/backlog/tasks.json` (one task a line; its place in the list is its place in the order), then
-`node tools/work/backlog.mjs check` and `node tools/work/backlog.mjs render`. A task for a builder is `later` until
-it has a spec in `docs/backlog/` with a "Done when" made of numbers and scripts; then `ready`. A question
-only the user can answer is a task with status `decide`.
+Write the write-up in a file (outside the repository, or under `unity/Builds/`), then
+`node tools/work/backlog.mjs add <id> "<name>" --size S --who builder --group M1 --feature <the feature's issue>
+[--lane pc] [--needs A,B] [--after <id>] [--status ready|later|decide] [--waits "<what>"] --spec <the file>`
+(`node tools/work/backlog.mjs tree` gives the features' numbers; a new feature is an issue labelled `type:feature`
+and `theme:<its theme>`, made a sub-issue of its epic on GitHub). A dependency: `node tools/work/backlog.mjs need <id> <ids>`.
+A status: `set <id> <status>`. A write-up changed: edit the issue's body on GitHub between `<!-- write-up -->` and
+`<!-- /write-up -->`, keeping the head. A task for a builder is `later` until it has a write-up with a "Done when"
+made of numbers and scripts; then `ready`. A question only the user can answer is a task with status `decide`.
+Then `node tools/work/backlog.mjs check`. A ruling that belongs to no task: a line with its date in
+`docs/work/RULINGS.md`.
 
 ## Writing a spec short (the user, 2026-11-17)
 
@@ -56,14 +63,14 @@ PC's 31 GB out (2026-11-17).
 
 1. The repository is on `u1-sailing-test`, clean, pushed; `unity status` answers.
 2. Start one agent on Opus (the Agent tool, `model: opus`) with: the task's id and plain name; its spec's
-   path; the order to read `CLAUDE.md`, `unity/CLAUDE.md`, `docs/backlog/README.md`, then the spec and the
+   issue (`node tools/work/backlog.mjs show <id>`); the order to read `CLAUDE.md`, `unity/CLAUDE.md`, `docs/backlog/README.md`, then the write-up and the
    topic files in `unity/docs/` it touches; what is
    already known that it need not find again; the commit trailers; the rule that it changes no task but
    its own; and what to report (done or blocked, the number or file behind each "Done when" line, what it
    found on the way, questions for the user, checked apart from inferred).
-3. When it reports: read its entry in `docs/backlog/LOG.md` and `git diff` against the spec, run
+3. When it reports: read its report on the task's issue and `git diff` against the write-up, run
    `node tools/work/lint.mjs --base <the commit before the task>`, and check the status it set. Turn what
    it found into tasks. Then tell the user what was proved, what was not, and what waits on them.
 
-The curating session does not build. It may change the docs, the specs, `tasks.json` and this tooling,
+The curating session does not build. It may change the docs, the issues and this tooling,
 from a working copy of its own when a builder is using the repository's folder.

@@ -210,7 +210,7 @@ shaft under it, bright-topped, fair sky round it, darker as it nears
   half was never reached ("far ones only low ragged cloud").
   A stride is at most `EmptyStrideMost` (250 m) or one step, whichever is longer (B194): far off, where a
   step is 400 m, a 1 km stride stepped over small far puffs or into them by where each march began, and the
-  kept picture held that as horizontal streaks across the far clouds (`docs/backlog/pictures/B194/`).
+  kept picture held that as horizontal streaks across the far clouds (https://github.com/anweather/boatgame/tree/56cbb66d/docs/backlog/pictures/B194/).
 - `tools/views/sky/sky-storm-views.txt`: from the home island's hilltop, a great storm
   held exactly 30, 15 and 5 km off, a light and a middling one at 20 km, the
   great one at 40 km, toward the sun, at 11 h and among more cumulus.
@@ -325,7 +325,7 @@ not a bright band (`SkyCommon.hlsl`, `DeckAlong`, `DeckGrey`, `HazeUnderDeck`; `
   front in the map into a few hundred metres: at 24 and 48 km that is under a degree, so the horizon's haze
   stood in flat sectors with hard vertical sides, greyer where a far sample fell in a patch of stratus or a
   rain sheet (at noon from the raft a paler sector 10 degrees wide, at sunset grey-pink sectors across the
-  orange; `docs/backlog/pictures/B146/`). Now the deck's grey changes over several degrees.
+  orange; https://github.com/anweather/boatgame/tree/56cbb66d/docs/backlog/pictures/B146/). Now the deck's grey changes over several degrees.
 - **The grey** (`DeckGrey`): the horizon's light (`_HorizonColor`) as a grey times `UnderDeckLight` (0.12),
   never brighter than the air it replaces (so night is untouched).
 - **The haze in front** (`HazeUnderDeck`): when the eye is under the deck (`near`), the picture is mixed
@@ -334,7 +334,7 @@ not a bright band (`SkyCommon.hlsl`, `DeckAlong`, `DeckGrey`, `HazeUnderDeck`; `
   shape. A storm seen from fair air (`near` 0) keeps its rain shaft against the lit horizon.
   Since B185 only under rain or a storm (`wet`: the region's storm or the rain sheet over the camera, full at 0.3,
   `WetDeckHazeFull`); under a dry grey sheet the haze in front is `DryDeckHaze` (0.12) of that, so by day the clouds
-  carry down toward the horizon instead of ending on an even grey band (`docs/backlog/pictures/B185/`).
+  carry down toward the horizon instead of ending on an even grey band (https://github.com/anweather/boatgame/tree/56cbb66d/docs/backlog/pictures/B185/).
   The thin strip B199 gave clouds is gone since F04 (below).
 - **The fog's colour** (the far sea, `Sky.cs`) is dimmed the same way by the gloom where the camera is
   (`SkyFigures.FogDimmed`: `UnderDeck(gloom)` in linear light, or B123's `MurkDarkest` at a great storm's
@@ -362,7 +362,7 @@ not a bright band (`SkyCommon.hlsl`, `DeckAlong`, `DeckGrey`, `HazeUnderDeck`; `
   under the line drawn only for the sea to copy (B139's `UnderSeaHorizon`, its rain to the horizon, B178's order,
   B199's clouds in it) and the directions just below level drawn as the sky over it (`OverSeaSeenAt`). A gap in the
   sea now shows the haze it stands in front of, never a dark or black shape (B178, B192). The pictures with the sea not
-  drawn: `tools/views/far/horizon-nosea-views.txt` (`layer=nosea`), `docs/backlog/pictures/F04/`.
+  drawn: `tools/views/far/horizon-nosea-views.txt` (`layer=nosea`), https://github.com/anweather/boatgame/tree/56cbb66d/docs/backlog/pictures/F04/.
 - **Far clouds reach the horizon (F24).** The clouds are marched down to the horizon the eye sees (`Clouds`: nothing
   under `UnderTheHorizon`, no cut at 60 km or at level), so from the deck and from 500 m alike the cloud layer runs on
   under eye level to the line, and no cloudless strip or pale band stands between the far cloud and the line. Past the
@@ -372,7 +372,7 @@ not a bright band (`SkyCommon.hlsl`, `DeckAlong`, `DeckGrey`, `HazeUnderDeck`; `
   it (`behind + NightGlowAt(d)`; `NightGlowAt` in `StarField.hlsl`, shared by the sky's own night), so at night far
   cloud is the glow's colour, not a black bank. The night's glow reaches the horizon (no fade toward level: under the
   line the sky is the far haze since F04, which holds the full glow too). Before: at midnight the 2 degrees over the
-  line read 2 to 7 of 255 against the sky's 28 at 10 degrees up; after, 24 to 29 (`docs/backlog/pictures/F24/`).
+  line read 2 to 7 of 255 against the sky's 28 at 10 degrees up; after, 24 to 29 (https://github.com/anweather/boatgame/tree/56cbb66d/docs/backlog/pictures/F24/).
 - **The far cloud band, drawn cheaply (F28).** Marching every pixel of the band from level to the line through cloud
   60 to 370 km off cost 9 to 15% of the frame (F24). Past `FarBandFrom` (60 km, where the far cloud has already
   melted 0.92 into the air) the march takes `FarBandStrides` (10) equal strides to where the ray leaves the cloud

@@ -15,7 +15,8 @@ players). They run **once a batch**, never once a task. The full rule is in `doc
    trailers. Never squash two tasks into one commit: a later bisect must land on one task.
 2. Its own proof while building: its spec's **Done when**, the tests of the classes it touches (`dotnet test
    core --filter`, the Editor's classes touched), lint, its pictures and its frame rate if it draws.
-3. Its own `docs/backlog/LOG.md` entry; set it `done` only after the batch passes.
+3. Its own report on its issue (`node tools/work/backlog.mjs report <id> <file>`, `docs/backlog/README.md`, "The
+   report"); set it `done` (`node tools/work/backlog.mjs set <id> done`) only after the batch passes.
 
 ## The batch, once
 
@@ -29,7 +30,7 @@ players). They run **once a batch**, never once a task. The full rule is in `doc
    build and two players; the weather, the long tests of the classes touched. **Not** the whole long set, every
    guard, the full scripted run or three rounds of frame rate: those run after the merge in the nightly's clone,
    and a failure there is bisected over the batch. A guard listed as failing on the tip is no regression; a check
-   that fails at random is named in the log and not run again. A golden view that moved is named in the log with
+   that fails at random is named in the report and not run again. A golden view that moved is named in the report with
    its compare picture; only the user approves a new golden picture.
 3. **All pass:** push the lot (fetch and rebase first; after a rebase over another machine's merge, compile
    and the quick run again only if game code came in), set each task `done`.

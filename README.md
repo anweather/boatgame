@@ -22,7 +22,7 @@ not built.
 |---|---|
 | `docs/IDEAS.md` | The game: the water, boats, risk, charting, multiplayer |
 | `docs/ROADMAP.md` | Where it is going, in milestones, and the questions still open |
-| `docs/BACKLOG.md` | Every task and its state; the specs are in `docs/backlog/` |
+| GitHub's issues | Every task, its state and its write-up (`node tools/work/backlog.mjs next`); `docs/backlog/README.md` how a task is worked |
 | `docs/HANDOFF.md` | Where the work stands now |
 | `docs/PROTOTYPES.md` | What to prototype, in what order, and what each one answers |
 | `docs/paper/` | Rules for the three paper prototypes, ready to play |
