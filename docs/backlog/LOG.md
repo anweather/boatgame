@@ -12002,3 +12002,10 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
 - New, ahead of I14: the gorge island and the pine fells are not drawn at all from 5 km with the switch on (I15).
 - The frame timings of this run were taken beside the second clone's test host at four cores for hours; none is a kept line.
 
+## B307 in the core, the curator's ruling (2026-11-24)
+- Read, not merged: `origin/task/B307-the-wind-on-the-hull-always` 8b5f99c1 on top of the stack. Met: the ship's three speeds (9.4, 9.2, 7.8 knots against the plan's 9.4, 8.8, 7.6), her turn 127 m, one rower 0.52 knots into a fresh wind (thin), beam-on in a great storm lost at 9.6 minutes and living 12 turned, anchored or bailed.
+- Not accepted as it stands, and B309 does not merge it until the user has said: with the hull's side wind (120 square metres) counted under sail she hardly works to windward (0.2 knots made good at 40 to 50 degrees off the wind, 1.0 to 1.6 before; her best 0.68 at 60), she needs nearly full rudder to hold 40 degrees off, and under one sail in a storm she now goes over. That is a change to how the ship sails every day, paid for a rule about hull wind.
+- One kept answer of B287 fails and is not loosened: on her sea anchor in a great storm 4.65 cubic metres in three minutes (under 1 asked) and 0.95 m/s of drift (1 to 3 asked).
+- Bailing the ship at 0.12 cubic metres a stroke is a pump, not a bucket: the user's to say.
+- B307 is set blocked on those four, the user's.
+
