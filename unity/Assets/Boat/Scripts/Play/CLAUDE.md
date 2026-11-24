@@ -304,6 +304,8 @@ The save itself is `SaveGame`, in the core (`../Save/CLAUDE.md`); `PauseMenu` ma
     (`shipSets`, `shipSheets`, middle, fore, aft), its tie (`shipTiedTo`, `shipTieLength`), whether you are aboard it
     (`aboardShip`) and each of the crew (`CrewPlace.onShip`); an older save loads with the ship stowed
     (`OwnRafts.SaveShip`, `LoadShip`; `node tools/landing.mjs ship`).
+  - 18: the chance moment waiting and the budget's quiet (B289, `chance`: `ChanceShared`); an older save loads
+    with none waiting. Its core half only: nothing in play begins one yet.
 - **A loaded raft is laid on the sea as it is now** (B227, `PauseMenu.OnTheSeaNow`): a load puts the world's
   clock back but not the shared clock the waves run on, so the raft's saved height and tilt meet another
   wave. Over open water (the ground more than `OpenWaterUnder`, 1 m, below the sea) the raft is set afloat

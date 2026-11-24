@@ -8,6 +8,8 @@
     <Compile Include="$(Game)Sea/SeaWaves.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/World.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/Seeded.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sea/ChanceMoment.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sea/ChanceBook.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/WeatherCells.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/Storms.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/WeatherAhead.cs" Link="Game/%(Filename)%(Extension)" />

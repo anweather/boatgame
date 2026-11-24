@@ -12009,3 +12009,39 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
 - Bailing the ship at 0.12 cubic metres a stroke is a pump, not a bucket: the user's to say.
 - B307 is set blocked on those four, the user's.
 
+
+## B289 Chance moments, the core half (2026-11-24, the PC's second clone, no Unity; doing: the Unity half waits)
+- Did: one book of chance moments (`ChanceBook`, `ChanceMoment`, `ChanceRule`; `Scripts/Sea/`, in the core): a
+  moment is its kind, its place and when its sign began; at most one waits, and none begins within 10 minutes of the
+  last one's start; it is undecided for 5 s at the least, then on each whole 5 s of the world's time it is drawn from
+  the seed, the kind, the place and the tick (`Seeded.Chance`, new) against its kind's odds for its sign now; the sign
+  gone, it passes. Each kind's odds in its rule (lightning 1 in 6 a minute of glow at sign 1, up to 1 in 3; a frayed
+  line none under half its strength, 1 in 4 a minute at three quarters, 1 in 3 at full; a big sea 1 in 15 a minute
+  in a great storm, none under 0.8 of one; a bite 1 in 3 a twitch, one draw after 6 s, up to 1 in 2). Only the
+  start travels (`Took`, a struct sent byte for byte); the save keeps the moment and the budget's quiet
+  (`SaveGame.chance`, version 18), and a load draws none of the ticks already drawn (`Load`).
+- Proved (`dotnet test core --filter ChanceTests`, `SaveGameTests`):
+  - Same seed, place and clock, same outcome: 300 frayed lines, each settled by a host stepping 60 times a second, a
+    second machine that took the start 0.3 s late stepping 23 times a second, and a third saved through the save's
+    text at 3 to 48 s into the moment and loaded: the same end at the same tick, the same second draw, all 300
+    (`TheSameOnTwoMachinesAndAfterASaveAndLoad`). Every save version 1 to 18 loads as before (`SaveGameTests`).
+  - At most one waiting; an hour of all four signs on together: 6 moments, begun at minutes 0, 10, 20, 30, 40, 50,
+    none within 10 minutes of the last, every second offer refused while one waited (`AtMostOneWaitingAndAboutSixAnHour`).
+    That is the core's own hour of signs, not the scripted run's: nothing in play begins a moment yet.
+  - Each kind's odds rise with its sign, and 4,000 draws at each sign give them (lightning 0.039, 0.083, 0.164,
+    0.325 a minute at 0.25, 0.5, 1, 2; the frayed line 0.162, 0.209, 0.260, 0.321 at half to full load; the big sea
+    0.052 to 0.079; the bite 0.081 to 0.511 a twitch) (`EachKindsOddsRiseWithItsSign`).
+  - Never settled before 5 s seen, in 500 at the strongest glow; an eased line passes and the budget still holds
+    (`SeenFiveSecondsBeforeItSettlesAndGoneWithItsSign`).
+  - `dotnet test core`: 655 of 655 passed (12 min 22 s, beside the first clone's tests).
+- Waits for the Unity half: over an hour of the scripted run, about six (no kind begins one in play until B290 to
+  B293); the start sent between players (a `NetWorld` variable of `ChanceShared`) and the save made and loaded in the
+  game (`PauseMenu`: `chance = book.Shared`, `book.Load(save.chance, save.world)`); the Editor's `SaveTests` (the
+  core's text against `JsonUtility`'s for the new field).
+- Layers: lint; the core tests. No Unity: not compiled in the Editor.
+- Found on the way: the draw on each machine compares the same number to that machine's own odds now, so two
+  machines that see a sign differently (a line's load from each one's physics) can settle differently on a tick that
+  falls between them; the host's sign, sent beside the start or each tick, would close it (the Unity half's choice).
+  The new files are the world module's (`tools/modules.txt`: `Scripts/Sea/Chance*`), with the clock and the seed,
+  as every module's chance moments use them.
+- For the user: none.

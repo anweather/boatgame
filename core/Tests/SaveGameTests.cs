@@ -71,6 +71,8 @@ public class SaveGameTests
 
     const double World = 1234.5, GustAt = 1300.25, LoomSince = 1100.75, PulledAt = 900.5, CanoeLogsAt = 1200.25;
     const string When = "2026-11-20T09:15:00";
+    const long ChancePlace = 3L;
+    const double ChanceBegan = 1220.5;
     const long Island = 528280977412L;
     static readonly Vector3 RaftAt = new(101.5f, 0.25f, -42.75f), Feet = new(0.3f, 0.02f, -0.4f), Standing = new(5f, 1f, 6f);
     static readonly Vector3 AnchorStone = new(9f, -3f, 10f), CrewStanding = new(11f, 1f, 12f), NewMastAt = new(20f, 1f, 30f);
@@ -159,6 +161,8 @@ public class SaveGameTests
         if (version >= 17)
             n.Add("shipLaid", true).Add("shipAt", V3(ShipAt)).Add("shipTurn", Q(PartTurn[1])).Add("shipSets", new object[] { 1f, 0.5f, 0f })
                 .Add("shipSheets", new object[] { 45f, 60f, 38f }).Add("shipTiedTo", 4).Add("shipTieLength", 6.5f).Add("aboardShip", true);
+        if (version >= 18)
+            n.Add("chance", new Node().Add("waiting", new Node().Add("kind", (int)ChanceKind.ChafedLine).Add("place", ChancePlace).Add("began", ChanceBegan)).Add("quietUntil", ChanceBegan + ChanceBook.Gap));
         return Text(n);
     }
 
@@ -237,6 +241,7 @@ public class SaveGameTests
             e.shipTiedTo = 4;
             e.shipTieLength = 6.5f;
         }
+        if (version >= 18) e.chance = new ChanceShared { waiting = new ChanceMoment { kind = (int)ChanceKind.ChafedLine, place = ChancePlace, began = ChanceBegan }, quietUntil = ChanceBegan + ChanceBook.Gap };
         e.loomSince = version >= 7 ? LoomSince : World;
         return Loaded(e);
     }
