@@ -1,8 +1,0 @@
-across (90 degrees off a wind level 2.0, 8 m/s), the wheel held at -3.8 degrees for the last 5 minutes: 8.0 knots, heeled 6.6 deg, leeway 3 deg, at most 0 % water, the mast's strain 8 %
-across (90 degrees off a fresh wind), the wheel held, 900 s after 600 s under way, 3 starts: 9.1 knots (8.9 to 9.2); the plan's 9.4: -3%
-broad (135 degrees off a wind level 2.0, 8 m/s), the wheel held at -0.9 degrees for the last 5 minutes: 9.0 knots, heeled 5.1 deg, leeway 1 deg, at most 0 % water, the mast's strain 4 %
-broad (135 degrees off a fresh wind), the wheel held, 900 s after 600 s under way, 3 starts: 9.0 knots (8.9 to 9.2); the plan's 8.8: +3%
-running (180 degrees off a wind level 2.0, 8 m/s), the wheel held at 0.0 degrees for the last 5 minutes: 7.3 knots, heeled 3.4 deg, leeway 0 deg, at most 0 % water, the mast's strain 2 %
-running (180 degrees off a fresh wind), the wheel held, 900 s after 600 s under way, 3 starts: 7.7 knots (7.4 to 8.2); the plan's 7.6: +1%
-
-[exited with code 0]
