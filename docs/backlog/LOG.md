@@ -11677,3 +11677,43 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
   `pace.mjs`, `canoe.mjs`, `haul.mjs`, `torch.mjs`, `washup.mjs` and `mould-shelf.mjs` copy the save folder aside,
   delete it and copy it back (`machine.mjs` `setAside`, `putBack`): not run in this batch.
 - For the user: none.
+
+## B303 The frame rate from the ship's wheel within a tenth of the raft's (2026-11-23, the PC's first clone)
+- Seen wrong first, the tip's build (I07 on it, off), `bench.mjs 2560 1440 -bench-views aboard-fair,ship-wheel --rounds
+  3`, each pair in one run (`unity/Builds/B303/before-*.csv`): the wheel 151.9 against 83.6 (a round spoilt by load),
+  154.6 against 197.9 (0.78), 168.7 against 192.4 (0.88). Her costs a frame: `Hull.FixedUpdate` 1.33 ms against 0.72,
+  `Boat.FixedUpdate` 0.50, `Boat.LateUpdate` 0.34 against 0.10.
+- Where it went (measured a step at a time, each a build and a bench): her hull in the water called the engine three
+  times a face under water (a point's speed, a push at a point, her side's direction); her step asked the sea 24 times
+  a step on the main thread for her oar ports' sills (`Diag` cost lines, not kept: `seaHeightAt` 0.36 of
+  `Boat.FixedUpdate`'s 0.37 ms); and her three furled sails' cloth was shaped every frame behind the furled bundles.
+- Did: a design with `summedInWater` (the ship's, set in `ShipPlan.Lined`; the scene rebuilt, only that field added)
+  pushes a `SummedBody` (read once a step, a point's speed worked out in C#, the pushes added into one force and one
+  twist handed over at the end) from her hull and her step; her ports' sea comes in one batch (`BoatStep.seaHeightsAt`,
+  the sea's `SampleMany`, Burst on the workers; the core gives none and asks one at a time as before); a hull face
+  wholly out of the water no longer works out its speed for slamming (`HullWater.Slamming`: what it kept is only ever
+  multiplied by a wetness of 0, so every boat's sums are the same to the bit); a furled sail's cloth on a boat that
+  draws its furled bundles (`ShipLook` sets `Boat.furledDrawn`) is shaped once and left until it is set again.
+- Proved, the same command after (`after3-*.csv`): the wheel 195.9 against 213.5 (0.918), 190.8 against 210.0 (0.909),
+  191.5 against 208.1 (0.920): within a tenth in all three rounds. Her costs: `Hull.FixedUpdate` 0.79 against the
+  raft view's 0.50, `Boat.FixedUpdate` and `Boat.LateUpdate` under 0.12. The steps: her hull summed alone (`hull-*`)
+  0.84, 0.84, 0.83; with her step summed (`boat-*`) no better (her step's cost was the ports); with the ports batched
+  (`after-*`) 0.89, 0.89, 0.90; with the dry faces skipped (`after2-*`) 0.90, 0.89, 0.91; with the furled cloth
+  (`after3-*`) as above. The raft view gained too (its hulls' dry faces): 0.48 to 0.50 ms against 0.72.
+- **A kept line for the wheel, for the curator:** `ship-wheel 191` (the median of `after3`'s three rounds, 191.5;
+  `aboard-fair` read 208 to 214 in the same runs against its kept 230, the machine shared with a long core run).
+  Not written into `tools/bench-lines.txt` (the curator's).
+- Her tables: the core is unchanged in what it does (its ship runs on `CoreBody` with no batch, and the slamming change
+  is exact), so B283's speeds, B281's lean and B277's weather table are the same to the bit; `dotnet test core` in the
+  batch (below). In play her sums move only in their last bits (the order a force is added up in, Burst's sea at the
+  ports); the quick scripted run's hash, for the raft, is the batch's check that the shared change is exact.
+- "2.2 knots across the wind under two sails" (the two-player ship test of the ship's merge): that test raises the
+  middle and fore sails from a standstill at the mooring in the starting wind (about level 1.6) and measures the second
+  half of about 120 s. The plan for two sails 100 degrees off the wind (`QuickRun.ShipSailsInto`, the core, started at
+  3 m/s, the fastest 10 s): wind 1.0, 5.3 knots; 1.5, 6.1; 2.0, 8.3 after 120 s and 9.4 after 600 s (three sails 5.5,
+  7.2 to 7.5, 9.9 to 10.1). A 143 t ship takes over 5 minutes to gather her way (B283), so 2.2 knots a minute after
+  her sails are set from a standstill is not a fault on that evidence; a fault would be under about 5 knots after ten
+  minutes under two sails at level 1.5. Not measured in Unity from a standstill.
+- Layers: near (the ship's hull, step and cloth; the scene rebuilt for the design's field), shared (`HullWater`,
+  `BoatStep`: every boat). The checks: the batch's.
+- Not proved: how she feels in play after it (B262's wheel trials sail her).

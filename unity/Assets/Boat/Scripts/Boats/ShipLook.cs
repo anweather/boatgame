@@ -19,6 +19,7 @@ public class ShipLook : MonoBehaviour
     void Start()
     {
         boat = GetComponent<Boat>();
+        boat.furledDrawn = FurledBelow;
         Draw();
         MakeHullHalves();
     }
