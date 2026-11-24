@@ -326,6 +326,14 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   crest on the side the sea comes from takes 0.3 m3/s a metre times the breaking times how square it faces the sea
   (`Bilge.Broke`); an open oar port likewise (`BoatStep.Ports`). `sailing.mjs seas` prints each sea's breaking share;
   `BreakingCrestsTests`.
+- **The wind on the hull and the sea anchor (B287):** `BoatDesign.windage` (m2, a drag coefficient of 1: the raft 1.5,
+  the canoe 0.8, the longship 10, the ship 120, `ShipPlan.Windage`) is the wind on her hull and rigging, pushed at her
+  gunwale's middle each step (`BoatStep.WindageForce`); before it a boat with her sails down was not driven downwind at
+  all. `SeaAnchor` (plain): a cone bent on the anchor's line in the stone's place (`BoatStep.ConeOnLine`), paid out and
+  hauled in by the same hand (`ICrew.Anchoring`); streamed it hangs 2 m down where its line puts it and pulls the bow
+  toward it, 0.5 rho 1.3 A u^2 as she drags it (`BoatDesign.seaAnchorArea`: the canoe 0.5 m2, the longship 1.5, the ship
+  7). Not yet in play: the hand that bends it on, its drawing, the line taut ahead. `sailing.mjs cone`
+  (`QuickRun.Streams`); `SeaAnchorTests`.
 - **A raft of one's own (B182):** `OwnRafts` (the scene's "Own rafts", made by the builder) holds three spare
   rafts ("Own raft 1" to "3", `Boat.ownRaft`, stowed at the start). The debug panel's "a raft of my own"
   (`OwnRafts.Ask`) gives the player who presses it the one that is theirs (`OwnRaftBook`, by their sign-in id
