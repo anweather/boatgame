@@ -12389,3 +12389,9 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
   hut, gust, castle, bell, dock, switches, errors. The golden views 24 of 24 within their limits against batch H's take (none
   approved by the user to compare with). Two players agree (boats 0.47 m, players 0.44 m). The tree clean after.
 - Not run: `tools/release.sh`, a tag, a push to `main`: the curator's with the user.
+
+## Alpha 0.0.11 and batch I, the curator's ruling (2026-11-24)
+- Published at the user's word: `v0.0.11-alpha` on 9c67f93a (the build of b49157c7; docs only between), and `main` moved to the same commit. On the release build: guards 15 pass, 6 fail, the same 6 as the nightly on the tip (four horizon rules, the sea seen down the ship's hatch 332 pixels in a calm, arriving 50.6 ms against 50); golden views 24 of 24; two players agree.
+- Accepted: I17 (far generated islands pale toward the sky's colour past 3 km), B262 (the wheel: 5.0 s hard over to hard over, holds where left, her circle 116 m as before).
+- F11 stays on `task/F11-the-sky-from-the-sky` ec9db05d: night is mended and the sunset sea rose from 38% to 44% of its glow, but three views fail that passed. Whether dawn in wind looks right, the sunset's brightness and calm water reading the screen up close are the user's, on the pictures.
+- Next on the PC, with no other builder in that clone: T76, T72, T77 (the repository's order).
