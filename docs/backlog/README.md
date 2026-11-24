@@ -220,6 +220,16 @@ until that one is `Done`; if that one is `Blocked`, skip both. Skip `Decide`, `B
 questions for them. A spec "written to the recommended answer" is for after
 the user has said yes.
 
+**What lands first (2026-11-24, the user: "create the dependency model between tasks and set up the references for
+what needs to land first").** A task's `needs` in `tasks.json` are the one dependency model. `node tools/backlog.mjs
+order` works out from them the waves (a task lands in the wave after the last open task it needs; a wave's tasks can
+be worked side by side), what each open task holds back, and the longest chains of work by size; `render` writes the
+same to `docs/backlog/landing.md`. Each task's issue names its needs in its body (`Needs: #n`), and `node
+tools/issues.mjs sync` (or `dependencies` alone) mirrors the open needs as GitHub's own "blocked by" links, so each
+issue shows what it waits on and what waits on it. Issue #263 holds the order with every task linked. When a task
+turns out to need another, add it to `needs` (`backlog.mjs check` refuses a cycle) and render; when one lands, mark it
+done and the order moves on.
+
 ## One task
 
 1. `node tools/backlog.mjs set <id> doing` (it rewrites `docs/BACKLOG.md`; never edit that file by hand).
