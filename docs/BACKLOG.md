@@ -471,7 +471,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B18 | A player figure of our own in place of the dressed robot | M | decide | builder |  | Q6 in docs/ROADMAP.md |  |
 | B32 | Villagers: adults and children, pets, life in the village | L | later | builder | B18, B10 |  |  |
 | B289 | Chance moments: one shared draw that every player sees the same, shown while it's undecided (D23) | S | doing | builder |  |  | `docs/backlog/B289-chance-moments.md` |
-| B290 | Lightning on the mast: St Elmo's fire crawls up the mastheads first, and a strike can split a mast (D23) | M | ready | builder | B289 |  | `docs/backlog/B290-lightning-on-the-mast.md` |
+| B290 | Lightning on the mast: St Elmo's fire crawls up the mastheads first, and a strike can split a mast (D23) | M | doing | builder | B289 |  | `docs/backlog/B290-lightning-on-the-mast.md` |
 | B291 | A chafed line can part: a hard-loaded line frays where it rubs, then may snap and the sail flogs (D23) | S | doing | builder | B289 |  | `docs/backlog/B291-a-chafed-line-parts.md` |
 | B292 | A freak wave in a great storm: a deep trough opens ahead and a wall of water breaks over the boat (D23) | S | ready | builder | B289, B286 |  | `docs/backlog/B292-a-freak-wave.md` |
 | B293 | A bite on a fishing line: a trailed line twitches and its float bobs, then a fish or the bait taken (D23) | S | doing | builder | B289 |  | `docs/backlog/B293-a-bite-on-the-line.md` |
