@@ -26,7 +26,7 @@ export function namedPaths(text) {
 export function missing({ files, read, exists, done = new Set() }) {
   const out = [];
   for (const f of files) {
-    if (history.test(f) || !readable.test(f) || f.includes('/fixtures/')) continue;
+    if (history.test(f) || !readable.test(f) || f.includes('/fixtures/') || f === 'tools/work/tool-paths.test.mjs') continue;
     const spec = f.match(/^docs\/backlog\/([A-Z]+[0-9]+)-[^/]*\.md$/);
     if (spec && done.has(spec[1])) continue;
     for (const { path: p, line } of namedPaths(read(f))) {
