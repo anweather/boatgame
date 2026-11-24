@@ -1,4 +1,4 @@
-# B286. The frame rate from the ship's wheel is within a tenth of the raft's
+# B303. The frame rate from the ship's wheel is within a tenth of the raft's
 
 **Size:** S · **Milestone:** M1 · **Needs:** B261 · **Found by B261**
 

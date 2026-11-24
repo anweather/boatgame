@@ -1,4 +1,4 @@
-# B284. No sea inside the ship unless she is sinking
+# B301. No sea inside the ship unless she is sinking
 
 **Size:** S · **Milestone:** M1 · **Needs:** B261 · **The user, 2026-11-23, on the ship's first pictures**
 
@@ -17,7 +17,7 @@ The user: "there's a bunch of water in the base of the boat. I'm not sure it's c
 
 - The guard: 0 sea pixels inside her in a calm, a 1 m swell and the fresh sea, level and heeled 15 degrees; it fails on the tip before the change (the number).
 - With 5 cubic metres taken in on purpose: her own water seen in the lower deck, level, and none with 0.
-- Pictures before and after from the lower deck, the cabin and down the hatch: `docs/backlog/pictures/B284/`, for the user.
+- Pictures before and after from the lower deck, the cabin and down the hatch: `docs/backlog/pictures/B301/`, for the user.
 - The raft's and canoes' insides as before (their golden views).
 - The check layers the change touches.
 

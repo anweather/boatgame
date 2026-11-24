@@ -131,9 +131,9 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B282 | The ship lies afloat at her berth: she draws 2.9 m and rests aground by the dock (found by her first run in Unity) | S | done | builder (pc) | B260 |  | `docs/backlog/B282-the-ships-berth-is-deep-enough.md` |
 | B261 | The ship drawn from the kit and walked on every level (the user) | M | doing | builder (pc) | B260, B269, B268 |  | `docs/backlog/B261-the-ship-drawn-and-walked.md` |
 | B270 | The ship is balanced by a small held wheel on every wind and turns in five of her lengths, in the core (found by B269) | M | done | builder (pc2) | B269 |  | `docs/backlog/B270-the-ship-balanced-by-a-held-wheel.md` |
-| B284 | No sea inside the ship unless she is sinking: the sea is not drawn through her hull, and water she has taken in is her own (the user) | S | ready | builder (pc) | B261 |  | `docs/backlog/B284-no-sea-inside-the-ship.md` |
-| B285 | The ship's wood is darker, keeps its red, and looks like planks, not a brown slab (the user) | S | ready | builder (pc) | B261 |  | `docs/backlog/B285-the-ships-wood-looks-like-wood.md` |
-| B286 | The frame rate from the ship's wheel is within a tenth of the raft's: her hull in the water costs 21% of the frame (found by B261) | S | ready | builder (pc) | B261 |  | `docs/backlog/B286-the-ships-frame-rate.md` |
+| B301 | No sea inside the ship unless she is sinking: the sea is not drawn through her hull, and water she has taken in is her own (the user) | S | ready | builder (pc) | B261 |  | `docs/backlog/B301-no-sea-inside-the-ship.md` |
+| B302 | The ship's wood is darker, keeps its red, and looks like planks, not a brown slab (the user) | S | ready | builder (pc) | B261 |  | `docs/backlog/B302-the-ships-wood-looks-like-wood.md` |
+| B303 | The frame rate from the ship's wheel is within a tenth of the raft's: her hull in the water costs 21% of the frame (found by B261) | S | ready | builder (pc) | B261 |  | `docs/backlog/B303-the-ships-frame-rate.md` |
 | B262 | The wheel on the wheel deck steers the ship and holds where it is left (the user) | S | ready | builder (pc) | B261 |  | `docs/backlog/B262-the-wheel.md` |
 | B273 | The ship under oars in the core: one player's speed, turning and stopping by oars, making way upwind where her sails fail: B263's half that needs no Unity (the user) | M | done | builder (pc2) | B270 |  | `docs/backlog/B273-the-ships-oars-in-the-core.md` |
 | B274 | Buoyancy acts where the water pushes on each face, not at its middle: no false turn at rest (found by B269) | S | blocked | builder (pc2) | B270 |  | `docs/backlog/B274-buoyancy-where-the-water-pushes.md` |
@@ -396,6 +396,11 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B33 | The raft stops dead in a light wind when old waves are still running from another direction | M | later | builder |  | a spec; found by B01, docs/backlog/LOG.md |  |
 | B21 | Leaving the village under sail (the wind that brings you pins you there) (closed by the user, 2026-11-17) | M | done | builder |  |  |  |
 | B28 | Voices and the horn heard by real people | S | blocked | user |  | two people on two machines |  |
+| B284 | The water damps a boat's roll: eddies off the hull, not one fixed damping for every boat (the user's order: first) | S | ready | builder |  |  | `docs/backlog/B284-the-water-damps-the-roll.md` |
+| B285 | The keel holds a boat across the wind: keels and the rudder are foils with lift, so leeway is small at speed (the user's order: second) | S | ready | builder | B284 |  | `docs/backlog/B285-the-keel-makes-lift.md` |
+| B286 | Breaking crests come aboard: where the foam is, the sea pours in and knocks a small boat down (the user's order: third) | M | ready | builder | B285 |  | `docs/backlog/B286-breaking-crests-come-aboard.md` |
+| B287 | A sea anchor for deep water: a cone on the anchor's line holds the bow into a storm (the user's order: fourth) | M | ready | builder | B286 |  | `docs/backlog/B287-a-sea-anchor.md` |
+| B288 | Which boat lives in which sea: one table of every boat in every sea, held by a test (the user's order: last) | S | ready | builder | B287 |  | `docs/backlog/B288-which-boat-lives-in-which-sea.md` |
 
 ## M2. A reason to go and a reason to come back
 
@@ -455,6 +460,17 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B29 | Quality settings; frame rate on an RTX 4070 and one weak machine | M | later | builder | B17 | another machine |  |
 | B18 | A player figure of our own in place of the dressed robot | M | decide | builder |  | Q6 in docs/ROADMAP.md |  |
 | B32 | Villagers: adults and children, pets, life in the village | L | later | builder | B18, B10 |  |  |
+| B289 | Chance moments: one shared draw that every player sees the same, shown while it's undecided (D23) | S | ready | builder |  |  | `docs/backlog/B289-chance-moments.md` |
+| B290 | Lightning on the mast: St Elmo's fire crawls up the mastheads first, and a strike can split a mast (D23) | M | ready | builder | B289 |  | `docs/backlog/B290-lightning-on-the-mast.md` |
+| B291 | A chafed line can part: a hard-loaded line frays where it rubs, then may snap and the sail flogs (D23) | S | ready | builder | B289 |  | `docs/backlog/B291-a-chafed-line-parts.md` |
+| B292 | A freak wave in a great storm: a deep trough opens ahead and a wall of water breaks over the boat (D23) | S | ready | builder | B289, B286 |  | `docs/backlog/B292-a-freak-wave.md` |
+| B293 | A bite on a fishing line: a trailed line twitches and its float bobs, then a fish or the bait taken (D23) | S | ready | builder | B289 |  | `docs/backlog/B293-a-bite-on-the-line.md` |
+| B294 | Held weapons: a boat hook and an oar fend off and strike, by the swing of the hand (D24) | M | ready | builder |  |  | `docs/backlog/B294-held-weapons.md` |
+| B295 | Ramming: a boat struck by another's bow is holed and left sinking, never sunk outright (D24) | S | ready | builder |  |  | `docs/backlog/B295-ramming.md` |
+| B296 | Knocked down, helped up: a badly hurt sailor falls and can't use their hands until a crewmate helps them up or they rest (D24) | S | ready | builder |  |  | `docs/backlog/B296-knocked-down.md` |
+| B297 | The ship's bow harpoon gun: a big crossbow held like the wheel, firing a harpoon on a line that tows (D24) | M | ready | builder | B294 |  | `docs/backlog/B297-the-bow-harpoon-gun.md` |
+| B298 | Raiders guard their own waters: crewed boats that hold an island or strait and attack only inside it (D24; where they live is the world's) | M | later | builder | B294, B295 |  |  |
+| B299 | Players can hurt players only when the host turns it on (off by default) (D24) | S | ready | builder | B294 |  | `docs/backlog/B299-players-hurt-players-only-if-the-host-allows.md` |
 
 ## Later
 
@@ -466,6 +482,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | S02 | Story idea (the user, 2026-11-16): a great storm rolls through and destroys the village, and you must build a bigger boat to take the villagers to a new island | L | later | builder | B48, B32 | the design: the storm must come from the world's weather with its warning signs, not by chance; needs villagers and a bigger boat to build |  |
 | S01 | A written study of the 5e game's engine for effects on materials (cells that get damp, wet, burn, and spread) | M | done | mac |  |  | `docs/studies/5e-effects-engine.md` |
 | X01 | Effects on the cells of a boat (damp, wet, burning wood, spreading over a big boat), from the 5e game's engine; not on the sea, or coarser there | L | decide | builder | S01 | Andrew's answers to the study's eight questions (docs/studies/5e-effects-engine.md, the end), then a spec |  |
+| B300 | Cannons along the ship's sides: decided after playing with the harpoon gun (the user, 2026-11-23) | M | later | builder | B297 |  |  |
 
 ## Ideas with no task yet
 

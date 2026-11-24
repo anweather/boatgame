@@ -5,10 +5,15 @@ prototype phase (paper, and the U1 sailing test in `unity/`): before building
 something, check `docs/PROTOTYPES.md` for whether a paper prototype should
 answer the question first.
 
-- **No chance** (D2): no dice, no shuffled decks, no random rolls. Anything
-  unknown is fixed by the map or the world's seed and only *hidden*. Every
-  danger has a warning sign the player can learn to read.
-- **No combat** (D5): dangers are read, avoided, outwitted or escaped.
+- **Almost no chance** (D2, amended by D23): no dice, no shuffled decks, no
+  rolls out of sight. Anything unknown is fixed by the map or the world's
+  seed and only *hidden*. Every danger has a warning sign the player can
+  learn to read. The rare exception is a **chance moment** (D23): seen while
+  undecided, readable odds, never a whole loss, about one in ten minutes.
+- **Combat is physical** (D24, replacing D5's no combat): a weapon is a thing
+  a hand holds, a boat can ram, harm shows on the body and the boat, never a
+  health bar or a roll. Avoiding a danger stays the better answer most of
+  the time.
 - **Few actions** (D7): move, look, jump and two hands; what a hand holds
   decides what it does. Don't add a button for a new job.
 - **Words:** use the words in `docs/GLOSSARY.md`; add one there before
