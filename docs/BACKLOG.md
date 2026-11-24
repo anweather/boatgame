@@ -477,7 +477,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | B293 | A bite on a fishing line: a trailed line twitches and its float bobs, then a fish or the bait taken (D23) | S | ready | builder | B289 |  | `docs/backlog/B293-a-bite-on-the-line.md` |
 | B294 | Held weapons: a boat hook and an oar fend off and strike, by the swing of the hand (D24) | M | ready | builder |  |  | `docs/backlog/B294-held-weapons.md` |
 | B295 | Ramming: a boat struck by another's bow is holed and left sinking, never sunk outright (D24) | S | doing | builder |  |  | `docs/backlog/B295-ramming.md` |
-| B296 | Knocked down, helped up: a badly hurt sailor falls and can't use their hands until a crewmate helps them up or they rest (D24) | S | ready | builder |  |  | `docs/backlog/B296-knocked-down.md` |
+| B296 | Knocked down, helped up: a badly hurt sailor falls and can't use their hands until a crewmate helps them up or they rest (D24) | S | doing | builder |  |  | `docs/backlog/B296-knocked-down.md` |
 | B297 | The ship's bow harpoon gun: a big crossbow held like the wheel, firing a harpoon on a line that tows (D24) | M | ready | builder | B294 |  | `docs/backlog/B297-the-bow-harpoon-gun.md` |
 | B298 | Raiders guard their own waters: crewed boats that hold an island or strait and attack only inside it (D24; where they live is the world's) | M | later | builder | B294, B295 |  |  |
 | B299 | Players can hurt players only when the host turns it on (off by default) (D24) | S | ready | builder | B294 |  | `docs/backlog/B299-players-hurt-players-only-if-the-host-allows.md` |
