@@ -362,7 +362,7 @@ their tests. `FrameMeter.Record` turns its pictures the right way up itself wher
 | `dock` | B246, B255 | `make/net.mjs <folder> 75 local dock --three`: three copies of the build, the bell struck, a raft brought to the berth, taken, towed off, a second brought and taken; the half-seconds any raft flickered on any copy (none) |
 | `switches` | T49 | `make/net.mjs <folder> 60 local switches`: the joiner lashes the autopilot peg, strikes the gong, makes an offering at the storm shrine, touches the calm stone and lets the peg go; the host sees each and the joiner keeps the host's hour; its checks not met (none) |
 | `bell` | B255 | `measure/boats/bell.mjs`: the bell brings a raft to an empty berth and sounds flat while one lies there; its checks not met (none) |
-| `arrive` | T36 | `measure/bench.mjs`'s arrivals at the three islands at 1920x1080: the slowest frame (16.6 ms, a sixtieth of a second, T75; 50 ms before) and each view's share of frames over it |
+| `arrive` | T36 | `measure/bench.mjs`'s arrivals at the three islands at 1920x1080: the slowest frame (16.6 ms, a sixtieth of a second, T75; 50 ms before) and each view's share of frames over it, with the generated city and gorge island sailed in to (`-made-islands -bench-sail`, T75) |
 | `errors` | | exceptions of ours in the build's log, started as a player starts it and aboard, and in the Editor's console over the guards before it (none) |
 
 - **The rule (`docs/work/how-we-work.md`):** a playtest problem is done only with its guard in the set, failing

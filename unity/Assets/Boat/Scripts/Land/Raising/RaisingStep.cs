@@ -9,6 +9,11 @@ public abstract class RaisingStep
     public virtual int RaiseOrder => 0;
     public virtual int DrawRound => 0;
 
+    string raising, later, collide;
+    public string Raising => raising ??= GetType().Name + ".Raise";
+    public string LaterName => later ??= GetType().Name + ".Later";
+    public string Colliding => collide ??= GetType().Name + ".Collide";
+
     public virtual void Begin(Islands islands) { }
     public virtual void End(Islands islands) { }
     public virtual void Make(RaisedIsland island) { }

@@ -21,19 +21,25 @@ public static class Cost
     static long[] atLastLook = new long[64];
     static int sinceFrame = -1;
 
-    public static (string name, double ms) DearestSinceLastLook()
+    static readonly List<(string name, double ms)> spentSince = new();
+
+    public static string DearestSinceLastLook(int most, double atLeast, bool say)
     {
         if (atLastLook.Length < ticks.Length) System.Array.Resize(ref atLastLook, ticks.Length);
-        string dearest = "";
-        long most = 0;
+        spentSince.Clear();
         for (int i = 0; i < names.Count; i++)
         {
             long spent = ticks[i] - atLastLook[i];
             if (spent < 0) spent = ticks[i];
-            if (spent > most) { most = spent; dearest = names[i]; }
             atLastLook[i] = ticks[i];
+            double ms = spent * 1000.0 / Stopwatch.Frequency;
+            if (say && ms >= atLeast) spentSince.Add((names[i], ms));
         }
-        return (dearest, most * 1000.0 / Stopwatch.Frequency);
+        if (spentSince.Count == 0) return "";
+        spentSince.Sort((a, b) => b.ms.CompareTo(a.ms));
+        var sb = new System.Text.StringBuilder("[");
+        for (int i = 0; i < spentSince.Count && i < most; i++) sb.Append(i > 0 ? " " : "").Append(spentSince[i].name.Replace(' ', '_')).Append(':').Append(spentSince[i].ms.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture));
+        return sb.Append(']').ToString();
     }
 
     public static Scope Of(string name)

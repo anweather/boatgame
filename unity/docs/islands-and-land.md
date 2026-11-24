@@ -42,6 +42,14 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   `Islands` (`Kept<T>()`); what other modules ask of a feature (`IsRock`, `BedAt`, `RocksOf`) is a `partial class
   Islands` in that step's file. A new feature is a new file. The orders are those of the code before R05, so the
   islands are raised the same to the bit (the scripted runs' hashes).
+- **A frame for each step (T75, the slowest frame held to 16.6 ms):** in play each island's raising steps run one a frame
+  (`Islands.RaiseSteps`, one island at a time; out of Play mode and in a scripted run all at once, as before), the
+  ground's far mesh in its own step (`GroundFarStep`), and the meshes are laid without the index check
+  (`RaisedIsland.MakeMesh`: `SetIndexBufferData` with `DontValidateIndices`); the island is `Ready` and its collider
+  baked only when its last step is done. The far view raises one finished far shape a frame (`FarShapes.RaisedAFrame`),
+  and the reef grows a patch `Reef.RowsAFrame` (6) rows a frame, the same patch to the bit. Each step's cost is named
+  `<Step>.Raise`, `.Later` and `.Collide` (`Cost`), so the bench's long frames name it. Before, the generated city's
+  hand-over (its whole ground and its surf's maps in one frame, and a collection) was 48 to 54 ms.
 - `Land.shader`: the ground coloured by height and slope: sand, grass, rock,
   reef.
 - **The forest island (B147; GLOSSARY: forest island).** `IslandPlan.Forest(seed)`, one plan a seed, kept (as

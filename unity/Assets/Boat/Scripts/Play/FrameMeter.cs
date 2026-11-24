@@ -62,12 +62,12 @@ public class FrameMeter : MonoBehaviour
         if (measuring != null)
         {
             measuring.Add(ms);
-            var dearest = Cost.DearestSinceLastLook();
+            string dearest = Cost.DearestSinceLastLook(4, 1.0, ms > LongFrameMs);
             if (ms > LongFrameMs)
             {
                 overLong++;
-                hitches.Append($" {Time.realtimeSinceStartup - began:0.0}s:{ms:0.0}{(gcNow > lastGc ? "gc" : "")}{(IslandPlan.Making > 0 ? "w" : "")}");
-                if (dearest.ms >= 1.0) hitches.Append($"[{dearest.name.Replace(' ', '_')}:{dearest.ms:0.0}]");
+                hitches.Append($" {Time.realtimeSinceStartup - began:0.0}s:{ms:0.0}{(gcNow > lastGc ? "gc" : "")}{(IslandPlan.Making > 0 ? "w" : "")}{dearest}");
+                if (got) hitches.Append($"<main:{timing[0].cpuMainThreadFrameTime:0.0},render:{timing[0].cpuRenderThreadFrameTime:0.0},gpu:{timing[0].gpuFrameTime:0.0}>");
             }
             lastGc = gcNow;
             if (got) { sumMain += timing[0].cpuMainThreadFrameTime; sumRender += timing[0].cpuRenderThreadFrameTime; sumGpu += timing[0].gpuFrameTime; timed++; }
@@ -106,7 +106,7 @@ public class FrameMeter : MonoBehaviour
     {
         measuring = new List<float>(4096);
         sumMain = sumRender = sumGpu = 0.0; timed = 0;
-        began = Time.realtimeSinceStartup; hitches.Clear(); lastGc = System.GC.CollectionCount(0); overLong = 0; Cost.DearestSinceLastLook();
+        began = Time.realtimeSinceStartup; hitches.Clear(); lastGc = System.GC.CollectionCount(0); overLong = 0; Cost.DearestSinceLastLook(0, double.MaxValue, false);
     }
 
     public Times Stop()

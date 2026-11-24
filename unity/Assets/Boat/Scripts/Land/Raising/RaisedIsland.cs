@@ -31,7 +31,7 @@ public sealed class RaisedIsland
     public readonly List<IslandLods> lods = new();
     public Renderer[] parts;
     public bool shown = true;
-    public IEnumerator later;
+    public IEnumerator later, raising;
 
     readonly Dictionary<System.Type, object> state = new();
 
@@ -52,12 +52,15 @@ public sealed class RaisedIsland
     public static Mesh MakeMesh(string name, Vector3[] verts, Vector3[] normals, Color[] colors, int[] tris, Vector4[] looks = null)
     {
         var mesh = new Mesh { name = name, indexFormat = IndexFormat.UInt32, hideFlags = HideFlags.DontSave };
-        mesh.vertices = verts;
-        mesh.normals = normals;
-        mesh.colors = colors;
+        mesh.SetVertices(verts);
+        mesh.SetNormals(normals);
+        mesh.SetColors(colors);
         if (looks != null) mesh.SetUVs(1, looks);
-        mesh.triangles = tris;
-        mesh.RecalculateBounds();
+        const MeshUpdateFlags quick = MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontNotifyMeshUsers;
+        mesh.SetIndexBufferParams(tris.Length, IndexFormat.UInt32);
+        mesh.SetIndexBufferData(tris, 0, 0, tris.Length, quick | MeshUpdateFlags.DontRecalculateBounds);
+        mesh.subMeshCount = 1;
+        mesh.SetSubMesh(0, new SubMeshDescriptor(0, tris.Length, MeshTopology.Triangles), quick);
         return mesh;
     }
 

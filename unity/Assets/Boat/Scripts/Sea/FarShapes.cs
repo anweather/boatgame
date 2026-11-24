@@ -145,6 +145,7 @@ public class FarShapes : MonoBehaviour
 
     void Look(int seed, Vector2 eye, float height)
     {
+        using var cost = Cost.Of("FarShapes.Look");
         lookedFrom = eye;
         lookedHeight = height;
         changesSeen = IslandPlan.Changes;
@@ -163,17 +164,21 @@ public class FarShapes : MonoBehaviour
         foreach (long key in gone) far.Remove(key);
     }
 
+    public const int RaisedAFrame = 1;
+
     void Make(int seed)
     {
-        int busy = 0;
+        using var cost = Cost.Of("FarShapes.Make");
+        int busy = 0, raised = 0;
         foreach (var f in far.Values)
         {
             if (f.making == null) continue;
-            if (!f.making.IsCompleted && Application.isPlaying)
+            if (!f.making.IsCompleted && Application.isPlaying || Application.isPlaying && raised >= RaisedAFrame && !f.making.IsFaulted)
             {
                 busy++;
                 continue;
             }
+            raised++;
             if (f.making.IsFaulted) Debug.LogException(f.making.Exception);
             else Raise(f, f.making.Result);
             f.making = null;
@@ -181,11 +186,12 @@ public class FarShapes : MonoBehaviour
         foreach (var f in far.Values)
         {
             if (f.next == null) continue;
-            if (!f.next.IsCompleted && Application.isPlaying)
+            if (!f.next.IsCompleted && Application.isPlaying || Application.isPlaying && raised >= RaisedAFrame && !f.next.IsFaulted)
             {
                 busy++;
                 continue;
             }
+            raised++;
             if (f.next.IsFaulted) Debug.LogException(f.next.Exception);
             else
             {
@@ -229,11 +235,14 @@ public class FarShapes : MonoBehaviour
     static void Raise(Far f, ForestFar.Shape s)
     {
         f.mesh = new Mesh { name = "Island, far", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32, hideFlags = HideFlags.DontSave };
-        f.mesh.vertices = s.verts;
-        f.mesh.normals = s.normals;
-        f.mesh.colors = s.colors;
-        f.mesh.triangles = s.tris;
-        f.mesh.RecalculateBounds();
+        f.mesh.SetVertices(s.verts);
+        f.mesh.SetNormals(s.normals);
+        f.mesh.SetColors(s.colors);
+        const UnityEngine.Rendering.MeshUpdateFlags quick = UnityEngine.Rendering.MeshUpdateFlags.DontValidateIndices | UnityEngine.Rendering.MeshUpdateFlags.DontNotifyMeshUsers;
+        f.mesh.SetIndexBufferParams(s.tris.Length, UnityEngine.Rendering.IndexFormat.UInt32);
+        f.mesh.SetIndexBufferData(s.tris, 0, 0, s.tris.Length, quick | UnityEngine.Rendering.MeshUpdateFlags.DontRecalculateBounds);
+        f.mesh.subMeshCount = 1;
+        f.mesh.SetSubMesh(0, new UnityEngine.Rendering.SubMeshDescriptor(0, s.tris.Length, MeshTopology.Triangles), quick);
         f.highest = s.highest;
     }
 

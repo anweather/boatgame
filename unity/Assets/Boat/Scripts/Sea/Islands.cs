@@ -75,6 +75,7 @@ public partial class Islands : MonoBehaviour
             built.Clear();
         }
         Look(!Application.isPlaying || GameClock.Scripted);
+        GoOnRaising();
         Later();
         ShowNearOrFar();
         LodsFollowTheView();
@@ -88,7 +89,7 @@ public partial class Islands : MonoBehaviour
         foreach (int round in RaisingStep.DrawRounds)
             foreach (var b in built.Values)
             {
-                if (b.root == null) continue;
+                if (b.root == null || b.raising != null) continue;
                 foreach (var s in RaisingStep.ByRaise)
                     if (s.DrawRound == round) s.Draw(b, eye);
             }
@@ -183,7 +184,7 @@ public partial class Islands : MonoBehaviour
         {
             if (outlineNear) return false;
             foreach (var b in built.Values)
-                if (b.root == null || !b.solid || b.later != null) return false;
+                if (b.root == null || b.raising != null || !b.solid || b.later != null) return false;
             return true;
         }
     }
@@ -223,6 +224,7 @@ public partial class Islands : MonoBehaviour
                 gone.Add(pair.Key);
                 continue;
             }
+            if (b.root != null && b.raising != null) continue;
             if (b.root == null)
             {
                 if (atOnce) b.making.Wait();
@@ -279,8 +281,40 @@ public partial class Islands : MonoBehaviour
         b.root = new GameObject($"Island ({plan.kind})") { hideFlags = HideFlags.DontSave | HideFlags.NotEditable };
         b.root.transform.SetParent(transform, false);
         b.root.transform.position = new Vector3(plan.centre.x, 0f, plan.centre.y);
-        foreach (var s in RaisingStep.ByRaise) s.Raise(b);
+        var steps = RaiseSteps(b);
+        b.raising = steps;
+        if (!atOnce) return;
+        while (steps.MoveNext()) { }
+        RaisingDone(b, true);
+    }
 
+    static IEnumerator RaiseSteps(RaisedIsland b)
+    {
+        bool first = true;
+        foreach (var s in RaisingStep.ByRaise)
+        {
+            if (!first) yield return null;
+            first = false;
+            using var cost = Cost.Of(s.Raising);
+            s.Raise(b);
+        }
+        b.raising = null;
+    }
+
+    void GoOnRaising()
+    {
+        foreach (var b in built.Values)
+        {
+            if (b.root == null || b.raising == null) continue;
+            b.raising.MoveNext();
+            if (b.raising == null) RaisingDone(b, false);
+            return;
+        }
+    }
+
+    void RaisingDone(RaisedIsland b, bool atOnce)
+    {
+        b.raising = null;
         b.parts = b.root.GetComponentsInChildren<Renderer>();
         b.later = Later(b);
         if (atOnce)
@@ -304,14 +338,27 @@ public partial class Islands : MonoBehaviour
 
     static void Collide(RaisedIsland b)
     {
-        foreach (var s in RaisingStep.ByRaise) s.Collide(b);
+        foreach (var s in RaisingStep.ByRaise)
+        {
+            using var cost = Cost.Of(s.Colliding);
+            s.Collide(b);
+        }
         b.solid = true;
     }
 
     IEnumerator Later(RaisedIsland b)
     {
         foreach (var s in RaisingStep.ByRaise)
-            foreach (var _ in s.Later(b)) yield return null;
+        {
+            var steps = s.Later(b).GetEnumerator();
+            while (true)
+            {
+                bool more;
+                using (Cost.Of(s.LaterName)) more = steps.MoveNext();
+                if (!more) break;
+                yield return null;
+            }
+        }
 
         b.parts = b.root.GetComponentsInChildren<Renderer>();
         foreach (var part in b.parts)
@@ -327,6 +374,7 @@ public partial class Islands : MonoBehaviour
     static void Drop(RaisedIsland b)
     {
         RaisedIsland.Destroy(b.root);
+        b.raising = null;
         if (b.owner != null)
             foreach (var s in RaisingStep.ByRaise) s.Drop(b);
         b.root = null;

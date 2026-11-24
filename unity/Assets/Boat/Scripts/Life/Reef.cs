@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -38,6 +39,11 @@ public class Reef : MonoBehaviour
     Material material;
     float nextLook;
 
+    public const int RowsAFrame = 6;
+    IEnumerator growing;
+    (int island, int x, int z) growingKey;
+    Patch growingPatch;
+
     static readonly Color[] Corals =
     {
         new(0.95f, 0.47f, 0.22f), new(0.92f, 0.42f, 0.55f), new(0.58f, 0.38f, 0.78f), new(0.92f, 0.76f, 0.28f), new(0.62f, 0.82f, 0.9f), new(0.85f, 0.3f, 0.25f),
@@ -54,6 +60,9 @@ public class Reef : MonoBehaviour
     {
         foreach (var p in patches.Values) Drop(p);
         patches.Clear();
+        Drop(growingPatch);
+        growing = null;
+        growingPatch = null;
         if (material != null) Destroy(material);
     }
 
@@ -84,6 +93,12 @@ public class Reef : MonoBehaviour
                 Drop(patches[key]);
                 patches.Remove(key);
             }
+            if (growing != null && !islands.Exists(p => p.seed == growingKey.island))
+            {
+                Drop(growingPatch);
+                growing = null;
+                growingPatch = null;
+            }
         }
 
         // The patches near the view: drawn; one not yet made is made (one a frame, the nearest first),
@@ -106,27 +121,42 @@ public class Reef : MonoBehaviour
                     {
                         if (p.growth != null) Graphics.DrawMesh(p.growth, Matrix4x4.identity, material, 0, null, 0, null, false, false);
                     }
-                    else if (ground && away < nearest)
+                    else if (ground && away < nearest && (growing == null || growingKey != (plan.seed, x, z)))
                     {
                         nearest = away;
                         make = (plan, x, z);
                     }
                 }
         }
-        if (make.plan != null) patches[(make.plan.seed, make.x, make.z)] = Grow(make.plan, make.x, make.z);
+        if (growing == null && make.plan != null)
+        {
+            growingKey = (make.plan.seed, make.x, make.z);
+            growingPatch = new Patch();
+            growing = Grow(make.plan, make.x, make.z, growingPatch);
+        }
+        if (growing == null) return;
+        for (int row = 0; row < RowsAFrame; row++)
+        {
+            if (growing.MoveNext()) continue;
+            patches[growingKey] = growingPatch;
+            growing = null;
+            growingPatch = null;
+            break;
+        }
     }
 
     // One patch of an island's sea bed: the roof over any tunnel that crosses it, then what grows at each
     // step of a grid over it, by what the bed is there.
-    Patch Grow(IslandPlan plan, int x, int z)
+    IEnumerator Grow(IslandPlan plan, int x, int z, Patch made)
     {
-        var made = new Patch();
         var corner = plan.centre + new Vector2(x * patch, z * patch);
         Roof(plan, corner, made, $"{plan.seed} {x} {z}");
 
         var shape = new ReefShape(plan.seed * 7919 + x * 613 + z * 104729);
         const float step = 0.8f;
         for (float dz = 0f; dz < patch; dz += step)
+        {
+            yield return null;
             for (float dx = 0f; dx < patch; dx += step)
             {
                 // (Every step draws its numbers whether or not anything grows there, so a thing's look
@@ -174,8 +204,8 @@ public class Reef : MonoBehaviour
                 }
                 else shape.Grass(at, Mathf.Min(0.45f + 0.6f * big, room), new Color(0.2f, 0.55f, 0.28f)); // sea grass on the sand, in beds
             }
+        }
         if (shape.verts.Count > 0) made.growth = shape.Build($"Reef {plan.seed} {x} {z}");
-        return made;
     }
 
     static void One(ReefShape shape, Vector3 at, float kind, float size, Color colour, float room)

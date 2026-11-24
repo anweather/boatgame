@@ -69,17 +69,23 @@ public sealed class GroundStep : RaisingStep
         var g = island.Of<Made>();
         var material = island.owner.material;
         g.mesh = RaisedIsland.MakeMesh("Island", island.verts, island.normals, island.colors, g.tris, island.looks);
-        g.far = RaisedIsland.MakeMesh("Island, far", g.farVerts, g.farNormals, g.farColors, g.farTris, g.farLooks);
         var ground = RaisedIsland.Part(island.root.transform, "Ground", g.mesh, material);
         island.ground = ground;
-        var farGround = RaisedIsland.Part(island.root.transform, "Ground, far", g.far, material);
         island.near.Add(ground);
-        island.far.Add(farGround);
-        g.farPart = farGround;
         island.verts = island.normals = null;
         island.colors = null;
         island.looks = null;
-        g.tris = g.farTris = null;
+        g.tris = null;
+    }
+
+    public static void RaiseFar(RaisedIsland island)
+    {
+        var g = island.Of<Made>();
+        g.far = RaisedIsland.MakeMesh("Island, far", g.farVerts, g.farNormals, g.farColors, g.farTris, g.farLooks);
+        var farGround = RaisedIsland.Part(island.root.transform, "Ground, far", g.far, island.owner.material);
+        island.far.Add(farGround);
+        g.farPart = farGround;
+        g.farTris = null;
         g.farVerts = g.farNormals = null;
         g.farColors = null;
         g.farLooks = null;
