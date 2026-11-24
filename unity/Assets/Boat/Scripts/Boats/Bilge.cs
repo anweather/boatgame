@@ -34,6 +34,8 @@ public class Bilge
     /// <summary>One scoop of a bucket (m^3), and a scoop every so many seconds.</summary>
     public float scoop = Bucket, scoopPeriod = 1.3f;
     public const float Bucket = 0.008f;
+    public int pumpers;
+    public float pumpStroke;
 
     public bool Swamped => Hold > 0f && Water >= Hold * 0.95f;
     public float Fill => Hold > 0f ? Water / Hold : 0f;
@@ -61,17 +63,31 @@ public class Bilge
     Vector2 shift, shiftSpeed; // the water's middle off the centreline (x across, y along) and how fast it moves
     Vector3 lastVelocity;
     bool started;
-    float scoopClock;
+    float scoopClock, pumpClock;
     // A boat just put in the water (or put back) bobs down before it floats: that isn't water shipped.
     float launching = 3f;
 
     /// <summary>The water's weight (kg): Boat adds it to the body, at Centre.</summary>
     public float Mass => Water * WaterDensity;
 
+    float Lift(int hands, float stroke, float clock, float dt)
+    {
+        if (hands <= 0) return 0f;
+        clock += dt * hands;
+        while (clock >= scoopPeriod)
+        {
+            clock -= scoopPeriod;
+            float out_ = Mathf.Min(stroke, Water);
+            Water -= out_;
+            Outflow += out_ / dt;
+        }
+        return clock;
+    }
+
     public Bilge(BoatDesign d, HullWater hull)
     {
         design = d;
-        if (d.bailScoop > 0f) scoop = d.bailScoop;
+        pumpStroke = d.pumpStroke;
         (port, starboard) = HullPlan.Gunwale();
         // Full, the hull's own volume holds up its weight and the water's: it floats awash.
         Hold = d.awash || d.shedsWater ? 0f : Mathf.Max(0f, hull.Volume - d.mass / WaterDensity);
@@ -107,18 +123,9 @@ public class Bilge
 
         // Out: a bucket at a time, on a steady stroke (D2: no chance). It can't scoop a puddle.
         Outflow = 0f;
-        if (bailers > 0 && Water > tankArea * 0.01f)
-        {
-            scoopClock += dt * bailers;
-            while (scoopClock >= scoopPeriod)
-            {
-                scoopClock -= scoopPeriod;
-                float out_ = Mathf.Min(scoop, Water);
-                Water -= out_;
-                Outflow += out_ / dt;
-            }
-        }
-        else scoopClock = 0f;
+        bool deep = Water > tankArea * 0.01f;
+        scoopClock = Lift(deep ? bailers : 0, scoop, scoopClock, dt);
+        pumpClock = Lift(deep && pumpStroke > 0f ? pumpers : 0, pumpStroke, pumpClock, dt);
 
         // Capsized: it pours out.
         if (Vector3.Dot(body.Up, Vector3.up) < -0.2f) Water = Mathf.Max(0f, Water - 0.5f * dt);

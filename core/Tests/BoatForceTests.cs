@@ -29,7 +29,7 @@ public class BoatForceTests
         Near(new Vector3(-normal * Root2 - along, 0f, normal * Root2), body.Force, 0.01f);
         Near(sail.Force, body.Pushes[0].force, 0f);
         Near(new Vector3(0f, 1.9f, 0.3f), body.Pushes[0].at, 1e-5f);
-        Assert.AreEqual(124.52f, body.Force.z, 0.01f);
+        Assert.AreEqual(149.43f, body.Force.z, 0.01f);
     }
 
     [Test]

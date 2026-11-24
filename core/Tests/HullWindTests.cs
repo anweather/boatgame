@@ -1,4 +1,4 @@
-// The wind on a boat's hull always (B307): it pushes her hull and rigging whether her sails are set or down; from ahead it finds what her design says (the ship her beam over her length of what it finds abeam, every other boat the same as abeam); and in a great storm the ship left beam-on with nobody bailing is lost in 8 to 12 minutes, but lives the 12 minutes turned head to sea, on her sea anchor, or bailed.
+// The wind on a boat's hull (B287, B307): it pushes her hull and rigging as far as her sails are down (the user, 2026-11-24: counted always, she hardly worked to windward); from ahead it finds what her design says (the ship her beam over her length of what it finds abeam, every other boat the same as abeam); and in a great storm the ship left beam-on with nobody bailing is lost in 8 to 12 minutes, but lives the 12 minutes turned head to sea, on her sea anchor, or bailed.
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
@@ -16,15 +16,17 @@ public class HullWindTests
     }
 
     [Test]
-    public void TheWindPushesHerHullWithHerSailsSetOrDown()
+    public void TheWindPushesHerHullAsFarAsHerSailsAreDown()
     {
         foreach (var d in new[] { BoatDesign.Raft, BoatDesign.Canoe, BoatDesign.Longship, BoatDesign.Ship })
         {
             var abeam = new Vector3(10f, 0f, 0f);
             var down = Felt(d, abeam, 0f);
+            var half = Felt(d, abeam, 0.5f);
             var set = Felt(d, abeam, 1f);
             Assert.Greater(down.x, 0f, d.name + ": pushed downwind");
-            Assert.AreEqual(down.x, set.x, Mathf.Abs(down.x) * 0.02f, d.name + ": the same with her sails set");
+            Assert.AreEqual(down.x * 0.5f, half.x, Mathf.Abs(down.x) * 0.02f, d.name + ": half with her sails half set");
+            Assert.AreEqual(0f, set.x, Mathf.Abs(down.x) * 0.001f, d.name + ": none with her sails set");
         }
     }
 

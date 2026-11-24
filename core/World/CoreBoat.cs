@@ -14,7 +14,7 @@ public sealed class CoreBoat
     public Vector3 wind;
     public System.Func<Vector3, Vector3> windAt;
     public float row, throttle, steer;
-    public int bailing;
+    public int bailing, pumping;
     public double time;
 
     readonly BoatWeight weight = new BoatWeight();
@@ -149,6 +149,7 @@ public sealed class CoreBoat
             slam += l.water.Slam;
         }
         step.Fly(clear, slam, dt);
+        step.Bilge.pumpers = pumping;
         if (step.Step(design, row, throttle, steer, bailing, crew.Count > 0, dt)) step.BreakMast();
         body.Integrate(dt);
         time += dt;
