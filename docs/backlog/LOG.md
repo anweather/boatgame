@@ -12090,3 +12090,4 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
 - Proved: `MastLightningTests` 6 of 6, the new `TakingSailInLowersTheOdds` (furled within 0.015 of half of 1 in 6,
   furled under half set under set). No strike without the glow, none away from lightning, as before.
 - For the user: a half is my pick for how much taking sail in helps; any share is one number.
+- `dotnet test core` (the plain set, under the Unity builder's load and the B307 measures): 660 of 661 passed, the one the known stopwatch test (`ForestTreeTests.CheapOnTheWorkerThread`). `node tools/lint.mjs`: no errors. Nothing here touches the boat's step, so the boats' long tests were not run for it.
