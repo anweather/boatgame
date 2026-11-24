@@ -12009,3 +12009,35 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
 - Bailing the ship at 0.12 cubic metres a stroke is a pump, not a bucket: the user's to say.
 - B307 is set blocked on those four, the user's.
 
+
+## B295 Ramming, the core half (2026-11-24, the PC's second clone, no Unity; doing: the Unity half waits)
+- Did: boat against boat is the hull strike both ways (`Ramming`, `Scripts/Boats/`, in the core): the closing speed
+  along the blow is shared out by the two masses (a push of 1.3 times their shared mass times it), each hull loses
+  its share of speed and is holed by that as on a reef (`Bilge.HoledBy`, the reef's own sum taken out of
+  `Boat.Touch`: nothing to 1.2 m/s, then half the square of the rest in litres a second, at most 12 a blow), the hull
+  whose stem took it half as much. A fight's holes go to their own `Bilge.fought`, held under three quarters of what
+  her full crew bails (`FullCrewBails`: her rowers at a bucket each) less her own leak; a reef's holes and the sea
+  over the side are not held. `Ramming.Strike` pushes the two bodies apart at the point, one push both ways.
+- Proved (`dotnet test core --filter RamTests`; the two sinking tests are long):
+  - The ship's bow into a canoe's side, beam-on: at 0.5 m/s the canoe loses 0.65 m/s and is not holed; at 3 m/s it
+    loses 3.89 m/s and is holed 3.63 L/s (1 m/s: none; 2: 0.98; 4: 7.97); the ship loses 0.005 m/s and is not holed.
+    Two canoes alike: the stem takes half the side's hole (`TheShipRammingACanoeBeamOnHolesItAt3AndNotAtHalf`).
+  - Pushed apart: after the blow at 3 m/s the canoe makes 3.89 m/s, the ship 2.98, drawing apart at 0.97 m/s at
+    the bow, the momentum along the blow the same within 5% (`TheStrikePushesThemApart`).
+  - No fight alone sinks a boat bailed by her full crew: rammed at 8 m/s four times every 30 s, holes held at 9.2
+    L/s for the canoe (her two bail 12.3) and 18.5 for the ship (her four 24.6). The canoe bailed 10 minutes: at
+    most 4% full in still water and in a fresh sea; unbailed she swamps. The ship bailed 6 minutes: under 1% in
+    both; unbailed 2 minutes she takes in 2.2 m3 of her 457 (`NoFightAloneSinksACanoeHerFullCrewIsBailing`,
+    `NoFightAloneSinksTheShipHerFullCrewIsBailing`, long: 2 m 50 s and 1 m 44 s; `AFightsHolesStayUnderWhatHerCrewBails`
+    in the plain set for the canoe, the longship, the ship and the raft).
+  - `dotnet test core`: 654 of 654 passed (12 min 13 s).
+- Waits for the Unity half: nothing in play calls `Ramming` yet. Two boats meeting are PhysX's, and `Boat.Touch`
+  still leaves another boat's touch alone; the Unity half reads the contact (its point, its normal, the two
+  bodies' speeds there) in `Boat.Touch` and calls `Ramming.Of` and `Bilge.Fought` on the host, letting PhysX's own
+  contact push them apart (`Ramming.Strike`'s push is the core's stand-in for it, not to be added on top). The
+  one-line change in `Boat.Touch` (`Bilge.HoledBy`) is not compiled in the Editor.
+- Layers: lint; the core tests, plain and the two long ones by name.
+- Found on the way: the ship's full crew is taken as her four rowers at a bucket each, and B307's pumps (not
+  merged) would raise what she bails and so what a fight may let in; the holes cap rises with them by itself. A
+  core boat's step costs about 1 ms a tick on this machine, so a ten-minute bailing run is minutes, not seconds.
+- For the user: none.

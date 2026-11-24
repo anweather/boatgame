@@ -744,7 +744,7 @@ public class Boat : MonoBehaviour
         string what = hard > 0.4f ? "the reef" : "the sand";
         if (hard > 0.4f && Bilge.Hold > 0f)
         {
-            Bilge.holed += Mathf.Min((StruckBy - 1.2f) * (StruckBy - 1.2f) * 0.5f, 12f);
+            Bilge.holed += Bilge.HoledBy(StruckBy);
             Tell($"Struck {what} at {StruckBy * 1.944f:0} knots: the hull is holed ({Bilge.holed:0.0} L/s)");
         }
         else Tell($"Ran onto {what} at {StruckBy * 1.944f:0} knots");
