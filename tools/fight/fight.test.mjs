@@ -1,4 +1,4 @@
-// The combat prototype's rules: the same seed plays the same; a slow touch harms nothing and a full swing knocks down; the knocked down are helped up in 2 s or come to in 30; players' swings never harm players unless the host allows; a ram holes by its speed; a fight's holes never outrun a whole crew bailing; reading the signs never ends worse than hunting; the bow gun turns a serpent away; damp wood slows a fire and soaked wood stops it; cannons make the ship slower, take two hands each, and neither the light nor the gunned fitting always wins.
+// The combat prototype's rules: the same seed plays the same; a slow touch harms nothing and a full swing knocks down; the knocked down are helped up in 2 s or come to in 30; players' swings never harm players unless the host allows; a ram holes by its speed; a fight's holes never outrun a whole crew bailing; reading the signs never ends worse than hunting; the bow gun turns a serpent away; damp wood slows a fire and soaked wood stops it; cannons make the ship slower, load faster with two hands than one, and neither the light nor the gunned fitting always wins.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ashore, atBoat, raiders, ram, bilge, deck, sailor, hit, rise, up, looks, blow, fitted, Boats, Bail, Cannon, Marks } from './fight.js';
@@ -123,8 +123,11 @@ test('neither fitting always wins: light is safer for two alone, cannons win the
   assert.ok(beaten(gunsFight) < beaten(lightFight) / 2, `${beaten(gunsFight)} ${beaten(lightFight)}`);
 });
 
-test('a cannon takes two hands: four players man one, two hired hands make it two', () => {
-  assert.equal(raiders({ raider: 'ship', n: 4, guns: 4, mode: 'fight', seed: 1 }).manned, 1);
-  assert.equal(raiders({ raider: 'ship', n: 4, hired: 2, guns: 4, mode: 'fight', seed: 1 }).manned, 2);
-  assert.equal(raiders({ raider: 'ship', n: 2, guns: 4, mode: 'fight', seed: 1 }).manned, 0);
+test('one sailor loads a cannon alone, slower than two, and fires it: a solo crew mans a gun', () => {
+  assert.ok(Cannon.reloadAlone > Cannon.reload);
+  assert.equal(raiders({ raider: 'ship', n: 1, guns: 4, mode: 'fight', seed: 1 }).manned, 1);
+  assert.equal(raiders({ raider: 'ship', n: 4, guns: 4, mode: 'fight', seed: 1 }).manned, 2);
+  const solo = seeds.map(seed => raiders({ raider: 'ship', n: 1, guns: 4, mode: 'fight', seed }));
+  assert.ok(solo.some(r => /drove/.test(r.result)) && solo.some(r => /beaten/.test(r.result)));
+  assert.ok(solo.every(r => r.shots >= 2));
 });

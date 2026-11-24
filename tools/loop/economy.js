@@ -4,7 +4,7 @@ import * as P from './people.js';
 
 export const Econ = {
   coinsEach: 20, makes: { fisher: 4, grower: 4, gatherer: 2, few: 1.5 }, eats: 1, wants: { timber: 0.1, resin: 0.05, salt: 0.03, sail: 0.02, flax: 0.05 },
-  worth: 10, luxury: 0.01, days: 7, least: 0.25, most: 4, fishKeeps: 0.5, stockMost: 60, keep: 3, traderCoins: 2000, traderCargo: 30, askShare: 0.25,
+  worth: 10, liquid: 0, money: 'coins', factions: false, rateMoves: 0.05, luxury: 0.01, days: 7, least: 0.25, most: 4, fishKeeps: 0.5, stockMost: 60, keep: 3, traderCoins: 2000, traderCargo: 30, askShare: 0.25,
 };
 
 const FoodWord = /coconut|salted fish|dates|bananas|cheese|grain|breadfruit|sea grapes|ration|fruit|taro|yam/;
@@ -15,7 +15,7 @@ function goodsOf(isl) { return [...new Set([...isl.goods, ...isl.fish])]; }
 
 export function setUp(s) {
   const w = s.w;
-  const e = { day: R.dayOf(s.t), places: new Map(), traders: { chest: Econ.traderCoins, hold: {} }, sea: 0, log: { shortDays: 0, trades: 0 } };
+  const e = { day: R.dayOf(s.t), places: new Map(), traders: { chest: Econ.money === 'coins' ? Econ.traderCoins : 0, hold: {} }, sea: 0, log: { shortDays: 0, trades: 0 } };
   for (const isl of w.islands) {
     if (!isl.settled) continue;
     const people = isl.id === w.home ? P.peopleOf(isl) : null;
@@ -25,10 +25,25 @@ export function setUp(s) {
     else for (const j of P.Jobs) jobs[j.id] = Math.round(n * j.share);
     const stock = {};
     for (const g of goodsOf(isl)) stock[g] = Math.round(n * 2);
-    e.places.set(isl.id, { id: isl.id, n, jobs, stock, chest: n * Econ.coinsEach, short: 0 });
+    e.places.set(isl.id, { id: isl.id, n, jobs, stock, chest: Econ.money === 'coins' ? n * Econ.coinsEach : 0, short: 0, faction: factionOf(w, isl) });
   }
+  e.rates = w.cities.map(() => 1);
+  e.traders.chests = w.cities.map(() => Econ.money === 'coins' ? Econ.traderCoins / w.cities.length : 0);
+  if (!Econ.factions) e.traders.chests = [e.traders.chest];
   s.econ = e;
   return e;
+}
+
+export function factionOf(w, isl) {
+  if (!Econ.factions || !w.cities.length) return 0;
+  let best = 0, bd = Infinity;
+  w.cities.forEach((c, k) => { const d = R.metres(w, isl, w.islands[c]); if (d < bd) { bd = d; best = k; } });
+  return best;
+}
+
+function liquidity(p) {
+  if (!Econ.liquid || Econ.money !== 'coins') return 1;
+  return Math.max(1 / 3, Math.min(3, Math.pow(Math.max(p.chest, 1) / p.n / Econ.coinsEach, Econ.liquid)));
 }
 
 function need(isl, p, g) {
@@ -43,12 +58,12 @@ export function price(s, at, g) {
   if (base <= 0) return 0;
   const want = need(isl, p, g) * Econ.days;
   const ratio = Math.max(Econ.least, Math.min(Econ.most, (want + 1) / ((p.stock[g] ?? 0) + 1)));
-  return Math.max(1, Math.round(base * ratio));
+  return Math.max(1, Math.round(base * ratio * liquidity(p)));
 }
 
 export function place(s, at) { tick(s); return s.econ.places.get(at); }
 
-function day(s, e) {
+export function day(s, e = s.econ ?? setUp(s)) {
   for (const p of e.places.values()) {
     const isl = s.w.islands[p.id];
     const goods = goodsOf(isl);
@@ -70,10 +85,71 @@ function day(s, e) {
     for (const [g, k] of Object.entries(Econ.wants)) if (p.stock[g]) p.stock[g] = Math.max(0, p.stock[g] - Math.ceil(p.n * k));
     for (const g of Object.keys(p.stock)) p.stock[g] = Math.min(p.stock[g], Math.max(Econ.stockMost, p.n * 4));
   }
-  traders(s, e);
-  const spare = e.traders.chest - Econ.traderCoins;
-  const ports = s.w.cities.map(c => e.places.get(c)).filter(Boolean);
-  if (spare > ports.length && ports.length) { const each = Math.floor(spare / ports.length); for (const p of ports) p.chest += each; e.traders.chest -= each * ports.length; }
+  if (Econ.money === 'coins') traders(s, e); else barter(s, e);
+  if (Econ.money === 'coins' && !Econ.factions) {
+    const spare = e.traders.chest - Econ.traderCoins;
+    const ports = s.w.cities.map(c => e.places.get(c)).filter(Boolean);
+    if (spare > ports.length && ports.length) { const each = Math.floor(spare / ports.length); for (const p of ports) p.chest += each; e.traders.chest -= each * ports.length; }
+  }
+  if (Econ.factions && Econ.money === 'coins') floatRates(s, e);
+}
+
+export function priceLevel(s, e, faction = null) {
+  let sum = 0, n = 0;
+  for (const p of e.places.values()) {
+    if (faction !== null && p.faction !== faction) continue;
+    const isl = s.w.islands[p.id];
+    for (const g of Object.keys(p.stock)) { const base = R.good(g, isl.fish.includes(g)).value * Econ.worth; if (base > 0) { sum += priceIn(s, e, p.id, g) / base; n++; } }
+  }
+  return n ? sum / n : 1;
+}
+
+function floatRates(s, e) {
+  const levels = s.w.cities.map((c, k) => priceLevel(s, e, k));
+  const mean = levels.reduce((a, b) => a + b, 0) / levels.length;
+  e.rates = e.rates.map((r, k) => r + Econ.rateMoves * (mean / levels[k] - r));
+}
+
+function barter(s, e) {
+  const lanes = R.lanes(s.w);
+  const medium = Econ.money === 'barter' ? null : Econ.money;
+  for (const [a, b] of lanes) {
+    const A = e.places.get(a), B = e.places.get(b);
+    if (!A || !B) continue;
+    for (let round = 0; round < Econ.traderCargo; round++) {
+      let best = null;
+      for (const ga of Object.keys(A.stock)) {
+        if ((A.stock[ga] ?? 0) < 3) continue;
+        for (const gb of Object.keys(B.stock)) {
+          if (ga === gb || (B.stock[gb] ?? 0) < 3) continue;
+          const aGives = worthIn(s, e, a, ga), aGets = worthIn(s, e, a, gb), bGives = worthIn(s, e, b, gb), bGets = worthIn(s, e, b, ga);
+          const gain = Math.min(aGets - aGives, bGets - bGives);
+          if (gain > 0 && (!best || gain > best.gain)) best = { ga, gb, gain };
+        }
+      }
+      if (best) {
+        A.stock[best.ga]--; B.stock[best.ga] = (B.stock[best.ga] ?? 0) + 1;
+        B.stock[best.gb]--; A.stock[best.gb] = (A.stock[best.gb] ?? 0) + 1;
+        e.log.trades++;
+        continue;
+      }
+      if (!medium) break;
+      let moved = false;
+      for (const [X, Y, x, y] of [[A, B, a, b], [B, A, b, a]]) {
+        for (const g of Object.keys(X.stock)) {
+          if ((X.stock[g] ?? 0) < 3 || g === medium) continue;
+          const sellsFor = worthIn(s, e, y, g) - worthIn(s, e, x, g);
+          if (sellsFor <= 0 || (Y.stock[medium] ?? 0) < 1) continue;
+          if (worthIn(s, e, x, medium) > worthIn(s, e, y, g) * 1.5) continue;
+          X.stock[g]--; Y.stock[g] = (Y.stock[g] ?? 0) + 1;
+          Y.stock[medium]--; X.stock[medium] = (X.stock[medium] ?? 0) + 1;
+          e.log.trades++; moved = true; break;
+        }
+        if (moved) break;
+      }
+      if (!moved) break;
+    }
+  }
 }
 
 function traders(s, e) {
@@ -84,7 +160,7 @@ function traders(s, e) {
       let best = null, gain = 0;
       for (const g of Object.keys(A.stock)) {
         if ((A.stock[g] ?? 0) < 5) continue;
-        const d = priceIn(s, e, to, g) - priceIn(s, e, from, g);
+        const d = priceIn(s, e, to, g) * (Econ.factions ? e.rates[B.faction] : 1) - priceIn(s, e, from, g) * (Econ.factions ? e.rates[A.faction] : 1);
         if (d > gain) { gain = d; best = g; }
       }
       if (!best) continue;
@@ -92,9 +168,13 @@ function traders(s, e) {
       let paid = 0, got = 0;
       for (let k = 0; k < n; k++) {
         const buy = priceIn(s, e, from, best), sell = priceIn(s, e, to, best);
-        if (sell <= buy || e.traders.chest < buy || B.chest < sell) break;
-        A.stock[best]--; A.chest += buy; e.traders.chest -= buy;
-        B.stock[best] = (B.stock[best] ?? 0) + 1; B.chest -= sell; e.traders.chest += sell;
+        const fa = Econ.factions ? A.faction : 0, fb = Econ.factions ? B.faction : 0;
+        const ra = Econ.factions ? e.rates[fa] : 1, rb = Econ.factions ? e.rates[fb] : 1;
+        if (sell * rb <= buy * ra || B.chest < sell) break;
+        if (Econ.factions) { if (!exchange(s, e, fa, buy)) break; e.traders.chests[fa] -= buy; } else { if (e.traders.chest < buy) break; e.traders.chest -= buy; }
+        A.stock[best]--; A.chest += buy;
+        B.stock[best] = (B.stock[best] ?? 0) + 1; B.chest -= sell;
+        if (Econ.factions) e.traders.chests[fb] += sell; else e.traders.chest += sell;
         paid += buy; got += sell;
       }
       if (got) e.log.trades++;
@@ -106,7 +186,37 @@ function priceIn(s, e, at, g) {
   const isl = s.w.islands[at], p = e.places.get(at);
   const base = R.good(g, isl.fish.includes(g)).value * Econ.worth;
   const want = need(isl, p, g) * Econ.days;
-  return Math.max(1, Math.round(base * Math.max(Econ.least, Math.min(Econ.most, (want + 1) / ((p.stock[g] ?? 0) + 1)))));
+  return Math.max(1, Math.round(base * Math.max(Econ.least, Math.min(Econ.most, (want + 1) / ((p.stock[g] ?? 0) + 1))) * liquidity(p)));
+}
+
+export function worthIn(s, e, at, g) {
+  const isl = s.w.islands[at], p = e.places.get(at);
+  const base = R.good(g, isl.fish.includes(g)).value * Econ.worth;
+  return base * Math.max(Econ.least, Math.min(Econ.most, (need(isl, p, g) * Econ.days + 1) / ((p.stock[g] ?? 0) + 1)));
+}
+
+function exchange(s, e, want, coins) {
+  const ch = e.traders.chests;
+  if (ch[want] >= coins) return true;
+  for (let f = 0; f < ch.length && ch[want] < coins; f++) {
+    if (f === want || ch[f] <= 0) continue;
+    const port = e.places.get(s.w.cities[f]), there = e.places.get(s.w.cities[want]);
+    const needIn = coins - ch[want];
+    const give = Math.min(ch[f], Math.ceil(needIn * e.rates[want] / e.rates[f] * 1.05));
+    const get = Math.min(there.chest, Math.floor(give * e.rates[f] / e.rates[want] / 1.05));
+    if (get <= 0) continue;
+    ch[f] -= give; port.chest += give;
+    there.chest -= get; ch[want] += get;
+    e.rates[f] *= 1 - Econ.rateMoves * give / Math.max(1, moneyOf(e, f));
+    e.rates[want] *= 1 + Econ.rateMoves * get / Math.max(1, moneyOf(e, want));
+  }
+  return ch[want] >= coins;
+}
+
+export function moneyOf(e, f) {
+  let c = e.traders.chests[f] ?? 0;
+  for (const p of e.places.values()) if (p.faction === f) c += p.chest;
+  return c;
 }
 
 export function tick(s) {
@@ -136,7 +246,7 @@ export function surplus(s, at, g) {
 export function buy(s, g, most) {
   const p = place(s, s.at);
   let n = 0, coins = 0;
-  while (n < most && surplus(s, s.at, g) > 0 && R.room(s, g, s.w.islands[s.at].fish.includes(g)) > 0) {
+  while (n < most && (place(s, s.at).stock[g] ?? 0) > 0 && R.room(s, g, s.w.islands[s.at].fish.includes(g)) > 0) {
     const pr = price(s, s.at, g);
     if (s.coins < pr) break;
     p.stock[g]--; p.chest += pr; s.coins -= pr; coins += pr; n++;
@@ -164,7 +274,7 @@ export function slots(s, at, n) {
 
 export function total(s) {
   const e = s.econ ?? setUp(s);
-  let c = e.traders.chest + s.coins + (s.chest ?? 0) + e.sea;
+  let c = (Econ.factions ? e.traders.chests.reduce((a, b) => a + b, 0) : e.traders.chest) + s.coins + (s.chest ?? 0) + e.sea;
   for (const p of e.places.values()) c += p.chest;
   return c;
 }

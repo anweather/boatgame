@@ -190,7 +190,7 @@ bear, a big cat or a griffin met ashore by one to four sailors holding nothing, 
 heedless, read the signs (wait for it to sleep, go round, back away from one that has fed) or hunt it; a shark or a
 sea serpent at the boat; a raider canoe or ship in its own waters (smoke, flags, a horn), kept clear of, turned from
 at the horn or fought: rammed (`Boat.Strike`'s holing), fended off, boarded; the ship's bow harpoon gun; the ship fitted light
-and fast or with cannons, heavier and slower, loaded by players and hired hands (the user's choice, 2026-11-24); a holed boat's leak against bailing and patching; fire and wet on a deck's cells (X01). Harm is
+and fast or with cannons, heavier and slower, loaded by players and hired hands, two to a gun or one alone, and fired by anyone (the user's choices, 2026-11-24); a holed boat's leak against bailing and patching; fire and wet on a deck's cells (X01). Harm is
 the body's and the boat's: limping, a hand that hangs, knocked down and helped up, overboard, washed up; holed,
 leaking, full of water. `node tools/fight/fight.mjs [--seeds 200] [--only ashore,down,pvp,sea,raiders,gun,fit,ram,bilge,deck]`
 prints the tables; `node --test tools/fight/fight.test.mjs`. Findings: `docs/studies/combat-2026-11-24.md`.

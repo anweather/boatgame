@@ -331,7 +331,7 @@ export const Raiders = {
   ship: { name: 'a raider ship', boat: 'ship', kg: 6500 + 8 * 80, crew: 8, kit: ['club', 'club', 'hook', 'oar'], speed: 4.8, spread: 0.8, breakAt: 6, fearDown: 4 },
 };
 
-export const Cannon = { kg: 400, hands: 2, reload: 40, reach: { canoe: 150, ship: 250 }, holes: { canoe: 6, ship: 2.5 } };
+export const Cannon = { kg: 400, hands: 2, reload: 40, reloadAlone: 80, reach: { canoe: 150, ship: 250 }, holes: { canoe: 6, ship: 2.5 } };
 
 export function fitted(guns = 0, lost = null, kgPerGun = Cannon.kg) {
   const kg = Boats.ship.kg + guns * kgPerGun;
@@ -342,7 +342,7 @@ export function fitted(guns = 0, lost = null, kgPerGun = Cannon.kg) {
 export const Signs = { smoke: 10000, flags: 6000, horn: 'when they push off', sighted: [150, 600] };
 
 export function raiders(o) {
-  const { raider = 'canoe', boat = 'ship', n = 4, mode = 'fight', seed = 1, gun = boat === 'ship', cannon = false, cap = true, host = {}, kit = ['oar', 'hook', 'oar', 'hook'], upAlone = 30, hired = 0, handsPerGun = Cannon.hands } = o;
+  const { raider = 'canoe', boat = 'ship', n = 4, mode = 'fight', seed = 1, gun = boat === 'ship', cannon = false, cap = true, host = {}, kit = ['oar', 'hook', 'oar', 'hook'], upAlone = 30, hired = 0, reloadAlone = Cannon.reloadAlone } = o;
   const R0 = Raiders[raider], Bs = Boats[boat];
   const R = R0.spread ? { ...R0, speed: +(R0.speed - R0.spread / 2 + unit(seed, 6) * R0.spread).toFixed(2), breakAt: +(R0.breakAt - 1.5 + unit(seed, 7) * 3).toFixed(1) } : R0;
   const guns = boat === 'ship' ? (o.guns ?? (cannon ? 4 : 0)) : 0;
@@ -367,13 +367,22 @@ export function raiders(o) {
     out.seconds = Math.round(sightedAt / gain);
   }
   const closing = mode === 'turn' ? R.speed - B.speed + 0.8 : R.speed * 0.8;
-  let gap = 250, t = 0, theirHoles = 0, pins = 0, reload = 0, cannonAt = 0;
-  const gunner = out.gun ? us[0] : null;
-  const gunners = guns > 0 ? Math.min(Math.ceil(guns / 2), Math.floor((n + hired - (gunner ? 1 : 0)) / handsPerGun)) : 0;
-  out.manned = gunners;
+  let gap = 250, t = 0, theirHoles = 0, pins = 0, reload = 0;
+  const aboard = n + hired;
+  const gunner = out.gun && (guns === 0 || aboard >= 2) ? us[0] : null;
+  const helm = mode === 'turn' ? 1 : 0;
+  const hands = Math.max(0, aboard - (gunner ? 1 : 0) - helm);
+  const bearing = guns > 0 ? Math.ceil(guns / 2) : 0;
+  const gunCrew = Array.from({ length: bearing }, (_, g) => Math.floor(hands / bearing) + (g < hands % bearing ? 1 : 0));
+  const readyAt = gunCrew.map(() => 0);
+  out.manned = gunCrew.filter(c => c > 0).length;
+  out.shots = 0;
   while (gap > 0 && t < 400) {
-    if (gunners && gap <= 250 && t >= cannonAt) {
-      if (gap <= Cannon.reach[R.boat]) { theirHoles += gunners * Cannon.holes[R.boat]; cannonAt = t + Cannon.reload; }
+    for (let g = 0; g < bearing; g++) {
+      if (t < readyAt[g] || gap > Cannon.reach[R.boat]) continue;
+      theirHoles += Cannon.holes[R.boat];
+      out.shots++;
+      readyAt[g] = gunCrew[g] >= Cannon.hands ? t + Cannon.reload : gunCrew[g] === 1 ? t + reloadAlone : Infinity;
     }
     if (gunner && gap <= 60 && reload <= 0) {
       const range = R.boat === 'ship' ? 60 : 40;

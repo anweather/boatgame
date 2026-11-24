@@ -133,8 +133,8 @@ if (want('gun')) {
 if (want('fit')) {
   head('Fitting the ship: light and fast (the bow harpoon gun only) or with cannons (heavier, slower; the harpoon gun too)');
   const f4 = fitted(4);
-  console.log(`a cannon ${Cannon.kg} kg, ${Cannon.hands} hands to load it, ${Cannon.reload} s a shot, reaching ${Cannon.reach.ship} m at a ship and ${Cannon.reach.canoe} at a canoe; four (two a side, two bear) make her ${f4.kg} kg and ${f4.speed} m/s (light ${Boats.ship.speed}): every crossing ${Math.round(f4.lost / f4.speed * 100)}% longer`);
-  console.log('raider ships sail 4.4 to 5.2 m/s and break off at 4.5 to 7.5 L/s of holes, by the seed; hired hands load guns, bail and fight with a hook, never steer');
+  console.log(`a cannon ${Cannon.kg} kg, loaded in ${Cannon.reload} s by two hands or ${Cannon.reloadAlone} s by one, fired by anyone, reaching ${Cannon.reach.ship} m at a ship and ${Cannon.reach.canoe} at a canoe; four (two a side, two bear) make her ${f4.kg} kg and ${f4.speed} m/s (light ${Boats.ship.speed}): every crossing ${Math.round(f4.lost / f4.speed * 100)}% longer`);
+  console.log('raider ships sail 4.4 to 5.2 m/s and break off at 4.5 to 7.5 L/s of holes, by the seed; hired hands load guns, bail and fight with a hook, never steer; running, one aboard is at the helm; the guns sail loaded');
   console.log('per row, run (turn at the horn, the guns firing astern if caught) | fight (heave to): got away % / won % / boarded % / beaten % / someone washed up %');
   const cell = rs => `${lpad(pct(rs, x => /got away/.test(x.result)), 3)} /${lpad(pct(rs, x => /drove|fended/.test(x.result)), 3)} /${lpad(pct(rs, x => x.boarded), 3)} /${lpad(pct(rs, x => /beaten/.test(x.result)), 3)} /${lpad(pct(rs, x => x.washed > 0), 3)}`;
   for (const r of Object.keys(Raiders)) for (const hired of [0, 2]) for (const n of [1, 2, 3, 4]) {
@@ -152,11 +152,15 @@ if (want('fit')) {
     });
     console.log(`${pad(lost, 5)}${pad(kg + ' kg', 9)}${pad(Math.round(lost / (Boats.ship.speed - lost) * 100) + '%', 6)}${cells.map(c => pad(c, 34)).join('')}`);
   }
-  head('Hands to load a cannon: four cannons, four players, fighting a raider ship');
-  for (const handsPerGun of [1, 2, 3]) {
-    const cells = [0, 2].map(hired => { const rs = seeds.map(seed => raiders({ raider: 'ship', boat: 'ship', n: 4, hired, guns: 4, handsPerGun, mode: 'fight', seed })); return `${hired} hired: ${rs[0].manned} manned, won ${pct(rs, x => /drove/.test(x.result))}%, beaten ${pct(rs, x => /beaten/.test(x.result))}%`; });
-    const two = seeds.map(seed => raiders({ raider: 'ship', boat: 'ship', n: 2, guns: 4, handsPerGun, mode: 'fight', seed }));
-    console.log(`${handsPerGun} a gun: ${cells.join(' | ')} | two players alone: won ${pct(two, x => /drove/.test(x.result))}%`);
+  head('Loading alone: four cannons against a raider ship; one hand loads a gun alone (two hands take 40 s), and anyone fires a loaded gun');
+  console.log('seconds to load alone: per crew, run got away / beaten | fight won / beaten (running, one hand is at the helm)');
+  for (const reloadAlone of [60, 80, 100, 120]) {
+    const cells = [[1, 0], [2, 0], [3, 0], [4, 0], [1, 2]].map(([n, hired]) => {
+      const run = seeds.map(seed => raiders({ raider: 'ship', boat: 'ship', n, hired, guns: 4, reloadAlone, mode: 'turn', seed }));
+      const fight = seeds.map(seed => raiders({ raider: 'ship', boat: 'ship', n, hired, guns: 4, reloadAlone, mode: 'fight', seed }));
+      return pad(`${n}${hired ? '+' + hired : ''}: ${pct(run, x => /got away/.test(x.result))}/${pct(run, x => /beaten/.test(x.result))} | ${pct(fight, x => /drove/.test(x.result))}/${pct(fight, x => /beaten/.test(x.result))}`, 22);
+    });
+    console.log(`${pad(reloadAlone + ' s', 7)}${cells.join('')}`);
   }
   head('The harpoon gun on the light ship: against a raider canoe, fought');
   for (const n of [1, 2, 4]) {
