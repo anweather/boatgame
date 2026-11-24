@@ -527,6 +527,10 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | K15 | The user decides the three open proposals: the world as a chart in a browser (D32), rivers, gorges and rope bridges (D35), and views with lookouts, trails and giveaways (D36) | S | decide | user |  | the user's word on each | `docs/DECISIONS.md` |
 | K16 | A generated island tells the game what its ground is at a point (one face on the islands' plan, with its test), so the ground step can colour it by biome (needed by I08) | S | ready | builder (pc) |  |  | `docs/backlog/I01-islands-in-play.md` |
 | K17 | The loop's pace: decide the asks' clock, how asks pay, how far the city is and how often storms meet a crossing (the user: "seems way too slow") | S | decide | user |  | the user's choices on the five recommendations in the issue | `docs/studies/gameplay-loop-2026-11-23.md` |
+| K18 | Plants in layers in play: each biome's tall trees, understory, ground cover, shore and water plants from the catalogue, placed by their grounds and habits with their partners near them (extends I09, D37) | M | later | builder (pc) | I09 |  | `docs/adr/0037-islands-are-alive.md` |
+| K19 | Stone underfoot in play: each biome's beach, stream, cliff and high stone as rocks and ground looks (rounded, angular, columns, crystals, salt crust, bone), sharp ones marked (extends I08, D37) | M | later | builder (pc) | I08 |  | `docs/adr/0037-islands-are-alive.md` |
+| K20 | Animals in play: an island's own share by its size and seed, birds and shore life first, then prey that flee and hunters with their signs (D37, D27, D24) | L | later | builder (pc) | I07 |  | `docs/adr/0037-islands-are-alive.md` |
+| K21 | The user decides on islands that are alive (D37): the layers, the stone, the island-size rule, and which creatures of myth stay (dinosaurs, griffins, unicorns, the roc, the phoenix and the rest) | S | decide | user |  | the user's word on D37 | `docs/adr/0037-islands-are-alive.md` |
 
 ## Ideas with no task yet
 

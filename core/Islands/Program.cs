@@ -62,6 +62,9 @@ public static class Program
             case "loop":
                 LoopExport.Write(seed, args.Length > 2 ? args[2] : "tools/loop/out");
                 return 0;
+            case "nature":
+                NatureExport.Write(args.Length > 2 ? args[2] : "tools/nature/out");
+                return 0;
             case "closeup":
                 Closeup(seed, args.Length > 2 ? args[2] : "closeup.png");
                 return 0;

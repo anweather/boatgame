@@ -771,3 +771,33 @@ What it suggests (each a dial or a decision, none taken):
    long.
 
 The page lets the user feel each of these by hand: take a parcel to the next island and watch the hour go.
+
+## 18. What makes an island alive: plants in layers, stone underfoot, hunters and prey (added 2026-11-24, D37 proposed)
+
+The user: define each biome's flora as plants that grow together, high and low; its geology (sand, boulders, flaky
+rock, salt, jagged rock, smooth river stones); and its animals as predators and prey, with creatures of myth
+(griffins, unicorns, dinosaurs) on the strange islands. Built as the island maker's catalogue (`Natures.cs`) and a
+field guide page (`islands nature`, `tools/nature/`), with a cross-section of each biome from the sea to the summit.
+
+- **Plants in layers**, each naming the plants it grows with: the palm isle's coconut palms and breadfruit over
+  pandanus, bird's-nest fern and tall grass, with beach morning glory and sea grape on the sand; the pine fells' scots
+  pine and spruce over birch and juniper, blaeberry, moss and lichen; the cloud jungle's emergent kapok and strangler
+  fig over tree ferns and lianas, heliconia, orchids and moss; the mushroom wood's giant caps over puffballs and shelf
+  fungus, on glowing moss.
+- **Stone and sand** by where it lies and how it breaks: the palm isle's white coral sand and sharp coral rubble,
+  black lava boulders and smooth basalt pebbles; the downs' shingle, flaky chalk, knife-edged flint and sarsen
+  stones; the cone's black sand, ropy lava, ankle-breaking clinker, floating pumice and stinking sulphur crust; the
+  salt pans' crunching crust, salt pillars and clear gypsum blades; the whalefall's bone sand and rib arches.
+- **Animals by role**, every hunter with its prey and a sign: the jaguar (the monkeys go silent), the caiman (eyes at
+  the waterline, red in a torch), the wolf (howls at dusk), the brown bear (claw-scored trees, overturned stones), the
+  saltwater crocodile (a slide mark and rings on still water), the polar bear (the seals all slipping into the sea).
+- **Island size decides who lives there**: on an islet, birds, fish and crabs; a large animal (elk, jaguar, tapir)
+  needs a medium island; a huge one (brown bear, polar bear, orca's sea lions' island) a large one; a hunter stays only
+  where its prey is.
+- **Myths on the strange islands**: raptor packs and long-necked grazers in jungle islands far out (strangeness 0.5),
+  the griffin on lodestone islands, the unicorn in lantern moss woods, the roc on bird mountains, the phoenix on ash
+  gardens and cones, the salt wyrm, the glass serpent, the crystal drake, the frost giant, the ghost whale, the
+  black dog of the moors, the qilin in the bamboo, walking caps in the mushroom wood.
+
+Into play (tasks K18 to K21): plants by layer (with I09), stone as rocks and textures (with I08), animals from birds
+and shore life first to hunters with their signs, and the user's word on the proposal and the myths.

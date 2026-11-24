@@ -371,6 +371,18 @@ and the sailing word follows once in brackets.
 : One of the five cities of the world (D29): a great site only they have, a port with its quarters, spread one to
   each fifth of the world and joined by **sea lanes**.
 
+**Layer**: **canopy**, **understory**, **ground cover**
+: How an island's plants stand (D37): the canopy is its tall trees, the understory the shrubs and small trees under
+  them, ground cover what grows on the ground; the shore and the water's edge are layers too.
+
+**Stone**
+: What an island is made of underfoot (D37): its sand, shingle, boulders, slabs, columns, crust or crystals, by
+  where it lies and how it breaks; some stone is sharp.
+
+**Hunter**, **prey** and **myth**
+: An island's animals by what they do (D37, D27): a hunter eats prey and always has a sign that warns of it; a
+  creature of myth (a griffin, a unicorn, a pack of raptors) comes only to strange islands.
+
 **Sight**, **vantage**, **approach** and **tell**
 : A sight is a thing worth seeing; a vantage, the place it is seen from; the approach, how it is reached (a trail, a
   track, or wild); the tell, the sign that gives it away from further than it is seen (D36).

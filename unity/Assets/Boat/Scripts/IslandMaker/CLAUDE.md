@@ -89,6 +89,12 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   `Track` to the sight, `Wild`), whether a way `reached` it, how it is `found`, and its `reveal`; `Faults(shape)`.
   `Views.AcrossTheSea` and `SeenMetres` for what a summit sees on other islands.
 
+- **Life** (D37): `Natures.Of(biomeId)` is a biome's `Nature`: its `Plant`s (a `PlantLayer`, a `PlantHabit`, heights, the
+  grounds they grow on, the plants they grow `with`, what they give), its `Stone` (`StoneKind`, `StoneShape`,
+  `StonePlace`, colour, sharp) and its `Animal`s (a `LifeRole`, a `BodySize`, when `ActiveAt`, ways, what it `eats`, its `tell`,
+  `strangeFrom` for myths). `IslandNature.For(recipe, size)` is an island's own share: by its size (`Nature.RoomFor`)
+  and seed, hunters only with their prey. A new plant, stone or animal is an entry in `Natures.cs`.
+
 ## Rules
 
 - Plain arithmetic, any thread; the same recipe makes the same ground.
@@ -108,6 +114,9 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
 - An island's first sight has a way; every sight is in sight from its vantage and big enough in the eye; nothing is
   found by luck alone; at most one island in ten has no vantage showing something out of reach; the bridge looks down
   on a cave (`ViewsTests`).
+- Every biome has ground cover (and a canopy and understory where it is wooded), partners that grow in it, stone on
+  its beach and inland, birds and prey; every hunter has prey and a sign; myths only on strange islands; an islet has no
+  large land animals; the same island has the same life (`NatureTests`).
 - Judge a change on the sheets: `dotnet run --project core/Islands -c Release -- sheet 1 biomes.png 20` and
   `... sheet 1 near.png 20 world`; `census 1` for the counts, `faults 1` for why recipes fail; `closeup 1 c.png` for streets, ramps, terraces and
   fields at 1 to 1.5 m a pixel; `lineup 1 l.png` for sizes at one scale; `biome 1 downs d.png` for ten of a biome.

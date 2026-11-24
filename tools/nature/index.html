@@ -1,0 +1,362 @@
+<title>Island Field Guide</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Public+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* A naturalist's field guide: a cross-section of each biome from the sea to the summit, its plants true to one another, and below it the plants by layer, the stone underfoot and who eats whom. */
+:root {
+  --ground: #e4ebe6;
+  --sheet: #f4f7f4;
+  --ink: #17261f;
+  --ink-soft: #566a60;
+  --rule: #c7d3cc;
+  --leaf: #2f6b4a;
+  --bloom: #b8473a;
+  --sky-top: #a9c6dc;
+  --sky-low: #e7eef0;
+  --sea: #3d7c97;
+  --sea-deep: #1d4c63;
+  --display: "Fraunces", "Iowan Old Style", Georgia, serif;
+  --body: "Public Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ground: #0f1714; --sheet: #15201b; --ink: #dbe7e0; --ink-soft: #8ea398; --rule: #263731; --leaf: #6fbf8f; --bloom: #ee8a7a;
+    --sky-top: #1e3444; --sky-low: #33495a; --sea: #2a5f75; --sea-deep: #143746; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --ground: #0f1714; --sheet: #15201b; --ink: #dbe7e0; --ink-soft: #8ea398; --rule: #263731; --leaf: #6fbf8f; --bloom: #ee8a7a;
+  --sky-top: #1e3444; --sky-low: #33495a; --sea: #2a5f75; --sea-deep: #143746; color-scheme: dark;
+}
+body { background: var(--ground); color: var(--ink); font: 15px/1.5 var(--body); }
+.wrap { max-width: 1240px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 22px 40px; display: flex; flex-direction: column; gap: 18px; }
+header h1 { font: 700 clamp(1.8rem, 4vw, 2.6rem)/1.05 var(--display); margin: 0; letter-spacing: -0.01em; }
+header p { margin: 6px 0 0; color: var(--ink-soft); max-width: 70ch; }
+.biomes { display: flex; flex-wrap: wrap; gap: 6px; }
+.biomes button { font: 500 0.82rem var(--body); color: var(--ink); background: var(--sheet); border: 1px solid var(--rule); border-radius: 999px; padding: 5px 11px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+.biomes button[aria-pressed="true"] { background: var(--ink); color: var(--sheet); border-color: var(--ink); }
+.biomes button i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.biomes .sep { font: 0.7rem var(--mono); color: var(--ink-soft); align-self: center; padding: 0 4px; }
+.plate { background: var(--sheet); border: 1px solid var(--rule); border-radius: 6px; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+.plate h2 { font: 500 clamp(1.5rem, 3vw, 2rem)/1.1 var(--display); margin: 0; text-wrap: balance; }
+.plate h2 em { font-style: italic; font-weight: 400; color: var(--ink-soft); font-size: 0.7em; margin-left: 8px; }
+.odd { margin: 0; max-width: 70ch; }
+.dials { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; font-size: 0.85rem; color: var(--ink-soft); }
+.dials label { display: flex; gap: 8px; align-items: center; }
+.dials output { font: 500 0.82rem var(--mono); color: var(--ink); min-width: 4.5em; }
+input[type="range"] { accent-color: var(--leaf); width: 150px; }
+.section { width: 100%; border-radius: 4px; overflow: hidden; border: 1px solid var(--rule); }
+canvas { display: block; width: 100%; height: 340px; }
+.cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.col { min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.col h3 { font: 600 0.72rem var(--body); text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-soft); margin: 0; border-bottom: 1px solid var(--rule); padding-bottom: 6px; }
+.layer h4 { font: italic 400 1rem var(--display); margin: 6px 0 2px; color: var(--leaf); }
+.item { padding: 6px 0; border-bottom: 1px dashed var(--rule); display: flex; flex-direction: column; gap: 2px; }
+.item:last-child { border-bottom: 0; }
+.item b { font-weight: 600; }
+.item .m { font: 0.74rem var(--mono); color: var(--ink-soft); }
+.item p { margin: 0; font-size: 0.86rem; }
+.sw { display: inline-block; width: 12px; height: 12px; border-radius: 2px; border: 1px solid var(--rule); vertical-align: -1px; margin-right: 6px; }
+.tag { font: 500 0.68rem var(--mono); border: 1px solid var(--rule); border-radius: 999px; padding: 0 6px; color: var(--ink-soft); white-space: nowrap; }
+.tag.hunt { color: var(--bloom); border-color: var(--bloom); }
+.tag.myth { color: var(--leaf); border-color: var(--leaf); }
+.away { opacity: 0.38; }
+.sign { font-size: 0.82rem; color: var(--bloom); }
+.foot { color: var(--ink-soft); font-size: 0.82rem; max-width: 80ch; }
+@media (max-width: 900px) { .cols { grid-template-columns: minmax(0, 1fr); } canvas { height: 260px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Island Field Guide</h1>
+    <p>What grows, what lies underfoot and what lives on each of the twenty-two kinds of island the generator makes. The cross-section runs from the sea to the summit; the plants are drawn true to one another, the ground shorter, so the tall and the low both show. Slide the island's size and strangeness to see who can live there.</p>
+  </header>
+  <nav class="biomes" id="biomes" aria-label="Biomes"></nav>
+  <article class="plate">
+    <h2 id="title"></h2>
+    <p class="odd" id="oddity"></p>
+    <div class="dials">
+      <label for="size">Island size <input id="size" type="range" min="0" max="3" step="1" value="3"><output id="sizeOut">large</output></label>
+      <label for="strange">Strangeness <input id="strange" type="range" min="0" max="1" step="0.05" value="0.2"><output id="strangeOut">0.20</output></label>
+      <span id="count"></span>
+    </div>
+    <div class="section"><canvas id="cut" aria-label="Cross-section of the biome from sea to summit"></canvas></div>
+    <div class="cols">
+      <section class="col"><h3>Plants, high to low</h3><div id="plants"></div></section>
+      <section class="col"><h3>Stone and sand</h3><div id="stones"></div></section>
+      <section class="col"><h3>Animals, and who eats whom</h3><div id="animals"></div></section>
+    </div>
+  </article>
+  <p class="foot">From the island generator's catalogue (D37). An island takes its share of its biome's life by its size and its seed: an islet holds birds and crabs, a large animal needs at least a medium island, a huge one a large island; a hunter stays only where its prey is; creatures out of myth come only to islands strange enough. Every hunter has a sign that warns of it.</p>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const SIZES = ['Tiny', 'Small', 'Medium', 'Large'], SIZE_WORDS = ['islet', 'small', 'medium', 'large'];
+const LAYERS = ['Canopy', 'Understory', 'Ground', 'Shore', 'Water'], LAYER_WORDS = { Canopy: 'Tall trees', Understory: 'Shrubs and small trees', Ground: 'Ground cover', Shore: 'The beach and shore', Water: 'In the water' };
+const ROLE_WORDS = { Bird: 'Birds', Shore: 'Shore life', Fish: 'In the sea', Prey: 'Prey', Predator: 'Hunters', Scavenger: 'Scavengers', Myth: 'Out of myth' };
+let all = [], cur = null;
+
+function hash(s) { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967296; }
+function rnd(seed) { let x = Math.floor(seed * 4294967296) || 1; return () => { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; return (x >>> 0) / 4294967296; }; }
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+function lives(b) {
+  const size = +$('size').value, strange = +$('strange').value;
+  return b.animals.map(a => {
+    const room = SIZES.indexOf(a.room);
+    const why = room > size ? `needs a ${SIZE_WORDS[room]} island` : a.strange > 0 && strange < a.strange ? `only where strangeness reaches ${a.strange}` : '';
+    return { ...a, here: !why, why };
+  });
+}
+
+function nav() {
+  const sorted = [...all].sort((a, b) => a.strange - b.strange);
+  let html = '', step = -1;
+  for (const b of sorted) {
+    const band = b.strange < 0.3 ? 0 : b.strange < 0.6 ? 1 : 2;
+    if (band !== step) { html += `<span class="sep">${['ordinary', 'odd', 'strange'][band]}</span>`; step = band; }
+    html += `<button data-id="${b.id}" aria-pressed="${cur && cur.id === b.id}"><i style="background:${b.looks.low}"></i>${esc(b.name)}</button>`;
+  }
+  $('biomes').innerHTML = html;
+  $('biomes').querySelectorAll('button').forEach(x => x.onclick = () => show(x.dataset.id));
+}
+
+function show(id) {
+  cur = all.find(b => b.id === id) || all[0];
+  try { localStorage.setItem('field-guide-biome', cur.id); } catch {}
+  if (location.hash.slice(1) !== cur.id) history.replaceState(null, '', '#' + cur.id);
+  nav();
+  $('title').innerHTML = `${esc(cur.name)}<em>${esc(cur.names.low)}, ${esc(cur.names.mid)}, ${esc(cur.names.high)}</em>`;
+  $('oddity').textContent = cur.oddity[0].toUpperCase() + cur.oddity.slice(1) + '.';
+  $('strange').value = Math.max(cur.strange, Math.min(1, +$('strange').value));
+  fill();
+}
+
+function fill() {
+  const b = cur;
+  $('sizeOut').textContent = SIZE_WORDS[+$('size').value];
+  $('strangeOut').textContent = (+$('strange').value).toFixed(2);
+  $('plants').innerHTML = LAYERS.filter(l => b.plants.some(p => p.layer === l)).map(l => `<div class="layer"><h4>${LAYER_WORDS[l]}</h4>${b.plants.filter(p => p.layer === l).map(p => `<div class="item"><b>${esc(p.n)}</b><span class="m">${p.h[0] === p.h[1] ? p.h[0] : `${p.h[0]} to ${p.h[1]}`} m \u00b7 ${p.habit.toLowerCase()} \u00b7 ${p.at.map(x => x.toLowerCase()).join(', ')}</span><p>grows with ${p.with.map(esc).join(', ')}${p.gives ? `; gives ${esc(p.gives)}` : ''}</p></div>`).join('')}</div>`).join('');
+  $('stones').innerHTML = b.stones.map(s => `<div class="item"><b><span class="sw" style="background:${s.col}"></span>${esc(s.n)}</b><span class="m">${s.kind.toLowerCase()} \u00b7 ${s.shape.toLowerCase()} \u00b7 ${({ Beach: 'on the beach', River: 'in the streams', Cliff: 'in the cliffs', High: 'on the heights', Low: 'in the lowlands', Everywhere: 'everywhere' })[s.place]}${s.sharp ? ' \u00b7 <span class="tag hunt">sharp</span>' : ''}</span>${s.note ? `<p>${esc(s.note)}</p>` : ''}</div>`).join('');
+  const life = lives(b);
+  const here = life.filter(a => a.here).length;
+  $('count').textContent = `${here} of ${life.length} kinds of animal can live on this island`;
+  $('animals').innerHTML = ['Bird', 'Shore', 'Fish', 'Prey', 'Predator', 'Scavenger', 'Myth'].filter(r => life.some(a => a.role === r)).map(r => `<div class="layer"><h4>${ROLE_WORDS[r]}</h4>${life.filter(a => a.role === r).map(a => `<div class="item${a.here ? '' : ' away'}"><b>${esc(a.n)} ${a.role === 'Predator' || a.eats.length && a.role === 'Myth' ? '<span class="tag hunt">hunts</span>' : ''}${a.role === 'Myth' ? ' <span class="tag myth">myth</span>' : ''}</b><span class="m">${a.body.toLowerCase()} \u00b7 ${({ Day: 'by day', Dusk: 'at dusk', Night: 'by night', Always: 'any time' })[a.active]}${a.eats.length ? ` \u00b7 eats ${a.eats.map(esc).join(', ')}` : ''}</span><p>${esc(a.ways)}${a.gives ? `; gives ${esc(a.gives)}` : ''}</p>${a.tell ? `<span class="sign">Sign: ${esc(a.tell)}</span>` : ''}${a.why ? `<span class="m">not here: ${esc(a.why)}</span>` : ''}</div>`).join('')}</div>`).join('');
+  draw(life);
+}
+
+function ground(b) {
+  const peak = Math.min(140, (b.peak[0] + b.peak[1]) / 2);
+  const cliff = b.cliffs > 0.3;
+  const pts = [[0, -6], [0.12, -1.5], [0.14, 0], [0.22, 1.5], [0.3, peak * 0.12], [0.42, peak * 0.22], [0.5, peak * 0.32], [0.6, peak * 0.5], [0.7, peak * 0.7], [0.8, peak * 0.92], [0.85, peak], [0.88, peak * 0.97]];
+  if (cliff) pts.push([0.9, peak * 0.9], [0.905, peak * 0.15], [0.93, -3], [1, -6]);
+  else pts.push([0.94, peak * 0.4], [0.98, 1], [1, -2]);
+  return { pts, peak, cliff };
+}
+
+function yAt(pts, x) {
+  for (let k = 1; k < pts.length; k++) if (x <= pts[k][0]) { const [x0, y0] = pts[k - 1], [x1, y1] = pts[k]; return y0 + (y1 - y0) * (x - x0) / Math.max(1e-6, x1 - x0); }
+  return pts[pts.length - 1][1];
+}
+
+const ZONES = { Beach: [0.13, 0.22], Low: [0.23, 0.48], Field: [0.3, 0.45], Mid: [0.5, 0.7], High: [0.72, 0.88], Cliff: [0.86, 0.9], Lake: [0.36, 0.4], River: [0.36, 0.4] };
+
+function shapeOf(name) {
+  const n = name.toLowerCase();
+  if (/palm|pandanus/.test(n)) return 'palm';
+  if (/pine|spruce|juniper/.test(n)) return 'conifer';
+  if (/fern/.test(n)) return 'fern';
+  if (/cap\b|puffball|shelf|mould/.test(n)) return 'mushroom';
+  if (/bamboo/.test(n)) return 'bamboo';
+  if (/aloe|cactus|glasswort|saltbush|spinifex/.test(n)) return 'spiky';
+  if (/mangrove/.test(n)) return 'mangrove';
+  if (/glass tree/.test(n)) return 'glass';
+  if (/umbrella|thorn\b|acacia/.test(n)) return 'umbrella';
+  if (/kapok|baobab/.test(n)) return 'emergent';
+  if (/reed|kelp|lotus|lily|algae|oyster|sea grass/.test(n)) return 'water';
+  if (/grass|heather|moss|lichen|flower|clover|campion|pink|weed|glory|rye|cotton|willow|sphagnum|fireweed|scurvy/.test(n)) return 'carpet';
+  return 'broadleaf';
+}
+
+function plant(ctx, kind, x, y, h, w, col, dark, r) {
+  ctx.save(); ctx.translate(x, y);
+  ctx.fillStyle = col; ctx.strokeStyle = dark; ctx.lineWidth = Math.max(1, w * 0.06);
+  switch (kind) {
+    case 'palm': {
+      const lean = (r() - 0.5) * h * 0.25;
+      ctx.lineWidth = Math.max(1.5, h * 0.035); ctx.strokeStyle = '#7a6748';
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(lean * 0.3, -h * 0.5, lean, -h); ctx.stroke();
+      ctx.strokeStyle = col; ctx.lineWidth = Math.max(1.5, h * 0.03);
+      for (let k = 0; k < 7; k++) { const a = -Math.PI / 2 + (k - 3) * 0.48; ctx.beginPath(); ctx.moveTo(lean, -h); ctx.quadraticCurveTo(lean + Math.cos(a) * h * 0.22, -h + Math.sin(a) * h * 0.15 - h * 0.05, lean + Math.cos(a) * h * 0.32, -h + h * 0.12); ctx.stroke(); }
+      break;
+    }
+    case 'conifer':
+      ctx.fillStyle = '#5a4630'; ctx.fillRect(-w * 0.04, -h * 0.15, w * 0.08, h * 0.15);
+      ctx.fillStyle = col;
+      for (let k = 0; k < 3; k++) { const t = h * (0.15 + k * 0.25), s = w * (0.5 - k * 0.12); ctx.beginPath(); ctx.moveTo(-s, -t); ctx.lineTo(0, -t - h * 0.45); ctx.lineTo(s, -t); ctx.closePath(); ctx.fill(); }
+      break;
+    case 'fern':
+      ctx.strokeStyle = col; ctx.lineWidth = Math.max(1, h * 0.05);
+      if (h > 3 * (w / h)) { ctx.strokeStyle = '#5a4630'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -h * 0.75); ctx.stroke(); ctx.strokeStyle = col; ctx.translate(0, -h * 0.75); h *= 0.4; }
+      for (let k = 0; k < 7; k++) { const a = -Math.PI + (k + 0.5) * Math.PI / 7; ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(Math.cos(a) * h * 0.5, Math.sin(a) * h * 0.9, Math.cos(a) * h, Math.sin(a) * h * 0.6); ctx.stroke(); }
+      break;
+    case 'mushroom':
+      ctx.fillStyle = '#d8ccb8'; ctx.fillRect(-w * 0.06, -h, w * 0.12, h);
+      ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(0, -h, w * 0.5, h * 0.22, 0, Math.PI, 0); ctx.fill(); ctx.stroke();
+      break;
+    case 'bamboo':
+      ctx.strokeStyle = col; ctx.lineWidth = Math.max(1.5, w * 0.05);
+      for (let k = -2; k <= 2; k++) { const sx = k * w * 0.12, sh = h * (0.75 + r() * 0.25); ctx.beginPath(); ctx.moveTo(sx, 0); ctx.quadraticCurveTo(sx, -sh * 0.6, sx + k * w * 0.08, -sh); ctx.stroke(); for (let j = 1; j < 6; j++) { ctx.beginPath(); ctx.moveTo(sx - 2, -sh * j / 6); ctx.lineTo(sx + 2, -sh * j / 6); ctx.stroke(); } }
+      break;
+    case 'spiky':
+      ctx.strokeStyle = col; ctx.lineWidth = Math.max(1.2, w * 0.05);
+      for (let k = 0; k < 9; k++) { const a = -Math.PI + (k + 0.5) * Math.PI / 9; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * w * 0.5, Math.sin(a) * h); ctx.stroke(); }
+      break;
+    case 'mangrove':
+      ctx.strokeStyle = '#5a4630'; ctx.lineWidth = Math.max(1, w * 0.03);
+      for (let k = -3; k <= 3; k++) { ctx.beginPath(); ctx.moveTo(k * w * 0.12, 2); ctx.quadraticCurveTo(k * w * 0.06, -h * 0.3, 0, -h * 0.45); ctx.stroke(); }
+      ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(0, -h * 0.7, w * 0.55, h * 0.3, 0, 0, Math.PI * 2); ctx.fill();
+      break;
+    case 'glass':
+      ctx.strokeStyle = col; ctx.lineWidth = Math.max(1.5, w * 0.05);
+      const branch = (x0, y0, len, a, d) => { if (d > 3) return; const x1 = x0 + Math.cos(a) * len, y1 = y0 + Math.sin(a) * len; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); branch(x1, y1, len * 0.6, a - 0.6, d + 1); branch(x1, y1, len * 0.6, a + 0.5, d + 1); };
+      branch(0, 0, h * 0.45, -Math.PI / 2, 0);
+      break;
+    case 'umbrella':
+      ctx.strokeStyle = '#5a4630'; ctx.lineWidth = Math.max(1.5, w * 0.05); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -h * 0.8); ctx.stroke();
+      ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(0, -h * 0.85, w * 0.7, h * 0.15, 0, 0, Math.PI * 2); ctx.fill();
+      break;
+    case 'emergent':
+      ctx.fillStyle = '#6b5a44'; ctx.beginPath(); ctx.moveTo(-w * 0.1, 0); ctx.lineTo(-w * 0.04, -h * 0.8); ctx.lineTo(w * 0.04, -h * 0.8); ctx.lineTo(w * 0.1, 0); ctx.fill();
+      ctx.fillStyle = col; for (let k = -1; k <= 1; k++) { ctx.beginPath(); ctx.ellipse(k * w * 0.3, -h * 0.85 - Math.abs(k) * -h * 0.03, w * 0.35, h * 0.14, 0, 0, Math.PI * 2); ctx.fill(); }
+      break;
+    case 'water':
+      ctx.strokeStyle = col; ctx.lineWidth = 1.5;
+      for (let k = -2; k <= 2; k++) { ctx.beginPath(); ctx.moveTo(k * 3, 0); ctx.quadraticCurveTo(k * 4, -h * 0.5, k * 5, -h); ctx.stroke(); }
+      break;
+    case 'carpet':
+      ctx.strokeStyle = col; ctx.lineWidth = 1.2;
+      for (let k = 0; k < Math.max(3, w / 2); k++) { const sx = (r() - 0.5) * w, sh = Math.max(2, h * (0.5 + r() * 0.5)); ctx.beginPath(); ctx.moveTo(sx, 0); ctx.lineTo(sx + (r() - 0.5) * 3, -sh); ctx.stroke(); }
+      break;
+    default:
+      ctx.fillStyle = '#5a4630'; ctx.fillRect(-w * 0.05, -h * 0.55, w * 0.1, h * 0.55);
+      ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(0, -h * 0.65, w * 0.48, h * 0.38, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+}
+
+function stone(ctx, s, x, y, size, r) {
+  ctx.save(); ctx.translate(x, y); ctx.fillStyle = s.col; ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 1;
+  switch (s.shape) {
+    case 'Rounded': ctx.beginPath(); ctx.ellipse(0, -size * 0.35, size * 0.6, size * 0.4, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); break;
+    case 'Angular': case 'Jagged': { ctx.beginPath(); const n = s.shape === 'Jagged' ? 7 : 5; for (let k = 0; k <= n; k++) { const a = Math.PI + k * Math.PI / n; const rr = size * (s.shape === 'Jagged' && k % 2 ? 0.9 : 0.55) * (0.8 + r() * 0.4); ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } ctx.closePath(); ctx.fill(); ctx.stroke(); break; }
+    case 'Flat': ctx.fillRect(-size * 0.7, -size * 0.3, size * 1.4, size * 0.3); ctx.strokeRect(-size * 0.7, -size * 0.3, size * 1.4, size * 0.3); break;
+    case 'Flaky': for (let k = 0; k < 4; k++) { ctx.fillRect(-size * 0.6 + k * 2, -size * 0.18 * (k + 1), size * 1.1, size * 0.14); } break;
+    case 'Columnar': for (let k = -1; k <= 1; k++) { const hh = size * (1.2 + r() * 0.6); ctx.fillRect(k * size * 0.32 - size * 0.14, -hh, size * 0.28, hh); ctx.strokeRect(k * size * 0.32 - size * 0.14, -hh, size * 0.28, hh); } break;
+    case 'Porous': ctx.beginPath(); ctx.ellipse(0, -size * 0.35, size * 0.6, size * 0.4, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = 'rgba(0,0,0,0.3)'; for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.arc((r() - 0.5) * size * 0.7, -size * (0.2 + r() * 0.3), size * 0.07, 0, Math.PI * 2); ctx.fill(); } break;
+    case 'Crystalline': for (let k = -1; k <= 1; k++) { ctx.beginPath(); ctx.moveTo(k * size * 0.3 - size * 0.12, 0); ctx.lineTo(k * size * 0.3 + k * size * 0.1, -size * (1 + r() * 0.6)); ctx.lineTo(k * size * 0.3 + size * 0.12, 0); ctx.closePath(); ctx.fill(); ctx.stroke(); } break;
+    default: for (let k = 0; k < 10; k++) { ctx.fillRect((r() - 0.5) * size * 2, -r() * 2, 1.5, 1.5); }
+  }
+  ctx.restore();
+}
+
+function draw(life) {
+  const b = cur, cv = $('cut'), dpr = window.devicePixelRatio || 1;
+  const W = cv.clientWidth, H = cv.clientHeight;
+  cv.width = W * dpr; cv.height = H * dpr;
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const g = ground(b);
+  const sea = H * 0.72, k = (H * 0.42) / Math.max(g.peak, 10);
+  const kp = (H * 0.4) / Math.max(4, ...b.plants.map(p => p.h[1]));
+  const X = x => x * W, Y = m => sea - m * k;
+  const sky = ctx.createLinearGradient(0, 0, 0, sea);
+  sky.addColorStop(0, css('--sky-top')); sky.addColorStop(1, css('--sky-low'));
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, W, sea);
+  const deep = ctx.createLinearGradient(0, sea, 0, H);
+  deep.addColorStop(0, css('--sea')); deep.addColorStop(1, css('--sea-deep'));
+  ctx.fillStyle = deep; ctx.fillRect(0, sea, W, H - sea);
+  const zoneCol = x => x < 0.22 ? b.looks.beach : x < 0.5 ? b.looks.low : x < 0.72 ? b.looks.mid : x > 0.89 && g.cliff ? b.looks.cliff : b.looks.high;
+  for (let px = 0; px < W; px += 2) {
+    const x = px / W, y = yAt(g.pts, x);
+    ctx.fillStyle = zoneCol(x); ctx.fillRect(px, Y(y), 2.2, H - Y(y));
+  }
+  ctx.fillStyle = 'rgba(0,0,0,0.15)';
+  for (let px = 0; px < W; px += 2) { const y = yAt(g.pts, px / W); if (y < 0) ctx.fillRect(px, sea, 2.2, Y(y) - sea); }
+  const pond = [0.36, 0.4];
+  ctx.fillStyle = b.looks.lake; ctx.beginPath(); ctx.moveTo(X(pond[0]), Y(yAt(g.pts, pond[0]))); ctx.quadraticCurveTo(X(0.38), Y(yAt(g.pts, 0.38)) + 10, X(pond[1]), Y(yAt(g.pts, pond[1]))); ctx.fill();
+  const r = rnd(hash(b.id));
+  for (const s of b.stones) {
+    const place = { Beach: [0.13, 0.22], River: pond, Cliff: g.cliff ? [0.86, 0.91] : [0.8, 0.88], High: [0.74, 0.86], Low: [0.24, 0.46], Everywhere: [0.2, 0.86] }[s.place];
+    const n = s.shape === 'Fine' ? 6 : s.kind === 'Boulders' || s.kind === 'Columns' ? 3 : 4;
+    for (let i = 0; i < n; i++) { const x = place[0] + r() * (place[1] - place[0]); stone(ctx, s, X(x), Y(yAt(g.pts, x)) + 1, s.kind === 'Boulders' ? 9 : s.kind === 'Columns' ? 11 : 6, r); }
+  }
+  const order = ['Ground', 'Shore', 'Water', 'Understory', 'Canopy'];
+  const drawn = [...b.plants].sort((p, q) => order.indexOf(q.layer) - order.indexOf(p.layer));
+  for (const p of drawn) {
+    const kind = shapeOf(p.n);
+    const zones = p.at.map(a => ZONES[a]).filter(Boolean);
+    const count = { Grove: 5, Scattered: 3, Clump: 3, Lone: 1, Carpet: 10, Fringe: 4 }[p.habit] ?? 3;
+    const pr = rnd(hash(p.n));
+    for (let i = 0; i < count; i++) {
+      const z = zones[i % zones.length];
+      const x = z[0] + pr() * (z[1] - z[0]);
+      const h = (p.h[0] + pr() * (p.h[1] - p.h[0])) * kp;
+      const w = Math.max(6, kind === 'carpet' ? 26 : h * (kind === 'conifer' ? 0.45 : kind === 'umbrella' ? 0.9 : 0.6));
+      const leaf = kind === 'mushroom' ? b.looks.low : p.layer === 'Canopy' ? shade(b.looks.low, -0.15) : p.layer === 'Understory' ? shade(b.looks.low, 0.1) : shade(b.looks.mid, 0.05);
+      plant(ctx, kind, X(x), Y(yAt(g.pts, x)) + 1, Math.max(3, h), w, leaf, 'rgba(0,0,0,0.3)', pr);
+    }
+  }
+  ctx.font = `500 11px ${css('--body')}`; ctx.textAlign = 'center';
+  const here = life.filter(a => a.here);
+  const land = { Prey: [0.26, 0.66], Predator: [0.5, 0.84], Scavenger: [0.3, 0.8], Shore: [0.14, 0.21], Myth: [0.6, 0.86] };
+  const lr = rnd(hash(b.id + 'a'));
+  const placed = [];
+  for (const a of here) {
+    let x, y;
+    if (a.role === 'Bird') { x = 0.05 + lr() * 0.9; y = 18 + lr() * (sea * 0.35); }
+    else if (a.role === 'Fish') { x = 0.02 + lr() * 0.1; y = sea + 16 + lr() * (H - sea - 30); }
+    else { const z = land[a.role] || [0.3, 0.7]; x = z[0] + lr() * (z[1] - z[0]); y = Y(yAt(g.pts, x)) - 6; }
+    let px = X(x);
+    for (const q of placed) if (Math.abs(q[0] - px) < 70 && Math.abs(q[1] - y) < 14) y -= 14;
+    placed.push([px, y]);
+    const hunts = a.role === 'Predator' || (a.role === 'Myth' && a.eats.length);
+    ctx.fillStyle = hunts ? css('--bloom') : a.role === 'Myth' ? css('--leaf') : css('--ink');
+    ctx.beginPath(); ctx.arc(px, y, 3, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = a.role === 'Fish' ? '#ffffff' : css('--ink');
+    ctx.fillText(a.n, px, y - 6);
+  }
+  ctx.textAlign = 'left'; ctx.font = `10px ${css('--mono')}`; ctx.fillStyle = css('--ink');
+  const unit = Math.max(...b.plants.map(p => p.h[1])) > 12 ? 10 : 1;
+  const bar = unit * kp;
+  ctx.fillRect(W - 92, 14, 2, bar); ctx.fillText(`${unit} m of plant`, W - 86, 14 + bar / 2 + 3);
+  ctx.fillStyle = css('--ink-soft'); ctx.fillText(`summit ${Math.round(g.peak)} m, not to the plants' scale`, 10, 16);
+  const labels = [[0.17, b.names.beach], [0.36, b.names.low], [0.6, b.names.mid], [0.8, b.names.high]];
+  if (g.cliff) labels.push([0.9, b.names.cliff]);
+  ctx.font = `italic 12px ${css('--display')}`; ctx.textAlign = 'center';
+  for (const [x, t] of labels) { ctx.fillStyle = '#ffffff'; ctx.globalAlpha = 0.85; ctx.fillText(t, X(x), H - 8); ctx.globalAlpha = 1; }
+}
+
+function shade(hex, amt) {
+  const n = parseInt(hex.slice(1), 16);
+  const f = c => Math.max(0, Math.min(255, Math.round(c + (amt > 0 ? (255 - c) * amt : c * amt))));
+  return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`;
+}
+
+$('size').oninput = fill;
+$('strange').oninput = fill;
+window.addEventListener('resize', () => cur && fill());
+window.addEventListener('hashchange', () => { const id = location.hash.slice(1); if (all.some(b => b.id === id)) show(id); });
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => cur && fill());
+
+(async () => {
+  all = await (await fetch('nature.json')).json();
+  let first = location.hash.slice(1);
+  if (!all.some(b => b.id === first)) { try { first = localStorage.getItem('field-guide-biome') || 'jungle'; } catch { first = 'jungle'; } }
+  show(all.some(b => b.id === first) ? first : 'jungle');
+})();
+</script>
