@@ -523,6 +523,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | K14 | Gorges that look worn, not carved: walls that vary in steepness, a plunge pool and spray under the falls, the river's bends kept below the bridge; the city's port quarter set at its quay (D35) | S | later | user |  | D35 accepted | `docs/adr/0035-trails-lead-to-views.md` |
 | K15 | The user decides the three open proposals: the world as a chart in a browser (D32), rivers, gorges and rope bridges (D35), and views with lookouts, trails and giveaways (D36) | S | decide | user |  | the user's word on each | `docs/DECISIONS.md` |
 | K16 | A generated island tells the game what its ground is at a point (one face on the islands' plan, with its test), so the ground step can colour it by biome (needed by I08) | S | ready | builder (pc) |  |  | `docs/backlog/I01-islands-in-play.md` |
+| K17 | The loop's pace: decide the asks' clock, how asks pay, how far the city is and how often storms meet a crossing (the user: "seems way too slow") | S | decide | user |  | the user's choices on the five recommendations in the issue | `docs/studies/gameplay-loop-2026-11-23.md` |
 
 ## Ideas with no task yet
 

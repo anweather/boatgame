@@ -60,7 +60,7 @@
         { "id": "fighting-with-the-boat", "name": "Fighting with the boat", "tasks": ["B295", "B297", "B298", "B300"] }
       ] },
       { "id": "go-and-come-back", "name": "A reason to go and a reason to come back", "about": "Asks, trade, earning better boats, and the story.", "features": [
-        { "id": "asks-and-trade", "name": "Asks, coins and trade", "tasks": ["G01", "G02", "G04", "K05", "K06", "I06"] },
+        { "id": "asks-and-trade", "name": "Asks, coins and trade", "tasks": ["K17", "G01", "G02", "G04", "K05", "K06", "I06"] },
         { "id": "fishing-and-hirelings", "name": "Fishing and hired hands", "tasks": ["G03", "G05"] },
         { "id": "earning-the-boats", "name": "Earning the canoe and the ship", "tasks": ["B266"] },
         { "id": "story", "name": "The story", "tasks": ["S02"] },
