@@ -36,7 +36,7 @@ public interface IMadeGround
 
 public static class MadeLooks
 {
-    public const float FarShade = 0.8f;
+    public const float FarShade = 0.9f;
 
     public static bool Water(MadeLook look) => look == MadeLook.Lake || look == MadeLook.River;
 
@@ -51,7 +51,7 @@ public static class MadeLooks
 
     public static Color Far(IMadeGround ground, Vector2 local, float mottle = 1f)
     {
-        var c = ground.Look(ground.GroundAt(local)) * (FarShade * mottle);
+        var c = ground.Look(ground.GroundAt(local)).linear * (FarShade * mottle);
         c.a = 1f;
         return c;
     }

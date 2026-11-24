@@ -63,7 +63,16 @@ public static class GrassPlan
         return clear;
     }
 
-    public static Patch Near(IslandPlan plan, Vector3[] verts, Vector3[] normals, Color[] colors, int n, float step, Vector2 eye, float reach)
+    public static Vector3 GroundNormal(float[] heights, int n, float step, int i, int j)
+    {
+        int l = Mathf.Max(i - 1, 0), r = Mathf.Min(i + 1, n - 1), d = Mathf.Max(j - 1, 0), u = Mathf.Min(j + 1, n - 1);
+        float dx = (heights[j * n + r] - heights[j * n + l]) / ((r - l) * step), dz = (heights[u * n + i] - heights[d * n + i]) / ((u - d) * step);
+        return new Vector3(-dx, 1f, -dz).normalized;
+    }
+
+    public static Vector3 GroundPoint(float[] heights, int n, float step, float half, int k) => new(-half + k % n * step, heights[k], -half + k / n * step);
+
+    public static Patch Near(IslandPlan plan, float[] heights, Color[] colors, int n, float step, Vector2 eye, float reach)
     {
         var local = eye - plan.centre;
         float half = plan.half;
@@ -82,7 +91,8 @@ public static class GrassPlan
         {
             if (!clear.TryGetValue(k, out float c))
             {
-                c = verts[k].y < Lowest ? 0f : Clear(plan, plan.centre + new Vector2(verts[k].x, verts[k].z), step);
+                var p = GroundPoint(heights, n, step, half, k);
+                c = p.y < Lowest ? 0f : Clear(plan, plan.centre + new Vector2(p.x, p.z), step);
                 clear[k] = c;
             }
             return c;
@@ -91,8 +101,8 @@ public static class GrassPlan
         {
             if (index.TryGetValue(k, out int at)) return at;
             at = vs.Count;
-            vs.Add(verts[k]);
-            ns.Add(normals[k]);
+            vs.Add(GroundPoint(heights, n, step, half, k));
+            ns.Add(GroundNormal(heights, n, step, k % n, k / n));
             var c = colors[k];
             cs.Add(new Color(c.r, c.g, c.b, ClearAt(k)));
             index[k] = at;

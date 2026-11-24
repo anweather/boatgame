@@ -1,0 +1,14 @@
+# I16: the hand-over from an island's far shape to its raised ground, 2 km from its middle (Reach.LowNear): each of six of the island maker's islands from the deck 50 m outside it (the far shape drawn) and 50 m inside (the raised island), looking at its middle; taken with views.mjs --game -made-islands.
+# name  hour  place  yaw  pitch  fov  weather  with  near
+handover-city-far  15.5  xyz:-10241,3,17218  323  1  60  as=flown  -  -
+handover-city-near  15.5  xyz:-10301,3,17298  323  1  60  as=flown  -  -
+handover-gorge-far  15.5  xyz:30865,3,-1380  323  1  60  as=flown  -  -
+handover-gorge-near  15.5  xyz:30805,3,-1300  323  1  60  as=flown  -  -
+handover-islet-far  15.5  xyz:-4140,3,-7964  323  1  60  as=flown  -  -
+handover-islet-near  15.5  xyz:-4200,3,-7884  323  1  60  as=flown  -  -
+handover-downs-far  15.5  xyz:1938,3,10121  323  1  60  as=flown  -  -
+handover-downs-near  15.5  xyz:1878,3,10201  323  1  60  as=flown  -  -
+handover-mangrove-far  15.5  xyz:7146,3,4317  323  1  60  as=flown  -  -
+handover-mangrove-near  15.5  xyz:7086,3,4397  323  1  60  as=flown  -  -
+handover-pines-far  15.5  xyz:23930,3,7942  323  1  60  as=flown  -  -
+handover-pines-near  15.5  xyz:23870,3,8022  323  1  60  as=flown  -  -

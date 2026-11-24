@@ -28,6 +28,7 @@ public sealed class GroundLookStep : RaisingStep
         g.layers.SetPixelData(layers.rgba, 0);
         g.layers.Apply(false, true);
         g.layersRect = new Vector4(layers.corner.x, layers.corner.y, layers.Per.x, layers.Per.y);
+        island.layers = null;
         shading.SetTexture(LayersId, g.layers);
         shading.SetVector(LayersRectId, g.layersRect);
         var shade = island.shade;

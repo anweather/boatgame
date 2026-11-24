@@ -33,6 +33,15 @@ public class FarShapes : MonoBehaviour
 
     public int Drawn { get; private set; }
 
+    public string Holding()
+    {
+        var detail = new int[3];
+        foreach (var f in far.Values) detail[Mathf.Clamp(f.plan.Detail, 0, 2)]++;
+        return $"{far.Count} far shapes, their plans {detail[0]} stand-ins, {detail[1]} coarse, {detail[2]} whole";
+    }
+
+    public void LetGoAll() => Clear();
+
     public bool Ready
     {
         get

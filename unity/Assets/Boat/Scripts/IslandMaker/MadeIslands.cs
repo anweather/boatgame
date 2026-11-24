@@ -5,7 +5,7 @@ using UnityEngine;
 // The island maker's islands handed to the islands' plan (K02): installed as IslandPlan.Source, it lays a world's islands out once a seed (the seascapes, D33; the great sites and the five cities, D29), makes each island the first time it is asked for (shaped, its sites planned and its ground worked, D28 to D30, D34) and gives it as an IslandPlan whose ground is the made island's own (MadeGround: worked out once, on the ground mesh's own grid, in tiles as they are first asked for, and read between its points as the mesh is drawn), wrapped east to west with the world. Home, the wreck cay and the forest island stay the plan's own. Safe to ask from any thread.
 public sealed class MadeGround : IMadeGround
 {
-    public const int Tile = 32;
+    public const int Tile = 32, TileBytes = Tile * Tile * (4 * 4 + 1);
 
     public readonly IslandShape shape;
     public readonly float reach, cell;
@@ -281,6 +281,36 @@ public sealed class MadeIslands : IIslandSource
         }
     }
 
+    public int Busy(Vector2 focus)
+    {
+        lock (waiting)
+        {
+            int n = working > 0 && IslandPlan.Making > 0 ? 1 : 0;
+            foreach (var x in waiting)
+                if (World.Distance(x.p.centre, focus) - x.p.recipe.Reach < (x.whole ? WholeWithin : MakeWithin)) n++;
+            return n;
+        }
+    }
+
+    public string Holding()
+    {
+        int whole = 0, coarse = 0, outlines = 0, placed = 0, sites = 0, tiles = 0, waits;
+        lock (worlds)
+            foreach (var w in worlds.Values)
+                lock (w)
+                {
+                    whole += w.made.Count;
+                    coarse += w.coarse.Count;
+                    outlines += w.outlines.Count;
+                    placed += w.placed.Count;
+                    sites += w.plans.Count;
+                    foreach (var p in w.made.Values) tiles += p.made is MadeGround g ? g.TilesMade : 0;
+                    foreach (var p in w.coarse.Values) tiles += p.made is MadeGround g ? g.TilesMade : 0;
+                }
+        lock (waiting) waits = waiting.Count;
+        return $"whole {whole}, coarse {coarse}, outlines {outlines}, placed {placed}, sites {sites}, ground tiles {tiles} ({tiles * MadeGround.TileBytes / 1048576.0:0.0} MB), waiting {waits}";
+    }
+
     public System.Exception Failed { get; private set; }
 
     public static MadeIslands Use(bool background = false)
@@ -355,6 +385,7 @@ public sealed class MadeIslands : IIslandSource
     public static IslandPlan Outline(PlacedIsland p)
     {
         var r = p.recipe;
+        float peak = OutlinePeak(r);
         return new IslandPlan
         {
             kind = r.form == Landform.Shelf ? IslandKind.Cay : IslandKind.High,
@@ -365,23 +396,38 @@ public sealed class MadeIslands : IIslandSource
             stretch = r.stretch,
             turn = r.turn,
             rough = r.rough,
-            peak = r.peak,
-            hills = OutlineHills(r),
+            peak = peak,
+            hills = OutlineHills(r, peak),
             ridge = r.turn,
             deep = r.deep,
             reefAt = r.reef == ReefKind.None ? 0f : r.radius + r.reefOut,
             reefWidth = r.reefWidth,
             lagoon = r.lagoon,
-            palms = r.biome.id == "palms" ? 1f : 0f,
+            palms = 0f,
             rocks = 0,
             outline = true,
         };
     }
 
-    public static int OutlineHills(IslandRecipe r) => r.peak < OutlineLowest ? 0 : Mathf.Clamp(1 + Mathf.FloorToInt(r.radius / OutlineHillApart), 1, OutlineMostHills);
+    public static float OutlinePeak(IslandRecipe r)
+    {
+        var shape = new IslandShape(r);
+        float highest = 0f, reach = r.Reach;
+        for (int j = 0; j < OutlineSamples; j++)
+            for (int i = 0; i < OutlineSamples; i++)
+            {
+                var at = new Vector2((i + 0.5f) / OutlineSamples * 2f - 1f, (j + 0.5f) / OutlineSamples * 2f - 1f) * reach;
+                highest = Mathf.Max(highest, shape.Height(at));
+            }
+        return Mathf.Min(highest, r.peak);
+    }
 
-    public const float OutlineLowest = 1f, OutlineHillApart = 250f;
-    public const int OutlineMostHills = 4;
+    static float PalmsOf(IslandRecipe r) => r.biome.id == "palms" ? 1f : 0f;
+
+    public static int OutlineHills(IslandRecipe r, float peak) => peak < OutlineLowest ? 0 : Mathf.Clamp(1 + Mathf.FloorToInt(r.radius / OutlineHillApart), 1, OutlineMostHills);
+
+    public const float OutlineLowest = 5f, OutlineHillApart = 250f;
+    public const int OutlineMostHills = 4, OutlineSamples = 32;
 
     void Ask(Laid w, PlacedIsland p)
     {
@@ -447,6 +493,8 @@ public sealed class MadeIslands : IIslandSource
         var plan = Outline(p);
         plan.outline = false;
         plan.coarse = true;
+        plan.peak = p.recipe.peak;
+        plan.palms = PalmsOf(p.recipe);
         var ground = new MadeGround(shape, plan.half, plan.half * 2f / (CoarsePoints - 1));
         ground.Warm();
         plan.made = ground;
@@ -488,7 +536,7 @@ public sealed class MadeIslands : IIslandSource
             reefAt = r.reef == ReefKind.None ? 0f : r.radius + r.reefOut,
             reefWidth = r.reefWidth,
             lagoon = r.lagoon,
-            palms = r.biome.id == "palms" ? 1f : 0f,
+            palms = PalmsOf(r),
             rocks = 0,
         };
         plan.GridPoints(out float step);

@@ -10,7 +10,7 @@ public sealed class GrassShells
     static readonly int ShellId = Shader.PropertyToID("_GrassShell"), SlabId = Shader.PropertyToID("_GrassSlab");
 
     readonly IslandPlan plan;
-    readonly Vector3[] verts, normals;
+    readonly float[] heights;
     readonly Color[] colors;
     readonly int n;
     readonly float step;
@@ -20,11 +20,10 @@ public sealed class GrassShells
 
     public int Triangles => patch == null ? 0 : patch.tris.Length / 3;
 
-    public GrassShells(IslandPlan plan, Vector3[] verts, Vector3[] normals, Color[] colors, int n, float step, System.Action<MaterialPropertyBlock> shade)
+    public GrassShells(IslandPlan plan, float[] heights, Color[] colors, int n, float step, System.Action<MaterialPropertyBlock> shade)
     {
         this.plan = plan;
-        this.verts = verts;
-        this.normals = normals;
+        this.heights = heights;
         this.colors = colors;
         this.n = n;
         this.step = step;
@@ -63,7 +62,7 @@ public sealed class GrassShells
 
     void Rebuild(Vector2 at)
     {
-        patch = GrassPlan.Near(plan, verts, normals, colors, n, step, at, GrassPlan.Reach + GrassPlan.MovedBy);
+        patch = GrassPlan.Near(plan, heights, colors, n, step, at, GrassPlan.Reach + GrassPlan.MovedBy);
         if (mesh == null) mesh = new Mesh { name = "Grass", hideFlags = HideFlags.DontSave };
         mesh.Clear();
         mesh.indexFormat = patch.verts.Length > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16;

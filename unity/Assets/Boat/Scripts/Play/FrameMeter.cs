@@ -315,7 +315,15 @@ public class FrameMeter : MonoBehaviour
             // The islands near the view are built on other threads; the kept clouds settle.
             float until = Time.realtimeSinceStartup + settle;
             while (Time.realtimeSinceStartup < until || (Islands.Instance != null && !Islands.Instance.Ready && Time.realtimeSinceStartup < until + 30f)) yield return null;
-            double settledFrom = v.sail ? Settled() : 0.0;
+            double settledFrom = 0.0;
+            string heldFrom = null;
+            if (v.sail)
+            {
+                StartOfSail(v);
+                yield return Idle();
+                settledFrom = Settled();
+                heldFrom = Held();
+            }
             Begin();
             Cost.Report();
             if (v.arrive != null) yield return Arrive(v);
@@ -323,7 +331,11 @@ public class FrameMeter : MonoBehaviour
             var t = Stop();
             if (v.sail)
             {
+                yield return Idle();
                 seen.AppendLine($"# {v.name}: the managed heap after a full collection {settledFrom:0.0} MB before the sail, {Settled():0.0} MB after it");
+                seen.AppendLine($"# {v.name} held before: {heldFrom}");
+                seen.AppendLine($"# {v.name} held after: {Held()}");
+                if (n == views.Count - 1 && System.Array.IndexOf(args, "-bench-weigh") >= 0) Weigh();
                 File.WriteAllText(seenFile, seen.ToString());
             }
             drew.AppendLine($"{v.name}: {BenchViews.Drawn(Sky.Instance, Sea.Instance, Camera.main.transform.position)}");
@@ -378,6 +390,51 @@ public class FrameMeter : MonoBehaviour
         string path = v.past ? $"past it 0.5 km off its reach, from {from0 / 1000f:0.#} km before its middle to as far beyond" : $"from {from0 / 1000f:0.#} to {to / 1000f:0.#} km off its reach";
         seen.AppendLine($"# {v.name}: {samples} samples each {BenchViews.SailEvery:0} m {path} at {speed:0} m/s, {wanted} where its own shape stands {BenchViews.SailClearly} px over the horizon, {failing.Count} with nothing of it drawn a pixel high{where}; the managed heap {heapFrom:0} MB at the start, {Heap():0} MB at the end");
         File.WriteAllText(seenFile, seen.ToString());
+    }
+
+    static void StartOfSail(BenchView v)
+    {
+        int seed = Sky.Instance != null ? Sky.Instance.seed : 1;
+        var p = BenchViews.Arriving(v.arrive, seed);
+        float level = Sea.Instance != null ? Sea.Instance.level : 0f;
+        float from0 = v.past ? BenchViews.From(v) + p.half : BenchViews.From(v);
+        var cam = Camera.main.transform;
+        cam.position = v.past ? BenchViews.SailAt(p, from0, level) : BenchViews.ArriveAt(p, from0 + BenchViews.OffShore(v, p), level);
+    }
+
+    static IEnumerator Idle()
+    {
+        float until = Time.realtimeSinceStartup + 60f;
+        while (Time.realtimeSinceStartup < until)
+        {
+            var cam = Camera.main.transform.position;
+            if (!(IslandPlan.Source is MadeIslands made) || made.Busy(new Vector2(cam.x, cam.z)) == 0 && IslandPlan.Making == 0 && (Islands.Instance == null || Islands.Instance.Ready)) break;
+            yield return null;
+        }
+        for (int i = 0; i < 30; i++) yield return null;
+    }
+
+    static string Held()
+    {
+        var made = IslandPlan.Source as MadeIslands;
+        return $"the island maker: {(made != null ? made.Holding() : "off")}; the far view: {(FarShapes.Instance != null ? FarShapes.Instance.Holding() : "none")}; raised: {(Islands.Instance != null ? Islands.Instance.Built : 0)}; birds: {Colony.Holding()}";
+    }
+
+    static void Weigh()
+    {
+        double was = Settled();
+        seen.AppendLine($"# weighed at the end: {was:0.0} MB as it is");
+        void Less(string what, System.Action letGo)
+        {
+            letGo();
+            double now = Settled();
+            seen.AppendLine($"# weighed at the end: {now:0.0} MB with {what} let go ({was - now:0.0} MB)");
+            was = now;
+        }
+        Less("the birds' colonies", Colony.Forget);
+        Less("the raised islands", () => Islands.Instance?.DropAll());
+        Less("the far shapes", () => FarShapes.Instance?.LetGoAll());
+        Less("the island maker's islands", MadeIslands.Stop);
     }
 
     static double Settled()

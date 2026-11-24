@@ -277,7 +277,10 @@ shows what changed.
   pixel high is `UNSEEN`, and each sail's last line (`#`) counts them. `-bench-sail-past` sails on past it instead, 0.5 km off its reach, from 15 km before
   its middle to as far beyond, looking at it (I14), and the `#` line gives the managed heap at the start and the end;
   `-bench-film <folder>` films each sail from the deck (`<folder>/<view>/`, `FrameMeter.Record`, 6 pictures a second or
-  `-bench-film-rate`): a filmed run's frame times are not the bench's.
+  `-bench-film-rate`): a filmed run's frame times are not the bench's. Since I16 a sail waits at each end until the island
+  maker's worker has nothing left to make near the eye (up to 60 s) before it weighs the heap, and the `#` lines say what the
+  maker, the far view, the raising and the birds held then; `-bench-weigh` lets each go in turn after the last sail and
+  weighs the heap after each (the end of the run: no view may follow it).
 - e.g. `node tools/bench.mjs 2560 1440 "" -bench-views fair-sea,island -bench-seconds 20`;
   run that from Bash, as PowerShell drops the `""`.
 - A run is judged as the median of three no more than 7% below the tip's (the

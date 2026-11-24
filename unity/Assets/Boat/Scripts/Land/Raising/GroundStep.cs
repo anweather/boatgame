@@ -41,11 +41,7 @@ public sealed class GroundStep : RaisingStep
             }
         for (int j = 0; j < n; j++)
             for (int i = 0; i < n; i++)
-            {
-                int l = Mathf.Max(i - 1, 0), r = Mathf.Min(i + 1, n - 1), d = Mathf.Max(j - 1, 0), u = Mathf.Min(j + 1, n - 1);
-                float dx = (island.heights[j * n + r] - island.heights[j * n + l]) / ((r - l) * step), dz = (island.heights[u * n + i] - island.heights[d * n + i]) / ((u - d) * step);
-                island.normals[j * n + i] = new Vector3(-dx, 1f, -dz).normalized;
-            }
+                island.normals[j * n + i] = GrassPlan.GroundNormal(island.heights, n, step, i, j);
         var g = island.Of<Made>();
         g.tris = Grid(n);
         island.layers = GroundLayers.Make(island.heights, n, step, plan.half, GroundLayers.WeatherFrom(island.worldSeed), plan.seed);
@@ -78,6 +74,12 @@ public sealed class GroundStep : RaisingStep
         island.near.Add(ground);
         island.far.Add(farGround);
         g.farPart = farGround;
+        island.verts = island.normals = null;
+        island.looks = null;
+        g.tris = g.farTris = null;
+        g.farVerts = g.farNormals = null;
+        g.farColors = null;
+        g.farLooks = null;
     }
 
     public override Mesh Solid(RaisedIsland island) => island.Of<Made>().mesh;

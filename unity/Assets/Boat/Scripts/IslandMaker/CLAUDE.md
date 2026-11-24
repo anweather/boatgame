@@ -79,7 +79,10 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   `GroundLookStep` sets `_MadeLook` on its ground's two renderers and the biome's palette (`GroundPalette.Of`, for the
   grass) on the island; `Boat/Land` draws the look over its own sand and turf, keeping its grain, wet sand, worn ways and
   coral, and draws rivers and lakes as still water (flat, glossy). The far shape takes the same looks
-  (`IslandFar`, `MadeLooks.Far`: 0.8 of the chart's colour, mottled). Pictures: `views.mjs tools/made-island-looks.txt
+  (`IslandFar`, `MadeLooks.Far`: 0.9 of the chart's colour in linear light, mottled; before I16 the chart's sRGB colour was
+  taken as linear and the far shape stood a third brighter than the raised ground where one hands over to the other, 2 km
+  from the island's middle: `views.mjs tools/made-island-handover.txt <folder> --game -made-islands`, then
+  `python tools/handover.py <folder>` sets the land's colour either side against each other). Pictures: `views.mjs tools/made-island-looks.txt
   <folder> --game -made-islands`; `docs/backlog/pictures/I08/`.
 - **In play, behind a switch** (I07): `MadeIslandsSwitch.On(args, kept)` (plain, `MadeIslandsSwitchTests`): on with
   `-made-islands` on the command line, or with the menu's Debug page's Advanced row "Generated islands" (`Settings.MadeIslandsKept`,
@@ -93,7 +96,9 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   island on the asker's thread: an island asked for and not yet made is given at once as its recipe's **outline**
   (`MadeIslands.Outline`: an `IslandPlan` with the recipe's radius, stretch, peak and reef and `outline` set, its ground
   the plan's own sums, on `OutlineHills` hills along its turn so it stands about as high as the made island will: before I15
-  it had none and stood 2.5 m high, under the horizon from 5 km; `MadeIslandsOutlineSeenTests`), and queued; `Workers` (1) makes the queued islands whose reach is within `MakeWithin` (9 km)
+  it had none and stood 2.5 m high, under the horizon from 5 km; `MadeIslandsOutlineSeenTests`; since I16 its peak is
+  `OutlinePeak`, the highest of its recipe's own shape on a 32 x 32 grid, about 1 ms, so it stands no more than a tenth over
+  its made island and never shrinks as it comes in; under `OutlineLowest` (5 m) it is a dune, and it draws no palm crowns), and queued; `Workers` (1) makes the queued islands whose reach is within `MakeWithin` (9 km)
   of `IslandPlan.Focus` (the eye, set by `Islands` each frame), nearest first, each with its ground's tiles worked
   out before it is handed over (`MadeGround.Warm`), and say so by `IslandPlan.Changes`. Who asks and what each needs:
   the far view (`Reach.Wanted`) the outline and height, until made (`FarShapes` remakes a shape when its island is
@@ -116,6 +121,13 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   outline or coarse plan) and which is let back down to its coarse step past `WholeLetGoPast` (8 km), and all of it past
   `LetGoPast` (15 km). Each step's cost: `MadeIslandStepsCostTests` (the Editor's file, built by the core; long). The
   coarse shape is the whole one's but for the sites' earthworks: its far shape stands within a fifth of the whole's height.
+- **What a long sail holds (I16):** `MadeIslands.Holding()` says what the maker holds (whole, coarse, stand-ins, ground tiles
+  and their MB, waiting) and `Busy(focus)` how much is left to make near the eye; the bench's sails print them with the far
+  view's and the birds' at each end, and `-bench-weigh` lets each holder go in turn at the end of the last sail and weighs
+  the managed heap after each. Measured (I16, the gorge's sail): the raised islands held most of it (89 MB in five), as
+  managed copies of their meshes; a raised island now keeps only its grid's heights and colours once its meshes are made
+  (the grass is laid from the heights, `GrassPlan.Near`), and the surf's field only in its native array and textures.
+  `MadeIslandsMemoryTests` (long, the core) sails the maker alone past the gorge island and weighs it at each end.
 
 - **Rivers and gorges** (D35): `Gorge.River(shape, gorge)` gives a `GorgePlan` (the river's points with ground,
   bed, half width and wall; the falls and the bridge; the rim walk's start and the lookout); `RiverWork` carves it

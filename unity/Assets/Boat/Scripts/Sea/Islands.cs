@@ -34,6 +34,14 @@ public partial class Islands : MonoBehaviour
 
     public IEnumerable<RaisedIsland> Raised => built.Values;
 
+    public int Built => built.Count;
+
+    public void DropAll()
+    {
+        foreach (var b in built.Values) Drop(b);
+        built.Clear();
+    }
+
     void OnEnable()
     {
         Instance = this;

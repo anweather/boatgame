@@ -68,6 +68,24 @@ public sealed class Colony
 
     static readonly Dictionary<(int, float, float), List<Colony>> known = new();
 
+    public static string Holding()
+    {
+        var detail = new int[3];
+        int n;
+        lock (known)
+        {
+            n = known.Count;
+            foreach (var list in known.Values)
+                if (list.Count > 0) detail[Mathf.Clamp(list[0].island.Detail, 0, 2)]++;
+        }
+        return $"{n} islands' birds, their plans {detail[0]} stand-ins, {detail[1]} coarse, {detail[2]} whole";
+    }
+
+    public static void Forget()
+    {
+        lock (known) known.Clear();
+    }
+
     static void Make(IslandPlan island, List<Colony> into)
     {
         foreach (var kind in BirdKind.All)
