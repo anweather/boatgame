@@ -42,6 +42,8 @@ public sealed class GroundStep : RaisingStep
         for (int j = 0; j < n; j++)
             for (int i = 0; i < n; i++)
                 island.normals[j * n + i] = GrassPlan.GroundNormal(island.heights, n, step, i, j);
+        island.colorBytes = new Color32[n * n];
+        for (int k = 0; k < n * n; k++) island.colorBytes[k] = island.colors[k];
         var g = island.Of<Made>();
         g.tris = Grid(n);
         island.layers = GroundLayers.Make(island.heights, n, step, plan.half, GroundLayers.WeatherFrom(island.worldSeed), plan.seed);
@@ -75,6 +77,7 @@ public sealed class GroundStep : RaisingStep
         island.far.Add(farGround);
         g.farPart = farGround;
         island.verts = island.normals = null;
+        island.colors = null;
         island.looks = null;
         g.tris = g.farTris = null;
         g.farVerts = g.farNormals = null;

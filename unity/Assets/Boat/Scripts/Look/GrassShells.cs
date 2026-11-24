@@ -11,7 +11,7 @@ public sealed class GrassShells
 
     readonly IslandPlan plan;
     readonly float[] heights;
-    readonly Color[] colors;
+    readonly Color32[] colors;
     readonly int n;
     readonly float step;
     readonly MaterialPropertyBlock[] shells = new MaterialPropertyBlock[GrassPlan.Shells];
@@ -20,7 +20,7 @@ public sealed class GrassShells
 
     public int Triangles => patch == null ? 0 : patch.tris.Length / 3;
 
-    public GrassShells(IslandPlan plan, float[] heights, Color[] colors, int n, float step, System.Action<MaterialPropertyBlock> shade)
+    public GrassShells(IslandPlan plan, float[] heights, Color32[] colors, int n, float step, System.Action<MaterialPropertyBlock> shade)
     {
         this.plan = plan;
         this.heights = heights;

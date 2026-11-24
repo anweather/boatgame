@@ -33,6 +33,9 @@ public sealed class RocksStep : RaisingStep
             g.far = RaisedIsland.MakeMesh("Rocks, far", rocks.farVerts, rocks.farNormals, rocks.farColors, rocks.farTris);
             island.far.Add(RaisedIsland.Part(island.root.transform, "Rocks, far", g.far, material));
         }
+        rocks.verts = rocks.normals = rocks.farVerts = rocks.farNormals = null;
+        rocks.colors = rocks.farColors = null;
+        rocks.tris = rocks.farTris = null;
     }
 
     public override Mesh Solid(RaisedIsland island) => island.Of<Made>().mesh;

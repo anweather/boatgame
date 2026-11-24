@@ -15,6 +15,7 @@ public sealed class RaisedIsland
     public float[] heights;
     public Vector3[] verts, normals;
     public Color[] colors;
+    public Color32[] colorBytes;
     public Vector4[] looks;
     public GroundLayers.Map layers;
     public PalmPlan.ShadeMap shade;

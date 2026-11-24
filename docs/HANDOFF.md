@@ -445,8 +445,10 @@ Since the last handoff:
   commits change two modules or more (`docs/studies/modules-2026-11-22.md`).
 - **The island maker's islands at sea, behind a switch** (I07): `-made-islands`, or the Debug page's Advanced "Generated islands"
   row from the next start, puts the island maker's islands in the world (home, the wreck cay and the forest island as
-  before), raised by today's steps in today's colours; off by default, and then nothing changes. Slow: an island is made
-  the first time anything asks for it, on the main thread, and the far view asks for every one within 40 km.
+  before), raised by today's steps in today's colours; off by default, and then nothing changes. Since I12 to I16 an island
+  is made on a worker in three steps as one comes near (a stand-in no taller than the island, a coarse island within 12
+  km, the whole within 5 km); a raised island keeps only its heights and byte colours once drawn, and the far shape takes
+  the raised ground's colours, so the hand-over 2 km out is no step darker (I16).
 
 ## Decisions from the user to keep
 

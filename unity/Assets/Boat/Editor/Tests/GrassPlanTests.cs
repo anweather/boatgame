@@ -54,12 +54,12 @@ public class GrassPlanTests
         var plan = IslandPlan.Home(1);
         int n = plan.GridPoints(out float step);
         var heights = new float[n * n];
-        var colors = new Color[n * n];
+        var colors = new Color32[n * n];
         for (int j = 0; j < n; j++)
             for (int i = 0; i < n; i++)
             {
                 heights[j * n + i] = 5f;
-                colors[j * n + i] = new Color(0f, 0f, 0f, 1f);
+                colors[j * n + i] = new Color32(0, 0, 0, 255);
             }
         int near = 0, grassedBefore = 0, grassedNow = 0;
         for (int m = 0; m < plan.path.points.Count; m += 4)
@@ -87,12 +87,12 @@ public class GrassPlanTests
         var plan = IslandPlan.Home(1);
         int n = plan.GridPoints(out float step);
         var heights = new float[n * n];
-        var colors = new Color[n * n];
+        var colors = new Color32[n * n];
         for (int j = 0; j < n; j++)
             for (int i = 0; i < n; i++)
             {
                 heights[j * n + i] = 5f;
-                colors[j * n + i] = new Color(0f, 0f, 0f, 1f);
+                colors[j * n + i] = new Color32(0, 0, 0, 255);
             }
         var eye = plan.village + new Vector2(30f, 25f);
         float reach = GrassPlan.Reach + GrassPlan.MovedBy;

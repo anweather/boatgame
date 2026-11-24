@@ -72,7 +72,7 @@ public static class GrassPlan
 
     public static Vector3 GroundPoint(float[] heights, int n, float step, float half, int k) => new(-half + k % n * step, heights[k], -half + k / n * step);
 
-    public static Patch Near(IslandPlan plan, float[] heights, Color[] colors, int n, float step, Vector2 eye, float reach)
+    public static Patch Near(IslandPlan plan, float[] heights, Color32[] colors, int n, float step, Vector2 eye, float reach)
     {
         var local = eye - plan.centre;
         float half = plan.half;
@@ -103,7 +103,7 @@ public static class GrassPlan
             at = vs.Count;
             vs.Add(GroundPoint(heights, n, step, half, k));
             ns.Add(GroundNormal(heights, n, step, k % n, k / n));
-            var c = colors[k];
+            Color c = colors[k];
             cs.Add(new Color(c.r, c.g, c.b, ClearAt(k)));
             index[k] = at;
             return at;
