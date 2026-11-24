@@ -92,7 +92,7 @@
       { "id": "checks", "name": "Checks that can be trusted", "about": "Pictures, scripted runs and frame-rate lines that say the same thing twice.", "features": [
         { "id": "picture-checks", "name": "Picture checks", "tasks": ["T57", "T65", "T67"] },
         { "id": "scripted-runs", "name": "Scripted runs and their numbers", "tasks": ["T70", "T04", "T46", "B46", "T73", "T74"] },
-        { "id": "backlog-in-issues", "name": "The backlog in GitHub's issues", "tasks": ["T72", "T76", "T77"] }
+        { "id": "backlog-in-issues", "name": "The backlog in GitHub's issues", "tasks": ["T72", "T76", "T77", "T78"] }
       ] },
       { "id": "tidy-code", "name": "Tidy code", "about": "The agreed words in the code and no stale comments.", "features": [
         { "id": "words-and-comments", "name": "Agreed words, no comments", "tasks": ["L03", "C02"] }
