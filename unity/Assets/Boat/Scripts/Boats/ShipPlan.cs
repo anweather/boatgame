@@ -560,7 +560,7 @@ public static class ShipPlan
         return fore - aft;
     }
     public const float SlipsAcross = 1f;
-    public const float RudderArea = 4f, SeaAnchorArea = 7f, Windage = 120f, PumpStroke = 0.12f;
+    public const float RudderArea = 2.4f, SeaAnchorArea = 7f, Windage = 120f, PumpStroke = 0.12f;
     public const float WindageAhead = Windage * Beam / Length;
 
     public static float UnderAt(BoatDesign d, float z) => Fin.UnderAt(d, Waterline, z);
