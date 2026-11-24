@@ -131,7 +131,11 @@ may pass its own `-save-folder`, never inside the player's folder (`refuseUserSa
 `unity/Builds/editor-saves`, which the Editor tools that save and load empty before and after
 (`clearEditorSaves`). Nothing copies, moves or deletes the player's folder any more; `own-saves.test.mjs` fails any
 tool that names it but `machine.mjs`, which names it only to refuse it. Unity's own bookkeeping in the build's
-registry key (its window size, session count) is still written by every start.
+registry key (its window size, session count) is still written by every start. Unity's own analytics are off (T74: the Unity
+services' connection, engine diagnostics and hardware statistics off in `ProjectSettings`, the analytics module out of
+`Packages/manifest.json`). `node tools/players-folder.mjs take <file>` lists the player's folder (names, sizes and
+times, never its contents; `playersFolderListing` in `machine.mjs`) and `compare <before> <after>` says what changed:
+the proof that a run left it alone, run only with the user's leave (a builder was refused reading it, 2026-11-24).
 `tools/lib/editor.mjs` drives the Editor, always this project's by
 `--project-path`, so another open Editor is never sent a command. Still in
 shell: `release.sh`.

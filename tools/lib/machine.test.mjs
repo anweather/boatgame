@@ -2,8 +2,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
-import { rmSync } from 'node:fs';
-import { machine, refuseUserSaves, withOwnSaves, toolSaves, here } from './machine.mjs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { machine, refuseUserSaves, withOwnSaves, toolSaves, here, playersFolderListing, listingChanges } from './machine.mjs';
 
 test('on Windows the build is Boat.exe under Builds/Windows and the saves under LocalLow', () => {
   const m = machine('win32', 'C:\\Users\\a', 'C:\\work\\boatgame');
@@ -50,4 +51,20 @@ test("a tool's game is given a folder of its own, never the player's (T73)", () 
   assert.throws(() => refuseUserSaves(path.join(here.userSaves, 'notes')), /the player's own save folder/);
   assert.equal(refuseUserSaves(toolSaves), toolSaves);
   rmSync(given[2], { recursive: true, force: true });
+});
+
+test("a folder's listing is its names, sizes and times, and says what changed (T74)", () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'listing-'));
+  try {
+    mkdirSync(path.join(dir, 'Unity'));
+    writeFileSync(path.join(dir, 'save.json'), '{}');
+    const before = playersFolderListing(dir);
+    assert.match(before[0], /^save\.json\t2\t\d{4}-/);
+    assert.equal(before[1], 'Unity/');
+    assert.deepEqual(listingChanges(before, playersFolderListing(dir)), []);
+    writeFileSync(path.join(dir, 'Unity', 'a.txt'), 'x');
+    assert.deepEqual(listingChanges(before, playersFolderListing(dir)).map((l) => l.split('\t')[0]), ['+ Unity/a.txt']);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
