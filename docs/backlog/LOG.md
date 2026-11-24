@@ -12395,3 +12395,28 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
 - Accepted: I17 (far generated islands pale toward the sky's colour past 3 km), B262 (the wheel: 5.0 s hard over to hard over, holds where left, her circle 116 m as before).
 - F11 stays on `task/F11-the-sky-from-the-sky` ec9db05d: night is mended and the sunset sea rose from 38% to 44% of its glow, but three views fail that passed. Whether dawn in wind looks right, the sunset's brightness and calm water reading the screen up close are the user's, on the pictures.
 - Next on the PC, with no other builder in that clone: T76, T72, T77 (the repository's order).
+
+## T76 The tools folder is sorted by what a tool is for (2026-11-24, in hand)
+- The layout, before moving (every file from `tools/<name>` unless named with its folder; `git mv` only):
+
+| New folder | Files |
+|---|---|
+| `tools/check/` | `tests.mjs` `tests.cs` `tour.mjs` `tour.txt` `tour.mac.txt` `tour-quick.txt` `tour-quick.mac.txt` `tour-spread.mjs` `tour-editor.mjs` `guards.mjs` `golden.mjs` `golden.py` `golden.test.mjs` `golden-views.txt` `playthrough.mjs` `sailing.mjs` |
+| `tools/make/` | `build.mjs` `build-version.test.mjs` `compile.mjs` `release.mjs` `release.sh` `nightly.mjs` `nightly-install.mjs` `net.mjs` `far-storm.mjs` `reopen.mjs` |
+| `tools/measure/` | `bench.mjs` `bench-lines.txt` `bench-lines.mac.txt` |
+| `tools/measure/boats/` | `polar.mjs` `fast.mjs` `rudder.mjs` `sail.mjs` `sail.cs` `dock.mjs` `aground.mjs` `canoe-roll.mjs` `peg.mjs` `bell.mjs` `crossing.mjs` `ship-walk.mjs` `ship-dry.mjs` `ship_dry.py` `ship-plan.py` |
+| `tools/measure/land/` | `landing.mjs` `washup.mjs` `skip.mjs` `flax.mjs` `loom.mjs` `mast.mjs` `carry.mjs` `torch.mjs` `haul.mjs` `gust.mjs` `shrine.mjs` `beach.mjs` `mould-shelf.mjs` `sandcastle.mjs` `hands-ashore.mjs` `poured-castle.mjs` `sand.mjs` `sand-hands.mjs` `switches.mjs` `hut.mjs` `kit.mjs` `kit-shots.mjs` `canoe.mjs` |
+| `tools/measure/play/` | `jump.mjs` `looking-down.mjs` `own-view.cs` `wading.mjs` `footing.mjs` `rest.mjs` `view-clear.mjs` `hurry.mjs` `seated.mjs` `hurry-film.mjs` `hop.mjs` `debug-menu.mjs` `third-person.mjs` `hurried-deeds.mjs` `hands.mjs` `fly.mjs` |
+| `tools/measure/sea/` | `surf.mjs` `surf.cs` `lagoon.mjs` `lagoon.cs` `lagoon-kinds.cs` `calm.mjs` `calm.cs` `swell.mjs` `swell-lee.mjs` `storm-swell.mjs` `sea.cs` `float.cs` `foam.cs` `small.cs` `whitecaps.mjs` `crossing-sea.mjs` `glass.mjs` `reflect.py` |
+| `tools/measure/sound/` | `sound.mjs` `aboard-sounds.mjs` |
+| `tools/measure/weather/` | `weather.mjs` `weather.cs` `pace.mjs` `storm.mjs` `fog.mjs` |
+| `tools/sealook/` | `sealook.mjs` |
+| `tools/views/` | `views.mjs` `views.test.mjs` `film.mjs` `film-weather.mjs` `film-weather.test.mjs` `shots.mjs` `sky.mjs` `water.mjs` `editview.mjs` `sheet.py` `far_dull.py` `handover.py` `sea_edge.py` |
+| `tools/views/far/` | `f10-views.txt` `far-islands-views.txt` `forest-far-views.txt` `horizon-views.txt` `horizon-nosea-views.txt` `i17-views.txt` `made-island-views.txt` `made-island-distances.txt` `made-island-handover.txt` `made-island-looks.txt` `sea-edge-views.txt` `see-far-views.txt` `world-600-views.txt` `world-radius-views.txt` |
+| `tools/views/near/` | `forest-ground-views.txt` `forest-trees-views.txt` `grass-views.txt` `ground-views.txt` `near-views.txt` `palm-views.txt` `path-grass-views.txt` `rock-views.txt` `sand-views.txt` `ship-views.txt` `ship-wood-views.txt` `ship-dry-views.txt` `shrine-views.txt` `surf-views.txt` `water-views.txt` |
+| `tools/views/sky/` | `sky-break-views.txt` `sky-dawn-views.txt` `sky-deck-views.txt` `sky-flash-views.txt` `sky-heart-views.txt` `sky-home-day-views.txt` `sky-horizon-views.txt` `sky-rays-views.txt` `sky-storm-views.txt` `sky-tall-views.txt` `sky-views.txt` `sun-pole-views.txt` `low-sun-views.txt` |
+| `tools/work/` | `backlog.mjs` `backlog.test.mjs` `issues.mjs` `layers.mjs` `layers.txt` `lint.mjs` `lint.test.mjs` `lint-install.mjs` `modules.mjs` `modules.txt` `modules-known.txt` `stack.mjs` `own-saves.test.mjs` `players-folder.mjs` |
+| `tools/work/rules/` | `lib/csharp.mjs` `lib/far.mjs` `lib/far.test.mjs` `lib/globals.mjs` `lib/globals.test.mjs` `lib/layers.mjs` `lib/layers.test.mjs` `lib/modules.mjs` `lib/modules.test.mjs` |
+| `tools/check/guards/` | the whole of `tools/guards/` (21 files and `fixtures/horizon/`, 17) |
+| `tools/` (stays) | `CLAUDE.md`, and a new `README.md`; the folders `lib/` (39 files and `fixtures/`), `atlas/`, `loop/`, `nature/`, `sealook/`, `telemetry/` |
+
