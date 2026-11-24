@@ -35,7 +35,7 @@
     ] },
     { "id": "world", "name": "The world", "about": "The islands, what is on them and the edges of the sea.", "epics": [
       { "id": "made-islands", "name": "Generated islands", "about": "Islands made from recipes and biomes (D26), seen and walked in play.", "features": [
-        { "id": "islands-in-play", "name": "Generated islands in play", "tasks": ["I01", "I07", "K16", "I08", "I09", "I10", "I11", "I12", "I13"] },
+        { "id": "islands-in-play", "name": "Generated islands in play", "tasks": ["I01", "I07", "K16", "I08", "I09", "I10", "I11", "I12", "I13", "I14"] },
         { "id": "where-islands-lie", "name": "Where the islands lie", "tasks": ["I02", "I03", "K01"] },
         { "id": "sites-and-caves", "name": "Sites, caves and their insides", "tasks": ["I04", "I05", "K03"] },
         { "id": "views-worth-the-walk", "name": "Views worth the walk", "tasks": ["K15", "K12", "K13", "K14"] },

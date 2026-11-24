@@ -11905,3 +11905,6 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
 
 ## The user on Unity's analytics (2026-11-24)
 - "Turn it off": T74 is a builder's task.
+
+## The user on islands far and near (2026-11-24)
+- "We need like an impostor for the islands when we're further out and then as we get closer, the fidelity of that gets better. Maybe there's a light fog over islands... obviously we wanna load stuff on demand as you approach." I14, after I13: steps of detail by distance, each made on demand. I13 mends the long frames with this in mind (a coarse island first is also the cheap one to make).
