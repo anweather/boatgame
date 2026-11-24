@@ -11794,7 +11794,7 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
 ## I11 A generated island is seen from the deck (2026-11-23, the PC's first clone)
 - Why I07's deck pictures showed no land, measured in the Editor's Play mode with the switch on: the distant view does
   draw the generated islands (from the gorge island's deck place, 45 far shapes drawn, each wanted island's shape made,
-  none left out by `Reach`; the islands seen in a film of 30 s from the first frame, `unity/Builds/I11/probe2/`). The
+  none left out by `Reach`; the islands seen in every picture taken over the first 65 s, `unity/Builds/I11/probe2/`). The
   views hold the seed's own weather at each place: at the gorge island's the air was seen to only 3.35 km (the air's
   Gaussian term 0.0007, against 100 km in the clear), so islands 2 to 3 km off were lost in haze; the city was a low
   island besides.
