@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import * as R from './rules.js';
 import * as E from './economy.js';
-import { play, report } from './crew.js';
+import { play, report, Barter } from './crew.js';
 
 const args = process.argv.slice(2);
 const file = args.find(a => a.endsWith('.json')) ?? 'tools/loop/out/loop.json';
@@ -140,13 +140,15 @@ if (which.includes('crews')) {
   console.log('\nCREWS: six computer crews, 40 hours each, the tuned pace, the closed economy');
   R.usePace('tuned'); R.useExtras(true); R.useOutward(true); R.useClosed(true);
   const med = v => [...v].sort((a, b) => a - b)[Math.floor(v.length / 2)];
-  for (const [label, o] of [['as it was', { sailcloth: false, barterKm: 0 }], ['with home\'s sailcloth', { barterKm: 0 }], ['sailcloth, and the villages over 40 km from a city barter', {}]]) {
+  for (const [label, o, routes] of [['as it was', { sailcloth: false, barterKm: 0 }, false], ['with home\'s sailcloth', { barterKm: 0 }, false], ['sailcloth, and the villages over 40 km from a city barter', {}, false], ['the same, and the crew runs goods out to the barter villages', {}, true]]) {
     Object.assign(E.Econ, defaults, o);
+    Barter.routes = routes;
     const w = R.world(JSON.parse(JSON.stringify(data)));
     const rs = [1, 2, 3, 4, 5, 6].map(c => report(play(w, c, 40)));
     const m = k => med(rs.map(k));
-    console.log(`  ${label}: earned ${m(r => r.earned)}, ship after ${m(r => r.ship ?? 99)} h, islands landed on ${m(r => r.visited)}, home's chest at the end ${m(r => r.closed.homeChest)}, asks unpaid ${m(r => r.closed.unpaid)}, home's markets ${m(r => r.closed.markets)} bringing it ${m(r => r.closed.marketFor)}, sails woven in the world ${m(r => r.closed.woven)}, goods-paid asks ${m(r => r.closed.barterAsks)}, swaps ${m(r => r.closed.swaps)}`);
+    console.log(`  ${label}: earned ${m(r => r.earned)}, ship after ${m(r => r.ship ?? 99)} h, islands landed on ${m(r => r.visited)}, home's chest at the end ${m(r => r.closed.homeChest)}, asks unpaid ${m(r => r.closed.unpaid)}, home's markets ${m(r => r.closed.markets)} bringing it ${m(r => r.closed.marketFor)}, sails woven in the world ${m(r => r.closed.woven)}, goods-paid asks ${m(r => r.closed.barterAsks)}, swaps ${m(r => r.closed.swaps)}, runs to barter villages ${m(r => r.closed.barterRuns)}, crew's goods sold ${m(r => Object.values(r.sales).reduce((a, b) => a + b, 0))}`);
   }
   Object.assign(E.Econ, defaults);
+  Barter.routes = true;
   R.useExtras(false); R.useOutward(false); R.useClosed(false);
 }

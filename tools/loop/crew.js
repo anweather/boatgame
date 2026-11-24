@@ -190,14 +190,39 @@ function takeAsks(s) {
   }
 }
 
-export const Barter = { worth: 0.6 };
+export const Barter = { worth: 0.6, routes: true };
 
-export const Trader = { mostMinutes: 45, leastPerMinute: 2 };
+export const Trader = { mostMinutes: 45, leastPerMinute: 2, barterMinutes: 180, resale: 0.8 };
+
+function barterBack(s, at, g) {
+  const e = s.econ, p = e.places.get(at), isl = s.w.islands[at];
+  const mine = E.worthIn(s, e, at, g);
+  let best = 0;
+  for (const h of Object.keys(p.stock)) {
+    if (h === g || E.surplus(s, at, h) < 1) continue;
+    const units = mine / E.worthIn(s, e, at, h);
+    const market = nearestCoinMarket(s, at, h);
+    if (market !== null) best = Math.max(best, units * E.price(s, market, h) * Trader.resale);
+  }
+  void isl;
+  return best;
+}
+
+function nearestCoinMarket(s, from, g) {
+  let best = null, bd = Infinity;
+  for (const id of s.sighted) {
+    const isl = s.w.islands[id];
+    if (!isl.settled || E.barters(s, id)) continue;
+    const d = R.metres(s.w, s.w.islands[from], isl);
+    if (d < bd) { bd = d; best = id; }
+  }
+  return best;
+}
 
 function trade(s) {
   const here = s.w.islands[s.at];
   let best = null;
-  for (const g of [...here.goods, ...here.fish]) {
+  for (const g of s.boat === 'ship' ? Object.keys(E.place(s, s.at).stock) : [...here.goods, ...here.fish]) {
     const spare = E.surplus(s, s.at, g);
     if (spare < 3 || ['timber', 'resin', 'flax'].includes(g) && s.boat !== 'ship') continue;
     const cost = R.price(s, g);
@@ -209,6 +234,14 @@ function trade(s) {
       const path = route(s, id);
       if (!path) continue;
       const m = routeMinutes(s, path) + 3;
+      if (E.barters(s, id)) {
+        if (!Barter.routes || s.boat !== 'ship' || m * 2 > Trader.barterMinutes) continue;
+        const back = barterBack(s, id, g);
+        if (!back) continue;
+        const per = (back * n - cost * n) / (m * 2);
+        if (per > Trader.leastPerMinute && (!best || per > best.per)) best = { to: id, good: g, n, per, barter: true };
+        continue;
+      }
       if (m > Trader.mostMinutes) continue;
       const sell = E.price(s, id, g) * 0.8;
       const per = (sell - cost) * n / m;
@@ -217,7 +250,7 @@ function trade(s) {
   }
   if (!best) return;
   R.act(s, { id: 'buygood', good: best.good, most: best.n });
-  if (R.have(s, best.good) > 0) s.cargo = { to: best.to, good: best.good };
+  if (R.have(s, best.good) > 0) { s.cargo = { to: best.to, good: best.good }; if (best.barter) s.stats.barterRuns = (s.stats.barterRuns ?? 0) + 1; }
 }
 
 function provision(s, leg) {
@@ -307,7 +340,7 @@ export function report(s) {
     hours: +(s.t / 60).toFixed(1), coins: s.coins, earned, perHour: Math.round(earned / (s.t / 60)), asks: s.stats.asks.length, failed: s.stats.failed.length, swamped: s.stats.swamped,
     canoe: s.stats.canoe === null ? null : +(s.stats.canoe / 60).toFixed(1), ship: s.stats.ship === null ? null : +(s.stats.ship / 60).toFixed(1),
     sighted: s.sighted.size, visited: s.visited.size, charted: s.charted.size, views: s.seen.size, stuck: s.stats.stuck ?? 0,
-    closed: s.econ ? { total: E.total(s), sea: s.econ.sea, shortDays: s.econ.log.shortDays, trades: s.econ.log.trades, unpaid: s.stats.unpaid ?? 0, chests: [...s.econ.places.values()].reduce((a, p) => a + p.chest, 0), homeChest: s.econ.places.get(s.w.home).chest, traderChest: s.econ.traders.chest, bought: s.bought ?? 0, marketFor: s.stats.marketFor ?? 0, woven: s.econ.log.woven ?? 0, paidInGoods: s.stats.paidInGoods ?? 0, swaps: s.stats.swaps ?? 0, swapped: s.stats.swapped ?? 0, barterAsks: s.stats.asks.filter(a => a.barter).length, markets: s.stats.asks.filter(a => a.kind === "market").length } : null,
+    closed: s.econ ? { total: E.total(s), sea: s.econ.sea, shortDays: s.econ.log.shortDays, trades: s.econ.log.trades, unpaid: s.stats.unpaid ?? 0, chests: [...s.econ.places.values()].reduce((a, p) => a + p.chest, 0), homeChest: s.econ.places.get(s.w.home).chest, traderChest: s.econ.traders.chest, bought: s.bought ?? 0, marketFor: s.stats.marketFor ?? 0, woven: s.econ.log.woven ?? 0, paidInGoods: s.stats.paidInGoods ?? 0, swaps: s.stats.swaps ?? 0, swapped: s.stats.swapped ?? 0, barterAsks: s.stats.asks.filter(a => a.barter).length, barterRuns: s.stats.barterRuns ?? 0, markets: s.stats.asks.filter(a => a.kind === "market").length } : null,
     traders: s.stats.traders ?? 0, traderCoins: s.stats.traderCoins ?? 0, lostCoins: s.stats.lostCoins ?? 0, songs: s.stats.asks.filter(a => a.kind === 'song').length, far: s.stats.asks.filter(a => a.kind === 'far').length, sales: s.stats.sales ?? {},
     purse: R.wealth(s), met: s.stats.met ?? 0, drove: s.stats.drove ?? 0, mauled: s.stats.mauled ?? 0, short: s.stats.short ?? 0, projects: (s.stats.projects ?? []).map(p => `${p.id} ${(p.at / 60).toFixed(1)} h`),
     kinds: Object.fromEntries(Object.entries(by).map(([k, v]) => [k, { n: v.n, perHour: Math.round(v.coins / Math.max(v.minutes, 1) * 60), mean: Math.round(v.coins / v.n), minutes: Math.round(v.minutes / v.n) }])),

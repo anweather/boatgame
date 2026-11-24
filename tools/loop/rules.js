@@ -555,7 +555,7 @@ export function wayThrough(w, from, to, leg = Boats.canoe.leg) {
   return path;
 }
 
-export const Market = { most: 10, share: 0.25, reach: 40000 };
+export const Market = { most: 10, share: 0.25, reach: 40000, barterTold: 80000 };
 
 function marketAsk(s, day) {
   const home = s.w.islands[s.w.home];
@@ -1094,6 +1094,11 @@ export function act(s, o) {
       s.boat = s.building.boat;
       s.damaged = false;
       s.stats[s.boat] = s.t;
+      if (Extras.closed && s.boat === 'ship') {
+        const told = [];
+        for (const isl of s.w.islands) if (E.barters(s, isl.id) && metres(s.w, s.w.islands[s.w.home], isl) < Market.barterTold) { const way = wayThrough(s.w, s.w.home, isl.id, 60000); if (way) { for (const i of way) s.sighted.add(i); told.push(named(isl)); } }
+        if (told.length) note(s, `The elders tell of villages beyond the cities' reach that trade goods for goods and keep no coin: ${told.join(', ')}.`);
+      }
       note(s, `${Boats[s.boat].name[0].toUpperCase()}${Boats[s.boat].name.slice(1)} is yours.`);
       s.building = null;
       break;
