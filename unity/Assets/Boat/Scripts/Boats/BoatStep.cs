@@ -163,8 +163,8 @@ public sealed class BoatStep
         var ahead = Vector3.ProjectOnPlane(body.Forward, Vector3.up);
         ahead = ahead.sqrMagnitude > 1e-6f ? ahead.normalized : Vector3.forward;
         var along = Vector3.Dot(apparent, ahead) * ahead;
-        var felt = (apparent - along) * d.windage + along * d.WindageAhead;
-        WindageForce = 0.5f * AirDensity * (1f - set) * apparent.magnitude * felt;
+        WindageForce = 0.5f * AirDensity * d.windage * (1f - set) * apparent.magnitude * apparent
+            + 0.5f * AirDensity * (d.WindageAhead - d.windage) * (1f - set) * apparent.magnitude * along;
         if (d.windage > 0f) body.AddForceAtPosition(WindageForce, body.TransformPoint(Vector3.zero));
     }
 
