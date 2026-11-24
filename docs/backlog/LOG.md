@@ -11746,3 +11746,18 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
   (the ship's mooring pile). The checks: the batch's (the golden views have the dock and huts).
 - Found on the way: a view whose yaw is `ship` outside a file that lays the ship (`ship-from-dock` alone) throws in
   `ViewTaker.Yaw` (a `FormatException`) and the game never quits: `views.mjs` waits on it until its timeout.
+
+## The PC's batch D: I07, B303, B304 (2026-11-23, the PC's first clone)
+- Stacked on the tip of 20:30 (3f818d51), a commit each, after the first commit of the batch (e52b25cb: the island
+  maker's and the goals' layers). The batch's layers (`layers.mjs`): near, middle, shared (the scene: the ship's
+  design field).
+- The regression test, once on the lot (`unity/Builds/batchD/run.log`): lint no errors; the tools' tests 180 of 180;
+  compiled, the scene rebuilt the same as committed; the Editor's tests 30 classes, all passed; the quick scripted run
+  **c42270d57a05 to the bit** (the kept file's slowest frames higher under the machine's load, 34 to 201 ms; the kept
+  file not committed, rule 8); the golden views 24 of 24 within their limits against the island maker's merge's take
+  (`unity/Builds/wd/golden`, the tip's game code: nothing under `unity/` changed since); the `body` and `hands` guards
+  pass (hands 0.055 m); `dotnet test core` 640 of 641 (`ForestTreeTests.CheapOnTheWorkerThread` 502 ms against 400,
+  the timing test named in every batch today, under another builder's long run).
+- Not run: build and two players (the scene's builder changed by one field). `net.mjs` sets the save folder aside by
+  copying it out, deleting it and copying it back (`machine.mjs` `setAside`, `putBack`), and the brief forbids writing
+  that folder; the nightly's slow set runs two players.
