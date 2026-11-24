@@ -117,6 +117,8 @@ public class BuildingKit : MonoBehaviour
         return t;
     }
 
+    public const float WetSleeve = 1.07f;
+
     public static Transform Post(Transform parent, Vector3 foot, Vector3 top, float thick, KitTheme theme = KitTheme.Home, KitLook look = KitLook.Log)
     {
         var post = Round("Post", Of(look, theme), (foot + top) * 0.5f, thick, (top - foot).magnitude, Quaternion.FromToRotation(Vector3.up, top - foot), parent);
@@ -124,8 +126,10 @@ public class BuildingKit : MonoBehaviour
         if (wetTo > foot.y && top.y > foot.y)
         {
             float f = (wetTo - foot.y) / (top.y - foot.y);
-            var to = Vector3.Lerp(foot, top, f);
-            Round("Post, wet", Of(look, theme, true), (foot + to) * 0.5f, thick * 1.07f, (to - foot).magnitude, Quaternion.FromToRotation(Vector3.up, top - foot), post);
+            var sleeve = Round("Post, wet", Of(look, theme, true), foot, 1f, 1f, Quaternion.identity, post);
+            sleeve.localRotation = Quaternion.identity;
+            sleeve.localPosition = new Vector3(0f, f - 1f, 0f);
+            sleeve.localScale = new Vector3(WetSleeve, f, WetSleeve);
         }
         return post;
     }
