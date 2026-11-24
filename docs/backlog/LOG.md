@@ -12070,3 +12070,20 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
   takes the mast. If a chafed line should be a fresh breeze's danger, its strength wants to be lower (the curator's,
   or the user's: how hard is "loaded hard").
 - For the user: should a chafed line be a danger of a fresh breeze, or only of a gale?
+
+## B291 again: a worn line is a danger from a fresh breeze up (2026-11-24, the PC's second clone, no Unity; the user's answer; doing: the Unity half waits)
+- Did: a line's strength (`LineChafe.StrengthOf`) is now the wind's push on its sail's whole area in a fresh breeze,
+  0.5 rho 9^2 A (`FreshBreeze`, 9 m/s), not the push that breaks the mast. The raft's sheet: 3,174 -> 595 N.
+- The numbers, the raft's sheet hauled hard (sheet 60) on a beam wind, before -> after (load of its strength, and
+  frayed, the odds a minute that it parts):
+  - 6 m/s, 226 N: 0.07 -> 0.38, none -> none (under half: it never parts).
+  - 9 m/s, a fresh breeze, 438 N: 0.14 -> 0.74, none -> 0.25 (1 in 4).
+  - 13 m/s, 881 N: 0.28 -> 1.48, none -> 0.33 (the rule's most, 1 in 3).
+  - 17 m/s, a gale, 1,693 N: 0.53 -> 2.84, 0.18 -> 0.33.
+  - Hauled hard in a fresh breeze a sound line frays in 16 minutes, and nothing waits and it never parts before;
+    frayed, it parts in the end (`FromAFreshBreezeUpAFrayedLineHauledHardMayPartAndASoundOneNever`).
+- Proved: `LineChafeTests` 4 of 4. The other three as before: 200 unfrayed lines never part, frayed and eased never;
+  3,000 frayed lines held at three quarters part 0.254 in their first minute; knotted, the raft's sail pushes 396 N.
+- Found on the way, for the curator: a line chafes faster the harder it is loaded with no cap, so loaded past its
+  strength it frays sooner than `FraysAfter` (600 s at full load): in a gale's 2.84 in under 3 minutes. Whether the
+  wear should stop growing at full load is a question for the user.

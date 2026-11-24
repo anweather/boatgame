@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// A sheet that chafes where it rubs (D23, B291): loaded over ChafesFrom of its strength it wears, the harder the faster, and worn through FraysAfter at full load it shows frayed (the sign); frayed and loaded over half its strength it waits as a chance moment (ChanceBook, about 1 in 4 a minute at three quarters), eased it never parts; parted, its sail flogs (Sail.SheetParted) until a hand on both ends knots it, a little shorter and no longer frayed; a new line at the village is whole. Plain C#, built in the core.
+// A sheet that chafes where it rubs (D23, B291): loaded over ChafesFrom of its strength it wears, the harder the faster, and worn through FraysAfter at full load it shows frayed (the sign); frayed and loaded over half its strength it waits as a chance moment (ChanceBook, about 1 in 4 a minute at three quarters), eased it never parts; parted, its sail flogs (Sail.SheetParted) until a hand on both ends knots it, a little shorter and no longer frayed; a new line at the village is whole. Its strength is the wind's push on its sail's whole area in a fresh breeze (StrengthOf, FreshBreeze), so a frayed line hauled hard in a fresh breeze is loaded about three quarters (the user, 2026-11-24: a danger "from a fresh breeze up"); a sound line never parts. Plain C#, built in the core.
 public sealed class LineChafe
 {
     public const float ChafesFrom = 0.3f;
@@ -20,7 +20,11 @@ public sealed class LineChafe
         this.strength = strength;
     }
 
-    public static float StrengthOf(BoatDesign d) => d.MastStrength / Mathf.Max(d.MastArm, 0.1f);
+    public const float FreshBreeze = 9f, AirDensity = 1.225f;
+
+    public static float StrengthOf(float sailArea) => 0.5f * AirDensity * FreshBreeze * FreshBreeze * sailArea;
+
+    public static float StrengthOf(BoatDesign d) => StrengthOf(d.sailArea);
 
     public bool Frayed => Chafe >= 1f;
 

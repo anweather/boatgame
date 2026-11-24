@@ -1,7 +1,7 @@
 using NUnit.Framework;
 using UnityEngine;
 
-// A chafed line parts (D23, B291): never unfrayed, never once eased; frayed and held hard, near 1 in 4 a minute over many lines; parted, its sail lets fly, and knotted it sets again.
+// A chafed line parts (D23, B291): never unfrayed, never once eased; frayed and held hard, near 1 in 4 a minute over many lines; a danger from a fresh breeze up, its sheet hauled hard in 9 m/s loaded hard enough to part once frayed; parted, its sail lets fly, and knotted it sets again.
 public class LineChafeTests
 {
     const int Seed = 1;
@@ -82,6 +82,45 @@ public class LineChafeTests
         float rate = parted / (float)lines;
         TestContext.Out?.WriteLine($"{lines} lines frayed and held at three quarters of their strength: {parted} parted in their first minute ({rate:0.000})");
         Assert.AreEqual(0.25f, rate, 0.03f, "near 1 in 4 a minute");
+    }
+
+    static float HauledHard(float wind)
+    {
+        var raft = new CoreBoat(BoatDesign.Raft, new OpenSea(new SeaWaves()), Vector3.zero) { wind = new Vector3(wind, 0f, 0f) };
+        raft.crew.Add(new Hand { Place = Vector3.zero });
+        raft.LayOnSea();
+        raft.step.Sails[0].sheet = 60f;
+        for (int i = 0; i < 400; i++) raft.Tick();
+        return raft.step.Sails[0].Force.magnitude;
+    }
+
+    [Test]
+    public void FromAFreshBreezeUpAFrayedLineHauledHardMayPartAndASoundOneNever()
+    {
+        float strength = LineChafe.StrengthOf(BoatDesign.Raft), mast = BoatDesign.Raft.MastStrength / BoatDesign.Raft.MastArm;
+        foreach (float wind in new[] { 6f, 9f, 13f, 17f })
+        {
+            float pull = HauledHard(wind), load = pull / strength;
+            TestContext.Out?.WriteLine($"the raft's sheet hauled hard in {wind:0} m/s: {pull:0} N, {load:0.00} of its {strength:0} N ({pull / mast:0.00} of the mast's {mast:0} N, before), frayed {ChanceRule.ChafedLine.Odds(load):0.00} a minute that it parts");
+        }
+        float fresh = HauledHard(LineChafe.FreshBreeze) / strength;
+        Assert.That(fresh, Is.InRange(0.6f, 0.9f), "a fresh breeze, hauled hard: loaded hard");
+        Assert.That(ChanceRule.ChafedLine.Odds(fresh), Is.InRange(0.2f, 0.3f), "about 1 in 4 a minute once frayed");
+        Assert.AreEqual(0f, ChanceRule.ChafedLine.Odds(HauledHard(6f) / strength), "a light wind: none");
+        var book = new ChanceBook(Seed);
+        var line = new LineChafe(7, strength);
+        double now = 0.0;
+        float seconds = 0f;
+        while (!line.Frayed)
+        {
+            Assert.IsFalse(line.Parted || book.IsWaiting, "sound, it never parts and nothing waits");
+            now += 1.0;
+            seconds += 1f;
+            line.Step(book, now, 1f, fresh * strength);
+        }
+        TestContext.Out?.WriteLine($"hauled hard in a fresh breeze it frays in {seconds / 60f:0} minutes");
+        Hold(line, book, ref now, fresh, 7200.0);
+        Assert.IsTrue(line.Parted, "frayed and hauled hard in a fresh breeze, in the end it parts");
     }
 
     [Test]

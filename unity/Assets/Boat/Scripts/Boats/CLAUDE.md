@@ -344,7 +344,9 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   chance moment (`ChanceBook`, `ChanceRule.ChafedLine`: 1 in 4 a minute at three quarters), eased under half it
   never parts. Parted, its sail lets fly (`Sail.SheetParted`, spilled as an unmanned sail is: no push); `Knot` makes
   it whole a little shorter (`KnotTakes`, 0.25 m) and unfrayed, `Renew` is a new line at the village. Its strength
-  (`StrengthOf`) is the push on the sail that would break the mast. `LineChafeTests`.
+  (`StrengthOf`) is the wind's push on its sail's whole area in a fresh breeze, 0.5 rho 9^2 A (the user, 2026-11-24: a
+  worn line is a danger "from a fresh breeze up"; it was the push that breaks the mast, which only a gale nears): the
+  raft's 595 N, its sheet hauled hard in 9 m/s loaded about three quarters. A sound line never parts. `LineChafeTests`.
 - **Netcode** holds a body kinematic until spawned: anything measured from a
   boat's body at startup must allow for it (`Boat.SetUpBody`).
 
