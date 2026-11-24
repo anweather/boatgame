@@ -15,6 +15,7 @@ built in Unity. Keep the questions apart: "is sailing fun", "is risk fun",
 | U3 | Better boats | Does a new resource make a boat you can feel is better (and different)? | below; not started |
 | P6 | The loop on the chart | Do asks and coins pull a crew out to sea, or feel like chores? Is the pace right from raft to canoe to ship? Is finding things from lookouts fun? (D25, D34, D36) | `tools/loop/` (a browser page on the generated world; below) |
 | E1 | A computer crew | Pacing in numbers: coins an hour by ask kind, hours of play to the canoe and the ship, where the time goes (K09) | `tools/loop/bot.mjs` on P6's rules (below) |
+| C1 | Every hand aboard | On one boat, does each of two to four friends have something that matters on a crossing, and how often must they act together? | `tools/coop/` (a crossing second by second; below) |
 | P5 | The village | Does coming home to a village that worked while you were away pull you back out? Are jobs without micromanaging enough to care about? (D6) | not written |
 
 P1 to P3 need: hex paper (or squared paper), pencils, a few tokens, a screen
@@ -137,3 +138,14 @@ ship are earned as D34 says. Prototype rules: the hash is the prototype's own, n
 
 Run: `node tools/loop/bot.mjs --hours 60 --crews 8`; serve `tools/loop/` with `out/loop.json` beside it and open
 `index.html`; `node --test tools/loop/rules.test.mjs`. Findings: `docs/studies/gameplay-loop-2026-11-23.md`, section 17.
+
+## C1: every hand aboard (2026-11-24)
+
+The user chose co-op on one boat as the second exploration. `tools/coop/crossing.js` plays one crossing second by
+second for a crew of one to four on the raft, the canoe or the ship, in fair, fresh or stormy weather: each boat's
+stations (helm or wheel, the sails' sheets, bailing or the pump, the lookout or crow's nest, the canoe's outrigger
+and line, the ship's lead line and oars), and what the sea asks of them (a wind shift to trim for, a gust to ease,
+water to bail, a fish to haul, a shoal to sound and steer through together, a storm's sail to shorten together, a
+calm to row). The crew goes to the most urgent; the peg holds the course in fair weather. `node tools/coop/coop.mjs`
+prints the table; `tools/coop/index.html` shows the watch for any boat, weather and crew; `node --test
+tools/coop/crossing.test.mjs`. Findings: the study's section 20.

@@ -1,0 +1,147 @@
+<title>Every Hand Aboard</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500;75..100,800&family=Atkinson+Hyperlegible:wght@400;700&family=Martian+Mono:wght@400;500&display=swap">
+<style>
+/* A watch bill: who stands at which station through one crossing, what the sea asked of each station and whether it was answered, and what a crew of one to four makes of it. */
+:root {
+  --deck: #edeae3;
+  --plank: #f8f6f1;
+  --ink: #1c1d22;
+  --ink-soft: #5d5f69;
+  --rule: #d2cec4;
+  --done: #2f7d5b;
+  --missed: #c2412b;
+  --pair: #3866b8;
+  --idle: #c9c4b8;
+  --display: "Archivo", "Arial Narrow", system-ui, sans-serif;
+  --body: "Atkinson Hyperlegible", system-ui, sans-serif;
+  --mono: "Martian Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --deck: #14161b; --plank: #1b1e24; --ink: #e6e4de; --ink-soft: #9a9ca6; --rule: #2d3039; --done: #5cc293; --missed: #ef7a62; --pair: #7fa4ec; --idle: #3a3d46; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --deck: #14161b; --plank: #1b1e24; --ink: #e6e4de; --ink-soft: #9a9ca6; --rule: #2d3039; --done: #5cc293; --missed: #ef7a62; --pair: #7fa4ec; --idle: #3a3d46; color-scheme: dark; }
+body { background: var(--deck); color: var(--ink); font: 15px/1.5 var(--body); }
+.wrap { max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 22px 40px; display: flex; flex-direction: column; gap: 16px; }
+h1 { font: 800 clamp(2rem, 5vw, 3rem)/1 var(--display); font-stretch: 80%; letter-spacing: -0.01em; margin: 0; text-transform: uppercase; }
+.lead { color: var(--ink-soft); max-width: 72ch; margin: 6px 0 0; }
+.controls { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
+.seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 4px; overflow: hidden; }
+.seg button { font: 700 0.85rem var(--body); background: var(--plank); color: var(--ink); border: 0; border-right: 1px solid var(--rule); padding: 6px 12px; cursor: pointer; }
+.seg button:last-child { border-right: 0; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--plank); }
+button:focus-visible { outline: 2px solid var(--pair); outline-offset: 2px; }
+label.small { font-size: 0.8rem; color: var(--ink-soft); display: flex; gap: 6px; align-items: center; }
+input[type="number"] { width: 64px; font: 0.85rem var(--mono); background: var(--plank); color: var(--ink); border: 1px solid var(--rule); border-radius: 4px; padding: 4px 6px; }
+.card { background: var(--plank); border: 1px solid var(--rule); border-radius: 6px; padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.card h2 { font: 800 1.1rem var(--display); font-stretch: 85%; text-transform: uppercase; letter-spacing: 0.03em; margin: 0; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 0.86rem; min-width: 640px; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font: 700 0.7rem var(--body); text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-soft); }
+td.n { font-family: var(--mono); font-size: 0.8rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+tr.on td { background: color-mix(in srgb, var(--pair) 10%, transparent); }
+.pill { font: 500 0.7rem var(--mono); padding: 1px 7px; border-radius: 9px; border: 1px solid currentColor; white-space: nowrap; }
+.ok { color: var(--done); } .bad { color: var(--missed); } .mid { color: var(--ink-soft); }
+canvas { width: 100%; display: block; }
+.bars { display: grid; gap: 8px; }
+.bar { display: grid; grid-template-columns: 90px minmax(0, 1fr) 70px; gap: 10px; align-items: center; font-size: 0.82rem; }
+.bar .track { height: 14px; background: var(--idle); border-radius: 3px; overflow: hidden; display: flex; }
+.bar .track i { display: block; height: 100%; }
+.bar span:last-child { font: 0.78rem var(--mono); text-align: right; }
+.key { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.78rem; color: var(--ink-soft); }
+.key i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+.notes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.notes p { margin: 0; font-size: 0.9rem; }
+@media (max-width: 760px) { .notes { grid-template-columns: minmax(0, 1fr); } .bar { grid-template-columns: 70px minmax(0, 1fr) 56px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Every Hand Aboard</h1>
+    <p class="lead">One crossing, second by second, for a crew of one to four. The sea asks things of each station: trim for a wind shift, ease a gust, bail the water that comes over, haul a fish, sound the shoals while someone steers. Does everyone have something that matters, or does somebody ride as a passenger?</p>
+  </header>
+  <div class="controls" role="group" aria-label="The crossing">
+    <div class="seg" id="boat" aria-label="Boat"></div>
+    <div class="seg" id="weather" aria-label="Weather"></div>
+    <div class="seg" id="crew" aria-label="Crew"></div>
+    <label class="small" for="minutes">minutes <input id="minutes" type="number" min="10" max="90" value="40"></label>
+    <label class="small" for="seed">seed <input id="seed" type="number" min="1" value="1"></label>
+  </div>
+  <section class="card">
+    <h2>A crew of one to four on this crossing</h2>
+    <div class="scroll"><table id="sizes"></table></div>
+  </section>
+  <section class="card">
+    <h2 id="watchTitle">The watch</h2>
+    <div class="key"><span><i style="background:var(--done)"></i>answered</span><span><i style="background:var(--missed)"></i>left undone</span><span><i style="background:var(--pair)"></i>two stations at once</span></div>
+    <canvas id="watch" height="300" aria-label="Timeline of what each station was asked and whether it was answered"></canvas>
+    <div class="bars" id="bars"></div>
+  </section>
+  <section class="card">
+    <h2>What it says</h2>
+    <div class="notes">
+      <p><b>Fair weather leaves passengers.</b> On the raft with three or four aboard, the least busy player is engaged a tenth of the time. Idle hands need things worth doing: fish, keep the lookout, chart the coast as it passes, mend, cook.</p>
+      <p><b>Weather calls for hands.</b> A fresh wind keeps three busy on the canoe; a storm needs three or four on any boat, and one or two lose most of their speed to it.</p>
+      <p><b>The ship is a crew's boat.</b> One or two can't keep her sails, wheel and pump answered even in fair weather: hired hands or friends.</p>
+      <p><b>Moments together are rare.</b> Only the canoe's gusts (ease the sheet while someone leans out) make two act at once often. More two-person deeds would make a crew: reef together, raise the anchor and sail, land through surf, haul a big fish, pull a mate aboard.</p>
+    </div>
+  </section>
+</div>
+
+<script type="module">
+import { run, Boats, Weathers } from './crossing.js';
+const $ = id => document.getElementById(id);
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const state = { boat: 'canoe', weather: 'fresh', crew: 3 };
+
+function seg(id, items, key) {
+  $(id).innerHTML = items.map(([v, t]) => `<button data-v="${v}" aria-pressed="${state[key] == v}">${esc(t)}</button>`).join('');
+  $(id).querySelectorAll('button').forEach(b => b.onclick = () => { state[key] = key === 'crew' ? +b.dataset.v : b.dataset.v; draw(); });
+}
+
+function draw() {
+  seg('boat', Object.entries(Boats).map(([k, b]) => [k, b.name.replace('the ', '')]), 'boat');
+  seg('weather', Object.entries(Weathers).map(([k, w]) => [k, w.name]), 'weather');
+  seg('crew', [[1, 'one'], [2, 'two'], [3, 'three'], [4, 'four']], 'crew');
+  const minutes = Math.max(10, Math.min(90, +$('minutes').value || 40)), seed = Math.max(1, +$('seed').value || 1);
+  const all = [1, 2, 3, 4].map(n => run(state.boat, state.weather, n, minutes, seed));
+  $('sizes').innerHTML = `<tr><th>Crew</th><th>Left undone</th><th>Speed lost</th><th>Acting together</th><th>Least busy</th><th>Most busy</th><th>Verdict</th></tr>` + all.map(r => {
+    const e = r.crew.map(c => c.engaged), lo = Math.min(...e), hi = Math.max(...e);
+    const verdict = r.lost > 20 ? '<span class="pill bad">overwhelmed</span>' : lo < 30 ? '<span class="pill mid">a passenger aboard</span>' : r.missed > r.events * 0.15 || r.lost >= 10 ? '<span class="pill bad">stretched</span>' : '<span class="pill ok">every hand needed</span>';
+    return `<tr class="${r.players === state.crew ? 'on' : ''}"><td>${['one', 'two', 'three', 'four'][r.players - 1]}</td><td class="n">${r.missed} of ${r.events}</td><td class="n">${r.lost}%</td><td class="n">${r.togetherAnHour} an hour</td><td class="n">${lo}%</td><td class="n">${hi}%</td><td>${verdict}</td></tr>`;
+  }).join('');
+  const r = all[state.crew - 1];
+  $('watchTitle').textContent = `The watch: ${Boats[state.boat].name}, ${Weathers[state.weather].name}, a crew of ${['one', 'two', 'three', 'four'][state.crew - 1]}${r.needsHelm ? '' : ' (the peg holds her course)'}`;
+  const stations = Boats[state.boat].stations;
+  const cv = $('watch'), dpr = window.devicePixelRatio || 1, W = cv.clientWidth, laneH = 26, H = 30 + stations.length * laneH;
+  cv.style.height = H + 'px'; cv.width = W * dpr; cv.height = H * dpr;
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const left = 110, T = minutes * 60, X = t => left + (W - left - 10) * t / T;
+  ctx.clearRect(0, 0, W, H);
+  ctx.font = `12px ${css('--body')}`; ctx.textBaseline = 'middle';
+  stations.forEach((st, i) => {
+    const y = 20 + i * laneH;
+    ctx.fillStyle = css('--ink-soft'); ctx.fillText(st, 6, y + laneH / 2);
+    ctx.strokeStyle = css('--rule'); ctx.beginPath(); ctx.moveTo(left, y + laneH); ctx.lineTo(W - 10, y + laneH); ctx.stroke();
+  });
+  ctx.fillStyle = css('--ink-soft'); ctx.font = `10px ${css('--mono')}`;
+  for (let m = 0; m <= minutes; m += 10) { ctx.fillText(`${m} min`, X(m * 60) - 12, 10); }
+  for (const e of r.timeline) {
+    const lanes = [e.at, e.also].filter(Boolean).map(s => stations.indexOf(s)).filter(i => i >= 0);
+    const col = e.missed ? css('--missed') : e.also && e.done ? css('--pair') : e.done ? css('--done') : css('--ink-soft');
+    for (const i of lanes) { ctx.fillStyle = col; ctx.fillRect(X(e.t), 24 + i * laneH, Math.max(3, X(e.t + 20) - X(e.t)), laneH - 8); }
+    if (lanes.length === 2) { ctx.strokeStyle = col; ctx.beginPath(); ctx.moveTo(X(e.t) + 1, 24 + lanes[0] * laneH + 9); ctx.lineTo(X(e.t) + 1, 24 + lanes[1] * laneH + 9); ctx.stroke(); }
+  }
+  $('bars').innerHTML = r.crew.map((c, i) => `<div class="bar"><span>player ${i + 1}</span><span class="track"><i style="width:${c.busy}%;background:var(--done)"></i><i style="width:${Math.max(0, c.engaged - c.busy)}%;background:color-mix(in srgb, var(--done) 45%, transparent)"></i></span><span>${c.engaged}% on</span></div>`).join('') + `<div class="key"><span><i style="background:var(--done)"></i>working a task</span><span><i style="background:color-mix(in srgb, var(--done) 45%, transparent)"></i>at the helm or the lookout</span><span><i style="background:var(--idle)"></i>nothing that matters</span></div>`;
+}
+
+$('minutes').oninput = draw;
+$('seed').oninput = draw;
+window.addEventListener('resize', draw);
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', draw);
+draw();
+</script>

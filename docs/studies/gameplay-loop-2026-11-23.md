@@ -818,3 +818,28 @@ all eight (none in 20 hours as today), a paid ask about every 25 minutes (50), s
 no crew caught by a storm. Still open: coins pile up after the ship with nothing to spend them on (the village's
 projects, section 21, are to be that sink); asks could come oftener; and the peg's speed-up is a choice for the game
 itself, not only a dial (the world's clock runs on while the crew rests on a clear crossing).
+
+## 20. Every hand aboard: co-op on one boat (added 2026-11-24, C1)
+
+Does each of two to four friends have something that matters on a crossing? A 40-minute crossing, seed 1
+(`node tools/coop/coop.mjs`); "engaged" is working a task, or standing the helm or the lookout:
+
+- **Fair weather leaves passengers.** The raft with three or four aboard: the least busy player is engaged 8 to 16%
+  of the time; with two, 34%. The canoe with four: 18%.
+- **Weather calls for hands.** A fresh wind keeps three busy on the canoe (the least 71%); a storm needs three or four
+  on any boat: one or two lose 65 to 85% of their way to it, four almost none.
+- **The ship is a crew's boat.** One or two can't keep her wheel, three sails and pump answered even in fair weather
+  (12 of 36 asks undone by one); four can. Hired hands (G05) or friends.
+- **Acting together is rare.** Two stations at once only where the rules make it: the canoe's gusts (ease the sheet
+  while someone leans out on the outrigger) give 18 to 22 such moments an hour in a fresh wind; elsewhere 0 to 3.
+
+What it suggests:
+
+1. **Things worth doing for idle hands in fair weather**, each feeding the loop: a line out (fish for the feast and the
+   purse), the lookout (sightings and storm signs earlier; with D36, views from the sea), charting the coast as it
+   passes (exploration 3), mending and making (a sail, a rope, a spear), cooking the catch (provisions, exploration 7).
+2. **More two-person deeds**, made so by the boat, never by a rule: reefing (one at the halyard, one at the sheet),
+   raising the anchor and the sail, landing through surf (helm and lead line), hauling a big fish (one on the line, one
+   with the gaff), pulling a mate back aboard, rowing the ship in a calm.
+3. **The boat suits the crew**: the raft for one or two, the canoe for two or three, the ship for four or a hired crew,
+   and the weather to pick by: a solo player stays near home in fair weather, a full crew can take on a storm.
