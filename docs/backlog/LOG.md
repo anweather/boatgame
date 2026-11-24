@@ -12376,3 +12376,16 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
   their limits against batch H's take; `body` 0.009 m and `hands` 0.046 m pass; `hands.mjs --only ship` 0.000 m. The horizon set not run
   again on the batch: I17 changes only generated islands (none in the set, which runs without `-made-islands`) and B262 only
   the ship; its run with F11 under them is F11's entry. Frame rate: not judged (F11's entry: the machine was loaded).
+
+## Alpha 0.0.11 prepared, not published (2026-11-24, the PC's first clone)
+- The version 0.0.11 (`WindowsBuild.Version`, `bundleVersion`) and the notes in `tools/release.mjs`: the ship as an early look
+  from the Debug page (her tarred planks, three levels, no sea inside, her wheel), cleaner nights, generated islands as an
+  early look behind the Debug page's switch, off by default; known: no gangway (swim to her), her rope ladders do not reach
+  her masts, the sun's disc, the view under the raft in a big swell. F11 is not in it.
+- Built (`unity/Builds/Windows`, left as built); the slow set on that build (`unity/Builds/release-0.0.11`): the guards
+  15 passed, 6 failed, the same six the tip's night (e4603e6) failed: the horizon's black 2, flat 21, haze 8 and block 2
+  (the views the tip fails), `dry` (the hatch's view 332 pixels of sea in a calm, the night's 0.00015 of a view), `arrive`
+  50.6 ms against 50; passed: body 0 m, walk 0.950, jump 3.52 m, far 1.999 times, near 0, hands 0.049 m, tied 0.07 m, berth,
+  hut, gust, castle, bell, dock, switches, errors. The golden views 24 of 24 within their limits against batch H's take (none
+  approved by the user to compare with). Two players agree (boats 0.47 m, players 0.44 m). The tree clean after.
+- Not run: `tools/release.sh`, a tag, a push to `main`: the curator's with the user.
