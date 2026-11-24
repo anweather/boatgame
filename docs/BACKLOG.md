@@ -1,7 +1,7 @@
 # Backlog
 
-Made from `docs/backlog/tasks.json` by `node tools/backlog.mjs render`: change that file (or use
-`node tools/backlog.mjs set <id> <status>`), not this one. `node tools/backlog.mjs next` says what can be
+Made from `docs/backlog/tasks.json` by `node tools/work/backlog.mjs render`: change that file (or use
+`node tools/work/backlog.mjs set <id> <status>`), not this one. `node tools/work/backlog.mjs next` says what can be
 started now. The why and the milestones are in `docs/ROADMAP.md`; how a task is worked is
 `docs/backlog/README.md`.
 
@@ -45,7 +45,7 @@ day or more. **Who:** builder (an Opus agent) · curator (the Fable session) · 
 | T66 | The blank-block rule does not fail a smooth night sky (found by F24) | S | done | builder (pc2) |  |  | `docs/backlog/T66-the-block-rule-and-a-smooth-night-sky.md` |
 | T69 | The slow set after a batch gives up the graphics lock between every step and shuts its Editor (a builder waited 38 minutes; found by the PC) | S | done | builder (pc) |  |  | `docs/backlog/T69-the-slow-set-gives-up-the-lock-and-its-editor.md` |
 | T72 | The backlog lives in GitHub's issues and its file leaves the source: the issue is the task, its spec, status and needs (the user) | M | ready | curator |  |  | `docs/backlog/T72-the-backlog-lives-in-github-issues.md` |
-| T76 | The tools folder is sorted by what a tool is for: 296 flat files into a few folders, every caller following (the user) | M | doing | builder (pc) |  |  | `docs/backlog/T76-the-tools-by-purpose.md` |
+| T76 | The tools folder is sorted by what a tool is for: 296 flat files into a few folders, every caller following (the user) | M | done | builder (pc) |  |  | `docs/backlog/T76-the-tools-by-purpose.md` |
 | T77 | The docs folder is sorted, with a map, once the backlog has gone to the issues (the user) | S | ready | builder (pc) | T72 |  | `docs/backlog/T77-the-docs-by-purpose.md` |
 | T78 | What this project learned goes to the kit (andrew-claude-kit), made project-neutral: the backlog in issues by theme, epic, feature and task with an idea intake and a board; modules with a map and a ratchet; parts that register themselves and ports between them; rules in plain typed code without the engine; steering read in steps; tools sorted by purpose; the guards that see it wrong first (the user) | M | later | builder | T72, T76, T77 |  |  |
 | T73 | The two-player and nightly tools never touch the user's own saves: each run a save folder of its own (found by the PC) | S | done | builder (pc) |  |  | `docs/backlog/T73-the-two-player-tools-keep-out-of-the-users-saves.md` |
