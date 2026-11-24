@@ -11525,3 +11525,75 @@ world s | raft height host joiner | tilt host joiner | Hs at the raft host joine
 - `origin/task/B283-the-ships-speed-across-the-wind` (7ac262ad) merged on the tip (its conflict the log, both kept):
   `dotnet test core` 573 of 573; compiled in Unity, the scene rebuilt the same; lint no errors; the Editor's tests
   (29 classes) passed.
+
+## B301 No sea inside the ship unless she is sinking (2026-11-23, Done but for her own water's line; the PC's first clone)
+- Seen wrong first, from the build (`node tools/ship-dry.mjs`, the tip with the guard): the sea's surface and foam
+  over her lower deck's floor (`pictures/B301/dry-lower-calm-0-before-after.jpg`, the left half): 11 to 22% of a view
+  looking down in the lower deck (calm 21.7%, 1 m 21.9%, fresh 18.5% level; 1.1 to 16.3% heeled 15), 0.002 to 0.03%
+  down the hatch and in the cabin (through the floor's 1 cm gaps). Why the mask that keeps the raft's and canoes'
+  insides dry did not keep hers: it is a lid over the gunwale that marks only what is seen through it from above
+  (B198); her lower deck lies 2.2 m under her gunwale and 0.1 m over her waterline, so an eye in it looks at the sea
+  from under the lid, where nothing marks it, and the sea's surface runs through her inside at her floor.
+- Did: she hands the sea her hull's shape (`ShipMesh.HullHalves`: her half-width by length and height, a 128 by 64
+  table, 3 cm inside her planking) and where she lies each frame, through the sea's own face (`Sea/SeaKeptOut`, its
+  globals the sea's: the module map has the sea used by the boats, not the other way); `Sea.shader` discards its
+  surface, foam and wake inside her (`InsideAHull`), at any heel, from inside or out; nothing when she is stowed. The
+  game's own pictures take a view twice in one held moment, as drawn and with the sea hidden (`nosea=1`), and a
+  ship stand at a heel (`ship:<x>,<y>,<z>,<heel>`, she rests at it: `Boat.RestHeel`). A guard, `dry`.
+- Proved: `ship-dry.mjs` after: none, 0.000 to 0.003% of a view in all 18 (the lower deck, the hatch, the cabin; calm,
+  about a metre, fresh; level and heeled 15); the guard's mark is 0.01% of a view, not 0: what is left is 1 to 32
+  pixels of frame-to-frame shimmer at board edges, a 3x3 block all changing (the first, plain count read 0.15 to 0.4%
+  of shimmer along every edge, before and after alike). `ShipMeshTests.TheSeaIsKeptOutOfHerHullAndOnlyHer`: every
+  point at her waterline inside her kept out and every one a hand's breadth outside kept. Pictures before beside
+  after: `pictures/B301/` (the lower deck calm and fresh heeled, down the hatch, the cabin).
+- **Not met: her own water.** Water she takes in is her bilge's (`Bilge`): 5 m3 lies about 0.05 m deep in her bottom,
+  1.7 m under the lower deck's floor, drawn there as before (`Boat.ShowBilge`), not in the lower deck; to show it in
+  the lower deck her bilge would need the lower deck's floor as its bottom (her hold below it is 190 m3): the
+  curator's or the user's call. Not tried in the build.
+- The raft's and canoes' insides: the golden views (below).
+- Layers: near and far (`Sea.shader`); the checks below.
+
+## B302 The ship's wood is darker and looks like wood (2026-11-23, the PC's first clone)
+- Why the kit did not give her wood: the kit paints its wooden looks as planks side by side (16 strips across the
+  dock's texture, 5 across the boards', 3 across the grain's), and a plank laid by the kit takes one strip along its
+  whole length (`DockDeck.Plank`). B261's `ShipMesh` laid every face's paint by the metre instead, so each 1 m of a
+  strake showed all of a texture's strips across a 0.3 m plank, repeated 28 times along her: no seams where her
+  planks meet, and from 20 m on the thin stripes average to one flat colour (her hull was `Sealed wood`, painted with
+  the grain texture of 3 seamless planks): "a brown slab".
+- Did: her planks are laid as the kit lays a plank (`ShipMesh.Planked`): a wooden look's box takes one strip of the
+  look's painted planks along its length (`KitPalette.Strips`, `PlankLength`: 16 strips and 6 m for the dock's planks
+  and the new tarred planks, 5 and 3 m for the boards, 3 for the grain), the strip chosen by which strake, castle
+  plank, deck board or piece it is (`ShipMesh.KeyOf`, from `Seeded`), the grain running on from one 1 m piece of a
+  strake to the next and the butts staggered strake to strake. The kit gains a look, `Tarred` ("Tarred planks": a dark
+  red-brown, 0.30/0.12/0.06, on `Paint.HullPlanks`, 16 planks with dark seams between them and at their butts, grain,
+  streaks and knots, each plank its own tone); her strakes, wales, castle sides and the flat stern's planks are tarred;
+  her decks the dock's paler worn planks (`Dock planks`); her keel, stem, rails and masts keep their looks. Parts under
+  her waterline (to 0.3 m over it) take the look's wet colour. What moved in the kit: a new look and its texture,
+  and `Strips`/`PlankLength` written down; no existing look changed, so a hut and the dock are as they were (no
+  picture needed; the village behind her in `wood-and-village`).
+- Pictures from the build, before beside after (`docs/backlog/pictures/B302/`): beside her at 50 m, at 5 m (by her
+  rail), her main deck underfoot, her stern, the village behind her.
+- Her triangles: as before (46,116; the same parts, three more meshes for the wet looks).
+- The frame rate from her wheel, before and after, each beside `aboard-fair` in the same run (the machine was shared
+  all afternoon: another agent's `sailing.mjs` runs and the slow set's three rounds, so only the pair in one run
+  means anything): before 146.4 against 143.6, after 51.8 against 52.1 (both under heavy load; the wheel 1.02 and
+  0.99 of the raft's view). Her drawing cost nothing to see; the main thread from her wheel is her simulation
+  (B303).
+- Layers: near (her look, the kit's new look and the scene), the batch's checks below.
+
+## The PC's batch C: B301, B302 (2026-11-23)
+- Stacked on the tip of 15:00 (4cba80cb), each its own commit.
+- B301's layers (near and far, `Sea.shader`): the horizon set and its rules against the slow set's run on the tip
+  (b418436) the same afternoon: every view's verdict the same but `near-mast-sunset` (the haze rule 7.26 against 4, a
+  rocking near-thing view, `loose=3`); `horizon-black` 2, `horizon-flat` 21, `horizon-haze` 9 (8 on the tip),
+  `horizon-near` 0, `horizon-block` 2, as on the tip, the ship stowed in every view; the golden views 22 of 24 against
+  batch A's take (wreck-island and whitecaps moved in their foam, taken at half speed beside the long set); `body`
+  0 m; `hands` could not be read once (NaN, beside the slow set's two-player runs) and read 0 m after B302.
+- B302: compiled, the scene rebuilt (the kit's new look), the Editor's tests passed, `dotnet test core` 573 of 574
+  (`ForestTreeTests.CheapOnTheWorkerThread` 555 ms against 400 under another agent's runs: the timing test named in
+  batch 2 and A), the quick scripted run c42270d57a05 to the bit, `hands` 0 m, the golden views 23 of 24 against
+  B301's take (raft-deck-sail moved: the rocking raft).
+- Found on the way: the slow set after batch A (12:58 to 16:21, the nightly's clone) failed `dock`, `switches`, net
+  plain and plain-three, and its frame rate, with this clone's builds and core runs and another agent's runs beside
+  it; its plain two-player run read "players 14.68 m (player 0 at 6.7 s)", the very failure that blocked R03 the night
+  before, on the tip without R03: the start's flake under load, not R03.
