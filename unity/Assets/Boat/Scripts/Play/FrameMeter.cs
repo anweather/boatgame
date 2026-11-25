@@ -39,6 +39,8 @@ public class FrameMeter : MonoBehaviour
         if (System.Array.IndexOf(args, "-tour") >= 0) gameObject.AddComponent<TourRunner>();
         int views = System.Array.IndexOf(args, "-views");
         if (views >= 0 && views + 2 < args.Length) ViewTaker.Run(args[views + 1], args[views + 2], true);
+        int shipCheck = System.Array.IndexOf(args, "-ship-check");
+        if (shipCheck >= 0 && shipCheck + 1 < args.Length) ShipCheck.Run(args[shipCheck + 1]);
     }
 
     void Update()

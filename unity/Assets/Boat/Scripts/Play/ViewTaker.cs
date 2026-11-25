@@ -637,7 +637,7 @@ public class ViewTaker : MonoBehaviour
         }
     }
 
-    static void Save(string path)
+    public static void Save(string path)
     {
         int sw = Screen.width, sh = Screen.height;
         var full = new RenderTexture(sw, sh, 0, RenderTextureFormat.ARGB32);
