@@ -34,15 +34,24 @@ console.log(`unity/Builds/Boat-${name}-windows.zip ${Math.floor(statSync(zip).si
 const notes = path.join(root, 'unity', 'Builds', 'release-notes.md');
 writeFileSync(notes, `You begin wrecked on a small island. Build a raft from what washed up, and sail to the smoke on the horizon: a village. Alone or with friends, with voices. Windows, 64-bit. Unzip and run \`Boat/Boat.exe\`.
 
-**New in 0.0.11**
-- **The ship, an early look.** From the menu's Debug page, a three-masted ship lies moored off the village dock's head: her tarred planks laid one by one, three levels to walk with stairs between them (the rowers' lower deck and its oar ports, the main deck under the masts, the wheel deck aft and the fore deck over the cabin), and no sea inside her. Swim out and climb her side. She is steered by the wheel on her wheel deck: take its rim, hold A or D, and it stays where you leave it.
-- **Nights.** Far clouds on an overcast night melt into their own light, and the line where the night sea meets the sky is clean.
-- **Generated islands, an early look, off by default.** The Debug page's advanced rows have a switch for islands made by the island maker, from the next start: each in its biome's colours, coming into view in steps as you sail toward it, far ones duller.
+**New in 0.0.12**
+- **The ship at her own pier.** From the menu's Debug page, the three-masted ship now lies alongside a pier of her own off the village dock's head, riding the swell there until she is cast off. Walk aboard and ashore by a gangway from the pier to a gap in her rail; it gives as she moves, and is gone when she sails.
+- **Up the rigging.** Her rope ladders run from the rail up to the masts. Take the rungs with both hands and climb hand over hand into the crow's nest and down again; let go of both and you fall.
+- **Water in her hold.** Water the ship takes in lies on her lower deck as dark water, a level sheet that wets the floor and comes to the ankles, running to her low side as she heels. She rides lower by its weight.
+- **Boats in the sea, worked out anew.** The water damps a boat's roll; the keel and rudder hold her across the wind; the crests that break come aboard where the foam is; the wind pushes on the hull and rigging as well as the sails. Over deep water the hand on the anchor's line streams a sea anchor, a cloth cone that holds her head to the sea. One rower can make way into a fresh wind. A ship left lying side-on to a great storm is lost in about ten minutes: keep her head to the sea.
+- **Smoother arrivals.** Generated islands are put together a little each frame as you come in, so arriving at one, the generated city too, no longer stalls the game.
+- **Unity's own analytics are off**: its usage reports, engine diagnostics and hardware statistics.
 
 **Known**
-- The ship has no gangway yet: reach her by swimming from the dock's head. Her rope ladders do not yet reach her masts, and cannot be climbed.
+- Streaming the sea anchor while the ship lies side-on to a great storm capsizes her.
+- Stepping onto a rope ladder, or off the gangway, is a sudden snap, not a step.
+- The ladders of the aftmost mast pass through its sail when the sail is set.
+- Arriving at the gorge island still stutters.
+- Generated islands are an early look behind the Debug page's switch, off by default.
 - The sinking sun's disc is a flat, dull circle, darker than the glare round it: being reworked.
 - Swimming under the raft in a big swell, the view can dip into the logs for a moment.
+
+**New in 0.0.11**: the ship moored off the dock as an early look (her tarred planks, three levels and her wheel), cleaner nights, generated islands as an early look behind a debug switch.
 
 **New in 0.0.10**: huts you can walk into, everything built from one set of materials, islands shaping the swell and a storm's swell ahead of it, holding on in a gust, the pole star, the shelf of moulds and poured castles, more seen of each other together; a tied raft loads tied, islands come into view without a pause.
 
