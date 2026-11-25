@@ -87,7 +87,7 @@ public class NetTrunksTest : MonoBehaviour
         foreach (var other in NetSailor.All)
         {
             if (other == null || other.IsOwner) continue;
-            if (host) joiner = other.transform.position; else hoster = other.transform.position;
+            if (host) joiner = other.Feet; else hoster = other.Feet;
         }
         string Off(Vector3? p, SolidTrunks.Round r) => p.HasValue ? Vector2.Distance(new Vector2(p.Value.x, p.Value.z), r.at).ToString("0.00", CultureInfo.InvariantCulture) : "-";
         Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET TRUNKS clock={0:0} {1} has the joiner {2} m from its palm's middle (round {3:0.00}) and the host {4} m from its (round {5:0.00})", System.Math.Round(GameClock.Now), host ? "host" : "joiner", Off(joiner, palms[0]), palms[0].radius, Off(hoster, palms[1]), palms[1].radius));
