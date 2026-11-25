@@ -1,4 +1,7 @@
-// Breaking crests come aboard (B286): the sea breaks where the foam is laid, from the same number (Breakers, SeaFoam); a swell with no wind never breaks; where a crest breaks near a gunwale on the side the sea comes from it pours in, and its water surges into the hull's own. Lying three minutes with the sails down and the crew bailing: the dugout lives a fresh sea beam-on and is lost in a strong one, head to sea on its sea anchor it lives the strong one (held there by its turn alone, with the wind on it since B287, it goes over at about 150 s); the raft never fills; the ship in a gale with her ports shut takes under 1 m3.
+// Breaking crests come aboard (B286): the sea breaks where the foam is laid, from the same number (Breakers, SeaFoam); a swell with no wind never breaks; where a crest breaks near a gunwale on the side the sea comes from it pours in, and its water surges into the hull's own. Lying three minutes with the sails down and the crew bailing: the dugout lives a fresh sea beam-on and is lost in a strong one, head to sea on its sea anchor it lives the strong one (held there by its turn alone, with the wind on it since B287, it goes over at about 150 s); the raft never fills; the ship in a gale with her ports shut takes under 1 m3. In a crossing's wind less pours in (B323): the village canoe held at any heading for three minutes with nobody bailing ships under a quarter of her hold, and in a strong sea one bailing keeps her up.
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -75,6 +78,37 @@ public class BreakingCrestsTests
         Assert.Greater(fresh.broke, 0.05f, "fresh, beam-on: the crests' water");
         Assert.IsFalse(strong.Lived, "strong, beam-on");
         Assert.IsTrue(head.Lived, "strong, head to sea");
+    }
+
+    [Test]
+    public void ACrossingsWindPoursInLessThanAGaleAndAGaleAndAGreatStormPourAsBefore()
+    {
+        Assert.AreEqual(Breakers.Inflow * Breakers.CrossingInflow, Breakers.InflowAt(Breakers.CrossingStrength), 1e-6f);
+        Assert.AreEqual(Breakers.InflowAt(Breakers.CrossingStrength), Breakers.InflowAt(2f), 1e-6f);
+        Assert.Greater(Breakers.InflowAt(3f), Breakers.InflowAt(Breakers.CrossingStrength));
+        Assert.Less(Breakers.InflowAt(3f), Breakers.InflowAt(Breakers.GaleStrength));
+        Assert.AreEqual(Breakers.Inflow, Breakers.InflowAt(Breakers.GaleStrength), 1e-6f);
+        Assert.AreEqual(Breakers.Inflow * Breakers.StormBreaks, Breakers.InflowAt(Breakers.StormStrength), 1e-5f);
+        Assert.AreEqual(Breakers.Reach, Breakers.ReachAt(Breakers.CrossingStrength), 1e-6f);
+    }
+
+    [Test, Category("Long")]
+    public void InACrossingsWindTheVillageCanoeHeldAtEachHeadingShipsUnderAQuarterOfHerHoldAndInAStrongSeaOneBailingKeepsHerUp()
+    {
+        var jobs = new List<Task<QuickRun.Held>>();
+        for (int h = 0; h < QuickRun.Headings.Length; h++)
+            foreach (int start in new[] { 0, 3 })
+            {
+                int hh = h, ss = start;
+                jobs.Add(Task.Factory.StartNew(() => QuickRun.HeldInACrossing(true, hh, QuickRun.RollWind, ss), TaskCreationOptions.LongRunning));
+                jobs.Add(Task.Factory.StartNew(() => QuickRun.HeldInACrossing(true, hh, 3f, ss, 1), TaskCreationOptions.LongRunning));
+            }
+        foreach (var r in jobs.Select(j => j.Result))
+        {
+            TestContext.Out?.WriteLine(r.line);
+            Assert.IsTrue(r.Lived, r.line);
+            if (r.bailers == 0) Assert.Less(r.Share, 0.25f, r.line);
+        }
     }
 
     [Test, Category("Long")]
