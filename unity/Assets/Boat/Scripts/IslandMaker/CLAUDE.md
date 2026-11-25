@@ -148,6 +148,31 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   `strangeFrom` for myths). `IslandNature.For(recipe, size)` is an island's own share: by its size (`Nature.RoomFor`)
   and seed, hunters only with their prey. A new plant, stone or animal is an entry in `Natures.cs`.
 
+- **What grows and what is laid (I09):** `IslandGrowth.For(shape, sites, worldSeed, weatherFrom, ground)` (`Growth.cs`; the
+  game is to pass `GroundLayers.WeatherFrom(worldSeed)` and the plan's own `MadeGround`, so it reads the drawn ground; without
+  one it makes its own) plans an island's plants in 64 m tiles (`Tile(i, j)`, `Near(local, within)`, `Every()`; each tile
+  from the seed and its place alone, so any order lays the same tile; thread-safe, a worker's). `Growths.For(biome)` gives
+  each of the biome's `growth` names a `GrowthRole` (canopy, lone tree, undergrowth, ground plant, shore plant, hedge,
+  grass) and the `ForestTrees.Kind` it is drawn as (a palm when `palm`; `placeholder` where the kind only stands in);
+  a name not in `Growths` fails `EveryBiomesGrowthIsDrawnAsAKindTheGameDraws`. A tile holds `trees` (`ForestTrees.Tree`,
+  the island's frame as the forest island's, with `treeGrowth`), `palms` (`GrownPalm`: foot, height, lean in metres and
+  which way, how coastal), `grass` (16 x 16 cells of 4 m, 0 to 255) and `ways` (`WayPiece`: the stretch of each of
+  `shape.ways` in the tile). The forest stands on low and mid ground no steeper than `Views.SteepestWood` (the views'
+  canopy), its cell from the canopy (0.3 of it, 3.5 to 8 m), its height the biome's `canopy` times 0.8 to 1.15, lower
+  to the weather (`weatherFrom`, within 160 m of the shore), high up (from 0.6 of the peak), on steep ground and within
+  40 m of the sea (palms not); a biome with no canopy has lone trees on a 16 m grid. Nothing stands on cliffs, beaches
+  (but shore plants), ways (`WayClear` past their half width), rivers, lakes, fields (but hedges, on `FieldPatch.Plot`'s
+  hedge lines), within 0.9 of a site's radius, `LandingClear` of the trail's landing, `TrailClear` of the trail or
+  `ViewClearing` of its view. **The trail** (`trail`, `GrowthTrail`): from every landing (`Landings()`: the anchorage's
+  first, then `IslandCheck.Landings`, each walked inland to 1.2 m up) over the drawn ground's own grid, each step no
+  steeper than `HillPath.Walkable` (0.6), off rivers and lakes and over `WayFinder.Lowest`, cheaper on the ways; the view
+  is the highest place so reached with open sea in sight over the bare ground on at least `LeastSeaBearings` of 72
+  bearings; the line is pulled straight where the ground allows (`Straightened`) and walked at 0.5 m (`steepest` on the
+  drawn ground, `steepestExact` on the maker's own). Where the forest would hide the sea from it, a lane is cut toward
+  the sea (`Lane`: no canopy tree whose top stands over the line from the eye to the sea, 12 to 30 degrees either side).
+  `IslandGrowthTests` (the Editor's file, built by the core): the six islands' table, the forest's heights, nothing on
+  the wrong ground, the trail, any order the same, one island drawn in characters.
+
 ## Rules
 
 - Plain arithmetic, any thread; the same recipe makes the same ground.
@@ -174,6 +199,10 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
 - Every biome has ground cover (and a canopy and understory where it is wooded), partners that grow in it, stone on
   its beach and inland, birds and prey; every hunter has prey and a sign; myths only on strange islands; an islet has no
   large land animals; the same island has the same life (`NatureTests`).
+- Every biome's growth is drawn as a kind the game draws; the forest stands about its canopy and lower to the weather;
+  no plant on a cliff, way, river, lake or field but a hedge, none on a beach but a shore plant; every island's trail is
+  walkable on the drawn ground and its view sees the sea; the same seed lays the same tiles in any order
+  (`IslandGrowthTests`).
 - Judge a change on the sheets: `dotnet run --project core/Islands -c Release -- sheet 1 biomes.png 20` and
   `... sheet 1 near.png 20 world`; `census 1` for the counts, `faults 1` for why recipes fail; `closeup 1 c.png` for streets, ramps, terraces and
   fields at 1 to 1.5 m a pixel; `lineup 1 l.png` for sizes at one scale; `biome 1 downs d.png` for ten of a biome.
@@ -183,6 +212,12 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
 Installing the source in play, as raising steps (I01): the ground step already reads the plan; new steps bring
 the biome's grounds and colours, the sites, the ways, the fields and the anchorage; the cave mouth needs one hook
 in the ground step to leave its cut cells out.
+
+What grows, in play (I09's Unity half): a raising step that asks `IslandGrowth.For` on the island's worker (with the
+plan's `MadeGround`) and hands each tile's `trees` to `ForestStand` (drawn by `ForestShapes.Of(kind)`, scaled by height
+as the forest island's), its `palms` to `PalmsStep` (made `PalmGroves.Palm`s there: `Drawn` for the shape, size and turn,
+`PalmPlan.CrownReach` for the crown, in place of `PalmGroves.Place` for a made island), its `grass` to `GrassPlan.Near`'s
+clear and its `ways` to the hill path's worn look; the trunks to `SolidTrunks`. Not built.
 
 
 The bridge into play: an `IslandPlan` whose height comes from an `IslandShape`, the land shader's colours from the
