@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using UnityEngine;
 
-// Every island seen from far off (B148, B164, B168): the one drawer of the islands' far shapes. Which islands want one, and how far each is seen, is Reach's (over the curve of the world from the eye, and the air not yet hiding it); each shape is made on a worker from its plan (IslandFar.For), nearest first, and drawn where the island itself is not (Islands shows it within its hand-over, once it is built), in the air (Air.hlsl), sunk by the curve of the world and drawn nearer and smaller past Reach.DrawnAt. ForestBeacon draws the forest island's rain and cloud cap.
+// Every island seen from far off (B148, B164, B168): the one drawer of the islands' far shapes. Which islands want one, and how far each is seen, is Reach's (over the curve of the world from the eye, and the air not yet hiding it); which islands are wanted is worked out on a worker after the first look (T80: on the main thread it took 16 ms in a frame arriving at the gorge island), each shape is made on a worker from its plan (IslandFar.For), nearest first, and drawn where the island itself is not (Islands shows it within its hand-over, once it is built), in the air (Air.hlsl), sunk by the curve of the world and drawn nearer and smaller past Reach.DrawnAt. ForestBeacon draws the forest island's rain and cloud cap.
 [ExecuteAlways]
 [DefaultExecutionOrder(100)]
 public class FarShapes : MonoBehaviour
@@ -26,7 +26,9 @@ public class FarShapes : MonoBehaviour
     readonly Dictionary<long, Far> far = new();
     readonly List<IslandPlan> near = new(), wanted = new();
     readonly List<long> gone = new();
-    int madeFor = int.MinValue, changesSeen = -1, round;
+    int madeFor = int.MinValue, changesSeen = -1, round, cleared;
+    Task<List<IslandPlan>> looking;
+    int lookingFor;
     Vector2 lookedFrom;
     float lookedHeight = float.NaN;
     [System.NonSerialized] Material island;
@@ -48,7 +50,7 @@ public class FarShapes : MonoBehaviour
         {
             foreach (var p in wanted)
                 if (!far.TryGetValue(Key(p), out var f) || f.mesh == null) return false;
-            return !float.IsNaN(lookedHeight);
+            return !float.IsNaN(lookedHeight) && looking == null;
         }
     }
 
@@ -99,6 +101,8 @@ public class FarShapes : MonoBehaviour
         far.Clear();
         wanted.Clear();
         lookedHeight = float.NaN;
+        looking = null;
+        cleared++;
     }
 
     static void Free(Far f)
@@ -125,7 +129,8 @@ public class FarShapes : MonoBehaviour
         if (cam == null) return;
         var eye = new Vector2(cam.transform.position.x, cam.transform.position.z);
         float height = cam.transform.position.y;
-        if (float.IsNaN(lookedHeight) || (eye - lookedFrom).magnitude > LookAgainPast || Mathf.Abs(height - lookedHeight) > LookAgainHigher || changesSeen != IslandPlan.Changes) Look(seed, eye, height);
+        Looked();
+        if (looking == null && (float.IsNaN(lookedHeight) || (eye - lookedFrom).magnitude > LookAgainPast || Mathf.Abs(height - lookedHeight) > LookAgainHigher || changesSeen != IslandPlan.Changes)) Look(seed, eye, height);
         Make(seed);
         if (island == null) return;
         var air = AirInPlay.Written;
@@ -146,10 +151,44 @@ public class FarShapes : MonoBehaviour
     void Look(int seed, Vector2 eye, float height)
     {
         using var cost = Cost.Of("FarShapes.Look");
+        bool first = float.IsNaN(lookedHeight);
         lookedFrom = eye;
         lookedHeight = height;
         changesSeen = IslandPlan.Changes;
-        Reach.Wanted(seed, eye, height, near, wanted);
+        if (first || !Application.isPlaying)
+        {
+            Reach.Wanted(seed, eye, height, near, wanted);
+            DropFar(eye, height);
+            return;
+        }
+        lookingFor = cleared;
+        looking = Task.Run(() =>
+        {
+            var into = new List<IslandPlan>();
+            Reach.Wanted(seed, eye, height, new List<IslandPlan>(), into);
+            return into;
+        });
+    }
+
+    void Looked()
+    {
+        if (looking == null || !looking.IsCompleted) return;
+        using var cost = Cost.Of("FarShapes.Looked");
+        var done = looking;
+        looking = null;
+        if (lookingFor != cleared) return;
+        if (done.IsFaulted)
+        {
+            Debug.LogException(done.Exception);
+            return;
+        }
+        wanted.Clear();
+        wanted.AddRange(done.Result);
+        DropFar(lookedFrom, lookedHeight);
+    }
+
+    void DropFar(Vector2 eye, float height)
+    {
         gone.Clear();
         foreach (var pair in far)
         {
