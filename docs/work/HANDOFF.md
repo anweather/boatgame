@@ -6,6 +6,20 @@ and in the ADRs). The work branch is `u1-sailing-test`, pushed. **Alpha 0.0.11 i
 `WindowsBuild.cs` and the notes in `tools/make/release.mjs`, build, run the slow set on that build, then
 `node tools/make/release.mjs alpha` from a clean, pushed tree.
 
+**Alpha 0.0.12 is prepared, not published** (2026-11-24, the PC's first clone, on f976967b): the version and the notes in
+`tools/make/release.mjs` (the ship's pier and gangway, the ladders to the crow's nest, her lower deck's water, boats in the
+sea by the new physics, smoother arrivals, Unity's analytics off; the known faults). Built (`unity/Builds/Windows`, left as
+built); the slow set on that build (`unity/Builds/release-0.0.12`): the guards 15 passed, 6 failed: the horizon's black 2,
+flat 22, haze 8 and block 2 (`nest-sunset` known; block's `hz-0000-storm` and `hz-2000-storm` pass now), `dry` 0.007 of a
+view (the cabin's views, 422 to 740 pixels), `arrive` 53.8 ms against 16.6 (one frame each at the wreck, the forest and
+the city, `Hull.FixedUpdate` the dearest part, the Editor's import workers running beside it; run again with the Editor
+shut 28.8 ms, the wreck island, the city 22.6, the gorge 17.2); passed: body 0 m, walk 0.950, jump 3.51 m, far 1.999
+times, near 0, hands 0.055 m, tied 0.17 m, berth 3.54 m, hut, gust, castle, bell, dock, switches, errors 0. The full
+scripted run 4440a6f458a8 (0 errors; the kept `tools/check/tour.txt` still holds b5a26893676d from before B309, the
+curator's to move). The golden views 24 of 24 within their limits against 0.0.11's take and B309's (none approved by the
+user). Two players agree (plain 0.53 m, with hands 0.47 m), three players agree (0.55 m). Not run: the release, a tag, a
+push to `main`: the curator's with the user.
+
 ## Read first
 
 1. `CLAUDE.md` (the rules) and `unity/CLAUDE.md` (the map of the Unity project; the detail in `unity/docs/`).
