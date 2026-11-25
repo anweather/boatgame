@@ -170,6 +170,88 @@ public static partial class QuickRun
         public bool Lived;
     }
 
+    public const float EndWatched = 240f;
+
+    public static Vector3 PostOf(BoatDesign d)
+    {
+        float floor = d.awash ? 0.05f : d.deckBelow > 0f ? -d.deckBelow : -d.depth * 0.6f;
+        return new Vector3(0f, floor + 0.3f, d.length * 0.38f);
+    }
+
+    public sealed class StreamedByHand
+    {
+        public string boat, line;
+        public float off, snatch, snatchAt, snatchSettled, rollMost, rollSettled, offTheSea, offAtTheEnd, mostOffTheSea, drift, shipped, water, filledAt = -1f, overAt = -1f, outAt = -1f;
+        public readonly List<string> marks = new List<string>();
+        public bool Lived => filledAt < 0f && overAt < 0f;
+    }
+
+    public static StreamedByHand StreamsByHand(int boat, int sea, float off, float seconds, int bailers = 0, float markEvery = 5f, float markUntil = 90f, float streamAt = 0f)
+    {
+        var (seaName, wind) = Seas[sea];
+        var w = HeavyWeather(wind, 0f);
+        var headToSea = new Vector3(0f, 0f, -1f);
+        var b = SeaBoat(boat, SeaOf(w), Yaw(Quaternion.Euler(0f, off, 0f) * headToSea));
+        b.time = TourClock;
+        b.wind = w.Wind;
+        b.step.SetAll(0f);
+        b.design.portsShutThemselves = false;
+        b.step.PortsShut = true;
+        var post = PostOf(b.design);
+        b.step.Anchor.cleat = post;
+        b.step.SeaAnchor.cleat = post;
+        var hand = new Hand { Place = post + new Vector3(0f, 0f, -0.6f) };
+        b.crew.Add(hand);
+        var r = new StreamedByHand { boat = SeaBoats[boat], off = off };
+        double offSum = 0, endSum = 0;
+        int ended = 0;
+        int n = 0, every = Mathf.Max(1, Mathf.RoundToInt(markEvery / Dt));
+        float markPull = 0f, markRoll = 0f;
+        var from = Vector3.zero;
+        for (int i = 0; i < Mathf.RoundToInt(seconds / Dt); i++)
+        {
+            var sa = b.step.SeaAnchor;
+            hand.Anchoring = i * Dt >= streamAt && sa.Out < sa.line ? 1f : 0f;
+            Hands(b, b.step.Bilge.Fill > 0.01f ? bailers : 0);
+            b.Tick(Dt);
+            float t = (i + 1) * Dt, roll = Mathf.Abs(Heeled(b.body)), pull = b.step.SeaAnchor.Pull;
+            if (r.outAt < 0f && b.step.SeaAnchor.Out >= b.step.SeaAnchor.line) r.outAt = t;
+            if (pull > r.snatch) { r.snatch = pull; r.snatchAt = t; }
+            r.rollMost = Mathf.Max(r.rollMost, roll);
+            r.shipped = Mathf.Max(r.shipped, b.step.Bilge.Water);
+            r.water = Mathf.Max(r.water, b.step.Bilge.Fill);
+            if (r.filledAt < 0f && b.step.Bilge.Swamped) r.filledAt = t;
+            if (r.overAt < 0f && b.body.Up.y < 0.17f) r.overAt = t;
+            markPull = Mathf.Max(markPull, pull);
+            markRoll = Mathf.Max(markRoll, roll);
+            var fwd = Vector3.ProjectOnPlane(b.body.Forward, Vector3.up).normalized;
+            float a = Vector3.Angle(fwd, headToSea);
+            if ((i + 1) % every == 0 && t <= markUntil + 1e-3f)
+            {
+                r.marks.Add(string.Format(Inv, "{0,4:0} s  line out {1,4:0.0} m  off the sea {2,3:0}  rolled to {3,3:0}  the line's most {4,6:0.0} kN  {5:0.00} m3 in her", t, b.step.SeaAnchor.Out, a, markRoll, markPull / 1000f, b.step.Bilge.Water));
+                markPull = 0f;
+                markRoll = 0f;
+            }
+            if (t < StreamSettle) continue;
+            if (n == 0) from = b.body.position;
+            r.snatchSettled = Mathf.Max(r.snatchSettled, pull);
+            r.rollSettled = Mathf.Max(r.rollSettled, roll);
+            offSum += a;
+            if (t > seconds - EndWatched) { endSum += a; ended++; }
+            r.mostOffTheSea = Mathf.Max(r.mostOffTheSea, a);
+            n++;
+        }
+        var moved = b.body.position - from;
+        moved.y = 0f;
+        r.offTheSea = n > 0 ? (float)(offSum / n) : 0f;
+        r.offAtTheEnd = ended > 0 ? (float)(endSum / ended) : 0f;
+        r.drift = n > 0 ? moved.magnitude / (n * Dt) : 0f;
+        r.line = string.Format(Inv, "B314 {0} in {1} ({2:0.0} m significant), the sails down, laid {3:0} degrees off head to sea and her sea anchor paid out by a hand from her post ({4:0.0} m over her keel's frame) to all {5:0} m of line (out at {6:0} s): the line's largest pull {7:0.0} kN at {8:0} s, {9:0.0} kN from {10:0} s on; rolled {11:0} at most, {12:0} from {10:0} s on; from {10:0} s on {13:0} degrees off head to sea on average, {14:0} at most, drifting {15:0.00} m/s; {16:0.00} m3 of water in her at most; {17}",
+            r.boat, seaName, b.sea.waves.SignificantHeight, off, post.y, b.step.SeaAnchor.line, r.outAt, r.snatch / 1000f, r.snatchAt, r.snatchSettled / 1000f, StreamSettle, r.rollMost, r.rollSettled, r.offTheSea, r.mostOffTheSea, r.drift, r.shipped,
+            r.overAt >= 0f ? string.Format(Inv, "OVER at {0:0} s", r.overAt) : r.filledAt >= 0f ? string.Format(Inv, "FILLED at {0:0} s", r.filledAt) : "lived");
+        return r;
+    }
+
     public static Streamed Streams(int boat, int sea, bool cone, bool laidHeadToSea = true, float seconds = LieSeconds, int bailers = -1)
     {
         var (seaName, wind) = Seas[sea];
@@ -182,7 +264,7 @@ public static partial class QuickRun
         b.design.portsShutThemselves = false;
         b.step.PortsShut = true;
         b.step.ConeOnLine = cone;
-        if (cone) b.step.SeaAnchor.Restore(b.body.TransformPoint(b.step.SeaAnchor.cleat) + (laidHeadToSea ? b.body.Forward * b.step.SeaAnchor.line : Vector3.zero), b.step.SeaAnchor.line);
+        if (cone) b.step.SeaAnchor.Restore(b.body.TransformPoint(b.step.SeaAnchor.stem) + (laidHeadToSea ? b.body.Forward * b.step.SeaAnchor.line : Vector3.zero), b.step.SeaAnchor.line);
         else b.step.Anchor.Restore(b.body.TransformPoint(b.step.Anchor.cleat), b.step.Anchor.line, false);
         var r = new Streamed { boat = SeaBoats[boat], cone = cone };
         int n = 0;
