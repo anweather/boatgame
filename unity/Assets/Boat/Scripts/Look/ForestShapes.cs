@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The forest island's trees as shapes (B150, B213), from numbers: a timber tree (a straight grey trunk with buttress roots flaring at its foot and a high dark crown of heaped leaves), a resin tree (a thick gnarled trunk scored with glossy amber resin, a wide low crown), a windfall (a fallen trunk, mossy on top, with its root plate), a pine (a tall bare reddish trunk, a high flat crown of dark needles), a spruce (close tiers of blue-green branches to the ground), an aspen (a slender pale trunk with dark marks, a light green crown of small leaves) and the growth under them (a bush, a fern's arching fronds, a young spruce), each whole for near and plain for far; and where each of ForestTrees' trees stands as a turn, a place and a size. Colours in the vertices (a: how glossy). Plain arithmetic for the core; Islands makes the meshes and draws them many at a time.
+// The forest island's trees as shapes (B150, B213), from numbers: a timber tree (a straight grey trunk whose foot flares into six root ridges running into the ground, L12, where five flat fins stood like a tripod's legs, and a high dark crown of many rough leaf clumps over a few limbs, L12, where eight smooth heaps read as blobs), a resin tree (a thick gnarled trunk scored with glossy amber resin, a wide low crown), a windfall (a fallen trunk, mossy on top, with its root plate), a pine (a tall bare reddish trunk, a high flat crown of dark needles), a spruce (close tiers of blue-green branches to the ground), an aspen (a slender pale trunk with dark marks, a light green crown of small leaves) and the growth under them (a bush, a fern's arching fronds, a young spruce), each whole for near and plain for far; and where each of ForestTrees' trees stands as a turn, a place and a size. Colours in the vertices (a: how glossy). Plain arithmetic for the core; Islands makes the meshes and draws them many at a time.
 public static class ForestShapes
 {
     public const float TimberHeight = 30f, TimberGirth = 3.1f, ResinHeight = 18f, ResinGirth = 4.9f, CrownFrom = 0.6f, ResinCrownFrom = 0.5f, RootPlate = 1.6f;
@@ -14,6 +14,7 @@ public static class ForestShapes
     public static readonly Color SpruceNeedles = new(0.012f, 0.03f, 0.032f, 0f), SpruceNeedlesLit = new(0.03f, 0.06f, 0.065f, 0f);
     public static readonly Color AspenBark = new(0.5f, 0.5f, 0.44f, 0f), AspenScar = new(0.08f, 0.08f, 0.07f, 0f), AspenLeaves = new(0.07f, 0.13f, 0.025f, 0f), AspenLeavesLit = new(0.14f, 0.22f, 0.04f, 0f);
     public const float BushHeight = 1.4f, FernHeight = 0.8f;
+    public const int BushLeaves = 16;
     public static readonly Color Undergrowth = new(0.025f, 0.055f, 0.016f, 0f), UndergrowthLit = new(0.06f, 0.11f, 0.03f, 0f), Frond = new(0.05f, 0.11f, 0.025f, 0f), FrondLit = new(0.1f, 0.19f, 0.04f, 0f);
 
     public sealed class Shape
@@ -38,14 +39,15 @@ public static class ForestShapes
     public static Shape Timber(bool whole)
     {
         var s = new Shape();
-        int sides = whole ? 10 : 5;
+        int sides = whole ? 24 : 5;
         float crown = TimberHeight * CrownFrom, r = TimberGirth / (2f * Mathf.PI);
-        float[] rings = whole ? new[] { 0f, 0.8f, 2.5f, 6f, 11f, 16f, crown, crown + 3f } : new[] { 0f, 8f, crown + 3f };
-        Trunk(s, sides, rings, y => r * (1f - 0.4f * y / TimberHeight) * (y < 2.5f ? 1f + 0.5f * (1f - y / 2.5f) * (1f - y / 2.5f) : 1f), y => Vector2.zero, (y, a) => TrunkColour(y, a, 11), 3);
-        if (whole)
-            for (int f = 0; f < 5; f++) Buttress(s, f * 72f + 17f, r, Mathf.Lerp(1.9f, 2.8f, Seeded.Short(11, f)), Mathf.Lerp(2.4f, 3.6f, Seeded.Short(12, f)));
+        float[] rings = whole ? new[] { -0.6f, 0f, 0.25f, 0.6f, 1.1f, 1.8f, 2.6f, 6f, 11f, 16f, crown, crown + 3f } : new[] { 0f, 8f, crown + 3f };
+        float Plain(float y) => r * (1f - 0.4f * y / TimberHeight) * (y < 2.5f ? 1f + 0.5f * Mathf.Pow(Mathf.Clamp01(1f - y / 2.5f), 2f) : 1f);
+        if (whole) Trunk(s, sides, rings, (y, a) => Plain(y) + RootFlare(y, a, r), y => Vector2.zero, (y, a) => TrunkColour(y, a, 11), 3);
+        else Trunk(s, sides, rings, y => Plain(y), y => Vector2.zero, (y, a) => TrunkColour(y, a, 11), 3);
         int leaves = s.verts.Count;
-        Crown(s, 21, crown, TimberHeight, whole ? 8 : 4, whole ? 5.6f : 6.8f, 4.4f, whole ? 8 : 5, whole ? 5 : 3);
+        if (whole) Leafy(s, 21, crown, TimberHeight, 18, 5.6f, 5.1f, Leaves, LeavesLit, 0.62f, 0.28f);
+        else Crown(s, 21, crown, TimberHeight, 4, 6.8f, 4.4f, 5, 3);
         Fit(s, TimberHeight);
         Sways(s, leaves, TimberHeight);
         return s;
@@ -61,7 +63,8 @@ public static class ForestShapes
         for (int i = 0; i <= steps; i++) rings.Add((crown + 2f) * i / steps);
         Trunk(s, sides, rings.ToArray(), y => r * (1f - 0.25f * y / ResinHeight) * (1f + 0.25f * Mathf.Sin(y * 1.3f)), y => new Vector2(0.7f * Mathf.Sin(y * 0.33f), 0.5f * Mathf.Sin(y * 0.27f + 1f)), (y, a) => ResinColour(y, a), whole ? 2 : 1);
         int leaves = s.verts.Count;
-        Crown(s, 37, crown, ResinHeight, whole ? 7 : 4, whole ? 5.4f : 6.6f, 6f, whole ? 8 : 5, whole ? 5 : 3);
+        if (whole) Leafy(s, 37, crown, ResinHeight, 16, 5.4f, 6f, Leaves, LeavesLit, 0.62f, 0.32f);
+        else Crown(s, 37, crown, ResinHeight, 4, 6.6f, 6f, 5, 3);
         Fit(s, ResinHeight);
         Sways(s, leaves, ResinHeight);
         return s;
@@ -95,13 +98,36 @@ public static class ForestShapes
     public static Shape Bush(bool whole)
     {
         var s = new Shape();
-        int heaps = whole ? 4 : 2;
-        for (int h = 0; h < heaps; h++)
+        if (whole)
         {
-            float a = h * 2.4f;
-            var at = h == 0 ? new Vector3(0f, BushHeight * 0.45f, 0f) : new Vector3(Mathf.Cos(a) * 0.55f, BushHeight * 0.35f, Mathf.Sin(a) * 0.55f);
-            Heap(s, at, h == 0 ? 0.85f : 0.6f, whole ? 7 : 5, whole ? 4 : 3, 81 + h, Undergrowth, UndergrowthLit, 0.75f);
+            for (int h = 0; h < 6; h++)
+            {
+                float a = h * 2.39996f, outward = h == 0 ? 0f : Mathf.Lerp(0.3f, 0.62f, Seeded.Short(83, h));
+                float high = h == 0 ? BushHeight * 0.55f : Mathf.Lerp(BushHeight * 0.28f, BushHeight * 0.6f, Seeded.Short(84, h)) * (1.1f - 0.35f * outward);
+                var at = new Vector3(Mathf.Cos(a) * outward, high, Mathf.Sin(a) * outward);
+                float shade = Mathf.Lerp(0.75f, 1.3f, Seeded.Short(85, h));
+                Lumpy(s, at, h == 0 ? 0.62f : Mathf.Lerp(0.42f, 0.55f, Seeded.Short(86, h)), 5, 3, 81 + h, Undergrowth * shade, UndergrowthLit * shade, 0.8f, 0.55f);
+            }
+            for (int k = 0; k < BushLeaves; k++)
+            {
+                float a = k * 2.39996f, rise = Mathf.Lerp(0.3f, 1f, Seeded.Short(87, k)), outward = 0.62f * (1.15f - 0.55f * rise);
+                var at = new Vector3(Mathf.Cos(a) * outward, rise * BushHeight * 0.8f, Mathf.Sin(a) * outward);
+                var n = (at - new Vector3(0f, BushHeight * 0.35f, 0f)).normalized;
+                var side = Vector3.Cross(n, Vector3.up).sqrMagnitude > 1e-4f ? Vector3.Cross(n, Vector3.up).normalized * 0.09f : Vector3.right * 0.09f;
+                var foot = at - n * 0.06f;
+                var tip = at + n * 0.24f + Vector3.up * 0.04f;
+                var col = Color.Lerp(UndergrowthLit, UndergrowthLit * 1.5f, Seeded.Short(88, k));
+                s.Quad(foot - side, foot + side, tip + side * 0.5f, tip - side * 0.5f, (n + Vector3.up).normalized, col);
+                s.Quad(tip - side * 0.5f, tip + side * 0.5f, foot + side, foot - side, (n + Vector3.up).normalized, col * 0.8f);
+            }
         }
+        else
+            for (int h = 0; h < 2; h++)
+            {
+                float a = h * 2.4f;
+                var at = h == 0 ? new Vector3(0f, BushHeight * 0.45f, 0f) : new Vector3(Mathf.Cos(a) * 0.55f, BushHeight * 0.35f, Mathf.Sin(a) * 0.55f);
+                Heap(s, at, h == 0 ? 0.85f : 0.6f, 5, 3, 81 + h, Undergrowth, UndergrowthLit, 0.75f);
+            }
         for (int i = 0; i < s.verts.Count; i++) s.sway.Add(SwayPlan.Leaves(s.verts[i].y, BushHeight, s.verts[i]));
         return s;
     }
@@ -173,7 +199,8 @@ public static class ForestShapes
         float[] rings = whole ? new[] { 0f, 2f, 5f, crown, crown + 3f } : new[] { 0f, crown + 3f };
         Trunk(s, sides, rings, y => r * (1f - 0.55f * y / AspenHeight), y => new Vector2(0.15f * Mathf.Sin(y * 0.4f), 0.1f * Mathf.Sin(y * 0.3f)), (y, a) => AspenColour(y, a), 9);
         int leaves = s.verts.Count;
-        Crown(s, 71, crown, AspenHeight, whole ? 6 : 3, whole ? 2.4f : 3f, 1.6f, whole ? 7 : 5, whole ? 4 : 3, AspenLeaves, AspenLeavesLit, 0.62f);
+        if (whole) Leafy(s, 71, crown, AspenHeight, 12, 2.4f, 2.1f, AspenLeaves, AspenLeavesLit, 0.62f, 0.07f);
+        else Crown(s, 71, crown, AspenHeight, 3, 3f, 1.6f, 5, 3, AspenLeaves, AspenLeavesLit, 0.62f);
         Fit(s, AspenHeight);
         Sways(s, leaves, AspenHeight);
         return s;
@@ -296,16 +323,19 @@ public static class ForestShapes
         for (int i = 0; i < s.verts.Count; i++) s.verts[i] = new Vector3(s.verts[i].x, s.verts[i].y * k, s.verts[i].z);
     }
 
-    static void Trunk(Shape s, int sides, float[] rings, System.Func<float, float> radius, System.Func<float, Vector2> bend, System.Func<float, float, Color> colour, int seed)
+    static void Trunk(Shape s, int sides, float[] rings, System.Func<float, float> radius, System.Func<float, Vector2> bend, System.Func<float, float, Color> colour, int seed) =>
+        Trunk(s, sides, rings, (y, a) => radius(y), bend, colour, seed);
+
+    static void Trunk(Shape s, int sides, float[] rings, System.Func<float, float, float> radius, System.Func<float, Vector2> bend, System.Func<float, float, Color> colour, int seed)
     {
         int first = s.verts.Count;
         for (int j = 0; j < rings.Length; j++)
         {
-            float y = rings[j], r = radius(y);
+            float y = rings[j];
             var o = bend(y);
             for (int i = 0; i <= sides; i++)
             {
-                float a = 2f * Mathf.PI * i / sides;
+                float a = 2f * Mathf.PI * i / sides, r = radius(y, a);
                 float bump = 1f + 0.08f * (Seeded.Short(seed * 97 + j, i % sides) - 0.5f);
                 var n = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
                 s.verts.Add(new Vector3(o.x, y, o.y) + n * r * bump);
@@ -322,19 +352,78 @@ public static class ForestShapes
             }
     }
 
-    static void Buttress(Shape s, float angle, float r, float reach, float high)
+    public const float FlareHigh = 2.6f;
+    const int Roots = 6;
+
+    static float RootFlare(float y, float a, float r)
     {
-        var way = Quaternion.Euler(0f, angle, 0f) * Vector3.right;
-        var side = Vector3.Cross(Vector3.up, way).normalized * 0.22f;
-        var foot = way * reach;
-        var inner = way * r * 0.9f;
-        var top = way * r * 0.95f + Vector3.up * high;
-        var bend = way * (r + (reach - r) * 0.35f) + Vector3.up * high * 0.35f;
-        var col = Color.Lerp(BarkFoot, Bark, 0.4f);
-        s.Quad(inner + side, foot + side, bend + side, top + side, Vector3.Cross(Vector3.up, way).normalized, col);
-        s.Quad(top - side, bend - side, foot - side, inner - side, -Vector3.Cross(Vector3.up, way).normalized, col);
-        s.Quad(foot + side, foot - side, bend - side, bend + side, (way + Vector3.up * 0.5f).normalized, col);
-        s.Quad(bend + side, bend - side, top - side, top + side, (way + Vector3.up * 1.5f).normalized, col);
+        float t = Mathf.Clamp01(1f - Mathf.Max(y, 0f) / FlareHigh);
+        if (t <= 0f) return 0f;
+        float most = 0f;
+        for (int k = 0; k < Roots; k++)
+        {
+            float at = (k * 360f / Roots + 17f + 20f * (Seeded.Short(13, k) - 0.5f)) * Mathf.Deg2Rad;
+            float off = Mathf.DeltaAngle(a * Mathf.Rad2Deg, at * Mathf.Rad2Deg) * Mathf.Deg2Rad;
+            float reach = Mathf.Lerp(1.6f, 2.5f, Seeded.Short(11, k)) - r;
+            float high = Mathf.Lerp(0.75f, 1.1f, Seeded.Short(12, k));
+            float ridge = Mathf.Exp(-off * off / (0.09f + 0.12f * (1f - t)));
+            most = Mathf.Max(most, reach * ridge * Mathf.Pow(t, 2.6f / high));
+        }
+        return most + r * 0.35f * t * t;
+    }
+
+    static void Leafy(Shape s, int seed, float from, float to, int heaps, float size, float spread, Color dark, Color lit, float flat, float limb)
+    {
+        float mid = (from + to) * 0.5f;
+        for (int h = 0; h < heaps; h++)
+        {
+            float a = h * 2.39996f + Seeded.Short(seed, h), outward = h == 0 ? 0f : spread * Mathf.Lerp(0.75f, 1.2f, Mathf.Sqrt(Seeded.Short(seed + 1, h)));
+            float r = size * (h == 0 ? 0.75f : Mathf.Lerp(0.5f, 0.65f, Seeded.Short(seed + 2, h)));
+            float low = from + r * 0.5f, high = to - r * flat;
+            float y = Mathf.Lerp(low, high, Mathf.Clamp01(0.25f + 0.75f * Seeded.Short(seed + 3, h) * (1f - 0.5f * outward / Mathf.Max(spread, 0.01f)) + (h == 0 ? 0.6f : 0f)));
+            var at = new Vector3(Mathf.Cos(a) * outward, y, Mathf.Sin(a) * outward);
+            float shade = Mathf.Lerp(0.7f, 1.35f, Seeded.Short(seed + 4, h));
+            Lumpy(s, at, r, 6, 3, seed * 13 + h, dark * shade, lit * shade, flat, 0.5f);
+            if (h > 0 && h % 2 == 1)
+                Limb(s, new Vector3(0f, Mathf.Lerp(from - 1f, mid, Seeded.Short(seed + 5, h)), 0f), at - Vector3.up * r * 0.3f, limb * Mathf.Lerp(0.6f, 1f, Seeded.Short(seed + 6, h)), Color.Lerp(BarkFoot, Bark, 0.7f));
+        }
+    }
+
+    static void Lumpy(Shape s, Vector3 at, float r, int round, int up, int seed, Color dark, Color lit, float flat, float rough)
+    {
+        int first = s.verts.Count;
+        for (int j = 0; j <= up; j++)
+            for (int i = 0; i <= round; i++)
+            {
+                float a = 2f * Mathf.PI * (i + 0.5f * (j % 2)) / round, b = Mathf.PI * ((float)j / up - 0.5f);
+                var n = new Vector3(Mathf.Cos(b) * Mathf.Cos(a), Mathf.Sin(b), Mathf.Cos(b) * Mathf.Sin(a));
+                float lump = 1f + rough * (Seeded.Short(seed, j * (round + 1) + i % round) - 0.5f);
+                var p = at + new Vector3(n.x * r, n.y * r * flat, n.z * r) * lump;
+                s.verts.Add(p);
+                s.normals.Add((n + new Vector3(0f, 0.25f, 0f)).normalized);
+                s.colors.Add(Color.Lerp(dark, lit, Mathf.Clamp01(n.y * 0.5f + 0.5f * Seeded.Short(seed + 5, j * (round + 1) + i % round))));
+            }
+        for (int j = 0; j < up; j++)
+            for (int i = 0; i < round; i++)
+            {
+                int a = first + j * (round + 1) + i, b = a + 1, c = a + round + 1, d = c + 1;
+                s.tris.Add(a); s.tris.Add(c); s.tris.Add(b);
+                s.tris.Add(b); s.tris.Add(c); s.tris.Add(d);
+            }
+    }
+
+    static void Limb(Shape s, Vector3 from, Vector3 to, float r, Color col)
+    {
+        var along = (to - from).normalized;
+        var a = Vector3.Cross(along, Vector3.up).sqrMagnitude > 1e-4f ? Vector3.Cross(along, Vector3.up).normalized : Vector3.right;
+        var b = Vector3.Cross(along, a);
+        for (int i = 0; i < 4; i++)
+        {
+            float t0 = i * Mathf.PI * 0.5f, t1 = (i + 1) * Mathf.PI * 0.5f;
+            var d0 = a * Mathf.Cos(t0) + b * Mathf.Sin(t0);
+            var d1 = a * Mathf.Cos(t1) + b * Mathf.Sin(t1);
+            s.Quad(from + d0 * r, to + d0 * r * 0.4f, to + d1 * r * 0.4f, from + d1 * r, (d0 + d1).normalized, col);
+        }
     }
 
     static void Crown(Shape s, int seed, float from, float to, int heaps, float size, float spread, int round, int up) => Crown(s, seed, from, to, heaps, size, spread, round, up, Leaves, LeavesLit, 0.62f);

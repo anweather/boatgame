@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The home island's plants as shapes (B212), from numbers, each a unit across and a unit high so a piece's size scales it: the beach's creeping vine (leaves along a runner reaching down the sand), a tuft of sea grass, bleached driftwood, a mat of weed and a scatter of shells (BeachPlants), a bush (and one flowering), a screwpine on its stilt roots under a spiky crown, a fern's arching fronds and a thicket (InlandPlants), and a fallen palm lying with its dry fronds (FallenPalms). Soft true colours in the vertices, the leaves' share of the wind in uv3 as the trees' (SwayPlan). Plain arithmetic for the core; PlantStand draws them many at a time.
+// The home island's plants as shapes (B212), from numbers, each a unit across and a unit high so a piece's size scales it: the beach's creeping vine (leaves along a runner reaching down the sand), a tuft of sea grass, bleached driftwood, a mat of weed and a scatter of shells (BeachPlants), a bush (and one flowering), a screwpine on many short arched stilt roots (L12: six long straight ones stood like a tripod) under three tufts of long drooping leaves on a forked trunk, a fern's arching fronds and a thicket (InlandPlants), and a fallen palm lying with its dry fronds (FallenPalms). Soft true colours in the vertices, the leaves' share of the wind in uv3 as the trees' (SwayPlan). Plain arithmetic for the core; PlantStand draws them many at a time.
 public static class PlantShapes
 {
     public static readonly Color Leaf = new(0.05f, 0.12f, 0.03f, 0f), LeafLit = new(0.12f, 0.24f, 0.05f, 0f), Grass = new(0.2f, 0.24f, 0.09f, 0f), GrassTip = new(0.38f, 0.36f, 0.16f, 0f);
@@ -113,28 +113,46 @@ public static class PlantShapes
         return s;
     }
 
+    public const int ScrewRoots = 9, ScrewTufts = 3, ScrewLeaves = 14;
+    public const float ScrewRootsFrom = 0.16f, ScrewRootsSpread = 0.17f;
+
     public static ForestShapes.Shape Screwpine()
     {
         var s = new ForestShapes.Shape();
-        for (int r = 0; r < 6; r++)
+        for (int r = 0; r < ScrewRoots; r++)
         {
-            float a = r * 1.047f + 0.3f;
-            var foot = new Vector3(Mathf.Cos(a) * 0.32f, 0f, Mathf.Sin(a) * 0.32f);
-            Stick(s, foot, new Vector3(0f, 0.28f, 0f), 0.025f, Screw);
-        }
-        Stick(s, new Vector3(0f, 0.25f, 0f), new Vector3(0.06f, 0.7f, 0f), 0.04f, Screw);
-        int leaves = s.verts.Count;
-        var top = new Vector3(0.06f, 0.7f, 0f);
-        for (int k = 0; k < 22; k++)
-        {
-            float a = k * 2.39996f, droop = Mathf.Lerp(-0.1f, 0.25f, Seeded.Short(261, k));
+            float a = r * 2.39996f + 0.3f, reach = ScrewRootsSpread * Mathf.Lerp(0.75f, 1.1f, Seeded.Short(263, r));
             var way = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
-            var tip = top + way * 0.48f + Vector3.up * droop;
-            var side = Vector3.Cross(Vector3.up, way).normalized * 0.03f;
-            var col = Color.Lerp(ScrewLeaf, ScrewLeafLit, Seeded.Short(262, k));
-            s.Quad(top - side, top + side, tip, tip, Vector3.up, col);
-            s.Quad(tip, tip, top + side, top - side, Vector3.down, col * 0.7f);
+            var from = way * 0.025f + Vector3.up * (ScrewRootsFrom * Mathf.Lerp(0.6f, 1f, Seeded.Short(264, r)));
+            var knee = way * reach * 0.55f + Vector3.up * (from.y * 0.55f);
+            var foot = way * reach - Vector3.up * 0.03f;
+            Stick(s, from, knee, 0.014f, Screw);
+            Stick(s, knee, foot, 0.012f, Color.Lerp(Screw, Rotten, 0.4f));
         }
+        var fork = new Vector3(0.03f, 0.5f, 0f);
+        Stick(s, new Vector3(0f, 0.08f, 0f), fork, 0.035f, Screw);
+        var tops = new Vector3[ScrewTufts];
+        for (int t = 0; t < ScrewTufts; t++)
+        {
+            float a = t * 2.1f + 0.5f;
+            tops[t] = fork + new Vector3(Mathf.Cos(a) * 0.13f, Mathf.Lerp(0.16f, 0.26f, Seeded.Short(265, t)), Mathf.Sin(a) * 0.13f);
+            Stick(s, fork, tops[t], 0.022f, Screw);
+        }
+        int leaves = s.verts.Count;
+        for (int t = 0; t < ScrewTufts; t++)
+            for (int k = 0; k < ScrewLeaves; k++)
+            {
+                float a = k * 2.39996f + t, length = Mathf.Lerp(0.26f, 0.4f, Seeded.Short(261, t * 31 + k)), droop = Mathf.Lerp(0.05f, 0.3f, Seeded.Short(262, t * 31 + k));
+                var way = new Vector3(Mathf.Cos(a), Mathf.Lerp(0.15f, 0.9f, Seeded.Short(266, t * 31 + k)), Mathf.Sin(a)).normalized;
+                var mid = tops[t] + way * length * 0.5f + Vector3.up * 0.02f;
+                var tip = tops[t] + way * length - Vector3.up * droop * length;
+                var side = Vector3.Cross(Vector3.up, new Vector3(way.x, 0f, way.z)).normalized * 0.022f;
+                var col = Color.Lerp(ScrewLeaf, ScrewLeafLit, Seeded.Short(267, t * 31 + k));
+                s.Quad(tops[t] - side * 0.5f, tops[t] + side * 0.5f, mid + side, mid - side, Vector3.up, col);
+                s.Quad(mid - side, mid + side, tip, tip, Vector3.up, col);
+                s.Quad(mid - side, mid + side, tops[t] + side * 0.5f, tops[t] - side * 0.5f, Vector3.down, col * 0.7f);
+                s.Quad(tip, tip, mid + side, mid - side, Vector3.down, col * 0.7f);
+            }
         for (int i = 0; i < s.verts.Count; i++) s.sway.Add(i < leaves ? Vector4.zero : SwayPlan.Leaves(s.verts[i].y, 1f, s.verts[i]));
         return s;
     }

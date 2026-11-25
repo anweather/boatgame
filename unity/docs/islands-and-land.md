@@ -139,10 +139,14 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   before (the young spruces too; bushes and ferns are walked through). `ForestKindsTests` (core) prints the counts by
   kind, wetness and height.
   **Drawn (B150):** `ForestShapes` (plain C#, in the core, `Scripts/Look/`) makes the shapes from numbers, colours in
-  the vertices (alpha: how glossy): a timber tree (a 30 m reference: a straight grey trunk, five buttress roots
-  flaring 1.9 to 2.8 m at its foot, a crown of eight heaped lumps from 0.6 of its height, 740 triangles; plain, 110),
-  a resin tree (18 m: a thick gnarled trunk with two bands of glossy amber resin weeping down its lower 8 m, a wide low
-  crown; 642 and 120), a windfall (a trunk mossy on top with its root plate; 48 and 30); `ForestShapes.Stand` turns
+  the vertices (alpha: how glossy): a timber tree (a 30 m reference: a straight grey trunk whose foot flares into six
+  root ridges running 1.6 to 2.5 m out and into the ground, `ForestShapes.RootFlare`, a crown of eighteen rough leaf clumps
+  over nine limbs from 0.6 of its height, `Leafy`, 1,248 triangles; plain, 140; L12, the user: the five flat buttress fins
+  read as "a tripod" and the eight smooth heaps as "blobs"; the near crown's widest reach and mean held to the plain
+  one's, 9.6 m, so the hand-over does not pop), a resin tree (18 m: a thick gnarled trunk with two bands of glossy amber
+  resin weeping down its lower 8 m, a wide low crown of sixteen clumps; 802 and 150), an aspen (twelve small clumps; 536
+  and 98), the undergrowth's bush (six rough clumps and sixteen leaf sprays, 244 triangles, the home and wreck islands'
+  bushes too), a windfall (a trunk mossy on top with its root plate; 48 and 30); `ForestShapes.Stand` turns
   each of `ForestTrees`' trees into a place, a turn (up its trunk, about it by its `turn`) and a size (its height over
   the reference; a log its length and girth). `ForestStand` (made by `Islands` with the forest island, its trees
   placed on the island's worker thread with its ground) keeps them in 64 m squares and each frame draws the squares in
@@ -472,7 +476,7 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   (`PalmPlan.Standing`, optional), its beach plants and its seed; on a 2.5 m grid, cheap enough for the worker thread
   (under 0.1 s for a big island in the core). Behind the beach (up to 3 m over the high-water line, on the shader's
   grass, `GreenAt` 0.45 or more, or on an atoll's or cay's crest 0.7 m over it): low bushes, some flowering (by a
-  noise patch), and screwpines on stilt roots (up to 2.2 m over it). Inland (on full grass, 0.85): ferns in the
+  noise patch), and screwpines on nine short arched stilt roots under three tufts of drooping leaves (L12; up to 2.2 m over it). Inland (on full grass, 0.85): ferns in the
   hollows (`lush` 0.3 or more) and under a palm's crown, thickets in the deepest (`lush` 0.6, `dry` 0.3 at most).
   Open grass, none: the dry ridges (`dry` over 0.55), the worn spots (`worn` over 0.25) and a high island's top (over
   0.78 of its peak). Each `Piece`: kind, place (the island's own frame), turn, size (across, high, along), a shape
