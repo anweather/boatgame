@@ -268,8 +268,8 @@ and the sailing word follows once in brackets.
   it is **landed**. No bar, no roll: the line sings as it nears its strength.
 
 **Going off**, **spoiled** and **salted fish**
-: A landed fish (G03, `CaughtFish`) is fresh for half a game day, then goes off (it smells, the flies find it),
-  and is spoiled a day after it came aboard; salted before then, with a quarter of its weight in salt, it keeps,
+: A landed fish (G03, `CaughtFish`) is fresh for 45 minutes of play, then goes off (it smells, the flies find it),
+  and is spoiled 90 minutes of play (about four and a half game days) after it came aboard; salted before then, with a quarter of its weight in salt, it keeps,
   and is salted fish to a stall.
 
 **Flax**
@@ -336,6 +336,11 @@ and the sailing word follows once in brackets.
 
 **Full of water** and **flipped over** (swamped, capsized)
 : A boat full of water cannot sail; a flipped-over boat is upside down.
+
+**Game day** and **minutes of play**
+: The world's clock counts seconds of play; a game day is 20 minutes of it (`GameDay`, the owner's ruling of
+  2026-11-25): a new world's day, a board's day of asks, a village's day of jobs, the economy's step, a day of wages
+  and of provisions. Deadlines and spoiling are counted in minutes of play: a fresh fish keeps 90.
 
 **Game clock**
 : The one clock the whole game tells the time by (`GameClock`, D17): the
@@ -494,6 +499,12 @@ and the sailing word follows once in brackets.
 
 **Holed**
 : Damaged below the waterline: the boat leaks until it is **patched**.
+
+**Home lane**
+: The calmer lane of sea along the line from the home island to the nearest great city (K17, D11, `HomeLane`,
+  `Storms.HomeLaneWaters`): from the home waters' edge to the city, no storm comes overhead within about 4 km of the
+  line, and a storm drifting toward it turns along it and weakens. Storms still stand beside it. The way the ship is
+  first reached (D34). Not a **sea lane**, which joins two great cities.
 
 **Home waters**
 : The sea round the home island, out to about 6 km from its middle (so the
@@ -727,7 +738,8 @@ and the sailing word follows once in brackets.
 
 **Provisions** and **going short**
 : The food in a boat's stores (K27, `Provisions`), bought at a port, caught or gathered, a unit a mouth a day (the
-  players and the hired hands); fresh fish and what else spoils go first and keep only half a day on. The warning is
+  players and the hired hands); fresh fish and what else spoils go first, and a store of them loses each game day the share a day is of its
+  keeping (a fresh fish keeps 90 minutes of play, so two ninths a day). The warning is
   the stores seen low, under two days left. Going short is never a death: a hungry sailor's pull at the oar and the
   rope is a fifth weaker each day, to half, and comes back as they eat; hired hands kept hungry over two days walk
   off at the next dock.

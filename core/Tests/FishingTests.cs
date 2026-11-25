@@ -220,27 +220,29 @@ public class FishingTests
     }
 
     [Test]
-    public void AFishSpoilsInADayUnlessSalted()
+    public void AFishSpoilsInNinetyMinutesOfPlayUnlessSalted()
     {
+        const double M = 60.0, Caught = 600.0;
         var kind = LineFishKind.Of("reef snapper");
-        var fresh = new CaughtFish(kind, 3f, 10.2);
-        Assert.AreEqual(Freshness.Fresh, fresh.At(10.5));
-        Assert.AreEqual(Freshness.GoingOff, fresh.At(10.8));
-        Assert.AreEqual(Freshness.Spoiled, fresh.At(11.25));
-        Assert.IsNull(fresh.Good(11.25));
+        var fresh = new CaughtFish(kind, 3f, Caught);
+        Assert.AreEqual(Freshness.Fresh, fresh.At(Caught + 20 * M));
+        Assert.AreEqual(Freshness.GoingOff, fresh.At(Caught + 50 * M));
+        Assert.AreEqual(Freshness.Spoiled, fresh.At(Caught + 95 * M));
+        Assert.IsNull(fresh.Good(Caught + 95 * M));
         float salt = 0.5f;
-        var salted = new CaughtFish(kind, 3f, 10.2);
-        Assert.IsFalse(salted.Salt(ref salt, 10.9), "a quarter of its weight in salt: 0.75 kg");
+        var salted = new CaughtFish(kind, 3f, Caught);
+        Assert.IsFalse(salted.Salt(ref salt, Caught + 40 * M), "a quarter of its weight in salt: 0.75 kg");
         salt = 5f;
-        Assert.IsTrue(salted.Salt(ref salt, 10.9));
+        Assert.IsTrue(salted.Salt(ref salt, Caught + 40 * M));
         Assert.AreEqual(4.25f, salt, 1e-5f);
-        Assert.AreEqual(Freshness.Salted, salted.At(30.0));
-        Assert.AreEqual(CaughtFish.SaltedGood, salted.Good(30.0));
-        Assert.IsFalse(fresh.Salt(ref salt, 11.25), "too late: spoiled");
-        var pace = PaceSettings.Default;
-        var aboard = new CaughtFish(kind, 3f, pace.Days(0.0, 0f));
-        Assert.AreEqual(Freshness.Spoiled, aboard.At(pace.Days(pace.DaySeconds, 0f)), "a game day of the world's clock later");
-        Assert.AreEqual(Freshness.Fresh, aboard.At(pace.Days(pace.DaySeconds * 0.4, 0f)));
+        Assert.AreEqual(Freshness.Salted, salted.At(Caught + 1000 * M));
+        Assert.AreEqual(CaughtFish.SaltedGood, salted.Good(Caught + 1000 * M));
+        Assert.IsFalse(fresh.Salt(ref salt, Caught + 95 * M), "too late: spoiled");
+        Assert.AreEqual(Goods.FreshFishMinutes, CaughtFish.SpoilsAfterMinutes, "the fish keeps as the goods say");
+        var aboard = new CaughtFish(kind, 3f, 0.0);
+        Assert.AreEqual(Freshness.Spoiled, aboard.At(4.5 * GameDay.Seconds), "four and a half game days of the world's clock later");
+        Assert.AreEqual(Freshness.GoingOff, aboard.At(2.5 * GameDay.Seconds));
+        Assert.AreEqual(Freshness.Fresh, aboard.At(2.0 * GameDay.Seconds));
     }
 
     [Test]
@@ -330,7 +332,7 @@ public class FishingTests
                 {
                     f.caught++;
                     f.kg += f.fight.fish.kg;
-                    f.hold.Add(new CaughtFish(f.fight.fish, world / (dayMinutes * 60.0)));
+                    f.hold.Add(new CaughtFish(f.fight.fish, world));
                     if (f.firstAt < 0f) f.firstAt = hour;
                 }
                 else if (e == FightEnd.Parted) f.parted++;
@@ -397,10 +399,10 @@ public class FishingTests
             if (FishSigns.NearestEdge(g, f.at, hour, p => f.tried.Any(q => (q - p).magnitude < 35f), out var edge)) GoTo(edge, 100f);
             else f.since = t;
         }
-        double nextEvening = (day + 1) * 24.0 * hourSeconds + To * hourSeconds;
-        int spoiled = f.hold.Count(x => x.At(nextEvening / (dayMinutes * 60.0)) == Freshness.Spoiled);
+        double keptPastDusk = dayStart + end + CaughtFish.SpoilsAfterMinutes * 60.0;
+        int spoiled = f.hold.Count(x => x.At(keptPastDusk) == Freshness.Spoiled);
         float saltNeeded = f.hold.Sum(x => x.SaltNeeded), salt = saltNeeded + 0.01f;
-        int salted = f.hold.Count(x => x.Salt(ref salt, (dayStart + end) / (dayMinutes * 60.0)));
+        int salted = f.hold.Count(x => x.Salt(ref salt, dayStart + end));
         return new DayRow
         {
             who = f.name, dayMinutes = dayMinutes, day = day, caught = f.caught, parted = f.parted, thrown = f.thrown, stolen = f.stolen,
@@ -420,7 +422,7 @@ public class FishingTests
                 foreach (bool reads in new[] { true, false })
                     rows.Add(FishADay(g, reads, minutes, day));
         TestContext.Out?.WriteLine("A day's fishing from a raft off the home island's dock, 5:00 to 20:00 (seed 1); hours are the game's");
-        TestContext.Out?.WriteLine("| day of | day | fisher | fish | kg | first at | lines parted | hooks thrown | baits stolen | hours line down | hours moving | hours fighting | spoiled by the next evening | salt to keep them (kg) | what |");
+        TestContext.Out?.WriteLine("| day of | day | fisher | fish | kg | first at | lines parted | hooks thrown | baits stolen | hours line down | hours moving | hours fighting | spoiled 90 minutes of play after dusk | salt to keep them (kg) | what |");
         TestContext.Out?.WriteLine("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|");
         foreach (var r in rows)
             TestContext.Out?.WriteLine($"| {r.dayMinutes:0} min | {r.day} | {r.who} | {r.caught} | {r.kg:0.0} | {(r.first < 0f ? "-" : $"{(int)r.first}:{(int)(r.first % 1f * 60f):00}")} | {r.parted} | {r.thrown} | {r.stolen} | {r.down:0.0} | {r.moved:0.0} | {r.fought:0.0} | {r.spoiled} | {r.salt:0.0} | {r.kinds} |");
@@ -433,7 +435,7 @@ public class FishingTests
         }
         foreach (var r in rows)
         {
-            Assert.AreEqual(r.caught, r.spoiled, "every fish of a day spoils by the next evening unless salted");
+            Assert.AreEqual(r.caught, r.spoiled, "every fish of a day spoils 90 minutes of play after dusk unless salted");
             Assert.AreEqual(r.caught, r.salted, "and salted that evening with a quarter of its weight in salt, each keeps");
         }
         var again = FishADay(g, true, 20f, 1);

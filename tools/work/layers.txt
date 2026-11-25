@@ -63,6 +63,7 @@ Scripts/Sea/InlandPlants.cs      middle
 Scripts/Sea/IslandFar.cs         far
 Scripts/Sea/IslandPlan.cs        middle
 Scripts/Sea/IslandSource.cs      middle
+Scripts/Sea/HomeLane.cs          shared
 Scripts/Sea/IslandRocks.cs       middle
 Scripts/Sea/Islands.cs           middle
 Scripts/Sea/IWorldShape.cs       far
@@ -94,6 +95,7 @@ Scripts/Sea/WorldShapes.cs       far
 Scripts/Sea/Calm.cs              shared
 Scripts/Sea/CalmWater.cs         shared
 Scripts/Sea/GameClock.cs         shared
+Scripts/Sea/GameDay.cs           shared
 Scripts/Sea/ISeaSurface.cs       shared
 Scripts/Sea/LandAndSeaBreeze.cs  shared
 Scripts/Sea/OpenSea.cs           shared

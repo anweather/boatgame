@@ -1,6 +1,6 @@
 # D25. Goals are asks made of deeds, and coins pay for them (2026-11-23)
 
-**Status:** Accepted by the user, 2026-11-23. The money is **metal coins** in bronze, silver and gold, ten of each to the next (the user, 2026-11-23), not cowrie shells; every sum is counted in bronze (`Coins`). First proposed (the user, 2026-11-23: "Define a set of gameplay primitives and then build goals from these.
+**Status:** Accepted by the user, 2026-11-23; amended by the user's ruling on the loop's pace, 2026-11-25 (K17, below). The money is **metal coins** in bronze, silver and gold, ten of each to the next (the user, 2026-11-23), not cowrie shells; every sum is counted in bronze (`Coins`). First proposed (the user, 2026-11-23: "Define a set of gameplay primitives and then build goals from these.
 It could be something like a quest - go get me 10 doodads. But then that also means we need some currency or quest
 reward. Then a reason to have currency, so a shop or paying crew on a boat. And a place to store currency.")
 
@@ -26,5 +26,20 @@ reward. Then a reason to have currency, so a shop or paying crew on a boat. And 
 - **Reopen if:** asks feel like chores rather than reasons to sail (then fewer, bigger, story-led asks); money
   swamps the village's own making (D6), i.e. buying replaces building; players hoard coins with nothing to spend
   them on.
+- **Amended (2026-11-25, K17): the asks run on minutes of play and pay by the minute.** The user, on the loop's pace
+  ("seems way too slow"): (1) deadlines and spoiling run in minutes of play, not game days: fresh fish keep about 90
+  minutes; (2) a job pays by the time it takes in the slowest boat that can do it, about one bronze a minute, and far
+  work only the ship can do pays about four times the rate. So:
+  - **Every time in the goals module is seconds of play** (the world's clock), and a board's day is the game's day (20
+    minutes of play, `AskPace.dayMinutes`); before, its day was 86,400 seconds, so "tomorrow" was 24 hours of play.
+  - **Deadlines:** a feast waits as long as its fish keep (90 minutes); a ferry's deadline is its crossing twice over
+    in the slowest boat that can make it and 10 minutes more; a race's the way there and back in that boat and 15% more.
+    Other asks have none. Fish spoil after 90 minutes of play, glow moss after 270, lantern caps after 180 (`Goods`).
+  - **Pay:** each kind's share of the trip (one way for a carry or a fetch, twice for a find or a ferry, half for a
+    supply) is paid at a bronze a minute of the slowest boat that can sail it (the raft to 8 km at 1.7 m/s, the canoe
+    to 25 km at 2.6 m/s, the ship beyond at 4.8 m/s), and the ship's work at four times that (`AskPace`); before, 6
+    bronze a km whatever the boat. Every number is a setting.
+  - **Reopen if:** crews earn too fast or too slow for the boats (the canoe and the ship's price, D34), or a job past
+    the canoe's reach is never offered (the boards ask only about the six nearest islands).
 - **Built by:** this session's study (`docs/design/studies/gameplay-loop-2026-11-23.md`), `Scripts/Goals/`,
   `core/Tests/GoalsTests.cs`. Not yet wired into the game.

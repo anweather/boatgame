@@ -2,11 +2,23 @@ using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;
 
-// A great storm's heart has both the wind and the seas (B107), and the biggest raise 10 m seas, in the open too (B141): wind level 5.5 and up, the sea's wind rising with the storm's size to 5.83, the grown sea held at SeaWaves.MostGrown; light and middling storms blow and raise their seas as before, and a 10 m sea's crests sharpen but seldom loop over (the raft riding it: StormSeaRaftTests, in the core).
+// A great storm's heart has both the wind and the seas (B107), and the biggest raise 10 m seas, in the open too (B141): wind level 5.5 and up, the sea's wind rising with the storm's size to 5.83, the grown sea held at SeaWaves.MostGrown; light and middling storms blow and raise their seas as before, and a 10 m sea's crests sharpen but seldom loop over (the raft riding it: StormSeaRaftTests, in the core). All at the storms' pace they were measured at, before K17 (a storm every 1.5 days, 6 minutes of signs, no home lane), so the storms are the same ones.
 public class GreatStormTests
 {
     const int Seed = 1;
     const double Step = 15.0;
+
+    static PaceSettings MeasuredAt
+    {
+        get
+        {
+            var p = PaceSettings.Default;
+            p[Storms.StormDays] = 1.5f;
+            p[Storms.SignMinutes] = 6f;
+            p[Storms.LaneShare] = 1f;
+            return p;
+        }
+    }
 
     static readonly float[] OldSizes = { 0f, 1f / 3f, 0.55f, 0.75f, 1f }, OldWinds = { 2.6f, 3f, 3.8f, 5.05f, 5.35f };
     static readonly float[] B107Sizes = { 0f, 1f / 3f, 0.55f, 0.75f, 0.8f, 1f }, B107SeaWinds = { 2.6f, 3f, 3.8f, 5.05f, 5.05f, 5.08f };
@@ -97,7 +109,7 @@ public class GreatStormTests
     {
         var waves = new SeaWaves();
         var energy = new float[SeaWaves.BankSize];
-        Sea(place, at, PaceSettings.Default, raised, new WeatherCells.Systems(), waves, energy, new float[SeaWaves.BankSize]);
+        Sea(place, at, MeasuredAt, raised, new WeatherCells.Systems(), waves, energy, new float[SeaWaves.BankSize]);
         if (swell > 0f) waves.Set(energy, new SeaWeather { swellHeight = swell, swellLength = StormSwell.Length(StormSwell.BandPeriod[0]), swellToward = new Vector2(0.6f, 0.8f) });
         return waves;
     }
@@ -111,7 +123,7 @@ public class GreatStormTests
 
     static List<(Vector2 place, string name, WeatherAhead.Storm storm)> Biggest()
     {
-        var pace = PaceSettings.Default;
+        var pace = MeasuredAt;
         var found = new List<(Vector2, string, WeatherAhead.Storm)>();
         var home = IslandPlan.Home(Seed).centre;
         foreach (var name in new[] { "across60", "seasout", "seas" })
@@ -139,7 +151,7 @@ public class GreatStormTests
     {
         if (hearts != null) return hearts;
         var all = new List<(Vector2, string, WeatherAhead.Storm, Heart)>();
-        foreach (var (place, name, storm) in Biggest()) all.Add((place, name, storm, HeartOf(place, storm, PaceSettings.Default)));
+        foreach (var (place, name, storm) in Biggest()) all.Add((place, name, storm, HeartOf(place, storm, MeasuredAt)));
         return hearts = all;
     }
 
@@ -204,7 +216,7 @@ public class GreatStormTests
             Assert.Less(Sky.StormSeaWind(size), Sky.StormWind(size), $"a great storm of size {size} blows harder than the sea it raises");
         }
 
-        var pace = PaceSettings.Default;
+        var pace = MeasuredAt;
         var s = new WeatherCells.Systems();
         int storms = 0, moments = 0, nearGreat = 0;
         float most = 0f;
@@ -329,9 +341,9 @@ public class GreatStormTests
         Assert.Less(Sky.Murk(Storm(1f, 0.6f)), 0.2f, "a middling storm's heart");
         Assert.Greater(Sky.Murk(Storm(1f, 0.85f)), 0.9f, "a great storm's heart");
         var s = new WeatherCells.Systems();
-        var seas = Storms.SeasMiddle(Seed, PaceSettings.Default);
+        var seas = Storms.SeasMiddle(Seed, MeasuredAt);
         var here = default(WeatherCells.Local);
-        double clock = Storms.QuietSeconds(PaceSettings.Default);
+        double clock = Storms.QuietSeconds(MeasuredAt);
         for (; clock < 6 * 3600.0; clock += 10.0)
         {
             WeatherCells.Now(Seed, clock, seas, s);

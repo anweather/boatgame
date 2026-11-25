@@ -86,7 +86,8 @@ its last test prints a day's fishing from a raft as a table).
   `Tension`, `LineOut`, `Fresh`, `Doing` (resting, turning, running), `Sings` and `End` (landed, parted, threw the
   hook). `HookedFish.FromBite(settled, grounds, floatAt, scratch)` makes the fish of a trailed line's bite (B293):
   the nearest ground under the float, else one of the water's kinds by the moment's own draw (`ChanceSettled.Which`).
-- `CaughtFish`: counted in the world's days (`PaceSettings.Days`); fresh, going off at half a day, spoiled at a day;
-  `Salt(ref saltKg, days)` with a quarter of its weight keeps it.
+- `CaughtFish`: counted in seconds of the world's clock (minutes of play, the owner's ruling of 2026-11-25; `GameDay`);
+  fresh, going off at 45 minutes, spoiled at `GameDay.FreshFishMinutes` (90); `Salt(ref saltKg, world)` with a quarter
+  of its weight keeps it.
 - The game's half reports a landed fish as a deed (`Deed(DeedKind.Caught, kind.name, ...)`): life does not use the
   goals module.

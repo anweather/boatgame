@@ -43,6 +43,8 @@ public static class WeatherTables
                 return Lightning(seed, At(1), Where(At(1)), Flag("--from", Storms.QuietSeconds(pace)), double.Parse(At(2), Inv), double.Parse(At(3), Inv), pace, said);
             case "swell":
                 return Swell(seed, At(1), Flag("--from", 0.0), double.Parse(At(2), Inv), double.Parse(At(3), Inv), pace, said);
+            case "lane":
+                return Lane(seed, Flag("--from", 0.0), double.Parse(At(1), Inv), Flag("--raft", 1.7), Flag("--canoe", 2.6), Flag("--every", 10.0), pace, said);
             case "kind":
                 return Kind(seed, At(1), At(2), Where(At(2)), Flag("--from", 0.0), double.Parse(At(3), Inv), At(4) == "1", pace, said);
         }
@@ -65,6 +67,8 @@ public static class WeatherTables
             case "across60": return home.DockHead + across * 60000f;
             case "seas": return Storms.SeasMiddle(seed, pace);
             case "seasout": return Storms.SeasMiddle(seed, pace) + (Storms.SeasMiddle(seed, pace) - home.centre).normalized * (Storms.SeasRadius(pace) + 10000f);
+            case "homelane": return HomeLane.Of(seed).Middle;
+            case "homelane20": return HomeLane.Of(seed).Middle + HomeLane.Of(seed).Across * 20000f;
         }
         var km = System.Text.RegularExpressions.Regex.Match(name, @"^([\d.]+)km@(-?[\d.]+)$");
         if (km.Success)
@@ -691,6 +695,64 @@ public static class WeatherTables
             for (int j = 0; j < 128; j++) for (int i = 0; i < 128; i++) WeatherCells.At(seed, new UnityEngine.Vector2(i * 937.5f - 60000f, j * 937.5f - 60000f), d0, s);
         }
         r.Append($"bake: {sw.Elapsed.TotalMilliseconds:0} ms, {s.lowCount} lows, {s.highCount} highs, {s.cellCount} cells gathered\n");
+        return r.ToString();
+    }
+
+    public const float CrossingEndsShortOfTheCity = 2000f;
+    public const double CrossingLooksEvery = 60.0, LaneSignsLookBack = 3600.0;
+
+    public static string Lane(int seed, double from, double hours, double raft, double canoe, double everyMinutes, PaceSettings pace, string said)
+    {
+        var ends = HomeLane.Of(seed);
+        var r = new StringBuilder();
+        r.Append(string.Format(Inv, "the home lane: home {0:0},{1:0} to the nearest great city {2:0},{3:0}, {4:0.0} km; {5:0} hours from {6:0} s; {7}\n",
+            ends.home.x, ends.home.y, ends.city.x, ends.city.y, ends.Km, hours, from, said + "; " + pace));
+        if (!ends.any) return r.Append("no city: no lane\n").ToString();
+        double span = hours * 3600.0;
+        r.Append("place | km off the lane | storms | an hour | warning, mean min | median min | least min | most min | bare\n");
+        foreach (var name in new[] { "village", "homelane", "homelane20" })
+        {
+            var at = Place(seed, pace, name);
+            var storms = WeatherAhead.Storms(seed, at, from, span, pace);
+            var leads = new System.Collections.Generic.List<double>();
+            int bare = 0;
+            foreach (var st in storms)
+            {
+                var signs = WeatherAhead.SignsBefore(seed, at, st.arrives, pace, LaneSignsLookBack);
+                if (signs.Bare) bare++;
+                double lead = st.arrives - signs.First;
+                if (!double.IsNaN(lead)) leads.Add(lead / 60.0);
+            }
+            leads.Sort();
+            double mean = 0.0;
+            foreach (var l in leads) mean += l / leads.Count;
+            r.Append(string.Format(Inv, "{0} | {1:0.0} | {2} | {3:0.00} | {4:0.0} | {5:0.0} | {6:0.0} | {7:0.0} | {8}\n", name, ends.Off(at) / 1000f, storms.Count, storms.Count / hours,
+                leads.Count > 0 ? mean : double.NaN, leads.Count > 0 ? leads[leads.Count / 2] : double.NaN, leads.Count > 0 ? leads[0] : double.NaN, leads.Count > 0 ? leads[leads.Count - 1] : double.NaN, bare));
+        }
+        var start = IslandPlan.Home(seed).DockHead;
+        var end = ends.city - ends.Way * CrossingEndsShortOfTheCity;
+        float metres = (end - start).magnitude;
+        r.Append(string.Format(Inv, "crossings from the village's dock head to {0:0} m short of the city's middle, {1:0.0} km, one setting off every {2:0} min, a storm met when one is over the boat (over half) at a look every {3:0} s\n",
+            CrossingEndsShortOfTheCity, metres / 1000f, everyMinutes, CrossingLooksEvery));
+        r.Append("boat | m/s | minutes | crossings | met a storm | share\n");
+        var s = new WeatherCells.Systems();
+        foreach (var (boat, speed) in new[] { ("raft", raft), ("canoe", canoe) })
+        {
+            double takes = metres / speed;
+            int crossings = 0, met = 0;
+            for (double leaves = from; leaves + takes <= from + span; leaves += everyMinutes * 60.0)
+            {
+                crossings++;
+                for (double t = 0.0; t <= takes; t += CrossingLooksEvery)
+                {
+                    var at = Vector2.Lerp(start, end, (float)(t / takes));
+                    if (Storms.Weather.Here(seed, at, leaves + t, pace, 0f, s) < Storms.Weather.Over) continue;
+                    met++;
+                    break;
+                }
+            }
+            r.Append(string.Format(Inv, "{0} | {1:0.0} | {2:0} | {3} | {4} | {5:P1}\n", boat, speed, takes / 60.0, crossings, met, crossings > 0 ? (double)met / crossings : 0.0));
+        }
         return r.ToString();
     }
 }

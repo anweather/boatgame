@@ -42,9 +42,9 @@ public static class Storms
     const float Reach = 2f * Spacing;
     const float StormRamp = 90f, VeilRamp = 100f, CirrusRamp = 160f, CirrusStays = 240f, VeilsStay = 150f, TowersStay = 180f;
 
-    public static readonly WeatherSetting StormDays = new("stormDays", 1.5f, 0.05f, 100f, "days between storms over a place", "storm every {0:0.##} d", steps: new[] { 0.25f, 0.5f, 0.75f, 1f, 1.5f, 2f, 3f, 5f, 10f });
+    public static readonly WeatherSetting StormDays = new("stormDays", 2.25f, 0.05f, 100f, "days between storms over a place", "storm every {0:0.##} d", steps: new[] { 0.25f, 0.5f, 0.75f, 1f, 1.5f, 2f, 2.25f, 3f, 5f, 10f });
     public static readonly WeatherSetting StormMinutes = new("stormMinutes", 4f, 0.5f, 60f, "how long one is overhead, in minutes", "lasts {0:0.#} min", 1f);
-    public static readonly WeatherSetting SignMinutes = new("signMinutes", 6f, 1f, 60f, "how long its warning signs come before it, in minutes", "signs {0:0.#} min", 1f);
+    public static readonly WeatherSetting SignMinutes = new("signMinutes", 15f, 1f, 60f, "how long its warning signs come before it, in minutes", "signs {0:0.#} min", 1f);
     public static readonly WeatherSetting QuietDays = new("quietDays", 1f, 0f, 100f, "the quiet start: days of the seed's weather before the first", "quiet {0:0.#} d", 0.5f);
     public static readonly WeatherSetting GreatShare = new("greatShare", 0.2f, 0f, 1f, "the share of storms that are great", "great {0:0.##}", 0.05f);
     public static readonly WeatherSetting StormDial = new("stormDial", 1f, 0f, 2f, "scales every storm's size (0.5 makes the great ones middling, 0 leaves only rain)", "dial x{0:0.##}", 0.25f);
@@ -56,6 +56,9 @@ public static class Storms
     public static readonly WeatherSetting HomeFadeKm = new("homeFadeKm", 4f, 0f, 100f, "how far past that the calm fades out, in km", "fades {0:0.#} km", 1f);
     public static readonly WeatherSetting HomeShare = new("homeShare", 0f, 0f, 1f, "how stormy the home waters are against anywhere else (1 makes them like anywhere else)", "stormy {0:0.##}", 0.25f);
     public static readonly WeatherSetting HomeSightKm = new("homeSightKm", 44f, 0f, 200f, "how far from the home island's middle the storms come at one time together, so its horizon is clear between them, in km (0 lets each come at its own)");
+    public static readonly WeatherSetting LaneKm = new("laneKm", 4f, 0f, 50f, "how far either side of the line from home to the nearest great city no storm comes overhead, in km", "lane {0:0.#} km", 1f);
+    public static readonly WeatherSetting LaneFadeKm = new("laneFadeKm", 4f, 0f, 50f, "how far past that the lane's calm fades out, in km", "fades {0:0.#} km", 1f);
+    public static readonly WeatherSetting LaneShare = new("laneShare", 0f, 0f, 1f, "how stormy the home lane is against anywhere else (1 makes it like anywhere else)", "stormy {0:0.##}", 0.25f);
 
     const float HighLead = 0.8f, MidLead = 0.55f, TowersLead = 0.35f;
 
@@ -146,6 +149,69 @@ public static class Storms
             Home(place, IslandPlan.Home(seed).centre, pace) * (1f - pace[HomeShare]);
     }
 
+    public sealed class HomeLaneWaters : WeatherKind
+    {
+        public override string Name => "home-lane";
+
+        public override int Order => 70;
+
+        public override WeatherSetting[] Settings => new[] { LaneKm, LaneFadeKm, LaneShare };
+
+        public override string Say(PaceSettings p) => string.Format(System.Globalization.CultureInfo.InvariantCulture,
+            "the lane to the nearest great city {0:0.#} km either side fading over {1:0.#} km, {2:0.##} as stormy", p[LaneKm], p[LaneFadeKm], p[LaneShare]);
+
+        public override float Here(int seed, Vector2 place, double world, PaceSettings pace, float hourShift, WeatherCells.Systems s) =>
+            Lane(place, HomeLane.Of(seed), pace) * (1f - pace[LaneShare]);
+    }
+
+    public readonly struct LaneRule
+    {
+        public readonly HomeLaneEnds ends;
+        public readonly float km, fadeKm, share, guard;
+
+        public LaneRule(HomeLaneEnds ends, float km, float fadeKm, float share)
+        {
+            this.ends = ends;
+            this.km = km;
+            this.fadeKm = fadeKm;
+            this.share = share;
+            guard = (km + fadeKm) * 1000f + 1.5f * Spacing;
+        }
+
+        public bool Any => ends.any && share < 1f;
+
+        public float Of(Vector2 at) => Any ? S(km * 1000f + Mathf.Max(fadeKm * 1000f, 1f), km * 1000f, ends.Off(at)) : 0f;
+
+        public float Kept(Vector2 ground) => Mathf.Lerp(1f, share, Of(ground));
+
+        public Vector2 Keep(Vector2 ground, Vector2 at, ref float fade)
+        {
+            if (!Any) return at;
+            float d0 = ends.Off(ground);
+            if (d0 >= guard) return at;
+            float d = ends.Off(at);
+            if (d >= d0) return at;
+            fade *= S(d0 - Turning, d0, d);
+            var near = World.Near(at, ends.home);
+            var onLine = ends.Nearest(near);
+            var off = near - onLine;
+            if (off.sqrMagnitude < 1f)
+            {
+                var side = World.Near(ground, ends.home) - ends.Nearest(ground);
+                off = side.sqrMagnitude > 1f ? side : ends.Across;
+            }
+            return onLine + off.normalized * d0 + (at - near);
+        }
+    }
+
+    public static LaneRule LaneOf(int seed, PaceSettings pace) => LaneOf(seed, new Numbers(pace));
+
+    static LaneRule LaneOf(int seed, in Numbers n) => LaneOf(HomeLane.Of(seed), n);
+
+    static LaneRule LaneOf(HomeLaneEnds ends, in Numbers n) => new(ends.Beyond((n.homeKm + n.homeFadeKm) * 1000f), n.laneKm, n.laneFadeKm, n.laneShare);
+
+    public static float Lane(Vector2 at, HomeLaneEnds ends, PaceSettings pace) => LaneOf(ends, new Numbers(pace)).Of(at);
+
     public struct Site
     {
         public Vector2 at, ground;
@@ -158,7 +224,7 @@ public static class Storms
 
     readonly struct Numbers
     {
-        public readonly float stormMinutes, signMinutes, greatShare, seasGreat, stormDial, seasShare, seasWideKm, homeKm, homeFadeKm, homeShare, homeSightKm;
+        public readonly float stormMinutes, signMinutes, greatShare, seasGreat, stormDial, seasShare, seasWideKm, homeKm, homeFadeKm, homeShare, homeSightKm, laneKm, laneFadeKm, laneShare;
         public readonly double period;
 
         public Numbers(PaceSettings pace)
@@ -174,6 +240,9 @@ public static class Storms
             homeFadeKm = pace[HomeFadeKm];
             homeShare = pace[HomeShare];
             homeSightKm = pace[HomeSightKm];
+            laneKm = pace[LaneKm];
+            laneFadeKm = pace[LaneFadeKm];
+            laneShare = pace[LaneShare];
             period = Period(pace);
         }
     }
@@ -295,11 +364,17 @@ public static class Storms
 
     static float Guard(in Numbers n) => (n.homeKm + n.homeFadeKm) * 1000f + 1.5f * Spacing;
 
-    static Vector2 Track(int seed, long i, long j, long g, Vector2 ground, Vector2 steering, float gone, Vector2 home, float guard, float homeShare, out float fade)
+    static Vector2 Track(int seed, long i, long j, long g, Vector2 ground, Vector2 steering, float gone, Vector2 home, float guard, float homeShare, in LaneRule lane, out float fade)
     {
         fade = 1f;
         if (gone == 0f) return ground;
-        return Track(Way(seed, i, j, g, steering), ground, gone, home, guard, homeShare, out fade);
+        return Track(Way(seed, i, j, g, steering), ground, gone, home, guard, homeShare, lane, out fade);
+    }
+
+    static Vector2 Track(Vector2 way, Vector2 ground, float gone, Vector2 home, float guard, float homeShare, in LaneRule lane, out float fade)
+    {
+        var at = Track(way, ground, gone, home, guard, homeShare, out fade);
+        return gone == 0f ? at : lane.Keep(ground, at, ref fade);
     }
 
     static Vector2 Track(Vector2 way, Vector2 ground, float gone, Vector2 home, float guard, float homeShare, out float fade)
@@ -335,6 +410,7 @@ public static class Storms
         float earliest = Lead(1f, n);
         var seasAt = SeasMiddle(seed, pace);
         var homeAt = IslandPlan.Home(seed).centre;
+        var lane = LaneOf(seed, n);
         into.pace = pace;
         into.homeAt = homeAt;
         var steering = WeatherCells.Steering(seed);
@@ -344,7 +420,7 @@ public static class Storms
             for (int a = 0; a < ni; a++)
             {
                 long i = i0 + a, j = j0 + b, c = Column(i, j);
-                var t = TimesOf(seed, c, j, n, seasAt, homeAt);
+                var t = TimesOf(seed, c, j, n, seasAt, homeAt, lane);
                 var ground = c == i ? t.ground : Where(seed, i, j);
                 var site = new Site { at = ground, ground = ground };
                 float over = t.over;
@@ -357,7 +433,7 @@ public static class Storms
                     if (u < -(earliest + CirrusRamp) || u > over + CirrusStays) continue;
                     float size = SizeOf(seed, c, j, g, t, n, homeAt), lead = Lead(size, n);
                     if (u < -(lead + CirrusRamp)) continue;
-                    var at = Track(seed, t.together ? TogetherKey : c, t.together ? TogetherKey : j, g, ground, steering, Speed(size) * (1f - t.seas) * (u - 0.5f * over), homeAt, guard, n.homeShare, out float fade);
+                    var at = Track(seed, t.together ? TogetherKey : c, t.together ? TogetherKey : j, g, ground, steering, Speed(size) * (1f - t.seas) * (u - 0.5f * over), homeAt, guard, n.homeShare, lane, out float fade);
                     float storm = fade * S(-StormRamp, 0f, u) * S(over + StormRamp, over, u);
                     float towers = fade * S(-TowersLead * lead - VeilRamp, 0f, u) * S(over + TowersStay, over, u);
                     float cirrus = fade * S(-lead - CirrusRamp, -lead + 10f, u) * S(over + CirrusStays, over + 60f, u);
@@ -387,7 +463,7 @@ public static class Storms
         public bool together;
     }
 
-    static Times TimesOf(int seed, long i, long j, in Numbers n, Vector2 seasAt, Vector2 homeAt)
+    static Times TimesOf(int seed, long i, long j, in Numbers n, Vector2 seasAt, Vector2 homeAt, in LaneRule lane)
     {
         var ground = Where(seed, i, j);
         float seas = Seas(ground, seasAt, n);
@@ -396,7 +472,7 @@ public static class Storms
         bool together = Together(ground, homeAt, seas, n);
         return new Times
         {
-            ground = ground, seas = seas, kept = Kept(Home(ground, homeAt, n), n), over = over, period = period, together = together,
+            ground = ground, seas = seas, kept = Kept(Home(ground, homeAt, n), n) * lane.Kept(ground), over = over, period = period, together = together,
             gap = Gap(over, period, n.signMinutes),
             phase = together ? 0.0 : (((i - j) % 3 + 3) % 3) / 3.0,
         };
@@ -461,10 +537,11 @@ public static class Storms
         public Vector2 ground, way, home;
         public double overheadAt;
         public float size, over, speed, guard, homeShare;
+        public LaneRule lane;
     }
 
     public static Vector2 Along(in Raised r, double clock, out float fade) =>
-        Track(r.way, r.ground, r.speed * ((float)(clock - r.overheadAt) - 0.5f * r.over), r.home, r.guard, r.homeShare, out fade);
+        Track(r.way, r.ground, r.speed * ((float)(clock - r.overheadAt) - 0.5f * r.over), r.home, r.guard, r.homeShare, r.lane, out fade);
 
     public static void Raising(int seed, double weather, PaceSettings pace, Vector2 around, float radius, double before, double after, System.Collections.Generic.List<Raised> into) =>
         Raising(seed, weather, pace, around, Vector2.zero, radius, before, after, into);
@@ -476,6 +553,7 @@ public static class Storms
         var n = new Numbers(pace);
         var seasAt = SeasMiddle(seed, pace);
         var homeAt = IslandPlan.Home(seed).centre;
+        var lane = LaneOf(seed, n);
         var steering = WeatherCells.Steering(seed);
         float guard = Guard(n);
         System.Span<double> spacings = stackalloc double[Beat + 1];
@@ -491,7 +569,7 @@ public static class Storms
                 float along = reach2 > 0f ? Mathf.Clamp01(Vector2.Dot(near, downwind) / reach2) : 0f;
                 if ((near - downwind * along).sqrMagnitude > radius * radius) continue;
                 long c = Column(i, j);
-                var t = TimesOf(seed, c, j, n, seasAt, homeAt);
+                var t = TimesOf(seed, c, j, n, seasAt, homeAt, lane);
                 var ground = c == i ? t.ground : Where(seed, i, j);
                 long b0 = BlockOf(clock - after - TogetherSpread * t.period, t), b1 = BlockOf(clock + before + TogetherSpread * t.period, t);
                 for (long g = b0 * Beat; g < (b1 + 1) * Beat; g++)
@@ -504,7 +582,7 @@ public static class Storms
                     {
                         key = Key(seed, c, j, g),
                         ground = ground, way = Way(seed, t.together ? TogetherKey : c, t.together ? TogetherKey : j, g, steering), home = homeAt, overheadAt = overheadAt, size = size, over = t.over,
-                        speed = Speed(size) * (1f - t.seas), guard = guard, homeShare = n.homeShare,
+                        speed = Speed(size) * (1f - t.seas), guard = guard, homeShare = n.homeShare, lane = lane,
                     });
                 }
             }

@@ -129,7 +129,8 @@ public class WeatherKindTests
             CollectionAssert.IsSubsetOf(new[] { "storms", "stormy-seas", "home-waters", "breezes" }, names);
             Assert.Less(names.IndexOf("breezes"), names.IndexOf("test-squalls"), "one added comes after, so none moves");
             var d = PaceSettings.Default;
-            Assert.AreEqual(1.5f, d[Storms.StormDays]);
+            Assert.AreEqual(2.25f, d[Storms.StormDays]);
+            Assert.AreEqual(15f, d[Storms.SignMinutes]);
             Assert.AreEqual(0.2f, d[Storms.GreatShare]);
             Assert.AreEqual(56f, d[Storms.SeasKm]);
             Assert.AreEqual(6f, d[Storms.HomeKm]);

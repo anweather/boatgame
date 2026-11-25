@@ -5,14 +5,14 @@ public static class AskBoard
 {
     public const int Slots = 3;
 
-    public static List<Ask> For(int worldSeed, int place, int day, IAskWorld world, int slots = Slots)
+    public static List<Ask> For(int worldSeed, int place, int day, IAskWorld world, int slots = Slots, AskPace pace = null)
     {
         var asks = new List<Ask>();
         float total = 0f;
         foreach (var a in Archetype.All) total += a.Weight;
         for (int slot = 0; slot < slots; slot++)
         {
-            var s = new AskSeed(worldSeed, place, day, slot);
+            var s = new AskSeed(worldSeed, place, day, slot, pace);
             float pick = s.U(0) * total;
             int first = 0;
             for (; first < Archetype.All.Length - 1; first++)

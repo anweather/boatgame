@@ -112,5 +112,7 @@ public sealed class Settlement
 
     public bool Eats(string good) => Goods.Food(good) || System.Array.IndexOf(fish, good) >= 0;
 
-    public bool Spoils(string good) => Goods.Of(good).spoilsAfterHours > 0f || System.Array.IndexOf(fish, good) >= 0;
+    public float KeepsMinutes(string good) => Goods.KeepsMinutes(good, System.Array.IndexOf(fish, good) >= 0);
+
+    public bool Spoils(string good) => KeepsMinutes(good) > 0f;
 }

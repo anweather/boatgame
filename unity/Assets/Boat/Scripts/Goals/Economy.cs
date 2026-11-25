@@ -3,7 +3,7 @@ using System.Collections.Generic;
 // The closed economy (K22, the user 2026-11-24: "I want a closed economy game"): every coin in the world is in a settlement's chest, a trade ship's strongbox, a hoard lying where it fell, or a crew's purse and strongbox, and is only ever moved. One step a game day in a fixed order: each settlement, by its place, lets its fish spoil, makes goods by its people's jobs (each job's day shared evenly over what the island gives of its kind), weaves (leaving a week of the flax its people use, K27: before, the weavers wove it all and the world had none by day 10), eats, uses what it needs and drops what it has no room for (more than four a person, or two weeks' need); then each trade ship sails its lane both ways. A crew sells to a settlement's chest, buys from its stock, is paid its asks from the giver's chest (a broke one pays what it can) and spends into the chest of the port it is in: its hands' wages (PayWages), its provisions, its repairs and its boats (Shipyard), its village's works (VillageWorks).
 public sealed class Economy
 {
-    public const int FisherMakes = 4, GrowerMakes = 4, GathererMakes = 2, FewPeople = 3, FewMakeHalves = 3, FlaxForACloth = 4, StockMost = 60, StockMostEach = 4, WeeksKept = 2, SpoilKeepsHalf = 2, WeaversLeaveDays = 7;
+    public const int FisherMakes = 4, GrowerMakes = 4, GathererMakes = 2, FewPeople = 3, FewMakeHalves = 3, FlaxForACloth = 4, StockMost = 60, StockMostEach = 4, WeeksKept = 2, WeaversLeaveDays = 7;
 
     public readonly int worldSeed;
     public readonly SortedDictionary<int, Settlement> settlements = new();
@@ -59,7 +59,7 @@ public sealed class Economy
     {
         var c = s.chest;
         foreach (var g in new List<string>(c.goods.Keys))
-            if (s.Spoils(g)) c.Take(g, c.Has(g) - c.Has(g) / SpoilKeepsHalf);
+            if (s.Spoils(g)) c.Take(g, c.Has(g) - Goods.LeftAfterADay(c.Has(g), s.KeepsMinutes(g)));
         int few = s.people <= FewPeople ? s.people * FewMakeHalves / 2 : 0;
         int growers = s.Of(Job.Grower) * GrowerMakes + few;
         int fishing = s.Of(Job.Fisher) * FisherMakes + (s.crops.Length == 0 ? growers : 0);

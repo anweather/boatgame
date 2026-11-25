@@ -1,6 +1,6 @@
 # D11. Weather is systems, fronts and cells, and every cloud has its place (2026-11-14)
 
-**Status:** Accepted (step 2 built, step 1 partly; storms reach every place, B48; a storm about every day and a half, B50; none over the home waters, B55; land and sea breezes, B61; one pattern for a kind of weather, W01; see "As built")
+**Status:** Accepted (step 2 built, step 1 partly; storms reach every place, B48; a storm about every day and a half, B50; none over the home waters, B55; land and sea breezes, B61; one pattern for a kind of weather, W01; a storm about every 45 minutes with 15 minutes of signs and a calm lane to the nearest great city, K17; see "As built")
 
 - **Decision:** the weather is three things at three sizes, each a pure
   function of the seed and the shared clock (D2, D3), and each cloud type
@@ -122,6 +122,17 @@
   7 to 14 at the ten other places measured, up to 60 km off; the first over the village at 2 d 4 h 50 min. Still a pure
   function of the seed, the clock and the place; `tools/measure/weather/weather.mjs storms` counts them. The storm skip point
   (F8) still forces its storm.
+- **Amended (2026-11-25, K17): rarer storms, longer signs, and a calm lane to the city.** The user, on the loop's pace:
+  a storm over any spot about every 45 minutes of play (30 before), 15 minutes of warning signs (6 before), and a
+  calmer lane of sea along the line from home to the nearest great city. So `stormDays` is 2.25 (45 minutes at a
+  20-minute day) and `signMinutes` 15 (a great storm's up to half as long again). The **home lane** is a kind of
+  weather of its own (`home-lane`, `Storms.HomeLaneWaters`): the line from the home island's middle to the nearest
+  great city's island (`HomeLane`, from the world's plan: the island maker's layout and cities, seed 1's green downs
+  city 21.8 km off), from the home waters' edge out; a storm site within `laneKm` (4) of it storms only `laneShare` (0)
+  as often as anywhere, fading back over `laneFadeKm` (4), and a storm drifting toward it turns along it rather than
+  come nearer than its own site, weakening as it would have come in (as round home). The same for every player, fixed
+  by the seed. Seed 1, 100 hours: none overhead on the lane's line (82 before), 20 km off it one every 45 minutes (30
+  before), the first sign a median 17.7 minutes before (7.5).
 - **As built (B50, a storm about every day and a half, 2026-11-17):** the user wants days of 20 minutes and a
   storm over a place about every 1.5 of them (30 minutes of play), some by day and some by night, each still with
   its signs. The fronts cannot give that: a place meets at most six or seven cold fronts a day of 86400 s, and

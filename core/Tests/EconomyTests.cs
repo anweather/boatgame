@@ -63,6 +63,7 @@ public class EconomyTests
         public readonly Crewing hands = new();
         public readonly Provisions provisions = new();
         public readonly List<Harm> harm = new();
+        public readonly Shipyard yard = new(Yard);
         public readonly SortedDictionary<string, int> spent = new(System.StringComparer.Ordinal);
         public readonly List<string> bought = new();
         public readonly bool spends;
@@ -172,7 +173,7 @@ public class EconomyTests
             if (strongbox.coins > 50) strongbox.MoveCoins(purse, 10);
             if (e.day == 33) e.Lies(purse.WashedUp());
             check();
-            Goal(e);
+            Goal(e, now);
             check();
             Sail(e);
             check();
@@ -183,21 +184,21 @@ public class EconomyTests
             } while (e.IsCutOff(at));
         }
 
-        void Goal(Economy e)
+        void Goal(Economy e, double now)
         {
             var home = e.At(Home);
             if (canoeDay < 0)
             {
                 if (canoeAffordDay < 0 && strongbox.coins >= Shipyard.CoinsFor(Build.Canoe)) canoeAffordDay = e.day;
                 if (at != Home) BuyKit(e, Shipyard.GoodsFor(Build.Canoe), "boats");
-                else Commission(e, Build.Canoe, d => canoeDay = d);
+                else BuildCanoe(e);
                 return;
             }
             if (shipDay < 0)
             {
                 if (shipAffordDay < 0 && strongbox.coins >= Shipyard.CoinsFor(Build.Ship)) shipAffordDay = e.day;
-                if (at != Yard) BuyKit(e, Shipyard.GoodsFor(Build.Ship), "boats");
-                else Commission(e, Build.Ship, d => shipDay = d);
+                if (at != Yard) { if (yard.state != ShipOrderState.Building) BuyKit(e, Shipyard.GoodsFor(Build.Ship), "boats"); }
+                else OrderShip(e, now, d => shipDay = d);
                 return;
             }
             int k = home.works.Next;
@@ -218,19 +219,36 @@ public class EconomyTests
                 return;
             }
             if (secondDay >= 0) return;
-            if (at != Yard) BuyKit(e, Shipyard.GoodsFor(Build.SecondShip), "boats");
-            else Commission(e, Build.SecondShip, d => secondDay = d);
+            if (at != Yard) { if (yard.state != ShipOrderState.Building) BuyKit(e, Shipyard.GoodsFor(Build.SecondShip), "boats"); }
+            else OrderShip(e, now, d => secondDay = d);
         }
 
-        void Commission(Economy e, Build build, System.Action<int> done)
+        void BuildCanoe(Economy e)
         {
-            int cost = Shipyard.CostOf(e, kit, at, build);
+            int cost = Shipyard.CostOfCanoe(e, kit, at);
             if (cost < 0 || strongbox.coins - cost < Float) return;
-            int paid = Shipyard.Commission(e, strongbox, kit, at, build);
+            int paid = Shipyard.BuildCanoe(e, strongbox, kit, at);
             if (paid < 0) return;
             Spent("boats", paid);
-            done(e.day);
-            bought.Add($"{build} day {e.day}");
+            canoeDay = e.day;
+            bought.Add($"{Build.Canoe} day {e.day}");
+        }
+
+        void OrderShip(Economy e, double now, System.Action<int> launched)
+        {
+            if (yard.Launch(at, now))
+            {
+                launched(e.day);
+                bought.Add($"ship {yard.launched} launched day {e.day}");
+                return;
+            }
+            if (yard.state == ShipOrderState.Building) return;
+            int cost = yard.CostOf(e, at, journal, kit);
+            if (cost < 0 || strongbox.coins - cost < Float) return;
+            int paid = yard.Order(e, at, journal, strongbox, kit, now);
+            if (paid < 0) return;
+            Spent("boats", paid);
+            bought.Add($"ship {yard.launched + 1} ordered day {e.day}");
         }
 
         void BuyKit(Economy e, (string good, int count)[] goods, string kind) => BuyInto(e, kit, goods, kind, Float);
@@ -671,8 +689,8 @@ public class EconomyTests
         var after = Hundred(true, false);
         foreach (var r in new[] { before, timberOnly, after })
             foreach (var n in r.all) Assert.AreEqual(r.all[0], n);
-        Assert.AreEqual(4309, before.c.shortPaid);
-        Assert.Less(after.c.shortPaid, before.c.shortPaid);
+        Assert.AreEqual(11141, before.c.shortPaid);
+        Assert.Less(after.c.shortPaid, timberOnly.c.shortPaid, "the crew that spends leaves the givers more to pay with than the same world's crew that does not");
         Assert.Less(after.crew[after.crew.Count - 1], before.crew[before.crew.Count - 1]);
         Assert.GreaterOrEqual(after.c.canoeDay, 0);
         Assert.GreaterOrEqual(after.c.shipDay, 0);

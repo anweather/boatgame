@@ -1,42 +1,42 @@
-// A fish landed (G03, D25's study: fish spoil in a game day unless salted): counted in the world's days from when it came aboard (PaceSettings.Days), fresh for half a day, then going off (it smells, the flies find it), spoiled after a day; salted with a quarter of its weight in salt before it spoils, it keeps, and is salted fish to a stall. Plain C#, built in the core.
+// A fish landed (G03, D25's study; the owner's ruling of 2026-11-25: spoiling in minutes of play): counted in seconds of the world's clock from when it came aboard, fresh for half its keeping (GameDay.FreshFishMinutes, 90 minutes of play), then going off (it smells, the flies find it), spoiled after the whole; salted with a quarter of its weight in salt before it spoils, it keeps, and is salted fish to a stall. Plain C#, built in the core.
 public enum Freshness { Fresh, GoingOff, Spoiled, Salted }
 
 public sealed class CaughtFish
 {
-    public const double GoesOffAfterDays = 0.5, SpoilsAfterDays = 1.0;
+    public const double SpoilsAfterMinutes = GameDay.FreshFishMinutes, GoesOffAfterMinutes = SpoilsAfterMinutes * 0.5;
     public const float SaltPerKg = 0.25f;
     public const string SaltedGood = "salted fish";
 
     public readonly LineFishKind kind;
     public readonly float kg;
-    public readonly double caughtDays;
+    public readonly double caughtAt;
     public bool Salted { get; private set; }
 
-    public CaughtFish(LineFishKind kind, float kg, double caughtDays)
+    public CaughtFish(LineFishKind kind, float kg, double caughtAt)
     {
         this.kind = kind;
         this.kg = kg;
-        this.caughtDays = caughtDays;
+        this.caughtAt = caughtAt;
     }
 
-    public CaughtFish(HookedFish fish, double caughtDays) : this(fish.kind, fish.kg, caughtDays) { }
+    public CaughtFish(HookedFish fish, double caughtAt) : this(fish.kind, fish.kg, caughtAt) { }
 
-    public Freshness At(double days)
+    public Freshness At(double world)
     {
         if (Salted) return Freshness.Salted;
-        double age = days - caughtDays;
-        return age >= SpoilsAfterDays ? Freshness.Spoiled : age >= GoesOffAfterDays ? Freshness.GoingOff : Freshness.Fresh;
+        double minutes = (world - caughtAt) / 60.0;
+        return minutes >= SpoilsAfterMinutes ? Freshness.Spoiled : minutes >= GoesOffAfterMinutes ? Freshness.GoingOff : Freshness.Fresh;
     }
 
     public float SaltNeeded => kg * SaltPerKg;
 
-    public bool Salt(ref float saltKg, double days)
+    public bool Salt(ref float saltKg, double world)
     {
-        if (Salted || At(days) == Freshness.Spoiled || saltKg < SaltNeeded) return false;
+        if (Salted || At(world) == Freshness.Spoiled || saltKg < SaltNeeded) return false;
         saltKg -= SaltNeeded;
         Salted = true;
         return true;
     }
 
-    public string Good(double days) => Salted ? SaltedGood : At(days) == Freshness.Spoiled ? null : kind.name;
+    public string Good(double world) => Salted ? SaltedGood : At(world) == Freshness.Spoiled ? null : kind.name;
 }

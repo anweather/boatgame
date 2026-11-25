@@ -1,6 +1,6 @@
 # D34. Where the ship can lie, and how the canoe and the ship are earned (2026-11-23)
 
-**Status:** Accepted by the user, 2026-11-23. The boats are earned as proposed (B266). First proposed (from the curator session's facts of 2026-11-23: the ship, ADR 0021, is 28 m by 7 m, 143 t,
+**Status:** Accepted by the user, 2026-11-23. The boats are earned as proposed (B266); the ship ordered at the city confirmed by the user, 2026-11-25 (K17, below). First proposed (from the curator session's facts of 2026-11-23: the ship, ADR 0021, is 28 m by 7 m, 143 t,
 draws 2.9 m, turns in about 115 m, grounds at the present dock (1.1 to 3.3 m) and can't come onto a shallow beach;
 how each boat is earned is open, B266, the user's)
 
@@ -26,6 +26,11 @@ how each boat is earned is open, B266, the user's)
      The home dock can't take her: she lies at anchor off the village until the village's own project, a dredged
      quay (D6's village works while you sail), is done.
   4. **The ship's boat:** the canoe rides on her deck and takes the crew ashore wherever she anchors off.
+- **Confirmed (2026-11-25, K17): the ship is ordered at the nearest great city's shipyard, not built at home.** The
+  loop's prototype tried the ship built by the village's shipwrights (its "tuned" pace); the user kept this decision,
+  the city reached along the calm lane from home (D11's home lane). Built as a rule in the goals module: `Shipyard`
+  (the city's place, `ShipPrice`: 6 gold, 10 timber, 6 resin, 3 woven sails, standing 5 there, built in 20 minutes of
+  play) orders her only at that city, the price taken whole or not at all, and launches her at its quay.
 - **Why:** the ship's draft makes most of the world an anchor-and-row world, which is good play (the canoe stays
   useful, landing is a small expedition); the cities become the places the ship belongs, which gives the five great
   cities their job; earning the ship through the city ties the boats to the gameplay loop (D25) instead of to a menu.

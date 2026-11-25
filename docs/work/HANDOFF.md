@@ -82,7 +82,9 @@ All ADRs are in `docs/design/adr/` (index `docs/design/DECISIONS.md`). The ones 
 - **Things for the crew to spend on** (K27, on `task/K27-things-to-spend-on`, on K22): provisions eaten by the day,
   repairs at ports, hired hands' wages, a ladder of six village works at home and a second ship, each paid into a
   settlement's chest; timber used at a fifth of K22's rate and weavers keeping a week of flax. In a hundred days the
-  crew holds 24% of the coins, not 51%, and asks paid short fall from 4,309 to 1,855. Not in the game yet.
+  crew holds 24% of the coins, not 51%, and asks paid short fall from 4,309 to 1,855 (K27 alone; merged with K17's pace and
+  the one clock, 2026-11-26: 62% not 92%, and 14,819 short against 16,236 for the same world's crew that does not
+  spend). Not in the game yet.
 - **Waiting to merge, on branches:** `task/F11-the-sky-from-the-sky` (the night sea no brighter than its sky: night mended,
   three views fail that passed; the user's to judge on the pictures); the world-design session's
   `origin/claude/boat-game-gameplay-loop-kdgtlr` (the loop and navigation prototypes, the economy's tasks K22 to K26 and

@@ -16,13 +16,15 @@ public interface IAskWorld
 public readonly struct AskSeed
 {
     public readonly int worldSeed, place, day, slot;
+    public readonly AskPace pace;
 
-    public AskSeed(int worldSeed, int place, int day, int slot)
+    public AskSeed(int worldSeed, int place, int day, int slot, AskPace pace = null)
     {
         this.worldSeed = worldSeed;
         this.place = place;
         this.day = day;
         this.slot = slot;
+        this.pace = pace ?? AskPace.Default;
     }
 
     public float U(int k) => Seeded.Unit(worldSeed, place, day * 64 + slot * 8 + 1, k);
@@ -31,13 +33,11 @@ public readonly struct AskSeed
 
     public T Pick<T>(IReadOnlyList<T> list, int k) => list.Count == 0 ? default : list[Pick(list.Count, k)];
 
-    public double Start => day * Stall.Day;
+    public double Start => day * pace.DaySeconds;
 }
 
 public abstract class Archetype
 {
-    public const float CoinsPerKm = 6f, ShipMetresASecond = 4f;
-
     public abstract string Id { get; }
     public virtual float Weight => 1f;
     public abstract Ask Make(AskSeed s, IAskWorld w);
@@ -61,7 +61,7 @@ public abstract class Archetype
         return ok.Count == 0 ? -1 : s.Pick(ok, k);
     }
 
-    protected static int Trip(IAskWorld w, int a, int b) => (int)(w.KmBetween(a, b) * CoinsPerKm);
+    protected static int Trip(AskSeed s, IAskWorld w, int a, int b) => s.pace.Pays(w.KmBetween(a, b));
 
     public static readonly Archetype[] All =
     {
@@ -80,7 +80,7 @@ public sealed class FetchAsk : Archetype
         if (from < 0) return null;
         string good = s.Pick(w.GoodsOf(from), 2);
         int n = 3 + (int)(s.U(3) * 8f);
-        var a = New(s, $"Bring me {n} {good}.", Goods.Value(good) * n * 3 / 2 + Trip(w, s.place, from));
+        var a = New(s, $"Bring me {n} {good}.", Goods.Value(good) * n * 3 / 2 + Trip(s, w, s.place, from));
         a.steps.Add(S(DeedKind.Gave, good, s.place, n));
         return a;
     }
@@ -95,7 +95,7 @@ public sealed class CarryAsk : Archetype
     {
         int to = Elsewhere(s, w, 1, w.Sighted);
         if (to < 0) return null;
-        var a = New(s, "Take this parcel to them over there.", Trip(w, s.place, to) + 10);
+        var a = New(s, "Take this parcel to them over there.", Trip(s, w, s.place, to) + 10);
         a.steps.Add(S(DeedKind.Got, "parcel", s.place, 1));
         a.steps.Add(S(DeedKind.Gave, "parcel", to, 1));
         return a;
@@ -110,10 +110,10 @@ public sealed class FerryAsk : Archetype
     {
         int to = Elsewhere(s, w, 1, w.Sighted);
         if (to < 0) return null;
-        var a = New(s, "Take me across, and be quick about it.", Trip(w, s.place, to) * 2);
+        var a = New(s, "Take me across, and be quick about it.", Trip(s, w, s.place, to) * 2);
         a.steps.Add(S(DeedKind.Got, "passenger", s.place, 1));
         a.steps.Add(S(DeedKind.Gave, "passenger", to, 1));
-        a.until = s.Start + w.KmBetween(s.place, to) * 1000f / ShipMetresASecond * 2f + Stall.Day * 0.25f;
+        a.until = s.Start + s.pace.Seconds(w.KmBetween(s.place, to)) * s.pace.ferryTimes + s.pace.ferrySpareMinutes * 60.0;
         return a;
     }
 }
@@ -126,7 +126,7 @@ public sealed class FindAsk : Archetype
     {
         int it = Elsewhere(s, w, 1, p => !w.Sighted(p));
         if (it < 0) return null;
-        var a = New(s, "The birds fly home that way at dusk. Find where they go.", Trip(w, s.place, it) * 2);
+        var a = New(s, "The birds fly home that way at dusk. Find where they go.", Trip(s, w, s.place, it) * 2);
         a.steps.Add(S(DeedKind.Sighted, AskStep.AnyThing, it, 1));
         a.steps.Add(S(DeedKind.Reached, AskStep.AnyThing, s.place, 1));
         a.reward.standing = 2;
@@ -144,7 +144,7 @@ public sealed class ChartAsk : Archetype
         int it = Elsewhere(s, w, 1, p => w.Sighted(p) && !w.Charted(p));
         if (it < 0) return null;
         int share = s.U(2) < 0.5f ? 50 : 100;
-        var a = New(s, share == 100 ? "Draw me all of its shore, every cove." : "Draw me its shore, enough to find the landing.", Trip(w, s.place, it) + share);
+        var a = New(s, share == 100 ? "Draw me all of its shore, every cove." : "Draw me its shore, enough to find the landing.", Trip(s, w, s.place, it) + share);
         a.steps.Add(S(DeedKind.Charted, AskStep.AnyThing, it, share));
         a.steps.Add(S(DeedKind.Gave, "chart", s.place, 1));
         a.reward.unlock = $"chart copies of {it}";
@@ -163,10 +163,10 @@ public sealed class CatchAsk : Archetype
         if (here.Length == 0) return null;
         string fish = s.Pick(here, 1);
         int n = 2 + (int)(s.U(2) * 6f);
-        var a = New(s, $"We feast tomorrow. {n} {fish}, fresh.", Goods.Value(fish) * n * 2);
+        var a = New(s, $"We feast tonight. {n} {fish}, fresh.", Goods.Value(fish) * n * 2);
         a.steps.Add(S(DeedKind.Caught, fish, Deed.Anywhere, n));
         a.steps.Add(S(DeedKind.Gave, fish, s.place, n));
-        a.until = s.Start + Stall.Day;
+        a.until = s.Start + Goods.KeepsSeconds(fish, Goods.FreshFishMinutes * 60.0);
         return a;
     }
 }
@@ -181,7 +181,7 @@ public sealed class RaiseAsk : Archetype
         if (at < 0) return null;
         string wreck = s.Pick(w.WrecksOf(at), 2);
         string thing = s.U(3) < 0.5f ? "bronze bell" : "old anchor";
-        var a = New(s, $"My grandfather's {wreck} went down off that island. Bring up its {thing}.", Goods.Value(thing) + Trip(w, s.place, at));
+        var a = New(s, $"My grandfather's {wreck} went down off that island. Bring up its {thing}.", Goods.Value(thing) + Trip(s, w, s.place, at));
         a.steps.Add(S(DeedKind.Raised, thing, at, 1));
         a.steps.Add(S(DeedKind.Gave, thing, s.place, 1));
         a.reward.standing = 2;
@@ -199,7 +199,7 @@ public sealed class HuntAsk : Archetype
         int at = Elsewhere(s, w, 1, p => w.BeastsOf(p).Length > 0);
         if (at < 0) return null;
         string beast = s.Pick(w.BeastsOf(at), 2);
-        var a = New(s, $"The {beast} on that island has taken two of ours. Drive it off.", 40 + Trip(w, s.place, at));
+        var a = New(s, $"The {beast} on that island has taken two of ours. Drive it off.", 40 + Trip(s, w, s.place, at));
         a.steps.Add(S(DeedKind.Hunted, beast, at, 1));
         a.steps.Add(S(DeedKind.Reached, AskStep.AnyThing, s.place, 1));
         a.reward.standing = 3;
@@ -217,10 +217,10 @@ public sealed class RaceAsk : Archetype
         int to = Elsewhere(s, w, 1, w.Sighted);
         if (to < 0) return null;
         float km = w.KmBetween(s.place, to);
-        var a = New(s, "My boat is faster than yours. To there and back by sundown.", (int)(km * 10f));
+        var a = New(s, "My boat is faster than yours. To there and back before mine.", Trip(s, w, s.place, to) * 2);
         a.steps.Add(S(DeedKind.Reached, AskStep.AnyThing, to, 1));
         a.steps.Add(S(DeedKind.Reached, AskStep.AnyThing, s.place, 1));
-        a.until = s.Start + 2.0 * km * 1000.0 / ShipMetresASecond * 1.15;
+        a.until = s.Start + 2.0 * s.pace.Seconds(km) * s.pace.raceTimes;
         return a;
     }
 }
@@ -234,7 +234,7 @@ public sealed class SupplyAsk : Archetype
         int to = Elsewhere(s, w, 1, w.Sighted);
         if (to < 0) return null;
         int n = 4 + (int)(s.U(2) * 6f);
-        var a = New(s, $"The hermit out there is out of water again. Take {n} jars.", Trip(w, s.place, to) / 2);
+        var a = New(s, $"The hermit out there is out of water again. Take {n} jars.", Trip(s, w, s.place, to) / 2);
         a.steps.Add(S(DeedKind.Gave, "fresh water", to, n));
         a.reward.standing = 3;
         return a;
@@ -250,7 +250,7 @@ public sealed class SoundAsk : Archetype
     {
         int at = Elsewhere(s, w, 1, w.Charted);
         if (at < 0) return null;
-        var a = New(s, "Is the gap in its reef deep enough for a ship? Sound it.", 25 + Trip(w, s.place, at) / 2);
+        var a = New(s, "Is the gap in its reef deep enough for a ship? Sound it.", 25 + Trip(s, w, s.place, at) / 2);
         a.steps.Add(S(DeedKind.Sounded, "gap", at, 3));
         a.steps.Add(S(DeedKind.Reached, AskStep.AnyThing, s.place, 1));
         return a;

@@ -1,5 +1,4 @@
-
-// Mending and building boats in the closed economy (K27, D24, D34): harm shows on the boat (a holed hull, a parted line, a burnt sail, a broken mast), and a port with boatwrights mends it for goods (the crew's own, or bought from the port's stock) and a shipwright's hours, paid into the port's chest; a bigger boat's harm takes more of both, and home's shipwright's shed halves the hours. The canoe is built by any settlement with boatwrights, the ship and a second ship only at a city's yard (D34), for coins and goods, the coins into that settlement's chest.
+// Mending boats and the one yard where the ship is ordered (K27 and K17, made one when they met; D24, D34; the owner's ruling, 2026-11-25: the ship is ordered at the nearest great city): harm shows on the boat (a holed hull, a parted line, a burnt sail, a broken mast), and a port with boatwrights mends it for goods (the crew's own, or bought from the port's stock) and a shipwright's hours, paid into the port's chest; a bigger boat's harm takes more of both, and home's shipwright's shed halves the hours. The canoe is built by any settlement with boatwrights for coins and goods. The ship (and a second one after her) is ordered only at the city's shipyard, a Shipyard for that place: with standing there and D34's one price (ShipPrice) paid whole or not at all, the coins into the city's chest; she is built for so many minutes of play and launched at the city's quay; one ship building at a time.
 public enum Harm
 {
     Holed,
@@ -15,7 +14,26 @@ public enum Build
     SecondShip,
 }
 
-public static class Shipyard
+public sealed class ShipPrice
+{
+    public int coins = Coins.Of(6, 0, 0), timber = 10, resin = 6, sails = 3, standing = 5, clothASail = 3;
+    public float buildMinutes = 20f;
+
+    public const string Timber = "timber", Resin = "resin", WovenSail = "woven sail", Sailcloth = "sailcloth";
+
+    public static readonly ShipPrice Default = new();
+
+    public (string good, int count)[] GoodsBought => new[] { (Timber, timber), (Resin, resin), (Sailcloth, sails * clothASail) };
+}
+
+public enum ShipOrderState
+{
+    None,
+    Building,
+    Launched,
+}
+
+public sealed class Shipyard
 {
     public const int AnHour = 3, LeastBoatwrights = 1, RaftSize = 1, CanoeSize = 1, ShipSize = 3;
 
@@ -23,16 +41,25 @@ public static class Shipyard
     {
         (Harm.Holed, new[] { ("timber", 1), ("resin", 2) }, 4),
         (Harm.PartedLine, new[] { ("flax", 3) }, 1),
-        (Harm.BurntSail, new[] { ("sailcloth", 1) }, 2),
+        (Harm.BurntSail, new[] { (ShipPrice.Sailcloth, 1) }, 2),
         (Harm.BrokenMast, new[] { ("timber", 2), ("resin", 1) }, 6),
     };
 
-    static readonly (Build build, int coins, (string good, int count)[] goods, bool city)[] Builds =
+    static readonly (int coins, (string good, int count)[] goods) Canoe = (30, new[] { ("timber", 2), ("resin", 5) });
+
+    public readonly int city;
+    public readonly ShipPrice price;
+    public readonly Hoard chest;
+    public ShipOrderState state = ShipOrderState.None;
+    public double ordered = double.NaN;
+    public int launched;
+
+    public Shipyard(int city, ShipPrice price = null, Hoard chest = null)
     {
-        (Build.Canoe, 30, new[] { ("timber", 2), ("resin", 5) }, false),
-        (Build.Ship, 600, new[] { ("timber", 10), ("resin", 6), ("sailcloth", 3) }, true),
-        (Build.SecondShip, 600, new[] { ("timber", 10), ("resin", 6), ("sailcloth", 3) }, true),
-    };
+        this.city = city;
+        this.price = price ?? ShipPrice.Default;
+        this.chest = chest ?? new Hoard(HoardKind.Chest);
+    }
 
     public static (string good, int count)[] GoodsFor(Harm harm, int size)
     {
@@ -50,20 +77,13 @@ public static class Shipyard
         return s != null && s.Has(VillageWork.ShipwrightsShed) ? (hours + VillageWorks.ShedDivides - 1) / VillageWorks.ShedDivides : hours;
     }
 
-    public static int CoinsFor(Build build) => Row(build).coins;
+    public static int CoinsFor(Build build) => build == Build.Canoe ? Canoe.coins : ShipPrice.Default.coins;
 
-    public static (string good, int count)[] GoodsFor(Build build) => Row(build).goods;
-
-    static (Build build, int coins, (string good, int count)[] goods, bool city) Row(Build build)
-    {
-        foreach (var b in Builds)
-            if (b.build == build) return b;
-        return Builds[0];
-    }
+    public static (string good, int count)[] GoodsFor(Build build) => build == Build.Canoe ? Canoe.goods : ShipPrice.Default.GoodsBought;
 
     public static bool CanMend(Settlement s) => s != null && s.Of(Job.Boatwright) >= LeastBoatwrights;
 
-    public static bool CanBuild(Settlement s, Build build) => CanMend(s) && (!Row(build).city || s.kind == SettlementKind.City);
+    public static bool CanBuild(Settlement s, Build build) => CanMend(s) && (build == Build.Canoe || s.kind == SettlementKind.City);
 
     public static int CostOf(Economy e, Hoard kit, int place, Harm harm, int size)
     {
@@ -73,12 +93,11 @@ public static class Shipyard
         return goods < 0 ? -1 : goods + HoursFor(s, harm, size) * AnHour;
     }
 
-    public static int CostOf(Economy e, Hoard kit, int place, Build build)
+    public static int CostOfCanoe(Economy e, Hoard kit, int place)
     {
-        var s = e.At(place);
-        if (!CanBuild(s, build)) return -1;
-        int goods = GoodsCost(e, kit, place, GoodsFor(build));
-        return goods < 0 ? -1 : goods + CoinsFor(build);
+        if (!CanBuild(e.At(place), Build.Canoe)) return -1;
+        int goods = GoodsCost(e, kit, place, Canoe.goods);
+        return goods < 0 ? -1 : goods + Canoe.coins;
     }
 
     public static int Mend(Economy e, Hoard payer, Hoard kit, int place, Harm harm, int size)
@@ -91,14 +110,87 @@ public static class Shipyard
         return before - payer.coins;
     }
 
-    public static int Commission(Economy e, Hoard payer, Hoard kit, int place, Build build)
+    public static int BuildCanoe(Economy e, Hoard payer, Hoard kit, int place)
     {
-        int cost = CostOf(e, kit, place, build);
+        int cost = CostOfCanoe(e, kit, place);
         if (cost < 0 || payer.coins < cost) return -1;
         int before = payer.coins;
-        if (!UseGoods(e, payer, kit, place, GoodsFor(build))) return -1;
-        payer.MoveCoins(e.At(place).chest, CoinsFor(build));
+        if (!UseGoods(e, payer, kit, place, Canoe.goods)) return -1;
+        payer.MoveCoins(e.At(place).chest, Canoe.coins);
         return before - payer.coins;
+    }
+
+    string Refused(int at, Journal journal)
+    {
+        if (state == ShipOrderState.Building) return "already ordered";
+        if (at != city) return "not at the city's shipyard";
+        return journal.Standing(city) < price.standing ? $"standing {price.standing} here" : null;
+    }
+
+    public string Lacks(int at, Journal journal, Hoard coins, Hoard goods)
+    {
+        var refused = Refused(at, journal);
+        if (refused != null && refused != $"standing {price.standing} here") return refused;
+        var lacks = new System.Collections.Generic.List<string>();
+        if (refused != null) lacks.Add(refused);
+        if (coins.coins < price.coins) lacks.Add(Coins.Say(price.coins));
+        if (goods.Has(ShipPrice.Timber) < price.timber) lacks.Add($"{price.timber} {ShipPrice.Timber}");
+        if (goods.Has(ShipPrice.Resin) < price.resin) lacks.Add($"{price.resin} {ShipPrice.Resin}");
+        if (goods.Has(ShipPrice.WovenSail) < price.sails) lacks.Add($"{price.sails} {ShipPrice.WovenSail}s");
+        return lacks.Count == 0 ? null : string.Join(", ", lacks);
+    }
+
+    public bool Order(int at, Journal journal, Hoard coins, Hoard goods, double now)
+    {
+        if (Lacks(at, journal, coins, goods) != null) return false;
+        coins.MoveCoins(chest, price.coins);
+        goods.Take(ShipPrice.Timber, price.timber);
+        goods.Take(ShipPrice.Resin, price.resin);
+        goods.Take(ShipPrice.WovenSail, price.sails);
+        Begin(now);
+        return true;
+    }
+
+    public int CostOf(Economy e, int at, Journal journal, Hoard kit)
+    {
+        if (Refused(at, journal) != null || !CanBuild(e.At(city), Build.Ship)) return -1;
+        int goods = GoodsCost(e, kit, city, Wanted(kit));
+        return goods < 0 ? -1 : goods + price.coins;
+    }
+
+    public int Order(Economy e, int at, Journal journal, Hoard payer, Hoard kit, double now)
+    {
+        int cost = CostOf(e, at, journal, kit);
+        if (cost < 0 || payer.coins < cost) return -1;
+        int before = payer.coins;
+        int sails = System.Math.Min(price.sails, kit == null ? 0 : kit.Has(ShipPrice.WovenSail));
+        if (!UseGoods(e, payer, kit, city, Wanted(kit))) return -1;
+        if (sails > 0) kit.Take(ShipPrice.WovenSail, sails);
+        payer.MoveCoins(e.At(city).chest, price.coins);
+        Begin(now);
+        return before - payer.coins;
+    }
+
+    (string good, int count)[] Wanted(Hoard kit)
+    {
+        int sails = System.Math.Min(price.sails, kit == null ? 0 : kit.Has(ShipPrice.WovenSail));
+        return new[] { (ShipPrice.Timber, price.timber), (ShipPrice.Resin, price.resin), (ShipPrice.Sailcloth, (price.sails - sails) * price.clothASail) };
+    }
+
+    void Begin(double now)
+    {
+        state = ShipOrderState.Building;
+        ordered = now;
+    }
+
+    public double ReadyAt => state != ShipOrderState.Building ? double.PositiveInfinity : ordered + price.buildMinutes * 60.0;
+
+    public bool Launch(int at, double now)
+    {
+        if (state != ShipOrderState.Building || at != city || now < ReadyAt) return false;
+        state = ShipOrderState.Launched;
+        launched++;
+        return true;
     }
 
     static int GoodsCost(Economy e, Hoard kit, int place, (string good, int count)[] goods)
@@ -120,6 +212,7 @@ public static class Shipyard
         var used = new Hoard(HoardKind.Strongbox);
         foreach (var g in goods)
         {
+            if (g.count <= 0) continue;
             int own = System.Math.Min(g.count, kit == null ? 0 : kit.Has(g.good));
             if (own > 0) kit.MoveGood(used, g.good, own);
             int buy = g.count - own;

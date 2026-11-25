@@ -23,7 +23,7 @@ public struct PaceSettings : Unity.Netcode.INetworkSerializeByMemcpy, System.IEq
     {
         get
         {
-            var p = new PaceSettings { dayMinutes = 20f, startHour = NewWorldHour, weatherPace = 1f, weatherStart = 0.0 };
+            var p = new PaceSettings { dayMinutes = GameDay.Minutes, startHour = NewWorldHour, weatherPace = 1f, weatherStart = 0.0 };
             foreach (var s in WeatherKinds.Settings) p[s] = s.byDefault;
             return p;
         }

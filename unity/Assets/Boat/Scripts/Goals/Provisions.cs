@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-// A crew's provisions (K27): the food in the ship's stores, bought at a port (the coins into its chest), caught or gathered, and eaten by the day, a unit a mouth, what spoils first and then the cheapest; what spoils keeps half a day on. The warning is the stores seen low (fewer than two days left). Going short is never a death (D24): harm shows on the body, each hungry day a sailor's pull at the oar and the rope is a fifth weaker, to half, and comes back as they eat again; hired hands kept hungry over two days walk off at the next dock.
+// A crew's provisions (K27): the food in the ship's stores, bought at a port (the coins into its chest), caught or gathered, and eaten by the game's day (GameDay, 20 minutes of play), a unit a mouth, what spoils first and then the cheapest; what spoils loses each day the share a day is of its keeping (Goods.LeftAfterADay: a fresh fish keeps 90 minutes, four and a half days, and loses two ninths of the stores' fish a day). The warning is the stores seen low (fewer than two days left). Going short is never a death (D24): harm shows on the body, each hungry day a sailor's pull at the oar and the rope is a fifth weaker, to half, and comes back as they eat again; hired hands kept hungry over two days walk off at the next dock.
 public sealed class Provisions
 {
     public const int EatsADay = 1, WarnDays = 2, Whole = 1000, WeakensADayMilli = 200, WeakestMilli = 500, RecoversADayMilli = 500, HandsStayDaysShort = 2, MostBuys = 1000;
@@ -38,7 +38,7 @@ public sealed class Provisions
             hungry -= ate;
         }
         foreach (var g in new List<string>(stores.goods.Keys))
-            if (Goods.Of(g).spoilsAfterHours > 0f) stores.Take(g, stores.Has(g) - stores.Has(g) / Economy.SpoilKeepsHalf);
+            if (Goods.Spoils(g)) stores.Take(g, stores.Has(g) - Goods.LeftAfterADay(stores.Has(g), Goods.KeepsMinutes(g, false)));
         if (hungry > 0)
         {
             daysShort++;
@@ -56,7 +56,7 @@ public sealed class Provisions
 
     static int EatenFirst(string x, string y)
     {
-        bool sx = Goods.Of(x).spoilsAfterHours > 0f, sy = Goods.Of(y).spoilsAfterHours > 0f;
+        bool sx = Goods.Spoils(x), sy = Goods.Spoils(y);
         if (sx != sy) return sx ? -1 : 1;
         int vx = Goods.Value(x), vy = Goods.Value(y);
         return vx != vy ? vx.CompareTo(vy) : string.CompareOrdinal(x, y);
@@ -82,7 +82,7 @@ public sealed class Provisions
             int price = int.MaxValue;
             foreach (var g in s.chest.goods)
             {
-                if (!Goods.Food(g.Key) || Goods.Of(g.Key).spoilsAfterHours > 0f && Goods.Of(g.Key).spoilsAfterHours < 24f * days) continue;
+                if (!Goods.Food(g.Key) || Goods.Spoils(g.Key) && Goods.Of(g.Key).spoilsAfterMinutes < GameDay.Minutes * days) continue;
                 int p = Market.AsksFor(s, g.Key);
                 if (p > 0 && p < price)
                 {
