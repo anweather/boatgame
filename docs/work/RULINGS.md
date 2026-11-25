@@ -57,6 +57,9 @@ New ones are added here by the curator, newest last.
   kept for big storms (B323); the raft's mast forward of the rowing place (B322); trees solid (L15); more to do in the
   village, sitting and sleeping to pass time (L16, a feature, after the defects). Flying back to the village: seen once
   after the Debug page locked up for a moment; the user will say if it happens again.
+- 2026-11-25: For the push while tokens are plentiful the user lifts the feature pause for work that needs no Unity
+  ("Yes, no-Unity features go ahead"): rules are built and tested on branches, the PC's Unity queue stays on defects
+  first. Storm gusts top out at about 1.4 times the wind (B327). The Mac may build again when a session is open there.
 
 ## Releases
 

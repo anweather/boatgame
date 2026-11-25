@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, unlinkSy
 import { hostname, tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { heldBesides, holder, lastFile, queue, queueDir, release, stale, take } from './lock.mjs';
+import { heldBesides, holder, lastFile, queue, queueDir, release, stale, take, tryCreate, unlinkPatiently } from './lock.mjs';
 
 const lib = path.dirname(fileURLToPath(import.meta.url));
 const lockUrl = new URL('./lock.mjs', import.meta.url).href;
@@ -15,15 +15,28 @@ const said = () => { const lines = []; return { lines, say: (l) => lines.push(l)
 const deadPid = () => spawnSync(process.execPath, ['-e', '0']).pid;
 const fake = (file, h) => writeFileSync(file, JSON.stringify({ folder: 'C:\\elsewhere\\boatgame', tool: 'bench.mjs', host: hostname(), started: new Date().toISOString(), token: 'theirs', ...h }));
 
-function holdInChild(file, ms) {
+const until = async (ok) => { while (!ok()) await new Promise((r) => setTimeout(r, 10)); };
+
+function holdInChild(file) {
   const code = `import { take, release } from ${JSON.stringify(lockUrl)};
 await take('child', { file: ${JSON.stringify(file)}, every: 50, say: (l) => console.log(Date.now() + ' ' + l) });
-setTimeout(() => { release(); console.log(Date.now() + ' child done'); }, ${ms});`;
+process.stdin.once('data', () => { const letGo = Date.now(); release(); console.log(letGo + ' child done'); process.exit(0); });`;
   const child = spawn(process.execPath, ['--input-type=module', '-e', code], { env: { ...process.env, BOAT_GRAPHICS_LOCK_TOKEN: '' } });
   let out = '';
+  let exited = false;
   child.stdout.on('data', (d) => { out += d; });
-  const taken = new Promise((resolve) => { const t = setInterval(() => { if (out.includes('taken at')) { clearInterval(t); resolve(); } }, 20); });
-  return { child, taken, out: () => out, done: new Promise((r) => child.on('exit', r)) };
+  const done = new Promise((r) => child.on('exit', (code) => { exited = true; r(code); }));
+  const freedAt = () => Number(out.split('\n').find((l) => l.endsWith('child done')).split(' ')[0]);
+  const heard = async (words) => {
+    await until(() => exited || out.includes(words));
+    assert.ok(out.includes(words), `the child said "${words}": ${out}`);
+  };
+  return {
+    child, done, freedAt, out: () => out,
+    taken: () => heard('taken at'),
+    waiting: () => heard('waiting for'),
+    letGo: () => child.stdin.write('go\n'),
+  };
 }
 
 test('taking an empty lock writes the holder, its folder and start time, and releasing removes it', async () => {
@@ -53,25 +66,25 @@ test('taken twice in one process, it is freed by the second release only', async
 
 test('a second process waits, says for whom, and takes it when the first lets go', async () => {
   const file = freshFile();
-  const first = holdInChild(file, 800);
-  await first.taken;
+  const first = holdInChild(file);
+  await first.taken();
   const s = said();
-  const asked = Date.now();
-  await take('second', { file, every: 50, say: s.say });
+  const second = take('second', { file, every: 50, say: s.say });
+  await until(() => s.lines.length > 0);
+  first.letGo();
+  await second;
   const got = Date.now();
   release();
   await first.done;
-  const childDone = Number(first.out().split('\n').find((l) => l.endsWith('child done')).split(' ')[0]);
   assert.match(s.lines[0], /^graphics lock: waiting for .* \(child, pid \d+\) since \d\d:\d\d:\d\d$/);
   assert.match(s.lines[1], /taken at .*, after waiting \d+ s/);
-  assert.ok(got >= childDone, 'took it only after the first let go');
-  assert.ok(got - asked >= 300);
+  assert.ok(got >= first.freedAt(), 'took it only after the first let go');
 });
 
 test('a holder killed without letting go is taken over at once, its pid being dead', async () => {
   const file = freshFile();
-  const first = holdInChild(file, 60000);
-  await first.taken;
+  const first = holdInChild(file);
+  await first.taken();
   first.child.kill('SIGKILL');
   await first.done;
   assert.equal(existsSync(file), true);
@@ -147,10 +160,13 @@ test('a tool that asked first goes first: a free lock is not taken past a live w
   const ahead = path.join(queueDir(file), `${String(1).padStart(15, '0')}-${String(sleeper.pid).padStart(8, '0')}-theirs.json`);
   writeFileSync(ahead, JSON.stringify({ folder: 'C:/elsewhere/boatgame', tool: 'tour.mjs', pid: sleeper.pid, host: hostname(), token: 'theirs' }));
   const s = said();
-  const asked = Date.now();
-  setTimeout(() => unlinkSync(ahead), 400);
-  await take('nightly step', { file, every: 50, say: s.say });
-  assert.ok(Date.now() - asked >= 380, `took it after ${Date.now() - asked} ms`);
+  const taking = take('nightly step', { file, every: 50, say: s.say });
+  await until(() => s.lines.length > 0);
+  assert.equal(existsSync(file), false, 'the free lock was not taken past the waiter ahead');
+  const left = Date.now();
+  unlinkSync(ahead);
+  await taking;
+  assert.ok(Date.now() >= left, 'took it only after the one ahead left the queue');
   assert.match(s.lines[0], /waiting for .*elsewhere.boatgame \(tour\.mjs, pid \d+\), which asked first/);
   release();
   assert.deepEqual(readdirSync(queueDir(file)), []);
@@ -161,9 +177,10 @@ test("a dead waiter's place in the queue is dropped and does not hold anyone bac
   const file = freshFile();
   mkdirSync(queueDir(file), { recursive: true });
   writeFileSync(path.join(queueDir(file), `${String(1).padStart(15, '0')}-00000001-dead.json`), JSON.stringify({ folder: 'x', tool: 'gone', pid: deadPid(), host: hostname(), token: 'dead' }));
-  const asked = Date.now();
-  await take('next', { file, every: 50, say: () => { } });
-  assert.ok(Date.now() - asked < 300);
+  const s = said();
+  await take('next', { file, every: 50, say: s.say });
+  assert.equal(s.lines.length, 1, 'took it without waiting');
+  assert.match(s.lines[0], /^graphics lock: taken at \d\d:\d\d:\d\d \(/);
   assert.deepEqual(queue(file), []);
   release();
 });
@@ -171,15 +188,40 @@ test("a dead waiter's place in the queue is dropped and does not hold anyone bac
 test('the holder freeing and asking again waits behind the one that waited (T69)', async () => {
   const file = freshFile();
   await take('slow set step 1', { file, every: 50, say: () => { } });
-  const waiter = holdInChild(file, 200);
-  for (let i = 0; i < 200 && !waiter.out().includes('waiting for'); i++) await new Promise((r) => setTimeout(r, 25));
+  const waiter = holdInChild(file);
+  await waiter.waiting();
   release();
-  const asked = Date.now();
   const s = said();
-  await take('slow set step 2', { file, every: 50, say: s.say });
+  const step2 = take('slow set step 2', { file, every: 50, say: s.say });
+  await waiter.taken();
+  await until(() => s.lines.some((l) => l.includes('waiting for ')));
+  waiter.letGo();
+  await step2;
+  const got = Date.now();
   await waiter.done;
-  assert.match(waiter.out(), /taken at/);
-  assert.ok(Date.now() - asked >= 150, `step 2 took it after ${Date.now() - asked} ms`);
-  assert.match(s.lines.join('\n'), /waiting for /);
+  assert.ok(got >= waiter.freedAt(), 'step 2 took it only after the waiter let go');
   release();
+});
+
+const refused = (code) => Object.assign(new Error(code), { code });
+
+test('T70: on Windows a lock file still being deleted refuses its making for a moment, and that is a wait, not a failure', () => {
+  const file = freshFile();
+  const e = tryCreate(file, { tool: 't' }, { open: () => { throw refused('EPERM'); }, platform: 'win32' });
+  assert.equal(e.code, 'EPERM');
+  assert.throws(() => tryCreate(file, { tool: 't' }, { open: () => { throw refused('EPERM'); }, platform: 'linux' }), /EPERM/);
+  assert.throws(() => tryCreate(file, { tool: 't' }, { open: () => { throw refused('ENOSPC'); }, platform: 'win32' }), /ENOSPC/);
+  assert.equal(tryCreate(file, { tool: 't' }), 'taken');
+  assert.equal(tryCreate(file, { tool: 't' }), 'held');
+  assert.equal(holder(file).tool, 't');
+});
+
+test('T70: freeing the lock asks again while Windows refuses the delete for a moment, and gives up only past its patience', () => {
+  let asked = 0;
+  const flaky = () => { if (++asked < 3) throw refused('EBUSY'); };
+  assert.equal(unlinkPatiently('x', { unlink: flaky, platform: 'win32' }), true);
+  assert.equal(asked, 3);
+  assert.equal(unlinkPatiently('x', { unlink: () => { throw refused('EBUSY'); }, platform: 'win32', patience: 30 }), false);
+  assert.equal(unlinkPatiently('x', { unlink: () => { throw refused('EBUSY'); }, platform: 'linux' }), false);
+  assert.equal(unlinkPatiently('x', { unlink: () => { throw refused('ENOENT'); } }), true);
 });
