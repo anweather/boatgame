@@ -24,6 +24,9 @@ real time and why: D17, `docs/design/adr/0017-one-game-clock.md`.
   tools' scripts as measurers. A one-off move of the world's time is `MoveAhead`, `MoveAheadTo` or `MoveWorldTo`
   (a save loaded, a test's hours on). An `Ahead` given up leaves the world's time where it stood, never back.
   The Debug page's time row says who holds the speed (`SpeedHolder`). `ClockAsksTests`.
+- Passing time while resting (L16, `PassingTime`) will hurry `World` alone, as F5 does, up to its fastest pace
+  (30 unless set), stopping on the very moment of dawn or dusk; built in the core, its Unity half not yet
+  (`Assets/Boat/Scripts/Play/CLAUDE.md`).
 - The multiplier makes the whole game faster, physics too (Shift F5). F4 puts
   both the hurried world and the multiplier back.
 - The weather runs on its own time made from `World` (`Pace.Weather`,

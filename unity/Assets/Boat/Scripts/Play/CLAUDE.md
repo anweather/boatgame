@@ -90,6 +90,16 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   and `node tools/measure/play/rest.mjs [--pictures <folder>]` (in play: the raft's roll and middle of weight kneeling,
   sitting and lying; its edge at sea; the tiller sitting; the ground; the water; the dock's end; one's own view
   looking down in each); `make/net.mjs <folder> 90 local rest` with two players.
+- **Passing time while resting** (L16, `PassingTime`, pure C# built in the core, `PassingTimeTests`; the Unity half
+  not built yet): every player in the game resting (`Rest.Seated`, ashore or aboard a boat made fast; one aboard a
+  boat under way leaves it to hurrying) eases the world's time (`GameClock.World` only: the day, the weather, the
+  village's work, the living things; never the physics or the waves) up over `Rises` (3 s) to `Sitting` (4) times,
+  or to the fastest pace (`Fastest`, 30 unless set, 4 to 60) when every player lies on a bed (`RestingPlaces`,
+  `../Land/CLAUDE.md`). Back to the common pace the moment one is not resting; at once and held, until someone
+  gets up and everyone rests again, for a storm's first signs coming (`StormSigns`, looked for every `LooksEvery`
+  10 s of the world's time), a hail, a boat coming adrift, or dawn and dusk (`NextLight`: the world stops on the
+  very moment). The host runs it for everyone. A night slept through, dusk to dawn at 30 times, takes 21.5 s of
+  real time against 600 s watched, runs the same 600 world steps and ends with the same hash (the test's table).
 - **Shoving a boat (B187):** on foot, wading or ashore with nothing carried, walking into a boat's hull leans on it and
   shoves it the way you walk (`Sailor.ShoveBoat`, `Shoving`; `../Boats/CLAUDE.md`, "Aground and off again").
 - **In the water:** wading, swimming and diving (a breath lasts 30 s),

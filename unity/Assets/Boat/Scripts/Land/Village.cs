@@ -105,7 +105,7 @@ public class Village : MonoBehaviour
             BuildingKit.Lashing(shelter, foot + Vector3.up * 2.05f, Vector3.up, 0.16f);
         }
         BuildingKit.Pitch(shelter, back + Vector3.up * 2.1f, new Vector3(3.6f, 1.5f, 2.5f), Quaternion.Euler(0f, facing + 45f, 0f), false);
-        Bench(middle + new Vector3(toSea.z, 0f, -toSea.x) * 5.2f, facing + 90f);
+        Bench(middle + new Vector3(toSea.z, 0f, -toSea.x) * VillageLayout.BenchOut, facing + 90f);
 
         // The fire: a ring of stones, crossed logs; and logs to sit on round it.
         Fire = middle;
@@ -115,12 +115,12 @@ public class Village : MonoBehaviour
             var along = Quaternion.Euler(0f, i * 60f, 72f) * Vector3.up * 0.55f;
             BuildingKit.Beam(transform, middle + Vector3.up * 0.22f - along, middle + Vector3.up * 0.22f + along, 0.13f, name: "Fire log");
         }
-        for (int i = 0; i < 4; i++)
+        for (int i = 0; i < VillageLayout.Logs; i++)
         {
-            float a = facing + 45f + i * 90f;
-            var at = middle + Quaternion.Euler(0f, a, 0f) * Vector3.forward * 2.6f + Vector3.up * 0.2f;
-            var across = Quaternion.Euler(0f, a, 0f) * Vector3.forward * 1.1f;
-            var seat = BuildingKit.Beam(transform, at - across, at + across, 0.4f, name: "Seat");
+            float a = VillageLayout.LogAngle(facing, i);
+            var at = middle + Quaternion.Euler(0f, a, 0f) * Vector3.forward * VillageLayout.LogOut + Vector3.up * VillageLayout.LogUp;
+            var across = Quaternion.Euler(0f, a, 0f) * Vector3.forward * VillageLayout.LogHalf;
+            var seat = BuildingKit.Beam(transform, at - across, at + across, VillageLayout.LogThick, name: "Seat");
             seat.gameObject.AddComponent<CapsuleCollider>();
         }
         AddFire(middle + Vector3.up * 0.35f, 1f);
@@ -298,12 +298,12 @@ public class Village : MonoBehaviour
             hung[k] = Vector3.Lerp(foot, knee, 0.5f);
         }
         BuildingKit.Footing(hut, new Vector3(at.x, floor + 0.04f, at.z), 0.45f, 7, seed * 17 + i, size: 0.8f);
-        for (int m = 0; m < 3; m++)
+        for (int m = 0; m < VillageLayout.BedsAHut; m++)
         {
-            float a = h.doorTo + 180f + (m - 1) * 55f + (Hash(i * 7 + m + 100) - 0.5f) * 12f;
-            var place = at + Quaternion.Euler(0f, a, 0f) * Vector3.forward * (h.r * 0.62f);
-            place.y = floor + 0.015f;
-            BuildingKit.Panel(hut, place, new Vector3(1.9f, 0.025f, 0.85f), Quaternion.Euler(0f, a + 90f, 0f));
+            float a = VillageLayout.BedAngle(seed, h.doorTo, i, m);
+            var place = VillageLayout.BedMiddle(h, a);
+            place.y = floor + VillageLayout.BedUp;
+            BuildingKit.Panel(hut, place, new Vector3(VillageLayout.BedLong, VillageLayout.BedThick, VillageLayout.BedWide), Quaternion.Euler(0f, a + 90f, 0f));
         }
         var netAt = hung[(i + 2) % rafters];
         var outward = netAt - new Vector3(at.x, netAt.y, at.z);
@@ -377,7 +377,7 @@ public class Village : MonoBehaviour
         Bell(dock, length);
     }
 
-    public const float BellAcross = 1.7f, BellIn = 2.25f, BellPost = 1.9f, BellArm = 0.5f, BellHangs = 0.32f;
+    public const float BellAcross = VillageLayout.BellAcross, BellIn = VillageLayout.BellIn, BellPost = 1.9f, BellArm = 0.5f, BellHangs = 0.32f;
 
     void Bell(Transform dock, float length)
     {
@@ -491,7 +491,7 @@ public class Village : MonoBehaviour
             BuildingKit.Post(bench, foot, foot + Vector3.up * 0.42f, 0.14f);
             BuildingKit.Lashing(bench, foot + Vector3.up * 0.36f, Vector3.up, 0.14f);
         }
-        BuildingKit.Plank(bench, at + Vector3.up * 0.42f, turn, 2.1f, 0.34f, 0.06f, DockDeck.StripOf(seed, 900));
+        BuildingKit.Plank(bench, at + Vector3.up * (VillageLayout.BenchTop - 0.03f), turn, 2.1f, VillageLayout.BenchDeep, 0.06f, DockDeck.StripOf(seed, 900));
         var seat = bench.gameObject.AddComponent<BoxCollider>();
         seat.center = new Vector3(0f, 0.24f, 0f);
         seat.size = new Vector3(2.1f, 0.48f, 0.34f);

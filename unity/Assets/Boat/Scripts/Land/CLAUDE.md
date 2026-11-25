@@ -558,6 +558,23 @@ Shared as `NetWorld`'s `LooseShared` list and the pulls list (RPCs `TakeRpc`,
   the sand's total read back after each.
 - `node tools/measure/land/sand-hands.mjs [--film <folder>]`; `node tools/make/net.mjs <folder> 90 local sandhands`.
 
+### Resting places (L16, `VillageLayout`, `Play/RestingPlaces`; GLOSSARY: resting place, passing time)
+
+- **The plan, built in the core** (`RestingPlacesTests`): `RestingPlaces.Of(seed)` lists, from the village's own recipe,
+  the four logs round the fire (two sitters each, facing the same way round: the logs lie like spokes, `LogAngle`,
+  `LogOut` 2.6 m), the bench by the shelter (three, facing the fire), three beds in every hut (the sleeping mats,
+  `BedAngle`, `BedMiddle`: lying, the head toward the wall, one each), the dock's edges every metre where the
+  water or the beach is 0.4 m or more below (one each, clear of the tie posts) and the head's three edges (clear of
+  the bell); `RestingPlaces.Thwarts(design)` a boat's seats along its middle (one each, by its rowers, in the boat's
+  frame on the deck). Each place: where (`at`, its spots `Spot(k)` 0.7 m apart along it), which way one faces
+  (`facing`), sitting or lying (`pose`), on an edge (`Edge`, the legs over it), how many it takes (`takes`).
+  `Village` lays the logs, the bench, the mats and the bell by `VillageLayout`'s numbers (land), and `RestingPlaces`
+  (player: it knows the rest poses and the boats) reads its places from the same, so the two never part.
+- **Meeting one** (`Meets`): the free spot within `Reach` (2 m, the hand's) nearest the look within 35 degrees;
+  a spot within 0.45 m of another player is taken (`Taken`, `FreeSpot`). The Unity half is not built yet: an empty
+  hand closing on a spot puts the body there in the place's pose, facing its way; moving the feet stands you up as
+  any rest does (`Rest.Next`). Passing time while everyone rests: `PassingTime` (`../Play/CLAUDE.md`).
+
 ### Checks
 
 - `node tools/measure/land/flax.mjs [--times 2] [--sail 200] [--verbose]` (Play mode, the
