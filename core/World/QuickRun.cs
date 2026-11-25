@@ -40,7 +40,7 @@ public static partial class QuickRun
     public sealed class Feel
     {
         public string name;
-        public float rollRms, rollMost, pitchRms, pitchMost;
+        public float rollRms, rollMost, pitchRms, pitchMost, waterBefore, waterMost, overAt = -1f;
     }
 
     public sealed class Way
@@ -271,7 +271,7 @@ public static partial class QuickRun
 
     public static List<Feel> Feels(float seconds = 40f) => Feels(seconds, false, 0f, out _);
 
-    public static List<Feel> Feels(float seconds, bool canoe, float wind, out SeaWeather weather, bool outrigger = true)
+    public static List<Feel> Feels(float seconds, bool canoe, float wind, out SeaWeather weather, bool outrigger = true, bool emptied = true)
     {
         SwellSaid(out weather);
         weather.windStrength = wind;
@@ -292,9 +292,11 @@ public static partial class QuickRun
             boat.body.angularVelocity = Vector3.zero;
             boat.body.velocity = Vector3.zero;
             boat.body.freezeYaw = true;
+            float before = boat.step.Bilge.Water;
+            if (emptied) boat.step.Bilge.Empty();
             Run(boat, 8f);
             double n = 0, rr = 0, pp = 0;
-            float rm = 0f, pm = 0f;
+            float rm = 0f, pm = 0f, wm = 0f, over = -1f;
             Run(boat, seconds, () =>
             {
                 var b = boat.body;
@@ -305,8 +307,10 @@ public static partial class QuickRun
                 pp += pitch * pitch;
                 rm = Mathf.Max(rm, Mathf.Abs(roll));
                 pm = Mathf.Max(pm, Mathf.Abs(pitch));
+                wm = Mathf.Max(wm, boat.step.Bilge.Water);
+                if (over < 0f && Mathf.Abs(roll) > 90f) over = (float)(n * Dt);
             });
-            r.Add(new Feel { name = name, rollRms = (float)System.Math.Sqrt(rr / n), rollMost = rm, pitchRms = (float)System.Math.Sqrt(pp / n), pitchMost = pm });
+            r.Add(new Feel { name = name, rollRms = (float)System.Math.Sqrt(rr / n), rollMost = rm, pitchRms = (float)System.Math.Sqrt(pp / n), pitchMost = pm, waterBefore = before, waterMost = wm, overAt = over });
         }
         return r;
     }
@@ -1410,6 +1414,8 @@ public static partial class QuickRun
         return r;
     }
 
+
+    public static string SaidWet(Feel f) => Said(f) + string.Format(Inv, "; {0:0.000} m3 in her before she was emptied and held there, {1:0.000} at most while held{2}", f.waterBefore, f.waterMost, f.overAt >= 0f ? string.Format(Inv, ", OVER at {0:0} s", f.overAt) : "");
 
     public static string Said(Feel f) => string.Format(Inv, "H02 swell {0}: roll {1:0.00} deg rms ({2:0.0} at most), pitch {3:0.00} deg rms ({4:0.0} at most)", f.name, f.rollRms, f.rollMost, f.pitchRms, f.pitchMost);
 

@@ -48,7 +48,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
 - **The canoe's roll, core beside play (B202):** `node tools/measure/boats/canoe-roll.mjs` (Play mode) holds the village canoe,
   seated, its sail down, at each heading to the swell for 40 s, the wind's waves stilled and at level 2.5;
   `node tools/check/sailing.mjs roll` prints the core's lines for the same (and the bare dugout's). With the outrigger the
-  two agree within a degree typical (rms) and a few at worst.
+  two agree within a degree typical (rms) and a few at worst. Since breaking crests come aboard (B286, in play B309) she ships water at level 2.5 with nobody bailing, and carried from heading to heading it put her over at one heading (the core abeam, play on the bow): the core empties her at each heading (`QuickRun.Feels`, `emptied`; B316) and says the water she took (`SaidWet`); `canoe-roll.mjs` does not yet.
 - `Anchor`: a stone on a 36 m line at the bow, worked by a hand on the line.
   It lies on the bed where the line reaches it, holds best with three depths
   of line out, and drags past what it holds.
