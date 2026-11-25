@@ -314,7 +314,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   (`Fin.LateralPlane`; `BoatDesign.Finned` finds the waterline from the shell and the weight, one strip each 2 m, 3 to
   14; the ship's from her plan's waterline as before, `ShipPlan.LateralPlane`). The rudder lifts by the same slope for
   a blade `BoatDesign.RudderAspect` (2) times as deep as long, with induced drag and 0.01 of profile drag. A scene
-  built before B285 holds its boats' designs without strips: build it again. `node tools/sailing.mjs reach`
+  built before B285 holds its boats' designs without strips: build it again. `node tools/check/sailing.mjs reach`
   (`QuickRun.SailsAt`): each boat 40 to 180 degrees off a fresh wind, its speed, its slide and its way to windward;
   `KeelLiftTests`.
 - **Breaking crests come aboard (B286):** `Breakers` (`Scripts/Sea/`, plain) has the number the foam is laid from
@@ -336,7 +336,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   (`QuickRun.Streams`); `SeaAnchorTests`.
 - **Which boat lives in which sea (B288):** `sailing.mjs table` (`QuickRun.InTheSea`, `Table`): every boat in every sea
   three minutes, held beam-on and head to sea (by its sea anchor where it has one); the kept table in
-  `docs/backlog/pictures/B288/table.md`, held cell by cell by `WhichSeaTests` (long).
+  https://github.com/anweather/boatgame/tree/549c35ee/docs/backlog/pictures/B288/table.md, held cell by cell by `WhichSeaTests` (long).
 - **The wind on the hull, as far as the sails are down (B307, the user, 2026-11-24):** `BoatStep.Windage` pushes every
   boat's hull and rigging by 0.5 rho |w| (1 - set) (`windage` times the wind's part across her, `WindageAhead` times
   its part along her), flat, at her gunwale's middle, set the most any sail is set: counted always, she hardly worked
@@ -353,7 +353,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   says them through `IBreakingSea.Reach` and `Inflow`). A bucket lifts 0.008 m3 a stroke (`Bilge.Bucket`) on every
   boat; the ship's hand pump 0.12 (`ShipPlan.PumpStroke`, `BoatDesign.pumpStroke`, `Bilge.pumpers`; the core's
   `CoreBoat.pumping`, and `QuickRun.Hands` puts the ship's crew at her pumps in the seas; the pump in a hand is B310).
-  The ship's rows of the table lie 12 minutes (`QuickRun.ShipLieSeconds`). `node tools/sailing.mjs hull`;
+  The ship's rows of the table lie 12 minutes (`QuickRun.ShipLieSeconds`). `node tools/check/sailing.mjs hull`;
   `HullWindTests`.
 - **A raft of one's own (B182):** `OwnRafts` (the scene's "Own rafts", made by the builder) holds three spare
   rafts ("Own raft 1" to "3", `Boat.ownRaft`, stowed at the start). The debug panel's "a raft of my own"

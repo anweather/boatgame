@@ -203,8 +203,8 @@ Size S. Needs 1 to 4 for the cells to mean what they say.
 ## The table, as the game's core has it (B288, 2026-11-23)
 
 Built in the core (B284 to B287: the eddies off the hull, the keel and rudder as foils, the breaking crests, the wind
-on the hull and the sea anchor); `node tools/sailing.mjs table`, held cell by cell by `core/Tests/WhichSeaTests.cs`;
-the kept table with its conditions in `docs/backlog/pictures/B288/table.md`. Three minutes lying, the sails down, the
+on the hull and the sea anchor); `node tools/check/sailing.mjs table`, held cell by cell by `core/Tests/WhichSeaTests.cs`;
+the kept table with its conditions in https://github.com/anweather/boatgame/tree/549c35ee/docs/backlog/pictures/B288/table.md. Three minutes lying, the sails down, the
 crew bailing, the ship's ports shut; held beam-on, and head to sea by the sea anchor where the boat has one (the raft
 held there). Each cell: lived, or over and when (s from laid), the largest roll, the most water in her.
 
@@ -254,8 +254,8 @@ sails were down). Each answer is a named number, to change later:
   left beam-on, at 6.8 she goes over at 7.5 minutes.
 - **Her roll period:** 5.1 s, unchanged.
 
-`node tools/sailing.mjs hull`; `HullWindTests`; the table's ship rows now lie 12 minutes, the heading held exactly
-(`CoreBody.holdHeading`). The kept lines that moved: `docs/backlog/pictures/B307/kept-lines.txt`.
+`node tools/check/sailing.mjs hull`; `HullWindTests`; the table's ship rows now lie 12 minutes, the heading held exactly
+(`CoreBody.holdHeading`). The kept lines that moved: https://github.com/anweather/boatgame/tree/549c35ee/docs/backlog/pictures/B307/kept-lines.txt.
 
 ## Smaller things the sea core did
 
