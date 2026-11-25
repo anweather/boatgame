@@ -798,7 +798,8 @@ public class Boat : MonoBehaviour
         }
         anchorStone.localPosition = anchorRest;
         anchorLine.enabled = true;
-        var from = transform.TransformPoint(Anchor.cleat);
+        var post = transform.TransformPoint(Anchor.cleat);
+        var from = transform.TransformPoint(SeaAnchor.stem);
         var to = SeaAnchor.Cone - from;
         float far = to.magnitude;
         cone.position = SeaAnchor.Cone;
@@ -806,9 +807,10 @@ public class Boat : MonoBehaviour
         float mouth = Mathf.Sqrt(Mathf.Max(design.seaAnchorArea, 0.01f) / Mathf.PI);
         cone.localScale = new Vector3(mouth, mouth, mouth * ConeLong) / Mathf.Max(transform.lossyScale.x, 1e-3f);
         float slack = SeaAnchor.Taut ? 0f : Mathf.Max(0f, SeaAnchor.Out - far);
-        for (int i = 0; i < 8; i++)
+        anchorLine.SetPosition(0, post);
+        for (int i = 1; i < 8; i++)
         {
-            float f = i / 7f;
+            float f = (i - 1) / 6f;
             anchorLine.SetPosition(i, Vector3.Lerp(from, SeaAnchor.Cone, f) + Vector3.down * (Mathf.Sin(f * Mathf.PI) * Mathf.Min(slack * 0.45f, 6f)));
         }
         return true;

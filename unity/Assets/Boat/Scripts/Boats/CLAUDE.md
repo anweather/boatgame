@@ -346,7 +346,8 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   out over water deeper than the line is long (`BoatStep.BendsOnTheCone`: a boat with a sea anchor, both lines in, the
   bed further under her bow than `Anchor.line`); over shallower water it lets the stone go as before. Drawn
   (`Boat.ShowCone`): a cloth cone stowed by the anchor's post, and streamed at its place on its line, its mouth to the
-  boat, the line straight from the bow when taut and sagging when slack; shared with the others (`NetBoat`'s `cone`).
+  boat, the line drawn from the post down to her stem (`SeaAnchor.stem`, where it pulls, B314) and out from there to
+  the cone, straight when taut (stretched) and sagging when slack; shared with the others (`NetBoat`'s `cone`).
   `sailing.mjs cone`
   (`QuickRun.Streams`); `SeaAnchorTests`.
 - **Which boat lives in which sea (B288):** `sailing.mjs table` (`QuickRun.InTheSea`, `Table`): every boat in every sea
