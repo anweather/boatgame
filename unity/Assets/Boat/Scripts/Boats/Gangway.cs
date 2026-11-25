@@ -3,7 +3,7 @@ using UnityEngine;
 // The gangway from the ship's pier to her main deck (B306): a plank from its foot on the pier to the gangway's port in her rail, laid again each frame from where she lies, so it gives as she rides the swell; there only while she is held alongside the pier (Boat.Alongside), gone when she has sailed. Walked on as any ground; its head boards her (TakesAboard) and her port lets one off onto it (OffAt).
 public class Gangway : MonoBehaviour
 {
-    public const float Wide = 0.75f, Thick = 0.08f, Nominal = 3f, BoardsWithin = 0.9f, OffOnto = 1.1f, InboardOfPort = 0.7f, OnPortBy = 0.15f;
+    public const float Wide = 0.75f, Thick = 0.08f, Nominal = 3f, BoardsWithin = 0.9f, OffOnto = 1.1f, InboardOfPort = 0.9f, OffFrom = 0.5f, OnPortBy = 0.15f;
 
     public static Gangway Instance { get; private set; }
 
@@ -84,7 +84,7 @@ public class Gangway : MonoBehaviour
     {
         if (!Down || on != Ship) return false;
         if (Mathf.Abs(feetLocal.z - ShipPlan.GangwayPort) > ShipPlan.GangwayPortHalf - 0.1f) return false;
-        if (Side * feetLocal.x < ShipParts.Half(ShipPlan.GangwayPort) - InboardOfPort - 0.15f) return false;
+        if (Side * feetLocal.x < ShipParts.Half(ShipPlan.GangwayPort) - OffFrom) return false;
         return Side * walkedLocal.x > 0f;
     }
 }

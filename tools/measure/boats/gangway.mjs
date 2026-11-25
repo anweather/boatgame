@@ -39,7 +39,7 @@ async function oneWalk() {
   const legs = [['new UnityEngine.Vector3(-2.35f, ShipPlan.MainDeck, ShipPlan.Break + 3.8f)', 0.4], ['new UnityEngine.Vector3(-2.35f, ShipPlan.WheelDeck, ShipPlan.Break - 0.5f)', 0.4], ['ShipPlan.Helm', 0.5]];
   for (const [p, w] of legs) steps.push(await walkTo(onShip(p), near(onShip(p), w), 25));
   const atWheel = (await ev('return s.boat == sh ? "aboard" : "not";')) === 'aboard';
-  const back = [['new UnityEngine.Vector3(-2.35f, ShipPlan.WheelDeck, ShipPlan.Break - 0.3f)', 0.4], ['new UnityEngine.Vector3(-2.35f, ShipPlan.MainDeck, ShipPlan.Break + 3.9f)', 0.4], ['g.InboardLocal', 0.5]];
+  const back = [['new UnityEngine.Vector3(-2.35f, ShipPlan.WheelDeck, ShipPlan.Break - 0.3f)', 0.4], ['new UnityEngine.Vector3(-2.35f, ShipPlan.MainDeck, ShipPlan.Break + 3.9f)', 0.4], ['new UnityEngine.Vector3(g.Side * (ShipParts.Half(ShipPlan.GangwayPort) - 1.4f), ShipPlan.MainDeck, ShipPlan.GangwayPort)', 0.5]];
   for (const [p, w] of back) steps.push(await walkTo(onShip(p), near(onShip(p), w), 25));
   steps.push(await walkTo(onShip('g.PortLocal + new UnityEngine.Vector3(g.Side * 3f, 0f, 0f)'), async (l) => l.where === 'afoot', 15));
   steps.push(await walkTo('g.Foot', near('g.Foot', 0.5), 20));
