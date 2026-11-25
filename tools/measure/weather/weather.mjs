@@ -68,6 +68,10 @@ node tools/measure/weather/weather.mjs waves [--count 100] [the pace's flags] [-
 node tools/measure/weather/weather.mjs swell [crossing or a place] [--minutes 60] [--step 1] [--from <s>] [the pace's flags] [--core | --both]
        the swell (H02) a minute at a time on the way from the village's dock to the nearest island (crossing) or to a
        place: the way it comes from, its height, length and period, beside the wind sea's way, height and period
+node tools/measure/weather/weather.mjs lane [--hours 100] [--raft 1.7] [--canoe 2.6] [--every 10] [the pace's flags] [--core | --both]
+       the home lane (K17): from home to the nearest great city; the storms over the village, the lane's middle and
+       20 km off it, how often and their warning signs' lead; and the raft's and canoe's crossings along it, one
+       setting off every so many minutes, and how many met a storm
 node tools/measure/weather/weather.mjs script [--core | --both]
        tools/measure/weather/weather.cs (the weather at one place over time, the map's sky, the cost of a bake)
 node tools/measure/weather/weather.mjs kept
@@ -383,6 +387,7 @@ try {
   else if (positional[0] === 'fog') await fogs();
   else if (positional[0] === 'swell') console.log((await ask(['swell', positional[1] ?? 'crossing', number('--minutes') ?? 60, number('--step') ?? 1, ...given].map(String))).trimEnd());
   else if (positional[0] === 'script') await script();
+  else if (positional[0] === 'lane') console.log((await ask(['lane', number('--hours') ?? 100, ...given].map(String))).trimEnd());
   else if (positional[0] === 'kept') await writeKept();
   else {
     if (place === 'here' && source !== 'editor') throw new core.CoreError('here is the camera: only the Editor in Play mode knows it');

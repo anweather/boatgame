@@ -21,6 +21,9 @@ public static class Program
             case "asks":
                 Asks(seed, args.Length > 2 ? int.Parse(args[2]) : 3);
                 return 0;
+            case "pace":
+                AskPaceTable.Print(seed);
+                return 0;
             case "faults":
                 Faults(seed);
                 return 0;

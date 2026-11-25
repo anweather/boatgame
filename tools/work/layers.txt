@@ -60,6 +60,7 @@ Scripts/Sea/InlandPlants.cs      middle
 Scripts/Sea/IslandFar.cs         far
 Scripts/Sea/IslandPlan.cs        middle
 Scripts/Sea/IslandSource.cs      middle
+Scripts/Sea/HomeLane.cs          shared
 Scripts/Sea/IslandRocks.cs       middle
 Scripts/Sea/Islands.cs           middle
 Scripts/Sea/IWorldShape.cs       far

@@ -123,6 +123,7 @@ Scripts/Sea/IslandFar.cs           far
 Scripts/Sea/IslandPlan.cs          landplan
 Scripts/Sea/IslandRocks.cs         landplan
 Scripts/Sea/IslandSource.cs        landplan
+Scripts/Sea/HomeLane.cs            landplan
 Scripts/Sea/Islands.cs             land
 Scripts/Sea/LandAndSeaBreeze.cs    sky
 Scripts/Sea/Lightning.cs           sky
