@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The home island's plants as shapes (B212), from numbers, each a unit across and a unit high so a piece's size scales it: the beach's creeping vine (leaves along a runner reaching down the sand), a tuft of sea grass, bleached driftwood, a mat of weed and a scatter of shells (BeachPlants), a bush (and one flowering), a screwpine on many short arched stilt roots (L12: six long straight ones stood like a tripod) under three tufts of long drooping leaves on a forked trunk, a fern's arching fronds and a thicket (InlandPlants), and a fallen palm lying with its dry fronds (FallenPalms). Soft true colours in the vertices, the leaves' share of the wind in uv3 as the trees' (SwayPlan). Plain arithmetic for the core; PlantStand draws them many at a time.
+// The home island's plants as shapes (B212), from numbers, each a unit across and a unit high so a piece's size scales it: the beach's creeping vine (leaves along a runner reaching down the sand), a tuft of sea grass, bleached driftwood, a mat of weed and a scatter of shells (BeachPlants), a bush (and one flowering: L13, woody stems forking into twigs, each twig hung with small leaves round a dark core, where it was faceted heaps with spikes), a screwpine on many short arched stilt roots (L12: six long straight ones stood like a tripod) under three tufts of long drooping leaves on a forked trunk, a fern's arching fronds and a thicket (InlandPlants), and a fallen palm lying with its dry fronds (FallenPalms). Soft true colours in the vertices, the leaves' share of the wind in uv3 as the trees' (SwayPlan). Plain arithmetic for the core; PlantStand draws them many at a time.
 public static class PlantShapes
 {
     public static readonly Color Leaf = new(0.05f, 0.12f, 0.03f, 0f), LeafLit = new(0.12f, 0.24f, 0.05f, 0f), Grass = new(0.2f, 0.24f, 0.09f, 0f), GrassTip = new(0.38f, 0.36f, 0.16f, 0f);
@@ -71,10 +71,13 @@ public static class PlantShapes
         return s;
     }
 
+    public const int BushStems = 6, BushTwigs = 5, BushLeavesOnATwig = 8;
+    public const float BushLeafLong = 0.12f, BushLeafWide = 0.055f, BushCoreShare = 0.45f;
+    public static readonly Color BushStem = new(0.17f, 0.13f, 0.08f, 0f), BushLeafDark = new(0.035f, 0.085f, 0.02f, 0f);
+
     public static ForestShapes.Shape Bush(bool flowering)
     {
-        var s = ScaledToUnit(ForestShapes.Bush(true), 2.2f, ForestShapes.BushHeight);
-        Tint(s, new Color(1.4f, 1.6f, 1.3f, 1f));
+        var s = Shrub();
         if (flowering)
             for (int k = 0; k < 18; k++)
             {
@@ -84,6 +87,61 @@ public static class PlantShapes
                 s.Quad(at + new Vector3(-0.04f, 0f, 0f), at + new Vector3(0f, 0.04f, 0f), at + new Vector3(0.04f, 0f, 0f), at + new Vector3(0f, -0.04f, 0f), new Vector3(Mathf.Cos(a), 0.5f, Mathf.Sin(a)).normalized, col);
                 s.sway.Add(SwayPlan.Leaves(up, 1f, at)); s.sway.Add(SwayPlan.Leaves(up, 1f, at)); s.sway.Add(SwayPlan.Leaves(up, 1f, at)); s.sway.Add(SwayPlan.Leaves(up, 1f, at));
             }
+        return s;
+    }
+
+    static ForestShapes.Shape Shrub()
+    {
+        var core = ScaledToUnit(ForestShapes.Bush(false), 2.2f / BushCoreShare, ForestShapes.BushHeight / BushCoreShare);
+        var s = new ForestShapes.Shape();
+        for (int i = 0; i < core.verts.Count; i++)
+        {
+            s.verts.Add(core.verts[i]);
+            s.normals.Add(core.normals[i]);
+            s.colors.Add(BushLeafDark * 0.8f);
+        }
+        s.tris.AddRange(core.tris);
+        var centre = new Vector3(0f, 0.4f, 0f);
+        for (int e = 0; e < BushStems; e++)
+        {
+            float a = e * 2.39996f + 0.4f, reach = Mathf.Lerp(0.22f, 0.4f, Seeded.Short(271, e));
+            float high = Mathf.Lerp(0.95f, 0.55f, reach / 0.4f) * Mathf.Lerp(0.85f, 1.05f, Seeded.Short(272, e));
+            var way = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+            var foot = way * 0.03f;
+            var top = way * reach + Vector3.up * high;
+            var bend = Vector3.Lerp(foot, top, 0.5f) - way * 0.06f;
+            Stick(s, foot, bend, 0.016f, BushStem);
+            Stick(s, bend, top, 0.011f, BushStem);
+            for (int t = 0; t < BushTwigs; t++)
+            {
+                int k = e * BushTwigs + t;
+                float along = Mathf.Lerp(0.45f, 1f, (t + Seeded.Short(273, k)) / BushTwigs);
+                var from = along < 0.5f ? Vector3.Lerp(foot, bend, along * 2f) : Vector3.Lerp(bend, top, along * 2f - 1f);
+                float turn = a + Mathf.Lerp(-1.1f, 1.1f, Seeded.Short(274, k));
+                var twigWay = new Vector3(Mathf.Cos(turn), Mathf.Lerp(0.2f, 0.9f, Seeded.Short(275, k)), Mathf.Sin(turn)).normalized;
+                var to = from + twigWay * Mathf.Lerp(0.12f, 0.2f, Seeded.Short(276, k));
+                Stick(s, from, to, 0.005f, BushStem);
+                for (int l = 0; l < BushLeavesOnATwig; l++)
+                {
+                    int q = k * BushLeavesOnATwig + l;
+                    var at = Vector3.Lerp(from, to, (l + 0.5f) / BushLeavesOnATwig) + new Vector3(Seeded.Short(277, q) - 0.5f, Seeded.Short(278, q) - 0.5f, Seeded.Short(279, q) - 0.5f) * 0.05f;
+                    float spin = Seeded.Short(280, q) * Mathf.PI * 2f;
+                    var outward = (at - centre).normalized;
+                    var leafWay = (twigWay * 0.6f + new Vector3(Mathf.Cos(spin), 0.35f, Mathf.Sin(spin))).normalized;
+                    var side = Vector3.Cross(leafWay, outward + Vector3.up * 0.5f);
+                    side = side.sqrMagnitude > 1e-4f ? side.normalized : Vector3.right;
+                    float length = BushLeafLong * Mathf.Lerp(0.75f, 1.2f, Seeded.Short(281, q)), wide = BushLeafWide * Mathf.Lerp(0.8f, 1.15f, Seeded.Short(282, q));
+                    var tip = at + leafWay * length;
+                    var mid = at + leafWay * (length * 0.4f);
+                    var n = (outward + Vector3.up * 0.6f).normalized;
+                    float lit = Mathf.Clamp01(0.25f + 0.55f * (at - centre).magnitude / 0.5f + 0.3f * (Seeded.Short(283, q) - 0.5f));
+                    var col = Color.Lerp(BushLeafDark, LeafLit * 1.15f, lit);
+                    s.Quad(at, mid + side * wide, tip, mid - side * wide, n, col);
+                    s.Quad(at, mid - side * wide, tip, mid + side * wide, n, col * 0.8f);
+                }
+            }
+        }
+        Leaves(s, 1f);
         return s;
     }
 

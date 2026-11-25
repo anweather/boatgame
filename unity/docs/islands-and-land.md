@@ -145,8 +145,10 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   read as "a tripod" and the eight smooth heaps as "blobs"; the near crown's widest reach and mean held to the plain
   one's, 9.6 m, so the hand-over does not pop), a resin tree (18 m: a thick gnarled trunk with two bands of glossy amber
   resin weeping down its lower 8 m, a wide low crown of sixteen clumps; 802 and 150), an aspen (twelve small clumps; 536
-  and 98), the undergrowth's bush (six rough clumps and sixteen leaf sprays, 244 triangles, the home and wreck islands'
-  bushes too), a windfall (a trunk mossy on top with its root plate; 48 and 30); `ForestShapes.Stand` turns
+  and 98), the undergrowth's bush (six rough clumps and sixteen leaf sprays, 244 triangles; since L13 the home and
+  wreck islands' bushes are their own, `PlantShapes.Bush`: six woody stems bending out from the foot, five twigs on
+  each hung with eight small leaves turned every way, lighter at the outside, round a small dark core, about 1,350
+  triangles, so close up it reads as a leafy shrub and not a faceted lump with spikes), a windfall (a trunk mossy on top with its root plate; 48 and 30); `ForestShapes.Stand` turns
   each of `ForestTrees`' trees into a place, a turn (up its trunk, about it by its `turn`) and a size (its height over
   the reference; a log its length and girth). `ForestStand` (made by `Islands` with the forest island, its trees
   placed on the island's worker thread with its ground) keeps them in 64 m squares and each frame draws the squares in
@@ -155,7 +157,10 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   for them): whole within 240 m (casting the canopy's shadows, so it is dim under it with the sun's patches through
   the gaps), plain past it; drawn only while the island itself is shown (within 1.2 km, `Islands.TallShown`), past
   that `ForestBeacon's` far shape carries the canopy. The shader: lit by the sun through the shadows and the clouds'
-  shadows and by the sky (less low on the trunk), each tree a little lighter or darker from its place, the amber
+  shadows and by the sky (less low on the trunk: on the forest's own material, `Islands.forestTrunks`, 0.75 of it at the
+  foot since L13, `_FootLight`, where 0.35 made a trunk's foot as dark as the floor round it, so under the canopy at
+  noon the trees' feet could not be seen; the thatch and the home and wreck islands' plants, drawn with the same
+  shader on `Islands.forestTree`, keep 0.35), each tree a little lighter or darker from its place, the amber
   glinting, hazed by the far air. The material is made at run time from the shader by name (`Islands.ForestTreeShader`;
   `Land.shader`'s fallback chain carries it into a build). The ground under the forest is shaded by the trees
   (`ForestStand.Shade`: the palms' shade map, `PalmPlan.Map`, from each trunk's foot and crown). Trunks and logs

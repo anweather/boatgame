@@ -17,9 +17,16 @@ public sealed class ForestStep : RaisingStep
     public override int RaiseOrder => 50;
     public override int DrawRound => 1;
 
+    static readonly int FootLightId = Shader.PropertyToID("_FootLight");
+
     public override void Begin(Islands islands)
     {
         if (islands.forestTree == null && Shader.Find(Islands.ForestTreeShader) is { } trees) islands.forestTree = new Material(trees) { name = Islands.ForestTreeShader, hideFlags = HideFlags.DontSave };
+        if (islands.forestTrunks == null && islands.forestTree != null)
+        {
+            islands.forestTrunks = new Material(islands.forestTree) { name = Islands.ForestTreeShader + ", the forest's", hideFlags = HideFlags.DontSave };
+            islands.forestTrunks.SetFloat(FootLightId, Islands.ForestFootLight);
+        }
     }
 
     public override void Make(RaisedIsland island)
@@ -38,7 +45,7 @@ public sealed class ForestStep : RaisingStep
     {
         var g = island.Of<Made>();
         if (g.trees == null) return;
-        g.stand = new ForestStand(g.laid ?? ForestStand.Lay(island.plan, g.trees), island.owner.forestTree);
+        g.stand = new ForestStand(g.laid ?? ForestStand.Lay(island.plan, g.trees), island.owner.forestTrunks);
     }
 
     public override IEnumerable Later(RaisedIsland island)
@@ -64,6 +71,7 @@ public sealed class ForestStep : RaisingStep
 
 public partial class Islands
 {
-    [System.NonSerialized] internal Material forestTree;
+    [System.NonSerialized] internal Material forestTree, forestTrunks;
     public const string ForestTreeShader = "Boat/Forest Tree";
+    public const float ForestFootLight = 0.75f;
 }

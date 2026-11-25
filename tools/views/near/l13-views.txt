@@ -1,0 +1,12 @@
+# L13: a bush close up, and under the forest at noon (the curator on L12's after sheet: "a faceted green lump with
+# spikes", "too dark to see the trees' feet"): the wreck island's bush from 2 and 10 m and level beside it, and the
+# forest island's floor among the timber trees looking at a foot, level and down. Seed 1.
+# node tools/views/views.mjs tools/views/near/l13-views.txt <folder>
+# name  hour  place  yaw  pitch  fov  weather  with  near
+bush-2m                12    xyz:544.8,3.9,889.9    17   -33  70  -  -  -
+bush-1m-level          12    xyz:545.1,3.0,891.0    17   -14  70  -  -  -
+bush-10m               12    xyz:542.6,3.8,882.2    17   -6   70  -  -  -
+timber-2m-foot         12    xyz:2635.6,5.2,5941.5  156  -22  70  -  -  -
+timber-10m             12    xyz:2632.5,3.9,5948.3  156  17   70  -  -  -
+forest-floor-level     12    xyz:2632.5,3.9,5948.3  156  -5   70  -  -  -
+forest-floor-down      12    xyz:2632.5,3.9,5948.3  200  -35  70  -  -  -
