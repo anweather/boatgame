@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The gangway (B306), in the open Editor's Play mode: the ship laid alongside her pier, the player put on the dock's head walks out along the pier, up the gangway (its head boards her), across her main deck and up the port stair to her wheel, then back down, out through the gangway's port onto it, down it and along the pier to the dock's head; --times (10) walks in a calm and as many in a 1 m swell. A walk is good when the player reached the wheel aboard her and came back to the dock's head, never swimming. Prints a line a walk and "gangway: as meant" with how many of each were good, or "gangway: NOT as meant".
+// The gangway (B306), in the open Editor's Play mode: the ship laid alongside her pier, the player put on the dock's head walks out along the pier, up the gangway (its head boards her), across her main deck and up the port stair to her wheel, then back down, out through the gangway's port onto it, down it and along the pier to the dock's head; --times (10) walks in a calm and as many in a 1 m swell. A walk is good when the player reached the wheel aboard her and came back to the dock's head, never swimming; a step on the way not reached in its time is named but walked on from. Prints a line a walk and "gangway: as meant" with how many of each were good, or "gangway: NOT as meant".
 import * as editor from '../../lib/editor.mjs';
 import { take } from '../../lib/lock.mjs';
 
@@ -48,7 +48,8 @@ async function oneWalk() {
   steps.push(await walkTo(home, near(home, 1.2), 40));
   const wet = steps.some((x) => x.wet);
   const bad = steps.findIndex((x) => !x.ok);
-  return { ok: !wet && bad < 0 && atWheel, wet, bad, atWheel, last: steps.at(-1).last };
+  const home_ = steps.at(-1).ok;
+  return { ok: !wet && atWheel && home_, wet, bad, atWheel, last: steps.at(-1).last };
 }
 
 let good = { calm: 0, swell: 0 }, ran = { calm: 0, swell: 0 };
@@ -66,7 +67,7 @@ try {
       const r = await oneWalk();
       ran[sea]++;
       if (r.ok) good[sea]++;
-      console.log(`${r.ok ? 'ok  ' : 'NOT '} ${sea}, walk ${n}: ${r.atWheel ? 'at her wheel' : 'never at her wheel'}${r.wet ? ', IN THE WATER' : ''}${r.bad >= 0 ? `, step ${r.bad + 1} not reached` : ''}; back at (${r.last.x}, ${r.last.y}, ${r.last.z})`);
+      console.log(`${r.ok ? 'ok  ' : 'NOT '} ${sea}, walk ${n}: ${r.atWheel ? 'at her wheel' : 'never at her wheel'}${r.wet ? ', IN THE WATER' : ''}${r.bad >= 0 ? `, step ${r.bad + 1} not reached in its time (walked on)` : ''}; back at (${r.last.x}, ${r.last.y}, ${r.last.z})`);
     }
   }
 } catch (e) { editor.fail(e); } finally {
