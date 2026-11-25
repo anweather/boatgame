@@ -51,3 +51,11 @@
   tiller makes the stick steer; the triggers (the mouse buttons) close each hand on a handful and open it to
   pour. Standing up gives the sticks back. The actions stay move, look, jump, rest and two hands
   (`docs/design/GLOSSARY.md`, "Down at the sand").
+- **Amended (2026-11-25, L16, proposed; the core built, the Unity half not): resting places and passing time.**
+  Not a key: the user, after a playtest, "I wanna be able to interact with more stuff in the village, like I'll
+  be able to sit on little stones, maybe sleep on a bed in a hut and pass time". An empty hand that meets a
+  resting place (a log by the fire, the bench, a hut's bed, the dock's edge, a boat's thwart) settles you on it,
+  sitting or lying, facing its way; moving the feet stands you up as any rest does. The alternative, the rest
+  key sitting you on the place in front, keeps working beside it. While every player rests the world's time runs
+  faster (4 times sitting, up to 30 in bed), back at once when one gets up or something needs them (a storm's
+  signs, a hail, dawn or dusk, a boat adrift) (`docs/design/GLOSSARY.md`, "Resting place", "Passing time").

@@ -687,6 +687,17 @@ and the sailing word follows once in brackets.
   one in each hand, A/D turn). No new button (D7): the hand that holds it paddles. Paddled, the canoe makes the
   crossing to the forest island against the wind of the first hours, where the raft cannot.
 
+**Passing time** (while resting)
+: When every player in the game is resting (sitting or lying, ashore or aboard a boat made fast; L16,
+  `PassingTime`), the world's time (the day, the weather, the village's work, the living things) eases up over
+  3 s to 4 times as fast, or to the **fastest pace** (a setting, 30 times unless set, at most 60) when every
+  player lies on a bed; the boats and the waves keep the common pace. The moment one player is not resting it is
+  at the common pace again, and at once for a reason: a storm's first signs coming, a hail from another player,
+  dawn or dusk (it stops on the very moment), a boat coming adrift; a reason holds it until someone gets up and
+  everyone rests again. Nothing is skipped: the world is worked out from its time, so a night slept through ends
+  on the same dawn, with the same world, as a night watched. The host decides for everyone. Aboard a boat under
+  way, sitting is **hurrying** a passage instead.
+
 **Pace** (the world's)
 : The numbers that set how fast the world goes (B43, `Pace`): how long a day
   is (20 minutes unless set, B50), the hour the world begins at, how fast the
@@ -756,6 +767,14 @@ and the sailing word follows once in brackets.
 
 **Reef the sail**
 : Make the sail smaller in strong wind: slower, steadier.
+
+**Resting place**
+: A place the village lays that a player can sit or lie on (L16, `RestingPlaces`): the four logs round the
+  fire (two sitters on each), the bench by the shelter (three), the three sleeping mats in each hut (a bed: one
+  lying), the dock's edges and its head's end (one each, legs over the edge), and a boat's thwarts (one each).
+  Each says where it is, which way one faces on it, sitting or lying, and how many it takes; the same for the
+  same seed. An empty hand on one in reach settles you on its nearest free spot (no new button, D7); moving the
+  feet stands you up, as any **rest** does.
 
 **Resin tree**
 : On the forest island (B150, `ForestTrees`): fewer and thicker than the timber trees, gnarled, 14 to 22 m, their bark scored with amber resin; they stand by the stream and at the forest's edge. The resin seals the canoe (B152, B153).
