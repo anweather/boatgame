@@ -24,6 +24,8 @@ public class FrameMeter : MonoBehaviour
     public const float LongFrameMs = 1000f / 60f;
 
     readonly FrameTiming[] timing = new FrameTiming[1];
+    readonly FrameTiming[] recent = new FrameTiming[24];
+    readonly List<(double ms, string when, int age)> unmatched = new();
     float frameMs, mainMs, renderMs, gpuMs, worstMs, worstSoFar, worstSince;
     GUIStyle style;
     string benchFile;
@@ -68,11 +70,40 @@ public class FrameMeter : MonoBehaviour
             if (ms > LongFrameMs)
             {
                 overLong++;
-                hitches.Append($" {Time.realtimeSinceStartup - began:0.0}s:{ms:0.0}{(gcNow > lastGc ? "gc" : "")}{(IslandPlan.Making > 0 ? "w" : "")}{dearest}{FramePhases.Said}");
+                hitches.Append($" {Time.realtimeSinceStartup - began:0.0}s:{ms:0.0}{(gcNow > lastGc ? "gc" : "")}{(IslandPlan.Making > 0 ? "w" : "")}{dearest}{FramePhases.Said}{FramePhases.Marked}");
                 if (got) hitches.Append($"<main:{timing[0].cpuMainThreadFrameTime:0.0},render:{timing[0].cpuRenderThreadFrameTime:0.0},gpu:{timing[0].gpuFrameTime:0.0}>");
+                if (FramePhases.Began > 0) unmatched.Add((FramePhases.Ms, $"{Time.realtimeSinceStartup - began:0.0}s", 0));
             }
+            MatchTimings();
             lastGc = gcNow;
             if (got) { sumMain += timing[0].cpuMainThreadFrameTime; sumRender += timing[0].cpuRenderThreadFrameTime; sumGpu += timing[0].gpuFrameTime; timed++; }
+        }
+    }
+
+    void MatchTimings()
+    {
+        if (unmatched.Count == 0) return;
+        int n = (int)FrameTimingManager.GetLatestTimings((uint)recent.Length, recent);
+        for (int u = unmatched.Count - 1; u >= 0; u--)
+        {
+            var (ms, when, age) = unmatched[u];
+            if (age < 3) { unmatched[u] = (ms, when, age + 1); continue; }
+            int best = -1;
+            double nearest = 3.0;
+            for (int i = 0; i < n; i++)
+            {
+                double d = System.Math.Abs(recent[i].cpuFrameTime - ms);
+                if (d < nearest) { nearest = d; best = i; }
+            }
+            if (best >= 0)
+            {
+                var f = recent[best];
+                double ticks = 1000.0 / FrameTimingManager.GetCpuTimerFrequency();
+                hitches.Append($" @{when}<frame:{f.cpuFrameTime:0.0},main:{f.cpuMainThreadFrameTime:0.0},wait:{f.cpuMainThreadPresentWaitTime:0.0},render:{f.cpuRenderThreadFrameTime:0.0},gpu:{f.gpuFrameTime:0.0},submit:{(long)(f.firstSubmitTimestamp - f.frameStartTimestamp) * ticks:0.0},present:{(long)(f.cpuTimePresentCalled - f.frameStartTimestamp) * ticks:0.0},done:{(long)(f.cpuTimeFrameComplete - f.frameStartTimestamp) * ticks:0.0},back:{best}>");
+                unmatched.RemoveAt(u);
+            }
+            else if (age > 30) { hitches.Append($" @{when}<unmatched>"); unmatched.RemoveAt(u); }
+            else unmatched[u] = (ms, when, age + 1);
         }
     }
 
@@ -108,7 +139,7 @@ public class FrameMeter : MonoBehaviour
     {
         measuring = new List<float>(4096);
         sumMain = sumRender = sumGpu = 0.0; timed = 0;
-        FramePhases.Install(); began = Time.realtimeSinceStartup; hitches.Clear(); lastGc = System.GC.CollectionCount(0); overLong = 0; Cost.DearestSinceLastLook(0, double.MaxValue, false);
+        FramePhases.Install(); unmatched.Clear(); began = Time.realtimeSinceStartup; hitches.Clear(); lastGc = System.GC.CollectionCount(0); overLong = 0; Cost.DearestSinceLastLook(0, double.MaxValue, false);
     }
 
     public Times Stop()

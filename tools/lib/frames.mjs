@@ -2,7 +2,11 @@
 export function csvRows(text) {
   const [head, ...rest] = text.split(/\r?\n/).filter((l) => l.length > 0);
   const keys = head.split(',');
-  return rest.map((l) => Object.fromEntries(l.split(',').map((v, i) => [keys[i], v])));
+  return rest.map((l) => {
+    const v = l.split(',');
+    const cells = v.length > keys.length ? [...v.slice(0, keys.length - 1), v.slice(keys.length - 1).join(',')] : v;
+    return Object.fromEntries(cells.map((c, i) => [keys[i], c]));
+  });
 }
 
 export function median(values) {

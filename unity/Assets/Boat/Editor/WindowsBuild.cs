@@ -13,6 +13,8 @@ public static class WindowsBuild
     [MenuItem("Boat/Build Windows")]
     public static void Build() => Build("Windows", Exe, BuildTarget.StandaloneWindows64);
 
+    public static void BuildDevelopment() => Build("Windows", Exe, BuildTarget.StandaloneWindows64, BuildOptions.Development);
+
     [MenuItem("Boat/Build Mac")]
     public static void BuildMac() => Build("Mac", MacApp, BuildTarget.StandaloneOSX);
 
@@ -24,7 +26,7 @@ public static class WindowsBuild
         return scenes.ToArray();
     }
 
-    static void Build(string machine, string path, BuildTarget target)
+    static void Build(string machine, string path, BuildTarget target, BuildOptions extra = BuildOptions.None)
     {
         PlayerSettings.enableFrameTimingStats = true;
         PlayerSettings.productName = "Boat";
@@ -39,7 +41,7 @@ public static class WindowsBuild
             scenes = Scenes(),
             locationPathName = path,
             target = target,
-            options = BuildOptions.None,
+            options = extra,
         };
         var report = BuildPipeline.BuildPlayer(options);
         var s = report.summary;

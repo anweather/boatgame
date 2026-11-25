@@ -283,6 +283,17 @@ shows what changed.
   run; read the `worst_ms`, the `over_16.6_pct` (the share of frames over a sixtieth of a second, T75) and the hitches over 16.6 ms (each `when:ms`, then `[part:ms]`, the dearest `Cost` name in that frame when it took 1 ms or more, T75, marked `gc` when the collector ran in that frame and `w` when
   an island was being made or raised on a worker then, I13) (`../unity/docs/islands-and-land.md`). `-bench-arrive "<name>@<x>,<z>;..."` adds arrivals at any island by its centre, from 5.2 to 1.4 km off its
   reach (I07: the island maker's islands with `-made-islands`).
+- **A long frame's parts (T83, T81):** each hitch names the frame before it by the player loop's phases
+  (`Play/FramePhases.cs`, `{before:<ms>_steps:<n>_<phase>:<ms>...}`): `start`, `early`, `physics`, `pre`, `update`, `late`, then
+  the end of the frame split where the drawing is: `draw` (the engine's late work up to rendering), `render` (the rendering
+  on the main thread), `present` (handing the frame on), `after`, and `wait` (the next frame's start waiting for the last
+  frame's presentation, `TimeUpdate`). Some frames later the engine's own timing of that frame follows as
+  `@<when><frame:..,main:..,wait:..,render:..,gpu:..,submit:..,present:..,done:..>` (`FrameTiming`, matched by its length;
+  `submit`, `present` and `done` are ms from the frame's start to the render thread's first submit, its present and the
+  frame's end). A development build (`unity command eval "WindowsBuild.BuildDevelopment(); return 1;"`, into the same
+  folder: build again with `make/build.mjs` before any kept number) also adds `|<marker>:<ms>,...|`, every profiler marker
+  timed over 0.5 ms in the last eight frames whose name holds Present, WaitFor, Shader, PipelineState, Upload,
+  CreateGPUProgram, AwakeFromLoad, GC.Collect, Readback, Flush, Fence or Residen (`FRAME PHASES watching` in the log).
 - **Sailing toward a generated island (I15):** `-bench-sail "<name>@<x>,<z>;..."` flies the eye from 15 km to 0.5 km off
   its reach at 120 m/s (`-bench-sail-speed`), and each 250 m writes to `<out>.seen.txt` whether anything of it was drawn
   (its far shape or its raised ground) and how many pixels it stands over the horizon (`Reach.PixelsOver`), against
@@ -371,7 +382,7 @@ their tests. `FrameMeter.Record` turns its pictures the right way up itself wher
 | `dock` | B246, B255 | `make/net.mjs <folder> 75 local dock --three`: three copies of the build, the bell struck, a raft brought to the berth, taken, towed off, a second brought and taken; the half-seconds any raft flickered on any copy (none) |
 | `switches` | T49 | `make/net.mjs <folder> 60 local switches`: the joiner lashes the autopilot peg, strikes the gong, makes an offering at the storm shrine, touches the calm stone and lets the peg go; the host sees each and the joiner keeps the host's hour; its checks not met (none) |
 | `bell` | B255 | `measure/boats/bell.mjs`: the bell brings a raft to an empty berth and sounds flat while one lies there; its checks not met (none) |
-| `arrive` | T36 | `measure/bench.mjs`'s arrivals at the three islands at 1920x1080: the slowest frame (16.6 ms, a sixtieth of a second, T75; 50 ms before) and each view's share of frames over it, with the generated city and gorge island sailed in to (`-made-islands -bench-sail`, T75) |
+| `arrive` | T36 | `measure/bench.mjs`'s arrivals at the three islands at 1920x1080: the slowest frame (16.6 ms, a sixtieth of a second, T75; 50 ms before) and each view's share of frames over it, with the generated city and gorge island sailed in to (`-made-islands -bench-sail`, T75); each view's long frames counted as waiting on the last frame's presentation (its `wait` over half the frame: outside the game's code, T81) or the game's own (`arrive.mjs`'s `stalls`) |
 | `errors` | | exceptions of ours in the build's log, started as a player starts it and aboard, and in the Editor's console over the guards before it (none) |
 
 - **The rule (`docs/work/how-we-work.md`):** a playtest problem is done only with its guard in the set, failing

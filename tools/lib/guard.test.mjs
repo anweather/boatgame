@@ -5,7 +5,7 @@ import { flickered } from '../check/guards/dock.mjs';
 import { exceptions } from '../check/guards/errors.mjs';
 import { worstGap } from '../check/guards/hands.mjs';
 import { tiedAfter } from '../check/guards/tied.mjs';
-import { arrivals } from '../check/guards/arrive.mjs';
+import { arrivals, stalls } from '../check/guards/arrive.mjs';
 
 test('a guard passes within its limit and fails past it, or when it could not measure', () => {
   assert.equal(verdict({ value: 0.02, max: 0.03 }).pass, true);
@@ -65,4 +65,9 @@ test("the wrapped tools' numbers read from their lines", () => {
   assert.deepEqual(arrivals(csv).map((r) => r.worst), [31.5, 22]);
   const now = '# card\nview,fps,frame_ms,main_ms,render_ms,gpu_ms,p99_ms,worst_ms,frames,over_16.6_pct,hitches (when:ms over 16.6)\narrive-home,200,5,1,1,1,9,17.5,900,0.11, 3.2:17.5gcw[Islands.Update:9.1]';
   assert.deepEqual(arrivals(now).map((r) => [r.worst, r.over, r.hitches.trim()]), [[17.5, 0.11, '3.2:17.5gcw[Islands.Update:9.1]']]);
+  const t81 = ' 14.5s:29.2[Hull.FixedUpdate:3.9]{before:29.3_steps:0_update:1.5_wait:27.5[Birds.Update:0.6]}<main:2.5,render:0.3,gpu:1.9> @14.5s<frame:29.3,main:1.8,wait:27.5,render:0.4,gpu:2.0,submit:30.1,present:30.5,done:32.0,back:0> 17.2s:28.5w[FarShapes.Update:22.2]{before:28.5_steps:1_physics:3.4_update:24.3_draw:0.5}';
+  assert.deepEqual(stalls(t81), { waited: 1, ours: 1 });
+  assert.deepEqual(stalls(''), { waited: 0, ours: 0 });
+  const head = '# card\nview,fps,frame_ms,main_ms,render_ms,gpu_ms,p99_ms,worst_ms,frames,over_16.6_pct,hitches (when:ms over 16.6)\n';
+  assert.deepEqual(stalls(arrivals(`${head}arrive-home,200,5,1,1,1,9,29.2,900,0.11,${t81}`)[0].hitches), { waited: 1, ours: 1 });
 });
