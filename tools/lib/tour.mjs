@@ -38,7 +38,7 @@ export function changedSince(dir, since, kinds = ['.cs', '.shader', '.hlsl', '.c
   for (const e of entries) {
     const p = path.join(dir, e.name);
     if (e.isDirectory()) { if (changedSince(p, since, kinds)) return true; }
-    else if (kinds.some((k) => e.name.endsWith(k))) { try { if (statSync(p).mtimeMs > since) return true; } catch { } }
+    else if (kinds.some((k) => e.name.endsWith(k))) { try { if (statSync(p).mtimeMs >= since) return true; } catch { } }
   }
   return false;
 }

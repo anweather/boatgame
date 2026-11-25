@@ -41,21 +41,39 @@ export function stale(h, { now = Date.now(), isAlive = alive, staleAfter = stale
   return false;
 }
 
-function tryCreate(file, mine) {
+export const refusalPatienceMs = 5000;
+export const refusedForNow = (e, platform = process.platform) => platform === 'win32' && ['EPERM', 'EACCES', 'EBUSY'].includes(e?.code);
+
+export function tryCreate(file, mine, { open = openSync, platform = process.platform } = {}) {
+  let fd;
   try {
-    const fd = openSync(file, 'wx');
-    writeSync(fd, JSON.stringify(mine));
-    closeSync(fd);
-    return true;
+    fd = open(file, 'wx');
   } catch (e) {
-    if (e.code === 'EEXIST') return false;
+    if (e.code === 'EEXIST') return 'held';
+    if (refusedForNow(e, platform)) return e;
     throw e;
+  }
+  writeSync(fd, JSON.stringify(mine));
+  closeSync(fd);
+  return 'taken';
+}
+
+const pause = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+
+export function unlinkPatiently(file, { unlink = unlinkSync, platform = process.platform, patience = refusalPatienceMs } = {}) {
+  const giveUp = Date.now() + patience;
+  for (;;) {
+    try { unlink(file); return true; } catch (e) {
+      if (e.code === 'ENOENT') return true;
+      if (!refusedForNow(e, platform) || Date.now() > giveUp) return false;
+      pause(10);
+    }
   }
 }
 
 function removeIf(file, token) {
   const h = holder(file);
-  if (h && h.token === token) { try { unlinkSync(file); } catch { } }
+  if (h && h.token === token) unlinkPatiently(file);
 }
 
 function entryOf(dir, name) {
@@ -99,6 +117,7 @@ export async function take(tool, { file = lockFile(), every = 2000, say = consol
   const mine = { folder: root, tool, pid: process.pid, host: hostname(), started: new Date().toISOString(), token: randomUUID() };
   const asked = Date.now();
   let told = null;
+  let refusedSince = null;
   const place = join(file, mine, asked);
   waiting = place;
   watchExit();
@@ -106,7 +125,17 @@ export async function take(tool, { file = lockFile(), every = 2000, say = consol
     for (;;) {
       place.beat();
       const ahead = queue(file).filter((e) => e.name < place.name);
-      if (!ahead.length && tryCreate(file, mine)) break;
+      if (!ahead.length) {
+        const made = tryCreate(file, mine);
+        if (made === 'taken') break;
+        if (made instanceof Error) {
+          refusedSince ??= Date.now();
+          if (Date.now() - refusedSince > refusalPatienceMs) throw made;
+          await sleep(Math.min(every, 25));
+          continue;
+        }
+      }
+      refusedSince = null;
       const h = holder(file);
       if (!h && ahead.length) {
         const first = ahead[0];
@@ -118,7 +147,7 @@ export async function take(tool, { file = lockFile(), every = 2000, say = consol
       if (!h) continue;
       if (stale(h, { staleAfter })) {
         if (h && !h.broken) say(`graphics lock: ${h.folder} (${h.tool}, pid ${h.pid}) left it at ${clock(Date.parse(h.started))} and has gone; taking it`);
-        try { unlinkSync(file); } catch { }
+        unlinkPatiently(file);
         continue;
       }
       const who = h.broken ? 'a holder being written' : `${h.folder} (${h.tool}, pid ${h.pid}) since ${clock(Date.parse(h.started))}`;
