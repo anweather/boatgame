@@ -27,6 +27,7 @@ public class OwnRafts : MonoBehaviour
     void Update()
     {
         using var cost = Cost.Of("OwnRafts.Update");
+        if (ship != null && ship.remote && !ship.Stowed && mooring == null) ShipPost();
         for (int i = 0; i < rafts.Length; i++)
         {
             var r = rafts[i];
@@ -63,6 +64,20 @@ public class OwnRafts : MonoBehaviour
     }
 
     public OwnRaftPlan.Pier Pier { get; private set; }
+
+    public Bollard ShipPost()
+    {
+        if (mooring == null && ship != null && Village.Instance != null)
+        {
+            ShipBerth(Sea.Instance != null ? Sea.Instance.level : 0f);
+            ship.HeldBy = mooring;
+        }
+        return mooring;
+    }
+
+    public static int PostNumber(Bollard post) => post == null ? -1 : Instance != null && post == Instance.mooring ? TiedToHerMooring : post.Index;
+
+    public static Bollard PostNumbered(int number) => number == TiedToHerMooring ? (Instance != null ? Instance.ShipPost() : null) : Bollard.At(number);
 
     OwnRaftPlan.Mooring ShipBerth(float level)
     {

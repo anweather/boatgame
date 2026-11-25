@@ -137,9 +137,14 @@ stops only this clone's build, by its path, never another clone's.
   cm), how often it heard the bell rung and flat, and films the dock (40 pictures 0.1 s apart from 26 s). A raft of
   one's own asked for is laid clear of the dock and of every other boat (`OwnRaftPlan.ClearOfDock`,
   `ClearOfBoats`): before B246 one asked for on the dock was laid on a moored raft.
-- `ship` (120, B247): the host lays the ship off the dock's head and boards it, the joiner boards it when it sees it
-  laid, the host sets its sails and holds it 100 degrees off the wind (`Net/NetShipTest`). Prints at how many moments
-  of the shared clock both had it laid, how far apart, both players aboard it on both machines, and its speed under sail.
+- `ship` (400, B247, B329): the host lays the ship alongside her pier and boards her; each machine logs its posts (how
+  many, the ship's post's number and place, the sum of their places); the joiner takes a picture of her from the dock's
+  head (`clientfilm/joiner-sees-the-pier.png`) and walks from there along the pier, up the gangway and up the stair to
+  her wheel five times (`NetShipTest.Walks`); once the host has seen it aboard for 15 s (or after 420 s) the host casts
+  her off, sets its sails and holds it 100 degrees off the wind, the joiner its own mast's (`Net/NetShipTest`). Prints
+  whether the two machines' posts are the same, what the joiner saw alongside, its walks to the wheel dry, at how many
+  moments of the shared clock both had it laid, how far apart, both players aboard it on both machines, and its speed
+  under sail.
 - `switches` (60, T49; the `switches` guard): the host lays the raft 600 m off the village's dock and both board it; the
   joiner lashes the autopilot peg, strikes the gong, makes an offering at the storm shrine, touches the calm stone and
   lets the peg go, six seconds apart (`Net/NetSwitchesTest`, by `WorldSwitch.Work` and `Boat.AskPeg`, as a hand does).

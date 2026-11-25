@@ -301,7 +301,7 @@ public class Boat : MonoBehaviour
     {
         if (remote)
         {
-            Shared?.AskMoor(post != null ? post.Index : -1, length);
+            Shared?.AskMoor(OwnRafts.PostNumber(post), length);
             return;
         }
         ShowTie(post, length);
