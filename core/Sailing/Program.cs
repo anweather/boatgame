@@ -99,7 +99,7 @@ foreach (var a in asked)
                     jobs.Add(() =>
                     {
                         var feels = QuickRun.Feels(40f, true, w, out var weather, o);
-                        return $"B202 the village canoe in the core{(o ? "" : " without its outrigger")}, seated, held at each heading, {(w > 0f ? "the wind's waves at level " + w.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) : "the wind's waves stilled")}: {QuickRun.WeatherSaid(weather)}\n" + string.Join("\n", feels.Select(QuickRun.Said));
+                        return $"B202 the village canoe in the core{(o ? "" : " without its outrigger")}, seated, held at each heading (emptied at each), {(w > 0f ? "the wind's waves at level " + w.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) : "the wind's waves stilled")}: {QuickRun.WeatherSaid(weather)}\n" + string.Join("\n", feels.Select(QuickRun.SaidWet));
                     });
                 }
             break;
