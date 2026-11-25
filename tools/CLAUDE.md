@@ -408,7 +408,10 @@ the others and exits 1.
   drawing; a new game's when not given), `detail=0|1|2` (the menu's detail), `as=swimmer` (the player swimming at the place, held that far under the surface over it, so the underwater look comes on as in play: T60), `as=flown` (the player flown there, the
   view its own eyes, so all that follows the player follows; else the camera is set there with the player left
   aboard), `rock=<m>` (the camera rocks as on a raft in a swell that high: three pictures `<view>-1` to `-3`, 2 s of the
-  clock apart; on `deck` the raft itself rides a swell that high and the view takes 0.6 of its tilt), `apart=1` (also
+  clock apart; on `deck` the raft itself rides a swell that high and the view takes 0.6 of its tilt), `film=<s>` (F32: after
+  its picture the view is filmed for that many seconds at 60 frames a second of the game's own time, each frame a 1280x720
+  JPEG in `<view>-film/`, the clock and the sea moving a sixtieth of a second a frame however long each takes to draw,
+  the camera following a rocking deck; `views.mjs` makes `<view>-film.mp4` of it with ffmpeg; `tools/views/far/f32-film-views.txt`), `apart=1` (also
   `<view>-without.png`, the near thing hidden, and `<view>-outline.png`, the near thing alone on magenta),
   `layer=far` (only the sea and the sky: no boats, players, islands or near things), `layer=near` (only the boats
   within 40 m and one's own body, on flat grey), `layer=sea` (the sea alone on magenta, F05: `tools/views/far/sea-edge-views.txt`

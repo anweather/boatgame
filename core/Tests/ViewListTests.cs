@@ -16,7 +16,7 @@ public class ViewListTests
     [Test]
     public void EveryViewsFileReads()
     {
-        foreach (var name in new[] { "check/golden-views.txt", "views/far/horizon-views.txt", "views/near/near-views.txt" })
+        foreach (var name in new[] { "check/golden-views.txt", "views/far/horizon-views.txt", "views/near/near-views.txt", "views/far/f32-film-views.txt", "views/far/f33-height-views.txt", "views/near/l13-views.txt" })
         {
             var file = Path.Combine(Repo(), "tools", name);
             if (!File.Exists(file)) continue;
@@ -70,6 +70,17 @@ public class ViewListTests
         Assert.That(v.flown, Is.False);
         Assert.That(ViewList.Parse("a 12 sea:300,2 out 0 60 as=flown - -").Single().swimmer, Is.False);
         Assert.Throws<System.FormatException>(() => ViewList.Parse("a 12 sea:300,2 out 0 60 as=diver - -"));
+    }
+
+    [Test]
+    public void AFilmedViewHasSixtyFramesASecondInItsOwnFolder()
+    {
+        var v = ViewList.Parse("f32-dock-noon 12 dock:-30,1.7 out 0 60 wind=1,film=20 - -").Single();
+        Assert.That(v.Films, Is.True);
+        Assert.That(v.FilmFrames, Is.EqualTo(1200));
+        Assert.That(v.FilmFolder, Is.EqualTo("f32-dock-noon-film"));
+        Assert.That(v.Pictures().ToArray(), Is.EqualTo(new[] { "f32-dock-noon" }));
+        Assert.That(ViewList.Parse("one 12 sea:300,2 out 0 60 - - -").Single().FilmFrames, Is.EqualTo(0));
     }
 
     [Test]

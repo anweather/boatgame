@@ -318,6 +318,14 @@ not a bright band (`SkyCommon.hlsl`, `DeckAlong`, `DeckGrey`, `HazeUnderDeck`; `
   (the sky behind the clouds goes to the grey by it), the deck over the air under the base alone (the haze
   the far clouds melt into, in the cloud pass and the skybox's own march), and the deck over the first
   6 km (`near`).
+- **The far deck greys the horizon only under a deck (F32, the user: "a grayish blur that's moving a little bit").** The
+  samples past the first three (12, 24 and 48 km) count toward the deck over the view only as much as the eye is under
+  the deck itself (`near` before its fade): `shaded` loses their share times `1 - near`. Before, from fair air a patch
+  of grey sheet or stratus 24 to 48 km off, which a ray reaches still under the cloud base only within about a degree
+  of the line, drew a grey band about 8 pixels high over the horizon (at 720 rows and 60 degrees: 214 of 255 against
+  233 over it), mottled along it by the weather map's coarse far texels and shifting as each bake blended in. `beyond`
+  (the far deck alone, for the low sun's break) is as it was; under a deck nothing changes. Films and the strips:
+  `tools/views/far/f32-film-views.txt` (`film=20`).
 - **No sectors along the horizon** (B146): the samples are read from the weather map's mipmaps, coarser the
   farther out (`DeckAcross`: mip 1 out to 12 km, then 2 at 24 km and 3 at 48 km, so a texel is about a sixth
   of the distance, about 9 degrees of bearing), plainly bilinear. Before, every sample read mip 1 through

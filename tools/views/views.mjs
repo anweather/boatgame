@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The game takes its own pictures of a list of views (T52): node tools/views/views.mjs <views file> <folder> runs the build with -views (ViewTaker, ViewList; the golden views' syntax), which goes to each view, holds its clock and weather, waits for the islands and far shapes, saves its own frame as a PNG and quits; --editor runs the same code in the open Editor's Play mode, so the two can be set side by side.
+// The game takes its own pictures of a list of views (T52): node tools/views/views.mjs <views file> <folder> runs the build with -views (ViewTaker, ViewList; the golden views' syntax), which goes to each view, holds its clock and weather, waits for the islands and far shapes, saves its own frame as a PNG (and films a view given film=<seconds>, made into an MP4 with ffmpeg) and quits; --editor runs the same code in the open Editor's Play mode, so the two can be set side by side.
 import { spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -123,6 +123,16 @@ export async function comparePictures(a, b, out) {
   return results;
 }
 
+export function filmsOf(folder) {
+  const made = [];
+  for (const dir of readdirSync(folder).filter((f) => f.endsWith('-film'))) {
+    const mp4 = path.join(folder, `${dir}.mp4`);
+    const f = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', '60', '-i', path.join(folder, dir, 'f%04d.jpg'), '-c:v', 'libx264', '-crf', '20', '-pix_fmt', 'yuv420p', mp4], { encoding: 'utf8' });
+    made.push(f.status === 0 ? `${mp4}: the film at 60 frames a second` : `${dir}: no film made (${(f.stderr || f.error?.message || '').trim()})`);
+  }
+  return made;
+}
+
 async function main() {
   const args = process.argv.slice(2);
   if (args[0] === 'compare') {
@@ -150,6 +160,7 @@ async function main() {
   const game = args.flatMap((a, i) => (args[i - 1] === '--game' ? [a] : []));
   const r = await takeViews(path.resolve(plain[0]), plain[1], { editor: args.includes('--editor'), only: flag('--only')?.split(','), keep: args.includes('--keep'), game });
   process.stdout.write(r.said);
+  for (const film of filmsOf(r.folder)) console.log(film);
   const missing = notTaken(r.folder, r.asked);
   console.log(`${r.pictures.length} pictures in ${r.folder}, ${r.seconds.toFixed(0)} s from start to end${missing.length ? `; NOT taken: ${missing.map((m) => `${m.view} (${m.why})`).join(', ')}` : ''}`);
   process.exit(missing.length ? 1 : 0);

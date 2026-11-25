@@ -442,9 +442,10 @@ float DeckAlong(float3 d, out float under, out float near, out float beyond)
         }
     }
     float fade = 1.0 - smoothstep(DeckAlongFadeFrom, DeckAlongTop, d.y);
+    beyond = farShaded / max(farBelow, 1e-4);
+    shaded -= farShaded * (1.0 - saturate(near));
     under = shaded / max(below, DeckBelowLeast * all) * fade;
     near *= fade;
-    beyond = farShaded / max(farBelow, 1e-4);
     return shaded / all * fade;
 }
 

@@ -157,10 +157,18 @@ public static class GameClock
         Apply();
     }
 
+    static float frameStep;
+
+    public static void StepEachFrame(float seconds)
+    {
+        frameStep = seconds;
+        Apply();
+    }
+
     static void Apply()
     {
         UnityEngine.Time.timeScale = Held ? 0f : Scripted ? 1f : Multiplier;
-        UnityEngine.Time.captureDeltaTime = Scripted ? UnityEngine.Time.fixedDeltaTime * Multiplier : 0f;
+        UnityEngine.Time.captureDeltaTime = frameStep > 0f ? frameStep : Scripted ? UnityEngine.Time.fixedDeltaTime * Multiplier : 0f;
     }
 
     public const string TheMenu = "the menu";

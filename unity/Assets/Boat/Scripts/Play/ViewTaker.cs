@@ -5,7 +5,7 @@ using System.IO;
 using System.Text;
 using UnityEngine;
 
-// The game takes its own pictures of a list of views (T52; ViewList, tools/views/views.mjs): started by "-views <file> <folder>" in a build, or by ViewTaker.Run in the Editor's Play mode, the same code either way. For each view it holds the clock and the weather, puts the camera (or the player, flown) at the place, waits for the islands and far shapes to be made, and saves the game's own frame as a PNG; a near thing can be taken away for a second picture and drawn alone for its outline, the camera can rock as on a raft, and a layer (far or near) can be drawn alone.
+// The game takes its own pictures of a list of views (T52; ViewList, tools/views/views.mjs): started by "-views <file> <folder>" in a build, or by ViewTaker.Run in the Editor's Play mode, the same code either way. For each view it holds the clock and the weather, puts the camera (or the player, flown) at the place, waits for the islands and far shapes to be made, and saves the game's own frame as a PNG; a near thing can be taken away for a second picture and drawn alone for its outline, the camera can rock as on a raft, a layer (far or near) can be drawn alone, and a view can be filmed at 60 frames a second of the game's time.
 public class ViewTaker : MonoBehaviour
 {
     const string TheViews = "the views";
@@ -205,6 +205,7 @@ public class ViewTaker : MonoBehaviour
                 GameClock.Hold(false);
             }
         }
+        if (v.Films) yield return Film(v, w, yaw);
         var c = cam.transform.position;
         float up = Mathf.Asin(Mathf.Clamp(cam.transform.forward.y, -1f, 1f)) * Mathf.Rad2Deg;
         Say(string.Format(Inv, "{0}: eye {1:0.0},{2:0.0},{3:0.0} looking {4:0} degrees, {5:0} up; {6}{7}{8}", v.name, c.x, c.y, c.z, yaw, up,
@@ -213,6 +214,26 @@ public class ViewTaker : MonoBehaviour
         if (w.raft != null && w.raft.Sail != null) w.raft.Sail.set = 1f;
         if (v.flown && Sailor.Mine != null) { Sailor.Mine.TestLook(() => null); Sailor.Mine.Fly(false); }
         if (v.swimmer && Sailor.Mine != null) { Sailor.Mine.TestLook(() => null); Sailor.Mine.TestDepth(null); }
+    }
+
+    IEnumerator Film(ViewSpec v, Where w, float yaw)
+    {
+        string dir = Path.Combine(folder, v.FilmFolder);
+        Directory.CreateDirectory(dir);
+        double from = GameClock.Now;
+        int frame = 0;
+        GameClock.AskSource(TheViews, GameClock.Rank.Measurer, () => from + frame / ViewSpec.FilmRate);
+        GameClock.StepEachFrame(1f / ViewSpec.FilmRate);
+        for (; frame < v.FilmFrames; frame++)
+        {
+            yield return null;
+            if (!v.swimmer && !v.flown) Put(v, w, yaw, 0);
+            yield return new WaitForEndOfFrame();
+            Save(Path.Combine(dir, $"f{frame:0000}.jpg"), true);
+        }
+        GameClock.StepEachFrame(0f);
+        GameClock.AskSource(TheViews, GameClock.Rank.Measurer, () => Clock);
+        Say(string.Format(Inv, "{0}: a film of {1} frames at {2:0} a second of the game's time in {3}", v.name, v.FilmFrames, ViewSpec.FilmRate, v.FilmFolder));
     }
 
     void Record(ViewSpec v, string name, bool apart)
@@ -637,7 +658,7 @@ public class ViewTaker : MonoBehaviour
         }
     }
 
-    public static void Save(string path)
+    public static void Save(string path, bool jpg = false)
     {
         int sw = Screen.width, sh = Screen.height;
         var full = new RenderTexture(sw, sh, 0, RenderTextureFormat.ARGB32);
@@ -656,7 +677,7 @@ public class ViewTaker : MonoBehaviour
         RenderTexture.active = was;
         var px = read.GetPixelData<byte>(0);
         if (SystemInfo.graphicsUVStartsAtTop) FrameMeter.Upright(px, Width, Height);
-        File.WriteAllBytes(path, read.EncodeToPNG());
+        File.WriteAllBytes(path, jpg ? read.EncodeToJPG(92) : read.EncodeToPNG());
         full.Release();
         small.Release();
         Destroy(full);
