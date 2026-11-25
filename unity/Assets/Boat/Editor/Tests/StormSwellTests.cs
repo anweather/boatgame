@@ -4,13 +4,26 @@ using UnityEngine;
 
 // A storm's swell comes before it (B115): at the village, on the first crossing and out at sea, three storms each,
 // when their swell arrives against when their clouds come in sight and when they come nearest, from which way, at
-// what period and height; less from one that passes far off; none with the swell dial at nought.
+// what period and height; less from one that passes far off; none with the swell dial at nought. All at the storms' pace
+// they were measured at, before K17 (a storm every 1.5 days, 6 minutes of signs, no home lane), so the storms are the same ones.
 public class StormSwellTests
 {
     const int Seed = 1;
+
+    static PaceSettings MeasuredAt
+    {
+        get
+        {
+            var p = PaceSettings.Default;
+            p[Storms.StormDays] = 1.5f;
+            p[Storms.SignMinutes] = 6f;
+            p[Storms.LaneShare] = 1f;
+            return p;
+        }
+    }
     static readonly string[] Places = { "village", "crossing", "across20" };
 
-    static Vector2 At(string name) => WeatherTables.Place(Seed, PaceSettings.Default, name);
+    static Vector2 At(string name) => WeatherTables.Place(Seed, MeasuredAt, name);
 
     struct Seen
     {
@@ -106,7 +119,7 @@ public class StormSwellTests
     [Test]
     public void AStormsSwellArrivesBeforeItsClouds()
     {
-        var pace = PaceSettings.Default;
+        var pace = MeasuredAt;
         float gameHour = (float)pace.DaySeconds / 24f;
         TestContext.Out?.WriteLine($"seed {Seed}; times in minutes of the game clock from when the storm, its clouds up, is nearest (an hour of the game's day is {gameHour:0} s); the swell felt from {StormSwell.Felt:0.00} m crest to trough");
         TestContext.Out?.WriteLine("place | storm (kind, size) | nearest km | first long waves | swell felt (game hours) | clouds in sight | felt: from (deg off the storm), period s, height m | in sight: off, m | nearest: period s, m | most m");
@@ -139,7 +152,7 @@ public class StormSwellTests
     [Test]
     public void TheSeaHoldsAFewStormSwellsAtOnce()
     {
-        var pace = PaceSettings.Default;
+        var pace = MeasuredAt;
         var ss = new StormSwell();
         TestContext.Out?.WriteLine("place | swells kept (mean, most) | storms raising within reach (mean) | height of the kept storm swells together m (mean, most) | the far swell m");
         foreach (var name in Places)
@@ -168,7 +181,7 @@ public class StormSwellTests
     [Test]
     public void OneThatPassesFarOffSendsLess()
     {
-        var pace = PaceSettings.Default;
+        var pace = MeasuredAt;
         var place = At("across20");
         var s = FirstInSight(place, 1, pace)[0];
         var r = s.raised;
@@ -200,7 +213,7 @@ public class StormSwellTests
     [Test]
     public void TheSwellDialAtNoughtGivesNone()
     {
-        var pace = PaceSettings.Default;
+        var pace = MeasuredAt;
         var ss = new StormSwell();
         double t = Storms.QuietSeconds(pace) + 3 * 3600.0;
         foreach (var name in Places)
@@ -226,7 +239,7 @@ public class StormSwellTests
     [Test]
     public void TheWavesArePackedForTheSea()
     {
-        var pace = PaceSettings.Default;
+        var pace = MeasuredAt;
         var ss = new StormSwell();
         var place = At("across20");
         double t = Storms.QuietSeconds(pace) + 3 * 3600.0;
@@ -280,7 +293,7 @@ public class StormSwellTests
     [Test]
     public void NoSwellComesOrGoesAtAStep()
     {
-        var pace = PaceSettings.Default;
+        var pace = MeasuredAt;
         var ss = new StormSwell();
         var place = At("across20");
         var last = new Dictionary<int, float>();
@@ -314,7 +327,7 @@ public class StormSwellTests
     [Test]
     public void TheCrestsNeverJump()
     {
-        var pace = PaceSettings.Default;
+        var pace = MeasuredAt;
         var ss = new StormSwell();
         var place = At("across20");
         double from = Storms.QuietSeconds(pace) + StormSwell.RaisedBefore, frame = 0.1, pick = 2.0;
@@ -365,7 +378,7 @@ public class StormSwellTests
     [Test]
     public void ItCostsLittle()
     {
-        var pace = PaceSettings.Default;
+        var pace = MeasuredAt;
         var ss = new StormSwell();
         var place = At("across20");
         double t = Storms.QuietSeconds(pace) + 3 * 3600.0;

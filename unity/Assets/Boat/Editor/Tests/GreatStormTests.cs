@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;
 
-// A great storm's heart has both the wind and the seas (B107), and the biggest raise 10 m seas, in the open too (B141): wind level 5.5 and up, the sea's wind rising with the storm's size to 5.83, the grown sea held at SeaWaves.MostGrown; light and middling storms blow and raise their seas as before, and a 10 m sea's crests sharpen but seldom loop over (the raft riding it: StormSeaRaftTests, in the core). All at the storms' pace they were measured at, before K17 (a storm every 1.5 days, 6 minutes of signs), so the storms are the same ones.
+// A great storm's heart has both the wind and the seas (B107), and the biggest raise 10 m seas, in the open too (B141): wind level 5.5 and up, the sea's wind rising with the storm's size to 5.83, the grown sea held at SeaWaves.MostGrown; light and middling storms blow and raise their seas as before, and a 10 m sea's crests sharpen but seldom loop over (the raft riding it: StormSeaRaftTests, in the core). All at the storms' pace they were measured at, before K17 (a storm every 1.5 days, 6 minutes of signs, no home lane), so the storms are the same ones.
 public class GreatStormTests
 {
     const int Seed = 1;
@@ -15,6 +15,7 @@ public class GreatStormTests
             var p = PaceSettings.Default;
             p[Storms.StormDays] = 1.5f;
             p[Storms.SignMinutes] = 6f;
+            p[Storms.LaneShare] = 1f;
             return p;
         }
     }

@@ -1,4 +1,4 @@
-// Storm towers in sight from home (B132, B211): over three game days from the village and the hilltop, how many towers (middling and great storms' clouds built over 0.3, not the light ones' showers) stand within 40 km, with and without the stormy seas' own, and the share of the time with none, one, two or more.
+// Storm towers in sight from home (B132, B211): over two of the storms' periods (three game days before K17, 90 minutes of play since) from the village and the hilltop, how many towers (middling and great storms' clouds built over 0.3, not the light ones' showers) stand within 40 km, with and without the stormy seas' own, and the share of the time with none, one, two or more.
 using System.Globalization;
 using NUnit.Framework;
 using UnityEngine;
@@ -6,7 +6,7 @@ using UnityEngine;
 public class StormSightTests
 {
     const float SightKm = 40f;
-    const double Days = 3.0, Step = 10.0;
+    const double Periods = 2.0, Step = 10.0;
 
     public struct Seen
     {
@@ -19,7 +19,7 @@ public class StormSightTests
         var seasAt = Storms.SeasMiddle(seed, pace);
         var all = new WeatherCells.Systems();
         var seen = new Seen();
-        double from = Storms.QuietSeconds(pace), span = Days * pace.DaySeconds;
+        double from = Storms.QuietSeconds(pace), span = Periods * Storms.Period(pace);
         for (double t = from; t < from + span; t += Step)
         {
             Storms.Gather(seed, pace.Weather(t), pace, place, SightKm * 1000f, all);
