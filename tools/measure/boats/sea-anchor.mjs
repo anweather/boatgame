@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-// The sea anchor streamed by a hand while the ship lies beam-on in a great storm (B314, as B309's capsize take): Play mode in the open Editor, the storm skip point's sea, the ship laid beam-on, a hand on the anchor's line paying the cone out to its 36 m and the player then at the peg; every quarter second for the first 10 s the line out, the cone over or under the sea, how wet it is, its pull and whether the hand holds, then every 10 s her head off the sea, her deck's tilt, the pull and the water in her; at the end the largest pull and tilt, when, and her head off the sea on average over the last 4 minutes. --minutes n (10), --off d lays her d degrees off head to sea (90, beam-on), --floating lays her afloat on the sea there and level with it (else at the sea's level, as B309 laid her), --no-cone leaves the cone stowed (she lies beam-on as laid, the same lines), --look-open looks at the cone with the hands open as B309's take did (the hand lets go), --wind w, --gusts g (the storm's own: 1), --swell h,length (the storm's own: 6,260), --core-sea the core's great storm's sea (wind 5.5, no gusts, a 1.29 m swell 101 m long along the wind: QuickRun.Seas), --closely s the quarter-second lines for that many seconds (10), --film <folder> films it (from off her bow for the first 20 s, then from astern).
+// The sea anchor streamed by a hand while the ship lies beam-on in a great storm (B314, as B309's capsize take): Play mode in the open Editor, the storm skip point's sea, the ship laid beam-on, a hand on the anchor's line paying the cone out to its 36 m and the player then at the peg; every quarter second for the first 10 s the line out, the cone over or under the sea, how wet it is, its pull and whether the hand holds, then every 10 s her head off the sea, her deck's tilt, the pull and the water in her; at the end the largest pull and tilt, when, and her head off the sea on average over the last 4 minutes. --minutes n (10), --off d lays her d degrees off head to sea (90, beam-on), --floating lays her afloat on the sea there and level with it (else at the sea's level, as B309 laid her), --upright afloat there but upright, as the core lays her (CoreBoat.LayOnSea), --hold-heading her heading held as the core's table holds it (her body's turn about the vertical frozen), --no-cone leaves the cone stowed (she lies beam-on as laid, the same lines), --look-open looks at the cone with the hands open as B309's take did (the hand lets go), --wind w, --gusts g (the storm's own: 1), --swell h,length (the storm's own: 6,260), --core-sea the core's great storm's sea (wind 5.5, no gusts, a 1.29 m swell 101 m long along the wind: QuickRun.Seas), --closely s the quarter-second lines for that many seconds (10), --film <folder> films it (from off her bow for the first 20 s, then from astern).
 import { mkdirSync, rmSync, readdirSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import * as editor from '../../lib/editor.mjs';
 import { take } from '../../lib/lock.mjs';
 
-const usage = `node tools/measure/boats/sea-anchor.mjs [--minutes 10] [--no-cone] [--floating] [--off 90] [--look-open] [--wind w] [--gusts g] [--swell h,length] [--core-sea] [--film <folder>] [--log <file>]
+const usage = `node tools/measure/boats/sea-anchor.mjs [--minutes 10] [--no-cone] [--floating | --upright] [--hold-heading] [--off 90] [--look-open] [--wind w] [--gusts g] [--swell h,length] [--core-sea] [--film <folder>] [--log <file>]
     the first 10 s a line each quarter second, then a line each 10 s, then
     "largest pull ... rolled at most ... off the sea over the last 4 minutes ... lived|OVER" (exit 1 if over)`;
 const args = process.argv.slice(2);
@@ -16,6 +16,8 @@ const minutes = Number(option('--minutes', 10));
 const lookOpen = args.includes('--look-open');
 const noCone = args.includes('--no-cone');
 const floating = args.includes('--floating');
+const upright = args.includes('--upright');
+const holdHeading = args.includes('--hold-heading');
 const offSea = Number(option('--off', 90));
 const coreSea = args.includes('--core-sea');
 const wind = option('--wind', coreSea ? '5.5' : null);
@@ -73,7 +75,7 @@ try {
   await editor.seconds(2);
   await r(`${ship} ship.HeldBy = null; ship.ShowTie(null, 0f); Boat theRaft = null; foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) if (b.IsTheRaft && !b.Stowed) theRaft = b;
 var wt = sea.weather.windToward; var from0 = -new UnityEngine.Vector3(wt.x, 0f, wt.y).normalized; var across = (UnityEngine.Quaternion.Euler(0f, ${offSea}f, 0f) * from0).normalized; var at = theRaft.transform.position + across * 120f; at.y = sea.level;
-var turned = UnityEngine.Quaternion.LookRotation(across, up); ${floating ? 'at = ship.Floating(sea, at); turned = ship.Level(sea, at, turned);' : ''} Castaway.Instance.Place(ship, at, turned); ship.Stir(); return 1;`);
+var turned = UnityEngine.Quaternion.LookRotation(across, up); ${floating ? 'at = ship.Floating(sea, at); turned = ship.Level(sea, at, turned);' : upright ? 'at = ship.Floating(sea, at);' : ''} Castaway.Instance.Place(ship, at, turned); ship.Stir(); ${holdHeading ? 'ship.Body.constraints = UnityEngine.RigidbodyConstraints.FreezeRotationY;' : ''} return 1;`);
   await editor.seconds(2);
   await r(`${ship} s.Board(ship, ship.transform.TransformPoint(ship.Anchor.cleat + new UnityEngine.Vector3(0f, 0f, -1.2f))); return 1;`);
   await editor.seconds(1.5);

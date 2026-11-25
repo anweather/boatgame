@@ -13,12 +13,22 @@ export function arrivals(text) {
   return rows.map((r) => ({ view: r.view, worst: Number(r.worst_ms), fps: Number(r.fps), over: r['over_16.6_pct'] === undefined ? NaN : Number(r['over_16.6_pct']), hitches: hitchesOf(r) }));
 }
 
+export function stalls(hitches) {
+  const frames = String(hitches ?? '').trim().split(/\s+/).filter((t) => /^\d+(\.\d+)?s:/.test(t));
+  let waited = 0;
+  for (const f of frames) {
+    const before = Number(/\{before:([\d.]+)/.exec(f)?.[1] ?? NaN), wait = Number(/_wait:([\d.]+)/.exec(f)?.[1] ?? 0);
+    if (before > 0 && wait > before * 0.5) waited++;
+  }
+  return { waited, ours: frames.length - waited };
+}
+
 export default wrapped({
   name: 'arrive', task: 'T36', what: 'no long frame arriving at each island', unit: 'ms', order: 80, editorTool: false, build: true,
   tool: 'measure/bench.mjs', args: (ctx) => ['1920', '1080', path.join(ctx.folder, 'arrive.csv'), '-bench-views', 'arrive-home,arrive-wreck,arrive-forest', '-made-islands', '-bench-sail', MadeSails],
   measure: (out, code, ctx) => {
     const file = path.join(ctx.folder, 'arrive.csv');
     const rows = existsSync(file) ? arrivals(readFileSync(file, 'utf8')) : [];
-    return { value: rows.length ? Math.max(...rows.map((r) => r.worst)) : NaN, max: SLOWEST_FRAME_MS, pass: rows.length === 3 + MadeSails.split(';').length, lines: rows.map((r) => `${r.view}: ${r.fps.toFixed(0)} fps, worst frame ${r.worst.toFixed(1)} ms${Number.isNaN(r.over) ? '' : `, ${r.over.toFixed(2)}% of frames over ${SLOWEST_FRAME_MS} ms`}${r.hitches.trim() ? `: ${r.hitches.trim()}` : ''}`) };
+    return { value: rows.length ? Math.max(...rows.map((r) => r.worst)) : NaN, max: SLOWEST_FRAME_MS, pass: rows.length === 3 + MadeSails.split(';').length, lines: rows.map((r) => `${r.view}: ${r.fps.toFixed(0)} fps, worst frame ${r.worst.toFixed(1)} ms${Number.isNaN(r.over) ? '' : `, ${r.over.toFixed(2)}% of frames over ${SLOWEST_FRAME_MS} ms`}${r.hitches.trim() ? `; ${((s) => `${s.waited} waiting on the last frame's presentation (outside the game's code), ${s.ours} of the game's own`)(stalls(r.hitches))}: ${r.hitches.trim()}` : ''}`) };
   },
 });

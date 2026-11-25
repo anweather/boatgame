@@ -490,7 +490,7 @@ public class Castaway : MonoBehaviour
         if (raft == null) return;
         if (s != null && s.Deck == raft) s.Strand(Camp, s.Yaw);
         if (raft.remote) return;
-        raft.Anchor.Stow();
+        raft.TakeInAnchors();
         raft.Stow(true);
         raft.transform.SetPositionAndRotation(Site + Vector3.up * 0.15f, siteTurn);
     }
@@ -824,7 +824,7 @@ public class Castaway : MonoBehaviour
 
     void Put(Boat b, Vector3 at, Quaternion turned)
     {
-        b.Anchor.Stow();
+        b.TakeInAnchors();
         b.ShowTie(null, 0f);
         b.Body.position = at;
         b.Body.rotation = turned;

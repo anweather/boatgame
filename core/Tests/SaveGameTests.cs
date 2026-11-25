@@ -5,7 +5,7 @@ using System.Text;
 using NUnit.Framework;
 using UnityEngine;
 
-// The save as a plain snapshot (B173): a save of each version from 1 to 19 (the chance moment from 18, B289; the patches from 19, X17), written as the code of its day wrote it (the old format, kept here as the fields each version had), loads to the same snapshot through SaveGame as through the old PauseMenu.Parse (kept here too), and to the game it held; and a save goes through the stores whole, its backup kept, written byte for byte as the old PauseMenu.Write wrote it.
+// The save as a plain snapshot (B173): a save of each version from 1 to 20 (the water aboard and the sea anchor from 18, B331; the chance moment from 19, B289; the patches from 20, X17), written as the code of its day wrote it (the old format, kept here as the fields each version had), loads to the same snapshot through SaveGame as through the old PauseMenu.Parse (kept here too), and to the game it held; and a save goes through the stores whole, its backup kept, written byte for byte as the old PauseMenu.Write wrote it.
 public class SaveGameTests
 {
     static readonly ISaveFormat Json = new SaveJson();
@@ -84,6 +84,7 @@ public class SaveGameTests
     static readonly Vector2 GustPlace = new(12.5f, -7f);
     static readonly Vector3 OwnRaftAt = new(310.5f, 0.25f, -42f);
     static readonly Vector3 ShipAt = new(120.25f, 0.5f, 380.75f);
+    static readonly Vector3 ShipCone = new(150.5f, -2f, 410.25f);
     static readonly int[] LooseKinds = { 2, 3, 5 };
 
     static PaceSettings Pace()
@@ -155,6 +156,7 @@ public class SaveGameTests
         {
             var own = new Node().Add("owner", "client 1").Add("raft", 1).Add("at", V3(OwnRaftAt)).Add("turn", Q(PartTurn[0]));
             if (version >= 16) own.Add("tiedTo", 3).Add("tieLength", 4.5f);
+            if (version >= 18) own.Add("water", 0.25f);
             n.Add("ownRafts", new object[] { own });
         }
         if (version >= 14) n.Add("rudder", 12.5f);
@@ -162,9 +164,10 @@ public class SaveGameTests
         if (version >= 17)
             n.Add("shipLaid", true).Add("shipAt", V3(ShipAt)).Add("shipTurn", Q(PartTurn[1])).Add("shipSets", new object[] { 1f, 0.5f, 0f })
                 .Add("shipSheets", new object[] { 45f, 60f, 38f }).Add("shipTiedTo", 4).Add("shipTieLength", 6.5f).Add("aboardShip", true);
-        if (version >= 18)
-            n.Add("chance", new Node().Add("waiting", new Node().Add("kind", (int)ChanceKind.ChafedLine).Add("place", ChancePlace).Add("began", ChanceBegan)).Add("quietUntil", ChanceBegan + ChanceBook.Gap));
+        if (version >= 18) n.Add("raftWater", 0.5f).Add("shipWater", 20f).Add("shipConeOut", 36f).Add("shipCone", V3(ShipCone));
         if (version >= 19)
+            n.Add("chance", new Node().Add("waiting", new Node().Add("kind", (int)ChanceKind.ChafedLine).Add("place", ChancePlace).Add("began", ChanceBegan)).Add("quietUntil", ChanceBegan + ChanceBook.Gap));
+        if (version >= 20)
             n.Add("patches", new object[] { new Node().Add("thing", "the ship").Add("state", ShipPatches).Add("dials", new object[] { new Node().Add("name", "catches").Add("value", 2f) }) });
         return Text(n);
     }
@@ -231,7 +234,7 @@ public class SaveGameTests
             e.canoeLumps = 3;
             e.canoeLogsAt = CanoeLogsAt;
         }
-        if (version >= 13) e.ownRafts.Add(new SaveGame.OwnRaft { owner = "client 1", raft = 1, at = OwnRaftAt, turn = PartTurn[0], tiedTo = version >= 16 ? 3 : -1, tieLength = version >= 16 ? 4.5f : 0f });
+        if (version >= 13) e.ownRafts.Add(new SaveGame.OwnRaft { owner = "client 1", raft = 1, at = OwnRaftAt, turn = PartTurn[0], tiedTo = version >= 16 ? 3 : -1, tieLength = version >= 16 ? 4.5f : 0f, water = version >= 18 ? 0.25f : 0f });
         if (version >= 14) e.rudder = 12.5f;
         if (version >= 15) e.aboardOwn = 1;
         if (version >= 17)
@@ -244,8 +247,15 @@ public class SaveGameTests
             e.shipTiedTo = 4;
             e.shipTieLength = 6.5f;
         }
-        if (version >= 18) e.chance = new ChanceShared { waiting = new ChanceMoment { kind = (int)ChanceKind.ChafedLine, place = ChancePlace, began = ChanceBegan }, quietUntil = ChanceBegan + ChanceBook.Gap };
-        if (version >= 19) e.patches.Add(new SaveGame.PatchesSaved { thing = "the ship", state = ShipPatches, dials = { new PaceRecord.Named { name = "catches", value = 2f } } });
+        if (version >= 18)
+        {
+            e.raftWater = 0.5f;
+            e.shipWater = 20f;
+            e.shipConeOut = 36f;
+            e.shipCone = ShipCone;
+        }
+        if (version >= 19) e.chance = new ChanceShared { waiting = new ChanceMoment { kind = (int)ChanceKind.ChafedLine, place = ChancePlace, began = ChanceBegan }, quietUntil = ChanceBegan + ChanceBook.Gap };
+        if (version >= 20) e.patches.Add(new SaveGame.PatchesSaved { thing = "the ship", state = ShipPatches, dials = { new PaceRecord.Named { name = "catches", value = 2f } } });
         e.loomSince = version >= 7 ? LoomSince : World;
         return Loaded(e);
     }
@@ -479,5 +489,33 @@ public class SaveGameTests
         made.weather = p.Kept();
         SaveGame.Write(store, "save.json", made, Json);
         Assert.AreEqual(2000f, PaceOf(SaveGame.Read(store, "save.json", Json, out said))[WorldShapes.RadiusKm]);
+    }
+    static float GroundAt(Vector2 at)
+    {
+        var near = new List<IslandPlan>();
+        IslandPlan.Near(1, at, 50f, near);
+        float ground = -100f;
+        foreach (var p in near) ground = Mathf.Max(ground, p.Height(at));
+        return ground;
+    }
+
+    [Test]
+    public void ASaveFrom0011WithTheShipAtHerOldPileReadsAsNoWaterNoConeAndIsLaidAgainAtHerBerth()
+    {
+        var text = File.ReadAllText(Path.Combine(TestContext.CurrentContext.TestDirectory, "save-0.0.11-ship-at-pile.json"));
+        var save = SaveGame.Parse(text, Json, out string problem);
+        Assert.IsNull(problem);
+        Assert.AreEqual(17, save.version);
+        Assert.AreEqual(-2, save.shipTiedTo, "tied to her mooring");
+        Assert.AreEqual(0f, save.shipWater);
+        Assert.AreEqual(0f, save.shipConeOut);
+        Assert.AreEqual(0f, save.raftWater);
+        var d = BoatDesign.Ship;
+        var home = IslandPlan.Home(1);
+        var pier = OwnRaftPlan.ShipPier(home.dockFrom, home.villageWay, home.dockLength, 2.6f, d.length, d.beam, ShipPlan.Draft, GroundAt, 0f);
+        var at = new Vector2(save.shipAt.x, save.shipAt.z);
+        TestContext.Out?.WriteLine($"0.0.11's ship {(at - pier.berth.at).magnitude:0.0} m from her berth");
+        Assert.IsTrue(OwnRaftPlan.LaidAgainAtBerth(at, pier.berth.at), "at the old pile she is laid again at her berth");
+        Assert.IsFalse(OwnRaftPlan.LaidAgainAtBerth(pier.berth.at + new Vector2(1f, 1f), pier.berth.at), "swung a metre or two at her berth she stays where she was saved");
     }
 }

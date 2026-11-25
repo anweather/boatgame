@@ -610,6 +610,7 @@ public class PauseMenu : MonoBehaviour
                 save.tiedTo = raft.TiedTo != null ? raft.TiedTo.Index : -1;
                 save.tieLength = raft.TieLength;
             }
+            if (raft != null && raft.Bilge != null) save.raftWater = raft.Bilge.Water;
             if (raft != null && raft.Anchor != null)
             {
                 save.anchorOut = raft.Anchor.Out;
@@ -724,6 +725,7 @@ public class PauseMenu : MonoBehaviour
                 if (raft.TryGetComponent(out NetBoat shared)) shared.Jump(raftAt, raftTurn);
                 raft.Body.linearVelocity = Vector3.zero;
                 raft.Body.angularVelocity = Vector3.zero;
+                raft.TakeInAnchors();
                 raft.Jumped();
             }
             raft.ShowMast(save.mastBroken);
@@ -732,6 +734,7 @@ public class PauseMenu : MonoBehaviour
             if (raft.Sail != null) { raft.Sail.set = save.sailSet; raft.Sail.sheet = save.sheet; }
             if (raft.Rudder != null) raft.Rudder.set = raft.Rudder.angle = save.rudder;
             if (raft.Anchor != null && save.anchorOut > 0f) raft.Anchor.Restore(save.anchorStone, save.anchorOut, save.anchorOnBed);
+            raft.Flood(save.raftWater);
             raft.ShowTie(Bollard.At(save.tiedTo), save.tieLength);
         }
         if (VillageMast.Instance != null) VillageMast.Instance.Load(save.newMastUsed, save.newMastMoved, save.newMastAt, save.newMastTurn);

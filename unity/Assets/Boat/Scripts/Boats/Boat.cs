@@ -301,7 +301,7 @@ public class Boat : MonoBehaviour
     {
         if (remote)
         {
-            Shared?.AskMoor(post != null ? post.Index : -1, length);
+            Shared?.AskMoor(OwnRafts.PostNumber(post), length);
             return;
         }
         ShowTie(post, length);
@@ -343,6 +343,25 @@ public class Boat : MonoBehaviour
     Vector3 anchorRest, coneRest;
     public SeaAnchor SeaAnchor => Step?.SeaAnchor;
     public bool ConeOnLine => Step != null && Step.ConeOnLine;
+
+    public void TakeInAnchors()
+    {
+        if (Step != null) Step.TakeInAnchors();
+    }
+
+    public void StreamCone(Vector3 cone, float lineOut)
+    {
+        if (Step == null || lineOut <= 0f || design.seaAnchorArea <= 0f) return;
+        Step.ConeOnLine = true;
+        Step.SeaAnchor.Restore(cone, lineOut);
+    }
+
+    public void Flood(float water)
+    {
+        if (Bilge == null) return;
+        Bilge.Empty();
+        if (water > 0f) Bilge.Pour(water);
+    }
     Handle sheetHandle;
 
     void SeaHeights(Vector3[] at, int n, float[] into)
@@ -964,6 +983,7 @@ public class Boat : MonoBehaviour
         if (!show) return;
         if (Bilge.Floored)
         {
+            if (remote) Bilge.Still(transform.InverseTransformDirection(Vector3.down));
             ShowWaterOnTheFloor();
             return;
         }
@@ -975,6 +995,8 @@ public class Boat : MonoBehaviour
         float level = Mathf.Abs(Vector3.Dot(transform.up, Vector3.up)); // a level sheet in a heeled hull spans less of it
         bilgeVisual.localScale = new Vector3(width * level * 0.9f, length * 0.9f, 1f);
     }
+
+    public float WaterSheet => bilgeVisual != null && bilgeVisual.gameObject.activeSelf ? transform.InverseTransformPoint(bilgeVisual.position).y : float.NaN;
 
     void ShowWaterOnTheFloor()
     {

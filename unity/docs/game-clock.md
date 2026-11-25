@@ -71,5 +71,5 @@ kind, the place and the tick (`Seeded.Chance`) against its kind's odds for its s
 1 in 6 a minute of glow at the tallest mast, more the stronger; a frayed line 1 in 4 a minute at three quarters
 of its strength, none under half; a big sea 1 in 15 a minute in a great storm; a bite 1 in 3 a twitch, one draw
 after 6 s). The sign gone, it passes. Every machine settles it the same at the same tick from the moment's start
-alone (`Took`); the save keeps it (`SaveGame.chance`, version 18) and a load draws none of its ticks again
+alone (`Took`); the save keeps it (`SaveGame.chance`, version 19) and a load draws none of its ticks again
 (`Load`). `ChanceTests` in the core. Nothing in play begins one yet: the four kinds are B290 to B293.

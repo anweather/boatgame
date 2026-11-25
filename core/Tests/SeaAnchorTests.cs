@@ -144,4 +144,33 @@ public class SeaAnchorTests
         Assert.Less(r.offAtTheEnd, 30f, "her bow has come to the sea");
         Assert.Less(r.snatch, 100000f, "no snatch the size of her righting moment");
     }
+    [Test]
+    public void ABoatMovedTakesHerConeInFirstAndHerLinePullsNothing()
+    {
+        var ship = new CoreBoat(BoatDesign.Ship, new OpenSea(new SeaWaves()), Vector3.zero);
+        ship.LayOnSea();
+        var step = ship.step;
+        var stem = ship.body.TransformPoint(step.SeaAnchor.stem);
+        step.ConeOnLine = true;
+        step.SeaAnchor.Restore(new Vector3(stem.x, -SeaAnchor.Hang, stem.z + step.SeaAnchor.line), step.SeaAnchor.line);
+        ship.body.position += new Vector3(100f, 0f, 0f);
+        step.SeaAnchor.Step(ship.body, 0f, Still, 0.0125f);
+        float leftBehind = step.SeaAnchor.Pull;
+        TestContext.Out?.WriteLine($"the ship moved 100 m with her cone left behind: {leftBehind / 1000f:0} kN on her line");
+        Assert.Greater(leftBehind, 3e5f, "a cone left behind yanks her by hundreds of kilonewtons");
+
+        step.SeaAnchor.Restore(new Vector3(stem.x, -SeaAnchor.Hang, stem.z + step.SeaAnchor.line), step.SeaAnchor.line);
+        step.TakeInAnchors();
+        Assert.IsFalse(step.ConeOnLine);
+        Assert.IsFalse(step.SeaAnchor.Streamed);
+        Assert.IsFalse(step.Anchor.Out > 0f);
+        ship.body.position += new Vector3(100f, 0f, 0f);
+        float most = 0f;
+        for (int i = 0; i < 800; i++)
+        {
+            ship.Tick();
+            most = Mathf.Max(most, Mathf.Max(step.SeaAnchor.Pull, step.Anchor.Pull));
+        }
+        Assert.AreEqual(0f, most, "taken in, nothing pulls in the next 10 s");
+    }
 }

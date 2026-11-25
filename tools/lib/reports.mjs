@@ -987,6 +987,38 @@ export function canoe(logs) {
   ];
 }
 
+export function shipWater(logs) {
+  const re = /NET SHIP clock=([\d.]+) \w+ .* water=([\d.]+) sheet=([-\d.]+|NaN) heel=([\d.]+)/;
+  const rows = (text) => new Map(linesOf(text).map((l) => re.exec(l)).filter(Boolean).map((m) => [m[1], { water: +m[2], sheet: Number(m[3]), heel: +m[4] }]));
+  const h = rows(logs.host), j = rows(logs.client);
+  const apart = { upright: [], heeled: [] };
+  for (const [clock, a] of h) {
+    const b = j.get(clock);
+    if (!b || a.water < 10 || b.water < 10) continue;
+    const kind = a.heel < 4 && b.heel < 4 ? 'upright' : a.heel > 12 && b.heel > 12 ? 'heeled' : null;
+    if (kind) apart[kind].push(Number.isFinite(a.sheet) && Number.isFinite(b.sheet) ? Math.abs(a.sheet - b.sheet) : Infinity);
+  }
+  const most = (l) => (l.length ? f(Math.max(...l), 3) : '?');
+  const said = [...linesOf(logs.host), ...linesOf(logs.client)].map((l) => /NET SHIP WATER (.*)$/.exec(l)?.[1]).filter(Boolean);
+  return [
+    `ship: 20 m3 in her, the host's and the joiner's sheet of water at most ${most(apart.upright)} m apart upright (${apart.upright.length} moments) and ${most(apart.heeled)} m heeled 15 degrees (${apart.heeled.length} moments)`,
+    ...said.map((l) => `ship: ${l}`),
+  ];
+}
+
+export function shipAlongside(logs) {
+  const posts = (text) => linesOf(text).map((l) => /NET SHIP POSTS \w+ (.*)$/.exec(l)?.[1]).find(Boolean);
+  const h = posts(logs.host), j = posts(logs.client);
+  const walks = linesOf(logs.client).map((l) => /NET SHIP WALK (\d+): (.*)$/.exec(l)).filter(Boolean);
+  const good = walks.filter((m) => /^at her wheel, dry/.test(m[2])).length;
+  const seen = linesOf(logs.client).map((l) => /NET SHIP joiner sees her alongside: (.*)$/.exec(l)?.[1]).find(Boolean);
+  return [
+    `ship: the posts on the host ${h ?? 'not said'}; on the joiner ${j ?? 'not said'}${h && j ? (h === j ? ' (the same)' : ' (NOT the same)') : ''}`,
+    `ship: the joiner ${seen ? `saw her alongside: ${seen}` : 'never saw her alongside'}`,
+    `ship: the joiner walked from the dock's head to her wheel, dry, ${good} of ${walks.length}${walks.length ? '' : ' (no walks)'}${walks.filter((m) => !/^at her wheel, dry/.test(m[2])).map((m) => `; walk ${m[1]}: ${m[2]}`).join('')}`,
+  ];
+}
+
 export function ship(logs) {
   const re = /NET SHIP clock=([\d.]+) \w+ ship=(\w+) mine=(\w+) crew=(\d+) at=\(([-\d.]+),([-\d.]+)\) speed=([\d.]+) set=([\d.]+) heading=(\d+)/;
   const rowsOf = (text) => new Map(linesOf(text).map((l) => re.exec(l)).filter(Boolean).map((m) => [m[1], { ship: m[2], mine: m[3], crew: +m[4], at: [parseFloat(m[5]), parseFloat(m[6])], speed: parseFloat(m[7]), set: parseFloat(m[8]) }]));
@@ -1011,6 +1043,8 @@ export function ship(logs) {
     `ship: at ${both} moments of the shared clock on both machines; the ship laid on both at ${laid}, at most ${f(apart, 2)} m apart; both players aboard it, as each machine saw it, at ${aboard}`,
     `ship: under sail at ${sailing} moments; its speed over the second half ${f(mean, 2)} m/s (${f(mean * 1.944, 1)} kn)`,
     ...(() => { const end = (text) => linesOf(text).map((l) => / sets=([\d./]+)/.exec(l)?.[1]).filter(Boolean).at(-1); const h = end(logs.host), j = end(logs.client); return h || j ? [`ship: each mast's sail set at the end (middle/fore/aft): ${h ?? '?'} on the host, ${j ?? '?'} on the joiner`] : []; })(),
+    ...shipWater(logs),
+    ...shipAlongside(logs),
     ...(() => { const gaps = linesOf(logs.host).map((l) => /NET SHIP LADDER host sees the joiner on a ladder: wrists ([\d.]+) ([\d.]+)/.exec(l)).filter(Boolean).map((m) => Math.max(+m[1], +m[2])); return gaps.length ? [`ship: the host saw the joiner on a ladder at ${gaps.length} moments, its wrists at most ${f(Math.max(...gaps), 3)} m from their rungs (the hands guard's 0.08)`] : ['ship: the host never saw the joiner on a ladder']; })(),
   ];
 }

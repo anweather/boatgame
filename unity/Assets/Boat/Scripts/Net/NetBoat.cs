@@ -74,7 +74,7 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
             if ((a - anchor.Value).sqrMagnitude > 1e-4f) anchor.Value = a;
             var c = b.ConeOnLine && b.SeaAnchor.Out > 0f ? new Vector4(b.SeaAnchor.Cone.x, b.SeaAnchor.Cone.y, b.SeaAnchor.Cone.z, b.SeaAnchor.Taut ? b.SeaAnchor.Out : -b.SeaAnchor.Out) : Vector4.zero;
             if ((c - cone.Value).sqrMagnitude > 1e-4f) cone.Value = c;
-            var m = new Vector2(b.TiedTo != null ? b.TiedTo.Index : -1, b.TieLength);
+            var m = new Vector2(OwnRafts.PostNumber(b.TiedTo), b.TieLength);
             if ((m - moor.Value).sqrMagnitude > 1e-4f) moor.Value = m;
             return;
         }
@@ -118,7 +118,7 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
         b.ShowCone(cone.Value, Mathf.Abs(cone.Value.w), cone.Value.w > 0f);
         if (mastBroken.Value != b.MastBroken) b.ShowMast(mastBroken.Value);
         if (cloth.Value != (int)b.Cloth) b.Fit((SailCloth)cloth.Value);
-        b.ShowTie(Bollard.At(Mathf.RoundToInt(moor.Value.x)), moor.Value.y);
+        b.ShowTie(OwnRafts.PostNumbered(Mathf.RoundToInt(moor.Value.x)), moor.Value.y);
     }
 
     /// <summary>A crew member makes the boat fast to a post (its number), or casts it off (-1).</summary>
@@ -127,7 +127,7 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
     [Rpc(SendTo.Server)]
     void MoorRpc(int post, float length)
     {
-        Boat.ShowTie(Bollard.At(post), length);
+        Boat.ShowTie(OwnRafts.PostNumbered(post), length);
         Debug.Log(post >= 0 ? $"NET MOOR made fast to post {post} on {length:0.0} m" : "NET MOOR cast off");
     }
 
