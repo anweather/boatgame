@@ -1219,6 +1219,27 @@ public static class QuickRun
             d.name, from, period, each, halfAfter, gm);
     }
 
+    public struct Flooded { public float water, lower, trim, roll, overFloor, deepestOverFloor, freeboard; }
+
+    public static Flooded ShipWithWater(BoatDesign d, float m3)
+    {
+        var ship = ShipAfloat(d, new OpenSea(new SeaWaves()), 0f);
+        ship.crew.Clear();
+        Run(ship, 30f);
+        float dry = ship.body.position.y;
+        ship.step.Bilge.Pour(m3);
+        Run(ship, 60f);
+        double y = 0, trim = 0, roll = 0, deep = 0;
+        int n = 0;
+        Run(ship, 10f, () => { y += ship.body.position.y; trim += Pitch(ship.body); roll += Roll(ship.body); n++; });
+        var b = ship.step.Bilge;
+        float surface = b.Floored ? b.Depth : Mathf.Max(0f, b.Surface.height - ShipPlan.LowerDeck);
+        float deepest = b.Floored ? b.DeepestOverFloor(ship.body.InverseTransformDirection(Vector3.down)) : surface;
+        float at = (float)(y / n);
+        var edge = ship.body.position + ship.body.rotation * new Vector3(HullPlan.HalfWidthAt(d, 0f, ShipPlan.MainDeck), ShipPlan.MainDeck, 0f);
+        return new Flooded { water = b.Water, lower = dry - at, trim = (float)(trim / n), roll = (float)(roll / n), overFloor = surface, deepestOverFloor = deepest, freeboard = edge.y };
+    }
+
     static float ShipRightingArm(BoatDesign d, float heel)
     {
         var ship = ShipAfloat(d, new OpenSea(new SeaWaves()), 0f);

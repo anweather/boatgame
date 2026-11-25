@@ -368,9 +368,10 @@ public class ViewTaker : MonoBehaviour
                     var berth = OwnRafts.Instance;
                     var ship = berth == null ? null : berth.ship != null && !berth.ship.Stowed ? berth.ship : berth.LayShip();
                     if (ship == null) { why = "no ship"; return false; }
-                    if (n.Length > 3)
+                    if (v.aboard.HasValue && ship.Bilge != null) ship.Bilge.Show(v.aboard.Value);
+                    if (n.Length > 3 || v.aboard.HasValue)
                     {
-                        ship.RestHeel = N(n, 3);
+                        if (n.Length > 3) ship.RestHeel = N(n, 3);
                         ship.Settle();
                     }
                     w.ship = ship;

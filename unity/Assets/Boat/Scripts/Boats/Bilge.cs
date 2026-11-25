@@ -41,7 +41,36 @@ public class Bilge
     public Vector3 Centre { get; private set; }
 
     /// <summary>How deep the water is in the bottom of the hull, about (m).</summary>
-    public float Depth => Water / tankArea;
+    public float Depth => floored ? Water / (floorWidth * floorLength) : Water / tankArea;
+
+    public bool Floored => floored;
+
+    public float sloshes = Sloshes;
+    public const float Sloshes = 0.3f;
+    public float FloorY => floorY;
+    public float FloorWidth => floorWidth;
+    public float FloorLength => floorLength;
+    public float FloorMiddleZ => floorMiddle;
+    public Vector3 FloorWetAt { get; private set; }
+    public Vector3 SurfacePoint { get; private set; }
+
+    public float DeepestOverFloor(Vector3 down)
+    {
+        if (!floored || Water <= 1e-5f) return 0f;
+        float level = Mathf.Max(-down.y, 0.1f);
+        float tx = Mathf.Abs(down.x) / level, tz = Mathf.Abs(down.z) / level, h = Depth;
+        float across = Rise(Water, floorWidth, floorLength, tx), along = Rise(Water, floorLength, floorWidth, tz);
+        return Mathf.Max(h, Mathf.Max(across, along));
+    }
+
+    static float Rise(float water, float width, float length, float slope)
+    {
+        float h = water / (width * length);
+        if (slope < 1e-4f) return h;
+        float full = width * slope * 0.5f;
+        if (h >= full) return h + full;
+        return Mathf.Sqrt(2f * water * slope / length);
+    }
 
     /// <summary>The water's surface (local height), and how wide and long it is there, about (m): for drawing it.</summary>
     public (float height, float width, float length) Surface
@@ -57,6 +86,8 @@ public class Bilge
     readonly BoatDesign design;
     readonly int[] port, starboard;
     readonly float tankLength, tankBeam, tankArea, bottom;
+    readonly bool floored;
+    readonly float floorY, floorWidth, floorLength, floorMiddle;
     Vector2 shift, shiftSpeed; // the water's middle off the centreline (x across, y along) and how fast it moves
     Vector3 lastVelocity;
     bool started;
@@ -79,7 +110,19 @@ public class Bilge
         tankLength = d.length * (d.endSharpness > 0f ? 0.6f : 0.9f);
         tankArea = Mathf.Max(hull.Volume / Mathf.Max(d.depth, 0.05f), 0.05f);
         bottom = -d.depth * 0.85f;
-        Centre = new Vector3(0f, bottom, 0f);
+        floored = d.levels;
+        if (floored)
+        {
+            floorY = ShipPlan.LowerDeck;
+            floorLength = ShipPlan.LowerFore - ShipPlan.LowerAft;
+            floorMiddle = (ShipPlan.LowerFore + ShipPlan.LowerAft) * 0.5f;
+            float sum = 0f;
+            const int n = 16;
+            for (int k = 0; k < n; k++) sum += 2f * (HullPlan.HalfWidthAt(ShipPlan.Lines, Mathf.Lerp(ShipPlan.LowerAft, ShipPlan.LowerFore, (k + 0.5f) / n), floorY) - ShipPlan.Wall);
+            floorWidth = sum / n;
+            bottom = floorY;
+        }
+        Centre = new Vector3(0f, bottom, floored ? floorMiddle : 0f);
     }
 
     public void Step(IBody body, HullWater hull, float dt)
@@ -145,7 +188,13 @@ public class Bilge
         if (Water <= 1e-5f)
         {
             shift = shiftSpeed = Vector2.zero;
-            Centre = new Vector3(0f, bottom, 0f);
+            Centre = new Vector3(0f, bottom, floored ? floorMiddle : 0f);
+            FloorWetAt = SurfacePoint = Centre;
+            return;
+        }
+        if (floored)
+        {
+            OnTheFloor(body, accel, dt);
             return;
         }
 
@@ -173,6 +222,61 @@ public class Bilge
         // On the ellipse, as high up the side as it has swung.
         float s = side > 0f ? shift.x / side : 0f;
         Centre = new Vector3(shift.x, -deep * pool * Mathf.Sqrt(Mathf.Max(0f, 1f - s * s)), shift.y);
+    }
+
+    public void Still(Vector3 downLocal)
+    {
+        if (!floored) return;
+        if (Water <= 1e-5f)
+        {
+            Centre = FloorWetAt = SurfacePoint = new Vector3(0f, bottom, floorMiddle);
+            return;
+        }
+        float level = Mathf.Max(-downLocal.y, 0.1f);
+        float sx = downLocal.x / level, sz = downLocal.z / level;
+        shift = new Vector2(Pool(Water, floorWidth, floorLength, sx).shift, Pool(Water, floorLength, floorWidth, sz).shift);
+        shiftSpeed = Vector2.zero;
+        Lay(sx, sz);
+    }
+
+    void OnTheFloor(IBody body, Vector3 accel, float dt)
+    {
+        var down = body.InverseTransformDirection(body.Gravity - accel);
+        float level = Mathf.Max(-down.y, 0.1f);
+        float sx = down.x / level, sz = down.z / level;
+        var (x, yx, wetX) = Pool(Water, floorWidth, floorLength, sx);
+        var (z, yz, wetZ) = Pool(Water, floorLength, floorWidth, sz);
+        var target = new Vector2(x, z);
+        float h = Mathf.Max(Depth, 0.005f);
+        float wx = Mathf.PI / floorWidth * Mathf.Sqrt(Gravity * h), wz = Mathf.PI / floorLength * Mathf.Sqrt(Gravity * h);
+        const float damping = 0.3f;
+        shiftSpeed.x += (wx * wx * (target.x - shift.x) - 2f * damping * wx * shiftSpeed.x) * dt;
+        shiftSpeed.y += (wz * wz * (target.y - shift.y) - 2f * damping * wz * shiftSpeed.y) * dt;
+        shift += shiftSpeed * dt;
+        Lay(sx, sz);
+    }
+
+    void Lay(float sx, float sz)
+    {
+        var (_, yx, wetX) = Pool(Water, floorWidth, floorLength, sx);
+        var (_, yz, wetZ) = Pool(Water, floorLength, floorWidth, sz);
+        shift.x = Mathf.Clamp(shift.x, -floorWidth * 0.5f, floorWidth * 0.5f);
+        shift.y = Mathf.Clamp(shift.y, -floorLength * 0.5f, floorLength * 0.5f);
+        Centre = new Vector3(shift.x * sloshes, floorY + Mathf.Max(yx, yz), floorMiddle + shift.y * sloshes);
+        FloorWetAt = new Vector3(wetX, floorY, floorMiddle + wetZ);
+        bool fullAcross = wetX == 0f, fullAlong = wetZ == 0f;
+        SurfacePoint = fullAcross && fullAlong ? new Vector3(0f, floorY + Depth, floorMiddle)
+            : !fullAcross && (fullAlong || Mathf.Abs(sx) * floorWidth >= Mathf.Abs(sz) * floorLength) ? new Vector3(wetX, floorY, floorMiddle) : new Vector3(0f, floorY, floorMiddle + wetZ);
+    }
+
+    static (float shift, float up, float wet) Pool(float water, float width, float length, float slope)
+    {
+        float h = water / (width * length);
+        float s = Mathf.Abs(slope), sign = Mathf.Sign(slope);
+        if (s < 1e-4f) return (0f, h * 0.5f, 0f);
+        if (h >= width * s * 0.5f) return (sign * width * width * s / (12f * h), h * 0.5f, 0f);
+        float b = Mathf.Sqrt(2f * water / (length * s));
+        return (sign * (width * 0.5f - b / 3f), b * s / 3f, sign * (width * 0.5f - b));
     }
 
     /// <summary>Water in from somewhere else (a wave breaking aboard, a test), m^3.</summary>

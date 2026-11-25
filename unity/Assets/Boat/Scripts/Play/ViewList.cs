@@ -11,7 +11,7 @@ public sealed class ViewSpec
     public float stormKm, stormBearing, stormSize;
     public bool flash, bolt, flashOff;
     public float flashKm, flashBearing;
-    public float? fog, wind, worldKm, rock;
+    public float? fog, wind, worldKm, rock, aboard;
     public int? detail;
     public float loose = 1f;
     public string layer = "all";
@@ -135,6 +135,7 @@ public static class ViewList
                     break;
                 case "apart": v.apart = value != "0"; break;
                 case "nosea": v.noSea = value != "0"; break;
+                case "aboard": v.aboard = Number(value, v.name); break;
                 case "high": v.high = value != "0"; break;
                 default:
                     if (typeof(WeatherCells.Local).GetField(key) == null) throw new System.FormatException($"{v.name}: no such weather: {key}");

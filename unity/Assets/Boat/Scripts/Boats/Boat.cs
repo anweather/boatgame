@@ -848,6 +848,11 @@ public class Boat : MonoBehaviour
         if (Resting && !remote && restShown++ > 5)
         {
             ShowPainter();
+            if (Bilge != null && Bilge.Floored)
+            {
+                Bilge.Still(transform.InverseTransformDirection(Vector3.down));
+                ShowBilge();
+            }
             return;
         }
         ShowBilge();
@@ -873,6 +878,11 @@ public class Boat : MonoBehaviour
         bool show = Bilge.Water > 0.002f;
         if (bilgeVisual.gameObject.activeSelf != show) bilgeVisual.gameObject.SetActive(show);
         if (!show) return;
+        if (Bilge.Floored)
+        {
+            ShowWaterOnTheFloor();
+            return;
+        }
         var (height, width, length) = Bilge.Surface;
         var c = Bilge.Centre;
         bilgeVisual.position = transform.TransformPoint(new Vector3(c.x * 0.5f, height, c.z * 0.5f));
@@ -880,6 +890,17 @@ public class Boat : MonoBehaviour
         bilgeVisual.rotation = Quaternion.LookRotation(ahead.sqrMagnitude > 1e-4f ? ahead : Vector3.forward, Vector3.up) * Quaternion.Euler(90f, 0f, 0f);
         float level = Mathf.Abs(Vector3.Dot(transform.up, Vector3.up)); // a level sheet in a heeled hull spans less of it
         bilgeVisual.localScale = new Vector3(width * level * 0.9f, length * 0.9f, 1f);
+    }
+
+    void ShowWaterOnTheFloor()
+    {
+        var b = Bilge;
+        var middle = transform.TransformPoint(new Vector3(0f, b.FloorY, b.FloorMiddleZ));
+        middle.y = transform.TransformPoint(b.SurfacePoint).y;
+        bilgeVisual.position = middle;
+        var ahead = Vector3.ProjectOnPlane(transform.forward, Vector3.up);
+        bilgeVisual.rotation = Quaternion.LookRotation(ahead.sqrMagnitude > 1e-4f ? ahead : Vector3.forward, Vector3.up) * Quaternion.Euler(90f, 0f, 0f);
+        bilgeVisual.localScale = new Vector3(b.FloorWidth, b.FloorLength, 1f);
     }
 
     public float WheelTurn => Rudder != null ? ShipPlan.WheelTurn(Rudder.angle, Rudder.Most) : 0f;

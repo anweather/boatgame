@@ -1,0 +1,12 @@
+# The water the ship takes in, seen in her lower deck (B305): node tools/views/views.mjs tools/views/near/ship-water-views.txt <folder>. The ship laid and held
+# resting (ship:<x>,<y>,<z>[,<heel>] in her own frame), aboard=<m3> the water in her; she is laid again with it, so she rides lower for it.
+# name  hour  place  yaw  pitch  fov  weather  with  near
+lower-dry           10    ship:0.8,-1.2,-7        bow   -22  75  -           -   -
+lower-5             10    ship:0.8,-1.2,-7        bow   -22  75  aboard=5    -   -
+lower-20            10    ship:0.8,-1.2,-7        bow   -22  75  aboard=20   -   -
+lower-dry-heeled    10    ship:0.8,-1.2,-7,15     bow   -22  75  -           -   -
+lower-5-heeled      10    ship:0.8,-1.2,-7,15     bow   -22  75  aboard=5    -   -
+lower-20-heeled     10    ship:0.8,-1.2,-7,15     bow   -22  75  aboard=20   -   -
+side-dry            10    ship:-26,2,0            island 0   55  -           -   -
+side-20             10    ship:-26,2,0            island 0   55  aboard=20   -   -
+side-60             10    ship:-26,2,0            island 0   55  aboard=60   -   -
