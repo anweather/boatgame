@@ -336,10 +336,18 @@ public class TourRunner : MonoBehaviour
         float lowerAt = -1f;
         for (int i = 0; i + 1 < args.Length; i++)
             if (args[i] == "-tour-lower-sail") float.TryParse(args[i + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out lowerAt);
-        bool lowered = false, raised = false;
+        bool lowered = false, raised = false, rowHands = System.Array.IndexOf(args, "-tour-row-hands") >= 0, tookOars = false;
         while (!p.Finished)
         {
-            if (raft.MastBroken) raft.row = 1f;
+            if (raft.MastBroken && rowHands && !tookOars)
+            {
+                tookOars = true;
+                s.TestLetGo();
+                s.TestTake(null, Vector2.zero);
+                if (s.TestTakeTheOars()) s.TestMove(new Vector2(0f, 1f));
+                Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "TOUR the mast broke: the oars taken at the rowing place in one deed, {0}", s.AtTheOars ? "both held" : "NOT both held"));
+            }
+            else if (raft.MastBroken && !rowHands) raft.row = 1f;
             if (lowerAt >= 0f && !double.IsNaN(c.GustStrikes))
             {
                 if (!lowered && GameClock.World >= c.GustStrikes - Sky.GustWarns + lowerAt)
@@ -358,6 +366,7 @@ public class TourRunner : MonoBehaviour
             yield return null;
         }
         double arrivedAt = GameClock.World;
+        if (tookOars) s.TestLetGo();
         p.SteerTo(null);
         p.ArriveWithin = 30f;
         Line(p.Report() + FirstTrip(c, tripFrom, arrivedAt) + Landed(tripFrom, arrivedAt));

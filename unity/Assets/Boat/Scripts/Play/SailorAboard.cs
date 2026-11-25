@@ -18,8 +18,12 @@ public partial class Sailor
         }
         for (int i = 0; i < 2; i++)
         {
-            if (hand[i] && Holding[i] == null && !Laden[i] && !Reaching && LookingAt != null && LookingAt.HeldBy == null) Grab(i, LookingAt);
-            else if (!hand[i] && Holding[i] != null) LetGo(i);
+            if (hand[i] && Holding[i] == null && !Laden[i] && !Reaching && LookingAt != null && LookingAt.HeldBy == null)
+            {
+                if (LookingAt.grip == Grip.Rowing) TakeTheOars(i);
+                else Grab(i, LookingAt);
+            }
+            else if (!hand[i] && Holding[i] != null && !(AtTheOars && hand[OarsTakenBy])) LetGo(i);
         }
 
         bool fixedHand = System.Array.Exists(Holding, h => h != null && h.grip is Grip.Tiller or Grip.Oar or Grip.Sheet or Grip.Halyard or Grip.Anchor);

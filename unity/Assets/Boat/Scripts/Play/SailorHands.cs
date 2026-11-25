@@ -286,6 +286,30 @@ public partial class Sailor
         scripted.HandsClosed(false, false);
     }
 
+    public int OarsTakenBy { get; private set; } = -1;
+
+    public bool AtTheOars => OarsTakenBy >= 0 && boat != null && Holding[0] != null && Holding[0].grip == Grip.Oar && Holding[1] != null && Holding[1].grip == Grip.Oar;
+
+    public bool TakeTheOars(int by)
+    {
+        if (boat == null || Holding[0] != null || Holding[1] != null || Laden[0] || Laden[1]) return false;
+        var port = boat.OarOn(-1);
+        var starboard = boat.OarOn(1);
+        if (port == null || starboard == null || port.HeldBy != null || starboard.HeldBy != null) return false;
+        Grab(0, port);
+        Grab(1, starboard);
+        OarsTakenBy = by;
+        return true;
+    }
+
+    public bool TestTakeTheOars()
+    {
+        if (!TakeTheOars(0)) return false;
+        scripted.TakeHold(null, scripted.move);
+        scripted.HandsClosed(true, false);
+        return true;
+    }
+
     void Grab(int i, Handle h)
     {
         Holding[i] = h;
@@ -298,6 +322,7 @@ public partial class Sailor
     {
         var h = Holding[i];
         if (h == null) return;
+        OarsTakenBy = -1;
         Holding[i] = null;
         h.HeldBy = null;
         if (h.grip == Grip.Spar && boat != null && PutSpar(h)) return;

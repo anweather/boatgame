@@ -59,6 +59,7 @@ public class Handle : MonoBehaviour
         Grip.Anchor => "anchor line",
         Grip.Painter => "painter",
         Grip.Peg => "autopilot peg",
+        Grip.Rowing => paddle ? "paddling place" : "rowing place",
         _ => Wheel ? "wheel" : "tiller",
     };
 
@@ -75,6 +76,7 @@ public class Handle : MonoBehaviour
         Grip.Horn => "in hand, your voice carries several times as far",
         Grip.Anchor => "W let the anchor go and its line out / S haul it in",
         Grip.Painter => "let go looking at a post on the dock to make the boat fast; take it again to cast off",
+        Grip.Rowing => "take it with one hand: both hands on the oars, W/S row, A/D turn; let go to leave",
         Grip.Peg => "take it to lash the tiller: the boat holds this heading; take it again, or the tiller, to free it",
         _ => "",
     };

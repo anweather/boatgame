@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>What the ring holds inside it (B08): a mark for the kind of thing a hand is about to take.</summary>
-public enum Mark { None, Tiller, Oar, Sheet, Halyard, Bucket, Spar, Horn, Anchor, Side, Hand, Plus, Painter, Peg }
+public enum Mark { None, Tiller, Oar, Sheet, Halyard, Bucket, Spar, Horn, Anchor, Side, Hand, Plus, Painter, Peg, Rowing }
 
 // The marks inside the ring (B08): no words, a few soft white strokes each, so a new player can tell the
 // tiller from the halyard from the anchor before taking hold, and, once it is in hand, which way the move
@@ -22,6 +22,7 @@ public static class Marks
         Grip.Anchor => Mark.Anchor,
         Grip.Painter => Mark.Painter,
         Grip.Peg => Mark.Peg,
+        Grip.Rowing => Mark.Rowing,
         _ => Mark.None,
     };
 
@@ -57,7 +58,7 @@ public static class Marks
     public static int Keys(Mark m) => m switch
     {
         Mark.Tiller => 2,
-        Mark.Oar or Mark.Halyard or Mark.Sheet or Mark.Anchor or Mark.Bucket => 1,
+        Mark.Oar or Mark.Rowing or Mark.Halyard or Mark.Sheet or Mark.Anchor or Mark.Bucket => 1,
         _ => 0,
     };
 
@@ -103,6 +104,12 @@ public static class Marks
             case Mark.Oar: // a thin shaft and a broad blade
                 Line(-0.5f, 0.5f, 0.02f, -0.02f, 0.11f);
                 Line(0.1f, -0.1f, 0.38f, -0.38f, 0.34f);
+                break;
+            case Mark.Rowing:
+                Line(-0.12f, 0.46f, -0.3f, -0.08f, 0.1f);
+                Line(-0.32f, -0.16f, -0.42f, -0.46f, 0.26f);
+                Line(0.12f, 0.46f, 0.3f, -0.08f, 0.1f);
+                Line(0.32f, -0.16f, 0.42f, -0.46f, 0.26f);
                 break;
             case Mark.Halyard: // up and down
                 Line(0f, -0.48f, 0f, 0.48f);

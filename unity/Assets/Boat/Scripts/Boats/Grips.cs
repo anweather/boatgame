@@ -23,6 +23,7 @@ public static class Grips
         Grip.Horn => Kind.Carried,
         Grip.Painter => Kind.Carried,
         Grip.Peg => Kind.Bar,
+        Grip.Rowing => Kind.Bar,
         _ => throw new System.ArgumentOutOfRangeException(nameof(g), g, "a grip with no place for the hand"),
     };
 

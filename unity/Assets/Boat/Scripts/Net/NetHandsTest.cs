@@ -2,13 +2,14 @@ using System.Globalization;
 using Unity.Netcode;
 using UnityEngine;
 
-// A test of the hands on what they hold with two players (B208; tools/make/net.mjs <folder> 120 local hands), on both copies (-net-test-hands; NetSession adds it). Both begin aboard the raft at sea; the host lays it upright 70 m off the village's dock and comes aboard. The joiner takes and works, in turn, the tiller, both oars, the sheet, the halyard, the anchor's line, the speaking horn and the bucket (bailing, aboard the village canoe the host launches for it); the host watches it. Twice a second of the shared clock each copy logs a NET HANDS line: what the joiner holds, how far each of its hands is from its grip and how fast each went in the boat in real time, on its own body (the joiner) or the body it sees (the host); the host saves a picture of each. Once a second each logs how many times the joiner's bucket dipped, on its own body or the one the host sees (B230).
+// A test of the hands on what they hold with two players (B208; tools/make/net.mjs <folder> 120 local hands), on both copies (-net-test-hands; NetSession adds it). Both begin aboard the raft at sea; the host lays it upright 70 m off the village's dock and comes aboard. The joiner takes and works, in turn, the tiller, both oars, both oars again from the rowing place (B318), the sheet, the halyard, the anchor's line, the speaking horn and the bucket (bailing, aboard the village canoe the host launches for it); the host watches it. Twice a second of the shared clock each copy logs a NET HANDS line: what the joiner holds, how far each of its hands is from its grip and how fast each went in the boat in real time, on its own body (the joiner) or the body it sees (the host); the host saves a picture of each. Once a second each logs how many times the joiner's bucket dipped, on its own body or the one the host sees (B230).
 public class NetHandsTest : MonoBehaviour
 {
     static readonly Grip[][] Holds =
     {
         new[] { Grip.Tiller },
         new[] { Grip.Oar, Grip.Oar },
+        new[] { Grip.Rowing },
         new[] { Grip.Sheet },
         new[] { Grip.Halyard },
         new[] { Grip.Anchor },
@@ -204,7 +205,8 @@ public class NetHandsTest : MonoBehaviour
             if (hold >= Holds.Length) Debug.Log("NET HANDS the joiner lets go: done");
             return;
         }
-        for (int i = 0; i < Holds[hold].Length; i++) s.TestGrab(i, Holds[hold][i]);
+        if (Holds[hold][0] == Grip.Rowing) s.TestTakeTheOars();
+        else for (int i = 0; i < Holds[hold].Length; i++) s.TestGrab(i, Holds[hold][i]);
         s.TestMove(new Vector2(0f, Holds[hold][0] == Grip.Sheet ? -1f : 1f));
         Debug.Log("NET HANDS the joiner takes and works " + Name(hold));
     }

@@ -1038,6 +1038,11 @@ public class Boat : MonoBehaviour
     }
 
     const float OarLoom = 0.45f, PaddleLoom = 0.15f, SheetHeld = 0.3f;
+    public const float RowingPlaceHigh = 0.1f, RowingSeatAft = 0.45f;
+
+    public Handle RowingPlace => Handles.Find(h => h.grip == Grip.Rowing);
+
+    public Handle OarOn(int side) => Handles.Find(h => h.grip == Grip.Oar && h.side == side);
 
     float HandleSize => Mathf.Clamp(design.length / 6f, 0.7f, 1.6f);
 
@@ -1482,6 +1487,9 @@ public class Boat : MonoBehaviour
             Part(oar, "Blade", trimMaterial, new Vector3(side * length * 0.78f, -0.42f - length * 0.12f, 0f), new Vector3(0.5f, 0.04f, 0.16f));
             AddHandle(oar, Grip.Oar, side, new Vector3(-side * 0.35f, 0.12f, 0f)).paddle = design.carved;
         }
+        var place = new Vector3(0f, 0.05f, oarVisual[0].localPosition.z);
+        AddHandle(look, Grip.Rowing, 0, place + Vector3.up * RowingPlaceHigh).paddle = design.carved;
+        if (design.awash) Part(look, "Rowing seat", trimMaterial, place + new Vector3(0f, -0.02f, -RowingSeatAft), new Vector3(0.45f, 0.05f, 0.25f));
 
         if (design.sailArea > 0f)
         {

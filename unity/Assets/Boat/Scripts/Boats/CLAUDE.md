@@ -54,6 +54,16 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   of line out, and drags past what it holds.
 - What a hand holds on a boat is a `Handle` (D7, `../Play/CLAUDE.md`). A carved boat's oars are paddles (`Handle.paddle`, B155):
   the same push, named so in the debug panel.
+- **The rowing place (B318, the user: "it's hard to grab them both"):** every boat with oars (the raft, the canoes, the
+  ship) has one more handle, `Grip.Rowing`, laid by `Boat.BuildHandles` between its two oars' grips at the oars' place
+  (`Boat.RowingPlace`; on a raft a small seat beside it, `RowingSeatAft`). One hand closing on it takes both oars at once,
+  the port oar in the left hand and the starboard in the right (`Sailor.TakeTheOars`, only with both hands empty and
+  both oars free), and the hands row as before; the oars stay held while that one hand stays closed
+  (`Sailor.OarsTakenBy`, `AtTheOars`), and opening it lets both go. One oar alone is still taken by looking at it.
+  Before, every boat (the ship too: her two grips at the rail amidships; the three rowing places on her lower deck are
+  room in her plan, with nothing there to take) was rowed by taking each oar or paddle with its own hand, looking at each.
+  `node tools/measure/boats/rowing-place.mjs [--times 10] [--old] [--film <folder>]`; the scripted run's
+  `-tour-row-hands` rows the first crossing by the rowing place after the mast breaks, in place of the helm's oars.
 - **The forces through a seam (T13):** the sail, the oars, the rudder, the motor
   and the anchor push an `IBody` (a point's velocity, the mass, the boat's
   forward, local to world and back, a force at a point), never the Rigidbody.
