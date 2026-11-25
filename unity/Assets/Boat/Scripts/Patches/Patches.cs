@@ -422,6 +422,32 @@ public sealed class Patches
         return c;
     }
 
+    public PatchState StateOf(int i) => new(heat[i], (Wetness)wet[i], burning[i], burnt[i], scorched[i], pitch[i], burnStep[i], dryMs[i]);
+
+    public void Put(int i, in PatchState s)
+    {
+        heat[i] = s.heat;
+        wet[i] = (byte)s.wet;
+        burning[i] = s.burning;
+        burnt[i] = s.burnt;
+        scorched[i] = s.scorched;
+        pitch[i] = s.pitch;
+        burnStep[i] = s.burnStep;
+        dryMs[i] = s.dryMs;
+        inflow[i] = 0;
+        sk[i] = s.pitch > 0 ? skins.Count : skinOf[i];
+    }
+
+    public void Settle(long steps, double seconds)
+    {
+        Steps = steps;
+        Seconds = seconds;
+        burningNow.Clear();
+        for (int i = 0; i < Count; i++)
+            if (burning[i]) burningNow.Add(i);
+        BurningCount = burningNow.Count;
+    }
+
     public List<PaceRecord.Named> DialsRecord()
     {
         var list = new List<PaceRecord.Named>();
@@ -518,6 +544,36 @@ public sealed class Patches
 }
 
 public enum Wetness : byte { Dry, Damp, Soaked }
+
+public readonly struct PatchState : System.IEquatable<PatchState>
+{
+    public readonly int heat, burnStep, dryMs;
+    public readonly Wetness wet;
+    public readonly bool burning, burnt, scorched;
+    public readonly byte pitch;
+
+    public PatchState(int heat, Wetness wet, bool burning, bool burnt, bool scorched, byte pitch, int burnStep, int dryMs)
+    {
+        this.heat = heat;
+        this.wet = wet;
+        this.burning = burning;
+        this.burnt = burnt;
+        this.scorched = scorched;
+        this.pitch = pitch;
+        this.burnStep = burnStep;
+        this.dryMs = dryMs;
+    }
+
+    public PatchState DriedBy(int ms) => new(heat, wet, burning, burnt, scorched, pitch, burnStep, dryMs + ms);
+
+    public bool Untouched => heat == 0 && wet == Wetness.Dry && !burning && !burnt && !scorched && pitch == 0 && burnStep == 0 && dryMs == 0;
+
+    public bool Equals(PatchState o) => heat == o.heat && wet == o.wet && burning == o.burning && burnt == o.burnt && scorched == o.scorched && pitch == o.pitch && burnStep == o.burnStep && dryMs == o.dryMs;
+
+    public override bool Equals(object o) => o is PatchState s && Equals(s);
+
+    public override int GetHashCode() => System.HashCode.Combine(heat, wet, burning, burnt, scorched, pitch, burnStep, dryMs);
+}
 
 [System.Serializable]
 public struct PatchDials : System.IEquatable<PatchDials>
