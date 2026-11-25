@@ -30,6 +30,7 @@ public class Sail
     public float set = 1f;
     /// <summary>Its wind spilled (nobody aboard to hold the sheet: Boat): set, but it luffs and does not drive.</summary>
     public bool Spilled;
+    public bool SheetParted;
 
     /// <summary>The boom's angle now (degrees, + to starboard).</summary>
     public float Boom { get; private set; }
