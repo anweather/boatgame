@@ -998,6 +998,7 @@ export function ship(logs) {
     `ship: at ${both} moments of the shared clock on both machines; the ship laid on both at ${laid}, at most ${f(apart, 2)} m apart; both players aboard it, as each machine saw it, at ${aboard}`,
     `ship: under sail at ${sailing} moments; its speed over the second half ${f(mean, 2)} m/s (${f(mean * 1.944, 1)} kn)`,
     ...(() => { const end = (text) => linesOf(text).map((l) => / sets=([\d./]+)/.exec(l)?.[1]).filter(Boolean).at(-1); const h = end(logs.host), j = end(logs.client); return h || j ? [`ship: each mast's sail set at the end (middle/fore/aft): ${h ?? '?'} on the host, ${j ?? '?'} on the joiner`] : []; })(),
+    ...(() => { const gaps = linesOf(logs.host).map((l) => /NET SHIP LADDER host sees the joiner on a ladder: wrists ([\d.]+) ([\d.]+)/.exec(l)).filter(Boolean).map((m) => Math.max(+m[1], +m[2])); return gaps.length ? [`ship: the host saw the joiner on a ladder at ${gaps.length} moments, its wrists at most ${f(Math.max(...gaps), 3)} m from their rungs (the hands guard's 0.08)`] : ['ship: the host never saw the joiner on a ladder']; })(),
   ];
 }
 

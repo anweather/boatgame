@@ -18,6 +18,7 @@ public class NetSailor : NetworkBehaviour, IShared, ICrewMember
     readonly NetworkVariable<Vector4> work = new(default, NetworkVariableReadPermission.Everyone, Mine);    // steer, throttle, oar port, oar starboard
     readonly NetworkVariable<int> hands = new(0, NetworkVariableReadPermission.Everyone, Mine);             // what each hand holds (the boat's handle, +1), the tiller, bailing
     readonly NetworkVariable<Vector2> rest = new(default, NetworkVariableReadPermission.Everyone, Mine);
+    readonly NetworkVariable<Vector2> climb = new(default, NetworkVariableReadPermission.Everyone, Mine);
     readonly NetworkVariable<Vector4> sandHands = new(default, NetworkVariableReadPermission.Everyone, Mine);
     readonly NetworkVariable<int> sandShut = new(0, NetworkVariableReadPermission.Everyone, Mine);
     public readonly SandHands Sand = new();
@@ -276,6 +277,8 @@ public class NetSailor : NetworkBehaviour, IShared, ICrewMember
             var local = s.Shoving.transform.InverseTransformPoint(s.ShoveAt);
             if ((local - shoveAt.Value).sqrMagnitude > 0.01f) shoveAt.Value = local;
         }
+        var c = boat != null && s.OnALadder ? new Vector2(s.Climbing + 1, s.ClimbedTo) : Vector2.zero;
+        if ((c - climb.Value).sqrMagnitude > 1e-6f) climb.Value = c;
         var r = new Vector2(Rest.Code(s.Pose, s.OnEdge), s.BodyYaw);
         if ((r - rest.Value).sqrMagnitude > 1e-4f) rest.Value = r;
         int h = 0;
@@ -429,6 +432,7 @@ public class NetSailor : NetworkBehaviour, IShared, ICrewMember
                 return HeldLoose(i, robot.Shoulder(i, eyes, turnedBody), turnedBody) ?? FreeHands.Hand(FreeHands.FromBits(hands.Value).Of(i), i, robot.Shoulder(i, eyes, turnedBody), turnedBody, robot.ArmLength(i) * 0.95f);
             }
             robot.Deck = hangs ? null : on;
+            if (ClimbsOn(on, pitch)) return;
             if (on != null) robot.DeckFloor = ShipWalk.Walks(on.design) ? float.NegativeInfinity : Sailor.Floor(on.design);
             if (hangs) robot.Pose(eyes, yaw, 0f, 0f, true, pitch, grip + turned * new Vector3(-0.2f, 0.03f, 0f), grip + turned * new Vector3(0.2f, 0.03f, 0f));
             else if (flies) robot.Pose(eyes, yaw, 0f, 0f, true, pitch, null, null, going > 1f ? (shown - before) / Mathf.Max(dt, 1e-4f) : turned * new Vector3(0f, -0.15f, 1f), Rest.Pose.Up, false, true);
@@ -485,5 +489,33 @@ public class NetSailor : NetworkBehaviour, IShared, ICrewMember
         }
         body.Pose(eyes, turned, hand[0], hand[1], facing);
         body.Stand(eyes, turned, hips, foot[0], foot[1], knees);
+    }
+
+    public Vector3[] HandsOnRungs { get; } = new Vector3[2];
+
+    public bool OnALadder => climb.Value.x > 0.5f;
+
+    bool ClimbsOn(Boat on, float pitch)
+    {
+        int i = Mathf.RoundToInt(climb.Value.x) - 1;
+        if (on == null || i < 0 || i >= ShipClimb.Count || !ShipWalk.Walks(on.design)) return false;
+        float at = climb.Value.y;
+        var feet = on.transform.TransformPoint(ShipClimb.FeetAt(i, at));
+        var eyes = on.transform.TransformPoint(ShipClimb.EyesAt(i, at));
+        var facing = ShipClimb.Facing(i);
+        var fwd = Vector3.ProjectOnPlane(on.transform.forward, Vector3.up);
+        float bodyYaw = (fwd.sqrMagnitude > 1e-4f ? Mathf.Atan2(fwd.x, fwd.z) * Mathf.Rad2Deg : 0f) + Mathf.Atan2(facing.x, facing.z) * Mathf.Rad2Deg;
+        var body = Quaternion.Euler(0f, bodyYaw, 0f);
+        for (int h = 0; h < 2; h++)
+        {
+            var shoulder = on.transform.InverseTransformPoint(robot.Shoulder(h, eyes, body));
+            HandsOnRungs[h] = on.transform.TransformPoint(ShipClimb.HandWithin(i, at, h, shoulder, robot.ArmLength(h) * 0.95f));
+        }
+        Eyes = eyes;
+        Seen = feet;
+        if (mouth != null) mouth.position = eyes;
+        robot.DeckFloor = on.transform.InverseTransformPoint(feet).y;
+        robot.Pose(eyes, bodyYaw, 0f, Mathf.Max(0f, RobotBody.EyeHeight - (eyes.y - feet.y)), false, pitch, HandsOnRungs[0], HandsOnRungs[1], null, Rest.Pose.Up, false);
+        return true;
     }
 }

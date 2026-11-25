@@ -139,6 +139,7 @@ public partial class Sailor
         var heading = Quaternion.Euler(0f, yaw, 0f) * new Vector3(move.x, 0f, move.y);
         if (!Swimming && Gangway.Instance is { } gangway && gangway.TakesAboard(at, heading, underfoot))
         {
+            EaseTheView();
             Board(gangway.Ship, gangway.Ship.transform.TransformPoint(gangway.InboardLocal));
             return;
         }

@@ -1,4 +1,4 @@
-// The ship's rope ladders and the crow's nest (B264): each ladder made fast at both ends (its foot at the rail, its head at the mast under its lower yard or under the crow's nest's rim, within 0.1 m); climbed on its outboard face, so the climber's body is never in a mast nor in the main mast's course; the hands on rungs within reach of the shoulders, going hand over hand; a ladder taken from where one stands by it, on the deck or in the nest; and the eye's height in the nest and how far the horizon and a 10 m palm top are seen from there.
+// The ship's rope ladders and the crow's nest (B264): each ladder made fast at both ends (its foot at the rail, its head at the mast under its lower yard or under the crow's nest's rim, within 0.1 m); climbed on its outboard face, so the climber's body is never in a mast, and the climber and the ladder are never in that mast's course, the square sail hung forward of its yard (B312: the mizzen's ladders lay forward of its mast, through its set course); the hands on rungs within reach of the shoulders, going hand over hand; a ladder taken from where one stands by it, on the deck or in the nest; and the eye's height in the nest and how far the horizon and a 10 m palm top are seen from there.
 using NUnit.Framework;
 using UnityEngine;
 
@@ -30,14 +30,13 @@ public class ShipClimbTests
     }
 
     [Test]
-    public void TheClimberIsNeverInAMastOrTheMainCourse()
+    public void TheClimberIsNeverInAMastOrItsCourse()
     {
-        var main = ShipPlan.MainMast;
-        float yardZ = main.z + main.diameter * 0.5f + main.diameter * 0.45f * 0.5f;
         for (int i = 0; i < ShipClimb.Count; i++)
         {
             var m = ShipClimb.Of(i).mast;
-            float nearestMast = float.MaxValue, nearestSail = float.MaxValue;
+            float yardZ = m.z + m.diameter * 0.5f + m.diameter * 0.45f * 0.5f;
+            float nearestMast = float.MaxValue, nearestSail = float.MaxValue, ladderSail = float.MaxValue;
             for (float t = 0f; t <= ShipClimb.Top(i); t += 0.1f)
             {
                 var feet = ShipClimb.FeetAt(i, t);
@@ -46,15 +45,19 @@ public class ShipClimbTests
                 {
                     var p = Vector3.Lerp(feet, eyes, f);
                     if (p.y < m.truck) nearestMast = Mathf.Min(nearestMast, new Vector2(p.x, p.z - m.z).magnitude - m.diameter * 0.5f);
-                    if (m == main && p.y < main.yards[0].high && p.y > ShipPlan.MainDeck + ShipPlan.SailFoot && Mathf.Abs(p.x) < main.yards[0].length * 0.5f)
-                        nearestSail = Mathf.Min(nearestSail, yardZ - p.z);
+                    if (InTheCourse(m, p)) nearestSail = Mathf.Min(nearestSail, yardZ - p.z);
                 }
+                var rung = ShipClimb.Foot(i) + ShipClimb.Along(i) * Mathf.Min(t, ShipClimb.Length(i));
+                if (InTheCourse(m, rung)) ladderSail = Mathf.Min(ladderSail, yardZ - rung.z);
             }
-            TestContext.Out?.WriteLine($"ladder {i} ({m.name}): the body at least {nearestMast:0.00} m off the mast{(m == main ? $", {nearestSail:0.00} m aft of the course" : "")}");
+            TestContext.Out?.WriteLine($"ladder {i} ({m.name}): the body at least {nearestMast:0.00} m off the mast, {nearestSail:0.00} m aft of its course, the ladder {ladderSail:0.00} m aft of it");
             Assert.That(nearestMast, Is.GreaterThan(0.15f), $"ladder {i}: never in the {m.name}");
-            if (m == main) Assert.That(nearestSail, Is.GreaterThan(0.3f), $"ladder {i}: never in the main course");
+            Assert.That(nearestSail, Is.GreaterThan(0.3f), $"ladder {i}: the climber never in the {m.name}'s course");
+            Assert.That(ladderSail, Is.GreaterThan(0.3f), $"ladder {i}: never through the {m.name}'s course");
         }
     }
+
+    static bool InTheCourse(ShipPlan.Mast m, Vector3 p) => p.y < m.yards[0].high && p.y > ShipPlan.MainDeck + ShipPlan.SailFoot && Mathf.Abs(p.x) < m.yards[0].length * 0.5f;
 
     [Test]
     public void TheHandsHoldRungsWithinReachGoingHandOverHand()

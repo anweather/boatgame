@@ -1,11 +1,14 @@
 #!/usr/bin/env node
-// The gangway (B306), in the open Editor's Play mode: the ship laid alongside her pier, the player put on the dock's head walks out along the pier, up the gangway (its head boards her), across her main deck and up the port stair to her wheel, then back down, out through the gangway's port onto it, down it and along the pier to the dock's head; --times (10) walks in a calm and as many in a 1 m swell. A walk is good when the player reached the wheel aboard her and came back to the dock's head, never swimming; a step on the way not reached in its time is named but walked on from. Prints a line a walk and "gangway: as meant" with how many of each were good, or "gangway: NOT as meant".
+// The gangway (B306), in the open Editor's Play mode: the ship laid alongside her pier, the player put on the dock's head walks out along the pier, up the gangway (its head boards her), across her main deck and up the port stair to her wheel, then back down, out through the gangway's port onto it, down it and along the pier to the dock's head; --times (10) walks in a calm and as many in a 1 m swell. A walk is good when the player reached the wheel aboard her and came back to the dock's head, never swimming; a step on the way not reached in its time is named but walked on from. Prints a line a walk and "gangway: as meant" with how many of each were good, or "gangway: NOT as meant"; and the view's largest move in one frame stepping aboard her off the gangway and off her onto it (B312: eased over Sailor.EaseFor; --as-before snaps it as before B312), leaving out the tool's own moves of the player to the dock's head (over 20 m).
 import * as editor from '../../lib/editor.mjs';
 import { take } from '../../lib/lock.mjs';
+import * as jumps from '../../lib/view-jumps.mjs';
 
-const usage = 'node tools/measure/boats/gangway.mjs [--times <n>] [--swell-only]';
+const usage = 'node tools/measure/boats/gangway.mjs [--times <n>] [--swell-only] [--as-before]';
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }
+const asBefore = args.includes('--as-before');
+const Teleport = 20;
 const times = Number(args.includes('--times') ? args[args.indexOf('--times') + 1] : 10);
 const pre = 'var inv = System.Globalization.CultureInfo.InvariantCulture; var o = OwnRafts.Instance; var sh = o.ship; var s = Sailor.Mine; var g = Gangway.Instance;';
 const ev = async (code) => editor.text(await editor.evaluate(`${pre} ${code}`));
@@ -36,10 +39,10 @@ async function oneWalk() {
   steps.push(await walkTo(before, near(before, 0.6), 40));
   steps.push(await walkTo('g.Foot', near('g.Foot', 0.35), 10));
   steps.push(await walkTo('g.Head + (g.Head - g.Foot).normalized * 1.5f', async (l) => l.where === 'aboard', 20));
-  const legs = [['new UnityEngine.Vector3(-2.35f, ShipPlan.MainDeck, ShipPlan.Break + 3.8f)', 0.4], ['new UnityEngine.Vector3(-2.35f, ShipPlan.WheelDeck, ShipPlan.Break - 0.5f)', 0.4], ['ShipPlan.Helm', 0.5]];
+  const legs = [['new UnityEngine.Vector3(-ShipPlan.WheelStairOut, ShipPlan.MainDeck, ShipPlan.Break + 3.8f)', 0.4], ['new UnityEngine.Vector3(-ShipPlan.WheelStairOut, ShipPlan.WheelDeck, ShipPlan.Break - 0.5f)', 0.4], ['ShipPlan.Helm', 0.5]];
   for (const [p, w] of legs) steps.push(await walkTo(onShip(p), near(onShip(p), w), 25));
   const atWheel = (await ev('return s.boat == sh ? "aboard" : "not";')) === 'aboard';
-  const back = [['new UnityEngine.Vector3(-2.35f, ShipPlan.WheelDeck, ShipPlan.Break - 0.3f)', 0.4], ['new UnityEngine.Vector3(-2.35f, ShipPlan.MainDeck, ShipPlan.Break + 3.9f)', 0.4], ['new UnityEngine.Vector3(g.Side * (ShipParts.Half(ShipPlan.GangwayPort) - 1.4f), ShipPlan.MainDeck, ShipPlan.GangwayPort)', 0.5]];
+  const back = [['new UnityEngine.Vector3(-ShipPlan.WheelStairOut, ShipPlan.WheelDeck, ShipPlan.Break - 0.3f)', 0.4], ['new UnityEngine.Vector3(-ShipPlan.WheelStairOut, ShipPlan.MainDeck, ShipPlan.Break + 3.9f)', 0.4], ['new UnityEngine.Vector3(g.Side * (ShipParts.Half(ShipPlan.GangwayPort) - 1.4f), ShipPlan.MainDeck, ShipPlan.GangwayPort)', 0.5]];
   for (const [p, w] of back) steps.push(await walkTo(onShip(p), near(onShip(p), w), 25));
   steps.push(await walkTo(onShip('g.PortLocal + new UnityEngine.Vector3(g.Side * 3f, 0f, 0f)'), async (l) => l.where === 'afoot', 15));
   steps.push(await walkTo('g.Foot', near('g.Foot', 0.5), 20));
@@ -60,6 +63,8 @@ try {
   await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && Sailor.Mine != null && OwnRafts.Instance != null && Village.Instance != null' });
   await editor.until('return Bollard.All.Count > 0;', { seconds: 30, what: 'the dock built' });
   console.log(await ev('o.LayShip(); g = Gangway.Instance; return string.Format(inv, "laid alongside her pier: the pier {0:0} m, the gangway {1:0.0} m from ({2:0.0}, {3:0.0}, {4:0.0}), she {5}", o.Pier.length, (g.Head - g.Foot).magnitude, g.Foot.x, g.Foot.y, g.Foot.z, sh.Alongside ? "held alongside" : "NOT held");'));
+  await ev(`Sailor.Eases = ${asBefore ? 'false' : 'true'}; return 1;`);
+  await ev(jumps.install({ frame: null, state: 's.boat == OwnRafts.Instance.ship ? "aboard her" : "off her"' }));
   for (const sea of args.includes('--swell-only') ? ['swell'] : ['calm', 'swell']) {
     console.log(await ev(`var sky = Sky.Instance; sky.driveSea = false; var w = Sea.Instance.weather; w.swellHeight = ${sea === 'swell' ? '1f' : '0f'}; w.swellLength = 120f; w.windStrength = ${sea === 'swell' ? '1.5f' : '0f'}; Sea.Instance.weather = w; return "${sea}: the swell " + w.swellHeight.ToString("0.0", inv) + " m";`));
     await editor.seconds(5);
@@ -70,7 +75,12 @@ try {
       console.log(`${r.ok ? 'ok  ' : 'NOT '} ${sea}, walk ${n}: ${r.atWheel ? 'at her wheel' : 'never at her wheel'}${r.wet ? ', IN THE WATER' : ''}${r.bad >= 0 ? `, step ${r.bad + 1} not reached in its time (walked on)` : ''}; back at (${r.last.x}, ${r.last.y}, ${r.last.z})`);
     }
   }
+  const most = {};
+  for (const j of jumps.lines(await ev(jumps.read))) if (j.most < Teleport) most[j.what] = Math.max(most[j.what] ?? 0, j.most);
+  for (const [what, m] of Object.entries(most)) console.log(`the view's largest move in one frame, ${what} (the gangway): ${m.toFixed(3)} m${asBefore ? ' (as before B312)' : ''}`);
 } catch (e) { editor.fail(e); } finally {
+  await ev(jumps.remove).catch(() => { });
+  await ev('Sailor.Eases = true; return 1;').catch(() => { });
   await editor.stopPlay().catch(() => { });
 }
 const all = good.calm === ran.calm && good.swell === ran.swell && ran.calm + ran.swell > 0;

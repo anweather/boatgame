@@ -100,6 +100,7 @@ public partial class Sailor
         {
             if (Gangway.Instance is { } gangway && gangway.OffAt(boat, feet, walked))
             {
+                EaseTheView();
                 feet = gangway.PortLocal;
                 Leave(new Vector3(gangway.Side, 0f, 0f), Gangway.OffOnto);
                 return;

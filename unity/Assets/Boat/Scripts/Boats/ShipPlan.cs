@@ -197,7 +197,7 @@ public static class ShipPlan
     {
         new Mast { name = "main mast", index = 0, z = MastForward, diameter = 0.65f, shrouds = -0.9f, truck = MainDeck + 21f, yards = new[] { (MainDeck + 10f, 13f), (MainDeck + 17.5f, 9.5f) } },
         new Mast { name = "fore mast", index = 1, z = MastForward + MastSpread, diameter = 0.6f, shrouds = -1.6f, truck = MainDeck + 18.5f, yards = new[] { (MainDeck + 8.8f, 11.6f), (MainDeck + 15.4f, 8.6f) } },
-        new Mast { name = "mizzen mast", index = 2, z = MastForward - MastSpread, diameter = 0.55f, shrouds = 0.9f, truck = MainDeck + 16f, yards = new[] { (MainDeck + 7.8f, 10.2f), (MainDeck + 13.6f, 7.6f) } },
+        new Mast { name = "mizzen mast", index = 2, z = MastForward - MastSpread, diameter = 0.55f, shrouds = -0.9f, truck = MainDeck + 16f, yards = new[] { (MainDeck + 7.8f, 10.2f), (MainDeck + 13.6f, 7.6f) } },
     };
 
     public static Mast MainMast => Masts[0];
@@ -345,7 +345,7 @@ public static class ShipPlan
         foreach (float side in new[] { -1f, 1f })
         {
             string name = side < 0f ? "port" : "starboard";
-            list.Add(new Stair($"the {name} stair to the wheel deck", MainDeckRoom, WheelDeckRoom, new Vector3(side * 2.35f, MainDeck, Break + 3.5f), new Vector3(side * 2.35f, WheelDeck, Break), 15));
+            list.Add(new Stair($"the {name} stair to the wheel deck", MainDeckRoom, WheelDeckRoom, new Vector3(side * WheelStairOut, MainDeck, WheelStairFoot), new Vector3(side * WheelStairOut, WheelDeck, Break), 15));
             list.Add(new Stair($"the {name} stair to the fore deck", MainDeckRoom, ForeDeckRoom, new Vector3(side * 1.85f, MainDeck, Forecastle - 2.75f), new Vector3(side * 1.85f, ForeDeck, Forecastle), 12));
         }
         return list.ToArray();
@@ -361,12 +361,13 @@ public static class ShipPlan
                 float half = HullPlan.HalfWidth(Lines, z);
                 var foot = new Vector3(side * half, MainDeck + Rail, z);
                 var head = m == MainMast ? NestHead(side, z) : MastHead(m, foot);
-                list.Add(new Ladder(m, side, foot, head, new Vector3(side * (Inside(z, MainDeck) - 0.5f), MainDeck, z)));
+                float standZ = z < WheelStairFoot && z > Break ? WheelStairFoot + StandOffTheStair : z;
+                list.Add(new Ladder(m, side, foot, head, new Vector3(side * (Inside(standZ, MainDeck) - 0.5f), MainDeck, standZ)));
             }
         return list.ToArray();
     }
 
-    public const float LadderUnderTop = 0.12f, LadderOnMast = 0.04f, LadderUnderYard = 0.4f;
+    public const float LadderUnderTop = 0.12f, LadderOnMast = 0.04f, LadderUnderYard = 0.4f, WheelStairOut = 1.85f, WheelStairFoot = Break + 3.5f, StandOffTheStair = 0.5f;
 
     static Vector3 NestHead(float side, float footZ)
     {

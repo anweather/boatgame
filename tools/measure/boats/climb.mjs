@@ -1,15 +1,17 @@
 #!/usr/bin/env node
-// The ship's rope ladders climbed by the player (B264), in the open Editor's Play mode: the ship laid, cast off, her sails set and held 100 degrees off the wind in a 1 m swell; the player stands by the main mast's port ladder, looks at it and closes both hands (a rung taken), climbs hand over hand into the crow's nest, looks out, then takes the ladder's head and climbs down onto the main deck. Read back every tenth of a second: each wrist against its rung (the hands guard's 0.08 m; the rung of this frame or of the one before, as the body is laid a frame after the hands are set), the body's nearest to the main mast, how far aft of her course it is, and still aboard; then the eye's height in the nest over the sea. Prints a line a leg and "climb: as meant" or what was not; --film <folder> films the climb from one's own eyes and, again, from beside (third person), as MP4s by ffmpeg, and a picture from the nest.
+// The ship's rope ladders climbed by the player (B264), in the open Editor's Play mode: the ship laid, cast off, her sails set and held 100 degrees off the wind in a 1 m swell; the player stands by the main mast's port ladder, looks at it and closes both hands (a rung taken), climbs hand over hand into the crow's nest, looks out, then takes the ladder's head and climbs down onto the main deck. Read back every tenth of a second: each wrist against its rung (the hands guard's 0.08 m; the rung of this frame or of the one before, as the body is laid a frame after the hands are set), the body's nearest to the main mast, how far aft of her course it is, and still aboard; then the eye's height in the nest over the sea. Prints a line a leg and "climb: as meant" or what was not; --film <folder> films the climb from one's own eyes and, again, from beside (third person), as MP4s by ffmpeg, and a picture from the nest. Also the view's largest move in one frame about each step on or off the ladder (B312: eased over Sailor.EaseFor); --as-before snaps them as before B312.
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import * as editor from '../../lib/editor.mjs';
 import { take } from '../../lib/lock.mjs';
 import { encode } from '../../lib/guard.mjs';
+import * as jumps from '../../lib/view-jumps.mjs';
 
-const usage = 'node tools/measure/boats/climb.mjs [--film <folder>] [--ladder <n>]';
+const usage = 'node tools/measure/boats/climb.mjs [--film <folder>] [--ladder <n>] [--as-before]';
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }
 const filmAt = args.includes('--film') ? path.resolve(args[args.indexOf('--film') + 1]) : null;
+const asBefore = args.includes('--as-before');
 const ladder = Number(args.includes('--ladder') ? args[args.indexOf('--ladder') + 1] : 0);
 export const WristLimit = 0.08;
 const pre = `var inv = System.Globalization.CultureInfo.InvariantCulture; var o = OwnRafts.Instance; var sh = o.ship; var s = Sailor.Mine; UnityEngine.Vector3 Wrist(int i) => s.Robot != null ? s.Robot.HandAt(i) : s.GetComponentInChildren<Arms>(true).Hand(i).position;`;
@@ -57,6 +59,8 @@ try {
   if (await editor.playing()) { await editor.stopPlay(); await editor.until('return !UnityEngine.Application.isPlaying;', { seconds: 120 }); }
   await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && Sailor.Mine != null && OwnRafts.Instance != null && Village.Instance != null' });
   console.log(await ev('o.LayShip(); sh.MakeFast(null, 0f); s.Board(sh); sh.SetSails(1f); var sky = Sky.Instance; sky.driveSea = false; var w = Sea.Instance.weather; w.swellHeight = 1f; w.swellLength = 120f; Sea.Instance.weather = w; var ap = sh.gameObject.AddComponent<Autopilot>(); ap.offWind = 100f; return "aboard, under way";'));
+  await ev(`Sailor.Eases = ${asBefore ? 'false' : 'true'}; return 1;`);
+  await ev(jumps.install({ frame: 'OwnRafts.Instance.ship.transform', state: 's.OnALadder ? "on the ladder" : s.transform.localPosition.y > 5f ? "in the nest" : "on the deck"' }));
   await editor.seconds(20);
   const rounds = filmAt ? [false, true] : [false];
   for (const third of rounds) {
@@ -103,8 +107,11 @@ try {
   const dropped = await ev('return (s.OnALadder ? "still on it" : "dropped") + string.Format(inv, ", the feet {0:0.00} m in her frame", s.transform.localPosition.y);');
   console.log(`${dropped.startsWith('dropped') ? 'ok  ' : 'NOT '} both hands let go: ${dropped}`);
   legs.push(dropped.startsWith('dropped'));
+  await editor.seconds(1);
+  for (const j of jumps.lines(await ev(jumps.read))) console.log(`the view's largest move in one frame, ${j.what}: ${j.most.toFixed(3)} m${asBefore ? ' (as before B312)' : ''}`);
 } catch (e) { editor.fail(e); ok = false; } finally {
-  await ev('Settings.ThirdPerson = false; return 1;').catch(() => { });
+  await ev(jumps.remove).catch(() => { });
+  await ev('Sailor.Eases = true; Settings.ThirdPerson = false; return 1;').catch(() => { });
   await editor.stopPlay().catch(() => { });
 }
 ok &&= legs.every(Boolean) && worstWrist <= WristLimit && nearestMast > 0.15 && nearestAft > 0.3 && offBoard === 0;

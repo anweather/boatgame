@@ -587,6 +587,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
         using var cost = Cost.Of("Sailor.LateUpdate");
         if (view == null) return;
         PlaceEyesAndBody();
+        EaseView();
         PlaceDrawnView();
     }
 

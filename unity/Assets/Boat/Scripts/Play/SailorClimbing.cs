@@ -16,6 +16,7 @@ public partial class Sailor
         var eyes = boat.transform.InverseTransformPoint(eye.position);
         var look = boat.transform.InverseTransformDirection(eye.forward);
         if (!ShipClimb.Taken(eyes, look, out int ladder, out float t)) return false;
+        EaseTheView();
         Climbing = ladder;
         ClimbedTo = t;
         var facing = ShipClimb.Facing(ladder);
@@ -60,6 +61,7 @@ public partial class Sailor
     void OffTheLadder(Vector3 onto, string where)
     {
         Debug.Log($"CLIMB stepped off the {ShipClimb.Of(Climbing).mast.name}'s ladder {where}");
+        EaseTheView();
         Climbing = -1;
         feet = onto;
         feet.y = ShipWalk.FloorUnder(onto + Vector3.up * 0.1f, onto.y);
