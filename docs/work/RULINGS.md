@@ -49,6 +49,8 @@ New ones are added here by the curator, newest last.
   go and come back: asks, coins, the stall, fishing, hired hands, moved up as fast as the user's answers allow; (5) land
   worth going to; (6) the sea and sky's polish, faults only, the rest parked; (7) housekeeping, one or two between
   feature batches.
+- 2026-11-24: After Alpha 0.0.12 is cut, new features pause: the user plays it, and the builders mend what the playtest
+  finds before any feature is taken up again (the user). The fire's drawing (X15) and the rest wait for that.
 
 ## Releases
 
