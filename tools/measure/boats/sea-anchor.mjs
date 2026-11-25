@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-// The sea anchor streamed by a hand while the ship lies beam-on in a great storm (B314, as B309's capsize take): Play mode in the open Editor, the storm skip point's sea, the ship laid beam-on, a hand on the anchor's line paying the cone out to its 36 m and the player then at the peg; every quarter second for the first 10 s the line out, the cone over or under the sea, how wet it is, its pull and whether the hand holds, then every 10 s her head off the sea, her deck's tilt, the pull and the water in her; at the end the largest pull and tilt, when, and her head off the sea on average over the last 4 minutes. --minutes n (10), --off d lays her d degrees off head to sea (90, beam-on), --floating lays her afloat on the sea there and level with it (else at the sea's level, as B309 laid her), --no-cone leaves the cone stowed (she lies beam-on as laid, the same lines), --look-open looks at the cone with the hands open as B309's take did (the hand lets go), --wind w, --film <folder> films it (from off her bow for the first 20 s, then from astern).
+// The sea anchor streamed by a hand while the ship lies beam-on in a great storm (B314, as B309's capsize take): Play mode in the open Editor, the storm skip point's sea, the ship laid beam-on, a hand on the anchor's line paying the cone out to its 36 m and the player then at the peg; every quarter second for the first 10 s the line out, the cone over or under the sea, how wet it is, its pull and whether the hand holds, then every 10 s her head off the sea, her deck's tilt, the pull and the water in her; at the end the largest pull and tilt, when, and her head off the sea on average over the last 4 minutes. --minutes n (10), --off d lays her d degrees off head to sea (90, beam-on), --floating lays her afloat on the sea there and level with it (else at the sea's level, as B309 laid her), --no-cone leaves the cone stowed (she lies beam-on as laid, the same lines), --look-open looks at the cone with the hands open as B309's take did (the hand lets go), --wind w, --gusts g (the storm's own: 1), --swell h,length (the storm's own: 6,260), --core-sea the core's great storm's sea (wind 5.5, no gusts, a 1.29 m swell 101 m long along the wind: QuickRun.Seas), --closely s the quarter-second lines for that many seconds (10), --film <folder> films it (from off her bow for the first 20 s, then from astern).
 import { mkdirSync, rmSync, readdirSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import * as editor from '../../lib/editor.mjs';
 import { take } from '../../lib/lock.mjs';
 
-const usage = `node tools/measure/boats/sea-anchor.mjs [--minutes 10] [--no-cone] [--floating] [--off 90] [--look-open] [--wind w] [--film <folder>] [--log <file>]
+const usage = `node tools/measure/boats/sea-anchor.mjs [--minutes 10] [--no-cone] [--floating] [--off 90] [--look-open] [--wind w] [--gusts g] [--swell h,length] [--core-sea] [--film <folder>] [--log <file>]
     the first 10 s a line each quarter second, then a line each 10 s, then
     "largest pull ... rolled at most ... off the sea over the last 4 minutes ... lived|OVER" (exit 1 if over)`;
 const args = process.argv.slice(2);
@@ -17,9 +17,13 @@ const lookOpen = args.includes('--look-open');
 const noCone = args.includes('--no-cone');
 const floating = args.includes('--floating');
 const offSea = Number(option('--off', 90));
-const wind = option('--wind', null);
+const coreSea = args.includes('--core-sea');
+const wind = option('--wind', coreSea ? '5.5' : null);
+const gusts = option('--gusts', coreSea ? '0' : null);
+const swell = option('--swell', coreSea ? '1.29,101' : null);
 const filmTo = option('--film', null);
 const logTo = option('--log', null);
+const closely = Number(option('--closely', 10));
 
 const r = async (code) => editor.text(await editor.evaluate(code));
 const ship = `var inv = System.Globalization.CultureInfo.InvariantCulture; var ship = OwnRafts.Instance.ship; var sea = Sea.Instance; var s = Sailor.Mine; var up = UnityEngine.Vector3.up;`;
@@ -62,6 +66,8 @@ try {
   await editor.until('return Castaway.Instance.CanSkip;', { seconds: 60, what: 'the skip points open' });
   await r('Castaway.Instance.SkipToStorm(); Sky.Instance.SetHour(14f); return 1;');
   if (wind) await r(`var sea = Sea.Instance; var w = sea.weather; w.windStrength = ${Number(wind)}f; sea.weather = w; return 1;`);
+  if (gusts) await r(`var sea = Sea.Instance; var w = sea.weather; w.gusts = ${Number(gusts)}f; sea.weather = w; return 1;`);
+  if (swell) { const [h, l] = swell.split(',').map(Number); await r(`var sea = Sea.Instance; var w = sea.weather; w.swellHeight = ${h}f; w.swellLength = ${l}f; w.swellToward = w.windToward; sea.weather = w; return 1;`); }
   await editor.seconds(3);
   await r(`${ship} ship.gameObject.SetActive(true); OwnRafts.Instance.ShipForMe(); return 1;`);
   await editor.seconds(2);
@@ -71,14 +77,15 @@ var turned = UnityEngine.Quaternion.LookRotation(across, up); ${floating ? 'at =
   await editor.seconds(2);
   await r(`${ship} s.Board(ship, ship.transform.TransformPoint(ship.Anchor.cleat + new UnityEngine.Vector3(0f, 0f, -1.2f))); return 1;`);
   await editor.seconds(1.5);
-  say(await r(`${ship} return string.Format(inv, "the ship laid ${offSea} degrees off head to sea, the wind level {0:0.0}, the sea {1:0.0} m significant; aboard {2}; the water under her {3:0} m; the cone bends on: {4}; the line pulls at her stem {5:0.00} m over her waterline, the post {6:0.00}", sea.weather.windStrength, sea.Waves.SignificantHeight, s.boat == ship, sea.level - (Islands.Instance != null ? Islands.Instance.HeightAt(new UnityEngine.Vector2(ship.transform.position.x, ship.transform.position.z)) : -999f), ship.Step.BendsOnTheCone(ship.design, ship.transform.TransformPoint(ship.Anchor.cleat)), ship.SeaAnchor.stem.y - BoatStep.WaterlineOf(ship.design), ship.Anchor.cleat.y - BoatStep.WaterlineOf(ship.design));`));
+  say(await r(`${ship} return string.Format(inv, "the ship laid ${offSea} degrees off head to sea, the wind level {0:0.0}, the sea {1:0.0} m significant; aboard {2}; the water under her {3:0} m; the cone bends on: {4}; the line pulls at her stem {5:0.00} m over her waterline, the post {6:0.00}; gusts {7:0.0}, the swell {8:0.0} m {9:0} m long; her mass {10:0} kg, its middle {11}, her inertia {12} turned {13}", sea.weather.windStrength, sea.Waves.SignificantHeight, s.boat == ship, sea.level - (Islands.Instance != null ? Islands.Instance.HeightAt(new UnityEngine.Vector2(ship.transform.position.x, ship.transform.position.z)) : -999f), ship.Step.BendsOnTheCone(ship.design, ship.transform.TransformPoint(ship.Anchor.cleat)), ship.SeaAnchor.stem.y - BoatStep.WaterlineOf(ship.design), ship.Anchor.cleat.y - BoatStep.WaterlineOf(ship.design), sea.weather.gusts, sea.weather.swellHeight, sea.weather.swellLength, ship.Body.mass, ship.Body.centerOfMass.ToString("0.00"), ship.Body.inertiaTensor.ToString("0"), ship.Body.inertiaTensorRotation.eulerAngles.ToString("0.0"));`));
   if (filmTo) await film();
   await r(`${ship} var rec = new System.Collections.Generic.List<string>(); var most = new float[6]; System.AppDomain.CurrentDomain.SetData("b314.rec", rec); System.AppDomain.CurrentDomain.SetData("b314.most", most);
 float t0 = GameClock.Time, next = 0f; most[5] = t0; float letGo = -1f; bool tookIt = false;
-UnityEngine.Events.UnityAction hook = () => { if (ship == null) return; float t = GameClock.Time - t0; var a = ship.SeaAnchor; float tilt = UnityEngine.Vector3.Angle(ship.transform.up, up);
+int ring = HullPlan.HalfSection * 2 + 1;
+UnityEngine.Events.UnityAction hook = () => { if (ship == null) return; float t = GameClock.Time - t0; var a = ship.SeaAnchor; float tilt = UnityEngine.Vector3.Angle(ship.transform.up, up); float bsum = 0f, bmost = 0f; for (int st = 0; st <= HullPlan.Stations; st++) { float x1 = ship.Hull.Water.BreakingOf(st * ring), x2 = ship.Hull.Water.BreakingOf(st * ring + ring - 1); bsum += x1 + x2; bmost = UnityEngine.Mathf.Max(bmost, UnityEngine.Mathf.Max(x1, x2)); } float bmean = bsum / (2f * (HullPlan.Stations + 1)); float osum = 0f; for (int st = 0; st <= HullPlan.Stations; st++) { osum += sea.BreakingAt(ship.Hull.Water.CornerOf(st * ring)) + sea.BreakingAt(ship.Hull.Water.CornerOf(st * ring + ring - 1)); } float omean = osum / (2f * (HullPlan.Stations + 1)); var e0 = ship.Hull.Water.CornerOf(0); var eLast = ship.Hull.Water.CornerOf(ring - 1); var eMid = ship.Hull.Water.CornerOf((HullPlan.Stations / 2) * ring);
  if (a.Pull > most[0]) { most[0] = a.Pull; most[1] = t; } if (tilt > most[2]) { most[2] = tilt; most[3] = t; } if (t >= 60f && tilt > most[4]) most[4] = tilt;
  bool held = s.Holding[0] != null && s.Holding[0].grip == Grip.Anchor; if (held) tookIt = true; if (tookIt && !held && letGo < 0f && t < 10f && a.Out < 35.9f) { letGo = t; rec.Add(string.Format(inv, "  the hand let go of the line at {0:0.00} s", t)); }
- if (t >= next && t < 10.01f) { next += 0.25f; float sh = sea.HeightAt(a.Cone); rec.Add(string.Format(inv, "t {0,5:0.00} s: {1,4:0.0} m out, the cone {2,5:0.0} m {3} the sea, wet {4:0.00}, taut {5}, pull {6,6:0.0} kN; the hand holds {7}, working {8:0.0}; deck tilt {9:0} degrees", t, a.Out, UnityEngine.Mathf.Abs(a.Cone.y - sh), a.Cone.y >= sh ? "over" : "under", a.Wet, a.Taut, a.Pull / 1000f, held, s.Anchoring, tilt)); } };
+ if (t >= next && t < ${closely}.01f) { next += 0.25f; float sh = sea.HeightAt(a.Cone); rec.Add(string.Format(inv, "t {0,5:0.00} s: {1,4:0.0} m out, the cone {2,5:0.0} m {3} the sea, wet {4:0.00}, taut {5}, pull {6,6:0.0} kN; the hand holds {7}, working {8:0.0}; deck tilt {9:0} degrees, water in her {10:0.0} m3, the wind {11:0.0} m/s, rolling {12:0} deg/s, her windage {13:0} kN, the sea under her middle {14:0.0} m over its level, breaking at her gunwale {15:0.000} (most {16:0.00}), the crests {17:0.0} m/s, asked again {18:0.000}, edge 0 at {19} and {20}, mid-station {21}, her middle {22}", t, a.Out, UnityEngine.Mathf.Abs(a.Cone.y - sh), a.Cone.y >= sh ? "over" : "under", a.Wet, a.Taut, a.Pull / 1000f, held, s.Anchoring, tilt, ship.Bilge.Water, sea.WindAt(ship.transform.position).magnitude, UnityEngine.Vector3.Dot(ship.Body.angularVelocity, ship.transform.forward) * UnityEngine.Mathf.Rad2Deg, ship.Step.WindageForce.magnitude / 1000f, sea.HeightAt(ship.transform.position) - sea.level, bmean, bmost, ship.Hull.Water.CrestVelocity.magnitude, omean, ship.transform.InverseTransformPoint(e0).ToString("0.0"), ship.transform.InverseTransformPoint(eLast).ToString("0.0"), ship.transform.InverseTransformPoint(eMid).ToString("0.0"), ship.transform.position.ToString("0"))); } };
 System.AppDomain.CurrentDomain.SetData("b314.hook", hook); UnityEngine.Application.onBeforeRender += hook; return 1;`);
   if (!noCone) {
     say(`the hand on the anchor's line: ${await r(`${ship} return s.TestGrab(0, Grip.Anchor).ToString();`)}`);
@@ -86,7 +93,7 @@ System.AppDomain.CurrentDomain.SetData("b314.hook", hook); UnityEngine.Applicati
   } else say('the cone left stowed');
   if (lookOpen) await r(`${ship} s.TestLook(() => ship.ConeOnLine && ship.SeaAnchor.Out > 1f ? ship.SeaAnchor.Cone : ship.transform.position + ship.transform.forward * 30f); return 1;`);
   const off = `var wt = sea.weather.windToward; var from = -new UnityEngine.Vector3(wt.x, 0f, wt.y).normalized; var f = ship.transform.forward; f.y = 0f; float off = UnityEngine.Vector3.SignedAngle(from, f.normalized, up);`;
-  await gameSeconds(10.5);
+  await gameSeconds(Math.max(10.5, closely + 0.5));
   for (const l of (await r('return string.Join("\\n", (System.Collections.Generic.List<string>)System.AppDomain.CurrentDomain.GetData("b314.rec"));')).split('\n')) say(l);
   for (let t = 0; t < 30; t += 2) {
     const o = Number(await r(`${ship} return ship.SeaAnchor.Out.ToString(inv);`));
