@@ -995,7 +995,7 @@ export function shipWater(logs) {
   for (const [clock, a] of h) {
     const b = j.get(clock);
     if (!b || a.water < 10 || b.water < 10) continue;
-    const kind = a.heel < 2 && b.heel < 2 ? 'upright' : a.heel > 12 && b.heel > 12 ? 'heeled' : null;
+    const kind = a.heel < 4 && b.heel < 4 ? 'upright' : a.heel > 12 && b.heel > 12 ? 'heeled' : null;
     if (kind) apart[kind].push(Number.isFinite(a.sheet) && Number.isFinite(b.sheet) ? Math.abs(a.sheet - b.sheet) : Infinity);
   }
   const most = (l) => (l.length ? f(Math.max(...l), 3) : '?');

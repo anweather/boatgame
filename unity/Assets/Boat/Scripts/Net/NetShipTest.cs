@@ -13,7 +13,7 @@ public class NetShipTest : MonoBehaviour
 
     public const float AboardDone = 15f, WalksAtMost = 420f;
 
-    public const float Flooded = 20f, Heeled = 15f, HeldFor = 10f, SeenFor = 4f;
+    public const float Flooded = 20f, Heeled = 15f, Upright = 4f, HeldFor = 10f, SeenFor = 4f;
 
     static readonly float[] Within = { 0.6f, 0.35f, -1f, 0.4f, 0.4f, 0.5f };
     static readonly float[] LegSeconds = { 40f, 10f, 20f, 25f, 25f, 25f };
@@ -124,7 +124,7 @@ public class NetShipTest : MonoBehaviour
     {
         bool flooded = !ship.Stowed && ship.Bilge.Water > Flooded * 0.5f;
         float heel = Heel(ship);
-        uprightSince = flooded && heel < 2f ? (uprightSince < 0f ? GameClock.Time : uprightSince) : -1f;
+        uprightSince = flooded && heel < Upright ? (uprightSince < 0f ? GameClock.Time : uprightSince) : -1f;
         heeledSince = flooded && heel > Heeled - 3f ? (heeledSince < 0f ? GameClock.Time : heeledSince) : -1f;
         if (!uprightShot && uprightSince >= 0f && GameClock.Time - uprightSince > SeenFor)
         {
@@ -151,6 +151,7 @@ public class NetShipTest : MonoBehaviour
         string path = FilmPath(name);
         var main = Camera.main;
         if (path == null || main == null) return;
+        System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(path));
         var c = new GameObject("Net ship test camera").AddComponent<Camera>();
         c.CopyFrom(main);
         c.enabled = false;
