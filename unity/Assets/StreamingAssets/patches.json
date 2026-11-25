@@ -15,7 +15,12 @@
     "dryingNight": 0.15,
     "dryingSun": 0.5,
     "dryingWind": 0.35,
-    "freshWind": 9
+    "freshWind": 9,
+    "rainDamps": 120,
+    "rainSoaks": 600,
+    "sprayBand": 0.3,
+    "bucketReach": 0.5,
+    "soakedGrip": 0.45
   },
   "materials": {
     "plank": { "catchHeat": 100, "burnSeconds": 30, "heatOut": 16, "dampHolds": 15, "dampDries": 600, "soakedDries": 1200 },

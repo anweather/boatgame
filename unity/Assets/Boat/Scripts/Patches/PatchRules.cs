@@ -36,6 +36,11 @@ public sealed class PatchRule
     public static readonly PatchRule DryingSun = new("dryingSun", 0.5f, "drying full sun adds");
     public static readonly PatchRule DryingWind = new("dryingWind", 0.35f, "drying a fresh breeze adds");
     public static readonly PatchRule FreshWind = new("freshWind", 9f, "the wind in m/s that dries fully");
+    public static readonly PatchRule RainDamps = new("rainDamps", 120f, "seconds of full rain that make a dry patch open to the sky damp");
+    public static readonly PatchRule RainSoaks = new("rainSoaks", 600f, "seconds more of full rain that soak a damp one");
+    public static readonly PatchRule SprayBand = new("sprayBand", 0.3f, "how far over the sea's surface its spray damps a patch (m)");
+    public static readonly PatchRule BucketReach = new("bucketReach", 0.5f, "how far round where it lands a bucket emptied soaks (m)");
+    public static readonly PatchRule SoakedGrip = new("soakedGrip", 0.45f, "the share of a dry deck's grip a soaked patch gives underfoot, a damp one halfway (1: the grip off)");
 
     public static IReadOnlyList<PatchRule> All => all;
 

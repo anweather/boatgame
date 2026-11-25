@@ -346,7 +346,12 @@ public sealed class Patches
 
     public void Wet(int i, Wetness to)
     {
-        if (to <= (Wetness)wet[i]) return;
+        if (to < (Wetness)wet[i]) return;
+        if (to == (Wetness)wet[i])
+        {
+            if (to != Wetness.Dry) dryMs[i] = 0;
+            return;
+        }
         if (to == Wetness.Soaked && burning[i]) Douse(i);
         else if (!burning[i])
         {

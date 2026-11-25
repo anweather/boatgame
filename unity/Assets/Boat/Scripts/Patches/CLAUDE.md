@@ -51,6 +51,25 @@ The study behind it: `docs/design/studies/5e-effects-engine.md`; the user's answ
   the debug settings that set `Rules` on the host; send the rules' text and each thing's `DialsRecord` with the patches
   and keep the record in the save.
 
+## Wet from the sea and the rain, dried by sun and wind (X13)
+
+- **`PatchWeather(set)`**, on the host, one a thing: `Step(rain, sun, wind)` is one patches step. Rain (0 to 1) wets
+  the patches open to the sky (`OpenToRain`: no patch of another skin over them, sails aside, worked out once), damp
+  after `rainDamps` s of full rain and soaked after `rainSoaks` s more; nothing dries while it rains, and after it
+  sun and wind dry by `PatchRules.Drying`.
+- **The water:** `SoakUnder(waterAt)` soaks every patch under the sea (`waterAt(place)`: the sea's height in the
+  thing's frame at that patch) and damps those within `sprayBand` over it: the hull under the waterline and the deck
+  where a wave comes over the side; call it each step. `SoakUnderLevel(y)` is the bilge (the lower deck from the
+  bottom up). `Crest(at, reach)` is a crest that comes aboard (B286 calls it where it lands), `Bucket(at)` a bucket
+  emptied (`bucketReach` round it; X14's bucket on a fire is the same call). Wetting a patch again holds off its
+  drying (`Patches.Wet` with its own wetness restarts the drying).
+- **Grip underfoot (`PatchGrip`):** `Of(wetness)` is the share of a dry deck's grip (`soakedGrip`, damp halfway; 1 is
+  the grip off), `GripUnder(set, feet)` the patch's under the feet, `SlideSpeed`/`Slid` the slide the walking has
+  (SailorHands: past the deck's slip, 9 times the excess m/s, at most 3.5). **Unity's half:** SailorHands multiplies
+  its `slipAt` by `GripUnder` at the feet (in the hull's frame), and the ship's walk (`ShipWalk`), which never slides
+  now, slides by the same sum; the host's `PatchWeather.Step` takes the weather here (rain, sun, wind) and
+  `SoakUnder` the sea at the hull each step and `SoakUnderLevel` the bilge's level.
+
 ## Things cut into patches (X12)
 
 - **`PatchShapes`** (here): the shapes a skin is cut in, `Flat` (a floor's outline), `Strip`, `Mast` (a ring round a
