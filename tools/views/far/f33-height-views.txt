@@ -1,0 +1,22 @@
+# F33: the sea and the clouds from high up, at 100, 300, 1,000 and 3,000 m over the open sea 2 km out from the dock,
+# flown there at noon: level, 30 degrees down and straight down, and at 1,000 and 3,000 m looking 10 degrees up into
+# the clouds. Seed 1, the shared clock held at 2400 s. node tools/views/views.mjs tools/views/far/f33-height-views.txt <folder>
+# name  hour  place  yaw  pitch  fov  weather  with  near
+f33-0100-level    12    sea:2000,100    out   0     60  as=flown                 -   -
+f33-0100-down30   12    sea:2000,100    out   -30   60  as=flown                 -   -
+f33-0100-down     12    sea:2000,100    out   -85   60  as=flown                 -   -
+f33-0300-level    12    sea:2000,300    out   0     60  as=flown                 -   -
+f33-0300-down30   12    sea:2000,300    out   -30   60  as=flown                 -   -
+f33-0300-down     12    sea:2000,300    out   -85   60  as=flown                 -   -
+f33-1000-level    12    sea:2000,1000   out   0     60  as=flown,high=1          -   -
+f33-1000-down30   12    sea:2000,1000   out   -30   60  as=flown,high=1          -   -
+f33-1000-down     12    sea:2000,1000   out   -85   60  as=flown,high=1          -   -
+f33-1000-up10     12    sea:2000,1000   out   10    60  as=flown,high=1          -   -
+f33-3000-level    12    sea:2000,3000   out   0     60  as=flown,high=1          -   -
+f33-3000-down30   12    sea:2000,3000   out   -30   60  as=flown,high=1          -   -
+f33-3000-down     12    sea:2000,3000   out   -85   60  as=flown,high=1          -   -
+f33-3000-up10     12    sea:2000,3000   out   10    60  as=flown,high=1          -   -
+# the same straight down under a clear sky, so the sea's own pattern is seen without the clouds' shadows
+f33-0300-down-clear  12  sea:2000,300    out   -85   60  as=flown,humidity=0          -   -
+f33-1000-down-clear  12  sea:2000,1000   out   -85   60  as=flown,high=1,humidity=0   -   -
+f33-3000-down-clear  12  sea:2000,3000   out   -85   60  as=flown,high=1,humidity=0   -   -

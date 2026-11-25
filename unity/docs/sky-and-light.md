@@ -75,7 +75,18 @@ shaders in `Assets/Boat/Shaders/`. The day and the night: D15,
   - `CloudShadow.hlsl`: the clouds' shadows on the sea and the land. `Sky`
     keeps a picture from above of how much sun gets through, traced by
     `CloudPass.shader`'s third pass, and dims the scene's sun by the cloud
-    over the view.
+    over the view. Its 256 texels across 9 km (35 m each) are read with a
+    cubic B-spline (four filtered taps, `CloudShadowRead`; the texels a side
+    in `_CloudShadowRect.w`), so from high up a cloud's shadow is a soft blob,
+    not a run of blurred squares (F33).
+  - **The clouds from inside or above their layer (F33, the user, flying: "horizontal lines through them").**
+    `Clouds` marches the layer along the eye's ray by `CloudLayerAlong`: from below the base as before (from the
+    base to the top), from inside it from the eye to where the ray leaves it (down through the base, or out the
+    top), and from above the top from where the ray enters to where it leaves. Before, the march always began where
+    the ray left the base's sphere, which for an eye over the base (1,500 m) lay behind the eye looking up and
+    beyond the far side looking down: from 3,000 m the clouds round the horizon were the clouds below drawn again,
+    in flat grey slabs and lines. Clouds below the horizon line from height are still not traced (the trace stops
+    at `UnderTheHorizon`; F22's).
   - Rays at sunrise and sunset (B62, B68; `SkyCommon.hlsl`, `RaysShade`):
     the clouds' shadows in the air and on the cirrus, from the sun 6
     degrees below the horizon to 15 up (gone by 20; none by moonlight).

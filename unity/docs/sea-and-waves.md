@@ -151,6 +151,17 @@ remembers the wind (D12, `docs/design/adr/0012-the-sea-is-a-wave-bank-that-remem
   `Sea.shader` also shows the village's fires on the water (`_FireAt`, set by
   `Village`) and the first trip's gust as a dark ruffled band (`Squall`, from
   `_SeaSquall`; `../Assets/Boat/Scripts/Land/CLAUDE.md`).
+- **The gusts' patches far off are not a lattice (F33, the user, flying: "I see some patterns on the water").** The
+  gusts on the water (`Gust`, the five waves of `WindGusts`, 52 to 310 m long) are drawn as they are within
+  `GustsSeenWithin` (500 m of the eye), where a sailor reads a gust's patch before it is felt, and from there to
+  `GustsGoneBy` (1,200 m) they hand over to the same five waves read at a place pushed about by a smooth noise
+  (`GustsFar`: up to `GustsFarWarp` / 2, 120 m, over `GustsFarAcross`, 260 m). Before, from high up the five waves
+  laid one regular lattice of dark and light lozenges over kilometres of sea (the repeat seen from 1,000 and 3,000 m);
+  now the far sea has the same grain swirled, with no period. What the sails feel is unchanged (`WindGusts.At`).
+  Fading the far gusts out instead left the sea from 250 m and 500 m untextured (the horizon's `flat` rule: 22 views
+  failing became 29). The far sea's want of waves from height is another cause (F23: the mesh too coarse to carry
+  them), not this one.
+  Pictures: `tools/views/far/f33-height-views.txt`, `python tools/views/far/repeat.py <picture>` (the strongest repeat).
 
 ## The sea reaches the horizon, bent by the world's shape (F05, D20)
 

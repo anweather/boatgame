@@ -184,11 +184,33 @@ Shader "Boat/Sea"
             }
 
             // How much more or less than its steady speed the wind blows here now (Sea.Gust, the same maths).
+            static const float GustsSeenWithin = 500.0, GustsGoneBy = 1200.0, GustsFarAcross = 260.0, GustsFarWarp = 240.0;
+
+            float GustHash(float2 c)
+            {
+                float3 q = frac(float3(c.xyx) * float3(0.1031, 0.1030, 0.0973));
+                q += dot(q, q.yzx + 33.33);
+                return frac((q.x + q.y) * q.z);
+            }
+
+            float GustNoise(float2 x)
+            {
+                float2 c = floor(x), f = frac(x);
+                f = f * f * (3.0 - 2.0 * f);
+                return lerp(lerp(GustHash(c), GustHash(c + float2(1, 0)), f.x), lerp(GustHash(c + float2(0, 1)), GustHash(c + float2(1, 1)), f.x), f.y);
+            }
+
             float Gust(float2 xz)
             {
                 float n = 0.0;
                 for (int i = 0; i < 5; i++) n += _SeaGust[i].w * sin(_SeaGust[i].x * xz.x + _SeaGust[i].y * xz.y + _SeaGust[i].z);
                 return max(0.35, 1.0 + _SeaGusts * clamp(n * 2.4, -1.0, 1.4));
+            }
+
+            float GustsFar(float2 xz)
+            {
+                float2 warp = float2(GustNoise(xz / GustsFarAcross), GustNoise(xz / GustsFarAcross + 31.7)) - 0.5;
+                return Gust(xz + warp * GustsFarWarp);
             }
 
             float Squall(float2 xz)
@@ -360,7 +382,7 @@ Shader "Boat/Sea"
                 float far = saturate(input.surf.z / 400.0);
                 // A gust is seen on the water before it is felt: its patch is ruffled and dark, a lull's smooth.
                 float squall = max(Squall(p.xz), BreezeWater(p.xz));
-                float gust = Gust(p.xz) + 1.6 * squall;
+                float gust = lerp(Gust(p.xz), GustsFar(p.xz), smoothstep(GustsSeenWithin, GustsGoneBy, length(_WorldSpaceCameraPos - p))) + 1.6 * squall;
                 float wind = _SeaWind.w * gust;
                 float calmRatio;
                 float calmLevel = CalmAt(p.xz, calmRatio);

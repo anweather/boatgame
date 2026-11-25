@@ -85,6 +85,36 @@ float Exit(float3 o, float3 d, float r)
     return -b + sqrt(max(b * b - c, 0.0));
 }
 
+float Enter(float3 o, float3 d, float r)
+{
+    float b = dot(o, d);
+    float c = dot(o, o) - r * r;
+    float h = b * b - c;
+    if (h < 0.0) return -1.0;
+    return -b - sqrt(h);
+}
+
+bool CloudLayerAlong(float3 o, float3 d, out float start, out float end)
+{
+    float base = Earth + _CloudBase, top = Earth + _CloudTop, high = length(o);
+    if (high < base)
+    {
+        start = Exit(o, d, base);
+        end = Exit(o, d, top);
+        return true;
+    }
+    float down = Enter(o, d, base);
+    if (high < top)
+    {
+        start = 0.0;
+        end = down > 0.0 ? down : Exit(o, d, top);
+        return true;
+    }
+    start = Enter(o, d, top);
+    end = down > 0.0 ? down : Exit(o, d, top);
+    return start > 0.0;
+}
+
 // Henyey-Greenstein, scaled so scattering the same way in every direction is 1.
 float Phase(float mu, float g)
 {
@@ -834,8 +864,8 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
     if (UnderTheHorizon(d)) return float4(0, 0, 0, 1);
     float3 camera = _WorldSpaceCameraPos;
     float3 o = float3(0.0, Earth + camera.y, 0.0);
-    float start = Exit(o, d, Earth + _CloudBase);
-    float end = Exit(o, d, Earth + _CloudTop);
+    float start, end;
+    if (!CloudLayerAlong(o, d, start, end)) return float4(0, 0, 0, 1);
     // Steps grow with distance (level of detail): about 30 m overhead, up to 400 m toward the horizon,
     // where a cloud is a few pixels. Fewer steps all round for the skybox's own march (_CloudStepScale).
     float scale = 1.0 / max(_CloudStepScale, 0.1);

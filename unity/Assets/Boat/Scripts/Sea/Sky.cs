@@ -924,7 +924,7 @@ public partial class Sky : MonoBehaviour
         {
             float texel = shadowSpan / shadowTexels;
             var corner = new Vector2(Mathf.Floor((at.x - shadowSpan * 0.5f) / texel) * texel, Mathf.Floor((at.y - shadowSpan * 0.5f) / texel) * texel);
-            var rect = new Vector4(corner.x, corner.y, 1f / shadowSpan, 1f);
+            var rect = new Vector4(corner.x, corner.y, 1f / shadowSpan, shadowTexels);
             shadowMaterial.SetVector(ShadowRectId, rect);
             Graphics.Blit(null, shadows, shadowMaterial, 2);
             Shader.SetGlobalTexture(ShadowTexId, shadows);
