@@ -546,3 +546,13 @@ the charge times `TakenIn` of the struck mast's sail set, `FurledOdds` (0.5) fur
 1 in 12 furled. Struck, the mast splits (`Sail.SplitMast`: its sail's area 0 until `MendMast` at the village), the boat sails
 on the others, and anyone on it higher than 2 m over the deck is thrown down (`ThrowsDown`, B296's `KnockedDown`). The
 glow, the hum, the flash and crack at the mast, the fall of the sail and the sailor are the Unity half.
+
+## A boat hook and an oar held (B294)
+
+`HeldPole` (core): a pole gripped at its end, its tip `length` beyond the hand (`BoatHook` 2.4 m, 2 kg; `Oar` 2.6 m,
+3.5 kg). `Fend` presses the tip on another body as a stiff arm (3,000 N a metre pressed in, never more than 300 N), the
+push on that body at the tip and the same back on the holder's at the hand, so a boat fended off slows and is pushed away
+by its own physics. `Strike` gives the struck body the blow's impulse and returns the blow (half a third of the pole's
+mass times the tip's closing speed squared); `Knocks` says a blow of 40 J or more knocks a sailor down (B296's
+`KnockedDown.Knock`): from 11 m/s at a boat hook's tip, 8.3 m/s at an oar's. Held, swung and heard, and which hand holds
+it, are the Unity half.
