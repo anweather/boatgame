@@ -11,6 +11,7 @@ using UnityEngine;
 public class Bilge
 {
     const float WaterDensity = 1025f, Gravity = 9.81f;
+    public const float HullHolds = 1.2f, FoughtShare = 0.75f;
 
     // Over a gunwale under the water by h, a side of length b passes Q = Cd (2/3) sqrt(2g) b h^1.5
     // (a sharp-crested weir, Cd about 0.62).
@@ -149,7 +150,7 @@ public class Bilge
         launching -= dt;
 
         // In: over each stretch of gunwale that's under the sea, and through the seams.
-        float q = (design.leak + holed) * 0.001f + ported;
+        float q = (design.leak + holed + fought) * 0.001f + ported;
         Broke = 0f;
         if (launching <= 0f && Vector3.Dot(body.Up, Vector3.up) > 0f)
         {
@@ -331,6 +332,18 @@ public class Bilge
     /// <summary>Water coming in through holes knocked in the hull (litres a second): Boat.Strike adds to it.</summary>
     public float holed;
     public float ported;
+    public float fought;
+
+    public static float HoledBy(float struckBy) => struckBy <= HullHolds ? 0f : Mathf.Min((struckBy - HullHolds) * (struckBy - HullHolds) * 0.5f, 12f);
+
+    public float FullCrewBails => Mathf.Max(1, design.rowers) * scoop / scoopPeriod * 1000f;
+
+    public float FoughtMost => Mathf.Max(0f, FoughtShare * FullCrewBails - design.leak);
+
+    public void Fought(float litres)
+    {
+        if (Hold > 0f) fought = Mathf.Min(fought + Mathf.Max(0f, litres), FoughtMost);
+    }
 
     /// <summary>The water in it as another machine has it (a copy of its boat).</summary>
     public void Show(float water) => Water = Mathf.Clamp(water, 0f, Mathf.Max(Hold, 0f));
@@ -338,6 +351,7 @@ public class Bilge
     public void Empty()
     {
         holed = 0f;
+        fought = 0f;
         Water = 0f;
         shift = shiftSpeed = Vector2.zero;
         started = false;

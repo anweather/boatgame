@@ -439,6 +439,16 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   (`StrengthOf`) is the wind's push on its sail's whole area in a fresh breeze, 0.5 rho 9^2 A (the user, 2026-11-24: a
   worn line is a danger "from a fresh breeze up"; it was the push that breaks the mast, which only a gale nears): the
   raft's 595 N, its sheet hauled hard in 9 m/s loaded about three quarters. A sound line never parts. `LineChafeTests`.
+- **Rammed, holed, never sunk by the fight alone (B295, D24; its core half):** `Ramming` (plain, in the core) is the
+  hull strike both ways: the closing speed along the blow is shared out by the two masses (a push of `(1 + Bounce)`
+  times their shared mass times it, `Bounce` 0.3), each hull loses its share of speed and is holed by it as on a
+  reef (`Bilge.HoledBy`: nothing to 1.2 m/s, then half the square of the rest in litres a second, at most 12), the
+  hull whose stem took it (`AtTheStem`, its fore 15%) half as much. A fight's holes go to `Bilge.fought`, held under
+  `Bilge.FoughtMost`: three quarters of what her full crew bails (`FullCrewBails`, the design's rowers at a bucket
+  each) less her own leak, so a crew bailing as hard as it can keeps her afloat; a reef's holes (`holed`) and the
+  sea over the side are not capped. `Ramming.Strike` pushes both bodies apart at the point, one push both ways.
+  `RamTests`. In play nothing calls it yet: two boats meeting are PhysX's, and `Boat.Touch` leaves another boat's
+  touch alone.
 - **Netcode** holds a body kinematic until spawned: anything measured from a
   boat's body at startup must allow for it (`Boat.SetUpBody`).
 
