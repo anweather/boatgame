@@ -339,6 +339,7 @@ The save itself is `SaveGame`, in the core (`../Save/CLAUDE.md`); `PauseMenu` ma
     `BoatOf`). A crew member the load finds in no save is put beside the host; one on a local network is known by a
     lasting number of its own (`Settings.PlayerNumber`, kept with the settings, shared as `NetSailor.LastingNumber`;
     "player N" in the save), where before it was "client N", which a new session numbers again.
+  - 20: the game's version that wrote it (B337, `game`, `Application.version`), for the line a refused newer save shows at the start ("Saved by Boat 0.0.13; this is 0.0.12"); a save that will not read is set aside as `save.newer.json` or `save.unread.json`, never deleted (`../Save/CLAUDE.md`). At the start, once the island is ready, the menu opens with that line (`PauseMenu.Notice`); `-notice-picture <file>` pictures it 4 s later.
 - **A loaded raft is laid on the sea as it is now** (B227, `PauseMenu.OnTheSeaNow`): a load puts the world's
   clock back but not the shared clock the waves run on, so the raft's saved height and tilt meet another
   wave. Over open water (the ground more than `OpenWaterUnder`, 1 m, below the sea) the raft is set afloat

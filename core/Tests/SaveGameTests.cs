@@ -169,6 +169,7 @@ public class SaveGameTests
         if (version >= 19)
             n.Add("canoeLaid", true).Add("canoeAt", V3(CanoeAt)).Add("canoeTurn", Q(PartTurn[0])).Add("shipAnchorOut", 9.5f).Add("shipAnchorStone", V3(AnchorStone)).Add("shipAnchorOnBed", true)
                 .Add("lashings", new object[] { new Node().Add("keep", "Own raft 1").Add("join", "Own raft 2").Add("beams", 2) }).Add("aboardBoat", "Village canoe");
+        if (version >= 20) n.Add("game", "0.0.12");
         return Text(n);
     }
 
@@ -276,6 +277,7 @@ public class SaveGameTests
             e.shipConeOut = 36f;
             e.shipCone = ShipCone;
         }
+        if (version >= 20) e.game = "0.0.12";
         e.loomSince = version >= 7 ? LoomSince : World;
         return Loaded(e);
     }
@@ -427,6 +429,49 @@ public class SaveGameTests
             SaveGame.Write(old, "save.json", loaded, Json);
             Assert.AreEqual(OldSave(v), old.Text("save.bak"), $"v{v} kept as it was");
             Assert.AreEqual(Json.Write(Expected(v)), old.Text("save.json"), $"v{v} written again as today's save of the same game");
+        }
+    }
+
+    [Test]
+    public void ASaveThatWillNotReadIsSetAsideNeverDeleted()
+    {
+        var store = new MemorySaveStore();
+        string newer = OldSave(SaveGame.Version).Replace("\"version\": " + SaveGame.Version, "\"version\": " + (SaveGame.Version + 1)).Replace("\"game\": \"0.0.12\"", "\"game\": \"0.0.13\"");
+        store.Put("save.json", newer);
+        Assert.AreEqual("Saved by Boat 0.0.13; this is 0.0.12. Saving here keeps it aside as save.newer.json", SaveGame.Refused(store, "save.json", Json, "0.0.12"));
+        var mine = Expected(SaveGame.Version);
+        SaveGame.Write(store, "save.json", mine, Json);
+        Assert.AreEqual(newer, store.Text("save.newer.json"), "the newer save is kept, character for character");
+        Assert.AreEqual(Json.Write(mine), store.Text("save.json"));
+        Assert.IsNull(SaveGame.Refused(store, "save.json", Json, "0.0.12"));
+        store.Put("save.json", "{ not a save");
+        Assert.AreEqual(SaveGame.WillNotRead + ": saving here keeps it aside as save.unread.json", SaveGame.Refused(store, "save.json", Json, "0.0.12"));
+        SaveGame.Write(store, "save.json", mine, Json);
+        Assert.AreEqual("{ not a save", store.Text("save.unread.json"));
+        store.Put("save.json", newer.Replace("0.0.13", "0.0.14"));
+        SaveGame.Write(store, "save.json", mine, Json);
+        Assert.AreEqual(newer, store.Text("save.newer.json"), "a save set aside is never written over");
+        Assert.AreEqual(newer.Replace("0.0.13", "0.0.14"), store.Text("save.newer.2.json"));
+        store.Put("save.bak", newer);
+        SaveGame.Write(store, "save.json", mine, Json);
+        Assert.AreEqual(newer, store.Text("save.newer.bak"), "a newer backup is set aside too, not written over");
+        CollectionAssert.AreEquivalent(new[] { "save.json", "save.bak", "save.newer.json", "save.newer.2.json", "save.unread.json", "save.newer.bak" }, store.Texts.Keys);
+
+        string dir = Path.Combine(Path.GetTempPath(), "boat-save-aside-" + System.Guid.NewGuid().ToString("N").Substring(0, 8));
+        Directory.CreateDirectory(dir);
+        try
+        {
+            var files = new FileSaveStore(dir);
+            File.WriteAllText(files.PathOf("save.json"), newer);
+            byte[] before = File.ReadAllBytes(files.PathOf("save.json"));
+            SaveGame.Write(files, "save.json", mine, Json);
+            CollectionAssert.AreEqual(before, File.ReadAllBytes(files.PathOf("save.newer.json")), "on disk, byte for byte");
+            Assert.AreEqual("0.0.13", SaveGame.WrittenBy(File.ReadAllText(files.PathOf("save.newer.json")), Json));
+            Assert.AreEqual("0.0.12", SaveGame.Read(files, "save.json", Json, out _).game);
+        }
+        finally
+        {
+            Directory.Delete(dir, true);
         }
     }
 

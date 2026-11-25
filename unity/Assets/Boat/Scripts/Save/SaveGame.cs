@@ -1,15 +1,16 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A save as plain numbers (B16, B173): the world's clock and hour, the raft and its rig, its anchor and tie, the raft's building (Beginning), the loose things and the pulled flax, the loom, the pace, where you are and each of the crew, and each player's own raft with its owner (B182, version 13), the raft's rudder where its tiller was left (B191, version 14), which own raft you and each of the crew are aboard (B184, version 15), the dock post each own raft is tied to (B226, version 16), and the ship: whether it is laid, where, each mast's sail and sheet, its tie, and who is aboard it (B257, version 17), and the water aboard the raft, each own raft and the ship, and the ship's sea anchor streamed, its line out and the cone's place (B331, version 18), and every boat (B335, version 19): the canoe's place, each own raft's cloth, mast, sail, rudder and anchor, the ship's anchor, which boats are lashed to which, which boat you, each of the crew and each loose thing is aboard (by `PauseMenu.BoatKey`). It knows its version (a newer one is refused, an older one is brought up to today's), it is written whole or not at all to a store (a new name, then put in place, the last good one kept as the backup) and read back from it, the backup taken if the save will not read.
+// A save as plain numbers (B16, B173): the world's clock and hour, the raft and its rig, its anchor and tie, the raft's building (Beginning), the loose things and the pulled flax, the loom, the pace, where you are and each of the crew, and each player's own raft with its owner (B182, version 13), the raft's rudder where its tiller was left (B191, version 14), which own raft you and each of the crew are aboard (B184, version 15), the dock post each own raft is tied to (B226, version 16), and the ship: whether it is laid, where, each mast's sail and sheet, its tie, and who is aboard it (B257, version 17), and the water aboard the raft, each own raft and the ship, and the ship's sea anchor streamed, its line out and the cone's place (B331, version 18), and every boat (B335, version 19): the canoe's place, each own raft's cloth, mast, sail, rudder and anchor, the ship's anchor, which boats are lashed to which, which boat you, each of the crew and each loose thing is aboard (by `PauseMenu.BoatKey`), and the version of the game that wrote it (B337, version 20). It knows its version (a newer one is refused, an older one is brought up to today's), it is written whole or not at all to a store (a new name, then put in place, the last good one kept as the backup, one that will not read set aside under a name that says why and never deleted) and read back from it, the backup taken if the save will not read.
 [System.Serializable]
 public class SaveGame
 {
-    public const int Version = 19;
+    public const int Version = 20;
     public const string Newer = "Saved by a newer version";
     public const string WillNotRead = "The save will not read";
     public const string NothingSaved = "Nothing saved";
     public const string Broken = "The save was broken: loaded the one before it";
+    public const string AsideNewer = "newer", AsideUnread = "unread";
 
     public int version = Version;
     public string when;
@@ -65,6 +66,7 @@ public class SaveGame
     public bool shipAnchorOnBed;
     public List<Lashing> lashings = new();
     public string aboardBoat = "";
+    public string game;
 
     [System.Serializable]
     public class Beginning
@@ -166,10 +168,47 @@ public class SaveGame
         store.Put(tmp, format.Write(save));
         if (store.Has(name))
         {
-            if (Parse(store.Text(name), format, out _) != null) store.Copy(name, BackupOf(name));
-            store.Remove(name);
+            if (Parse(store.Text(name), format, out string problem) != null)
+            {
+                string bak = BackupOf(name);
+                if (store.Has(bak) && Parse(store.Text(bak), format, out string bakProblem) == null) store.Move(bak, Aside(store, bak, bakProblem));
+                store.Copy(name, bak);
+                store.Remove(name);
+            }
+            else store.Move(name, Aside(store, name, problem));
         }
         store.Move(tmp, name);
+    }
+
+    public static string AsideOf(string name, string problem, int n = 1)
+    {
+        string why = (problem == Newer ? AsideNewer : AsideUnread) + (n > 1 ? "." + n : "");
+        int dot = name.LastIndexOf('.');
+        return dot > 0 ? name.Substring(0, dot) + "." + why + name.Substring(dot) : name + "." + why;
+    }
+
+    static string Aside(ISaveStore store, string name, string problem)
+    {
+        int n = 1;
+        while (store.Has(AsideOf(name, problem, n))) n++;
+        return AsideOf(name, problem, n);
+    }
+
+    public static string WrittenBy(string json, ISaveFormat format)
+    {
+        try { return string.IsNullOrWhiteSpace(json) ? null : format.Read(json)?.game; }
+        catch (System.Exception) { return null; }
+    }
+
+    public static string Refused(ISaveStore store, string name, ISaveFormat format, string running)
+    {
+        if (!store.Has(name)) return null;
+        string text = store.Text(name);
+        if (Parse(text, format, out string problem) != null) return null;
+        string kept = AsideOf(name, problem);
+        if (problem != Newer) return WillNotRead + ": saving here keeps it aside as " + kept;
+        string by = WrittenBy(text, format);
+        return "Saved by Boat " + (string.IsNullOrEmpty(by) ? "of a newer version" : by) + "; this is " + (string.IsNullOrEmpty(running) ? "an older one" : running) + ". Saving here keeps it aside as " + kept;
     }
 
     public static SaveGame Read(ISaveStore store, string name, ISaveFormat format, out string said)

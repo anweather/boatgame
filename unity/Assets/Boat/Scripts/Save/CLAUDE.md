@@ -5,14 +5,20 @@ The save is `SaveGame`, plain C# built in the core (`core/World/World.csproj`) a
 puts the world back from it.
 
 - **`SaveGame`**: what is saved (the fields, in the order they are written), its version
-  (`SaveGame.Version`, 19), the raft's building (`SaveGame.Beginning`, which
+  (`SaveGame.Version`, 20), the raft's building (`SaveGame.Beginning`, which
   `Castaway.Save` makes and `Castaway.Load` takes), the crew's places (`SaveGame.CrewPlace`). `Parse` reads a text: a newer
   version is refused (`Newer`), one that will not read is refused (`WillNotRead`), an older one
   is brought up to today's (missing fields at their defaults; before 7 the loom begins at the
   save's world; before 8 the pace's kinds are read by name from inside `pace`). `TorchesSaved`
   (9) and `MouldsSaved` (10) say whether the loose things hold the torches and the moulds.
   `Write` puts a save whole (to `<name>.tmp`, then in place, the old one kept as `<name>`
-  without its extension plus `.bak` if it read); `Read` takes the backup when the save will not
+  without its extension plus `.bak` if it read). **A save that will not read is set aside, never deleted (B337):**
+  `Write` moves it to `save.newer.json` (a newer version's) or `save.unread.json` (spoiled text), the next free
+  number after if one is there (`save.newer.2.json`; `AsideOf`), and a backup that will not read is set aside the
+  same way before it is written over (`save.newer.bak`). The save holds the game's version that wrote it (`game`,
+  version 20, `Application.version`); `Refused` is the line the menu shows at the start when the save will not read
+  ("Saved by Boat 0.0.13; this is 0.0.12. Saving here keeps it aside as save.newer.json"; `WrittenBy` reads the
+  version from a newer save). `SaveGameTests.ASaveThatWillNotReadIsSetAsideNeverDeleted`. `Read` takes the backup when the save will not
   read (`Broken`), never past a newer one; `Saved` is whether there is one to load.
 - **`ISaveStore`** (the port): texts by name. `FileSaveStore` (a folder; the game's is
   `Application.persistentDataPath`, `PauseMenu.Store`) and `MemorySaveStore` (tests).
@@ -34,6 +40,6 @@ A new field: add it to `SaveGame` (or its parts) at the end, raise `Version`, br
 up in `Upgraded`, add the version to `SaveGameTests.OldSave` and `Expected`, and a line to
 `../Play/CLAUDE.md`'s list of versions.
 
-Checks: `dotnet test core --filter SaveGameTests` (each version 1 to 19 loads to the same
+Checks: `dotnet test core --filter SaveGameTests` (each version 1 to 20 loads to the same
 snapshot as the old code loaded it; the memory and file stores; the file written byte for byte
 as the old menu wrote it); in the Editor `SaveTests` and the tools in `../Play/CLAUDE.md`.

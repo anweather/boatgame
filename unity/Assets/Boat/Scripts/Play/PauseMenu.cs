@@ -45,12 +45,42 @@ public class PauseMenu : MonoBehaviour
         SettingsApplied.Apply();
     }
 
+    string notice;
+
+    public string Notice => notice;
+
     IEnumerator Start()
     {
+        notice = SaveGame.Refused(Store, SaveName, Format, Application.version);
+        if (notice != null)
+        {
+            Debug.Log("SAVE refused at the start: " + notice);
+            float waited = 0f;
+            while (waited < 60f && (waited < 6f || Islands.Instance != null && !Islands.Instance.Ready))
+            {
+                waited += Time.unscaledDeltaTime;
+                yield return null;
+            }
+            if (!Open) Show(true);
+            string picture = PictureAsked();
+            if (picture != null)
+            {
+                yield return new WaitForSecondsRealtime(4f);
+                ScreenCapture.CaptureScreenshot(picture);
+                Debug.Log("SAVE the start's notice pictured in " + picture);
+            }
+        }
         // (In a build, what the screen came to, a little after: for a test.)
         if (Application.isEditor) yield break;
         yield return new WaitForSecondsRealtime(3f);
         Debug.Log($"SETTINGS the screen is {Screen.width}x{Screen.height} {Screen.fullScreenMode}");
+    }
+
+    static string PictureAsked()
+    {
+        var args = System.Environment.GetCommandLineArgs();
+        int i = System.Array.IndexOf(args, "-notice-picture");
+        return i >= 0 && i + 1 < args.Length ? args[i + 1] : null;
     }
 
     int SizeIndex()
@@ -411,6 +441,7 @@ public class PauseMenu : MonoBehaviour
 
         if (page == Page.Main)
         {
+            if (notice != null) GUILayout.Label("<b>" + notice + "</b>", note);
             items.Add(("Resume", () => Show(false)));
             items.Add(("Play together", () => { page = Page.Together; chosen = 0; }));
             if (!crew) items.Add(("Save", SaveNow));
@@ -576,7 +607,7 @@ public class PauseMenu : MonoBehaviour
             var raft = Raft();
             var save = new SaveGame
             {
-                when = System.DateTime.Now.ToString("s"), world = GameClock.World, hourShift = sky != null ? sky.HourShift : 0f, pace = Pace.Settings.Record, weather = Pace.Settings.Kept(),
+                game = Application.version, when = System.DateTime.Now.ToString("s"), world = GameClock.World, hourShift = sky != null ? sky.HourShift : 0f, pace = Pace.Settings.Record, weather = Pace.Settings.Kept(),
                 raftThere = raft != null && !raft.Stowed,
                 castaway = cast != null ? cast.Save() : null,
             };
@@ -654,6 +685,7 @@ public class PauseMenu : MonoBehaviour
                 }
             SaveBoats(save);
             SaveGame.Write(Store, SaveName, save, Format);
+            notice = null;
             keeping = true;
             Say("Saved");
             Debug.Log("SAVE written, " + save.crew.Count + " of the crew");
