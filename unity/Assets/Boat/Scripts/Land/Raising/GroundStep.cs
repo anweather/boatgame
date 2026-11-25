@@ -1,16 +1,52 @@
+using System.Runtime.InteropServices;
 using UnityEngine;
+using UnityEngine.Rendering;
 
+// An island's ground (T79): its heights, colours and looks worked out off the main thread with its vertices packed there as the mesh holds them, so raising it on the main thread is one copy into the mesh.
 public sealed class GroundStep : RaisingStep
 {
     public sealed class Made
     {
         public int[] tris, farTris;
+        public Packed[] packed;
+        public PackedLooks[] packedLooks;
+        public Bounds bounds;
         public Vector3[] farVerts, farNormals;
         public Color[] farColors;
         public Vector4[] farLooks;
         public Mesh mesh, far;
         public Renderer farPart;
     }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct Packed
+    {
+        public Vector3 position, normal;
+        public Color color;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct PackedLooks
+    {
+        public Vector3 position, normal;
+        public Color color;
+        public Vector4 look;
+    }
+
+    static readonly VertexAttributeDescriptor[] Layout =
+    {
+        new(VertexAttribute.Position, VertexAttributeFormat.Float32, 3),
+        new(VertexAttribute.Normal, VertexAttributeFormat.Float32, 3),
+        new(VertexAttribute.Color, VertexAttributeFormat.Float32, 4),
+    };
+
+    static readonly VertexAttributeDescriptor[] LayoutWithLooks =
+    {
+        new(VertexAttribute.Position, VertexAttributeFormat.Float32, 3),
+        new(VertexAttribute.Normal, VertexAttributeFormat.Float32, 3),
+        new(VertexAttribute.Color, VertexAttributeFormat.Float32, 4),
+        new(VertexAttribute.TexCoord1, VertexAttributeFormat.Float32, 4),
+    };
 
     public override int MakeOrder => 0;
     public override int RaiseOrder => 0;
@@ -46,6 +82,7 @@ public sealed class GroundStep : RaisingStep
         for (int k = 0; k < n * n; k++) island.colorBytes[k] = island.colors[k];
         var g = island.Of<Made>();
         g.tris = Grid(n);
+        Pack(island, g);
         island.layers = GroundLayers.Make(island.heights, n, step, plan.half, GroundLayers.WeatherFrom(island.worldSeed), plan.seed);
         int m = (n - 1) / 4 + 1;
         g.farVerts = new Vector3[m * m];
@@ -64,11 +101,60 @@ public sealed class GroundStep : RaisingStep
         g.farTris = Grid(m);
     }
 
+    static void Pack(RaisedIsland island, Made g)
+    {
+        int count = island.verts.Length;
+        var low = new Vector3(float.PositiveInfinity, float.PositiveInfinity, float.PositiveInfinity);
+        var high = new Vector3(float.NegativeInfinity, float.NegativeInfinity, float.NegativeInfinity);
+        for (int k = 0; k < count; k++)
+        {
+            low = Vector3.Min(low, island.verts[k]);
+            high = Vector3.Max(high, island.verts[k]);
+        }
+        g.bounds = new Bounds((low + high) * 0.5f, high - low);
+        if (island.looks != null)
+        {
+            g.packedLooks = new PackedLooks[count];
+            for (int k = 0; k < count; k++)
+                g.packedLooks[k] = new PackedLooks { position = island.verts[k], normal = island.normals[k], color = island.colors[k], look = island.looks[k] };
+        }
+        else
+        {
+            g.packed = new Packed[count];
+            for (int k = 0; k < count; k++)
+                g.packed[k] = new Packed { position = island.verts[k], normal = island.normals[k], color = island.colors[k] };
+        }
+    }
+
+    static Mesh PackedMesh(string name, Made g)
+    {
+        var mesh = new Mesh { name = name, indexFormat = IndexFormat.UInt32, hideFlags = HideFlags.DontSave };
+        const MeshUpdateFlags quick = MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontNotifyMeshUsers | MeshUpdateFlags.DontRecalculateBounds;
+        if (g.packedLooks != null)
+        {
+            mesh.SetVertexBufferParams(g.packedLooks.Length, LayoutWithLooks);
+            mesh.SetVertexBufferData(g.packedLooks, 0, 0, g.packedLooks.Length, 0, quick);
+        }
+        else
+        {
+            mesh.SetVertexBufferParams(g.packed.Length, Layout);
+            mesh.SetVertexBufferData(g.packed, 0, 0, g.packed.Length, 0, quick);
+        }
+        mesh.SetIndexBufferParams(g.tris.Length, IndexFormat.UInt32);
+        mesh.SetIndexBufferData(g.tris, 0, 0, g.tris.Length, quick);
+        mesh.subMeshCount = 1;
+        mesh.SetSubMesh(0, new SubMeshDescriptor(0, g.tris.Length, MeshTopology.Triangles) { bounds = g.bounds, vertexCount = g.packed != null ? g.packed.Length : g.packedLooks.Length }, quick);
+        mesh.bounds = g.bounds;
+        return mesh;
+    }
+
     public override void Raise(RaisedIsland island)
     {
         var g = island.Of<Made>();
         var material = island.owner.material;
-        g.mesh = RaisedIsland.MakeMesh("Island", island.verts, island.normals, island.colors, g.tris, island.looks);
+        g.mesh = PackedMesh("Island", g);
+        g.packed = null;
+        g.packedLooks = null;
         var ground = RaisedIsland.Part(island.root.transform, "Ground", g.mesh, material);
         island.ground = ground;
         island.near.Add(ground);

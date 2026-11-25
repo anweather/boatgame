@@ -50,6 +50,10 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   and the reef grows a patch `Reef.RowsAFrame` (6) rows a frame, the same patch to the bit. Each step's cost is named
   `<Step>.Raise`, `.Later` and `.Collide` (`Cost`), so the bench's long frames name it. Before, the generated city's
   hand-over (its whole ground and its surf's maps in one frame, and a collection) was 48 to 54 ms.
+- **The near ground packed off the main thread (T79):** `GroundStep.Make` (on the island maker's worker) packs the near
+  ground's vertices as the mesh holds them (position, normal, colour and the made island's look, one interleaved
+  buffer, `GroundStep.Packed`, `PackedLooks`) and its bounds, so `GroundStep.Raise` on the main thread is one copy into
+  the mesh (`SetVertexBufferData`, no bounds worked out there); the mesh is the same as before, vertex for vertex.
 - `Land.shader`: the ground coloured by height and slope: sand, grass, rock,
   reef.
 - **The forest island (B147; GLOSSARY: forest island).** `IslandPlan.Forest(seed)`, one plan a seed, kept (as
