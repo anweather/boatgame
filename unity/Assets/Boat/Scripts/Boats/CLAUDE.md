@@ -367,6 +367,16 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
 - **Which boat lives in which sea (B288):** `sailing.mjs table` (`QuickRun.InTheSea`, `Table`): every boat in every sea
   three minutes, held beam-on and head to sea (by its sea anchor where it has one); the kept table in
   https://github.com/anweather/boatgame/tree/549c35ee/docs/backlog/pictures/B288/table.md, held cell by cell by `WhichSeaTests` (long).
+- **Beam-on in a great storm, play beside the core (B326, measured 2026-11-25):** the two give the ship the same fate. Play's
+  sea is the core's sums to the fourth decimal (`SeaSampler` against `SeaWaves.Sample`, height and water speed at 144 points),
+  and the core's ship started from play's ship's exact state (place, turn, speed, spin) on play's own waves (its seed, energy
+  and clock) stays within 3 m and a few degrees of play's for 39 s, crest after crest, her yaw drifting alike. What differs is
+  where and when she is laid: laid upright and still, heading free, nobody pumping, the core put her over in 12 of 24 starts
+  (2.5 s to 2.6 minutes; 8 of 8 lived 12 minutes at one place, 6 of 8 lost at each of two others), and play's tool lays her at
+  the same place and moment each take (the storm skip point, about 28 s on the clock), where the core loses her too. The
+  core's kept 11.8 minutes (`QuickRun.StormWays`) is one place with her heading held beam-on. One play-only difference is
+  left: at the same crest play ships about 2.6 times the core's water (5.4 against 2.1 m3), over the side in under half a
+  second, not yet explained.
 - **The wind on the hull, as far as the sails are down (B307, the user, 2026-11-24):** `BoatStep.Windage` pushes every
   boat's hull and rigging by 0.5 rho |w| (1 - set) (`windage` times the wind's part across her, `WindageAhead` times
   its part along her), flat, at her gunwale's middle, set the most any sail is set: counted always, she hardly worked
