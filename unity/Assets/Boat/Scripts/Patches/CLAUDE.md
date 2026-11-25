@@ -70,6 +70,23 @@ The study behind it: `docs/design/studies/5e-effects-engine.md`; the user's answ
   now, slides by the same sum; the host's `PatchWeather.Step` takes the weather here (rain, sun, wind) and
   `SoakUnder` the sea at the hull each step and `SoakUnderLevel` the bilge's level.
 
+## What starts a fire and what puts it out (X14)
+
+- **`PatchFire(weather)`**, on the host; `Step(rain, sun, wind)` in place of the weather's. Starters, each by the
+  file's numbers: `HoldFlame(i)` each step a torch or lantern is held to patch `i` (`torchHeat` a second);
+  `DropLantern(at)` (`lanternHeat` at once over `lanternReach`, its oil burning `lanternBurns` s at `lanternPool`);
+  `Strike(at)` (`strikeHeat` over `strikeReach`: B290 calls it where the bolt lands, the masthead); the cooking fire,
+  `LightCookingFire(at)` then `Roll(degrees)` each step (it spills its embers past `spillRoll`, `PutOut` to douse it);
+  `SpillPitch(at, alight)` coats the patches round it (`Patches.Pitch`: a pitched patch burns soaked, with the
+  `pitch` material's numbers, and takes `pitchDouses` buckets).
+- **Putting out:** `weather.Bucket(at)`, `weather.Crest(at, reach)`, and rain: a burning patch open to the sky goes
+  out after `rainDouses` s of full rain.
+- **The signs** before a fire spreads: `SignOf(i)`: smoke, then glow (`Patches.Glows`: warmed to its scorch), then
+  flame; steam where water meets heat.
+- **Unity's half (X15):** the hand that holds a torch or lantern calls `HoldFlame` on the patch it touches and
+  `DropLantern` where it lets one fall; the bailing hand's bucket calls `Bucket` where it is emptied; the hearth is
+  lit and put out by a hand and given the boat's roll each step; a pot spilt or thrown calls `SpillPitch`.
+
 ## Things cut into patches (X12)
 
 - **`PatchShapes`** (here): the shapes a skin is cut in, `Flat` (a floor's outline), `Strip`, `Mast` (a ring round a

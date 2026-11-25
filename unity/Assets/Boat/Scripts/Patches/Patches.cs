@@ -51,7 +51,7 @@ public sealed class Patches
 
     int[] linkStart = new int[1], linkTo = new int[0], linkWeight = new int[0];
     int[] heat = new int[0], inflow = new int[0], burnStep = new int[0], dryMs = new int[0], catchShare = new int[0], sk = new int[0];
-    byte[] wet = new byte[0];
+    byte[] wet = new byte[0], pitch = new byte[0];
     bool[] burning = new bool[0], burnt = new bool[0], scorched = new bool[0];
     Tuned[] tuned = new Tuned[0];
     readonly List<PatchDials> skinDials = new();
@@ -209,10 +209,11 @@ public sealed class Patches
         catchShare = new int[n];
         sk = skinOf.ToArray();
         wet = new byte[n];
+        pitch = new byte[n];
         burning = new bool[n];
         burnt = new bool[n];
         scorched = new bool[n];
-        tuned = new Tuned[skins.Count];
+        tuned = new Tuned[skins.Count + 1];
         burningNow.Clear();
         finished = true;
         weighedBy = null;
@@ -237,10 +238,10 @@ public sealed class Patches
         float step = r[PatchRule.StepSeconds], pace = Mathf.Max(1e-3f, r[PatchRule.FirePace]);
         int smokes = Mathf.RoundToInt(r[PatchRule.SmokesAt] * ShareOne), scorch = Mathf.RoundToInt(r[PatchRule.ScorchedAt] * ShareOne);
         int steams = Mathf.RoundToInt(r[PatchRule.SteamsAt] * ShareOne), soaked = Mathf.RoundToInt(r[PatchRule.SoakedHolds] * ShareOne);
-        for (int s = 0; s < skins.Count; s++)
+        for (int s = 0; s <= skins.Count; s++)
         {
-            var m = r.Of(skins[s].material);
-            var d = dials.Times(skinDials[s]);
+            var m = r.Of(s < skins.Count ? skins[s].material : PatchMaterial.Pitch);
+            var d = s < skins.Count ? dials.Times(skinDials[s]) : dials;
             int catchAt = Mathf.RoundToInt(m.catchHeat * PatchMaterial.HeatScale / Mathf.Max(1e-3f, d.catches));
             tuned[s] = new Tuned
             {
@@ -291,7 +292,7 @@ public sealed class Patches
             inflow[i] = 0;
             h -= h >> coolShift;
             var w = (Wetness)wet[i];
-            if (w == Wetness.Soaked) h = Mathf.Min(h, m.soakedCap);
+            if (w == Wetness.Soaked && pitch[i] == 0) h = Mathf.Min(h, m.soakedCap);
             heat[i] = h;
             if (burning[i])
             {
@@ -307,7 +308,7 @@ public sealed class Patches
             if (h >= m.scorchAt) scorched[i] = true;
             if (h >= CatchOf(i, w))
             {
-                if (w == Wetness.Damp && (dryMs[i] += m.heatDriesMs) < m.dampDryMs) continue;
+                if (w == Wetness.Damp && pitch[i] == 0 && (dryMs[i] += m.heatDriesMs) < m.dampDryMs) continue;
                 Catch(i);
                 continue;
             }
@@ -322,7 +323,7 @@ public sealed class Patches
         Seconds += StepSeconds;
     }
 
-    int CatchOf(int i, Wetness w) => w == Wetness.Soaked ? int.MaxValue : tuned[sk[i]].catchAt * catchShare[i] / JitterOne;
+    int CatchOf(int i, Wetness w) => w == Wetness.Soaked && pitch[i] == 0 ? int.MaxValue : tuned[sk[i]].catchAt * catchShare[i] / JitterOne;
 
     void Catch(int i)
     {
@@ -336,7 +337,7 @@ public sealed class Patches
 
     public bool Light(int i)
     {
-        if (burning[i] || burnt[i] || (Wetness)wet[i] != Wetness.Dry) return false;
+        if (burning[i] || burnt[i] || (Wetness)wet[i] != Wetness.Dry && pitch[i] == 0) return false;
         Catch(i);
         BurningCount = burningNow.Count;
         return true;
@@ -360,8 +361,28 @@ public sealed class Patches
         }
     }
 
+    public void Pitch(int i)
+    {
+        if (burnt[i]) return;
+        pitch[i] = (byte)Mathf.Clamp(Mathf.RoundToInt(rules[PatchRule.PitchDouses]), 1, 255);
+        sk[i] = skins.Count;
+    }
+
+    public bool Pitched(int i) => pitch[i] > 0;
+
     public void Douse(int i)
     {
+        if (burning[i] && pitch[i] > 1)
+        {
+            pitch[i]--;
+            dryMs[i] = 0;
+            return;
+        }
+        if (burning[i] && pitch[i] > 0)
+        {
+            pitch[i] = 0;
+            sk[i] = skinOf[i];
+        }
         if (burning[i]) burningNow.Remove(i);
         burning[i] = false;
         wet[i] = (byte)Wetness.Soaked;
@@ -377,9 +398,10 @@ public sealed class Patches
     public bool Caught(int i) => burning[i] || burnt[i];
     public float BurntShare(int i) => burnt[i] ? 1f : Mathf.Min(1f, burnStep[i] / (float)tuned[sk[i]].burnSteps);
     public bool Scorched(int i) => scorched[i];
-    public bool Smokes(int i) => !burnt[i] && (burning[i] || (Wetness)wet[i] != Wetness.Soaked && heat[i] >= tuned[sk[i]].smokeAt);
+    public bool Smokes(int i) => !burnt[i] && (burning[i] || ((Wetness)wet[i] != Wetness.Soaked || pitch[i] > 0) && heat[i] >= tuned[sk[i]].smokeAt);
+    public bool Glows(int i) => !burnt[i] && !burning[i] && heat[i] >= tuned[sk[i]].scorchAt;
     public bool Steams(int i) => (Wetness)wet[i] == Wetness.Soaked && heat[i] >= tuned[sk[i]].steamAt;
-    public bool CouldCatch(int i) => !burning[i] && !burnt[i] && (Wetness)wet[i] != Wetness.Soaked;
+    public bool CouldCatch(int i) => !burning[i] && !burnt[i] && ((Wetness)wet[i] != Wetness.Soaked || pitch[i] > 0);
     public PatchMaterial MaterialOf(int i) => rules.Of(skins[skinOf[i]].material);
     public Skin SkinOf(int i) => skins[skinOf[i]];
     public Vector3 PlaceOf(int i) => placeOf[i];
@@ -487,7 +509,7 @@ public sealed class Patches
         for (int i = 0; i < Count; i++)
         {
             Mix(heat[i]);
-            Mix(wet[i] | (burning[i] ? 4 : 0) | (burnt[i] ? 8 : 0) | (scorched[i] ? 16 : 0));
+            Mix(wet[i] | (burning[i] ? 4 : 0) | (burnt[i] ? 8 : 0) | (scorched[i] ? 16 : 0) | (pitch[i] << 5));
             Mix(burnStep[i]);
             Mix(dryMs[i]);
         }

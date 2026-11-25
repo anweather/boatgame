@@ -26,7 +26,9 @@ public sealed class PatchMaterial : System.IEquatable<PatchMaterial>
     public static readonly PatchMaterial TarredPlank = new("tarred plank", 75f, 45f, 24f, 10f, 600f, 1200f);
     public static readonly PatchMaterial Wattle = new("woven wall", 60f, 20f, 30f, 8f, 400f, 900f);
 
-    public static readonly PatchMaterial[] All = { Plank, MastTimber, Canvas, Thatch, TarredPlank, Wattle };
+    public static readonly PatchMaterial Pitch = new("pitch", 30f, 60f, 40f, 0f, 600f, 1200f);
+
+    public static readonly PatchMaterial[] All = { Plank, MastTimber, Canvas, Thatch, TarredPlank, Wattle, Pitch };
 
     public float this[string number] => number switch
     {

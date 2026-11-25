@@ -40,6 +40,21 @@ public sealed class PatchRule
     public static readonly PatchRule RainSoaks = new("rainSoaks", 600f, "seconds more of full rain that soak a damp one");
     public static readonly PatchRule SprayBand = new("sprayBand", 0.3f, "how far over the sea's surface its spray damps a patch (m)");
     public static readonly PatchRule BucketReach = new("bucketReach", 0.5f, "how far round where it lands a bucket emptied soaks (m)");
+    public static readonly PatchRule TorchHeat = new("torchHeat", 20f, "the heat a torch or lantern held to a patch gives it a second");
+    public static readonly PatchRule LanternHeat = new("lanternHeat", 120f, "the heat a lantern dropped, or a pot spilt alight, gives the patches it breaks on at once");
+    public static readonly PatchRule LanternReach = new("lanternReach", 0.3f, "how far round where it breaks a dropped lantern's oil runs (m)");
+    public static readonly PatchRule LanternPool = new("lanternPool", 30f, "the heat its burning oil gives those patches a second");
+    public static readonly PatchRule LanternBurns = new("lanternBurns", 20f, "how long its oil burns (s)");
+    public static readonly PatchRule PitchReach = new("pitchReach", 0.6f, "how far round where it lands a spilt pitch or oil pot coats (m)");
+    public static readonly PatchRule PitchDouses = new("pitchDouses", 2f, "how many buckets a burning pitched patch takes to put out");
+    public static readonly PatchRule StrikeHeat = new("strikeHeat", 400f, "the heat a lightning strike gives the patches round where it lands, at once");
+    public static readonly PatchRule StrikeReach = new("strikeReach", 1f, "how far round where it lands a strike heats (m)");
+    public static readonly PatchRule SpillRoll = new("spillRoll", 25f, "the roll in degrees past which a cooking fire left burning spills its embers");
+    public static readonly PatchRule CookReach = new("cookReach", 0.5f, "how far its embers spill (m)");
+    public static readonly PatchRule CookHeat = new("cookHeat", 150f, "the heat the spilt embers give at once");
+    public static readonly PatchRule CookPool = new("cookPool", 30f, "the heat the embers give a second while they burn");
+    public static readonly PatchRule CookBurns = new("cookBurns", 30f, "how long the spilt embers burn (s)");
+    public static readonly PatchRule RainDouses = new("rainDouses", 10f, "seconds of full rain on a burning patch open to the sky that put it out");
     public static readonly PatchRule SoakedGrip = new("soakedGrip", 0.45f, "the share of a dry deck's grip a soaked patch gives underfoot, a damp one halfway (1: the grip off)");
 
     public static IReadOnlyList<PatchRule> All => all;

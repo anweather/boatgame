@@ -20,6 +20,21 @@
     "rainSoaks": 600,
     "sprayBand": 0.3,
     "bucketReach": 0.5,
+    "torchHeat": 20,
+    "lanternHeat": 120,
+    "lanternReach": 0.3,
+    "lanternPool": 30,
+    "lanternBurns": 20,
+    "pitchReach": 0.6,
+    "pitchDouses": 2,
+    "strikeHeat": 400,
+    "strikeReach": 1,
+    "spillRoll": 25,
+    "cookReach": 0.5,
+    "cookHeat": 150,
+    "cookPool": 30,
+    "cookBurns": 30,
+    "rainDouses": 10,
     "soakedGrip": 0.45
   },
   "materials": {
@@ -28,6 +43,7 @@
     "canvas": { "catchHeat": 50, "burnSeconds": 8, "heatOut": 40, "dampHolds": 5, "dampDries": 120, "soakedDries": 300 },
     "thatch": { "catchHeat": 40, "burnSeconds": 15, "heatOut": 60, "dampHolds": 6, "dampDries": 300, "soakedDries": 900 },
     "tarred plank": { "catchHeat": 75, "burnSeconds": 45, "heatOut": 24, "dampHolds": 10, "dampDries": 600, "soakedDries": 1200 },
-    "woven wall": { "catchHeat": 60, "burnSeconds": 20, "heatOut": 30, "dampHolds": 8, "dampDries": 400, "soakedDries": 900 }
+    "woven wall": { "catchHeat": 60, "burnSeconds": 20, "heatOut": 30, "dampHolds": 8, "dampDries": 400, "soakedDries": 900 },
+    "pitch": { "catchHeat": 30, "burnSeconds": 60, "heatOut": 40, "dampHolds": 0, "dampDries": 600, "soakedDries": 1200 }
   }
 }
