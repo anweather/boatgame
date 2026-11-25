@@ -45,6 +45,8 @@ Scripts/Sea/AirInPlay.cs         far
 Scripts/Sea/Atmosphere.cs        sky
 Scripts/Sea/AtmosphereTables.cs  sky
 Scripts/Sea/BeachPlants.cs       middle
+Scripts/Sea/ChanceBook.cs        shared
+Scripts/Sea/ChanceMoment.cs      shared
 Scripts/Sea/CloudFeature.cs      sky
 Scripts/Sea/CloudNoise.cs        sky
 Scripts/Sea/FarHaze.cs           far
