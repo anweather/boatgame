@@ -2,7 +2,7 @@ using System.Globalization;
 using Unity.Netcode;
 using UnityEngine;
 
-// A test of the ship sailed by two players (B247, B256; tools/make/net.mjs <folder> 150 local ship), on both copies (-net-test-ship; NetSession adds it). Both begin aboard the raft off the village. Once the joiner is in, the host lays the ship off the dock's head as the Debug page does and boards it; the joiner boards it when it sees it laid. Each then raises a sail by its own mast's halyard, by hand: the host the middle mast's, the joiner the fore mast's; the aft one stays furled. Then the host holds it across the wind (Autopilot, 100 degrees off it). The joiner then stands on the lower deck at the rowers' place (B261), the host on the wheel deck where boarding put them; then the joiner takes the main mast's port ladder 3 m up and holds on with both hands (B312), and the host looks at it and logs a NET SHIP LADDER line twice a second, how far each wrist of the body it sees is from its rung, and saves a picture of it. Twice a second of the shared clock each copy logs a NET SHIP line: whether it is laid, who is aboard, where it is, its speed, each mast's sail and each crew member's eyes' height in the ship's frame as this copy has them (levels).
+// A test of the ship sailed by two players (B247, B256; tools/make/net.mjs <folder> 150 local ship), on both copies (-net-test-ship; NetSession adds it). Both begin aboard the raft off the village. Once the joiner is in, the host lays the ship off the dock's head as the Debug page does and boards it; the joiner boards it when it sees it laid. Each then raises a sail by its own mast's halyard, by hand: the host the middle mast's, the joiner the fore mast's; the aft one stays furled. Then the host holds it across the wind (Autopilot, 100 degrees off it). The joiner then stands on the lower deck at the rowers' place (B261), the host on the wheel deck where boarding put them; then the joiner takes the main mast's port ladder 3 m up and holds on with both hands (B312), and the host stands on the main deck 4 m aft of it, looks at it and logs a NET SHIP LADDER line twice a second, how far each wrist of the body it sees is from its rung, and saves a picture of it. Twice a second of the shared clock each copy logs a NET SHIP line: whether it is laid, who is aboard, where it is, its speed, each mast's sail and each crew member's eyes' height in the ship's frame as this copy has them (levels).
 public class NetShipTest : MonoBehaviour
 {
     public const float OffWind = 100f;
@@ -145,7 +145,10 @@ public class NetShipTest : MonoBehaviour
         if (onLadderSince < 0f)
         {
             onLadderSince = GameClock.Time;
+            var ladder = ShipPlan.Ladders[0];
+            s.TestStand(new Vector3(ladder.side * 0.8f, ShipPlan.MainDeck, ladder.foot.z - 4f));
             s.TestLook(() => o.Eyes - Vector3.up * 0.3f);
+            return;
         }
         if (GameClock.Now >= nextLadderLog)
         {
