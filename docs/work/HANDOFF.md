@@ -75,6 +75,10 @@ All ADRs are in `docs/design/adr/` (index `docs/design/DECISIONS.md`). The ones 
   heading. The ship's lower deck water is dark (B311); the generated city's ground is raised in one copy (T79).
 - **The patches** (D38; X11 to X18, the effects engine on the boat): the rules in the core on `task/X11-patches-in-the-core`
   (wet, heat and fire with no rolls), boats and buildings cut into them on `task/X12-cut-into-patches`; nothing in play yet.
+- **The closed economy is in the core** (K22, on `task/K22-the-closed-economy`): settlements with people by jobs,
+  stocks and chests, prices by stock against a week's need, trade ships on the lanes, asks paid from the giver's chest,
+  every coin counted (`Scripts/Goals/CLAUDE.md`). Not in the game yet; the old `Stall` and the plain `Journal.Claim`
+  still make coins and are to be retired when the game uses it.
 - **Waiting to merge, on branches:** `task/F11-the-sky-from-the-sky` (the night sea no brighter than its sky: night mended,
   three views fail that passed; the user's to judge on the pictures); the world-design session's
   `origin/claude/boat-game-gameplay-loop-kdgtlr` (the loop and navigation prototypes, the economy's tasks K22 to K26 and

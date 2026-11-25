@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-// Crew for hire (D25): a hireling has a knack (rowing, bailing, fishing, diving, lookout, mending), a day's wage, and is paid up to a time. Wages are owed as the days pass; at a dock they are paid from the strongbox, and a hireling owed more than two days' wages leaves at the next dock. A ship needs more hands than the players are, so the ship is what makes coins matter.
+// Crew for hire (D25): a hireling has a knack (rowing, bailing, fishing, diving, lookout, mending), a day's wage, and is paid up to a time. Wages are owed as the days pass; at a dock they are paid from the strongbox (into the port's chest, where they spend it, in the closed economy: K22), and a hireling owed more than two days' wages leaves at the next dock. A ship needs more hands than the players are, so the ship is what makes coins matter.
 public enum Knack
 {
     Rows,
@@ -48,13 +48,13 @@ public sealed class Crewing
         return sum;
     }
 
-    public List<Hireling> PayDay(Hoard strongbox, double now)
+    public List<Hireling> PayDay(Hoard strongbox, double now, Hoard port = null)
     {
         var left = new List<Hireling>();
         foreach (var h in hands)
         {
             int owed = h.Owed(now);
-            if (owed == 0 || strongbox.Spend(owed))
+            if (owed == 0 || (port != null ? strongbox.MoveCoins(port, owed) : strongbox.Spend(owed)))
             {
                 h.paidTo = System.Math.Max(h.paidTo, now);
                 continue;

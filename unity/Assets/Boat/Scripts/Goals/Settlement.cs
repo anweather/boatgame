@@ -1,0 +1,105 @@
+using System.Collections.Generic;
+
+// A settlement in the closed economy (K22): how many people live there by its kind and the seed, the job each share of them does, what its island gives (its fish, its crops, its other goods), and its chest, which holds both its coins and its stock of goods: at the start two of each of its own goods a person, or a week's need if more, and a week's need of what it uses but can't make. Every number is an integer (D9); the economy's day moves it.
+public enum SettlementKind
+{
+    Hermit,
+    Farmstead,
+    SmallVillage,
+    Village,
+    GreatSite,
+    City,
+}
+
+public enum Job
+{
+    Fisher,
+    Grower,
+    Weaver,
+    Boatwright,
+    Gatherer,
+    Cook,
+    Elder,
+    Child,
+}
+
+public sealed class Settlement
+{
+    public const int CoinsEach = 20, StartStockEach = 2;
+
+    public static readonly int[] JobShareInHundredths = { 25, 20, 10, 8, 12, 8, 7, 10 };
+
+    static readonly int[][] Sizes = { new[] { 1, 1 }, new[] { 4, 8 }, new[] { 14, 24 }, new[] { 36, 48 }, new[] { 150, 400 }, new[] { 600, 1500 } };
+
+    public readonly int place, people;
+    public readonly SettlementKind kind;
+    public readonly int[] jobs;
+    public readonly string[] fish, crops, wares;
+    public readonly Hoard chest = new(HoardKind.Chest);
+    public int hungryDays, lastHungryDay = -1;
+
+    public Settlement(int place, SettlementKind kind, int people, IEnumerable<string> goods, IEnumerable<string> fish)
+    {
+        this.place = place;
+        this.kind = kind;
+        this.people = System.Math.Max(1, people);
+        jobs = JobsOf(this.people);
+        this.fish = Distinct(fish, _ => true);
+        var all = Distinct(goods, g => System.Array.IndexOf(this.fish, g) < 0);
+        crops = System.Array.FindAll(all, Goods.Food);
+        wares = System.Array.FindAll(all, g => !Goods.Food(g));
+        chest.coins = this.people * CoinsEach;
+        foreach (var g in this.fish) chest.Add(g, System.Math.Max(this.people * StartStockEach, Market.NeedAWeek(this, g)));
+        foreach (var g in all) chest.Add(g, System.Math.Max(this.people * StartStockEach, Market.NeedAWeek(this, g)));
+        for (int k = 0; k < Market.WantedCount; k++)
+            if (chest.Has(Market.Wanted(k)) == 0) chest.Add(Market.Wanted(k), Market.NeedAWeek(this, Market.Wanted(k)));
+    }
+
+    public static Settlement Make(int worldSeed, int place, SettlementKind kind, IEnumerable<string> goods, IEnumerable<string> fish) => new(place, kind, PeopleOf(worldSeed, place, kind), goods, fish);
+
+    public static int PeopleOf(int worldSeed, int place, SettlementKind kind)
+    {
+        var r = Sizes[(int)kind];
+        return r[0] + System.Math.Min(r[1] - r[0], (int)(Seeded.Unit(worldSeed, place, 41) * (r[1] - r[0] + 1)));
+    }
+
+    public static int[] JobsOf(int people)
+    {
+        var jobs = new int[JobShareInHundredths.Length];
+        var left = new int[jobs.Length];
+        int given = 0;
+        for (int k = 0; k < jobs.Length; k++)
+        {
+            jobs[k] = people * JobShareInHundredths[k] / 100;
+            left[k] = people * JobShareInHundredths[k] % 100;
+            given += jobs[k];
+        }
+        while (given < people)
+        {
+            int best = 0;
+            for (int k = 1; k < jobs.Length; k++)
+                if (left[k] > left[best]) best = k;
+            jobs[best]++;
+            left[best] = -1;
+            given++;
+        }
+        return jobs;
+    }
+
+    static string[] Distinct(IEnumerable<string> list, System.Predicate<string> keep)
+    {
+        var seen = new List<string>();
+        if (list != null)
+            foreach (var g in list)
+                if (!string.IsNullOrEmpty(g) && !seen.Contains(g) && keep(g)) seen.Add(g);
+        return seen.ToArray();
+    }
+
+    public int Of(Job job) => jobs[(int)job];
+
+    public int Stock(string good) => chest.Has(good);
+
+    public bool Eats(string good) => Goods.Food(good) || System.Array.IndexOf(fish, good) >= 0;
+
+    public bool Spoils(string good) => Goods.Of(good).spoilsAfterHours > 0f || System.Array.IndexOf(fish, good) >= 0;
+}

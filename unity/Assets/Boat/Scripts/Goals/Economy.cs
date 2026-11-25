@@ -1,0 +1,174 @@
+using System.Collections.Generic;
+
+// The closed economy (K22, the user 2026-11-24: "I want a closed economy game"): every coin in the world is in a settlement's chest, a trade ship's strongbox, a hoard lying where it fell, or a crew's purse and strongbox, and is only ever moved. One step a game day in a fixed order: each settlement, by its place, lets its fish spoil, makes goods by its people's jobs (each job's day shared evenly over what the island gives of its kind), weaves, eats, uses what it needs and drops what it has no room for (more than four a person, or two weeks' need); then each trade ship sails its lane both ways. A crew sells to a settlement's chest, buys from its stock, is paid its asks from the giver's chest (a broke one pays what it can) and spends into the chest of the port it is in.
+public sealed class Economy
+{
+    public const int FisherMakes = 4, GrowerMakes = 4, GathererMakes = 2, FewPeople = 3, FewMakeHalves = 3, FlaxForACloth = 4, StockMost = 60, StockMostEach = 4, WeeksKept = 2, SpoilKeepsHalf = 2;
+
+    public readonly int worldSeed;
+    public readonly SortedDictionary<int, Settlement> settlements = new();
+    public readonly List<Trader> traders = new();
+    public readonly List<Hoard> lying = new();
+    readonly HashSet<int> cutOff = new();
+    public int day;
+
+    public Economy(int worldSeed) => this.worldSeed = worldSeed;
+
+    public Settlement Add(Settlement s)
+    {
+        settlements.Add(s.place, s);
+        return s;
+    }
+
+    public Settlement At(int place) => settlements.TryGetValue(place, out var s) ? s : null;
+
+    public Trader Lane(int a, int b, int coins = Trader.Float)
+    {
+        var t = new Trader(a, b, coins);
+        traders.Add(t);
+        return t;
+    }
+
+    public void CutOff(int place) => cutOff.Add(place);
+
+    public void Reopen(int place) => cutOff.Remove(place);
+
+    public bool IsCutOff(int place) => cutOff.Contains(place);
+
+    public void Lies(Hoard hoard)
+    {
+        if (hoard != null && !lying.Contains(hoard)) lying.Add(hoard);
+    }
+
+    public void Day()
+    {
+        day++;
+        foreach (var s in settlements.Values) Live(s);
+        foreach (var t in traders)
+        {
+            if (cutOff.Contains(t.a) || cutOff.Contains(t.b)) continue;
+            var a = At(t.a);
+            var b = At(t.b);
+            if (a == null || b == null) continue;
+            t.Sail(a, b);
+            t.Sail(b, a);
+        }
+    }
+
+    void Live(Settlement s)
+    {
+        var c = s.chest;
+        foreach (var g in new List<string>(c.goods.Keys))
+            if (s.Spoils(g)) c.Take(g, c.Has(g) - c.Has(g) / SpoilKeepsHalf);
+        int few = s.people <= FewPeople ? s.people * FewMakeHalves / 2 : 0;
+        int growers = s.Of(Job.Grower) * GrowerMakes + few;
+        int fishing = s.Of(Job.Fisher) * FisherMakes + (s.crops.Length == 0 ? growers : 0);
+        Share(c, s.fish, fishing);
+        Share(c, s.crops, growers);
+        Share(c, s.wares, s.Of(Job.Gatherer) * GathererMakes);
+        int cloth = System.Math.Min(s.Of(Job.Weaver), c.Has("flax") / FlaxForACloth);
+        if (cloth > 0)
+        {
+            c.Take("flax", cloth * FlaxForACloth);
+            c.Add("sailcloth", cloth);
+        }
+        Eat(s);
+        foreach (var g in new List<string>(c.goods.Keys))
+        {
+            int uses = Market.UsesMilli(g);
+            if (uses > 0) c.Take(g, System.Math.Min(c.Has(g), (s.people * uses + Market.Milli - 1) / Market.Milli));
+        }
+        foreach (var g in new List<string>(c.goods.Keys))
+        {
+            int most = System.Math.Max(System.Math.Max(StockMost, s.people * StockMostEach), Market.NeedAWeek(s, g) * WeeksKept);
+            if (c.Has(g) > most) c.Take(g, c.Has(g) - most);
+        }
+    }
+
+    static void Share(Hoard c, string[] goods, int made)
+    {
+        for (int k = 0; k < goods.Length; k++) c.Add(goods[k], made / goods.Length + (k < made % goods.Length ? 1 : 0));
+    }
+
+    void Eat(Settlement s)
+    {
+        var foods = new List<string>();
+        foreach (var g in s.chest.goods.Keys)
+            if (s.Eats(g)) foods.Add(g);
+        foods.Sort((x, y) => s.Stock(x) != s.Stock(y) ? s.Stock(y).CompareTo(s.Stock(x)) : string.CompareOrdinal(x, y));
+        int hungry = s.people * Market.EatsMilli / Market.Milli;
+        foreach (var g in foods)
+        {
+            int ate = System.Math.Min(hungry, s.Stock(g));
+            s.chest.Take(g, ate);
+            hungry -= ate;
+        }
+        if (hungry <= 0) return;
+        s.hungryDays++;
+        s.lastHungryDay = day;
+    }
+
+    public int Sell(Hoard from, int place, string good, int count)
+    {
+        var s = At(place);
+        if (s == null) return 0;
+        int paid = 0;
+        for (int k = 0; k < count && from.Has(good) > 0; k++)
+        {
+            int price = Market.Pays(s, good);
+            if (price <= 0 || s.chest.coins < price) break;
+            from.MoveGood(s.chest, good, 1);
+            s.chest.MoveCoins(from, price);
+            paid += price;
+        }
+        return paid;
+    }
+
+    public int Buy(Hoard into, int place, string good, int count)
+    {
+        var s = At(place);
+        if (s == null) return 0;
+        int got = 0;
+        for (; got < count && s.Stock(good) > 0; got++)
+        {
+            int price = Market.AsksFor(s, good);
+            if (into.coins < price) break;
+            into.MoveCoins(s.chest, price);
+            s.chest.MoveGood(into, good, 1);
+        }
+        return got;
+    }
+
+    public int CostOf(int place, string good, int count)
+    {
+        var s = At(place);
+        if (s == null || count > s.Stock(good)) return -1;
+        int sum = 0;
+        for (int k = 0; k < count; k++) sum += Market.PriceAt(s, good, s.Stock(good) - 1 - k);
+        return sum;
+    }
+
+    public int Claim(Journal journal, Ask ask, int at, Hoard into)
+    {
+        var s = At(ask.giver);
+        return s == null ? -1 : journal.Claim(ask, at, into, s.chest);
+    }
+
+    public bool Spend(Hoard from, int place, int coins)
+    {
+        var s = At(place);
+        return s != null && from.MoveCoins(s.chest, coins);
+    }
+
+    public long Coins(params Hoard[] carried)
+    {
+        long sum = 0;
+        foreach (var s in settlements.Values) sum += s.chest.coins;
+        foreach (var t in traders) sum += t.strongbox.coins;
+        foreach (var h in lying) sum += h.coins;
+        if (carried != null)
+            foreach (var h in carried)
+                if (h != null) sum += h.coins;
+        return sum;
+    }
+}
