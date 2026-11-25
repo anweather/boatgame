@@ -969,6 +969,7 @@ public class Boat : MonoBehaviour
         if (!show) return;
         if (Bilge.Floored)
         {
+            if (remote) Bilge.Still(transform.InverseTransformDirection(Vector3.down));
             ShowWaterOnTheFloor();
             return;
         }
@@ -980,6 +981,8 @@ public class Boat : MonoBehaviour
         float level = Mathf.Abs(Vector3.Dot(transform.up, Vector3.up)); // a level sheet in a heeled hull spans less of it
         bilgeVisual.localScale = new Vector3(width * level * 0.9f, length * 0.9f, 1f);
     }
+
+    public float WaterSheet => bilgeVisual != null && bilgeVisual.gameObject.activeSelf ? transform.InverseTransformPoint(bilgeVisual.position).y : float.NaN;
 
     void ShowWaterOnTheFloor()
     {

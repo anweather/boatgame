@@ -2,7 +2,7 @@ using System.Globalization;
 using Unity.Netcode;
 using UnityEngine;
 
-// A test of the ship sailed by two players (B247, B256; tools/make/net.mjs <folder> 400 local ship), on both copies (-net-test-ship; NetSession adds it). Both begin aboard the raft off the village. Once the joiner is in, the host lays the ship alongside her pier as the Debug page does and boards her; each copy logs a NET SHIP POSTS line, its posts' count, the ship's post's number and place and the sum of every post's place (B329: the pier, its post and the gangway are built on the joiner too); the joiner, put on the dock's head, takes a picture of her alongside and walks out along the pier, up the gangway, across her main deck and up the stair to her wheel five times (NET SHIP WALK lines: at her wheel or not, dry or in the water), then stays at her wheel. When the host has seen the joiner aboard for AboardDone seconds it casts her off. Each then raises a sail by its own mast's halyard, by hand: the host the middle mast's, the joiner the fore mast's; the aft one stays furled. Then the host holds it across the wind (Autopilot, 100 degrees off it). The joiner then stands on the lower deck at the rowers' place (B261), the host on the wheel deck where boarding put them; then the joiner takes the main mast's port ladder 3 m up and holds on with both hands (B312), and the host stands on the main deck 4 m aft of it, looks at it and logs a NET SHIP LADDER line twice a second, how far each wrist of the body it sees is from its rung, and saves a picture of it. Twice a second of the shared clock each copy logs a NET SHIP line: whether it is laid, who is aboard, where it is, its speed, each mast's sail and each crew member's eyes' height in the ship's frame as this copy has them (levels), and whether she is alongside.
+// A test of the ship sailed by two players (B247, B256; tools/make/net.mjs <folder> 400 local ship), on both copies (-net-test-ship; NetSession adds it). Both begin aboard the raft off the village. Once the joiner is in, the host lays the ship alongside her pier as the Debug page does, boards her and pours 20 m3 into her, heels her 15 degrees (Boat.RestHeel) and rights and empties her again, 10 s each, each copy picturing her lower deck and main deck upright and heeled (B330: the joiner's sheet of water on her lower deck, as the host's) and logging the water's sheet in every NET SHIP line; each copy logs a NET SHIP POSTS line, its posts' count, the ship's post's number and place and the sum of every post's place (B329: the pier, its post and the gangway are built on the joiner too); the joiner, once she is righted and empty again, put on the dock's head, takes a picture of her alongside and walks out along the pier, up the gangway, across her main deck and up the stair to her wheel five times (NET SHIP WALK lines: at her wheel or not, dry or in the water), then stays at her wheel. When the host has seen the joiner aboard for AboardDone seconds it casts her off. Each then raises a sail by its own mast's halyard, by hand: the host the middle mast's, the joiner the fore mast's; the aft one stays furled. Then the host holds it across the wind (Autopilot, 100 degrees off it). The joiner then stands on the lower deck at the rowers' place (B261), the host on the wheel deck where boarding put them; then the joiner takes the main mast's port ladder 3 m up and holds on with both hands (B312), and the host stands on the main deck 4 m aft of it, looks at it and logs a NET SHIP LADDER line twice a second, how far each wrist of the body it sees is from its rung, and saves a picture of it. Twice a second of the shared clock each copy logs a NET SHIP line: whether it is laid, who is aboard, where it is, its speed, each mast's sail and each crew member's eyes' height in the ship's frame as this copy has them (levels), and whether she is alongside.
 public class NetShipTest : MonoBehaviour
 {
     public const float OffWind = 100f;
@@ -12,6 +12,8 @@ public class NetShipTest : MonoBehaviour
     public const int Walks = 5;
 
     public const float AboardDone = 15f, WalksAtMost = 420f;
+
+    public const float Flooded = 20f, Heeled = 15f, HeldFor = 10f, SeenFor = 4f;
 
     static readonly float[] Within = { 0.6f, 0.35f, -1f, 0.4f, 0.4f, 0.5f };
     static readonly float[] LegSeconds = { 40f, 10f, 20f, 25f, 25f, 25f };
@@ -44,8 +46,8 @@ public class NetShipTest : MonoBehaviour
             var at = ship.transform.position;
             var v = ship.Body != null ? ship.Body.linearVelocity : Vector3.zero;
             v.y = 0f;
-            Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET SHIP clock={0:0.0} {1} ship={2} mine={3} crew={4} at=({5:0.0},{6:0.0}) speed={7:0.00} set={8:0.00} heading={9:0} sets={10} levels={11} alongside={12}",
-                System.Math.Round(GameClock.Now * 2.0) / 2.0, host ? "host" : "joiner", ship.Stowed ? "stowed" : "laid", s.boat == ship ? "aboard" : "not", crew, at.x, at.z, v.magnitude, ship.Sail != null ? ship.Sail.set : 0f, ship.transform.eulerAngles.y, Sets(ship), Levels(ship), ship.Alongside ? 1 : 0));
+            Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET SHIP clock={0:0.0} {1} ship={2} mine={3} crew={4} at=({5:0.0},{6:0.0}) speed={7:0.00} set={8:0.00} heading={9:0} sets={10} levels={11} alongside={12} water={13:0.0} sheet={14:0.000} heel={15:0.0}",
+                System.Math.Round(GameClock.Now * 2.0) / 2.0, host ? "host" : "joiner", ship.Stowed ? "stowed" : "laid", s.boat == ship ? "aboard" : "not", crew, at.x, at.z, v.magnitude, ship.Sail != null ? ship.Sail.set : 0f, ship.transform.eulerAngles.y, Sets(ship), Levels(ship), ship.Alongside ? 1 : 0, ship.Bilge.Water, ship.WaterSheet, Heel(ship)));
         }
         if (!postsSaid && !ship.Stowed && berth.ShipMooring != null)
         {
@@ -64,10 +66,22 @@ public class NetShipTest : MonoBehaviour
             case 0:
                 berth.ShipForMe();
                 ship.SetSails(0f);
+                ship.Bilge.Pour(Flooded);
                 castOffBy = GameClock.Time + WalksAtMost;
-                Next(3f, "lays the ship alongside her pier and boards her");
+                Next(HeldFor, "lays the ship alongside her pier, boards her and pours 20 m3 into her");
                 break;
             case 1:
+                Shots(ship, "host", "upright");
+                ship.RestHeel = Heeled;
+                Next(HeldFor, "heels her 15 degrees");
+                break;
+            case 2:
+                Shots(ship, "host", "heeled");
+                ship.RestHeel = 0f;
+                ship.Bilge.Empty();
+                Next(3f, "rights her and empties her");
+                break;
+            case 3:
                 if (JoinerAboard(ship) && joinerAboardSince < 0f) joinerAboardSince = GameClock.Time;
                 if (!JoinerAboard(ship)) joinerAboardSince = -1f;
                 bool done = joinerAboardSince >= 0f && GameClock.Time - joinerAboardSince >= AboardDone;
@@ -75,12 +89,12 @@ public class NetShipTest : MonoBehaviour
                 ship.MakeFast(null, 0f);
                 Next(3f, done ? "casts her off with the joiner aboard" : "casts her off: the joiner never stayed aboard");
                 break;
-            case 2:
+            case 4:
                 bool took = s.TestGrab(0, Grip.Halyard, 0);
                 s.TestMove(new Vector2(0f, 1f));
                 Next(Raises, took ? "hauls on the middle mast's halyard" : "found no middle halyard");
                 break;
-            case 3:
+            case 5:
                 s.TestMove(Vector2.zero);
                 s.TestLetGo();
                 var helm = ship.gameObject.AddComponent<Autopilot>();
@@ -88,7 +102,7 @@ public class NetShipTest : MonoBehaviour
                 helm.bail = true;
                 Next(1f, "lets the halyard go (" + Sets(ship) + ") and holds the ship 100 degrees off the wind");
                 break;
-            case 4:
+            case 6:
                 Next(1f, "done: sailing");
                 break;
         }
@@ -101,8 +115,71 @@ public class NetShipTest : MonoBehaviour
         return false;
     }
 
+    float uprightSince = -1f, heeledSince = -1f;
+    bool uprightShot, heeledShot;
+
+    static float Heel(Boat ship) => Vector3.Angle(ship.transform.up, Vector3.up);
+
+    void JoinerShots(Boat ship)
+    {
+        bool flooded = !ship.Stowed && ship.Bilge.Water > Flooded * 0.5f;
+        float heel = Heel(ship);
+        uprightSince = flooded && heel < 2f ? (uprightSince < 0f ? GameClock.Time : uprightSince) : -1f;
+        heeledSince = flooded && heel > Heeled - 3f ? (heeledSince < 0f ? GameClock.Time : heeledSince) : -1f;
+        if (!uprightShot && uprightSince >= 0f && GameClock.Time - uprightSince > SeenFor)
+        {
+            uprightShot = true;
+            Shots(ship, "joiner", "upright");
+        }
+        if (!heeledShot && heeledSince >= 0f && GameClock.Time - heeledSince > SeenFor)
+        {
+            heeledShot = true;
+            Shots(ship, "joiner", "heeled");
+        }
+    }
+
+    static void Shots(Boat ship, string who, string how)
+    {
+        float middle = (ShipPlan.LowerFore + ShipPlan.LowerAft) * 0.5f;
+        Shot(ship, new Vector3(0f, ShipPlan.LowerDeck + 1.5f, ShipPlan.LowerFore - 1.5f), new Vector3(0f, ShipPlan.LowerDeck, middle), who + "-lower-deck-" + how + ".png");
+        Shot(ship, new Vector3(0f, ShipPlan.MainDeck + 1.7f, ShipPlan.Forecastle - 1f), new Vector3(0f, ShipPlan.MainDeck, ShipPlan.Break + 2f), who + "-main-deck-" + how + ".png");
+        Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET SHIP WATER {0} {1}: {2:0.0} m3 in her, the sheet {3:0.000} m in her frame (her lower deck {4:0.00}, her main deck {5:0.00}), heeled {6:0.0} degrees", who, how, ship.Bilge.Water, ship.WaterSheet, ShipPlan.LowerDeck, ShipPlan.MainDeck, Heel(ship)));
+    }
+
+    static void Shot(Boat ship, Vector3 eye, Vector3 at, string name)
+    {
+        string path = FilmPath(name);
+        var main = Camera.main;
+        if (path == null || main == null) return;
+        var c = new GameObject("Net ship test camera").AddComponent<Camera>();
+        c.CopyFrom(main);
+        c.enabled = false;
+        var from = ship.transform.TransformPoint(eye);
+        c.transform.SetPositionAndRotation(from, Quaternion.LookRotation(ship.transform.TransformPoint(at) - from, ship.transform.up));
+        c.fieldOfView = 70f;
+        c.nearClipPlane = 0.05f;
+        const int w = 960, h = 540;
+        c.aspect = (float)w / h;
+        var rt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32);
+        c.targetTexture = rt;
+        c.Render();
+        var was = RenderTexture.active;
+        RenderTexture.active = rt;
+        var tex = new Texture2D(w, h, TextureFormat.RGB24, false);
+        tex.ReadPixels(new Rect(0, 0, w, h), 0, 0);
+        tex.Apply();
+        RenderTexture.active = was;
+        System.IO.File.WriteAllBytes(path, tex.EncodeToPNG());
+        Destroy(tex);
+        c.targetTexture = null;
+        Destroy(c.gameObject);
+        rt.Release();
+        Destroy(rt);
+    }
+
     void Joiner(Sailor s, Boat ship)
     {
+        JoinerShots(ship);
         var g = Gangway.Instance;
         bool alongside = !ship.Stowed && ship.Alongside && g != null && g.Down;
         if (walking)
@@ -110,7 +187,7 @@ public class NetShipTest : MonoBehaviour
             Walk(s, ship, g);
             return;
         }
-        if (walks < Walks && alongside && GameClock.Time >= stepAt)
+        if (walks < Walks && alongside && heeledShot && ship.Bilge.Water < 1f && Heel(ship) < 3f && GameClock.Time >= stepAt)
         {
             s.Strand(Village.Instance.DockHead + Vector3.up * 0.3f, 0f);
             walking = true;
@@ -235,11 +312,17 @@ public class NetShipTest : MonoBehaviour
         return string.Format(CultureInfo.InvariantCulture, "count={0} mooring={1} at=({2:0.00},{3:0.00}) sum=({4:0.0},{5:0.0})", Bollard.All.Count, mooring.Index, m.x, m.z, sx, sz);
     }
 
-    static void Film(string name)
+    static string FilmPath(string name)
     {
         var args = System.Environment.GetCommandLineArgs();
         int i = System.Array.IndexOf(args, "-net-film");
-        if (i >= 0 && i + 1 < args.Length) ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(args[i + 1], name));
+        return i >= 0 && i + 1 < args.Length ? System.IO.Path.Combine(args[i + 1], name) : null;
+    }
+
+    static void Film(string name)
+    {
+        string path = FilmPath(name);
+        if (path != null) ScreenCapture.CaptureScreenshot(path);
     }
 
     static string Levels(Boat ship)
