@@ -73,6 +73,10 @@ All ADRs are in `docs/design/adr/` (index `docs/design/DECISIONS.md`). The ones 
   Open from it (its report on issue 237): the ship capsizes when her sea anchor is streamed from beam-on in a great
   storm; the looking-down view 8.4% under its frame-rate line; the outrigger canoe goes over at wind 2.5 held at a
   heading. The ship's lower deck water is dark (B311); the generated city's ground is raised in one copy (T79).
+- **The closed economy is in the core** (K22, on `task/K22-the-closed-economy`): settlements with people by jobs,
+  stocks and chests, prices by stock against a week's need, trade ships on the lanes, asks paid from the giver's chest,
+  every coin counted (`Scripts/Goals/CLAUDE.md`). Not in the game yet; the old `Stall` and the plain `Journal.Claim`
+  still make coins and are to be retired when the game uses it.
 - **Waiting to merge, on branches:** `task/F11-the-sky-from-the-sky` (the night sea no brighter than its sky: night mended,
   three views fail that passed; the user's to judge on the pictures); the world-design session's
   `origin/claude/boat-game-gameplay-loop-kdgtlr` (the loop and navigation prototypes, the economy's tasks K22 to K26 and

@@ -70,6 +70,16 @@ public sealed class Journal
         return true;
     }
 
+    public int Claim(Ask ask, int at, Hoard into, Hoard giversChest)
+    {
+        if (ask.state != AskState.Done || at != ask.giver) return -1;
+        int paid = System.Math.Min(ask.reward.coins, giversChest.coins);
+        giversChest.MoveCoins(into, paid);
+        foreach (var g in ask.reward.goods) giversChest.MoveGood(into, g.Key, System.Math.Min(g.Value, giversChest.Has(g.Key)));
+        ask.state = AskState.Paid;
+        return paid;
+    }
+
     public int Standing(int place)
     {
         int sum = 0;

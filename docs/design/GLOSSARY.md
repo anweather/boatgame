@@ -133,6 +133,11 @@ and the sailing word follows once in brackets.
 : A map the players make. It is a thing to carry: it can be copied, given
   away, and be wrong. The **true chart** is the world as it really is.
 
+**Closed economy**
+: Every coin in the world is counted and only ever moved, never made or destroyed (K22, the user 2026-11-24): it is in
+  a settlement's chest, a trader's strongbox, a crew's purse or strongbox, or lying where it fell (a wreck, a beach).
+  Asks are paid from the giver's chest, so a broke settlement pays what it can.
+
 **Clouds**
 : Each cloud appears where the weather puts it and warns of what comes next
   (D11). Heaped clouds (**cumulus**) are small in fair weather and grow into
@@ -745,7 +750,14 @@ and the sailing word follows once in brackets.
 
 **Sea lane** and **trader**
 : A lane is the way between two great cities (D29); traders sail it on a timetable fixed by the seed, so where each
-  one is is known from the time.
+  one is is known from the time. In the **closed economy** a trader buys where a good is cheap and sells where it is
+  dear, and spends its profit in port (K22).
+
+**Settlement** and **stock**
+: Any place people live: a hermit's hut, a farmstead, a village, a great site's town or a great city (K22). Its people
+  each have a job (fisher, grower, weaver, boatwright, gatherer, cook, elder, child) by fixed shares; the fishers,
+  growers, gatherers and weavers make its goods each day, and everyone eats and uses some. Its **stock** is the goods
+  in its chest, and a good's price there follows its stock against a week's need.
 
 **Shared** (the network's port)
 : What the land and the boats ask of playing together (B171, `Shared`): whether this machine is the keeper (alone,
