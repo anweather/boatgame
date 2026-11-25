@@ -56,6 +56,10 @@ New ones are added here by the curator, newest last.
 
 - 2026-11-24: `v0.0.11-alpha` published at the user's word on 9c67f93a, and `main` moved to it; its slow set: guards 15
   pass and 6 fail (the same six as the nightly on the tip), golden views 24 of 24, two players agree.
+- 2026-11-25: `v0.0.12-alpha` published at the user's word on e5520d7d, and `main` moved to it; its slow set: guards 15
+  pass and 6 fail (the four horizon rules, ship-stays-dry, arrive at 53.8 ms then 28.8 ms with the Editor shut), golden
+  views 24 of 24 against 0.0.11's, two and three players agree, the full scripted run 4440a6f458a8. Features pause for
+  the user's playtest.
 - A release is the curator's with the user: a builder never runs `tools/make/release.sh`, tags or pushes to `main`.
 
 ## Pictures that belong to no task
