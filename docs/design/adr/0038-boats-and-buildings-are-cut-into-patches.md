@@ -1,7 +1,7 @@
 # D38. Boats and buildings are cut into patches that get wet and burn by rules with no rolls (2026-11-24)
 
 **Status:** Accepted (the user's eight answers, 2026-11-24, on the study `docs/design/studies/5e-effects-engine.md`,
-issue #79). As built: X11 (the rules in the core), X12 (the raft, the dugout, the village canoe, the ship, a hut and the dock cut into patches, in the core).
+issue #79). As built: X11 (the rules in the core), X12 (the raft, the dugout, the village canoe, the ship, a hut and the dock cut into patches, in the core), X19 (every number data, in a file read again when it changes, with dials on each thing and skin; the user, 2026-11-24: "adjustable in files and data so that we can tune it on the fly and even hot swap config ... now your boat is twice as flammable").
 
 - **Decision:** the 5e game's cell engine is rewritten small for this game, without Unity, on **patches**.
   - **A patch** is a small square of one material on a thing's surface: about 25 cm on wood, coarser on a sail (the

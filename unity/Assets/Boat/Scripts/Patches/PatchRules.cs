@@ -1,0 +1,229 @@
+using System.Collections.Generic;
+using System.Globalization;
+using System.Text;
+
+// Every number of the patches as data (X19, the user: "adjustable in files and data so that we can tune it on the fly and even hot swap config"): the rules' numbers (PatchRule: the step's length, heat up against down, cooling, the ragged front, when a patch smokes, scorches and steams, the paces of fire and drying, how sun and wind dry) and each material's (PatchMaterial), read from patches.json's text (StreamingAssets; PatchRulesFile reads it again when it changes) over the built-in numbers, which are the file's first. Immutable: With gives a new set, and a Patches given it (Patches.Rules) works it into its whole numbers from its next step. The same text gives the same rules on every machine, so the host's text is everyone's.
+public sealed class PatchRule
+{
+    public readonly string name, what;
+    public readonly float byDefault;
+    public readonly int slot;
+
+    static readonly List<PatchRule> all = new();
+
+    PatchRule(string name, float byDefault, string what)
+    {
+        this.name = name;
+        this.byDefault = byDefault;
+        this.what = what;
+        slot = all.Count;
+        all.Add(this);
+    }
+
+    public static readonly PatchRule StepSeconds = new("stepSeconds", 0.25f, "the seconds a step stands for");
+    public static readonly PatchRule Up = new("up", 2f, "heat passed straight up against across");
+    public static readonly PatchRule Down = new("down", 0.5f, "heat passed straight down against across");
+    public static readonly PatchRule CoolShift = new("coolShift", 5f, "a patch keeps all its heat but 1 part in 2 to this a step");
+    public static readonly PatchRule RaggedFrom = new("raggedFrom", 0.875f, "the least share of its material's catch heat a patch catches at");
+    public static readonly PatchRule RaggedSteps = new("raggedSteps", 8f, "how many 32nds above it the most (up to 8)");
+    public static readonly PatchRule SmokesAt = new("smokesAt", 0.5f, "the share of its catch heat a patch smokes at");
+    public static readonly PatchRule ScorchedAt = new("scorchedAt", 0.75f, "the share of its catch heat that scorches it for good");
+    public static readonly PatchRule SteamsAt = new("steamsAt", 0.25f, "the share of its catch heat a soaked patch steams at");
+    public static readonly PatchRule SoakedHolds = new("soakedHolds", 0.5f, "the share of its catch heat a soaked patch is held under");
+    public static readonly PatchRule FirePace = new("firePace", 1f, "how fast fire goes: heat given, burning, a damp patch held off (the debug dial)");
+    public static readonly PatchRule DryPace = new("dryPace", 1f, "how fast sun and wind dry (the debug dial)");
+    public static readonly PatchRule DryingNight = new("dryingNight", 0.15f, "drying at night in a calm, against full sun and a fresh breeze");
+    public static readonly PatchRule DryingSun = new("dryingSun", 0.5f, "drying full sun adds");
+    public static readonly PatchRule DryingWind = new("dryingWind", 0.35f, "drying a fresh breeze adds");
+    public static readonly PatchRule FreshWind = new("freshWind", 9f, "the wind in m/s that dries fully");
+
+    public static IReadOnlyList<PatchRule> All => all;
+
+    public static PatchRule ByName(string name) => all.Find(r => r.name == name);
+
+    public override string ToString() => $"{name} ({what})";
+}
+
+public sealed class PatchRules : System.IEquatable<PatchRules>
+{
+    readonly float[] values;
+    readonly List<PatchMaterial> materials;
+
+    PatchRules(float[] values, List<PatchMaterial> materials)
+    {
+        this.values = values;
+        this.materials = materials;
+    }
+
+    public static readonly PatchRules Default = Built();
+
+    static PatchRules Built()
+    {
+        var v = new float[PatchRule.All.Count];
+        foreach (var r in PatchRule.All) v[r.slot] = r.byDefault;
+        return new PatchRules(v, new List<PatchMaterial>(PatchMaterial.All));
+    }
+
+    public float this[PatchRule r] => values[r.slot];
+
+    public IReadOnlyList<PatchMaterial> Materials => materials;
+
+    public PatchMaterial Of(PatchMaterial m) => materials.Find(x => x.name == m.name) ?? m;
+
+    public PatchRules With(PatchRule r, float v)
+    {
+        var copy = (float[])values.Clone();
+        copy[r.slot] = v;
+        return new PatchRules(copy, materials);
+    }
+
+    public PatchRules With(PatchMaterial m)
+    {
+        var list = new List<PatchMaterial>(materials);
+        int at = list.FindIndex(x => x.name == m.name);
+        if (at < 0) list.Add(m);
+        else list[at] = m;
+        return new PatchRules(values, list);
+    }
+
+    public PatchRules With(string material, string number, float v)
+    {
+        var m = materials.Find(x => x.name == material) ?? throw new System.FormatException($"no material \"{material}\"");
+        return With(m.With(number, v));
+    }
+
+    public float Drying(float sun, float wind) =>
+        this[PatchRule.DryingNight] + this[PatchRule.DryingSun] * UnityEngine.Mathf.Clamp01(sun) + this[PatchRule.DryingWind] * UnityEngine.Mathf.Clamp01(wind / this[PatchRule.FreshWind]);
+
+    public bool Equals(PatchRules o)
+    {
+        if (o is null || o.values.Length != values.Length || o.materials.Count != materials.Count) return false;
+        for (int i = 0; i < values.Length; i++)
+            if (values[i] != o.values[i]) return false;
+        for (int i = 0; i < materials.Count; i++)
+            if (!materials[i].Equals(o.materials[i])) return false;
+        return true;
+    }
+
+    public override bool Equals(object o) => o is PatchRules r && Equals(r);
+
+    public override int GetHashCode()
+    {
+        var h = new System.HashCode();
+        foreach (float v in values) h.Add(v);
+        foreach (var m in materials) h.Add(m);
+        return h.ToHashCode();
+    }
+
+    static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
+
+    static string Number(float v) => v.ToString("R", Inv);
+
+    public string ToJson()
+    {
+        var t = new StringBuilder("{\n  \"rules\": {\n");
+        for (int i = 0; i < PatchRule.All.Count; i++)
+            t.Append("    \"").Append(PatchRule.All[i].name).Append("\": ").Append(Number(values[i])).Append(i + 1 < PatchRule.All.Count ? ",\n" : "\n");
+        t.Append("  },\n  \"materials\": {\n");
+        for (int m = 0; m < materials.Count; m++)
+        {
+            var mt = materials[m];
+            t.Append("    \"").Append(mt.name).Append("\": { ");
+            for (int k = 0; k < PatchMaterial.Numbers.Length; k++)
+                t.Append('"').Append(PatchMaterial.Numbers[k]).Append("\": ").Append(Number(mt[PatchMaterial.Numbers[k]])).Append(k + 1 < PatchMaterial.Numbers.Length ? ", " : " ");
+            t.Append(m + 1 < materials.Count ? "},\n" : "}\n");
+        }
+        return t.Append("  }\n}\n").ToString();
+    }
+
+    public static PatchRules FromJson(string text, PatchRules over = null)
+    {
+        var r = over ?? Default;
+        foreach (var (path, v) in PatchJson.Numbers(text))
+        {
+            var parts = path.Split('/');
+            if (parts.Length == 2 && parts[0] == "rules")
+                r = r.With(PatchRule.ByName(parts[1]) ?? throw new System.FormatException($"no rule \"{parts[1]}\""), (float)v);
+            else if (parts.Length == 3 && parts[0] == "materials")
+            {
+                var m = r.materials.Find(x => x.name == parts[1]);
+                r = m != null ? r.With(m.With(parts[2], (float)v)) : r.With(new PatchMaterial(parts[1], 0f, 0f, 0f, 0f, 0f, 0f).With(parts[2], (float)v));
+            }
+            else throw new System.FormatException($"\"{path}\" is not a rule or a material's number");
+        }
+        return r;
+    }
+
+    public override string ToString() => ToJson();
+}
+
+public static class PatchJson
+{
+    public static List<(string path, double value)> Numbers(string text)
+    {
+        var found = new List<(string, double)>();
+        int i = 0;
+        Space(text, ref i);
+        Object(text, ref i, "", found);
+        Space(text, ref i);
+        if (i < text.Length) throw new System.FormatException($"text after the end, at {i}");
+        return found;
+    }
+
+    static void Space(string t, ref int i)
+    {
+        while (i < t.Length && char.IsWhiteSpace(t[i])) i++;
+    }
+
+    static void Expect(string t, ref int i, char c)
+    {
+        Space(t, ref i);
+        if (i >= t.Length || t[i] != c) throw new System.FormatException($"'{c}' wanted at {i}");
+        i++;
+    }
+
+    static string Name(string t, ref int i)
+    {
+        Expect(t, ref i, '"');
+        int from = i;
+        while (i < t.Length && t[i] != '"') i++;
+        if (i >= t.Length) throw new System.FormatException("a name is not closed");
+        return t.Substring(from, i++ - from);
+    }
+
+    static void Object(string t, ref int i, string at, List<(string, double)> found)
+    {
+        Expect(t, ref i, '{');
+        Space(t, ref i);
+        if (i < t.Length && t[i] == '}')
+        {
+            i++;
+            return;
+        }
+        while (true)
+        {
+            string name = Name(t, ref i);
+            Expect(t, ref i, ':');
+            Space(t, ref i);
+            string path = at.Length == 0 ? name : at + "/" + name;
+            if (i < t.Length && t[i] == '{') Object(t, ref i, path, found);
+            else
+            {
+                int from = i;
+                while (i < t.Length && (char.IsDigit(t[i]) || "+-.eE".IndexOf(t[i]) >= 0)) i++;
+                if (!double.TryParse(t.Substring(from, i - from), NumberStyles.Float, Inv, out double v)) throw new System.FormatException($"\"{path}\" is not a number");
+                found.Add((path, v));
+            }
+            Space(t, ref i);
+            if (i < t.Length && t[i] == ',')
+            {
+                i++;
+                continue;
+            }
+            Expect(t, ref i, '}');
+            return;
+        }
+    }
+
+    static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
+}

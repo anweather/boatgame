@@ -1,13 +1,12 @@
-using UnityEngine;
-
-// What a patch is made of (D38, X11): the heat it catches at (a damp patch must first be held at it for dampHolds seconds, smoking, while the heat drives the damp off; a soaked one never catches), how long it burns, the heat it gives each neighbour a second while it burns, and how long sun and a fresh wind take to dry it a step (damp to dry, soaked to damp). Worked into whole numbers a step (Patches.StepSeconds) once, so the step is the same sums on every machine. Its numbers follow the 5e game's materials (docs/design/studies/5e-effects-engine.md) and the deck prototype (issue #79): plank burns about 30 s, thatch and canvas fast, a mast's timber long, tar hot; a hut's woven wall (X12) between plank and thatch.
-public sealed class PatchMaterial
+// What a patch is made of (D38, X11), in seconds and heat: the heat it catches at (a damp patch must first be held at it for dampHolds seconds, smoking, while the heat drives the damp off; a soaked one never catches), how long it burns, the heat it gives each neighbour a second while it burns, and how long sun and a fresh wind take to dry it a step (damp to dry, soaked to damp). The numbers are data (X19): the built-in rows here are the file's first numbers (patches.json, PatchRules), and Patches works them into whole numbers a step for each skin with the rules' paces and the thing's and skin's dials. Its numbers follow the 5e game's materials (docs/design/studies/5e-effects-engine.md) and the deck prototype (issue #79): plank burns about 30 s, thatch and canvas fast, a mast's timber long, tar hot; a hut's woven wall (X12) between plank and thatch.
+public sealed class PatchMaterial : System.IEquatable<PatchMaterial>
 {
     public const int HeatScale = 16, WeightOne = 16;
 
+    public static readonly string[] Numbers = { "catchHeat", "burnSeconds", "heatOut", "dampHolds", "dampDries", "soakedDries" };
+
     public readonly string name;
     public readonly float catchHeat, burnSeconds, heatOut, dampHolds, dampDries, soakedDries;
-    public readonly int catchAt, burnSteps, give, dampDryMs, soakedDryMs, heatDriesMs;
 
     public PatchMaterial(string name, float catchHeat, float burnSeconds, float heatOut, float dampHolds, float dampDries, float soakedDries)
     {
@@ -18,12 +17,6 @@ public sealed class PatchMaterial
         this.dampHolds = dampHolds;
         this.dampDries = dampDries;
         this.soakedDries = soakedDries;
-        catchAt = Mathf.RoundToInt(catchHeat * HeatScale);
-        burnSteps = Mathf.Max(1, Mathf.RoundToInt(burnSeconds / Patches.StepSeconds));
-        give = Mathf.Max(1, Mathf.RoundToInt(heatOut * Patches.StepSeconds * HeatScale));
-        dampDryMs = Mathf.RoundToInt(dampDries * 1000f);
-        soakedDryMs = Mathf.RoundToInt(soakedDries * 1000f);
-        heatDriesMs = Mathf.Max(1, Mathf.RoundToInt(dampDries / Mathf.Max(dampHolds, Patches.StepSeconds) * Patches.StepSeconds * 1000f));
     }
 
     public static readonly PatchMaterial Plank = new("plank", 100f, 30f, 16f, 15f, 600f, 1200f);
@@ -35,9 +28,34 @@ public sealed class PatchMaterial
 
     public static readonly PatchMaterial[] All = { Plank, MastTimber, Canvas, Thatch, TarredPlank, Wattle };
 
-    public int CatchAt(Wetness wet) => wet == Wetness.Soaked ? int.MaxValue : catchAt;
+    public float this[string number] => number switch
+    {
+        "catchHeat" => catchHeat,
+        "burnSeconds" => burnSeconds,
+        "heatOut" => heatOut,
+        "dampHolds" => dampHolds,
+        "dampDries" => dampDries,
+        "soakedDries" => soakedDries,
+        _ => throw new System.FormatException($"a material has no number \"{number}\"; it has {string.Join(", ", Numbers)}"),
+    };
 
-    public int DriesInMs(Wetness wet) => wet == Wetness.Damp ? dampDryMs : wet == Wetness.Soaked ? soakedDryMs : 0;
+    public PatchMaterial With(string number, float v)
+    {
+        _ = this[number];
+        return new(name,
+            number == "catchHeat" ? v : catchHeat,
+            number == "burnSeconds" ? v : burnSeconds,
+            number == "heatOut" ? v : heatOut,
+            number == "dampHolds" ? v : dampHolds,
+            number == "dampDries" ? v : dampDries,
+            number == "soakedDries" ? v : soakedDries);
+    }
+
+    public bool Equals(PatchMaterial o) => o is not null && name == o.name && catchHeat == o.catchHeat && burnSeconds == o.burnSeconds && heatOut == o.heatOut && dampHolds == o.dampHolds && dampDries == o.dampDries && soakedDries == o.soakedDries;
+
+    public override bool Equals(object o) => o is PatchMaterial m && Equals(m);
+
+    public override int GetHashCode() => System.HashCode.Combine(name, catchHeat, burnSeconds, heatOut, dampHolds, dampDries, soakedDries);
 
     public override string ToString() => name;
 }

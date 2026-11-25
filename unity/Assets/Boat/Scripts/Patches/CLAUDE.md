@@ -8,12 +8,13 @@ The study behind it: `docs/design/studies/5e-effects-engine.md`; the user's answ
 ## Its face
 
 - **`PatchMaterial`**: a material's numbers in seconds and heat (catch heat, burn time, heat given a second, how long a
-  damp patch holds off a flame, how long sun and a fresh wind take to dry it a step), worked once into whole numbers a
-  step. `Plank`, `MastTimber`, `Canvas`, `Thatch`, `TarredPlank`; a new one is a row.
+  damp patch holds off a flame, how long sun and a fresh wind take to dry it a step). `Plank`, `MastTimber`, `Canvas`,
+  `Thatch`, `TarredPlank`, `Wattle`: the built-in rows, which are the file's first numbers.
 - **`Patches`**: one thing's patches. Build it with `AddSkin` (a skin a part: columns and rows, a `Place` that says where
   each patch is in the thing's frame or that there is none, `wraps` for a ring) or `AddGrid`, link skins with
   `LinkSkins(a, b, reach)` (every pair of patches closer than `reach`), then `Finish`. Neighbours in a skin are its 8
   round it. A link's weight is set by its slope: heat goes up twice as much, down half (`WeightOf`).
+- **`Rules`** and the **dials**: see "Every number is data" below.
 - **`Step(drying)`**: one step of `StepSeconds` (0.25 s). `Drying(sun, wind)` is 1 in full sun and a fresh breeze, 0.15
   at night in a calm; 0 while it rains (the caller's).
 - **What a caller does:** `Light(i)` (a dry patch only), `Heat(i, amount)` (a flame held: a damp patch dries off under
@@ -23,6 +24,32 @@ The study behind it: `docs/design/studies/5e-effects-engine.md`; the user's answ
   three quarters once: stays), `Burning`, `BurntThrough`, `BurntShare`, `Steams` (soaked and hot), `CouldCatch`,
   `BurningCount`, `CountOf(which, skin)`, `Hash` (every patch's state). The step's cost is the caller's to time (the
   game's `Cost.Of`; `TheStepCostsLittleForTheShipsReckonedTwentyThousandPatches` times it in the core).
+
+## Every number is data (X19)
+
+- **The file:** `unity/Assets/StreamingAssets/patches.json` (`PatchRulesFile.Name`): `"rules"` (every `PatchRule`: the
+  step's seconds, heat `up` and `down` against across, `coolShift`, the ragged front's `raggedFrom` and `raggedSteps`,
+  `smokesAt`, `scorchedAt`, `steamsAt`, `soakedHolds`, the debug dials `firePace` and `dryPace`, and how sun and wind dry)
+  and `"materials"` (each by its name, its six numbers). A number the file leaves out is the built-in one; a name it
+  does not know is a fault. `PatchRulesTests.TheShippedFileIsTheBuiltInNumbers` holds that the file is
+  `PatchRules.Default.ToJson()`: change the file and the built-in rows together, or the kept hash moves.
+- **Read again when it changes:** `new PatchRulesFile(path)`, then `Poll()` (about once a second): true when the file's
+  time or length moved and it reads to new rules; a file that will not read keeps the last good rules and says why
+  (`Fault`). Give each thing's patches the new set: `set.Rules = file.Rules`. It acts from the next step; the past is
+  as it was (`AChangedFileChangesTheNextStepAndNotThePast`).
+- **`PatchRules`** is immutable: `With(rule, v)`, `With(material)`, `With(materialName, number, v)` give a new set, so
+  the debug panel's pace dials are `rules.With(PatchRule.FirePace, v)` and `With(PatchRule.DryPace, v)`. `ToJson` and
+  `FromJson` are the text the host sends (X17).
+- **Dials** (`PatchDials`: `catches`, how readily it catches, the catch heat divided by it; `spreads`, the heat a
+  burning patch gives, times it; `dries`, sun and wind's drying, times it): one on the thing (`set.Dials`) and one on
+  each skin (`SetDials(skin, d)`), multiplied together over the file's numbers. `PatchDials.Flammable(2)` is twice as
+  ready to catch and to spread. Anything may set them in play (a curse, a tarred hull, a blessing). `DialsRecord()`
+  gives them as named numbers (`PaceRecord.Named`: `catches`, `<skin name>/spreads`, a skin's only when not 1) for a
+  save and for the host to send, and `UseDials(record)` takes them back.
+- **Unity's half (X15 and X17):** read the file from `Application.streamingAssetsPath` at the start, `Poll` it about
+  once a second on the host and give every thing's patches the new `Rules`; draw `firePace` and `dryPace` as two dials in
+  the debug settings that set `Rules` on the host; send the rules' text and each thing's `DialsRecord` with the patches
+  and keep the record in the save.
 
 ## Things cut into patches (X12)
 
@@ -43,7 +70,7 @@ The study behind it: `docs/design/studies/5e-effects-engine.md`; the user's answ
 
 ## Rules that hold
 
-- No roll, and no float in the step: heat, wetness and time are whole numbers summed in index order, so the same start
+- No roll, and no float in the step (the rules and dials are worked into whole numbers once, when one changes): heat, wetness and time are whole numbers summed in index order, so the same start
   gives the same `Hash` on any machine and thread (`TheSameStartGivesOneHashTwiceAndOnAnotherThread` keeps one).
 - A patch's catch differs from its neighbours' by up to an eighth, by its column, row and skin alone (the ragged front).
 - Fire does not creep down a strip one patch wide (a burning patch's half-weight heat downward stays under its catch);

@@ -1,0 +1,28 @@
+{
+  "rules": {
+    "stepSeconds": 0.25,
+    "up": 2,
+    "down": 0.5,
+    "coolShift": 5,
+    "raggedFrom": 0.875,
+    "raggedSteps": 8,
+    "smokesAt": 0.5,
+    "scorchedAt": 0.75,
+    "steamsAt": 0.25,
+    "soakedHolds": 0.5,
+    "firePace": 1,
+    "dryPace": 1,
+    "dryingNight": 0.15,
+    "dryingSun": 0.5,
+    "dryingWind": 0.35,
+    "freshWind": 9
+  },
+  "materials": {
+    "plank": { "catchHeat": 100, "burnSeconds": 30, "heatOut": 16, "dampHolds": 15, "dampDries": 600, "soakedDries": 1200 },
+    "mast timber": { "catchHeat": 140, "burnSeconds": 120, "heatOut": 20, "dampHolds": 30, "dampDries": 900, "soakedDries": 1800 },
+    "canvas": { "catchHeat": 50, "burnSeconds": 8, "heatOut": 40, "dampHolds": 5, "dampDries": 120, "soakedDries": 300 },
+    "thatch": { "catchHeat": 40, "burnSeconds": 15, "heatOut": 60, "dampHolds": 6, "dampDries": 300, "soakedDries": 900 },
+    "tarred plank": { "catchHeat": 75, "burnSeconds": 45, "heatOut": 24, "dampHolds": 10, "dampDries": 600, "soakedDries": 1200 },
+    "woven wall": { "catchHeat": 60, "burnSeconds": 20, "heatOut": 30, "dampHolds": 8, "dampDries": 400, "soakedDries": 900 }
+  }
+}
