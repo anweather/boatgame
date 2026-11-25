@@ -73,6 +73,10 @@ public static class OwnRaftPlan
         return new Mooring { at = pile + way * (ShipRope + length * 0.5f), facing = -way, post = pile };
     }
 
+    public const float BerthMovedPast = 3f;
+
+    public static bool LaidAgainAtBerth(Vector2 saved, Vector2 berth) => (saved - berth).magnitude > BerthMovedPast;
+
     public const float PierWidth = 2.4f, PierHigh = 2f, PierRamp = 8f, PierStep = 2f, PierLongest = 160f, Fender = 0.6f, BerthClearOfHead = 2f, GangwayInboard = 2.1f;
 
     public struct Pier

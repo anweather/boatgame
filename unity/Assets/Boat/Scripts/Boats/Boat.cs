@@ -348,6 +348,20 @@ public class Boat : MonoBehaviour
     {
         if (Step != null) Step.TakeInAnchors();
     }
+
+    public void StreamCone(Vector3 cone, float lineOut)
+    {
+        if (Step == null || lineOut <= 0f || design.seaAnchorArea <= 0f) return;
+        Step.ConeOnLine = true;
+        Step.SeaAnchor.Restore(cone, lineOut);
+    }
+
+    public void Flood(float water)
+    {
+        if (Bilge == null) return;
+        Bilge.Empty();
+        if (water > 0f) Bilge.Pour(water);
+    }
     Handle sheetHandle;
 
     void SeaHeights(Vector3[] at, int n, float[] into)

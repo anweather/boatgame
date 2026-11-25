@@ -317,6 +317,15 @@ The save itself is `SaveGame`, in the core (`../Save/CLAUDE.md`); `PauseMenu` ma
     (`shipSets`, `shipSheets`, middle, fore, aft), its tie (`shipTiedTo`, `shipTieLength`), whether you are aboard it
     (`aboardShip`) and each of the crew (`CrewPlace.onShip`); an older save loads with the ship stowed
     (`OwnRafts.SaveShip`, `LoadShip`; `node tools/measure/land/landing.mjs ship`).
+  - 18: the water aboard (B331): the raft's (`raftWater`), each own raft's (`OwnRaft.water`) and the ship's
+    (`shipWater`), and the ship's sea anchor streamed (`shipConeOut`, its line out, 0 for none, and `shipCone`, the
+    cone's place); a load puts each back after laying her (`Boat.Flood`, `Boat.StreamCone`); an older save reads as
+    none. A ship tied to her mooring more than `OwnRaftPlan.BerthMovedPast` (3 m) from her pier's berth (0.0.11's saves
+    had her at the old pile off the dock's head, 55 m from it) is laid again at the berth with her line to the post,
+    as `LayShip` lays her (`OwnRaftPlan.LaidAgainAtBerth`); before B331 the gangway stretched to her, 44 m.
+    `core/Tests/save-0.0.11-ship-at-pile.json` is such a save, made by `node tools/measure/boats/ship-save.mjs old
+    <file>` (the Editor's own save folder, never the player's); `ship-save.mjs load-old <file>` loads it and prints
+    her metres from her berth and the gangway's length, `ship-save.mjs water` saves and loads 20 m3 and the cone.
 - **A loaded raft is laid on the sea as it is now** (B227, `PauseMenu.OnTheSeaNow`): a load puts the world's
   clock back but not the shared clock the waves run on, so the raft's saved height and tilt meet another
   wave. Over open water (the ground more than `OpenWaterUnder`, 1 m, below the sea) the raft is set afloat
