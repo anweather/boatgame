@@ -52,8 +52,13 @@ All ADRs are in `docs/design/adr/` (index `docs/design/DECISIONS.md`). The ones 
   tools' tests fails a doc path or link that is not there (`tools/work/doc-paths.mjs`), as one does for the tools'
   paths (`tools/work/tool-paths.mjs`, T76).
 - **In hand** (`backlog.mjs next` lists them with who): chance and combat in the core (B289 to B296), each with its core
-  half on a `task/...` branch and its Unity half waiting for a Unity builder; the boat in water and weather (B307, then
-  B309 merges that stack in Unity).
+  half on a `task/...` branch and its Unity half waiting for a Unity builder.
+- **The boat in water and weather is in play** (B309, 2026-11-24: B274, B284 to B288 and B307 merged): buoyancy at the
+  centre of pressure, the roll damped by the water, the keel's lift, breaking crests coming aboard where the foam breaks
+  (the game's sea answers them by Burst), the hull's windage, the sea anchor bent on by the hand that works the stone.
+  Open from it (its report on issue 237): the ship capsizes when her sea anchor is streamed from beam-on in a great
+  storm; the looking-down view 8.4% under its frame-rate line; the outrigger canoe goes over at wind 2.5 held at a
+  heading. The ship's lower deck water is dark (B311); the generated city's ground is raised in one copy (T79).
 - **Waiting to merge, on branches:** `task/F11-the-sky-from-the-sky` (the night sea no brighter than its sky: night mended,
   three views fail that passed; the user's to judge on the pictures); the world-design session's
   `origin/claude/boat-game-gameplay-loop-kdgtlr` (the loop and navigation prototypes, the economy's tasks K22 to K26 and
