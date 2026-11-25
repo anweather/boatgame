@@ -174,6 +174,7 @@ public class PolarProbe : MonoBehaviour
         b.trimMaterial = template.trimMaterial;
         b.ropeMaterial = template.ropeMaterial;
         b.waterMaterial = template.waterMaterial;
+        b.belowDeckWaterMaterial = template.belowDeckWaterMaterial;
         b.maskMaterial = template.maskMaterial;
         go.SetActive(true);
         return b;

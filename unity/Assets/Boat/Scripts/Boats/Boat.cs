@@ -16,6 +16,7 @@ public class Boat : MonoBehaviour
 {
     public BoatDesign design = BoatDesign.Canoe;
     public Material hullMaterial, sailMaterial, trimMaterial, ropeMaterial, waterMaterial, maskMaterial;
+    public Material belowDeckWaterMaterial;
 
     public Material RopeLook => ropeMaterial != null ? ropeMaterial : trimMaterial;
     public bool stowedAtStart;
@@ -1358,7 +1359,7 @@ public class Boat : MonoBehaviour
             var water = GameObject.CreatePrimitive(PrimitiveType.Quad);
             water.name = "Bilge water";
             Destroy(water.GetComponent<Collider>());
-            water.GetComponent<MeshRenderer>().sharedMaterial = waterMaterial != null ? waterMaterial : hullMaterial;
+            water.GetComponent<MeshRenderer>().sharedMaterial = design.levels && belowDeckWaterMaterial != null ? belowDeckWaterMaterial : waterMaterial != null ? waterMaterial : hullMaterial;
             water.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             bilgeVisual = water.transform;
             bilgeVisual.SetParent(look, true);

@@ -305,6 +305,7 @@ MonoBehaviour:
   ropeMaterial: {fileID: 2100000, guid: 57d87aa6aaa9a3a489f716c6cea5f35c, type: 2}
   waterMaterial: {fileID: 2100000, guid: b6c0d57742456484f9aafbfeecd8537a, type: 2}
   maskMaterial: {fileID: 2100000, guid: adc68f6653c7d4a4f9ab76affc3eda0c, type: 2}
+  belowDeckWaterMaterial: {fileID: 2100000, guid: 4970571a8fd581840b4894deafd6e408, type: 2}
   stowedAtStart: 1
   ownRaft: 1
   row: 0
@@ -601,6 +602,7 @@ MonoBehaviour:
   ropeMaterial: {fileID: 2100000, guid: 57d87aa6aaa9a3a489f716c6cea5f35c, type: 2}
   waterMaterial: {fileID: 2100000, guid: b6c0d57742456484f9aafbfeecd8537a, type: 2}
   maskMaterial: {fileID: 2100000, guid: adc68f6653c7d4a4f9ab76affc3eda0c, type: 2}
+  belowDeckWaterMaterial: {fileID: 2100000, guid: 4970571a8fd581840b4894deafd6e408, type: 2}
   stowedAtStart: 0
   ownRaft: 0
   row: 0
@@ -945,6 +947,7 @@ MonoBehaviour:
   ropeMaterial: {fileID: 2100000, guid: 57d87aa6aaa9a3a489f716c6cea5f35c, type: 2}
   waterMaterial: {fileID: 2100000, guid: b6c0d57742456484f9aafbfeecd8537a, type: 2}
   maskMaterial: {fileID: 2100000, guid: adc68f6653c7d4a4f9ab76affc3eda0c, type: 2}
+  belowDeckWaterMaterial: {fileID: 2100000, guid: 4970571a8fd581840b4894deafd6e408, type: 2}
   stowedAtStart: 1
   ownRaft: 1
   row: 0
@@ -1374,6 +1377,7 @@ MonoBehaviour:
   ropeMaterial: {fileID: 2100000, guid: 57d87aa6aaa9a3a489f716c6cea5f35c, type: 2}
   waterMaterial: {fileID: 2100000, guid: b6c0d57742456484f9aafbfeecd8537a, type: 2}
   maskMaterial: {fileID: 2100000, guid: adc68f6653c7d4a4f9ab76affc3eda0c, type: 2}
+  belowDeckWaterMaterial: {fileID: 2100000, guid: 4970571a8fd581840b4894deafd6e408, type: 2}
   stowedAtStart: 1
   ownRaft: 1
   row: 0
@@ -1946,6 +1950,7 @@ MonoBehaviour:
   ropeMaterial: {fileID: 2100000, guid: 57d87aa6aaa9a3a489f716c6cea5f35c, type: 2}
   waterMaterial: {fileID: 2100000, guid: b6c0d57742456484f9aafbfeecd8537a, type: 2}
   maskMaterial: {fileID: 2100000, guid: adc68f6653c7d4a4f9ab76affc3eda0c, type: 2}
+  belowDeckWaterMaterial: {fileID: 2100000, guid: 4970571a8fd581840b4894deafd6e408, type: 2}
   stowedAtStart: 1
   ownRaft: 0
   row: 0
@@ -2344,6 +2349,7 @@ MonoBehaviour:
   ropeMaterial: {fileID: 2100000, guid: 57d87aa6aaa9a3a489f716c6cea5f35c, type: 2}
   waterMaterial: {fileID: 2100000, guid: b6c0d57742456484f9aafbfeecd8537a, type: 2}
   maskMaterial: {fileID: 2100000, guid: adc68f6653c7d4a4f9ab76affc3eda0c, type: 2}
+  belowDeckWaterMaterial: {fileID: 2100000, guid: 4970571a8fd581840b4894deafd6e408, type: 2}
   stowedAtStart: 1
   ownRaft: 0
   row: 0
@@ -2640,6 +2646,7 @@ MonoBehaviour:
   ropeMaterial: {fileID: 2100000, guid: 57d87aa6aaa9a3a489f716c6cea5f35c, type: 2}
   waterMaterial: {fileID: 2100000, guid: b6c0d57742456484f9aafbfeecd8537a, type: 2}
   maskMaterial: {fileID: 2100000, guid: adc68f6653c7d4a4f9ab76affc3eda0c, type: 2}
+  belowDeckWaterMaterial: {fileID: 2100000, guid: 4970571a8fd581840b4894deafd6e408, type: 2}
   stowedAtStart: 1
   ownRaft: 1
   row: 0
@@ -3198,6 +3205,7 @@ MonoBehaviour:
   ropeMaterial: {fileID: 2100000, guid: 57d87aa6aaa9a3a489f716c6cea5f35c, type: 2}
   waterMaterial: {fileID: 2100000, guid: b6c0d57742456484f9aafbfeecd8537a, type: 2}
   maskMaterial: {fileID: 2100000, guid: adc68f6653c7d4a4f9ab76affc3eda0c, type: 2}
+  belowDeckWaterMaterial: {fileID: 2100000, guid: 4970571a8fd581840b4894deafd6e408, type: 2}
   stowedAtStart: 1
   ownRaft: 1
   row: 0
@@ -3962,6 +3970,7 @@ MonoBehaviour:
   ropeMaterial: {fileID: 2100000, guid: 57d87aa6aaa9a3a489f716c6cea5f35c, type: 2}
   waterMaterial: {fileID: 2100000, guid: b6c0d57742456484f9aafbfeecd8537a, type: 2}
   maskMaterial: {fileID: 2100000, guid: adc68f6653c7d4a4f9ab76affc3eda0c, type: 2}
+  belowDeckWaterMaterial: {fileID: 2100000, guid: 4970571a8fd581840b4894deafd6e408, type: 2}
   stowedAtStart: 0
   ownRaft: 0
   row: 0
@@ -4275,6 +4284,7 @@ MonoBehaviour:
   ropeMaterial: {fileID: 2100000, guid: 57d87aa6aaa9a3a489f716c6cea5f35c, type: 2}
   waterMaterial: {fileID: 2100000, guid: b6c0d57742456484f9aafbfeecd8537a, type: 2}
   maskMaterial: {fileID: 2100000, guid: adc68f6653c7d4a4f9ab76affc3eda0c, type: 2}
+  belowDeckWaterMaterial: {fileID: 2100000, guid: 4970571a8fd581840b4894deafd6e408, type: 2}
   stowedAtStart: 0
   ownRaft: 0
   row: 0

@@ -8,10 +8,18 @@ public class BoatsPart : ScenePart
 
     static readonly bool RaftOnly = true;
 
+    static Material NoSkyIn(Material m)
+    {
+        m.SetFloat("_EnvironmentReflections", 0f);
+        m.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
+        return m;
+    }
+
     public override void Lay(SceneBuild scene)
     {
         var kit = scene.Get<BuildingKit>("kit");
         scene.Put("bilge", Mat("Bilge water", Lit(), new Color(0.12f, 0.22f, 0.22f), smoothness: 0.9f));
+        scene.Put("bilge below", NoSkyIn(Mat("Bilge water below a deck", Lit(), new Color(0.03f, 0.04f, 0.035f), smoothness: 0.45f)));
         scene.Put("mask", Mat("Hull mask", Shader.Find("Boat/Hull Mask"), Color.white));
         var wood = kit.looks[(int)KitLook.Pole];
         var planking = kit.looks[(int)KitLook.FreshPlank];
@@ -64,6 +72,7 @@ public class BoatsPart : ScenePart
         boat.trimMaterial = trim != null ? trim : kit.looks[(int)KitLook.Sealed];
         boat.ropeMaterial = kit.looks[(int)KitLook.Rope];
         boat.waterMaterial = scene.Get<Material>("bilge");
+        boat.belowDeckWaterMaterial = scene.Get<Material>("bilge below");
         boat.maskMaterial = scene.Get<Material>("mask");
         return boat;
     }
