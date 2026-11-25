@@ -19,7 +19,7 @@ public static partial class QuickRun
         public float OarPort => 0f;
         public float OarStarboard => 0f;
         public bool Bailing => false;
-        public float Anchoring => 0f;
+        public float Anchoring { get; set; }
         public float High { get; set; } = BoatWeight.CrewHigh;
     }
 
