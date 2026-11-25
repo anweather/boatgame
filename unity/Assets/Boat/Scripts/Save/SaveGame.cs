@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A save as plain numbers (B16, B173): the world's clock and hour, the raft and its rig, its anchor and tie, the raft's building (Beginning), the loose things and the pulled flax, the loom, the pace, where you are and each of the crew, and each player's own raft with its owner (B182, version 13), the raft's rudder where its tiller was left (B191, version 14), which own raft you and each of the crew are aboard (B184, version 15), the dock post each own raft is tied to (B226, version 16), and the ship: whether it is laid, where, each mast's sail and sheet, its tie, and who is aboard it (B257, version 17). It knows its version (a newer one is refused, an older one is brought up to today's), it is written whole or not at all to a store (a new name, then put in place, the last good one kept as the backup) and read back from it, the backup taken if the save will not read.
+// A save as plain numbers (B16, B173): the world's clock and hour, the raft and its rig, its anchor and tie, the raft's building (Beginning), the loose things and the pulled flax, the loom, the pace, where you are and each of the crew, and each player's own raft with its owner (B182, version 13), the raft's rudder where its tiller was left (B191, version 14), which own raft you and each of the crew are aboard (B184, version 15), the dock post each own raft is tied to (B226, version 16), and the ship: whether it is laid, where, each mast's sail and sheet, its tie, and who is aboard it (B257, version 17), and the chance moment waiting and the budget's quiet (B289, version 18). It knows its version (a newer one is refused, an older one is brought up to today's), it is written whole or not at all to a store (a new name, then put in place, the last good one kept as the backup) and read back from it, the backup taken if the save will not read.
 [System.Serializable]
 public class SaveGame
 {
-    public const int Version = 17;
+    public const int Version = 18;
     public const string Newer = "Saved by a newer version";
     public const string WillNotRead = "The save will not read";
     public const string NothingSaved = "Nothing saved";
@@ -53,6 +53,7 @@ public class SaveGame
     public int shipTiedTo = -1;
     public float shipTieLength;
     public bool aboardShip;
+    public ChanceShared chance;
 
     [System.Serializable]
     public class Beginning

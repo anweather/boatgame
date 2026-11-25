@@ -56,3 +56,17 @@ real time and why: D17, `docs/design/adr/0017-one-game-clock.md`.
 - Springs stepped each frame step at most 0.05 s (`StepAtMost`), so above 4
   times they fall behind game time. At 8 times, before that limit, the storm
   threw the view to infinity.
+
+## Chance moments (D23, B289)
+
+The few things left to chance are settled on the world's time (`World`, which a save keeps and a load puts back),
+never on a frame or a roll out of sight. `ChanceBook` (`Scripts/Sea/ChanceBook.cs`, the core) holds at most one
+waiting moment (`ChanceMoment`: its kind, its place, when its sign began) and none is begun within `Gap` (10
+minutes) of the last one's start: about six an hour when a sign is on all the while. A moment is undecided for
+`Seen` (5 s) at the least; then on each whole `Tick` (5 s) of the world's time it is drawn from the seed, the
+kind, the place and the tick (`Seeded.Chance`) against its kind's odds for its sign now (`ChanceRule`: lightning
+1 in 6 a minute of glow at the tallest mast, more the stronger; a frayed line 1 in 4 a minute at three quarters
+of its strength, none under half; a big sea 1 in 15 a minute in a great storm; a bite 1 in 3 a twitch, one draw
+after 6 s). The sign gone, it passes. Every machine settles it the same at the same tick from the moment's start
+alone (`Took`); the save keeps it (`SaveGame.chance`, version 18) and a load draws none of its ticks again
+(`Load`). `ChanceTests` in the core. Nothing in play begins one yet: the four kinds are B290 to B293.

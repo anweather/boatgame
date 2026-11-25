@@ -132,6 +132,7 @@ Scripts/Sea/PaceSettings.cs        sky
 Scripts/Sea/PlantStand.cs          land
 Scripts/Sea/Reach.cs               far
 Scripts/Sea/SeaSound.cs            sound
+Scripts/Sea/Chance*                world
 Scripts/Sea/Seeded.cs              world
 Scripts/Sea/Sky.cs                 sky
 Scripts/Sea/SkyAmbient.cs          sky

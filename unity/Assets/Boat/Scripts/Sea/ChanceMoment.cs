@@ -1,0 +1,49 @@
+using Unity.Netcode;
+
+// A chance moment (D23, B289): its kind, its place and when its sign began on the shared clock, which is all that travels between players; and the budget it is kept to (no new one before quietUntil), the two saved with the game.
+public enum ChanceKind { None, Lightning, ChafedLine, BigSea, Bite }
+
+public enum ChanceEnd { None, Waiting, Happened, Passed }
+
+[System.Serializable]
+public struct ChanceMoment : INetworkSerializeByMemcpy, System.IEquatable<ChanceMoment>
+{
+    public int kind;
+    public long place;
+    public double began;
+
+    public ChanceKind Kind => (ChanceKind)kind;
+
+    public bool Waiting => kind != (int)ChanceKind.None;
+
+    public bool Equals(ChanceMoment o) => kind == o.kind && place == o.place && began == o.began;
+}
+
+[System.Serializable]
+public struct ChanceShared : INetworkSerializeByMemcpy, System.IEquatable<ChanceShared>
+{
+    public ChanceMoment waiting;
+    public double quietUntil;
+
+    public bool Equals(ChanceShared o) => waiting.Equals(o.waiting) && quietUntil == o.quietUntil;
+}
+
+public readonly struct ChanceSettled
+{
+    public readonly ChanceMoment moment;
+    public readonly ChanceEnd end;
+    public readonly long tick;
+    public readonly int seed;
+
+    public ChanceSettled(ChanceMoment moment, ChanceEnd end, long tick, int seed)
+    {
+        this.moment = moment;
+        this.end = end;
+        this.tick = tick;
+        this.seed = seed;
+    }
+
+    public double At => tick * ChanceBook.Tick;
+
+    public int Which(int count) => System.Math.Min(count - 1, (int)(Seeded.Chance(seed, moment.kind, moment.place, tick, 1) * count));
+}

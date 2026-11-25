@@ -112,6 +112,15 @@ public static class Seeded
         unchecked { return Wide((ulong)seed * 0x9E3779B97F4A7C15UL ^ (ulong)i * 0xC2B2AE3D27D4EB4FUL ^ (ulong)j * 0x165667B19E3779F9UL ^ (ulong)g * 0xD6E8FEB86659FD93UL ^ (ulong)(salt + 1) * 0x27D4EB2F165667C5UL); }
     }
 
+    public static float Chance(int seed, int kind, long place, long tick, int salt)
+    {
+        unchecked
+        {
+            return Wide((ulong)seed * 0xD1B54A32D192ED03UL ^ (ulong)(kind + 1) * 0xAEF17502108EF2D9UL ^ (ulong)place * 0x9E3779B97F4A7C15UL
+                ^ (ulong)tick * 0xC2B2AE3D27D4EB4FUL ^ (ulong)(salt + 1) * 0x165667B19E3779F9UL);
+        }
+    }
+
     public static float Sine(int n) => Mathf.Abs(Mathf.Sin(n * 12.9898f) * 43758.547f) % 1f;
 
     static float Finish(uint h)
