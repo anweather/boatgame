@@ -35,7 +35,8 @@
     "cookPool": 30,
     "cookBurns": 30,
     "rainDouses": 10,
-    "soakedGrip": 0.45
+    "soakedGrip": 0.45,
+    "harmAfter": 60
   },
   "materials": {
     "plank": { "catchHeat": 100, "burnSeconds": 30, "heatOut": 16, "dampHolds": 15, "dampDries": 600, "soakedDries": 1200 },

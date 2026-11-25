@@ -65,6 +65,18 @@ public class Sail
         set = 0f;
     }
 
+    public float Burnt { get; private set; }
+
+    public void Burn(float share)
+    {
+        share = Mathf.Clamp01(share);
+        if (share <= Burnt) return;
+        float keep = (1f - share) / (1f - Burnt);
+        area *= keep;
+        wholeArea *= keep;
+        Burnt = share;
+    }
+
     public bool Luffing => set > 0.01f && AngleOfAttack < 4f;
 
     public Sail(BoatDesign d)

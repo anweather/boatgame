@@ -568,3 +568,32 @@ by its own physics. `Strike` gives the struck body the blow's impulse and return
 mass times the tip's closing speed squared); `Knocks` says a blow of 40 J or more knocks a sailor down (B296's
 `KnockedDown.Knock`): from 11 m/s at a boat hook's tip, 8.3 m/s at an oar's. Held, swung and heard, and which hand holds
 it, are the Unity half.
+
+## Fire harms the boat after its warning (X16, D24, D38; its core half)
+
+`BoatFire` (core) owns a boat's patches (`BoatPatches`) beside her step: one a boat, on the host, made with her design,
+her patches, her step's `Bilge` and `Sails`. `Step(rain, sun, wind, heel, seaAt, spray)` is one patches step (0.25 s,
+`set.StepSeconds`): her heel to the cooking fire (`PatchFire.Roll`), the sea soaking her hull under it and its spray
+damping the band over it (`PatchWeather.SoakUnder`; `spray` -1 is the file's band, 0 a calm), the bilge soaking her
+lower deck (`SoakUnderLevel` at `BilgeLevel`), then the fire and the weather (`PatchFire.Step`), then the harm (`Harm`).
+Charring and smoke come first (`FirstSmoke`, `SmokedAt`); a patch burnt through harms her only `harmAfter` (patches.json,
+60 s) after it first smoked (`Harms`), so there is time to fight it:
+
+- **The hull:** each hull patch (`BoatPatches.RoleOf`: her sides, not the outrigger's float) burnt through is a hole
+  (`Holes`); while the sea is over its lower edge it leaks (`Leaks`), the share of it under the sea times what a blow of
+  `HoleIsABlowOf` (4 m/s) holes (`Bilge.HoledBy`: 3.9 L/s a patch wholly under), added to `Bilge.holed` with a reef's
+  holes (one way of leaking; what it gave the step before is taken back first, so a hole up out of the sea lets in
+  nothing). Above the sea it leaks only while a crest or her heel puts it under. Full, she floats awash
+  (`Bilge.Swamped`), never removed.
+- **A sail:** its burnt patches' share of all its cloth (the ship's course and topsail together) is taken from its
+  area (`Sail.Burn`, `Sail.Burnt`), the area the boat step pushes by (`SailLost`).
+- **A mast:** burnt through all round (every column of one row of its skin) at any height, it fails as the lightning's
+  split mast does (`Sail.SplitMast`, `MastDown`).
+
+`StillSea(level, heel)` is a flat sea in her frame for the core; in play it is the sea's height at each patch in the
+hull's frame. **Unity's half (X16's other half):** `Boat` makes one `BoatFire` on the host with `BoatPatches` for her
+design, her `Bilge` and `Sails`, and steps it each 0.25 s of the game clock with the weather here, her heel (her roll in
+degrees) and the sea (`Sea.HeightAt` turned into her frame, a batch a step for the ship's 15,708 patches); draws the
+holes and the water coming in, the burnt part of a sail gone, the mast down; `Boat.Fit` and `BoatStep.StepMast` set a
+sail's area again and so would undo a burn until mending is built. `BoatFireTests` (the tables long).
+
