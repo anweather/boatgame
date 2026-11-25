@@ -231,6 +231,42 @@ and the sailing word follows once in brackets.
   (B293), about one twitch in three a fish on the hook, else the bait taken. Hauled in, a fish or a bare
   hook; a bare hook twitches no more until it is baited.
 
+**Fishing ground** (a shoal on a line)
+: Where fish that take a line keep (G03, `LineShoal`, `FishingGrounds`): one in a 50 m square at most, of a kind
+  the waters there list (the island's biome's fish, and the open sea's), where the bed's depth suits it; reef fish
+  only on a **drop-off**. Fixed by the seed and only hidden; it **feeds** at its kind's hours (each family's: dawn
+  and dusk for hunters, by day for reef fish, night for squid), a little earlier or later each day, and swims at
+  its kind's depth for the hour. Not the **school** of small fish drawn swimming (`Shoal`).
+
+**Birds working** and **boiling**
+: The signs of a fishing ground that is feeding (G03, `FishSigns`): by day birds dive over small fish fed up to
+  the surface, and over hunters driving them, seen 1.2 km off; at dawn and dusk the water boils where hunters
+  feed, seen 250 m off.
+
+**Drop-off** and the **water's shade**
+: The water's colour tells its depth (G03, `WaterShade`): pale over sand (under 4 m), green over a bank (to 12 m),
+  blue past the edge, deep blue far out; read by day, about 150 m round. The drop-off is where the bed falls away
+  more than 4 m in 20 m, from 2 to 18 m deep: the reef's edge, where reef fish feed.
+
+**Hand line**, its **lead**, a **knock** and the **strike**
+: A baited line let down from a still boat (G03, `HandLine`), the other way to fish from the trailed fishing line,
+  and with no chance: its lead stops at the depth let out or on the bed, which the hand feels. Inside a feeding
+  ground at the depth it swims, a fish takes it after a wait fixed by the seed, the ground and the moment: a knock
+  on the line. Hauled within a second and a half, the **strike**, the hook is set; else the bait is stolen.
+
+**Playing a fish**: **haul**, **hold**, **ease**; a **run** and its **turn**
+: A fish on a line (G03, `FishFight`) rests and **runs** by a plan fixed when it took the hook, and **turns** first,
+  the line sawing, a moment before each run. The hand on the line **hauls** (line in), **holds** or **eases** (line
+  out; to hold is the line held still, not the ship's hold). Its **tension** is the fish's pull and the hand against it: hauled in a run the line snatches, and past its
+  strength it **parts** (the line lost); held in a big fresh fish's run it may; eased while the fish rests the
+  line goes slack, and a fresh fish given slack too long **throws the hook**. Each run tires it; hauled to the side
+  it is **landed**. No bar, no roll: the line sings as it nears its strength.
+
+**Going off**, **spoiled** and **salted fish**
+: A landed fish (G03, `CaughtFish`) is fresh for half a game day, then goes off (it smells, the flies find it),
+  and is spoiled a day after it came aboard; salted before then, with a quarter of its weight in salt, it keeps,
+  and is salted fish to a stall.
+
 **Flax**
 : A plant of long tough leaves the village has none of, the first thing worth
   a second crossing (B09; the village weaves it into a sail, B10). It grows in **stands**, clumps

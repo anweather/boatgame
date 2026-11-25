@@ -62,3 +62,31 @@ the line (about every 2 minutes over one school, under 40 s under fishing birds)
 is drawn once: 1 in 3 a fish on the hook, else the bait taken. `HaulIn` brings the fish (`LineHaul.Fish`) or a bare
 hook; `Bait` baits it again. Nothing in play trails one yet: the line held or made fast, its float in the wake and the
 bob are the Unity half.
+
+## Fishing on a line (G03)
+
+Core only, nothing in play uses it yet; tests `core/Tests/FishingTests.cs` (`dotnet test core --filter FishingTests`,
+its last test prints a day's fishing from a raft as a table).
+
+- `LineFishKind` (`LineFish.cs`): the fish a line takes, by the biomes' names (`Biomes`' `fish`), each of a
+  `FishFamily` whose `FishWays` say the bed it wants, whether it keeps to a drop-off, its share of suitable squares,
+  its feeding hours (`FeedHours`), its depth feeding and resting, the wait before a take, its pull, run and stamina.
+  A name with no kind (giant clam, ghost shrimp) is not taken on a line.
+- `FishingGrounds` (`IFishingWater`: the bed's height and the fish names at a place; `PlanWater` is it for the
+  islands in play, `IslandPlan`, with the names given): a `LineShoal` in a 50 m square at most (`In`, `Near`),
+  cached; `Feeding(hour, day)` and `SwimsAt(hour, day)`, each day's hours shifted by the seed (`Shift`, up to
+  0.75 h); `Shade`, `DropOff`.
+- `FishSigns`: `Read` lists birds working (by day, over forage fed up within 2 m of the surface, or over hunters
+  feeding) and boiling (hunters and tuna feeding, dawn to dusk) in sight, nearest first; `NearestEdge` the nearest
+  drop-off seen by day.
+- `HandLine`: `Drop(grounds, at, depth)` (on the bed if let out past it, `Touched`), `Step(grounds, now, hour, day,
+  hand)`: the knock after `WaitFor(shoal, tick)`; `Haul` within `StrikeWithin` returns a `FishFight`, else the bait
+  is stolen (`Baited` false, `Bait()` again).
+- `FishFight` (`HookedFish`: kind, kg, the plan of rests and runs from the seed): `Step(dt, LineHand)` gives
+  `Tension`, `LineOut`, `Fresh`, `Doing` (resting, turning, running), `Sings` and `End` (landed, parted, threw the
+  hook). `HookedFish.FromBite(settled, grounds, floatAt, scratch)` makes the fish of a trailed line's bite (B293):
+  the nearest ground under the float, else one of the water's kinds by the moment's own draw (`ChanceSettled.Which`).
+- `CaughtFish`: counted in the world's days (`PaceSettings.Days`); fresh, going off at half a day, spoiled at a day;
+  `Salt(ref saltKg, days)` with a quarter of its weight keeps it.
+- The game's half reports a landed fish as a deed (`Deed(DeedKind.Caught, kind.name, ...)`): life does not use the
+  goals module.
