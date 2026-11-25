@@ -31,6 +31,7 @@ public partial class Sailor
         Settle(rest, move.magnitude > 0.2f && !fixedHand && !bails, true, SitAboard, LieAboard);
         if (GustThrows()) return;
         Work(move);
+        if (boat == null) return;
         transform.localPosition = feet;
         transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
 
