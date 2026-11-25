@@ -77,6 +77,10 @@ All ADRs are in `docs/design/adr/` (index `docs/design/DECISIONS.md`). The ones 
   stocks and chests, prices by stock against a week's need, trade ships on the lanes, asks paid from the giver's chest,
   every coin counted (`Scripts/Goals/CLAUDE.md`). Not in the game yet; the old `Stall` and the plain `Journal.Claim`
   still make coins and are to be retired when the game uses it.
+- **Things for the crew to spend on** (K27, on `task/K27-things-to-spend-on`, on K22): provisions eaten by the day,
+  repairs at ports, hired hands' wages, a ladder of six village works at home and a second ship, each paid into a
+  settlement's chest; timber used at a fifth of K22's rate and weavers keeping a week of flax. In a hundred days the
+  crew holds 24% of the coins, not 51%, and asks paid short fall from 4,309 to 1,855. Not in the game yet.
 - **Waiting to merge, on branches:** `task/F11-the-sky-from-the-sky` (the night sea no brighter than its sky: night mended,
   three views fail that passed; the user's to judge on the pictures); the world-design session's
   `origin/claude/boat-game-gameplay-loop-kdgtlr` (the loop and navigation prototypes, the economy's tasks K22 to K26 and
