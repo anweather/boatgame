@@ -71,7 +71,9 @@ All ADRs are in `docs/design/adr/` (index `docs/design/DECISIONS.md`). The ones 
 - The PC's frame-rate lines want three quiet rounds; the Mac's sea views are about a tenth under theirs (F29).
 - `tools/check/guards/horizon-known.txt` lists what is knowingly wrong at the horizon; the nightly and the 0.0.11 build
   fail the same six guards (four horizon rules, the sea seen down the ship's hatch, arriving 50.6 ms against 50).
-- The slowest frame's limit is now 16.6 ms (the user); the city's 48 ms and the gorge island's 35 ms are over it (T75).
+- The slowest frame's limit is 16.6 ms (the user, T75): the `arrive` guard holds it and now also sails in to the generated city
+  and gorge island; after T75 the city's hand-over is 28 to 33 ms (its near ground mesh in one frame) and the gorge's 18 to 19
+  (the far view looking again), both over it, each named in T75's report.
 
 ## Machines
 
