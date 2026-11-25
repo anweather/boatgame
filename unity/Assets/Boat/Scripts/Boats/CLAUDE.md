@@ -554,7 +554,9 @@ is a chance moment (`ChanceBook`, `Glow` its brightness, about 1 in 6 a minute o
 it passes. Taking sail in lowers the odds (the user, 2026-11-24): the sign, and so the odds and the glow's brightness, is
 the charge times `TakenIn` of the struck mast's sail set, `FurledOdds` (0.5) furled up to 1 set: 1 in 6 a minute set,
 1 in 12 furled. Struck, the mast splits (`Sail.SplitMast`: its sail's area 0 until `MendMast` at the village), the boat sails
-on the others, and anyone on it higher than 2 m over the deck is thrown down (`ThrowsDown`, B296's `KnockedDown`). The
+on the others, and anyone on it higher than 2 m over the deck is thrown down (`ThrowsDown`, B296's `KnockedDown`). Given
+the boat's patches' fire (`Step(..., fire)`, X14's `PatchFire`), the bolt heats them at the struck mast's head
+(`MastLightning.Head`: the ship's truck, another boat's mast top over `mastForward`; `AStrikeHeatsThePatchesAtTheStruckMastsHead`). The
 glow, the hum, the flash and crack at the mast, the fall of the sail and the sailor are the Unity half.
 
 ## A boat hook and an oar held (B294)

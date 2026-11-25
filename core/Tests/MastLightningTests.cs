@@ -208,6 +208,33 @@ public class MastLightningTests
         Assert.IsTrue(MastLightning.ThrowsDown(10f) && !MastLightning.ThrowsDown(0.5f), "one aloft is thrown down, one on deck is not");
     }
 
+    [Test]
+    public void AStrikeHeatsThePatchesAtTheStruckMastsHead()
+    {
+        var d = BoatDesign.Ship;
+        var sails = SailsOf(d);
+        var set = BoatPatches.Ship();
+        var fire = new PatchFire(new PatchWeather(set));
+        var book = new ChanceBook(Seed);
+        var mast = new MastLightning(3);
+        double now = 0.0;
+        while (mast.Strikes == 0)
+        {
+            Assert.AreEqual(0, set.CountOf(i => set.HeatOf(i) > 0f), "no heat before the strike");
+            now += 0.5;
+            mast.Step(book, now, 1f, d, sails, fire);
+            if (!book.IsWaiting && !book.CanBegin(now)) now = book.Shared.quietUntil;
+        }
+        var head = MastLightning.Head(d, mast.Struck);
+        int heated = set.CountOf(i => set.HeatOf(i) > 0f);
+        float farthest = 0f;
+        for (int i = 0; i < set.Count; i++)
+            if (set.HeatOf(i) > 0f) farthest = Mathf.Max(farthest, (set.PlaceOf(i) - head).magnitude);
+        TestContext.Out?.WriteLine($"the main mast struck at its head {head}: {heated} patches heated, the farthest {farthest:0.00} m from it");
+        Assert.Greater(heated, 0, "the bolt heats the patches where it lands");
+        Assert.LessOrEqual(farthest, set.Rules[PatchRule.StrikeReach] + 0.01f, "only round the masthead");
+    }
+
     static float Push(CoreBoat b)
     {
         float sum = 0f;

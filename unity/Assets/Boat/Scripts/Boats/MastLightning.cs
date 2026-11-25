@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// Lightning on the mast (D23, B290): in a storm with lightning (Storms' sites and the fronts' storm cells, their flash), a boat's masts gather a charge, the higher and the nearer the storm's heart the more (Charge: 1 at the ship's main mast where a great storm flashes half its most, up to 2); over GlowFrom, St Elmo's fire glows on the mastheads in the spells of the clock the seed lights (about GlowsShare of them), and the glow is the sign of a chance moment (ChanceBook, about 1 in 6 a minute of glow at a charge of 1, up to 1 in 3); the glow gone, it passes. While it glows a mast with its sail taken in is struck less often, FurledOdds (a half) of the odds furled, rising to the whole set (TakenIn; the user, 2026-11-24: "taking sail in lowers the odds"), the glow dimmer with it. Struck, the tallest whole mast splits and its sail comes down (Sail.SplitMast) until mended at the village, the boat sailing on the others, and anyone on it higher than AloftFrom over the deck is thrown down. Plain C#, built in the core.
+// Lightning on the mast (D23, B290): in a storm with lightning (Storms' sites and the fronts' storm cells, their flash), a boat's masts gather a charge, the higher and the nearer the storm's heart the more (Charge: 1 at the ship's main mast where a great storm flashes half its most, up to 2); over GlowFrom, St Elmo's fire glows on the mastheads in the spells of the clock the seed lights (about GlowsShare of them), and the glow is the sign of a chance moment (ChanceBook, about 1 in 6 a minute of glow at a charge of 1, up to 1 in 3); the glow gone, it passes. While it glows a mast with its sail taken in is struck less often, FurledOdds (a half) of the odds furled, rising to the whole set (TakenIn; the user, 2026-11-24: "taking sail in lowers the odds"), the glow dimmer with it. Struck, the tallest whole mast splits and its sail comes down (Sail.SplitMast) until mended at the village, the boat sailing on the others, and anyone on it higher than AloftFrom over the deck is thrown down; given the boat's patches' fire (PatchFire, X14), the bolt heats them where it lands, the struck mast's head. Plain C#, built in the core.
 public sealed class MastLightning
 {
     public const float GlowFrom = 0.25f;
@@ -74,6 +74,12 @@ public sealed class MastLightning
         return best;
     }
 
+    public static Vector3 Head(BoatDesign d, int mast)
+    {
+        if (ShipWalk.Walks(d) && d.masts == ShipPlan.Masts.Length) return new Vector3(0f, ShipPlan.Masts[mast].truck, ShipPlan.Masts[mast].z);
+        return new Vector3(0f, Top(d, mast), d.mastForward);
+    }
+
     public float Sign(int seed, double time, float flashNear, BoatDesign d, Sail[] sails)
     {
         int m = Tallest(d, sails, out float top);
@@ -82,10 +88,10 @@ public sealed class MastLightning
         return charge >= GlowFrom && GlowsIn(seed, place, SpellOf(time)) ? charge * TakenIn(sails[m].set) : 0f;
     }
 
-    public ChanceEnd Step(ChanceBook book, double now, float flashNear, BoatDesign d, Sail[] sails)
+    public ChanceEnd Step(ChanceBook book, double now, float flashNear, BoatDesign d, Sail[] sails, PatchFire fire = null)
     {
         Glow = 0f;
-        if (Waiting(book)) return Settle(book, book.Step(now, Sign(book.Seed, now, flashNear, d, sails)), d, sails, now, flashNear);
+        if (Waiting(book)) return Settle(book, book.Step(now, Sign(book.Seed, now, flashNear, d, sails)), d, sails, now, flashNear, fire);
         long last = ChanceBook.TickOf(now);
         long from = lookedTo == long.MinValue ? last : lookedTo + 1;
         lookedTo = last;
@@ -94,12 +100,12 @@ public sealed class MastLightning
             double began = k * ChanceBook.Tick;
             float sign = Sign(book.Seed, began, flashNear, d, sails);
             if (sign <= 0f || !book.Begin(ChanceKind.Lightning, place, began, sign)) continue;
-            return Settle(book, book.Step(now, Sign(book.Seed, now, flashNear, d, sails)), d, sails, now, flashNear);
+            return Settle(book, book.Step(now, Sign(book.Seed, now, flashNear, d, sails)), d, sails, now, flashNear, fire);
         }
         return ChanceEnd.None;
     }
 
-    ChanceEnd Settle(ChanceBook book, ChanceEnd end, BoatDesign d, Sail[] sails, double now, float flashNear)
+    ChanceEnd Settle(ChanceBook book, ChanceEnd end, BoatDesign d, Sail[] sails, double now, float flashNear, PatchFire fire)
     {
         if (end == ChanceEnd.Waiting) Glow = Sign(book.Seed, now, flashNear, d, sails);
         if (end != ChanceEnd.Happened) return end;
@@ -108,6 +114,7 @@ public sealed class MastLightning
         sails[m].SplitMast();
         Struck = m;
         Strikes++;
+        fire?.Strike(Head(d, m));
         return end;
     }
 
