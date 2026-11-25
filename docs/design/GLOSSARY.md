@@ -651,7 +651,8 @@ and the sailing word follows once in brackets.
   sail, a roof), linked to the skins it touches. Not a weather cell, and not a field patch (farmland). "Skin", not
   "sheet": a sheet is a sail's line. Their numbers are in a file read again when it changes (X19), and a thing's or a
   skin's **dials** (how readily it catches, how fast it spreads, how fast it dries) multiply them: a cursed boat
-  twice as flammable, a tarred hull.
+  twice as flammable, a tarred hull. A patch burnt through harms its boat no sooner than a set time after it first smoked
+  (X16): a hole in her hull under the sea, a sail's pull gone, a mast burnt through falls.
 
 **Pirate** (a bird)
 : A bird that lives by robbing other birds of their catch: the frigatebird.

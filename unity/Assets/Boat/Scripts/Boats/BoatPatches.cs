@@ -6,6 +6,23 @@ public static class BoatPatches
 {
     public const float SailOff = 0.15f;
     public const int SectionPoints = 48;
+    public const string FloatName = "the float", MastName = ", the mast", SailName = ", the sail", PortSide = ", port side", StarboardSide = ", starboard side";
+
+    public enum Part : byte { Other, Hull, Float, Mast, Sail }
+
+    public static (Part part, int mast) RoleOf(Patches.Skin skin)
+    {
+        string n = skin.name;
+        foreach (var m in ShipPlan.Masts)
+        {
+            if (n == m.name) return (Part.Mast, m.index);
+            if (n.StartsWith(m.name + ", the ")) return (Part.Sail, m.index);
+        }
+        if (n.EndsWith(MastName)) return (Part.Mast, 0);
+        if (n.EndsWith(SailName)) return (Part.Sail, 0);
+        if (n.EndsWith(PortSide) || n.EndsWith(StarboardSide)) return (n.StartsWith(FloatName + ",") ? Part.Float : Part.Hull, -1);
+        return (Part.Other, -1);
+    }
 
     static Vector2[] Section(BoatDesign d, float z, float top)
     {
@@ -53,7 +70,7 @@ public static class BoatPatches
             most = Mathf.Max(most, girths[c] = Girth(sections[c]));
         }
         int rows = PatchShapes.Fit(most, size);
-        Patches.Skin Side(float side) => set.AddSkin($"{name}, {(side < 0f ? "port" : "starboard")} side", m, cols, rows, size, (int c, int r, out Vector3 p) =>
+        Patches.Skin Side(float side) => set.AddSkin(name + (side < 0f ? PortSide : StarboardSide), m, cols, rows, size, (int c, int r, out Vector3 p) =>
         {
             float z = -half + (c + 0.5f) * d.length / cols;
             float want = (r + 0.5f) * size;
@@ -75,10 +92,10 @@ public static class BoatPatches
         float tall = d.squareSail ? Mathf.Sqrt(d.sailArea / 1.2f) : Mathf.Sqrt(d.sailArea * 1.6f);
         float wide = d.sailArea / tall, bottom = d.sailHeight - tall * 0.5f, diameter = Mathf.Clamp(0.04f * Mathf.Sqrt(d.sailArea), 0.08f, 0.4f);
         var mastFoot = new Vector3(0f, foot, d.mastForward);
-        var mast = PatchShapes.Mast(set, $"{name}, the mast", mastFoot, d.sailHeight + tall * 0.5f + 0.2f - foot, diameter);
+        var mast = PatchShapes.Mast(set, name + MastName, mastFoot, d.sailHeight + tall * 0.5f + 0.2f - foot, diameter);
         var sail = d.squareSail
-            ? PatchShapes.Sail(set, $"{name}, the sail", new Vector3(0f, bottom, d.mastForward + diameter * 0.5f + SailOff), Vector3.right, tall, wide, wide)
-            : PatchShapes.Sail(set, $"{name}, the sail", new Vector3(0f, bottom, d.mastForward - diameter * 0.5f - wide * 0.5f), Vector3.forward, tall, wide, wide * 0.4f);
+            ? PatchShapes.Sail(set, name + SailName, new Vector3(0f, bottom, d.mastForward + diameter * 0.5f + SailOff), Vector3.right, tall, wide, wide)
+            : PatchShapes.Sail(set, name + SailName, new Vector3(0f, bottom, d.mastForward - diameter * 0.5f - wide * 0.5f), Vector3.forward, tall, wide, wide * 0.4f);
         foreach (var s in touch) set.LinkSkins(mast, s, PatchShapes.Touch);
         set.LinkSkins(sail, mast, PatchShapes.ClothPatch + SailOff + diameter);
     }
@@ -95,7 +112,7 @@ public static class BoatPatches
         Rig(set, "the village canoe", d, HullPlan.BottomAt(d, d.mastForward), new[] { port, starboard });
         var f = BoatDesign.Float;
         var floatAt = LashPlan.OutriggerAt(d);
-        var (fPort, fStarboard) = Hull(set, "the float", f, PatchMaterial.TarredPlank, floatAt);
+        var (fPort, fStarboard) = Hull(set, FloatName, f, PatchMaterial.TarredPlank, floatAt);
         for (int b = 0; b < LashPlan.OutriggerBooms; b++)
         {
             float z = (b == 0 ? 1f : -1f) * f.length * 0.3f;

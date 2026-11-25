@@ -1,0 +1,294 @@
+using System.Collections.Generic;
+using System.Linq;
+using NUnit.Framework;
+using UnityEngine;
+
+// What fire does to a boat (X16): nothing burning harms nothing; no harm sooner than harmAfter after its patch first smoked; a hull's burnt-through patch is a hole through Bilge.HoledBy only while the sea is over it; a mast burnt through all round splits as the lightning's does; and the tables: a fire left alone at the foot of the ship's main mast in a calm and in a sea that rolls her, the same fought by two with buckets from the second minute (and from the tenth second), the raft and the village canoe with a lantern dropped amidships: the minutes to the first smoke, the sail losing a tenth and a half of its pull, the mast down, the first leak and her end (awash, not removed).
+public class BoatFireTests
+{
+    public const float Sun = 0.5f, Wind = 4f, Rolling = 10f, RollPeriod = 12f, BucketEvery = 8f, FightFrom = 60f, MostSeconds = 4f * 3600f;
+
+    public sealed class Run
+    {
+        public string boat, how, sea;
+        public float firstSmoke = float.NaN, firstFlame = float.NaN, sailTenthAndHalf = float.NaN, mastDown = float.NaN, firstLeak = float.NaN, awash = float.NaN, fireOut = float.NaN, ended;
+        public float sailLost, water, hold;
+        public int caught, hullBurnt, holes, mostLeaks, buckets, patches;
+        public bool mastFell, swamped;
+    }
+
+    public static HullWater WaterOf(BoatDesign d)
+    {
+        var (verts, tris) = HullPlan.Shell(d);
+        float min = float.MaxValue, max = float.MinValue;
+        foreach (var v in verts)
+        {
+            min = Mathf.Min(min, v.z);
+            max = Mathf.Max(max, v.z);
+        }
+        var w = new HullWater { waterlineLength = d.WaterlineLength, dragMass = d.mass };
+        w.Load(verts.ToArray(), tris.ToArray(), max - min);
+        return w;
+    }
+
+    public static float Heel(float t, float each) => each * Mathf.Sin(2f * Mathf.PI * t / RollPeriod);
+
+    public sealed class Afloat
+    {
+        public readonly BoatDesign design;
+        public readonly HullWater hull;
+        public readonly PlainBody body;
+        public readonly BoatStep step;
+        public readonly BoatFire harm;
+        public Bilge Bilge => step.Bilge;
+        float level, levelAt = -1f;
+
+        public Afloat(BoatDesign d, Patches set)
+        {
+            design = d;
+            hull = WaterOf(d);
+            body = new PlainBody { mass = d.mass };
+            step = new BoatStep(d, d.sailArea, hull, new List<ICrew>(), body, p => 0f, xz => -1000f, p => Vector3.zero);
+            harm = new BoatFire(d, set, step.Bilge, step.Sails);
+        }
+
+        public float Level
+        {
+            get
+            {
+                if (levelAt < 0f || Mathf.Abs(Bilge.Water - levelAt) >= Mathf.Max(0.005f, Bilge.Hold / 400f))
+                {
+                    levelAt = Bilge.Water;
+                    level = -hull.Afloat(design.mass + Bilge.Mass);
+                }
+                return level;
+            }
+        }
+    }
+
+    public static Run Burn(string boat, Patches set, BoatDesign d, Vector3 lantern, int mast, int fighters, float rollEach, float fightFrom = FightFrom, float most = MostSeconds)
+    {
+        var a = new Afloat(d, set);
+        var harm = a.harm;
+        var bilge = a.Bilge;
+        float spray = rollEach > 0f ? -1f : 0f;
+        var run = new Run
+        {
+            boat = boat,
+            sea = rollEach > 0f ? $"rolling {rollEach:0} degrees" : "a calm",
+            how = fighters == 0 ? "left alone" : $"two with buckets from {(fightFrom >= 60f ? $"{fightFrom / 60f:0} min" : $"{fightFrom:0} s")}",
+            hold = bilge.Hold,
+            patches = set.Count,
+        };
+        harm.fire.DropLantern(lantern);
+        float t = 0f;
+        int every = Mathf.RoundToInt(BucketEvery / set.StepSeconds), k = 0;
+        while (t < most)
+        {
+            float heel = Heel(t, rollEach);
+            var sea = BoatFire.StillSea(a.Level, heel);
+            bool quiet = !float.IsNaN(run.fireOut) && t - run.fireOut > harm.HarmAfter;
+            if (quiet) harm.Harm(sea);
+            else harm.Step(0f, Sun, Wind, heel, sea, spray);
+            bilge.Step(a.body, a.hull, set.StepSeconds);
+            t += set.StepSeconds;
+            k++;
+            if (!quiet)
+            {
+                if (set.BurningCount == 0 && harm.fire.Pools == 0) run.fireOut = float.IsNaN(run.fireOut) ? t : run.fireOut;
+                else run.fireOut = float.NaN;
+                if (fighters > 0 && t >= fightFrom && set.BurningCount > 0)
+                    for (int f = 0; f < fighters; f++)
+                    {
+                        if ((k + f * every / fighters) % every != 0) continue;
+                        int target = Nearest(set, lantern);
+                        if (target < 0) break;
+                        harm.weather.Bucket(set.PlaceOf(target));
+                        run.buckets++;
+                    }
+            }
+            if (float.IsNaN(run.firstSmoke) && harm.FirstSmoke >= 0.0) run.firstSmoke = (float)harm.FirstSmoke;
+            if (float.IsNaN(run.firstFlame) && set.CountOf(set.Caught) > 0) run.firstFlame = t;
+            if (float.IsNaN(run.sailTenthAndHalf) && harm.SailLost(mast) >= 0.15f) run.sailTenthAndHalf = t;
+            if (float.IsNaN(run.mastDown) && harm.MastDown(mast)) run.mastDown = t;
+            if (float.IsNaN(run.firstLeak) && harm.Leaks > 0) run.firstLeak = t;
+            run.mostLeaks = Mathf.Max(run.mostLeaks, harm.Leaks);
+            if (bilge.Swamped)
+            {
+                run.awash = t;
+                break;
+            }
+            if (quiet && (harm.Holes == 0 || bilge.Hold <= 0f || rollEach <= 0f && harm.Leaks == 0)) break;
+        }
+        run.ended = t;
+        run.sailLost = harm.SailLost(mast);
+        run.mastFell = harm.MastDown(mast);
+        run.water = bilge.Water;
+        run.swamped = bilge.Swamped;
+        run.caught = set.CountOf(set.Caught);
+        run.hullBurnt = harm.HullBurnt;
+        run.holes = harm.Holes;
+        return run;
+    }
+
+    static int Nearest(Patches set, Vector3 to)
+    {
+        int best = -1;
+        float most = float.MaxValue;
+        for (int i = 0; i < set.Count; i++)
+        {
+            if (!set.Burning(i)) continue;
+            float d = (set.PlaceOf(i) - to).sqrMagnitude;
+            if (d < most)
+            {
+                most = d;
+                best = i;
+            }
+        }
+        return best;
+    }
+
+    public static Vector3 MainMastFoot => new Vector3(0f, ShipPlan.MainDeck, ShipPlan.MainMast.z + ShipPlan.MainMast.diameter * 0.5f + 0.15f);
+
+    static string M(float s) => float.IsNaN(s) ? "never" : s < 60f ? $"{s:0} s" : $"{s / 60f:0.0} min";
+
+    static void Line(Run r) =>
+        TestContext.Out?.WriteLine($"| {r.boat} | {r.sea} | {r.how} | {M(r.firstSmoke)} | {M(r.firstFlame)} | {M(r.sailTenthAndHalf)} | {M(r.mastDown)} | {M(r.firstLeak)} | {(r.swamped ? M(r.awash) : r.hold <= 0f ? "holds no water" : $"afloat at {M(r.ended)}")} | {r.sailLost:P0} | {r.caught} of {r.patches} | {r.hullBurnt} ({r.mostLeaks} under at most) | {r.water:0.0} of {r.hold:0.0} m3 | {r.buckets} |");
+
+    static void Head()
+    {
+        TestContext.Out?.WriteLine($"a lantern dropped; no one bailing; sun {Sun}, a {Wind} m/s breeze; a calm (no spray), or a sea rolling her {Rolling} degrees each way every {RollPeriod} s (its spray the file's); a harm no sooner than {PatchRules.Default[PatchRule.HarmAfter]:0} s after its patch first smoked; a hull's hole under the sea lets in {Bilge.HoledBy(BoatFire.HoleIsABlowOf):0.0} L/s (Bilge.HoledBy of a {BoatFire.HoleIsABlowOf:0} m/s blow); each fighter a bucket every {BucketEvery:0} s at the burning patch nearest where it began; {MostSeconds / 3600f:0} hours at most");
+        TestContext.Out?.WriteLine("| the boat | the sea | the fire | first smoke | first flame | the sail a tenth and a half gone | the mast down | the first leak | her end | the sail lost | patches caught | hull patches burnt through | water in her | buckets |");
+        TestContext.Out?.WriteLine("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|");
+    }
+
+    [Test]
+    public void NothingBurningHarmsNothing()
+    {
+        var a = new Afloat(BoatDesign.Ship, BoatPatches.Ship());
+        var areas = a.step.Sails.Select(s => s.area).ToArray();
+        for (int s = 0; s < 4 * 60; s++)
+        {
+            a.harm.Step(0f, Sun, Wind, Heel(s * 0.25f, Rolling), BoatFire.StillSea(a.Level, Heel(s * 0.25f, Rolling)));
+            a.Bilge.Step(a.body, a.hull, 0.25f);
+        }
+        Assert.AreEqual(-1.0, a.harm.FirstSmoke, "no smoke");
+        Assert.AreEqual(0f, a.Bilge.holed, "no hole");
+        Assert.AreEqual(0f, a.Bilge.Water, "no water");
+        for (int m = 0; m < areas.Length; m++)
+        {
+            Assert.AreEqual(areas[m], a.step.Sails[m].area, "the sail whole");
+            Assert.IsFalse(a.harm.MastDown(m), "the mast stands");
+            Assert.IsFalse(a.step.Sails[m].Split);
+        }
+    }
+
+    static Patches.Skin Skin(Patches set, BoatPatches.Part part) => set.Skins.First(s => BoatPatches.RoleOf(s).part == part);
+
+    [Test]
+    public void NoHarmComesSoonerThanHarmAfterSinceItsPatchFirstSmoked()
+    {
+        foreach (float after in new[] { 60f, 150f })
+        {
+            var set = BoatPatches.Raft();
+            set.Rules = set.Rules.With(PatchRule.HarmAfter, after);
+            var a = new Afloat(BoatDesign.Raft, set);
+            var sail = Skin(set, BoatPatches.Part.Sail);
+            float whole = a.step.Sail.area, lost = float.NaN, burnt = float.NaN;
+            for (int i = sail.first; i < sail.End; i++) set.Light(i);
+            for (int s = 0; s < 4 * 300 && float.IsNaN(lost); s++)
+            {
+                a.harm.Step(0f, Sun, Wind, 0f, BoatFire.StillSea(a.Level, 0f), 0f);
+                if (float.IsNaN(burnt) && set.CountOf(set.BurntThrough, sail) == sail.Count) burnt = a.harm.Seconds;
+                if (a.step.Sail.area < whole) lost = a.harm.Seconds;
+            }
+            TestContext.Out?.WriteLine($"harmAfter {after:0} s: the raft's sail lit all over at 0 s, burnt through at {burnt:0.##} s, its pull lost at {lost:0.##} s");
+            Assert.Less(burnt, after, "canvas burns through well before");
+            Assert.GreaterOrEqual(lost, after, "no sooner than harmAfter");
+            Assert.Less(lost, after + 1f);
+            Assert.AreEqual(0f, a.step.Sail.area, "the sail burnt through pulls nothing");
+            Assert.AreEqual(1f, a.harm.SailLost(0));
+        }
+    }
+
+    [Test]
+    public void AHullPatchBurntThroughLeaksByHoledByOnlyWhileTheSeaIsOverIt()
+    {
+        var set = BoatPatches.Dugout();
+        var d = BoatDesign.Canoe;
+        var a = new Afloat(d, set);
+        a.Bilge.holed = 2f;
+        var side = Skin(set, BoatPatches.Part.Hull);
+        int top = Enumerable.Range(side.first, side.Count).Where(i => Mathf.Abs(set.PlaceOf(i).z) < 0.3f).OrderByDescending(i => set.PlaceOf(i).y).First();
+        for (int i = 0; i < set.Count; i++)
+            if (i != top) set.Wet(i, Wetness.Soaked);
+        set.Light(top);
+        var calm = BoatFire.StillSea(a.Level, 0f);
+        for (int s = 0; s < 4 * 120; s++) a.harm.Step(0f, Sun, Wind, 0f, calm, 0f);
+        var p = set.PlaceOf(top);
+        TestContext.Out?.WriteLine($"the dugout's top strake amidships at {p}, the calm sea at {a.Level:0.00}: burnt through {set.BurntThrough(top)}, {a.harm.Holes} holes, {a.harm.Leaks} under, holed {a.Bilge.holed:0.0} L/s");
+        Assert.IsTrue(a.harm.Harms(top), "burnt through and past harmAfter");
+        Assert.AreEqual(1, a.harm.Holes, "the one lit, its neighbours soaked");
+        Assert.AreEqual(0, a.harm.Leaks, "above the sea: no leak");
+        Assert.AreEqual(2f, a.Bilge.holed, 1e-5f, "the reef's hole as it was");
+        float under = Mathf.Atan2(p.y - a.Level + 0.05f, Mathf.Abs(p.x)) * Mathf.Rad2Deg * Mathf.Sign(p.x);
+        a.harm.Harm(BoatFire.StillSea(a.Level, under));
+        TestContext.Out?.WriteLine($"heeled {under:0.0} degrees: {a.harm.Leaks} under, holed {a.Bilge.holed:0.0} L/s");
+        Assert.AreEqual(1, a.harm.Leaks);
+        float share = BoatFire.UnderShare(p, set.SizeOf(top), BoatFire.StillSea(a.Level, under));
+        Assert.AreEqual(0.7f, share, 0.02f, "0.05 m over its middle: seven tenths of it under");
+        Assert.AreEqual(2f + share * Bilge.HoledBy(BoatFire.HoleIsABlowOf), a.Bilge.holed, 1e-4f, "a hole under the sea as a blow's by its share under, beside the reef's");
+        a.harm.Harm(calm);
+        Assert.AreEqual(2f, a.Bilge.holed, 1e-4f, "up out of the sea it lets in nothing again");
+    }
+
+    [Test]
+    public void AMastBurntThroughAllRoundFailsAsTheLightningsSplitMastDoes()
+    {
+        var set = BoatPatches.Raft();
+        var a = new Afloat(BoatDesign.Raft, set);
+        var mast = Skin(set, BoatPatches.Part.Mast);
+        int foot = mast.At(0, 0);
+        set.Light(foot);
+        float down = float.NaN, burnt = float.NaN;
+        for (int s = 0; s < 4 * 400 && float.IsNaN(down); s++)
+        {
+            a.harm.Step(0f, Sun, Wind, 0f, BoatFire.StillSea(a.Level, 0f), 0f);
+            if (float.IsNaN(burnt) && set.BurntThrough(foot)) burnt = a.harm.Seconds;
+            if (a.harm.MastDown(0)) down = a.harm.Seconds;
+        }
+        TestContext.Out?.WriteLine($"the raft's mast lit at its foot: burnt through at {burnt:0.##} s, down at {down:0.##} s; the sail split {a.step.Sail.Split}, its area {a.step.Sail.area}");
+        Assert.IsFalse(float.IsNaN(down), "it falls");
+        Assert.IsTrue(a.step.Sail.Split, "as the lightning's split mast");
+        Assert.AreEqual(0f, a.step.Sail.area);
+    }
+
+    [Test, Category("Long")]
+    public void AFireAtTheFootOfTheShipsMainMastLeftAloneAndFoughtByTwo()
+    {
+        Head();
+        foreach (float roll in new[] { 0f, Rolling })
+        {
+            var alone = Burn("the ship", BoatPatches.Ship(), BoatDesign.Ship, MainMastFoot, 0, 0, roll);
+            Line(alone);
+            var fought = Burn("the ship", BoatPatches.Ship(), BoatDesign.Ship, MainMastFoot, 0, 2, roll);
+            Line(fought);
+            var soon = Burn("the ship", BoatPatches.Ship(), BoatDesign.Ship, MainMastFoot, 0, 2, roll, 10f);
+            Line(soon);
+        }
+    }
+
+    [Test, Category("Long")]
+    public void TheRaftAndTheVillageCanoeWithALanternDroppedAmidships()
+    {
+        Head();
+        var raft = BoatDesign.Raft;
+        var canoe = BoatDesign.Canoe;
+        foreach (float roll in new[] { 0f, Rolling })
+        {
+            Line(Burn("the raft", BoatPatches.Raft(), raft, Vector3.zero, 0, 0, roll));
+            Line(Burn("the village canoe (in her bottom)", BoatPatches.VillageCanoe(), canoe, new Vector3(0f, HullPlan.BottomAt(canoe, 0f) + 0.05f, 0f), 0, 0, roll));
+            Line(Burn("the village canoe (on her gunwale)", BoatPatches.VillageCanoe(), canoe, new Vector3(HullPlan.HalfWidth(canoe, 0f), 0f, 0f), 0, 0, roll));
+        }
+    }
+}

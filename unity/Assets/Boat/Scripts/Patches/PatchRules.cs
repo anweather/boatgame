@@ -56,6 +56,7 @@ public sealed class PatchRule
     public static readonly PatchRule CookBurns = new("cookBurns", 30f, "how long the spilt embers burn (s)");
     public static readonly PatchRule RainDouses = new("rainDouses", 10f, "seconds of full rain on a burning patch open to the sky that put it out");
     public static readonly PatchRule SoakedGrip = new("soakedGrip", 0.45f, "the share of a dry deck's grip a soaked patch gives underfoot, a damp one halfway (1: the grip off)");
+    public static readonly PatchRule HarmAfter = new("harmAfter", 60f, "the seconds after a patch first smokes before its burning through harms its thing: a hole in a hull, a sail's pull, a mast");
 
     public static IReadOnlyList<PatchRule> All => all;
 

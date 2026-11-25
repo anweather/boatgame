@@ -2,7 +2,7 @@
 
 The patches' rules, plain C# built in the core (`core/World/World.csproj` takes every file here) and tested there
 (`core/Tests/PatchesTests.cs`). The `patches` module uses only `world`; it knows nothing of boats or huts, and nothing
-in the game uses it yet (X13 to X18 wet, light, draw, harm and share them).
+in the game uses it yet (X13 to X18 wet, light, draw, harm and share them; X16's harm to a boat is `Boats/BoatFire`).
 The study behind it: `docs/design/studies/5e-effects-engine.md`; the user's answers: issue #79 and D38.
 
 ## Its face
@@ -29,7 +29,8 @@ The study behind it: `docs/design/studies/5e-effects-engine.md`; the user's answ
 
 - **The file:** `unity/Assets/StreamingAssets/patches.json` (`PatchRulesFile.Name`): `"rules"` (every `PatchRule`: the
   step's seconds, heat `up` and `down` against across, `coolShift`, the ragged front's `raggedFrom` and `raggedSteps`,
-  `smokesAt`, `scorchedAt`, `steamsAt`, `soakedHolds`, the debug dials `firePace` and `dryPace`, and how sun and wind dry)
+  `smokesAt`, `scorchedAt`, `steamsAt`, `soakedHolds`, the debug dials `firePace` and `dryPace`, how sun and wind dry, and
+  `harmAfter`: the seconds after a patch first smokes before its burning through harms its thing, X16's `BoatFire`)
   and `"materials"` (each by its name, its six numbers). A number the file leaves out is the built-in one; a name it
   does not know is a fault. `PatchRulesTests.TheShippedFileIsTheBuiltInNumbers` holds that the file is
   `PatchRules.Default.ToJson()`: change the file and the built-in rows together, or the kept hash moves.
