@@ -2,7 +2,8 @@
 
 The patches' rules, plain C# built in the core (`core/World/World.csproj` takes every file here) and tested there
 (`core/Tests/PatchesTests.cs`). The `patches` module uses only `world`; it knows nothing of boats or huts, and nothing
-in the game uses it yet (X13 to X18 wet, light, draw, harm and share them).
+in the game uses it yet (X13 to X18 wet, light, draw, harm and share them). Its tests: `PatchesTests`, `PatchRulesTests`,
+`PatchCutTests`, `PatchWeatherTests`, `PatchFireTests`, `PatchPackTests` (and `PatchCostTests`, `PatchPackCostTests` in `Editor/Tests`, timed).
 The study behind it: `docs/design/studies/5e-effects-engine.md`; the user's answers: issue #79 and D38.
 
 ## Its face
@@ -86,6 +87,34 @@ The study behind it: `docs/design/studies/5e-effects-engine.md`; the user's answ
 - **Unity's half (X15):** the hand that holds a torch or lantern calls `HoldFlame` on the patch it touches and
   `DropLantern` where it lets one fall; the bailing hand's bucket calls `Bucket` where it is emptied; the hearth is
   lit and put out by a hand and given the boat's roll each step; a pot spilt or thrown calls `SpillPitch`.
+
+## Sent and saved (X17)
+
+- **`PatchState`**: one patch's whole state (heat, wetness, burning, burnt, scorched, pitch, its burning and drying
+  clocks): `set.StateOf(i)`, `set.Put(i, s)`, then `set.Settle(steps, seconds)` once (it rebuilds the burning list,
+  whose order the sums do not depend on). Put with every patch's state gives the same `Hash`.
+- **`PatchPack`**: `Whole(set)` (for one who joins; the save's text is `SaveText`, the whole without rules or dials,
+  in base64 with `-` and `_`), `Changes(set, since)` against a `Snapshot` (skin by skin, runs of the patches that
+  differ, each number as its change; a run of patches whose drying clocks alone moved, all by the same, is one
+  number), each optionally with the rules' numbers that differ from the built-in ones (`RulesText`) and the dials.
+  `Take(set, bytes)` puts them in; a pack of another version or for another cut (`CutOf`: the skins' names,
+  materials and sizes) is a `FormatException`. `Load(set, text)`: no text is all dry and unburnt (`Clear`); a text
+  that will not read clears too and says why.
+- **`IPatchShare`** (who works the patches out, and how the others learn; the user: "Host for now, but let's be
+  flexible"): `WorksThemOut`, `Due()` each frame (what to send the others, or null), `ForJoiner()`, `Take(message)`.
+  **`HostPatchShare(set, host)`** is the one built: the host steps and sends what changed four times a second
+  (`SendsASecond`), the rules and dials when they changed; a guest steps nothing and only takes. A joiner's whole is
+  given after what changed before it is flushed (the next `Due`), so every guest stays on one chain of changes.
+  Lockstep would be a second `IPatchShare` whose `WorksThemOut` is true on every machine.
+- **The numbers** (`PatchPackCostTests.TheBytesAndTimesSentAndSaved`, on the PC): the ship's whole set 22 bytes dry, 5,034 with her decks
+  soaked, 2,548 with 518 burning (about 0.5 ms to pack or unpack); a fire grown from 1 to 500 burning in two minutes,
+  5.7 kB a second on the whole and 12.5 in its last second; a fire left to the file's numbers, 8.4 kB a second when it
+  first has 500 burning and 116 kB at 8,930 burning two minutes in (most of it the heat of warmed patches cooling);
+  her soaked decks drying, 224 bytes a second.
+- **Unity's half:** one `HostPatchShare` a thing with patches; the host calls `PatchFire.Step` and sends `Due()` to
+  every guest (reliable and in order), and `ForJoiner()` to one who joins; a guest calls `Take` on what comes and
+  never steps; a guest's torch, lantern and bucket go to the host as the hands' other deeds do (when `WorksThemOut`
+  is false). The save writes `SaveGame.PatchesSaved` for each thing and loads with `UseDials` then `PatchPack.Load`.
 
 ## Things cut into patches (X12)
 

@@ -304,6 +304,9 @@ The save itself is `SaveGame`, in the core (`../Save/CLAUDE.md`); `PauseMenu` ma
     (`shipSets`, `shipSheets`, middle, fore, aft), its tie (`shipTiedTo`, `shipTieLength`), whether you are aboard it
     (`aboardShip`) and each of the crew (`CrewPlace.onShip`); an older save loads with the ship stowed
     (`OwnRafts.SaveShip`, `LoadShip`; `node tools/measure/land/landing.mjs ship`).
+  - 18: each boat's and building's patches (X17, `SaveGame.patches`: a thing's name, `PatchPack.SaveText` of its
+    patches and its dials, `Patches.DialsRecord`); an older save, or a thing with none, loads all dry and unburnt
+    (`PatchPack.Load` with no text; `../Patches/CLAUDE.md`).
 - **A loaded raft is laid on the sea as it is now** (B227, `PauseMenu.OnTheSeaNow`): a load puts the world's
   clock back but not the shared clock the waves run on, so the raft's saved height and tilt meet another
   wave. Over open water (the ground more than `OpenWaterUnder`, 1 m, below the sea) the raft is set afloat

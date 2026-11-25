@@ -5,7 +5,7 @@ using System.Text;
 using NUnit.Framework;
 using UnityEngine;
 
-// The save as a plain snapshot (B173): a save of each version from 1 to 10, written as the code of its day wrote it (the old format, kept here as the fields each version had), loads to the same snapshot through SaveGame as through the old PauseMenu.Parse (kept here too), and to the game it held; and a save goes through the stores whole, its backup kept, written byte for byte as the old PauseMenu.Write wrote it.
+// The save as a plain snapshot (B173): a save of each version from 1 to 18 (the patches from 18, X17), written as the code of its day wrote it (the old format, kept here as the fields each version had), loads to the same snapshot through SaveGame as through the old PauseMenu.Parse (kept here too), and to the game it held; and a save goes through the stores whole, its backup kept, written byte for byte as the old PauseMenu.Write wrote it.
 public class SaveGameTests
 {
     static readonly ISaveFormat Json = new SaveJson();
@@ -71,6 +71,7 @@ public class SaveGameTests
 
     const double World = 1234.5, GustAt = 1300.25, LoomSince = 1100.75, PulledAt = 900.5, CanoeLogsAt = 1200.25;
     const string When = "2026-11-20T09:15:00";
+    const string ShipPatches = "AQGEegAAAAAAAAAA_patches-as-PatchPack-writes-them";
     const long Island = 528280977412L;
     static readonly Vector3 RaftAt = new(101.5f, 0.25f, -42.75f), Feet = new(0.3f, 0.02f, -0.4f), Standing = new(5f, 1f, 6f);
     static readonly Vector3 AnchorStone = new(9f, -3f, 10f), CrewStanding = new(11f, 1f, 12f), NewMastAt = new(20f, 1f, 30f);
@@ -159,6 +160,8 @@ public class SaveGameTests
         if (version >= 17)
             n.Add("shipLaid", true).Add("shipAt", V3(ShipAt)).Add("shipTurn", Q(PartTurn[1])).Add("shipSets", new object[] { 1f, 0.5f, 0f })
                 .Add("shipSheets", new object[] { 45f, 60f, 38f }).Add("shipTiedTo", 4).Add("shipTieLength", 6.5f).Add("aboardShip", true);
+        if (version >= 18)
+            n.Add("patches", new object[] { new Node().Add("thing", "the ship").Add("state", ShipPatches).Add("dials", new object[] { new Node().Add("name", "catches").Add("value", 2f) }) });
         return Text(n);
     }
 
@@ -237,6 +240,7 @@ public class SaveGameTests
             e.shipTiedTo = 4;
             e.shipTieLength = 6.5f;
         }
+        if (version >= 18) e.patches.Add(new SaveGame.PatchesSaved { thing = "the ship", state = ShipPatches, dials = { new PaceRecord.Named { name = "catches", value = 2f } } });
         e.loomSince = version >= 7 ? LoomSince : World;
         return Loaded(e);
     }
@@ -255,6 +259,7 @@ public class SaveGameTests
         save.ownRafts ??= new List<SaveGame.OwnRaft>();
         save.shipSets ??= new List<float>();
         save.shipSheets ??= new List<float>();
+        save.patches ??= new List<SaveGame.PatchesSaved>();
         if (save.version < 7) save.loomSince = save.world;
         var pace = new PaceSettings { dayMinutes = save.pace.dayMinutes, startHour = save.pace.startHour, weatherPace = save.pace.weatherPace, weatherStart = save.pace.weatherStart }.WithKept(save.weather);
         if (save.version < 8) pace = PaceSettings.FromJson(PaceSettings.Inside(json, "pace"), pace, out _, true);

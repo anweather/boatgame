@@ -5,8 +5,8 @@ The save is `SaveGame`, plain C# built in the core (`core/World/World.csproj`) a
 puts the world back from it.
 
 - **`SaveGame`**: what is saved (the fields, in the order they are written), its version
-  (`SaveGame.Version`, 17), the raft's building (`SaveGame.Beginning`, which
-  `Castaway.Save` makes and `Castaway.Load` takes), the crew's places (`SaveGame.CrewPlace`). `Parse` reads a text: a newer
+  (`SaveGame.Version`, 18), the raft's building (`SaveGame.Beginning`, which
+  `Castaway.Save` makes and `Castaway.Load` takes), the crew's places (`SaveGame.CrewPlace`), each thing's patches (`SaveGame.PatchesSaved`, found by `PatchesOf(thing)`: its name, `state` the patches' text from `PatchPack.SaveText`, and `dials` its `DialsRecord`; 18, X17). `Parse` reads a text: a newer
   version is refused (`Newer`), one that will not read is refused (`WillNotRead`), an older one
   is brought up to today's (missing fields at their defaults; before 7 the loom begins at the
   save's world; before 8 the pace's kinds are read by name from inside `pace`). `TorchesSaved`
@@ -34,6 +34,6 @@ A new field: add it to `SaveGame` (or its parts) at the end, raise `Version`, br
 up in `Upgraded`, add the version to `SaveGameTests.OldSave` and `Expected`, and a line to
 `../Play/CLAUDE.md`'s list of versions.
 
-Checks: `dotnet test core --filter SaveGameTests` (each version 1 to 17 loads to the same
+Checks: `dotnet test core --filter SaveGameTests` (each version 1 to 18 loads to the same
 snapshot as the old code loaded it; the memory and file stores; the file written byte for byte
 as the old menu wrote it); in the Editor `SaveTests` and the tools in `../Play/CLAUDE.md`.
