@@ -35,3 +35,7 @@ tools/nature/out/
 
 # the backlog's copy of the issues (tools/work/backlog.mjs fetch, T72)
 .cache/
+
+# the updater's .NET builds (T87)
+tools/update/*/bin/
+tools/update/*/obj/

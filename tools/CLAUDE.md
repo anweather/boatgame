@@ -86,8 +86,47 @@ The rest, each in its area's file:
   the tree's check.
 - `work/lint-install.mjs`: once a clone, has git refuse a commit that breaks the
   rules.
-- `make/release.sh` (and `make/release.mjs`, ported but not yet run): packs the Windows
-  build and publishes a GitHub release. Builders never run it.
+- `make/release.mjs [alpha] [--channel nightly] [--dry-run --feed <folder>]`: packs the Windows build and publishes a
+  GitHub release, the zip and, since T87, the updates (below, "Updates in small steps"); `--dry-run` publishes nothing.
+  Builders never run it but with `--dry-run`. `make/release.sh` is the old zip-only one.
+- `make/updates.mjs prove [--scale 1]`: the updates measured on a stand-in game (below, T87); `make/updates.test.mjs`
+  holds, lets go, goes back and changes channel (about 70 s on the PC; skipped off Windows).
+
+## Updates in small steps (T87, D39)
+
+A player's copy is installed by `Boat-stable-Setup.exe` (Velopack's; into `%LOCALAPPDATA%\Boat`, a Start menu and a
+desktop shortcut) or unzipped from `Boat-stable-Portable.zip`, and started by the launcher beside the game,
+`BoatLauncher.exe` (`tools/update/Launcher`, plain .NET 10, one self-contained file of 12 MB; Velopack 1.2.161):
+
+- **At start** it reads `updates.txt` (beside `current\`, kept across updates; it writes it the first time, a line each:
+  `channel: stable|nightly`, `stay on: no|<version>`, `go back: no|yes`), asks the channel's feed (the URL in `feed.txt`
+  beside it, written by `release.mjs`) for at most 2 s, takes a newer version under 32 MB at once in small steps (the
+  delta), restarts into it, and starts `Boat.exe` with `-update-line "<what it did>"`. A bigger one (a channel change, or
+  a copy more than ten versions behind) or a late answer is downloaded while the game runs and taken at the next start.
+  No answer, or no network: the game starts as it is. `updates.log` beside it says what each start did.
+- **Before an update** it keeps the version it is on in `kept\` (its full package), so **going back** needs no network:
+  `go back: yes` (or `--back`) starts that version and writes `stay on: <it>`, so the bad one is not fetched again.
+  **Held** (`stay on: <version>`, or `--stay`): no check at all. **Let go**: `stay on: no` (or `--let-go`).
+- **Holding Shift while starting Boat** asks in a box: go back, stay on this version, or just play (held: take updates
+  again). `--channel <c>`, `--feed <folder|url>`, `--check-seconds`, `--now-at-most <bytes>` are for tools; any other
+  argument goes to the game.
+- **Saves and settings** live in `%USERPROFILE%\AppData\LocalLow\anweather\Boat`, which none of this names or touches;
+  Velopack replaces only `current\`.
+- **Versions:** stable is `WindowsBuild.Version`; nightly is the next patch's `-nightly.<yyyymmdd>.<hhmm>` (UTC), after
+  the release before it and before the next.
+- **Packing:** `release.mjs` copies the build (never changes it; `DoNotShip` folders and `.tour-built` left out), puts the
+  launcher and `feed.txt` in, and runs `vpk pack` (vpk 1.2.161, installed into `.cache` the first time, never machine-wide; the launcher
+  and the stand-in are built into `.cache/update/` by `dotnet publish`, packages into `.cache/nuget`,
+  `tools/update/NuGet.config`). For stable it fetches the newest published release's full package on the channel for
+  the delta (5e's rule: never a draft), creates the release with the zip and the packages, then uploads
+  `releases.stable.json`. For nightly it keeps one rolling release `nightly` on the feed repository, the last five versions
+  in its feed. The feed repository is `feedRepo` in `lib/updates.mjs` (`BOAT_FEED_REPO`): players' copies read its
+  releases without signing in, so it must be public.
+- **The stand-in** (`lib/updates.mjs` `makeStandIn`): the 202 files of 0.0.12's zip at their sizes and about their
+  compressibility (`tools/update/game-shape.txt`), a tiny `Boat.exe` (`tools/update/StandIn`) that logs which version
+  started and what the launcher said, and a code change between versions (`Assembly-CSharp.dll` and `level0` new, a
+  twentieth of `sharedassets0.assets`).
+- **Unity's half** (not built): `tools/update/ForUnity/UpdateLine.cs` reads `-update-line`; the start screen shows it.
 
 ## The storm sea's look (`tools/sealook/sealook.mjs`)
 

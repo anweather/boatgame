@@ -129,6 +129,10 @@ and the sailing word follows once in brackets.
   line before it parts), then shows what happened. Rare: about one in ten
   minutes of play.
 
+**Channel** (of updates)
+: Which builds a player's copy takes (T87, D39): **stable**, the releases, or **nightly**, each night's build that
+  passed its checks. Chosen in `updates.txt` beside the game.
+
 **Chart**
 : A map the players make. It is a thing to carry: it can be copied, given
   away, and be wrong. The **true chart** is the world as it really is.
@@ -606,6 +610,12 @@ and the sailing word follows once in brackets.
 : Every storm flashes, in the cloud or down to the sea. The thunder comes
   three seconds later for every kilometre, so the gap says how far off the
   storm is (D11).
+
+**Launcher**, **update**, **staying on a version** and **going back**
+: The launcher (`BoatLauncher.exe`, T87, D39) is what a player starts: it takes an **update** at start, in small steps
+  (a **delta**: only what changed since the version the copy is on), then starts the game. **Staying on a version** (held)
+  takes no update until the player lets go; **going back** starts the version before, kept on the computer, and stays on
+  it. None of it touches the saves or the settings.
 
 **Loom**
 : An open frame of poles under the village's shelter (B10). It takes the

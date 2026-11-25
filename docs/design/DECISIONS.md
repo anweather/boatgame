@@ -40,3 +40,4 @@
 | D36 | [Views: sights, the places to see them from, the ways to reach them, and their tells](adr/0036-views-sights-vantages-and-tells.md) | Proposed |
 | D37 | [Islands are alive: plants in layers, stone underfoot, and animals that hunt and are hunted](adr/0037-islands-are-alive.md) | Proposed |
 | D38 | [Boats and buildings are cut into patches that get wet and burn by rules with no rolls](adr/0038-boats-and-buildings-are-cut-into-patches.md) | Accepted |
+| D39 | [The game updates itself by a launcher beside it, in small steps, by channel, held or put back](adr/0039-the-game-updates-itself-by-a-launcher-beside-it.md) | Proposed |

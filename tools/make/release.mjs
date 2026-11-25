@@ -1,25 +1,80 @@
 #!/usr/bin/env node
-// Packs the Windows build (node tools/make/build.mjs first) into a zip and publishes it as a GitHub release of this commit: the version is WindowsBuild.Version, the stage (alpha, beta, or nothing) the argument. Everything must be committed and pushed. Releases are made on the PC.
+// Packs the Windows build (node tools/make/build.mjs first) and publishes it as a GitHub release of this commit: the zip as before, and with Velopack (T87) the launcher beside the game, an installer, a full package, a delta against the release before it and the channel's feed; --dry-run packs into a local feed and publishes nothing. Releases are made on the PC.
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { here, root } from '../lib/machine.mjs';
+import * as updates from '../lib/updates.mjs';
 
-const usage = 'node tools/make/release.mjs [alpha]        -> tag v0.0.1-alpha, Boat-0.0.1-alpha-windows.zip';
-const stage = process.argv[2] ?? '';
-if (stage === '--help' || stage === '-h') { console.log(usage); process.exit(0); }
+const usage = `node tools/make/release.mjs [alpha] [--channel stable|nightly] [--dry-run --feed <folder>] [--build <folder>] [--version <v>]
+  alpha                    tag v0.0.1-alpha, Boat-0.0.1-alpha-windows.zip, a pre-release (stable: the release a player's copy takes)
+  --channel nightly        the nightly's build for players on the nightly channel: version <next>-nightly.<date>.<hhmm>,
+                           its packages on the feed repository's one rolling release "nightly" (the last 5 kept)
+  --dry-run --feed <dir>   publish nothing: pack into <dir> as the feed (a delta against the version before already there),
+                           the launcher pointed at <dir>; no git checks
+  --build <folder>         the game's folder (default ${path.relative(root, here.folder)}); it is copied, never changed
+  --version <v>            the package's version (default WindowsBuild.Version, or the nightly's from it)
+The feed repository is ${updates.feedRepo} (tools/lib/updates.mjs, feedRepo): players' copies read its releases.`;
+const args = process.argv.slice(2);
+if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }
 const stop = (why) => { console.log(why); process.exit(1); };
+const flag = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
+const valued = new Set(['--channel', '--feed', '--build', '--version']);
+const positional = args.filter((a, i) => !a.startsWith('--') && !valued.has(args[i - 1]));
+const stage = positional[0] ?? '';
+const dryRun = args.includes('--dry-run');
+const channel = flag('--channel') ?? 'stable';
+const build = path.resolve(flag('--build') ?? here.folder);
 const git = (...a) => execFileSync('git', ['-C', root, ...a], { encoding: 'utf8' }).trim();
+const gh = (...a) => execFileSync('gh', a, { cwd: root, encoding: 'utf8', maxBuffer: 1 << 26 }).trim();
 
-if (here.name !== 'Windows') stop('releases are of the Windows build and are made on the PC');
-const version = /Version = "([^"]*)"/.exec(readFileSync(path.join(root, 'unity', 'Assets', 'Boat', 'Editor', 'WindowsBuild.cs'), 'utf8'))?.[1];
-if (!version) stop('no version in WindowsBuild.cs');
+if (!updates.channels.includes(channel)) stop(`no channel ${channel}: ${updates.channels.join(' or ')}`);
+if (process.platform !== 'win32') stop('releases are of the Windows build and are made on the PC');
+const gameVersion = /Version = "([^"]*)"/.exec(readFileSync(path.join(root, 'unity', 'Assets', 'Boat', 'Editor', 'WindowsBuild.cs'), 'utf8'))?.[1];
+if (!gameVersion) stop('no version in WindowsBuild.cs');
+const version = flag('--version') ?? (channel === 'nightly' ? updates.nightlyVersion(gameVersion) : gameVersion);
 const name = version + (stage ? `-${stage}` : '');
-if (git('status', '--porcelain')) stop('uncommitted changes: commit and push first');
-let upstream = '';
-try { upstream = git('rev-parse', '@{u}'); } catch { }
-if (git('rev-parse', 'HEAD') !== upstream) stop('this commit is not pushed');
-if (!existsSync(here.game)) stop('no build: node tools/make/build.mjs first');
+const feedFolder = dryRun ? path.resolve(flag('--feed') ?? stop('--dry-run needs --feed <folder>')) : null;
+if (!dryRun) {
+  if (git('status', '--porcelain')) stop('uncommitted changes: commit and push first');
+  let upstream = '';
+  try { upstream = git('rev-parse', '@{u}'); } catch { }
+  if (git('rev-parse', 'HEAD') !== upstream) stop('this commit is not pushed');
+}
+if (!existsSync(path.join(build, 'Boat.exe'))) stop(`no build at ${build}: node tools/make/build.mjs first`);
+
+const work = path.join(root, '.cache', 'update', `release-${name}-${channel}`);
+rmSync(work, { recursive: true, force: true });
+const staged = path.join(work, 'game');
+cpSync(build, staged, { recursive: true, filter: (from) => !/DoNotShip/.test(path.basename(from)) && path.basename(from) !== '.tour-built' });
+updates.addLauncher(staged, dryRun ? feedFolder : `https://github.com/${updates.feedRepo}`);
+const notes = path.join(work, 'release-notes.md');
+writeNotes(notes);
+
+if (dryRun) {
+  const packed = updates.pack({ dir: staged, version, channel, out: feedFolder, notes, installers: path.join(feedFolder, 'installers'), quiet: false });
+  console.log(`dry run: ${version} on ${channel} into ${feedFolder}`);
+  console.log(`  full ${packed.full.file} ${mb(packed.full.size)} MB`);
+  console.log(packed.delta ? `  delta ${packed.delta.file} ${mb(packed.delta.size)} MB` : '  no delta (no version before it in the feed)');
+  console.log(`  the game folder ${mb(updates.folderBytes(staged))} MB; nothing published`);
+  process.exit(0);
+}
+
+const packDir = path.join(work, 'pack');
+mkdirSync(packDir, { recursive: true });
+const base = channel === 'stable' ? stableBase() : nightlyBase();
+const packed = updates.pack({ dir: staged, version, channel, out: packDir, notes, quiet: false });
+if (base && !packed.delta) stop(`no delta was made from ${base}: nothing published`);
+const own = updates.made(packDir, channel, version);
+const files = [own.full, own.delta].filter(Boolean).map((f) => path.join(packDir, f.file));
+for (const f of readdirSync(packDir).filter((f) => /-(Setup\.exe|Portable\.zip)$/.test(f))) files.push(path.join(packDir, f));
+const feedFile = path.join(packDir, `releases.${channel}.json`);
+
+if (channel === 'nightly') {
+  publishNightly();
+  process.exit(0);
+}
+
 const zip = path.join(root, 'unity', 'Builds', `Boat-${name}-windows.zip`);
 rmSync(zip, { force: true });
 execFileSync(here.python, ['-c', `import os, sys, zipfile
@@ -29,9 +84,76 @@ with zipfile.ZipFile(sys.argv[2], 'w', zipfile.ZIP_DEFLATED, compresslevel=6) as
         dirs[:] = [d for d in dirs if 'DoNotShip' not in d]
         for f in files:
             full = os.path.join(folder, f)
-            z.write(full, os.path.join('Boat', os.path.relpath(full, root)))`, here.folder, zip], { stdio: 'inherit' });
+            z.write(full, os.path.join('Boat', os.path.relpath(full, root)))`, build, zip], { stdio: 'inherit' });
 console.log(`unity/Builds/Boat-${name}-windows.zip ${Math.floor(statSync(zip).size / (1024 * 1024))} MB`);
-const notes = path.join(root, 'unity', 'Builds', 'release-notes.md');
+const title = (stage ? stage[0].toUpperCase() + stage.slice(1) + ' ' : '') + gameVersion;
+const prerelease = stage ? ['--prerelease'] : [];
+const codeRepo = gh('repo', 'view', '--json', 'nameWithOwner', '-q', '.nameWithOwner');
+if (updates.feedRepo === codeRepo) {
+  gh('release', 'create', `v${name}`, zip, ...files, '--title', title, '--notes-file', notes, '--target', git('rev-parse', 'HEAD'), ...prerelease);
+} else {
+  gh('release', 'create', `v${name}`, zip, '--title', title, '--notes-file', notes, '--target', git('rev-parse', 'HEAD'), ...prerelease);
+  gh('release', 'create', `v${name}`, ...files, '-R', updates.feedRepo, '--title', title, '--notes-file', notes, ...prerelease);
+}
+gh('release', 'upload', `v${name}`, feedFile, '-R', updates.feedRepo, '--clobber');
+console.log(`published v${name}: the zip, and for ${channel} ${files.map((f) => path.basename(f)).join(', ')} and releases.${channel}.json on ${updates.feedRepo}`);
+
+function mb(bytes) { return (bytes / (1024 * 1024)).toFixed(2); }
+
+function olderThan(a, b) {
+  const pa = a.split(/[.-]/).slice(0, 3).map(Number);
+  const pb = b.split(/[.-]/).slice(0, 3).map(Number);
+  for (let i = 0; i < 3; i++) if (pa[i] !== pb[i]) return pa[i] < pb[i];
+  return false;
+}
+
+function fetchBase(tag, entryVersion) {
+  const listed = JSON.parse(gh('release', 'download', tag, '-R', updates.feedRepo, '-p', `releases.${channel}.json`, '-O', '-').replace(/^﻿/, ''));
+  const full = listed.Assets.filter((a) => a.Type === 'Full' && (!entryVersion || a.Version === entryVersion)).at(-1);
+  if (!full) stop(`${tag}'s releases.${channel}.json lists no full package`);
+  gh('release', 'download', tag, '-R', updates.feedRepo, '-p', full.FileName, '-D', packDir);
+  return listed;
+}
+
+function stableBase() {
+  const tags = gh('api', `repos/${updates.feedRepo}/releases`, '--paginate', '--jq',
+    `.[] | select(.draft | not) | select(any(.assets[]; .name == "releases.${channel}.json")) | .tag_name`).split('\n').filter(Boolean);
+  const before = tags.map((t) => ({ t, v: /^v(\d+\.\d+\.\d+)/.exec(t)?.[1] })).filter((x) => x.v && olderThan(x.v, version))
+    .sort((a, b) => (olderThan(a.v, b.v) ? 1 : -1))[0];
+  if (!before) { console.log(`no published release before ${version} has releases.${channel}.json: a full package only`); return null; }
+  const listed = fetchBase(before.t, before.v);
+  writeFileSync(path.join(packDir, `releases.${channel}.json`), JSON.stringify({ Assets: listed.Assets.filter((a) => a.Type === 'Full' && a.Version === before.v) }));
+  return before.t;
+}
+
+function nightlyBase() {
+  let exists = true;
+  try { gh('release', 'view', 'nightly', '-R', updates.feedRepo); } catch { exists = false; }
+  if (!exists) {
+    gh('release', 'create', 'nightly', '-R', updates.feedRepo, '--prerelease', '--title', 'Nightly', '--notes', 'Each night\'s build that passed its checks, for players on the nightly channel. Not a release.');
+    return null;
+  }
+  let listed;
+  try { listed = fetchBase('nightly'); } catch { return null; }
+  writeFileSync(path.join(packDir, `releases.${channel}.json`), JSON.stringify(listed));
+  return 'nightly';
+}
+
+function publishNightly() {
+  const feed = updates.feedOf(packDir, channel);
+  const versions = [...new Set(feed.Assets.map((a) => a.Version))];
+  const keep = new Set(versions.slice(-5));
+  feed.Assets = feed.Assets.filter((a) => keep.has(a.Version));
+  writeFileSync(feedFile, JSON.stringify(feed));
+  gh('release', 'upload', 'nightly', ...files, '-R', updates.feedRepo, '--clobber');
+  gh('release', 'upload', 'nightly', feedFile, '-R', updates.feedRepo, '--clobber');
+  const listedNames = new Set([...feed.Assets.map((a) => a.FileName), `releases.${channel}.json`, ...files.map((f) => path.basename(f))]);
+  const held = gh('release', 'view', 'nightly', '-R', updates.feedRepo, '--json', 'assets', '-q', '.assets[].name').split('\n').filter(Boolean);
+  for (const asset of held.filter((n) => !listedNames.has(n))) gh('release', 'delete-asset', 'nightly', asset, '-R', updates.feedRepo, '--yes');
+  console.log(`published ${version} on the nightly channel: ${files.map((f) => path.basename(f)).join(', ')}; the feed keeps ${[...keep].join(', ')}`);
+}
+
+function writeNotes(notes) {
 writeFileSync(notes, `You begin wrecked on a small island. Build a raft from what washed up, and sail to the smoke on the horizon: a village. Alone or with friends, with voices. Windows, 64-bit. Unzip and run \`Boat/Boat.exe\`.
 
 **New in 0.0.12**
@@ -90,5 +212,4 @@ writeFileSync(notes, `You begin wrecked on a small island. Build a raft from wha
 
 Everything here is a first pass, and most of it has not been played by a person yet. The first crossing takes about six minutes; F7 skips it.
 `);
-const title = (stage ? stage[0].toUpperCase() + stage.slice(1) + ' ' : '') + version;
-execFileSync('gh', ['release', 'create', `v${name}`, zip, '--title', title, '--notes-file', notes, '--target', git('rev-parse', 'HEAD'), ...(stage ? ['--prerelease'] : [])], { cwd: root, stdio: 'inherit' });
+}

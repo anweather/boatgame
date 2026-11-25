@@ -22,7 +22,8 @@
   - **Updates:** Velopack (`SelfUpdate.cs`, `UpdateCheck.cs`, `UpdateBuild.cs`,
     the build stamp), the release steps (`docs/RELEASING.md`) and the
     `release` and `ship-update` skills. Alphas on this repo's GitHub
-    Releases as pre-releases.
+    Releases as pre-releases. As built (T87, D39): Velopack runs in a launcher
+    beside the game, not in the Unity game, with channels, a hold and going back.
   - **The sea:** `Ocean.cs`, `Ocean.Tiles.cs`, its shader, `ShoreMap` and
     `WaterCurrents` as the starting point (D3 changes its clock).
   - **Small floating things:** `PhysicsProp`'s buoyancy and drag.
