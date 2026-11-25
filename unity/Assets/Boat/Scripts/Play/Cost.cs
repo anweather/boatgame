@@ -23,15 +23,17 @@ public static class Cost
 
     static readonly List<(string name, double ms)> spentSince = new();
 
-    public static string DearestSinceLastLook(int most, double atLeast, bool say)
+    public static string DearestSinceLastLook(int most, double atLeast, bool say) => DearestSince(ref atLastLook, most, atLeast, say);
+
+    public static string DearestSince(ref long[] since, int most, double atLeast, bool say)
     {
-        if (atLastLook.Length < ticks.Length) System.Array.Resize(ref atLastLook, ticks.Length);
+        if (since.Length < ticks.Length) System.Array.Resize(ref since, ticks.Length);
         spentSince.Clear();
         for (int i = 0; i < names.Count; i++)
         {
-            long spent = ticks[i] - atLastLook[i];
+            long spent = ticks[i] - since[i];
             if (spent < 0) spent = ticks[i];
-            atLastLook[i] = ticks[i];
+            since[i] = ticks[i];
             double ms = spent * 1000.0 / Stopwatch.Frequency;
             if (say && ms >= atLeast) spentSince.Add((names[i], ms));
         }

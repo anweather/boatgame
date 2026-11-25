@@ -68,7 +68,7 @@ public class FrameMeter : MonoBehaviour
             if (ms > LongFrameMs)
             {
                 overLong++;
-                hitches.Append($" {Time.realtimeSinceStartup - began:0.0}s:{ms:0.0}{(gcNow > lastGc ? "gc" : "")}{(IslandPlan.Making > 0 ? "w" : "")}{dearest}");
+                hitches.Append($" {Time.realtimeSinceStartup - began:0.0}s:{ms:0.0}{(gcNow > lastGc ? "gc" : "")}{(IslandPlan.Making > 0 ? "w" : "")}{dearest}{FramePhases.Said}");
                 if (got) hitches.Append($"<main:{timing[0].cpuMainThreadFrameTime:0.0},render:{timing[0].cpuRenderThreadFrameTime:0.0},gpu:{timing[0].gpuFrameTime:0.0}>");
             }
             lastGc = gcNow;
@@ -108,7 +108,7 @@ public class FrameMeter : MonoBehaviour
     {
         measuring = new List<float>(4096);
         sumMain = sumRender = sumGpu = 0.0; timed = 0;
-        began = Time.realtimeSinceStartup; hitches.Clear(); lastGc = System.GC.CollectionCount(0); overLong = 0; Cost.DearestSinceLastLook(0, double.MaxValue, false);
+        FramePhases.Install(); began = Time.realtimeSinceStartup; hitches.Clear(); lastGc = System.GC.CollectionCount(0); overLong = 0; Cost.DearestSinceLastLook(0, double.MaxValue, false);
     }
 
     public Times Stop()

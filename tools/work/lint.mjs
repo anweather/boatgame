@@ -50,6 +50,7 @@ const clockFree = [
   { path: scripts + 'Play/Settings.cs', why: 'the menu' },
   { path: scripts + 'Play/FrameMeter.cs', why: 'the frame meter' },
   { path: scripts + 'Play/Cost.cs', why: 'the cost lines' },
+  { path: scripts + 'Play/FramePhases.cs', why: "the frame meter's phases of a frame" },
   { path: scripts + 'Net/NetVoice.cs', why: 'the voices' },
   { path: scripts + 'Play/HelmHud.cs', line: /DateTime\.Now/, why: "the playtest notes' file names" },
   { path: scripts + 'Play/Probe.cs', line: /\basked\b/, why: "a test's own timeout: a stretch nobody asks about ends" },
