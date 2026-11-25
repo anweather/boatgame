@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The arms held up with nothing in the hands and nothing aimed at (B252, the user): out in front, above the head or out to the sides, from the hand buttons. Plain C#, built in the core.
+// The arms held up with nothing in the hands and nothing aimed at (B252, the user): each arm by its own side's buttons (B319, the user: the left trigger and bumper the left arm, the right ones the right arm), out in front from the trigger, above the head from the bumper, out to the side from both. Plain C#, built in the core.
 public enum FreePose
 {
     None,
@@ -9,18 +9,39 @@ public enum FreePose
     Aside,
 }
 
+public readonly struct ArmPoses
+{
+    public readonly FreePose left, right;
+
+    public ArmPoses(FreePose left, FreePose right)
+    {
+        this.left = left;
+        this.right = right;
+    }
+
+    public static ArmPoses Both(FreePose pose) => new(pose, pose);
+
+    public FreePose Of(int i) => i == 0 ? left : right;
+
+    public bool Any => left != FreePose.None || right != FreePose.None;
+}
+
 public static class FreeHands
 {
     public const float Reach = 0.62f;
-    public const int AheadBit = 0x800000, AboveBit = 0x1000000;
+    public const int AheadBit = 0x800000, AboveBit = 0x1000000, LeftAheadBit = 0x2000000, LeftAboveBit = 0x4000000;
 
     public static FreePose From(bool front, bool up) => front && up ? FreePose.Aside : front ? FreePose.Ahead : up ? FreePose.Above : FreePose.None;
 
-    public static FreePose Open(FreePose pose, bool handsEmpty, bool aimedAtSomething) => handsEmpty && !aimedAtSomething ? pose : FreePose.None;
+    public static ArmPoses From(bool leftFront, bool leftUp, bool rightFront, bool rightUp) => new(From(leftFront, leftUp), From(rightFront, rightUp));
 
-    public static int Bits(FreePose pose) => pose == FreePose.Ahead ? AheadBit : pose == FreePose.Above ? AboveBit : pose == FreePose.Aside ? AheadBit | AboveBit : 0;
+    public static ArmPoses Open(ArmPoses poses, bool handsEmpty, bool aimedAtSomething) => handsEmpty && !aimedAtSomething ? poses : default;
 
-    public static FreePose FromBits(int bits) => From((bits & AheadBit) != 0, (bits & AboveBit) != 0);
+    static int Bits(FreePose pose, int ahead, int above) => pose == FreePose.Ahead ? ahead : pose == FreePose.Above ? above : pose == FreePose.Aside ? ahead | above : 0;
+
+    public static int Bits(ArmPoses poses) => Bits(poses.left, LeftAheadBit, LeftAboveBit) | Bits(poses.right, AheadBit, AboveBit);
+
+    public static ArmPoses FromBits(int bits) => From((bits & LeftAheadBit) != 0, (bits & LeftAboveBit) != 0, (bits & AheadBit) != 0, (bits & AboveBit) != 0);
 
     public static Vector3? Hand(FreePose pose, int i, Vector3 shoulder, Quaternion body, float reach = Reach)
     {

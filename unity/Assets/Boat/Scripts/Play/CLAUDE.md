@@ -220,10 +220,14 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
 
 - **Free hands (B252, the user; `FreeHands`, plain C# built in the core):** with both hands empty (nothing held,
   carried or dug, not hanging on, pulling or swimming) and nothing aimed at (`Sailor.AimsAtSomething`: no aim ring),
-  the right hand's button holds the arms out ahead (the right trigger, the right mouse button), the right bumper (the
-  middle mouse button, `SailorIntent.up`) holds them above the head, and both together out to the sides; let go and
-  they fall back. Each hand goes to arm's length from its shoulder (`FreeHands.Hand`). The others see it: the pose
-  rides in `NetSailor`'s hands bits (`FreeHands.Bits`). `Sailor.TestFree(pose)` sets it from a test. The bumpers
+  each arm answers only its own side's buttons (B319, the user: "L1 and L2 should be with the left arm, and R1 and R2
+  should move the right arm"): a hand's trigger (the left or right mouse button) holds its arm out ahead, its bumper
+  (`SailorIntent.upLeft`, `upRight`: the mouse's back side button for the left, the middle or forward side button for
+  the right) holds it above the head, and both together out to the side; let go and it falls back. Each arm's pose is
+  its own (`ArmPoses`). Each hand goes to arm's length from its shoulder (`FreeHands.Hand`). The others see it: both
+  arms' poses ride in `NetSailor`'s hands bits (`FreeHands.Bits`, four bits). `Sailor.TestFree(pose)` sets both arms
+  from a test, `TestFree(ArmPoses)` each. The `arms` guard (`measure/play/arms.mjs`) holds each of the four buttons and
+  reads both wrists. Holding, rowing, climbing and steering were already a hand to each trigger; the bumpers do nothing there. The bumpers
   still trim the sail at the helm (`Helm`), where the hands are full.
 
 ### What the screen shows

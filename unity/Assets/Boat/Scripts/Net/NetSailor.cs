@@ -425,7 +425,7 @@ public class NetSailor : NetworkBehaviour, IShared, ICrewMember
                     return carry + Vector3.up * Grips.CarryOver;
                 }
                 var turnedBody = Quaternion.Euler(0f, bodyYaw, 0f);
-                return HeldLoose(i, robot.Shoulder(i, eyes, turnedBody), turnedBody) ?? FreeHands.Hand(FreeHands.FromBits(hands.Value), i, robot.Shoulder(i, eyes, turnedBody), turnedBody, robot.ArmLength(i) * 0.95f);
+                return HeldLoose(i, robot.Shoulder(i, eyes, turnedBody), turnedBody) ?? FreeHands.Hand(FreeHands.FromBits(hands.Value).Of(i), i, robot.Shoulder(i, eyes, turnedBody), turnedBody, robot.ArmLength(i) * 0.95f);
             }
             robot.Deck = hangs ? null : on;
             if (on != null) robot.DeckFloor = ShipWalk.Walks(on.design) ? float.NegativeInfinity : Sailor.Floor(on.design);

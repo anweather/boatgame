@@ -1,4 +1,4 @@
-// The arms held up with empty hands (B252, FreeHands): which buttons give which pose, only with nothing in the hands and nothing aimed at, carried over the network in the hands' bits, and where each hand goes.
+// The arms held up with empty hands (B252, B319, FreeHands): which buttons give which pose, each side's only its own arm, only with nothing in the hands and nothing aimed at, carried over the network in the hands' bits, and where each hand goes.
 using NUnit.Framework;
 using UnityEngine;
 
@@ -14,18 +14,36 @@ public class FreeHandsTests
     }
 
     [Test]
-    public void OnlyWithEmptyHandsAndNothingAimedAt()
+    public void EachSidesButtonsMoveOnlyItsOwnArm()
     {
-        Assert.AreEqual(FreePose.Above, FreeHands.Open(FreePose.Above, true, false));
-        Assert.AreEqual(FreePose.None, FreeHands.Open(FreePose.Above, false, false));
-        Assert.AreEqual(FreePose.None, FreeHands.Open(FreePose.Above, true, true));
+        var leftTrigger = FreeHands.From(true, false, false, false);
+        var leftBumper = FreeHands.From(false, true, false, false);
+        var rightTrigger = FreeHands.From(false, false, true, false);
+        var rightBumper = FreeHands.From(false, false, false, true);
+        Assert.AreEqual((FreePose.Ahead, FreePose.None), (leftTrigger.left, leftTrigger.right));
+        Assert.AreEqual((FreePose.Above, FreePose.None), (leftBumper.left, leftBumper.right));
+        Assert.AreEqual((FreePose.None, FreePose.Ahead), (rightTrigger.left, rightTrigger.right));
+        Assert.AreEqual((FreePose.None, FreePose.Above), (rightBumper.left, rightBumper.right));
+        var both = FreeHands.From(true, true, false, true);
+        Assert.AreEqual((FreePose.Aside, FreePose.Above), (both.left, both.right));
     }
 
     [Test]
-    public void ThePoseGoesThroughTheHandsBitsUntouched()
+    public void OnlyWithEmptyHandsAndNothingAimedAt()
     {
-        foreach (var pose in new[] { FreePose.None, FreePose.Ahead, FreePose.Above, FreePose.Aside })
-            Assert.AreEqual(pose, FreeHands.FromBits(FreeHands.Bits(pose) | 0x7FFFFF));
+        var up = ArmPoses.Both(FreePose.Above);
+        Assert.AreEqual(up, FreeHands.Open(up, true, false));
+        Assert.IsFalse(FreeHands.Open(up, false, false).Any);
+        Assert.IsFalse(FreeHands.Open(up, true, true).Any);
+    }
+
+    [Test]
+    public void EachArmsPoseGoesThroughTheHandsBitsUntouched()
+    {
+        var poses = new[] { FreePose.None, FreePose.Ahead, FreePose.Above, FreePose.Aside };
+        foreach (var left in poses)
+            foreach (var right in poses)
+                Assert.AreEqual(new ArmPoses(left, right), FreeHands.FromBits(FreeHands.Bits(new ArmPoses(left, right)) | 0x7FFFFF));
     }
 
     [Test]
