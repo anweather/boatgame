@@ -51,6 +51,12 @@ New ones are added here by the curator, newest last.
   feature batches.
 - 2026-11-24: After Alpha 0.0.12 is cut, new features pause: the user plays it, and the builders mend what the playtest
   finds before any feature is taken up again (the user). The fire's drawing (X15) and the rest wait for that.
+- 2026-11-25, the user after playing Alpha 0.0.12: the forest floor lighter and the forest's bushes the new shrub (L14);
+  the ship's rowing place stays on her upper deck for now, thought of as a command post, a ghost crew parked as an idea
+  (B324); 500 m of warning of a gust is enough for now; breaking crests are not hard in a crossing's wind, the harshness
+  kept for big storms (B323); the raft's mast forward of the rowing place (B322); trees solid (L15); more to do in the
+  village, sitting and sleeping to pass time (L16, a feature, after the defects). Flying back to the village: seen once
+  after the Debug page locked up for a moment; the user will say if it happens again.
 
 ## Releases
 
