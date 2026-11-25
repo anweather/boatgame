@@ -52,3 +52,13 @@ and the rock roofs of the tunnels under the reef (`IslandPlan.Tunnels`).
   (core, B143) its fronds: midrib and leaflets, length, droop, age and tears, and the fronds' paint.
 - `Paint`: textures painted from numbers (planks, grain, bark, sail cloth);
   the builder saves them to `Textures/`.
+
+## A fishing line (B293)
+
+`FishingLine` (core): a line trailed from the stern. `Water` says how much fish is under its float (each school or
+pack whose middle is within 30 m, and 2 more while birds of a colony are fishing over it, `BirdsOver`); `Step` with
+that water begins a twitch, a chance moment (`ChanceBook`), on a whole 5 s of the world's clock fixed by the seed and
+the line (about every 2 minutes over one school, under 40 s under fishing birds), and after the float has bobbed 6 s it
+is drawn once: 1 in 3 a fish on the hook, else the bait taken. `HaulIn` brings the fish (`LineHaul.Fish`) or a bare
+hook; `Bait` baits it again. Nothing in play trails one yet: the line held or made fast, its float in the wake and the
+bob are the Unity half.
