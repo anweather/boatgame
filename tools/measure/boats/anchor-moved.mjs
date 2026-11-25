@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// A boat moved with her sea anchor streamed (B328): Play mode in the open Editor; before each case every boat afloat with a cone has it streamed to its whole line off her bow, then the case moves boats ("A ship by the dock" with the ship 200 m off it, each of the Debug page's places, a save loaded after the ship was moved 150 m), then each moved boat cast off if tied (the moment she is cast off) and for 10 s of play the largest pull on the line of each boat the case moved more than 20 m, and how far her cone lies past its line's length (stretch allowed). Exit 1 if a moved boat's line pulls or her cone lies past its line.
+// A boat moved with her sea anchor streamed (B328): Play mode in the open Editor; before each case every boat afloat with a cone has it streamed to its whole line off her bow, then the case moves boats ("A ship by the dock" with the ship 200 m off it, each of the Debug page's places, a save loaded after the ship was moved 150 m), then each moved boat cast off if tied (the moment she is cast off) and for 10 s of play the largest pull on the line of each boat the case moved more than 20 m, and how far her cone lies past its line's length (stretch allowed); after each case every cone is taken in and a ship left cast off is laid alongside her pier again, so no case begins with a boat left adrift on her cone by the one before. Exit 1 if a moved boat's line pulls or her cone lies past its line.
 import * as editor from '../../lib/editor.mjs';
 import { clearEditorSaves } from '../../lib/machine.mjs';
 
@@ -50,6 +50,7 @@ async function one(name, act, before) {
   await gameSeconds(10);
   const [p, x] = (await r(read)).split('|').map(Number);
   await r(unhook);
+  await r(`${boats} foreach (var b in all) b.TakeInAnchors(); var ship = OwnRafts.Instance.ship; if (ship != null && !ship.Stowed && ship.TiedTo == null) OwnRafts.Instance.LayShip(); return 1;`);
   pull = Math.max(pull, p);
   past = Math.max(past, x);
   const bad = (moved !== 'none' && p > 0) || x > Past;
