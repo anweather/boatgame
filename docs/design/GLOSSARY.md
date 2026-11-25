@@ -621,6 +621,12 @@ and the sailing word follows once in brackets.
 : The code that measures things during a scripted run (speed, tilt, water
   aboard, frame time) and prints them as numbers.
 
+**Mending** and the **shipwright's hours**
+: Putting right harm a boat shows (K27, D24): a holed hull, a parted line, a burnt sail, a broken mast. A port with
+  boatwrights mends it for goods (timber and resin, flax, sailcloth: the crew's own spares, or bought from the port's
+  stock) and the shipwright's hours, paid into the port's chest; the ship's harm takes three times the raft's or the
+  canoe's. Home's shipwright's shed halves the hours (`Shipyard`).
+
 **Menu**
 : Esc or Start: go on, play together, save, load, settings, keys, quit. The
   one place the game puts words on the screen, and few of them.
@@ -718,6 +724,13 @@ and the sailing word follows once in brackets.
 : A **low** or a **high**: a mass of air far bigger than a weather cell that
   drifts over the map with the wind blowing round it. Lows bring fronts and
   rain; highs bring fair weather (D11).
+
+**Provisions** and **going short**
+: The food in a boat's stores (K27, `Provisions`), bought at a port, caught or gathered, a unit a mouth a day (the
+  players and the hired hands); fresh fish and what else spoils go first and keep only half a day on. The warning is
+  the stores seen low, under two days left. Going short is never a death: a hungry sailor's pull at the oar and the
+  rope is a fifth weaker each day, to half, and comes back as they eat; hired hands kept hungry over two days walk
+  off at the next dock.
 
 **Quiet start**
 : The first day of a world's weather (the pace's `quietDays`, 1 unless set;
@@ -822,6 +835,10 @@ and the sailing word follows once in brackets.
   and the **wheel deck** and **fore deck** at the ends over the **stern room** and the **cabin**), three masts in a
   line with the middle tallest, a square sail on each. It is what makes the far islands reachable; the raft stays
   the first boat. For now it is laid off the village dock's head from the menu's Debug page.
+
+**Second ship**
+: A second ship commissioned at a great city's yard as the first was (K27, D34), so a crew can sail two boats at
+  once; she needs her own hired hands and their wages.
 
 **Sideways drift** (leeway)
 : How much a boat slides sideways in the wind. A keel keeps it small: it is a foil, lifting against the slide at a
@@ -1039,6 +1056,10 @@ and the sailing word follows once in brackets.
   pour it, patted firm. Sand is moved, never made or lost. For looks only, on each machine from what it
   already knows (and where each player's hands are on it); not saved.
 
+**Weavers' week**
+: Weavers weave only the flax beyond a week of what their settlement uses (K27), so a settlement keeps flax for its
+  lines and for a crew to buy; before, they wove it all and the world had none by day 10.
+
 **Weapon**
 : A thing a hand holds to fight with (D24): a boat hook, an oar, a harpoon, a
   club. Holding it decides what the hand does, as with any held thing (D7).
@@ -1056,6 +1077,15 @@ and the sailing word follows once in brackets.
 **Village**
 : Home: the players and the villagers, who work while the crew is at sea
   (D6).
+
+**Village works**
+: The ladder of six things home builds when a crew pays coins and goods into them, each after the one below (K27,
+  D6, `VillageWorks`): the **smokehouse** (smoke by the dock; fresh fish smoked into salted fish), the **loom house**
+  (sailcloth drying on lines; each weaver weaves twice), the **signal fire** (a fire on the headland at night; a light
+  to steer home by), the **longhouse** (a long hall and more people on the beach; room for twelve more, who come),
+  the **shipwright's shed** (a slipway with a hull on it; mending at home in half the time) and the **dredged quay**
+  (a stone quay; the ship lies alongside, and a trade ship calls on a lane to the nearest city). The coins go into
+  the village's chest and the goods into the building.
 
 **Wake**
 : The ripples and foam a boat, an oar or anything dropped leaves on the water

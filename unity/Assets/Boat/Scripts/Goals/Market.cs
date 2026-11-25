@@ -1,9 +1,13 @@
-// A settlement's prices in the closed economy (K22): a good's worth times its stock against a week's need (a food's need is the people's eating shared over the foods the island gives), the ratio to the power 1.5 and held between a quarter and four times, all in integers (D9). Buying a unit is priced as the stock will be without it and selling one as the stock will be with it, so the last of a stock is the dearest and a crew can't buy and sell back for nothing.
+// A settlement's prices in the closed economy (K22), and what its people use up a day of what they don't eat (timber a fiftieth of a log a person since K27, a tenth before, when the world ran out of it by day 40): a good's worth times its stock against a week's need (a food's need is the people's eating shared over the foods the island gives), the ratio to the power 1.5 and held between a quarter and four times, all in integers (D9). Buying a unit is priced as the stock will be without it and selling one as the stock will be with it, so the last of a stock is the dearest and a crew can't buy and sell back for nothing.
 public static class Market
 {
     public const int One = 1024, Least = One / 4, Most = One * 4, DaysOfNeed = 7, Milli = 1000, LuxuryMilli = 10, EatsMilli = 1000;
 
-    static readonly (string good, int milli)[] Wants = { ("timber", 100), ("resin", 50), ("salt", 30), ("sailcloth", 20), ("flax", 50) };
+    public const int TimberUsedMilli = 20, TimberUsedBeforeK27Milli = 100;
+
+    public static (string good, int milli)[] Wants = UsesWith(TimberUsedMilli);
+
+    public static (string good, int milli)[] UsesWith(int timberMilli) => new[] { ("timber", timberMilli), ("resin", 50), ("salt", 30), ("sailcloth", 20), ("flax", 50) };
 
     public static int WantedCount => Wants.Length;
 
