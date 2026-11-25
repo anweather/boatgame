@@ -48,7 +48,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
 - **The canoe's roll, core beside play (B202):** `node tools/measure/boats/canoe-roll.mjs` (Play mode) holds the village canoe,
   seated, its sail down, at each heading to the swell for 40 s, the wind's waves stilled and at level 2.5;
   `node tools/check/sailing.mjs roll` prints the core's lines for the same (and the bare dugout's). With the outrigger the
-  two agree within a degree typical (rms) and a few at worst. Since breaking crests come aboard (B286, in play B309) she ships water at level 2.5 with nobody bailing, and carried from heading to heading it put her over at one heading (the core abeam, play on the bow): the core empties her at each heading (`QuickRun.Feels`, `emptied`; B316) and says the water she took (`SaidWet`); `canoe-roll.mjs` does not yet.
+  two agree within a degree typical (rms) and a few at worst. Since breaking crests come aboard (B286, in play B309) she ships water at level 2.5 with nobody bailing, and carried from heading to heading it put her over at one heading (the core abeam, play on the bow): the core empties her at each heading (`QuickRun.Feels`, `emptied`; B316) and says the water she took (`SaidWet`); `canoe-roll.mjs` does not yet. Since B323 less pours in at that wind: `node tools/check/sailing.mjs crests` (`QuickRun.HeldInACrossing`) holds the dugout and the village canoe at each heading for 3 minutes from six fresh starts, at 2.5 with nobody bailing and at 3 with one bailing.
 - `Anchor`: a stone on a 36 m line at the bow, worked by a hand on the line.
   It lies on the bed where the line reaches it, holds best with three depths
   of line out, and drags past what it holds.
@@ -324,7 +324,9 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   fast its crests run. `HullWater.Surge`: the water under each station surges with the crest, 0.6 of its speed times
   the breaking at that side's gunwale, fading as exp(-depth / 0.4 m). `Bilge`: a gunwale within 0.4 m over a breaking
   crest on the side the sea comes from takes 0.3 m3/s a metre times the breaking times how square it faces the sea
-  (`Bilge.Broke`); an open oar port likewise (`BoatStep.Ports`). `sailing.mjs seas` prints each sea's breaking share;
+  (`Bilge.Broke`), times `Breakers.Gentler`: in a crossing's wind (`CrossingStrength` 2.5 and under) `CrossingInflow`, 0.15, of it,
+  rising to all of it at a gale, a gale and a great storm as before (B323: held at 2.5 with nobody bailing the village
+  canoe filled and went over in 3 minutes at four headings of five; now she ships 12% of her hold at most); an open oar port likewise (`BoatStep.Ports`). `sailing.mjs seas` prints each sea's breaking share;
   `BreakingCrestsTests`.
 - **The wind on the hull and the sea anchor (B287):** `BoatDesign.windage` (m2, a drag coefficient of 1: the raft 1.5,
   the canoe 0.8, the longship 10, the ship 120, `ShipPlan.Windage`) is the wind on her hull and rigging from abeam (B307), pushed at her

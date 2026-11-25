@@ -228,6 +228,26 @@ rolls to 16 and ships nothing. Where the game's numbers differ from section 1's:
 sea, 1.4% of a strong one, 1.8% of a gale and 4.9% of a great storm (the foam's own folds, `Breakers`; the sea core's
 1, 3 and 5%), and how hard a crest breaks is (fold - J) / fold as section 1 has it, not the foam's own width.
 
+## Gentler crests in a crossing's wind (B323, the user, 2026-11-25)
+
+"Let's not make the breaking waves too hard. Let's save the harshness for the big storms." How much a breaking crest
+pours in (`Breakers.InflowAt`) is now `Breakers.CrossingInflow` (0.15) of a gale's at a crossing's wind (2.5) and under,
+rising to all of it at a gale; where and how often the sea breaks, and a gale and a great storm, as before. The table
+again (`sailing.mjs table`, after B314's sea anchor): every outcome as it was; the water in the fresh and strong columns
+eased (the dugout beam-on in a fresh sea 21% to 11%, on its sea anchor 4% to 1%; the village canoe beam-on 16% to 4% and
+20% to 8%, on its sea anchor 5% to 1% and 18% to 8%); the gale and great storm columns unchanged to the last figure.
+
+| Boat, lying | a fresh sea | a strong sea | a gale's sea | a great storm's sea |
+|---|---|---|---|---|
+| the raft, held beam-on | lived, rolled 20, 0 % water | lived, rolled 23, 0 % water | lived, rolled 55, 0 % water | lived, rolled 41, 0 % water |
+| the raft, held head to sea | lived, rolled 6, 0 % water | lived, rolled 15, 0 % water | lived, rolled 24, 0 % water | lived, rolled 25, 0 % water |
+| the dugout, held beam-on | lived, rolled 43, 11 % water | over at 63 s, rolled 180, 100 % water | over at 4 s, rolled 180, 100 % water | over at 4 s, rolled 180, 100 % water |
+| the dugout, the sea anchor out | lived, rolled 18, 1 % water | lived, rolled 29, 3 % water | lived, rolled 48, 14 % water | over at 6 s, rolled 180, 100 % water |
+| the village canoe, held beam-on | lived, rolled 23, 4 % water | lived, rolled 27, 8 % water | over at 58 s, rolled 180, 100 % water | over at 7 s, rolled 180, 100 % water |
+| the village canoe, the sea anchor out | lived, rolled 11, 1 % water | lived, rolled 22, 8 % water | lived, rolled 15, 9 % water | over at 7 s, rolled 180, 100 % water |
+| the ship, held beam-on | lived, rolled 16, 0 % water | lived, rolled 27, 0 % water | lived, rolled 40, 0 % water | lived, rolled 64, 17 % water |
+| the ship, the sea anchor out | lived, rolled 11, 0 % water | lived, rolled 18, 0 % water | lived, rolled 20, 0 % water | lived, rolled 23, 1 % water |
+
 ## The wind on the hull always (B307, the user's answers, 2026-11-23)
 
 The wind now pushes every boat's hull and rigging whether her sails are set or down (B287 counted it only as far as her

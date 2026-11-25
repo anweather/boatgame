@@ -54,13 +54,13 @@ if (args.Length > 0 && args[0] == "leg")
     Console.WriteLine(QuickRun.Cross(legSeed, legOut, legCraft, legWorld).line);
     return 0;
 }
-var known = new[] { "trip", "calm", "swell", "way", "cross", "roll", "ship", "course", "oars", "weather", "limit", "today", "lean", "warns", "seas", "old", "reach", "cone", "table", "hull" };
-var asked = args.Length == 0 ? known.Where(k => k != "cross" && k != "roll" && k != "ship" && k != "course" && k != "oars" && k != "weather" && k != "limit" && k != "today" && k != "lean" && k != "warns" && k != "seas" && k != "old" && k != "reach" && k != "cone" && k != "table" && k != "hull").ToArray() : args;
+var known = new[] { "trip", "calm", "swell", "way", "cross", "roll", "ship", "course", "oars", "weather", "limit", "today", "lean", "warns", "seas", "old", "reach", "cone", "table", "hull", "crests" };
+var asked = args.Length == 0 ? known.Where(k => k != "cross" && k != "roll" && k != "ship" && k != "course" && k != "oars" && k != "weather" && k != "limit" && k != "today" && k != "lean" && k != "warns" && k != "seas" && k != "old" && k != "reach" && k != "cone" && k != "table" && k != "hull" && k != "crests").ToArray() : args;
 QuickRun.OldWater = args.Contains("old");
 foreach (var a in asked)
     if (!known.Contains(a))
     {
-        Console.Error.WriteLine($"unknown scene {a}: trip, calm, swell, way, cross, roll, ship, course, oars, weather, limit, lean, warns, seas, reach, cone, table or hull (today: weather as before B280; old: seas with the water as before B284)");
+        Console.Error.WriteLine($"unknown scene {a}: trip, calm, swell, way, cross, roll, ship, course, oars, weather, limit, lean, warns, seas, reach, cone, table, hull or crests (today: weather as before B280; old: seas with the water as before B284)");
         return 2;
     }
 var jobs = new List<Func<string>>();
@@ -319,6 +319,18 @@ foreach (var a in asked)
                     float oo = off;
                     jobs.Add(() => QuickRun.SailsAt(bb, oo).line);
                 }
+            break;
+        case "crests":
+            foreach (var (wind, bailers) in new[] { (QuickRun.RollWind, 0), (3f, 1) })
+                foreach (bool outrigger in new[] { false, true })
+                    for (int h = 0; h < QuickRun.Headings.Length; h++)
+                        for (int k = 0; k < QuickRun.CrestTries; k++)
+                        {
+                            float ww = wind;
+                            int bb = bailers, hh = h, kk = k;
+                            bool oo = outrigger;
+                            jobs.Add(() => QuickRun.HeldInACrossing(oo, hh, ww, kk, bb).line);
+                        }
             break;
         case "way":
             for (int i = 0; i < QuickRun.Ways.Length; i++)

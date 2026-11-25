@@ -1,15 +1,16 @@
 using UnityEngine;
 
-// Breaking crests out at sea (B286): where the drawn surface folds, the number the foam is laid from (SeaFoam: a crest breaks where the surface's Jacobian J is under FoldAt for the wind's strength; how hard, (fold - J) / fold, 1 where the surface folds right over), as plain C# so the water that comes aboard is the water the foam shows (D2). A sea that knows its breaking crests (IBreakingSea: OpenSea in the core) says how hard the sea breaks at a place and how fast its crests run; a hull's water there surges with the crest, and a gunwale or an open port near it takes it in.
+// Breaking crests out at sea (B286): where the drawn surface folds, the number the foam is laid from (SeaFoam: a crest breaks where the surface's Jacobian J is under FoldAt for the wind's strength; how hard, (fold - J) / fold, 1 where the surface folds right over), as plain C# so the water that comes aboard is the water the foam shows (D2). How much pours in is gentler in a crossing's wind (B323): CrossingInflow of a gale's at CrossingStrength and under, rising to all of it at a gale; a gale and a great storm as before. A sea that knows its breaking crests (IBreakingSea: OpenSea in the core) says how hard the sea breaks at a place and how fast its crests run; a hull's water there surges with the crest, and a gunwale or an open port near it takes it in.
 public static class Breakers
 {
     public static readonly float[] BreaksUnder = { 0.15f, 0.5f, 0.6f, 0.55f, 0.555f, 0.65f, 0.625f };
     public const float FoldWidth = 0.3f, Reach = 0.4f, Inflow = 0.3f, Surge = 0.6f, SurgeDepth = 0.4f;
-    public const float StormBreaks = 6.4f, GaleStrength = 4f, StormStrength = 5.5f;
+    public const float StormBreaks = 6.4f, GaleStrength = 4f, StormStrength = 5.5f, CrossingStrength = 2.5f, CrossingInflow = 0.15f;
 
     public static float Bigger(float strength) => Mathf.Lerp(1f, StormBreaks, (strength - GaleStrength) / (StormStrength - GaleStrength));
     public static float ReachAt(float strength) => Reach * Bigger(strength);
-    public static float InflowAt(float strength) => Inflow * Bigger(strength);
+    public static float Gentler(float strength) => Mathf.Lerp(CrossingInflow, 1f, (strength - CrossingStrength) / (GaleStrength - CrossingStrength));
+    public static float InflowAt(float strength) => Inflow * Bigger(strength) * Gentler(strength);
 
     public static float FoldAt(float[] under, float strength)
     {

@@ -1,4 +1,4 @@
-// The village canoe's outrigger in the core (B200): the float lies out to port on two booms where LashPlan puts it (as Boat.Lash does in play), it adds its weight and the booms', and in still water the canoe and its seated paddler, let go heeled 60 degrees either way (the float pressed under or lifted clear), come back upright, where the bare dugout let go at the same heel goes over; at wind level 2.5, held at each heading and emptied first, she rolls as B202 had her (B316: the breaking crests' water, carried from heading to heading, put her over).
+// The village canoe's outrigger in the core (B200): the float lies out to port on two booms where LashPlan puts it (as Boat.Lash does in play), it adds its weight and the booms', and in still water the canoe and its seated paddler, let go heeled 60 degrees either way (the float pressed under or lifted clear), come back upright, where the bare dugout let go at the same heel goes over; at wind level 2.5, held at each heading and emptied first, she rolls as B202 had her (B316: the breaking crests' water, carried from heading to heading, put her over; since B323 less pours in at that wind, and carried it no longer does).
 using NUnit.Framework;
 using UnityEngine;
 
@@ -87,6 +87,10 @@ public class OutriggerTests
         }
         var carried = QuickRun.Feels(40f, true, QuickRun.RollWind, out _, true, false);
         foreach (var f in carried) TestContext.Out?.WriteLine("the water carried from heading to heading: " + QuickRun.SaidWet(f));
-        Assert.IsTrue(carried.Exists(f => f.overAt >= 0f), "carried from heading to heading, the breaking crests' water puts her over");
+        foreach (var f in carried)
+        {
+            Assert.Less(f.overAt, 0f, f.name + ": carried from heading to heading, the crests' water no longer puts her over");
+            Assert.Less(f.waterMost, 0.2f, f.name + ": under a quarter of her 0.8 m3 hold");
+        }
     }
 }
