@@ -129,8 +129,14 @@ public class PauseMenu : MonoBehaviour
     // (alone, or the host). A first-time player who quits in the first minute gets no save they never asked for.
     void Leaving()
     {
-        if (keeping && !Crew) SaveNow();
+        if (keeping && !Crew && !friendsWorld) SaveNow();
     }
+
+    public const string FriendsWorldNotSaved = "Not saved: this world is your friend's. Your own save is kept as it was.";
+
+    bool friendsWorld;
+
+    public bool FriendsWorld => friendsWorld;
 
     static bool Crew => NetSession.Instance != null && NetSession.Instance.Together && !Unity.Netcode.NetworkManager.Singleton.IsServer;
 
@@ -181,6 +187,7 @@ public class PauseMenu : MonoBehaviour
     void Update()
     {
         using var cost = Cost.Of("PauseMenu.Update");
+        if (Crew) friendsWorld = true;
         var kb = Keyboard.current;
         var pad = Gamepad.current;
         var mouse = Mouse.current;
@@ -555,6 +562,12 @@ public class PauseMenu : MonoBehaviour
 
     public void SaveNow()
     {
+        if (friendsWorld || Crew)
+        {
+            Say(FriendsWorldNotSaved);
+            Debug.Log("SAVE not written: the world came from a friend's game");
+            return;
+        }
         try
         {
             var s = Sailor.Mine;
@@ -672,6 +685,7 @@ public class PauseMenu : MonoBehaviour
         Show(false);
         if (said != null) Say(said);
         keeping = true;
+        friendsWorld = false;
         Debug.Log("SAVE loaded" + (said != null ? ": " + said : ""));
         StartCoroutine(Loading(save));
     }

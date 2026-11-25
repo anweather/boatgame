@@ -288,6 +288,10 @@ The save itself is `SaveGame`, in the core (`../Save/CLAUDE.md`); `PauseMenu` ma
 
 - `save.json`, from the menu's save and load; written on quitting; a backup
   kept. It holds the anchor and the crew's places among the rest.
+- **A friend's world is never saved over your own (B333):** once this machine has been crew in a session
+  (`PauseMenu.FriendsWorld`), the menu's Save, its Quit and leaving the game write nothing, even after the host has
+  gone; Save says "Not saved: this world is your friend's. Your own save is kept as it was." Loading your own save
+  makes the world yours again. `make/net.mjs <folder> 70 local leave` checks it.
 - Where (B45): the game is anweather's (`companyName`, and `com.anweather.boat` as the Mac's bundle identifier,
   in place of the Unity template's, which Punchy shares): the saves, the pace and the notes in
   `~/Library/Application Support/anweather/Boat` on the Mac and `%USERPROFILE%/AppData/LocalLow/anweather/Boat` on

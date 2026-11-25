@@ -258,10 +258,12 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     {
         if (!IsServer)
         {
+            double world = GameClock.World;
             GameClock.GiveUpSpeed(TheHost);
             GameClock.GiveUpAhead(TheHost);
             GameClock.UseReal();
             GameClock.SetMultiplier(1f);
+            GameClock.MoveWorldTo(world);
             Pace.Use(Pace.Mine);
         }
     }

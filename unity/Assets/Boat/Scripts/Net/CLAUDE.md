@@ -98,6 +98,13 @@ stops only this clone's build, by its path, never another clone's.
 - `hurry` (90): both aboard the raft, laid 600 m off the village's dock facing away; both sit and the game
   hurries (B131, `Net/NetHurryTest`), then the host stands. Prints the host's `HURRY` lines and, by the shared
   clock, how often both machines had the same multiplier and how far apart they had the raft.
+- `leave` (70, B333): both aboard; the host launches the village's canoe, hurries the world 30 times for 20 s (ten
+  minutes) and leaves the session; the joiner, begun with a save of its own (`net.mjs` writes it into the joiner's
+  save folder), logs how far its world's clock jumped as the session ended and the canoe's step before and after, then
+  quits by the menu's Quit (`Net/NetLeaveTest`). Prints the jump (0 since B333: `NetWorld.OnNetworkDespawn` keeps the
+  world's time across the switch to this machine's own clock; -6.3 s before) and whether the joiner's own save is the
+  same text after (it is since B333: a world that came from a host is never saved over the player's own, `../Play/CLAUDE.md`). The
+  agreement of the two copies is printed but not judged (the session is hurried and ends).
 - `prints` (80): both begin wrecked; the joiner walks along the starting
   island's beach above the waves for 14 s, then along the wash for 8 s
   (`Net/NetPrintsTest`). Prints, by the shared clock, how many of the
