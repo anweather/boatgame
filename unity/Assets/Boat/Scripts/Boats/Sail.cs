@@ -45,6 +45,25 @@ public class Sail
     /// <summary>The boom where another machine has it (a copy of its boat).</summary>
     public void Show(float boom) => Boom = boom;
 
+    public bool Split { get; private set; }
+    float wholeArea;
+
+    public void SplitMast()
+    {
+        if (Split) return;
+        Split = true;
+        wholeArea = area;
+        area = 0f;
+    }
+
+    public void MendMast()
+    {
+        if (!Split) return;
+        Split = false;
+        area = wholeArea;
+        set = 0f;
+    }
+
     public bool Luffing => set > 0.01f && AngleOfAttack < 4f;
 
     public Sail(BoatDesign d)
