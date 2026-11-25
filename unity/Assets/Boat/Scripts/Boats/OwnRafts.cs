@@ -295,6 +295,7 @@ public class OwnRafts : MonoBehaviour
 
     public void Lay(Boat raft, Vector3 at, Quaternion turned)
     {
+        if (!raft.gameObject.activeSelf) raft.gameObject.SetActive(true);
         raft.Stow(false);
         raft.Stir();
         if (raft.Anchor != null) raft.Anchor.Stow();

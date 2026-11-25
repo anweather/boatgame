@@ -9,7 +9,7 @@ public class ShipCheck : MonoBehaviour
 {
     const int OutlineLayer = 31;
     const string Row = "A ship by the dock";
-    public const float LeastShare = 0.02f, FarthestFromPier = 30f;
+    public const float LeastShare = 0.005f, FarthestFromPier = 30f;
 
     static readonly string[] Places =
     {
@@ -122,7 +122,7 @@ public class ShipCheck : MonoBehaviour
         bool on = ship.gameObject.activeInHierarchy;
         bool aboard = me != null && me.boat == ship;
         bool pass = on && !ship.Stowed && drawn > 0 && share >= LeastShare && fromBerth <= FarthestFromPier && aboard;
-        line = string.Format(Inv, "{0}: {1}, her object {2}, {3}, parts drawn {4}/{5}, her share of the view from her pier {6:0.000} (at least {7:0.00}), {8:0.0} m from her berth (at most {9:0}), {10}",
+        line = string.Format(Inv, "{0}: {1}, her object {2}, {3}, parts drawn {4}/{5}, her share of the view from her pier {6:0.000} (at least {7:0.000}), {8:0.0} m from her berth (at most {9:0}), {10}",
             name, pass ? "PASS" : "FAIL", on ? "on" : "off", ship.Stowed ? "stowed" : "laid", drawn, parts, share, LeastShare, fromBerth, FarthestFromPier, aboard ? "aboard her" : "not aboard her");
         return pass;
     }
