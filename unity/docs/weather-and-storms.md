@@ -44,9 +44,9 @@ declare (`node tools/measure/weather/weather.mjs kinds` prints it from the code)
 | start hour | 7 (B106) | the hour a new world begins at (a save keeps its own) | `-start-hour` |
 | weather's pace | | the weather against the game clock | `-weather-pace` |
 | weather's start | | how far into the seed's weather the world begins | `-weather-start` |
-| `stormDays` | 1.5 | days between storms over a place | `-storm-days` |
+| `stormDays` | 2.25 (K17; 1.5 before) | days between storms over a place: 45 minutes of play at a 20-minute day | `-storm-days` |
 | `stormMinutes` | 4 | how long one is overhead | `-storm-minutes` |
-| `signMinutes` | 6 | how long its warning signs come before it | `-sign-minutes` |
+| `signMinutes` | 15 (K17; 6 before) | how long its warning signs come before it (a great storm's up to half as long again) | `-sign-minutes` |
 | `quietDays` | 1 | the quiet start | `-quiet-days` |
 | `greatShare` | 0.2 | the share of great storms | `-great-share` |
 | `stormDial` | 1 | scales every storm's size | `-storm-dial` |
@@ -58,6 +58,9 @@ declare (`node tools/measure/weather/weather.mjs kinds` prints it from the code)
 | `homeKm` | 6 | how far from the home island's middle no storm comes overhead (B55) | `-home-km` |
 | `homeFadeKm` | 4 | how far past that the calm fades out | `-home-fade-km` |
 | `homeShare` | 0 | how stormy the home waters are against anywhere else; 1 makes them like anywhere else (a story's storm could raise it later) | `-home-share` |
+| `laneKm` | 4 | how far either side of the home lane (K17: the line from the home island's middle to the nearest great city, from the home waters' edge out) no storm comes overhead | `-lane-km` |
+| `laneFadeKm` | 4 | how far past that the lane's calm fades out | `-lane-fade-km` |
+| `laneShare` | 0 | how stormy the home lane is against anywhere else; 1 makes it like anywhere else | `-lane-share` |
 | `homeSightKm` | 44 | how far from the home island's middle the storms come at one time together (B101), so from home a storm is in sight about a third of the time, and only one of them a tower (B132; 32 before); 0 lets each come at its own | `-home-sight-km` |
 | `seaBreeze` | 2 | the sea breeze's strength at most, in wind levels; 0 takes it away (B61) | `-sea-breeze` |
 | `landBreeze` | 3 | the land breeze's strength at most; 0 takes it away | `-land-breeze` |
@@ -354,6 +357,22 @@ Its numbers; how it looks (B66) is in `sky-and-light.md`, "Fog as it looks"; ste
   30 km about a third of the time, in stretches of about 11 minutes. Not
   with `homeShare` 1 (B50's again). `measure/weather/weather.mjs home` prints the share
   within 30 km and its longest clear and stormy stretches.
+- The home lane (K17, the user's ruling of 2026-11-25: "a calmer lane from home to the nearest city"): a kind of its
+  own (`Storms.HomeLaneWaters`, `home-lane`, order 70; `laneKm`, `laneFadeKm`, `laneShare`). Its line is `HomeLane.Of(seed)`
+  (`Scripts/Sea/HomeLane.cs`, the land's plan): the home island's middle to the nearest great city's island, found once a
+  seed by an `INearestCity` the game's code holds (the island maker's `NearestCity`: `IslandLayout.All` and
+  `WorldSites.Make`, as play lays the islands; found by itself, as the weather's kinds are, so the weather does not reach
+  into the maker; about 0.2 s once a seed); with none, no lane. Seed 1's: 21.8 km to the green downs city at
+  (-11471, 18858). `Storms.LaneRule`: the line from the home waters' edge (`homeKm` + `homeFadeKm` out along it, so the
+  home waters stay as they were and `homeShare` 1 still storms the village) to the city; a site within `laneKm` of it
+  storms only `laneShare` as often (`Kept`, by the seed, as round home), fading back over `laneFadeKm`; a storm whose
+  track would bring it nearer the line than its own site slides along the lane at its site's distance and weakens over
+  `Turning` (3 km) as far as it would have come in (`Keep`, in `Track`, so `Gather` and the swell's `Raising` agree).
+  `weather.mjs lane [--hours 100]` (`WeatherTables.Lane`): the storms over the village, the lane's middle (`homelane`)
+  and 20 km off it (`homelane20`), with their first sign's lead, and the raft's and the canoe's crossings to the city.
+  Seed 1 over 100 hours: none on the lane's line (82 before K17), one every 45 minutes 20 km off (30 min before), its
+  first sign a median 17.7 minutes before (7.5); no crossing of the raft (195 min) or the canoe (127 min) meets a storm
+  (all of them did before). Storms come within 3 km of the line: the calm is the line's own few km. `HomeLaneTests`.
 - One storm worth watching (B132): `homeSightKm` is 44 km (32 before), so every storm whose tower could
   stand within 40 km of home comes in the window. In each window one site is the watched storm
   (`Storms.WatchedAt`: a bearing and a distance from the home island's middle, from the seed, between

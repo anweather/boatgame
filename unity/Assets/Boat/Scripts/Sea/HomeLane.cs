@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The home lane (K17, the user's ruling of 2026-11-25): the line of sea from the home island's middle to the nearest great city's island, along which the weather keeps a calmer lane (Storms.Lane). Where the city is comes from the world's plan, found once a seed by the module that places the islands (an INearestCity, found by itself in the game's code as the weather's kinds are), so it is the same for every player and fixed by the seed; with none in the game there is no lane.
+// The home lane (K17, the user's ruling of 2026-11-25): the line of sea from the home island's middle to the nearest great city's island, along which the weather keeps a calmer lane (Storms.Lane) from the home waters' edge out. Where the city is comes from the world's plan, found once a seed by the module that places the islands (an INearestCity, found by itself in the game's code as the weather's kinds are), so it is the same for every player and fixed by the seed; with none in the game there is no lane.
 public interface INearestCity
 {
     bool Find(int worldSeed, Vector2 home, out Vector2 city);
@@ -26,6 +26,8 @@ public readonly struct HomeLaneEnds
     public Vector2 Way => any && (city - home).sqrMagnitude > 1f ? (city - home).normalized : Vector2.up;
 
     public Vector2 Across => new Vector2(-Way.y, Way.x);
+
+    public HomeLaneEnds Beyond(float metres) => any ? new HomeLaneEnds(home + Way * Mathf.Min(metres, (city - home).magnitude), city, true) : this;
 
     public Vector2 Nearest(Vector2 at)
     {

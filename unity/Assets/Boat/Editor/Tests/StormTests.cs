@@ -20,6 +20,7 @@ public class StormTests
         {
             var p = PaceSettings.Default;
             p[Storms.HomeShare] = 1f;
+            p[Storms.LaneShare] = 1f;
             return p;
         }
     }
@@ -292,20 +293,22 @@ public class StormTests
     public void FromHomeAStormIsInSightAboutAThirdOfTheTime()
     {
         var pace = PaceSettings.Default;
-        double quiet = Storms.QuietSeconds(pace), day = pace.DaySeconds;
+        double quiet = Storms.QuietSeconds(pace), day = pace.DaySeconds, period = Storms.Period(pace);
         foreach (var at in HomePlaces)
         {
-            var (share, clearMost, stormyMost, stretches) = InSightWithin30Km(at, quiet, 3 * day, pace);
-            Assert.That(share >= 0.25 && share <= 0.4, $"from {at} a storm within 30 km {share:P1} of three days");
+            var (share, clearMost, stormyMost, stretches) = InSightWithin30Km(at, quiet, 2 * period, pace);
+            TestContext.Out?.WriteLine($"from {at} a storm within 30 km {share:P1} of two periods, the longest clear {clearMost / 60:0} min, the longest in sight {stormyMost / 60:0} min");
+            Assert.That(share >= 0.25 && share <= 0.4, $"from {at} a storm within 30 km {share:P1} of two periods");
             Assert.GreaterOrEqual(stretches, 2, $"from {at} the storms in sight come in {stretches} stretches");
             Assert.Less(stormyMost, day, $"from {at} the longest stretch with one in sight {stormyMost / 60:0} min");
-            Assert.Less(clearMost, 1.5 * day, $"from {at} the longest clear stretch {clearMost / 60:0} min");
-            var (longer, _, _, _) = InSightWithin30Km(at, quiet, 60 * day, pace);
-            Assert.That(longer >= 0.25 && longer <= 0.4, $"from {at} a storm within 30 km {longer:P1} of sixty days");
+            Assert.Less(clearMost, period, $"from {at} the longest clear stretch {clearMost / 60:0} min");
+            var (longer, _, _, _) = InSightWithin30Km(at, quiet, 40 * period, pace);
+            TestContext.Out?.WriteLine($"from {at} a storm within 30 km {longer:P1} of forty periods");
+            Assert.That(longer >= 0.25 && longer <= 0.4, $"from {at} a storm within 30 km {longer:P1} of forty periods");
         }
         var apart = pace;
         apart[Storms.HomeSightKm] = 0f;
-        Assert.Greater(InSightWithin30Km(HomePlaces[0], quiet, 3 * day, apart).share, 0.9, "each storm at its own time");
+        Assert.Greater(InSightWithin30Km(HomePlaces[0], quiet, 2 * period, apart).share, 0.9, "each storm at its own time");
     }
 
     [Test]
@@ -406,7 +409,7 @@ public class StormTests
         var pace = Anywhere;
         var seas = Storms.SeasMiddle(Seed, pace);
         var steering = WeatherCells.Steering(Seed);
-        double from = Storms.QuietSeconds(pace) + 60.0, span = 3 * pace.DaySeconds;
+        double from = Storms.QuietSeconds(pace) + 60.0, span = 2 * Storms.Period(pace);
         var shown = new System.Collections.Generic.HashSet<string>();
         int checkedStorms = 0;
         foreach (var at in Places)
@@ -528,12 +531,12 @@ public class StormTests
         TestContext.Out?.WriteLine($"{storms.Count} storms over the 25 squares round home in 60 days, {samples} sightings; overhead at {whens:0} s in all, sizes {sizes:0.000}, sites {wheres:0}, drifted {places:0} m in all");
         Assert.IsEmpty(shared, "two storms share an id");
         Assert.AreEqual(storms.Count, ids.Count, "one id a storm");
-        Assert.AreEqual(453, storms.Count, "how many storms");
-        Assert.AreEqual(7521, samples, "how many sightings");
-        Assert.AreEqual(16609184.0, whens, 1.0, "when they come");
-        Assert.AreEqual(78.084, sizes, 1e-3, "how big they are");
-        Assert.AreEqual(513312.0, wheres, 1.0, "where their sites are");
-        Assert.AreEqual(10748533.0, places, 100.0, "where they go");
+        Assert.AreEqual(255, storms.Count, "how many storms");
+        Assert.AreEqual(6332, samples, "how many sightings");
+        Assert.AreEqual(9649879.0, whens, 1.0, "when they come");
+        Assert.AreEqual(43.304, sizes, 1e-3, "how big they are");
+        Assert.AreEqual(243975.0, wheres, 1.0, "where their sites are");
+        Assert.AreEqual(18007098.0, places, 100.0, "where they go");
         var one = new WeatherCells.Systems();
         var other = new WeatherCells.Systems();
         Storms.Hold(Seed, home, 1f, one);

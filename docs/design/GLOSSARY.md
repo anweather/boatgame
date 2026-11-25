@@ -448,6 +448,12 @@ and the sailing word follows once in brackets.
 **Holed**
 : Damaged below the waterline: the boat leaks until it is **patched**.
 
+**Home lane**
+: The calmer lane of sea along the line from the home island to the nearest great city (K17, D11, `HomeLane`,
+  `Storms.HomeLaneWaters`): from the home waters' edge to the city, no storm comes overhead within about 4 km of the
+  line, and a storm drifting toward it turns along it and weakens. Storms still stand beside it. The way the ship is
+  first reached (D34). Not a **sea lane**, which joins two great cities.
+
 **Home waters**
 : The sea round the home island, out to about 6 km from its middle (so the
   starting island and the whole first trip are inside), where no storm comes

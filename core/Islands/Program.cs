@@ -523,7 +523,7 @@ public static class Program
         {
             Console.WriteLine($"Day {day} at home:");
             foreach (var a in AskBoard.For(seed, home, day, sea))
-                Console.WriteLine($"  [{a.archetype}] \"{a.words}\" {string.Join(", then ", a.steps.Select(s => $"{s.kind} {(s.what == AskStep.AnyThing ? "" : s.what + " ")}x{s.need}{(s.where >= 0 ? " at " + sea.Name(s.where) : "")}"))}{(double.IsInfinity(a.until) ? "" : $", within {(a.until - a.offered) / 3600:0.0} h")} -> {a.reward}");
+                Console.WriteLine($"  [{a.archetype}] \"{a.words}\" {string.Join(", then ", a.steps.Select(s => $"{s.kind} {(s.what == AskStep.AnyThing ? "" : s.what + " ")}x{s.need}{(s.where >= 0 ? " at " + sea.Name(s.where) : "")}"))}{(double.IsInfinity(a.until) ? "" : $", within {(a.until - a.offered) / 60:0} min of play")} -> {a.reward}");
         }
     }
 
