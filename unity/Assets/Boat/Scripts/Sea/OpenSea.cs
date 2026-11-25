@@ -15,6 +15,11 @@ public sealed class OpenSea : ISeaSurface, IBreakingSea
     public float BreakingAt(Vector3 at) => Breaks ? Breakers.BreakingAt(waves, new Vector2(at.x, at.z), strength) : 0f;
     public Vector3 CrestVelocity => Breakers.CrestVelocity(waves);
 
+    public void BreakingMany(Vector3[] at, int n, float[] into)
+    {
+        for (int i = 0; i < n; i++) into[i] = BreakingAt(at[i]);
+    }
+
     public OpenSea(SeaWaves waves, float level = 0f)
     {
         this.waves = waves;

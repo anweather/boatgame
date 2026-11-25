@@ -77,6 +77,8 @@ public sealed class HullWater
     float[] depth;
     Vector3[] flow;
     float[] breaking;
+    Vector3[] edgesAt;
+    float[] edgesBreaking;
     IBreakingSea breakers;
     float totalArea, length;
     float[] wetNow, wetBefore;
@@ -249,10 +251,22 @@ public sealed class HullWater
             return;
         }
         CrestVelocity = breakers.CrestVelocity;
+        int edges = (stations + 1) * 2;
+        if (edgesAt == null || edgesAt.Length != edges)
+        {
+            edgesAt = new Vector3[edges];
+            edgesBreaking = new float[edges];
+        }
+        for (int s = 0; s <= stations; s++)
+        {
+            edgesAt[s * 2] = world[s * ring];
+            edgesAt[s * 2 + 1] = world[s * ring + ring - 1];
+        }
+        breakers.BreakingMany(edgesAt, edges, edgesBreaking);
         for (int s = 0; s <= stations; s++)
         {
             int port = s * ring, starboard = port + ring - 1;
-            float bp = breakers.BreakingAt(world[port]), bs = breakers.BreakingAt(world[starboard]);
+            float bp = edgesBreaking[s * 2], bs = edgesBreaking[s * 2 + 1];
             breaking[port] = bp;
             breaking[starboard] = bs;
             if (bp <= 0f && bs <= 0f) continue;

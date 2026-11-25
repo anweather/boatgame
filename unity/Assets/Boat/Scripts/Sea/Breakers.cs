@@ -85,5 +85,6 @@ public interface IBreakingSea
     float Reach { get; }
     float Inflow { get; }
     float BreakingAt(Vector3 at);
+    void BreakingMany(Vector3[] at, int n, float[] into);
     Vector3 CrestVelocity { get; }
 }

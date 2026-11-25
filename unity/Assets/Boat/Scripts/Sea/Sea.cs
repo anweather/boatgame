@@ -137,6 +137,16 @@ public class Sea : MonoBehaviour, ISeaSurface, IBreakingSea
         return Breakers.BreakingAt(sea, new Vector2((float)(at.x - originX), (float)(at.z - originZ)), weather.windStrength);
     }
 
+    public void BreakingMany(Vector3[] at, int n, float[] into)
+    {
+        if (flat)
+        {
+            for (int i = 0; i < n; i++) into[i] = 0f;
+            return;
+        }
+        BreakersForJobs.Many(Waves, originX, originZ, weather.windStrength, at, n, into);
+    }
+
     // The sea under a storm (D12): the weather's storms are over places, and the sea there is rougher
     // than where the view is; out from under one, calmer. Every wave of the bank stands that many
     // times as high there, in the shader (SeaWaves.hlsl, SeaRough) and here alike, so a boat over

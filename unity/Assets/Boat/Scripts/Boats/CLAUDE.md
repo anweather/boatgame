@@ -320,7 +320,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
 - **Breaking crests come aboard (B286):** `Breakers` (`Scripts/Sea/`, plain) has the number the foam is laid from
   (`SeaFoam`'s fold for the wind's strength, its table now `Breakers.BreaksUnder`): a crest breaks where the drawn
   surface's Jacobian J is under the fold, (fold - J) / fold hard. A sea that knows its crests (`IBreakingSea`: the
-  core's `OpenSea` when given the wind's `strength`; in play `Sea`, since B309, by its drawn waves at the weather's wind strength, the storm's roughness under a far storm left out) says it at a place and how
+  core's `OpenSea` when given the wind's `strength`; in play `Sea`, since B309, by its drawn waves at the weather's wind strength, the storm's roughness under a far storm left out; a hull asks for all its gunwale's points at once, `IBreakingSea.BreakingMany`, which the game's sea works out by Burst on the workers, `Sea/BreakersForJobs.cs`: one at a time on the main thread it doubled `Hull.FixedUpdate`, 0.27 to 0.58 ms a frame, and put the looking-down view 14% under its frame-rate line) says it at a place and how
   fast its crests run. `HullWater.Surge`: the water under each station surges with the crest, 0.6 of its speed times
   the breaking at that side's gunwale, fading as exp(-depth / 0.4 m). `Bilge`: a gunwale within 0.4 m over a breaking
   crest on the side the sea comes from takes 0.3 m3/s a metre times the breaking times how square it faces the sea
