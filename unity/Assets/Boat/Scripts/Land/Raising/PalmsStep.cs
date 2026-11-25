@@ -16,6 +16,8 @@ public sealed class PalmsStep : RaisingStep
 
     public const int PalmsAFrame = 40;
 
+    public const int SolidPalms = 1;
+
     public override int MakeOrder => 10;
     public override int RaiseOrder => 90;
 
@@ -44,6 +46,7 @@ public sealed class PalmsStep : RaisingStep
             }
         }
         var materials = new[] { islands.palmTrunk, islands.palmFrond != null ? islands.palmFrond : islands.palmLeaf };
+        SolidTrunks.Drop(island.plan, SolidPalms);
         int made = 0;
         foreach (var p in palms)
         {
@@ -61,7 +64,18 @@ public sealed class PalmsStep : RaisingStep
             group.RecalculateBounds();
             islands.Keep(island, new IslandLods { group = group, near = new Renderer[] { full }, far = new Renderer[] { simple }, size = group.size * p.size, nearTo = Reach.PalmNear, farTo = Reach.PalmsSimpleTo });
             full.forceRenderingOff = simple.forceRenderingOff = !island.shown;
+            Solid(island.plan, palm.transform, PalmPlan.Seed(islands.seed, p.shape), PalmPlan.Height(p.shape), p.size);
             if (++made % PalmsAFrame == 0) yield return null;
         }
+    }
+
+    public override void Drop(RaisedIsland island) => SolidTrunks.Drop(island.plan, SolidPalms);
+
+    static void Solid(IslandPlan plan, Transform palm, int seed, float height, float size)
+    {
+        float tall = height * size, radius = (0.19f * (height / 7f + 0.4f) + 0.12f) * size;
+        Vector3 At(float metres) => palm.TransformPoint(PalmPlan.Spine(seed, height, Mathf.Clamp01(metres / tall)));
+        SolidTrunks.Add(plan, SolidPalms, At(0f), At(1.2f), radius, "Palm");
+        SolidTrunks.Add(plan, SolidPalms, At(1.2f), At(SolidTrunks.High + 0.5f), radius * 0.8f, "Palm", false);
     }
 }

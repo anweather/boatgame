@@ -41,6 +41,15 @@ public sealed class PlantsStep : RaisingStep
         var material = island.owner.forestTree;
         if (material != null) g.plants = new PlantStand(plan, g.beach, g.inland, g.fallen, material);
         InlandPlants.Keep(new InlandPlants.Stand(plan, g.inland));
+        SolidTrunks.Drop(plan, SolidScrewpines);
+        var centre = new Vector3(plan.centre.x, 0f, plan.centre.y);
+        foreach (var p in g.inland)
+        {
+            if (p.kind != InlandPlants.Kind.Screwpine) continue;
+            var turn = Quaternion.Euler(0f, p.turn, 0f);
+            var foot = centre + p.at;
+            SolidTrunks.Add(plan, SolidScrewpines, foot + Vector3.up * (0.08f * p.size.y), foot + turn * Vector3.Scale(new Vector3(0.03f, 0.5f, 0f), p.size), 0.035f * p.size.x + 0.05f, "Screwpine");
+        }
         var logs = new GameObject("Fallen palms") { hideFlags = HideFlags.DontSave | HideFlags.NotEditable };
         logs.transform.SetParent(island.root.transform, false);
         foreach (var f in g.fallen)
@@ -61,8 +70,11 @@ public sealed class PlantsStep : RaisingStep
         island.Of<Made>().plants?.Draw(eye);
     }
 
+    public const int SolidScrewpines = 2;
+
     public override void Drop(RaisedIsland island)
     {
+        SolidTrunks.Drop(island.plan, SolidScrewpines);
         var g = island.Of<Made>();
         g.plants?.Release();
         g.plants = null;

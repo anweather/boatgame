@@ -693,6 +693,19 @@ export function castles(logs) {
   ];
 }
 
+export function trunks(logs) {
+  const rows = [...linesOf(logs.host), ...linesOf(logs.client)].map((l) => /NET TRUNKS clock=(\d+) (host|joiner) has the joiner (\S+) m from its palm's middle \(round ([\d.]+)\) and the host (\S+) m from its \(round ([\d.]+)\)/.exec(l)).filter(Boolean);
+  if (!rows.length) return ['trunks: no NET TRUNKS lines'];
+  const out = [];
+  for (const who of ['host', 'joiner']) {
+    const mine = rows.filter((m) => m[2] === who);
+    const near = (i, r) => Math.min(...mine.map((m) => Number(m[i])).filter((x) => !Number.isNaN(x)));
+    out.push(`trunks: the ${who}'s machine had the joiner ${f(near(3), 2)} m from its palm's middle at the nearest (its round ${mine[0][4]} m) and the host ${f(near(5), 2)} m from its (round ${mine[0][6]} m)`);
+  }
+  const walks = [...linesOf(logs.host), ...linesOf(logs.client)].filter((l) => /NET TRUNKS the \w+ walks/.test(l)).map((l) => /NET TRUNKS (.*)$/.exec(l)[1]);
+  return [...walks.map((w) => `trunks: ${w}`), ...out];
+}
+
 export function prints(logs) {
   const rowsOf = (text) => new Map(linesOf(text).map((l) => /NET PRINTS clock=(\d+) \w+ has (\d+) of the joiner's prints, (\d+) being taken; laid here (\d+), taken here (\d+); at (.*)$/.exec(l)).filter(Boolean).map((m) => [m[1], { kept: Number(m[2]), taking: Number(m[3]), laid: Number(m[4]), taken: Number(m[5]), at: m[6] === '-' ? [] : m[6].split(';').map((p) => { const [x, y, z, foot] = p.split(','); return { x: parseFloat(x), y: parseFloat(y), z: parseFloat(z), foot }; }) }]));
   const host = rowsOf(logs.host), joiner = rowsOf(logs.client);

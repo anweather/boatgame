@@ -149,7 +149,7 @@ public partial class Sailor
             : Mathf.Lerp(landSpeed * RunsBy * Going * Rest.Pace(Pose), wadeSpeed, Mathf.InverseLerp(0.15f, 1.1f, depth)));
         if (!InAir) fly = heading * speed;
         var step = fly * dt;
-        var next = at + step;
+        var next = SolidTrunks.Out(at + step);
         float nextGround = Ground(next, look);
         bool walled = Under > 0.05f && step.sqrMagnitude > 1e-8f && Walled(at + Vector3.up * standHeight, step);
         if (!walled && (Swimming || nextGround - ground < Mathf.Max(step.magnitude * 1.5f, 0.02f) || at.y >= nextGround - scramble && InAir)) at = next;

@@ -66,6 +66,7 @@ public sealed class ForestStep : RaisingStep
         var g = island.Of<Made>();
         g.stand?.Release();
         g.stand = null;
+        SolidTrunks.Drop(island.plan, ForestStand.SolidTrunksForest);
     }
 }
 

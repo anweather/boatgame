@@ -98,8 +98,11 @@ public sealed class ForestStand
         return shade;
     }
 
+    public const int SolidTrunksForest = 0;
+
     public static IEnumerable<int> Trunks(Transform parent, IslandPlan plan, List<ForestTrees.Tree> trees, int each)
     {
+        SolidTrunks.Drop(plan, SolidTrunksForest);
         var root = new GameObject("Trunks") { hideFlags = HideFlags.DontSave | HideFlags.NotEditable };
         root.transform.SetParent(parent, false);
         long island = Flax.Island(plan);
@@ -126,6 +129,7 @@ public sealed class ForestStand
                 float tall = t.height * t.kind switch { ForestTrees.Kind.Resin => ForestShapes.ResinCrownFrom, ForestTrees.Kind.Pine => ForestShapes.PineCrownFrom, ForestTrees.Kind.Aspen => ForestShapes.AspenCrownFrom, ForestTrees.Kind.Spruce => 0.3f, ForestTrees.Kind.Sapling => 0.6f, _ => ForestShapes.CrownFrom };
                 c.height = tall;
                 c.center = new Vector3(0f, tall * 0.5f, 0f);
+                SolidTrunks.Add(plan, SolidTrunksForest, at, at + turn * Vector3.up * Mathf.Min(tall, SolidTrunks.High + 0.5f), radius, t.kind.ToString());
             }
             if (t.kind != ForestTrees.Kind.Resin) continue;
             var resin = go.AddComponent<ResinTree>();

@@ -104,6 +104,9 @@ stops only this clone's build, by its path, never another clone's.
   joiner's footprints each machine had, how far apart the host's were from
   the joiner's own (the same foot, within 0.5 m), and how many the sea took
   on each.
+- `trunks` (60, L15): both begin wrecked; once the islands are raised each machine finds the same two palms nearest the
+  raft's site, the joiner walks at the nearest and the host at the next from 3.5 m off, looking at its trunk, for 8 s
+  (`Net/NetTrunksTest`, which adds itself). Prints how near each machine had each player come to its palm's middle.
 - `castles` (70): both begin wrecked; the joiner holds a hand on the sand
   above the waves for 4 s, takes the wreck's mould, lets it go on the mound
   and walks into the castle (`Net/NetCastleTest`). Prints how high each

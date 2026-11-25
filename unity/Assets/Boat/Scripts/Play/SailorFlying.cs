@@ -48,7 +48,7 @@ public partial class Sailor
         float wanted = Flight.Wanted(flyHeld, Running, flyLandAhead, overSea);
         FlightSpeed = Flight.Eased(FlightSpeed, wanted, dt);
         FlightVelocity = way * FlightSpeed;
-        at += FlightVelocity * dt;
+        at = SolidTrunks.Out(at + FlightVelocity * dt, SolidTrunks.Room, -1f, 1f);
         moving = Mathf.Lerp(moving, Mathf.Clamp01(move.magnitude), 1f - Mathf.Exp(-dt / 0.25f));
         LookingAt = null;
         CouldHelp = Pulling = null;
