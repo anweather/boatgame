@@ -184,6 +184,10 @@ folder and one settings key.
   its pictures are taken (before T69 a guard's take kept it held to the end of the guards).
 - A tool started by the holder shares it (`BOAT_GRAPHICS_LOCK_TOKEN`);
   `BOAT_GRAPHICS_LOCK` names another file (the tests).
+- **Windows refuses for a moment (T70):** a lock file just freed by another process can refuse its making
+  (`EPERM`) or its delete (`EBUSY`) for a moment on Windows; a waiter asks again every 25 ms and a holder freeing it
+  asks again every 10 ms, each for up to 5 s before the error is let through (`tryCreate`, `unlinkPatiently`). Before
+  T70 the waiter threw and a refused delete left the lock behind its holder.
 - A stuck lock: read the file, and delete it only if its pid is not running.
 - Compiling, the tests and an import are not locked.
 

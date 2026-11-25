@@ -70,3 +70,19 @@ test('B38: a run whose build failed leaves no stamp, so the next run builds agai
   writeFileSync(path.join(assets, 'A.cs'), 'changed');
   assert.equal(tour.needsBuild(game, stamp, assets), true);
 });
+
+test('T70: a file changed in the same clock tick as the stamp still asks for a build', () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'built-'));
+  const game = path.join(dir, 'game'), stamp = path.join(dir, '.tour-built'), assets = path.join(dir, 'Assets');
+  mkdirSync(assets);
+  writeFileSync(game, '');
+  writeFileSync(stamp, '');
+  writeFileSync(path.join(assets, 'A.cs'), '');
+  const tick = new Date(Date.now() - 60000);
+  utimesSync(stamp, tick, tick);
+  utimesSync(path.join(assets, 'A.cs'), tick, tick);
+  assert.equal(tour.needsBuild(game, stamp, assets), true);
+  const before = new Date(tick.getTime() - 1000);
+  utimesSync(path.join(assets, 'A.cs'), before, before);
+  assert.equal(tour.needsBuild(game, stamp, assets), false);
+});
