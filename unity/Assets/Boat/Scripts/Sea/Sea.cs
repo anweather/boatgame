@@ -19,7 +19,7 @@ using UnityEngine.Rendering;
 // and everything that lays itself by that place the same frame must see it moved. The small waves
 // once read it a frame late, and the whole sea flickered for one frame at every step of the mesh.)
 [DefaultExecutionOrder(-100)]
-public class Sea : MonoBehaviour, ISeaSurface
+public class Sea : MonoBehaviour, ISeaSurface, IBreakingSea
 {
     public Material material;
     [Tooltip("The world's seed: it fixes the waves' directions and phases (D2).")]
@@ -124,6 +124,18 @@ public class Sea : MonoBehaviour, ISeaSurface
 
     /// <summary>The surface's height (world y) at a point, and the water's velocity there.</summary>
     public (float height, Vector3 velocity) Sample(Vector3 at) => SeaSampler.One(this, at);
+
+    public bool Breaks => !flat;
+    float IBreakingSea.Reach => Breakers.ReachAt(weather.windStrength);
+    float IBreakingSea.Inflow => Breakers.InflowAt(weather.windStrength);
+    public Vector3 CrestVelocity => Breakers.CrestVelocity(Waves);
+
+    public float BreakingAt(Vector3 at)
+    {
+        if (flat) return 0f;
+        var sea = Waves;
+        return Breakers.BreakingAt(sea, new Vector2((float)(at.x - originX), (float)(at.z - originZ)), weather.windStrength);
+    }
 
     // The sea under a storm (D12): the weather's storms are over places, and the sea there is rougher
     // than where the view is; out from under one, calmer. Every wave of the bank stands that many

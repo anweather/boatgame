@@ -27,6 +27,13 @@ public class SeaAnchor
         Pull = 0f;
     }
 
+    public void Show(Vector3 cone, float lineOut, bool taut)
+    {
+        Cone = cone;
+        Out = lineOut;
+        Taut = taut;
+    }
+
     public void Stow()
     {
         Out = 0f;

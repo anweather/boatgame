@@ -17,6 +17,7 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
     readonly NetworkVariable<bool> spare = new(true);
     readonly NetworkVariable<bool> pegged = new();
     readonly NetworkVariable<Vector4> anchor = new(); // the stone's place, and the line out (negative: it hangs, not on the bed)
+    readonly NetworkVariable<Vector4> cone = new();
     readonly NetworkVariable<Vector3> rig2 = new(), rig3 = new();
     readonly NetworkVariable<Vector2> moor = new(new Vector2(-1f, 0f)); // the post its painter is on (-1: none), and the line's length
 
@@ -71,6 +72,8 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
             var a = new Vector4(b.Anchor.Stone.x, b.Anchor.Stone.y, b.Anchor.Stone.z, b.Anchor.OnBed ? b.Anchor.Out : -b.Anchor.Out);
             if (b.Anchor.Out <= 0f) a = Vector4.zero;
             if ((a - anchor.Value).sqrMagnitude > 1e-4f) anchor.Value = a;
+            var c = b.ConeOnLine && b.SeaAnchor.Out > 0f ? new Vector4(b.SeaAnchor.Cone.x, b.SeaAnchor.Cone.y, b.SeaAnchor.Cone.z, b.SeaAnchor.Taut ? b.SeaAnchor.Out : -b.SeaAnchor.Out) : Vector4.zero;
+            if ((c - cone.Value).sqrMagnitude > 1e-4f) cone.Value = c;
             var m = new Vector2(b.TiedTo != null ? b.TiedTo.Index : -1, b.TieLength);
             if ((m - moor.Value).sqrMagnitude > 1e-4f) moor.Value = m;
             return;
@@ -112,6 +115,7 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
         b.ShowPeg(pegged.Value);
 
         b.Anchor.Show(anchor.Value, Mathf.Abs(anchor.Value.w), anchor.Value.w > 0f);
+        b.ShowCone(cone.Value, Mathf.Abs(cone.Value.w), cone.Value.w > 0f);
         if (mastBroken.Value != b.MastBroken) b.ShowMast(mastBroken.Value);
         if (cloth.Value != (int)b.Cloth) b.Fit((SailCloth)cloth.Value);
         b.ShowTie(Bollard.At(Mathf.RoundToInt(moor.Value.x)), moor.Value.y);

@@ -87,6 +87,14 @@ public sealed class BoatStep
         HardestSlam = Mathf.Max(HardestSlam, Slam);
     }
 
+    public bool BendsOnTheCone(BoatDesign design, Vector3 cleat) => design.seaAnchorArea > 0f && depthAt(cleat) > Anchor.line;
+
+    void BendOn(BoatDesign design, float anchoring)
+    {
+        if (anchoring <= 0.3f || Anchor.Out > 0f || SeaAnchor.Out > 0f) return;
+        ConeOnLine = BendsOnTheCone(design, body.TransformPoint(Anchor.cleat));
+    }
+
     public bool Step(BoatDesign design, float row, float throttle, float steer, int bailing, bool manned, float dt)
     {
         float tiller = 0f, lever = 0f, portHands = 0f, starboardHands = 0f;
@@ -132,6 +140,7 @@ public sealed class BoatStep
         Rudder.Apply(body, hull.WaterVelocity);
         if (design.fins != null)
             foreach (var f in design.fins) f.Apply(body, hull.WaterVelocity, seaHeightAt);
+        BendOn(design, anchoring);
         if (ConeOnLine) SeaAnchor.Step(body, Mathf.Clamp(anchoring, -1f, 1f), seaHeightAt, dt);
         else Anchor.Step(body, Mathf.Clamp(anchoring, -1f, 1f), bedAt, dt);
         Moor();

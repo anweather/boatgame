@@ -320,7 +320,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
 - **Breaking crests come aboard (B286):** `Breakers` (`Scripts/Sea/`, plain) has the number the foam is laid from
   (`SeaFoam`'s fold for the wind's strength, its table now `Breakers.BreaksUnder`): a crest breaks where the drawn
   surface's Jacobian J is under the fold, (fold - J) / fold hard. A sea that knows its crests (`IBreakingSea`: the
-  core's `OpenSea` when given the wind's `strength`; in play `Sea` is still to answer it) says it at a place and how
+  core's `OpenSea` when given the wind's `strength`; in play `Sea`, since B309, by its drawn waves at the weather's wind strength, the storm's roughness under a far storm left out) says it at a place and how
   fast its crests run. `HullWater.Surge`: the water under each station surges with the crest, 0.6 of its speed times
   the breaking at that side's gunwale, fading as exp(-depth / 0.4 m). `Bilge`: a gunwale within 0.4 m over a breaking
   crest on the side the sea comes from takes 0.3 m3/s a metre times the breaking times how square it faces the sea
@@ -332,7 +332,12 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   all. `SeaAnchor` (plain): a cone bent on the anchor's line in the stone's place (`BoatStep.ConeOnLine`), paid out and
   hauled in by the same hand (`ICrew.Anchoring`); streamed it hangs 2 m down where its line puts it and pulls the bow
   toward it, 0.5 rho 1.3 A u^2 as she drags it (`BoatDesign.seaAnchorArea`: the canoe 0.5 m2, the longship 1.5, the ship
-  7). Not yet in play: the hand that bends it on, its drawing, the line taut ahead. `sailing.mjs cone`
+  7). **In the hand (B309):** the hand on the anchor's line bends the cone on in the stone's place when it starts to pay
+  out over water deeper than the line is long (`BoatStep.BendsOnTheCone`: a boat with a sea anchor, both lines in, the
+  bed further under her bow than `Anchor.line`); over shallower water it lets the stone go as before. Drawn
+  (`Boat.ShowCone`): a cloth cone stowed by the anchor's post, and streamed at its place on its line, its mouth to the
+  boat, the line straight from the bow when taut and sagging when slack; shared with the others (`NetBoat`'s `cone`).
+  `sailing.mjs cone`
   (`QuickRun.Streams`); `SeaAnchorTests`.
 - **Which boat lives in which sea (B288):** `sailing.mjs table` (`QuickRun.InTheSea`, `Table`): every boat in every sea
   three minutes, held beam-on and head to sea (by its sea anchor where it has one); the kept table in

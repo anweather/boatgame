@@ -332,8 +332,10 @@ public class Boat : MonoBehaviour
     System.Func<Vector2, float> bedAt;
     System.Func<Vector3, Vector3> windAt;
     readonly BoatWeight weight = new();
-    Transform anchorStone;
-    Vector3 anchorRest;
+    Transform anchorStone, cone;
+    Vector3 anchorRest, coneRest;
+    public SeaAnchor SeaAnchor => Step?.SeaAnchor;
+    public bool ConeOnLine => Step != null && Step.ConeOnLine;
     Handle sheetHandle;
 
     void SeaHeights(Vector3[] at, int n, float[] into)
@@ -757,6 +759,7 @@ public class Boat : MonoBehaviour
     void ShowAnchor()
     {
         if (anchorStone == null) return;
+        if (ShowCone()) return;
         bool down = Anchor.Out > 0.01f;
         anchorLine.enabled = down;
         if (!down)
@@ -773,6 +776,78 @@ public class Boat : MonoBehaviour
             float f = i / 7f;
             anchorLine.SetPosition(i, Vector3.Lerp(from, Anchor.Stone, f) + Vector3.down * (Mathf.Sin(f * Mathf.PI) * Mathf.Min(slack * 0.45f, 6f)));
         }
+    }
+
+    bool ShowCone()
+    {
+        if (cone == null) return false;
+        bool streamed = ConeOnLine && SeaAnchor.Out > 0.01f;
+        if (!streamed)
+        {
+            cone.localPosition = coneRest;
+            cone.localRotation = Quaternion.identity;
+            cone.localScale = Vector3.one * ConeStowed;
+            return false;
+        }
+        anchorStone.localPosition = anchorRest;
+        anchorLine.enabled = true;
+        var from = transform.TransformPoint(Anchor.cleat);
+        var to = SeaAnchor.Cone - from;
+        float far = to.magnitude;
+        cone.position = SeaAnchor.Cone;
+        cone.rotation = Quaternion.LookRotation(far > 1e-3f ? to / far : transform.forward, Vector3.up);
+        float mouth = Mathf.Sqrt(Mathf.Max(design.seaAnchorArea, 0.01f) / Mathf.PI);
+        cone.localScale = new Vector3(mouth, mouth, mouth * ConeLong) / Mathf.Max(transform.lossyScale.x, 1e-3f);
+        float slack = SeaAnchor.Taut ? 0f : Mathf.Max(0f, SeaAnchor.Out - far);
+        for (int i = 0; i < 8; i++)
+        {
+            float f = i / 7f;
+            anchorLine.SetPosition(i, Vector3.Lerp(from, SeaAnchor.Cone, f) + Vector3.down * (Mathf.Sin(f * Mathf.PI) * Mathf.Min(slack * 0.45f, 6f)));
+        }
+        return true;
+    }
+
+    const float ConeLong = 1.6f, ConeStowed = 0.22f;
+
+    static Mesh coneMesh;
+
+    static Mesh ConeMesh()
+    {
+        if (coneMesh != null) return coneMesh;
+        const int Sides = 16;
+        var v = new Vector3[Sides * 2 * 2];
+        var t = new int[Sides * 6];
+        for (int i = 0; i < Sides; i++)
+        {
+            float a = i * Mathf.PI * 2f / Sides, b = (i + 1) * Mathf.PI * 2f / Sides;
+            var ra = new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0f);
+            var rb = new Vector3(Mathf.Cos(b), Mathf.Sin(b), 0f);
+            var tip = new Vector3(0f, 0f, 1f);
+            int k = i * 4;
+            v[k] = ra; v[k + 1] = rb; v[k + 2] = tip; v[k + 3] = tip;
+            t[i * 6] = k; t[i * 6 + 1] = k + 2; t[i * 6 + 2] = k + 1;
+            t[i * 6 + 3] = k; t[i * 6 + 4] = k + 1; t[i * 6 + 5] = k + 3;
+        }
+        coneMesh = new Mesh { name = "Sea anchor cone", vertices = v, triangles = t };
+        coneMesh.RecalculateNormals();
+        coneMesh.RecalculateBounds();
+        return coneMesh;
+    }
+
+    void BuildCone(Transform look)
+    {
+        if (design.seaAnchorArea <= 0f) return;
+        SeaAnchor.cleat = Anchor.cleat;
+        var go = new GameObject("Sea anchor");
+        go.transform.SetParent(look, false);
+        go.AddComponent<MeshFilter>().sharedMesh = ConeMesh();
+        var r = go.AddComponent<MeshRenderer>();
+        r.sharedMaterial = BuildingKit.Of(KitLook.Cloth) is { } cloth ? cloth : trimMaterial;
+        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.TwoSided;
+        coneRest = Anchor.cleat + new Vector3(0f, -0.2f, -0.45f);
+        cone = go.transform;
+        cone.localPosition = coneRest;
+        cone.localScale = Vector3.one * ConeStowed;
     }
 
     void Tell(string news)
@@ -939,6 +1014,11 @@ public class Boat : MonoBehaviour
             }
             case Grip.Anchor:
             {
+                if (ConeOnLine && SeaAnchor.Out > 0f)
+                {
+                    var toCone = SeaAnchor.Cone - at;
+                    return (at, at + (toCone.sqrMagnitude > 1e-4f ? toCone.normalized : transform.forward) * 0.9f, SeaAnchor.Out - outBehind);
+                }
                 var anchor = Anchor;
                 if (anchor == null || anchor.Out <= 0f) return (at, at, 0f);
                 var toStone = anchor.Stone - at;
@@ -980,7 +1060,7 @@ public class Boat : MonoBehaviour
 
     void KeepPace()
     {
-        float stroke = Oars != null ? Oars.Strokes : 0f, sheet = Sail != null ? Sail.sheet * 0.02f : 0f, set = Sail != null ? Sail.set * SailHeight : 0f, line = Anchor != null ? Anchor.Out : 0f;
+        float stroke = Oars != null ? Oars.Strokes : 0f, sheet = Sail != null ? Sail.sheet * 0.02f : 0f, set = Sail != null ? Sail.set * SailHeight : 0f, line = Anchor != null ? (ConeOnLine ? SeaAnchor.Out : Anchor.Out) : 0f;
         if (paced)
         {
             float times = GameClock.Multiplier > 1f && CrewSeated ? GameClock.Multiplier : 1f, real = GameClock.FrameTookSeconds;
@@ -1473,6 +1553,7 @@ public class Boat : MonoBehaviour
         anchorLine.useWorldSpace = true;
         anchorLine.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         anchorLine.enabled = false;
+        BuildCone(look);
 
         if (design.sailArea > 0f)
         {
@@ -1538,6 +1619,13 @@ public class Boat : MonoBehaviour
         if (on) Tell("The tiller lashed: the boat holds this heading.");
         else if (why == PegPlan.Land) Tell("The peg let go: land near.");
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, on ? "PEG {0} lashed at {1:0} deg" : "PEG {0} let go at {1:0} deg: {2}", name, PegPlan.Heading(transform.forward), why));
+    }
+
+    public void ShowCone(Vector3 at, float lineOut, bool taut)
+    {
+        if (Step == null) return;
+        Step.ConeOnLine = lineOut > 0f;
+        Step.SeaAnchor.Show(at, lineOut, taut);
     }
 
     public void ShowPeg(bool on)
