@@ -363,7 +363,13 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   boat, the line drawn from the post down to her stem (`SeaAnchor.stem`, where it pulls, B314) and out from there to
   the cone, straight when taut (stretched) and sagging when slack; shared with the others (`NetBoat`'s `cone`).
   `sailing.mjs cone`
-  (`QuickRun.Streams`); `SeaAnchorTests`.
+  (`QuickRun.Streams`); `SeaAnchorTests`. **Moved, both lines come in first (B328):** `Boat.TakeInAnchors`
+  (`BoatStep.TakeInAnchors`: the stone and the cone stowed, the cone off the line) is called wherever a boat is put
+  somewhere at once: `OwnRafts.Lay` (laid, "A ship by the dock", a load), `Castaway.Put` (the Debug page's places),
+  `Castaway.Unbuild` and the raft's load in `PauseMenu`; before it the cone stayed where it was and the line yanked
+  her the whole move (1,666 kN on the ship cast off after "A ship by the dock" from 200 m off). The `anchor` guard
+  (`measure/boats/anchor-moved.mjs`) streams every boat's cone, then each such move, and fails on any pull on a moved
+  boat's line in the 10 s after.
 - **Which boat lives in which sea (B288):** `sailing.mjs table` (`QuickRun.InTheSea`, `Table`): every boat in every sea
   three minutes, held beam-on and head to sea (by its sea anchor where it has one); the kept table in
   https://github.com/anweather/boatgame/tree/549c35ee/docs/backlog/pictures/B288/table.md, held cell by cell by `WhichSeaTests` (long).

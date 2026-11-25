@@ -724,6 +724,7 @@ public class PauseMenu : MonoBehaviour
                 if (raft.TryGetComponent(out NetBoat shared)) shared.Jump(raftAt, raftTurn);
                 raft.Body.linearVelocity = Vector3.zero;
                 raft.Body.angularVelocity = Vector3.zero;
+                raft.TakeInAnchors();
                 raft.Jumped();
             }
             raft.ShowMast(save.mastBroken);

@@ -298,7 +298,7 @@ public class OwnRafts : MonoBehaviour
         if (!raft.gameObject.activeSelf) raft.gameObject.SetActive(true);
         raft.Stow(false);
         raft.Stir();
-        if (raft.Anchor != null) raft.Anchor.Stow();
+        raft.TakeInAnchors();
         raft.ShowTie(null, 0f);
         var sea = Sea.Instance;
         if (sea != null)

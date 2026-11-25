@@ -343,6 +343,11 @@ public class Boat : MonoBehaviour
     Vector3 anchorRest, coneRest;
     public SeaAnchor SeaAnchor => Step?.SeaAnchor;
     public bool ConeOnLine => Step != null && Step.ConeOnLine;
+
+    public void TakeInAnchors()
+    {
+        if (Step != null) Step.TakeInAnchors();
+    }
     Handle sheetHandle;
 
     void SeaHeights(Vector3[] at, int n, float[] into)

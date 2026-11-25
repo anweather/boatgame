@@ -5,6 +5,7 @@ import { flickered } from '../check/guards/dock.mjs';
 import { exceptions } from '../check/guards/errors.mjs';
 import { worstGap } from '../check/guards/hands.mjs';
 import { tiedAfter } from '../check/guards/tied.mjs';
+import { movedPull } from '../check/guards/anchor.mjs';
 import { arrivals, stalls } from '../check/guards/arrive.mjs';
 
 test('a guard passes within its limit and fails past it, or when it could not measure', () => {
@@ -61,6 +62,12 @@ test("the wrapped tools' numbers read from their lines", () => {
   assert.equal(tiedAfter(swung.replace('at most 3.10', 'at most 3.40')).pass, false);
   assert.equal(tiedAfter(swung.replace('in 121 of', 'in 40 of')).pass, false);
   assert.equal(tiedAfter('a minute later: Own raft at (1, 2) untied').pass, false);
+  const before = '"A ship by the dock": moved Ship; the largest pull on a moved boat\'s line 1665.8 kN; a cone past its line by 153.51 m FAIL\nthe largest pull on a moved boat\'s line in 10 s: 1665.8 kN; a cone past its line by at most 153.51 m; FAIL';
+  assert.equal(movedPull(before).value, 1665.8);
+  assert.equal(movedPull(before).pass, false);
+  assert.equal(movedPull(before).lines.length, 2);
+  assert.equal(movedPull('the largest pull on a moved boat\'s line in 10 s: 0.0 kN; a cone past its line by at most 0.13 m; PASS').pass, true);
+  assert.equal(movedPull('nothing').pass, false);
   const csv = '# card\nview,fps,frame_ms,main_ms,render_ms,gpu_ms,p99_ms,worst_ms,frames,hitches (when:ms over 25)\narrive-home,200,5,1,1,1,9,31.5,900,3.2:31.5\narrive-forest,180,5,1,1,1,9,22,900,';
   assert.deepEqual(arrivals(csv).map((r) => r.worst), [31.5, 22]);
   const now = '# card\nview,fps,frame_ms,main_ms,render_ms,gpu_ms,p99_ms,worst_ms,frames,over_16.6_pct,hitches (when:ms over 16.6)\narrive-home,200,5,1,1,1,9,17.5,900,0.11, 3.2:17.5gcw[Islands.Update:9.1]';

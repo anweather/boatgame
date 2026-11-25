@@ -73,6 +73,13 @@ public sealed class BoatStep
 
     public static float MastOffset(BoatDesign d, int m) => m == 0 ? 0f : (m % 2 == 1 ? 1f : -1f) * ((m + 1) / 2) * d.mastSpread;
 
+    public void TakeInAnchors()
+    {
+        Anchor.Stow();
+        SeaAnchor.Stow();
+        ConeOnLine = false;
+    }
+
     public void SetAll(float set)
     {
         foreach (var s in Sails) s.set = set;
