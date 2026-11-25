@@ -1,11 +1,12 @@
 using UnityEngine;
 
-// What the sea sounds like where the view is: the wind in your ears (by how fast the air passes you: the wind's speed and your own together), the sea's wash (by how high it runs and how much of it is breaking), water along the hull you are on (by its speed), rain, the thump and hiss of a hull landing off a crest, a motor's drone and a strained mast's creak (the wind and the rain dulled inside a hut as under water, Muffle, B234); each a loop of noise made from numbers (Sound/Noise), turned up and down and pitched each frame. It puts the dulling under water (UnderEar) and, after it, the ears' meter (SoundMeter) on the listener.
+// What the sea sounds like where the view is: the wind in your ears (by how fast the air passes you: the wind's speed and your own together; flying, B317, only a soft wind rising with the flight's speed, where the eye's own speed at 60 m/s had it at its top, its pitch doubled), the sea's wash (by how high it runs and how much of it is breaking), water along the hull you are on (by its speed), rain, the thump and hiss of a hull landing off a crest, a motor's drone and a strained mast's creak (the wind and the rain dulled inside a hut as under water, Muffle, B234); each a loop of noise made from numbers (Sound/Noise), turned up and down and pitched each frame. It puts the dulling under water (UnderEar) and, after it, the ears' meter (SoundMeter) on the listener.
 public class SeaSound : MonoBehaviour
 {
     [Range(0f, 1f)] public float volume = 0.7f;
 
     public const float WindFloor = 0.2f, WindTop = 0.95f, WashFloor = 0.4f, AshoreShare = 0.25f;
+    public const float FlyingFloor = 0.06f, FlyingTop = 0.3f;
 
     Voice wind, wash, hull, rain, motor, creak;
     AudioClip landing;
@@ -134,7 +135,13 @@ public class SeaSound : MonoBehaviour
         float shelter = Muffle.Gain(Sheltered);
         Dull(ref windDulled, wind);
         Dull(ref rainDulled, rain);
-        Set(wind, (WindFloor + Mathf.Pow(Mathf.Clamp01(air / 30f), 1.4f) * WindTop) * shelter, 0.6f + air / 28f, dt);
+        var me = Sailor.Mine;
+        if (me != null && me.Flying)
+        {
+            float rush = Flight.Wind(me.FlightSpeed);
+            Set(wind, (FlyingFloor + rush * FlyingTop) * shelter, 0.55f + 0.5f * rush, dt);
+        }
+        else Set(wind, (WindFloor + Mathf.Pow(Mathf.Clamp01(air / 30f), 1.4f) * WindTop) * shelter, 0.6f + air / 28f, dt);
         float hs = sea.Waves.SignificantHeight, breaking = Mathf.Clamp01((sea.weather.windStrength - 1.5f) / 3.5f);
         var isles = Islands.Instance;
         float deep = isles != null ? sea.level - isles.HeightAt(new Vector2(eye.x, eye.z)) : 100f;

@@ -1,14 +1,22 @@
+using System.Collections.Generic;
 using UnityEngine;
 
+// Flying, a debug way of getting about (B243, B317): turned on and off by the Debug page's row or both sticks clicked together, left where you are; over open sea the pace builds the longer the move is held (Flight), and the body is laid out in the air (RobotBody's flying pose).
 public partial class Sailor
 {
     public bool Flying { get; private set; }
+    public Vector3 FlightVelocity { get; private set; }
+    public float FlightSpeed { get; private set; }
+
+    float flyHeld, flyLandAhead = float.MaxValue, flyLookedAt = -1f;
+    static readonly List<IslandPlan> flyNear = new();
 
     public void Fly(bool on)
     {
         if (on == Flying) return;
-        Flying = on;
         if (on && boat != null) Leave(Vector3.up, 0.3f);
+        else if (on) at = transform.position;
+        Flying = on;
         HangingOn = null;
         Diving = false;
         Climb = 0f;
@@ -18,6 +26,10 @@ public partial class Sailor
         InAir = true;
         rise = 0f;
         fly = Vector3.zero;
+        flyHeld = 0f;
+        flyLookedAt = -1f;
+        FlightVelocity = Vector3.zero;
+        FlightSpeed = 0f;
         Debug.Log(on ? "FLY on, from " + at.ToString("F1") : "FLY off, dropping from " + at.ToString("F1"));
     }
 
@@ -25,7 +37,18 @@ public partial class Sailor
     {
         float dt = GameClock.StepAtMost(0.05f);
         if (boat != null) Leave(Vector3.up, 0.3f);
-        at = Flight.Step(at, yaw, pitch, move, up, down, Running, dt);
+        var way = Flight.Way(yaw, pitch, move, up, down);
+        flyHeld = move.magnitude > 0.2f ? flyHeld + dt : 0f;
+        float overSea = at.y - (Sea.Instance != null ? Sea.Instance.HeightAt(at) : 0f);
+        if (GameClock.Time - flyLookedAt > 0.25f || flyLookedAt < 0f)
+        {
+            flyLookedAt = GameClock.Time;
+            flyLandAhead = LandAhead(new Vector2(way.x, way.z));
+        }
+        float wanted = Flight.Wanted(flyHeld, Running, flyLandAhead, overSea);
+        FlightSpeed = Flight.Eased(FlightSpeed, wanted, dt);
+        FlightVelocity = way * FlightSpeed;
+        at += FlightVelocity * dt;
         moving = Mathf.Lerp(moving, Mathf.Clamp01(move.magnitude), 1f - Mathf.Exp(-dt / 0.25f));
         LookingAt = null;
         CouldHelp = Pulling = null;
@@ -34,6 +57,26 @@ public partial class Sailor
         InAir = true;
         transform.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f));
     }
+
+    float LandAhead(Vector2 heading)
+    {
+        var islands = Islands.Instance;
+        int seed = islands != null ? islands.seed : 1;
+        var here = new Vector2(at.x, at.z);
+        float far = Flight.Top * Flight.ClearAhead;
+        IslandPlan.Near(seed, here, far, flyNear);
+        if (flyNear.Count == 0) return far;
+        return Flight.LandAhead(Highest, here, heading, far);
+    }
+
+    static float Highest(Vector2 p)
+    {
+        float most = -1000f;
+        foreach (var plan in flyNear) most = Mathf.Max(most, plan.Height(p));
+        return most;
+    }
+
+    public Vector3 FlightLaid => FlightVelocity.sqrMagnitude > 1f ? FlightVelocity : Quaternion.Euler(0f, yaw, 0f) * new Vector3(0f, -0.15f, 1f);
 
     sealed class FlyingNow : WayOfBeing
     {

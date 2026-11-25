@@ -264,7 +264,7 @@ public class NetSailor : NetworkBehaviour, IShared, ICrewMember
         if (!on.Equals(aboard.Value)) aboard.Value = on;
         var at = boat != null ? s.Feet : s.HangingOn != null ? s.HangAt : s.transform.position;
         if ((at - place.Value).sqrMagnitude > 1e-6f) place.Value = at;
-        var l = new Vector4(s.Yaw, s.Pitch, s.Under, s.Diving ? 3f : s.HangingOn != null ? 2f : s.Swimming ? 1f : 0f);
+        var l = new Vector4(s.Yaw, s.Pitch, s.Under, s.Flying ? 4f : s.Diving ? 3f : s.HangingOn != null ? 2f : s.Swimming ? 1f : 0f);
         if ((l - look.Value).sqrMagnitude > 1e-4f) look.Value = l;
         var w = new Vector4(s.Steer, s.Throttle, s.OarPort, s.OarStarboard);
         if ((w - work.Value).sqrMagnitude > 1e-6f) work.Value = w;
@@ -343,7 +343,8 @@ public class NetSailor : NetworkBehaviour, IShared, ICrewMember
 
         int state = Mathf.RoundToInt(look.Value.w);
         bool hangs = state == 2 && on != null;
-        bool swims = state >= 1 && (on == null || hangs);
+        bool flies = state == 4 && on == null;
+        bool swims = state >= 1 && state <= 3 && (on == null || hangs);
         float under = look.Value.z, pitch = look.Value.y;
         Vector3 feet = on != null ? on.transform.TransformPoint(shown) : shown;
         Seen = feet;
@@ -430,6 +431,7 @@ public class NetSailor : NetworkBehaviour, IShared, ICrewMember
             robot.Deck = hangs ? null : on;
             if (on != null) robot.DeckFloor = ShipWalk.Walks(on.design) ? float.NegativeInfinity : Sailor.Floor(on.design);
             if (hangs) robot.Pose(eyes, yaw, 0f, 0f, true, pitch, grip + turned * new Vector3(-0.2f, 0.03f, 0f), grip + turned * new Vector3(0.2f, 0.03f, 0f));
+            else if (flies) robot.Pose(eyes, yaw, 0f, 0f, true, pitch, null, null, going > 1f ? (shown - before) / Mathf.Max(dt, 1e-4f) : turned * new Vector3(0f, -0.15f, 1f), Rest.Pose.Up, false, true);
             else if (state == 3 && going > 0.5f) robot.Pose(eyes, yaw, going, 0f, true, pitch, null, null, (shown - before) / Mathf.Max(dt, 1e-4f));
             else robot.Pose(eyes, bodyYaw, going, (on != null ? RobotBody.EyeHeight - 1f : 0f) + shownLow, swims, pitch, Held(0), Held(1), null, pose, edge);
             return;

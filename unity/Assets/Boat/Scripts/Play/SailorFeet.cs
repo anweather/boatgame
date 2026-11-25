@@ -266,7 +266,8 @@ public partial class Sailor
                 : Swimming ? null : HeldOn(i, head, turned) ?? FreeHand(i, head, Quaternion.Euler(0f, Body, 0f));
             var from = HangingOn != null ? head - turned * new Vector3(0f, 0.22f, 0.45f) : Swimming && !Diving ? head - turned * new Vector3(0f, 0.3f, 0.5f) : head;
             robot.Deck = null;
-            robot.Pose(from, Body, moving * (Swimming ? swimSpeed : landSpeed * RunsBy * Rest.Pace(Pose)), lowered, Swimming, HangingOn != null ? 0f : pitch, Grip(0), Grip(1), Diving ? DiveWay : (Vector3?)null, Pose, OnEdge);
+            if (Flying) robot.Pose(head, Body, 0f, 0f, true, pitch, null, null, FlightLaid, Rest.Pose.Up, false, true);
+            else robot.Pose(from, Body, moving * (Swimming ? swimSpeed : landSpeed * RunsBy * Rest.Pace(Pose)), lowered, Swimming, HangingOn != null ? 0f : pitch, Grip(0), Grip(1), Diving ? DiveWay : (Vector3?)null, Pose, OnEdge);
         }
     }
 

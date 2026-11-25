@@ -4,7 +4,7 @@ using UnityEngine;
 public struct SailorIntent
 {
     public Vector2 move, look;
-    public bool left, right, upLeft, upRight, jump, rest, runHeld, runToggled, jumpHeld, restHeld;
+    public bool left, right, upLeft, upRight, jump, rest, runHeld, runToggled, jumpHeld, restHeld, flyToggled;
     public Grip? take;
     public bool lookAtSet;
     public Vector3 lookAt;
@@ -23,7 +23,7 @@ public static class MenuGate
     {
         if (!open) return i;
         i.move = i.look = Vector2.zero;
-        i.left = i.right = i.upLeft = i.upRight = i.jump = i.rest = i.jumpHeld = i.restHeld = false;
+        i.left = i.right = i.upLeft = i.upRight = i.jump = i.rest = i.jumpHeld = i.restHeld = i.flyToggled = false;
         return i;
     }
 }

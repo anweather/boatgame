@@ -2,7 +2,7 @@ using System.Globalization;
 using Unity.Netcode;
 using UnityEngine;
 
-// A test of flying with two players (B243; tools/make/net.mjs <folder> 50 local fly), on both copies (-net-test-fly; NetSession adds it). Both begin aboard the raft. The joiner takes to the air, hangs 25 m over the sea beside the raft, flies on along the raft, then stops flying and drops into the sea; the host watches it and saves a picture of it in the air. Twice a second of the shared clock each copy logs a NET FLY line: where the joiner's feet are as it has them, whether it flies and whether it is in the water.
+// A test of flying with two players (B243; tools/make/net.mjs <folder> 50 local fly), on both copies (-net-test-fly; NetSession adds it). Both begin aboard the raft. The joiner takes to the air, hangs 25 m over the sea beside the raft, flies on along the raft, then stops flying and drops into the sea; the host watches it and saves a picture of it in the air. Twice a second of the shared clock each copy logs a NET FLY line: where the joiner's feet are as it has them, whether it flies and whether it is in the water, and how far its body is laid over from upright (B317: 90 degrees laid flat in its flying pose).
 public class NetFlyTest : MonoBehaviour
 {
     int step;
@@ -88,11 +88,13 @@ public class NetFlyTest : MonoBehaviour
         {
             var o = Other();
             if (o == null) return;
-            line = Where(o.Feet, false, o.InWater);
+            line = Where(o.Feet, false, o.InWater) + Laid(o.Robot);
         }
-        else line = Where(s.transform.position, s.Flying, s.Swimming);
+        else line = Where(s.transform.position, s.Flying, s.Swimming) + Laid(s.Robot);
         Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET FLY clock={0:0.0} {1} has the joiner {2}", System.Math.Round(GameClock.Now * 2.0) / 2.0, host ? "host" : "joiner", line));
     }
+
+    static string Laid(RobotBody body) => body != null ? string.Format(CultureInfo.InvariantCulture, " laid {0:0}", Vector3.Angle(body.transform.up, Vector3.up)) : "";
 
     static string Where(Vector3 feet, bool flying, bool wet) =>
         string.Format(CultureInfo.InvariantCulture, "at ({0:0.00},{1:0.00},{2:0.00}){3}{4}", feet.x, feet.y, feet.z, flying ? " flying" : "", wet ? " in the water" : "");

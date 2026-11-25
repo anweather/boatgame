@@ -250,10 +250,20 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   shuts the menu first. F2 still opens the panel. A raft of one's own is the dock's bell now (B255). New debug jobs
   (flying, the view) are rows in `DebugMenu.Rows`. `node tools/measure/play/debug-menu.mjs [--film <folder>]` works it with a
   gamepad made by the Input System (`InputSystem.AddDevice<Gamepad>`, no real pad needed) and checks each press.
-- **Flying** (B243, the Debug page's "Fly", then "Stop flying"; `Sailor.Fly`, `Flight`): off the boat, the move goes
-  where you look (pitch too), jump held rises, rest held sinks (`SailorIntent.jumpHeld`, `restHeld`), the run (Shift,
-  or the stick pressed) goes `Flight.Fast` (60 m/s) instead of `Flight.Speed` (12); nothing is in the way, not the sea
-  nor the land. Stopping drops you where you are: onto the land on your feet, into the sea to swim. Boarding a boat
+- **Flying** (B243, B317; the Debug page's "Fly", then "Stop flying", or both sticks clicked together, `SailorIntent.flyToggled`,
+  which never also toggles the run; `Sailor.Fly`, `Flight`): a debug way of getting about, never in the game proper. It starts
+  where you stand (`at` taken from the body when not aboard; B317 measured 0 m moved on the dock, the wrecked island, the
+  forest island's beach, aboard the canoe and aboard the ship, and found no way it put you at the village: the user's case
+  is not reproduced). Off the boat, the move goes where you look (pitch too), jump held rises, rest held sinks
+  (`SailorIntent.jumpHeld`, `restHeld`), the run (Shift, or the stick pressed) goes `Flight.Fast` (60 m/s) instead of
+  `Flight.Speed` (12). Over open sea the longer the move is held the faster (`Flight.Wanted`: up to `Flight.Top`, 360 m/s,
+  over `Builds`, 6 s), never so fast that land ahead (`Flight.LandAhead` along the way, from `IslandPlan.Near`, looked at
+  every 0.25 s) is nearer than `ClearAhead` (2.5 s), and only the plain pace within `LowOver` (3 m) of the sea, rising to
+  the top by `HighOver` (25 m); slowing eases over `Eases` (0.5 s). Flying is quiet but for a soft wind rising with the
+  speed (`SeaSound`, `FlyingFloor`, `FlyingTop`: before, the wind in the ears took the eye's own speed, 60 m/s, at its
+  top and pitch, the likeliest cause of the loud wind the user heard; not heard by the builder). The body lies out in the air, arms swept back
+  (`RobotBody.Pose`'s `flying`, along `Sailor.FlightLaid`), and the others see it so (`NetSailor`'s state 4).
+  Nothing is in the way, not the sea nor the land. Stopping drops you where you are: onto the land on your feet, into the sea to swim. Boarding a boat
   (a skip point) stops it. The others see you where you are (`NetSailor`'s place). `node tools/measure/play/fly.mjs [--film
   <folder>]` flies the village to the forest island with a gamepad and back with a keyboard, both made by the Input
   System; `make/net.mjs <folder> 50 local fly` has the joiner fly, seen by the host, and drop into the sea.

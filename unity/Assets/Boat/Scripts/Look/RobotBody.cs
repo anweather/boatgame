@@ -267,7 +267,7 @@ public class RobotBody : MonoBehaviour
     /// it crouches (m, aboard); swimming (lying along the way it looks, by so many degrees of pitch); and
     /// where each hand is, if it holds something.</summary>
     /// <summary>... and, in the air on a dive, the way it is going: it flies head first along that, arms ahead.</summary>
-    public void Pose(Vector3 eyes, float yaw, float speed, float crouch, bool swimming, float pitch, Vector3? left, Vector3? right, Vector3? headFirst = null, Rest.Pose rest = Rest.Pose.Up, bool edge = false)
+    public void Pose(Vector3 eyes, float yaw, float speed, float crouch, bool swimming, float pitch, Vector3? left, Vector3? right, Vector3? headFirst = null, Rest.Pose rest = Rest.Pose.Up, bool edge = false, bool flying = false)
     {
         resting = swimming || headFirst.HasValue ? Rest.Pose.Up : rest;
         onEdge = edge;
@@ -298,8 +298,8 @@ public class RobotBody : MonoBehaviour
             var laidOut = Quaternion.LookRotation(chestTo.normalized, along);
             transform.SetPositionAndRotation(eyes - laidOut * new Vector3(0f, EyeHeight, 0f), laidOut);
             var across = Vector3.Cross(along, chestTo.normalized);
-            left = eyes + along * 0.72f - across * 0.07f;
-            right = eyes + along * 0.72f + across * 0.07f;
+            left = flying ? eyes - along * 0.7f - across * 0.5f - chestTo * 0.06f : eyes + along * 0.72f - across * 0.07f;
+            right = flying ? eyes - along * 0.7f + across * 0.5f - chestTo * 0.06f : eyes + along * 0.72f + across * 0.07f;
         }
         moving = Mathf.MoveTowards(moving, swims ? Mathf.Clamp01(pace / 1.2f) : 0f, dt * 2f);
         // (Under the water, looking down, it leans further: head first into a dive.)
