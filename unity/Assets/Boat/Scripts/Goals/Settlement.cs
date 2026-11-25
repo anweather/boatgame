@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-// A settlement in the closed economy (K22): how many people live there by its kind and the seed, the job each share of them does, what its island gives (its fish, its crops, its other goods), and its chest, which holds both its coins and its stock of goods: at the start two of each of its own goods a person, or a week's need if more, and a week's need of what it uses but can't make. Every number is an integer (D9); the economy's day moves it.
+// A settlement in the closed economy (K22): how many people live there by its kind and the seed, the job each share of them does, what its island gives (its fish, its crops, its other goods), and its chest, which holds both its coins and its stock of goods: at the start two of each of its own goods a person, or a week's need if more, and a week's need of what it uses but can't make. Every number is an integer (D9); the economy's day moves it. A village may have works (K27), and its longhouse grows its people.
 public enum SettlementKind
 {
     Hermit,
@@ -31,11 +31,13 @@ public sealed class Settlement
 
     static readonly int[][] Sizes = { new[] { 1, 1 }, new[] { 4, 8 }, new[] { 14, 24 }, new[] { 36, 48 }, new[] { 150, 400 }, new[] { 600, 1500 } };
 
-    public readonly int place, people;
+    public readonly int place;
     public readonly SettlementKind kind;
-    public readonly int[] jobs;
+    public int people { get; private set; }
+    public int[] jobs { get; private set; }
     public readonly string[] fish, crops, wares;
     public readonly Hoard chest = new(HoardKind.Chest);
+    public VillageWorks works;
     public int hungryDays, lastHungryDay = -1;
 
     public Settlement(int place, SettlementKind kind, int people, IEnumerable<string> goods, IEnumerable<string> fish)
@@ -94,6 +96,15 @@ public sealed class Settlement
                 if (!string.IsNullOrEmpty(g) && !seen.Contains(g) && keep(g)) seen.Add(g);
         return seen.ToArray();
     }
+
+    public void Grow(int more)
+    {
+        if (more <= 0) return;
+        people += more;
+        jobs = JobsOf(people);
+    }
+
+    public bool Has(VillageWork work) => works != null && works.Built(work);
 
     public int Of(Job job) => jobs[(int)job];
 

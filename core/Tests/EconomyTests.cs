@@ -1,4 +1,4 @@
-// The closed economy (K22): every coin is counted at every step of a computer crew's 40 hours; the same seed plays the same; buying a village out costs more for the last than the first; a broke village pays what it can; selling back loses; trade ships spend their profit in port; a hundred days of five settlements, and one cut off.
+// The closed economy (K22): every coin is counted at every step of a computer crew's 40 hours; the same seed plays the same; buying a village out costs more for the last than the first; a broke village pays what it can; selling back loses; trade ships spend their profit in port; a hundred days of five settlements, and one cut off; and (K27) a crew that spends on provisions, repairs, wages, the village's works and a second ship, each paid into a settlement's chest, with the hundred days before and after.
 using System.Collections.Generic;
 using System.Text;
 using NUnit.Framework;
@@ -6,6 +6,7 @@ using NUnit.Framework;
 public class EconomyTests
 {
     const int Seed = 1, Home = 0, Rik = 1, Downs = 2, Cove = 3, Harbour = 4, MinutesADay = 20, HoldMost = 20, CanoeCoins = 30, ShipCoins = 500;
+    const int Yard = Downs, Players = 2, CanoeHands = 1, ShipHands = 4, StoresDays = 4, FloatCoins = 60, FloatAHand = 20, KitDearest = 4, CatchADay = 2, LineEvery = 4, HoleEvery = 9, SailEvery = 15, MastEvery = 30;
 
     static readonly (int place, SettlementKind kind, string[] goods, string[] fish, float x, float z)[] Places =
     {
@@ -47,6 +48,8 @@ public class EconomyTests
     {
         var e = new Economy(seed);
         foreach (var p in Places) e.Add(Settlement.Make(seed, p.place, p.kind, p.goods, p.fish));
+        e.At(Home).works = new VillageWorks(Home, Downs);
+        if (k22Rules) e.weaversLeaveDays = 0;
         e.Lane(Rik, Downs);
         e.Lane(Rik, Harbour);
         e.Lane(Downs, Harbour);
@@ -55,16 +58,41 @@ public class EconomyTests
 
     sealed class Crew
     {
-        public readonly Hoard purse = new(HoardKind.Purse), strongbox = new(HoardKind.Strongbox);
+        public readonly Hoard purse = new(HoardKind.Purse), strongbox = new(HoardKind.Strongbox), kit = new(HoardKind.Strongbox), spares = new(HoardKind.Strongbox);
         public readonly Journal journal = new();
         public readonly Crewing hands = new();
-        public int at = Home, stop, canoeDay = -1, shipDay = -1, earnedAsks, earnedTrade, shortPaid;
+        public readonly Provisions provisions = new();
+        public readonly List<Harm> harm = new();
+        public readonly SortedDictionary<string, int> spent = new(System.StringComparer.Ordinal);
+        public readonly List<string> bought = new();
+        public readonly bool spends;
+        public int at = Home, stop, canoeDay = -1, shipDay = -1, secondDay = -1, canoeAffordDay = -1, shipAffordDay = -1, earnedAsks, earnedTrade, shortPaid, hired, walkedOff, slot;
         readonly Sea sea = new();
 
-        public Hoard[] Hoards => new[] { purse, strongbox };
+        public Crew(bool spends = false) => this.spends = spends;
+
+        public Hoard[] Hoards => new[] { purse, strongbox, kit, spares, provisions.stores };
+
+        public int Mouths => Players + hands.hands.Count;
+
+        public int Size => shipDay >= 0 ? Shipyard.ShipSize : canoeDay >= 0 ? Shipyard.CanoeSize : Shipyard.RaftSize;
+
+        public int Float => FloatCoins + FloatAHand * hands.hands.Count;
+
+        int HandsWanted => secondDay >= 0 ? ShipHands * 2 : shipDay >= 0 ? ShipHands : canoeDay >= 0 ? CanoeHands : 0;
+
+        void Spent(string kind, int coins)
+        {
+            if (coins > 0) spent[kind] = (spent.TryGetValue(kind, out var n) ? n : 0) + coins;
+        }
 
         public void Visit(Economy e, System.Action check)
         {
+            if (spends)
+            {
+                Spending(e, check);
+                return;
+            }
             double now = e.day * (double)Stall.Day;
             foreach (var ask in journal.asks)
             {
@@ -97,6 +125,140 @@ public class EconomyTests
                 stop = (stop + 1) % Route.Length;
                 at = Route[stop];
             } while (e.IsCutOff(at));
+        }
+
+        void Spending(Economy e, System.Action check)
+        {
+            double now = e.day * (double)Stall.Day;
+            foreach (var ask in journal.asks)
+            {
+                if (ask.giver != at || ask.state != AskState.Taken) continue;
+                foreach (var s in ask.steps) journal.Record(new Deed(s.kind, s.what == AskStep.AnyThing ? "x" : s.what, s.where, s.need, ask.offered + 1));
+                if (ask.state != AskState.Done) continue;
+                int paid = e.Claim(journal, ask, at, strongbox);
+                earnedAsks += paid;
+                shortPaid += ask.reward.coins - paid;
+                check();
+            }
+            Spent("wages", e.PayWages(hands, strongbox, at, now).paid);
+            walkedOff += provisions.LeaveIfHungry(hands).Count;
+            check();
+            foreach (var g in new List<string>(strongbox.goods.Keys)) earnedTrade += e.Sell(strongbox, at, g, strongbox.Has(g));
+            check();
+            for (int k = harm.Count - 1; k >= 0; k--)
+            {
+                int paid = Shipyard.Mend(e, strongbox, spares, at, harm[k], Size);
+                if (paid < 0)
+                {
+                    BuyInto(e, spares, Shipyard.GoodsFor(harm[k], Size), "repairs", 0);
+                    continue;
+                }
+                Spent("repairs", paid);
+                harm.RemoveAt(k);
+            }
+            check();
+            Spent("provisions", provisions.Stock(e, strongbox, at, Mouths, StoresDays));
+            check();
+            int next = Route[(stop + 1) % Route.Length];
+            if (!e.IsCutOff(next)) BuyFor(e, next);
+            check();
+            var board = AskBoard.For(e.worldSeed, at, e.day, sea);
+            if (board.Count > 0) journal.Take(board[0], now);
+            for (int n = 0; n < ShipHands * 2 && hands.hands.Count < HandsWanted; n++)
+            {
+                hands.Hire(Crewing.ForHire(e.worldSeed, at, e.day, slot++ % 16), now);
+                hired++;
+            }
+            if (strongbox.coins > 50) strongbox.MoveCoins(purse, 10);
+            if (e.day == 33) e.Lies(purse.WashedUp());
+            check();
+            Goal(e);
+            check();
+            Sail(e);
+            check();
+            do
+            {
+                stop = (stop + 1) % Route.Length;
+                at = Route[stop];
+            } while (e.IsCutOff(at));
+        }
+
+        void Goal(Economy e)
+        {
+            var home = e.At(Home);
+            if (canoeDay < 0)
+            {
+                if (canoeAffordDay < 0 && strongbox.coins >= Shipyard.CoinsFor(Build.Canoe)) canoeAffordDay = e.day;
+                if (at != Home) BuyKit(e, Shipyard.GoodsFor(Build.Canoe), "boats");
+                else Commission(e, Build.Canoe, d => canoeDay = d);
+                return;
+            }
+            if (shipDay < 0)
+            {
+                if (shipAffordDay < 0 && strongbox.coins >= Shipyard.CoinsFor(Build.Ship)) shipAffordDay = e.day;
+                if (at != Yard) BuyKit(e, Shipyard.GoodsFor(Build.Ship), "boats");
+                else Commission(e, Build.Ship, d => shipDay = d);
+                return;
+            }
+            int k = home.works.Next;
+            if (k >= 0)
+            {
+                var plan = VillageWorks.Ladder[k];
+                if (at != Home)
+                {
+                    var want = new List<(string, int)>();
+                    foreach (var g in plan.goods) want.Add((g.good, home.works.GoodsWanted(k, g.good)));
+                    BuyKit(e, want.ToArray(), "works");
+                    return;
+                }
+                foreach (var g in plan.goods) home.works.GiveIn(kit, g.good, kit.Has(g.good));
+                Spent("works", home.works.PayIn(strongbox, home, strongbox.coins - Float));
+                var raised = home.works.Raise(e, home);
+                if (raised != null) bought.Add($"{raised} day {e.day}");
+                return;
+            }
+            if (secondDay >= 0) return;
+            if (at != Yard) BuyKit(e, Shipyard.GoodsFor(Build.SecondShip), "boats");
+            else Commission(e, Build.SecondShip, d => secondDay = d);
+        }
+
+        void Commission(Economy e, Build build, System.Action<int> done)
+        {
+            int cost = Shipyard.CostOf(e, kit, at, build);
+            if (cost < 0 || strongbox.coins - cost < Float) return;
+            int paid = Shipyard.Commission(e, strongbox, kit, at, build);
+            if (paid < 0) return;
+            Spent("boats", paid);
+            done(e.day);
+            bought.Add($"{build} day {e.day}");
+        }
+
+        void BuyKit(Economy e, (string good, int count)[] goods, string kind) => BuyInto(e, kit, goods, kind, Float);
+
+        void BuyInto(Economy e, Hoard into, (string good, int count)[] goods, string kind, int keep)
+        {
+            var here = e.At(at);
+            foreach (var g in goods)
+                for (int n = 0; n < g.count && into.Has(g.good) < g.count; n++)
+                {
+                    int price = Market.AsksFor(here, g.good);
+                    if (price <= 0 || price > Goods.Value(g.good) * KitDearest || strongbox.coins - price < keep) break;
+                    int before = strongbox.coins;
+                    if (e.Buy(strongbox, into, at, g.good, 1) == 0) break;
+                    Spent(kind, before - strongbox.coins);
+                }
+        }
+
+        void Sail(Economy e)
+        {
+            if (e.day % LineEvery == 0) harm.Add(Harm.PartedLine);
+            if (e.day % HoleEvery == 0) harm.Add(Harm.Holed);
+            if (e.day % SailEvery == 0) harm.Add(Harm.BurntSail);
+            if (e.day % MastEvery == 0) harm.Add(Harm.BrokenMast);
+            int fishers = hands.Can(Knack.Fishes);
+            var fish = e.At(at).fish;
+            if (fishers > 0 && fish.Length > 0) provisions.Stow(fish[0], fishers * CatchADay);
+            provisions.Eat(Mouths);
         }
 
         void BuyFor(Economy e, int next)
@@ -139,10 +301,10 @@ public class EconomyTests
         return sb.ToString();
     }
 
-    static (Economy e, Crew c) Play(int seed, int days, int cutOff = -1, System.Action<Economy, Crew> eachDay = null)
+    static (Economy e, Crew c) Play(int seed, int days, int cutOff = -1, System.Action<Economy, Crew> eachDay = null, bool spends = false)
     {
         var e = World(seed);
-        var c = new Crew();
+        var c = new Crew(spends);
         if (cutOff >= 0) e.CutOff(cutOff);
         long start = e.Coins(c.Hoards);
         void Check() => Assert.AreEqual(start, e.Coins(c.Hoards), $"day {e.day}");
@@ -426,5 +588,265 @@ public class EconomyTests
         Assert.AreEqual(Settlement.CoinsEach * s.people, s.chest.coins);
         Assert.IsTrue(shut.empty.ContainsKey("timber"));
         Assert.AreEqual(0, s.hungryDays);
+    }
+
+    static bool k22Rules;
+
+    static T WithK22Rules<T>(bool k22, System.Func<T> run)
+    {
+        var kept = Market.Wants;
+        bool was = k22Rules;
+        Market.Wants = Market.UsesWith(k22 ? Market.TimberUsedBeforeK27Milli : Market.TimberUsedMilli);
+        k22Rules = k22;
+        try
+        {
+            return run();
+        }
+        finally
+        {
+            Market.Wants = kept;
+            k22Rules = was;
+        }
+    }
+
+    sealed class Run
+    {
+        public readonly List<int> days = new();
+        public readonly List<long> crew = new(), all = new();
+        public readonly List<int[]> chests = new(), timber = new(), flax = new();
+        public Economy e;
+        public Crew c;
+    }
+
+    static Run Hundred(bool spends, bool k22) => WithK22Rules(k22, () =>
+    {
+        var r = new Run();
+        var (e, c) = Play(Seed, 100, -1, (e, c) =>
+        {
+            if (e.day % 10 != 0) return;
+            r.days.Add(e.day);
+            long held = 0;
+            foreach (var h in c.Hoards) held += h.coins;
+            r.crew.Add(held);
+            r.all.Add(e.Coins(c.Hoards));
+            var ch = new int[Places.Length];
+            var tb = new int[Places.Length];
+            var fx = new int[Places.Length];
+            foreach (var s in e.settlements.Values)
+            {
+                ch[s.place] = s.chest.coins;
+                tb[s.place] = s.Stock("timber");
+                fx[s.place] = s.Stock("flax");
+            }
+            r.chests.Add(ch);
+            r.timber.Add(tb);
+            r.flax.Add(fx);
+        }, spends);
+        r.e = e;
+        r.c = c;
+        return r;
+    });
+
+    static readonly string[] Names = { "home", "Rik", "the downs", "the cove", "the harbour" };
+
+    static string Row(string name, IEnumerable<string> cells)
+    {
+        var sb = new StringBuilder("  " + name.PadRight(22));
+        foreach (var x in cells) sb.Append(x.PadLeft(7));
+        return sb.ToString();
+    }
+
+    static IEnumerable<string> Each<T>(List<T> list, System.Func<T, string> say)
+    {
+        foreach (var x in list) yield return say(x);
+    }
+
+    static string Hours(int day) => day < 0 ? "not bought" : $"day {day} ({day * MinutesADay / 60.0:0.0} h)";
+
+    [Test]
+    public void TheCrewSpendsAndTheWorldKeepsItsCoins()
+    {
+        var before = Hundred(false, true);
+        var timberOnly = Hundred(false, false);
+        var after = Hundred(true, false);
+        foreach (var r in new[] { before, timberOnly, after })
+            foreach (var n in r.all) Assert.AreEqual(r.all[0], n);
+        Assert.AreEqual(4309, before.c.shortPaid);
+        Assert.Less(after.c.shortPaid, before.c.shortPaid);
+        Assert.Less(after.crew[after.crew.Count - 1], before.crew[before.crew.Count - 1]);
+        Assert.GreaterOrEqual(after.c.canoeDay, 0);
+        Assert.GreaterOrEqual(after.c.shipDay, 0);
+        foreach (var kind in new[] { "provisions", "repairs", "wages", "works", "boats" }) Assert.IsTrue(after.c.spent.ContainsKey(kind), kind);
+        var sb = new StringBuilder();
+        sb.AppendLine($"A hundred game days, seed {Seed}, {before.all[0]} coins in the world. Before: K22's crew and rules (timber used {Market.TimberUsedBeforeK27Milli} milli a person a day, weavers weave all the flax). Mended only: K22's crew, timber {Market.TimberUsedMilli}, weavers leave {Economy.WeaversLeaveDays} days of flax. After: mended and the crew that spends.");
+        sb.AppendLine(Row("day", Each(before.days, d => d.ToString())));
+        sb.AppendLine("The crew's share of the world's coins, in hundredths:");
+        sb.AppendLine(Row("before", Each(before.crew, x => (x * 100 / before.all[0]).ToString())));
+        sb.AppendLine(Row("mended only", Each(timberOnly.crew, x => (x * 100 / before.all[0]).ToString())));
+        sb.AppendLine(Row("after", Each(after.crew, x => (x * 100 / before.all[0]).ToString())));
+        sb.AppendLine("Each settlement's chest:");
+        foreach (var p in Places)
+        {
+            sb.AppendLine(Row(Names[p.place] + " before", Each(before.chests, x => x[p.place].ToString())));
+            sb.AppendLine(Row(Names[p.place] + " after", Each(after.chests, x => x[p.place].ToString())));
+        }
+        sb.AppendLine("Timber in each settlement's stock:");
+        foreach (var p in Places)
+        {
+            sb.AppendLine(Row(Names[p.place] + " before", Each(before.timber, x => x[p.place].ToString())));
+            sb.AppendLine(Row(Names[p.place] + " mended", Each(timberOnly.timber, x => x[p.place].ToString())));
+            sb.AppendLine(Row(Names[p.place] + " after", Each(after.timber, x => x[p.place].ToString())));
+        }
+        sb.AppendLine("Flax in each settlement's stock:");
+        foreach (var p in Places)
+        {
+            sb.AppendLine(Row(Names[p.place] + " before", Each(before.flax, x => x[p.place].ToString())));
+            sb.AppendLine(Row(Names[p.place] + " mended", Each(timberOnly.flax, x => x[p.place].ToString())));
+            sb.AppendLine(Row(Names[p.place] + " after", Each(after.flax, x => x[p.place].ToString())));
+        }
+        foreach (var (name, r) in new[] { ("before", before), ("mended only", timberOnly), ("after", after) })
+        {
+            var c = r.c;
+            sb.AppendLine($"{name}: by asks {c.earnedAsks}, owed but paid short {c.shortPaid}, by trade {c.earnedTrade}; the canoe {Hours(c.canoeDay)}, the ship {Hours(c.shipDay)}.");
+        }
+        var a = after.c;
+        int total = 0;
+        foreach (var kv in a.spent) total += kv.Value;
+        sb.AppendLine($"After, spent {total}: " + string.Join(", ", new List<string>(Each(new List<KeyValuePair<string, int>>(a.spent), kv => $"{kv.Key} {kv.Value}"))) + ".");
+        sb.AppendLine($"After: could pay the canoe's coins {Hours(a.canoeAffordDay)}, the ship's {Hours(a.shipAffordDay)}; bought: {string.Join(", ", a.bought)}; the second ship {Hours(a.secondDay)}.");
+        var w = after.e.At(Home).works;
+        sb.AppendLine($"After: home's works: next {w.Next}" + (w.Next >= 0 ? $", coins in {w.coinsIn[w.Next]} of {VillageWorks.Ladder[w.Next].coins}, " + string.Join(", ", new List<string>(Each(new List<(string good, int count)>(VillageWorks.Ladder[w.Next].goods), g => $"{g.good} wanted {w.GoodsWanted(w.Next, g.good)}"))) : "") + $"; the crew's coins {after.crew[after.crew.Count - 1]}, harm waiting: {string.Join(", ", after.c.harm)}.");
+        sb.AppendLine($"After: hands hired {a.hired}, walked off hungry {a.walkedOff}, days the crew went short {a.provisions.daysHungry} ({a.provisions.unitsShort} meals), harm left unmended {a.harm.Count}; home's people {after.e.At(Home).people}, trade ships {after.e.traders.Count}.");
+        TestContext.Out?.WriteLine(sb.ToString());
+    }
+
+    [Test]
+    public void TheCrewThatSpendsPlaysTheSameForTheSameSeed()
+    {
+        var a = Play(Seed, 60, spends: true);
+        var b = Play(Seed, 60, spends: true);
+        Assert.AreEqual(Fingerprint(a.e, a.c), Fingerprint(b.e, b.c));
+        Assert.AreEqual(a.c.spent, b.c.spent);
+    }
+
+    [Test]
+    public void ProvisionsAreEatenAndGoingShortWeakensButNeverKills()
+    {
+        var p = new Provisions();
+        p.Stow("coconut", 4);
+        p.Stow("parrotfish", 5);
+        Assert.AreEqual(3, p.DaysLeft(3));
+        Assert.IsFalse(p.Low(3));
+        Assert.AreEqual(0, p.Eat(3));
+        Assert.AreEqual(1, p.stores.Has("parrotfish"));
+        Assert.AreEqual(4, p.stores.Has("coconut"));
+        Assert.AreEqual(Provisions.Whole, p.strengthMilli);
+        Assert.IsTrue(p.Low(3));
+        Assert.AreEqual(0, p.Eat(3));
+        Assert.AreEqual(1, p.Eat(3));
+        Assert.IsTrue(p.Hungry);
+        for (int d = 0; d < 20; d++) p.Eat(3);
+        Assert.AreEqual(Provisions.WeakestMilli, p.strengthMilli);
+        var hands = new Crewing();
+        hands.Hire(Crewing.ForHire(Seed, Home, 0, 0), 0);
+        Assert.AreEqual(1, p.LeaveIfHungry(hands).Count);
+        Assert.AreEqual(0, hands.hands.Count);
+        p.Stow("salted fish", 3);
+        p.Eat(3);
+        Assert.IsFalse(p.Hungry);
+        Assert.AreEqual(Provisions.WeakestMilli + Provisions.RecoversADayMilli, p.strengthMilli);
+    }
+
+    [Test]
+    public void ProvisionsBoughtInPortPayItsChest()
+    {
+        var e = World(Seed);
+        var p = new Provisions();
+        var box = new Hoard(HoardKind.Strongbox) { coins = 200 };
+        long start = e.Coins(box);
+        int chest = e.At(Rik).chest.coins;
+        int paid = p.Stock(e, box, Rik, 3, 4);
+        Assert.Greater(paid, 0);
+        Assert.GreaterOrEqual(p.DaysLeft(3), 4);
+        Assert.AreEqual(chest + paid, e.At(Rik).chest.coins);
+        Assert.AreEqual(start, e.Coins(box));
+        Assert.AreEqual(0, p.stores.Has("tuna"));
+    }
+
+    [Test]
+    public void ARepairIsPaidInGoodsAndAShipwrightsHoursIntoThePortsChest()
+    {
+        var e = World(Seed);
+        var box = new Hoard(HoardKind.Strongbox) { coins = 500 };
+        var kit = new Hoard(HoardKind.Strongbox);
+        long start = e.Coins(box);
+        int chest = e.At(Rik).chest.coins, resin = e.At(Rik).Stock("resin");
+        int cost = Shipyard.CostOf(e, kit, Rik, Harm.Holed, Shipyard.ShipSize);
+        Assert.AreEqual(cost, Shipyard.Mend(e, box, kit, Rik, Harm.Holed, Shipyard.ShipSize));
+        Assert.AreEqual(chest + cost, e.At(Rik).chest.coins);
+        Assert.AreEqual(resin - 2 * Shipyard.ShipSize, e.At(Rik).Stock("resin"));
+        Assert.AreEqual(start, e.Coins(box));
+        kit.Add("flax", 3);
+        int labour = Shipyard.HoursFor(e.At(Rik), Harm.PartedLine, 1) * Shipyard.AnHour;
+        Assert.AreEqual(labour, Shipyard.Mend(e, box, kit, Rik, Harm.PartedLine, 1));
+        Assert.AreEqual(0, kit.Has("flax"));
+        var poor = new Hoard(HoardKind.Strongbox) { coins = 1 };
+        Assert.AreEqual(-1, Shipyard.Mend(e, poor, kit, Rik, Harm.BrokenMast, 1));
+        Assert.AreEqual(1, poor.coins);
+        var hermit = new Settlement(9, SettlementKind.Hermit, 1, new[] { "timber", "resin" }, new string[0]);
+        e.Add(hermit);
+        Assert.AreEqual(-1, Shipyard.Mend(e, box, kit, 9, Harm.Holed, 1));
+        Assert.IsFalse(Shipyard.CanBuild(e.At(Home), Build.Ship));
+        Assert.IsTrue(Shipyard.CanBuild(e.At(Downs), Build.Ship));
+        Assert.IsTrue(Shipyard.CanBuild(e.At(Home), Build.Canoe));
+    }
+
+    [Test]
+    public void TheVillagesWorksAreBuiltInOrderAndEachGivesItsUse()
+    {
+        var e = World(Seed);
+        var home = e.At(Home);
+        var w = home.works;
+        var box = new Hoard(HoardKind.Strongbox) { coins = 10000 };
+        var kit = new Hoard(HoardKind.Strongbox);
+        long start = e.Coins(box);
+        Assert.AreEqual(0, w.Next);
+        Assert.IsNull(w.Raise(e, home));
+        int chest = home.chest.coins;
+        Assert.AreEqual(100, w.PayIn(box, home, 5000));
+        Assert.AreEqual(chest + 100, home.chest.coins);
+        Assert.IsNull(w.Raise(e, home));
+        kit.Add("timber", 2);
+        kit.Add("salt", 4);
+        Assert.AreEqual(2, w.GiveIn(kit, "timber", 9));
+        Assert.AreEqual(4, w.GiveIn(kit, "salt", 4));
+        Assert.AreEqual(VillageWork.Smokehouse, w.Raise(e, home));
+        Assert.IsTrue(home.Has(VillageWork.Smokehouse));
+        Assert.IsFalse(home.Has(VillageWork.LoomHouse));
+        int salted = home.Stock("salted fish"), fish = home.Stock("parrotfish") + home.Stock("reef snapper");
+        VillageWorks.Smoke(home);
+        Assert.AreEqual(salted + VillageWorks.SmokesADay, home.Stock("salted fish"));
+        Assert.AreEqual(fish - VillageWorks.SmokesADay, home.Stock("parrotfish") + home.Stock("reef snapper"));
+        Assert.IsFalse(e.At(Rik).Has(VillageWork.Smokehouse));
+        int people = home.people, lanes = e.traders.Count;
+        for (int k = 1; k < VillageWorks.Ladder.Length; k++)
+        {
+            Assert.AreEqual(k, w.Next);
+            w.PayIn(box, home, 100000);
+            foreach (var g in VillageWorks.Ladder[k].goods)
+            {
+                kit.Add(g.good, g.count);
+                w.GiveIn(kit, g.good, g.count);
+            }
+            Assert.AreEqual(VillageWorks.Ladder[k].work, w.Raise(e, home));
+        }
+        Assert.AreEqual(-1, w.Next);
+        Assert.AreEqual(people + VillageWorks.LonghouseRoom, home.people);
+        Assert.AreEqual(lanes + 1, e.traders.Count);
+        Assert.IsTrue(e.traders[e.traders.Count - 1].Touches(Downs));
+        Assert.AreEqual(Shipyard.HoursFor(null, Harm.Holed, 1) / VillageWorks.ShedDivides, Shipyard.HoursFor(home, Harm.Holed, 1));
+        Assert.AreEqual(start, e.Coins(box));
+        e.Day();
+        Assert.AreEqual(start, e.Coins(box));
     }
 }
