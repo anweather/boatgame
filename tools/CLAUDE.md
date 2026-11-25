@@ -528,7 +528,7 @@ ends with a count a class and the number of classes.
 - builds `Sea/SeaWaves.cs`, `WeatherCells.cs`, `Storms.cs`, `WeatherAhead.cs`,
   `PaceSettings.cs`, `IslandPlan.cs`, `HillPath.cs`, `BeachPlants.cs`, `InlandPlants.cs`, `ForestTrees.cs`, `ForestCap.cs`, `ForestFar.cs`, `Look/ForestShapes.cs`, `Look/PlantShapes.cs` and `Look/FallenPalms.cs` (B212), `Look/SwayPlan.cs`, `Land/DockDeck.cs`, `Land/KitPalette.cs` and `Land/ThatchShape.cs` (B222, B223), `Land/LooseGrips.cs` (B217), `Play/SailorIntent.cs`, `Play/ScriptedIntent.cs`, `Play/ViewList.cs` (T52), `Boats/Grip.cs`, `Boats/OwnRaftPlan.cs` (B182), `SkyFigures.cs`, `NightStars.cs`, `SurfPeriods.cs`, `WeatherMapBlend.cs`,
   `Boats/BoatDesign.cs`, `HullPlan.cs`, `ShipPlan.cs` (B260), `Fin.cs` (B269), `ShipParts.cs` (B268), `ICrew.cs`, `CrewStub.cs`,
-  `Land/FootprintBook.cs`, `Life/BirdKind.cs`, `Colony.cs`, `Shoal.cs` (T12),
+  `Land/FootprintBook.cs`, `Life/BirdKind.cs`, `Colony.cs`, `Shoal.cs` (T12), `FishingLine.cs` (B293), `LineFish.cs`, `FishingGrounds.cs`, `FishSigns.cs`, `HandLine.cs`, `FishFight.cs`, `CaughtFish.cs` (G03),
   `Boats/IBody.cs`, `Sail.cs`, `Oars.cs`, `Motor.cs`, `Anchor.cs`, `Berth.cs` (T13),
   `Boats/HullWater.cs`, `Bilge.cs`, `Sea/ISeaSurface.cs`, `OpenSea.cs` (T14),
   `Boats/BoatWeight.cs`, `BoatStep.cs` (T15), `Sea/WindGusts.cs`, `StartingWind.cs` (T16), `Sea/World.cs` (W02), `Sea/Seeded.cs` (the one seeded hash, B169), `Sea/Air.cs` (the one air, B166), `Sea/WeatherHere.cs` and `Sea/CloudNoise.cs` (the weather a sailor feels and the clouds' noise tables, out of `Sky`, B172), `Save/SaveGame.cs`, `ISaveStore.cs`, `ISaveFormat.cs`, `FileSaveStore.cs`, `MemorySaveStore.cs`, `SaveJson.cs`, `Grisu.cs`, `Land/LooseSaved.cs`, `FlaxPull.cs` (the save, B173) and

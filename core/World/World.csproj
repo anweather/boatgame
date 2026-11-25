@@ -123,6 +123,12 @@
     <Compile Include="$(Game)Life/Colony.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Life/Shoal.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Life/FishingLine.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Life/LineFish.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Life/FishingGrounds.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Life/FishSigns.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Life/FishFight.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Life/HandLine.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Life/CaughtFish.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/Berth.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/SwellBend.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/StormSwell.cs" Link="Game/%(Filename)%(Extension)" />
