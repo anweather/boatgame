@@ -267,7 +267,7 @@ public static class WayFinder
         }
     }
 
-    sealed class Heap
+    public sealed class Heap
     {
         readonly List<(int c, float f)> items = new();
 
