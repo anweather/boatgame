@@ -1,4 +1,4 @@
-// Guard (B315): the Debug page's "A ship by the dock" lays a ship one can see and board, in the build started as a player starts it (wrecked on the starting island), from the fresh start and after each of the page's places (-ship-check, unity/Assets/Boat/Scripts/Play/ShipCheck.cs); the number is how many of those failed (her object off, her parts not drawn, under 0.5% of the view from her pier (she fills 1.8% of it laid, 0 unseen), more than 30 m from her berth, or not aboard her), with a picture from her pier and one from one's own eyes each time.
+// Guard (B315): the Debug page's "A ship by the dock" lays a ship one can see and board, in the build started as a player starts it (wrecked on the starting island), her stowed at the start not drawn, then from the fresh start and after each of the page's places (-ship-check, unity/Assets/Boat/Scripts/Play/ShipCheck.cs); the number is how many of those failed (her object off, her parts not drawn, under 0.5% of the view from her pier (she fills 1.8% of it laid, 0 unseen), more than 30 m from her berth, or not aboard her), with a picture from her pier and one from one's own eyes each time.
 import { existsSync, readFileSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { here, runGame } from '../../lib/machine.mjs';
@@ -25,7 +25,7 @@ export default {
     const r = shipChecks(existsSync(log) ? readFileSync(log, 'utf8') : '');
     const lines = [...r.lines];
     if (!r.done) lines.push('the check did not finish');
-    if (r.cases < 9) lines.push(`only ${r.cases} of 9 cases taken`);
-    return { value: r.failed + (r.done ? 0 : 1) + Math.max(0, 9 - r.cases), max: 0, lines };
+    if (r.cases < 10) lines.push(`only ${r.cases} of 10 cases taken`);
+    return { value: r.failed + (r.done ? 0 : 1) + Math.max(0, 10 - r.cases), max: 0, lines };
   },
 };

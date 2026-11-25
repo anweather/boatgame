@@ -22,6 +22,7 @@ public class ShipLook : MonoBehaviour
         boat = GetComponent<Boat>();
         boat.furledDrawn = FurledBelow;
         Draw();
+        boat.HideWhileStowed();
         MakeHullHalves();
     }
 
@@ -116,7 +117,7 @@ public class ShipLook : MonoBehaviour
         if (boat.Stowed) SeaKeptOut.Off();
         else SeaKeptOut.Lies(transform.worldToLocalMatrix, d.length, ShipMesh.HullBottom(d), ShipMesh.HullTop(d));
         foreach (var (m, drawn) in furled)
-            if (drawn != null && m < boat.MastCount) drawn.enabled = boat.SailOf(m).set < FurledBelow;
+            if (drawn != null && m < boat.MastCount) drawn.enabled = !boat.Stowed && boat.SailOf(m).set < FurledBelow;
         if (wheel != null) wheel.localRotation = Quaternion.Euler(0f, 0f, boat.WheelTurn);
     }
 }

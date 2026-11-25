@@ -139,6 +139,12 @@ public class Boat : MonoBehaviour
         else if (GameClock.Time - stillSince > RestAfter) Settle();
     }
 
+    public void HideWhileStowed()
+    {
+        if (!stowed) return;
+        foreach (var r in GetComponentsInChildren<Renderer>(true)) if (r.enabled) { r.enabled = false; hidden.Add(r); }
+    }
+
     public void Stow(bool stow)
     {
         if (stow == stowed) return;

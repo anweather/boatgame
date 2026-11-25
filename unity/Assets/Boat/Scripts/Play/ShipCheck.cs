@@ -4,7 +4,7 @@ using System.Globalization;
 using System.IO;
 using UnityEngine;
 
-// The Debug page's "A ship by the dock" worked in a build started as a player starts it (B315; -ship-check <folder>, tools/check/guards/ship.mjs): from the fresh start on the wrecked island and after each of the page's places, the row taken as a player takes it, then whether she is there to see (her object on, her parts drawn, her share of a view from her pier), at her pier, and boarded; a picture from her pier and one from one's own eyes each time, and a SHIP CHECK line.
+// The Debug page's "A ship by the dock" worked in a build started as a player starts it (B315; -ship-check <folder>, tools/check/guards/ship.mjs): first that the ship stowed is not drawn (B315: kept on, she must still be hidden), then from the fresh start on the wrecked island and after each of the page's places, the row taken as a player takes it, then whether she is there to see (her object on, her parts drawn, her share of a view from her pier), at her pier, and boarded; a picture from her pier and one from one's own eyes each time, and a SHIP CHECK line.
 public class ShipCheck : MonoBehaviour
 {
     const int OutlineLayer = 31;
@@ -42,6 +42,10 @@ public class ShipCheck : MonoBehaviour
         while ((Castaway.Instance == null || !Castaway.Instance.CanSkip || Sailor.Mine == null || OwnRafts.Instance == null) && GameClock.Time - from < 120f) yield return null;
         yield return Wait(4f);
         int failed = 0;
+        int shownStowed = Drawn(OwnRafts.Instance.ship, out int partsStowed);
+        bool unseen = OwnRafts.Instance.ship.Stowed && shownStowed == 0;
+        if (!unseen) failed++;
+        Debug.Log("SHIP CHECK stowed before the row: " + (unseen ? "PASS" : "FAIL") + ", " + (OwnRafts.Instance.ship.Stowed ? "stowed" : "laid") + ", parts drawn " + shownStowed + "/" + partsStowed + " (none while she is stowed)");
         for (int i = 0; i < Places.Length; i++)
         {
             string place = Places[i];
@@ -106,12 +110,7 @@ public class ShipCheck : MonoBehaviour
         var berth = OwnRafts.Instance;
         var ship = berth.ship;
         var me = Sailor.Mine;
-        int drawn = 0, parts = 0;
-        foreach (var r in ship.GetComponentsInChildren<Renderer>(true))
-        {
-            parts++;
-            if (r.enabled && r.gameObject.activeInHierarchy) drawn++;
-        }
+        int drawn = Drawn(ship, out int parts);
         var pier = berth.Pier;
         var at = ship.transform.position;
         float fromBerth = new Vector2(at.x - pier.berth.at.x, at.z - pier.berth.at.y).magnitude;
@@ -125,6 +124,18 @@ public class ShipCheck : MonoBehaviour
         line = string.Format(Inv, "{0}: {1}, her object {2}, {3}, parts drawn {4}/{5}, her share of the view from her pier {6:0.000} (at least {7:0.000}), {8:0.0} m from her berth (at most {9:0}), {10}",
             name, pass ? "PASS" : "FAIL", on ? "on" : "off", ship.Stowed ? "stowed" : "laid", drawn, parts, share, LeastShare, fromBerth, FarthestFromPier, aboard ? "aboard her" : "not aboard her");
         return pass;
+    }
+
+    static int Drawn(Boat ship, out int parts)
+    {
+        int drawn = 0;
+        parts = 0;
+        foreach (var r in ship.GetComponentsInChildren<Renderer>(true))
+        {
+            parts++;
+            if (r.enabled && r.gameObject.activeInHierarchy) drawn++;
+        }
+        return drawn;
     }
 
     static float FromPier(Boat ship, Vector3 eye, string path)
