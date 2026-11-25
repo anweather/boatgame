@@ -14,7 +14,6 @@ public static class ForestShapes
     public static readonly Color SpruceNeedles = new(0.012f, 0.03f, 0.032f, 0f), SpruceNeedlesLit = new(0.03f, 0.06f, 0.065f, 0f);
     public static readonly Color AspenBark = new(0.5f, 0.5f, 0.44f, 0f), AspenScar = new(0.08f, 0.08f, 0.07f, 0f), AspenLeaves = new(0.07f, 0.13f, 0.025f, 0f), AspenLeavesLit = new(0.14f, 0.22f, 0.04f, 0f);
     public const float BushHeight = 1.4f, FernHeight = 0.8f;
-    public const int BushLeaves = 16;
     public static readonly Color Undergrowth = new(0.025f, 0.055f, 0.016f, 0f), UndergrowthLit = new(0.06f, 0.11f, 0.03f, 0f), Frond = new(0.05f, 0.11f, 0.025f, 0f), FrondLit = new(0.1f, 0.19f, 0.04f, 0f);
 
     public sealed class Shape
@@ -95,39 +94,47 @@ public static class ForestShapes
         return s;
     }
 
-    public static Shape Bush(bool whole)
+    public const int LumpLeaves = 16;
+
+    public static Shape Lump()
     {
         var s = new Shape();
-        if (whole)
+        for (int h = 0; h < 6; h++)
         {
-            for (int h = 0; h < 6; h++)
-            {
-                float a = h * 2.39996f, outward = h == 0 ? 0f : Mathf.Lerp(0.3f, 0.62f, Seeded.Short(83, h));
-                float high = h == 0 ? BushHeight * 0.55f : Mathf.Lerp(BushHeight * 0.28f, BushHeight * 0.6f, Seeded.Short(84, h)) * (1.1f - 0.35f * outward);
-                var at = new Vector3(Mathf.Cos(a) * outward, high, Mathf.Sin(a) * outward);
-                float shade = Mathf.Lerp(0.75f, 1.3f, Seeded.Short(85, h));
-                Lumpy(s, at, h == 0 ? 0.62f : Mathf.Lerp(0.42f, 0.55f, Seeded.Short(86, h)), 5, 3, 81 + h, Undergrowth * shade, UndergrowthLit * shade, 0.8f, 0.55f);
-            }
-            for (int k = 0; k < BushLeaves; k++)
-            {
-                float a = k * 2.39996f, rise = Mathf.Lerp(0.3f, 1f, Seeded.Short(87, k)), outward = 0.62f * (1.15f - 0.55f * rise);
-                var at = new Vector3(Mathf.Cos(a) * outward, rise * BushHeight * 0.8f, Mathf.Sin(a) * outward);
-                var n = (at - new Vector3(0f, BushHeight * 0.35f, 0f)).normalized;
-                var side = Vector3.Cross(n, Vector3.up).sqrMagnitude > 1e-4f ? Vector3.Cross(n, Vector3.up).normalized * 0.09f : Vector3.right * 0.09f;
-                var foot = at - n * 0.06f;
-                var tip = at + n * 0.24f + Vector3.up * 0.04f;
-                var col = Color.Lerp(UndergrowthLit, UndergrowthLit * 1.5f, Seeded.Short(88, k));
-                s.Quad(foot - side, foot + side, tip + side * 0.5f, tip - side * 0.5f, (n + Vector3.up).normalized, col);
-                s.Quad(tip - side * 0.5f, tip + side * 0.5f, foot + side, foot - side, (n + Vector3.up).normalized, col * 0.8f);
-            }
+            float a = h * 2.39996f, outward = h == 0 ? 0f : Mathf.Lerp(0.3f, 0.62f, Seeded.Short(83, h));
+            float high = h == 0 ? BushHeight * 0.55f : Mathf.Lerp(BushHeight * 0.28f, BushHeight * 0.6f, Seeded.Short(84, h)) * (1.1f - 0.35f * outward);
+            var at = new Vector3(Mathf.Cos(a) * outward, high, Mathf.Sin(a) * outward);
+            float shade = Mathf.Lerp(0.75f, 1.3f, Seeded.Short(85, h));
+            Lumpy(s, at, h == 0 ? 0.62f : Mathf.Lerp(0.42f, 0.55f, Seeded.Short(86, h)), 5, 3, 81 + h, Undergrowth * shade, UndergrowthLit * shade, 0.8f, 0.55f);
         }
-        else
-            for (int h = 0; h < 2; h++)
-            {
-                float a = h * 2.4f;
-                var at = h == 0 ? new Vector3(0f, BushHeight * 0.45f, 0f) : new Vector3(Mathf.Cos(a) * 0.55f, BushHeight * 0.35f, Mathf.Sin(a) * 0.55f);
-                Heap(s, at, h == 0 ? 0.85f : 0.6f, 5, 3, 81 + h, Undergrowth, UndergrowthLit, 0.75f);
-            }
+        for (int k = 0; k < LumpLeaves; k++)
+        {
+            float a = k * 2.39996f, rise = Mathf.Lerp(0.3f, 1f, Seeded.Short(87, k)), outward = 0.62f * (1.15f - 0.55f * rise);
+            var at = new Vector3(Mathf.Cos(a) * outward, rise * BushHeight * 0.8f, Mathf.Sin(a) * outward);
+            var n = (at - new Vector3(0f, BushHeight * 0.35f, 0f)).normalized;
+            var side = Vector3.Cross(n, Vector3.up).sqrMagnitude > 1e-4f ? Vector3.Cross(n, Vector3.up).normalized * 0.09f : Vector3.right * 0.09f;
+            var foot = at - n * 0.06f;
+            var tip = at + n * 0.24f + Vector3.up * 0.04f;
+            var col = Color.Lerp(UndergrowthLit, UndergrowthLit * 1.5f, Seeded.Short(88, k));
+            s.Quad(foot - side, foot + side, tip + side * 0.5f, tip - side * 0.5f, (n + Vector3.up).normalized, col);
+            s.Quad(tip - side * 0.5f, tip + side * 0.5f, foot + side, foot - side, (n + Vector3.up).normalized, col * 0.8f);
+        }
+        for (int i = 0; i < s.verts.Count; i++) s.sway.Add(SwayPlan.Leaves(s.verts[i].y, BushHeight, s.verts[i]));
+        return s;
+    }
+
+    public const float ShrubWide = 2.2f;
+
+    public static Shape Bush(bool whole)
+    {
+        if (whole) return Shrub();
+        var s = new Shape();
+        for (int h = 0; h < 2; h++)
+        {
+            float a = h * 2.4f;
+            var at = h == 0 ? new Vector3(0f, BushHeight * 0.45f, 0f) : new Vector3(Mathf.Cos(a) * 0.55f, BushHeight * 0.35f, Mathf.Sin(a) * 0.55f);
+            Heap(s, at, h == 0 ? 0.85f : 0.6f, 5, 3, 81 + h, Undergrowth, UndergrowthLit, 0.75f);
+        }
         for (int i = 0; i < s.verts.Count; i++) s.sway.Add(SwayPlan.Leaves(s.verts[i].y, BushHeight, s.verts[i]));
         return s;
     }
@@ -271,6 +278,23 @@ public static class ForestShapes
         ForestTrees.Kind.Bush or ForestTrees.Kind.Fern => 1f,
         _ => TimberGirth,
     };
+
+    static Shape Shrub()
+    {
+        var unit = PlantShapes.Bush(false);
+        var s = new Shape();
+        for (int i = 0; i < unit.verts.Count; i++)
+        {
+            var v = unit.verts[i];
+            var p = new Vector3(v.x * ShrubWide, v.y * BushHeight, v.z * ShrubWide);
+            s.verts.Add(p);
+            s.normals.Add(unit.normals[i]);
+            s.colors.Add(unit.colors[i]);
+            s.sway.Add(SwayPlan.Leaves(p.y, BushHeight, p));
+        }
+        s.tris.AddRange(unit.tris);
+        return s;
+    }
 
     public static Shape Of(ForestTrees.Kind kind, bool whole) => kind switch
     {

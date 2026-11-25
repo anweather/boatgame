@@ -91,5 +91,9 @@ public sealed class GroundLookStep : RaisingStep
         block.SetColor(WornId, palette.worn);
         block.SetFloat(WetId, palette.wet);
         block.SetFloat(ColumnsId, palette.columns);
+        block.SetColor(LitterId, palette.litter);
+        block.SetFloat(LitterShareId, palette.litterShare);
     }
+
+    static readonly int LitterId = Shader.PropertyToID("_Litter"), LitterShareId = Shader.PropertyToID("_LitterShare");
 }

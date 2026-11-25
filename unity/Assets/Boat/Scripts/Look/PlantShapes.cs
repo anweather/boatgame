@@ -158,7 +158,7 @@ public static class PlantShapes
         for (int h = 0; h < 6; h++)
         {
             float a = h * 2.1f, r = h == 0 ? 0f : 0.28f;
-            var b = ScaledToUnit(ForestShapes.Bush(true), 2.2f, ForestShapes.BushHeight);
+            var b = ScaledToUnit(ForestShapes.Lump(), 2.2f, ForestShapes.BushHeight);
             float k = h == 0 ? 0.75f : Mathf.Lerp(0.45f, 0.6f, Seeded.Short(251, h));
             int first = s.verts.Count;
             for (int i = 0; i < b.verts.Count; i++)

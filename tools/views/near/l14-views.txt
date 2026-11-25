@@ -1,0 +1,10 @@
+# L14: the forest island's floor a leaf litter, and its bushes the leafy shrub (the user's answers to L13): the forest
+# floor among the timber trees looking at a foot, level and down, at noon, and a forest bush from 2.5 and 8 m. Seed 1.
+# node tools/views/views.mjs tools/views/near/l14-views.txt <folder>
+# name  hour  place  yaw  pitch  fov  weather  with  near
+timber-2m-foot         12    xyz:2635.6,5.2,5941.5  156  -22  70  -  -  -
+timber-10m             12    xyz:2632.5,3.9,5948.3  156  17   70  -  -  -
+forest-floor-level     12    xyz:2632.5,3.9,5948.3  156  -5   70  -  -  -
+forest-floor-down      12    xyz:2632.5,3.9,5948.3  200  -35  70  -  -  -
+forest-bush-2m         12    xyz:2635.5,6.9,5932.2  0    -25  70  -  -  -
+forest-bush-8m         12    xyz:2635.5,7.2,5926.7  0    -12  70  -  -  -

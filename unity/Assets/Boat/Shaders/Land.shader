@@ -28,6 +28,8 @@ Shader "Boat/Land"
         _GroundLayers ("Ground's layers", 2D) = "black" {}
         _GroundLayersRect ("Ground's layers' place", Vector) = (0, 0, 0, 0)
         _Wet ("How wet the ground is", Float) = 0
+        _Litter ("Leaf litter under a canopy", Color) = (0.4, 0.32, 0.22, 1)
+        _LitterShare ("How much of the floor under a canopy is litter", Float) = 0
         _Columns ("Basalt columns in the cliffs", Float) = 0
         _MadeLook ("A generated island's own ground looks", Float) = 0
     }
@@ -90,9 +92,9 @@ Shader "Boat/Land"
         }
 
         CBUFFER_START(UnityPerMaterial)
-        half4 _Sand, _Grass, _Lush, _Dry, _Earth, _Rock, _Reef, _Worn;
+        half4 _Sand, _Grass, _Lush, _Dry, _Earth, _Rock, _Reef, _Worn, _Litter;
         float4 _PalmShadeRect, _GroundLayersRect;
-        float _Wet, _Columns, _MadeLook;
+        float _Wet, _Columns, _MadeLook, _LitterShare;
         CBUFFER_END
 
         float Hash(float2 p)
@@ -264,6 +266,9 @@ Shader "Boat/Land"
                 turf = lerp(turf, _Lush.rgb * half3(0.8, 0.85, 0.8), smoothstep(0.58, 0.72, Noise(q * 0.16)) * 0.55 * (1.0 - layer.dry) * (1.0 - layer.earth));
                 turf = GrassBent(turf, input.bend);
                 color = lerp(color, turf, green);
+                float litter = _LitterShare * (1.0 - layer.dry);
+                half3 leaves = _Litter.rgb * (0.8 + 0.4 * rough) * lerp(half3(0.85, 0.9, 1.0), half3(1.1, 1.0, 0.85), Noise(q * 1.7));
+                color = lerp(color, leaves, litter * green);
                 // Rock where it is steep, and where the mesh says so (the rocks in the water).
                 float bare = GroundBare(input.color.g, upright, rough, p.y);
                 color = lerp(color, _Rock.rgb * (0.7 + 0.6 * rough), bare);
@@ -287,7 +292,7 @@ Shader "Boat/Land"
                 float hollow = GroundLayerMap(q, _GroundLayersRect).r;
                 float flat = smoothstep(0.93, 0.985, n.y);
                 float puddle = _Wet * flat * smoothstep(0.62, 0.8, hollow + (Noise(q * 0.35) - 0.5) * 0.35) * smoothstep(1.2, 2.0, p.y) * (1.0 - worn);
-                float damp = _Wet * saturate(green + bare + palmShade.g * 2.0);
+                float damp = _Wet * saturate(green + bare + palmShade.g * 2.0) * (1.0 - 0.8 * litter);
                 color *= lerp(1.0, 0.72, damp);
                 color = lerp(color, color * 0.35, puddle);
 

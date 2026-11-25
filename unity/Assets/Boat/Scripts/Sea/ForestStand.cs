@@ -4,7 +4,7 @@ using UnityEngine;
 // The forest island's trees in the scene (B150, B213: every kind, the growth under them drawn only within LowDrawn of the eye): ForestTrees' trees in squares of the island, each square's turns, places and sizes worked out once (ForestShapes.Stand), drawn many at a time with Boat/Forest Tree from a buffer of their places (no instancing variants: a build strips those no material asks for); whole within Whole of the eye (and casting the canopy's shadows), plain past it, none in a square out of the view unless it is near enough to shade it. Islands makes it with the forest island and draws it while the island itself is shown (past that, ForestBeacon's far shape carries the canopy).
 public sealed class ForestStand
 {
-    public const float Whole = 240f, Square = 64f, ShadeNear = 120f, FootShade = 1.5f, TimberShade = 6f, ResinShade = 8f, PineShade = 5f, SpruceShade = 3.5f, AspenShade = 3.5f, LowDrawn = 110f;
+    public const float Whole = 240f, Square = 64f, ShadeNear = 120f, FootShade = 1.5f, TimberShade = 6f, ResinShade = 8f, PineShade = 5f, SpruceShade = 3.5f, AspenShade = 3.5f, LowDrawn = 110f, ShrubWhole = 24f;
     static readonly int Kinds = System.Enum.GetValues(typeof(ForestTrees.Kind)).Length;
     static readonly int TreesId = Shader.PropertyToID("_Trees");
 
@@ -202,7 +202,7 @@ public sealed class ForestStand
             if (away > ShadeNear && !GeometryUtility.TestPlanesAABB(planes, p.bounds)) continue;
             var into = away < Whole ? near : far;
             for (int k = 0; k < Kinds; k++)
-                if (!ForestTrees.Low((ForestTrees.Kind)k) || away < LowDrawn) into[k].AddRange(p.kinds[k]);
+                if (!ForestTrees.Low((ForestTrees.Kind)k) || away < LowDrawn) (k == (int)ForestTrees.Kind.Bush && away >= ShrubWhole ? far : into)[k].AddRange(p.kinds[k]);
         }
         for (int k = 0; k < Kinds; k++)
         {

@@ -540,6 +540,10 @@ and the sailing word follows once in brackets.
 : A weighted, marked rope dropped over the side to find the depth. The
   **leadsman** calls it out.
 
+**Leaf litter**
+: The forest island's floor under its canopy (L14): fallen leaves, brown and dry, lighter than the
+  dark wet moss of the open slopes, so a trunk's foot and one's own feet show at noon.
+
 **Lightning** and **thunder**
 : Every storm flashes, in the cloud or down to the sea. The thunder comes
   three seconds later for every kilometre, so the gap says how far off the

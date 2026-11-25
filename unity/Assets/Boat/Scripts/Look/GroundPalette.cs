@@ -3,14 +3,18 @@ using UnityEngine;
 // The ground's colours by island (B149): the home island's sand, grass and rock as the land's material has them,
 // and the forest island's black volcanic sand, deep moss, fern, dark humus and dark wet basalt; how wet the ground
 // is (glossy rock, darker earth under the trees, puddles in the hollows), how short and sparse the shell grass, and
-// whether its cliffs show the joints of basalt columns.
+// whether its cliffs show the joints of basalt columns; and under a forest's canopy a litter of fallen leaves (L14: the
+// forest island's floor, where it was dark wet moss sending back about 4% of the light).
 public sealed class GroundPalette
 {
     public readonly Color sand, grass, lush, dry, earth, rock, worn;
-    public readonly float wet, grassTall, grassCover, columns;
+    public readonly Color litter;
+    public readonly float wet, grassTall, grassCover, columns, litterShare;
 
-    public GroundPalette(Color sand, Color grass, Color lush, Color dry, Color earth, Color rock, Color worn, float wet, float grassTall, float grassCover, float columns)
+    public GroundPalette(Color sand, Color grass, Color lush, Color dry, Color earth, Color rock, Color worn, float wet, float grassTall, float grassCover, float columns, Color litter = default, float litterShare = 0f)
     {
+        this.litter = litter;
+        this.litterShare = litterShare;
         this.sand = sand;
         this.grass = grass;
         this.lush = lush;
@@ -28,9 +32,12 @@ public sealed class GroundPalette
         new Color(0.78f, 0.71f, 0.54f), new Color(0.2f, 0.33f, 0.12f), new Color(0.09f, 0.22f, 0.07f), new Color(0.52f, 0.5f, 0.27f),
         new Color(0.43f, 0.34f, 0.23f), new Color(0.3f, 0.27f, 0.24f), new Color(0.47f, 0.39f, 0.29f), 0f, 1f, 1f, 0f);
 
+    public static readonly Color ForestLitter = new(0.4f, 0.32f, 0.22f);
+
     public static readonly GroundPalette Forest = new(
         new Color(0.12f, 0.12f, 0.13f), new Color(0.15f, 0.25f, 0.07f), new Color(0.05f, 0.15f, 0.04f), new Color(0.2f, 0.29f, 0.09f),
-        new Color(0.13f, 0.1f, 0.07f), new Color(0.13f, 0.13f, 0.13f), new Color(0.19f, 0.15f, 0.11f), 1f, 0.35f, 0.35f, 1f);
+        new Color(0.13f, 0.1f, 0.07f), new Color(0.13f, 0.13f, 0.13f), new Color(0.19f, 0.15f, 0.11f), 1f, 0.35f, 0.35f, 1f,
+        ForestLitter, 1f);
 
     public static GroundPalette For(IslandKind kind) => kind == IslandKind.Tall ? Forest : Home;
 

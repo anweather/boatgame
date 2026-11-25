@@ -148,7 +148,7 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   and 98), the undergrowth's bush (six rough clumps and sixteen leaf sprays, 244 triangles; since L13 the home and
   wreck islands' bushes are their own, `PlantShapes.Bush`: six woody stems bending out from the foot, five twigs on
   each hung with eight small leaves turned every way, lighter at the outside, round a small dark core, about 1,350
-  triangles, so close up it reads as a leafy shrub and not a faceted lump with spikes), a windfall (a trunk mossy on top with its root plate; 48 and 30); `ForestShapes.Stand` turns
+  triangles, so close up it reads as a leafy shrub and not a faceted lump with spikes); since L14 the forest island's bushes are that shrub too within `ForestStand.ShrubWhole` (24 m) of the eye, by their 64 m square, and its old lump past it (`ForestShapes.Bush`; the home island's thicket keeps the old lump, `ForestShapes.Lump`), a windfall (a trunk mossy on top with its root plate; 48 and 30); `ForestShapes.Stand` turns
   each of `ForestTrees`' trees into a place, a turn (up its trunk, about it by its `turn`) and a size (its height over
   the reference; a log its length and girth). `ForestStand` (made by `Islands` with the forest island, its trees
   placed on the island's worker thread with its ground) keeps them in 64 m squares and each frame draws the squares in
@@ -264,7 +264,12 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   island's colours by its kind: `Home` is the land material's own (every island but the forest island draws as before),
   `Forest` (`IslandKind.Tall`) black sand, moss (`_Grass`, `_Lush`), fern-green (`_Dry`), dark humus (`_Earth`), dark
   basalt (`_Rock`), how wet (`_Wet` 1), the shell grass's height and cover (`_GrassLook` 0.35, 0.35) and basalt
-  joints (`_Columns` 1). `Islands` sets them in the ground's and the grass's property blocks. `Land.shader` with
+  joints (`_Columns` 1), and since L14 a leaf litter (`_Litter`, `GroundPalette.ForestLitter`, a dry brown; `_LitterShare` 1, 0
+  on every other island): the forest island's turf (not its fern-green dry layer) is litter and only a fifth as damp,
+  where it was dark wet moss sending back about 4% of the light (at noon under the trees the floor 26 of 255 level and
+  25 looking down, now 48 and 44; `tools/views/near/l14-views.txt`). Its open slopes take the litter too: the canopy's
+  shade map (`_PalmShade`'s g) is near nothing on most of the floor, so it could not pick out the ground under the trees.
+  `Islands` sets them in the ground's and the grass's property blocks. `Land.shader` with
   `_Wet`: the ground under grass, rock and the trees' shade 0.72 as bright and glossy (rock most), puddles where the
   layer map's hollow is deep on flat ground (dark, mirroring the sky); with `_Columns` steep rock is cut into 1.8 m
   cells along the ground's plan, each its own tone with dark joints, so a cliff shows columns. **Steep faces lit by their own face (B219):** where
