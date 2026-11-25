@@ -222,14 +222,14 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   shape** (`IslandFar.For`: the forest island's by `ForestFar`, every other's by `IslandFar`), drawn by one drawer,
   `FarShapes` (added to the Islands object when it starts): which islands want one is `Reach.Wanted`, every island
   whose top (`Tallest`: its peak and its palms) could stand over the curve of the world from 25 m above the eye
-  (`LooksTo`; seed 1, from the dock: 97), nearest first; each is made on a worker (two at once in play, all at once
+  (`LooksTo`; seed 1, from the dock: 97), nearest first, worked out on a worker after the first look (T80: on the main thread a look that met new islands, whose outlines it makes, took 16 to 22 ms in one frame arriving at the gorge island; now 2.7 to 2.9 ms at most), the shapes drawn as they were until it is done; each is made on a worker (two at once in play, all at once
   out of it) and packed to the points its triangles use (`ForestFar.Shape.Packed`, about a twentieth of the grid);
   it is drawn where `Islands` does not show the island itself (`Islands.ShowsNear`: within its hand-over and built;
   and the island itself stays shown past its hand-over until its far shape is made, `FarShapes.Has`), out to
   `Reach.SeenTo`: the nearest of its top going under the curve of the world (`OverHorizon`), the air leaving less than
   1/255 of it (`AirSeenTo`, against `Air.Seen`) and `LowSeenTo` (40 km; the forest island's 60). A shape is dropped
   past 1.2 times how far it is looked for. The near-only fade at 2.25 to 2.5 km (B167) is gone. `FarShapes.Ready`:
-  every wanted shape made (`tools/views/sky.mjs` waits for it). `ReachTests`, `IslandFarTests` (core).
+  no look under way and every wanted shape made (`tools/views/sky.mjs` waits for it). `ReachTests`, `IslandFarTests` (core).
 - **The world's radius (B175; one dial).** The world's shape as the drawing sees it is one port, `IWorldShape`
   (plain C#, in the core): how far a point is drawn below where a flat world would put it (`Drop`), the horizon from a
   height (`Horizon`), the map's wrap (`World`), and the value the shaders get (`ForShaders`). `SphereWorld` is a ball
