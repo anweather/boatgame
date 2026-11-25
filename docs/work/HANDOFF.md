@@ -73,6 +73,8 @@ All ADRs are in `docs/design/adr/` (index `docs/design/DECISIONS.md`). The ones 
   Open from it (its report on issue 237): the ship capsizes when her sea anchor is streamed from beam-on in a great
   storm; the looking-down view 8.4% under its frame-rate line; the outrigger canoe goes over at wind 2.5 held at a
   heading. The ship's lower deck water is dark (B311); the generated city's ground is raised in one copy (T79).
+- **The patches** (D38; X11 to X18, the effects engine on the boat): the rules in the core on `task/X11-patches-in-the-core`
+  (wet, heat and fire with no rolls), boats and buildings cut into them on `task/X12-cut-into-patches`; nothing in play yet.
 - **Waiting to merge, on branches:** `task/F11-the-sky-from-the-sky` (the night sea no brighter than its sky: night mended,
   three views fail that passed; the user's to judge on the pictures); the world-design session's
   `origin/claude/boat-game-gameplay-loop-kdgtlr` (the loop and navigation prototypes, the economy's tasks K22 to K26 and

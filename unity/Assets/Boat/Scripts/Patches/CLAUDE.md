@@ -1,0 +1,113 @@
+# Patches: wet, heat and fire on a thing's surface (D38)
+
+The patches' rules, plain C# built in the core (`core/World/World.csproj` takes every file here) and tested there
+(`core/Tests/PatchesTests.cs`). The `patches` module uses only `world`; it knows nothing of boats or huts, and nothing
+in the game uses it yet (X13 to X18 wet, light, draw, harm and share them).
+The study behind it: `docs/design/studies/5e-effects-engine.md`; the user's answers: issue #79 and D38.
+
+## Its face
+
+- **`PatchMaterial`**: a material's numbers in seconds and heat (catch heat, burn time, heat given a second, how long a
+  damp patch holds off a flame, how long sun and a fresh wind take to dry it a step). `Plank`, `MastTimber`, `Canvas`,
+  `Thatch`, `TarredPlank`, `Wattle`: the built-in rows, which are the file's first numbers.
+- **`Patches`**: one thing's patches. Build it with `AddSkin` (a skin a part: columns and rows, a `Place` that says where
+  each patch is in the thing's frame or that there is none, `wraps` for a ring) or `AddGrid`, link skins with
+  `LinkSkins(a, b, reach)` (every pair of patches closer than `reach`), then `Finish`. Neighbours in a skin are its 8
+  round it. A link's weight is set by its slope: heat goes up twice as much, down half (`WeightOf`).
+- **`Rules`** and the **dials**: see "Every number is data" below.
+- **`Step(drying)`**: one step of `StepSeconds` (0.25 s). `Drying(sun, wind)` is 1 in full sun and a fresh breeze, 0.15
+  at night in a calm; 0 while it rains (the caller's).
+- **What a caller does:** `Light(i)` (a dry patch only), `Heat(i, amount)` (a flame held: a damp patch dries off under
+  it, a soaked one only steams), `Wet(i, to)` (raises a step; soaking a burning patch puts it out), `Douse(i)` (water on
+  it: soaked and out).
+- **What a caller asks:** `WetnessOf`, `HeatOf`, `Smokes` (warmed to half its catch, or burning), `Scorched` (warmed to
+  three quarters once: stays), `Burning`, `BurntThrough`, `BurntShare`, `Steams` (soaked and hot), `CouldCatch`,
+  `BurningCount`, `CountOf(which, skin)`, `Hash` (every patch's state). The step's cost is the caller's to time (the
+  game's `Cost.Of`; `TheStepCostsLittleForTheShipsReckonedTwentyThousandPatches` times it in the core).
+
+## Every number is data (X19)
+
+- **The file:** `unity/Assets/StreamingAssets/patches.json` (`PatchRulesFile.Name`): `"rules"` (every `PatchRule`: the
+  step's seconds, heat `up` and `down` against across, `coolShift`, the ragged front's `raggedFrom` and `raggedSteps`,
+  `smokesAt`, `scorchedAt`, `steamsAt`, `soakedHolds`, the debug dials `firePace` and `dryPace`, and how sun and wind dry)
+  and `"materials"` (each by its name, its six numbers). A number the file leaves out is the built-in one; a name it
+  does not know is a fault. `PatchRulesTests.TheShippedFileIsTheBuiltInNumbers` holds that the file is
+  `PatchRules.Default.ToJson()`: change the file and the built-in rows together, or the kept hash moves.
+- **Read again when it changes:** `new PatchRulesFile(path)`, then `Poll()` (about once a second): true when the file's
+  time or length moved and it reads to new rules; a file that will not read keeps the last good rules and says why
+  (`Fault`). Give each thing's patches the new set: `set.Rules = file.Rules`. It acts from the next step; the past is
+  as it was (`AChangedFileChangesTheNextStepAndNotThePast`).
+- **`PatchRules`** is immutable: `With(rule, v)`, `With(material)`, `With(materialName, number, v)` give a new set, so
+  the debug panel's pace dials are `rules.With(PatchRule.FirePace, v)` and `With(PatchRule.DryPace, v)`. `ToJson` and
+  `FromJson` are the text the host sends (X17).
+- **Dials** (`PatchDials`: `catches`, how readily it catches, the catch heat divided by it; `spreads`, the heat a
+  burning patch gives, times it; `dries`, sun and wind's drying, times it): one on the thing (`set.Dials`) and one on
+  each skin (`SetDials(skin, d)`), multiplied together over the file's numbers. `PatchDials.Flammable(2)` is twice as
+  ready to catch and to spread. Anything may set them in play (a curse, a tarred hull, a blessing). `DialsRecord()`
+  gives them as named numbers (`PaceRecord.Named`: `catches`, `<skin name>/spreads`, a skin's only when not 1) for a
+  save and for the host to send, and `UseDials(record)` takes them back.
+- **Unity's half (X15 and X17):** read the file from `Application.streamingAssetsPath` at the start, `Poll` it about
+  once a second on the host and give every thing's patches the new `Rules`; draw `firePace` and `dryPace` as two dials in
+  the debug settings that set `Rules` on the host; send the rules' text and each thing's `DialsRecord` with the patches
+  and keep the record in the save.
+
+## Wet from the sea and the rain, dried by sun and wind (X13)
+
+- **`PatchWeather(set)`**, on the host, one a thing: `Step(rain, sun, wind)` is one patches step. Rain (0 to 1) wets
+  the patches open to the sky (`OpenToRain`: no patch of another skin over them, sails aside, worked out once), damp
+  after `rainDamps` s of full rain and soaked after `rainSoaks` s more; nothing dries while it rains, and after it
+  sun and wind dry by `PatchRules.Drying`.
+- **The water:** `SoakUnder(waterAt)` soaks every patch under the sea (`waterAt(place)`: the sea's height in the
+  thing's frame at that patch) and damps those within `sprayBand` over it: the hull under the waterline and the deck
+  where a wave comes over the side; call it each step. `SoakUnderLevel(y)` is the bilge (the lower deck from the
+  bottom up). `Crest(at, reach)` is a crest that comes aboard (B286 calls it where it lands), `Bucket(at)` a bucket
+  emptied (`bucketReach` round it; X14's bucket on a fire is the same call). Wetting a patch again holds off its
+  drying (`Patches.Wet` with its own wetness restarts the drying).
+- **Grip underfoot (`PatchGrip`):** `Of(wetness)` is the share of a dry deck's grip (`soakedGrip`, damp halfway; 1 is
+  the grip off), `GripUnder(set, feet)` the patch's under the feet, `SlideSpeed`/`Slid` the slide the walking has
+  (SailorHands: past the deck's slip, 9 times the excess m/s, at most 3.5). **Unity's half:** SailorHands multiplies
+  its `slipAt` by `GripUnder` at the feet (in the hull's frame), and the ship's walk (`ShipWalk`), which never slides
+  now, slides by the same sum; the host's `PatchWeather.Step` takes the weather here (rain, sun, wind) and
+  `SoakUnder` the sea at the hull each step and `SoakUnderLevel` the bilge's level.
+
+## What starts a fire and what puts it out (X14)
+
+- **`PatchFire(weather)`**, on the host; `Step(rain, sun, wind)` in place of the weather's. Starters, each by the
+  file's numbers: `HoldFlame(i)` each step a torch or lantern is held to patch `i` (`torchHeat` a second);
+  `DropLantern(at)` (`lanternHeat` at once over `lanternReach`, its oil burning `lanternBurns` s at `lanternPool`);
+  `Strike(at)` (`strikeHeat` over `strikeReach`: B290 calls it where the bolt lands, the masthead); the cooking fire,
+  `LightCookingFire(at)` then `Roll(degrees)` each step (it spills its embers past `spillRoll`, `PutOut` to douse it);
+  `SpillPitch(at, alight)` coats the patches round it (`Patches.Pitch`: a pitched patch burns soaked, with the
+  `pitch` material's numbers, and takes `pitchDouses` buckets).
+- **Putting out:** `weather.Bucket(at)`, `weather.Crest(at, reach)`, and rain: a burning patch open to the sky goes
+  out after `rainDouses` s of full rain.
+- **The signs** before a fire spreads: `SignOf(i)`: smoke, then glow (`Patches.Glows`: warmed to its scorch), then
+  flame; steam where water meets heat.
+- **Unity's half (X15):** the hand that holds a torch or lantern calls `HoldFlame` on the patch it touches and
+  `DropLantern` where it lets one fall; the bailing hand's bucket calls `Bucket` where it is emptied; the hearth is
+  lit and put out by a hand and given the boat's roll each step; a pot spilt or thrown calls `SpillPitch`.
+
+## Things cut into patches (X12)
+
+- **`PatchShapes`** (here): the shapes a skin is cut in, `Flat` (a floor's outline), `Strip`, `Mast` (a ring round a
+  mast, one strip for a thin one), `Sail` (square, or narrowing to its head); `SizeOf` a material: 25 cm on wood, 50 cm
+  on canvas; `Touch` (0.45 m) the reach that links two parts' skins.
+- **`BoatPatches`** (`Scripts/Boats/`): `Raft`, `Dugout`, `VillageCanoe` (sealed, with its float and two booms), `Ship`,
+  and `Boat(design, name, material)` for any other: each side of the hull from the keel to the gunwale (the ship's up
+  to the castles' tops), the raft's deck of logs or a deck where the design has one, every deck of the ship clear of
+  her masts and hatch, her stern room's and cabin's walls, each mast and its sail (the ship's course and topsail on
+  each mast, as set). Each patch is at its place in the hull's frame (+z forward, +x to starboard, +y up), with its
+  column and row on its part (`SpotOf`).
+- **`BuildingPatches`** (`Scripts/Land/`): `Hut(HutPlan.Hut)` (the woven wall round, its doorway open, the thatch from
+  the eaves to the peak) and `Dock(walk, length, head, depth)` (the walk and the head; the piles whole). The village
+  has no smokehouse yet.
+- **`ShapeHash`**: a cut's own hash (its skins, places to the millimetre, links); `PatchCutTests` holds that each cut
+  twice is the same, and prints each thing's count.
+
+## Rules that hold
+
+- No roll, and no float in the step (the rules and dials are worked into whole numbers once, when one changes): heat, wetness and time are whole numbers summed in index order, so the same start
+  gives the same `Hash` on any machine and thread (`TheSameStartGivesOneHashTwiceAndOnAnotherThread` keeps one).
+- A patch's catch differs from its neighbours' by up to an eighth, by its column, row and skin alone (the ragged front).
+- Fire does not creep down a strip one patch wide (a burning patch's half-weight heat downward stays under its catch);
+  on a wider skin it goes down slowly, three burning patches above warming each one below.
