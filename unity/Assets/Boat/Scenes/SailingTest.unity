@@ -265,7 +265,7 @@ MonoBehaviour:
     portArea: 0
     portLeak: 1
     portsShutThemselves: 1
-    rudderArea: 0.25
+    rudderArea: 0.4
     seaAnchorArea: 0
     windage: 1.5
     windageAhead: 0
@@ -291,7 +291,7 @@ MonoBehaviour:
       span: 0.09004167
     sailArea: 12
     sailHeight: 1.9
-    mastForward: 0.3
+    mastForward: 1.4
     squareSail: 1
     levels: 0
     wheel: 0
@@ -562,7 +562,7 @@ MonoBehaviour:
     portArea: 0
     portLeak: 1
     portsShutThemselves: 1
-    rudderArea: 0.25
+    rudderArea: 0.4
     seaAnchorArea: 0
     windage: 1.5
     windageAhead: 0
@@ -588,7 +588,7 @@ MonoBehaviour:
       span: 0.09004167
     sailArea: 12
     sailHeight: 1.9
-    mastForward: 0.3
+    mastForward: 1.4
     squareSail: 1
     levels: 0
     wheel: 0
@@ -907,7 +907,7 @@ MonoBehaviour:
     portArea: 0
     portLeak: 1
     portsShutThemselves: 1
-    rudderArea: 0.25
+    rudderArea: 0.4
     seaAnchorArea: 0
     windage: 1.5
     windageAhead: 0
@@ -933,7 +933,7 @@ MonoBehaviour:
       span: 0.09004167
     sailArea: 12
     sailHeight: 1.9
-    mastForward: 0.3
+    mastForward: 1.4
     squareSail: 1
     levels: 0
     wheel: 0
@@ -1337,7 +1337,7 @@ MonoBehaviour:
     portArea: 0
     portLeak: 1
     portsShutThemselves: 1
-    rudderArea: 0.25
+    rudderArea: 0.4
     seaAnchorArea: 0
     windage: 1.5
     windageAhead: 0
@@ -1363,7 +1363,7 @@ MonoBehaviour:
       span: 0.09004167
     sailArea: 12
     sailHeight: 1.9
-    mastForward: 0.3
+    mastForward: 1.4
     squareSail: 1
     levels: 0
     wheel: 0
@@ -2606,7 +2606,7 @@ MonoBehaviour:
     portArea: 0
     portLeak: 1
     portsShutThemselves: 1
-    rudderArea: 0.25
+    rudderArea: 0.4
     seaAnchorArea: 0
     windage: 1.5
     windageAhead: 0
@@ -2632,7 +2632,7 @@ MonoBehaviour:
       span: 0.09004167
     sailArea: 12
     sailHeight: 1.9
-    mastForward: 0.3
+    mastForward: 1.4
     squareSail: 1
     levels: 0
     wheel: 0
@@ -3165,7 +3165,7 @@ MonoBehaviour:
     portArea: 0
     portLeak: 1
     portsShutThemselves: 1
-    rudderArea: 0.25
+    rudderArea: 0.4
     seaAnchorArea: 0
     windage: 1.5
     windageAhead: 0
@@ -3191,7 +3191,7 @@ MonoBehaviour:
       span: 0.09004167
     sailArea: 12
     sailHeight: 1.9
-    mastForward: 0.3
+    mastForward: 1.4
     squareSail: 1
     levels: 0
     wheel: 0

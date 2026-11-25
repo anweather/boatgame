@@ -1482,7 +1482,7 @@ public class Boat : MonoBehaviour
             int side = i == 0 ? -1 : 1;
             var oar = new GameObject(side < 0 ? "Port oar" : "Starboard oar").transform;
             oar.SetParent(look, false);
-            oar.localPosition = new Vector3(side * beamHalf, 0.05f, crossBeamLog > 0f ? design.mastForward - RowedAftOfMast : 0f);
+            oar.localPosition = new Vector3(side * beamHalf, 0.05f, 0f);
             oarVisual[i] = oar;
             float length = Mathf.Clamp(design.beam * 1.4f, 2f, 4.2f);
             Round(oar, "Shaft", trimMaterial, new Vector3(side * length * 0.3f, -0.25f, 0f), 0.05f, length, Quaternion.Euler(0f, 0f, side * -18f + 90f));
@@ -1543,7 +1543,7 @@ public class Boat : MonoBehaviour
         }
 
         // The anchor: a stone at the bow, and its line on a post there for a hand to work.
-        Anchor.cleat = new Vector3(0f, floor + 0.3f, design.length * 0.38f);
+        Anchor.cleat = new Vector3(0f, floor + 0.3f, design.AnchorPostForward);
         var post = AddHandle(look, Grip.Anchor, 0, Anchor.cleat);
         Round(post.transform, "Post", trimMaterial, new Vector3(0f, -0.12f, 0f), 0.09f, 0.4f, Quaternion.identity);
         Round(post.transform, "Coil", RopeLook, new Vector3(0f, -0.26f, 0f), 0.3f, 0.07f, Quaternion.identity);
@@ -1781,7 +1781,6 @@ public class Boat : MonoBehaviour
     }
 
     float crossBeamLog;
-    public const float RowedAftOfMast = 0.8f;
     Transform mastLook;
 
     public Vector3 AwayFromMast(Vector3 local, float room)

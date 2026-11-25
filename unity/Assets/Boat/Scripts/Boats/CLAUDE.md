@@ -64,6 +64,18 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   room in her plan, with nothing there to take) was rowed by taking each oar or paddle with its own hand, looking at each.
   `node tools/measure/boats/rowing-place.mjs [--times 10] [--old] [--film <folder>]`; the scripted run's
   `-tour-row-hands` rows the first crossing by the rowing place after the mast breaks, in place of the helm's oars.
+- **The raft's mast forward of her rowing place (B322, the user: rowing "moves you into the mast"):** the raft's mast is
+  stepped 1.4 m forward of her middle on her fore cross beam (`BoatDesign.Raft`'s `mastForward`, 0.3 before), her
+  anchor's post at her bow's end (`BoatDesign.AnchorPostForward`: 0.45 of an awash boat's length, 0.38 of every other
+  boat's as before), and her oars, their rowing place and its seat in her middle (the oars at 0 on every boat; before, a
+  raft's sat `RowedAftOfMast`, 0.8 m, aft of the mast, 0.5 m aft of her middle). Rowing seated, the eyes swing 0.8 m
+  through a stroke, to 1.03 m forward of her middle: with the mast at 1.1 m they met it. The sail's push now acts
+  further forward, turning her bow off the wind more (held amidships before a light wind with no swell she ends 28
+  degrees off it, 21 before), so her steering oar is 0.4 m2 (0.25 before); the core's first crossing takes 6 min 00 s
+  (5 min 54 s before). The frame's mast socket, the spare rafts and the wreck's raft follow the design
+  (`Castaway.mastForward`, the scene's own rafts: build it again). `node tools/measure/boats/rower-mast.mjs
+  [--seconds 12] [--film <folder>]`: both oars taken, kneeling and seated, rowed stroke after stroke; every bone of one's
+  own body and the eyes against the mast, the least gap.
 - **The forces through a seam (T13):** the sail, the oars, the rudder, the motor
   and the anchor push an `IBody` (a point's velocity, the mass, the boat's
   forward, local to world and back, a force at a point), never the Rigidbody.

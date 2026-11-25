@@ -97,6 +97,9 @@ public class BoatDesign
     [Tooltip("What the wind finds of her from ahead or astern (m^2, B307); 0 for the same as from abeam.")]
     public float windageAhead;
     public float WindageAhead => windageAhead > 0f ? windageAhead : windage;
+
+    public const float AnchorPostShare = 0.38f, AnchorPostShareAwash = 0.45f;
+    public float AnchorPostForward => length * (awash ? AnchorPostShareAwash : AnchorPostShare);
     [Tooltip("What one hand at her pump lifts a stroke (m^3); 0 for no pump (B307).")]
     public float pumpStroke;
     [Tooltip("The strips of the hull's lateral plane felt as a low wing (Fin): her underwater side and keel; none on a boat whose faces alone hold her.")]
@@ -147,8 +150,8 @@ public class BoatDesign
         // the oars a little slower than that in a fair wind.
         slips = 0.1f,
         rowers = 2, pushPerRower = 150f, strokeSpeed = 2.6f, strokePeriod = 2.2f,
-        rudderArea = 0.25f, windage = 1.5f,
-        sailArea = 12f, sailHeight = 1.9f, mastForward = 0.3f, squareSail = true,
+        rudderArea = 0.4f, windage = 1.5f,
+        sailArea = 12f, sailHeight = 1.9f, mastForward = 1.4f, squareSail = true,
     });
 
     // A dugout canoe: long, narrow, round: fast and light, tippy, paddles well; a little sail. Carved from

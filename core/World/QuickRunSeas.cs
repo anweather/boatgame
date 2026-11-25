@@ -175,7 +175,7 @@ public static partial class QuickRun
     public static Vector3 PostOf(BoatDesign d)
     {
         float floor = d.awash ? 0.05f : d.deckBelow > 0f ? -d.deckBelow : -d.depth * 0.6f;
-        return new Vector3(0f, floor + 0.3f, d.length * 0.38f);
+        return new Vector3(0f, floor + 0.3f, d.AnchorPostForward);
     }
 
     public sealed class StreamedByHand

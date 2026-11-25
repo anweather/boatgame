@@ -28,7 +28,7 @@ public class BoatForceTests
         Assert.AreEqual(1, body.Pushes.Count);
         Near(new Vector3(-normal * Root2 - along, 0f, normal * Root2), body.Force, 0.01f);
         Near(sail.Force, body.Pushes[0].force, 0f);
-        Near(new Vector3(0f, 1.9f, 0.3f), body.Pushes[0].at, 1e-5f);
+        Near(new Vector3(0f, 1.9f, BoatDesign.Raft.mastForward), body.Pushes[0].at, 1e-5f);
         Assert.AreEqual(149.43f, body.Force.z, 0.01f);
     }
 
@@ -42,7 +42,7 @@ public class BoatForceTests
 
         float q = 0.5f * 1.225f * 25f, normal = q * BoatDesign.Raft.sailArea * 1.15f, along = q * BoatDesign.Raft.sailArea * 0.05f;
         Near(new Vector3(normal * Root2, 0f, normal * Root2 + along), body.Force, 0.01f);
-        Near(new Vector3(10.3f, 1.9f, -4f), body.Pushes[0].at, 1e-4f);
+        Near(new Vector3(10f + BoatDesign.Raft.mastForward, 1.9f, -4f), body.Pushes[0].at, 1e-4f);
     }
 
     [Test]
@@ -167,7 +167,7 @@ public class BoatForceTests
         rudder.Apply(body, Vector3.zero);
 
         Assert.AreEqual(1, body.Pushes.Count);
-        Near(new Vector3(0f, 0f, -0.5f * 1025f * 4f * 0.25f * Rudder.Profile), body.Force, 1e-3f);
+        Near(new Vector3(0f, 0f, -0.5f * 1025f * 4f * BoatDesign.Raft.rudderArea * Rudder.Profile), body.Force, 1e-3f);
         Near(new Vector3(0f, -0.32f, -2f), body.Pushes[0].at, 1e-5f);
     }
 
@@ -178,7 +178,7 @@ public class BoatForceTests
         var body = new PlainBody { mass = 820f, velocity = new Vector3(0f, 0f, 2f) };
         rudder.Apply(body, Vector3.zero);
 
-        float alpha = 20f * Mathf.Deg2Rad, qa = 0.5f * 1025f * 4f * 0.25f;
+        float alpha = 20f * Mathf.Deg2Rad, qa = 0.5f * 1025f * 4f * BoatDesign.Raft.rudderArea;
         float cl = Fin.LiftOf(rudder.slope, alpha);
         Near(new Vector3(-qa * cl, 0f, -qa * (Rudder.Profile + Fin.DragOf(cl, rudder.aspect, alpha))), body.Force, 0.05f);
         Assert.AreEqual(-qa * rudder.slope * Fin.StallAt * Mathf.Deg2Rad / Mathf.Sin(2f * Fin.StallAt * Mathf.Deg2Rad) * Mathf.Sin(2f * alpha), body.Force.x, 0.1f);
@@ -195,7 +195,7 @@ public class BoatForceTests
 
         var b = new PlainBody { mass = 820f };
         new Rudder(BoatDesign.Raft).Apply(b, new Vector3(0f, 0f, -2f));
-        Near(new Vector3(0f, 0f, -0.5f * 1025f * 4f * 0.25f * Rudder.Profile), b.Force, 1e-3f);
+        Near(new Vector3(0f, 0f, -0.5f * 1025f * 4f * BoatDesign.Raft.rudderArea * Rudder.Profile), b.Force, 1e-3f);
     }
 
     [Test]
