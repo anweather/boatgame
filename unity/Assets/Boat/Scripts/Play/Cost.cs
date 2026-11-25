@@ -25,6 +25,21 @@ public static class Cost
 
     public static string DearestSinceLastLook(int most, double atLeast, bool say) => DearestSince(ref atLastLook, most, atLeast, say);
 
+    static double[] mostInAFrame = new double[64];
+
+    public static string InAFrame(ref long[] since, int most, double atLeast, bool say)
+    {
+        if (mostInAFrame.Length < ticks.Length) System.Array.Resize(ref mostInAFrame, ticks.Length);
+        if (since.Length < ticks.Length) System.Array.Resize(ref since, ticks.Length);
+        for (int i = 0; i < names.Count; i++)
+        {
+            long spent = ticks[i] - since[i];
+            if (spent < 0) spent = ticks[i];
+            mostInAFrame[i] = System.Math.Max(mostInAFrame[i], spent * 1000.0 / Stopwatch.Frequency);
+        }
+        return DearestSince(ref since, most, atLeast, say);
+    }
+
     public static string DearestSince(ref long[] since, int most, double atLeast, bool say)
     {
         if (since.Length < ticks.Length) System.Array.Resize(ref since, ticks.Length);
@@ -60,18 +75,20 @@ public static class Cost
     {
         int frames = UnityEngine.Time.frameCount - sinceFrame;
         sinceFrame = UnityEngine.Time.frameCount;
-        var rows = new List<(string name, double ms)>();
+        var rows = new List<(string name, double ms, double most)>();
         double all = 0.0;
+        if (mostInAFrame.Length < ticks.Length) System.Array.Resize(ref mostInAFrame, ticks.Length);
         for (int i = 0; i < names.Count; i++)
         {
             double ms = ticks[i] * 1000.0 / Stopwatch.Frequency / System.Math.Max(frames, 1);
             ticks[i] = 0;
             all += ms;
-            rows.Add((names[i], ms));
+            rows.Add((names[i], ms, mostInAFrame[i]));
+            mostInAFrame[i] = 0.0;
         }
         rows.Sort((a, b) => b.ms.CompareTo(a.ms));
-        var sb = new System.Text.StringBuilder($"{frames} frames, ours {all:0.00} ms a frame\n");
-        foreach (var (name, ms) in rows) if (ms >= 0.005) sb.Append($"{ms,6:0.00}  {name}\n");
+        var sb = new System.Text.StringBuilder($"{frames} frames, ours {all:0.00} ms a frame (and the most in one frame)\n");
+        foreach (var (name, ms, most) in rows) if (ms >= 0.005) sb.Append($"{ms,6:0.00}  {name}{(most > 0.0 ? $"  ({most:0.00} in one frame)" : "")}\n");
         return sb.ToString();
     }
 }

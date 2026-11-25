@@ -3,7 +3,7 @@ using System.Text;
 using UnityEngine.LowLevel;
 using UnityEngine.PlayerLoop;
 
-// Each whole frame's time by the player loop's phases (T83): the engine's start of a frame, its early update, the physics steps (how many, and all they cost), the updates before ours, ours, the late ones and the drawing up to the next frame, with what of ours cost most in that frame; the frame meter names the frame before a long one by it, so a long frame's cause is told from the steps caught up after it.
+// Each whole frame's time by the player loop's phases (T83): the engine's start of a frame, its early update, the physics steps (how many, and all they cost), the updates before ours, ours, the late ones and the drawing up to the next frame, with what of ours cost most in that frame and each part's dearest single frame (Cost.InAFrame, in the bench's costs file); the frame meter names the frame before a long one by it, so a long frame's cause is told from the steps caught up after it.
 public static class FramePhases
 {
     public const int Count = 7;
@@ -88,7 +88,7 @@ public static class FramePhases
             }
             Ms = (now - frameStart) * tick;
             Steps = steps;
-            Dearest = Cost.DearestSince(ref costsAt, 4, 0.5, Ms > LongerThan);
+            Dearest = Cost.InAFrame(ref costsAt, 4, 0.5, Ms > LongerThan);
         }
         System.Array.Clear(at, 0, Count);
         steps = 0;
