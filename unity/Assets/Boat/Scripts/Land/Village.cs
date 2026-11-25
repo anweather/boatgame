@@ -18,6 +18,7 @@ public class Village : MonoBehaviour
     public int seed = 1;
     [Tooltip("The dock's deck above the sea's level, and its width (m).")]
     public float deck = 1f, dockWidth = 2.4f;
+    public const float HeadDepth = 2.6f;
     [Tooltip("How far off the fire's glow is seen at night (m). The smoke by day carries about as far.")]
     public float seenFrom = 2700f;
 

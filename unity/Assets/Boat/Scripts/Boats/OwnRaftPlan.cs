@@ -73,6 +73,47 @@ public static class OwnRaftPlan
         return new Mooring { at = pile + way * (ShipRope + length * 0.5f), facing = -way, post = pile };
     }
 
+    public const float PierWidth = 2.4f, PierHigh = 2f, PierRamp = 8f, PierStep = 2f, PierLongest = 160f, Fender = 0.6f, BerthClearOfHead = 2f, GangwayInboard = 2.1f;
+
+    public struct Pier
+    {
+        public Vector2 from, to, way, side;
+        public float length, high;
+        public Mooring berth;
+        public Vector2 gangwayFoot;
+        public bool deep;
+
+        public float HighAt(float along, float deck) => Mathf.Lerp(deck, high, Mathf.Clamp01(along / PierRamp));
+    }
+
+    public static Pier ShipPier(Vector2 dockFrom, Vector2 toSea, float dockLength, float headDepth, float length, float beam, float draft, Func<Vector2, float> groundAt, float level)
+    {
+        var way = toSea.normalized;
+        var side = new Vector2(way.y, -way.x);
+        var start = dockFrom + way * (dockLength + headDepth);
+        float off = PierWidth * 0.5f + Fender + beam * 0.5f, below = level - ShipDeep(draft);
+        var pier = new Pier { from = start, way = way, side = side, high = PierHigh };
+        for (float run = length + BerthClearOfHead + 1f; run <= PierLongest; run += PierStep)
+        {
+            var middle = start + way * (run - 1f - length * 0.5f) + side * off;
+            pier.length = run;
+            pier.to = start + way * run;
+            pier.berth = new Mooring { at = middle, facing = way, post = start + way * (run - 0.5f) + side * (PierWidth * 0.5f) };
+            pier.deep = DeepAlongside(middle, way, side, length, beam, groundAt, below);
+            if (pier.deep) break;
+        }
+        pier.gangwayFoot = pier.berth.at + way * ShipPlan.GangwayPort - side * (off - PierWidth * 0.5f + GangwayInboard);
+        return pier;
+    }
+
+    public static bool DeepAlongside(Vector2 middle, Vector2 way, Vector2 side, float length, float beam, Func<Vector2, float> groundAt, float below)
+    {
+        for (float along = -length * 0.5f; along <= length * 0.5f + 1e-3f; along += 1f)
+            for (int across = -1; across <= 1; across++)
+                if (groundAt(middle + way * along + side * (across * beam * 0.4f)) > below) return false;
+        return true;
+    }
+
     public static bool DeepAround(Vector2 pile, float reach, Func<Vector2, float> groundAt, float below)
     {
         if (groundAt(pile) > below) return false;

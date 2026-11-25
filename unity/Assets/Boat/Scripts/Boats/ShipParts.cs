@@ -92,7 +92,7 @@ public static class ShipParts
         }
     }
 
-    public enum OpeningKind { Door, Hatch, Window, Porthole, OarPort }
+    public enum OpeningKind { Door, Hatch, Window, Porthole, OarPort, Gangway }
 
     public readonly struct Opening
     {
@@ -571,7 +571,20 @@ public static class ShipParts
             var b = feet[i + 1] - Vector3.up * (CapThick * 0.5f);
             Between(Kind.Cap, KitLook.Sealed, Shape.Box, a, b + (b - a).normalized * 0.02f, CapWide, CapThick, name, Vector3.up);
         }
-        RailRun(name, feet, tops, floor);
+        if (floor != ShipPlan.MainDeck) { RailRun(name, feet, tops, floor); return; }
+        int k = 0;
+        var runFeet = new List<Vector3>();
+        var runTops = new List<float>();
+        for (; k < feet.Count; k++)
+        {
+            bool inPort = Mathf.Abs(feet[k].z - ShipPlan.GangwayPort) < ShipPlan.GangwayPortHalf;
+            if (!inPort) { runFeet.Add(feet[k]); runTops.Add(tops[k]); continue; }
+            if (runFeet.Count >= 2) RailRun(name, runFeet, runTops, floor);
+            runFeet.Clear();
+            runTops.Clear();
+        }
+        if (runFeet.Count >= 2) RailRun(name, runFeet, runTops, floor);
+        Openings.Add(new Opening(side < 0f ? "the port gangway's port" : "the starboard gangway's port", OpeningKind.Gangway, new Vector3(side * Half(ShipPlan.GangwayPort), top(ShipPlan.GangwayPort), ShipPlan.GangwayPort), 0.3f, ShipPlan.GangwayPortHalf * 2f));
     }
 
     static void Across(string name, float z, float floor, IEnumerable<ShipPlan.Stair> gaps)

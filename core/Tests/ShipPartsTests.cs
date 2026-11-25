@@ -205,6 +205,7 @@ public class ShipPartsTests
             if (Mathf.Abs(Vector3.Dot(rel, side)) <= s.width * 0.5f + 0.1f && Mathf.Abs(Vector3.Dot(ShipPlan.Flat(rel), s.Way)) < 0.6f) return true;
         }
         foreach (var l in ShipPlan.Ladders) if (Mathf.Abs(l.head.y - p.y) < 0.05f && new Vector2(p.x - l.head.x, p.z - l.head.z).magnitude < 0.6f) return true;
+        if (Mathf.Abs(p.y - ShipPlan.MainDeck) < 0.05f && Mathf.Abs(p.z - ShipPlan.GangwayPort) <= ShipPlan.GangwayPortHalf + 0.55f) return true;
         return false;
     }
 

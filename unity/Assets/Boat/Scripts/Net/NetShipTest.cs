@@ -73,6 +73,7 @@ public class NetShipTest : MonoBehaviour
         {
             case 0:
                 berth.ShipForMe();
+                ship.MakeFast(null, 0f);
                 ship.SetSails(0f);
                 Next(6f, "lays the ship off the dock and boards it");
                 break;

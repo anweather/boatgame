@@ -1,0 +1,7 @@
+# The gangway from the ship's pier to her main deck (B306): node tools/views/views.mjs tools/views/near/gangway-views.txt <folder>. The ship laid alongside
+# her pier and held resting (ship:<x>,<y>,<z> in her own frame: her port side to the pier, the gangway's port 2.5 m forward of her middle).
+# name  hour  place  yaw  pitch  fov  weather  with  near
+gangway-from-pier     10    ship:-4.6,0.35,-6      bow        -8   70  -   -   -
+gangway-from-deck     10    ship:-1.6,1.0,2.5      bow+270    -12  70  -   -   -
+gangway-from-above    10    ship:-12,9,-8          bow+60     -28  60  -   -   -
+gangway-from-dock     10    dock:0,1.7             ship       0    55  -   -   -

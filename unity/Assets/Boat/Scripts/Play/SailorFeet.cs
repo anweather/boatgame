@@ -137,6 +137,11 @@ public partial class Sailor
         Settle(restPressed, move.magnitude > 0.2f, !Swimming && !InAir && depth < Rest.Wet, () => SitAshore(ground), () => LieAshore(ground));
 
         var heading = Quaternion.Euler(0f, yaw, 0f) * new Vector3(move.x, 0f, move.y);
+        if (!Swimming && Gangway.Instance is { } gangway && gangway.TakesAboard(at, heading, underfoot))
+        {
+            Board(gangway.Ship, gangway.Ship.transform.TransformPoint(gangway.InboardLocal));
+            return;
+        }
         if (ShoveBoat(heading)) heading = Vector3.zero;
         Going = Swimming || InAir ? 1f : GoingAt(heading, ground, look, underfoot);
         float speed = Hauls * (Swimming ? swimSpeed * (Running && Carrying == 0 ? swimsHard : 1f) * (1f - WashUp.Slowest * Weary)

@@ -291,6 +291,11 @@ and the sailing word follows once in brackets.
   for a second player, or on a fixed step a frame in a scripted run, so the
   run gives the same numbers every time.
 
+**Gangway** and **the ship's pier**
+: The plank from the pier to the ship's main deck (B306), through a gap in her rail; it gives as she rides the swell
+  and is gone when she has sailed. The ship's pier runs out from the village dock's head to water deep enough for her
+  to lie alongside it.
+
 **Gong**, **storm shrine** and **calm stone**
 : The world's own switches (B254), each worked with a hand: the gong in the village moves the day on to the next of
   dawn, noon, dusk and night; an offering at the storm shrine on the hill brings the next storm in about ten minutes,

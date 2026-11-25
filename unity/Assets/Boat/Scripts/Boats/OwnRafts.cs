@@ -12,7 +12,6 @@ public class OwnRafts : MonoBehaviour
     public static bool ShipUnlocked;
 
     public const int TiedToHerMooring = -2;
-    public const float PileThick = 0.4f, PileOver = 1.2f;
     Bollard mooring;
     public Bollard ShipMooring => mooring;
 
@@ -51,30 +50,72 @@ public class OwnRafts : MonoBehaviour
         float level = sea != null ? sea.level : 0f;
         var spot = ShipBerth(level);
         Lay(ship, new Vector3(spot.at.x, level, spot.at.y), Quaternion.LookRotation(new Vector3(spot.facing.x, 0f, spot.facing.y), Vector3.up));
-        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "SHIP laid at her mooring off the dock's head at ({0:0.0}, {1:0.0}), the pile at ({2:0.0}, {3:0.0})", spot.at.x, spot.at.y, spot.post.x, spot.post.y));
+        HoldAlongside();
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "SHIP laid alongside the ship's pier at ({0:0.0}, {1:0.0}), her line to its post at ({2:0.0}, {3:0.0}), the gangway down", spot.at.x, spot.at.y, spot.post.x, spot.post.y));
         return ship;
     }
+
+    void HoldAlongside()
+    {
+        ship.HeldBy = mooring;
+        ship.ShowTie(mooring, (mooring.Top - ship.transform.TransformPoint(ship.PainterCleat)).magnitude + 0.3f);
+        ship.Settle();
+    }
+
+    public OwnRaftPlan.Pier Pier { get; private set; }
 
     OwnRaftPlan.Mooring ShipBerth(float level)
     {
         var plan = IslandPlan.Home(Village.Instance.seed);
-        var spot = OwnRaftPlan.ShipMooring(plan.dockFrom, plan.villageWay, plan.dockLength, ship.design.length, ship.design.beam, ShipPlan.Draft, GroundAt, level);
-        Pile(spot.post, level);
-        return spot;
+        Pier = OwnRaftPlan.ShipPier(plan.dockFrom, plan.villageWay, plan.dockLength, Village.HeadDepth, ship.design.length, ship.design.beam, ShipPlan.Draft, GroundAt, level);
+        BuildPier(Pier, level);
+        return Pier.berth;
     }
 
-    void Pile(Vector2 at, float level)
+    void BuildPier(OwnRaftPlan.Pier p, float level)
     {
         if (mooring != null) return;
-        var pile = new GameObject("The ship's mooring").transform;
-        pile.SetParent(transform, false);
-        var foot = new Vector3(at.x, GroundAt(at), at.y);
-        var top = new Vector3(at.x, level + PileOver, at.y);
-        pile.position = foot;
-        BuildingKit.Post(pile, foot, top, PileThick).name = "Pile";
+        float deck = Village.Instance.deck;
+        var root = new GameObject("The ship's pier").transform;
+        root.SetParent(transform, false);
+        var way = new Vector3(p.way.x, 0f, p.way.y);
+        var side = new Vector3(p.side.x, 0f, p.side.y);
+        var start = new Vector3(p.from.x, deck, p.from.y);
+        float rampRun = OwnRaftPlan.PierRamp, lift = p.high - deck;
+        var rampEnd = start + way * rampRun + Vector3.up * lift;
+        Section(root, "Ramp", start, rampEnd, way, OwnRaftPlan.PierWidth);
+        var end = new Vector3(p.to.x, p.high, p.to.y);
+        Section(root, "Walk", rampEnd, end, way, OwnRaftPlan.PierWidth);
+        for (float along = 1.5f; along < p.length; along += 3f)
+            for (int s = -1; s <= 1; s += 2)
+            {
+                var top = start + way * along + side * (s * (OwnRaftPlan.PierWidth * 0.5f - 0.1f));
+                top.y = p.HighAt(along, deck) - 0.1f;
+                var foot = new Vector3(top.x, Mathf.Max(GroundAt(new Vector2(top.x, top.z)), -12f) - 0.5f, top.z);
+                BuildingKit.Post(root, foot, top, 0.22f);
+            }
+        var postAt = new Vector3(p.berth.post.x, p.high, p.berth.post.y);
+        var post = BuildingKit.Post(root, postAt - Vector3.up * 0.2f, postAt + Vector3.up * 0.6f, 0.2f);
+        post.name = "The ship's post";
         mooring = new GameObject("Bollard").AddComponent<Bollard>();
-        mooring.transform.SetParent(pile, true);
-        mooring.transform.position = top;
+        mooring.transform.SetParent(post, true);
+        mooring.transform.position = postAt + Vector3.up * 0.6f;
+        var plank = new GameObject("The gangway").AddComponent<Gangway>();
+        plank.transform.SetParent(root, false);
+        plank.Set(ship, new Vector3(p.gangwayFoot.x, p.high, p.gangwayFoot.y), mooring);
+    }
+
+    static void Section(Transform root, string name, Vector3 from, Vector3 to, Vector3 way, float width)
+    {
+        var t = new GameObject(name).transform;
+        t.SetParent(root, false);
+        var along = to - from;
+        t.SetPositionAndRotation(from, Quaternion.LookRotation(along.normalized, Vector3.up));
+        BuildingKit.Decking(t, width, along.magnitude, width, 0.01f, 7);
+        var walk = new GameObject("Boards").AddComponent<BoxCollider>();
+        walk.transform.SetParent(t, false);
+        walk.transform.localPosition = new Vector3(0f, -0.06f, along.magnitude * 0.5f);
+        walk.size = new Vector3(width, 0.12f, along.magnitude);
     }
 
     public void ShipForMe()
@@ -319,7 +360,8 @@ public class OwnRafts : MonoBehaviour
         }
         if (save.shipTiedTo == TiedToHerMooring && Village.Instance != null) ShipBerth(Sea.Instance != null ? Sea.Instance.level : 0f);
         ship.ShowTie(save.shipTiedTo == TiedToHerMooring ? mooring : Bollard.At(save.shipTiedTo), save.shipTieLength);
-        if (ship.TiedTo != null && ship.Crew.Count == 0) ship.Settle();
+        ship.HeldBy = mooring;
+        if (ship.TiedTo != null && (ship.Crew.Count == 0 || ship.Alongside)) ship.Settle();
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "SHIP loaded at ({0:0.0}, {1:0.0}){2}", save.shipAt.x, save.shipAt.z, save.shipTiedTo >= 0 ? " tied to post " + save.shipTiedTo : ""));
     }
 

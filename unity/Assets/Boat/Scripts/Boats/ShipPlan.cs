@@ -12,6 +12,7 @@ public static class ShipPlan
     public const float LowerAft = Break, LowerFore = Forecastle, BilgeBelow = 0.3f;
     public const float Rise = 0.2f, Going = 0.22f, Steepest = 40f, StairWidth = 0.9f, DoorHigh = 2f;
     public const float SeaAhead = 140f, SightFan = 15f, LadderLean = 25f;
+    public const float GangwayPort = 2.5f, GangwayPortHalf = 0.45f;
     public const float PortHigh = 0.3f, PortWide = 0.25f, PortsFrom = -6.6f, PortSpacing = 1.2f, OarLength = 5.4f;
     public const int PortsASide = 12;
     public const float WheelAt = -11f, WheelAxle = 0.95f, WheelDiameter = 1.2f, HelmBehind = 0.65f, WheelTurnsOver = 1.25f, WheelHeldAt = 30f, WheelFace = 0.05f;

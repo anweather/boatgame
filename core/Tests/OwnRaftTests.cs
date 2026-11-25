@@ -72,6 +72,33 @@ public class OwnRaftTests
     }
 
     [Test]
+    public void TheShipLiesAlongsideHerPierWhereItIsDeepEnoughUnderHerKeelAllAlongHer()
+    {
+        var dockFrom = new Vector2(0f, 0f);
+        var toSea = new Vector2(1f, 0f);
+        const float dockLength = 20f, head = 2.6f, length = 28f, beam = 7f, draft = 2.9f;
+        static float Shelf(Vector2 p) => 1f - 0.06f * p.x;
+        var pier = OwnRaftPlan.ShipPier(dockFrom, toSea, dockLength, head, length, beam, draft, Shelf, Level);
+        Assert.IsTrue(pier.deep, "a berth deep enough is found");
+        float below = Level - OwnRaftPlan.ShipDeep(draft);
+        var m = pier.berth;
+        for (float along = -length * 0.5f; along <= length * 0.5f; along += 0.5f)
+            for (float across = -beam * 0.5f; across <= beam * 0.5f; across += 0.5f)
+                Assert.That(Shelf(m.at + toSea * along + pier.side * across), Is.LessThanOrEqualTo(below + 0.03f * beam), $"under her at {along}, {across}");
+        Assert.AreEqual(1f, Vector2.Dot(m.facing, toSea), 1e-4f, "her bow to the sea");
+        float aftEnd = Vector2.Dot(m.at - dockFrom, toSea) - length * 0.5f;
+        Assert.That(aftEnd, Is.GreaterThanOrEqualTo(dockLength + head + OwnRaftPlan.BerthClearOfHead - 1e-3f), "her stern clear of the dock's head");
+        float off = Vector2.Dot(m.at - pier.from, pier.side);
+        Assert.AreEqual(OwnRaftPlan.PierWidth * 0.5f + OwnRaftPlan.Fender + beam * 0.5f, off, 1e-3f, "alongside the pier with a fender's room");
+        float foot = Vector2.Dot(pier.gangwayFoot - pier.from, pier.side);
+        Assert.That(foot, Is.InRange(-OwnRaftPlan.PierWidth * 0.5f, OwnRaftPlan.PierWidth * 0.5f), "the gangway's foot on the pier");
+        Assert.That(Vector2.Dot(m.at - pier.from, toSea) + length * 0.5f, Is.LessThanOrEqualTo(pier.length + 1e-3f), "her bow no further out than the pier's end");
+        var deep = OwnRaftPlan.ShipPier(dockFrom, toSea, dockLength, head, length, beam, draft, _ => -10f, Level);
+        Assert.That(deep.length, Is.LessThan(pier.length), "shorter where it is deep at once");
+        TestContext.Out?.WriteLine($"the ship's pier: {pier.length:0} m on the shelf ({deep.length:0} m in deep water); she lies at ({m.at.x:0.0}, {m.at.y:0.0}), the gangway's foot at ({pier.gangwayFoot.x:0.0}, {pier.gangwayFoot.y:0.0})");
+    }
+
+    [Test]
     public void FarInlandThereIsNone()
     {
         Assert.IsFalse(OwnRaftPlan.Where(new Vector2(-1000f, 0f), new Vector2(0f, 1f), Beach, Level, out _));

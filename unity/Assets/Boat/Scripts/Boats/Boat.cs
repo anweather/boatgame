@@ -113,7 +113,10 @@ public class Boat : MonoBehaviour
         }
     }
 
-    bool Roused => wakeAsked || Crew.Count > 0 || Cargo.Count > 0 || TiedTo == null || shoves.Count > 0;
+    public Bollard HeldBy { get; set; }
+    public bool Alongside => TiedTo != null && TiedTo == HeldBy;
+
+    bool Roused => wakeAsked || !Alongside && (Crew.Count > 0 || Cargo.Count > 0 || shoves.Count > 0) || TiedTo == null;
 
     void Ride(Sea sea)
     {

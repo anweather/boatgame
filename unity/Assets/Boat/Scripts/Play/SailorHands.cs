@@ -98,6 +98,12 @@ public partial class Sailor
         KeepRoom();
         if (ShipWalk.Walks(d))
         {
+            if (Gangway.Instance is { } gangway && gangway.OffAt(boat, feet, walked))
+            {
+                feet = gangway.PortLocal;
+                Leave(new Vector3(gangway.Side, 0f, 0f), Gangway.OffOnto);
+                return;
+            }
             feet = ShipWalk.Step(stoodAt, feet);
             return;
         }
