@@ -136,3 +136,7 @@ flat-60m-noon         12    sea:300,60     out     0     60  world=flat,as=flown
 flat-60m-sunset       17.9  sea:300,60     out     0     60  world=flat,as=flown                           -       -
 flat-500m-noon        12    sea:300,500    out     0     60  world=flat,as=flown                           -       -
 flat-500m-sunset      17.9  sea:300,500    out     0     60  world=flat,as=flown                           -       -
+
+# From the ship's crow's nest (B264), 14.9 m over the sea, her laid alongside her pier, looking out past her bow
+nest-noon             12    ship:0.9,12.0,0.75   bow+45  0     60  -                                             -       -
+nest-sunset           17.9  ship:0.9,12.0,0.75   bow+45  0     60  -                                             -       -

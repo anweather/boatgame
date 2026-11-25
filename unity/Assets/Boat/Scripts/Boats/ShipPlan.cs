@@ -11,7 +11,7 @@ public static class ShipPlan
     public const float Stern = -Length * 0.5f, Bow = Length * 0.5f, Break = -8.5f, Forecastle = 8.4f, CabinEnd = 12.5f, ForeDeckEnd = 13.2f;
     public const float LowerAft = Break, LowerFore = Forecastle, BilgeBelow = 0.3f;
     public const float Rise = 0.2f, Going = 0.22f, Steepest = 40f, StairWidth = 0.9f, DoorHigh = 2f;
-    public const float SeaAhead = 140f, SightFan = 15f, LadderLean = 25f;
+    public const float SeaAhead = 140f, SightFan = 15f, LadderLean = 30f;
     public const float GangwayPort = 2.5f, GangwayPortHalf = 0.45f;
     public const float PortHigh = 0.3f, PortWide = 0.25f, PortsFrom = -6.6f, PortSpacing = 1.2f, OarLength = 5.4f;
     public const int PortsASide = 12;
@@ -360,10 +360,27 @@ public static class ShipPlan
                 float z = m.z + m.shrouds;
                 float half = HullPlan.HalfWidth(Lines, z);
                 var foot = new Vector3(side * half, MainDeck + Rail, z);
-                var head = m == MainMast ? new Vector3(side * (NestRadius - 0.1f), NestFloor, m.z - 0.2f) : new Vector3(side * 0.6f, m.yards[0].high - 0.4f, m.z + m.shrouds * 0.5f);
+                var head = m == MainMast ? NestHead(side, z) : MastHead(m, foot);
                 list.Add(new Ladder(m, side, foot, head, new Vector3(side * (Inside(z, MainDeck) - 0.5f), MainDeck, z)));
             }
         return list.ToArray();
+    }
+
+    public const float LadderUnderTop = 0.12f, LadderOnMast = 0.04f, LadderUnderYard = 0.4f;
+
+    static Vector3 NestHead(float side, float footZ)
+    {
+        var m = MainMast;
+        var way = new Vector2(side * 1f, (footZ - m.z) * 0.25f).normalized;
+        float r = NestRadius - 0.05f;
+        return new Vector3(way.x * r, NestFloor - LadderUnderTop, m.z + way.y * r);
+    }
+
+    static Vector3 MastHead(Mast m, Vector3 foot)
+    {
+        var way = new Vector2(foot.x, foot.z - m.z).normalized;
+        float r = m.diameter * 0.5f + LadderOnMast;
+        return new Vector3(way.x * r, m.yards[0].high - LadderUnderYard, m.z + way.y * r);
     }
 
     static Opening[] MakePortholes()

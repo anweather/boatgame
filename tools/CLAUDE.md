@@ -420,7 +420,7 @@ the others and exits 1.
 - **Two takes side by side:** `node tools/views/views.mjs compare <folder a> <folder b> [out]` (the golden views' sums,
   `tools/check/golden.py`, by region, the horizon from `pictures.json`, the limits `lib/limits.mjs` times the view's
   `loose=`); `node tools/views/views.mjs sheet <folder> <out.jpg>` a contact sheet.
-- **The horizon set (T53):** `tools/views/far/horizon-views.txt`, 116 views: 300 m off the dock at eye height at 8 hours by 5
+- **The horizon set (T53):** `tools/views/far/horizon-views.txt`, 118 views (the last two from the ship's crow's nest, B264): 300 m off the dock at eye height at 8 hours by 5
   weathers; 6 heights (2, 15, 60, 250, 500 m, 3,000 m marked `high=1`) level, 30 degrees down and straight down (85
   degrees flown); over the home and forest islands from 60, 300 and 500 m; a swimmer under the sea at 0.5, 3, 10 and 30 m (the last held at 25 m, the deepest play dives); a
   player, a palm, a sail and a mast across the horizon at noon and sunset, rocking (`loose=3`: the raft and the

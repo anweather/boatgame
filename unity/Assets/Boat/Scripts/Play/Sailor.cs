@@ -265,6 +265,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
         for (int i = 0; i < 2; i++) LetGo(i);
         if (boat != null) boat.Crew.Remove(this);
         Flying = false;
+        Climbing = -1;
         boat = b;
         boat.Crew.Add(this);
         StandUp();
@@ -374,6 +375,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
     void Leave(Vector3 way, float outBy)
     {
         if (boat == null) return;
+        Climbing = -1;
         for (int i = 0; i < 2; i++) LetGo(i);
         Clear();
         StandUp();
@@ -530,6 +532,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
     public void TestStand(Vector3 onDeck)
     {
         if (boat == null) return;
+        Climbing = -1;
         feet = onDeck;
         if (ShipWalk.Walks(boat.design)) feet.y = ShipWalk.FloorUnder(onDeck + Vector3.up * 0.1f, onDeck.y);
         OnDeck();

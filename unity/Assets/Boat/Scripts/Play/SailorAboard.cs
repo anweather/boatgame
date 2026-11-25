@@ -4,8 +4,18 @@ public partial class Sailor
 {
     void OnDeckFrame(Vector2 move, bool[] hand, bool jump, bool rest)
     {
+        if (OnALadder)
+        {
+            ClimbFrame(move, hand);
+            return;
+        }
         FindLookingAt();
         FindPost();
+        if (TakeARung(hand))
+        {
+            ClimbFrame(move, hand);
+            return;
+        }
         for (int i = 0; i < 2; i++)
         {
             if (hand[i] && Holding[i] == null && !Laden[i] && !Reaching && LookingAt != null && LookingAt.HeldBy == null) Grab(i, LookingAt);
@@ -50,6 +60,11 @@ public partial class Sailor
 
     void PlaceAboard(Vector3 headBack)
     {
+        if (OnALadder)
+        {
+            PlaceClimbing();
+            return;
+        }
         var fwd = Vector3.ProjectOnPlane(boat.transform.forward, Vector3.up);
         float heading = fwd.sqrMagnitude > 1e-4f ? Mathf.Atan2(fwd.x, fwd.z) * Mathf.Rad2Deg : 0f;
         var root = boat.Root;
