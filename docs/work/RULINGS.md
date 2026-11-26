@@ -100,6 +100,24 @@ New ones are added here by the curator, newest last.
 - Hunger: one town store; the poor go hungry first.
 - A person's reason is said now and then as they pass (a murmur unless close); where they live only when talked to.
 
+## The user's answers of 2026-11-26 (morning, second part): cloud jobs, the chart, the updater, dice, upkeep, the next release, the screen-wait test, sandcastles, the golden pictures
+
+- Cloud jobs: strip the automatically attached connectors (Claude Docs, Claude Code Remote) from future jobs: "Strip them".
+- The chart: each redraw doubles the distance the sheet covers.
+- The chart carries a knotted cord along its edge, knots a day's sail apart, redrawn with the sheet.
+- The chart draws small islands larger than true, their outline kept, never under a readable size.
+- A name is written on the chart once heard from a person, read on a sign, or the settlement visited; seen from afar it is drawn nameless.
+- The chart is a wide sheet, about 4 by 3, held in both hands.
+- Updater channels for players: stable and nightly.
+- Nightly builds: the PC's nightly check run may publish to the nightly channel only, when every check passed; never stable, never main. Stable stays the user's alone (this amends "builders never publish a release" for the nightly channel only, once the updater is in the game).
+- Code signing: not yet.
+- Dice are allowed in games players choose to sit down to: physical dice a hand throws, seen by all (D40).
+- Boat upkeep stays at a quarter.
+- Next release: 0.0.13, fixes only, cut from the playable branch once the PC's current batch (quit crash, weather frames) lands; features follow in 0.0.14 after they are proved in Unity.
+- The quiet-hour screen-wait test (T81: windowed, full screen, Direct3D 11) may run again, any time the PC is free; it stops if the user sits down to play. (This lifts the stop of 2026-11-25.)
+- A sandcastle crumbles underfoot where it is trodden.
+- The golden pictures: a fresh contact sheet is made from the 0.0.13 build, each known fault beside its picture; the user looks at it during that playtest.
+
 ## Releases
 
 - 2026-11-24: `v0.0.11-alpha` published at the user's word on 9c67f93a, and `main` moved to it; its slow set: guards 15
