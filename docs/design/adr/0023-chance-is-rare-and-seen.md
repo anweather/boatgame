@@ -2,7 +2,9 @@
 
 **Status:** Accepted (the user, 2026-11-23: "some level of chance, but not like a dice roll chance ... pretty
 visible and not super common so minimal chance and when there is a chance, it should be obvious that something is
-happening that's chance based"). Amends D2.
+happening that's chance based"). Amends D2. Amended by D40 (2026-11-25): a game the players choose to play among themselves may be shuffled and
+dealt by a player's hand in full view; it is not a chance moment, is not counted in the one in ten minutes, and changes
+nothing in the world.
 
 - **Decision:** a few things in the game are left to chance, and each is a **chance moment**: something the player
   can see is undecided while it is undecided, and then sees settle.

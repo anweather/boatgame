@@ -129,6 +129,11 @@ and the sailing word follows once in brackets.
 : A low bank of sand on a wide, shallow reef: a few palms and shallow water
   a long way out. One of the four kinds of island (D13).
 
+**Carved tallies** (a tally)
+: The game's cards (D40): 52 slats of bone and wood, four suits by a carved sign and its dye (fish, shell, bird,
+  star) and thirteen ranks, 1 to 13, by notches cut along the edge in fives, as a tally is kept; read without
+  words. Played at a game board: Casino and Goofspiel (`Scripts/Games/Cards.cs`). Not the chart, nor a sea chart.
+
 **Cave mouth**: **cut**, **collar**, **throat**
 : Where a cave meets the ground with no gap (D29): the **cut** is the whole cells of the ground's grid taken out,
   the **collar** the one loop of the grid's own corners round the cut, at the ground's heights, and the **throat**
@@ -204,6 +209,11 @@ and the sailing word follows once in brackets.
 **Dock**
 : The village's walkway of boards on posts out into the lagoon, where a boat
   is brought in. Two torches burn at its end by night.
+
+**Deal** and **hand**
+: The deal: the tallies given out by the dealer's hand from the top of the shuffled deck, one at a time round the
+  board. A hand: the tallies a player holds, their faces seen only by that player (the host tells each player
+  only their own); the others see backs.
 
 **Deed**
 : One plain fact the game reports for the goals module (D25): got, gave, reached, sighted, charted, caught, raised,
@@ -385,6 +395,12 @@ and the sailing word follows once in brackets.
   dawn, noon, dusk and night; an offering at the storm shrine on the hill brings the next storm in about ten minutes,
   its signs first; the calm stone beside it sends the storm on.
 
+**Game board**
+: A carved slab (by the fire, on the ship's deck) that two players sit at to play a board or tally game: Congkak,
+  Mū tōrere, Kōnane, nine men's morris, Casino, Goofspiel. Its stones are not loose things: the board is a small
+  array the host keeps, a move one or two small numbers the host checks by the game's rules and refuses when
+  illegal (`IGameBoard`, `Scripts/Games/GameBoard.cs`). Sitting at it is being in; the first move starts the round.
+
 **Grab icon**
 : The small picture inside the aim ring showing what a hand would take hold
   of: a lever for the tiller, arrows for the sail ropes, an anchor, an open
@@ -456,6 +472,12 @@ and the sailing word follows once in brackets.
 
 **Rowing place**
 : Where a player takes the ship's two oar handles on the lower deck (D21): one place works every oar along both sides; more places manned add power.
+
+**Take**, **build**, **trail** and **sweep** (Casino)
+: A turn's three plays with one tally: to take mat tallies of its value, sets that add up to it and builds of its
+  value; to build, laying it on mat tallies to make a pile of a value the player still holds (taken whole later);
+  to trail, laying it on the mat. A sweep is a take that clears the mat. The **mat** is the cloth the tallies are
+  laid on face up between the players.
 
 **Trees in the wind**
 : How the palms and the forest's trees move (B165, B177, `SwayPlan`): still in a
@@ -674,6 +696,10 @@ and the sailing word follows once in brackets.
 : Esc or Start: go on, play together, save, load, settings, keys, quit. The
   one place the game puts words on the screen, and few of them.
 
+**Mill**
+: In nine men's morris, three of one player's stones in a row along a line; making one takes a stone of the
+  other's.
+
 **Moon** and **small moon**
 : The moon goes round in a month of 8 days and shows its phase. It has a
   small moon of its own that goes round it in 2.6 days (D15).
@@ -769,6 +795,10 @@ and the sailing word follows once in brackets.
   cannot sail (**in irons**). **Tacking** is turning the bow through the
   wind.
 
+**Pit** and **store**
+: Congkak's hollows: seven pits on each player's side, where the shells are sown one a pit, and a store at the
+  side's end, the bigger hollow that keeps what the player has won.
+
 **Pole star**
 : The one star that stands still, over the north, as high as the latitude.
   The rest of the night sky turns round it (D15). A little brighter than the stars near it, and found by its
@@ -792,6 +822,10 @@ and the sailing word follows once in brackets.
   B48, B50), when no storm comes overhead anywhere, so a new crew gets calm
   water while they find their feet. The one tower 30 km off still storms, as
   the warning sign.
+
+**Prize row**
+: In Goofspiel, the thirteen prize tallies of the star suit laid face up in a row, smallest first or in the order
+  the last loser chose; each turn's highest laid tally takes the next.
 
 **Ram** (ramming)
 : Striking another boat or a creature with your own hull (D24). The hull's
@@ -902,6 +936,11 @@ and the sailing word follows once in brackets.
 **Second ship**
 : A second ship commissioned at a great city's yard as the first was (K27, D34), so a crew can sail two boats at
   once; she needs her own hired hands and their wages.
+
+**Shuffle** and **cut**
+: The shuffle: the shuffler's hands riffling the tallies in full view at the board (D40), the order a pure sum
+  of the world's seed, the shared clock's moment the hands let go and the cut. The cut: how deep into the deck
+  the shuffler's hand divides it, a number only that hand gives. The same on every machine, foreseen by no one.
 
 **Sideways drift** (leeway)
 : How much a boat slides sideways in the wind. A keel keeps it small: it is a foil, lifting against the slide at a

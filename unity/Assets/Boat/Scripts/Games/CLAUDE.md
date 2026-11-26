@@ -4,8 +4,11 @@ The rules of the mini games the owner chose (the village set and the fireside ga
 (`core/World/World.csproj` takes every file here) and tested there (`core/Tests/`). It uses only the `world`
 module and `core/UnityMath`; nothing in the game uses it yet. Nothing here reads the clock, the scene or another
 module: it is told who did what, and the shared clock's time (`GameClock.Now`) each thing was stamped with. Nothing
-is random. Rounds are not saved. The words: `docs/design/GLOSSARY.md` (game post, ribbon, notch, round, count-in,
-tag, home free, the shy, tug rope, drum, echo, throw).
+in the village set is random. Rounds are not saved. The words: `docs/design/GLOSSARY.md` (game post, ribbon, notch, round, count-in,
+tag, home free, the shy, tug rope, drum, echo, throw; for the boards, carved tallies, shuffle and cut).
+
+The boards and the tallies (the second half of this file) are the one place chance is allowed (D40): a shuffle
+made by a player's hand in full view, from the seed, the shared moment and the cut.
 
 Players are ints, the network's player number (`Shared.Me`). Times are doubles in shared-clock seconds. Every number
 is a named setting at the top of its class.
@@ -84,7 +87,7 @@ turn, `ThrowsEach` three); `Throw(player, stamp)` refuses one out of turn (the p
 when a coconut falls off its cup (`Nobody` for a wave or the wind); `Step(now)` ends it `SettleFor` after the last
 throw, most knocked winning, then all stand again.
 
-## What Unity's half must build, in order (G2, G3, G5, G7, G9, G10, G11, G16)
+## What Unity's half must build for the village set, in order (G2, G3, G5, G7, G9, G10, G11, G16)
 
 1. **G2 the game post:** a post from the building kit laid by `Village`, with a crossbar and a knocker; a strike ties
    or unties a ribbon in the player's colour, a closed hand holds; the knocks and falling knocks from new recipes
@@ -110,3 +113,74 @@ throw, most knocked winning, then all stand again.
    shy, the coconuts (`LooseKind`), the basket and the throw log; a hit recorded by the thrower's id.
 
 Checks: `dotnet test core --filter "FullyQualifiedName~GameRoundTests|FullyQualifiedName~BellRaceTests|FullyQualifiedName~HideAndSeekTests|FullyQualifiedName~SandcastleContestTests|FullyQualifiedName~TugTests|FullyQualifiedName~EchoTests|FullyQualifiedName~ThrowTests|FullyQualifiedName~CoconutShyTests"`.
+
+## The boards' and the tallies' rules (G12's core, G13, G17, G19, G21; D40)
+
+Proved by `dotnet test core` (`core/Tests/GameBoardTests.cs`, `CongkakTests`, `MuTorereTests`, `KonaneTests`,
+`MorrisTests`, `CardsTests`, `CasinoTests`, `GoofspielTests`). They use only `Seeded` (the world module) and nothing
+of the village set's files in this folder.
+
+### One interface: `IGameBoard`
+
+Every game is a class that answers the same few questions, so one board component can host any of them:
+
+| Member | What it is |
+|---|---|
+| `Players`, `Played`, `Over`, `Winners` | how many sit at it, moves made, the end, who won (more than one is a tie) |
+| `ToMove(p)` | whether player `p` may move now (Goofspiel: every player who has not laid this turn) |
+| `Legal(p, move)`, `Play(p, move)` | a move checked; played, or refused with nothing changed (`false`) |
+| `Choices(p, list)` | legal moves to light, and for the simple players of the tests (Casino: the plain ones, not every set) |
+| `SeenBy(p)` | the small array to send player `p`; `GameBoard.Everyone` is the host's whole view |
+
+A move is a `BoardMove`: `A` and, for a move from one place to another, `B` (`BoardMove.None` when it is one
+place). Stones in an array are `GameBoard.StoneOf(player)` (1 and 2), empty 0.
+
+| Game | Its array (`SeenBy`) | A move |
+|---|---|---|
+| `Congkak` | 16 cells (pits 0 to 6, store 7, pits 8 to 14, store 15) and whose turn | the pit (`A`) |
+| `MuTorere` | 9 points (0 to 7 round the rim, 8 the middle) and whose turn | `A` to `B` |
+| `Konane` | size by size cells (row times size plus column), whose turn, the phase | a lift: `A`; a jump: `A` to `B` |
+| `Morris` | 24 points, whose turn, the stones in each hand, whether a take is due | a lay or a take: `A`; a move: `A` to `B` |
+| `Casino` | a header (whose turn, dealer, deck left, over, players, last to take), each player's hand (count, faces or `Cards.Hidden`), taken count, sweeps, points; the mat's piles (count, value, owner, compound, faces) | `Casino.Trail(slot)`, `Take(slot, piles)`, `Build(slot, value, piles)`: `B` a mask of mat piles |
+| `Goofspiel` | turn, prize, rolled on, over; each player's points, laid (`Cards.Hidden` to the others), last shown, hand mask; the prize row | the rank laid (`A`) |
+
+Ties: Congkak an even split of stores; Mū tōrere a position a third time; Kōnane none; morris fifty moves without
+a mill (`Morris.MovesWithoutMillForTie`) or a position a third time (`Morris.End` says which end it was); Casino
+and Goofspiel even points. Congkak's sowing is given out as `Congkak.Path` (lift, drop, take, again, sweep, each
+with its pit) so it can be drawn shell by shell; `Congkak.TurnsAtMost` is a guard the 10,000 games never reach.
+
+### The tallies (D40)
+
+`Cards`: 52 tallies, a tally the number `suit * 13 + rank - 1`; suits fish, shell, bird, star. `Cards.Shuffled(seed,
+sharedSeconds, cut)` is the order: a Fisher-Yates whose draws are `Seeded.Unit(seed, moment, cut, i)`, the moment
+the shared clock to the thousandth of a second (`Cards.MomentStepsASecond`). The cut is only an input to the sum
+(the deck is not then turned over at the cut). `Deck` deals round from the top. Casino is two to four players
+(Royal Casino's values: 1 to 13, so a 13 can build); Goofspiel two or three (one hand suit each, the stars the
+prizes).
+
+### What Unity's half must build for the boards (G12 and each game's board task)
+
+- **The board:** a resting place of a new kind with two spots facing each other (more round Casino's mat), the
+  look picking a pit or a point (the aim ring on it), a hand closing to take a stone and opening to lay it. One
+  component holds an `IGameBoard` and draws it from `SeenBy` of the player on this machine; the stones are drawn
+  from the array, not loose things.
+- **The host keeps the board.** A seated player's move goes to the host as a send of `A` and `B`; the host calls
+  `Play` and, refused, sends nothing new (the stone goes back with a dull knock); played, it sends each seated
+  player `SeenBy(that player)` and the onlookers `SeenBy` of a player not seated (for Casino that shows every hand
+  face down). For Congkak it sends the path too.
+- **The tallies held and laid:** your hand fanned in front of you, faces to you only (drawn from your own
+  `SeenBy`); the others' hands as backs. The shuffle is the shuffler's hands at the board: the host takes the
+  moment the hands let go and the cut the hand gave, and deals by `Cards.Shuffled`.
+- **What is sent to whom:** the host alone keeps the moment and the cut until the round is over, and tells each
+  player only their own faces; at the round's end it sends the moment and the cut to all, so any machine can
+  check the deal was the shuffle's (the owner's question, under Open). Goofspiel's laid tally stays with the host until
+  every player has laid.
+- **The end:** `Winners` gives the notches on the board's rail, every tied player one.
+
+### Open
+
+- Whether every machine is sent the moment and cut at the shuffle (each could then work out every hand) or only at
+  the round's end (my pick, so the deal can be checked but not read before).
+- Whether dice or knucklebones between players follow from D40.
+
+Checks: `dotnet test core --filter "FullyQualifiedName~GameBoardTests|FullyQualifiedName~CongkakTests|FullyQualifiedName~MuTorereTests|FullyQualifiedName~KonaneTests|FullyQualifiedName~MorrisTests|FullyQualifiedName~CardsTests|FullyQualifiedName~CasinoTests|FullyQualifiedName~GoofspielTests"`.
