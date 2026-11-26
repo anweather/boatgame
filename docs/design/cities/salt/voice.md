@@ -132,3 +132,16 @@ lake, the well sweep.
 > Salter: Counted at the far end. Full weight, if the barrels are twenty. Light, if they're nineteen.
 
 See also [people](people.md), [the compendium](../README.md).
+
+## The murmur (K32)
+
+The owner's answer of 2026-11-26: "a wordless murmur per city". Nobody hears their words aloud: a line is heard as a
+murmur, a beat a syllable, in this city's rhythm, and only the player spoken to reads the words, as lettering in the
+air. Here, the counters: level, even beats with a clear pause after every number. The numbers are the `murmur` block of [voice.json](voice.json) (`unity/Assets/Boat/Scripts/Talk/Murmur.cs`
+times a line by them): a syllable 0.17 s (give or take 3%), 0.06 s between words and 0.8 s between
+sentences, 0.1 s before they speak, pitch +0 semitones, +0 at a sentence's end and +1 at a question's, loudness 0.5,
+the second half of a sentence at 1 of it, 0 beats of echo first, 0.5 s more after a number, no
+syllable of a word stressed above another. A child speaks five semitones higher, the old two lower, each a
+little their own. Said by a grown person here, "The wind is getting up by noon. Twelve jars, then home?" is 12 beats in
+3.99 s (0.332 s a beat), +0.1 semitones, loudness 0.50 (`TalkTests.EachCitysMurmurHasItsOwnRhythm`). Proposed for the
+owner, like the rest of the voice.

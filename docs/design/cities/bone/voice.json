@@ -2,6 +2,7 @@
   "theme": "bone",
   "name": "the bone city",
   "rhythm": "The echo: low, slow, short whole sentences with long silences; they answer by first saying back the other's last words, then a pause, then their own, as the listeners in the rib hall repeat what they heard so the count is right. Proposed for the owner.",
+  "murmur": { "syllable": 0.26, "spread": 0.08, "wordGap": 0.1, "sentenceGap": 1.4, "before": 0.3, "pitch": -5, "fall": -3, "question": 1, "loud": 0.45, "second": 1, "lead": 2, "leadGap": 0.8, "afterNumber": 0, "stress": "first" },
   "greetings": ["Come ashore.", "Ashore.", "You are in out of the wind.", "Quiet in."],
   "leaveTakings": ["Go clean.", "Until the count.", "The lamps are lit behind you."],
   "yes": ["To the cone. So.", "So.", "That is so."],

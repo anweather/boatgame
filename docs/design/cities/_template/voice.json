@@ -2,6 +2,7 @@
   "theme": "<the theme's id in the code>",
   "name": "<the city in words>",
   "rhythm": "<a line: how they speak and why>",
+  "murmur": { "syllable": 0.2, "spread": 0.1, "wordGap": 0.06, "sentenceGap": 0.8, "before": 0.1, "pitch": 0, "fall": -1, "question": 1, "loud": 0.5, "second": 1, "lead": 0, "leadGap": 0, "afterNumber": 0, "stress": "first" },
   "greetings": ["<a greeting>"],
   "leaveTakings": ["<a leave-taking>"],
   "yes": ["<yes>"],

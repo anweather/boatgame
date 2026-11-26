@@ -1,10 +1,11 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// How a person's day is made (K31): the day is laid in slots of a quarter hour, from the bottom up, in this order: at home; asleep from the city's bedtime to its waking (and through the noon rest where its people sleep then); at work in the city's hours (the old in the morning only; between two spans at home, or resting at work when home is far, even through the city's noon rest; children out playing by the house); the household's shopper at the market on its days, a child sent to the well on its days, the old sitting at the market; out at dusk (the inn, or the great building where the city sits there, when it is near enough to sit a while; else by the fire in the street); the city's own customs; what their needs ask of them; the night watch for those who keep it; then the weather (rain empties the market and calls the children in, a storm's first sign sends the fishers home, a storm keeps everyone in); and for the giant's back its still hour, when no one walks; the day ends where it began, so the last quarter hour is spent where midnight finds them. The stays are then joined by walks along the streets: a walk to a place set for an hour leaves early to be there on it (but never out of bed early: from sleep they rise and go), a walk the weather or a sign started leaves at once (in the hour the sign shows; after that it is planned for) and is always walked, a stay too short to reach, or from which they could not be home by bedtime, is not gone to, and no one walks through the giant's hour.
+// How a person's day is made (K31): the day is laid in slots of a quarter hour, from the bottom up, in this order: at home; asleep from the city's bedtime to its waking (and through the noon rest where its people sleep then); at work in the city's hours (the old in the morning only; between two spans at home, or resting at work when home is far, even through the city's noon rest; children out playing by the house); the household's shopper at the market on its days, a child sent to the well on its days, the old sitting at the market; out at dusk (the inn, or the great building where the city sits there, when it is near enough to sit a while; else by the fire in the street); the city's own customs; what their needs ask of them; the night watch for those who keep it; then the weather (rain empties the market and calls the children in, a storm's first sign sends the fishers home, a storm keeps everyone in); and for the giant's back its still hour, when no one walks; the day ends where it began, so the last quarter hour is spent where midnight finds them. The stays are then joined by walks along the streets: a walk to a place set for an hour leaves early to be there on it (but never out of bed early: from sleep they rise and go), a walk the weather or a sign started leaves at once (in the hour the sign shows; after that it is planned for) and is always walked, a stay too short to reach, or from which they could not be home by bedtime, is not gone to, and no one walks through the giant's hour. A day that walks more than PeopleSettings.mostWalkHours is made again more thriftily, a step at a time until it fits: first no walk home at noon (they rest at work), then no outing farther than the fire in their street (no inn, no sitting at the market for the old, no call at a debtor's door), then no errands (the shopping, the well, the city's customs, looking for what their trade lacks), and last the work done at their own door (the net mended, the loom set up at home). The night watch is kept by the share of its job who live nearest the post (Folk.Watches); one too far to walk home and back within the day sleeps by day at the post.
 public static class DayPlanner
 {
     public const int Salt = 5101;
+    public const int NoNoonHome = 1, NoOutings = 2, NoErrands = 3, DoorWork = 4;
 
     struct Want
     {
@@ -25,12 +26,24 @@ public static class DayPlanner
 
     public static PersonDay Make(Folk f, Person p, int day, DaySky sky, Settlement stock)
     {
+        PersonDay least = null;
+        for (int thrift = 0; thrift <= f.settings.mostThrift; thrift++)
+        {
+            var d = Make(f, p, day, sky, stock, thrift);
+            if (d.WalkHours <= f.settings.mostWalkHours) return d;
+            if (least == null || d.WalkHours < least.WalkHours - 1e-4f) least = d;
+        }
+        return least;
+    }
+
+    static PersonDay Make(Folk f, Person p, int day, DaySky sky, Settlement stock, int thrift)
+    {
         var ps = f.settings;
         var c = f.customs;
         int n = ps.Slots;
         float sh = ps.slotHours;
         var w = new Want[n];
-        var result = new PersonDay { who = p, day = day };
+        var result = new PersonDay { who = p, day = day, thrift = thrift };
         var needs = Needs.Of(f, p, day, sky, stock);
         result.needs.AddRange(needs);
         int house = System.Math.Max(0, p.household);
@@ -53,14 +66,16 @@ public static class DayPlanner
         }
         if (c.rest != null) Paint(c.rest.from, c.rest.to, c.restSleeps ? Doing.Asleep : Doing.Rest, "rest", "home");
         bool works = p.work != null && p.age != AgeBand.Child;
+        bool atDoor = thrift >= DoorWork;
+        string workAt = atDoor ? "home" : "work";
         if (works)
         {
-            bool far = p.home != null && (p.work.at - p.home.at).magnitude > ps.noonWalkMostHours * ps.MetresAnHour;
+            bool far = !atDoor && (thrift >= NoNoonHome || p.home != null && (p.work.at - p.home.at).magnitude > ps.noonWalkMostHours * ps.MetresAnHour);
             for (int k = 0; k < c.work.Length; k++)
             {
                 var span = c.work[k];
                 float to = p.age == AgeBand.Old ? Mathf.Min(span.to, c.oldWorkTo) : span.to;
-                if (to > span.from) Paint(span.from, to, Doing.Work, "work:" + p.trade, "work");
+                if (to > span.from) Paint(span.from, to, Doing.Work, "work:" + p.trade, workAt);
                 if (far && k + 1 < c.work.Length && to >= span.to) Paint(span.to, c.work[k + 1].from, Doing.Rest, "rest", "work");
             }
         }
@@ -68,7 +83,7 @@ public static class DayPlanner
         {
             foreach (var span in c.work)
                 if (Fixed(11) < ps.childPlayShare) Paint(span.from + 1f, span.to, Doing.Play, "play", "outside");
-            if ((day + house) % System.Math.Max(1, ps.wellEveryDays) == 0 && c.work.Length > 0)
+            if (thrift < NoErrands && (day + house) % System.Math.Max(1, ps.wellEveryDays) == 0 && c.work.Length > 0)
             {
                 var span = c.work[0];
                 float at = span.from + U(12) * Mathf.Max(0f, span.to - span.from - ps.errandHours);
@@ -79,14 +94,14 @@ public static class DayPlanner
         bool shopper = IsShopper(f, p);
         float still = c.still ? c.StillFrom(f.town.seed, sh) : float.NaN;
         var hungry = needs.Find(x => x.kind == NeedKind.Hungry);
-        if (c.market.Length > 0 && (shopper && (day + house) % System.Math.Max(1, ps.shopEveryDays) == 0 || p.age == AgeBand.Old && Fixed(13) < ps.oldMarketShare))
+        if (c.market.Length > 0 && (shopper && thrift < NoErrands && (day + house) % System.Math.Max(1, ps.shopEveryDays) == 0 || p.age == AgeBand.Old && thrift < NoOutings && Fixed(13) < ps.oldMarketShare))
         {
             var span = c.market[System.Math.Min(c.market.Length - 1, (int)(U(14) * c.market.Length))];
             float hours = shopper ? ps.marketHours : ps.oldMarketHours;
             float at = span.from + U(15) * Mathf.Max(0f, span.to - span.from - hours);
             Paint(at, Mathf.Min(span.to, at + hours), Doing.Market, hungry != null ? "hungry" : "market", "market", good: hungry?.good);
         }
-        if (works)
+        if (works && thrift < NoErrands)
             foreach (var need in needs)
                 if (need.kind == NeedKind.Short && c.market.Length > 0 && f.town.Spot(TalkSpotKind.Market) is TalkSpot market && WalkHours(f, p.work.at, market.at) <= ps.duskWalkMostHours)
                 {
@@ -98,26 +113,29 @@ public static class DayPlanner
         if (p.age != AgeBand.Child && Fixed(16) < c.duskShare && hungry == null && !worried)
         {
             var place = Townsfolk.WhereOf(f.town, new[] { c.duskWhere }, p.home != null ? p.home.at : Vector2.zero);
-            bool near = place != null && p.home != null && (place.at - p.home.at).magnitude <= ps.duskWalkMostHours * ps.MetresAnHour && WalkHours(f, p.home.at, place.at) <= ps.duskWalkMostHours;
+            bool near = thrift < NoOutings && place != null && p.home != null && (place.at - p.home.at).magnitude <= ps.duskWalkMostHours * ps.MetresAnHour && WalkHours(f, p.home.at, place.at) <= ps.duskWalkMostHours;
             if (near) Paint(c.duskFrom, c.duskTo, c.duskWhere == "great" ? Doing.Great : Doing.Gather, "gather", c.duskWhere);
             else Paint(c.duskFrom, c.duskTo, Doing.Gather, "fire", "outside");
         }
         for (int k = 0; k < c.customs.Length; k++)
         {
             var cu = c.customs[k];
-            if (cu.For(p) && Fixed(20 + k) < cu.share) Paint(cu.from, cu.to, cu.doing, cu.why, cu.where);
+            if (thrift < NoErrands && cu.For(p) && Fixed(20 + k) < cu.share) Paint(cu.from, cu.to, cu.doing, cu.why, cu.where);
         }
         var owed = needs.Find(x => x.kind == NeedKind.Owed);
-        if (owed != null && owed.debtor.home != null && p.home != null && WalkHours(f, p.home.at, owed.debtor.home.at) <= ps.duskWalkMostHours) Paint(c.duskFrom, c.duskFrom + ps.visitHours, Doing.Visit, "visit", "debtor", name: owed.debtor.name);
+        if (thrift < NoOutings && owed != null && owed.debtor.home != null && p.home != null && WalkHours(f, p.home.at, owed.debtor.home.at) <= ps.duskWalkMostHours) Paint(c.duskFrom, c.duskFrom + ps.visitHours, Doing.Visit, "visit", "debtor", name: owed.debtor.name);
         if (worried && p.age == AgeBand.Child)
             for (int i = 0; i < n; i++)
                 if (Is(i, Doing.Play)) w[i] = new Want { doing = Doing.Home, why = "worried", place = "home" };
         for (int k = 0; k < c.watches.Length; k++)
         {
             var wa = c.watches[k];
-            if (p.job != wa.job || Fixed(40 + k) >= wa.share) continue;
-            Paint(0f, 24f, Doing.Home, "home", "home");
-            Paint(wa.sleepFrom, wa.sleepTo, Doing.Asleep, "asleep", "home");
+            if (!f.Watches(p, k)) continue;
+            var post = Townsfolk.WhereOf(f.town, wa.where.Split('|'), p.home != null ? p.home.at : Vector2.zero);
+            bool lodges = post != null && p.home != null && WalkHours(f, p.home.at, post.at) * 2f > ps.mostWalkHours;
+            if (lodges) Paint(0f, 24f, Doing.Rest, "rest", wa.where);
+            else Paint(0f, 24f, Doing.Home, "home", "home");
+            Paint(wa.sleepFrom, wa.sleepTo, Doing.Asleep, "asleep", lodges ? wa.where : "home");
             if (wa.from > wa.to)
             {
                 Paint(wa.from, 24f, Doing.Watch, wa.why, wa.where);
@@ -202,7 +220,10 @@ public static class DayPlanner
             case "work":
                 return p.work != null ? (p.work.at + Offset(f, p, "work", ps.spotSpreadMetres), p.work) : (home, null);
             case "outside":
-                return f.routes.graph.nodes.Count > 0 ? (f.routes.graph.nodes[f.routes.NodeOf(home)] + Offset(f, p, "outside", ps.outsideSpreadMetres), null) : (home, null);
+                if (f.routes.graph.nodes.Count == 0) return (home, null);
+                var toward = f.routes.graph.nodes[f.routes.NodeOf(home)] - home;
+                if (toward.magnitude > ps.outsideMetres) toward = toward.normalized * ps.outsideMetres;
+                return (home + toward + Offset(f, p, "outside", ps.outsideSpreadMetres), null);
             case "debtor":
                 var d = p.owedBy;
                 return d?.home != null ? (d.home.at + Offset(f, p, "debtor", ps.homeSpreadMetres), null) : (home, null);

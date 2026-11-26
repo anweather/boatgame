@@ -2,6 +2,7 @@
   "theme": "hulks",
   "name": "the city of lashed hulks",
   "rhythm": "The hagglers: fast, one long run of clauses lashed with 'and', every talk a swap, neighbours finishing each other's sentences; a pause when the deck lifts. As the hulls are tied each to the next, so is every sentence.",
+  "murmur": { "syllable": 0.12, "spread": 0.2, "wordGap": 0.02, "sentenceGap": 0.25, "before": 0, "pitch": 1, "fall": -1, "question": 2, "loud": 0.7, "second": 1, "lead": 0, "leadGap": 0, "afterNumber": 0, "stress": "last" },
   "greetings": [
     "What've you brought, and what'll you take for it?",
     "Holding?",

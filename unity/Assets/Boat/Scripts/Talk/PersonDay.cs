@@ -98,7 +98,7 @@ public sealed class DayPart
 public sealed class PersonDay
 {
     public Person who;
-    public int day;
+    public int day, thrift;
     public readonly List<DayPart> parts = new();
     public readonly List<Need> needs = new();
 
@@ -127,6 +127,8 @@ public sealed class PersonDay
             if (p.doing == d) h += p.Hours;
         return h;
     }
+
+    public float WalkHours => Hours(Doing.Walk);
 
     public float WalkMetres
     {

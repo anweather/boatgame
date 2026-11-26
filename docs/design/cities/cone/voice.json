@@ -2,6 +2,7 @@
   "theme": "cone",
   "name": "the terraced cone",
   "rhythm": "the forecasters: short formal pronouncements of three to six words, mostly in the future tense, a pause between; they read the plume a day ahead and call down terraces, so they say what will come and never guess",
+  "murmur": { "syllable": 0.2, "spread": 0.05, "wordGap": 0.12, "sentenceGap": 1, "before": 0.2, "pitch": 1, "fall": -4, "question": 0, "loud": 0.6, "second": 1, "lead": 0, "leadGap": 0, "afterNumber": 0, "stress": "first" },
   "greetings": ["The plume stands.", "A clear reading to you.", "And a long one.", "You came in before the lean."],
   "leaveTakings": ["Go while the lean holds.", "Be down before the lamps.", "The fire will keep."],
   "yes": ["It will.", "So it will be."],

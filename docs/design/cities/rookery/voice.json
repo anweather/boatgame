@@ -2,6 +2,7 @@
   "theme": "rookery",
   "name": "the cliff city of the birds",
   "rhythm": "The terse: one to three words at a time, shouted over the birds and the wind, then silence; the hands say the rest. A long sentence means something is wrong.",
+  "murmur": { "syllable": 0.16, "spread": 0.1, "wordGap": 0.15, "sentenceGap": 1.5, "before": 0, "pitch": 3, "fall": -2, "question": 1, "loud": 0.9, "second": 1, "lead": 0, "leadGap": 0, "afterNumber": 0, "stress": "first" },
   "greetings": ["Up.", "Down.", "Rope?", "Ship.", "Dusk."],
   "leaveTakings": ["Rope.", "Dusk.", "Hold.", "Good rope."],
   "yes": ["Sound.", "Holds.", "(a thumb pressed down on the other fist)"],

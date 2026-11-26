@@ -1,8 +1,10 @@
-// Every number the talk's rules use (D50), as fields, so play, the tests and the tool can each set their own: how near and how long a look starts talk, how far a voice carries, how long before a person says the same thing again, the hours of a person's day, and how directions are found and said.
+// Every number the talk's rules use (D50), as fields, so play, the tests and the tool can each set their own: how near a wave opens talk and how near and how long a look earns a nod, how near and how often a person passing says why they are about, how far a voice carries, how long before a person says the same thing again, the hours of a person's day, and how directions are found and said.
 public sealed class TalkSettings
 {
     public float addressMetres = 3f, lookDegrees = 20f, lookSeconds = 0.6f;
-    public float leaveMetres = 6f, awaySeconds = 2f;
+    public float waveMetres = 5f, leaveMetres = 6f;
+    public float passMetres = 8f, passWordsMetres = 3f;
+    public double reasonEverySeconds = 90.0;
     public float callMetres = 12f, hearMetres = 14f;
     public double callGapSeconds = 8.0;
     public float followSeconds = 3f;

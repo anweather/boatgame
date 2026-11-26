@@ -108,3 +108,16 @@ say the other morning by its name.
 > Crew: "Will we?"
 > Knapper: "You will. With this glass. They will pay at the yard. Back before the other morning, no. Back in two days.
 > The lean says fair."
+
+## The murmur (K32)
+
+The owner's answer of 2026-11-26: "a wordless murmur per city". Nobody hears their words aloud: a line is heard as a
+murmur, a beat a syllable, in this city's rhythm, and only the player spoken to reads the words, as lettering in the
+air. Here, the forecasters: even beats, a firm gap between words and a long one between pronouncements, falling hard at the end. The numbers are the `murmur` block of [voice.json](voice.json) (`unity/Assets/Boat/Scripts/Talk/Murmur.cs`
+times a line by them): a syllable 0.2 s (give or take 5%), 0.12 s between words and 1 s between
+sentences, 0.2 s before they speak, pitch +1 semitones, -4 at a sentence's end and +0 at a question's, loudness 0.6,
+the second half of a sentence at 1 of it, 0 beats of echo first, 0 s more after a number, the
+stress on a word's first syllable. A child speaks five semitones higher, the old two lower, each a
+little their own. Said by a grown person here, "The wind is getting up by noon. Twelve jars, then home?" is 12 beats in
+4.69 s (0.391 s a beat), +0.3 semitones, loudness 0.59 (`TalkTests.EachCitysMurmurHasItsOwnRhythm`). Proposed for the
+owner, like the rest of the voice.

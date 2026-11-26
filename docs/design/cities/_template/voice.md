@@ -35,3 +35,7 @@ How they say where they live and give directions, by which landmarks.
 ## Three exchanges
 
 A greeting at the quay, asking the way, being offered a job. No interface text.
+
+## The murmur (K32)
+
+<how their wordless murmur goes, and why: its numbers are the `murmur` block of voice.json (a syllable's length and give, the gaps between words and sentences, the pause before they speak, the pitch, its fall or lift at a sentence's end and a question's rise, how loud, the second half's loudness, any echo first, any pause after a number, which syllable is stressed)>

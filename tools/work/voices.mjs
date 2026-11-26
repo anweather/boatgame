@@ -1,9 +1,9 @@
-// Writes the talk module's voices (`unity/Assets/Boat/Scripts/Talk/CityVoices.cs`, D50, and K31's days: what they care about, their trades and where each works, the reasons they give) from the city compendium's voice.json files, so the code says what the compendium says; `--check` writes nothing and fails when the file is not what the compendium would write. Run as `node tools/work/voices.mjs [--check]`.
+// Writes the talk module's voices (`unity/Assets/Boat/Scripts/Talk/CityVoices.cs`, D50, its murmur's numbers, K32, and K31's days: what they care about, their trades and where each works, the reasons they give) from the city compendium's voice.json files, so the code says what the compendium says; `--check` writes nothing and fails when the file is not what the compendium would write. Run as `node tools/work/voices.mjs [--check]`.
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { root } from '../lib/machine.mjs';
-import { compendium, foldersHere, folderOf, kitsHere, themesFile, themesIn } from './cities.mjs';
+import { compendium, foldersHere, folderOf, kitsHere, murmurNumbers, themesFile, themesIn } from './cities.mjs';
 
 export const voicesFile = 'unity/Assets/Boat/Scripts/Talk/CityVoices.cs';
 const lists = ['greetings', 'leaveTakings', 'yes', 'no', 'thanks', 'oaths', 'sayings', 'neverSaid'];
@@ -18,11 +18,16 @@ const dayBooks = ['trades', 'reasons', 'work'];
 const s = (t) => '"' + String(t).replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"';
 const arr = (a) => `new[] { ${a.map(s).join(', ')} }`;
 const map = (o) => `new Dictionary<string, string> { ${Object.entries(o).map(([k, v]) => `[${s(k)}] = ${s(v)}`).join(', ')} }`;
+const num = (n) => {
+  const t = String(n);
+  return (/[.e]/.test(t) ? t : t + '.0').replace(/^(-?)\./, '$10.') + 'f';
+};
+const murmur = (m) => `new CityMurmur { ${murmurNumbers.map((k) => `${k} = ${num(m[k])}`).join(', ')}, stress = ${s(m.stress)} }`;
 const book = (o) => `new Dictionary<string, string[]> { ${Object.entries(o).map(([k, v]) => `[${s(k)}] = ${arr(v)}`).join(', ')} }`;
 
 export function voiceSource(id, plan, v) {
   const t = v.talk;
-  const lines = [`id = ${s(id)}`, `plan = ${s(plan)}`, `name = ${s(v.name)}`, `rhythm = ${s(v.rhythm)}`];
+  const lines = [`id = ${s(id)}`, `plan = ${s(plan)}`, `name = ${s(v.name)}`, `rhythm = ${s(v.rhythm)}`, `murmur = ${murmur(v.murmur)}`];
   for (const k of lists) lines.push(`${k} = ${arr(v[k])}`);
   for (const k of talkWords) lines.push(`${k} = ${s(t[k])}`);
   for (const k of talkMaps) lines.push(`${k} = ${map(t[k])}`);

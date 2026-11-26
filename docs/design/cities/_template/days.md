@@ -20,3 +20,7 @@ What rain, a storm's first sign and their creature's sign change, and what a pla
 ## What they need, and what they ask
 
 Hungry, short of what their work uses, owed coins, worried: what each changes in their day, and the ask it makes.
+
+## How far they walk (K32)
+
+<at a stroll (2.13 m/s), nobody more than about three game hours a day; the figures when a world lays the city>

@@ -68,8 +68,32 @@ and the sailing word follows once in brackets.
 **Talk**, **line** and **talk kind**
 : A person of a settlement speaking (D50, `Scripts/Talk/`): a **line** is one turn, at most two short sentences and
   perhaps a gesture, of one **talk kind** (greeting, nod, leave-taking, yes, no, thanks, where I live, the way, the way
-  over the sea, the weather's sign, an ask said aloud, taken, refused, done, what I heard), made from its city's voice.
-  Never interface text. Started and ended by standing near, looking and walking off; no button.
+  over the sea, the weather's sign, an ask said aloud, taken, refused, done, what I heard, a reason said in passing),
+  made from its city's voice. Never interface text. Opened and closed by a **wave** (below), or closed by walking off;
+  a look alone gets at most a nod; no button. Only the player spoken to reads the **lettering** (the words in the air
+  by the speaker); everyone else within hearing hears the **murmur**.
+
+**Wave**
+: An open, empty hand raised at a person within reach (K32, the owner's answer of 2026-11-26): the one way to open talk
+  with them, and to close it again. Not a button: a pose of the hand, as an empty hand held out toward a place asks the
+  way.
+
+**Murmur**
+: The wordless voice people speak in (K32, `Murmur`): a beat a syllable of the line, timed by the city's rhythm (its
+  `voice.json`'s `murmur` block: how long a syllable, the gaps, the pause before speaking, the pitch and its fall or
+  rise, how loud, the stress) and the speaker's own pitch. Heard by everyone within hearing; the words are read only by
+  the player spoken to.
+
+**Stroll**
+: The pace a settlement's people walk at (K32): two thirds of the player's, 2.13 m/s, 107 m a game hour. A person's
+  day is kept under about three game hours of it; one too far from their work does it at their own **door** (the net
+  mended, the loom set up at home).
+
+**Giver** (of an ask)
+: The person whose need an ask is (K32, `AskGivers`): every ask on the board is one person's, the board where their
+  tokens hang; they offer it face to face too, and thank and pay when it is done. An ask with no one obvious behind it
+  has one all the same: the bell off a wreck is asked for by the household whose old one lost that boat, a beast driven
+  off by the fishers or gatherers whose ground it troubles.
 
 **Ask token**
 : The small thing an asker holds out while saying their ask aloud (D50; a chalk tally, a knotted cord, each city its
@@ -88,8 +112,8 @@ and the sailing word follows once in brackets.
 
 **Household**, **kin** and **friends**
 : The people who share a home (K31): its members are each other's kin; each person has one or two friends from the
-  homes nearest. The working grown of a household share a job, and it lives as near as it can to its first worker's
-  work.
+  homes nearest. The working grown of a household share a job; the jobs go to the households living nearest their work
+  (K32), the town's shares kept.
 
 **Trade** and **workplace**
 : A person's own work in their city's words (K31; the compendium's `days.trades`: a salter, a rib-hall keeper, a
@@ -99,7 +123,8 @@ and the sailing word follows once in brackets.
 **Reason** (a person's)
 : Why a person is doing what they are doing, in a short line in their city's voice (K31, `Reasons`, the compendium's
   `days.reasons` and `days.work`): "The pans want raking before the sun's high." Words in the world, never interface
-  text.
+  text. Said now and then as they pass a player (K32): a murmur unless they pass close, and never the same words to one
+  player twice within ten minutes; where they live they say only when talked to.
 
 **The giant's hour**
 : One fixed hour of each game day on the giant's back, the same every day of a world and set by its seed (K31,
