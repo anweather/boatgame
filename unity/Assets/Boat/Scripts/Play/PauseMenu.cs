@@ -41,6 +41,7 @@ public class PauseMenu : MonoBehaviour
 
     void Awake()
     {
+        useGUILayout = Open;
         Settings.Load();
         SettingsApplied.Apply();
     }
@@ -377,6 +378,7 @@ public class PauseMenu : MonoBehaviour
     public void Show(bool open)
     {
         Open = open;
+        useGUILayout = open;
         page = Page.Main;
         aimed = -1;
         var net = NetSession.Instance;
