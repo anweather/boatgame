@@ -119,12 +119,44 @@ public class Boat : MonoBehaviour
 
     bool Roused => wakeAsked || !Alongside && (Crew.Count > 0 || Cargo.Count > 0 || shoves.Count > 0) || TiedTo == null;
 
+    readonly Vector3[] ridePlaces = new Vector3[5];
+    readonly float[] rideHeights = new float[5];
+    readonly Vector3[] rideFlow = new Vector3[5];
+    int rideSkipped;
+
+    public const float RidesNear = 300f;
+    public const int FarRidesEvery = 4;
+    public static int Rides, RidesSkipped;
+
+    bool RideSeen()
+    {
+        var cam = Camera.main;
+        return cam == null || (cam.transform.position - restAt).sqrMagnitude < RidesNear * RidesNear;
+    }
+
     void Ride(Sea sea)
     {
+        if (!RideSeen() && ++rideSkipped < FarRidesEvery)
+        {
+            RidesSkipped++;
+            return;
+        }
+        rideSkipped = 0;
+        Rides++;
+        var turned = Quaternion.Euler(0f, restYaw, 0f);
+        Vector3 ahead = turned * Vector3.forward * design.length, beside = turned * Vector3.right * design.beam;
         var at = restAt;
-        at.y = sea.HeightAt(at) + restAfloat;
+        ridePlaces[0] = at;
+        ridePlaces[1] = at + ahead * 0.5f;
+        ridePlaces[2] = at - ahead * 0.5f;
+        ridePlaces[3] = at + beside * 0.5f;
+        ridePlaces[4] = at - beside * 0.5f;
+        sea.SampleHere(ridePlaces, 5, rideHeights, rideFlow);
+        at.y = rideHeights[0] + restAfloat;
+        var along = ahead + Vector3.up * (rideHeights[1] - rideHeights[2]);
+        var across = beside + Vector3.up * (rideHeights[3] - rideHeights[4]);
         Body.MovePosition(at);
-        Body.MoveRotation(Level(sea, at, Quaternion.Euler(0f, restYaw, 0f)) * Quaternion.Euler(0f, 0f, RestHeel));
+        Body.MoveRotation(Quaternion.LookRotation(along, Vector3.Cross(along, across)) * Quaternion.Euler(0f, 0f, RestHeel));
     }
 
     void RestWhenStill()

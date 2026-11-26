@@ -115,16 +115,23 @@ public static class SeaSampler
         return bed;
     }
 
+    static readonly Vector3[] onePlace = new Vector3[1];
+    static readonly float[] oneHeight = new float[1];
+    static readonly Vector3[] oneVelocity = new Vector3[1];
+
     public static (float height, Vector3 velocity) One(Sea sea, Vector3 place)
     {
-        Room(1);
-        var waves = sea.Waves;
-        waves.Pack(a, b, new Vector2(place.x, place.z));
-        var (ox, oz) = sea.Origin;
-        float4 r = Point(a, b, waves.count, 4, new float2((float)(place.x - ox), (float)(place.z - oz)), sea.Rough(place), new float2((float)ox, (float)oz), BedAt(place), waves.SurfNow(sea.level));
-        double world = GameClock.World;
-        sea.whirlpools.Around(sea.seed, new Vector2(place.x, place.z));
-        return (sea.level + r.w + sea.whirlpools.Dip(place, world), new Vector3(r.x, r.y, r.z) + sea.whirlpools.Flow(place, world));
+        onePlace[0] = place;
+        Here(sea, onePlace, 1, oneHeight, oneVelocity);
+        return (oneHeight[0], oneVelocity[0]);
+    }
+
+    public static void Here(Sea sea, Vector3[] places, int n, float[] height, Vector3[] velocity)
+    {
+        if (n <= 0) return;
+        Room(n);
+        Prepare(sea, places, n, a, b, at, result).Run(n);
+        Finish(sea, places, n, result, height, velocity);
     }
 
     public static void Sample(Sea sea, Vector3[] places, int n, float[] height, Vector3[] velocity)
@@ -135,7 +142,10 @@ public static class SeaSampler
         Finish(sea, places, n, result, height, velocity);
     }
 
-    public static JobHandle Schedule(Sea sea, Vector3[] places, int n, NativeArray<float4> a, NativeArray<float4> b, NativeArray<float3> at, NativeArray<float4> result)
+    public static JobHandle Schedule(Sea sea, Vector3[] places, int n, NativeArray<float4> a, NativeArray<float4> b, NativeArray<float3> at, NativeArray<float4> result) =>
+        Prepare(sea, places, n, a, b, at, result).Schedule(n, 32);
+
+    static Job Prepare(Sea sea, Vector3[] places, int n, NativeArray<float4> a, NativeArray<float4> b, NativeArray<float3> at, NativeArray<float4> result)
     {
         Room(1);
         var waves = sea.Waves;
@@ -147,7 +157,7 @@ public static class SeaSampler
         {
             a = a, b = b, at = at, result = result, count = waves.count, iterations = 4,
             bed = BedAt(places[0]), surf = waves.SurfNow(sea.level), origin = new float2((float)ox, (float)oz),
-        }.Schedule(n, 32);
+        };
     }
 
     public static void Finish(Sea sea, Vector3[] places, int n, NativeArray<float4> result, float[] height, Vector3[] velocity)

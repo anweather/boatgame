@@ -269,6 +269,8 @@ public class Sea : MonoBehaviour, ISeaSurface, IBreakingSea
     /// once on the worker threads (SeaSampler): for a hull's corners.</summary>
     public void SampleMany(Vector3[] places, int n, float[] height, Vector3[] velocity) => SeaSampler.Sample(this, places, n, height, velocity);
 
+    public void SampleHere(Vector3[] places, int n, float[] height, Vector3[] velocity) => SeaSampler.Here(this, places, n, height, velocity);
+
     /// <summary>The surface's height (world y) at a point.</summary>
     public float HeightAt(Vector3 at) => Sample(at).height;
 
