@@ -1,13 +1,17 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The world's own sounds where they come from (B05): each of the village's fires, a crackle and a low roar by its size, banked low by day; the surf on the shore nearest the ears, a wash that crashes and runs out with the breaking waves' period (Surf, the same numbers the waves are drawn and floated with), louder with the sea's height and quieter on a sheltered shore; and the cries of the birds of a colony near the ears, each bird at moments fixed by the seed and the clock (D2), more often when alarmed and none on the roost at night.
+// The world's own sounds where they come from (B05): each of the village's fires, a crackle and a low roar by its size, banked low by day; the surf at the nearest water where the open sea's waves break (SurfHeard: a reef's crest even in a calm, never its lagoon), heard from 200 m off in a calm to 700 m in a metre's swell, a wash that crashes and runs out with the breaking waves' period there (Surf, the same numbers the waves are drawn and floated with); and the cries of the birds of a colony near the ears, each bird at moments fixed by the seed and the clock (D2), more often when alarmed and none on the roost at night.
 public class WorldSound : MonoBehaviour
 {
-    public const float FireLevel = 0.55f, BankedShare = 0.3f, SurfLevel = 0.5f, CryLevel = 0.35f, CriesWithin = 260f, ColoniesWithin = 2500f;
+    public const float FireLevel = 0.55f, BankedShare = 0.3f, SurfLevel = 1f, CryLevel = 0.35f, CriesWithin = 260f, ColoniesWithin = 2500f;
 
     readonly List<Voice> fires = new();
     Voice surf;
+    Vector2 breakAt;
+    readonly List<SurfBed> beds = new();
+    bool breaking;
+    float nextBreakLook, heardFar;
     AudioClip[] cries;
     readonly List<Colony> colonies = new();
     readonly List<IslandPlan> islands = new();
@@ -122,34 +126,70 @@ public class WorldSound : MonoBehaviour
             return;
         }
         var xz = new Vector2(ear.x, ear.z);
-        var bed = isles.BedAt(xz);
-        if (!bed.present)
-        {
-            surf.source.volume = 0f;
-            return;
-        }
-        var here = bed.At(xz);
-        Vector2 way = bed.WayAt(xz);
-        if (way.sqrMagnitude < 1e-6f)
-        {
-            surf.source.volume = 0f;
-            return;
-        }
-        var shore = xz + way * here.w;
-        var outside = shore - way * 25f;
-        var cell = bed.At(outside);
         var s = sea.Waves.SurfNow(sea.level);
-        float h0 = Surf.Height0(s.hs, sea.Rough(new Vector3(shore.x, 0f, shore.y))) * bed.ShelterAt(new Unity.Mathematics.float2(outside.x, outside.y));
-        float incoming = Mathf.Clamp(cell.z / Surf.BreakDepthPerHeight, 0f, h0);
-        float lee = Surf.Lee(new Unity.Mathematics.float2(way.x, way.y), s.toward);
-        float high = incoming * lee;
-        float wobble = Surf.Wobble(new Unity.Mathematics.float2(outside.x, outside.y));
-        float crash = Mathf.Lerp(Crash(Surf.Behind(cell.y, s.periodA, s.phaseA, wobble)), Crash(Surf.Behind(cell.y, s.periodB, s.phaseB, wobble)), s.blend);
-        surf.source.transform.position = new Vector3(shore.x, sea.level + 0.5f, shore.y);
-        float want = SurfLevel * Mathf.Pow(Mathf.Clamp01(high / 2.5f), 0.6f) * (0.3f + 0.7f * crash);
+        float far = SurfHeard.Far(s.hs);
+        float open = Surf.Height0(s.hs, sea.Rough(ear));
+        isles.BedsNear(xz, far, beds);
+        if (GameClock.Reached(nextBreakLook))
+        {
+            nextBreakLook = GameClock.Next(SurfHeard.LookEvery);
+            float level = sea.level;
+            breaking = false;
+            float best = far;
+            foreach (var each in beds)
+            {
+                var bed = each;
+                if (!SurfHeard.Nearest(xz, best, p => Breaks(bed, p, level, open), out var found)) continue;
+                breaking = true;
+                breakAt = found;
+                best = (found - xz).magnitude;
+            }
+        }
         float k = 1f - Mathf.Exp(-GameClock.Step / 0.08f);
+        var breakBed = Holding(beds, breakAt);
+        if (!breaking || !breakBed.present)
+        {
+            surf.source.volume = Mathf.Lerp(surf.source.volume, 0f, k);
+            return;
+        }
+        if (far != heardFar) Reaches(far);
+        var at = new Unity.Mathematics.float2(breakAt.x, breakAt.y);
+        var cell = breakBed.At(at);
+        float h0 = Surf.Height0Here(breakBed, at, open, s.toward);
+        float wobble = Surf.Wobble(at);
+        float crash = Mathf.Lerp(Crash(Surf.Behind(cell.y, s.periodA, s.phaseA, wobble)), Crash(Surf.Behind(cell.y, s.periodB, s.phaseB, wobble)), s.blend);
+        surf.source.transform.position = new Vector3(breakAt.x, sea.level + 0.5f, breakAt.y);
+        float want = SurfLevel * (0.3f + 0.7f * crash);
         surf.source.volume = Mathf.Lerp(surf.source.volume, want, k);
-        surf.source.pitch = 0.85f + 0.25f * Mathf.Clamp01(high / 3f);
+        surf.source.pitch = 0.85f + 0.25f * Mathf.Clamp01(h0 / 3f);
+    }
+
+    static SurfBed Holding(List<SurfBed> beds, Vector2 at)
+    {
+        foreach (var bed in beds)
+        {
+            var g = (new Unity.Mathematics.float2(at.x, at.y) - bed.corner) / bed.step;
+            if (g.x >= 0f && g.y >= 0f && g.x <= bed.n && g.y <= bed.n) return bed;
+        }
+        return default;
+    }
+
+    void Reaches(float far)
+    {
+        heardFar = far;
+        surf.near = SurfHeard.Near;
+        surf.far = far;
+        surf.fall = d => Voices.Fall(SurfHeard.Near, far, d, SurfHeard.Steep);
+        surf.source.minDistance = SurfHeard.Near;
+        surf.source.maxDistance = far;
+        surf.source.SetCustomCurve(AudioSourceCurveType.CustomRolloff, Voices.Curve(SurfHeard.Near, far, SurfHeard.Steep));
+    }
+
+    static bool Breaks(SurfBed bed, Vector2 p, float level, float open)
+    {
+        var w = new Unity.Mathematics.float2(p.x, p.y);
+        float depth = level - bed.At(w).x;
+        return depth > 0f && depth < SurfHeard.BreaksUnder(open, bed.ShelterAt(w));
     }
 
     static float Crash(float behind) => behind >= 0f ? Mathf.Exp(-behind / 0.22f) : Mathf.Exp(behind / 0.04f);

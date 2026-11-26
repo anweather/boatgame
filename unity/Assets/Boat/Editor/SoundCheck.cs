@@ -423,6 +423,46 @@ public static class SoundCheck
         return found;
     }
 
+    public static Vector3 NearestShallowAny(Vector3 ear, float under, float within)
+    {
+        var found = ear;
+        float best = float.MaxValue;
+        foreach (var b in Islands.Instance.Raised)
+        {
+            var p = NearestShallow(b.plan, ear, under, within);
+            float d = new Vector2(p.x - ear.x, p.z - ear.z).magnitude;
+            if (p != ear && d < best)
+            {
+                best = d;
+                found = p;
+            }
+        }
+        return found;
+    }
+
+    public static string ShotHeard(string group)
+    {
+        var m = SoundMeter.Instance;
+        float own = -120f;
+        double rest = 0.0;
+        if (m != null)
+            foreach (var g in m.GroupsDb)
+            {
+                if (g.Key == group) own = g.Value;
+                else rest += Mathf.Pow(10f, g.Value / 10f);
+            }
+        Vector3? at = null;
+        float newest = float.NegativeInfinity;
+        foreach (var s in Voices.Shots)
+            if (s.group == group && s.placed && s.start > newest)
+            {
+                newest = s.start;
+                at = s.at;
+            }
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        return string.Format(inv, "{0:0.0}|{1:0.0}|{2}|{3:0.0}|{4:0.0}|{5:0.0}", own, rest > 0 ? 10.0 * System.Math.Log10(rest) : -120.0, at.HasValue ? 1 : 0, at?.x ?? 0f, at?.z ?? 0f, newest);
+    }
+
     public static string Bearing(string group, Vector3 truth)
     {
         var cam = Camera.main;

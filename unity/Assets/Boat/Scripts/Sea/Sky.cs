@@ -824,6 +824,8 @@ public partial class Sky : MonoBehaviour
 
     public float FogHere { get; private set; }
 
+    public float FogAt(Vector2 xz) => heldFog?.fog ?? (force != null || held != null || double.IsPositiveInfinity(breezeUntil) ? 0f : Fog.At(seed, xz, Pace.WeatherNow, Pace.Settings).fog);
+
     public float SeeHere { get; private set; } = Fog.Clear;
 
     // A cloud standing over land (D13: a sign of an island past the haze). By day the sun warms an

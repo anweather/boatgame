@@ -545,6 +545,11 @@ where the camera is (`Sky.SeeHere`, `Fog.SeeFar`; `weather-and-storms.md`):
   and how much brighter the glow is than the fog round it.
   `measure/weather/fog.mjs shots <folder>`: the grey wall coming, the village and the sun in
   it, the fire through it at night.
+  `measure/weather/fog.mjs sounds`: steering by sound (B67), the surf 150 m off the home reef on four
+  bearings, a crew mate's horn at 100 m and the village's fire at 300 m, each sound's level over the rest
+  and its bearing. `reef`: the surf in a held fog at 150, 300 and 700 m in a calm and a 1 m swell.
+  `bell`: the dock's bell's stroke at the same, then the raft brought home by ear from 300 m on five
+  bearings (moved toward the newest stroke heard over the rest).
 
 ## The Editor's view out of Play mode (B58)
 

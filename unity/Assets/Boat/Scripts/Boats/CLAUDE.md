@@ -441,6 +441,11 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   scene has five spares (`OwnRaftsPart.OwnRaftsInScene`); what the berth brings is a list (`OwnRafts.Brings`:
   the raft now). Every laid spare is saved, owned or not (an unowned one with owner ""). `OwnRafts.Ask` still gives
   a player their own (the `own` and `dock` tests). `tools/measure/boats/bell.mjs [--film <folder>]`.
+  **In fog (B67, the user, 2026-11-25: home is found in fog by the bell):** while fog lies over the bell
+  (`Sky.FogAt`, 0.5 or more) and a crew member is aboard or swimming over `DockBell.AtSea` (150 m) from it, it rings
+  by itself, a stroke each `FogRingsEvery` (6 s) of the game clock, on every machine alike from the weather and the
+  crews (no message); in fog every stroke, struck or by itself, is full to 300 m and heard to 1,200 m
+  (`FogNear`, `FogFar`; out of fog 3 m and 150 m). `node tools/measure/weather/fog.mjs bell`.
   **Resting (B197's rule kept):** a moored raft rests
   (`Boat.Settle`): its hull off, its body kinematic, set each physics step on the sea's height there and laid to its
   slope (`Boat.Ride`, five heights a step; over 300 m from the camera every fourth step, T85), the sail not shaped; it stirs (`Boat.Stir`) when someone is aboard,
