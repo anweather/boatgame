@@ -282,14 +282,21 @@ and the sailing word follows once in brackets.
   The crew's chart (H10, `Chart`) draws itself as the crew finds things: one a crew, the same for every player. How
   well a side of an island is charted: **glimpsed** (from the deck, far off), **seen aloft** (from the crow's nest or
   a hilltop, or close by), **landed**, **walked**; the sea is known where it was **sailed over**. It is drawn in ink on
-  **bark cloth**, the unknown left bare with a soft **fog** at the edge of what is known.
+  **bark cloth**, a wide sheet 4 by 3, the unknown left bare with a soft **fog** at the edge of what is known. A place's
+  **name is learned** (H12) when heard from a person, read on a sign, or its settlement visited; an island seen from
+  afar, or landed on with nobody to name it, is drawn nameless.
 
 **Chart's span** and its **redrawing**
-: How much of the world the chart's cloth shows (H10, `ChartSpan`): a whole number of **steps** across, each twice the
-  last, the first a few of the home island's lengths. When what is known outgrows the cloth it is **redrawn** at the
-  smallest step that holds it, everything known drawn smaller: never by less than a step, never larger again. Once the
-  crew has **sailed round** the world, the span is the world's width and the cloth's edges **join**. Its scale is read
-  from the **knotted cord**: a knot each length of the home island (or each ten, or each hundred).
+: How much of the world the chart's cloth shows (H10, H12, `ChartSpan`): a whole number of **steps** across, each twice
+  the last, the first a few of the home island's lengths. When what is known outgrows the cloth it is **redrawn**: each
+  redraw doubles the distance the sheet covers, everything known drawn half as large, never larger again; a rare
+  event. Once the crew has **sailed round** the world, the span is the world's width and the cloth's edges **join**.
+
+**Knotted cord** (on the chart)
+: The chart's scale (H12): a cord drawn along the sheet's southern edge, a knot each **day's sail** (the distance the
+  crew's slowest boat makes in one of the world's own 20-minute days at its fair-weather pace, as the economy reckons
+  it: a raft's day is about 2 km), every fifth knot larger; tied again at each redraw. Not the asker's token, also a
+  knotted cord (**Ask token**).
 
 **City look**
 : A building kit look named for one entry of a great city's own biome (C31, `CityLook`): a stone, a plant, a ground

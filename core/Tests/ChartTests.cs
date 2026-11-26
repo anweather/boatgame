@@ -1,4 +1,4 @@
-// The crew's chart (H10): what is found and how well, the span that fits what is known and is redrawn smaller by whole steps, the same chart from the same voyage on any machine and in any order of eyes, the saved chart read back as it was, and the whole chart unlocked.
+// The crew's chart (H10, H12): what is found and how well, the span that fits what is known and is redrawn, each redraw an event doubling it, the knotted cord a day's sail of the slowest boat a knot, small islands drawn larger and never overlapping, names written only once learned, the wide sheet, the same chart from the same voyage on any machine and in any order of eyes, the saved chart read back as it was, and the whole chart unlocked.
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
@@ -7,7 +7,7 @@ using UnityEngine;
 public class ChartTests
 {
     const int Seed = 1;
-    const string Golden = "D61C1475F19B529D";
+    const string Golden = "A0D6F0CE7F78E837";
 
     [SetUp]
     public void Squares() => MadeIslands.Stop();
@@ -83,7 +83,7 @@ public class ChartTests
         chart.Look(wreck.centre, wreck.peak + 1.7f, 60000f);
         var home = chart.islands[Chart.KeyOf(IslandPlan.Home(Seed).centre)];
         Assert.AreEqual(Charted.Aloft, home.Best, "home, 650 m off, is seen close");
-        Assert.IsFalse(home.named, "home's name is not known before landing");
+        Assert.IsFalse(home.named, "home's name is not known before it is learned");
         Assert.LessOrEqual(chart.span.Width(chart.settings), 3000f);
         Assert.LessOrEqual(chart.span.step, 2);
         var s = chart.settings;
@@ -119,11 +119,141 @@ public class ChartTests
             float width = chart.span.Width(s);
             Assert.Less(width, World.Around * 0.5f);
             Assert.Less(width / s.aspect, World.NorthSouth);
-            float smaller = width / s.stepScale;
-            bool smallerHolds = box.xMax - box.xMin + 2f * s.margin * smaller <= smaller && box.yMax - box.yMin + 2f * s.margin * smaller <= smaller / s.aspect;
-            if (chart.span.step > 0) Assert.IsFalse(smallerHolds, "a step smaller could not hold what is known: the span is set by what is known alone");
+            float twoSmaller = width / (s.stepScale * s.stepScale);
+            bool twoSmallerHolds = box.xMax - box.xMin + 2f * s.margin * twoSmaller <= twoSmaller && box.yMax - box.yMin + 2f * s.margin * twoSmaller <= twoSmaller / s.aspect;
+            if (chart.span.step > 1) Assert.IsFalse(twoSmallerHolds, "two halvings smaller could not hold what is known: the span is set by what is known alone, at most one doubling past the least");
             Assert.IsFalse(chart.span.joined);
         }
+    }
+
+    [Test]
+    public void EachRedrawIsAnEventThatDoublesTheSheet()
+    {
+        var heard = new List<ChartRedraw>();
+        var chart = new Chart(Seed);
+        chart.Redrawn += heard.Add;
+        var home = IslandPlan.Home(Seed);
+        chart.Sailed(home.DockHead);
+        int first = chart.span.step;
+        var at = home.DockHead;
+        for (int k = 1; k <= 1200; k++) chart.Sailed(at + new Vector2(k * 25f, k * 6f));
+        Assert.Greater(heard.Count, 1);
+        Assert.AreEqual(heard.Count, chart.span.redraws);
+        Assert.AreEqual(first + heard.Count, chart.span.step, "one doubling a redraw");
+        foreach (var r in heard)
+        {
+            Assert.AreEqual(2f * r.from, r.to, 0.01f, "each redraw doubles the distance the sheet covers");
+            Assert.AreEqual(chart.DaySail, r.daySail);
+        }
+        Assert.Less(heard.Count, 1200 / 100, "redraws are rare");
+    }
+
+    [Test]
+    public void TheCordIsKnottedADaysSailOfTheSlowestBoatApartAndTiedAgainAtARedraw()
+    {
+        var chart = Voyage(null, 1);
+        var pace = AskPace.Default;
+        Assert.AreEqual(pace.raftMetresASecond * GameDay.Minutes * 60f, chart.DaySail, 0.01f, "a raft's day: the world's own 20 minutes at the economy's fair-weather pace");
+        var picture = ChartDrawing.Draw(chart);
+        Assert.AreEqual(chart.DaySail, picture.knotMetres, 0.01f);
+        Assert.AreEqual(Mathf.FloorToInt(picture.cordMetres / picture.knotMetres + 1e-4f), picture.cordKnots);
+        Assert.Greater(picture.cordPixels, picture.width * 0.9f, "the cord runs along the sheet's edge");
+        Assert.LessOrEqual(picture.cordPixels, picture.width);
+        chart.Fleet(AskBoat.Canoe);
+        Assert.AreEqual(pace.raftMetresASecond * GameDay.Minutes * 60f, ChartDrawing.Draw(chart).knotMetres, 0.01f, "the cord is not tied again between redraws");
+        int redraws = chart.span.redraws;
+        var at = new Vector2(chart.track[^1].x, chart.track[^1].y);
+        for (int k = 1; chart.span.redraws == redraws && k < 4000; k++) chart.Sailed(at + new Vector2(k * 25f, 0f));
+        Assert.AreEqual(pace.canoeMetresASecond * GameDay.Minutes * 60f, ChartDrawing.Draw(chart).knotMetres, 0.01f, "the next redraw ties the cord by the canoe's day");
+        var whole = Chart.Whole(Seed);
+        var all = ChartDrawing.Draw(whole);
+        Assert.Less(all.cordMetres, World.Around, "the cord never tells the world's whole size");
+    }
+
+    [Test]
+    public void SmallIslandsAreDrawnAtLeastTheLeastSizeAndNeverOverlap()
+    {
+        var chart = Voyage(null, 3);
+        var look = chart.settings.look;
+        foreach (var c in new[] { chart, Chart.Whole(Seed) })
+        {
+            var picture = ChartDrawing.Draw(c);
+            float mpp = picture.metresAPixel, least = look.leastIslandShare * picture.width * mpp, gap = look.islandGapShare * picture.width * mpp;
+            var grown = ChartDrawing.Growth(c, mpp, picture.width);
+            var all = c.islands.Values.ToList();
+            int roomy = 0;
+            for (int a = 0; a < all.Count; a++)
+            {
+                float g = grown[all[a].key];
+                Assert.GreaterOrEqual(g, 1f, "never drawn smaller than true");
+                bool crowded = false;
+                for (int b = 0; b < all.Count; b++)
+                {
+                    if (a == b) continue;
+                    float apart = new Vector2(all[a].x - all[b].x, all[a].y - all[b].y).magnitude;
+                    if (apart < all[a].half * grown[all[a].key] + all[b].half * grown[all[b].key] + gap - 0.01f && (grown[all[a].key] > 1f || grown[all[b].key] > 1f))
+                        Assert.Fail($"{all[a].key} and {all[b].key} drawn overlapping");
+                    float need = all[a].half * (Mathf.Max(1f, least / Mathf.Max(all[a].width, 1f)) - 1f);
+                    if ((apart - all[a].half - all[b].half - gap) * 0.5f < need + 0.01f) crowded = true;
+                }
+                if (crowded) continue;
+                roomy++;
+                Assert.GreaterOrEqual(all[a].width * g, least - 0.01f, "an island with room is never under the least size");
+            }
+            Assert.Greater(roomy, 0);
+        }
+    }
+
+    [Test]
+    public void ANameIsWrittenOnlyOnceLearned()
+    {
+        var chart = Voyage(null, 2);
+        var home = IslandPlan.Home(Seed);
+        var wreck = IslandPlan.Wreck(Seed);
+        Assert.IsFalse(chart.islands[Chart.KeyOf(wreck.centre)].named, "landed on and walked, but nobody said its name");
+        Assert.IsTrue(chart.islands[Chart.KeyOf(home.centre)].named, "its settlement visited");
+        var glimpsed = chart.islands.Values.First(i => i.Best == Charted.Glimpsed);
+        Assert.IsFalse(glimpsed.named, "seen from afar: nameless");
+        chart.Known(out var before);
+        Assert.IsTrue(chart.NameLearned(glimpsed.Centre, "Bay of Quiet"));
+        Assert.IsTrue(glimpsed.named);
+        Assert.AreEqual("Bay of Quiet", chart.NameOf(glimpsed));
+        chart.Known(out var after);
+        Assert.AreEqual(before.xMax, after.xMax, "a name heard does not grow the span");
+        var unseen = Unseen(chart);
+        Assert.IsTrue(chart.NameLearned(unseen.centre, "Far Rock"));
+        Assert.IsFalse(chart.islands.ContainsKey(Chart.KeyOf(unseen.centre)), "a name heard of an island not yet seen draws nothing");
+        chart.Look(unseen.centre + new Vector2(0f, -400f), chart.settings.deckEye, 60000f);
+        Assert.IsTrue(chart.islands[Chart.KeyOf(unseen.centre)].named, "written once the island is seen");
+        Assert.IsFalse(chart.NameLearned(new Vector2(glimpsed.x, World.North - 10f), "Nowhere"), "a name for open sea names nothing");
+        var other = new Chart(Seed);
+        other.NameLearned(home.centre, "Zed");
+        other.NameLearned(home.centre, "Ana");
+        var third = new Chart(Seed);
+        third.NameLearned(home.centre, "Ana");
+        third.NameLearned(home.centre, "Zed");
+        Assert.AreEqual(other.learned[Chart.KeyOf(home.centre)], third.learned[Chart.KeyOf(home.centre)], "in any order, the same name");
+    }
+
+    static IslandPlan Unseen(Chart chart)
+    {
+        var found = new List<IslandPlan>();
+        var at = new Vector2(chart.track[^1].x, chart.track[^1].y);
+        for (float r = 20000f; r < 200000f; r += 20000f)
+        {
+            IslandPlan.Near(Seed, at, r, found);
+            var p = found.FirstOrDefault(p => p.radius > 0f && !chart.islands.ContainsKey(Chart.KeyOf(p.centre)));
+            if (p != null) return p;
+        }
+        return null;
+    }
+
+    [Test]
+    public void TheSheetIsWideFourByThree()
+    {
+        var picture = ChartDrawing.Draw(Voyage(null, 0));
+        Assert.AreEqual(4f / 3f, ChartSettings.Default.aspect);
+        Assert.AreEqual(picture.width * 3, picture.height * 4);
     }
 
     [Test]
@@ -133,7 +263,7 @@ public class ChartTests
         string b = ChartSaved.Write(Voyage());
         Assert.AreEqual(a, b);
         TestContext.Out?.WriteLine($"{a.Length} bytes, hash {Hash(a)}");
-        Assert.AreEqual(Golden, Hash(a), "the chart's saved text differs from the one this voyage gave on the PC");
+        Assert.AreEqual(Golden, Hash(a), "the chart's saved text differs from the one this voyage gave");
     }
 
     [Test]
@@ -169,6 +299,15 @@ public class ChartTests
         Assert.AreEqual(ChartSaved.Read.Newer, ChartSaved.Parse("chart 99\n", Seed, null, out _));
         Assert.AreEqual(ChartSaved.Read.WillNotRead, ChartSaved.Parse("not a chart", Seed, null, out _));
         Assert.AreEqual(ChartSaved.Read.WillNotRead, ChartSaved.Parse("chart 1\nisle x\n", Seed, null, out _));
+        Assert.AreEqual(ChartSaved.Read.Empty, ChartSaved.Parse("", Seed, null, out var empty));
+        Assert.AreEqual(0, empty.islands.Count);
+        Assert.IsTrue(chart.learned.Count == 0 || back.learned.SequenceEqual(chart.learned));
+        chart.NameLearned(IslandPlan.Home(Seed).centre, "Home of the Wave");
+        Assert.AreEqual(ChartSaved.Read.Read, ChartSaved.Parse(ChartSaved.Write(chart), Seed, null, out var named));
+        Assert.AreEqual("Home of the Wave", named.learned[Chart.KeyOf(IslandPlan.Home(Seed).centre)]);
+        Assert.AreEqual(ChartSaved.Read.Read, ChartSaved.Parse("chart 1\ncrew 100 0 0\nspan 2 100 -50 0 1\nplace 1 10 20 0\ntrack\n", Seed, null, out var one), "a version 1 chart reads");
+        Assert.AreEqual(AskBoat.Raft, one.slowest);
+        Assert.AreEqual(one.DaySail, one.span.daySail);
     }
 
     [Test]
@@ -229,7 +368,7 @@ public class ChartTests
         Assert.AreEqual(chart.settings.look.width, picture.width);
         Assert.AreEqual(picture.width * picture.height * 3, picture.rgb.Length);
         Assert.AreEqual(chart.span.Width(chart.settings), picture.spanWidth, 1f);
-        Assert.GreaterOrEqual(picture.cordHomes, 1);
+        Assert.GreaterOrEqual(picture.cordKnots, 1);
     }
 
     [Test]

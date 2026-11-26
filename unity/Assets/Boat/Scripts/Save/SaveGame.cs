@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A save as plain numbers (B16, B173): the world's clock and hour, the raft and its rig, its anchor and tie, the raft's building (Beginning), the loose things and the pulled flax, the loom, the pace, where you are and each of the crew, and each player's own raft with its owner (B182, version 13), the raft's rudder where its tiller was left (B191, version 14), which own raft you and each of the crew are aboard (B184, version 15), the dock post each own raft is tied to (B226, version 16), and the ship: whether it is laid, where, each mast's sail and sheet, its tie, and who is aboard it (B257, version 17), and the water aboard the raft, each own raft and the ship, and the ship's sea anchor streamed, its line out and the cone's place (B331, version 18), and every boat (B335, version 19): the canoe's place, each own raft's cloth, mast, sail, rudder and anchor, the ship's anchor, which boats are lashed to which, which boat you, each of the crew and each loose thing is aboard (by `PauseMenu.BoatKey`), and the version of the game that wrote it (B337, version 20), and the chance moment waiting and the budget's quiet (B289, version 21), and each boat's and building's patches, wet, scorched and burning, by its name (X17, version 22: PatchPack's text with the thing's dials beside it; an older save's are all dry and unburnt). It knows its version (a newer one is refused, an older one is brought up to today's), it is written whole or not at all to a store (a new name, then put in place, the last good one kept as the backup, one that will not read set aside under a name that says why and never deleted) and read back from it, the backup taken if the save will not read.
+// A save as plain numbers (B16, B173): the world's clock and hour, the raft and its rig, its anchor and tie, the raft's building (Beginning), the loose things and the pulled flax, the loom, the pace, where you are and each of the crew, and each player's own raft with its owner (B182, version 13), the raft's rudder where its tiller was left (B191, version 14), which own raft you and each of the crew are aboard (B184, version 15), the dock post each own raft is tied to (B226, version 16), and the ship: whether it is laid, where, each mast's sail and sheet, its tie, and who is aboard it (B257, version 17), and the water aboard the raft, each own raft and the ship, and the ship's sea anchor streamed, its line out and the cone's place (B331, version 18), and every boat (B335, version 19): the canoe's place, each own raft's cloth, mast, sail, rudder and anchor, the ship's anchor, which boats are lashed to which, which boat you, each of the crew and each loose thing is aboard (by `PauseMenu.BoatKey`), and the version of the game that wrote it (B337, version 20), and the chance moment waiting and the budget's quiet (B289, version 21), and each boat's and building's patches, wet, scorched and burning, by its name (X17, version 22: PatchPack's text with the thing's dials beside it; an older save's are all dry and unburnt), and the crew's chart (H12, version 23: ChartSaved's text; an older save's is empty, a new chart). It knows its version (a newer one is refused, an older one is brought up to today's), it is written whole or not at all to a store (a new name, then put in place, the last good one kept as the backup, one that will not read set aside under a name that says why and never deleted) and read back from it, the backup taken if the save will not read.
 [System.Serializable]
 public class SaveGame
 {
-    public const int Version = 22;
+    public const int Version = 23;
     public const string Newer = "Saved by a newer version";
     public const string WillNotRead = "The save will not read";
     public const string NothingSaved = "Nothing saved";
@@ -69,6 +69,7 @@ public class SaveGame
     public string game;
     public ChanceShared chance;
     public List<PatchesSaved> patches = new();
+    public string chart = "";
 
     [System.Serializable]
     public class Beginning
@@ -139,6 +140,8 @@ public class SaveGame
 
     public bool BoatsSaved => version >= 19;
 
+    public bool ChartKept => version >= 23;
+
     public static SaveGame Parse(string json, ISaveFormat format, out string problem)
     {
         problem = null;
@@ -162,6 +165,7 @@ public class SaveGame
         foreach (var p in patches) p.dials ??= new List<PaceRecord.Named>();
         lashings ??= new List<Lashing>();
         aboardBoat ??= "";
+        chart ??= "";
         foreach (var c in crew) c.boat ??= "";
         foreach (var l in loose) l.boat ??= "";
         if (version < 7) loomSince = world;

@@ -1,4 +1,4 @@
-// The chart tool (H10): `chart <seed> <voyage> [folder] [made|squares]` sails a scripted voyage on a world and draws the crew's chart as it stands: at the start on the wreck cay, after the first crossing to the village (landed at the dock, walked up to the village), after ten islands landed on and climbed, and with the whole chart unlocked; it prints each sheet's span, its step and redraws, the knotted cord's reading, the saved chart's size and what keeping the chart costs while sailing.
+// The chart tool (H10, H12): `chart <seed> <voyage> [folder] [made|squares]` sails a scripted voyage on a world and draws the crew's chart as it stands: at the start on the wreck cay, after the first crossing to the village (landed at the dock, walked up to the village, where a person names the three islands nearest), after ten islands landed on and climbed, and with the whole chart unlocked; it prints each sheet's span, its step and redraws, the knotted cord's reading in days, the least island size, the names written, the saved chart's size and what keeping the chart costs while sailing.
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -9,7 +9,7 @@ using UnityEngine;
 public static class ChartTool
 {
     public const float SailStep = 25f, LookEveryMetres = 100f, WalkStep = 20f, Standing = 1.7f, FarthestHop = 20000f;
-    public const int Islands = 10;
+    public const int Islands = 10, NamedAtTheVillage = 3;
 
     public sealed class Voyage
     {
@@ -33,7 +33,7 @@ public static class ChartTool
         var stages = voyage == "all" ? new[] { "start", "crossing", "ten", "whole" } : new[] { voyage };
         var wanted = new HashSet<string>(stages);
         Console.WriteLine($"# The chart on seed {seed} ({(made ? "the island maker's world" : "today's squares")}); the world is {World.Around / 1000f:0} x {World.NorthSouth / 1000f:0} km; the yardstick (the home island's length) is {v.chart.Yardstick:0} m");
-        Console.WriteLine("| stage | span across | step | redraws | span / world's width | cord | islands charted (glimpsed, aloft, landed, walked) | sea cells | saved | cost while sailing |");
+        Console.WriteLine("| stage | span across | step | redraws | span / world's width | cord | islands charted (glimpsed, aloft, landed, walked); named | sea cells | saved | cost while sailing |");
         Console.WriteLine("|---|---|---|---|---|---|---|---|---|---|");
         Start(v);
         if (wanted.Contains("start")) Picture(v, "start", folder);
@@ -129,6 +129,10 @@ public static class ChartTool
         v.chart.Landed(home.DockHead);
         v.chart.Visited(v.places[0]);
         Stroll(v, home, home.DockHead, home.village);
+        var found = new List<IslandPlan>();
+        IslandPlan.Near(v.seed, home.centre, FarthestHop, found);
+        foreach (var p in found.Where(p => Chart.KeyOf(p.centre) != Chart.KeyOf(home.centre) && p.radius > 0f).OrderBy(p => World.Distance(p.centre, home.centre)).Take(NamedAtTheVillage))
+            v.chart.NameLearned(p.centre, ChartNames.Of(v.seed, Chart.KeyOf(p.centre)));
         v.landed.Add(Chart.KeyOf(home.centre));
         v.landed.Add(Chart.KeyOf(IslandPlan.Wreck(v.seed).centre));
         v.chart.span.Settle();
@@ -250,10 +254,12 @@ public static class ChartTool
         foreach (var i in c.islands.Values) counts[(int)i.Best]++;
         string saved = ChartSaved.Write(c);
         string cost = v.looks > 0 ? $"a look {v.lookMs / v.looks:0.000} ms, a mark {v.markMs / v.marks:0.000} ms: {(v.lookMs / v.looks + v.markMs / v.marks) / c.settings.lookEverySeconds:0.000} ms a second at one of each a second" : "";
-        string cord = $"{picture.cordHomes} homes ({picture.cordMetres / 1000f:0.0} km), a knot each {picture.knotHomes}";
-        Console.WriteLine($"| {stage} | {picture.spanWidth / 1000f:0.00} km | {(c.span.joined ? "joined" : c.span.step.ToString())} | {c.span.redraws} | {picture.spanWidth / World.Around:0.000} | {cord} | {counts[1]}, {counts[2]}, {counts[3]}, {counts[4]} | {c.sea.Count} | {saved.Length / 1024f:0.0} KB | {cost} |");
+        string cord = $"{picture.cordKnots} days' sail ({picture.cordMetres / 1000f:0.0} km), a knot each {picture.knotMetres / 1000f:0.00} km, {picture.knotMetres / picture.metresAPixel:0} px";
+        int named = c.islands.Values.Count(i => i.named);
+        Console.WriteLine($"| {stage} | {picture.spanWidth / 1000f:0.00} km | {(c.span.joined ? "joined" : c.span.step.ToString())} | {c.span.redraws} | {picture.spanWidth / World.Around:0.000} | {cord} | {counts[1]}, {counts[2]}, {counts[3]}, {counts[4]}; {named} named | {c.sea.Count} | {saved.Length / 1024f:0.0} KB | {cost} |");
         c.Known(out var box);
         Console.WriteLine($"  known: {(box.xMax - box.xMin) / 1000f:0.0} x {(box.yMax - box.yMin) / 1000f:0.0} km; the span {picture.spanWidth / 1000f:0.0} x {picture.spanWidth / c.settings.aspect / 1000f:0.0} km");
+        Console.WriteLine($"  the sheet {picture.width} x {picture.height} px, {picture.metresAPixel:0.0} m a pixel; the least island {picture.leastIslandPixels:0.0} px ({picture.leastIslandPixels * picture.metresAPixel:0} m)");
         Console.WriteLine($"  wrote {file} in {watch.Elapsed.TotalSeconds:0.0} s");
     }
 }

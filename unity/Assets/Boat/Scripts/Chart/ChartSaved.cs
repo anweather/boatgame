@@ -3,10 +3,10 @@ using System.Globalization;
 using System.Text;
 using UnityEngine;
 
-// The chart as saved text (H10), a save section of its own with its own version: a line for the crew (where the chart runs on from, sailed round), one for the span, one an island (its place, size, each side's charting, its name known), one a visited settlement, the track, and the sea sailed over as runs of cells a row. The save holds it as one text field; a newer version is refused, an older one brought up here.
+// The chart as saved text (H10, H12), a save section of its own with its own version: a line for the crew (where the chart runs on from, sailed round, its slowest boat), one for the span (with the day's sail its cord was tied by), one an island (its place, size, each side's charting, its name known), one a visited settlement (with the name it was visited by), one a name learned, the track, and the sea sailed over as runs of cells a row. The save holds it as one text field of SaveGame (version 23); a newer version is refused, an older one brought up here, and an empty one (an older save's) is a new chart (version 1 had no boat, day's sail or names learned: a raft's day).
 public static class ChartSaved
 {
-    public const int Version = 1;
+    public const int Version = 2;
     public const string Head = "chart";
 
     static string F(float v) => v.ToString("R", CultureInfo.InvariantCulture);
@@ -15,20 +15,25 @@ public static class ChartSaved
 
     static int I(string s) => int.Parse(s, CultureInfo.InvariantCulture);
 
+    static string Word(string name) => string.IsNullOrEmpty(name) ? "-" : System.Uri.EscapeDataString(name);
+
+    static string Unword(string word) => word == "-" ? null : System.Uri.UnescapeDataString(word);
+
     public static string Write(Chart chart)
     {
         var sb = new StringBuilder();
         sb.Append(Head).Append(' ').Append(Version).Append('\n');
-        sb.Append("crew ").Append(F(chart.crewX)).Append(' ').Append(chart.round ? 1 : 0).Append(' ').Append(chart.whole ? 1 : 0).Append('\n');
+        sb.Append("crew ").Append(F(chart.crewX)).Append(' ').Append(chart.round ? 1 : 0).Append(' ').Append(chart.whole ? 1 : 0).Append(' ').Append((int)chart.slowest).Append('\n');
         var sp = chart.span;
-        sb.Append("span ").Append(sp.step).Append(' ').Append(F(sp.centreX)).Append(' ').Append(F(sp.centreY)).Append(' ').Append(sp.joined ? 1 : 0).Append(' ').Append(sp.redraws).Append('\n');
+        sb.Append("span ").Append(sp.step).Append(' ').Append(F(sp.centreX)).Append(' ').Append(F(sp.centreY)).Append(' ').Append(sp.joined ? 1 : 0).Append(' ').Append(sp.redraws).Append(' ').Append(F(sp.daySail)).Append('\n');
         foreach (var i in chart.islands.Values)
         {
             sb.Append("isle ").Append(i.key).Append(' ').Append(i.x).Append(' ').Append(i.y).Append(' ').Append(i.half).Append(' ').Append(i.top).Append(' ').Append(i.width).Append(' ');
             foreach (var s in i.sides) sb.Append((int)s);
             sb.Append(' ').Append(i.named ? 1 : 0).Append('\n');
         }
-        foreach (var p in chart.visited.Values) sb.Append("place ").Append(p.key).Append(' ').Append(p.x).Append(' ').Append(p.y).Append(' ').Append(p.city ? 1 : 0).Append('\n');
+        foreach (var p in chart.visited.Values) sb.Append("place ").Append(p.key).Append(' ').Append(p.x).Append(' ').Append(p.y).Append(' ').Append(p.city ? 1 : 0).Append(' ').Append(Word(p.name)).Append('\n');
+        foreach (var n in chart.learned) sb.Append("name ").Append(n.Key).Append(' ').Append(Word(n.Value)).Append('\n');
         sb.Append("track");
         foreach (var t in chart.track) sb.Append(' ').Append(t.x).Append(',').Append(t.y);
         sb.Append('\n');
@@ -66,6 +71,7 @@ public static class ChartSaved
     public enum Read
     {
         Read,
+        Empty,
         Newer,
         WillNotRead,
     }
@@ -73,7 +79,7 @@ public static class ChartSaved
     public static Read Parse(string text, int worldSeed, ChartSettings settings, out Chart chart)
     {
         chart = new Chart(worldSeed, settings);
-        if (string.IsNullOrEmpty(text)) return Read.WillNotRead;
+        if (string.IsNullOrEmpty(text)) return Read.Empty;
         try
         {
             var lines = text.Split('\n');
@@ -92,6 +98,7 @@ public static class ChartSaved
                         chart.crewX = P(w[1]);
                         chart.round = w[2] == "1";
                         chart.whole = w[3] == "1";
+                        if (w.Length > 4) chart.slowest = (AskBoat)I(w[4]);
                         break;
                     case "span":
                         chart.span.step = I(w[1]);
@@ -99,6 +106,7 @@ public static class ChartSaved
                         chart.span.centreY = P(w[3]);
                         chart.span.joined = w[4] == "1";
                         chart.span.redraws = I(w[5]);
+                        chart.span.daySail = w.Length > 6 ? P(w[6]) : -1f;
                         break;
                     case "isle":
                         var island = new ChartedIsland { key = long.Parse(w[1], CultureInfo.InvariantCulture), x = I(w[2]), y = I(w[3]), half = I(w[4]), top = I(w[5]), width = I(w[6]), named = w[8] == "1" };
@@ -106,8 +114,11 @@ public static class ChartSaved
                         chart.islands[island.key] = island;
                         break;
                     case "place":
-                        var place = new ChartPlace { key = I(w[1]), x = I(w[2]), y = I(w[3]), city = w[4] == "1" };
+                        var place = new ChartPlace { key = I(w[1]), x = I(w[2]), y = I(w[3]), city = w[4] == "1", name = w.Length > 5 ? Unword(w[5]) : null };
                         chart.visited[place.key] = place;
+                        break;
+                    case "name":
+                        chart.learned[long.Parse(w[1], CultureInfo.InvariantCulture)] = Unword(w[2]);
                         break;
                     case "track":
                         for (int k = 1; k < w.Length; k++)
@@ -136,6 +147,7 @@ public static class ChartSaved
         }
         chart.Recount();
         chart.span.yardstick = chart.Yardstick;
+        if (chart.span.daySail < 0f) chart.span.daySail = chart.DaySail;
         return Read.Read;
     }
 }
