@@ -30,7 +30,7 @@ const pad = (s, n) => String(s).padEnd(n);
 const lpad = (s, n) => String(s).padStart(n);
 
 if (args[0] === '--known') {
-  console.log('# The reaches across tools/work/modules.txt that were in the code when R01 measured them: a line a file and what it reaches,\n# with its uses and the two modules. The lint fails a reach not listed here; one taken out of the code lowers the count\n# the lint prints. Moved only by the curator\'s commit (R01, D22). Made by node tools/work/modules.mjs --known.');
+  console.log('# The reaches across tools/work/modules.txt that were in the code when R01 measured them: a line a file and what it reaches,\n# with its uses and the two modules. The lint fails a reach not listed here, or one used more times than its line holds (R20); one taken out of the code lowers the count\n# the lint prints. Moved only by the curator\'s commit (R01, D22). Made by node tools/work/modules.mjs --known.');
   for (const r of [...now.values()].sort((a, b) => a.key.localeCompare(b.key))) console.log(`${r.key}  ${r.uses}  ${r.from}>${r.to}`);
   process.exit(0);
 }
