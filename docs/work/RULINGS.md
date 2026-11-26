@@ -73,6 +73,10 @@ New ones are added here by the curator, newest last.
   eight minutes to walk end to end; the great building, the market and a few shops have insides, houses are fronts;
   five themes a world drawn from about eight; and cities are named in words everywhere (signs, charts, villagers):
   this sets aside the no-words rule (D7, D16) for cities, to be written as a decision.
+- 2026-11-26, the user on words and furniture: "Words are OK now. Just don't overdo it with too many words. Better to
+  show and don't tell when we can." A thing is known first by what it shows (a sign carries a thing or a picture); a
+  written word only where a picture cannot say it. And "Cities and regions should also have unique furniture in
+  addition to architecture": each city's theme has its own furniture from its own ground, and its towns take the forms.
 
 ## Releases
 
