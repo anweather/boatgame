@@ -30,6 +30,7 @@ public static class ConeKit
             new KitType("fish landing", BuildingRole.Works, false, 6f, 12f, FishLanding, "an ohia staging on tree-fern legs wading out from the beach, a lava stair up to it, a gutting counter under a fern shade, a gallows for the tuna at the water end"),
             new KitType("stair-street gate", BuildingRole.Street, false, 6f, 2f, Gate, "a lava arch on clinker feet over the stair street, every tenth terrace"),
             new KitType("stair street", BuildingRole.Street, false, 3f, 12f, StairStreet, "a flight of lava steps between clinker cheeks, climbing a terrace"),
+            new KitType("workshop", BuildingRole.Works, false, 6f, 10f, Workshop, "a lava-walled workshop open to the terrace under a flat lava roof walked on, an ohia bench at its front, tree-fern stock racked inside and a block of obsidian by the bench"),
         },
         new[]
         {
@@ -654,4 +655,6 @@ public static class ConeKit
         KitParts.Beam(r, Ohia, new Vector3(0.5f, 0.36f, 0.5f), new Vector3(1.38f, 0.85f, 0.85f), 0.06f);
         KitParts.Lashing(r, new Vector3(1.25f, 0.78f, 0.8f), 0.1f);
     }
+
+    static void Workshop(KitRecipe r) => KitWorkshop.Make(r, new WorkshopOf { wall = Lava, corner = Clinker, plinth = null, roof = Lava, frame = Ohia, bench = Ohia, stock = TreeFern, trade = Obsidian, kind = WorkshopRoof.Flat, high = 2.8f, tradeShape = SolidShape.Cone, tradeSize = new Vector3(0.8f, 1.1f, 0.8f) });
 }

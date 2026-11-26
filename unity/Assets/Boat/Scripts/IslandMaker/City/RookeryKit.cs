@@ -29,6 +29,7 @@ public static class RookeryKit
             new KitType("fish landing", BuildingRole.Works, false, 6f, 12f, FishLanding, "a basalt-paved landing running down into the water, a windlass at its head to haul the boats up, a gutting slab, fish baskets and a scrub rack of drying lines"),
             new KitType("nest gallery", BuildingRole.Street, false, 12f, 2.4f, Gallery, "a walk of decking on scrub brackets along the cliff among the nests"),
             new KitType("cliff stair", BuildingRole.Street, false, 2.4f, 10f, Stair, "a stair of basalt steps up the cliff face between white cheeks"),
+            new KitType("workshop", BuildingRole.Works, false, 6f, 4f, Workshop, "a guano-white front open to the gallery under a steep tussock gable, its room cut back into the rock, a basalt bench at the ledge edge, scrub racked inside and an egg basket by the bench"),
         },
         new[]
         {
@@ -619,4 +620,6 @@ public static class RookeryKit
         r.Begin(KitPart.Tub, Egg);
         r.Add(SolidShape.Dome, Egg, new Vector3(0.45f, 1.53f, 0.3f), new Vector3(0.14f, 0.2f, 0.14f), Quaternion.identity);
     }
+
+    static void Workshop(KitRecipe r) => KitWorkshop.Make(r, new WorkshopOf { wall = Guano, corner = Basalt, plinth = null, roof = Tussock, frame = Scrub, bench = Basalt, stock = Scrub, trade = Egg, kind = WorkshopRoof.Gable, high = 2.4f, awning = 0.6f, rise = 1.6f, tradeShape = SolidShape.Round, tradeSize = new Vector3(0.6f, 0.5f, 0.6f) });
 }

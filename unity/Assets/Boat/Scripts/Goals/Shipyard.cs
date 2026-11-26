@@ -1,4 +1,4 @@
-// Mending boats and the one yard where the ship is ordered (K27 and K17, made one when they met; D24, D34; the owner's ruling, 2026-11-25: the ship is ordered at the nearest great city): harm shows on the boat (a holed hull, a parted line, a burnt sail, a broken mast), and a port with boatwrights mends it for goods (the crew's own, or bought from the port's stock) and a shipwright's hours, paid into the port's chest; a bigger boat's harm takes more of both, and home's shipwright's shed halves the hours. The canoe is built by any settlement with boatwrights for coins and goods. The ship (and a second one after her) is ordered only at the city's shipyard, a Shipyard for that place: with standing there and D34's one price (ShipPrice) paid whole or not at all, the coins into the city's chest; she is built for so many minutes of play and launched at the city's quay; one ship building at a time. A boat in use wears (K28): each day a shipwright's hour a size of her, paid at any port with boatwrights into its chest; left unkept, every holeAfterDays days of wear opens a hole in her (harm the crew sees and must mend).
+// Mending boats and the one yard where the ship is ordered (K27 and K17, made one when they met; D24, D34; the owner's ruling, 2026-11-25: the ship is ordered at the nearest great city): harm shows on the boat (a holed hull, a parted line, a burnt sail, a broken mast), and a port with boatwrights mends it for goods (the crew's own, or bought from the port's stock) and a shipwright's hours, paid into the port's chest; a bigger boat's harm takes more of both, and home's shipwright's shed halves the hours. The canoe is built by any settlement with boatwrights for coins and goods. The ship (and a second one after her) is ordered only at the city's shipyard, a Shipyard for that place: with standing there and D34's one price (ShipPrice) paid whole or not at all, the coins into the city's chest; she is built for so many minutes of play and launched at the city's quay; one ship building at a time. Each great city's yard offers what its theme's YardOffer says (C37): an order only in the seven shipbuilding cities, a refit (new sails and lines, the wear cleared) where it refits, and at the hulks the old boat bought to break and its parts sold (YardOffers). A boat in use wears (K28): each day a shipwright's hour a size of her, paid at any port with boatwrights into its chest; left unkept, every holeAfterDays days of wear opens a hole in her (harm the crew sees and must mend).
 public enum Harm
 {
     Holed,
@@ -36,6 +36,7 @@ public enum ShipOrderState
 public sealed class Shipyard
 {
     public const int AnHour = 3, LeastBoatwrights = 1, RaftSize = 1, CanoeSize = 1, ShipSize = 3;
+    public const string NoShipsBuilt = "this yard builds no ships", NotOffered = "not done at this yard";
 
     static readonly (Harm harm, (string good, int count)[] goods, int hours)[] Mends =
     {
@@ -50,16 +51,23 @@ public sealed class Shipyard
     public readonly int city;
     public readonly ShipPrice price;
     public readonly Hoard chest;
+    public readonly YardOffer offer;
+    public readonly Hoard salvage = new(HoardKind.Chest);
     public ShipOrderState state = ShipOrderState.None;
     public double ordered = double.NaN;
     public int launched;
 
-    public Shipyard(int city, ShipPrice price = null, Hoard chest = null)
+    public Shipyard(int city, ShipPrice price = null, Hoard chest = null, YardOffer offer = null)
     {
         this.city = city;
         this.price = price ?? ShipPrice.Default;
         this.chest = chest ?? new Hoard(HoardKind.Chest);
+        this.offer = offer ?? YardOffers.Builder;
+        if (this.offer.Offers(YardWork.Salvage))
+            foreach (var (good, count) in YardOffers.HulksStock) salvage.Add(good, count);
     }
+
+    public bool Offers(YardWork work) => offer.Offers(work);
 
     public static (string good, int count)[] GoodsFor(Harm harm, int size)
     {
@@ -122,6 +130,7 @@ public sealed class Shipyard
 
     string Refused(int at, Journal journal)
     {
+        if (!offer.Offers(YardWork.Order)) return NoShipsBuilt;
         if (state == ShipOrderState.Building) return "already ordered";
         if (at != city) return "not at the city's shipyard";
         return journal.Standing(city) < price.standing ? $"standing {price.standing} here" : null;
@@ -191,6 +200,49 @@ public sealed class Shipyard
         state = ShipOrderState.Launched;
         launched++;
         return true;
+    }
+
+    public int MendCost(Economy e, Hoard kit, Harm harm, int size) => offer.Offers(YardWork.Mend) ? CostOf(e, kit, city, harm, size) : -1;
+
+    public int RefitCost(Economy e, Hoard kit, int size)
+    {
+        if (!offer.Offers(YardWork.Refit) || !CanMend(e.At(city))) return -1;
+        int goods = GoodsCost(e, kit, city, YardOffers.RefitGoods(size));
+        return goods < 0 ? -1 : goods + YardOffers.RefitHours(size) * AnHour;
+    }
+
+    public int Refit(Economy e, int at, Hoard payer, Hoard kit, int size, Wear wear = null)
+    {
+        int cost = at == city ? RefitCost(e, kit, size) : -1;
+        if (cost < 0 || payer.coins < cost) return -1;
+        int before = payer.coins;
+        if (!UseGoods(e, payer, kit, city, YardOffers.RefitGoods(size))) return -1;
+        payer.MoveCoins(e.At(city).chest, YardOffers.RefitHours(size) * AnHour, "a refit");
+        if (wear != null) wear.days = 0;
+        return before - payer.coins;
+    }
+
+    public int BuyPrice(Build boat, int harms) => offer.Offers(YardWork.Buy) ? YardOffers.BuyPrice(boat, harms) : -1;
+
+    public int BuyOld(Economy e, int at, Build boat, int harms, Hoard seller)
+    {
+        int price = at == city ? BuyPrice(boat, harms) : -1;
+        var s = e.At(city);
+        if (price < 0 || s == null || s.chest.coins < price) return -1;
+        s.chest.MoveCoins(seller, price, "an old boat bought to break");
+        foreach (var (good, count) in YardOffers.PartsOf(boat)) salvage.Add(good, count);
+        return price;
+    }
+
+    public int SalvageCost(string good, int count) => offer.Offers(YardWork.Salvage) && count > 0 && salvage.Has(good) >= count ? count * YardOffers.SalvagePrice(good) : -1;
+
+    public int BuySalvage(Economy e, int at, Hoard payer, Hoard into, string good, int count)
+    {
+        int cost = at == city ? SalvageCost(good, count) : -1;
+        if (cost < 0 || payer.coins < cost) return -1;
+        payer.MoveCoins(e.At(city).chest, cost, "salvaged parts");
+        salvage.MoveGood(into, good, count);
+        return cost;
     }
 
     static int GoodsCost(Economy e, Hoard kit, int place, (string good, int count)[] goods)

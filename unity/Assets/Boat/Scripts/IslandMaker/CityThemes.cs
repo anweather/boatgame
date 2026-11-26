@@ -61,7 +61,7 @@ public sealed class BuildingType
     public CityZone zone;
     public float width, depth, cutInto;
     public int floors = 1;
-    public bool open, smoky, water, noisy, wades, merged;
+    public bool open, smoky, water, noisy, wades, merged, workshop, floating;
 
     public BuildingType(string name, BuildingRole role, float width, float depth, int floors = 1)
     {
@@ -134,7 +134,7 @@ public sealed class CityTheme
     public readonly Dictionary<string, float> biomes = new();
     public readonly Dictionary<Landform, float> forms = new();
     public float otherForms = 0.7f;
-    public bool levels = true, floats, uncut, afloat, shipyard = true, roofOfStone;
+    public bool levels = true, floats, uncut, afloat, shipyard = true, roofOfStone, buildsShips = true;
     public readonly Dictionary<ReefKind, float> reefs = new();
     public float terrace;
     public BuildingType[] buildings;
@@ -153,12 +153,12 @@ public sealed class CityTheme
 
     public List<BuildingType> All(BuildingRole role) => new List<BuildingType>(System.Array.FindAll(buildings, b => b.role == role));
 
-    public bool Needed(BuildingType b) => b.role == BuildingRole.Works || b.role == BuildingRole.Shipyard || b.role == BuildingRole.Store || b.role == BuildingRole.Sacred;
+    public bool Needed(BuildingType b) => b.role == BuildingRole.Works && !b.workshop || b.role == BuildingRole.Shipyard || b.role == BuildingRole.Store || b.role == BuildingRole.Sacred;
 }
 
 public static class CityThemes
 {
-    public const string Giant = "giant", Hulks = "hulks";
+    public const string Giant = "giant", Hulks = "hulks", Workshop = "workshop", Pontoon = "floating pontoon";
     public const float HulksFitLeast = 0.5f, YardWide = 16f, YardDeep = 40f;
 
     static BuildingType B(string name, BuildingRole role, float w, float d, int floors = 1) => new BuildingType(name, role, w, d, floors);
@@ -234,6 +234,8 @@ public static class CityThemes
         if (t.Of(BuildingRole.Store) == null) list.Add(B(store, BuildingRole.Store, 10f, 16f, 2));
         if (t.Of(BuildingRole.Sacred) == null) list.Add(B(sacred, BuildingRole.Sacred, 24f, 24f));
         list.Add(B("fish landing", BuildingRole.Works, 6f, 12f));
+        var house = t.Of(BuildingRole.House);
+        list.Add(new BuildingType(Workshop, BuildingRole.Works, house.width, house.depth, house.floors) { workshop = true });
         foreach (var b in list)
         {
             b.zone = b.role == BuildingRole.House || b.role == BuildingRole.PoorHouse ? CityZone.Dwelling
@@ -313,6 +315,7 @@ public static class CityThemes
         salt.silhouette = "on a low white island a forest of square towers and one stepped white mass, pink light under the clouds";
         salt.onlyHere = "salt the catch: fresh fish turned into salted fish that keeps";
         salt.terrace = 0f;
+        salt.buildsShips = false;
         salt.quarterWords = new[] { "Crossing", "Quay", "Pans", "Courts", "Boilers", "Pans" };
         salt.buildings = new[]
         {
@@ -358,14 +361,12 @@ public static class CityThemes
         giant.levels = false;
         giant.floats = true;
         giant.uncut = true;
-        giant.shipyard = false;
-        giant.yardInstead = "no yard: nothing is built or cut on the giant, and the ship is mended alongside the floating pontoon";
         giant.quarterWords = new[] { "Well", "Pontoon", "Flank", "Spine", "Racks", "Meadow" };
         giant.buildings = new[]
         {
             B("girth house", BuildingRole.House, 4f, 7f), B("flank hut", BuildingRole.PoorHouse, 3.5f, 5f),
             B("brow house", BuildingRole.Great, 10f, 30f), B("blowhole well-house", BuildingRole.Works, 10f, 10f), B("scale-curing racks", BuildingRole.Works, 3f, 12f),
-            B("goat pen", BuildingRole.Works, 8f, 8f),
+            B("goat pen", BuildingRole.Works, 8f, 8f), new BuildingType(Pontoon, BuildingRole.Shipyard, YardWide, YardDeep) { floating = true },
             Shop("scale seller", "scale shop", "a scale", 4f, 7f), Shop("pearl seller", "pearl shop", "a pearl", 4f, 7f), Shop("rope maker", "rope shop", "a knot", 4f, 7f),
             Shop("fishmonger", "fish shop", "a fish", 4f, 7f), Shop("inn", "inn", "a cup", 6f, 10f),
         };
@@ -450,6 +451,7 @@ public static class CityThemes
         hulks.silhouette = "a thicket of masts with no ship under way, lanterns swinging in rows at night, the sound of hulls grinding and rigging";
         hulks.onlyHere = "bring a wreck in: the yard warps it into the pack, and it becomes a street; when the swell runs the whole city works and creaks, and the planks rise and fall underfoot";
         hulks.levels = false;
+        hulks.buildsShips = false;
         hulks.floats = true;
         hulks.afloat = true;
         hulks.roofOfStone = false;
@@ -497,14 +499,14 @@ public static class CityThemes
         stilt.zoning = "by the wind and the tide: smokehouses and the bark tannery downwind on the outer ring, the rich upwind on the inner";
         caps.zoning = "by the wind: the dye house downwind in the low roots, the rich upwind in the high caps";
         cliff.zoning = "by the wind: the guano store downwind at the face's end, the rich upwind on the high galleries";
-        Kit(chalk, "chalk", "flint house=flint house; lean-to cottage=lean-to cottage; wool hall=wool hall; shipyard slip=shipyard slip; tithe barn=tithe barn; loom hall=loom hall; windmill=windmill; tannery=tannery; tar shed=tar shed; bakery=bakery; chandlery=chandlery; smithy=smithy; fishmonger=fishmonger; inn=inn; cider house=cider house; warehouse=warehouse; burial ground=burial ground; fish landing=fish landing");
-        Kit(cone, "cone", "terrace house=terrace house; fern hut=fern hut; fire temple=fire temple; black-sand slip=black-sand slip; forge=forge; bath house=bath house; plume watchtower=plume watchtower; obsidian works=obsidian works; knapper=knapper; sulphur seller=sulphur seller; bakery=bakery; fishmonger=fishmonger; inn=inn; pumice store=pumice store; ash field=ash field; fish landing=fish landing");
-        Kit(salt, "salt", "courtyard house=courtyard house; pan-worker's row house=pan-worker's row house; salt store=salt store; salting house=salting house; brine boiler=brine boiler; glass kiln=glass kiln; mending slip=mending slip; salter=salter; dyer=dyer; glassblower=glassblower; date seller=date seller; inn=inn; salt barn=salt barn; burial ground=burial ground; fish landing=fish landing");
-        Kit(bone, "bone", "rib house=rib house; kelp hut=kelp hut; rib hall=rib hall; spine slip=spine slip; try-works=try-works; baleen screen-house=baleen screen-house; oil store=oil store; kelp drying racks=kelp drying racks; bone carver=bone carver; oil seller=oil seller; baleen maker=baleen maker; fishmonger=fishmonger; inn=inn; bone store=bone store; bone garden=bone garden; fish landing=fish landing");
-        Kit(giant, "giant", "girth house=girth house; flank hut=flank hut; brow house=brow house; blowhole well-house=blowhole well-house; scale-curing racks=scale-curing racks; goat pen=goat pen; scale seller=scale seller; pearl seller=pearl seller; rope maker=rope maker; fishmonger=fishmonger; inn=inn; pontoon store=pontoon store; sea-burial stair=sea-burial stair");
-        Kit(stilt, "stilt", "stilt house=stilt house; raft hut=raft hut; tide temple=tide temple; canoe yards=canoe yards; smokehouse=smokehouse; bark tannery=bark tannery; honey store=honey store; crab seller=crab seller; tanner=tanner; honey seller=honey seller; fishmonger=fishmonger; inn=inn; stilt store=stilt store; burial island=burial island; fish landing=fish landing");
-        Kit(caps, "cap", "cap house=cap house; root hut=root hut; queen cap hall=queen cap hall; spore mill=spore mill; dye house=dye house; lantern works=lantern works; root slip=root slip; lantern seller=lantern seller; dyer=dyer; flour seller=flour seller; eel seller=eel seller; inn=inn; spore store=spore store; rot garden=rot garden; fish landing=fish landing");
-        Kit(cliff, "rookery", "gallery house=gallery house; nest-ledge hut=nest-ledge hut; gannet hall=gannet hall; guano store=guano store; rope lift house=rope lift house; egg cellar=egg cellar; net loft=net loft; cave slip=cave slip; egg seller=egg seller; feather seller=feather seller; guano trader=guano trader; fishmonger=fishmonger; inn=inn; rock store=rock store; sky burial ledge=sky burial ledge; fish landing=fish landing");
+        Kit(chalk, "chalk", "flint house=flint house; lean-to cottage=lean-to cottage; wool hall=wool hall; shipyard slip=shipyard slip; tithe barn=tithe barn; loom hall=loom hall; windmill=windmill; tannery=tannery; tar shed=tar shed; bakery=bakery; chandlery=chandlery; smithy=smithy; fishmonger=fishmonger; inn=inn; cider house=cider house; warehouse=warehouse; burial ground=burial ground; fish landing=fish landing; workshop=workshop");
+        Kit(cone, "cone", "terrace house=terrace house; fern hut=fern hut; fire temple=fire temple; black-sand slip=black-sand slip; forge=forge; bath house=bath house; plume watchtower=plume watchtower; obsidian works=obsidian works; knapper=knapper; sulphur seller=sulphur seller; bakery=bakery; fishmonger=fishmonger; inn=inn; pumice store=pumice store; ash field=ash field; fish landing=fish landing; workshop=workshop");
+        Kit(salt, "salt", "courtyard house=courtyard house; pan-worker's row house=pan-worker's row house; salt store=salt store; salting house=salting house; brine boiler=brine boiler; glass kiln=glass kiln; mending slip=mending slip; salter=salter; dyer=dyer; glassblower=glassblower; date seller=date seller; inn=inn; salt barn=salt barn; burial ground=burial ground; fish landing=fish landing; workshop=workshop");
+        Kit(bone, "bone", "rib house=rib house; kelp hut=kelp hut; rib hall=rib hall; spine slip=spine slip; try-works=try-works; baleen screen-house=baleen screen-house; oil store=oil store; kelp drying racks=kelp drying racks; bone carver=bone carver; oil seller=oil seller; baleen maker=baleen maker; fishmonger=fishmonger; inn=inn; bone store=bone store; bone garden=bone garden; fish landing=fish landing; workshop=workshop");
+        Kit(giant, "giant", "girth house=girth house; flank hut=flank hut; brow house=brow house; blowhole well-house=blowhole well-house; scale-curing racks=scale-curing racks; goat pen=goat pen; scale seller=scale seller; pearl seller=pearl seller; rope maker=rope maker; fishmonger=fishmonger; inn=inn; pontoon store=pontoon store; sea-burial stair=sea-burial stair; floating pontoon=floating pontoon; workshop=workshop");
+        Kit(stilt, "stilt", "stilt house=stilt house; raft hut=raft hut; tide temple=tide temple; canoe yards=canoe yards; smokehouse=smokehouse; bark tannery=bark tannery; honey store=honey store; crab seller=crab seller; tanner=tanner; honey seller=honey seller; fishmonger=fishmonger; inn=inn; stilt store=stilt store; burial island=burial island; fish landing=fish landing; workshop=workshop");
+        Kit(caps, "cap", "cap house=cap house; root hut=root hut; queen cap hall=queen cap hall; spore mill=spore mill; dye house=dye house; lantern works=lantern works; root slip=root slip; lantern seller=lantern seller; dyer=dyer; flour seller=flour seller; eel seller=eel seller; inn=inn; spore store=spore store; rot garden=rot garden; fish landing=fish landing; workshop=workshop");
+        Kit(cliff, "rookery", "gallery house=gallery house; nest-ledge hut=nest-ledge hut; gannet hall=gannet hall; guano store=guano store; rope lift house=rope lift house; egg cellar=egg cellar; net loft=net loft; cave slip=cave slip; egg seller=egg seller; feather seller=feather seller; guano trader=guano trader; fishmonger=fishmonger; inn=inn; rock store=rock store; sky burial ledge=sky burial ledge; fish landing=fish landing; workshop=workshop");
         hulks.kit = "hulks";
         foreach (var b in hulks.buildings)
         {

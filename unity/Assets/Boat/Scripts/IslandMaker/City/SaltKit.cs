@@ -28,6 +28,7 @@ public static class SaltKit
             new KitType("fish landing", BuildingRole.Works, false, 6f, 12f, FishLanding, "palm staging on posts from the beach into the shallows: a gutting board and a brine trough on its planks, mullet hung on a rack, a saltbush shade, mooring posts at the water end"),
             new KitType("dike gatehouse", BuildingRole.Street, false, 6f, 4f, Gatehouse, "a low arch over a great dike's crossing, a flat roof with a parapet"),
             new KitType("windcatcher", BuildingRole.Street, false, 3f, 3f, Windcatcher, "a tall square tower slatted at the top, catching the wind down into a cistern"),
+            new KitType("workshop", BuildingRole.Works, false, 12f, 12f, Workshop, "a salt-block workshop open to the street under a flat roof of salt sand, a palm-wood bench along its front, saltbush stock racked inside and a pink salt crystal tub by the bench"),
         },
         new[]
         {
@@ -675,4 +676,6 @@ public static class SaltKit
                 r.Add(SolidShape.Cone, Sand, new Vector3(0.3f + k * 0.3f, y + 0.19f, 0.46f), new Vector3(0.2f, 0.3f, 0.2f), Quaternion.identity);
         }
     }
+
+    static void Workshop(KitRecipe r) => KitWorkshop.Make(r, new WorkshopOf { wall = Block, corner = Pillar, plinth = null, roof = Sand, frame = Palm, bench = Palm, stock = Bush, trade = Pink, kind = WorkshopRoof.Flat, high = 3.2f, awning = 2.2f, tradeShape = SolidShape.Round, tradeSize = new Vector3(1.2f, 0.9f, 1.2f) });
 }

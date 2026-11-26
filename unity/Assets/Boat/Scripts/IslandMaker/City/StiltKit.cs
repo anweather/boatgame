@@ -27,6 +27,7 @@ public static class StiltKit
             new KitType("burial island", BuildingRole.Sacred, false, 16f, 16f, BurialIsland, "a low bank of white shell where the dead lie in their canoes on biers on short stilts, round a shell cairn on a mound of mud; the mooring post with its shell bell at the landing is its gate"),
             new KitType("fish landing", BuildingRole.Works, false, 6f, 12f, FishLanding, "a jetty on stilts wading out from the boardwalk to a broad head over the channel, a nipa shade, gutting boards and baskets on the head, a canoe tied alongside"),
             new KitType("walkway", BuildingRole.Street, false, 12f, 2f, Walkway, "a plank walkway on rope between two houses' decks over a channel"),
+            new KitType("workshop", BuildingRole.Works, false, 5f, 8f, Workshop, "a mud-daubed workshop on the boardwalk open to the street under a steep nipa awning, a blackwood bench at its front, mangrove poles racked inside and a tannin vat by the bench"),
         },
         new[]
         {
@@ -714,4 +715,6 @@ public static class StiltKit
         r.Begin(KitPart.Plank, Wax);
         r.Add(SolidShape.Round, Wax, new Vector3(1.32f, 1.55f, 0.3f), new Vector3(0.38f, 0.04f, 0.38f), Quaternion.Euler(0f, 0f, 90f));
     }
+
+    static void Workshop(KitRecipe r) => KitWorkshop.Make(r, new WorkshopOf { wall = Mud, corner = Mangrove, plinth = null, roof = Nipa, frame = Black, bench = Black, stock = Mangrove, trade = Tannin, kind = WorkshopRoof.Thatch, high = 2.7f, rise = 2.4f, tradeShape = SolidShape.Round, tradeSize = new Vector3(1f, 0.9f, 1f) });
 }

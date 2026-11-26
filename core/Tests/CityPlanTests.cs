@@ -1,4 +1,4 @@
-// The great cities' plans (C30), on seed 1's five cities and one each of the themes seed 1 does not draw on: the island keeps its landing, the site rules and a quay the ship can reach; the giant's ground is untouched; every street keeps its rank's grade but where it climbs as steps; no plot in the sea (but the hulks', which float), on a cliff or across a street; every plot fronts a street; the major roads are joined and reach the quay, the market and the great building; every plot is a short walk from a major road and from the market; what needs the water touches it; what smokes or stinks lies downwind (or by the theme's own twist) of every house of high standing; the streets are one network, a walk between two doors is at the middle at most 1.4 times the straight line and most are within 1.5, and every street a home fronts has a name (C35); every city lays all its poor houses; the same seed lays the same plan.
+// The great cities' plans (C30), on seed 1's five cities and one each of the themes seed 1 does not draw on: the island keeps its landing, the site rules and a quay the ship can reach; the giant's ground is untouched; every street keeps its rank's grade but where it climbs as steps; no plot in the sea (but the hulks', which float), on a cliff or across a street; every plot fronts a street; the major roads are joined and reach the quay, the market and the great building; every plot is a short walk from a major road and from the market; what needs the water touches it; what smokes or stinks lies downwind (or by the theme's own twist) of every house of high standing; the streets are one network, a walk between two doors is at the middle at most 1.4 times the straight line and most are within 1.5, and every street a home fronts has a name (C35); every city lays all its poor houses; the same seed lays the same plan; and as the user answered (C37): the giant's pontoon is laid on its floating quay, name signs stand on main and side streets only (a lane keeps its name, said, with no sign), and every city has landings along its quay and rows of workshops among its houses.
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
@@ -94,7 +94,8 @@ public class CityPlanTests
                 foreach (var q in p.Points(CityPlans.Cell))
                 {
                     float h = shape.Height(q, out _, out bool lake);
-                    if (plan.theme.afloat) Assert.LessOrEqual(h, -CityPlans.BerthDepth + 0.3f, $"{what}: {p.type.name} afloat");
+                    if (p.type.floating) Assert.IsTrue(plan.floatingQuay, $"{what}: {p.type.name} floats only on a floating quay");
+                    else if (plan.theme.afloat) Assert.LessOrEqual(h, -CityPlans.BerthDepth + 0.3f, $"{what}: {p.type.name} afloat");
                     else if (p.type.water) Assert.GreaterOrEqual(h, -CityPlans.WaterfrontDeep - 0.3f, $"{what}: {p.type.name} into the shallows");
                     else Assert.IsTrue(h >= 0f || lake && plan.theme.layout == CityLayout.StiltRings, $"{what}: {p.type.name} at {q} in the sea ({h:0.0} m)");
                     foreach (var s in plan.streets)
@@ -197,6 +198,70 @@ public class CityPlanTests
             if (plan.theme.shipyard) Assert.IsNotNull(plan.shipyard, $"{what}: a yard the ship is ordered at (D34)");
             else Assert.IsTrue(plan.absent.Exists(x => x.StartsWith("shipyard: ")) && plan.theme.yardInstead != null, $"{what}: says what stands in for the yard");
             Assert.AreEqual(plan.theme.byDesign.Count + (plan.theme.shipyard ? 0 : 1), plan.absent.Count, $"{what}: {string.Join("; ", plan.absent)}");
+        }
+    }
+
+    [Test]
+    public void TheGiantsPontoonIsLaidByThePlanOnItsFloatingQuay()
+    {
+        var (_, shape, sites) = Cities().First(x => x.sites.city.theme.id == CityThemes.Giant);
+        var plan = sites.city;
+        var pontoon = plan.shipyard;
+        Assert.IsNotNull(pontoon, "the giant's yard is its pontoon");
+        Assert.AreEqual(CityThemes.Pontoon, pontoon.type.name);
+        Assert.IsTrue(pontoon.type.floating && plan.floatingQuay);
+        Assert.AreEqual(1, plan.plots.Count(p => p.type.floating));
+        var along = (plan.quayEnd - plan.quay).normalized;
+        var off = pontoon.at - plan.quay;
+        Assert.Less(Mathf.Abs(Vector2.Dot(off, new Vector2(along.y, -along.x))), 0.5f, "its middle on the quay's line");
+        Assert.AreEqual(-1f, Vector2.Dot(pontoon.front, along), 1e-3f, "its head to the shore");
+        Assert.AreEqual(pontoon.depth * 0.5f + CityLayouts.PontoonOff, Vector2.Dot(off, along), 1e-3f, "from the giant's flank out along the floating quay");
+        Assert.Less(shape.Height(pontoon.at + along * (pontoon.depth * 0.5f - 1f)), 0f, "its far end on the water");
+        Assert.IsFalse(plan.absent.Exists(x => x.StartsWith("shipyard")), string.Join("; ", plan.absent));
+        TestContext.Out?.WriteLine($"{plan.name}: the {pontoon.type.name} {pontoon.width:0} x {pontoon.depth:0} m at {pontoon.at}, {(pontoon.at - plan.quay).magnitude:0.0} m out from the landing along the floating quay ({(plan.quayEnd - plan.quay).magnitude:0} m long), its far end over {-shape.Height(pontoon.at + along * (pontoon.depth * 0.5f - 1f)):0.0} m of water");
+    }
+
+    [Test]
+    public void NameSignsStandOnMainAndSideStreetsOnlyAndALaneIsNamedWithoutOne()
+    {
+        foreach (var (what, _, sites) in Cities())
+        {
+            var plan = sites.city;
+            var corners = plan.signs.Where(s => s.on == "street corner").ToList();
+            foreach (var s in plan.streets.Where(s => s.name != null && !s.borrowed))
+            {
+                int signs = corners.Count(g => g.words == s.name && ((g.at - CityLayouts.End(s, true)).magnitude < 0.01f || (g.at - CityLayouts.End(s, false)).magnitude < 0.01f));
+                Assert.AreEqual(s.rank == RoadRank.Lane ? 0 : 2, signs, $"{what}: the {s.rank} {s.name}");
+            }
+            Assert.IsTrue(plan.streets.Any(s => s.rank == RoadRank.Lane && s.name != null), $"{what}: its lanes keep their names");
+            TestContext.Out?.WriteLine($"{what}: {corners.Count} corner signs on {plan.streets.Count(s => s.name != null && !s.borrowed && s.rank != RoadRank.Lane)} main and side streets; {plan.streets.Count(s => s.name != null && !s.borrowed && s.rank == RoadRank.Lane)} lanes named in speech only");
+        }
+    }
+
+    [Test]
+    public void EveryCityHasALongQuayOfLandingsAndRowsOfWorkshopsAmongItsHouses()
+    {
+        foreach (var (what, shape, sites) in Cities())
+        {
+            var plan = sites.city;
+            var shops = plan.plots.Where(p => p.type.workshop).ToList();
+            Assert.That(shops.Count, Is.InRange(1, CityLayouts.WorkshopsWanted(plan)), what);
+            foreach (var p in shops)
+            {
+                Assert.AreEqual(CityZone.Craft, p.zone, what);
+                Assert.IsTrue(CityLayouts.Fronts(plan, p), $"{what}: a workshop at {p.at} fronts no street");
+                Assert.IsTrue(plan.plots.Any(h => h.type.zone == CityZone.Dwelling && (h.at - p.at).magnitude <= CityLayouts.WorkshopAmong), $"{what}: a workshop at {p.at} stands among no houses");
+            }
+            int rows = shops.Count(p => shops.Any(q => q != p && (q.at - p.at).magnitude <= p.width + CityPlans.PlotGap + 1f));
+            Assert.Greater(rows, 0, $"{what}: no workshop stands in a row");
+            Assert.LessOrEqual(plan.landings.Count, CityLayouts.LandingsMost, what);
+            foreach (var l in plan.landings)
+            {
+                Assert.GreaterOrEqual((l - plan.quay).magnitude, CityLayouts.LandingApart - 1e-3f, what);
+                Assert.IsTrue(plan.landings.All(o => o == l || (o - l).magnitude >= CityLayouts.LandingApart - 1e-3f), what);
+                Assert.IsTrue(plan.streets.Any(s => s.kind != CityStreetKind.Bridge && s.way.Nearest(l, out _) < 0.5f), $"{what}: a landing at {l} is on no street");
+            }
+            TestContext.Out?.WriteLine($"{what}: {shops.Count} workshops ({rows} in rows) of {CityLayouts.WorkshopsWanted(plan)} wanted; the quay and {plan.landings.Count} landings");
         }
     }
 

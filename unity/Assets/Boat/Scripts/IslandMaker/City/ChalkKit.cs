@@ -29,6 +29,7 @@ public static class ChalkKit
             new KitType("warehouse", BuildingRole.Store, false, 10f, 16f, Warehouse, "an oak-boarded store of two floors raised on sarsen staddle stones against the damp and the rats, sarsen steps up to its double door and a loft door over it, under a straw roof"),
             new KitType("burial ground", BuildingRole.Sacred, false, 24f, 24f, BurialGround, "a square in a low flint wall entered under a lych-gate (the market house's frame, small), graves in rows either side of the path with chalk headstones, a sarsen-stepped chalk cross, and the old ones' barrow at the back"),
             new KitType("fish landing", BuildingRole.Works, false, 6f, 12f, FishLanding, "an oak stage on posts from the street out over the beach to the water, steps up to it, the gutting table and straw baskets on it, a capstan and a net rack of ash poles on the shingle beside it"),
+            new KitType("workshop", BuildingRole.Works, false, 7f, 12f, Workshop, "an open-fronted flint workshop under a deep straw awning on oak posts, an oak bench at the street edge, ash stock racked along its wall and a wool bale by the bench"),
         },
         new[]
         {
@@ -844,4 +845,6 @@ public static class ChalkKit
             KitParts.Post(r, Oak, p, high + 0.2f, 0.08f);
         KitParts.Lashing(r, new Vector3(s, high * 0.7f, 0.08f), 0.08f);
     }
+
+    static void Workshop(KitRecipe r) => KitWorkshop.Make(r, new WorkshopOf { wall = Flint, corner = Chalk, plinth = Sarsen, roof = Straw, frame = Oak, bench = Oak, stock = Ash, trade = Wool, kind = WorkshopRoof.Thatch, plinthHigh = 0.4f, rise = 2.2f, tradeShape = SolidShape.Box, tradeSize = new Vector3(1.1f, 0.8f, 0.8f) });
 }

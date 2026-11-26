@@ -26,6 +26,7 @@ public static class GiantKit
             new KitType("pontoon store", BuildingRole.Store, false, 10f, 16f, PontoonStore, "a long ridge tent of weed mat on thicket A-frames by the pontoon, its eaves near the hide, cargo nets heaped along both sides under a loft hung from the ridge, a lashing frame at its door"),
             new KitType("sea-burial stair", BuildingRole.Sacred, false, 24f, 24f, BurialStair, "girth posts at its head, a pole stair lashed flat down the flank to a giving-off platform and the frame the dead are lowered from, lines of knotted cords either side, a knot for each one given to the sea"),
             new KitType("floating pontoon", BuildingRole.Shipyard, false, 16f, 40f, FloatingPontoon, "the quay and the mending berth: two arms of log decking moored off the lee flank, joined at their head, moving with the giant; she lies between them under a lifting gantry, scale, rope, spars and weed for her seams stowed on the arms"),
+            new KitType("workshop", BuildingRole.Works, false, 4f, 7f, Workshop, "a woven weed workshop open to the girth on lashed thicket posts under a curved scale roof, a thicket bench at its front, rope coils racked inside and a pearl basket by the bench"),
         },
         new[]
         {
@@ -769,4 +770,6 @@ public static class GiantKit
         r.Begin(KitPart.Post, Pearl);
         r.Add(SolidShape.Round, Pearl, new Vector3(1.08f, 0.66f, 0.56f), new Vector3(0.1f, 0.1f, 0.1f), Quaternion.identity);
     }
+
+    static void Workshop(KitRecipe r) => KitWorkshop.Make(r, new WorkshopOf { wall = Weed, corner = null, plinth = null, roof = Scale, frame = Thicket, bench = Thicket, stock = Rope, trade = Pearl, kind = WorkshopRoof.Dome, lashed = true, high = 2.6f, awning = 1.2f, rise = 1.3f, tradeShape = SolidShape.Round, tradeSize = new Vector3(0.6f, 0.5f, 0.6f) });
 }

@@ -42,6 +42,7 @@ public static class TalkTowns
         var t = new TalkTown { seed = seed, place = place, name = plan.name, voice = plan.theme.id, people = plan.people, kind = SettlementKind.City };
         t.spots.Add(new TalkSpot { kind = TalkSpotKind.Market, zone = TalkZone.Market, name = "the market", at = plan.market });
         t.spots.Add(new TalkSpot { kind = TalkSpotKind.Quay, zone = TalkZone.Waterfront, name = "the quay", at = plan.quay });
+        foreach (var l in plan.landings) t.spots.Add(new TalkSpot { kind = TalkSpotKind.Quay, zone = TalkZone.Waterfront, name = "the landing", at = l });
         if (plan.great != null) t.spots.Add(new TalkSpot { kind = TalkSpotKind.Great, zone = ZoneOf(plan.great.zone), building = plan.great.type.name, name = plan.great.type.name, at = plan.great.Building });
         if (plan.shipyard != null) t.spots.Add(new TalkSpot { kind = TalkSpotKind.Yard, zone = ZoneOf(plan.shipyard.zone), building = plan.shipyard.type.name, name = plan.shipyard.type.name, at = plan.shipyard.Building });
         foreach (var f in plan.furniture)
@@ -57,7 +58,7 @@ public static class TalkTowns
                 string trade = type.trade ?? (type.name == "inn" ? "innkeeper" : type.name);
                 t.spots.Add(new TalkSpot { kind = type.name == "inn" ? TalkSpotKind.Inn : TalkSpotKind.Shop, zone = ZoneOf(p.zone), building = type.name, name = p.name ?? "the " + type.name, owner = owner, trade = trade, at = p.Building });
             }
-            else if (type.role == BuildingRole.Works) t.spots.Add(new TalkSpot { kind = TalkSpotKind.Works, zone = ZoneOf(p.zone), building = type.name, name = "the " + type.name, trade = type.trade, at = p.Building });
+            else if (type.role == BuildingRole.Works) t.spots.Add(new TalkSpot { kind = TalkSpotKind.Works, zone = ZoneOf(p.zone), building = type.name, name = type.workshop ? "the workshops" : "the " + type.name, trade = type.trade, at = p.Building });
             else if (type.role == BuildingRole.Store) t.spots.Add(new TalkSpot { kind = TalkSpotKind.Store, zone = ZoneOf(p.zone), building = type.name, name = "the " + type.name, at = p.Building });
             else if (type.role == BuildingRole.Sacred) t.spots.Add(new TalkSpot { kind = TalkSpotKind.Sacred, zone = ZoneOf(p.zone), building = type.name, name = "the " + type.name, at = p.Building });
         }

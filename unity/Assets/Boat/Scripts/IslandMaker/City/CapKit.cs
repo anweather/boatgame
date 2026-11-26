@@ -28,6 +28,7 @@ public static class CapKit
             new KitType("fish landing", BuildingRole.Works, false, 6f, 12f, FishLanding, "a shelf-fungus jetty on tuff posts out into the water, eel traps and a gutting bench under a lean roof at its street end"),
             new KitType("cap tower", BuildingRole.Works, false, 5f, 5f, CapTower, "a tall stem of tuff and flesh to a cap high in the canopy, where the bridges start"),
             new KitType("rope bridge", BuildingRole.Street, false, 14f, 2f, RopeBridge, "a rope bridge of shelf-fungus boards between two caps"),
+            new KitType("workshop", BuildingRole.Works, false, 6f, 6f, Workshop, "a cap-flesh workshop open to the lane under a low domed cap that overhangs its front, a shelf-fungus bench, puffball stock racked inside and a dye vat by the bench"),
         },
         new[]
         {
@@ -569,4 +570,6 @@ public static class CapKit
         KitParts.Screen(r, Shelf, Dye, new Vector3(0.05f, 0.88f, 0.05f), true, 1.1f, 0.06f, 1, 1, 0.9f);
         KitParts.Tub(r, Tuff, new Vector3(0.6f, 0f, 0.5f), 0.7f, 0.3f);
     }
+
+    static void Workshop(KitRecipe r) => KitWorkshop.Make(r, new WorkshopOf { wall = Flesh, corner = Tuff, plinth = null, roof = Flesh, frame = Shelf, bench = Shelf, stock = Puff, trade = Dye, kind = WorkshopRoof.Dome, high = 2.7f, awning = 1.3f, rise = 1.8f, tradeShape = SolidShape.Round, tradeSize = new Vector3(1f, 0.8f, 1f) });
 }

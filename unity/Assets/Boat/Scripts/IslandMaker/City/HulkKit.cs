@@ -77,6 +77,7 @@ public static class HulkKit
             new KitType("gangway", BuildingRole.Street, false, 1.2f, 4f, Gangway, "a cleated plank from the street up a hull's side, hinged at its top"),
             new KitType("mooring pile", BuildingRole.Street, false, 1f, 1f, Pile, "a tarred pile driven in the shallows, lashed round with rope; it does not move"),
             new KitType("lantern mast", BuildingRole.Street, false, 3f, 1f, LanternMast, "a stump mast on a hull with a yard of lanterns, lit at night along the streets"),
+            new KitType("workshop", BuildingRole.Works, false, 8f, 26f, WorkshopHull, "a longship's hull opened as a workshop: her deck cleared for the work, a canvas awning on worn-plank posts over its middle, a bench along her side, salvaged plank racked under the awning, a tar pot on a stone hearth and sheer legs over her bow to lift what is worked"),
         },
         new[]
         {
@@ -978,5 +979,37 @@ public static class HulkKit
         KitParts.Beam(r, Rope, new Vector3(1.42f, 0.7f, 0.28f), new Vector3(1.15f, 0.35f, 0.1f), 0.02f);
         r.Begin(KitPart.Lashing, Rope);
         r.Add(SolidShape.Round, Rope, new Vector3(0.8f, 0.3f, 0.15f), new Vector3(0.3f, 0.9f, 0.3f), Quaternion.Euler(0f, 0f, 90f));
+    }
+
+    static void WorkshopHull(KitRecipe r)
+    {
+        var h = Longship;
+        var v = r.variant;
+        float xc = r.frontage * 0.5f, zs = SternAt, lift = 0.6f;
+        float deck = Afloat(r, h, xc, zs, h.depth, lift);
+        r.floor = 0f;
+        KitParts.Post(r, Tar, new Vector3(xc, 0f, zs + 3f), lift, 0.3f);
+        KitParts.Post(r, Tar, new Vector3(xc, 0f, zs + h.length - 3f), lift, 0.3f);
+        float half = h.HalfWidth(2) - 0.3f, a0 = zs + h.length * 0.3f, a1 = zs + h.length * (v.extra == 1 ? 0.75f : 0.68f), high = v.tall == 1 ? 2.6f : 2.3f;
+        foreach (float s in new[] { -1f, 1f })
+            foreach (float z in new[] { a0, (a0 + a1) * 0.5f, a1 })
+                KitParts.Post(r, Worn, new Vector3(xc + s * half, deck, z), high, 0.12f);
+        r.Begin(KitPart.Panel, Canvas);
+        r.Add(SolidShape.Prism, Canvas, new Vector3(xc, deck + high + 0.35f, (a0 + a1) * 0.5f), new Vector3(half * 2f + 0.4f, 0.7f, a1 - a0 + 0.4f), Quaternion.identity);
+        KitParts.Plank(r, Worn, new Vector3(xc + half - 0.7f, deck + 0.8f, a0 + 0.4f), new Vector3(xc + half - 0.1f, deck + 0.88f, a1 - 0.4f));
+        for (int i = 0; i < 3; i++)
+        {
+            float y = deck + 0.3f + i * 0.25f;
+            KitParts.Beam(r, Fresh, new Vector3(xc - half + 0.4f, y, a0 + 0.5f), new Vector3(xc - half + 0.4f, y, a1 - 0.5f), 0.2f, false);
+        }
+        KitParts.Post(r, Stone, new Vector3(xc, deck, a1 + 1.4f), 0.4f, 1f);
+        KitParts.Tub(r, Tar, new Vector3(xc, deck + 0.4f, a1 + 1.4f), 0.7f, 0.6f);
+        KitParts.Lashing(r, new Vector3(xc - h.HalfWidth(1), deck - 0.3f, zs + 1f), 0.2f);
+        float bow = zs + h.length - 2.5f, legs = 6.5f;
+        var head = new Vector3(xc, deck + legs, bow + 1.2f);
+        foreach (float s in new[] { -1f, 1f }) KitParts.Beam(r, Fresh, new Vector3(xc + s * (h.HalfWidth(KitHullLines.Stations - 2) - 0.2f), deck, bow), head, 0.18f);
+        KitParts.Beam(r, Rope, head, head - new Vector3(0f, legs - 1.2f, 0f), 0.03f);
+        r.Block(SolidShape.Box, Tar, new Vector3(xc - h.beam * 0.5f, lift, zs), new Vector3(xc + h.beam * 0.5f, deck, zs + h.length));
+        r.Block(SolidShape.Prism, Canvas, new Vector3(xc - half, deck + high, a0), new Vector3(xc + half, deck + high + 0.7f, a1));
     }
 }

@@ -28,6 +28,7 @@ public static class BoneKit
             new KitType("bone garden", BuildingRole.Sacred, false, 24f, 24f, BoneGarden, "the keepers' ground behind its jaw gate: a ring of vertebrae, rows of rib graves over shingle cairns either side of a raked path, a whale's skull at its heart"),
             new KitType("fish landing", BuildingRole.Works, false, 6f, 12f, FishLanding, "a deck of rib slats on vertebra piers walked out over the beach, a gutting table, bollards and a drying frame at its end"),
             new KitType("vertebra stair", BuildingRole.Street, false, 3f, 10f, Stair, "steps of single vertebrae up the skull hill"),
+            new KitType("workshop", BuildingRole.Works, false, 5f, 9f, Workshop, "a workshop walled with rib slabs on vertebra feet, open to the street under a kelp lean-to falling to the back, a baleen bench at its front, baleen stock racked inside and a vertebra block to work on"),
         },
         new[]
         {
@@ -647,4 +648,6 @@ public static class BoneKit
             r.Add(SolidShape.Pyramid, Rib, new Vector3(x, 2.4f, 0.29f), new Vector3(0.07f, 0.22f, 0.03f), Quaternion.identity);
         }
     }
+
+    static void Workshop(KitRecipe r) => KitWorkshop.Make(r, new WorkshopOf { wall = Rib, corner = Vertebra, plinth = null, roof = Kelp, frame = Rib, bench = Baleen, stock = Baleen, trade = Vertebra, kind = WorkshopRoof.Lean, high = 2.9f, rise = 1.2f, tradeShape = SolidShape.Round, tradeSize = new Vector3(0.9f, 0.6f, 0.9f) });
 }
