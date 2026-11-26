@@ -131,6 +131,9 @@ Scripts/Sea/World.cs             shared
 
 Shaders/Air.hlsl                 far
 Shaders/Bird.shader              middle
+Shaders/Kit.shader               middle
+Shaders/KitPatches.hlsl          middle
+Shaders/PatchCells.compute       middle
 Shaders/Bolt.shader              sky
 Shaders/CloudPass.shader         sky
 Shaders/CloudShadow.hlsl         sky

@@ -27,6 +27,23 @@ makes a material of its own. Glossary: building kit.
   (`ShipMesh`). Laid by the metre instead (the ship before B302), a face showed every strip once a metre, and from
   tens of metres the stripes averaged to one flat brown.
 
+## Its own material (X15, the user: "our own material for built things")
+
+Every look but the sail is drawn with `Boat/Kit` (`Shaders/Kit.shader`), URP's Lit copied whole (its properties and
+passes, the comments taken out) with the forward pass's fragment our own (`KitPatches.hlsl`'s `KitPassFragment`,
+URP's `LitPassFragment` with one call): before the lighting the surface is changed by the patches of the thing it is
+drawn on (`ApplyKitPatches`): darker and glossier where wet, brown where scorched, black where charred, dark with
+an orange glow in the wood's grain where it burns (brightest where the base texture is darkest, the plank gaps), cut
+away where it has burnt through. The patches come as globals (one thing at a time: the ship for now), set only by
+`Land/KitPatches` (`Show`, `Hide`): a 3D render texture in the thing's own frame, a cell each 25 cm (r wet, g scorched
+to charred, b burning, a a patch there or 0.5 burnt through; whether a patch is there from its own cell, the rest
+blended between cells), the matrix from the world into its box and the flicker's time on the game clock. Outside the
+box, in an empty cell or with nothing shown it is drawn as Lit draws it: on the Mac (X15) the 24 golden views with the
+kit on Lit and on `Boat/Kit` agreed, none moved (`unity/Builds/pictures/X15/golden-before-lit.jpg`,
+`golden-after-kit.jpg`). The builder makes the looks with `SceneKit.Kit()` (`VillagePart`) and turns their motion
+vectors pass off as URP's Lit editor does; the kit carries the cells' compute shader (`BuildingKit.patchCells`,
+`Shaders/PatchCells.compute`: `Clear`, and `Scatter`, which writes only the cells that changed).
+
 ## The parts (`BuildingKit`, static; world positions, a parent to hang them on)
 
 | Part | What it makes |

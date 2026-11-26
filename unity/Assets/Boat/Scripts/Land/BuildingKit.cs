@@ -5,6 +5,7 @@ using UnityEngine;
 public class BuildingKit : MonoBehaviour
 {
     public Material[] looks = new Material[0];
+    public ComputeShader patchCells;
 
     public static BuildingKit Instance { get; private set; }
 

@@ -1,0 +1,26 @@
+// The patches' cells written on the graphics card (X15): Clear empties the 3D texture; Scatter writes each changed cell (its index in the box and its RGBA8 value packed in a uint), so only what changed is sent.
+#pragma kernel Clear
+#pragma kernel Scatter
+
+RWTexture3D<float4> _Cells;
+StructuredBuffer<uint2> _Changes;
+uint _Count;
+uint3 _Size;
+
+[numthreads(4, 4, 4)]
+void Clear(uint3 id : SV_DispatchThreadID)
+{
+    if (any(id >= _Size)) return;
+    _Cells[id] = 0;
+}
+
+[numthreads(64, 1, 1)]
+void Scatter(uint3 id : SV_DispatchThreadID)
+{
+    if (id.x >= _Count) return;
+    uint2 c = _Changes[id.x];
+    uint i = c.x;
+    uint3 at = uint3(i % _Size.x, (i / _Size.x) % _Size.y, i / (_Size.x * _Size.y));
+    uint v = c.y;
+    _Cells[at] = float4(v & 255u, (v >> 8) & 255u, (v >> 16) & 255u, (v >> 24) & 255u) / 255.0;
+}

@@ -172,6 +172,9 @@ Scripts/Sea/WindGusts.cs           sky
 Scripts/Sea/World.cs               world
 Scripts/Sea/WorldShapes.cs         far
 Shaders/Air.hlsl                   far
+Shaders/Kit.shader                 land
+Shaders/KitPatches.hlsl            land
+Shaders/PatchCells.compute         land
 Shaders/Bird.shader                look
 Shaders/Bolt.shader                sky
 Shaders/CloudPass.shader           sky

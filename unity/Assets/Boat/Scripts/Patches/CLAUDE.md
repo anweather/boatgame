@@ -2,7 +2,7 @@
 
 The patches' rules, plain C# built in the core (`core/World/World.csproj` takes every file here) and tested there
 (`core/Tests/PatchesTests.cs`). The `patches` module uses only `world`; it knows nothing of boats or huts, and nothing
-in the game uses it yet (X13 to X18 wet, light, draw, harm and share them; X16's harm to a boat is `Boats/BoatFire`). Its tests:
+in the game used it before X15 (X13 to X18 wet, light, draw, harm and share them; X16's harm to a boat is `Boats/BoatFire`; X15's drawing is `Boats/PatchesShown`, below). Its tests:
 `PatchesTests`, `PatchRulesTests`, `PatchCutTests`, `PatchWeatherTests`, `PatchFireTests`, `PatchPackTests` (and `PatchCostTests`,
 `PatchPackCostTests` in `Editor/Tests`, timed).
 The study behind it: `docs/design/studies/5e-effects-engine.md`; the user's answers: issue #79 and D38.
@@ -117,6 +117,26 @@ The study behind it: `docs/design/studies/5e-effects-engine.md`; the user's answ
   every guest (reliable and in order), and `ForJoiner()` to one who joins; a guest calls `Take` on what comes and
   never steps; a guest's torch, lantern and bucket go to the host as the hands' other deeds do (when `WorksThemOut`
   is false). The save writes `SaveGame.PatchesSaved` for each thing and loads with `UseDials` then `PatchPack.Load`.
+
+## Seen on the ship (X15, `Boats/PatchesShown`)
+
+- Added to the ship when she is laid (`OwnRafts.LayShip`): her cut (`BoatPatches.Ship`, 15,708 patches in 25 skins)
+  stepped on the host or alone each patch step of the game clock by `PatchFire.Step` with the weather here (the sky's
+  rain, the sun by the hour and the sky's light, the sea's wind), and soaked to her waterline every 2 s (the sea's
+  height at her bow, middle and stern; a sample at every patch cost 7.8 ms a frame). Guests do not step it (X17).
+- Drawn by the kit's own material (`../../../../docs/building-kit.md`, "Its own material"): a 3D texture of 55 x 104
+  x 116 cells of 25 cm in her frame on the graphics card, each patch owning its cell and the empty cells round it
+  (worked out once), and only the cells whose patch changed sent each 0.25 s (`KitPatches.Scatter`). Flames at up to
+  90 burning patches and smoke or steam at up to 14 smoking or steaming ones every 0.1 s, a point light at the fire's
+  middle. The sail is drawn by its own shader and does not show its patches yet; its fire shows by the flames.
+- The debug page: "Light a fire on the ship's deck", "Wet the ship's deck", "Put the ship's fire out". The bench's
+  `ship-fire` view (named only) lights 500 patches across her decks and holds the fire still (`LightAcrossDeck`).
+- Costs (Mac, Editor, 500 burning): `PatchesShown.Update` 0.12 ms a frame. In a build at 2560x1440 the ship's view
+  went from 39.8 ms a frame to 43.2 (the graphics card 80.0 to 88.0 ms, the main thread 13.2 to 13.1), the slowest
+  frame 49.6 to 52.2 ms: the Mac's graphics card binds that view with or without fire; the 16.6 ms bar is the PC's.
+- `node tools/measure/boats/ship-patches.mjs <folder> [--only wet,fire,night,sail,buckets,many]`: the deck dry, damp
+  and soaked; a deck fire 1, 3 and 10 minutes old at noon and at night; a sail alight; a fire put out a bucket at a
+  time, filmed; the costs with 500 burning.
 
 ## Things cut into patches (X12)
 

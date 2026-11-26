@@ -8,6 +8,8 @@ public static class SceneKit
 
     public static Shader Lit() => Shader.Find("Universal Render Pipeline/Lit");
 
+    public static Shader Kit() => Shader.Find("Boat/Kit");
+
     public static Shader Palm() => Shader.Find("Boat/Palm");
 
     public static Material Mat(string name, Shader shader, Color color, float smoothness = 0.3f, Texture2D texture = null)
@@ -20,6 +22,7 @@ public static class SceneKit
             AssetDatabase.CreateAsset(m, path);
         }
         m.shader = shader;
+        if (shader != null && shader.name == "Boat/Kit") m.SetShaderPassEnabled("MotionVectors", false);
         if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", color);
         if (m.HasProperty("_Color")) m.SetColor("_Color", color);
         if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", smoothness);

@@ -256,6 +256,7 @@ public class FrameMeter : MonoBehaviour
         if (v.ship && OwnRafts.Instance != null && OwnRafts.Instance.LayShip() is { } ship)
         {
             ship.Settle();
+            if (v.fire > 0 && ship.GetComponent<PatchesShown>() is { } patches) patches.LightAcrossDeck(v.fire, true);
             var eye = ship.transform.TransformPoint(ShipPlan.HelmEye);
             cam.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(ship.transform.forward) * Quaternion.Euler(8f, 0f, 0f));
             cam.fieldOfView = 60f;

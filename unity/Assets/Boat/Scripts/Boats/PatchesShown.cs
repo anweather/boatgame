@@ -1,0 +1,394 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// The ship's patches seen (X15, D38; the user: "the boat surfaces, the meshes, the material"; "our own material for built things"): her cut (BoatPatches.Ship) stepped on the host or a lone player every patch step of the game clock by the weather here (rain, sun, wind) and the sea round her hull (every SoaksEvery, her waterline from the sea's height at her bow, middle and stern), with PatchFire for what starts a fire; written into a 3D texture in her own frame on the graphics card, a cell a patch (CellSize) and each patch owning the empty cells round it (worked out once), only the cells whose patch changed sent (KitPatches.Scatter), which the building kit's material reads (Kit.shader, KitPatches.hlsl: wet darker and glossier, scorched brown, charred black, burning aglow, burnt through cut away); flames, smoke and steam drawn at the burning, smoking and steaming patches a few at a time, with one light at the fire's middle. The debug page lights a fire, wets the deck and puts it out (Light, WetDeck, Douse); the bench's ship-fire view lights 500 across her decks and holds the fire still (LightAcrossDeck, Held). Only the ship for now: the shader takes one thing's patches.
+public class PatchesShown : MonoBehaviour
+{
+    public const float CellSize = 0.25f, WritesEvery = 0.25f, EmitsEvery = 0.1f, FlamesAtOnce = 90, SmokesAtOnce = 14, SoaksEvery = 2f;
+
+    public static PatchesShown Instance { get; private set; }
+
+
+    public Patches Set { get; private set; }
+    public bool Held { get; set; }
+    public PatchWeather Weather { get; private set; }
+    public PatchFire Fire { get; private set; }
+    public int Burning => Set != null ? Set.BurningCount : 0;
+
+    Boat boat;
+    RenderTexture tex;
+    int[] ownedFrom, owned;
+    uint[] shownAs;
+    Change[] changes = new Change[0];
+    ComputeBuffer changeBuffer;
+    Vector3 min, size;
+    Vector3Int n;
+    float owed, nextWrite, nextEmit, nextSoak;
+    int burnStride, smokeStride;
+    ParticleSystem flames, smoke;
+    Light glow;
+
+    void OnEnable()
+    {
+        Instance = this;
+        boat = GetComponent<Boat>();
+        if (Set == null) Make();
+    }
+
+    void OnDisable()
+    {
+        if (Instance == this)
+        {
+            Instance = null;
+            KitPatches.Hide();
+        }
+    }
+
+    void OnDestroy()
+    {
+        if (tex != null)
+        {
+            tex.Release();
+            Destroy(tex);
+        }
+        changeBuffer?.Release();
+    }
+
+    struct Change
+    {
+        public uint cell, value;
+    }
+
+    void Own()
+    {
+        var owner = new int[n.x * n.y * n.z];
+        for (int c = 0; c < owner.Length; c++) owner[c] = -1;
+        var lists = new List<int>[Set.Count];
+        for (int i = 0; i < Set.Count; i++) lists[i] = new List<int>();
+        for (int pass = 0; pass < 2; pass++)
+            for (int i = 0; i < Set.Count; i++)
+            {
+                var g = Cell(Set.PlaceOf(i));
+                for (int dz = -1; dz <= 1; dz++)
+                    for (int dy = -1; dy <= 1; dy++)
+                        for (int dx = -1; dx <= 1; dx++)
+                        {
+                            bool own = dx == 0 && dy == 0 && dz == 0;
+                            if (own != (pass == 0)) continue;
+                            int x = g.x + dx, y = g.y + dy, z = g.z + dz;
+                            if (x < 0 || y < 0 || z < 0 || x >= n.x || y >= n.y || z >= n.z) continue;
+                            int c = (z * n.y + y) * n.x + x;
+                            if (owner[c] >= 0) continue;
+                            owner[c] = i;
+                            lists[i].Add(c);
+                        }
+            }
+        ownedFrom = new int[Set.Count + 1];
+        int total = 0;
+        for (int i = 0; i < Set.Count; i++)
+        {
+            ownedFrom[i] = total;
+            total += lists[i].Count;
+        }
+        ownedFrom[Set.Count] = total;
+        owned = new int[total];
+        for (int i = 0; i < Set.Count; i++) lists[i].CopyTo(owned, ownedFrom[i]);
+        shownAs = new uint[Set.Count];
+    }
+
+    void Make()
+    {
+        Set = BoatPatches.Ship();
+        Weather = new PatchWeather(Set);
+        Fire = new PatchFire(Weather);
+        var lo = Vector3.one * float.MaxValue;
+        var hi = Vector3.one * float.MinValue;
+        for (int i = 0; i < Set.Count; i++)
+        {
+            lo = Vector3.Min(lo, Set.PlaceOf(i));
+            hi = Vector3.Max(hi, Set.PlaceOf(i));
+        }
+        min = lo - Vector3.one * (CellSize * 1.5f);
+        n = new Vector3Int(Cells(hi.x - min.x), Cells(hi.y - min.y), Cells(hi.z - min.z));
+        size = new Vector3(n.x, n.y, n.z) * CellSize;
+        tex = KitPatches.Cells(n, "Ship patches");
+        Own();
+        flames = Particles("Ship flames", Village.Instance != null ? Village.Instance.FlameMaterial : null, 400);
+        var smokeShader = Shader.Find("Boat/Smoke");
+        smoke = Particles("Ship smoke", smokeShader != null ? new Material(smokeShader) { hideFlags = HideFlags.DontSave } : null, 300);
+        var lightGo = new GameObject("Ship fire's light");
+        lightGo.transform.SetParent(transform, false);
+        glow = lightGo.AddComponent<Light>();
+        glow.type = LightType.Point;
+        glow.color = new Color(1f, 0.56f, 0.22f);
+        glow.shadows = LightShadows.None;
+        glow.enabled = false;
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "PATCHES the ship: {0} patches in {1} skins, a texture of {2} x {3} x {4} cells", Set.Count, Set.Skins.Count, n.x, n.y, n.z));
+    }
+
+    static int Cells(float metres) => Mathf.CeilToInt(metres / CellSize) + 3;
+
+    ParticleSystem Particles(string name, Material material, int most)
+    {
+        var go = new GameObject(name);
+        go.transform.SetParent(transform, false);
+        var ps = go.AddComponent<ParticleSystem>();
+        ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        ps.useAutoRandomSeed = false;
+        ps.randomSeed = (uint)(name.Length * 7919 + 3);
+        var main = ps.main;
+        main.simulationSpace = ParticleSystemSimulationSpace.World;
+        main.maxParticles = most;
+        main.playOnAwake = false;
+        var emission = ps.emission;
+        emission.rateOverTime = 0f;
+        var shape = ps.shape;
+        shape.enabled = false;
+        var fade = ps.colorOverLifetime;
+        fade.enabled = true;
+        var g = new Gradient();
+        g.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+            new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.12f), new GradientAlphaKey(0.6f, 0.6f), new GradientAlphaKey(0f, 1f) });
+        fade.color = g;
+        var grow = ps.sizeOverLifetime;
+        grow.enabled = true;
+        grow.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.6f), new Keyframe(0.3f, 1f), new Keyframe(1f, name.Contains("smoke") ? 2.4f : 0.2f)));
+        var r = go.GetComponent<ParticleSystemRenderer>();
+        r.sharedMaterial = material;
+        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        ps.Play();
+        return ps;
+    }
+
+    void Update()
+    {
+        using var cost = Cost.Of("PatchesShown.Update");
+        bool shown = boat != null && !boat.Stowed && gameObject.activeInHierarchy;
+        if (!shown)
+        {
+            KitPatches.Hide();
+            return;
+        }
+        if (Shared.Keeper && !Held) Step();
+        if (GameClock.Reached(nextWrite))
+        {
+            nextWrite = GameClock.Next(WritesEvery);
+            Write();
+        }
+        var box = Matrix4x4.Scale(new Vector3(1f / size.x, 1f / size.y, 1f / size.z)) * Matrix4x4.Translate(-min) * transform.worldToLocalMatrix;
+        KitPatches.Show(tex, box, GameClock.Time);
+        if (GameClock.Reached(nextEmit))
+        {
+            nextEmit = GameClock.Next(EmitsEvery);
+            Emit();
+        }
+    }
+
+    void Step()
+    {
+        using var cost = Cost.Of("PatchesShown.Step");
+        owed += GameClock.Step;
+        float step = Set.StepSeconds;
+        int most = 8;
+        var sky = Sky.Instance;
+        var sea = Sea.Instance;
+        var at = transform.position;
+        float rain = 0f, sun = 0f, wind = 0f;
+        if (sky != null)
+        {
+            var l = sky.WeatherAt(new Vector2(at.x, at.z));
+            rain = Mathf.Max(l.Rain, l.rainSheet);
+            sun = sky.hour > 6f && sky.hour < 18f ? Mathf.Clamp01(sky.SunThroughHere) : 0f;
+        }
+        if (sea != null) wind = Mathf.Clamp01(sea.WindAt(at).magnitude / 8f);
+        if (sea != null && GameClock.Reached(nextSoak))
+        {
+            nextSoak = GameClock.Next(SoaksEvery);
+            using var soak = Cost.Of("PatchesShown.Soak");
+            float bowZ = min.z + size.z, sternZ = min.z;
+            float WaterAt(float z)
+            {
+                var w = transform.TransformPoint(new Vector3(0f, 0f, z));
+                return transform.InverseTransformPoint(new Vector3(w.x, sea.HeightAt(w), w.z)).y;
+            }
+            float bow = WaterAt(bowZ), middle = WaterAt((bowZ + sternZ) * 0.5f), stern = WaterAt(sternZ);
+            Weather.SoakUnder(p =>
+            {
+                float t = Mathf.InverseLerp(sternZ, bowZ, p.z);
+                return t < 0.5f ? Mathf.Lerp(stern, middle, t * 2f) : Mathf.Lerp(middle, bow, t * 2f - 1f);
+            });
+        }
+        while (owed >= step && most-- > 0)
+        {
+            owed -= step;
+            using var fireStep = Cost.Of("PatchesShown.FireStep");
+            Fire.Step(rain, sun, wind);
+        }
+        if (owed > step * 8f) owed = 0f;
+    }
+
+    void Write()
+    {
+        using var cost = Cost.Of("PatchesShown.Write");
+        int count = 0;
+        for (int i = 0; i < Set.Count; i++)
+        {
+            var c32 = Of(i);
+            uint v = (uint)(c32.r | (c32.g << 8) | (c32.b << 16) | (c32.a << 24));
+            if (v == shownAs[i]) continue;
+            shownAs[i] = v;
+            int cells = ownedFrom[i + 1] - ownedFrom[i];
+            if (count + cells > changes.Length) System.Array.Resize(ref changes, Mathf.Max(1024, (count + cells) * 2));
+            for (int k = ownedFrom[i]; k < ownedFrom[i + 1]; k++) changes[count++] = new Change { cell = (uint)owned[k], value = v };
+        }
+        if (count == 0) return;
+        if (changeBuffer == null || changeBuffer.count < count)
+        {
+            changeBuffer?.Release();
+            changeBuffer = new ComputeBuffer(Mathf.Max(count, changes.Length), 8);
+        }
+        changeBuffer.SetData(changes, 0, 0, count);
+        KitPatches.Scatter(tex, n, changeBuffer, count);
+    }
+
+    Vector3Int Cell(Vector3 local) => new(Mathf.FloorToInt((local.x - min.x) / CellSize), Mathf.FloorToInt((local.y - min.y) / CellSize), Mathf.FloorToInt((local.z - min.z) / CellSize));
+
+    Color32 Of(int i)
+    {
+        byte wet = Set.WetnessOf(i) switch { Wetness.Soaked => 255, Wetness.Damp => 128, _ => 0 };
+        byte burnt = (byte)(Set.BurntThrough(i) ? 255 : Set.Caught(i) ? 128 + Mathf.RoundToInt(Set.BurntShare(i) * 127f) : Set.Scorched(i) ? 110 : Set.Glows(i) ? 60 : 0);
+        byte burning = (byte)(Set.Burning(i) ? 255 : Set.Glows(i) ? 90 : 0);
+        byte there = (byte)(Set.BurntThrough(i) ? 128 : 255);
+        return new Color32(wet, burnt, burning, there);
+    }
+
+    void Emit()
+    {
+        using var cost = Cost.Of("PatchesShown.Emit");
+        int count = Set.Count;
+        int burning = 0, smoking = 0;
+        var middle = Vector3.zero;
+        var ep = new ParticleSystem.EmitParams();
+        int stride = Mathf.Max(1, Set.BurningCount / (int)FlamesAtOnce);
+        for (int i = burnStride % stride; i < count; i++)
+        {
+            if (!Set.Burning(i)) continue;
+            burning++;
+            var w = transform.TransformPoint(Set.PlaceOf(i));
+            middle += w;
+            if (burning % stride != 0) continue;
+            ep.position = w + Vector3.up * 0.1f;
+            ep.velocity = Vector3.up * 1.6f;
+            ep.startSize = 0.85f;
+            ep.startLifetime = 0.9f;
+            ep.startColor = new Color(1f, 0.55f, 0.15f);
+            flames.Emit(ep, 1);
+        }
+        burnStride++;
+        int smokeStep = Mathf.Max(1, CountSmoking() / (int)SmokesAtOnce);
+        for (int i = smokeStride % smokeStep; i < count; i += smokeStep)
+        {
+            bool steams = Set.Steams(i);
+            if (!Set.Smokes(i) && !steams) continue;
+            if (smoking++ > SmokesAtOnce) break;
+            ep.position = transform.TransformPoint(Set.PlaceOf(i)) + Vector3.up * 0.3f;
+            ep.velocity = Vector3.up * 1.1f + (Sea.Instance != null ? Vector3.ClampMagnitude(Sea.Instance.WindAt(ep.position) * 0.25f, 2f) : Vector3.zero);
+            ep.startSize = steams ? 0.5f : 0.9f;
+            ep.startLifetime = steams ? 1.6f : 5f;
+            ep.startColor = steams ? new Color(0.95f, 0.95f, 0.95f, 0.6f) : new Color(0.32f, 0.3f, 0.28f, 0.8f);
+            smoke.Emit(ep, 1);
+        }
+        smokeStride++;
+        glow.enabled = burning > 0;
+        if (burning > 0)
+        {
+            glow.transform.position = middle / burning + Vector3.up * 0.8f;
+            glow.intensity = Mathf.Min(0.8f + burning * 0.01f, 3f);
+            glow.range = Mathf.Min(5f + burning * 0.02f, 14f);
+        }
+    }
+
+    int CountSmoking()
+    {
+        int k = 0;
+        for (int i = 0; i < Set.Count; i += 7) if (Set.Smokes(i) || Set.Steams(i)) k++;
+        return k * 7;
+    }
+
+    public int Light(Vector3 localAt, float reach)
+    {
+        int lit = 0;
+        foreach (int i in Fire.Within(localAt, reach))
+            if (Set.Light(i)) lit++;
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "PATCHES the ship: {0} patches lit at ({1:0.0}, {2:0.0}, {3:0.0})", lit, localAt.x, localAt.y, localAt.z));
+        return lit;
+    }
+
+    public int WetDeck(Wetness to)
+    {
+        int wet = 0;
+        foreach (var skin in Set.Skins)
+        {
+            if (BoatPatches.RoleOf(skin).part != BoatPatches.Part.Other || skin.material.name != PatchMaterial.Plank.name) continue;
+            for (int i = skin.first; i < skin.End; i++)
+            {
+                if (to == Wetness.Soaked) Set.Douse(i);
+                else Set.Wet(i, to);
+                wet++;
+            }
+        }
+        Debug.Log("PATCHES the ship: " + wet + " deck patches made " + to);
+        return wet;
+    }
+
+    public int Douse(Vector3 localAt) => Weather.Bucket(localAt);
+
+    public int LightAcrossDeck(int count, bool hold)
+    {
+        int deck = 0;
+        for (int i = 0; i < Set.Count; i++) if (OnDeck(i)) deck++;
+        int every = Mathf.Max(1, deck / Mathf.Max(count, 1)), seen = 0, lit = 0;
+        for (int i = 0; i < Set.Count && lit < count; i++)
+        {
+            if (!OnDeck(i)) continue;
+            if (seen++ % every == 0 && Set.Light(i)) lit++;
+        }
+        Held = hold;
+        Debug.Log("PATCHES the ship: " + lit + " deck patches lit across her decks" + (hold ? ", the fire held still" : ""));
+        return lit;
+    }
+
+    public int DouseAll()
+    {
+        int put = 0;
+        for (int i = 0; i < Set.Count; i++)
+            if (Set.Burning(i) || Set.Smokes(i))
+            {
+                Set.Douse(i);
+                put++;
+            }
+        Debug.Log("PATCHES the ship: " + put + " burning or smoking patches doused");
+        return put;
+    }
+
+    public bool OnDeck(int i) => BoatPatches.RoleOf(Set.SkinOf(i)).part == BoatPatches.Part.Other && Set.SkinOf(i).material.name == PatchMaterial.Plank.name;
+
+    public Vector3 DeckMiddle(float forward = 1.5f)
+    {
+        Patches.Skin main = null;
+        foreach (var skin in Set.Skins)
+            if (BoatPatches.RoleOf(skin).part == BoatPatches.Part.Other && skin.material.name == PatchMaterial.Plank.name && (main == null || skin.Count > main.Count)) main = skin;
+        if (main == null) return Vector3.zero;
+        var best = Set.PlaceOf(main.first);
+        float nearest = float.MaxValue;
+        for (int i = main.first; i < main.End; i++)
+        {
+            var p = Set.PlaceOf(i);
+            float d = new Vector2(p.x, p.z - forward).sqrMagnitude;
+            if (d >= nearest) continue;
+            nearest = d;
+            best = p;
+        }
+        return best;
+    }
+}

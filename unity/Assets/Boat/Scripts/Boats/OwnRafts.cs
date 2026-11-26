@@ -52,6 +52,7 @@ public class OwnRafts : MonoBehaviour
         var spot = ShipBerth(level);
         Lay(ship, new Vector3(spot.at.x, level, spot.at.y), Quaternion.LookRotation(new Vector3(spot.facing.x, 0f, spot.facing.y), Vector3.up));
         HoldAlongside();
+        if (ship.GetComponent<PatchesShown>() == null) ship.gameObject.AddComponent<PatchesShown>();
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "SHIP laid alongside the ship's pier at ({0:0.0}, {1:0.0}), her line to its post at ({2:0.0}, {3:0.0}), the gangway down", spot.at.x, spot.at.y, spot.post.x, spot.post.y));
         return ship;
     }
