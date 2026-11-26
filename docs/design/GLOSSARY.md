@@ -984,7 +984,8 @@ and the sailing word follows once in brackets.
   "sheet": a sheet is a sail's line. Their numbers are in a file read again when it changes (X19), and a thing's or a
   skin's **dials** (how readily it catches, how fast it spreads, how fast it dries) multiply them: a cursed boat
   twice as flammable, a tarred hull. A patch burnt through harms its boat no sooner than a set time after it first smoked
-  (X16): a hole in her hull under the sea, a sail's pull gone, a mast burnt through falls.
+  (X16): a hole in her hull under the sea, a sail's pull gone, a mast burnt through falls; a deck burnt through opens
+  onto the deck below or her hold, never the sea (X20).
 
 **Pirate** (a bird)
 : A bird that lives by robbing other birds of their catch: the frigatebird.

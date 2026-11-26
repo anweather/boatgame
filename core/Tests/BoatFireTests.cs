@@ -251,7 +251,7 @@ public class BoatFireTests
         int foot = mast.At(0, 0);
         set.Light(foot);
         float down = float.NaN, burnt = float.NaN;
-        for (int s = 0; s < 4 * 400 && float.IsNaN(down); s++)
+        for (int s = 0; s < 4 * 1500 && float.IsNaN(down); s++)
         {
             a.harm.Step(0f, Sun, Wind, 0f, BoatFire.StillSea(a.Level, 0f), 0f);
             if (float.IsNaN(burnt) && set.BurntThrough(foot)) burnt = a.harm.Seconds;

@@ -670,10 +670,25 @@ Charring and smoke come first (`FirstSmoke`, `SmokedAt`); a patch burnt through 
 - **A mast:** burnt through all round (every column of one row of its skin) at any height, it fails as the lightning's
   split mast does (`Sail.SplitMast`, `MastDown`).
 
+- **A deck plank burnt through (X20):** a floor's patch (`IsFloor`: a flat skin of the hull's frame, a deck, the crow's
+  nest, the raft's logs) burnt through opens onto what is under it, `Beneath(i)`: the deck below (the main deck onto
+  the lower deck, the wheel and fore decks onto the main deck's rooms) or, under the lower deck, her hold's bottom (the
+  hull's own patches, with the bilge's water in it); never the sea (`ABurntThroughDeckOpensOntoTheDeckBelowOrHerHoldNeverTheSea`
+  holds it for every floor patch of the ship). `Drops(at, size)`: a thing that wide lying there falls through when
+  every floor patch under it is burnt through and past `harmAfter` (a 0.3 m thing through a burnt disc of a dozen
+  patches, a 1.5 m one not). A deck hole leaks nothing by itself: the water X16 lets in comes by the hull's holes.
+
 `StillSea(level, heel)` is a flat sea in her frame for the core; in play it is the sea's height at each patch in the
 hull's frame. **Unity's half (X16's other half):** `Boat` makes one `BoatFire` on the host with `BoatPatches` for her
 design, her `Bilge` and `Sails`, and steps it each 0.25 s of the game clock with the weather here, her heel (her roll in
 degrees) and the sea (`Sea.HeightAt` turned into her frame, a batch a step for the ship's 15,708 patches); draws the
 holes and the water coming in, the burnt part of a sail gone, the mast down; `Boat.Fit` and `BoatStep.StepMast` set a
-sail's area again and so would undo a burn until mending is built. `BoatFireTests` (the tables long).
+sail's area again and so would undo a burn until mending is built. **A burnt-through deck plank in Unity (X15, X16;
+the Mac saw the seabed through one):** the hole is drawn through that deck's own surface only, with charred edges, and
+what is seen through it is what `Beneath` names, drawn as it is: the lower deck, or the hold's bottom and the bilge's
+water (`Bilge`), lit as below decks; the sea is never drawn inside her hull (B301), so a hole must not cut her
+inside or show the sea's floor. A loose thing or a player on it drops to the deck below when `Drops` says so (a player
+is 0.6 m across: a hole of about three patches each way); water thrown or come aboard onto a hole falls on through to
+the deck below (a bucket's `Bucket` there soaks what is under it). `BoatFireTests` (the tables long), `ShipFireTests`
+(X20, long).
 

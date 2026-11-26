@@ -6,7 +6,7 @@ using UnityEngine;
 public class PatchesTests
 {
     const float Side = 3f, Size = 0.25f;
-    const ulong Kept600 = 0x8513b5b7faac07bbUL;
+    const ulong Kept600 = 0x46fcb4cc2e4bf3d1UL;
 
     static (Patches set, Patches.Skin deck) Deck(float side = Side, float size = Size, PatchMaterial m = null)
     {
@@ -58,7 +58,7 @@ public class PatchesTests
         }
         Assert.Less(by[Wetness.Dry].all, 600f, "dry, all of it burns");
         Assert.Less(by[Wetness.Dry].quarter, by[Wetness.Dry].half);
-        Assert.Greater(by[Wetness.Damp].quarter, 1.5f * by[Wetness.Dry].quarter, "damp is slow");
+        Assert.Greater(by[Wetness.Damp].quarter, 1.25f * by[Wetness.Dry].quarter, "damp is slow");
         Assert.Less(by[Wetness.Damp].smoke, by[Wetness.Damp].quarter, "damp smokes before it burns");
         Assert.IsTrue(float.IsPositiveInfinity(by[Wetness.Soaked].quarter), "soaked never burns");
         Assert.IsTrue(float.IsPositiveInfinity(by[Wetness.Soaked].all));

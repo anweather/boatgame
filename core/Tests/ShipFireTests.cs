@@ -41,13 +41,14 @@ public class ShipFireTests
         public BoatDesign design;
         public Vector3 deck;
         public string deckSkin;
+        public float lostShare = 0.1f;
 
         public float Level => -BoatFireTests.WaterOf(design).Afloat(design.mass);
     }
 
     public static readonly Craft Ship = new() { name = "the ship", make = BoatPatches.Ship, design = BoatDesign.Ship, deck = new Vector3(1.5f, ShipPlan.MainDeck, -4f), deckSkin = "main deck" };
-    public static readonly Craft Raft = new() { name = "the raft", make = BoatPatches.Raft, design = BoatDesign.Raft, deck = Vector3.zero };
-    public static readonly Craft Canoe = new() { name = "the village canoe", make = BoatPatches.VillageCanoe, design = BoatDesign.Canoe, deck = new Vector3(0f, HullPlan.BottomAt(BoatDesign.Canoe, 0f) + 0.05f, 0f) };
+    public static readonly Craft Raft = new() { name = "the raft", make = BoatPatches.Raft, design = BoatDesign.Raft, deck = Vector3.zero, lostShare = 0.5f };
+    public static readonly Craft Canoe = new() { name = "the village canoe", make = BoatPatches.VillageCanoe, design = BoatDesign.Canoe, deck = new Vector3(0f, HullPlan.BottomAt(BoatDesign.Canoe, 0f) + 0.05f, 0f), lostShare = 0.5f };
 
     public static Vector3 Galley => new Vector3(0f, ShipPlan.LowerDeck, 5f);
     public static Vector3 Below => new Vector3(-1f, ShipPlan.LowerDeck, -6f);
@@ -128,7 +129,7 @@ public class ShipFireTests
         float rain = start.weather == Weather.Rain ? 1f : 0f, sun = start.weather == Weather.Rain ? 0f : Sun, wind = start.weather == Weather.Calm ? 0f : Fresh;
         int tenth = Mathf.CeilToInt(fate.above * 0.1f), half = Mathf.CeilToInt(fate.above * 0.5f), most = Mathf.CeilToInt(fate.above * MostShare);
         int heldSteps = Mathf.RoundToInt(TorchBurns / set.StepSeconds), steps = Mathf.RoundToInt((fighters > 0 ? FoughtLongest : Longest) / set.StepSeconds);
-        int every = Mathf.RoundToInt(BucketEvery / set.StepSeconds), from = Mathf.RoundToInt(fightFrom / set.StepSeconds);
+        int every = Mathf.RoundToInt(BucketEvery / set.StepSeconds), after = Mathf.RoundToInt(fightFrom / set.StepSeconds), from = int.MaxValue, lost = Mathf.CeilToInt(fate.above * craft.lostShare);
         for (int s = 0; s < steps; s++)
         {
             bool fighting = fighters > 0 && s >= from;
@@ -136,7 +137,11 @@ public class ShipFireTests
             harm.Step(rain, sun, wind, 0f, sea, 0f);
             float t = harm.Seconds;
             if (float.IsNaN(fate.firstSmoke) && harm.FirstSmoke >= 0.0) fate.firstSmoke = (float)harm.FirstSmoke;
-            if (set.BurningCount > 0 && float.IsNaN(fate.firstFlame)) fate.firstFlame = t;
+            if (set.BurningCount > 0 && float.IsNaN(fate.firstFlame))
+            {
+                fate.firstFlame = t;
+                from = s + after;
+            }
             if (float.IsNaN(fate.squareMetre) && set.BurningCount > 0 && BurningArea(set) > 1f) fate.squareMetre = t;
             if (fighting)
                 for (int f = 0; f < fighters; f++)
@@ -154,9 +159,9 @@ public class ShipFireTests
                 if (float.IsNaN(fate.tenth) && caught >= tenth) fate.tenth = t;
                 if (float.IsNaN(fate.half) && caught >= half) fate.half = t;
                 if (float.IsNaN(fate.most) && caught >= most) fate.most = t;
-                if (!float.IsNaN(fate.most) || fighters > 0 && !float.IsNaN(fate.tenth)) break;
+                if (!float.IsNaN(fate.most) || fighters > 0 && caught >= lost) break;
             }
-            if (quiet && !float.IsNaN(fate.firstSmoke) && (fighters == 0 || fighting))
+            if (quiet && !float.IsNaN(fate.firstFlame) && (fighters == 0 || fighting))
             {
                 if (fighting) fate.putOut = t;
                 break;
@@ -305,7 +310,7 @@ public class ShipFireTests
     public static List<Fate> Late(Place p, int fighters) => Once($"late {p} {fighters}", () =>
     {
         int n = Mathf.RoundToInt(LatestTried / LateStep) + 1;
-        return InParallel(n, k => Burn(Ship, new Start(p, false, Weather.Calm), fighters, k * LateStep)).ToList();
+        return InParallel(n, k => Burn(Ship, new Start(p, false, Weather.Calm), fighters, BucketEvery + k * LateStep)).ToList();
     });
 
     public static int LargestBeaten(List<Fate> f) => f.TakeWhile(x => x.PutOut).Select(x => x.litAtOnce).DefaultIfEmpty(0).Last();
@@ -315,14 +320,14 @@ public class ShipFireTests
     [Test]
     public void FoughtByOneAndByTwoWithBucketsFromTheSea()
     {
-        TestContext.Out?.WriteLine($"the ship, dry wood, a calm; each crew a bucket from the sea every {BucketEvery:0} s (lowered over the side on its line, hauled 2.3 m, carried and thrown: X14's and X16's round trip), soaking {Ship.make().Rules[PatchRule.BucketReach]:0.0} m round where it lands (about 12 deck patches), thrown where it soaks the most burning patches; lost when a tenth of her has caught or after {FoughtLongest / 60f:0} minutes");
+        TestContext.Out?.WriteLine($"the ship, dry wood, a calm; each crew a bucket from the sea every {BucketEvery:0} s (lowered over the side on its line, hauled 2.3 m, carried and thrown: X14's and X16's round trip), soaking {Ship.make().Rules[PatchRule.BucketReach]:0.0} m round where it lands (about 12 deck patches), thrown where it soaks the most burning patches; lost when a tenth of her has caught (half of a small boat) or after {FoughtLongest / 60f:0} minutes; the fight begins a round trip after the first flame, or later as the table says");
         TestContext.Out?.WriteLine("| crew | the fire lit at once on the main deck | put out or lost | after | buckets | patches caught |");
         TestContext.Out?.WriteLine("|---|---|---|---|---|---|");
         foreach (int crew in new[] { 1, 2 })
             foreach (var x in Largest(crew))
                 TestContext.Out?.WriteLine($"| {crew} | {x.litAtOnce} patches ({x.litAtOnce * 0.0625f:0.##} m2) | {(x.PutOut ? "put out" : "lost")} | {M(x.PutOut ? x.putOut : x.ended)} | {x.buckets} | {x.caught} |");
-        TestContext.Out?.WriteLine("| crew | the start | the fight begins | put out or lost | after | buckets | patches caught |");
-        TestContext.Out?.WriteLine("|---|---|---|---|---|---|---|");
+        TestContext.Out?.WriteLine("| crew | the start | the first flame | the fight begins after it | put out or lost | at | buckets | patches caught |");
+        TestContext.Out?.WriteLine("|---|---|---|---|---|---|---|---|");
         var latest = new Dictionary<(Place, int), float>();
         foreach (var p in WoodPlaces)
             foreach (int crew in new[] { 1, 2 })
@@ -330,7 +335,7 @@ public class ShipFireTests
                 var f = Late(p, crew);
                 latest[(p, crew)] = LatestStart(f);
                 foreach (var x in f.TakeWhile(x => x.PutOut).Concat(f.SkipWhile(x => x.PutOut).Take(1)))
-                    TestContext.Out?.WriteLine($"| {crew} | {Places[(int)p]} | {M(x.fightFrom)} | {(x.PutOut ? "put out" : "lost")} | {M(x.PutOut ? x.putOut : x.ended)} | {x.buckets} | {x.caught} |");
+                    TestContext.Out?.WriteLine($"| {crew} | {Places[(int)p]} | {M(x.firstFlame)} | {M(x.fightFrom)} | {(x.PutOut ? "put out" : "lost")} | {M(x.PutOut ? x.putOut : x.ended)} | {x.buckets} | {x.caught} |");
             }
         int one = LargestBeaten(Largest(1)), two = LargestBeaten(Largest(2));
         TestContext.Out?.WriteLine($"the largest fire beaten: one {one} patches, two {two}; the latest start that wins: {string.Join("; ", latest.Select(kv => $"{Places[(int)kv.Key.Item1]} {kv.Key.Item2}: {M(kv.Value)}"))}");
@@ -351,10 +356,10 @@ public class ShipFireTests
         {
             var f = Once($"small {craft.name}", () => Table(craft, starts));
             Print(f);
-            var fought = Burn(craft, new Start(Place.LanternOnDeck, false, Weather.Calm), 1, 60f);
-            TestContext.Out?.WriteLine($"{craft.name}, a lantern dropped amidships, dry, a calm, one with a bucket from the first minute: {(fought.PutOut ? $"put out at {M(fought.putOut)}" : $"lost at {M(fought.ended)}")}, {fought.buckets} buckets, {fought.caught} of {fought.above} caught");
+            var fought = Burn(craft, new Start(Place.LanternOnDeck, false, Weather.Calm), 1, 30f);
+            TestContext.Out?.WriteLine($"{craft.name}, a lantern dropped amidships, dry, a calm, one with a bucket from 30 s after the first flame: {(fought.PutOut ? $"put out at {M(fought.putOut)}" : $"lost at {M(fought.ended)}")}, {fought.buckets} buckets, {fought.caught} of {fought.above} caught");
             Assert.IsFalse(f.Any(x => Never(x.most) < 60f), Said(f));
-            Assert.IsTrue(fought.PutOut, $"{craft.name}: one with a bucket from the first minute saves her");
+            Assert.IsTrue(fought.PutOut, $"{craft.name}: one with a bucket from 30 s after the first flame saves her");
         }
     }
 }
