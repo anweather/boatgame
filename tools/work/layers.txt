@@ -100,6 +100,7 @@ Scripts/Sea/Pace.cs              shared
 Scripts/Sea/PaceSettings.cs      shared
 Scripts/Sea/PaceRecord.cs        shared
 Scripts/Sea/SeaSampler.cs        shared
+Scripts/Sea/SeaAhead.cs          shared
 Scripts/Sea/SeaSound.cs          shared
 Scripts/Sea/SeaWaves.cs          shared
 Scripts/Sea/SeaWavesForJobs.cs   shared
