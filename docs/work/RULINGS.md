@@ -141,6 +141,13 @@ New ones are added here by the curator, newest last.
 
 - Asked how long a crew has from the first flame before a fire nobody fights has taken most of the ship (the Mac saw 26 lit patches become about 2,070 burning in a minute, a bucket soaking about 12), the user chose **"About ten minutes"**: like the storm, two with buckets can beat a small fire, and smoke warns first (X20).
 
+## The curator's rulings and the user's answer on the cities as answered and the picked tests (2026-11-26)
+
+- **The giant's city builds ships, at its floating pontoon** (the user: "Yes, at its floating pontoon"): seven cities order, mend and refit; the white grid mends and refits; the hulks mend, buy the old boat and sell salvage.
+- C37, the curator: the cone and the giant keep no quay landing; the refit's and the hulks' prices stay as built until a playtest; one workshop shape a city for now, each city's own design when the cities are drawn; the hulks' and the caps' workshops stand singly.
+- T97, the curator: a task's own proof may run the picked set **by file**; a batch's merge and the nightly run the whole set. The heaviest classes are marked long as T17 says, and the tools' tests that need a build are skipped on a machine with none (T100).
+- **The chart's cord reads the crew's slowest boat**: the boats' fair-weather pace moves to where the player's code may reach it (the boats' own data), not by letting the player's module use the goals'.
+
 ## Releases
 
 - 2026-11-24: `v0.0.11-alpha` published at the user's word on 9c67f93a, and `main` moved to it; its slow set: guards 15
