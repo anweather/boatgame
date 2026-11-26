@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { machine, refuseUserSaves, withOwnSaves, toolSaves, here, playersFolderListing, listingChanges } from './machine.mjs';
+import { machine, stalePsoLibrary, psoLargest, refuseUserSaves, withOwnSaves, toolSaves, here, playersFolderListing, listingChanges } from './machine.mjs';
 
 test('on Windows the build is Boat.exe under Builds/Windows and the saves under LocalLow', () => {
   const m = machine('win32', 'C:\\Users\\a', 'C:\\work\\boatgame');
@@ -13,6 +13,16 @@ test('on Windows the build is Boat.exe under Builds/Windows and the saves under 
   assert.equal(m.userSaves, 'C:\\Users\\a\\AppData\\LocalLow\\anweather\\Boat');
   assert.deepEqual(m.settings, { kind: 'registry', key: 'HKCU\\Software\\anweather\\Boat' });
   assert.equal(m.processName, 'Boat.exe');
+  assert.equal(m.gameTemp, 'C:\\Users\\a\\AppData\\Local\\Temp\\anweather\\Boat');
+});
+
+test('a Direct3D 12 pipeline library born under another build, or too large, is stale (T95)', () => {
+  assert.equal(stalePsoLibrary({ exists: false, size: 0, marker: null, build: 'b' }), false);
+  assert.equal(stalePsoLibrary({ exists: true, size: 2_700_000, marker: 'b', build: 'b' }), false);
+  assert.equal(stalePsoLibrary({ exists: true, size: 2_700_000, marker: 'a', build: 'b' }), true);
+  assert.equal(stalePsoLibrary({ exists: true, size: 2_700_000, marker: null, build: 'b' }), true);
+  assert.equal(stalePsoLibrary({ exists: true, size: psoLargest + 1, marker: 'b', build: 'b' }), true);
+  assert.equal(stalePsoLibrary({ exists: true, size: 10, marker: 'b', build: null }), true);
 });
 
 test('on the Mac the build is the app under Builds/Mac and the saves under Application Support', () => {

@@ -98,6 +98,7 @@ Scripts/Play/Marks.cs              menu
 Scripts/Play/OldSaves.cs           save
 Scripts/Play/PauseMenu.cs          menu
 Scripts/Play/PolarProbe.cs         measure
+Scripts/Play/QuitByMenuTest.cs     measure
 Scripts/Play/SaveFolder.cs         world
 Scripts/Play/Probe.cs              measure
 Scripts/Play/Settings.cs           world

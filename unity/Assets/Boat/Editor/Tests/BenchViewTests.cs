@@ -61,6 +61,7 @@ public class BenchViewTests
             }
             foreach (var v in BenchViews.All)
             {
+                if (v.ownSky) continue;
                 Pace.Use(paces[0]);
                 string first = Sampled(v, Vector2.zero);
                 for (int k = 1; k < paces.Length; k++)

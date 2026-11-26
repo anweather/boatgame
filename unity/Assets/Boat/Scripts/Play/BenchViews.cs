@@ -114,7 +114,7 @@ public struct BenchView
     public float hour;
     public Vector3 at;
     public float yaw, pitch;
-    public bool aboard, torch, castles, ship, sail, past;
+    public bool aboard, torch, castles, ship, sail, past, ownSky, underWay;
     public string place, arrive;
     public ViewWeather weather;
 }
@@ -165,6 +165,8 @@ public static class BenchViews
         new() { name = "arrive-home",   clock = 2400, hour = 15.5f, arrive = "home",   weather = Fair },
         new() { name = "arrive-wreck",  clock = 2400, hour = 15.5f, arrive = "wreck",  weather = Fair },
         new() { name = "arrive-forest", clock = 2400, hour = 15.5f, arrive = "forest", weather = Fair },
+        new() { name = "village-weather", clock = 2400, hour = 15.5f, place = "village-day", ownSky = true, weather = Fair },
+        new() { name = "under-way",     clock = 2400, hour = 15.5f, aboard = true, underWay = true, ownSky = true, weather = Fair },
     };
 
     public const float ArriveFrom = 5200f, ArriveTo = 1400f, ArriveSpeed = 60f;
@@ -252,6 +254,11 @@ public static class BenchViews
                 {
                     var from = home.village - home.villageWay * 9f;
                     at = On(home, from, 1.6f); yaw = Yaw(home.villageWay); pitch = 4f; break;
+                }
+            case "village-day":
+                {
+                    var from = home.DockHead + home.villageWay * 10f;
+                    at = new Vector3(from.x, 2.5f, from.y); yaw = Yaw(-home.villageWay) + 30f; pitch = 6f; break;
                 }
             case "dock-night":
                 {

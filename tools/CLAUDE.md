@@ -49,10 +49,13 @@ The rest, each in its area's file:
   (the speakers' icons) every time a tool begins Play mode, and leaves them off; `editor.gizmos(on)` sets them.
 - `measure/weather/weather.mjs`, `measure/weather/pace.mjs`, `measure/weather/storm.mjs`, `tools/measure/weather/weather.cs`:
   `weather-and-storms.md`.
-- `measure/weather/storm-hitch.mjs <folder> [--lead 600] [--after 420] [--rounds 1]` (B71): pace.mjs village's storm
+- `measure/weather/storm-hitch.mjs <folder> [--lead 600] [--after 420] [--rounds 1] [--deed]` (B71): pace.mjs village's storm
   in a build (`-storm-village <file> [lead] [after]`, `Play/StormArrival`): the raft tied at the dock, the village's first
   storm brought on, every frame timed; the slowest from the first sign to the end (under 33 ms) and each over 16.6 ms
-  with our dearest part in it. Takes the graphics lock.
+  with our dearest part in it; first, the slowest frame in the 15 s after the weather is set (the tool's own set, as
+  the Debug page's "a storm in 10 minutes" does it), with its dearest parts, apart from the frame that holds the tool's own
+  search for the storm (T94); `--deed` presses the Debug page's "a storm in 10 minutes" at the dock instead (`-storm-deed`)
+  and prints the frame it was pressed in and the slowest in the 15 s after it. Takes the graphics lock.
 - `views/sky.mjs`, `views/editview.mjs`, `measure/weather/fog.mjs`: `sky-and-light.md`.
 - `measure/sea/surf.mjs`, `measure/sea/lagoon.mjs`, `views/water.mjs`, `measure/sea/calm.mjs`, `measure/sea/swell.mjs`, `measure/sea/swell-lee.mjs`, `measure/sea/storm-swell.mjs`, `measure/sea/calm.cs`, `tools/measure/sea/sea.cs`, `measure/sea/float.cs`, `measure/sea/foam.cs`, `measure/sea/small.cs`,
   `measure/sea/surf.cs`: `sea-and-waves.md`.
@@ -82,6 +85,7 @@ The rest, each in its area's file:
 - `measure/boats/sea-anchor.mjs [--minutes 10] [--floating] [--no-cone] [--wind w] [--film <folder>]` (B314: the ship laid beam-on in the storm skip point's sea, a hand paying the sea anchor out to its 36 m; the line out, the cone over or under the sea, its pull and the hand each quarter second for 10 s, then her head off the sea, her tilt, the pull and the water in her; `--no-cone` the same with the cone stowed; B326: `--core-sea` lays her on the core's great storm's sea, wind 5.5, no gusts and a 1.29 m swell, in place of the skip point's hurricane sea, 5.4 with gusts 1 and a 6 m swell; `--gusts`, `--swell h,length`; `--closely s` the quarter-second lines, now with her roll rate, the wind on her hull, the sea under her and the breaking at her gunwale, for that many seconds; `--upright` laid afloat but upright, as the core lays her, `--hold-heading` her turn about the vertical frozen, as the core's table holds her beam-on) and `measure/boats/canoe-roll.mjs [--astern n]` (B202, B316: the canoe emptied at each heading, the water she took; `--astern` n windows held stern to the sea): `../unity/Assets/Boat/Scripts/Boats/CLAUDE.md`.
 - `measure/boats/peg.mjs [--minutes 5] [--film <folder>]` (B253: the autopilot peg holds a heading while the player walks the deck, and lets go for the tiller, for a second taking and near land): `../unity/Assets/Boat/Scripts/Boats/CLAUDE.md`.
 - `measure/boats/lash.mjs [--seconds 60] [--strength <N m>] [--closely]` (B340: two log rafts lashed in play with two beams, a minute under full sail in a fresh wind and a minute in a gale: the lashed raft's metres from its lashed place, the largest spin, the beams' strain and load; `--strength` sets the beams', `--closely` reads them every frame for 30 frames after the lash) and `make/net.mjs <folder> 150 local lash` (a guest lashes them, saved and loaded): `../unity/Assets/Boat/Scripts/Boats/CLAUDE.md`.
+- `measure/boats/lash-ground.mjs [beach reef laid] [--seconds 45]` (B341: the raft alone and a lashed pair run onto the home beach and reef with the lashed hull leading, and laid along the beach with it on dry sand: how deep each hull goes into the ground, aground, struck, holed): `../unity/Assets/Boat/Scripts/Boats/CLAUDE.md`.
 - `measure/boats/bell.mjs [--film <folder>]` (B255: the dock's bell struck by hand brings a raft to the berth, flat while one lies there) and `measure/land/landing.mjs moored` (the berth's rafts saved and loaded): `../unity/Assets/Boat/Scripts/Boats/CLAUDE.md`.
 - `make/net.mjs` and its modes (`--three`: a second joiner, three players, B246): `../unity/Assets/Boat/Scripts/Net/CLAUDE.md`.
 - `measure/land/switches.mjs [--film <folder>]` (B254: the gong, the storm shrine and the calm stone worked by hand, and the Debug page's time and storm rows): `../unity/docs/islands-and-land.md`.
@@ -185,6 +189,11 @@ The tools run the same on both. `tools/lib/machine.mjs` is what differs:
 the build's place and menu (**Boat > Build Windows** into `Builds/Windows` on
 the PC, **Boat > Build Mac** into `Builds/Mac` on the Mac; not in git),
 starting and stopping it, the save folder and the build's settings.
+
+**A stale pipeline library is cleared before a build starts (T95).** On the PC `startGame` deletes Direct3D 12's
+pipeline library (`dx12_pso_cache_lib.bin` in `%TEMP%/anweather/Boat`, a cache, not a save) when the build that made it
+is not the one starting (its marker against `boot.config`'s `build-guid`) or it is past 16 MB: one grown over many builds
+crashed the game as it quit (`clearStalePsoLibrary`; `../unity/Assets/Boat/Scripts/Play/CLAUDE.md`).
 
 **The player's own saves are never touched (T73).** Every game a tool starts (`startGame`, `runGame`) is given
 `-save-folder unity/Builds/saves/<tool>-<n>`, made afresh, and keeps its save, pace, notes and settings there
@@ -328,6 +337,11 @@ shows what changed.
   `-bench-own-weather` draws the seed's weather instead, as before T06. With
   the home waters at 0 and 1 and storms every 1.5 and 3 days every view drew
   the same weather and its median of three stayed within 3.5% of the others.
+- **In the seed's own weather, and under way (T94):** two views draw the sky from the seed's weather instead of a held
+  one (`BenchView.ownSky`): `village-weather`, from the dock's head toward the village by day, the sea as `Fair`; and
+  `under-way`, aboard the raft cast off with its sail full (`BenchView.underWay`, `FrameMeter.UnderSail`), so the sky's
+  own weather work (its bake, its fog, its storm swell) and a boat moving show in a line (B71 found an 8 ms bake no
+  view saw). They come last in the run, so the raft under sail does not move the views before them.
 - **An idle Editor beside a bench** should draw nothing out of Play mode. If
   every view falls to about 100 fps, look at the Editor's use of the graphics
   card (B58's view drew without end until it was fixed).
