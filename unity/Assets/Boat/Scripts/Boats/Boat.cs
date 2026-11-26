@@ -119,8 +119,27 @@ public class Boat : MonoBehaviour
 
     bool Roused => wakeAsked || !Alongside && (Crew.Count > 0 || Cargo.Count > 0 || shoves.Count > 0) || TiedTo == null;
 
+    int rideSkipped;
+
+    public const float RidesNear = 300f;
+    public const int FarRidesEvery = 4;
+    public static int Rides, RidesSkipped;
+
+    bool RideSeen()
+    {
+        var cam = Camera.main;
+        return cam == null || (cam.transform.position - restAt).sqrMagnitude < RidesNear * RidesNear;
+    }
+
     void Ride(Sea sea)
     {
+        if (!RideSeen() && ++rideSkipped < FarRidesEvery)
+        {
+            RidesSkipped++;
+            return;
+        }
+        rideSkipped = 0;
+        Rides++;
         var at = restAt;
         at.y = sea.HeightAt(at) + restAfloat;
         Body.MovePosition(at);
