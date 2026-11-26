@@ -112,6 +112,8 @@ public sealed class SeaAhead : ISeaSurface, IBreakingSea, System.IDisposable
     public bool Breaks => Sea.Instance.Breaks;
     public float Reach => ((IBreakingSea)Sea.Instance).Reach;
     public float Inflow => ((IBreakingSea)Sea.Instance).Inflow;
+    public float Surge => ((IBreakingSea)Sea.Instance).Surge;
+    public float Square => ((IBreakingSea)Sea.Instance).Square;
     public float BreakingAt(Vector3 place) => Sea.Instance.BreakingAt(place);
     public Vector3 CrestVelocity => Sea.Instance.CrestVelocity;
 
