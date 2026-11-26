@@ -65,6 +65,11 @@ All ADRs are in `docs/design/adr/` (index `docs/design/DECISIONS.md`). The ones 
 - **The docs are sorted** (T77): `docs/design/`, `docs/work/`, `docs/play/`, mapped by `docs/README.md`; a guard in the
   tools' tests fails a doc path or link that is not there (`tools/work/doc-paths.mjs`), as one does for the tools'
   paths (`tools/work/tool-paths.mjs`, T76).
+- **The core's tests are picked by module** (T97, 2026-11-26): `node tools/check/picked.mjs --run` runs only the test
+  classes a change can move (a task's own proof); the whole set stays the batch's, the nightly's and a release's. Docs
+  and tools landings went from 13.5 minutes of core tests on a cloud machine to seconds, the island maker to 8 minutes;
+  the sky, sea, land, boats and the islands' plan still pick nearly all, held together by old reaches
+  (`docs/work/test-costs.md`).
 - **In hand** (`backlog.mjs next` lists them with who): chance and combat in the core (B289 to B296), each with its core
   half on a `task/...` branch and its Unity half waiting for a Unity builder.
 - **The boat in water and weather is in play** (B309, 2026-11-24: B274, B284 to B288 and B307 merged): buoyancy at the

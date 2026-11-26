@@ -9,7 +9,7 @@ was about 4 minutes in T39's day, and has grown since. Every core test runs one 
 | Check | Takes |
 |---|---|
 | `node tools/work/lint.mjs` | 1.2 s |
-| `node --test "tools/**/*.test.mjs"` (228 tests; 4 fail on Linux, there being no game build for it: they fail the same on the tip) | 1.9 s |
+| `node --test "tools/**/*.test.mjs"` (219 tests on the tip; 4 fail on Linux, there being no game build for it, on the tip as after) | 1.9 s |
 | `work/layers.mjs`, `work/modules.mjs`, `work/doc-paths.mjs`, `work/tool-paths.mjs`, each | under 1 s |
 | `dotnet build core`: from clean / nothing changed / one game file changed | 9.0 s / 1.6 s / 4.5 s |
 | `dotnet test core`, the whole plain set: 710 tests in 127 classes (10 more classes are long ones only) | **13 min 24 s** |
@@ -85,7 +85,35 @@ Ten of the last thirty commits on `u1-sailing-test` (`node tools/check/picked-re
 commit's changes to the code the core compiles taken back out, its tests and project files kept, the whole set run on
 that, and the classes that failed held against those the picked set names for the commit.
 
-REPLAY
+| Commit | What it did | Code taken back | The whole set on that | Failed | Picked by module / by file | Missed |
+|---|---|---|---|---|---|---|
+| `d0f6e178` | B67, B272: home found by ear in fog | none (its code is new files) | built, 707 ran | 0 | 2 / 1 | 0 |
+| `f9c15c24` | T92: a third of the garbage | none the core compiles | built, 707 ran | 0 | 0 / 0 | 0 |
+| `1607675c` | B71: the weather map baked 4 rows a frame | none the core compiles | built, 707 ran | 0 | 0 / 0 | 0 |
+| `cb0ae50a` | T93: the hulls' sea jobs at the step's start | none the core compiles | built, 707 ran | 0 | 0 / 0 | 0 |
+| `7f58b9e5` | B340: two lashed boats are one craft | `LashPlan.cs` | does not build (`LashPlan.Strength`): the build, which both sets run, catches it | | 130 / 27 | 0 |
+| `70a86dcb` | T90: no long frame from the reef | none the core compiles | built, 704 ran | 0 | 0 / 0 | 0 |
+| `bcea9ce5` | T88: the forest's timing test holds its work | `ForestTrees.cs` | does not build (`ForestTrees.Tally`) | | 129 / 11 | 0 |
+| `97a9c67b` | T85: every hull's sea asked once a step | `HullWater.cs` | built, 704 ran | 0 | 129 / 37 | 0 |
+| `dd2ab5b4` | L19: a sandcastle sits on the sand | `SandcastleBook.cs` | built, 704 ran | 0 | 129 / 2 | 0 |
+| `871d805a` | L18: the forest's tree tops vary | `ForestTrees.cs` | does not build (`ForestTrees.HollowAcross`) | | 129 / 11 | 0 |
+
+No test failure to miss: of the ten, none left a test failing once its code was out but for three whose tests do not
+build without it (the build catches those in both sets). So the replay was run a second way, on purpose (`--as-is`):
+eight one-line faults at the tip, a constant changed in a file of each of eight modules, the whole set on each.
+
+| The fault | Failed in the whole set | Picked by module / by file | Missed |
+|---|---|---|---|
+| `SeaWaves.MaxStrength` 6 to 5 (sea) | EditorNumbersTests | 130 / 104 | 0 |
+| `HullWater.WallSteepness` 24 to 20 (boats) | none | 130 / 38 | 0 |
+| `Storms.EarlierAtMost` 1.5 to 1.2 (sky) | EditorNumbersTests, StormTests | 130 / 104 | 0 |
+| `IslandPlan.WreckAway` 650 to 600 (landplan) | EditorNumbersTests, HomeWindTests | 130 / 104 | 0 |
+| `HutPlan.Huts` 6 to 5 (land) | none | 130 / 1 | 0 |
+| `PalmPlan.Shapes` 5 to 4 (look) | none | 130 / 25 | 0 |
+| `FarHaze.AirSteps` 24 to 20 (far) | none | 130 / 104 | 0 |
+| `WorldSites.LargeIsWorth` 30000 to 20000 (islandmaker) | none | 18 / 15 | 0 |
+
+Every class that failed was in the picked set, by module and by file. Five of the eight faults no core test noticed.
 
 ## How to keep it
 
