@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-// The village's works (K27, D6, D25: "the village's growth"): a ladder of six things home builds when a crew pays coins and goods into them, each only after the one below, each something seen and something useful. The coins go into the village's chest (the builders are its people), so the world stays closed; the goods go into the building. The smokehouse smokes fresh fish into salted fish, the loom house doubles what each weaver weaves, the signal fire burns on the headland at night, the longhouse gives room for more people and they come, the shipwright's shed mends boats in half the time, and the dredged quay lets the ship lie alongside and a trade ship call on a lane to the nearest city, fitted out from the village's chest.
+// The village's works (K27, D6, D25: "the village's growth"): a ladder of six things home builds when a crew pays coins and goods into them, each only after the one below, each something seen and something useful. The coins go into the village's chest (the builders are its people), so the world stays closed; the goods go into the building. The smokehouse smokes fresh fish into salted fish, the loom house doubles what each weaver weaves, the signal fire burns on the headland at night, the longhouse gives room for more people and they come, the shipwright's shed mends boats in half the time, and the dredged quay lets the ship lie alongside and a trade ship call on a lane to the nearest city, fitted out from the village's chest. A built work is kept up (K28): each day it owes its keepers a share of what it cost (upkeepMilli of its coins), paid into the village's chest by whoever keeps it; owed more than idleAfterDays of it, it stands idle (no smoke, the loom still, the shed shut) until paid up, and is never lost.
 public enum VillageWork
 {
     Smokehouse,
@@ -21,7 +21,7 @@ public sealed class WorkPlan
 
 public sealed class VillageWorks
 {
-    public const int SmokesADay = 12, LoomTimes = 2, LonghouseRoom = 12, ShedDivides = 2;
+    public const int SmokesADay = 12, LoomTimes = 2, LonghouseRoom = 12, ShedDivides = 2, UpkeepMilli = 10, IdleAfterDays = 5;
 
     public static readonly WorkPlan[] Ladder =
     {
@@ -38,6 +38,7 @@ public sealed class VillageWorks
     public readonly int[] coinsIn = new int[Ladder.Length];
     public readonly SortedDictionary<string, int>[] goodsIn = new SortedDictionary<string, int>[Ladder.Length];
     public readonly int[] builtOn = new int[Ladder.Length];
+    public int upkeepMilli = UpkeepMilli, idleAfterDays = IdleAfterDays, owed, upkeepMilliOwed;
 
     public VillageWorks(int place, int quayLaneTo = -1)
     {
@@ -51,6 +52,36 @@ public sealed class VillageWorks
     }
 
     public bool Built(VillageWork work) => builtOn[(int)work] >= 0;
+
+    public bool Working(VillageWork work) => Built(work) && !Idle;
+
+    public int UpkeepADayMilli
+    {
+        get
+        {
+            long sum = 0;
+            for (int k = 0; k < Ladder.Length; k++)
+                if (builtOn[k] >= 0) sum += (long)Ladder[k].coins * upkeepMilli;
+            return (int)sum;
+        }
+    }
+
+    public bool Idle => owed > 0 && (long)owed * 1000 > (long)UpkeepADayMilli * idleAfterDays;
+
+    public void Wear()
+    {
+        upkeepMilliOwed += UpkeepADayMilli;
+        owed += upkeepMilliOwed / 1000;
+        upkeepMilliOwed %= 1000;
+    }
+
+    public int KeepUp(Hoard from, Settlement home, int most = int.MaxValue)
+    {
+        int n = System.Math.Min(owed, System.Math.Min(most, from.coins));
+        if (n <= 0 || !from.MoveCoins(home.chest, n, "upkeep of the works")) return 0;
+        owed -= n;
+        return n;
+    }
 
     public int Next
     {
@@ -108,7 +139,7 @@ public sealed class VillageWorks
         if (work == VillageWork.DredgedQuay && quayLaneTo >= 0 && economy.At(quayLaneTo) != null)
         {
             var ship = economy.Lane(place, quayLaneTo, 0);
-            home.chest.MoveCoins(ship.strongbox, System.Math.Min(Trader.Float, home.chest.coins));
+            home.chest.MoveCoins(ship.strongbox, System.Math.Min(Trader.Float, home.chest.coins), "fitting out the quay's trade ship");
         }
         return work;
     }

@@ -1,4 +1,4 @@
-// A trade ship on a sea lane between two settlements (K22, D29): each game day, each way, it buys at one end the good that sells for most more at the other, unit by unit while the gap lasts and the far chest can pay, and spends what it holds above its float in the port it sold in, so its coins go back into the world.
+// A trade ship on a sea lane between two settlements (K22, D29): each game day, each way, it buys at one end the good that sells for most more at the other, unit by unit while the gap lasts and the far chest can pay, and spends what it holds above its float in the port it sold in, so its coins go back into the world. Since K28 it sells only to a chest with coins to spare above its reserve (Economy.Reserve).
 public sealed class Trader
 {
     public const int Float = 1000, Cargo = 30, LeastStock = 5, LeavesStock = 2;
@@ -16,7 +16,7 @@ public sealed class Trader
 
     public bool Touches(int place) => place == a || place == b;
 
-    public void Sail(Settlement from, Settlement to)
+    public void Sail(Settlement from, Settlement to, int toKeeps = 0)
     {
         string best = null;
         int gain = 0;
@@ -35,16 +35,16 @@ public sealed class Trader
         while (moved < Cargo && from.Stock(best) > LeavesStock)
         {
             int buy = Market.AsksFor(from, best), sell = Market.Pays(to, best);
-            if (sell <= buy || to.chest.coins < sell || strongbox.coins < buy) break;
-            strongbox.MoveCoins(from.chest, buy);
+            if (sell <= buy || to.chest.coins - toKeeps < sell || strongbox.coins < buy) break;
+            strongbox.MoveCoins(from.chest, buy, "a trade ship buys");
             from.chest.Take(best, 1);
             to.chest.Add(best, 1);
-            to.chest.MoveCoins(strongbox, sell);
+            to.chest.MoveCoins(strongbox, sell, "a trade ship sells");
             moved++;
         }
         if (moved == 0) return;
         trips++;
         units += moved;
-        if (strongbox.coins > Float) strongbox.MoveCoins(to.chest, strongbox.coins - Float);
+        if (strongbox.coins > Float) strongbox.MoveCoins(to.chest, strongbox.coins - Float, "a trade ship spends its profit");
     }
 }

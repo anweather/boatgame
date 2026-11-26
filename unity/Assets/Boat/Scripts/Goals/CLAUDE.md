@@ -84,8 +84,36 @@ into a settlement's chest; the goods spent are used up.
   an economy; 0 is K22's way, when the world had no flax by day 10). `Market.Wants` is a setting: `UsesWith(milli)`.
 
 `EconomyTests.TheCrewSpendsAndTheWorldKeepsItsCoins` prints the hundred days before (K22's crew and rules), mended
-only, and after (the crew that spends): the crew's share of the coins, each chest, timber and flax every ten days,
-what was spent on, and the day each boat and work was bought.
+only, and after (the crew that spends, on K27's rules): the crew's share of the coins, each chest, timber and flax
+every ten days, what was spent on, and the day each boat and work was bought.
+
+## The economy holds steady (K28)
+
+With K17's pay (a job pays by its minutes) the test's crew, which does a job of hours in a game day, ended a hundred
+days with 62% of the coins and asks paid 14,819 short: the asks and the crew's trade drained the chests that paid
+most (the downs, the harbour) and nothing stopped them. Two rules mend it; two more answer the owner's open questions.
+Every number is a field on the `Economy` (or the work, or the boat's `Wear`); 0 is K27's way.
+
+- **A chest's reserve** (`reserveMilli`, 750): `Reserve(s)` is that share of the coins its people started with,
+  `Spare(s)` what it holds above. A settlement buys from a crew (`Sell`) and from a trade ship (`Trader.Sail`'s
+  `toKeeps`) only with its spare.
+- **Asks within means** (`askShareMilli`, 200; `InKindGoods`, 3): `Offer(ask)` before the board shows it cuts its coins
+  to that share of the giver's spare and pays the rest in the giver's own goods that keep, beyond a week of its need,
+  at their worth; it returns what neither could cover (not offered). `Claim` pays it as before.
+- **Upkeep** (the owner's question, built as recommended): a built work owes `upkeepMilli` (10) of its coins a day
+  (`VillageWorks.Wear` in the day, `KeepUp` into the village's chest) and stands idle past `idleAfterDays` (5) owed
+  (`Working`, `Settlement.Has`); a boat's `Wear` owes `hoursADay` (1) shipwright's hour a size a day, paid by `Mend` at
+  a port with boatwrights, and every `holeAfterDays` (6) unkept opens a hole.
+- **Orders** (the owner's question, the research's "every chest spends what it doesn't need"): a chest above
+  `richMilli` (1000) of its start spends the rest each day, `Orders(buyer, seller)` along each lane before its ship
+  sails: up to a cargo of what it lacks most, at the seller's price, into the seller's chest.
+- **`Ledger`** (`economy.ledger`): every coin a known hoard moves, by who paid, who was paid and `why` (set by the
+  caller, or given to `MoveCoins`); `Flows()`, `Between`. A hoard the book does not know reads "lying where it fell".
+
+`EconomyTests.TheEconomyHoldsSteady` runs a hundred and three hundred days and holds the targets (the crew's share a
+tenth to a third and not climbing, no chest under a tenth of its start over ten days running nor over half the
+world, asks paid short under a tenth of what was offered, the canoe in 2 to 4 hours and the ship ordered in 6 to 10),
+printing the chests and who paid whom; `EachRuleOfK28AndWhatTheWorldIsWithoutIt` takes each rule out alone.
 
 ## Rules
 

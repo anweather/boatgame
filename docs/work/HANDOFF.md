@@ -85,6 +85,11 @@ All ADRs are in `docs/design/adr/` (index `docs/design/DECISIONS.md`). The ones 
   crew holds 24% of the coins, not 51%, and asks paid short fall from 4,309 to 1,855 (K27 alone; merged with K17's pace and
   the one clock, 2026-11-26: 62% not 92%, and 14,819 short against 16,236 for the same world's crew that does not
   spend). Not in the game yet.
+- **The economy holds steady** (K28, on `task/K28-the-economy-holds-steady`, on the integration branch): a chest keeps a
+  reserve and buys only with what it can spare, and an ask is offered within its giver's means with the rest in goods;
+  with upkeep of the works and the boats and a rich chest's orders (the owner's two open questions, built as
+  recommended) and a ledger of who paid whom. The crew holds 18 to 19% of the coins at 100 and 300 days, not 62% and
+  90%; no chest goes poor; asks paid short 0.4% of what was offered. Not in the game yet.
 - **Waiting to merge, on branches:** `task/F11-the-sky-from-the-sky` (the night sea no brighter than its sky: night mended,
   three views fail that passed; the user's to judge on the pictures); the world-design session's
   `origin/claude/boat-game-gameplay-loop-kdgtlr` (the loop and navigation prototypes, the economy's tasks K22 to K26 and

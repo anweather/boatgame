@@ -1101,6 +1101,36 @@ and the sailing word follows once in brackets.
 : Weavers weave only the flax beyond a week of what their settlement uses (K27), so a settlement keeps flax for its
   lines and for a crew to buy; before, they wove it all and the world had none by day 10.
 
+**Reserve** and **spare** (a chest's)
+: What a settlement's chest keeps back (K28, `Economy.Reserve`): three quarters of the coins its people started
+  with. Only the coins above it are **spare**, and a settlement buys (from a crew or a trade ship) and pays an ask's
+  coins only from its spare; a market that has spent what it can spare says so and buys no more until coins come
+  back to it.
+
+**Paid in kind**
+: An ask offered within its giver's means (K28, `Economy.Offer`): its coins are at most a fifth of the giver's
+  spare, and the rest of the job's worth is paid in the giver's own goods that keep (beyond a week of its need), at
+  their worth; what even those cannot cover is not offered. The board shows the pay as offered, so a poor village's
+  ask reads "45 bronze and 30 salt".
+
+**Upkeep** (of the works) and **standing idle**
+: Each built village work owes its keepers a hundredth of what it cost each day (K28), paid into the village's
+  chest; owed more than five days of it, it **stands idle** (no smoke, the loom still, the shed shut) until paid up,
+  and is never lost.
+
+**Wear** (a boat's)
+: A boat in use wears (K28, `Wear`): a shipwright's hour a day for each size of her (the ship three), paid at any
+  port with boatwrights into its chest; left unkept, every sixth day of wear opens a hole in her.
+
+**Orders** (a rich chest's)
+: A settlement whose chest holds more than its people started with spends the rest (K28, `Economy.Orders`): each day
+  its trade ships carry it up to a cargo of what it lacks most from the port at the lane's other end, paid at that
+  port's price into that port's chest.
+
+**Ledger**
+: The economy's book of coins moved (K28): who paid whom and what for, so the flows between the crew, each
+  settlement and the trade ships can be read. It only counts.
+
 **Weapon**
 : A thing a hand holds to fight with (D24): a boat hook, an oar, a harpoon, a
   club. Holding it decides what the hand does, as with any held thing (D7).
