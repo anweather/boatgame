@@ -2,7 +2,7 @@
 
 Describes: `chalk.buildings`, `house`, `roof`, `colour`, `silhouette` in `CityThemes.cs` (the plan's building types, by
 name and plot size), `City/ChalkKit.cs` (the building kit recipes: what each looks like) and the `buildings chalk` tool's
-table. The two lists are not yet one: see [open-questions.md](open-questions.md).
+table. Every type of the plan is raised from a recipe of its own name (C36).
 
 ## How they build and why
 
@@ -32,7 +32,7 @@ The plan's types (`chalk.buildings` and `Finish`; size in metres, a plot's front
 | flint house | house | a household of up to five | 7 x 12 | 2 | a front |
 | lean-to cottage | poor house | the poorest quarter | 5 x 7 | 1 | a front |
 | wool hall | great | the great building, the market's covered half | 14 x 40 | 1 | open |
-| shipyard slip | shipyard | the ship's slip and its shed | 12 x 36 | 1 | a front (noisy, on the water) |
+| shipyard slip | shipyard | the yard that holds the ship | 16 x 40 | 1 | a front (noisy, on the water) |
 | tithe barn | works | the grain store | 10 x 30 | 1 | a front |
 | loom hall | works (weaver) | weaving | 10 x 28 | 1 | a front |
 | windmill | works (miller, noisy) | grinding grain | 7 x 7 | 3 | a front |
@@ -55,14 +55,27 @@ The kit's recipes (`ChalkKit.City`, the plot in metres):
 
 | Recipe | Plot | Stands | What it is |
 |---|---|---|---|
-| house | 7 x 12 | 6.9 x 11.6, 9.1 high | two floors of flint on a sarsen plinth, chalk corners, steep straw thatch with its gable to the street |
+| flint house | 7 x 12 | 6.9 x 11.6, 9.1 high | two floors of flint on a sarsen plinth, chalk corners, steep straw thatch with its gable to the street |
+| lean-to cottage | 5 x 7 | 5.0 x 6.8, 4.7 high | one low room of flint with its thatch's eaves to the street and no chimney, a hurdle lean-to at its back for the fuel and the pig |
 | wool hall | 14 x 40 | 13.9 x 39.8, 15.6 high | a long flint hall with chalk bands and a louvre on its thatch, the market's covered half |
-| market house | 12 x 8 | 11.9 x 7.9, 7.2 high | an open oak frame on sarsen pads under a hipped thatch, stalls beneath |
-| loom hall | 8 x 20 | 7.9 x 19.8, 7.7 high | a long low flint house with tall windows on its north side for the weavers' even light |
-| cider and cheese house | 7 x 12 | 6.9 x 10.5, 8.6 high | a house with its whole front open as a shop: a press, cheese on shelves, a counter |
-| tithe barn | 10 x 30 | 9.9 x 29.8, 8.9 high | oak aisles under a thatch that comes down nearly to the ground |
-| windmill | 8 x 8 | 5.6 x 6.0, 9.3 high | a post mill: an oak body on a trestle and sarsen piers, four cloth sails |
-| shipyard shed | 12 x 36 | 11.6 x 35.4, 10.0 high | an open oak frame over the slip, a thatched roof and ash sheer legs |
+| market house | 12 x 8 | 11.9 x 7.9, 7.2 high | an open oak frame on sarsen pads under a hipped thatch, stalls beneath (the market's; no type of the plan) |
+| shipyard slip | 16 x 40 | 15.6 x 39.7, 15.1 high | the yard that holds the ship: a chalk slip with oak ground ways, keel blocks and bilge shores, an open thatched oak frame over her, baulks and plank by the street, ash sheer legs over the harbour |
+| tithe barn | 10 x 30 | 9.9 x 29.8, 8.9 high | oak aisles under a thatch that comes down nearly to the ground; the grain store |
+| loom hall | 10 x 28 | 9.8 x 27.9, 6.0 high | a long low flint hall roofed as a row of thatched cross gables, tall windows down its north side |
+| windmill | 7 x 7 | 5.0 x 5.5, 9.3 high | a post mill: an oak body on a trestle and sarsen piers, four cloth sails |
+| tannery | 10 x 14 | 9.6 x 13.6, 4.8 high | a yard in a low flint wall: chalk-lined tan pits either side of the path, an open thatched shed at the back where hides and fleeces hang from ash rails |
+| tar shed | 8 x 12 | 7.7 x 11.3, 6.7 high | a round flint kiln capped in chalk in the yard, tarred barrels, oak billets, and a flint shed open at the front, roofed in oak boards, its copper under a tall chalk stack |
+| bakery | 8 x 12 | 7.8 x 11.7, 8.4 high | a flint house of a floor and a half with its eaves to the street, a low bakehouse wing behind ending in the domed chalk oven under its stack, ash faggots beside it |
+| chandlery | 8 x 14 | 7.9 x 13.8, 10.9 high | a tall flint store of three floors behind a forecourt of rope coils, tarred barrels and oars, loft doors over the door and an oak hoist beam out of its gable |
+| smithy | 9 x 12 | 9.0 x 12.0, 8.0 high | open to the street on oak posts, its back half walled in flint, a chalk forge and hood under a tall stack, the anvil on an oak stump |
+| fishmonger | 7 x 10 | 6.8 x 9.7, 5.3 high | one low flint room set back behind a stall under a thatched pentice, the fish laid on a cold chalk slab on sarsen legs |
+| inn | 12 x 18 | 11.8 x 17.9, 10.4 high | a two-floored flint range along the street with its eaves to it, a one-floored wing back along the yard with the beds, the well in the yard |
+| cider house | 8 x 12 | 7.9 x 11.0, 9.3 high | a house with its whole front open as a shop (a press, cheese on shelves, a counter), the casks on oak racks in the yard behind |
+| warehouse | 10 x 16 | 9.9 x 15.8, 10.3 high | an oak-boarded store of two floors raised on sarsen staddle stones, sarsen steps to its double door, a loft door over it |
+| burial ground | 24 x 24 | 23.2 x 23.3, 4.2 high | a square in a low flint wall entered under a lych-gate (the market house's frame, small), graves in rows with chalk headstones, a chalk cross on sarsen steps, the old ones' barrow at the back (proposed) |
+| fish landing | 6 x 12 | 5.3 x 11.8, 2.2 high | an oak stage on posts from the street over the beach to the water, its gutting table and straw baskets, a capstan and a net rack on the shingle beside it |
+
+No two of them are alike in shape past 0.71 (`KitLikeness`; the likeliest, the bakery and the inn).
 
 ## The core buildings
 
@@ -78,16 +91,24 @@ find who in the city gives the big jobs (proposed), and to look down the whole s
 and the market house: an open oak frame on sarsen pads under a hipped thatch, stalls beneath. A visitor buys and sells
 here (the Goals module's market prices), drinks at the well and reads the shop signs round it.
 
-**The yard** (the shipyard slip and its shed). An open oak frame 12 by 36 m over the slip, thatched, with ash sheer legs
-standing over the harbour: the tallest thing on the shore. It is noisy and on the water. Here the ship is ordered, and
-over the game day she takes her keel, frames and planks rise under the legs (`onlyHere`). The tar sheds stand downwind of
-it. A visitor orders a ship here, brings her goods (timber, resin, woven sails), and comes back to see her launched.
+**The yard** (the shipyard slip, 16 by 40 m, from the street down to the water). The slip is a chalk hard with two oak
+ground ways running its length into the water; on them stand oak keel blocks 0.9 m high, and the ship lies on them along
+the slip, her bow to the street and her stern a couple of metres short of the water, with oak bilge shores standing
+outside her beam on both sides. Over her stands an open oak frame on sarsen pads, its tie beams clear above her rail,
+thatched; by the street door, either side of the way in, oak baulks stacked on sarsen bearers and a stack of plank sticked
+with ash. At the water's end, beyond the frame, the ash sheer legs, 15 m high, lashed at the head with their tackle and
+guy: the tallest thing on the shore. Her room is kept clear: 7.4 m across, 6.3 m up from her keel's foot and 28.4 m long
+(the ship needs 7 x 6.1 x 28: `KitRecipe.ShipNeeds`), at the plot and at 1.15 and 1.4 times it. It is noisy and on the
+water. Here the ship is ordered, and over the game day she takes her keel, frames and planks rise under the legs
+(`onlyHere`). The tar sheds stand downwind of it. A visitor orders a ship here, brings her goods (timber, resin, woven
+sails), and comes back to see her launched.
 
 **The inn**, under a tankard, within 160 m of the quay: two floors, 12 by 18 m, open inside. Settles by the flint hearth,
 trestle tables, box beds upstairs (proposed: a crew sleeps here to pass the night; sitting and sleeping to pass time is
 the owner's L16 for the village, not yet built).
 
 **The shops** face the market: the bakery (a loaf), the chandlery (a sail: a ship's stores), the smithy (a hammer), the
-fish shop (a fish) and the cider house (an apple). Each is open: the cider and cheese house has its whole front open as a
-shop, its press and its cheese shelves in view. Seed 1's: Fal's smithy, Kalinol's chandlery, Neme's cider house, Ker's
+fish shop (a fish) and the cider house (an apple). Each is open and each its own shape: the bakery's oven wing, the chandlery's forecourt and hoist, the smithy open on
+its posts, the fish stall under its pentice, and the cider house with its whole front open as a shop, its press and its
+cheese shelves in view. Seed 1's: Fal's smithy, Kalinol's chandlery, Neme's cider house, Ker's
 inn, Fak's fish shop, Tagol's bakery.

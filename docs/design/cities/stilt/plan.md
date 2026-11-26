@@ -35,12 +35,28 @@ Every way here is a boardwalk (`CityStreetKind.Walkway`), laid on the mud at its
 
 | Rank | Here | Width | Steepest | On Kes, seed 5 |
 |---|---|---|---|---|
-| major | the spokes (the fan), the way from the market to the tide temple and a works spur | 12 m | 1 in 12 | 2,382 m in 11 pieces |
-| minor | the rings, every 34 m | 8 m | 1 in 8 | 5,322 m in 13 pieces |
-| lane | the joins at dead ends and the paths to plots that front none | 4 m | 1 in 5 | 722 m in 7 pieces |
+| major | the spokes (the fan), the way from the market to the tide temple and a works spur | 12 m | 1 in 12 | 2,378 m in 12 pieces |
+| minor | the rings, every 34 m | 8 m | 1 in 8 | 5,303 m in 13 pieces |
+| lane | the joins at dead ends and the paths to plots that front none | 4 m | 1 in 5 | 3,422 m in 98 pieces, with the cross lanes (C35) |
 
 Kes has no bridge (0 m). Its named ways are Nine Tagol Street (63 m) and Sanek Road (380 m), both major. It has the
 least lane of the nine cities in the table.
+
+## Its streets as one network (C35)
+
+Describes: `CityLayouts.Rungs`, `Knit` and `NameAll`, `CityNetwork`, and the `streets` tool's table in
+`docs/design/studies/cities-C30/streets.md`.
+
+Kes's streets are one network; before C35 it was already one piece. The plan joins any piece left apart to the rest by a
+lane (along the straight line, or round the plots on the ground's grid), and lays a cross lane wherever the walk by the
+streets from one street to the next one beside it would be over 1.6 times the line across, the cross lanes 45 m or more
+apart: on open ground before the houses and in each round of filling (48 here), and through the house rows after them,
+the house or two in the way laid again along the new lane (40 here); 3 joins of a piece left apart. A walk between two doors 30 m or more apart
+is now, at the middle, 1.19 times the straight line (1.19 before), and 96% of such walks are within 1.5 (95% before).
+
+Every street, lane and bridge has a name from the world's syllables (C30's names) and its kind's word (Street, Lane,
+Stair, Terrace, Gallery, Dike, Rib, Girth, Walk or Gangway, Bridge): 121 by their own names, 2 short joins by the
+name of the street they join, so a person gives the way by names.
 
 ## Zoning and its reasons
 
@@ -72,18 +88,11 @@ and the burial island. One lies off the major ways and is joined to them by a **
 
 ## The recipes each building is raised from
 
-Every building type names the kit recipe in `City/StiltKit.cs` it is raised from (`BuildingType.kit`, C32). Its own: the
-stilt house, the tide temple and the smokehouse; the canoe yards and the bark tannery are the kit's canoe yard and
-tannery under other names. Borrowed recipes:
-
-| Building type | Raised as |
-|---|---|
-| raft hut | stilt house |
-| honey store, crab seller, tanner, honey seller, inn | chandler |
-| fishmonger | smokehouse |
-| stilt store | tannery |
-| burial island | mooring post (the island itself left open) |
-| fish landing | canoe yard |
+Every building type names the kit recipe in `City/StiltKit.cs` it is raised from (`BuildingType.kit`, C32), and since C36
+every one is a recipe of its own name and its own shape, none borrowed and none merged: the stilt house, the raft hut, the
+tide temple, the canoe yards (where the ship is built), the smokehouse, the bark tannery, the honey store, the crab seller,
+the tanner, the honey seller, the fishmonger, the inn, the stilt store, the burial island (its mooring post the gate) and
+the fish landing. The kit also has the water market and the walkway. See [architecture.md](architecture.md).
 
 ## Its towns
 
@@ -179,3 +188,14 @@ Key: `~` sea, `.` beach, `^` cliff, `,` gardens and fields, `_` pans, `o` caps, 
 ```
 
 [Back to the stilt city](README.md).
+
+## As the user answered (C37)
+
+The user's answers of 2026-11-26 (the table of the nine: `docs/design/studies/cities-C37/README.md`). In Kes (seed 5):
+
+- **Name signs** on main and side streets only, a lane named in speech with no sign: 242 corner signs before, 48 after.
+- **More workplaces:** the quay and 2 quay landings along the waterfront, and 25 workshops among the houses
+  (the city's own workshop, `KitWorkshop`): 33 workplaces before, 46 after; at their own door 30 of 924 (3%) before,
+  2 of 924 (0%) after; game hours walked a person a day 1.60 (2.99) before, 1.52 (2.99) after (the most in brackets).
+- **The middle walk** between two doors 1.185 before, 1.181 after (the cross lanes 35 m apart).
+- **The yard:** a new ship is ordered here (one of the seven shipbuilding cities, D34's one price); its yard mends and refits (2 sailcloth, 3 flax and 4 hours a size).

@@ -38,7 +38,7 @@ module goals    uses world
 module games    uses world
 module talk     uses world goals
 module islandmaker uses world landplan
-module chart    uses world landplan
+module chart    uses world landplan goals
 module save     uses world
 module far      uses world landplan
 module sky      uses world landplan far

@@ -9,7 +9,7 @@ game day (20 minutes of play, `Shipyard.buildMinutes`). **Everything else in thi
 
 At Vidukin, 830 people in 166 houses (42 of them poor), a house to five. Like every settlement its people share into
 fishers, growers, weavers, boatwrights, gatherers, cooks, elders and children by the economy's fixed shares. Here, proposed,
-the gatherers are the most honoured and the boatwrights the fewest and least sure of themselves: the town has no yard.
+the gatherers are the most honoured and the boatwrights the fewest and least sure of themselves: the town has one small yard, the root slip.
 
 They call themselves after their cap, not their family: a person is of the third cap past the Ring, or of the queen cap.
 

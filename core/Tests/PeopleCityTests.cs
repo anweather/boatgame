@@ -1,4 +1,4 @@
-// The people's days (K31) in seed 1's five great cities, laid by the island maker: every workplace fits its trade's zone of the plan; every person's day runs end to end, each walk by the plan's streets from door to door, everyone asleep five hours or more, on a fair day and on a day a storm comes; on the giant's back nobody walks through the giant's hour; the same seed and hour put everyone in the same place; the asks of the chalk city's people, its stock after four days alone, are their real unmet needs; and the whole city's whereabouts at a moment cost little once the day is made.
+// The people's days (K31) in seed 1's five great cities, laid by the island maker: every workplace fits its trade's zone of the plan; every person's day runs end to end, each walk by the plan's streets from door to door, everyone asleep five hours or more, on a fair day and on a day a storm comes; on the giant's back nobody walks through the giant's hour; the same seed and hour put everyone in the same place; the asks of the chalk city's people, its stock after four days alone, are their real unmet needs; and the whole city's whereabouts at a moment cost little once the day is made; nobody walks more than about three game hours on a fair day, at a stroll of two thirds of the player's pace, and with the landings and the workshop rows (C37) no more than a tenth of those who work do it at their own door.
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
@@ -158,5 +158,36 @@ public class PeopleCityTests
             Assert.AreEqual(at, f.At(a.who, 5, 10f, DaySky.Fair(), stock), "the asker is where their day puts them");
             TestContext.Out?.WriteLine($"{a.who.name}, {a.who.trade}: {a.need}; \"{a.ask.words}\"; at 10:00 {day.PartAt(10f).doing}: \"{f.ReasonOf(a.who, day.PartAt(10f), 5)}\"");
         }
+    }
+
+    public const float MostAtTheirDoor = 0.1f;
+
+    [Test]
+    public void NobodyWalksMoreThanAboutThreeHoursADay()
+    {
+        var failed = new List<string>();
+        foreach (var (theme, town) in Cities())
+        {
+            var f = new Folk(town);
+            var ps = f.settings;
+            var hours = new List<float>();
+            int door = 0;
+            foreach (var p in f.people)
+            {
+                var d = f.Day(p, 3);
+                hours.Add(d.WalkHours);
+                if (d.thrift >= DayPlanner.DoorWork && p.work != null && p.age != AgeBand.Child) door++;
+                if (d.WalkHours > ps.mostWalkHours + 1e-3f) failed.Add($"{theme} {p.name} ({p.trade}) walks {d.WalkHours:0.00} h");
+            }
+            hours.Sort();
+            int watch = f.people.Count(p => f.Day(p, 3).DoingAt(1f) == Doing.Watch), asleep = f.people.Count(p => f.Day(p, 3).DoingAt(1f) == Doing.Asleep);
+            if (f.customs.watches.Length > 0) Assert.That(watch, Is.GreaterThan(0), $"{theme} keeps its watch");
+            TestContext.Out?.WriteLine($"{theme}: at 01:00 {watch} keep watch, {asleep} asleep");
+            var commute = f.people.Where(p => p.work != null && p.home != null).Select(p => DayPlanner.WalkHours(f, p.home.at, p.work.at)).OrderBy(x => x).ToList();
+            int grown = f.people.Count(p => p.work != null && p.age != AgeBand.Child);
+            TestContext.Out?.WriteLine($"{theme}: {f.people.Count} people at {ps.WalkMetresASecond:0.00} m/s ({ps.MetresAnHour:0} m a game hour): {hours.Average():0.00} game hours a person a day walking, the 95th {hours[(int)(hours.Count * 0.95f)]:0.00}, the most {hours[hours.Count - 1]:0.00}, {hours.Count(h => h > ps.mostWalkHours + 1e-3f)} over {ps.mostWalkHours:0}; home to work {commute[commute.Count / 2]:0.00} h at the middle, {commute[(int)(commute.Count * 0.9f)]:0.00} the 90th; {door} of {grown} who work do it at their own door ({100f * door / grown:0}%)");
+            if (door > grown * MostAtTheirDoor) failed.Add($"{theme}: {door} of {grown} work at their own door");
+        }
+        Assert.IsEmpty(failed, "nobody walks more than about three game hours on a fair day");
     }
 }

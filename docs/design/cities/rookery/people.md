@@ -10,8 +10,8 @@ In seed 1's Fan: 1,107 people (a great city holds 600 to 1,500), 221 houses want
 44 of high standing on the upper galleries, 118 middling, 54 low on the nest ledges. The game's jobs share them out as
 for any settlement (`Settlement.JobShareInHundredths`: fishers a quarter, growers a fifth, then gatherers, weavers,
 boatwrights, cooks, elders and children). Proposed: here the gatherers are the climbers and egg-takers, the growers keep
-the turf gardens on top, the weavers sew feather quilts and make lift rope, and the boatwrights only mend: no ship is
-built here.
+the turf gardens on top, the weavers sew feather quilts and make lift rope, and the boatwrights work the cave slip with plank
+bought in, since the cliff grows none long enough.
 
 ## Trades and the jobs only here
 
@@ -21,7 +21,7 @@ landing), and the shops' egg seller, feather seller, guano trader and fishmonger
 Proposed, the jobs only here:
 - **Egg-takers**, who go down the face on a rope at dawn in the laying season and take one egg in so many from a ledge.
 - **Lift-keepers**, who keep and work the rope lifts and are trusted with every life that rides one.
-- **Down-sorters**, in the feather house, who sort feathers by softness into quilts.
+- **Down-sorters**, in the feather seller, who sort feathers by softness into quilts.
 - **Guano diggers**, the poorest and smelliest work, scraping the white crust off the ledges into sacks.
 - **Skua-watchers**, children with slings of tussock rope (no weapon, a noise and a waved cloth) who drive the skuas off
   the nests.

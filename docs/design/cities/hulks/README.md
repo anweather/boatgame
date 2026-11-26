@@ -36,8 +36,8 @@ height, so the rise is never a surprise: it is the swell, seen coming).
    bollards, mooring piles, lanterns overhead.
 3. The ring, the second major street, a ring of plank round the flagship; off it, the minor streets run across the wind
    between the rows of hulls, and ladders go down into every hull.
-4. The shops along the ring, each in a deckhouse built along a longship's hull, its sign a carved figurehead over a
-   tarred board: the chandlery (a sail), the salvage hull (an anchor), the rope hull (a knot), the fish hull (a fish),
+4. The shops along the ring, each a longship's hull dressed for its trade (a tent of sail, sheer legs, a rope walk,
+   racks of fish), its sign a carved figurehead over a tarred board: the chandlery (a sail), the salvage hull (an anchor), the rope hull (a knot), the fish hull (a fish),
    and the inn (a lantern).
 5. The market on the flagship's own deck, 60 m from the quay at Magoth: hatch-cover stalls on kegs under scraps of sail,
    a well-head, troughs.
@@ -51,7 +51,7 @@ height, so the rise is never a surprise: it is the swell, seen coming).
 - [Its region](region.md): the ground it fits and how the towns round it take after it.
 - [Its materials](materials.md): hulls, planks, tar, rope and sail.
 - [Its architecture](architecture.md): the hulls as houses, the flagship, the streets that move.
-- [Its furniture](furniture.md): hammocks, sea chests, the capstan table, the hatch stall.
+- [Its furniture](furniture.md): berths, sea chests, the capstan table, the hatch stall.
 - [Its plan](plan.md): the gangway, the ring and the rows, and the picture from above.
 - [Its people](people.md), [its goods](goods.md), [its voice](voice.md) (and [as data](voice.json)).
 - [days.md](days.md): their people's day hour by hour, their customs and night watches, what the weather and their needs change, and the asks their needs make (K31, proposed).

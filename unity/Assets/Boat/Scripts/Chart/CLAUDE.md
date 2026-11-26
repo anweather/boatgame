@@ -1,10 +1,15 @@
-# The chart: what the crew has found, drawn to fill the cloth (H10)
+# The chart: what the crew has found, drawn to fill the cloth (H10, H12)
 
 Plain C# built in the core (`core/World/World.csproj` takes every file here), tested in `core/Tests/ChartTests.cs`,
-drawn by `core/Islands` (`chart`). The `chart` module uses only `world` (`World`, `Seeded`) and `landplan`
-(`IslandPlan`: where the islands are, their size and heights, home, the wreck cay). Nothing in the game calls it yet:
-holding it, the ship's table and the village's copy are H11. The user, 2026-11-26: "this fills up the entire map that
-you're looking at when you only know a little bit, and then as you know more, the little bit you know is smaller".
+drawn by `core/Islands` (`chart`). The `chart` module uses only `world` (`World`, `Seeded`), `landplan`
+(`IslandPlan`: where the islands are, their size and heights, home, the wreck cay) and `goals` (`AskPace`, `AskBoat`:
+the economy's fair-weather pace of each boat, for the cord's day's sail). Nothing in the game calls it yet: holding it,
+the ship's table and the village's copy are H11. The user, 2026-11-26: "this fills up the entire map that you're looking
+at when you only know a little bit, and then as you know more, the little bit you know is smaller". Their answers of the
+same day (`docs/work/RULINGS.md`), built in H12: each redraw doubles the distance the sheet covers; a knotted cord along
+the sheet's edge, knots a day's sail apart, redrawn with the sheet; small islands drawn larger than true, their outline
+kept, never under a readable size; a name written once heard from a person, read on a sign, or its settlement visited,
+an island seen from afar drawn nameless; a wide sheet, 4 by 3, held in both hands.
 
 ## Its face
 
@@ -12,7 +17,9 @@ you're looking at when you only know a little bit, and then as you know more, th
   `Look(eye, eyeHeight, seeMetres)` (each eye aboard, about once a second; `seeMetres` is how far the air lets an
   island's top be noticed, `Air.ReachIn(...) * ln 5` as the horizon census has it), `Sailed(at)` (where the boat is,
   as often), `Landed(at)`, `Walked(at, height)` and `Visited(place)` (a `ChartPlace`: a settlement's key, where it
-  is, a city or a village). `Advance(seconds)` eases a redraw. Everything it keeps is a union or a most-of, so the
+  is, a city or a village, and `name`, the name it is known by there; none: `ChartNames`), `NameLearned(where, name)`
+  and `Fleet(slowestBoat)`. `Advance(seconds)` eases a redraw; `Redrawn` (an event, `ChartRedraw`: the span before and
+  after, the day's sail, joined, the count) is raised at each redraw. Everything it keeps is a union or a most-of, so the
   same deeds in any order, from any player, give the same chart: one copy, kept by the host, the same for all.
 - **`Charted`**, how well a side of an island is known: **glimpsed** (seen from the deck far off), **aloft** (seen
   from the crow's nest or a hilltop within `aloftMetres`, or from anywhere within `closeMetres`), **landed**,
@@ -20,16 +27,29 @@ you're looking at when you only know a little bit, and then as you know more, th
   facing the eye (`deckFacing`, `aloftFacing` degrees either way of the eye's bearing), landing the sides round the
   landing, walking those round the walker, and standing at its top (`summitShare` of its peak) the whole island.
   An island is seen by the horizon census's rule: its top over the world's curve from the eye (`curveRadius`), within
-  `seeMetres`, and wider than `narrowestNoticed` in the eye. Its name is known once landed on or walked, or a
-  settlement on it visited (`ChartNames`, from the seed and the place).
+  `seeMetres`, and wider than `narrowestNoticed` in the eye.
+- **Names** (H12): an island's name is written only once **learned**: `NameLearned(where, name)` when a person says it
+  or a sign shows it (the talk module calls it, with the place's position as the talk has it: `TalkTown`'s own place,
+  or a `TalkNeighbour`'s `offset` from it, and the name it said, `TalkTown.NameOf(place)`), or a settlement on it
+  `Visited`. Landing on an island or walking it names nothing, and one seen from afar is drawn nameless. A name learned
+  names the island nearest `where` within `nameWithin` (600 m) of its coast, nothing if none (open sea); it is kept
+  (`learned`, by the island's key) even for an island not yet seen, and written once the island is seen, but it never
+  grows the span. Two names for one island: the first in ordinal order is kept, so any order of hearing gives the same
+  chart. A name not learned but needed (the whole chart unlocked) is `ChartNames`' (from the seed and the place).
+  `NameOf(island)` and `NameOf(place)` give what is written. The drawing's letters are A to Z; other characters are
+  left as a gap.
 - **The sea sailed over**: cells of `seaCell` metres within `seaSeenMetres` of every look and mark; the **track**, a
   point every `trackEvery` metres.
-- **`ChartSpan`**, the **span** (how much of the world the cloth shows) and its **redrawing**: the span is a
+- **`ChartSpan`**, the **span** (how much of the world the sheet shows) and its **redrawing**: the span is a
   whole number of **steps** across, `homesAcrossFirst` of the home island's lengths at step 0, each step
-  `stepScale` (2) times the last, centred on what is known (snapped to `centreSnap` of the span). **The rule:** when
-  what is known, widened by `margin` of the span on every side, no longer fits the cloth (`aspect` 4:3), the chart is
-  redrawn at the smallest step that holds it, centred on it again; never larger, never by less than a step, never
-  between deeds. A redraw eases from the old span to the new over `easeSeconds` (`Drawn`), and `redraws` counts them.
+  `stepScale` (2) times the last (snapped to `centreSnap` of the span). The first span is the smallest step that holds
+  what is known, centred on it. **The rule (H12):** when what is known, widened by `margin` of the span on every side,
+  no longer fits the sheet (`aspect` 4:3), the chart is **redrawn at twice the span**: one doubling a redraw, each
+  raising `Redrawn`; a deed that outgrows even that (a load, a jump) gives a doubling after another, each its own
+  redraw. The doubled sheet leans the way what is known grew: along a side it outgrew, what is known is set against the
+  opposite edge (its margin and a snap's grid from it), so the room lies ahead; along a side it did not, it is centred.
+  Never larger again, never between deeds. A redraw eases from the old span to the new over `easeSeconds` (`Drawn`),
+  `redraws` counts them, and `daySail` is the day's sail the cord is tied by from that redraw on.
   What is known for the span is the sea sailed over, the track, the settlements visited and the islands charted
   aloft or better: a glimpse far off is drawn where the span reaches it and, beyond it, as a faint peak at the cloth's
   edge on its bearing, but does not grow the span. The span is worked out from what is known alone and the home
@@ -40,27 +60,49 @@ you're looking at when you only know a little bit, and then as you know more, th
   been reached) and the cloth's east and west edges **join**: drawn wrapped, with a mark at both edges that the sea
   runs on. The northern and southern edges (`World.North`, `World.South`) are drawn as a fog wall only once the sea
   sailed over comes within reach of them.
-- **The yardstick**: the home island's length (`Chart.Yardstick`, 236 m on every seed today). The cloth's scale is a
-  **knotted cord** in its lower left: a knot each home's length, or each ten (bigger knots) or each hundred (double
-  knots), its length a round number of homes (1, 2 or 5 times ten to a power) near `cordShare` of the cloth. A
-  navigator reads "this cord is five knots of ten homes". Each redraw halves the cord's knots' spacing.
-- **`ChartSaved`**: the chart as a text of its own, `Version` 1, `Write` and `Parse` (`Read`, `Newer`,
-  `WillNotRead`); a line for the crew, the span, each island (place, half, top, width, sixteen side levels, name
-  known), each place, the track, and the sea as runs of cells a row. The save holds it as one string field (no new
-  global save version is taken here: the save's builder adds the field, raises `SaveGame.Version` and the field
-  reads empty in older saves, which `Parse` gives a new chart for). 1 KB at the start, 12 KB after ten islands.
+- **The yardstick**: the home island's length (`Chart.Yardstick`, 236 m on every seed today) sets the first span only.
+- **The knotted cord** (H12): the sheet's scale, a cord along its southern edge from border to border (less
+  `cordInset` at each end), a knot each **day's sail** from its western end, every `bigKnotEvery` (5th) knot larger.
+  A day's sail is `Chart.DaySail`: the crew's slowest boat (`slowest`, told by `Fleet(AskBoat)`, a raft until told)
+  at its fair-weather pace as the economy reckons it (`settings.pace`, `AskPace.Default`: raft 1.7, canoe 2.6, ship
+  4.8 m/s) for one of the world's own days (`AskPace.DaySeconds`, `GameDay.Minutes`, 20 minutes): a raft's day is
+  2.04 km, a canoe's 3.12 km, the ship's 5.76 km. The cord is tied again only at a redraw (`ChartSpan.daySail`): a
+  slower or faster fleet shows at the next. It reads what is known in days and never the world's size: before the crew
+  has sailed round the sheet is set by what is known alone, and once joined the cord ends short of the sheet's width.
+  A navigator reads "forty-one days' sail along this edge". `ChartPicture` gives `cordKnots`, `knotMetres`,
+  `cordMetres`, `cordPixels`.
+- **`ChartSaved`**: the chart as a text of its own, `Version` 2, `Write` and `Parse` (`Read`, `Empty`, `Newer`,
+  `WillNotRead`); a line for the crew (with its slowest boat), the span (with its day's sail), each island (place,
+  half, top, width, sixteen side levels, name known), each place (with its name, escaped, or `-`), each name learned
+  (`name <island key> <escaped name>`), the track, and the sea as runs of cells a row. Version 1 (H10) reads as a
+  raft's day and no names learned. **The save holds it** as `SaveGame.chart`, a string field (version 23, H12;
+  `SaveGame.ChartKept`): an older save's is empty, which `Parse` reads as `Empty`, a new chart. 0.7 KB at the start,
+  12 KB after ten islands, 34 KB for the whole chart.
 - **The whole chart unlocked**: `ChartSettings.wholeChartUnlocked` (a debug setting); `Chart.Shown(chart, ref
   unlocked, places)` gives `Chart.Whole(...)` while it is on: every island walked and named, every settlement
-  visited, all the sea known, the span joined. The crew's own chart is left as it was.
+  visited, all the sea known, the span joined (the one chart that is joined at its first span, with no redraw). The
+  crew's own chart is left as it was.
 - **`ChartDrawing.Draw(chart)`**: the chart as a picture (`ChartPicture`: `rgb` rows from the top, north up; Unity's
-  texture rows run from the bottom), in ink on bark cloth (`ChartLook`): the bare cloth with its fibres where nothing
+  texture rows run from the bottom), `look.width` by three quarters of it (1400 x 1050), in ink on bark cloth
+  (`ChartLook`): the bare cloth with its fibres where nothing
   is known; the sea sailed over as a pale wash with wave marks, its edge a soft fog; each island drawn side by side as
   charted (a glimpsed side faint and rough, its coast broken; aloft firmer, with reef stipple and light hatching;
-  landed and walked exact, with hatching for heights, contours and a shore line offshore); small islands drawn at
-  least `leastIslandPixels` across, as hand charts do; a peak mark on islands seen only from afar; the crew's track
+  landed and walked exact, with hatching for heights, contours and a shore line offshore); small islands drawn larger
+  than true (below); a peak mark on islands seen only from afar; the crew's track
   dotted red; huts for a village visited, more within a wall for a city; names in ink (settlements in red); a wind rose
-  with the pole star over north; a border of teeth; the knotted cord. About 1 s at 1400 x 1050 for a voyage's chart,
+  with the pole star over north, in the north-east corner; a border of teeth; the knotted cord. About 1 s at 1400 x 1050 for a voyage's chart,
   25 s for the whole chart of the island maker's world.
+
+- **Small islands drawn larger** (H12, `ChartDrawing.Growth(chart, metresAPixel, sheetPixels)`): each island is drawn
+  from its own outline, scaled about its centre by a growth of at least 1 (never smaller than true). **The least size:**
+  an island narrower than `leastIslandShare` (1/90) of the sheet's width is grown until it is that wide (15.6 px on the
+  1400 px sheet; on a sheet held in both hands, about 60 cm wide, about 7 mm). **The rule for two close together:**
+  each island may grow only into its own half of the free water between it and each neighbour on the chart, less a gap
+  of `islandGapShare` (1/350) of the sheet's width: with `half` an island's reach from its centre and `d` the distance
+  between two centres, `half_a x grow_a <= half_a + (d - half_a - half_b - gap) / 2`, so `half_a x grow_a + half_b x
+  grow_b <= d - gap` and two grown islands never overlap; where the water is too narrow for both to reach the least
+  size, each is drawn at what its half allows (never under true), so a tight pair reads as two small islands, not one.
+  Only islands on the chart count: an island seen later may make its neighbour drawn smaller at the next drawing.
 
 ## Every number is a setting
 
@@ -72,28 +114,42 @@ you're looking at when you only know a little bit, and then as you know more, th
 - `dotnet test core --filter ChartTests`: the first span is the smallest step that holds the wreck cay, home and the
   sea seen, with home wholly on it; the span is redrawn by whole steps, never back, what is known always fitting it,
   and redrawn about once in tens of deeds; the span a step smaller could not hold what is known (so it is set by what
-  is known alone) and is under half the world's width; the same voyage gives the same saved text twice and the text
-  this PC gave (a hash: another machine checks it on its run); every eye in any order gives the same chart; a saved
-  chart reads back to the same text, box, track and span, a newer one is refused and a broken one will not read; a
+  is known alone, at most one doubling past the least that would hold it) and is under half the world's width; each
+  redraw is an event, the count of them, doubling the sheet, tied by the day's sail, and rare (under one in a hundred
+  marks sailing out); the cord is knotted a raft's day apart, runs along the edge, is not tied again by a new fleet
+  until the next redraw and then by the canoe's day, and is shorter than the world on the whole chart; every island
+  grown at least 1, no two grown islands overlapping (with the gap), every island with water to spare at least the
+  least size, on a voyage's chart and the whole chart; a name only once learned (the wreck cay walked but nameless,
+  home named by its village, a glimpsed island nameless until heard, a name heard of an unseen island written once it
+  is seen and never growing the span, a name for open sea naming nothing, any order of hearing the same name); the
+  sheet 4 by 3; the same voyage gives the same saved text twice and the text this voyage gave (a hash, `A0D6F0CE7F78E837`
+  on Linux in H12; H10's hash was given alike on the PC and on Linux); every eye in any order gives the same chart; a saved
+  chart reads back to the same text, box, track and span, with its names learned, an empty one is a new chart, a
+  version 1 one reads with a raft's day, a newer one is refused and a broken one will not read; a
   glimpse marks only the sides facing the eye and does not grow the span; sailing round joins the cloth at the
   world's width and not before; the whole chart unlocked has every island walked and named; names are fixed.
 - `dotnet run --project core/Islands -c Release -- chart [seed] [start|crossing|ten|whole|all] [folder] [made|squares]`:
   a scripted voyage (begun on the wreck cay's beach; the first crossing to the village's dock, landed, walked up to
-  the village; ten islands, each the nearest not yet landed, sailed to in a straight line with a look from the deck
+  the village, where a person names the three islands nearest; ten islands, each the nearest not yet landed, sailed to in a straight line with a look from the deck
   every 100 m, landed where the line meets land and climbed to its top for a look round) on the island maker's world
   (`made`, the default) or today's squares, its pictures (`chart-<seed>-<stage>.png`, into `unity/Builds/pictures/chart/`, not
-  in git) and a table: each stage's span, step and redraws, the span against the world's width, the cord, the islands
-  at each level, the saved size and the cost of a look and a mark. About 2 minutes, most of it the island maker
+  in git) and a table: each stage's span, step and redraws, the span against the world's width, the cord in days, the
+  islands at each level and how many are named, the least island size, the saved size and the cost of a look and a mark. About 2 minutes, most of it the island maker
   making the whole world for the unlocked chart.
 
-## As built, seed 1 (the island maker's world)
+## As built, seed 1 (the island maker's world, H12)
 
-| stage | span across | step | redraws | span / world | cord | saved |
-|---|---|---|---|---|---|---|
-| the start, on the wreck cay | 2.8 km | 2 | 1 | 0.012 | 2 homes, a knot each | 0.7 KB |
-| after the first crossing | 5.7 km | 3 | 2 | 0.024 | 5 homes, a knot each | 0.9 KB |
-| after ten islands | 90.6 km | 7 | 12 | 0.378 | 50 homes, a knot each ten | 12.1 KB |
-| the whole chart unlocked | 240 km | joined | | 1 | 200 homes, a knot each ten | 33.7 KB |
+The pictures: `docs/design/studies/chart-H10/` (its README says each one's scale).
 
-Keeping it while sailing: a look about 0.02 to 0.05 ms and a mark under 0.015 ms, so under 0.1 ms a second at one of
+| stage | span across | step | redraws | span / world | cord | named | saved |
+|---|---|---|---|---|---|---|---|
+| the start, on the wreck cay | 2.8 km | 2 | 1 | 0.012 | 1 day's sail (a raft's, 2.04 km, 1008 px) | 0 | 0.7 KB |
+| after the first crossing | 5.7 km | 3 | 2 | 0.024 | 2 days' sail, 504 px a knot | 4 (home by its village, three by a person) | 1.0 KB |
+| after ten islands | 90.6 km | 7 | 6 | 0.378 | 41 days' sail, 32 px a knot | 4 | 12.2 KB |
+| the whole chart unlocked | 240 km | joined | | 1 | 110 days' sail, 12 px a knot | 550 | 33.7 KB |
+
+H10's rule (the smallest step that holds, re-centred) redrew the ten islands' voyage 12 times to the same 90.6 km;
+doubling with the lean redraws it 6 times. Doubling centred, without the lean, reached 181 km (0.76 of the world).
+
+Keeping it while sailing: a look about 0.03 to 0.07 ms and a mark under 0.015 ms, so under 0.1 ms a second at one of
 each a second (the islands' plan asked for the islands near, today's squares or the made islands' outlines).

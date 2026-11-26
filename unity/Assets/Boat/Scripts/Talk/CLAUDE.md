@@ -20,19 +20,31 @@ button, no prompt, no panel; at most two short sentences a line; the same seed, 
   there). The game (or a tool) fills it; the talk knows nothing else of the world. `core/World/TalkTowns.cs` makes one
   from a great city's `CityPlan` and reads the weather here and now as a sign (`TalkTowns.Sign`).
 - **`CityVoice`** and **`CityVoices.All`**: each city's voice, the same words as its `voice.json` in the city compendium
-  (`docs/design/cities/<id>/`), its `talk` block the grammar's frames. **Never edit `CityVoices.cs`**: change the compendium
+  (`docs/design/cities/<id>/`), its `talk` block the grammar's frames, its `murmur` block the rhythm's numbers (K32). **Never edit `CityVoices.cs`**: change the compendium
   and run `node tools/work/voices.mjs` (`--check` fails when they differ). A village speaks in the voice of the city its
   region looks to.
 - **`Townsfolk.Of(town)`**: a `Person` for each of the town's people: a name from the world's syllables (unique in the
   town; a shop's keeper is the person its sign names, never a child), a `Job` by `Settlement.JobsOf`'s shares, an
   `AgeBand` by it (children, the grown, the old: the elders), a household in one of the town's homes (K31: a keeper's in
-  the home nearest the shop; the working grown of a household share a job, and the household takes the free home
-  nearest its first worker's work), and a trade with its workplace from the city's `days.trades` (below); where they
-  are at an hour is `Folk`'s. `Townsfolk.AskerOf(people, ask)` is the grown-up who gives a board's ask.
+  the home nearest the shop; the working grown of a household share a job), and a trade with its workplace from the
+  city's `days.trades` (below); where they are at an hour is `Folk`'s. K32: the jobs (the town's shares kept) go to the
+  households that live nearest their work by the streets (`Townsfolk.Jobs`, `TownWays`: the job with the fewest places
+  first, so the fishers live by the quay and the shepherds by the fields), and a trade's own place farther than
+  `tradeFarMetres` (80) gives way to a nearer one its job's zone fits.
+- **`AskGivers`** (K32, the owner's answer: every job comes from a person): `Board(folk, boardAsks, day, sky, stock)`
+  is the board as the town's tokens: the people's own needs' asks (`Needs.Board`) and every `AskBoard` ask, each with its
+  giver (`AskGiver`: the person, why), `Ask.by` set to their name. `GiverOf(people, ask)` picks by the ask's kind
+  (`ByKind`): a fetch by one whose trade uses the good (the cook for food), a gathering by the cook or the weaver, a
+  parcel or a passage by one with kin over there, the roost by an elder, a chart, race or sounding by a boatwright, a
+  feast's catch by the cook, **the bell or anchor off a wreck by the household whose old one lost that boat** (its grown
+  grandchild, else the old one), **a beast driven off by the fishers or gatherers whose ground (the waterfront, the
+  fields) it troubles**, the hermit's jars by a cook or an elder, a storm ridden out by an elder; never a child, nobody
+  twice on a board when another fits. The giver offers it face to face (their `Talker.ask`) and thanks and pays.
+  `Townsfolk.AskerOf` is `GiverOf`.
 - **`Speech`**: each kind of line (`TalkKind`): `Greeting`, `Nod`, `LeaveTaking`, `Yes`, `No`, `Thanks`, `WhereILive`,
   `Way` (in the town), `WayFar` (over the sea), `Unknown`, `Weather` (by `TalkSign`: fair, wind rising, storm, fog,
   calm, rain; the first three are dangers), `Ask`, `Taken`, `Refused`, `Done`, `Heard` (`TalkNews`: short of a good, or
-  plenty of it, at another place). A `TalkLine` has its `words`, a `gesture` (a voice's entry that begins "a ..." is a
+  plenty of it, at another place), `Reason` (K32: a person's reason, said in passing). A `TalkLine` has its `words`, a `gesture` (a voice's entry that begins "a ..." is a
   gesture, not words; an ask's line holds out the voice's token), and for the way its `route`, for an ask its `ask`.
   Which frame is said is `Seeded` by the person, the kind and the moment (`TalkSettings.momentSeconds`, 50 s: an hour of
   the 20-minute day), never a roll.
@@ -44,15 +56,25 @@ button, no prompt, no panel; at most two short sentences a line; the same seed, 
   `straightDegrees` 30 are one), names each leg by the street most of it runs on, tells its end by the nearest place
   within `markMetres` 45 (the place asked for when the leg ends near it), and says up, down or along by the great
   building. `Speech.Way` says at most `mostLegs` 2 legs, then the side the place is on (`left`, `right`; the bone city
-  says the morning or evening side, by the sun), or "ask again at" where the second leg ends. Far: `Directions.Sun`
+  says the morning or evening side, by the sun), or a longer way "ask again at" the landmark (`Speech.Landmark`: no works,
+  store or quarter) where the second leg ends. Far: `Directions.Sun`
   (eight bearings by the sunrise, the sunset and the noon sun), `Past` (a nearer island within `pastDegrees` 12 of the
   way, the seamark) and `Sail` (days in the slowest boat that can reach it, `AskPace.SlowestThatCan`, a game day being
   20 minutes of play).
 - **`SpokenAsk`**: an ask said aloud: what is wanted from its steps (how many, of what, where), by when (`byKey`: the
   latest of today's noon or dusk, the next market, whole days, that is not past the ask's `until`; `soon` when none is;
   `none` with no deadline), and what it pays (`TalkWords.Reward`).
-- **`Talker`** and **`Hearer`**: the rules of talk, stepped by the game (below). `TalkSaid` is a line, who it was said to and
-  every player who heard it.
+- **`Talker`** and **`Hearer`**: the rules of talk, stepped by the game (below). `TalkSaid` is a line, who it was said to,
+  every player who heard it, who reads its words (`words`: the player spoken to) and who hears only its murmur
+  (`murmur`), and its `Beats`. `TalkMemory` (one the game shares among every talker) keeps the words each player was
+  told, so no person repeats a reason to them within `repeatSeconds`.
+- **`Murmur`** (K32, the owner's answer: a wordless murmur per city): `Murmur.Of(line)` is the line as beats
+  (`MurmurBeat`: `at` and `seconds` from the line's start, `pitch` in semitones, `loud` 0 to 1, `stressed`), a syllable
+  each (`Syllables`), timed by the city's `CityMurmur` (its `voice.json`'s `murmur` block: `syllable`, `spread`,
+  `wordGap`, `sentenceGap`, `before`, `pitch`, `fall` (negative falls, positive lifts at a sentence's end), `question`,
+  `loud`, `second` (the second half of a sentence's loudness), `lead` and `leadGap` (the bone city's soft echo first),
+  `afterNumber` (the salt city's pause), `stress` first, last or even) and the speaker's pitch (`PitchOf`: children
+  +5, the old -2, each ±1.5 their own). A gesture is silent. Seeded by the person and the moment.
 - **`TalkWords`**: numbers and coins as words, a frame's `{slots}` filled, sentences begun with a capital and counted.
 - **`TalkSettings`**: every number (`TalkSettings.Default`).
 
@@ -105,37 +127,56 @@ person's place is a function of the clock, their day and the seed: nothing is st
   `Gave` it), paid at the good's worth and a half (the economy's `Offer` cuts it to the chest's means).
 - **`Reasons.Line(person, part, day)`**: the part's reason in their voice: a trade's own line at work, else the reason's;
   a walk gives its destination's. Seeded by the person, the day and the part.
-- **`PeopleSettings`**: every number (`PeopleSettings.Default`): people walk at `walkMetresASecond` 3.2 m/s, the
-  player's own pace (`CityPlans.WalkPace`), 160 m a game hour.
+- **`PeopleSettings`**: every number (`PeopleSettings.Default`): people stroll at `WalkMetresASecond`, `strollShare`
+  (2/3) of the player's `playerMetresASecond` 3.2 (`CityPlans.WalkPace`): 2.13 m/s, 107 m a game hour (K32, the
+  owner's answer: a slower stroll). A day walks at most about `mostWalkHours` (3): `DayPlanner.Make` makes a day that
+  walks more again, a `thrift` step at a time (`NoNoonHome`, `NoOutings`, `NoErrands`, `DoorWork`: the work done at
+  their own door), and keeps the first that fits. A hop under `straightWalkMetres` (25) is walked straight; play and the
+  street's fire are within `outsideMetres` (12) of the door. The night watch (`Folk.Watches`) is kept by its job's
+  share who live nearest the post (at least `watchLeast`, 2); one too far to walk home and back, or whose day walks too far even with the work done at their door (C37), sleeps at
+  the post.
+  Seed 1's cities, before (3.2 m/s, the old homes and jobs) and after: the mean game hours walked a day 3.50 to 1.54
+  (the giant), 4.90 to 1.04 (the cone), 4.51 to 1.03 (chalk), 4.58 to 1.18 (the hulks), 3.53 to 1.34 (the cliff); the
+  most 9.7 to 15.0 hours before, 3.0 after; working at their door 14%, 34%, 40%, 35%, 18% (`PeopleCityTests`). With C37's quay landings and workshops (the
+  integration of 2026-11-29): 5%, 1%, 0%, 0%, 0% at their door (at most a tenth, `PeopleCityTests.MostAtTheirDoor`), the
+  mean 1.34 to 1.48 game hours, the most 3.00; quay spots named "the landing" and the workshops' "the workshops" are
+  spots of the town (`TalkTowns.From`).
 - What Unity's half must draw: `docs/design/studies/people-K31/README.md`; seed 1's chalk city's day:
   `docs/design/studies/people-K31/day-seed1.md`.
 
-## How talk starts and ends (the scheme proposed, built)
+## How talk starts and ends (the owner's answers of 2026-11-26, K32)
 
 No button and no prompt: the player's look, place and hands say it all.
 
-- **Addressed:** a person speaks to a player within `addressMetres` (3) who looks at them (within `lookDegrees`, 20)
-  for `lookSeconds` (0.6); of several, the nearest, the lower player number on a tie.
-- **Greeting:** the first time in a game day, a greeting; after that a nod (a gesture, no words).
-- **Then what is on their mind**, a line each `followSeconds` (3) while looked at: a warning if the weather shows a
-  danger; their ask, the token held out; what they heard; where they live (once to each player).
+- **A wave opens it:** a player within `waveMetres` (5) who raises an open, empty hand at them (`Hearer.waving`, aimed
+  within `lookDegrees` 20) is addressed; of several, the nearest, the lower player number on a tie. A held hand is
+  one wave.
+- **A look gets a nod at most:** a player within `addressMetres` (3) looking at them for `lookSeconds` (0.6) gets a
+  nod (a gesture, no words), once in `repeatSeconds`; no talk.
+- **Greeting:** the first time in a game day, a greeting; after that a nod.
+- **Then what is on their mind**, a line each `followSeconds` (3) while talking: a warning if the weather shows a
+  danger; their ask, the token held out; what they heard; where they live (once to each player, and only talked to).
 - **Asking the way:** an empty hand held out toward a place (the look while the hand is out points; the nearest place
   within `pointDegrees` 15, else the market) asks the way to it; the hand still held out asks once.
 - **Taking an ask:** a hand that closes on the held-out token takes the ask (`Journal.Take`); walking off with the token
-  still out refuses it (a refusal, the token put away). The token stays out while the person is talked to; called out
-  from afar it is put away quietly after `offerSeconds` (20).
-- **Paid:** the token given back (`Hearer.givesToken`) with the ask done is thanked and the pay said; not done, a no.
+  still out, or waving it away, refuses it (a refusal, the token put away). The token stays out while the person is
+  talked to; called out from afar it is put away quietly after `offerSeconds` (20).
+- **Paid:** the token given back (`Hearer.givesToken`) with the ask done is thanked, the pay said and paid from the
+  town's chest (`Talker.chest`) into the player's purse (`Hearer.purse`, `Journal.Claim`); not done, a no.
+- **Ends:** a second wave, with a leave-taking; or the player beyond `leaveMetres` (6) (a leave-taking unless one was
+  said within `repeatSeconds`).
 - **Unasked:** to the nearest player within `callMetres` (12), a warning when the weather shows a danger (again after
-  `warnAgainSeconds`, 300), and their ask (again after `callAgainSeconds`, 600), at most one call each `callGapSeconds` (8).
-- **Ends:** a player beyond `leaveMetres` (6), or looking away for `awaySeconds` (2), ends it with a leave-taking.
+  `warnAgainSeconds`, 300), and their ask (again after `callAgainSeconds`, 600), at most one call each `callGapSeconds`
+  (8). And now and then (`reasonEverySeconds`, 90) to the nearest player within `passMetres` (8), their reason
+  (`Talker.reason`, from `Folk.ReasonOf` as their day moves): its words read only within `passWordsMetres` (3), else
+  the murmur alone; never the same words to one player within `repeatSeconds` (`TalkMemory`).
+- **Words and murmur:** every line is heard by every player within `hearMetres` (14) as its murmur; only the player
+  spoken to reads its words (lettering in the air by the speaker).
 - **Not again:** nothing is said again to the same player within `repeatSeconds` (600) but the way, asked again; in one
   moment the same person says the same words.
-- **Two players:** every line is heard by every player within `hearMetres` (14). The host steps the talkers and sends
-  what was said (the person, the kind, the moment, the player and the place asked for); every machine makes the same
-  words from those, as the seed makes the same people.
-
-**The alternative** (not built): a wave. A person speaks only when a player within call raises an empty open hand to
-them (a wave), unasked only for a warning; a second wave ends it. Fewer words heard by chance, but a gesture to learn.
+- **Two players:** the host steps the talkers and sends what was said (the person, the kind, the moment, the player and
+  the place asked for); every machine makes the same words and the same murmur from those, as the seed makes the same
+  people.
 
 ## Rules
 
@@ -151,4 +192,4 @@ cities, under a minute); `dotnet run --project core/Islands -c Release -- people
 `docs/design/studies/people-K31/`);
 `dotnet test core --filter "FullyQualifiedName~TalkCityTests" --settings core/Tests/long.runsettings` (about a minute);
 `dotnet run --project core/Islands -c Release -- talk 1 docs/design/studies/talk-D50` (the walk through seed 1's chalk
-and giant's cities); `node tools/work/voices.mjs --check`.
+and giant's cities); `node tools/work/voices.mjs --check`; `node tools/work/cities.mjs` (every voice's `murmur` block).

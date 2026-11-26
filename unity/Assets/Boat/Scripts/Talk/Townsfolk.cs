@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The people of a settlement (D50, K31): as many as the goals module counts there, each with a name in the world's syllables, a job by the settlement's shares (Settlement.JobsOf), an age by it (children, the grown, the old), a household in one of the town's homes (a shop's keeper in the home nearest the shop), a trade from their city's own (its compendium's days block, each with where it works) and a workplace that fits it, the nearest to home; the working grown of a household share a job, and the household lives as near as it can to its first worker's work; a shop's keeper is the person its sign names. All from the seed, the place and the person's number: the same seed gives the same people. Their days are Folk's.
+// The people of a settlement (D50, K31): as many as the goals module counts there, each with a name in the world's syllables, a job by the settlement's shares (Settlement.JobsOf), an age by it (children, the grown, the old), a household in one of the town's homes (a shop's keeper in the home nearest the shop), a trade from their city's own (its compendium's days block, each with where it works) and a workplace that fits it, the nearest to home (a place its job's zone fits when the trade's own is farther than PeopleSettings.tradeFarMetres); the working grown of a household share a job, and the jobs (the town's shares kept) go to the households that live nearest their work, the job with the fewest places first, so that the fishers live by the quay and the shepherds by the fields; a shop's keeper is the person its sign names. All from the seed, the place and the person's number: the same seed gives the same people. Their days are Folk's.
 public sealed class Person
 {
     public const int Salt = 5011;
@@ -27,9 +27,36 @@ public sealed class Person
     public override string ToString() => $"{name}, {trade}";
 }
 
+public sealed class TownWays
+{
+    readonly StreetGraph graph;
+    readonly Dictionary<TalkSpot, float[]> costs = new();
+    readonly Dictionary<(float, float), int> nodes = new();
+
+    public TownWays(StreetGraph graph) => this.graph = graph;
+
+    int Node(Vector2 p)
+    {
+        if (nodes.TryGetValue((p.x, p.y), out int n)) return n;
+        n = graph.Nearest(p);
+        nodes[(p.x, p.y)] = n;
+        return n;
+    }
+
+    public float Metres(TalkSpot to, Vector2 from)
+    {
+        if (graph == null || graph.nodes.Count == 0) return (to.at - from).magnitude;
+        if (!costs.TryGetValue(to, out var c)) costs[to] = c = graph.Costs(Node(to.at), -1, out _);
+        int n = Node(from);
+        float along = c[n];
+        if (float.IsPositiveInfinity(along)) return float.PositiveInfinity;
+        return along + (graph.nodes[n] - from).magnitude + (graph.nodes[Node(to.at)] - to.at).magnitude;
+    }
+}
+
 public static class Townsfolk
 {
-    public static List<Person> Of(TalkTown town, PeopleSettings ps = null)
+    public static List<Person> Of(TalkTown town, PeopleSettings ps = null, StreetGraph graph = null)
     {
         var all = new List<Person>();
         int n = System.Math.Max(1, town.people);
@@ -54,6 +81,7 @@ public static class Townsfolk
         });
         var v = town.CityVoice;
         ps ??= PeopleSettings.Default;
+        var ways = new TownWays(graph ?? new StreetGraph(town, TalkSettings.Default));
         for (int k = 0; k < n; k++)
         {
             var p = new Person { town = town, index = k, job = slots[order[k] % slots.Count] };
@@ -78,11 +106,12 @@ public static class Townsfolk
             }
             all.Add(p);
         }
-        Homes(town, all, ps);
+        Homes(town, all, ps, ways);
+        Jobs(town, all, ps, ways);
         foreach (var p in all)
         {
             if (p.keeper) continue;
-            var (trade, work) = TradeOf(town, p, ps, p.home != null ? p.home.at : Centre(town));
+            var (trade, work) = TradeOf(town, p, ps, p.home != null ? p.home.at : Centre(town), ways);
             p.trade = trade ?? (v != null ? v.Job(p.job) : p.job.ToString().ToLowerInvariant());
             p.work = work;
         }
@@ -91,7 +120,7 @@ public static class Townsfolk
 
     public static Vector2 Centre(TalkTown town) => town.Spot(TalkSpotKind.Market)?.at ?? (town.homes.Count > 0 ? town.homes[0].at : Vector2.zero);
 
-    public static void Homes(TalkTown town, List<Person> all, PeopleSettings ps)
+    public static void Homes(TalkTown town, List<Person> all, PeopleSettings ps, TownWays ways)
     {
         int h = town.homes.Count, n = all.Count;
         if (h == 0) return;
@@ -139,9 +168,9 @@ public static class Townsfolk
             for (int k = from; k < to && at == null; k++)
                 if (all[seat[k]].keeper) at = all[seat[k]].work.at;
             for (int k = from; k < to && at == null; k++)
-                if (all[seat[k]].age == AgeBand.Grown) at = TradeOf(town, all[seat[k]], ps, Centre(town)).work?.at;
+                if (all[seat[k]].age == AgeBand.Grown) at = TradeOf(town, all[seat[k]], ps, Centre(town), ways).work?.at;
             for (int k = from; k < to && at == null; k++)
-                if (all[seat[k]].age == AgeBand.Old) at = TradeOf(town, all[seat[k]], ps, Centre(town)).work?.at;
+                if (all[seat[k]].age == AgeBand.Old) at = TradeOf(town, all[seat[k]], ps, Centre(town), ways).work?.at;
             if (at != null) anchors.Add((g, at.Value, Seeded.Unit(town.seed, town.place, g, Person.Salt + 77)));
             else loose.Add(g);
         }
@@ -188,6 +217,102 @@ public static class Townsfolk
         }
     }
 
+    public static readonly Job[] GrownJobs = { Job.Fisher, Job.Grower, Job.Weaver, Job.Boatwright, Job.Gatherer, Job.Cook };
+
+    public static float JobMetres(TalkTown town, Job job, Vector2 home, PeopleSettings ps, TownWays ways)
+    {
+        var v = town.CityVoice;
+        float d = float.PositiveInfinity;
+        if (v?.trades != null && v.trades.TryGetValue(job.ToString(), out var entries))
+            foreach (var entry in entries)
+            {
+                var at = WhereOf(town, Entry(entry).where, home, ways);
+                if (at != null) d = Mathf.Min(d, ways.Metres(at, home));
+            }
+        if (d > ps.tradeFarMetres)
+        {
+            var zoned = NearestTo(town, home, s => ps.Fits(job, s.zone), ways);
+            if (zoned != null) d = Mathf.Min(d, ways.Metres(zoned, home));
+        }
+        return d;
+    }
+
+    static int PlacesFor(TalkTown town, Job job)
+    {
+        var v = town.CityVoice;
+        int n = 0;
+        if (v?.trades != null && v.trades.TryGetValue(job.ToString(), out var entries))
+            foreach (var sp in town.spots)
+            {
+                if (sp.kind == TalkSpotKind.Quarter) continue;
+                foreach (var entry in entries)
+                    if (System.Array.Exists(Entry(entry).where, w => Matches(sp, w)))
+                    {
+                        n++;
+                        break;
+                    }
+            }
+        return n;
+    }
+
+    public static void Jobs(TalkTown town, List<Person> all, PeopleSettings ps, TownWays ways)
+    {
+        var quota = new Dictionary<Job, int>();
+        var groups = new SortedDictionary<int, List<Person>>();
+        foreach (var p in all)
+        {
+            if (p.keeper || p.age != AgeBand.Grown || p.home == null || System.Array.IndexOf(GrownJobs, p.job) < 0) continue;
+            quota[p.job] = (quota.TryGetValue(p.job, out var q) ? q : 0) + 1;
+            if (!groups.TryGetValue(p.household, out var g)) groups[p.household] = g = new List<Person>();
+            g.Add(p);
+        }
+        if (groups.Count == 0) return;
+        var cost = new Dictionary<(int, Job), float>();
+        foreach (var h in groups.Keys)
+            foreach (var j in GrownJobs) cost[(h, j)] = JobMetres(town, j, town.homes[h].at, ps, ways);
+        var jobs = new List<Job>(GrownJobs);
+        jobs.RemoveAll(j => !quota.ContainsKey(j));
+        var places = new Dictionary<Job, int>();
+        foreach (var j in jobs) places[j] = PlacesFor(town, j);
+        jobs.Sort((a, b) => places[a] != places[b] ? places[a].CompareTo(places[b]) : a.CompareTo(b));
+        var done = new HashSet<int>();
+        foreach (var j in jobs)
+        {
+            var order = new List<int>(groups.Keys);
+            order.RemoveAll(done.Contains);
+            order.Sort((a, b) =>
+            {
+                int c = cost[(a, j)].CompareTo(cost[(b, j)]);
+                return c != 0 ? c : a.CompareTo(b);
+            });
+            foreach (int h in order)
+            {
+                if (quota[j] == 0) break;
+                if (groups[h].Count > quota[j]) continue;
+                foreach (var p in groups[h]) p.job = j;
+                quota[j] -= groups[h].Count;
+                done.Add(h);
+            }
+        }
+        foreach (var kv in groups)
+        {
+            if (done.Contains(kv.Key)) continue;
+            foreach (var p in kv.Value)
+            {
+                Job best = p.job;
+                float d = float.PositiveInfinity;
+                foreach (var j in jobs)
+                    if (quota[j] > 0 && cost[(kv.Key, j)] < d)
+                    {
+                        d = cost[(kv.Key, j)];
+                        best = j;
+                    }
+                p.job = best;
+                quota[best]--;
+            }
+        }
+    }
+
     public static (string word, string[] where) Entry(string entry)
     {
         int a = entry.IndexOf('@');
@@ -216,14 +341,14 @@ public static class Townsfolk
         };
     }
 
-    public static TalkSpot NearestTo(TalkTown town, Vector2 p, System.Predicate<TalkSpot> fits)
+    public static TalkSpot NearestTo(TalkTown town, Vector2 p, System.Predicate<TalkSpot> fits, TownWays ways = null)
     {
         TalkSpot best = null;
         float d = float.PositiveInfinity;
         foreach (var s in town.spots)
         {
             if (s.kind == TalkSpotKind.Quarter || !fits(s)) continue;
-            float e = (s.at - p).sqrMagnitude;
+            float e = ways != null ? ways.Metres(s, p) : (s.at - p).sqrMagnitude;
             if (e < d)
             {
                 d = e;
@@ -233,17 +358,17 @@ public static class Townsfolk
         return best;
     }
 
-    public static TalkSpot WhereOf(TalkTown town, string[] where, Vector2 near)
+    public static TalkSpot WhereOf(TalkTown town, string[] where, Vector2 near, TownWays ways = null)
     {
         foreach (var token in where)
         {
-            var s = NearestTo(town, near, x => Matches(x, token));
+            var s = NearestTo(town, near, x => Matches(x, token), ways);
             if (s != null) return s;
         }
         return null;
     }
 
-    public static (string trade, TalkSpot work) TradeOf(TalkTown town, Person p, PeopleSettings ps, Vector2 near)
+    public static (string trade, TalkSpot work) TradeOf(TalkTown town, Person p, PeopleSettings ps, Vector2 near, TownWays ways)
     {
         var v = town.CityVoice;
         string[] entries = v?.trades != null && v.trades.TryGetValue(p.job.ToString(), out var e) ? e : null;
@@ -254,7 +379,7 @@ public static class Townsfolk
             foreach (var entry in entries)
             {
                 var (word, where) = Entry(entry);
-                var at = WhereOf(town, where, near);
+                var at = WhereOf(town, where, near, ways);
                 if (at != null) fit.Add((word, at));
             }
             if (fit.Count > 0)
@@ -263,16 +388,22 @@ public static class Townsfolk
                 float d = float.PositiveInfinity;
                 for (int k = 0; k < fit.Count; k++)
                 {
-                    float m = (fit[k].at.at - near).magnitude + p.U(3 + k) * ps.tradeChoiceMetres;
+                    float m = ways.Metres(fit[k].at, near) + p.U(3 + k) * ps.tradeChoiceMetres;
                     if (m < d)
                     {
                         d = m;
                         pick = k;
                     }
                 }
+                float there = ways.Metres(fit[pick].at, near);
+                if (there > ps.tradeFarMetres)
+                {
+                    var nearer = NearestTo(town, near, s => ps.Fits(p.job, s.zone), ways);
+                    if (nearer != null && ways.Metres(nearer, near) < there) return (fit[pick].word, nearer);
+                }
                 return fit[pick];
             }
-            var zoned = NearestTo(town, near, s => ps.Fits(p.job, s.zone));
+            var zoned = NearestTo(town, near, s => ps.Fits(p.job, s.zone), ways);
             if (zoned != null) return (Entry(entries[0]).word, zoned);
         }
         return (null, WorkOf(town, p.job, p.index));
@@ -280,17 +411,7 @@ public static class Townsfolk
 
     static string FirstWord(string name) => string.IsNullOrEmpty(name) ? "" : name.Split(' ')[0];
 
-    public static Person AskerOf(List<Person> people, Ask ask)
-    {
-        var grown = people.FindAll(p => p.job != Job.Child);
-        if (grown.Count == 0) grown = people;
-        if (grown.Count == 0) return null;
-        var t = grown[0].town;
-        int key = 17;
-        foreach (char c in ask.id ?? "") key = unchecked(key * 31 + c);
-        float u = Seeded.Unit(t.seed, t.place, key, Person.Salt + 9);
-        return grown[System.Math.Min(grown.Count - 1, (int)(u * grown.Count))];
-    }
+    public static Person AskerOf(List<Person> people, Ask ask) => AskGivers.GiverOf(people, ask);
 
     static TalkSpot WorkOf(TalkTown town, Job job, int k)
     {

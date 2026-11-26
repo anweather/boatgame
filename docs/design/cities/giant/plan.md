@@ -33,13 +33,29 @@ would first narrow the plots to 4.5 m fronts (`giant.leastFront`).
 |---|---|---|---|
 | major | 12 m | 1 in 12 | 985 m in 5 pieces |
 | minor | 8 m | 1 in 8 | 5,191 m in 27 pieces |
-| lane | 4 m | 1 in 5 | 1,890 m in 8 pieces |
+| lane | 4 m | 1 in 5 | 2,992 m in 73 pieces, with the cross lanes (C35) |
 
 The majors are "a T: the spine walk from brow to tail, and the girth from the floating quay across to it", with no works
 spur (0 on Per). The minors are the girths, which is why the giant has more minor street than any other rank. No bridge.
 Every way is laid on the hide and follows it (`Way.laid`): none is cut, and where the back is steeper than its rank's
 grade a way climbs as steps. Named streets on Per: Fahok Street (major, 45 m), Zetas Walk (major, 332 m, the spine),
 Sumun Road (major, 358 m), Fadu Girth (minor, 195 m).
+
+## Its streets as one network (C35)
+
+Describes: `CityLayouts.Rungs`, `Knit` and `NameAll`, `CityNetwork`, and the `streets` tool's table in
+`docs/design/studies/cities-C30/streets.md`.
+
+Per's streets are one network; before C35 it was 3 pieces of streets that no street joined to the rest (20 homes on them). The plan joins any piece left apart to the rest by a
+lane (along the straight line, or round the plots on the ground's grid), and lays a cross lane wherever the walk by the
+streets from one street to the next one beside it would be over 1.6 times the line across, the cross lanes 45 m or more
+apart: on open ground before the houses and in each round of filling (42 here), and through the house rows after them,
+the house or two in the way laid again along the new lane (23 here). A walk between two doors 30 m or more apart
+is now, at the middle, 1.22 times the straight line (1.19 before), and 69% of such walks are within 1.5 (74% before). Its people's walks on their calmest day (K31's `people 1 <folder> giant`, by the talk's street graph, which keeps to the major roads where it can) went from 1.5 to 1.6 times the straight line, and to 1.3 since K32 chose homes near work and walks short hops straight.
+
+Every street, lane and bridge has a name from the world's syllables (C30's names) and its kind's word (Street, Lane,
+Stair, Terrace, Gallery, Dike, Rib, Girth, Walk or Gangway, Bridge): 43 by their own names, 62 short joins by the
+name of the street they join, so a person gives the way by names.
 
 ## Zoning and its reasons
 
@@ -54,8 +70,8 @@ standing.
   16 bearings).
 - Rich and poor: on Per 59 houses of high standing on the dry spine, 160 middling, 72 low (the flank huts, a quarter)
   down the flanks.
-- Sacred ground: the sea-burial stair, laid on Per and raised as a girth post (proposed: a stair of lashed poles down the
-  flank into the sea, where the riders give their dead to the water, never to the hide).
+- Sacred ground: the sea-burial stair, laid on Per: a stair of lashed poles down the flank to a giving-off platform,
+  where the riders give their dead to the water, never to the hide, its head marked by girth posts.
 - Gardens: 7.1 ha of free land inside the city on Per, the weed meadow the goats graze.
 - Plots by zone on Per: dwelling 96%, market 1%, craft 1%, civic 1%, waterfront and store under 1%.
 
@@ -67,24 +83,17 @@ Racks (the works), Halihok Meadow (the fields).
 Laid on Per: the blowhole well-house, the scale-curing racks, the goat pen, the pontoon store and the sea-burial stair.
 Absent by design, and said so by the plan:
 
-- **No yard** (`giant.yardInstead`): "nothing is built or cut on the giant, and the ship is mended alongside the floating
-  pontoon". The giant is the only city of the nine without a yard; its pontoon stands in for one.
+- **The yard is the floating pontoon** (C37, the user's answer: the giant is one of the seven shipbuilding cities):
+  nothing is built or cut on the giant, so the plan lays the floating pontoon (`CityThemes.Pontoon`, 16 x 40) on its
+  floating quay, its head 2 m out from the landing; the ship is ordered, built and mended alongside it.
 - **No fish landing** (`giant.byDesign`): "the catch is landed on the floating pontoon, since nothing is built on the
   giant's wet flanks".
 
 ## The recipes each building is raised from
 
-Every building type names the kit recipe in `City/GiantKit.cs` it is raised from (`BuildingType.kit`, C32). Its own: the
-girth house, the brow house and the goat pen; the blowhole well-house and the scale-curing racks are the kit's well-house
-and curing racks under their shorter names. Borrowed recipes:
-
-| Building type | Raised as |
-|---|---|
-| flank hut | girth house |
-| scale seller, pearl seller, rope maker, fishmonger | scale smith |
-| inn | well-house |
-| pontoon store | pontoon quay |
-| sea-burial stair | girth post (the stair itself left open) |
+Every building type is raised from the kit recipe of its own name in `City/GiantKit.cs` (`BuildingType.kit`, C36): none
+borrowed, none merged ([architecture.md](architecture.md) has the table). The floating pontoon is a type of the
+plan since C37, raised from the kit's recipe of its name.
 
 ## Its towns
 
@@ -160,3 +169,14 @@ down the flanks; the `#` line from the quay climbs to the spine walk and the bro
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~...............                                                                                    
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~...............                                                                                   
 ```
+
+## As the user answered (C37)
+
+The user's answers of 2026-11-26 (the table of the nine: `docs/design/studies/cities-C37/README.md`). In Per (seed 1):
+
+- **Name signs** on main and side streets only, a lane named in speech with no sign: 86 corner signs before, 62 after.
+- **More workplaces:** the quay and 0 quay landings along the waterfront, and 36 workshops among the houses
+  (the city's own workshop, `KitWorkshop`): 23 workplaces before, 47 after; at their own door 201 of 1312 (15%) before,
+  60 of 1312 (5%) after; game hours walked a person a day 1.44 (3.00) before, 1.49 (3.00) after (the most in brackets).
+- **The middle walk** between two doors 1.219 before, 1.204 after (the cross lanes 35 m apart).
+- **The yard:** a new ship is ordered here (one of the seven shipbuilding cities, D34's one price), at the floating pontoon; its yard mends and refits (2 sailcloth, 3 flax and 4 hours a size).

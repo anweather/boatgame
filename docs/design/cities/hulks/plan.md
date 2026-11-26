@@ -38,7 +38,7 @@ lanes 4 m at 1 in 5. Here they are all planks.
 - **Minors**: straight plank streets across the wind between the rows of hulls, one every 74 m (`HullRow`) out to the
   city's edge, so the hulls lie in rows bow to the swell; and four more from the ring outward at the diagonals (45, 135,
   225 and 315 degrees). Magoth: 2,982 m in 15 pieces (Nime Street, 70 m, named).
-- **Lanes**: the joins at dead ends and the short walks to any hull that fronts no street. Magoth: 2,086 m in 10 pieces.
+- **Lanes**: the joins at dead ends and the short walks to any hull that fronts no street. Magoth: 4,914 m in 62 pieces, with the cross walks (C35).
 - **Ladders**: one from every hull's street front down into it, the flagship's alone without one (195 in Magoth).
 - Mooring piles stand every 20 m along the majors (12 in Magoth).
 
@@ -48,6 +48,22 @@ Every works, yard, store and sacred ground of the theme is laid (C32), each join
 major road) where it lies off them. In Magoth all seven are laid and none is absent: the breaking yard (the yard), the
 great hull (the store), the tar boiler, the smokehouse, the net loft, the drowned bell (the sacred place) and the fish
 landing. One works spur was laid.
+
+## Its streets as one network (C35)
+
+Describes: `CityLayouts.Rungs`, `Knit` and `NameAll`, `CityNetwork`, and the `streets` tool's table in
+`docs/design/studies/cities-C30/streets.md`.
+
+Magoth's streets are one network; before C35 it was 3 pieces of streets that no street joined to the rest (40 homes on them). The plan joins any piece left apart to the rest by a
+lane (along the straight line, or round the plots on the ground's grid), and lays a cross lane wherever the walk by the
+streets from one street to the next one beside it would be over 1.6 times the line across, the cross lanes 45 m or more
+apart: on open ground before the houses and in each round of filling (37 here), and through the house rows after them,
+the house or two in the way laid again along the new lane (13 here); 2 joins of a piece left apart. A walk between two doors 30 m or more apart
+is now, at the middle, 1.28 times the straight line (1.42 before), and 95% of such walks are within 1.5 (53% before). Its people's walks on their calmest day (K31's `people 1 <folder> hulks`, by the talk's street graph, which keeps to the major roads where it can) went from 2.1 to 1.5 times the straight line, and to 1.5 since K32 chose homes near work and walks short hops straight.
+
+Every street, lane and bridge has a name from the world's syllables (C30's names) and its kind's word (Street, Lane,
+Stair, Terrace, Gallery, Dike, Rib, Girth, Walk or Gangway, Bridge): 74 by their own names, 7 short joins by the
+name of the street they join, so a person gives the way by names.
 
 ## Zoning and its reasons
 
@@ -69,24 +85,10 @@ Magoth's plots by zone: dwelling 93%, waterfront 2%, market 2%, craft 2%, civic 
 
 ## The kit recipe of each building
 
-Every building type names the kit recipe it is raised from (C32): here the hull it sits in, its `berth`, from the hulks'
-own kit (`hulks`).
-
-| Building type | Raised from | |
-|---|---|---|
-| flagship | flagship | its own |
-| middling hull | middling hull | its own |
-| half-sunk hull | half-sunk hull | its own |
-| great hull | great hull | its own (the kit's great hull is the fish market; here it is the store) |
-| inn | middling hull | borrowed |
-| breaking yard | great hull | borrowed: no yard recipe yet |
-| tar boiler, smokehouse, net loft | deckhouse | borrowed |
-| chandler, salvage seller, rope maker, fishmonger | small hull | borrowed, each with its own sign |
-| fish landing | small hull | borrowed |
-| drowned bell | half-sunk hull | borrowed |
-
-The kit's deckhouse is drawn "open as the chandler's", but the chandler is raised as a small hull and the deckhouse
-holds the works.
+Every building type is raised from a kit recipe of its own name in the hulks' own kit (`hulks`, C36): each a hull of
+the boats' own lines dressed for what is done there, none borrowed and none merged. Its `berth` names the boat whose
+lines its hull is: the ship's for the flagship, the great hull and the breaking yard; the motor canoe's for the net loft
+and the fish landing; the longship's for the rest. What each recipe is: [architecture](architecture.md).
 
 ## This city's towns
 
@@ -96,8 +98,8 @@ the near town (9.2 km off, share 0.25), takes the hulks' plan, house, roof, colo
 a terraced cone town with the cone's recipes: 70 houses of 70. Vipal, the middle town (23.8 km, share 0.53), takes the
 house, roof, colour and mark and is laid as a town in the caps: 69 houses of 69, its rot garden absent (no ground in it
 fits). Mogol, at the edge (30.7 km, share 0.77), takes only the colour and the mark and is laid as a chalk town: its
-ground holds 49 houses, so its people are 245, as many as it holds. None has a yard: the ship is ordered at the city of
-lashed hulks.
+ground holds 49 houses, so its people are 245, as many as it holds. None has a yard; the hulks' breaking yard mends,
+buys old boats and sells their parts but builds no ship (C37).
 
 ## This city's twist
 
@@ -182,3 +184,14 @@ Key: `~` sea, `.` beach, `^` cliff, `,` gardens and fields, `_` pans, `o` caps, 
                                                                      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 ```
+
+## As the user answered (C37)
+
+The user's answers of 2026-11-26 (the table of the nine: `docs/design/studies/cities-C37/README.md`). In Magoth (seed 1):
+
+- **Name signs** on main and side streets only, a lane named in speech with no sign: 148 corner signs before, 36 after.
+- **More workplaces:** the quay and 8 quay landings along the waterfront, and 9 workshops among the houses
+  (the city's own workshop, `KitWorkshop`): 28 workplaces before, 42 after; at their own door 173 of 825 (21%) before,
+  2 of 825 (0%) after; game hours walked a person a day 1.30 (3.00) before, 1.46 (3.00) after (the most in brackets).
+- **The middle walk** between two doors 1.279 before, 1.266 after (the cross lanes 35 m apart).
+- **The yard:** its breaking yard mends, buys the crew's old boat to break (a quarter of her building coins, less a tenth of that a harm, never under an eighth: the ship sound 1 gold 5 silver) and sells the parts salvaged from her and from the wrecks warped into the pack at half their worth ("Hulks break ships for parts"); it builds and refits no ship.

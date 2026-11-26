@@ -112,6 +112,19 @@ public sealed class KitRecipe
     public string sign = "";
     public float waterline = -1f;
     public KitHinge hinge;
+    public Vector3 shipLo, shipHi;
+
+    public bool HoldsShip => shipHi.z > shipLo.z;
+
+    public const float ShipKeel = 0.5f, ShipRail = 1f;
+
+    public static Vector3 ShipNeeds => new Vector3(HulkKit.Ship.beam, HulkKit.Ship.depth + ShipKeel + ShipRail, HulkKit.Ship.length);
+
+    public void ShipOn(Vector3 lo, Vector3 hi)
+    {
+        shipLo = lo;
+        shipHi = hi;
+    }
 
     public bool Rides => waterline >= 0f;
     public readonly List<KitPart> parts = new();
@@ -187,7 +200,7 @@ public sealed class KitRecipe
 
     public KitRecipe Restyled(System.Func<string, string> look)
     {
-        var r = new KitRecipe(city, type, role, open, frontage, depth, seed, variant) { floor = floor, sign = sign, waterline = waterline, hinge = hinge };
+        var r = new KitRecipe(city, type, role, open, frontage, depth, seed, variant) { floor = floor, sign = sign, waterline = waterline, hinge = hinge, shipLo = shipLo, shipHi = shipHi };
         r.parts.AddRange(parts);
         foreach (var l in partLooks) r.partLooks.Add(look(l));
         foreach (var s in near) r.near.Add(s.Looked(look(s.look)));

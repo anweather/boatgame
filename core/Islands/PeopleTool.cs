@@ -195,7 +195,7 @@ public static class PeopleTool
         }
         o.AppendLine();
 
-        o.AppendLine("## Three asks, from people's needs");
+        o.AppendLine("## The asks from people's own needs");
         o.AppendLine();
         var asks = folk.Asks(Day, sky, stock);
         foreach (var a in asks)
@@ -256,9 +256,11 @@ public static class PeopleTool
         o.AppendLine($"- One person's whole day, the first asked in a fresh town ({first.name}, {first.trade}, {firstDay.parts.Count(x => x.Walking)} walks): {oneColdMs:0.0} ms ({treesAfterOne} ways to a place worked out); after the town's ways are known: {oneWarmMs:0.000} ms a day, made again.");
         o.AppendLine($"- Everyone's day: {allMs:0} ms the first time ({trees} ways to a place worked out, each kept), then kept: the day is made once a person a day.");
         o.AppendLine($"- The whole city's whereabouts at one moment, every day already made: {momentMs:0.000} ms ({folk.people.Count} people, a look-up each); who is within 40 m of the market at a moment: {nearMs:0.000} ms.");
-        o.AppendLine($"- Walking: {days.Average(d => d.WalkMetres):0} m a person a day on average ({days.Average(d => d.Hours(Doing.Walk)):0.0} game hours), the longest {days.Max(d => d.WalkMetres):0} m; asleep {days.Min(d => d.Hours(Doing.Asleep)):0.0} to {days.Max(d => d.Hours(Doing.Asleep)):0.0} hours.");
+        var ps = folk.settings;
+        int door = days.Count(d => d.thrift >= DayPlanner.DoorWork && d.who.work != null && d.who.age != AgeBand.Child), working = days.Count(d => d.who.work != null && d.who.age != AgeBand.Child);
+        o.AppendLine($"- Walking, at a stroll of {ps.WalkMetresASecond:0.00} m/s (two thirds of the player's {ps.playerMetresASecond:0.0}; {ps.MetresAnHour:0} m a game hour): {days.Average(d => d.WalkMetres):0} m a person a day on average ({days.Average(d => d.Hours(Doing.Walk)):0.0} game hours), the longest {days.Max(d => d.WalkMetres):0} m ({days.Max(d => d.WalkHours):0.00} game hours; a day is kept under about {ps.mostWalkHours:0}: no walk home at noon for {days.Count(d => d.thrift == DayPlanner.NoNoonHome)}, no outing past the street's fire for {days.Count(d => d.thrift == DayPlanner.NoOutings)}, no errands for {days.Count(d => d.thrift == DayPlanner.NoErrands)}, and {door} of the {working} who work do it at their own door); asleep {days.Min(d => d.Hours(Doing.Asleep)):0.0} to {days.Max(d => d.Hours(Doing.Asleep)):0.0} hours.");
         var walks = days.SelectMany(d => d.parts).Where(x => x.Walking && (x.at - x.end).magnitude > 1f).ToList();
-        o.AppendLine($"- A walk by the streets is {walks.Sum(x => x.Metres) / walks.Sum(x => (x.at - x.end).magnitude):0.0} times as long as the straight line between its ends ({walks.Count} walks, {walks.Average(x => (x.at - x.end).magnitude):0} m apart on average): the plan's streets wind, and the lanes behind the houses join the streets only at their ends.");
+        o.AppendLine($"- A walk by the streets is {walks.Sum(x => x.Metres) / walks.Sum(x => (x.at - x.end).magnitude):0.0} times as long as the straight line between its ends ({walks.Count} walks, {walks.Average(x => (x.at - x.end).magnitude):0} m apart on average): the streets are one network with cross lanes (C35), and people keep to the major roads where they can (the talk's graph counts a minor street {TalkSettings.Default.minorCost} and a lane {TalkSettings.Default.laneCost} times its length).");
         o.AppendLine($"- Walking on the major roads: {MajorShare(folk, days):0}% of the metres walked (the rest on minor streets and lanes, the way from a door to its street, and the joins).");
 
         Directory.CreateDirectory(folder);

@@ -24,13 +24,6 @@ Recommended: yes. The `city 1 4` tool prints "shipyard: none", and the buildings
 or drowned bell, so the city's own trades and its fire rule are missing from the example. The plan should reserve the
 outer downwind hulls for them before the houses fill the rows.
 
-## The plan's sizes and the kit's sizes differ: which is right?
-
-Recommended: the kit's, which are real hulls' lines (the ship 28 x 7 m, the longship 14 x 3.2 m, the motor canoe 5.5
-x 1.15 m), and the plan's berths brought to them. The plan has the flagship 14 x 50 and a middling hull 8 x 26; the kit
-has 30 x 8.5 and 15 x 4.7. The plan's great hull is the store; the kit's is the fish market. One of them should change
-in the same commit as this file.
-
 ## What is the giant hour of this city: does the whole pack move in a storm?
 
 Recommended: the lashings work and the planks rise and fall with the swell only (as the code's `DeckAt` gives), the
@@ -49,9 +42,9 @@ Recommended: yes, a sound only: a ship's bell hung under the sacred half-sunk hu
 sea rises, so the city has its own storm's warning sign (as the dock's bell rings by itself in fog). No mechanic beyond
 the sound.
 
-## Can the crew sleep in a hammock and sit at the capstan table?
+## Can the crew sleep in the berths and sit at the capstan table?
 
-Recommended: yes, through the same sitting and lying the furniture recipes already mark (the hammock "lie 1", the sea
+Recommended: yes, through the same sitting and lying the furniture recipes already mark (the berths "lie 2", the sea
 chest and thwart bench "sit 2"), as the village's sitting and sleeping to pass time (L16) will be. A game on the capstan
 table, if any, waits for the mini games (fireside games, boards), played by hand in full view.
 

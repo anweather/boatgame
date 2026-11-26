@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A settlement's people with their days (K31): Townsfolk's people (a name, a job and trade, a home, a workplace) and, made on demand a household at a time and the same every time, each one's kin (the household), one or two friends from the homes nearest, two or three things they care about from their city's compendium, and whether a neighbour (of the homes nearest) owes them; each person's day on a day of the world under its sky, made the first time it is asked for and kept; where anyone is at an hour, who is near a spot, and the asks their needs make. Nothing is stepped: a person's place is a function of the clock, their day and the seed.
+// A settlement's people with their days (K31): Townsfolk's people (a name, a job and trade, a home, a workplace) and, made on demand a household at a time and the same every time, each one's kin (the household), one or two friends from the homes nearest, two or three things they care about from their city's compendium, and whether a neighbour (of the homes nearest) owes them; who keeps the city's night watch (the share of its job who live nearest the post); each person's day on a day of the world under its sky, made the first time it is asked for and kept; where anyone is at an hour, who is near a spot, and the asks their needs make. Nothing is stepped: a person's place is a function of the clock, their day and the seed.
 public sealed class Folk
 {
     public const int FriendSalt = 401, CareSalt = 433, OwedSalt = 467;
@@ -24,8 +24,9 @@ public sealed class Folk
         this.settings = settings ?? PeopleSettings.Default;
         this.talk = talk ?? TalkSettings.Default;
         customs = CityDays.Of(town.voice);
-        people = Townsfolk.Of(town, this.settings);
         this.routes = routes ?? new TownRoutes(town, this.talk);
+        this.routes.straightMetres = this.settings.straightWalkMetres;
+        people = Townsfolk.Of(town, this.settings, this.routes.graph);
         households = new List<Person>[town.homes.Count];
         made = new bool[town.homes.Count];
         for (int h = 0; h < households.Length; h++) households[h] = new List<Person>();
@@ -175,6 +176,33 @@ public sealed class Folk
             if ((at - spot).sqrMagnitude <= r2) near.Add((p, at, part.doing));
         }
         return near;
+    }
+
+    readonly Dictionary<int, HashSet<Person>> watchers = new();
+
+    public bool Watches(Person p, int k)
+    {
+        if (k < 0 || k >= customs.watches.Length) return false;
+        var wa = customs.watches[k];
+        if (p.job != wa.job) return false;
+        lock (guard)
+        {
+            if (!watchers.TryGetValue(k, out var set))
+            {
+                var all = people.FindAll(q => q.job == wa.job && q.home != null);
+                var far = new Dictionary<Person, float>();
+                foreach (var q in all)
+                {
+                    var post = Townsfolk.WhereOf(town, wa.where.Split('|'), q.home.at);
+                    far[q] = post != null ? DayPlanner.WalkHours(this, q.home.at, post.at) : 0f;
+                }
+                all.Sort((a, b) => far[a] != far[b] ? far[a].CompareTo(far[b]) : a.index.CompareTo(b.index));
+                int want = System.Math.Min(all.Count, System.Math.Max(settings.watchLeast, (int)System.Math.Round(wa.share * all.Count)));
+                set = new HashSet<Person>(all.GetRange(0, want));
+                watchers[k] = set;
+            }
+            return set.Contains(p);
+        }
     }
 
     public List<PersonAsk> Asks(int day, DaySky sky, Settlement stock) => Needs.Board(this, day, sky, stock);

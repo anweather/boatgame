@@ -1,14 +1,14 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The chart drawn (H10), in ink on bark cloth: the bare cloth where nothing is known, the sea sailed over as a pale wash with wave marks fading into a soft fog at its edge, each island side by side as it was charted (glimpsed sides faint and rough, sides seen from aloft firmer, landed and walked sides exact with hatching for heights, contours, reef stipple and a shore line), the crew's track dotted, huts for the settlements visited, the names of the places known, a wind rose with the pole star at north, and a knotted cord a knot each length of the home island (or each ten, or each hundred) as the scale. Rows run from the top (north) down; Unity's texture rows run up.
+// The chart drawn (H10, H12), in ink on a wide (4 by 3) bark cloth: the bare cloth where nothing is known, the sea sailed over as a pale wash with wave marks fading into a soft fog at its edge, each island side by side as it was charted (glimpsed sides faint and rough, sides seen from aloft firmer, landed and walked sides exact with hatching for heights, contours, reef stipple and a shore line), small islands drawn larger than true with their own outline, never under the least size unless a neighbour's water forbids it, never overlapping, the crew's track dotted, huts for the settlements visited, the names learned, a wind rose with the pole star at north, and a knotted cord along the sheet's southern edge, a knot each day's sail of the crew's slowest boat, tied again at each redraw. Rows run from the top (north) down; Unity's texture rows run up.
 public sealed class ChartPicture
 {
     public int width, height;
     public byte[] rgb;
     public float metresAPixel, spanWidth, centreX, centreY;
-    public int cordHomes, knotHomes;
-    public float cordMetres;
+    public int cordKnots;
+    public float cordMetres, knotMetres, cordPixels, leastIslandPixels;
 }
 
 public static class ChartDrawing
@@ -39,6 +39,8 @@ public static class ChartDrawing
         ['K'] = "0006 400346", ['M'] = "0600234046", ['N'] = "06004640", ['P'] = "06003041423303", ['R'] = "06003041423303 2346",
         ['T'] = "0040 2026", ['V'] = "002640", ['H'] = "0006 4046 0343", ['L'] = "000646", ['F'] = "400006 0333",
         ['G'] = "41301001051636454323", ['W'] = "0016233640", ['S'] = "4030100102334445363606",
+        ['B'] = "0006 003041423303 3344453606", ['C'] = "4130100105163645", ['D'] = "0006 003041453606", ['J'] = "4045361605",
+        ['Q'] = "103041453616050110 3346", ['X'] = "0046 4006", ['Y'] = "0023 4023 2326", ['Z'] = "00400646",
     };
 
     sealed class Canvas
@@ -123,14 +125,15 @@ public static class ChartDrawing
         var known = SeaKnown(chart, cv, mpp, WX, WY);
         Sea(cv, known);
         var drawnBoxes = new List<Box>();
-        Islands(chart, cv, mpp, PX, PY, drawnBoxes);
+        var grown = Growth(chart, mpp, w);
+        Islands(chart, cv, mpp, PX, PY, drawnBoxes, grown);
         Edges(chart, cv, PY);
         Track(chart, cv, mpp, PX, PY);
         Places(chart, cv, PX, PY, drawnBoxes);
-        Names(chart, cv, mpp, PX, PY, drawnBoxes);
+        Names(chart, cv, mpp, PX, PY, grown);
         Border(cv);
         Rose(cv);
-        var picture = new ChartPicture { width = w, height = h, metresAPixel = mpp, spanWidth = spanW, centreX = cx, centreY = cy };
+        var picture = new ChartPicture { width = w, height = h, metresAPixel = mpp, spanWidth = spanW, centreX = cx, centreY = cy, leastIslandPixels = look.leastIslandShare * w };
         Cord(chart, cv, mpp, picture);
         if (chart.span.joined) Joins(cv);
         picture.rgb = new byte[w * h * 3];
@@ -301,7 +304,7 @@ public static class ChartDrawing
         return Mathf.Lerp(l0, l1, t);
     }
 
-    static void Islands(Chart chart, Canvas cv, float mpp, System.Func<float, float> PX, System.Func<float, float> PY, List<Box> boxes)
+    static void Islands(Chart chart, Canvas cv, float mpp, System.Func<float, float> PX, System.Func<float, float> PY, List<Box> boxes, Dictionary<long, float> grown)
     {
         var look = cv.look;
         var found = new List<IslandPlan>();
@@ -311,7 +314,7 @@ public static class ChartDrawing
             var plan = PlanOf(chart, island, found);
             float best = (float)island.Best;
             float px = PX(island.x), py = PY(island.y);
-            float grow = Grown(look, mpp, island);
+            float grow = grown[island.key];
             float halfPx = island.half / mpp * grow;
             if (px + halfPx < 0 || py + halfPx < 0 || px - halfPx >= cv.w || py - halfPx >= cv.h)
             {
@@ -394,7 +397,48 @@ public static class ChartDrawing
         }
     }
 
-    static float Grown(ChartLook look, float mpp, ChartedIsland island) => Mathf.Clamp(look.leastIslandPixels * mpp / Mathf.Max(island.width, 1f), 1f, look.mostGrown);
+    public static Dictionary<long, float> Growth(Chart chart, float metresAPixel, int sheetPixels)
+    {
+        var look = chart.settings.look;
+        float least = look.leastIslandShare * sheetPixels * metresAPixel, gap = look.islandGapShare * sheetPixels * metresAPixel;
+        var all = new List<ChartedIsland>(chart.islands.Values);
+        var grow = new Dictionary<long, float>(all.Count);
+        var cells = new Dictionary<long, List<int>>();
+        float cell = Mathf.Max(least * 2f, 1f);
+        long Cell(int i, int j) => ((long)i << 32) ^ (uint)j;
+        float most = 0f, wanted = 0f;
+        for (int k = 0; k < all.Count; k++)
+        {
+            var c = Cell(Mathf.FloorToInt(all[k].x / cell), Mathf.FloorToInt(all[k].y / cell));
+            if (!cells.TryGetValue(c, out var list)) cells[c] = list = new List<int>();
+            list.Add(k);
+            most = Mathf.Max(most, all[k].half);
+            wanted = Mathf.Max(wanted, all[k].half * (Mathf.Max(1f, least / Mathf.Max(all[k].width, 1f)) - 1f));
+        }
+        int reach = Mathf.CeilToInt((2f * most + 2f * wanted + gap) / cell) + 1;
+        for (int k = 0; k < all.Count; k++)
+        {
+            var a = all[k];
+            float g = Mathf.Max(1f, least / Mathf.Max(a.width, 1f));
+            int ci = Mathf.FloorToInt(a.x / cell), cj = Mathf.FloorToInt(a.y / cell);
+            for (int dj = -reach; dj <= reach && g > 1f; dj++)
+                for (int di = -reach; di <= reach && g > 1f; di++)
+                {
+                    if (!cells.TryGetValue(Cell(ci + di, cj + dj), out var list)) continue;
+                    foreach (int o in list)
+                    {
+                        if (o == k) continue;
+                        var b = all[o];
+                        float apart = new Vector2(a.x - b.x, a.y - b.y).magnitude;
+                        float free = apart - a.half - b.half - gap;
+                        float share = Mathf.Max(free, 0f) * 0.5f;
+                        g = Mathf.Max(1f, Mathf.Min(g, (a.half + share) / Mathf.Max(a.half, 1f)));
+                    }
+                }
+            grow[a.key] = g;
+        }
+        return grow;
+    }
 
     static void Beyond(Canvas cv, float px, float py, int top)
     {
@@ -488,7 +532,7 @@ public static class ChartDrawing
         }
     }
 
-    static void Names(Chart chart, Canvas cv, float mpp, System.Func<float, float> PX, System.Func<float, float> PY, List<Box> boxes)
+    static void Names(Chart chart, Canvas cv, float mpp, System.Func<float, float> PX, System.Func<float, float> PY, Dictionary<long, float> grown)
     {
         var taken = new List<Box>();
         int size = cv.look.letter;
@@ -497,18 +541,14 @@ public static class ChartDrawing
             float below = size * 1.2f;
             foreach (var island in chart.islands.Values)
                 if (Mathf.Abs(p.x - island.x) < island.half && Mathf.Abs(p.y - island.y) < island.half)
-                    below = Mathf.Max(below, (island.y - p.y + island.width * 0.5f * Grown(cv.look, mpp, island)) / mpp + size * 0.6f);
-            Label(cv, ChartNames.Of(chart.worldSeed, p.key).ToUpperInvariant(), PX(p.x), PY(p.y) + below, size + 2, taken, true);
+                    below = Mathf.Max(below, (island.y - p.y + island.width * 0.5f * grown[island.key]) / mpp + size * 0.6f);
+            Label(cv, chart.NameOf(p).ToUpperInvariant(), PX(p.x), PY(p.y) + below, size + 2, taken, true);
         }
         foreach (var island in chart.islands.Values)
         {
-            if (!island.named) continue;
-            bool settled = false;
-            foreach (var p in chart.visited.Values)
-                if (Mathf.Abs(p.x - island.x) < island.half && Mathf.Abs(p.y - island.y) < island.half) settled = true;
-            if (settled) continue;
-            float below = Mathf.Max(island.width * 0.5f * Grown(cv.look, mpp, island) / mpp, 3f) + size * 0.6f;
-            Label(cv, ChartNames.Of(chart.worldSeed, island.key).ToUpperInvariant(), PX(island.x), PY(island.y) + below, size, taken, false);
+            if (!island.named || chart.Settled(island)) continue;
+            float below = Mathf.Max(island.width * 0.5f * grown[island.key] / mpp, 3f) + size * 0.6f;
+            Label(cv, chart.NameOf(island).ToUpperInvariant(), PX(island.x), PY(island.y) + below, size, taken, false);
         }
     }
 
@@ -554,7 +594,7 @@ public static class ChartDrawing
     static void Rose(Canvas cv)
     {
         int r = cv.look.roseRadius;
-        float cx = cv.w - cv.look.border - r - 24, cy = cv.h - cv.look.border - r - 24;
+        float cx = cv.w - cv.look.border - r - 24, cy = cv.look.border + r + 40;
         for (int k = 0; k < 64; k++)
         {
             float a = k / 64f * 2f * Mathf.PI;
@@ -586,34 +626,26 @@ public static class ChartDrawing
     static void Cord(Chart chart, Canvas cv, float mpp, ChartPicture picture)
     {
         var look = cv.look;
-        float yard = chart.Yardstick;
-        float target = look.cordShare * cv.w * mpp / yard;
-        int homes = 1;
-        foreach (var m in new[] { 1, 2, 5 })
-            for (int p = 1; p <= 100000; p *= 10)
-                if (m * p <= target && m * p > homes) homes = m * p;
-        int knot = homes <= look.mostKnots ? 1 : homes / 10 <= look.mostKnots ? 10 : 100;
-        float length = homes * yard / mpp;
-        float x0 = look.border + 34, y0 = cv.h - look.border - 34;
-        for (float t = -12f; t <= length + 12f; t += 0.5f)
+        float day = chart.span.daySail > 0f ? chart.span.daySail : chart.DaySail;
+        float x0 = look.border + look.cordInset, x1 = cv.w - look.border - look.cordInset, y0 = cv.h - look.border - look.cordInset;
+        float length = x1 - x0, spacing = day / mpp;
+        for (float t = -10f; t <= length + 10f; t += 0.5f)
             cv.Dot(x0 + t, y0 + 1.2f * Mathf.Sin(t * 0.3f), 0.7f, 0.5f);
-        cv.Line(x0 - 12f, y0, x0 - 18f, y0 + 6f, 1.2f, 0.7f);
-        cv.Line(x0 + length + 12f, y0, x0 + length + 18f, y0 + 6f, 1.2f, 0.7f);
-        float r = knot == 1 ? look.knot : look.knot * 1.4f;
-        for (int k = 0; k <= homes / knot; k++)
+        cv.Line(x0 - 10f, y0, x0 - 16f, y0 - 6f, 1.2f, 0.7f);
+        cv.Line(x1 + 10f, y0, x1 + 16f, y0 - 6f, 1.2f, 0.7f);
+        int knots = Mathf.FloorToInt(length / spacing + 1e-4f);
+        for (int k = 0; k <= knots; k++)
         {
-            float x = x0 + k * knot * yard / mpp;
-            if (knot == 100)
-            {
-                cv.Dot(x - r * 0.9f, y0, r, 0.95f);
-                cv.Dot(x + r * 0.9f, y0, r, 0.95f);
-            }
-            else cv.Dot(x, y0, r, 0.95f);
-            cv.Line(x, y0 + r, x + 1.5f, y0 + r + 4f, 1.2f, 0.8f);
+            float x = x0 + k * spacing;
+            bool big = look.bigKnotEvery > 0 && k > 0 && k % look.bigKnotEvery == 0;
+            float r = big ? look.knot * 1.4f : look.knot;
+            cv.Dot(x, y0, r, 0.95f);
+            cv.Line(x, y0 - r, x + 1.5f, y0 - r - 4f, 1.2f, 0.8f);
         }
-        picture.cordHomes = homes;
-        picture.knotHomes = knot;
-        picture.cordMetres = homes * yard;
+        picture.cordKnots = knots;
+        picture.knotMetres = day;
+        picture.cordMetres = length * mpp;
+        picture.cordPixels = length;
     }
 
     static void Joins(Canvas cv)

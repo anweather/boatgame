@@ -19,14 +19,6 @@ Recommended: only its signs (the new rings, snails herded into a line up a stem,
 the thing itself in the town. It is a myth (`Myth(..., 0.65f)`: only on strange islands), and a sign the player learns to
 read is the project's way; a creature walking through the market would make it ordinary.
 
-## Should the plan and the kit use the same building names?
-
-Recommended: yes, the plan's names brought to the kit's where the kit has a recipe (the dye house as "dye works", the
-market as "spore market", the spore store as "root cellar"), and recipes added for the plan's types the kit lacks (root hut,
-lantern works, lantern seller, eel seller, inn, rot garden, fish landing). Today Unity's half meets the plan's types to the
-kit's recipes by name and size, and these do not yet meet. Also the house: the plan's cap house plot is 6 x 6, the kit's
-6 x 8.
-
 ## The folder is `cap`, the theme `caps`: which is the city's id?
 
 Recommended: one id, `cap`, in both `CityThemes.cs` and `CapKit.cs`, with the `city` tool taking it. Two names for one city

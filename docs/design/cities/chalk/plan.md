@@ -22,23 +22,27 @@ short of houses, its plots narrow to 8 m (`chalk.leastFront`) and a second row s
 | Rank | Here | Width | Steepest (the rule) | Rik, seed 1 |
 |---|---|---|---|---|
 | major | a cross: the main street from the quay through the market up to the wool hall, and the cross street; a spur to a works | 12 m | 1 in 12 | 1,505 m in 6 pieces, steepest 0.08 |
-| minor | side streets every 90 m off the majors, and the new side streets laid to fit the houses | 8 m | 1 in 8 | 2,670 m in 21 pieces, steepest 0.12 |
-| lane | the back lanes behind the plots, joins at dead ends | 4 m | 1 in 5 | 9,690 m in 124 pieces, steepest 0.20 |
+| minor | side streets every 90 m off the majors, and the new side streets laid to fit the houses | 8 m | 1 in 8 | 2,654 m in 21 pieces, steepest 0.12 |
+| lane | the back lanes behind the plots, the cross lanes between them and the streets, joins at dead ends | 4 m | 1 in 5 | 12,216 m in 198 pieces, steepest 0.20 |
 
 Where the ground is steeper than a rank allows the way climbs as steps. Only the main street from the landing is cut
 into the ground; the rest are laid at the heights of their graded line. Every plot fronts a street within 10 m, lies
-within 260 m of a major road and 600 m of the market; no dead end is over 120 m. Rik's named streets: Pomu Riwak Street
-(62 m), Vir Street (101 m), Wogo Street (293 m), Monol Road (407 m), all majors.
+within 260 m of a major road and 600 m of the market; no dead end is over 120 m. Every street is named (C35): its majors Pomu Riwak Street (62 m), Vir
+Street (101 m), Wogo Street (293 m), Peduth Street (471 m), Monol Road (407 m) and Ninokir Street (171 m); 172 streets
+and lanes by their own names in all (Math Street, 416 m, the longest minor), 48 short joins by the name of the street
+they join.
 
 ## Its people and their houses
 
-Rik has 1,117 people. At a house to five, a quarter of them poor, it wants 223 houses, 56 of them poor; it lays 223
-(168 flint houses, 55 lean-to cottages), and with the five open shops and the inn taken on top, 229 dwellings and shops;
-240 buildings in all, 7 of them open inside. Its dwellings by standing: 46 high, 122 middle, 55 low.
+Rik has 1,117 people. At a house to five, a quarter of them poor, it wants 223 houses, 56 of them poor; it lays 224
+(168 flint houses, 56 lean-to cottages), and with the five open shops and the inn taken on top, 230 dwellings and shops;
+240 buildings in all, 7 of them open inside. Its dwellings by standing: 46 high, 122 middle, 56 low. (Before C35 the
+inn could be taken from a poor cottage near the quay, and the city laid 55 of its 56.)
 
-**What gave to fit the houses** (the `city` tool's `plan.gave`): the first rows did not hold them, so 24 houses stand on
-narrower plots (8 m fronts, from 9 m) on both sides of every street and lane; then, in the first round of filling, 56
-houses in a second row on 4,133 m of back lanes and on 522 m of new minor side streets (28 pieces with their joins).
+**What gave to fit the houses** (the `city` tool's `plan.gave`): the first rows did not hold them, so 26 houses stand on
+narrower plots (8 m fronts, from 9 m) on both sides of every street and lane; then, in the first round of filling, 51
+houses in a second row on 4,235 m of back lanes and on 522 m of new minor side streets (50 pieces with their joins and
+cross lanes). (C32 had 24 on narrower plots and 56 in the second row.)
 The long yards behind the houses stay 26 m deep, or 16 m where the new streets left less room (C32's report). Before
 C32 the plan laid 131 of the 223.
 
@@ -50,15 +54,25 @@ spur (a major road from the major roads to a works lying off them) joins them.
 
 **The recipes.** Every building type names the kit recipe it is raised from (`CityThemes.cs`, the chalk kit's):
 
-- **Its own:** the wool hall, the tithe barn, the loom hall and the windmill by their own names; the flint house and
-  the lean-to cottage are both raised as the kit's house, the shipyard slip as its shipyard shed, the cider house as
-  the cider and cheese house.
-- **Borrowed** (another type's recipe of the chalk kit, with its own sign): the bakery, the chandlery, the smithy and
-  the fishmonger as the cider and cheese house; the inn as the loom hall; the tannery and the warehouses as the tithe
-  barn; the tar shed and the fish landing as the shipyard shed; the burial ground as the market house (its gate or
-  marker; the ground itself has no recipe).
+- **Its own, every one** (C36): each of the eighteen types is raised from a recipe of its own name and shape (the
+  shipyard slip first, the yard that holds the ship), none borrowed and none merged; the market house stays the
+  market's recipe and stands, small, as the burial ground's lych-gate. See [architecture.md](architecture.md).
 
-Proposed: recipes of their own for the borrowed types, the slip's first (an open question C32 left).
+## Its streets as one network (C35)
+
+Describes: `CityLayouts.Rungs`, `Knit` and `NameAll`, `CityNetwork`, and the `streets` tool's table in
+`docs/design/studies/cities-C30/streets.md`.
+
+Rik's streets are one network; before C35 it was 5 pieces of streets that no street joined to the rest (25 homes on them). The plan joins any piece left apart to the rest by a
+lane (along the straight line, or round the plots on the ground's grid), and lays a cross lane wherever the walk by the
+streets from one street to the next one beside it would be over 1.6 times the line across, the cross lanes 45 m or more
+apart: on open ground before the houses and in each round of filling (42 here), and through the house rows after them,
+the house or two in the way laid again along the new lane (29 here); 2 joins of a piece left apart. A walk between two doors 30 m or more apart
+is now, at the middle, 1.29 times the straight line (1.39 before), and 86% of such walks are within 1.5 (60% before). Its people's walks on their calmest day (K31's `people 1 <folder> chalk`, by the talk's street graph, which keeps to the major roads where it can) went from 2.2 to 1.5 times the straight line, and to 1.4 since K32 chose homes near work and walks short hops straight.
+
+Every street, lane and bridge has a name from the world's syllables (C30's names) and its kind's word (Street, Lane,
+Stair, Terrace, Gallery, Dike, Rib, Girth, Walk or Gangway, Bridge): 172 by their own names, 53 short joins by the
+name of the street they join, so a person gives the way by names.
 
 ## Zoning and its reasons
 
@@ -183,3 +197,14 @@ pp                 ===|,,,,--,,,,,==dddd,--dd,--,,,,,==,dddd==DDD,,,,--DDDDD,,==
 The key: `~` sea, `.` beach, `^` cliff, `,` gardens and fields, `*` market, `Q` quay, `#` major road, `=` minor street,
 `-` lane, `|` the bank; plots by zone: `W` waterfront, `M` market, `C` craft, `S` store, `G` the great building, `V`
 civic or sacred, `D` dwelling of high standing, `d` dwelling, `p` poor dwelling. A column is 6 m and a row 12 m, north up.
+
+## As the user answered (C37)
+
+The user's answers of 2026-11-26 (the table of the nine: `docs/design/studies/cities-C37/README.md`). In Rik (seed 1):
+
+- **Name signs** on main and side streets only, a lane named in speech with no sign: 344 corner signs before, 54 after.
+- **More workplaces:** the quay and 6 quay landings along the waterfront, and 27 workshops among the houses
+  (the city's own workshop, `KitWorkshop`): 45 workplaces before, 71 after; at their own door 249 of 1005 (25%) before,
+  5 of 1005 (0%) after; game hours walked a person a day 1.26 (3.00) before, 1.43 (3.00) after (the most in brackets).
+- **The middle walk** between two doors 1.287 before, 1.232 after (the cross lanes 35 m apart).
+- **The yard:** a new ship is ordered here (one of the seven shipbuilding cities, D34's one price); its yard mends and refits (2 sailcloth, 3 flax and 4 hours a size).

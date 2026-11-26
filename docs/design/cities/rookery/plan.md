@@ -27,15 +27,15 @@ has 1,107 people, so 221 houses are wanted, 55 of them poor; 221 are laid (167 g
 middle, 54 low.
 
 **What gave to fit the houses:** nothing; the first rows on the galleries held them. Had they not, the plots would have
-narrowed to 6.5 m fronts (`cliff.leastFront`), but not on both sides of a street: a cliff house backs against the face.
+narrowed to 6.5 m fronts (`cliff.leastFront`), but not on both sides of a street: a gallery house backs against the face.
 
 ## Major roads, minor streets and lanes
 
 | Rank | Width | Steepest grade | Here (seed 1's Fan) |
 |---|---|---|---|
-| Major | 12 m | 1 in 12 | 1,667 m in 7 pieces: the zigzag stair (Niwan Stair, 498 m), the road to the great building (Hath Road, 756 m), the main street from the quay (Kahok Street, 37 m), and the works spurs |
+| Major | 12 m | 1 in 12 | 1,565 m in 6 pieces: the zigzag stair (Niwan Stair, 498 m), the road to the great building (Hath Road, 756 m), the main street from the quay (Kahok Street, 37 m), and the works spurs |
 | Minor | 8 m | 1 in 8 | 7,018 m in 25 pieces: the galleries |
-| Lane | 4 m | 1 in 5 | 5,390 m in 11 pieces: the joins at dead ends and footpaths to plots |
+| Lane | 4 m | 1 in 5 | 6,298 m in 30 pieces: the joins at dead ends, footpaths to plots and the cross lanes between galleries where the ground is not cliff (C35) |
 
 Where the ground is steeper than a rank's grade the way climbs as steps (`Way.steps`): the stair is steps for much of
 its height. A gallery may end at the cliff by design (no dead end over 120 m but a rib, a girth, a gallery or a
@@ -48,6 +48,22 @@ Every works, yard, store and sacred ground of the theme is laid (C32), each join
 major road) where it lies off them. In Fan all eight are laid and none is absent: the guano store, the rope lift house,
 the egg cellar, the net loft, the **cave slip** (the yard, added by C32: the ship is ordered here), the rock store, the
 sky burial ledge and the fish landing. Three works spurs were laid.
+
+## Its streets as one network (C35)
+
+Describes: `CityLayouts.Rungs`, `Knit` and `NameAll`, `CityNetwork`, and the `streets` tool's table in
+`docs/design/studies/cities-C30/streets.md`.
+
+Fan's streets are one network; before C35 it was 2 pieces of streets that no street joined to the rest (21 homes on them). The plan joins any piece left apart to the rest by a
+lane (along the straight line, or round the plots on the ground's grid), and lays a cross lane wherever the walk by the
+streets from one street to the next one beside it would be over 1.6 times the line across, the cross lanes 45 m or more
+apart: on open ground before the houses and in each round of filling (12 here), and through the house rows after them,
+the house or two in the way laid again along the new lane (6 here); 1 join of a piece left apart. A walk between two doors 30 m or more apart
+is now, at the middle, 1.35 times the straight line (1.63 before), and 74% of such walks are within 1.5 (42% before). Its people's walks on their calmest day (K31's `people 1 <folder> cliff`, by the talk's street graph, which keeps to the major roads where it can) went from 1.6 to 1.5 times the straight line, and to 1.3 since K32 chose homes near work and walks short hops straight.
+
+Every street, lane and bridge has a name from the world's syllables (C30's names) and its kind's word (Street, Lane,
+Stair, Terrace, Gallery, Dike, Rib, Girth, Walk or Gangway, Bridge): 59 by their own names, 2 short joins by the
+name of the street they join, so a person gives the way by names.
 
 ## Zoning and its reasons
 
@@ -74,22 +90,9 @@ In Fan the plots are 94 % dwellings, 2 % market, 2 % craft, 1 % waterfront and 1
 
 ## The kit recipe of each building
 
-Every building type names the kit recipe it is raised from (C32, `BuildingType.kit`), all from the cliff city's own kit
-(`rookery`): its own where the kit has one, a borrowed recipe where it has none yet.
-
-| Building type | Raised from | |
-|---|---|---|
-| guano store | guano store | its own |
-| gallery house | cliff house | its own, under the kit's name |
-| gannet hall | eyrie hall | its own, under the kit's name |
-| rope lift house | rope lift | its own, under the kit's name |
-| feather seller | feather house | its own, under the kit's name |
-| nest-ledge hut | cliff house | borrowed |
-| egg cellar, rock store, fish landing | guano store | borrowed |
-| net loft | feather house | borrowed |
-| egg seller, guano trader, fishmonger, inn | feather house | borrowed, each with its own sign |
-| cave slip | egg market | borrowed: no slip recipe yet |
-| sky burial ledge | ledge rail | its marker: the furniture piece stands for the ground |
+Every building type is raised from a kit recipe of its own name and size, all from the cliff city's own kit (`rookery`;
+C36: before it most borrowed a near recipe, the cave slip the egg market's). None is borrowed and none merged; each
+recipe is described in [architecture.md](architecture.md).
 
 ## This city's towns
 
@@ -183,3 +186,14 @@ pp#### -  -    ,==============,,,d,,,,,dddd=======######L.....******...........~
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 ```
+
+## As the user answered (C37)
+
+The user's answers of 2026-11-26 (the table of the nine: `docs/design/studies/cities-C37/README.md`). In Fan (seed 1):
+
+- **Name signs** on main and side streets only, a lane named in speech with no sign: 118 corner signs before, 60 after.
+- **More workplaces:** the quay and 2 quay landings along the waterfront, and 24 workshops among the houses
+  (the city's own workshop, `KitWorkshop`): 26 workplaces before, 45 after; at their own door 38 of 996 (4%) before,
+  4 of 996 (0%) after; game hours walked a person a day 1.51 (2.98) before, 1.31 (3.00) after (the most in brackets).
+- **The middle walk** between two doors 1.352 before, 1.349 after (the cross lanes 35 m apart).
+- **The yard:** a new ship is ordered here (one of the seven shipbuilding cities, D34's one price); its yard mends and refits (2 sailcloth, 3 flax and 4 hours a size).

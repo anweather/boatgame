@@ -9,7 +9,8 @@ yet. The study behind it: `docs/design/studies/gameplay-loop-2026-11-23.md`.
 - **`Deed`** (`DeedKind`): what the game tells it. `Deed.Anywhere`, `Deed.AtSea`; places are ints (an island's
   square, `IslandRecipe.Key(i, j)`, is what the tool uses; the game may use its own ids). Times are seconds of play (the world's clock, `GameClock.World`; K17).
 - **`Ask`**, **`AskStep`**, **`Reward`**, **`AskState`**: an ask moves only on `Ask.Take(deed)` while `Taken`; steps
-  in order wait their turn; a deed past `until` fails it (`Lapse(now)` too).
+  in order wait their turn; a deed past `until` fails it (`Lapse(now)` too). `Ask.by` is the person who gives it (K32: the talk's `AskGivers` names
+  one for every ask on a board, the board being where the place's people hang their tokens).
 - **`AskBoard.For(seed, place, day, world, slots, pace)`**: three asks of different kinds, the same for the same arguments;
   `day` is the game's day (20 minutes of play: `AskPace.dayMinutes`), its asks offered at `day * DaySeconds`.
   **`IAskWorld`** is what an archetype may know: places near, sighted, charted, and each place's goods, fish,
@@ -76,6 +77,17 @@ into a settlement's chest; the goods spent are used up.
   (a woven sail as `clothASail`, 3, sailcloth: 12 flax either way), the coins into the city's chest;
   `Launch(at, now)` at the city once `buildMinutes` (20, one game day) of play have passed; one ship building at a
   time.
+- **`YardOffers`** (`YardWork`, `YardOffer`; C37, the user's answers of 2026-11-26): what a great city's yard does, by its
+  theme's id (`YardOffers.Of(id)`, null for a village): the seven shipbuilding cities (`Builders`: chalk, cone, bone,
+  giant, stilt, caps, cliff) order, mend and refit; the white grid (`grid`) mends and refits; the hulks mend, `Buy` and
+  `Salvage`. `new Shipyard(city, price, chest, offer)` (the offer `YardOffers.Builder` when none is given): `Order`
+  refuses with `NoShipsBuilt` where the yard builds none; `MendCost`; `RefitCost`, `Refit(economy, at, payer, kit, size,
+  wear)` (2 sailcloth, 3 flax, 4 hours a size, the wear cleared); `BuyPrice(boat, harms)`, `BuyOld(economy, at, boat,
+  harms, seller)` (a quarter of the building coins less a tenth of that a harm, never under an eighth, from the city's
+  chest; her parts, `PartsOf`, into the yard's `salvage`, which starts with `HulksStock`); `SalvageCost`, `BuySalvage`
+  (half a part's worth). Tests: `core/Tests/YardOffersTests.cs`; the table: `docs/design/studies/cities-C37/README.md`.
+  The game still builds one `Shipyard` with no offer for the nearest city (`PlayedCrew`): giving it the city's offer is
+  the loop's to do.
 - **`Economy.PayWages(hands, strongbox, place, now)`**: the hired hands' wages into the port's chest, and who left.
 - **`VillageWorks`** (`VillageWork`, `WorkPlan`, `Ladder`): a settlement's `works`; `PayIn`, `GiveIn`, `Raise` when the next
   rung is paid, each after the one below. The smokehouse (`Smoke` in the day), the loom house (`LoomTimes`), the

@@ -20,15 +20,31 @@ the quay to the top; the market's terrace rings it at the bottom.
 - **Major roads** (12 m wide, at most 1 in 12, as steps where steeper): the Stair, straight up the fall line from the
   market to the top (`Major(w, plan.market, stairTop, "Stair")`), and the way from the market to the fire temple; the
   main street from the quay to the market; the road out. The theme's major shape is "a stair" (`cone.majors`). Niras:
-  2,484 m of major road in 19 pieces, with its two works spurs, steepest 0.08; named Samek Stair (406 m), Woli Road
+  2,683 m of major road in 20 pieces, with its three works spurs, steepest 0.08; named Samek Stair (406 m), Woli Road
   (372 m), Viva Street (93 m).
 - **Minor streets** (8 m, at most 1 in 8): the contour terraces themselves, level round the mountain. Niras: 3,128 m in
   8 pieces, steepest 0.12.
 - **Lanes** (4 m, at most 1 in 5): the short climbs between terraces and the joins at dead ends (within 90 m). Niras:
-  1,890 m in 8 pieces, steepest 0.20.
+  3,556 m in 67 pieces, steepest 0.20, with the cross lanes (C35).
 
 Only the main street from the landing is cut into the island's ground; the others are laid at the heights of their graded
 line. A terrace may end at a cliff by design (a dead end over 120 m only there).
+
+## Its streets as one network (C35)
+
+Describes: `CityLayouts.Rungs`, `Knit` and `NameAll`, `CityNetwork`, and the `streets` tool's table in
+`docs/design/studies/cities-C30/streets.md`.
+
+Niras's streets are one network; before C35 it was 2 pieces of streets that no street joined to the rest (26 homes on them). The plan joins any piece left apart to the rest by a
+lane (along the straight line, or round the plots on the ground's grid), and lays a cross lane wherever the walk by the
+streets from one street to the next one beside it would be over 1.6 times the line across, the cross lanes 45 m or more
+apart: on open ground before the houses and in each round of filling (38 here), and through the house rows after them,
+the house or two in the way laid again along the new lane (20 here); 1 join of a piece left apart. A walk between two doors 30 m or more apart
+is now, at the middle, 1.31 times the straight line (1.49 before), and 74% of such walks are within 1.5 (50% before). Its people's walks on their calmest day (K31's `people 1 <folder> cone`, by the talk's street graph, which keeps to the major roads where it can) went from 1.6 to 1.4 times the straight line, and to 1.3 since K32 chose homes near work and walks short hops straight.
+
+Every street, lane and bridge has a name from the world's syllables (C30's names) and its kind's word (Street, Lane,
+Stair, Terrace, Gallery, Dike, Rib, Girth, Walk or Gangway, Bridge): 81 by their own names, 14 short joins by the
+name of the street they join, so a person gives the way by names.
 
 ## Zoning and its reasons
 
@@ -58,7 +74,8 @@ Niras has 1,007 people. At a house to five, a quarter of them poor, it wants 201
 152 terrace houses and 49 fern huts. With the four open shops and the inn taken on top (a bakery, a fishmonger, a
 knapper and a sulphur seller), 206 dwellings and shops; 216 buildings in all, 6 of them open inside.
 
-**What gave to fit the houses:** nothing; the first rows of the terraces held them (`plan.gave`). The cone's houses are
+**What gave to fit the houses:** one house on a narrower plot (6.5 m, from 8 m) since C35's cross lanes; before them,
+nothing: the first rows of the terraces held them (`plan.gave`). The cone's houses are
 backed against the terrace face, so where a city is short C32's `Infill` does not build its terraces on both sides (the
 cone's and the cliff's alone are spared that); here it was not needed.
 
@@ -66,17 +83,13 @@ cone's and the cliff's alone are spared that); here it was not needed.
 
 Every works, yard, store and sacred ground of the theme is laid, none absent: the black-sand slip (its yard, laid since
 C32), the forge, the bath house, the plume watchtower, the obsidian works, two pumice stores, the ash field and the
-fish landing. Two works spurs (major roads from the major roads to works lying off them) join them.
+fish landing. Three works spurs (major roads from the major roads to works lying off them) join them.
 
 **The recipes.** Every building type names the kit recipe it is raised from (`CityThemes.cs`, the cone kit's):
 
-- **Its own:** the terrace house, the fire temple, the forge, the bath house and the plume watchtower by their own
-  names; the fern hut is raised as the terrace house.
-- **Borrowed** (another type's recipe of the cone kit, with its own sign): the black-sand slip, the inn and the pumice
-  stores as the bath house; the obsidian works, the knapper, the sulphur seller, the bakery, the fishmonger and the fish
-  landing as the forge; the ash field as the stair-street gate (its gate or marker; the ground itself has no recipe).
-
-Proposed: recipes of their own for the borrowed types, the slip's first (an open question C32 left).
+Every one of its sixteen types is raised from a recipe of its own name (C36), none borrowed and none merged: the yard
+(the black-sand slip) first, then the fern hut, the obsidian works, the shops, the pumice store, the ash field (behind
+a stair-street gate) and the fish landing. What each is: [architecture.md](architecture.md).
 
 ## Its towns
 
@@ -167,3 +180,14 @@ dwelling, `p` poor dwelling.
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ```
+
+## As the user answered (C37)
+
+The user's answers of 2026-11-26 (the table of the nine: `docs/design/studies/cities-C37/README.md`). In Niras (seed 1):
+
+- **Name signs** on main and side streets only, a lane named in speech with no sign: 162 corner signs before, 52 after.
+- **More workplaces:** the quay and 0 quay landings along the waterfront, and 23 workshops among the houses
+  (the city's own workshop, `KitWorkshop`): 33 workplaces before, 50 after; at their own door 250 of 908 (28%) before,
+  6 of 908 (1%) after; game hours walked a person a day 1.15 (3.00) before, 1.38 (3.00) after (the most in brackets).
+- **The middle walk** between two doors 1.313 before, 1.308 after (the cross lanes 35 m apart).
+- **The yard:** a new ship is ordered here (one of the seven shipbuilding cities, D34's one price); its yard mends and refits (2 sailcloth, 3 flax and 4 hours a size).

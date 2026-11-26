@@ -43,8 +43,8 @@ and the sailing word follows once in brackets.
   takes), a feast's catch, a fetch or a carry near by. So the raft and the canoe have a paid job about every half hour.
 
 **Berth**
-: A hull's place in the city of lashed hulks (C30): a flagship, a great hull, a middling hull, a small hull, a half-sunk hull or a
-  deckhouse, each a plot afloat, riding the sea's own height and working against its neighbours.
+: A hull's place in the city of lashed hulks (C30): each plot afloat, riding the sea's own height and working against its
+  neighbours; its `berth` names the boat whose lines its hull is (the ship's, the longship's or the motor canoe's, C36).
 
 **City region** and **distance share**
 : The great city an island's people look to (C30, `CityRegions`): the nearest across the sea and the wrap, or the nearer
@@ -68,8 +68,32 @@ and the sailing word follows once in brackets.
 **Talk**, **line** and **talk kind**
 : A person of a settlement speaking (D50, `Scripts/Talk/`): a **line** is one turn, at most two short sentences and
   perhaps a gesture, of one **talk kind** (greeting, nod, leave-taking, yes, no, thanks, where I live, the way, the way
-  over the sea, the weather's sign, an ask said aloud, taken, refused, done, what I heard), made from its city's voice.
-  Never interface text. Started and ended by standing near, looking and walking off; no button.
+  over the sea, the weather's sign, an ask said aloud, taken, refused, done, what I heard, a reason said in passing),
+  made from its city's voice. Never interface text. Opened and closed by a **wave** (below), or closed by walking off;
+  a look alone gets at most a nod; no button. Only the player spoken to reads the **lettering** (the words in the air
+  by the speaker); everyone else within hearing hears the **murmur**.
+
+**Wave**
+: An open, empty hand raised at a person within reach (K32, the owner's answer of 2026-11-26): the one way to open talk
+  with them, and to close it again. Not a button: a pose of the hand, as an empty hand held out toward a place asks the
+  way.
+
+**Murmur**
+: The wordless voice people speak in (K32, `Murmur`): a beat a syllable of the line, timed by the city's rhythm (its
+  `voice.json`'s `murmur` block: how long a syllable, the gaps, the pause before speaking, the pitch and its fall or
+  rise, how loud, the stress) and the speaker's own pitch. Heard by everyone within hearing; the words are read only by
+  the player spoken to.
+
+**Stroll**
+: The pace a settlement's people walk at (K32): two thirds of the player's, 2.13 m/s, 107 m a game hour. A person's
+  day is kept under about three game hours of it; one too far from their work does it at their own **door** (the net
+  mended, the loom set up at home).
+
+**Giver** (of an ask)
+: The person whose need an ask is (K32, `AskGivers`): every ask on the board is one person's, the board where their
+  tokens hang; they offer it face to face too, and thank and pay when it is done. An ask with no one obvious behind it
+  has one all the same: the bell off a wreck is asked for by the household whose old one lost that boat, a beast driven
+  off by the fishers or gatherers whose ground it troubles.
 
 **Ask token**
 : The small thing an asker holds out while saying their ask aloud (D50; a chalk tally, a knotted cord, each city its
@@ -88,8 +112,8 @@ and the sailing word follows once in brackets.
 
 **Household**, **kin** and **friends**
 : The people who share a home (K31): its members are each other's kin; each person has one or two friends from the
-  homes nearest. The working grown of a household share a job, and it lives as near as it can to its first worker's
-  work.
+  homes nearest. The working grown of a household share a job; the jobs go to the households living nearest their work
+  (K32), the town's shares kept.
 
 **Trade** and **workplace**
 : A person's own work in their city's words (K31; the compendium's `days.trades`: a salter, a rib-hall keeper, a
@@ -99,7 +123,8 @@ and the sailing word follows once in brackets.
 **Reason** (a person's)
 : Why a person is doing what they are doing, in a short line in their city's voice (K31, `Reasons`, the compendium's
   `days.reasons` and `days.work`): "The pans want raking before the sun's high." Words in the world, never interface
-  text.
+  text. Said now and then as they pass a player (K32): a murmur unless they pass close, and never the same words to one
+  player twice within ten minutes; where they live they say only when talked to.
 
 **The giant's hour**
 : One fixed hour of each game day on the giant's back, the same every day of a world and set by its seed (K31,
@@ -156,14 +181,43 @@ and the sailing word follows once in brackets.
   eats, stores, lights and cooks by, and trades from, with where one sits or lies and which way one faces.
 
 **Borrowed recipe**
-: A city building type raised from another type's kit recipe of its own city (C32, `BuildingType.kit`): every plot's
-  type names the recipe it is raised from, its own where the kit has one (the chalk city's wool hall), another's where
-  it has none yet (the chalk city's bakery is raised as the cider and cheese house, with its own sign); a sacred ground
-  names its gate or marker (the bone garden's jaw gate).
+: A city building type raised from another type's kit recipe of its own city (C32, `BuildingType.kit`). Ended by C36:
+  every type of every theme is raised from a recipe of its own name, different in shape from its city's others
+  (`KitLikeness.TypeBound`), but a **merged type**: two types that are truly one building, raised from one recipe and
+  said with `==` in the theme's kit line (`BuildingType.merged`, `CityThemes.SameAs`). A sacred ground keeps its gate
+  or marker at its street side and has its own recipe.
+
+**Ship's room**
+: The box a yard's recipe keeps clear for the ship's hull on her cradle (C36, `KitRecipe.ShipOn`, `HoldsShip`): her
+  beam by her hull's height with its keel and rail by her length (`KitRecipe.ShipNeeds`, 7 x 6.1 x 28 m), nothing of
+  the yard inside it, the keel blocks below it and the shores outside it. Every theme's yard has one, and the giant's
+  floating pontoon has one alongside it.
+
+**Cross lane**
+: A lane laid across from one street to the next beside it (C35, `CityLayouts.Rungs`) where the walk round by the
+  streets would be over 1.6 times the line across, so a city's streets are one network a person can cut through: on
+  open ground before the houses, or through a house row after them, the house or two in its way laid again along it.
 
 **Works spur**
 : A major road laid from a city's major roads to a works, yard or store that lies off them (C32), so every trade gets
   its building and the major roads stay a shape one holds in the head: the theme's own shape and its spurs.
+
+**Quay landing**
+: A place along a great city's waterfront where a boat comes alongside and the catch and cargo are landed (C37,
+  `CityPlan.quayLandings`): a point of a street by the water, 70 m or more from the quay and from each other, within
+  420 m of the quay, at most eight, each with two bollards. With the quay they make the city's **long quay**; the
+  waterfront's people work at the nearest. People call one "the landing". Not a **landing** (a beach an island can be
+  come in to).
+
+**Workshop** and **workshop row**
+: A building where a trade is worked, open to the street under a deep awning, a bench at its front (C37, the building
+  type `workshop` in every theme, `BuildingType.workshop`, its city's own recipe in `KitWorkshop`): laid in rows of two
+  on free frontage among the houses where the nearest workplace is farthest (`CityLayouts.Workshops`), one for every
+  eight houses wanted, so few work at their own door. People call them "the workshops".
+
+**Name sign** (a street's)
+: A street's name written on a sign at both its ends (C30, C37): only on a main or side street (a major or minor
+  road, `CityLayouts.Signed`); a lane keeps its name, said in directions, but carries no sign.
 
 **Kit recipe**
 : A built thing as a list of the building kit's parts with their places, sizes and looks in its plot's frame (C31,
@@ -245,14 +299,21 @@ and the sailing word follows once in brackets.
   The crew's chart (H10, `Chart`) draws itself as the crew finds things: one a crew, the same for every player. How
   well a side of an island is charted: **glimpsed** (from the deck, far off), **seen aloft** (from the crow's nest or
   a hilltop, or close by), **landed**, **walked**; the sea is known where it was **sailed over**. It is drawn in ink on
-  **bark cloth**, the unknown left bare with a soft **fog** at the edge of what is known.
+  **bark cloth**, a wide sheet 4 by 3, the unknown left bare with a soft **fog** at the edge of what is known. A place's
+  **name is learned** (H12) when heard from a person, read on a sign, or its settlement visited; an island seen from
+  afar, or landed on with nobody to name it, is drawn nameless.
 
 **Chart's span** and its **redrawing**
-: How much of the world the chart's cloth shows (H10, `ChartSpan`): a whole number of **steps** across, each twice the
-  last, the first a few of the home island's lengths. When what is known outgrows the cloth it is **redrawn** at the
-  smallest step that holds it, everything known drawn smaller: never by less than a step, never larger again. Once the
-  crew has **sailed round** the world, the span is the world's width and the cloth's edges **join**. Its scale is read
-  from the **knotted cord**: a knot each length of the home island (or each ten, or each hundred).
+: How much of the world the chart's cloth shows (H10, H12, `ChartSpan`): a whole number of **steps** across, each twice
+  the last, the first a few of the home island's lengths. When what is known outgrows the cloth it is **redrawn**: each
+  redraw doubles the distance the sheet covers, everything known drawn half as large, never larger again; a rare
+  event. Once the crew has **sailed round** the world, the span is the world's width and the cloth's edges **join**.
+
+**Knotted cord** (on the chart)
+: The chart's scale (H12): a cord drawn along the sheet's southern edge, a knot each **day's sail** (the distance the
+  crew's slowest boat makes in one of the world's own 20-minute days at its fair-weather pace, as the economy reckons
+  it: a raft's day is about 2 km), every fifth knot larger; tied again at each redraw. Not the asker's token, also a
+  knotted cord (**Ask token**).
 
 **City look**
 : A building kit look named for one entry of a great city's own biome (C31, `CityLook`): a stone, a plant, a ground
@@ -822,6 +883,16 @@ and the sailing word follows once in brackets.
   boatwrights mends it for goods (timber and resin, flax, sailcloth: the crew's own spares, or bought from the port's
   stock) and the shipwright's hours, paid into the port's chest; the ship's harm takes three times the raft's or the
   canoe's. Home's shipwright's shed halves the hours (`Shipyard`).
+
+**Shipbuilding city**, **refit**, and the **breaking yard**'s **salvaged parts**
+: What a great city's yard offers (C37, the user's answers of 2026-11-26, `YardOffers`): a new ship is ordered only in
+  the seven shipbuilding cities (the chalk city, the cone, the bone city, the giant's, the stilt city, the caps and the
+  cliff city), the giant's at its floating pontoon; every yard mends. A **refit** renews a boat's sails and running lines
+  whole and clears her wear (2 sailcloth, 3 flax and 4 shipwright's hours a size), at the seven and the white grid,
+  which mends and refits but builds no ship. The hulks' **breaking yard** mends, buys the crew's old boat to break (a
+  quarter of her building coins, less a tenth of that for each harm she carries, never under an eighth) and sells the
+  **salvaged parts** from her and from the wrecks warped into the pack (timber, sailcloth, flax, old anchors) at half
+  their worth: "Hulks break ships for parts".
 
 **Menu**
 : Esc or Start: go on, play together, save, load, settings, keys, quit. The

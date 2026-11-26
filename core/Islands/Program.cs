@@ -17,6 +17,18 @@ public static class Program
             CityTool.Table(chosen.Select(x => int.Parse(x.Split(':')[0])).ToArray(), chosen.Select(x => x.Split(':')[1]).ToArray());
             return 0;
         }
+        if (what == "streets")
+        {
+            var chosen = args.Length > 1 ? args.Skip(1).ToArray() : CityTool.Studied.Select(x => $"{x.seed}:{x.which}").ToArray();
+            CityTool.Streets(chosen.Select(x => int.Parse(x.Split(':')[0])).ToArray(), chosen.Select(x => x.Split(':')[1]).ToArray());
+            return 0;
+        }
+        if (what == "workplaces")
+        {
+            var chosen = args.Length > 1 ? args.Skip(1).ToArray() : CityTool.Studied.Select(x => $"{x.seed}:{x.which}").ToArray();
+            WorkTool.Run(chosen.Select(x => int.Parse(x.Split(':')[0])).ToArray(), chosen.Select(x => x.Split(':')[1]).ToArray());
+            return 0;
+        }
         int seed = args.Length > 1 ? int.Parse(args[1]) : 1;
         switch (what)
         {
@@ -106,7 +118,7 @@ public static class Program
                 WorldMap(seed, args.Length > 2 ? args[2] : "world.png");
                 return 0;
         }
-        Console.WriteLine("islands census|sheet|world|cities|regions|city|citytable|towns|themes|talk|people|mouth|asks|faults [seed] [out.png] [count] [world]");
+        Console.WriteLine("islands census|sheet|world|cities|regions|city|citytable|streets|workplaces|towns|themes|talk|people|mouth|asks|faults [seed] [out.png] [count] [world]");
         return 1;
     }
 

@@ -37,9 +37,9 @@ measures the piece's solids, for the city's own pieces the plot the kit gives it
 | mounting block | 1.4 x 0.6 x 0.8 | sarsen | two sarsen steps by a door, a seat for the street | the street | sit 1 |
 | sign | 1.1 x 0.2 x 1.2 | oak, chalk, wool | a fleece hung from an oak bracket on the wall over a chalk name board | shop fronts | |
 | oak loom | 1.8 x 1.6 x 1.9 | oak, ash, cloth | an upright loom on ash rails, its warp and cloth, the weaver's bench before it | the loom hall | sit 1 |
-| cider press | 1.4 x 1.2 x 2.0 | sarsen, oak, ash, straw | the cider screw: an oak frame, a great oak screw through its head turned by an ash bar, a cheese of apples on a sarsen bed, a tub | the cider and cheese house, the orchards' yards | |
-| cheese shelves | 1.6 x 0.5 x 1.8 | chalk, oak | four oak shelves of wheels between chalk-block ends | the cider and cheese house | |
-| wool press | 2.6 x 0.9 x 1.5 | oak, wool, sarsen | a slatted oak box a fleece is trodden into, a long oak lever on a post over it, a sarsen on the lever's end | the wool hall's back aisle, the tithe barn, the shipyard shed | |
+| cider press | 1.4 x 1.2 x 2.0 | sarsen, oak, ash, straw | the cider screw: an oak frame, a great oak screw through its head turned by an ash bar, a cheese of apples on a sarsen bed, a tub | the cider house, the orchards' yards | |
+| cheese shelves | 1.6 x 0.5 x 1.8 | chalk, oak | four oak shelves of wheels between chalk-block ends | the cider house | |
+| wool press | 2.6 x 0.9 x 1.5 | oak, wool, sarsen | a slatted oak box a fleece is trodden into, a long oak lever on a post over it, a sarsen on the lever's end | the wool hall's back aisle, the tithe barn, the shipyard slip | |
 | hurdle fold | 2.2 x 2.2 x 1.2 | ash, oak | a square fold of four woven ash hurdles on oak posts, one hurdle the gate | the market square on market days, by the wool hall, the town's edge on the downs | |
 
 The settle seats two at 0.47 m facing out from its back; the box bed's one lies at 0.5 m; the mounting block's seat is
@@ -57,11 +57,11 @@ visitor's two hands do there. What is quoted is the code's `use`; anything a han
 [open-questions.md](open-questions.md).
 
 - **The cider screw** (the cider press). An oak frame with a great oak screw through its head, pressing a cheese of
-  apples on a sarsen bed into a tub. It stands in the cider and cheese house and in the orchards' yards at the town's
+  apples on a sarsen bed into a tub. It stands in the cider house and in the orchards' yards at the town's
   edge. Hands: "push the bar round with both hands to drive the screw down; the juice runs into the tub, a cup dipped
   in it with a hand".
 - **The wool press.** A slatted oak box, a long oak lever on a post, a sarsen weighting the lever: it makes the bale
-  for the ships. It stands in the wool hall's back aisle, the tithe barn and the shipyard shed where bales are loaded.
+  for the ships. It stands in the wool hall's back aisle, the tithe barn and the shipyard slip where bales are loaded.
   Hands: "drop a fleece in with both hands, then pull the lever down and hang on it; a pressed bale lifts out to be
   carried".
 - **The hurdle fold.** Four woven ash hurdles in a square, one left as the gate, where sheep wait to be sold or shorn.
@@ -88,7 +88,7 @@ oak.
 ## Signs
 
 The kit's lettering: "letters cut into a chalk block, the cuts filled with flint so they read black". The sign piece: a
-fleece hung from an oak bracket over a chalk name board; the loom hall and the cider and cheese house hang their own
+fleece hung from an oak bracket over a chalk name board; the loom hall and the cider house hang their own
 from the same oak bracket (a cloth, a cheese). Rik's signs (the `city` tool): the quay's and the four gates' carry the
 white horse and the words "Rik"; eight street corners carry only a street's name ("Pomu Riwak Street"); each shop
 carries its picture and its name (a hammer, "Fal's smithy"; an apple, "Neme's cider house"; a sail, "Kalinol's

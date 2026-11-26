@@ -1,22 +1,37 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// How talk starts and ends with no button and no prompt (D50): a person speaks to whoever stands near and looks at them (the nearest such player, the lower number on a tie), greeting them once a game day and nodding after; while looked at, they say what is on their mind (a warning first when the weather shows a danger, then their ask with its token held out, which stays out while they are talked to, then what they heard, then where they live); an empty hand held out toward a place asks the way to it (to the market when it points at nothing); a hand that closes on the held-out token takes the ask, and walking off with it not taken refuses it; the token given back with the ask done is thanked and paid; walking away or looking away ends the talk with a leave-taking. Unasked, a person calls out a warning or their ask to a player within call. What is said is heard by every player within hearing. Nothing repeats to the same player within TalkSettings.repeatSeconds but the way, asked again.
+// How talk starts and ends with no button and no prompt (D50, as the owner answered on 2026-11-26, K32): a player opens talk by waving at a person within reach (an open hand raised toward them; the nearest waver, the lower number on a tie) and ends it by waving again, or by walking off; a look alone gets at most a nod. Talked to, a person greets them once a game day and nods after, then says what is on their mind (a warning first when the weather shows a danger, then their ask with its token held out, which stays out while they are talked to, then what they heard, then where they live); an empty hand held out toward a place asks the way to it (to the market when it points at nothing); a hand that closes on the held-out token takes the ask, and walking off with it not taken refuses it; the token given back with the ask done is thanked and paid from the town's chest into the player's purse. Unasked, a person calls out a warning or their ask to the nearest player within call, and now and then says why they are about as they pass a player. Every player within hearing hears the murmur; only the player spoken to reads the words (a reason said in passing, only when they pass close). Nothing repeats to the same player within TalkSettings.repeatSeconds but the way, asked again; a reason's words are kept for each player across every person (TalkMemory).
 public sealed class Hearer
 {
     public int id;
     public Vector2 at, facing = Vector2.up;
-    public bool handOut, tookToken;
+    public bool handOut, waving, tookToken;
     public string givesToken;
+    public Hoard purse;
 }
 
 public sealed class TalkSaid
 {
     public TalkLine line;
     public int to = -1;
-    public readonly List<int> heard = new();
+    public readonly List<int> heard = new(), words = new(), murmur = new();
+
+    public List<MurmurBeat> Beats => Murmur.Of(line);
 
     public override string ToString() => $"{line.who.name} to {to}: {line}";
+}
+
+public sealed class TalkMemory
+{
+    readonly Dictionary<(int hearer, string words), double> said = new();
+
+    public bool Fresh(int hearer, string words, double now, TalkSettings s) => string.IsNullOrEmpty(words) || !said.TryGetValue((hearer, words), out var t) || now - t >= s.repeatSeconds;
+
+    public void Note(int hearer, string words, double now)
+    {
+        if (!string.IsNullOrEmpty(words)) said[(hearer, words)] = now;
+    }
 }
 
 public sealed class Talker
@@ -26,16 +41,20 @@ public sealed class Talker
     public TalkSign sign = TalkSign.Fair;
     public Ask ask;
     public Journal journal;
+    public Hoard chest;
     public TalkNews news;
     public StreetGraph graph;
+    public string reason;
+    public TalkMemory memory = new();
 
     public int talkingTo = -1;
     public double talkSince, offerUntil = double.NegativeInfinity;
     public bool tokenOut;
-    readonly Dictionary<int, double> lookSince = new(), awaySince = new(), greetedDay = new();
+    public int paid = -1;
+    readonly Dictionary<int, double> lookSince = new(), greetedDay = new(), noddedAt = new();
     readonly Dictionary<(int hearer, TalkKind kind), double> last = new();
-    double lastCall = double.NegativeInfinity, lastWarning = double.NegativeInfinity, lastAsk = double.NegativeInfinity;
-    readonly HashSet<int> told = new(), handsOut = new();
+    double lastCall = double.NegativeInfinity, lastWarning = double.NegativeInfinity, lastAsk = double.NegativeInfinity, lastReason = double.NegativeInfinity;
+    readonly HashSet<int> told = new(), handsOut = new(), wavesHeld = new();
 
     public Talker(Person who, Vector2 at)
     {
@@ -54,59 +73,76 @@ public sealed class Talker
 
     bool Fresh(int hearer, TalkKind kind, double now, TalkSettings s) => !last.TryGetValue((hearer, kind), out var t) || now - t >= s.repeatSeconds;
 
-    TalkSaid Say(TalkLine line, int to, double now, IList<Hearer> hearers, TalkSettings s)
+    TalkSaid Say(TalkLine line, int to, double now, IList<Hearer> hearers, TalkSettings s, bool wordsToo = true)
     {
         var said = new TalkSaid { line = line, to = to };
+        bool spoken = !string.IsNullOrEmpty(line.words);
         foreach (var h in hearers)
-            if (Far(h) <= s.hearMetres) said.heard.Add(h.id);
+        {
+            if (Far(h) > s.hearMetres) continue;
+            said.heard.Add(h.id);
+            if (!spoken) continue;
+            if (h.id == to && wordsToo) said.words.Add(h.id);
+            else said.murmur.Add(h.id);
+        }
         if (to >= 0) last[(to, line.kind)] = now;
+        if (spoken)
+            foreach (int id in said.words) memory.Note(id, line.words, now);
         return said;
     }
+
+    static bool Nearer(Hearer h, Hearer best, float far, float bestFar) => best == null || far < bestFar - 1e-4f || Mathf.Abs(far - bestFar) <= 1e-4f && h.id < best.id;
 
     public List<TalkSaid> Step(double now, IList<Hearer> hearers, TalkSettings s)
     {
         var out_ = new List<TalkSaid>();
-        Hearer best = null;
+        Hearer waver = null, looker = null;
+        bool talkerWaved = false;
         foreach (var h in hearers)
         {
-            bool looking = Far(h) <= s.addressMetres && (Looks(h, s) || h.handOut && h.id == talkingTo);
+            float far = Far(h);
+            bool looking = far <= s.addressMetres && Looks(h, s);
             if (looking)
             {
                 if (!lookSince.ContainsKey(h.id)) lookSince[h.id] = now;
-                awaySince.Remove(h.id);
             }
-            else
+            else lookSince.Remove(h.id);
+            bool waves = h.waving && !wavesHeld.Contains(h.id);
+            if (h.waving) wavesHeld.Add(h.id);
+            else wavesHeld.Remove(h.id);
+            if (waves && far <= s.waveMetres && Looks(h, s))
             {
-                lookSince.Remove(h.id);
-                if (!awaySince.ContainsKey(h.id)) awaySince[h.id] = now;
+                if (h.id == talkingTo) talkerWaved = true;
+                else if (Nearer(h, waver, far, waver != null ? Far(waver) : 0f)) waver = h;
             }
-            if (looking && now - lookSince[h.id] >= s.lookSeconds && (best == null || Far(h) < Far(best) - 1e-4f || Mathf.Abs(Far(h) - Far(best)) <= 1e-4f && h.id < best.id)) best = h;
+            if (looking && now - lookSince[h.id] >= s.lookSeconds && Nearer(h, looker, far, looker != null ? Far(looker) : 0f)) looker = h;
         }
 
         if (talkingTo >= 0)
         {
             var h = Find(hearers, talkingTo);
-            bool gone = h == null || Far(h) > s.leaveMetres || awaySince.TryGetValue(talkingTo, out var away) && now - away >= s.awaySeconds;
-            if (gone)
+            bool gone = h == null || Far(h) > s.leaveMetres;
+            if (gone || talkerWaved)
             {
                 if (tokenOut)
                 {
                     tokenOut = false;
                     out_.Add(Say(Speech.Refused(who, now, s), talkingTo, now, hearers, s));
                 }
-                else if (h != null && Fresh(talkingTo, TalkKind.LeaveTaking, now, s)) out_.Add(Say(Speech.LeaveTaking(who, now, s), talkingTo, now, hearers, s));
+                else if (h != null && (talkerWaved || Fresh(talkingTo, TalkKind.LeaveTaking, now, s))) out_.Add(Say(Speech.LeaveTaking(who, now, s), talkingTo, now, hearers, s));
                 talkingTo = -1;
+                if (talkerWaved) return out_;
             }
         }
 
-        if (talkingTo < 0 && best != null)
+        if (talkingTo < 0 && waver != null)
         {
-            talkingTo = best.id;
+            talkingTo = waver.id;
             talkSince = now;
             double day = s.Day(now);
-            bool greeted = greetedDay.TryGetValue(best.id, out var d) && d == day;
-            greetedDay[best.id] = day;
-            out_.Add(Say(greeted ? Speech.Nod(who, now, s) : Speech.Greeting(who, now, s), best.id, now, hearers, s));
+            bool greeted = greetedDay.TryGetValue(waver.id, out var d) && d == day;
+            greetedDay[waver.id] = day;
+            out_.Add(Say(greeted ? Speech.Nod(who, now, s) : Speech.Greeting(who, now, s), waver.id, now, hearers, s));
             return out_;
         }
 
@@ -122,7 +158,9 @@ public sealed class Talker
             }
             if (h.givesToken != null && ask != null && h.givesToken == ask.id)
             {
-                out_.Add(Say(ask.state == AskState.Done || ask.state == AskState.Paid ? Speech.Done(who, ask, now, s) : Speech.No(who, now, s), h.id, now, hearers, s));
+                bool done = ask.state == AskState.Done;
+                if (done && journal != null && h.purse != null && chest != null) paid = journal.Claim(ask, who.town.place, h.purse, chest);
+                out_.Add(Say(done || ask.state == AskState.Paid ? Speech.Done(who, ask, now, s) : Speech.No(who, now, s), h.id, now, hearers, s));
                 return out_;
             }
             bool asks = h.handOut && !handsOut.Contains(h.id);
@@ -155,19 +193,40 @@ public sealed class Talker
         if (tokenOut && now > offerUntil) tokenOut = false;
         Hearer near = null;
         foreach (var h in hearers)
-            if (Far(h) <= s.callMetres && (near == null || Far(h) < Far(near) || Far(h) == Far(near) && h.id < near.id)) near = h;
-        if (near == null || now - lastCall < s.callGapSeconds) return out_;
-        if (Speech.Danger(sign) && now - lastWarning >= s.warnAgainSeconds)
+            if (Far(h) <= s.callMetres && Nearer(h, near, Far(h), near != null ? Far(near) : 0f)) near = h;
+        if (near != null && now - lastCall >= s.callGapSeconds)
         {
-            lastWarning = lastCall = now;
-            out_.Add(Say(Speech.Weather(who, sign, now, s), near.id, now, hearers, s));
+            if (Speech.Danger(sign) && now - lastWarning >= s.warnAgainSeconds)
+            {
+                lastWarning = lastCall = now;
+                out_.Add(Say(Speech.Weather(who, sign, now, s), near.id, now, hearers, s));
+                return out_;
+            }
+            if (Offering && !tokenOut && now - lastAsk >= s.callAgainSeconds && Fresh(near.id, TalkKind.Ask, now, s))
+            {
+                lastAsk = lastCall = now;
+                tokenOut = true;
+                offerUntil = now + s.offerSeconds;
+                out_.Add(Say(Speech.Ask(who, ask, now, s), near.id, now, hearers, s));
+                return out_;
+            }
         }
-        else if (Offering && !tokenOut && now - lastAsk >= s.callAgainSeconds && Fresh(near.id, TalkKind.Ask, now, s))
+        if (looker != null && (!noddedAt.TryGetValue(looker.id, out var nodded) || now - nodded >= s.repeatSeconds))
         {
-            lastAsk = lastCall = now;
-            tokenOut = true;
-            offerUntil = now + s.offerSeconds;
-            out_.Add(Say(Speech.Ask(who, ask, now, s), near.id, now, hearers, s));
+            noddedAt[looker.id] = now;
+            out_.Add(Say(Speech.Nod(who, now, s), looker.id, now, hearers, s));
+            return out_;
+        }
+        if (!string.IsNullOrEmpty(reason) && now - lastReason >= s.reasonEverySeconds)
+        {
+            Hearer passing = null;
+            foreach (var h in hearers)
+                if (Far(h) <= s.passMetres && Nearer(h, passing, Far(h), passing != null ? Far(passing) : 0f)) passing = h;
+            if (passing != null && memory.Fresh(passing.id, reason, now, s))
+            {
+                lastReason = now;
+                out_.Add(Say(Speech.Reason(who, reason, now, s), passing.id, now, hearers, s, Far(passing) <= s.passWordsMetres));
+            }
         }
         return out_;
     }

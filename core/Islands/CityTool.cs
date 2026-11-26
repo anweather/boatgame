@@ -154,7 +154,12 @@ public static class CityTool
             var t = plan.theme;
             Console.WriteLine($"## {level}: {plan.name}, square ({pick.i},{pick.j}), {Km(region.d)} km from {w.ws.NameOf(cityKey)} of {Km(region.D)} km (share {region.share:0.00}){(region.edge ? $", at the edge with {w.ws.NameOf(w.ws.cityKeys[region.other])}" : "")}");
             Console.WriteLine($"island: {shape.recipe.Line()}; its own best theme {TownPlans.Own(shape.recipe.biome, shape.recipe.form).id}");
-            Console.WriteLine($"takes from its city: {region.traits.Line()}; so its plan is {t.layout} ({t.majors}), its house {t.house}, its roof {t.roof}, its colour {t.colour}, its mark {t.mark}");
+            var own = TownPlans.Own(shape.recipe.biome, shape.recipe.form);
+            var planFrom = TownPlans.PlanOf(region.traits, own);
+            var houseFrom = TownPlans.HouseOf(region.traits, own);
+            string Whose(CityTheme taken, CityTheme wanted) => taken == own && wanted != null && wanted != own ? $"its own island's, the {own.id}'s (the {wanted.id}'s is laid only on its own ground)" : taken == own ? $"its own island's, the {own.id}'s" : $"its city's, the {taken.id}'s";
+            Console.WriteLine($"its region would give it: {region.traits.Line()}; it lays the plan {Whose(planFrom, region.traits.plan)} and the house {Whose(houseFrom, region.traits.house)}");
+            Console.WriteLine($"so its plan is {t.layout} ({t.majors}), its house {t.house}, its roof {t.roof}, its colour {t.colour}, its mark {t.mark}");
             Console.WriteLine($"materials (its own biome's): {plan.materials.Line()}");
             Console.WriteLine($"people {plan.people}: {plan.housesWanted} houses wanted, {plan.Houses} laid; {plan.plots.Count} buildings in all, {TownPlans.Radius * 2f:0} m across; market {(plan.market - plan.quay).magnitude:0} m from the landing");
             Console.WriteLine("buildings by name (and the kit recipe each is raised from): " + string.Join(", ", plan.plots.GroupBy(x => x.type).OrderBy(g => g.Key.name).Select(g => $"{g.Key.name} {g.Count()} ({g.Key.kitCity}: {g.Key.kit})")));
@@ -168,7 +173,7 @@ public static class CityTool
     public static void Table(int[] seeds, string[] which)
     {
         Console.WriteLine("| city | theme | houses wanted | houses laid | works laid | works absent (and why) | major road m | minor road m | lane m | bridges m | plots by zone |");
-        Console.WriteLine("|---|---|---|---|---|---|---|---|---|---|---|");
+        Console.WriteLine("|---|---|---|---|---|---|---|---|---|---|---|---|");
         for (int k = 0; k < seeds.Length; k++)
         {
             var (p, shape, sites, ws) = Settled(seeds[k], which[k]);
@@ -189,6 +194,28 @@ public static class CityTool
         }
     }
 
+    public static readonly (int seed, string which)[] Studied = { (1, "1"), (1, "2"), (1, "3"), (1, "4"), (1, "5"), (9, "grid"), (13, "bone"), (5, "stilt"), (4, "caps") };
+
+    public static void Streets(int[] seeds, string[] which)
+    {
+        Console.WriteLine("| city | theme | pieces not joined | streets and homes apart | nearest gap m | middle walk's ratio | walks within 1.5 | unnamed streets a home fronts | houses laid of wanted | poor laid of wanted | joins, cross lanes (late) | plan ms |");
+        Console.WriteLine("|---|---|---|---|---|---|---|---|---|---|---|");
+        for (int k = 0; k < seeds.Length; k++)
+        {
+            var (_, shape, sites, _) = Settled(seeds[k], which[k]);
+            var plan = sites.city;
+            var site = sites.sites.First(s => s.type.work == SiteWork.City);
+            float ms = new[] { 0, 1 }.Select(_ => Ms(() => CityLayouts.Lay(shape, sites, site, sites.order))).Min();
+            var net = new CityNetwork(plan);
+            var apart = net.PiecesApart();
+            if (Environment.GetEnvironmentVariable("CITY_PIECES") == "1")
+                foreach (int q in apart)
+                    Console.WriteLine($"  piece {q}: gap {net.Gap(q):0}: " + string.Join("; ", net.StreetsOf(q).Select(st => $"{st.kind}/{st.rank}{(st.island ? " island" : "")} {st.Length:0} m at {(CityLayouts.End(st, true) - plan.centre).magnitude:0}-{(CityLayouts.End(st, false) - plan.centre).magnitude:0} m from the centre")));
+            var ratios = net.DoorRatios();
+            Console.WriteLine($"| {plan.name} (seed {seeds[k]}) | {plan.theme.id} | {net.Apart} | {net.StreetsApart().Count} streets, {net.HomesApart()} homes | {(apart.Count == 0 ? "-" : string.Join(", ", apart.Select(q => net.Gap(q).ToString("0"))))} | {CityNetwork.Middle(ratios):0.00} | {CityNetwork.Share(ratios, 1.5f):P0} | {CityLayouts.UnnamedFronted(plan).Count} | {plan.Houses} of {plan.housesWanted} | {plan.Count(BuildingRole.PoorHouse)} of {plan.poorWanted} | {plan.knits}, {plan.rungs} ({plan.lateRungs}) | {ms:0} |");
+        }
+    }
+
     static void Print(int seed, PlacedIsland p, IslandShape shape, CityPlan plan, WorldSites ws, float settleMs, List<float> times)
     {
         var t = plan.theme;
@@ -206,7 +233,11 @@ public static class CityTool
         Console.WriteLine("what gave to fit the houses: " + (plan.gave.Count == 0 ? "nothing" : string.Join("; ", plan.gave)));
         Console.WriteLine("works absent: " + (plan.absent.Count == 0 ? "none" : string.Join("; ", plan.absent)) + $"; major spurs laid to works: {plan.spurs}");
         Console.WriteLine("quarters: " + string.Join(", ", plan.quarters.Select(q => $"{q.name} ({q.kind})")));
-        Console.WriteLine("named streets: " + string.Join(", ", plan.streets.Where(s => s.name != null).Select(s => $"{s.name} ({s.rank}, {s.Length:0} m)")));
+        Console.WriteLine($"named streets: {plan.streets.Count(s => s.name != null && !s.borrowed)} of {plan.streets.Count} by their own name, {plan.streets.Count(s => s.borrowed)} short joins by the name of the street they join, {plan.streets.Count(s => s.name == null)} unnamed; the major roads: " + string.Join(", ", plan.streets.Where(s => s.name != null && !s.borrowed && s.rank == RoadRank.Major).Select(s => $"{s.name} ({s.Length:0} m)")) + "; the longest others: " + string.Join(", ", plan.streets.Where(s => s.name != null && !s.borrowed && s.rank != RoadRank.Major).OrderByDescending(s => s.Length).Take(6).Select(s => $"{s.name} ({s.rank}, {s.Length:0} m)")));
+        var net = new CityNetwork(plan);
+        var ratios = net.DoorRatios();
+        Console.WriteLine($"the streets as one network (C35): {(net.Apart == 0 ? "one piece" : $"{net.Apart} pieces apart from the market's")}; a walk between two doors at least {CityNetwork.LeastApart:0} m apart ({ratios.Count} pairs) is at the middle {CityNetwork.Middle(ratios):0.00} times the straight line, {CityNetwork.Share(ratios, 1.5f):P0} of them within 1.5; laid for it: {plan.knits} joins of pieces apart, {plan.rungs} cross lanes on open ground and {plan.lateRungs} through the house rows (the houses they displaced laid again along them)");
+        Console.WriteLine($"the long quay and the workshops (C37): the quay and {plan.quayLandings.Count} quay landings ({string.Join(", ", plan.quayLandings.Select(l => $"{(l - plan.quay).magnitude:0} m"))} from the quay); {plan.plots.Count(x => x.type.workshop)} workshops of {CityLayouts.WorkshopsWanted(plan)} wanted, {plan.plots.Count(x => x.type.workshop && plan.plots.Any(y => y != x && y.type.workshop && (y.at - x.at).magnitude <= x.width + CityPlans.PlotGap + CityLayouts.RowSlack[CityLayouts.RowSlack.Length - 1] + 0.5f))} of them in rows; name signs on {plan.streets.Count(s => s.name != null && !s.borrowed && CityLayouts.Signed(s))} main and side streets, {plan.streets.Count(s => s.name != null && !s.borrowed && !CityLayouts.Signed(s))} lanes named without one");
         Console.WriteLine("open shops: " + string.Join(", ", plan.plots.Where(x => x.type.role == BuildingRole.Shop).Select(x => $"{x.name} (sign: {x.sign} and its name)")));
         Console.WriteLine("furniture: " + string.Join(", ", plan.FurnitureByKind().Select(kv => $"{kv.Key} {kv.Value}")));
         Console.WriteLine("signs: " + string.Join("; ", plan.signs.GroupBy(s => s.on).Select(g => $"{g.Key} {g.Count()}: {g.First().picture ?? "no picture"}{(g.First().words != null ? ", the words \"" + g.First().words + "\"" : "")}")));

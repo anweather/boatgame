@@ -2,6 +2,7 @@
   "theme": "cap",
   "name": "the town in the caps",
   "rhythm": "The sideways: middle-length, soft sentences that go round a thing rather than at it, ending on a half-turn, because the wood changes overnight and the things that matter most are not named.",
+  "murmur": { "syllable": 0.19, "spread": 0.15, "wordGap": 0.06, "sentenceGap": 0.7, "before": 0.1, "pitch": 0, "fall": 2, "question": 2, "loud": 0.35, "second": 0.85, "lead": 0, "leadGap": 0, "afterNumber": 0, "stress": "even" },
   "greetings": ["Wet under you.", "Your glow came on.", "And yours, nearly.", "The sea let you go, then."],
   "leaveTakings": ["Mind the boards.", "Till the next ring.", "Go round, not through."],
   "yes": ["The cap holds.", "That's a stem I'd lean on.", "It might be so, and I'd not say no."],

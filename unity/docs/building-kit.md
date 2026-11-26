@@ -115,7 +115,7 @@ drawn by `dotnet run --project core/Islands -c Release -- buildings <city|all> [
 its furniture in its own row with where one sits or lies and a second row of the same pieces in plain grey outline;
 with `all`, `furniture-by-kind.svg`, every city's piece of each kind side by side in grey; and each city's table and
 the whole city's cost printed); `... -- furniture` prints the furniture's audit by shape (`furniture bounds`: any
-piece outside its plot). Sheets: `docs/design/studies/cities-C33/`.
+piece outside its plot). Sheets: `docs/design/studies/cities-C36/` (C36, with `recipes.md`; C33's in `cities-C33/`).
 
 - **`KitSolid`**: one plain shape (box, prism, pyramid, round, cone, dome, the kit's thatch) with its look, place, size,
   turn in a plot's frame (x along the street from the plot's left corner, z back from it, y up), the part it belongs
@@ -155,6 +155,18 @@ piece outside its plot). Sheets: `docs/design/studies/cities-C33/`.
   likeliest pair 0.63). **`KitFurnitureFade`**: a region's towns take every piece near their city (share under 0.35),
   the common ones in the middle (under 0.75), one of the city's own pieces at the edge or between two cities (by the
   town's seed), and none past it; `InOwnLooks` makes a piece in a town's own looks by kit painting (`KitRecipe.Restyled`).
+- **Every type its own recipe (C36):** each theme type is raised from a kit type of its own name (or merged, `==`,
+  into one that is the same building), and no two building types of a city are as alike in shape as
+  `KitLikeness.TypeBound` (0.8). A yard (`BuildingRole.Shipyard`; the giant's floating pontoon, a type of its plan since
+  C37) keeps the **ship's room**: `KitRecipe.ShipOn(lo, hi)`, at least `ShipNeeds` (the ship's beam, her hull's
+  height with keel and rail, her length: 7 x 6.1 x 28 m, the hulks' `Ship` lines, held to `ShipPlan` by the test), with
+  nothing of the recipe inside it. `buildings all <folder>` also writes `recipes.md`: every theme's types, the recipe
+  each is raised from, its parts and triangles, its likest other type, and each city's reckoned cost.
+- **The workshop (C37, `KitWorkshop`):** every city's `workshop` type, open to the street under a deep awning, its back
+  and sides walled, a bench at the street edge, a rack of stock along a wall and its trade's own thing by the bench; each
+  city's kit gives its own looks, roof (thatch, flat, lean-to, gable or dome), sizes and thing (`WorkshopOf`), and the
+  hulks' is a longship's hull opened for work under a canvas awning with sheer legs over her bow (`HulkKit.WorkshopHull`).
+  Each is unlike its city's other types (`TypeBound`).
 - **`KitCityCost`**: a whole city at the ruled size reckoned (300 buildings for 1,000 people over 600 m) near, as blocks
   and far, against bars, each a setting.
 

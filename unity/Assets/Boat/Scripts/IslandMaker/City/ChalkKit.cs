@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The chalk city on the green downs (C31; the design's A.1): knapped flint walls with chalk-block corners on sarsen plinths, oak frames, ash poles, steep straw thatch with its gable to the street; the house on its plot, the wool hall over the market, the market house, the loom hall with its north windows, the cider and cheese house, the tithe barn, the post mill and the shipyard's shed; and its furniture, oak settles, box beds stuffed with straw under wool, trestle tables, chests, chalk cresset lamps, flint hearths, wool-awned stalls, a sarsen well-head and mounting block, and its signs: a thing hung from an oak bracket over a board whose letters are cut into chalk and filled with flint.
+// The chalk city on the green downs (C31; the design's A.1): knapped flint walls with chalk-block corners on sarsen plinths, oak frames, ash poles, steep straw thatch with its gable to the street; every building type of its theme by its own name and shape (C36): the flint house on its plot and the lean-to cottage, the wool hall over the market, the market house, the shipyard slip that holds the ship under its thatched frame and sheer legs, the tithe barn, the loom hall under its row of cross gables, the post mill, the tannery's pit yard, the tar shed and its kiln, the bakery and its oven wing, the chandlery behind its forecourt, the open smithy, the fishmonger's stall under its pentice, the inn and its wing, the cider house and its casks, the warehouse on staddle stones, the burial ground behind its lych-gate and the fish landing's stage; and its furniture, oak settles, box beds stuffed with straw under wool, trestle tables, chests, chalk cresset lamps, flint hearths, wool-awned stalls, a sarsen well-head and mounting block, and its signs: a thing hung from an oak bracket over a board whose letters are cut into chalk and filled with flint.
 public static class ChalkKit
 {
     const string Id = "chalk";
@@ -10,14 +10,26 @@ public static class ChalkKit
     public static readonly KitCity City = new KitCity(Id, "downs", "city", "the chalk city", "letters cut into a chalk block, the cuts filled with flint so they read black",
         new[]
         {
-            new KitType("house", BuildingRole.House, false, 7f, 12f, House, "two floors of flint on a sarsen plinth, chalk corners, steep straw thatch with its gable to the street"),
+            new KitType("flint house", BuildingRole.House, false, 7f, 12f, FlintHouse, "two floors of flint on a sarsen plinth, chalk corners, steep straw thatch with its gable to the street"),
+            new KitType("lean-to cottage", BuildingRole.PoorHouse, false, 5f, 7f, LeanToCottage, "one low room of flint with its thatch's eaves to the street and no chimney, a hurdle lean-to at its back for the fuel and the pig"),
             new KitType("wool hall", BuildingRole.Great, true, 14f, 40f, WoolHall, "the great building: a long flint hall with chalk bands and a louvre on its thatch, the market's covered half"),
             new KitType("market house", BuildingRole.Market, true, 12f, 8f, MarketHouse, "an open oak frame on sarsen pads under a hipped thatch, stalls beneath"),
-            new KitType("loom hall", BuildingRole.Shop, true, 8f, 20f, LoomHall, "a long low flint house with tall windows on its north side for the weavers' even light"),
-            new KitType("cider and cheese house", BuildingRole.Shop, true, 7f, 12f, CiderHouse, "a house with its whole front open as a shop: a press, cheese on shelves, a counter"),
+            new KitType("shipyard slip", BuildingRole.Shipyard, false, CityThemes.YardWide, CityThemes.YardDeep, ShipyardSlip, "the yard that holds the ship: a chalk slip with oak ground ways down to the water, keel blocks and bilge shores under her, an open oak frame thatched over her, oak baulks and plank stacked by the street, and ash sheer legs over the harbour, the tallest thing on the shore"),
             new KitType("tithe barn", BuildingRole.Works, false, 10f, 30f, TitheBarn, "oak aisles under a thatch that comes down nearly to the ground; the grain store"),
-            new KitType("windmill", BuildingRole.Works, false, 8f, 8f, Windmill, "a post mill: an oak body on a trestle and sarsen piers, four cloth sails"),
-            new KitType("shipyard shed", BuildingRole.Works, false, 12f, 36f, ShipShed, "an open oak frame over the slip, a thatched roof and ash sheer legs"),
+            new KitType("loom hall", BuildingRole.Works, true, 10f, 28f, LoomHall, "a long low flint hall roofed as a row of thatched cross gables, tall windows down its north side for the weavers' even light"),
+            new KitType("windmill", BuildingRole.Works, false, 7f, 7f, Windmill, "a post mill: an oak body on a trestle and sarsen piers, four cloth sails"),
+            new KitType("tannery", BuildingRole.Works, false, 10f, 14f, Tannery, "a yard in a low flint wall: chalk-lined tan pits either side of the path, and at its back an open thatched shed of oak posts where the hides and fleeces hang from ash rails to dry"),
+            new KitType("tar shed", BuildingRole.Works, false, 8f, 12f, TarShed, "a round flint kiln capped in chalk in the yard where tar is run from oak billets, tarred barrels by the way in, and a flint shed open at the front, roofed in oak boards not thatch, its copper under a tall chalk stack"),
+            new KitType("bakery", BuildingRole.Shop, true, 8f, 12f, Bakery, "a flint house of a floor and a half with its eaves to the street, a low flint bakehouse wing behind it ending in the domed chalk oven under its own stack, ash faggots stacked beside the wing"),
+            new KitType("chandlery", BuildingRole.Shop, true, 8f, 14f, Chandlery, "a tall flint store of three floors behind a forecourt of rope coils, tarred barrels and oars, its loft doors stacked over the door and an oak hoist beam out of its gable"),
+            new KitType("smithy", BuildingRole.Shop, true, 9f, 12f, Smithy, "open to the street on oak posts, its back half walled in flint, a chalk forge and hood under a tall stack, the anvil on an oak stump, low eaves of thatch"),
+            new KitType("fishmonger", BuildingRole.Shop, true, 7f, 10f, Fishmonger, "one low flint room set back under a thatched pentice, its hatch's shutter let down onto brackets as the stall, a chalk slab inside to keep the fish cold"),
+            new KitType("inn", BuildingRole.Shop, true, 12f, 18f, Inn, "a two-floored flint range along the street with its eaves to it, a one-floored wing back along the yard with the beds, and the well in the yard"),
+            new KitType("cider house", BuildingRole.Shop, true, 8f, 12f, CiderHouse, "a house with its whole front open as a shop: a press, cheese on shelves, a counter; behind it the casks of the year lying on oak racks in the yard"),
+            new KitType("warehouse", BuildingRole.Store, false, 10f, 16f, Warehouse, "an oak-boarded store of two floors raised on sarsen staddle stones against the damp and the rats, sarsen steps up to its double door and a loft door over it, under a straw roof"),
+            new KitType("burial ground", BuildingRole.Sacred, false, 24f, 24f, BurialGround, "a square in a low flint wall entered under a lych-gate (the market house's frame, small), graves in rows either side of the path with chalk headstones, a sarsen-stepped chalk cross, and the old ones' barrow at the back"),
+            new KitType("fish landing", BuildingRole.Works, false, 6f, 12f, FishLanding, "an oak stage on posts from the street out over the beach to the water, steps up to it, the gutting table and straw baskets on it, a capstan and a net rack of ash poles on the shingle beside it"),
+            new KitType("workshop", BuildingRole.Works, false, 7f, 12f, Workshop, "an open-fronted flint workshop under a deep straw awning on oak posts, an oak bench at the street edge, ash stock racked along its wall and a wool bale by the bench"),
         },
         new[]
         {
@@ -33,15 +45,15 @@ public static class ChalkKit
             KitType.Piece(FurnitureKind.Sign, "sign", 1.4f, 0.5f, SignPiece, "a fleece hung from an oak bracket on the wall over a chalk name board"),
             KitType.Piece("", "oak loom", 1.8f, 1.6f, MakeLoom, "an upright oak loom on ash rails, its warp and its cloth, the weaver's bench before it; sit"),
             KitType.Piece("", "cider press", 1.4f, 1.2f, MakePress, "the cider screw: an oak frame, a great oak screw through its head turned by an ash bar, pressing a cheese of apples on a sarsen bed into a tub",
-                "in the cider and cheese house and in the orchards' yards at the town's edge", "push the bar round with both hands to drive the screw down; the juice runs into the tub, a cup dipped in it with a hand"),
+                "in the cider house and in the orchards' yards at the town's edge", "push the bar round with both hands to drive the screw down; the juice runs into the tub, a cup dipped in it with a hand"),
             KitType.Piece("", "cheese shelves", 1.6f, 0.5f, MakeShelves, "oak shelves of wheels between chalk-block ends"),
             KitType.Piece("", "wool press", 2.6f, 0.9f, WoolPress, "a slatted oak box a fleece is trodden into, pressed by a long oak lever on a post, weighted with a sarsen: the bale for the ships",
-                "in the wool hall's back aisle, the tithe barn and the shipyard shed where bales are loaded", "drop a fleece in with both hands, then pull the lever down and hang on it; a pressed bale lifts out to be carried"),
+                "in the wool hall's back aisle, the tithe barn and the shipyard slip where bales are loaded", "drop a fleece in with both hands, then pull the lever down and hang on it; a pressed bale lifts out to be carried"),
             KitType.Piece("", "hurdle fold", 2.2f, 2.2f, HurdleFold, "a square fold of four woven ash hurdles, one left as the gate, where sheep wait to be sold or shorn",
                 "in the market square on market days, by the wool hall's doors and on the downs' edge of the town", "lift the gate hurdle with both hands to let the sheep in or out, and stand it back"),
         });
 
-    static void House(KitRecipe r)
+    static void FlintHouse(KitRecipe r)
     {
         var v = r.variant;
         float w = r.frontage - Inset * 2f, bd = Mathf.Min(r.depth - Inset * 2f, v.extra == 1 ? 9f : 10.5f);
@@ -136,8 +148,10 @@ public static class ChalkKit
         var front = KitBuildings.Front(r, w, w * 0.5f, 2);
         KitBuildings.Shell(r, Flint, Chalk, Sarsen, Inset, Inset, w, d, high, Thick, Plinth, front, null, north.ToArray());
         r.Door(Inset + w * 0.5f, KitBuildings.DoorWide, KitBuildings.DoorHigh, Inset);
-        float rise = w * 0.55f;
-        KitParts.ShingleRoof(r, Straw, Flint, new Vector3(Inset - 0.2f, high, Inset - 0.2f), w + 0.4f, d + 0.4f, rise, true);
+        int bays = Mathf.Max(3, Mathf.RoundToInt(d / 4f));
+        float bay = (d + 0.4f) / bays, rise = bay * 0.6f;
+        for (int i = 0; i < bays; i++)
+            KitParts.ShingleRoof(r, Straw, Flint, new Vector3(Inset - 0.2f, high, Inset - 0.2f + i * bay), w + 0.4f, bay, rise, false);
         KitBuildings.Sign(r, Oak, Chalk, CityLooks.Cloth, new Vector3(Inset + 0.3f, 2.9f, 0.2f), 1f, SolidShape.Box, new Vector3(0.45f, 0.6f, 0.04f));
         r.sign = "a length of woven cloth";
         KitBuildings.Inner(r, Chalk, Chalk, Inset, Inset, w, d, Thick, high);
@@ -146,26 +160,35 @@ public static class ChalkKit
         r.Place(KitBuildings.Furniture(Id, "oak chest"), Inset + w - 0.8f, Inset + d - 1f, 270f);
         r.Inside = false;
         r.Block(SolidShape.Box, Flint, new Vector3(Inset, 0f, Inset), new Vector3(Inset + w, high, Inset + d));
-        r.Block(SolidShape.Prism, Straw, new Vector3(Inset - 0.2f, high, Inset - 0.2f), new Vector3(Inset + w + 0.2f, high + rise, Inset + d + 0.2f));
+        r.Block(SolidShape.Box, Straw, new Vector3(Inset - 0.2f, high, Inset - 0.2f), new Vector3(Inset + w + 0.2f, high + rise * 0.5f, Inset + d + 0.2f));
     }
 
     static void CiderHouse(KitRecipe r)
     {
-        float w = r.frontage - Inset * 2f, d = Mathf.Min(r.depth - Inset * 2f, 10f), high = KitBuildings.Storey + 0.9f;
+        float w = r.frontage - Inset * 2f, d = (r.depth - Inset * 2f) * 0.66f, high = KitBuildings.Storey + 0.9f;
         float shop = Mathf.Min(3.2f, w - 2f);
         var front = new[] { new KitOpening((w - shop) * 0.5f, shop, 2.4f) };
         KitBuildings.Shell(r, Flint, Chalk, Sarsen, Inset, Inset, w, d, high, Thick, Plinth, front);
         r.Door(Inset + w * 0.5f, shop, 2.4f, Inset);
         float rise = w * 0.75f;
         KitParts.ShingleRoof(r, Straw, Flint, new Vector3(Inset - 0.2f, high, Inset - 0.2f), w + 0.4f, d + 0.4f, rise, true);
-        KitBuildings.Sign(r, Oak, Chalk, Oak, new Vector3(Inset + 0.2f, 2.9f, 0.2f), 1f, SolidShape.Round, new Vector3(0.45f, 0.18f, 0.45f));
-        r.sign = "a carved oak cheese";
+        KitBuildings.Sign(r, Oak, Chalk, Oak, new Vector3(Inset + 0.2f, 2.9f, 0.2f), 1f, SolidShape.Round, new Vector3(0.32f, 0.3f, 0.32f));
+        r.sign = "an apple";
         KitBuildings.Inner(r, Chalk, Chalk, Inset, Inset, w, d, Thick, high);
         r.Place(KitBuildings.Furniture(Id, "trestle table"), Inset + w * 0.5f, Inset + 2.2f, 0f);
         r.Place(KitBuildings.Furniture(Id, "cider press"), Inset + 1.4f, Inset + d - 1.4f, 90f);
         r.Place(KitBuildings.Furniture(Id, "cheese shelves"), Inset + w - 0.8f, Inset + d * 0.6f, 270f);
         r.Place(KitBuildings.Furniture(Id, "oak settle"), Inset + w * 0.5f + 0.4f, Inset + d - 0.8f, 180f);
         r.Inside = false;
+        float yard = Inset + d + 0.7f;
+        for (float z = yard; z + 0.45f < r.depth - 0.3f; z += 1.1f)
+        {
+            foreach (float rail in new[] { z - 0.3f, z + 0.3f })
+                KitParts.Beam(r, Oak, new Vector3(Inset + 0.4f, 0.2f, rail), new Vector3(Inset + w - 0.4f, 0.2f, rail), 0.15f, false);
+            for (float x = Inset + 0.5f; x + 0.9f < Inset + w - 0.4f; x += 1.05f)
+                KitParts.Beam(r, Oak, new Vector3(x, 0.62f, z), new Vector3(x + 0.9f, 0.62f, z), 0.75f);
+        }
+        r.Block(SolidShape.Box, Oak, new Vector3(Inset, 0f, Inset + d), new Vector3(Inset + w, 1f, r.depth - Inset));
         r.Block(SolidShape.Box, Flint, new Vector3(Inset, 0f, Inset), new Vector3(Inset + w, high, Inset + d));
         r.Block(SolidShape.Prism, Straw, new Vector3(Inset - 0.2f, high, Inset - 0.2f), new Vector3(Inset + w + 0.2f, high + rise, Inset + d + 0.2f));
     }
@@ -222,23 +245,442 @@ public static class ChalkKit
         r.Block(SolidShape.Box, CityLooks.SailLook, new Vector3(cx - 3.2f, y0 - 1f, cz - bd * 0.5f - 0.4f), new Vector3(cx + 3.2f, y0 + bh + 1.8f, cz - bd * 0.5f - 0.3f));
     }
 
-    static void ShipShed(KitRecipe r)
+    static void ShipyardSlip(KitRecipe r)
     {
-        float w = r.frontage - 1f, d = r.depth - 1f, x0 = 0.5f, z0 = 0.5f, high = 5.5f;
-        for (float z = 0f; z <= d + 0.01f; z += d / 6f)
+        var needs = KitRecipe.ShipNeeds;
+        float cx = r.frontage * 0.5f, blocks = 0.9f, stern = r.depth - 2.2f, bow = stern - needs.z - 0.4f;
+        var lo = new Vector3(cx - needs.x * 0.5f - 0.2f, blocks, bow);
+        var hi = new Vector3(cx + needs.x * 0.5f + 0.2f, blocks + needs.y + 0.2f, stern);
+        r.ShipOn(lo, hi);
+        KitParts.Floor(r, Chalk, new Vector3(cx - 3f, 0f, 0.3f), new Vector3(cx + 3f, 0.05f, r.depth));
+        foreach (float x in new[] { cx - 1.1f, cx + 1.1f })
+            KitParts.Plank(r, Oak, new Vector3(x - 0.2f, 0.05f, 0.8f), new Vector3(x + 0.2f, 0.22f, r.depth - 0.05f));
+        for (float z = bow + 0.8f; z < stern - 0.4f; z += 2.4f)
         {
-            KitParts.Post(r, Oak, new Vector3(x0, 0f, z0 + z), high, 0.35f);
-            KitParts.Post(r, Oak, new Vector3(x0 + w, 0f, z0 + z), high, 0.35f);
-            KitParts.Beam(r, Oak, new Vector3(x0, high, z0 + z), new Vector3(x0 + w, high, z0 + z), 0.3f, false);
+            KitBuildings.Slab(r, KitPart.Plank, Oak, new Vector3(cx - 1.4f, 0.22f, z - 0.25f), new Vector3(cx + 1.4f, 0.5f, z + 0.25f));
+            KitBuildings.Slab(r, KitPart.Plank, Oak, new Vector3(cx - 0.4f, 0.5f, z - 0.3f), new Vector3(cx + 0.4f, blocks, z + 0.3f));
         }
-        KitParts.ShingleRoof(r, Straw, null, new Vector3(x0 - 0.3f, high, z0), w + 0.6f, d, w * 0.4f, true);
-        KitParts.Decking(r, Oak, new Vector3(x0 + w * 0.5f - 1.5f, 0f, z0), 3f, d, 0.12f, 0.4f, true);
-        KitParts.Beam(r, Ash, new Vector3(x0 + 1.5f, 0f, z0 + 1f), new Vector3(x0 + w * 0.5f, 9f, z0 + 2f), 0.25f);
-        KitParts.Beam(r, Ash, new Vector3(x0 + w - 1.5f, 0f, z0 + 1f), new Vector3(x0 + w * 0.5f, 9f, z0 + 2f), 0.25f);
-        KitParts.Lashing(r, new Vector3(x0 + w * 0.5f, 8.9f, z0 + 2f), 0.3f);
-        r.Door(x0 + w * 0.5f, 3f, high, z0);
-        r.Block(SolidShape.Prism, Straw, new Vector3(x0, high, z0), new Vector3(x0 + w, high + w * 0.4f, z0 + d));
-        r.Block(SolidShape.Box, Oak, new Vector3(x0, 0f, z0), new Vector3(x0 + w, high, z0 + d));
+        for (float z = bow + 2f; z < stern - 1.5f; z += 4f)
+            foreach (int side in new[] { -1, 1 })
+            {
+                float edge = side < 0 ? lo.x - 0.15f : hi.x + 0.15f;
+                KitParts.Beam(r, Oak, new Vector3(edge + side * 1.5f, 0f, z), new Vector3(edge, 2.6f, z), 0.16f, false);
+                KitParts.Beam(r, Oak, new Vector3(edge + side * 2.4f, 0f, z + 1f), new Vector3(edge, 4.6f, z + 1f), 0.16f, false);
+            }
+        float x0 = 0.6f, x1 = r.frontage - 0.6f, z0 = 0.6f, top = hi.y + 0.5f;
+        int bays = Mathf.Max(4, Mathf.RoundToInt((stern - z0) / 4.5f));
+        for (int i = 0; i <= bays; i++)
+        {
+            float z = z0 + (stern - z0) * i / bays;
+            foreach (float x in new[] { x0, x1 })
+            {
+                KitBuildings.Slab(r, KitPart.Footing, Sarsen, new Vector3(x - 0.3f, 0f, z - 0.3f), new Vector3(x + 0.3f, 0.3f, z + 0.3f));
+                KitParts.Post(r, Oak, new Vector3(x, 0.3f, z), top - 0.3f, 0.35f);
+            }
+            KitParts.Beam(r, Oak, new Vector3(x0, top, z), new Vector3(x1, top, z), 0.3f, false);
+        }
+        foreach (float x in new[] { x0, x1 }) KitParts.Beam(r, Oak, new Vector3(x, top, z0), new Vector3(x, top, stern), 0.25f, false);
+        float rise = (x1 - x0) * 0.42f;
+        KitParts.ShingleRoof(r, Straw, null, new Vector3(x0 - 0.4f, top + 0.15f, z0 - 0.3f), x1 - x0 + 0.8f, stern - z0 + 0.6f, rise, true);
+        float sz0 = 1.4f, sz1 = Mathf.Max(sz0 + 2f, bow - 0.8f);
+        float a = x0 + 0.5f, b = lo.x - 0.5f;
+        foreach (float z in new[] { sz0 + 0.3f, sz1 - 0.7f })
+            KitBuildings.Slab(r, KitPart.Footing, Sarsen, new Vector3(a, 0f, z), new Vector3(b, 0.1f, z + 0.4f));
+        for (int k = 0; k < 3; k++)
+            for (int n = 0; n < 3; n++)
+            {
+                float y = 0.1f + k * 0.45f;
+                KitBuildings.Slab(r, KitPart.Plank, Oak, new Vector3(a + n * (b - a) / 3f + 0.05f, y, sz0), new Vector3(a + (n + 1) * (b - a) / 3f - 0.05f, y + 0.4f, sz1));
+            }
+        a = hi.x + 0.5f;
+        b = x1 - 0.5f;
+        for (int k = 0; k < 6; k++)
+        {
+            float y = k * 0.18f;
+            foreach (float z in new[] { sz0 + 0.3f, sz1 - 0.4f })
+                KitBuildings.Slab(r, KitPart.Plank, Ash, new Vector3(a, y, z), new Vector3(b, y + 0.06f, z + 0.1f));
+            KitBuildings.Slab(r, KitPart.Plank, Oak, new Vector3(a, y + 0.06f, sz0), new Vector3(b, y + 0.16f, sz1));
+        }
+        r.Door(cx, 3f, 4f, 0.3f);
+        float zl = r.depth - 1.1f, legs = Mathf.Min(5.5f, cx - 0.8f), peak = 15f;
+        foreach (int side in new[] { -1, 1 })
+        {
+            var foot = new Vector3(cx + side * legs, 0f, zl);
+            KitBuildings.Slab(r, KitPart.Footing, Sarsen, foot - new Vector3(0.45f, 0f, 0.45f), foot + new Vector3(0.45f, 0.35f, 0.45f));
+            KitParts.Beam(r, Ash, foot + Vector3.up * 0.35f, new Vector3(cx, peak, zl), 0.35f);
+        }
+        KitParts.Lashing(r, new Vector3(cx, peak - 0.4f, zl), 0.4f);
+        KitParts.Beam(r, CityLooks.Rope, new Vector3(cx, peak - 0.5f, zl + 0.1f), new Vector3(cx, 0.4f, r.depth - 0.1f), 0.05f);
+        KitParts.Beam(r, CityLooks.Rope, new Vector3(cx, peak - 0.6f, zl), new Vector3(cx, top + 1f, zl), 0.05f);
+        r.Block(SolidShape.Box, Oak, new Vector3(x0, 0f, z0), new Vector3(x1, top, stern));
+        r.Block(SolidShape.Prism, Straw, new Vector3(x0 - 0.4f, top, z0 - 0.3f), new Vector3(x1 + 0.4f, top + rise, stern + 0.3f));
+        r.Block(SolidShape.Prism, Ash, new Vector3(cx - legs, 0f, zl - 0.2f), new Vector3(cx + legs, peak, zl + 0.2f));
+    }
+
+    static void LeanToCottage(KitRecipe r)
+    {
+        var v = r.variant;
+        float w = r.frontage - Inset * 2f, d = (r.depth - Inset * 2f) * 0.72f, high = 2.3f;
+        float door = v.DoorAt(0f, w, KitBuildings.DoorWide);
+        var front = KitBuildings.Front(r, w, door, 1, 0.8f);
+        KitBuildings.Shell(r, Flint, Chalk, Sarsen, Inset, Inset, w, d, high, 0.4f, 0.3f, front);
+        r.Door(Inset + door, KitBuildings.DoorWide, KitBuildings.DoorHigh, Inset);
+        float rise = d * 0.5f;
+        KitParts.ShingleRoof(r, Straw, Flint, new Vector3(Inset - 0.3f, high, Inset - 0.25f), w + 0.6f, d + 0.5f, rise, false);
+        float z0 = Inset + d, z1 = r.depth - 0.15f;
+        float lx0 = Inset + 0.2f + (v.extra == 1 ? w * 0.35f : 0f), lx1 = lx0 + w * 0.65f - 0.2f;
+        foreach (float x in new[] { lx0, lx1 }) KitParts.Post(r, Ash, new Vector3(x, 0f, z1 - 0.12f), 1.3f, 0.12f);
+        Slope(r, Straw, lx0 - 0.1f, lx1 + 0.1f, high - 0.3f, z0, 1.3f, z1 - 0.05f);
+        KitParts.Screen(r, Ash, Ash, new Vector3(lx0, 0f, z1 - 0.2f), true, lx1 - lx0, 1.1f, 4, 1, 0.06f);
+        r.Block(SolidShape.Box, Flint, new Vector3(Inset, 0f, Inset), new Vector3(Inset + w, high, Inset + d));
+        r.Block(SolidShape.Prism, Straw, new Vector3(Inset - 0.3f, high, Inset - 0.25f), new Vector3(Inset + w + 0.3f, high + rise, Inset + d + 0.25f), 90f);
+    }
+
+    static void Slope(KitRecipe r, string look, float x0, float x1, float y0, float z0, float y1, float z1)
+    {
+        r.Begin(KitPart.Panel, look);
+        var d = new Vector3(0f, y1 - y0, z1 - z0);
+        r.Add(SolidShape.Box, look, new Vector3((x0 + x1) * 0.5f, (y0 + y1) * 0.5f, (z0 + z1) * 0.5f), new Vector3(x1 - x0, 0.1f, d.magnitude), Quaternion.FromToRotation(Vector3.forward, d.normalized));
+    }
+
+    static void Tannery(KitRecipe r)
+    {
+        float w = r.frontage - 0.4f, d = r.depth - 0.4f, wall = 1.4f, cx = r.frontage * 0.5f;
+        KitBuildings.Shell(r, Flint, Chalk, null, 0.2f, 0.2f, w, d, wall, 0.4f, 0f, new[] { new KitOpening(w * 0.5f - 1.1f, 2.2f, wall) });
+        r.Door(cx, 2.2f, 2.2f, 0.2f);
+        float sd = Mathf.Min(5f, d * 0.36f), zs = r.depth - 0.2f - sd, eave = 2.6f, back = r.depth - 0.75f;
+        int posts = Mathf.Max(3, Mathf.RoundToInt(w / 3f));
+        for (int i = 0; i <= posts; i++)
+        {
+            float x = 0.65f + (r.frontage - 1.3f) * i / posts;
+            KitParts.Post(r, Oak, new Vector3(x, 0f, zs), eave, 0.25f);
+            KitParts.Post(r, Oak, new Vector3(x, 0f, back), eave, 0.25f);
+        }
+        foreach (float z in new[] { zs, back }) KitParts.Beam(r, Oak, new Vector3(0.6f, eave, z), new Vector3(r.frontage - 0.6f, eave, z), 0.22f, false);
+        float rise = sd * 0.42f;
+        KitParts.ShingleRoof(r, Straw, null, new Vector3(0.3f, eave + 0.1f, zs - 0.4f), r.frontage - 0.6f, r.depth - 0.25f - (zs - 0.4f), rise, false);
+        foreach (float z in new[] { zs + sd * 0.35f, zs + sd * 0.7f })
+        {
+            KitParts.Beam(r, Ash, new Vector3(0.7f, 2.3f, z), new Vector3(r.frontage - 0.7f, 2.3f, z), 0.08f);
+            for (float x = 1f; x < r.frontage - 1.9f; x += 1.5f)
+                KitBuildings.Slab(r, KitPart.Panel, Wool, new Vector3(x, 1f, z - 0.03f), new Vector3(x + 1f, 2.25f, z + 0.03f));
+        }
+        float pz1 = zs - 0.6f, pw = (cx - 2.2f) * 0.5f, pd = 1.3f;
+        for (float z = 1.4f; z + pd <= pz1; z += pd + 0.3f)
+            foreach (float bank in new[] { 0.8f, cx + 1.2f })
+                for (int n = 0; n < 2; n++)
+                    Pit(r, bank + n * (pw + 0.2f), z, pw, pd);
+        r.Block(SolidShape.Box, Flint, new Vector3(0.2f, 0f, 0.2f), new Vector3(r.frontage - 0.2f, wall, r.depth - 0.2f));
+        r.Block(SolidShape.Prism, Straw, new Vector3(0.3f, eave, zs - 0.4f), new Vector3(r.frontage - 0.3f, eave + rise, r.depth - 0.25f), 90f);
+    }
+
+    static void Pit(KitRecipe r, float x, float z, float w, float d)
+    {
+        const float rim = 0.15f, high = 0.35f;
+        KitBuildings.Slab(r, KitPart.Wall, Chalk, new Vector3(x, 0f, z), new Vector3(x + w, high, z + rim));
+        KitBuildings.Slab(r, KitPart.Wall, Chalk, new Vector3(x, 0f, z + d - rim), new Vector3(x + w, high, z + d));
+        KitBuildings.Slab(r, KitPart.Wall, Chalk, new Vector3(x, 0f, z + rim), new Vector3(x + rim, high, z + d - rim));
+        KitBuildings.Slab(r, KitPart.Wall, Chalk, new Vector3(x + w - rim, 0f, z + rim), new Vector3(x + w, high, z + d - rim));
+        KitParts.Floor(r, Oak, new Vector3(x + rim, 0f, z + rim), new Vector3(x + w - rim, 0.25f, z + d - rim));
+    }
+
+    static void TarShed(KitRecipe r)
+    {
+        float w = r.frontage - Inset * 2f, zs = r.depth * 0.45f, sd = r.depth - Inset - zs, high = 2.6f, cx = r.frontage * 0.5f;
+        KitBuildings.Shell(r, Flint, Chalk, Sarsen, Inset, zs, w, sd, high, 0.5f, 0.4f, new[] { new KitOpening(0.7f, w - 1.4f, 2.3f) });
+        float rise = sd * 0.4f;
+        KitParts.ShingleRoof(r, Oak, Oak, new Vector3(Inset - 0.15f, high, zs - 0.15f), w + 0.3f, sd + 0.3f, rise, false);
+        float back = zs + sd - 0.5f;
+        KitBuildings.Slab(r, KitPart.Wall, Chalk, new Vector3(Inset + 0.5f, 0f, back - 0.6f), new Vector3(Inset + 1.7f, high + rise + 1.6f, back));
+        KitParts.Post(r, Sarsen, new Vector3(Inset + 1.1f, 0f, back - 1.3f), 0.6f, 1.2f);
+        KitParts.Tub(r, CityLooks.Tarred, new Vector3(Inset + 1.1f, 0.6f, back - 1.3f), 0.9f, 0.6f);
+        float kr = Mathf.Min(1.4f, zs * 0.3f), kx = Inset + 0.3f + kr, kz = zs * 0.5f;
+        KitParts.Post(r, Flint, new Vector3(kx, 0f, kz), 1.4f, kr * 2f);
+        r.Begin(KitPart.Wall, Chalk);
+        r.Add(SolidShape.Dome, Chalk, new Vector3(kx, 1.9f, kz), new Vector3(kr * 2f, 1f, kr * 2f), Quaternion.identity);
+        KitParts.Plank(r, Oak, new Vector3(kx + kr - 0.1f, 0f, kz - 0.15f), new Vector3(kx + kr + 0.8f, 0.25f, kz + 0.15f));
+        KitParts.Tub(r, CityLooks.Tarred, new Vector3(kx + kr + 1.05f, 0f, kz), 0.5f, 0.5f);
+        float bx = Inset + w - 0.6f;
+        for (int i = 0; i < 3; i++) KitParts.Tub(r, CityLooks.Tarred, new Vector3(bx, 0f, 1f + i * 0.9f), 0.8f, 0.9f);
+        for (int i = 0; i < 2; i++) KitParts.Tub(r, CityLooks.Tarred, new Vector3(bx, 0.9f, 1.45f + i * 0.9f), 0.8f, 0.9f);
+        for (int k = 0; k < 2; k++)
+            for (int n = 0; n < 3 - k; n++)
+            {
+                float z = zs - 0.95f + n * 0.32f + k * 0.16f, y = 0.16f + k * 0.28f;
+                KitParts.Beam(r, Oak, new Vector3(Inset + 0.3f, y, z), new Vector3(Inset + 3f, y, z), 0.3f);
+            }
+        r.Door(cx, 1.2f, 2.2f, 0.3f);
+        r.Block(SolidShape.Box, Flint, new Vector3(Inset, 0f, zs), new Vector3(Inset + w, high, zs + sd));
+        r.Block(SolidShape.Prism, Oak, new Vector3(Inset - 0.15f, high, zs - 0.15f), new Vector3(Inset + w + 0.15f, high + rise, zs + sd + 0.15f), 90f);
+        r.Block(SolidShape.Round, Flint, new Vector3(kx - kr, 0f, kz - kr), new Vector3(kx + kr, 2.4f, kz + kr));
+    }
+
+    static void Bakery(KitRecipe r)
+    {
+        float w = r.frontage - Inset * 2f, d = (r.depth - Inset * 2f) * 0.5f, high = 3.8f, low = 2.4f;
+        float wx = Inset + w * 0.35f, ww = Inset + w - wx, wz = Inset + d, wd = (r.depth - Inset - wz) * 0.52f, ox = wx + ww * 0.5f;
+        var front = KitBuildings.Front(r, w, w * 0.4f, 2, 0.9f);
+        var back = new[] { new KitOpening(wx - Inset + ww * 0.5f - 0.6f, 1.2f, KitBuildings.DoorHigh) };
+        KitBuildings.Shell(r, Flint, Chalk, Sarsen, Inset, Inset, w, d, high, Thick, Plinth, front, back);
+        r.Door(Inset + w * 0.4f, KitBuildings.DoorWide, KitBuildings.DoorHigh, Inset);
+        KitParts.Wall(r, Flint, null, Sarsen, new Vector3(wx, 0f, wz), false, wd - Thick, low, Thick, Plinth);
+        KitParts.Wall(r, Flint, null, Sarsen, new Vector3(wx + ww - Thick, 0f, wz), false, wd - Thick, low, Thick, Plinth);
+        KitParts.Wall(r, Flint, Chalk, Sarsen, new Vector3(wx, 0f, wz + wd - Thick), true, ww, low, Thick, Plinth, new KitOpening(ww * 0.5f - 0.45f, 0.9f, 0.8f, 0.9f));
+        float rise = d * 0.6f, wrise = ww * 0.5f;
+        KitParts.ShingleRoof(r, Straw, Flint, new Vector3(Inset - 0.2f, high, Inset - 0.2f), w + 0.4f, d + 0.4f, rise, false);
+        KitParts.ShingleRoof(r, Straw, Flint, new Vector3(wx - 0.2f, low, wz), ww + 0.4f, wd + 0.2f, wrise, true);
+        float zb = wz + wd, ob = Mathf.Min(2.8f, r.depth - zb - 0.3f);
+        KitBuildings.Slab(r, KitPart.Footing, Flint, new Vector3(ox - 1.4f, 0f, zb), new Vector3(ox + 1.4f, 0.8f, zb + ob));
+        r.Begin(KitPart.Wall, Chalk);
+        r.Add(SolidShape.Dome, Chalk, new Vector3(ox, 1.45f, zb + ob * 0.5f), new Vector3(2.6f, 1.3f, ob - 0.2f), Quaternion.identity);
+        KitBuildings.Slab(r, KitPart.Wall, Chalk, new Vector3(ox - 0.35f, 0.8f, zb), new Vector3(ox + 0.35f, high + rise + 1.2f, zb + 0.6f));
+        for (int k = 0; k < 2; k++)
+            for (int n = 0; n < 3 - k; n++)
+            {
+                float x = Inset + 0.35f + n * 0.45f + k * 0.22f, y = 0.22f + k * 0.4f;
+                KitParts.Beam(r, Ash, new Vector3(x, y, wz + 0.3f), new Vector3(x, y, zb + ob - 0.2f), 0.42f);
+            }
+        KitBuildings.Sign(r, Oak, Chalk, Straw, new Vector3(Inset + 0.3f, 3.2f, 0.2f), 1f, SolidShape.Round, new Vector3(0.5f, 0.25f, 0.3f));
+        r.sign = "a loaf";
+        KitBuildings.Inner(r, Chalk, null, Inset, Inset, w, d, Thick, high);
+        KitBuildings.Inner(r, Chalk, null, wx, wz - Thick, ww, wd + Thick, Thick, low);
+        var chest = KitBuildings.Furniture(Id, "oak chest");
+        r.Place(KitBuildings.Furniture(Id, "trestle table"), Inset + w - 1.6f, Inset + 1.8f, 0f);
+        r.Place(chest, Inset + Thick + 0.7f, wz - Thick - 0.35f, 180f);
+        r.Place(chest, ox - 1.2f, zb - Thick - 0.35f, 180f);
+        r.Place(KitBuildings.Furniture(Id, "chalk cresset"), Inset + Thick + 0.4f, Inset + Thick + 0.4f, 0f);
+        r.Inside = false;
+        r.Block(SolidShape.Box, Flint, new Vector3(Inset, 0f, Inset), new Vector3(Inset + w, high, wz));
+        r.Block(SolidShape.Prism, Straw, new Vector3(Inset - 0.2f, high, Inset - 0.2f), new Vector3(Inset + w + 0.2f, high + rise, wz + 0.2f), 90f);
+        r.Block(SolidShape.Dome, Chalk, new Vector3(ox - 1.4f, 0f, zb), new Vector3(ox + 1.4f, 2.1f, zb + ob));
+    }
+
+    static void Chandlery(KitRecipe r)
+    {
+        float w = r.frontage - Inset * 2f, fz = 1.4f, d = r.depth - Inset - fz, high = 6.2f, cx = Inset + w * 0.5f;
+        float ww = KitBuildings.WindowWide, right = w - 0.9f - ww;
+        var front = new[]
+        {
+            new KitOpening(w * 0.5f - 0.8f, 1.6f, 2.4f), new KitOpening(w * 0.5f - 0.6f, 1.2f, 1.5f, 3.4f),
+            new KitOpening(0.9f, ww, KitBuildings.WindowHigh, 0.9f), new KitOpening(right, ww, KitBuildings.WindowHigh, 0.9f),
+            new KitOpening(0.9f, ww, 1f, 3.6f), new KitOpening(right, ww, 1f, 3.6f),
+        };
+        KitBuildings.Shell(r, Flint, Chalk, Sarsen, Inset, fz, w, d, high, Thick, Plinth, front);
+        r.Door(cx, 1.6f, 2.4f, fz);
+        float rise = w * 0.62f, hy = high + 1.1f;
+        KitParts.ShingleRoof(r, Straw, Flint, new Vector3(Inset - 0.2f, high, fz - 0.2f), w + 0.4f, d + 0.4f, rise, true);
+        KitParts.Beam(r, Oak, new Vector3(cx, hy, fz + 0.8f), new Vector3(cx, hy, 0.15f), 0.25f, false);
+        KitParts.Lashing(r, new Vector3(cx, hy - 0.15f, 0.35f), 0.08f);
+        KitParts.Beam(r, CityLooks.Rope, new Vector3(cx, hy - 0.2f, 0.35f), new Vector3(cx, 2.6f, 0.35f), 0.04f);
+        KitParts.Tub(r, CityLooks.Rope, new Vector3(Inset + 0.6f, 0f, 0.7f), 0.9f, 0.35f);
+        KitParts.Tub(r, CityLooks.Rope, new Vector3(Inset + 0.6f, 0.35f, 0.7f), 0.75f, 0.35f);
+        KitParts.Tub(r, CityLooks.Tarred, new Vector3(Inset + w - 0.6f, 0f, 0.7f), 0.75f, 0.9f);
+        KitParts.Tub(r, CityLooks.Tarred, new Vector3(Inset + w - 1.45f, 0f, 0.7f), 0.75f, 0.9f);
+        foreach (float x in new[] { Inset + w - 2.4f, Inset + w - 2.05f })
+            KitParts.Beam(r, Ash, new Vector3(x, 0f, fz - 0.6f), new Vector3(x + 0.1f, 3f, fz - 0.08f), 0.09f);
+        KitBuildings.Sign(r, Oak, Chalk, CityLooks.SailLook, new Vector3(Inset + 0.3f, 3f, fz - 0.1f), 1f, SolidShape.Box, new Vector3(0.45f, 0.6f, 0.04f));
+        r.sign = "a sail";
+        KitBuildings.Inner(r, Chalk, Chalk, Inset, fz, w, d, Thick, KitBuildings.Storey);
+        r.Place(KitBuildings.Furniture(Id, "trestle table"), cx, fz + 2.4f, 0f);
+        var chest = KitBuildings.Furniture(Id, "oak chest");
+        for (float z = fz + 4f; z < fz + d - 1.5f; z += 2.2f) r.Place(chest, Inset + Thick + 0.35f, z, 90f);
+        KitParts.Tub(r, CityLooks.Rope, new Vector3(Inset + w - Thick - 0.6f, 0f, fz + d - Thick - 0.6f), 0.9f, 0.4f);
+        KitParts.Tub(r, CityLooks.Rope, new Vector3(Inset + w - Thick - 0.6f, 0f, fz + d - Thick - 1.6f), 0.9f, 0.4f);
+        r.Place(KitBuildings.Furniture(Id, "chalk cresset"), Inset + w - Thick - 0.4f, fz + 3f, 0f);
+        r.Inside = false;
+        r.Block(SolidShape.Box, Flint, new Vector3(Inset, 0f, fz), new Vector3(Inset + w, high, fz + d));
+        r.Block(SolidShape.Prism, Straw, new Vector3(Inset - 0.2f, high, fz - 0.2f), new Vector3(Inset + w + 0.2f, high + rise, fz + d + 0.2f));
+    }
+
+    static void Smithy(KitRecipe r)
+    {
+        float w = r.frontage - Inset * 2f, d = r.depth - Inset * 2f, high = 2.6f, cx = Inset + w * 0.5f, half = d * 0.5f, back = Inset + d - Thick;
+        KitParts.Wall(r, Flint, Chalk, Sarsen, new Vector3(Inset, 0f, back), true, w, high, Thick, Plinth);
+        KitParts.Wall(r, Flint, null, Sarsen, new Vector3(Inset, 0f, Inset + half), false, half - Thick, high, Thick, Plinth);
+        KitParts.Wall(r, Flint, null, Sarsen, new Vector3(Inset + w - Thick, 0f, Inset + half), false, half - Thick, high, Thick, Plinth);
+        foreach (float x in new[] { Inset + 0.2f, Inset + w - 0.2f })
+        {
+            foreach (float z in new[] { Inset + 0.2f, Inset + half * 0.55f })
+            {
+                KitBuildings.Slab(r, KitPart.Footing, Sarsen, new Vector3(x - 0.2f, 0f, z - 0.2f), new Vector3(x + 0.2f, 0.25f, z + 0.2f));
+                KitParts.Post(r, Oak, new Vector3(x, 0.25f, z), high - 0.25f, 0.28f);
+            }
+            KitParts.Beam(r, Oak, new Vector3(x, high, Inset + 0.2f), new Vector3(x, high, Inset + half), 0.25f, false);
+        }
+        KitParts.Beam(r, Oak, new Vector3(Inset, high, Inset + 0.2f), new Vector3(Inset + w, high, Inset + 0.2f), 0.25f, false);
+        float rise = w * 0.5f;
+        KitParts.ShingleRoof(r, Straw, Oak, new Vector3(Inset - 0.25f, high, Inset - 0.3f), w + 0.5f, d + 0.6f, rise, true);
+        KitBuildings.Slab(r, KitPart.Wall, Chalk, new Vector3(cx - 1f, 0f, back - 1.2f), new Vector3(cx + 1f, 0.8f, back));
+        r.Begin(KitPart.Wall, Chalk);
+        r.Add(SolidShape.Pyramid, Chalk, new Vector3(cx, 2.55f, back - 0.6f), new Vector3(2f, 1.1f, 1.2f), Quaternion.identity);
+        KitBuildings.Slab(r, KitPart.Wall, Chalk, new Vector3(cx - 0.4f, 3.1f, back - 0.8f), new Vector3(cx + 0.4f, high + rise + 1.2f, back - 0.1f));
+        KitBuildings.Slab(r, KitPart.Panel, Wool, new Vector3(cx + 1.05f, 0.45f, back - 1f), new Vector3(cx + 1.85f, 0.8f, back - 0.35f));
+        KitParts.Post(r, Oak, new Vector3(cx, 0f, back - 2.6f), 0.55f, 0.6f);
+        KitBuildings.Slab(r, KitPart.Footing, Sarsen, new Vector3(cx - 0.35f, 0.55f, back - 2.75f), new Vector3(cx + 0.35f, 0.85f, back - 2.45f));
+        KitParts.Tub(r, Oak, new Vector3(cx - 1.8f, 0f, back - 1.2f), 0.8f, 0.6f);
+        KitParts.RoundFloor(r, Sarsen, new Vector3(Inset + w - 1.4f, 0f, Inset + half * 0.5f), 0.8f, 0.12f);
+        r.Door(cx, 2.4f, 2.4f, Inset);
+        KitBuildings.Sign(r, Oak, Chalk, Oak, new Vector3(Inset + 0.5f, 2.4f, 0.2f), 1f, SolidShape.Box, new Vector3(0.14f, 0.45f, 0.08f));
+        r.sign = "a hammer";
+        KitBuildings.Inner(r, Chalk, null, Inset, Inset, w, d, Thick, high);
+        r.Place(KitBuildings.Furniture(Id, "oak chest"), Inset + Thick + 0.35f, back - 1.2f, 90f);
+        r.Place(KitBuildings.Furniture(Id, "trestle table"), Inset + w - Thick - 0.5f, Inset + half + 1.2f, 90f);
+        r.Inside = false;
+        r.Block(SolidShape.Box, Flint, new Vector3(Inset, 0f, Inset + half), new Vector3(Inset + w, high, Inset + d));
+        r.Block(SolidShape.Prism, Straw, new Vector3(Inset - 0.25f, high, Inset - 0.3f), new Vector3(Inset + w + 0.25f, high + rise, Inset + d + 0.3f));
+        r.Block(SolidShape.Box, Chalk, new Vector3(cx - 0.4f, 0f, back - 0.8f), new Vector3(cx + 0.4f, high + rise + 1.2f, back - 0.1f));
+    }
+
+    static void Fishmonger(KitRecipe r)
+    {
+        float w = r.frontage - Inset * 2f, z0 = r.depth * 0.36f, d = r.depth - Inset - z0, high = 2.5f;
+        float hatch = Mathf.Min(2.4f, w - 2.8f), door = w - 1.8f;
+        var front = new[] { new KitOpening(0.8f, hatch, 1.1f, 0.9f), new KitOpening(door, KitBuildings.DoorWide, KitBuildings.DoorHigh) };
+        KitBuildings.Shell(r, Flint, Chalk, Sarsen, Inset, z0, w, d, high, Thick, 0.4f, front);
+        r.Door(Inset + door + KitBuildings.DoorWide * 0.5f, KitBuildings.DoorWide, KitBuildings.DoorHigh, z0);
+        float rise = d * 0.45f;
+        KitParts.ShingleRoof(r, Straw, Flint, new Vector3(Inset - 0.2f, high, z0 - 0.2f), w + 0.4f, d + 0.4f, rise, false);
+        float sx0 = Inset + 0.3f, sx1 = Inset + door - 0.3f;
+        foreach (float x in new[] { sx0, sx1 }) KitParts.Post(r, Ash, new Vector3(x, 0f, 0.35f), 2f, 0.12f);
+        Slope(r, Straw, sx0 - 0.2f, sx1 + 0.2f, 2.45f, z0, 2f, 0.2f);
+        foreach (float x in new[] { sx0 + 0.4f, sx1 - 0.7f }) KitBuildings.Slab(r, KitPart.Footing, Sarsen, new Vector3(x, 0f, 0.9f), new Vector3(x + 0.3f, 0.8f, 1.5f));
+        KitBuildings.Slab(r, KitPart.Plank, Chalk, new Vector3(sx0 + 0.2f, 0.8f, 0.8f), new Vector3(sx1 - 0.2f, 0.92f, 1.6f));
+        r.Begin(KitPart.Panel, Flint);
+        for (float x = sx0 + 0.6f; x < sx1 - 0.6f; x += 0.6f) r.Add(SolidShape.Round, Flint, new Vector3(x, 0.96f, 1.2f), new Vector3(0.16f, 0.08f, 0.5f), Quaternion.identity);
+        KitParts.Tub(r, Oak, new Vector3(sx1 - 0.2f, 0f, z0 - 0.7f), 0.6f, 0.6f);
+        KitBuildings.Sign(r, Oak, Chalk, Flint, new Vector3(Inset + w - 0.2f, 2.4f, z0 - 0.1f), -1f, SolidShape.Round, new Vector3(0.6f, 0.2f, 0.08f));
+        r.sign = "a fish";
+        KitBuildings.Inner(r, Chalk, Chalk, Inset, z0, w, d, Thick, high);
+        KitParts.Tub(r, Oak, new Vector3(Inset + Thick + 0.5f, 0f, z0 + d - Thick - 0.6f), 0.7f, 0.7f);
+        r.Place(KitBuildings.Furniture(Id, "oak chest"), Inset + w * 0.5f, z0 + d - Thick - 0.35f, 180f);
+        r.Place(KitBuildings.Furniture(Id, "trestle table"), Inset + 1.8f, z0 + Thick + 1.2f, 0f);
+        r.Inside = false;
+        r.Block(SolidShape.Box, Flint, new Vector3(Inset, 0f, z0), new Vector3(Inset + w, high, z0 + d));
+        r.Block(SolidShape.Prism, Straw, new Vector3(Inset - 0.2f, high, z0 - 0.2f), new Vector3(Inset + w + 0.2f, high + rise, z0 + d + 0.2f), 90f);
+        r.Block(SolidShape.Box, Straw, new Vector3(sx0 - 0.2f, 0f, 0.2f), new Vector3(sx1 + 0.2f, 2.45f, z0));
+    }
+
+    static void Inn(KitRecipe r)
+    {
+        float w = r.frontage - Inset * 2f, rd = (r.depth - Inset * 2f) * 0.4f, high = 5.4f, low = 2.8f;
+        float ww = w * 0.48f, wz = Inset + rd, wd = r.depth - Inset - wz;
+        var front = KitBuildings.Front(r, w, w * 0.5f, 4, 0.9f, KitBuildings.Storey + 0.7f);
+        var back = new[] { new KitOpening(ww * 0.5f - 0.7f, 1.4f, KitBuildings.DoorHigh) };
+        KitBuildings.Shell(r, Flint, Chalk, Sarsen, Inset, Inset, w, rd, high, Thick, Plinth, front, back);
+        r.Door(Inset + w * 0.5f, KitBuildings.DoorWide, KitBuildings.DoorHigh, Inset);
+        KitParts.Wall(r, Flint, null, Sarsen, new Vector3(Inset, 0f, wz), false, wd - Thick, low, Thick, Plinth);
+        KitParts.Wall(r, Flint, null, Sarsen, new Vector3(Inset + ww - Thick, 0f, wz), false, wd - Thick, low, Thick, Plinth, new KitOpening(wd * 0.5f, KitBuildings.WindowWide, KitBuildings.WindowHigh, 0.9f));
+        KitParts.Wall(r, Flint, Chalk, Sarsen, new Vector3(Inset, 0f, r.depth - Inset - Thick), true, ww, low, Thick, Plinth);
+        float rise = rd * 0.6f, wrise = ww * 0.6f;
+        KitParts.ShingleRoof(r, Straw, Flint, new Vector3(Inset - 0.2f, high, Inset - 0.2f), w + 0.4f, rd + 0.4f, rise, false);
+        KitParts.ShingleRoof(r, Straw, Flint, new Vector3(Inset - 0.2f, low, wz), ww + 0.4f, wd + 0.2f, wrise, true);
+        float sx = Inset + w - 0.8f, sz = Inset + rd * 0.5f;
+        KitBuildings.Slab(r, KitPart.Wall, Chalk, new Vector3(sx, 0f, sz - 0.5f), new Vector3(Inset + w, high + rise + 0.8f, sz + 0.5f));
+        KitBuildings.Sign(r, Oak, Chalk, Oak, new Vector3(Inset + 0.3f, 3f, 0.2f), 1f, SolidShape.Round, new Vector3(0.3f, 0.4f, 0.3f));
+        r.sign = "a tankard";
+        KitBuildings.Inner(r, Chalk, null, Inset, Inset, w, rd, Thick, high);
+        KitBuildings.Inner(r, Chalk, null, Inset, wz - Thick, ww, wd + Thick, Thick, low);
+        var settle = KitBuildings.Furniture(Id, "oak settle");
+        var table = KitBuildings.Furniture(Id, "trestle table");
+        var chest = KitBuildings.Furniture(Id, "oak chest");
+        r.Place(KitBuildings.Furniture(Id, "flint hearth"), sx - 0.5f, sz, 90f);
+        r.Place(settle, sx - 2.6f, sz, 270f);
+        r.Place(settle, Inset + w * 0.6f, wz - Thick - 0.35f, 0f);
+        r.Place(table, Inset + 2.2f, sz, 0f);
+        r.Place(table, Inset + w * 0.5f - 0.3f, sz + 0.4f, 0f);
+        r.Place(KitBuildings.Furniture(Id, "chalk cresset"), Inset + Thick + 0.3f, Inset + Thick + 0.3f, 0f);
+        r.Place(KitBuildings.Furniture(Id, "box bed"), Inset + ww * 0.5f, r.depth - Inset - Thick - 0.7f, 0f);
+        r.Place(chest, Inset + Thick + 0.35f, wz + wd * 0.5f, 90f);
+        r.Inside = false;
+        r.Place(KitBuildings.Furniture(Id, "well-head"), Inset + ww + (w - ww) * 0.5f, wz + wd * 0.5f, 0f);
+        r.Block(SolidShape.Box, Flint, new Vector3(Inset, 0f, Inset), new Vector3(Inset + w, high, wz));
+        r.Block(SolidShape.Prism, Straw, new Vector3(Inset - 0.2f, high, Inset - 0.2f), new Vector3(Inset + w + 0.2f, high + rise, wz + 0.2f), 90f);
+        r.Block(SolidShape.Box, Flint, new Vector3(Inset, 0f, wz), new Vector3(Inset + ww, low + wrise * 0.5f, r.depth - Inset));
+    }
+
+    static void Warehouse(KitRecipe r)
+    {
+        float x0 = 0.4f, x1 = r.frontage - 0.4f, z0 = 1.3f, z1 = r.depth - 0.4f, lift = 0.9f, high = 4.6f, cx = r.frontage * 0.5f, t = 0.15f;
+        int nx = Mathf.Max(3, Mathf.RoundToInt((x1 - x0) / 2.6f)), nz = Mathf.Max(3, Mathf.RoundToInt((z1 - z0) / 2.6f));
+        for (int i = 0; i <= nx; i++)
+            for (int j = 0; j <= nz; j++)
+            {
+                var p = new Vector3(x0 + 0.35f + (x1 - x0 - 0.7f) * i / nx, 0f, z0 + 0.35f + (z1 - z0 - 0.7f) * j / nz);
+                KitParts.Post(r, Sarsen, p, lift - 0.15f, 0.3f);
+                KitParts.Post(r, Sarsen, p + Vector3.up * (lift - 0.15f), 0.15f, 0.7f);
+            }
+        KitParts.Floor(r, Oak, new Vector3(x0, lift, z0), new Vector3(x1, lift + 0.12f, z1));
+        float y = lift + 0.12f, w = x1 - x0;
+        var front = new[] { new KitOpening(w * 0.5f - 1f, 2f, 2.4f), new KitOpening(w * 0.5f - 0.7f, 1.4f, 1.3f, 2.9f) };
+        KitParts.Wall(r, Oak, null, null, new Vector3(x0, y, z0), true, w, high, t, 0f, front);
+        KitParts.Wall(r, Oak, null, null, new Vector3(x0, y, z1 - t), true, w, high, t, 0f);
+        KitParts.Wall(r, Oak, null, null, new Vector3(x0, y, z0 + t), false, z1 - z0 - 2f * t, high, t, 0f);
+        KitParts.Wall(r, Oak, null, null, new Vector3(x1 - t, y, z0 + t), false, z1 - z0 - 2f * t, high, t, 0f);
+        float rise = w * 0.5f;
+        KitParts.ShingleRoof(r, Straw, Oak, new Vector3(x0 - 0.3f, y + high, z0 - 0.3f), w + 0.6f, z1 - z0 + 0.6f, rise, true);
+        KitParts.Stair(r, Sarsen, null, new Vector3(cx - 1f, 0f, 0.1f), 2f, z0 - 0.1f, 0f, y, true);
+        r.Door(cx, 2f, 2.4f, z0, y);
+        r.Block(SolidShape.Box, Oak, new Vector3(x0, 0f, z0), new Vector3(x1, y + high, z1));
+        r.Block(SolidShape.Prism, Straw, new Vector3(x0 - 0.3f, y + high, z0 - 0.3f), new Vector3(x1 + 0.3f, y + high + rise, z1 + 0.3f));
+    }
+
+    static void BurialGround(KitRecipe r)
+    {
+        float cx = r.frontage * 0.5f, x0 = 0.4f, z0 = 0.4f, w = r.frontage - 0.8f, d = r.depth - 0.8f, wall = 1.1f, gate = 4.6f;
+        KitBuildings.Shell(r, Flint, Chalk, Sarsen, x0, z0, w, d, wall, 0.5f, 0.3f, new[] { new KitOpening(w * 0.5f - gate * 0.5f, gate, wall) });
+        r.Place(KitBuildings.Make(Id, "market house", 3.4f, 5f, r.seed), cx, 1.9f, 90f);
+        r.Door(cx, 2.4f, 2.4f, z0);
+        float rows = r.depth - 9.5f;
+        for (float z = 5f; z + 2.2f < rows; z += 3f)
+            for (float x = 2f; x < cx - 2f; x += 1.8f)
+            {
+                Grave(r, x + 0.45f, z);
+                Grave(r, r.frontage - x - 0.45f, z);
+            }
+        float zc = r.depth - 8f;
+        KitBuildings.Slab(r, KitPart.Footing, Sarsen, new Vector3(cx - 1f, 0f, zc - 1f), new Vector3(cx + 1f, 0.3f, zc + 1f));
+        KitBuildings.Slab(r, KitPart.Footing, Sarsen, new Vector3(cx - 0.6f, 0.3f, zc - 0.6f), new Vector3(cx + 0.6f, 0.6f, zc + 0.6f));
+        KitBuildings.Slab(r, KitPart.Post, Chalk, new Vector3(cx - 0.18f, 0.6f, zc - 0.18f), new Vector3(cx + 0.18f, 3.8f, zc + 0.18f));
+        KitBuildings.Slab(r, KitPart.Beam, Chalk, new Vector3(cx - 0.65f, 2.9f, zc - 0.14f), new Vector3(cx + 0.65f, 3.2f, zc + 0.14f));
+        float br = Mathf.Min(3f, w * 0.15f);
+        r.Begin(KitPart.Wall, Chalk);
+        r.Add(SolidShape.Dome, Chalk, new Vector3(cx, 0.9f, r.depth - 4.2f), new Vector3(br * 2f, 1.8f, 5.6f), Quaternion.identity);
+        r.Block(SolidShape.Box, Flint, new Vector3(x0, 0f, z0), new Vector3(x0 + w, wall, z0 + d));
+        r.Block(SolidShape.Dome, Chalk, new Vector3(cx - br, 0f, r.depth - 7f), new Vector3(cx + br, 1.8f, r.depth - 1.4f));
+        r.Block(SolidShape.Pyramid, Straw, new Vector3(cx - 2.4f, 3.2f, 0.3f), new Vector3(cx + 2.4f, 4.2f, 3.5f));
+    }
+
+    static void Grave(KitRecipe r, float x, float z)
+    {
+        KitBuildings.Slab(r, KitPart.Panel, Chalk, new Vector3(x - 0.3f, 0f, z), new Vector3(x + 0.3f, 0.75f, z + 0.12f));
+        r.Begin(KitPart.Footing, Flint);
+        r.Add(SolidShape.Prism, Flint, new Vector3(x, 0.15f, z + 1.2f), new Vector3(0.8f, 0.3f, 1.9f), Quaternion.identity);
+    }
+
+    static void FishLanding(KitRecipe r)
+    {
+        float x0 = 0.4f, dw = r.frontage * 0.6f, x1 = x0 + dw, z0 = 1.2f, z1 = r.depth - 0.1f, deck = 0.9f, mid = x0 + dw * 0.5f;
+        for (float z = z0 + 0.2f; z < z1; z += 2f)
+            foreach (float x in new[] { x0 + 0.15f, x1 - 0.15f })
+                KitParts.Post(r, Oak, new Vector3(x, 0f, z), deck - 0.24f, 0.22f);
+        foreach (float x in new[] { x0 + 0.15f, x1 - 0.15f })
+            KitParts.Beam(r, Oak, new Vector3(x, deck - 0.18f, z0), new Vector3(x, deck - 0.18f, z1), 0.12f, false);
+        KitParts.Decking(r, Oak, new Vector3(x0, deck - 0.12f, z0), dw, z1 - z0, 0.12f, 0.5f, true);
+        KitParts.Stair(r, Oak, null, new Vector3(mid - 0.6f, 0f, 0.1f), 1.2f, z0 - 0.1f, 0f, deck, true);
+        r.Door(mid, 1.2f, 2.2f, z0, deck);
+        r.Place(KitBuildings.Furniture(Id, "trestle table"), x0 + 0.6f, z0 + (z1 - z0) * 0.55f, 90f, deck);
+        for (int i = 0; i < 3; i++) KitParts.Tub(r, Straw, new Vector3(x1 - 0.45f, deck, z0 + 2f + i * 0.8f), 0.6f, 0.45f);
+        float bx = x1 + 0.4f, bw = r.frontage - 0.3f - bx, rx = bx + bw * 0.5f, ra = r.depth * 0.3f, rb = r.depth * 0.8f;
+        foreach (float z in new[] { ra, rb }) KitParts.Post(r, Ash, new Vector3(rx, 0f, z), 2.2f, 0.12f);
+        KitParts.Beam(r, Ash, new Vector3(rx, 2.1f, ra), new Vector3(rx, 2.1f, rb), 0.08f);
+        KitParts.Screen(r, null, CityLooks.Rope, new Vector3(rx - 0.03f, 0.6f, ra + 0.1f), false, rb - ra - 0.2f, 1.45f, 4, 2, 0.06f);
+        var cap = new Vector3(rx, 0f, 1.2f);
+        float bar = Mathf.Min(0.7f, bw * 0.5f);
+        KitParts.Post(r, Oak, cap, 0.9f, 0.55f);
+        KitParts.Beam(r, Ash, cap + new Vector3(-bar, 0.75f, 0f), cap + new Vector3(bar, 0.75f, 0f), 0.08f);
+        KitParts.Beam(r, Ash, cap + new Vector3(0f, 0.75f, -bar), cap + new Vector3(0f, 0.75f, bar), 0.08f);
+        r.Block(SolidShape.Box, Oak, new Vector3(x0, 0f, z0), new Vector3(x1, deck, z1));
+        r.Block(SolidShape.Box, Ash, new Vector3(bx, 0f, ra), new Vector3(bx + bw, 2.2f, rb));
     }
 
     static void Settle(KitRecipe r)
@@ -403,4 +845,6 @@ public static class ChalkKit
             KitParts.Post(r, Oak, p, high + 0.2f, 0.08f);
         KitParts.Lashing(r, new Vector3(s, high * 0.7f, 0.08f), 0.08f);
     }
+
+    static void Workshop(KitRecipe r) => KitWorkshop.Make(r, new WorkshopOf { wall = Flint, corner = Chalk, plinth = Sarsen, roof = Straw, frame = Oak, bench = Oak, stock = Ash, trade = Wool, kind = WorkshopRoof.Thatch, plinthHigh = 0.4f, rise = 2.2f, tradeShape = SolidShape.Box, tradeSize = new Vector3(1.1f, 0.8f, 0.8f) });
 }

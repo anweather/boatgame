@@ -1,4 +1,4 @@
-// The city compendium's guard (C34): every city theme in the code (`CityThemes.cs`, its `T("id", ...)`) has a folder in `docs/design/cities/`, named by the city's building kit id (`City/*Kit.cs`, matched by the city's name in words; the theme's own id where it has no kit), holding every file of the compendium, and each folder's `voice.json` parses and holds every key a dialogue system will read, its "talk" block (D50: the frames each kind of line is made from) and its "days" block (K31: what they care about, each job's trades and where each works, the reasons they give for what they do) whole, and a days.md saying their day. Run as `node tools/work/cities.mjs`; it prints what is missing and fails, or prints "the compendium holds every city".
+// The city compendium's guard (C34): every city theme in the code (`CityThemes.cs`, its `T("id", ...)`) has a folder in `docs/design/cities/`, named by the city's building kit id (`City/*Kit.cs`, matched by the city's name in words; the theme's own id where it has no kit), holding every file of the compendium, and each folder's `voice.json` parses and holds every key a dialogue system will read, its "murmur" block (K32: the numbers of the wordless murmur its people speak in), its "talk" block (D50: the frames each kind of line is made from) and its "days" block (K31: what they care about, each job's trades and where each works, the reasons they give for what they do) whole, and a days.md saying their day. Run as `node tools/work/cities.mjs`; it prints what is missing and fails, or prints "the compendium holds every city".
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -9,7 +9,9 @@ export const kitsDir = 'unity/Assets/Boat/Scripts/IslandMaker/City';
 export const compendium = 'docs/design/cities';
 export const files = ['README.md', 'region.md', 'materials.md', 'architecture.md', 'furniture.md', 'plan.md', 'people.md', 'goods.md', 'voice.md', 'voice.json', 'days.md', 'open-questions.md'];
 export const lists = ['greetings', 'leaveTakings', 'yes', 'no', 'thanks', 'oaths', 'sayings', 'tics', 'landmarks', 'neverSaid'];
-export const keys = ['theme', 'name', 'rhythm', ...lists, 'ownWords', 'talk', 'days'];
+export const keys = ['theme', 'name', 'rhythm', 'murmur', ...lists, 'ownWords', 'talk', 'days'];
+export const murmurNumbers = ['syllable', 'spread', 'wordGap', 'sentenceGap', 'before', 'pitch', 'fall', 'question', 'loud', 'second', 'lead', 'leadGap', 'afterNumber'];
+export const stresses = ['first', 'last', 'even'];
 export const talkWords = ['token', 'nod', 'left', 'right', 'sides', 'leg', 'legEnd', 'then', 'askAgain'];
 export const talkMaps = { jobs: ['Fisher', 'Grower', 'Weaver', 'Boatwright', 'Gatherer', 'Cook', 'Elder', 'Child'], places: ['market', 'quay', 'great', 'yard', 'well', 'gate', 'inn', 'sacred'], toward: ['up', 'down', 'along'], by: ['noon', 'dusk', 'market', 'days', 'none', 'soon'] };
 export const talkLists = ['whereILive', 'arrive', 'here', 'wayFar', 'unknown', 'ask', 'taken', 'refused', 'done', 'never'];
@@ -27,6 +29,15 @@ export function daysFaults(d) {
   else if (j !== 'Child' && d.trades[j].some((t) => !/^[^@|]+@[^@|]+(\|[^@|]+)*$/.test(t))) found.push(`voice.json's days.trades.${j} has a trade without "@" and where it works`);
   for (const k of reasons) if (!d.reasons || !words(d.reasons[k])) found.push(`voice.json's days.reasons.${k} is not a list of words`);
   if (!d.work || typeof d.work !== 'object' || Object.values(d.work).some((l) => !words(l))) found.push('voice.json\'s days.work is not a book of lines by trade');
+  return found;
+}
+
+export function murmurFaults(m) {
+  if (!m || typeof m !== 'object') return ['voice.json\'s "murmur" is not a block of numbers'];
+  const found = [];
+  for (const k of murmurNumbers) if (typeof m[k] !== 'number' || !Number.isFinite(m[k])) found.push(`voice.json's murmur.${k} is not a number`);
+  if (!stresses.includes(m.stress)) found.push(`voice.json's murmur.stress is not one of ${stresses.join(', ')}`);
+  if (typeof m.syllable === 'number' && !(m.syllable > 0)) found.push('voice.json\'s murmur.syllable is not above nought');
   return found;
 }
 
@@ -68,6 +79,7 @@ export function voiceFaults(text, id) {
   for (const k of lists) if (k in voice && (!Array.isArray(voice[k]) || voice[k].length === 0 || voice[k].some((s) => typeof s !== 'string' || !s.trim()))) faults.push(`voice.json's "${k}" is not a list of words`);
   if ('sayings' in voice && Array.isArray(voice.sayings) && voice.sayings.length < 10) faults.push(`voice.json has ${voice.sayings.length} sayings, fewer than ten`);
   if ('ownWords' in voice && (!Array.isArray(voice.ownWords) || voice.ownWords.length === 0 || voice.ownWords.some((w) => !w || typeof w.word !== 'string' || typeof w.meaning !== 'string'))) faults.push('voice.json\'s "ownWords" is not a list of a word and its meaning');
+  if ('murmur' in voice) faults.push(...murmurFaults(voice.murmur));
   if ('talk' in voice) faults.push(...talkFaults(voice.talk));
   if ('days' in voice) faults.push(...daysFaults(voice.days));
   return faults;

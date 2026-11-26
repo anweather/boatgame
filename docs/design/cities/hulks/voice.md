@@ -119,3 +119,16 @@ float, and I'd go myself but my back's gone to the—"
 His daughter: "—to the bell long since. Bring her in, and her planks are half yours, and the berth's named for you."
 "Done?"
 The crew nods. He taps the hull twice. "Done."
+
+## The murmur (K32)
+
+The owner's answer of 2026-11-26: "a wordless murmur per city". Nobody hears their words aloud: a line is heard as a
+murmur, a beat a syllable, in this city's rhythm, and only the player spoken to reads the words, as lettering in the
+air. Here, the hagglers: the fastest beats, hardly a gap between words or sentences, stressed on the last syllable, loud. The numbers are the `murmur` block of [voice.json](voice.json) (`unity/Assets/Boat/Scripts/Talk/Murmur.cs`
+times a line by them): a syllable 0.12 s (give or take 20%), 0.02 s between words and 0.25 s between
+sentences, 0 s before they speak, pitch +1 semitones, -1 at a sentence's end and +2 at a question's, loudness 0.7,
+the second half of a sentence at 1 of it, 0 beats of echo first, 0 s more after a number, the
+stress on a word's last syllable. A child speaks five semitones higher, the old two lower, each a
+little their own. Said by a grown person here, "The wind is getting up by noon. Twelve jars, then home?" is 12 beats in
+1.90 s (0.158 s a beat), +1.1 semitones, loudness 0.69 (`TalkTests.EachCitysMurmurHasItsOwnRhythm`). Proposed for the
+owner, like the rest of the voice.

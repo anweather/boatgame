@@ -26,17 +26,17 @@ kit's own buildings place it, or its own `stands`.
 
 | Piece | Kind | Made of | Size (m) | Where it stands | Sit or lie |
 |---|---|---|---|---|---|
-| basalt seat | seat | a basalt slab jutting from a basalt face, a tussock cushion | 1.2 x 1.0, 1.2 high | the feather house, the eyrie hall | sit 2, on the edge with the legs hanging, at 0.5 m |
-| feather bed | bed | a basalt shelf under a basalt overhang, a feather quilt | 2.0 x 1.1, 1.7 high | the feather house | lie 1, at 0.66 m |
-| basalt table | table | a basalt slab from a rock pillar, a scrub strut | 1.3 x 0.9, 0.7 high | the feather house, the eyrie hall | |
-| cleit | store | dry-stone basalt courses with gaps, a tussock turf cap | 1.2 x 1.0, 1.2 high | none yet | |
-| oil bowl | lamp | a basalt bowl on a four-legged scrub stand, seabird oil | 0.4 x 0.4, 1.1 high | the eyrie hall | |
-| basalt hearth | hearth | a basalt hearthstone, a curved wall of six basalt stones, tussock | 1.4 x 1.0, 0.6 high | the eyrie hall | |
-| egg stall | stall | a counter ledge and an overhang of basalt on a guano-white face, scrub egg baskets | 2.0 x 1.2, 2.4 high | the egg market | |
-| windlass | its own | a scrub drum on two basalt blocks, its rope | 1.6 x 1.0 | at the head of every lift between the ledges and at the landing | |
-| cistern | water | basalt walls | 1.2 x 1.2, 0.7 high | none yet: catching rain off the rock | |
-| ledge rail | its own | a scrub rail on two posts | 2.4 x 0.3 | along every ledge street's open edge | lean 2, the rail at 1.0 m |
-| egg basket | its own | deep scrub wicker, a rope bail, a coil of line, eggs | 0.6 x 0.6 | on every gallery porch, by the windlasses and at the egg sellers' (in the kit: the cliff house, the feather house, the egg market) | |
+| basalt seat | seat | a basalt slab jutting from a basalt face, a tussock cushion | 1.2 x 1.0, 1.2 high | the gannet hall, the inn, the sky burial ledge | sit 2, on the edge with the legs hanging, at 0.5 m |
+| feather bed | bed | a basalt shelf under a basalt overhang, a feather quilt | 2.0 x 1.1, 1.7 high | the feather seller, the inn | lie 1, at 0.66 m |
+| basalt table | table | a basalt slab from a rock pillar, a scrub strut | 1.3 x 0.9, 0.7 high | the gannet hall, the guano trader, the fishmonger, the inn | |
+| cleit | store | dry-stone basalt courses with gaps, a tussock turf cap | 1.2 x 1.0, 1.2 high | the egg cellar, the egg seller, the rock store | |
+| oil bowl | lamp | a basalt bowl on a four-legged scrub stand, seabird oil | 0.4 x 0.4, 1.1 high | the gannet hall, the inn, the cave slip | |
+| basalt hearth | hearth | a basalt hearthstone, a curved wall of six basalt stones, tussock | 1.4 x 1.0, 0.6 high | the gannet hall, the inn | |
+| egg stall | stall | a counter ledge and an overhang of basalt on a guano-white face, scrub egg baskets | 2.0 x 1.2, 2.4 high | the egg market, the egg seller | |
+| windlass | its own | a scrub drum on two basalt blocks, its rope | 1.6 x 1.0 | at the head of every lift between the ledges and at the landing (in the kit: the rope lift house, the cave slip, the fish landing) | |
+| cistern | water | basalt walls | 1.2 x 1.2, 0.7 high | the fishmonger: catching rain off the rock | |
+| ledge rail | its own | a scrub rail on two posts | 2.4 x 0.3 | along every ledge street's open edge (in the kit: the sky burial ledge, its marker and its drop) | lean 2, the rail at 1.0 m |
+| egg basket | its own | deep scrub wicker, a rope bail, a coil of line, eggs | 0.6 x 0.6 | on every gallery porch, by the windlasses and at the egg sellers' (in the kit: the gallery house, the egg seller, the feather seller, the egg market) | |
 | nest ledge | its own | a guano-white face cut with three rows of four basalt ledges and holes, a tussock nest | 2.0 x 0.5 | on the gallery houses' fronts and at the nest-ledge huts | |
 | sign | sign | a pecked basalt slab leaning on a basalt step, a guano-whitened panel, an egg in a cup on its top | 0.9 x 0.5, 1.6 high | | |
 
@@ -80,7 +80,7 @@ lamp posts are the oil bowls on scrub stands, the benches are basalt seats or le
 
 The city's sign piece is a pecked basalt slab stood leaning against the rock on a step, a guano-whitened egg in a cup on
 its top. The shops' own hung signs in the building recipes still use the shared bracket (`KitBuildings.Sign`, C33 left
-them as they were): the feather house hangs a great white feather from a scrub bracket. In the plan each shop's picture
+them as they were): the feather seller hangs a great white feather from a scrub bracket. In the plan each shop's picture
 is its trade's: an egg, a feather, a sack, a fish, a cup. The lettering: "letters pecked into a basalt slab and whitened
 with guano", so the words read white on black. The quay carries the gannet and the city's name; a named street its name
 at its two ends (in Fan: Kahok Street, Niwan Stair, Hath Road); the gannet hall the gannet only. Quarters (Egg Market,

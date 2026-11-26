@@ -9,12 +9,6 @@ Recommended: one id, `salt`, in both the plan (`CityThemes.cs`, today `T("grid",
 the tools (`city`, `regions`, `buildings`) taking the same word. Two ids for one city will drift; this folder already
 uses `salt`.
 
-## Should the plan's building types and the kit's recipes agree?
-
-Recommended: yes, the kit's sizes and the plan's are made one, and the plan gains the kit's dike market,
-dike gatehouse and windcatcher as street types. Today the salting house is 10 x 30 m in the plan and 8 x 16 in the
-kit, the brine boiler 8 x 10 against 8 x 6, and the plan's glass kiln is a works where the kit makes it an open shop.
-
 ## Why does Nineduk lay no salting house, mending slip, salt barn or burial ground?
 
 Recommended: every white grid must lay its salting house on the water, since salting the catch is the one thing done

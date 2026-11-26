@@ -83,11 +83,13 @@ roof of the farther. A town's materials are always its own biome's. The home isl
      paid, what they heard), what its people call each place, the token an asker holds out, its trades by the goals
      module's jobs and the words its lines must never hold; every line at most two short sentences. Its `days` block
      (K31) holds what its people care about, each job's trades with where each works (`trade@a building's name|a place`),
-     and the reasons they give for each part of their day; its hours go in `Talk/CityDays.cs`, as its `days.md` says. Run
+     and the reasons they give for each part of their day; its hours go in `Talk/CityDays.cs`, as its `days.md` says. Its
+     `murmur` block (K32) holds the numbers of the wordless murmur its people speak in (`Talk/Murmur.cs`), as its
+     `voice.md` says; no two cities alike (`TalkTests`). Run
      `node tools/work/voices.mjs` to write the talk's `CityVoices.cs` from it.
 5. **The checks that hold it:** `node tools/work/cities.mjs` (and its test, `node --test tools/work/cities.test.mjs`)
    fails if a theme in the code has no folder, a folder lacks a file (`days.md` too), or `voice.json` does not parse or
-   lacks a key (its `talk` and `days` blocks whole); `node tools/work/voices.mjs --check` if the talk's voices are not the compendium's; the
+   lacks a key (its `murmur`, `talk` and `days` blocks whole); `node tools/work/voices.mjs --check` if the talk's voices are not the compendium's; the
    core's `TalkTests` if a line of any kind is over two sentences, names a button or a key, or says a `never` word, and
    `PeopleTests` the same of every reason;
    in the core, `CityThemesTests` (`FiveCitiesFiveThemesOnSeedsOneToTwenty`, `TownsTakeAfterTheirCityByTheFadingRule`,

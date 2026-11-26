@@ -2,6 +2,7 @@
   "theme": "stilt",
   "name": "the stilt city",
   "rhythm": "The doublers: everything said in pairs, a thing and its mirror, the second half softer, two to five words each, as every lamp in the city burns twice; time told by the water and the light, not the hour.",
+  "murmur": { "syllable": 0.2, "spread": 0.1, "wordGap": 0.06, "sentenceGap": 0.7, "before": 0.1, "pitch": 0, "fall": -1, "question": 1, "loud": 0.45, "second": 0.55, "lead": 0, "leadGap": 0, "afterNumber": 0, "stress": "first" },
   "greetings": ["Dry deck, dry feet.", "Dry feet, dry deck.", "Tied up, come up."],
   "leaveTakings": ["Light here, light there.", "Ladder up, lamp lit."],
   "yes": ["So, and so again.", "Twice so."],

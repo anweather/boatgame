@@ -25,7 +25,7 @@ Vidukin has 830 people, so 166 houses are wanted, 42 of them poor; 166 are laid 
 dwellings and shops with the five shops, 179 buildings in all, 6 of them open inside. By standing: 34 high, 91 middle,
 41 low.
 
-**What gave to fit the houses:** the caps' rings did not hold them all, so 10 houses stand on narrower plots, 6.5 m
+**What gave to fit the houses:** the caps' rings did not hold them all, so 9 houses stand on narrower plots, 6.5 m
 fronts from 8 m (`caps.leastFront`), on both sides of every street and lane. No second row and no new side streets were
 needed.
 
@@ -33,9 +33,9 @@ needed.
 
 | Rank | Width | Steepest grade | Here | At Vidukin |
 |---|---|---|---|---|
-| Major | 12 m | 1 in 12 | the main street from the quay to the market and on to the queen cap; the Ring round the market; the works spurs | 1,121 m in 13 pieces (Tawa Street 212 m, Rigo Ring 67 m, Zeli Road 296 m named) |
+| Major | 12 m | 1 in 12 | the main street from the quay to the market and on to the queen cap; the Ring round the market; the works spurs | 1,147 m in 13 pieces (Tawa Street 212 m, Rigo Ring 67 m, Zeli Road 296 m named) |
 | Minor | 8 m | 1 in 8 | a straight street from each cap in to the Ring | 4,217 m in 39 pieces |
-| Lane | 4 m | 1 in 5 | the loop round each stem, the joins at dead ends | 1,928 m in 47 pieces |
+| Lane | 4 m | 1 in 5 | the loop round each stem, the joins at dead ends | 2,720 m in 82 pieces, with the cross lanes (C35) |
 | Bridge | | | rope bridges cap to cap, 12 m up, never touching the ground | 2,001 m |
 
 Where the ground is steeper than a rank allows, the way climbs as steps. Only the main street from the landing is cut
@@ -47,6 +47,22 @@ Every works, yard, store and sacred ground of the theme is laid (C32), each join
 major road) where it lies off them. At Vidukin all seven are laid and none is absent: the spore mill, the dye house, the
 lantern works, the **root slip** (the yard, added by C32: the ship is ordered here), the spore store, the rot garden and
 the fish landing. Two works spurs were laid.
+
+## Its streets as one network (C35)
+
+Describes: `CityLayouts.Rungs`, `Knit` and `NameAll`, `CityNetwork`, and the `streets` tool's table in
+`docs/design/studies/cities-C30/streets.md`.
+
+Vidukin's streets are one network; before C35 it was already one piece. The plan joins any piece left apart to the rest by a
+lane (along the straight line, or round the plots on the ground's grid), and lays a cross lane wherever the walk by the
+streets from one street to the next one beside it would be over 1.6 times the line across, the cross lanes 45 m or more
+apart: on open ground before the houses and in each round of filling (23 here), and through the house rows after them,
+the house or two in the way laid again along the new lane (12 here). A walk between two doors 30 m or more apart
+is now, at the middle, 1.19 times the straight line (1.25 before), and 95% of such walks are within 1.5 (86% before).
+
+Every street, lane and bridge has a name from the world's syllables (C30's names) and its kind's word (Street, Lane,
+Stair, Terrace, Gallery, Dike, Rib, Girth, Walk or Gangway, Bridge): 153 by their own names, 21 short joins by the
+name of the street they join, so a person gives the way by names.
 
 ## Zoning and its reasons
 
@@ -70,22 +86,9 @@ gardens and fields are free inside the city.
 ## The kit recipe of each building
 
 Every building type names the kit recipe it is raised from (C32, `BuildingType.kit`), all from the caps' own kit
-(`cap`): its own where the kit has one, a borrowed recipe where it has none yet.
-
-| Building type | Raised from | |
-|---|---|---|
-| cap house | cap house | its own |
-| queen cap hall | queen cap hall | its own |
-| spore mill | spore mill | its own |
-| dye house | dye works | its own, under the kit's name |
-| spore store | root cellar | its own, under the kit's name (the store cool and dark) |
-| root hut | cap house | borrowed |
-| lantern works | dye works | borrowed |
-| root slip | spore market | borrowed: no slip recipe yet |
-| lantern seller, dyer, eel seller | dye works | borrowed, each with its own sign |
-| flour seller, inn | spore mill | borrowed, each with its own sign |
-| fish landing | root cellar | borrowed |
-| rot garden | tuff basin | its marker: the furniture piece stands for the ground |
+(`cap`), and since C36 each is a recipe of its own name and shape: the cap house, root hut, queen cap hall, root slip,
+spore mill, dye house, lantern works, lantern seller, dyer, flour seller, eel seller, inn, spore store, rot garden and
+fish landing (`architecture.md` has each one). None is merged into another and none borrows.
 
 ## This city's towns
 
@@ -164,3 +167,14 @@ the quay are cut.)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ```
+
+## As the user answered (C37)
+
+The user's answers of 2026-11-26 (the table of the nine: `docs/design/studies/cities-C37/README.md`). In Vidukin (seed 4):
+
+- **Name signs** on main and side streets only, a lane named in speech with no sign: 306 corner signs before, 98 after.
+- **More workplaces:** the quay and 5 quay landings along the waterfront, and 14 workshops among the houses
+  (the city's own workshop, `KitWorkshop`): 25 workplaces before, 39 after; at their own door 62 of 748 (8%) before,
+  0 of 748 (0%) after; game hours walked a person a day 1.35 (3.00) before, 1.25 (2.98) after (the most in brackets).
+- **The middle walk** between two doors 1.192 before, 1.188 after (the cross lanes 35 m apart).
+- **The yard:** a new ship is ordered here (one of the seven shipbuilding cities, D34's one price); its yard mends and refits (2 sailcloth, 3 flax and 4 hours a size).

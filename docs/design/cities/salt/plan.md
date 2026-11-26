@@ -28,14 +28,30 @@ great dikes round the market's block"):
   round the market's block. In Nineduk 874 m in 10 pieces, with its works spur, the steepest 0.08. Its named ones:
   Magowath Street (47 m), Loval Dike (120 m, the ring's first side), Sanen Road (358 m, the road out).
 - **Minor streets**, 8 m wide, at no more than 1 in 8: the dikes every 30 m, straight across the whole city both
-  ways, outside the ring, and inside the ring from the ring outward. In Nineduk 9,152 m in 39 pieces: far more minor
+  ways, outside the ring, and inside the ring from the ring outward. In Nineduk 9,112 m in 39 pieces: far more minor
   street than any other kind, because every pan and every house has its dike.
 - **Lanes**, 4 m wide, at no more than 1 in 5: the joins at dead ends and the footpaths to any plot that fronts
-  none. In Nineduk 1,570 m in 9 pieces.
+  none. In Nineduk 1,896 m in 24 pieces, with the cross lanes (C35).
 - **Bridges**: none. The road out is laid on the ground, not cut (the city's ways other than the main street are
   `laid` at the heights of their graded line).
 
 On ground so flat, the grades never bind: every dike is level or nearly.
+
+## Its streets as one network (C35)
+
+Describes: `CityLayouts.Rungs`, `Knit` and `NameAll`, `CityNetwork`, and the `streets` tool's table in
+`docs/design/studies/cities-C30/streets.md`.
+
+Nineduk's streets are one network; before C35 it was already one piece. The plan joins any piece left apart to the rest by a
+lane (along the straight line, or round the plots on the ground's grid), and lays a cross lane wherever the walk by the
+streets from one street to the next one beside it would be over 1.6 times the line across, the cross lanes 45 m or more
+apart: on open ground before the houses and in each round of filling (15 here), and through the house rows after them,
+the house or two in the way laid again along the new lane (0 here). A walk between two doors 30 m or more apart
+is now, at the middle, 1.23 times the straight line (1.24 before), and 95% of such walks are within 1.5 (94% before).
+
+Every street, lane and bridge has a name from the world's syllables (C30's names) and its kind's word (Street, Lane,
+Stair, Terrace, Gallery, Dike, Rib, Girth, Walk or Gangway, Bridge): 63 by their own names, 10 short joins by the
+name of the street they join, so a person gives the way by names.
 
 ## Zoning and its reasons
 
@@ -81,15 +97,9 @@ Every works, yard, store and sacred ground of the theme is laid, none absent: th
 glass kiln, the mending slip (the city's yard since C32), the salt barn, the burial ground and the fish landing. One
 works spur (a major road from the major roads to a works lying off them) joins them.
 
-**The recipes.** Every building type names the kit recipe it is raised from (`CityThemes.cs`, the salt kit's):
-
-- **Its own:** the courtyard house, the salt store, the salting house, the brine boiler and the glass kiln by their own
-  names; the pan-worker's row house is raised as the courtyard house.
-- **Borrowed** (another type's recipe of the salt kit, with its own sign): the mending slip, the salter, the date
-  seller, the inn, the salt barn and the fish landing as the salting house; the dyer and the glassblower as the glass
-  kiln; the burial ground as the dike gatehouse (its gate or marker; the ground itself has no recipe).
-
-Proposed: recipes of their own for the borrowed types, the mending slip's first (an open question C32 left).
+**The recipes.** Every building type is raised from a kit recipe of its own name (`CityThemes.cs`, the salt kit's;
+C36), none borrowed and none merged: the mending slip is the yard that holds the ship, and the burial ground is its own
+ground with the dike gatehouse's arch as its gate. See [architecture](architecture.md) for each.
 
 ## Its towns
 
@@ -98,7 +108,7 @@ the near town, Peru (share 0.18, on salt pans), takes Nineduk's plan, house, roo
 of the 6 houses its people need, so it has 30 people. The middle town, Niduk (share 0.64, on a palm isle), takes the
 roof, colour and mark, and its plan and its stilt houses from its own island's best theme, the stilt city. The edge
 town, Nin (share 1.00, in a cloud jungle), takes only the colour and the mark; its plan, house and roof are the caps'.
-Each is in its own biome's materials, and none has a yard: the ship is ordered at the white grid's.
+Each is in its own biome's materials, and none has a yard; the white grid's yard mends and refits but builds no ship (C37), so its towns' ship is ordered at a shipbuilding city.
 
 ## This city's twist
 
@@ -184,3 +194,14 @@ standing, `d` dwelling, `p` poor dwelling.
 ```
 
 See also [architecture](architecture.md), [region](region.md), [the compendium](../README.md).
+
+## As the user answered (C37)
+
+The user's answers of 2026-11-26 (the table of the nine: `docs/design/studies/cities-C37/README.md`). In Nineduk (seed 9):
+
+- **Name signs** on main and side streets only, a lane named in speech with no sign: 126 corner signs before, 90 after.
+- **More workplaces:** the quay and 1 quay landings along the waterfront, and 20 workshops among the houses
+  (the city's own workshop, `KitWorkshop`): 23 workplaces before, 33 after; at their own door 73 of 751 (10%) before,
+  0 of 751 (0%) after; game hours walked a person a day 1.56 (2.99) before, 1.59 (3.00) after (the most in brackets).
+- **The middle walk** between two doors 1.230 before, 1.223 after (the cross lanes 35 m apart).
+- **The yard:** its mending slip mends and refits but builds no ship: "this yard builds no ships".

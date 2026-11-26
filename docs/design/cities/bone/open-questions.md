@@ -3,12 +3,12 @@
 What is not decided for this city. Each a plain question, the recommended answer first, then why. Mechanics the game
 does not have are proposals here, not facts elsewhere.
 
-## Does the bone city have a shipyard, and can a ship be ordered here?
+## Is a ship ordered at the bone city's yard built of bone?
 
-Recommended: no yard of its own; the bone city mends but does not build, and a crew whose nearest city it is orders
-the ship elsewhere. The theme lists a spine slip (10 x 28) but seed 13's plan lays none, the kit has no recipe for
-it, and the city has no wood. The Goals module orders the ship at the nearest great city's yard (`Shipyard`), so the
-owner should say whether a city without a yard can be home's nearest (on seed 13 it is not: home looks to Rar).
+Recommended: her frames of rib, her planks bought. The spine slip has its own recipe (C36): a way of vertebrae to the
+water, keel blocks and rib shores, tall rib frames over her and bought planks stacked beside her (`architecture.md`,
+the yard). Whether a ship built here differs from one built elsewhere (a rib-framed hull, lighter or weaker) is the
+owner's to say; today every yard builds the same ship.
 
 ## Why does seed 13's plan lay no try-works, racks, fish landing, bone store or bone garden?
 
@@ -16,13 +16,6 @@ Recommended: make the plan lay one of each works type the theme names (the try-w
 the tail, the sacred bone garden 25 m clear), and add a check that every theme's plan lays its own works. Today the
 `city 13 bone` tool counts 0 % of plots on the waterfront and none of these, though the zoning line names the
 try-works at the tail. The city's smoke, its only-here sitting and its trade all lean on them.
-
-## The plan and the kit disagree on sizes and names: which is right?
-
-Recommended: the kit's, brought into the plan in one commit. The plan's rib hall is 20 x 60 and the kit's 20 x 56;
-the try-works is a works 10 x 12 in the plan and an open shop 10 x 8 in the kit; the racks 4 x 20 against 4 x 12; the
-oil store 8 x 10 against 6 x 8; the plan's "baleen screen-house" is the kit's "baleen house", the bone carvers'
-shop. The plan's kelp hut and spine slip have no kit recipe yet.
 
 ## How long is the walk from the quay to the rib hall?
 

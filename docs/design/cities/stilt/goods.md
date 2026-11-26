@@ -8,7 +8,7 @@ lanes, `Shipyard`). The goods it makes from them, where its ships go and the pri
 
 - **Mud crab**, live from the pots and smoked at the smokehouse.
 - **Tannin bark**, and from it red-brown cloth and nets that keep from rot.
-- **Honey**, and from its wax candles at the chandler.
+- **Honey**, and from its wax candles sold at the honey seller's.
 - **Fish:** mangrove jack and barramundi, smoked.
 - **Canoes** from the canoe yards.
 

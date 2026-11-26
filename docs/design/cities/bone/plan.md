@@ -28,27 +28,44 @@ carver, the oil seller, the baleen maker, the fishmonger and the inn.
 
 The ribs alone did not hold 295 houses (246 before C32). What gave, in the order the plan tries it (`plan.gave`):
 
-- **Narrower plots:** 13 houses on plots of 5.5 m fronts, from 7 m (`bone.leastFront`), on both sides of every street
+- **Narrower plots:** 20 houses on plots of 5.5 m fronts, from 7 m (`bone.leastFront`), on both sides of every street
   and lane.
-- **A second row** (round 1): 116 houses on 1,429 m of back lanes behind the streets and on 3,530 m of new minor side
-  streets (56 pieces with their joins), most of them in the open land east of the ribs.
+- **A second row** (round 1): 131 houses on 1,251 m of back lanes behind the streets and on 3,182 m of new minor side
+  streets (92 pieces with their joins and cross lanes), most of them in the open land east of the ribs.
 
-With them the bone city has 3,843 m of lane, more than any city in the table but the chalk and the cliff.
+With them the bone city has 6,617 m of lane, more than any city in the table but the chalk. (C32 had 13 on narrower
+plots and 116 in the second row.)
 
 ## Major roads, minor streets and lanes
 
 - **Major roads** (12 m wide, never steeper than 1 in 12): the spine, from the tail through the market to the skull
   (`bone.majors`: "a spine: one street along the island's long axis from the quay end to the skull"); a cross street
   through the market from shore to shore; the main street from the quay to the market; a road on to the great
-  building if it stands over 40 m from the skull end; the road out; and 4 works spurs (below). On seed 13: 2,664 m in
+  building if it stands over 40 m from the skull end; the road out; and 4 works spurs (below). On seed 13: 2,675 m in
   22 pieces, steepest 0.08.
-- **Minor streets** (8 m, 1 in 8): the ribs, and the new side streets. On seed 13: 3,980 m in 42 pieces, steepest
+- **Minor streets** (8 m, 1 in 8): the ribs, and the new side streets. On seed 13: 3,632 m in 38 pieces, steepest
   0.12. A rib may end at the water or a cliff and be a dead end longer than 120 m: that is by design.
 - **Lanes** (4 m, 1 in 5): the joins between dead ends within 90 m, the back lanes of the second row, and footpaths to
-  any plot that fronts no street. On seed 13: 3,843 m in 60 pieces, steepest 0.20. Where the ground is steeper a way
+  any plot that fronts no street. On seed 13: 6,605 m in 145 pieces, with the cross lanes (C35), steepest 0.20. Where the ground is steeper a way
   climbs as steps (the kit's vertebra stair up the skull hill).
 - No bridges. Terraces 3 m high where the ground is levelled (`bone.terrace`). Every plot fronts a street within
   10 m, lies within 260 m of a major road and 600 m of the market.
+
+## Its streets as one network (C35)
+
+Describes: `CityLayouts.Rungs`, `Knit` and `NameAll`, `CityNetwork`, and the `streets` tool's table in
+`docs/design/studies/cities-C30/streets.md`.
+
+Mawas's streets are one network; before C35 it was 4 pieces of streets that no street joined to the rest (138 homes on them). The plan joins any piece left apart to the rest by a
+lane (along the straight line, or round the plots on the ground's grid), and lays a cross lane wherever the walk by the
+streets from one street to the next one beside it would be over 1.6 times the line across, the cross lanes 45 m or more
+apart: on open ground before the houses and in each round of filling (52 here), and through the house rows after them,
+the house or two in the way laid again along the new lane (34 here); 2 joins of a piece left apart. A walk between two doors 30 m or more apart
+is now, at the middle, 1.40 times the straight line (1.44 before), and 62% of such walks are within 1.5 (54% before).
+
+Every street, lane and bridge has a name from the world's syllables (C30's names) and its kind's word (Street, Lane,
+Stair, Terrace, Gallery, Dike, Rib, Girth, Walk or Gangway, Bridge): 173 by their own names, 32 short joins by the
+name of the street they join, so a person gives the way by names.
 
 ## Zoning and its reasons
 
@@ -84,21 +101,8 @@ fish landing, two bone stores and the bone garden. Where one lies off the major 
 
 ## The recipes each building is raised from
 
-Every building type names the kit recipe in `City/BoneKit.cs` it is raised from (`BuildingType.kit`, C32). Its own: the
-rib house, the rib hall, the try-works and the oil store; the baleen screen-house and the kelp drying racks are the
-kit's baleen house and kelp racks under their shorter names. Borrowed recipes:
-
-| Building type | Raised as |
-|---|---|
-| kelp hut | rib house |
-| spine slip | rib bay market |
-| bone carver, oil seller, baleen maker, fishmonger | baleen house |
-| inn | try-works |
-| bone store | oil store |
-| bone garden | jaw gate (the ground itself left open) |
-| fish landing | kelp racks |
-
-Proposed (C32's open question): a slip of its own, since the ship is ordered there.
+Every building type names the kit recipe in `City/BoneKit.cs` it is raised from (`BuildingType.kit`, C32), and since
+C36 each is a recipe of its own name and shape, none borrowed and none merged (`architecture.md` has the table).
 
 ## Its towns
 
@@ -191,3 +195,14 @@ Q..WWWW               .....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ~~~~...........                                                                       -                                           
 ~~~~~~~~.............                                                                -                                            
 ```
+
+## As the user answered (C37)
+
+The user's answers of 2026-11-26 (the table of the nine: `docs/design/studies/cities-C37/README.md`). In Mawas (seed 13):
+
+- **Name signs** on main and side streets only, a lane named in speech with no sign: 346 corner signs before, 122 after.
+- **More workplaces:** the quay and 3 quay landings along the waterfront, and 17 workshops among the houses
+  (the city's own workshop, `KitWorkshop`): 28 workplaces before, 43 after; at their own door 370 of 1331 (28%) before,
+  15 of 1331 (1%) after; game hours walked a person a day 1.25 (3.07) before, 1.54 (3.00) after (the most in brackets).
+- **The middle walk** between two doors 1.404 before, 1.323 after (the cross lanes 35 m apart).
+- **The yard:** a new ship is ordered here (one of the seven shipbuilding cities, D34's one price); its yard mends and refits (2 sailcloth, 3 flax and 4 hours a size).
