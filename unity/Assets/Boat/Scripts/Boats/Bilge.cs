@@ -49,7 +49,7 @@ public class Bilge
     public bool Floored => floored;
 
     public float sloshes = Sloshes;
-    public const float Sloshes = 1f;
+    public const float Sloshes = 0.8f;
     public float FloorY => floorY;
     public float FloorWidth => floorWidth;
     public float FloorLength => floorLength;
