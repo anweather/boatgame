@@ -1,16 +1,16 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The great cities' building types and furniture as building kit recipes (C31, D18): eight cities a world can draw from (the chalk city on green downs, the terraced cone, the white grid on salt pans, the bone city on a whalefall, the city on the sleeping giant's back, the stilt city in the mangroves, the town in the mushroom caps, the cliff city of the birds), each with its building types and its furniture made from its own island's entries alone, and the shapes they share (a walled shell, an inside's floor and faces, a sign: a thing hung out and a board for a name in the city's own lettering). A city is asked for by its name, its biome or its great site's id, a type by its name or its role; Make sizes a type to a plot's frontage and depth, Street gives a row of houses no two alike, from the seed.
+// The great cities' building types and furniture as building kit recipes (C31, D18): eight cities a world can draw from (the chalk city on green downs, the terraced cone, the white grid on salt pans, the bone city on a whalefall, the city on the sleeping giant's back, the stilt city in the mangroves, the town in the mushroom caps, the cliff city of the birds), each with its building types and its furniture made from its own island's entries alone, and the shapes they share (a walled shell, an inside's floor and faces, a sign: a thing hung out and a board for a name in the city's own lettering). A city is asked for by its name, its biome, its great site's id or its city theme's id, a type by its name or its role; Make sizes a type to a plot's frontage and depth, Street gives a row of houses no two alike, from the seed.
 public sealed class KitType
 {
     public readonly string name, tells;
-    public readonly KitRole role;
+    public readonly BuildingRole role;
     public readonly bool open;
     public readonly float frontage, depth;
     public readonly System.Action<KitRecipe> make;
 
-    public KitType(string name, KitRole role, bool open, float frontage, float depth, System.Action<KitRecipe> make, string tells)
+    public KitType(string name, BuildingRole role, bool open, float frontage, float depth, System.Action<KitRecipe> make, string tells)
     {
         this.name = name;
         this.role = role;
@@ -45,13 +45,13 @@ public sealed class KitCity
         string n = name.Trim().ToLowerInvariant();
         foreach (var t in types)
             if (t.name == n) return t;
-        KitRole? role = n switch
+        BuildingRole? role = n switch
         {
-            "house" or "houses" or "residential" => KitRole.House,
-            "great" or "great building" or "landmark" or "temple" => KitRole.Great,
-            "market" or "market square" => KitRole.Market,
-            "shop" => KitRole.Shop,
-            "work" or "industrial" => KitRole.Work,
+            "house" or "houses" or "residential" => BuildingRole.House,
+            "great" or "great building" or "landmark" or "temple" => BuildingRole.Great,
+            "market" or "market square" => BuildingRole.Market,
+            "shop" => BuildingRole.Shop,
+            "work" or "industrial" => BuildingRole.Works,
             _ => null,
         };
         if (role == null) return null;
@@ -78,7 +78,8 @@ public static class KitBuildings
         string n = name.Trim().ToLowerInvariant();
         foreach (var c in All)
             if (c.id == n || c.biome == n || c.site == n) return c;
-        return null;
+        var theme = CityThemes.Find(n);
+        return theme != null && theme.kit != n ? City(theme.kit) : null;
     }
 
     public static KitRecipe Make(string city, string type, float frontage, float depth, int seed, int variant = -1)
@@ -99,7 +100,7 @@ public static class KitBuildings
         var c = City(city);
         var t = c?.Piece(piece);
         if (t == null) return null;
-        var r = new KitRecipe(c.id, t.name, KitRole.Furniture, false, t.frontage, t.depth, 0);
+        var r = new KitRecipe(c.id, t.name, BuildingRole.Furniture, false, t.frontage, t.depth, 0);
         t.make(r);
         return r;
     }

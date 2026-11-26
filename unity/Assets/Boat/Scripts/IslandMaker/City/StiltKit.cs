@@ -5,33 +5,33 @@ public static class StiltKit
 {
     const string Id = "stilt";
     const string Mangrove = "stilt.mangrove", Black = "stilt.blackwood", Nipa = "stilt.nipa", Mud = "stilt.mud", Shell = "stilt.shell", Tannin = "stilt.tannin", Wax = "stilt.wax";
-    const float Inset = 0.4f, DeckHeight = 2.2f;
+    const float Inset = 0.4f, Deck = 2.2f;
 
     public static readonly KitCity City = new KitCity(Id, "mangrove", "stiltcity", "the stilt city", "letters set in white shell on a black mangrove board",
         new[]
         {
-            new KitType("stilt house", KitRole.House, false, 6f, 12f, House, "a black mangrove deck on red mangrove stilts over the mud, mud-daubed walls limed with shell, a steep nipa roof, a ladder from the boat"),
-            new KitType("tide temple", KitRole.Great, true, 18f, 18f, Temple, "the great building: a high nipa roof over a deck on the tallest stilts, its sides open to the channels, the tide marks cut on its posts"),
-            new KitType("water market", KitRole.Market, true, 18f, 12f, Market, "a low deck over the water, nipa awnings, canoes moored along it as stalls"),
-            new KitType("smokehouse", KitRole.Shop, true, 6f, 8f, Smokehouse, "mud walls round racks of crab and fish over a slow fire, smoke through the louvre"),
-            new KitType("chandler", KitRole.Shop, true, 6f, 8f, Chandler, "where honey's wax is made into candles: a tannin awning, candles hung in the window"),
-            new KitType("tannery", KitRole.Work, false, 8f, 10f, Tannery, "bark pits under a nipa roof on poles, cloth hung to dry red-brown"),
-            new KitType("canoe yard", KitRole.Work, false, 8f, 16f, CanoeYard, "a long nipa roof on poles over the canoe trestles at the water"),
-            new KitType("walkway", KitRole.Street, false, 12f, 2f, Walkway, "a plank walkway on rope between two houses' decks over a channel"),
+            new KitType("stilt house", BuildingRole.House, false, 6f, 12f, House, "a black mangrove deck on red mangrove stilts over the mud, mud-daubed walls limed with shell, a steep nipa roof, a ladder from the boat"),
+            new KitType("tide temple", BuildingRole.Great, true, 18f, 18f, Temple, "the great building: a high nipa roof over a deck on the tallest stilts, its sides open to the channels, the tide marks cut on its posts"),
+            new KitType("water market", BuildingRole.Market, true, 18f, 12f, Market, "a low deck over the water, nipa awnings, canoes moored along it as stalls"),
+            new KitType("smokehouse", BuildingRole.Shop, true, 6f, 8f, Smokehouse, "mud walls round racks of crab and fish over a slow fire, smoke through the louvre"),
+            new KitType("chandler", BuildingRole.Shop, true, 6f, 8f, Chandler, "where honey's wax is made into candles: a tannin awning, candles hung in the window"),
+            new KitType("tannery", BuildingRole.Works, false, 8f, 10f, Tannery, "bark pits under a nipa roof on poles, cloth hung to dry red-brown"),
+            new KitType("canoe yard", BuildingRole.Works, false, 8f, 16f, CanoeYard, "a long nipa roof on poles over the canoe trestles at the water"),
+            new KitType("walkway", BuildingRole.Street, false, 12f, 2f, Walkway, "a plank walkway on rope between two houses' decks over a channel"),
         },
         new[]
         {
-            new KitType("root stool", KitRole.Furniture, false, 0.5f, 0.5f, Stool, "a mangrove root's crotch cut as a stool; sit"),
-            new KitType("sleeping platform", KitRole.Furniture, false, 2.2f, 1.6f, Bed, "a raised plank platform with a nipa mat under a tannin-dyed net; lie"),
-            new KitType("plank table", KitRole.Furniture, false, 1.2f, 0.8f, Table, "a low black mangrove table, eaten at sitting on the deck"),
-            new KitType("crab pot", KitRole.Furniture, false, 0.6f, 0.6f, CrabPot, "a lidded pot woven of nipa rib with its rope: the store and the trap"),
-            new KitType("shell candle", KitRole.Furniture, false, 0.3f, 0.3f, Candle, "a wax candle stood in a shell on a mangrove peg"),
-            new KitType("mud hearth", KitRole.Furniture, false, 1.2f, 1f, Hearth, "a plank box filled with mud on the deck, the fire on the mud"),
-            new KitType("canoe stall", KitRole.Furniture, false, 4f, 1.2f, CanoeStall, "a dugout moored as a stall, its goods on a board across the gunwales"),
-            new KitType("mooring post", KitRole.Furniture, false, 0.6f, 0.6f, MooringPost, "a mangrove post with a shell bell to call the ferry"),
-            new KitType("rain barrel", KitRole.Furniture, false, 0.8f, 0.8f, Barrel, "a mangrove-staved barrel under the eaves; fresh water"),
-            new KitType("deck bench", KitRole.Furniture, false, 1.8f, 0.5f, DeckBench, "a plank laid on two root stumps at a deck's edge; sit"),
-            new KitType("sign", KitRole.Furniture, false, 1.4f, 0.5f, SignPiece, "a carved crab hung from a mangrove bracket over a shell-lettered board"),
+            new KitType("root stool", BuildingRole.Furniture, false, 0.5f, 0.5f, Stool, "a mangrove root's crotch cut as a stool; sit"),
+            new KitType("sleeping platform", BuildingRole.Furniture, false, 2.2f, 1.6f, Bed, "a raised plank platform with a nipa mat under a tannin-dyed net; lie"),
+            new KitType("plank table", BuildingRole.Furniture, false, 1.2f, 0.8f, Table, "a low black mangrove table, eaten at sitting on the deck"),
+            new KitType("crab pot", BuildingRole.Furniture, false, 0.6f, 0.6f, CrabPot, "a lidded pot woven of nipa rib with its rope: the store and the trap"),
+            new KitType("shell candle", BuildingRole.Furniture, false, 0.3f, 0.3f, Candle, "a wax candle stood in a shell on a mangrove peg"),
+            new KitType("mud hearth", BuildingRole.Furniture, false, 1.2f, 1f, Hearth, "a plank box filled with mud on the deck, the fire on the mud"),
+            new KitType("canoe stall", BuildingRole.Furniture, false, 4f, 1.2f, CanoeStall, "a dugout moored as a stall, its goods on a board across the gunwales"),
+            new KitType("mooring post", BuildingRole.Furniture, false, 0.6f, 0.6f, MooringPost, "a mangrove post with a shell bell to call the ferry"),
+            new KitType("rain barrel", BuildingRole.Furniture, false, 0.8f, 0.8f, Barrel, "a mangrove-staved barrel under the eaves; fresh water"),
+            new KitType("deck bench", BuildingRole.Furniture, false, 1.8f, 0.5f, DeckBench, "a plank laid on two root stumps at a deck's edge; sit"),
+            new KitType("sign", BuildingRole.Furniture, false, 1.4f, 0.5f, SignPiece, "a carved crab hung from a mangrove bracket over a shell-lettered board"),
         });
 
     static void Stilts(KitRecipe r, float x0, float z0, float w, float d, float deck, float every)
@@ -62,7 +62,7 @@ public static class StiltKit
     {
         var v = r.variant;
         float stair = 2.8f, w = r.frontage - Inset * 2f, x0 = Inset, z0 = Inset + stair, d = Mathf.Min(r.depth - z0 - Inset, v.extra == 1 ? 6.4f : 7.6f);
-        float deck = v.tall == 1 ? DeckHeight + 0.6f : DeckHeight;
+        float deck = v.tall == 1 ? Deck + 0.6f : Deck;
         float porch = v.extra == 1 ? 1.4f : 0f;
         Stilts(r, x0, z0, w, d, deck, 2.2f);
         r.floor = deck + 0.08f;
@@ -227,8 +227,8 @@ public static class StiltKit
 
     static void Walkway(KitRecipe r)
     {
-        KitParts.Bridge(r, Black, CityLooks.Rope, Mangrove, 0.2f, r.frontage - 0.2f, 0.3f, r.depth - 0.6f, DeckHeight, 0.4f, 0.06f);
-        r.Block(SolidShape.Box, Black, new Vector3(0.2f, DeckHeight - 0.5f, 0.3f), new Vector3(r.frontage - 0.2f, DeckHeight, r.depth - 0.3f));
+        KitParts.Bridge(r, Black, CityLooks.Rope, Mangrove, 0.2f, r.frontage - 0.2f, 0.3f, r.depth - 0.6f, Deck, 0.4f, 0.06f);
+        r.Block(SolidShape.Box, Black, new Vector3(0.2f, Deck - 0.5f, 0.3f), new Vector3(r.frontage - 0.2f, Deck, r.depth - 0.3f));
     }
 
     static void Stool(KitRecipe r)
