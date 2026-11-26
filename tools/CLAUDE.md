@@ -584,6 +584,12 @@ drift, the first breeze, the canoe let go heeled, the great and ordinary storms'
 runner (`tools/check/tests.cs`) leaves the long ones out unless `--all` or `--only` (T21). On the PC (2026-11-20) the long set took 19 min (40 tests; `FogTests.AFogLastsItsMinutes` 4.2 min, `WorldWrapTests`' hand-over 2.0, the weather across the seam 1.8). Run side by side a fixture a core (NUnit `Parallelizable`, the pace- and kind-changing fixtures alone) it was slower, not faster: over 31 min and not done, one core busy (the weather's caches are kept a thread each, `[ThreadStatic]`, so each worker makes them again); so it runs one at a time. Tried again on the Mac (T39, fixtures side by side, 8 workers): five tests failed
 (timings and a plan kept by the seed) and it hung on one core for over 80 min.
 
+A test of cost (T88, `ForestTreeTests.CheapOnTheWorkerThread`) holds the work done, not the time: the placing
+counts what it does (a `ForestTrees.Tally`: places tried, ground samples, squares visited, trees compared ...) and
+the test holds the counts exactly, which no machine's load moves. The clock is kept only as a loose alarm: the
+fastest of five against a fixed reference loop timed in the same test (the placing's measured share of it, by 2),
+so a busy machine passes and a threefold slowdown fails.
+
 What reaches into the engine stays apart in its own file of the same class:
 `Sky.cs` beside `SkyFigures.cs`, `WeatherHere.cs` and `CloudNoise.cs`, `Pace.cs` beside `PaceSettings.cs`,
 `SeaWavesForJobs.cs` (the jobs' and the surf's Unity maths),
