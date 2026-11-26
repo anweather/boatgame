@@ -10,6 +10,12 @@ public static class Program
     {
         string what = args.Length > 0 ? args[0] : "census";
         if (what == "buildings") return BuildingSheet.Run(args);
+        if (what == "citytable")
+        {
+            var chosen = args.Length > 1 ? args.Skip(1).ToArray() : new[] { "1:1", "1:2", "1:3", "1:4", "1:5", "9:grid", "13:bone", "5:stilt", "4:caps" };
+            CityTool.Table(chosen.Select(x => int.Parse(x.Split(':')[0])).ToArray(), chosen.Select(x => x.Split(':')[1]).ToArray());
+            return 0;
+        }
         int seed = args.Length > 1 ? int.Parse(args[1]) : 1;
         switch (what)
         {
@@ -87,11 +93,14 @@ public static class Program
             case "talk":
                 TalkTool.Run(seed, args.Length > 2 ? args[2] : "docs/design/studies/talk-D50");
                 return 0;
+            case "towns":
+                CityTool.Towns(seed, args.Length > 2 ? args[2] : "chalk");
+                return 0;
             case "world":
                 WorldMap(seed, args.Length > 2 ? args[2] : "world.png");
                 return 0;
         }
-        Console.WriteLine("islands census|sheet|world|cities|regions|city|themes|talk|mouth|asks|faults [seed] [out.png] [count] [world]");
+        Console.WriteLine("islands census|sheet|world|cities|regions|city|citytable|towns|themes|talk|mouth|asks|faults [seed] [out.png] [count] [world]");
         return 1;
     }
 

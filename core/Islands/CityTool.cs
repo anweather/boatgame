@@ -1,4 +1,4 @@
-// The great cities' tool lines (C30): `regions <seed>` prints the five cities and every settlement's city, distance share and traits; `city <seed> <n or theme>` prints one city's plan (its counts, zones, roads by rank, furniture, signs and cost) and draws it from above in characters; `themes <from> <to>` prints each seed's five cities and their themes.
+// The great cities' tool lines (C30, C32): `regions <seed>` prints the five cities and every settlement's city, distance share and traits; `city <seed> <n or theme>` prints one city's plan (its counts, zones, roads by rank, furniture, signs and cost) and draws it from above in characters; `themes <from> <to>` prints each seed's five cities and their themes; `towns <seed> <n or theme>` lays a town of each trait level after one city; `cities <seed:which>...` prints the table of houses, works, roads and zones.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -8,7 +8,8 @@ using UnityEngine;
 
 public static class CityTool
 {
-    public const float PictureColumn = 6f, PictureRow = 12f, PictureMargin = 90f;
+    public const float PictureColumn = 6f, PictureRow = 12f, PictureMargin = 90f, TownPictureColumn = 3f, TownPictureRow = 6f, TownPictureMargin = 40f;
+    public const int TownTries = 6;
 
     sealed class World1
     {
@@ -121,6 +122,73 @@ public static class CityTool
         Console.WriteLine(Picture(shape, plan));
     }
 
+    public static void Towns(int seed, string which)
+    {
+        var w = Make(seed);
+        int c = int.TryParse(which, out int n) ? n - 1 : w.ws.cityKeys.FindIndex(k => w.ws.ThemeOf(k).id == which);
+        int cityKey = w.ws.cityKeys[c];
+        var city = w.ws.ThemeOf(cityKey);
+        var weather = GroundLayers.WeatherFrom(seed);
+        Console.WriteLine($"# Towns after {w.ws.NameOf(cityKey)}, {city.name}, seed {seed}: one of each trait level, near (a share under {CityRegions.PlanBelow}), middle (under {CityRegions.RoofBelow}) and edge, each on the island of its band (of the largest that hold no great site) whose ground holds it best");
+        foreach (var (level, lo, hi) in new[] { ("near", 0f, CityRegions.PlanBelow), ("middle", CityRegions.PlanBelow, CityRegions.RoofBelow), ("edge", CityRegions.RoofBelow, 9f) })
+        {
+            var band = w.placed.Where(p => p.key != cityKey && w.ws.GrantOf(p) != SiteGrant.City && w.ws.GrantOf(p) != SiteGrant.Great && w.regions.byKey.TryGetValue(p.key, out var r) && r.city == c && r.share >= lo && r.share < hi && (level == "edge" || !r.edge))
+                .OrderByDescending(p => p.recipe.EstimatedLand).ThenBy(p => p.key).Take(TownTries).ToList();
+            if (band.Count == 0)
+            {
+                Console.WriteLine($"## {level}: no island of the region in this band");
+                continue;
+            }
+            var tried = new (PlacedIsland p, IslandShape shape, CityPlan plan)[band.Count];
+            Parallel.For(0, band.Count, new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount) }, k =>
+            {
+                var p = band[k];
+                var shape = IslandMaker.Fitted(p.recipe, out _);
+                var sites = IslandMaker.Settle(shape, w.ws.GrantOf(p));
+                tried[k] = (p, shape, TownPlans.Lay(shape, sites, city, w.regions.byKey[p.key].traits, w.ws.NameOf(p.key), weather));
+            });
+            var (pick, shape, plan) = tried.OrderByDescending(x => Math.Min(1f, x.plan.Houses / (float)Math.Max(1, x.plan.housesWanted))).ThenByDescending(x => x.plan.Houses).First();
+            var region = w.regions.byKey[pick.key];
+            Console.WriteLine();
+            Console.WriteLine($"(chosen of the {band.Count} largest islands of the band as the one whose ground holds its town best: {string.Join(", ", tried.Select(x => $"{w.ws.NameOf(x.p.key)} {x.plan.Houses} of {x.plan.housesWanted}"))})");
+            var t = plan.theme;
+            Console.WriteLine($"## {level}: {plan.name}, square ({pick.i},{pick.j}), {Km(region.d)} km from {w.ws.NameOf(cityKey)} of {Km(region.D)} km (share {region.share:0.00}){(region.edge ? $", at the edge with {w.ws.NameOf(w.ws.cityKeys[region.other])}" : "")}");
+            Console.WriteLine($"island: {shape.recipe.Line()}; its own best theme {TownPlans.Own(shape.recipe.biome, shape.recipe.form).id}");
+            Console.WriteLine($"takes from its city: {region.traits.Line()}; so its plan is {t.layout} ({t.majors}), its house {t.house}, its roof {t.roof}, its colour {t.colour}, its mark {t.mark}");
+            Console.WriteLine($"materials (its own biome's): {plan.materials.Line()}");
+            Console.WriteLine($"people {plan.people}: {plan.housesWanted} houses wanted, {plan.Houses} laid; {plan.plots.Count} buildings in all, {TownPlans.Radius * 2f:0} m across; market {(plan.market - plan.quay).magnitude:0} m from the landing");
+            Console.WriteLine("buildings by name (and the kit recipe each is raised from): " + string.Join(", ", plan.plots.GroupBy(x => x.type).OrderBy(g => g.Key.name).Select(g => $"{g.Key.name} {g.Count()} ({g.Key.kitCity}: {g.Key.kit})")));
+            Console.WriteLine("named: " + string.Join(", ", plan.plots.Where(x => x.name != null).Select(x => x.name).Concat(plan.streets.Where(x => x.name != null).Select(x => x.name))));
+            Console.WriteLine("road by rank: " + string.Join(", ", Enum.GetValues(typeof(RoadRank)).Cast<RoadRank>().Select(r => $"{r} {plan.streets.Where(x => x.rank == r && x.kind != CityStreetKind.Bridge).Sum(x => x.Length):0} m")));
+            Console.WriteLine("what gave to fit the houses: " + (plan.gave.Count == 0 ? "nothing" : string.Join("; ", plan.gave)) + "; absent: " + (plan.absent.Count == 0 ? "none" : string.Join("; ", plan.absent)));
+            Console.WriteLine(Picture(shape, plan, TownPictureColumn, TownPictureRow, TownPictureMargin));
+        }
+    }
+
+    public static void Table(int[] seeds, string[] which)
+    {
+        Console.WriteLine("| city | theme | houses wanted | houses laid | works laid | works absent (and why) | major road m | minor road m | lane m | bridges m | plots by zone |");
+        Console.WriteLine("|---|---|---|---|---|---|---|---|---|---|---|");
+        for (int k = 0; k < seeds.Length; k++)
+        {
+            var (p, shape, sites, ws) = Settled(seeds[k], which[k]);
+            var plan = sites.city;
+            var t = plan.theme;
+            int all = Math.Max(1, plan.plots.Count);
+            string Road(RoadRank r) => plan.streets.Where(s => s.rank == r && s.kind != CityStreetKind.Bridge).Sum(s => s.Length).ToString("0");
+            var works = t.buildings.Where(b => t.Needed(b)).Select(b => $"{b.name} {plan.plots.Count(x => x.type == b)}");
+            var zones = Enum.GetValues(typeof(CityZone)).Cast<CityZone>().Where(z => plan.plots.Any(x => x.zone == z)).Select(z => $"{z} {100f * plan.plots.Count(x => x.zone == z) / all:0}%");
+            Console.WriteLine($"| {plan.name} (seed {seeds[k]}) | {t.id} | {plan.housesWanted} | {plan.Houses} | {string.Join(", ", works)} | {(plan.absent.Count == 0 ? "none" : string.Join("; ", plan.absent))} | {Road(RoadRank.Major)} | {Road(RoadRank.Minor)} | {Road(RoadRank.Lane)} | {plan.streets.Where(s => s.kind == CityStreetKind.Bridge).Sum(s => s.Length):0} | {string.Join(", ", zones)} |");
+        }
+        Console.WriteLine();
+        Console.WriteLine("What gave to fit the houses:");
+        for (int k = 0; k < seeds.Length; k++)
+        {
+            var (_, _, sites, _) = Settled(seeds[k], which[k]);
+            Console.WriteLine($"- {sites.city.name} ({sites.city.theme.id}): " + (sites.city.gave.Count == 0 ? "nothing: the first rows held them" : string.Join("; ", sites.city.gave)) + $"; major spurs laid to works: {sites.city.spurs}");
+        }
+    }
+
     static void Print(int seed, PlacedIsland p, IslandShape shape, CityPlan plan, WorldSites ws, float settleMs, List<float> times)
     {
         var t = plan.theme;
@@ -135,6 +203,8 @@ public static class CityTool
         int all = Math.Max(1, plan.plots.Count);
         Console.WriteLine("plots by zone: " + string.Join(", ", Enum.GetValues(typeof(CityZone)).Cast<CityZone>().Select(z => $"{z} {100f * plan.plots.Count(x => x.zone == z) / all:0}%")) + $"; dwellings by standing: high {plan.plots.Count(x => x.type.zone == CityZone.Dwelling && x.standing == Standing.High)}, middle {plan.plots.Count(x => x.type.zone == CityZone.Dwelling && x.standing == Standing.Middle)}, low {plan.plots.Count(x => x.type.zone == CityZone.Dwelling && x.standing == Standing.Low)}");
         Console.WriteLine("road by rank: " + string.Join(", ", Enum.GetValues(typeof(RoadRank)).Cast<RoadRank>().Select(r => $"{r} {plan.streets.Where(s => s.rank == r && s.kind != CityStreetKind.Bridge).Sum(s => s.Length):0} m ({plan.streets.Count(s => s.rank == r && s.kind != CityStreetKind.Bridge)} pieces, {2f * CityLayouts.HalfOf(r):0} m wide, steepest {CityLayouts.GradeOf(r):0.00})")) + $"; bridges {plan.streets.Where(s => s.kind == CityStreetKind.Bridge).Sum(s => s.Length):0} m");
+        Console.WriteLine("what gave to fit the houses: " + (plan.gave.Count == 0 ? "nothing" : string.Join("; ", plan.gave)));
+        Console.WriteLine("works absent: " + (plan.absent.Count == 0 ? "none" : string.Join("; ", plan.absent)) + $"; major spurs laid to works: {plan.spurs}");
         Console.WriteLine("quarters: " + string.Join(", ", plan.quarters.Select(q => $"{q.name} ({q.kind})")));
         Console.WriteLine("named streets: " + string.Join(", ", plan.streets.Where(s => s.name != null).Select(s => $"{s.name} ({s.rank}, {s.Length:0} m)")));
         Console.WriteLine("open shops: " + string.Join(", ", plan.plots.Where(x => x.type.role == BuildingRole.Shop).Select(x => $"{x.name} (sign: {x.sign} and its name)")));
@@ -143,31 +213,33 @@ public static class CityTool
         Console.WriteLine($"cost: settling the whole island {settleMs:0} ms of processor time; the city's plan alone {string.Join(", ", times.Select(x => x.ToString("0")))} ms of processor time (one thread, not tiled)");
     }
 
-    public static string Picture(IslandShape shape, CityPlan plan)
+    public static string Picture(IslandShape shape, CityPlan plan) => Picture(shape, plan, PictureColumn, PictureRow, PictureMargin);
+
+    public static string Picture(IslandShape shape, CityPlan plan, float column, float row, float margin)
     {
-        float reach = plan.radius + PictureMargin;
-        int cols = Mathf.CeilToInt(2f * reach / PictureColumn), rows = Mathf.CeilToInt(2f * reach / PictureRow);
+        float reach = plan.radius + margin;
+        int cols = Mathf.CeilToInt(2f * reach / column), rows = Mathf.CeilToInt(2f * reach / row);
         var sb = new StringBuilder();
-        sb.AppendLine($"from above, north up, a column {PictureColumn} m and a row {PictureRow} m: ~ sea, . beach, ^ cliff, , gardens and fields, _ pans, o caps, * market, Q quay, # major road, = minor street, - lane, : bridge, | the bank;");
+        sb.AppendLine($"from above, north up, a column {column} m and a row {row} m: ~ sea, . beach, ^ cliff, , gardens and fields, _ pans, o caps, * market, Q quay, # major road, = minor street, - lane, : bridge, | the bank;");
         sb.AppendLine("plots by zone: W waterfront, M market, C craft, S store, G the great building, V civic or sacred, D dwelling of high standing, d dwelling, p poor dwelling");
         for (int r = 0; r < rows; r++)
         {
             for (int c = 0; c < cols; c++)
             {
-                var p = plan.centre + new Vector2(-reach + (c + 0.5f) * PictureColumn, reach - (r + 0.5f) * PictureRow);
-                sb.Append(Cell(shape, plan, p));
+                var p = plan.centre + new Vector2(-reach + (c + 0.5f) * column, reach - (r + 0.5f) * row);
+                sb.Append(Cell(shape, plan, p, column, row));
             }
             sb.AppendLine();
         }
         return sb.ToString();
     }
 
-    static char Cell(IslandShape shape, CityPlan plan, Vector2 p)
+    static char Cell(IslandShape shape, CityPlan plan, Vector2 p, float column, float row)
     {
         foreach (var x in plan.plots)
         {
             var d = p - x.at;
-            if (Mathf.Abs(Vector2.Dot(d, x.Side)) <= x.width * 0.5f + PictureColumn * 0.3f && Mathf.Abs(Vector2.Dot(d, x.front)) <= x.depth * 0.5f + PictureRow * 0.3f) return Letter(plan, x);
+            if (Mathf.Abs(Vector2.Dot(d, x.Side)) <= x.width * 0.5f + column * 0.3f && Mathf.Abs(Vector2.Dot(d, x.front)) <= x.depth * 0.5f + row * 0.3f) return Letter(plan, x);
         }
         if ((p - plan.quay).magnitude < 8f || Segment(p, plan.quay, plan.quayEnd) < 4f) return 'Q';
         if ((p - plan.market).magnitude < plan.marketRadius) return '*';
@@ -178,7 +250,7 @@ public static class CityTool
             if (!s.way.Near(p)) continue;
             int rank = s.kind == CityStreetKind.Bridge ? 3 : (int)s.rank;
             if (rank >= best) continue;
-            if (s.way.Nearest(p, out _) <= s.way.halfWidth + PictureColumn * 0.4f)
+            if (s.way.Nearest(p, out _) <= s.way.halfWidth + column * 0.4f)
             {
                 best = rank;
                 road = rank == 0 ? '#' : rank == 1 ? '=' : rank == 2 ? '-' : ':';

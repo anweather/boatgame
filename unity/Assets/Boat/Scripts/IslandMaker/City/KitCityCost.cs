@@ -21,7 +21,7 @@ public static class KitCityCost
 
     public static float Share(float within) => Mathf.Min(1f, within * within / (Across * Across * 0.25f));
 
-    public static int HouseTypes(KitCity c) => Mathf.Max(1, System.Array.FindAll(c.types, t => t.role == KitRole.House).Length);
+    public static int HouseTypes(KitCity c) => Mathf.Max(1, System.Array.FindAll(c.types, t => t.role == BuildingRole.House).Length);
 
     public static float NearShare => Share(NearWithin);
 
@@ -29,10 +29,10 @@ public static class KitCityCost
 
     public static int Count(KitType t) => t.role switch
     {
-        KitRole.Great or KitRole.Market => 1,
-        KitRole.Shop => ShopsEach,
-        KitRole.Work => WorksEach,
-        KitRole.Street => StreetEach,
+        BuildingRole.Great or BuildingRole.Market => 1,
+        BuildingRole.Shop => ShopsEach,
+        BuildingRole.Works => WorksEach,
+        BuildingRole.Street => StreetEach,
         _ => 0,
     };
 
@@ -41,20 +41,20 @@ public static class KitCityCost
         var cost = new Cost { city = c.id };
         int others = 0;
         foreach (var t in c.types)
-            if (t.role != KitRole.House) others += Count(t);
+            if (t.role != BuildingRole.House) others += Count(t);
         cost.houses = Buildings - others;
         float nearShare = NearShare;
         double nearTris = 0, middleTris = 0;
         int farLandmarks = 0;
         foreach (var t in c.types)
         {
-            int n = t.role == KitRole.House ? cost.houses / HouseTypes(c) : Count(t);
+            int n = t.role == BuildingRole.House ? cost.houses / HouseTypes(c) : Count(t);
             cost.counts[t.name] = n;
             var r = KitBuildings.Make(c, t, 1);
             nearTris += n * (nearShare * r.OutsideTriangles + InsideShare * r.InsideTriangles);
             middleTris += n * (1f - nearShare) * r.BlockTriangles;
             r.Footprint(out _, out var top);
-            if (t.role == KitRole.Great || top.y >= LandmarkHigh) farLandmarks += n * r.BlockTriangles;
+            if (t.role == BuildingRole.Great || top.y >= LandmarkHigh) farLandmarks += n * r.BlockTriangles;
         }
         float pieces = 0f;
         foreach (var f in c.furniture) pieces += KitBuildings.Furniture(c.id, f.name).NearTriangles;
@@ -65,7 +65,7 @@ public static class KitCityCost
         int chunks = Mathf.CeilToInt(Mathf.PI * NearWithin * NearWithin / (NearChunk * NearChunk));
         cost.nearDraws = chunks * NearMaterials + Quarters * MiddleMaterials;
         double allBlocks = 0;
-        foreach (var t in c.types) allBlocks += (t.role == KitRole.House ? cost.houses / HouseTypes(c) : Count(t)) * KitBuildings.Make(c, t, 1).BlockTriangles;
+        foreach (var t in c.types) allBlocks += (t.role == BuildingRole.House ? cost.houses / HouseTypes(c) : Count(t)) * KitBuildings.Make(c, t, 1).BlockTriangles;
         cost.middleTris = Mathf.RoundToInt((float)allBlocks);
         cost.middleDraws = Quarters * MiddleMaterials;
         cost.farTris = Buildings * FarQuadTris + farLandmarks;

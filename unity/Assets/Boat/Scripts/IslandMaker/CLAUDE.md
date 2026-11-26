@@ -210,9 +210,10 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   the slips, the fish landing, the salting house, the try-works, within 8 m of the sea; a slip may stand into the shallows
   to 2 m); what smokes or stinks (`smoky`) is placed downwind (`plan.wind`, the weather's side) and no house of high
   standing lies downwind of any of it (or, for the cone and the giant, `ZoneBy.Height`: none lies below it); the noisy
-  (`noisy`) and the smoky are 40 m or more from the high houses; the market where the major roads meet, 30 to 500 m from
-  the quay; the stores between the quay and the market; the smith by water, the miller on the summit, the weaver facing
-  north; the great building on the best ground in sight of the sea (it sees open sea on 2 or more of 16 bearings);
+  (`noisy`) and the smoky are 40 m or more from the high houses; the market where the major roads meet, 30 to 250 m from
+  the quay (`MarketFromQuayMost`; a site further out has its market drawn back toward the quay, C32); the stores between
+  the quay and the market (within 80 m of the way between them); the smith by water, the miller on the summit, the weaver
+  facing north; the great building on the best ground in sight of the sea (it sees open sea on 2 or more of 16 bearings);
   sacred ground 25 m clear of any house; the inn within 160 m of the quay; the poorest quarter of the houses low and
   downwind, a fifth high, dry and upwind.
 - **Names and signs:** the city's name is on its quay (and over its gates where it has a bank), with its mark; a named
@@ -221,8 +222,28 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   is `plan.furniture` by kind: a well-head in the market, its stalls, troughs, bollards along the quay, lamp posts every
   25 m and benches every 60 m along the major roads, and the theme's own (rope lifts, lanterns, mooring piles, ladders).
 - **Tools:** `dotnet run --project core/Islands -c Release -- regions <seed>` (the five cities and every settlement's
-  region), `city <seed> <1..5 or a theme's id>` (one city's counts, zones, roads by rank, furniture, signs, cost and its
-  picture in characters), `themes <from> <to>`. Tests: `CityThemesTests`, `CityPlanTests` (long).
+  region), `city <seed> <1..5 or a theme's id>` (one city's counts, zones, roads by rank, what gave, the works absent, furniture,
+  signs, cost and its picture in characters), `citytable [seed:which ...]` (the table of houses, works, roads and zones;
+  seed 1's five and one of each other theme by default), `towns <seed> <1..5 or a theme>` (a town of each trait level after
+  one city, with its picture), `themes <from> <to>`. Tests: `CityThemesTests`, `CityPlanTests` (long).
+
+- **Filled out (C32):** every city houses its people (a house to five, a quarter poor, the shops and the inn taken
+  from houses on top): the theme's own rows first, then, while short, `Infill`: narrower plots (`CityTheme.leastFront`)
+  on both sides of every street and lane (but the cone's and the cliff's, backed against the face), a second row on back
+  lanes behind the streets, new minor side streets (`SideStreets`, every 30 m of free land, 110 m long at most) with
+  their joins, and shallower plots, up to three rounds; the white grid instead splits its whole cells into two houses back
+  to back and builds on half cells, and keeps its pans to the lowest cells the houses leave (`GridHouses`); each step that
+  gave is said in `plan.gave`. Every works, yard, store and sacred ground of the theme is laid (`Ensure`, `Spot`: beside
+  any street, or on the shore for what needs the water, from three points along every 3 degrees, stepped inland), joined
+  by a **works spur** (a major road from the major roads, kept only if the majors stay one) where it lies off them, or
+  stated in `plan.absent` with why; the fish landing may stand wholly on the beach (`BuildingType.wades`). Every theme
+  has a yard (the grid's mending slip, the caps' root slip and the cliff's cave slip added) but the giant's, whose stand-in
+  is the pontoon (`yardInstead`, `byDesign`). Every building type names its kit recipe (`BuildingType.kit`, `kitCity`;
+  `CityThemes.HasRecipe`), its own or a **borrowed recipe**. Towns after their city: `TownPlans.Lay` lays a town of 220 m
+  across by the city's layout rule, its plan, house and roof from the city or its own island's best theme by the fading
+  rule, its colour and mark the city's, its materials its own biome's, its people as many as its ground holds.
+  Tests: `CityPlanTests` (houses, works, the market's walk, recipes),
+  `CityBuildingsTests.EveryThemesBuildingTypeIsRaisedFromARecipeOfItsOwnCitysKit`.
 - **The great cities' buildings** (C31): `City/` holds each city's building types and furniture as building kit
   recipes, their looks from the biomes' entries, and a whole city's cost; `unity/docs/building-kit.md` has the detail,
   `CityBuildingsTests` the rules, `buildings <city|all> [folder]` the sheets.
@@ -280,8 +301,8 @@ The plan is all plain data. Unity raises, for a city within its whole step: each
 and size at `plot.Building` (its front along `plot.front`, at `plot.floor`), open ones with insides; each street as a
 paved band at its points' heights (only the main street is cut into the ground; the giant's are laid on the hide; the
 hulks' are deck planks at the sea's height); the floating quays, the bank, the pans, the caps; the furniture by kind; the
-signs with their words and pictures; and, for the hulks, every berth set on the sea's height each frame (`DeckAt`). The
-building types meet the kit's recipes (another builder's `CityBuildings*`) by name and size.
+signs with their words and pictures; and, for the hulks, every berth set on the sea's height each frame (`DeckAt`). Each
+building type is raised from its kit recipe (`BuildingType.kit` in `KitBuildings.City(kitCity)`), sized to the plot.
 
 ## Rules
 

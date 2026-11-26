@@ -32,7 +32,7 @@ public class CityBuildingsTests
         {
             Assert.That(c.types.Length, Is.InRange(5, 10), c.id);
             Assert.That(c.furniture.Length, Is.GreaterThanOrEqualTo(6), c.id);
-            foreach (var role in new[] { KitRole.House, KitRole.Great, KitRole.Market, KitRole.Shop })
+            foreach (var role in new[] { BuildingRole.House, BuildingRole.Great, BuildingRole.Market, BuildingRole.Shop })
                 Assert.IsTrue(c.types.Any(t => t.role == role), $"{c.id} has a {role}");
             Assert.IsTrue(c.types.Count(t => t.open) >= 3, $"{c.id}: the great building, the market and a shop are open");
             Assert.IsTrue(c.furniture.Any(f => f.name == "sign"), $"{c.id} has a sign");
@@ -51,9 +51,9 @@ public class CityBuildingsTests
         Assert.AreEqual("cap", KitBuildings.City("Cap").id);
         foreach (var c in KitBuildings.All)
         {
-            Assert.AreEqual(KitRole.House, c.Type("house").role, c.id);
-            Assert.AreEqual(KitRole.Great, c.Type("great building").role, c.id);
-            Assert.AreEqual(KitRole.Market, c.Type("market").role, c.id);
+            Assert.AreEqual(BuildingRole.House, c.Type("house").role, c.id);
+            Assert.AreEqual(BuildingRole.Great, c.Type("great building").role, c.id);
+            Assert.AreEqual(BuildingRole.Market, c.Type("market").role, c.id);
         }
         var r = KitBuildings.Make("chalk", "house", 8f, 14f, 9);
         Assert.AreEqual(8f, r.frontage);
@@ -151,7 +151,7 @@ public class CityBuildingsTests
         var faults = new List<string>();
         foreach (var (c, r) in Buildings())
         {
-            if (r.role == KitRole.Street) continue;
+            if (r.role == BuildingRole.Street) continue;
             if (r.doors.Count == 0) faults.Add($"{c.id} {r.type} has no door");
             foreach (var d in r.doors)
             {
@@ -300,7 +300,7 @@ public class CityBuildingsTests
     {
         foreach (var c in KitBuildings.All)
         {
-            var house = c.types.First(t => t.role == KitRole.House);
+            var house = c.types.First(t => t.role == BuildingRole.House);
             var plots = Enumerable.Range(0, KitVariant.Count).Select(_ => new Vector2(house.frontage, house.depth)).ToList();
             foreach (int seed in new[] { 1, 7, 123 })
             {
@@ -328,7 +328,7 @@ public class CityBuildingsTests
     public void ShopsHangAThingAndANameBoard()
     {
         foreach (var c in KitBuildings.All)
-            foreach (var t in c.types.Where(t => t.role == KitRole.Shop))
+            foreach (var t in c.types.Where(t => t.role == BuildingRole.Shop))
             {
                 var r = KitBuildings.Make(c, t, 1);
                 Assert.IsFalse(string.IsNullOrEmpty(r.sign), $"{c.id} {t.name} hangs nothing");
@@ -400,5 +400,27 @@ public class CityBuildingsTests
             Assert.LessOrEqual(k.nearDraws, KitCityCost.NearDrawsBar, c.id);
         }
         TestContext.Out?.WriteLine(KitCityCost.Table());
+    }
+
+    [Test]
+    public void EveryThemesBuildingTypeIsRaisedFromARecipeOfItsOwnCitysKit()
+    {
+        Assert.AreEqual(9, CityThemes.All.Length);
+        Assert.AreEqual(CityThemes.All.Length, CityThemes.All.Select(t => t.kit).Distinct().Count());
+        foreach (var theme in CityThemes.All)
+        {
+            var kit = CityThemes.KitOf(theme);
+            Assert.IsNotNull(kit, theme.id);
+            foreach (var b in theme.buildings)
+            {
+                Assert.IsTrue(CityThemes.HasRecipe(theme, b), $"{theme.id}: {b.name} ({b.kit ?? "no recipe named"})");
+                var t = kit.Type(b.kit);
+                var r = t != null ? KitBuildings.Make(kit.id, t.name, b.width, b.depth, 1) : KitBuildings.Furniture(kit.id, b.kit);
+                Assert.IsNotNull(r, $"{theme.id}: {b.name}");
+                if (t != null) Assert.AreEqual(b.width, r.frontage, $"{theme.id}: {b.name} sized to its plot");
+            }
+        }
+        Assert.AreEqual("house", CityThemes.Find("chalk").Of(BuildingRole.House).kit);
+        Assert.AreEqual("half-sunk hull", System.Array.Find(CityThemes.Find(CityThemes.Hulks).buildings, b => b.name == "drowned bell").kit);
     }
 }
