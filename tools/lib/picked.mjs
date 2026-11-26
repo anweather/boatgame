@@ -155,7 +155,7 @@ export function survey({ tracked, read, map }) {
   const fileEdges = new Map([...units.values()].map((u) => [u.file, namedTypes(u.text, byFile, u.file)]));
   const classes = new Map();
   for (const u of units.values()) for (const c of u.classes) classes.set(c, u.file);
-  return { units, edges, fileEdges, classes, testProject, inTests, testFiles };
+  return { units, edges, fileEdges, classes, testProject };
 }
 
 export function modulesUsed(file, s) {
@@ -254,7 +254,6 @@ export function pick(changed, { s, tm, map, exists = () => true, before = () => 
     if (what === null) { everything ??= `${f} is in no module and no path row`; why.push(`${f}: in no module and no path row, so everything`); continue; }
     if (what === 'everything') { everything ??= `${f} moves every test`; why.push(`${f}: everything`); continue; }
     if (what === 'nothing') continue;
-    if (s.units.has(f)) { own.add(f); continue; }
     if (f.endsWith('.cs')) { if (exists(f)) { everything ??= `${f} is core code the test project does not compile`; } continue; }
   }
   const base = (f) => f.split('/').pop();
