@@ -3,6 +3,9 @@ using UnityEngine;
 // The player on its own feet (B170, split from Sailor.cs): stepping, diving or jumping off a boat's edge (B240: a jump at the edge always goes over; into water DiveDeep deep or more under where you would land it is a dive, else an ordinary hop down onto the bottom, the sand or the dock, on your feet), walking, wading and swimming ashore and in the shallows, climbing aboard a boat taken hold of, crouching, sitting and lying, the pace underfoot.
 public partial class Sailor
 {
+    System.Func<bool> sitAshore, lieAshore;
+    float settleGround;
+
     void Leap(Vector3 way, bool dive)
     {
         var push = dive ? boat.Root.Body.GetPointVelocity(transform.position) : Vector3.zero;
@@ -134,7 +137,8 @@ public partial class Sailor
             floatAt = water;
         }
         if (Swimming) InAir = false;
-        Settle(restPressed, move.magnitude > 0.2f, !Swimming && !InAir && depth < Rest.Wet, () => SitAshore(ground), () => LieAshore(ground));
+        settleGround = ground;
+        Settle(restPressed, move.magnitude > 0.2f, !Swimming && !InAir && depth < Rest.Wet, sitAshore ??= () => SitAshore(settleGround), lieAshore ??= () => LieAshore(settleGround));
 
         var heading = Quaternion.Euler(0f, yaw, 0f) * new Vector3(move.x, 0f, move.y);
         if (!Swimming && Gangway.Instance is { } gangway && gangway.TakesAboard(at, heading, underfoot))

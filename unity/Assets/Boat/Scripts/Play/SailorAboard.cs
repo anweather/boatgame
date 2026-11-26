@@ -2,6 +2,8 @@ using UnityEngine;
 
 public partial class Sailor
 {
+    System.Func<bool> sitAboard, lieAboard;
+
     void OnDeckFrame(Vector2 move, bool[] hand, bool jump, bool rest)
     {
         if (OnALadder)
@@ -28,7 +30,7 @@ public partial class Sailor
 
         bool fixedHand = System.Array.Exists(Holding, h => h != null && h.grip is Grip.Tiller or Grip.Oar or Grip.Sheet or Grip.Halyard or Grip.Anchor);
         bool bails = System.Array.Exists(Holding, h => h != null && h.grip == Grip.Bucket) && Mathf.Abs(move.y) > 0.3f;
-        Settle(rest, move.magnitude > 0.2f && !fixedHand && !bails, true, SitAboard, LieAboard);
+        Settle(rest, move.magnitude > 0.2f && !fixedHand && !bails, true, sitAboard ??= SitAboard, lieAboard ??= LieAboard);
         if (GustThrows()) return;
         Work(move);
         if (boat == null) return;

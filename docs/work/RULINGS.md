@@ -83,6 +83,41 @@ New ones are added here by the curator, newest last.
   signs, names, the chart) are welcome; interface text that tells the player what to press or do stays out. To be
   written as a decision amending D7 and D16.
 
+## The user's answers of 2026-11-26 (morning): the frame-rate line, city buildings, people who speak and their days
+
+- The looking-down frame-rate line stays at 350 (was 381): "Keep 350".
+- City building types with no kit recipe of their own (97 of 125): "Shipyards first, then the rest": a cloud job writes the four slips' recipes first, then the other borrowed types city by city.
+- Talk with a person starts and ends by a wave (an open hand raised at them), not by standing near and looking: "Wave at them".
+- Spoken words: lettering in the air by the speaker for the player addressed; bystanders farther off hear only the murmur and see no words: "Lettering plus a murmur only when far".
+- Voices: a wordless murmur made by the game, each city its own rhythm: "A wordless murmur per city".
+- Distances in speech are said in the world's own (20-minute) days: "The world's own days".
+- Unasked, a person within about 12 m calls a danger warning and their ask (token held out): "Warnings and their job offer".
+- Directions: two legs, then "ask again at ...".
+- City people walk at a slower stroll, about two thirds of the player's pace: "A slower stroll".
+- Night: each city keeps its own watch (a few stay up for that city's reason), the rest sleep.
+- The giant's hour: the same hour every day for a world.
+- Every ask on the board is given by a person with a real need (the board is where their tokens hang): "Every job comes from a person".
+- Hunger: one town store; the poor go hungry first.
+- A person's reason is said now and then as they pass (a murmur unless close); where they live only when talked to.
+
+## The user's answers of 2026-11-26 (morning, second part): cloud jobs, the chart, the updater, dice, upkeep, the next release, the screen-wait test, sandcastles, the golden pictures
+
+- Cloud jobs: strip the automatically attached connectors (Claude Docs, Claude Code Remote) from future jobs: "Strip them".
+- The chart: each redraw doubles the distance the sheet covers.
+- The chart carries a knotted cord along its edge, knots a day's sail apart, redrawn with the sheet.
+- The chart draws small islands larger than true, their outline kept, never under a readable size.
+- A name is written on the chart once heard from a person, read on a sign, or the settlement visited; seen from afar it is drawn nameless.
+- The chart is a wide sheet, about 4 by 3, held in both hands.
+- Updater channels for players: stable and nightly.
+- Nightly builds: the PC's nightly check run may publish to the nightly channel only, when every check passed; never stable, never main. Stable stays the user's alone (this amends "builders never publish a release" for the nightly channel only, once the updater is in the game).
+- Code signing: not yet.
+- Dice are allowed in games players choose to sit down to: physical dice a hand throws, seen by all (D40).
+- Boat upkeep stays at a quarter.
+- Next release: 0.0.13, fixes only, cut from the playable branch once the PC's current batch (quit crash, weather frames) lands; features follow in 0.0.14 after they are proved in Unity.
+- The quiet-hour screen-wait test (T81: windowed, full screen, Direct3D 11) may run again, any time the PC is free; it stops if the user sits down to play. (This lifts the stop of 2026-11-25.)
+- A sandcastle crumbles underfoot where it is trodden.
+- The golden pictures: a fresh contact sheet is made from the 0.0.13 build, each known fault beside its picture; the user looks at it during that playtest.
+
 ## Releases
 
 - 2026-11-24: `v0.0.11-alpha` published at the user's word on 9c67f93a, and `main` moved to it; its slow set: guards 15

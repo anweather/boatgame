@@ -42,7 +42,7 @@ public class SandPatch : MonoBehaviour
     List<SandPatchPlan.Stamp> stamps;
     Dictionary<int, float> heaps;
     List<int> heapsGone;
-    System.Collections.Generic.IReadOnlyList<Boat> boats;
+    System.Collections.Generic.List<Boat> boats = new();
     List<Collider> colliders;
     float boatsAt = -1f;
     int lastPrint = -1;
@@ -77,7 +77,7 @@ public class SandPatch : MonoBehaviour
         stamps = new List<SandPatchPlan.Stamp>();
         heaps = new Dictionary<int, float>();
         heapsGone = new List<int>();
-        boats = new Boat[0];
+        boats = new();
         colliders = new List<Collider>();
         lastPrint = -1;
         boatsAt = -1f;

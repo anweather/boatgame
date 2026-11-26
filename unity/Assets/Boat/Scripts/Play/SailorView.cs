@@ -102,6 +102,6 @@ public partial class Sailor
         return open;
     }
 
-    System.Collections.Generic.IReadOnlyList<Boat> boatsNear = System.Array.Empty<Boat>();
+    System.Collections.Generic.List<Boat> boatsNear = new();
     float boatsFound = -100f;
 }

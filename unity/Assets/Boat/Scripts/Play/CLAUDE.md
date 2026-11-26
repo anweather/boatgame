@@ -293,6 +293,15 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   (`../../../../../tools/CLAUDE.md`). `TourRunner` runs the scripted run in a build.
 - `ViewTaker` (`-views <file> <folder>`, or `ViewTaker.Run` in Play mode) and `ViewList` (plain C#, in the core): the game's
   own pictures of a list of views, `tools/views/views.mjs` (T52; `../../../../../tools/CLAUDE.md`, "The game's own pictures").
+- **The garbage collector (T92, `Collector`):** incremental, its slice in a frame set to 1 ms at the start (Unity's own
+  is 3); `-gc-slice <ms>` sets another to measure against, and a `COLLECTOR` line in the log says which. Measured on
+  2026-11-26, aboard the raft and under the forest, 60 s, three rounds a setting at 2560x1440, with the garbage then
+  about 300 bytes a frame: a 1 ms slice had no frame over 16.6 ms in six rounds (the slowest 8.9 to 15.9 ms); 3 ms had
+  six and not incremental 29, every one of them a frame that waited on the screen (outside our code), none with the
+  collector in it; the 99th percentile 5.8 to 6.0 ms aboard at 1 ms against 6.0 to 6.2 at 3. Before T92 a frame made
+  about 900 bytes aboard (the profiler's count), 400 to 500 elsewhere: the boxed lists of boats and hulls, the
+  settling's delegates made every frame, a closure in `Sailor.Update` and the grass's and islands' task closures made
+  each call, and the sky's maps copied by `SetPixelData`.
 - `FrameMeter` (`-bench <file>`: the nineteen views of `BenchViews`, each in the weather it names; `glass` and `glass-night` hold the water glass, `CalmWater.held`) and `Cost` (each update's main-thread cost):
   `../../../../../tools/CLAUDE.md`, "Frame rate".
 

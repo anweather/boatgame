@@ -205,6 +205,12 @@ public partial class Islands : MonoBehaviour
         }
     }
 
+    RaisedIsland Begun(RaisedIsland b)
+    {
+        b.making = Task.Run(() => Make(b));
+        return b;
+    }
+
     // Which islands should be here, and the next step of each one's building. `atOnce`: wait for the
     // work (out of Play mode, where nothing ticks to pick it up later).
     void Look(bool atOnce)
@@ -238,9 +244,7 @@ public partial class Islands : MonoBehaviour
                 }
                 long key = Key(plan);
                 if (built.ContainsKey(key)) continue;
-                var b = new RaisedIsland(plan, seed);
-                b.making = Task.Run(() => Make(b));
-                built[key] = b;
+                built[key] = Begun(new RaisedIsland(plan, seed));
             }
         }
         gone.Clear();

@@ -208,6 +208,7 @@ public partial class Sky : MonoBehaviour
     System.Action<Vector2, WeatherCells.Systems> bakeHeld;
     Vector4 hereLook;
     const int RegionTexels = 128;
+    public const int RowsAFrame = 4, ScriptedRowsAFrame = 16;
     readonly WeatherCells.Systems systems = new();
     Vector2 windHere, placeHere, driftNow;
 
@@ -374,7 +375,7 @@ public partial class Sky : MonoBehaviour
             // The clouds move slowly: the water's picture of them needn't be fresh every frame.
             var cam = Camera.main;
             if (cam != null) probe.transform.position = cam.transform.position;
-            probeRender = probe.RenderProbe();
+            using (Cost.Of("Sky.Probe")) probeRender = probe.RenderProbe();
             nextProbe = GameClock.Next(2f);
         }
         if (Application.isPlaying && probeRender >= 0 && probe != null && probe.IsFinishedRendering(probeRender) && !noAmbient)
@@ -545,8 +546,7 @@ public partial class Sky : MonoBehaviour
             SeeHere = Fog.SeeFar(bank, Pace.Settings);
             if (Application.isPlaying) Feel(sea);
         }
-        // A bake takes a few frames in play (16 rows a frame); out of play, or the first, all at once.
-        if (bakeRow >= 0) Region(Application.isPlaying && region != null ? 16 : RegionTexels);
+        using (Cost.Of("Sky.Region")) if (bakeRow >= 0) Region(Application.isPlaying && region != null ? GameClock.Scripted ? ScriptedRowsAFrame : RowsAFrame : RegionTexels);
         ShowWeatherMaps();
         var hereWanted = new Vector4(force != null ? 0.45f : Mathf.Lerp(0.3f, 0.85f, Here.cirrus), Veiled(Here),
             Mathf.Max(Mathf.Max(Here.Dark, Here.overcast * 0.6f), Mathf.Max(Here.rainSheet * 0.9f, Here.stratus * 0.8f)), Murk(Here));
@@ -823,6 +823,8 @@ public partial class Sky : MonoBehaviour
     public float StillHere { get; private set; }
 
     public float FogHere { get; private set; }
+
+    public float FogAt(Vector2 xz) => heldFog?.fog ?? (force != null || held != null || double.IsPositiveInfinity(breezeUntil) ? 0f : Fog.At(seed, xz, Pace.WeatherNow, Pace.Settings).fog);
 
     public float SeeHere { get; private set; } = Fog.Clear;
 
@@ -1129,7 +1131,7 @@ public partial class Sky : MonoBehaviour
                 hideFlags = HideFlags.DontSave,
             };
         }
-        tex.SetPixelData(data, 0);
+        tex.GetPixelData<uint>(0).CopyFrom(data);
         tex.Apply(true, false);
         return tex;
     }

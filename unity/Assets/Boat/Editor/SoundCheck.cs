@@ -395,4 +395,95 @@ public static class SoundCheck
         return string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0}: {1:0.0} dB, peak {2:0.0} dB; energy below 1 kHz {3:0}%, 1 to 4 kHz {4:0}%, above 4 kHz {5:0}%",
             System.IO.Path.GetFileName(path), Noise.Db(Noise.Rms(mix)), Noise.Db(mix.Max(Mathf.Abs)), 100f * low / all, 100f * middle / all, 100f * high / all);
     }
+
+    public static Vector3 PlacedSpeaker => speaker != null ? speaker.source.transform.position : Vector3.zero;
+
+    public static void SpeakFrom(Vector3 at)
+    {
+        if (speaker != null) speaker.source.transform.position = at;
+    }
+
+    public static Vector3 NearestShallow(IslandPlan plan, Vector3 ear, float under, float within)
+    {
+        var from = new Vector2(ear.x, ear.z);
+        float best = float.MaxValue;
+        var found = ear;
+        for (int a = 0; a < 720; a++)
+        {
+            var way = new Vector2(Mathf.Sin(a * 0.5f * Mathf.Deg2Rad), Mathf.Cos(a * 0.5f * Mathf.Deg2Rad));
+            for (float d = 2f; d < within && d < best; d += 2f)
+            {
+                var p = from + way * d;
+                if (plan.Height(p) <= -under) continue;
+                best = d;
+                found = new Vector3(p.x, 0f, p.y);
+                break;
+            }
+        }
+        return found;
+    }
+
+    public static Vector3 NearestShallowAny(Vector3 ear, float under, float within)
+    {
+        var found = ear;
+        float best = float.MaxValue;
+        foreach (var b in Islands.Instance.Raised)
+        {
+            var p = NearestShallow(b.plan, ear, under, within);
+            float d = new Vector2(p.x - ear.x, p.z - ear.z).magnitude;
+            if (p != ear && d < best)
+            {
+                best = d;
+                found = p;
+            }
+        }
+        return found;
+    }
+
+    public static string ShotHeard(string group)
+    {
+        var m = SoundMeter.Instance;
+        float own = -120f;
+        double rest = 0.0;
+        if (m != null)
+            foreach (var g in m.GroupsDb)
+            {
+                if (g.Key == group) own = g.Value;
+                else rest += Mathf.Pow(10f, g.Value / 10f);
+            }
+        Vector3? at = null;
+        float newest = float.NegativeInfinity;
+        foreach (var s in Voices.Shots)
+            if (s.group == group && s.placed && s.start > newest)
+            {
+                newest = s.start;
+                at = s.at;
+            }
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        return string.Format(inv, "{0:0.0}|{1:0.0}|{2}|{3:0.0}|{4:0.0}|{5:0.0}", own, rest > 0 ? 10.0 * System.Math.Log10(rest) : -120.0, at.HasValue ? 1 : 0, at?.x ?? 0f, at?.z ?? 0f, newest);
+    }
+
+    public static string Bearing(string group, Vector3 truth)
+    {
+        var cam = Camera.main;
+        if (cam == null) return "no camera";
+        var ear = cam.transform.position;
+        Voice loudest = null;
+        float most = 0f;
+        foreach (var v in Voices.Loops)
+        {
+            if (v.group != group || v.source == null) continue;
+            float g = Voices.Gain(v, ear) * v.source.volume;
+            if (loudest == null || g > most) { loudest = v; most = g; }
+        }
+        if (loudest == null) return group + ": no voice";
+        var at = loudest.source.transform.position;
+        float Way(Vector3 p) => Mathf.Atan2(p.x - ear.x, p.z - ear.z) * Mathf.Rad2Deg;
+        float placed = Way(at), meant = Way(truth);
+        var flat = new Vector3(at.x - ear.x, 0f, at.z - ear.z);
+        float side = Mathf.DeltaAngle(cam.transform.eulerAngles.y, placed);
+        return string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0}|{1:0}|{2:0}|{3:0.0}|{4:0}|{5:0}|{6:0.00}|{7:0.0}|{8:0}",
+            group, Mathf.Repeat(placed, 360f), Mathf.Repeat(meant, 360f), Mathf.Abs(Mathf.DeltaAngle(placed, meant)), flat.magnitude,
+            new Vector3(truth.x - ear.x, 0f, truth.z - ear.z).magnitude, loudest.source.spatialBlend, Noise.Db(Mathf.Max(most, 1e-6f)), side);
+    }
 }

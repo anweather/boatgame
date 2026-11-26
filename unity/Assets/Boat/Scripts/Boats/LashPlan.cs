@@ -2,7 +2,7 @@ using UnityEngine;
 
 // Where lashed hulls and their beams sit, the same in play (Boat.Lash) and in the core (CoreBoat.Lash): the gap a spar
 // spans, the beams spread along the shorter hull resting on the higher gunwale, and the village canoe's outrigger (B200,
-// D9), a float lashed out to port on two booms.
+// D9), a float lashed out to port on two booms; and how strong a beam is, by the hull it holds out and how far (B340: a canoe's at a pair of canoes' gap, more for a heavier hull or a wider span, so two lashed rafts hold as two canoes do).
 public static class LashPlan
 {
     public const float BeamMass = 18f, Reach = 3.5f, Clearance = 0.4f;
@@ -23,6 +23,12 @@ public static class LashPlan
         float side = local.x < 0f ? -1f : 1f;
         return new Vector3(side * Mathf.Max(Mathf.Abs(local.x), Gap(keep, join)), 0f, Mathf.Clamp(local.z, -keep.length * 0.3f, keep.length * 0.3f));
     }
+
+    static readonly float CanoePair = PairLoad(BoatDesign.Canoe, Gap(BoatDesign.Canoe, BoatDesign.Canoe));
+
+    static float PairLoad(BoatDesign other, float span) => other.mass * span;
+
+    public static float Strength(float canoesBeam, BoatDesign other, float span) => canoesBeam * Mathf.Max(1f, PairLoad(other, Mathf.Abs(span)) / CanoePair);
 
     public static Vector3 BeamAt(BoatDesign root, BoatDesign other, Vector3 otherAt, int n)
     {
