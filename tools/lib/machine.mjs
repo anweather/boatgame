@@ -35,6 +35,7 @@ export function machine(platform = process.platform, home = homedir(), repo = ro
       game: p.join(builds, 'Windows', 'Boat.exe'),
       processName: 'Boat.exe',
       userSaves: p.join(home, 'AppData', 'LocalLow', company, product),
+      gameTemp: p.join(home, 'AppData', 'Local', 'Temp', company, product),
       settings: { kind: 'registry', key: `HKCU\\Software\\${company}\\${product}` },
       python: 'python',
       ...tours(''),
@@ -112,8 +113,29 @@ export function withOwnSaves(args, name = `${toolName()}-${++started}`) {
   return [...args, '-save-folder', freshFolder(path.join(toolSaves, name))];
 }
 
+export const psoLargest = 16 * 1024 * 1024;
+
+export function stalePsoLibrary({ exists, size, marker, build }) {
+  return exists && (size > psoLargest || !build || (marker ?? '').trim() !== build);
+}
+
+export function buildGuid(game = here.game) {
+  try { return /build-guid=(\w+)/.exec(readFileSync(path.join(path.dirname(game), `${path.basename(game, '.exe')}_Data`, 'boot.config'), 'utf8'))?.[1] ?? null; } catch { return null; }
+}
+
+export function clearStalePsoLibrary(game = here.game, temp = here.gameTemp) {
+  if (process.platform !== 'win32' || !temp) return false;
+  const file = path.join(temp, 'dx12_pso_cache_lib.bin');
+  if (!existsSync(file)) return false;
+  let marker = null;
+  try { marker = readFileSync(path.join(temp, 'dx12_pso_cache_lib.build'), 'utf8'); } catch { }
+  if (!stalePsoLibrary({ exists: true, size: statSync(file).size, marker, build: buildGuid(game) })) return false;
+  try { rmSync(file, { force: true }); return true; } catch { return false; }
+}
+
 export function startGame(args, { game = here.game, saves } = {}) {
   if (!existsSync(game)) throw new Error(`no build at ${game}: node tools/make/build.mjs first`);
+  clearStalePsoLibrary(game);
   return spawn(game, withOwnSaves(args, saves), { stdio: 'ignore' });
 }
 

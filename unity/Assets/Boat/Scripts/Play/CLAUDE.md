@@ -315,6 +315,19 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   about 900 bytes aboard (the profiler's count), 400 to 500 elsewhere: the boxed lists of boats and hulls, the
   settling's delegates made every frame, a closure in `Sailor.Update` and the grass's and islands' task closures made
   each call, and the sky's maps copied by `SetPixelData`.
+- **Quitting by the menu in a build (T95, `QuitByMenuTest`):** `-quit-by-menu <seconds>` quits that many seconds after the
+  start as the pause menu's Quit does (`PauseMenu.QuitNow`), alone, as a host or as a guest, with a `QUIT BY MENU` line.
+- **Direct3D 12's pipeline library (T95, `PsoLibrary` plain in the core, `PsoLibraryKept`):** Unity keeps every pipeline
+  state the game has drawn with in `dx12_pso_cache_lib.bin` in the game's temporary folder (`%TEMP%/anweather/Boat`),
+  loads it at the start and saves it as the game quits, so it only grows. Grown over a week of builds to 35 MB (a whole
+  bench round of one build makes 2.7 MB), its save at quit crashed in D3D12Core (`CLibrary::Serialize`, from
+  `GfxDeviceD3D12`'s destructor; exit 3221225477): about one bench round in three, 15 quits in 16 under a debugger,
+  none with a fresh library. A library born under another build (the marker `dx12_pso_cache_lib.build` beside it
+  names the build it was born under) or past 16 MB is stale: the game says so in a `PSO LIBRARY` line and, as it
+  quits, has a hidden PowerShell delete it once this process has gone, so the next start makes a fresh one; the tools
+  delete a stale one before they start a build (`tools/lib/machine.mjs`, `clearStalePsoLibrary`). The first run of a new
+  build still loads the old library and may crash at its quit once. Unity's own switch for one file in place of the
+  library (`-force-d3d12-single-pso-disk-cache`) is read only from the command line, not from `boot.config`.
 - `FrameMeter` (`-bench <file>`: the nineteen views of `BenchViews`, each in the weather it names; `glass` and `glass-night` hold the water glass, `CalmWater.held`) and `Cost` (each update's main-thread cost):
   `../../../../../tools/CLAUDE.md`, "Frame rate".
 

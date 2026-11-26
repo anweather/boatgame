@@ -33,7 +33,8 @@ public class Reef : MonoBehaviour
     }
 
     readonly Dictionary<(int island, int x, int z), Patch> patches = new();
-    readonly List<IslandPlan> islands = new();
+    List<IslandPlan> islands = new(), foundIslands = new();
+    System.Threading.Tasks.Task looking;
     readonly List<(int island, int x, int z)> far = new();
     static readonly RaycastHit[] hits = new RaycastHit[16];
     Material material;
@@ -82,10 +83,31 @@ public class Reef : MonoBehaviour
         var cam = Camera.main;
         if (cam == null || material == null) return;
         var eye = new Vector2(cam.transform.position.x, cam.transform.position.z);
-        if (GameClock.Reached(nextLook))
+        bool looked = false;
+        if (GameClock.Reached(nextLook) && looking == null)
         {
             nextLook = GameClock.Next(1f);
-            IslandPlan.Near(seed, eye, within, islands);
+            if (GameClock.Scripted)
+            {
+                IslandPlan.Near(seed, eye, within, islands);
+                looked = true;
+            }
+            else
+            {
+                int worldSeed = seed;
+                float reach = within;
+                var found = foundIslands;
+                looking = System.Threading.Tasks.Task.Run(() => IslandPlan.Near(worldSeed, eye, reach, found));
+            }
+        }
+        if (looking != null && looking.IsCompleted)
+        {
+            if (!looking.IsFaulted) (islands, foundIslands) = (foundIslands, islands);
+            looking = null;
+            looked = true;
+        }
+        if (looked)
+        {
             // Patches of islands the view has left are let go.
             far.Clear();
             foreach (var key in patches.Keys)

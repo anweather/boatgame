@@ -591,6 +591,7 @@ public class Boat : MonoBehaviour
         var at = Floating(sea, Body.position);
         Body.position = at;
         transform.position = at;
+        if (Body.isKinematic) return;
         Body.linearVelocity = Vector3.zero;
         Body.angularVelocity = Vector3.zero;
     }
@@ -614,7 +615,8 @@ public class Boat : MonoBehaviour
             var accel = lastPointVelocity.TryGetValue(b, out var last) ? (v - last) / dt : Vector3.zero;
             lastPointVelocity[b] = v;
             float m = b.design.mass + b.Bilge.Mass;
-            var pushed = b.Hull.Force + b.Sail.Force + m * Physics.gravity;
+            var pushed = b.Hull.Force + b.Sail.Force + m * Physics.gravity + b.groundPush;
+            b.groundPush = Vector3.zero;
             var held = m * accel - pushed;
             float span = Mathf.Abs(b.transform.localPosition.x);
             int n = 0;
@@ -683,6 +685,7 @@ public class Boat : MonoBehaviour
         else b.HoldOwnBody(this, true);
         b.transform.SetParent(transform, true);
         b.transform.SetLocalPositionAndRotation(placed, Quaternion.identity);
+        if (b.heldBody != null) b.KeelUnder(this);
         b.Jump(b.transform.position, b.transform.rotation);
         b.Body = Body;
         b.forces = new UnityBody(Body, b.transform);
@@ -755,6 +758,7 @@ public class Boat : MonoBehaviour
         {
             Body = own;
             heldBody = null;
+            DropKeel(root);
         }
         foreach (var mine in GetComponentsInChildren<Collider>(true))
         {
@@ -762,6 +766,42 @@ public class Boat : MonoBehaviour
             foreach (var theirs in root.GetComponentsInChildren<Collider>(true))
                 if (theirs.attachedRigidbody == root.Body) Physics.IgnoreCollision(mine, theirs, hold);
         }
+    }
+
+    public const float KeelInset = 0.99f;
+
+    MeshCollider keel;
+    readonly Dictionary<Collider, Boat> keels = new();
+
+
+    void KeelUnder(Boat root)
+    {
+        if (keel != null || !TryGetComponent(out MeshCollider hull)) return;
+        var go = new GameObject("Lashed hull's keel");
+        go.layer = gameObject.layer;
+        go.transform.SetParent(root.transform, false);
+        go.transform.SetLocalPositionAndRotation(transform.localPosition, transform.localRotation);
+        go.transform.localScale = Vector3.one * KeelInset;
+        keel = go.AddComponent<MeshCollider>();
+        keel.sharedMesh = hull.sharedMesh;
+        keel.convex = true;
+        keel.sharedMaterial = hull.sharedMaterial;
+        root.keels[keel] = this;
+        foreach (var mine in GetComponentsInChildren<Collider>(true))
+            if (mine.attachedRigidbody == heldBody) Physics.IgnoreCollision(mine, keel, true);
+        foreach (var other in root.Lashed)
+            if (other != this && other.heldBody != null)
+                foreach (var theirs in other.GetComponentsInChildren<Collider>(true))
+                    if (theirs.attachedRigidbody == other.heldBody) Physics.IgnoreCollision(theirs, keel, true);
+    }
+
+    void DropKeel(Boat root)
+    {
+        if (keel == null) return;
+        root.keels.Remove(keel);
+        keel.enabled = false;
+        Destroy(keel.gameObject);
+        keel = null;
     }
 
     public void ShowLashed(Boat root, int beams)
@@ -825,6 +865,39 @@ public class Boat : MonoBehaviour
 
     void Touch(Collision hit)
     {
+        if (keels.Count == 0 || hit.contactCount == 0)
+        {
+            Touch(hit, hit.contactCount > 0 ? hit.GetContact(0).point : transform.position);
+            return;
+        }
+        bool own = false;
+        Vector3 ownAt = transform.position;
+        Boat pushedHull = null;
+        for (int i = 0; i < hit.contactCount; i++)
+        {
+            var c = hit.GetContact(i);
+            if (keels.TryGetValue(c.thisCollider, out var lashed) && lashed != null)
+            {
+                lashed.Touch(hit, c.point);
+                pushedHull ??= lashed;
+            }
+            else if (!own) { own = true; ownAt = c.point; }
+        }
+        if (pushedHull != null && !own && hit.rigidbody == null) pushedHull.groundPush += GroundPush(hit);
+        if (own) Touch(hit, ownAt);
+    }
+
+    Vector3 groundPush;
+
+    static Vector3 GroundPush(Collision hit)
+    {
+        var normal = hit.GetContact(0).normal;
+        if (Vector3.Dot(normal, Vector3.up) < 0f) normal = -normal;
+        return normal * (hit.impulse.magnitude / Mathf.Max(GameClock.PhysicsStep, 1e-4f));
+    }
+
+    void Touch(Collision hit, Vector3 at)
+    {
         if (Resting && hit.rigidbody != null && !hit.rigidbody.isKinematic) wakeAsked = true;
         if (hit.rigidbody != null) return; // another boat: the beams' business
         if (GameClock.Time - touchedAt > 0.5f)
@@ -841,7 +914,6 @@ public class Boat : MonoBehaviour
         struck = true;
         StruckAt = GameClock.Time;
         StruckBy = GameClock.Time - firstTouch < 0.6f ? freeSpeed : lost;
-        var at = hit.GetContact(0).point;
         Wake.Splash(at, 0.6f + design.beam * 0.5f, 0.15f);
         // What it struck: the island's plan says (coral and rock break planks; sand doesn't).
         float hard = 0f;

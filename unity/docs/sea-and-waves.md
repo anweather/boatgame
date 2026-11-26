@@ -426,7 +426,12 @@ most) at the village and 0.49 (1.34) at across20, under the far swell's 1.29.
 
 - **`Sea.FollowStorms`** (in play, while the sky drives the sea): `StormSwell.Find` every `StormsLookEvery` (5 s of
   the world's clock) at the view, `Follow` every frame between; the swells are handed to `SeaWaves.storms`
-  (`Sea.Storms`).
+  (`Sea.Storms`). The storms round the view are gathered again every `Refresh` (300 s of the weather's clock) or
+  `Moves` (5 km), 18 ms on the main thread in a build at the village (T94); since T94 a worker gathers them a little
+  before that is due (`StormSwell.Due`, `GatherAhead`, `Sea.GatherStormsAhead`), over windows `AheadBy` (60 s) and
+  `AheadMoves` (1 km) wider, and `Find` takes that gathering at the moment it would have gathered (`Adopt`), so the swells
+  are the same to the bit at the same moments (`StormSwellAheadTests`, core); a gathering not ready, or made too far
+  off, is done in the frame as before, and under the scripted clock it always is.
 - **`SeaWaves`:** after the far swell and the bent swells, each kept storm's two bands as a wave each
   (`StormSwell.Wave`, tag `StormSwell.Tag`), counted in the sea's height and period; floated and drawn times the
   storm swell's own islands' lee (`StormSwell.Share`; `_SeaStormBend`, float4[18], and `SeaStormLee` in

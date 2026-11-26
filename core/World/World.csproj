@@ -67,6 +67,7 @@
     <Compile Include="$(Game)Play/ScriptedIntent.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/ViewList.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/SaveFolder.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Play/PsoLibrary.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/Footing.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/Rest.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/KnockedDown.cs" Link="Game/%(Filename)%(Extension)" />
