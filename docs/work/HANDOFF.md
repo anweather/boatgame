@@ -115,6 +115,10 @@ All ADRs are in `docs/design/adr/` (index `docs/design/DECISIONS.md`). The ones 
   was long (the middle walk between two doors 1.18 to 1.35 times the straight line, from 1.19 to 1.63), every street and
   lane named, the hulks' berths no longer called hammocks, the inn never taken from a poor house, and the `towns` tool
   says whose plan a town lays; `docs/design/studies/cities-C30/streets.md`.
+- **The stiffer ship rows and runs, in the core** (B339, branch `task/B339-the-stiffer-ship-rows-and-runs`, on B338): her
+  lower deck's water felt at 0.8 of its run (the flood test passes; left beam-on unpumped in a great storm she is lost in
+  19 of 24, the middle start 10.1 minutes) and her sails cut to 0.96 of her yards (her three speeds within a twentieth);
+  one player still cannot row her into a fresh wind (-0.3 knots): the sea turns her, not the oars; the owner's to rule.
 - **Waiting to merge, on branches:** `task/F11-the-sky-from-the-sky` (the night sea no brighter than its sky: night mended,
   three views fail that passed; the user's to judge on the pictures); the world-design session's
   `origin/claude/boat-game-gameplay-loop-kdgtlr` (the loop and navigation prototypes, the economy's tasks K22 to K26 and

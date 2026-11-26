@@ -305,6 +305,29 @@ minute and 50 m3. Head to sea she rolls 5 degrees rms with 8 m3 in her. The stif
 weigh: one player no longer rows her into a fresh wind (-0.3 knots, 0.5 before), she runs 7% over the plan's speed
 (8.2 knots against 7.6), and 100 m3 aboard puts her over in still water.
 
+## The stiffer ship rows and runs (B339, 2026-11-26)
+
+The owner's ruling: keep her stiffer (B338), then mend what it cost. Measured in the core.
+
+- **Her water's run, 0.8 (`Bilge.Sloshes`, 1 on B338):** her frames and stores baffle a fifth of it. In still water 20 m3
+  lists her 6.9 degrees (10.2 at 1; the kept limit 8), 60 m3 7.9 (25), 100 m3 0.6, afloat (over at 1). At 0.85 20 m3 is
+  7.7 and 60 m3 18; at 0.9 8.6 and 21. The storm table at 0.8, 24 starts: left beam-on with nobody pumping she is lost in
+  19 (at 1: 21), the first at 6.8 minutes (5.9), the middle start 10.1 (9.4), the last 11.7 (12.0); pumped, head to sea
+  and on her sea anchor she lives all 24 (as at 1). Lower shares were not tried on the storm (2.6 hours a table here).
+- **Her sails cut to 0.96 of her yards' box (`ShipPlan.SailCut`; 424 m2 to 407):** across 9.6 knots (+2%; 9.4, +0%
+  before), broad 9.1 (+4%; 9.2, +4%), running 7.6 (+1%; 8.2, +8%). At 0.92: 9.4, 8.8, 7.5 (+0, +0, -2%). Her turn hard
+  over is measured at a 0.342 set (0.339 made 5.1 knots): 6.1 knots, 138 m.
+- **One rower into a fresh wind, not mended (-0.3 knots; 0.52 before B338):** the blades are not the cause. Deeper
+  blades (0.1 to 0.3 m) bring 62 to 69% of them into the water at mid-stroke and leave her at -0.3; every blade held wet
+  (98%) the same. What changed is her motion: her roll period fell from 5.1 s to 3.8 s, by the fresh sea's 4.1 s waves,
+  and she pitches less (5.7 degrees at most, 7.3 before); the sea turns her off the wind, her helm hard over at 0.5
+  knots with no grip (beam-on within two minutes, where she rolls 24 degrees and her ports shut 18% of the time). Damped
+  in pitch the old ship falls off too; damped in roll alone the stiffer one still does. In flat water with the same wind
+  both make 1.8 knots. Tried and no help: blades deeper and wider (0.3 to 0.4 m2), oars 1 m longer, ports 0.4 m higher,
+  her weight 0.6 m forward or aft, a rudder of 3.2 or 4 m2, her roll damped twice or four times, her ballast lowered
+  further (0.9 and 1.2 m), the rower steering by easing one side. Two rowers make -0.2 knots, three 2.5 (they hold her
+  head). Rowed 5 and 10 degrees either side of the wind the old ship made 0.1 to 0.9 knots, the stiffer one -0.5 to -0.2.
+
 ## Smaller things the sea core did
 
 - **Holes in solid parts let no water in.** A hole in an outrigger's float or a

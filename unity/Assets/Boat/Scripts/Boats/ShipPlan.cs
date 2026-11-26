@@ -537,7 +537,7 @@ public static class ShipPlan
         d.summedInWater = true;
         d.mass = Mass;
         d.centreOfMassHeight = CentreOfMass + Depth;
-        d.sailArea = SailAreaAll;
+        d.sailArea = SailAreaAll * SailCut;
         d.sailHeight = SailHeight;
         d.masts = Masts.Length;
         d.mastForward = MastForward;
@@ -568,7 +568,7 @@ public static class ShipPlan
 
     public const int PlaneStrips = 14;
     public const float BallastLower = 0.6f, PortLeak = 1f, MastHolds = 1f;
-    public const float SailLean = 0.55f, PortRise = 1.4f;
+    public const float SailLean = 0.55f, PortRise = 1.4f, SailCut = 0.96f;
     public static readonly float[] PlannedKnots = { 9.4f, 8.8f, 7.6f };
     public const float PlannedWithin = 0.05f;
     public const bool PortsShutThemselves = true;
