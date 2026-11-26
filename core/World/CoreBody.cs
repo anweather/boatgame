@@ -12,7 +12,7 @@ public sealed class CoreBody : IBody
     public Vector3 centerOfMass;
     public Vector3 inertiaTensor = new Vector3(1f, 1f, 1f);
     public Quaternion inertiaTensorRotation = Quaternion.identity;
-    public float linearDamping = 0.01f, angularDamping = 0.05f, maxAngularVelocity = 7f;
+    public float linearDamping = 0.01f, angularDamping = 0.05f, maxAngularVelocity = BoatDesign.MostSpin;
     public Vector3 gravity = new Vector3(0f, -9.81f, 0f);
     public bool freezeYaw, holdHeading;
     float heldHeading = float.NaN;

@@ -1071,6 +1071,7 @@ export function fly(logs) {
   const ok = flown > 0 && apart < 1.5 && lastJ.wet && lastH.wet && !lastJ.flying;
   return [
     `fly: the joiner ${did.join('; ') || 'did nothing'}`,
+    ...linesOf(logs.host).map((l) => /NET FLY CLOSE (.*)$/.exec(l)?.[1]).filter(Boolean).map((l) => `fly: ${l}`),
     `fly: ${flown} moments flying: the joiner's feet as the host has them at most ${f(apart, 2)} m from where the joiner has them; highest ${f(highest, 1)} m (the host saw ${f(seenHighest, 1)} m)${put ? `; ${put} just after the test put the joiner somewhere new left out` : ''}`,
     ...(Number.isFinite(seenLaid) ? [`fly: the joiner's body as the host draws it while flying laid at least ${seenLaid} degrees from upright (its flying pose lies flat, 90; standing 0)`] : []),
     `fly: at the end the joiner ${lastJ.wet ? 'in the water' : 'not in the water'} on its own machine, ${lastH.wet ? 'in the water' : 'not in the water'} on the host's${ok ? '' : ' (NOT as meant)'}`,

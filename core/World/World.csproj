@@ -53,6 +53,7 @@
     <Compile Include="$(Game)Boats/PegPlan.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/SwitchPlan.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/SailorIntent.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Play/SailorStates.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/FreeHands.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/Flight.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/ThirdPerson.cs" Link="Game/%(Filename)%(Extension)" />
@@ -70,6 +71,7 @@
     <Compile Include="$(Game)Sea/SurfPeriods.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/IBody.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/BoatDesign.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Boats/BoatSane.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/Sail.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/Oars.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/Fin.cs" Link="Game/%(Filename)%(Extension)" />

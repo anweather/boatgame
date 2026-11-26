@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// A boat moved with her sea anchor streamed (B328): Play mode in the open Editor; before each case every boat afloat with a cone has it streamed to its whole line off her bow, then the case moves boats ("A ship by the dock" with the ship 200 m off it, each of the Debug page's places, a save loaded after the ship was moved 150 m), then each moved boat cast off if tied (the moment she is cast off) and for 10 s of play the largest pull on the line of each boat the case moved more than 20 m, and how far her cone lies past its line's length (stretch allowed); after each case every cone is taken in and a ship left cast off is laid alongside her pier again, so no case begins with a boat left adrift on her cone by the one before. Exit 1 if a moved boat's line pulls or her cone lies past its line.
+// A boat moved with her sea anchor streamed (B328): Play mode in the open Editor; before each case every boat afloat with a cone has it streamed to its whole line off her bow, then the case moves boats ("A ship by the dock" with the ship 200 m off it, each of the Debug page's places, a save loaded after the ship was moved 150 m), then each moved boat cast off if tied (the moment she is cast off) and for 10 s of play the largest pull on the line of each boat the case moved more than 20 m, and how far her cone lies past its line's length (stretch allowed); after each case every cone is taken in and a ship left cast off is laid alongside her pier again, so no case begins with a boat left adrift on her cone by the one before. Through the whole run every boat afloat is held to BoatSane each frame (B332: a number, inside the world, no faster than 60 m/s): an "every boat sane" line. Exit 1 if a moved boat's line pulls, her cone lies past its line, or a boat is not sane.
 import * as editor from '../../lib/editor.mjs';
 import { clearEditorSaves } from '../../lib/machine.mjs';
 
@@ -27,6 +27,11 @@ var names = new System.Collections.Generic.List<string>(); foreach (var b in mov
 
 const unhook = 'var h = (UnityEngine.Events.UnityAction)System.AppDomain.CurrentDomain.GetData("b328.hook"); if (h != null) UnityEngine.Application.onBeforeRender -= h; System.AppDomain.CurrentDomain.SetData("b328.hook", null); return 1;';
 const read = 'var m = (float[])System.AppDomain.CurrentDomain.GetData("b328.most"); var inv = System.Globalization.CultureInfo.InvariantCulture; return (m[0] / 1000f).ToString("0.0", inv) + "|" + UnityEngine.Mathf.Max(0f, m[1]).ToString("0.00", inv);';
+
+const sane = `var seen = new System.Collections.Generic.List<string>(); var most = new float[2]; System.AppDomain.CurrentDomain.SetData("b332.seen", seen); System.AppDomain.CurrentDomain.SetData("b332.most", most);
+UnityEngine.Events.UnityAction hook = () => { foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) { if (b.Stowed || b.Body == null) continue; most[0]++; var why = BoatSane.Why(b.transform.position, b.Body.linearVelocity, b.Body.angularVelocity); if (why != null && seen.Count < 20) seen.Add(b.name + " " + why + " at " + b.transform.position.ToString("0") + " going " + b.Body.linearVelocity.magnitude.ToString("0.0") + " m/s, clock " + GameClock.Time.ToString("0.0")); if (!float.IsNaN(b.Body.linearVelocity.magnitude)) most[1] = UnityEngine.Mathf.Max(most[1], b.Body.linearVelocity.magnitude); } };
+System.AppDomain.CurrentDomain.SetData("b332.sane", hook); UnityEngine.Application.onBeforeRender += hook; return 1;`;
+const saneSaid = 'var h = (UnityEngine.Events.UnityAction)System.AppDomain.CurrentDomain.GetData("b332.sane"); if (h != null) UnityEngine.Application.onBeforeRender -= h; var seen = (System.Collections.Generic.List<string>)System.AppDomain.CurrentDomain.GetData("b332.seen"); var most = (float[])System.AppDomain.CurrentDomain.GetData("b332.most"); return string.Format(System.Globalization.CultureInfo.InvariantCulture, "every boat sane: {0} boat frames watched, the fastest {1:0.0} m/s, {2} not sane{3}", most[0], most[1], seen.Count, seen.Count > 0 ? " (" + string.Join("; ", seen) + ")" : "");';
 
 const cases = [
   ['"A ship by the dock"', 'OwnRafts.Instance.ShipForMe();'],
@@ -67,6 +72,7 @@ try {
   await r('if (!Castaway.Instance.CanSkip) Castaway.Instance.Begin(); return 1;');
   await editor.until('return Castaway.Instance.CanSkip;', { seconds: 60, what: 'the skip points open' });
   await r('Castaway.Instance.SkipToRaft(); var c = CanoeYard.Instance != null ? CanoeYard.Instance.LaunchNow() : null; return 1;');
+  await r(sane);
   await gameSeconds(2);
   const shipOff = async () => {
     await r('OwnRafts.Instance.ShipForMe(); return 1;');
@@ -83,6 +89,9 @@ try {
     await r('var ship = OwnRafts.Instance.ship; ship.HeldBy = null; ship.ShowTie(null, 0f); var to = ship.transform.position + ship.transform.right * 150f; Castaway.Instance.Place(ship, to, ship.transform.rotation); ship.Stir(); return 1;');
     await gameSeconds(1);
   });
+  const saneLine = await r(saneSaid);
+  if (!/ 0 not sane/.test(saneLine)) failed = true;
+  console.log(saneLine);
   console.log(`the largest pull on a moved boat's line in 10 s: ${pull.toFixed(1)} kN; a cone past its line by at most ${past.toFixed(2)} m; ${failed ? 'FAIL' : 'PASS'}`);
   const { ours } = await editor.gameErrors();
   console.log(`errors of ours in the console: ${ours.length}${ours.length ? ` (${String(ours[0]).slice(0, 200)})` : ''}`);

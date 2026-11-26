@@ -329,6 +329,14 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   ahead. The body's own turn damping is `BoatDesign.TurnDamping`, 0.005 a second (0.05 before, as PhysX's), in the core
   and in `Boat`. `node tools/check/sailing.mjs seas` (`QuickRun.RollsInStillWater`, `Lies`; `seas old`: the water as before):
   every boat heeled 15 degrees in still water and let go, and lying three minutes in each sea; `RollDampingTests`.
+- **Never thrown to NaN (B332):** each wet piece's drag and eddies together never push past what stops its share of her
+  mass (its wetted area's share) against the water in one step, and the wave-making drag never past what stops her along
+  in one step (`HullWater.Capped` counts the pieces held back); every boat's Rigidbody spins no faster than
+  `BoatDesign.MostSpin`, 7 rad/s, as the core's bodies always did (Unity's own is 50). Before it a fast roll or a yank
+  pushed a face back past still, faster each step: the canoe flung at 20 m/s went to NaN in four steps, and spun at 20
+  rad/s threw herself; in play a ship left free by her pier was thrown 12,000 km once. The sea anchor's line is not
+  the cause (flung with and without it the same). `HullThrownTests`; `BoatSane.Why` (a number, inside the `World`, no
+  faster than 60 m/s) is what the `sane` guard holds every boat to; the kept lines of `sailing.mjs` unchanged.
 - **The keel is a foil (B285):** `Fin` is the one foil for every boat: Helmbold's slope for its aspect ratio (the hull
   above it a mirror) to an 18 degree stall (`Fin.StallAt`), a flat plate's sin 2 alpha after it scaled to meet, induced
   drag CL^2 / (pi AR 0.8) and 1.2 sin^2 alpha stalled, counted only as far as it is under the sea (`Fin.WetShare`; the

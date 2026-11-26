@@ -55,7 +55,11 @@ public class NetSailor : NetworkBehaviour, IShared, ICrewMember
     /// <summary>Every player's sailor on this machine.</summary>
     public static readonly System.Collections.Generic.List<NetSailor> All = new();
     /// <summary>In the water: swimming, hanging on to a boat's side, or on a dive (look.w: 1, 2, 3).</summary>
-    public bool InWater => look.Value.w > 0.5f;
+    public int State => UnityEngine.Mathf.RoundToInt(look.Value.w);
+
+    public bool InWater => SailorStates.InWater(State);
+
+    public bool Flying => State == SailorStates.Flying;
 
     /// <summary>Asked by a crew mate aboard who has hold of this player: have it aboard their boat, at a place on its deck.</summary>
     public void PullAboard(Boat boat, Vector3 deckPlace)
@@ -170,7 +174,7 @@ public class NetSailor : NetworkBehaviour, IShared, ICrewMember
     /// <summary>Where this player's eyes are (world), and what it is on, for a test's report.</summary>
     public Vector3 Eyes { get; private set; }
     public Vector3 Seen { get; private set; }
-    public string BoatName => On != null ? On.design.name : look.Value.w > 0.5f ? "(swimming)" : "(ashore)";
+    public string BoatName => On != null ? On.design.name : Flying ? "(flying)" : InWater ? "(swimming)" : "(ashore)";
 
     public override void OnNetworkSpawn()
     {
@@ -244,7 +248,7 @@ public class NetSailor : NetworkBehaviour, IShared, ICrewMember
 
     void Muster()
     {
-        var on = look.Value.w > 0.5f ? null : On;
+        var on = SailorStates.OffEveryBoat(State) ? null : On;
         if (on == crewOf) return;
         if (crewOf != null) crewOf.Crew.Remove(this);
         crewOf = on;
@@ -265,7 +269,7 @@ public class NetSailor : NetworkBehaviour, IShared, ICrewMember
         if (!on.Equals(aboard.Value)) aboard.Value = on;
         var at = boat != null ? s.Feet : s.HangingOn != null ? s.HangAt : s.transform.position;
         if ((at - place.Value).sqrMagnitude > 1e-6f) place.Value = at;
-        var l = new Vector4(s.Yaw, s.Pitch, s.Under, s.Flying ? 4f : s.Diving ? 3f : s.HangingOn != null ? 2f : s.Swimming ? 1f : 0f);
+        var l = new Vector4(s.Yaw, s.Pitch, s.Under, SailorStates.Of(s.Flying, s.Diving, s.HangingOn != null, s.Swimming));
         if ((l - look.Value).sqrMagnitude > 1e-4f) look.Value = l;
         var w = new Vector4(s.Steer, s.Throttle, s.OarPort, s.OarStarboard);
         if ((w - work.Value).sqrMagnitude > 1e-6f) work.Value = w;
@@ -344,10 +348,10 @@ public class NetSailor : NetworkBehaviour, IShared, ICrewMember
         shown = Vector3.Lerp(shown, place.Value, k);
         shownYaw = Mathf.LerpAngle(shownYaw, look.Value.x, k);
 
-        int state = Mathf.RoundToInt(look.Value.w);
-        bool hangs = state == 2 && on != null;
-        bool flies = state == 4 && on == null;
-        bool swims = state >= 1 && state <= 3 && (on == null || hangs);
+        int state = State;
+        bool hangs = state == SailorStates.Hanging && on != null;
+        bool flies = state == SailorStates.Flying && on == null;
+        bool swims = SailorStates.InWater(state) && (on == null || hangs);
         float under = look.Value.z, pitch = look.Value.y;
         Vector3 feet = on != null ? on.transform.TransformPoint(shown) : shown;
         Seen = feet;

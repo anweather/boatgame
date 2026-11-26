@@ -309,6 +309,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
     public bool LoosePuts { get; set; }
     public bool Reaching { get; set; }
     readonly bool[] closedNow = new bool[2];
+    readonly bool[] handNow = new bool[2];
     /// <summary>A loose thing on the ground a hand could take now, or the place the thing carried goes (Land/Castaway).</summary>
     public Vector3? LooseAt { get; set; }
 
@@ -439,7 +440,9 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
         intent = MenuGate.Gate(intent, PauseMenu.Open);
         var move = Vector2.ClampMagnitude(intent.move, 1f);
         var look = intent.look;
-        bool[] hand = { intent.left, intent.right };
+        var hand = handNow;
+        hand[0] = intent.left;
+        hand[1] = intent.right;
         FreeArms = FreeHands.Open(testFree ?? FreeHands.From(intent.left, intent.upLeft, intent.right, intent.upRight), Holding[0] == null && Holding[1] == null && Carrying == 0 && !Digging && HangingOn == null && Pulling == null && !Swimming, AimsAtSomething);
         bool jump = intent.jump, rest = intent.rest;
         Moving = move;

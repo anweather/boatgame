@@ -45,6 +45,8 @@ public partial class Sailor
         stroke += (Under > 0f ? 0.5f : 0.35f) * (1f - moving) * dt;
     }
 
+    readonly Vector3[] feetSwimming = new Vector3[2];
+
     void PoseSwimming(Vector3 head, Quaternion facing, Quaternion turned, bool dived, Vector3[] hand)
     {
             var lie = dived ? Quaternion.Euler(Mathf.Clamp(pitch, -60f, 75f), yaw, 0f) : turned;
@@ -59,7 +61,7 @@ public partial class Sailor
             drawn *= size;
             var hips = head + lie * (dived ? new Vector3(0f, -0.28f, -0.62f) : new Vector3(0f, -0.62f, -0.38f));
             var back = dived ? new Vector3(0f, -0.05f, -1f) : new Vector3(0f, -0.72f, -0.7f).normalized;
-            var feet = new Vector3[2];
+            var feet = feetSwimming;
             for (int i = 0; i < 2; i++)
             {
                 float sgn = i == 0 ? -1f : 1f;

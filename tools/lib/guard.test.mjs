@@ -6,6 +6,7 @@ import { exceptions } from '../check/guards/errors.mjs';
 import { worstGap } from '../check/guards/hands.mjs';
 import { tiedAfter } from '../check/guards/tied.mjs';
 import { movedPull } from '../check/guards/anchor.mjs';
+import { insane } from '../check/guards/sane.mjs';
 import { arrivals, stalls } from '../check/guards/arrive.mjs';
 
 test('a guard passes within its limit and fails past it, or when it could not measure', () => {
@@ -68,6 +69,9 @@ test("the wrapped tools' numbers read from their lines", () => {
   assert.equal(movedPull(before).lines.length, 2);
   assert.equal(movedPull('the largest pull on a moved boat\'s line in 10 s: 0.0 kN; a cone past its line by at most 0.13 m; PASS').pass, true);
   assert.equal(movedPull('nothing').pass, false);
+  assert.equal(insane('every boat sane: 52000 boat frames watched, the fastest 7.1 m/s, 0 not sane').pass, true);
+  assert.equal(insane('every boat sane: 52000 boat frames watched, the fastest 9e9 m/s, 3 not sane (Ship out of the world)').value, 3);
+  assert.equal(insane('every boat sane: 0 boat frames watched, the fastest 0.0 m/s, 0 not sane').pass, false);
   const csv = '# card\nview,fps,frame_ms,main_ms,render_ms,gpu_ms,p99_ms,worst_ms,frames,hitches (when:ms over 25)\narrive-home,200,5,1,1,1,9,31.5,900,3.2:31.5\narrive-forest,180,5,1,1,1,9,22,900,';
   assert.deepEqual(arrivals(csv).map((r) => r.worst), [31.5, 22]);
   const now = '# card\nview,fps,frame_ms,main_ms,render_ms,gpu_ms,p99_ms,worst_ms,frames,over_16.6_pct,hitches (when:ms over 16.6)\narrive-home,200,5,1,1,1,9,17.5,900,0.11, 3.2:17.5gcw[Islands.Update:9.1]';
