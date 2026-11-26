@@ -987,6 +987,18 @@ export function canoe(logs) {
   ];
 }
 
+export function skips(logs) {
+  const after = linesOf(logs.host).map((l) => /NET SKIPS after (.+?): the joiner ([\d.]+) m from the host; (.*)$/.exec(l)).filter(Boolean);
+  if (!after.length) return ['skips: no NET SKIPS lines'];
+  const most = Math.max(...after.map((m) => +m[2]));
+  return [...after.map((m) => `skips: after ${m[1]}: ${m[2]} m apart; ${m[3]}`), `skips: at most ${f(most, 1)} m apart after a Debug jump (under 5: ${most < 5 ? 'yes' : 'NO'})`];
+}
+
+export function version(logs) {
+  const said = (text) => linesOf(text).map((l) => /NET STATUS (.*)$/.exec(l)?.[1]).filter(Boolean);
+  return [`version: the host said: ${said(logs.host).join('; ') || 'nothing'}`, `version: the joiner said: ${said(logs.client).join('; ') || 'nothing'}`];
+}
+
 export function boats(logs) {
   const host = linesOf(logs.host), client = linesOf(logs.client);
   const did = host.map((l) => /NET BOATS host (.*)$/.exec(l)?.[1]).filter(Boolean);

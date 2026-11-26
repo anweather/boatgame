@@ -150,6 +150,12 @@ stops only this clone's build, by its path, never another clone's.
   the canoe and one aboard the ship; save, move the canoe 200 m, put the own raft back as she began, jump to the open
   sea, load (`Net/NetSaveBoatsTest`, which adds itself on `-net-test-save-boats`). Prints each before and after and
   the canoe's metres from where she was saved.
+- `skips` (130, B336): the host takes each of the Debug page's places in turn, 12 s apart, and says how far the joiner
+  is from it after each and the boat each is aboard (`Net/NetSkipsTest`, which adds itself on `-net-test-skips`); the
+  forest island and the crossing take the crew aboard the canoe with the host: a crew member's machine follows a jump onto the boat the host is aboard (`Castaway.Follow`, `FollowTheHost`: it waits up to `FollowWaits`, 1.5 s, for the host's deck to come over), not always onto the raft.
+- `version` (30, B336): the joiner says it is another version (`-net-version 0.0.0-older`); the host refuses it with a
+  line naming both versions (`NetVersion`, the version sent in the connection's data: `NetSession.GameVersion`,
+  `Application.version` unless `-net-version` names another), and both log it as a NET STATUS line.
 - `switches` (60, T49; the `switches` guard): the host lays the raft 600 m off the village's dock and both board it; the
   joiner lashes the autopilot peg, strikes the gong, makes an offering at the storm shrine, touches the calm stone and
   lets the peg go, six seconds apart (`Net/NetSwitchesTest`, by `WorldSwitch.Work` and `Boat.AskPeg`, as a hand does).

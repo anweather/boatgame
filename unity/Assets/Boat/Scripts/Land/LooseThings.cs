@@ -763,7 +763,8 @@ public class LooseThings : MonoBehaviour
         var plan = Strewn.On(seed, xz);
         if (list.Count == 0 || plan == null)
         {
-            Debug.Log(string.Format(inv, "WASHUP player {0} held {1} things; none strewn", who, list.Count));
+            foreach (var x in held) DropAt(x, cameTo + Vector3.up * 0.5f, x.transform.rotation, Vector3.zero);
+            Debug.Log(string.Format(inv, "WASHUP player {0} held {1} things; none strewn{2}", who, list.Count, held.Count > 0 ? ", dropped where they came to" : ""));
             return;
         }
         var lost = Strewn.Lost(seed, xz, list);

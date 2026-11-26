@@ -176,7 +176,13 @@ then the wind comes back as it would. `GLASS` lines in the log.
   the nearest point of any island's beach (`WashUp.Shores`: 360 bearings an
   island, the first ground a metre above the sea, found on a worker thread
   while the screen darkens; the next nearest if the place is inside
-  something), facing inland, the screen lightening over 2 s.
+  something), facing inland, the screen lightening over 2 s. With no island
+  within `WashUp.Reach` (`ShoreReach`, 12 km), on the home island's beach
+  nearest its dock's head (B336, `WashUp.OrHome`; before it one was left where
+  they were, to be lost again every 90 s; no sea of seed 1 is 12 km from land,
+  so `net.mjs <folder> 140 local washupfar` sets the joiner's reach to 1 m);
+  what a guest held, if it comes to no island's plan, is dropped where it came
+  to on the host, not left held by no one.
 - The hour moves on 3 (`Sky.ShiftHour`) only on the host's machine (alone, or
   the host) and only when no other player is aboard a boat; a joiner washing up
   never moves it.
