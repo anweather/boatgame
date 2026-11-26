@@ -24,7 +24,7 @@ public sealed class CityStreet
     public CityStreetKind kind;
     public RoadRank rank;
     public Way way;
-    public bool cut, island;
+    public bool cut, island, borrowed;
 
     public float Length => way.Length;
 }
@@ -103,7 +103,8 @@ public sealed class CityPlan
     public readonly List<CitySign> signs = new();
     public readonly List<Vector2> bank = new();
     public readonly List<string> gave = new(), absent = new();
-    public int spurs;
+    public int spurs, knits, rungs, lateRungs;
+    public float dropped;
 
     public int Houses => Count(BuildingRole.House) + Count(BuildingRole.PoorHouse);
 
@@ -175,6 +176,9 @@ public sealed class CityWork
     public bool wet, afloat;
     public Vector2 greatAt, headward = Vector2.up;
     public System.Func<Vector2, bool> reach;
+    public System.Func<CityStreet, bool> serves = _ => true;
+    public float narrow, shallow;
+    public int spare;
 
     public CityWork(IslandShape shape, CityPlan plan, int seed)
     {
@@ -500,6 +504,54 @@ public sealed class CityWork
         for (int k = 1; k < pts.Count; k++) Mark(new Vector2(pts[k - 1].x, pts[k - 1].z), new Vector2(pts[k].x, pts[k].z), half, Road);
     }
 
+    public void Take(CityStreet s)
+    {
+        plan.streets.Remove(s);
+        var pts = s.way.points;
+        float half = s.way.halfWidth + CityPlans.StreetClear;
+        var lo = new Vector2(float.MaxValue, float.MaxValue);
+        var hi = new Vector2(float.MinValue, float.MinValue);
+        for (int k = 0; k < pts.Count; k++)
+        {
+            var q = new Vector2(pts[k].x, pts[k].z);
+            lo = Vector2.Min(lo, q);
+            hi = Vector2.Max(hi, q);
+            if (k > 0) Mark(new Vector2(pts[k - 1].x, pts[k - 1].z), q, half, Free, Road);
+        }
+        lo -= Vector2.one * (half + CityPlans.Cell + CityLayouts.MajorHalf * 2f);
+        hi += Vector2.one * (half + CityPlans.Cell + CityLayouts.MajorHalf * 2f);
+        foreach (var o in plan.streets)
+        {
+            if (o.kind == CityStreetKind.Bridge) continue;
+            var op = o.way.points;
+            float oh = o.way.halfWidth + CityPlans.StreetClear;
+            for (int k = 1; k < op.Count; k++)
+            {
+                var a = new Vector2(op[k - 1].x, op[k - 1].z);
+                var b = new Vector2(op[k].x, op[k].z);
+                if (Mathf.Max(a.x, b.x) < lo.x || Mathf.Min(a.x, b.x) > hi.x || Mathf.Max(a.y, b.y) < lo.y || Mathf.Min(a.y, b.y) > hi.y) continue;
+                Mark(a, b, oh, Road);
+            }
+        }
+    }
+
+    public void Mark(Vector2 a, Vector2 b, float half, byte state, byte only)
+    {
+        var lo = Vector2.Min(a, b) - Vector2.one * (half + CityPlans.Cell);
+        var hi = Vector2.Max(a, b) + Vector2.one * (half + CityPlans.Cell);
+        var ab = b - a;
+        float len2 = Mathf.Max(ab.sqrMagnitude, 1e-4f);
+        for (float y = lo.y; y <= hi.y; y += CityPlans.Cell)
+            for (float x = lo.x; x <= hi.x; x += CityPlans.Cell)
+            {
+                int c = Index(new Vector2(x, y));
+                if (c < 0 || cells[c] != only) continue;
+                var q = At(c);
+                float t = Mathf.Clamp01(Vector2.Dot(q - a, ab) / len2);
+                if ((a + ab * t - q).magnitude <= half) cells[c] = state;
+            }
+    }
+
     public int FrontAlong(CityStreet s, int side, System.Func<Vector2, BuildingType> pick, float frontage, float depth, int most, float from = 0f)
     {
         if (most <= 0 || s.kind == CityStreetKind.Bridge) return 0;
@@ -598,6 +650,44 @@ public sealed class CityWork
         }
         if (line.Count > 0) lines.Add(line);
         return lines;
+    }
+
+    public List<Vector2> Route(List<Vector2> from, System.Func<Vector2, bool> goal, System.Func<Vector2, bool> pass, int most)
+    {
+        var prev = new Dictionary<int, int>();
+        var queue = new Queue<int>();
+        foreach (var f in from)
+        {
+            int c = Index(f);
+            if (c < 0 || prev.ContainsKey(c)) continue;
+            prev[c] = -1;
+            queue.Enqueue(c);
+        }
+        int found = -1;
+        while (queue.Count > 0 && found < 0 && prev.Count < most)
+        {
+            int c = queue.Dequeue();
+            int i = c % n, j = c / n;
+            for (int dj = -1; dj <= 1 && found < 0; dj++)
+                for (int di = -1; di <= 1 && found < 0; di++)
+                {
+                    if (di == 0 && dj == 0) continue;
+                    int a = i + di, b = j + dj;
+                    if (a < 0 || b < 0 || a >= n || b >= n) continue;
+                    int m = b * n + a;
+                    if (prev.ContainsKey(m)) continue;
+                    var p = At(m);
+                    if (!pass(p)) continue;
+                    prev[m] = c;
+                    if (goal(p)) found = m;
+                    else queue.Enqueue(m);
+                }
+        }
+        if (found < 0) return null;
+        var path = new List<Vector2>();
+        for (int c = found; c >= 0; c = prev[c]) path.Add(At(c));
+        path.Reverse();
+        return path;
     }
 
     public int FreeLandCells(float share)

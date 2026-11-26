@@ -84,7 +84,7 @@ rope and iron. Here a hull is judged: one that floats joins the pack, one that d
 city whose yard takes ships apart rather than building them. (Magoth on seed 1 has no room for it: the `city` tool
 prints "shipyard: none".)
 
-**The inn** (sign: a lantern), a middling hull of two floors within 160 m of the quay, Kan's inn in Magoth: hammocks in
+**The inn** (sign: a lantern), a middling hull of two floors within 160 m of the quay, Kan's inn in Magoth: berths in
 her hold, a capstan table and thwart benches in her deckhouse.
 
 **The shops**, each a deckhouse along a longship's hull, open to the street, its sign a carved figurehead over a tarred

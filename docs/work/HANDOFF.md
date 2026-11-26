@@ -110,6 +110,11 @@ All ADRs are in `docs/design/adr/` (index `docs/design/DECISIONS.md`). The ones 
   and she lives all 24 pumped by two, held head to sea or on her sea anchor; tuned by a great storm's crests (reach,
   inflow, surge, how square they must meet her), her ballast, her water's free surface and a larger sea anchor. Three kept
   answers fail on the stiffer ship (one rower into the wind, her running speed, 100 m3 in still water): the owner's to rule.
+- **The cities' streets join up** (C35, on `task/C35-the-cities-streets-join-up`, from the integration branch of
+  2026-11-28): every studied city's streets are one network (`CityNetwork`), cross lanes cut through where the walk round
+  was long (the middle walk between two doors 1.18 to 1.35 times the straight line, from 1.19 to 1.63), every street and
+  lane named, the hulks' berths no longer called hammocks, the inn never taken from a poor house, and the `towns` tool
+  says whose plan a town lays; `docs/design/studies/cities-C30/streets.md`.
 - **Waiting to merge, on branches:** `task/F11-the-sky-from-the-sky` (the night sea no brighter than its sky: night mended,
   three views fail that passed; the user's to judge on the pictures); the world-design session's
   `origin/claude/boat-game-gameplay-loop-kdgtlr` (the loop and navigation prototypes, the economy's tasks K22 to K26 and

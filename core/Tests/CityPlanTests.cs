@@ -1,4 +1,4 @@
-// The great cities' plans (C30), on seed 1's five cities and one each of the themes seed 1 does not draw on: the island keeps its landing, the site rules and a quay the ship can reach; the giant's ground is untouched; every street keeps its rank's grade but where it climbs as steps; no plot in the sea (but the hulks', which float), on a cliff or across a street; every plot fronts a street; the major roads are joined and reach the quay, the market and the great building; every plot is a short walk from a major road and from the market; what needs the water touches it; what smokes or stinks lies downwind (or by the theme's own twist) of every house of high standing; the same seed lays the same plan.
+// The great cities' plans (C30), on seed 1's five cities and one each of the themes seed 1 does not draw on: the island keeps its landing, the site rules and a quay the ship can reach; the giant's ground is untouched; every street keeps its rank's grade but where it climbs as steps; no plot in the sea (but the hulks', which float), on a cliff or across a street; every plot fronts a street; the major roads are joined and reach the quay, the market and the great building; every plot is a short walk from a major road and from the market; what needs the water touches it; what smokes or stinks lies downwind (or by the theme's own twist) of every house of high standing; the streets are one network, a walk between two doors is at the middle at most 1.4 times the straight line and most are within 1.5, and every street a home fronts has a name (C35); every city lays all its poor houses; the same seed lays the same plan.
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
@@ -191,6 +191,7 @@ public class CityPlanTests
         {
             var plan = sites.city;
             Assert.GreaterOrEqual(plan.Houses, plan.housesWanted, $"{what}: houses for its people");
+            Assert.AreEqual(plan.poorWanted, plan.Count(BuildingRole.PoorHouse), $"{what}: its poor houses");
             foreach (var b in plan.theme.buildings)
                 if (plan.theme.Needed(b)) Assert.IsTrue(plan.plots.Exists(p => p.type == b), $"{what}: no {b.name} ({string.Join("; ", plan.absent)})");
             if (plan.theme.shipyard) Assert.IsNotNull(plan.shipyard, $"{what}: a yard the ship is ordered at (D34)");
@@ -216,11 +217,47 @@ public class CityPlanTests
     }
 
     [Test]
+    public void EveryPlanIsOneJoinedNetwork()
+    {
+        foreach (var (what, _, sites) in Cities())
+        {
+            var net = new CityNetwork(sites.city);
+            var apart = net.PiecesApart();
+            Assert.AreEqual(0, apart.Count, $"{what}: {string.Join("; ", apart.Select(q => $"{net.StreetsOf(q).Count} streets {net.Gap(q):0} m off"))}");
+            Assert.AreEqual(0, net.HomesApart(), what);
+        }
+    }
+
+    [Test]
+    public void AWalkBetweenTwoDoorsIsAtMostAboutHalfAgainTheStraightLine()
+    {
+        foreach (var (what, _, sites) in Cities())
+        {
+            var ratios = new CityNetwork(sites.city).DoorRatios();
+            Assert.Greater(ratios.Count, CityNetwork.Pairs / 2, what);
+            TestContext.Out?.WriteLine($"{what}: the middle walk {CityNetwork.Middle(ratios):0.00} times the straight line, {CityNetwork.Share(ratios, 1.5f):P0} within 1.5");
+            Assert.LessOrEqual(CityNetwork.Middle(ratios), 1.4f, what);
+            Assert.GreaterOrEqual(CityNetwork.Share(ratios, 1.5f), 0.6f, what);
+        }
+    }
+
+    [Test]
+    public void EveryStreetAHomeFrontsHasAName()
+    {
+        foreach (var (what, _, sites) in Cities())
+        {
+            Assert.IsEmpty(CityLayouts.UnnamedFronted(sites.city).Select(s => $"a {s.rank} {s.kind} of {s.Length:0} m"), what);
+            foreach (var s in sites.city.streets)
+                if (CityNetwork.Belongs(sites.city, s)) Assert.IsNotNull(s.name, $"{what}: a {s.rank} {s.kind} of {s.Length:0} m");
+        }
+    }
+
+    [Test]
     public void TheSameSeedLaysTheSamePlan()
     {
         var (shape, sites) = Settle(1, "3");
         var (shape2, sites2) = Settle(1, "3");
-        string Digest(CityPlan p) => string.Join(";", p.plots.Select(x => $"{x.type.name}:{x.at.x:0.0},{x.at.y:0.0}:{x.standing}")) + "|" + string.Join(";", p.streets.Select(s => $"{s.rank}:{s.Length:0.0}"));
+        string Digest(CityPlan p) => string.Join(";", p.plots.Select(x => $"{x.type.name}:{x.at.x:0.0},{x.at.y:0.0}:{x.standing}")) + "|" + string.Join(";", p.streets.Select(s => $"{s.rank}:{s.Length:0.0}:{s.name}"));
         Assert.AreEqual(Digest(sites.city), Digest(sites2.city));
         Assert.AreEqual(shape.Height(sites.city.market), shape2.Height(sites2.city.market));
     }

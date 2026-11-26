@@ -49,9 +49,9 @@ Recommended: yes, a sound only: a ship's bell hung under the sacred half-sunk hu
 sea rises, so the city has its own storm's warning sign (as the dock's bell rings by itself in fog). No mechanic beyond
 the sound.
 
-## Can the crew sleep in a hammock and sit at the capstan table?
+## Can the crew sleep in the berths and sit at the capstan table?
 
-Recommended: yes, through the same sitting and lying the furniture recipes already mark (the hammock "lie 1", the sea
+Recommended: yes, through the same sitting and lying the furniture recipes already mark (the berths "lie 2", the sea
 chest and thwart bench "sit 2"), as the village's sitting and sleeping to pass time (L16) will be. A game on the capstan
 table, if any, waits for the mini games (fireside games, boards), played by hand in full view.
 

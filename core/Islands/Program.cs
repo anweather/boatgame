@@ -17,6 +17,12 @@ public static class Program
             CityTool.Table(chosen.Select(x => int.Parse(x.Split(':')[0])).ToArray(), chosen.Select(x => x.Split(':')[1]).ToArray());
             return 0;
         }
+        if (what == "streets")
+        {
+            var chosen = args.Length > 1 ? args.Skip(1).ToArray() : CityTool.Studied.Select(x => $"{x.seed}:{x.which}").ToArray();
+            CityTool.Streets(chosen.Select(x => int.Parse(x.Split(':')[0])).ToArray(), chosen.Select(x => x.Split(':')[1]).ToArray());
+            return 0;
+        }
         int seed = args.Length > 1 ? int.Parse(args[1]) : 1;
         switch (what)
         {

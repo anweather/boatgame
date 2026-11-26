@@ -83,6 +83,8 @@ food under a day's eating), owed (fetch a neighbour's debt). At most three a day
 
 - Seed 1's chalk city's streets wind: a walk by them is 2.3 times the straight line between its ends (the lanes behind
   the houses join the streets only at their ends); the giant's 1.5, the cone's 1.5, the cliff's 1.6, the hulks' 2.0. The
-  plan's joins (C32's `JoinEnds`) would shorten them.
+  plan's joins (C32's `JoinEnds`) would shorten them. Mended by C35 with cross lanes: the chalk city's 1.5, the giant's
+  1.6, the cone's 1.4, the cliff's 1.5, the hulks' 1.5 (`docs/design/studies/cities-C30/streets.md`); `day-seed1.md` made
+  again.
 - Rain is rarely the weather's sign (`TalkTowns.Sign` says rain only when no storm, fog or rising wind shows): in 60 game
   days of seed 1 none rains through the chalk city's market, so the study shows the same day with rain set over it.

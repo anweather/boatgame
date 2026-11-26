@@ -38,7 +38,7 @@ lanes 4 m at 1 in 5. Here they are all planks.
 - **Minors**: straight plank streets across the wind between the rows of hulls, one every 74 m (`HullRow`) out to the
   city's edge, so the hulls lie in rows bow to the swell; and four more from the ring outward at the diagonals (45, 135,
   225 and 315 degrees). Magoth: 2,982 m in 15 pieces (Nime Street, 70 m, named).
-- **Lanes**: the joins at dead ends and the short walks to any hull that fronts no street. Magoth: 2,086 m in 10 pieces.
+- **Lanes**: the joins at dead ends and the short walks to any hull that fronts no street. Magoth: 4,914 m in 62 pieces, with the cross walks (C35).
 - **Ladders**: one from every hull's street front down into it, the flagship's alone without one (195 in Magoth).
 - Mooring piles stand every 20 m along the majors (12 in Magoth).
 
@@ -48,6 +48,22 @@ Every works, yard, store and sacred ground of the theme is laid (C32), each join
 major road) where it lies off them. In Magoth all seven are laid and none is absent: the breaking yard (the yard), the
 great hull (the store), the tar boiler, the smokehouse, the net loft, the drowned bell (the sacred place) and the fish
 landing. One works spur was laid.
+
+## Its streets as one network (C35)
+
+Describes: `CityLayouts.Rungs`, `Knit` and `NameAll`, `CityNetwork`, and the `streets` tool's table in
+`docs/design/studies/cities-C30/streets.md`.
+
+Magoth's streets are one network; before C35 it was 3 pieces of streets that no street joined to the rest (40 homes on them). The plan joins any piece left apart to the rest by a
+lane (along the straight line, or round the plots on the ground's grid), and lays a cross lane wherever the walk by the
+streets from one street to the next one beside it would be over 1.6 times the line across, the cross lanes 45 m or more
+apart: on open ground before the houses and in each round of filling (37 here), and through the house rows after them,
+the house or two in the way laid again along the new lane (13 here); 2 joins of a piece left apart. A walk between two doors 30 m or more apart
+is now, at the middle, 1.28 times the straight line (1.42 before), and 95% of such walks are within 1.5 (53% before). Its people's walks on their calmest day (K31's `people 1 <folder> hulks`, by the talk's street graph, which keeps to the major roads where it can) went from 2.1 to 1.5 times the straight line.
+
+Every street, lane and bridge has a name from the world's syllables (C30's names) and its kind's word (Street, Lane,
+Stair, Terrace, Gallery, Dike, Rib, Girth, Walk or Gangway, Bridge): 74 by their own names, 7 short joins by the
+name of the street they join, so a person gives the way by names.
 
 ## Zoning and its reasons
 

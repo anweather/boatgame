@@ -27,7 +27,7 @@ berths and the rope coil stand in none yet.
 
 | Piece | Kind | Made of | Size (m) | Where it stands | Sit or lie |
 |---|---|---|---|---|---|
-| hammock (the berths) | bed | four worn posts, two plank bunks, fresh lee boards, sailcloth mattresses | 2.2 x 0.9, 2.0 high | none yet | lie 2, the lower at 0.49 m, the upper at 1.44 m |
+| berths | bed | four worn posts, two plank bunks, fresh lee boards, sailcloth mattresses | 2.2 x 0.9, 2.0 high | none yet | lie 2, the lower at 0.49 m, the upper at 1.44 m |
 | sea chest | store | tarred plank, wider at its foot than its lid, a worn lid, rope beckets | 1.0 x 0.6, 0.5 high | the deckhouse, the flagship | sit 2, at 0.46 m |
 | rope coil | seat | a hawser flaked down in a flat coil | 0.7 x 0.7, 0.3 high | none yet | sit 1, on the floor at 0.28 m |
 | capstan table | table | a worn capstan drum, a round of planks, its fresh bars | 1.4 x 1.4, 0.8 high | the deckhouse, the flagship | |
@@ -65,8 +65,8 @@ And the common pieces in shapes found nowhere else:
   the board turned between players.
 - **The hatch stall.** Proposed: by day a stall; at night, or when a storm's signs show, the hatch goes back on its hold
   and the kegs below. Two hands lift the cover; the stall is gone.
-- **The berths.** Two high, each with its lee board: the sleeper stays in when the hulk rolls. (The kit still calls the
-  piece "hammock"; the only hammock now is the giant's.)
+- **The berths.** Two high, each with its lee board: the sleeper stays in when the hulk rolls. (The kit called the
+  piece "hammock" until C35; the only hammock now is the giant's.)
 - **The rope coil.** A seat on the floor, at 0.28 m, as the salt city sits on its cushions.
 - **The water cask under its sail funnel.** Proposed: one hand takes the dipper.
 - **The figurehead sign.** A carved figurehead from a wreck at the end of a slanting spar, so every sign is a ship's

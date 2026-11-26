@@ -31,11 +31,27 @@ great dikes round the market's block"):
   ways, outside the ring, and inside the ring from the ring outward. In Nineduk 9,152 m in 39 pieces: far more minor
   street than any other kind, because every pan and every house has its dike.
 - **Lanes**, 4 m wide, at no more than 1 in 5: the joins at dead ends and the footpaths to any plot that fronts
-  none. In Nineduk 1,570 m in 9 pieces.
+  none. In Nineduk 1,882 m in 23 pieces, with the cross lanes (C35).
 - **Bridges**: none. The road out is laid on the ground, not cut (the city's ways other than the main street are
   `laid` at the heights of their graded line).
 
 On ground so flat, the grades never bind: every dike is level or nearly.
+
+## Its streets as one network (C35)
+
+Describes: `CityLayouts.Rungs`, `Knit` and `NameAll`, `CityNetwork`, and the `streets` tool's table in
+`docs/design/studies/cities-C30/streets.md`.
+
+Nineduk's streets are one network; before C35 it was already one piece. The plan joins any piece left apart to the rest by a
+lane (along the straight line, or round the plots on the ground's grid), and lays a cross lane wherever the walk by the
+streets from one street to the next one beside it would be over 1.6 times the line across, the cross lanes 45 m or more
+apart: on open ground before the houses and in each round of filling (14 here), and through the house rows after them,
+the house or two in the way laid again along the new lane (0 here). A walk between two doors 30 m or more apart
+is now, at the middle, 1.23 times the straight line (1.24 before), and 96% of such walks are within 1.5 (94% before).
+
+Every street, lane and bridge has a name from the world's syllables (C30's names) and its kind's word (Street, Lane,
+Stair, Terrace, Gallery, Dike, Rib, Girth, Walk or Gangway, Bridge): 64 by their own names, 8 short joins by the
+name of the street they join, so a person gives the way by names.
 
 ## Zoning and its reasons
 

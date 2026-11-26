@@ -107,9 +107,13 @@ A few lines from the walk (the chalk city's first person; the giant's first and 
 - Seed 1's chalk city has 13 lanes (2 homes on them) in a piece no street joins to the rest, 89 m off at the nearest,
   and the giant's 7 (21 homes), 46 m off; a third piece in each (437 and 417 points of street, no home or place) lies
   farther. The talk joins a piece across to the rest at its nearest point within 100 m so every home has a way; the
-  plan's own joins (`CityLayouts.JoinEnds`) should join them.
+  plan's own joins (`CityLayouts.JoinEnds`) should join them. Mended by C35: every plan is now one network
+  (`docs/design/studies/cities-C30/streets.md`); the talk's own join across stays, and on seed 1's chalk and giant cities it now joins nothing (TalkCityTests:
+  the plan's streets in one piece; the giant's 417 points of street farther off are the island's own path to another site,
+  beyond the city).
 - Most of a city's minor streets and lanes have no name, so the way is often "up the street", "the lane". Naming more of
   them in the plan (C30's names) would make the way read better; the talk already prefers a named street and a landmark.
+  Mended by C35: every street and lane is named, and `walk-seed1.md` (made again) gives the way by names.
 - A person's name could be a quarter's or a street's (seed 1's chalk city had a Towan and Towan Fields): the talk now
   keeps every name unique in its own town and clear of its places', streets' and neighbours' names.
 

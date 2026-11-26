@@ -161,6 +161,11 @@ and the sailing word follows once in brackets.
   it has none yet (the chalk city's bakery is raised as the cider and cheese house, with its own sign); a sacred ground
   names its gate or marker (the bone garden's jaw gate).
 
+**Cross lane**
+: A lane laid across from one street to the next beside it (C35, `CityLayouts.Rungs`) where the walk round by the
+  streets would be over 1.6 times the line across, so a city's streets are one network a person can cut through: on
+  open ground before the houses, or through a house row after them, the house or two in its way laid again along it.
+
 **Works spur**
 : A major road laid from a city's major roads to a works, yard or store that lies off them (C32), so every trade gets
   its building and the major roads stay a shape one holds in the head: the theme's own shape and its spurs.
