@@ -109,6 +109,8 @@ public class CanoeYard : MonoBehaviour
     {
         if (canoe == null) canoe = FindCanoe();
         if (canoe == null) return null;
+        Step = CanoeBuild.At(LogsAt, LumpsAt, GameClock.World, HourSeconds, out float now);
+        Share = now;
         if (Step != CanoeBuild.Step.Launched)
         {
             double built = GameClock.World - (CanoeBuild.HollowHours + CanoeBuild.ShapeHours + CanoeBuild.SealHours) * HourSeconds - 1.0;
