@@ -54,7 +54,7 @@ return string.Join(" ", ok && spells.Count > 0 ? "1" : "0", w0.ToString("0.0", $
   return { now: Number(v[1]), comes: Number(v[2]), goes: Number(v[3]), wall: Number(v[4]) };
 }
 
-const hold = (world) => `${raft} raft.GetComponent<UnityEngine.Rigidbody>().isKinematic = true; GameClock.SetMultiplier(1f); GameClock.Speed = 1f; double held = ${world} - GameClock.Ahead; GameClock.Source = () => held; return 1;`;
+const hold = (world) => `${raft} raft.GetComponent<UnityEngine.Rigidbody>().isKinematic = true; GameClock.SetMultiplier(1f); GameClock.Speed = 1f; double held = ${world} - GameClock.Ahead; GameClock.AskSource("fog.mjs", GameClock.Rank.Measurer, () => held); return 1;`;
 
 async function thickest() {
   const f = await bring(15);
@@ -202,7 +202,7 @@ return "the wall " + near.ToString("0", ${inv}) + " m off at " + (a * UnityEngin
   console.log(`${way} (forecast: the wall from ${f.wall} s, the fog ${f.comes} s; now ${w} s)`);
   await editor.seconds(2);
   console.log(await shot(path.join(out, '1-fog-coming.png')));
-  await r('GameClock.Source = null; GameClock.SetMultiplier(4f); return 1;');
+  await r('GameClock.GiveUpSource("fog.mjs"); GameClock.SetMultiplier(4f); return 1;');
   await editor.until('return Sky.Instance.FogHere >= 0.999f;', { seconds: 240, every: 500, what: 'the fog at its thickest' });
   const w2 = Number(await r(`return GameClock.World.ToString("0.0", ${inv});`));
   await r(hold(w2 + 20));
@@ -238,7 +238,7 @@ try {
   else if (args[0] === 'glow') await glow();
   else if (args[0] === 'shots') await shots(args[1] ?? 'fog-shots');
   else { console.log(usage); process.exit(1); }
-  await r(`GameClock.Source = null; GameClock.SetMultiplier(1f); ${raft} raft.GetComponent<UnityEngine.Rigidbody>().isKinematic = false; return 1;`).catch(() => { });
+  await r(`GameClock.GiveUpSource("fog.mjs"); GameClock.SetMultiplier(1f); ${raft} raft.GetComponent<UnityEngine.Rigidbody>().isKinematic = false; return 1;`).catch(() => { });
   if (args.includes('--stop')) await editor.stopPlay();
 } catch (e) {
   editor.fail(e);

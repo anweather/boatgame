@@ -133,14 +133,14 @@ async function bolt(folder) {
     await editor.seconds(3);
     const at = Number(await r('var l = UnityEngine.Object.FindFirstObjectByType<Lightning>(); return l.NextStrike(GameClock.World + 2.0);'));
     if (!(at > 0)) { console.log('no strike coming'); continue; }
-    await r(`GameClock.Source = () => ${at} + 0.012 - GameClock.Ahead; return 1;`);
+    await r(`GameClock.AskSource("storm.mjs", GameClock.Rank.Measurer, () => ${at} + 0.012 - GameClock.Ahead); return 1;`);
     await editor.seconds(1);
     console.log(await r(`var l = UnityEngine.Object.FindFirstObjectByType<Lightning>(); ${raft} var to = l.Place - raft.transform.position; to.y = 0f;
 s.TestLook(() => raft.transform.position + to.normalized * 300f + UnityEngine.Vector3.up * 60f);
 return "strike " + to.magnitude.ToString("0") + " m off, brightness " + l.Brightness.ToString("0.00");`));
     await editor.seconds(2);
     await shot(out, `${tag}-strike`);
-    await r('GameClock.Source = null; return 1;');
+    await r('GameClock.GiveUpSource("storm.mjs"); return 1;');
   }
 }
 
@@ -169,10 +169,10 @@ async function flashes() {
   const times = Number(flag('--times', 1));
   const many = args.includes('--many');
   if (many) { await toSea(); await r(`${manyStorms} return 1;`); await editor.seconds(3); } else await toStorm();
-  await r(`double t0 = UnityEngine.Time.timeAsDouble; GameClock.Source = () => ${clock} + (UnityEngine.Time.timeAsDouble - t0); GameClock.Ahead = 0.0; GameClock.Speed = ${speed}f; GameClock.SetMultiplier(${times}f); Lightning.Watch(${lit}f); return 1;`);
+  await r(`double t0 = UnityEngine.Time.timeAsDouble; GameClock.AskSource("storm.mjs", GameClock.Rank.Measurer, () => ${clock} + (UnityEngine.Time.timeAsDouble - t0)); GameClock.Ahead = 0.0; GameClock.Speed = ${speed}f; GameClock.SetMultiplier(${times}f); Lightning.Watch(${lit}f); return 1;`);
   await editor.until(`return GameClock.World >= ${clock + seconds * speed * times};`, { seconds: seconds * 3 + 120, every: 500, what: 'the clock run on' });
   console.log(`${many ? 'twenty-five storms round the view' : 'the forced storm'}, F5 ${speed} times, Shift F5 ${times} times: ` + await r('return Lightning.Watched();'));
-  await r('GameClock.SetMultiplier(1f); GameClock.Source = null; GameClock.Speed = 1f; GameClock.Ahead = 0.0; Sky.Instance.held = null; return 1;');
+  await r('GameClock.SetMultiplier(1f); GameClock.GiveUpSource("storm.mjs"); GameClock.Speed = 1f; GameClock.Ahead = 0.0; Sky.Instance.held = null; return 1;');
 }
 
 const luminance = (files) => JSON.parse(execFileSync(machine.python, ['-W', 'ignore', '-c', `import sys, json
@@ -218,8 +218,8 @@ async function glow(folder) {
   const out = path.resolve(folder);
   mkdirSync(out, { recursive: true });
   const hours = String(flag('--hours', '15,21')).split(',');
-  const hold = `${raft} raft.GetComponent<UnityEngine.Rigidbody>().isKinematic = true; UnityEngine.Object.FindFirstObjectByType<Lightning>().enabled = false; double held = GameClock.Now; GameClock.Source = () => held; return 1;`;
-  const letGo = `${raft} Sky.noProbe = false; raft.GetComponent<UnityEngine.Rigidbody>().isKinematic = false; GameClock.Source = null; UnityEngine.Object.FindFirstObjectByType<Lightning>().enabled = true;`;
+  const hold = `${raft} raft.GetComponent<UnityEngine.Rigidbody>().isKinematic = true; UnityEngine.Object.FindFirstObjectByType<Lightning>().enabled = false; double held = GameClock.Now; GameClock.AskSource("storm.mjs", GameClock.Rank.Measurer, () => held); return 1;`;
+  const letGo = `${raft} Sky.noProbe = false; raft.GetComponent<UnityEngine.Rigidbody>().isKinematic = false; GameClock.GiveUpSource("storm.mjs"); UnityEngine.Object.FindFirstObjectByType<Lightning>().enabled = true;`;
   await toStorm();
   await r(hold);
   for (const hour of hours) {
