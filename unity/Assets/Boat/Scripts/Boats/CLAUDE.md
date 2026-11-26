@@ -100,6 +100,14 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   beams hold in a gale (1,719 N m fresh, 3,347 in a gale, unbreakable beams measured), where at 800 they snapped 3 s
   after lashing in a fresh wind. `node tools/measure/boats/lash.mjs` (two rafts lashed in play, a minute fresh, a
   minute in a gale); `make/net.mjs <folder> 120 local lash` (a guest lashes, saved and loaded).
+- **A lashed pair grounds by both hulls (B341):** a held body is kinematic, and a kinematic body meets no ground, so
+  since B340 the lashed hull went through rock and sand while the main hull grounded the pair. Now `Boat.Take` lays a
+  copy of the lashed hull's collider under the root (`Lashed hull's keel`, `Boat.KeelUnder`, scaled by `KeelInset`,
+  0.99, so a ray from outside meets the lashed boat's own collider first and finds that boat), part of the root's one
+  body, ignoring the lashed boat's own colliders; its touches are the lashed boat's (`Boat.Touch`: aground, struck and
+  holed as a single boat is), and `CutLoose` takes it away (`DropKeel`). Only the host's body meets the ground; every
+  machine's copy follows it. `node tools/measure/boats/lash-ground.mjs [beach reef]`: the raft alone and the lashed
+  pair run in with the lashed hull leading, how deep each hull goes into the ground.
 - **The hull in the water through the seam (T14):** `HullWater` has every sum
   of the hull in the water (cutting each triangle at the sea, buoyancy, skin
   friction, pressure drag and suction, slamming, the wave-making drag, the
