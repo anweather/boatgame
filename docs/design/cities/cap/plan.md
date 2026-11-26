@@ -70,22 +70,9 @@ gardens and fields are free inside the city.
 ## The kit recipe of each building
 
 Every building type names the kit recipe it is raised from (C32, `BuildingType.kit`), all from the caps' own kit
-(`cap`): its own where the kit has one, a borrowed recipe where it has none yet.
-
-| Building type | Raised from | |
-|---|---|---|
-| cap house | cap house | its own |
-| queen cap hall | queen cap hall | its own |
-| spore mill | spore mill | its own |
-| dye house | dye works | its own, under the kit's name |
-| spore store | root cellar | its own, under the kit's name (the store cool and dark) |
-| root hut | cap house | borrowed |
-| lantern works | dye works | borrowed |
-| root slip | spore market | borrowed: no slip recipe yet |
-| lantern seller, dyer, eel seller | dye works | borrowed, each with its own sign |
-| flour seller, inn | spore mill | borrowed, each with its own sign |
-| fish landing | root cellar | borrowed |
-| rot garden | tuff basin | its marker: the furniture piece stands for the ground |
+(`cap`), and since C36 each is a recipe of its own name and shape: the cap house, root hut, queen cap hall, root slip,
+spore mill, dye house, lantern works, lantern seller, dyer, flour seller, eel seller, inn, spore store, rot garden and
+fish landing (`architecture.md` has each one). None is merged into another and none borrows.
 
 ## This city's towns
 
