@@ -124,7 +124,7 @@ New ones are added here by the curator, newest last.
 - **People keep to the main ways** (a lane costs 1.8 times its length in their walks, C35), so a day's walk is 1.4 to 1.6 times the straight line.
 - **The wave reaches 5 m and a reason in passing comes at most every 90 s** (K32), until a playtest says otherwise.
 - **Watchers who live too far from their post sleep there** (K32).
-- Waiting on the user: signs on every lane or only on streets; ships ordered or only mended at the hulks and the white grid; the builders' proposed burial grounds (bone garden, chalk barrow, drowned bell); more workplaces in the plans so fewer work at their own door.
+- **The user's answers, 2026-11-26:** name signs on main and side streets only, lanes named in speech alone; a new ship is ordered only in the seven shipbuilding cities, the white grid mends only, and the hulks mend, buy your old ship and sell salvaged parts ("Hulks break ships for parts"); the builders' three burial grounds are kept (the bone garden, the chalk burial ground with its lych-gate, the hulks' drowned bell); the plans get more workplaces (a long quay with several landings, workshop rows among the houses) so fewer work at their own door.
 
 ## Releases
 
