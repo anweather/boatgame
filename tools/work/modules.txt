@@ -9,7 +9,7 @@
 #   patches  the patches' rules (D38): wet, heat and fire on a thing's surface in small squares of a material, knowing nothing of what they cover
 #   goals    the gameplay loop's rules (D25): deeds, asks and their kinds, the board, rewards, cowries and where they are kept, stalls, hirelings
 #   games    the games played with friends: the game post's round and each game's rules
-#   talk     people speaking (D50): who speaks, how talk starts and ends with no button, what they say in their city's voice, asks said aloud, the way
+#   talk     people speaking (D50): who speaks, how talk starts and ends with no button, what they say in their city's voice, asks said aloud, the way; their households, trades and days, and the asks their needs make (K31)
 #   islandmaker the island maker (D26): biomes, recipes, an island's shape from its recipe, the landing check; the islands it makes handed to the islands' plan (K02)
 #   landplan the islands' plan: where the islands, their paths, rocks, trees and plants are, as plain sums of the seed
 #            (the land's face: what the sea, the sky, the far field and the shapes may know of the land)

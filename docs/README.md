@@ -16,7 +16,7 @@ project's own topic files are in `unity/docs/`, mapped by `unity/CLAUDE.md`; the
 | `design/cities/` | The city compendium: one folder a great city (its region, materials, architecture, furniture, plan, people, goods and voice), how a new city is added; written first, the code follows it |
 | `design/PROTOTYPES.md` | What to prototype, in what order, and what each answers |
 | `design/paper/` | The paper prototypes' rules and their boats |
-| `design/studies/` | Studies and reviews: the audit of 2026-11-22, the modules, the gameplay loop, the storm sea, the boat in water and weather, people who speak (`talk-D50/`) |
+| `design/studies/` | Studies and reviews: the audit of 2026-11-22, the modules, the gameplay loop, the storm sea, the boat in water and weather, people who speak (`talk-D50/`), people with days (`people-K31/`) |
 | `design/reports/` | The first research reports (better water, the sky and weather) and their frame-rate tables |
 | `design/research_notes/` | The research behind those reports, and the first sea and boats model (`sea-core/`) |
 

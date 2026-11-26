@@ -1,4 +1,4 @@
-// The bridge from the island maker to the talk (D50, K31), for the core's tests and tools: a great city's plan (CityPlan) made into the talk's town (its spots, each in its plan's zone, by the plan's market, the fields (its fields quarter and every street's end out at the city's edge), quay, great building, yard, well-head, gates, shops by their signs and owners, works, stores, sacred ground and quarters; its streets' points; its homes with their quarter and street) and the islands round it as neighbours, and the weather here and now read as the sign a person sees. Play will need the same from a module that may use both the island maker and the talk.
+// The bridge from the island maker to the talk (D50, K31), for the core's tests and tools: a great city's plan (CityPlan) made into the talk's town (its spots, each in its plan's zone, by the plan's market, the fields (its fields quarter and every street's end out at the city's edge that the market's streets reach), quay, great building, yard, well-head, gates, shops by their signs and owners, works, stores, sacred ground and quarters; its streets' points; its homes with their quarter and street) and the islands round it as neighbours, and the weather here and now read as the sign a person sees. Play will need the same from a module that may use both the island maker and the talk.
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -75,7 +75,10 @@ public static class TalkTowns
                 fields = q.name;
                 t.spots.Add(new TalkSpot { kind = TalkSpotKind.Field, zone = TalkZone.Garden, name = q.name, at = OnStreet(t, q.at) });
             }
-        foreach (var at in EdgeEnds(t, plan.centre, plan.radius)) t.spots.Add(new TalkSpot { kind = TalkSpotKind.Field, zone = TalkZone.Garden, name = fields, at = at });
+        var graph = new StreetGraph(t, TalkSettings.Default);
+        float[] reach = graph.nodes.Count > 0 ? graph.Costs(graph.Nearest(plan.market), -1, out _) : null;
+        foreach (var at in EdgeEnds(t, plan.centre, plan.radius))
+            if (reach != null && !float.IsPositiveInfinity(reach[graph.Nearest(at)])) t.spots.Add(new TalkSpot { kind = TalkSpotKind.Field, zone = TalkZone.Garden, name = fields, at = at });
         foreach (var p in plan.plots)
         {
             if (p.type.role != BuildingRole.House && p.type.role != BuildingRole.PoorHouse) continue;

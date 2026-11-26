@@ -88,7 +88,7 @@ public static class DayPlanner
         }
         if (works)
             foreach (var need in needs)
-                if (need.kind == NeedKind.Short && c.market.Length > 0)
+                if (need.kind == NeedKind.Short && c.market.Length > 0 && f.town.Spot(TalkSpotKind.Market) is TalkSpot market && WalkHours(f, p.work.at, market.at) <= ps.duskWalkMostHours)
                 {
                     float at = c.market[0].from;
                     Paint(at, at + ps.shortSeekHours, Doing.Market, "short", "market", good: need.good);

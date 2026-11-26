@@ -198,7 +198,8 @@ public class PeopleTests
                     Assert.IsTrue(Needs.Short(lean, a.need.good, f.settings), a.need.ToString());
                     CollectionAssert.Contains(f.settings.Uses(a.who.job), a.need.good);
                     Assert.AreEqual(a.need.good, a.ask.steps[0].what);
-                    Assert.IsTrue(d.parts.Any(x => x.why == "short" && x.good == a.need.good), $"{a.who.name} goes looking for {a.need.good}");
+                    if (a.who.work != null && DayPlanner.WalkHours(f, a.who.work.at, f.town.Spot(TalkSpotKind.Market).at) <= f.settings.duskWalkMostHours)
+                        Assert.IsTrue(d.parts.Any(x => x.why == "short" && x.good == a.need.good), $"{a.who.name} goes looking for {a.need.good}");
                     break;
                 case NeedKind.Hungry:
                     Assert.That(Needs.Food(lean), Is.LessThan(lean.people * f.settings.foodDays));

@@ -64,8 +64,8 @@ A few lines from the walk (the chalk city's first person; the giant's first and 
   its `CityPlan` (as `core/World/TalkTowns.cs` does for the core) when the city is raised, and one for each village from
   its island's sites (a village has no plan yet: its huts as homes, its paths as streets, its dock as the quay). The
   street graph is built once a town (23 ms for seed 1's chalk city, 3,240 points), a way found in under a millisecond.
-- **People in the world:** a figure for each person met near the player (the module has their place by the hour,
-  `Person.At`), turned to whoever they speak to, with the voice's gestures (a nod, a hand held flat, the token held out
+- **People in the world:** a figure for each person met near the player (the module has their place by the hour:
+  since K31, `Folk.At` and `Folk.Near`, their day walked by the streets, `docs/design/studies/people-K31/README.md`), turned to whoever they speak to, with the voice's gestures (a nod, a hand held flat, the token held out
   in a hand: the token is a loose thing a hand can take, so taking it is the hands' own closing, no new button).
 - **Hearing range:** the `Talker` is stepped for people within about 20 m of a player (`callMetres` 12 plus walking room),
   a few times a second; lines heard within `hearMetres` (14 m). Lines are made where they are heard.

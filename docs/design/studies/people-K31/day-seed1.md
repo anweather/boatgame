@@ -11,8 +11,8 @@ The stock: timber 65 of a week's 157; resin 167 of a week's 391; salt 99 of a we
 - **Fal**, grown, smith at Fal's smithy (Market); kin Keru, Fawamuth, Nedunoth, Peririn; friends Vine (fisher); cares about a frame that is true, a thatch laid from the eaves up, the weather on the downs; owed 1 silver, 1 bronze by Kakiwal; needs: owed 1 silver, 1 bronze by Kakiwal; walks 473 m, asleep 8.5 h
 - **Keru**, child, framer's boy; kin Fal, Fawamuth, Nedunoth, Peririn; friends Suse (framer's boy), Zemek (framer's boy); cares about their wool, the best anywhere, the white horse kept white, a thatch laid from the eaves up; walks 209 m, asleep 8.5 h
 - **Fawamuth**, grown, fisher at the fish landing (Waterfront); kin Fal, Keru, Nedunoth, Peririn; friends Maruth (shipwright); cares about a wall that stands, a frame that is true; needs: short of salt (10 wanted); walks 1138 m, asleep 8.5 h
-- **Nedunoth**, grown, fisher at the fish landing (Waterfront); kin Fal, Keru, Fawamuth, Peririn; friends Saduwath (weaver); cares about a wall that stands, their wool, the best anywhere; needs: short of salt (10 wanted); walks 1182 m, asleep 8.5 h
-- **Peririn**, grown, fisher at the fish landing (Waterfront); kin Fal, Keru, Fawamuth, Nedunoth; friends Peruth (wool grader); cares about a thatch laid from the eaves up, the ship from their slip, the white horse kept white; owed 8 bronze by Nepa; needs: short of salt (10 wanted), owed 8 bronze by Nepa; walks 1149 m, asleep 8.5 h
+- **Nedunoth**, grown, fisher at the fish landing (Waterfront); kin Fal, Keru, Fawamuth, Peririn; friends Saduwath (weaver); cares about a wall that stands, their wool, the best anywhere; needs: short of salt (10 wanted); walks 647 m, asleep 8.5 h
+- **Peririn**, grown, fisher at the fish landing (Waterfront); kin Fal, Keru, Fawamuth, Nedunoth; friends Peruth (wool grader); cares about a thatch laid from the eaves up, the ship from their slip, the white horse kept white; owed 8 bronze by Nepa; needs: short of salt (10 wanted), owed 8 bronze by Nepa; walks 650 m, asleep 8.5 h
 
 | Hour | Fal | Keru | Fawamuth | Nedunoth | Peririn |
 |---|---|---|---|---|---|
@@ -24,10 +24,10 @@ The stock: timber 65 of a week's 157; resin 167 of a week's 391; salt 99 of a we
 | 5:30 | home: "A meal at my own table first." | home: "A meal at my own table first." | walking to the fish landing: "The boats go out on the tide, not after it." | walking to the fish landing: "The boats go out on the tide, not after it." | walking to the fish landing: "The boats go out on the tide, not after it." |
 | 6:30 | Fal's smithy: "Iron won't wait once it's hot." | home: "A meal at my own table first." | walking to the fish landing: "The boats go out on the tide, not after it." | walking to the fish landing: "The boats go out on the tide, not after it." | walking to the fish landing: "The boats go out on the tide, not after it." |
 | 7:30 | Fal's smithy: "Iron won't wait once it's hot." | the street by the house: "Out in the lane till we're called." | the fish landing: "The boats go out on the tide, not after it." | walking to the fish landing: "The boats go out on the tide, not after it." | the fish landing: "The boats go out on the tide, not after it." |
-| 8:30 | Fal's smithy: "Iron won't wait once it's hot." | the street by the house: "Out in the lane till we're called." | walking to the fleeces: "No salt in the yard. The work waits on it." | walking to the fleeces: "No salt in the yard. The work waits on it." | walking to the fleeces: "No salt in the yard. The work waits on it." |
-| 9:30 | Fal's smithy: "Iron won't wait once it's hot." | the street by the house: "Out in the lane till we're called." | the fleeces: "No salt in the yard. The work waits on it." | walking to the fish landing: "The boats go out on the tide, not after it." | walking to the fish landing: "The boats go out on the tide, not after it." |
-| 10:30 | Fal's smithy: "Iron won't wait once it's hot." | the street by the house: "Out in the lane till we're called." | walking to the fish landing: "A sit-down. The work keeps." | walking to the fish landing: "The boats go out on the tide, not after it." | walking to the fish landing: "The boats go out on the tide, not after it." |
-| 11:30 | walking to home: "A meal at my own table first." | the street by the house: "Out in the lane till we're called." | walking to the fish landing: "A sit-down. The work keeps." | the fish landing: "The boats go out on the tide, not after it." | the fish landing: "The boats go out on the tide, not after it." |
+| 8:30 | Fal's smithy: "Iron won't wait once it's hot." | the street by the house: "Out in the lane till we're called." | walking to the fleeces: "The bell's rung. Bread and cheese for the house." | the fish landing: "The boats go out on the tide, not after it." | the fish landing: "The boats go out on the tide, not after it." |
+| 9:30 | Fal's smithy: "Iron won't wait once it's hot." | the street by the house: "Out in the lane till we're called." | walking to the fleeces: "The bell's rung. Bread and cheese for the house." | the fish landing: "The boats go out on the tide, not after it." | the fish landing: "The boats go out on the tide, not after it." |
+| 10:30 | Fal's smithy: "Iron won't wait once it's hot." | the street by the house: "Out in the lane till we're called." | walking to the fish landing: "The boats go out on the tide, not after it." | the fish landing: "The boats go out on the tide, not after it." | the fish landing: "The boats go out on the tide, not after it." |
+| 11:30 | walking to home: "A meal at my own table first." | the street by the house: "Out in the lane till we're called." | the fish landing: "The boats go out on the tide, not after it." | the fish landing: "The boats go out on the tide, not after it." | the fish landing: "The boats go out on the tide, not after it." |
 | 12:30 | walking to Fal's smithy: "Iron won't wait once it's hot." | home: "A meal at my own table first." | the fish landing: "A sit-down. The work keeps." | the fish landing: "A sit-down. The work keeps." | the fish landing: "A sit-down. The work keeps." |
 | 13:30 | Fal's smithy: "Iron won't wait once it's hot." | home: "A meal at my own table first." | the fish landing: "The boats go out on the tide, not after it." | the fish landing: "The boats go out on the tide, not after it." | the fish landing: "The boats go out on the tide, not after it." |
 | 14:30 | Fal's smithy: "Iron won't wait once it's hot." | the street by the house: "Out in the lane till we're called." | the fish landing: "The boats go out on the tide, not after it." | the fish landing: "The boats go out on the tide, not after it." | the fish landing: "The boats go out on the tide, not after it." |
@@ -63,15 +63,15 @@ Each part of the first member's day, from and to, in game hours:
 
 | Zone | dawn (6h) | noon (12h) | dusk (19h) | midnight (0h) |
 |---|---:|---:|---:|---:|
-| Dwelling | 339 | 351 | 791 | 1117 |
-| Waterfront | 0 | 234 | 8 | 0 |
+| Dwelling | 312 | 354 | 791 | 1117 |
+| Waterfront | 0 | 308 | 8 | 0 |
 | Market | 0 | 86 | 0 | 0 |
-| Craft | 0 | 72 | 0 | 0 |
+| Craft | 0 | 79 | 0 | 0 |
 | Civic | 0 | 21 | 0 | 0 |
 | Store | 0 | 0 | 0 | 0 |
 | Garden | 0 | 61 | 0 | 0 |
 | out in the street | 0 | 2 | 301 | 0 |
-| walking the streets | 778 | 290 | 17 | 0 |
+| walking the streets | 805 | 206 | 17 | 0 |
 
 Asleep: 0 at dawn, 0 at noon, 0 at dusk, 1117 at midnight.
 
@@ -85,16 +85,16 @@ Game day 10 (the calmest of 60: 7 hours of foul weather between waking and dusk)
 | 5:00 | 0 | 0 | 0 | 0 | Fair | 0 | 0 |
 | 6:00 | 6 | 0 | 0 | 6 | Fog | 6 | 0 |
 | 7:00 | 12 | 0 | 5 | 6 | Fog | 12 | 0 |
-| 8:00 | 17 | 0 | 9 | 8 | Fog | 18 | 0 |
-| 9:00 | 15 | 0 | 12 | 3 | Rain | 16 | 0 |
-| 10:00 | 238 | 139 | 9 | 90 | Rain | 13 | 0 |
-| 11:00 | 24 | 10 | 4 | 9 | Rain | 13 | 0 |
-| 12:00 | 6 | 0 | 0 | 1 | Fog | 8 | 0 |
-| 13:00 | 5 | 0 | 5 | 0 | Fair | 14 | 0 |
-| 14:00 | 12 | 0 | 10 | 2 | Fair | 18 | 0 |
-| 15:00 | 21 | 0 | 12 | 9 | Fair | 12 | 0 |
-| 16:00 | 12 | 0 | 9 | 3 | Calm | 20 | 0 |
-| 17:00 | 4 | 0 | 4 | 0 | Calm | 12 | 0 |
+| 8:00 | 23 | 0 | 9 | 14 | Fog | 24 | 0 |
+| 9:00 | 18 | 0 | 12 | 6 | Rain | 19 | 0 |
+| 10:00 | 147 | 98 | 9 | 40 | Rain | 19 | 0 |
+| 11:00 | 24 | 10 | 4 | 9 | Rain | 4 | 0 |
+| 12:00 | 6 | 0 | 0 | 1 | Fog | 6 | 0 |
+| 13:00 | 5 | 0 | 5 | 0 | Fair | 8 | 0 |
+| 14:00 | 12 | 0 | 10 | 2 | Fair | 13 | 0 |
+| 15:00 | 21 | 0 | 12 | 9 | Fair | 18 | 0 |
+| 16:00 | 12 | 0 | 9 | 3 | Calm | 13 | 0 |
+| 17:00 | 4 | 0 | 4 | 0 | Calm | 6 | 0 |
 | 18:00 | 0 | 0 | 0 | 0 | Calm | 0 | 0 |
 | 19:00 | 0 | 0 | 0 | 0 | Calm | 0 | 0 |
 | 20:00 | 0 | 0 | 0 | 0 | Calm | 0 | 0 |
@@ -114,14 +114,14 @@ Game day 48: the first sign (Storm) at 14:00. The 277 fishers who work the water
 
 | Hour | Sign | At work | Walking | Home or sheltering |
 |---|---|---:|---:|---:|
-| 12.0 | Fog | 3 | 39 | 11 |
-| 12.5 | Fog | 3 | 7 | 14 |
-| 13.0 | Fog | 268 | 1 | 8 |
-| 13.5 | Fog | 269 | 0 | 8 |
-| 14.0 | Storm | 0 | 269 | 8 |
-| 14.5 | Storm | 0 | 257 | 20 |
-| 15.0 | Storm | 0 | 255 | 22 |
-| 15.5 | Storm | 0 | 232 | 45 |
+| 12.0 | Fog | 0 | 16 | 12 |
+| 12.5 | Fog | 0 | 13 | 12 |
+| 13.0 | Fog | 264 | 13 | 0 |
+| 13.5 | Fog | 272 | 5 | 0 |
+| 14.0 | Storm | 0 | 277 | 0 |
+| 14.5 | Storm | 0 | 265 | 12 |
+| 15.0 | Storm | 0 | 263 | 14 |
+| 15.5 | Storm | 0 | 234 | 43 |
 | 16.0 | Storm | 0 | 159 | 118 |
 | 16.5 | Storm | 0 | 109 | 168 |
 | 17.0 | Storm | 0 | 61 | 216 |
@@ -130,11 +130,11 @@ Sanes, fisher, at 14.25: walking to home: "That's not hay-smoke over the sea. Th
 
 ## What it costs
 
-- The city's plan and the talk's town: 3240 ms of processor time (the island maker's, once a city; every time here is processor time, one thread but the plan's).
+- The city's plan and the talk's town: 3300 ms of processor time (the island maker's, once a city; every time here is processor time, one thread but the plan's).
 - The 1117 people (names, jobs, trades, homes, workplaces) and the street graph (5083 points): 50 ms, once a town.
 - One person's whole day, the first asked in a fresh town (Hak, shepherd, 2 walks): 20.0 ms (1 ways to a place worked out); after the town's ways are known: 0.015 ms a day, made again.
-- Everyone's day: 1210 ms the first time (448 ways to a place worked out, each kept), then kept: the day is made once a person a day.
-- The whole city's whereabouts at one moment, every day already made: 1.020 ms (1117 people, a look-up each); who is within 40 m of the market at a moment: 0.600 ms.
-- Walking: 866 m a person a day on average (5.4 game hours), the longest 2356 m; asleep 8.2 to 8.5 hours.
-- A walk by the streets is 2.3 times as long as the straight line between its ends (4704 walks, 90 m apart on average): the plan's streets wind, and the lanes behind the houses join the streets only at their ends.
-- Walking on the major roads: 16% of the metres walked (the rest on minor streets and lanes, the way from a door to its street, and the joins).
+- Everyone's day: 1220 ms the first time (448 ways to a place worked out, each kept), then kept: the day is made once a person a day.
+- The whole city's whereabouts at one moment, every day already made: 0.920 ms (1117 people, a look-up each); who is within 40 m of the market at a moment: 0.520 ms.
+- Walking: 729 m a person a day on average (4.6 game hours), the longest 2356 m; asleep 8.2 to 8.5 hours.
+- A walk by the streets is 2.2 times as long as the straight line between its ends (4157 walks, 87 m apart on average): the plan's streets wind, and the lanes behind the houses join the streets only at their ends.
+- Walking on the major roads: 15% of the metres walked (the rest on minor streets and lanes, the way from a door to its street, and the joins).
