@@ -83,6 +83,23 @@ New ones are added here by the curator, newest last.
   signs, names, the chart) are welcome; interface text that tells the player what to press or do stays out. To be
   written as a decision amending D7 and D16.
 
+## The user's answers of 2026-11-26 (morning): the frame-rate line, city buildings, people who speak and their days
+
+- The looking-down frame-rate line stays at 350 (was 381): "Keep 350".
+- City building types with no kit recipe of their own (97 of 125): "Shipyards first, then the rest": a cloud job writes the four slips' recipes first, then the other borrowed types city by city.
+- Talk with a person starts and ends by a wave (an open hand raised at them), not by standing near and looking: "Wave at them".
+- Spoken words: lettering in the air by the speaker for the player addressed; bystanders farther off hear only the murmur and see no words: "Lettering plus a murmur only when far".
+- Voices: a wordless murmur made by the game, each city its own rhythm: "A wordless murmur per city".
+- Distances in speech are said in the world's own (20-minute) days: "The world's own days".
+- Unasked, a person within about 12 m calls a danger warning and their ask (token held out): "Warnings and their job offer".
+- Directions: two legs, then "ask again at ...".
+- City people walk at a slower stroll, about two thirds of the player's pace: "A slower stroll".
+- Night: each city keeps its own watch (a few stay up for that city's reason), the rest sleep.
+- The giant's hour: the same hour every day for a world.
+- Every ask on the board is given by a person with a real need (the board is where their tokens hang): "Every job comes from a person".
+- Hunger: one town store; the poor go hungry first.
+- A person's reason is said now and then as they pass (a murmur unless close); where they live only when talked to.
+
 ## Releases
 
 - 2026-11-24: `v0.0.11-alpha` published at the user's word on 9c67f93a, and `main` moved to it; its slow set: guards 15
