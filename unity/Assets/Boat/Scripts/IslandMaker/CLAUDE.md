@@ -247,6 +247,48 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
 - **The great cities' buildings** (C31): `City/` holds each city's building types and furniture as building kit
   recipes, their looks from the biomes' entries, and a whole city's cost; `unity/docs/building-kit.md` has the detail,
   `CityBuildingsTests` the rules, `buildings <city|all> [folder]` the sheets.
+- **Each city's furniture is its own (C33, the owner: "not just reskin the same shape of furniture for each city").**
+  A piece's shape comes from how its people live, not only its look; `KitLikeness` measures two recipes' likeness with
+  the looks taken away and no two cities' pieces of a kind reach `KitLikeness.Bound`; each city has three or more pieces
+  of a kind no other city has, each saying where it stands and what a visitor's hands do at it (`KitType.stands`,
+  `use`); `KitFurnitureFade` says what a city's region's towns take. `furniture` (core/Islands) prints the audit;
+  `buildings all` also draws `furniture-by-kind.svg`, every city's pieces of a kind in grey. How each people lives,
+  which its furniture follows:
+  - **The chalk city:** sheep and apple farmers of cold, wet downs who live indoors round one hearth through long damp
+    winters, so their furniture is joined oak, heavy and high-backed against the draught, raised off the damp floor;
+    they sleep shut in box beds in the wall and press wool and cider (own: the cider screw, the wool press, the hurdle
+    fold; the loom, the cheese shelves and the mounting block too).
+  - **The terraced cone:** a people of hot terraces on a live cone, where the ground is warm and ash falls but the
+    plume shows it first; they sit on steps cut in the terrace, sleep on warm rock over a flue, eat standing at
+    counters, sink their stores in cool lava, light by sulphur torches and cook in the cone's steam (own: the ash rake,
+    the plume vane, the steam cooker; the forge's anvil and quench tub, the ohia trough).
+  - **The white grid:** people of the salt pans' glare, where wood is dear and shade is everything; they live on the
+    floor of shaded courts on mats and cushions round tray tables, sleep on string cots on the roofs in the night's
+    cool, keep food in salt, light through gypsum and tell the hours by the brine (own: the brine clock, the salt-cone
+    rack, the brine trough).
+  - **The bone city:** whalers in a treeless place who build with the whale itself: every frame a rib, every footing a
+    vertebra, every screen baleen; they sit astride ribs and in vertebra chairs, sleep in rib cradles, burn oil and
+    ambergris and keep their harpoons racked at the shore (own: the ambergris censer, the harpoon rack, the jaw gate).
+  - **The city on the giant's back:** riders on a living back that breathes, turns once a day in the giant's hour and
+    must never be cut; nothing is fixed: every frame stands on padded baskets and every joint is lashed, beds, seats,
+    tables and lamps hang so the roll passes under them, and every loose thing is tied down before the hour a drum
+    calls (own: the lashing frame, the turning drum, the girth post).
+  - **The stilt city:** a people of the tide whose floor is a deck over water and whose street is a channel; they sit
+    on root stools, sleep on mats under nets against the flies, hang their stores from the roof away from damp and
+    crabs, keep the fire off the deck on a legged mud box, trade from canoes and go down to the water by stairs that
+    read the tide (own: the tide stair, the crab pots under the house, the hive log).
+  - **The town in the caps:** dwellers in a fungus wood where everything soft grows and the walls are flesh that
+    burns; they sit and sleep on what they grow (puffballs, shelf fungus, a cap's hollow), keep fire in stone under a
+    hood well away from the flesh, and light the dark by glow moss they must feed (own: the moss lamp, the spore
+    sieve, the quern).
+  - **The cliff city of the birds:** fowlers on a cliff of a million birds whose every floor has a drop below; their
+    furniture is cut from the cliff, not stood on it: seats and beds are ledges and shelves, tables slabs out of the
+    rock, stores dry-stone cleits the wind dries birds in; they lower baskets on ropes and keep ledges for the birds
+    (own: the egg basket, the nest ledge, the windlass, the ledge rail).
+  - **The city of lashed hulks:** salvors living in dead ships lashed together and always working, with the sea in
+    the bilge every day; everything is what a ship had: they sleep in berths with lee boards, sit on coils and
+    thwarts, eat at a capstan, keep sea chests that will not tip, swing lanterns from yards and pump (own: the bilge
+    pump, the fender bitts, the net rack).
 
 ### The nine themes, in plain words
 
@@ -339,6 +381,8 @@ building type is raised from its kit recipe (`BuildingType.kit` in `KitBuildings
   no plant on a cliff, way, river, lake or field but a hedge, none on a beach but a shore plant; every island's trail is
   walkable on the drawn ground and its view sees the sea; the same seed lays the same tiles in any order
   (`IslandGrowthTests`).
+- No two cities' pieces of furniture of a kind as alike as `KitLikeness.Bound`; every city three pieces of its own;
+  towns take furniture by the fading rule (`CityBuildingsTests`).
 - Judge a change on the sheets: `dotnet run --project core/Islands -c Release -- sheet 1 biomes.png 20` and
   `... sheet 1 near.png 20 world`; `census 1` for the counts, `faults 1` for why recipes fail; `closeup 1 c.png` for streets, ramps, terraces and
   fields at 1 to 1.5 m a pixel; `lineup 1 l.png` for sizes at one scale; `biome 1 downs d.png` for ten of a biome.

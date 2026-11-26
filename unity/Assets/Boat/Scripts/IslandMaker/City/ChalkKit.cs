@@ -21,19 +21,24 @@ public static class ChalkKit
         },
         new[]
         {
-            new KitType("oak settle", BuildingRole.Furniture, false, 1.6f, 0.6f, Settle, "a high-backed oak seat for two by the hearth; sit"),
-            new KitType("box bed", BuildingRole.Furniture, false, 2.1f, 1.3f, BoxBed, "an oak box filled with straw under a wool blanket; lie"),
-            new KitType("trestle table", BuildingRole.Furniture, false, 2f, 0.8f, Table, "an oak board on two ash trestles"),
-            new KitType("oak chest", BuildingRole.Furniture, false, 1f, 0.5f, Chest, "a plank chest on two sarsen chocks"),
-            new KitType("chalk cresset", BuildingRole.Furniture, false, 0.4f, 0.4f, Cresset, "a chalk block hollowed into oil cups on an oak stand: the lamp"),
-            new KitType("flint hearth", BuildingRole.Furniture, false, 1.8f, 1f, Hearth, "a sarsen hearthstone, a flint fireback and an oak bressummer over it"),
-            new KitType("wool stall", BuildingRole.Furniture, false, 2.4f, 1.4f, Stall, "a trestle stall under a wool awning on ash poles"),
-            new KitType("well-head", BuildingRole.Furniture, false, 1.8f, 1.8f, WellHead, "a sarsen ring with an oak windlass and its rope"),
-            new KitType("mounting block", BuildingRole.Furniture, false, 1.4f, 0.6f, MountingBlock, "two sarsen steps by a door, a seat for the street; sit"),
-            new KitType("sign", BuildingRole.Furniture, false, 1.4f, 0.5f, SignPiece, "a fleece hung from an oak bracket over a chalk name board"),
-            new KitType("oak loom", BuildingRole.Furniture, false, 1.8f, 1.6f, MakeLoom, "an upright oak loom on ash rails, its warp and its cloth, the weaver's bench before it; sit"),
-            new KitType("cider press", BuildingRole.Furniture, false, 1.4f, 1.2f, MakePress, "an oak frame and beam over a sarsen bed and a tub"),
-            new KitType("cheese shelves", BuildingRole.Furniture, false, 1.6f, 0.5f, MakeShelves, "oak shelves of wheels between chalk-block ends"),
+            KitType.Piece(FurnitureKind.Seat, "oak settle", 1.6f, 0.6f, Settle, "a high-backed oak seat for two by the hearth, its sides and back against the draught; sit"),
+            KitType.Piece(FurnitureKind.Bed, "box bed", 2.1f, 1.3f, BoxBed, "a bed shut in an oak cupboard against the winter, straw under wool, its doors drawn to; lie"),
+            KitType.Piece(FurnitureKind.Table, "trestle table", 2f, 0.8f, Table, "an oak board on two splayed ash trestles, taken down after the meal"),
+            KitType.Piece(FurnitureKind.Store, "oak chest", 1f, 0.5f, Chest, "an oak hutch: a chest standing on four tall stiles at knee height, clear of the damp floor and the mice"),
+            KitType.Piece(FurnitureKind.Lamp, "chalk cresset", 0.4f, 0.4f, Cresset, "a waist-high chalk pillar on a sarsen foot, four cups of tallow cut in its top"),
+            KitType.Piece(FurnitureKind.Hearth, "flint hearth", 1.8f, 1f, Hearth, "a wide sarsen hearthstone, a flint fireback, an oak bressummer over it and an ash spit on sarsen firedogs"),
+            KitType.Piece(FurnitureKind.MarketStall, "wool stall", 2.4f, 1.4f, Stall, "a trestle counter under a wool awning on ash poles: market day's stall"),
+            KitType.Piece(FurnitureKind.Water, "well-head", 1.8f, 1.8f, WellHead, "a sarsen ring with an oak windlass and its rope"),
+            KitType.Piece("", "mounting block", 1.4f, 0.6f, MountingBlock, "two sarsen steps by a door, a seat for the street; sit"),
+            KitType.Piece(FurnitureKind.Sign, "sign", 1.4f, 0.5f, SignPiece, "a fleece hung from an oak bracket on the wall over a chalk name board"),
+            KitType.Piece("", "oak loom", 1.8f, 1.6f, MakeLoom, "an upright oak loom on ash rails, its warp and its cloth, the weaver's bench before it; sit"),
+            KitType.Piece("", "cider press", 1.4f, 1.2f, MakePress, "the cider screw: an oak frame, a great oak screw through its head turned by an ash bar, pressing a cheese of apples on a sarsen bed into a tub",
+                "in the cider and cheese house and in the orchards' yards at the town's edge", "push the bar round with both hands to drive the screw down; the juice runs into the tub, a cup dipped in it with a hand"),
+            KitType.Piece("", "cheese shelves", 1.6f, 0.5f, MakeShelves, "oak shelves of wheels between chalk-block ends"),
+            KitType.Piece("", "wool press", 2.6f, 0.9f, WoolPress, "a slatted oak box a fleece is trodden into, pressed by a long oak lever on a post, weighted with a sarsen: the bale for the ships",
+                "in the wool hall's back aisle, the tithe barn and the shipyard shed where bales are loaded", "drop a fleece in with both hands, then pull the lever down and hang on it; a pressed bale lifts out to be carried"),
+            KitType.Piece("", "hurdle fold", 2.2f, 2.2f, HurdleFold, "a square fold of four woven ash hurdles, one left as the gate, where sheep wait to be sold or shorn",
+                "in the market square on market days, by the wool hall's doors and on the downs' edge of the town", "lift the gate hurdle with both hands to let the sheep in or out, and stand it back"),
         });
 
     static void House(KitRecipe r)
@@ -247,10 +252,14 @@ public static class ChalkKit
 
     static void BoxBed(KitRecipe r)
     {
-        KitBuildings.Slab(r, KitPart.Panel, Oak, new Vector3(0f, 0f, 0f), new Vector3(2.1f, 0.5f, 0.06f));
-        KitBuildings.Slab(r, KitPart.Panel, Oak, new Vector3(0f, 0f, 1.24f), new Vector3(2.1f, 0.9f, 1.3f));
-        KitBuildings.Slab(r, KitPart.Panel, Oak, new Vector3(0f, 0f, 0.06f), new Vector3(0.06f, 0.9f, 1.24f));
-        KitBuildings.Slab(r, KitPart.Panel, Oak, new Vector3(2.04f, 0f, 0.06f), new Vector3(2.1f, 0.9f, 1.24f));
+        const float high = 1.9f;
+        KitBuildings.Slab(r, KitPart.Panel, Oak, new Vector3(0f, 0f, 1.24f), new Vector3(2.1f, high, 1.3f));
+        KitBuildings.Slab(r, KitPart.Panel, Oak, new Vector3(0f, 0f, 0f), new Vector3(0.06f, high, 1.24f));
+        KitBuildings.Slab(r, KitPart.Panel, Oak, new Vector3(2.04f, 0f, 0f), new Vector3(2.1f, high, 1.24f));
+        KitBuildings.Slab(r, KitPart.Panel, Oak, new Vector3(0f, high - 0.06f, 0f), new Vector3(2.1f, high, 1.24f));
+        KitBuildings.Slab(r, KitPart.Panel, Oak, new Vector3(0.06f, 0f, 0f), new Vector3(2.04f, 0.5f, 0.06f));
+        KitBuildings.Slab(r, KitPart.Panel, Oak, new Vector3(0.06f, 0.5f, 0f), new Vector3(0.55f, high - 0.06f, 0.06f));
+        KitBuildings.Slab(r, KitPart.Panel, Oak, new Vector3(1.55f, 0.5f, 0f), new Vector3(2.04f, high - 0.06f, 0.06f));
         KitBuildings.Slab(r, KitPart.Floor, Straw, new Vector3(0.06f, 0.15f, 0.06f), new Vector3(2.04f, 0.45f, 1.24f));
         KitBuildings.Slab(r, KitPart.Panel, Wool, new Vector3(0.5f, 0.45f, 0.06f), new Vector3(2.04f, 0.5f, 1.24f));
         r.Rest(new Vector3(1.05f, 0.5f, 0.65f), 90f, true);
@@ -268,17 +277,22 @@ public static class ChalkKit
 
     static void Chest(KitRecipe r)
     {
-        KitBuildings.Slab(r, KitPart.Footing, Sarsen, new Vector3(0.05f, 0f, 0.05f), new Vector3(0.25f, 0.1f, 0.45f));
-        KitBuildings.Slab(r, KitPart.Footing, Sarsen, new Vector3(0.75f, 0f, 0.05f), new Vector3(0.95f, 0.1f, 0.45f));
-        KitBuildings.Slab(r, KitPart.Plank, Oak, new Vector3(0f, 0.1f, 0f), new Vector3(1f, 0.6f, 0.5f));
-        KitBuildings.Slab(r, KitPart.Plank, Oak, new Vector3(-0f, 0.6f, 0f), new Vector3(1f, 0.66f, 0.5f));
+        foreach (float x in new[] { 0.04f, 0.88f })
+            foreach (float z in new[] { 0.04f, 0.38f })
+                KitBuildings.Slab(r, KitPart.Post, Oak, new Vector3(x, 0f, z), new Vector3(x + 0.08f, 0.9f, z + 0.08f));
+        KitBuildings.Slab(r, KitPart.Plank, Oak, new Vector3(0.06f, 0.38f, 0.06f), new Vector3(0.94f, 0.82f, 0.44f));
+        KitBuildings.Slab(r, KitPart.Plank, Oak, new Vector3(0f, 0.9f, 0f), new Vector3(1f, 0.95f, 0.5f));
+        KitBuildings.Slab(r, KitPart.Footing, Sarsen, new Vector3(0.02f, 0f, 0.02f), new Vector3(0.14f, 0.06f, 0.14f));
     }
 
     static void Cresset(KitRecipe r)
     {
-        KitParts.Post(r, Oak, new Vector3(0.2f, 0f, 0.2f), 1.1f, 0.08f);
-        KitBuildings.Slab(r, KitPart.Footing, Oak, new Vector3(0.05f, 0f, 0.05f), new Vector3(0.35f, 0.06f, 0.35f));
-        KitBuildings.Slab(r, KitPart.Panel, Chalk, new Vector3(0.08f, 1.1f, 0.08f), new Vector3(0.32f, 1.26f, 0.32f));
+        KitBuildings.Slab(r, KitPart.Footing, Sarsen, new Vector3(0.02f, 0f, 0.02f), new Vector3(0.38f, 0.12f, 0.38f));
+        KitBuildings.Slab(r, KitPart.Wall, Chalk, new Vector3(0.06f, 0.12f, 0.06f), new Vector3(0.34f, 0.95f, 0.34f));
+        r.Begin(KitPart.Tub, Chalk);
+        foreach (float x in new[] { 0.13f, 0.27f })
+            foreach (float z in new[] { 0.13f, 0.27f })
+                r.Add(SolidShape.Dome, Chalk, new Vector3(x, 0.98f, z), new Vector3(0.11f, 0.06f, 0.11f), Quaternion.Euler(180f, 0f, 0f));
     }
 
     static void Hearth(KitRecipe r)
@@ -287,6 +301,9 @@ public static class ChalkKit
         KitParts.Wall(r, Flint, null, null, new Vector3(0.1f, 0f, 0.75f), true, 1.6f, 1.8f, 0.25f, 0f);
         KitParts.Beam(r, Oak, new Vector3(0f, 1.3f, 0.5f), new Vector3(1.8f, 1.3f, 0.5f), 0.2f, false);
         KitParts.Footing(r, Sarsen, new Vector3(0.9f, 0.08f, 0.45f), 0.3f, 0.14f, 3, 5);
+        KitBuildings.Slab(r, KitPart.Footing, Sarsen, new Vector3(0.3f, 0.08f, 0.4f), new Vector3(0.42f, 0.6f, 0.5f));
+        KitBuildings.Slab(r, KitPart.Footing, Sarsen, new Vector3(1.38f, 0.08f, 0.4f), new Vector3(1.5f, 0.6f, 0.5f));
+        KitParts.Beam(r, Ash, new Vector3(0.25f, 0.62f, 0.45f), new Vector3(1.55f, 0.62f, 0.45f), 0.04f);
     }
 
     static void Stall(KitRecipe r)
@@ -338,11 +355,15 @@ public static class ChalkKit
 
     static void MakePress(KitRecipe r)
     {
-        KitBuildings.Slab(r, KitPart.Floor, Sarsen, new Vector3(0.1f, 0f, 0.1f), new Vector3(1.3f, 0.3f, 1.1f));
-        KitParts.Post(r, Oak, new Vector3(0.15f, 0f, 0.6f), 1.8f, 0.18f);
-        KitParts.Post(r, Oak, new Vector3(1.25f, 0f, 0.6f), 1.8f, 0.18f);
-        KitParts.Beam(r, Oak, new Vector3(0.1f, 1.7f, 0.6f), new Vector3(1.3f, 1.7f, 0.6f), 0.22f, false);
-        KitParts.Tub(r, Oak, new Vector3(0.7f, 0.3f, 0.6f), 0.8f, 0.5f);
+        KitBuildings.Slab(r, KitPart.Floor, Sarsen, new Vector3(0.1f, 0f, 0.3f), new Vector3(1.3f, 0.3f, 1.1f));
+        KitParts.Post(r, Oak, new Vector3(0.15f, 0f, 0.6f), 2f, 0.2f);
+        KitParts.Post(r, Oak, new Vector3(1.25f, 0f, 0.6f), 2f, 0.2f);
+        KitParts.Beam(r, Oak, new Vector3(0.05f, 1.85f, 0.6f), new Vector3(1.35f, 1.85f, 0.6f), 0.28f, false);
+        KitParts.Post(r, Oak, new Vector3(0.7f, 0.75f, 0.6f), 1.5f, 0.16f);
+        KitParts.Beam(r, Ash, new Vector3(0.2f, 1.35f, 0.6f), new Vector3(1.2f, 1.35f, 0.6f), 0.05f);
+        KitBuildings.Slab(r, KitPart.Plank, Oak, new Vector3(0.35f, 0.65f, 0.3f), new Vector3(1.05f, 0.75f, 0.9f));
+        KitBuildings.Slab(r, KitPart.Panel, Straw, new Vector3(0.38f, 0.3f, 0.33f), new Vector3(1.02f, 0.65f, 0.87f));
+        KitParts.Tub(r, Oak, new Vector3(0.7f, 0f, 0.16f), 0.28f, 0.25f);
     }
 
     static void MakeShelves(KitRecipe r)
@@ -356,5 +377,30 @@ public static class ChalkKit
             KitParts.Tub(r, Oak, new Vector3(0.5f, y + 0.04f, 0.25f), 0.35f, 0.15f);
             KitParts.Tub(r, Oak, new Vector3(1.05f, y + 0.04f, 0.25f), 0.35f, 0.15f);
         }
+    }
+
+    static void WoolPress(KitRecipe r)
+    {
+        KitParts.Screen(r, Oak, Oak, new Vector3(0.1f, 0f, 0.15f), true, 0.8f, 0.9f, 4, 1, 0.06f);
+        KitParts.Screen(r, Oak, Oak, new Vector3(0.1f, 0f, 0.75f), true, 0.8f, 0.9f, 4, 1, 0.06f);
+        KitParts.Screen(r, Oak, Oak, new Vector3(0.1f, 0f, 0.15f), false, 0.66f, 0.9f, 3, 1, 0.06f);
+        KitParts.Screen(r, Oak, Oak, new Vector3(0.84f, 0f, 0.15f), false, 0.66f, 0.9f, 3, 1, 0.06f);
+        KitBuildings.Slab(r, KitPart.Panel, Wool, new Vector3(0.18f, 0f, 0.23f), new Vector3(0.82f, 0.6f, 0.73f));
+        KitParts.Post(r, Oak, new Vector3(0.1f, 0f, 0.48f), 1.5f, 0.2f);
+        KitParts.Beam(r, Oak, new Vector3(0.1f, 1.35f, 0.48f), new Vector3(2.4f, 0.95f, 0.48f), 0.14f, false);
+        KitBuildings.Slab(r, KitPart.Plank, Oak, new Vector3(0.2f, 1.02f, 0.28f), new Vector3(0.8f, 1.1f, 0.68f));
+        KitBuildings.Slab(r, KitPart.Footing, Sarsen, new Vector3(2.2f, 0.55f, 0.33f), new Vector3(2.55f, 0.85f, 0.63f));
+    }
+
+    static void HurdleFold(KitRecipe r)
+    {
+        const float s = 2.1f, high = 1f;
+        KitParts.Screen(r, Ash, Ash, new Vector3(0.05f, 0f, 0.05f), true, s, high, 6, 2, 0.06f);
+        KitParts.Screen(r, Ash, Ash, new Vector3(0.05f, 0f, s - 0.01f), true, s, high, 6, 2, 0.06f);
+        KitParts.Screen(r, Ash, Ash, new Vector3(0.05f, 0f, 0.11f), false, s - 0.12f, high, 6, 2, 0.06f);
+        KitParts.Screen(r, Ash, Ash, new Vector3(s - 0.01f, 0f, 0.11f), false, s * 0.5f, high, 3, 2, 0.06f);
+        foreach (var p in new[] { new Vector3(0.08f, 0f, 0.08f), new Vector3(s, 0f, 0.08f), new Vector3(0.08f, 0f, s + 0.02f), new Vector3(s, 0f, s + 0.02f) })
+            KitParts.Post(r, Oak, p, high + 0.2f, 0.08f);
+        KitParts.Lashing(r, new Vector3(s, high * 0.7f, 0.08f), 0.08f);
     }
 }

@@ -29,6 +29,12 @@ public static class BuildingSheet
             Console.WriteLine(Table(c));
             Console.WriteLine(Path.GetFullPath(path));
         }
+        if (which == "all")
+        {
+            string kinds = Path.Combine(folder, "furniture-by-kind.svg");
+            File.WriteAllText(kinds, ByKind());
+            Console.WriteLine(Path.GetFullPath(kinds));
+        }
         Console.WriteLine(KitCityCost.Table());
         return 0;
     }
@@ -46,13 +52,14 @@ public static class BuildingSheet
             sb.AppendLine($"| {t.name} | {t.role}{(t.open ? ", open" : "")} | {t.frontage:0} x {t.depth:0} | {r.Parts} | {r.NearTriangles} ({r.OutsideTriangles} + {r.InsideTriangles}) | {r.BlockTriangles} | {hi.x - lo.x:0.0} x {hi.z - lo.z:0.0}, {hi.y:0.0} high | {t.tells} |");
         }
         sb.AppendLine();
-        sb.AppendLine("| Furniture | Size (m) | Parts | Triangles | Sit or lie | What it is |");
-        sb.AppendLine("|---|---|---|---|---|---|");
+        sb.AppendLine("| Furniture | Kind | Size (m) | Parts | Triangles | Sit or lie | What it is |");
+        sb.AppendLine("|---|---|---|---|---|---|---|");
         foreach (var f in c.furniture)
         {
             var r = KitBuildings.Furniture(c.id, f.name);
-            string rest = r.rests.Count == 0 ? "" : string.Join("; ", r.rests.Select(x => $"{(x.lying ? "lie" : "sit")} {x.takes}, facing {x.facing:0}"));
-            sb.AppendLine($"| {f.name} | {f.frontage:0.0} x {f.depth:0.0} | {r.Parts} | {r.NearTriangles} | {rest} | {f.tells} |");
+            string rest = r.rests.Count == 0 ? "" : string.Join("; ", r.rests.Select(x => $"{(x.lying ? "lie" : "sit")} {x.takes} ({x.pose.ToString().ToLowerInvariant()}, {x.at.y:0.00} m), facing {x.facing:0}"));
+            string kind = KitFurnitureFade.Own(c).Contains(f) ? $"{f.Kind} (its own)" : f.Kind;
+            sb.AppendLine($"| {f.name} | {kind} | {f.frontage:0.0} x {f.depth:0.0} | {r.Parts} | {r.NearTriangles} | {rest} | {f.tells}{(f.stands.Length > 0 ? " Stands " + f.stands + ". A visitor can " + f.use + "." : "")} |");
         }
         return sb.ToString();
     }
@@ -119,11 +126,18 @@ public static class BuildingSheet
         return h;
     }
 
-    static void Front(Svg2 s, IEnumerable<KitSolid> solids, float ox, float oy, float scale, float age = -1f)
+    const string Grey = "#dcdcdc", GreyLine = "#4a4a4a";
+
+    static void Front(Svg2 s, IEnumerable<KitSolid> solids, float ox, float oy, float scale, float age = -1f, bool grey = false)
     {
         foreach (var k in solids.OrderByDescending(k => Depth(k)))
         {
             var pts = Hull(k.Points().Select(p => new Vector2(ox + p.x * scale, oy - p.y * scale)).ToList());
+            if (grey)
+            {
+                s.Poly(pts, Grey, GreyLine, 0.8f);
+                continue;
+            }
             float shade = k.shape == SolidShape.Box && k.turn.w < 0.999f && Mathf.Abs(k.turn.z) > 0.01f ? 0.88f : 1f;
             if (age >= 0f && (k.look.EndsWith("straw") || k.look.EndsWith("thatch") || k.look.EndsWith("kelp") || k.look.EndsWith("nipa") || k.look.EndsWith("tussock"))) shade *= 1f - 0.09f * age;
             s.Poly(pts, Hex(ColourOf(k.look), shade));
@@ -136,12 +150,13 @@ public static class BuildingSheet
         return lo.z;
     }
 
-    static void Plan(Svg2 s, IEnumerable<KitSolid> solids, float ox, float oy, float scale)
+    static void Plan(Svg2 s, IEnumerable<KitSolid> solids, float ox, float oy, float scale, bool grey = false)
     {
         foreach (var k in solids.OrderBy(k => { k.Bounds(out _, out var hi); return hi.y; }))
         {
             var pts = Hull(k.Points().Select(p => new Vector2(ox + p.x * scale, oy + p.z * scale)).ToList());
-            s.Poly(pts, Hex(ColourOf(k.look), 0.95f));
+            if (grey) s.Poly(pts, Grey, GreyLine, 0.8f);
+            else s.Poly(pts, Hex(ColourOf(k.look), 0.95f));
         }
     }
 
@@ -154,7 +169,7 @@ public static class BuildingSheet
     static string Svg(KitCity c)
     {
         var s = new Svg2();
-        s.Text(24f, 32f, $"{c.title}: its building types and furniture as building kit recipes (C31)", 20f, "bold");
+        s.Text(24f, 32f, $"{c.title}: its building types and furniture as building kit recipes (C31, its furniture C33)", 20f, "bold");
         s.Text(24f, 50f, $"biome {c.biome}; each type from the street (above) and from above (below, the street at the top); its middle-distance block to the right; an open building's inside from above beside it. 1 m = {Scale} px. Signs: {c.lettering}.", 11f);
         float x = 24f, rowTop = 70f, rowHigh = 0f;
         void Cell(float w, float h, Action<float, float> draw)
@@ -222,39 +237,80 @@ public static class BuildingSheet
             }
             s.Text(cx, ground + 16f, $"a street of eight houses from one seed: no two the same ({string.Join("; ", street.Take(2).Select(r => r.variant.ToString()))} ...)", 10f);
         });
-        x = 24f;
-        rowTop += rowHigh + Gap * 2f;
-        rowHigh = 0f;
-        s.Text(24f, rowTop - 8f, "furniture, from the front and from above (red: where one sits, blue: where one lies; the stroke the way one faces)", 13f, "bold");
-        foreach (var f in c.furniture)
+        foreach (bool grey in new[] { false, true })
         {
-            var r = KitBuildings.Furniture(c.id, f.name);
-            const float fs = 50f;
-            float high = Height(r);
-            float fw = Mathf.Max(r.frontage * fs, 60f);
-            Cell(Mathf.Max(fw, 150f), high * fs + r.depth * fs + 30f + TextLine * 4f, (cx, cy) =>
-            {
-                float ground = cy + high * fs + 4f;
-                s.Line(cx, ground, cx + r.frontage * fs, ground, "#6b5b3a");
-                Front(s, r.near, cx, ground, fs);
-                float py = ground + 8f;
-                Plan(s, r.near, cx, py, fs);
-                foreach (var rest in r.rests)
-                {
-                    var p = new Vector2(cx + rest.at.x * fs, py + rest.at.z * fs);
-                    s.Circle(p.x, p.y, 4f, rest.lying ? "#2255cc" : "#cc3322");
-                    var way = rest.Way;
-                    s.Line(p.x, p.y, p.x + way.x * 14f, p.y + way.z * 14f, rest.lying ? "#2255cc" : "#cc3322", 1.6f);
-                }
-                float ty = py + r.depth * fs + 14f;
-                s.Text(cx, ty, f.name, 11f, "bold");
-                s.Text(cx, ty + TextLine, $"{r.Parts} parts, {r.NearTriangles} triangles", 9.5f);
-                foreach (var (line, k) in Wrap(f.tells, 30).Select((l, k) => (l, k)).Take(3)) s.Text(cx, ty + TextLine * (2f + k), line, 9.5f);
-            });
+            x = 24f;
+            rowTop += rowHigh + Gap * 2f;
+            rowHigh = 0f;
+            s.Text(24f, rowTop - 8f, grey
+                ? "the same furniture in plain grey outline, its looks taken away, to judge its shape alone"
+                : "furniture, from the front and from above (red: where one sits, blue: where one lies; the stroke the way one faces); its kind, and * for a piece no other city has", 13f, "bold");
+            foreach (var f in c.furniture)
+                Piece(s, c, f, grey, Cell);
         }
         float total = rowTop + rowHigh + 40f;
         var head = $"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{F(SheetWide)}\" height=\"{F(total)}\" viewBox=\"0 0 {F(SheetWide)} {F(total)}\" font-family=\"sans-serif\">\n<rect width=\"100%\" height=\"100%\" fill=\"#f4f1ea\"/>\n";
         return head + s.body + "</svg>\n";
+    }
+
+    const float PieceScale = 50f;
+
+    static void Piece(Svg2 s, KitCity c, KitType f, bool grey, Action<float, float, Action<float, float>> cell)
+    {
+        var r = KitBuildings.Furniture(c.id, f.name);
+        const float fs = PieceScale;
+        float high = Height(r);
+        float fw = Mathf.Max(r.frontage * fs, 60f);
+        bool own = KitFurnitureFade.Own(c).Contains(f);
+        cell(Mathf.Max(fw, 150f), high * fs + r.depth * fs + 30f + TextLine * (grey ? 2f : 4f), (cx, cy) =>
+        {
+            float ground = cy + high * fs + 4f;
+            s.Line(cx, ground, cx + r.frontage * fs, ground, "#6b5b3a");
+            Front(s, r.near, cx, ground, fs, -1f, grey);
+            float py = ground + 8f;
+            Plan(s, r.near, cx, py, fs, grey);
+            foreach (var rest in r.rests)
+            {
+                var p = new Vector2(cx + rest.at.x * fs, py + rest.at.z * fs);
+                s.Circle(p.x, p.y, 4f, rest.lying ? "#2255cc" : "#cc3322");
+                var way = rest.Way;
+                s.Line(p.x, p.y, p.x + way.x * 14f, p.y + way.z * 14f, rest.lying ? "#2255cc" : "#cc3322", 1.6f);
+            }
+            float ty = py + r.depth * fs + 14f;
+            s.Text(cx, ty, $"{f.name}{(own ? " *" : "")}", 11f, "bold");
+            s.Text(cx, ty + TextLine, $"{f.Kind}; {r.Parts} parts, {r.NearTriangles} triangles{(r.rests.Count > 0 ? "; " + string.Join(", ", r.rests.Select(x => x.pose.ToString().ToLowerInvariant()).Distinct()) : "")}", 9.5f);
+            if (grey) return;
+            foreach (var (line, k) in Wrap(f.tells, 30).Select((l, k) => (l, k)).Take(2)) s.Text(cx, ty + TextLine * (2f + k), line, 9.5f);
+        });
+    }
+
+    public static string ByKind()
+    {
+        var s = new Svg2();
+        s.Text(24f, 32f, "the nine cities' furniture by kind, in plain grey outline (C33): each row one kind, each city's piece from the front and from above", 18f, "bold");
+        float rowTop = 70f;
+        foreach (var kind in FurnitureKind.Common)
+        {
+            float x = 24f, rowHigh = 0f;
+            s.Text(24f, rowTop - 6f, kind, 13f, "bold");
+            foreach (var c in KitBuildings.All)
+                foreach (var f in c.furniture.Where(f => f.Kind == kind))
+                {
+                    var r = KitBuildings.Furniture(c.id, f.name);
+                    const float fs = 40f;
+                    float high = Height(r), w = Mathf.Max(r.frontage * fs, 90f) + Gap;
+                    if (x + w > SheetWide * 1.4f) { x = 24f; rowTop += rowHigh + Gap; rowHigh = 0f; }
+                    float ground = rowTop + high * fs + 4f;
+                    Front(s, r.near, x, ground, fs, -1f, true);
+                    Plan(s, r.near, x, ground + 8f, fs, true);
+                    s.Text(x, ground + 8f + r.depth * fs + 12f, $"{c.id}: {f.name}", 9.5f);
+                    rowHigh = Mathf.Max(rowHigh, high * fs + r.depth * fs + 30f);
+                    x += w;
+                }
+            rowTop += rowHigh + Gap * 2f;
+        }
+        float total = rowTop + 20f, wide = SheetWide * 1.4f + 200f;
+        return $"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{F(wide)}\" height=\"{F(total)}\" viewBox=\"0 0 {F(wide)} {F(total)}\" font-family=\"sans-serif\">\n<rect width=\"100%\" height=\"100%\" fill=\"#f4f1ea\"/>\n" + s.body + "</svg>\n";
     }
 
     static IEnumerable<string> Wrap(string text, int width)

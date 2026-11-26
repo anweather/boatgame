@@ -438,6 +438,14 @@ and the sailing word follows once in brackets.
 **Full of water** and **flipped over** (swamped, capsized)
 : A boat full of water cannot sail; a flipped-over boat is upside down.
 
+**Furniture's kind**, **common piece** and **a city's own piece**
+: What a piece of a great city's furniture is for (C33, `KitType.Kind`): the **common** kinds every city has its own
+  shape of (a seat, a bed, a table, a store, a lamp, a hearth, a stall, a sign, and where it has them its water and
+  the post a thing is tied to); a city's **own piece** (a signature piece) is one whose kind no other city has, made
+  for a need only that people have (the giant's lashing frame, the salt city's brine clock), and says where it stands
+  and what a visitor's hands can do at it. A town at its city's region's edge takes one of them as a **borrowed
+  curiosity**.
+
 **Game day** and **minutes of play**
 : The world's clock counts seconds of play; a game day is 20 minutes of it (`GameDay`, the owner's ruling of
   2026-11-25): a new world's day, a board's day of asks, a village's day of jobs, the economy's step, a day of wages
@@ -502,6 +510,12 @@ and the sailing word follows once in brackets.
   you, knee-high grass (**shell grass**: a few thin copies of the ground
   stacked just above it, cut into scattered blades) leaning and swaying with the
   same wind. From the game's clock, so every player sees the same.
+
+**Likeness** (of shape)
+: How alike two kit recipes are with their looks taken away (C33, `KitLikeness`), 1 the same shape and 0 nothing
+  alike: where their solids stand in their own bounds, their proportions and size, the kit parts and plain shapes
+  they are made of and how many. No two cities' pieces of the same kind are to reach its **bound** (0.65); one that
+  does is a **reskin**: the same shape in another material.
 
 **Layer**
 : Which band a piece of drawing code belongs to (near, middle, far, sky, or shared), listed in `tools/work/layers.txt`
