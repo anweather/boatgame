@@ -78,7 +78,8 @@ public class FrameMeter : MonoBehaviour
         if (measuring != null)
         {
             measuring.Add(ms);
-            if (allocated.Valid) allocatedSum += allocated.LastValue;
+            if (allocated.Valid && !begunThisFrame) allocatedSum += allocated.LastValue;
+            begunThisFrame = false;
             long heap = System.GC.GetTotalMemory(false);
             if (gcNow == lastGc && heap > heapWas) { heapGrew += heap - heapWas; heapFrames++; }
             heapWas = heap;
@@ -173,6 +174,7 @@ public class FrameMeter : MonoBehaviour
     Unity.Profiling.ProfilerRecorder allocated;
     long allocatedSum, threadFrom, heapGrew, heapWas;
     int heapFrames;
+    bool begunThisFrame;
     int collectionsFrom;
     readonly StringBuilder garbage = new StringBuilder().AppendLine("view,bytes_a_frame_thread,bytes_a_frame_profiler,heap_growth_a_frame,collections,collections_a_minute,frames");
 
@@ -183,6 +185,7 @@ public class FrameMeter : MonoBehaviour
         sumMain = sumRender = sumGpu = 0.0; timed = 0;
         if (!allocated.Valid) allocated = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Memory, "GC Allocated In Frame");
         allocatedSum = 0; heapGrew = 0; heapFrames = 0; heapWas = System.GC.GetTotalMemory(false); threadFrom = System.GC.GetAllocatedBytesForCurrentThread(); collectionsFrom = System.GC.CollectionCount(0);
+        begunThisFrame = true;
         FramePhases.Install(); unmatched.Clear(); began = Time.realtimeSinceStartup; pieces.Clear(); lastGc = System.GC.CollectionCount(0); overLong = 0; Cost.DearestSinceLastLook(0, double.MaxValue, false);
     }
 
@@ -415,12 +418,14 @@ public class FrameMeter : MonoBehaviour
                 settledFrom = Settled();
                 heldFrom = Held();
             }
+            bool profileFirst = Text("-bench-profile-from") == "begin";
+            if (profileFirst) StartCoroutine(Profiled(v.name));
             Begin();
             Cost.Report();
             if (v.arrive != null) yield return Arrive(v);
             else yield return new WaitForSecondsRealtime(seconds);
             var t = Stop();
-            yield return Profiled(v.name);
+            if (!profileFirst) yield return Profiled(v.name);
             if (v.sail)
             {
                 yield return Idle();
