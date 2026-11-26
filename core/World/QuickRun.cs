@@ -928,8 +928,8 @@ public static partial class QuickRun
     public static Rowed ShipTurnedByOarsAndWheel(BoatDesign d, int players = 1)
     {
         var (ship, rowers) = Manned(d, CalmSea(), 0f, players);
+        ship.step.Rudder.set = Rudder.Most;
         Pull(rowers, 1f, 1f);
-        ship.steer = 1f;
         var start = ship.body.position;
         float last = FlatYaw(ship), turned = 0f, t = 0f, far = 0f, fastest = 0f;
         int most = Mathf.RoundToInt(900f / Dt);
@@ -946,7 +946,7 @@ public static partial class QuickRun
             fastest = Mathf.Max(fastest, Knots(ship));
         }
         var r = new Rowed { players = players, knots = fastest, turnTime = Mathf.Abs(turned) >= 360f ? t : -1f, turnWidth = 2f * far + d.length };
-        r.line = string.Format(Inv, "B343 {0} in a calm from a standstill, {1} pulling every oar and the wheel hard over: round 360 degrees in {2:0} s, her middle wandering at most {3:0.0} m: she turns within {4:0} m, at most {5:0.0} knots",
+        r.line = string.Format(Inv, "B343 {0} in a calm from a standstill, the wheel set hard over and left, then {1} pulling every oar: round 360 degrees in {2:0} s, her middle wandering at most {3:0.0} m: she turns within {4:0} m, at most {5:0.0} knots",
             d.name, players == 1 ? "one player" : players + " players", r.turnTime, far, r.turnWidth, r.knots);
         return r;
     }
