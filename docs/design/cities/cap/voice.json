@@ -1,0 +1,72 @@
+{
+  "theme": "cap",
+  "name": "the town in the caps",
+  "rhythm": "The sideways: middle-length, soft sentences that go round a thing rather than at it, ending on a half-turn, because the wood changes overnight and the things that matter most are not named.",
+  "greetings": ["Wet under you.", "Your glow came on.", "And yours, nearly.", "The sea let you go, then."],
+  "leaveTakings": ["Mind the boards.", "Till the next ring.", "Go round, not through."],
+  "yes": ["The cap holds.", "That's a stem I'd lean on.", "It might be so, and I'd not say no."],
+  "no": ["That spore hasn't dropped.", "I'd not hang a lamp on that.", "Ask the snail."],
+  "thanks": ["You've kept my glow.", "Down in your bed."],
+  "oaths": ["By the queen's stem.", "On the drip.", "As the glow comes."],
+  "sayings": [
+    "A cap that was there yesterday is a guest today.",
+    "Under a wide cap, keep your voice small.",
+    "The drip finds the basin.",
+    "Never carry the bright under a roof that eats it.",
+    "Count the rings at dawn and you'll be wrong by dusk.",
+    "Soft walls, soft words.",
+    "The snail knows the stem better than the stem does.",
+    "When the roots go quiet, lift your feet.",
+    "A sweet smell is a sad smell.",
+    "Every bridge has two ends, and both are someone's.",
+    "Grown light stays home; struck light goes visiting.",
+    "What dyes your hands won't wash from your name.",
+    "Who walks the rings doesn't ask the way.",
+    "Go round, not through."
+  ],
+  "ownWords": [
+    { "word": "the queen", "meaning": "the queen cap, and its hall" },
+    { "word": "glow-come", "meaning": "dusk, when the moss lights" },
+    { "word": "the drip", "meaning": "the water caught from the caps; the hour before dawn when it runs most" },
+    { "word": "the bright", "meaning": "fire, any flame" },
+    { "word": "the many-feet", "meaning": "the giant centipede" },
+    { "word": "the herder", "meaning": "the walking cap, the wood's myth" },
+    { "word": "a ring", "meaning": "a group of caps grown in a circle; a household that lives under them" },
+    { "word": "up-cap", "meaning": "the high town on the bridges, and those who live there" },
+    { "word": "stem-side", "meaning": "the town on the ground, in the lanes round the stems" },
+    { "word": "the low roots", "meaning": "the poor quarter; being poor" },
+    { "word": "the boards", "meaning": "the rope bridges" },
+    { "word": "silver", "meaning": "a snail's track; a way someone has walked before you" },
+    { "word": "spent", "meaning": "a lantern cap that has faded; a tired person" },
+    { "word": "sweet", "meaning": "going to rot" },
+    { "word": "down", "meaning": "puffball down; softness, comfort" }
+  ],
+  "tics": [
+    "answers a question with a fact beside it",
+    "ends a firm statement with a soft turn: if it's still there, so they say, last I looked",
+    "touches a stem with an open hand when passing it",
+    "taps a bridge board twice with a foot before stepping on",
+    "cups the hands loosely while talking, as if round a small light",
+    "looks up at the caps, not at the listener, when saying something that matters",
+    "rubs tuff dust between finger and thumb when thinking",
+    "never points; turns the whole body to face the way"
+  ],
+  "landmarks": [
+    "the Ring, and the count of caps from it",
+    "the queen cap: which side, toward or away",
+    "the bridges, by what hangs from them",
+    "the drip and the basins",
+    "the dye works' smell, downwind",
+    "where the glow comes first at dusk",
+    "the snails' silver tracks on the stems",
+    "the quarters by name: the Spore Market, the Low Roots, the Caps, the Dye Works, the Gardens"
+  ],
+  "neverSaid": [
+    "fire, under a cap",
+    "the walking cap's name",
+    "the giant centipede's name",
+    "always or never, of the wood",
+    "it's there, with a pointing hand",
+    "cut it down"
+  ]
+}
