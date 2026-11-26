@@ -46,6 +46,7 @@ const clockFree = [
   { path: 'unity/Assets/Boat/Editor/', why: "the Editor's own code: the builders and the tests" },
   { pattern: /^unity\/Assets\/Boat\/Scripts\/[^/]+\/Editor\//, why: "a module's own Editor code: its scene parts (R02)" },
   { path: scripts + 'Sea/GameClock.cs', why: 'the clock itself' },
+  { path: 'core/Islands/', line: /\bStopwatch\b/, why: "the island tool's own timings, outside the game (the chart's cost, H10)" },
   { path: scripts + 'Play/PauseMenu.cs', why: 'the menu' },
   { path: scripts + 'Play/Settings.cs', why: 'the menu' },
   { path: scripts + 'Play/FrameMeter.cs', why: 'the frame meter' },

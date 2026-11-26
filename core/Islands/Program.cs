@@ -36,6 +36,8 @@ public static class Program
             case "horizon":
                 Horizon.Report(seed);
                 return 0;
+            case "chart":
+                return ChartTool.Main(seed, args.Length > 2 ? args[2] : "all", args.Length > 3 ? args[3] : "unity/Builds/pictures/chart", !(args.Length > 4 && args[4] == "squares"));
             case "atlas":
                 Atlas.Write(seed, args.Length > 2 ? args[2] : "tools/atlas/out", !(args.Length > 3 && args[3] == "squares"));
                 return 0;

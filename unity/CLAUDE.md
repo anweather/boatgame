@@ -30,6 +30,7 @@ detail is in `docs/` beside this file until it is split into subfolders
 | | the measurers and the frame meter | `../tools/CLAUDE.md` |
 | `Scripts/Goals/` | the gameplay loop's rules: deeds, asks, the board, coins and their hoards, stalls, hirelings (D25) | `Assets/Boat/Scripts/Goals/CLAUDE.md` |
 | `Scripts/Patches/` | patches: wet, heat and fire on a thing's surface in small squares, no rolls (D38) | `Assets/Boat/Scripts/Patches/CLAUDE.md` |
+| `Scripts/Chart/` | the crew's chart: what is found and how well, its span redrawn smaller as the known world grows, drawn on bark cloth (H10) | `Assets/Boat/Scripts/Chart/CLAUDE.md` |
 | `Scripts/IslandMaker/` | islands from recipes and biomes, each with a landing (D26) | `Assets/Boat/Scripts/IslandMaker/CLAUDE.md` |
 | `Scripts/Life/` | birds, fish, the reef's growth | `Assets/Boat/Scripts/Life/CLAUDE.md` |
 | `Scripts/Look/` | shapes and textures from numbers, the players' body | `Assets/Boat/Scripts/Life/CLAUDE.md`, `Assets/Boat/Scripts/Play/CLAUDE.md` |
