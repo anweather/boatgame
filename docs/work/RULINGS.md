@@ -135,7 +135,7 @@ New ones are added here by the curator, newest last.
 - **The chart (H12), as built:** two small islands too close for the least size stay apart and smaller; the doubled sheet leans the way the known area grew; every fifth knot is larger; of two names heard for one island the first in alphabetical order is kept; once the crew has sailed round the world the cord may count its whole width, since its size has then been reached.
 - **The ship's lower-deck water is felt at 0.8 of its run** (B339), kept.
 - **The middle walk's bound of 1.40** stays: the bone city reads 1.4037 with the bigger yards (the gathering of 2026-11-29); the plans are tuned to hold it in C37.
-- Waiting on the user: whether one rower must be able to row the ship straight into a fresh wind.
+- **The wheel steers the oars** (the user, 2026-11-26, asked what a lone rower does now that the stiffer ship falls off a fresh wind at -0.3 knots): when the ship is rowed, the wheel's turn eases one side's oars, so one rower can hold her into the wind. A game rule, chosen over needing two or three rowers and over giving back her stiffness (B343).
 
 ## Releases
 
