@@ -69,6 +69,12 @@ public static class BreakersForJobs
     {
         if (n <= 0) return;
         Room(n);
+        Schedule(sea, originX, originZ, strength, places, n, waves, phases, at, result).Complete();
+        for (int i = 0; i < n; i++) into[i] = result[i];
+    }
+
+    public static JobHandle Schedule(SeaWaves sea, double originX, double originZ, float strength, Vector3[] places, int n, NativeArray<float4> waves, NativeArray<float> phases, NativeArray<float2> at, NativeArray<float> result)
+    {
         int count = Mathf.Min(sea.drawn, SeaWaves.MaxDrawn);
         for (int i = 0; i < count; i++)
         {
@@ -77,7 +83,6 @@ public static class BreakersForJobs
             phases[i] = sea.phase[i];
         }
         for (int i = 0; i < n; i++) at[i] = new float2((float)(places[i].x - originX), (float)(places[i].z - originZ));
-        new Job { waves = waves, phases = phases, at = at, result = result, count = count, fold = Breakers.FoldAt(strength) }.Schedule(n, 16).Complete();
-        for (int i = 0; i < n; i++) into[i] = result[i];
+        return new Job { waves = waves, phases = phases, at = at, result = result, count = count, fold = Breakers.FoldAt(strength) }.Schedule(n, 16);
     }
 }
