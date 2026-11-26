@@ -151,7 +151,12 @@ export async function errors(level = 'error') {
 export const csErrors = (messages) => [...new Set(messages.map((m) => (m ?? '').split('\n')[0]).filter((m) => /error CS\d+/i.test(m)))].sort();
 
 export async function compileErrors() {
-  return csErrors(await errors());
+  let cs = csErrors(await errors());
+  if (cs.length || !yes(await tryEvaluate('return UnityEditor.EditorUtility.scriptCompilationFailed;'))) return cs;
+  await tryEvaluate('UnityEditor.Compilation.CompilationPipeline.RequestScriptCompilation(); return 1;');
+  await settle();
+  cs = csErrors(await errors());
+  return cs.length ? cs : ['the Editor says its scripts failed to compile (EditorUtility.scriptCompilationFailed) and its console holds no error line'];
 }
 
 export const renderGraphs = (e) => /Render Graph Execution error|ZBinningJob/.test(e.message ?? '') || /ReflectionProbeManager/.test(e.stackTrace ?? '');
