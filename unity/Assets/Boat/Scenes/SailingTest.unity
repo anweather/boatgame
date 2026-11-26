@@ -1784,7 +1784,7 @@ MonoBehaviour:
     carved: 0
     deckBelow: 0.6
     mass: 143000
-    centreOfMassHeight: 2.8656406
+    centreOfMassHeight: 2.2656407
     awash: 0
     shedsWater: 0
     leak: 0
@@ -1857,7 +1857,7 @@ MonoBehaviour:
     portLeak: 1
     portsShutThemselves: 1
     rudderArea: 2.4
-    seaAnchorArea: 7
+    seaAnchorArea: 14
     windage: 120
     windageAhead: 30
     pumpStroke: 0.12

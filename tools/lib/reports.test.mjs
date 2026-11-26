@@ -408,3 +408,14 @@ test('the switches worked by a joiner: the peg, the gong, the shrine and the sto
   const none = reports.switches({ host: logs.host.replace(/gong=1/g, 'gong=0'), client: logs.client });
   assert.ok(none.some((l) => /^switches: NOT the gong heard 0/.test(l)));
 });
+
+test('the night with two players: one lying keeps the plain pace, both lying it runs on, and the host standing stops it on both', () => {
+  const line = (clock, world, hour, pose, passing) => `NET SLEEP clock=${clock} world=${world} hour=${hour} pose=${pose} passing=${passing} pace=1.00 stopped=None`;
+  const host = [line(1, 10, 20.0, 'Up', 'False'), line(1.5, 10.5, 20.01, 'Up', 'False'), line(2, 11, 20.02, 'Lying', 'True'), line(2.5, 25, 20.3, 'Lying', 'True'), line(3, 26, 20.32, 'Up', 'False'), line(3.5, 26.5, 20.33, 'Up', 'False')].join('\n');
+  const client = [line(1, 10, 20.0, 'Lying', 'False'), line(1.5, 10.5, 20.01, 'Lying', 'False'), line(2, 11, 20.02, 'Lying', 'False'), line(2.5, 25, 20.29, 'Lying', 'False'), line(3, 26, 20.32, 'Lying', 'False'), line(3.5, 26.5, 20.33, 'Lying', 'False')].join('\n');
+  const r = reports.sleep({ host, client });
+  assert.ok(r.includes('sleep: one lying, one standing: the world ran 1.0 s in 1.0 s of the shared clock'), r.join('\n'));
+  assert.ok(r.includes('sleep: both lying: the world ran 14.0 s in 0.5 s of the shared clock (28.0 times)'), r.join('\n'));
+  assert.ok(r.some((l) => l.startsWith('sleep: the host stood; passing ended by 3 s')), r.join('\n'));
+  assert.ok(r.includes('sleep: at 6 moments of the shared clock the two machines\' hours at most 0.010 h apart'), r.join('\n'));
+});

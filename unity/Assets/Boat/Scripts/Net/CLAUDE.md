@@ -98,6 +98,10 @@ stops only this clone's build, by its path, never another clone's.
 - `hurry` (90): both aboard the raft, laid 600 m off the village's dock facing away; both sit and the game
   hurries (B131, `Net/NetHurryTest`), then the host stands. Prints the host's `HURRY` lines and, by the shared
   clock, how often both machines had the same multiplier and how far apart they had the raft.
+- `sleep` (100, L16): the host moves the hour to 20:00; each player takes a hut's bed by look and hand
+  (`Net/NetSleepTest`, which adds itself on `-net-test-sleep`), the joiner first; once both lie the night passes, and
+  150 s of the world on the host stands. Prints the host's `PASSING` lines, how fast the world ran with one lying and
+  with both, where each machine's hour was as it stopped, and how far apart the hours ever were (`reports.sleep`).
 - `spar` (140, B334): the host breaks the raft's mast and gives it its spare spar; the joiner steps the spar
   (`Net/NetSparTest`): since B334 a joiner's spar is asked of the host (`ISharedBoat.AskStep`, `NetBoat.StepRpc`)
   and the mast stands on both 5 s later (before, it stood on the joiner's for a moment and came back broken). Then ten

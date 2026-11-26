@@ -138,6 +138,7 @@ public partial class Sailor
         }
         if (Swimming) InAir = false;
         settleGround = ground;
+        if (!Swimming && !InAir && depth < Rest.Wet && TakesRestingPlace(took)) return;
         Settle(restPressed, move.magnitude > 0.2f, !Swimming && !InAir && depth < Rest.Wet, sitAshore ??= () => SitAshore(settleGround), lieAshore ??= () => LieAshore(settleGround));
 
         var heading = Quaternion.Euler(0f, yaw, 0f) * new Vector3(move.x, 0f, move.y);

@@ -49,6 +49,7 @@ using UnityEngine;
 //   -net-test-sand-hands   (both) begun wrecked, the joiner down at the sand digs three handfuls into a wall; the host watches from 3 m; each logs the sand's total and its deepest and highest (B216: NetSandHandsTest)
 //   -net-test-rest         (both) aboard the raft at sea, the joiner and then the host sit on its edge, lie back, sit up and stand; each logs and pictures the other's pose (B120: NetRestTest)
 //   -net-test-hurry        (both) aboard the raft 600 m off the village, both sit and the game hurries; then the host stands; each logs the multiplier and the raft (B131: NetHurryTest)
+//   -net-test-sleep        (both) the host sets 20:00; each takes a hut's bed by look and hand, the joiner first; both lying, the night passes; the host stands
 //   -net-test-canoe        (both) the host lets timber and resin go by the canoe yard and moves the clock on to the launch; each logs the step it shows (B153: NetCanoeTest)
 //   -net-test-ship         (both) the host lays the ship off the dock and both board it; the host sails it across the wind; each logs the ship (B247: NetShipTest)
 //   -net-test-save-boats   (both) the canoe 500 m out with both aboard, the ship and an own raft rigged, things aboard; save, move, load (B335: NetSaveBoatsTest adds itself)
