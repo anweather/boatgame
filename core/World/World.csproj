@@ -6,6 +6,8 @@
   <ItemGroup>
     <Compile Include="../UnityMath/*.cs" Link="UnityMath/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/SeaWaves.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sea/SeaWeather.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sea/SeaAhead.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/World.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/Breakers.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/Seeded.cs" Link="Game/%(Filename)%(Extension)" />

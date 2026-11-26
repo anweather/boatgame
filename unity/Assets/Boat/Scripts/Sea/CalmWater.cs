@@ -61,7 +61,7 @@ public static class CalmWater
         if (held >= 0f && sea != null)
         {
             if (sea.weather.windToward.sqrMagnitude > 1e-6f) way = sea.weather.windToward.normalized;
-            float still = SeaWaves.Table(SeaWeather.Speeds, 0f);
+            float still = SeaWeather.Table(SeaWeather.Speeds, 0f);
             for (int k = 0; k < Samples; k++) by[k] = new Vector4(still, held, 1f - held, 0f);
             on = held > 0f;
             return;
@@ -86,7 +86,7 @@ public static class CalmWater
             float f = 1f - (1f - Calm.Regional(sky.seed, eye, pace.Weather(t), pace)) * keep * Shown(sky, t);
             float level = Mathf.Clamp01(1f - f);
             var wind = LandAndSeaBreeze.Blow(own * f, sky.Here.storm, sky.BreezeHere, level);
-            float speed = SeaWaves.Table(SeaWeather.Speeds, Sky.FeltStrength(wind, sky.Here, level));
+            float speed = SeaWeather.Table(SeaWeather.Speeds, Sky.FeltStrength(wind, sky.Here, level));
             by[k] = new Vector4(speed, level, f, 0f);
             any |= f != 1f;
         }

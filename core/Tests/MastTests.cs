@@ -21,7 +21,7 @@ public class MastTests
     const float UsualGusts = 0.15f;
     static float GustMost => 1f + UsualGusts * 1.4f;
 
-    static float WindAt(float level) => SeaWaves.Table(SeaWeather.Speeds, level);
+    static float WindAt(float level) => SeaWeather.Table(SeaWeather.Speeds, level);
 
     static float MostBending(BoatDesign d, SailCloth cloth, float wind)
     {

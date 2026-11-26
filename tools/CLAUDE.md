@@ -576,7 +576,7 @@ ends with a count a class and the number of classes.
 
 `dotnet test core` (from the repo's root, .NET 8 or later):
 
-- builds `Sea/SeaWaves.cs`, `WeatherCells.cs`, `Storms.cs`, `WeatherAhead.cs`,
+- builds `Sea/SeaWaves.cs`, `SeaWeather.cs` and `SeaAhead.cs` (R22), `WeatherCells.cs`, `Storms.cs`, `WeatherAhead.cs`,
   `PaceSettings.cs`, `IslandPlan.cs`, `HillPath.cs`, `IslandRocks.cs` (R21), `BeachPlants.cs`, `InlandPlants.cs`, `ForestTrees.cs`, `ForestCap.cs`, `ForestFar.cs`, `Look/ForestShapes.cs`, `Look/PlantShapes.cs` and `Look/FallenPalms.cs` (B212), `Look/SwayPlan.cs`, `Land/DockDeck.cs`, `Land/VillageLayout.cs`, `Play/RestingPlaces.cs` and `Play/PassingTime.cs` (L16), `Land/KitPalette.cs` and `Land/ThatchShape.cs` (B222, B223), `Land/LooseGrips.cs` (B217), `Play/SailorIntent.cs`, `Play/ScriptedIntent.cs`, `Play/ViewList.cs` (T52), `Boats/Grip.cs`, `Boats/OwnRaftPlan.cs` (B182), `SkyFigures.cs`, `NightStars.cs`, `SurfPeriods.cs`, `WeatherMapBlend.cs`,
   `Boats/BoatDesign.cs`, `HullPlan.cs`, `ShipPlan.cs` (B260), `Fin.cs` (B269), `ShipParts.cs` (B268), `ICrew.cs`, `CrewStub.cs`,
   `Land/FootprintBook.cs`, `Life/BirdKind.cs`, `Colony.cs`, `Shoal.cs` (T12), `FishingLine.cs` (B293), `LineFish.cs`, `FishingGrounds.cs`, `FishSigns.cs`, `HandLine.cs`, `FishFight.cs`, `CaughtFish.cs` (G03),
