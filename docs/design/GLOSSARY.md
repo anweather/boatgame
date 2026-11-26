@@ -156,10 +156,17 @@ and the sailing word follows once in brackets.
   eats, stores, lights and cooks by, and trades from, with where one sits or lies and which way one faces.
 
 **Borrowed recipe**
-: A city building type raised from another type's kit recipe of its own city (C32, `BuildingType.kit`): every plot's
-  type names the recipe it is raised from, its own where the kit has one (the chalk city's wool hall), another's where
-  it has none yet (the chalk city's bakery is raised as the cider and cheese house, with its own sign); a sacred ground
-  names its gate or marker (the bone garden's jaw gate).
+: A city building type raised from another type's kit recipe of its own city (C32, `BuildingType.kit`). Ended by C36:
+  every type of every theme is raised from a recipe of its own name, different in shape from its city's others
+  (`KitLikeness.TypeBound`), but a **merged type**: two types that are truly one building, raised from one recipe and
+  said with `==` in the theme's kit line (`BuildingType.merged`, `CityThemes.SameAs`). A sacred ground keeps its gate
+  or marker at its street side and has its own recipe.
+
+**Ship's room**
+: The box a yard's recipe keeps clear for the ship's hull on her cradle (C36, `KitRecipe.ShipOn`, `HoldsShip`): her
+  beam by her hull's height with its keel and rail by her length (`KitRecipe.ShipNeeds`, 7 x 6.1 x 28 m), nothing of
+  the yard inside it, the keel blocks below it and the shores outside it. Every theme's yard has one, and the giant's
+  floating pontoon has one alongside it.
 
 **Works spur**
 : A major road laid from a city's major roads to a works, yard or store that lies off them (C32), so every trade gets

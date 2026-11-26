@@ -239,11 +239,15 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   stated in `plan.absent` with why; the fish landing may stand wholly on the beach (`BuildingType.wades`). Every theme
   has a yard (the grid's mending slip, the caps' root slip and the cliff's cave slip added) but the giant's, whose stand-in
   is the pontoon (`yardInstead`, `byDesign`). Every building type names its kit recipe (`BuildingType.kit`, `kitCity`;
-  `CityThemes.HasRecipe`), its own or a **borrowed recipe**. Towns after their city: `TownPlans.Lay` lays a town of 220 m
+  `CityThemes.HasRecipe`); since C36 a recipe of its own name (`CityThemes.OwnRecipe`), or one it is merged into where two
+  types are one building (`==` in the kit line, `CityThemes.SameAs`). A yard is 16 x 40 (`YardWide`, `YardDeep`) and
+  its recipe keeps the **ship's room** (`KitRecipe.ShipOn`). Towns after their city: `TownPlans.Lay` lays a town of 220 m
   across by the city's layout rule, its plan, house and roof from the city or its own island's best theme by the fading
   rule, its colour and mark the city's, its materials its own biome's, its people as many as its ground holds.
   Tests: `CityPlanTests` (houses, works, the market's walk, recipes),
-  `CityBuildingsTests.EveryThemesBuildingTypeIsRaisedFromARecipeOfItsOwnCitysKit`.
+  `CityBuildingsTests.EveryThemesBuildingTypeIsRaisedFromARecipeOfItsOwnCitysKit`,
+  `...EveryThemesTypeNamesARecipeOfItsOwnNameThatNoOtherTypeUsesButTheMergedNames`,
+  `...EveryYardHoldsTheShipByHerLengthAndBeamWithNothingInHerRoom`, `...NoTwoBuildingTypesOfACityAreAlikeInShape`.
 - **The great cities' buildings** (C31): `City/` holds each city's building types and furniture as building kit
   recipes, their looks from the biomes' entries, and a whole city's cost; `unity/docs/building-kit.md` has the detail,
   `CityBuildingsTests` the rules, `buildings <city|all> [folder]` the sheets.
