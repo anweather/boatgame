@@ -145,6 +145,7 @@
     <Compile Include="$(Game)Sea/SwellBend.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/StormSwell.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/Muffle.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/SurfHeard.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/LooseSaved.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/FlaxPull.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Save/SaveGame.cs" Link="Game/%(Filename)%(Extension)" />

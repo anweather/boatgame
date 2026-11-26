@@ -39,10 +39,14 @@ Nobody has listened to it yet: the levels are sane by number only.
   under water (`UnderEar`) and the meter on the listener.
 - `WorldSound`:
   - each village fire (a crackle and a roar by its size, a third by day);
-  - the surf at the shore nearest the ears, placed there, crashing and running
-    out with the breaking waves' period (`Surf.Behind` at 25 m off the shore),
-    louder with the breakers' height, `Surf.Lee`; behind a reef the breakers
-    are a fifth as high (`SurfBed.ShelterAt`, B53);
+  - the surf (B67, the user's ruling on B272: heard well before it is hit, from 200 to 700 m by the swell,
+    from where the waves break): placed at the nearest water shallow enough to break the open sea's waves
+    (`SurfHeard.BreaksUnder`: the sea cut by a reef's shelter, never under 0.5 m, so a reef's crest breaks even
+    in a calm and its lagoon never does), looked for every 0.5 s along 120 bearings over every island's surf bed
+    within reach (`SurfHeard.Nearest`, `Islands.BedsNear`); heard to `SurfHeard.Reach` (200 m in a calm to 700 m
+    in a metre's swell), full within 200 m and falling half as steeply as one point does (a line of breakers),
+    fading out past the reach; crashing and running out with the breaking waves' period there (`Surf.Behind`).
+    `SurfHeardTests`; `node tools/measure/weather/fog.mjs reef`;
   - birds' cries from colonies within 260 m (`Colony.At`, each bird at moments
     from the seed and the clock, none roosting or sheltering); the colonies are
     those of the islands within 2.5 km of the ears (`WorldSound.ColoniesWithin`),

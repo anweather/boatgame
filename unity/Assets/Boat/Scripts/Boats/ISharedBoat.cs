@@ -7,5 +7,6 @@ public interface ISharedBoat
     void AskMoor(int post, float length);
     void AskPeg(bool on);
     void AskStep(ulong spareOn);
+    void AskLash(ulong other, ulong spareOn);
     void Jump(Vector3 to, Quaternion turned);
 }

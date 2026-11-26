@@ -85,6 +85,21 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   `core/Tests/BoatForceTests.cs` pushes a plain body (`PlainBody`) in set cases.
   When a lashed boat's body changes (`Boat.Take`, `CutLoose`) its `UnityBody` is
   made again around the new one.
+- **Lashing a shared boat (B340):** every boat the network shares carries Netcode's network body, which needs its
+  Rigidbody, so `Boat.Take` cannot delete it (before B340 the delete silently failed, the joining raft kept a free body
+  of its own, fell away from the craft and the beams snapped: `node tools/measure/boats/lash.mjs`, 1.7e15 m apart).
+  Now a boat with `Boat.Shared` keeps its body held still (kinematic, no interpolation, its colliders ignoring the
+  craft's own: `Boat.HoldOwnBody`) and rides parented under the root, whose one body carries every hull's push as
+  before; a boat with none (the outrigger's float) still gives its body up. `CutLoose` frees the held body again. The
+  boats' network objects do not sync their parent (`NetBoatsPart`: `AutoObjectParentSync` off: Netcode would undo a
+  parenting made while no session is listening); each machine parents its own copy, the host sending the root and
+  the beams (`NetBoat`'s `lashedTo`, `lashedBeams`, shown by `Boat.ShowLashed`). A guest's lash is asked of the host
+  (`ISharedBoat.AskLash`, `NetBoat.LashRpc`, a `NET LASH` line), as the spar's step is. A beam's strength is the
+  canoe pair's `beamStrength` (800 N m) times the load it carries over a canoe pair's (`LashPlan.Strength`: the
+  lashed hull's mass times its span, never less than 1): two log rafts 3.4 m apart take about 8.9 times, so their
+  beams hold in a gale (1,719 N m fresh, 3,347 in a gale, unbreakable beams measured), where at 800 they snapped 3 s
+  after lashing in a fresh wind. `node tools/measure/boats/lash.mjs` (two rafts lashed in play, a minute fresh, a
+  minute in a gale); `make/net.mjs <folder> 120 local lash` (a guest lashes, saved and loaded).
 - **The hull in the water through the seam (T14):** `HullWater` has every sum
   of the hull in the water (cutting each triangle at the sea, buoyancy, skin
   friction, pressure drag and suction, slamming, the wave-making drag, the
@@ -464,6 +479,11 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   scene has five spares (`OwnRaftsPart.OwnRaftsInScene`); what the berth brings is a list (`OwnRafts.Brings`:
   the raft now). Every laid spare is saved, owned or not (an unowned one with owner ""). `OwnRafts.Ask` still gives
   a player their own (the `own` and `dock` tests). `tools/measure/boats/bell.mjs [--film <folder>]`.
+  **In fog (B67, the user, 2026-11-25: home is found in fog by the bell):** while fog lies over the bell
+  (`Sky.FogAt`, 0.5 or more) and a crew member is aboard or swimming over `DockBell.AtSea` (150 m) from it, it rings
+  by itself, a stroke each `FogRingsEvery` (6 s) of the game clock, on every machine alike from the weather and the
+  crews (no message); in fog every stroke, struck or by itself, is full to 300 m and heard to 1,200 m
+  (`FogNear`, `FogFar`; out of fog 3 m and 150 m). `node tools/measure/weather/fog.mjs bell`.
   **Resting (B197's rule kept):** a moored raft rests
   (`Boat.Settle`): its hull off, its body kinematic, set each physics step on the sea's height there and laid to its
   slope (`Boat.Ride`, five heights a step; over 300 m from the camera every fourth step, T85), the sail not shaped; it stirs (`Boat.Stir`) when someone is aboard,

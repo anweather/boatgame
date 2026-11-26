@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Unity.Collections;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -119,9 +120,25 @@ public sealed class SurfStep : RaisingStep
         }
         return default;
     }
+
+    public static void BedsNear(Islands islands, Vector2 xz, float within, List<SurfBed> into)
+    {
+        into.Clear();
+        foreach (var b in islands.Raised)
+        {
+            if (b.owner == null) continue;
+            var bed = b.Of<Made>().bed;
+            if (!bed.present) continue;
+            var d = xz - b.plan.centre;
+            float side = bed.n * bed.step * 0.5f;
+            if (new Vector2(Mathf.Max(Mathf.Abs(d.x) - side, 0f), Mathf.Max(Mathf.Abs(d.y) - side, 0f)).magnitude <= within) into.Add(bed);
+        }
+    }
 }
 
 public partial class Islands
 {
     public SurfBed BedAt(Vector2 xz) => SurfStep.BedAt(this, xz);
+
+    public void BedsNear(Vector2 xz, float within, List<SurfBed> into) => SurfStep.BedsNear(this, xz, within, into);
 }

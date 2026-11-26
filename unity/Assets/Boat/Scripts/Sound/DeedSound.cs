@@ -26,7 +26,7 @@ public class DeedSound : MonoBehaviour
     bool wasLuffing;
     float setBefore, strokeBefore, outBefore, stoneBefore;
     float nextBoats;
-    System.Collections.Generic.IReadOnlyList<Boat> boats = new Boat[0];
+    System.Collections.Generic.List<Boat> boats = new();
 
     readonly Dictionary<Loose, (Vector3 at, Vector3 speed, bool wet, float said)> parts = new();
     readonly List<Loose> gone = new();

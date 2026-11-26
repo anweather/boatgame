@@ -11,7 +11,9 @@ shaders in `Assets/Boat/Shaders/`. The day and the night: D15,
   at dusk.
 - The weather the clouds read (`Sky.StartRegion`, `Region`): 128 by 128
   texels a kilometre across round the camera, baked every 0.5 s of game time
-  (16 rows a frame). A bake is never shown at once (B129, `WeatherMapBlend`,
+  (`Sky.RowsAFrame`, 4 rows a frame, since B71: at 16 a frame each bake frame cost 8 ms of the seed's weather at
+  the village, so most frames there with the weather in play took 18 to 20 ms; under the scripted clock 16, as before,
+  `ScriptedRowsAFrame`; `Sky.Region` in the costs). A bake is never shown at once (B129, `WeatherMapBlend`,
   plain C#, `WeatherMapBlendTests`): the maps the clouds, the cloud shadows
   and the sea's colour read (`_CloudRegion`, `_CloudRegion2`) go from what
   was shown to the new bake over the next 0.5 s (`BakesBlendOver`), the old
@@ -545,6 +547,11 @@ where the camera is (`Sky.SeeHere`, `Fog.SeeFar`; `weather-and-storms.md`):
   and how much brighter the glow is than the fog round it.
   `measure/weather/fog.mjs shots <folder>`: the grey wall coming, the village and the sun in
   it, the fire through it at night.
+  `measure/weather/fog.mjs sounds`: steering by sound (B67), the surf 150 m off the home reef on four
+  bearings, a crew mate's horn at 100 m and the village's fire at 300 m, each sound's level over the rest
+  and its bearing. `reef`: the surf in a held fog at 150, 300 and 700 m in a calm and a 1 m swell.
+  `bell`: the dock's bell's stroke at the same, then the raft brought home by ear from 300 m on five
+  bearings (moved toward the newest stroke heard over the rest).
 
 ## The Editor's view out of Play mode (B58)
 
