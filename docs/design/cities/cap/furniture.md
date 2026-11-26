@@ -1,63 +1,87 @@
 # The town in the caps: its furniture
 
-Describes: the twelve furniture recipes in `City/CapKit.cs` (sizes, what each is, which can be sat or lain on: the
-`buildings cap` tool's table) and the street furniture in `CityLayouts.cs` (`plan.furniture`; the counts from
-`city 4 caps`). Why the pieces have their shapes, and what hands do beyond sitting and lying, is proposed.
+Describes: the thirteen furniture pieces in `City/CapKit.cs` (the second list in `CapKit.City`: each piece's kind, plot
+size, what it is, where it stands and what hands do at it, and where one sits or lies: the `buildings cap` tool's
+table), the likeness audit (`furniture`, C33), and the street furniture in `CityLayouts.cs` (`plan.furniture`; the
+counts from `city 4 caps`). Why the pieces have their shapes is proposed where the code says nothing.
 
 ## How they sit, sleep, eat, store, light, cook and trade
 
 Everything they own is grown, carved or hollowed from the wood: soft, round and light. Nothing has a leg cut square,
-because nothing is timber. They sit low on springy dried puffballs and on shelves grown out from stone; they sleep in
-hollows carved into blocks of cap flesh, lined with down; they eat off a mushroom cut flat; they keep things in hollowed
-tuff; they light their rooms with living things (glow moss and lantern caps) because a flame in a house of cork-light
-flesh is the thing they fear most, so the one fire, the stove, is boxed in tuff and set away from the walls; and they
-trade under small caps of their own (proposed reasons, from the materials).
+because nothing is timber. They sit low on springy dried puffballs and on shelves grown out from tuff blocks; they sleep
+in a pod, half a young cap hollowed into a bowl and laid on two tuff chocks, lined with puffball down under a dyed
+cover; they eat off a mushroom cut flat; they keep things in tuff hollowed into shelves, stone so the damp and the
+spores stay out; they light their rooms with living things, three lantern caps of different heights grown from one tuff
+base, and their streets with moss lamps that must be fed. A flame in a house of cork-light flesh is the thing they fear
+most, so the one fire, the stove, is a tuff bowl on three stubs under a tuff hood and flue that keeps the sparks off the
+caps. They grind spore flour in a quern and sift it through a cloth on a sieve, and they trade under small caps of their
+own (the reasons proposed, from the materials).
 
 ## Each piece
 
-| Piece | Size (m) | Made of | Shape and use | Sit or lie |
-|---|---|---|---|---|
-| puffball pouffe | 0.6 x 0.6 | a dried puffball | a springy round seat | sit 1 |
-| shelf bench | 1.6 x 0.6 | shelf fungus on a tuff block | a shelf grown out from a tuff block as a seat | sit 2 |
-| cap bed | 2.0 x 1.2 | cap flesh, puffball down, a dyed cover | a hollow carved in a cap-flesh block | lie 1 |
-| mushroom table | 1.0 x 1.0 | a stem with its cap | the cap cut flat | |
-| tuff niche | 1.0 x 0.5 | soft tuff | a block hollowed into shelves: the store | |
-| lantern cap | 0.4 x 0.4 | a lantern cap on a shelf-fungus crook | a glowing cap hung up: the house's lamp | |
-| tuff stove | 1.2 x 1.0 | soft tuff | a box stove with a flue, away from the flesh walls | |
-| parasol stall | 2.0 x 2.4 | shelf fungus under a small cap on its stalk | the market's counter | |
-| glow post | 0.5 x 0.5 | a stalk and a jar of glow moss | the street's lamp | |
-| tuff basin | 1.0 x 1.0 | soft tuff | a basin where the drip from the caps is caught | |
-| quern | 0.8 x 0.8 | two tuff stones on a stand | for grinding spore flour | |
-| sign | 1.4 x 0.5 | a shelf-fungus bracket and a glow-lettered board | the shop's thing hung over its name | |
+The size is the piece's plot from the kit, with its height from the audit for the common pieces; where is where the
+kit's own buildings place it, or its own `stands`. A cap house is shut (it has no inside), so the bed stands in none
+yet.
+
+| Piece | Kind | Size (m) | Made of | Shape and use | Where | Sit or lie |
+|---|---|---|---|---|---|---|
+| puffball pouffe | seat | 0.6 x 0.6, 0.4 high | a dried puffball | a springy dome to sit on | in a ring of eight round the queen cap hall's stem; the dye works | sit 1, a seat at 0.42 m |
+| shelf bench | seat | 1.6 x 0.6, 1.0 high | shelf fungus on a tuff block | a shelf grown out from a tuff block as a seat | along the queen cap hall's two side walls | sit 2, a seat at 0.48 m |
+| cap bed | bed | 2.0 x 1.2, 0.6 high | cap flesh, tuff chocks, puffball down, a dyed cover | a pod: half a young cap hollowed into a bowl on two tuff chocks | none yet | lie 1, at 0.62 m |
+| mushroom table | table | 1.0 x 1.0, 0.8 high | a stem with its cap | the cap cut flat | the spore mill | |
+| tuff niche | store | 1.0 x 0.5, 1.6 high | soft tuff | a block hollowed into two shelves, a lantern cap's glow inside | the spore mill, the dye works | |
+| lantern cap | lamp | 0.6 x 0.6, 1.6 high | lantern caps on shelf-fungus stalks, a tuff base | three glowing caps of different heights grown from one base | the queen cap hall's back corners | |
+| tuff stove | hearth | 1.2 x 1.0, 2.6 high | soft tuff | a tuff bowl brazier on three stubs under a tuff hood and flue | the queen cap hall, the spore mill | |
+| parasol stall | stall | 2.0 x 2.4, 2.6 high | shelf fungus on two tuff blocks, a small cap on its stalk | the market's counter under a cap | in a ring in the spore market | |
+| glow post | its own | 0.5 x 0.5 | a stalk, a shelf-fungus cage of glow moss, a cup of spore mash | the moss lamp that must be fed | along the rope bridges' heads and round the market, a lamp to a stair | |
+| tuff basin | water | 1.0 x 1.0, 0.9 high | soft tuff | a basin on its stem under a cap's drip edge, where the drip is caught | the spore market | |
+| quern | its own | 0.8 x 0.8 | two tuff stones on a stand, a shelf-fungus peg | for grinding spore flour | in the bakehouse and in every cap house's lower room (in the kit: the spore mill) | |
+| sign | sign | 0.7 x 0.5, 2.1 high | cap flesh, a shelf-fungus board, a puffball loaf | a little cap on its stalk, a round glow-lettered board ringing the stalk, a loaf hung under the cap's edge | | |
+| spore sieve | its own | 1.2 x 1.0 | a dyed cloth on a shelf-fungus frame on four legs over a tuff basin | a cap's gills shaken over it, the spores sifting through for flour | in the bakehouse and under the great cap's gills in the market | |
+
+Every common piece is the caps' own shape (C33): none of a kind reaches the likeness bound of 0.65 against another
+city's piece of that kind. This city's closest is the tuff niche, 0.59 from the cliff city's cleit; the next the shelf
+bench, 0.56 from the cliff city's basalt seat.
 
 ## The signature pieces
 
-No other city has these (proposed as the city's own; the shapes are the kit's):
+No other city has these (the code's own pieces, each with where it stands and what hands do there):
 
-- **The puffball pouffe.** A seat that gives. Two hands: none needed; you sit and it sinks. Proposed: a hand can pick one
-  up (it weighs next to nothing) and carry it to where you want to sit, the one seat in the world you take with you.
-- **The cap bed.** A hollow carved into a block of flesh, down in it, a purple cover over. You lie in it rather than on it.
-  Proposed: lying in it passes the night (the owner's wish for sitting and sleeping to pass time, L16).
-- **The lantern cap.** A light that is a living thing hung on a crook. Proposed: a hand takes it off its crook and carries
-  it as a lamp; it fades over hours of play as the good spoils (180 minutes in `Goods.cs`), so a lamp from here is a lamp
-  for a night or two, not for ever.
-- **The glow post.** A stalk with a jar of glow moss. Proposed: the lamplighter's round is not to light them but to scrape
-  fresh moss into the jars, by day.
-- **The shelf bench.** A seat grown, not built, still alive on its tuff block.
+- **The glow post, the moss lamp that must be fed.** A stalk carrying a shelf-fungus cage of glow moss, with a cup of
+  spore mash on a peg below it. Hands: pour a handful of spore mash into its cup. An unfed lamp dims over three nights:
+  the sign of a street gone empty.
+- **The quern.** Two tuff stones on a stand. Hands: turn the top stone by its peg with one hand and feed it spores with
+  the other.
+- **The spore sieve.** A dyed cloth stretched on a shelf-fungus frame on four legs over a tuff basin. Hands: hold a cut
+  gill over it in both hands and shake; scoop the flour from the basin with a hand.
+
+And the common pieces in shapes found nowhere else:
+
+- **The puffball pouffe.** A seat that gives: you sit and it sinks. Proposed: a hand can pick one up (it weighs next to
+  nothing) and carry it to where you want to sit, the one seat in the world you take with you.
+- **The cap bed, the pod.** A bowl of cap flesh on two chocks, down in it, a purple cover over: you lie in it rather
+  than on it. Proposed: lying in it passes the night (the owner's wish for sitting and sleeping to pass time, L16).
+- **The lantern cap.** Three living lights grown from one base. Proposed: a hand picks one and carries it as a lamp; it
+  fades over hours of play as the good spoils (180 minutes in `Goods.cs`), so a lamp from here is a lamp for a night or
+  two, not for ever.
 - **The mushroom table.** A small cap on its stem, cut flat: the table is the same shape as the town.
 
 ## The street's own things
 
-At Vidukin (`city 4 caps`): 43 lamp posts and 18 benches along the major roads (a lamp every 25 m, a bench every 60 m),
+At Vidukin (`city 4 caps`): 45 lamp posts and 19 benches along the major roads (a lamp every 25 m, a bench every 60 m),
 12 market stalls, one well-head in the market, 3 troughs, 6 bollards at the quay, and the theme's own: **80 lanterns**,
-two at each end of every rope bridge. Drawn from the kit (proposed match): the lamp posts as glow posts, the benches as
-shelf benches, the stalls as parasol stalls, the well-head and troughs as tuff basins under the drip, the bridge lanterns
-as lantern caps on crooks.
+one at each end of every rope bridge. Drawn from the kit (proposed match): the lamp posts and the bridge lanterns as
+glow posts (the kit stands them at the bridges' heads and round the market), the benches as shelf benches, the stalls as
+parasol stalls, the well-head and troughs as tuff basins under the drip.
 
 ## Signs
 
-The thing hung: the shop's own picture on a shelf-fungus bracket (a loaf for the flour seller, a cloth for the dyer, a
-glowing cap for the lantern seller, an eel for the eel seller, a cup for the inn), over a board with its name. The
-lettering: letters painted in glow moss on a shelf-fungus board, shining at night (`CapKit.City`). The quay carries the
-glowing cap and the town's name ("Vidukin"); a named street's two ends carry its name only ("Tawa Street", "Rigo Ring");
-the queen cap hall carries the mark only. Quarters are named but carry no sign: people say them.
+The city's sign piece is a little cap on its stalk with a round glow-lettered board ringing the stalk and a loaf hung
+under the cap's edge. The shops' own hung signs in the building recipes still use the shared bracket
+(`KitBuildings.Sign`, C33 left them as they were): a shelf-fungus bracket with the shop's thing hung from it (a loaf of
+spore bread at the spore mill, a hank of purple cloth at the dye works). In the plan each shop's picture is its trade's:
+a loaf for the flour seller, a cloth for the dyer, a glowing cap for the lantern seller, an eel for the eel seller, a
+cup for the inn, over a board with its name. The lettering: letters painted in glow moss on a shelf-fungus board,
+shining at night (`CapKit.City`). The quay carries the glowing cap and the town's name ("Vidukin"); a named street's two
+ends carry its name only (Tawa Street, Rigo Ring, Zeli Road); the queen cap hall carries the mark only. Quarters are
+named but carry no sign: people say them.
