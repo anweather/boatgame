@@ -94,7 +94,7 @@ public class StormArrival : MonoBehaviour
             if (signed && ms > slowestFromSign) { slowestFromSign = ms; slowestFromSignAt = now; }
             if (ms <= LongFrameMs) continue;
             over++;
-            longFrames.Append(string.Format(Inv, " {0:0.0}:{1:0.0}{2}{3}{4}", now - begin, ms, collected ? "gc" : "", dearest.Replace(' ', ','), FramePhases.Said.Replace(' ', ',')));
+            longFrames.Append(string.Format(Inv, " {0:0.0}:{1:0.0}{2}{3}{4}", now - begin, ms, collected ? "gc" : "", dearest.Replace(' ', ','), FramePhases.Said.Replace(' ', ',') + FramePhases.Marked));
         }
         double storm = double.IsNaN(arrived) ? begin + lead : arrived;
         for (int k = 0; k < signs.Length; k++)
