@@ -16,7 +16,7 @@ the streets as one network (C35): one piece; a walk between two doors at least 3
 open shops: Kek's rope hull (sign: a knot and its name), Tak's chandlery (sign: a sail and its name), Mar's salvage hull (sign: an anchor and its name), Kan's inn (sign: a lantern and its name), Lori's fish hull (sign: a fish and its name)
 furniture: bench 6, bollard 6, ladder 197, lamp post 15, mooring pile 12, stall 12, trough 3, well-head 1
 signs: quay 1: the knotted hawser, the words "Magoth"; street corner 148: no picture, the words "Nime Street"; rope maker 1: a knot, the words "Kek's rope hull"; chandler 1: a sail, the words "Tak's chandlery"; salvage seller 1: an anchor, the words "Mar's salvage hull"; inn 1: a lantern, the words "Kan's inn"; fishmonger 1: a fish, the words "Lori's fish hull"; flagship 1: the knotted hawser
-cost: settling the whole island 1290 ms of processor time; the city's plan alone 440, 280, 230 ms of processor time (one thread, not tiled)
+cost: settling the whole island 1810 ms of processor time; the city's plan alone 460, 310, 250 ms of processor time (one thread, not tiled)
 from above, north up, a column 6 m and a row 12 m: ~ sea, . beach, ^ cliff, , gardens and fields, _ pans, o caps, * market, Q quay, # major road, = minor street, - lane, : bridge, | the bank;
 plots by zone: W waterfront, M market, C craft, S store, G the great building, V civic or sacred, D dwelling of high standing, d dwelling, p poor dwelling
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

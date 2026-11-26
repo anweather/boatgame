@@ -14,7 +14,7 @@ On its home ground, the bird mountain. Colours are the field guide's, in linear 
 | burrow earth | stone, low | 0.54, 0.50, 0.40 (#8a8066) | the floors of the houses and caves |
 | tussock grass | plant, ground | 0.67, 0.61, 0.39 (#ab9c63) | the roofs: the turf lip over a door, the porch's thatch, the market's shades; cushions; the hearth's fuel; packing for eggs |
 | low scrub | plant, understory | 0.41, 0.37, 0.27 (#695e45) | the panels and poles: the galleries' brackets and decking posts, the lift frames, the ledge rails, baskets, stall counters |
-| feathers | good | 0.95, 0.95, 0.93 (#f2f2ed) | quilts on the beds; the feather house's baskets |
+| feathers | good | 0.95, 0.95, 0.93 (#f2f2ed) | quilts on the beds; the feather seller's baskets |
 | seabird egg | good | 0.82, 0.84, 0.74 (#d1d6bd) | the shop sign (an egg hung on a bracket), the egg baskets |
 
 The theme's own line (`cliff.own`): walls of guano-white rock, frames of basalt boulders, roofs of tussock grass, panels of
@@ -34,11 +34,12 @@ pipes: walls, roofs and footings of column tops, frames and panels of hazel.
 - **Tussock** is cut, dried on the ledges and laid in bundles: a lip of turf over each door sheds the drip off the rock.
 - **Scrub** is short and crooked: it makes poles, brackets and wicker, never a long beam, which is why the galleries' decks
   stand on many short brackets and nothing spans wide.
-- **Feathers** are sorted in the feather house and sewn into quilts; **eggs** are packed in tussock in wicker.
+- **Feathers** are sorted in the feather seller and sewn into quilts; **eggs** are packed in tussock in wicker.
 
 ## What it lacks
 
-No timber long enough for a beam or a hull (scrub only; on the organ pipes, hazel): no shipyard here. No farmland to
+No timber long enough for a beam or a hull (scrub only; on the organ pipes, hazel): the cave slip builds with plank
+and tar bought in. No farmland to
 speak of (seed 1's Fan has 9.0 ha of gardens and fields inside the city). No fresh water but rain off the rock, caught in
 cisterns. Proposed: it buys timber and grain from its region's pine fells and downs, rope fibre (flax) for the lifts, and
 fresh water in a dry season, and pays in guano, eggs and feathers.

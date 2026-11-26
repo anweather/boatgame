@@ -25,19 +25,19 @@ Every piece in the kit, in its order (C33). The size is the piece's plot in the 
 
 | Piece | Size (m) | Made of | Shape (the kit's line) | Where | Sit or lie |
 |---|---|---|---|---|---|
-| vertebra stool | 0.8 x 0.6, 1.3 high | one vertebra | a vertebra chair: the round bone sawn flat for the seat, its two wings for arms and its spine left standing behind for a back | the try-works, between its two pots; the bone carvers' baleen house, at the table | sits 1 (a seat) |
+| vertebra stool | 0.8 x 0.6, 1.3 high | one vertebra | a vertebra chair: the round bone sawn flat for the seat, its two wings for arms and its spine left standing behind for a back | the try-works, between its two pots; at the bone carver's, the oil seller's and the baleen maker's tables; the inn, the screen-house | sits 1 (a seat) |
 | jawbone bench | 2.4 x 0.6, 0.6 high | a long rib, two vertebrae | a rib saddle: one long rib bowed low between two vertebrae, sat astride by two, one behind the other | the rib hall, two rows every 3 m | sits 2, astride |
-| rib cradle bed | 2.1 x 1.1, 0.4 high | two short ribs, vertebra feet, baleen slats, a beach-rye mattress | a cradle of two short ribs and baleen slats | no recipe places it yet | lies 1 |
-| shoulder-blade table | 1.4 x 1.0, 0.8 high | a shoulder blade, two ribs | a whale's shoulder blade laid on two rib arches crossed under it | the bone carvers' baleen house | |
-| baleen chest | 0.9 x 0.6, 0.6 high | baleen plates, rib runners | a box of baleen plates on bone runners | the try-works; the baleen house | |
-| oil lamp | 0.9 x 0.3, 1.5 high | a rib, a vertebra's cup, cord | a rib hoop lamp: a small rib arch with whale oil burning in a vertebra's cup hung from its crown | the rib hall, every 5 m down both sides; the baleen house | |
+| rib cradle bed | 2.1 x 1.1, 0.4 high | two short ribs, vertebra feet, baleen slats, a beach-rye mattress | a cradle of two short ribs and baleen slats | the inn, two at its back | lies 1 |
+| shoulder-blade table | 1.4 x 1.0, 0.8 high | a shoulder blade, two ribs | a whale's shoulder blade laid on two rib arches crossed under it | the bone carver's bench, the oil seller's counter, the baleen maker's, the screen-house's and the inn's tables; the fish landing's gutting table | |
+| baleen chest | 0.9 x 0.6, 0.6 high | baleen plates, rib runners | a box of baleen plates on bone runners | the try-works, the screen-house, every shop, the inn | |
+| oil lamp | 0.9 x 0.3, 1.5 high | a rib, a vertebra's cup, cord | a rib hoop lamp: a small rib arch with whale oil burning in a vertebra's cup hung from its crown | the rib hall, every 5 m down both sides; the screen-house, the bone carver's, the oil seller's, the baleen maker's, the inn | |
 | try-pot hearth | 1.4 x 1.4, 0.9 high | grey shingle, a vertebra pot, a rib | a ring of grey shingle under a vertebra pot, a rib laid across for the ladle: the hearth | the rib hall's far end; two in the try-works | |
 | kelp stall | 2.2 x 1.4, 2.2 high | vertebrae, rib, kelp | a counter of bone on vertebrae under a kelp awning on two ribs | the rib bay market, two facing rows every 4 m | |
-| jaw gate | 3.0 x 0.6 | a jaw | a whale's jaw stood as an arch over a lane's mouth | over the lane from the beach to the rib hall and at the market's way in; the bone garden is raised as it | |
+| jaw gate | 3.0 x 0.6 | a jaw | a whale's jaw stood as an arch over a lane's mouth | over the lane from the beach to the rib hall and at the market's way in; the bone garden's gate | |
 | bone bollard | 0.4 x 0.4, 1.0 high | a rib post, a vertebra | a vertebra on a rib post where a boat is tied | the market; the quay | |
 | sign | 1.3 x 0.3, 2.1 high | rib, cord, bone board | a scratched bone board hung in a little jaw arch on two cords, a carved bone whale on the arch's crown | the shops and streets (below) | |
 | ambergris censer | 1.0 x 1.0 | a tripod of ribs, cord, a vertebra bowl, baleen | a vertebra bowl hung on a cord from a tripod of ribs, burning ambergris against the try-works' stink | before the rib hall's hearth and at the market's mouth downwind of the try-works (the kit's line; no recipe places it yet) | |
-| harpoon rack | 1.8 x 0.6 | a rib bar on two vertebrae, four bone-pointed harpoons | four harpoons standing in a rack: a rib bar on two vertebrae, their bone points up | by the try-works and on the beach where the boats come in (the kit's line; no recipe places it yet) | |
+| harpoon rack | 1.8 x 0.6 | a rib bar on two vertebrae, four bone-pointed harpoons | four harpoons standing in a rack: a rib bar on two vertebrae, their bone points up | by the try-works and on the beach where the boats come in (the try-works' recipe places one) | |
 
 The likeness check (C33): with the looks taken away, no piece here is within 0.65 of another city's piece of its kind.
 The bone city's closest is its kelp stall to the chalk city's wool stall (0.63), a rib arch over a counter against
@@ -67,15 +67,16 @@ On seed 13 (`city 13 bone`): **107 lamp posts** (every 25 m along the major road
 in the bone city as its rib hoop lamp: proposed), **43 benches** (every 60 m along the major roads; its rib saddle:
 proposed), **12 stalls** round the market (its kelp stall), **3 troughs** round the market, **1 well-head** in the
 market, **6 bollards** along the quay (its bone bollard). The theme lays no street furniture of its own beyond these;
-the kit's **jaw gate** at a rib lane's mouth (the plan raises the bone garden as one), the **ambergris censer**, the
+the kit's **jaw gate** at a rib lane's mouth (the bone garden's recipe stands one as its gate), the **ambergris censer**, the
 **harpoon rack** and the **vertebra stair** up the skull hill are its own street things, not yet laid by the plan (an
 open question).
 
 ## Signs
 
 - **What is hung:** a scratched bone board hung on two cords in a little jaw arch, a carved bone whale on the arch's
-  crown (C33's sign piece). The shops' own signs in their building recipes still hang from the shared bracket: the
-  try-works hangs a little vertebra pot; the bone carvers' house a carved bone whale.
+  crown (C33's sign piece). The shops' own signs in their building recipes hang from the shared bracket, each its
+  theme's picture: a carved rib (the bone carver), a lamp (the oil seller), a comb (the baleen maker), a fish (the
+  fishmonger), a tankard (the inn).
 - **The lettering:** letters scratched into a bone board and rubbed with soot, as the whalers scratch their bone
   (the kit's line). Black on white, thin and close.
 - **What they say** (the plan's signs on seed 13): the quay carries the rib arch and the words "Mawas"; each named

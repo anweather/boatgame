@@ -28,10 +28,10 @@ great dikes round the market's block"):
   round the market's block. In Nineduk 874 m in 10 pieces, with its works spur, the steepest 0.08. Its named ones:
   Magowath Street (47 m), Loval Dike (120 m, the ring's first side), Sanen Road (358 m, the road out).
 - **Minor streets**, 8 m wide, at no more than 1 in 8: the dikes every 30 m, straight across the whole city both
-  ways, outside the ring, and inside the ring from the ring outward. In Nineduk 9,152 m in 39 pieces: far more minor
+  ways, outside the ring, and inside the ring from the ring outward. In Nineduk 9,112 m in 39 pieces: far more minor
   street than any other kind, because every pan and every house has its dike.
 - **Lanes**, 4 m wide, at no more than 1 in 5: the joins at dead ends and the footpaths to any plot that fronts
-  none. In Nineduk 1,882 m in 23 pieces, with the cross lanes (C35).
+  none. In Nineduk 1,896 m in 24 pieces, with the cross lanes (C35).
 - **Bridges**: none. The road out is laid on the ground, not cut (the city's ways other than the main street are
   `laid` at the heights of their graded line).
 
@@ -45,12 +45,12 @@ Describes: `CityLayouts.Rungs`, `Knit` and `NameAll`, `CityNetwork`, and the `st
 Nineduk's streets are one network; before C35 it was already one piece. The plan joins any piece left apart to the rest by a
 lane (along the straight line, or round the plots on the ground's grid), and lays a cross lane wherever the walk by the
 streets from one street to the next one beside it would be over 1.6 times the line across, the cross lanes 45 m or more
-apart: on open ground before the houses and in each round of filling (14 here), and through the house rows after them,
+apart: on open ground before the houses and in each round of filling (15 here), and through the house rows after them,
 the house or two in the way laid again along the new lane (0 here). A walk between two doors 30 m or more apart
-is now, at the middle, 1.23 times the straight line (1.24 before), and 96% of such walks are within 1.5 (94% before).
+is now, at the middle, 1.23 times the straight line (1.24 before), and 95% of such walks are within 1.5 (94% before).
 
 Every street, lane and bridge has a name from the world's syllables (C30's names) and its kind's word (Street, Lane,
-Stair, Terrace, Gallery, Dike, Rib, Girth, Walk or Gangway, Bridge): 64 by their own names, 8 short joins by the
+Stair, Terrace, Gallery, Dike, Rib, Girth, Walk or Gangway, Bridge): 63 by their own names, 10 short joins by the
 name of the street they join, so a person gives the way by names.
 
 ## Zoning and its reasons
@@ -97,15 +97,9 @@ Every works, yard, store and sacred ground of the theme is laid, none absent: th
 glass kiln, the mending slip (the city's yard since C32), the salt barn, the burial ground and the fish landing. One
 works spur (a major road from the major roads to a works lying off them) joins them.
 
-**The recipes.** Every building type names the kit recipe it is raised from (`CityThemes.cs`, the salt kit's):
-
-- **Its own:** the courtyard house, the salt store, the salting house, the brine boiler and the glass kiln by their own
-  names; the pan-worker's row house is raised as the courtyard house.
-- **Borrowed** (another type's recipe of the salt kit, with its own sign): the mending slip, the salter, the date
-  seller, the inn, the salt barn and the fish landing as the salting house; the dyer and the glassblower as the glass
-  kiln; the burial ground as the dike gatehouse (its gate or marker; the ground itself has no recipe).
-
-Proposed: recipes of their own for the borrowed types, the mending slip's first (an open question C32 left).
+**The recipes.** Every building type is raised from a kit recipe of its own name (`CityThemes.cs`, the salt kit's;
+C36), none borrowed and none merged: the mending slip is the yard that holds the ship, and the burial ground is its own
+ground with the dike gatehouse's arch as its gate. See [architecture](architecture.md) for each.
 
 ## Its towns
 

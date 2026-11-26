@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The bone city on the whalefall (C31; the design's A.4), built without wood: rib arches frame every roof, vertebrae are its footings and stools, baleen its screens and shutters, dried kelp its thatch laid to the ground, beach rye its mats, grey shingle its floors; the rib house, the rib hall under paired ribs, the market in a rib bay, the try-works, the baleen screen-house, the oil store under a jaw, the kelp racks and the vertebra stair; and its furniture, vertebra stools, jawbone benches, rye beds in rib cradles, shoulder-blade tables, baleen chests, oil lamps in vertebra cups, the try-pot hearth, kelp-awned stalls, a jaw over a lane, a bone bollard, and its signs: a carved bone whale hung from a rib bracket over a board whose letters are scratched into bone and rubbed with soot.
+// The bone city on the whalefall (C31, C36; the design's A.4), built without wood: rib arches frame every roof, vertebrae are its footings and stools, baleen its screens and shutters, dried kelp its thatch laid to the ground, beach rye its mats, grey shingle its floors; each building type its own shape: the rib house, the kelp hut of ribs leaning together, the rib hall under paired ribs, the market in a rib bay, the spine slip where the ship is built under tall rib frames on a way of vertebrae, the try-works, the baleen screen-house, the oil store under a jaw, the kelp drying racks, the bone carver's awninged yard, the oil seller's vault with its pots, the baleen maker's tall vertebra house with its ridge along the street, the fishmonger's open awning, the inn of four arches round its hearth, the two-floored bone store with its hoist, the bone garden of rib graves round a skull behind its jaw gate, the fish landing on vertebra piers and the vertebra stair; and its furniture, vertebra stools, jawbone benches, rye beds in rib cradles, shoulder-blade tables, baleen chests, oil lamps in vertebra cups, the try-pot hearth, kelp-awned stalls, a jaw over a lane, a bone bollard, and its signs: a carved bone whale hung from a rib bracket over a board whose letters are scratched into bone and rubbed with soot.
 public static class BoneKit
 {
     const string Id = "bone";
@@ -11,12 +11,22 @@ public static class BoneKit
         new[]
         {
             new KitType("rib house", BuildingRole.House, false, 5f, 9f, House, "rib arches on vertebra feet, kelp thatch laid over them to the ground, baleen ends"),
-            new KitType("rib hall", BuildingRole.Great, true, 20f, 56f, Hall, "the great building: paired ribs 18 m high, open sided, a spine of vertebrae along the top, lit from inside at night"),
+            new KitType("kelp hut", BuildingRole.PoorHouse, false, 4f, 6f, KelpHut, "a round hut of short ribs leaning together on a ring of vertebrae, kelp heaped over them to a point, a low rib porch at its door"),
+            new KitType("rib hall", BuildingRole.Great, true, 20f, 60f, Hall, "the great building: paired ribs 18 m high, open sided, a spine of vertebrae along the top, lit from inside at night"),
             new KitType("rib bay market", BuildingRole.Market, true, 16f, 12f, Market, "the widest bay between two rib lanes: ribs across it, kelp awnings over the stalls"),
-            new KitType("try-works", BuildingRole.Shop, true, 10f, 8f, TryWorks, "fire pits under a bone frame, the try-pots smoking black"),
-            new KitType("baleen house", BuildingRole.Shop, true, 6f, 10f, BaleenHouse, "walls of standing baleen plates on a vertebra plinth, the light in strips; the bone-carvers' shop"),
-            new KitType("oil store", BuildingRole.Works, false, 6f, 8f, OilStore, "a half-sunk vault of vertebra walls roofed with a jaw bone"),
-            new KitType("kelp racks", BuildingRole.Works, false, 4f, 12f, Racks, "long bone trestles hung with kelp, everywhere"),
+            new KitType("spine slip", BuildingRole.Shipyard, false, CityThemes.YardWide, CityThemes.YardDeep, Slip, "the yard where the ship is built: a way of vertebrae from the street down to the water, keel blocks and rib shores under her, tall rib frames over her, rib sheer legs at its head, ribs, bought planks, baleen and vertebrae stacked beside her"),
+            new KitType("try-works", BuildingRole.Works, true, 10f, 12f, TryWorks, "fire pits under a bone frame, the try-pots smoking black, a vertebra chimney and a harpoon rack"),
+            new KitType("baleen screen-house", BuildingRole.Works, true, 8f, 12f, ScreenHouse, "walls of standing baleen plates on a vertebra plinth, the light in strips; where the baleen is split and stood into screens"),
+            new KitType("oil store", BuildingRole.Works, false, 8f, 10f, OilStore, "a half-sunk vault of vertebra walls roofed with a jaw bone"),
+            new KitType("kelp drying racks", BuildingRole.Works, false, 4f, 20f, Racks, "long bone trestles hung with kelp, everywhere"),
+            new KitType("bone carver", BuildingRole.Shop, true, 5f, 9f, BoneCarver, "a yard under a kelp awning on four rib posts before a low humped workroom, the carver's bench in the open"),
+            new KitType("oil seller", BuildingRole.Shop, true, 5f, 9f, OilSeller, "a cool narrow vault of coursed vertebrae under a flat roof of shoulder blades, its oil pots in a lean-to at its side"),
+            new KitType("baleen maker", BuildingRole.Shop, true, 5f, 9f, BaleenMaker, "a tall house of coursed vertebrae, slit windows down its sides, rib arches across it under a steep kelp roof whose ridge runs along the street, baleen gables at its ends; combs and screens made inside"),
+            new KitType("fishmonger", BuildingRole.Shop, true, 5f, 9f, Fishmonger, "no walls: a flat kelp awning on six rib posts over a shingle floor, a bone counter at the front, a drying frame and brine pots behind, a baleen screen at the back"),
+            new KitType("inn", BuildingRole.Shop, true, 10f, 14f, Inn, "a long low house of four arches over baleen walls on a vertebra plinth, a try-pot hearth in the middle under a smoke stack, jawbone benches and rye beds, a rib porch at its door"),
+            new KitType("bone store", BuildingRole.Store, false, 10f, 16f, BoneStore, "two floors of coursed vertebra walls under a kelp roof with baleen gables, a loading door above the door and a rib hoist out over the street"),
+            new KitType("bone garden", BuildingRole.Sacred, false, 24f, 24f, BoneGarden, "the keepers' ground behind its jaw gate: a ring of vertebrae, rows of rib graves over shingle cairns either side of a raked path, a whale's skull at its heart"),
+            new KitType("fish landing", BuildingRole.Works, false, 6f, 12f, FishLanding, "a deck of rib slats on vertebra piers walked out over the beach, a gutting table, bollards and a drying frame at its end"),
             new KitType("vertebra stair", BuildingRole.Street, false, 3f, 10f, Stair, "steps of single vertebrae up the skull hill"),
         },
         new[]
@@ -30,7 +40,7 @@ public static class BoneKit
             KitType.Piece(FurnitureKind.Hearth, "try-pot hearth", 1.4f, 1.4f, TryPot, "a ring of grey shingle under a vertebra pot, a rib laid across for the ladle: the hearth"),
             KitType.Piece(FurnitureKind.MarketStall, "kelp stall", 2.2f, 1.4f, Stall, "a counter of bone on vertebrae under a kelp awning on two ribs"),
             KitType.Piece("", "jaw gate", 3f, 0.6f, JawGate, "a whale's jaw stood as an arch over a lane's mouth",
-                "over the mouth of the lane from the beach to the rib hall and at the market's way in", "walk under it; touch its bone with a hand for the whalers' luck before a hunt"),
+                "over the mouth of the lane from the beach to the rib hall, at the market's way in and as the bone garden's gate","walk under it; touch its bone with a hand for the whalers' luck before a hunt"),
             KitType.Piece(FurnitureKind.Tie, "bone bollard", 0.4f, 0.4f, Bollard, "a vertebra on a rib post where a boat is tied"),
             KitType.Piece(FurnitureKind.Sign, "sign", 1.3f, 0.3f, SignPiece, "a scratched bone board hung in a little jaw arch on two cords, a carved bone whale on the arch's crown"),
             KitType.Piece("", "ambergris censer", 1f, 1f, Censer, "a vertebra bowl hung on a cord from a tripod of ribs, burning ambergris against the try-works' stink",
@@ -135,19 +145,18 @@ public static class BoneKit
         KitParts.Screen(r, null, Kelp, new Vector3(x0 + 0.3f, 4.2f, z0 + 0.4f), true, w - 0.6f, 0.1f, 4, 1, d - 0.8f);
         KitParts.Tower(r, Vertebra, null, new Vector3(x0 + w * 0.5f, 0.08f, z0 + d - 1f), 1f, 1f, 5.5f, TowerHead.None, 0f);
         r.Door(x0 + w * 0.5f, w - 1.6f, 3.5f, z0);
-        KitBuildings.Sign(r, Rib, Rib, Vertebra, new Vector3(x0 + 0.1f, 2.6f, 0.15f), 1f, SolidShape.Round, new Vector3(0.4f, 0.35f, 0.4f));
-        r.sign = "a little vertebra pot";
         r.Inside = true;
         var pot = KitBuildings.Furniture(Id, "try-pot hearth");
         r.Place(pot, x0 + w * 0.3f, z0 + d * 0.5f, 0f);
         r.Place(pot, x0 + w * 0.7f, z0 + d * 0.5f, 0f);
         r.Place(KitBuildings.Furniture(Id, "vertebra stool"), x0 + w * 0.5f, z0 + d * 0.5f + 1.3f, 0f);
         r.Place(KitBuildings.Furniture(Id, "baleen chest"), x0 + 1f, z0 + d - 1f, 0f);
+        r.Place(KitBuildings.Furniture(Id, "harpoon rack"), x0 + w - 1.4f, z0 + d - 0.8f, 180f);
         r.Inside = false;
         r.Block(SolidShape.Prism, Rib, new Vector3(x0, 0f, z0), new Vector3(x0 + w, 4.4f, z0 + d), 90f);
     }
 
-    static void BaleenHouse(KitRecipe r)
+    static void ScreenHouse(KitRecipe r)
     {
         float w = r.frontage - Inset * 2f, d = r.depth - Inset * 2f, high = 2.4f;
         KitParts.Wall(r, Vertebra, null, null, new Vector3(Inset, 0f, Inset), true, w, 0.4f, 0.4f, 0f, new KitOpening(w * 0.5f - 0.6f, 1.2f, 2.1f));
@@ -163,13 +172,13 @@ public static class BoneKit
             KitParts.Arch(r, Rib, null, Inset + 0.2f, Inset + w - 0.2f, z, 0.2f, high + 0.4f, 0f, 1.6f, 0.2f);
         KitParts.ShingleRoof(r, Kelp, null, new Vector3(Inset, high + 0.4f, Inset), w, d, 1.8f, true, 1f, 3);
         r.Door(Inset + w * 0.5f, 1.2f, 2.1f, Inset);
-        KitBuildings.Sign(r, Rib, Rib, Rib, new Vector3(Inset + 0.1f, 2.6f, 0.15f), 1f, SolidShape.Prism, new Vector3(0.7f, 0.25f, 0.06f));
-        r.sign = "a carved bone whale";
         KitBuildings.Inner(r, Sand, null, Inset, Inset, w, d, 0.4f, 0f);
         r.Place(KitBuildings.Furniture(Id, "shoulder-blade table"), Inset + w * 0.5f, Inset + d * 0.55f, 0f);
         r.Place(KitBuildings.Furniture(Id, "vertebra stool"), Inset + w * 0.5f, Inset + d * 0.55f + 1f, 0f);
         r.Place(KitBuildings.Furniture(Id, "baleen chest"), Inset + 1f, Inset + d - 1f, 0f);
         r.Place(KitBuildings.Furniture(Id, "oil lamp"), Inset + w - 0.8f, Inset + d - 0.8f, 0f);
+        for (float z = Inset + 1.5f; z < Inset + d * 0.45f; z += 1.2f)
+            KitParts.Screen(r, null, Baleen, new Vector3(Inset + 0.5f, r.floor, z), true, 0.9f, 1.8f, 4, 1, 0.08f);
         r.Inside = false;
         r.Block(SolidShape.Box, Baleen, new Vector3(Inset, 0f, Inset), new Vector3(Inset + w, high + 0.4f, Inset + d));
         r.Block(SolidShape.Prism, Kelp, new Vector3(Inset, high + 0.4f, Inset), new Vector3(Inset + w, high + 2.2f, Inset + d));
@@ -195,6 +204,326 @@ public static class BoneKit
         for (float x = 0.9f; x < w - 0.8f; x += 0.7f) KitParts.Panel(r, Kelp, new Vector3(x, 0.8f, 0.5f), new Vector3(x + 0.04f, 2f, d - 0.5f));
         r.Door(w * 0.5f, 1f, 1.2f, 0.4f);
         r.Block(SolidShape.Prism, Kelp, new Vector3(0.4f, 0f, 0.3f), new Vector3(w - 0.4f, 2.3f, d - 0.3f));
+    }
+
+    static void KelpHut(KitRecipe r)
+    {
+        var v = r.variant;
+        float cx = r.frontage * 0.5f, reach = Mathf.Min(r.frontage * 0.5f - Inset - 0.1f, (r.depth - 1.6f) * 0.5f - 0.2f), cz = r.depth - Inset - reach - 0.1f;
+        float high = v.tall == 1 ? 2.8f : 2.4f;
+        var top = new Vector3(cx, high, cz);
+        KitParts.Footing(r, Vertebra, new Vector3(cx, 0f, cz), reach - 0.25f, 0.45f, r.seed, 8);
+        for (int i = 0; i < 6; i++)
+        {
+            float a = Mathf.PI * 2f * (i + 0.5f) / 6f;
+            KitParts.Beam(r, Rib, new Vector3(cx + Mathf.Cos(a) * (reach - 0.3f), 0.2f, cz + Mathf.Sin(a) * (reach - 0.3f)), top, 0.14f);
+        }
+        r.Begin(KitPart.Panel, Kelp);
+        r.Add(SolidShape.Cone, Kelp, new Vector3(cx, (high + 0.3f) * 0.5f, cz), new Vector3(reach * 2f, high + 0.3f, reach * 2f), Quaternion.identity);
+        float pz = Inset + 0.15f, pd = cz - reach - pz + 0.2f;
+        KitParts.Arch(r, Rib, Vertebra, cx - 0.6f, cx + 0.6f, pz, 0.15f, 0f, 0.3f, 1.4f, 0.12f);
+        KitParts.Arch(r, Rib, Vertebra, cx - 0.6f, cx + 0.6f, pz + pd, 0.15f, 0f, 0.3f, 1.4f, 0.12f);
+        KitParts.Panel(r, Kelp, new Vector3(cx - 0.75f, 1.65f, pz - 0.05f), new Vector3(cx + 0.75f, 1.75f, pz + pd));
+        r.Door(cx, 0.9f, 1.6f, Inset);
+        r.Block(SolidShape.Cone, Kelp, new Vector3(cx - reach, 0f, cz - reach), new Vector3(cx + reach, high + 0.3f, cz + reach));
+    }
+
+    static void Slip(KitRecipe r)
+    {
+        float w = r.frontage, d = r.depth, cx = w * 0.5f;
+        var needs = KitRecipe.ShipNeeds;
+        float half = needs.x * 0.5f + 0.05f, keel = 0.7f;
+        float length = Mathf.Max(needs.z + 0.1f, d * 0.7f), z1 = d - 0.8f, z0 = z1 - length;
+        r.ShipOn(new Vector3(cx - half, keel, z0), new Vector3(cx + half, keel + needs.y + 0.05f, z1));
+        for (float z = 0.4f; z + 0.9f < d - 0.05f; z += 1.25f)
+            KitBuildings.Slab(r, KitPart.Footing, Vertebra, new Vector3(cx - 0.9f, 0f, z), new Vector3(cx + 0.9f, 0.25f, z + 0.9f));
+        for (float z = z0 + 1f; z < z1 - 0.5f; z += 2.4f)
+            KitBuildings.Slab(r, KitPart.Footing, Vertebra, new Vector3(cx - 0.45f, 0.25f, z - 0.35f), new Vector3(cx + 0.45f, keel, z + 0.35f));
+        for (float z = z0 + 3f; z < z1 - 2f; z += 4f)
+            foreach (float s in new[] { -1f, 1f })
+            {
+                var foot = new Vector3(cx + s * (half + 1.3f), 0f, z);
+                KitBuildings.Slab(r, KitPart.Footing, Vertebra, foot - new Vector3(0.3f, 0f, 0.3f), foot + new Vector3(0.3f, 0.3f, 0.3f));
+                KitParts.Beam(r, Rib, foot + Vector3.up * 0.3f, new Vector3(cx + s * (half + 0.35f), 3.4f, z), 0.18f);
+            }
+        float rise = 10.5f;
+        for (float z = 3f; z < d - 0.6f; z += 5f)
+            KitParts.Arch(r, Rib, Vertebra, 0.6f, w - 0.6f, z, 0.4f, 0f, 0.8f, rise, 0.45f);
+        KitParts.Beam(r, Rib, new Vector3(cx, 0.8f + rise + 0.2f, 3f), new Vector3(cx, 0.8f + rise + 0.2f, d - 2f), 0.3f);
+        float zs = Mathf.Min(z0 - 2.5f, 5f);
+        var apex = new Vector3(cx, 9f, zs + 0.8f);
+        KitParts.Beam(r, Rib, new Vector3(cx - 3.2f, 0f, zs), apex, 0.25f);
+        KitParts.Beam(r, Rib, new Vector3(cx + 3.2f, 0f, zs), apex, 0.25f);
+        KitParts.Lashing(r, apex, 0.25f);
+        KitParts.Beam(r, CityLooks.Rope, apex, apex - Vector3.up * 5.5f, 0.03f);
+        float sx0 = 1.1f, sx1 = cx - half - 1.8f, zr0 = z0 + 1f, zr1 = Mathf.Min(z0 + 13f, z1 - 1f);
+        foreach (float z in new[] { zr0, (zr0 + zr1) * 0.5f, zr1 })
+            KitBuildings.Slab(r, KitPart.Footing, Vertebra, new Vector3(sx0, 0f, z - 0.25f), new Vector3(sx1, 0.3f, z + 0.25f));
+        for (int k = 0; k < 2; k++)
+            for (float x = sx0 + 0.15f; x < sx1 - 0.1f; x += 0.4f)
+                KitParts.Beam(r, Rib, new Vector3(x, 0.45f + k * 0.32f, zr0 - 0.6f), new Vector3(x, 0.45f + k * 0.32f, zr1 + 0.6f), 0.3f);
+        float px0 = cx + half + 1.8f, px1 = w - 1.1f;
+        for (int k = 0; k < 4; k++)
+        {
+            float y = 0.3f + k * 0.2f;
+            KitParts.Plank(r, CityLooks.FreshPlank, new Vector3(px0, y, zr0), new Vector3(px1, y + 0.12f, zr1));
+            if (k < 3) KitParts.Plank(r, Rib, new Vector3(px0, y + 0.12f, zr0 + 1f), new Vector3(px1, y + 0.2f, zr0 + 1.2f));
+        }
+        foreach (float z in new[] { zr0 + 0.5f, zr1 - 0.5f })
+            KitBuildings.Slab(r, KitPart.Footing, Vertebra, new Vector3(px0, 0f, z - 0.3f), new Vector3(px1, 0.3f, z + 0.3f));
+        KitParts.Screen(r, null, Baleen, new Vector3(px0, 0f, 1.2f), true, px1 - px0, 2f, 6, 1, 0.1f);
+        KitParts.Screen(r, null, Baleen, new Vector3(px0, 0f, 1.8f), true, px1 - px0, 1.8f, 6, 1, 0.1f);
+        KitParts.Footing(r, Vertebra, new Vector3((sx0 + sx1) * 0.5f, 0f, 1.8f), 0.7f, 0.55f, r.seed, 7);
+        r.Door(cx, 3f, 3f, 0f);
+        r.Block(SolidShape.Prism, Rib, new Vector3(0.4f, 0f, 2.8f), new Vector3(w - 0.4f, 0.8f + rise + 0.4f, d - 0.6f));
+        r.Block(SolidShape.Box, Vertebra, new Vector3(sx0, 0f, zr0), new Vector3(w - 1.1f, 1f, zr1));
+    }
+
+    static void BoneCarver(KitRecipe r)
+    {
+        float w = r.frontage - Inset * 2f, d = r.depth - Inset * 2f, x0 = Inset, z0 = Inset;
+        float yard = Mathf.Min(3.6f, d * 0.42f), zb = z0 + yard, awning = 2.3f;
+        foreach (float x in new[] { x0 + 0.1f, x0 + w - 0.1f })
+            foreach (float z in new[] { z0 + 0.1f, zb - 0.1f })
+                KitParts.Post(r, Rib, new Vector3(x, 0f, z), awning, 0.14f);
+        KitParts.Panel(r, Kelp, new Vector3(x0, awning, z0), new Vector3(x0 + w, awning + 0.08f, zb + 0.2f));
+        KitBuildings.Slab(r, KitPart.Footing, Vertebra, new Vector3(x0 + 0.25f, 0f, z0), new Vector3(x0 + w * 0.5f - 0.8f, 0.35f, z0 + 0.35f));
+        KitBuildings.Slab(r, KitPart.Footing, Vertebra, new Vector3(x0 + w * 0.5f + 0.8f, 0f, z0), new Vector3(x0 + w - 0.25f, 0.35f, z0 + 0.35f));
+        for (int i = 0; i < 3; i++)
+        {
+            float z = zb + 0.3f + (z0 + d - zb - 0.6f) * i / 2f;
+            KitBuildings.Slab(r, KitPart.Footing, Vertebra, new Vector3(x0, 0f, z - 0.25f), new Vector3(x0 + 0.5f, 0.35f, z + 0.25f));
+            KitBuildings.Slab(r, KitPart.Footing, Vertebra, new Vector3(x0 + w - 0.5f, 0f, z - 0.25f), new Vector3(x0 + w, 0.35f, z + 0.25f));
+            KitParts.Arch(r, Rib, null, x0 + 0.25f, x0 + w - 0.25f, z, 0.22f, 0.35f, 0f, 2.6f, 0.22f);
+        }
+        KitParts.ShingleRoof(r, Kelp, null, new Vector3(x0 + 0.05f, 0f, zb), w - 0.1f, z0 + d - zb, 3.8f, true, 1f, 3);
+        KitParts.Screen(r, null, Baleen, new Vector3(x0 + 0.6f, 0f, z0 + d - 0.15f), true, w - 1.2f, 2.2f, 8, 1, 0.08f);
+        r.Door(x0 + w * 0.5f, 1.4f, 2.2f, z0);
+        KitBuildings.Sign(r, Rib, Rib, Rib, new Vector3(x0 + 0.1f, 2.2f, 0.15f), 1f, SolidShape.Prism, new Vector3(0.12f, 0.6f, 0.06f));
+        r.sign = "a carved rib";
+        KitBuildings.Inner(r, Sand, null, x0, z0, w, d, 0.1f, 0f);
+        r.Place(KitBuildings.Furniture(Id, "shoulder-blade table"), x0 + w * 0.5f, z0 + yard * 0.6f, 0f);
+        r.Place(KitBuildings.Furniture(Id, "vertebra stool"), x0 + w * 0.5f, z0 + yard * 0.6f + 0.9f, 0f);
+        r.Place(KitBuildings.Furniture(Id, "baleen chest"), x0 + w * 0.5f, z0 + d - 0.75f, 0f);
+        r.Place(KitBuildings.Furniture(Id, "oil lamp"), x0 + w - 0.9f, zb - 0.4f, 270f);
+        foreach (float x in new[] { x0 + 0.6f, x0 + 0.9f, x0 + 1.2f })
+            KitParts.Beam(r, Rib, new Vector3(x, 0.05f, z0 + d - 0.45f), new Vector3(x, 1.7f, z0 + d - 0.3f), 0.08f);
+        r.Inside = false;
+        r.Block(SolidShape.Box, Kelp, new Vector3(x0, awning - 0.1f, z0), new Vector3(x0 + w, awning + 0.1f, zb));
+        r.Block(SolidShape.Prism, Kelp, new Vector3(x0, 0f, zb), new Vector3(x0 + w, 3.8f, z0 + d));
+    }
+
+    static void OilSeller(KitRecipe r)
+    {
+        float w = r.frontage - Inset * 2f, d = r.depth - Inset * 2f, x0 = Inset, z0 = Inset, bay = 1.1f, ws = w - bay, high = 2.6f, thick = 0.5f;
+        float door = ws * 0.5f;
+        KitBuildings.Shell(r, Vertebra, null, null, x0, z0, ws, d, high, thick, 0f, new[] { new KitOpening(door - 0.55f, 1.1f, 2.1f) }, null, null, new[] { new KitOpening(d * 0.5f - 0.4f, 0.8f, 0.6f, 1.4f) });
+        KitParts.FlatRoof(r, Rib, Vertebra, new Vector3(x0 - 0.05f, high, z0 - 0.05f), ws + 0.1f, d + 0.1f, 0.15f, 0.3f, 0.3f);
+        float bx = x0 + ws;
+        foreach (float z in new[] { z0 + 0.2f, z0 + d - 0.2f })
+            KitParts.Post(r, Rib, new Vector3(bx + bay - 0.12f, 0f, z), 1.9f, 0.12f);
+        KitParts.Panel(r, Kelp, new Vector3(bx, 1.85f, z0), new Vector3(bx + bay, 1.95f, z0 + d));
+        for (float z = z0 + 0.9f; z < z0 + d - 0.5f; z += 1.1f)
+            KitParts.Tub(r, Vertebra, new Vector3(bx + bay * 0.5f, 0f, z), 0.75f, 0.85f);
+        r.Door(x0 + door, 1.1f, 2.1f, z0);
+        KitBuildings.Sign(r, Rib, Rib, Vertebra, new Vector3(x0 + 0.1f, 2.3f, 0.15f), 1f, SolidShape.Dome, new Vector3(0.3f, 0.25f, 0.3f));
+        r.sign = "a lamp";
+        KitBuildings.Inner(r, Shingle, Vertebra, x0, z0, ws, d, thick, high);
+        r.Place(KitBuildings.Furniture(Id, "shoulder-blade table"), x0 + ws * 0.5f, z0 + 2.4f, 0f);
+        r.Place(KitBuildings.Furniture(Id, "vertebra stool"), x0 + ws * 0.5f, z0 + 3.3f, 0f);
+        r.Place(KitBuildings.Furniture(Id, "oil lamp"), x0 + ws * 0.5f, z0 + d - thick - 0.2f, 0f);
+        r.Place(KitBuildings.Furniture(Id, "baleen chest"), x0 + thick + 0.5f, z0 + d - thick - 0.9f, 90f);
+        KitParts.Tub(r, Vertebra, new Vector3(x0 + ws - thick - 0.4f, r.floor, z0 + d - thick - 0.5f), 0.6f, 0.7f);
+        KitParts.Tub(r, Vertebra, new Vector3(x0 + ws - thick - 0.4f, r.floor, z0 + d - thick - 1.2f), 0.6f, 0.7f);
+        r.Inside = false;
+        r.Block(SolidShape.Box, Vertebra, new Vector3(x0, 0f, z0), new Vector3(x0 + ws, high + 0.45f, z0 + d));
+        r.Block(SolidShape.Box, Kelp, new Vector3(bx, 0f, z0), new Vector3(bx + bay, 1.95f, z0 + d));
+    }
+
+    static void BaleenMaker(KitRecipe r)
+    {
+        float w = r.frontage - Inset * 2f, d = r.depth - Inset * 2f, x0 = Inset, z0 = Inset, eave = 2.6f;
+        float door = w * 0.5f;
+        var side = new System.Collections.Generic.List<KitOpening>();
+        for (float z = 1.2f; z < d - 1.5f; z += 2f) side.Add(new KitOpening(z, 0.5f, 0.7f, 1.3f));
+        KitBuildings.Shell(r, Vertebra, null, null, x0, z0, w, d, eave, 0.4f, 0f, new[] { new KitOpening(door - 0.55f, 1.1f, 2.1f) }, null, side.ToArray(), side.ToArray());
+        for (int i = 0; i < 3; i++)
+        {
+            float x = x0 + 0.3f + (w - 0.6f) * i / 2f;
+            KitParts.Arch(r, Rib, null, z0 + 0.2f, z0 + d - 0.2f, x, 0.2f, eave, 0f, 3.4f, 0.2f, false);
+        }
+        KitParts.ShingleRoof(r, Kelp, Baleen, new Vector3(x0, eave, z0), w, d, 3.4f, false);
+        r.Door(x0 + door, 1.1f, 2.1f, z0);
+        KitBuildings.Sign(r, Rib, Rib, Baleen, new Vector3(x0 + 0.1f, 2.1f, 0.15f), 1f, SolidShape.Box, new Vector3(0.5f, 0.2f, 0.04f));
+        r.sign = "a comb";
+        KitBuildings.Inner(r, Sand, null, x0, z0, w, d, 0.4f, 0f);
+        r.Place(KitBuildings.Furniture(Id, "shoulder-blade table"), x0 + w * 0.5f, z0 + d * 0.5f, 0f);
+        r.Place(KitBuildings.Furniture(Id, "vertebra stool"), x0 + w * 0.5f, z0 + d * 0.5f + 0.95f, 0f);
+        r.Place(KitBuildings.Furniture(Id, "baleen chest"), x0 + w - 0.9f, z0 + d - 0.8f, 0f);
+        r.Place(KitBuildings.Furniture(Id, "oil lamp"), x0 + 0.9f, z0 + d - 0.6f, 0f);
+        KitParts.Screen(r, null, Baleen, new Vector3(x0 + 0.5f, r.floor, z0 + d * 0.25f), false, 1.4f, 1.6f, 5, 1, 0.08f);
+        r.Inside = false;
+        r.Block(SolidShape.Box, Vertebra, new Vector3(x0, 0f, z0), new Vector3(x0 + w, eave, z0 + d));
+        r.Block(SolidShape.Prism, Kelp, new Vector3(x0, eave, z0), new Vector3(x0 + w, eave + 3.4f, z0 + d), 90f);
+    }
+
+    static void Fishmonger(KitRecipe r)
+    {
+        float w = r.frontage - Inset * 2f, d = r.depth - Inset * 2f, x0 = Inset, z0 = Inset, high = 2.5f;
+        KitParts.Floor(r, Shingle, new Vector3(x0, 0f, z0), new Vector3(x0 + w, 0.06f, z0 + d));
+        r.floor = 0.06f;
+        foreach (float x in new[] { x0 + 0.1f, x0 + w - 0.1f })
+            for (int i = 0; i < 3; i++)
+                KitParts.Post(r, Rib, new Vector3(x, 0f, z0 + 0.1f + (d - 0.2f) * i / 2f), high, 0.14f);
+        KitParts.Panel(r, Kelp, new Vector3(x0 - 0.2f, high, z0 - 0.2f), new Vector3(x0 + w + 0.2f, high + 0.08f, z0 + d + 0.2f));
+        for (float z = z0 + d * 0.55f; z < z0 + d - 0.4f; z += 0.6f)
+            KitParts.Beam(r, Rib, new Vector3(x0 + 0.1f, 2.1f, z), new Vector3(x0 + w - 0.1f, 2.1f, z), 0.06f);
+        float door = x0 + w - 1.1f;
+        KitBuildings.Slab(r, KitPart.Footing, Vertebra, new Vector3(x0 + 0.3f, 0f, z0 + 0.4f), new Vector3(x0 + 0.7f, 0.85f, z0 + 0.9f));
+        KitBuildings.Slab(r, KitPart.Footing, Vertebra, new Vector3(door - 1.2f, 0f, z0 + 0.4f), new Vector3(door - 0.8f, 0.85f, z0 + 0.9f));
+        KitBuildings.Slab(r, KitPart.Plank, Rib, new Vector3(x0 + 0.2f, 0.85f, z0 + 0.35f), new Vector3(door - 0.7f, 0.95f, z0 + 0.95f));
+        KitParts.Screen(r, null, Baleen, new Vector3(x0 + 0.2f, 0f, z0 + d - 0.15f), true, w - 0.4f, 2f, 8, 1, 0.08f);
+        r.Door(door, 1.2f, 2.2f, z0);
+        KitBuildings.Sign(r, Rib, Rib, Rib, new Vector3(x0 + 0.1f, 2.4f, 0.15f), 1f, SolidShape.Prism, new Vector3(0.6f, 0.25f, 0.06f));
+        r.sign = "a fish";
+        KitBuildings.Inner(r, Shingle, null, x0, z0, w, d, 0.1f, 0f);
+        r.Place(KitBuildings.Furniture(Id, "vertebra stool"), x0 + 1.2f, z0 + 1.6f, 0f);
+        r.Place(KitBuildings.Furniture(Id, "baleen chest"), x0 + 0.8f, z0 + d - 0.7f, 0f);
+        foreach (float z in new[] { z0 + d * 0.5f, z0 + d * 0.5f + 1f })
+            KitParts.Tub(r, Vertebra, new Vector3(x0 + w - 0.6f, r.floor, z), 0.6f, 0.6f);
+        r.Inside = false;
+        r.Block(SolidShape.Box, Kelp, new Vector3(x0 - 0.2f, high - 0.2f, z0 - 0.2f), new Vector3(x0 + w + 0.2f, high + 0.1f, z0 + d + 0.2f));
+    }
+
+    static void Inn(KitRecipe r)
+    {
+        float w = r.frontage - Inset * 2f, x0 = Inset, porch = 1.4f, z0 = Inset + porch, d = r.depth - Inset - z0, plinth = 0.5f, wall = 1.6f, eave = plinth + wall, rise = 3.2f;
+        float door = w * 0.5f;
+        KitParts.Wall(r, Vertebra, null, null, new Vector3(x0, 0f, z0), true, w, plinth, 0.45f, 0f, new KitOpening(door - 0.7f, 1.4f, 2.1f));
+        KitParts.Wall(r, Vertebra, null, null, new Vector3(x0, 0f, z0 + d - 0.45f), true, w, plinth, 0.45f, 0f);
+        KitParts.Wall(r, Vertebra, null, null, new Vector3(x0, 0f, z0 + 0.45f), false, d - 0.9f, plinth, 0.45f, 0f);
+        KitParts.Wall(r, Vertebra, null, null, new Vector3(x0 + w - 0.45f, 0f, z0 + 0.45f), false, d - 0.9f, plinth, 0.45f, 0f);
+        KitParts.Screen(r, null, Baleen, new Vector3(x0, plinth, z0 + 0.15f), true, door - 0.7f, wall, 8, 1, 0.12f);
+        KitParts.Screen(r, null, Baleen, new Vector3(x0 + door + 0.7f, plinth, z0 + 0.15f), true, w - door - 0.7f, wall, 8, 1, 0.12f);
+        KitParts.Screen(r, null, Baleen, new Vector3(x0 + 0.15f, plinth, z0 + 0.45f), false, d - 0.9f, wall, 14, 1, 0.12f);
+        KitParts.Screen(r, null, Baleen, new Vector3(x0 + w - 0.27f, plinth, z0 + 0.45f), false, d - 0.9f, wall, 14, 1, 0.12f);
+        KitParts.Screen(r, null, Baleen, new Vector3(x0, plinth, z0 + d - 0.27f), true, w, wall, 14, 1, 0.12f);
+        for (int i = 0; i < 4; i++)
+        {
+            float z = z0 + 0.3f + (d - 0.6f) * i / 3f;
+            KitParts.Arch(r, Rib, null, x0 + 0.2f, x0 + w - 0.2f, z, 0.3f, eave, 0f, rise, 0.3f);
+        }
+        KitParts.ShingleRoof(r, Kelp, null, new Vector3(x0 - 0.1f, eave, z0 - 0.1f), w + 0.2f, d + 0.2f, rise + 0.3f, true, 1f, 3);
+        KitParts.Tower(r, Vertebra, null, new Vector3(x0 + w * 0.5f, eave + rise - 0.6f, z0 + d * 0.5f), 0.9f, 0.9f, 2.2f, TowerHead.None, 0f);
+        KitParts.Arch(r, Rib, Vertebra, x0 + door - 1.1f, x0 + door + 1.1f, Inset + 0.2f, 0.25f, 0f, 0.4f, 2.2f, 0.2f);
+        KitParts.Panel(r, Kelp, new Vector3(x0 + door - 1.3f, 2.5f, Inset), new Vector3(x0 + door + 1.3f, 2.6f, z0 + 0.1f));
+        r.Door(x0 + door, 1.4f, 2.1f, Inset);
+        KitBuildings.Sign(r, Rib, Rib, Vertebra, new Vector3(x0 + 0.3f, 2.4f, 0.15f), 1f, SolidShape.Round, new Vector3(0.22f, 0.3f, 0.22f));
+        r.sign = "a tankard";
+        KitBuildings.Inner(r, Shingle, null, x0, Inset, w, r.depth - Inset * 2f, 0.45f, 0f);
+        float cz = z0 + d * 0.5f, cx = x0 + w * 0.5f;
+        r.Place(KitBuildings.Furniture(Id, "try-pot hearth"), cx, cz, 0f);
+        var bench = KitBuildings.Furniture(Id, "jawbone bench");
+        r.Place(bench, cx, cz - 1.7f, 0f);
+        r.Place(bench, cx, cz + 1.7f, 0f);
+        r.Place(KitBuildings.Furniture(Id, "shoulder-blade table"), x0 + 1.6f, z0 + 2f, 0f);
+        r.Place(KitBuildings.Furniture(Id, "vertebra stool"), x0 + 1.6f, z0 + 3f, 0f);
+        var bed = KitBuildings.Furniture(Id, "rib cradle bed");
+        r.Place(bed, x0 + 1.7f, z0 + d - 1.2f, 0f);
+        r.Place(bed, x0 + w - 1.7f, z0 + d - 1.2f, 0f);
+        r.Place(KitBuildings.Furniture(Id, "oil lamp"), x0 + w - 1.2f, z0 + 1.2f, 0f);
+        r.Place(KitBuildings.Furniture(Id, "baleen chest"), cx, z0 + d - 0.9f, 0f);
+        r.Inside = false;
+        r.Block(SolidShape.Box, Baleen, new Vector3(x0, 0f, z0), new Vector3(x0 + w, eave, z0 + d));
+        r.Block(SolidShape.Prism, Kelp, new Vector3(x0, eave, z0), new Vector3(x0 + w, eave + rise + 0.3f, z0 + d));
+    }
+
+    static void BoneStore(KitRecipe r)
+    {
+        float w = r.frontage - Inset * 2f, d = r.depth - Inset * 2f, x0 = Inset, z0 = Inset, high = 5.2f, thick = 0.6f, rise = Mathf.Min(3.2f, w * 0.35f);
+        float door = w * 0.5f;
+        var front = new[] { new KitOpening(door - 1.1f, 2.2f, 2.6f), new KitOpening(door - 0.8f, 1.6f, 1.5f, 3.2f), new KitOpening(1.2f, 0.4f, 0.8f, 1.4f), new KitOpening(w - 1.6f, 0.4f, 0.8f, 1.4f) };
+        var sides = new System.Collections.Generic.List<KitOpening>();
+        for (float z = 2f; z < d - 2f; z += 3f) sides.Add(new KitOpening(z, 0.4f, 0.8f, 3.6f));
+        KitBuildings.Shell(r, Vertebra, null, null, x0, z0, w, d, high, thick, 0f, front, null, sides.ToArray(), sides.ToArray());
+        KitParts.Beam(r, Rib, new Vector3(x0 + 0.2f, 2.9f, z0 - 0.05f + thick * 0.5f), new Vector3(x0 + w - 0.2f, 2.9f, z0 - 0.05f + thick * 0.5f), 0.22f, false);
+        for (float z = z0 + 0.5f; z < z0 + d; z += (d - 1f) / 3f)
+            KitParts.Arch(r, Rib, null, x0 + 0.3f, x0 + w - 0.3f, z, 0.3f, high, 0f, rise - 0.2f, 0.3f);
+        KitParts.ShingleRoof(r, Kelp, Baleen, new Vector3(x0 - 0.2f, high, z0), w + 0.4f, d, rise, true);
+        var hook = new Vector3(x0 + door, high + rise * 0.55f, 0.15f);
+        KitParts.Beam(r, Rib, new Vector3(x0 + door, high + rise * 0.55f, z0 + 2.2f), hook, 0.22f, false);
+        KitParts.Beam(r, CityLooks.Rope, hook, hook - Vector3.up * 3f, 0.03f);
+        r.Door(x0 + door, 2.2f, 2.6f, z0);
+        r.Block(SolidShape.Box, Vertebra, new Vector3(x0, 0f, z0), new Vector3(x0 + w, high, z0 + d));
+        r.Block(SolidShape.Prism, Kelp, new Vector3(x0 - 0.2f, high, z0), new Vector3(x0 + w + 0.2f, high + rise, z0 + d));
+    }
+
+    static void BoneGarden(KitRecipe r)
+    {
+        float w = r.frontage, d = r.depth, cx = w * 0.5f, edge = 0.5f, gate = 1.6f;
+        r.Place(KitBuildings.Furniture(Id, "jaw gate"), cx, 0.35f, 0f, 0f);
+        r.Door(cx, 2f, 3f, 0.35f, 0f);
+        float step = 1.6f;
+        for (float x = edge; x + 0.8f < w - edge + 0.01f; x += step)
+        {
+            if (x + 0.8f > cx - gate && x < cx + gate) continue;
+            KitBuildings.Slab(r, KitPart.Footing, Vertebra, new Vector3(x, 0f, 0.1f), new Vector3(x + 0.8f, 0.45f, 0.6f));
+        }
+        for (float x = edge; x + 0.8f < w - edge + 0.01f; x += step)
+            KitBuildings.Slab(r, KitPart.Footing, Vertebra, new Vector3(x, 0f, d - 0.6f), new Vector3(x + 0.8f, 0.45f, d - 0.1f));
+        for (float z = 1.4f; z + 0.8f < d - 1f; z += step)
+        {
+            KitBuildings.Slab(r, KitPart.Footing, Vertebra, new Vector3(0.1f, 0f, z), new Vector3(0.6f, 0.45f, z + 0.8f));
+            KitBuildings.Slab(r, KitPart.Footing, Vertebra, new Vector3(w - 0.6f, 0f, z), new Vector3(w - 0.1f, 0.45f, z + 0.8f));
+        }
+        float skullZ = d * 0.68f, sw = Mathf.Min(6f, w * 0.26f), sd = sw * 0.75f;
+        KitParts.Floor(r, Shingle, new Vector3(cx - 1f, 0f, 0.7f), new Vector3(cx + 1f, 0.04f, skullZ - sd * 0.5f));
+        KitParts.RoundFloor(r, Shingle, new Vector3(cx, 0f, skullZ), sw * 0.85f, 0.04f);
+        r.Begin(KitPart.Footing, Vertebra);
+        r.Add(SolidShape.Dome, Vertebra, new Vector3(cx, 1.3f, skullZ), new Vector3(sw, 2.6f, sd), Quaternion.identity);
+        foreach (float s in new[] { -1f, 1f })
+            KitParts.Arch(r, Rib, null, cx + s * (sw * 0.5f + 0.4f), cx + s * (sw * 0.5f + 2.6f), skullZ, 0.25f, 0f, 0f, 2.4f, 0.22f);
+        float gx0 = 1.6f, gx1 = cx - 2f, gz0 = 2.6f, gz1 = d - 2f;
+        int cols = Mathf.Max(2, Mathf.FloorToInt((gx1 - gx0) / 2.2f)), rows = Mathf.Max(2, Mathf.FloorToInt((gz1 - gz0) / 3.2f));
+        int n = 0;
+        for (int i = 0; i < cols; i++)
+            for (int j = 0; j < rows; j++)
+                foreach (float s in new[] { -1f, 1f })
+                {
+                    float gx = gx0 + (gx1 - gx0) * (i + 0.5f) / cols, gz = gz0 + (gz1 - gz0) * (j + 0.5f) / rows;
+                    float x = s < 0 ? gx : w - gx;
+                    if (Mathf.Abs(gz - skullZ) < sd * 0.5f + 1.2f && Mathf.Abs(x - cx) < sw * 0.5f + 3.2f) continue;
+                    KitParts.Footing(r, Shingle, new Vector3(x, 0f, gz), 0.35f, 0.3f, r.seed + n++, 5);
+                    KitParts.Arch(r, Rib, null, x - 0.45f, x + 0.45f, gz - 0.7f, 0.1f, 0f, 0f, 0.8f, 0.09f);
+                }
+        r.Block(SolidShape.Box, Shingle, new Vector3(0.1f, 0f, 0.1f), new Vector3(w - 0.1f, 0.45f, d - 0.1f));
+        r.Block(SolidShape.Dome, Vertebra, new Vector3(cx - sw * 0.5f, 0f, skullZ - sd * 0.5f), new Vector3(cx + sw * 0.5f, 2.6f, skullZ + sd * 0.5f));
+    }
+
+    static void FishLanding(KitRecipe r)
+    {
+        float w = r.frontage, d = r.depth, cx = w * 0.5f, deck = 0.9f, dw = Mathf.Min(3.2f, w - 1.2f), dx0 = cx - dw * 0.5f, start = 1.4f;
+        KitParts.Stair(r, Vertebra, null, new Vector3(dx0 + 0.4f, 0f, 0.4f), dw - 0.8f, start - 0.4f, 0f, deck, true);
+        for (float z = start + 0.3f; z < d - 0.2f; z += 2.2f)
+            foreach (float x in new[] { dx0 + 0.3f, dx0 + dw - 0.3f })
+            {
+                KitBuildings.Slab(r, KitPart.Footing, Vertebra, new Vector3(x - 0.3f, 0f, z - 0.3f), new Vector3(x + 0.3f, deck - 0.12f, z + 0.3f));
+            }
+        KitParts.Beam(r, Rib, new Vector3(dx0 + 0.3f, deck - 0.06f, start), new Vector3(dx0 + 0.3f, deck - 0.06f, d - 0.2f), 0.12f, false);
+        KitParts.Beam(r, Rib, new Vector3(dx0 + dw - 0.3f, deck - 0.06f, start), new Vector3(dx0 + dw - 0.3f, deck - 0.06f, d - 0.2f), 0.12f, false);
+        KitParts.Decking(r, Rib, new Vector3(dx0, deck, start), dw, d - 0.2f - start, 0.08f, 0.35f, true);
+        r.Place(KitBuildings.Furniture(Id, "shoulder-blade table"), cx, start + 2.5f, 90f, deck + 0.08f);
+        var bollard = KitBuildings.Furniture(Id, "bone bollard");
+        foreach (float z in new[] { d * 0.55f, d - 0.6f })
+        {
+            r.Place(bollard, dx0 + 0.3f, z, 0f, deck + 0.08f);
+            r.Place(bollard, dx0 + dw - 0.3f, z, 0f, deck + 0.08f);
+        }
+        KitParts.Arch(r, Rib, null, dx0 + 0.1f, dx0 + dw - 0.1f, d - 1.4f, 0.15f, deck + 0.08f, 0f, 2.2f, 0.15f);
+        KitParts.Beam(r, Rib, new Vector3(dx0 + 0.5f, deck + 1.6f, d - 1.4f), new Vector3(dx0 + dw - 0.5f, deck + 1.6f, d - 1.4f), 0.06f);
+        KitParts.Tub(r, Vertebra, new Vector3(dx0 + dw - 0.6f, deck + 0.08f, start + 1.1f), 0.6f, 0.55f);
+        r.Door(cx, 1.6f, 2.2f, 0.2f, 0f);
+        r.Block(SolidShape.Box, Rib, new Vector3(dx0, 0f, start), new Vector3(dx0 + dw, deck + 0.1f, d - 0.2f));
     }
 
     static void Stair(KitRecipe r)

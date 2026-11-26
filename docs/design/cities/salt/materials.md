@@ -45,8 +45,8 @@ The salt pans give little that is not white or salt (proposed for the owner, fro
 
 - **Fresh water.** The biome is dry (0.1); the sand gazelle "drinks at the one spring". The windcatchers cool a
   cistern; the well sweep draws from the well. Fresh water is the thing most dear here.
-- **Timber.** Date palm alone: no long straight logs, no oak, so no ships are built (the theme has no shipyard; the
-  mending slip mends, it does not build). Planks and spars are bought.
+- **Timber.** Date palm alone: no long straight logs, no oak. The mending slip holds the ship to be mended and fitted,
+  from palm logs and the plank and frames the wrecks give; planks and spars are bought.
 - **Food beyond dates, mullet and brine shrimp.** Grain, fruit and meat come in by sea.
 - **Iron and hard stone.** Salt and gypsum are soft; tools come from elsewhere.
 

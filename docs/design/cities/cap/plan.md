@@ -33,7 +33,7 @@ needed.
 
 | Rank | Width | Steepest grade | Here | At Vidukin |
 |---|---|---|---|---|
-| Major | 12 m | 1 in 12 | the main street from the quay to the market and on to the queen cap; the Ring round the market; the works spurs | 1,121 m in 13 pieces (Tawa Street 212 m, Rigo Ring 67 m, Zeli Road 296 m named) |
+| Major | 12 m | 1 in 12 | the main street from the quay to the market and on to the queen cap; the Ring round the market; the works spurs | 1,147 m in 13 pieces (Tawa Street 212 m, Rigo Ring 67 m, Zeli Road 296 m named) |
 | Minor | 8 m | 1 in 8 | a straight street from each cap in to the Ring | 4,217 m in 39 pieces |
 | Lane | 4 m | 1 in 5 | the loop round each stem, the joins at dead ends | 2,720 m in 82 pieces, with the cross lanes (C35) |
 | Bridge | | | rope bridges cap to cap, 12 m up, never touching the ground | 2,001 m |
@@ -58,10 +58,10 @@ lane (along the straight line, or round the plots on the ground's grid), and lay
 streets from one street to the next one beside it would be over 1.6 times the line across, the cross lanes 45 m or more
 apart: on open ground before the houses and in each round of filling (23 here), and through the house rows after them,
 the house or two in the way laid again along the new lane (12 here). A walk between two doors 30 m or more apart
-is now, at the middle, 1.18 times the straight line (1.25 before), and 96% of such walks are within 1.5 (86% before).
+is now, at the middle, 1.19 times the straight line (1.25 before), and 95% of such walks are within 1.5 (86% before).
 
 Every street, lane and bridge has a name from the world's syllables (C30's names) and its kind's word (Street, Lane,
-Stair, Terrace, Gallery, Dike, Rib, Girth, Walk or Gangway, Bridge): 152 by their own names, 22 short joins by the
+Stair, Terrace, Gallery, Dike, Rib, Girth, Walk or Gangway, Bridge): 153 by their own names, 21 short joins by the
 name of the street they join, so a person gives the way by names.
 
 ## Zoning and its reasons
@@ -86,22 +86,9 @@ gardens and fields are free inside the city.
 ## The kit recipe of each building
 
 Every building type names the kit recipe it is raised from (C32, `BuildingType.kit`), all from the caps' own kit
-(`cap`): its own where the kit has one, a borrowed recipe where it has none yet.
-
-| Building type | Raised from | |
-|---|---|---|
-| cap house | cap house | its own |
-| queen cap hall | queen cap hall | its own |
-| spore mill | spore mill | its own |
-| dye house | dye works | its own, under the kit's name |
-| spore store | root cellar | its own, under the kit's name (the store cool and dark) |
-| root hut | cap house | borrowed |
-| lantern works | dye works | borrowed |
-| root slip | spore market | borrowed: no slip recipe yet |
-| lantern seller, dyer, eel seller | dye works | borrowed, each with its own sign |
-| flour seller, inn | spore mill | borrowed, each with its own sign |
-| fish landing | root cellar | borrowed |
-| rot garden | tuff basin | its marker: the furniture piece stands for the ground |
+(`cap`), and since C36 each is a recipe of its own name and shape: the cap house, root hut, queen cap hall, root slip,
+spore mill, dye house, lantern works, lantern seller, dyer, flour seller, eel seller, inn, spore store, rot garden and
+fish landing (`architecture.md` has each one). None is merged into another and none borrows.
 
 ## This city's towns
 

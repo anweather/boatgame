@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Text;
 using UnityEngine;
 
-// What a whole great city would cost to draw, reckoned from its recipes (C31): the ruled size taken as 300 buildings for 1,000 people over 600 m, spread evenly; one of each great building and market, ShopsEach of each shop, WorksEach of each workplace, StreetEach of each street thing, the rest houses, and StreetPieces of furniture a building in the streets. Walking in the market, the buildings within 150 m are drawn whole, the insides of those within 40 m and the street furniture within 60 m, merged by NearChunk squares into one draw for the city's painted looks in one atlas and one for its thatch; the rest as blocks, merged by quarter, one draw a quarter; from 2 km the city as a roof's quad a building raised into the island's far shape, with its great building and towers as blocks. Each step against its bar.
+// What a whole great city would cost to draw, reckoned from its recipes (C31): the ruled size taken as 300 buildings for 1,000 people over 600 m, spread evenly; one of each great building, market, yard and sacred ground, ShopsEach of each shop, WorksEach of each workplace and store, StreetEach of each street thing, the rest houses and poor houses, and StreetPieces of furniture a building in the streets. Walking in the market, the buildings within 150 m are drawn whole, the insides of those within 40 m and the street furniture within 60 m, merged by NearChunk squares into one draw for the city's painted looks in one atlas and one for its thatch; the rest as blocks, merged by quarter, one draw a quarter; from 2 km the city as a roof's quad a building raised into the island's far shape, with its great building and towers as blocks. Each step against its bar.
 public static class KitCityCost
 {
     public const int Buildings = 300, People = 1000, ShopsEach = 10, WorksEach = 6, StreetEach = 8, Quarters = 8, FarQuadTris = 2;
@@ -21,7 +21,9 @@ public static class KitCityCost
 
     public static float Share(float within) => Mathf.Min(1f, within * within / (Across * Across * 0.25f));
 
-    public static int HouseTypes(KitCity c) => Mathf.Max(1, System.Array.FindAll(c.types, t => t.role == BuildingRole.House).Length);
+    public static bool Dwelling(KitType t) => t.role == BuildingRole.House || t.role == BuildingRole.PoorHouse;
+
+    public static int HouseTypes(KitCity c) => Mathf.Max(1, System.Array.FindAll(c.types, Dwelling).Length);
 
     public static float NearShare => Share(NearWithin);
 
@@ -29,7 +31,8 @@ public static class KitCityCost
 
     public static int Count(KitType t) => t.role switch
     {
-        BuildingRole.Great or BuildingRole.Market => 1,
+        BuildingRole.Great or BuildingRole.Market or BuildingRole.Shipyard or BuildingRole.Sacred => 1,
+        BuildingRole.Store => WorksEach,
         BuildingRole.Shop => ShopsEach,
         BuildingRole.Works => WorksEach,
         BuildingRole.Street => StreetEach,
@@ -41,14 +44,14 @@ public static class KitCityCost
         var cost = new Cost { city = c.id };
         int others = 0;
         foreach (var t in c.types)
-            if (t.role != BuildingRole.House) others += Count(t);
+            if (!Dwelling(t)) others += Count(t);
         cost.houses = Buildings - others;
         float nearShare = NearShare;
         double nearTris = 0, middleTris = 0;
         int farLandmarks = 0;
         foreach (var t in c.types)
         {
-            int n = t.role == BuildingRole.House ? cost.houses / HouseTypes(c) : Count(t);
+            int n = Dwelling(t) ? cost.houses / HouseTypes(c) : Count(t);
             cost.counts[t.name] = n;
             var r = KitBuildings.Make(c, t, 1);
             nearTris += n * (nearShare * r.OutsideTriangles + InsideShare * r.InsideTriangles);
@@ -65,7 +68,7 @@ public static class KitCityCost
         int chunks = Mathf.CeilToInt(Mathf.PI * NearWithin * NearWithin / (NearChunk * NearChunk));
         cost.nearDraws = chunks * NearMaterials + Quarters * MiddleMaterials;
         double allBlocks = 0;
-        foreach (var t in c.types) allBlocks += (t.role == BuildingRole.House ? cost.houses / HouseTypes(c) : Count(t)) * KitBuildings.Make(c, t, 1).BlockTriangles;
+        foreach (var t in c.types) allBlocks += (Dwelling(t) ? cost.houses / HouseTypes(c) : Count(t)) * KitBuildings.Make(c, t, 1).BlockTriangles;
         cost.middleTris = Mathf.RoundToInt((float)allBlocks);
         cost.middleDraws = Quarters * MiddleMaterials;
         cost.farTris = Buildings * FarQuadTris + farLandmarks;

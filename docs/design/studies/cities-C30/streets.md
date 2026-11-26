@@ -65,3 +65,24 @@ lane 1.8 times its length, so people keep to the major roads where they can), no
 Per's figure rose a tenth while its plan's middle walk stayed about the same (1.19 to 1.22): its people's walks are shorter
 on average (145 m from 164 m), and in a short walk the way from a door to its street and back weighs more. That is
 inferred, not checked.
+
+## After K32 and C36 came in (the integration of 2026-11-29)
+
+The same tool on the branch with K32 (homes near work, short hops walked straight) and C36 (every building type its own
+recipe, the yards 16 x 40 so they hold the ship) merged over C35. The yards' bigger plots move a few streets and lanes:
+
+| city | pieces not joined | the middle walk | walks within 1.5 | unnamed streets a home fronts | houses laid of wanted | poor laid of wanted | joins, cross lanes (through the rows) |
+|---|---|---|---|---|---|---|---|
+| Per, the giant's (seed 1) | 0 | 1.22 | 69% | 0 | 291 of 291 | 73 of 73 | 0, 42 (23) |
+| Niras, the cone (seed 1) | 0 | 1.31 | 74% | 0 | 202 of 201 | 50 of 50 | 1, 38 (20) |
+| Rik, the chalk city (seed 1) | 0 | 1.29 | 86% | 0 | 224 of 223 | 56 of 56 | 2, 42 (29) |
+| Magoth, the hulks (seed 1) | 0 | 1.28 | 95% | 0 | 185 of 183 | 46 of 46 | 2, 37 (13) |
+| Fan, the cliff city (seed 1) | 0 | 1.35 | 74% | 0 | 221 of 221 | 55 of 55 | 1, 12 (6) |
+| Nineduk, the white grid (seed 9) | 0 | 1.23 | 95% | 0 | 166 of 166 | 42 of 42 | 0, 15 (0) |
+| Mawas, the bone city (seed 13) | 0 | 1.40 | 62% | 0 | 296 of 295 | 74 of 74 | 2, 52 (34) |
+| Kes, the stilt city (seed 5) | 0 | 1.19 | 96% | 0 | 205 of 205 | 51 of 51 | 3, 48 (40) |
+| Vidukin, the caps (seed 4) | 0 | 1.19 | 95% | 0 | 166 of 166 | 42 of 42 | 0, 23 (12) |
+
+The bone city's middle walk rose from 1.34 to 1.40, at the test's bound (`AWalkBetweenTwoDoorsIsAtMostAboutHalfAgainTheStraightLine`:
+at most 1.4, and 60% or more within 1.5). The people's walks by the talk's graph, with K32's homes and work: the chalk
+city 1.4, the giant's 1.3, the cone 1.3, the cliff city 1.3, the hulks 1.5.

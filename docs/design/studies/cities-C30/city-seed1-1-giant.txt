@@ -16,7 +16,7 @@ the streets as one network (C35): one piece; a walk between two doors at least 3
 open shops: Zeli's inn (sign: a cup and its name), Masekis's scale shop (sign: a scale and its name), Kegoru's rope shop (sign: a knot and its name), Momen's fish shop (sign: a fish and its name), Niser's pearl shop (sign: a pearl and its name)
 furniture: bench 17, bollard 6, lamp post 39, stall 12, trough 3, well-head 1
 signs: quay 1: the lashing knot, the words "Per"; street corner 86: no picture, the words "Fahok Street"; inn 1: a cup, the words "Zeli's inn"; scale seller 1: a scale, the words "Masekis's scale shop"; rope maker 1: a knot, the words "Kegoru's rope shop"; fishmonger 1: a fish, the words "Momen's fish shop"; pearl seller 1: a pearl, the words "Niser's pearl shop"; brow house 1: the lashing knot
-cost: settling the whole island 1300 ms of processor time; the city's plan alone 480, 400, 240 ms of processor time (one thread, not tiled)
+cost: settling the whole island 1640 ms of processor time; the city's plan alone 530, 310, 290 ms of processor time (one thread, not tiled)
 from above, north up, a column 6 m and a row 12 m: ~ sea, . beach, ^ cliff, , gardens and fields, _ pans, o caps, * market, Q quay, # major road, = minor street, - lane, : bridge, | the bank;
 plots by zone: W waterfront, M market, C craft, S store, G the great building, V civic or sacred, D dwelling of high standing, d dwelling, p poor dwelling
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

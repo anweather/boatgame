@@ -51,7 +51,7 @@ lane (along the straight line, or round the plots on the ground's grid), and lay
 streets from one street to the next one beside it would be over 1.6 times the line across, the cross lanes 45 m or more
 apart: on open ground before the houses and in each round of filling (42 here), and through the house rows after them,
 the house or two in the way laid again along the new lane (23 here). A walk between two doors 30 m or more apart
-is now, at the middle, 1.22 times the straight line (1.19 before), and 69% of such walks are within 1.5 (74% before). Its people's walks on their calmest day (K31's `people 1 <folder> giant`, by the talk's street graph, which keeps to the major roads where it can) went from 1.5 to 1.6 times the straight line.
+is now, at the middle, 1.22 times the straight line (1.19 before), and 69% of such walks are within 1.5 (74% before). Its people's walks on their calmest day (K31's `people 1 <folder> giant`, by the talk's street graph, which keeps to the major roads where it can) went from 1.5 to 1.6 times the straight line, and to 1.3 since K32 chose homes near work and walks short hops straight.
 
 Every street, lane and bridge has a name from the world's syllables (C30's names) and its kind's word (Street, Lane,
 Stair, Terrace, Gallery, Dike, Rib, Girth, Walk or Gangway, Bridge): 43 by their own names, 62 short joins by the
@@ -70,8 +70,8 @@ standing.
   16 bearings).
 - Rich and poor: on Per 59 houses of high standing on the dry spine, 160 middling, 72 low (the flank huts, a quarter)
   down the flanks.
-- Sacred ground: the sea-burial stair, laid on Per and raised as a girth post (proposed: a stair of lashed poles down the
-  flank into the sea, where the riders give their dead to the water, never to the hide).
+- Sacred ground: the sea-burial stair, laid on Per: a stair of lashed poles down the flank to a giving-off platform,
+  where the riders give their dead to the water, never to the hide, its head marked by girth posts.
 - Gardens: 7.1 ha of free land inside the city on Per, the weed meadow the goats graze.
 - Plots by zone on Per: dwelling 96%, market 1%, craft 1%, civic 1%, waterfront and store under 1%.
 
@@ -90,17 +90,9 @@ Absent by design, and said so by the plan:
 
 ## The recipes each building is raised from
 
-Every building type names the kit recipe in `City/GiantKit.cs` it is raised from (`BuildingType.kit`, C32). Its own: the
-girth house, the brow house and the goat pen; the blowhole well-house and the scale-curing racks are the kit's well-house
-and curing racks under their shorter names. Borrowed recipes:
-
-| Building type | Raised as |
-|---|---|
-| flank hut | girth house |
-| scale seller, pearl seller, rope maker, fishmonger | scale smith |
-| inn | well-house |
-| pontoon store | pontoon quay |
-| sea-burial stair | girth post (the stair itself left open) |
+Every building type is raised from the kit recipe of its own name in `City/GiantKit.cs` (`BuildingType.kit`, C36): none
+borrowed, none merged ([architecture.md](architecture.md) has the table). The ship is mended at the kit's floating
+pontoon, which no plan type names.
 
 ## Its towns
 

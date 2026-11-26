@@ -1,4 +1,4 @@
-// The island tool's sheets of the great cities' buildings (C31): `buildings <city|all> [folder]` draws each of a city's building types from its kit recipe, from the street and from above (its middle-distance block beside it, its inside from above where it has one), a street of its houses no two alike, and its furniture with where one sits or lies, into buildings-<city>.svg; and prints each type's parts, triangles and footprint and the city's reckoned cost (KitCityCost).
+// The island tool's sheets of the great cities' buildings (C31): `buildings <city|all> [folder]` draws each of a city's building types from its kit recipe, from the street and from above (its middle-distance block beside it, its inside from above where it has one), a street of its houses no two alike, and its furniture with where one sits or lies, into buildings-<city>.svg (with `all`, also recipes.md: every theme's types, the recipe each is raised from, its parts, triangles and likest other type, and each city's reckoned cost); and prints each type's parts, triangles and footprint and the city's reckoned cost (KitCityCost).
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -34,9 +34,59 @@ public static class BuildingSheet
             string kinds = Path.Combine(folder, "furniture-by-kind.svg");
             File.WriteAllText(kinds, ByKind());
             Console.WriteLine(Path.GetFullPath(kinds));
+            string recipes = Path.Combine(folder, "recipes.md");
+            File.WriteAllText(recipes, Recipes());
+            Console.WriteLine(Path.GetFullPath(recipes));
         }
         Console.WriteLine(KitCityCost.Table());
         return 0;
+    }
+
+    public static string Recipes()
+    {
+        var sb = new StringBuilder();
+        sb.AppendLine("# Every city's building types and the recipes they are raised from");
+        sb.AppendLine();
+        sb.AppendLine($"Written by `dotnet run --project core/Islands -c Release -- buildings all <folder>`. A type is raised from a recipe of its own name, or merged into another type of its city that is the same building. Likest: the type of its city's kit most alike in shape (`KitLikeness`, bound {KitLikeness.TypeBound:0.00}).");
+        foreach (var theme in CityThemes.All)
+        {
+            var kit = CityThemes.KitOf(theme);
+            var made = kit.types.Select(t => KitBuildings.Make(kit, t, 1)).ToList();
+            sb.AppendLine();
+            sb.AppendLine($"## {theme.name} (kit `{kit.id}`)");
+            sb.AppendLine();
+            sb.AppendLine("| Type | Role | Plot (m) | Recipe | Parts | Triangles near | As a block | Likest | What it is |");
+            sb.AppendLine("|---|---|---|---|---|---|---|---|---|");
+            foreach (var b in theme.buildings)
+            {
+                var t = kit.Type(b.kit ?? "");
+                if (t == null || t.name != b.kit)
+                {
+                    sb.AppendLine($"| {b.name} | {b.role} | {b.width:0} x {b.depth:0} | {b.kit ?? "none"} (no recipe of that name) | | | | | |");
+                    continue;
+                }
+                var r = KitBuildings.Make(kit.id, t.name, b.width, b.depth, 1);
+                var own = KitBuildings.Make(kit, t, 1);
+                string likest = "";
+                float most = -1f;
+                foreach (var o in made)
+                {
+                    if (o.type == t.name) continue;
+                    float l = KitLikeness.Between(own, o);
+                    if (l > most) (most, likest) = (l, $"{o.type} {l:0.00}");
+                }
+                var into = CityThemes.SameAs(theme, b);
+                string recipe = b.kit == b.name ? "its own" : into != null ? $"merged into {into.name}" : b.kit;
+                sb.AppendLine($"| {b.name} | {b.role} | {b.width:0} x {b.depth:0} | {recipe} | {r.Parts} | {r.NearTriangles} | {r.BlockTriangles} | {likest} | {t.tells} |");
+            }
+            var extra = kit.types.Where(t => !theme.buildings.Any(b => b.kit == t.name)).Select(t => $"{t.name} ({t.role})");
+            sb.AppendLine();
+            sb.AppendLine($"The kit's other types, not a theme type: {string.Join(", ", extra)}.");
+            var k = KitCityCost.For(kit);
+            sb.AppendLine();
+            sb.AppendLine($"The whole city reckoned (`KitCityCost`): {k.houses} houses; walking in the market {k.nearTris:N0} triangles (bar {KitCityCost.NearTrisBar:N0}) in {k.nearDraws} draws (bar {KitCityCost.NearDrawsBar}); all as blocks {k.middleTris:N0} (bar {KitCityCost.MiddleTrisBar:N0}); far {k.farTris:N0} (bar {KitCityCost.FarTrisBar:N0}); {(k.Holds ? "holds" : "does not hold")}.");
+        }
+        return sb.ToString();
     }
 
     public static string Table(KitCity c)

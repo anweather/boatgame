@@ -21,12 +21,6 @@ Recommended: with what the game already has: hold a girth post with a hand, sit 
 stands free on the spine is shifted but never hurt or thrown (no chance, no new button). The kit gives the girth post a
 seat already.
 
-## Which list of buildings is the giant's: the plan's or the kit's?
-
-Recommended: one list, the kit's names with the plan's roles, made in the code: the plan's brow house is 10 x 30 m, the
-kit's 20 x 12; the kit has a barnacle market, a scale smith and a pontoon quay the plan has not, and the plan has a
-scale seller, a pearl seller, a rope maker, a flank hut, a pontoon store and a sea-burial stair the kit has not.
-
 ## Should the street's furniture be the giant's own?
 
 Recommended: yes: the plan lays generic lamp posts, benches, troughs and bollards on Per; it should lay pearl lamps, girth

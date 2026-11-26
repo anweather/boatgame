@@ -43,8 +43,8 @@ and the sailing word follows once in brackets.
   takes), a feast's catch, a fetch or a carry near by. So the raft and the canoe have a paid job about every half hour.
 
 **Berth**
-: A hull's place in the city of lashed hulks (C30): a flagship, a great hull, a middling hull, a small hull, a half-sunk hull or a
-  deckhouse, each a plot afloat, riding the sea's own height and working against its neighbours.
+: A hull's place in the city of lashed hulks (C30): each plot afloat, riding the sea's own height and working against its
+  neighbours; its `berth` names the boat whose lines its hull is (the ship's, the longship's or the motor canoe's, C36).
 
 **City region** and **distance share**
 : The great city an island's people look to (C30, `CityRegions`): the nearest across the sea and the wrap, or the nearer
@@ -181,10 +181,17 @@ and the sailing word follows once in brackets.
   eats, stores, lights and cooks by, and trades from, with where one sits or lies and which way one faces.
 
 **Borrowed recipe**
-: A city building type raised from another type's kit recipe of its own city (C32, `BuildingType.kit`): every plot's
-  type names the recipe it is raised from, its own where the kit has one (the chalk city's wool hall), another's where
-  it has none yet (the chalk city's bakery is raised as the cider and cheese house, with its own sign); a sacred ground
-  names its gate or marker (the bone garden's jaw gate).
+: A city building type raised from another type's kit recipe of its own city (C32, `BuildingType.kit`). Ended by C36:
+  every type of every theme is raised from a recipe of its own name, different in shape from its city's others
+  (`KitLikeness.TypeBound`), but a **merged type**: two types that are truly one building, raised from one recipe and
+  said with `==` in the theme's kit line (`BuildingType.merged`, `CityThemes.SameAs`). A sacred ground keeps its gate
+  or marker at its street side and has its own recipe.
+
+**Ship's room**
+: The box a yard's recipe keeps clear for the ship's hull on her cradle (C36, `KitRecipe.ShipOn`, `HoldsShip`): her
+  beam by her hull's height with its keel and rail by her length (`KitRecipe.ShipNeeds`, 7 x 6.1 x 28 m), nothing of
+  the yard inside it, the keel blocks below it and the shores outside it. Every theme's yard has one, and the giant's
+  floating pontoon has one alongside it.
 
 **Cross lane**
 : A lane laid across from one street to the next beside it (C35, `CityLayouts.Rungs`) where the walk round by the

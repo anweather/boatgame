@@ -2,21 +2,21 @@
 island: Mushroom wood (fungus), Large Twins, 355 m x2.0, peak 28 m, 1 beach, cliffs 0.35, reef None
 materials: walls of giant cap, frames of giant cap, roofs of giant cap, panels of puffball, footings of soft tuff
 people 830: 166 houses wanted (42 poor); 171 dwellings and shops laid; 179 buildings in all; 6 open inside
-size: 600 m across (3.1 min at the code's 3.2 m/s); land 48 % of the disc; the major roads 1121 m; free land inside the city (gardens and fields) 5.9 ha
+size: 600 m across (3.1 min at the code's 3.2 m/s); land 48 % of the disc; the major roads 1147 m; free land inside the city (gardens and fields) 5.9 ha
 quay: on the dredged harbour; market 122 m from the quay; great building: queen cap hall at 29 m up, seeing the sea on 16 of 16 bearings; shipyard: root slip
 zoning: by the wind: the dye house downwind in the low roots, the rich upwind in the high caps; major roads: a ring: a road round the queen cap that every cap's lane joins
 buildings by type: cap house 124, dye house 1, dyer 1, eel seller 1, fish landing 1, flour seller 1, inn 1, lantern seller 1, lantern works 1, queen cap hall 1, root hut 42, root slip 1, rot garden 1, spore mill 1, spore store 1
 plots by zone: Waterfront 2%, Market 2%, Craft 2%, Dwelling 93%, Civic 1%, Store 1%, Garden 0%; dwellings by standing: high 34, middle 90, low 42
-road by rank: Major 1121 m (13 pieces, 12 m wide, steepest 0.08), Minor 4217 m (39 pieces, 8 m wide, steepest 0.12), Lane 2720 m (82 pieces, 4 m wide, steepest 0.20); bridges 2001 m
-what gave to fit the houses: 9 houses on narrower plots (6.5 m fronts, from 8 m) on both sides of every street and lane
+road by rank: Major 1147 m (13 pieces, 12 m wide, steepest 0.08), Minor 4217 m (39 pieces, 8 m wide, steepest 0.12), Lane 2720 m (82 pieces, 4 m wide, steepest 0.20); bridges 2001 m
+what gave to fit the houses: 11 houses on narrower plots (6.5 m fronts, from 8 m) on both sides of every street and lane
 works absent: none; major spurs laid to works: 2
 quarters: Nekis Spore Market (market), Lolo Quay (harbour), Sume Low Roots (poor), Takir Caps (high), Fahorik Dye Works (works), Kewath Gardens (fields)
-named streets: 152 of 174 by their own name, 22 short joins by the name of the street they join, 0 unnamed; the major roads: Tawa Street (212 m), Rigo Ring (67 m), Vikigok Street (287 m), Rath Street (46 m), Zeli Road (296 m), Sulith Street (26 m), Nelok Street (33 m), Sanomus Street (38 m), Kamus Street (48 m); the longest others: Raduhor Lane (Minor, 214 m), Radu Lane (Minor, 206 m), Rapameth Lane (Minor, 196 m), Rarun Lane (Minor, 189 m), Mokil Lane (Minor, 171 m), Los Lane (Minor, 168 m)
-the streets as one network (C35): one piece; a walk between two doors at least 30 m apart (600 pairs) is at the middle 1.18 times the straight line, 96 % of them within 1.5; laid for it: 0 joins of pieces apart, 23 cross lanes on open ground and 12 through the house rows (the houses they displaced laid again along them)
-open shops: Tagowan's dye shop (sign: a cloth and its name), Polith's inn (sign: a cup and its name), Nidus's lantern shop (sign: a glowing cap and its name), Nesel's fish shop (sign: an eel and its name), Niva's flour shop (sign: a loaf and its name)
-furniture: bench 19, bollard 6, lamp post 45, lantern 80, stall 12, trough 3, well-head 1
-signs: quay 1: the glowing cap, the words "Vidukin"; street corner 304: no picture, the words "Tawa Street"; dyer 1: a cloth, the words "Tagowan's dye shop"; inn 1: a cup, the words "Polith's inn"; lantern seller 1: a glowing cap, the words "Nidus's lantern shop"; eel seller 1: an eel, the words "Nesel's fish shop"; flour seller 1: a loaf, the words "Niva's flour shop"; queen cap hall 1: the glowing cap
-cost: settling the whole island 2030 ms of processor time; the city's plan alone 490, 410, 330 ms of processor time (one thread, not tiled)
+named streets: 153 of 174 by their own name, 21 short joins by the name of the street they join, 0 unnamed; the major roads: Tawa Street (212 m), Rigo Ring (67 m), Vikigok Street (287 m), Rath Street (46 m), Zeli Road (296 m), Risen Street (26 m), Tohok Street (33 m), Sanomus Street (38 m), Nin Street (37 m), Kamus Street (48 m); the longest others: Raduhor Lane (Minor, 214 m), Radu Lane (Minor, 206 m), Rapameth Lane (Minor, 196 m), Rarun Lane (Minor, 189 m), Mokil Lane (Minor, 171 m), Los Lane (Minor, 168 m)
+the streets as one network (C35): one piece; a walk between two doors at least 30 m apart (600 pairs) is at the middle 1.19 times the straight line, 95 % of them within 1.5; laid for it: 0 joins of pieces apart, 23 cross lanes on open ground and 12 through the house rows (the houses they displaced laid again along them)
+open shops: Polith's inn (sign: a cup and its name), Nidus's lantern shop (sign: a glowing cap and its name), Niva's flour shop (sign: a loaf and its name), Tagowan's dye shop (sign: a cloth and its name), Nesel's fish shop (sign: an eel and its name)
+furniture: bench 20, bollard 6, lamp post 46, lantern 80, stall 12, trough 3, well-head 1
+signs: quay 1: the glowing cap, the words "Vidukin"; street corner 306: no picture, the words "Tawa Street"; inn 1: a cup, the words "Polith's inn"; lantern seller 1: a glowing cap, the words "Nidus's lantern shop"; flour seller 1: a loaf, the words "Niva's flour shop"; dyer 1: a cloth, the words "Tagowan's dye shop"; eel seller 1: an eel, the words "Nesel's fish shop"; queen cap hall 1: the glowing cap
+cost: settling the whole island 2690 ms of processor time; the city's plan alone 600, 470, 370 ms of processor time (one thread, not tiled)
 from above, north up, a column 6 m and a row 12 m: ~ sea, . beach, ^ cliff, , gardens and fields, _ pans, o caps, * market, Q quay, # major road, = minor street, - lane, : bridge, | the bank;
 plots by zone: W waterfront, M market, C craft, S store, G the great building, V civic or sacred, D dwelling of high standing, d dwelling, p poor dwelling
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~.                      
@@ -40,29 +40,29 @@ plots by zone: W waterfront, M market, C craft, S store, G the great building, V
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~^,,###dd####-=dd:==,---,====DD=,=DDDDD=DDD,==========--ddd,,,,,....^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~ppp-==dddd##,==ddd=====,,====-====,,DD=DDD,======,==,==dd,,,,,,,...^^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~^,,dd,===###,,-===,======-=========ddd=ddd======,==-=DDDD,,,,,,,,,,^,^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~^,:,,,,,####-,,,==,,====DDD=======ddd==--=====,=====,Ddd,,,,,,,,,^^,^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~:,,ddd-pp####--,===,=====,=======CCC==d===========,,,dd,,,,,dd,,^,,,~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~^,:,,,,,####-,,,==,,====DDD=======ddd==--=====,=====,DDD,,,,,,,,,^^,^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~:,,ddd-pp####--,===,=====,=======CCC==d===========,,,DD,,,,,dd,,^,,,~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~o-dddd-,,,,-###=,,,===,====,======ddd==-=========::::==-::ddddddd^,,,^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~pppp===ppppp=##====-===============,==,,========--DD==,,dddd==-d,^,,,^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-~~~~~~~~~~~~~~~~~~~~~~~~~~~^ppppp,===pp:,###==================GGGGGG======DDD===--,,===ddd,dd,,,,^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~pppp===ppppp=##====-===============,==,,========--DD==,ddddd==-d,^,,,^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~^ppppp,===pp:,###==================GGGGGG======DDD===--,dd==ddd,dd,,,,^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~,,,,ppp,pp====###,================GGGGGG###===-===,,,====dddd:,,,,,,,^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~^,,ppp-,pp-==-=##============####==,,,,######===,,====,,ddddddd,,,,,,^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~---pp-pp,,pp,==###=========####=,,,DDD###,=####======--::dd===-,,,,,^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~--=p========,--,###======####,,M,,,,,D#MMM,,,####==,====d==,dd:,,,,,^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~^,,ppp-,pp-==-=##============####==,,,,######===,,====ddddddddd,,,,,,^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~---pp-pp,,pp,==###=========####=,,SSSS###,=####======--::dd===-,,,,,^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~--=p========,--,###======####,,M,,,,,S#DDD,,,####==,====d==,dd:,,,,,^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^,pppp-ppp,======##############MM#******,,,,,,###====d,dd,ddd,:,,,,^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^,:pp,-,,,p-===p======######MMMM**********,,,,,###,,:,,dddddddd:,,^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^pppp=pppp===========######,MMMM**********,,,,,========d=d===dd--^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^--=p,CCppppp--,,,:,###########**********,,,ddd##,,:ddddddd====-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^--=p,CCppppp--,,,:,###########**********,,,MMM##,,dddddddd====-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~.,,p:CCp,:,,,-,,,::=#####dWW,,,,******,,,,,,###,,dddddddd:..,~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~,,,,p,:,,,,=======,######,,,,,,,,,,,,,,,,####=d=d=ddd,,...~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~.,pp-=====CCC--=p,#######,,pp,,,,,,,,###ddddddddddd,....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~..-.,.,,,,C,pppp,###,###pp#,,=,######,,,,,,,dd,,,,...~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~,.....,,,,,,pp################pp##pp,,,,,,,,,,....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~.......,,p,p###,,,######,==pppp#SSS,,,,,,......~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~......p,,W#,ppp#####---p,WWWWSSSS,......~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~....WW.....####....pWWWW..........~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~.,pp-===ppCCC--=p,#######,,pp,,,,,,,,###dddddddpddd,....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~..-.,.pp,,C,pppp,###,###pp#,,=,######,,,,,,,pp,,,,...~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~,.....,,,,,,pp################p####,,,,,,,,,,,....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~.......,,p,p###,,,######,==pp,WW##,,,,,,,......~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~......p,,W#,ppp#####---p,WWWW,,,,,......~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~....WW.....####.....WWWW..........~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~........QQQ....WWWW.......~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~Q~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~Q~~~~~~~~W~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~Q~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

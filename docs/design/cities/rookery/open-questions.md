@@ -3,14 +3,6 @@
 What is not decided for this city. Each a plain question, the recommended answer first, then why. Mechanics the game does
 not have are here as proposals only.
 
-## Which names win: the plan's or the kit's?
-
-Recommended: the kit's for the buildings people see (cliff house, eyrie hall, egg market, feather house), the plan's
-`cliff` kept as the theme's id and `rookery` as the kit's, until one task makes them one. The plan lays "gallery house"
-6 x 4 and "gannet hall" 18 x 12; the kit draws "cliff house" 6 x 8 and "eyrie hall" 20 x 16. When the plan meets the kit
-by name and size (the island maker's notes say it will), one list must give way; the compendium follows the kit's
-names in its walk and lists both until then.
-
 ## Is a gallery every 6 m or every 8 m up the face?
 
 Recommended: 8 m, as the island maker's notes and this city's design say, with the room cut 8 m back. The theme's step in

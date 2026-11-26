@@ -22,8 +22,8 @@ short of houses, its plots narrow to 8 m (`chalk.leastFront`) and a second row s
 | Rank | Here | Width | Steepest (the rule) | Rik, seed 1 |
 |---|---|---|---|---|
 | major | a cross: the main street from the quay through the market up to the wool hall, and the cross street; a spur to a works | 12 m | 1 in 12 | 1,505 m in 6 pieces, steepest 0.08 |
-| minor | side streets every 90 m off the majors, and the new side streets laid to fit the houses | 8 m | 1 in 8 | 2,670 m in 21 pieces, steepest 0.12 |
-| lane | the back lanes behind the plots, the cross lanes between them and the streets, joins at dead ends | 4 m | 1 in 5 | 12,121 m in 193 pieces, steepest 0.20 |
+| minor | side streets every 90 m off the majors, and the new side streets laid to fit the houses | 8 m | 1 in 8 | 2,654 m in 21 pieces, steepest 0.12 |
+| lane | the back lanes behind the plots, the cross lanes between them and the streets, joins at dead ends | 4 m | 1 in 5 | 12,216 m in 198 pieces, steepest 0.20 |
 
 Where the ground is steeper than a rank allows the way climbs as steps. Only the main street from the landing is cut
 into the ground; the rest are laid at the heights of their graded line. Every plot fronts a street within 10 m, lies
@@ -54,15 +54,9 @@ spur (a major road from the major roads to a works lying off them) joins them.
 
 **The recipes.** Every building type names the kit recipe it is raised from (`CityThemes.cs`, the chalk kit's):
 
-- **Its own:** the wool hall, the tithe barn, the loom hall and the windmill by their own names; the flint house and
-  the lean-to cottage are both raised as the kit's house, the shipyard slip as its shipyard shed, the cider house as
-  the cider and cheese house.
-- **Borrowed** (another type's recipe of the chalk kit, with its own sign): the bakery, the chandlery, the smithy and
-  the fishmonger as the cider and cheese house; the inn as the loom hall; the tannery and the warehouses as the tithe
-  barn; the tar shed and the fish landing as the shipyard shed; the burial ground as the market house (its gate or
-  marker; the ground itself has no recipe).
-
-Proposed: recipes of their own for the borrowed types, the slip's first (an open question C32 left).
+- **Its own, every one** (C36): each of the eighteen types is raised from a recipe of its own name and shape (the
+  shipyard slip first, the yard that holds the ship), none borrowed and none merged; the market house stays the
+  market's recipe and stands, small, as the burial ground's lych-gate. See [architecture.md](architecture.md).
 
 ## Its streets as one network (C35)
 
@@ -72,12 +66,12 @@ Describes: `CityLayouts.Rungs`, `Knit` and `NameAll`, `CityNetwork`, and the `st
 Rik's streets are one network; before C35 it was 5 pieces of streets that no street joined to the rest (25 homes on them). The plan joins any piece left apart to the rest by a
 lane (along the straight line, or round the plots on the ground's grid), and lays a cross lane wherever the walk by the
 streets from one street to the next one beside it would be over 1.6 times the line across, the cross lanes 45 m or more
-apart: on open ground before the houses and in each round of filling (41 here), and through the house rows after them,
-the house or two in the way laid again along the new lane (28 here); 2 joins of a piece left apart. A walk between two doors 30 m or more apart
-is now, at the middle, 1.29 times the straight line (1.39 before), and 88% of such walks are within 1.5 (60% before). Its people's walks on their calmest day (K31's `people 1 <folder> chalk`, by the talk's street graph, which keeps to the major roads where it can) went from 2.2 to 1.5 times the straight line.
+apart: on open ground before the houses and in each round of filling (42 here), and through the house rows after them,
+the house or two in the way laid again along the new lane (29 here); 2 joins of a piece left apart. A walk between two doors 30 m or more apart
+is now, at the middle, 1.29 times the straight line (1.39 before), and 86% of such walks are within 1.5 (60% before). Its people's walks on their calmest day (K31's `people 1 <folder> chalk`, by the talk's street graph, which keeps to the major roads where it can) went from 2.2 to 1.5 times the straight line, and to 1.4 since K32 chose homes near work and walks short hops straight.
 
 Every street, lane and bridge has a name from the world's syllables (C30's names) and its kind's word (Street, Lane,
-Stair, Terrace, Gallery, Dike, Rib, Girth, Walk or Gangway, Bridge): 172 by their own names, 48 short joins by the
+Stair, Terrace, Gallery, Dike, Rib, Girth, Walk or Gangway, Bridge): 172 by their own names, 53 short joins by the
 name of the street they join, so a person gives the way by names.
 
 ## Zoning and its reasons

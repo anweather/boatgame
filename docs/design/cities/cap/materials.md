@@ -15,7 +15,7 @@ red, green, blue; the words beside them are a reading of those numbers. How each
 | glow moss (`cap.glowmoss`) | glow moss (plant) | Mat | 0.56, 0.86, 0.61: pale green | the light: strips by doors, up the hall's walls, in the glow posts' jars, the signs' letters |
 | soft tuff (`cap.tuff`) | soft tuff (stone) | Stone | 0.62, 0.56, 0.50: grey-fawn | footings, stoves, basins, querns, niches, the queen cap's stem, the cellar's arch |
 | lilac sand (`cap.lilac`) | lilac sand (stone, the beach) | Earth | 0.72, 0.64, 0.72: lilac | floors and paths near the shore |
-| dye (`cap.dye`) | dye (a good) | Cloth | 0.47, 0.25, 0.53: purple | covers, hung cloth across the dye works' front |
+| dye (`cap.dye`) | dye (a good) | Cloth | 0.47, 0.25, 0.53: purple | covers, the cloth hung in the dye house's yard and on the dyer's roof |
 | lantern cap (`cap.lantern`) | lantern cap (a good) | Shell | 0.93, 0.71, 0.37: warm amber | the hung lamps |
 
 The town's ground colours (`Biomes.cs`): cap forest 0.62, 0.30, 0.26 (the red-brown of the wood), spore moss
@@ -38,6 +38,6 @@ The town's ground colours (`Biomes.cs`): cap forest 0.62, 0.30, 0.26 (the red-br
 - **Metal and hard stone:** there is no smithy in the plan and no hard stone on the island. Knives, quern spindles, hooks,
   nails: bought. (Proposed: from the chalk city's smithies or the cone's forges.)
 - **Timber and rope fibre:** the giant cap is no timber, and rope bridges need rope. Timber is a good in the economy
-  (`Goods.cs`, 12 a unit); the town has no shipyard. Rope (proposed): bought, or twisted from bought flax.
+  (`Goods.cs`, 12 a unit); the root slip builds from shelf-fungus boards and cut flesh, the rest bought. Rope (proposed): bought, or twisted from bought flax.
 - **Salt and fish that keep:** its sea gives the blind eel; it has no salting house (the white grid salts the catch).
 - **Grain:** spore flour is its bread; anything else is brought.

@@ -23,32 +23,37 @@ carved, the footing is tuff, and fire is kept in tuff (proposed reasons).
 
 ## Its building types
 
-The plan (`CityThemes.cs`, plot sizes in metres) and the kit (`CapKit.cs`, plot and footprint) do not yet use the same
-names for all of them (an open question). Both lists, side by side:
+Every building type of the plan (`CityThemes.cs`, plot sizes in metres) is raised from a kit recipe of its own name
+(C36), each sized by default to the plan's plot; the kit adds the spore market (the market place), the cap tower and the
+rope bridge, which the plan lays as places and streets.
 
-| In the plan | Plot | In the kit | Plot, footprint | What it is for and its shape | Open or a front |
-|---|---|---|---|---|---|
-| cap house (House, 2 floors) | 6 x 6 | cap house | 6 x 8; 5.8 x 7.4, 4.8 high | home: carved flesh walls on tuff under a domed cap, a shelf-fungus balcony on some | front |
-| root hut (PoorHouse) | 4 x 5 | (none yet) | | the poor's home in the low roots | front |
-| queen cap hall (Great, 3 floors) | 20 x 20 | queen cap hall | 20 x 20; 19.8 x 19.8, 10.5 high | the great building: one vast domed cap on a stem of tuff, glow moss up its walls | open |
-| (the market is a place) | | spore market | 16 x 16; 15 x 15, 7 high | stalls round a ring under a canopy of caps on stalks | open |
-| spore mill (Works) | 8 x 10 | spore mill (a shop) | 7 x 8; 6.8 x 7.4, 4.6 high | spore flour ground between tuff stones and baked: quern, stove, counter | open in the kit |
-| dye house (Works, smoky) | 8 x 10 | dye works (a shop) | 7 x 9; 6.8 x 8.3, 4.6 high | vats of purple dye under a cap roof, cloth hung across the front | open in the kit |
-| lantern works (Works) | 6 x 8 | (none yet) | | where lantern caps are trimmed and hung | front |
-| lantern seller (Shop; sign a glowing cap) | 6 x 6 | (none yet) | | lantern caps sold | open |
-| dyer (Shop; sign a cloth) | 6 x 6 | dye works | | dyed cloth sold | open |
-| flour seller (Shop; sign a loaf) | 6 x 6 | spore mill | | spore flour and its bread | open |
-| eel seller (Shop; sign an eel) | 6 x 6 | (none yet) | | the blind eel, the sea's one fish | open |
-| inn (Shop, 2 floors; sign a cup) | 8 x 8 | (none yet) | | beds and food by the quay | open |
-| spore store (Store, 2 floors, added) | 10 x 16 | root cellar (Work) | 5 x 6; 4.2 x 5.2, 2.7 high | a tuff arch into the low roots, the store cool and dark | front |
-| rot garden (Sacred, added) | 24 x 24 | (none yet) | | the sacred ground | open ground |
-| fish landing (Works, added to every city) | 6 x 12 | (none yet) | | where eels come ashore | front |
-| (none) | | cap tower (Work) | 5 x 5; 4.5 x 4.5, 12.8 high | a tall stem of tuff and flesh to a cap high in the canopy, where the bridges start | front |
-| (a street) | | rope bridge (Street) | 14 x 2; 13.6 x 1.4, 7.2 high | a rope bridge of shelf-fungus boards between two caps | a way |
+| Recipe | Plot | Stands | What it is |
+|---|---|---|---|
+| cap house (House, 2 floors) | 6 x 6 | front; 5.8 x 5.8, 4.8 high | home: carved flesh walls on a tuff footing under a domed cap, a shelf-fungus balcony on some |
+| root hut (PoorHouse) | 4 x 5 | front; 3.5 x 4.7, 3.9 high | the poor's home in the low roots: low walls of tuff rubble, one shelf-fungus slab of a roof leaning on a cap's root that arches over it |
+| queen cap hall (Great, 3 floors) | 20 x 20 | open; 19.8 x 19.8, 10.5 high | the great building: one vast domed cap on a stem of tuff, glow moss up its walls |
+| spore market (Market) | 16 x 16 | open; 15 x 15, 7 high | stalls round a ring under a canopy of caps on stalks |
+| root slip (Shipyard) | 16 x 40 | the yard; 15.6 x 39.8, 9.6 high | where the ship is built: a tuff slip from the street to the water, her cradle, the boards and the fire under a cap dome, sheer legs of two stems (below) |
+| spore mill (Works, noisy) | 8 x 10 | front; 7.5 x 9.3, 7.6 high | a low flesh mill house with a flat shelf roof, a tall tuff hopper tower behind with its hoist, gills drying on a rack down its side, the quern and a sieve outside |
+| dye house (Works, smoky) | 8 x 10 | front; 7.6 x 9.4, 5.6 high | a yard walled in tuff with the vats open to the air, wet cloth hung high between two stalks, the dye fire in a tuff shed under a low cap at the back and its tuff flue |
+| lantern works (Works) | 6 x 8 | front; 5.2 x 7.2, 4.6 high | a dark flesh house with lantern caps grown on its flat roof, glow-moss panes down its sides, trimmed caps hung on a rack by the door |
+| lantern seller (Shop; a glowing cap) | 6 x 6 | open; 5.5 x 5.6, 6.3 high | a low shop under a flat shelf roof, one tall stalk carrying a great glowing lantern cap over it; lantern caps and a niche inside |
+| dyer (Shop; a cloth) | 6 x 6 | open; 5.2 x 5.5, 5.3 high | dyed cloth drying on two tall frames on its flat tuff roof, a cloth awning on two poles over the door; a counter and niches inside |
+| flour seller (Shop; a loaf) | 6 x 6 | open; 5.5 x 5.6, 5 high | a beehive of puffball-pale flesh with a tuff oven built out at its side and a tuff flue; the quern, the sieve and a table inside |
+| eel seller (Shop; an eel) | 6 x 6 | open; 5.5 x 5.5, 3.5 high | a low stall-fronted shop under a lean shelf-fungus roof, a tuff tank of live eels and smoked eels on a rail outside |
+| inn (Shop, 2 floors; a cup) | 8 x 8 | open; 7.7 x 7.8, 9 high | a room about a tuff stem with the sleeping room up in a wide cap over it, the stem going on up to a small cap of its own, a stair outside to the cap; tables, a pouffe, a bench and the tuff stove inside |
+| spore store (Store, 2 floors) | 10 x 16 | front; 9.5 x 15.4, 6.8 high | a long store of tuff under a tuff barrel vault on three ribs, cool and dark so the spores keep; an arched door, a loft hatch and its hoist, sacks by the door |
+| rot garden (Sacred) | 24 x 24 | ground; 21.9 x 22.8, 2.5 high | the sacred ground (below) |
+| fish landing (Works) | 6 x 12 | front, wading; 5.8 x 11.9, 2.7 high | a shelf-fungus jetty on tuff posts out into the water, eel traps and a gutting bench under a lean roof at its street end |
+| cap tower (Works) | 5 x 5 | front; 4.5 x 4.5, 12.8 high | a tall stem of tuff and flesh to a cap high in the canopy, where the bridges start |
+| rope bridge (Street) | 14 x 2 | a way; 13.6 x 1.4, 7.2 high | a rope bridge of shelf-fungus boards between two caps |
+
+No two of them are alike in shape past 0.71 (`KitLikeness`; the likeliest, the lantern works and the dyer, both a flat
+roof with something standing on it).
 
 At Vidukin (`city 4 caps`): 117 cap houses, 41 root huts, one each of the queen cap hall, spore mill, lantern works,
-lantern seller, dyer, flour seller, eel seller, inn and rot garden; 167 buildings, 6 with insides. No shipyard: the
-theme has none (`caps.shipyard = false`).
+lantern seller, dyer, flour seller, eel seller, inn and rot garden; 167 buildings, 6 with insides (counted before C32 gave
+the town its root slip, spore store and fish landing).
 
 ## The core buildings
 
@@ -63,13 +68,28 @@ under a small cap). It lies where the major roads meet, 122 m from the quay at V
 and buys lantern caps, dye and spore flour (the biome's goods). The market's well-head is a tuff basin catching the drip
 from the caps (proposed: the plan's well-head drawn as the kit's basin).
 
-**The yard's stand-in: the cap tower.** The town builds no ships. Its tall work is the cap tower, a 12.8 m stem of tuff
-and flesh up to a cap where the bridges start; proposed: it is where bridges are mended and new bridges begun, and where
-a crew climbs to reach the high town.
+**The root slip (the yard).** Where the ship is ordered and built, among the low roots by the water. A slip of tuff slabs
+runs from the street (the gate, under a cap root arching over it) to the water at the far end, two shelf-fungus ways on
+it. She lies on it on her keel blocks of tuff, bow to the water, propped by five shelf-fungus shores a side standing
+outside her beam, in a room of 7 m by 6.1 m by 28 m kept clear for her (`KitRecipe.ShipOn`) and centred across the plot.
+Over her stand sheer legs of two cap stems, 9.6 m high, a beam across them above her rail and a tackle down. At the
+street end, under a cap dome on four stems, are the yard's stores: boards of shelf fungus stacked, cut blocks of cap flesh
+and coiled rope; and the fire, kept in stone because the flesh burns: a tuff stove behind a tuff wall. Proposed: the
+boards are the shelf fungus's own (the giant cap is no timber), the rest bought.
+
+**The cap tower.** The town's tall work, a 12.8 m stem of tuff and flesh up to a cap where the bridges start; proposed:
+it is where bridges are mended and new bridges begun, and where a crew climbs to reach the high town.
+
+**The rot garden (the sacred ground).** The tuff basin stands at its gate on the street side, the drip of the caps caught in
+it. Inside, a ring of tuff stones; within it a ring of twelve young caps of different heights; within that four beds of
+lilac sand, each with a fallen cap laid on it to rot, and at the heart an old cap on its stump, with four glow posts.
+Proposed: the town lays its fallen caps here to rot back into the wood, and the ring keepers count the new caps that
+come up round them; it is where the night of a new ring is kept.
 
 **The inn.** Two floors by the quay (`Polith's inn` at Vidukin, a cup on its sign). Proposed: beds are cap beds, hollows
 in flesh blocks lined with puffball down; the room upstairs is in the cap itself, round and windowless but for the glow.
 
 **The shops.** The dyer (a cloth on the sign), the flour seller (a loaf), the lantern seller (a glowing cap), the eel
-seller (an eel). The dye works' front is hung with wet purple cloth; the mill's front shows the quern turning and the
-stove's flue. Each has an inside a visitor can walk into.
+seller (an eel). Each is its own shape: the lantern seller's one tall glowing cap over a flat roof, the dyer's cloth
+drying on its roof, the flour seller's beehive and its oven, the eel seller's lean roof and tank. Each has an inside a
+visitor can walk into.
