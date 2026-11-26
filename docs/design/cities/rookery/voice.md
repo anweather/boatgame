@@ -128,3 +128,16 @@ Up and down matter more than left and right: they say "up" or "down" first, then
 > She holds up four fingers, then points at the sacks: four coins, and a sack of their own.
 > "Sound?"
 > The crew presses a thumb on a fist. The trader nods once. "Sound."
+
+## The murmur (K32)
+
+The owner's answer of 2026-11-26: "a wordless murmur per city". Nobody hears their words aloud: a line is heard as a
+murmur, a beat a syllable, in this city's rhythm, and only the player spoken to reads the words, as lettering in the
+air. Here, the terse: short words with gaps, a long silence between, the loudest of all (shouted over the birds). The numbers are the `murmur` block of [voice.json](voice.json) (`unity/Assets/Boat/Scripts/Talk/Murmur.cs`
+times a line by them): a syllable 0.16 s (give or take 10%), 0.15 s between words and 1.5 s between
+sentences, 0 s before they speak, pitch +3 semitones, -2 at a sentence's end and +1 at a question's, loudness 0.9,
+the second half of a sentence at 1 of it, 0 beats of echo first, 0 s more after a number, the
+stress on a word's first syllable. A child speaks five semitones higher, the old two lower, each a
+little their own. Said by a grown person here, "The wind is getting up by noon. Twelve jars, then home?" is 12 beats in
+4.79 s (0.399 s a beat), +2.8 semitones, loudness 0.88 (`TalkTests.EachCitysMurmurHasItsOwnRhythm`). Proposed for the
+owner, like the rest of the voice.

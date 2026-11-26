@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// What a person says (D50): each kind of line made from a small grammar the person's city's voice fills (its greeting, leave-taking, yes, no and thanks; where they live; the way to a place by the town's streets and landmarks, or to another island by the sun; the weather's sign they see; what they need, an ask from the board said aloud, taken, refused and paid; what they heard of another place). At most two short sentences, never a word of the interface. Which of a voice's frames is said comes from Seeded with the person, the kind and the moment (TalkSettings.momentSeconds), so the same person in the same moment says the same line, and variety comes from the person, the hour and what they know.
+// What a person says (D50): each kind of line made from a small grammar the person's city's voice fills (its greeting, leave-taking, yes, no and thanks; where they live; the way to a place by the town's streets and landmarks, or to another island by the sun; the weather's sign they see; what they need, an ask from the board said aloud, taken, refused and paid; what they heard of another place; why they are about, said in passing, K31's reason). At most two short sentences, never a word of the interface. Which of a voice's frames is said comes from Seeded with the person, the kind and the moment (TalkSettings.momentSeconds), so the same person in the same moment says the same line, and variety comes from the person, the hour and what they know.
 public enum TalkKind
 {
     Greeting,
@@ -20,6 +20,7 @@ public enum TalkKind
     Refused,
     Done,
     Heard,
+    Reason,
 }
 
 public enum TalkSign
@@ -119,6 +120,8 @@ public static class Speech
         return Make(p, TalkKind.Heard, s.Moment(now), frames, Slots("good", news.good, "place", p.town.NameOf(news.place)));
     }
 
+    public static TalkLine Reason(Person p, string words, double now, TalkSettings s) => new TalkLine { kind = TalkKind.Reason, who = p, moment = s.Moment(now), words = words ?? "" };
+
     public static TalkLine Unknown(Person p, double now, TalkSettings s) => Make(p, TalkKind.Unknown, s.Moment(now), p.CityVoice.unknown, null);
 
     public static string LegWords(CityVoice v, TalkLeg leg)
@@ -134,6 +137,8 @@ public static class Speech
         if (v.BySun) return (r.target - r.End).x >= 0f ? v.left : v.right;
         return r.Side < 0 ? v.left : v.right;
     }
+
+    public static bool Landmark(TalkSpot sp) => sp.kind != TalkSpotKind.Works && sp.kind != TalkSpotKind.Store && sp.kind != TalkSpotKind.Quarter;
 
     public static TalkLine Way(Person p, StreetGraph graph, Vector2 from, TalkSpot to, double now, TalkSettings s)
     {
@@ -159,7 +164,7 @@ public static class Speech
         if (r.legs.Count > s.mostLegs)
         {
             var last = r.legs[s.mostLegs - 1];
-            var at = last.mark ?? p.town.NearestSpot(last.To, float.PositiveInfinity, sp => sp.kind != TalkSpotKind.Works && sp.kind != TalkSpotKind.Store);
+            var at = last.mark != null && Landmark(last.mark) ? last.mark : p.town.NearestSpot(last.To, float.PositiveInfinity, Landmark);
             rest = TalkWords.Fill(v.askAgain, Slots("mark", at != null ? at.TalkSaid(v) : p.town.name));
         }
         else rest = TalkWords.Fill(v.arrive[Pick(p, TalkKind.Way, m, v.arrive.Length)], Slots("side", SideWords(v, r)));

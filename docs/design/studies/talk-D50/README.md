@@ -10,31 +10,32 @@ The owner's rule (2026-11-26): city folks and villagers have dialogue and may sa
 look, jump and two hands, no new button; the same seed, the same world and the same words; every danger has a warning
 sign.
 
-## How talk starts and ends: the scheme, built
+## How talk starts and ends: as the owner answered (2026-11-26, K32)
 
-1. **Stand near and look.** A person speaks to a player within 3 m who has looked at them for 0.6 s. Several looking: the
-   nearest, the lower player number on a tie. The first time in a game day they greet; after that they nod (a
-   gesture, no words).
-2. **They say what is on their mind**, a line every 3 s while you keep looking: a warning when the weather shows a danger
-   (wind rising, a storm, fog), then their ask with its token held out, then what they heard of another place, then
-   where they live (once to each player). Then they fall quiet: nothing is said twice to the same player within ten
-   minutes.
+1. **Wave at them.** A player within 5 m who raises an open, empty hand at a person opens talk with them (several
+   waving: the nearest, the lower player number on a tie). A look alone, 3 m and 0.6 s, gets a nod at most, and no
+   words. The first time in a game day they greet; after that they nod.
+2. **They say what is on their mind**, a line every 3 s while the talk is open: a warning when the weather shows a
+   danger (wind rising, a storm, fog), then their ask with its token held out, then what they heard of another place,
+   then where they live (once to each player; never said but in talk). Then they fall quiet: nothing is said twice to
+   the same player within ten minutes.
 3. **An open hand held out asks the way.** Holding out an empty hand while looking toward a place (a roof, a sign, the
    quay) asks the way there; pointing at nothing asks the way to the market.
-4. **The token is the ask.** While saying their ask, the asker holds out a small thing of their city (a chalk tally, a
-   knotted cord, a chip of red glass). Your hand closing on it takes the ask. Walking off while it is still held out
-   refuses it, and they put it away with a word. Bring it back with the ask done and give it to them: they thank you and
-   say the pay as they pay it.
+4. **The token is the ask.** While saying their ask, the giver holds out a small thing of their city (a chalk tally, a
+   knotted cord, a chip of red glass). Your hand closing on it takes the ask. Walking off, or waving goodbye, while it is
+   still held out refuses it, and they put it away with a word. Bring it back with the ask done and give it to them:
+   they thank you, say the pay and pay it from the town's chest into your purse.
 5. **They speak first when they want something.** A player walking within 12 m hears a warning called out unasked, or
-   the person's ask, at most one call every 8 s.
-6. **Walking away ends it**: past 6 m, or looking away for 2 s, and they take their leave.
-7. **Two players:** everyone within 14 m hears every line. The host decides who is spoken to and sends what was said
-   (the person, the kind of line, the moment, the place asked for); each machine makes the same words from that, as the
-   seed makes the same people.
-
-**The alternative: a wave.** A person speaks only when a player within call raises an empty open hand at them; unasked,
-only a warning; a second wave or walking off ends it. Fewer words heard by chance and nothing said to a player who only
-walks past, but the wave is one more thing to learn, and a crowd stays mute until waved at. Not built.
+   the person's ask with the token held out, at most one call every 8 s.
+6. **A second wave ends it**, with a leave-taking; so does walking off past 6 m.
+7. **Passing by:** now and then (every 90 s at most, a setting) a person says why they are about to the nearest player
+   within 8 m: the words read only within 3 m, else the murmur alone; never the same words to one player within ten
+   minutes, from anyone.
+8. **Words and murmur:** every player within 14 m hears each line as its city's murmur; only the player spoken to reads
+   the words, as lettering in the air by the speaker.
+9. **Two players:** the host decides who is spoken to and sends what was said (the person, the kind of line, the moment,
+   the place asked for); each machine makes the same words and the same murmur from that, as the seed makes the same
+   people.
 
 ## What they say
 
@@ -64,43 +65,66 @@ A few lines from the walk (the chalk city's first person; the giant's first and 
   its `CityPlan` (as `core/World/TalkTowns.cs` does for the core) when the city is raised, and one for each village from
   its island's sites (a village has no plan yet: its huts as homes, its paths as streets, its dock as the quay). The
   street graph is built once a town (23 ms for seed 1's chalk city, 3,240 points), a way found in under a millisecond.
-- **People in the world:** a figure for each person met near the player (the module has their place by the hour:
-  since K31, `Folk.At` and `Folk.Near`, their day walked by the streets, `docs/design/studies/people-K31/README.md`), turned to whoever they speak to, with the voice's gestures (a nod, a hand held flat, the token held out
-  in a hand: the token is a loose thing a hand can take, so taking it is the hands' own closing, no new button).
-- **Hearing range:** the `Talker` is stepped for people within about 20 m of a player (`callMetres` 12 plus walking room),
-  a few times a second; lines heard within `hearMetres` (14 m). Lines are made where they are heard.
-- **The words shown with no panel (proposed):** the words appear as lettering in the air by the speaker's head, in the
-  world and not on the screen: drawn at the speaker's place, facing the hearer, sized by distance like anything else
-  (unreadable past hearing), rising slowly and fading as the next line comes (about 1 s a short sentence, the lettering
-  in the city's own hand: chalk-white capitals in the chalk city, letters knotted in cord on the giant's back), never
-  pinned to the screen's edge, never with a name tag or a box. A gesture is never written: the body does it.
-- **Spoken aloud? (proposed):** not words. A murmur made from numbers in the sound module, in the city's rhythm (the
-  chalk city slow and low with pauses, the giant's hushed and rising at each question, the cliff city's short shouts),
-  one syllable for each one written, played from the speaker's mouth as the letters rise. Recorded or synthetic speech
-  would cost every line in every voice and fight the seed's words.
-- **Over the network:** the host steps the talkers and sends a `TalkSaid` as the person (town, index), the kind, the moment,
-  the player spoken to and, for the way, the place; the joiners make the words themselves.
+- **People in the world:** a figure for each person met near the player (`Folk.At` and `Folk.Near`, their day walked by
+  the streets at a stroll, `docs/design/studies/people-K31/README.md`), turned to whoever they speak to, with the voice's
+  gestures (a nod, a hand held flat, the token held out in a hand: the token is a loose thing a hand can take, so
+  taking it is the hands' own closing, no new button).
+- **The wave (D7, no new button):** a hand that is empty and raised open above the shoulder, aimed at a person within
+  5 m (the look within 20 degrees of them), is `Hearer.waving` for as long as it is held; an empty hand held out level
+  toward a place is `handOut` (the way). The two poses must read differently on the body, to the other player too.
+- **Hearing range:** the `Talker` is stepped for people within about 20 m of a player (`callMetres` 12 plus walking
+  room), a few times a second, with `Talker.reason` set from `Folk.ReasonOf` for the part of their day they are in, and
+  one `TalkMemory` shared by every talker in the game.
+- **The words, with no panel:** lettering in the air by the speaker's head, drawn only for the player in
+  `TalkSaid.words` (the one spoken to): in the world and not on the screen, facing that player, sized by distance like
+  anything else, rising slowly and fading as the next line comes (the lettering in the city's own hand: chalk-white
+  capitals in the chalk city, letters knotted in cord on the giant's back), never pinned to the screen's edge, never
+  with a name tag or a box. A gesture is never written: the body does it. The players in `TalkSaid.murmur` see no words.
+- **The murmur:** `TalkSaid.Beats` (`Murmur.Of`): for each beat a short voiced syllable from the sound module, made from
+  numbers (a hum through a mouth-like filter, its pitch the beat's semitones from a middle voice, its loudness the
+  beat's), played from the speaker's mouth `at` seconds into the line for `seconds`; heard by everyone within 14 m,
+  fainter with distance. The lettering rises with the beats.
+- **Over the network:** the host steps the talkers and sends a `TalkSaid` as the person (town, index), the kind, the
+  moment, the player spoken to and, for the way, the place; the joiners make the words and the murmur themselves.
 - **The weather's sign:** from the weather here and now, as `TalkTowns.Sign` reads it (a storm within 25 km or overhead,
   fog, wind rising by 0.6 of a level in ten minutes, rain, a calm).
-- **The journal and the board:** a taken token is `Journal.Take`; the asks a person holds are the board's
-  (`AskBoard.For`) given by `Townsfolk.AskerOf`; done and given back, the game pays from the asker's chest (`Journal.Claim`)
-  and the talk says it.
+- **The board, the journal and the pay:** the board is where the people's tokens hang (`AskGivers.Board`: every ask with
+  its giver, `Ask.by`); a token taken off the board or from the giver's hand is `Journal.Take`; the giver offers their
+  ask face to face (their `Talker.ask`); done and given back to the giver, `Talker` pays from the town's chest
+  (`Talker.chest`) into the player's purse (`Hearer.purse`, `Journal.Claim`) and says it.
 
-## Questions for the owner (my pick first)
+## Each city's murmur (the compendium's `murmur` blocks)
 
-1. **Starting talk:** stand near and look (built), or the wave?
-2. **Words in the air:** lettering rising by the speaker (proposed), or something else (a speech scroll held up, words
-   only on signs and boards)?
-3. **Voices aloud:** a wordless murmur in each city's rhythm (proposed), silence, or spoken words?
-4. **Time in their mouths:** a game day is 20 minutes of play, so the 27 km to Kepas is "five days by ship". Keep
-   counting the world's days (my pick: it is the world's clock, and the asks' deadlines count the same), or speak of
-   sailing time in hours of light ("from dawn to dusk")?
-5. **How much they say unasked:** a warning and their ask to anyone within 12 m (built); or only a warning, the ask
-   only when looked at?
-6. **Where I live:** said once to each player when the talk goes quiet (built), or only when asked (an open hand held
-   toward the person themself)?
-7. **Directions:** at most two legs then "ask again at ..." (built, to keep two sentences), or three legs and longer
-   lines?
+The same line ("The wind is getting up by noon. Twelve jars, then home?") said by a grown person of each city
+(`TalkTests.EachCitysMurmurHasItsOwnRhythm`): the hagglers of the lashed hulks fastest (0.16 s a beat), the bone city's
+echo slowest (0.50 s, with two soft beats of echo first), the cliff city loudest (0.88), the giant's back the most
+hushed (0.24) and lifting at every sentence's end, the salt city pausing after each number, the stilt city's second
+half of each sentence softer.
+
+| City | Beats | Seconds | A beat | Pitch | Loud |
+|---|---:|---:|---:|---:|---:|
+| bone | 14 | 7.06 | 0.504 | -5.3 | 0.41 |
+| cap | 12 | 3.66 | 0.305 | +0.6 | 0.32 |
+| chalk | 12 | 5.13 | 0.428 | -2.2 | 0.39 |
+| cone | 12 | 4.69 | 0.391 | +0.3 | 0.59 |
+| giant | 12 | 3.43 | 0.286 | +2.9 | 0.24 |
+| hulks | 12 | 1.90 | 0.158 | +1.1 | 0.69 |
+| rookery | 12 | 4.79 | 0.399 | +2.8 | 0.88 |
+| salt | 12 | 3.99 | 0.332 | +0.1 | 0.50 |
+| stilt | 12 | 3.77 | 0.314 | 0.0 | 0.34 |
+
+## The owner's answers (2026-11-26) and what was made of them
+
+1. **Starting talk:** "Wave at them": built, above; a look alone gets a nod.
+2. **Words in the air:** "Lettering plus a murmur only when far": the lettering only for the player spoken to
+   (`TalkSaid.words`), the murmur alone for the rest (`TalkSaid.murmur`).
+3. **Voices aloud:** "A wordless murmur per city": `Murmur`, each city's numbers in its `voice.json`.
+4. **Time in their mouths:** "The world's own days": as built ("five days by ship").
+5. **Unasked:** "Warnings and their job offer": as built, with the wave.
+6. **Directions:** two legs, then "ask again at" a landmark: as built; `TalkCityTests` checks that every way longer than
+   two legs (877 in the chalk city, 273 on the giant's back) ends so, at the landmark nearest the second leg's end (82 m
+   and 36 m from it at the middle, 175 m and 206 m at the most).
+7. **Where I live:** only when talked to; a reason now and then as they pass (above).
 
 ## Found on the way
 
@@ -123,8 +147,12 @@ hand the way is the expected one, and on seed 1's chalk and giant cities every w
 at the place; the far way is the sun's bearing with its seamark and the boat's days; an ask said aloud names every place
 and count of the board's ask, its pay, and a time never past its deadline, for thirteen kinds; the talk starts on a
 look, is heard by both players near, takes the ask by the token, refuses it by walking off, pays it by the token given
-back and ends with a leave-taking; `CityVoices.cs` says what the nine `voice.json` files say.
+back and ends with a leave-taking; `CityVoices.cs` says what the nine `voice.json` files say. Since K32: a look gets a
+nod and no talk, a wave opens and a second ends it, only the player spoken to reads the words, a reason in passing is
+a murmur unless close and never repeats to a player within ten minutes, every board ask has a giver of a fitting job
+who offers it face to face and pays from the town's chest, and every city's murmur differs from the others.
 
-Inferred, not checked: how the lines read aloud or in the air, whether 3 m and 0.6 s feel right in play, whether a
+Inferred, not checked: how the lines read aloud or in the air, how the murmur sounds (only its timing is checked),
+whether a 5 m wave and a 90 s reason feel right in play, whether a
 crowd of talkers in a market is too much, the frames' fit to each people (they are proposed, like the rest of each
 city's voice), and the costs in Unity.

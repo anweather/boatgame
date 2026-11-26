@@ -1,4 +1,4 @@
-// The talk on seed 1's chalk city and its giant's city (D50), laid by the island maker: the town the talk is given is the plan's (its people, homes, streets and places); from two dozen homes the way to every place a person gives directions by follows the plan's streets, each leg on the plan's streets and named by the street most of it runs on, each leg joined to the next, and ends at the place; the way is found from every home; the same seed lays the same town and the same people.
+// The talk on seed 1's chalk city and its giant's city (D50), laid by the island maker: the town the talk is given is the plan's (its people, homes, streets and places); from two dozen homes the way to every place a person gives directions by follows the plan's streets, each leg on the plan's streets and named by the street most of it runs on, each leg joined to the next, and ends at the place; a way longer than two legs says the two, then to ask again at the landmark where the second ends; the way is found from every home; the same seed lays the same town and the same people.
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
@@ -54,7 +54,8 @@ public class TalkCityTests
             var graph = new StreetGraph(town, S);
             var people = Townsfolk.Of(town);
             var places = town.spots.Where(s => s.kind != TalkSpotKind.Quarter).ToList();
-            int routes = 0, legs = 0;
+            int routes = 0, legs = 0, long_ = 0;
+            var markOff = new List<float>();
             float worst = 0f;
             for (int h = 0; h < town.homes.Count; h += System.Math.Max(1, town.homes.Count / 24))
             {
@@ -99,9 +100,21 @@ public class TalkCityTests
                         if (r.legs[k].mark != null) StringAssert.Contains(r.legs[k].mark.TalkSaid(town.CityVoice), line.words, theme);
                     }
                     Assert.That(line.Sentences, Is.LessThanOrEqualTo(S.mostSentences), $"{theme}: \"{line}\"");
+                    if (r.legs.Count > S.mostLegs)
+                    {
+                        long_++;
+                        var v = town.CityVoice;
+                        string head = v.askAgain.Substring(0, v.askAgain.IndexOf("{mark}"));
+                        StringAssert.Contains(head, line.words, $"{theme}: a longer way says two legs, then ask again: \"{line}\"");
+                        var end = r.legs[S.mostLegs - 1];
+                        var mark = end.mark != null && Speech.Landmark(end.mark) ? end.mark : town.NearestSpot(end.To, float.PositiveInfinity, Speech.Landmark);
+                        StringAssert.EndsWith(TalkWords.Fill(v.askAgain, new Dictionary<string, string> { ["mark"] = mark.TalkSaid(v) }), line.words, $"{theme}: asked again at the landmark nearest where the second leg ends");
+                        markOff.Add((mark.at - end.To).magnitude);
+                    }
                 }
             }
-            TestContext.Out?.WriteLine($"{theme}: {routes} ways, {legs} legs, every point within {worst:0.000} m of a street; the plan's streets in {graph.Joins + 1} pieces joined by the talk across at most {graph.LongestJoin:0} m, {graph.Unjoined} points of street (no home and no place on them) farther off");
+            Assert.That(long_, Is.GreaterThan(10), $"{theme}: some ways are longer than two legs");
+            TestContext.Out?.WriteLine($"{theme}: {routes} ways ({long_} longer than {S.mostLegs} legs, each ending \"ask again at\" a landmark, {markOff.OrderBy(x => x).ElementAt(markOff.Count / 2):0} m from the second leg's end at the middle, {markOff.Max():0} m at the most), {legs} legs, every point within {worst:0.000} m of a street; the plan's streets in {graph.Joins + 1} pieces joined by the talk across at most {graph.LongestJoin:0} m, {graph.Unjoined} points of street (no home and no place on them) farther off");
             Assert.That(routes, Is.GreaterThan(100), theme);
         }
     }

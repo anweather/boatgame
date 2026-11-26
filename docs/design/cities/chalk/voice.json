@@ -2,6 +2,7 @@
   "theme": "chalk",
   "name": "the chalk city",
   "rhythm": "The understaters: slow whole sentences in the order the work is done, a pause as part of the answer, praise by understatement, never raised voices; from a people who build ships frame on frame and have farmed the same downs forever.",
+  "murmur": { "syllable": 0.24, "spread": 0.1, "wordGap": 0.08, "sentenceGap": 0.9, "before": 0.6, "pitch": -2, "fall": -2, "question": 1, "loud": 0.4, "second": 1, "lead": 0, "leadGap": 0, "afterNumber": 0, "stress": "first" },
   "greetings": ["Fair morning for it.", "Dry enough.", "Tied up sound, then.", "There you are.", "Good of you to come up the street."],
   "leaveTakings": ["Well. The frames won't raise themselves.", "I'll let you get on.", "Bank the fire.", "Mind the step.", "Till the horse is white again."],
   "yes": ["That'll do.", "Fair enough.", "I don't see why not.", "Sound."],

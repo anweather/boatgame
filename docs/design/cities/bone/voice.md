@@ -148,3 +148,16 @@ rib, counted, by the landmarks every visitor can see:
 > "And if we find nothing?"
 > "Nothing is a thing to count." She pushes a little cloth bag across the table: ambergris. "That is kept. Go
 > clean."
+
+## The murmur (K32)
+
+The owner's answer of 2026-11-26: "a wordless murmur per city". Nobody hears their words aloud: a line is heard as a
+murmur, a beat a syllable, in this city's rhythm, and only the player spoken to reads the words, as lettering in the
+air. Here, the echo: slow beats and long silences, two soft beats of echo before their own words (the listeners in the rib hall saying back what they heard), low, falling at the end. The numbers are the `murmur` block of [voice.json](voice.json) (`unity/Assets/Boat/Scripts/Talk/Murmur.cs`
+times a line by them): a syllable 0.26 s (give or take 8%), 0.1 s between words and 1.4 s between
+sentences, 0.3 s before they speak, pitch -5 semitones, -3 at a sentence's end and +1 at a question's, loudness 0.45,
+the second half of a sentence at 1 of it, 2 beats of echo first and 0.8 s after them, 0 s more after a number, the
+stress on a word's first syllable. A child speaks five semitones higher, the old two lower, each a
+little their own. Said by a grown person here, "The wind is getting up by noon. Twelve jars, then home?" is 14 beats in
+7.06 s (0.504 s a beat), -5.3 semitones, loudness 0.41 (`TalkTests.EachCitysMurmurHasItsOwnRhythm`). Proposed for the
+owner, like the rest of the voice.

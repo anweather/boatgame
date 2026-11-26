@@ -7,6 +7,14 @@ public static class TalkWords
     static readonly string[] Ones = { "no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen" };
     static readonly string[] Tens = { "", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety" };
 
+    public static bool IsNumberWord(string word)
+    {
+        string w = word.Trim('.', ',', '?', '!', ';', ':').ToLowerInvariant();
+        foreach (var part in w.Split('-'))
+            if (part.Length > 0 && (System.Array.IndexOf(Ones, part) > 0 || System.Array.IndexOf(Tens, part) > 1 || part == "hundred" || part == "thousand")) return true;
+        return false;
+    }
+
     public static string Number(int n)
     {
         if (n < 0) return "less than " + Number(-n);

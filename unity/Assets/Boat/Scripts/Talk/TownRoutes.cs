@@ -1,13 +1,14 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The walks a town's people take (K31), on the talk's street graph (D50's StreetGraph, the plan's streets, the major roads cheapest): every walk ends at a place or a home, and the cheapest ways to one place from every point of the town are worked out once, the first time someone walks there, and kept; a walk is then read off it from the door to the street, along the streets and off the street to the door. The same town gives the same walks in any order.
+// The walks a town's people take (K31), on the talk's street graph (D50's StreetGraph, the plan's streets, the major roads cheapest): every walk ends at a place or a home, and the cheapest ways to one place from every point of the town are worked out once, the first time someone walks there, and kept; a walk is then read off it from the door to the street, along the streets and off the street to the door; a hop shorter than straightMetres (next door, across the yard) is walked straight. The same town gives the same walks in any order.
 public sealed class TownRoutes
 {
     public readonly StreetGraph graph;
     readonly Dictionary<int, int[]> trees = new();
     readonly Dictionary<(float, float), int> nodeOf = new();
     readonly object guard = new();
+    public float straightMetres;
 
     public TownRoutes(TalkTown town, TalkSettings s) => graph = new StreetGraph(town, s);
 
@@ -48,7 +49,7 @@ public sealed class TownRoutes
     public List<Vector2> Walk(Vector2 from, Vector2 to, bool rootAtFrom)
     {
         var path = new List<Vector2> { from };
-        if (graph.nodes.Count == 0)
+        if (graph.nodes.Count == 0 || (to - from).magnitude <= straightMetres)
         {
             path.Add(to);
             return path;

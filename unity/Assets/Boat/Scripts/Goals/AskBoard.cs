@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-// The asks a place offers on a day (D25; and since K29 a few more lying close, within a raft's reach: gathering on its own shore, a feast's catch, a fetch or a carry near by), and the crew's journal of the asks they took. The board is a sum of the seed, the place and the day (D2): every machine and every visit that day sees the same asks. The journal takes the game's deeds, moves the asks along, lets a lapsed one fail, and pays a done one into a hoard when the crew is back at the asker's place.
+// The asks a place offers on a day (D25; and since K29 a few more lying close, within a raft's reach: gathering on its own shore, a feast's catch, a fetch or a carry near by), and the crew's journal of the asks they took. The board is a sum of the seed, the place and the day (D2): every machine and every visit that day sees the same asks. It is where the place's people hang their tokens: each ask is one person's need, and the talk (AskGivers, K32) names who gives it in Ask.by. The journal takes the game's deeds, moves the asks along, lets a lapsed one fail, and pays a done one into a hoard when the crew is back at the asker's place.
 public static class AskBoard
 {
     public const int Slots = 3;

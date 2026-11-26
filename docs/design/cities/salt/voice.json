@@ -2,6 +2,7 @@
   "theme": "salt",
   "name": "the white grid",
   "rhythm": "The counters: short level sentences that hold an exact number, a pause after it; never about or some. Salt is sold by weight, a pan is a measured square, water is sold by the jar.",
+  "murmur": { "syllable": 0.17, "spread": 0.03, "wordGap": 0.06, "sentenceGap": 0.8, "before": 0.1, "pitch": 0, "fall": 0, "question": 1, "loud": 0.5, "second": 1, "lead": 0, "leadGap": 0, "afterNumber": 0.5, "stress": "even" },
   "greetings": ["Full weight to you.", "How many aboard, and what's in the hold?", "Second day of the dry wind.", "And the pans full."],
   "leaveTakings": ["Go by the straight dike.", "Come back by the same count.", "Keep."],
   "yes": ["Full weight.", "That counts.", "Square."],

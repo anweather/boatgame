@@ -241,7 +241,72 @@ public class PeopleTests
             }
             var lf = Little(v.id);
             foreach (var p in lf.people)
-                foreach (var part in lf.Day(p, 3).parts) Assert.IsNotEmpty(Reasons.Line(p, part, 3), $"{v.id} {p.name} {part.doing}");
+                foreach (var part in lf.Day(p, 3).parts)
+                {
+                    string said = Reasons.Line(p, part, 3);
+                    Assert.IsNotEmpty(said, $"{v.id} {p.name} {part.doing}");
+                    foreach (var where in new[] { p.home?.street, p.home?.quarter }.Where(x => x != null && !x.StartsWith("the ")))
+                        if (!string.IsNullOrEmpty(where)) StringAssert.DoesNotContain(where, said, $"{v.id}: where they live is said only when talked to");
+                }
         }
+    }
+
+    [Test]
+    public void TheyStrollAtTwoThirdsOfThePlayersPace()
+    {
+        var ps = PeopleSettings.Default;
+        Assert.AreEqual(3.2f, ps.playerMetresASecond, 1e-4f);
+        Assert.AreEqual(3.2f * 2f / 3f, ps.WalkMetresASecond, 1e-4f);
+        Assert.AreEqual(ps.WalkMetresASecond * GameDay.Seconds / 24f, ps.MetresAnHour, 0.01f);
+        var f = Little("chalk");
+        foreach (var p in f.people)
+        {
+            var d = f.Day(p, 3);
+            foreach (var x in d.parts)
+                if (x.Walking && x.Metres > 1f && !x.reacts) Assert.That(x.Metres / x.Hours, Is.LessThanOrEqualTo(ps.MetresAnHour * 1.01f), $"{p.name}: a walk no faster than the stroll");
+            Assert.That(d.WalkHours, Is.LessThanOrEqualTo(ps.mostWalkHours + 1e-3f), $"{p.name} walks {d.WalkHours:0.00} h");
+        }
+    }
+
+    [Test]
+    public void AFarWorkerWorksAtTheirDoorAndAShortHopIsWalkedStraight()
+    {
+        var ps = new PeopleSettings { mostWalkHours = 0.05f };
+        var f = new Folk(TalkTests.Little("chalk"), ps);
+        var p = f.people.First(x => x.work != null && x.age == AgeBand.Grown && (x.work.at - x.home.at).magnitude > 30f);
+        var d = f.Day(p, 3);
+        Assert.AreEqual(DayPlanner.DoorWork, d.thrift, "the thriftiest day, the work done at home");
+        Assert.That(d.Hours(Doing.Work), Is.GreaterThan(4f), "still a day's work");
+        Assert.That((d.parts.First(x => x.doing == Doing.Work).at - p.home.at).magnitude, Is.LessThanOrEqualTo(ps.homeSpreadMetres + 0.01f), "at their own door");
+        var hop = f.routes.Walk(new Vector2(54f, -10f), new Vector2(54f, -28f), true);
+        Assert.AreEqual(2, hop.Count, "next door, walked straight");
+    }
+
+    [Test]
+    public void TheGiantsHourIsTheSameHourEveryDayForAWorldAndAWatchKeepsEachCityItsOwnWay()
+    {
+        var giant = CityDays.Of("giant");
+        var f = Little("giant", 7);
+        float still = giant.StillFrom(7, f.settings.slotHours);
+        Assert.AreEqual(still, giant.StillFrom(7, f.settings.slotHours));
+        Assert.That(still, Is.InRange(giant.stillEarliest, giant.stillLatest));
+        foreach (var p in f.people.Take(40))
+            for (int day = 1; day <= 4; day++)
+            {
+                var doing = f.Day(p, day).DoingAt(still + 0.5f);
+                Assert.IsTrue(doing == Doing.Hold || doing == Doing.Asleep, $"{p.name} on day {day} at {still + 0.5f}: {doing}");
+            }
+        Assert.AreNotEqual(still, giant.StillFrom(8, f.settings.slotHours) == still && giant.StillFrom(9, f.settings.slotHours) == still ? still : float.NaN, "another world, another hour (most seeds)");
+        foreach (var id in new[] { "salt", "hulks" })
+        {
+            var c = CityDays.Of(id);
+            Assert.IsNotEmpty(c.watches, id);
+            var lf = Little(id);
+            int up = lf.people.Count(p => lf.Day(p, 3).DoingAt(1f) == Doing.Watch), asleep = lf.people.Count(p => lf.Day(p, 3).DoingAt(1f) == Doing.Asleep);
+            TestContext.Out?.WriteLine($"{id}: at 01:00 {up} keep watch, {asleep} asleep of {lf.people.Count}");
+            Assert.That(up, Is.GreaterThan(0), id);
+            Assert.That(asleep, Is.GreaterThan(lf.people.Count / 2), id);
+        }
+        Assert.IsEmpty(CityDays.Of("chalk").watches, "the chalk city all sleeps");
     }
 }

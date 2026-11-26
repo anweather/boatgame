@@ -46,3 +46,17 @@ player's own pace by the town's streets, the major roads first, so a walk across
 20-minute day, and a workplace is the nearest to home that fits the trade. Households live near the first worker's work.
 A stay too short to reach, or one from which they could not be home by bedtime, is not gone to. The numbers are
 `unity/Assets/Boat/Scripts/Talk/CityDays.cs`; the words they say are this folder's `voice.json`, its `days` block.
+
+## How far they walk (K32)
+
+The owner's answer of 2026-11-26: "a slower stroll". People here walk at two thirds of the player's pace, 2.13 m/s, 107 m
+a game hour, and their homes and work are chosen so that nobody walks more than about three game hours a day: the jobs
+(the town's shares kept) go to the households living nearest their work, and a day that would walk more drops, a step
+at a time, the walk home at noon, the outings past the fire in their street, the errands, and last works at their own
+door (`unity/Assets/Boat/Scripts/Talk/DayPlanner.cs`). A person says why they are about now and then as they pass (a
+murmur unless close); where they live, only when talked to.
+
+Seed 1's the cliff (1,107 people, a fair day; `PeopleCityTests.NobodyWalksMoreThanAboutThreeHoursADay`): game hours a
+person walked a day before (at the player's 3.2 m/s, the old homes and jobs) 3.53, the 95th 6.96, the most 10.07; 682 over three hours; after 1.34, the 95th 2.73, the most 3.00; none over three.
+Home to work 0.74 game hours at the middle; 175 of 996 (18%) work at their own door, for want of places of work near
+their homes (the plan's quay is one point).

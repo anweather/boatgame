@@ -2,6 +2,7 @@
   "theme": "giant",
   "name": "the city on the giant's back",
   "rhythm": "The askers: soft, hushed, short level sentences, nearly everything said as a question, because nothing they stand on is theirs and a loud word could wake it.",
+  "murmur": { "syllable": 0.18, "spread": 0.1, "wordGap": 0.05, "sentenceGap": 0.6, "before": 0.2, "pitch": 2, "fall": 3, "question": 3, "loud": 0.25, "second": 0.9, "lead": 0, "leadGap": 0, "afterNumber": 0, "stress": "even" },
   "greetings": ["Are you lightly aboard?", "Is the back easy with you?", "You've come up from the pontoon, have you?", "Still here?"],
   "leaveTakings": ["Go lightly?", "Will the sea have you kindly?", "Until the hour?", "Mind your knots?"],
   "yes": ["Would it be otherwise?", "Could it be anything else?", "a slow nod with the eyes closed"],

@@ -72,13 +72,14 @@ public static class TalkTool
         var graph = new StreetGraph(town, s);
         var folk = new Folk(town, null, s, new TownRoutes(graph));
         var w = new Walk { town = town, people = folk.people, folk = folk, graph = graph, theme = theme, centre = p.centre, island = p };
-        var used = new HashSet<int>();
+        var used = new HashSet<Person>();
         for (int day = FirstDay; day < FirstDay + MostDays && w.met.Count < Met; day++)
             foreach (var ask in AskBoard.For(seed, key, day, sea, AskBoard.Slots, s.pace))
             {
-                var who = Townsfolk.AskerOf(w.people, ask);
-                if (who == null || used.Contains(who.index) || w.met.Count >= Met) continue;
-                used.Add(who.index);
+                var who = AskGivers.GiverOf(w.people, ask, folk.settings, used);
+                if (who == null || used.Contains(who) || w.met.Count >= Met) continue;
+                used.Add(who);
+                ask.by = who.name;
                 w.met.Add((who, ask, s.TimeOf(day, MeetHour)));
             }
         double first = w.met.Count > 0 ? w.met[0].now : s.TimeOf(FirstDay, MeetHour);
@@ -95,7 +96,7 @@ public static class TalkTool
     public sealed class Meeting
     {
         public Person who;
-        public string trade, home, greeting, where, market, ask, taken, done, weather, far, heard;
+        public string trade, home, greeting, where, market, ask, because, taken, done, weather, far, heard, murmur;
     }
 
     public static Meeting Meet(Walk w, Person who, Ask ask, double now, TalkSettings s)
@@ -104,7 +105,11 @@ public static class TalkTool
         float hour = s.HourAt(now);
         var at = who.home != null ? who.home.at : w.folk.At(who, (int)s.Day(now), hour);
         m.home = who.home != null ? $"{who.home.quarter}, {who.home.street}" : "-";
-        m.greeting = Speech.Greeting(who, now, s).ToString();
+        var greeting = Speech.Greeting(who, now, s);
+        m.greeting = greeting.ToString();
+        var beats = Murmur.Of(greeting);
+        m.murmur = beats.Count == 0 ? "silent" : $"{beats.Count} beats in {Murmur.Seconds(beats):0.0} s, pitch {beats.Average(x => x.pitch):+0.0;-0.0;0.0}, loud {beats.Average(x => x.loud):0.00}";
+        m.because = AskGivers.Because(ask);
         m.where = Speech.WhereILive(who, now, s).ToString();
         var market = w.town.Spot(TalkSpotKind.Market);
         m.market = market != null ? Speech.Way(who, w.graph, at, market, now, s).ToString() : "-";
@@ -127,7 +132,9 @@ public static class TalkTool
         if (w.met.Count == 0) return lines;
         var (who, ask, start) = w.met[0];
         var at = w.folk.At(who, (int)s.Day(start), s.HourAt(start));
-        var talker = new Talker(who, at) { ask = ask, sign = w.sign, news = w.news, graph = w.graph, journal = new Journal() };
+        int day = (int)s.Day(start);
+        var part = w.folk.Day(who, day).PartAt(s.HourAt(start));
+        var talker = new Talker(who, at) { ask = ask, sign = w.sign, news = w.news, graph = w.graph, journal = new Journal(), reason = w.folk.ReasonOf(who, part, day) };
         var a = new Hearer { id = 0, at = at + new Vector2(0f, -20f), facing = Vector2.up };
         var b = new Hearer { id = 1, at = at + new Vector2(5f, -20f), facing = Vector2.up };
         var hearers = new List<Hearer> { a, b };
@@ -138,6 +145,7 @@ public static class TalkTool
             float t = k * 0.5f;
             a.handOut = false;
             a.tookToken = false;
+            a.waving = t >= 12f && t < 12.5f || t >= 50f && t < 50.5f;
             if (t <= 10f) a.at = at + new Vector2(0f, -20f + 1.8f * t);
             if (t >= 10f) a.at = at + new Vector2(0f, -2f);
             b.at = at + new Vector2(5f, -20f + 1.6f * Mathf.Min(t, 10f));
@@ -150,9 +158,14 @@ public static class TalkTool
                 a.handOut = true;
             }
             if (t >= 40f && t < 40.6f) a.tookToken = true;
-            if (t >= 60f) a.at = at + new Vector2(0f, -12f);
+            if (t >= 60f) a.at = at + new Vector2(0f, -12f + 0.5f * (t - 60f));
             foreach (var said in talker.Step(now, hearers, s))
-                lines.Add($"{t,5:0.0} s, {who.name} to player {said.to} (heard by {string.Join(" and ", said.heard.Select(x => "player " + x))}): {said.line}");
+            {
+                string read = said.words.Count > 0 ? "read by " + string.Join(" and ", said.words.Select(x => "player " + x)) : "read by nobody";
+                string murmur = said.murmur.Count > 0 ? ", the murmur alone by " + string.Join(" and ", said.murmur.Select(x => "player " + x)) : "";
+                var beats = said.Beats;
+                lines.Add($"{t,5:0.0} s, {who.name} to player {said.to} ({read}{murmur}; {(beats.Count > 0 ? $"{beats.Count} beats, {Murmur.Seconds(beats):0.0} s" : "silent")}): {said.line}");
+            }
         }
         return lines;
     }
@@ -165,7 +178,7 @@ public static class TalkTool
         var sb = new StringBuilder();
         sb.AppendLine($"# Talk in seed {seed}'s chalk city and its giant's city (D50)");
         sb.AppendLine();
-        sb.AppendLine($"Written by `dotnet run --project core/Islands -c Release -- talk {seed} docs/design/studies/talk-D50`. Ten people met in each city (the askers of its board's first ten asks, from day {FirstDay}), each at {MeetHour:0} in the morning of their ask's day; the way to the market is asked at their own door. Every line is the talk module's own (`unity/Assets/Boat/Scripts/Talk/`), in the voice its city's `voice.json` gives; a gesture is in brackets.");
+        sb.AppendLine($"Written by `dotnet run --project core/Islands -c Release -- talk {seed} docs/design/studies/talk-D50`. Ten people met in each city (the givers of its board's first ten asks, from day {FirstDay}: each ask is a person's need, `AskGivers`), each at {MeetHour:0} in the morning of their ask's day; the way to the market is asked at their own door. Every line is the talk module's own (`unity/Assets/Boat/Scripts/Talk/`), in the voice its city's `voice.json` gives; a gesture is in brackets.");
         sb.AppendLine();
         foreach (var w in new[] { chalk, giant })
         {
@@ -181,11 +194,13 @@ public static class TalkTool
             ("where I live", m => m.where),
             ("the way to the market", m => m.market),
             ("offering an ask", m => m.ask),
+            ("why they ask", m => m.because),
             ("the token taken", m => m.taken),
             ("the ask done", m => m.done),
             ("the weather's sign", m => m.weather),
             ("the way to the nearest settlement", m => m.far),
             ("what I heard", m => m.heard),
+            ("the greeting's murmur", m => m.murmur),
         };
         int n = Math.Max(chalk?.met.Count ?? 0, giant?.met.Count ?? 0);
         for (int k = 0; k < n; k++)
@@ -204,7 +219,7 @@ public static class TalkTool
             if (w == null) continue;
             sb.AppendLine($"## A scene in {w.town.name}: two players walk up to {w.met[0].who.name}");
             sb.AppendLine();
-            sb.AppendLine("Player 0 walks up from 20 m off and stands 2 m away looking at them; player 1 walks up 5 m to the side and stays there. At 30 s player 0 holds out an open hand toward the market; at 40 s player 0's hand closes on the token held out; at 60 s player 0 walks 12 m off.");
+            sb.AppendLine("Player 0 walks up from 20 m off and stands 2 m away looking at them (a look: a nod at most); at 12 s player 0 waves (an open hand raised at them) and talk opens; player 1 walks up 5 m to the side and stays there, hearing the murmur. At 30 s player 0 holds out an open hand toward the market; at 40 s player 0's hand closes on the token held out; at 50 s player 0 waves again and talk ends; from 60 s player 0 strolls past 12 m off and back by.");
             sb.AppendLine();
             foreach (var l in Scene(w, s)) sb.AppendLine("- " + l);
             sb.AppendLine();
