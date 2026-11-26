@@ -1,21 +1,24 @@
 # The core's test classes by module (T97; tools/check/picked.mjs): a row a test class, the modules (tools/work/modules.txt)
 # whose code it proves; the picked set for a change runs every class whose row's modules, or a module they use in the
-# core's code, the change touches. "none <modules>" marks the modules no core test proves. "path <path> <what>" says what a
-# changed file outside unity/Assets/Boat/ moves: nothing, everything, or own (the test classes in that file, those using its
-# types and those naming it). A path ends in / for a folder, * is any run of a name's letters, ** any run of folders; the
-# longest row wins; a file in no module and no row moves everything. The check (picked.mjs --check, the tools' tests): every
-# test class has a row, every module its classes or none, and every module a class uses is reached from its row.
+# core's code, the change touches. "none <modules>" marks the modules no core test proves.
+# "path <path> <what>" says what a changed file outside unity/Assets/Boat/ moves: nothing, everything, or own (the test
+# classes in that file, those using its types and those naming it). Code the test project compiles outside
+# unity/Assets/Boat/ (core/World's own files, core/Tests', core/SeaLook's) is always own, but core/UnityMath, which every
+# file uses. A path ends in / for a folder, * is any run of a name's letters, ** any run of folders; the longest row wins;
+# a file in no module and no row moves everything.
+# The check (picked.mjs --check, the tools' tests): every test class has a row, every module its classes or none, and
+# every module a class uses is reached from its row. A new test class gets its row from picked.mjs --write.
+
 path docs/                              nothing
 path tools/                             nothing
 path **.md                              nothing
 path .claude/                           nothing
 path .github/                           nothing
 path .editorconfig                      nothing
-path .gitignore                         nothing
+path **.gitignore                       nothing
 path .gitattributes                     everything
 path unity/                             nothing
 path core/                              everything
-path core/.gitignore                    nothing
 path core/Tests/                        own
 path core/Tests/Tests.csproj            everything
 path core/Tests/*.runsettings           everything

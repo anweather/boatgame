@@ -249,6 +249,7 @@ export function pick(changed, { s, tm, map, exists = () => true, before = () => 
       why.push(`${f}: ${m}, not compiled by the core`);
       continue;
     }
+    if (s.units.has(f)) { own.add(f); continue; }
     const what = pathRow(f, tm.paths);
     if (what === null) { everything ??= `${f} is in no module and no path row`; why.push(`${f}: in no module and no path row, so everything`); continue; }
     if (what === 'everything') { everything ??= `${f} moves every test`; why.push(`${f}: everything`); continue; }
