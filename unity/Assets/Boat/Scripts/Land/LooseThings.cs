@@ -1641,13 +1641,14 @@ public class LooseThings : MonoBehaviour
         x.transform.SetPositionAndRotation(Vector3.Lerp(x.transform.position, sh.at, k), Quaternion.Slerp(x.transform.rotation, sh.turn, k));
     }
 
-    public List<LooseSaved> Save(Boat raft)
+    public List<LooseSaved> Save(Boat raft, System.Func<Boat, string> keyOf = null)
     {
         var saved = new List<LooseSaved>();
         foreach (var x in All)
         {
             if (x == null || !(x.OneHanded || x.IsTimber)) continue;
-            bool aboard = x.State == LooseState.Aboard && x.On != null && x.On == raft;
+            string boat = x.State == LooseState.Aboard && x.On != null && x.On != raft && keyOf != null ? keyOf(x.On) : null;
+            bool aboard = x.State == LooseState.Aboard && x.On != null && (x.On == raft || !string.IsNullOrEmpty(boat));
             bool towed = raft != null && TowedBy(x) == raft;
             var state = aboard ? LooseState.Aboard : towed ? LooseState.Towed : x.State == LooseState.Hung || x.State == LooseState.Stood ? x.State : LooseState.Free;
             saved.Add(new LooseSaved
@@ -1655,12 +1656,15 @@ public class LooseThings : MonoBehaviour
                 kind = (int)x.Kind, state = (int)state, slot = state == LooseState.Hung || state == LooseState.Stood ? x.Slot : -1, moved = x.Moved,
                 at = aboard ? x.transform.localPosition : x.transform.position, turn = aboard ? x.transform.localRotation : x.transform.rotation,
                 flame = x.TryGetComponent(out Torch t) ? t.Flame : 0f,
+                boat = aboard ? boat ?? "" : "",
             });
         }
         return saved;
     }
 
-    public void Load(List<LooseSaved> saved, List<FlaxPull> pulls, Boat raft, bool torchesSaved = true, bool mouldsSaved = true, bool timberSaved = true)
+    static Boat AboardOf(LooseSaved s, Boat raft, System.Func<string, Boat> boatOf) => string.IsNullOrEmpty(s.boat) ? raft : boatOf?.Invoke(s.boat);
+
+    public void Load(List<LooseSaved> saved, List<FlaxPull> pulls, Boat raft, bool torchesSaved = true, bool mouldsSaved = true, bool timberSaved = true, System.Func<string, Boat> boatOf = null)
     {
         if (!Keeper) return;
         hauling = null;
@@ -1681,7 +1685,7 @@ public class LooseThings : MonoBehaviour
                 DropAt(x, s.at, s.turn, Vector3.zero);
                 if (raft != null) TowBy(x, raft);
             }
-            else if (s.state == (int)LooseState.Aboard && raft != null) PutAboard(x, raft, s.at, s.turn);
+            else if (s.state == (int)LooseState.Aboard && AboardOf(s, raft, boatOf) is Boat on) PutAboard(x, on, s.at, s.turn);
             else if (s.state == (int)LooseState.Stood && x.IsTorch)
             {
                 Stand(x, s.slot, s.at, s.turn);

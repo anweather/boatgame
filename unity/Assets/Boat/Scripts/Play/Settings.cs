@@ -102,7 +102,21 @@ public static class Settings
         FullScreen = true; Width = Height = 0; Detail = DetailDefault; Fov = FovDefault; ThirdPerson = false;
     }
 
+    public static int PlayerNumber
+    {
+        get
+        {
+            int n = GameFolder.GetInt(Key + "player", 0);
+            if (n != 0) return n;
+            n = System.Guid.NewGuid().GetHashCode() & int.MaxValue;
+            if (n == 0) n = 1;
+            GameFolder.SetInt(Key + "player", n);
+            GameFolder.SaveSettings();
+            return n;
+        }
+    }
+
     /// <summary>Every key the settings keep (for a test that must leave PlayerPrefs as it found them).</summary>
-    public static readonly string[] Keys = { "sound", "voices", "mouse", "pad", "invert", "fullscreen", "width", "height", "detail", "fov", "third" };
+    public static readonly string[] Keys = { "sound", "voices", "mouse", "pad", "invert", "fullscreen", "width", "height", "detail", "fov", "third", "player" };
     public static string KeyOf(string name) => Key + name;
 }

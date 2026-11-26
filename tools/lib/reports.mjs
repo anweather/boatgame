@@ -987,6 +987,19 @@ export function canoe(logs) {
   ];
 }
 
+export function boats(logs) {
+  const host = linesOf(logs.host), client = linesOf(logs.client);
+  const did = host.map((l) => /NET BOATS host (.*)$/.exec(l)?.[1]).filter(Boolean);
+  const said = host.map((l) => /NET BOATS ((before|after) .*)$/.exec(l)?.[1]).filter(Boolean);
+  const metres = host.map((l) => /NET BOATS the canoe ([-\d.]+) m from where she was saved/.exec(l)?.[1]).find(Boolean);
+  const joiner = client.map((l) => /NET BOATS joiner (aboard [^ ]+(?: [^ ]+)?)/.exec(l)?.[1]).filter(Boolean);
+  return [
+    `boats: the host ${did.join('; ') || 'did nothing'}`,
+    ...said.map((l) => `boats: ${l}`),
+    `boats: the canoe ${metres ?? '?'} m from where she was saved; the joiner's own last line: ${joiner.at(-1) ?? 'none'}`,
+  ];
+}
+
 export function shipWater(logs) {
   const re = /NET SHIP clock=([\d.]+) \w+ .* water=([\d.]+) sheet=([-\d.]+|NaN) heel=([\d.]+)/;
   const rows = (text) => new Map(linesOf(text).map((l) => re.exec(l)).filter(Boolean).map((m) => [m[1], { water: +m[2], sheet: Number(m[3]), heel: +m[4] }]));

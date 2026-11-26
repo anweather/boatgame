@@ -326,6 +326,15 @@ The save itself is `SaveGame`, in the core (`../Save/CLAUDE.md`); `PauseMenu` ma
     `core/Tests/save-0.0.11-ship-at-pile.json` is such a save, made by `node tools/measure/boats/ship-save.mjs old
     <file>` (the Editor's own save folder, never the player's); `ship-save.mjs load-old <file>` loads it and prints
     her metres from her berth and the gangway's length, `ship-save.mjs water` saves and loads 20 m3 and the cone.
+  - 19: every boat (B335): the canoe laid, where and turned (`canoeLaid`, `canoeAt`, `canoeTurn`, laid again by
+    `CanoeYard.LaunchNow` and `OwnRafts.Lay`), each own raft's cloth, mast, sail, sheet, rudder and anchor (`OwnRaft.cloth`
+    to `anchorOnBed`; an older save leaves them as the session had them), the ship's anchor (`shipAnchorOut`,
+    `shipAnchorStone`, `shipAnchorOnBed`), which boats are lashed to which and by how many beams (`lashings`, lashed again
+    by `Boat.Lash`), and which boat you (`aboardBoat`), each of the crew (`CrewPlace.boat`) and each loose thing
+    (`LooseSaved.boat`, "" the raft as before) is aboard, a boat named by her object's name (`PauseMenu.BoatKey`,
+    `BoatOf`). A crew member the load finds in no save is put beside the host; one on a local network is known by a
+    lasting number of its own (`Settings.PlayerNumber`, kept with the settings, shared as `NetSailor.LastingNumber`;
+    "player N" in the save), where before it was "client N", which a new session numbers again.
 - **A loaded raft is laid on the sea as it is now** (B227, `PauseMenu.OnTheSeaNow`): a load puts the world's
   clock back but not the shared clock the waves run on, so the raft's saved height and tilt meet another
   wave. Over open water (the ground more than `OpenWaterUnder`, 1 m, below the sea) the raft is set afloat

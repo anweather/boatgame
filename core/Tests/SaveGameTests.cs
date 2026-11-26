@@ -82,6 +82,7 @@ public class SaveGameTests
     static readonly Vector3 OwnRaftAt = new(310.5f, 0.25f, -42f);
     static readonly Vector3 ShipAt = new(120.25f, 0.5f, 380.75f);
     static readonly Vector3 ShipCone = new(150.5f, -2f, 410.25f);
+    static readonly Vector3 CanoeAt = new(-310.5f, 0.25f, 520.75f);
     static readonly int[] LooseKinds = { 2, 3, 5 };
 
     static PaceSettings Pace()
@@ -121,6 +122,7 @@ public class SaveGameTests
             var mate = new Node().Add("id", "abc").Add("aboard", false).Add("feet", V3(Vector3.zero)).Add("standing", V3(CrewStanding)).Add("yaw", 90f);
             if (version >= 15) mate.Add("ownRaft", 2);
             if (version >= 17) mate.Add("onShip", true);
+            if (version >= 19) mate.Add("boat", "Village canoe");
             n.Add("anchorOut", 12.5f).Add("anchorStone", V3(AnchorStone)).Add("anchorOnBed", true).Add("crew", new object[] { mate });
         }
         if (version >= 3) n.Add("tiedTo", 2).Add("tieLength", 3.5f);
@@ -143,6 +145,7 @@ public class SaveGameTests
                 if (version >= 7) l.Add("moved", i != 2);
                 l.Add("at", V3(LooseAt[i])).Add("turn", Q(PartTurn[i % 2]));
                 if (version >= 9) l.Add("flame", 0.25f * i);
+                if (version >= 19) l.Add("boat", i == 1 ? "Village canoe" : "");
                 loose.Add(l);
             }
             n.Add("loose", loose.ToArray()).Add("pulls", new object[] { new Node().Add("island", Island).Add("stand", 3).Add("at", PulledAt) });
@@ -154,6 +157,7 @@ public class SaveGameTests
             var own = new Node().Add("owner", "client 1").Add("raft", 1).Add("at", V3(OwnRaftAt)).Add("turn", Q(PartTurn[0]));
             if (version >= 16) own.Add("tiedTo", 3).Add("tieLength", 4.5f);
             if (version >= 18) own.Add("water", 0.25f);
+            if (version >= 19) own.Add("cloth", 1).Add("mastBroken", true).Add("sailSet", 0.75f).Add("sheet", 30f).Add("rudder", -8f).Add("anchorOut", 6.5f).Add("anchorStone", V3(AnchorStone)).Add("anchorOnBed", true);
             n.Add("ownRafts", new object[] { own });
         }
         if (version >= 14) n.Add("rudder", 12.5f);
@@ -162,6 +166,9 @@ public class SaveGameTests
             n.Add("shipLaid", true).Add("shipAt", V3(ShipAt)).Add("shipTurn", Q(PartTurn[1])).Add("shipSets", new object[] { 1f, 0.5f, 0f })
                 .Add("shipSheets", new object[] { 45f, 60f, 38f }).Add("shipTiedTo", 4).Add("shipTieLength", 6.5f).Add("aboardShip", true);
         if (version >= 18) n.Add("raftWater", 0.5f).Add("shipWater", 20f).Add("shipConeOut", 36f).Add("shipCone", V3(ShipCone));
+        if (version >= 19)
+            n.Add("canoeLaid", true).Add("canoeAt", V3(CanoeAt)).Add("canoeTurn", Q(PartTurn[0])).Add("shipAnchorOut", 9.5f).Add("shipAnchorStone", V3(AnchorStone)).Add("shipAnchorOnBed", true)
+                .Add("lashings", new object[] { new Node().Add("keep", "Own raft 1").Add("join", "Own raft 2").Add("beams", 2) }).Add("aboardBoat", "Village canoe");
         return Text(n);
     }
 
@@ -228,6 +235,28 @@ public class SaveGameTests
             e.canoeLogsAt = CanoeLogsAt;
         }
         if (version >= 13) e.ownRafts.Add(new SaveGame.OwnRaft { owner = "client 1", raft = 1, at = OwnRaftAt, turn = PartTurn[0], tiedTo = version >= 16 ? 3 : -1, tieLength = version >= 16 ? 4.5f : 0f, water = version >= 18 ? 0.25f : 0f });
+        if (version >= 19)
+        {
+            var o = e.ownRafts[0];
+            o.cloth = 1;
+            o.mastBroken = true;
+            o.sailSet = 0.75f;
+            o.sheet = 30f;
+            o.rudder = -8f;
+            o.anchorOut = 6.5f;
+            o.anchorStone = AnchorStone;
+            o.anchorOnBed = true;
+            e.crew[0].boat = "Village canoe";
+            e.loose[1].boat = "Village canoe";
+            e.canoeLaid = true;
+            e.canoeAt = CanoeAt;
+            e.canoeTurn = PartTurn[0];
+            e.shipAnchorOut = 9.5f;
+            e.shipAnchorStone = AnchorStone;
+            e.shipAnchorOnBed = true;
+            e.lashings.Add(new SaveGame.Lashing { keep = "Own raft 1", join = "Own raft 2", beams = 2 });
+            e.aboardBoat = "Village canoe";
+        }
         if (version >= 14) e.rudder = 12.5f;
         if (version >= 15) e.aboardOwn = 1;
         if (version >= 17)

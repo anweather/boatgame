@@ -587,7 +587,7 @@ public class PauseMenu : MonoBehaviour
             }
             if (LooseThings.Instance != null)
             {
-                save.loose = LooseThings.Instance.Save(raft);
+                save.loose = LooseThings.Instance.Save(raft, BoatKey);
                 save.pulls = new List<FlaxPull>(Flax.Pulls);
             }
             if (Loom.Instance != null)
@@ -622,6 +622,7 @@ public class PauseMenu : MonoBehaviour
                 save.aboard = s.Aboard && s.boat == raft;
                 save.aboardOwn = OwnRafts.Aboard(s.boat);
                 save.aboardShip = s.boat != null && OwnRafts.Instance != null && s.boat == OwnRafts.Instance.ship;
+                save.aboardBoat = s.Aboard ? BoatKey(s.boat) : "";
                 save.feet = s.Feet;
                 save.standing = s.transform.position;
                 save.yaw = s.Yaw;
@@ -634,9 +635,11 @@ public class PauseMenu : MonoBehaviour
                     if (o == null || o.IsOwner) continue;
                     int own = o.InWater ? -1 : OwnRafts.Aboard(o.OnBoat);
                     bool onShip = !o.InWater && o.OnBoat != null && OwnRafts.Instance != null && o.OnBoat == OwnRafts.Instance.ship;
-                    bool aboard = (raft != null && o.OnBoat == raft || own >= 0 || onShip) && !o.InWater;
-                    save.crew.Add(new SaveGame.CrewPlace { id = CrewId(o), aboard = aboard, feet = aboard ? o.Place : Vector3.zero, standing = aboard ? Vector3.zero : o.Feet, yaw = o.LookYaw, ownRaft = own, onShip = onShip });
+                    string other = !o.InWater && o.OnBoat != null ? BoatKey(o.OnBoat) : "";
+                    bool aboard = (raft != null && o.OnBoat == raft || own >= 0 || onShip || other.Length > 0) && !o.InWater;
+                    save.crew.Add(new SaveGame.CrewPlace { id = CrewId(o), aboard = aboard, feet = aboard ? o.Place : Vector3.zero, standing = aboard ? Vector3.zero : o.Feet, yaw = o.LookYaw, ownRaft = own, onShip = onShip, boat = other });
                 }
+            SaveBoats(save);
             SaveGame.Write(Store, SaveName, save, Format);
             keeping = true;
             Say("Saved");
@@ -648,7 +651,7 @@ public class PauseMenu : MonoBehaviour
         }
     }
 
-    static string CrewId(NetSailor o) => string.IsNullOrEmpty(o.SignInId) ? "client " + o.OwnerClientId : o.SignInId;
+    static string CrewId(NetSailor o) => !string.IsNullOrEmpty(o.SignInId) ? o.SignInId : o.LastingNumber != 0 ? "player " + o.LastingNumber : "client " + o.OwnerClientId;
 
     // Load asks once: a second press within three seconds loads (there is no undoing it).
     void AskLoad()
@@ -671,6 +674,62 @@ public class PauseMenu : MonoBehaviour
         keeping = true;
         Debug.Log("SAVE loaded" + (said != null ? ": " + said : ""));
         StartCoroutine(Loading(save));
+    }
+
+    public static string BoatKey(Boat b) => b != null && !b.Stowed ? b.name : "";
+
+    public static Boat BoatOf(string key)
+    {
+        if (string.IsNullOrEmpty(key)) return null;
+        foreach (var b in Every<Boat>.All)
+            if (b != null && b.name == key && !b.Stowed) return b;
+        return null;
+    }
+
+    static Boat Canoe()
+    {
+        foreach (var b in Every<Boat>.All)
+            if (b != null && b.name == CanoeYard.CanoeName) return b;
+        return null;
+    }
+
+    static void SaveBoats(SaveGame save)
+    {
+        var canoe = Canoe();
+        save.canoeLaid = canoe != null && !canoe.Stowed && !canoe.remote;
+        if (save.canoeLaid)
+        {
+            save.canoeAt = canoe.Root.transform.position;
+            save.canoeTurn = canoe.Root.transform.rotation;
+        }
+        save.lashings.Clear();
+        foreach (var b in Every<Boat>.All)
+        {
+            if (b == null || b.Stowed || b.LashedTo != null) continue;
+            foreach (var l in b.Lashed) save.lashings.Add(new SaveGame.Lashing { keep = b.name, join = l.name, beams = b.BeamsTo(l) });
+        }
+    }
+
+    static void LoadBoats(SaveGame save)
+    {
+        if (save.canoeLaid && CanoeYard.Instance != null && OwnRafts.Instance != null && CanoeYard.Instance.LaunchNow() is Boat canoe && !canoe.remote)
+            OwnRafts.Instance.Lay(canoe.Root, save.canoeAt, save.canoeTurn);
+        foreach (var l in save.lashings)
+        {
+            var keep = BoatOf(l.keep);
+            var join = BoatOf(l.join);
+            if (keep == null || join == null || keep.remote) continue;
+            for (int n = keep.BeamsTo(join); n < l.beams; n++)
+                if (!Boat.Lash(keep, join).done) break;
+        }
+    }
+
+    static void BesideMe(NetSailor o)
+    {
+        var me = Sailor.Mine;
+        if (me == null) return;
+        if (me.boat != null) o.PutBack(me.boat, me.Feet + new Vector3(0.8f, 0f, 0f), me.Yaw);
+        else o.PutBack(null, me.transform.position + me.transform.right * 1.2f, me.Yaw);
     }
 
     static Boat Raft()
@@ -738,12 +797,13 @@ public class PauseMenu : MonoBehaviour
             raft.ShowTie(Bollard.At(save.tiedTo), save.tieLength);
         }
         if (VillageMast.Instance != null) VillageMast.Instance.Load(save.newMastUsed, save.newMastMoved, save.newMastAt, save.newMastTurn);
-        if (LooseThings.Instance != null) LooseThings.Instance.Load(save.loose, save.pulls, raft != null && !raft.Stowed ? raft : null, save.TorchesSaved, save.MouldsSaved, save.TimberSaved);
         if (Sandcastles.Instance != null) Sandcastles.Instance.Clear();
         if (Loom.Instance != null) Loom.Instance.Load(save.loomSince, save.loomWoven);
         if (CanoeYard.Instance != null) CanoeYard.Instance.Load(save.canoeLogs, save.canoeLumps, save.canoeLogsAt < 0.0 ? double.NaN : save.canoeLogsAt, save.canoeLumpsAt < 0.0 ? double.NaN : save.canoeLumpsAt);
-        if (OwnRafts.Instance != null) OwnRafts.Instance.Load(save.ownRafts);
+        if (OwnRafts.Instance != null) OwnRafts.Instance.Load(save.ownRafts, save.BoatsSaved);
         if (OwnRafts.Instance != null) OwnRafts.Instance.LoadShip(save);
+        LoadBoats(save);
+        if (LooseThings.Instance != null) LooseThings.Instance.Load(save.loose, save.pulls, raft != null && !raft.Stowed ? raft : null, save.TorchesSaved, save.MouldsSaved, save.TimberSaved, BoatOf);
         yield return null;
         // You.
 
@@ -755,6 +815,7 @@ public class PauseMenu : MonoBehaviour
             if (ship != null) { s.Strand(ship.transform.position, save.yaw); s.Board(ship, ship.transform.TransformPoint(save.feet)); }
             else if (own != null) { s.Strand(own.transform.position, save.yaw); s.Board(own, own.transform.TransformPoint(save.feet)); }
             else if (save.aboard && raft != null && !raft.Stowed) { s.Strand(raft.transform.position, save.yaw); s.Board(raft, raft.transform.TransformPoint(save.feet)); }
+            else if (BoatOf(save.aboardBoat) is Boat other) { s.Strand(other.transform.position, save.yaw); s.Board(other, other.transform.TransformPoint(save.feet)); }
             else s.Strand(save.standing, save.yaw);
         }
         // The crew, each told where to be (after their machines have followed the raft's jump, which would
@@ -767,8 +828,12 @@ public class PauseMenu : MonoBehaviour
             {
                 if (o == null || o.IsOwner) continue;
                 var at = save.crew.Find(c => c.id == CrewId(o));
-                if (at == null) continue;
-                var on = at.onShip && OwnRafts.Instance != null && OwnRafts.Instance.ship != null && !OwnRafts.Instance.ship.Stowed ? OwnRafts.Instance.ship : at.ownRaft >= 0 && OwnRafts.Instance != null ? OwnRafts.Instance.Laid(at.ownRaft) : raft;
+                if (at == null)
+                {
+                    BesideMe(o);
+                    continue;
+                }
+                var on = at.onShip && OwnRafts.Instance != null && OwnRafts.Instance.ship != null && !OwnRafts.Instance.ship.Stowed ? OwnRafts.Instance.ship : at.ownRaft >= 0 && OwnRafts.Instance != null ? OwnRafts.Instance.Laid(at.ownRaft) : BoatOf(at.boat) ?? raft;
                 o.PutBack(at.aboard ? on : null, at.aboard ? at.feet : at.standing, at.yaw);
             }
         }

@@ -32,6 +32,9 @@ public class NetSailor : NetworkBehaviour, IShared, ICrewMember
     readonly NetworkVariable<Vector3> shoveAt = new(default, NetworkVariableReadPermission.Everyone, Mine);
 
     readonly NetworkVariable<Unity.Collections.FixedString64Bytes> signIn = new(default, NetworkVariableReadPermission.Everyone, Mine); // its Unity sign-in id: its voice's too
+    readonly NetworkVariable<int> lasting = new(0, NetworkVariableReadPermission.Everyone, Mine);
+
+    public int LastingNumber => lasting.Value;
 
     /// <summary>This player's Unity sign-in id (its Vivox id too): how a voice finds its body.</summary>
     public string SignInId => signIn.Value.ToString();
@@ -299,6 +302,7 @@ public class NetSailor : NetworkBehaviour, IShared, ICrewMember
         if (s.Carrying == 1) h |= 0x200000;
         if (s.Carrying == 2) h |= 0x400000;
         h |= FreeHands.Bits(s.FreeArms);
+        if (lasting.Value == 0) lasting.Value = Settings.PlayerNumber;
         // (Its sign-in id, once it has one: an online session's.)
         if (signIn.Value.IsEmpty && Unity.Services.Core.UnityServices.State == Unity.Services.Core.ServicesInitializationState.Initialized
             && Unity.Services.Authentication.AuthenticationService.Instance.IsSignedIn)

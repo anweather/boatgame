@@ -51,6 +51,7 @@ using UnityEngine;
 //   -net-test-hurry        (both) aboard the raft 600 m off the village, both sit and the game hurries; then the host stands; each logs the multiplier and the raft (B131: NetHurryTest)
 //   -net-test-canoe        (both) the host lets timber and resin go by the canoe yard and moves the clock on to the launch; each logs the step it shows (B153: NetCanoeTest)
 //   -net-test-ship         (both) the host lays the ship off the dock and both board it; the host sails it across the wind; each logs the ship (B247: NetShipTest)
+//   -net-test-save-boats   (both) the canoe 500 m out with both aboard, the ship and an own raft rigged, things aboard; save, move, load (B335: NetSaveBoatsTest adds itself)
 //   -net-test-dock         (three) the host and the first joiner ask for rafts of their own, the second joiner takes one moored at the dock; each logs every own raft's steps frame to frame (B246: NetDockTest)
 //   -net-test-haul         (both) off the forest island the two carry a timber log into the water, the host tows it 500 m and jumps off the village, the joiner drags it ashore there; each logs the log and the raft (B152: NetHaulTest)
 public class NetSession : MonoBehaviour

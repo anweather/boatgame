@@ -349,6 +349,13 @@ public class Boat : MonoBehaviour
         if (Step != null) Step.TakeInAnchors();
     }
 
+    public int BeamsTo(Boat other)
+    {
+        int n = 0;
+        foreach (var beam in Beams) if (beam.other == other) n++;
+        return n;
+    }
+
     public void StreamCone(Vector3 cone, float lineOut)
     {
         if (Step == null || lineOut <= 0f || design.seaAnchorArea <= 0f) return;

@@ -145,6 +145,11 @@ stops only this clone's build, by its path, never another clone's.
   whether the two machines' posts are the same, what the joiner saw alongside, its walks to the wheel dry, at how many
   moments of the shared clock both had it laid, how far apart, both players aboard it on both machines, and its speed
   under sail.
+- `boats` (90, B335): the host lays the canoe 500 m off the village's dock and boards her, the joiner boards her; the
+  ship at her pier and the first own raft with the woven sail, her mast broken and her anchor down; a loose thing aboard
+  the canoe and one aboard the ship; save, move the canoe 200 m, put the own raft back as she began, jump to the open
+  sea, load (`Net/NetSaveBoatsTest`, which adds itself on `-net-test-save-boats`). Prints each before and after and
+  the canoe's metres from where she was saved.
 - `switches` (60, T49; the `switches` guard): the host lays the raft 600 m off the village's dock and both board it; the
   joiner lashes the autopilot peg, strikes the gong, makes an offering at the storm shrine, touches the calm stone and
   lets the peg go, six seconds apart (`Net/NetSwitchesTest`, by `WorldSwitch.Work` and `Boat.AskPeg`, as a hand does).

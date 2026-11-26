@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A save as plain numbers (B16, B173): the world's clock and hour, the raft and its rig, its anchor and tie, the raft's building (Beginning), the loose things and the pulled flax, the loom, the pace, where you are and each of the crew, and each player's own raft with its owner (B182, version 13), the raft's rudder where its tiller was left (B191, version 14), which own raft you and each of the crew are aboard (B184, version 15), the dock post each own raft is tied to (B226, version 16), and the ship: whether it is laid, where, each mast's sail and sheet, its tie, and who is aboard it (B257, version 17), and the water aboard the raft, each own raft and the ship, and the ship's sea anchor streamed, its line out and the cone's place (B331, version 18). It knows its version (a newer one is refused, an older one is brought up to today's), it is written whole or not at all to a store (a new name, then put in place, the last good one kept as the backup) and read back from it, the backup taken if the save will not read.
+// A save as plain numbers (B16, B173): the world's clock and hour, the raft and its rig, its anchor and tie, the raft's building (Beginning), the loose things and the pulled flax, the loom, the pace, where you are and each of the crew, and each player's own raft with its owner (B182, version 13), the raft's rudder where its tiller was left (B191, version 14), which own raft you and each of the crew are aboard (B184, version 15), the dock post each own raft is tied to (B226, version 16), and the ship: whether it is laid, where, each mast's sail and sheet, its tie, and who is aboard it (B257, version 17), and the water aboard the raft, each own raft and the ship, and the ship's sea anchor streamed, its line out and the cone's place (B331, version 18), and every boat (B335, version 19): the canoe's place, each own raft's cloth, mast, sail, rudder and anchor, the ship's anchor, which boats are lashed to which, which boat you, each of the crew and each loose thing is aboard (by `PauseMenu.BoatKey`). It knows its version (a newer one is refused, an older one is brought up to today's), it is written whole or not at all to a store (a new name, then put in place, the last good one kept as the backup) and read back from it, the backup taken if the save will not read.
 [System.Serializable]
 public class SaveGame
 {
-    public const int Version = 18;
+    public const int Version = 19;
     public const string Newer = "Saved by a newer version";
     public const string WillNotRead = "The save will not read";
     public const string NothingSaved = "Nothing saved";
@@ -57,6 +57,14 @@ public class SaveGame
     public float shipWater;
     public float shipConeOut;
     public Vector3 shipCone;
+    public bool canoeLaid;
+    public Vector3 canoeAt;
+    public Quaternion canoeTurn;
+    public float shipAnchorOut;
+    public Vector3 shipAnchorStone;
+    public bool shipAnchorOnBed;
+    public List<Lashing> lashings = new();
+    public string aboardBoat = "";
 
     [System.Serializable]
     public class Beginning
@@ -82,6 +90,19 @@ public class SaveGame
         public int tiedTo = -1;
         public float tieLength;
         public float water;
+        public int cloth;
+        public bool mastBroken;
+        public float sailSet, sheet, rudder;
+        public float anchorOut;
+        public Vector3 anchorStone;
+        public bool anchorOnBed;
+    }
+
+    [System.Serializable]
+    public class Lashing
+    {
+        public string keep, join;
+        public int beams;
     }
 
     [System.Serializable]
@@ -93,6 +114,7 @@ public class SaveGame
         public float yaw;
         public int ownRaft = -1;
         public bool onShip;
+        public string boat = "";
     }
 
     public bool TorchesSaved => version >= 9;
@@ -100,6 +122,8 @@ public class SaveGame
     public bool MouldsSaved => version >= 10;
 
     public bool TimberSaved => version >= 11;
+
+    public bool BoatsSaved => version >= 19;
 
     public static SaveGame Parse(string json, ISaveFormat format, out string problem)
     {
@@ -120,6 +144,10 @@ public class SaveGame
         ownRafts ??= new List<OwnRaft>();
         shipSets ??= new List<float>();
         shipSheets ??= new List<float>();
+        lashings ??= new List<Lashing>();
+        aboardBoat ??= "";
+        foreach (var c in crew) c.boat ??= "";
+        foreach (var l in loose) l.boat ??= "";
         if (version < 7) loomSince = world;
         weather ??= new List<PaceRecord.Named>();
         if (version < 8) weather.AddRange(PaceRecord.NamedIn(PaceRecord.Inside(json, "pace")));
