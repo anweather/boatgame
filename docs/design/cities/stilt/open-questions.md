@@ -18,14 +18,6 @@ stilt are its warning signs, and a player learns to read them.
 Recommended: the channels stay water at all hours and the canoe is the second street: a crew can paddle between the rings
 or walk the boardwalks. When the tide comes, low water turns the channels to mud and only the boardwalks remain.
 
-## Should the plan's and the kit's buildings be one list?
-
-Recommended: yes, the compendium's list: the stilt house, a raft hut (the poor's house, which the kit has no recipe for
-yet), the tide temple, the water market, the canoe yards, the smokehouse, the bark tannery, the honey store, the chandler,
-the shops (crab seller, fishmonger, honey seller, tanner) and the inn. Today the plan (`CityThemes.cs`) and the kit
-(`StiltKit.cs`) name them differently (the plan's "canoe yards" and "bark tannery", the kit's "canoe yard" and "tannery";
-the kit's chandler and water market are not in the plan; the plan's raft hut, honey store and shops have no recipe).
-
 ## How long is a walk across the city?
 
 Recommended: follow the owner's ruling of about eight minutes end to end, and grow the plan to it where the island holds
@@ -47,9 +39,9 @@ hunts inside a city at all is the Life module's (D37) to decide.
 
 ## Can the ship be ordered here?
 
-Recommended: yes, when the stilt city is the nearest great city to home: the canoe yards then hold a slip long enough for
-the ship, at the water's edge on the waterfront. The Goals module's `Shipyard` is the nearest city's, whatever its theme;
-the stilt city has canoe yards, not a slip.
+Recommended: yes, when the stilt city is the nearest great city to home. Since C36 the canoe yards' recipe holds her: a mud
+slip down into the channel, her keel on blocks and her bilge on shores, with room for her whole length and beam
+([architecture.md](architecture.md)). The Goals module's `Shipyard` is the nearest city's, whatever its theme.
 
 ## Is fire a danger here?
 

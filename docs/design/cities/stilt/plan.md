@@ -72,18 +72,11 @@ and the burial island. One lies off the major ways and is joined to them by a **
 
 ## The recipes each building is raised from
 
-Every building type names the kit recipe in `City/StiltKit.cs` it is raised from (`BuildingType.kit`, C32). Its own: the
-stilt house, the tide temple and the smokehouse; the canoe yards and the bark tannery are the kit's canoe yard and
-tannery under other names. Borrowed recipes:
-
-| Building type | Raised as |
-|---|---|
-| raft hut | stilt house |
-| honey store, crab seller, tanner, honey seller, inn | chandler |
-| fishmonger | smokehouse |
-| stilt store | tannery |
-| burial island | mooring post (the island itself left open) |
-| fish landing | canoe yard |
+Every building type names the kit recipe in `City/StiltKit.cs` it is raised from (`BuildingType.kit`, C32), and since C36
+every one is a recipe of its own name and its own shape, none borrowed and none merged: the stilt house, the raft hut, the
+tide temple, the canoe yards (where the ship is built), the smokehouse, the bark tannery, the honey store, the crab seller,
+the tanner, the honey seller, the fishmonger, the inn, the stilt store, the burial island (its mooring post the gate) and
+the fish landing. The kit also has the water market and the walkway. See [architecture.md](architecture.md).
 
 ## Its towns
 
