@@ -147,6 +147,9 @@ public class Sea : MonoBehaviour, ISeaSurface, IBreakingSea
         BreakersForJobs.Many(Waves, originX, originZ, weather.windStrength, at, n, into);
     }
 
+    public Unity.Jobs.JobHandle BreakingAhead(Vector3[] at, int n, Unity.Collections.NativeArray<Unity.Mathematics.float4> waves, Unity.Collections.NativeArray<float> phases, Unity.Collections.NativeArray<Unity.Mathematics.float2> places, Unity.Collections.NativeArray<float> result) =>
+        BreakersForJobs.Schedule(Waves, originX, originZ, weather.windStrength, at, n, waves, phases, places, result);
+
     // The sea under a storm (D12): the weather's storms are over places, and the sea there is rougher
     // than where the view is; out from under one, calmer. Every wave of the bank stands that many
     // times as high there, in the shader (SeaWaves.hlsl, SeaRough) and here alike, so a boat over

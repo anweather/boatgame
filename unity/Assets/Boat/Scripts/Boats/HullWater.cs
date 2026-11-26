@@ -266,17 +266,13 @@ public sealed class HullWater
             return;
         }
         CrestVelocity = breakers.CrestVelocity;
-        int edges = (stations + 1) * 2;
+        int edges = GunwaleCount;
         if (edgesAt == null || edgesAt.Length != edges)
         {
             edgesAt = new Vector3[edges];
             edgesBreaking = new float[edges];
         }
-        for (int s = 0; s <= stations; s++)
-        {
-            edgesAt[s * 2] = world[s * ring];
-            edgesAt[s * 2 + 1] = world[s * ring + ring - 1];
-        }
+        Gunwale(world, edgesAt);
         breakers.BreakingMany(edgesAt, edges, edgesBreaking);
         for (int s = 0; s <= stations; s++)
         {
@@ -292,6 +288,25 @@ public sealed class HullWater
                 float b = j < HullPlan.HalfSection ? bp : j > HullPlan.HalfSection ? bs : Mathf.Max(bp, bs);
                 flow[i] += CrestVelocity * Breakers.SurgeShare(b, depth[i]);
             }
+        }
+    }
+
+    public int CornerCount => local != null ? local.Length : 0;
+
+    public void Corners(Matrix4x4 m, Vector3[] into)
+    {
+        for (int i = 0; i < local.Length; i++) into[i] = m.MultiplyPoint3x4(local[i]);
+    }
+
+    public int GunwaleCount => local != null && local.Length >= (HullPlan.Stations + 1) * (HullPlan.HalfSection * 2 + 1) ? (HullPlan.Stations + 1) * 2 : 0;
+
+    public void Gunwale(Vector3[] corners, Vector3[] into)
+    {
+        int ring = HullPlan.HalfSection * 2 + 1;
+        for (int s = 0; s <= HullPlan.Stations; s++)
+        {
+            into[s * 2] = corners[s * ring];
+            into[s * 2 + 1] = corners[s * ring + ring - 1];
         }
     }
 
