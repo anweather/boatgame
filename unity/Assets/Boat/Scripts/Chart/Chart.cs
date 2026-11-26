@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The crew's chart (H10): what the crew has found and how well, kept once for the whole crew (every eye aboard adds to the same chart, in any order, to the same result) and saved. An island is charted side by side, each of its sixteen sides glimpsed from the deck, seen from aloft (the crow's nest, a hilltop, or close by), landed on or walked; the sea is known where it was sailed over; a settlement is known by its name once visited. Places are kept unwrapped, near where the crew has been, so the chart runs on east and west until the crew has sailed round the world.
+// The crew's chart (H10): what the crew has found and how well, kept once for the whole crew (every eye aboard adds to the same chart, in any order, to the same result) and saved. An island is charted side by side, each of its sixteen sides glimpsed from the deck, seen from aloft (the crow's nest, a hilltop, or close by), landed on or walked; the sea is known where it was sailed over; a place's name is written once learned: heard from a person or read on a sign (NameLearned, which the talk calls), or its settlement visited; an island seen from afar, even landed on, is drawn nameless. The redraws are an event (Redrawn), and the sheet's knotted cord is tied a day's sail apart by the crew's slowest boat (Fleet). Places are kept unwrapped, near where the crew has been, so the chart runs on east and west until the crew has sailed round the world.
 public enum Charted : byte
 {
     Unseen,
@@ -47,6 +47,7 @@ public sealed class ChartPlace
 {
     public int key, x, y;
     public bool city;
+    public string name;
 }
 
 public sealed class Chart
@@ -61,6 +62,10 @@ public sealed class Chart
     public float crewX;
     public bool round, whole;
     public float westMost = float.MaxValue, eastMost = float.MinValue;
+    public AskBoat slowest = AskBoat.Raft;
+    public readonly SortedDictionary<long, string> learned = new();
+
+    public event System.Action<ChartRedraw> Redrawn;
 
     float minX = float.MaxValue, minY = float.MaxValue, maxX = float.MinValue, maxY = float.MinValue;
     readonly List<IslandPlan> near = new();
@@ -92,6 +97,29 @@ public sealed class Chart
             return 2f * home.radius * Mathf.Sqrt(home.stretch);
         }
     }
+
+    public float DaySail => settings.pace.MetresASecond(slowest) * (float)settings.pace.DaySeconds;
+
+    public void Fleet(AskBoat slowestBoat) => slowest = slowestBoat;
+
+    internal void Redrew(ChartRedraw redraw) => Redrawn?.Invoke(redraw);
+
+    public bool NameLearned(Vector2 where, string name)
+    {
+        if (whole || string.IsNullOrEmpty(name)) return false;
+        var at = new Vector2(World.Near(where.x, crewX), where.y);
+        var plan = Under(at, settings.nameWithin);
+        if (plan == null) return false;
+        long key = KeyOf(plan.centre);
+        if (learned.TryGetValue(key, out var had) && string.CompareOrdinal(had, name) <= 0) return true;
+        learned[key] = name;
+        if (islands.TryGetValue(key, out var island)) island.named = true;
+        return true;
+    }
+
+    public string NameOf(ChartedIsland island) => learned.TryGetValue(island.key, out var name) ? name : ChartNames.Of(worldSeed, island.key);
+
+    public string NameOf(ChartPlace place) => string.IsNullOrEmpty(place.name) ? ChartNames.Of(worldSeed, place.key) : place.name;
 
     public bool Known(out ChartBox box)
     {
@@ -170,7 +198,6 @@ public sealed class Chart
         if (plan == null) return;
         var island = Island(plan, at);
         Raise(island, World.Offset(plan.centre, at), settings.landedFacing, Charted.Landed);
-        island.named = true;
         Take(island);
         Sea(at);
         Span();
@@ -185,7 +212,6 @@ public sealed class Chart
         var island = Island(plan, at);
         if (height >= settings.summitShare * plan.peak) Raise(island, Vector2.zero, 180f, Charted.Walked);
         else Raise(island, World.Offset(plan.centre, at), settings.walkedFacing, Charted.Walked);
-        island.named = true;
         Take(island);
         Span();
     }
@@ -194,7 +220,7 @@ public sealed class Chart
     {
         if (whole || visited.ContainsKey(place.key)) return;
         var at = Unwrapped(new Vector2(place.x, place.y));
-        var kept = new ChartPlace { key = place.key, x = Mathf.RoundToInt(at.x), y = Mathf.RoundToInt(at.y), city = place.city };
+        var kept = new ChartPlace { key = place.key, x = Mathf.RoundToInt(at.x), y = Mathf.RoundToInt(at.y), city = place.city, name = place.name };
         visited[place.key] = kept;
         var plan = Under(at, settings.landedWithin * 4f);
         if (plan != null)
@@ -240,7 +266,7 @@ public sealed class Chart
         var island = new ChartedIsland
         {
             key = key, x = Mathf.RoundToInt(centre.x), y = Mathf.RoundToInt(centre.y), half = Mathf.CeilToInt(plan.half),
-            top = Mathf.RoundToInt(TopOf(plan)), width = Mathf.RoundToInt(WidthOf(plan)),
+            top = Mathf.RoundToInt(TopOf(plan)), width = Mathf.RoundToInt(WidthOf(plan)), named = learned.ContainsKey(key),
         };
         islands[key] = island;
         return island;
@@ -303,9 +329,16 @@ public sealed class Chart
         }
         foreach (var t in track) Take(t.x, t.y, 0f);
         foreach (var i in islands.Values)
-            if (i.Best >= Charted.Aloft || i.named) Take(i);
+            if (i.Best >= Charted.Aloft || Settled(i)) Take(i);
         foreach (var p in visited.Values) Take(p.x, p.y, 0f);
         round |= wasRound;
+    }
+
+    public bool Settled(ChartedIsland island)
+    {
+        foreach (var p in visited.Values)
+            if (Mathf.Abs(p.x - island.x) < island.half && Mathf.Abs(p.y - island.y) < island.half) return true;
+        return false;
     }
 
     public static Chart Whole(int worldSeed, ChartSettings settings = null, IEnumerable<ChartPlace> places = null)
@@ -328,7 +361,7 @@ public sealed class Chart
                 }
             }
         if (places != null)
-            foreach (var p in places) chart.visited[p.key] = new ChartPlace { key = p.key, x = Mathf.RoundToInt(World.Near(p.x, home.x)), y = p.y, city = p.city };
+            foreach (var p in places) chart.visited[p.key] = new ChartPlace { key = p.key, x = Mathf.RoundToInt(World.Near(p.x, home.x)), y = p.y, city = p.city, name = p.name };
         chart.whole = chart.round = true;
         chart.Take(home.x - World.Half, World.South, 0f);
         chart.Take(home.x + World.Half, World.North, 0f);

@@ -1,4 +1,4 @@
-// The chart's numbers (H10): how far the crew's eyes reach and how well what they see is charted, how the sea they pass is marked, how the chart's span is redrawn as the known world grows, and how the chart is drawn on its bark cloth.
+// The chart's numbers (H10, H12): how far the crew's eyes reach and how well what they see is charted, how near a name learned must be to an island to name it, how the sea they pass is marked, how the chart's span is redrawn (each redraw doubling it) as the known world grows, the day's sail its cord is knotted by (the economy's pace of the crew's slowest boat), and how the chart is drawn on its wide bark cloth.
 public sealed class ChartSettings
 {
     public static readonly ChartSettings Default = new();
@@ -16,6 +16,7 @@ public sealed class ChartSettings
     public float walkedFacing = 50f;
     public float landedWithin = 150f;
     public float summitShare = 0.8f;
+    public float nameWithin = 600f;
 
     public float seaCell = 100f;
     public float seaSeenMetres = 600f;
@@ -29,6 +30,7 @@ public sealed class ChartSettings
     public float easeSeconds = 4f;
     public int mostSteps = 24;
 
+    public AskPace pace = AskPace.Default;
     public float lookEverySeconds = 1f;
     public bool wholeChartUnlocked;
 
@@ -60,10 +62,10 @@ public sealed class ChartLook
     public int letter = 11;
     public int glyph = 7;
     public int roseRadius = 62;
-    public float cordShare = 0.22f;
-    public int mostKnots = 20;
+    public int cordInset = 18;
+    public int bigKnotEvery = 5;
     public float trackDots = 9f;
     public float knot = 3.2f;
-    public float leastIslandPixels = 14f;
-    public float mostGrown = 6f;
+    public float leastIslandShare = 1f / 90f;
+    public float islandGapShare = 1f / 350f;
 }

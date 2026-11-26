@@ -5,7 +5,7 @@ using System.Text;
 using NUnit.Framework;
 using UnityEngine;
 
-// The save as a plain snapshot (B173): a save of each version from 1 to 22 (the water aboard and the sea anchor from 18, B331; every boat from 19, B335; the game that wrote it from 20, B337; the chance moment from 21, B289; the patches from 22, X17), written as the code of its day wrote it (the old format, kept here as the fields each version had), loads to the same snapshot through SaveGame as through the old PauseMenu.Parse (kept here too), and to the game it held; and a save goes through the stores whole, its backup kept, written byte for byte as the old PauseMenu.Write wrote it.
+// The save as a plain snapshot (B173): a save of each version from 1 to 22 (the water aboard and the sea anchor from 18, B331; every boat from 19, B335; the game that wrote it from 20, B337; the chance moment from 21, B289; the patches from 22, X17; the crew's chart from 23, H12), written as the code of its day wrote it (the old format, kept here as the fields each version had), loads to the same snapshot through SaveGame as through the old PauseMenu.Parse (kept here too), and to the game it held; and a save goes through the stores whole, its backup kept, written byte for byte as the old PauseMenu.Write wrote it.
 public class SaveGameTests
 {
     static readonly ISaveFormat Json = new SaveJson();
@@ -37,7 +37,7 @@ public class SaveGameTests
             case long l: r.Append(l); break;
             case float f: r.Append(SaveJson.Number(f)); break;
             case double d: r.Append(SaveJson.Number(d)); break;
-            case string s: r.Append('"').Append(s).Append('"'); break;
+            case string s: r.Append('"').Append(s.Replace("\\", "\\\\").Replace("\"", "\\\"").Replace("\n", "\\n")).Append('"'); break;
             case object[] a:
                 if (a.Length == 0) { r.Append("[]"); break; }
                 r.Append("[\n");
@@ -74,6 +74,7 @@ public class SaveGameTests
     const long ChancePlace = 3L;
     const double ChanceBegan = 1220.5;
     const string ShipPatches = "AQGEegAAAAAAAAAA_patches-as-PatchPack-writes-them";
+    const string CrewChart = "chart 2\ncrew 120.5 0 0 0\nspan 2 100 -50 0 1 2040\ntrack\n";
     const long Island = 528280977412L;
     static readonly Vector3 RaftAt = new(101.5f, 0.25f, -42.75f), Feet = new(0.3f, 0.02f, -0.4f), Standing = new(5f, 1f, 6f);
     static readonly Vector3 AnchorStone = new(9f, -3f, 10f), CrewStanding = new(11f, 1f, 12f), NewMastAt = new(20f, 1f, 30f);
@@ -177,6 +178,7 @@ public class SaveGameTests
             n.Add("chance", new Node().Add("waiting", new Node().Add("kind", (int)ChanceKind.ChafedLine).Add("place", ChancePlace).Add("began", ChanceBegan)).Add("quietUntil", ChanceBegan + ChanceBook.Gap));
         if (version >= 22)
             n.Add("patches", new object[] { new Node().Add("thing", "the ship").Add("state", ShipPatches).Add("dials", new object[] { new Node().Add("name", "catches").Add("value", 2f) }) });
+        if (version >= 23) n.Add("chart", CrewChart);
         return Text(n);
     }
 
@@ -287,6 +289,7 @@ public class SaveGameTests
         if (version >= 20) e.game = "0.0.12";
         if (version >= 21) e.chance = new ChanceShared { waiting = new ChanceMoment { kind = (int)ChanceKind.ChafedLine, place = ChancePlace, began = ChanceBegan }, quietUntil = ChanceBegan + ChanceBook.Gap };
         if (version >= 22) e.patches.Add(new SaveGame.PatchesSaved { thing = "the ship", state = ShipPatches, dials = { new PaceRecord.Named { name = "catches", value = 2f } } });
+        if (version >= 23) e.chart = CrewChart;
         e.loomSince = version >= 7 ? LoomSince : World;
         return Loaded(e);
     }
@@ -306,6 +309,7 @@ public class SaveGameTests
         save.shipSets ??= new List<float>();
         save.shipSheets ??= new List<float>();
         save.patches ??= new List<SaveGame.PatchesSaved>();
+        save.chart ??= "";
         if (save.version < 7) save.loomSince = save.world;
         var pace = new PaceSettings { dayMinutes = save.pace.dayMinutes, startHour = save.pace.startHour, weatherPace = save.pace.weatherPace, weatherStart = save.pace.weatherStart }.WithKept(save.weather);
         if (save.version < 8) pace = PaceSettings.FromJson(PaceSettings.Inside(json, "pace"), pace, out _, true);
@@ -346,6 +350,25 @@ public class SaveGameTests
         var r = new StringBuilder();
         for (int i = 0; i < 6; i++) r.Append(h[i].ToString("x2"));
         return r.ToString();
+    }
+
+    [Test]
+    public void TheCrewsChartIsAFieldOfTheSaveAndAnOlderSavesIsANewChart()
+    {
+        var older = SaveGame.Parse(OldSave(22), Json, out _);
+        Assert.IsFalse(older.ChartKept);
+        Assert.AreEqual("", older.chart);
+        Assert.AreEqual(ChartSaved.Read.Empty, ChartSaved.Parse(older.chart, 1, null, out var fresh));
+        Assert.AreEqual(0, fresh.islands.Count);
+        Assert.AreEqual(-1, fresh.span.step);
+        var today = SaveGame.Parse(OldSave(SaveGame.Version), Json, out _);
+        Assert.IsTrue(today.ChartKept);
+        Assert.AreEqual(CrewChart, today.chart);
+        Assert.AreEqual(ChartSaved.Read.Read, ChartSaved.Parse(today.chart, 1, null, out var kept));
+        Assert.AreEqual(2, kept.span.step);
+        Assert.AreEqual(2040f, kept.span.daySail);
+        var again = SaveGame.Parse(Json.Write(today), Json, out _);
+        Assert.AreEqual(CrewChart, again.chart, "the chart goes through the save's text whole");
     }
 
     [Test]
