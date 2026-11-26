@@ -13,6 +13,7 @@ was about 4 minutes in T39's day, and has grown since. Every core test runs one 
 | `work/layers.mjs`, `work/modules.mjs`, `work/doc-paths.mjs`, `work/tool-paths.mjs`, each | under 1 s |
 | `dotnet build core`: from clean / nothing changed / one game file changed | 9.0 s / 1.6 s / 4.5 s |
 | `dotnet test core`, the whole plain set: 710 tests in 127 classes (10 more classes are long ones only) | **13 min 24 s** |
+| `dotnet test core --settings core/Tests/long.runsettings`, the long set (the batch's, the nightly's; not a landing's) | over 2 h here, stopped unfinished (28 min on the Mac); three of its tests had failed by then, on the tip, with no game code changed |
 | a landing, whatever it changed | **about 13.5 min** |
 
 The core's time by class: six classes are 63% of it, five of them the island maker's.
