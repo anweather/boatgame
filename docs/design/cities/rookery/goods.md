@@ -9,7 +9,7 @@ owner.
 The bird mountain's goods: **guano** (value 2, 20 kg a unit: cheap and heavy), **feathers** (not listed in `Goods`, so
 `Goods.Default`, 4) and **seabird egg** (food, 0.1 kg; value the default 4). On the organ pipes (seed 1's Fan) its own
 goods are seabird egg, samphire (food, spoils after 180 minutes of play) and guano. Proposed, worked here: feather quilts
-from the feather house, and seabird oil for lamps.
+from the feather seller, and seabird oil for lamps.
 
 ## What it needs
 
@@ -35,6 +35,6 @@ wants.
 
 ## Only here
 
-Proposed: the **feather quilt**, sewn in the feather house from sorted down. No other city sleeps under one, and a crew
+Proposed: the **feather quilt**, sewn in the feather seller from sorted down. No other city sleeps under one, and a crew
 that buys one sleeps warm aboard in the cold north. The city's one service found nowhere else is the **rope lift** at
 dusk (`cliff.onlyHere`).

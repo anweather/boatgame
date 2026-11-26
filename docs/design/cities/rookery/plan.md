@@ -27,7 +27,7 @@ has 1,107 people, so 221 houses are wanted, 55 of them poor; 221 are laid (167 g
 middle, 54 low.
 
 **What gave to fit the houses:** nothing; the first rows on the galleries held them. Had they not, the plots would have
-narrowed to 6.5 m fronts (`cliff.leastFront`), but not on both sides of a street: a cliff house backs against the face.
+narrowed to 6.5 m fronts (`cliff.leastFront`), but not on both sides of a street: a gallery house backs against the face.
 
 ## Major roads, minor streets and lanes
 
@@ -74,22 +74,9 @@ In Fan the plots are 94 % dwellings, 2 % market, 2 % craft, 1 % waterfront and 1
 
 ## The kit recipe of each building
 
-Every building type names the kit recipe it is raised from (C32, `BuildingType.kit`), all from the cliff city's own kit
-(`rookery`): its own where the kit has one, a borrowed recipe where it has none yet.
-
-| Building type | Raised from | |
-|---|---|---|
-| guano store | guano store | its own |
-| gallery house | cliff house | its own, under the kit's name |
-| gannet hall | eyrie hall | its own, under the kit's name |
-| rope lift house | rope lift | its own, under the kit's name |
-| feather seller | feather house | its own, under the kit's name |
-| nest-ledge hut | cliff house | borrowed |
-| egg cellar, rock store, fish landing | guano store | borrowed |
-| net loft | feather house | borrowed |
-| egg seller, guano trader, fishmonger, inn | feather house | borrowed, each with its own sign |
-| cave slip | egg market | borrowed: no slip recipe yet |
-| sky burial ledge | ledge rail | its marker: the furniture piece stands for the ground |
+Every building type is raised from a kit recipe of its own name and size, all from the cliff city's own kit (`rookery`;
+C36: before it most borrowed a near recipe, the cave slip the egg market's). None is borrowed and none merged; each
+recipe is described in [architecture.md](architecture.md).
 
 ## This city's towns
 
