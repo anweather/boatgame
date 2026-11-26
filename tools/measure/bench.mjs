@@ -41,7 +41,7 @@ for (const [i, file] of outs.entries()) {
   rmSync(file, { force: true });
   rmSync(drew, { force: true });
   if (outs.length > 1) console.log(`\nround ${i + 1} of ${outs.length}: ${file}`);
-  const code = await runGame(['-screen-width', w, '-screen-height', h, '-screen-fullscreen', '0', '-bench', file, '-logFile', log, ...more]);
+  const code = await runGame(['-screen-width', w, '-screen-height', h, ...(more.includes('-screen-fullscreen') ? [] : ['-screen-fullscreen', '0']), '-bench', file, '-logFile', log, ...more]);
   if (!existsSync(file)) { console.log(`no table: the game wrote nothing to ${file} (see ${log})`); process.exit(1); }
   if (code !== 0) { console.log(`the game ended with ${code} (see ${log})`); ended = code; }
   for (const l of columns(readFileSync(file, 'utf8'))) console.log(l);
