@@ -250,15 +250,13 @@ public class FarShapes : MonoBehaviour
                 if (p.Detail < had.plan.Detail && had.making == null && had.next == null) had.plan = p;
                 else if (p.Detail > had.plan.Detail && had.making == null && had.next == null)
                 {
-                    var made = p;
-                    had.nextPlan = made;
-                    had.next = Task.Run(() => IslandFar.For(made, seed).Packed());
+                    had.nextPlan = p;
+                    had.next = Packed(p, seed);
                     busy++;
                 }
                 continue;
             }
-            var plan = p;
-            far[key] = new Far { plan = plan, making = Task.Run(() => IslandFar.For(plan, seed).Packed()) };
+            far[key] = new Far { plan = p, making = Packed(p, seed) };
             busy++;
         }
         if (Application.isPlaying) return;
@@ -270,6 +268,8 @@ public class FarShapes : MonoBehaviour
             f.making = null;
         }
     }
+
+    static Task<ForestFar.Shape> Packed(IslandPlan plan, int seed) => Task.Run(() => IslandFar.For(plan, seed).Packed());
 
     static void Raise(Far f, ForestFar.Shape s)
     {
