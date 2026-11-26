@@ -104,6 +104,12 @@ All ADRs are in `docs/design/adr/` (index `docs/design/DECISIONS.md`). The ones 
   one city). On seeds 1 to 5 the canoe at 1.8 to 3.1 h, the ship ordered at 3.9 to 10.0 h, a paid job every 25 to 38
   minutes in the raft's and canoe's eras, the crew 21 to 22% of the coins at 150 h with every other economy target
   held (`PlayedCrewTests.ThePaceAgainstTheReference`).
+- **The ship in a great storm over many starts, in the core** (B338 with B327, branch
+  `task/B338-the-ship-in-a-great-storm`, its Unity half waiting): a storm's gusts top out at 1.4 times its wind; laid at 24
+  places and moments, lying beam-on with nobody pumping she is lost in 21 of 24 (5.9 to 12 minutes, the middle start 9.4),
+  and she lives all 24 pumped by two, held head to sea or on her sea anchor; tuned by a great storm's crests (reach,
+  inflow, surge, how square they must meet her), her ballast, her water's free surface and a larger sea anchor. Three kept
+  answers fail on the stiffer ship (one rower into the wind, her running speed, 100 m3 in still water): the owner's to rule.
 - **Waiting to merge, on branches:** `task/F11-the-sky-from-the-sky` (the night sea no brighter than its sky: night mended,
   three views fail that passed; the user's to judge on the pictures); the world-design session's
   `origin/claude/boat-game-gameplay-loop-kdgtlr` (the loop and navigation prototypes, the economy's tasks K22 to K26 and

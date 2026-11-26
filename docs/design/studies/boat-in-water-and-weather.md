@@ -271,11 +271,39 @@ sails were down). Each answer is a named number, to change later:
   down and nobody bailing the ship fills and goes over at 575 s (9.6 minutes); bailed by two, turned head to sea, or on
   her sea anchor, she lives the 12 minutes. One hand bailing her moves 0.12 m3 a stroke (`ShipPlan.BailScoop`; a bucket
   0.008), what two need to keep up with what comes aboard. How fine the edge is: at 6.0 she lives the 12 minutes
-  left beam-on, at 6.8 she goes over at 7.5 minutes.
+  left beam-on, at 6.8 she goes over at 7.5 minutes. That was one place and moment (B326); since B338 the rule is judged
+  over 24 (below).
 - **Her roll period:** 5.1 s, unchanged.
 
 `node tools/check/sailing.mjs hull`; `HullWindTests`; the table's ship rows now lie 12 minutes, the heading held exactly
 (`CoreBody.holdHeading`). The kept lines that moved: https://github.com/anweather/boatgame/tree/549c35ee/docs/backlog/pictures/B307/kept-lines.txt.
+
+## The ship in a great storm over many starts (B338, with B327's gusts, 2026-11-25)
+
+The user's ruling (2026-11-23) is now judged over 24 places and moments fixed by the seed, not one
+(`QuickRun.ShipOverStarts`, `ShipInAStormTests`, `node tools/check/sailing.mjs storm`). She is laid along the sea's
+surface moving with its water, in the great storm's sea with a storm's gusts (capped at 1.4 times the wind, B327), and
+left 12 minutes. Lying beam-on is held beam-on, as the table holds her: left free she falls off stern to the sea in one
+to three minutes and lives (6 of 8 starts, measured on the way to the tuning, not on its numbers).
+
+| Way, 24 starts | Before: no gusts | Before: capped gusts | After |
+|---|---|---|---|
+| Lying beam-on, nobody pumping | lost 9 (1.0, middle lived, 9.1 min) | lost 19 (0.2, 6.0, 11.3 min) | lost 21 (5.9, 9.4, 12.0 min) |
+| Lying beam-on, two at the pumps | | lost 18 (0.2, 5.6, 10.4 min) | lost 0 |
+| Held head to sea, nobody pumping | | lost 0 | lost 0 |
+| Her sea anchor streamed from beam-on | | lost 2 (0.2 and 0.9 min) | lost 0 |
+
+Before, she went over dry: a gust held at 1.4 times the wind for ten seconds on a 12 m crest rolled her past 70 degrees,
+at any minute, pumps or none. The numbers that changed: a great storm's crests reach 8.5 times a gale's height over a
+gunwale (6.4), pour in 8 times as fast (6.4), push with a quarter of a gale's surge (all of it), and come aboard as the
+cube of how square her side faces them (as it faces them); her ballast 0.6 m lower (0); her water's weight follows all of
+its run on the lower deck (0.3 of it); her sea anchor 14 m2 (7). Dry she now rides the gusts; lying beam-on she takes in
+about 5 m3 a minute and goes over at 40 to 60 m3; two at the pumps keep her under 30. What her crew sees in the minutes
+before (`RollWatch`, the lost starts' average): 5 minutes before, a roll of 27 degrees rms (22 the minute before) and
+29 m3 in her; 2 minutes before, 32 degrees and 45 m3; 1 minute before, 33 degrees, water coming aboard 16% of the
+minute and 50 m3. Head to sea she rolls 5 degrees rms with 8 m3 in her. The stiffer ship has its costs, the owner's to
+weigh: one player no longer rows her into a fresh wind (-0.3 knots, 0.5 before), she runs 7% over the plan's speed
+(8.2 knots against 7.6), and 100 m3 aboard puts her over in still water.
 
 ## Smaller things the sea core did
 

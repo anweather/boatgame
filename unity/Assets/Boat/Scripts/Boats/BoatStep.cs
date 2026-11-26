@@ -13,6 +13,7 @@ public sealed class BoatStep
     public bool ConeOnLine;
     public readonly Rudder Rudder;
     public readonly Bilge Bilge;
+    public readonly RollWatch Watch = new RollWatch();
     public readonly List<ICrew> Crew;
 
     public IBody body;
@@ -142,6 +143,7 @@ public sealed class BoatStep
         Bilge.bailers = bailing + buckets;
         Bilge.ported = Ports(design, dt);
         Bilge.Step(body, hull, dt);
+        Watch.Step(body, Bilge, dt);
         if (blades && !PortsShut) Oars.ApplyBlades(body, dt, seaHeightAt, hull.WaterVelocity);
         else Oars.Apply(body, WaterlineOf(design), dt, depthAt);
         Rudder.Apply(body, hull.WaterVelocity);
@@ -216,7 +218,7 @@ public sealed class BoatStep
             nearest = Mathf.Max(nearest, deep);
             if (deep > 0f) flow += PortFlow * d.portArea * Mathf.Sqrt(2f * 9.81f * deep);
             if (hull.Breaking && deep > -hull.Reach)
-                flow += hull.Inflow * wide * hull.BreakingAt(at) * Bilge.Facing(d.ports[i].x < 0f ? -outward : outward, hull.CrestVelocity);
+                flow += hull.Inflow * wide * hull.BreakingAt(at) * Mathf.Pow(Bilge.Facing(d.ports[i].x < 0f ? -outward : outward, hull.CrestVelocity), hull.Square);
         }
         if (d.portsShutThemselves)
         {
