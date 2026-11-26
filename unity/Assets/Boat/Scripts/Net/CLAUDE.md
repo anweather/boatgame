@@ -98,6 +98,8 @@ stops only this clone's build, by its path, never another clone's.
 - `hurry` (90): both aboard the raft, laid 600 m off the village's dock facing away; both sit and the game
   hurries (B131, `Net/NetHurryTest`), then the host stands. Prints the host's `HURRY` lines and, by the shared
   clock, how often both machines had the same multiplier and how far apart they had the raft.
+- `land` (150, L17): things left on land stay there (`Net/NetLandTest`, `../Land/CLAUDE.md`); prints its NET LAND
+  lines: each beach thing's place laid, 6 km off, back and loaded, and where each machine has the far bundle and sail.
 - `leave` (70, B333): both aboard; the host launches the village's canoe, hurries the world 30 times for 20 s (ten
   minutes) and leaves the session; the joiner, begun with a save of its own (`net.mjs` writes it into the joiner's
   save folder), logs how far its world's clock jumped as the session ended and the canoe's step before and after, then

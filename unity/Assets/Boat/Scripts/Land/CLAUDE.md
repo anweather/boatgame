@@ -268,7 +268,16 @@ every `Loose`:
 
 A thing is one of:
 
-- free (the host's physics, `Flotsam`);
+- free (the host's physics, `Flotsam`); **every kind lies still again (L17)** once it has rested ashore for 2 s
+  (`LooseThings.Rests`, timber's rule for them all), so it stays where it lies while its island is not built; a free
+  thing over land whose island has no ground on the host (sailed past 4.6 km, a load, or a joiner far from the host
+  letting it go) is held still on its plan's ground (`HeldOffGround`: `Islands.SolidAt`, `Strewn.On`; a `LOOSE ...
+  held` line) and laid on the ground's collider once it is built (`LayOnGround`, `LOOSE ... laid`). The village's new
+  mast the same (`VillageMast.Rests`: `LieAt`). A joiner's pull of flax is found by the stand's island and number
+  from the seed's flax plan when the host has not raised that island (`LooseThings.StandAt`). Checked by
+  `make/net.mjs <folder> 150 local land` (`Net/NetLandTest`: a woven sail, resin and the new mast on the village's
+  beach, the host 6 km off and back, saved and loaded; the joiner pulls flax and lets a sail go 4 km from the host)
+  and `-loose-many` in a build (`Net/LooseManyTest`: 200 bundles let go on the beach, then the frame times);
 - used (laid);
 - held (by a client, in a hand or both);
 - aboard a boat (a child of it, its collider off, weighed where it lies:

@@ -150,6 +150,16 @@ public partial class Islands : MonoBehaviour
         return null;
     }
 
+    public bool SolidAt(Vector2 xz)
+    {
+        foreach (var b in built.Values)
+        {
+            var d = xz - b.plan.centre;
+            if (Mathf.Abs(d.x) < b.plan.half && Mathf.Abs(d.y) < b.plan.half) return b.root != null && b.solid && b.collider != null;
+        }
+        return false;
+    }
+
     public IslandPlan PlanAt(Vector2 xz)
     {
         foreach (var b in built.Values)
