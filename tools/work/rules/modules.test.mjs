@@ -71,6 +71,20 @@ test('a reach added across the map fails the lint; one taken out lowers the coun
   assert.deepEqual([taken.errors.length, taken.old, taken.gone], [0, 0, ['Shaders/Sea.shader global:_FireAt']]);
 });
 
+test('a known reach used once more than its line holds fails the lint; one used less is a note', () => {
+  const f = files();
+  f.set(B + 'Scripts/Sea/Sea.cs', f.get(B + 'Scripts/Sea/Sea.cs').replace('void Update() {', 'void Update() { var isles = Islands.Instance;'));
+  const known = 'Scripts/Sea/Sea.cs type:Islands  1  sea>land\nShaders/Sea.shader global:_FireAt  1  sea>land\n';
+  const held = reachFindings(f, mapText, known);
+  assert.deepEqual([held.errors.length, held.notes.length, held.old], [0, 0, 2]);
+  f.set(B + 'Scripts/Sea/Sea.cs', f.get(B + 'Scripts/Sea/Sea.cs').replace('var isles = Islands.Instance;', 'var isles = Islands.Instance; var more = Islands.Instance;'));
+  const grown = reachFindings(f, mapText, known);
+  assert.equal(grown.errors.length, 1);
+  assert.match(grown.errors[0], /Scripts\/Sea\/Sea\.cs:1: module: sea reaches land \(type Islands\) 2 times, over the 1/);
+  const fell = reachFindings(f, mapText, known.replace('type:Islands  1', 'type:Islands  3'));
+  assert.deepEqual([fell.errors, fell.notes], [[], ['Scripts/Sea/Sea.cs type:Islands: 2 uses, 3 listed in tools/work/modules-known.txt (the curator lowers it)']]);
+});
+
 test('the cycles are the knots of modules that reach each other', () => {
   const edges = new Map([['a', new Set(['b'])], ['b', new Set(['c'])], ['c', new Set(['a'])], ['d', new Set(['a'])]]);
   assert.deepEqual(cycles(edges, ['a', 'b', 'c', 'd']), [['a', 'b', 'c']]);
