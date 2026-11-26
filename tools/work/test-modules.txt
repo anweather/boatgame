@@ -104,6 +104,7 @@ PalmGroveTests                   look
 PalmPlanTests                    look
 PathEverySeedTests               landplan
 PegTests                         boats
+PsoLibraryTests                  player
 QuickRunTests                    sky player
 RaftTests                        boats
 ReachTests                       far
@@ -140,6 +141,7 @@ SolidTrunksTests                 sea
 StartingWindTests                sky
 StormSeaRaftTests                boats editor
 StormSightTests                  sky
+StormSwellAheadTests             sky
 StormSwellTests                  sea editor
 StormTests                       sky
 StrewnTests                      land
