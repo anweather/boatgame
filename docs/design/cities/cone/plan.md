@@ -70,13 +70,9 @@ fish landing. Two works spurs (major roads from the major roads to works lying o
 
 **The recipes.** Every building type names the kit recipe it is raised from (`CityThemes.cs`, the cone kit's):
 
-- **Its own:** the terrace house, the fire temple, the forge, the bath house and the plume watchtower by their own
-  names; the fern hut is raised as the terrace house.
-- **Borrowed** (another type's recipe of the cone kit, with its own sign): the black-sand slip, the inn and the pumice
-  stores as the bath house; the obsidian works, the knapper, the sulphur seller, the bakery, the fishmonger and the fish
-  landing as the forge; the ash field as the stair-street gate (its gate or marker; the ground itself has no recipe).
-
-Proposed: recipes of their own for the borrowed types, the slip's first (an open question C32 left).
+Every one of its sixteen types is raised from a recipe of its own name (C36), none borrowed and none merged: the yard
+(the black-sand slip) first, then the fern hut, the obsidian works, the shops, the pumice store, the ash field (behind
+a stair-street gate) and the fish landing. What each is: [architecture.md](architecture.md).
 
 ## Its towns
 

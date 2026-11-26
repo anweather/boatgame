@@ -34,12 +34,6 @@ Recommended: lay the plume watchtower always (the theme's one thing done only he
 city's size. On seed 1's Niras (a 379 m dome, 56 % of the city's disc on land) none of them, nor the black-sand slip, found
 a plot; only the pumice store, the ash field and the shops were laid.
 
-## Do the plan and the kit agree on sizes and roles?
-
-Recommended: bring the plan to the kit. The plan's fire temple is 24 x 24, the kit's 22 x 22; the plan's forge is 6 x 12
-and its bath house 14 x 18 (works, a front), the kit's 6 x 10 and 10 x 12 (shops, open). The fern hut, the black-sand slip,
-the obsidian works and the pumice store have no kit recipe yet.
-
 ## Can a crew climb with the fire-keepers?
 
 Recommended: yes, as walking, nothing more: the keepers set out up the Stair before dawn each game day; a crew that walks
