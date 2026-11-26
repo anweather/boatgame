@@ -56,6 +56,15 @@ and the sailing word follows once in brackets.
   biomes and landforms it fits and the thing done only there. Nine in all, five drawn a world; the giant's always on the
   giant, the hulks' wherever the ground fits it.
 
+**City compendium**
+: The one place a great city is described (C34, `docs/design/cities/`): a folder a city theme with its region,
+  materials, architecture, furniture, plan, people, goods, voice and open questions. Written first; the code follows it.
+
+**Voice** (a people's)
+: How the people of one city speak (C34, a city's `voice.md` and `voice.json`): the rhythm of their sentences, their
+  greetings, yes and no, oaths, sayings, own words, tics and the landmarks they give directions by. Words that belong to
+  the world, for dialogue; never interface text.
+
 **Open plot** and **front**
 : In a city's plan (C30), a plot whose building has an inside to walk into (the great building, the market's shops, the
   inn) and one that is a front only (an ordinary house).

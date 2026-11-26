@@ -1,0 +1,16 @@
+{
+  "theme": "<the theme's id in the code>",
+  "name": "<the city in words>",
+  "rhythm": "<a line: how they speak and why>",
+  "greetings": ["<a greeting>"],
+  "leaveTakings": ["<a leave-taking>"],
+  "yes": ["<yes>"],
+  "no": ["<no>"],
+  "thanks": ["<thanks>"],
+  "oaths": ["<what they swear by>"],
+  "sayings": ["<ten or more sayings>"],
+  "ownWords": [{ "word": "<their word>", "meaning": "<its plain meaning>" }],
+  "tics": ["<a tic of speech or of body>"],
+  "landmarks": ["<what they give directions by>"],
+  "neverSaid": ["<what they never say>"]
+}

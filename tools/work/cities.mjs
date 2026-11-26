@@ -1,0 +1,88 @@
+// The city compendium's guard (C34): every city theme in the code (`CityThemes.cs`, its `T("id", ...)`) has a folder in `docs/design/cities/`, named by the city's building kit id (`City/*Kit.cs`, matched by the city's name in words; the theme's own id where it has no kit), holding every file of the compendium, and each folder's `voice.json` parses and holds every key a dialogue system will read. Run as `node tools/work/cities.mjs`; it prints what is missing and fails, or prints "the compendium holds every city".
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { root } from '../lib/machine.mjs';
+
+export const themesFile = 'unity/Assets/Boat/Scripts/IslandMaker/CityThemes.cs';
+export const kitsDir = 'unity/Assets/Boat/Scripts/IslandMaker/City';
+export const compendium = 'docs/design/cities';
+export const files = ['README.md', 'region.md', 'materials.md', 'architecture.md', 'furniture.md', 'plan.md', 'people.md', 'goods.md', 'voice.md', 'voice.json', 'open-questions.md'];
+export const lists = ['greetings', 'leaveTakings', 'yes', 'no', 'thanks', 'oaths', 'sayings', 'tics', 'landmarks', 'neverSaid'];
+export const keys = ['theme', 'name', 'rhythm', ...lists, 'ownWords'];
+
+export function themesIn(source) {
+  return [...source.matchAll(/\bT\(\s*"([a-z]+)"\s*,\s*"([^"]+)"/g)].map((m) => ({ id: m[1], name: m[2] }));
+}
+
+export function kitsIn(sources) {
+  const kits = new Map();
+  for (const text of sources) {
+    const id = /const string Id = "([a-z]+)"/.exec(text);
+    const city = /new KitCity\(\s*Id\s*,\s*"[^"]*"\s*,\s*"[^"]*"\s*,\s*"([^"]+)"/.exec(text);
+    if (id && city) kits.set(city[1], id[1]);
+  }
+  return kits;
+}
+
+export function folderOf(theme, kits) {
+  return kits.get(theme.name) ?? theme.id;
+}
+
+export function voiceFaults(text, id) {
+  let voice;
+  try {
+    voice = JSON.parse(text);
+  } catch (e) {
+    return [`voice.json does not parse: ${e.message}`];
+  }
+  const faults = [];
+  for (const k of keys) if (!(k in voice)) faults.push(`voice.json lacks "${k}"`);
+  if ('theme' in voice && voice.theme !== id) faults.push(`voice.json's theme is "${voice.theme}", not "${id}"`);
+  for (const k of lists) if (k in voice && (!Array.isArray(voice[k]) || voice[k].length === 0 || voice[k].some((s) => typeof s !== 'string' || !s.trim()))) faults.push(`voice.json's "${k}" is not a list of words`);
+  if ('sayings' in voice && Array.isArray(voice.sayings) && voice.sayings.length < 10) faults.push(`voice.json has ${voice.sayings.length} sayings, fewer than ten`);
+  if ('ownWords' in voice && (!Array.isArray(voice.ownWords) || voice.ownWords.length === 0 || voice.ownWords.some((w) => !w || typeof w.word !== 'string' || typeof w.meaning !== 'string'))) faults.push('voice.json\'s "ownWords" is not a list of a word and its meaning');
+  return faults;
+}
+
+export function faults({ source, kits = new Map(), has, read }) {
+  const found = [];
+  const themes = themesIn(source);
+  if (themes.length === 0) found.push(`no city theme found in ${themesFile}`);
+  for (const t of themes) {
+    const folder = folderOf(t, kits);
+    const dir = `${compendium}/${folder}`;
+    if (!has(dir)) {
+      found.push(`${dir}: no folder for ${t.name}`);
+      continue;
+    }
+    for (const f of files) if (!has(`${dir}/${f}`)) found.push(`${dir}/${f}: missing`);
+    if (has(`${dir}/voice.json`)) for (const v of voiceFaults(read(`${dir}/voice.json`), folder)) found.push(`${dir}/${v}`);
+  }
+  for (const f of files) if (!has(`${compendium}/_template/${f}`)) found.push(`${compendium}/_template/${f}: missing`);
+  return found;
+}
+
+const at = (p) => path.join(root, p);
+
+export function kitsHere() {
+  return kitsIn(readdirSync(at(kitsDir)).filter((f) => f.endsWith('Kit.cs')).map((f) => readFileSync(at(`${kitsDir}/${f}`), 'utf8')));
+}
+
+export function faultsHere() {
+  return faults({ source: readFileSync(at(themesFile), 'utf8'), kits: kitsHere(), has: (p) => existsSync(at(p)), read: (p) => readFileSync(at(p), 'utf8') });
+}
+
+export function foldersHere() {
+  return readdirSync(at(compendium), { withFileTypes: true }).filter((d) => d.isDirectory() && !d.name.startsWith('_')).map((d) => d.name);
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const found = faultsHere();
+  const kits = kitsHere();
+  const themes = themesIn(readFileSync(at(themesFile), 'utf8')).map((t) => folderOf(t, kits));
+  for (const f of foldersHere()) if (!themes.includes(f)) console.log(`${compendium}/${f}: a folder for no theme in the code (a city written first, its code to follow)`);
+  for (const f of found) console.log(f);
+  if (found.length) process.exit(1);
+  console.log(`the compendium holds every city (${themes.length})`);
+}

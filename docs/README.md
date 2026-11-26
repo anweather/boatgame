@@ -13,6 +13,7 @@ project's own topic files are in `unity/docs/`, mapped by `unity/CLAUDE.md`; the
 | `design/DECISIONS.md` | The decisions' index, one line each |
 | `design/adr/` | One file a decision (ADR), numbered |
 | `design/MODULES.md` | The modular approach on one page (D22), and where it stands |
+| `design/cities/` | The city compendium: one folder a great city (its region, materials, architecture, furniture, plan, people, goods and voice), how a new city is added; written first, the code follows it |
 | `design/PROTOTYPES.md` | What to prototype, in what order, and what each answers |
 | `design/paper/` | The paper prototypes' rules and their boats |
 | `design/studies/` | Studies and reviews: the audit of 2026-11-22, the modules, the gameplay loop, the storm sea, the boat in water and weather |

@@ -6,7 +6,8 @@ pictures and the lists of views, `measure/` the measurers by area, `lib/` what t
 first line and with `--help`. Run them from the repo's root (`node tools/<folder>/<name>.mjs`); from `unity/`,
 `node ../tools/<folder>/<name>.mjs`. Below, a tool is named by its path inside `tools/`. A tool's path named anywhere
 live that is not there fails the tools' tests (`work/tool-paths.mjs`), and so does a doc's path or a Markdown link to a doc
-that is not there (`work/doc-paths.mjs`, T77).
+that is not there (`work/doc-paths.mjs`, T77). The city compendium (`docs/design/cities/`) must hold a folder for every city theme in the code, each
+with every file and a `voice.json` that parses and holds every key (`work/cities.mjs`, C34).
 
 ## Every tool
 
@@ -17,6 +18,7 @@ from there.
 | Tool | What it proves | Takes |
 |---|---|---|
 | `work/lint.mjs` | no comment on a new or changed line, no direct read of Unity's time (`game-clock.md`), no `TestContext.WriteLine(` in a test, nothing that touches Unity in a MonoBehaviour's or ScriptableObject's field initializer (T33: it leaves the component's other fields empty), one writing class for each shader global (T56, D20: `work/rules/globals.mjs`; `_CloudsFromPass`, `_CloudStepScale` and `_FlashColor`, two writers each, warn until their task), the far field's rules (F02, F05, F06, D20: `work/rules/far.mjs`: `unity_FogColor` read only in `Air.hlsl`, the world's drop written once, no screen read in far or sky shaders, the sea's own listed by function; T62: the screen reads in a shader both near and far, which run on far pixels too, at most `MostFarPixelReads`, 0 since F07: the sea's screen reads are only in its near water's include, `SeaNear.hlsl`, and a screen read anywhere else in the sea's files fails), no new reach across the module map (R01, D22: `work/rules/modules.mjs`; the old ones in `work/modules-known.txt`, the curator's, their count printed); ends "no errors" | seconds |
+| `work/cities.mjs` | the city compendium (`docs/design/cities/`, C34) holds a folder for every city theme in `CityThemes.cs` (named by its kit id), every file of `_template/` in each, and a `voice.json` that parses with every key; its test `work/cities.test.mjs` runs with the tools' tests | a second |
 | `work/layers.mjs [base]` | which layers (near, middle, far, sky, shared; `tools/work/layers.txt`, T56, D20) the branch's changes touch since base, and the checks each needs; a file under `unity/Assets/Boat/` in no row fails it; `--all` every script and shader with its layer, `--tasks 10` the last ten task commits | seconds |
 | `work/modules.mjs [base]` | the module map (R01, D22; `tools/work/modules.txt`): module by module what each uses and what uses it, the cycles, the twenty worst reaches by count and by cost (commits touching both ends, from git), the module pairs by cost, the functions most tasks edit, the values with several writers, and what the method does not see; with a base, the modules (and layers) the branch touches; `--reaches <from> [to]` every reach out of a module, `--known` the list `work/modules-known.txt` holds (the curator's). The write-up of 2026-11-22: `docs/design/studies/modules-2026-11-22.md` | seconds |
 | `make/compile.mjs [build]` | the Editor takes in changed files and compiles: C# errors, then "compiled"; `build` also rebuilds the scene | 1 to 2 min with the tests |
