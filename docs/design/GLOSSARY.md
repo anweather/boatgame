@@ -1131,6 +1131,14 @@ and the sailing word follows once in brackets.
 : The economy's book of coins moved (K28): who paid whom and what for, so the flows between the crew, each
   settlement and the trade ships can be read. It only counts.
 
+**Played crew** (a crew played by the core)
+: A computer crew that plays the gameplay loop in the core with real minutes (K09, `PlayedCrew`): it sails at its
+  boat's speed, meets the weather's storms, lands, loads, fishes and waits, takes asks and carries cargo, pays its
+  way and saves for the canoe, the ship and the village's works, so the hours to each and the coins earned a minute
+  can be read. Its hours are counted two ways: the **player's hours** (a passage hurried or a wait rested through
+  takes a quarter of the time the world's clock shows) and the world's clock's own. It is a measuring tool, not a
+  player in the game.
+
 **Weapon**
 : A thing a hand holds to fight with (D24): a boat hook, an oar, a harpoon, a
   club. Holding it decides what the hand does, as with any held thing (D7).

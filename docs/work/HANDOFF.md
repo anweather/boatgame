@@ -90,6 +90,13 @@ All ADRs are in `docs/design/adr/` (index `docs/design/DECISIONS.md`). The ones 
   with upkeep of the works and the boats and a rich chest's orders (the owner's two open questions, built as
   recommended) and a ledger of who paid whom. The crew holds 18 to 19% of the coins at 100 and 300 days, not 62% and
   90%; no chest goes poor; asks paid short 0.4% of what was offered. Not in the game yet.
+- **A crew played by the core** (K09, on `task/K09-a-crew-played-by-the-core`, from K28's branch): `PlayedCrew` sails,
+  meets the weather's storms, lands, fishes and waits in real minutes (a passage hurried four times), takes and strings
+  asks, carries cargo, pays its way and saves for the canoe, standing and the ship, then the works.
+  `PlayedCrewTests.ThePacingTable` (long) prints 40 and 150 hours, seeds 1 to 3, beside a crew that only does asks and
+  one that only trades; `WhatWouldBringThePaceToTheOwnersReference` (long) the levers. The canoe at 2.1 to 4.2 hours,
+  the ship ordered at 6.6 and 21 hours on seeds 2 and 1 and never on seed 3 (its city 88 km of canoe legs away).
+  A measuring tool; nothing in the game uses it.
 - **Waiting to merge, on branches:** `task/F11-the-sky-from-the-sky` (the night sea no brighter than its sky: night mended,
   three views fail that passed; the user's to judge on the pictures); the world-design session's
   `origin/claude/boat-game-gameplay-loop-kdgtlr` (the loop and navigation prototypes, the economy's tasks K22 to K26 and

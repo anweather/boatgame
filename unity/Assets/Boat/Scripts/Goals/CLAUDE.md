@@ -1,7 +1,7 @@
 # Goals: deeds, asks, coins (D25)
 
 The gameplay loop's rules, plain C# built in the core (`core/World/World.csproj` takes every file here) and
-tested there (`core/Tests/GoalsTests.cs`, `core/Tests/EconomyTests.cs`). It uses only the `world` module (`Seeded`); nothing in the game uses it
+tested there (`core/Tests/GoalsTests.cs`, `core/Tests/EconomyTests.cs`, `core/Tests/PlayedCrewTests.cs`). It uses only the `world` module (`Seeded`); nothing in the game uses it
 yet. The study behind it: `docs/design/studies/gameplay-loop-2026-11-23.md`.
 
 ## Its face
@@ -115,6 +115,45 @@ tenth to a third and not climbing, no chest under a tenth of its start over ten 
 world, asks paid short under a tenth of what was offered, the canoe in 2 to 4 hours and the ship ordered in 6 to 10),
 printing the chests and who paid whom; `EachRuleOfK28AndWhatTheWorldIsWithoutIt` takes each rule out alone.
 
+## A crew played by the core (K09)
+
+`PlayedCrew` (`CrewSea.cs`: `ICrewSea`, `CrewStorm`, `CrewPace`, `CrewPlays`, `CrewTime`) plays the loop on an
+`Economy` with real minutes, the loop prototype's computer crew (`tools/loop/crew.js` on
+`claude/boat-game-gameplay-loop-kdgtlr`) its model. It is a measuring tool; nothing in the game uses it.
+
+- **The sea it asks** (`ICrewSea`, an `IAskWorld`): its `Places`; `WayKm(from, to, reachKm)`, the way by legs no
+  longer than the boat's reach (`AskPace`: the raft 8 km, the canoe 25, the ship any); `Ahead(...)`, the first storm
+  overhead on that way for a boat leaving then at its speed (`CrewStorm`: how far out, how long overhead). The goals
+  module knows no positions: the test's sea (`core/Tests/PlayedCrewTests.cs`) lays the economy's five settlements and
+  the forest island on each seed's own sea (home, the downs at the nearest great city along the home lane, the rest
+  turned to that lane and set on the nearest real island; every real island within 70 km a place to pass) and asks
+  `Storms.Weather.Here` every 30 s of the passage.
+- **Two clocks:** `now` is the world's clock (the economy's day every 20 minutes of it, deadlines, storms, fish);
+  `played` is the player's (`CrewPace.hurryTimes`, 4, as `Hurry.Top`: a passage hurried and a wait rested through
+  pass four times as fast; a storm's signs, landing, work ashore and fishing do not). `Play(until)` runs to `until`
+  seconds of the player's; the tally (`CrewTally`) counts time, era and milestones on the player's clock.
+- **What it does** (each number a `CrewPace` field): lands (2 minutes, the ship 6 at anchor), calls at a settlement
+  (3), loads (1 an item), gathers (timber 4 a log, resin 2), fishes a feast at the day's catch of a fisher who reads
+  the signs (21 fish in 5:00 to 20:00 of a day, `FishingTests.ADaysFishingFromARaft`, so 12.5 minutes of a 20-minute
+  day), sounds (4 a cast). A storm signed within `signMinutes` (15) of leaving is waited out ashore 5 minutes at a time;
+  one signed at sea is turned back from when the way back is shorter than its lead, else ridden out (the canoe parts a
+  line, the raft is holed and loses its cargo, the ship sails through); `Deed.Weathered` is recorded.
+- **How it chooses:** an ask is scored by its pay (coins and the goods it can carry, less goods bought) over the
+  minutes it adds to the places already on the crew's way (`Tour`), so two lying the same way cost little more than
+  one; at most 3 held; deadlines first, then nearest. Cargo: the good that pays most to the next place, within the
+  far chest's spare. Idle, it sails to the board that paid best for the time to reach it (`guessBronzeAMinute`, 2,
+  for one unseen), or waits for the next board. Goals in order: the canoe (its kit gathered at the forest island,
+  `BuildCanoe` at home, keeping `Float`), standing at the city (once it has six tenths of the ship's price it lives at
+  the city and takes only its asks), the ship ordered and launched there, home's works, a second ship. `CrewPlays`:
+  `AsksOnly` never buys cargo; `TradeOnly` takes asks only until the canoe. Harm comes from storms and unkept wear
+  (`lineEveryDays` and its like, K28's test schedule, are 0); repairs keep the float.
+- **What-ifs** (fields, default off): `paidWhereDone` (claimed where the last step is done, not back at the giver),
+  `wearHoursADay`; with `AskPace.bronzeAMinute` and `ShipPrice.standing` they are the levers
+  `PlayedCrewTests.WhatWouldBringThePaceToTheOwnersReference` tries.
+
+`PlayedCrewTests.ThePacingTable` (long) prints 40 and 150 hours, seeds 1 to 3, the three crews; `FortyHoursOfTheCrewThatDoesEverything`
+and `TheFirstHoursOfTheCrewsLog` (each voyage, ask taken and paid) are quick.
+
 ## Rules
 
 - Nothing here reads the clock, the scene or another module: it is told deeds and times.
@@ -131,5 +170,5 @@ printing the chests and who paid whom; `EachRuleOfK28AndWhatTheWorldIsWithoutIt`
 - Not saved yet: a save will need the journal's asks and deeds and the hoards (`../Save/CLAUDE.md` for how a field
   is added).
 
-Checks: `dotnet test core --filter "FullyQualifiedName~GoalsTests|FullyQualifiedName~EconomyTests|FullyQualifiedName~LoopPaceTests"` (`EconomyTests.AHundredDaysOfFiveSettlementsKeepEveryCoin`
+Checks: `dotnet test core --filter "FullyQualifiedName~GoalsTests|FullyQualifiedName~EconomyTests|FullyQualifiedName~LoopPaceTests|FullyQualifiedName~PlayedCrewTests"` (`EconomyTests.AHundredDaysOfFiveSettlementsKeepEveryCoin`
 prints the hundred days' table); `dotnet run --project core/Islands -c Release -- asks 1 5`.
