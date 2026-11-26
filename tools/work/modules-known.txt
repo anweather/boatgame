@@ -24,10 +24,6 @@ Scripts/Life/Fish.cs type:Sailor  1  life>player
 Scripts/Look/BirdShape.cs type:BirdKind  4  look>life
 Scripts/Look/FishShape.cs type:FishKind  3  look>life
 Scripts/Look/Paint.cs type:DockDeck  2  look>land
-Scripts/Look/RobotBody.cs type:Arms  3  look>player
-Scripts/Look/RobotBody.cs type:Boat  1  look>boats
-Scripts/Look/RobotBody.cs type:Hurry  1  look>player
-Scripts/Look/RobotBody.cs type:Rest  14  look>player
 Scripts/Net/NetSession.cs type:FrameMeter  1  net>measure
 Scripts/Net/NetSession.cs type:HelmHud  1  net>menu
 Scripts/Net/NetSession.cs type:NetAshoreHandsTest  1  net>measure
@@ -60,15 +56,13 @@ Scripts/Play/Hurrying.cs type:NetSailor  1  player>net
 Scripts/Play/Sailor.cs type:NetSailor  3  player>net
 Scripts/Play/Sailor.cs type:PauseMenu  1  player>menu
 Scripts/Play/SailorHands.cs type:NetSailor  2  player>net
-Scripts/Save/SaveGame.cs type:FlaxPull  2  save>land
-Scripts/Save/SaveGame.cs type:LooseSaved  2  save>land
 Scripts/Sea/AirInPlay.cs type:Sky  1  far>sky
 Scripts/Sea/AirInPlay.cs type:Underwater  1  far>sea
 Scripts/Sea/BeachPlants.cs type:LandLook  4  landplan>land
 Scripts/Sea/BeachPlants.cs type:Reach  1  landplan>far
 Scripts/Sea/FarHaze.cs type:Atmosphere  1  far>sky
 Scripts/Sea/FarShapes.cs type:Islands  1  far>land
-Scripts/Sea/ForestBeacon.cs type:Islands  3  far>land
+Scripts/Sea/ForestBeacon.cs type:Islands  1  far>land
 Scripts/Sea/ForestBeacon.cs type:Sky  1  far>sky
 Scripts/Sea/ForestCap.cs type:PaceSettings  3  far>sky
 Scripts/Sea/ForestCap.cs type:WeatherAhead  1  far>sky
@@ -78,8 +72,6 @@ Scripts/Sea/InlandPlants.cs type:LandLook  2  landplan>land
 Scripts/Sea/InlandPlants.cs type:PalmPlan  4  landplan>look
 Scripts/Sea/IslandFar.cs type:PalmGroves  3  far>look
 Scripts/Sea/IslandPlan.cs type:WeatherCells  1  landplan>sky
-Scripts/Sea/IslandRocks.cs type:Islands  1  landplan>land
-Scripts/Sea/IslandRocks.cs type:WashUp  2  landplan>land
 Scripts/Sea/LandAndSeaBreeze.cs type:SeaWeather  1  sky>sea
 Scripts/Sea/Lightning.cs type:Sea  2  sky>sea
 Scripts/Sea/Lightning.cs type:Voices  2  sky>sound
@@ -107,7 +99,6 @@ Scripts/Sea/WeatherHere.cs type:SeaWaves  2  sky>sea
 Scripts/Sea/WeatherHere.cs type:SeaWeather  9  sky>sea
 Scripts/Sea/WindGusts.cs type:SeaWaves  1  sky>sea
 Scripts/Sea/WindLines.cs type:Hurry  1  sea>player
-Scripts/Sea/World.cs type:IslandPlan  4  world>landplan
 Scripts/Sea/WorldShapes.cs type:Pace  1  far>sky
 Scripts/Sea/WorldShapes.cs type:PaceSettings  1  far>sky
 Scripts/Sea/WorldShapes.cs type:WeatherSetting  1  far>sky

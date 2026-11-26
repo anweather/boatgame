@@ -115,8 +115,8 @@ public class ForestBeacon : MonoBehaviour
             float k = capHeaps > 1 ? (float)i / (capHeaps - 1) : 0f;
             var size = Vector3.Lerp(capFirst, capLast, k) * grown;
             float along = c.length * 0.85f * k;
-            var aside = new Vector3(-way.z, 0f, way.x) * ((Islands.Unit(madeFor, i) - 0.5f) * 2f * capAside * size.x);
-            var at = new Vector3(c.over.x, highest + capOver + size.y * (0.1f + 0.3f * Islands.Unit(madeFor, i + 50)) - 30f * k, c.over.y) + way * along + aside;
+            var aside = new Vector3(-way.z, 0f, way.x) * ((Seeded.Unit(madeFor, i) - 0.5f) * 2f * capAside * size.x);
+            var at = new Vector3(c.over.x, highest + capOver + size.y * (0.1f + 0.3f * Seeded.Unit(madeFor, i + 50)) - 30f * k, c.over.y) + way * along + aside;
             heapBlocks[i].SetVector(FarCapId, new Vector4(c.amount * (1f - 0.75f * k), drift * 0.004f + i * 3.7f, 0f, 0f));
             var rp = new RenderParams(cap) { worldBounds = FarShapes.Bounds(cam.transform.position, at - Vector3.up * size.y, Mathf.Max(size.x, size.z), size.y * 2f), matProps = heapBlocks[i], shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off, receiveShadows = false };
             Graphics.RenderMesh(rp, heap, 0, Matrix4x4.TRS(at, turn, size));

@@ -455,7 +455,7 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   few lone ones on the grass), scree at the foot of steep ground, stones on
   the beaches; none on a cay, few on an atoll's islets, many on an islet's
   crag; none in the village, on its way to the dock, by a palm or a flax
-  stand, nor on the line where a swimmer washes up (`WashUp.AboveSea`). Each
+  stand, nor on the line where a swimmer washes up (`IslandPlan.WashedUpAbove`, which `WashUp.AboveSea` reads). Each
   is a faceted lump made from numbers (the 5e game's `RockSpire`, reworked),
   its foot set just under the drawn ground (`IslandRocks.GroundAt`, the
   ground mesh's own triangles): its lowest point within 0.28 m of it. All
@@ -464,7 +464,8 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   one mesh collider baked beside the ground's; far off only those 2 m across
   or more (`FarFrom`). The counts by island kind:
   `unity command eval "return RockTests.Table(1);" --result-only`;
-  `RockTests` checks each one sits on the ground. `-no-rocks` leaves them out (to
+  `RockTests` checks each one sits on the ground. It is plain C# built in the core (R21): `IslandRocksTests` keeps seed 1's
+  home, wreck and forest islands' rocks as a table. `-no-rocks` leaves them out (to
   compare a bench or a run without them).
 - `BeachPlants` (B95; drawn since B212): the plants of the beach, as numbers from the island's
   ground as drawn (its heights grid, `BeachPlants.Heights` or the one `Islands` makes) and its seed, cheap

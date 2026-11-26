@@ -122,7 +122,7 @@ public static class IslandRocks
         }
     }
 
-    static float U(IslandPlan plan, int index, int salt) => Islands.Unit(plan.seed * 31 + salt * 1013, 700000 + index);
+    static float U(IslandPlan plan, int index, int salt) => Seeded.Unit(plan.seed * 31 + salt * 1013, 700000 + index);
 
     static Vector3 NormalAt(System.Func<Vector2, float> ground, Vector2 local)
     {
@@ -473,7 +473,7 @@ public static class IslandRocks
                 highest = Mathf.Max(highest, g);
                 low = Mathf.Min(low, g);
             }
-            if (highest > WashUp.AboveSea - 0.05f && low < WashUp.AboveSea + WashedUpClear) return false;
+            if (highest > IslandPlan.WashedUpAbove - 0.05f && low < IslandPlan.WashedUpAbove + WashedUpClear) return false;
         }
         if (at.y + Placed(top).y - ground(local) < size.y * 0.45f) return false;
         if ((kind == Kind.Column || kind == Kind.Block) && at.y + Placed(top).y < AboveTheSea) return false;

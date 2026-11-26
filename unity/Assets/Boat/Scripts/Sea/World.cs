@@ -4,9 +4,10 @@ using UnityEngine;
 public static class World
 {
     public const int SquaresAround = 40, SquaresNorthSouth = 20;
-    public const float Around = SquaresAround * IslandPlan.Square, NorthSouth = SquaresNorthSouth * IslandPlan.Square, Half = Around * 0.5f;
-    public const float West = -20.5f * IslandPlan.Square, East = West + Around;
-    public const float South = -10.5f * IslandPlan.Square, North = South + NorthSouth;
+    public const float Square = 6000f;
+    public const float Around = SquaresAround * Square, NorthSouth = SquaresNorthSouth * Square, Half = Around * 0.5f;
+    public const float West = -20.5f * Square, East = West + Around;
+    public const float South = -10.5f * Square, North = South + NorthSouth;
     public const float SeamBand = 20000f;
 
     public static float Wrap(float x)
