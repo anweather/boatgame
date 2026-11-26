@@ -98,6 +98,7 @@ public sealed class Plant
     public Vector2 height;
     public IslandGround[] grounds;
     public string[] with = System.Array.Empty<string>();
+    public Color colour;
 }
 
 public sealed class Stone
@@ -129,6 +130,7 @@ public sealed class Nature
     public readonly List<Plant> plants = new();
     public readonly List<Stone> stones = new();
     public readonly List<Animal> animals = new();
+    public readonly Dictionary<string, Color> goods = new();
 
     public Plant Plant(string name) => plants.Find(p => p.name == name);
 

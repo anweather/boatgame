@@ -43,6 +43,10 @@ public static class Natures
         byId[id] = n;
     }
 
+    static void Tone(string biome, string plant, float r, float g, float b) => byId[biome].Plant(plant).colour = new Color(r, g, b, 1f);
+
+    static void Good(string biome, string good, float r, float g, float b) => byId[biome].goods[good] = new Color(r, g, b, 1f);
+
     public static Nature Of(string id) => byId.TryGetValue(id, out var n) ? n : byId["palms"];
 
     public static IEnumerable<Nature> All => byId.Values;
@@ -647,6 +651,39 @@ public static class Natures
                 A("mackerel", Fi, Sm, Dy, "shoals the gannets dive on", "", "fish"),
                 Myth(A("roc", My, Hu, Dy, "nests on the summit; carries off seals", "a shadow that covers the whole island for a moment", "roc feather", "booby"), 0.55f),
             });
+
+        Tone("downs", "oak", 0.46f, 0.34f, 0.2f);
+        Tone("downs", "ash", 0.72f, 0.63f, 0.48f);
+        Tone("cone", "ohia", 0.5f, 0.27f, 0.2f);
+        Tone("cone", "tree fern", 0.3f, 0.22f, 0.15f);
+        Tone("cone", "pioneer fern", 0.56f, 0.43f, 0.25f);
+        Tone("salt", "date palm", 0.6f, 0.47f, 0.3f);
+        Tone("salt", "saltbush", 0.6f, 0.64f, 0.56f);
+        Tone("whalefall", "kelp forest", 0.36f, 0.32f, 0.16f);
+        Tone("whalefall", "beach rye", 0.73f, 0.67f, 0.45f);
+        Tone("giant", "back thicket", 0.42f, 0.36f, 0.26f);
+        Tone("giant", "weed meadow", 0.34f, 0.43f, 0.27f);
+        Tone("mangrove", "red mangrove", 0.52f, 0.29f, 0.2f);
+        Tone("mangrove", "black mangrove", 0.29f, 0.23f, 0.19f);
+        Tone("mangrove", "nipa palm", 0.61f, 0.53f, 0.33f);
+        Tone("fungus", "giant cap", 0.8f, 0.7f, 0.58f);
+        Tone("fungus", "shelf fungus", 0.63f, 0.45f, 0.27f);
+        Tone("fungus", "puffball", 0.85f, 0.79f, 0.67f);
+        Tone("fungus", "glow moss", 0.56f, 0.86f, 0.61f);
+        Tone("birdmount", "tussock grass", 0.67f, 0.61f, 0.39f);
+        Tone("birdmount", "low scrub", 0.41f, 0.37f, 0.27f);
+        Good("downs", "wool", 0.88f, 0.85f, 0.76f);
+        Good("cone", "obsidian", 0.08f, 0.08f, 0.1f);
+        Good("salt", "pink pigment", 0.86f, 0.46f, 0.56f);
+        Good("whalefall", "baleen", 0.14f, 0.13f, 0.12f);
+        Good("giant", "giant's scale", 0.58f, 0.63f, 0.61f);
+        Good("giant", "barnacle pearl", 0.91f, 0.89f, 0.85f);
+        Good("mangrove", "tannin bark", 0.45f, 0.24f, 0.14f);
+        Good("mangrove", "honey", 0.87f, 0.65f, 0.25f);
+        Good("fungus", "dye", 0.47f, 0.25f, 0.53f);
+        Good("fungus", "lantern cap", 0.93f, 0.71f, 0.37f);
+        Good("birdmount", "feathers", 0.95f, 0.95f, 0.93f);
+        Good("birdmount", "seabird egg", 0.82f, 0.84f, 0.74f);
     }
 
 }
