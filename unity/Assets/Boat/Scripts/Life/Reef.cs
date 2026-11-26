@@ -147,12 +147,15 @@ public class Reef : MonoBehaviour
 
     // One patch of an island's sea bed: the roof over any tunnel that crosses it, then what grows at each
     // step of a grid over it, by what the bed is there.
+    readonly ReefShape shaper = new ReefShape(0);
+
     IEnumerator Grow(IslandPlan plan, int x, int z, Patch made)
     {
         var corner = plan.centre + new Vector2(x * patch, z * patch);
         Roof(plan, corner, made, $"{plan.seed} {x} {z}");
 
-        var shape = new ReefShape(plan.seed * 7919 + x * 613 + z * 104729);
+        var shape = shaper;
+        shape.Again(plan.seed * 7919 + x * 613 + z * 104729);
         const float step = 0.8f;
         for (float dz = 0f; dz < patch; dz += step)
         {
