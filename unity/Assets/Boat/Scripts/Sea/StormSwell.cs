@@ -104,7 +104,7 @@ public sealed class StormSwell
 
     public static float Most(float size) => Mathf.Lerp(LightHeight, GreatHeight, size) * Mathf.Sqrt(BandShare[0] * BandShare[0] + BandShare[1] * BandShare[1]);
 
-    public static float Strength(PaceSettings pace) => pace[SeaWaves.SwellStrength];
+    public static float Strength(PaceSettings pace) => pace[Storms.SwellStrength];
 
     public static float Height(in Storms.Raised r, Vector2 place, double clock) =>
         Mathf.Sqrt(Sq(Band(r, place, clock, 0, out _, out _)) + Sq(Band(r, place, clock, 1, out _, out _)));

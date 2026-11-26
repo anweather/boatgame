@@ -65,8 +65,8 @@ public static class StormSea
 
     public static void Energies(SeaWaves sea, SeaWeather weather, SeaKnobs knobs, float[] energy)
     {
-        float hs = SeaWaves.Table(SeaHs, weather.SeaStrength) * knobs.hsScale;
-        float lp = SeaWaves.Table(SeaLength, weather.SeaStrength) * knobs.lengthScale;
+        float hs = SeaWeather.Table(SeaHs, weather.SeaStrength) * knobs.hsScale;
+        float lp = SeaWeather.Table(SeaLength, weather.SeaStrength) * knobs.lengthScale;
         float windAngle = Mathf.Atan2(weather.windToward.y, weather.windToward.x) * Mathf.Rad2Deg;
         float narrow = SeaWaves.WaysNarrowing(weather.SeaStrength) * knobs.spread, sets = Mathf.Clamp01(SeaWaves.SetsShare(weather.SeaStrength) * knobs.sets);
         var wide = new float[SeaWaves.Bands];
@@ -125,5 +125,5 @@ public static class StormSea
         return SeaChop[SeaHs.Length - 1];
     }
 
-    public static float PeakLength(SeaKnobs knobs) => SeaWaves.Table(SeaLength, knobs.Weather.SeaStrength) * knobs.lengthScale;
+    public static float PeakLength(SeaKnobs knobs) => SeaWeather.Table(SeaLength, knobs.Weather.SeaStrength) * knobs.lengthScale;
 }

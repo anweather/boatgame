@@ -320,7 +320,7 @@ public class GreatStormTests
             Assert.Less(now.steepest, 0.3f, $"{name}: no drawn wave steeper than a k 0.3");
             Assert.Less(now.sampled, 0.2f, $"{name}: the height under a drawn point found as the shader draws it");
             if (name != "seas") continue;
-            foreach (float dial in new[] { SeaWaves.SwellStrength.byDefault, SeaWaves.SwellStrength.most })
+            foreach (float dial in new[] { Storms.SwellStrength.byDefault, Storms.SwellStrength.most })
             {
                 float swell = StormSwell.GreatHeight * dial;
                 var dialled = Measure(SeaAt(place, h.at, Raised.Now, swell), h.at);

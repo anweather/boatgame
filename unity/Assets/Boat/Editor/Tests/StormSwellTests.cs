@@ -221,11 +221,11 @@ public class StormSwellTests
             ss.Find(Seed, pace.Weather(t), pace, At(name));
             float one = ss.Height();
             var half = pace;
-            half[SeaWaves.SwellStrength] = 0.5f;
+            half[Storms.SwellStrength] = 0.5f;
             ss.Find(Seed, pace.Weather(t), half, At(name));
             float halved = ss.Height();
             var none = pace;
-            none[SeaWaves.SwellStrength] = 0f;
+            none[Storms.SwellStrength] = 0f;
             ss.Find(Seed, pace.Weather(t), none, At(name));
             TestContext.Out?.WriteLine($"{name}: storm swells {one:0.00} m at the dial 1, {halved:0.00} at 0.5, {ss.count} at 0");
             Assert.AreEqual(0, ss.count, "none at nought");

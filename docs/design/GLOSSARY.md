@@ -169,6 +169,11 @@ and the sailing word follows once in brackets.
 : A low bank of sand on a wide, shallow reef: a few palms and shallow water
   a long way out. One of the four kinds of island (D13).
 
+**Carved tallies** (a tally)
+: The game's cards (D40): 52 slats of bone and wood, four suits by a carved sign and its dye (fish, shell, bird,
+  star) and thirteen ranks, 1 to 13, by notches cut along the edge in fives, as a tally is kept; read without
+  words. Played at a game board: Casino and Goofspiel (`Scripts/Games/Cards.cs`). Not the chart, nor a sea chart.
+
 **Cave mouth**: **cut**, **collar**, **throat**
 : Where a cave meets the ground with no gap (D29): the **cut** is the whole cells of the ground's grid taken out,
   the **collar** the one loop of the grid's own corners round the cut, at the ground's heights, and the **throat**
@@ -255,6 +260,11 @@ and the sailing word follows once in brackets.
 **Dock**
 : The village's walkway of boards on posts out into the lagoon, where a boat
   is brought in. Two torches burn at its end by night.
+
+**Deal** and **hand**
+: The deal: the tallies given out by the dealer's hand from the top of the shuffled deck, one at a time round the
+  board. A hand: the tallies a player holds, their faces seen only by that player (the host tells each player
+  only their own); the others see backs.
 
 **Deed**
 : One plain fact the game reports for the goals module (D25): got, gave, reached, sighted, charted, caught, raised,
@@ -420,10 +430,27 @@ and the sailing word follows once in brackets.
   and is gone when she has sailed. The ship's pier runs out from the village dock's head to water deep enough for her
   to lie alongside it.
 
+**Game post**, **ribbon**, **notch**, **round** and **count-in**
+: How friends agree to play a game and see who won, with no words on the screen (G1, `Games/GameRound`). Each game
+  has its **game post**, a post from the building kit with a crossbar and a hanging wooden knocker (for the race, a
+  stake you carry). An empty hand struck on it ties a **ribbon** in your colour round it, "I'm in"; struck again it
+  unties it, and anyone may untie the ribbon of a player more than 30 m off. A **round** is one game played: when
+  everyone with a ribbon holds the post at once, it knocks three times a second apart, the **count-in**, and the
+  round starts on the third; anyone letting go stops the count, so it cannot start by someone walking past. The game
+  ends it in its own way; everyone in holding the post again knocks three falling knocks and calls it off. A **notch**
+  is cut under each winner's ribbon, ties each getting one: the session's tally, read from 20 m off. Two players at
+  least; not saved.
+
 **Gong**, **storm shrine** and **calm stone**
 : The world's own switches (B254), each worked with a hand: the gong in the village moves the day on to the next of
   dawn, noon, dusk and night; an offering at the storm shrine on the hill brings the next storm in about ten minutes,
   its signs first; the calm stone beside it sends the storm on.
+
+**Game board**
+: A carved slab (by the fire, on the ship's deck) that two players sit at to play a board or tally game: Congkak,
+  Mū tōrere, Kōnane, nine men's morris, Casino, Goofspiel. Its stones are not loose things: the board is a small
+  array the host keeps, a move one or two small numbers the host checks by the game's rules and refuses when
+  illegal (`IGameBoard`, `Scripts/Games/GameBoard.cs`). Sitting at it is being in; the first move starts the round.
 
 **Grab icon**
 : The small picture inside the aim ring showing what a hand would take hold
@@ -501,6 +528,12 @@ and the sailing word follows once in brackets.
 
 **Rowing place**
 : Where a player takes the ship's two oar handles on the lower deck (D21): one place works every oar along both sides; more places manned add power.
+
+**Take**, **build**, **trail** and **sweep** (Casino)
+: A turn's three plays with one tally: to take mat tallies of its value, sets that add up to it and builds of its
+  value; to build, laying it on mat tallies to make a pile of a value the player still holds (taken whole later);
+  to trail, laying it on the mat. A sweep is a take that clears the mat. The **mat** is the cloth the tallies are
+  laid on face up between the players.
 
 **Trees in the wind**
 : How the palms and the forest's trees move (B165, B177, `SwayPlan`): still in a
@@ -719,6 +752,10 @@ and the sailing word follows once in brackets.
 : Esc or Start: go on, play together, save, load, settings, keys, quit. The
   one place the game puts words on the screen, and few of them.
 
+**Mill**
+: In nine men's morris, three of one player's stones in a row along a line; making one takes a stone of the
+  other's.
+
 **Moon** and **small moon**
 : The moon goes round in a month of 8 days and shows its phase. It has a
   small moon of its own that goes round it in 2.6 days (D15).
@@ -814,6 +851,10 @@ and the sailing word follows once in brackets.
   cannot sail (**in irons**). **Tacking** is turning the bow through the
   wind.
 
+**Pit** and **store**
+: Congkak's hollows: seven pits on each player's side, where the shells are sown one a pit, and a store at the
+  side's end, the bigger hollow that keeps what the player has won.
+
 **Pole star**
 : The one star that stands still, over the north, as high as the latitude.
   The rest of the night sky turns round it (D15). A little brighter than the stars near it, and found by its
@@ -837,6 +878,10 @@ and the sailing word follows once in brackets.
   B48, B50), when no storm comes overhead anywhere, so a new crew gets calm
   water while they find their feet. The one tower 30 km off still storms, as
   the warning sign.
+
+**Prize row**
+: In Goofspiel, the thirteen prize tallies of the star suit laid face up in a row, smallest first or in the order
+  the last loser chose; each turn's highest laid tally takes the next.
 
 **Ram** (ramming)
 : Striking another boat or a creature with your own hull (D24). The hull's
@@ -947,6 +992,11 @@ and the sailing word follows once in brackets.
 **Second ship**
 : A second ship commissioned at a great city's yard as the first was (K27, D34), so a crew can sail two boats at
   once; she needs her own hired hands and their wages.
+
+**Shuffle** and **cut**
+: The shuffle: the shuffler's hands riffling the tallies in full view at the board (D40), the order a pure sum
+  of the world's seed, the shared clock's moment the hands let go and the cut. The cut: how deep into the deck
+  the shuffler's hand divides it, a number only that hand gives. The same on every machine, foreseen by no one.
 
 **Sideways drift** (leeway)
 : How much a boat slides sideways in the wind. A keel keeps it small: it is a foil, lifting against the slide at a
@@ -1124,6 +1174,12 @@ and the sailing word follows once in brackets.
 **Timber tree**
 : The forest island's tall straight trees (B150, `ForestTrees`): grey trunks 25 to 35 m with buttress roots and a high dark canopy, close on the slopes and closest in the valley; a hull's trunk for the canoe. A fallen one is a **windfall**.
 
+**Tug rope**
+: A 14 m rope of coir lying on the village's beach with a red rag at its middle, a log across the sand at the middle
+  line and a stake 2 m to each side (G8, `Games/TugOfWar`). Two sides take it and haul hand over hand; a stroke in
+  time with a teammate's counts half as much again, and hauling fast tires you. The rag past a stake wins it for
+  that side; a side letting go all at once tumbles the other back; after 90 s the side the rag is nearer wins.
+
 **Torch**
 : A stick with a burning head, a loose thing for one hand (B83). Two stand
   on the village's dock head, lit from dusk to dawn while they stand there,
@@ -1131,6 +1187,11 @@ and the sailing word follows once in brackets.
   ground and water round it at night and its flame leans with the wind; it
   goes out at once in water and dies down in rain, and is lit again held to
   the village's fire or to another burning torch (`Land/Torches`).
+
+**The shy** (the coconut shy)
+: Five coconuts sitting in cups on posts 1.2 m high on the village's beach, 8 m from a throw log (G11,
+  `Games/CoconutShy`). In a round each player throws three, in turn in the order their ribbons were tied; most
+  knocked off wins. One knocked off by a wave or the wind is no one's. At the end the shy stands them back up.
 
 **Footprints**
 : The prints a player's feet leave on a beach's sand, a stride apart, left and
@@ -1154,6 +1215,13 @@ and the sailing word follows once in brackets.
   A hand closed takes a **handful** (a fixed amount, D2) and opened pours it; open, it pushes the sand
   ahead of it; a quick tap pats the sand firm. Standing up (a jump, or the rest key to lie back) gives the
   sticks back.
+
+**Drum** and **echo**
+: Two drums by the village's fire, a log drum and a skin drum, each struck by a closed hand; the middle of the face
+  sounds low and the edge a high slap, so two drums and two hands make four tones (G16). **Echo** is their game
+  (G15, `Games/DrumEcho`): a leader plays a phrase of up to eight strokes, ended by a second and a half of silence,
+  and each other player plays it back in turn; a wrong tone or a gap out by more than 15% (or 80 ms) puts that player
+  out, the lead passes round, and the last one in wins.
 
 **Soft sand**
 : The beach's sand near a player, about 16 m round them, that takes the shape of what touches it (B209):
@@ -1212,6 +1280,12 @@ and the sailing word follows once in brackets.
 : A thing a hand holds to fight with (D24): a boat hook, an oar, a harpoon, a
   club. Holding it decides what the hand does, as with any held thing (D7).
 
+**Throw**
+: A thing in one hand thrown along the look (G10, `Games/Throwing`, shared with the harpoon of D24): the other,
+  empty hand closed winds it up while the aim ring fills over a second, and opening the holding hand throws it as
+  hard as the ring filled, at most 14 m/s for a 1.5 kg thing. The same wind-up and look give the same throw; letting
+  go with no wind-up is the plain drop.
+
 **Wash lines** and **berm**
 : The marks the sea leaves on a beach (B207): faint ridges lying along the shore where each wash stopped
   and dropped its sand, close and sharp low down and wider up the dry sand; the **berm**, a soft step at
@@ -1221,6 +1295,12 @@ and the sailing word follows once in brackets.
 : The sea's level rising and falling on a fixed schedule. A gap in a reef may
   be passable only near high water; **slack water** is the still time
   between.
+
+**Tag** and **home free**
+: Hide and seek's two ends for a hider (G4, `Games/HideAndSeek`). A **tag** is a seeker's empty hand closed on a hider
+  within reach; the tagged hider wears a sandy handprint on the back and sits by the post. A hider who strikes the
+  post before being tagged is **home free**. Out of bounds (off the home island, aboard, or 30 m out to sea) is as good
+  as tagged. Those home free win; if none got home, the last one tagged does.
 
 **Village**
 : Home: the players and the villagers, who work while the crew is at sea

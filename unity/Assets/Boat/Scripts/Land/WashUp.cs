@@ -6,7 +6,7 @@ using UnityEngine;
 public class WashUp : MonoBehaviour
 {
     public const float LostAfter = 90f, SignFrom = 45f, BoatWithin = 60f, ShallowWithin = 150f, ShallowDepth = 1.5f;
-    public const float DarkFor = 2f, LightFor = 2f, HoursOn = 3f, AboveSea = 1f, Slowest = 0.5f, ShoreReach = 12000f;
+    public const float DarkFor = 2f, LightFor = 2f, HoursOn = 3f, AboveSea = IslandPlan.WashedUpAbove, Slowest = 0.5f, ShoreReach = 12000f;
 
     public static WashUp Instance { get; private set; }
 

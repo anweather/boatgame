@@ -24,7 +24,7 @@ public class CrossingSeaTests
         var crossing = new CrossingSea(1, PaceSettings.Default);
         crossing.At(new Vector3(2018f, 0f, 4577f), 2046.0);
         var swellAlone = new SeaWaves();
-        swellAlone.Build(1, SeaWaves.WithFarSwell(default, 1, PaceSettings.Default.Weather(2046.0), PaceSettings.Default[SeaWaves.SwellStrength]));
+        swellAlone.Build(1, SeaWaves.WithFarSwell(default, 1, PaceSettings.Default.Weather(2046.0), PaceSettings.Default[Storms.SwellStrength]));
         TestContext.Out?.WriteLine($"the waves {crossing.sea.waves.SignificantHeight:0.00} m in the wind, {swellAlone.SignificantHeight:0.00} m from the swell alone");
         Assert.Greater(crossing.sea.waves.SignificantHeight, swellAlone.SignificantHeight + 0.6f);
     }

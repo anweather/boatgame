@@ -31,7 +31,8 @@ Rules:
                Shader.Find, Resources.Load, a Find, Camera.main ...): Unity runs such an initializer as it deserializes
                the component, and it leaves every other field empty (B209); set it in Awake or OnEnable
   module       a reference from one module to another that tools/work/modules.txt does not allow (R01, D22) and that is not
-               among the old ones in tools/work/modules-known.txt: an error wherever it is; the old ones' count is printed`;
+               among the old ones in tools/work/modules-known.txt, or an old one used more times than its line there holds (R20):
+               an error wherever it is; one used fewer times is a note; the old ones' count is printed`;
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const kinds = ['.cs', '.shader', '.hlsl', '.compute'];
@@ -252,7 +253,8 @@ function main() {
   const layerRows = readRows(readFileSync(join(root, 'tools', 'work', 'layers.txt'), 'utf8'));
   const reach = reachFindings(new Map([...texts].filter(([p]) => /^unity\/Assets\/Boat\/(Scripts|Editor|Shaders)\//.test(p))), readFileSync(join(root, 'tools', 'work', 'modules.txt'), 'utf8'), readFileSync(join(root, 'tools', 'work', 'modules-known.txt'), 'utf8'));
   errors.push(...reach.errors);
-  console.log(`reaches across the module map (tools/work/modules.txt): ${reach.old} old, listed in tools/work/modules-known.txt${reach.gone.length ? `; ${reach.gone.length} listed and gone from the code (the curator takes them out)` : ''}; ${reach.errors.length} new`);
+  for (const n of reach.notes) console.log('note: ' + n);
+  console.log(`reaches across the module map (tools/work/modules.txt): ${reach.old} old, listed in tools/work/modules-known.txt${reach.gone.length ? `; ${reach.gone.length} listed and gone from the code (the curator takes them out)` : ''}; ${reach.errors.length} new or grown`);
   const screen = screenFindings([...texts].filter(([p]) => p.startsWith('unity/Assets/Boat/')), (p) => layerOf(p, layerRows));
   errors.push(...screen.errors);
   for (const w of screen.warnings) console.log('warning: ' + w);

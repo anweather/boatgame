@@ -5,7 +5,7 @@ public static class StiltKit
 {
     const string Id = "stilt";
     const string Mangrove = "stilt.mangrove", Black = "stilt.blackwood", Nipa = "stilt.nipa", Mud = "stilt.mud", Shell = "stilt.shell", Tannin = "stilt.tannin", Wax = "stilt.wax";
-    const float Inset = 0.4f, Deck = 2.2f;
+    const float Inset = 0.4f, DeckHeight = 2.2f;
 
     public static readonly KitCity City = new KitCity(Id, "mangrove", "stiltcity", "the stilt city", "letters set in white shell on a black mangrove board",
         new[]
@@ -62,7 +62,7 @@ public static class StiltKit
     {
         var v = r.variant;
         float stair = 2.8f, w = r.frontage - Inset * 2f, x0 = Inset, z0 = Inset + stair, d = Mathf.Min(r.depth - z0 - Inset, v.extra == 1 ? 6.4f : 7.6f);
-        float deck = v.tall == 1 ? Deck + 0.6f : Deck;
+        float deck = v.tall == 1 ? DeckHeight + 0.6f : DeckHeight;
         float porch = v.extra == 1 ? 1.4f : 0f;
         Stilts(r, x0, z0, w, d, deck, 2.2f);
         r.floor = deck + 0.08f;
@@ -227,8 +227,8 @@ public static class StiltKit
 
     static void Walkway(KitRecipe r)
     {
-        KitParts.Bridge(r, Black, CityLooks.Rope, Mangrove, 0.2f, r.frontage - 0.2f, 0.3f, r.depth - 0.6f, Deck, 0.4f, 0.06f);
-        r.Block(SolidShape.Box, Black, new Vector3(0.2f, Deck - 0.5f, 0.3f), new Vector3(r.frontage - 0.2f, Deck, r.depth - 0.3f));
+        KitParts.Bridge(r, Black, CityLooks.Rope, Mangrove, 0.2f, r.frontage - 0.2f, 0.3f, r.depth - 0.6f, DeckHeight, 0.4f, 0.06f);
+        r.Block(SolidShape.Box, Black, new Vector3(0.2f, DeckHeight - 0.5f, 0.3f), new Vector3(r.frontage - 0.2f, DeckHeight, r.depth - 0.3f));
     }
 
     static void Stool(KitRecipe r)

@@ -1,6 +1,6 @@
 # D2. No chance (2026-11-14)
 
-**Status:** Accepted, amended by D23 (2026-11-23): a few rare chance moments, each seen while it is undecided
+**Status:** Accepted, amended by D23 (2026-11-23): a few rare chance moments, each seen while it is undecided; amended by D40 (2026-11-25): a shuffle is allowed in a game the players choose to play among themselves, made by a player's hand in full view, changing nothing in the world
 
 - **Decision:** nothing in the game, or its paper prototypes, is decided by
   chance: no dice, no shuffled cards, no random rolls. What's unknown (the

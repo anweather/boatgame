@@ -25,6 +25,7 @@ Textures/                        shared
 
 Scripts/Boats/                   near
 Scripts/Goals/                   shared
+Scripts/Games/                   shared
 Scripts/IslandMaker/             middle
 Scripts/Land/                    middle
 Scripts/Life/                    middle
@@ -106,7 +107,9 @@ Scripts/Sea/PaceSettings.cs      shared
 Scripts/Sea/PaceRecord.cs        shared
 Scripts/Sea/SeaSampler.cs        shared
 Scripts/Sea/SeaSound.cs          shared
+Scripts/Sea/SeaAhead.cs          shared
 Scripts/Sea/SeaWaves.cs          shared
+Scripts/Sea/SeaWeather.cs        shared
 Scripts/Sea/SeaWavesForJobs.cs   shared
 Scripts/Sea/Seeded.cs            shared
 Scripts/Sea/StartingWind.cs      shared
