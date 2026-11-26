@@ -45,6 +45,7 @@ namespace UnityEngine
         public static Vector3 right => new Vector3(1f, 0f, 0f);
         public static Vector3 forward => new Vector3(0f, 0f, 1f);
         public static Vector3 back => new Vector3(0f, 0f, -1f);
+        public static Vector3 positiveInfinity => new Vector3(float.PositiveInfinity, float.PositiveInfinity, float.PositiveInfinity);
 
         public static float Magnitude(Vector3 vector) => (float)System.Math.Sqrt(vector.x * vector.x + vector.y * vector.y + vector.z * vector.z);
         public static float SqrMagnitude(Vector3 vector) => vector.x * vector.x + vector.y * vector.y + vector.z * vector.z;
