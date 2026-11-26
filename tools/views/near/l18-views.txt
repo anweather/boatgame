@@ -1,0 +1,9 @@
+# The forest island's tree tops (L18), for node tools/views/views.mjs (golden-views.txt's columns; seed 1): the skyline from
+# the sea 300 m and 450 m off the cove and 1 km off the island's middle, and from under the canopy in the valley looking
+# along and up, by day in dry air.
+# name           hour  place                 yaw  pitch  fov  weather         with  near
+l18-sea-300      11    xyz:2566,3,6262       169  6      60   humidity=0.25   -     -
+l18-sea-450      11    xyz:2537,3,6409       169  6      60   humidity=0.25   -     -
+l18-sea-1km      11    xyz:2600,3,6800       175  4      60   humidity=0.25   -     -
+l18-under        11    xyz:2692,8.7,5970     141  8      70   humidity=0.25   -     -
+l18-under-up     11    xyz:2692,8.7,5970     141  45     70   humidity=0.25   -     -

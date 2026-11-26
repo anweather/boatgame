@@ -131,6 +131,15 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   chute or the ledge (seeds 1 to 5), the windfalls on the slope, lying on the ground and reached on foot from the
   landing, the same every run, the cost. Seed 1: 2,852 timber, 36 resin, 5 windfalls on 34.6 ha of land (84
   standing a hectare); timber heights 25.1 / 31.1 / 35.0 m, 121 a hectare in the valley against 99 elsewhere.
+  **Tops that vary (L18):** each tall tree's height (its kind's, as below) is then times `ForestTrees.Tops`: up to 18%
+  taller in a hollow and as much lower on a ridge (the ground 16 m round against its foot, full at 4 m), 0.86 on the
+  weather side, 0.78 to 1.14 by its stand (`Stands`, a seeded noise over 45 m), and 2% of timber and pines emergent at 1.3
+  to 1.45 times; none stand in a gap where one fell (`InAGap`, 30% of 55 m squares hold one, 6 to 11 m across). The far
+  shape takes the same tops, so the skyline does not change as one sails in. Seed 1: timber 28.4, 31.2, 34.0 m (the lowest
+  tenth, the middle, the tallest tenth) before, 23.0, 28.1, 33.8 after; 30 m squares' mean timber heights 30.4 to 32.2 m
+  before, 24.6 to 33.2 after; in hollows 31.5 against ridges 30.6 before, 30.9 against 24.8 after; 5 emergent trees of 2,845
+  before, 60 of 2,788 after (`ForestTreeTests.TheTopsVaryAsAWoodsDo`). Pictures: `node tools/views/views.mjs
+  tools/views/near/l18-views.txt <folder>` (`unity/Builds/pictures/L18/`).
   **Its own kinds (B213):** each tall tree of the timber pass is made, by where it stands (`ForestTrees.Habitat`, its
   place in the list kept, so B152's resin trees keep their numbers), a **pine** (on the high dry ground over 0.55 of
   the peak and the weather cliffs' tops within 60 m of the shore, 65%: 22 to 30 m, a bare reddish trunk, a high flat

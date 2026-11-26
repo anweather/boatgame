@@ -69,6 +69,41 @@ public class ForestTreeTests
         return text.ToString();
     }
 
+    static float Hollow(IslandPlan plan, Vector2 xz)
+    {
+        float round = 0f;
+        for (int k = 0; k < 4; k++) round += plan.Height(xz + new Vector2(Mathf.Cos(k * Mathf.PI / 2f), Mathf.Sin(k * Mathf.PI / 2f)) * ForestTrees.HollowAcross);
+        return round / 4f - plan.Height(xz);
+    }
+
+    [Test]
+    public void TheTopsVaryAsAWoodsDo()
+    {
+        foreach (int seed in Seeds)
+        {
+            var plan = IslandPlan.Forest(seed);
+            var standing = Trees(seed).Where(k => ForestTrees.Standing(k.kind) && k.kind != ForestTrees.Kind.Resin).ToList();
+            var timber = standing.Where(k => k.kind == ForestTrees.Kind.Timber).Select(k => k.height).OrderBy(h => h).ToList();
+            float spread = (P(timber, 0.9f) - P(timber, 0.1f)) / P(timber, 0.5f);
+            var squares = standing.Where(k => k.kind == ForestTrees.Kind.Timber).GroupBy(k => (Mathf.FloorToInt(k.Local.x / 30f), Mathf.FloorToInt(k.Local.y / 30f))).Where(g => g.Count() >= 6).Select(g => g.Average(k => k.height)).OrderBy(h => h).ToList();
+            float canopy = P(squares, 0.9f) - P(squares, 0.1f);
+            int emergent = 0, counted = 0;
+            foreach (var k in standing)
+            {
+                counted++;
+                var kin = standing.Where(u => u.kind == k.kind && (u.Local - k.Local).sqrMagnitude > 0.01f && (u.Local - k.Local).sqrMagnitude < 400f).Select(u => u.height).OrderBy(h => h).ToList();
+                if (kin.Count >= 3 && k.height > P(kin, 0.5f) * 1.25f) emergent++;
+            }
+            float hollows = standing.Where(k => k.kind == ForestTrees.Kind.Timber && Hollow(plan, plan.centre + k.Local) > 1.5f).Select(k => k.height).DefaultIfEmpty(0f).Average();
+            float ridges = standing.Where(k => k.kind == ForestTrees.Kind.Timber && Hollow(plan, plan.centre + k.Local) < -1.5f).Select(k => k.height).DefaultIfEmpty(0f).Average();
+            TestContext.Out?.WriteLine($"seed {seed}: timber {P(timber, 0.1f):0.0} {P(timber, 0.5f):0.0} {P(timber, 0.9f):0.0} m (spread {spread:0.00}), 30 m squares' mean timber heights {P(squares, 0.1f):0.0} to {P(squares, 0.9f):0.0} m (the middle 80%, {squares.Count} squares), emergent {emergent} of {counted}, in hollows {hollows:0.0} m against ridges {ridges:0.0}");
+            Assert.Greater(spread, 0.3f, "the timber's heights spread");
+            Assert.Greater(canopy, 6f, "the timber's canopy rises and falls from one stand to the next");
+            Assert.That(emergent, Is.InRange(counted / 200, counted / 25), "a few emergent trees");
+            Assert.Greater(hollows - ridges, 2f, "taller in the hollows than on the ridges");
+        }
+    }
+
     [Test]
     public void TheTableBySeed1()
     {
@@ -81,7 +116,7 @@ public class ForestTreeTests
         Assert.That(logs, Is.InRange(ForestTrees.FewestLogs, ForestTrees.MostLogs));
         foreach (var k in trees)
         {
-            if (k.kind == ForestTrees.Kind.Timber) Assert.That(k.height, Is.InRange(ForestTrees.Shortest, ForestTrees.Tallest));
+            if (k.kind == ForestTrees.Kind.Timber) Assert.That(k.height, Is.InRange(ForestTrees.Shortest * ForestTrees.LowestTop, ForestTrees.Tallest * ForestTrees.HighestTop));
             if (k.kind == ForestTrees.Kind.Timber) Assert.Less(k.lean, 3.5f, "straight");
             if (k.kind == ForestTrees.Kind.Resin) Assert.Greater(k.girth, 3.4f, "thick");
         }
