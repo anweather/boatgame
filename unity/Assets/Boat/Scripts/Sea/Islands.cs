@@ -380,19 +380,4 @@ public partial class Islands : MonoBehaviour
         b.root = null;
         b.later = null;
     }
-
-    // A fixed number in [0, 1) from a seed and an index (no randomness, D2).
-    public static float Unit(int seed, int i)
-    {
-        unchecked
-        {
-            uint h = (uint)seed * 0x9E3779B1u ^ (uint)(i + 1) * 0x85EBCA77u;
-            h ^= h >> 15;
-            h *= 0x2C1B3C6Du;
-            h ^= h >> 12;
-            h *= 0x297A2D39u;
-            h ^= h >> 15;
-            return (h & 0xFFFFFF) / 16777216f;
-        }
-    }
 }

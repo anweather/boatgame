@@ -1,17 +1,17 @@
 # The reaches across tools/work/modules.txt that were in the code when R01 measured them: a line a file and what it reaches,
-# with its uses and the two modules. The lint fails a reach not listed here; one taken out of the code lowers the count
+# with its uses and the two modules. The lint fails a reach not listed here, or one used more times than its line holds (R20); one taken out of the code lowers the count
 # the lint prints. Moved only by the curator's commit (R01, D22). Made by node tools/work/modules.mjs --known.
 Scripts/Land/CanoeYard.cs type:Boat  4  land>boats
 Scripts/Land/CanoeYard.cs type:BoatDesign  2  land>boats
 Scripts/Land/CanoeYard.cs type:HullPlan  1  land>boats
-Scripts/Land/Castaway.cs type:Boat  8  land>boats
+Scripts/Land/Castaway.cs type:Boat  10  land>boats
 Scripts/Land/Castaway.cs type:LashedAtStart  1  land>boats
 Scripts/Land/DockBell.cs type:OwnRafts  2  land>boats
 Scripts/Land/Loom.cs type:SailCloth  1  land>boats
 Scripts/Land/Loose.cs type:Boat  2  land>boats
 Scripts/Land/Loose.cs type:SailCloth  5  land>boats
 Scripts/Land/LooseGrips.cs type:Grips  1  land>boats
-Scripts/Land/LooseThings.cs type:Boat  20  land>boats
+Scripts/Land/LooseThings.cs type:Boat  26  land>boats
 Scripts/Land/LooseThings.cs type:BoatDesign  1  land>boats
 Scripts/Land/LooseThings.cs type:HullShape  3  land>boats
 Scripts/Land/LooseThings.cs type:SailCloth  5  land>boats
@@ -23,11 +23,7 @@ Scripts/Land/WashUp.cs type:Boat  1  land>boats
 Scripts/Life/Fish.cs type:Sailor  1  life>player
 Scripts/Look/BirdShape.cs type:BirdKind  4  look>life
 Scripts/Look/FishShape.cs type:FishKind  3  look>life
-Scripts/Look/Paint.cs type:DockDeck  1  look>land
-Scripts/Look/RobotBody.cs type:Arms  3  look>player
-Scripts/Look/RobotBody.cs type:Boat  1  look>boats
-Scripts/Look/RobotBody.cs type:Hurry  1  look>player
-Scripts/Look/RobotBody.cs type:Rest  14  look>player
+Scripts/Look/Paint.cs type:DockDeck  2  look>land
 Scripts/Net/NetSession.cs type:FrameMeter  1  net>measure
 Scripts/Net/NetSession.cs type:HelmHud  1  net>menu
 Scripts/Net/NetSession.cs type:NetAshoreHandsTest  1  net>measure
@@ -60,15 +56,13 @@ Scripts/Play/Hurrying.cs type:NetSailor  1  player>net
 Scripts/Play/Sailor.cs type:NetSailor  3  player>net
 Scripts/Play/Sailor.cs type:PauseMenu  1  player>menu
 Scripts/Play/SailorHands.cs type:NetSailor  2  player>net
-Scripts/Save/SaveGame.cs type:FlaxPull  2  save>land
-Scripts/Save/SaveGame.cs type:LooseSaved  2  save>land
 Scripts/Sea/AirInPlay.cs type:Sky  1  far>sky
 Scripts/Sea/AirInPlay.cs type:Underwater  1  far>sea
 Scripts/Sea/BeachPlants.cs type:LandLook  4  landplan>land
 Scripts/Sea/BeachPlants.cs type:Reach  1  landplan>far
 Scripts/Sea/FarHaze.cs type:Atmosphere  1  far>sky
 Scripts/Sea/FarShapes.cs type:Islands  1  far>land
-Scripts/Sea/ForestBeacon.cs type:Islands  3  far>land
+Scripts/Sea/ForestBeacon.cs type:Islands  1  far>land
 Scripts/Sea/ForestBeacon.cs type:Sky  1  far>sky
 Scripts/Sea/ForestCap.cs type:PaceSettings  3  far>sky
 Scripts/Sea/ForestCap.cs type:WeatherAhead  1  far>sky
@@ -78,9 +72,6 @@ Scripts/Sea/InlandPlants.cs type:LandLook  2  landplan>land
 Scripts/Sea/InlandPlants.cs type:PalmPlan  4  landplan>look
 Scripts/Sea/IslandFar.cs type:PalmGroves  3  far>look
 Scripts/Sea/IslandPlan.cs type:WeatherCells  1  landplan>sky
-Scripts/Sea/IslandRocks.cs type:Islands  1  landplan>land
-Scripts/Sea/IslandRocks.cs type:WashUp  2  landplan>land
-Scripts/Sea/LandAndSeaBreeze.cs type:SeaWeather  1  sky>sea
 Scripts/Sea/Lightning.cs type:Sea  2  sky>sea
 Scripts/Sea/Lightning.cs type:Voices  2  sky>sound
 Scripts/Sea/Sea.cs type:Islands  1  sea>land
@@ -89,25 +80,18 @@ Scripts/Sea/SeaSound.cs type:SoundMeter  2  sound>measure
 Scripts/Sea/Sky.cs type:Colony  1  sky>life
 Scripts/Sea/Sky.cs type:Islands  2  sky>land
 Scripts/Sea/Sky.cs type:Sea  6  sky>sea
-Scripts/Sea/Sky.cs type:SeaWeather  7  sky>sea
 Scripts/Sea/Sky.cs type:Spray  1  sky>sea
 Scripts/Sea/SkyFog.cs type:Sea  2  sky>sea
 Scripts/Sea/Spray.cs type:Boat  2  sea>boats
 Scripts/Sea/Spray.cs type:Hull  9  sea>boats
-Scripts/Sea/Storms.cs type:SeaWaves  3  sky>sea
 Scripts/Sea/Underwater.cs type:Sailor  2  sea>player
 Scripts/Sea/Underwater.cs type:ThirdPersonView  1  sea>player
 Scripts/Sea/Wake.cs type:Hull  4  sea>boats
 Scripts/Sea/Wake.cs type:Hurry  1  sea>player
 Scripts/Sea/Wake.cs type:Sailor  3  sea>player
-Scripts/Sea/WeatherAhead.cs type:SeaWaves  9  sky>sea
-Scripts/Sea/WeatherAhead.cs type:SeaWeather  2  sky>sea
-Scripts/Sea/WeatherCells.cs type:SeaWeather  2  sky>sea
-Scripts/Sea/WeatherHere.cs type:SeaWaves  2  sky>sea
-Scripts/Sea/WeatherHere.cs type:SeaWeather  9  sky>sea
+Scripts/Sea/WeatherHere.cs type:SeaWaves  1  sky>sea
 Scripts/Sea/WindGusts.cs type:SeaWaves  1  sky>sea
 Scripts/Sea/WindLines.cs type:Hurry  1  sea>player
-Scripts/Sea/World.cs type:IslandPlan  4  world>landplan
 Scripts/Sea/WorldShapes.cs type:Pace  1  far>sky
 Scripts/Sea/WorldShapes.cs type:PaceSettings  1  far>sky
 Scripts/Sea/WorldShapes.cs type:WeatherSetting  1  far>sky

@@ -48,6 +48,7 @@ public static class Storms
     public static readonly WeatherSetting QuietDays = new("quietDays", 1f, 0f, 100f, "the quiet start: days of the seed's weather before the first", "quiet {0:0.#} d", 0.5f);
     public static readonly WeatherSetting GreatShare = new("greatShare", 0.2f, 0f, 1f, "the share of storms that are great", "great {0:0.##}", 0.05f);
     public static readonly WeatherSetting StormDial = new("stormDial", 1f, 0f, 2f, "scales every storm's size (0.5 makes the great ones middling, 0 leaves only rain)", "dial x{0:0.##}", 0.25f);
+    public static readonly WeatherSetting SwellStrength = new("swellStrength", 1f, 0f, 2f, "scales the swell's height, its length kept (1 the swell as made, 0 none: the sea only as the wind makes it)", "swell x{0:0.##}", 0.25f);
     public static readonly WeatherSetting SeasKm = new("seasKm", 56f, 0f, 500f, "how far the stormy seas' middle is from the home island's, in km");
     public static readonly WeatherSetting SeasWideKm = new("seasWideKm", 12f, 0f, 200f, "how wide the stormy seas are, in km");
     public static readonly WeatherSetting SeasShare = new("seasShare", 0.8f, 0f, 0.95f, "how much of the time a storm is overhead in the stormy seas (0 takes them away)", "seas {0:0.##}", 0.1f);
@@ -84,7 +85,7 @@ public static class Storms
 
         public override int Order => 10;
 
-        public override WeatherSetting[] Settings => new[] { StormDays, StormMinutes, SignMinutes, QuietDays, GreatShare, StormDial, SeaWaves.SwellStrength, WorldShapes.RadiusKm };
+        public override WeatherSetting[] Settings => new[] { StormDays, StormMinutes, SignMinutes, QuietDays, GreatShare, StormDial, SwellStrength, WorldShapes.RadiusKm };
 
         public override WeatherSign[] Signs => signs;
 
@@ -95,7 +96,7 @@ public static class Storms
         public override string Say(PaceSettings p) => string.Format(System.Globalization.CultureInfo.InvariantCulture,
             "a storm every {0:0.###} days {1:0.##} min overhead with {2:0.##} min of signs, none in the first {3:0.##} days, {4:0.##} of them great, the dial at {5:0.##}",
             p[StormDays], p[StormMinutes], p[SignMinutes], p[QuietDays], p[GreatShare], p[StormDial])
-            + (p[SeaWaves.SwellStrength] != 1f ? string.Format(System.Globalization.CultureInfo.InvariantCulture, ", the swell at {0:0.##}", p[SeaWaves.SwellStrength]) : "")
+            + (p[SwellStrength] != 1f ? string.Format(System.Globalization.CultureInfo.InvariantCulture, ", the swell at {0:0.##}", p[SwellStrength]) : "")
             + (p[WorldShapes.RadiusKm] != WorldShapes.RadiusKm.byDefault ? string.Format(System.Globalization.CultureInfo.InvariantCulture, ", the world's radius {0:0.#} km", p[WorldShapes.RadiusKm]) : "");
 
         public override float Here(int seed, Vector2 place, double world, PaceSettings pace, float hourShift, WeatherCells.Systems s)

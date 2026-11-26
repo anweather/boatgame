@@ -217,7 +217,7 @@ apart, and at the band's edges the sea is the sea outside to the bit (the other 
   with the storms' settings beside `stormDial`; `pace.json`, `-swell-strength`,
   the debug panel's storms row as `swell x1`, kept in a save) scales the
   swell's height, its length and way kept: `SeaWaves.FarSwell(seed, weather,
-  strength)`, and `WeatherHere.Felt` passes the pace's `SeaWaves.SwellStrength` (`Sky` hands it `Pace.Settings`)
+  strength)`, and `WeatherHere.Felt` passes the pace's `Storms.SwellStrength` (the sky's since R22; `Sky` hands it `Pace.Settings`)
   to `WithFarSwell`. 1 (the default) is the swell exactly as before (it is
   multiplied only when it is not 1); 0 is none at all, the far swell and with
   it the sea's old fixed swell (the weather's sea has no other), so the sea

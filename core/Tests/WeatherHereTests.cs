@@ -37,7 +37,7 @@ public class WeatherHereTests
 
         public static SeaWeather Felt(SeaWeather w, Vector2 wind, WeatherCells.Local h, float calm, int seed, double weather)
         {
-            w = SeaWaves.WithFarSwell(w, seed, weather, Pace.Settings[SeaWaves.SwellStrength]);
+            w = SeaWaves.WithFarSwell(w, seed, weather, Pace.Settings[Storms.SwellStrength]);
             w.windStrength = FeltStrength(wind, h, calm);
             w.seaBelow = w.windStrength - SeaStrength(wind, h, calm);
             w.still = calm;
@@ -417,7 +417,7 @@ public class WeatherHereTests
         foreach (double strikes in new[] { double.NaN, 400.0, 1234.5 })
             for (double world = QuickRun.TourClock; world < QuickRun.TourClock + 2400.0; world += 0.5)
             {
-                var quick = SeaWaves.WithFarSwell(default, QuickRun.Seed, pace.Weather(world), pace[SeaWaves.SwellStrength]);
+                var quick = SeaWaves.WithFarSwell(default, QuickRun.Seed, pace.Weather(world), pace[Storms.SwellStrength]);
                 quick.windStrength = IslandPlan.BreezeStrength;
                 quick.windToward = wreck.villageWay.normalized;
                 quick.gusts = 0.15f;

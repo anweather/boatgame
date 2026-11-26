@@ -193,13 +193,16 @@ export function reaches(refs, map) {
 }
 
 export function readKnown(text) {
-  const keys = new Set();
+  const known = new Map();
   for (const raw of text.split(/\r?\n/)) {
     const l = raw.trim();
     if (!l || l.startsWith('#')) continue;
-    keys.add(l.split(/\s+/).slice(0, 2).join(' '));
+    const words = l.split(/\s+/);
+    const uses = Number(words[2]);
+    if (!Number.isInteger(uses) || uses < 1) throw new Error(`tools/work/modules-known.txt: a line is a file, what it reaches and its uses: ${l}`);
+    known.set(words.slice(0, 2).join(' '), uses);
   }
-  return keys;
+  return known;
 }
 
 export function reachFindings(files, mapText, knownText) {
@@ -207,14 +210,20 @@ export function reachFindings(files, mapText, knownText) {
   const { refs, unmapped } = references(files, map);
   const now = reaches(refs, map);
   const known = readKnown(knownText);
-  const errors = [];
+  const errors = [], notes = [];
   let old = 0;
   for (const [k, r] of now) {
-    if (known.has(k)) { old++; continue; }
-    errors.push(`${r.path}:${r.lines[0]}: module: ${r.from} reaches ${r.to} (${r.kind} ${r.target}), which tools/work/modules.txt does not let ${r.from} use (D22); go through a face ${r.from} may use, or ask the curator to change the map`);
+    if (!known.has(k)) {
+      errors.push(`${r.path}:${r.lines[0]}: module: ${r.from} reaches ${r.to} (${r.kind} ${r.target}), which tools/work/modules.txt does not let ${r.from} use (D22); go through a face ${r.from} may use, or ask the curator to change the map`);
+      continue;
+    }
+    old++;
+    const was = known.get(k);
+    if (r.uses > was) errors.push(`${r.path}:${r.lines[0]}: module: ${r.from} reaches ${r.to} (${r.kind} ${r.target}) ${r.uses} times, over the ${was} tools/work/modules-known.txt holds (D22): a known reach may not grow; go through a face ${r.from} may use, or ask the curator to change the map`);
+    else if (r.uses < was) notes.push(`${k}: ${r.uses} uses, ${was} listed in tools/work/modules-known.txt (the curator lowers it)`);
   }
-  const gone = [...known].filter((k) => !now.has(k));
-  return { errors, old, listed: known.size, gone, unmapped };
+  const gone = [...known.keys()].filter((k) => !now.has(k));
+  return { errors, notes, old, listed: known.size, gone, unmapped };
 }
 
 export function cycles(edges, names) {

@@ -64,7 +64,7 @@ public static partial class QuickRun
     static SeaWeather Swell(double world)
     {
         var pace = PaceSettings.Default;
-        return SeaWaves.WithFarSwell(default, Seed, pace.Weather(world), pace[SeaWaves.SwellStrength]);
+        return SeaWaves.WithFarSwell(default, Seed, pace.Weather(world), pace[Storms.SwellStrength]);
     }
 
     static OpenSea SeaOf(SeaWeather w)
