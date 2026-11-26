@@ -420,6 +420,7 @@ public class FrameMeter : MonoBehaviour
             if (v.arrive != null) yield return Arrive(v);
             else yield return new WaitForSecondsRealtime(seconds);
             var t = Stop();
+            yield return Profiled(v.name);
             if (v.sail)
             {
                 yield return Idle();
@@ -553,6 +554,23 @@ public class FrameMeter : MonoBehaviour
         r.want = Reach.PixelsOver(shape, Mathf.Max(plan.peak, 1f), off, eye, fov, rows);
         r.drawn = r.near ? Reach.PixelsOver(shape, Mathf.Max(plan.peak, 1f), off, eye, fov, rows) : r.far ? Reach.PixelsOver(shape, top, off, eye, fov, rows) : 0f;
         return r;
+    }
+
+    static IEnumerator Profiled(string view)
+    {
+        string folder = Text("-bench-profile");
+        if (folder == null || !Debug.isDebugBuild) yield break;
+        Directory.CreateDirectory(folder);
+        UnityEngine.Profiling.Profiler.maxUsedMemory = 512 * 1024 * 1024;
+        UnityEngine.Profiling.Profiler.logFile = Path.Combine(folder, view + ".raw");
+        UnityEngine.Profiling.Profiler.enableBinaryLog = true;
+        UnityEngine.Profiling.Profiler.enableAllocationCallstacks = true;
+        UnityEngine.Profiling.Profiler.enabled = true;
+        int frames = (int)Arg("-bench-profile-frames", 300f);
+        for (int i = 0; i < frames; i++) yield return null;
+        UnityEngine.Profiling.Profiler.enabled = false;
+        UnityEngine.Profiling.Profiler.enableBinaryLog = false;
+        UnityEngine.Profiling.Profiler.logFile = "";
     }
 
     static string Text(string name)

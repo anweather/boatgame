@@ -327,6 +327,11 @@ shows what changed.
   build; `heap_growth_a_frame` (the managed heap's growth over frames with no collection) is a rough stand-in in any build;
   `bytes_a_frame_thread` reads 0 in Unity's runtime. A busy machine does not change them. On 2026-11-25 (T84) at 1280x720:
   `aboard-fair` 29.5 KB a frame, `wreck-beach` 29.4 KB, `forest-under` 45.8 KB, the collector 326 to 396 times a minute.
+  **Where it comes from (T84):** in a development build `-bench-profile <folder>` writes each view's profile with the
+  allocation call stacks (`<folder>/<view>.raw`, `-bench-profile-frames`, 300) after its measured seconds, so the count
+  above is not touched; `tools/measure/garbage-sites.cs`, run in the open Editor with `GARBAGE_RAW` and `GARBAGE_OUT`
+  replaced by the `.raw` and a table's path (`sed` then `unity command eval --result-only --timeout 600 -- "$code"`),
+  writes every `GC.Alloc` summed by the marker over it and its call stack, bytes a frame, largest first.
 - **What costs the main thread:** every Update, LateUpdate, FixedUpdate and
   OnGUI of ours opens with `using var cost = Cost.Of("Class.Method");`
   (`Scripts/Play/Cost.cs`); the benchmark writes each view's costs beside its
