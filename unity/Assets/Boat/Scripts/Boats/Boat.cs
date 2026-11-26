@@ -591,6 +591,7 @@ public class Boat : MonoBehaviour
         var at = Floating(sea, Body.position);
         Body.position = at;
         transform.position = at;
+        if (Body.isKinematic) return;
         Body.linearVelocity = Vector3.zero;
         Body.angularVelocity = Vector3.zero;
     }

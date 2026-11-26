@@ -142,6 +142,11 @@ the build's place and menu (**Boat > Build Windows** into `Builds/Windows` on
 the PC, **Boat > Build Mac** into `Builds/Mac` on the Mac; not in git),
 starting and stopping it, the save folder and the build's settings.
 
+**A stale pipeline library is cleared before a build starts (T95).** On the PC `startGame` deletes Direct3D 12's
+pipeline library (`dx12_pso_cache_lib.bin` in `%TEMP%/anweather/Boat`, a cache, not a save) when the build that made it
+is not the one starting (its marker against `boot.config`'s `build-guid`) or it is past 16 MB: one grown over many builds
+crashed the game as it quit (`clearStalePsoLibrary`; `../unity/Assets/Boat/Scripts/Play/CLAUDE.md`).
+
 **The player's own saves are never touched (T73).** Every game a tool starts (`startGame`, `runGame`) is given
 `-save-folder unity/Builds/saves/<tool>-<n>`, made afresh, and keeps its save, pace, notes and settings there
 (`Play/GameFolder`: with a folder given the settings are a text file in it, not the registry or `defaults`); a tool
