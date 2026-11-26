@@ -81,15 +81,9 @@ Every works, yard, store and sacred ground of the theme is laid, none absent: th
 glass kiln, the mending slip (the city's yard since C32), the salt barn, the burial ground and the fish landing. One
 works spur (a major road from the major roads to a works lying off them) joins them.
 
-**The recipes.** Every building type names the kit recipe it is raised from (`CityThemes.cs`, the salt kit's):
-
-- **Its own:** the courtyard house, the salt store, the salting house, the brine boiler and the glass kiln by their own
-  names; the pan-worker's row house is raised as the courtyard house.
-- **Borrowed** (another type's recipe of the salt kit, with its own sign): the mending slip, the salter, the date
-  seller, the inn, the salt barn and the fish landing as the salting house; the dyer and the glassblower as the glass
-  kiln; the burial ground as the dike gatehouse (its gate or marker; the ground itself has no recipe).
-
-Proposed: recipes of their own for the borrowed types, the mending slip's first (an open question C32 left).
+**The recipes.** Every building type is raised from a kit recipe of its own name (`CityThemes.cs`, the salt kit's;
+C36), none borrowed and none merged: the mending slip is the yard that holds the ship, and the burial ground is its own
+ground with the dike gatehouse's arch as its gate. See [architecture](architecture.md) for each.
 
 ## Its towns
 
