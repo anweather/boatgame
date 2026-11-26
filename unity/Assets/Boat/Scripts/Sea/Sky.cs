@@ -359,6 +359,30 @@ public partial class Sky : MonoBehaviour
         Shader.SetGlobalVector(FlashColorId, flashOutside);
     }
 
+    System.Threading.Tasks.Task<Fog.Amounts> fogAhead;
+    PaceSettings fogPace;
+    bool fogPaceKnown;
+
+    Fog.Amounts FogNow(Vector2 at, double now)
+    {
+        var pace = Pace.Settings;
+        if (fogAhead != null)
+        {
+            if (!fogAhead.IsCompleted) return BankHere;
+            fogAhead = null;
+        }
+        else if (fogPaceKnown && !pace.Equals(fogPace) && Application.isPlaying && !GameClock.Scripted)
+        {
+            fogPace = pace;
+            int s = seed;
+            fogAhead = System.Threading.Tasks.Task.Run(() => Fog.At(s, at, now, pace));
+            return BankHere;
+        }
+        fogPace = pace;
+        fogPaceKnown = true;
+        return Fog.At(seed, at, now, pace);
+    }
+
     void Update()
     {
         using var cost = Cost.Of("Sky.Update");
@@ -530,21 +554,29 @@ public partial class Sky : MonoBehaviour
             bakeHeld = held;
             var unwrapped = new Vector2((float)(toward.x * drift * now), (float)(toward.y * drift * now));
             driftNow = unwrapped;
-            if (held != null) held(at, systems);
-            else WeatherCells.Now(seed, now, at, systems);
+            using (Cost.Of("Sky.Cells"))
+            {
+                if (held != null) held(at, systems);
+                else WeatherCells.Now(seed, now, at, systems);
+            }
             if (force != null) systems.weatherTime = double.NaN;
-            StartRegion(at, unwrapped);
-            Here = force ?? WeatherCells.At(seed, at, unwrapped, systems);
-            BreezeHere = LandAndSeaBreeze.At(seed, at, HourAt(GameClock.World), Pace.Settings);
-            OwnWindHere = WeatherCells.Wind(seed, at, systems, out float still, out float calm);
+            using (Cost.Of("Sky.StartRegion")) StartRegion(at, unwrapped);
+            float still, calm;
+            using (Cost.Of("Sky.Here"))
+            {
+                Here = force ?? WeatherCells.At(seed, at, unwrapped, systems);
+                BreezeHere = LandAndSeaBreeze.At(seed, at, HourAt(GameClock.World), Pace.Settings);
+                OwnWindHere = WeatherCells.Wind(seed, at, systems, out still, out calm);
+            }
             CalmHere = calm;
             StillHere = still;
             windHere = LandAndSeaBreeze.Blow(OwnWindHere, Here.storm, BreezeHere, still);
-            var bank = heldFog ?? (force != null || held != null || double.IsPositiveInfinity(breezeUntil) ? default : Fog.At(seed, at, now, Pace.Settings));
+            Fog.Amounts bank;
+            using (Cost.Of("Sky.Fog")) bank = heldFog ?? (force != null || held != null || double.IsPositiveInfinity(breezeUntil) ? default : FogNow(at, now));
             BankHere = bank;
             FogHere = bank.fog;
             SeeHere = Fog.SeeFar(bank, Pace.Settings);
-            if (Application.isPlaying) Feel(sea);
+            if (Application.isPlaying) using (Cost.Of("Sky.Feel")) Feel(sea);
         }
         using (Cost.Of("Sky.Region")) if (bakeRow >= 0) Region(Application.isPlaying && region != null ? GameClock.Scripted ? ScriptedRowsAFrame : RowsAFrame : RegionTexels);
         ShowWeatherMaps();

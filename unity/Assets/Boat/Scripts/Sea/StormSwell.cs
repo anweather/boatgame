@@ -119,7 +119,10 @@ public sealed class StormSwell
         if (strength <= 0f) return;
         double clock = Storms.Clock(weather, pace);
         if (!cached || !pace.Equals(cachedPace) || cachedSeed != seed || System.Math.Abs(clock - cachedClock) > Refresh || (place - cachedPlace).sqrMagnitude > Moves * Moves)
-            Gather(seed, weather, pace, place, clock);
+        {
+            if (!Adopt(seed, pace, place, clock)) Gather(seed, weather, pace, place, clock);
+            ahead = null;
+        }
         raised = ranked.Count;
         float least = 0f;
         foreach (var (most, r) in ranked)
@@ -168,6 +171,63 @@ public sealed class StormSwell
             ranked.Add((Most(r.size) * Mathf.Sqrt(NearAt / Mathf.Max(nearest, NearAt)), r));
         }
         ranked.Sort((x, y) => y.most.CompareTo(x.most));
+    }
+
+    public const double AheadBy = 60.0;
+    public const float AheadMoves = 1000f;
+
+    public sealed class Gathered
+    {
+        public int seed;
+        public PaceSettings pace;
+        public double clock;
+        public Vector2 place;
+        public readonly List<(float most, Storms.Raised r)> ranked = new List<(float, Storms.Raised)>();
+    }
+
+    Gathered ahead;
+
+    public bool HasAhead => ahead != null;
+
+    public int Adopted { get; private set; }
+
+    public bool Due(int seed, double weather, PaceSettings pace, Vector2 place)
+    {
+        if (!cached || cachedSeed != seed || !pace.Equals(cachedPace) || Strength(pace) <= 0f) return false;
+        double clock = Storms.Clock(weather, pace);
+        return clock - cachedClock > Refresh - 0.5 * AheadBy || (place - cachedPlace).sqrMagnitude > (Moves - 0.5f * AheadMoves) * (Moves - 0.5f * AheadMoves);
+    }
+
+    public void Offer(Gathered g) => ahead = g;
+
+    public static Gathered GatherAhead(int seed, double weather, PaceSettings pace, Vector2 place)
+    {
+        var g = new Gathered { seed = seed, pace = pace, clock = Storms.Clock(weather, pace), place = place };
+        var raising = new List<Storms.Raised>();
+        Storms.Raising(seed, weather, pace, place, WeatherCells.Steering(seed) * Upwind, SearchRadius + Moves + AheadMoves, RaisedBefore + Refresh + AheadBy, After + Refresh, raising);
+        foreach (var r in raising)
+        {
+            float nearest = Nearest(r, place, r.overheadAt + r.over + DiesAfter) - Moves - AheadMoves;
+            if (nearest > GoneAt) continue;
+            g.ranked.Add((Most(r.size) * Mathf.Sqrt(NearAt / Mathf.Max(nearest, NearAt)), r));
+        }
+        g.ranked.Sort((x, y) => y.most.CompareTo(x.most));
+        return g;
+    }
+
+    bool Adopt(int seed, PaceSettings pace, Vector2 place, double clock)
+    {
+        var g = ahead;
+        if (g == null || g.seed != seed || !g.pace.Equals(pace) || clock < g.clock || clock - g.clock > AheadBy || (place - g.place).sqrMagnitude > AheadMoves * AheadMoves) return false;
+        cached = true;
+        cachedPace = pace;
+        cachedSeed = seed;
+        cachedClock = clock;
+        cachedPlace = place;
+        ranked.Clear();
+        ranked.AddRange(g.ranked);
+        Adopted++;
+        return true;
     }
 
     public void Follow(double weather, PaceSettings pace, Vector2 view)

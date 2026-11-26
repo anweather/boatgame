@@ -201,7 +201,8 @@ public static class Fog
         public override int GetHashCode() => System.HashCode.Combine(seed, i, j, g, x, z, pace.GetHashCode());
     }
 
-    [System.ThreadStatic] static Dictionary<Cell, float> gates;
+    static readonly System.Collections.Concurrent.ConcurrentDictionary<Cell, float> gates = new();
+    static int gatesMade;
 
     static float Gate(int seed, long i, long j, long g, Planned plan, Vector2 xz, PaceSettings pace)
     {
@@ -215,10 +216,9 @@ public static class Fog
 
     static float Open(int seed, long i, long j, long g, Planned plan, long x, long z, PaceSettings pace)
     {
-        gates ??= new Dictionary<Cell, float>();
         var key = new Cell(seed, i, j, g, x, z, pace);
         if (gates.TryGetValue(key, out float found)) return found;
-        if (gates.Count > 65536) gates.Clear();
+        if (System.Threading.Interlocked.Increment(ref gatesMade) > 65536) { gates.Clear(); gatesMade = 0; }
         var at = new Vector2(x * GateCell, z * GateCell);
         found = 1f;
         for (int k = 0; k <= GateLooks && found > 0f; k++)
@@ -313,17 +313,17 @@ public static class Fog
         public override int GetHashCode() => System.HashCode.Combine(seed, i, j, g, pace.GetHashCode());
     }
 
-    [System.ThreadStatic] static Dictionary<Key, Planned> known;
+    static readonly System.Collections.Concurrent.ConcurrentDictionary<Key, Planned> known = new();
+    static int plansMade;
     [System.ThreadStatic] static bool[] windy, wet;
     [System.ThreadStatic] static Vector2[] winds;
     [System.ThreadStatic] static WeatherCells.Systems air;
 
     public static Planned Plan(int seed, long i, long j, long g, Vector2 site, PaceSettings pace)
     {
-        known ??= new Dictionary<Key, Planned>();
         var key = new Key(seed, i, j, g, pace);
         if (known.TryGetValue(key, out var found)) return found;
-        if (known.Count > 8192) known.Clear();
+        if (System.Threading.Interlocked.Increment(ref plansMade) > 8192) { known.Clear(); plansMade = 0; }
         found = Find(seed, i, j, g, site, pace);
         known[key] = found;
         return found;

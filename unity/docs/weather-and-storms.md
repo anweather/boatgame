@@ -238,6 +238,11 @@ Its numbers; how it looks (B66) is in `sky-and-light.md`, "Fog as it looks"; ste
   (`Fog.Wall`, three rings of 16), or the fog forming round you, once the
   haze is up. Its levels: `Fog.At` (fog, haze, ease, 0 to 1); it is "here"
   over 0.5, where you see about a kilometre or less.
+- **The fog's plans are shared between threads (T94):** `Fog.Plan` and the gates' answers are kept in caches every
+  thread shares (they were one a thread), and when the pace changes (a tool, or the Debug page's "a storm in 10
+  minutes") the sky works the fog out for the new start on a worker (`Sky.FogNow`) and keeps the fog it had until that is
+  done, so the set no longer costs the frame the fog's tables (88 ms of a 98 ms frame before, B71); under the scripted
+  clock it is worked out in the frame, as before.
 - How far you can see (`Fog.SeeFar`, for B66): from 30 km in clear air
   through the haze's 3 km to `fogSee` at the thickest, along a log scale of
   the larger of the fog and the haze. `Sky.FogHere` and `Sky.SeeHere` are the

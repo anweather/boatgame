@@ -223,13 +223,31 @@ public class Sea : MonoBehaviour, ISeaSurface, IBreakingSea
         }
         var view = new Vector2(cam.transform.position.x, cam.transform.position.z);
         double now = GameClock.World;
+        GatherStormsAhead(sky.seed, view);
         if (now - stormsLooked >= StormsLookEvery || now < stormsLooked)
         {
             stormsLooked = now;
-            storms.Find(sky.seed, Pace.WeatherNow, Pace.Settings, view);
+            using (Cost.Of("Sea.Storms")) storms.Find(sky.seed, Pace.WeatherNow, Pace.Settings, view);
         }
         else storms.Follow(Pace.WeatherNow, Pace.Settings, view);
         waves.storms = storms.count > 0 ? storms : null;
+    }
+
+    System.Threading.Tasks.Task<StormSwell.Gathered> stormsAhead;
+
+    void GatherStormsAhead(int seed, Vector2 view)
+    {
+        if (stormsAhead != null)
+        {
+            if (!stormsAhead.IsCompleted) return;
+            if (!stormsAhead.IsFaulted) storms.Offer(stormsAhead.Result);
+            stormsAhead = null;
+            return;
+        }
+        double weather = Pace.WeatherNow;
+        var pace = Pace.Settings;
+        if (GameClock.Scripted || storms.HasAhead || !storms.Due(seed, weather, pace, view)) return;
+        stormsAhead = System.Threading.Tasks.Task.Run(() => StormSwell.GatherAhead(seed, weather, pace, view));
     }
 
     void FindBend(Camera cam)
@@ -385,9 +403,9 @@ public class Sea : MonoBehaviour, ISeaSurface, IBreakingSea
     {
         using var cost = Cost.Of("Sea.Update");
         Instance = this;
-        FindBend(ViewCamera());
+        using (Cost.Of("Sea.Bend")) FindBend(ViewCamera());
         FollowStorms(ViewCamera());
-        Follow(ViewCamera());
+        using (Cost.Of("Sea.Follow")) Follow(ViewCamera());
         Publish();
     }
 

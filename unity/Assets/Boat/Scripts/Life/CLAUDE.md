@@ -41,7 +41,9 @@ schooling, bolting from hunters and swimmers; `Fish.shader`, `Look/FishShape`).
 **Which schools are near is found on a worker (B71):** every 2 s `Fish` asks `Shoal.Near` (the island plans' depths
 round each island, 4.5 to 8 ms on the PC, which came every 2 s in every bench view and with the sky's probe made
 the village's frames 18 to 20 ms) on a worker thread into a second list, and takes it up the frame it is done; under
-the scripted clock it asks in the frame, as before.
+the scripted clock it asks in the frame, as before. The reef does the same since T94: its look each second for the
+islands near the view (`IslandPlan.Near`) is made on a worker and taken up when done (`Reef.looking`); under the
+scripted clock in the frame.
 
 ## The reef
 

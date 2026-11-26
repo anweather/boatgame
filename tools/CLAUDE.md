@@ -46,10 +46,13 @@ The rest, each in its area's file:
   (the speakers' icons) every time a tool begins Play mode, and leaves them off; `editor.gizmos(on)` sets them.
 - `measure/weather/weather.mjs`, `measure/weather/pace.mjs`, `measure/weather/storm.mjs`, `tools/measure/weather/weather.cs`:
   `weather-and-storms.md`.
-- `measure/weather/storm-hitch.mjs <folder> [--lead 600] [--after 420] [--rounds 1]` (B71): pace.mjs village's storm
+- `measure/weather/storm-hitch.mjs <folder> [--lead 600] [--after 420] [--rounds 1] [--deed]` (B71): pace.mjs village's storm
   in a build (`-storm-village <file> [lead] [after]`, `Play/StormArrival`): the raft tied at the dock, the village's first
   storm brought on, every frame timed; the slowest from the first sign to the end (under 33 ms) and each over 16.6 ms
-  with our dearest part in it. Takes the graphics lock.
+  with our dearest part in it; first, the slowest frame in the 15 s after the weather is set (the tool's own set, as
+  the Debug page's "a storm in 10 minutes" does it), with its dearest parts, apart from the frame that holds the tool's own
+  search for the storm (T94); `--deed` presses the Debug page's "a storm in 10 minutes" at the dock instead (`-storm-deed`)
+  and prints the frame it was pressed in and the slowest in the 15 s after it. Takes the graphics lock.
 - `views/sky.mjs`, `views/editview.mjs`, `measure/weather/fog.mjs`: `sky-and-light.md`.
 - `measure/sea/surf.mjs`, `measure/sea/lagoon.mjs`, `views/water.mjs`, `measure/sea/calm.mjs`, `measure/sea/swell.mjs`, `measure/sea/swell-lee.mjs`, `measure/sea/storm-swell.mjs`, `measure/sea/calm.cs`, `tools/measure/sea/sea.cs`, `measure/sea/float.cs`, `measure/sea/foam.cs`, `measure/sea/small.cs`,
   `measure/sea/surf.cs`: `sea-and-waves.md`.
@@ -290,6 +293,11 @@ shows what changed.
   `-bench-own-weather` draws the seed's weather instead, as before T06. With
   the home waters at 0 and 1 and storms every 1.5 and 3 days every view drew
   the same weather and its median of three stayed within 3.5% of the others.
+- **In the seed's own weather, and under way (T94):** two views draw the sky from the seed's weather instead of a held
+  one (`BenchView.ownSky`): `village-weather`, from the dock's head toward the village by day, the sea as `Fair`; and
+  `under-way`, aboard the raft cast off with its sail full (`BenchView.underWay`, `FrameMeter.UnderSail`), so the sky's
+  own weather work (its bake, its fog, its storm swell) and a boat moving show in a line (B71 found an 8 ms bake no
+  view saw). They come last in the run, so the raft under sail does not move the views before them.
 - **An idle Editor beside a bench** should draw nothing out of Play mode. If
   every view falls to about 100 fps, look at the Editor's use of the graphics
   card (B58's view drew without end until it was fixed).

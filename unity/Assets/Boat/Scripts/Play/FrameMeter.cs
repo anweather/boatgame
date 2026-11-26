@@ -230,9 +230,9 @@ public class FrameMeter : MonoBehaviour
         {
             sky.SetHour(v.hour);
             sky.driveSea = false;
-            sky.force = weather.Overhead ? weather.sky : null;
-            sky.held = ownWeather ? null : (at, into) => weather.Hold(sky.seed, at, into);
-            sky.heldFog = weather.fog > 0f ? new Fog.Amounts { fog = weather.fog } : null;
+            sky.force = weather.Overhead && !v.ownSky ? weather.sky : null;
+            sky.held = ownWeather || v.ownSky ? null : (at, into) => weather.Hold(sky.seed, at, into);
+            sky.heldFog = weather.fog > 0f && !v.ownSky ? new Fog.Amounts { fog = weather.fog } : null;
         }
         if (sea != null) sea.weather = weather.Sea;
         CalmWater.held = weather.glass > 0f ? weather.glass : -1f;
@@ -243,6 +243,7 @@ public class FrameMeter : MonoBehaviour
             helm.Aboard(v.aboard);
             if (helm.overview != null) helm.overview.enabled = false;
         }
+        if (v.underWay) UnderSail();
         if (v.aboard) return;
         var cam = Camera.main;
         if (v.arrive != null)
@@ -274,6 +275,18 @@ public class FrameMeter : MonoBehaviour
         float level = Mathf.Max(sea != null ? sea.level : 0f, IslandPlan.Home(sky != null ? sky.seed : 1).Height(new Vector2(v.at.x, v.at.z)));
         cam.transform.SetPositionAndRotation(new Vector3(v.at.x, level + v.at.y, v.at.z), Quaternion.Euler(-v.pitch, v.yaw, 0f));
         cam.fieldOfView = 60f;
+    }
+
+    static void UnderSail()
+    {
+        foreach (var b in Every<Boat>.All)
+        {
+            if (b == null || !b.IsTheRaft) continue;
+            b.MakeFast(null, 0f);
+            b.Stir();
+            b.Sail.set = 1f;
+            b.steer = 0f;
+        }
     }
 
     static void BuildCastles(Transform eye, float yaw, int seed, float level)
