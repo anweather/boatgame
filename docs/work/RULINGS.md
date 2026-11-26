@@ -126,6 +126,10 @@ New ones are added here by the curator, newest last.
 - **Watchers who live too far from their post sleep there** (K32).
 - **The user's answers, 2026-11-26:** name signs on main and side streets only, lanes named in speech alone; a new ship is ordered only in the seven shipbuilding cities, the white grid mends only, and the hulks mend, buy your old ship and sell salvaged parts ("Hulks break ships for parts"); the builders' three burial grounds are kept (the bone garden, the chalk burial ground with its lych-gate, the hulks' drowned bell); the plans get more workplaces (a long quay with several landings, workshop rows among the houses) so fewer work at their own door.
 
+## Built things get a material of our own (the user, 2026-11-26)
+
+- Asked how wet, scorched and burnt patches are shown on the ship and other built things (X15), the user chose **"Our own material for built things"**: the kit's looks leave URP's Lit for a shader of ours that reads the patches. Everything built is redrawn once, so the golden views move and wait for the user's approval. Not an overlay.
+
 ## Releases
 
 - 2026-11-24: `v0.0.11-alpha` published at the user's word on 9c67f93a, and `main` moved to it; its slow set: guards 15
