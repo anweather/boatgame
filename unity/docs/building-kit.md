@@ -98,7 +98,7 @@ drawn by `dotnet run --project core/Islands -c Release -- buildings <city|all> [
 its furniture in its own row with where one sits or lies and a second row of the same pieces in plain grey outline;
 with `all`, `furniture-by-kind.svg`, every city's piece of each kind side by side in grey; and each city's table and
 the whole city's cost printed); `... -- furniture` prints the furniture's audit by shape (`furniture bounds`: any
-piece outside its plot). Sheets: `docs/design/studies/cities-C33/`.
+piece outside its plot). Sheets: `docs/design/studies/cities-C36/` (C36, with `recipes.md`; C33's in `cities-C33/`).
 
 - **`KitSolid`**: one plain shape (box, prism, pyramid, round, cone, dome, the kit's thatch) with its look, place, size,
   turn in a plot's frame (x along the street from the plot's left corner, z back from it, y up), the part it belongs
