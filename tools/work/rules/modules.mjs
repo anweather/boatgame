@@ -61,7 +61,7 @@ export function typesIn(text, nested = false) {
   return names;
 }
 
-function withoutEnumBodies(code) {
+export function withoutEnumBodies(code) {
   return code.replace(/\benum\s+\w+[^{;]*\{[^}]*\}/g, (s) => s.replace(/[^\n]/g, ' '));
 }
 
@@ -71,7 +71,7 @@ export function membersIn(code) {
   return names;
 }
 
-function strictUse(code, at, name) {
+export function strictUse(code, at, name) {
   const before = code.slice(Math.max(0, at - 12), at);
   const after = code.slice(at + name.length, at + name.length + 40);
   if (/(?:\bnew|\btypeof\s*\(|\bis|\bas|\bnameof\s*\(|<|\[)\s*$/.test(before)) return true;
