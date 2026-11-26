@@ -100,6 +100,7 @@ public class NetSailor : NetworkBehaviour, IShared, ICrewMember
     public float LookYaw => look.Value.x;
     public float Anchoring => (hands.Value & 0x80000) != 0 ? 1f : (hands.Value & 0x100000) != 0 ? -1f : 0f;
     public Rest.Pose Pose => Rest.PoseOf(Mathf.RoundToInt(rest.Value.x));
+    public int RestCode => Mathf.RoundToInt(rest.Value.x);
     public bool OnEdge => Rest.EdgeOf(Mathf.RoundToInt(rest.Value.x));
     public float High => Rest.High(Pose);
 

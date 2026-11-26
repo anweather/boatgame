@@ -1,11 +1,67 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public partial class Sailor
 {
+    static List<RestingPlaces.Place> villagePlaces;
+    static int placesSeed = int.MinValue;
+    readonly List<Vector3> othersFeet = new();
+    bool pointedPlace;
+
+    public int RestingAt { get; private set; } = -1;
+
+    public static IReadOnlyList<RestingPlaces.Place> VillagePlaces
+    {
+        get
+        {
+            int seed = Islands.Instance != null ? Islands.Instance.seed : 1;
+            if (villagePlaces == null || seed != placesSeed)
+            {
+                villagePlaces = RestingPlaces.Of(seed);
+                placesSeed = seed;
+            }
+            return villagePlaces;
+        }
+    }
+
+    public static bool InBed(Vector3 feet, Rest.Pose pose)
+    {
+        if (pose != Rest.Pose.Lying) return false;
+        foreach (var p in VillagePlaces)
+            if (p.kind == RestingPlaces.Kind.Bed && new Vector2(p.at.x - feet.x, p.at.z - feet.z).magnitude < RestingPlaces.Room && Mathf.Abs(p.at.y - feet.y) < 0.5f) return true;
+        return false;
+    }
+
     void StandUp()
     {
         Pose = Rest.Pose.Up;
         OnEdge = false;
+        RestingAt = -1;
+    }
+
+    bool TakesRestingPlace(bool closed)
+    {
+        if (pointedPlace) LooseAt = null;
+        pointedPlace = false;
+        if (!HandsEmpty || view == null || LooseAt != null || Rest.Seated(Pose)) return false;
+        othersFeet.Clear();
+        foreach (var c in Crews.Shared)
+            if (Crews.Alive(c) && c.IsSpawned && !c.IsOwner) othersFeet.Add(c.Feet);
+        var eye = view.transform;
+        if (!RestingPlaces.Meets(VillagePlaces, eye.position, eye.forward, othersFeet, out var seat)) return false;
+        LooseAt = seat.at;
+        pointedPlace = true;
+        if (!closed) return false;
+        at = seat.at;
+        BodyYaw = seat.facing;
+        yaw = seat.facing;
+        Pose = seat.pose;
+        OnEdge = seat.edge;
+        RestingAt = seat.place;
+        if (Pose == Rest.Pose.Lying) pitch = Mathf.Min(pitch, Rest.LieLooks);
+        transform.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f));
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "REST took the {0} at ({1:0.00}, {2:0.00}, {3:0.00}), {4}", VillagePlaces[seat.place].kind, at.x, at.y, at.z, Pose));
+        return true;
     }
 
     void Settle(bool pressed, bool walking, bool free, System.Func<bool> sitHere, System.Func<bool> lieHere)
@@ -20,7 +76,11 @@ public partial class Sailor
         }
         if (next == Rest.Pose.Lying) pitch = Mathf.Min(pitch, Rest.LieLooks);
         Pose = next;
-        if (!Rest.Seated(Pose)) OnEdge = false;
+        if (!Rest.Seated(Pose))
+        {
+            OnEdge = false;
+            RestingAt = -1;
+        }
     }
 
     Vector3 Way => Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;

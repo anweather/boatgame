@@ -3,19 +3,22 @@ using System.Globalization;
 using Unity.Netcode;
 using UnityEngine;
 
-// Hurrying a passage in play (B131): on the host (or alone), each frame counts the players aboard the host's boat and those sitting, finds whether the crew must act (the gust's band or a weather's first signs coming, land, a reef or surf ahead within the safe distance at the boat's speed, the hull touching, tipping, water coming aboard, dawn or dusk), steps Hurry and sets the whole game's multiplier from it (its top eased down when this machine's frames cannot keep up, B195); the crew's machines follow the host's clock (NetWorld). HURRY lines in the log say when it is at its top and when and where it stopped, and why.
+// Hurrying a passage in play (B131): on the host (or alone), each frame counts the players aboard the host's boat and those sitting, finds whether the crew must act (the gust's band or a weather's first signs coming, land, a reef or surf ahead within the safe distance at the boat's speed, the hull touching, tipping, water coming aboard, dawn or dusk), steps Hurry and sets the whole game's multiplier from it (its top eased down when this machine's frames cannot keep up, B195); the crew's machines follow the host's clock (NetWorld). HURRY lines in the log say when it is at its top and when and where it stopped, and why. Passing time while resting (L16) is worked out here too when no passage is hurried: every player sitting or lying (ashore, or aboard a boat tied up), those lying on a bed (Sailor.InBed), a storm's first signs at the village looked for every PassingTime.LooksEvery of the world's time, dawn and dusk as the mark; PassingTime gives the world's pace and the host moves the world's time ahead by it (GameClock.MoveAhead), which every crew machine follows (NetWorld's worldAhead). PASSING lines in the log.
 public class Hurrying : MonoBehaviour
 {
     public static Hurrying Instance { get; private set; }
 
     public readonly Hurry hurry = new();
+    public readonly PassingTime passing = new();
+    public PassingTime.Why PassingStopped { get; private set; }
+    public double PassingStoppedWhen { get; private set; } = double.NaN;
     public Vector3 StoppedAt { get; private set; }
     public double StoppedWhen { get; private set; } = double.NaN;
     public Hurry.Why Reason { get; private set; }
 
     public const float LooksEvery = 10f, LooksStep = 60f, LooksFurthest = 1800f;
 
-    bool owns, atTop, signsNear;
+    bool owns, atTop, signsNear, passingWas, villageSigns;
     float hourWas = -1f, bilgeLeast = float.PositiveInfinity, nextLook, mostWas = Hurry.Top;
     static readonly List<IslandPlan> near = new();
 
@@ -67,6 +70,7 @@ public class Hurrying : MonoBehaviour
             Debug.Log(Said("HURRY at the top, the whole game " + hurry.Most.ToString("0.#", CultureInfo.InvariantCulture) + " times as fast", boat));
         }
         if (hurry.Times < hurry.Most) atTop = false;
+        if (!hurry.Hurrying && !owns) PassTime(net, shared, players);
         if (stopped)
         {
             Reason = hurry.Stopped;
@@ -74,6 +78,46 @@ public class Hurrying : MonoBehaviour
             StoppedWhen = GameClock.World;
             Debug.Log(Said("HURRY stopped: " + hurry.Stopped, boat));
         }
+    }
+
+    void PassTime(NetworkManager net, bool shared, int players)
+    {
+        int resting = 0, inBed = 0, underway = 0;
+        void Count(Rest.Pose pose, Vector3 feet, Boat on)
+        {
+            if (!Rest.Seated(pose)) return;
+            resting++;
+            if (on == null && Sailor.InBed(feet, pose)) inBed++;
+            if (on != null && on.TiedTo == null) underway++;
+        }
+        var me = Sailor.Mine;
+        Count(me.Pose, me.transform.position, me.boat);
+        if (shared)
+            foreach (var c in Crews.Shared)
+                if (Crews.Alive(c) && c.IsSpawned && !c.IsOwner) Count(Rest.PoseOf(c.RestCode), c.Feet, c.Deck != null ? c.Deck.GetComponentInParent<Boat>() : null);
+        var sky = Sky.Instance;
+        var village = Village.Instance;
+        int seed = Islands.Instance != null ? Islands.Instance.seed : 1;
+        float shift = sky != null ? sky.HourShift : 0f;
+        var pace = Pace.Settings;
+        double world = GameClock.World;
+        float dt = GameClock.Step;
+        if (passing.Passing && village != null && PassingTime.LooksNow(world - dt, world))
+            villageSigns = PassingTime.StormSigns(seed, new Vector2(village.Fire.x, village.Fire.z), world, pace, shift);
+        if (!passing.Passing && !passing.Held) villageSigns = false;
+        var reason = villageSigns ? PassingTime.Why.Sign : PassingTime.Why.None;
+        double to = passing.Step(players, resting, inBed, underway, reason, dt, float.NaN, world - dt, PassingTime.NextLight(world - dt, pace, shift));
+        double extra = to - world;
+        if (extra > 0.0) GameClock.MoveAhead(extra);
+        if (passing.Passing && !passingWas)
+            Debug.Log(string.Format(CultureInfo.InvariantCulture, "PASSING the world's time runs on, {0} of {1} resting, {2} in bed, at {3:0.00} h", resting, players, inBed, sky != null ? sky.hour : -1f));
+        if (!passing.Passing && passingWas)
+        {
+            PassingStopped = passing.Stopped;
+            PassingStoppedWhen = GameClock.World;
+            Debug.Log(string.Format(CultureInfo.InvariantCulture, "PASSING stopped: {0} at {1:0.00} h, the world's clock {2:0.0} s", passing.Stopped, sky != null ? sky.hour : -1f, GameClock.World));
+        }
+        passingWas = passing.Passing;
     }
 
     Hurry.Why Why(Boat boat)

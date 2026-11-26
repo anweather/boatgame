@@ -598,9 +598,11 @@ Shared as `NetWorld`'s `LooseShared` list and the pulls list (RPCs `TakeRpc`,
   `Village` lays the logs, the bench, the mats and the bell by `VillageLayout`'s numbers (land), and `RestingPlaces`
   (player: it knows the rest poses and the boats) reads its places from the same, so the two never part.
 - **Meeting one** (`Meets`): the free spot within `Reach` (2 m, the hand's) nearest the look within 35 degrees;
-  a spot within 0.45 m of another player is taken (`Taken`, `FreeSpot`). The Unity half is not built yet: an empty
-  hand closing on a spot puts the body there in the place's pose, facing its way; moving the feet stands you up as
-  any rest does (`Rest.Next`). Passing time while everyone rests: `PassingTime` (`../Play/CLAUDE.md`).
+  a spot within 0.45 m of another player is taken (`Taken`, `FreeSpot`). In play (`Sailor.TakesRestingPlace`,
+  `../Play/CLAUDE.md`): an empty hand closing on a spot puts the body there in the place's pose, facing its way; moving
+  the feet stands you up as any rest does (`Rest.Next`). On the Mac (L16): the four logs and the bench sat with the
+  eyes 0.79 to 0.83 m over their tops, all 18 beds lain on with the eyes 0.42 to 0.44 m over the mat
+  (`tools/measure/play/resting.mjs`). Passing time while everyone rests: `PassingTime` (`../Play/CLAUDE.md`).
 
 ### Checks
 

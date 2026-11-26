@@ -97,8 +97,13 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   help starting again if the hand lets go; alone they come to after `ComesToAfter` (30 s); down in the water they
   wash up (`KnockEnd.WashedUp`, for the washed-up start). No number on the screen: the fall is the sign.
   `KnockedDownTests`.
-- **Passing time while resting** (L16, `PassingTime`, pure C# built in the core, `PassingTimeTests`; the Unity half
-  not built yet): every player in the game resting (`Rest.Seated`, ashore or aboard a boat made fast; one aboard a
+- **Passing time while resting** (L16, `PassingTime`, pure C# built in the core, `PassingTimeTests`; in play by
+  `Hurrying` on the host, when no passage is hurried: it counts the players resting, those lying on a bed
+  (`Sailor.InBed`, by where each lies against the village's beds, so nothing new is sent) and those aboard a boat not
+  tied (`Boat.TiedTo`); a crew mate's pose comes from `IShared.RestCode`; it looks for a storm's first signs at the
+  village every `LooksEvery` of the world's time and stops on the next dawn or dusk (`NextLight`); the host moves the
+  world's time ahead by `GameClock.MoveAhead`, which every crew machine follows through `NetWorld`'s `worldAhead`;
+  `PASSING` lines in the log): every player in the game resting (`Rest.Seated`, ashore or aboard a boat made fast; one aboard a
   boat under way leaves it to hurrying) eases the world's time (`GameClock.World` only: the day, the weather, the
   village's work, the living things; never the physics or the waves) up over `Rises` (3 s) to `Sitting` (4) times,
   or to the fastest pace (`Fastest`, 30 unless set, 4 to 60) when every player lies on a bed (`RestingPlaces`,
@@ -107,6 +112,14 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   10 s of the world's time), a hail, a boat coming adrift, or dawn and dusk (`NextLight`: the world stops on the
   very moment). The host runs it for everyone. A night slept through, dusk to dawn at 30 times, takes 21.5 s of
   real time against 600 s watched, runs the same 600 world steps and ends with the same hash (the test's table).
+  In play (Mac Editor, L16): alone in a bed at 20:00 the world ran 488 s in 17.0 s of play and stopped at 6.00 h, a
+  raft tied at the berth and the canoe still where they lay; by the fire from 18:06 (sitting, 4 times) to dawn in 163 s.
+  `node tools/measure/play/resting.mjs [--pictures <folder>] [--film <folder>]`; `make/net.mjs <folder> 100 local sleep`.
+- **Taking a resting place** (L16, `SailorResting.TakesRestingPlace`): afoot with both hands empty and not already
+  resting, a spot of the village's resting places (`Sailor.VillagePlaces`, `RestingPlaces.Of` for the seed) within the
+  hand's reach and 35 degrees of the look shows the aim ring; an empty hand closing on it puts you there in its pose,
+  facing its way (on an edge the legs over it; on a bed lying, the head toward the wall). Moving the feet stands you
+  up as any rest does. A `REST took the <kind>` line in the log.
 - **Shoving a boat (B187):** on foot, wading or ashore with nothing carried, walking into a boat's hull leans on it and
   shoves it the way you walk (`Sailor.ShoveBoat`, `Shoving`; `../Boats/CLAUDE.md`, "Aground and off again").
 - **In the water:** wading, swimming and diving (a breath lasts 30 s),

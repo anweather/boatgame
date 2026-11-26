@@ -21,6 +21,7 @@ public interface IShared
     bool IsOwner { get; }
     bool IsServer { get; }
     Vector3 Feet { get; }
+    int RestCode { get; }
     string Key { get; }
     int Who { get; }
     bool InWater { get; }

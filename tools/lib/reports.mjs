@@ -847,6 +847,42 @@ export function hurry(logs) {
   ];
 }
 
+export function sleep(logs) {
+  const rowsOf = (text) => new Map(linesOf(text).map((l) => /NET SLEEP clock=([\d.]+) world=([-\d.]+) hour=([\d.]+) pose=(\w+) passing=(\w+) pace=([\d.]+) stopped=(\w+)/.exec(l)).filter(Boolean).map((m) => [m[1], { world: parseFloat(m[2]), hour: parseFloat(m[3]), pose: m[4], passing: m[5] === 'True', pace: parseFloat(m[6]), stopped: m[7] }]));
+  const onHost = rowsOf(logs.host), onJoiner = rowsOf(logs.client);
+  if (!onHost.size || !onJoiner.size) return ['sleep: no NET SLEEP lines'];
+  const said = linesOf(logs.host + logs.client).filter((l) => /NET SLEEP the |PASSING /.test(l)).map((l) => /((NET SLEEP the|PASSING) .*)$/.exec(l)[1]);
+  const clocks = [...onHost.keys()].filter((c) => onJoiner.has(c)).sort((a, b) => parseFloat(a) - parseFloat(b));
+  const span = (rows, test) => {
+    let real = 0, world = 0, n = 0;
+    for (let i = 1; i < clocks.length; i++) {
+      const a = clocks[i - 1], b = clocks[i];
+      if (!test(onHost.get(a), onJoiner.get(a)) || !test(onHost.get(b), onJoiner.get(b))) continue;
+      real += parseFloat(b) - parseFloat(a);
+      world += onHost.get(b).world - onHost.get(a).world;
+      n++;
+    }
+    return n ? { real, world } : null;
+  };
+  const one = span(onHost, (h, j) => j.pose === 'Lying' && h.pose !== 'Lying');
+  const both = span(onHost, (h, j) => h.pose === 'Lying' && j.pose === 'Lying' && h.passing);
+  let hourApart = 0;
+  for (const c of clocks) {
+    const d = Math.abs(onHost.get(c).hour - onJoiner.get(c).hour);
+    hourApart = Math.max(hourApart, Math.min(d, 24 - d));
+  }
+  const stand = clocks.find((c, i) => i > 0 && onHost.get(clocks[i - 1]).passing && !onHost.get(c).passing);
+  const stood = linesOf(logs.host).map((l) => /NET SLEEP the host stands at ([\d.]+) h, world=([-\d.]+)/.exec(l)).find(Boolean);
+  const after = stand ? clocks.filter((c) => parseFloat(c) >= parseFloat(stand)).slice(0, 3).map((c) => `${c} s: host ${f(onHost.get(c).hour, 3)} h, joiner ${f(onJoiner.get(c).hour, 3)} h`) : [];
+  return [
+    ...said.map((l) => `sleep: ${l}`),
+    `sleep: one lying, one standing: ${one ? `the world ran ${f(one.world, 1)} s in ${f(one.real, 1)} s of the shared clock` : 'not seen'}`,
+    `sleep: both lying: ${both ? `the world ran ${f(both.world, 1)} s in ${f(both.real, 1)} s of the shared clock (${f(both.world / Math.max(both.real, 0.5), 1)} times)` : 'it never passed'}`,
+    `sleep: the host stood${stood ? ` at ${stood[1]} h` : ''}; passing ended by ${stand ?? '(never)'} s of the shared clock: ${after.join('; ')}`,
+    `sleep: at ${clocks.length} moments of the shared clock the two machines' hours at most ${f(hourApart, 3)} h apart`,
+  ];
+}
+
 export function own(logs) {
   const rowsOf = (text) => new Map(linesOf(text).map((l) => /NET OWN clock=([\d.]+) \w+ a=\(([\-\d.]+),([\-\d.]+),([\-\d.]+)\) b=\(([\-\d.]+),([\-\d.]+),([\-\d.]+)\) shown=(\d)(\d) apart=([\d.]+) on=(\S+)/.exec(l)).filter(Boolean).map((m) => [m[1], { a: [2, 3, 4].map((i) => parseFloat(m[i])), b: [5, 6, 7].map((i) => parseFloat(m[i])), shown: m[8] + m[9], apart: parseFloat(m[10]), on: m[11] }]));
   const onHost = rowsOf(logs.host), onJoiner = rowsOf(logs.client);
