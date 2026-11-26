@@ -51,6 +51,9 @@ public static class WorkTool
             int corners = plan.signs.Count(s => s.on == "street corner");
             int landings = 1 + plan.landings.Count;
             int shops = plan.plots.Count(x => x.type.workshop);
+            if (Environment.GetEnvironmentVariable("CITY_ROWS") == "1")
+                foreach (var x in plan.plots.Where(x => x.type.workshop))
+                    Console.WriteLine($"  workshop {x.width:0.0} x {x.depth:0.0} at {x.at}: nearest workshop {plan.plots.Where(y => y.type.workshop && y != x).Select(y => (y.at - x.at).magnitude).DefaultIfEmpty(999f).Min():0.0} m, nearest plot {plan.plots.Where(y => y != x).Select(y => (y.at - x.at).magnitude).Min():0.0} m ({plan.plots.Where(y => y != x).OrderBy(y => (y.at - x.at).magnitude).First().type.name})");
             var ratios = new CityNetwork(plan).DoorRatios();
             if (Environment.GetEnvironmentVariable("CITY_DOORS") == "1") Sources(plan);
             Console.WriteLine($"| {plan.name} (seed {seeds[k]}) | {plan.theme.id} | {corners} | {places} | {landings} | {shops} | {door} of {grown} ({100f * door / Math.Max(1, grown):0}%) | {sum / Math.Max(1, f.people.Count):0.00} ({most:0.00}) | {CityNetwork.Middle(ratios):0.000} |");

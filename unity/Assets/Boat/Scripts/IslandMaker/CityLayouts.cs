@@ -34,6 +34,7 @@ public static class CityLayouts
     public const int SpotTries = 900, NearTries = 80, InfillRounds = 3, MostSideStreets = 60;
     public const float LandingApart = 70f, LandingWater = 12f, LandingFromQuayMost = 420f, WorkshopApart = 45f, WorkshopAmong = 40f;
     public const float PontoonOff = 2f;
+    public static readonly float[] RowSlack = { 0f, 0.5f, 1f, 1.5f, 2f, 3f, 4f };
     static readonly float[] RowSearch = { 0f, 2f, -2f, 4f, -4f, 6f, -6f, 8f, -8f, 12f, -12f };
     public const int LandingsMost = 8, HousesAWorkshop = 8, WorkshopRow = 2;
     public const float HulkMarket = 18f, HulkRingClear = 12f, HullRow = 74f, MooringEvery = 20f, HulkOuter = 0.5f;
@@ -1521,34 +1522,36 @@ public static class CityLayouts
             foreach (var q in places) near[k] = Mathf.Min(near[k], (spots[k].at - q).sqrMagnitude);
         }
         float frontage = type.width + 2f, depth = type.depth + 4f;
-        var dead = new bool[spots.Count];
         int made = 0;
-        while (made < want)
+        foreach (int least in new[] { WorkshopRow, 1 })
         {
-            int pick = -1;
-            for (int k = 0; k < spots.Count; k++)
-                if (!dead[k] && (pick < 0 || near[k] > near[pick])) pick = k;
-            if (pick < 0 || near[pick] < WorkshopApart * WorkshopApart) break;
-            dead[pick] = true;
-            var (s, side, t, _) = spots[pick];
-            var row = Row(w, type, s, side, t, frontage, depth, Mathf.Min(WorkshopRow, want - made));
-            int laid = row.Count;
-            if (laid == 0) continue;
-            foreach (var put in row)
+            var dead = new bool[spots.Count];
+            while (made < want)
             {
-                put.zone = type.zone;
-                put.standing = Standing.Middle;
-                for (int k = 0; k < spots.Count; k++) near[k] = Mathf.Min(near[k], (spots[k].at - put.at).sqrMagnitude);
+                int pick = -1;
+                for (int k = 0; k < spots.Count; k++)
+                    if (!dead[k] && (pick < 0 || near[k] > near[pick])) pick = k;
+                if (pick < 0 || near[pick] < WorkshopApart * WorkshopApart) break;
+                dead[pick] = true;
+                var (s, side, t, _) = spots[pick];
+                var row = Row(w, type, s, side, t, frontage, depth, Mathf.Min(WorkshopRow, want - made), Mathf.Min(least, want - made));
+                if (row.Count == 0) continue;
+                foreach (var put in row)
+                {
+                    put.zone = type.zone;
+                    put.standing = Standing.Middle;
+                    for (int k = 0; k < spots.Count; k++) near[k] = Mathf.Min(near[k], (spots[k].at - put.at).sqrMagnitude);
+                }
+                made += row.Count;
             }
-            made += laid;
         }
     }
 
-    static List<CityPlot> Row(CityWork w, BuildingType type, CityStreet s, int side, float t, float frontage, float depth, int most)
+    static List<CityPlot> Row(CityWork w, BuildingType type, CityStreet s, int side, float t, float frontage, float depth, int most, int least)
     {
         var row = new List<CityPlot>();
         float half = s.way.halfWidth + CityPlans.StreetClear + CityPlans.PlotGap;
-        CityPlot Try(float at)
+        CityPlot Try(float at, bool among = false)
         {
             if (at < frontage * 0.5f || at > s.Length - frontage * 0.5f) return null;
             var p = Along(s.way, at, out var dir);
@@ -1557,7 +1560,7 @@ public static class CityLayouts
             {
                 var put = w.Put(type, p + normal * (half + d * 0.5f), -normal, frontage - CityPlans.PlotGap, d);
                 if (put == null) continue;
-                if (w.plan.plots.Exists(h => h.type.zone == CityZone.Dwelling && (h.at - put.at).magnitude <= WorkshopAmong)) return put;
+                if (!among || w.plan.plots.Exists(h => h.type.zone == CityZone.Dwelling && (h.at - put.at).magnitude <= WorkshopAmong)) return put;
                 w.Unplace(put);
             }
             return null;
@@ -1565,20 +1568,36 @@ public static class CityLayouts
         CityPlot first = null;
         foreach (float off in RowSearch)
         {
-            first = Try(t + off);
+            first = Try(t + off, true);
             if (first == null) continue;
             t += off;
             break;
         }
         if (first == null) return row;
         row.Add(first);
-        for (int k = 1; row.Count < most && k <= most; k++)
-            foreach (float at in new[] { t + k * frontage, t - k * frontage })
+        float right = t, left = t;
+        while (row.Count < most)
+        {
+            CityPlot put = null;
+            foreach (float e in RowSlack)
             {
-                if (row.Count >= most) break;
-                var put = Try(at);
-                if (put != null) row.Add(put);
+                if ((put = Try(right + frontage + e)) != null)
+                {
+                    right += frontage + e;
+                    break;
+                }
+                if ((put = Try(left - frontage - e)) != null)
+                {
+                    left -= frontage + e;
+                    break;
+                }
             }
+            if (put == null) break;
+            row.Add(put);
+        }
+        if (row.Count >= least) return row;
+        foreach (var p in row) w.Unplace(p);
+        row.Clear();
         return row;
     }
 
