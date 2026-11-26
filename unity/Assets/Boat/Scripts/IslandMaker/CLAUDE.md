@@ -176,6 +176,10 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   `IslandGrowthTests` (the Editor's file, built by the core): the six islands' table, the forest's heights, nothing on
   the wrong ground, the trail, any order the same, one island drawn in characters.
 
+- **The great cities' buildings** (C31): `City/` holds each city's building types and furniture as building kit
+  recipes, their looks from the biomes' entries, and a whole city's cost; `unity/docs/building-kit.md` has the detail,
+  `CityBuildingsTests` the rules, `buildings <city|all> [folder]` the sheets.
+
 ## Rules
 
 - Plain arithmetic, any thread; the same recipe makes the same ground.

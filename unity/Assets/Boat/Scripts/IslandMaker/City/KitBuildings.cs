@@ -1,0 +1,188 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// The great cities' building types and furniture as building kit recipes (C31, D18): eight cities a world can draw from (the chalk city on green downs, the terraced cone, the white grid on salt pans, the bone city on a whalefall, the city on the sleeping giant's back, the stilt city in the mangroves, the town in the mushroom caps, the cliff city of the birds), each with its building types and its furniture made from its own island's entries alone, and the shapes they share (a walled shell, an inside's floor and faces, a sign: a thing hung out and a board for a name in the city's own lettering). A city is asked for by its name, its biome or its great site's id, a type by its name or its role; Make sizes a type to a plot's frontage and depth, Street gives a row of houses no two alike, from the seed.
+public sealed class KitType
+{
+    public readonly string name, tells;
+    public readonly BuildingRole role;
+    public readonly bool open;
+    public readonly float frontage, depth;
+    public readonly System.Action<KitRecipe> make;
+
+    public KitType(string name, BuildingRole role, bool open, float frontage, float depth, System.Action<KitRecipe> make, string tells)
+    {
+        this.name = name;
+        this.role = role;
+        this.open = open;
+        this.frontage = frontage;
+        this.depth = depth;
+        this.make = make;
+        this.tells = tells;
+    }
+
+    public bool Sits => tells.Contains("sit");
+}
+
+public sealed class KitCity
+{
+    public readonly string id, biome, site, title, lettering;
+    public readonly KitType[] types, furniture;
+
+    public KitCity(string id, string biome, string site, string title, string lettering, KitType[] types, KitType[] furniture)
+    {
+        this.id = id;
+        this.biome = biome;
+        this.site = site;
+        this.title = title;
+        this.lettering = lettering;
+        this.types = types;
+        this.furniture = furniture;
+    }
+
+    public KitType Type(string name)
+    {
+        string n = name.Trim().ToLowerInvariant();
+        foreach (var t in types)
+            if (t.name == n) return t;
+        BuildingRole? role = n switch
+        {
+            "house" or "houses" or "residential" => BuildingRole.House,
+            "great" or "great building" or "landmark" or "temple" => BuildingRole.Great,
+            "market" or "market square" => BuildingRole.Market,
+            "shop" => BuildingRole.Shop,
+            "work" or "industrial" => BuildingRole.Work,
+            _ => null,
+        };
+        if (role == null) return null;
+        foreach (var t in types)
+            if (t.role == role) return t;
+        return null;
+    }
+
+    public KitType Piece(string name) => System.Array.Find(furniture, f => f.name == name);
+}
+
+public static class KitBuildings
+{
+    public const float WallThick = 0.45f, DoorWide = 1.1f, DoorHigh = 2.1f, WindowWide = 0.8f, WindowHigh = 1.1f, Storey = 2.8f;
+    public const float SignOut = 0.9f, SignBoard = 0.7f;
+
+    public static readonly KitCity[] All =
+    {
+        ChalkKit.City, ConeKit.City, SaltKit.City, BoneKit.City, GiantKit.City, StiltKit.City, CapKit.City, RookeryKit.City, HulkKit.City,
+    };
+
+    public static KitCity City(string name)
+    {
+        string n = name.Trim().ToLowerInvariant();
+        foreach (var c in All)
+            if (c.id == n || c.biome == n || c.site == n) return c;
+        return null;
+    }
+
+    public static KitRecipe Make(string city, string type, float frontage, float depth, int seed, int variant = -1)
+    {
+        var c = City(city);
+        var t = c?.Type(type);
+        if (t == null) return null;
+        var v = new KitVariant(variant >= 0 ? variant : Mathf.FloorToInt(Seeded.Unit(seed, 71) * KitVariant.Count));
+        var r = new KitRecipe(c.id, t.name, t.role, t.open, frontage, depth, seed, v);
+        t.make(r);
+        return r;
+    }
+
+    public static KitRecipe Make(KitCity c, KitType t, int seed, int variant = -1) => Make(c.id, t.name, t.frontage, t.depth, seed, variant);
+
+    public static KitRecipe Furniture(string city, string piece)
+    {
+        var c = City(city);
+        var t = c?.Piece(piece);
+        if (t == null) return null;
+        var r = new KitRecipe(c.id, t.name, BuildingRole.Furniture, false, t.frontage, t.depth, 0);
+        t.make(r);
+        return r;
+    }
+
+    static readonly int[] steps = { 1, 5, 7, 11, 13, 17, 19, 23, 25, 29, 31, 35, 37, 41, 43, 47 };
+
+    public static int[] Variants(int seed, int count)
+    {
+        int a = steps[Mathf.FloorToInt(Seeded.Unit(seed, 72) * steps.Length) % steps.Length];
+        int b = Mathf.FloorToInt(Seeded.Unit(seed, 73) * KitVariant.Count);
+        var v = new int[count];
+        for (int i = 0; i < count; i++) v[i] = (a * i + b) % KitVariant.Count;
+        return v;
+    }
+
+    public static List<KitRecipe> Street(string city, string type, IReadOnlyList<Vector2> plots, int seed)
+    {
+        var v = Variants(seed, plots.Count);
+        var list = new List<KitRecipe>();
+        for (int i = 0; i < plots.Count; i++) list.Add(Make(city, type, plots[i].x, plots[i].y, seed * 31 + i, v[i]));
+        return list;
+    }
+
+    public static void Shell(KitRecipe r, string wall, string corner, string plinthLook, float x0, float z0, float w, float d, float high, float thick, float plinth, KitOpening[] front, KitOpening[] back = null, KitOpening[] left = null, KitOpening[] right = null)
+    {
+        var none = new KitOpening[0];
+        KitParts.Wall(r, wall, corner, plinthLook, new Vector3(x0, r.floor, z0), true, w, high, thick, plinth, front ?? none);
+        KitParts.Wall(r, wall, corner, plinthLook, new Vector3(x0, r.floor, z0 + d - thick), true, w, high, thick, plinth, back ?? none);
+        KitParts.Wall(r, wall, null, plinthLook, new Vector3(x0, r.floor, z0 + thick), false, d - thick * 2f, high, thick, plinth, left ?? none);
+        KitParts.Wall(r, wall, null, plinthLook, new Vector3(x0 + w - thick, r.floor, z0 + thick), false, d - thick * 2f, high, thick, plinth, right ?? none);
+    }
+
+    public static void Inner(KitRecipe r, string floorLook, string faceLook, float x0, float z0, float w, float d, float thick, float high)
+    {
+        r.Inside = true;
+        float y = r.floor;
+        KitParts.Floor(r, floorLook, new Vector3(x0 + thick, y, z0 + thick), new Vector3(x0 + w - thick, y + 0.05f, z0 + d - thick));
+        if (faceLook != null)
+        {
+            float f = 0.02f;
+            KitParts.Panel(r, faceLook, new Vector3(x0 + thick, y, z0 + d - thick - f), new Vector3(x0 + w - thick, y + high, z0 + d - thick));
+            KitParts.Panel(r, faceLook, new Vector3(x0 + thick, y, z0 + thick), new Vector3(x0 + thick + f, y + high, z0 + d - thick));
+            KitParts.Panel(r, faceLook, new Vector3(x0 + w - thick - f, y, z0 + thick), new Vector3(x0 + w - thick, y + high, z0 + d - thick));
+        }
+    }
+
+    public static KitOpening[] Front(KitRecipe r, float w, float doorX, int windows, float sill = 0.9f, float upper = -1f)
+    {
+        var list = new List<KitOpening> { new KitOpening(doorX - DoorWide * 0.5f, DoorWide, DoorHigh) };
+        float gap = (w - 1.2f) / Mathf.Max(1, windows);
+        for (int i = 0; i < windows; i++)
+        {
+            float x = 0.6f + gap * (i + 0.5f) - WindowWide * 0.5f;
+            if (Mathf.Abs(x + WindowWide * 0.5f - doorX) < DoorWide * 0.5f + WindowWide * 0.5f + 0.2f) continue;
+            list.Add(new KitOpening(x, WindowWide, WindowHigh, sill));
+        }
+        if (upper > 0f)
+            for (int i = 0; i < windows; i++)
+                list.Add(new KitOpening(0.6f + gap * (i + 0.5f) - WindowWide * 0.5f, WindowWide, WindowHigh * 0.9f, upper));
+        return list.ToArray();
+    }
+
+    public static void Slab(KitRecipe r, KitPart part, string look, Vector3 lo, Vector3 hi)
+    {
+        r.Begin(part, look);
+        r.Box(look, lo, hi);
+    }
+
+    public static void Legs(KitRecipe r, string look, float x0, float z0, float x1, float z1, float high, float thick, bool round = true)
+    {
+        foreach (var p in new[] { new Vector3(x0, 0f, z0), new Vector3(x1, 0f, z0), new Vector3(x0, 0f, z1), new Vector3(x1, 0f, z1) })
+        {
+            if (round) KitParts.Post(r, look, p, high, thick);
+            else Slab(r, KitPart.Post, look, p - new Vector3(thick * 0.5f, 0f, thick * 0.5f), p + new Vector3(thick * 0.5f, high, thick * 0.5f));
+        }
+    }
+
+    public static void Sign(KitRecipe r, string bracket, string board, string thing, Vector3 at, float side, SolidShape shape, Vector3 thingSize)
+    {
+        at.z = Mathf.Max(at.z, thingSize.z * 0.5f + 0.05f);
+        KitParts.Beam(r, bracket, at, at + new Vector3(side * SignOut, 0f, 0f), 0.06f, false);
+        KitParts.Plank(r, board, at + new Vector3(side * 0.15f - (side < 0 ? SignBoard : 0f), -0.45f, -0.03f), at + new Vector3(side * 0.15f + (side > 0 ? SignBoard : 0f), -0.12f, 0.03f));
+        r.Begin(KitPart.Panel, thing);
+        r.Add(shape, thing, at + new Vector3(side * (SignOut - 0.1f), -0.25f - thingSize.y * 0.5f, 0f), thingSize, Quaternion.identity);
+    }
+}

@@ -81,6 +81,19 @@ and the sailing word follows once in brackets.
   people have a **theme**, a tint over the same looks (the home village's pale weathered wood and coral stone; the
   forest island's dark wood and basalt). A new structure is a recipe of parts, not new art.
 
+**Building type**
+: One kind of building a great city builds (C31, `KitType`): its house, its great building, its market, its shops,
+  its workplaces and its street things (a gate, a stair, a bridge, a tower), each a **kit recipe** sized to the plot
+  the layout hands it, near as every part, at the middle distance as a **block** (its roof's shape in its wall's and
+  roof's colours), and, for an open one, with an inside. A city's **furniture** is recipes too: what one sits, lies,
+  eats, stores, lights and cooks by, and trades from, with where one sits or lies and which way one faces.
+
+**Kit recipe**
+: A built thing as a list of the building kit's parts with their places, sizes and looks in its plot's frame (C31,
+  `KitRecipe`), plain numbers Unity's kit draws. The new shared parts beside the old: a wall of coursed blocks, a flat
+  roof with a parapet, a pitched roof of shingles, an arch, a stair, a bridge's span, a tower with slats or a cap, a
+  screen of panes.
+
 **Boat speed table** (polar)
 : How fast a boat goes at each angle to the wind, with how far it tilts and
   drifts sideways. `tools/measure/boats/polar.mjs` measures it.
@@ -147,6 +160,17 @@ and the sailing word follows once in brackets.
 **Chart**
 : A map the players make. It is a thing to carry: it can be copied, given
   away, and be wrong. The **true chart** is the world as it really is.
+
+**City look**
+: A building kit look named for one entry of a great city's own biome (C31, `CityLook`): a stone, a plant, a ground
+  or a good (flint, chalk, oak, straw; ropy lava, pumice, ohia; bone, baleen, kelp), painted as one of the kit's
+  looks and coloured with that entry's own colour. A city builds from its own city looks and the kit's few shared
+  ones; the city of lashed **hulks** from the kit's own planks, tar, rope and sail.
+
+**Hulk**
+: A wrecked hull cut down, patched and roofed as a house, a shop or a market in the city of lashed hulks (C31): a real
+  hull's shape (the ship's, the longship's, the motor canoe's), riding as one body at its waterline; the planks between
+  hulks are hinged at one end and rest free on the other.
 
 **Closed economy**
 : Every coin in the world is counted and only ever moved, never made or destroyed (K22, the user 2026-11-24): it is in

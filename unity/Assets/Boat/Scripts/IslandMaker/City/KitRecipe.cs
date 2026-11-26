@@ -1,0 +1,231 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// A building or a piece of furniture as a building kit recipe (C31, D18): the parts it is made of, each as plain shapes with their looks, in a plot's frame (x along the street from the plot's left corner, z back from the street, y up from the ground); the whole thing near, a block with its roof's shape and wall's colour for the middle distance, and for an open building its inside (floor, inner walls, what stands in it); its doors on the street side, where one sits or lies, and the house's seeded variety. Unity's kit draws what it lists; the recipe knows nothing of Unity.
+public enum BuildingRole { House, Great, Market, Shop, Work, Street, Furniture }
+
+public readonly struct KitDoor
+{
+    public readonly Vector3 at;
+    public readonly float wide, high;
+
+    public KitDoor(Vector3 at, float wide, float high)
+    {
+        this.at = at;
+        this.wide = wide;
+        this.high = high;
+    }
+}
+
+public sealed class KitHinge
+{
+    public readonly Vector3 at, axis, restsOn;
+
+    public KitHinge(Vector3 at, Vector3 axis, Vector3 restsOn)
+    {
+        this.at = at;
+        this.axis = axis;
+        this.restsOn = restsOn;
+    }
+}
+
+public readonly struct KitRest
+{
+    public readonly Vector3 at;
+    public readonly float facing;
+    public readonly bool lying;
+    public readonly int takes;
+    public readonly string piece;
+
+    public KitRest(Vector3 at, float facing, bool lying, int takes, string piece)
+    {
+        this.at = at;
+        this.facing = facing;
+        this.lying = lying;
+        this.takes = takes;
+        this.piece = piece;
+    }
+
+    public Vector3 Way => Quaternion.Euler(0f, facing, 0f) * Vector3.forward;
+}
+
+public readonly struct KitVariant
+{
+    public const int Talls = 2, DoorSides = 3, Extras = 2, Ages = 4;
+    public const int Count = Talls * DoorSides * Extras * Ages;
+
+    public readonly int tall, door, extra, age;
+
+    public KitVariant(int index)
+    {
+        index = ((index % Count) + Count) % Count;
+        age = index % Ages;
+        index /= Ages;
+        extra = index % Extras;
+        index /= Extras;
+        door = index % DoorSides;
+        tall = index / DoorSides;
+    }
+
+    public int Index => ((tall * DoorSides + door) * Extras + extra) * Ages + age;
+
+    public float DoorAt(float from, float to, float wide) => door switch
+    {
+        0 => from + wide * 0.5f + 0.4f,
+        2 => to - wide * 0.5f - 0.4f,
+        _ => (from + to) * 0.5f,
+    };
+
+    public override string ToString() => $"{(tall == 1 ? "tall" : "low")}, door {(door == 0 ? "left" : door == 1 ? "middle" : "right")}, {(extra == 1 ? "with its lean-to" : "plain")}, roof age {age}";
+}
+
+public sealed class KitRecipe
+{
+    public readonly string city, type;
+    public readonly BuildingRole role;
+    public readonly bool open;
+    public readonly float frontage, depth;
+    public readonly int seed;
+    public KitVariant variant;
+    public float floor;
+    public string sign = "";
+    public float waterline = -1f;
+    public KitHinge hinge;
+
+    public bool Rides => waterline >= 0f;
+    public readonly List<KitPart> parts = new();
+    public readonly List<string> partLooks = new();
+    public readonly List<KitSolid> near = new(), block = new(), inside = new();
+    public readonly List<KitDoor> doors = new();
+    public readonly List<KitRest> rests = new();
+    public readonly List<string> placed = new();
+    List<KitSolid> into;
+    int current = -1;
+
+    public KitRecipe(string city, string type, BuildingRole role, bool open, float frontage, float depth, int seed, KitVariant variant = default)
+    {
+        this.city = city;
+        this.type = type;
+        this.role = role;
+        this.open = open;
+        this.frontage = frontage;
+        this.depth = depth;
+        this.seed = seed;
+        this.variant = variant;
+        into = near;
+    }
+
+    public bool Inside
+    {
+        get => into == inside;
+        set => into = value ? inside : near;
+    }
+
+    public void Begin(KitPart part, string look)
+    {
+        parts.Add(part);
+        partLooks.Add(look);
+        current = parts.Count - 1;
+    }
+
+    public const float Settles = 0.15f;
+
+    public void Add(SolidShape shape, string look, Vector3 at, Vector3 size, Quaternion turn, int tris = 0, float course = 0f)
+    {
+        var s = new KitSolid(shape, look, current, at, size, turn, tris, course);
+        s.Bounds(out var lo, out _);
+        if (lo.y < 0f && lo.y > -Settles) s = new KitSolid(shape, look, current, at - new Vector3(0f, lo.y, 0f), size, turn, tris, course);
+        into.Add(s);
+    }
+
+    public void Box(string look, Vector3 lo, Vector3 hi, int tris = 0, float course = 0f) =>
+        Add(SolidShape.Box, look, (lo + hi) * 0.5f, hi - lo, Quaternion.identity, tris, course);
+
+    public void Block(SolidShape shape, string look, Vector3 lo, Vector3 hi, float turnY = 0f) =>
+        block.Add(new KitSolid(shape, look, -1, (lo + hi) * 0.5f, Turned(hi - lo, turnY), Quaternion.Euler(0f, turnY, 0f), KitCost.Block(shape)));
+
+    static Vector3 Turned(Vector3 size, float turnY) => Mathf.Abs(Mathf.DeltaAngle(turnY, 90f)) < 1f ? new Vector3(size.z, size.y, size.x) : size;
+
+    public void Rest(Vector3 at, float facing, bool lying, int takes = 1) => rests.Add(new KitRest(at, facing, lying, takes, type));
+
+    public void Door(float x, float wide, float high, float z = 0f, float y = -1f) => doors.Add(new KitDoor(new Vector3(x, y < 0f ? floor : y, z), wide, high));
+
+    public void Place(KitRecipe piece, float x, float z, float turnY, float y = -1f)
+    {
+        var by = Quaternion.Euler(0f, turnY, 0f);
+        var to = new Vector3(x, y < 0f ? floor : y, z) - by * new Vector3(piece.frontage * 0.5f, 0f, piece.depth * 0.5f);
+        int first = parts.Count;
+        parts.AddRange(piece.parts);
+        partLooks.AddRange(piece.partLooks);
+        foreach (var s in piece.near) into.Add(s.Moved(by, to, s.part + first));
+        foreach (var r in piece.rests) rests.Add(new KitRest(to + by * r.at, r.facing + turnY, r.lying, r.takes, piece.type));
+        placed.Add(piece.type);
+    }
+
+    public IEnumerable<KitSolid> All
+    {
+        get
+        {
+            foreach (var s in near) yield return s;
+            foreach (var s in inside) yield return s;
+        }
+    }
+
+    public int Parts => parts.Count;
+
+    public int NearTriangles
+    {
+        get
+        {
+            int t = 0;
+            foreach (var s in All) t += s.tris;
+            return t;
+        }
+    }
+
+    public int OutsideTriangles
+    {
+        get
+        {
+            int t = 0;
+            foreach (var s in near) t += s.tris;
+            return t;
+        }
+    }
+
+    public int InsideTriangles => NearTriangles - OutsideTriangles;
+
+    public int BlockTriangles
+    {
+        get
+        {
+            int t = 0;
+            foreach (var s in block) t += s.tris;
+            return t;
+        }
+    }
+
+    public HashSet<string> Looks
+    {
+        get
+        {
+            var h = new HashSet<string>();
+            foreach (var s in All) h.Add(s.look);
+            return h;
+        }
+    }
+
+    public void Footprint(out Vector3 lo, out Vector3 hi)
+    {
+        lo = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue);
+        hi = -lo;
+        foreach (var s in All)
+        {
+            s.Bounds(out var a, out var b);
+            lo = Vector3.Min(lo, a);
+            hi = Vector3.Max(hi, b);
+        }
+    }
+
+    public string Signature => $"{type}|{variant.Index}|{frontage:0.0}x{depth:0.0}";
+}
