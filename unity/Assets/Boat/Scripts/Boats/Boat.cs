@@ -196,15 +196,7 @@ public class Boat : MonoBehaviour
     public readonly List<Boat> Lashed = new();
     public readonly List<Beam> Beams = new();
 
-    /// <summary>This boat and every boat lashed to it (call on the root).</summary>
-    public IEnumerable<Boat> Craft
-    {
-        get
-        {
-            yield return this;
-            foreach (var b in Lashed) yield return b;
-        }
-    }
+    public CraftSet Craft => new CraftSet(this);
 
     public bool MastBroken => Step != null && Step.MastBroken;
     public const float WovenSailShare = BoatDesign.WovenSailShare;
