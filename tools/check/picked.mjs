@@ -28,7 +28,11 @@ export function load(at = root) {
   const map = readMap(read('tools/work/modules.txt'));
   const s = survey({ tracked, read, map });
   const tm = readTestMap(read('tools/work/test-modules.txt'), new Set(map.order));
-  return { map, s, tm, exists: (f) => existsSync(path.join(at, f)) };
+  return { map, s, tm, tracked, exists: (f) => existsSync(path.join(at, f)), now: (f) => (existsSync(path.join(at, f)) ? read(f) : null) };
+}
+
+export function shown(rev, at = root) {
+  return (f) => { try { return execFileSync('git', ['-C', at, 'show', `${rev}:${f}`], { encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'] }); } catch { return null; } };
 }
 
 export function changedSince(base, to, at = root) {
@@ -74,12 +78,13 @@ function main() {
   const base = args.find((a, i) => !a.startsWith('--') && !['--to'].includes(args[i - 1])) ?? 'origin/u1-sailing-test';
   const to = opt('--to');
   const changed = changedSince(base, to);
-  const r = pick(changed, ctx);
+  const r = pick(changed, { ...ctx, before: shown(base), ...(to ? { now: shown(to) } : {}) });
   const all = [...s.classes.keys()].sort();
   if (args.includes('--classes')) { for (const c of r.classes) console.log(c); process.exit(0); }
   console.log(`since ${base}${to ? ` to ${to}` : ''}: ${changed.length} files changed`);
   for (const w of r.why) console.log(`  ${w}`);
-  const settings = args.includes('--long') ? ['--settings', 'core/Tests/long.runsettings'] : [];
+  const long = args.includes('--long');
+  const settings = long ? ['--settings', 'core/Tests/long.runsettings'] : [];
   if (r.everything) console.log(`everything: ${r.everything}`);
   else {
     console.log(`modules touched: ${r.touched.join(', ') || 'none'}`);
@@ -87,7 +92,7 @@ function main() {
   }
   console.log(`test classes picked: ${r.classes.length} of ${all.length}${r.everything || r.classes.length > 12 ? '' : r.classes.length ? ` (${r.classes.join(', ')})` : ''}`);
   const tools = changed.some((f) => f.startsWith('tools/') || f.endsWith('.md'));
-  const line = r.classes.length === 0 ? null : r.classes.length === all.length ? ['test', 'core', ...settings] : ['test', 'core', ...settings, '--filter', filter(r.classes, all)];
+  const line = r.classes.length === 0 ? null : r.classes.length === all.length ? ['test', 'core', ...settings] : ['test', 'core', '--filter', filter(r.classes, all, long)];
   console.log(line ? `run: dotnet ${line.map((a) => (/[|&!~ ]/.test(a) ? `"${a}"` : a)).join(' ')}` : 'run: no core test (dotnet build core still proves it compiles)');
   if (tools) console.log('and: node --test "tools/**/*.test.mjs"');
   if (!args.includes('--run')) process.exit(0);

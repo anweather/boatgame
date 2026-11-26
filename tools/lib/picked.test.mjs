@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readMap } from '../work/rules/modules.mjs';
-import { readTestMap, survey, checkMap, pick, filter, compiled, testClassesIn, pathRow } from './picked.mjs';
+import { readTestMap, survey, checkMap, pick, filter, compiled, testClassesIn, pathRow, linksOnly } from './picked.mjs';
 import { load } from '../check/picked.mjs';
 
 const boat = 'unity/Assets/Boat/';
@@ -149,8 +149,22 @@ test('the path rows: the longest wins, ** any folders', () => {
   assert.equal(pathRow('LICENSE', rows), null);
 });
 
-test('the filter keeps a class whose name ends another\'s apart from it', () => {
+test('the filter keeps a class whose name ends another\'s apart from it, and the long ones out (or alone)', () => {
   const all = ['GreatStormTests', 'HutTests', 'StormTests'];
-  assert.equal(filter(['StormTests'], all), 'FullyQualifiedName~StormTests.&FullyQualifiedName!~GreatStormTests.');
-  assert.equal(filter(['HutTests', 'StormTests'], all), 'FullyQualifiedName~HutTests.|(FullyQualifiedName~StormTests.&FullyQualifiedName!~GreatStormTests.)');
+  assert.equal(filter(['StormTests'], all), '(FullyQualifiedName~StormTests.&FullyQualifiedName!~GreatStormTests.)&TestCategory!=Long');
+  assert.equal(filter(['HutTests', 'StormTests'], all, true), '(FullyQualifiedName~HutTests.|(FullyQualifiedName~StormTests.&FullyQualifiedName!~GreatStormTests.))&TestCategory=Long');
+});
+
+test('a project file whose only change is its links counts as the files it links or drops; any other change moves everything', () => {
+  const f = fixture();
+  const was = files['core/World/World.csproj'].replace('    <Compile Include="$(Game)Goals/Deed.cs" />\n', '');
+  const asked = { ...f, tracked: Object.keys(files), before: () => was, now: (p) => files[p] };
+  assert.deepEqual(linksOnly('core/World/World.csproj', was, files['core/World/World.csproj'], Object.keys(files)), [boat + 'Scripts/Goals/Deed.cs']);
+  assert.deepEqual(pick(['core/World/World.csproj'], asked).classes, ['DeedTests']);
+  const other = { ...asked, before: () => was.replace('<Project>', '<Project Sdk="x">') };
+  assert.match(pick(['core/World/World.csproj'], other).everything, /moves every test/);
+});
+
+test('a scene or other game file that is not code, in no row, picks only the tests naming it', () => {
+  assert.deepEqual(pick([boat + 'Scenes/SailingTest.unity'], fixture()).classes, []);
 });

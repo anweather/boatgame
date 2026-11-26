@@ -205,14 +205,34 @@ export function proposeRow(file, s) {
   return row.length ? row : ['world'];
 }
 
-export function pick(changed, { s, tm, map, exists = () => true }) {
+export const isCode = (f) => /\.(cs|shader|hlsl|compute|cginc)$/.test(f);
+
+export function linksOnly(csproj, before, after, tracked) {
+  if (before == null || after == null) return null;
+  const lines = (t) => t.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const a = lines(before), b = lines(after);
+  const gone = a.filter((l) => !b.includes(l)), come = b.filter((l) => !a.includes(l));
+  const link = /^<Compile\s+Include="[^"]+"[^>]*\/>$/;
+  if (![...gone, ...come].every((l) => link.test(l))) return null;
+  const was = new Set(compiled(csproj, before, tracked)), now = new Set(compiled(csproj, after, tracked));
+  return [...new Set([...was].filter((f) => !now.has(f)).concat([...now].filter((f) => !was.has(f))))];
+}
+
+export function pick(changed, { s, tm, map, exists = () => true, before = () => null, now = () => null, tracked = [] }) {
   const why = [];
+  const linked = [];
+  for (const f of changed) if (/\.csproj$/.test(f)) {
+    const moved = linksOnly(f, before(f), now(f), tracked);
+    if (moved) { linked.push(f); why.push(`${f}: only its links, so as if ${moved.length ? moved.map((m) => m.split('/').pop()).join(', ') : 'nothing'} changed`); changed = [...changed, ...moved]; }
+  }
+  changed = [...new Set(changed)].filter((f) => !linked.includes(f));
   const touched = new Set();
   const own = new Set();
   let everything = null;
   for (const f of changed) {
     if (f.startsWith(boat)) {
       const m = moduleOf(f, map);
+      if (m === '' && !isCode(f) && pathRow(f, tm.paths) !== null) { if (pathRow(f, tm.paths) === 'everything') everything ??= `${f} moves every test`; continue; }
       if (m === '') { everything ??= `${f} is in no module`; why.push(`${f}: in no row of tools/work/modules.txt, so everything`); continue; }
       const u = s.units.get(f);
       if (u && u.game) { touched.add(m); continue; }
@@ -258,7 +278,8 @@ export function pick(changed, { s, tm, map, exists = () => true }) {
   return { everything: null, classes: all.filter((c) => picked.has(c)), touched: [...touched].sort(), dependents: [...dependents].sort(), why };
 }
 
-export function filter(classes, all) {
+export function filter(classes, all, long = false) {
   const clause = (c) => [`FullyQualifiedName~${c}.`, ...all.filter((o) => o !== c && o.endsWith(c)).map((o) => `FullyQualifiedName!~${o}.`)].join('&');
-  return classes.map((c) => (classes.length > 1 && clause(c).includes('&') ? `(${clause(c)})` : clause(c))).join('|');
+  const any = classes.map((c) => (classes.length > 1 && clause(c).includes('&') ? `(${clause(c)})` : clause(c))).join('|');
+  return `(${any})&TestCategory${long ? '=' : '!='}Long`;
 }
