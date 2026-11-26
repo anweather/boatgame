@@ -62,6 +62,7 @@ Scripts/*/Editor/                  editor
 Shaders/                           sea
 
 Scripts/Boats/                     boats
+Scripts/Boats/BoatPace.cs          world
 Scripts/Goals/                     goals
 Scripts/Chart/                     chart
 Scripts/Patches/                   patches

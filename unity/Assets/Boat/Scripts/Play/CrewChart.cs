@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The crew's chart in play (H11, H12; GLOSSARY: chart): one Chart for the crew, kept by the host (or a lone player) and fed by every player in the game about once a second: each one's eyes look (how far the air lets an island's top be noticed, Air.ReachIn by the humidity here times ln 5, and no further than the fog lets one see), the boat they are aboard has sailed there, a first step ashore lands, walking on an island walks it, and coming within the home village visits it; the cord is tied by a raft's day, the chart's own until told (the crew's slowest boat: the raft; the canoe and the ship told when the goals' boats reach the player, not yet in the module map). Its text (ChartSaved) goes to the crew when it changes, at most every SendsEvery, and again every ResendsEvery for one who joins; a crew member's copy is that text read back. Saved with the game (SaveGame.chart). Redrawn raises the sheet's re-inking (ChartSheet).
+// The crew's chart in play (H11, H12; GLOSSARY: chart): one Chart for the crew, kept by the host (or a lone player) and fed by every player in the game about once a second: each one's eyes look (how far the air lets an island's top be noticed, Air.ReachIn by the humidity here times ln 5, and no further than the fog lets one see), the boat they are aboard has sailed there, a first step ashore lands, walking on an island walks it, and coming within the home village visits it; the crew's slowest boat afloat (the raft, a canoe, the ship: BoatPace, the boats' own data) ties the cord. Its text (ChartSaved) goes to the crew when it changes, at most every SendsEvery, and again every ResendsEvery for one who joins; a crew member's copy is that text read back. Saved with the game (SaveGame.chart). Redrawn raises the sheet's re-inking (ChartSheet).
 public class CrewChart : MonoBehaviour
 {
     public const float LooksEvery = 1f, SendsEvery = 2f, ResendsEvery = 10f, AshoreOver = 0.3f;
@@ -108,12 +108,25 @@ public class CrewChart : MonoBehaviour
         if (me != null && Camera.main != null) Deeds(Shared.Me, Camera.main.transform.position, me.transform.position, me.boat != null, me.Swimming, level, see);
         foreach (var c in Crews.Shared)
             if (Crews.Alive(c) && c.IsSpawned && !c.IsOwner) Deeds(c.Who, c.Eyes, c.Feet, c.Deck != null, c.InWater, level, see);
+        Chart.Fleet(Slowest());
         string text = ChartSaved.Write(Chart);
         if (text != Text)
         {
             Text = text;
             Changes++;
         }
+    }
+
+    public static AskBoat Slowest()
+    {
+        AskBoat? slowest = null;
+        foreach (var b in Every<Boat>.All)
+        {
+            if (b == null || b.Stowed || !b.gameObject.activeInHierarchy) continue;
+            var kind = b.design.levels ? AskBoat.Ship : b.design.awash ? AskBoat.Raft : AskBoat.Canoe;
+            slowest = slowest.HasValue ? BoatPace.Slower(slowest.Value, kind) : kind;
+        }
+        return slowest ?? AskBoat.Raft;
     }
 
     float SeeMetres()

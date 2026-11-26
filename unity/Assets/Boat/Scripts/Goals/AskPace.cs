@@ -1,15 +1,8 @@
 // The asks' pace (K17, the user's ruling of 2026-11-25): every time in the goals module is seconds of play (the world's clock), a board's day is the game's day (20 minutes of play), and an ask pays by the minutes it takes in the slowest boat that can do it, about a bronze a minute; work only the ship can do, past the canoe's reach, pays its rate times farRate. Deadlines are minutes of play: a ferry's is the crossing twice over in that boat and a little more, a race's the way there and back and a share more, a feast's the fish's own keeping (Goods).
-public enum AskBoat
-{
-    Raft,
-    Canoe,
-    Ship,
-}
-
 public sealed class AskPace
 {
     public float dayMinutes = GameDay.Minutes, bronzeAMinute = 1f, farRate = 4f;
-    public float raftMetresASecond = 1.7f, canoeMetresASecond = 2.6f, shipMetresASecond = 4.8f;
+    public float raftMetresASecond = BoatPace.Raft, canoeMetresASecond = BoatPace.Canoe, shipMetresASecond = BoatPace.Ship;
     public float raftReachKm = 8f, canoeReachKm = 25f;
     public float ferryTimes = 2f, ferrySpareMinutes = 10f, raceTimes = 1.15f;
     public bool onDelivery = true;

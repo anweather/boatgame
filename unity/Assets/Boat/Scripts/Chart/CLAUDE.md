@@ -108,8 +108,9 @@ an island seen from afar drawn nameless; a wide sheet, 4 by 3, held in both hand
 - **One chart a crew** (`CrewChart`, made at the scene's load): kept by the host or a lone player and fed by every
   player about once a second: each one's eyes `Look` (how far: `Air.ReachIn` by the humidity here times ln 5, no further
   than the fog lets one see, `Sky.SeeHere`), `Sailed` aboard any boat, `Landed` on a first step ashore, `Walked` while
-  afoot on land, `Visited` the home village within its round. The cord is a raft's day (the player module may not use
-  the goals' `AskBoat` to tell it the canoe or the ship: the module map's). Its text (`ChartSaved`) goes to the crew when
+  afoot on land, `Visited` the home village within its round. The cord is tied by the crew's slowest boat afloat (`CrewChart.Slowest`:
+  a raft, a canoe, the ship), its fair-weather pace the boats' own data (`Boats/BoatPace`, the world module: the goals'
+  `AskPace` and the player read the same numbers, the curator's ruling). Its text (`ChartSaved`) goes to the crew when
   it changes, at most every 2 s, and again every 10 s for one who joins (`NetWorld.ChartTextRpc`); a crew member's copy
   is that text read back. Saved (`SaveGame.chart`, `PauseMenu`) and loaded when the save keeps it (version 23).
 - **The sheet** (`ChartSheet`): bark cloth on a lectern beside the ship's wheel (`ShipLectern` from `ShipPlan.Helm`,
