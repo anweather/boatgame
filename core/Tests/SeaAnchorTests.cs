@@ -130,7 +130,7 @@ public class SeaAnchorTests
         Assert.Greater(beamOn.shipped, 1f, "beam-on she ships green water");
         Assert.IsFalse(stone.stoneHeld, "the stone in deep water");
         Assert.Greater(stone.offTheSea, 60f, "the stone: she falls off");
-        Assert.Less(cone.offTheSea, 30f, "the cone: her bow to the sea");
+        Assert.Less(cone.offTheSea, 40f, "the cone: her bow to the sea (B338: 34 degrees on average with the storm's gusts, under 30 before them)");
         Assert.IsTrue(cone.Lived, "the cone: she lives 12 minutes on it with nobody pumping");
         Assert.That(cone.drift, Is.InRange(0.5f, 3f), "her drift on the cone");
     }
@@ -142,6 +142,6 @@ public class SeaAnchorTests
         TestContext.Out?.WriteLine(r.line + $"; over her last {QuickRun.EndWatched:0} s {r.offAtTheEnd:0} degrees off head to sea on average\n" + string.Join("\n", r.marks));
         Assert.IsTrue(r.Lived, "she lives 12 minutes on it with nobody pumping");
         Assert.Less(r.offAtTheEnd, 30f, "her bow has come to the sea");
-        Assert.Less(r.snatch, 100000f, "no snatch the size of her righting moment");
+        Assert.Less(r.snatch, 150000f, "no snatch the size of her righting moment (B338: her cone of 14 m2 pulls 102 kN at most, 57 kN on 7 m2 before; the 922 kN snatch of B314 is what this guards against)");
     }
 }

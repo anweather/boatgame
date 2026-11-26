@@ -56,6 +56,7 @@ public sealed class HullWater
     public bool Breaking { get; private set; }
     public float Reach => breakers != null ? breakers.Reach : Breakers.Reach;
     public float Inflow => breakers != null ? breakers.Inflow : Breakers.Inflow;
+    public float Square => breakers != null ? breakers.Square : 1f;
     public float BreakingOf(int vertex) => breaking != null && vertex < breaking.Length ? breaking[vertex] : 0f;
     public float BreakingAt(Vector3 at) => Breaking && breakers != null ? breakers.BreakingAt(at) : 0f;
     public float DepthOf(int vertex) => depth != null && vertex < depth.Length ? depth[vertex] : -1f;
@@ -275,7 +276,7 @@ public sealed class HullWater
                 int i = port + j;
                 if (depth[i] <= 0f) continue;
                 float b = j < HullPlan.HalfSection ? bp : j > HullPlan.HalfSection ? bs : Mathf.Max(bp, bs);
-                flow[i] += CrestVelocity * Breakers.SurgeShare(b, depth[i]);
+                flow[i] += CrestVelocity * Breakers.SurgeShare(b, depth[i], breakers.Surge);
             }
         }
     }

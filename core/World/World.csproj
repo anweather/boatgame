@@ -78,6 +78,7 @@
     <Compile Include="$(Game)Boats/SeaAnchor.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/HullWater.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/Bilge.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Boats/RollWatch.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/BoatWeight.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/BoatStep.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/ISeaSurface.cs" Link="Game/%(Filename)%(Extension)" />

@@ -73,6 +73,12 @@ All ADRs are in `docs/design/adr/` (index `docs/design/DECISIONS.md`). The ones 
   Open from it (its report on issue 237): the ship capsizes when her sea anchor is streamed from beam-on in a great
   storm; the looking-down view 8.4% under its frame-rate line; the outrigger canoe goes over at wind 2.5 held at a
   heading. The ship's lower deck water is dark (B311); the generated city's ground is raised in one copy (T79).
+- **The ship in a great storm over many starts, in the core** (B338 with B327, branch
+  `task/B338-the-ship-in-a-great-storm`, its Unity half waiting): a storm's gusts top out at 1.4 times its wind; laid at 24
+  places and moments, lying beam-on with nobody pumping she is lost in 21 of 24 (5.9 to 12 minutes, the middle start 9.4),
+  and she lives all 24 pumped by two, held head to sea or on her sea anchor; tuned by a great storm's crests (reach,
+  inflow, surge, how square they must meet her), her ballast, her water's free surface and a larger sea anchor. Three kept
+  answers fail on the stiffer ship (one rower into the wind, her running speed, 100 m3 in still water): the owner's to rule.
 - **Waiting to merge, on branches:** `task/F11-the-sky-from-the-sky` (the night sea no brighter than its sky: night mended,
   three views fail that passed; the user's to judge on the pictures); the world-design session's
   `origin/claude/boat-game-gameplay-loop-kdgtlr` (the loop and navigation prototypes, the economy's tasks K22 to K26 and

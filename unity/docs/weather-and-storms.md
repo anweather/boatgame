@@ -448,6 +448,14 @@ Its numbers; how it looks (B66) is in `sky-and-light.md`, "Fog as it looks"; ste
   regional tops), its summit and width by its size, an anvil spreading
   downwind from its top, a low dark deck over its ground, its rain heaviest in
   a shaft under the tower.
+- **A gust tops out at 1.4 times the wind (B327, the user, 2026-11-25):** the weather's gustiness
+  (`SeaWeather.gusts`: 0.15 everyday, `0.15 + 0.55 storm + 0.25 rain sheet` under the weather, 1 at the storm
+  skip point) scales the gust waves (`WindGusts.At`), but never past `WindGusts.MostOfTheWind` (1.4) of the steady
+  wind: `WindGusts.Capped` holds the gustiness to 0.29 (the lulls shallower with it, 0.71 of the wind at the
+  least where they were 0.35), and `Sea` sends the shader the capped gustiness so the gusts drawn are the ones felt.
+  Before, a storm's gusts reached 1 + 1.4 times its gustiness: 2.33 under a raining storm, 2.4 at the skip point
+  (76 m/s in a great storm's 32). The everyday 0.15 is as before, bit for bit (1.21 at most); a rain sheet's 0.4
+  was 1.56. `GustCapTests`.
 - Under a great storm's rain the sky closes all round (B123, `Sky.Murk`; `sky-and-light.md`, "A great
   storm's heart"): grey shield for blue, dull grey clouds, rain to the horizon, the far sea darker.
 - The forced storm (the storm skip point, F8, a great storm): the sky is

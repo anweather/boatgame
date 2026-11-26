@@ -128,6 +128,8 @@ public class Sea : MonoBehaviour, ISeaSurface, IBreakingSea
     public bool Breaks => !flat;
     float IBreakingSea.Reach => Breakers.ReachAt(weather.windStrength);
     float IBreakingSea.Inflow => Breakers.InflowAt(weather.windStrength);
+    float IBreakingSea.Surge => Breakers.SurgeAt(weather.windStrength);
+    float IBreakingSea.Square => Breakers.SquareAt(weather.windStrength);
     public Vector3 CrestVelocity => Breakers.CrestVelocity(Waves);
 
     public float BreakingAt(Vector3 at)
@@ -447,7 +449,7 @@ public class Sea : MonoBehaviour, ISeaSurface, IBreakingSea
 
         Gusts(GameClock.Now);
         Shader.SetGlobalVectorArray(GustId, gust);
-        Shader.SetGlobalFloat(GustsId, weather.gusts);
+        Shader.SetGlobalFloat(GustsId, WindGusts.Capped(weather.gusts));
 
         // The ripples: they run with the wind, far slower than it, each layer at its own pace so they
         // never move as one sheet. (For looks, and kept on this machine: the wind turning must not swing

@@ -49,7 +49,7 @@ public class Bilge
     public bool Floored => floored;
 
     public float sloshes = Sloshes;
-    public const float Sloshes = 0.3f;
+    public const float Sloshes = 1f;
     public float FloorY => floorY;
     public float FloorWidth => floorWidth;
     public float FloorLength => floorLength;
@@ -188,7 +188,7 @@ public class Bilge
 
     float BrokenAboard(HullWater hull, int[] side, Vector3 outward)
     {
-        float facing = Facing(outward, hull.CrestVelocity);
+        float facing = Mathf.Pow(Facing(outward, hull.CrestVelocity), hull.Square);
         if (facing <= 0f) return 0f;
         float q = 0f;
         for (int i = 0; i + 1 < side.Length; i++)

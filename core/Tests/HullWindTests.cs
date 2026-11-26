@@ -1,12 +1,9 @@
-// The wind on a boat's hull (B287, B307): it pushes her hull and rigging as far as her sails are down (the user, 2026-11-24: counted always, she hardly worked to windward); from ahead it finds what her design says (the ship her beam over her length of what it finds abeam, every other boat the same as abeam); and in a great storm the ship left beam-on with nobody bailing is lost in 8 to 12 minutes, but lives the 12 minutes turned head to sea, on her sea anchor, or bailed.
-using System.Linq;
+// The wind on a boat's hull (B287, B307): it pushes her hull and rigging as far as her sails are down (the user, 2026-11-24: counted always, she hardly worked to windward); from ahead it finds what her design says (the ship her beam over her length of what it finds abeam, every other boat the same as abeam). The ship in a great storm is judged over many starts in ShipInAStormTests (B338), in place of the one start this held.
 using NUnit.Framework;
 using UnityEngine;
 
 public class HullWindTests
 {
-    public const float LostFrom = 480f, LostBy = 720f;
-
     static Vector3 Felt(BoatDesign d, Vector3 wind, float set)
     {
         var boat = new CoreBoat(d, new OpenSea(new SeaWaves()), Vector3.zero) { wind = wind };
@@ -41,17 +38,5 @@ public class HullWindTests
             Assert.AreEqual(d.WindageAhead / d.windage, ahead / abeam, 0.03f, d.name);
         }
         Assert.AreEqual(ShipPlan.Beam / ShipPlan.Length, BoatDesign.Ship.WindageAhead / BoatDesign.Ship.windage, 1e-4f, "the ship");
-    }
-
-    [Test]
-    [Category("Long")]
-    public void LeftBeamOnInAGreatStormSheIsLostAndHandledSheLives()
-    {
-        var jobs = Enumerable.Range(0, QuickRun.StormWays.Length).Select(w => System.Threading.Tasks.Task.Factory.StartNew(() => QuickRun.ShipLeftInAStorm(w), System.Threading.Tasks.TaskCreationOptions.LongRunning)).ToArray();
-        foreach (var j in jobs) TestContext.Out?.WriteLine(j.Result.line);
-        var left = jobs[0].Result;
-        Assert.IsFalse(left.lived, left.line);
-        Assert.That(left.lostAt, Is.InRange(LostFrom, LostBy), left.line);
-        foreach (var j in jobs.Skip(1)) Assert.IsTrue(j.Result.lived, j.Result.line);
     }
 }

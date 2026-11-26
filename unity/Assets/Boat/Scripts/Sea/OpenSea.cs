@@ -12,6 +12,8 @@ public sealed class OpenSea : ISeaSurface, IBreakingSea
     public bool Breaks => strength >= 0f;
     public float Reach => Breakers.ReachAt(strength);
     public float Inflow => Breakers.InflowAt(strength);
+    public float Surge => Breakers.SurgeAt(strength);
+    public float Square => Breakers.SquareAt(strength);
     public float BreakingAt(Vector3 at) => Breaks ? Breakers.BreakingAt(waves, new Vector2(at.x, at.z), strength) : 0f;
     public Vector3 CrestVelocity => Breakers.CrestVelocity(waves);
 

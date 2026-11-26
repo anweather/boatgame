@@ -1,9 +1,10 @@
 using UnityEngine;
 
-// The wind's gusts as plain C# (D12, T16): a few long waves of "more wind, less wind" fixed by the seed, drifting the way the clouds do on the shared clock; Sea sets them each frame for the shader and the sails, and the core's quick run asks the same.
+// The wind's gusts as plain C# (D12, T16): a few long waves of "more wind, less wind" fixed by the seed, drifting the way the clouds do on the shared clock; Sea sets them each frame for the shader and the sails, and the core's quick run asks the same. However gusty the weather, a gust tops out at MostOfTheWind times the steady wind (B327, the user: about 1.4), its lulls shallower with it.
 public sealed class WindGusts
 {
     public const int Count = 5;
+    public const float MostOfTheWind = 1.4f, Highest = 1.4f, Swing = 2.4f;
     static readonly float[] Length = { 310f, 190f, 125f, 80f, 52f }, Share = { 0.3f, 0.25f, 0.2f, 0.14f, 0.11f };
 
     public readonly Vector4[] waves = new Vector4[Count];
@@ -38,8 +39,12 @@ public sealed class WindGusts
     {
         float n = 0f;
         for (int i = 0; i < Count; i++) n += waves[i].w * Mathf.Sin(waves[i].x * at.x + waves[i].y * at.z + waves[i].z);
-        return Mathf.Max(0.35f, 1f + gusts * Mathf.Clamp(n * 2.4f, -1f, 1.4f));
+        return Mathf.Max(0.35f, 1f + Capped(gusts) * Mathf.Clamp(n * Swing, -1f, Highest));
     }
+
+    public static float Capped(float gusts) => Mathf.Min(gusts, (MostOfTheWind - 1f) / Highest);
+
+    public static float Peak(float gusts) => 1f + Capped(gusts) * Highest;
 
     static float Unit(int seed, int i) => Seeded.Unit(seed, unchecked(i + 7918));
 }

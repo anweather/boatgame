@@ -264,7 +264,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   (`InsideAHull`), at any heel, seen from inside or out. `tools/measure/boats/ship-dry.mjs` and the `dry` guard; the views' `nosea=1`
   (the same held moment with the sea hidden) and `ship:<x>,<y>,<z>,<heel>` (she rests at that heel, `Boat.RestHeel`).
   Water she takes in is the bilge's (`Bilge`); since B305 it lies on her lower deck's floor (below, B305).
-- **Water she takes in is seen in her lower deck (B305):** a design with `levels` (the ship) keeps its bilge on the lower deck's floor (`Bilge.Floored`: the hold under it is her ballast), a box of the floor's length (`LowerAft` to `LowerFore`, 16.9 m) and its mean width there (`FloorWidth`): 5 m3 wets it about 5 cm deep, 20 m3 about 0.2 m (the ankles). It runs to her low side and end as she heels and pitches (`Bilge.OnTheFloor`: a level surface over the floor, or a wedge along the low side when there is too little to cover it, `Pool`), lagging her by the shallow water's own sloshing, and its weight sits there, so she floats lower for it as before. Its weight follows `Bilge.Sloshes` (0.3, the parameter for how soon water puts her rail under) of that run: the frames, the ballast's shingle and the stores baffle the rest; at 1 (the whole free surface felt) 5 m3 lists her 7 degrees and 20 m3 24 degrees, the main deck's edge 0.6 m over the sea; at 0.3, 1.3 and 0.7 degrees, and in still water 100 m3 still leaves 1.6 m (`ShipFloodTests`' table: 0.05 m lower with 5 m3, 0.16 with 20, 0.45 with 60, 0.73 with 100, as before within a tenth). Drawn as one level sheet at its surface over the whole floor (`Boat.ShowWaterOnTheFloor`: where the floor stands higher the floor hides it), also while she rests (`Bilge.Still`). Since B311 it is drawn dark (`Boat.belowDeckWaterMaterial`, the scene's "Bilge water below a deck": nearly black, smoothness 0.45, the sky's reflections off), not as a mirror of the sky under her deck; every other boat's bilge keeps "Bilge water". `ShipFloodTests` (core, long) set 0, 5, 20 and 60 m3 against before; `tools/views/near/ship-water-views.txt` pictures her lower deck with 0, 5 and 20 m3, level and heeled 15 degrees (the views' `aboard=<m3>`). What the others do is unchanged: the raft and the outrigger's float hold no water (`awash`), the motor canoe sheds it (`shedsWater`), and the dugout canoe keeps the bilge's box in its bottom, drawn as a sheet over it as before.
+- **Water she takes in is seen in her lower deck (B305):** a design with `levels` (the ship) keeps its bilge on the lower deck's floor (`Bilge.Floored`: the hold under it is her ballast), a box of the floor's length (`LowerAft` to `LowerFore`, 16.9 m) and its mean width there (`FloorWidth`): 5 m3 wets it about 5 cm deep, 20 m3 about 0.2 m (the ankles). It runs to her low side and end as she heels and pitches (`Bilge.OnTheFloor`: a level surface over the floor, or a wedge along the low side when there is too little to cover it, `Pool`), lagging her by the shallow water's own sloshing, and its weight sits there, so she floats lower for it as before. Its weight follows `Bilge.Sloshes` (1 since B338, 0.3 before; the parameter for how soon water puts her rail under) of that run: the frames, the ballast's shingle and the stores baffle the rest; at 1 (the whole free surface felt) 5 m3 lists her 7 degrees and 20 m3 24 degrees, the main deck's edge 0.6 m over the sea; at 0.3, 1.3 and 0.7 degrees; at 1 with her ballast 0.6 m lower (B338), 2.8 and 10.2 degrees, the edge 1.5 m over the sea with 20 m3, 25 degrees with 60 m3, and 100 m3 puts her over in still water (`ShipFloodTests` fails on it: the owner's to rule); and in still water 100 m3 still leaves 1.6 m (`ShipFloodTests`' table: 0.05 m lower with 5 m3, 0.16 with 20, 0.45 with 60, 0.73 with 100, as before within a tenth). Drawn as one level sheet at its surface over the whole floor (`Boat.ShowWaterOnTheFloor`: where the floor stands higher the floor hides it), also while she rests (`Bilge.Still`). Since B311 it is drawn dark (`Boat.belowDeckWaterMaterial`, the scene's "Bilge water below a deck": nearly black, smoothness 0.45, the sky's reflections off), not as a mirror of the sky under her deck; every other boat's bilge keeps "Bilge water". `ShipFloodTests` (core, long) set 0, 5, 20 and 60 m3 against before; `tools/views/near/ship-water-views.txt` pictures her lower deck with 0, 5 and 20 m3, level and heeled 15 degrees (the views' `aboard=<m3>`). What the others do is unchanged: the raft and the outrigger's float hold no water (`awash`), the motor canoe sheds it (`shedsWater`), and the dugout canoe keeps the bilge's box in its bottom, drawn as a sheet over it as before.
 - **The ship in heavy weather (B277, measured only):** `node tools/check/sailing.mjs weather` (`QuickRun.ShipRides`,
   `ShipSailsInto`, `ShipUnderEachSet`, `ShipRollsInStillWater`, `ShipFeels`, `RaftFeels`); the tables and the user's
   page in https://github.com/anweather/boatgame/tree/56cbb66d/docs/backlog/pictures/B277/.
@@ -275,7 +275,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   knots; every other boat's `WaterlineLength` is its length's as before). `node tools/check/sailing.mjs limit`;
   `core/Tests/ShipSpeedTests.cs`; the tables in https://github.com/anweather/boatgame/tree/56cbb66d/docs/backlog/pictures/B278/.
 - **The ship's four numbers and the ports' setting (B280, the user's B279 answers; each to be tuned later):** in
-  `ShipPlan`: `BallastLower` (0 m: how far her weight's centre is lowered; her roll as it is), `SailLean` (0.55, B281:
+  `ShipPlan`: `BallastLower` (0.6 m since B338, 0 before: how far her weight's centre is lowered), `SailLean` (0.55, B281:
   `BoatDesign.sailLean`, the share of each sail's push across her that leans her, at the sail's height and her
   middle so it heels her and does not turn her; 0 is B259's sails along her line only), `PortLeak` (1:
   `BoatDesign.portLeak`, the share of an open port's flow, 0.6 x its opening x the square root of 2 g times the sea
@@ -376,7 +376,30 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   the same place and moment each take (the storm skip point, about 28 s on the clock), where the core loses her too. The
   core's kept 11.8 minutes (`QuickRun.StormWays`) is one place with her heading held beam-on. One play-only difference is
   left: at the same crest play ships about 2.6 times the core's water (5.4 against 2.1 m3), over the side in under half a
-  second, not yet explained.
+  second (B338 looked: the shared code adds the crest's water once a physics step, `q * dt`, at 80 steps a second in both;
+  replayed from play's captures the core's water stops as she rolls her weather gunwale out of `Reach` about a quarter
+  second sooner, so the hard edge at `Reach` turns a degree or two of roll into metres of water; what in play holds her
+  in it longer is to be measured in Unity).
+- **The ship in a great storm over many starts (B338):** `QuickRun.ShipOverStarts` lays her at `StormStarts` (24) places
+  and moments fixed by the seed (`StormStart`: within 2 km of the middle, 0 to 10 minutes past the scripted run's clock),
+  on the great storm's sea with a storm's gusts (`StormGusts`, 1, capped at 1.4 times the wind by `WindGusts`), along the
+  sea's surface and moving with its water (`LayAlong`; laid upright and still on a 10 m sea she had gone over in seconds at
+  some places), and leaves her 12 minutes four ways (`StormStartWays`): lying beam-on (held there, as the table holds her:
+  left free she fell off stern to the sea in a minute or three and lived, 6 of 8, measured on the way to the tuning) with nobody pumping, the same with two at the
+  pumps, held head to sea, and her sea anchor paid out by a hand from beam-on. `StormLine` says the share lost and the
+  first, middle and last time; `WarningLine` what her `RollWatch` (`BoatStep.Watch`: her roll's rms and largest over the
+  last minute and the minute before, the share of the minute water came aboard, the water in her) said 5, 2 and 1 minutes
+  before she went. Tuned (B338): a great storm's crests reach `Breakers.StormReach` (8.5) times a gale's height over a
+  gunwale, pour `StormBreaks` (8) times as fast, push with `StormSurge` (0.25) of a gale's surge, and come aboard as the
+  `StormSquare` (3) power of how square her side faces them (all four 6.4, 6.4, 1 and 1 before, a gale's and below
+  unchanged); her ballast 0.6 m lower (`ShipPlan.BallastLower`), her water's weight following all its run
+  (`Bilge.Sloshes` 1), her sea anchor 14 m2 (`ShipPlan.SeaAnchorArea`, 7 before). Dry she no longer goes over in the
+  first gust (before: 5 of 24 lost in the first 1.2 minutes, from a sustained 1.4 gust and a 12 m crest together); she
+  takes in about 5 m3 a minute lying beam-on and goes over at 40 to 60 m3. What the stiffer ship costs, left for the
+  owner (three kept tests fail on it): one player rows her straight into a fresh wind at -0.3 knots (0.52 before; 59% of
+  her blades in the water at mid-stroke, 72% before; `ShipOarsTests`), she runs at 8.2 knots against the plan's 7.6 (+7%,
+  within 5% before; `ShipPlanTests`), and 100 m3 aboard puts her over in still water (`ShipFloodTests`). `node tools/check/sailing.mjs storm`;
+  `ShipInAStormTests` (long).
 - **The wind on the hull, as far as the sails are down (B307, the user, 2026-11-24):** `BoatStep.Windage` pushes every
   boat's hull and rigging by 0.5 rho |w| (1 - set) (`windage` times the wind's part across her, `WindageAhead` times
   its part along her), flat, at her gunwale's middle, set the most any sail is set: counted always, she hardly worked
@@ -388,7 +411,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   wind across and broad); her turn hard over at about 6 knots is measured at a 0.339 set (`QuickRun.TurnSet`), 138 m:
   thin, since with the wind on her at a part set her speed and her circle jump with the set (0.335: 6.0 knots, 142 m;
   0.34: 6.5 knots, 134 m; 0.32: 3.7 knots). A great storm's breaking crests are
-  `Breakers.StormBreaks` (6.4) times a gale's, in how high their water reaches over a gunwale and how fast it comes
+  `Breakers.StormReach` (8.5) and `StormBreaks` (8) times a gale's (6.4 both before B338), in how high their water reaches over a gunwale and how fast it comes
   aboard (`Breakers.ReachAt`, `InflowAt`, by the sea's wind strength, a gale's and below as B286 left them; the sea
   says them through `IBreakingSea.Reach` and `Inflow`). A bucket lifts 0.008 m3 a stroke (`Bilge.Bucket`) on every
   boat; the ship's hand pump 0.12 (`ShipPlan.PumpStroke`, `BoatDesign.pumpStroke`, `Bilge.pumpers`; the core's
