@@ -86,10 +86,20 @@ public class WashUp : MonoBehaviour
         public IslandPlan plan;
     }
 
-    public static List<Shore> Shores(int seed, Vector2 from, int bearings = 360)
+    public static float Reach = ShoreReach;
+
+    public static List<Shore> ShoresOrHome(int seed, Vector2 from, out bool home) => OrHome(seed, Shores(seed, from, 360, Reach), out home);
+
+    public static List<Shore> OrHome(int seed, List<Shore> found, out bool home)
+    {
+        home = found.Count == 0;
+        return home ? Shores(seed, IslandPlan.Home(seed).DockHead) : found;
+    }
+
+    public static List<Shore> Shores(int seed, Vector2 from, int bearings = 360, float reach = ShoreReach)
     {
         var all = new List<IslandPlan>();
-        IslandPlan.Near(seed, from, ShoreReach, all);
+        IslandPlan.Near(seed, from, reach, all);
         all.Sort((a, b) => ((a.centre - from).magnitude - a.half).CompareTo((b.centre - from).magnitude - b.half));
         var found = new List<Shore>();
         float best = float.MaxValue;
@@ -144,7 +154,8 @@ public class WashUp : MonoBehaviour
         s.Sinking = true;
         int seed = Seed;
         var from = new Vector2(LostAt.x, LostAt.z);
-        var finding = System.Threading.Tasks.Task.Run(() => Shores(seed, from));
+        bool home = false;
+        var finding = System.Threading.Tasks.Task.Run(() => ShoresOrHome(seed, from, out home));
         for (float t = 0f; t < DarkFor; t += GameClock.Step)
         {
             Dark = Mathf.Clamp01(t / DarkFor);
@@ -181,7 +192,7 @@ public class WashUp : MonoBehaviour
         if (HourMoved && Sky.Instance != null) Sky.Instance.ShiftHour(HoursOn);
         Times++;
         Debug.Log(string.Format(inv, "WASHUP came to at ({0:0.0}, {1:0.0}, {2:0.00}) facing {3:0} degrees, {4:0} m from where lost{5}; the hour {6}",
-            CameTo.x, CameTo.z, CameTo.y, came.facing, came.away, any ? "" : " (nowhere clear: the nearest)", HourMoved ? "moved on " + HoursOn + " h" : "not moved"));
+            CameTo.x, CameTo.z, CameTo.y, came.facing, came.away, (any ? "" : " (nowhere clear: the nearest)") + (home ? " (no shore within reach: the home island's beach)" : ""), HourMoved ? "moved on " + HoursOn + " h" : "not moved"));
         Adrift = 0f;
         farFromAll = false;
         for (float t = 0f; t < LightFor; t += GameClock.Step)

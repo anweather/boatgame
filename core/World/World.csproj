@@ -7,7 +7,7 @@
     <Compile Include="../UnityMath/*.cs" Link="UnityMath/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/SeaWaves.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/SeaWeather.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)Sea/SeaAhead.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sea/SeaOfWeatherAhead.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/World.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/Breakers.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/Seeded.cs" Link="Game/%(Filename)%(Extension)" />
@@ -60,6 +60,7 @@
     <Compile Include="$(Game)Boats/PegPlan.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/SwitchPlan.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/SailorIntent.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Play/SailorStates.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/FreeHands.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/Flight.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/ThirdPerson.cs" Link="Game/%(Filename)%(Extension)" />
@@ -80,6 +81,8 @@
     <Compile Include="$(Game)Sea/SurfPeriods.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/IBody.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/BoatDesign.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Boats/BoatSane.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Net/NetVersion.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/Sail.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/MastLightning.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/LineChafe.cs" Link="Game/%(Filename)%(Extension)" />

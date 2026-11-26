@@ -338,7 +338,9 @@ public class OwnRafts : MonoBehaviour
         {
             var r = rafts[i];
             if (r == null || r.Stowed) continue;
-            list.Add(new SaveGame.OwnRaft { owner = Book.OwnerOf(i) ?? "", raft = i, at = r.transform.position, turn = r.transform.rotation, tiedTo = r.TiedTo != null ? r.TiedTo.Index : -1, tieLength = r.TieLength, water = r.Bilge != null ? r.Bilge.Water : 0f });
+            list.Add(new SaveGame.OwnRaft { owner = Book.OwnerOf(i) ?? "", raft = i, at = r.transform.position, turn = r.transform.rotation, tiedTo = r.TiedTo != null ? r.TiedTo.Index : -1, tieLength = r.TieLength, water = r.Bilge != null ? r.Bilge.Water : 0f,
+                cloth = (int)r.Cloth, mastBroken = r.MastBroken, sailSet = r.Sail != null ? r.Sail.set : 0f, sheet = r.Sail != null ? r.Sail.sheet : 0f, rudder = r.Rudder != null ? r.Rudder.set : 0f,
+                anchorOut = r.Anchor != null && !r.ConeOnLine ? r.Anchor.Out : 0f, anchorStone = r.Anchor != null ? r.Anchor.Stone : Vector3.zero, anchorOnBed = r.Anchor != null && r.Anchor.OnBed });
         }
         return list;
     }
@@ -362,6 +364,10 @@ public class OwnRafts : MonoBehaviour
         bool streamed = ship.ConeOnLine && ship.SeaAnchor.Out > 0f;
         save.shipConeOut = streamed ? ship.SeaAnchor.Out : 0f;
         save.shipCone = streamed ? ship.SeaAnchor.Cone : Vector3.zero;
+        bool down = !ship.ConeOnLine && ship.Anchor.Out > 0f;
+        save.shipAnchorOut = down ? ship.Anchor.Out : 0f;
+        save.shipAnchorStone = down ? ship.Anchor.Stone : Vector3.zero;
+        save.shipAnchorOnBed = down && ship.Anchor.OnBed;
     }
 
     public void LoadShip(SaveGame save)
@@ -395,6 +401,7 @@ public class OwnRafts : MonoBehaviour
         }
         ship.Flood(save.shipWater);
         ship.StreamCone(save.shipCone, save.shipConeOut);
+        if (save.shipAnchorOut > 0f) ship.Anchor.Restore(save.shipAnchorStone, save.shipAnchorOut, save.shipAnchorOnBed);
         if (laidAgain) ship.ShowTie(mooring, (mooring.Top - ship.transform.TransformPoint(ship.PainterCleat)).magnitude + 0.3f);
         else ship.ShowTie(moored ? mooring : Bollard.At(save.shipTiedTo), save.shipTieLength);
         ship.HeldBy = mooring;
@@ -402,7 +409,7 @@ public class OwnRafts : MonoBehaviour
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "SHIP loaded at ({0:0.0}, {1:0.0}){2}{3}, {4:0.0} m3 in her{5}", at.x, at.z, save.shipTiedTo >= 0 ? " tied to post " + save.shipTiedTo : "", laidAgain ? string.Format(System.Globalization.CultureInfo.InvariantCulture, ", laid again at her berth from ({0:0.0}, {1:0.0})", save.shipAt.x, save.shipAt.z) : "", save.shipWater, save.shipConeOut > 0f ? string.Format(System.Globalization.CultureInfo.InvariantCulture, ", her sea anchor {0:0.0} m out", save.shipConeOut) : ""));
     }
 
-    public void Load(List<SaveGame.OwnRaft> saved)
+    public void Load(List<SaveGame.OwnRaft> saved, bool rigSaved = true)
     {
         Book.Clear();
         foreach (var r in rafts) if (r != null && !r.remote) r.Stow(true);
@@ -412,8 +419,15 @@ public class OwnRafts : MonoBehaviour
                 if (o.raft < 0 || o.raft >= rafts.Length || rafts[o.raft] == null) continue;
                 Book.Set(o.raft, o.owner);
                 Lay(rafts[o.raft], o.at, o.turn);
-                rafts[o.raft].Flood(o.water);
-                rafts[o.raft].ShowTie(Bollard.At(o.tiedTo), o.tieLength);
+                var r = rafts[o.raft];
+                r.Flood(o.water);
+                r.ShowTie(Bollard.At(o.tiedTo), o.tieLength);
+                if (!rigSaved) continue;
+                r.Fit((SailCloth)o.cloth);
+                r.ShowMast(o.mastBroken);
+                if (r.Sail != null) { r.Sail.set = o.sailSet; r.Sail.sheet = o.sheet; }
+                if (r.Rudder != null) r.Rudder.set = r.Rudder.angle = o.rudder;
+                if (r.Anchor != null && o.anchorOut > 0f) r.Anchor.Restore(o.anchorStone, o.anchorOut, o.anchorOnBed);
             }
     }
 }

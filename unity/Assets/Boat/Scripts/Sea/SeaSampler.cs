@@ -127,21 +127,31 @@ public static class SeaSampler
         return (sea.level + r.w + sea.whirlpools.Dip(place, world), new Vector3(r.x, r.y, r.z) + sea.whirlpools.Flow(place, world));
     }
 
-    /// <summary>The surface's height (world y) and the water's velocity at each of the first n places.</summary>
     public static void Sample(Sea sea, Vector3[] places, int n, float[] height, Vector3[] velocity)
     {
         if (n <= 0) return;
         Room(n);
+        Schedule(sea, places, n, a, b, at, result).Complete();
+        Finish(sea, places, n, result, height, velocity);
+    }
+
+    public static JobHandle Schedule(Sea sea, Vector3[] places, int n, NativeArray<float4> a, NativeArray<float4> b, NativeArray<float3> at, NativeArray<float4> result)
+    {
+        Room(1);
         var waves = sea.Waves;
         waves.Pack(a, b, new Vector2(places[0].x, places[0].z));
         var (ox, oz) = sea.Origin;
         for (int i = 0; i < n; i++)
             at[i] = new float3((float)(places[i].x - ox), (float)(places[i].z - oz), sea.Rough(places[i]));
-        new Job
+        return new Job
         {
             a = a, b = b, at = at, result = result, count = waves.count, iterations = 4,
             bed = BedAt(places[0]), surf = waves.SurfNow(sea.level), origin = new float2((float)ox, (float)oz),
-        }.Schedule(n, 32).Complete();
+        }.Schedule(n, 32);
+    }
+
+    public static void Finish(Sea sea, Vector3[] places, int n, NativeArray<float4> result, float[] height, Vector3[] velocity)
+    {
         float level = sea.level;
         double world = GameClock.World;
         var pools = sea.whirlpools;

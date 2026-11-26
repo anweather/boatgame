@@ -79,6 +79,13 @@ remembers the wind (D12, `docs/design/adr/0012-the-sea-is-a-wave-bank-that-remem
     square folded every wave down to 1 m everywhere, so foam lay 100 to 256 m off on waves not drawn there.
     Measured at wind 4 (foam square's mean thin share): 0 to 50 m 10% before and after, 50 to 100 m 11% to 2%,
     100 to 256 m 10 to 16% to none.
+  - **No grid in the far foam (F34):** from 20 m off to 80 m the foam is broken by `Lumps` (value noise, `GustNoise`, in two
+    turned sizes laid 3.3 times bigger a step with distance, as the bubbles are) and a little of the 9 m ripple tile (0.4).
+    Before, the ripple tile alone at 2.4 (with the 3.7 m tile and the 23 m pull) broke it, and its 9 m repeat showed as rows of
+    even puffs (the user: "very patterned, grid like"). The lumps' mask from the sums over 300 m: the strongest repeat 22,251
+    times the mean power before (4.48 m along a world axis, the tile's second harmonic), 882 after (plain noise 555).
+    `node tools/measure/sea/foam-grid.mjs <folder>` takes the pictures (`unity/Builds/pictures/F34/`). The bars across the wind
+    seen from above are the spindrift and wind lines, not foam.
   - The scene keeps a serialized copy of these numbers; a new default needs
     the scene rebuilt, or (as B124 did with `foldAt`) a new field name.
 - `Wake`: ripples and foam round the view from hulls, oar blades, the sailor
@@ -734,6 +741,25 @@ lie 20, 18, 13, 7 and 3.
 - Pictures and a film from the raft; two players see the same whirlpool;
   the frame rate (the 7% rule), and the gathering's hitch (once a km, on
   the main thread).
+
+## Work a frame kept small (T86, T85)
+
+- The wake and the spray find the hulls and sailors in `Every<Hull>` and `Every<Sailor>` (a hull joins for its life,
+  as the scene search found it), not by a search of the scene each second; the wake looks for oar blades again only
+  when the hulls change or every `Wake.BladesLookedEvery` (10 s).
+- `ProjectSettings/TimeManager.asset`: Unity runs at most 0.1 s of physics after a slow frame (was 0.333, up to 26
+  steps at 80 a second), so one stall no longer makes the next frame several times as long.
+- The wind lines' points are set by array (`LineRenderer.SetPositions`).
+- **Every hull's sea asked once a step (T85):** the first `Hull.FixedUpdate` of a physics step schedules every working
+  hull's corners (`SeaSampler.Schedule`) and gunwale breaking (`Sea.BreakingAhead`) on the worker threads, each hull with
+  its own `SeaAhead` (its packed waves, places and answers), and waits on them all once; each hull's `HullWater.Step` then
+  asks its `SeaAhead`, which hands over the answers only for the same places on the same sea (the clock, the origin,
+  the level), else asks the sea as before. The waits on workers went from two a hull a step to one a step; the
+  answers are the same to the bit (the quick scripted run unchanged). A resting boat over 300 m from the camera is
+  ridden every fourth step (`Boat.RidesNear`, `FarRidesEvery`). Not done, because it moves the answers: the single
+  point as a Burst call (Burst's sines differ from Mono's in the last bits, up to 36 microns of height; the quick run's
+  number moved, on the branch `task/T85-burst-point`). `node tools/measure/play/stall.mjs` forces a stall and counts the
+  next frame's physics steps against the cap.
 
 ## Checks
 

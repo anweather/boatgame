@@ -167,7 +167,7 @@ public class WindLines : MonoBehaviour
             }
             l.trail[0] = at;
             l.drawn.positionCount = l.laid;
-            for (int i = 0; i < l.laid; i++) l.drawn.SetPosition(i, l.trail[i]);
+            l.drawn.SetPositions(l.trail);
 
             // Fading in and out over its life, and fainter far off.
             float fade = Mathf.Clamp01(l.age / 0.4f) * Mathf.Clamp01((l.life - l.age) / 0.6f) * Mathf.Clamp01(1.6f - (l.head - eye).magnitude / reach)

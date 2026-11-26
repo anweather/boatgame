@@ -327,6 +327,13 @@ Shader "Boat/Sea"
                 return min(big, mid + 0.25) * 0.7 + tiny * 0.2 + 0.1;
             }
 
+            float Lumps(float2 at, float bigger)
+            {
+                float2 one = float2(at.x * 0.8 - at.y * 0.6, at.x * 0.6 + at.y * 0.8) / (4.7 * bigger);
+                float2 two = float2(at.x * 0.28 + at.y * 0.96, at.y * 0.28 - at.x * 0.96) / (1.9 * bigger) + 17.3;
+                return GustNoise(one) * 0.65 + GustNoise(two) * 0.35;
+            }
+
             Varyings Vert(Attributes input)
             {
                 Varyings o;
@@ -637,9 +644,8 @@ Shader "Boat/Sea"
                 float nearer = pow(3.3, floor(reach));
                 float holes = lerp(Bubbles(laced, nearer), Bubbles(laced, nearer * 3.3), smoothstep(0.0, 1.0, frac(reach)));
                 holes = saturate(holes + (pull.z - 0.5) * 0.9 + (tug.z - 0.5) * 0.4);
-                // (The strings between far bubbles are too thin to see: there the foam is torn by the old
-                // ripple picture's lumps, which are also laid bigger with distance.)
-                float lumps = saturate(0.5 + (a0.z - 0.5) * 2.4 + (b0.z - 0.5) * 1.8 + (pull.z - 0.5) * 1.2);
+                float untiled = lerp(Lumps(laced, nearer), Lumps(laced, nearer * 3.3), smoothstep(0.0, 1.0, frac(reach)));
+                float lumps = saturate(0.5 + (untiled - 0.5) * 3.2 + (a0.z - 0.5) * 0.4);
                 holes = lerp(holes, lumps, saturate((input.surf.z - 20.0) / 60.0));
                 float gain = lerp(2.2, 1.4, saturate(input.surf.z / 220.0));
                 float farOff = saturate((input.surf.z - 20.0) / 60.0);

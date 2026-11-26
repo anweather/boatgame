@@ -182,9 +182,13 @@ public sealed class WhirlpoolWaters
 {
     public const float Gather = 4000f, MoveBy = 1000f;
 
-    public readonly List<Whirlpool> pools = new List<Whirlpool>();
-    int seed = int.MinValue;
-    Vector2 gathered;
+    public const int Places = 4;
+
+    public List<Whirlpool> pools = new List<Whirlpool>();
+    readonly List<Whirlpool>[] sets = new List<Whirlpool>[Places];
+    readonly int[] seeds = { int.MinValue, int.MinValue, int.MinValue, int.MinValue };
+    readonly Vector2[] gathered = new Vector2[Places];
+    int next;
     readonly bool fixedSet;
 
     public WhirlpoolWaters() { }
@@ -198,10 +202,19 @@ public sealed class WhirlpoolWaters
     public void Around(int worldSeed, Vector2 xz)
     {
         if (fixedSet) return;
-        if (seed == worldSeed && World.Distance(gathered, xz) < MoveBy) return;
-        Whirlpools.Near(worldSeed, xz, Gather, pools);
-        seed = worldSeed;
-        gathered = xz;
+        for (int k = 0; k < Places; k++)
+            if (seeds[k] == worldSeed && World.Distance(gathered[k], xz) < MoveBy)
+            {
+                pools = sets[k];
+                return;
+            }
+        int n = next;
+        next = (next + 1) % Places;
+        sets[n] ??= new List<Whirlpool>();
+        Whirlpools.Near(worldSeed, xz, Gather, sets[n]);
+        seeds[n] = worldSeed;
+        gathered[n] = xz;
+        pools = sets[n];
     }
 
     public Vector3 Flow(Vector3 at, double world)

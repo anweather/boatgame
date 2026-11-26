@@ -74,19 +74,59 @@ public static class GrassPlan
 
     public static Patch Near(IslandPlan plan, float[] heights, Color32[] colors, int n, float step, Vector2 eye, float reach)
     {
-        var local = eye - plan.centre;
-        float half = plan.half;
-        int i0 = Mathf.Max(0, Mathf.FloorToInt((local.x - reach + half) / step));
-        int i1 = Mathf.Min(n - 2, Mathf.CeilToInt((local.x + reach + half) / step));
-        int j0 = Mathf.Max(0, Mathf.FloorToInt((local.y - reach + half) / step));
-        int j1 = Mathf.Min(n - 2, Mathf.CeilToInt((local.y + reach + half) / step));
-        var patch = new Patch { centre = eye };
-        var vs = new List<Vector3>();
-        var ns = new List<Vector3>();
-        var cs = new List<Color>();
-        var ts = new List<int>();
-        var index = new Dictionary<int, int>();
-        var clear = new Dictionary<int, float>();
+        var b = new Builder();
+        b.Build(plan, heights, colors, n, step, eye, reach);
+        return new Patch { centre = eye, verts = b.verts.ToArray(), normals = b.normals.ToArray(), colors = b.colors.ToArray(), tris = b.tris.ToArray() };
+    }
+
+    public sealed class Builder
+    {
+        public readonly List<Vector3> verts = new(), normals = new();
+        public readonly List<Color> colors = new();
+        public readonly List<int> tris = new();
+        public Vector2 centre;
+        readonly Dictionary<int, int> index = new();
+        readonly Dictionary<int, float> clear = new();
+        IslandPlan plan;
+        float[] heights;
+        Color32[] colorsAt;
+        int n;
+        float step, half;
+
+        public void Build(IslandPlan plan, float[] heights, Color32[] colorsAt, int n, float step, Vector2 eye, float reach)
+        {
+            this.plan = plan;
+            this.heights = heights;
+            this.colorsAt = colorsAt;
+            this.n = n;
+            this.step = step;
+            half = plan.half;
+            centre = eye;
+            verts.Clear();
+            normals.Clear();
+            colors.Clear();
+            tris.Clear();
+            index.Clear();
+            clear.Clear();
+            var local = eye - plan.centre;
+            int i0 = Mathf.Max(0, Mathf.FloorToInt((local.x - reach + half) / step));
+            int i1 = Mathf.Min(n - 2, Mathf.CeilToInt((local.x + reach + half) / step));
+            int j0 = Mathf.Max(0, Mathf.FloorToInt((local.y - reach + half) / step));
+            int j1 = Mathf.Min(n - 2, Mathf.CeilToInt((local.y + reach + half) / step));
+            float within = (reach + step) * (reach + step);
+            for (int j = j0; j <= j1; j++)
+                for (int i = i0; i <= i1; i++)
+                {
+                    var middle = new Vector2(-half + (i + 0.5f) * step, -half + (j + 0.5f) * step);
+                    if ((middle - local).sqrMagnitude > within) continue;
+                    int a = j * n + i, b = a + 1, c = a + n, d = c + 1;
+                    if (ClearAt(a) <= 0f && ClearAt(b) <= 0f && ClearAt(c) <= 0f && ClearAt(d) <= 0f) continue;
+                    int ta = Take(a), tb = Take(b), tc = Take(c), td = Take(d);
+                    tris.Add(ta); tris.Add(tc); tris.Add(tb);
+                    tris.Add(tb); tris.Add(tc); tris.Add(td);
+                }
+        }
+
         float ClearAt(int k)
         {
             if (!clear.TryGetValue(k, out float c))
@@ -97,35 +137,21 @@ public static class GrassPlan
             }
             return c;
         }
+
         int Take(int k)
         {
             if (index.TryGetValue(k, out int at)) return at;
-            at = vs.Count;
-            vs.Add(GroundPoint(heights, n, step, half, k));
-            ns.Add(GroundNormal(heights, n, step, k % n, k / n));
-            Color c = colors[k];
-            cs.Add(new Color(c.r, c.g, c.b, ClearAt(k)));
+            at = verts.Count;
+            verts.Add(GroundPoint(heights, n, step, half, k));
+            normals.Add(GroundNormal(heights, n, step, k % n, k / n));
+            Color c = colorsAt[k];
+            colors.Add(new Color(c.r, c.g, c.b, ClearAt(k)));
             index[k] = at;
             return at;
         }
-        float within = (reach + step) * (reach + step);
-        for (int j = j0; j <= j1; j++)
-            for (int i = i0; i <= i1; i++)
-            {
-                var middle = new Vector2(-half + (i + 0.5f) * step, -half + (j + 0.5f) * step);
-                if ((middle - local).sqrMagnitude > within) continue;
-                int a = j * n + i, b = a + 1, c = a + n, d = c + 1;
-                if (ClearAt(a) <= 0f && ClearAt(b) <= 0f && ClearAt(c) <= 0f && ClearAt(d) <= 0f) continue;
-                int ta = Take(a), tb = Take(b), tc = Take(c), td = Take(d);
-                ts.Add(ta); ts.Add(tc); ts.Add(tb);
-                ts.Add(tb); ts.Add(tc); ts.Add(td);
-            }
-        patch.verts = vs.ToArray();
-        patch.normals = ns.ToArray();
-        patch.colors = cs.ToArray();
-        patch.tris = ts.ToArray();
-        return patch;
     }
 
     public static bool Moved(Patch patch, Vector2 eye) => patch == null || (patch.centre - eye).sqrMagnitude > MovedBy * MovedBy;
+
+    public static bool Moved(Vector2 centre, Vector2 eye) => (centre - eye).sqrMagnitude > MovedBy * MovedBy;
 }

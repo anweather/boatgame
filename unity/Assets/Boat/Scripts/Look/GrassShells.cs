@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 
 // The shells of grass on one island's ground near the view (B98): the patch of the ground's grid GrassPlan picks
-// round the view, as a mesh, drawn GrassPlan.Shells times with Grass.shader, each shell a little higher.
+// round the view, as a mesh, drawn GrassPlan.Shells times with Grass.shader, each shell a little higher; built again on a worker into kept lists when the view has moved 6 m (T86), only its upload on the main thread.
 public sealed class GrassShells
 {
     public static bool Hidden { get; set; }
@@ -16,9 +16,13 @@ public sealed class GrassShells
     readonly float step;
     readonly MaterialPropertyBlock[] shells = new MaterialPropertyBlock[GrassPlan.Shells];
     Mesh mesh;
-    GrassPlan.Patch patch;
+    readonly GrassPlan.Builder builder = new();
+    System.Threading.Tasks.Task building;
+    bool built;
+    Vector2 centre;
+    int triangles;
 
-    public int Triangles => patch == null ? 0 : patch.tris.Length / 3;
+    public int Triangles => triangles;
 
     public GrassShells(IslandPlan plan, float[] heights, Color32[] colors, int n, float step, System.Action<MaterialPropertyBlock> shade)
     {
@@ -44,8 +48,27 @@ public sealed class GrassShells
         var local = at - plan.centre;
         float edge = plan.half + GrassPlan.Reach;
         if (Mathf.Abs(local.x) > edge || Mathf.Abs(local.y) > edge || eye.y > GrassPlan.HighestEye) return;
-        if (GrassPlan.Moved(patch, at)) Rebuild(at);
-        if (patch.tris.Length == 0) return;
+        if (building != null && building.IsCompleted)
+        {
+            building = null;
+            Upload();
+        }
+        if (!built)
+        {
+            builder.Build(plan, heights, colors, n, step, at, GrassPlan.Reach + GrassPlan.MovedBy);
+            Upload();
+        }
+        else if (building == null && GrassPlan.Moved(centre, at))
+        {
+            var b = builder;
+            var p = plan;
+            float[] h = heights;
+            Color32[] c = colors;
+            int size = n;
+            float grid = step;
+            building = System.Threading.Tasks.Task.Run(() => b.Build(p, h, c, size, grid, at, GrassPlan.Reach + GrassPlan.MovedBy));
+        }
+        if (triangles == 0) return;
         var bounds = mesh.bounds;
         var rp = new RenderParams(material)
         {
@@ -60,21 +83,25 @@ public sealed class GrassShells
         }
     }
 
-    void Rebuild(Vector2 at)
+    void Upload()
     {
-        patch = GrassPlan.Near(plan, heights, colors, n, step, at, GrassPlan.Reach + GrassPlan.MovedBy);
+        built = true;
+        centre = builder.centre;
         if (mesh == null) mesh = new Mesh { name = "Grass", hideFlags = HideFlags.DontSave };
         mesh.Clear();
-        mesh.indexFormat = patch.verts.Length > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16;
-        mesh.vertices = patch.verts;
-        mesh.normals = patch.normals;
-        mesh.colors = patch.colors;
-        mesh.triangles = patch.tris;
+        mesh.indexFormat = builder.verts.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16;
+        mesh.SetVertices(builder.verts);
+        mesh.SetNormals(builder.normals);
+        mesh.SetColors(builder.colors);
+        mesh.SetTriangles(builder.tris, 0);
         mesh.RecalculateBounds();
+        triangles = builder.tris.Count / 3;
     }
 
     public void Release()
     {
+        building?.Wait();
+        building = null;
         if (mesh == null) return;
         if (Application.isPlaying) Object.Destroy(mesh);
         else Object.DestroyImmediate(mesh);

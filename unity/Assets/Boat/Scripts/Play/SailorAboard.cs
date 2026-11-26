@@ -96,12 +96,13 @@ public partial class Sailor
         var going = root.Body.linearVelocity; going.y = 0f;
         view.fieldOfView = Mathf.Lerp(view.fieldOfView, restFov + Mathf.Clamp(going.magnitude - 3f, 0f, 9f) * widenBy, 1f - Mathf.Exp(-dt / 0.6f));
 
-        var at = new Vector3[2];
+        var at = handsAboard;
         var body = Quaternion.Euler(0f, heading + yaw, 0f);
         CarryNow(eyes, turn);
-        var loose = new bool[2];
+        var loose = looseAboard;
         for (int i = 0; i < 2; i++)
         {
+            loose[i] = false;
             var h = Holding[i];
             if (h != null && h.carried)
             {
@@ -127,12 +128,16 @@ public partial class Sailor
         }
         if (robot != null)
         {
-            Vector3? Hand(int i) => Holding[i] != null || loose[i] ? at[i] : Pulling != null && held[i] ? Pulling.Eyes + Vector3.up * 0.15f : FreeHand(i, eyes, Quaternion.Euler(0f, heading + Body, 0f));
             robot.Deck = boat;
             robot.DeckFloor = FloorHere(boat.design);
-            robot.Pose(eyes, heading + Body, 0f, RobotBody.EyeHeight - eyeHeight + lowered, false, pitch, Hand(0), Hand(1), null, Pose, OnEdge);
+            robot.Pose(eyes, heading + Body, 0f, RobotBody.EyeHeight - eyeHeight + lowered, false, pitch, HandAboard(0, eyes, heading), HandAboard(1, eyes, heading), null, Pose, OnEdge);
         }
     }
+
+    readonly Vector3[] handsAboard = new Vector3[2];
+    readonly bool[] looseAboard = new bool[2];
+
+    Vector3? HandAboard(int i, Vector3 eyes, float heading) => Holding[i] != null || looseAboard[i] ? handsAboard[i] : Pulling != null && held[i] ? Pulling.Eyes + Vector3.up * 0.15f : FreeHand(i, eyes, Quaternion.Euler(0f, heading + Body, 0f));
 
     sealed class AboardNow : WayOfBeing
     {

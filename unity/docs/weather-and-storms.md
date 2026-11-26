@@ -319,7 +319,7 @@ Its numbers; how it looks (B66) is in `sky-and-light.md`, "Fog as it looks"; ste
 - The biggest great storms raise 10 m seas, in the open too (B141): the sea's
   wind (`Sky.StormSeaWind`) rises with a great storm's size from 5.05 at 0.8
   (B107's sea there, 6.7 m in the open) to 5.83 at 1, and the sea grown from
-  the wind's memory (`Sea.Remember`, `SeaAhead.Sea`) stands at most
+  the wind's memory (`Sea.Remember`, `SeaOfWeatherAhead.Sea`) stands at most
   `SeaWaves.MostGrown` (10 m significant height; `SeaWaves.Grown` scales a
   sea over it down, any under it untouched; a sea set by hand is not held).
   Light and middling storms blow and raise their seas as before, but in the
@@ -481,7 +481,7 @@ For a place, from a moment, at a pace, with the same calls the sky makes: the
 wind passing each wind level, storms overhead arriving and leaving, the sun,
 the fires. `NextStorm`; `StormIn` (in `WeatherAheadInPlay.cs`) sets the
 weather's start so the next storm here comes in so many seconds.
-`SeaAhead.HighestSea` (the sea's side since R22, `Sea/SeaAhead.cs`) works out the sea's memory of the wind ahead as the
+`SeaOfWeatherAhead.HighestSea` (the sea's side since R22, `Sea/SeaOfWeatherAhead.cs`) works out the sea's memory of the wind ahead as the
 game does. `SeaWeather` (`Sea/SeaWeather.cs`, the sky's module since R22) is the weather the sky gives the sea: the wind
 here and the far swell, with the wind strengths' table (`SeaWeather.Table`).
 

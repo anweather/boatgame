@@ -51,6 +51,10 @@ using UnityEngine;
 //   -net-test-hurry        (both) aboard the raft 600 m off the village, both sit and the game hurries; then the host stands; each logs the multiplier and the raft (B131: NetHurryTest)
 //   -net-test-canoe        (both) the host lets timber and resin go by the canoe yard and moves the clock on to the launch; each logs the step it shows (B153: NetCanoeTest)
 //   -net-test-ship         (both) the host lays the ship off the dock and both board it; the host sails it across the wind; each logs the ship (B247: NetShipTest)
+//   -net-test-save-boats   (both) the canoe 500 m out with both aboard, the ship and an own raft rigged, things aboard; save, move, load (B335: NetSaveBoatsTest adds itself)
+//   -net-version <v>   this machine says it is version v when it joins or hosts (B336: a join on another version is refused)
+//   -net-test-washup-far   with -net-test-washup: the joiner finds no shore within reach (WashUp.Reach 1 m: no sea in seed 1 is 12 km from land) (B336)
+//   -net-test-skips        (both) the host takes each Debug page place; the crew follows (B336: NetSkipsTest adds itself)
 //   -net-test-dock         (three) the host and the first joiner ask for rafts of their own, the second joiner takes one moored at the dock; each logs every own raft's steps frame to frame (B246: NetDockTest)
 //   -net-test-haul         (both) off the forest island the two carry a timber log into the water, the host tows it 500 m and jumps off the village, the joiner drags it ashore there; each logs the log and the raft (B152: NetHaulTest)
 public class NetSession : MonoBehaviour
@@ -72,7 +76,7 @@ public class NetSession : MonoBehaviour
     bool testTiller;
     string filmTo, injectWav;
     bool testOverboard, testPull, testWarp, testEdge, testSave, testStill, testTie, testBreeze, testGust;
-    bool testWashUp, testGlass;
+    bool testWashUp, testWashUpFar, testGlass;
     int glassStep;
     int gustStep;
     float gustAt;
@@ -110,6 +114,7 @@ public class NetSession : MonoBehaviour
         testBreeze = Array.IndexOf(args, "-net-test-breeze") >= 0;
         testGust = Array.IndexOf(args, "-net-test-gust") >= 0;
         testWashUp = Array.IndexOf(args, "-net-test-washup") >= 0;
+        testWashUpFar = Array.IndexOf(args, "-net-test-washup-far") >= 0;
         testGlass = Array.IndexOf(args, "-net-test-glass") >= 0;
         if (Array.IndexOf(args, "-net-test-build") >= 0) gameObject.AddComponent<NetBuildTest>();
         if (Array.IndexOf(args, "-net-test-flax") >= 0) gameObject.AddComponent<NetFlaxTest>();
@@ -141,11 +146,19 @@ public class NetSession : MonoBehaviour
 
     void Prepare()
     {
+        Net.NetworkConfig.ConnectionData = NetVersion.Data(GameVersion);
         Net.ConnectionApprovalCallback = (request, response) =>
         {
-            response.Approved = Net.ConnectedClientsIds.Count < MaxPlayers;
+            string theirs = NetVersion.Of(request.Payload);
+            string mismatch = request.ClientNetworkId == Net.LocalClientId ? null : NetVersion.Refusal(GameVersion, theirs);
+            response.Approved = mismatch == null && Net.ConnectedClientsIds.Count < MaxPlayers;
             response.CreatePlayerObject = true;
-            response.Reason = response.Approved ? null : "the crew is full";
+            response.Reason = response.Approved ? null : mismatch ?? "the crew is full";
+            if (mismatch != null)
+            {
+                Status = $"refused a crew member on version {theirs}: this game is version {GameVersion}";
+                Debug.Log("NET STATUS " + Status);
+            }
         };
         Net.OnClientDisconnectCallback -= Gone;
         Net.OnClientDisconnectCallback += Gone;
@@ -153,7 +166,19 @@ public class NetSession : MonoBehaviour
 
     void Gone(ulong id)
     {
-        if (Net != null && !Net.IsServer && id == Net.LocalClientId) Status = string.IsNullOrEmpty(Net.DisconnectReason) ? "the host is gone" : Net.DisconnectReason;
+        if (Net == null || Net.IsServer || id != Net.LocalClientId) return;
+        Status = string.IsNullOrEmpty(Net.DisconnectReason) ? "the host is gone" : Net.DisconnectReason;
+        Debug.Log("NET STATUS " + Status);
+    }
+
+    public static string GameVersion
+    {
+        get
+        {
+            var args = Environment.GetCommandLineArgs();
+            int i = Array.IndexOf(args, "-net-version");
+            return i >= 0 && i + 1 < args.Length ? args[i + 1] : Application.version;
+        }
     }
 
     /// <summary>Host on this machine: others join its address.</summary>
@@ -276,13 +301,21 @@ public class NetSession : MonoBehaviour
         Status = "playing alone";
     }
 
+    int statusAboard = -1;
+    bool statusCoded;
+    string statusMade;
+
     void Update()
     {
         using var cost = Cost.Of("NetSession.Update");
         if (Net == null) return;
         if (Net.IsListening && !Net.IsServer && Net.IsConnectedClient && !Status.StartsWith("joined")) Status = "joined";
-        if (Net.IsServer && session == null) Status = $"hosting here (port {Port}), {Net.ConnectedClientsIds.Count} aboard";
-        else if (Net.IsServer) Status = $"hosting: join code {session.Code}, {Net.ConnectedClientsIds.Count} aboard";
+        if (Net.IsServer && (statusAboard != Net.ConnectedClientsIds.Count || statusCoded != (session != null) || !ReferenceEquals(Status, statusMade)))
+        {
+            statusAboard = Net.ConnectedClientsIds.Count;
+            statusCoded = session != null;
+            Status = statusMade = session == null ? $"hosting here (port {Port}), {statusAboard} aboard" : $"hosting: join code {session.Code}, {statusAboard} aboard";
+        }
         // (A test: once joined, this machine's player takes the tiller and puts it hard over.)
         if (testTiller && Net.IsConnectedClient && GameClock.Time > 8f && Sailor.Mine != null)
         {
@@ -393,6 +426,7 @@ public class NetSession : MonoBehaviour
             testWashUp = false;
             var home = IslandPlan.Home(Village.Instance != null ? Village.Instance.seed : 1);
             var at = Sailor.Mine.boat.transform.position + new Vector3(home.villageWay.x, 0f, home.villageWay.y) * 900f - Vector3.up * 1.5f;
+            if (testWashUpFar) WashUp.Reach = 1f;
             Sailor.Mine.Strand(at, Sailor.Mine.Yaw);
             Sailor.Mine.TestLook(() => null);
             Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET WASHUP this player is put in the sea at ({0:0.0}, {1:0.0}), 900 m off its boat", at.x, at.z));
@@ -552,9 +586,9 @@ public class NetSession : MonoBehaviour
             Time.realtimeSinceStartup, Net.IsServer ? "host" : Net.IsClient ? "client" : "alone", Net.IsListening, Net.IsServer ? Net.ConnectedClientsIds.Count : -1,
             GameClock.Now, GameClock.World, Sky.Instance != null ? Sky.Instance.hour : -1f, GameClock.Multiplier, Castaway.Instance != null ? Castaway.Instance.Jumps : -1));
         foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))
-            sb.Append(string.Format(inv, " | {0} at ({1:0.00},{2:0.00},{3:0.00}) water={4:0.00} heading={5:0} rudder={6:0} roll={7:0.0} blade={8:0.0} pennant={9:0.0}/{10:0.0}", b.ownRaft ? b.name : b.design.name, b.transform.position.x, b.transform.position.y, b.transform.position.z,
+            sb.Append(string.Format(inv, " | {0} at ({1:0.00},{2:0.00},{3:0.00}) water={4:0.00} heading={5:0} rudder={6:0} roll={7:0.0} blade={8:0.0} pennant={9:0.0}/{10:0.0}{11}", b.ownRaft ? b.name : b.design.name, b.transform.position.x, b.transform.position.y, b.transform.position.z,
                 Sea.Instance != null ? Sea.Instance.HeightAt(b.transform.position) : 0f, b.transform.eulerAngles.y, b.Rudder != null ? b.Rudder.angle : 0f,
-                Mathf.Atan2(b.transform.right.y, b.transform.up.y) * Mathf.Rad2Deg, b.RudderBladeAngle, Mathf.Atan2(b.PennantPoints.x, b.PennantPoints.z) * Mathf.Rad2Deg, Mathf.Asin(Mathf.Clamp(-b.PennantPoints.y, -1f, 1f)) * Mathf.Rad2Deg));
+                Mathf.Atan2(b.transform.right.y, b.transform.up.y) * Mathf.Rad2Deg, b.RudderBladeAngle, Mathf.Atan2(b.PennantPoints.x, b.PennantPoints.z) * Mathf.Rad2Deg, Mathf.Asin(Mathf.Clamp(-b.PennantPoints.y, -1f, 1f)) * Mathf.Rad2Deg, b.Stowed ? " stowed" : ""));
         // (The wind the sails feel here, and the first breeze: blowing, let go at a time, or none. B35.)
         if (Sea.Instance != null)
         {

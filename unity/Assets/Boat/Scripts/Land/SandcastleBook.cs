@@ -1,14 +1,14 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Sandcastles as numbers (B99), for Sandcastles and its tests: an empty hand scooping on the sand heaps a mound a scoop at a time, up to a low mound's height; a mould let go on a mound tall enough stamps a castle on it; a mould let go on sand heaped as high by hand stamps one there too, standing on the soft sand's own heap (poured); a walker's feet in a castle knock it down to its mound, or to the soft sand under a poured one; water standing on a heap knocks its castle down at once and wears the mound away until it is gone. A castle knows who stamped it and when, for the contest the sea judges (G6, SandcastleContest); one stamped outside a contest is nobody's, and in a contest a walker's feet knock down only their own (Trample). SandcastleShape makes the mesh of them all.
+// Sandcastles as numbers (B99), for Sandcastles and its tests: an empty hand scooping on the sand heaps a mound a scoop at a time, up to a low mound's height; a mould let go on a mound tall enough stamps a castle on it; a mould let go on sand heaped as high by hand stamps one there too, standing on the soft sand's own heap (poured); a walker's feet in a castle knock it down to its mound, or to the soft sand under a poured one; water standing on a heap knocks its castle down at once and wears the mound away until it is gone; a castle settles on the sand under it as the waves' run-up takes it away, and slumps past half its tower (L19). A castle knows who stamped it and when, for the contest the sea judges (G6, SandcastleContest); one stamped outside a contest is nobody's, and in a contest a walker's feet knock down only their own (Trample). SandcastleShape makes the mesh of them all.
 public struct Heap
 {
     public const int Nobody = -1;
 
     public int id;
     public Vector3 at;
-    public float height, yaw;
+    public float height, yaw, sunk;
     public bool castle, poured;
     public int maker;
     public double stampedAt;
@@ -18,6 +18,7 @@ public class SandcastleBook
 {
     public const float ScoopAdds = 0.06f, Tallest = 0.36f, StampsFrom = 0.18f, PouredFrom = 0.09f, Joins = 0.6f, WashesBy = 0.12f, Gone = 0.02f;
     public const float TowerRadius = 0.15f, TowerTop = 0.12f, TowerHigh = 0.24f, Merlon = 0.06f, Body = 0.25f;
+    public const float SettlesBy = 0.005f, SlumpsPast = TowerHigh * 0.5f, FootSinks = 0.03f, SkirtOut = 1.6f;
 
     public int most = 40;
     public readonly List<Heap> heaps = new();
@@ -138,6 +139,32 @@ public class SandcastleBook
         return knock.Count;
     }
 
+    public bool Settle(int i, float sandTop, out bool slumped) => Settle(i, sandTop, true, out slumped);
+
+    public bool Settle(int i, float sandTop, bool counts, out bool slumped)
+    {
+        slumped = false;
+        var h = heaps[i];
+        float top = h.at.y + h.height;
+        if (!h.castle || sandTop > top - SettlesBy) return false;
+        float drop = top - sandTop;
+        if (counts) h.sunk += drop;
+        h.height = Mathf.Max(0f, h.height - drop);
+        Version++;
+        if (h.sunk > SlumpsPast)
+        {
+            slumped = true;
+            if (h.poured || h.height < Gone)
+            {
+                heaps.RemoveAt(i);
+                return true;
+            }
+            h.castle = false;
+        }
+        heaps[i] = h;
+        return true;
+    }
+
     public static bool Inside(in Heap h, Vector3 feet) => h.castle && Flat(h.at, feet) < TowerRadius + Body && feet.y < h.at.y + h.height + TowerHigh + 0.1f && feet.y > h.at.y - 0.6f;
 
     public int Castles
@@ -177,14 +204,14 @@ public static class SandcastleShape
         return height * u * u;
     }
 
-    public static void Build(List<Heap> heaps, System.Func<Vector2, float> ground, List<Vector3> verts, List<int> tris, System.Func<Heap, bool> moundDrawn = null)
+    public static void Build(List<Heap> heaps, System.Func<Vector2, float> ground, List<Vector3> verts, List<int> tris, System.Func<Heap, bool> moundDrawn = null, System.Func<Heap, Vector2> under = null)
     {
         verts.Clear();
         tris.Clear();
         foreach (var h in heaps)
         {
             if (moundDrawn == null || moundDrawn(h)) Mound(h, ground, verts, tris);
-            if (h.castle) Tower(h, verts, tris);
+            if (h.castle) Tower(h, under != null ? under(h) : new Vector2(float.NaN, float.NaN), verts, tris);
         }
     }
 
@@ -221,9 +248,11 @@ public static class SandcastleShape
         }
     }
 
-    static void Tower(in Heap h, List<Vector3> verts, List<int> tris)
+    static void Tower(in Heap h, Vector2 under, List<Vector3> verts, List<int> tris)
     {
-        float foot = h.at.y + h.height - 0.03f, head = h.at.y + h.height + SandcastleBook.TowerHigh;
+        float top = h.at.y + h.height;
+        if (!float.IsNaN(under.x)) top = Mathf.Min(top, under.x);
+        float foot = top - SandcastleBook.FootSinks, head = top + SandcastleBook.TowerHigh;
         float lowR = SandcastleBook.TowerRadius, highR = SandcastleBook.TowerTop;
         int side = verts.Count;
         for (int k = 0; k <= TowerRound; k++)
@@ -238,6 +267,23 @@ public static class SandcastleShape
             int a = side + k * 2;
             tris.Add(a); tris.Add(a + 1); tris.Add(a + 3);
             tris.Add(a); tris.Add(a + 3); tris.Add(a + 2);
+        }
+        if (!float.IsNaN(under.y) && under.y < foot - 0.01f)
+        {
+            int skirt = verts.Count;
+            for (int k = 0; k <= TowerRound; k++)
+            {
+                float a = k * Mathf.PI * 2f / TowerRound + h.yaw * Mathf.Deg2Rad;
+                var d = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+                verts.Add(new Vector3(h.at.x, foot + SandcastleBook.FootSinks, h.at.z) + d * lowR);
+                verts.Add(new Vector3(h.at.x, under.y - SandcastleBook.FootSinks, h.at.z) + d * (lowR * SandcastleBook.SkirtOut));
+            }
+            for (int k = 0; k < TowerRound; k++)
+            {
+                int a = skirt + k * 2;
+                tris.Add(a + 1); tris.Add(a); tris.Add(a + 2);
+                tris.Add(a + 1); tris.Add(a + 2); tris.Add(a + 3);
+            }
         }
         int cap = verts.Count;
         verts.Add(new Vector3(h.at.x, head, h.at.z));

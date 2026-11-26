@@ -34,7 +34,7 @@ export function pennantRows(text) {
     const m = /clock=([\d.]+)/.exec(line);
     if (!m) continue;
     const boats = {};
-    for (const p of line.matchAll(/\| ([^|]+?) at \([^)]*\) [^|]*?pennant=(-?[\d.]+)\/(-?[\d.]+)/g)) boats[p[1]] = { yaw: parseFloat(p[2]), droop: parseFloat(p[3]) };
+    for (const p of line.matchAll(/\| ([^|]+?) at \([^)]*\) [^|]*?pennant=(-?[\d.]+)\/(-?[\d.]+)( stowed)?/g)) if (!p[4]) boats[p[1]] = { yaw: parseFloat(p[2]), droop: parseFloat(p[3]) };
     const w = /wind toward [-\d.]+ at ([\d.]+)/.exec(line);
     if (Object.keys(boats).length) out.push({ clock: parseFloat(m[1]), boats, wind: w ? parseFloat(w[1]) : NaN });
   }
@@ -987,6 +987,31 @@ export function canoe(logs) {
   ];
 }
 
+export function skips(logs) {
+  const after = linesOf(logs.host).map((l) => /NET SKIPS after (.+?): the joiner ([\d.]+) m from the host; (.*)$/.exec(l)).filter(Boolean);
+  if (!after.length) return ['skips: no NET SKIPS lines'];
+  const most = Math.max(...after.map((m) => +m[2]));
+  return [...after.map((m) => `skips: after ${m[1]}: ${m[2]} m apart; ${m[3]}`), `skips: at most ${f(most, 1)} m apart after a Debug jump (under 5: ${most < 5 ? 'yes' : 'NO'})`];
+}
+
+export function version(logs) {
+  const said = (text) => linesOf(text).map((l) => /NET STATUS (.*)$/.exec(l)?.[1]).filter(Boolean);
+  return [`version: the host said: ${said(logs.host).join('; ') || 'nothing'}`, `version: the joiner said: ${said(logs.client).join('; ') || 'nothing'}`];
+}
+
+export function boats(logs) {
+  const host = linesOf(logs.host), client = linesOf(logs.client);
+  const did = host.map((l) => /NET BOATS host (.*)$/.exec(l)?.[1]).filter(Boolean);
+  const said = host.map((l) => /NET BOATS ((before|after) .*)$/.exec(l)?.[1]).filter(Boolean);
+  const metres = host.map((l) => /NET BOATS the canoe ([-\d.]+) m from where she was saved/.exec(l)?.[1]).find(Boolean);
+  const joiner = client.map((l) => /NET BOATS joiner (aboard [^ ]+(?: [^ ]+)?)/.exec(l)?.[1]).filter(Boolean);
+  return [
+    `boats: the host ${did.join('; ') || 'did nothing'}`,
+    ...said.map((l) => `boats: ${l}`),
+    `boats: the canoe ${metres ?? '?'} m from where she was saved; the joiner's own last line: ${joiner.at(-1) ?? 'none'}`,
+  ];
+}
+
 export function shipWater(logs) {
   const re = /NET SHIP clock=([\d.]+) \w+ .* water=([\d.]+) sheet=([-\d.]+|NaN) heel=([\d.]+)/;
   const rows = (text) => new Map(linesOf(text).map((l) => re.exec(l)).filter(Boolean).map((m) => [m[1], { water: +m[2], sheet: Number(m[3]), heel: +m[4] }]));
@@ -1071,6 +1096,7 @@ export function fly(logs) {
   const ok = flown > 0 && apart < 1.5 && lastJ.wet && lastH.wet && !lastJ.flying;
   return [
     `fly: the joiner ${did.join('; ') || 'did nothing'}`,
+    ...linesOf(logs.host).map((l) => /NET FLY CLOSE (.*)$/.exec(l)?.[1]).filter(Boolean).map((l) => `fly: ${l}`),
     `fly: ${flown} moments flying: the joiner's feet as the host has them at most ${f(apart, 2)} m from where the joiner has them; highest ${f(highest, 1)} m (the host saw ${f(seenHighest, 1)} m)${put ? `; ${put} just after the test put the joiner somewhere new left out` : ''}`,
     ...(Number.isFinite(seenLaid) ? [`fly: the joiner's body as the host draws it while flying laid at least ${seenLaid} degrees from upright (its flying pose lies flat, 90; standing 0)`] : []),
     `fly: at the end the joiner ${lastJ.wet ? 'in the water' : 'not in the water'} on its own machine, ${lastH.wet ? 'in the water' : 'not in the water'} on the host's${ok ? '' : ' (NOT as meant)'}`,

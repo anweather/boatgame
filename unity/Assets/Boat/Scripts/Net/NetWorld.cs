@@ -134,40 +134,57 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
         if (LooseThings.Instance != null) LooseThings.Instance.TakeBy(id, (int)from.Receive.SenderClientId, hand);
     }
 
-    [Rpc(SendTo.Server)]
-    public void DropRpc(int id, Vector3 at, Quaternion turn, Vector3 going)
+    static Loose HeldBySender(int id, RpcParams from, string what)
     {
-        if (LooseThings.Instance != null) LooseThings.Instance.DropAt(LooseThings.Instance.Find(id), at, turn, going);
+        var things = LooseThings.Instance;
+        if (things == null) return null;
+        var x = things.Find(id);
+        int who = (int)from.Receive.SenderClientId;
+        if (x != null && x.State == LooseState.Held && x.Who == who) return x;
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "NET refused: player {0} asked to {1} thing {2}, which {3}", who, what, id, x == null ? "is not there" : x.State == LooseState.Held ? "player " + x.Who + " holds" : "nobody holds (" + x.State + ")"));
+        return null;
     }
 
     [Rpc(SendTo.Server)]
-    public void LayRpc(int id)
+    public void DropRpc(int id, Vector3 at, Quaternion turn, Vector3 going, RpcParams from = default)
     {
-        if (Castaway.Instance != null && LooseThings.Instance != null) Castaway.Instance.LayPart(LooseThings.Instance.Find(id));
+        var x = HeldBySender(id, from, "drop");
+        if (x != null) LooseThings.Instance.DropAt(x, at, turn, going);
     }
 
     [Rpc(SendTo.Server)]
-    public void PutAboardRpc(int id, NetworkBehaviourReference onto, Vector3 local, Quaternion turn)
+    public void LayRpc(int id, RpcParams from = default)
     {
-        if (LooseThings.Instance != null && onto.TryGet(out NetBoat net)) LooseThings.Instance.PutAboard(LooseThings.Instance.Find(id), net.Boat, local, turn);
+        var x = HeldBySender(id, from, "lay");
+        if (x != null && Castaway.Instance != null) Castaway.Instance.LayPart(x);
     }
 
     [Rpc(SendTo.Server)]
-    public void HangRpc(int id)
+    public void PutAboardRpc(int id, NetworkBehaviourReference onto, Vector3 local, Quaternion turn, RpcParams from = default)
     {
-        if (LooseThings.Instance != null) LooseThings.Instance.Hang(LooseThings.Instance.Find(id));
+        var x = HeldBySender(id, from, "put aboard");
+        if (x != null && onto.TryGet(out NetBoat net)) LooseThings.Instance.PutAboard(x, net.Boat, local, turn);
     }
 
     [Rpc(SendTo.Server)]
-    public void StandRpc(int id, int slot, Vector3 at, Quaternion turn)
+    public void HangRpc(int id, RpcParams from = default)
     {
-        if (LooseThings.Instance != null) LooseThings.Instance.Stand(LooseThings.Instance.Find(id), slot, at, turn);
+        var x = HeldBySender(id, from, "hang");
+        if (x != null) LooseThings.Instance.Hang(x);
     }
 
     [Rpc(SendTo.Server)]
-    public void FitRpc(int id, NetworkBehaviourReference onto)
+    public void StandRpc(int id, int slot, Vector3 at, Quaternion turn, RpcParams from = default)
     {
-        if (LooseThings.Instance != null && onto.TryGet(out NetBoat net)) LooseThings.Instance.Fit(LooseThings.Instance.Find(id), net.Boat);
+        var x = HeldBySender(id, from, "stand");
+        if (x != null) LooseThings.Instance.Stand(x, slot, at, turn);
+    }
+
+    [Rpc(SendTo.Server)]
+    public void FitRpc(int id, NetworkBehaviourReference onto, RpcParams from = default)
+    {
+        var x = HeldBySender(id, from, "fit");
+        if (x != null && onto.TryGet(out NetBoat net)) LooseThings.Instance.Fit(x, net.Boat);
     }
 
     [Rpc(SendTo.Server)]
@@ -205,15 +222,17 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     }
 
     [Rpc(SendTo.Server)]
-    public void ShelveRpc(int mould, int place)
+    public void ShelveRpc(int mould, int place, RpcParams from = default)
     {
-        if (LooseThings.Instance != null) LooseThings.Instance.Shelve(LooseThings.Instance.Find(mould), place);
+        var x = HeldBySender(mould, from, "shelve");
+        if (x != null) LooseThings.Instance.Shelve(x, place);
     }
 
     [Rpc(SendTo.Server)]
-    public void StampRpc(int mould, int heap, Vector3 top, Vector3 beside, float yaw)
+    public void StampRpc(int mould, int heap, Vector3 top, Vector3 beside, float yaw, RpcParams from = default)
     {
-        if (LooseThings.Instance != null) LooseThings.Instance.Stamp(LooseThings.Instance.Find(mould), heap, top, beside, yaw);
+        var x = HeldBySender(mould, from, "stamp with");
+        if (x != null) LooseThings.Instance.Stamp(x, heap, top, beside, yaw);
     }
 
     void ShareHeaps()
@@ -258,10 +277,12 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     {
         if (!IsServer)
         {
+            double world = GameClock.World;
             GameClock.GiveUpSpeed(TheHost);
             GameClock.GiveUpAhead(TheHost);
             GameClock.UseReal();
             GameClock.SetMultiplier(1f);
+            GameClock.MoveWorldTo(world);
             Pace.Use(Pace.Mine);
         }
     }

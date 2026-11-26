@@ -26,6 +26,7 @@ public sealed class RaisedIsland
     public Renderer ground;
     public MeshCollider collider;
     public bool solid;
+    public int collided;
     public readonly List<Renderer> near = new(), far = new();
     public readonly MaterialPropertyBlock shading = new();
     public readonly List<IslandLods> lods = new();

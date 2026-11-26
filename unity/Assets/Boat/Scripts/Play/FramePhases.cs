@@ -25,6 +25,23 @@ public static class FramePhases
 
     public static double Phase(int i) => last[i];
 
+    public static double StallMs;
+    public static int StepsAfterStall { get; private set; } = -1;
+    public static double MsAfterStall { get; private set; } = -1.0;
+    static int stallCounting;
+
+    static void Stall()
+    {
+        Mark(4);
+        if (StallMs <= 0.0) return;
+        long until = Stopwatch.GetTimestamp() + (long)(StallMs * Stopwatch.Frequency / 1000.0);
+        StallMs = 0.0;
+        StepsAfterStall = -1;
+        MsAfterStall = -1.0;
+        while (Stopwatch.GetTimestamp() < until) { }
+        stallCounting = 2;
+    }
+
     static readonly string[] Watched = { "Present", "WaitFor", "Shader", "PipelineState", "Upload", "CreateGPUProgram", "AwakeFromLoad", "GC.Collect", "Readback", "Flush", "Fence", "Residen" };
     static readonly System.Collections.Generic.List<(string name, ProfilerRecorder recorder)> markers = new();
 
@@ -83,7 +100,7 @@ public static class FramePhases
         Hook(ref loop, typeof(EarlyUpdate), () => Mark(1));
         Hook(ref loop, typeof(FixedUpdate), Step);
         Hook(ref loop, typeof(PreUpdate), () => Mark(3));
-        Hook(ref loop, typeof(Update), () => Mark(4));
+        Hook(ref loop, typeof(Update), Stall);
         Hook(ref loop, typeof(PreLateUpdate), () => Mark(5));
         Hook(ref loop, typeof(PostLateUpdate), () => Mark(6));
         HookBefore(ref loop, typeof(PostLateUpdate), typeof(PostLateUpdate.FinishFrameRendering), () => Mark(7));
@@ -151,6 +168,11 @@ public static class FramePhases
             Steps = steps;
             Began = frameStart;
             Dearest = Cost.InAFrame(ref costsAt, 4, 0.5, Ms > LongerThan);
+            if (stallCounting > 0 && --stallCounting == 0)
+            {
+                StepsAfterStall = Steps;
+                MsAfterStall = Ms;
+            }
         }
         System.Array.Clear(at, 0, Count);
         steps = 0;

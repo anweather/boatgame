@@ -85,6 +85,8 @@ public class LooseThings : MonoBehaviour
         return x;
     }
 
+    public Loose MakeNew(LooseKind kind, Vector3 at, Quaternion turn) => MakeThing(kind, nextId++, at, turn);
+
     public Loose MakeThing(LooseKind kind, int id, Vector3 at, Quaternion turn) => kind == LooseKind.Flax ? MakeBundle(id, at, turn) : kind == LooseKind.Torch ? MakeTorch(id, at, turn) : kind == LooseKind.Mould ? MakeMould(id, at, turn) : kind == LooseKind.Timber ? MakeTimber(id, at, turn) : kind == LooseKind.Resin ? MakeResin(id, at, turn) : MakeSail(kind, id, at, turn);
 
     public static bool Made(int kind) => kind == (int)LooseKind.Flax || kind == (int)LooseKind.OldSail || kind == (int)LooseKind.WovenSail || kind == (int)LooseKind.Torch || kind == (int)LooseKind.Mould || kind == (int)LooseKind.Timber || kind == (int)LooseKind.Resin;
@@ -464,6 +466,60 @@ public class LooseThings : MonoBehaviour
         s.Hauls = hauls ? Haul.Pace(hauling.Slot >= 0 ? 2 : 1, s.Swimming) * Waiting(hauling, cam) : 1f;
     }
 
+    readonly HashSet<int> heldOff = new();
+    readonly Dictionary<int, Vector3> landUnder = new();
+
+    bool HeldOffGround(Loose x)
+    {
+        var islands = Islands.Instance;
+        if (islands == null) return false;
+        var p = x.transform.position;
+        var xz = new Vector2(p.x, p.z);
+        if (islands.SolidAt(xz))
+        {
+            if (!heldOff.Contains(x.Id)) return false;
+            if (!LayOnGround(x, islands)) return true;
+            heldOff.Remove(x.Id);
+            return false;
+        }
+        float ground = LandUnder(x.Id, xz, islands.seed);
+        if (float.IsNaN(ground)) return false;
+        if (heldOff.Add(x.Id))
+        {
+            if (!x.Body.isKinematic) x.Body.linearVelocity = x.Body.angularVelocity = Vector3.zero;
+            var at = new Vector3(p.x, ground + RestingRadius(x), p.z);
+            x.transform.position = at;
+            x.Body.position = at;
+            Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "LOOSE {0} {1} held at {2}: its island has no ground here yet", x.Kind, x.Id, Said(at)));
+        }
+        return true;
+    }
+
+    float LandUnder(int id, Vector2 xz, int seed)
+    {
+        if (landUnder.TryGetValue(id, out var known) && (new Vector2(known.x, known.y) - xz).sqrMagnitude < 1f) return known.z;
+        var plan = Strewn.On(seed, xz);
+        float h = plan != null ? plan.Height(xz) : float.NaN;
+        float ground = h > Haul.Ashore ? h : float.NaN;
+        landUnder[id] = new Vector3(xz.x, xz.y, ground);
+        return ground;
+    }
+
+    static float RestingRadius(Loose x) => x.TryGetComponent(out Flotsam f) ? f.radius : 0.1f;
+
+    bool LayOnGround(Loose x, Islands islands)
+    {
+        var p = x.transform.position;
+        var hits = Physics.RaycastAll(p + Vector3.up * 30f, Vector3.down, 80f, ~0, QueryTriggerInteraction.Ignore);
+        float best = float.NegativeInfinity;
+        foreach (var h in hits)
+            if (islands.IsGround(h.collider) && h.point.y > best) best = h.point.y;
+        if (float.IsNegativeInfinity(best)) return false;
+        PlaceStill(x, new Vector3(p.x, best + RestingRadius(x), p.z), x.transform.rotation);
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "LOOSE {0} {1} laid on its island's ground at {2}", x.Kind, x.Id, Said(x.transform.position)));
+        return true;
+    }
+
     void Rests(Loose x)
     {
         var sea = Sea.Instance;
@@ -656,6 +712,7 @@ public class LooseThings : MonoBehaviour
     public void DropAt(Loose x, Vector3 at, Quaternion turn, Vector3 going)
     {
         if (x == null || x.State == LooseState.Used) return;
+        heldOff.Remove(x.Id);
         OffBoat(x);
         if (x.IsTimber) Untow(x);
         x.State = LooseState.Free;
@@ -706,12 +763,9 @@ public class LooseThings : MonoBehaviour
 
     public Loose Pull(long island, int stand, int who, int hand)
     {
-        FlaxStand at = null;
-        foreach (var st in FlaxStand.All)
-            if (st.Island == island && st.Index == stand) at = st;
-        if (at == null || Flax.Left(island, stand) <= 0) return null;
+        if (!StandAt(island, stand, out var look, out var turn) || Flax.Left(island, stand) <= 0) return null;
         Flax.Pulls.Add(new FlaxPull { island = island, stand = stand, at = GameClock.World });
-        var x = MakeBundle(nextId++, at.Look, at.transform.rotation);
+        var x = MakeBundle(nextId++, look, turn);
         x.State = LooseState.Held;
         x.Who = who;
         x.Hand = hand;
@@ -719,6 +773,34 @@ public class LooseThings : MonoBehaviour
         x.Body.isKinematic = true;
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "FLAX pulled bundle {0} from stand {1} at {2:0.0} s of the world's clock by player {3}, {4} left", x.Id, stand, GameClock.World, who, Flax.Left(island, stand)));
         return x;
+    }
+
+    static bool StandAt(long island, int stand, out Vector3 look, out Quaternion turn)
+    {
+        foreach (var st in FlaxStand.All)
+            if (st.Island == island && st.Index == stand)
+            {
+                look = st.Look;
+                turn = st.transform.rotation;
+                return true;
+            }
+        look = Vector3.zero;
+        turn = Quaternion.identity;
+        var islands = Islands.Instance;
+        if (islands == null || stand < 0) return false;
+        var centre = new Vector2((int)(island >> 32), (int)(island & 0xFFFFFFFFL));
+        var near = new List<IslandPlan>();
+        IslandPlan.Near(islands.seed, centre, 50f, near);
+        foreach (var plan in near)
+        {
+            if (Flax.Island(plan) != island) continue;
+            var stands = Flax.Stands(plan);
+            if (stand >= stands.Count) return false;
+            look = stands[stand] + Vector3.up * (0.9f * FlaxStand.Height(Flax.Left(island, stand)) - 0.05f);
+            turn = Quaternion.Euler(0f, Seeded.Unit((int)island, stand) * 360f, 0f);
+            return true;
+        }
+        return false;
     }
 
     void PlaceStill(Loose x, Vector3 at, Quaternion turn)
@@ -763,7 +845,8 @@ public class LooseThings : MonoBehaviour
         var plan = Strewn.On(seed, xz);
         if (list.Count == 0 || plan == null)
         {
-            Debug.Log(string.Format(inv, "WASHUP player {0} held {1} things; none strewn", who, list.Count));
+            foreach (var x in held) DropAt(x, cameTo + Vector3.up * 0.5f, x.transform.rotation, Vector3.zero);
+            Debug.Log(string.Format(inv, "WASHUP player {0} held {1} things; none strewn{2}", who, list.Count, held.Count > 0 ? ", dropped where they came to" : ""));
             return;
         }
         var lost = Strewn.Lost(seed, xz, list);
@@ -1007,8 +1090,10 @@ public class LooseThings : MonoBehaviour
             }
             if (x.State == LooseState.Free)
             {
-                bool still = !keeper || !x.Moved;
+                bool held = keeper && x.Moved && HeldOffGround(x);
+                bool still = !keeper || !x.Moved || held;
                 if (x.Body.isKinematic != still) x.Body.isKinematic = still;
+                if (keeper && x.Moved && !held) Rests(x);
                 continue;
             }
             if (x.State != LooseState.Held) continue;
@@ -1641,13 +1726,14 @@ public class LooseThings : MonoBehaviour
         x.transform.SetPositionAndRotation(Vector3.Lerp(x.transform.position, sh.at, k), Quaternion.Slerp(x.transform.rotation, sh.turn, k));
     }
 
-    public List<LooseSaved> Save(Boat raft)
+    public List<LooseSaved> Save(Boat raft, System.Func<Boat, string> keyOf = null)
     {
         var saved = new List<LooseSaved>();
         foreach (var x in All)
         {
             if (x == null || !(x.OneHanded || x.IsTimber)) continue;
-            bool aboard = x.State == LooseState.Aboard && x.On != null && x.On == raft;
+            string boat = x.State == LooseState.Aboard && x.On != null && x.On != raft && keyOf != null ? keyOf(x.On) : null;
+            bool aboard = x.State == LooseState.Aboard && x.On != null && (x.On == raft || !string.IsNullOrEmpty(boat));
             bool towed = raft != null && TowedBy(x) == raft;
             var state = aboard ? LooseState.Aboard : towed ? LooseState.Towed : x.State == LooseState.Hung || x.State == LooseState.Stood ? x.State : LooseState.Free;
             saved.Add(new LooseSaved
@@ -1655,12 +1741,15 @@ public class LooseThings : MonoBehaviour
                 kind = (int)x.Kind, state = (int)state, slot = state == LooseState.Hung || state == LooseState.Stood ? x.Slot : -1, moved = x.Moved,
                 at = aboard ? x.transform.localPosition : x.transform.position, turn = aboard ? x.transform.localRotation : x.transform.rotation,
                 flame = x.TryGetComponent(out Torch t) ? t.Flame : 0f,
+                boat = aboard ? boat ?? "" : "",
             });
         }
         return saved;
     }
 
-    public void Load(List<LooseSaved> saved, List<FlaxPull> pulls, Boat raft, bool torchesSaved = true, bool mouldsSaved = true, bool timberSaved = true)
+    static Boat AboardOf(LooseSaved s, Boat raft, System.Func<string, Boat> boatOf) => string.IsNullOrEmpty(s.boat) ? raft : boatOf?.Invoke(s.boat);
+
+    public void Load(List<LooseSaved> saved, List<FlaxPull> pulls, Boat raft, bool torchesSaved = true, bool mouldsSaved = true, bool timberSaved = true, System.Func<string, Boat> boatOf = null)
     {
         if (!Keeper) return;
         hauling = null;
@@ -1681,7 +1770,7 @@ public class LooseThings : MonoBehaviour
                 DropAt(x, s.at, s.turn, Vector3.zero);
                 if (raft != null) TowBy(x, raft);
             }
-            else if (s.state == (int)LooseState.Aboard && raft != null) PutAboard(x, raft, s.at, s.turn);
+            else if (s.state == (int)LooseState.Aboard && AboardOf(s, raft, boatOf) is Boat on) PutAboard(x, on, s.at, s.turn);
             else if (s.state == (int)LooseState.Stood && x.IsTorch)
             {
                 Stand(x, s.slot, s.at, s.turn);

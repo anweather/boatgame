@@ -240,9 +240,11 @@ public class Loom : MonoBehaviour
         if (!busy || Sea.Instance == null) return;
         var wind = Vector3.ClampMagnitude(Sea.Instance.WindAt(smoke.transform.position) * 0.3f, 2.5f);
         var carried = smoke.velocityOverLifetime;
-        var rise = new AnimationCurve(new Keyframe(0f, 0.2f), new Keyframe(0.4f, 0.85f), new Keyframe(1f, 1f));
+        var rise = smokeRise ??= new AnimationCurve(new Keyframe(0f, 0.2f), new Keyframe(0.4f, 0.85f), new Keyframe(1f, 1f));
         carried.x = new ParticleSystem.MinMaxCurve(wind.x, rise);
         carried.y = new ParticleSystem.MinMaxCurve(0f, rise);
         carried.z = new ParticleSystem.MinMaxCurve(wind.z, rise);
     }
+
+    AnimationCurve smokeRise;
 }

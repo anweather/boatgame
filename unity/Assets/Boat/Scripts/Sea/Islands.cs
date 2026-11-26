@@ -20,7 +20,10 @@ public partial class Islands : MonoBehaviour
     float lodsFor = 60f;
 
     readonly Dictionary<long, RaisedIsland> built = new();
-    readonly List<IslandPlan> near = new();
+    readonly List<List<IslandPlan>> nearBy = new();
+    readonly List<Vector2> askedAt = new();
+    readonly List<bool> outlineAsked = new();
+    public const float AskAgainPast = 100f;
     readonly List<long> gone = new();
     readonly Dictionary<System.Type, object> kept = new();
 
@@ -32,7 +35,7 @@ public partial class Islands : MonoBehaviour
         return (T)o;
     }
 
-    public IEnumerable<RaisedIsland> Raised => built.Values;
+    public Dictionary<long, RaisedIsland>.ValueCollection Raised => built.Values;
 
     public int Built => built.Count;
 
@@ -71,6 +74,9 @@ public partial class Islands : MonoBehaviour
         if (rebuild)
         {
             rebuild = false;
+            askedAt.Clear();
+            nearBy.Clear();
+            outlineAsked.Clear();
             foreach (var b in built.Values) Drop(b);
             built.Clear();
         }
@@ -150,6 +156,16 @@ public partial class Islands : MonoBehaviour
         return null;
     }
 
+    public bool SolidAt(Vector2 xz)
+    {
+        foreach (var b in built.Values)
+        {
+            var d = xz - b.plan.centre;
+            if (Mathf.Abs(d.x) < b.plan.half && Mathf.Abs(d.y) < b.plan.half) return b.root != null && b.solid && b.collider != null;
+        }
+        return false;
+    }
+
     public IslandPlan PlanAt(Vector2 xz)
     {
         foreach (var b in built.Values)
@@ -196,11 +212,25 @@ public partial class Islands : MonoBehaviour
         Eyes(eyes);
         IslandPlan.Focus = eyes[0];
         outlineNear = false;
-        foreach (var at in eyes)
+        for (int e = 0; e < eyes.Count; e++)
         {
-            IslandPlan.Near(seed, at, Reach.BuildWithin, near);
-            foreach (var plan in near)
+            var at = eyes[e];
+            if (e >= nearBy.Count)
             {
+                nearBy.Add(new List<IslandPlan>());
+                askedAt.Add(new Vector2(float.MaxValue, float.MaxValue));
+                outlineAsked.Add(true);
+            }
+            if (outlineAsked[e] || (askedAt[e] - at).sqrMagnitude > AskAgainPast * AskAgainPast)
+            {
+                IslandPlan.Near(seed, at, Reach.BuildWithin + AskAgainPast, nearBy[e]);
+                askedAt[e] = at;
+                outlineAsked[e] = false;
+                foreach (var plan in nearBy[e]) outlineAsked[e] |= plan.outline || plan.coarse;
+            }
+            foreach (var plan in nearBy[e])
+            {
+                if ((plan.centre - at).magnitude - plan.half > Reach.BuildWithin) continue;
                 if (plan.outline || plan.coarse)
                 {
                     outlineNear = true;
@@ -231,7 +261,7 @@ public partial class Islands : MonoBehaviour
                 if (b.making.IsFaulted) Debug.LogException(b.making.Exception);
                 if (b.making.IsCompleted && !b.making.IsFaulted) Raise(b, atOnce);
             }
-            else if (!b.solid && b.baking != null && b.baking.IsCompleted) Collide(b);
+            else if (!b.solid && b.baking != null && b.baking.IsCompleted) CollideNext(b);
         }
         foreach (long key in gone)
         {
@@ -334,6 +364,18 @@ public partial class Islands : MonoBehaviour
                 foreach (var id in ids) Physics.BakeMesh(id, false);
             });
         }
+    }
+
+    static void CollideNext(RaisedIsland b)
+    {
+        var steps = RaisingStep.ByRaise;
+        if (b.collided < steps.Length)
+        {
+            var s = steps[b.collided++];
+            using var cost = Cost.Of(s.Colliding);
+            s.Collide(b);
+        }
+        if (b.collided >= steps.Length) b.solid = true;
     }
 
     static void Collide(RaisedIsland b)

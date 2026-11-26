@@ -3,19 +3,19 @@ using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// Sandcastles (B99, GLOSSARY: mound, sandcastle): on a beach, an empty hand held down looking at the sand within reach scoops a mound there a scoop at a time; a mould let go looking at a mound tall enough, or at soft sand heaped as high by hand (SandPatch.PeakNear), stamps a castle on it (LooseThings, Moulds); a player's feet in a castle knock it down to its mound; the sea standing on a heap knocks its castle down and wears the mound away. The host keeps them (SandcastleBook) and shares them (Net/NetWorld: heaps, ScoopRpc, StampRpc); every machine draws them as one mesh of damp sand. Not saved.
+// Sandcastles (B99, GLOSSARY: mound, sandcastle): on a beach, an empty hand held down looking at the sand within reach scoops a mound there a scoop at a time; a mould let go looking at a mound tall enough, or at soft sand heaped as high by hand (SandPatch.PeakNear), stamps a castle on it (LooseThings, Moulds); a player's feet in a castle knock it down to its mound; the sea standing on a heap knocks its castle down and wears the mound away; a castle's foot follows the soft sand under it down (SandPatch.SandUnder) and it slumps past half its tower (L19). The host keeps them (SandcastleBook) and shares them (Net/NetWorld: heaps, ScoopRpc, StampRpc); every machine draws them as one mesh of damp sand. Not saved.
 public struct HeapShared : INetworkSerializeByMemcpy, System.IEquatable<HeapShared>
 {
     public int id;
     public Vector3 at;
-    public float height, yaw;
+    public float height, yaw, sunk;
     public bool castle, poured;
 
-    public bool Equals(HeapShared o) => id == o.id && at == o.at && height == o.height && yaw == o.yaw && castle == o.castle && poured == o.poured;
+    public bool Equals(HeapShared o) => id == o.id && at == o.at && height == o.height && yaw == o.yaw && sunk == o.sunk && castle == o.castle && poured == o.poured;
 
-    public static HeapShared Of(in Heap h) => new() { id = h.id, at = h.at, height = h.height, yaw = h.yaw, castle = h.castle, poured = h.poured };
+    public static HeapShared Of(in Heap h) => new() { id = h.id, at = h.at, height = h.height, yaw = h.yaw, sunk = h.sunk, castle = h.castle, poured = h.poured };
 
-    public Heap Heap => new() { id = id, at = at, height = height, yaw = yaw, castle = castle, poured = poured };
+    public Heap Heap => new() { id = id, at = at, height = height, yaw = yaw, sunk = sunk, castle = castle, poured = poured };
 }
 
 public class Sandcastles : MonoBehaviour
@@ -49,9 +49,16 @@ public class Sandcastles : MonoBehaviour
     Vector3[] places = new Vector3[0];
     float[] heights = new float[0];
     Vector3[] velocities = new Vector3[0];
+    readonly Dictionary<int, Vector2> under = new();
+    readonly HashSet<int> settled = new();
+    readonly List<int> gone = new();
     Mesh mesh;
-    int drawnVersion = -1, softSeen = -1;
-    float seaAt;
+    int drawnVersion = -1, softSeen = -1, lookNext;
+    float seaAt, lookAt;
+    bool underChanged;
+
+    public const int LooksAtOnce = 4;
+    public int Slumped { get; private set; }
 
     void OnEnable()
     {
@@ -89,8 +96,13 @@ public class Sandcastles : MonoBehaviour
             }
         }
         var soft = SandPatch.Instance;
+        if (now >= lookAt && Book.heaps.Count > 0)
+        {
+            lookAt = now + seaEvery;
+            LookUnder(soft);
+        }
         int softNow = soft != null ? soft.Version : -1;
-        if (Book.Version != drawnVersion || softNow != softSeen) Rebuild();
+        if (Book.Version != drawnVersion || softNow != softSeen || underChanged) Rebuild();
         softSeen = softNow;
         if (drawn && material != null && Book.heaps.Count > 0)
         {
@@ -272,6 +284,35 @@ public class Sandcastles : MonoBehaviour
         }
     }
 
+    void LookUnder(SandPatch soft)
+    {
+        if (soft == null || !soft.Live) return;
+        int n = Book.heaps.Count, asked = 0;
+        for (int k = 0; k < n && asked < LooksAtOnce; k++)
+        {
+            var h = Book.heaps[(lookNext + k) % n];
+            if (!h.castle || !soft.Shows(h.at)) continue;
+            int id = h.id;
+            if (soft.SandUnder(new Vector2(h.at.x, h.at.z), SandcastleBook.TowerRadius, SandcastleBook.TowerRadius * SandcastleBook.SkirtOut, (high, low) => SandIs(id, high, low))) asked++;
+        }
+        lookNext = n > 0 ? (lookNext + LooksAtOnce) % n : 0;
+    }
+
+    void SandIs(int id, float high, float low)
+    {
+        int i = Book.Find(id);
+        if (i < 0 || !Book.heaps[i].castle) return;
+        under[id] = new Vector2(high, low);
+        underChanged = true;
+        if (!LooseThings.Keeper) return;
+        bool first = settled.Add(id);
+        if (!Book.Settle(i, high, !first, out bool slumped) || !slumped) return;
+        Slumped++;
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "SANDCASTLE castle {0} slumped, the sand under it taken away, at {1:0.0} s of the world's clock", id, GameClock.World));
+    }
+
+    public Vector2 Under(int id) => under.TryGetValue(id, out var u) ? u : new Vector2(float.NaN, float.NaN);
+
     public void Follow(NetworkList<HeapShared> shared)
     {
         bool same = shared.Count == Book.heaps.Count;
@@ -300,7 +341,15 @@ public class Sandcastles : MonoBehaviour
         drawnVersion = Book.Version;
         var isles = Islands.Instance;
         var soft = SandPatch.Instance;
-        SandcastleShape.Build(Book.heaps, xz => isles != null ? isles.HeightAt(xz) : -100f, verts, tris, h => soft == null || !soft.Shows(h.at));
+        underChanged = false;
+        gone.Clear();
+        foreach (var id in under.Keys) if (Book.Find(id) < 0) gone.Add(id);
+        foreach (var id in gone)
+        {
+            under.Remove(id);
+            settled.Remove(id);
+        }
+        SandcastleShape.Build(Book.heaps, xz => isles != null ? isles.HeightAt(xz) : -100f, verts, tris, h => soft == null || !soft.Shows(h.at), h => soft != null && soft.Shows(h.at) ? Under(h.id) : new Vector2(float.NaN, float.NaN));
         mesh.Clear();
         mesh.SetVertices(verts);
         mesh.SetTriangles(tris, 0, true);

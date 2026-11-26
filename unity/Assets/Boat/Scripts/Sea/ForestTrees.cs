@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The tall forest of the forest island (B150, B213), as numbers from its plan (TallLand) and the world's seed (D2): straight timber trees 25 to 35 m close on the slopes and in the valley, each where it would grow made a pine (on the dry ridges and the sea cliffs' tops), a spruce (in the damp valley by the stream) or an aspen (in stands, off the ridges) by its place, the same list order as before so B152's resin trees keep their numbers; under them bushes, ferns and young spruces, thicker where the canopy is open and thin under the spruces; fewer thick resin trees by the stream and at the forest's edge, and a few windfalls lying on the logs' slope above the cove, each log end to end for B152. Each tree's kind, foot and top (or a log's two ends), turn, height, trunk girth and lean; none in the water, on the cliffs or rock, on the beach, the landing, the way from it up the stream, the logs' chute, the stream or round the shrine's ledge and the falls. Plain arithmetic for the island's worker thread; Islands draws them.
+// The tall forest of the forest island (B150, B213), as numbers from its plan (TallLand) and the world's seed (D2): straight timber trees 25 to 35 m close on the slopes and in the valley, their tops varied as a wood's are (L18: taller in the hollows, lower on the ridges and the weather side, in stands that rise and fall together, a few emergent trees and gaps where one fell), each where it would grow made a pine (on the dry ridges and the sea cliffs' tops), a spruce (in the damp valley by the stream) or an aspen (in stands, off the ridges) by its place, the same list order as before so B152's resin trees keep their numbers; under them bushes, ferns and young spruces, thicker where the canopy is open and thin under the spruces; fewer thick resin trees by the stream and at the forest's edge, and a few windfalls lying on the logs' slope above the cove, each log end to end for B152. Each tree's kind, foot and top (or a log's two ends), turn, height, trunk girth and lean; none in the water, on the cliffs or rock, on the beach, the landing, the way from it up the stream, the logs' chute, the stream or round the shrine's ledge and the falls. Plain arithmetic for the island's worker thread; Islands draws them.
 public static class ForestTrees
 {
     public enum Kind { Timber, Resin, Windfall, Pine, Spruce, Aspen, Bush, Fern, Sapling }
@@ -20,6 +20,10 @@ public static class ForestTrees
     public const float StreamFrom = 4f, StreamTo = 14f, StreamEvery = 10f, EdgeTo = 24f, EdgeCell = 14f, EdgeShare = 0.4f, StreamShare = 0.85f;
     public const float LogShortest = 12f, LogLongest = 22f, LogAcross = 10f, LogAside = 3.5f, LogsApart = 1.5f;
     public const int FewestLogs = 3, MostLogs = 5, MostTrees = 6000;
+    public const float HollowAcross = 16f, HollowFull = 4f, HollowGrows = 0.18f, WeatherSideTops = 0.86f, StandsAcross = 45f, StandLowest = 0.78f, StandHighest = 1.14f;
+    public const float EmergentShare = 0.02f, EmergentLeast = 1.3f, EmergentMost = 1.45f, GapCell = 55f, GapShare = 0.3f, GapSmallest = 6f, GapLargest = 11f;
+    public const float LowestTop = StandLowest * (1f - HollowGrows) * WeatherSideTops, HighestTop = StandHighest * (1f + HollowGrows) * EmergentMost;
+    static readonly Vector2[] Round = { new Vector2(1f, 0f), new Vector2(0f, 1f), new Vector2(-1f, 0f), new Vector2(0f, -1f) };
 
     public struct Tree
     {
@@ -80,6 +84,7 @@ public static class ForestTrees
                 float fill = Mathf.Lerp(0.92f, 0.45f, Mathf.Clamp01((high - 0.6f) / 0.35f)) * lee;
                 if (U(plan, index, 9) >= fill) continue;
                 var foot = xz - plan.centre;
+                if (InAGap(plan, xz)) continue;
                 if (Crowded(near, trees, foot, valley ? ValleyApart : Apart)) continue;
                 float shelter = 1f - Mathf.Clamp01((high - 0.3f) / 0.6f);
                 var kind = Habitat(plan, t, xz, high, valley, U(plan, index, 13));
@@ -90,7 +95,7 @@ public static class ForestTrees
                     Kind.Spruce => Mathf.Lerp(SpruceShortest, SpruceTallest, grow),
                     Kind.Aspen => Mathf.Lerp(AspenShortest, AspenTallest, grow),
                     _ => Mathf.Lerp(Shortest, Tallest, grow),
-                };
+                } * Tops(plan, t, xz, h, index, kind);
                 float girth = height * Mathf.Lerp(0.085f, 0.12f, U(plan, index, 11)) * (kind == Kind.Aspen ? 0.6f : kind == Kind.Spruce ? 0.8f : 1f);
                 float lean = Mathf.Lerp(0f, 1.5f, U(plan, index, 12)) + slope * 1.5f;
                 Add(plan, t, kind, xz, height, girth, lean, index, near, trees, n, step, drawn);
@@ -99,6 +104,44 @@ public static class ForestTrees
         AddWindfalls(plan, t, trees, n, step, drawn);
         AddUndergrowth(plan, t, trees, near, way, n, step, drawn);
         return trees;
+    }
+
+    public static float Tops(IslandPlan plan, TallLand t, Vector2 xz, float here, int index, Kind kind)
+    {
+        float round = 0f;
+        for (int k = 0; k < Round.Length; k++) round += plan.Height(xz + Round[k] * HollowAcross);
+        float hollow = Mathf.Clamp((round / Round.Length - here) / HollowFull, -1f, 1f);
+        float tops = (1f + hollow * HollowGrows) * Mathf.Lerp(StandLowest, StandHighest, Stands(plan, xz));
+        if (t.OnTheWeatherSide(xz)) tops *= WeatherSideTops;
+        if ((kind == Kind.Timber || kind == Kind.Pine) && U(plan, index, 60) < EmergentShare)
+            tops = Mathf.Max(tops, 1f) * Mathf.Lerp(EmergentLeast, EmergentMost, U(plan, index, 61));
+        return tops;
+    }
+
+    public static float Stands(IslandPlan plan, Vector2 xz)
+    {
+        var at = (xz - plan.centre) / StandsAcross;
+        int cx = Mathf.FloorToInt(at.x), cz = Mathf.FloorToInt(at.y);
+        float fx = at.x - cx, fz = at.y - cz;
+        fx = fx * fx * (3f - 2f * fx);
+        fz = fz * fz * (3f - 2f * fz);
+        int seed = plan.seed * 59 + 7;
+        return Mathf.Lerp(Mathf.Lerp(Seeded.Unit(seed, cx, cz, 62), Seeded.Unit(seed, cx + 1, cz, 62), fx), Mathf.Lerp(Seeded.Unit(seed, cx, cz + 1, 62), Seeded.Unit(seed, cx + 1, cz + 1, 62), fx), fz);
+    }
+
+    public static bool InAGap(IslandPlan plan, Vector2 xz)
+    {
+        var at = (xz - plan.centre) / GapCell;
+        int cx = Mathf.FloorToInt(at.x), cz = Mathf.FloorToInt(at.y), seed = plan.seed * 61 + 11;
+        for (int j = cz - 1; j <= cz + 1; j++)
+            for (int i = cx - 1; i <= cx + 1; i++)
+            {
+                if (Seeded.Unit(seed, i, j, 63) >= GapShare) continue;
+                var middle = plan.centre + new Vector2(i + Seeded.Unit(seed, i, j, 64), j + Seeded.Unit(seed, i, j, 65)) * GapCell;
+                float r = Mathf.Lerp(GapSmallest, GapLargest, Seeded.Unit(seed, i, j, 66));
+                if ((xz - middle).sqrMagnitude < r * r) return true;
+            }
+        return false;
     }
 
     public static Kind Habitat(IslandPlan plan, TallLand t, Vector2 xz, float high, bool valley, float roll)

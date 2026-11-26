@@ -182,4 +182,72 @@ public class SandcastleTests
         Assert.IsTrue(fell);
         Assert.AreEqual(0, book.heaps.Count);
     }
+
+    [Test]
+    public void ACastlesFootFollowsTheSandUnderItDownAndNeverUp()
+    {
+        var book = new SandcastleBook();
+        int id = Heaped(book, 6);
+        book.Stamp(id, 0f);
+        float top = Here.y + SandcastleBook.Tallest;
+        Assert.IsFalse(book.Settle(0, top + 0.05f, out _), "sand heaped higher does not lift it");
+        Assert.IsFalse(book.Settle(0, top - SandcastleBook.SettlesBy * 0.5f, out _), "a texel's noise does not move it");
+        Assert.IsTrue(book.Settle(0, top - 0.08f, out bool slumped));
+        Assert.IsFalse(slumped);
+        Assert.IsTrue(book.heaps[0].castle);
+        Assert.AreEqual(top - 0.08f, book.heaps[0].at.y + book.heaps[0].height, 1e-5f, "its top is the sand's highest point under it");
+        var verts = new List<Vector3>();
+        var tris = new List<int>();
+        SandcastleShape.Build(book.heaps, xz => Here.y, verts, tris, h => false);
+        float lowest = float.MaxValue;
+        foreach (var v in verts) lowest = Mathf.Min(lowest, v.y);
+        Assert.LessOrEqual(lowest, top - 0.08f, "the tower's lowest point is down at the sand");
+    }
+
+    [Test]
+    public void ACastleSlumpsWhenTheSandUnderItGoesPastHalfItsTower()
+    {
+        var book = new SandcastleBook();
+        int id = Heaped(book, 6);
+        book.Stamp(id, 0f);
+        float top = Here.y + SandcastleBook.Tallest;
+        Assert.IsTrue(book.Settle(0, top - 0.07f, out bool slumped));
+        Assert.IsFalse(slumped);
+        Assert.IsTrue(book.Settle(0, top - SandcastleBook.SlumpsPast - 0.01f, out slumped));
+        Assert.IsTrue(slumped);
+        Assert.IsFalse(book.heaps[0].castle, "a scooped castle slumps to the mound left under it");
+        book.Pour(Here + new Vector3(3f, 0f, 0f), 0.2f, 0f);
+        int poured = book.heaps.Count - 1;
+        Assert.IsTrue(book.Settle(poured, Here.y + 0.2f - SandcastleBook.SlumpsPast - 0.01f, out slumped));
+        Assert.IsTrue(slumped);
+        Assert.AreEqual(1, book.heaps.Count, "a poured castle is the soft sand's own: it goes");
+    }
+
+    [Test]
+    public void ACastleSettledIsSharedAsItIs()
+    {
+        var book = new SandcastleBook();
+        int id = Heaped(book, 6);
+        book.Stamp(id, 0f);
+        book.Settle(0, Here.y + 0.25f, out _);
+        var back = HeapShared.Of(book.heaps[0]).Heap;
+        Assert.AreEqual(book.heaps[0].height, back.height, 1e-6f);
+        Assert.AreEqual(book.heaps[0].sunk, back.sunk, 1e-6f);
+    }
+
+    [Test]
+    public void ATowerOverSandLowerOnOneSideIsBlendedDownToIt()
+    {
+        var book = new SandcastleBook();
+        int id = Heaped(book, 6);
+        book.Stamp(id, 0f);
+        var verts = new List<Vector3>();
+        var tris = new List<int>();
+        float foot = Here.y + SandcastleBook.Tallest, low = foot - 0.1f;
+        SandcastleShape.Build(book.heaps, xz => Here.y, verts, tris, h => false, h => new Vector2(foot, low));
+        float lowest = float.MaxValue;
+        foreach (var v in verts) lowest = Mathf.Min(lowest, v.y);
+        Assert.LessOrEqual(lowest, low, "the base reaches down to the lowest sand round its foot");
+        Assert.AreEqual(0, tris.Count % 3);
+    }
 }

@@ -257,20 +257,23 @@ public partial class Sailor
         if (restFov > 0f) view.fieldOfView = Mathf.Lerp(view.fieldOfView, restFov, 1f - Mathf.Exp(-GameClock.Step / 0.6f));
         var turned = Quaternion.Euler(0f, yaw, 0f);
         CarryNow(head, facing);
-        var hand = new Vector3[2];
+        var hand = handsAfoot;
         if (Swimming) PoseSwimming(head, facing, turned, dived, hand);
         else PoseWalking(head, facing, turned, hand);
         if (robot != null)
         {
-            Vector3? Grip(int i) => Digging ? sandAt[i] : HangingOn != null && held[i]
-                ? HangingOn.transform.TransformPoint(HangAt) + turned * new Vector3(i == 0 ? -0.2f : 0.2f, 0.03f, 0f)
-                : Swimming ? null : HeldOn(i, head, turned) ?? FreeHand(i, head, Quaternion.Euler(0f, Body, 0f));
             var from = HangingOn != null ? head - turned * new Vector3(0f, 0.22f, 0.45f) : Swimming && !Diving ? head - turned * new Vector3(0f, 0.3f, 0.5f) : head;
             robot.Deck = null;
             if (Flying) robot.Pose(head, Body, 0f, 0f, true, pitch, null, null, FlightLaid, Rest.Pose.Up, false, true);
-            else robot.Pose(from, Body, moving * (Swimming ? swimSpeed : landSpeed * RunsBy * Rest.Pace(Pose)), lowered, Swimming, HangingOn != null ? 0f : pitch, Grip(0), Grip(1), Diving ? DiveWay : (Vector3?)null, Pose, OnEdge);
+            else robot.Pose(from, Body, moving * (Swimming ? swimSpeed : landSpeed * RunsBy * Rest.Pace(Pose)), lowered, Swimming, HangingOn != null ? 0f : pitch, GripAfoot(0, head, turned), GripAfoot(1, head, turned), Diving ? DiveWay : (Vector3?)null, Pose, OnEdge);
         }
     }
+
+    readonly Vector3[] handsAfoot = new Vector3[2];
+
+    Vector3? GripAfoot(int i, Vector3 head, Quaternion turned) => Digging ? sandAt[i] : HangingOn != null && held[i]
+        ? HangingOn.transform.TransformPoint(HangAt) + turned * new Vector3(i == 0 ? -0.2f : 0.2f, 0.03f, 0f)
+        : Swimming ? null : HeldOn(i, head, turned) ?? FreeHand(i, head, Quaternion.Euler(0f, Body, 0f));
 
     sealed class OnItsFeet : WayOfBeing
     {

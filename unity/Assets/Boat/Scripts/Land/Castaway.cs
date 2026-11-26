@@ -459,14 +459,36 @@ public class Castaway : MonoBehaviour
         if (jumps != Jumps && Done && raft != null && LandCrew.Mine != null)
         {
             Jumps = jumps;
-            var s = LandCrew.Mine;
-            if (s.Deck != raft)
-            {
-                s.Strand(s.transform.position, s.Yaw); // (off whatever it was on or hanging on to)
-                s.BoardAt(raft, Beside());
-            }
-            Debug.Log("NET WARPED with the host, aboard the " + raft.design.name);
+            following = true;
+            followFrom = GameClock.Time;
         }
+        if (following && LandCrew.Mine != null) FollowTheHost(LandCrew.Mine);
+    }
+
+    public const float FollowWaits = 1.5f;
+
+    bool following;
+    float followFrom;
+
+    static Boat HostsBoat()
+    {
+        foreach (var o in Crews.Shared)
+            if (Crews.Alive(o) && o.IsOwnedByServer && o.Deck != null) return o.Deck.GetComponentInParent<Boat>();
+        return null;
+    }
+
+    void FollowTheHost(ILandCrew s)
+    {
+        var to = HostsBoat();
+        if ((to == null || to == raft) && GameClock.Time - followFrom < FollowWaits) return;
+        following = false;
+        var boat = to != null && !to.Stowed ? to : raft;
+        if (s.Deck != boat)
+        {
+            s.Strand(s.transform.position, s.Yaw);
+            s.BoardAt(boat, boat == raft ? Beside() : boat.transform.TransformPoint(new Vector3(0f, 0f, -0.9f)));
+        }
+        Debug.Log("NET WARPED with the host, aboard the " + boat.design.name);
     }
 
     /// <summary>A part of a kind laid at the raft, whichever is nearest to hand (for a test: 1 a log, 2 the mast).</summary>

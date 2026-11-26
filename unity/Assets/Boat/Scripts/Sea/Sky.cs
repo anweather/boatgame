@@ -644,10 +644,21 @@ public partial class Sky : MonoBehaviour
         var eye = cam != null ? cam.transform.position : Vector3.zero;
         float over = eye.y - (Sea.Instance != null ? Sea.Instance.level : 0f);
         Far.Lit(dir, eye.y * 0.001f);
-        var shape = WorldShapes.Now;
-        var at = new Vector2(eye.x, eye.z);
-        Far.Decked(i => regionMade ? FarHaze.Along(FarHaze.Way(i), at, over, cloudBase, shape, DeckAt) : default);
+        hazeShape = WorldShapes.Now;
+        hazeEye = new Vector2(eye.x, eye.z);
+        hazeOver = over;
+        deckAt ??= DeckAt;
+        deckAlong ??= DeckAlong;
+        Far.Decked(deckAlong);
     }
+
+    IWorldShape hazeShape;
+    Vector2 hazeEye;
+    float hazeOver;
+    System.Func<Vector2, float> deckAt;
+    System.Func<int, FarHaze.Deck> deckAlong;
+
+    FarHaze.Deck DeckAlong(int i) => regionMade ? FarHaze.Along(FarHaze.Way(i), hazeEye, hazeOver, cloudBase, hazeShape, deckAt) : default;
 
     float DeckAt(Vector2 xz)
     {
@@ -933,20 +944,24 @@ public partial class Sky : MonoBehaviour
             if (!readingShadow && SystemInfo.supportsAsyncGPUReadback)
             {
                 readingShadow = true;
-                UnityEngine.Rendering.AsyncGPUReadback.Request(shadows, 0, shadowTexels / 2 - 1, 2, shadowTexels / 2 - 1, 2, 0, 1, TextureFormat.R16, r =>
-                {
-                    readingShadow = false;
-                    if (r.hasError) return;
-                    var d = r.GetData<ushort>();
-                    float sum = 0f;
-                    for (int i = 0; i < d.Length; i++) sum += d[i] / 65535f;
-                    if (d.Length > 0) shadowWanted = sum / d.Length;
-                });
+                UnityEngine.Rendering.AsyncGPUReadback.Request(shadows, 0, shadowTexels / 2 - 1, 2, shadowTexels / 2 - 1, 2, 0, 1, TextureFormat.R16, shadowRead ??= ShadowRead);
                 if (!Application.isPlaying) UnityEngine.Rendering.AsyncGPUReadback.WaitAllRequests();
             }
         }
         shadowHere = Mathf.Lerp(shadowHere, shadowWanted, 1f - Mathf.Exp(-GameClock.Step / 0.4f));
         Shader.SetGlobalFloat(ShadowHereId, shadowHere);
+    }
+
+    System.Action<UnityEngine.Rendering.AsyncGPUReadbackRequest> shadowRead;
+
+    void ShadowRead(UnityEngine.Rendering.AsyncGPUReadbackRequest r)
+    {
+        readingShadow = false;
+        if (r.hasError) return;
+        var d = r.GetData<ushort>();
+        float sum = 0f;
+        for (int i = 0; i < d.Length; i++) sum += d[i] / 65535f;
+        if (d.Length > 0) shadowWanted = sum / d.Length;
     }
 
     [System.NonSerialized] byte[] storms; // (not kept over a reload of the scripts: it would come back empty)
@@ -990,9 +1005,9 @@ public partial class Sky : MonoBehaviour
                     {
                         int k = j * RegionTexels + i;
                         uint was = mapBlend != null ? mapBlend.FromWeather[k] : 0u, wasSheets = mapBlend != null ? mapBlend.FromSheets[k] : 0u;
-                        tops = (byte)Mathf.Max(tops, px[k].g, (was >> 8) & 255u);
-                        storm = (byte)Mathf.Max(storm, px[k].b, (was >> 16) & 255u);
-                        rain = (byte)Mathf.Max(rain, px2[k].b, (wasSheets >> 16) & 255u);
+                        tops = Most(tops, px[k].g, (was >> 8) & 255u);
+                        storm = Most(storm, px[k].b, (was >> 16) & 255u);
+                        rain = Most(rain, px2[k].b, (wasSheets >> 16) & 255u);
                     }
                 float share = Mathf.Max(0.16f, Mathf.Max(0.6f * Rise(Mathf.Min(1f, tops / 255f * TowersBroad) / 0.8f), 0.85f * Rise((storm / 255f - 0.03f) / 0.75f)));
                 if (rain > 0) share = Mathf.Max(share, 0.5f);
@@ -1022,6 +1037,8 @@ public partial class Sky : MonoBehaviour
         ceilings.Apply(false, false);
         SetT(CeilingsId, ceilings);
     }
+
+    static byte Most(byte a, byte b, uint c) => (byte)System.Math.Max(System.Math.Max(a, b), c);
 
     static float Rise(float x)
     {

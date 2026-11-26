@@ -16,6 +16,15 @@ public sealed class ReefShape
 
     public ReefShape(int seed) => scatter = (uint)seed * 2654435761u + 1u;
 
+    public void Again(int seed)
+    {
+        verts.Clear();
+        colors.Clear();
+        sway.Clear();
+        tris.Clear();
+        scatter = (uint)seed * 2654435761u + 1u;
+    }
+
     // The next number of this patch's fixed scatter, 0 to 1 (no dice, D2).
     public float Next()
     {

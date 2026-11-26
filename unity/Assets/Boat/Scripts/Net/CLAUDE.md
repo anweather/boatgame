@@ -98,6 +98,23 @@ stops only this clone's build, by its path, never another clone's.
 - `hurry` (90): both aboard the raft, laid 600 m off the village's dock facing away; both sit and the game
   hurries (B131, `Net/NetHurryTest`), then the host stands. Prints the host's `HURRY` lines and, by the shared
   clock, how often both machines had the same multiplier and how far apart they had the raft.
+- `spar` (140, B334): the host breaks the raft's mast and gives it its spare spar; the joiner steps the spar
+  (`Net/NetSparTest`): since B334 a joiner's spar is asked of the host (`ISharedBoat.AskStep`, `NetBoat.StepRpc`)
+  and the mast stands on both 5 s later (before, it stood on the joiner's for a moment and came back broken). Then ten
+  times both reach for one bundle on the deck in the same moment and the joiner lets go 0.6 s later: the host keeps
+  it 10 of 10 (8 before: the joiner's let-go tore it from the host's hand). The host acts on a drop, lay, put aboard,
+  hang, stand, fit, shelve or stamp only for the player who holds the thing (`NetWorld.HeldBySender`, a `NET refused`
+  line otherwise). Lashing two boats is not shared yet: a joiner's lash is refused with a line
+  (`Sailor.LashedByTheHost`).
+- `land` (150, L17): things left on land stay there (`Net/NetLandTest`, `../Land/CLAUDE.md`); prints its NET LAND
+  lines: each beach thing's place laid, 6 km off, back and loaded, and where each machine has the far bundle and sail.
+- `leave` (70, B333): both aboard; the host launches the village's canoe, hurries the world 30 times for 20 s (ten
+  minutes) and leaves the session; the joiner, begun with a save of its own (`net.mjs` writes it into the joiner's
+  save folder), logs how far its world's clock jumped as the session ended and the canoe's step before and after, then
+  quits by the menu's Quit (`Net/NetLeaveTest`). Prints the jump (0 since B333: `NetWorld.OnNetworkDespawn` keeps the
+  world's time across the switch to this machine's own clock; -6.3 s before) and whether the joiner's own save is the
+  same text after (it is since B333: a world that came from a host is never saved over the player's own, `../Play/CLAUDE.md`). The
+  agreement of the two copies is printed but not judged (the session is hurried and ends).
 - `prints` (80): both begin wrecked; the joiner walks along the starting
   island's beach above the waves for 14 s, then along the wash for 8 s
   (`Net/NetPrintsTest`). Prints, by the shared clock, how many of the
@@ -145,6 +162,17 @@ stops only this clone's build, by its path, never another clone's.
   whether the two machines' posts are the same, what the joiner saw alongside, its walks to the wheel dry, at how many
   moments of the shared clock both had it laid, how far apart, both players aboard it on both machines, and its speed
   under sail.
+- `boats` (90, B335): the host lays the canoe 500 m off the village's dock and boards her, the joiner boards her; the
+  ship at her pier and the first own raft with the woven sail, her mast broken and her anchor down; a loose thing aboard
+  the canoe and one aboard the ship; save, move the canoe 200 m, put the own raft back as she began, jump to the open
+  sea, load (`Net/NetSaveBoatsTest`, which adds itself on `-net-test-save-boats`). Prints each before and after and
+  the canoe's metres from where she was saved.
+- `skips` (130, B336): the host takes each of the Debug page's places in turn, 12 s apart, and says how far the joiner
+  is from it after each and the boat each is aboard (`Net/NetSkipsTest`, which adds itself on `-net-test-skips`); the
+  forest island and the crossing take the crew aboard the canoe with the host: a crew member's machine follows a jump onto the boat the host is aboard (`Castaway.Follow`, `FollowTheHost`: it waits up to `FollowWaits`, 1.5 s, for the host's deck to come over), not always onto the raft.
+- `version` (30, B336): the joiner says it is another version (`-net-version 0.0.0-older`); the host refuses it with a
+  line naming both versions (`NetVersion`, the version sent in the connection's data: `NetSession.GameVersion`,
+  `Application.version` unless `-net-version` names another), and both log it as a NET STATUS line.
 - `switches` (60, T49; the `switches` guard): the host lays the raft 600 m off the village's dock and both board it; the
   joiner lashes the autopilot peg, strikes the gong, makes an offering at the storm shrine, touches the calm stone and
   lets the peg go, six seconds apart (`Net/NetSwitchesTest`, by `WorldSwitch.Work` and `Boat.AskPeg`, as a hand does).

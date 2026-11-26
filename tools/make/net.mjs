@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-// Two copies of the build on this machine, one hosting and one joining it, for some seconds: do they agree? (node tools/make/build.mjs first.) With --three a second joiner joins too (three players). Modes: dock (three players: the rafts moored at the village dock), pull, warp, build, edge, save, tie, breeze, gust, washup, flax, sail, glass, jump, torch, prints, castles, shelf, rest, hands, ashore, sandhands, hurry, haul, canoe, ship, own, moored, fly; "online" meets through Relay and tries the voices.
+// Two copies of the build on this machine, one hosting and one joining it, for some seconds: do they agree? (node tools/make/build.mjs first.) With --three a second joiner joins too (three players). Modes: dock (three players: the rafts moored at the village dock), pull, warp, build, edge, save, tie, breeze, gust, washup, flax, sail, glass, jump, torch, prints, castles, shelf, rest, hands, ashore, sandhands, hurry, spar, land, leave, haul, canoe, ship, boats, skips, version, washupfar, own, moored, fly; "online" meets through Relay and tries the voices.
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { here, startGame, stopGames } from '../lib/machine.mjs';
+import { freshFolder, here, startGame, stopGames, toolSaves } from '../lib/machine.mjs';
 import * as reports from '../lib/reports.mjs';
 import { take } from '../lib/lock.mjs';
 
-const usage = `node tools/make/net.mjs <folder> [seconds, default 40] [local|online] [dock|pull|warp|build|edge|save|tie|breeze|gust|washup|flax|sail|glass|jump|torch|prints|trunks|castles|shelf|rest|hands|ashore|sandhands|hurry|haul|canoe|ship|switches|own|moored|fly|far|farswap] [--three]
+const usage = `node tools/make/net.mjs <folder> [seconds, default 40] [local|online] [dock|pull|warp|build|edge|save|tie|breeze|gust|washup|flax|sail|glass|jump|torch|prints|trunks|castles|shelf|rest|hands|ashore|sandhands|hurry|spar|land|leave|haul|canoe|ship|boats|skips|version|washupfar|switches|own|moored|fly|far|farswap] [--three]
 The joiner takes the tiller and puts it hard over. Printed: how far apart the two have the raft at the same
 moment of the shared clock, whether each sees both players, the host's rudder and each one's blade as drawn.
 The reports, the logs and a few pictures from each are left in the folder. The save folder and the build's
@@ -44,12 +44,19 @@ const flags = {
   sandhands: { joiner: ['-net-test-sand-hands'], hoster: ['-net-test-sand-hands', '-net-test-still'], aboard: false },
   ashore: { joiner: ['-net-test-ashore-hands'], hoster: ['-net-test-ashore-hands'], aboard: false },
   hurry: { joiner: ['-net-test-hurry'], hoster: ['-net-test-hurry'], aboard: true },
+  land: { joiner: ['-net-test-land'], hoster: ['-net-test-land'], aboard: true, apart: true },
+  spar: { joiner: ['-net-test-spar'], hoster: ['-net-test-spar'], aboard: true },
+  leave: { joiner: ['-net-test-leave'], hoster: ['-net-test-leave'], aboard: true, apart: true, joinerSave: '{"version":17,"world":123.0,"when":"the joiners own game"}' },
   own: { joiner: ['-net-test-own'], hoster: ['-net-test-own'], aboard: true },
   moored: { joiner: ['-net-test-moored'], hoster: ['-net-test-moored'], aboard: true },
   dock: { joiner: ['-net-test-dock'], hoster: ['-net-test-dock'], aboard: true },
   haul: { joiner: ['-net-test-haul'], hoster: ['-net-test-haul'], aboard: true },
   canoe: { joiner: ['-net-test-canoe'], hoster: ['-net-test-canoe'], aboard: true },
   ship: { joiner: ['-net-test-ship'], hoster: ['-net-test-ship'], aboard: true },
+  boats: { joiner: ['-net-test-save-boats'], hoster: ['-net-test-save-boats'], aboard: false },
+  skips: { joiner: ['-net-test-skips'], hoster: ['-net-test-skips'], aboard: false },
+  version: { joiner: ['-net-version', '0.0.0-older'], hoster: [], aboard: true },
+  washupfar: { joiner: ['-net-test-washup', '-net-test-washup-far'], hoster: ['-net-test-still', '-net-test-washup-host'], aboard: true },
   fly: { joiner: ['-net-test-fly'], hoster: ['-net-test-fly'], aboard: true },
   far: { joiner: ['-net-test-far'], hoster: ['-net-test-far'], aboard: true },
   farswap: { joiner: ['-net-test-far', '-net-test-far-swap'], hoster: ['-net-test-far', '-net-test-far-swap'], aboard: true },
@@ -65,6 +72,9 @@ if (!existsSync(here.game)) { console.log('no build: node tools/make/build.mjs f
 const at = (n) => path.join(out, n);
 const common = [...(flags.aboard ? ['-aboard'] : []), '-screen-width', '1280', '-screen-height', '720', '-screen-fullscreen', '0'];
 const read = (n) => (existsSync(at(n)) ? readFileSync(at(n), 'utf8') : '');
+const joinerSaves = flags.joinerSave ? freshFolder(path.join(toolSaves, 'net-joiner-own')) : null;
+if (joinerSaves) writeFileSync(path.join(joinerSaves, 'save.json'), flags.joinerSave);
+const joinerOwn = joinerSaves ? ['-save-folder', joinerSaves] : [];
 await take('net.mjs');
 const games = [];
 let code = 0;
@@ -85,7 +95,7 @@ try {
   } else {
     games.push(startGame([...common, ...flags.hoster, '-host-local', '-net-film', at('hostfilm'), '-net-report', at('host.txt'), '-logFile', at('host.log')]));
     await wait(6000);
-    games.push(startGame([...common, '-join-address', '127.0.0.1', ...flags.joiner, '-net-film', at('clientfilm'), '-net-report', at('client.txt'), '-logFile', at('client.log')]));
+    games.push(startGame([...common, '-join-address', '127.0.0.1', ...flags.joiner, ...joinerOwn, '-net-film', at('clientfilm'), '-net-report', at('client.txt'), '-logFile', at('client.log')]));
     if (three) { await wait(4000); games.push(startGame([...common, '-join-address', '127.0.0.1', ...flags.joiner, '-net-film', at('client2film'), '-net-report', at('client2.txt'), '-logFile', at('client2.log')])); }
   }
   await wait(run * 1000);
@@ -95,8 +105,8 @@ try {
   const texts = { host: read('host.txt'), client: read('client.txt'), ...(three ? { client2: read('client2.txt') } : {}) };
   const logs = { host: read('host.log'), client: read('client.log'), ...(three ? { client2: read('client2.log') } : {}) };
   const r = reports.compare(texts.host, texts.client);
-  for (const l of r.lines) console.log(l);
-  if (!r.ok) code = 1;
+  for (const l of r.lines) console.log(flags.apart ? `(the session is hurried and then ended: not judged) ${l}` : l);
+  if (!r.ok && !flags.apart) code = 1;
   for (const l of reports.pennant(texts.host, texts.client).lines) console.log(l);
   if (three) {
     const r2 = reports.compare(texts.host, texts.client2);
@@ -105,8 +115,17 @@ try {
     if (!r2.ok) code = 1;
   }
   {
-    const more = { warp: () => reports.warp(texts), build: () => reports.build(logs.host, logs.client), tie: () => reports.tie(logs, texts), save: () => reports.save(logs, texts), breeze: () => reports.breeze(logs, texts), gust: () => reports.gust(logs), washup: () => reports.washup(logs, texts), flax: () => reports.flax(logs), sail: () => reports.sail(logs), glass: () => reports.glass(logs, texts), jump: () => reports.jump(logs), torch: () => reports.torch(logs), prints: () => reports.prints(logs), trunks: () => reports.trunks(logs), castles: () => reports.castles(logs), shelf: () => reports.shelf(logs), rest: () => reports.rest(logs), hands: () => reports.hands(logs), ashore: () => reports.hands(logs), sandhands: () => reports.sandHands(logs), hurry: () => reports.hurry(logs), own: () => reports.own(logs), moored: () => reports.own(logs), dock: () => reports.dock(logs), haul: () => reports.haul(logs), canoe: () => reports.canoe(logs), ship: () => reports.ship(logs), switches: () => reports.switches(logs), fly: () => reports.fly(logs), edge: () => reports.edge(logs, texts) }[mode];
+    const more = { warp: () => reports.warp(texts), build: () => reports.build(logs.host, logs.client), tie: () => reports.tie(logs, texts), save: () => reports.save(logs, texts), breeze: () => reports.breeze(logs, texts), gust: () => reports.gust(logs), washup: () => reports.washup(logs, texts), flax: () => reports.flax(logs), sail: () => reports.sail(logs), glass: () => reports.glass(logs, texts), jump: () => reports.jump(logs), torch: () => reports.torch(logs), prints: () => reports.prints(logs), trunks: () => reports.trunks(logs), castles: () => reports.castles(logs), shelf: () => reports.shelf(logs), rest: () => reports.rest(logs), hands: () => reports.hands(logs), ashore: () => reports.hands(logs), sandhands: () => reports.sandHands(logs), hurry: () => reports.hurry(logs), own: () => reports.own(logs), moored: () => reports.own(logs), dock: () => reports.dock(logs), haul: () => reports.haul(logs), canoe: () => reports.canoe(logs), ship: () => reports.ship(logs), boats: () => reports.boats(logs), skips: () => reports.skips(logs), version: () => reports.version(logs), washupfar: () => reports.washup(logs, texts), switches: () => reports.switches(logs), fly: () => reports.fly(logs), edge: () => reports.edge(logs, texts) }[mode];
     if (more) for (const l of more()) console.log(l);
+    if (mode === 'land' || mode === 'spar') for (const l of reports.linesOf(logs.host + logs.client).filter((l) => l.includes(mode === 'land' ? 'NET LAND' : 'NET SPAR') || l.includes('NET STEP') || l.includes('NET refused'))) console.log(l);
+    if (joinerSaves) {
+      for (const l of reports.linesOf(logs.host + logs.client).filter((l) => l.includes('NET LEAVE') && !l.includes('NET LEAVE frame'))) console.log(l);
+      for (const l of reports.linesOf(logs.client).filter((l) => l.includes('SAVE'))) console.log(`the joiner: ${l}`);
+      const after = existsSync(path.join(joinerSaves, 'save.json')) ? readFileSync(path.join(joinerSaves, 'save.json'), 'utf8') : '(gone)';
+      const same = after === flags.joinerSave;
+      console.log(`the joiner's own save after it quit: ${same ? 'the same text as before it joined' : `CHANGED (${after.length} chars)`}`);
+      if (!same) code = 1;
+    }
     for (const l of reports.events(logs, out, path.sep)) console.log(l);
   }
 } catch (e) {

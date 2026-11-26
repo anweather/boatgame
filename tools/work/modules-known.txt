@@ -72,6 +72,7 @@ Scripts/Sea/InlandPlants.cs type:LandLook  2  landplan>land
 Scripts/Sea/InlandPlants.cs type:PalmPlan  4  landplan>look
 Scripts/Sea/IslandFar.cs type:PalmGroves  3  far>look
 Scripts/Sea/IslandPlan.cs type:WeatherCells  1  landplan>sky
+Scripts/Sea/LandAndSeaBreeze.cs type:SeaWeather  1  sky>sea
 Scripts/Sea/Lightning.cs type:Sea  2  sky>sea
 Scripts/Sea/Lightning.cs type:Voices  2  sky>sound
 Scripts/Sea/Sea.cs type:Islands  1  sea>land

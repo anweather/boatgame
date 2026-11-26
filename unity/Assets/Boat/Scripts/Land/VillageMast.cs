@@ -100,6 +100,7 @@ public class VillageMast : MonoBehaviour
     public void LieAt(Vector3 at, Quaternion turn)
     {
         if (State == 1) return;
+        stillFor = 0f;
         Release();
         State = 0;
         moved = true;
@@ -170,6 +171,39 @@ public class VillageMast : MonoBehaviour
         }
     }
 
+    float stillFor;
+    Vector3 landKnown = new(float.NaN, 0f, 0f);
+
+    void Rests()
+    {
+        var islands = Islands.Instance;
+        var sea = Sea.Instance;
+        if (islands == null || sea == null) return;
+        var p = transform.position;
+        var xz = new Vector2(p.x, p.z);
+        if (!islands.SolidAt(xz))
+        {
+            float ground = LandUnder(xz, islands.seed);
+            if (float.IsNaN(ground)) return;
+            LieAt(new Vector3(p.x, ground + Thick, p.z), transform.rotation);
+            Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "MAST the village's new mast held at ({0:0.0}, {1:0.0}, {2:0.0}): its island has no ground here yet", p.x, ground + Thick, p.z));
+            return;
+        }
+        bool still = body.linearVelocity.sqrMagnitude < Haul.StillBelow * Haul.StillBelow && p.y > sea.HeightAt(p) + Haul.Ashore;
+        stillFor = still ? stillFor + GameClock.Step : 0f;
+        if (stillFor >= Haul.StillFor) LieAt(p, transform.rotation);
+    }
+
+    float LandUnder(Vector2 xz, int seed)
+    {
+        if (!float.IsNaN(landKnown.x) && (new Vector2(landKnown.x, landKnown.y) - xz).sqrMagnitude < 1f) return landKnown.z;
+        var plan = Strewn.On(seed, xz);
+        float h = plan != null ? plan.Height(xz) : float.NaN;
+        float ground = h > Haul.Ashore ? h : float.NaN;
+        landKnown = new Vector3(xz.x, xz.y, ground);
+        return ground;
+    }
+
     static bool Ashore(Vector3 at)
     {
         var xz = new Vector2(at.x, at.z);
@@ -234,6 +268,7 @@ public class VillageMast : MonoBehaviour
         if (State == 0)
         {
             if (body != null && body.isKinematic == keeper) body.isKinematic = !keeper;
+            if (keeper && body != null) Rests();
         }
         else if (!mine)
         {

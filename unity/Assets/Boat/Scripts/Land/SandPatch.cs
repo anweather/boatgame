@@ -64,9 +64,11 @@ public class SandPatch : MonoBehaviour
         SeaBedId = Shader.PropertyToID("_SeaBed"), SeaBedRectId = Shader.PropertyToID("_SeaBedRect"), WetSandTexId = Shader.PropertyToID("_WetSandTex"), WetSandRectId = Shader.PropertyToID("_WetSandRect");
     static readonly int[] TileIds = { Shader.PropertyToID("_Tile00"), Shader.PropertyToID("_Tile10"), Shader.PropertyToID("_Tile01"), Shader.PropertyToID("_Tile11") };
     const string Keyword = "_SAND_PATCH";
+    static UnityEngine.Rendering.GlobalKeyword patchKeyword;
 
     void OnEnable()
     {
+        patchKeyword = UnityEngine.Rendering.GlobalKeyword.Create(Keyword);
         if (compute == null || !SystemInfo.supportsComputeShaders) { enabled = false; return; }
         Instance = this;
         block = new MaterialPropertyBlock();
@@ -98,7 +100,7 @@ public class SandPatch : MonoBehaviour
     void OnDisable()
     {
         if (Instance == this) Instance = null;
-        Shader.DisableKeyword(Keyword);
+        Shader.DisableKeyword(in patchKeyword);
         Shader.SetGlobalVector(RectId, Vector4.zero);
         if (tiles != null) foreach (var t in tiles.Values) if (t.texture != null) DestroyImmediate(t.texture);
         tiles?.Clear();
@@ -194,6 +196,31 @@ public class SandPatch : MonoBehaviour
         return height > 0f;
     }
 
+    public bool SandUnder(Vector2 at, float within, float wider, System.Action<float, float> done)
+    {
+        if (!Live || now == null) return false;
+        int r = Mathf.CeilToInt(wider / SandPatchPlan.Texel) + 1, n = r * 2 + 1;
+        int fx = Mathf.Clamp(Mathf.FloorToInt((at.x - corner.x) / SandPatchPlan.Texel) - r, 0, SandPatchPlan.Texels - n);
+        int fz = Mathf.Clamp(Mathf.FloorToInt((at.y - corner.y) / SandPatchPlan.Texel) - r, 0, SandPatchPlan.Texels - n);
+        var at0 = corner;
+        AsyncGPUReadback.Request(now, 0, fx, n, fz, n, 0, 1, req =>
+        {
+            if (this == null || req.hasError || corner != at0) return;
+            var data = req.GetData<Vector2>();
+            float high = float.NegativeInfinity, low = float.PositiveInfinity;
+            for (int z = 0; z < n; z++)
+                for (int x = 0; x < n; x++)
+                {
+                    var w = new Vector2(at0.x + (fx + x + 0.5f) * SandPatchPlan.Texel, at0.y + (fz + z + 0.5f) * SandPatchPlan.Texel);
+                    float d2 = (w - at).sqrMagnitude, top = data[z * n + x].x + data[z * n + x].y;
+                    if (d2 <= within * within) high = Mathf.Max(high, top);
+                    if (d2 <= wider * wider) low = Mathf.Min(low, top);
+                }
+            if (!float.IsInfinity(high)) done(high, Mathf.Min(low, high));
+        });
+        return true;
+    }
+
     readonly List<SandPatchPlan.Stamp> touches = new();
 
     public void Touch(SandPatchPlan.Stamp s) => touches.Add(s);
@@ -246,10 +273,10 @@ public class SandPatch : MonoBehaviour
         Shader.SetGlobalVector(OriginId, islandOrigin);
         if (!shown)
         {
-            Shader.DisableKeyword(Keyword);
+            Shader.DisableKeyword(in patchKeyword);
             return;
         }
-        Shader.EnableKeyword(Keyword);
+        Shader.EnableKeyword(in patchKeyword);
         Draw(ground);
     }
 
@@ -282,7 +309,7 @@ public class SandPatch : MonoBehaviour
         Live = false;
         placed = false;
         heaps.Clear();
-        Shader.DisableKeyword(Keyword);
+        Shader.DisableKeyword(in patchKeyword);
         Shader.SetGlobalVector(RectId, Vector4.zero);
         Version++;
     }

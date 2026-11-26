@@ -15,7 +15,11 @@ using UnityEngine;
 //     the crest, Breakers.Surge of its speed times how hard it breaks at that side's gunwale, fading with depth,
 //   - slamming: a face that goes under fast (a hull coming down off a crest) is stopped hard, the harder the faster
 //     its wetted area grows, up to the push that stops its share of the boat in one step, never past slamMost weights,
-//   - and along its length the wave-making drag, climbing steeply near the hull speed (a Froude number of 0.4).
+//   - the drag and the eddies of each piece together never past the push that stops its share of the boat (its wetted
+//     area's share of her mass) against the water in one step (B332: quadratic in the speed with no cap, a fast roll or
+//     a yank pushed a face back past still, faster each step, until NaN: the canoe thrown at 10^14 N),
+//   - and along its length the wave-making drag, climbing steeply near the hull speed (a Froude number of 0.4), never past
+//     the push that stops her along in one step.
 // Velocities are against the water's own orbit in the waves. It pushes an IBody whose transform is the hull's own:
 // in the game Hull (the component) hands it the hull's mesh, the sea and its Rigidbody, its own or a lashed craft's.
 public sealed class HullWater
@@ -147,8 +151,11 @@ public sealed class HullWater
         return lift;
     }
 
+    public int Capped { get; private set; }
+
     public void Step(IBody body, ISeaSurface sea, bool ownBody, float dt)
     {
+        Capped = 0;
         var m = body.LocalToWorld;
         for (int i = 0; i < local.Length; i++) world[i] = m.MultiplyPoint3x4(local[i]);
         sea.SampleMany(world, local.Length, depth, flow);
@@ -163,7 +170,9 @@ public sealed class HullWater
         float lg = Mathf.Log10(rn) - 2f;
         float cf = 0.075f / (lg * lg);
 
-        float wet = 0f;
+        float wet = 0f, wetAll = 0f;
+        foreach (var p in pieces) wetAll += Vector3.Cross(p.b - p.a, p.c - p.a).magnitude * 0.5f;
+        float mass = body.Mass;
         Vector3 forceSum = Vector3.zero, torqueSum = Vector3.zero;
         for (int k = 0; k < 4; k++) TorqueByKind[k] = Vector3.zero;
         Vector3 waterSum = Vector3.zero;
@@ -227,12 +236,18 @@ public sealed class HullWater
                 }
             }
 
+            float stops = wetAll > 0f ? mass * area / wetAll * (pointVelocity - p.water).magnitude / dt : 0f;
+            if (force.sqrMagnitude > stops * stops)
+            {
+                force *= stops / force.magnitude;
+                Capped++;
+            }
             body.AddForceAtPosition(force, at);
             forceSum += held + force;
             torqueSum += heldTurn + Vector3.Cross(arm, force);
         }
         forceSum += Slamming(body, centre, dt);
-        WaveDrag(body, ownBody);
+        WaveDrag(body, ownBody, dt);
         Force = forceSum;
         Torque = torqueSum;
         WettedArea = wet;
@@ -251,17 +266,13 @@ public sealed class HullWater
             return;
         }
         CrestVelocity = breakers.CrestVelocity;
-        int edges = (stations + 1) * 2;
+        int edges = GunwaleCount;
         if (edgesAt == null || edgesAt.Length != edges)
         {
             edgesAt = new Vector3[edges];
             edgesBreaking = new float[edges];
         }
-        for (int s = 0; s <= stations; s++)
-        {
-            edgesAt[s * 2] = world[s * ring];
-            edgesAt[s * 2 + 1] = world[s * ring + ring - 1];
-        }
+        Gunwale(world, edgesAt);
         breakers.BreakingMany(edgesAt, edges, edgesBreaking);
         for (int s = 0; s <= stations; s++)
         {
@@ -277,6 +288,25 @@ public sealed class HullWater
                 float b = j < HullPlan.HalfSection ? bp : j > HullPlan.HalfSection ? bs : Mathf.Max(bp, bs);
                 flow[i] += CrestVelocity * Breakers.SurgeShare(b, depth[i]);
             }
+        }
+    }
+
+    public int CornerCount => local != null ? local.Length : 0;
+
+    public void Corners(Matrix4x4 m, Vector3[] into)
+    {
+        for (int i = 0; i < local.Length; i++) into[i] = m.MultiplyPoint3x4(local[i]);
+    }
+
+    public int GunwaleCount => local != null && local.Length >= (HullPlan.Stations + 1) * (HullPlan.HalfSection * 2 + 1) ? (HullPlan.Stations + 1) * 2 : 0;
+
+    public void Gunwale(Vector3[] corners, Vector3[] into)
+    {
+        int ring = HullPlan.HalfSection * 2 + 1;
+        for (int s = 0; s <= HullPlan.Stations; s++)
+        {
+            into[s * 2] = corners[s * ring];
+            into[s * 2 + 1] = corners[s * ring + ring - 1];
         }
     }
 
@@ -324,7 +354,7 @@ public sealed class HullWater
         return sum;
     }
 
-    void WaveDrag(IBody body, bool ownBody)
+    void WaveDrag(IBody body, bool ownBody, float dt)
     {
         if (waterlineLength <= 0f || Submerged <= 0f) return;
         Vector3 fwd = body.Forward;
@@ -335,7 +365,7 @@ public sealed class HullWater
         float share = waveDragAtHullSpeed * x * x * x * x * (x > 1f ? x : 1f);
         if (planingDrag > 0f) share = Mathf.Min(share, planingDrag);
         if (speedWall > 0f) share += speedWall * Mathf.Pow(x, WallSteepness);
-        float drag = (dragMass > 0f ? dragMass : body.Mass) * Gravity * share;
+        float drag = Mathf.Min((dragMass > 0f ? dragMass : body.Mass) * Gravity * share, body.Mass * Mathf.Abs(along) / dt);
         if (ownBody) body.AddForce(-Mathf.Sign(along) * drag * fwd);
         else body.AddForceAtPosition(-Mathf.Sign(along) * drag * fwd, body.Position);
     }

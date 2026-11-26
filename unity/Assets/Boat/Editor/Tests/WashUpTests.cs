@@ -88,4 +88,20 @@ public class WashUpTests
         Assert.Less(first.away, 6000f);
         for (int i = 1; i < shores.Count; i++) Assert.GreaterOrEqual(shores[i].away, first.away);
     }
+
+    [Test]
+    public void LostWithNoShoreInReachOneComesToTheHomeIslandsBeach()
+    {
+        const int seed = 1;
+        var lost = IslandPlan.Home(seed).centre + new Vector2(0f, 900f);
+        Assert.AreEqual(0, WashUp.Shores(seed, lost, 360, 1f).Count, "no shore within a metre: before B336, nowhere to come to");
+        var shores = WashUp.OrHome(seed, WashUp.Shores(seed, lost, 360, 1f), out bool home);
+        Assert.IsTrue(home);
+        Assert.Greater(shores.Count, 0);
+        var homePlan = IslandPlan.Home(seed);
+        Assert.AreEqual(homePlan.centre, shores[0].plan.centre, "the home island");
+        TestContext.Out?.WriteLine($"no shore in reach: comes to ({shores[0].at.x:0.0}, {shores[0].at.z:0.0}) on the home island, {(new Vector2(shores[0].at.x, shores[0].at.z) - homePlan.DockHead).magnitude:0} m from the dock's head");
+        WashUp.OrHome(seed, WashUp.Shores(seed, lost), out bool stillHome);
+        Assert.IsFalse(stillHome, "with a shore in reach, the nearest as before");
+    }
 }

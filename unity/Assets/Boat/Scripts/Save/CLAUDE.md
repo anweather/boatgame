@@ -5,14 +5,20 @@ The save is `SaveGame`, plain C# built in the core (`core/World/World.csproj`) a
 puts the world back from it.
 
 - **`SaveGame`**: what is saved (the fields, in the order they are written), its version
-  (`SaveGame.Version`, 20), the raft's building (`SaveGame.Beginning`, which
-  `Castaway.Save` makes and `Castaway.Load` takes), the crew's places (`SaveGame.CrewPlace`), each thing's patches (`SaveGame.PatchesSaved`, found by `PatchesOf(thing)`: its name, `state` the patches' text from `PatchPack.SaveText`, and `dials` its `DialsRecord`; 20, X17). `Parse` reads a text: a newer
+  (`SaveGame.Version`, 22), the raft's building (`SaveGame.Beginning`, which
+  `Castaway.Save` makes and `Castaway.Load` takes), the crew's places (`SaveGame.CrewPlace`), each thing's patches (`SaveGame.PatchesSaved`, found by `PatchesOf(thing)`: its name, `state` the patches' text from `PatchPack.SaveText`, and `dials` its `DialsRecord`; 22, X17). `Parse` reads a text: a newer
   version is refused (`Newer`), one that will not read is refused (`WillNotRead`), an older one
   is brought up to today's (missing fields at their defaults; before 7 the loom begins at the
   save's world; before 8 the pace's kinds are read by name from inside `pace`). `TorchesSaved`
   (9) and `MouldsSaved` (10) say whether the loose things hold the torches and the moulds.
   `Write` puts a save whole (to `<name>.tmp`, then in place, the old one kept as `<name>`
-  without its extension plus `.bak` if it read); `Read` takes the backup when the save will not
+  without its extension plus `.bak` if it read). **A save that will not read is set aside, never deleted (B337):**
+  `Write` moves it to `save.newer.json` (a newer version's) or `save.unread.json` (spoiled text), the next free
+  number after if one is there (`save.newer.2.json`; `AsideOf`), and a backup that will not read is set aside the
+  same way before it is written over (`save.newer.bak`). The save holds the game's version that wrote it (`game`,
+  version 20, `Application.version`); `Refused` is the line the menu shows at the start when the save will not read
+  ("Saved by Boat 0.0.13; this is 0.0.12. Saving here keeps it aside as save.newer.json"; `WrittenBy` reads the
+  version from a newer save). `SaveGameTests.ASaveThatWillNotReadIsSetAsideNeverDeleted`. `Read` takes the backup when the save will not
   read (`Broken`), never past a newer one; `Saved` is whether there is one to load.
 - **`ISaveStore`** (the port): texts by name. `FileSaveStore` (a folder; the game's is
   `Application.persistentDataPath`, `PauseMenu.Store`) and `MemorySaveStore` (tests).

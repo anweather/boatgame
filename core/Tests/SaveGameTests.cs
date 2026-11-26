@@ -5,7 +5,7 @@ using System.Text;
 using NUnit.Framework;
 using UnityEngine;
 
-// The save as a plain snapshot (B173): a save of each version from 1 to 20 (the water aboard and the sea anchor from 18, B331; the chance moment from 19, B289; the patches from 20, X17), written as the code of its day wrote it (the old format, kept here as the fields each version had), loads to the same snapshot through SaveGame as through the old PauseMenu.Parse (kept here too), and to the game it held; and a save goes through the stores whole, its backup kept, written byte for byte as the old PauseMenu.Write wrote it.
+// The save as a plain snapshot (B173): a save of each version from 1 to 22 (the water aboard and the sea anchor from 18, B331; every boat from 19, B335; the game that wrote it from 20, B337; the chance moment from 21, B289; the patches from 22, X17), written as the code of its day wrote it (the old format, kept here as the fields each version had), loads to the same snapshot through SaveGame as through the old PauseMenu.Parse (kept here too), and to the game it held; and a save goes through the stores whole, its backup kept, written byte for byte as the old PauseMenu.Write wrote it.
 public class SaveGameTests
 {
     static readonly ISaveFormat Json = new SaveJson();
@@ -85,6 +85,7 @@ public class SaveGameTests
     static readonly Vector3 OwnRaftAt = new(310.5f, 0.25f, -42f);
     static readonly Vector3 ShipAt = new(120.25f, 0.5f, 380.75f);
     static readonly Vector3 ShipCone = new(150.5f, -2f, 410.25f);
+    static readonly Vector3 CanoeAt = new(-310.5f, 0.25f, 520.75f);
     static readonly int[] LooseKinds = { 2, 3, 5 };
 
     static PaceSettings Pace()
@@ -124,6 +125,7 @@ public class SaveGameTests
             var mate = new Node().Add("id", "abc").Add("aboard", false).Add("feet", V3(Vector3.zero)).Add("standing", V3(CrewStanding)).Add("yaw", 90f);
             if (version >= 15) mate.Add("ownRaft", 2);
             if (version >= 17) mate.Add("onShip", true);
+            if (version >= 19) mate.Add("boat", "Village canoe");
             n.Add("anchorOut", 12.5f).Add("anchorStone", V3(AnchorStone)).Add("anchorOnBed", true).Add("crew", new object[] { mate });
         }
         if (version >= 3) n.Add("tiedTo", 2).Add("tieLength", 3.5f);
@@ -146,6 +148,7 @@ public class SaveGameTests
                 if (version >= 7) l.Add("moved", i != 2);
                 l.Add("at", V3(LooseAt[i])).Add("turn", Q(PartTurn[i % 2]));
                 if (version >= 9) l.Add("flame", 0.25f * i);
+                if (version >= 19) l.Add("boat", i == 1 ? "Village canoe" : "");
                 loose.Add(l);
             }
             n.Add("loose", loose.ToArray()).Add("pulls", new object[] { new Node().Add("island", Island).Add("stand", 3).Add("at", PulledAt) });
@@ -157,6 +160,7 @@ public class SaveGameTests
             var own = new Node().Add("owner", "client 1").Add("raft", 1).Add("at", V3(OwnRaftAt)).Add("turn", Q(PartTurn[0]));
             if (version >= 16) own.Add("tiedTo", 3).Add("tieLength", 4.5f);
             if (version >= 18) own.Add("water", 0.25f);
+            if (version >= 19) own.Add("cloth", 1).Add("mastBroken", true).Add("sailSet", 0.75f).Add("sheet", 30f).Add("rudder", -8f).Add("anchorOut", 6.5f).Add("anchorStone", V3(AnchorStone)).Add("anchorOnBed", true);
             n.Add("ownRafts", new object[] { own });
         }
         if (version >= 14) n.Add("rudder", 12.5f);
@@ -166,8 +170,12 @@ public class SaveGameTests
                 .Add("shipSheets", new object[] { 45f, 60f, 38f }).Add("shipTiedTo", 4).Add("shipTieLength", 6.5f).Add("aboardShip", true);
         if (version >= 18) n.Add("raftWater", 0.5f).Add("shipWater", 20f).Add("shipConeOut", 36f).Add("shipCone", V3(ShipCone));
         if (version >= 19)
+            n.Add("canoeLaid", true).Add("canoeAt", V3(CanoeAt)).Add("canoeTurn", Q(PartTurn[0])).Add("shipAnchorOut", 9.5f).Add("shipAnchorStone", V3(AnchorStone)).Add("shipAnchorOnBed", true)
+                .Add("lashings", new object[] { new Node().Add("keep", "Own raft 1").Add("join", "Own raft 2").Add("beams", 2) }).Add("aboardBoat", "Village canoe");
+        if (version >= 20) n.Add("game", "0.0.12");
+        if (version >= 21)
             n.Add("chance", new Node().Add("waiting", new Node().Add("kind", (int)ChanceKind.ChafedLine).Add("place", ChancePlace).Add("began", ChanceBegan)).Add("quietUntil", ChanceBegan + ChanceBook.Gap));
-        if (version >= 20)
+        if (version >= 22)
             n.Add("patches", new object[] { new Node().Add("thing", "the ship").Add("state", ShipPatches).Add("dials", new object[] { new Node().Add("name", "catches").Add("value", 2f) }) });
         return Text(n);
     }
@@ -235,6 +243,28 @@ public class SaveGameTests
             e.canoeLogsAt = CanoeLogsAt;
         }
         if (version >= 13) e.ownRafts.Add(new SaveGame.OwnRaft { owner = "client 1", raft = 1, at = OwnRaftAt, turn = PartTurn[0], tiedTo = version >= 16 ? 3 : -1, tieLength = version >= 16 ? 4.5f : 0f, water = version >= 18 ? 0.25f : 0f });
+        if (version >= 19)
+        {
+            var o = e.ownRafts[0];
+            o.cloth = 1;
+            o.mastBroken = true;
+            o.sailSet = 0.75f;
+            o.sheet = 30f;
+            o.rudder = -8f;
+            o.anchorOut = 6.5f;
+            o.anchorStone = AnchorStone;
+            o.anchorOnBed = true;
+            e.crew[0].boat = "Village canoe";
+            e.loose[1].boat = "Village canoe";
+            e.canoeLaid = true;
+            e.canoeAt = CanoeAt;
+            e.canoeTurn = PartTurn[0];
+            e.shipAnchorOut = 9.5f;
+            e.shipAnchorStone = AnchorStone;
+            e.shipAnchorOnBed = true;
+            e.lashings.Add(new SaveGame.Lashing { keep = "Own raft 1", join = "Own raft 2", beams = 2 });
+            e.aboardBoat = "Village canoe";
+        }
         if (version >= 14) e.rudder = 12.5f;
         if (version >= 15) e.aboardOwn = 1;
         if (version >= 17)
@@ -254,8 +284,9 @@ public class SaveGameTests
             e.shipConeOut = 36f;
             e.shipCone = ShipCone;
         }
-        if (version >= 19) e.chance = new ChanceShared { waiting = new ChanceMoment { kind = (int)ChanceKind.ChafedLine, place = ChancePlace, began = ChanceBegan }, quietUntil = ChanceBegan + ChanceBook.Gap };
-        if (version >= 20) e.patches.Add(new SaveGame.PatchesSaved { thing = "the ship", state = ShipPatches, dials = { new PaceRecord.Named { name = "catches", value = 2f } } });
+        if (version >= 20) e.game = "0.0.12";
+        if (version >= 21) e.chance = new ChanceShared { waiting = new ChanceMoment { kind = (int)ChanceKind.ChafedLine, place = ChancePlace, began = ChanceBegan }, quietUntil = ChanceBegan + ChanceBook.Gap };
+        if (version >= 22) e.patches.Add(new SaveGame.PatchesSaved { thing = "the ship", state = ShipPatches, dials = { new PaceRecord.Named { name = "catches", value = 2f } } });
         e.loomSince = version >= 7 ? LoomSince : World;
         return Loaded(e);
     }
@@ -408,6 +439,49 @@ public class SaveGameTests
             SaveGame.Write(old, "save.json", loaded, Json);
             Assert.AreEqual(OldSave(v), old.Text("save.bak"), $"v{v} kept as it was");
             Assert.AreEqual(Json.Write(Expected(v)), old.Text("save.json"), $"v{v} written again as today's save of the same game");
+        }
+    }
+
+    [Test]
+    public void ASaveThatWillNotReadIsSetAsideNeverDeleted()
+    {
+        var store = new MemorySaveStore();
+        string newer = OldSave(SaveGame.Version).Replace("\"version\": " + SaveGame.Version, "\"version\": " + (SaveGame.Version + 1)).Replace("\"game\": \"0.0.12\"", "\"game\": \"0.0.13\"");
+        store.Put("save.json", newer);
+        Assert.AreEqual("Saved by Boat 0.0.13; this is 0.0.12. Saving here keeps it aside as save.newer.json", SaveGame.Refused(store, "save.json", Json, "0.0.12"));
+        var mine = Expected(SaveGame.Version);
+        SaveGame.Write(store, "save.json", mine, Json);
+        Assert.AreEqual(newer, store.Text("save.newer.json"), "the newer save is kept, character for character");
+        Assert.AreEqual(Json.Write(mine), store.Text("save.json"));
+        Assert.IsNull(SaveGame.Refused(store, "save.json", Json, "0.0.12"));
+        store.Put("save.json", "{ not a save");
+        Assert.AreEqual(SaveGame.WillNotRead + ": saving here keeps it aside as save.unread.json", SaveGame.Refused(store, "save.json", Json, "0.0.12"));
+        SaveGame.Write(store, "save.json", mine, Json);
+        Assert.AreEqual("{ not a save", store.Text("save.unread.json"));
+        store.Put("save.json", newer.Replace("0.0.13", "0.0.14"));
+        SaveGame.Write(store, "save.json", mine, Json);
+        Assert.AreEqual(newer, store.Text("save.newer.json"), "a save set aside is never written over");
+        Assert.AreEqual(newer.Replace("0.0.13", "0.0.14"), store.Text("save.newer.2.json"));
+        store.Put("save.bak", newer);
+        SaveGame.Write(store, "save.json", mine, Json);
+        Assert.AreEqual(newer, store.Text("save.newer.bak"), "a newer backup is set aside too, not written over");
+        CollectionAssert.AreEquivalent(new[] { "save.json", "save.bak", "save.newer.json", "save.newer.2.json", "save.unread.json", "save.newer.bak" }, store.Texts.Keys);
+
+        string dir = Path.Combine(Path.GetTempPath(), "boat-save-aside-" + System.Guid.NewGuid().ToString("N").Substring(0, 8));
+        Directory.CreateDirectory(dir);
+        try
+        {
+            var files = new FileSaveStore(dir);
+            File.WriteAllText(files.PathOf("save.json"), newer);
+            byte[] before = File.ReadAllBytes(files.PathOf("save.json"));
+            SaveGame.Write(files, "save.json", mine, Json);
+            CollectionAssert.AreEqual(before, File.ReadAllBytes(files.PathOf("save.newer.json")), "on disk, byte for byte");
+            Assert.AreEqual("0.0.13", SaveGame.WrittenBy(File.ReadAllText(files.PathOf("save.newer.json")), Json));
+            Assert.AreEqual("0.0.12", SaveGame.Read(files, "save.json", Json, out _).game);
+        }
+        finally
+        {
+            Directory.Delete(dir, true);
         }
     }
 

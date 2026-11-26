@@ -305,6 +305,10 @@ The save itself is `SaveGame`, in the core (`../Save/CLAUDE.md`); `PauseMenu` ma
 
 - `save.json`, from the menu's save and load; written on quitting; a backup
   kept. It holds the anchor and the crew's places among the rest.
+- **A friend's world is never saved over your own (B333):** once this machine has been crew in a session
+  (`PauseMenu.FriendsWorld`), the menu's Save, its Quit and leaving the game write nothing, even after the host has
+  gone; Save says "Not saved: this world is your friend's. Your own save is kept as it was." Loading your own save
+  makes the world yours again. `make/net.mjs <folder> 70 local leave` checks it.
 - Where (B45): the game is anweather's (`companyName`, and `com.anweather.boat` as the Mac's bundle identifier,
   in place of the Unity template's, which Punchy shares): the saves, the pace and the notes in
   `~/Library/Application Support/anweather/Boat` on the Mac and `%USERPROFILE%/AppData/LocalLow/anweather/Boat` on
@@ -343,9 +347,19 @@ The save itself is `SaveGame`, in the core (`../Save/CLAUDE.md`); `PauseMenu` ma
     `core/Tests/save-0.0.11-ship-at-pile.json` is such a save, made by `node tools/measure/boats/ship-save.mjs old
     <file>` (the Editor's own save folder, never the player's); `ship-save.mjs load-old <file>` loads it and prints
     her metres from her berth and the gangway's length, `ship-save.mjs water` saves and loads 20 m3 and the cone.
-  - 19: the chance moment waiting and the budget's quiet (B289, `chance`: `ChanceShared`); an older save loads
+  - 19: every boat (B335): the canoe laid, where and turned (`canoeLaid`, `canoeAt`, `canoeTurn`, laid again by
+    `CanoeYard.LaunchNow` and `OwnRafts.Lay`), each own raft's cloth, mast, sail, sheet, rudder and anchor (`OwnRaft.cloth`
+    to `anchorOnBed`; an older save leaves them as the session had them), the ship's anchor (`shipAnchorOut`,
+    `shipAnchorStone`, `shipAnchorOnBed`), which boats are lashed to which and by how many beams (`lashings`, lashed again
+    by `Boat.Lash`), and which boat you (`aboardBoat`), each of the crew (`CrewPlace.boat`) and each loose thing
+    (`LooseSaved.boat`, "" the raft as before) is aboard, a boat named by her object's name (`PauseMenu.BoatKey`,
+    `BoatOf`). A crew member the load finds in no save is put beside the host; one on a local network is known by a
+    lasting number of its own (`Settings.PlayerNumber`, kept with the settings, shared as `NetSailor.LastingNumber`;
+    "player N" in the save), where before it was "client N", which a new session numbers again.
+  - 20: the game's version that wrote it (B337, `game`, `Application.version`), for the line a refused newer save shows at the start ("Saved by Boat 0.0.13; this is 0.0.12"); a save that will not read is set aside as `save.newer.json` or `save.unread.json`, never deleted (`../Save/CLAUDE.md`). At the start, once the island is ready, the menu opens with that line (`PauseMenu.Notice`); `-notice-picture <file>` pictures it 4 s later.
+  - 21: the chance moment waiting and the budget's quiet (B289, `chance`: `ChanceShared`); an older save loads
     with none waiting. Its core half only: nothing in play begins one yet.
-  - 20: each boat's and building's patches (X17, `SaveGame.patches`: a thing's name, `PatchPack.SaveText` of its
+  - 22: each boat's and building's patches (X17, `SaveGame.patches`: a thing's name, `PatchPack.SaveText` of its
     patches and its dials, `Patches.DialsRecord`); an older save, or a thing with none, loads all dry and unburnt
     (`PatchPack.Load` with no text; `../Patches/CLAUDE.md`).
 - **A loaded raft is laid on the sea as it is now** (B227, `PauseMenu.OnTheSeaNow`): a load puts the world's

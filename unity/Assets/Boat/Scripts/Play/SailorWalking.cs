@@ -42,11 +42,13 @@ public partial class Sailor
         return false;
     }
 
+    readonly Vector3[] feetAfoot = new Vector3[2];
+
     void PoseWalking(Vector3 head, Quaternion facing, Quaternion turned, Vector3[] hand)
     {
             for (int i = 0; i < 2; i++) hand[i] = Digging ? sandAt[i] : HeldOn(i, head, turned) ?? head + facing * new Vector3(i == 0 ? -0.24f : 0.24f, -0.3f, 0.45f);
             var hips = head + turned * new Vector3(0f, -0.72f, -0.16f);
-            var feet = new Vector3[2];
+            var feet = feetAfoot;
             for (int i = 0; i < 2; i++)
             {
                 float sgn = i == 0 ? -1f : 1f, swing = stroke * 2.6f + i * Mathf.PI;

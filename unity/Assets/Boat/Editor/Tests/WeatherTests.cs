@@ -241,7 +241,7 @@ public class WeatherTests
         for (int minute = 0; minute <= 60; minute += 2, samples++)
         {
             double world = minute * 60.0;
-            float windSea = SeaAhead.Sea(Seed, Vector2.Lerp(home, to, minute / 60f), world, pace, waves, energy, scratch, s);
+            float windSea = SeaOfWeatherAhead.Sea(Seed, Vector2.Lerp(home, to, minute / 60f), world, pace, waves, energy, scratch, s);
             var (_, height, length) = SeaWaves.FarSwell(Seed, pace.Weather(world));
             if (height > windSea) higher++;
             Assert.Greater(SeaWaves.Period(length), 1.5f * waves.MeanPeriod, $"minute {minute}: the swell's period against the wind sea's");

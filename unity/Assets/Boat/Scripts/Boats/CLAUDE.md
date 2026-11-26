@@ -154,6 +154,10 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   past the line of the yard or boom (`180 - |Boom|` from dead astern; within `Sail.TackBy`, 12 degrees, of dead ahead
   it stays), not 12 degrees off dead astern as before, so running before the wind the sail no longer flips side to side
   as the raft yaws. `core/Tests/SailSideTests.cs` (long): steered at 90 to 180 degrees off the wind it never crosses.
+- **Sails shaped only when seen (T86):** a sail's cloth is reshaped in `Boat.LateUpdate` only while its renderer is seen,
+  every frame within `Boat.SailsNear` (300 m) of the view and every `FarSailsEvery` (4th) frame beyond, with the time
+  owed since (`sailOwed`, so its fill eases the same); the other masts' cloths with it (`FollowRigs`, `ShapeOther`),
+  their rig and pennant every frame. `Boat.SailsShaped`, `SailsSkipped` count them.
 - **The pennant (B87):** at the masthead it streams with the apparent wind,
   and droops toward hanging (80 degrees below level) as that falls from 2 m/s
   to 0.2 m/s (`Boat.PennantHangs`, `PennantLimpBelow`, `PennantStreamsFrom`):
@@ -168,6 +172,13 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   once a second (`Boat.WindAt`, `PennantOwnWindPast`, B275): the sea's own
   wind is the one round the view, and a joiner 900 m off saw the host's
   pennant 105 degrees off.
+  A boat resting on the host (`Boat.Settle`: alongside, tied up) turns her
+  pennant too (`Boat.ShowPennant`, and the ship's other masts', `FollowPennants`),
+  where before it stood still on the host while every copy turned it: the
+  ship alongside heeled read 90.7 degrees apart on the joiner, 9.5 after
+  (`net.mjs ship`). The two-player check leaves stowed boats out (the NET report's
+  " stowed"): a hidden boat's pennant is never drawn, and a raft unbuilt by a
+  load read 41.8 degrees apart that no one could see.
 - **The ship (B247; since B260 its hull, weight and masts are the plan's, below, and the numbers here are B247's):** `BoatDesign.Ship`, a planked hull 20 m long, 5.5 m wide and 1.25 m deep with little sheer
   (0.2 m: with more, its ends rose over the eye and the sea showed inside the hull past the lid's mask), 14 t with its
   ballast low (its centre of mass 0.05 m over the bottom), a 1.3 m keel, a deck 0.45 m under the gunwale that the crew
@@ -329,6 +340,14 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   ahead. The body's own turn damping is `BoatDesign.TurnDamping`, 0.005 a second (0.05 before, as PhysX's), in the core
   and in `Boat`. `node tools/check/sailing.mjs seas` (`QuickRun.RollsInStillWater`, `Lies`; `seas old`: the water as before):
   every boat heeled 15 degrees in still water and let go, and lying three minutes in each sea; `RollDampingTests`.
+- **Never thrown to NaN (B332):** each wet piece's drag and eddies together never push past what stops its share of her
+  mass (its wetted area's share) against the water in one step, and the wave-making drag never past what stops her along
+  in one step (`HullWater.Capped` counts the pieces held back); every boat's Rigidbody spins no faster than
+  `BoatDesign.MostSpin`, 7 rad/s, as the core's bodies always did (Unity's own is 50). Before it a fast roll or a yank
+  pushed a face back past still, faster each step: the canoe flung at 20 m/s went to NaN in four steps, and spun at 20
+  rad/s threw herself; in play a ship left free by her pier was thrown 12,000 km once. The sea anchor's line is not
+  the cause (flung with and without it the same). `HullThrownTests`; `BoatSane.Why` (a number, inside the `World`, no
+  faster than 60 m/s) is what the `sane` guard holds every boat to; the kept lines of `sailing.mjs` unchanged.
 - **The keel is a foil (B285):** `Fin` is the one foil for every boat: Helmbold's slope for its aspect ratio (the hull
   above it a mirror) to an 18 degree stall (`Fin.StallAt`), a flat plate's sin 2 alpha after it scaled to meet, induced
   drag CL^2 / (pi AR 0.8) and 1.2 sin^2 alpha stalled, counted only as far as it is under the sea (`Fin.WetShare`; the
@@ -424,7 +443,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   a player their own (the `own` and `dock` tests). `tools/measure/boats/bell.mjs [--film <folder>]`.
   **Resting (B197's rule kept):** a moored raft rests
   (`Boat.Settle`): its hull off, its body kinematic, set each physics step on the sea's height there and laid to its
-  slope (`Boat.Ride`, five heights a step), the sail not shaped; it stirs (`Boat.Stir`) when someone is aboard,
+  slope (`Boat.Ride`, five heights a step; over 300 m from the camera every fourth step, T85), the sail not shaped; it stirs (`Boat.Stir`) when someone is aboard,
   something lies on it, it is untied, shoved, or struck by a moving body, and an own raft rests again after 15 s
   tied, empty and still. Only the host rests a boat (a copy is moved by the host). An own raft tied to a post is saved tied, and loads tied to the same post on the same line (B226, save version 16; `measure/land/landing.mjs tied`). `measure/land/landing.mjs moored`;
   `make/net.mjs <folder> 1000 local moored` (`../Net/CLAUDE.md`).

@@ -60,6 +60,28 @@ New ones are added here by the curator, newest last.
 - 2026-11-25: For the push while tokens are plentiful the user lifts the feature pause for work that needs no Unity
   ("Yes, no-Unity features go ahead"): rules are built and tested on branches, the PC's Unity queue stays on defects
   first. Storm gusts top out at about 1.4 times the wind (B327). The Mac may build again when a session is open there.
+- 2026-11-25 and 26, the user on what is built without Unity while the defects are mended (each is on its task's issue):
+  the loop's pace (deadlines in minutes of play, pay by the slowest boat's time, storms every 45 minutes with 15 of
+  signs and a calm lane to the city, the ship ordered at the city, pay on delivery and more asks nearby); the economy
+  closed, the crew given things to spend on; fog (the dock's bell rings by itself, the reef's surf heard from 200 to
+  700 m); the golden pictures approved now from one sheet; a bare dugout is meant to be tippy; the volcano a far island,
+  later; updates by channel with a hold and a way back, the feed a public releases repository
+  (anweather/boat-releases); mini games (the village set, fireside games, boards and cards); chance allowed in games
+  the players choose, shuffled by hand in full view (D40).
+- 2026-11-26, the user on the great cities: each its own, from its island's ground, its towns taking after it; the
+  bizarre one is the city on the sleeping giant's back (nothing cut into the giant, a floating quay); a city is about
+  eight minutes to walk end to end; the great building, the market and a few shops have insides, houses are fronts;
+  five themes a world drawn from about eight; and cities are named in words everywhere (signs, charts, villagers):
+  this sets aside the no-words rule (D7, D16) for cities, to be written as a decision.
+- 2026-11-26, the user on words and furniture: "Words are OK now. Just don't overdo it with too many words. Better to
+  show and don't tell when we can." A thing is known first by what it shows (a sign carries a thing or a picture); a
+  written word only where a picture cannot say it. And "Cities and regions should also have unique furniture in
+  addition to architecture": each city's theme has its own furniture from its own ground, and its towns take the forms.
+- 2026-11-26, the user, the rule on words made plain: "City folks and villagers will have dialog and are allowed to say
+  where they live. The big thing I want to avoid is a bunch of text in the user interface like 'press x to row' or
+  whatever. That's a no no. But words that fit in world are totally fine." Words that belong to the world (speech,
+  signs, names, the chart) are welcome; interface text that tells the player what to press or do stays out. To be
+  written as a decision amending D7 and D16.
 
 ## Releases
 

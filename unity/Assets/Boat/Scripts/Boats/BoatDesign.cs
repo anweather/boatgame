@@ -126,6 +126,8 @@ public class BoatDesign
     /// <summary>The sail's push acts this high above the mast's foot (m).</summary>
     public float MastArm => sailHeight + depth * 0.5f;
     public const float TurnDamping = 0.005f;
+
+    public const float MostSpin = 7f;
     public const float Damping = 0.01f, DampedUpTo = ShipPlan.MassOf247;
     public float LinearDamping => Damping * Mathf.Min(1f, DampedUpTo / Mathf.Max(mass, 1f));
     public float MastStrength => mastStrength > 0f ? mastStrength : sailArea * MastArm * (squareSail ? 1.15f : 1.3f) * 230f;

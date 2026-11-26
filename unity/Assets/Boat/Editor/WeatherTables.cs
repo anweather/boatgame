@@ -456,7 +456,7 @@ public static class WeatherTables
                 }
                 lastGreat = st.arrives;
             }
-            float sea = waves ? SeaAhead.HighestSea(seed, place, st, pace) : float.NaN;
+            float sea = waves ? SeaOfWeatherAhead.HighestSea(seed, place, st, pace) : float.NaN;
             if (!float.IsNaN(sea))
             {
                 seaMost = System.Math.Max(seaMost, sea);
@@ -533,7 +533,7 @@ public static class WeatherTables
             }
             if (sea && k % 2 == 0)
             {
-                float h = SeaAhead.Sea(seed, place, t, pace, waves, energy, scratch, s);
+                float h = SeaOfWeatherAhead.Sea(seed, place, t, pace, waves, energy, scratch, s);
                 if (h > seaMost)
                 {
                     seaMost = h;
@@ -580,7 +580,7 @@ public static class WeatherTables
             double world = from + n * step * 60.0;
             float k = samples > 0 ? (float)n / samples : 0f;
             var place = Vector2.Lerp(home.DockHead, to, k);
-            float windHs = SeaAhead.Sea(seed, place, world, pace, waves, energy, scratch, s);
+            float windHs = SeaOfWeatherAhead.Sea(seed, place, world, pace, waves, energy, scratch, s);
             float windPeriod = waves.MeanPeriod;
             var windWay = Vector2.zero;
             for (int i = 0; i < waves.drawn; i++) windWay += waves.waves[i].dir * (waves.waves[i].a * waves.waves[i].a);
@@ -617,7 +617,7 @@ public static class WeatherTables
             double bearing = i * 137.50777 * System.Math.PI / 180.0, far = 2000.0 + i * 7919 % 50 * 1000.0;
             var place = centre + new Vector2((float)(System.Math.Sin(bearing) * far), (float)(System.Math.Cos(bearing) * far));
             double world = 600.0 + i * 2161.3;
-            float hs = SeaAhead.Sea(seed, place, world, pace, waves, energy, scratch, s);
+            float hs = SeaOfWeatherAhead.Sea(seed, place, world, pace, waves, energy, scratch, s);
             waves.Advance(world, place.x, place.y);
             var (height, velocity) = waves.Sample(new Vector2(3.7f, -1.9f));
             var moved = waves.Displacement(Vector2.zero);

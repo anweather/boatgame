@@ -29,6 +29,7 @@ public interface IShared
     Transform Deck { get; }
     void AskOwnRaft(Vector3 feet, Vector2 facing);
     void SharePrint(Vector3 at, Vector3 forward, bool left);
+    bool IsOwnedByServer { get; }
 }
 
 public static class Crews
