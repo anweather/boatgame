@@ -644,10 +644,21 @@ public partial class Sky : MonoBehaviour
         var eye = cam != null ? cam.transform.position : Vector3.zero;
         float over = eye.y - (Sea.Instance != null ? Sea.Instance.level : 0f);
         Far.Lit(dir, eye.y * 0.001f);
-        var shape = WorldShapes.Now;
-        var at = new Vector2(eye.x, eye.z);
-        Far.Decked(i => regionMade ? FarHaze.Along(FarHaze.Way(i), at, over, cloudBase, shape, DeckAt) : default);
+        hazeShape = WorldShapes.Now;
+        hazeEye = new Vector2(eye.x, eye.z);
+        hazeOver = over;
+        deckAt ??= DeckAt;
+        deckAlong ??= DeckAlong;
+        Far.Decked(deckAlong);
     }
+
+    IWorldShape hazeShape;
+    Vector2 hazeEye;
+    float hazeOver;
+    System.Func<Vector2, float> deckAt;
+    System.Func<int, FarHaze.Deck> deckAlong;
+
+    FarHaze.Deck DeckAlong(int i) => regionMade ? FarHaze.Along(FarHaze.Way(i), hazeEye, hazeOver, cloudBase, hazeShape, deckAt) : default;
 
     float DeckAt(Vector2 xz)
     {
