@@ -196,6 +196,31 @@ public class SandPatch : MonoBehaviour
         return height > 0f;
     }
 
+    public bool SandUnder(Vector2 at, float within, float wider, System.Action<float, float> done)
+    {
+        if (!Live || now == null) return false;
+        int r = Mathf.CeilToInt(wider / SandPatchPlan.Texel) + 1, n = r * 2 + 1;
+        int fx = Mathf.Clamp(Mathf.FloorToInt((at.x - corner.x) / SandPatchPlan.Texel) - r, 0, SandPatchPlan.Texels - n);
+        int fz = Mathf.Clamp(Mathf.FloorToInt((at.y - corner.y) / SandPatchPlan.Texel) - r, 0, SandPatchPlan.Texels - n);
+        var at0 = corner;
+        AsyncGPUReadback.Request(now, 0, fx, n, fz, n, 0, 1, req =>
+        {
+            if (this == null || req.hasError || corner != at0) return;
+            var data = req.GetData<Vector2>();
+            float high = float.NegativeInfinity, low = float.PositiveInfinity;
+            for (int z = 0; z < n; z++)
+                for (int x = 0; x < n; x++)
+                {
+                    var w = new Vector2(at0.x + (fx + x + 0.5f) * SandPatchPlan.Texel, at0.y + (fz + z + 0.5f) * SandPatchPlan.Texel);
+                    float d2 = (w - at).sqrMagnitude, top = data[z * n + x].x + data[z * n + x].y;
+                    if (d2 <= within * within) high = Mathf.Max(high, top);
+                    if (d2 <= wider * wider) low = Mathf.Min(low, top);
+                }
+            if (!float.IsInfinity(high)) done(high, Mathf.Min(low, high));
+        });
+        return true;
+    }
+
     readonly List<SandPatchPlan.Stamp> touches = new();
 
     public void Touch(SandPatchPlan.Stamp s) => touches.Add(s);

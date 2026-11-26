@@ -55,7 +55,7 @@ The rest, each in its area's file:
 - `measure/land/shrine.mjs`, `views/near/shrine-views.txt`: `../unity/docs/islands-and-land.md`.
 - `measure/land/beach.mjs` (wet sand and footprints): `../unity/docs/islands-and-land.md`.
 - `measure/land/mould-shelf.mjs [--pictures <folder>]` (B231: the shelf of moulds, a mould taken, used and put back, saved and loaded) and `make/net.mjs <folder> 60 local shelf`: `../unity/Assets/Boat/Scripts/Land/CLAUDE.md`.
-- `measure/land/sandcastle.mjs` (scooping, stamping, knocking down, the sea): `../unity/Assets/Boat/Scripts/Land/CLAUDE.md`.
+- `measure/land/castle-wash.mjs` (L19: a castle on the wash's edge, the gap under it through ten waves), `measure/land/sandcastle.mjs` (scooping, stamping, knocking down, the sea): `../unity/Assets/Boat/Scripts/Land/CLAUDE.md`.
 - `measure/land/hands-ashore.mjs [--film <folder>]` (B217: each loose thing carried, every holding wrist against the drawn thing) and `make/net.mjs <folder> 100 local ashore`: `../unity/Assets/Boat/Scripts/Land/CLAUDE.md`.
 - `measure/play/hurried-deeds.mjs [--times 4] [--as-before]` (B225: seated and hurried, the oars' dip sounds to each stroke drawn and the bucket's dips a second): `../unity/Assets/Boat/Scripts/Play/CLAUDE.md`.
 - `measure/land/sand-hands.mjs [--film <folder>]` (down at the sand, B216: dig, carry and pour handfuls, push a channel, pat, a double handful, the sand's total read back after each) and `make/net.mjs <folder> 90 local sandhands` (the same seen by a second player): `../unity/Assets/Boat/Scripts/Land/CLAUDE.md`.

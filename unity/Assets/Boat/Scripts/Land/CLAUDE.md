@@ -493,6 +493,16 @@ Shared as `NetWorld`'s `LooseShared` list and the pulls list (RPCs `TakeRpc`,
   height at their middle; water there knocks a castle down at once and wears
   the mound away at `WashesBy` (0.12 m a second under water: about 3 s for a
   full one), until it is gone.
+- **On the sand under it (L19):** a castle's foot follows the highest soft sand under its tower (`SandPatch.SandUnder`,
+  read back from the GPU for up to `LooksAtOnce` (4) castles every `seaEvery`), down and never up: the run-up of the
+  waves smooths the soft sand where the sea's own height at the heap's middle never reaches (`Wash` above), and the
+  castle was left floating (27.5 cm, `castle-wash.mjs` at 0.3 m over the still water, before). The host lowers the
+  heap in the book (`SandcastleBook.Settle`, shared with how far it has sunk, `sunk`); every machine also draws the
+  tower on its own sand there and blends its base down to the lowest sand round its foot (a skirt out to 1.6 times
+  the tower's foot). Sunk past half the tower (`SlumpsPast`, 0.12 m) it slumps: to the mound left (a scooped one) or
+  gone (a poured one). The first reading after a stamp sets the foot without counting. After: 0.0 cm at every
+  reading; at 0.3 m it followed the sand down 8 cm and slumped 13.8 s into the swell, at 0.37 m 19 s in, at 0.45 m
+  the wash does not reach it. `SANDCASTLE castle n slumped` in the log.
 - At most `most` (40) heaps; the oldest go first. Drawn as one mesh of damp
   sand (`Heaped sand.mat`, rebuilt only when a heap changes).
 - **Shared:** the host keeps the heaps (`NetWorld`'s `heaps` list,
@@ -505,6 +515,8 @@ Shared as `NetWorld`'s `LooseShared` list and the pulls list (RPCs `TakeRpc`,
   wrecked): with the sea calmed, a mound just above the still water and a
   castle on it, another higher up, the low one walked into, then the swell
   back: the sea takes the low mound, the high castle stands.
+- `node tools/measure/land/castle-wash.mjs [--above 0.3] [--seconds 100] [--pictures <folder>]` (L19): a castle on
+  the wash's edge through about ten waves, the gap from its lowest point down to the sand under it each half second.
 - `node tools/make/net.mjs <folder> 70 local castles` (`Net/NetCastleTest`): the
   joiner scoops, stamps with the wreck's mould and walks into it; the two
   machines' heaps held against each other once a second.
