@@ -2,6 +2,14 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // The great cities' building types and furniture as building kit recipes (C31, D18): eight cities a world can draw from (the chalk city on green downs, the terraced cone, the white grid on salt pans, the bone city on a whalefall, the city on the sleeping giant's back, the stilt city in the mangroves, the town in the mushroom caps, the cliff city of the birds), each with its building types and its furniture made from its own island's entries alone, and the shapes they share (a walled shell, an inside's floor and faces, a sign: a thing hung out and a board for a name in the city's own lettering). A city is asked for by its name, its biome or its great site's id, a type by its name or its role; Make sizes a type to a plot's frontage and depth, Street gives a row of houses no two alike, from the seed.
+public static class FurnitureKind
+{
+    public const string Seat = "seat", Bed = "bed", Table = "table", Store = "store", Lamp = "lamp", Hearth = "hearth", MarketStall = "stall", Sign = "sign", Water = "water", Tie = "tie";
+    public static readonly string[] Common = { Seat, Bed, Table, Store, Lamp, Hearth, MarketStall, Sign, Water, Tie };
+
+    public static bool IsCommon(string kind) => System.Array.IndexOf(Common, kind) >= 0;
+}
+
 public sealed class KitType
 {
     public readonly string name, tells;
@@ -9,6 +17,14 @@ public sealed class KitType
     public readonly bool open;
     public readonly float frontage, depth;
     public readonly System.Action<KitRecipe> make;
+    public string kind = "", stands = "", use = "";
+
+    public string Kind => kind.Length > 0 ? kind : name;
+
+    public bool Common => FurnitureKind.IsCommon(Kind);
+
+    public static KitType Piece(string kind, string name, float frontage, float depth, System.Action<KitRecipe> make, string tells, string stands = "", string use = "") =>
+        new KitType(name, BuildingRole.Furniture, false, frontage, depth, make, tells) { kind = kind, stands = stands, use = use };
 
     public KitType(string name, BuildingRole role, bool open, float frontage, float depth, System.Action<KitRecipe> make, string tells)
     {

@@ -10,6 +10,7 @@ public static class Program
     {
         string what = args.Length > 0 ? args[0] : "census";
         if (what == "buildings") return BuildingSheet.Run(args);
+        if (what == "furniture") return FurnitureAudit.Run(args);
         int seed = args.Length > 1 ? int.Parse(args[1]) : 1;
         switch (what)
         {

@@ -29,6 +29,8 @@ public sealed class KitHinge
     }
 }
 
+public enum RestPose { Seat, Floor, Edge, Astride, Slung, Lean, Lying }
+
 public readonly struct KitRest
 {
     public readonly Vector3 at;
@@ -36,15 +38,36 @@ public readonly struct KitRest
     public readonly bool lying;
     public readonly int takes;
     public readonly string piece;
+    public readonly RestPose pose;
 
-    public KitRest(Vector3 at, float facing, bool lying, int takes, string piece)
+    public KitRest(Vector3 at, float facing, bool lying, int takes, string piece) : this(at, facing, lying ? RestPose.Lying : RestPose.Seat, takes, piece) { }
+
+    public KitRest(Vector3 at, float facing, RestPose pose, int takes, string piece)
     {
         this.at = at;
         this.facing = facing;
-        this.lying = lying;
+        this.pose = pose;
+        lying = pose == RestPose.Lying;
         this.takes = takes;
         this.piece = piece;
     }
+
+    public static float Lowest(RestPose pose) => pose switch
+    {
+        RestPose.Floor or RestPose.Lying => 0f,
+        RestPose.Edge => 0.2f,
+        RestPose.Lean => 0.6f,
+        _ => 0.3f,
+    };
+
+    public static float Highest(RestPose pose) => pose switch
+    {
+        RestPose.Floor => 0.3f,
+        RestPose.Lean => 1.3f,
+        RestPose.Lying => 1.6f,
+        RestPose.Slung or RestPose.Astride => 1f,
+        _ => 0.8f,
+    };
 
     public Vector3 Way => Quaternion.Euler(0f, facing, 0f) * Vector3.forward;
 }
@@ -148,6 +171,8 @@ public sealed class KitRecipe
 
     public void Rest(Vector3 at, float facing, bool lying, int takes = 1) => rests.Add(new KitRest(at, facing, lying, takes, type));
 
+    public void Rest(Vector3 at, float facing, RestPose pose, int takes = 1) => rests.Add(new KitRest(at, facing, pose, takes, type));
+
     public void Door(float x, float wide, float high, float z = 0f, float y = -1f) => doors.Add(new KitDoor(new Vector3(x, y < 0f ? floor : y, z), wide, high));
 
     public void Place(KitRecipe piece, float x, float z, float turnY, float y = -1f)
@@ -158,8 +183,22 @@ public sealed class KitRecipe
         parts.AddRange(piece.parts);
         partLooks.AddRange(piece.partLooks);
         foreach (var s in piece.near) into.Add(s.Moved(by, to, s.part + first));
-        foreach (var r in piece.rests) rests.Add(new KitRest(to + by * r.at, r.facing + turnY, r.lying, r.takes, piece.type));
+        foreach (var r in piece.rests) rests.Add(new KitRest(to + by * r.at, r.facing + turnY, r.pose, r.takes, piece.type));
         placed.Add(piece.type);
+    }
+
+    public KitRecipe Restyled(System.Func<string, string> look)
+    {
+        var r = new KitRecipe(city, type, role, open, frontage, depth, seed, variant) { floor = floor, sign = sign, waterline = waterline, hinge = hinge };
+        r.parts.AddRange(parts);
+        foreach (var l in partLooks) r.partLooks.Add(look(l));
+        foreach (var s in near) r.near.Add(s.Looked(look(s.look)));
+        foreach (var s in inside) r.inside.Add(s.Looked(look(s.look)));
+        foreach (var s in block) r.block.Add(s.Looked(look(s.look)));
+        r.doors.AddRange(doors);
+        r.rests.AddRange(rests);
+        r.placed.AddRange(placed);
+        return r;
     }
 
     public IEnumerable<KitSolid> All

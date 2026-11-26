@@ -287,12 +287,105 @@ public class CityBuildingsTests
         foreach (var (c, r) in Pieces())
             foreach (var rest in r.rests)
             {
-                Assert.That(rest.at.y, Is.InRange(0.3f, 0.8f), $"{c.id} {r.type}");
+                Assert.That(rest.at.y, Is.InRange(KitRest.Lowest(rest.pose), KitRest.Highest(rest.pose)), $"{c.id} {r.type}, {rest.pose}");
+                Assert.AreEqual(rest.pose == RestPose.Lying, rest.lying, $"{c.id} {r.type}");
                 Assert.That(rest.at.x, Is.InRange(0f, r.frontage), $"{c.id} {r.type}");
                 Assert.That(rest.at.z, Is.InRange(0f, r.depth), $"{c.id} {r.type}");
                 Assert.GreaterOrEqual(rest.takes, 1);
                 Assert.AreEqual(1f, rest.Way.magnitude, 1e-3f);
             }
+    }
+
+    [Test]
+    public void EveryCityHasEachCommonPieceOfFurnitureAndItsSeatsAndBedsSayHowOneRests()
+    {
+        foreach (var c in KitBuildings.All)
+        {
+            foreach (var kind in new[] { FurnitureKind.Seat, FurnitureKind.Bed, FurnitureKind.Table, FurnitureKind.Store, FurnitureKind.Lamp, FurnitureKind.Hearth, FurnitureKind.MarketStall, FurnitureKind.Sign })
+                Assert.IsTrue(c.furniture.Any(f => f.Kind == kind), $"{c.id} has a {kind}");
+            foreach (var f in c.furniture.Where(f => f.Kind == FurnitureKind.Seat || f.Kind == FurnitureKind.Bed))
+            {
+                var r = KitBuildings.Furniture(c.id, f.name);
+                Assert.IsNotEmpty(r.rests, $"{c.id} {f.name}");
+                Assert.IsTrue(r.rests.All(x => x.lying == (f.Kind == FurnitureKind.Bed)), $"{c.id} {f.name}");
+            }
+        }
+    }
+
+    [Test]
+    public void EveryCityHasThreePiecesOfAKindNoOtherCityHasEachSayingWhereItStandsAndWhatAHandDoesAtIt()
+    {
+        foreach (var c in KitBuildings.All)
+        {
+            var own = KitFurnitureFade.Own(c).Where(f => f.stands.Length > 0 && f.use.Length > 0).ToList();
+            Assert.That(own.Count, Is.GreaterThanOrEqualTo(3), $"{c.id}: {string.Join(", ", own.Select(f => f.name))}");
+            foreach (var f in own)
+                foreach (var other in KitBuildings.All.Where(o => o != c))
+                    Assert.IsFalse(other.furniture.Any(o => o.Kind == f.Kind), $"{c.id} {f.name} has a match in {other.id}");
+        }
+    }
+
+    [Test]
+    public void TheLikenessOfShapesIgnoresLooksAndTurnsAndTellsShapesApart()
+    {
+        var bed = KitBuildings.Furniture("chalk", "box bed");
+        Assert.AreEqual(1f, KitLikeness.Between(bed, bed), 1e-4f);
+        Assert.AreEqual(1f, KitLikeness.Between(bed, bed.Restyled(_ => CityLooks.Stone)), 1e-4f);
+        var turned = new KitRecipe("chalk", "turned", BuildingRole.Furniture, false, bed.depth, bed.frontage, 0);
+        turned.Place(bed, bed.depth * 0.5f, bed.frontage * 0.5f, 90f, 0f);
+        Assert.That(KitLikeness.Between(bed, turned), Is.GreaterThan(0.95f));
+        Assert.That(KitLikeness.Between(bed, KitBuildings.Furniture("hulks", "rope coil")), Is.LessThan(0.4f));
+    }
+
+    [Test]
+    public void NoTwoCitiesPiecesOfTheSameKindAreAlikeInShape()
+    {
+        var faults = new List<string>();
+        var all = KitBuildings.All.SelectMany(c => c.furniture.Where(f => f.Common).Select(f => (c, f, s: KitLikeness.Of(KitBuildings.Furniture(c.id, f.name))))).ToList();
+        float most = 0f;
+        for (int i = 0; i < all.Count; i++)
+            for (int j = i + 1; j < all.Count; j++)
+            {
+                if (all[i].c == all[j].c || all[i].f.Kind != all[j].f.Kind) continue;
+                float l = KitLikeness.Between(all[i].s, all[j].s);
+                most = Mathf.Max(most, l);
+                if (l >= KitLikeness.Bound) faults.Add($"{all[i].c.id} {all[i].f.name} and {all[j].c.id} {all[j].f.name}: {l:0.00}");
+            }
+        TestContext.Out?.WriteLine($"the likeliest two pieces of a kind: {most:0.00} (bound {KitLikeness.Bound:0.00})");
+        None(faults);
+    }
+
+    [Test]
+    public void TownsTakeTheirCitysFurnitureByTheFadingRuleInTheirOwnLooks()
+    {
+        foreach (var c in KitBuildings.All)
+        {
+            CollectionAssert.AreEquivalent(c.furniture, KitFurnitureFade.Takes(c, 0.2f, false, 1), c.id);
+            CollectionAssert.AreEquivalent(c.furniture.Where(f => f.Common), KitFurnitureFade.Takes(c, 0.5f, false, 1), c.id);
+            var own = KitFurnitureFade.Own(c);
+            var seen = new HashSet<string>();
+            for (int seed = 1; seed <= 40; seed++)
+            {
+                var edge = KitFurnitureFade.Takes(c, 0.9f, false, seed);
+                Assert.AreEqual(1, edge.Count, c.id);
+                Assert.IsTrue(own.Contains(edge[0]), $"{c.id}: {edge[0].name}");
+                Assert.AreEqual(edge[0], KitFurnitureFade.Takes(c, 0.9f, false, seed)[0]);
+                Assert.AreEqual(edge[0], KitFurnitureFade.Takes(c, 0.2f, true, seed)[0], "between two cities a town takes a curiosity only");
+                seen.Add(edge[0].name);
+            }
+            Assert.Greater(seen.Count, 1, $"{c.id}: the edge's towns borrow different pieces");
+            Assert.IsEmpty(KitFurnitureFade.Takes(c, 1.2f, false, 1), c.id);
+            var paints = new Dictionary<string, string>();
+            foreach (var l in CityLooks.For(c.id)) paints[l.paint] = "town." + l.paint;
+            foreach (var f in c.furniture)
+            {
+                var piece = KitBuildings.Furniture(c.id, f.name);
+                var town = KitFurnitureFade.InOwnLooks(piece, paints);
+                Assert.IsFalse(town.Looks.Any(l => CityLooks.Of(l)?.city == c.id), $"{c.id} {f.name} keeps a look of the city's");
+                CollectionAssert.AreEqual(piece.All.Select(s => s.at), town.All.Select(s => s.at), $"{c.id} {f.name}");
+                Assert.AreEqual(1f, KitLikeness.Between(piece, town), 1e-4f);
+            }
+        }
     }
 
     [Test]

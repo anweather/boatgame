@@ -21,17 +21,23 @@ public static class RookeryKit
         },
         new[]
         {
-            new KitType("basalt seat", BuildingRole.Furniture, false, 1.2f, 0.5f, Seat, "a basalt block seat with a tussock cushion; sit"),
-            new KitType("feather bed", BuildingRole.Furniture, false, 2f, 1.1f, Bed, "a shelf of basalt with a feather quilt, against the cave's wall; lie"),
-            new KitType("basalt table", BuildingRole.Furniture, false, 1.3f, 0.8f, Table, "a basalt slab on two blocks"),
-            new KitType("egg basket", BuildingRole.Furniture, false, 0.6f, 0.6f, Basket, "a scrub-wicker basket of eggs packed in tussock: the store"),
-            new KitType("oil bowl", BuildingRole.Furniture, false, 0.4f, 0.4f, Lamp, "seabird oil burning in a basalt bowl on a scrub stand"),
-            new KitType("basalt hearth", BuildingRole.Furniture, false, 1.4f, 1f, Hearth, "a basalt hearth against the rock, tussock for the fire"),
-            new KitType("egg stall", BuildingRole.Furniture, false, 2f, 1.2f, Stall, "a scrub counter of egg baskets under a tussock shade"),
-            new KitType("windlass", BuildingRole.Furniture, false, 1.6f, 1f, Windlass, "the lift's drum on two basalt blocks, its rope down the cliff"),
-            new KitType("cistern", BuildingRole.Furniture, false, 1.2f, 1.2f, Cistern, "a basalt-walled cistern catching rain off the rock"),
-            new KitType("ledge rail", BuildingRole.Furniture, false, 2.4f, 0.3f, Rail, "a scrub rail on posts at a ledge's edge, leaned on to watch the birds"),
-            new KitType("sign", BuildingRole.Furniture, false, 1.4f, 0.5f, SignPiece, "an egg hung from a scrub bracket over a pecked basalt board"),
+            KitType.Piece(FurnitureKind.Seat, "basalt seat", 1.2f, 1f, Seat, "a ledge seat: a slab left jutting from the rock when the room was cut, nothing under it, sat on with the legs hanging, a tussock cushion; sit"),
+            KitType.Piece(FurnitureKind.Bed, "feather bed", 2f, 1.1f, Bed, "a shelf cut in the cliff: a basalt shelf jutting from the rock under an overhang, a feather quilt on it; lie"),
+            KitType.Piece(FurnitureKind.Table, "basalt table", 1.3f, 0.9f, Table, "a slab jutting from a rock pillar at a table's height, a scrub strut wedged under its edge"),
+            KitType.Piece(FurnitureKind.Store, "cleit", 1.2f, 1f, Cleit, "a cleit: a little dry-stone basalt hut with gaps left in its courses and a tussock turf cap, where the wind dries the birds and eggs are kept"),
+            KitType.Piece(FurnitureKind.Lamp, "oil bowl", 0.4f, 0.4f, Lamp, "seabird oil burning in a basalt bowl on a scrub stand"),
+            KitType.Piece(FurnitureKind.Hearth, "basalt hearth", 1.4f, 1f, Hearth, "a hearthstone behind a curved wind wall of basalt stones, open away from the cliff's wind, tussock for the fire"),
+            KitType.Piece(FurnitureKind.MarketStall, "egg stall", 2f, 1.2f, Stall, "a counter ledge cut out of the rock face under an overhang, egg baskets on it"),
+            KitType.Piece("", "windlass", 1.6f, 1f, Windlass, "the lift's drum on two basalt blocks, its rope down the cliff",
+                "at the head of every lift between the ledges and at the landing", "turn the drum's ends with both hands to bring the lift up; a second pair of hands makes it quick"),
+            KitType.Piece(FurnitureKind.Water, "cistern", 1.2f, 1.2f, Cistern, "a basalt-walled cistern catching rain off the rock"),
+            KitType.Piece("", "ledge rail", 2.4f, 0.3f, Rail, "a scrub rail on posts at a ledge's edge, leaned on to watch the birds",
+                "along every ledge street's open edge", "lean on it to look down the cliff; hold it with a hand in the wind; sit"),
+            KitType.Piece("", "egg basket", 0.6f, 0.6f, Basket, "a fowler's basket: a deep scrub-wicker basket with a rope bail and its coil of line, lowered over the edge to the nest ledges",
+                "on every gallery porch, by the windlasses and at the egg sellers'", "take its line in both hands and lower it over a ledge's edge to a fowler below, or haul it up full; carry it by its bail"),
+            KitType.Piece("", "nest ledge", 2f, 0.5f, NestLedge, "a face of basalt cut with rows of little ledges and holes where the birds are let nest within a fowler's reach",
+                "on the gallery houses' fronts and at the nest-ledge huts", "reach into a ledge with one hand and take an egg, or leave it; a marked ledge is someone's"),
+            KitType.Piece(FurnitureKind.Sign, "sign", 0.9f, 0.5f, SignPiece, "a pecked basalt slab stood leaning against the rock on a step, a guano-whitened egg in a cup on its top"),
         });
 
     static void Cave(KitRecipe r, float x0, float z0, float w, float d, float high)
@@ -182,30 +188,41 @@ public static class RookeryKit
 
     static void Seat(KitRecipe r)
     {
-        KitBuildings.Slab(r, KitPart.Footing, Basalt, new Vector3(0f, 0f, 0f), new Vector3(1.2f, 0.4f, 0.5f));
-        KitParts.Panel(r, Tussock, new Vector3(0.05f, 0.4f, 0.05f), new Vector3(1.15f, 0.47f, 0.45f));
-        r.Rest(new Vector3(0.6f, 0.47f, 0.25f), 180f, false, 2);
+        KitBuildings.Slab(r, KitPart.Wall, Basalt, new Vector3(0f, 0f, 0.6f), new Vector3(1.2f, 1.2f, 1f));
+        KitBuildings.Slab(r, KitPart.Plank, Basalt, new Vector3(0f, 0.32f, 0f), new Vector3(1.2f, 0.45f, 0.6f));
+        KitParts.Panel(r, Tussock, new Vector3(0.05f, 0.45f, 0.1f), new Vector3(1.15f, 0.5f, 0.55f));
+        r.Rest(new Vector3(0.6f, 0.5f, 0.2f), 180f, RestPose.Edge, 2);
     }
 
     static void Bed(KitRecipe r)
     {
-        KitBuildings.Slab(r, KitPart.Wall, Basalt, new Vector3(0f, 0f, 0f), new Vector3(2f, 0.5f, 1.1f));
-        KitBuildings.Slab(r, KitPart.Floor, Feather, new Vector3(0.05f, 0.5f, 0.05f), new Vector3(1.95f, 0.68f, 1.05f));
-        r.Rest(new Vector3(1f, 0.68f, 0.55f), 90f, true);
+        KitBuildings.Slab(r, KitPart.Wall, Basalt, new Vector3(0f, 0f, 0.8f), new Vector3(2f, 1.7f, 1.1f));
+        KitBuildings.Slab(r, KitPart.Plank, Basalt, new Vector3(0f, 0.36f, 0f), new Vector3(2f, 0.5f, 0.8f));
+        KitBuildings.Slab(r, KitPart.Plank, Basalt, new Vector3(0f, 1.55f, 0.35f), new Vector3(2f, 1.7f, 0.8f));
+        KitBuildings.Slab(r, KitPart.Floor, Feather, new Vector3(0.05f, 0.5f, 0.05f), new Vector3(1.95f, 0.66f, 0.78f));
+        r.Rest(new Vector3(1f, 0.66f, 0.42f), 90f, true);
     }
 
     static void Table(KitRecipe r)
     {
-        KitBuildings.Slab(r, KitPart.Footing, Basalt, new Vector3(0.1f, 0f, 0.15f), new Vector3(0.35f, 0.66f, 0.65f));
-        KitBuildings.Slab(r, KitPart.Footing, Basalt, new Vector3(0.95f, 0f, 0.15f), new Vector3(1.2f, 0.66f, 0.65f));
-        KitBuildings.Slab(r, KitPart.Plank, Basalt, new Vector3(0f, 0.66f, 0f), new Vector3(1.3f, 0.76f, 0.8f));
+        KitBuildings.Slab(r, KitPart.Wall, Basalt, new Vector3(0.35f, 0f, 0.6f), new Vector3(0.95f, 0.72f, 0.9f));
+        KitBuildings.Slab(r, KitPart.Plank, Basalt, new Vector3(0f, 0.62f, 0f), new Vector3(1.3f, 0.74f, 0.9f));
+        KitParts.Beam(r, Scrub, new Vector3(0.15f, 0f, 0.2f), new Vector3(0.15f, 0.62f, 0.15f), 0.05f);
     }
 
-    static void Basket(KitRecipe r)
+    static void Cleit(KitRecipe r)
     {
-        KitParts.Tub(r, Scrub, new Vector3(0.3f, 0f, 0.3f), 0.5f, 0.35f);
-        r.Begin(KitPart.Panel, Egg);
-        r.Add(SolidShape.Dome, Egg, new Vector3(0.3f, 0.4f, 0.3f), new Vector3(0.42f, 0.12f, 0.42f), Quaternion.identity);
+        for (int k = 0; k < 4; k++)
+        {
+            float y = k * 0.24f, o = k * 0.04f;
+            KitBuildings.Slab(r, KitPart.Wall, Basalt, new Vector3(0.05f + o, y, 0.05f + o), new Vector3(1.15f - o, y + 0.2f, 0.2f + o));
+            KitBuildings.Slab(r, KitPart.Wall, Basalt, new Vector3(0.05f + o, y, 0.8f - o), new Vector3(1.15f - o, y + 0.2f, 0.95f - o));
+            KitBuildings.Slab(r, KitPart.Wall, Basalt, new Vector3(0.05f + o, y, 0.2f + o), new Vector3(0.2f + o, y + 0.2f, 0.8f - o));
+            KitBuildings.Slab(r, KitPart.Wall, Basalt, new Vector3(1f - o, y, 0.2f + o), new Vector3(1.15f - o, y + 0.2f, 0.8f - o));
+        }
+        KitBuildings.Slab(r, KitPart.Wall, CityLooks.Opening, new Vector3(0.45f, 0f, 0.04f), new Vector3(0.75f, 0.7f, 0.06f));
+        r.Begin(KitPart.Pitch, Tussock);
+        r.Add(SolidShape.Dome, Tussock, new Vector3(0.6f, 1.08f, 0.5f), new Vector3(1.05f, 0.3f, 0.85f), Quaternion.identity);
     }
 
     static void Lamp(KitRecipe r)
@@ -217,20 +234,26 @@ public static class RookeryKit
 
     static void Hearth(KitRecipe r)
     {
-        KitBuildings.Slab(r, KitPart.Floor, Basalt, new Vector3(0f, 0f, 0f), new Vector3(1.4f, 0.12f, 0.9f));
-        KitParts.Footing(r, Basalt, new Vector3(0.7f, 0.12f, 0.45f), 0.35f, 0.18f, 6, 7);
-        KitParts.Panel(r, Tussock, new Vector3(1.1f, 0.12f, 0.6f), new Vector3(1.35f, 0.35f, 0.85f));
+        KitBuildings.Slab(r, KitPart.Floor, Basalt, new Vector3(0.3f, 0f, 0.1f), new Vector3(1.1f, 0.08f, 0.7f));
+        r.Begin(KitPart.Footing, Basalt);
+        for (int i = 0; i < 6; i++)
+        {
+            float a = Mathf.PI * (0.1f + 0.8f * i / 5f);
+            r.Add(SolidShape.Box, Basalt, new Vector3(0.7f - Mathf.Cos(a) * 0.55f, 0.28f, 0.35f + Mathf.Sin(a) * 0.5f), new Vector3(0.36f, 0.56f, 0.18f), Quaternion.Euler(0f, 90f - a * Mathf.Rad2Deg, 0f));
+        }
+        KitParts.Panel(r, Tussock, new Vector3(0.95f, 0.08f, 0.15f), new Vector3(1.25f, 0.3f, 0.4f));
     }
 
     static void Stall(KitRecipe r)
     {
-        KitBuildings.Legs(r, Scrub, 0.1f, 0.1f, 1.9f, 0.8f, 0.8f, 0.07f);
-        KitParts.Decking(r, Scrub, new Vector3(0f, 0.8f, 0f), 2f, 0.9f, 0.04f, 0.15f, false);
-        KitParts.Tub(r, Scrub, new Vector3(0.5f, 0.84f, 0.45f), 0.45f, 0.2f);
-        KitParts.Tub(r, Scrub, new Vector3(1.5f, 0.84f, 0.45f), 0.45f, 0.2f);
-        KitParts.Post(r, Scrub, new Vector3(0.1f, 0f, 1.1f), 2.1f, 0.07f);
-        KitParts.Post(r, Scrub, new Vector3(1.9f, 0f, 1.1f), 2.1f, 0.07f);
-        KitParts.Panel(r, Tussock, new Vector3(0f, 2.1f, 0f), new Vector3(2f, 2.22f, 1.2f));
+        KitBuildings.Slab(r, KitPart.Wall, Guano, new Vector3(0f, 0f, 0.9f), new Vector3(2f, 2.4f, 1.2f));
+        KitBuildings.Slab(r, KitPart.Plank, Basalt, new Vector3(0f, 0.75f, 0.2f), new Vector3(2f, 0.88f, 0.9f));
+        KitBuildings.Slab(r, KitPart.Plank, Basalt, new Vector3(0f, 2.25f, 0.1f), new Vector3(2f, 2.4f, 0.9f));
+        KitParts.Tub(r, Scrub, new Vector3(0.5f, 0.88f, 0.55f), 0.4f, 0.2f);
+        KitParts.Tub(r, Scrub, new Vector3(1.5f, 0.88f, 0.55f), 0.4f, 0.2f);
+        r.Begin(KitPart.Panel, Egg);
+        r.Add(SolidShape.Dome, Egg, new Vector3(0.5f, 1.1f, 0.55f), new Vector3(0.32f, 0.1f, 0.32f), Quaternion.identity);
+        r.Add(SolidShape.Dome, Egg, new Vector3(1.5f, 1.1f, 0.55f), new Vector3(0.32f, 0.1f, 0.32f), Quaternion.identity);
     }
 
     static void Windlass(KitRecipe r)
@@ -248,7 +271,40 @@ public static class RookeryKit
         KitParts.Post(r, Scrub, new Vector3(0.1f, 0f, 0.15f), 1f, 0.08f);
         KitParts.Post(r, Scrub, new Vector3(2.3f, 0f, 0.15f), 1f, 0.08f);
         KitParts.Beam(r, Scrub, new Vector3(0.05f, 1f, 0.15f), new Vector3(2.35f, 1f, 0.15f), 0.08f);
+        r.Rest(new Vector3(1.2f, 1f, 0.15f), 0f, RestPose.Lean, 2);
     }
 
-    static void SignPiece(KitRecipe r) => KitBuildings.Sign(r, Scrub, Basalt, Egg, new Vector3(0.1f, 1.2f, 0.15f), 1f, SolidShape.Dome, new Vector3(0.2f, 0.28f, 0.2f));
+    static void Basket(KitRecipe r)
+    {
+        KitParts.Tub(r, Scrub, new Vector3(0.25f, 0f, 0.3f), 0.38f, 0.5f);
+        r.Begin(KitPart.Panel, Egg);
+        r.Add(SolidShape.Dome, Egg, new Vector3(0.25f, 0.5f, 0.3f), new Vector3(0.3f, 0.08f, 0.3f), Quaternion.identity);
+        KitParts.Arch(r, CityLooks.Rope, null, 0.08f, 0.42f, 0.3f, 0.02f, 0.5f, 0f, 0.3f, 0.02f);
+        r.Begin(KitPart.Lashing, CityLooks.Rope);
+        r.Add(SolidShape.Round, CityLooks.Rope, new Vector3(0.48f, 0.05f, 0.42f), new Vector3(0.22f, 0.1f, 0.22f), Quaternion.identity);
+    }
+
+    static void NestLedge(KitRecipe r)
+    {
+        KitBuildings.Slab(r, KitPart.Wall, Guano, new Vector3(0f, 0f, 0.3f), new Vector3(2f, 1.9f, 0.5f));
+        for (int row = 0; row < 3; row++)
+            for (int k = 0; k < 4; k++)
+            {
+                float x = 0.15f + k * 0.47f, y = 0.5f + row * 0.48f;
+                KitBuildings.Slab(r, KitPart.Plank, Basalt, new Vector3(x, y, 0.05f), new Vector3(x + 0.35f, y + 0.05f, 0.3f));
+                KitBuildings.Slab(r, KitPart.Wall, CityLooks.Opening, new Vector3(x + 0.05f, y + 0.05f, 0.29f), new Vector3(x + 0.3f, y + 0.3f, 0.3f));
+            }
+        r.Begin(KitPart.Panel, Tussock);
+        r.Add(SolidShape.Dome, Tussock, new Vector3(0.32f, 1.51f, 0.17f), new Vector3(0.26f, 0.08f, 0.2f), Quaternion.identity);
+    }
+
+    static void SignPiece(KitRecipe r)
+    {
+        KitBuildings.Slab(r, KitPart.Footing, Basalt, new Vector3(0.05f, 0f, 0.1f), new Vector3(0.85f, 0.15f, 0.45f));
+        r.Begin(KitPart.Panel, Basalt);
+        r.Add(SolidShape.Box, Basalt, new Vector3(0.45f, 0.82f, 0.3f), new Vector3(0.7f, 1.3f, 0.14f), Quaternion.Euler(-9f, 0f, 0f));
+        KitParts.Panel(r, Guano, new Vector3(0.18f, 0.7f, 0.2f), new Vector3(0.72f, 1.1f, 0.22f));
+        r.Begin(KitPart.Tub, Egg);
+        r.Add(SolidShape.Dome, Egg, new Vector3(0.45f, 1.53f, 0.3f), new Vector3(0.14f, 0.2f, 0.14f), Quaternion.identity);
+    }
 }

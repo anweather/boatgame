@@ -21,18 +21,22 @@ public static class CapKit
         },
         new[]
         {
-            new KitType("puffball pouffe", BuildingRole.Furniture, false, 0.6f, 0.6f, Pouffe, "a dried puffball, springy; sit"),
-            new KitType("shelf bench", BuildingRole.Furniture, false, 1.6f, 0.6f, ShelfBench, "a shelf fungus grown out from a tuff block as a seat; sit"),
-            new KitType("cap bed", BuildingRole.Furniture, false, 2f, 1.2f, Bed, "a hollow carved in a cap-flesh block, lined with puffball down, a dyed cover; lie"),
-            new KitType("mushroom table", BuildingRole.Furniture, false, 1f, 1f, Table, "a stem with its cap, cut flat"),
-            new KitType("tuff niche", BuildingRole.Furniture, false, 1f, 0.5f, Niche, "a tuff block hollowed into shelves: the store"),
-            new KitType("lantern cap", BuildingRole.Furniture, false, 0.4f, 0.4f, LanternCap, "a glowing lantern cap hung from a shelf-fungus crook"),
-            new KitType("tuff stove", BuildingRole.Furniture, false, 1.2f, 1f, Stove, "a tuff box stove with a flue, away from the flesh walls"),
-            new KitType("parasol stall", BuildingRole.Furniture, false, 2f, 2.4f, Stall, "a counter of shelf fungus under a small cap on its stalk"),
-            new KitType("glow post", BuildingRole.Furniture, false, 0.5f, 0.5f, GlowPost, "a stalk carrying a jar of glow moss: the street's lamp"),
-            new KitType("tuff basin", BuildingRole.Furniture, false, 1f, 1f, Basin, "a basin cut in tuff where the drip from the caps is caught"),
-            new KitType("quern", BuildingRole.Furniture, false, 0.8f, 0.8f, Quern, "two tuff stones on a stand for grinding spore flour"),
-            new KitType("sign", BuildingRole.Furniture, false, 1.4f, 0.5f, SignPiece, "a loaf hung from a shelf-fungus bracket over a glow-lettered board"),
+            KitType.Piece(FurnitureKind.Seat, "puffball pouffe", 0.6f, 0.6f, Pouffe, "a dried puffball, springy; sit"),
+            KitType.Piece(FurnitureKind.Seat, "shelf bench", 1.6f, 0.6f, ShelfBench, "a shelf fungus grown out from a tuff block as a seat; sit"),
+            KitType.Piece(FurnitureKind.Bed, "cap bed", 2f, 1.2f, Bed, "a pod: half a young cap hollowed into a bowl and laid on two tuff chocks, lined with puffball down under a dyed cover; lie"),
+            KitType.Piece(FurnitureKind.Table, "mushroom table", 1f, 1f, Table, "a stem with its cap, cut flat"),
+            KitType.Piece(FurnitureKind.Store, "tuff niche", 1f, 0.5f, Niche, "a tuff block hollowed into shelves, stone so the damp and the spores stay out: the store"),
+            KitType.Piece(FurnitureKind.Lamp, "lantern cap", 0.6f, 0.6f, LanternCap, "three glowing lantern caps of different heights grown from one tuff base"),
+            KitType.Piece(FurnitureKind.Hearth, "tuff stove", 1.2f, 1f, Stove, "a tuff bowl brazier on three stubs under a tuff hood and flue that keeps the sparks off the caps"),
+            KitType.Piece(FurnitureKind.MarketStall, "parasol stall", 2f, 2.4f, Stall, "a counter of shelf fungus under a small cap on its stalk"),
+            KitType.Piece("", "glow post", 0.5f, 0.5f, GlowPost, "a moss lamp that must be fed: a stalk carrying a shelf-fungus cage of glow moss, a feeding cup of spore mash on a peg below it",
+                "along the rope bridges' heads and round the market, a lamp to a stair", "pour a handful of spore mash into its cup with a hand; an unfed lamp dims over three nights, the sign of a street gone empty"),
+            KitType.Piece(FurnitureKind.Water, "tuff basin", 1f, 1f, Basin, "a tuff basin on its stem under a cap's drip edge, where the drip from the caps is caught"),
+            KitType.Piece("", "quern", 0.8f, 0.8f, Quern, "two tuff stones on a stand for grinding spore flour",
+                "in the bakehouse and in every cap house's lower room", "turn the top stone by its peg with one hand, feed it spores with the other"),
+            KitType.Piece(FurnitureKind.Sign, "sign", 0.7f, 0.5f, SignPiece, "a little cap on its stalk with a round glow-lettered board ringing the stalk, a loaf hung under the cap's edge"),
+            KitType.Piece("", "spore sieve", 1.2f, 1f, SporeSieve, "a dyed cloth stretched on a shelf-fungus frame on four legs over a tuff basin: a cap's gills are shaken over it and the spores sift through for flour",
+                "in the bakehouse and under the great cap's gills in the market", "hold a cut gill over it in both hands and shake; scoop the flour from the basin with a hand"),
         });
 
     static void House(KitRecipe r)
@@ -197,10 +201,14 @@ public static class CapKit
 
     static void Bed(KitRecipe r)
     {
-        KitBuildings.Slab(r, KitPart.Wall, Flesh, new Vector3(0f, 0f, 0f), new Vector3(2f, 0.45f, 1.2f));
-        KitBuildings.Slab(r, KitPart.Floor, Puff, new Vector3(0.1f, 0.45f, 0.1f), new Vector3(1.9f, 0.55f, 1.1f));
-        KitParts.Panel(r, Dye, new Vector3(0.6f, 0.55f, 0.05f), new Vector3(1.95f, 0.58f, 1.15f));
-        r.Rest(new Vector3(1f, 0.58f, 0.6f), 90f, true);
+        KitBuildings.Slab(r, KitPart.Footing, Tuff, new Vector3(0.3f, 0f, 0.3f), new Vector3(0.6f, 0.12f, 0.9f));
+        KitBuildings.Slab(r, KitPart.Footing, Tuff, new Vector3(1.4f, 0f, 0.3f), new Vector3(1.7f, 0.12f, 0.9f));
+        r.Begin(KitPart.Tub, Flesh);
+        r.Add(SolidShape.Dome, Flesh, new Vector3(1f, 0.36f, 0.6f), new Vector3(2f, 0.5f, 1.2f), Quaternion.Euler(180f, 0f, 0f));
+        r.Begin(KitPart.Floor, Puff);
+        r.Add(SolidShape.Round, Puff, new Vector3(1f, 0.55f, 0.6f), new Vector3(1.7f, 0.08f, 0.95f), Quaternion.identity);
+        KitParts.Panel(r, Dye, new Vector3(0.7f, 0.59f, 0.25f), new Vector3(1.6f, 0.62f, 0.95f));
+        r.Rest(new Vector3(1f, 0.62f, 0.6f), 90f, true);
     }
 
     static void Table(KitRecipe r)
@@ -218,16 +226,25 @@ public static class CapKit
 
     static void LanternCap(KitRecipe r)
     {
-        KitParts.Post(r, Shelf, new Vector3(0.1f, 0f, 0.2f), 1.6f, 0.06f);
-        KitParts.Beam(r, Shelf, new Vector3(0.1f, 1.55f, 0.2f), new Vector3(0.3f, 1.55f, 0.2f), 0.04f);
-        r.Begin(KitPart.Tub, Lantern);
-        r.Add(SolidShape.Dome, Lantern, new Vector3(0.3f, 1.35f, 0.2f), new Vector3(0.18f, 0.16f, 0.18f), Quaternion.identity);
+        KitBuildings.Slab(r, KitPart.Footing, Tuff, new Vector3(0.1f, 0f, 0.1f), new Vector3(0.5f, 0.12f, 0.5f));
+        var stalks = new[] { (new Vector3(0.2f, 0.12f, 0.22f), 1.3f, 0.24f), (new Vector3(0.4f, 0.12f, 0.25f), 0.9f, 0.2f), (new Vector3(0.3f, 0.12f, 0.42f), 0.55f, 0.16f) };
+        foreach (var (foot, high, cap) in stalks)
+        {
+            KitParts.Post(r, Shelf, foot, high, 0.04f);
+            r.Begin(KitPart.Tub, Lantern);
+            r.Add(SolidShape.Dome, Lantern, foot + new Vector3(0f, high + cap * 0.3f, 0f), new Vector3(cap, cap * 0.6f, cap), Quaternion.identity);
+        }
     }
 
     static void Stove(KitRecipe r)
     {
-        KitParts.Wall(r, Tuff, null, null, new Vector3(0f, 0f, 0f), true, 1.2f, 0.8f, 0.9f, 0f, new KitOpening(0.35f, 0.5f, 0.35f, 0.15f));
-        KitParts.Tower(r, Tuff, null, new Vector3(0.6f, 0.8f, 0.7f), 0.3f, 0.3f, 1.6f, TowerHead.None, 0f);
+        foreach (var p in new[] { new Vector3(0.3f, 0f, 0.3f), new Vector3(0.9f, 0f, 0.3f), new Vector3(0.6f, 0f, 0.75f) })
+            KitParts.Post(r, Tuff, p, 0.35f, 0.12f);
+        r.Begin(KitPart.Tub, Tuff);
+        r.Add(SolidShape.Dome, Tuff, new Vector3(0.6f, 0.5f, 0.45f), new Vector3(0.8f, 0.3f, 0.8f), Quaternion.Euler(180f, 0f, 0f));
+        KitParts.Post(r, Tuff, new Vector3(0.6f, 0f, 0.9f), 2.6f, 0.14f);
+        r.Begin(KitPart.Tower, Tuff);
+        r.Add(SolidShape.Cone, Tuff, new Vector3(0.6f, 1.75f, 0.5f), new Vector3(1f, 0.5f, 0.9f), Quaternion.identity);
     }
 
     static void Stall(KitRecipe r)
@@ -241,10 +258,19 @@ public static class CapKit
     static void GlowPost(KitRecipe r)
     {
         KitParts.Post(r, Flesh, new Vector3(0.25f, 0f, 0.25f), 2.2f, 0.12f);
-        KitParts.Tub(r, Glow, new Vector3(0.25f, 2.2f, 0.25f), 0.3f, 0.3f);
+        KitParts.Screen(r, Shelf, Glow, new Vector3(0.1f, 2.05f, 0.1f), true, 0.3f, 0.35f, 2, 1, 0.3f);
+        r.Begin(KitPart.Pitch, Shelf);
+        r.Add(SolidShape.Dome, Shelf, new Vector3(0.25f, 2.46f, 0.25f), new Vector3(0.44f, 0.12f, 0.44f), Quaternion.identity);
+        KitParts.Beam(r, Shelf, new Vector3(0.25f, 1.1f, 0.25f), new Vector3(0.45f, 1.1f, 0.25f), 0.03f);
+        KitParts.Tub(r, Puff, new Vector3(0.42f, 1.12f, 0.25f), 0.12f, 0.08f);
     }
 
-    static void Basin(KitRecipe r) => KitParts.Tub(r, Tuff, new Vector3(0.5f, 0f, 0.5f), 0.9f, 0.6f);
+    static void Basin(KitRecipe r)
+    {
+        KitParts.Post(r, Tuff, new Vector3(0.5f, 0f, 0.5f), 0.5f, 0.22f);
+        r.Begin(KitPart.Tub, Tuff);
+        r.Add(SolidShape.Dome, Tuff, new Vector3(0.5f, 0.68f, 0.5f), new Vector3(0.9f, 0.36f, 0.9f), Quaternion.Euler(180f, 0f, 0f));
+    }
 
     static void Quern(KitRecipe r)
     {
@@ -253,5 +279,22 @@ public static class CapKit
         KitParts.Post(r, Shelf, new Vector3(0.6f, 0.65f, 0.4f), 0.3f, 0.04f);
     }
 
-    static void SignPiece(KitRecipe r) => KitBuildings.Sign(r, Shelf, Shelf, Puff, new Vector3(0.1f, 1.2f, 0.15f), 1f, SolidShape.Dome, new Vector3(0.45f, 0.25f, 0.3f));
+    static void SignPiece(KitRecipe r)
+    {
+        KitParts.Post(r, Flesh, new Vector3(0.35f, 0f, 0.25f), 1.8f, 0.1f);
+        r.Begin(KitPart.Pitch, Flesh);
+        r.Add(SolidShape.Dome, Flesh, new Vector3(0.35f, 1.95f, 0.25f), new Vector3(0.66f, 0.3f, 0.46f), Quaternion.identity);
+        r.Begin(KitPart.Plank, Shelf);
+        r.Add(SolidShape.Round, Shelf, new Vector3(0.35f, 1.2f, 0.25f), new Vector3(0.5f, 0.3f, 0.36f), Quaternion.identity);
+        KitParts.Beam(r, CityLooks.Rope, new Vector3(0.62f, 1.82f, 0.25f), new Vector3(0.62f, 1.6f, 0.25f), 0.015f);
+        r.Begin(KitPart.Panel, Puff);
+        r.Add(SolidShape.Dome, Puff, new Vector3(0.62f, 1.52f, 0.25f), new Vector3(0.14f, 0.12f, 0.12f), Quaternion.identity);
+    }
+
+    static void SporeSieve(KitRecipe r)
+    {
+        KitBuildings.Legs(r, Shelf, 0.1f, 0.1f, 1.1f, 0.9f, 0.9f, 0.06f);
+        KitParts.Screen(r, Shelf, Dye, new Vector3(0.05f, 0.88f, 0.05f), true, 1.1f, 0.06f, 1, 1, 0.9f);
+        KitParts.Tub(r, Tuff, new Vector3(0.6f, 0f, 0.5f), 0.7f, 0.3f);
+    }
 }

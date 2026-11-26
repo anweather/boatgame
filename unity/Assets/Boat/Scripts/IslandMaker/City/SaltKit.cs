@@ -21,17 +21,22 @@ public static class SaltKit
         },
         new[]
         {
-            new KitType("salt bench", BuildingRole.Furniture, false, 1.6f, 0.5f, Bench, "a bench of three cut salt blocks against a wall; sit"),
-            new KitType("string bed", BuildingRole.Furniture, false, 2f, 1f, Bed, "a palm frame strung with palm rope on four legs, cool to lie on; lie"),
-            new KitType("palm table", BuildingRole.Furniture, false, 1.2f, 0.8f, Table, "a low table of palm boards, eaten at from cushions"),
-            new KitType("salt crock", BuildingRole.Furniture, false, 0.6f, 0.6f, Crock, "a lidded jar cut from a salt pillar: the store"),
-            new KitType("gypsum lantern", BuildingRole.Furniture, false, 0.4f, 0.4f, Lantern, "a palm frame paned with gypsum, an amber light"),
-            new KitType("salt oven", BuildingRole.Furniture, false, 1.2f, 1.2f, Oven, "a bread oven of salt blocks with its fire mouth"),
-            new KitType("pink stall", BuildingRole.Furniture, false, 2.2f, 1.4f, Stall, "a palm counter under a pink awning, salt in white heaps"),
-            new KitType("well sweep", BuildingRole.Furniture, false, 3f, 1.4f, Sweep, "a salt-block well-head with a palm sweep and its bucket rope"),
-            new KitType("brine trough", BuildingRole.Furniture, false, 1.6f, 0.6f, Trough, "a trough cut in salt where the pans' brine is drawn"),
-            new KitType("barrel", BuildingRole.Furniture, false, 0.7f, 0.7f, Barrel, "a palm-staved barrel of salted fish"),
-            new KitType("sign", BuildingRole.Furniture, false, 1.4f, 0.5f, SignPiece, "a salted fish hung from a palm bracket over a pink-lettered board"),
+            KitType.Piece(FurnitureKind.Seat, "salt bench", 1.6f, 0.9f, Bench, "floor cushions: a saltbush mat with two pink cushions and a long bolster against the wall, sat on cross-legged in the shade; sit"),
+            KitType.Piece(FurnitureKind.Bed, "string bed", 2f, 1f, Bed, "a roof cot: a palm frame strung with palm rope on four legs, carried up to sleep in the night's cool; lie"),
+            KitType.Piece(FurnitureKind.Table, "palm table", 1f, 1f, Table, "a round palm-fibre tray on a low crossed stand, eaten from sitting on the floor"),
+            KitType.Piece(FurnitureKind.Store, "salt crock", 0.6f, 0.6f, Crock, "a lidded jar cut from a salt pillar, its food packed in salt: the store"),
+            KitType.Piece(FurnitureKind.Store, "barrel", 0.7f, 0.7f, Barrel, "a palm-staved barrel of salted fish"),
+            KitType.Piece(FurnitureKind.Lamp, "gypsum lantern", 1f, 0.4f, Lantern, "a lamp-window: a salt-block wall piece paned with gypsum, the lamp on a shelf behind it, the pane its shade"),
+            KitType.Piece(FurnitureKind.Hearth, "salt oven", 1.2f, 1.2f, Oven, "a tall tapering jar oven of salt clay on a salt-block step, its fire mouth at the foot: bread is slapped on its inside"),
+            KitType.Piece(FurnitureKind.MarketStall, "pink stall", 2.2f, 1.4f, Stall, "salt in white heaps on a saltbush mat on the ground, a pink shade cloth pitched from two palm poles up to the wall"),
+            KitType.Piece(FurnitureKind.Water, "well sweep", 3f, 1.4f, Sweep, "a salt-block well-head with a palm sweep and its bucket rope"),
+            KitType.Piece("", "brine trough", 1.6f, 0.6f, Trough, "a trough cut in salt where the pans' brine is drawn",
+                "on the dikes between the pans and in the salting house", "dip a pail in with one hand and carry the brine to a pan or the brine clock"),
+            KitType.Piece(FurnitureKind.Sign, "sign", 1.1f, 0.3f, SignPiece, "a palm pole with a crossbar standing in the street, a salted fish hung from the bar, a pink-lettered board on the pole"),
+            KitType.Piece("", "brine clock", 1.2f, 0.8f, BrineClock, "three salt pans one above another on a palm stand, brine dripping from each to the next, a gypsum plate beside marked with the hours the crust has grown to",
+                "in the market square and the salting house's court", "read the hour on the gypsum by the crust's line; at dawn lift the full lowest pan with both hands and pour it into the top one"),
+            KitType.Piece("", "salt-cone rack", 1.8f, 0.6f, ConeRack, "a palm lattice of three shelves of moulded salt cones drying in the wind",
+                "on the salt store's terraces and along the dikes by the boiler", "take a cone in a hand to buy or carry; set a wet one on a shelf to dry"),
         });
 
     static void House(KitRecipe r)
@@ -197,8 +202,12 @@ public static class SaltKit
 
     static void Bench(KitRecipe r)
     {
-        for (int i = 0; i < 3; i++) KitBuildings.Slab(r, KitPart.Wall, Block, new Vector3(i * 0.53f, 0f, 0f), new Vector3(i * 0.53f + 0.52f, 0.42f, 0.5f));
-        r.Rest(new Vector3(0.8f, 0.42f, 0.25f), 180f, false, 2);
+        KitBuildings.Slab(r, KitPart.Floor, Bush, new Vector3(0f, 0f, 0f), new Vector3(1.6f, 0.03f, 0.9f));
+        KitBuildings.Slab(r, KitPart.Panel, Pink, new Vector3(0.15f, 0.03f, 0.1f), new Vector3(0.75f, 0.15f, 0.6f));
+        KitBuildings.Slab(r, KitPart.Panel, Pink, new Vector3(0.85f, 0.03f, 0.1f), new Vector3(1.45f, 0.15f, 0.6f));
+        r.Begin(KitPart.Panel, Pink);
+        r.Add(SolidShape.Round, Pink, new Vector3(0.8f, 0.17f, 0.76f), new Vector3(0.28f, 1.5f, 0.28f), Quaternion.Euler(0f, 0f, 90f));
+        r.Rest(new Vector3(0.8f, 0.15f, 0.35f), 180f, RestPose.Floor, 2);
     }
 
     static void Bed(KitRecipe r)
@@ -212,8 +221,13 @@ public static class SaltKit
 
     static void Table(KitRecipe r)
     {
-        KitBuildings.Slab(r, KitPart.Plank, Palm, new Vector3(0f, 0.36f, 0f), new Vector3(1.2f, 0.42f, 0.8f));
-        KitBuildings.Legs(r, Palm, 0.1f, 0.1f, 1.1f, 0.7f, 0.36f, 0.08f);
+        KitParts.Beam(r, Palm, new Vector3(0.2f, 0f, 0.35f), new Vector3(0.8f, 0.3f, 0.35f), 0.05f);
+        KitParts.Beam(r, Palm, new Vector3(0.8f, 0f, 0.35f), new Vector3(0.2f, 0.3f, 0.35f), 0.05f);
+        KitParts.Beam(r, Palm, new Vector3(0.2f, 0f, 0.65f), new Vector3(0.8f, 0.3f, 0.65f), 0.05f);
+        KitParts.Beam(r, Palm, new Vector3(0.8f, 0f, 0.65f), new Vector3(0.2f, 0.3f, 0.65f), 0.05f);
+        r.Begin(KitPart.Plank, Palm);
+        r.Add(SolidShape.Round, Palm, new Vector3(0.5f, 0.32f, 0.5f), new Vector3(0.95f, 0.04f, 0.95f), Quaternion.identity);
+        KitParts.Lashing(r, new Vector3(0.5f, 0.15f, 0.5f), 0.06f, false);
     }
 
     static void Crock(KitRecipe r)
@@ -225,29 +239,29 @@ public static class SaltKit
 
     static void Lantern(KitRecipe r)
     {
-        KitParts.Post(r, Palm, new Vector3(0.2f, 0f, 0.2f), 1.2f, 0.06f);
-        KitParts.Screen(r, Palm, Gypsum, new Vector3(0.05f, 1.2f, 0.05f), true, 0.3f, 0.36f, 1, 1, 0.3f);
-        r.Begin(KitPart.Tower, Palm);
-        r.Add(SolidShape.Pyramid, Palm, new Vector3(0.2f, 1.64f, 0.2f), new Vector3(0.36f, 0.16f, 0.36f), Quaternion.identity);
+        KitParts.Wall(r, Block, null, null, new Vector3(0f, 0f, 0.05f), true, 1f, 1.5f, 0.3f, 0f, new KitOpening(0.3f, 0.4f, 0.5f, 0.8f));
+        KitParts.Screen(r, Palm, Gypsum, new Vector3(0.3f, 0.8f, 0.1f), true, 0.4f, 0.5f, 2, 2, 0.04f);
+        KitParts.Plank(r, Palm, new Vector3(0.3f, 0.8f, 0.25f), new Vector3(0.7f, 0.84f, 0.4f));
     }
 
     static void Oven(KitRecipe r)
     {
-        KitParts.Tower(r, Block, Block, new Vector3(0.6f, 0f, 0.6f), 1.1f, 1.1f, 1.2f, TowerHead.Dome, 0.5f);
-        KitBuildings.Slab(r, KitPart.Wall, CityLooks.Opening, new Vector3(0.4f, 0.2f, 0.03f), new Vector3(0.8f, 0.55f, 0.06f));
+        KitBuildings.Slab(r, KitPart.Footing, Block, new Vector3(0.1f, 0f, 0.1f), new Vector3(1.1f, 0.2f, 1.1f));
+        r.Begin(KitPart.Tower, Sand);
+        r.Add(SolidShape.Cone, Sand, new Vector3(0.6f, 0.75f, 0.6f), new Vector3(0.85f, 1.1f, 0.85f), Quaternion.identity);
+        KitBuildings.Slab(r, KitPart.Wall, CityLooks.Opening, new Vector3(0.45f, 0.22f, 0.16f), new Vector3(0.75f, 0.42f, 0.2f));
     }
 
     static void Stall(KitRecipe r)
     {
-        KitBuildings.Slab(r, KitPart.Plank, Palm, new Vector3(0.1f, 0.8f, 0.1f), new Vector3(2.1f, 0.86f, 0.8f));
-        KitBuildings.Legs(r, Palm, 0.2f, 0.2f, 2f, 0.7f, 0.8f, 0.08f);
-        KitParts.Post(r, Palm, new Vector3(0.1f, 0f, 1.3f), 2.3f, 0.08f);
-        KitParts.Post(r, Palm, new Vector3(2.1f, 0f, 1.3f), 2.3f, 0.08f);
-        r.Begin(KitPart.Panel, Pink);
-        r.Add(SolidShape.Box, Pink, new Vector3(1.1f, 2.1f, 0.7f), new Vector3(2.2f, 0.03f, 1.3f), Quaternion.Euler(-12f, 0f, 0f));
+        KitBuildings.Slab(r, KitPart.Floor, Bush, new Vector3(0.1f, 0f, 0.1f), new Vector3(2.1f, 0.03f, 1.1f));
         r.Begin(KitPart.Pitch, Sand);
-        r.Add(SolidShape.Cone, Sand, new Vector3(0.7f, 1f, 0.45f), new Vector3(0.5f, 0.28f, 0.5f), Quaternion.identity);
-        r.Add(SolidShape.Cone, Sand, new Vector3(1.5f, 1f, 0.45f), new Vector3(0.5f, 0.28f, 0.5f), Quaternion.identity);
+        foreach (float x in new[] { 0.5f, 1.1f, 1.7f })
+            r.Add(SolidShape.Cone, Sand, new Vector3(x, 0.2f, 0.6f), new Vector3(0.5f, 0.34f, 0.5f), Quaternion.identity);
+        KitParts.Post(r, Palm, new Vector3(0.1f, 0f, 0.05f), 1.9f, 0.08f);
+        KitParts.Post(r, Palm, new Vector3(2.1f, 0f, 0.05f), 1.9f, 0.08f);
+        r.Begin(KitPart.Panel, Pink);
+        r.Add(SolidShape.Box, Pink, new Vector3(1.1f, 2.2f, 0.7f), new Vector3(2.2f, 0.03f, 1.45f), Quaternion.Euler(20f, 0f, 0f));
     }
 
     static void Sweep(KitRecipe r)
@@ -264,5 +278,39 @@ public static class SaltKit
 
     static void Barrel(KitRecipe r) => KitParts.Tub(r, Palm, new Vector3(0.35f, 0f, 0.35f), 0.6f, 0.8f);
 
-    static void SignPiece(KitRecipe r) => KitBuildings.Sign(r, Palm, Palm, Sand, new Vector3(0.1f, 1.2f, 0.15f), 1f, SolidShape.Prism, new Vector3(0.6f, 0.2f, 0.06f));
+    static void SignPiece(KitRecipe r)
+    {
+        KitParts.Post(r, Palm, new Vector3(0.15f, 0f, 0.15f), 2.1f, 0.1f);
+        KitParts.Beam(r, Palm, new Vector3(0.1f, 2f, 0.15f), new Vector3(1.05f, 2f, 0.15f), 0.06f);
+        KitParts.Beam(r, CityLooks.Rope, new Vector3(0.9f, 2f, 0.15f), new Vector3(0.9f, 1.65f, 0.15f), 0.02f);
+        r.Begin(KitPart.Panel, Sand);
+        r.Add(SolidShape.Prism, Sand, new Vector3(0.9f, 1.5f, 0.15f), new Vector3(0.2f, 0.32f, 0.06f), Quaternion.identity);
+        KitParts.Plank(r, Palm, new Vector3(0.22f, 1.05f, 0.1f), new Vector3(0.8f, 1.4f, 0.16f));
+    }
+
+    static void BrineClock(KitRecipe r)
+    {
+        KitBuildings.Legs(r, Palm, 0.1f, 0.1f, 0.7f, 0.7f, 1.4f, 0.06f);
+        float[] at = { 1.3f, 0.85f, 0.4f };
+        for (int k = 0; k < at.Length; k++)
+        {
+            float o = k * 0.06f;
+            KitParts.Floor(r, Pillar, new Vector3(0.12f + o, at[k], 0.12f + o), new Vector3(0.68f - o, at[k] + 0.05f, 0.68f - o));
+            KitBuildings.Slab(r, KitPart.Panel, Sand, new Vector3(0.18f + o, at[k] + 0.05f, 0.18f + o), new Vector3(0.62f - o, at[k] + 0.07f, 0.62f - o));
+        }
+        KitParts.Screen(r, Palm, Gypsum, new Vector3(0.8f, 0f, 0.35f), true, 0.35f, 1.4f, 1, 6, 0.06f);
+    }
+
+    static void ConeRack(KitRecipe r)
+    {
+        KitParts.Screen(r, Palm, Palm, new Vector3(0.05f, 0f, 0.25f), true, 1.7f, 1.5f, 1, 3, 0.1f);
+        for (int row = 0; row < 3; row++)
+        {
+            float y = 0.1f + row * 0.47f;
+            KitParts.Plank(r, Palm, new Vector3(0.05f, y, 0.3f), new Vector3(1.75f, y + 0.04f, 0.6f));
+            r.Begin(KitPart.Tub, Sand);
+            for (int k = 0; k < 5; k++)
+                r.Add(SolidShape.Cone, Sand, new Vector3(0.3f + k * 0.3f, y + 0.19f, 0.46f), new Vector3(0.2f, 0.3f, 0.2f), Quaternion.identity);
+        }
+    }
 }

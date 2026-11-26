@@ -30,6 +30,8 @@ public readonly struct KitSolid
     public KitSolid Moved(Quaternion by, Vector3 to, int newPart) =>
         new KitSolid(shape, look, newPart, to + by * at, size, by * turn, tris, course);
 
+    public KitSolid Looked(string other) => new KitSolid(shape, other, part, at, size, turn, tris, course);
+
     public Vector3[] Points()
     {
         var local = Local(shape);

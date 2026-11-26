@@ -95,7 +95,10 @@ The cities' design (E.3) as plans, before anything is built in Unity: `Scripts/I
 module: it reads the biomes' entries; `core/World/World.csproj` takes the folder), tested by `CityBuildingsTests` (core),
 drawn by `dotnet run --project core/Islands -c Release -- buildings <city|all> [folder]` (an SVG a city,
 `buildings-<city>.svg`: each type from the street and from above with its block and its inside, a street of its houses,
-its furniture with where one sits or lies; and each city's table and the whole city's cost printed).
+its furniture in its own row with where one sits or lies and a second row of the same pieces in plain grey outline;
+with `all`, `furniture-by-kind.svg`, every city's piece of each kind side by side in grey; and each city's table and
+the whole city's cost printed); `... -- furniture` prints the furniture's audit by shape (`furniture bounds`: any
+piece outside its plot). Sheets: `docs/design/studies/cities-C33/`.
 
 - **`KitSolid`**: one plain shape (box, prism, pyramid, round, cone, dome, the kit's thatch) with its look, place, size,
   turn in a plot's frame (x along the street from the plot's left corner, z back from it, y up), the part it belongs
@@ -124,6 +127,17 @@ its furniture with where one sits or lies; and each city's table and the whole c
   plots, seed)` a row of houses no two alike (`Variants`: the variant index stepped by a seeded stride coprime to the
   48 variants). The cities: `ChalkKit`, `ConeKit`, `SaltKit`, `BoneKit`, `GiantKit`, `StiltKit`, `CapKit`, `RookeryKit`,
   `HulkKit` (its hulls are `HullPlan`'s at nine stations, held to it by `TheHulksAreTheBoatsOwnHulls`).
+- **Furniture (C33)**: each piece a `KitType.Piece(kind, ...)`: its **kind** (`FurnitureKind`: seat, bed, table, store,
+  lamp, hearth, stall, sign, water, tie, the common ones; empty for a kind of its own, named for the piece) and, for a
+  city's own piece, where it `stands` and the `use` a visitor's hands make of it. A seat or bed's `KitRest` has a
+  `pose` (`RestPose`: on a seat, on the floor, on an edge with the legs hanging, astride, slung, leaning, lying), each
+  with its heights (`KitRest.Lowest`, `Highest`). **`KitLikeness`**: two recipes' likeness in shape alone (the cells of
+  a 6-a-side grid over each one's bounds their solids fill, best of the quarter turns and mirrors, 0.4; proportions and
+  size, 0.2; the kit parts' shares, 0.15; the plain shapes' shares, 0.15; the count of solids, 0.1); `Bound` 0.65.
+  Before C33, 54 of the 87 common pieces had another city's piece of their kind at 0.65 or more; after, none (the
+  likeliest pair 0.63). **`KitFurnitureFade`**: a region's towns take every piece near their city (share under 0.35),
+  the common ones in the middle (under 0.75), one of the city's own pieces at the edge or between two cities (by the
+  town's seed), and none past it; `InOwnLooks` makes a piece in a town's own looks by kit painting (`KitRecipe.Restyled`).
 - **`KitCityCost`**: a whole city at the ruled size reckoned (300 buildings for 1,000 people over 600 m) near, as blocks
   and far, against bars, each a setting.
 

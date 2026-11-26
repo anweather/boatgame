@@ -21,17 +21,22 @@ public static class BoneKit
         },
         new[]
         {
-            new KitType("vertebra stool", BuildingRole.Furniture, false, 0.5f, 0.5f, Stool, "a single vertebra, its spine sawn flat; sit"),
-            new KitType("jawbone bench", BuildingRole.Furniture, false, 2.4f, 0.6f, JawBench, "a length of jaw on two vertebrae, seats three; sit"),
-            new KitType("rib cradle bed", BuildingRole.Furniture, false, 2.1f, 1.1f, Bed, "a cradle of two short ribs and baleen slats, a beach-rye mattress; lie"),
-            new KitType("shoulder-blade table", BuildingRole.Furniture, false, 1.4f, 1f, Table, "a whale's shoulder blade on a vertebra"),
-            new KitType("baleen chest", BuildingRole.Furniture, false, 0.9f, 0.6f, Chest, "a box of baleen plates on bone runners"),
-            new KitType("oil lamp", BuildingRole.Furniture, false, 0.3f, 0.3f, Lamp, "whale oil in a vertebra's cup on a rib stand"),
-            new KitType("try-pot hearth", BuildingRole.Furniture, false, 1.4f, 1.4f, TryPot, "a ring of grey shingle under a vertebra pot: the hearth"),
-            new KitType("kelp stall", BuildingRole.Furniture, false, 2.2f, 1.4f, Stall, "a counter of bone on vertebrae under a kelp awning on two ribs"),
-            new KitType("jaw gate", BuildingRole.Furniture, false, 3f, 0.6f, JawGate, "a whale's jaw stood as an arch over a lane's mouth"),
-            new KitType("bone bollard", BuildingRole.Furniture, false, 0.4f, 0.4f, Bollard, "a vertebra on a rib post where a boat is tied"),
-            new KitType("sign", BuildingRole.Furniture, false, 1.4f, 0.5f, SignPiece, "a carved bone whale on a rib bracket over a scratched bone board"),
+            KitType.Piece(FurnitureKind.Seat, "vertebra stool", 0.8f, 0.6f, Stool, "a vertebra chair: the round bone sawn flat for the seat, its two wings for arms and its spine left standing behind for a back; sit"),
+            KitType.Piece(FurnitureKind.Seat, "jawbone bench", 2.4f, 0.6f, JawBench, "a rib saddle: one long rib bowed low between two vertebrae, sat astride by two, one behind the other; sit"),
+            KitType.Piece(FurnitureKind.Bed, "rib cradle bed", 2.1f, 1.1f, Bed, "a cradle of two short ribs and baleen slats, a beach-rye mattress; lie"),
+            KitType.Piece(FurnitureKind.Table, "shoulder-blade table", 1.4f, 1f, Table, "a whale's shoulder blade laid on two rib arches crossed under it"),
+            KitType.Piece(FurnitureKind.Store, "baleen chest", 0.9f, 0.6f, Chest, "a box of baleen plates on bone runners"),
+            KitType.Piece(FurnitureKind.Lamp, "oil lamp", 0.9f, 0.3f, Lamp, "a rib hoop lamp: a small rib arch with whale oil burning in a vertebra's cup hung from its crown"),
+            KitType.Piece(FurnitureKind.Hearth, "try-pot hearth", 1.4f, 1.4f, TryPot, "a ring of grey shingle under a vertebra pot, a rib laid across for the ladle: the hearth"),
+            KitType.Piece(FurnitureKind.MarketStall, "kelp stall", 2.2f, 1.4f, Stall, "a counter of bone on vertebrae under a kelp awning on two ribs"),
+            KitType.Piece("", "jaw gate", 3f, 0.6f, JawGate, "a whale's jaw stood as an arch over a lane's mouth",
+                "over the mouth of the lane from the beach to the rib hall and at the market's way in", "walk under it; touch its bone with a hand for the whalers' luck before a hunt"),
+            KitType.Piece(FurnitureKind.Tie, "bone bollard", 0.4f, 0.4f, Bollard, "a vertebra on a rib post where a boat is tied"),
+            KitType.Piece(FurnitureKind.Sign, "sign", 1.3f, 0.3f, SignPiece, "a scratched bone board hung in a little jaw arch on two cords, a carved bone whale on the arch's crown"),
+            KitType.Piece("", "ambergris censer", 1f, 1f, Censer, "a vertebra bowl hung on a cord from a tripod of ribs, burning ambergris against the try-works' stink",
+                "before the rib hall's hearth and at the market's mouth downwind of the try-works", "drop a lump of ambergris in the bowl with one hand; swing it on its cord with the other to send the smoke about"),
+            KitType.Piece("", "harpoon rack", 1.8f, 0.6f, HarpoonRack, "four harpoons standing in a rack: a rib bar on two vertebrae, their bone points up",
+                "by the try-works and on the beach where the boats come in", "take a harpoon in a hand to hunt or to fight with, a thing thrown; put it back in the rack"),
         });
 
     static void House(KitRecipe r)
@@ -203,16 +208,21 @@ public static class BoneKit
     static void Stool(KitRecipe r)
     {
         r.Begin(KitPart.Footing, Vertebra);
-        r.Add(SolidShape.Round, Vertebra, new Vector3(0.25f, 0.22f, 0.25f), new Vector3(0.45f, 0.44f, 0.45f), Quaternion.identity);
-        r.Rest(new Vector3(0.25f, 0.44f, 0.25f), 180f, false);
+        r.Add(SolidShape.Round, Vertebra, new Vector3(0.4f, 0.21f, 0.25f), new Vector3(0.45f, 0.42f, 0.45f), Quaternion.identity);
+        KitBuildings.Slab(r, KitPart.Footing, Vertebra, new Vector3(0.02f, 0.3f, 0.18f), new Vector3(0.18f, 0.58f, 0.32f));
+        KitBuildings.Slab(r, KitPart.Footing, Vertebra, new Vector3(0.62f, 0.3f, 0.18f), new Vector3(0.78f, 0.58f, 0.32f));
+        r.Begin(KitPart.Post, Vertebra);
+        r.Add(SolidShape.Pyramid, Vertebra, new Vector3(0.4f, 0.85f, 0.44f), new Vector3(0.16f, 0.9f, 0.1f), Quaternion.Euler(-8f, 0f, 0f));
+        r.Rest(new Vector3(0.4f, 0.42f, 0.22f), 180f, false);
     }
 
     static void JawBench(KitRecipe r)
     {
-        KitBuildings.Slab(r, KitPart.Footing, Vertebra, new Vector3(0.1f, 0f, 0.1f), new Vector3(0.5f, 0.38f, 0.5f));
-        KitBuildings.Slab(r, KitPart.Footing, Vertebra, new Vector3(1.9f, 0f, 0.1f), new Vector3(2.3f, 0.38f, 0.5f));
-        KitParts.Arch(r, Rib, null, 0.05f, 2.35f, 0.3f, 0.4f, 0.32f, 0f, 0.12f, 0.12f);
-        r.Rest(new Vector3(1.2f, 0.45f, 0.3f), 180f, false, 3);
+        KitBuildings.Slab(r, KitPart.Footing, Vertebra, new Vector3(0.05f, 0f, 0.1f), new Vector3(0.4f, 0.3f, 0.5f));
+        KitBuildings.Slab(r, KitPart.Footing, Vertebra, new Vector3(2f, 0f, 0.1f), new Vector3(2.35f, 0.3f, 0.5f));
+        KitParts.Arch(r, Rib, null, 0.2f, 2.2f, 0.3f, 0.16f, 0.3f, 0f, 0.22f, 0.16f);
+        r.Rest(new Vector3(0.85f, 0.6f, 0.3f), 90f, RestPose.Astride);
+        r.Rest(new Vector3(1.55f, 0.6f, 0.3f), 90f, RestPose.Astride);
     }
 
     static void Bed(KitRecipe r)
@@ -228,8 +238,8 @@ public static class BoneKit
 
     static void Table(KitRecipe r)
     {
-        r.Begin(KitPart.Footing, Vertebra);
-        r.Add(SolidShape.Round, Vertebra, new Vector3(0.7f, 0.33f, 0.5f), new Vector3(0.5f, 0.66f, 0.5f), Quaternion.identity);
+        KitParts.Arch(r, Rib, null, 0.15f, 1.25f, 0.5f, 0.1f, 0f, 0f, 0.62f, 0.09f);
+        KitParts.Arch(r, Rib, null, 0.1f, 0.9f, 0.7f, 0.1f, 0f, 0f, 0.62f, 0.09f, false);
         r.Begin(KitPart.Plank, Rib);
         r.Add(SolidShape.Pyramid, Rib, new Vector3(0.7f, 0.72f, 0.5f), new Vector3(1.4f, 0.12f, 1f), Quaternion.identity);
     }
@@ -243,15 +253,17 @@ public static class BoneKit
 
     static void Lamp(KitRecipe r)
     {
-        KitParts.Post(r, Rib, new Vector3(0.15f, 0f, 0.15f), 1.1f, 0.06f);
+        KitParts.Arch(r, Rib, Vertebra, 0.1f, 0.8f, 0.15f, 0.08f, 0f, 0.15f, 1.3f, 0.07f);
+        KitParts.Beam(r, CityLooks.Rope, new Vector3(0.45f, 1.42f, 0.15f), new Vector3(0.45f, 1f, 0.15f), 0.015f);
         r.Begin(KitPart.Tub, Vertebra);
-        r.Add(SolidShape.Dome, Vertebra, new Vector3(0.15f, 1.17f, 0.15f), new Vector3(0.28f, 0.14f, 0.28f), Quaternion.Euler(180f, 0f, 0f));
+        r.Add(SolidShape.Dome, Vertebra, new Vector3(0.45f, 0.95f, 0.15f), new Vector3(0.22f, 0.1f, 0.22f), Quaternion.Euler(180f, 0f, 0f));
     }
 
     static void TryPot(KitRecipe r)
     {
         KitParts.Footing(r, Shingle, new Vector3(0.7f, 0f, 0.7f), 0.55f, 0.25f, 4, 9);
         KitParts.Tub(r, Vertebra, new Vector3(0.7f, 0.3f, 0.7f), 0.9f, 0.55f);
+        KitParts.Beam(r, Rib, new Vector3(0.05f, 0.9f, 0.7f), new Vector3(1.35f, 0.9f, 0.7f), 0.06f);
     }
 
     static void Stall(KitRecipe r)
@@ -272,5 +284,38 @@ public static class BoneKit
         r.Add(SolidShape.Round, Vertebra, new Vector3(0.2f, 0.92f, 0.2f), new Vector3(0.36f, 0.25f, 0.36f), Quaternion.identity);
     }
 
-    static void SignPiece(KitRecipe r) => KitBuildings.Sign(r, Rib, Rib, Rib, new Vector3(0.1f, 1.2f, 0.15f), 1f, SolidShape.Prism, new Vector3(0.7f, 0.25f, 0.06f));
+    static void SignPiece(KitRecipe r)
+    {
+        KitParts.Arch(r, Rib, Vertebra, 0.1f, 1.2f, 0.15f, 0.1f, 0f, 0.2f, 1.6f, 0.09f);
+        KitParts.Beam(r, CityLooks.Rope, new Vector3(0.45f, 1.7f, 0.15f), new Vector3(0.45f, 1.3f, 0.15f), 0.015f);
+        KitParts.Beam(r, CityLooks.Rope, new Vector3(0.85f, 1.7f, 0.15f), new Vector3(0.85f, 1.3f, 0.15f), 0.015f);
+        KitParts.Plank(r, Rib, new Vector3(0.3f, 1f, 0.12f), new Vector3(1f, 1.3f, 0.18f));
+        r.Begin(KitPart.Panel, Rib);
+        r.Add(SolidShape.Prism, Rib, new Vector3(0.65f, 1.96f, 0.15f), new Vector3(0.6f, 0.2f, 0.06f), Quaternion.identity);
+    }
+
+    static void Censer(KitRecipe r)
+    {
+        foreach (var f in new[] { new Vector3(0.1f, 0f, 0.15f), new Vector3(0.9f, 0f, 0.15f), new Vector3(0.5f, 0f, 0.9f) })
+            KitParts.Beam(r, Rib, f, new Vector3(0.5f, 1.9f, 0.4f), 0.07f);
+        KitParts.Beam(r, CityLooks.Rope, new Vector3(0.5f, 1.85f, 0.4f), new Vector3(0.5f, 1.05f, 0.4f), 0.015f);
+        r.Begin(KitPart.Tub, Vertebra);
+        r.Add(SolidShape.Dome, Vertebra, new Vector3(0.5f, 0.95f, 0.4f), new Vector3(0.32f, 0.2f, 0.32f), Quaternion.Euler(180f, 0f, 0f));
+        KitParts.Screen(r, null, Baleen, new Vector3(0.36f, 1.05f, 0.4f), true, 0.28f, 0.12f, 3, 1, 0.02f);
+    }
+
+    static void HarpoonRack(KitRecipe r)
+    {
+        KitBuildings.Slab(r, KitPart.Footing, Vertebra, new Vector3(0f, 0f, 0.1f), new Vector3(0.35f, 0.45f, 0.5f));
+        KitBuildings.Slab(r, KitPart.Footing, Vertebra, new Vector3(1.45f, 0f, 0.1f), new Vector3(1.8f, 0.45f, 0.5f));
+        KitParts.Beam(r, Rib, new Vector3(0.15f, 1.1f, 0.3f), new Vector3(1.65f, 1.1f, 0.3f), 0.08f);
+        KitParts.Post(r, Rib, new Vector3(0.17f, 0.45f, 0.3f), 0.7f, 0.08f);
+        KitParts.Post(r, Rib, new Vector3(1.63f, 0.45f, 0.3f), 0.7f, 0.08f);
+        foreach (float x in new[] { 0.5f, 0.77f, 1.03f, 1.3f })
+        {
+            KitParts.Beam(r, Rib, new Vector3(x, 0f, 0.5f), new Vector3(x, 2.3f, 0.3f), 0.035f);
+            r.Begin(KitPart.Post, Rib);
+            r.Add(SolidShape.Pyramid, Rib, new Vector3(x, 2.4f, 0.29f), new Vector3(0.07f, 0.22f, 0.03f), Quaternion.identity);
+        }
+    }
 }

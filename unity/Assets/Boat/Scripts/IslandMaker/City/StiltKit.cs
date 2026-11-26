@@ -21,17 +21,22 @@ public static class StiltKit
         },
         new[]
         {
-            new KitType("root stool", BuildingRole.Furniture, false, 0.5f, 0.5f, Stool, "a mangrove root's crotch cut as a stool; sit"),
-            new KitType("sleeping platform", BuildingRole.Furniture, false, 2.2f, 1.6f, Bed, "a raised plank platform with a nipa mat under a tannin-dyed net; lie"),
-            new KitType("plank table", BuildingRole.Furniture, false, 1.2f, 0.8f, Table, "a low black mangrove table, eaten at sitting on the deck"),
-            new KitType("crab pot", BuildingRole.Furniture, false, 0.6f, 0.6f, CrabPot, "a lidded pot woven of nipa rib with its rope: the store and the trap"),
-            new KitType("shell candle", BuildingRole.Furniture, false, 0.3f, 0.3f, Candle, "a wax candle stood in a shell on a mangrove peg"),
-            new KitType("mud hearth", BuildingRole.Furniture, false, 1.2f, 1f, Hearth, "a plank box filled with mud on the deck, the fire on the mud"),
-            new KitType("canoe stall", BuildingRole.Furniture, false, 4f, 1.2f, CanoeStall, "a dugout moored as a stall, its goods on a board across the gunwales"),
-            new KitType("mooring post", BuildingRole.Furniture, false, 0.6f, 0.6f, MooringPost, "a mangrove post with a shell bell to call the ferry"),
-            new KitType("rain barrel", BuildingRole.Furniture, false, 0.8f, 0.8f, Barrel, "a mangrove-staved barrel under the eaves; fresh water"),
-            new KitType("deck bench", BuildingRole.Furniture, false, 1.8f, 0.5f, DeckBench, "a plank laid on two root stumps at a deck's edge; sit"),
-            new KitType("sign", BuildingRole.Furniture, false, 1.4f, 0.5f, SignPiece, "a carved crab hung from a mangrove bracket over a shell-lettered board"),
+            KitType.Piece(FurnitureKind.Seat, "root stool", 0.6f, 0.6f, Stool, "a stool of mangrove prop roots: four roots arching down from a round seat as they grow into the mud; sit"),
+            KitType.Piece(FurnitureKind.Bed, "sleeping platform", 2.2f, 1.6f, Bed, "a nipa mat on the deck under a tannin-dyed net hung from the rafters in a cone against the flies, rolled away by day; lie"),
+            KitType.Piece(FurnitureKind.Table, "plank table", 1.2f, 0.8f, Table, "a low black mangrove board on two plank cheeks, eaten at sitting on the deck"),
+            KitType.Piece(FurnitureKind.Store, "hung shelf", 1.2f, 0.5f, HungShelf, "a plank shelf hung on four ropes from a beam, out of the damp and the crabs' reach, a nipa pot and a bundle on it"),
+            KitType.Piece(FurnitureKind.Lamp, "shell candle", 0.3f, 0.3f, Candle, "a wax candle stood in a shell on a mangrove peg"),
+            KitType.Piece(FurnitureKind.Hearth, "mud hearth", 1.2f, 1f, Hearth, "a mud-filled plank box on short legs so the fire never scorches the deck, a pot hung over it from a post's arm"),
+            KitType.Piece(FurnitureKind.MarketStall, "canoe stall", 4f, 1.2f, CanoeStall, "a dugout moored as a stall, its goods on a board across the gunwales"),
+            KitType.Piece(FurnitureKind.Tie, "mooring post", 0.6f, 0.6f, MooringPost, "a mangrove post with a shell bell to call the ferry"),
+            KitType.Piece(FurnitureKind.Water, "rain barrel", 1f, 0.8f, Barrel, "a mangrove-staved rain barrel on a plank stand under a nipa-rib gutter from the eaves; fresh water"),
+            KitType.Piece(FurnitureKind.Sign, "sign", 1.4f, 0.4f, SignPiece, "a shell-lettered board hung on two ropes from a pole across two forked posts, a carved crab hanging under it"),
+            KitType.Piece("", "tide stair", 1.2f, 3f, TideStair, "a black mangrove stair from a deck down to the water with a landing halfway, its foot post banded in shell at each tide's height",
+                "at the water side of every stilt house, the tide temple and the water market", "walk down it to a boat whatever the tide; read the tide's height against the shell bands on its post"),
+            KitType.Piece("", "crab pot", 1.4f, 0.5f, CrabPot, "crab pots hung under the house: a beam between two short stilts, three nipa pots on ropes just above the water",
+                "under one stilt house in two, in the water market and in the smokehouse", "haul a pot up by its rope with both hands, take the crabs out, drop it back"),
+            KitType.Piece("", "hive log", 1.4f, 0.6f, HiveLog, "a hollow mangrove log hung level from a post's arm, the bees' door at one end, sealed with wax at the other: honey and wax for the candles",
+                "on the canoe yards' posts and the tide temple's eaves", "hold a smoking torch to its door in one hand and lift the wax plug with the other to take a comb"),
         });
 
     static void Stilts(KitRecipe r, float x0, float z0, float w, float d, float deck, float every)
@@ -78,6 +83,7 @@ public static class StiltKit
         float rise = d * (0.5f + 0.04f * v.age);
         KitParts.ShingleRoof(r, Nipa, Mud, new Vector3(x0 - 0.3f, r.floor + 2.2f, z0 - 0.3f), w + 0.6f, d + 0.6f, rise, false);
         r.Place(KitBuildings.Furniture(Id, "rain barrel"), x0 + (v.door == 2 ? 0.5f : w - 0.5f), Inset + 0.45f, 0f, 0f);
+        if (v.age % 2 == 0) r.Place(KitBuildings.Furniture(Id, "crab pot"), x0 + w * 0.5f, z0 + d * 0.5f, 0f, 0f);
         r.floor = 0f;
         r.Block(SolidShape.Box, Mud, new Vector3(x0, deck, z0), new Vector3(x0 + w, deck + 2.4f, z0 + d));
         r.Block(SolidShape.Prism, Nipa, new Vector3(x0 - 0.3f, deck + 2.3f, z0 - 0.3f), new Vector3(x0 + w + 0.3f, deck + 2.3f + rise, z0 + d + 0.3f), 90f);
@@ -101,7 +107,7 @@ public static class StiltKit
         KitParts.Pitch(r, Nipa, new Vector3(x0 + w * 0.5f, r.floor + 3.4f, z0 + d * 0.5f), w + 0.8f, d + 0.8f, w * 0.6f, true);
         r.Door(x0 + w * 0.5f, 3f, 3f, z0);
         r.Inside = true;
-        var bench = KitBuildings.Furniture(Id, "deck bench");
+        var bench = KitBuildings.Furniture(Id, "root stool");
         for (float z = z0 + 3f; z < z0 + d - 3f; z += 2f)
         {
             r.Place(bench, x0 + w * 0.3f, z, 0f);
@@ -158,7 +164,7 @@ public static class StiltKit
         r.Inside = true;
         r.Place(KitBuildings.Furniture(Id, "mud hearth"), x0 + w * 0.5f, z0 + d * 0.6f, 0f);
         for (float x = x0 + 0.5f; x < x0 + w - 0.4f; x += 0.8f) KitParts.Beam(r, Mangrove, new Vector3(x, 2f, z0 + d * 0.35f), new Vector3(x, 2f, z0 + d - 0.3f), 0.05f);
-        r.Place(KitBuildings.Furniture(Id, "crab pot"), x0 + 0.6f, z0 + d - 0.6f, 0f);
+        r.Place(KitBuildings.Furniture(Id, "crab pot"), x0 + 0.95f, z0 + d - 0.6f, 0f);
         r.Place(KitBuildings.Furniture(Id, "root stool"), x0 + w - 0.6f, z0 + d * 0.5f, 270f);
         r.Inside = false;
         r.floor = 0f;
@@ -184,7 +190,7 @@ public static class StiltKit
         r.Place(KitBuildings.Furniture(Id, "plank table"), x0 + w * 0.5f, z0 + d * 0.5f, 0f);
         r.Place(KitBuildings.Furniture(Id, "root stool"), x0 + w * 0.5f, z0 + d * 0.5f + 0.8f, 0f);
         r.Place(KitBuildings.Furniture(Id, "shell candle"), x0 + 0.5f, z0 + d - 0.5f, 0f);
-        r.Place(KitBuildings.Furniture(Id, "crab pot"), x0 + w - 0.6f, z0 + d - 0.6f, 0f);
+        r.Place(KitBuildings.Furniture(Id, "hung shelf"), x0 + w - 0.9f, z0 + d - 0.5f, 0f);
         r.Inside = false;
         r.floor = 0f;
         r.Block(SolidShape.Box, Mud, new Vector3(x0, 0f, z0), new Vector3(x0 + w, 2.6f, z0 + d));
@@ -233,38 +239,42 @@ public static class StiltKit
 
     static void Stool(KitRecipe r)
     {
-        KitParts.Beam(r, Mangrove, new Vector3(0.08f, 0f, 0.1f), new Vector3(0.25f, 0.38f, 0.25f), 0.07f);
-        KitParts.Beam(r, Mangrove, new Vector3(0.42f, 0f, 0.1f), new Vector3(0.25f, 0.38f, 0.25f), 0.07f);
-        KitParts.Beam(r, Mangrove, new Vector3(0.25f, 0f, 0.45f), new Vector3(0.25f, 0.38f, 0.25f), 0.07f);
+        KitParts.Arch(r, Mangrove, null, 0.05f, 0.55f, 0.3f, 0.06f, 0f, 0f, 0.36f, 0.06f);
+        KitParts.Arch(r, Mangrove, null, 0.05f, 0.55f, 0.3f, 0.06f, 0f, 0f, 0.36f, 0.06f, false);
         r.Begin(KitPart.Plank, Mangrove);
-        r.Add(SolidShape.Round, Mangrove, new Vector3(0.25f, 0.41f, 0.25f), new Vector3(0.38f, 0.06f, 0.38f), Quaternion.identity);
-        r.Rest(new Vector3(0.25f, 0.44f, 0.25f), 180f, false);
+        r.Add(SolidShape.Round, Mangrove, new Vector3(0.3f, 0.41f, 0.3f), new Vector3(0.36f, 0.06f, 0.36f), Quaternion.identity);
+        r.Rest(new Vector3(0.3f, 0.44f, 0.3f), 180f, false);
     }
 
     static void Bed(KitRecipe r)
     {
-        KitBuildings.Legs(r, Mangrove, 0.15f, 0.15f, 2.05f, 1.45f, 0.4f, 0.1f);
-        KitParts.Decking(r, Black, new Vector3(0.1f, 0.4f, 0.1f), 2f, 1.4f, 0.05f, 0.25f, false);
-        KitBuildings.Slab(r, KitPart.Panel, Nipa, new Vector3(0.15f, 0.45f, 0.2f), new Vector3(2.05f, 0.5f, 1.3f));
-        foreach (float x in new[] { 0.1f, 2.1f })
-            foreach (float z in new[] { 0.1f, 1.5f })
-                KitParts.Post(r, Mangrove, new Vector3(x, 0.4f, z), 1.5f, 0.04f);
-        KitParts.Panel(r, Tannin, new Vector3(0.1f, 1.85f, 0.1f), new Vector3(2.1f, 1.9f, 1.5f));
-        KitParts.Panel(r, Tannin, new Vector3(0.1f, 0.9f, 1.48f), new Vector3(2.1f, 1.85f, 1.5f));
-        r.Rest(new Vector3(1.1f, 0.5f, 0.75f), 90f, true);
+        KitBuildings.Slab(r, KitPart.Floor, Nipa, new Vector3(0.1f, 0f, 0.2f), new Vector3(2.1f, 0.06f, 1.4f));
+        KitBuildings.Slab(r, KitPart.Floor, Nipa, new Vector3(0.1f, 0f, 1.4f), new Vector3(2.1f, 0.14f, 1.55f));
+        r.Begin(KitPart.Panel, Tannin);
+        r.Add(SolidShape.Cone, Tannin, new Vector3(1.1f, 0.95f, 0.8f), new Vector3(2.1f, 1.9f, 1.5f), Quaternion.identity);
+        KitParts.Beam(r, CityLooks.Rope, new Vector3(1.1f, 1.9f, 0.8f), new Vector3(1.1f, 2.3f, 0.8f), 0.015f);
+        r.Rest(new Vector3(1.1f, 0.06f, 0.8f), 90f, true);
     }
 
     static void Table(KitRecipe r)
     {
-        KitParts.Decking(r, Black, new Vector3(0f, 0.32f, 0f), 1.2f, 0.8f, 0.05f, 0.2f, true);
-        KitBuildings.Legs(r, Mangrove, 0.12f, 0.12f, 1.08f, 0.68f, 0.32f, 0.07f);
+        KitParts.Decking(r, Black, new Vector3(0f, 0.28f, 0f), 1.2f, 0.8f, 0.05f, 0.2f, true);
+        KitBuildings.Slab(r, KitPart.Panel, Black, new Vector3(0.1f, 0f, 0.05f), new Vector3(0.16f, 0.28f, 0.75f));
+        KitBuildings.Slab(r, KitPart.Panel, Black, new Vector3(1.04f, 0f, 0.05f), new Vector3(1.1f, 0.28f, 0.75f));
     }
 
-    static void CrabPot(KitRecipe r)
+    static void HungShelf(KitRecipe r)
     {
-        r.Begin(KitPart.Panel, Nipa);
-        r.Add(SolidShape.Dome, Nipa, new Vector3(0.3f, 0.25f, 0.3f), new Vector3(0.55f, 0.5f, 0.55f), Quaternion.identity);
-        KitParts.Lashing(r, new Vector3(0.3f, 0.3f, 0.3f), 0.5f);
+        KitParts.Post(r, Mangrove, new Vector3(0.06f, 0f, 0.25f), 2f, 0.1f);
+        KitParts.Post(r, Mangrove, new Vector3(1.14f, 0f, 0.25f), 2f, 0.1f);
+        KitParts.Beam(r, Mangrove, new Vector3(0.02f, 1.95f, 0.25f), new Vector3(1.18f, 1.95f, 0.25f), 0.08f);
+        foreach (float x in new[] { 0.25f, 0.95f })
+            foreach (float z in new[] { 0.1f, 0.4f })
+                KitParts.Beam(r, CityLooks.Rope, new Vector3(x, 1.92f, 0.25f), new Vector3(x, 1.2f, z), 0.015f);
+        KitParts.Plank(r, Black, new Vector3(0.2f, 1.15f, 0.05f), new Vector3(1f, 1.2f, 0.45f));
+        r.Begin(KitPart.Tub, Nipa);
+        r.Add(SolidShape.Dome, Nipa, new Vector3(0.45f, 1.35f, 0.25f), new Vector3(0.3f, 0.3f, 0.3f), Quaternion.identity);
+        KitParts.Panel(r, Tannin, new Vector3(0.65f, 1.2f, 0.12f), new Vector3(0.95f, 1.4f, 0.38f));
     }
 
     static void Candle(KitRecipe r)
@@ -277,9 +287,15 @@ public static class StiltKit
 
     static void Hearth(KitRecipe r)
     {
-        KitParts.Wall(r, Black, null, null, new Vector3(0f, 0f, 0f), true, 1.2f, 0.25f, 1f, 0f);
-        KitBuildings.Slab(r, KitPart.Floor, Mud, new Vector3(0.05f, 0.25f, 0.05f), new Vector3(1.15f, 0.32f, 0.95f));
-        KitParts.Footing(r, Shell, new Vector3(0.6f, 0.32f, 0.5f), 0.25f, 0.12f, 8, 6);
+        KitBuildings.Legs(r, Mangrove, 0.1f, 0.1f, 0.8f, 0.8f, 0.3f, 0.08f);
+        KitParts.Wall(r, Black, null, null, new Vector3(0.02f, 0.3f, 0.02f), true, 0.88f, 0.2f, 0.88f, 0f);
+        KitBuildings.Slab(r, KitPart.Floor, Mud, new Vector3(0.06f, 0.5f, 0.06f), new Vector3(0.86f, 0.56f, 0.86f));
+        KitParts.Footing(r, Shell, new Vector3(0.46f, 0.56f, 0.46f), 0.2f, 0.1f, 8, 5);
+        KitParts.Post(r, Mangrove, new Vector3(1.1f, 0f, 0.46f), 1.8f, 0.09f);
+        KitParts.Beam(r, Mangrove, new Vector3(1.1f, 1.7f, 0.46f), new Vector3(0.4f, 1.7f, 0.46f), 0.05f);
+        KitParts.Beam(r, CityLooks.Rope, new Vector3(0.46f, 1.68f, 0.46f), new Vector3(0.46f, 1.05f, 0.46f), 0.015f);
+        r.Begin(KitPart.Tub, Mud);
+        r.Add(SolidShape.Dome, Mud, new Vector3(0.46f, 0.92f, 0.46f), new Vector3(0.3f, 0.2f, 0.3f), Quaternion.Euler(180f, 0f, 0f));
     }
 
     static void CanoeStall(KitRecipe r)
@@ -299,15 +315,61 @@ public static class StiltKit
         r.Add(SolidShape.Cone, Shell, new Vector3(0.5f, 1.3f, 0.3f), new Vector3(0.16f, 0.25f, 0.16f), Quaternion.Euler(180f, 0f, 0f));
     }
 
-    static void Barrel(KitRecipe r) => KitParts.Tub(r, Mangrove, new Vector3(0.4f, 0f, 0.4f), 0.7f, 0.9f);
-
-    static void DeckBench(KitRecipe r)
+    static void Barrel(KitRecipe r)
     {
-        KitParts.Post(r, Mangrove, new Vector3(0.3f, 0f, 0.25f), 0.38f, 0.25f);
-        KitParts.Post(r, Mangrove, new Vector3(1.5f, 0f, 0.25f), 0.38f, 0.25f);
-        KitParts.Plank(r, Black, new Vector3(0f, 0.38f, 0.02f), new Vector3(1.8f, 0.44f, 0.48f));
-        r.Rest(new Vector3(0.9f, 0.44f, 0.25f), 180f, false, 2);
+        KitBuildings.Slab(r, KitPart.Footing, Black, new Vector3(0.1f, 0f, 0.1f), new Vector3(0.8f, 0.3f, 0.7f));
+        KitParts.Tub(r, Mangrove, new Vector3(0.45f, 0.3f, 0.4f), 0.6f, 0.8f);
+        KitParts.Post(r, Mangrove, new Vector3(0.92f, 0f, 0.4f), 2.1f, 0.07f);
+        KitParts.Beam(r, Nipa, new Vector3(0.92f, 2.1f, 0.4f), new Vector3(0.5f, 1.2f, 0.4f), 0.1f, false);
     }
 
-    static void SignPiece(KitRecipe r) => KitBuildings.Sign(r, Mangrove, Black, Tannin, new Vector3(0.1f, 1.2f, 0.15f), 1f, SolidShape.Dome, new Vector3(0.45f, 0.18f, 0.35f));
+    static void SignPiece(KitRecipe r)
+    {
+        KitParts.Post(r, Mangrove, new Vector3(0.1f, 0f, 0.2f), 2.1f, 0.1f);
+        KitParts.Post(r, Mangrove, new Vector3(1.3f, 0f, 0.2f), 2.1f, 0.1f);
+        KitParts.Beam(r, Mangrove, new Vector3(0.05f, 2.05f, 0.2f), new Vector3(1.35f, 2.05f, 0.2f), 0.07f);
+        KitParts.Beam(r, CityLooks.Rope, new Vector3(0.4f, 2.02f, 0.2f), new Vector3(0.4f, 1.75f, 0.2f), 0.015f);
+        KitParts.Beam(r, CityLooks.Rope, new Vector3(1f, 2.02f, 0.2f), new Vector3(1f, 1.75f, 0.2f), 0.015f);
+        KitParts.Plank(r, Black, new Vector3(0.3f, 1.4f, 0.17f), new Vector3(1.1f, 1.75f, 0.23f));
+        KitParts.Panel(r, Shell, new Vector3(0.4f, 1.5f, 0.15f), new Vector3(1f, 1.65f, 0.17f));
+        KitParts.Beam(r, CityLooks.Rope, new Vector3(0.7f, 1.4f, 0.2f), new Vector3(0.7f, 1.2f, 0.2f), 0.015f);
+        r.Begin(KitPart.Panel, Tannin);
+        r.Add(SolidShape.Dome, Tannin, new Vector3(0.7f, 1.1f, 0.2f), new Vector3(0.4f, 0.16f, 0.3f), Quaternion.identity);
+    }
+
+    static void TideStair(KitRecipe r)
+    {
+        KitParts.Stair(r, Black, null, new Vector3(0.15f, 0f, 0.1f), 0.9f, 1.3f, 0f, 1.1f, true);
+        KitParts.Decking(r, Black, new Vector3(0.1f, 1.05f, 1.4f), 1f, 0.6f, 0.06f, 0.2f, true);
+        KitParts.Stair(r, Black, null, new Vector3(0.15f, 1.1f, 2f), 0.9f, 0.95f, 1.1f, Deck, true);
+        foreach (var p in new[] { new Vector3(0.1f, 0f, 1.45f), new Vector3(1.1f, 0f, 1.45f), new Vector3(0.1f, 0f, 1.95f), new Vector3(1.1f, 0f, 1.95f) })
+            KitParts.Post(r, Mangrove, p, 1.1f, 0.1f);
+        KitParts.Post(r, Mangrove, new Vector3(1.1f, 0f, 0.15f), 1.6f, 0.14f);
+        foreach (float y in new[] { 0.3f, 0.7f, 1.1f, 1.5f })
+            KitParts.Panel(r, Shell, new Vector3(1.02f, y, 0.07f), new Vector3(1.18f, y + 0.05f, 0.23f));
+    }
+
+    static void CrabPot(KitRecipe r)
+    {
+        KitParts.Post(r, Mangrove, new Vector3(0.07f, 0f, 0.25f), 1.3f, 0.12f);
+        KitParts.Post(r, Mangrove, new Vector3(1.33f, 0f, 0.25f), 1.3f, 0.12f);
+        KitParts.Beam(r, Mangrove, new Vector3(0.02f, 1.25f, 0.25f), new Vector3(1.38f, 1.25f, 0.25f), 0.08f);
+        foreach (float x in new[] { 0.4f, 0.7f, 1f })
+        {
+            KitParts.Beam(r, CityLooks.Rope, new Vector3(x, 1.22f, 0.25f), new Vector3(x, 0.45f, 0.25f), 0.015f, false);
+            KitParts.Tub(r, Nipa, new Vector3(x, 0.2f, 0.25f), 0.26f, 0.25f);
+        }
+    }
+
+    static void HiveLog(KitRecipe r)
+    {
+        KitParts.Post(r, Mangrove, new Vector3(0.1f, 0f, 0.3f), 2.2f, 0.12f);
+        KitParts.Beam(r, Mangrove, new Vector3(0.1f, 2.1f, 0.3f), new Vector3(1.35f, 2.1f, 0.3f), 0.07f);
+        KitParts.Beam(r, CityLooks.Rope, new Vector3(0.45f, 2.07f, 0.3f), new Vector3(0.45f, 1.75f, 0.3f), 0.015f);
+        KitParts.Beam(r, CityLooks.Rope, new Vector3(1.15f, 2.07f, 0.3f), new Vector3(1.15f, 1.75f, 0.3f), 0.015f);
+        r.Begin(KitPart.Tub, Mangrove);
+        r.Add(SolidShape.Round, Mangrove, new Vector3(0.8f, 1.55f, 0.3f), new Vector3(0.4f, 1f, 0.4f), Quaternion.Euler(0f, 0f, 90f));
+        r.Begin(KitPart.Plank, Wax);
+        r.Add(SolidShape.Round, Wax, new Vector3(1.32f, 1.55f, 0.3f), new Vector3(0.38f, 0.04f, 0.38f), Quaternion.Euler(0f, 0f, 90f));
+    }
 }

@@ -21,16 +21,21 @@ public static class GiantKit
         },
         new[]
         {
-            new KitType("hammock", BuildingRole.Furniture, false, 3f, 1f, Hammock, "a weed-cord hammock slung between two lashed poles; lie"),
-            new KitType("lashed chest", BuildingRole.Furniture, false, 0.9f, 0.8f, Chest, "a basket chest of thicket rods, its lid lashed down, never nailed; it rides a turn"),
-            new KitType("weed stool", BuildingRole.Furniture, false, 0.5f, 0.5f, Stool, "three thicket legs lashed at the waist under a weed cushion; sit"),
-            new KitType("hanging table", BuildingRole.Furniture, false, 1.4f, 0.8f, Table, "a board of lashed poles hung on cords from a frame, level whatever the back does"),
-            new KitType("pearl lamp", BuildingRole.Furniture, false, 0.8f, 0.8f, Lamp, "oil in a barnacle-pearl shell hung from a lashed crook"),
-            new KitType("fire basket", BuildingRole.Furniture, false, 1f, 1f, FireBasket, "the hearth: a fire in a scale-lined basket on a barnacle pad, never on the hide"),
-            new KitType("hung stall", BuildingRole.Furniture, false, 2.2f, 1.2f, Stall, "a board hung from a pole between two lashed tripods, folded in a breath"),
-            new KitType("girth post", BuildingRole.Furniture, false, 0.8f, 0.8f, GirthPost, "a short pole on a pad where the girth rope is lashed down: the street's bench to lean on; sit"),
-            new KitType("water skin", BuildingRole.Furniture, false, 0.8f, 0.8f, WaterSkin, "a skin of the blowhole well's water hung from a tripod"),
-            new KitType("sign", BuildingRole.Furniture, false, 1.4f, 0.5f, SignPiece, "a barnacle pearl hung from a lashed pole over a knotted-cord board"),
+            KitType.Piece(FurnitureKind.Bed, "hammock", 3f, 1f, Hammock, "a weed-cord hammock slung between two lashed poles on pads, so the back's roll passes under it; lie"),
+            KitType.Piece(FurnitureKind.Store, "lashed chest", 1.5f, 1.4f, r => Padded(r, Chest, 0.9f, 0.8f), "a cargo net: bundles heaped on a barnacle pad under a net of weed cord lashed down to four pads, never nailed; it rides a turn"),
+            KitType.Piece(FurnitureKind.Seat, "weed stool", 1.5f, 1.5f, r => Padded(r, Stool, 0.9f, 0.9f), "a sling seat: a board on two cords hung from a lashed tripod, swinging level whatever the back does; sit"),
+            KitType.Piece(FurnitureKind.Table, "hanging table", 1.4f, 0.8f, Table, "a board of lashed poles hung on cords from a frame, level whatever the back does"),
+            KitType.Piece(FurnitureKind.Lamp, "pearl lamp", 0.8f, 0.8f, Lamp, "oil in a barnacle-pearl shell hung in the middle of a lashed tripod, swinging free"),
+            KitType.Piece(FurnitureKind.Hearth, "fire basket", 2f, 1.6f, r => Padded(r, FireBasket, 1.4f, 1f), "the hearth: a scale-lined fire basket hung from a pole between two lashed A-frames, over a scale tray on pads, never on the hide"),
+            KitType.Piece(FurnitureKind.MarketStall, "hung stall", 2.2f, 1.2f, Stall, "a board hung from a pole between two lashed tripods, folded in a breath"),
+            KitType.Piece("", "girth post", 0.8f, 0.8f, GirthPost, "a short pole on a pad where the girth rope is lashed down: the street's post to lean on",
+                "along the girth rope that runs round the giant's back, at every street's end", "lean on it; take hold of it with both hands in the giant's hour"),
+            KitType.Piece(FurnitureKind.Water, "water skin", 0.8f, 0.8f, WaterSkin, "a skin of the blowhole well's water hung from a tripod"),
+            KitType.Piece(FurnitureKind.Sign, "sign", 1.2f, 0.7f, r => Padded(r, SignPiece, 0.8f, 0.5f), "a long knotted-cord banner hung from a short yard on a lashed pole, a barnacle pearl on its top"),
+            KitType.Piece("", "lashing frame", 2.8f, 1.6f, r => Padded(r, LashingFrame, 2.4f, 1.2f), "a long low frame of poles on four pads with two rails: every loose thing is tied to it before the giant's hour",
+                "by every house's door and along the market's edge", "lash a carried thing to a rail with two hands before the hour, and cast it off after"),
+            KitType.Piece("", "turning drum", 1.6f, 0.8f, r => Padded(r, TurningDrum, 1.2f, 0.8f), "a drum of stretched scale-skin hung on cords between two poles on pads, its beater on a cord: beaten when the giant stirs",
+                "on the brow house's front and at both ends of the girth rope", "beat it with a hand when the back begins to turn: the warning that carries across the whole back"),
         });
 
     static void Pad(KitRecipe r, Vector3 at) => KitParts.Footing(r, Barnacle, at, 0.18f, 0.24f, Mathf.RoundToInt(at.x * 13f + at.z * 7f), 5);
@@ -229,6 +234,14 @@ public static class GiantKit
         r.Block(SolidShape.Box, Weed, new Vector3(x0, 0f, z0), new Vector3(x0 + w, 1.1f, z0 + d));
     }
 
+    static void Padded(KitRecipe r, System.Action<KitRecipe> make, float frontage, float depth)
+    {
+        var inner = new KitRecipe(r.city, r.type, r.role, false, frontage, depth, r.seed);
+        make(inner);
+        r.Place(inner, r.frontage * 0.5f, r.depth * 0.5f, 0f, 0f);
+        r.placed.Clear();
+    }
+
     static void Hammock(KitRecipe r)
     {
         Pole(r, new Vector3(0.35f, 0f, 0.5f), 1.6f);
@@ -242,20 +255,30 @@ public static class GiantKit
     static void Chest(KitRecipe r)
     {
         Pad(r, new Vector3(0.45f, 0f, 0.4f));
-        KitParts.Screen(r, Thicket, Weed, new Vector3(0f, 0.12f, 0.1f), true, 0.9f, 0.5f, 3, 1, 0.6f);
-        KitParts.Lashing(r, new Vector3(0.25f, 0.4f, 0.4f), 0.55f, false);
-        KitParts.Lashing(r, new Vector3(0.65f, 0.4f, 0.4f), 0.55f, false);
+        r.Begin(KitPart.Panel, Weed);
+        r.Add(SolidShape.Box, Weed, new Vector3(0.32f, 0.25f, 0.35f), new Vector3(0.35f, 0.25f, 0.4f), Quaternion.Euler(0f, 12f, 0f));
+        r.Add(SolidShape.Round, Scale, new Vector3(0.6f, 0.24f, 0.45f), new Vector3(0.3f, 0.24f, 0.3f), Quaternion.identity);
+        r.Begin(KitPart.Panel, Rope);
+        r.Add(SolidShape.Dome, Rope, new Vector3(0.45f, 0.29f, 0.4f), new Vector3(0.72f, 0.42f, 0.62f), Quaternion.identity);
+        foreach (var c in new[] { new Vector3(0.08f, 0f, 0.08f), new Vector3(0.82f, 0f, 0.08f), new Vector3(0.08f, 0f, 0.72f), new Vector3(0.82f, 0f, 0.72f) })
+        {
+            Pad(r, c);
+            KitParts.Beam(r, Rope, c + Vector3.up * 0.15f, new Vector3(0.45f, 0.35f, 0.4f) + (c - new Vector3(0.45f, 0f, 0.4f)) * 0.5f, 0.02f);
+        }
     }
 
     static void Stool(KitRecipe r)
     {
-        KitParts.Beam(r, Thicket, new Vector3(0.05f, 0f, 0.05f), new Vector3(0.4f, 0.42f, 0.4f), 0.05f);
-        KitParts.Beam(r, Thicket, new Vector3(0.45f, 0f, 0.05f), new Vector3(0.1f, 0.42f, 0.4f), 0.05f);
-        KitParts.Beam(r, Thicket, new Vector3(0.25f, 0f, 0.45f), new Vector3(0.25f, 0.42f, 0.05f), 0.05f);
-        KitParts.Lashing(r, new Vector3(0.25f, 0.21f, 0.25f), 0.1f);
-        r.Begin(KitPart.Panel, Weed);
-        r.Add(SolidShape.Dome, Weed, new Vector3(0.25f, 0.46f, 0.25f), new Vector3(0.45f, 0.12f, 0.45f), Quaternion.identity);
-        r.Rest(new Vector3(0.25f, 0.48f, 0.25f), 180f, false);
+        foreach (var f in new[] { new Vector3(0.08f, 0f, 0.1f), new Vector3(0.82f, 0f, 0.1f), new Vector3(0.45f, 0f, 0.85f) })
+        {
+            Pad(r, f);
+            KitParts.Beam(r, Thicket, f + Vector3.up * 0.12f, new Vector3(0.45f, 1.9f, 0.45f), 0.06f);
+        }
+        KitParts.Lashing(r, new Vector3(0.45f, 1.85f, 0.45f), 0.12f);
+        KitParts.Beam(r, Rope, new Vector3(0.45f, 1.85f, 0.45f), new Vector3(0.25f, 0.46f, 0.42f), 0.02f);
+        KitParts.Beam(r, Rope, new Vector3(0.45f, 1.85f, 0.45f), new Vector3(0.65f, 0.46f, 0.42f), 0.02f);
+        KitParts.Plank(r, Thicket, new Vector3(0.2f, 0.42f, 0.28f), new Vector3(0.7f, 0.46f, 0.58f));
+        r.Rest(new Vector3(0.45f, 0.46f, 0.42f), 180f, RestPose.Slung);
     }
 
     static void Table(KitRecipe r)
@@ -273,17 +296,31 @@ public static class GiantKit
 
     static void Lamp(KitRecipe r)
     {
-        Pole(r, new Vector3(0.35f, 0f, 0.4f), 1.5f);
-        KitParts.Beam(r, Thicket, new Vector3(0.35f, 1.45f, 0.4f), new Vector3(0.65f, 1.45f, 0.4f), 0.04f);
+        foreach (var f in new[] { new Vector3(0.08f, 0f, 0.1f), new Vector3(0.72f, 0f, 0.1f), new Vector3(0.4f, 0f, 0.72f) })
+            KitParts.Beam(r, Thicket, f, new Vector3(0.4f, 1.6f, 0.32f), 0.04f);
+        KitParts.Lashing(r, new Vector3(0.4f, 1.56f, 0.32f), 0.08f);
+        KitParts.Beam(r, Rope, new Vector3(0.4f, 1.55f, 0.32f), new Vector3(0.4f, 1.05f, 0.32f), 0.015f);
         r.Begin(KitPart.Tub, Pearl);
-        r.Add(SolidShape.Dome, Pearl, new Vector3(0.6f, 1.2f, 0.4f), new Vector3(0.16f, 0.1f, 0.16f), Quaternion.Euler(180f, 0f, 0f));
+        r.Add(SolidShape.Dome, Pearl, new Vector3(0.4f, 1f, 0.32f), new Vector3(0.18f, 0.1f, 0.18f), Quaternion.Euler(180f, 0f, 0f));
     }
 
     static void FireBasket(KitRecipe r)
     {
-        KitParts.Footing(r, Barnacle, new Vector3(0.5f, 0f, 0.5f), 0.35f, 0.25f, 11, 7);
+        foreach (float x in new[] { 0.1f, 1.3f })
+        {
+            Pad(r, new Vector3(x, 0f, 0.12f));
+            Pad(r, new Vector3(x, 0f, 0.88f));
+            KitParts.Beam(r, Thicket, new Vector3(x, 0.12f, 0.12f), new Vector3(x, 1.5f, 0.5f), 0.06f);
+            KitParts.Beam(r, Thicket, new Vector3(x, 0.12f, 0.88f), new Vector3(x, 1.5f, 0.5f), 0.06f);
+            KitParts.Lashing(r, new Vector3(x, 1.45f, 0.5f), 0.1f);
+        }
+        KitParts.Beam(r, Thicket, new Vector3(0.05f, 1.5f, 0.5f), new Vector3(1.35f, 1.5f, 0.5f), 0.06f);
+        KitParts.Beam(r, Rope, new Vector3(0.7f, 1.48f, 0.5f), new Vector3(0.7f, 0.75f, 0.5f), 0.02f);
         r.Begin(KitPart.Tub, Scale);
-        r.Add(SolidShape.Dome, Scale, new Vector3(0.5f, 0.45f, 0.5f), new Vector3(0.7f, 0.3f, 0.7f), Quaternion.Euler(180f, 0f, 0f));
+        r.Add(SolidShape.Dome, Scale, new Vector3(0.7f, 0.6f, 0.5f), new Vector3(0.5f, 0.3f, 0.5f), Quaternion.Euler(180f, 0f, 0f));
+        Pad(r, new Vector3(0.7f, 0f, 0.5f));
+        r.Begin(KitPart.Plank, Scale);
+        r.Add(SolidShape.Round, Scale, new Vector3(0.7f, 0.2f, 0.5f), new Vector3(0.8f, 0.04f, 0.7f), Quaternion.identity);
     }
 
     static void Stall(KitRecipe r)
@@ -302,9 +339,9 @@ public static class GiantKit
 
     static void GirthPost(KitRecipe r)
     {
-        Pole(r, new Vector3(0.4f, 0f, 0.4f), 0.7f);
+        Pole(r, new Vector3(0.4f, 0f, 0.4f), 0.9f);
         KitParts.Lashing(r, new Vector3(0.4f, 0.5f, 0.4f), 0.15f);
-        r.Rest(new Vector3(0.4f, 0.72f, 0.52f), 180f, false);
+        r.Rest(new Vector3(0.4f, 0.9f, 0.52f), 180f, RestPose.Lean);
     }
 
     static void WaterSkin(KitRecipe r)
@@ -316,5 +353,40 @@ public static class GiantKit
         r.Add(SolidShape.Dome, Weed, new Vector3(0.4f, 0.95f, 0.35f), new Vector3(0.4f, 0.5f, 0.35f), Quaternion.Euler(180f, 0f, 0f));
     }
 
-    static void SignPiece(KitRecipe r) => KitBuildings.Sign(r, Thicket, Weed, Pearl, new Vector3(0.1f, 1.2f, 0.15f), 1f, SolidShape.Round, new Vector3(0.2f, 0.2f, 0.2f));
+    static void SignPiece(KitRecipe r)
+    {
+        Pole(r, new Vector3(0.15f, 0f, 0.25f), 2.4f);
+        KitParts.Beam(r, Thicket, new Vector3(0.1f, 2.2f, 0.25f), new Vector3(0.7f, 2.2f, 0.25f), 0.04f);
+        KitParts.Panel(r, Weed, new Vector3(0.3f, 0.9f, 0.23f), new Vector3(0.65f, 2.18f, 0.27f));
+        r.Begin(KitPart.Panel, Pearl);
+        r.Add(SolidShape.Round, Pearl, new Vector3(0.15f, 2.5f, 0.25f), new Vector3(0.18f, 0.18f, 0.18f), Quaternion.identity);
+    }
+
+    static void LashingFrame(KitRecipe r)
+    {
+        foreach (float x in new[] { 0.15f, 2.25f })
+            foreach (float z in new[] { 0.2f, 1f })
+                Pole(r, new Vector3(x, 0f, z), 1f);
+        foreach (float y in new[] { 0.45f, 0.95f })
+        {
+            KitParts.Beam(r, Thicket, new Vector3(0.1f, y, 0.2f), new Vector3(2.3f, y, 0.2f), 0.06f);
+            KitParts.Beam(r, Thicket, new Vector3(0.1f, y, 1f), new Vector3(2.3f, y, 1f), 0.06f);
+        }
+        foreach (float x in new[] { 0.6f, 1.2f, 1.8f })
+            KitParts.Lashing(r, new Vector3(x, 0.95f, 0.2f), 0.07f, false);
+    }
+
+    static void TurningDrum(KitRecipe r)
+    {
+        Pole(r, new Vector3(0.12f, 0f, 0.4f), 1.8f);
+        Pole(r, new Vector3(1.08f, 0f, 0.4f), 1.8f);
+        KitParts.Beam(r, Thicket, new Vector3(0.08f, 1.7f, 0.4f), new Vector3(1.12f, 1.7f, 0.4f), 0.05f);
+        KitParts.Beam(r, Rope, new Vector3(0.4f, 1.68f, 0.4f), new Vector3(0.4f, 1.25f, 0.4f), 0.02f);
+        KitParts.Beam(r, Rope, new Vector3(0.8f, 1.68f, 0.4f), new Vector3(0.8f, 1.25f, 0.4f), 0.02f);
+        r.Begin(KitPart.Tub, Scale);
+        r.Add(SolidShape.Round, Scale, new Vector3(0.6f, 0.95f, 0.4f), new Vector3(0.6f, 0.62f, 0.6f), Quaternion.Euler(90f, 0f, 0f), KitCost.Of(SolidShape.Round));
+        KitParts.Beam(r, Rope, new Vector3(1.08f, 1.2f, 0.4f), new Vector3(1.08f, 0.7f, 0.55f), 0.015f);
+        r.Begin(KitPart.Post, Pearl);
+        r.Add(SolidShape.Round, Pearl, new Vector3(1.08f, 0.66f, 0.56f), new Vector3(0.1f, 0.1f, 0.1f), Quaternion.identity);
+    }
 }

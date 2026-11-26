@@ -68,16 +68,22 @@ public static class HulkKit
         },
         new[]
         {
-            new KitType("hammock", BuildingRole.Furniture, false, 2.6f, 0.9f, Hammock, "a sailcloth hammock slung between two hooks on posts; lie"),
-            new KitType("sea chest", BuildingRole.Furniture, false, 1f, 0.55f, SeaChest, "a tarred sea chest with rope handles, a seat as well; sit"),
-            new KitType("capstan table", BuildingRole.Furniture, false, 1.4f, 1.4f, CapstanTable, "a capstan's drum with a round of planks laid on it: the table"),
-            new KitType("lantern hook", BuildingRole.Furniture, false, 0.6f, 0.4f, LanternHook, "a lantern on an iron-less hook of fresh wood, its glass of oiled sailcloth"),
-            new KitType("net rack", BuildingRole.Furniture, false, 2.4f, 0.6f, NetRack, "two posts and a bar hung with net"),
-            new KitType("hatch stall", BuildingRole.Furniture, false, 2f, 1.2f, HatchStall, "a hatch cover laid on two kegs under a scrap of sail: the stall"),
-            new KitType("galley stove", BuildingRole.Furniture, false, 1.2f, 0.9f, GalleyStove, "a stone hearth in a tarred box, its pipe up through the deck"),
-            new KitType("thwart bench", BuildingRole.Furniture, false, 1.8f, 0.5f, ThwartBench, "a boat's thwart laid on two kegs; sit"),
-            new KitType("water cask", BuildingRole.Furniture, false, 0.8f, 0.8f, WaterCask, "a cask of rain caught off the sails"),
-            new KitType("sign", BuildingRole.Furniture, false, 1.4f, 0.6f, SignPiece, "a carved figurehead on a bracket over a tarred board with white letters"),
+            KitType.Piece(FurnitureKind.Bed, "hammock", 2.2f, 0.9f, Berths, "berths in a hull: two plank bunks one over the other between four posts, each with its lee board so a sleeper stays in when the hulk works, a sailcloth mattress on each; lie"),
+            KitType.Piece(FurnitureKind.Store, "sea chest", 1f, 0.6f, SeaChest, "a tarred sea chest wider at its foot than its lid so it will not tip, rope beckets at its ends, a seat as well; sit"),
+            KitType.Piece(FurnitureKind.Seat, "rope coil", 0.7f, 0.7f, RopeCoil, "a hawser flaked down in a flat coil and sat on, as every hulk has one to spare; sit"),
+            KitType.Piece(FurnitureKind.Table, "capstan table", 1.4f, 1.4f, CapstanTable, "a capstan's drum with a round of planks laid on it and its bars still in their holes: the table"),
+            KitType.Piece(FurnitureKind.Lamp, "lantern hook", 1f, 0.4f, LanternHook, "a lantern swung from a short yard on a post, its glass of oiled sailcloth, swinging as the hulk works"),
+            KitType.Piece("", "net rack", 2.4f, 0.6f, NetRack, "two posts and a bar hung with net",
+                "along every hulk's rail and on the flagship's deck by the fish market", "pull a net down with both hands to mend or to take out; hang a wet one up to dry"),
+            KitType.Piece(FurnitureKind.MarketStall, "hatch stall", 2f, 1.2f, HatchStall, "a hatch cover laid on two kegs, a scrap of sail hung from a boom on one post over it: the stall"),
+            KitType.Piece(FurnitureKind.Hearth, "galley stove", 1.2f, 0.9f, GalleyStove, "a ship's caboose: a fire on hearthstones in a tarred box of sand, under a tarred hood on four posts, its pipe up through the deck above"),
+            KitType.Piece(FurnitureKind.Seat, "thwart bench", 1.8f, 0.5f, ThwartBench, "a boat's thwart laid on two kegs; sit"),
+            KitType.Piece(FurnitureKind.Water, "water cask", 0.9f, 0.9f, WaterCask, "a cask lying in chocks under a funnel of sail on two posts that catches the rain"),
+            KitType.Piece(FurnitureKind.Sign, "sign", 1.4f, 0.6f, SignPiece, "a carved figurehead at the end of a spar run out slanting from a bitt, a tarred board with white letters hung under the spar"),
+            KitType.Piece("", "bilge pump", 2.4f, 0.6f, BilgePump, "a pump's barrel up through the deck with a long rocking beam across its head and a handle at each end: two must work it",
+                "by every hulk's main hatch and amidships on the flagship", "take a handle with both hands while someone takes the other and rock it; a hulk lying low with water at her scuppers is the sign she needs it"),
+            KitType.Piece("", "fender bitts", 1.6f, 0.6f, FenderBitts, "two bitts at a hull's edge with a great rope fender hung between them on two lines, where two hulks grind together",
+                "at both ends of every boardwalk and along the flagship's sides", "haul a line with both hands to raise or lower the fender to where the hulls touch, and make it fast on its bitt"),
         });
 
     public static float Hull(KitRecipe r, KitHullLines h, float x0, float zc, float cut, bool flip = false, float lift = 0f, int brokenAft = -1, float gapX = -1f)
@@ -384,23 +390,38 @@ public static class HulkKit
         r.Block(SolidShape.Box, Worn, new Vector3(c - 0.15f, deck, z - 0.15f), new Vector3(c + 0.15f, deck + 6f, z + 0.15f));
     }
 
-    static void Hammock(KitRecipe r)
+    static void Berths(KitRecipe r)
     {
-        KitParts.Post(r, Worn, new Vector3(0.15f, 0f, 0.45f), 1.6f, 0.12f);
-        KitParts.Post(r, Worn, new Vector3(2.45f, 0f, 0.45f), 1.6f, 0.12f);
-        KitParts.Beam(r, Rope, new Vector3(0.15f, 1.4f, 0.45f), new Vector3(0.6f, 0.8f, 0.45f), 0.03f);
-        KitParts.Beam(r, Rope, new Vector3(2.45f, 1.4f, 0.45f), new Vector3(2f, 0.8f, 0.45f), 0.03f);
-        KitParts.Arch(r, Canvas, null, 0.6f, 2f, 0.45f, 0.7f, 0.8f, 0f, -0.25f, 0.05f);
-        r.Rest(new Vector3(1.3f, 0.6f, 0.45f), 90f, true);
+        foreach (float x in new[] { 0.06f, 2.14f })
+            foreach (float z in new[] { 0.06f, 0.84f })
+                KitParts.Post(r, Worn, new Vector3(x, 0f, z), 2f, 0.1f);
+        foreach (float y in new[] { 0.35f, 1.3f })
+        {
+            KitParts.Decking(r, Worn, new Vector3(0.1f, y, 0.1f), 2f, 0.7f, 0.04f, 0.18f, true);
+            KitParts.Plank(r, Fresh, new Vector3(0.1f, y, 0.04f), new Vector3(2.1f, y + 0.3f, 0.08f));
+            KitBuildings.Slab(r, KitPart.Panel, Canvas, new Vector3(0.15f, y + 0.04f, 0.12f), new Vector3(2.05f, y + 0.14f, 0.78f));
+        }
+        r.Rest(new Vector3(1.1f, 0.49f, 0.45f), 90f, true);
+        r.Rest(new Vector3(1.1f, 1.44f, 0.45f), 90f, true);
     }
 
     static void SeaChest(KitRecipe r)
     {
-        KitBuildings.Slab(r, KitPart.Plank, Tar, new Vector3(0f, 0f, 0f), new Vector3(1f, 0.45f, 0.55f));
-        KitBuildings.Slab(r, KitPart.Plank, Worn, new Vector3(0f, 0.45f, 0f), new Vector3(1f, 0.5f, 0.55f));
-        KitParts.Lashing(r, new Vector3(0.05f, 0.3f, 0.275f), 0.12f, false);
-        KitParts.Lashing(r, new Vector3(0.95f, 0.3f, 0.275f), 0.12f, false);
-        r.Rest(new Vector3(0.5f, 0.5f, 0.275f), 180f, false, 2);
+        KitBuildings.Slab(r, KitPart.Plank, Tar, new Vector3(0f, 0f, 0f), new Vector3(1f, 0.2f, 0.6f));
+        KitBuildings.Slab(r, KitPart.Plank, Tar, new Vector3(0.05f, 0.2f, 0.05f), new Vector3(0.95f, 0.38f, 0.55f));
+        KitBuildings.Slab(r, KitPart.Plank, Worn, new Vector3(0.1f, 0.38f, 0.1f), new Vector3(0.9f, 0.46f, 0.5f));
+        KitParts.Arch(r, Rope, null, 0.15f, 0.45f, 0.01f, 0.02f, 0.2f, 0f, 0.1f, 0.02f, false);
+        KitParts.Arch(r, Rope, null, 0.15f, 0.45f, 0.99f, 0.02f, 0.2f, 0f, 0.1f, 0.02f, false);
+        r.Rest(new Vector3(0.5f, 0.46f, 0.3f), 180f, false, 2);
+    }
+
+    static void RopeCoil(KitRecipe r)
+    {
+        r.Begin(KitPart.Lashing, Rope);
+        r.Add(SolidShape.Round, Rope, new Vector3(0.35f, 0.08f, 0.35f), new Vector3(0.68f, 0.16f, 0.68f), Quaternion.identity);
+        r.Add(SolidShape.Round, Rope, new Vector3(0.35f, 0.22f, 0.35f), new Vector3(0.6f, 0.12f, 0.6f), Quaternion.identity);
+        KitParts.Beam(r, Rope, new Vector3(0.62f, 0.26f, 0.35f), new Vector3(0.7f, 0f, 0.6f), 0.04f);
+        r.Rest(new Vector3(0.35f, 0.28f, 0.35f), 180f, RestPose.Floor);
     }
 
     static void CapstanTable(KitRecipe r)
@@ -408,14 +429,17 @@ public static class HulkKit
         KitParts.Tub(r, Worn, new Vector3(0.7f, 0f, 0.7f), 0.6f, 0.68f);
         r.Begin(KitPart.Plank, Worn);
         r.Add(SolidShape.Round, Worn, new Vector3(0.7f, 0.72f, 0.7f), new Vector3(1.3f, 0.06f, 1.3f), Quaternion.identity);
+        KitParts.Beam(r, Fresh, new Vector3(0.05f, 0.5f, 0.7f), new Vector3(1.35f, 0.5f, 0.7f), 0.06f);
+        KitParts.Beam(r, Fresh, new Vector3(0.7f, 0.5f, 0.05f), new Vector3(0.7f, 0.5f, 1.35f), 0.06f);
     }
 
     static void LanternHook(KitRecipe r)
     {
-        KitParts.Post(r, Worn, new Vector3(0.1f, 0f, 0.2f), 1.8f, 0.08f);
-        KitParts.Beam(r, Fresh, new Vector3(0.1f, 1.75f, 0.2f), new Vector3(0.4f, 1.75f, 0.2f), 0.04f);
+        KitParts.Post(r, Worn, new Vector3(0.1f, 0f, 0.2f), 1.9f, 0.1f);
+        KitParts.Beam(r, Fresh, new Vector3(0.1f, 1.7f, 0.2f), new Vector3(0.95f, 2.15f, 0.2f), 0.05f);
+        KitParts.Beam(r, Rope, new Vector3(0.9f, 2.12f, 0.2f), new Vector3(0.9f, 1.7f, 0.2f), 0.015f);
         r.Begin(KitPart.Tub, Canvas);
-        r.Add(SolidShape.Round, Canvas, new Vector3(0.4f, 1.5f, 0.2f), new Vector3(0.2f, 0.3f, 0.2f), Quaternion.identity);
+        r.Add(SolidShape.Round, Canvas, new Vector3(0.88f, 1.55f, 0.2f), new Vector3(0.2f, 0.3f, 0.2f), Quaternion.identity);
     }
 
     static void NetRack(KitRecipe r)
@@ -431,17 +455,23 @@ public static class HulkKit
         KitParts.Tub(r, Worn, new Vector3(0.4f, 0f, 0.5f), 0.45f, 0.75f);
         KitParts.Tub(r, Worn, new Vector3(1.6f, 0f, 0.5f), 0.45f, 0.75f);
         KitParts.Screen(r, Worn, Worn, new Vector3(0.05f, 0.75f, 0.1f), true, 1.9f, 0.06f, 6, 1, 0.8f);
-        KitParts.Post(r, Worn, new Vector3(0.1f, 0f, 1.05f), 2.2f, 0.06f);
-        KitParts.Post(r, Worn, new Vector3(1.9f, 0f, 1.05f), 2.2f, 0.06f);
+        KitParts.Post(r, Worn, new Vector3(1.92f, 0f, 1.05f), 2.4f, 0.1f);
+        KitParts.Beam(r, Fresh, new Vector3(1.92f, 2.3f, 1.05f), new Vector3(0.1f, 1.9f, 0.6f), 0.05f);
         r.Begin(KitPart.Panel, Canvas);
-        r.Add(SolidShape.Box, Canvas, new Vector3(1f, 2.05f, 0.6f), new Vector3(2f, 0.03f, 1.15f), Quaternion.Euler(-12f, 0f, 0f));
+        r.Add(SolidShape.Box, Canvas, new Vector3(1f, 1.75f, 0.85f), new Vector3(1.7f, 0.9f, 0.02f), Quaternion.Euler(0f, 14f, 12f));
     }
 
     static void GalleyStove(KitRecipe r)
     {
-        KitParts.Wall(r, Tar, null, null, new Vector3(0f, 0f, 0f), true, 1.2f, 0.7f, 0.9f, 0f, new KitOpening(0.35f, 0.5f, 0.3f, 0.2f));
-        KitBuildings.Slab(r, KitPart.Footing, Stone, new Vector3(0.1f, 0.7f, 0.1f), new Vector3(1.1f, 0.8f, 0.8f));
-        KitParts.Post(r, Tar, new Vector3(0.9f, 0.8f, 0.6f), 1.5f, 0.14f);
+        KitParts.Wall(r, Tar, null, null, new Vector3(0f, 0f, 0f), true, 1.2f, 0.3f, 0.9f, 0f);
+        KitBuildings.Slab(r, KitPart.Floor, Stone, new Vector3(0.08f, 0.3f, 0.08f), new Vector3(1.12f, 0.34f, 0.82f));
+        KitParts.Footing(r, Stone, new Vector3(0.6f, 0.34f, 0.45f), 0.22f, 0.14f, 5, 5);
+        foreach (float x in new[] { 0.06f, 1.14f })
+            foreach (float z in new[] { 0.06f, 0.84f })
+                KitParts.Post(r, Worn, new Vector3(x, 0.3f, z), 1.1f, 0.06f);
+        r.Begin(KitPart.ShingleRoof, Tar);
+        r.Add(SolidShape.Prism, Tar, new Vector3(0.6f, 1.6f, 0.45f), new Vector3(1.2f, 0.4f, 0.9f), Quaternion.identity);
+        KitParts.Post(r, Tar, new Vector3(0.6f, 1.75f, 0.45f), 0.6f, 0.14f);
     }
 
     static void ThwartBench(KitRecipe r)
@@ -452,7 +482,48 @@ public static class HulkKit
         r.Rest(new Vector3(0.9f, 0.45f, 0.25f), 180f, false, 2);
     }
 
-    static void WaterCask(KitRecipe r) => KitParts.Tub(r, Worn, new Vector3(0.4f, 0f, 0.4f), 0.7f, 0.9f);
+    static void WaterCask(KitRecipe r)
+    {
+        KitBuildings.Slab(r, KitPart.Footing, Worn, new Vector3(0.1f, 0f, 0.15f), new Vector3(0.25f, 0.2f, 0.75f));
+        KitBuildings.Slab(r, KitPart.Footing, Worn, new Vector3(0.65f, 0f, 0.15f), new Vector3(0.8f, 0.2f, 0.75f));
+        r.Begin(KitPart.Tub, Worn);
+        r.Add(SolidShape.Round, Worn, new Vector3(0.45f, 0.38f, 0.45f), new Vector3(0.55f, 0.8f, 0.55f), Quaternion.Euler(0f, 0f, 90f), KitCost.Of(SolidShape.Round) * 2);
+        KitParts.Post(r, Worn, new Vector3(0.08f, 0f, 0.45f), 1.9f, 0.07f);
+        KitParts.Post(r, Worn, new Vector3(0.82f, 0f, 0.45f), 1.9f, 0.07f);
+        r.Begin(KitPart.Panel, Canvas);
+        r.Add(SolidShape.Cone, Canvas, new Vector3(0.45f, 1.35f, 0.45f), new Vector3(0.8f, 0.7f, 0.8f), Quaternion.Euler(180f, 0f, 0f));
+    }
 
-    static void SignPiece(KitRecipe r) => KitBuildings.Sign(r, Fresh, Tar, Fresh, new Vector3(0.1f, 1.4f, 0.3f), 1f, SolidShape.Dome, new Vector3(0.35f, 0.6f, 0.3f));
+    static void SignPiece(KitRecipe r)
+    {
+        KitBuildings.Slab(r, KitPart.Post, Tar, new Vector3(0.05f, 0f, 0.15f), new Vector3(0.35f, 0.9f, 0.45f));
+        KitParts.Beam(r, Fresh, new Vector3(0.2f, 0.85f, 0.3f), new Vector3(1.2f, 1.75f, 0.3f), 0.08f);
+        r.Begin(KitPart.Panel, Fresh);
+        r.Add(SolidShape.Dome, Fresh, new Vector3(1.2f, 1.85f, 0.3f), new Vector3(0.3f, 0.45f, 0.3f), Quaternion.Euler(0f, 0f, -40f));
+        KitParts.Beam(r, Rope, new Vector3(0.6f, 1.2f, 0.3f), new Vector3(0.6f, 0.9f, 0.3f), 0.015f);
+        KitParts.Beam(r, Rope, new Vector3(1f, 1.55f, 0.3f), new Vector3(1f, 0.9f, 0.3f), 0.015f);
+        KitParts.Plank(r, Tar, new Vector3(0.5f, 0.55f, 0.27f), new Vector3(1.1f, 0.9f, 0.33f));
+        KitParts.Panel(r, Cloth, new Vector3(0.58f, 0.65f, 0.25f), new Vector3(1.02f, 0.8f, 0.27f));
+    }
+
+    static void BilgePump(KitRecipe r)
+    {
+        KitBuildings.Slab(r, KitPart.Plank, Worn, new Vector3(0.9f, 0f, 0.1f), new Vector3(1.5f, 0.06f, 0.5f));
+        KitBuildings.Slab(r, KitPart.Tower, Tar, new Vector3(1.08f, 0.06f, 0.18f), new Vector3(1.32f, 1.15f, 0.42f));
+        KitParts.Beam(r, Fresh, new Vector3(1.2f, 1.1f, 0.3f), new Vector3(1.5f, 0.75f, 0.3f), 0.08f);
+        KitParts.Beam(r, Worn, new Vector3(0.1f, 1.28f, 0.3f), new Vector3(2.3f, 1.28f, 0.3f), 0.09f);
+        KitParts.Beam(r, Worn, new Vector3(0.12f, 1.28f, 0.05f), new Vector3(0.12f, 1.28f, 0.55f), 0.05f);
+        KitParts.Beam(r, Worn, new Vector3(2.28f, 1.28f, 0.05f), new Vector3(2.28f, 1.28f, 0.55f), 0.05f);
+        KitParts.Lashing(r, new Vector3(1.2f, 1.28f, 0.3f), 0.1f, false);
+    }
+
+    static void FenderBitts(KitRecipe r)
+    {
+        KitBuildings.Slab(r, KitPart.Post, Tar, new Vector3(0.05f, 0f, 0.15f), new Vector3(0.3f, 0.75f, 0.4f));
+        KitBuildings.Slab(r, KitPart.Post, Tar, new Vector3(1.3f, 0f, 0.15f), new Vector3(1.55f, 0.75f, 0.4f));
+        KitParts.Beam(r, Rope, new Vector3(0.18f, 0.7f, 0.28f), new Vector3(0.45f, 0.35f, 0.1f), 0.02f);
+        KitParts.Beam(r, Rope, new Vector3(1.42f, 0.7f, 0.28f), new Vector3(1.15f, 0.35f, 0.1f), 0.02f);
+        r.Begin(KitPart.Lashing, Rope);
+        r.Add(SolidShape.Round, Rope, new Vector3(0.8f, 0.3f, 0.15f), new Vector3(0.3f, 0.9f, 0.3f), Quaternion.Euler(0f, 0f, 90f));
+    }
 }
