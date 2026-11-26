@@ -1,8 +1,10 @@
 # The city on the giant's back: its plan
 
 Describes: `CityLayout.Girths` in `CityLayouts.cs` (`Ribs(..., giant: true)`, `GirthEvery` 20 m, `MostGirths` 40), the
-theme's `plan`, `majors`, `zoning` and `zoneBy` in `CityThemes.cs`, `CityPlans` in `CityPlan.cs` and the `city 1 1` tool;
-the picture is `docs/design/studies/cities-C30/city-seed1-1-giant.txt`.
+theme's `plan`, `majors`, `zoning`, `zoneBy`, `yardInstead`, `byDesign`, `leastFront` and kit recipes in
+`CityThemes.cs`, `CityPlans` in `CityPlan.cs`, `TownPlans.cs`, and the `city 1 giant` and `towns 1 giant` tools, as
+task C32 filled the plans out; the picture is `docs/design/studies/cities-C30/city-seed1-1-giant.txt`. All nine cities
+side by side: `docs/design/studies/cities-C30/table.md`.
 
 ## The layout rule
 
@@ -10,6 +12,20 @@ the picture is `docs/design/studies/cities-C30/city-seed1-1-giant.txt`.
 the tail; nothing cut into the giant." The spine walk runs along the island's long axis; the girths cross it every 20 m
 and run out each side until the ground falls under 1.5 m, where the flank goes down into the sea. Houses are lashed in
 rows along each girth.
+
+## Its people and its houses
+
+Per has 1,456 people on seed 1: a house to five makes 291 houses wanted, 73 of them poor. It lays 219 girth houses and
+72 flank huts, and the four shops and the inn on top of them: 296 dwellings and shops, 302 buildings in all, 6 of them
+open inside. Buildings by type: girth house 219, flank hut 72, brow house 1, blowhole well-house 1, scale-curing racks
+1, goat pen 1, pontoon store 1, sea-burial stair 1, and one each of the scale seller, the pearl seller, the rope maker,
+the fishmonger and the inn.
+
+## What gave to fit the houses
+
+Nothing: the girths' first rows held them (`what gave to fit the houses: nothing`). The houses are a little more than
+before C32 only because the shops and the inn are now taken from houses on top of the need. Were they short, the plan
+would first narrow the plots to 4.5 m fronts (`giant.leastFront`).
 
 ## Major roads, minor streets and lanes
 
@@ -19,11 +35,11 @@ rows along each girth.
 | minor | 8 m | 1 in 8 | 5,191 m in 27 pieces |
 | lane | 4 m | 1 in 5 | 1,890 m in 8 pieces |
 
-The majors are "a T: the spine walk from brow to tail, and the girth from the floating quay across to it". The minors are
-the girths, which is why the giant has more minor street than any other rank. No bridge. Every way is laid on the hide and
-follows it (`Way.laid`): none is cut, and where the back is steeper than its rank's grade a way climbs as steps. Named
-streets on Per: Fahok Street (major, 45 m), Zetas Walk (major, 332 m, the spine), Sumun Road (major, 358 m), Fadu Girth
-(minor, 195 m).
+The majors are "a T: the spine walk from brow to tail, and the girth from the floating quay across to it", with no works
+spur (0 on Per). The minors are the girths, which is why the giant has more minor street than any other rank. No bridge.
+Every way is laid on the hide and follows it (`Way.laid`): none is cut, and where the back is steeper than its rank's
+grade a way climbs as steps. Named streets on Per: Fahok Street (major, 45 m), Zetas Walk (major, 332 m, the spine),
+Sumun Road (major, 358 m), Fadu Girth (minor, 195 m).
 
 ## Zoning and its reasons
 
@@ -34,32 +50,67 @@ standing.
 - Water uses: none on the water; the pontoon quay is the only meeting with the sea (Waterfront 0% of plots on Per).
 - Smoke and smell: the scale-curing racks and goat pens on the wet flanks, below the spine.
 - The market: by the blowhole well where the T's arms meet, 100 m from the quay.
-- The great building: the brow house on the brow, the best ground in sight of the sea.
-- Rich and poor: on Per 58 houses of high standing on the dry spine, 156 middling, 73 low (the flank huts, a quarter)
+- The great building: the brow house on the brow, the best ground in sight of the sea (21 m up, seeing the sea on 12 of
+  16 bearings).
+- Rich and poor: on Per 59 houses of high standing on the dry spine, 160 middling, 72 low (the flank huts, a quarter)
   down the flanks.
-- Sacred ground: the sea-burial stair (proposed: a stair of lashed poles down the flank into the sea, where the riders give
-  their dead to the water, never to the hide).
-- Gardens: 7.3 ha of free land inside the city on Per, the weed meadow the goats graze.
-- Plots by zone on Per: dwelling 98%, market 1%, the rest under 1%.
+- Sacred ground: the sea-burial stair, laid on Per and raised as a girth post (proposed: a stair of lashed poles down the
+  flank into the sea, where the riders give their dead to the water, never to the hide).
+- Gardens: 7.1 ha of free land inside the city on Per, the weed meadow the goats graze.
+- Plots by zone on Per: dwelling 96%, market 1%, craft 1%, civic 1%, waterfront and store under 1%.
 
 Quarters on Per: Tosel Well (the market), Ker Pontoon (the harbour), Tamel Flank (the poor), Nir Spine (the high), Kameth
 Racks (the works), Halihok Meadow (the fields).
 
+## The works, laid and absent
+
+Laid on Per: the blowhole well-house, the scale-curing racks, the goat pen, the pontoon store and the sea-burial stair.
+Absent by design, and said so by the plan:
+
+- **No yard** (`giant.yardInstead`): "nothing is built or cut on the giant, and the ship is mended alongside the floating
+  pontoon". The giant is the only city of the nine without a yard; its pontoon stands in for one.
+- **No fish landing** (`giant.byDesign`): "the catch is landed on the floating pontoon, since nothing is built on the
+  giant's wet flanks".
+
+## The recipes each building is raised from
+
+Every building type names the kit recipe in `City/GiantKit.cs` it is raised from (`BuildingType.kit`, C32). Its own: the
+girth house, the brow house and the goat pen; the blowhole well-house and the scale-curing racks are the kit's well-house
+and curing racks under their shorter names. Borrowed recipes:
+
+| Building type | Raised as |
+|---|---|
+| flank hut | girth house |
+| scale seller, pearl seller, rope maker, fishmonger | scale smith |
+| inn | well-house |
+| pontoon store | pontoon quay |
+| sea-burial stair | girth post (the stair itself left open) |
+
+## Its towns
+
+Laid after Per by the fading rule (`towns 1 giant`). No town can be laid by girths or lashed to a giant
+(`TownPlans`: a girth plan or house is never taken), so each town's plan and house fall back to its own island's best
+theme, and what of the giant reaches them is its roof, its colour and its mark. The near town **Zek** (share 0.11, on
+a sleeping giant of its own) is laid by the chalk city's cross with chalk houses under the giant's curved shell-shingle:
+389 people, 77 houses. The middle town **Women** (share 0.64, lodestone red) is the cone's terraces under the same roof:
+279 people, 55 houses. The edge town **Zesegor** (share 0.75, green downs) keeps only the colour and the lashing knot on
+a chalk town: 371 people, 74 houses. None has a yard: the ship is ordered at the giant's.
+
 ## This city's twist
 
 Nothing is cut and nothing is fixed. The city is a net of ropes laid over a living back; its quay floats; there is no
-earthwork (`levels = false`), no shipyard and no dredged harbour. It is the only city whose plan follows a creature.
+earthwork (`levels = false`), no shipyard, no fish landing and no dredged harbour. It is the only city whose plan follows
+a creature.
 
 ## From above
 
-Per, seed 1, north up, a column 6 m and a row 12 m. Key: `~` sea, `.` beach (the barnacle shore), `,` gardens and fields
-(the weed meadow), `Q` the floating quay, `*` the market, `#` major road, `=` minor street (a girth), `-` lane; plots:
-`W` waterfront, `M` market, `C` craft, `G` the great building, `D` dwelling of high standing, `d` dwelling, `p` poor
-dwelling. The girths run in rows down the flanks; the `#` line from the quay climbs to the spine walk and the brow house
-(`G`).
+Per, seed 1, north up, a column 6 m and a row 12 m (the rows of open sea above and below left out). Key: `~` sea, `.`
+beach (the barnacle shore), `,` gardens and fields (the weed meadow), `Q` the floating quay, `*` the market, `#` major
+road, `=` minor street (a girth), `-` lane; plots: `W` waterfront, `M` market, `C` craft, `S` store, `G` the great
+building, `V` civic or sacred, `D` dwelling of high standing, `d` dwelling, `p` poor dwelling. The girths run in rows
+down the flanks; the `#` line from the quay climbs to the spine walk and the brow house (`G`).
 
 ```
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~............~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~......................~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~.............................~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -68,44 +119,44 @@ dwelling. The girths run in rows down the flanks; the `#` line from the quay cli
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~QQ~~~~~~~~.............,,,,,,,,,,,,,,,,,................................
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~QQ~~...............,,,,,,,,,,,,,,,,,,,=,,,............................
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~QQ..............,,,,,,,,,,,,,,,,,,,==pp,==,,,............          ..
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~..##.............,,,,,,,,,,,,,,,,,,==pppp=p,,==,,,,,,,
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~...##..........,,,,,,,,,,,,,,,,,,,==ppp==p,p==ppp=,,,==,
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~.....###.......,,,,,,,,,,,,,,,,,,==pppp=ppp==ppp==ppp==ppp
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~........###.WWWW,,,,,,,,,,,,,,,,,===ddp=dddp=pppp=pppp=p,,p==
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~..............###WWWW,,,,,,,,,,,,,,,,==dddd=dddd=dddp=dppp=pppp==,,
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~...............##******,,,,,,,,,,,,,,,===ddd=dd,d=dddd=dd,d=d,p===,,===
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~..........===.....**********CCC,,,,,,,,==ddd==ddd==ddd==ddd=d=,d===,====,
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~..........===pp..,,**********-CC,,,,,==ppp==dddd=dddd=dddd=dddd==,,===,,===
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~............==ppp,,,,,**********#####,==Mppp==ddd=dddd=ddd==dd,d==,,===,,===,
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~..............==pp,,,,,,,,,******###pp######M#=ddd=dddd=dddd=dddd==,,===,,===,,==
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~..............===ppp,,,,,,,,,,,,,##,###===MM=########d==ddd==DDD===,,===,====,====
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~..............,==ppp,,,,,,,,,,,,,,,###=###M===ddd=d=-########=D====,===,,===,,===,,
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~...............,==ppp,,,,,,,,,,,,,,,,,###,pp##ddd==ddd=dd-==#D#######==,,===,,===,,===
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~................==pp,,,,,,,,,,,,,,,,,===##==dd####dd==ddd==D--D==,D##D######,===,,===,
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~..............===ppp,,,,,,,,,,,,,,,==ddMM#ddd==d####dddd=D,,D==-,===,D===D#######==,,
-~~~~~~~~~~~~~~~~~~~~~~~~~~~..............==ppp.,,,,,,,,,,,,,,==ddd==d###=d,d==###==DDD===,====,====,====D==#D######
-~~~~~~~~~~~~~~~~~~~~~~~~~~~.............==ppp,,,,,,,,,,,,,==dddd=dddd=##dd=dddd####===,,===,,===,,===,,===,DD==DDDD######
-~~~~~~~~~~~~~~~~~~~~~~~~~~~............==ppp,,,,,,,,,,,,==d,dd=dddd=ddd##=ddd=DDD###DD===,,===,,===,,===,,===,,  DDDDDDD#######
-~~~~~~~~~~~~~~~~~~~~~~~~~~~..........===ppp,,,,,,,,,,,==dddd=dddd==ddd=###==DDDD==,###DD,===,,===,-===,,===,,=         DDDD DD#
-~~~~~~~~~~~~~~~~~~~~~~~~~~..........==ppp.,,,,,,,,,,==d,dd=dddd=ddd==DDD##DD,===,,===####=D,===,,===,====,====              DD
-~~~~~~~~~~~~~~~~~~~~~~~~~...........==pp..,,,,,,,,===dd===dd==ddd==DDD==###===,====,===###===,===,,===,,===-
-~~~~~~~~~~~~~~~~~~~~~~~~..................,,,,,==dddd=dddd=dddd=DDDD==DDD##DDD==,,===,,=####===,,===,,===,  --
-~~~~~~~~~~~~~~~~~~~~~~~..................,,,,==pddd=dddd=dddd=DDDD=DDD===,##==,,===,,===,,###DD===,,===,,     --
-~~~~~~~~~~~~~~~~~~~~~~...................,,==pppp==ddd==ddd=ddDD=DDDD==,,=##DD===,,===,,===,###DD,===,,         --
-~~~~~~~~~~~~~~~~~~~~~~..................,==pppp=dddd=ddd==ddd==DDD===,,===,###DD====,====,====####DD,,            ---
-~~~~~~~~~~~~~~~~~~~~~.................====,p==ddd=dddd=dddd===DD===,===,,==###,==GGGG,,,===,,===##DD                  --
-~~~~~~~~~~~~~~~~~~~~~...............==pppp=pddd==ddd=dddd==,,===,,===,,===,,##GGGGGG,,===,,===,,,###                    --
-~~~~~~~~~~~~~~~~~~~~~~.............=p,pp=pppp=dddd=dddd==,,===,,===,,===,,===,,G,,,,===,,===,,,                           -
-~~~~~~~~~~~~~~~~~~~~~~.............. p=p,pp=dddd=dddd==,,===,,===,,===,,===,,===,,===,,===,,                               -
-~~~~~~~~~~~~~~~~~~~~~~~..............    =ddd===dd===,====,====,====,====,====,====,====,                                   -
-~~~~~~~~~~~~~~~~~~~~~~~~..............      =ddd==,,===,,===,,===,,===,,===,,===,,===                                        -
-~~~~~~~~~~~~~~~~~~~~~~~~~...............           ==,,===,,===,,===,,===,,===,                                               -
-~~~~~~~~~~~~~~~~~~~~~~~~~~...............              =   ==    =   ==                                                        -
-~~~~~~~~~~~~~~~~~~~~~~~~~~~...............
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~...............
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~...............
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~...............
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~..............
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~...............
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~...............
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~..##.............,,,,,,,,,,,,,,,,,,==pppp=p,,==,,,,,,,                 
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~...##..........,,,,,,,,,,,,,,,,,,,==ppp==p,p==ppp=,,,==,                
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~.....###.......,,,,,,,,,,,,,,,,,,==pppp=ppp==ppp==ppp==ppp                
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~........###.SSSS,,,,,,,,,,,,,,,,,===ddp=dddp=pppp=pppp=p,,p==               
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~..............###SSSS,,,,,,,,,,,,,,,,==dddd=dddd=dddp=dppp=pppp==,,               
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~...............##******,,,,,,,,,,,,,,,===ddd=dd,d=dddd=dd,d=d,p===,,===              
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~..........===.....**********CCC,,,,,,,,==ddd==ddd==ddd==ddd=d=,d===,====,               
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~..........===WW..,,**********-CCCCCCC==ppp==dddd=dddd=dddd=dddd==,,===,,===              
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~............==ppp,,,,,**********###C#,==Mppp==ddd=dddd=ddd==dd,d==,,===,,===,               
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~..............==pp,,,,,,,,,******###pp######M#=ddd=dddd=dddd=dddd==,,===,,===,,==              
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~..............===ppp,,,,,,,,,VVVV##,###===MM=########d==ddd==DDd===,,===,====,====               
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~..............,==ppp,,,,,,,,,,VVVVVV##=###M===ddd=d=-########=D====,===,,===,,===,,                
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~...............,==ppp,,,,,,,,,,,VVVVVV###,pp##ddd==ddd=dd-==#D#######==,,===,,===,,===               
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~................==pp,,,,,,,,,,,,,,,,,===##==dd####dd==ddd==D--D==,D##D######,===,,===,                
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~..............===ppp,,,,,,,,,,,,,,,==ddMM#ddd==d####dddd=D,,D==-,===,D===D#######==,,                 
+~~~~~~~~~~~~~~~~~~~~~~~~~~~..............==ppp.,,,,,,,,,,,,,,==ddd==d###=d,d==###==DDD===,====,====,====D==#D######               
+~~~~~~~~~~~~~~~~~~~~~~~~~~~.............==ppp,,,,,,,,,,,,,==dddd=dddd=##dd=dddd####===,,===,,===,,===,,===,DD==DDDD######         
+~~~~~~~~~~~~~~~~~~~~~~~~~~~............==ppp,,,,,,,,,,,,==d,dd=dddd=ddd##=ddd=DDD###DD===,,===,,===,,===,,===,,  DDDDDDD#######   
+~~~~~~~~~~~~~~~~~~~~~~~~~~~..........===ppp,,,,,,,,,,,==dddd=dddd==ddd=###==DDDD==,###DD,===,,===,-===,,===,,=         DDDD DD#   
+~~~~~~~~~~~~~~~~~~~~~~~~~~..........==ppp.,,,,,,,,,,==d,dd=dddd=ddd==Ddd##DD,===,,===####=D,===,,===,====,====              DD    
+~~~~~~~~~~~~~~~~~~~~~~~~~...........==pp..,,,,,,,,===dd===dd==ddd==DDD==###===,====,===###===,===,,===,,===-                      
+~~~~~~~~~~~~~~~~~~~~~~~~..................,,,,,==dddd=dddd=dddd=DDDD==DDD##DDD==,,===,,=####===,,===,,===,  --                    
+~~~~~~~~~~~~~~~~~~~~~~~..................,,,,==pddd=dddd=dddd=DDDD=DDD===,##==,,===,,===,,###DD===,,===,,     --                  
+~~~~~~~~~~~~~~~~~~~~~~...................,,==pppp==ddd==ddd=ddDD=DDDD==,,=##DD===,,===,,===,###DD,===,,         --                
+~~~~~~~~~~~~~~~~~~~~~~..................,==pppp=dddd=ddd==ddd==DDD===,,===,###DD====,====,====####DD,,            ---             
+~~~~~~~~~~~~~~~~~~~~~.................====,p==ddd=dddd=dddd=DDDD===,===,,==###,==GGGG,,,===,,===##DD                  --          
+~~~~~~~~~~~~~~~~~~~~~...............==pppp=pddd==ddd=dddd=DDDD==,,===,,===,,##GGGGGG,,===,,===,,,###                    --        
+~~~~~~~~~~~~~~~~~~~~~~.............=p,pp=pppp=dddd=dddd=dddd==,,===,,===,,===,,G,,,,===,,===,,,                           -       
+~~~~~~~~~~~~~~~~~~~~~~.............. p=p,pp=dddd=dddd==,,===,,===,,===,,===,,===,,===,,===,,                               -      
+~~~~~~~~~~~~~~~~~~~~~~~..............    =ddd===dd===,====,====,====,====,====,====,====,                                   -     
+~~~~~~~~~~~~~~~~~~~~~~~~..............      =ddd==,,===,,===,,===,,===,,===,,===,,===                                        -    
+~~~~~~~~~~~~~~~~~~~~~~~~~...............           ==,,===,,===,,===,,===,,===,                                               -   
+~~~~~~~~~~~~~~~~~~~~~~~~~~...............              =   ==    =   ==                                                        -  
+~~~~~~~~~~~~~~~~~~~~~~~~~~~...............                                                                                        
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~...............                                                                                       
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~...............                                                                                      
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~...............                                                                                     
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~..............                                                                                     
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~...............                                                                                    
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~...............                                                                                   
 ```

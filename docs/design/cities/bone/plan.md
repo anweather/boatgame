@@ -1,9 +1,10 @@
 # The bone city: its plan
 
 Describes: `CityLayouts.Ribs` (the spine-and-ribs layout, `CityLayout.SpineAndRibs`) and its numbers in
-`CityLayouts.cs` (`RibEvery` 24 m, `RibCurve` 260, `MostRibs` 40, the road ranks), the theme's `plan`, `majors` and
-`zoning` in `CityThemes.cs`, `CityPlan.cs`, and the `city 13 bone` tool's output and picture (kept in
-`docs/design/studies/cities-C30/city-seed13-bone.txt`).
+`CityLayouts.cs` (`RibEvery` 24 m, `RibCurve` 260, `MostRibs` 40, the road ranks), the theme's `plan`, `majors`,
+`zoning`, `leastFront` and kit recipes in `CityThemes.cs`, `CityPlan.cs`, `TownPlans.cs`, and the `city 13 bone` and
+`towns 13 bone` tools' output and picture (kept in `docs/design/studies/cities-C30/city-seed13-bone.txt`), as task C32
+filled the plans out. All nine cities side by side: `docs/design/studies/cities-C30/table.md`.
 
 ## The layout rule
 
@@ -15,17 +16,37 @@ back at 50 m out, 35 m back at 95 m out), so from above the city is the skeleton
 side of each rib, so between two ribs there is one row of houses, their backs to the next rib. Near the market (its
 radius and half a rib more) no rib is laid: the market is the widest bay.
 
+## Its people and its houses
+
+On seed 13 Mawas has 1,478 people: a house to five makes 295 houses wanted, 74 of them poor. It lays 222 rib houses
+and 73 kelp huts, and the four shops and the inn on top of them: 300 dwellings and shops, 310 buildings in all, 6 of
+them open inside. Buildings by type: rib house 222, kelp hut 73, rib hall 1, spine slip 1, try-works 1, baleen
+screen-house 1, oil store 1, kelp drying racks 1, bone store 2, bone garden 1, fish landing 1, and one each of the bone
+carver, the oil seller, the baleen maker, the fishmonger and the inn.
+
+## What gave to fit the houses
+
+The ribs alone did not hold 295 houses (246 before C32). What gave, in the order the plan tries it (`plan.gave`):
+
+- **Narrower plots:** 13 houses on plots of 5.5 m fronts, from 7 m (`bone.leastFront`), on both sides of every street
+  and lane.
+- **A second row** (round 1): 116 houses on 1,429 m of back lanes behind the streets and on 3,530 m of new minor side
+  streets (56 pieces with their joins), most of them in the open land east of the ribs.
+
+With them the bone city has 3,843 m of lane, more than any city in the table but the chalk and the cliff.
+
 ## Major roads, minor streets and lanes
 
 - **Major roads** (12 m wide, never steeper than 1 in 12): the spine, from the tail through the market to the skull
   (`bone.majors`: "a spine: one street along the island's long axis from the quay end to the skull"); a cross street
   through the market from shore to shore; the main street from the quay to the market; a road on to the great
-  building if it stands over 40 m from the skull end; the road out. On seed 13: 5,671 m in 16 pieces, steepest 0.08.
-- **Minor streets** (8 m, 1 in 8): the ribs. On seed 13: 5,308 m in 23 pieces, steepest 0.12. A rib may end at the
-  water or a cliff and be a dead end longer than 120 m: that is by design.
-- **Lanes** (4 m, 1 in 5): the joins between dead ends within 90 m, and footpaths to any plot that fronts no street.
-  On seed 13: 2,110 m in 13 pieces, steepest 0.20. Where the ground is steeper a way climbs as steps (the kit's
-  vertebra stair up the skull hill).
+  building if it stands over 40 m from the skull end; the road out; and 4 works spurs (below). On seed 13: 2,664 m in
+  22 pieces, steepest 0.08.
+- **Minor streets** (8 m, 1 in 8): the ribs, and the new side streets. On seed 13: 3,980 m in 42 pieces, steepest
+  0.12. A rib may end at the water or a cliff and be a dead end longer than 120 m: that is by design.
+- **Lanes** (4 m, 1 in 5): the joins between dead ends within 90 m, the back lanes of the second row, and footpaths to
+  any plot that fronts no street. On seed 13: 3,843 m in 60 pieces, steepest 0.20. Where the ground is steeper a way
+  climbs as steps (the kit's vertebra stair up the skull hill).
 - No bridges. Terraces 3 m high where the ground is levelled (`bone.terrace`). Every plot fronts a street within
   10 m, lies within 260 m of a major road and 600 m of the market.
 
@@ -38,101 +59,135 @@ radius and half a rib more) no rib is laid: the market is the widest bay.
 - **Smoke downwind**: the try-works and the oil store smoke and stink (`smoky`), so they go downwind, at the tail
   on the kelp wrack, and no house of high standing lies downwind of them; the noisy and the smoky stand 40 m or more
   from the high houses.
-- **The market** where the major roads meet, 30 to 500 m from the quay (seed 13: 448 m, near the far limit).
+- **The market** where the major roads meet, 30 to 250 m from the quay (seed 13: 178 m; it was 448 m before C32, and is
+  now drawn back along the way toward the quay, `MarketFromQuayMost`).
 - **The great building** on the best ground in sight of the sea: the skull, the island's top (seed 13: the rib
   hall at 21 m, sea on 14 of 16 bearings).
 - **Rich and poor**: the rich at the skull end, high, dry and upwind (the quarter "Skull"); the poor low and
-  downwind at the tail (the quarter "Tail") in kelp huts. Seed 13: 49 houses of high standing, 119 middle, 73 low.
-- **Sacred ground**: the bone garden, 25 m clear of any house (seed 13's plan lays none).
-- **Gardens and fields**: the free land inside the city (7.1 ha on seed 13), on the kelp wrack (the quarter
+  downwind at the tail (the quarter "Tail") in kelp huts. Seed 13: 60 houses of high standing, 162 middle, 73 low.
+- **Sacred ground**: the bone garden, 25 m clear of any house (seed 13 lays one, raised as its jaw gate).
+- **Gardens and fields**: the free land inside the city (8.8 ha on seed 13), on the kelp wrack (the quarter
   "Wrack").
-- **The inn** within 160 m of the quay; the stores between the quay and the market.
+- **The inn** within 160 m of the quay; the stores within 80 m of the way between the quay and the market.
+- Plots by zone on seed 13: dwelling 95%, waterfront 2%, market 1%, craft 1%, civic 1%, store 1%.
 
-Seed 13's quarters: Tava Bay (market), Suhol Quay (harbour), Newa Tail (poor), Perith Skull (high), Salok Try-works
-(works), Fane Wrack (fields). Its named streets: Pel Street (major, 48 m), Kevak Spine (major, 284 m), Samuta Road
-(major, 514 m).
+Seed 13's quarters: Tava Bay (market), Samuta Quay (harbour), Newa Tail (poor), Perith Skull (high), Salok Try-works
+(works), Fane Wrack (fields). Its named streets: Pel Street (major, 48 m), Kevak Spine (major, 96 m), Nemu Cross (major,
+66 m), Hata Road (major, 484 m).
+
+## The works, laid and absent
+
+Every works, yard, store and sacred ground the theme names is laid on seed 13 (`works absent: none`): the spine slip
+(the yard, where the ship is ordered), the try-works, the baleen screen-house, the oil store, the kelp drying racks, the
+fish landing, two bone stores and the bone garden. Where one lies off the major roads a **works spur** joins it to them:
+4 on seed 13, the most of any city in the table.
+
+## The recipes each building is raised from
+
+Every building type names the kit recipe in `City/BoneKit.cs` it is raised from (`BuildingType.kit`, C32). Its own: the
+rib house, the rib hall, the try-works and the oil store; the baleen screen-house and the kelp drying racks are the
+kit's baleen house and kelp racks under their shorter names. Borrowed recipes:
+
+| Building type | Raised as |
+|---|---|
+| kelp hut | rib house |
+| spine slip | rib bay market |
+| bone carver, oil seller, baleen maker, fishmonger | baleen house |
+| inn | try-works |
+| bone store | oil store |
+| bone garden | jaw gate (the ground itself left open) |
+| fish landing | kelp racks |
+
+Proposed (C32's open question): a slip of its own, since the ship is ordered there.
+
+## Its towns
+
+Laid after Mawas by the fading rule (`towns 13 bone`): the near town **Nirath** (share 0.21, an ice-bound skerry)
+takes the bone city's plan, house, roof, colour and mark: 393 people, 78 houses, no bone garden (no ground fits it).
+The middle town **Ketapak** (share 0.49, lantern moss) keeps the bone house, roof, colour and mark on its own caps plan:
+341 people, 68 houses. The edge town **Zeser** (share 0.99, at the edge with Tagol, singing bamboo) keeps the spine and
+ribs, the colour and the mark, under caps roofs and cap houses: 381 people, 76 houses. None has a yard: the ship is
+ordered at the bone city's.
 
 ## This city's twist
 
 The plan is the animal: one long spine and ribs that all bend the same way, toward the tail, as a whale's ribs do.
 A visitor can tell which way is up the city without seeing the skull: walk a rib toward the spine and the rib's bend
-points you to the tail. No other city has every minor street curved, and curved the same way. Its zoning runs the
-same line: high, clean and rich at the head; low, smoking and poor at the tail.
+points you to the tail. No other city has every rib curved, and curved the same way. Its zoning runs the same line:
+high, clean and rich at the head; low, smoking and poor at the tail.
 
 ## From above
 
-Seed 13's Mawas, from `docs/design/studies/cities-C30/city-seed13-bone.txt`. North is up, a column is 6 m and a row
-12 m. The key: `~` sea, `.` beach, `^` cliff, `,` gardens and fields, `_` pans, `o` caps, `*` market, `Q` quay, `#`
-major road, `=` minor street, `-` lane, `:` bridge, `|` the bank; plots by zone: `W` waterfront, `M` market, `C`
-craft, `S` store, `G` the great building, `V` civic or sacred, `D` dwelling of high standing, `d` dwelling, `p` poor
-dwelling. (Today's tool draws the same city a little differently in its lower rows since the plan was tuned; the
-counts above are today's.)
+Seed 13's Mawas, from `docs/design/studies/cities-C30/city-seed13-bone.txt` (made again for C32). North is up, a column
+is 6 m and a row 12 m. The key: `~` sea, `.` beach, `^` cliff, `,` gardens and fields, `_` pans, `o` caps, `*` market,
+`Q` quay, `#` major road, `=` minor street, `-` lane, `:` bridge, `|` the bank; plots by zone: `W` waterfront, `M`
+market, `C` craft, `S` store, `G` the great building, `V` civic or sacred, `D` dwelling of high standing, `d` dwelling,
+`p` poor dwelling.
 
 ```
 ~~~~~~~~~~~~~~~~~~...........~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~....... ....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-~~~~~~~~~~~~~.......   .....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-~~~~~~~~~~~......ppp p ---.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~....... pp.....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~......ppp ppp--.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~......ppppppp.....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-~~~~~~~~.....pppp-pppp....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-~~~~~~.....pppppppp   ....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~..WW.pppp-pppp....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~.....WW ppppp   ....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ~~~~~....ppppppp     .....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ~~~~....ppppppp      .....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ~~~....pppppp        .....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-~~....pppppp         .....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-~.....-pppp          .....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-.....                .....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-....                  ....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-Q.. W                 .....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
--##Wppp               .....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-#####pp               ......~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
--######                .....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-..#######  pp           .....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-.pp#######ppppp       ,,......~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-.pppp#######pp pp    ,,,,......~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~.
-  pp p########pddd  ,,,,,,......~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~...
-   p p##########dd ,,,,,,,,,......~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~......
-    ppp############,,,,,,,CCdd=....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~......
-     ppp#############,,,,CCCC====....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~.......
-      ppp##############,CCCC======.....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~.......
-       pdd###############,,====,====.....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~........
-        ddd################======,=====.....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~........
-        dddd################=======,==.==......~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~........
-          ddd#################==,==,==,==.==......~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~..........,,,,
-          dddd##################=========,==.==..=.....~~~~~~~******~~~~~~~~~~~~~~~~~~~~~~~~~~~...........,,,,,,,,,
-           dddd###################,==,==,,=dddddd==.===.....**********~~~~~~~~~~~~~~~~~..............,,,,,,,,,,,,,,
-            dddd####################=,==dd=ddd=ddd=,,d=.....**********####.,,,...................,,,,,,,,,,,,,,,,,,
-             dddd#####################==dddddd=ddd=d,d==,M,,**********......,...........,,,,,,,,,,,,,,,,,,,,,,,,,,,
-              dddd######################=dd=ddd=ddd=,dd==#####******,,,,,,,..,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
-               dd,########################,=ddddddd===d####MMM##MMM,,,,,,,....,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
-                ddd#########################=ddd==,####ddd==,,###MMdd,,,,......,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
-                ,ddd##########################d,####ddd=dd,d==,###dddd,,...,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
-                ,,ddd############################dd==,,,==ddd=d=####,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
-                 ,,ddd########################dd=,,,===,,,===dddd###==,,,,,DDD,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
-                  ,,d,#####################d=d,,==########,,,===##ddd=====DDD,,,,,,DDDDDDD,,,,,,,DDDDDD,,,,,DD,,
-                  ,,,,=##################=d,,===,#####,###########======,,,=========DD=DDD=======DDDDDD=========
-                   ,ddd=##############,dd===,,,=###,,=====,,,======,,,,===================,====================
-                    ,dd,d##########,,dd=dddd===,,#####dd,======,,,,=============,,,,,==========================
-                     ,ddd=######ddd=d,dd==ddddd===,#####===,,,,===========,,,,===============================
-                      dddd###dd==d,,d===,dd==ddddd#####,,,===========,,,,==================================D=
-                      ####dd=ddddd=ddddd=d=ddd===#####==========,,,======================================DDD
-                         ,dddd=ddddd===dddd===d####=###,,,,,,,,==========================================DD
-                           ,d,ddd=ddd,d==d=dd###=====##GGGGGGGGGGGG====================================
-                            ,,,dddd==d=,dd####====,,,,,GGGGGGGGGGGG===================================
-                              ,,,d,ddd==####=,,,,===============GG================================DD
-                                 ,ddd,d###ddd=dd=====================================DDDDDDDDDDD,DDD
-                                  ddd##dddddd,d,dddDDDDD,DDDDDDDDDDDDDDD,DDDDDDDDD,DDDDDDDD,D,,
-                       d    dddd#######,dd,,,,,,,,,,,DDD,DDDDDDDDDDDDDDDDDDDD,,,,,,,,,,,,,,,
-                       d    #d###dddddd  ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
-                  ddd########d#   d          ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,                  --
-                  ddd##      dd                    ,,,,,,,,,,,,,,,,,,,,,,,,,,,,                       -
-                  dddd####                                                                        ---
-                                                                                           DD ---
-                                                                                          DD-D
-                                                                                      DD --
-......                                                                               DD -
-..........                                                                          DDDD
-~~~~...........                                                                    DDD-
-~~~~~~~~.............                                                             DDDD
-
+~~WWW.pppppp         .....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~...W.-pppp          .....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+.W...                .....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+WWWWWW                ....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Q..WWWW               .....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+-###W##   SSS         .....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+######pppp SSS        ......~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+#########ppS##         .....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+##########p##p  SSS ###p.....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+##############pp SSSp##*****..~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+################pp###*********.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~.
+##################ppp**********.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~...
+##########dddd#######*********##..~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~......
+#########  ddd########*******MM#####~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~......  
+#####      ddd####dd###MMM#--,M..######~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~.......    
+#          ddd###dd==ddMMMCM-----....####~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~.......       
+             ###d--====CCCC---,dddd-...####~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~........         
+             ###===-ddd==dddddd----,--...#####~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~........            
+            #####,d==dddddd=dddddddddd---...####~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~........                
+            #####d,CCCd==d,,,====ddddddddd-...######~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~....======,,,,               
+          dddd###,,CCCddd=======,,,==============.######~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~........===,,,======               
+           ddd####ddd--d,,,,ddddd============,---.....######...~~~~~~~~~~~~~~~~~~~~~~~~..............===,,,,,==,,,==              
+             ######ddd-,,--d-ddddd,,dd,d,dddVVVVVdddddd=..################.,,,...................,=====,,,,,,==,,,==              
+             ###,##dddddddddd,-,---d---dddddVVVVVdddddd--,,,DDDDD...........,...........,,,,,,,,===,===,,,,,,==,,,,               
+           d d##,##ddd-,,,,ddd=ddddddd,d,,,,VVVVVddddd==,DDDDDDDD-DD-----=======,,,,,,,,,,,,,,===,,,==,,,,,,===,,,,               
+           ddd######dd,-,dddd==dd,,,,,,,,,,,,,,,,ddddddddDDDDDDDD,,DD,,,,,....,,===========,===,,,,,==,,,,====,,,,,               
+              d######ddd--,,===dd,,,,ddddd,,,,,,,,,ddddddddDDDDDDDDDD,,DDD.....==,,,,,,,,,===,,,,,,==,,,,,====,,,,                
+             d d######ddddd-=d=======dd=ddddd,ddd,,dddd============DD==DDD=,,,,==,,,,,,,,,,,,,,,,,,===========,,,,                
+              d ###,dd##dd,,==,dd,,,ddddddd===ddd,,,,,=DDDDDDD,,==,,,==,,,,,,,,==,,,,,,,,,,,,,,,,,,==,,,,==,=======               
+              dddd##dddd###ddd-ddddd,dddddddDDDD,,,,,,========,,==,,,==,,,,,,,========,,,,,,,,,,,,==,,,,,====,,,,                 
+               dd ###ddddd##dddddddddd,,,,,,,,D,,,,,DDD=,,=================,,,==,,,,================,,,,,==,,,,,                  
+                 dd###-d--=####dd,d-,,,,,,,,DDDDD,,,DDD=,,,,,,,,==,,,==,,,,,,,==,,,,==,,,==,,,,,,,,,,,,,==,,,,,,                  
+                 ddd##ddd-==ddd##dDD--=====================================,,===,,,,==,,,==,,,,,,,,,,,,,=======                   
+                 ddd##ddd---dddD###DDDD---DDDD,,,==,,,=DDDD==,,,==,,,==,,,,,,==,,,,,==,,,==,,,,,,,,,,,,,==,,,,                    
+                 ddd##dddddd--DDD###DDDDDDD,,,,,,==,,,,,,,,==,,,==,,,==,,,,,,==,,,,,==,,,=======,,,,,,,==,,,,                     
+                 ddd#dddddddd,--DDDDD###DDD,,,,,,==,,,,,,,,==,,,==,,,==,,,,,,,,,,,,==,,,==,,,,==============                      
+                  d##ddd-ddd,,,DD-DD,D,D#GGGG,,,,==,,,,,,,,==,,,==,,,==,,,,,,,,,,,,==,,,==,,,,,,,,,==,,,,,                        
+               d d###dd  ,,,,,,,==DDD-D,,GGGG,,,,=====================================,,==,,,,,,,,,==,,,,                         
+              dd###d d     ,,,,==,DDDDD,,GGGGG,,,,==,,,,,,,==,,,,,,,,,,,,,,,,,,,,,,===========,,,,,==,,                           
+              dd##dd        ,======,,,D,,,GGGGG,,,==,==================,,,,,,,,,,,,==,,====,,===,,==,,                            
+             ddd##ddd         ,,,,,====,,,,GGGG,,,=======,===,,,==,,,,===,,,,,,,,,,,=====,,,,,===,==                              
+             ddd### dd  d        ,,==,====,GGGGG,,==,,,,,,===,,,==,,===,===,,,,,,====,,,,,,,,,,,==                                
+               ddd#####dddddd     ==,,,,,====,,,,,===,,,,,==,,,,=====,,,,,==,,====,,,,,,,,,,,,,                                   
+               d     #d###dd          ,,,,,,====---,==,,,,,,,,====,,,,,,,,,====,,,,,,,,,,,,,                                      
+                     ddd d##             ,,,,,,,,,,,,===,,,,===,========,,,,,==,,,,,,,,,,                                         
+                        dd                   ,,,,,,,,,======,,,,==,,=================                  --                         
+                                                   ,,,,,==,,,,,,==,,,,,,,,,,,,, =                     -                           
+                                                         =      ==                                ---                             
+                                                                                              ---                                 
+                                                                                            --                                    
+                                                                                         --                                       
+......                                                                                  -                                         
+..........                                                                             -                                          
+~~~~...........                                                                       -                                           
+~~~~~~~~.............                                                                -                                            
 ```

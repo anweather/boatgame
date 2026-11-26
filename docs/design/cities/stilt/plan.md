@@ -1,8 +1,10 @@
 # The stilt city: its plan
 
 Describes: `CityLayouts.Stilts` and the rules every plan keeps in `CityLayouts.cs` (`RingEvery` 34 m, `SpokeDegrees` 28,
-`HalfOf`, `GradeOf`), `CityPlan.cs` (`wet`, `WetLowest` 0.45 m), `stilt.majors` and `stilt.zoning` in `CityThemes.cs`,
-the `city 5 stilt` tool's counts and its picture in `docs/design/studies/cities-C30/city-seed5-stilt.txt`.
+`HalfOf`, `GradeOf`), `CityPlan.cs` (`wet`, `WetLowest` 0.45 m), `stilt.majors`, `stilt.zoning`, `stilt.leastFront`
+and the kit recipes in `CityThemes.cs`, `TownPlans.cs`, the `city 5 stilt` and `towns 5 stilt` tools' counts and the
+picture in `docs/design/studies/cities-C30/city-seed5-stilt.txt`, as task C32 filled the plans out. All nine cities side
+by side: `docs/design/studies/cities-C30/table.md`.
 
 ## The layout rule
 
@@ -13,17 +15,32 @@ the tide temple. Houses stand on stilts along the rings, with the channels betwe
 may stand on ground as low as 0.45 m above the sea (`WetLowest`), lower than any other city's 0.6 m, so long as no more
 than half of it is under the plot line.
 
+## Its people and its houses
+
+Kes has 1,027 people on seed 5: a house to five makes 205 houses wanted, 51 of them poor. It lays 154 stilt houses and
+51 raft huts, and the four shops and the inn on top of them: 210 dwellings and shops, 219 buildings in all, 6 of them
+open inside. Buildings by type: stilt house 154, raft hut 51, tide temple 1, canoe yards 1, smokehouse 1, bark tannery
+1, honey store 1, stilt store 2, burial island 1, fish landing 1, and one each of the crab seller, the tanner, the honey
+seller, the fishmonger and the inn.
+
+## What gave to fit the houses
+
+Nothing: the rings' first rows held them (`what gave to fit the houses: nothing`). The houses are a little more than
+before C32 only because the shops and the inn are now taken from houses on top of the need. Were they short, the plan
+would first narrow the plots to 5.5 m fronts (`stilt.leastFront`), as two of its towns do (below).
+
 ## Major roads, minor streets and lanes
 
 Every way here is a boardwalk (`CityStreetKind.Walkway`), laid on the mud at its graded heights, never cut in.
 
 | Rank | Here | Width | Steepest | On Kes, seed 5 |
 |---|---|---|---|---|
-| major | the spokes (the fan) and the way from the market to the tide temple | 12 m | 1 in 12 | 2,343 m in 10 pieces |
+| major | the spokes (the fan), the way from the market to the tide temple and a works spur | 12 m | 1 in 12 | 2,382 m in 11 pieces |
 | minor | the rings, every 34 m | 8 m | 1 in 8 | 5,322 m in 13 pieces |
 | lane | the joins at dead ends and the paths to plots that front none | 4 m | 1 in 5 | 722 m in 7 pieces |
 
-Kes has no bridge (0 m). Its named ways are Nine Tagol Street (63 m) and Sanek Road (380 m), both major.
+Kes has no bridge (0 m). Its named ways are Nine Tagol Street (63 m) and Sanek Road (380 m), both major. It has the
+least lane of the nine cities in the table.
 
 ## Zoning and its reasons
 
@@ -33,18 +50,51 @@ on the inner". With every city's rules:
 - **On the water:** the canoe yards and the fish landing within 8 m of the sea.
 - **Smoke downwind:** the smokehouse and the bark tannery downwind, on the outer ring, no house of high standing downwind
   of them, and the noisy and the smoky 40 m or more from the high houses.
-- **The market** where the major ways meet, 30 to 500 m from the quay (100 m on Kes); the stores between the quay and the
-  market.
+- **The market** where the major ways meet, 30 to 250 m from the quay (100 m on Kes); the stores within 80 m of the way
+  between the quay and the market.
 - **The great building** on the best ground in sight of the sea: on Kes the tide temple stands 33 m up and sees the sea on
   all 16 bearings.
 - **Rich and poor:** the rich on the inner rings upwind, nearest the market and the quay; the poor, a quarter of the
-  houses, low and downwind on the outer ring, in raft huts. Kes: 41 houses of high standing, 108 middle, 51 low.
-- **Sacred ground** (the burial island) 25 m clear of any house.
-- **Gardens:** whatever land inside the city is left (9.5 ha on Kes).
+  houses, low and downwind on the outer ring, in raft huts. Kes: 42 houses of high standing, 112 middle, 51 low.
+- **Sacred ground** (the burial island) 25 m clear of any house; laid on Kes, raised as a mooring post.
+- **Gardens:** whatever land inside the city is left (9.4 ha on Kes).
 - **The inn** within 160 m of the quay.
+- Plots by zone on Kes: dwelling 94%, market 2%, waterfront 1%, craft 1%, civic 1%, store 1%.
 
 Quarters are named and carry no sign; people say them. Kes's: Keki Water Market (the market), Poho Quay (the harbour),
 Salith Outer Ring (the poor), Mahor Inner Ring (the rich), Per Canoe Yards (the works), Pomuk Gardens (the fields).
+
+## The works, laid and absent
+
+Every works, yard, store and sacred ground the theme names is laid on Kes (`works absent: none`): the canoe yards (the
+yard, where the ship is ordered), the smokehouse, the bark tannery, the honey store, the fish landing, two stilt stores
+and the burial island. One lies off the major ways and is joined to them by a **works spur** (1 on Kes).
+
+## The recipes each building is raised from
+
+Every building type names the kit recipe in `City/StiltKit.cs` it is raised from (`BuildingType.kit`, C32). Its own: the
+stilt house, the tide temple and the smokehouse; the canoe yards and the bark tannery are the kit's canoe yard and
+tannery under other names. Borrowed recipes:
+
+| Building type | Raised as |
+|---|---|
+| raft hut | stilt house |
+| honey store, crab seller, tanner, honey seller, inn | chandler |
+| fishmonger | smokehouse |
+| stilt store | tannery |
+| burial island | mooring post (the island itself left open) |
+| fish landing | canoe yard |
+
+## Its towns
+
+Laid after Kes by the fading rule (`towns 5 stilt`). The near town **Pepaner** (share 0.34, a risen reef) takes the stilt
+city's plan, house, roof, colour and mark; its ground holds fewer houses than its people need, so it has as many as it
+holds: 240 people, 48 houses, 10 of them on narrower plots (5.5 m fronts, from 7 m). The middle town **Niduk** (share
+0.41, a palm isle, whose own best theme is the stilt city's too) keeps the stilt house, roof, colour and mark on rings
+and spokes of its own: 313 people, 62 houses, 11 on narrower plots. The edge town **Zerar** (share 0.79, at the edge with
+Kar, a risen reef) keeps the rings and spokes, the colour and the heron, under the cone's flat roofs and with the salt
+city's courtyard houses: 190 people, 38 houses, as many as its ground holds. None has a yard: the ship is ordered at the
+stilt city's.
 
 ## This city's twist
 
@@ -68,18 +118,18 @@ Key: `~` sea, `.` beach, `^` cliff, `,` gardens and fields, `_` pans, `o` caps, 
                    .....................~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
                        ...............................~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
                            ........-....................   .~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                               ...--..................         .~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                                 .--..............===,,,,,,,,,=,,,.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                  ppp  p              .........====,,,,,,,=====,,...~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                               ...--..................      C  .~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                                 .--..............===,,,,CC,CC=,,,.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                  ppp  p              .........====,,,,,,,C====,,...~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
                 ##ppp#pppppp            ###pp===.,,,,,====,,,,,,.....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
                 pppppp###ppppppp      ,,,pp##=ppp,,====,,,,,,,===.....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
                pp pppp ppp###ppppp ,,,,,p==###ppp===,,,,,,=====.......~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                       ppp p#####=,ppp,===pp,p###=,pp,,====,,,,,......~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                             dd####ppp==p,,,p==###ppp===,,,,,,,====....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                            ,===dddd###pppp===pppp###ppp,,,,====,,.....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                       ppp p#####=,ppp,===pp,p###pp,p,,====,,,,,......~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                             dd####ppp==p,,,p==###pp,===,,,,,,,====....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                            ,===dddd###pppp===pppp###=,,,,,,====,,.....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
                            ,===,,dd==,d#####ppppp==####,,===,,,,,,,.==..~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                         ,,===,,,,==,dd,=#####p===d,,p###=pp,,,,====.....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-        --              ,,===,,,,==,,,,==,,ddd##dd,dp==###ppp====,,,.......~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                         ,,===,,,,==,dd,=#####p===p,,p###=pp,,,,====.....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        --              ,,===,,,,==,,,,==,,ddd##pp,dp==###ppp====,,,.......~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
        --             d,d===,,,,==,,,,==,,,d===###d===pppp###=,,CC,,====.....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
        -            ###dd==dddd==,,,,==,,,,===,,dd###,,pp==###ppCC==pp,pp==....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       -             dddd#####d#=dddd==,,,,===,,,,==##dd===pppp###=ppppp,p=====..~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -101,16 +151,16 @@ Key: `~` sea, `.` beach, `^` cliff, `,` gardens and fields, `_` pans, `o` caps, 
                 D,==,,,===,,,===,,,===,,,===,,,===,,,,==,dd###==dddddd=###dddddddddd,,,,,........~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
                 ,,==,,,,==,,,,==,,,,==,,,,===,,,,==dddd####dddd==dddddd#dd=d=======d=,,,........~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
                  ,,==,,,,==,,,,==,,,,==,,,,===,,,D==,d##d===d,,,,====##ddd,ddddddd,d,,,.......~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                  ,===,,,===,,,,==,,,,==,,,,===DDDD###ddddd===,,,,ddd##===ddd,,,,,,,==.......~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                  ,===,,,===,,,,==,,,,==,,,,===DDDD###ddddd===,,,,ddd##===dddddddddd==.......~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
                   ,,==,,,,===,,,===,,,,==,,,DD==D##DD===,,,,,===,ddd##ddd============......~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
                    ,,==,,,,===,,,,==,,,,===DD#####DDDD,===,,,,,,===###dd,,,,,,,,,,,,......~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
                     ,,==,,,,===,,,,==,DD,=####DDD===,,,,,===,,,ddd###======,,,,,,,,=====..~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
                      ,,==,,,,===,,,,===,D###==DD,,,===,,,,,=====dd#dddd,,,==========......~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
                       ,,==,,,,===D,DD####DDDD===,,,,,===,,,,,dd=###=,d,,,,,,,,,,,,,......~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-.                       ,===,,,D==DD##D===D,,,,===,,,,,====,dddd#dd=====================~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-..                       ,===DDDD####,,DD===,,,,,===,,,,,,====##ddd,,,,,,,,,======....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-...                       DD==D##DD===,,,,,===,,,,,====,,,,DDD##====,,,,,,,,........~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-....                       #####,DDD,===,,,,,===,,,,,,====,,###,dd,==============.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+.                   VVVV##==,,,D==DD##D===D,,,,===,,,,,====,dddd#dd=====================~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+..                 VVVVV####=DDDD####,,DD===,,,,,===,,,,,,====##ddd,,,,,,,,,======....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+...                    DDDD##=D##DD===,,,,,===,,,,,====,,,,ddd##====,,,,,,,,........~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+....                    DDDD####,DDD,===,,,,,===,,,,,,====,,###,dd,==============.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ......                       DD===,,,,,===,,,,,====,,,,,,D=####,d,,,,,,,,........~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ........                         ===,,,,,===,,,,,,====,,DDD##D======,,,,,......~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ...........                       ====,,,,,===,,,,,,,====,##DD,,,,,,=========.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -126,7 +176,6 @@ Key: `~` sea, `.` beach, `^` cliff, `,` gardens and fields, `_` pans, `o` caps, 
 ~~~~~~~~~~~~~~~~~~~................            ..~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~~~~......~~~~~~........    ..~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~.....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
 ```
 
 [Back to the stilt city](README.md).
