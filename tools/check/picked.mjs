@@ -13,6 +13,7 @@ const usage = `node tools/check/picked.mjs [base] [--to <rev>]   the modules the
   --run            run it (dotnet test core with the filter; nothing when no class is picked); the tools' tests too when tools/ or docs changed
   --long           the long ones of the picked classes (core/Tests/long.runsettings) in place of the plain ones
   --classes        only the picked classes, a line each
+  --by-file        pick by file, not by module: the classes whose files reach a changed file through the core's references (not yet the rule)
 node tools/check/picked.mjs --check       the test map's check: every test class in a module, every module with its classes or marked none,
                                               every module a class uses reached from its row
 node tools/check/picked.mjs --graph       which modules the core's files use, and each test class's row with what it reaches
@@ -22,12 +23,12 @@ if (args.includes('--help') || args.includes('-h')) { console.log(usage); proces
 const opt = (n) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : undefined; };
 const git = (...a) => execFileSync('git', ['-C', root, ...a], { encoding: 'utf8', maxBuffer: 1 << 28 });
 
-export function load(at = root) {
+export function load(at = root, testMap = path.join(at, 'tools/work/test-modules.txt')) {
   const read = (f) => readFileSync(path.join(at, f), 'utf8');
   const tracked = execFileSync('git', ['-C', at, 'ls-files', '--cached', '--others', '--exclude-standard'], { encoding: 'utf8', maxBuffer: 1 << 28 }).split('\n').filter((f) => f && existsSync(path.join(at, f)));
   const map = readMap(read('tools/work/modules.txt'));
   const s = survey({ tracked, read, map });
-  const tm = readTestMap(read('tools/work/test-modules.txt'), new Set(map.order));
+  const tm = readTestMap(readFileSync(testMap, 'utf8'), new Set(map.order));
   return { map, s, tm, tracked, exists: (f) => existsSync(path.join(at, f)), now: (f) => (existsSync(path.join(at, f)) ? read(f) : null) };
 }
 
@@ -78,7 +79,7 @@ function main() {
   const base = args.find((a, i) => !a.startsWith('--') && !['--to'].includes(args[i - 1])) ?? 'origin/u1-sailing-test';
   const to = opt('--to');
   const changed = changedSince(base, to);
-  const r = pick(changed, { ...ctx, before: shown(base), ...(to ? { now: shown(to) } : {}) });
+  const r = pick(changed, { ...ctx, before: shown(base), ...(to ? { now: shown(to) } : {}), byFile: args.includes('--by-file') });
   const all = [...s.classes.keys()].sort();
   if (args.includes('--classes')) { for (const c of r.classes) console.log(c); process.exit(0); }
   console.log(`since ${base}${to ? ` to ${to}` : ''}: ${changed.length} files changed`);
@@ -86,6 +87,7 @@ function main() {
   const long = args.includes('--long');
   const settings = long ? ['--settings', 'core/Tests/long.runsettings'] : [];
   if (r.everything) console.log(`everything: ${r.everything}`);
+  else if (args.includes('--by-file')) console.log(`modules touched: ${r.touched.join(', ') || 'none'}; picked by file`);
   else {
     console.log(`modules touched: ${r.touched.join(', ') || 'none'}`);
     console.log(`depending on them: ${r.dependents.join(', ') || 'none'}`);

@@ -168,3 +168,13 @@ test('a project file whose only change is its links counts as the files it links
 test('a scene or other game file that is not code, in no row, picks only the tests naming it', () => {
   assert.deepEqual(pick([boat + 'Scenes/SailingTest.unity'], fixture()).classes, []);
 });
+
+test('by file, a change picks only the classes whose files reach the changed file', () => {
+  const f = { ...fixture(), byFile: true };
+  assert.deepEqual(pick([boat + 'Scripts/Sea/SeaWaves.cs'], f).classes, ['HutTests']);
+  const more = { [boat + 'Scripts/Sea/Breakers.cs']: 'public static class Breakers { }' };
+  assert.deepEqual(pick([boat + 'Scripts/Sea/Breakers.cs'], fixture(testMapText, more)).classes, ['HutTests']);
+  assert.deepEqual(pick([boat + 'Scripts/Sea/Breakers.cs'], { ...fixture(testMapText, more), byFile: true }).classes, []);
+  assert.deepEqual(pick([boat + 'Scripts/Sky/Storms.cs'], f).classes, ['GreatStormTests', 'HutTests', 'StormTests']);
+  assert.deepEqual(pick([boat + 'Scripts/Goals/Deed2.cs'], f).classes, ['DeedTests']);
+});

@@ -147,9 +147,15 @@ export function survey({ tracked, read, map }) {
     if (!edges.has(u.unit)) edges.set(u.unit, new Set());
     for (const t of to) edges.get(u.unit).add(t);
   }
+  const byFile = new Map();
+  for (const u of units.values()) for (const n of u.defines) {
+    if (!byFile.has(n)) byFile.set(n, new Set());
+    byFile.get(n).add(u.file);
+  }
+  const fileEdges = new Map([...units.values()].map((u) => [u.file, namedTypes(u.text, byFile, u.file)]));
   const classes = new Map();
   for (const u of units.values()) for (const c of u.classes) classes.set(c, u.file);
-  return { units, edges, classes, testProject, inTests, testFiles };
+  return { units, edges, fileEdges, classes, testProject, inTests, testFiles };
 }
 
 export function modulesUsed(file, s) {
@@ -218,7 +224,7 @@ export function linksOnly(csproj, before, after, tracked) {
   return [...new Set([...was].filter((f) => !now.has(f)).concat([...now].filter((f) => !was.has(f))))];
 }
 
-export function pick(changed, { s, tm, map, exists = () => true, before = () => null, now = () => null, tracked = [] }) {
+export function pick(changed, { s, tm, map, exists = () => true, before = () => null, now = () => null, tracked = [], byFile = false }) {
   const why = [];
   const linked = [];
   for (const f of changed) if (/\.csproj$/.test(f)) {
@@ -228,6 +234,8 @@ export function pick(changed, { s, tm, map, exists = () => true, before = () => 
   changed = [...new Set(changed)].filter((f) => !linked.includes(f));
   const touched = new Set();
   const own = new Set();
+  const touchedFiles = new Set();
+  const gone = new Set();
   let everything = null;
   for (const f of changed) {
     if (f.startsWith(boat)) {
@@ -235,9 +243,9 @@ export function pick(changed, { s, tm, map, exists = () => true, before = () => 
       if (m === '' && !isCode(f) && pathRow(f, tm.paths) !== null) { if (pathRow(f, tm.paths) === 'everything') everything ??= `${f} moves every test`; continue; }
       if (m === '') { everything ??= `${f} is in no module`; why.push(`${f}: in no row of tools/work/modules.txt, so everything`); continue; }
       const u = s.units.get(f);
-      if (u && u.game) { touched.add(m); continue; }
+      if (u && u.game) { touched.add(m); touchedFiles.add(f); continue; }
       if (u) { own.add(f); continue; }
-      if (f.endsWith('.cs') && !exists(f)) { touched.add(m); why.push(`${f}: ${m}, gone, so counted as touched`); continue; }
+      if (f.endsWith('.cs') && !exists(f)) { touched.add(m); gone.add(m); why.push(`${f}: ${m}, gone, so counted as touched`); continue; }
       why.push(`${f}: ${m}, not compiled by the core`);
       continue;
     }
@@ -266,6 +274,12 @@ export function pick(changed, { s, tm, map, exists = () => true, before = () => 
   const dependents = new Set();
   const picked = new Set();
   for (const [c, file] of s.classes) {
+    if (byFile) {
+      const reach = closure([file], s.fileEdges);
+      const covered = closure(tm.classes.get(c) ?? [...modulesUsed(file, s)], s.edges);
+      if ([...touchedFiles].some((f) => reach.has(f)) || [...gone].some((m) => covered.has(m))) picked.add(c);
+      continue;
+    }
     const row = tm.classes.get(c) ?? [...modulesUsed(file, s)];
     const covered = closure(row, s.edges);
     for (const m of touched) if (covered.has(m)) { picked.add(c); for (const r of row) if (!touched.has(r)) dependents.add(r); }
