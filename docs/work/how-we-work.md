@@ -94,6 +94,17 @@ machine with .NET 8 or later and git but no Unity can work on them.
   `dotnet test core --settings core/Tests/long.runsettings` (about 28 minutes on the Mac). Mark a new core test
   long when it takes over about 5 s, or when its class's shared tables do; never weaken one to make
   it fast. The Editor's runner (`tools/check/tests.cs`) ignores the category and runs every test.
+- **The picked set (T97):** `node tools/check/picked.mjs [base]` prints which of the core's test classes the change
+  since base (the tip of `u1-sailing-test` by default) can move, and `--run` runs only those (`dotnet test core --filter`,
+  the long ones kept out as the plain run keeps them; `--long` the picked long ones alone). A class is picked when the
+  change touches a module its row in `tools/work/test-modules.txt` names, or a module those use in the core's code; a
+  test file, a core file outside the game's folder, or a file a test reads by name picks the classes that use it; docs,
+  tools and game files the core does not compile pick none; a file in no module, `core/UnityMath` or a project file
+  changed beyond its links runs the whole set. **The picked set is enough for a task's own proof** (step 1 of the batch's
+  regression test, below), and for a cloud or core branch's report. **The whole set runs** for a batch before it merges,
+  in the nightly, for a release, and whenever the picked line says everything. A new test class needs its row
+  (`picked.mjs --write` proposes one; `--check`, in the tools' tests, fails a class in no module). What a landing cost
+  before and after: `docs/work/test-costs.md`.
 - Tests print with `TestContext.Out?.WriteLine`; `node tools/work/lint.mjs` fails `TestContext.WriteLine(`
   in a test file (it throws in the Editor's runner).
 - `node tools/measure/weather/weather.mjs ... --core` prints the weather's tables (`storms`,
@@ -264,7 +275,8 @@ checks had grown to over an hour (the long core set, every guard, two players, t
 the slow ones caught nothing a batch needed to know before it merged. The layers still all exist; what changes is
 **when** each runs.
 
-**1. Each task, while it is built:** its own "Done when", the tests of what it touches, lint. Nothing slow.
+**1. Each task, while it is built:** its own "Done when", the tests of what it touches, lint. Nothing slow. The core's
+tests of what it touches are its picked set (`node tools/check/picked.mjs --run`, below under "Without Unity").
 
 **2. The batch, before it merges: the regression test, about 15 minutes.** Stack the tasks, then once on the lot:
 

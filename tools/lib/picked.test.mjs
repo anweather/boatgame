@@ -182,3 +182,16 @@ test('by file, a change picks only the classes whose files reach the changed fil
   assert.deepEqual(pick([boat + 'Scripts/Sky/Storms.cs'], f).classes, ['GreatStormTests', 'HutTests', 'QuickRunTests', 'StormTests']);
   assert.deepEqual(pick([boat + 'Scripts/Goals/Deed2.cs'], f).classes, ['DeedTests']);
 });
+
+test('the replay reads the failed classes from a run\'s results and names those the picked set would have missed', async () => {
+  const { failedClasses, missed } = await import('../check/picked-replay.mjs');
+  const trx = `<TestRun><TestDefinitions>
+    <UnitTest name="Rises" storage="x" id="a1"><Execution id="e1" /><TestMethod codeBase="x" adapterTypeName="x" className="StormTests" name="Rises" /></UnitTest>
+    <UnitTest name="Stands" storage="x" id="b2"><Execution id="e2" /><TestMethod codeBase="x" adapterTypeName="x" className="HutTests" name="Stands" /></UnitTest>
+  </TestDefinitions><Results>
+    <UnitTestResult executionId="e1" testId="a1" testName="Rises" duration="00:00:01" outcome="Passed" />
+    <UnitTestResult executionId="e2" testId="b2" testName="Stands" duration="00:00:01" outcome="Failed" />
+  </Results></TestRun>`;
+  assert.deepEqual(failedClasses(trx), { failed: ['HutTests'], ran: 2 });
+  assert.deepEqual(missed(['HutTests', 'DeedTests'], ['DeedTests']), ['HutTests']);
+});

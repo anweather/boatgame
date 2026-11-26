@@ -19,7 +19,6 @@ node tools/check/picked.mjs --check       the test map's check: every test class
 node tools/check/picked.mjs --graph       which modules the core's files use, and each test class's row with what it reaches
 node tools/check/picked.mjs --write       a test map made from the code, rows kept where they pass (for the curator to read and commit)`;
 const args = process.argv.slice(2);
-if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }
 const opt = (n) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : undefined; };
 const git = (...a) => execFileSync('git', ['-C', root, ...a], { encoding: 'utf8', maxBuffer: 1 << 28 });
 
@@ -46,6 +45,7 @@ const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPat
 if (isMain) main();
 
 function main() {
+  if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }
   const ctx = load();
   const { map, s, tm } = ctx;
   if (args.includes('--check')) {
