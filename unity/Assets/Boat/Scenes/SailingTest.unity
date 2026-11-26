@@ -1934,14 +1934,14 @@ MonoBehaviour:
       slope: 0.3655602
       aspect: 0.23351328
       span: 0.9591327
-    sailArea: 423.815
+    sailArea: 406.8624
     sailHeight: 8.310263
     mastForward: 0.75
     squareSail: 1
     levels: 1
     wheel: 1
     summedInWater: 1
-    mastStrength: 1189400.5
+    mastStrength: 1141824.5
     masts: 3
     mastSpread: 6
   hullMaterial: {fileID: 2100000, guid: 90b9893b687f2e24982286257135df70, type: 2}
