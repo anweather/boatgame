@@ -509,19 +509,22 @@ public class CityBuildingsTests
         None(faults);
     }
 
-    static IEnumerable<(string city, KitRecipe recipe)> Yards()
+    static IEnumerable<(string city, KitRecipe recipe)> Yards(List<string> faults)
     {
         foreach (var theme in CityThemes.All)
         {
             var kit = CityThemes.KitOf(theme);
             var yards = theme.buildings.Where(b => b.role == BuildingRole.Shipyard).Select(b => (b.kit, b.width, b.depth)).ToList();
             if (!theme.shipyard) yards.AddRange(kit.types.Where(t => t.role == BuildingRole.Shipyard).Select(t => (t.name, t.frontage, t.depth)));
-            Assert.IsNotEmpty(yards, $"{theme.id} has no yard nor a recipe the ship is mended at");
+            if (yards.Count == 0) faults.Add($"{theme.id} has no yard nor a recipe the ship is mended at");
             foreach (var (name, w, d) in yards)
             {
                 var t = kit.Type(name);
-                Assert.IsNotNull(t, $"{theme.id}: {name}");
-                Assert.AreEqual(BuildingRole.Shipyard, t.role, $"{theme.id}: {name}");
+                if (t == null || t.name != name || t.role != BuildingRole.Shipyard)
+                {
+                    faults.Add($"{theme.id}: {name} is not a yard recipe of the kit");
+                    continue;
+                }
                 foreach (var (fw, fd) in new[] { (w, d), (t.frontage, t.depth), (w * 1.15f, d * 1.15f), (w * 1.4f, d * 1.4f) })
                     foreach (int seed in new[] { 1, 2 })
                         yield return (theme.id, KitBuildings.Make(kit.id, t.name, fw, fd, seed));
@@ -535,7 +538,7 @@ public class CityBuildingsTests
         var faults = new List<string>();
         var needs = KitRecipe.ShipNeeds;
         Assert.AreEqual(new Vector3(ShipPlan.Beam, ShipPlan.Depth + ShipPlan.KeelDepth + ShipPlan.Rail, ShipPlan.Length), needs, "the ship's room is her beam, her hull's height with its keel and rail, and her length");
-        foreach (var (city, r) in Yards())
+        foreach (var (city, r) in Yards(faults))
         {
             string what = $"{city} {r.type} {r.frontage:0.0}x{r.depth:0.0}";
             if (!r.HoldsShip) { faults.Add($"{what} keeps no room for the ship"); continue; }
