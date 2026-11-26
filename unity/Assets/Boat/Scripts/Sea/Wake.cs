@@ -214,8 +214,9 @@ public class Wake : MonoBehaviour
     {
         nextLook = GameClock.Next(1f);
         sailors = Every<Sailor>.All;
-        if (ReferenceEquals(hulls, Every<Hull>.All) && GameClock.Time - bladesFound < BladesLookedEvery) return;
-        hulls = Every<Hull>.All;
+        var all = Every<Hull>.All;
+        if (ReferenceEquals(hulls, all) && GameClock.Time - bladesFound < BladesLookedEvery) return;
+        hulls = all;
         bladesFound = GameClock.Time;
         blades.Clear();
         foreach (var hull in hulls)
