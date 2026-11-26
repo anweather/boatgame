@@ -138,7 +138,7 @@ public sealed class Economy
     void Live(Settlement s)
     {
         var c = s.chest;
-        s.works?.Wear();
+        if (s.works != null && s.works.wornInDay) s.works.Wear();
         foreach (var g in new List<string>(c.goods.Keys))
             if (s.Spoils(g)) c.Take(g, c.Has(g) - Goods.LeftAfterADay(c.Has(g), s.KeepsMinutes(g)));
         int few = s.people <= FewPeople ? s.people * FewMakeHalves / 2 : 0;

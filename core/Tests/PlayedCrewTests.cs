@@ -7,7 +7,7 @@ using UnityEngine;
 public class PlayedCrewTests
 {
     const int Home = 0, Rik = 1, Downs = 2, Cove = 3, Harbour = 4, Forest = 5, PoorDivides = 10;
-    const float WaypointsWithinKm = 70f;
+    const float WaypointsWithinKm = 70f, NearIslandsKm = 8f;
     const double SampleSeconds = 30.0, LastsStep = 15.0, LastsMost = 1800.0, Hour = 3600.0;
 
     static readonly (SettlementKind kind, string[] goods, string[] fish, float x, float z)[] Places =
@@ -25,24 +25,32 @@ public class PlayedCrewTests
     {
         public readonly int seed;
         public readonly List<Vector2> nodes = new();
-        public readonly bool storms;
-        readonly int[] places = { Home, Rik, Downs, Cove, Harbour, Forest };
+        public readonly bool storms, peopledOnly;
+        readonly List<int> places = new() { Home, Rik, Downs, Cove, Harbour, Forest };
+        readonly Dictionary<int, string[]> islandGoods = new();
         readonly Dictionary<(int, float), (double[] km, int[] prev)> trees = new();
         readonly WeatherCells.Systems systems = new();
         readonly PaceSettings pace = PaceSettings.Default;
         public int samples;
 
-        public Sea(int seed, bool storms = true)
+        public Sea(int seed, bool storms = true, bool peopledOnly = true, float askIslandsKm = NearIslandsKm)
         {
             this.seed = seed;
             this.storms = storms;
+            this.peopledOnly = peopledOnly;
             var home = IslandPlan.Home(seed).centre;
             var lane = HomeLane.Of(seed);
             var avoid = new List<Vector3>();
             foreach (var p in new[] { IslandPlan.Home(seed), IslandPlan.Wreck(seed), IslandPlan.Forest(seed) }) avoid.Add(new Vector3(p.centre.x, p.centre.y, p.half));
             var islands = new List<Vector2>();
+            var goodsAt = new Dictionary<Vector2, string[]>();
             foreach (var p in IslandLayout.All(seed, avoid))
-                if (World.Distance(p.centre, home) < WaypointsWithinKm * 1000f) islands.Add(World.Near(p.centre, home));
+                if (World.Distance(p.centre, home) < WaypointsWithinKm * 1000f)
+                {
+                    var at = World.Near(p.centre, home);
+                    islands.Add(at);
+                    goodsAt[at] = p.recipe.biome.goods;
+                }
             float turn = Mathf.Atan2(lane.Way.y, lane.Way.x) - Mathf.Atan2(PlayedCrewTests.Places[Downs].z, PlayedCrewTests.Places[Downs].x);
             Vector2 Laid(int k)
             {
@@ -63,6 +71,14 @@ public class PlayedCrewTests
             nodes.Add(IslandPlan.Forest(seed).centre);
             foreach (var p in islands)
                 if ((p - lane.city).magnitude > 500f) nodes.Add(p);
+            for (int n = Forest + 1; n < nodes.Count && askIslandsKm > 0f; n++)
+            {
+                bool near = false;
+                for (int k = Home; k <= Harbour; k++) near |= (nodes[n] - nodes[k]).magnitude <= askIslandsKm * 1000f;
+                if (!near || !goodsAt.TryGetValue(nodes[n], out var g) || g.Length == 0) continue;
+                places.Add(n);
+                islandGoods[n] = g;
+            }
         }
 
         public IReadOnlyList<int> Places => places;
@@ -78,8 +94,9 @@ public class PlayedCrewTests
 
         public bool Charted(int place) => true;
         public bool Sighted(int place) => true;
-        public string[] GoodsOf(int place) => place == Forest ? new[] { "timber", "resin" } : PlayedCrewTests.Places[place].goods;
-        public string[] FishOf(int place) => place == Forest ? new string[0] : PlayedCrewTests.Places[place].fish;
+        public bool Peopled(int place) => !peopledOnly || place <= Harbour;
+        public string[] GoodsOf(int place) => place == Forest ? new[] { "timber", "resin" } : place > Forest ? islandGoods[place] : PlayedCrewTests.Places[place].goods;
+        public string[] FishOf(int place) => place >= Forest ? new string[0] : PlayedCrewTests.Places[place].fish;
         public string[] BeastsOf(int place) => new string[0];
         public string[] WrecksOf(int place) => new string[0];
         public float KmBetween(int a, int b) => (nodes[a] - nodes[b]).magnitude / 1000f;
@@ -216,9 +233,9 @@ public class PlayedCrewTests
         return row;
     }
 
-    static Run Play(int seed, CrewPlays plays, double hours, bool storms = true, AskPace pace = null, CrewPace crew = null, ShipPrice price = null)
+    static Run Play(int seed, CrewPlays plays, double hours, bool storms = true, AskPace pace = null, CrewPace crew = null, ShipPrice price = null, Sea sea = null)
     {
-        var r = new Run { e = EconomyOf(seed), sea = new Sea(seed, storms) };
+        var r = new Run { e = EconomyOf(seed), sea = sea ?? new Sea(seed, storms) };
         var c = new PlayedCrew(r.e, r.sea, Home, Downs, plays, pace, crew, price);
         r.c = c;
         foreach (var h in c.Hoards) r.e.ledger.Name(h, "the crew");
@@ -402,6 +419,24 @@ public class PlayedCrewTests
     }
 
     [Test]
+    public void HurryingDoesNotMultiplyUpkeep()
+    {
+        int Days(CrewCosts costs, double hurry)
+        {
+            var c = new PlayedCrew(EconomyOf(1), new Sea(1, false), Home, Downs, CrewPlays.Everything, null, new CrewPace { costs = costs });
+            var w = new Wear(1);
+            c.wear.Add(w);
+            c.Pass(8 * c.pace.DaySeconds, CrewTime.Sailing, hurry);
+            return w.days;
+        }
+        Assert.AreEqual(8, Days(CrewCosts.ByWorldDay, 4.0), "K28: a day of wear each game day, hurried or not");
+        Assert.AreEqual(2, Days(CrewCosts.ByPlayedMinutes, 4.0), "by the player's minutes, hurried four times");
+        Assert.AreEqual(8, Days(CrewCosts.ByPlayedMinutes, 1.0), "by the player's minutes, not hurried");
+        Assert.AreEqual(2, Days(CrewCosts.Lighter, 4.0), "at a quarter of the rate");
+        Assert.AreEqual(2, Days(CrewCosts.Lighter, 1.0), "at a quarter of the rate whether hurried or not");
+    }
+
+    [Test]
     public void TheFirstHoursOfTheCrewsLog()
     {
         var e = EconomyOf(1);
@@ -470,5 +505,88 @@ public class PlayedCrewTests
         TestContext.Out?.WriteLine("The economy with this crew:");
         TestContext.Out?.WriteLine(Steady(all));
         TestContext.Out?.WriteLine(Spent(all));
+    }
+
+    sealed class Rules
+    {
+        public string name;
+        public System.Func<AskPace> pace = () => null;
+        public System.Func<CrewPace> crew = () => null;
+        public System.Func<ShipPrice> price = () => null;
+        public bool peopledOnly = true;
+        public float askIslandsKm;
+    }
+
+    static AskPace Before(System.Action<AskPace> also = null)
+    {
+        var p = new AskPace { onDelivery = false, nearAsks = 0, nearMost = 6, canoeStandingTimes = 1f, deliveredStanding = 0 };
+        also?.Invoke(p);
+        return p;
+    }
+
+    static readonly Rules[] Changes =
+    {
+        new Rules { name = "before (K09)", pace = () => Before(), crew = () => new CrewPace { costs = CrewCosts.ByWorldDay, forgetDays = 0, leaveUnsold = false, shipKitAtCity = false, pileAtHome = false, onTheWayToTheShip = false, oldestFirst = false }, peopledOnly = false },
+        new Rules { name = "0. the crew mended (forgets a board's pay after 6 days, leaves what it cannot sell, carries only the ship's goods the city lacks, piles the canoe's timber at home, takes only asks on its way while it fetches the ship's goods, does the oldest ask first)", pace = () => Before(), crew = () => new CrewPace { costs = CrewCosts.ByWorldDay }, peopledOnly = false },
+        new Rules { name = "1. pay on delivery", pace = () => Before(p => p.onDelivery = true), crew = () => new CrewPace { costs = CrewCosts.ByWorldDay } },
+        new Rules { name = "2. more asks nearby", pace = () => Before(p => { p.nearAsks = AskPace.Default.nearAsks; p.nearMost = AskPace.Default.nearMost; }), crew = () => new CrewPace { costs = CrewCosts.ByWorldDay }, peopledOnly = false, askIslandsKm = AskPace.Default.nearKm },
+        new Rules { name = "3a. costs by the player's minutes", pace = () => Before(), crew = () => new CrewPace { costs = CrewCosts.ByPlayedMinutes }, peopledOnly = false },
+        new Rules { name = "3b. costs at a quarter the rate", pace = () => Before(), crew = () => new CrewPace { costs = CrewCosts.Lighter, lighterTimes = 4f }, peopledOnly = false },
+        new Rules { name = "4a. standing double in the canoe", pace = () => Before(p => p.canoeStandingTimes = 2f), crew = () => new CrewPace { costs = CrewCosts.ByWorldDay }, peopledOnly = false },
+        new Rules { name = "4b. delivering to the city counts (with 1)", pace = () => Before(p => { p.onDelivery = true; p.deliveredStanding = 1; }), crew = () => new CrewPace { costs = CrewCosts.ByWorldDay } },
+        new Rules { name = "all together", askIslandsKm = AskPace.Default.nearKm },
+        new Rules { name = "all, costs by the player's minutes instead", crew = () => new CrewPace { costs = CrewCosts.ByPlayedMinutes }, askIslandsKm = AskPace.Default.nearKm },
+        new Rules { name = "all but pay on delivery", pace = () => new AskPace { onDelivery = false }, peopledOnly = false, askIslandsKm = AskPace.Default.nearKm },
+        new Rules { name = "all but more asks nearby", pace = () => new AskPace { nearAsks = 0, nearMost = 6 } },
+        new Rules { name = "all but standing double in the canoe", pace = () => new AskPace { canoeStandingTimes = 1f }, askIslandsKm = AskPace.Default.nearKm },
+        new Rules { name = "all but delivered standing", pace = () => new AskPace { deliveredStanding = 0 }, askIslandsKm = AskPace.Default.nearKm },
+    };
+
+    static readonly int[] FiveSeeds = { 1, 2, 3, 4, 5 };
+
+    static string Gap(CrewTally t, params AskBoat[] eras)
+    {
+        double s = 0.0;
+        int jobs = 0;
+        foreach (var e in eras)
+        {
+            s += t.eraSeconds[(int)e];
+            jobs += t.eraJobs[(int)e];
+        }
+        return jobs == 0 ? "-" : $"{s / 60.0 / jobs:0}";
+    }
+
+    static (Row at40, Row at150, Run run) PlayRules(Rules rules, int seed)
+    {
+        var sea = new Sea(seed, true, rules.peopledOnly, rules.askIslandsKm);
+        var r = Play(seed, CrewPlays.Everything, 150, true, rules.pace(), rules.crew(), rules.price(), sea);
+        return (r.at40, Snap(r, rules.name, seed), r);
+    }
+
+    static string PaceRow(Rules rules, int seed, Row a, Row b) =>
+        $"| {rules.name} | {seed} | {H(b.t, PlayedCrew.Canoe)} | {H(b.t, PlayedCrew.ShipOrdered)} | {Gap(b.t, AskBoat.Raft)} | {Gap(b.t, AskBoat.Canoe)} | {Gap(b.t, AskBoat.Raft, AskBoat.Canoe)} | {Gap(b.t, AskBoat.Ship)} | {a.shareEnd} / {b.shareEnd} | {b.climb} | {b.poorest} | {b.richestShare} | {Short(b):0.0} | {(Holds(a) ? "hold" : Misses(a))} | {(Holds(b) ? "hold" : Misses(b))} |";
+
+    const string PaceHead = "| rules | seed | the canoe (h) | the ship ordered (h) | minutes a paid job: raft | canoe | raft and canoe | ship | the crew's share %, 40 h / 150 h | climb | longest poor | richest % | short % | economy at 40 h | economy at 150 h |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|";
+
+    [Test, Category("Long")]
+    public void ThePaceAgainstTheReference()
+    {
+        var sb = new StringBuilder("The crew that does everything, 40 and 150 hours of play, seeds 1 to 5, each rule of K29 alone and together, against the owner's reference (the canoe at 1.5 to 3 h, the ship ordered at 5 to 9, a paid job every 20 to 35 minutes in the raft's and the canoe's eras):\n");
+        foreach (int seed in FiveSeeds)
+        {
+            var sea = new Sea(seed);
+            sb.AppendLine($"  seed {seed}: the city {sea.KmBetween(Home, Downs):0.0} km off, by canoe {sea.WayKm(Home, Downs, AskPace.Default.canoeReachKm):0.0} km; Rik {sea.KmBetween(Home, Rik):0.0}, the cove {sea.KmBetween(Home, Cove):0.0}, the harbour {sea.KmBetween(Home, Harbour):0.0}, the forest island {sea.KmBetween(Home, Forest):0.0}; {new Sea(seed, true, true, AskPace.Default.nearKm).Places.Count - 6} more islands within a raft's reach of a settlement");
+        }
+        sb.AppendLine(PaceHead);
+        var missed = new List<string>();
+        foreach (var rules in Changes)
+            foreach (int seed in FiveSeeds)
+            {
+                var (a, b, _) = PlayRules(rules, seed);
+                sb.AppendLine(PaceRow(rules, seed, a, b));
+                if (rules.name == "all together" && !Holds(b)) missed.Add($"seed {seed}: {Misses(b)}");
+            }
+        TestContext.Out?.WriteLine(sb.ToString());
+        Assert.IsEmpty(missed, "the economy's targets at 150 hours, every seed, on K29's rules");
     }
 }

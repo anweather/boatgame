@@ -38,6 +38,7 @@ public sealed class VillageWorks
     public readonly int[] coinsIn = new int[Ladder.Length];
     public readonly SortedDictionary<string, int>[] goodsIn = new SortedDictionary<string, int>[Ladder.Length];
     public readonly int[] builtOn = new int[Ladder.Length];
+    public bool wornInDay = true;
     public int upkeepMilli = UpkeepMilli, idleAfterDays = IdleAfterDays, owed, upkeepMilliOwed;
 
     public VillageWorks(int place, int quayLaneTo = -1)

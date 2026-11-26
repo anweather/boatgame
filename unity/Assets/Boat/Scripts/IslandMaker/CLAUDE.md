@@ -33,7 +33,10 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
 - **The world's great sites** (D29): `WorldSites.Make(seed, holdsIsland)` (the caller says which squares hold an
   island; the maker doesn't know the islands' plan) gives `grants` (`SiteGrant`: `City`, `Great`, `None`; `Own` is an
   island deciding alone, for sheets), the five `cities`, the `lanes` (`SeaLane`) and `TraderAt(lane, n, time)`.
-  `IslandMaker.Settle(shape, grant)` plans the sites and shapes the ground for them (`Shape`).
+  `IslandMaker.Settle(shape, grant)` plans the sites and shapes the ground for them (`Shape`). The nearest city to home
+  lies within `HomeCityWithinKm` (24, the canoe's reach) of it (K29): when none does, the one nearest home moves to the
+  island within reach nearest where it stood, one `HomeCityBeyondKm` (12) or more from home first; `Make(seed, placed,
+  float.PositiveInfinity)` is the world before (`WorldSitesTests.TheNearestCityLiesWithinTheCanoesReachOfHome`).
 - **`Earthwork`** (`Level` with terraces, `Crag`, `Harbour`): `IslandShape.works`, applied in `Height` after
   `Natural` (the island's own ground). A site kind's `work` (`SiteWork`) says which it makes.
 - **`CaveMouth.Cut(height, origin, step, at, into, width, depth)`**: on the ground mesh's own grid (its origin and

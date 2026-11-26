@@ -24,7 +24,9 @@ yet. The study behind it: `docs/design/studies/gameplay-loop-2026-11-23.md`.
 - **`Archetype`** and its kinds in `Archetypes.cs` (`FetchAsk` ... `StormAsk`): a new kind is a class and a row in
   `Archetype.All`. Return null when the world gives nothing to ask.
 - **`Journal`**: `Take`, `Record(deed)` (keeps every deed, for the save and lockstep), `Lapse`, `Claim` (pays once,
-  only at the asker's place), `Standing(place)`.
+  only at the ask's `PaysAt`: the asker's place, or for a carry or a ferry where it is delivered, K29), `Standing(place)`
+  (each paid ask's `standingGot`, its standing times `standingTimes` when paid, and `standingThere` for the place a
+  delivery reached, `deliveredStanding`).
 - **`Hoard`** (`Purse`, `Strongbox`, `Chest`): all-or-nothing moves; `WashedUp()` takes half a purse and returns what
   was lost (to strew on the beach); `Sunk()` empties a strongbox into the wreck's.
 - **`Coins`**: bronze, silver, gold (1, 10, 100 bronze); every sum is an int of bronze; `Coins.Say(sum)`.
@@ -153,6 +155,37 @@ printing the chests and who paid whom; `EachRuleOfK28AndWhatTheWorldIsWithoutIt`
 
 `PlayedCrewTests.ThePacingTable` (long) prints 40 and 150 hours, seeds 1 to 3, the three crews; `FortyHoursOfTheCrewThatDoesEverything`
 and `TheFirstHoursOfTheCrewsLog` (each voyage, ask taken and paid) are quick.
+
+## The pace meets the reference (K29)
+
+The owner's ruling (2026-11-25): "Pay on delivery, and more jobs nearby". Each number is a setting (`AskPace`,
+`CrewPace`, `WorldSites`).
+
+- **Pay on delivery:** `CarryAsk` and `FerryAsk` set `onDelivery` (`AskPace.onDelivery`); `Ask.PaysAt` is the last
+  step's place; the coins come from the asker's chest as before. They go only to places `IAskWorld.Peopled` says
+  people live, so the far end has a board.
+- **Asks nearby:** `AskBoard.For` adds `nearAsks` (3) asks drawn from `Archetype.Near` (`GatherAsk`, catch, fetch,
+  carry) with their places within `nearKm` (8) of the board (`AskSeed.withinKm`); the first `slots` are as before. A
+  board asks about the `nearMost` (12) places nearest it.
+- **Standing:** `canoeStandingTimes` (2) while the crew sails the canoe (the crew sets `Journal.standingTimes`), and
+  `deliveredStanding` (1) to the place a delivery reaches.
+- **Costs at the hurried rate:** `CrewPace.costs` (`CrewCosts`): `ByWorldDay` is K28's (a day of upkeep, wear, wages and
+  food each game day), `ByPlayedMinutes` a day each 20 of the player's minutes, `Lighter` (the pick) a day each
+  `lighterTimes` (4) game days. Not `ByWorldDay`, the crew charges home's works (`VillageWorks.wornInDay` false) and
+  pays its hands by that clock (`CostNow`). The game's own rates are not changed yet: a game that uses the economy
+  charges a quarter of them.
+- **The crew mended** (each a `CrewPace` flag, on by default): it forgets a board's pay after `forgetDays` (6) and looks
+  again; it leaves at a port the paid-in goods nobody buys when its hold is half full (`leaveUnsold`); in the canoe it
+  carries only the ship's goods the city lacks (`shipKitAtCity`: the city has timber, but its sailcloth and resin run
+  out within a few game days), buying them where they are sold (`KitMarket`); it piles the canoe's timber at home
+  (`pileAtHome`: two logs are 120 of the raft's 150 kg); while it fetches a boat's goods it takes only asks on its way
+  (`onTheWayToTheShip`); and it does the oldest ask without a deadline first (`oldestFirst`).
+- **The island maker's rule:** the nearest great city lies within 24 km of home (`WorldSites.HomeCityWithinKm`; see
+  `../IslandMaker/CLAUDE.md`).
+
+`PlayedCrewTests.ThePaceAgainstTheReference` (long) plays seeds 1 to 5 for 150 hours, each rule alone and all together,
+and holds the economy's targets at 150 hours on K29's rules; `HurryingDoesNotMultiplyUpkeep`, and in `GoalsTests` the
+delivery, standing, peopled, nearby and gather tests, are quick.
 
 ## Rules
 

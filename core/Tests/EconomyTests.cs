@@ -32,6 +32,7 @@ public class EconomyTests
 
         public bool Charted(int place) => true;
         public bool Sighted(int place) => true;
+        public bool Peopled(int place) => true;
         public string[] GoodsOf(int place) => Places[place].goods;
         public string[] FishOf(int place) => Places[place].fish;
         public string[] BeastsOf(int place) => new string[0];
@@ -119,7 +120,7 @@ public class EconomyTests
                 if (ask.giver != at || ask.state != AskState.Taken) continue;
                 foreach (var s in ask.steps) journal.Record(new Deed(s.kind, s.what == AskStep.AnyThing ? "x" : s.what, s.where, s.need, ask.offered + 1));
                 if (ask.state != AskState.Done) continue;
-                int paid = e.Claim(journal, ask, at, strongbox);
+                int paid = e.Claim(journal, ask, ask.PaysAt, strongbox);
                 earnedAsks += paid;
                 shortPaid += ask.reward.coins - paid;
                 check();
@@ -157,7 +158,7 @@ public class EconomyTests
                 if (ask.state != AskState.Done) continue;
                 var had = new List<int>();
                 foreach (var g in ask.reward.goods) had.Add(strongbox.Has(g.Key));
-                int paid = e.Claim(journal, ask, at, strongbox);
+                int paid = e.Claim(journal, ask, ask.PaysAt, strongbox);
                 int kind = 0;
                 for (int k = 0; k < ask.reward.goods.Count; k++) kind += (strongbox.Has(ask.reward.goods[k].Key) - had[k]) * Goods.Value(ask.reward.goods[k].Key);
                 earnedAsks += paid;

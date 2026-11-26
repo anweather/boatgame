@@ -41,7 +41,7 @@ public sealed class PlayedCrew
     public readonly CrewPace crew;
     public readonly CrewPlays plays;
     public readonly int seed, home, city;
-    public readonly Hoard strongbox = new(HoardKind.Strongbox), cargo = new(HoardKind.Strongbox), kit = new(HoardKind.Strongbox), spares = new(HoardKind.Strongbox);
+    public readonly Hoard strongbox = new(HoardKind.Strongbox), cargo = new(HoardKind.Strongbox), kit = new(HoardKind.Strongbox), spares = new(HoardKind.Strongbox), pile = new(HoardKind.Chest);
     public readonly Provisions provisions = new();
     public readonly Journal journal = new();
     public readonly Crewing hands = new();
@@ -62,8 +62,8 @@ public sealed class PlayedCrew
     readonly Dictionary<int, int> lookedOn = new();
     readonly Dictionary<int, double> rates = new();
     readonly Dictionary<(int, int, AskBoat), double> ways = new();
-    double sailedSinceHarm;
-    int sailingDays, slot, ships, idleSince;
+    double sailedSinceHarm, costClock;
+    int sailingDays, slot, ships, idleSince, costDays;
 
     public PlayedCrew(Economy economy, ICrewSea sea, int home, int city, CrewPlays plays = CrewPlays.Everything, AskPace pace = null, CrewPace crew = null, ShipPrice price = null)
     {
@@ -77,9 +77,23 @@ public sealed class PlayedCrew
         seed = economy.worldSeed;
         at = home;
         yard = new Shipyard(city, price);
+        journal.deliveredStanding = this.pace.deliveredStanding;
+        SetBoat(AskBoat.Raft);
+        var works = economy.At(home)?.works;
+        if (works != null && this.crew.costs != CrewCosts.ByWorldDay) works.wornInDay = false;
     }
 
-    public Hoard[] Hoards => new[] { strongbox, cargo, kit, spares, provisions.stores };
+    void SetBoat(AskBoat b)
+    {
+        boat = b;
+        journal.standingTimes = b == AskBoat.Canoe ? pace.canoeStandingTimes : 1f;
+    }
+
+    public double CostNow => crew.costs == CrewCosts.ByWorldDay ? now : costClock;
+
+    public Hoard[] Hoards => new[] { strongbox, cargo, kit, spares, provisions.stores, pile };
+
+    Hoard[] Aboard => new[] { strongbox, cargo, kit, spares, provisions.stores };
 
     public int Mouths => crew.players + hands.hands.Count;
 
@@ -123,7 +137,7 @@ public sealed class PlayedCrew
         get
         {
             float kg = 0f;
-            foreach (var h in Hoards)
+            foreach (var h in Aboard)
                 foreach (var g in h.goods) kg += g.Value * Goods.Of(g.Key).kg;
             return kg;
         }
@@ -166,6 +180,7 @@ public sealed class PlayedCrew
             tally.time[(int)what] += step / hurry;
             tally.eraSeconds[(int)boat] += step / hurry;
             if (what == CrewTime.Sailing) sailedSinceHarm += step;
+            if (crew.costs != CrewCosts.ByWorldDay) CostsFor(crew.costs == CrewCosts.ByPlayedMinutes ? step / hurry : step / System.Math.Max(1f, crew.lighterTimes));
             if (now >= boundary - 1e-6)
             {
                 now = System.Math.Max(now, boundary);
@@ -174,13 +189,30 @@ public sealed class PlayedCrew
         }
     }
 
+    void CostsFor(double seconds)
+    {
+        costClock += seconds;
+        for (int guard = 0; costClock >= (costDays + 1) * pace.DaySeconds && guard < 1000; guard++)
+        {
+            costDays++;
+            WearADay();
+            provisions.Eat(Mouths);
+            economy.At(home)?.works?.Wear();
+        }
+    }
+
+    void WearADay()
+    {
+        foreach (var w in wear)
+            if (w.Day()) harm.Add(Harm.Holed);
+    }
+
     void NewDay()
     {
         day++;
         economy.Day();
         check?.Invoke();
-        foreach (var w in wear)
-            if (w.Day()) harm.Add(Harm.Holed);
+        if (crew.costs == CrewCosts.ByWorldDay) WearADay();
         while (sailedSinceHarm >= pace.DaySeconds)
         {
             sailedSinceHarm -= pace.DaySeconds;
@@ -190,7 +222,7 @@ public sealed class PlayedCrew
             if (Every(crew.sailEveryDays)) harm.Add(Harm.BurntSail);
             if (Every(crew.mastEveryDays)) harm.Add(Harm.BrokenMast);
         }
-        provisions.Eat(Mouths);
+        if (crew.costs == CrewCosts.ByWorldDay) provisions.Eat(Mouths);
         journal.Lapse(now);
         foreach (var a in Active())
             if (now - takenAt[a.id] > crew.dropAfterDays * pace.DaySeconds) Drop(a);
@@ -239,9 +271,17 @@ public sealed class PlayedCrew
         return s;
     }
 
+    void Pile()
+    {
+        if (at != home || !crew.pileAtHome) return;
+        var (from, to) = boat == AskBoat.Raft ? (kit, pile) : (pile, kit);
+        foreach (var g in new List<string>(from.goods.Keys)) from.MoveGood(to, g, from.Has(g));
+    }
+
     void Call()
     {
         Record(DeedKind.Reached, "", at, 1);
+        Pile();
         Work();
         Claim();
         var s = economy.At(at);
@@ -278,7 +318,7 @@ public sealed class PlayedCrew
 
     void Wages()
     {
-        Spent("wages", economy.PayWages(hands, strongbox, at, now).paid);
+        Spent("wages", economy.PayWages(hands, strongbox, at, CostNow).paid);
         tally.walkedOff += provisions.LeaveIfHungry(hands).Count;
     }
 
@@ -301,7 +341,7 @@ public sealed class PlayedCrew
         int wanted = boat == AskBoat.Ship ? crew.shipHands * System.Math.Max(1, ships) : boat == AskBoat.Canoe ? crew.canoeHands : 0;
         for (int n = 0; n < crew.shipHands * 2 && hands.hands.Count < wanted; n++)
         {
-            hands.Hire(Crewing.ForHire(seed, at, day, slot++ % 16), now);
+            hands.Hire(Crewing.ForHire(seed, at, day, slot++ % 16), CostNow);
             tally.hired++;
         }
     }
@@ -315,7 +355,15 @@ public sealed class PlayedCrew
         return need;
     }
 
-    int KitWanted(string good)
+    int KitWanted(string good) => System.Math.Max(0, KitNeed(good) - kit.Has(good) - pile.Has(good));
+
+    bool CityLacks(string good, int count)
+    {
+        var c = economy.At(city);
+        return c == null || c.Stock(good) - Trader.LeavesStock < count;
+    }
+
+    int KitNeed(string good)
     {
         int want = 0;
         if (boat == AskBoat.Raft)
@@ -323,20 +371,26 @@ public sealed class PlayedCrew
                 if (g.good == good) want = g.count;
         if (boat == AskBoat.Canoe && yard.state == ShipOrderState.None)
             foreach (var g in Shipyard.GoodsFor(Build.Ship))
-                if (g.good == good && good != ShipPrice.Sailcloth) want = g.count;
+                if (g.good == good && (crew.shipKitAtCity ? CityLacks(good, g.count) : good != ShipPrice.Sailcloth)) want = g.count;
         if (boat == AskBoat.Ship)
         {
             var w = economy.At(home)?.works;
             int k = w == null ? -1 : w.Next;
             if (k >= 0) want = w.GoodsWanted(k, good);
         }
-        return System.Math.Max(0, want - kit.Has(good));
+        return want;
     }
 
     void SellHold()
     {
         var s = economy.At(at);
         var need = Needed();
+        if (crew.shipKitAtCity && boat == AskBoat.Canoe && HoldKg > Kg * crew.kitShareOfHold)
+            foreach (var g in new List<string>(kit.goods.Keys))
+            {
+                int over = kit.Has(g) - KitNeed(g);
+                if (over > 0) kit.MoveGood(strongbox, g, over);
+            }
         foreach (var g in new List<string>(strongbox.goods.Keys))
         {
             if (need.Contains(g) || g == Parcel || g == Passenger) continue;
@@ -351,7 +405,7 @@ public sealed class PlayedCrew
             if (n <= 0) continue;
             economy.ledger.why = "the crew sells what it was paid in";
             tally.inKindSold += economy.Sell(strongbox, at, g, n);
-            if (at == home && strongbox.Has(g) > 0) strongbox.MoveGood(s.chest, g, strongbox.Has(g));
+            if ((at == home || crew.leaveUnsold && HoldKg > Kg * crew.kitShareOfHold) && strongbox.Has(g) > 0) strongbox.MoveGood(s.chest, g, strongbox.Has(g));
         }
     }
 
@@ -464,6 +518,8 @@ public sealed class PlayedCrew
         }
     }
 
+    static bool Gathered(string good) => good != Parcel && good != Passenger;
+
     float GatherMinutes(string good) => good == ShipPrice.Timber ? crew.timberMinutes : good == ShipPrice.Resin ? crew.resinMinutes : crew.gatherMinutes;
 
     void Goals()
@@ -473,23 +529,29 @@ public sealed class PlayedCrew
         {
             if (at != home) return;
             economy.ledger.why = "boats";
+            foreach (var g in new List<string>(pile.goods.Keys)) pile.MoveGood(kit, g, pile.Has(g));
             int cost = Shipyard.CostOfCanoe(economy, kit, at);
-            if (cost < 0 || strongbox.coins - cost < Float) return;
+            if (cost < 0 || strongbox.coins - cost < Float)
+            {
+                Pile();
+                return;
+            }
             int paid = Shipyard.BuildCanoe(economy, strongbox, kit, at);
             if (paid < 0) return;
             Spent("boats", paid);
-            boat = AskBoat.Canoe;
+            SetBoat(AskBoat.Canoe);
             wear.Add(new Wear(Shipyard.CanoeSize) { hoursADay = crew.wearHoursADay });
             tally.reached[Canoe] = played;
             return;
         }
         if (BuildingTheShip)
         {
+            if (crew.shipKitAtCity && boat == AskBoat.Canoe && at != city && hereS != null && yard.state == ShipOrderState.None && Saving) BuyKit(hereS);
             if (at != city) return;
             if (yard.Launch(at, now))
             {
                 ships++;
-                boat = AskBoat.Ship;
+                SetBoat(AskBoat.Ship);
                 wear.Add(new Wear(Shipyard.ShipSize) { hoursADay = crew.wearHoursADay });
                 tally.reached[ships == 1 ? ShipLaunched : SecondLaunched] = played;
                 return;
@@ -531,6 +593,43 @@ public sealed class PlayedCrew
         if (raised != null) tally.reached[raised.ToString()] = played;
     }
 
+    void BuyKit(Settlement here)
+    {
+        economy.ledger.why = "boats";
+        foreach (var g in Shipyard.GoodsFor(Build.Ship))
+            for (int n = 0; n < g.count && KitWanted(g.good) > 0 && KitRoom >= Goods.Of(g.good).kg; n++)
+            {
+                if (here.Stock(g.good) <= Trader.LeavesStock) break;
+                int price = Market.AsksFor(here, g.good);
+                if (price <= 0 || price > Goods.Value(g.good) * crew.kitDearest || strongbox.coins - price < Float) break;
+                int before = strongbox.coins;
+                if (economy.Buy(strongbox, kit, at, g.good, 1) == 0) break;
+                Spent("boats", before - strongbox.coins);
+            }
+    }
+
+    bool CanoeKitWanted
+    {
+        get
+        {
+            if (boat != AskBoat.Raft || !Saving) return false;
+            foreach (var g in Shipyard.GoodsFor(Build.Canoe))
+                if (KitWanted(g.good) > 0) return true;
+            return false;
+        }
+    }
+
+    bool ShipKitWanted
+    {
+        get
+        {
+            if (boat != AskBoat.Canoe || yard.state != ShipOrderState.None || Standing < yard.price.standing || strongbox.coins < (yard.price.coins + Float) * crew.startKitShare) return false;
+            foreach (var g in Shipyard.GoodsFor(Build.Ship))
+                if (KitWanted(g.good) > 0) return true;
+            return false;
+        }
+    }
+
     bool WorksDone
     {
         get
@@ -540,7 +639,7 @@ public sealed class PlayedCrew
         }
     }
 
-    double RateOf(int place) => rates.TryGetValue(place, out var r) ? r : crew.guessBronzeAMinute;
+    double RateOf(int place) => rates.TryGetValue(place, out var r) && (crew.forgetDays <= 0 || !lookedOn.TryGetValue(place, out var d) || day - d < crew.forgetDays) ? r : crew.guessBronzeAMinute;
 
     bool ForStanding => plays != CrewPlays.TradeOnly && boat == AskBoat.Canoe && yard.state == ShipOrderState.None && Standing < yard.price.standing && Saving;
 
@@ -576,6 +675,11 @@ public sealed class PlayedCrew
             if (strongbox.coins < coins * crew.startKitShare) return -1;
             int src = KitSource();
             if (src >= 0) return src;
+            if (crew.shipKitAtCity && boat == AskBoat.Canoe)
+            {
+                int market = KitMarket();
+                if (market >= 0) return market;
+            }
             return Standing >= yard.price.standing && strongbox.coins < coins ? -1 : city;
         }
         if (boat != AskBoat.Ship) return -1;
@@ -586,6 +690,29 @@ public sealed class PlayedCrew
         int from = KitSource();
         if (from >= 0) return from;
         return home;
+    }
+
+    int KitMarket()
+    {
+        int best = -1;
+        double bestS = double.PositiveInfinity;
+        foreach (var p in sea.Places)
+        {
+            var s = economy.At(p);
+            if (s == null || p == city) continue;
+            bool sells = false;
+            foreach (var g in Shipyard.GoodsFor(Build.Ship))
+                if (KitWanted(g.good) > 0 && s.Stock(g.good) > Trader.LeavesStock && Market.AsksFor(s, g.good) <= Goods.Value(g.good) * crew.kitDearest && KitRoom >= Goods.Of(g.good).kg) sells = true;
+            if (!sells) continue;
+            if (p == at) return -1;
+            double w = WaySeconds(at, p);
+            if (w < bestS)
+            {
+                bestS = w;
+                best = p;
+            }
+        }
+        return double.IsInfinity(bestS) ? -1 : best;
     }
 
     int KitSource()
@@ -616,6 +743,8 @@ public sealed class PlayedCrew
         var board = AskBoard.For(seed, at, day, sea, AskBoard.Slots, pace);
         var scored = new List<(Ask ask, double score, int worth, int unbacked, bool strung)>();
         var current = CurrentStops();
+        int goal = crew.onTheWayToTheShip && (ShipKitWanted || CanoeKitWanted) ? GoalStop() : -1;
+        if (goal >= 0 && goal != at && !current.Contains(goal)) current.Add(goal);
         double tour = Tour(current);
         foreach (var a in board)
         {
@@ -630,7 +759,7 @@ public sealed class PlayedCrew
             double marginal = System.Math.Max(0.0, Tour(with) - tour) + est.actions;
             int pay = a.reward.coins + Carried(a.reward.goods, Kg - HoldKg);
             double score = (pay - est.cost) / System.Math.Max(crew.leastMinutes, marginal / 60.0);
-            if (ForStanding) score = a.giver == city ? System.Math.Max(score * crew.yardAsksTimes, crew.leastBronzeAMinute) : 0.0;
+            if (ForStanding) score = GivesStanding(a) ? System.Math.Max(score * crew.yardAsksTimes, crew.leastBronzeAMinute) : 0.0;
             scored.Add((a, score, worth, unbacked, current.Count > 0 && marginal < 0.6 * est.alone));
         }
         scored.Sort((x, y) => y.score.CompareTo(x.score));
@@ -638,6 +767,7 @@ public sealed class PlayedCrew
         foreach (var x in scored)
         {
             if (Active().Count >= crew.mostAsks || x.score < crew.leastBronzeAMinute) break;
+            if (goal >= 0 && !x.strung) continue;
             if (!journal.Take(x.ask, now)) continue;
             takenAt[x.ask.id] = now;
             tally.taken++;
@@ -651,6 +781,8 @@ public sealed class PlayedCrew
         }
     }
 
+    bool GivesStanding(Ask a) => a.giver == city && a.reward.standing > 0 || a.PaysAt == city && a.PaysAt != a.giver && journal.deliveredStanding > 0;
+
     List<int> CurrentStops()
     {
         var list = new List<int>();
@@ -658,7 +790,7 @@ public sealed class PlayedCrew
         {
             int p = NextStop(a);
             if (p >= 0 && p != at && !list.Contains(p)) list.Add(p);
-            if (a.giver != at && !list.Contains(a.giver)) list.Add(a.giver);
+            if (a.PaysAt != at && !list.Contains(a.PaysAt)) list.Add(a.PaysAt);
         }
         if (cargoTo >= 0 && cargoTo != at && !list.Contains(cargoTo)) list.Add(cargoTo);
         return list;
@@ -693,7 +825,7 @@ public sealed class PlayedCrew
             {
                 case DeedKind.Got:
                     stops.Add(st.where);
-                    actions += crew.loadMinutes * 60.0;
+                    actions += Gathered(st.what) ? st.need * GatherMinutes(st.what) * 60.0 : crew.loadMinutes * 60.0;
                     break;
                 case DeedKind.Gave:
                     kg += st.need * Goods.Of(st.what).kg;
@@ -702,7 +834,7 @@ public sealed class PlayedCrew
                         if (!Settled(at)) return (false, null, 0, 0, 0);
                         actions += crew.waterMinutes * 60.0;
                     }
-                    else if (st.what != Parcel && st.what != Passenger && !a.steps.Exists(x => x.kind == DeedKind.Caught && x.what == st.what) && strongbox.Has(st.what) < st.need)
+                    else if (st.what != Parcel && st.what != Passenger && !a.steps.Exists(x => (x.kind == DeedKind.Caught || x.kind == DeedKind.Got) && x.what == st.what) && strongbox.Has(st.what) < st.need)
                     {
                         int src = GoodSource(st.what, st.need);
                         if (src < 0) return (false, null, 0, 0, 0);
@@ -732,7 +864,7 @@ public sealed class PlayedCrew
                     return (false, null, 0, 0, 0);
             }
         }
-        if (stops.Count == 0 || stops[stops.Count - 1] != a.giver) stops.Add(a.giver);
+        if (stops.Count == 0 || stops[stops.Count - 1] != a.PaysAt) stops.Add(a.PaysAt);
         if (kg > Kg - HoldKg) return (false, null, 0, 0, 0);
         double alone = actions;
         int from = at;
@@ -768,7 +900,7 @@ public sealed class PlayedCrew
     int NextStop(Ask a)
     {
         int k = a.Current;
-        if (k >= a.steps.Count) return a.giver;
+        if (k >= a.steps.Count) return a.PaysAt;
         var st = a.steps[k];
         switch (st.kind)
         {
@@ -828,7 +960,7 @@ public sealed class PlayedCrew
             case DeedKind.Got:
                 if (st.where != at) return false;
                 strongbox.Add(st.what, left);
-                Pass(crew.loadMinutes * 60.0, CrewTime.Ashore);
+                Pass((Gathered(st.what) ? left * GatherMinutes(st.what) : crew.loadMinutes) * 60.0, CrewTime.Ashore);
                 Record(DeedKind.Got, st.what, at, left);
                 return true;
             case DeedKind.Gave:
@@ -895,10 +1027,10 @@ public sealed class PlayedCrew
     {
         foreach (var a in journal.asks)
         {
-            if (a.state != AskState.Done || a.giver != at && !crew.paidWhereDone || economy.At(a.giver) == null) continue;
+            if (a.state != AskState.Done || a.PaysAt != at && !crew.paidWhereDone || economy.At(a.giver) == null) continue;
             var had = new List<int>();
             foreach (var g in a.reward.goods) had.Add(strongbox.Has(g.Key));
-            int paid = economy.Claim(journal, a, a.giver, strongbox);
+            int paid = economy.Claim(journal, a, a.PaysAt, strongbox);
             if (paid < 0) continue;
             int given = InKind(a, had);
             Shed(a.reward.goods, economy.At(a.giver).chest);
@@ -983,7 +1115,7 @@ public sealed class PlayedCrew
                 Drop(a);
                 continue;
             }
-            Want(p, a.until);
+            Want(p, crew.oldestFirst && double.IsInfinity(a.until) && takenAt.TryGetValue(a.id, out var took) ? took + crew.dropAfterDays * pace.DaySeconds : a.until);
         }
         Want(GoalStop(), double.PositiveInfinity);
         if (cargo.goods.Count > 0) Want(cargoTo, double.PositiveInfinity);

@@ -97,6 +97,13 @@ All ADRs are in `docs/design/adr/` (index `docs/design/DECISIONS.md`). The ones 
   one that only trades; `WhatWouldBringThePaceToTheOwnersReference` (long) the levers. The canoe at 2.1 to 4.2 hours,
   the ship ordered at 6.6 and 21 hours on seeds 2 and 1 and never on seed 3 (its city 88 km of canoe legs away).
   A measuring tool; nothing in the game uses it.
+- **The pace meets the reference** (K29, on `task/K29-the-pace-meets-the-reference`, from K09's branch): carries and
+  ferries pay where they are delivered; each board offers three more asks within a raft's reach (a new kind, gather on
+  its own shore); standing counts double in the canoe and a delivery to the city counts; the crew's day-by-day costs
+  come at a quarter of the rate; the nearest great city lies within 24 km of home (seeds 3 to 8 and 10 of 1 to 10 move
+  one city). On seeds 1 to 5 the canoe at 1.8 to 3.1 h, the ship ordered at 3.9 to 10.0 h, a paid job every 25 to 38
+  minutes in the raft's and canoe's eras, the crew 21 to 22% of the coins at 150 h with every other economy target
+  held (`PlayedCrewTests.ThePaceAgainstTheReference`).
 - **Waiting to merge, on branches:** `task/F11-the-sky-from-the-sky` (the night sea no brighter than its sky: night mended,
   three views fail that passed; the user's to judge on the pictures); the world-design session's
   `origin/claude/boat-game-gameplay-loop-kdgtlr` (the loop and navigation prototypes, the economy's tasks K22 to K26 and

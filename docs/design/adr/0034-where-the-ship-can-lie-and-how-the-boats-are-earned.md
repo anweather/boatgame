@@ -1,6 +1,6 @@
 # D34. Where the ship can lie, and how the canoe and the ship are earned (2026-11-23)
 
-**Status:** Accepted by the user, 2026-11-23. The boats are earned as proposed (B266); the ship ordered at the city confirmed by the user, 2026-11-25 (K17, below). First proposed (from the curator session's facts of 2026-11-23: the ship, ADR 0021, is 28 m by 7 m, 143 t,
+**Status:** Accepted by the user, 2026-11-23. The boats are earned as proposed (B266); the ship ordered at the city confirmed by the user, 2026-11-25 (K17, below); standing and the city's reach amended for the pace, 2026-11-25 (K29, below). First proposed (from the curator session's facts of 2026-11-23: the ship, ADR 0021, is 28 m by 7 m, 143 t,
 draws 2.9 m, turns in about 115 m, grounds at the present dock (1.1 to 3.3 m) and can't come onto a shallow beach;
 how each boat is earned is open, B266, the user's)
 
@@ -31,6 +31,20 @@ how each boat is earned is open, B266, the user's)
   the city reached along the calm lane from home (D11's home lane). Built as a rule in the goals module: `Shipyard`
   (the city's place, `ShipPrice`: 6 gold, 10 timber, 6 resin, 3 woven sails, standing 5 there, built in 20 minutes of
   play) orders her only at that city, the price taken whole or not at all, and launches her at its quay.
+- **Amended (2026-11-25, K29): standing comes at the pace, and the city lies within the canoe's reach.** With K09's
+  timed crew the ship waited on standing 5 at the city, not coins (about 10 hours on seed 1), and on seed 3 the nearest
+  city lay 38 km off, past the canoe's 25 km, so the ship never came. Standing 5 stays; it comes sooner:
+  - **standing counts double while the crew sails the canoe** (`AskPace.canoeStandingTimes`, 2; `Journal.standingTimes`,
+    kept on each ask as it is paid);
+  - **delivering to the city counts toward it** (`AskPace.deliveredStanding`, 1, with K29's pay on delivery, D25).
+  - **The nearest great city lies within the canoe's reach of home** (`WorldSites.HomeCityWithinKm`, 24 km): when none
+    does, the city nearest home moves to the island within 24 km of home nearest where it stood (a large island
+    before a medium one 30 km nearer, one 12 km or more from home before a nearer one, still 30 km from every other
+    city); the other four stay. Of seeds 1 to 10, seeds 1, 2 and 9 keep their cities; 3, 4, 5, 6, 7, 8 and 10 move one
+    (seed 3's from 38.1 km to 20.2, seed 4's from 45.8 to 6.2, seed 5's from 42.8 to 23.4). The home lane (D11) and the
+    great sites round the moved city follow it.
+  - **Reopen if:** the city within a raft's reach (seed 4's, 6.2 km: no island of a city's size lies 12 to 24 km from
+    its home) makes the canoe's voyage pointless; standing doubled in the canoe brings the ship before 5 hours.
 - **Why:** the ship's draft makes most of the world an anchor-and-row world, which is good play (the canoe stays
   useful, landing is a small expedition); the cities become the places the ship belongs, which gives the five great
   cities their job; earning the ship through the city ties the boats to the gameplay loop (D25) instead of to a menu.

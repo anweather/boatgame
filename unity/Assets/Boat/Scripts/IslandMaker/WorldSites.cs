@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Which islands may hold a great site, over the whole world (D29, D33). Five great cities stand round the world, one in each fifth of it east to west and turn about north and south of the middle, each on the island nearest its mark, a large island before a medium one up to 30 km nearer, and one always on the back of a sleeping giant (the giant city, the user's wish); then every other island that would be a destination keeps its great site only if no great site stands within 9 km of it (15 km of a city), taken in an order fixed by the seed, so great sites spread evenly. The cities are joined by sea lanes, each city to its two nearest, and traders sail each lane on a timetable from the seed: where a trader is is a sum of the time.
+// Which islands may hold a great site, over the whole world (D29, D33). Five great cities stand round the world, one in each fifth of it east to west and turn about north and south of the middle, each on the island nearest its mark, a large island before a medium one up to 30 km nearer, and one always on the back of a sleeping giant (the giant city, the user's wish); the nearest city to home lies within the canoe's reach of it (K29: when none does, the one nearest home moves to the island within 24 km of home nearest where it stood, a large one before a medium one 30 km nearer, and one 12 km or more from home, past the raft's reach, before any nearer); then every other island that would be a destination keeps its great site only if no great site stands within 9 km of it (15 km of a city), taken in an order fixed by the seed, so great sites spread evenly. The cities are joined by sea lanes, each city to its two nearest, and traders sail each lane on a timetable from the seed: where a trader is is a sum of the time.
 public enum SiteGrant
 {
     Own,
@@ -21,7 +21,7 @@ public sealed class SeaLane
 public sealed class WorldSites
 {
     public const int Cities = 5, CityClear = 2, GreatClear = 1;
-    public const float GreatClearKm = 9f, CityClearKm = 15f, CitiesApartKm = 30f;
+    public const float GreatClearKm = 9f, CityClearKm = 15f, CitiesApartKm = 30f, HomeCityWithinKm = 24f, HomeCityBeyondKm = 12f;
     public const float LargeIsWorth = 30000f;
     public const string GiantBiome = "giant";
     public const float GiantRoomIsWorth = 80f;
@@ -48,7 +48,7 @@ public sealed class WorldSites
         return Mathf.Max(dx, Mathf.Abs(a.y - b.y));
     }
 
-    public static WorldSites Make(int worldSeed, System.Func<int, int, bool> holdsIsland)
+    public static WorldSites Make(int worldSeed, System.Func<int, int, bool> holdsIsland, float cityWithinKm = HomeCityWithinKm)
     {
         var placed = new List<PlacedIsland>();
         int west = -World.SquaresAround / 2, south = -World.SquaresNorthSouth / 2;
@@ -58,10 +58,10 @@ public sealed class WorldSites
                 if ((i == 0 && j == 0) || !holdsIsland(i, j)) continue;
                 placed.Add(new PlacedIsland { key = IslandRecipe.Key(i, j) * 16, i = i, j = j, centre = Middle(new Vector2Int(i, j)), sea = Seascape.Scattered, recipe = IslandRecipe.Roll(worldSeed, i, j) });
             }
-        return Make(worldSeed, placed);
+        return Make(worldSeed, placed, cityWithinKm);
     }
 
-    public static WorldSites Make(int worldSeed, List<PlacedIsland> placed)
+    public static WorldSites Make(int worldSeed, List<PlacedIsland> placed, float cityWithinKm = HomeCityWithinKm)
     {
         var w = new WorldSites(worldSeed);
         foreach (var p in placed) w.centres[p.key] = p.centre;
@@ -114,6 +114,7 @@ public sealed class WorldSites
             }
             if (best != null) w.Grant(best, SiteGrant.City);
         }
+        w.CityNearHome(placed, IslandPlan.Home(worldSeed).centre, giant?.key, cityWithinKm);
         order.Sort((a, b) => a.key.CompareTo(b.key));
         var great = new List<(Vector2 at, bool city)>();
         foreach (var c in w.cityKeys) great.Add((w.centres[c], true));
@@ -142,6 +143,48 @@ public sealed class WorldSites
         if (grant != SiteGrant.City) return;
         cityKeys.Add(p.key);
         cities.Add(new Vector2Int(p.i, p.j));
+    }
+
+    void CityNearHome(List<PlacedIsland> placed, Vector2 home, int? giantKey, float withinKm)
+    {
+        float within = withinKm * 1000f, nearest = float.MaxValue, moveKm = float.MaxValue;
+        int move = -1;
+        for (int c = 0; c < cityKeys.Count; c++)
+        {
+            float d = World.Distance(centres[cityKeys[c]], home);
+            nearest = Mathf.Min(nearest, d);
+            if (cityKeys[c] != giantKey && d < moveKm)
+            {
+                moveKm = d;
+                move = c;
+            }
+        }
+        if (move < 0 || nearest <= within) return;
+        PlacedIsland best = null, old = null;
+        float bestKm = float.MaxValue;
+        foreach (var p in placed)
+        {
+            if (p.key == cityKeys[move]) old = p;
+            var size = SiteRules.SizeOf(p.recipe.EstimatedLand);
+            float fromHome = World.Distance(p.centre, home);
+            if (size < SiteSize.Medium || fromHome > within) continue;
+            bool crowded = false;
+            for (int c = 0; c < cityKeys.Count; c++) crowded |= c != move && World.Distance(centres[cityKeys[c]], p.centre) < CitiesApartKm * 1000f;
+            if (crowded) continue;
+            float km = World.Distance(centres[cityKeys[move]], p.centre) + (size == SiteSize.Large ? 0f : LargeIsWorth) + (fromHome < HomeCityBeyondKm * 1000f ? 2f * LargeIsWorth : 0f);
+            if (km < bestKm)
+            {
+                bestKm = km;
+                best = p;
+            }
+        }
+        if (best == null || old == null) return;
+        byKey.Remove(old.key);
+        if (old.k == 0) grants.Remove(new Vector2Int(old.i, old.j));
+        byKey[best.key] = SiteGrant.City;
+        if (best.k == 0) grants[new Vector2Int(best.i, best.j)] = SiteGrant.City;
+        cityKeys[move] = best.key;
+        cities[move] = new Vector2Int(best.i, best.j);
     }
 
     public SiteGrant GrantOf(PlacedIsland p) => byKey.TryGetValue(p.key, out var g) ? g : SiteGrant.None;

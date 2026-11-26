@@ -47,5 +47,7 @@ have any gaps.")
 - **Reopen if:** the five cities fall on islands too small for a city (one stands on a sleeping giant by the user's
   wish, D30); straight lanes cross land; caves need mouths in overhangs a height map can't make (then the mouth's hill
   is its own mesh, stitched the same way).
+- **Amended (2026-11-25, K29):** the nearest great city to home lies within the canoe's reach of it (24 km); when none
+  does, the one nearest home moves nearer (D34's amendment says how, and which seeds' charts change).
 - **Built by:** `Scripts/IslandMaker/WorldSites.cs`, `Earthwork.cs`, `CaveMouth.cs`, the planner's grants and mouths;
   `core/Tests/WorldSitesTests.cs`; the island tool's `census`, `world`, `cities` and `mouth`.

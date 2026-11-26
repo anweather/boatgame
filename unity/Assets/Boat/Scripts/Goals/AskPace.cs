@@ -12,6 +12,10 @@ public sealed class AskPace
     public float raftMetresASecond = 1.7f, canoeMetresASecond = 2.6f, shipMetresASecond = 4.8f;
     public float raftReachKm = 8f, canoeReachKm = 25f;
     public float ferryTimes = 2f, ferrySpareMinutes = 10f, raceTimes = 1.15f;
+    public bool onDelivery = true;
+    public int nearMost = 12, nearAsks = 3;
+    public float nearKm = 8f, gatherMinutes = 2f, canoeStandingTimes = 2f;
+    public int deliveredStanding = 1;
 
     public static readonly AskPace Default = new();
 

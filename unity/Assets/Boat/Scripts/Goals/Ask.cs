@@ -39,12 +39,16 @@ public sealed class Reward
 public sealed class Ask
 {
     public string id, archetype, words;
-    public int giver;
-    public bool inOrder = true;
+    public int giver, standingGot, standingThere;
+    public bool inOrder = true, onDelivery;
     public double offered, until = double.PositiveInfinity;
     public List<AskStep> steps = new();
     public Reward reward = new();
     public AskState state = AskState.Offered;
+
+    public int PaysAt => onDelivery && steps.Count > 0 && steps[steps.Count - 1].where != Deed.Anywhere ? steps[steps.Count - 1].where : giver;
+
+    public int StandingWith(int place) => state != AskState.Paid ? 0 : (giver == place ? standingGot : 0) + (PaysAt == place && giver != place ? standingThere : 0);
 
     public int Current
     {

@@ -1,6 +1,6 @@
 # D25. Goals are asks made of deeds, and coins pay for them (2026-11-23)
 
-**Status:** Accepted by the user, 2026-11-23; amended by the user's ruling on the loop's pace, 2026-11-25 (K17, below). The money is **metal coins** in bronze, silver and gold, ten of each to the next (the user, 2026-11-23), not cowrie shells; every sum is counted in bronze (`Coins`). First proposed (the user, 2026-11-23: "Define a set of gameplay primitives and then build goals from these.
+**Status:** Accepted by the user, 2026-11-23; amended by the user's ruling on the loop's pace, 2026-11-25 (K17, below), and by the owner's ruling "Pay on delivery, and more jobs nearby", 2026-11-25 (K29, below). The money is **metal coins** in bronze, silver and gold, ten of each to the next (the user, 2026-11-23), not cowrie shells; every sum is counted in bronze (`Coins`). First proposed (the user, 2026-11-23: "Define a set of gameplay primitives and then build goals from these.
 It could be something like a quest - go get me 10 doodads. But then that also means we need some currency or quest
 reward. Then a reason to have currency, so a shop or paying crew on a boat. And a place to store currency.")
 
@@ -41,5 +41,21 @@ reward. Then a reason to have currency, so a shop or paying crew on a boat. And 
     bronze a km whatever the boat. Every number is a setting.
   - **Reopen if:** crews earn too fast or too slow for the boats (the canoe and the ship's price, D34), or a job past
     the canoe's reach is never offered (the boards ask only about the six nearest islands).
+- **Amended (2026-11-25, K29): pay on delivery, and more jobs nearby.** The owner, on K09's timed crew (the canoe at 2.1
+  to 4.2 hours, the ship at 6.6 h, 21 h and never, a paid job about every hour against the reference's 2 h, 7 h and 25
+  minutes): "Pay on delivery, and more jobs nearby". So:
+  - **A carry or a ferry is paid where it is delivered** (`Ask.onDelivery`, `Ask.PaysAt`; `AskPace.onDelivery`), not
+    back at the asker's place: the coins still come from the asker's chest (the closed economy, K22), sent with the
+    parcel or the passenger. Before, "pays once, only at the asker's place" held for every kind; it still does for the
+    rest. Carries and ferries go only where people live (`IAskWorld.Peopled`), so the far end has a board of its own and
+    a voyage out chains into an ask there, or back.
+  - **Standing:** the asker's standing as before; the place it was delivered to gains `deliveredStanding` (1) too.
+  - **More asks nearby:** each board offers, after its three, `nearAsks` (3) more lying within a raft's reach of it
+    (`nearKm`, 8 km): gathering on its own shore (a new kind, **gather**: "gather us six coconut from our own shore",
+    paid the goods' worth and the minutes gathering them, `gatherMinutes`), a feast's catch, a fetch or a carry near by
+    (`Archetype.Near`). A board asks about the `nearMost` (12, was 6) places nearest it. The first three asks are as
+    before.
+  - **Reopen if:** the near asks feel like chores (then fewer, or only at home); a carry paid far from its asker feels
+    wrong (then pay half at each end); a chain of asks keeps a crew from ever going home.
 - **Built by:** this session's study (`docs/design/studies/gameplay-loop-2026-11-23.md`), `Scripts/Goals/`,
   `core/Tests/GoalsTests.cs`. Not yet wired into the game.

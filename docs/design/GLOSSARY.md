@@ -33,8 +33,19 @@ and the sailing word follows once in brackets.
 **Ask**, **step** and **board**
 : What someone wants done (D25): its **steps** each count one kind of **deed** (this many, of this thing, at this
   place), in order or not, by a time or not; doing them all earns its **reward**. Each place's **board** offers three
-  asks a day, fixed by the seed, the place and the day. An ask's **kind** (archetype) is fetch, carry, ferry, find,
-  chart, catch, raise, hunt, race, supply, sound or weather. The crew's taken asks are its **journal**.
+  asks a day, fixed by the seed, the place and the day, and three more **asks nearby** (K29). An ask's **kind**
+  (archetype) is fetch, carry, ferry, find, chart, catch, raise, hunt, race, supply, sound, weather or gather. The
+  crew's taken asks are its **journal**.
+
+**Asks nearby** and **gather**
+: The asks a board offers beside its three (K29, `AskPace.nearAsks`), each lying within a raft's reach of it (8 km): a
+  **gather** on its own shore ("gather us six coconut from our own shore", paid the goods' worth and the minutes it
+  takes), a feast's catch, a fetch or a carry near by. So the raft and the canoe have a paid job about every half hour.
+
+**Pay on delivery**
+: A carry or a ferry is paid where the parcel or the passenger is delivered (K29, D25), from the asker's chest, so a
+  voyage out ends with coins in hand at the far end and a new ask from its board; both the asker and the place
+  delivered to give standing. Carries and ferries go only where people live.
 
 **Atoll**
 : A ring of reef round a deep lagoon, with low sandy islets on parts of the
@@ -1116,7 +1127,9 @@ and the sailing word follows once in brackets.
 **Upkeep** (of the works) and **standing idle**
 : Each built village work owes its keepers a hundredth of what it cost each day (K28), paid into the village's
   chest; owed more than five days of it, it **stands idle** (no smoke, the loom still, the shed shut) until paid up,
-  and is never lost.
+  and is never lost. Since K29 a crew's day-by-day costs (upkeep, a boat's wear, wages, food) come at **a quarter of
+  the rate** (`CrewCosts.Lighter`): a game day passes in about five of the player's minutes while hurried, and at the
+  full rate those costs came four times as fast as the pay.
 
 **Wear** (a boat's)
 : A boat in use wears (K28, `Wear`): a shipwright's hour a day for each size of her (the ship three), paid at any

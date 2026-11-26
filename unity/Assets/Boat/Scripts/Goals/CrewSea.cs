@@ -36,6 +36,13 @@ public enum CrewTime
     Waiting,
 }
 
+public enum CrewCosts
+{
+    ByWorldDay,
+    ByPlayedMinutes,
+    Lighter,
+}
+
 public sealed class CrewPace
 {
     public float landMinutes = 2f, shipLandMinutes = 6f, callMinutes = 3f, loadMinutes = 1f;
@@ -45,9 +52,11 @@ public sealed class CrewPace
     public float hurryTimes = 4f, raftKg = 150f, canoeKg = 320f, shipKg = 6000f;
     public float leastBronzeAMinute = 0.5f, yardAsksTimes = 3f, startKitShare = 0.6f, leastMinutes = 5f, guessBronzeAMinute = 2f, kitShareOfHold = 0.5f;
     public int mostWaits = 12, mostAsks = 3, cargoMost = 20, storesDays = 4, players = 2, canoeHands, shipHands = 4;
-    public int floatCoins = 60, floatAHand = 20, kitDearest = 4, dropAfterDays = 12, cityEveryDays = 6, lookAgainDays = 3, idleMostDays = 3;
+    public int floatCoins = 60, floatAHand = 20, kitDearest = 4, dropAfterDays = 12, cityEveryDays = 6, lookAgainDays = 3, idleMostDays = 3, forgetDays = 6;
     public int lineEveryDays, holeEveryDays, sailEveryDays, mastEveryDays, wearHoursADay = Wear.HoursADay;
-    public bool paidWhereDone;
+    public bool paidWhereDone, leaveUnsold = true, shipKitAtCity = true, pileAtHome = true, onTheWayToTheShip = true, oldestFirst = true;
+    public CrewCosts costs = CrewCosts.Lighter;
+    public float lighterTimes = 4f;
 
     public static readonly CrewPace Default = new();
 

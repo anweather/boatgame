@@ -12,6 +12,7 @@ public class LoopPaceTests
         public IReadOnlyList<int> Near(int place, int most) => new[] { 1, 2 };
         public bool Charted(int place) => true;
         public bool Sighted(int place) => sighted;
+        public bool Peopled(int place) => true;
         public string[] GoodsOf(int place) => new[] { "timber" };
         public string[] FishOf(int place) => new[] { fish };
         public string[] BeastsOf(int place) => new string[0];
