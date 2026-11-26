@@ -156,5 +156,55 @@
       "drop",
       "careful"
     ]
+  },
+  "days": {
+    "cares": ["the birds coming back", "rope", "the rails tested", "every egg counted", "a good year by the flight", "the lift kept"],
+    "trades": {
+      "Fisher": ["netter@quay"],
+      "Grower": ["turf-cutter@fields", "egg-seller@market"],
+      "Weaver": ["net-knotter@net loft", "down-sorter@gannet hall|great"],
+      "Boatwright": ["boat-lowerer@cave slip|yard", "lift-keeper@rope lift house"],
+      "Gatherer": ["egger@egg cellar", "guano digger@guano store"],
+      "Cook": ["cook@inn|market"],
+      "Elder": ["rope-reader@rope lift house|great"],
+      "Child": ["basket child"]
+    },
+    "reasons": {
+      "fire": ["Lamp lit. Ledge talk."],
+      "asleep": ["Dark. Sleep."],
+      "home": ["Home. Eat."],
+      "work": ["Work. Caves."],
+      "market": ["Eggs. Market."],
+      "well": ["Cistern. Water."],
+      "great": ["Gannet hall."],
+      "gather": ["Inn. One cup."],
+      "rest": ["Rest."],
+      "watch": ["Watch. All night."],
+      "shelter": ["Rain. In."],
+      "storm": ["Storm. Boats in."],
+      "play": ["Ledge. Not the rail."],
+      "errand": ["Water. Cistern."],
+      "hold": ["Hold."],
+      "visit": ["{name}. Owes me."],
+      "hungry": ["No eggs. Hungry."],
+      "short": ["No {good}."],
+      "owed": ["{name} owes."],
+      "worried": ["Skuas. Kids in."],
+      "birds": ["Dusk. Every bird home."]
+    },
+    "work": {
+      "egg-seller": ["Fresh eggs. Sold."],
+      "netter": ["Nets. Low water."],
+      "turf-cutter": ["Turf. For the lips."],
+      "net-knotter": ["Knots. Tight."],
+      "down-sorter": ["Down. Softest first."],
+      "boat-lowerer": ["Boat down. Rope first."],
+      "lift-keeper": ["Lift. Rope checked."],
+      "egger": ["Eggs. One in five."],
+      "guano digger": ["Guano. Sacks."],
+      "cook": ["Pot. Eggs."],
+      "rope-reader": ["Rope. Every strand."],
+      "innkeeper": ["Cups. Lamps."]
+    }
   }
 }

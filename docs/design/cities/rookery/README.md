@@ -52,6 +52,7 @@ bird at sea flies here at dusk". Two hands hold the basket's rope, or one hand w
 - [furniture.md](furniture.md): stone seats, feather beds, windlasses, the ledge rail
 - [plan.md](plan.md): the galleries, the zigzag stair, the zoning, the picture from above
 - [people.md](people.md): the climbers, egg-takers and guano traders (proposed)
+- [days.md](days.md): their people's day hour by hour, their customs and night watches, what the weather and their needs change, and the asks their needs make (K31, proposed).
 - [goods.md](goods.md): guano, eggs, feathers, and what they must buy
 - [voice.md](voice.md) and [voice.json](voice.json): the terse voice (proposed)
 - [open-questions.md](open-questions.md)

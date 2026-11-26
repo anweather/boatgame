@@ -181,5 +181,54 @@
       "hurry",
       "luck"
     ]
+  },
+  "days": {
+    "cares": ["order in the bones", "quiet at night", "the lamps in the rib hall", "the count of the whales", "old bone first", "the song heard clear"],
+    "trades": {
+      "Fisher": ["netter@quay"],
+      "Grower": ["kelp grower@kelp drying racks|quay", "trader@market"],
+      "Weaver": ["baleen weaver@baleen screen-house"],
+      "Boatwright": ["rib-stander@spine slip|yard"],
+      "Gatherer": ["comb carver@bone store|works", "try-boiler@try-works"],
+      "Cook": ["tryer@try-works|inn"],
+      "Elder": ["counter@rib hall|great", "rib-hall keeper@rib hall"],
+      "Child": ["bone-runner"]
+    },
+    "reasons": {
+      "fire": ["A lamp at the door. A quiet hour."],
+      "asleep": ["Sleep. The night was long."],
+      "home": ["Home. A quiet hour."],
+      "work": ["The work. Slow, and done."],
+      "market": ["The market bay. Oil for the lamps."],
+      "well": ["The well. Water, then home."],
+      "great": ["The rib hall. We sit, and listen."],
+      "gather": ["The rib hall at dusk. The lamps lit."],
+      "rest": ["Rest. The bones keep."],
+      "watch": ["Someone keeps the count tonight."],
+      "shelter": ["Rain. Under the ribs, then."],
+      "storm": ["A black sky. The boats stay ashore."],
+      "play": ["Out by the ribs. Quietly."],
+      "errand": ["Water. Then back."],
+      "hold": ["Still. A while."],
+      "listen": ["The count. Which way they passed, and when."],
+      "visit": ["{name} owes. I will sit at the door."],
+      "hungry": ["The pot is thin. We wait."],
+      "short": ["No {good}. The work stands."],
+      "owed": ["{name} owes. Since the last homecoming."],
+      "worried": ["Fins in a line, close in. The children stay up the bank."]
+    },
+    "work": {
+      "trader": ["Oil and combs. Laid out, and waited on."],
+      "netter": ["The nets. Out at low water."],
+      "kelp grower": ["The kelp. Cut at low water, hung by high."],
+      "baleen weaver": ["The plates. Split, and stood."],
+      "rib-stander": ["A rib is stood, not bent."],
+      "comb carver": ["Old bone first."],
+      "try-boiler": ["The pots boil while the wind blows to the tail."],
+      "tryer": ["The blubber, slowly. The smoke goes to sea."],
+      "counter": ["The count. Every pass, scratched in bone."],
+      "rib-hall keeper": ["The lamps in the hall. They do not go out."],
+      "innkeeper": ["Oil for the lamps, broth for the cold."]
+    }
   }
 }

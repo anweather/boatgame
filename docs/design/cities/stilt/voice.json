@@ -173,5 +173,58 @@
       "solid ground",
       "for ever"
     ]
+  },
+  "days": {
+    "cares": ["decks that stay dry", "stilts that stay sound", "a lamp on every post", "their boats", "the heron left to its fishing", "light on the water, twice"],
+    "trades": {
+      "Fisher": ["netter@quay", "pot hauler@quay"],
+      "Grower": ["pot-setter@quay|fields", "hive climber@honey store", "canoe-seller@market"],
+      "Weaver": ["bark-beater@bark tannery"],
+      "Boatwright": ["canoe-builder@canoe yards|yard", "stilt driver@canoe yards|yard"],
+      "Gatherer": ["crab-picker@smokehouse|quay"],
+      "Cook": ["cook@inn|market", "smoker@smokehouse"],
+      "Elder": ["mark keeper@tide temple|great", "log-keeper@tide temple|great"],
+      "Child": ["ladder-child"]
+    },
+    "reasons": {
+      "fire": ["A lamp on the deck, a lamp in the water."],
+      "asleep": ["Lamps lit, eyes shut."],
+      "home": ["Home to the deck, home to the net."],
+      "work": ["Work by the water, work by the light."],
+      "market": ["The water market, the morning's catch."],
+      "well": ["The rain jars, full jars."],
+      "great": ["The tide temple, the day's water."],
+      "gather": ["The inn, a lamp, a talk."],
+      "rest": ["The heat comes, the nets come down."],
+      "watch": ["Eyes open, lamps lit."],
+      "shelter": ["Rain on the nipa, rain in the channel."],
+      "storm": ["Black water, black sky. The pots wait."],
+      "play": ["On the deck, not the mud."],
+      "errand": ["To the rain jars, back up the ladder."],
+      "hold": ["Still now, still water."],
+      "visit": ["{name} owes, {name} pays."],
+      "hungry": ["Empty pot, empty belly."],
+      "short": ["No {good}, no work."],
+      "owed": ["{name} owes me, owes me still."],
+      "worried": ["A slide mark down the mud. Rings on still water."],
+      "pots": ["First light, first pots."],
+      "lamps": ["Dusk now, lamps now."]
+    },
+    "work": {
+      "canoe-seller": ["Canoe tied, goods out."],
+      "netter": ["Nets out, nets in."],
+      "pot hauler": ["Pots up, pots down."],
+      "pot-setter": ["Pots set, pots baited."],
+      "hive climber": ["Up the canopy, down with honey."],
+      "bark-beater": ["Bark beaten, cloth red."],
+      "canoe-builder": ["A canoe for the hands, a hull for the water."],
+      "stilt driver": ["A stilt for the house, mud for the stilt."],
+      "crab-picker": ["Crab picked, crab smoked."],
+      "cook": ["Pot on, lid on."],
+      "smoker": ["Slow fire, long smoke."],
+      "mark keeper": ["The marks cut, the water said."],
+      "log-keeper": ["Every log has eyes, every log is watched."],
+      "innkeeper": ["Lamp lit, cup full."]
+    }
   }
 }

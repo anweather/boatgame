@@ -160,5 +160,55 @@
       "a few",
       "lost"
     ]
+  },
+  "days": {
+    "cares": ["what keeps", "a dike that holds", "a counted thing", "fresh water by the jar", "salt by full weight", "a dry crock"],
+    "trades": {
+      "Fisher": ["salter@salting house", "fisher@quay"],
+      "Grower": ["pan-raker@fields", "date grower@fields", "seller@market"],
+      "Weaver": ["weigher@salt store|great|market", "dyer@brine boiler"],
+      "Boatwright": ["boatwright@mending slip|yard"],
+      "Gatherer": ["crust-cutter@fields|salt barn", "glassmaker@glass kiln"],
+      "Cook": ["cook@inn|market"],
+      "Elder": ["pan-keeper@salt store|great"],
+      "Child": ["water carrier"]
+    },
+    "reasons": {
+      "fire": ["The fire on the dike. One hour."],
+      "asleep": ["Six hours of dark. Then the pans."],
+      "home": ["Home to the court. One meal."],
+      "work": ["Two pans before the heat. Two after."],
+      "market": ["The crossing at dawn. Four loaves, one jar."],
+      "well": ["One jar from the sweep. Two if I can carry."],
+      "great": ["The salt store's steps. The weighing."],
+      "gather": ["The roof, for the cool. One hour."],
+      "rest": ["Noon. Nobody works the pans at noon."],
+      "watch": ["A catch came in. Fish will not wait."],
+      "shelter": ["Rain on the pans. One season gone to brine."],
+      "storm": ["The pans went dark. The boats come in."],
+      "play": ["In the court. Out of the sun."],
+      "errand": ["One jar from the well sweep. Full."],
+      "hold": ["Still. One breath."],
+      "visit": ["{name} owes me. I go to count it."],
+      "hungry": ["Two days, no bread. The crock is empty."],
+      "short": ["No {good}. Not one measure."],
+      "owed": ["{name} owes me nine bronze. Nine."],
+      "worried": ["The flamingos all lifted at once. Wind by dark."]
+    },
+    "work": {
+      "seller": ["Two baskets of dates. Sold by the count."],
+      "salter": ["The pans want raking before the sun's high."],
+      "fisher": ["Out at first light. Back by the third hour."],
+      "pan-raker": ["One pan raked, one to go. Before the heat."],
+      "date grower": ["Twelve palms. Each one climbed."],
+      "weigher": ["Every sack weighed twice. Then carried."],
+      "dyer": ["Pink off the brine. One skimming a pan."],
+      "boatwright": ["One plank a day. Done right."],
+      "crust-cutter": ["The crust cut in squares. Two hands wide."],
+      "glassmaker": ["The kiln at full heat. One gather at a time."],
+      "cook": ["Salt fish and bread. One pot."],
+      "pan-keeper": ["Which pan opens to the brine. That is mine to say."],
+      "innkeeper": ["Water by the jar, beer by the cup."]
+    }
   }
 }

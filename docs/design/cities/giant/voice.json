@@ -160,5 +160,52 @@
       "it will",
       "I own"
     ]
+  },
+  "days": {
+    "cares": ["the giant's sleep", "a lashing that does not bite", "no fire on bare hide", "quiet on the brow", "the girths kept true", "the dead given to the sea"],
+    "trades": {
+      "Fisher": ["pearl-picker@quay"],
+      "Grower": ["weed grower@fields|goat pen", "goatherd@goat pen", "stall-folder@market"],
+      "Weaver": ["rope maker@works|market"],
+      "Boatwright": ["girth-keeper@pontoon store|quay"],
+      "Gatherer": ["scale-gatherer@scale-curing racks|works"],
+      "Cook": ["curer@inn|market"],
+      "Elder": ["eye-watcher@brow house|great"],
+      "Child": ["rider's child"]
+    },
+    "reasons": {
+      "fire": ["A fire basket on the girth, a small one?"],
+      "asleep": ["Isn't it time we were quiet?"],
+      "home": ["Home to the hammock, wouldn't you?"],
+      "work": ["Shouldn't the work be done softly?"],
+      "market": ["Wouldn't the stalls be open before the hour?"],
+      "well": ["Water from the blowhole well, before it's warm?"],
+      "great": ["Up to the brow house, to watch the eye?"],
+      "gather": ["The inn, for a while, if we're quiet?"],
+      "rest": ["Shouldn't we sit a while?"],
+      "watch": ["Someone watches the eye all night, don't they?"],
+      "shelter": ["Rain on the hide? In, then?"],
+      "storm": ["Have you seen the sea out there? Shouldn't the pickers be in?"],
+      "play": ["Out on the girth, but softly?"],
+      "errand": ["Water for the house, before the hour?"],
+      "hold": ["The hour, isn't it? Hold to the post."],
+      "visit": ["Doesn't {name} owe me? I'll ask at the door."],
+      "hungry": ["Isn't the basket empty? We wait."],
+      "short": ["No {good} left, is there? The work waits."],
+      "owed": ["Hasn't {name} owed me since the long sleep?"],
+      "worried": ["Did you feel it shift? The children stay in."]
+    },
+    "work": {
+      "stall-folder": ["The stall's out, but it folds, doesn't it?"],
+      "pearl-picker": ["The barnacle shore, while the tide's down?"],
+      "weed grower": ["The weed wants tending before the hour, doesn't it?"],
+      "goatherd": ["Shouldn't the goats be penned before the hour?"],
+      "rope maker": ["A rope that holds, and doesn't bite?"],
+      "girth-keeper": ["Every girth walked, every lashing eased?"],
+      "scale-gatherer": ["Only the loose scale, never one that holds?"],
+      "curer": ["The racks want turning, don't they?"],
+      "eye-watcher": ["Someone must watch the eye, mustn't they?"],
+      "innkeeper": ["Soft voices in here, wouldn't you say?"]
+    }
   }
 }

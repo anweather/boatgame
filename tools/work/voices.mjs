@@ -1,4 +1,4 @@
-// Writes the talk module's voices (`unity/Assets/Boat/Scripts/Talk/CityVoices.cs`, D50) from the city compendium's voice.json files, so the code says what the compendium says; `--check` writes nothing and fails when the file is not what the compendium would write. Run as `node tools/work/voices.mjs [--check]`.
+// Writes the talk module's voices (`unity/Assets/Boat/Scripts/Talk/CityVoices.cs`, D50, and K31's days: what they care about, their trades and where each works, the reasons they give) from the city compendium's voice.json files, so the code says what the compendium says; `--check` writes nothing and fails when the file is not what the compendium would write. Run as `node tools/work/voices.mjs [--check]`.
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -12,6 +12,8 @@ const talkMaps = ['jobs', 'places', 'toward', 'by'];
 const talkLists = ['whereILive', 'arrive', 'here', 'wayFar', 'unknown', 'ask', 'taken', 'refused', 'done', 'never'];
 const talkBooks = ['weather', 'heard'];
 export const talkKeys = [...talkWords, ...talkMaps, ...talkLists, ...talkBooks];
+const dayLists = ['cares'];
+const dayBooks = ['trades', 'reasons', 'work'];
 
 const s = (t) => '"' + String(t).replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"';
 const arr = (a) => `new[] { ${a.map(s).join(', ')} }`;
@@ -26,6 +28,8 @@ export function voiceSource(id, plan, v) {
   for (const k of talkMaps) lines.push(`${k} = ${map(t[k])}`);
   for (const k of talkLists) lines.push(`${k} = ${arr(t[k])}`);
   for (const k of talkBooks) lines.push(`${k} = ${book(t[k])}`);
+  for (const k of dayLists) lines.push(`${k} = ${arr(v.days[k])}`);
+  for (const k of dayBooks) lines.push(`${k} = ${book(v.days[k])}`);
   return `        new CityVoice\n        {\n${lines.map((l) => `            ${l},`).join('\n')}\n        },`;
 }
 

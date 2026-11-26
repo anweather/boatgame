@@ -157,5 +157,61 @@
       "I don't know",
       "boast"
     ]
+  },
+  "days": {
+    "cares": ["a wall that stands", "a frame that is true", "the weather on the downs", "the ship from their slip", "the white horse kept white", "their wool, the best anywhere", "a thatch laid from the eaves up"],
+    "trades": {
+      "Fisher": ["fisher@fish landing|quay"],
+      "Grower": ["shepherd@fields|gate", "miller@windmill", "grower@tithe barn", "stallholder@market"],
+      "Weaver": ["wool grader@wool hall", "weaver@loom hall"],
+      "Boatwright": ["framer@shipyard slip|yard", "shipwright@tar shed"],
+      "Gatherer": ["knapper@fields|works", "tanner@tannery"],
+      "Cook": ["baker@bakery|inn"],
+      "Elder": ["horse-scourer@fields|gate", "elder@wool hall|great"],
+      "Child": ["framer's boy"]
+    },
+    "reasons": {
+      "fire": ["A sit by the fire in the street. The day's done."],
+      "asleep": ["Cressets cost oil. Bed, then."],
+      "home": ["A meal at my own table first.", "Home, and the door shut."],
+      "work": ["There's work, and it's done in order."],
+      "market": ["The bell's rung. Bread and cheese for the house."],
+      "well": ["Water for the house, before the day's work."],
+      "great": ["The wool hall, to see the fleeces graded."],
+      "gather": ["The inn, for a pot and the day's talk."],
+      "rest": ["A sit-down. The work keeps."],
+      "watch": ["Someone sits up with the yard."],
+      "shelter": ["Rain on the thatch. In, then."],
+      "storm": ["That's not hay-smoke over the sea. The boats come in."],
+      "play": ["Out in the lane till we're called."],
+      "errand": ["Sent for water. Back before the bell."],
+      "hold": ["We stand still a while."],
+      "visit": ["{name} owes me. I'll call at the door."],
+      "hungry": ["The bin's low. We go without, a day."],
+      "short": ["No {good} in the yard. The work waits on it."],
+      "owed": ["{name} has owed me since the shearing."],
+      "worried": ["The fox was screaming last night. The hens stay in."]
+    },
+    "work": {
+      "stallholder": ["Cheese and wool on the board before the bell."],
+      "fisher": ["The boats go out on the tide, not after it."],
+      "shepherd": ["The flock wants moving before the heat."],
+      "miller": ["Wind's up. The sails turn while it holds."],
+      "grower": ["The barn wants turning, sheaf by sheaf."],
+      "wool grader": ["Fleeces by hand, grade by grade."],
+      "weaver": ["North light at the looms. It's even all day."],
+      "framer": ["A frame goes up while there's light to see a line."],
+      "shipwright": ["The tar's warm. The seams want it now."],
+      "knapper": ["Flint breaks true or not at all."],
+      "tanner": ["The pits want stirring, smell or no smell."],
+      "baker": ["The ovens were lit before light."],
+      "horse-scourer": ["The horse wants scraping where the turf creeps."],
+      "elder": ["Someone has to know where the fleeces went."],
+      "innkeeper": ["Pots to fill and a fire to keep."],
+      "smith": ["Iron won't wait once it's hot."],
+      "chandler": ["Ropes and candles for the yard."],
+      "fishmonger": ["Fish sold the day it's landed."],
+      "cider-maker": ["Apples to the mill, then the barrels."]
+    }
   }
 }

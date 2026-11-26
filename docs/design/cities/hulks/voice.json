@@ -247,5 +247,54 @@
       "free",
       "worthless"
     ]
+  },
+  "days": {
+    "cares": ["the knot that holds", "every hull tied to its neighbour", "nothing wasted", "a wreck brought in", "the swell's timing", "a fair swap"],
+    "trades": {
+      "Fisher": ["netter@quay|net loft"],
+      "Grower": ["deck gardener@fields|great hull", "swapper@market"],
+      "Weaver": ["sailcloth patcher@net loft|great hull"],
+      "Boatwright": ["hull-warper@breaking yard|yard", "lasher@breaking yard|quay"],
+      "Gatherer": ["wreck-picker@breaking yard|great hull", "pump hand@quay"],
+      "Cook": ["galley cook@inn|smokehouse"],
+      "Elder": ["tar-watch@tar boiler", "old hand@flagship|great"],
+      "Child": ["deck runner"]
+    },
+    "reasons": {
+      "fire": ["A brazier on the deck, and the neighbours, and the news."],
+      "asleep": ["The lanterns are up and that's bed, and the watch has the rest."],
+      "home": ["Home to the hull, and a bite, and back."],
+      "work": ["There's work while the sea's low, and you take it."],
+      "market": ["The flagship's deck for a swap, and back before dusk."],
+      "well": ["The water butts, and a jug, and back."],
+      "great": ["The flagship, for the talk, and the news, and a swap."],
+      "gather": ["The inn for a cup, and a swap, and the news."],
+      "rest": ["A sit on the rail, and a breath."],
+      "watch": ["Somebody's up with the tar all night, and it's me."],
+      "shelter": ["Rain on the decks, and in we go."],
+      "storm": ["The bell's swinging, and the nets come in, and we make fast."],
+      "play": ["Up and down the planks, and not over the rail."],
+      "errand": ["The water butts, and back with it."],
+      "hold": ["Hold on, and wait the swell out."],
+      "visit": ["{name} owes me, and I'll have it, and tonight."],
+      "hungry": ["The pot's empty and the hatch is empty, and that's a day."],
+      "short": ["No {good} in the pack, and the work stands."],
+      "owed": ["{name} owes me, and has since the last wreck came in."],
+      "worried": ["The bell's ringing by itself, and the kids stay below."]
+    },
+    "work": {
+      "swapper": ["A stall on the flagship, and every swap a fair one."],
+      "netter": ["Nets out while the sea's flat, and in by dusk."],
+      "deck gardener": ["The tubs want water, and the beans want string."],
+      "sailcloth patcher": ["Patch on patch, and every one holds."],
+      "hull-warper": ["Ropes and kedges, and she comes in a foot at a time."],
+      "lasher": ["Every lashing walked, and the worn ones swapped."],
+      "wreck-picker": ["Plank by plank, and what floats is ours."],
+      "pump hand": ["Pump, and pump, and she stays up."],
+      "galley cook": ["The pot's on, and the fish is in, and it's soon."],
+      "tar-watch": ["The boilers, and an axe by the lashings, all night."],
+      "old hand": ["I know every knot in the pack, and who tied it."],
+      "innkeeper": ["Cups out, and swaps in."]
+    }
   }
 }

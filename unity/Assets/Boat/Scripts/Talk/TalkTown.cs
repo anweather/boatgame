@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A settlement as its people know it (D50): its name, its voice, how many live there, the places in it a person gives directions by (the market, the quay, the great building, the shops by their signs, the quarters), its streets with their points, its homes, and the other islands round it with where they lie. Plain data the game (or the tool, from the island maker's plan) fills; the talk knows nothing else of the world.
+// A settlement as its people know it (D50, K31): its name, its voice, how many live there, the places in it a person gives directions by and works at (the market, the quay, the great building, the shops by their signs, the works, the fields, the quarters), each in its zone of the plan, its streets with their points, its homes, and the other islands round it with where they lie. Plain data the game (or the tool, from the island maker's plan) fills; the talk knows nothing else of the world.
 public enum TalkSpotKind
 {
     Market,
@@ -16,15 +16,29 @@ public enum TalkSpotKind
     Works,
     Store,
     Quarter,
+    Field,
+}
+
+public enum TalkZone
+{
+    None,
+    Waterfront,
+    Market,
+    Craft,
+    Dwelling,
+    Civic,
+    Store,
+    Garden,
 }
 
 public sealed class TalkSpot
 {
     public TalkSpotKind kind;
-    public string name, owner, trade;
+    public TalkZone zone;
+    public string name, owner, trade, building;
     public Vector2 at;
 
-    public string TalkSaid(CityVoice v) => kind == TalkSpotKind.Shop || kind == TalkSpotKind.Works || kind == TalkSpotKind.Store || kind == TalkSpotKind.Quarter ? name : v.Place(Key(kind));
+    public string TalkSaid(CityVoice v) => kind == TalkSpotKind.Shop || kind == TalkSpotKind.Works || kind == TalkSpotKind.Store || kind == TalkSpotKind.Quarter || kind == TalkSpotKind.Field ? name : v.Place(Key(kind));
 
     public static string Key(TalkSpotKind k) => k.ToString().ToLowerInvariant();
 }
@@ -57,6 +71,8 @@ public sealed class TalkHome
 {
     public Vector2 at;
     public string quarter, street;
+    public bool poor;
+    public TalkZone zone = TalkZone.Dwelling;
 }
 
 public sealed class TalkNeighbour
@@ -107,7 +123,7 @@ public sealed class TalkTown
         float d = within;
         foreach (var s in spots)
         {
-            if (s.kind == TalkSpotKind.Quarter || fits != null && !fits(s)) continue;
+            if (s.kind == TalkSpotKind.Quarter || s.kind == TalkSpotKind.Field || fits != null && !fits(s)) continue;
             float e = (s.at - p).magnitude;
             if (e < d)
             {

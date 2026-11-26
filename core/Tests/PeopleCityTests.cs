@@ -1,0 +1,162 @@
+// The people's days (K31) in seed 1's five great cities, laid by the island maker: every workplace fits its trade's zone of the plan; every person's day runs end to end, each walk by the plan's streets from door to door, everyone asleep five hours or more, on a fair day and on a day a storm comes; on the giant's back nobody walks through the giant's hour; the same seed and hour put everyone in the same place; the asks of the chalk city's people, its stock after four days alone, are their real unmet needs; and the whole city's whereabouts at a moment cost little once the day is made.
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Linq;
+using NUnit.Framework;
+using UnityEngine;
+
+[Category("Long")]
+public class PeopleCityTests
+{
+    static readonly TalkSettings S = TalkSettings.Default;
+    static List<(string theme, TalkTown town)> cities;
+
+    static List<(string theme, TalkTown town)> Cities()
+    {
+        if (cities != null) return cities;
+        cities = new List<(string, TalkTown)>();
+        var (placed, ws) = CityThemesTests.World1(1);
+        for (int k = 1; k <= 5; k++)
+        {
+            var (shape, sites) = CityPlanTests.Settle(1, k.ToString());
+            cities.Add((sites.city.theme.id, TalkTowns.From(1, ws.cityKeys[k - 1], sites.city)));
+        }
+        return cities;
+    }
+
+    static double Ms(System.Action work)
+    {
+        var self = Process.GetCurrentProcess();
+        var before = self.TotalProcessorTime;
+        work();
+        self.Refresh();
+        return (self.TotalProcessorTime - before).TotalMilliseconds;
+    }
+
+    static DaySky Stormy()
+    {
+        var sky = DaySky.Fair();
+        for (int h = 11; h < 24; h++) sky.signs[h] = h < 13 ? TalkSign.WindRising : TalkSign.Storm;
+        return sky;
+    }
+
+    [Test]
+    public void EveryWorkplaceFitsItsTradesZone()
+    {
+        var ps = PeopleSettings.Default;
+        foreach (var (theme, town) in Cities())
+        {
+            var f = new Folk(town);
+            int working = 0, grown = 0;
+            foreach (var p in f.people)
+            {
+                if (p.age == AgeBand.Child)
+                {
+                    Assert.IsNull(p.work, $"{theme}: {p.name}, a child, has no workplace");
+                    continue;
+                }
+                grown++;
+                if (p.work == null) continue;
+                working++;
+                if (p.keeper) continue;
+                Assert.IsTrue(ps.Fits(p.job, p.work.zone), $"{theme}: {p.name}, {p.trade} ({p.job}), works at {p.work.name} in the {p.work.zone} zone");
+            }
+            var trades = f.people.Where(p => p.age != AgeBand.Child).GroupBy(p => p.trade).OrderByDescending(g => g.Count()).Select(g => $"{g.Key} {g.Count()}");
+            TestContext.Out?.WriteLine($"{theme}: {f.people.Count} people, {working} of {grown} grown and old at work; trades: {string.Join(", ", trades)}");
+            Assert.That(working, Is.EqualTo(grown), $"{theme}: everyone grown has a workplace");
+        }
+    }
+
+    [Test]
+    public void EveryDayRunsEndToEndByTheStreetsAndEveryoneSleeps()
+    {
+        var failed = new List<string>();
+        foreach (var (theme, town) in Cities())
+        {
+            var f = new Folk(town);
+            var c = f.customs;
+            float still = c.still ? c.StillFrom(town.seed, f.settings.slotHours) : float.NaN;
+            float walked = 0f, straight = 0f, metres = 0f;
+            int walks = 0;
+            var short_ = new List<string>();
+            foreach (var sky in new[] { DaySky.Fair(), Stormy() })
+                foreach (var p in f.people)
+                {
+                    var d = f.Day(p, 3, sky);
+                    if (d.Hours(Doing.Asleep) < f.settings.leastSleepHours) short_.Add($"{theme} {p.name} ({p.trade}) {d.Hours(Doing.Asleep):0.0} h");
+                    else PeopleTests.Holds(f, d, $"{theme} {p.name} ({p.trade})");
+                    Assert.That((d.At(24f) - f.Day(p, 4, sky).At(0f)).magnitude, Is.LessThan(0.01f), $"{theme} {p.name}: a day ends where the next begins");
+                    foreach (var x in d.parts)
+                    {
+                        if (!x.Walking) continue;
+                        walks++;
+                        walked += x.Hours;
+                        metres += x.Metres;
+                        straight += (x.end - x.at).magnitude;
+                        if (!float.IsNaN(still)) Assert.IsFalse(x.from < still + c.stillHours - 1e-3f && x.to > still + 1e-3f, $"{theme} {p.name} walks through the giant's hour ({x.from:0.00} to {x.to:0.00})");
+                    }
+                    if (!float.IsNaN(still)) Assert.AreEqual(Doing.Hold, d.DoingAt(still + c.stillHours * 0.5f) == Doing.Asleep ? Doing.Hold : d.DoingAt(still + c.stillHours * 0.5f), $"{theme} {p.name} holds still at the giant's hour");
+                }
+            TestContext.Out?.WriteLine($"{theme}: {walks} walks, {walked / (2 * f.people.Count):0.0} game hours a person a day walking, {metres / walks:0} m a walk, {metres / straight:0.00} times the straight line; {short_.Count} days with too little sleep{(short_.Count > 0 ? ": " + string.Join(", ", short_.Take(5)) : "")}");
+            failed.AddRange(short_);
+        }
+        Assert.IsEmpty(failed, "everyone sleeps");
+    }
+
+    [Test]
+    public void TheSameSeedAndHourPutEveryoneInTheSamePlaceAndItCostsLittle()
+    {
+        var (theme, town) = Cities()[0];
+        var a = new Folk(town);
+        var b = new Folk(town);
+        var sky = Stormy();
+        double make = Ms(() =>
+        {
+            foreach (var p in a.people) a.Day(p, 5, sky);
+        });
+        int moments = 0;
+        for (float h = 0f; h < 24f; h += 0.5f, moments++)
+        {
+            var wa = a.Whereabouts(5, h, sky);
+            var wb = b.Whereabouts(5, h, sky);
+            for (int k = 0; k < wa.Count; k++) Assert.AreEqual(wa[k].at, wb[k].at, $"{theme} {wa[k].who.name} at {h}");
+        }
+        double moment = Ms(() =>
+        {
+            for (float h = 0f; h < 24f; h += 0.5f) a.Whereabouts(5, h, sky);
+        }) / moments;
+        var market = town.Spot(TalkSpotKind.Market).at;
+        var near = a.Near(market, 40f, 5, 10f, sky);
+        Assert.IsTrue(near.All(x => (x.at - market).magnitude <= 40f));
+        Assert.AreEqual(a.Whereabouts(5, 10f, sky).Count(x => (x.at - market).magnitude <= 40f), near.Count);
+        TestContext.Out?.WriteLine($"{theme}: {a.people.Count} people's days made in {make:0} ms; the whole city's whereabouts at a moment {moment:0.00} ms; {near.Count} within 40 m of the market at 10:00");
+        Assert.That(moment, Is.LessThan(50.0), "the whole city at a moment, once its days are made");
+    }
+
+    [Test]
+    public void TheChalkCitysAsksAreItsPeoplesUnmetNeeds()
+    {
+        var (theme, town) = Cities().First(x => x.theme == "chalk");
+        var f = new Folk(town);
+        var (placed, ws) = CityThemesTests.World1(1);
+        var biome = placed.First(x => x.key == town.place).recipe.biome;
+        var economy = new Economy(1);
+        var stock = economy.Add(new Settlement(town.place, SettlementKind.City, town.people, biome.goods, biome.fish));
+        for (int d = 0; d < 4; d++) economy.Day();
+        var asks = f.Asks(5, DaySky.Fair(), stock);
+        Assert.That(asks.Count, Is.InRange(1, f.settings.asksADay));
+        foreach (var a in asks)
+        {
+            var day = f.Day(a.who, 5, DaySky.Fair(), stock);
+            Assert.IsTrue(day.needs.Any(n => n.kind == a.need.kind && n.good == a.need.good), $"{a.who.name}: {a.need}");
+            if (a.need.kind == NeedKind.Short)
+            {
+                Assert.That(stock.Stock(a.need.good) * 1000L, Is.LessThan((long)Market.NeedAWeek(stock, a.need.good) * f.settings.shortMilli), a.need.ToString());
+                CollectionAssert.Contains(f.settings.Uses(a.who.job), a.need.good);
+            }
+            var at = day.At(10f);
+            Assert.AreEqual(at, f.At(a.who, 5, 10f, DaySky.Fair(), stock), "the asker is where their day puts them");
+            TestContext.Out?.WriteLine($"{a.who.name}, {a.who.trade}: {a.need}; \"{a.ask.words}\"; at 10:00 {day.PartAt(10f).doing}: \"{f.ReasonOf(a.who, day.PartAt(10f), 5)}\"");
+        }
+    }
+}

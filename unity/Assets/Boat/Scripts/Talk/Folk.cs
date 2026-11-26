@@ -1,0 +1,183 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// A settlement's people with their days (K31): Townsfolk's people (a name, a job and trade, a home, a workplace) and, made on demand a household at a time and the same every time, each one's kin (the household), one or two friends from the homes nearest, two or three things they care about from their city's compendium, and whether a neighbour (of the homes nearest) owes them; each person's day on a day of the world under its sky, made the first time it is asked for and kept; where anyone is at an hour, who is near a spot, and the asks their needs make. Nothing is stepped: a person's place is a function of the clock, their day and the seed.
+public sealed class Folk
+{
+    public const int FriendSalt = 401, CareSalt = 433, OwedSalt = 467;
+
+    public readonly TalkTown town;
+    public readonly List<Person> people;
+    public readonly PeopleSettings settings;
+    public readonly TalkSettings talk;
+    public readonly CityDay customs;
+    public readonly TownRoutes routes;
+    readonly List<Person>[] households;
+    readonly bool[] made;
+    readonly Dictionary<(int, int, string), PersonDay> days = new();
+    readonly object guard = new();
+    public System.Func<string, bool> settled;
+
+    public Folk(TalkTown town, PeopleSettings settings = null, TalkSettings talk = null, TownRoutes routes = null)
+    {
+        this.town = town;
+        this.settings = settings ?? PeopleSettings.Default;
+        this.talk = talk ?? TalkSettings.Default;
+        customs = CityDays.Of(town.voice);
+        people = Townsfolk.Of(town, this.settings);
+        this.routes = routes ?? new TownRoutes(town, this.talk);
+        households = new List<Person>[town.homes.Count];
+        made = new bool[town.homes.Count];
+        for (int h = 0; h < households.Length; h++) households[h] = new List<Person>();
+        foreach (var p in people)
+            if (p.household >= 0) households[p.household].Add(p);
+    }
+
+    public int Households => households.Length;
+
+    public bool Settled(string askId) => settled != null && settled(askId);
+
+    public List<Person> HouseholdOf(Person p) => p.household >= 0 ? households[p.household] : new List<Person> { p };
+
+    public List<Person> Members(int household) => households[household];
+
+    public float U(Person p, int salt) => Seeded.Unit(town.seed, town.place, p.index, Person.Salt + salt);
+
+    public List<Person> Household(int h)
+    {
+        if (h < 0 || h >= households.Length) return null;
+        lock (guard)
+        {
+            if (made[h]) return households[h];
+            var members = households[h];
+            var near = NearestHomes(h, settings.friendHomes);
+            foreach (var p in members)
+            {
+                p.kin.Clear();
+                foreach (var q in members)
+                    if (q != p) p.kin.Add(q);
+                Friends(p, near);
+                p.cares = Cares(p);
+                Owed(p, near);
+            }
+            made[h] = true;
+            return members;
+        }
+    }
+
+    List<int> NearestHomes(int h, int most)
+    {
+        var order = new List<int>();
+        for (int k = 0; k < households.Length; k++)
+            if (k != h && households[k].Count > 0) order.Add(k);
+        var at = town.homes[h].at;
+        order.Sort((a, b) =>
+        {
+            int c = (town.homes[a].at - at).sqrMagnitude.CompareTo((town.homes[b].at - at).sqrMagnitude);
+            return c != 0 ? c : a.CompareTo(b);
+        });
+        if (order.Count > most) order.RemoveRange(most, order.Count - most);
+        return order;
+    }
+
+    void Friends(Person p, List<int> near)
+    {
+        p.friends.Clear();
+        var pool = new List<Person>();
+        foreach (int h in near)
+            foreach (var q in households[h])
+                if (q.age == p.age) pool.Add(q);
+        if (pool.Count == 0)
+            foreach (int h in near) pool.AddRange(households[h]);
+        int want = settings.friendsLeast + (int)(U(p, FriendSalt) * (settings.friendsMost - settings.friendsLeast + 1));
+        for (int k = 0; k < want && pool.Count > 0; k++)
+        {
+            int pick = System.Math.Min(pool.Count - 1, (int)(U(p, FriendSalt + 1 + k) * pool.Count));
+            p.friends.Add(pool[pick]);
+            pool.RemoveAt(pick);
+        }
+    }
+
+    string[] Cares(Person p)
+    {
+        var all = town.CityVoice?.cares;
+        if (all == null || all.Length == 0) return new string[0];
+        var pool = new List<string>(all);
+        int want = System.Math.Min(pool.Count, settings.caresLeast + (int)(U(p, CareSalt) * (settings.caresMost - settings.caresLeast + 1)));
+        var got = new List<string>();
+        for (int k = 0; k < want; k++)
+        {
+            int pick = System.Math.Min(pool.Count - 1, (int)(U(p, CareSalt + 1 + k) * pool.Count));
+            got.Add(pool[pick]);
+            pool.RemoveAt(pick);
+        }
+        return got.ToArray();
+    }
+
+    void Owed(Person p, List<int> near)
+    {
+        p.owedBy = null;
+        p.owed = 0;
+        if (p.age == AgeBand.Child || near.Count == 0) return;
+        float share = p.keeper ? settings.keeperOwedShare : settings.owedShare;
+        if (U(p, OwedSalt) >= share) return;
+        var pool = new List<Person>();
+        foreach (int h in near)
+            foreach (var q in households[h])
+                if (q.age != AgeBand.Child) pool.Add(q);
+        if (pool.Count == 0) return;
+        p.owedBy = pool[System.Math.Min(pool.Count - 1, (int)(U(p, OwedSalt + 1) * pool.Count))];
+        p.owed = settings.owedLeast + (int)(U(p, OwedSalt + 20) * (settings.owedMost - settings.owedLeast + 1));
+    }
+
+    public PersonDay Day(Person p, int day, DaySky sky = null, Settlement stock = null)
+    {
+        sky ??= DaySky.Fair();
+        var key = (p.index, day, sky.Key + (stock != null ? "s" + stock.place : ""));
+        lock (guard)
+            if (days.TryGetValue(key, out var d)) return d;
+        Household(p.household);
+        var made = DayPlanner.Make(this, p, day, sky, stock);
+        lock (guard)
+        {
+            if (days.TryGetValue(key, out var d)) return d;
+            days[key] = made;
+            return made;
+        }
+    }
+
+    public void Forget()
+    {
+        lock (guard) days.Clear();
+    }
+
+    public Vector2 At(Person p, int day, float hour, DaySky sky = null, Settlement stock = null) => Day(p, day, sky, stock).At(hour);
+
+    public List<(Person who, Vector2 at, Doing doing)> Whereabouts(int day, float hour, DaySky sky = null, Settlement stock = null)
+    {
+        var all = new List<(Person, Vector2, Doing)>(people.Count);
+        foreach (var p in people)
+        {
+            var part = Day(p, day, sky, stock).PartAt(hour);
+            all.Add((p, part.At(hour), part.doing));
+        }
+        return all;
+    }
+
+    public List<(Person who, Vector2 at, Doing doing)> Near(Vector2 spot, float metres, int day, float hour, DaySky sky = null, Settlement stock = null)
+    {
+        var near = new List<(Person, Vector2, Doing)>();
+        float r2 = metres * metres;
+        foreach (var p in people)
+        {
+            var part = Day(p, day, sky, stock).PartAt(hour);
+            var at = part.At(hour);
+            if ((at - spot).sqrMagnitude <= r2) near.Add((p, at, part.doing));
+        }
+        return near;
+    }
+
+    public List<PersonAsk> Asks(int day, DaySky sky, Settlement stock) => Needs.Board(this, day, sky, stock);
+
+    public string ReasonOf(Person p, DayPart part, int day) => Reasons.Line(p, part, day);
+}
