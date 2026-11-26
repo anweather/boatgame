@@ -61,7 +61,7 @@ public sealed class BuildingType
     public CityZone zone;
     public float width, depth, cutInto;
     public int floors = 1;
-    public bool open, smoky, water, noisy, wades;
+    public bool open, smoky, water, noisy, wades, merged;
 
     public BuildingType(string name, BuildingRole role, float width, float depth, int floors = 1)
     {
@@ -202,9 +202,12 @@ public static class CityThemes
         foreach (var b in t.buildings) b.kitCity = kit;
         foreach (var pair in pairs.Split(';'))
         {
-            var kv = pair.Split('=');
+            bool same = pair.Contains("==");
+            var kv = pair.Replace("==", "=").Split('=');
             var b = System.Array.Find(t.buildings, x => x.name == kv[0].Trim());
-            if (b != null) b.kit = kv[1].Trim();
+            if (b == null) continue;
+            b.kit = kv[1].Trim();
+            b.merged = same;
         }
     }
 
@@ -218,7 +221,7 @@ public static class CityThemes
 
     public static BuildingType SameAs(CityTheme t, BuildingType b)
     {
-        if (b.kit == null || b.kit == b.name) return null;
+        if (!b.merged || b.kit == null || b.kit == b.name) return null;
         var into = System.Array.Find(t.buildings, x => x.name == b.kit);
         return into != null && into.kit == into.name ? into : null;
     }
