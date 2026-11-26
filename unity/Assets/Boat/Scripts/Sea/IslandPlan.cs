@@ -25,8 +25,8 @@ public enum IslandKind
 // an island is never seen from another: it has to be found.
 public sealed class IslandPlan
 {
-    /// <summary>The map's squares (m), and how far from a square's middle its island may be.</summary>
-    public const float Square = 6000f, Wander = 1000f;
+    public const float Square = World.Square, Wander = 1000f;
+    public const float WashedUpAbove = 1f;
 
     public IslandKind kind;
     public int seed;

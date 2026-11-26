@@ -11,16 +11,16 @@
 #   islandmaker the island maker (D26): biomes, recipes, an island's shape from its recipe, the landing check; the islands it makes handed to the islands' plan (K02)
 #   landplan the islands' plan: where the islands, their paths, rocks, trees and plants are, as plain sums of the seed
 #            (the land's face: what the sea, the sky, the far field and the shapes may know of the land)
-#   save     the saved game as plain values and its stores
+#   save     the saved game as plain values and its stores, the loose things' and the flax's records in it
 #   far      the far field: the air between, the far haze, the world's shape and bend, the far islands' shapes, fog walls
 #   sky      the sky and the weather: the world's pace, the weather's plans, the storms, the calms, the fog, the wind, the sky's drawing
 #   sea      the water: the waves' sums, the sea's mesh and drawing, foam, wake, spray, surf, the wet sand, under water
-#   look     the shapes and paints things are drawn with: palms, grass, plants, fish, birds, the robot's body
+#   look     the shapes and paints things are drawn with: palms, grass, plants, fish, birds
 #   land     the islands raised, their plants and rocks, the village, the things lying about and carried, the start
 #   life     the birds, the fish and the reef
 #   boats    the raft, the canoe and every boat's hull, sail, grips, oars and step
 #   ship     the ship (B247): today inside the boats' files (BoatDesign.Ship, Boat's masts); its own files from B260
-#   player   the sailor: moving, hands, feet, the view, the helm, the hurry
+#   player   the sailor: moving, hands, feet, the view, the helm, the hurry, the robot's body
 #   sound    every sound: the sea's, the deeds', the voices
 #   net      the network: the session, the networked world, sailor and boat, the voice chat
 #   menu     the menu, the settings, the debug page and the on-screen readout
@@ -67,8 +67,12 @@ Scripts/Boats/ShipLook.cs          boats
 Scripts/Boats/ShipMesh.cs          boats
 Scripts/Ship/                      ship
 Scripts/Land/                      land
+Scripts/Land/FlaxPull.cs           save
+Scripts/Land/LooseSaved.cs         save
 Scripts/Life/                      life
 Scripts/Look/                      look
+Scripts/Look/RobotBody.cs          player
+Scripts/Look/RobotKit.cs           player
 Scripts/Net/                       net
 Scripts/Net/Net*Test.cs            measure
 Scripts/Net/VoiceMeter.cs          measure
