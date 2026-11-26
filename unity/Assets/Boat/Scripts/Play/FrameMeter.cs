@@ -564,7 +564,7 @@ public class FrameMeter : MonoBehaviour
         UnityEngine.Profiling.Profiler.maxUsedMemory = 512 * 1024 * 1024;
         UnityEngine.Profiling.Profiler.logFile = Path.Combine(folder, view + ".raw");
         UnityEngine.Profiling.Profiler.enableBinaryLog = true;
-        UnityEngine.Profiling.Profiler.enableAllocationCallstacks = true;
+        UnityEngine.Profiling.Profiler.enableAllocationCallstacks = Arg("-bench-profile-stacks", 1f) > 0f;
         UnityEngine.Profiling.Profiler.enabled = true;
         int frames = (int)Arg("-bench-profile-frames", 300f);
         for (int i = 0; i < frames; i++) yield return null;
