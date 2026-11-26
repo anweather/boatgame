@@ -148,6 +148,12 @@ export async function errors(level = 'error') {
   try { return (JSON.parse(r.out).entries ?? []).map((e) => e.message ?? ''); } catch { return []; }
 }
 
+export const csErrors = (messages) => [...new Set(messages.map((m) => (m ?? '').split('\n')[0]).filter((m) => /error CS\d+/i.test(m)))].sort();
+
+export async function compileErrors() {
+  return csErrors(await errors());
+}
+
 export const renderGraphs = (e) => /Render Graph Execution error|ZBinningJob/.test(e.message ?? '') || /ReflectionProbeManager/.test(e.stackTrace ?? '');
 const notOurs = (e) => /Starter Assets|RobotKit|UnityEditor\.Search|Failed to handle \/api\//.test(`${e.message ?? ''}\n${e.stackTrace ?? ''}`);
 

@@ -14,6 +14,12 @@ process.on('exit', () => clearRunInfo());
 try {
   await editor.ready();
   await editor.refresh();
+  const cs = await editor.compileErrors();
+  if (cs.length) {
+    for (const m of cs.slice(0, 8)) console.log(m);
+    console.log(`NOT built: ${cs.length} C# error${cs.length === 1 ? '' : 's'} (above)`);
+    process.exit(1);
+  }
   const counts = new Map();
   for (const m of await editor.errors()) { const k = m.slice(0, 300); counts.set(k, (counts.get(k) ?? 0) + 1); }
   for (const [m, n] of [...counts].sort().slice(0, 5)) console.log(`${String(n).padStart(7)} ${m}`);
