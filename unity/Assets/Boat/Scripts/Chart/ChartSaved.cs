@@ -1,0 +1,141 @@
+using System.Collections.Generic;
+using System.Globalization;
+using System.Text;
+using UnityEngine;
+
+// The chart as saved text (H10), a save section of its own with its own version: a line for the crew (where the chart runs on from, sailed round), one for the span, one an island (its place, size, each side's charting, its name known), one a visited settlement, the track, and the sea sailed over as runs of cells a row. The save holds it as one text field; a newer version is refused, an older one brought up here.
+public static class ChartSaved
+{
+    public const int Version = 1;
+    public const string Head = "chart";
+
+    static string F(float v) => v.ToString("R", CultureInfo.InvariantCulture);
+
+    static float P(string s) => float.Parse(s, CultureInfo.InvariantCulture);
+
+    static int I(string s) => int.Parse(s, CultureInfo.InvariantCulture);
+
+    public static string Write(Chart chart)
+    {
+        var sb = new StringBuilder();
+        sb.Append(Head).Append(' ').Append(Version).Append('\n');
+        sb.Append("crew ").Append(F(chart.crewX)).Append(' ').Append(chart.round ? 1 : 0).Append(' ').Append(chart.whole ? 1 : 0).Append('\n');
+        var sp = chart.span;
+        sb.Append("span ").Append(sp.step).Append(' ').Append(F(sp.centreX)).Append(' ').Append(F(sp.centreY)).Append(' ').Append(sp.joined ? 1 : 0).Append(' ').Append(sp.redraws).Append('\n');
+        foreach (var i in chart.islands.Values)
+        {
+            sb.Append("isle ").Append(i.key).Append(' ').Append(i.x).Append(' ').Append(i.y).Append(' ').Append(i.half).Append(' ').Append(i.top).Append(' ').Append(i.width).Append(' ');
+            foreach (var s in i.sides) sb.Append((int)s);
+            sb.Append(' ').Append(i.named ? 1 : 0).Append('\n');
+        }
+        foreach (var p in chart.visited.Values) sb.Append("place ").Append(p.key).Append(' ').Append(p.x).Append(' ').Append(p.y).Append(' ').Append(p.city ? 1 : 0).Append('\n');
+        sb.Append("track");
+        foreach (var t in chart.track) sb.Append(' ').Append(t.x).Append(',').Append(t.y);
+        sb.Append('\n');
+        var rows = new SortedDictionary<int, List<int>>();
+        foreach (var k in chart.sea)
+        {
+            var c = Chart.CellOf(k);
+            if (!rows.TryGetValue(c.y, out var row)) rows[c.y] = row = new List<int>();
+            row.Add(c.x);
+        }
+        foreach (var r in rows)
+        {
+            r.Value.Sort();
+            sb.Append("sea ").Append(r.Key).Append(':');
+            int a = r.Value[0], b = a;
+            bool first = true;
+            for (int k = 1; k <= r.Value.Count; k++)
+            {
+                if (k < r.Value.Count && r.Value[k] == b + 1)
+                {
+                    b++;
+                    continue;
+                }
+                if (!first) sb.Append(',');
+                first = false;
+                sb.Append(a);
+                if (b != a) sb.Append('~').Append(b);
+                if (k < r.Value.Count) a = b = r.Value[k];
+            }
+            sb.Append('\n');
+        }
+        return sb.ToString();
+    }
+
+    public enum Read
+    {
+        Read,
+        Newer,
+        WillNotRead,
+    }
+
+    public static Read Parse(string text, int worldSeed, ChartSettings settings, out Chart chart)
+    {
+        chart = new Chart(worldSeed, settings);
+        if (string.IsNullOrEmpty(text)) return Read.WillNotRead;
+        try
+        {
+            var lines = text.Split('\n');
+            var head = lines[0].Split(' ');
+            if (head.Length < 2 || head[0] != Head) return Read.WillNotRead;
+            int version = I(head[1]);
+            if (version > Version) return Read.Newer;
+            for (int n = 1; n < lines.Length; n++)
+            {
+                var line = lines[n];
+                if (line.Length == 0) continue;
+                var w = line.Split(' ');
+                switch (w[0])
+                {
+                    case "crew":
+                        chart.crewX = P(w[1]);
+                        chart.round = w[2] == "1";
+                        chart.whole = w[3] == "1";
+                        break;
+                    case "span":
+                        chart.span.step = I(w[1]);
+                        chart.span.centreX = P(w[2]);
+                        chart.span.centreY = P(w[3]);
+                        chart.span.joined = w[4] == "1";
+                        chart.span.redraws = I(w[5]);
+                        break;
+                    case "isle":
+                        var island = new ChartedIsland { key = long.Parse(w[1], CultureInfo.InvariantCulture), x = I(w[2]), y = I(w[3]), half = I(w[4]), top = I(w[5]), width = I(w[6]), named = w[8] == "1" };
+                        for (int s = 0; s < ChartedIsland.Sides; s++) island.sides[s] = (Charted)(w[7][s] - '0');
+                        chart.islands[island.key] = island;
+                        break;
+                    case "place":
+                        var place = new ChartPlace { key = I(w[1]), x = I(w[2]), y = I(w[3]), city = w[4] == "1" };
+                        chart.visited[place.key] = place;
+                        break;
+                    case "track":
+                        for (int k = 1; k < w.Length; k++)
+                        {
+                            var xy = w[k].Split(',');
+                            chart.track.Add(new Vector2Int(I(xy[0]), I(xy[1])));
+                        }
+                        break;
+                    case "sea":
+                        var parts = w[1].Split(':');
+                        int j = I(parts[0]);
+                        foreach (var run in parts[1].Split(','))
+                        {
+                            var ab = run.Split('~');
+                            int a = I(ab[0]), b = ab.Length > 1 ? I(ab[1]) : a;
+                            for (int i = a; i <= b; i++) chart.sea.Add(Chart.CellKey(i, j));
+                        }
+                        break;
+                }
+            }
+        }
+        catch (System.Exception)
+        {
+            chart = new Chart(worldSeed, settings);
+            return Read.WillNotRead;
+        }
+        chart.Recount();
+        chart.span.yardstick = chart.Yardstick;
+        return Read.Read;
+    }
+}

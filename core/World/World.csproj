@@ -161,5 +161,6 @@
     <Compile Include="$(Game)Patches/*.cs" Link="Game/Patches/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Games/*.cs" Link="Game/Games/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Talk/*.cs" Link="Game/Talk/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Chart/*.cs" Link="Game/Chart/%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

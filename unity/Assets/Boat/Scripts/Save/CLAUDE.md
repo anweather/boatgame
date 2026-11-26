@@ -34,6 +34,9 @@ puts the world back from it.
   word from `0xD4D73CDA` to `0xD4E699DF` gave Unity's text and no other did; past the eleventh any 32-bit
   word gives the same digits as none. **That word is not fixed:** it is whatever lies in memory past the table, and it changes from one Editor run to the next. After a restart of the PC (2026-11-20) 342 of 39,907 numbers were written otherwise by Unity than by the core (14 beyond the last digit), and Unity's own text read back to a different double for 143 of them (at most 2 steps of the last bit): JsonUtility itself does not keep a double whole. The Editor's Mono `"R"` does not always read back to the same double:
   pass a number's bits, not its text, when comparing.
+- **The chart's own section (H10, not yet in `SaveGame`):** `ChartSaved` (`../Chart/ChartSaved.cs`) writes the crew's
+  chart as one text with its own `ChartSaved.Version` (1), parsed and brought up there; the save's builder adds it as a
+  string field at the end of `SaveGame` (a new `Version` here, an older save's field empty: a new chart).
 - `LooseSaved` (`Land/LooseSaved.cs`) and `FlaxPull` (`Land/FlaxPull.cs`) are in the core too.
 
 A new field: add it to `SaveGame` (or its parts) at the end, raise `Version`, bring older saves

@@ -10,6 +10,7 @@
 #   goals    the gameplay loop's rules (D25): deeds, asks and their kinds, the board, rewards, cowries and where they are kept, stalls, hirelings
 #   games    the games played with friends: the game post's round and each game's rules
 #   talk     people speaking (D50): who speaks, how talk starts and ends with no button, what they say in their city's voice, asks said aloud, the way
+#   chart    the crew's chart (H10): what the crew has found and how well, its span redrawn smaller as the known world grows, drawn on bark cloth
 #   islandmaker the island maker (D26): biomes, recipes, an island's shape from its recipe, the landing check; the islands it makes handed to the islands' plan (K02)
 #   landplan the islands' plan: where the islands, their paths, rocks, trees and plants are, as plain sums of the seed
 #            (the land's face: what the sea, the sky, the far field and the shapes may know of the land)
@@ -37,6 +38,7 @@ module goals    uses world
 module games    uses world
 module talk     uses world goals
 module islandmaker uses world landplan
+module chart    uses world landplan
 module save     uses world
 module far      uses world landplan
 module sky      uses world landplan far
@@ -46,10 +48,10 @@ module land     uses world landplan save sky far sea look patches
 module life     uses world landplan sky far sea look land patches
 module boats    uses world landplan save sky far sea look land patches
 module ship     uses world landplan save sky far sea look land boats patches
-module player   uses world landplan save sky far sea look land life boats ship patches
+module player   uses world landplan save sky far sea look land life boats ship patches chart
 module sound    uses world landplan sky far sea land life boats ship player patches
-module net      uses world landplan save sky far sea look land life boats ship player sound patches
-module menu     uses world landplan save sky far sea look land life boats ship player sound net patches
+module net      uses world landplan save sky far sea look land life boats ship player sound patches chart
+module menu     uses world landplan save sky far sea look land life boats ship player sound net patches chart
 module measure  uses *
 module editor   uses *
 module tests    uses *
@@ -61,6 +63,7 @@ Shaders/                           sea
 
 Scripts/Boats/                     boats
 Scripts/Goals/                     goals
+Scripts/Chart/                     chart
 Scripts/Patches/                   patches
 Scripts/Games/                     games
 Scripts/Talk/                      talk

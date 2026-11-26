@@ -27,6 +27,7 @@ Scripts/Boats/                   near
 Scripts/Goals/                   shared
 Scripts/Games/                   shared
 Scripts/Talk/                    shared
+Scripts/Chart/                   shared
 Scripts/IslandMaker/             middle
 Scripts/Land/                    middle
 Scripts/Life/                    middle
