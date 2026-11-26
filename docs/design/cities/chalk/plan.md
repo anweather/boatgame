@@ -1,8 +1,11 @@
 # The chalk city: its plan
 
 Describes: `CityLayouts.Chalk` (the `StreetAndPlots` layout) and the rules every plan keeps in `CityLayouts.cs`
-(`MajorHalf`, `PlotFront`, `PlotDeep`, `CrossEvery` and the zoning numbers), `CityPlan.cs`, the `city 1 3` tool's run for
-Rik, and the picture in `docs/design/studies/cities-C30/city-seed1-3-chalk.txt`.
+(`MajorHalf`, `PlotFront`, `PlotDeep`, `CrossEvery`, the zoning numbers, and C32's filling out: `Infill`,
+`SideStreets`, `Ensure`, the works spurs), `CityPlan.cs`, the chalk theme in `CityThemes.cs` (its building types, each
+with its kit recipe, and `chalk.leastFront`), the `city 1 3` tool's run for Rik, the `towns 1 chalk` tool, and the
+picture in `docs/design/studies/cities-C30/city-seed1-3-chalk.txt`. The nine cities side by side are in
+`docs/design/studies/cities-C30/table.md` (the `citytable` tool).
 
 ## The layout rule
 
@@ -11,20 +14,51 @@ behind, a bank round it with gates". The main street climbs from the quay to the
 market the cross street runs both ways along the hill, turned (within 36 degrees either side of square to the main
 street) to whichever way gives the longest run over land. Off both, every 90 m (`CrossEvery`), side streets run square
 out to the city's edge. Every plot is 9 m wide and 26 m deep (`PlotFront`, `PlotDeep`), its short side on the street; a
-back lane runs behind each row of plots. Round the whole, the bank, with gates where the roads go out.
+back lane runs behind each row of plots. Round the whole, the bank, with gates where the roads go out. Where the city is
+short of houses, its plots narrow to 8 m (`chalk.leastFront`) and a second row stands on the back lanes (below).
 
 ## Major roads, minor streets and lanes
 
 | Rank | Here | Width | Steepest (the rule) | Rik, seed 1 |
 |---|---|---|---|---|
-| major | a cross: the main street from the quay through the market up to the wool hall, and the cross street | 12 m | 1 in 12 | 1,334 m in 5 pieces, steepest 0.08 |
-| minor | side streets every 90 m off the majors | 8 m | 1 in 8 | 2,148 m in 12 pieces, steepest 0.12 |
-| lane | the back lanes behind the plots, joins at dead ends | 4 m | 1 in 5 | 5,265 m in 32 pieces, steepest 0.20 |
+| major | a cross: the main street from the quay through the market up to the wool hall, and the cross street; a spur to a works | 12 m | 1 in 12 | 1,505 m in 6 pieces, steepest 0.08 |
+| minor | side streets every 90 m off the majors, and the new side streets laid to fit the houses | 8 m | 1 in 8 | 2,670 m in 21 pieces, steepest 0.12 |
+| lane | the back lanes behind the plots, joins at dead ends | 4 m | 1 in 5 | 9,690 m in 124 pieces, steepest 0.20 |
 
 Where the ground is steeper than a rank allows the way climbs as steps. Only the main street from the landing is cut
 into the ground; the rest are laid at the heights of their graded line. Every plot fronts a street within 10 m, lies
 within 260 m of a major road and 600 m of the market; no dead end is over 120 m. Rik's named streets: Pomu Riwak Street
 (62 m), Vir Street (101 m), Wogo Street (293 m), Monol Road (407 m), all majors.
+
+## Its people and their houses
+
+Rik has 1,117 people. At a house to five, a quarter of them poor, it wants 223 houses, 56 of them poor; it lays 223
+(168 flint houses, 55 lean-to cottages), and with the five open shops and the inn taken on top, 229 dwellings and shops;
+240 buildings in all, 7 of them open inside. Its dwellings by standing: 46 high, 122 middle, 55 low.
+
+**What gave to fit the houses** (the `city` tool's `plan.gave`): the first rows did not hold them, so 24 houses stand on
+narrower plots (8 m fronts, from 9 m) on both sides of every street and lane; then, in the first round of filling, 56
+houses in a second row on 4,133 m of back lanes and on 522 m of new minor side streets (28 pieces with their joins).
+The long yards behind the houses stay 26 m deep, or 16 m where the new streets left less room (C32's report). Before
+C32 the plan laid 131 of the 223.
+
+## Its works, stores and sacred ground
+
+Every works, yard, store and sacred ground of the theme is laid, none absent: the shipyard slip, the tithe barn, the
+loom hall, the windmill, the tannery, the tar shed, two warehouses, the burial ground and the fish landing. One works
+spur (a major road from the major roads to a works lying off them) joins them.
+
+**The recipes.** Every building type names the kit recipe it is raised from (`CityThemes.cs`, the chalk kit's):
+
+- **Its own:** the wool hall, the tithe barn, the loom hall and the windmill by their own names; the flint house and
+  the lean-to cottage are both raised as the kit's house, the shipyard slip as its shipyard shed, the cider house as
+  the cider and cheese house.
+- **Borrowed** (another type's recipe of the chalk kit, with its own sign): the bakery, the chandlery, the smithy and
+  the fishmonger as the cider and cheese house; the inn as the loom hall; the tannery and the warehouses as the tithe
+  barn; the tar shed and the fish landing as the shipyard shed; the burial ground as the market house (its gate or
+  marker; the ground itself has no recipe).
+
+Proposed: recipes of their own for the borrowed types, the slip's first (an open question C32 left).
 
 ## Zoning and its reasons
 
@@ -32,30 +66,45 @@ The chalk city zones by the wind (`ZoneBy.Wind`; the plan's `wind` is the weathe
 "the tannery and tar sheds downwind along the shore, the rich upwind on the hill".
 
 - **On the water** (within 8 m of the sea): the shipyard slip, which may stand into the shallows to 2 m, and the fish
-  landing. A ship is launched straight off the slip and the catch is landed where it is sold.
+  landing (which may stand wholly on the beach). A ship is launched straight off the slip and the catch is landed where
+  it is sold.
 - **Downwind:** the tannery and the tar sheds (smoky), so their stink blows out to sea and off the houses. No house of
   high standing lies downwind of them, and the noisy and smoky are 40 m or more from the high houses.
-- **The market** where the major roads meet, 100 m from the quay at Rik (30 to 500 m by the rule); the stores (the
-  warehouses) between the quay and the market, so goods go up the street a short way.
+- **The market** where the major roads meet, 100 m from the quay at Rik (30 to 250 m by the rule, since C32; 500 m
+  before); the stores (the warehouses) within 80 m of the way between the quay and the market, so goods go up the
+  street a short way.
 - **The great building** on the best ground in sight of the sea: Rik's wool hall at 48 m up, the sea on 6 of 16
   bearings.
 - **The inn** within 160 m of the quay. **The smith** by water; **the miller** on the summit, where the wind is; **the
   weaver** facing north, for the loom hall's even light.
 - **Rich and poor:** a fifth of the houses high, dry and upwind; the poorest quarter low and downwind. Rik's dwellings:
-  26 high, 57 middle, 42 low.
+  46 high, 122 middle, 55 low.
 - **Sacred ground:** the burial ground, 25 m clear of any house.
-- **Gardens and fields:** inside the bank, 14.0 ha at Rik; the tithe barn and the windmills beyond the houses.
+- **Gardens and fields:** inside the bank, 10.2 ha at Rik (14.0 ha before C32); the tithe barn and
+  the windmill beyond the houses.
 
-Rik's quarters, named and never signed: Tavar Market (the market), Poriduth Quay (the harbour), Salirik Rows (the poor),
-Lomunos Hill (the high), Sudur Yards (the works), Towan Fields (the fields). The theme's words for its quarters are
-Market, Quay, Rows, Hill, Yards and Fields.
+Rik's plots by zone: dwelling 93 %, market 2 %, craft 2 %, waterfront 1 %, civic 1 %, store 1 %. Its quarters, named and
+never signed: Tavar Market (the market), Poriduth Quay (the harbour), Salirik Rows (the poor), Lomunos Hill (the high),
+Sudur Yards (the works), Towan Fields (the fields). The theme's words for its quarters are Market, Quay, Rows, Hill,
+Yards and Fields.
+
+## Its towns
+
+Towns are laid after their city (`TownPlans`, the `towns 1 chalk` tool), 220 m across, by the fading rule. On seed 1:
+the near town, Tonos (share 0.30), an islet that holds 7 houses and so 35 people, takes Rik's plan, house, roof, colour
+and mark; the middle town, Tas (share 0.59), takes Rik's roof, colour and mark and lays its 76 houses on the chalk
+layout of its own (its island's best theme is the chalk city's too); the edge town, Tath (share 0.93, at the edge with
+the cliff city Fan), takes Rik's plan, colour and mark, the cliff city's roof, and houses of its own (cap houses, from
+its island's best theme, the caps). Each is in its own biome's materials, and none has a yard: the ship is ordered at
+the chalk city's.
 
 ## This city's twist
 
 It is the one plan that is a street before it is anything else: every other city follows a ground (a contour, a dike, a
 rib, a girth, a cliff, a cap, a tide, a raft). Here the plots are what is laid, square and even, with a back lane
-behind every row. The bank and its gates are its own too: of the nine layouts only the chalk city's lays a bank
-(`plan.bank`, in `CityLayouts.Chalk`), so it is the one city with a wall round it and its name over its gates.
+behind every row, and when the city is full it builds on the back lanes too. The bank and its gates are its own too: of
+the nine layouts only the chalk city's lays a bank (`plan.bank`, in `CityLayouts.Chalk`), so it is the one city with a
+wall round it and its name over its gates.
 
 ## From above
 
@@ -72,52 +121,52 @@ plots by zone: W waterfront, M market, C craft, S store, G the great building, V
 
 
 -                                                       d |||||||||==||
--                                                 ===|ddd,d,,,,,,,==d,,,,==dddd
--                                            ,||,,,,==d,dd,dd,,,,==d,dddd,=dddd,,||,,
--                                        ,,|,,,,,,,,,,===dd,ddd,==d,dddd,,d=,,,,,,,,,||,,
--                                     ,,|,,,,,,,,,,,,,,,==ddd,,===,ddddddd==dddddd,,,,,,||==
---                                 ,,||,,,,,,,,,,,,,,,,ddd===dd==,,,,,,,dddd=,DD,,,,,,DDDDD==,,  D
- --                              ,,|,,,,,,,,,,,,,,,,,,,dd,,,===ddd,,,,,,,,,==,,,,,,,,,DDDDDD=DDDD
-  --                          ,,,|,,,,,,,,,,,,,,,,,,,,,,,dddd====,dd,,,,,,,,==,,,,,,,,,D,DDDD==||,,,
-   -                       ==,,|,,,,,,,,,,,,,,,,,,,,,,,,,,,===,,===,,ddd,,,,=DDDD,,,,,,,,,,,,,==,|DDD,
-   -                    pppp==|,,,,,,,,,,,,,,,,,,,,,,,,,,,==ddd,,,==dd,,,DDDD=DDDD,,,,,,,,,,,,,=DD,|,,,
-  -  ---------           pppp==,,,,,p,,,,,,,,,,,,,,,ddd,,==ddd,dd,,,d==,,,DD,==,,,,,,,,,,,,,,,,,==DDDDDDD
- --                     ,,pppp==pppppp,,,,,,,,,,,,,ddd,dd=ddd,dd,,ddd,==DD,DD==,,,,,,,,,,^,,,,,,,=D,,DD,DDD          ####
--                     ,,,|,,pppppppppp,,,,,,,,,,,,ddd,dd==,,,,,,,dd,,DDD==D,,==,,,,,,,,,,,,,,,,,,,==,,,DD-,,     #######
-                     ,,,|,,pp,,,=p,,,,,,,,,,,,,,,,,,,dd=d,,,,,,,,,,DDD,,,,===,=DDDDDD,,,,,,,,,,DDDD==,,-----, ########
-                    ,,,|,,,,,,,,,==,,,,,,,,,,,,,,,,,,,=d,dddd,,,,,,,,,,,,DDD====,,,,DD,,,,,,,,,,DDDD==--,,|#########
-                   ,,,|,,,,,,,,,,,==dddd,,,,,,,,,,,,,==,dddd,,,,,,,,,,,DDDDD,,===,,,DDD,,,,,,DDD,---,==,,,########          ^^
-                  ,,,|,,,,,,,,,,ddddddddd,,,,,,,d,,,==,,,,,,,,,,,,,,,,,,,,,DD,,====DDDD,,,,,,,,D-,,,,,==#######,         ^^^
-                  ,,|,,,,,,,,,,ddddddddddG,,,,,,,dddddd,,,,dd,,,,,D,,,,,,,,,DDD==,===---,,,,,--,,^,,,######,,|,,     ^^^^
-                 ,,|,,,,,,,,,,,,,VVVV=d,GGGGG,,,,,==--d,,,dd,,,,,,DDD,,,---,,,DD==^^===,-----^,^,^,####,==,,,,|,-^^^^          ^^~
-                ,,,|,,,,,,,,,,,,VVVVVV==,,GGGGGG,==dd,,--dd,,CCCCCC,DD-,,,,,,^^^####^^===,-,,,,^,####^,,^==^---|^,         ^^^~~~~
-                ,,|,,,,,,,,,,,,,VVVVVV,==,,,,GGG##dd,,,dd,,--CCCCCCD,,,,,^^^##########--===-,^#####,,,,,--==,,,|,,     ^^^~~~~~~~~
-                ,,|,,,,,,,,,,,,,,,,,,,,,=dddd,,==#####dd,,MM,,-----DDD^^######ppp==,###,,,=#####^,,,,,--,,,==,,,|, ^^~~~~~~~~~~~~~
-               ,,|,,,,,,,,,,,,,,,,,,,,CCCC=,,,==,,,,####MMMMM,,,----,^####,ppp,,-==,,########==,,,,,--,,,,,,==,^|~~~~~~~~~~~~~~~~~
-               ,,|,,,,,,,,,,,,,,,,,,CCCCddd=,==-,,,,,,ddd####,******^###,,pppppp-==,,,#####,^,===---,,,,,,,,^==~~~~~~~~~~~~~~~~~~~
-               ,|,,,,,,,,,,,,,,,,,,,CC,d,,,==dd,---,,dd,MM,#**********#,--p,---,,,=pp,,--,,,,,-d===,,,,,,.~~~~~~~~~~~~~~~~~~~~~~~~
-               ,|,,,,,,,,,,,,,,,,,,,,,,,,,,===,dddd,---,M,MM**********,,,p------WWWWpppp-,,---,ddd==,.~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-               ,|,,,,,,,,,,dd,,,,,,,,,,,,,==,==,,dddd,MM-MM#**********#,pp,SSS,,,WWWWWW---,...^.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-              ===,,,,,,,,,,dd,,,,,,,d,dddd=,,,=ddddd,ddMMMM###******,######,SSS,,,,,WWW~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-            ppp,==ppp,,,,,,dd,,,,,,,,dddd=,,,dddddd,dddddd###,,,^-,,SSS,pp#####,,.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-           p    |==,pp,,--------,,,,,,,==,,,d,,,==,,,dddd###,,,^-,--SSSpp,WW-#QQQ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-               pppp==p--,p,,,,,,,,,,,,==d,,,,,,,,==ddd,####,,,^-^,,,pppp,WW-,.~~~~QQ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-              pppppp==ppp,,,,,,,,###,==,,dd,,,ddddd=,d###^,^,^-,,,,pp,ppppp,.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-               pp|--,==,,##############################^,,,,--,,,,pp,ppppWWWW~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                 -|,,,#####,,,p,,,,===,##pp########,==,,,,^--,,,,,,,,,ppp,,~W~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                  |,######,ppp-pppp=ppp,,pp,,dd,,,,,,==,---,^,,,,,,,,,,,,,.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                   #####,pp,,----===--ppp,,,,dd,,,,---==,,^ppp,,,,,,,,,,,~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                  ##ppppp,===,pp==pppp,pp,p,,,,,,,,,^,,=ppp,^,,,,,^,,,^^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                  ## |pppp,==pp==pppp,ppp,p,,,,,,,,,,,,,==^^,,,,,,,^,^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                  ##ppp,,ppp,===p,,,,p,pp,,,,,,,,^,,^,,,^==,ddddd,,^^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                ####   |pppppp==,pp,,,,,,,,,,,,,,,,,,,^^,,=ddddddd^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-              ####      ||ppp====ppp,,,,,,,,,,,^,,,,^,,^dddddd,^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-          ######          |===,,===,,,,,,,,,,,,,,,^,,,,,,,,,==~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-        #####              ==,,,,,==,,,p,,,,,^,^,,,,,,,,,,^^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                              ||,,,p=ppp,,^,^^,,,,,,,,,,^^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                                ppp,===,^^^dd,,,,,,,,,^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                                   ,||==ddd,,,,,,,,^^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                                      ,==,,,,,,^^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+-ppppp                                            ===|ddd,d--,,,,,==dddddd=dddd
+-                                            ,||,==,==d,dd,dd--,,==d,dddd-=dddd,--|,,
+-                                        ,,|,,,,==,,,,===dd,ddd-==d,dddd-,d=,,,,,-,,,||,,
+-  ppp                              ==,,|,,,,,,==,,,,,,,==ddd,,===-ddddddd==DDDDDD-,,,,,||==
+-pp   p                            ,,|====,,,,===--,,,,ddd===dd=dd,----,dddd=,DD,,----DDDDD==,,  D
+p-pppp p                         ,,|,,,,,,======,,dd-,,dd,,,===dddddd--,,ddd=,,,,,-,,DDDDDDD=DDDD
+  -pppp                       ,,===,,,,,,,,,===,,ddddd-,,dddd====,dd-,,--,,,==,,,,-DD,-D,DDDD==||,,,
+   -  pp pp                ==,,|,,-====,,,,===,,,,,d,,,--,,==dd,===-,ddd,DDDDDDDD,,-DDDD-,,,,,==,|DDD,
+   - pp ppp             dddd==|,dddd-,dd=====,,,,ddddddd,d==dddddd==dddd,DDDD=DDDD,-,,,,--,,,,,=DD,|,,--
+  -  --pp-----           dddd==,,ddddd,dd,,d===,,,,-ddddd==ddd,dd,ddd==,,,DD,==,,,DD-,,DDD-,,,,,==DDDDDDD
+ -ppppppp              --,dddd=dddddddd,,,dd,dd===-ddd,dd=ddd,ddddddd,==DD,DD==--,DD-,,,,^--,,,,,=D,,DD,DDD          ####
+- pppp pp             ,,--,,ddddddddddd-ddd,ddddddddd,dd==,,dd,--dd,,DDD==D,,==,,----,,,,,,--,,,,,==,,,DD---     #######
+                     ,,,|--dd,,,=d,,dd,d-,dd,dddd-,,,dd=d,ddd,dD,--DDD,,-,===,=DDDDDD,,,,,,,--,DDDD==,,-----, ########
+                    ,,,|,,--,,,,,==,,dd,-ddddddd-ddd,,=d,ddddd-,DD,--,,,-DDD====,,,,DD-,DD,,,-,,DDDD==--D,|#########
+pp                 ===|,,,,--,,,,,==dddd,--dd,--,,,,,==,dddd==DDD,,,,--DDDDD,,===,,,DDD--,,,,DDD,---D=DD,,########          ^^
+                  ,,,===,,,,--,,ddddddddd,--,d-,d,,,=D,,,,,--===,DDD,,,-,,,DD,,====DDDD,,--,,,,D-,DD,,==#######,         ^^^
+                  CCCC,==,,,,--ddddddddddG,--dd,,dddDDDD,,,DD,-=DDD,DD,,DD-,DDD==,===---,,,----,--,,,######,,|--     ^^^^
+                 ###ddddd-,dd,--,VVVV=d,GGGGG,,,,,==--D,,,DD,,dd,,DDDDD------,DD==^^===--------^,^,####,==,,,,|--^^^^          ^^~
+                ,p###,,,ddd---,,VVVVVV==,,GGGGGG,==DD,,--DD,,CCCCCC,DD-,,,-,,--^####^^===,--,,,--####^,,^==^------         ^^^~~~~
+             pppp,p##,,,C,-dddddVVVVVV,==--,,GGG##DD,,,DD,,--CCCCCCD,,,,,^^^##########--===--^#####--,,,--==,,,|,--    ^^^~~~~~~~~
+              pppp|##CCCCC,-,dddd,-,,,,,=dddd,,==#####DD,,DD,,-----DDD^^######ppp==,###--,=#####^,,------,,==,,,|, ^^~~~~~~~~~~~~~
+               ,,|,,d##,,,dd--dddd--,,CCCC=dddd=--,,####DDDMM,,-----,^####,ppp,,-==--########==,,,dd---,,,,,==,^|~~~~~~~~~~~~~~~~~
+               ddddd,##dddddd-dd,dd,CCCCddd=,==-,--,--MMM####,******^###,,pppppp-==,,-#####,^,===----,--,,,,^==~~~~~~~~~~~~~~~~~~~
+               --,,,,###,,d,,-dddd,,CC,d,,dd=dd------MM,MM,#**********#,--p,---,,,=dd,,--,,,,,-d===,dddd-.~~~~~~~~~~~~~~~~~~~~~~~~
+               ,-,,,,dd##,,,,,d,,,,,---,dd,===,dddd----,M,MM**********,C,,------WWWWdddd-------ddd==,.~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+               ,--ddd,,###,dd,--d,dd-,,ddd==,==,,dddd-MM-MM#**********CCC,,SSS,,WWWWWWW------.^.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+              ===--,,,-###,dd,,--dd-d,dddd=,,,=ddddd-ddMMMM###******,######,SSSWW,,,WWW~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+            ppp,==ppp,,-###dd,,,---,,dddd=,,,dddddd-dddddd###,,,^--,SSS,pp####WW,.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+           p    |==,pp,--###------,,,d,==---d---==-,,dddd###,,,^----SSSpp,pp-#QQQ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+               pppp==p--,,###,,,--ddd,==d,--,,dddd=ddd,####,,,^--,,,pppp,pp-,.~~~~QQ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+              pppppp==ppp,###,,,,###,==,,dd---ddddd=,d###--^,^--,,,pp,ppppp,.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+               pp|--,==,,##############################^,,-----,,,pp,ppppWWWW~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                 -|,,,#####,,-p,,,,===,##dd########,==,,,,^--,,,,,,,,pppp,-~W~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                  |,######,ppp-pppp=ddd,,dd,,dd-,,,,,==,------,,,,,pp,pp===~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                   #####,pp-,----===--ddd,,,,dd--,,---==-,^ddd-,,,,=p====~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                  ##ppppp,===-pp==dddd,dd,d--------,^,,=ddd,^,--====,,^^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                  ## |pppp-==pp==pppp,ddd,d,,,,,,--,pppp==^^,,,--,,^,^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                  ##ppp,-ppp,===p,,,,p-dd,,,,,,,,===^,,,^==,ddddd-,^^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                ####   -pppppp==,pp,,--p,,,,,,====,--,^^,,=ddddddd-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+              ####      ||ppp====ppp-,,pppp====^,,,,--,^dddddd,^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+          ######          |==pp,===-,pp,---=pp,,,,^,,--,,,,,==~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        #####              ==,,,,,==,,,p,,pp,^,^,,===--ddd^^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                              ||,-,p=ppp,,^--^====,,,dd,^^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                                ppp,===,^^^dd==,,,-,dd^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                                   ,||==ddd,dd=======~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                                      ,==ddd,,,^^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
                                         ==^^|~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
                                    ^^^^^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
                   ^^^^^^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

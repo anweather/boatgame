@@ -2,8 +2,10 @@
 
 Describes: `CityLayout.ContourTerraces` (`Terraces` in `unity/Assets/Boat/Scripts/IslandMaker/CityLayouts.cs`), the road
 ranks and zoning rules there and in `CityPlan.cs`, `cone.majors`, `cone.zoning`, `cone.terrace` and `ZoneBy.Height` in
-`CityThemes.cs`, seed 1's Niras from the `city 1 2` tool, and the text picture in
-`docs/design/studies/cities-C30/city-seed1-2-cone.txt`.
+`CityThemes.cs` (with each building type's kit recipe, and C32's filling out: `Ensure`, the works spurs), seed 1's Niras
+from the `city 1 2` tool, its towns from the `towns 1 cone` tool, and the text picture in
+`docs/design/studies/cities-C30/city-seed1-2-cone.txt`. The nine cities side by side are in
+`docs/design/studies/cities-C30/table.md` (the `citytable` tool).
 
 ## The layout rule
 
@@ -18,7 +20,8 @@ the quay to the top; the market's terrace rings it at the bottom.
 - **Major roads** (12 m wide, at most 1 in 12, as steps where steeper): the Stair, straight up the fall line from the
   market to the top (`Major(w, plan.market, stairTop, "Stair")`), and the way from the market to the fire temple; the
   main street from the quay to the market; the road out. The theme's major shape is "a stair" (`cone.majors`). Niras:
-  2,440 m of major road in 17 pieces, steepest 0.08; named Samek Stair (406 m), Woli Road (372 m), Viva Street (93 m).
+  2,484 m of major road in 19 pieces, with its two works spurs, steepest 0.08; named Samek Stair (406 m), Woli Road
+  (372 m), Viva Street (93 m).
 - **Minor streets** (8 m, at most 1 in 8): the contour terraces themselves, level round the mountain. Niras: 3,128 m in
   8 pieces, steepest 0.12.
 - **Lanes** (4 m, at most 1 in 5): the short climbs between terraces and the joins at dead ends (within 90 m). Niras:
@@ -36,19 +39,53 @@ in the hollows, and the mountain's own heat is low, so no house of high standing
 - Water uses on the water: the black-sand slip and the fish landing within 8 m of the sea.
 - Smoke: the forge and the obsidian works low by the shore (smoky, noisy); the noisy and the smoky 40 m or more from the
   high houses.
-- The market where the major roads meet, 30 to 500 m from the quay (Niras: 100 m); the stores between the quay and the
-  market (a pumice store).
+- The market where the major roads meet, 30 to 250 m from the quay (since C32; 500 m before; Niras: 100 m); the stores
+  within 80 m of the way between the quay and the market (two pumice stores).
 - The great building on the best ground in sight of the sea (Niras's fire temple 34 m up, sea on 14 of 16 bearings).
 - Rich and poor: the poorest quarter low (Nira Steps), a fifth of the houses high and dry (Vilon Heights). Niras's
-  dwellings: 40 high, 107 middle, 49 low.
+  dwellings: 41 high, 111 middle, 49 low.
 - Sacred ground: the ash field, 25 m clear of any house, toward the far side from the quay.
 - The inn within 160 m of the quay.
 - Gardens: Toth Gardens (9.1 ha of free land inside the city in Niras).
 
 Niras's quarters: Wok Terrace (the market), Hali Quay (the harbour), Nira Steps (the poor), Vilon Heights (the high),
-Hane Forges (the works), Toth Gardens (the fields). Niras's plots by zone: dwelling 96 %, market 2 %, civic 1 %; its
-buildings: 147 terrace houses, 49 fern huts, the fire temple, one each of bakery, fishmonger, inn, knapper, sulphur
-seller, pumice store and the ash field (204 in all, 6 open inside; 1,007 people).
+Hane Forges (the works), Toth Gardens (the fields). Niras's plots by zone: dwelling 93 %, market 2 %, craft 2 %,
+waterfront 1 %, civic 1 %, store 1 %.
+
+## Its people and their houses
+
+Niras has 1,007 people. At a house to five, a quarter of them poor, it wants 201 houses, 50 of them poor, and lays 201:
+152 terrace houses and 49 fern huts. With the four open shops and the inn taken on top (a bakery, a fishmonger, a
+knapper and a sulphur seller), 206 dwellings and shops; 216 buildings in all, 6 of them open inside.
+
+**What gave to fit the houses:** nothing; the first rows of the terraces held them (`plan.gave`). The cone's houses are
+backed against the terrace face, so where a city is short C32's `Infill` does not build its terraces on both sides (the
+cone's and the cliff's alone are spared that); here it was not needed.
+
+## Its works, stores and sacred ground
+
+Every works, yard, store and sacred ground of the theme is laid, none absent: the black-sand slip (its yard, laid since
+C32), the forge, the bath house, the plume watchtower, the obsidian works, two pumice stores, the ash field and the
+fish landing. Two works spurs (major roads from the major roads to works lying off them) join them.
+
+**The recipes.** Every building type names the kit recipe it is raised from (`CityThemes.cs`, the cone kit's):
+
+- **Its own:** the terrace house, the fire temple, the forge, the bath house and the plume watchtower by their own
+  names; the fern hut is raised as the terrace house.
+- **Borrowed** (another type's recipe of the cone kit, with its own sign): the black-sand slip, the inn and the pumice
+  stores as the bath house; the obsidian works, the knapper, the sulphur seller, the bakery, the fishmonger and the fish
+  landing as the forge; the ash field as the stair-street gate (its gate or marker; the ground itself has no recipe).
+
+Proposed: recipes of their own for the borrowed types, the slip's first (an open question C32 left).
+
+## Its towns
+
+Towns are laid after their city (`TownPlans`, the `towns 1 cone` tool), 220 m across, by the fading rule. On seed 1:
+the near town, Wok (share 0.09, on glass dunes), takes Niras's plan, house, roof, colour and mark, and lays 61 houses
+for 304 people; the middle town, Mok (share 0.72, in the mangroves), takes the roof, colour and mark, and its plan and
+its stilt houses from its own island's best theme, the stilt city; the edge town, Loval (share 0.92, at the edge with
+the hulks' Magoth), takes the cone's plan, colour and mark, the hulks' roof, and cap houses of its own. Each is in its
+own biome's materials, and none has a yard: the ship is ordered at the terraced cone's.
 
 ## This city's twist
 
@@ -64,48 +101,48 @@ North up, a column 6 m and a row 12 m. Key: `~` sea, `.` beach, `^` cliff, `,` g
 dwelling, `p` poor dwelling.
 
 ```
-~~.....--                                                                DD##DDD              -
-~~    ------ pppp                                                        DD#DDDD               --
-~^  --    pppppppp pp                                                    DD#DDDD               DD DD
-^ --       pppppp-pddd                                                   D##DDD                  D  -
---            pp ddd-dddd                                               DD#DDDD                    dd-
-                 d dddddd                                             DDDD#DDDD                      -
+~~.....--                                                                DD##DDD              -DD
+~~    ------ pppp                                                        DD#DDDD              DD-
+~^  --    pppppppp pp                                                    DD#DDDD             DDDD DD
+^ --       pppppp-pppp                                                   D##DDD                  D  - dd
+--            pp ppp-dddd                                               DD#DDDD                    ddd
+                 p dddddd                                             DDDD#DDDD                      -
                    ddddd- dddd                                         D ##DDD                      -
                      dddd-ddd                             ==          =D##DDD                      --
                        d     -d- dd                ,,,,DDDDDDDD,,,,,,DDDD##,==,                   --
-                             dddd--          ==DDDDDD,,,,D==DD,,,,,DD,,,##===,,====,,            --ddd
-                               d         ,,DDD=D===DD,dd,,GGGGG=D======###,DD,===,,DD,,,,       -dddd                            .
-                                      ==dddd,d,,,DD,==,,,,GGGGGDD,,,,,,##DDDDD=,^======DD,,==  -- ddd                          ...
-                                   ,,,d=dddddd,,,,D==,,,,,GGGGGG,,dd,d,##=====,,==,,,,======,,-=ddd-d   dd                     ...
-                               ==,,,dd,,,,d===,,,,=DD,,,,,,,###,=====d##D,,DD^,==,,=====,,,,,-===- dd  ddddd                   ...
-                            dddddddd,,,dddd,==,ddddddDddDDdd###==,dd,=###,,D,=======,,,,=======,,,==  dd --ddd                 ...
-                            ,,,,===dd==dddd===,,,d====dd=D==###,,,d,,###d,,===^==,========,,,,,,===,,=     d- dddd             ...
+                             dddd--          ==dddddd,,,,D==DD,,,,,DD,,,##===,,====,,            --ddd
+                               d         ,,ddd=d===dd,dd,,GGGGG=d======###,DD,===,,dd,,,,       -dddd                            .
+                                      ==dddd,d,,,dd,==,,,,GGGGGdd,,,,,,##DDDDD=,^======dd,,==  -- ddd                          ...
+                                   ,,,d=dddddd,,,,d==,,,,,GGGGGG,,dd,d,##=====,,==,,,,======,,-=ddd-d   dd                     ...
+                               ==,,,dd,,,,d===,,,,=dd,,,,,,,###,=====d##D,,DD^,==,,=====,,,,,-===- dd  ddddd                   ...
+                            dddddddd,,,dddd,==,ddddddddddddd###==,dd,=###,,D,=======,,,,=======,,,==  dd --ddd                 ...
+                            ,,,,===dd==dddd===,,,d====dd=d==###,,,d,,###d,,===^==,========,,,,,,===,,=     d- dddd             ...
                           ==,,,dddddd,==,,,==,,,dddddddd=,,,###====,,###,=d=,,==^==--,,,,========,,,==,   dddd-d      ppp       ..
                         d,,=d==dd,ddd,==,,===,,,,,,dd,d,,,,==##,,,==,###==,^======-=======,,,,,,,,===,,===  d dd-- pp ppp###
                         d,,dd,dd==,,,d=d,,,===,dddd,dd,,,===,###=,,=###,,,===,,==-==,,,,,==========,,,===,    d pp -pp#####
-                      =d===,ddd,==,ddd=ddd,,,d==dd,d,dd===,,=###==,,##dddd==,,==,==,,=====,,,,,,,,,,,===,,###   #p####-----
-                     ,,d,,=d,,,==,,,,=ddddddd,dd,d=====,^,===###===,###===,^,==,===,==,d,====,,dd,====,,,######### pp      --   ^~
-                    ,,,ddd==,,,==,ddd====dddd,,ddd,,,,=====,,###===###,,,,,===,===,==,,dd,,,=======dd,,,#####p pp          -ddd^~~
-                  ##,ddddd=,,,=dddd,,,,d==dd=,=========,^,====##,==##MMMdd===-==^===^######################ppppp           --^~~~~
-                  d#dddd,==,,,==,,,,,,,d,,,,===,,,,,,=====,,,=###,=###====,=======^#####################,,,ppp,,           -~~~~~~
-                dd,##ddd,=dddd,===ddd===,,,,,,========,^,,,,,,###=###==--===,===^######p...,,,,,,,,,,,,,...,,,,,         ^-~~~~~~~
+                      =d===,ddd,==,ddd==,C,,,d==dd,d,dd===,,=###==,,##dddd==,,==,==,,=====,,,,,,,,,,,===,,###   #p####-----
+                     ,,d,,=d,,,==,,,,==,CCCCd,dd,d=====,^,===###===,###===,^,==,===,==,d,====,,dd,====,,,######### pp      --   ^~
+                    ,,,ddd==,,,==,ddd==CCCCdd,,ddd,,,,=====,,###===###,,,,,===,===,==,,dd,,,=======dd,,,#####ppp           -ddd^~~
+                  ##,ddddd=,,,=dddd,,,,d==dd=,=========,^,====##,==##MMMdd===-==^===^######################CCCCp           --^~~~~
+                  p#dddd,==,,,==,,,,,,,d,,,,===,,,,,,=====,,,=###,=###====,=======^#####################,,,,CCCC           -~~~~~~
+                pp,##ddd,=dddd,===ddd===,,,,,,========,^,,,,,,###=###==--===,===^######p...,,,,,,,,,,,,,...,,,,,         ^-~~~~~~~
                  ,,##,dddd=,dd,,,,dddd,,======,,,,,,,,========###=###-====,,===#####pp.pp......................,,       ^~~~~~~~~~
                 ppp##,,,,dd========,dddd,,,,,dd,,,,====,,,MMM=###,###==,,,===#####,...p.........................,,     ^~~~~~~~~~~
 ..              ,ppp#dddd,,,,dddd,d===dd===========,,,,,,,,ppp=####pppp====######..................................   ~~~~~~~~~~~~
 .....           ,,,p######,ppppdddd,,,,,,ddddMM,,,########ppppp#####====,######,,....................................~~~~~~~~~~~~~
-.....          ,,pp,,ppppp##ppppppppp,ppdd,,,,######,,,,,VV##p,####ppppp####pp,,,..................................~~~~~~~~~~~~~~~
-......         ,,,,,pp,ppp,p##ppp#ppppppdd#######,,,,,VVVVV,##******pp####,,,p,,,................................~~~~~~~~~~~~~~~~~
-......         ,,,,,,,,,,ppppppppp###pp####,,,,,,,,,,,VVVVV,**********ppp,,,,,,,..............................~~~~~~~~~~~~~~~~~~~~
-.....          ,,,,,,,,,,,,pp,ppppp,p,pp,,,,,,,,,,,,,,VV,,,,**********##p,,,,,,...........~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-....           ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,**********##,,,,,,,........~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-..             ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,******#####,,,.........~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+.....          ,,pp,,ppppp##ppppppppp,ppdd,,,,######,,,,,VV##p,####CCppp###pp,,,,..................................~~~~~~~~~~~~~~~
+......         ,,,,,pp,ppp,p##ppp#ppppppdd#######,,,,,VVVVV,##******####pCCCpp,,,................................~~~~~~~~~~~~~~~~~
+......         ,,,,,,,,,,ppppppppp###pp####,,,,,,,,,,,VVVVV,**********#,pp,C,,,,..............................~~~~~~~~~~~~~~~~~~~~
+.....          ,,,,,,,,,,,,pp,ppppp,p,pp,,,,,,,,,,,,,,VV,,,,**********#SSS,,,,,...........~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+....           ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,**********##SSSS,,,........~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+..             ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,******#####S##.........~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 .              ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,############.WW......~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 .               ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,..,,,,,.,,,pppp###########W......~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-~               ,,,,,,,,,,,,,,,,,,,,,,,....................,,,,,,##########....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-~~.             ,,,....,,,,....................................SSSSS.####....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-~~~~~~~~.      .................................................SS........QQ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-~~~~~~~~~~~~~........................~~~~~~~~~~~~~~~...................~~~QQ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-~~~~~~~~~~~~~~~~~~~~.......~~~~~~~~~~~~~~~~~~~~~~~~~~~..............~~~~~~Q~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~               ,,,,,,,,,,,,,,,,,,,,,,,....................,,,#############WW..~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~.             ,,,....,,,,..................................##SSSSS.####...WW~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~.      ..............................................WWWSS........QQ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~........................~~~~~~~~~~~~~~~........WWW........~~~QQ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~.......~~~~~~~~~~~~~~~~~~~~~~~~~~~......WWW.....~~~~~~Q~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~...~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -129,5 +166,4 @@ dwelling, `p` poor dwelling.
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
 ```
