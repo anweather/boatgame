@@ -28,8 +28,23 @@ public class Fish : MonoBehaviour
         public bool placed, striking;
     }
 
-    readonly List<Shoal> near = new();
-    readonly List<IslandPlan> islands = new();
+    List<Shoal> near = new(), found = new();
+    readonly List<IslandPlan> islands = new(), foundIslands = new();
+    System.Threading.Tasks.Task looking;
+
+    void Gather()
+    {
+        gone.Clear();
+        foreach (int key in schools.Keys) gone.Add(key);
+        foreach (var shoal in near)
+        {
+            gone.Remove(shoal.seed);
+            if (schools.ContainsKey(shoal.seed)) continue;
+            int n = shoal.kind.count;
+            schools[shoal.seed] = new School { shoal = shoal, at = new Vector3[n], going = new Vector3[n], beat = new float[n] };
+        }
+        foreach (int key in gone) schools.Remove(key);
+    }
     readonly Dictionary<int, School> schools = new();
     readonly List<int> gone = new();
     readonly List<Vector3> threats = new();
@@ -92,20 +107,27 @@ public class Fish : MonoBehaviour
         var eye = cam.transform.position;
         float dt = GameClock.StepAtMost(0.05f);
         double clock = GameClock.World;
-        if (GameClock.Reached(nextLook))
+        if (GameClock.Reached(nextLook) && looking == null)
         {
             nextLook = GameClock.Next(2f);
-            Shoal.Near(seed, new Vector2(eye.x, eye.z), within, near, islands);
-            gone.Clear();
-            foreach (int key in schools.Keys) gone.Add(key);
-            foreach (var shoal in near)
+            var xz = new Vector2(eye.x, eye.z);
+            if (GameClock.Scripted)
             {
-                gone.Remove(shoal.seed);
-                if (schools.ContainsKey(shoal.seed)) continue;
-                int n = shoal.kind.count;
-                schools[shoal.seed] = new School { shoal = shoal, at = new Vector3[n], going = new Vector3[n], beat = new float[n] };
+                Shoal.Near(seed, xz, within, near, islands);
+                Gather();
             }
-            foreach (int key in gone) schools.Remove(key);
+            else
+            {
+                int worldSeed = seed;
+                float reach = within;
+                looking = System.Threading.Tasks.Task.Run(() => Shoal.Near(worldSeed, xz, reach, found, foundIslands));
+            }
+        }
+        if (looking != null && looking.IsCompleted)
+        {
+            if (!looking.IsFaulted) (near, found) = (found, near);
+            looking = null;
+            Gather();
         }
 
         // Where every school and pack is now; and what the prey must keep clear of: the hunters, and a swimmer.

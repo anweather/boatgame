@@ -46,6 +46,10 @@ The rest, each in its area's file:
   (the speakers' icons) every time a tool begins Play mode, and leaves them off; `editor.gizmos(on)` sets them.
 - `measure/weather/weather.mjs`, `measure/weather/pace.mjs`, `measure/weather/storm.mjs`, `tools/measure/weather/weather.cs`:
   `weather-and-storms.md`.
+- `measure/weather/storm-hitch.mjs <folder> [--lead 600] [--after 420] [--rounds 1]` (B71): pace.mjs village's storm
+  in a build (`-storm-village <file> [lead] [after]`, `Play/StormArrival`): the raft tied at the dock, the village's first
+  storm brought on, every frame timed; the slowest from the first sign to the end (under 33 ms) and each over 16.6 ms
+  with our dearest part in it. Takes the graphics lock.
 - `views/sky.mjs`, `views/editview.mjs`, `measure/weather/fog.mjs`: `sky-and-light.md`.
 - `measure/sea/surf.mjs`, `measure/sea/lagoon.mjs`, `views/water.mjs`, `measure/sea/calm.mjs`, `measure/sea/swell.mjs`, `measure/sea/swell-lee.mjs`, `measure/sea/storm-swell.mjs`, `measure/sea/calm.cs`, `tools/measure/sea/sea.cs`, `measure/sea/float.cs`, `measure/sea/foam.cs`, `measure/sea/small.cs`,
   `measure/sea/surf.cs`: `sea-and-waves.md`.

@@ -11,7 +11,9 @@ shaders in `Assets/Boat/Shaders/`. The day and the night: D15,
   at dusk.
 - The weather the clouds read (`Sky.StartRegion`, `Region`): 128 by 128
   texels a kilometre across round the camera, baked every 0.5 s of game time
-  (16 rows a frame). A bake is never shown at once (B129, `WeatherMapBlend`,
+  (`Sky.RowsAFrame`, 4 rows a frame, since B71: at 16 a frame each bake frame cost 8 ms of the seed's weather at
+  the village, so most frames there with the weather in play took 18 to 20 ms; under the scripted clock 16, as before,
+  `ScriptedRowsAFrame`; `Sky.Region` in the costs). A bake is never shown at once (B129, `WeatherMapBlend`,
   plain C#, `WeatherMapBlendTests`): the maps the clouds, the cloud shadows
   and the sea's colour read (`_CloudRegion`, `_CloudRegion2`) go from what
   was shown to the new bake over the next 0.5 s (`BakesBlendOver`), the old
