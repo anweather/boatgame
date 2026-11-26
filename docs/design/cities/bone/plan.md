@@ -84,21 +84,8 @@ fish landing, two bone stores and the bone garden. Where one lies off the major 
 
 ## The recipes each building is raised from
 
-Every building type names the kit recipe in `City/BoneKit.cs` it is raised from (`BuildingType.kit`, C32). Its own: the
-rib house, the rib hall, the try-works and the oil store; the baleen screen-house and the kelp drying racks are the
-kit's baleen house and kelp racks under their shorter names. Borrowed recipes:
-
-| Building type | Raised as |
-|---|---|
-| kelp hut | rib house |
-| spine slip | rib bay market |
-| bone carver, oil seller, baleen maker, fishmonger | baleen house |
-| inn | try-works |
-| bone store | oil store |
-| bone garden | jaw gate (the ground itself left open) |
-| fish landing | kelp racks |
-
-Proposed (C32's open question): a slip of its own, since the ship is ordered there.
+Every building type names the kit recipe in `City/BoneKit.cs` it is raised from (`BuildingType.kit`, C32), and since
+C36 each is a recipe of its own name and shape, none borrowed and none merged (`architecture.md` has the table).
 
 ## Its towns
 
