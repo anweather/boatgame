@@ -79,6 +79,13 @@ remembers the wind (D12, `docs/design/adr/0012-the-sea-is-a-wave-bank-that-remem
     square folded every wave down to 1 m everywhere, so foam lay 100 to 256 m off on waves not drawn there.
     Measured at wind 4 (foam square's mean thin share): 0 to 50 m 10% before and after, 50 to 100 m 11% to 2%,
     100 to 256 m 10 to 16% to none.
+  - **No grid in the far foam (F34):** from 20 m off to 80 m the foam is broken by `Lumps` (value noise, `GustNoise`, in two
+    turned sizes laid 3.3 times bigger a step with distance, as the bubbles are) and a little of the 9 m ripple tile (0.4).
+    Before, the ripple tile alone at 2.4 (with the 3.7 m tile and the 23 m pull) broke it, and its 9 m repeat showed as rows of
+    even puffs (the user: "very patterned, grid like"). The lumps' mask from the sums over 300 m: the strongest repeat 22,251
+    times the mean power before (4.48 m along a world axis, the tile's second harmonic), 882 after (plain noise 555).
+    `node tools/measure/sea/foam-grid.mjs <folder>` takes the pictures (`unity/Builds/pictures/F34/`). The bars across the wind
+    seen from above are the spindrift and wind lines, not foam.
   - The scene keeps a serialized copy of these numbers; a new default needs
     the scene rebuilt, or (as B124 did with `foldAt`) a new field name.
 - `Wake`: ripples and foam round the view from hulls, oar blades, the sailor
