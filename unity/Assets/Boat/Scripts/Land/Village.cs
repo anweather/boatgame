@@ -606,6 +606,8 @@ public class Village : MonoBehaviour
         smokes.Play();
     }
 
+    AnimationCurve smokeRise;
+
     void Update()
     {
         using var cost = Cost.Of("Village.Update");
@@ -615,7 +617,7 @@ public class Village : MonoBehaviour
             // It leans with the wind, more the higher it has risen.
             var wind = Vector3.ClampMagnitude(Sea.Instance.WindAt(Fire) * 0.3f, 3.2f);
             var carried = smokes.velocityOverLifetime;
-            var rise = new AnimationCurve(new Keyframe(0f, 0.15f), new Keyframe(0.35f, 0.8f), new Keyframe(1f, 1f));
+            var rise = smokeRise ??= new AnimationCurve(new Keyframe(0f, 0.15f), new Keyframe(0.35f, 0.8f), new Keyframe(1f, 1f));
             carried.x = new ParticleSystem.MinMaxCurve(wind.x, rise);
             carried.y = new ParticleSystem.MinMaxCurve(0f, rise);
             carried.z = new ParticleSystem.MinMaxCurve(wind.z, rise);

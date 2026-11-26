@@ -51,10 +51,13 @@ public class SeaFoam : MonoBehaviour
 
     public float Streaking(float strength) => Mathf.Clamp01((strength - streaksFrom) / (streaksFull - streaksFrom)) * (1f - CalmWater.GlassHere);
 
+    SmallWaves smallWaves;
+
     void OnEnable()
     {
         if (compute == null || !SystemInfo.supportsComputeShaders) { enabled = false; return; }
         Instance = this;
+        smallWaves = GetComponent<SmallWaves>();
         step = compute.FindKernel("Step");
         now = Make("Sea foam A");
         next = Make("Sea foam B");
@@ -108,7 +111,6 @@ public class SeaFoam : MonoBehaviour
         compute.SetVector(DriftId, new Vector4(downwind.x, downwind.y, 0f, 0f));
         compute.SetVector(StreakAId, Shader.GetGlobalVector(StreakAId));
         compute.SetVector(StreakBId, Shader.GetGlobalVector(StreakBId));
-        var smallWaves = GetComponent<SmallWaves>();
         var square = smallWaves != null && smallWaves.isActiveAndEnabled ? smallWaves.Square(0) : null;
         float side = SmallWaves.Sizes[0];
         float steep = square != null ? small * Mathf.Sqrt(0.85f * CalmWater.SlopeVariance(sea.weather.WindSpeed, 0f, CalmWater.GlassHere)) : 0f;

@@ -321,6 +321,12 @@ shows what changed.
   A view with a kept line and no row in the table fails (NOT measured; with `-bench-views` only those asked are
   expected), as does a game that did not end cleanly; the nightly names each view not measured and never calls a
   failed bench "held to its lines" (T59).
+- **Garbage a frame (T84):** beside the table `<out>.garbage.txt` gives each view's bytes of garbage a frame and the
+  collector's runs a minute: `bytes_a_frame_profiler` is the profiler's own count ("GC Allocated In Frame"), read only in a
+  development build (`WindowsBuild.BuildDevelopment`, then `make/build.mjs` again before any kept number), -1 in a plain
+  build; `heap_growth_a_frame` (the managed heap's growth over frames with no collection) is a rough stand-in in any build;
+  `bytes_a_frame_thread` reads 0 in Unity's runtime. A busy machine does not change them. On 2026-11-25 (T84) at 1280x720:
+  `aboard-fair` 29.5 KB a frame, `wreck-beach` 29.4 KB, `forest-under` 45.8 KB, the collector 326 to 396 times a minute.
 - **What costs the main thread:** every Update, LateUpdate, FixedUpdate and
   OnGUI of ours opens with `using var cost = Cost.Of("Class.Method");`
   (`Scripts/Play/Cost.cs`); the benchmark writes each view's costs beside its

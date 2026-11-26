@@ -92,6 +92,7 @@ public class CloudFeature : ScriptableRendererFeature
 
     class CloudPass : ScriptableRenderPass
     {
+        static readonly string[] CloudsKept = { "Clouds kept 0", "Clouds kept 1" }, RaysKept = { "Rays kept 0", "Rays kept 1" };
         public Material material;
         public float scale, blend, raysBlend;
         public bool quarter;
@@ -115,6 +116,7 @@ public class CloudFeature : ScriptableRendererFeature
 
         class ResolveData
         {
+
             public Material material;
             public TextureHandle traced, kept, raysTraced, raysKept;
             public Vector4 texel;
@@ -130,8 +132,8 @@ public class CloudFeature : ScriptableRendererFeature
             var raysDesc = new RenderTextureDescriptor(w, h, GraphicsFormat.R16_SFloat, GraphicsFormat.None);
             for (int i = 0; i < 2; i++)
             {
-                RenderingUtils.ReAllocateHandleIfNeeded(ref history[i], desc, FilterMode.Bilinear, TextureWrapMode.Clamp, name: $"Clouds kept {i}");
-                RenderingUtils.ReAllocateHandleIfNeeded(ref raysHistory[i], raysDesc, FilterMode.Bilinear, TextureWrapMode.Clamp, name: $"Rays kept {i}");
+                RenderingUtils.ReAllocateHandleIfNeeded(ref history[i], desc, FilterMode.Bilinear, TextureWrapMode.Clamp, name: CloudsKept[i]);
+                RenderingUtils.ReAllocateHandleIfNeeded(ref raysHistory[i], raysDesc, FilterMode.Bilinear, TextureWrapMode.Clamp, name: RaysKept[i]);
             }
             if (w != width || h != height) valid = false;
             width = w;

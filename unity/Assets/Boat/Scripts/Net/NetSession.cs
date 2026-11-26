@@ -301,13 +301,21 @@ public class NetSession : MonoBehaviour
         Status = "playing alone";
     }
 
+    int statusAboard = -1;
+    bool statusCoded;
+    string statusMade;
+
     void Update()
     {
         using var cost = Cost.Of("NetSession.Update");
         if (Net == null) return;
         if (Net.IsListening && !Net.IsServer && Net.IsConnectedClient && !Status.StartsWith("joined")) Status = "joined";
-        if (Net.IsServer && session == null) Status = $"hosting here (port {Port}), {Net.ConnectedClientsIds.Count} aboard";
-        else if (Net.IsServer) Status = $"hosting: join code {session.Code}, {Net.ConnectedClientsIds.Count} aboard";
+        if (Net.IsServer && (statusAboard != Net.ConnectedClientsIds.Count || statusCoded != (session != null) || !ReferenceEquals(Status, statusMade)))
+        {
+            statusAboard = Net.ConnectedClientsIds.Count;
+            statusCoded = session != null;
+            Status = statusMade = session == null ? $"hosting here (port {Port}), {statusAboard} aboard" : $"hosting: join code {session.Code}, {statusAboard} aboard";
+        }
         // (A test: once joined, this machine's player takes the tiller and puts it hard over.)
         if (testTiller && Net.IsConnectedClient && GameClock.Time > 8f && Sailor.Mine != null)
         {

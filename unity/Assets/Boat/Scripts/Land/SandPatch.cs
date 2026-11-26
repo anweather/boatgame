@@ -64,9 +64,11 @@ public class SandPatch : MonoBehaviour
         SeaBedId = Shader.PropertyToID("_SeaBed"), SeaBedRectId = Shader.PropertyToID("_SeaBedRect"), WetSandTexId = Shader.PropertyToID("_WetSandTex"), WetSandRectId = Shader.PropertyToID("_WetSandRect");
     static readonly int[] TileIds = { Shader.PropertyToID("_Tile00"), Shader.PropertyToID("_Tile10"), Shader.PropertyToID("_Tile01"), Shader.PropertyToID("_Tile11") };
     const string Keyword = "_SAND_PATCH";
+    static UnityEngine.Rendering.GlobalKeyword patchKeyword;
 
     void OnEnable()
     {
+        patchKeyword = UnityEngine.Rendering.GlobalKeyword.Create(Keyword);
         if (compute == null || !SystemInfo.supportsComputeShaders) { enabled = false; return; }
         Instance = this;
         block = new MaterialPropertyBlock();
@@ -98,7 +100,7 @@ public class SandPatch : MonoBehaviour
     void OnDisable()
     {
         if (Instance == this) Instance = null;
-        Shader.DisableKeyword(Keyword);
+        Shader.DisableKeyword(in patchKeyword);
         Shader.SetGlobalVector(RectId, Vector4.zero);
         if (tiles != null) foreach (var t in tiles.Values) if (t.texture != null) DestroyImmediate(t.texture);
         tiles?.Clear();
@@ -246,10 +248,10 @@ public class SandPatch : MonoBehaviour
         Shader.SetGlobalVector(OriginId, islandOrigin);
         if (!shown)
         {
-            Shader.DisableKeyword(Keyword);
+            Shader.DisableKeyword(in patchKeyword);
             return;
         }
-        Shader.EnableKeyword(Keyword);
+        Shader.EnableKeyword(in patchKeyword);
         Draw(ground);
     }
 
@@ -282,7 +284,7 @@ public class SandPatch : MonoBehaviour
         Live = false;
         placed = false;
         heaps.Clear();
-        Shader.DisableKeyword(Keyword);
+        Shader.DisableKeyword(in patchKeyword);
         Shader.SetGlobalVector(RectId, Vector4.zero);
         Version++;
     }

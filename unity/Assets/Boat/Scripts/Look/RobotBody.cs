@@ -16,6 +16,8 @@ using UnityEngine.Playables;
 // where they are missing a plain body of limbs is drawn instead (Arms).
 public class RobotBody : MonoBehaviour
 {
+    readonly Vector3[] stoodAt = new Vector3[2];
+
     /// <summary>The figure's eyes above its feet standing (m): the view is put here.</summary>
     public const float EyeHeight = 1.62f;
 
@@ -380,7 +382,7 @@ public class RobotBody : MonoBehaviour
         else if (stride > 0.01f)
         {
             // Crouched: the hips come down and back, the feet stay where they stood.
-            var stood = new Vector3[2];
+            var stood = stoodAt;
             for (int i = 0; i < 2; i++) stood[i] = OverBeams(foot[i].position);
             float down = HipsDown(stride, CrouchedHipsLowest);
             hips.position += Vector3.down * down - transform.forward * (down * 0.25f);

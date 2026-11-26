@@ -13,6 +13,8 @@ public class HelmHud : MonoBehaviour
     [Tooltip("The debug panel: shut until F2 opens it (the game itself shows nothing but the ring).")]
     public bool show = false, showKeys = true;
 
+    void Awake() => useGUILayout = false;
+
     GUIStyle style;
 
     void Update()

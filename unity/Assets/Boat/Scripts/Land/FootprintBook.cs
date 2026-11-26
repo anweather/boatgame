@@ -87,9 +87,16 @@ public class FootprintBook
 
     public int Forget(float now)
     {
-        int before = prints.Count;
-        prints.RemoveAll(p => (!float.IsNaN(p.taken) && now - p.taken >= washes) || now - p.made >= life + fades);
-        return before - prints.Count;
+        int kept = 0;
+        for (int i = 0; i < prints.Count; i++)
+        {
+            var p = prints[i];
+            if ((!float.IsNaN(p.taken) && now - p.taken >= washes) || now - p.made >= life + fades) continue;
+            prints[kept++] = p;
+        }
+        int gone = prints.Count - kept;
+        if (gone > 0) prints.RemoveRange(kept, gone);
+        return gone;
     }
 
     public int Count(int walker, bool includeTaken = false)

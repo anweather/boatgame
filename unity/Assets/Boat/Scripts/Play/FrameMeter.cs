@@ -19,19 +19,31 @@ public class FrameMeter : MonoBehaviour
 
     public bool show = false; // (F3 opens it)
 
-    public struct Times { public double frame, main, render, gpu, worst, p99, overLongShare; public int frames; }
+    public struct Times { public double frame, main, render, gpu, worst, p99, overLongShare, garbageThread, garbageProfiler, garbageHeap, seconds; public int frames, collections; }
 
     public const float LongFrameMs = 1000f / 60f;
 
     readonly FrameTiming[] timing = new FrameTiming[1];
     readonly FrameTiming[] recent = new FrameTiming[24];
-    readonly List<(double ms, string when, int age)> unmatched = new();
+    readonly List<(double ms, float when, int age)> unmatched = new();
+    readonly List<Piece> pieces = new(256);
+
+    struct Piece
+    {
+        public int kind, back;
+        public float when, ms;
+        public bool gc, working, got;
+        public string dearest, said, marked;
+        public FrameTiming timing;
+        public double ticks;
+    }
     float frameMs, mainMs, renderMs, gpuMs, worstMs, worstSoFar, worstSince;
     GUIStyle style;
     string benchFile;
 
     void Start()
     {
+        useGUILayout = false;
         var args = System.Environment.GetCommandLineArgs();
         for (int i = 0; i + 1 < args.Length; i++) if (args[i] == "-bench") benchFile = args[i + 1];
         Sky.noProbe = System.Array.IndexOf(args, "-no-probe") >= 0;
@@ -66,13 +78,17 @@ public class FrameMeter : MonoBehaviour
         if (measuring != null)
         {
             measuring.Add(ms);
+            if (allocated.Valid) allocatedSum += allocated.LastValue;
+            long heap = System.GC.GetTotalMemory(false);
+            if (gcNow == lastGc && heap > heapWas) { heapGrew += heap - heapWas; heapFrames++; }
+            heapWas = heap;
             string dearest = Cost.DearestSinceLastLook(4, 1.0, ms > LongFrameMs);
             if (ms > LongFrameMs)
             {
                 overLong++;
-                hitches.Append($" {Time.realtimeSinceStartup - began:0.0}s:{ms:0.0}{(gcNow > lastGc ? "gc" : "")}{(IslandPlan.Making > 0 ? "w" : "")}{dearest}{FramePhases.Said}{FramePhases.Marked}");
-                if (got) hitches.Append($"<main:{timing[0].cpuMainThreadFrameTime:0.0},render:{timing[0].cpuRenderThreadFrameTime:0.0},gpu:{timing[0].gpuFrameTime:0.0}>");
-                if (FramePhases.Began > 0) unmatched.Add((FramePhases.Ms, $"{Time.realtimeSinceStartup - began:0.0}s", 0));
+                float when = Time.realtimeSinceStartup - began;
+                pieces.Add(new Piece { kind = 0, when = when, ms = ms, gc = gcNow > lastGc, working = IslandPlan.Making > 0, dearest = dearest, said = FramePhases.Said, marked = FramePhases.Marked, got = got, timing = got ? timing[0] : default });
+                if (FramePhases.Began > 0) unmatched.Add((FramePhases.Ms, when, 0));
             }
             MatchTimings();
             lastGc = gcNow;
@@ -99,10 +115,10 @@ public class FrameMeter : MonoBehaviour
             {
                 var f = recent[best];
                 double ticks = 1000.0 / FrameTimingManager.GetCpuTimerFrequency();
-                hitches.Append($" @{when}<frame:{f.cpuFrameTime:0.0},main:{f.cpuMainThreadFrameTime:0.0},wait:{f.cpuMainThreadPresentWaitTime:0.0},render:{f.cpuRenderThreadFrameTime:0.0},gpu:{f.gpuFrameTime:0.0},submit:{(long)(f.firstSubmitTimestamp - f.frameStartTimestamp) * ticks:0.0},present:{(long)(f.cpuTimePresentCalled - f.frameStartTimestamp) * ticks:0.0},done:{(long)(f.cpuTimeFrameComplete - f.frameStartTimestamp) * ticks:0.0},back:{best}>");
+                pieces.Add(new Piece { kind = 1, when = when, timing = f, ticks = ticks, back = best });
                 unmatched.RemoveAt(u);
             }
-            else if (age > 30) { hitches.Append($" @{when}<unmatched>"); unmatched.RemoveAt(u); }
+            else if (age > 30) { pieces.Add(new Piece { kind = 2, when = when }); unmatched.RemoveAt(u); }
             else unmatched[u] = (ms, when, age + 1);
         }
     }
@@ -131,15 +147,43 @@ public class FrameMeter : MonoBehaviour
     int timed;
     string benching;
     float began;
-    readonly StringBuilder hitches = new();
+    string Hitches()
+    {
+        var hitches = new StringBuilder();
+        foreach (var p in pieces)
+        {
+            if (p.kind == 0)
+            {
+                hitches.Append($" {p.when:0.0}s:{p.ms:0.0}{(p.gc ? "gc" : "")}{(p.working ? "w" : "")}{p.dearest}{p.said}{p.marked}");
+                if (p.got) hitches.Append($"<main:{p.timing.cpuMainThreadFrameTime:0.0},render:{p.timing.cpuRenderThreadFrameTime:0.0},gpu:{p.timing.gpuFrameTime:0.0}>");
+                continue;
+            }
+            if (p.kind == 2)
+            {
+                hitches.Append($" @{p.when:0.0}s<unmatched>");
+                continue;
+            }
+            var f = p.timing;
+            double ticks = p.ticks;
+            hitches.Append($" @{p.when:0.0}s<frame:{f.cpuFrameTime:0.0},main:{f.cpuMainThreadFrameTime:0.0},wait:{f.cpuMainThreadPresentWaitTime:0.0},render:{f.cpuRenderThreadFrameTime:0.0},gpu:{f.gpuFrameTime:0.0},submit:{(long)(f.firstSubmitTimestamp - f.frameStartTimestamp) * ticks:0.0},present:{(long)(f.cpuTimePresentCalled - f.frameStartTimestamp) * ticks:0.0},done:{(long)(f.cpuTimeFrameComplete - f.frameStartTimestamp) * ticks:0.0},back:{p.back}>");
+        }
+        return hitches.ToString();
+    }
     int lastGc, overLong;
+    Unity.Profiling.ProfilerRecorder allocated;
+    long allocatedSum, threadFrom, heapGrew, heapWas;
+    int heapFrames;
+    int collectionsFrom;
+    readonly StringBuilder garbage = new StringBuilder().AppendLine("view,bytes_a_frame_thread,bytes_a_frame_profiler,heap_growth_a_frame,collections,collections_a_minute,frames");
 
     /// <summary>Starts counting frames (Stop gives the times since).</summary>
     public void Begin()
     {
         measuring = new List<float>(4096);
         sumMain = sumRender = sumGpu = 0.0; timed = 0;
-        FramePhases.Install(); unmatched.Clear(); began = Time.realtimeSinceStartup; hitches.Clear(); lastGc = System.GC.CollectionCount(0); overLong = 0; Cost.DearestSinceLastLook(0, double.MaxValue, false);
+        if (!allocated.Valid) allocated = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Memory, "GC Allocated In Frame");
+        allocatedSum = 0; heapGrew = 0; heapFrames = 0; heapWas = System.GC.GetTotalMemory(false); threadFrom = System.GC.GetAllocatedBytesForCurrentThread(); collectionsFrom = System.GC.CollectionCount(0);
+        FramePhases.Install(); unmatched.Clear(); began = Time.realtimeSinceStartup; pieces.Clear(); lastGc = System.GC.CollectionCount(0); overLong = 0; Cost.DearestSinceLastLook(0, double.MaxValue, false);
     }
 
     public Times Stop()
@@ -156,6 +200,11 @@ public class FrameMeter : MonoBehaviour
         t.overLongShare = 100.0 * overLong / m.Count;
         t.p99 = m[Mathf.Min(m.Count - 1, (int)(m.Count * 0.99f))];
         if (timed > 0) { t.main = sumMain / timed; t.render = sumRender / timed; t.gpu = sumGpu / timed; }
+        t.garbageThread = (System.GC.GetAllocatedBytesForCurrentThread() - threadFrom) / (double)m.Count;
+        t.garbageProfiler = allocated.Valid ? allocatedSum / (double)m.Count : -1.0;
+        t.collections = System.GC.CollectionCount(0) - collectionsFrom;
+        t.garbageHeap = heapFrames > 0 ? heapGrew / (double)heapFrames : 0.0;
+        t.seconds = Time.realtimeSinceStartup - began;
         return t;
     }
 
@@ -383,10 +432,12 @@ public class FrameMeter : MonoBehaviour
             drew.AppendLine($"{v.name}: {BenchViews.Drawn(Sky.Instance, Sea.Instance, Camera.main.transform.position)}");
             File.WriteAllText(Path.ChangeExtension(benchFile, ".weather.txt"), drew.ToString());
             // (What each part of the game cost the main thread in this view, beside the table.)
+            garbage.AppendLine(string.Format(inv, "{0},{1:0},{2:0},{3:0},{4},{5:0.0},{6}", v.name, t.garbageThread, t.garbageProfiler, t.garbageHeap, t.collections, t.seconds > 0 ? t.collections * 60.0 / t.seconds : 0, t.frames));
+            File.WriteAllText(Path.ChangeExtension(benchFile, ".garbage.txt"), garbage.ToString());
             costs.AppendLine("== " + v.name).AppendLine(Cost.Report());
             File.WriteAllText(Path.ChangeExtension(benchFile, ".costs.txt"), costs.ToString());
             sb.AppendLine(string.Format(inv, "{0},{1:0.0},{2:0.00},{3:0.00},{4:0.00},{5:0.00},{6:0.00},{7:0.00},{8},{9:0.00},{10}",
-                v.name, t.frame > 0 ? 1000.0 / t.frame : 0, t.frame, t.main, t.render, t.gpu, t.p99, t.worst, t.frames, t.overLongShare, hitches));
+                v.name, t.frame > 0 ? 1000.0 / t.frame : 0, t.frame, t.main, t.render, t.gpu, t.p99, t.worst, t.frames, t.overLongShare, Hitches()));
             File.WriteAllText(benchFile, sb.ToString());
         }
         Application.Quit();

@@ -4,7 +4,7 @@ public static class Every<T> where T : UnityEngine.Object
 {
     static List<T> all = new();
 
-    public static IReadOnlyList<T> All => all;
+    public static List<T> All => all;
 
     public static void Join(T one)
     {

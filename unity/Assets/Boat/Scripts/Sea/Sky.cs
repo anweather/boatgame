@@ -933,20 +933,24 @@ public partial class Sky : MonoBehaviour
             if (!readingShadow && SystemInfo.supportsAsyncGPUReadback)
             {
                 readingShadow = true;
-                UnityEngine.Rendering.AsyncGPUReadback.Request(shadows, 0, shadowTexels / 2 - 1, 2, shadowTexels / 2 - 1, 2, 0, 1, TextureFormat.R16, r =>
-                {
-                    readingShadow = false;
-                    if (r.hasError) return;
-                    var d = r.GetData<ushort>();
-                    float sum = 0f;
-                    for (int i = 0; i < d.Length; i++) sum += d[i] / 65535f;
-                    if (d.Length > 0) shadowWanted = sum / d.Length;
-                });
+                UnityEngine.Rendering.AsyncGPUReadback.Request(shadows, 0, shadowTexels / 2 - 1, 2, shadowTexels / 2 - 1, 2, 0, 1, TextureFormat.R16, shadowRead ??= ShadowRead);
                 if (!Application.isPlaying) UnityEngine.Rendering.AsyncGPUReadback.WaitAllRequests();
             }
         }
         shadowHere = Mathf.Lerp(shadowHere, shadowWanted, 1f - Mathf.Exp(-GameClock.Step / 0.4f));
         Shader.SetGlobalFloat(ShadowHereId, shadowHere);
+    }
+
+    System.Action<UnityEngine.Rendering.AsyncGPUReadbackRequest> shadowRead;
+
+    void ShadowRead(UnityEngine.Rendering.AsyncGPUReadbackRequest r)
+    {
+        readingShadow = false;
+        if (r.hasError) return;
+        var d = r.GetData<ushort>();
+        float sum = 0f;
+        for (int i = 0; i < d.Length; i++) sum += d[i] / 65535f;
+        if (d.Length > 0) shadowWanted = sum / d.Length;
     }
 
     [System.NonSerialized] byte[] storms; // (not kept over a reload of the scripts: it would come back empty)

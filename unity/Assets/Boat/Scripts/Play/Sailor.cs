@@ -465,7 +465,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
         {
             move = Vector2.zero;
             look = Vector2.zero;
-            hand = new[] { false, false };
+            hand[0] = hand[1] = false;
         }
         yaw += look.x;
         if (Pose == Rest.Pose.Lying || OnEdge) yaw = Rest.Facing(yaw, BodyYaw);

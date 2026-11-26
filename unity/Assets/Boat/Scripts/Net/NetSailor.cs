@@ -25,6 +25,7 @@ public class NetSailor : NetworkBehaviour, IShared, ICrewMember
     public bool Digging => (sandShut.Value & 1) != 0;
     readonly Vector2[] sandOffsets = new Vector2[2], sandFlat = new Vector2[2];
     readonly Vector3[] sandAt = new Vector3[2];
+    readonly Vector3[] shownHands = new Vector3[2], shownFeet = new Vector3[2];
     readonly bool[] sandClosed = new bool[2];
     static readonly System.Collections.Generic.List<SandPatchPlan.Stamp> sandStamps = new();
     readonly NetworkVariable<NetworkBehaviourReference> shoving = new(default, NetworkVariableReadPermission.Everyone, Mine);
@@ -449,9 +450,11 @@ public class NetSailor : NetworkBehaviour, IShared, ICrewMember
             return;
         }
 
-        var hand = new Vector3[2];
+        var hand = shownHands;
+        hand[0] = hand[1] = Vector3.zero;
         Vector3 hips, knees;
-        var foot = new Vector3[2];
+        var foot = shownFeet;
+        foot[0] = foot[1] = Vector3.zero;
         if (swims)
         {
             // A breaststroke, on its own beat.
