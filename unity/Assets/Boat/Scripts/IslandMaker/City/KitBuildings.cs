@@ -5,12 +5,12 @@ using UnityEngine;
 public sealed class KitType
 {
     public readonly string name, tells;
-    public readonly BuildingRole role;
+    public readonly KitRole role;
     public readonly bool open;
     public readonly float frontage, depth;
     public readonly System.Action<KitRecipe> make;
 
-    public KitType(string name, BuildingRole role, bool open, float frontage, float depth, System.Action<KitRecipe> make, string tells)
+    public KitType(string name, KitRole role, bool open, float frontage, float depth, System.Action<KitRecipe> make, string tells)
     {
         this.name = name;
         this.role = role;
@@ -45,13 +45,13 @@ public sealed class KitCity
         string n = name.Trim().ToLowerInvariant();
         foreach (var t in types)
             if (t.name == n) return t;
-        BuildingRole? role = n switch
+        KitRole? role = n switch
         {
-            "house" or "houses" or "residential" => BuildingRole.House,
-            "great" or "great building" or "landmark" or "temple" => BuildingRole.Great,
-            "market" or "market square" => BuildingRole.Market,
-            "shop" => BuildingRole.Shop,
-            "work" or "industrial" => BuildingRole.Work,
+            "house" or "houses" or "residential" => KitRole.House,
+            "great" or "great building" or "landmark" or "temple" => KitRole.Great,
+            "market" or "market square" => KitRole.Market,
+            "shop" => KitRole.Shop,
+            "work" or "industrial" => KitRole.Work,
             _ => null,
         };
         if (role == null) return null;
@@ -99,7 +99,7 @@ public static class KitBuildings
         var c = City(city);
         var t = c?.Piece(piece);
         if (t == null) return null;
-        var r = new KitRecipe(c.id, t.name, BuildingRole.Furniture, false, t.frontage, t.depth, 0);
+        var r = new KitRecipe(c.id, t.name, KitRole.Furniture, false, t.frontage, t.depth, 0);
         t.make(r);
         return r;
     }

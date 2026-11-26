@@ -206,7 +206,7 @@ public static class BuildingSheet
                 foreach (var (line, k) in Wrap(t.tells, (int)(w / 5.6f)).Select((l, k) => (l, k)).Take(3)) s.Text(cx, ty + TextLine * (3f + k), line, 10f);
             });
         }
-        var house = c.types.First(t => t.role == BuildingRole.House);
+        var house = c.types.First(t => t.role == KitRole.House);
         var plots = Enumerable.Range(0, 8).Select(i => new Vector2(house.frontage + (i % 3 == 1 ? 1f : 0f), house.depth)).ToList();
         var street = KitBuildings.Street(c.id, house.name, plots, 5);
         float sw = plots.Sum(p => p.x) * Scale;

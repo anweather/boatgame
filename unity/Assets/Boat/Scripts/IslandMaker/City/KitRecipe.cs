@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // A building or a piece of furniture as a building kit recipe (C31, D18): the parts it is made of, each as plain shapes with their looks, in a plot's frame (x along the street from the plot's left corner, z back from the street, y up from the ground); the whole thing near, a block with its roof's shape and wall's colour for the middle distance, and for an open building its inside (floor, inner walls, what stands in it); its doors on the street side, where one sits or lies, and the house's seeded variety. Unity's kit draws what it lists; the recipe knows nothing of Unity.
-public enum BuildingRole { House, Great, Market, Shop, Work, Street, Furniture }
+public enum KitRole { House, Great, Market, Shop, Work, Street, Furniture }
 
 public readonly struct KitDoor
 {
@@ -82,7 +82,7 @@ public readonly struct KitVariant
 public sealed class KitRecipe
 {
     public readonly string city, type;
-    public readonly BuildingRole role;
+    public readonly KitRole role;
     public readonly bool open;
     public readonly float frontage, depth;
     public readonly int seed;
@@ -102,7 +102,7 @@ public sealed class KitRecipe
     List<KitSolid> into;
     int current = -1;
 
-    public KitRecipe(string city, string type, BuildingRole role, bool open, float frontage, float depth, int seed, KitVariant variant = default)
+    public KitRecipe(string city, string type, KitRole role, bool open, float frontage, float depth, int seed, KitVariant variant = default)
     {
         this.city = city;
         this.type = type;
