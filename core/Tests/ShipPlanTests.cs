@@ -406,7 +406,7 @@ public class ShipPlanTests
         Assert.That(d.mass, Is.EqualTo(ShipPlan.Weights.Sum(p => p.mass)).Within(1f));
         Assert.That(-d.depth + d.centreOfMassHeight, Is.EqualTo(ShipPlan.CentreOfMass - ShipPlan.BallastLower).Within(1e-4f), "her weight's middle is the plan's, lowered by BallastLower");
         Assert.That(d.masts, Is.EqualTo(ShipPlan.Masts.Length));
-        Assert.That(d.sailArea, Is.EqualTo(ShipPlan.Masts.Sum(ShipPlan.SailArea)).Within(0.01f));
+        Assert.That(d.sailArea, Is.EqualTo(ShipPlan.Masts.Sum(ShipPlan.SailArea) * ShipPlan.SailCut).Within(0.01f));
         Assert.That(ShipPlan.Weights.Last().mass, Is.GreaterThan(0f), "ballast left to fill her weight");
         for (int m = 0; m < d.masts; m++)
             Assert.That(d.mastForward + BoatStep.MastOffset(d, m), Is.EqualTo(ShipPlan.Masts[m].z).Within(1e-4f), $"the {ShipPlan.Masts[m].name} where the sail pushes");
