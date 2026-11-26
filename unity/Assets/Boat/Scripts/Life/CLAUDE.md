@@ -45,6 +45,15 @@ sea grass and weed from the island's seed, a patch of bed at a time, each
 thing stood on the bed as drawn (`Look/ReefShape`, `Reef.shader`, swaying);
 and the rock roofs of the tunnels under the reef (`IslandPlan.Tunnels`).
 
+**A patch's work is spread (T90):** each patch first measures where a tunnel's roof would be (`Reef.RoofHeights`,
+two of the island's heights at each point of a 0.7 m grid, about 15 ms on the PC) on a worker thread, then grows its
+rows, as many a frame as fit `FrameWork` (each row `RowWork` and the points it adds: a row with nothing in it about
+0.15 ms on the PC, and 0.17 ms more a thousand points), then makes its mesh (`ReefShape.Building`) a step a frame: its points, colours and sway;
+its triangles; its normals; its bounds. Before, the roof's grid was measured in the frame the patch began, for every
+patch of an island with tunnels, so aboard off the village about 26 frames a minute took 18 to 22 ms. Under the
+scripted clock (`GameClock.Scripted`) a patch is made as before (`RowsAFrame`, 6 rows a frame, the roof's grid and the
+mesh in one frame each), so a scripted run's lines are the same.
+
 ## Other shapes from numbers (`Look/`)
 
 - `PalmShape`: a palm grown from numbers; `PalmPlan` (core, B92) its numbers: the lean, where the crown

@@ -40,6 +40,8 @@ public class Reef : MonoBehaviour
     float nextLook;
 
     public const int RowsAFrame = 6;
+    public const int RowWork = 900, FrameWork = 5000, MostStepsAFrame = 64;
+    static readonly object NextFrame = new();
     IEnumerator growing;
     (int island, int x, int z) growingKey;
     Patch growingPatch;
@@ -135,9 +137,14 @@ public class Reef : MonoBehaviour
             growing = Grow(make.plan, make.x, make.z, growingPatch);
         }
         if (growing == null) return;
-        for (int row = 0; row < RowsAFrame; row++)
+        int most = GameClock.Scripted ? RowsAFrame : MostStepsAFrame;
+        for (int row = 0; row < most; row++)
         {
-            if (growing.MoveNext()) continue;
+            if (growing.MoveNext())
+            {
+                if (growing.Current == NextFrame) break;
+                continue;
+            }
             patches[growingKey] = growingPatch;
             growing = null;
             growingPatch = null;
@@ -152,14 +159,22 @@ public class Reef : MonoBehaviour
     IEnumerator Grow(IslandPlan plan, int x, int z, Patch made)
     {
         var corner = plan.centre + new Vector2(x * patch, z * patch);
-        Roof(plan, corner, made, $"{plan.seed} {x} {z}");
+        var roofing = Roof(plan, corner, made, $"{plan.seed} {x} {z}");
+        while (roofing.MoveNext()) yield return roofing.Current;
 
         var shape = shaper;
         shape.Again(plan.seed * 7919 + x * 613 + z * 104729);
         const float step = 0.8f;
+        int work = 0;
         for (float dz = 0f; dz < patch; dz += step)
         {
+            if (!GameClock.Scripted && work >= FrameWork)
+            {
+                work = 0;
+                yield return NextFrame;
+            }
             yield return null;
+            int before = shape.verts.Count;
             for (float dx = 0f; dx < patch; dx += step)
             {
                 // (Every step draws its numbers whether or not anything grows there, so a thing's look
@@ -207,8 +222,17 @@ public class Reef : MonoBehaviour
                 }
                 else shape.Grass(at, Mathf.Min(0.45f + 0.6f * big, room), new Color(0.2f, 0.55f, 0.28f)); // sea grass on the sand, in beds
             }
+            work += RowWork + shape.verts.Count - before;
         }
-        if (shape.verts.Count > 0) made.growth = shape.Build($"Reef {plan.seed} {x} {z}");
+        if (shape.verts.Count == 0) yield break;
+        if (GameClock.Scripted)
+        {
+            made.growth = shape.Build($"Reef {plan.seed} {x} {z}");
+            yield break;
+        }
+        yield return NextFrame;
+        var building = shape.Building($"Reef {plan.seed} {x} {z}", m => made.growth = m);
+        while (building.MoveNext()) yield return NextFrame;
     }
 
     static void One(ReefShape shape, Vector3 at, float kind, float size, Color colour, float room)
@@ -230,29 +254,45 @@ public class Reef : MonoBehaviour
         return height > -999f;
     }
 
-    // A tunnel's roof where it crosses this patch: the reef's own rock, as high as the reef stands with
-    // its tunnels left out, a slab over the channel the ground has cut through it. It is ground for
-    // boats and feet (a collider), it darkens the tunnel under it, and things grow on it.
-    void Roof(IslandPlan plan, Vector2 corner, Patch made, string name)
+    public sealed class RoofGrid
     {
-        if (plan.Tunnels == 0) return;
-        const float g = 0.7f;
-        int n = Mathf.CeilToInt(patch / g);
-        // The reef's height with and without its tunnels, at the patch's grid and one step beyond it
-        // each way (so a roof's edge is found the same from the patch on either side).
-        var top = new float[n + 3, n + 3];
-        var cut = new bool[n + 3, n + 3];
-        bool any = false;
+        public float[,] top;
+        public bool[,] cut;
+        public bool any;
+    }
+
+    public static RoofGrid RoofHeights(IslandPlan plan, Vector2 corner, int n, float g, float roofThick)
+    {
+        var grid = new RoofGrid { top = new float[n + 3, n + 3], cut = new bool[n + 3, n + 3] };
         for (int j = -1; j <= n + 1; j++)
             for (int i = -1; i <= n + 1; i++)
             {
                 var xz = corner + new Vector2(i * g, j * g);
                 float whole = plan.Shape(xz, out _, out _, out _, false);
-                top[i + 1, j + 1] = whole;
-                cut[i + 1, j + 1] = whole - plan.Shape(xz, out _, out _, out _) >= roofThick && whole < -0.3f;
-                any |= cut[i + 1, j + 1];
+                grid.top[i + 1, j + 1] = whole;
+                grid.cut[i + 1, j + 1] = whole - plan.Shape(xz, out _, out _, out _) >= roofThick && whole < -0.3f;
+                grid.any |= grid.cut[i + 1, j + 1];
             }
-        if (!any) return;
+        return grid;
+    }
+
+    IEnumerator Roof(IslandPlan plan, Vector2 corner, Patch made, string name)
+    {
+        if (plan.Tunnels == 0) yield break;
+        const float g = 0.7f;
+        int n = Mathf.CeilToInt(patch / g);
+        float thickness = roofThick;
+        RoofGrid grid;
+        if (GameClock.Scripted) grid = RoofHeights(plan, corner, n, g, thickness);
+        else
+        {
+            var measuring = System.Threading.Tasks.Task.Run(() => RoofHeights(plan, corner, n, g, thickness));
+            while (!measuring.IsCompleted) yield return NextFrame;
+            grid = measuring.Result;
+        }
+        if (!grid.any) yield break;
+        var top = grid.top;
+        var cut = grid.cut;
         bool Roofed(int i, int j) => i >= -1 && j >= -1 && i <= n && j <= n && cut[i + 1, j + 1] && cut[i + 2, j + 1] && cut[i + 1, j + 2] && cut[i + 2, j + 2];
 
         var verts = new List<Vector3>();
@@ -279,7 +319,7 @@ public class Reef : MonoBehaviour
                 if (!Roofed(i, j - 1)) Quad(At(i + 1, j, 0f), At(i + 1, j, roofThick), At(i, j, roofThick), At(i, j, 0f), shade * 0.8f);
                 if (!Roofed(i, j + 1)) Quad(At(i, j + 1, 0f), At(i, j + 1, roofThick), At(i + 1, j + 1, roofThick), At(i + 1, j + 1, 0f), shade * 0.8f);
             }
-        if (verts.Count == 0) return;
+        if (verts.Count == 0) yield break;
         var mesh = new Mesh { name = "Tunnel roof " + name, hideFlags = HideFlags.DontSave, indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
         mesh.SetVertices(verts);
         mesh.SetColors(colors);
