@@ -1,0 +1,50 @@
+{
+  "theme": "cone",
+  "name": "the terraced cone",
+  "rhythm": "the forecasters: short formal pronouncements of three to six words, mostly in the future tense, a pause between; they read the plume a day ahead and call down terraces, so they say what will come and never guess",
+  "greetings": ["The plume stands.", "A clear reading to you.", "And a long one.", "You came in before the lean."],
+  "leaveTakings": ["Go while the lean holds.", "Be down before the lamps.", "The fire will keep."],
+  "yes": ["It will.", "So it will be."],
+  "no": ["It will not.", "Not on this wind."],
+  "thanks": ["That will be told up the Stair.", "The fire will know your name."],
+  "oaths": ["By the fire.", "As the plume leans.", "On every step."],
+  "sayings": [
+    "The plume tells before the sky does.",
+    "Read it at dawn, or read it in the sea.",
+    "A level street, a steep life.",
+    "Heavy below, light above.",
+    "Stone that floats is still stone.",
+    "Leave the steps, lose the foot.",
+    "Smoke goes down; so do fools.",
+    "Every door has its blossom.",
+    "Glass cuts both ways.",
+    "Seen coming is half met.",
+    "The fire is kept, not made.",
+    "Count arches, not steps.",
+    "A goat knows the Stair better than a captain."
+  ],
+  "ownWords": [
+    { "word": "the reading", "meaning": "the plume's lean at dawn, and so the next day's wind" },
+    { "word": "the lean", "meaning": "which way the plume bends" },
+    { "word": "the other morning", "meaning": "the mountain waking; never said plainly" },
+    { "word": "the low air", "meaning": "the fumes that lie in the hollows at night" },
+    { "word": "a ring", "meaning": "one terrace street" },
+    { "word": "an arch", "meaning": "the lava gate over the Stair every tenth terrace; a measure of height" },
+    { "word": "plume side", "meaning": "the side of the mountain the plume leans toward, downwind" },
+    { "word": "clear side", "meaning": "the side the plume leans away from, upwind" },
+    { "word": "a blossom", "meaning": "a gift given at the door, from the ohia in the trough" },
+    { "word": "keeper", "meaning": "a fire-keeper" },
+    { "word": "glass", "meaning": "obsidian" },
+    { "word": "a floater", "meaning": "a piece of pumice, and a light-headed person" }
+  ],
+  "tics": [
+    "looks up at the plume before answering anything that matters",
+    "shows a lean with a flat hand tilted",
+    "counts terraces on the fingers when giving the way",
+    "ends a pronouncement with a short \"So.\"",
+    "a knapper turns a blade over in one hand while talking",
+    "a goat-leader keeps a hand on the rope"
+  ],
+  "landmarks": ["the Stair", "the arches over the Stair", "the market's ring", "the fire temple", "the plume watchtower", "the black-sand shore", "the tether stones", "the red doors", "plume side and clear side"],
+  "neverSaid": ["Maybe.", "Who knows.", "With luck.", "the mountain's waking by its name"]
+}
