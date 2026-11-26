@@ -118,6 +118,14 @@ New ones are added here by the curator, newest last.
 - A sandcastle crumbles underfoot where it is trodden.
 - The golden pictures: a fresh contact sheet is made from the 0.0.13 build, each known fault beside its picture; the user looks at it during that playtest.
 
+## The curator's rulings on the streets, talk and buildings jobs (2026-11-26)
+
+- **A city's plan may cost twice what it did** (190 to 780 ms, C35): a city is laid once, on a worker.
+- **People keep to the main ways** (a lane costs 1.8 times its length in their walks, C35), so a day's walk is 1.4 to 1.6 times the straight line.
+- **The wave reaches 5 m and a reason in passing comes at most every 90 s** (K32), until a playtest says otherwise.
+- **Watchers who live too far from their post sleep there** (K32).
+- Waiting on the user: signs on every lane or only on streets; ships ordered or only mended at the hulks and the white grid; the builders' proposed burial grounds (bone garden, chalk barrow, drowned bell); more workplaces in the plans so fewer work at their own door.
+
 ## Releases
 
 - 2026-11-24: `v0.0.11-alpha` published at the user's word on 9c67f93a, and `main` moved to it; its slow set: guards 15
