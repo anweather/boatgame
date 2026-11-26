@@ -443,7 +443,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   a player their own (the `own` and `dock` tests). `tools/measure/boats/bell.mjs [--film <folder>]`.
   **Resting (B197's rule kept):** a moored raft rests
   (`Boat.Settle`): its hull off, its body kinematic, set each physics step on the sea's height there and laid to its
-  slope (`Boat.Ride`, five heights a step), the sail not shaped; it stirs (`Boat.Stir`) when someone is aboard,
+  slope (`Boat.Ride`, five heights a step; over 300 m from the camera every fourth step, T85), the sail not shaped; it stirs (`Boat.Stir`) when someone is aboard,
   something lies on it, it is untied, shoved, or struck by a moving body, and an own raft rests again after 15 s
   tied, empty and still. Only the host rests a boat (a copy is moved by the host). An own raft tied to a post is saved tied, and loads tied to the same post on the same line (B226, save version 16; `measure/land/landing.mjs tied`). `measure/land/landing.mjs moored`;
   `make/net.mjs <folder> 1000 local moored` (`../Net/CLAUDE.md`).

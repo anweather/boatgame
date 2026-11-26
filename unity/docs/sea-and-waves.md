@@ -750,6 +750,16 @@ lie 20, 18, 13, 7 and 3.
 - `ProjectSettings/TimeManager.asset`: Unity runs at most 0.1 s of physics after a slow frame (was 0.333, up to 26
   steps at 80 a second), so one stall no longer makes the next frame several times as long.
 - The wind lines' points are set by array (`LineRenderer.SetPositions`).
+- **Every hull's sea asked once a step (T85):** the first `Hull.FixedUpdate` of a physics step schedules every working
+  hull's corners (`SeaSampler.Schedule`) and gunwale breaking (`Sea.BreakingAhead`) on the worker threads, each hull with
+  its own `SeaAhead` (its packed waves, places and answers), and waits on them all once; each hull's `HullWater.Step` then
+  asks its `SeaAhead`, which hands over the answers only for the same places on the same sea (the clock, the origin,
+  the level), else asks the sea as before. The waits on workers went from two a hull a step to one a step; the
+  answers are the same to the bit (the quick scripted run unchanged). A resting boat over 300 m from the camera is
+  ridden every fourth step (`Boat.RidesNear`, `FarRidesEvery`). Not done, because it moves the answers: the single
+  point as a Burst call (Burst's sines differ from Mono's in the last bits, up to 36 microns of height; the quick run's
+  number moved, on the branch `task/T85-burst-point`). `node tools/measure/play/stall.mjs` forces a stall and counts the
+  next frame's physics steps against the cap.
 
 ## Checks
 
