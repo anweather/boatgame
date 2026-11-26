@@ -461,7 +461,7 @@ public class CityBuildingsTests
                 Assert.IsFalse(r.Rides, t.name);
                 Assert.Greater(Vector3.Distance(r.hinge.at, r.hinge.restsOn), 1f, t.name);
             }
-            else if (t.name == "mooring pile" || t.name == "half-sunk hull" || t.name == "small hull") Assert.IsFalse(r.Rides, t.name);
+            else if (t.name == "mooring pile" || t.name == "half-sunk hull" || t.name == "small hull" || t.name == "fish landing" || t.name == "drowned bell") Assert.IsFalse(r.Rides, t.name);
             else
             {
                 Assert.IsTrue(r.Rides, t.name);
@@ -596,6 +596,6 @@ public class CityBuildingsTests
             }
         }
         Assert.AreEqual("flint house", CityThemes.Find("chalk").Of(BuildingRole.House).kit);
-        Assert.AreEqual("half-sunk hull", System.Array.Find(CityThemes.Find(CityThemes.Hulks).buildings, b => b.name == "drowned bell").kit);
+        Assert.AreEqual("drowned bell", System.Array.Find(CityThemes.Find(CityThemes.Hulks).buildings, b => b.name == "drowned bell").kit);
     }
 }

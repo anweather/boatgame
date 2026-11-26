@@ -43,8 +43,8 @@ and the sailing word follows once in brackets.
   takes), a feast's catch, a fetch or a carry near by. So the raft and the canoe have a paid job about every half hour.
 
 **Berth**
-: A hull's place in the city of lashed hulks (C30): a flagship, a great hull, a middling hull, a small hull, a half-sunk hull or a
-  deckhouse, each a plot afloat, riding the sea's own height and working against its neighbours.
+: A hull's place in the city of lashed hulks (C30): each plot afloat, riding the sea's own height and working against its
+  neighbours; its `berth` names the boat whose lines its hull is (the ship's, the longship's or the motor canoe's, C36).
 
 **City region** and **distance share**
 : The great city an island's people look to (C30, `CityRegions`): the nearest across the sea and the wrap, or the nearer

@@ -69,24 +69,10 @@ Magoth's plots by zone: dwelling 93%, waterfront 2%, market 2%, craft 2%, civic 
 
 ## The kit recipe of each building
 
-Every building type names the kit recipe it is raised from (C32): here the hull it sits in, its `berth`, from the hulks'
-own kit (`hulks`).
-
-| Building type | Raised from | |
-|---|---|---|
-| flagship | flagship | its own |
-| middling hull | middling hull | its own |
-| half-sunk hull | half-sunk hull | its own |
-| great hull | great hull | its own (the kit's great hull is the fish market; here it is the store) |
-| inn | middling hull | borrowed |
-| breaking yard | great hull | borrowed: no yard recipe yet |
-| tar boiler, smokehouse, net loft | deckhouse | borrowed |
-| chandler, salvage seller, rope maker, fishmonger | small hull | borrowed, each with its own sign |
-| fish landing | small hull | borrowed |
-| drowned bell | half-sunk hull | borrowed |
-
-The kit's deckhouse is drawn "open as the chandler's", but the chandler is raised as a small hull and the deckhouse
-holds the works.
+Every building type is raised from a kit recipe of its own name in the hulks' own kit (`hulks`, C36): each a hull of
+the boats' own lines dressed for what is done there, none borrowed and none merged. Its `berth` names the boat whose
+lines its hull is: the ship's for the flagship, the great hull and the breaking yard; the motor canoe's for the net loft
+and the fish landing; the longship's for the rest. What each recipe is: [architecture](architecture.md).
 
 ## This city's towns
 

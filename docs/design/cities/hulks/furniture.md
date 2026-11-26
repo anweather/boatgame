@@ -28,11 +28,11 @@ berths and the rope coil stand in none yet.
 | Piece | Kind | Made of | Size (m) | Where it stands | Sit or lie |
 |---|---|---|---|---|---|
 | hammock (the berths) | bed | four worn posts, two plank bunks, fresh lee boards, sailcloth mattresses | 2.2 x 0.9, 2.0 high | none yet | lie 2, the lower at 0.49 m, the upper at 1.44 m |
-| sea chest | store | tarred plank, wider at its foot than its lid, a worn lid, rope beckets | 1.0 x 0.6, 0.5 high | the deckhouse, the flagship | sit 2, at 0.46 m |
+| sea chest | store | tarred plank, wider at its foot than its lid, a worn lid, rope beckets | 1.0 x 0.6, 0.5 high | the flagship, the inn, the chandlery, the salvage hull | sit 2, at 0.46 m |
 | rope coil | seat | a hawser flaked down in a flat coil | 0.7 x 0.7, 0.3 high | none yet | sit 1, on the floor at 0.28 m |
-| capstan table | table | a worn capstan drum, a round of planks, its fresh bars | 1.4 x 1.4, 0.8 high | the deckhouse, the flagship | |
-| lantern hook | lamp | a worn post, a short fresh yard, rope, an oiled sailcloth lantern | 1.0 x 0.4, 2.2 high | the deckhouse, the flagship | |
-| net rack | its own | two worn posts and a bar, hung with rope net | 2.4 x 0.6 | along every hulk's rail and on the flagship's deck by the fish market (in the kit: the deckhouse, the great hull, the small hull) | |
+| capstan table | table | a worn capstan drum, a round of planks, its fresh bars | 1.4 x 1.4, 0.8 high | the flagship, the inn | |
+| lantern hook | lamp | a worn post, a short fresh yard, rope, an oiled sailcloth lantern | 1.0 x 0.4, 2.2 high | the flagship, the inn, the shop hulls | |
+| net rack | its own | two worn posts and a bar, hung with rope net | 2.4 x 0.6 | along every hulk's rail and on the flagship's deck by the fish market (in the kit: the chandlery, the fish landing, the fish market, the small hull) | |
 | hatch stall | stall | a worn hatch cover on two kegs, a fresh boom on one post, a scrap of sail | 2.0 x 1.2, 2.4 high | the flagship's deck, the great hull | |
 | galley stove | hearth | a tarred box of sand, stone hearthstones, four worn posts, a tarred hood and pipe | 1.2 x 0.9, 2.4 high | the flagship | |
 | thwart bench | seat | a fresh thwart on two worn kegs | 1.8 x 0.5, 0.5 high | the flagship | sit 2, at 0.45 m |
@@ -84,7 +84,7 @@ one end, resting free on the other.
 
 The city's mark is the knotted hawser: on the quay over the words of its name, and on the flagship alone. The city's
 sign piece is a carved figurehead at the end of a spar run out slanting from a bitt, a tarred board with white letters
-hung under the spar. The deckhouse's own hung sign still uses the shared bracket (`KitBuildings.Sign`, C33 left the
+hung under the spar. The shop hulls' own hung signs still use the shared bracket (`KitBuildings.Sign`, C33 left the
 shops' signs as they were): a carved figurehead on a fresh bracket. A shop's picture is its trade's (a sail, an anchor,
 a knot, a fish, a lantern) and its words are the shop's name. The lettering (`HulkKit.City`): letters painted white on a
 tarred board; the flagship's name carved across her stern. Street names are words alone at the street's ends (Nime

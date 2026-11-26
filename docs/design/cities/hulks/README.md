@@ -36,8 +36,8 @@ height, so the rise is never a surprise: it is the swell, seen coming).
    bollards, mooring piles, lanterns overhead.
 3. The ring, the second major street, a ring of plank round the flagship; off it, the minor streets run across the wind
    between the rows of hulls, and ladders go down into every hull.
-4. The shops along the ring, each in a deckhouse built along a longship's hull, its sign a carved figurehead over a
-   tarred board: the chandlery (a sail), the salvage hull (an anchor), the rope hull (a knot), the fish hull (a fish),
+4. The shops along the ring, each a longship's hull dressed for its trade (a tent of sail, sheer legs, a rope walk,
+   racks of fish), its sign a carved figurehead over a tarred board: the chandlery (a sail), the salvage hull (an anchor), the rope hull (a knot), the fish hull (a fish),
    and the inn (a lantern).
 5. The market on the flagship's own deck, 60 m from the quay at Magoth: hatch-cover stalls on kegs under scraps of sail,
    a well-head, troughs.

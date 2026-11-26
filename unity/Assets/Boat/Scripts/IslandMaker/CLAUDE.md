@@ -337,9 +337,10 @@ roles (wall, frame, roof, panel, footing) are filled from that biome's own stone
    be cut loose; the market on the flagship's deck; the rich in the high sterns upwind, the poor in half-sunk hulls. The
    breaking yard at the edge where new wrecks are warped in. Materials: the hulls of its own biome's wrecks (`Biome.wrecks`),
    worn plank, tarred plank, rope and sailcloth (the kit's WornPlank, Tarred, Rope, Sail). Berths: flagship 14 x 50, great
-   hull 12 x 36, middling hull 8 x 26, small hull 6 x 16, half-sunk hull 7 x 20, deckhouse 6 x 10; boardwalk spans are its
-   streets, mooring piles its furniture. From the sea: a thicket of masts with no ship under way, lanterns swinging in rows
-   at night, the sound of hulls grinding and rigging. Only here: bring a wreck in and watch it become a street.
+   hull 12 x 36, middling hull 8 x 26, half-sunk hull 7 x 20, the shops 6 x 16, the works 6 x 10, each hull lying along its
+   plot from its stern at the street, each type raised from its own recipe (C36); boardwalk spans are its streets, mooring
+   piles its furniture. From the sea: a thicket of masts with no ship under way, lanterns swinging in rows at night, the
+   sound of hulls grinding and rigging. Only here: bring a wreck in and watch it become a street.
 
 ### What Unity's half draws (not built)
 

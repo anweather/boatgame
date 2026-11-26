@@ -465,8 +465,7 @@ public static class CityThemes
         };
         Finish(hulks, "great hull", "drowned bell");
         foreach (var b in hulks.buildings)
-            b.berth = b.role == BuildingRole.Great ? "flagship" : b.role == BuildingRole.House || b.name == "inn" ? "middling hull" : b.role == BuildingRole.PoorHouse || b.role == BuildingRole.Sacred ? "half-sunk hull"
-                : b.role == BuildingRole.Store || b.role == BuildingRole.Shipyard ? "great hull" : b.role == BuildingRole.Works && b.name != "fish landing" ? "deckhouse" : "small hull";
+            b.berth = b.role == BuildingRole.Great || b.role == BuildingRole.Store || b.role == BuildingRole.Shipyard ? "ship" : b.name == "net loft" || b.name == "fish landing" ? "motor canoe" : "longship";
         hulks.majors = "a ring: the gangway from the landing out to the flagship and the ring of plank round it";
         hulks.zoning = "by the wind and the fire: the tar boilers and smokehouses downwind on the outermost hulls, where a burning hull can be cut loose; the market on the flagship's deck; the rich in the high sterns upwind, the poor in the half-sunk hulls downwind";
         Finish(chalk, "warehouse", "burial ground");
@@ -509,7 +508,7 @@ public static class CityThemes
         hulks.kit = "hulks";
         foreach (var b in hulks.buildings)
         {
-            b.kit = b.berth;
+            b.kit = b.name;
             b.kitCity = hulks.kit;
         }
         chalk.leastFront = 8f;
