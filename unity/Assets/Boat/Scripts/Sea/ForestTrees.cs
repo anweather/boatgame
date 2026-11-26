@@ -105,7 +105,7 @@ public static class ForestTrees
                     Kind.Spruce => Mathf.Lerp(SpruceShortest, SpruceTallest, grow),
                     Kind.Aspen => Mathf.Lerp(AspenShortest, AspenTallest, grow),
                     _ => Mathf.Lerp(Shortest, Tallest, grow),
-                } * Tops(plan, t, xz, h, index, kind);
+                } * Tops(plan, t, xz, h, index, kind, c);
                 float girth = height * Mathf.Lerp(0.085f, 0.12f, U(plan, index, 11)) * (kind == Kind.Aspen ? 0.6f : kind == Kind.Spruce ? 0.8f : 1f);
                 float lean = Mathf.Lerp(0f, 1.5f, U(plan, index, 12)) + slope * 1.5f;
                 Add(plan, t, kind, xz, height, girth, lean, index, near, trees, n, step, drawn, c);
@@ -117,9 +117,12 @@ public static class ForestTrees
         return trees;
     }
 
-    public static float Tops(IslandPlan plan, TallLand t, Vector2 xz, float here, int index, Kind kind)
+    public static float Tops(IslandPlan plan, TallLand t, Vector2 xz, float here, int index, Kind kind) => Tops(plan, t, xz, here, index, kind, new Tally());
+
+    static float Tops(IslandPlan plan, TallLand t, Vector2 xz, float here, int index, Kind kind, Tally c)
     {
         float round = 0f;
+        c.groundSamples += Round.Length;
         for (int k = 0; k < Round.Length; k++) round += plan.Height(xz + Round[k] * HollowAcross);
         float hollow = Mathf.Clamp((round / Round.Length - here) / HollowFull, -1f, 1f);
         float tops = (1f + hollow * HollowGrows) * Mathf.Lerp(StandLowest, StandHighest, Stands(plan, xz));

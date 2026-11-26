@@ -160,7 +160,7 @@ public static class Biomes
             beach = G("bone sand", 0.88f, 0.86f, 0.78f), low = G("kelp wrack", 0.30f, 0.30f, 0.16f), mid = G("rib arches", 0.80f, 0.78f, 0.70f),
             high = G("skull hill", 0.92f, 0.90f, 0.84f), cliff = G("bone cliff", 0.78f, 0.76f, 0.68f),
             growth = new[] { "bull kelp", "sea kale" }, roams = new[] { "albatross", "elephant seal" }, fish = new[] { "hagfish", "squid" },
-            goods = new[] { "whalebone", "ambergris", "baleen" }, wrecks = new[] { "whaling ship" }, signs = new[] { "whales heading the same way", "albatross circling" },
+            goods = new[] { "whalebone", "ambergris", "baleen", "whale oil" }, wrecks = new[] { "whaling ship" }, signs = new[] { "whales heading the same way", "albatross circling" },
             oddity = "where the old whales come to die: their bones are the hills",
         },
         new Biome

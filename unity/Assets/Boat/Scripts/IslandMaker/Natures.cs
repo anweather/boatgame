@@ -676,6 +676,7 @@ public static class Natures
         Good("cone", "obsidian", 0.08f, 0.08f, 0.1f);
         Good("salt", "pink pigment", 0.86f, 0.46f, 0.56f);
         Good("whalefall", "baleen", 0.14f, 0.13f, 0.12f);
+        Good("whalefall", "whale oil", 0.78f, 0.62f, 0.30f);
         Good("giant", "giant's scale", 0.58f, 0.63f, 0.61f);
         Good("giant", "barnacle pearl", 0.91f, 0.89f, 0.85f);
         Good("mangrove", "tannin bark", 0.45f, 0.24f, 0.14f);

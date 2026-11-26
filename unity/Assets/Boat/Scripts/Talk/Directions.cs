@@ -381,11 +381,18 @@ public static class Directions
         return r;
     }
 
+    public const float OnTheStreet = 0.05f;
+
     public static TalkStreet MostOf(TalkLeg leg, TalkTown town)
     {
         var metres = new Dictionary<TalkStreet, float>();
         for (int j = 1; j < leg.path.Count; j++)
-            if (leg.on[j] == leg.on[j - 1]) metres[leg.on[j]] = (metres.TryGetValue(leg.on[j], out var x) ? x : 0f) + (leg.path[j] - leg.path[j - 1]).magnitude;
+        {
+            var middle = (leg.path[j] + leg.path[j - 1]) * 0.5f;
+            float step = (leg.path[j] - leg.path[j - 1]).magnitude;
+            foreach (var st in town.streets)
+                if (st.Distance(middle) < OnTheStreet) metres[st] = (metres.TryGetValue(st, out var x) ? x : 0f) + step;
+        }
         TalkStreet best = leg.street;
         float most = metres.TryGetValue(leg.street, out var own) ? own : 0f;
         foreach (var kv in metres)

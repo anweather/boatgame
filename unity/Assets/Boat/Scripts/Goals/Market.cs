@@ -7,7 +7,7 @@ public static class Market
 
     public static (string good, int milli)[] Wants = UsesWith(TimberUsedMilli);
 
-    public static (string good, int milli)[] UsesWith(int timberMilli) => new[] { ("timber", timberMilli), ("resin", 50), ("salt", 30), ("sailcloth", 20), ("flax", 50) };
+    public static (string good, int milli)[] UsesWith(int timberMilli) => new[] { ("timber", timberMilli), ("resin", 50), ("salt", 30), ("sailcloth", 20), ("flax", 50), ("whale oil", LuxuryMilli) };
 
     public static int WantedCount => Wants.Length;
 

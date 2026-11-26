@@ -84,6 +84,11 @@ into a settlement's chest; the goods spent are used up.
 - **Two shortages mended:** timber is used at `Market.TimberUsedMilli` (20, a fiftieth of a log a person a day; it was
   100, and the world had none by day 40), and weavers leave `Economy.WeaversLeaveDays` of flax (`weaversLeaveDays` on
   an economy; 0 is K22's way, when the world had no flax by day 10). `Market.Wants` is a setting: `UsesWith(milli)`.
+- **The cities' own goods** (the integration of 2026-11-28): whale oil (12, an 8 kg jar; made on the whalefall's islands,
+  the bone city's try-works; burned as lamp oil by every settlement, in `Market.Wants` at `LuxuryMilli`, so a settlement
+  that makes none starts with a week of it), the giant's scale (10, 3 kg) and the barnacle pearl (25, 0.02 kg; both made
+  on the giant's back, `Biomes.cs`, and wanted everywhere at a luxury's rate). A city that uses one more than another
+  (scale for the hulks' roofs and hulls) needs a use by place the economy does not have yet.
 
 `EconomyTests.TheCrewSpendsAndTheWorldKeepsItsCoins` prints the hundred days before (K22's crew and rules), mended
 only, and after (the crew that spends, on K27's rules): the crew's share of the coins, each chest, timber and flax

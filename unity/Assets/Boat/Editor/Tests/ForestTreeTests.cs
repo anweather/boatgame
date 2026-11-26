@@ -271,7 +271,7 @@ public class ForestTreeTests
         var c = new ForestTrees.Tally();
         int count = ForestTrees.Place(plan, c).Count;
         TestContext.Out?.WriteLine($"seed 1: {count} trees from {c.placesTried} places tried, {c.groundSamples} ground samples, {c.drawnSamples} drawn samples on {c.groundSquares} squares of ground, {c.noiseSamples} noise samples, {c.segmentsMeasured} segments measured, {c.squaresVisited} squares visited and {c.treesCompared} trees compared");
-        Assert.AreEqual(new[] { 10246, 127042, 208386, 10383, 17714, 2856, 1524211, 697836, 354186 }, new[] { count, c.placesTried, c.groundSamples, c.drawnSamples, c.groundSquares, c.noiseSamples, c.segmentsMeasured, c.squaresVisited, c.treesCompared }, "the placing's work, the same on every machine");
+        Assert.AreEqual(new[] { 10312, 127042, 220627, 10449, 17733, 2799, 1538123, 698383, 355948 }, new[] { count, c.placesTried, c.groundSamples, c.drawnSamples, c.groundSquares, c.noiseSamples, c.segmentsMeasured, c.squaresVisited, c.treesCompared }, "the placing's work, the same on every machine");
 
         double placing = double.MaxValue, reference = double.MaxValue;
         for (int k = 0; k < Rounds; k++)
