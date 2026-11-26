@@ -35,7 +35,7 @@ narrowed to 6.5 m fronts (`cliff.leastFront`), but not on both sides of a street
 |---|---|---|---|
 | Major | 12 m | 1 in 12 | 1,667 m in 7 pieces: the zigzag stair (Niwan Stair, 498 m), the road to the great building (Hath Road, 756 m), the main street from the quay (Kahok Street, 37 m), and the works spurs |
 | Minor | 8 m | 1 in 8 | 7,018 m in 25 pieces: the galleries |
-| Lane | 4 m | 1 in 5 | 5,390 m in 11 pieces: the joins at dead ends and footpaths to plots |
+| Lane | 4 m | 1 in 5 | 6,292 m in 30 pieces: the joins at dead ends, footpaths to plots and the cross lanes between galleries where the ground is not cliff (C35) |
 
 Where the ground is steeper than a rank's grade the way climbs as steps (`Way.steps`): the stair is steps for much of
 its height. A gallery may end at the cliff by design (no dead end over 120 m but a rib, a girth, a gallery or a
@@ -48,6 +48,22 @@ Every works, yard, store and sacred ground of the theme is laid (C32), each join
 major road) where it lies off them. In Fan all eight are laid and none is absent: the guano store, the rope lift house,
 the egg cellar, the net loft, the **cave slip** (the yard, added by C32: the ship is ordered here), the rock store, the
 sky burial ledge and the fish landing. Three works spurs were laid.
+
+## Its streets as one network (C35)
+
+Describes: `CityLayouts.Rungs`, `Knit` and `NameAll`, `CityNetwork`, and the `streets` tool's table in
+`docs/design/studies/cities-C30/streets.md`.
+
+Fan's streets are one network; before C35 it was 2 pieces of streets that no street joined to the rest (21 homes on them). The plan joins any piece left apart to the rest by a
+lane (along the straight line, or round the plots on the ground's grid), and lays a cross lane wherever the walk by the
+streets from one street to the next one beside it would be over 1.6 times the line across, the cross lanes 45 m or more
+apart: on open ground before the houses and in each round of filling (12 here), and through the house rows after them,
+the house or two in the way laid again along the new lane (6 here); 1 join of a piece left apart. A walk between two doors 30 m or more apart
+is now, at the middle, 1.35 times the straight line (1.63 before), and 77% of such walks are within 1.5 (42% before). Its people's walks on their calmest day (K31's `people 1 <folder> cliff`, by the talk's street graph, which keeps to the major roads where it can) went from 1.6 to 1.5 times the straight line.
+
+Every street, lane and bridge has a name from the world's syllables (C30's names) and its kind's word (Street, Lane,
+Stair, Terrace, Gallery, Dike, Rib, Girth, Walk or Gangway, Bridge): 59 by their own names, 3 short joins by the
+name of the street they join, so a person gives the way by names.
 
 ## Zoning and its reasons
 

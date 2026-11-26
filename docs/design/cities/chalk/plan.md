@@ -23,22 +23,26 @@ short of houses, its plots narrow to 8 m (`chalk.leastFront`) and a second row s
 |---|---|---|---|---|
 | major | a cross: the main street from the quay through the market up to the wool hall, and the cross street; a spur to a works | 12 m | 1 in 12 | 1,505 m in 6 pieces, steepest 0.08 |
 | minor | side streets every 90 m off the majors, and the new side streets laid to fit the houses | 8 m | 1 in 8 | 2,670 m in 21 pieces, steepest 0.12 |
-| lane | the back lanes behind the plots, joins at dead ends | 4 m | 1 in 5 | 9,690 m in 124 pieces, steepest 0.20 |
+| lane | the back lanes behind the plots, the cross lanes between them and the streets, joins at dead ends | 4 m | 1 in 5 | 12,121 m in 193 pieces, steepest 0.20 |
 
 Where the ground is steeper than a rank allows the way climbs as steps. Only the main street from the landing is cut
 into the ground; the rest are laid at the heights of their graded line. Every plot fronts a street within 10 m, lies
-within 260 m of a major road and 600 m of the market; no dead end is over 120 m. Rik's named streets: Pomu Riwak Street
-(62 m), Vir Street (101 m), Wogo Street (293 m), Monol Road (407 m), all majors.
+within 260 m of a major road and 600 m of the market; no dead end is over 120 m. Every street is named (C35): its majors Pomu Riwak Street (62 m), Vir
+Street (101 m), Wogo Street (293 m), Peduth Street (471 m), Monol Road (407 m) and Ninokir Street (171 m); 172 streets
+and lanes by their own names in all (Math Street, 416 m, the longest minor), 48 short joins by the name of the street
+they join.
 
 ## Its people and their houses
 
-Rik has 1,117 people. At a house to five, a quarter of them poor, it wants 223 houses, 56 of them poor; it lays 223
-(168 flint houses, 55 lean-to cottages), and with the five open shops and the inn taken on top, 229 dwellings and shops;
-240 buildings in all, 7 of them open inside. Its dwellings by standing: 46 high, 122 middle, 55 low.
+Rik has 1,117 people. At a house to five, a quarter of them poor, it wants 223 houses, 56 of them poor; it lays 224
+(168 flint houses, 56 lean-to cottages), and with the five open shops and the inn taken on top, 230 dwellings and shops;
+240 buildings in all, 7 of them open inside. Its dwellings by standing: 46 high, 122 middle, 56 low. (Before C35 the
+inn could be taken from a poor cottage near the quay, and the city laid 55 of its 56.)
 
-**What gave to fit the houses** (the `city` tool's `plan.gave`): the first rows did not hold them, so 24 houses stand on
-narrower plots (8 m fronts, from 9 m) on both sides of every street and lane; then, in the first round of filling, 56
-houses in a second row on 4,133 m of back lanes and on 522 m of new minor side streets (28 pieces with their joins).
+**What gave to fit the houses** (the `city` tool's `plan.gave`): the first rows did not hold them, so 26 houses stand on
+narrower plots (8 m fronts, from 9 m) on both sides of every street and lane; then, in the first round of filling, 51
+houses in a second row on 4,235 m of back lanes and on 522 m of new minor side streets (50 pieces with their joins and
+cross lanes). (C32 had 24 on narrower plots and 56 in the second row.)
 The long yards behind the houses stay 26 m deep, or 16 m where the new streets left less room (C32's report). Before
 C32 the plan laid 131 of the 223.
 
@@ -59,6 +63,22 @@ spur (a major road from the major roads to a works lying off them) joins them.
   marker; the ground itself has no recipe).
 
 Proposed: recipes of their own for the borrowed types, the slip's first (an open question C32 left).
+
+## Its streets as one network (C35)
+
+Describes: `CityLayouts.Rungs`, `Knit` and `NameAll`, `CityNetwork`, and the `streets` tool's table in
+`docs/design/studies/cities-C30/streets.md`.
+
+Rik's streets are one network; before C35 it was 5 pieces of streets that no street joined to the rest (25 homes on them). The plan joins any piece left apart to the rest by a
+lane (along the straight line, or round the plots on the ground's grid), and lays a cross lane wherever the walk by the
+streets from one street to the next one beside it would be over 1.6 times the line across, the cross lanes 45 m or more
+apart: on open ground before the houses and in each round of filling (41 here), and through the house rows after them,
+the house or two in the way laid again along the new lane (28 here); 2 joins of a piece left apart. A walk between two doors 30 m or more apart
+is now, at the middle, 1.29 times the straight line (1.39 before), and 88% of such walks are within 1.5 (60% before). Its people's walks on their calmest day (K31's `people 1 <folder> chalk`, by the talk's street graph, which keeps to the major roads where it can) went from 2.2 to 1.5 times the straight line.
+
+Every street, lane and bridge has a name from the world's syllables (C30's names) and its kind's word (Street, Lane,
+Stair, Terrace, Gallery, Dike, Rib, Girth, Walk or Gangway, Bridge): 172 by their own names, 48 short joins by the
+name of the street they join, so a person gives the way by names.
 
 ## Zoning and its reasons
 

@@ -16,7 +16,7 @@ The only city with no city looks of its own: it builds from the kit's shared loo
 | fresh plank | the kit's `FreshPlank` | pale new wood | patches on old hulls, lantern hooks |
 | rope | the kit's `Rope` | hemp brown | the footings: every hull is lashed to its neighbours; mooring piles are wrapped in it |
 | sailcloth | the kit's `SailLook` | patched dun and grey | roofs: an awning over a deck; the market's sails; lantern panes (oiled) |
-| cloth | the kit's `Cloth` | as woven | hammocks, bedding |
+| cloth | the kit's `Cloth` | as woven | the berths' mattresses, bedding |
 | stone | the kit's `Stone` | grey | the galley stove's hearth only |
 
 The colour of the whole (`hulks.colour`): tarred black hulls, grey salvaged plank, patched sailcloth.

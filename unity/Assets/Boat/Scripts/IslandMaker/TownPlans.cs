@@ -26,11 +26,15 @@ public static class TownPlans
 
     static bool Lays(CityTheme t) => t.layout != CityLayout.Girths && t.layout != CityLayout.Hulks;
 
+    public static CityTheme PlanOf(CityTraits traits, CityTheme own) => traits.plan != null && Lays(traits.plan) ? traits.plan : own;
+
+    public static CityTheme HouseOf(CityTraits traits, CityTheme own) => traits.house != null && Lays(traits.house) ? traits.house : own;
+
     public static CityTheme ThemeOf(CityTheme city, CityTraits traits, Biome biome, Landform form)
     {
         var own = Own(biome, form);
-        var plan = traits.plan != null && Lays(traits.plan) ? traits.plan : own;
-        var house = traits.house != null && Lays(traits.house) ? traits.house : own;
+        var plan = PlanOf(traits, own);
+        var house = HouseOf(traits, own);
         var roof = traits.roof ?? own;
         var t = new CityTheme
         {

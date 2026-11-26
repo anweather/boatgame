@@ -51,7 +51,7 @@ height, so the rise is never a surprise: it is the swell, seen coming).
 - [Its region](region.md): the ground it fits and how the towns round it take after it.
 - [Its materials](materials.md): hulls, planks, tar, rope and sail.
 - [Its architecture](architecture.md): the hulls as houses, the flagship, the streets that move.
-- [Its furniture](furniture.md): hammocks, sea chests, the capstan table, the hatch stall.
+- [Its furniture](furniture.md): berths, sea chests, the capstan table, the hatch stall.
 - [Its plan](plan.md): the gangway, the ring and the rows, and the picture from above.
 - [Its people](people.md), [its goods](goods.md), [its voice](voice.md) (and [as data](voice.json)).
 - [days.md](days.md): their people's day hour by hour, their customs and night watches, what the weather and their needs change, and the asks their needs make (K31, proposed).

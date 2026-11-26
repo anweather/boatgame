@@ -5,17 +5,18 @@ people 833: 166 houses wanted (42 poor); 171 dwellings and shops laid; 179 build
 size: 600 m across (3.1 min at the code's 3.2 m/s); land 52 % of the disc; the major roads 874 m; free land inside the city (gardens and fields) 3.6 ha
 quay: on the dredged harbour; market 100 m from the quay; great building: salt store at 9 m up, seeing the sea on 15 of 16 bearings; shipyard: mending slip
 zoning: by pan and dike, and the wind: the boilers and kilns downwind among the pans, the courts upwind; major roads: a square: the quay dike to the market and the ring of great dikes round the market's block
-buildings by type: brine boiler 1, burial ground 1, courtyard house 125, date seller 1, dyer 1, fish landing 1, glass kiln 1, glassblower 1, inn 1, mending slip 1, pan-worker's row house 41, salt barn 1, salt store 1, salter 1, salting house 1
-plots by zone: Waterfront 2%, Market 2%, Craft 1%, Dwelling 93%, Civic 1%, Store 1%, Garden 0%; dwellings by standing: high 34, middle 91, low 41
-road by rank: Major 874 m (10 pieces, 12 m wide, steepest 0.08), Minor 9152 m (39 pieces, 8 m wide, steepest 0.12), Lane 1570 m (9 pieces, 4 m wide, steepest 0.20); bridges 0 m
-what gave to fit the houses: 81 of the grid's 90 whole cells hold two houses back to back, each fronting its own dike (19 by 9 m, from 19 m square): the courtyard is narrower; 13 houses on half cells beside the major dikes and the works, where a whole cell does not fit
+buildings by type: brine boiler 1, burial ground 1, courtyard house 124, date seller 1, dyer 1, fish landing 1, glass kiln 1, glassblower 1, inn 1, mending slip 1, pan-worker's row house 42, salt barn 1, salt store 1, salter 1, salting house 1
+plots by zone: Waterfront 2%, Market 2%, Craft 1%, Dwelling 93%, Civic 1%, Store 1%, Garden 0%; dwellings by standing: high 34, middle 90, low 42
+road by rank: Major 874 m (10 pieces, 12 m wide, steepest 0.08), Minor 9152 m (39 pieces, 8 m wide, steepest 0.12), Lane 1882 m (23 pieces, 4 m wide, steepest 0.20); bridges 0 m
+what gave to fit the houses: 84 of the grid's 84 whole cells hold two houses back to back, each fronting its own dike (19 by 9 m, from 19 m square): the courtyard is narrower; 16 houses on half cells beside the major dikes and the works, where a whole cell does not fit
 works absent: none; major spurs laid to works: 1
 quarters: Tor Crossing (market), Kamu Quay (harbour), Niril Pans (poor), Saruwa Courts (high), Pelo Boilers (works), Raseth Pans (fields)
-named streets: Magowath Street (Major, 47 m), Loval Dike (Major, 120 m), Sanen Road (Major, 358 m)
-open shops: Lolo's glass shop (sign: a glass and its name), Vihok's dye shop (sign: a pink cloth and its name), Tok's salt shop (sign: a barrel and its name), Sumu's inn (sign: a tankard and its name), Pemek's date shop (sign: a palm and its name)
+named streets: 64 of 72 by their own name, 8 short joins by the name of the street they join, 0 unnamed; the major roads: Magowath Street (47 m), Loval Dike (120 m), Kemek Dike (120 m), Nis Dike (20 m), Kekiras Dike (120 m), Kata Street (30 m), Sanen Road (358 m), Vivath Street (31 m); the longest others: Rilodu Lane (Lane, 669 m), Loral Dike (Minor, 568 m), Lono Dike (Minor, 480 m), Rilik Dike (Minor, 424 m), Ramur Lane (Lane, 408 m), Topa Dike (Minor, 372 m)
+the streets as one network (C35): one piece; a walk between two doors at least 30 m apart (600 pairs) is at the middle 1.23 times the straight line, 96 % of them within 1.5; laid for it: 0 joins of pieces apart, 14 cross lanes on open ground and 0 through the house rows (the houses they displaced laid again along them)
+open shops: Lolo's glass shop (sign: a glass and its name), Pemek's date shop (sign: a palm and its name), Vihok's dye shop (sign: a pink cloth and its name), Tok's salt shop (sign: a barrel and its name), Sumu's inn (sign: a tankard and its name)
 furniture: bench 14, bollard 6, lamp post 35, stall 12, trough 3, well-head 1
-signs: quay 1: the square windcatcher, the words "Nineduk"; street corner 6: no picture, the words "Magowath Street"; glassblower 1: a glass, the words "Lolo's glass shop"; dyer 1: a pink cloth, the words "Vihok's dye shop"; salter 1: a barrel, the words "Tok's salt shop"; inn 1: a tankard, the words "Sumu's inn"; date seller 1: a palm, the words "Pemek's date shop"; salt store 1: the square windcatcher
-cost: settling the whole island 1710 ms of processor time; the city's plan alone 340, 300, 260 ms of processor time (one thread, not tiled)
+signs: quay 1: the square windcatcher, the words "Nineduk"; street corner 128: no picture, the words "Magowath Street"; glassblower 1: a glass, the words "Lolo's glass shop"; date seller 1: a palm, the words "Pemek's date shop"; dyer 1: a pink cloth, the words "Vihok's dye shop"; salter 1: a barrel, the words "Tok's salt shop"; inn 1: a tankard, the words "Sumu's inn"; salt store 1: the square windcatcher
+cost: settling the whole island 1380 ms of processor time; the city's plan alone 300, 330, 280 ms of processor time (one thread, not tiled)
 from above, north up, a column 6 m and a row 12 m: ~ sea, . beach, ^ cliff, , gardens and fields, _ pans, o caps, * market, Q quay, # major road, = minor street, - lane, : bridge, | the bank;
 plots by zone: W waterfront, M market, C craft, S store, G the great building, V civic or sacred, D dwelling of high standing, d dwelling, p poor dwelling
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -46,33 +47,33 @@ plots by zone: W waterfront, M market, C craft, S store, G the great building, V
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~.....==.....QQ~~~~~~~~~~~~~...==WW.==........~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~~......~~~~~~~~~~~~~~~~~~.WWWWW==WWW==.###~~~~~~~~~.....==WW,==...==.............~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~........==...~~~~~~~~~~~~.....,,,=====#######WWWW###########=====================....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-~~~~~~~~~~~~~~.....==___==___==...~~~~~.....=ppppp=,-,##,,,###......VVVVVV##,pppppppp=___==___==___....~~~~~~~~~~~~~~~~~~~~~~~~~~~
-~~~~~~~~~~~~...====================.....=====ppppp====##SSSSS##...,,VVVVVV##=pppppppp================...~~~~~~~~~~~~~~~~~~~~~~~~~~
-~~~~~~~~~~~~...=====ppppp===========...=pppppppp==ppp=##,,,,,#******VVVVVV##=ppp=ppp=================....~~~~~~~~~~~~~~~~~~~~~~~~~
-~~~~~~~~~~~....,___=ppppp=,,,==___==,,,=pppppppp-=ppp,##,,,,**********,,,,##,ppp=ppp==,,,==,,,==___==.....~~~~~~~~~~~~~~~~~~~~~~~~
-~~~~~~~~~~~... ,,,,==,CCC=CC,==,,,==,,,==,,,==--,==,,,##,,,,**********,,,,##,,,==,,,==,,,==,,,==,,,==,.....~~~~~~~~~~~~~~~~~~~~~~~
-~~~~~~~~~~~... ,,ppp=CCC==C,,==,,,==,,,==,,,==,pppppp,##,,,,**********,,,,##,,,==ppp==,,,=pppppppppp=___==....~~~~~~~~~~~~~~~~~~~~
-~~~~~~~~~~.... ==ppp===========================pppppp=##,,,,,#******,,,,,,##=====ppp======pppppppppp===========....~~~~~~~~~~~~~~~
-~~~~~~~~~~.... ==========pppppppppp===================##,,,,###,,,,,,,,,,,##=ppppppppdddppddd==================___....~~~~~~~~~~~~
-~~~~~~~~~~....  ,,,==,,,=pppppppppp=,,,==,-,==,,,==,,,##,,,###,,,,,,,,,,,,##,ppppppppdddppddd,==,,,==___==___==___....~~~~~~~~~~~~
+~~~~~~~~~~~~~~.....==___==___==...~~~~~.....==ppp==,-,##,,,###......VVVVVV##,pppppppp=___==___==___....~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~...====================.....======ppp=====##SSSSS##...,,VVVVVV##=pppppppp================...~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~...=====================...======ppp======##,,,,,#******VVVVVV##=====ppp=================....~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~....,___==,,,==,,,==___==,,,==---=ppp-==---##,,,,**********,,,,##---==ppp==---==,,,==___==.....~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~... ,,,,==,CCC=CC,==---==,,,==,,,==--,==,,,##,,,,**********,,,,##,,,==,,,==,,,==,,,==---==,.....~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~... ,,ppp=CCC==C,,==,,,==,,,==,,,==,pppppp,##,,,,**********,,,,##,,,==ppp==ppp=pppppppppp=___==....~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~.... ==ppp===========================pppppp=##,,,,,#******,,,,,,##=====ppp==ppp=pppppppppp===========....~~~~~~~~~~~~~~~
+~~~~~~~~~~.... ==========pppppppppp===================##,,,,###,,,,,,,,,,,##=ppppppppdddppppp==================___....~~~~~~~~~~~~
+~~~~~~~~~~....  ,,,==,,,=pppppppppp=,,,==,--==,,,==,,,##,,,###,,,,,,,,,,,,##,ppppppppdddppppp,==,,,==___==___==___....~~~~~~~~~~~~
 ~~~~~~~~~~...  =======================================######################=======================================...~~~~~~~~~~~~
-~~~~~~~~.....   ,,,==,pppppppppppppppppp=,,,==,,,=ppppp=####=ppp####,==MMM=MMMMMddddddddddddddd=,,,=ddddd=,,,==___....~~~~~~~~~~~~
-~~~~~~......     =====pppppppppppppppppp==========ppppp###===ppp=####==MMM=MMMMMddddddddddddddd=====ddddd========_...~~~~~~~~~~~~~
-~~~~......       =====pppppppp==========pppppddddd====###====MMM==###===MMM=ddd=dddddddddd=====dddddddddd========...~~~~~~~~~~~~~~
-~~~.....          ,==,pppppppp=,,,==-,,=pppppddddd=,,###,,,==MMM,,GGGGGGMMM=ddd=dddddddddd=,,,=dddddddddd=,,,==, ...~~~~~~~~~~~~~~
+~~~~~~~~.....   ,,,==,pppppppppppppppppp=,,,=pppppppppp=####=,-,####,==MMM=MMMMMddddddddddddddd=,,,=ddddd=,,,==___....~~~~~~~~~~~~
+~~~~~~......     =====pppppppppppppppppp=====pppppppppp###=======####==MMM=MMMMMddddddddddddddd=====ddddd========_...~~~~~~~~~~~~~
+~~~~......       =====pppppppp==========pppppppdddddd=###====MMM==###===ddd=ddd=dddddddddd=====dddddddddd========...~~~~~~~~~~~~~~
+~~~.....          ,==,pppppppp=,,,==-,,=pppppppdddddd###ddd==MMM,,GGGGGGddd=ddd=dddddddddd=,,,=dddddddddd=,,,==, ...~~~~~~~~~~~~~~
 ~~.....            =================================###==========,GGGGGG,====================================== ...~~~~~~~~~~~~~~~
-~.....             ==,ppp=,,,==,,,=dddddddddd=ddd=####==ddd==ddd,,GGGGGGG,==ddd==ddd=ddddddddddddddd=,,,==,,,==...~~~~~~~~~~~~~~~~
-.....                ,ppp==========dddddddddd=ddd####===ddd==ddd===GGGG=====ddd==ddd=ddddddddddddddd========, ....~~~~~~~~~~~~~~~~
+~.....             ==,ppp=,,,==,,,=dddddddddd=ddd=####==ddd==,,--,GGGGGGG,==ddd==ddd=ddddddddddddddd=,,,==,,,==...~~~~~~~~~~~~~~~~
+.....                ,ppp==========dddddddddd=ddd####===ddd========GGGG=====ddd==ddd=ddddddddddddddd========, ....~~~~~~~~~~~~~~~~
 ....                  ========dddddddddd=ddd====###ddd==ddd==ddd==ddd============ddd==ddd=dddddddddd========  ....~~~~~~~~~~~~~~~~
-..                      ==-,,=dddddddddd=ddd==,###=ddd==ddd==ddd,,ddd==,,,==,,,==ddd==ddd=dddddddddd=,,,==    ....~~~~~~~~~~~~~~~~
+..                      ==---=dddddddddd=ddd==,###=ddd==ddd==ddd,,ddd==,,,==,,,==ddd==ddd=dddddddddd=,,,==    ....~~~~~~~~~~~~~~~~
                         ======================###=========================================================    ....~~~~~~~~~~~~~~~~
-                        -dddddddddd=ddd==,,,=###,==ddd==ddd==ddd,,ddd==ddd==,,,==ddd==ddd==DDD=DDDDD=,,       ....~~~~~~~~~~~~~~~~
-                       - dddddddddd=ddd====####====ddd==ddd==ddd==ddd==ddd=======ddd==DDD==DDD=DDDDD=,     .......~~~~~~~~~~~~~~~~
-                      -      ==ddd==ddd===###=ddd=======ddd==ddd==ddd==ddd==DDD=======DDD==DDD==DDD==     ........~~~~~~~~~~~~~~~~
-                     -         ddd==ddd==###==ddd==,,,==ddd==ddd,,ddd==ddd==DDD==,,,==DDD==DDD==DDD       ........~~~~~~~~~~~~~~~~
+                        -dddddddddd=ddd==,,,=###,==ddd==ddd==,,-,,ddd==ddd==,,,==ddd==DDD==DDD=DDDDD=,,       ....~~~~~~~~~~~~~~~~
+                       - dddddddddd=ddd====####====ddd==ddd=======ddd==ddd=======ddd==DDD==DDD=DDDDD=,     .......~~~~~~~~~~~~~~~~
+                      -      ==ddd==ddd===###=ddd=======ddd==ddd==ddd==DDD==DDD=======DDD==DDD==DDD==     ........~~~~~~~~~~~~~~~~
+                     -         ddd==ddd==###==ddd==,,,==ddd==ddd,,ddd==DDD==DDD==,,,==DDD==DDD==DDD       ........~~~~~~~~~~~~~~~~
                     -             ======###=====================================================           ........~~~~~~~~~~~~~~~
-                   -                  ,###,,==ddd==DDD==DDD==DDD,,DDD==DDD==DDD==,,,==,,,==,               ........~~~~~~~~~~~~~~~
-                  -                   ###,,===DDD==DDD==DDD==DDD==DDD==DDD==DDD========,,                   ........~~~~~~~~~~~~~~
+                   -                  ,###,,==ddd==DDD==DDD==,,-,,DDD==DDD==DDD==,,,==,,,==,               ........~~~~~~~~~~~~~~~
+                  -                   ###,,===DDD==DDD==DDD=======DDD==DDD==DDD========,,                   ........~~~~~~~~~~~~~~
                  -                  ####   ========DDD==DDD==DDD==DDD==DDD==DDD========                      ........~~~~~~~~~~~~~
                 -                  ###           ==DDD==DDD==DDD,,DDD==DDD==DDD==                             .-......~~~~~~~~~~~~
                 -                 ###                      ==                                               -- ........~~~~~~~~~~~

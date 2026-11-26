@@ -28,12 +28,13 @@ carver, the oil seller, the baleen maker, the fishmonger and the inn.
 
 The ribs alone did not hold 295 houses (246 before C32). What gave, in the order the plan tries it (`plan.gave`):
 
-- **Narrower plots:** 13 houses on plots of 5.5 m fronts, from 7 m (`bone.leastFront`), on both sides of every street
+- **Narrower plots:** 20 houses on plots of 5.5 m fronts, from 7 m (`bone.leastFront`), on both sides of every street
   and lane.
-- **A second row** (round 1): 116 houses on 1,429 m of back lanes behind the streets and on 3,530 m of new minor side
-  streets (56 pieces with their joins), most of them in the open land east of the ribs.
+- **A second row** (round 1): 131 houses on 1,251 m of back lanes behind the streets and on 3,182 m of new minor side
+  streets (92 pieces with their joins and cross lanes), most of them in the open land east of the ribs.
 
-With them the bone city has 3,843 m of lane, more than any city in the table but the chalk and the cliff.
+With them the bone city has 6,617 m of lane, more than any city in the table but the chalk. (C32 had 13 on narrower
+plots and 116 in the second row.)
 
 ## Major roads, minor streets and lanes
 
@@ -42,13 +43,29 @@ With them the bone city has 3,843 m of lane, more than any city in the table but
   through the market from shore to shore; the main street from the quay to the market; a road on to the great
   building if it stands over 40 m from the skull end; the road out; and 4 works spurs (below). On seed 13: 2,664 m in
   22 pieces, steepest 0.08.
-- **Minor streets** (8 m, 1 in 8): the ribs, and the new side streets. On seed 13: 3,980 m in 42 pieces, steepest
+- **Minor streets** (8 m, 1 in 8): the ribs, and the new side streets. On seed 13: 3,632 m in 38 pieces, steepest
   0.12. A rib may end at the water or a cliff and be a dead end longer than 120 m: that is by design.
 - **Lanes** (4 m, 1 in 5): the joins between dead ends within 90 m, the back lanes of the second row, and footpaths to
-  any plot that fronts no street. On seed 13: 3,843 m in 60 pieces, steepest 0.20. Where the ground is steeper a way
+  any plot that fronts no street. On seed 13: 6,617 m in 145 pieces, with the cross lanes (C35), steepest 0.20. Where the ground is steeper a way
   climbs as steps (the kit's vertebra stair up the skull hill).
 - No bridges. Terraces 3 m high where the ground is levelled (`bone.terrace`). Every plot fronts a street within
   10 m, lies within 260 m of a major road and 600 m of the market.
+
+## Its streets as one network (C35)
+
+Describes: `CityLayouts.Rungs`, `Knit` and `NameAll`, `CityNetwork`, and the `streets` tool's table in
+`docs/design/studies/cities-C30/streets.md`.
+
+Mawas's streets are one network; before C35 it was 4 pieces of streets that no street joined to the rest (138 homes on them). The plan joins any piece left apart to the rest by a
+lane (along the straight line, or round the plots on the ground's grid), and lays a cross lane wherever the walk by the
+streets from one street to the next one beside it would be over 1.6 times the line across, the cross lanes 45 m or more
+apart: on open ground before the houses and in each round of filling (52 here), and through the house rows after them,
+the house or two in the way laid again along the new lane (34 here); 2 joins of a piece left apart. A walk between two doors 30 m or more apart
+is now, at the middle, 1.34 times the straight line (1.44 before), and 67% of such walks are within 1.5 (54% before).
+
+Every street, lane and bridge has a name from the world's syllables (C30's names) and its kind's word (Street, Lane,
+Stair, Terrace, Gallery, Dike, Rib, Girth, Walk or Gangway, Bridge): 172 by their own names, 33 short joins by the
+name of the street they join, so a person gives the way by names.
 
 ## Zoning and its reasons
 

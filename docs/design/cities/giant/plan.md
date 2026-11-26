@@ -33,13 +33,29 @@ would first narrow the plots to 4.5 m fronts (`giant.leastFront`).
 |---|---|---|---|
 | major | 12 m | 1 in 12 | 985 m in 5 pieces |
 | minor | 8 m | 1 in 8 | 5,191 m in 27 pieces |
-| lane | 4 m | 1 in 5 | 1,890 m in 8 pieces |
+| lane | 4 m | 1 in 5 | 2,992 m in 73 pieces, with the cross lanes (C35) |
 
 The majors are "a T: the spine walk from brow to tail, and the girth from the floating quay across to it", with no works
 spur (0 on Per). The minors are the girths, which is why the giant has more minor street than any other rank. No bridge.
 Every way is laid on the hide and follows it (`Way.laid`): none is cut, and where the back is steeper than its rank's
 grade a way climbs as steps. Named streets on Per: Fahok Street (major, 45 m), Zetas Walk (major, 332 m, the spine),
 Sumun Road (major, 358 m), Fadu Girth (minor, 195 m).
+
+## Its streets as one network (C35)
+
+Describes: `CityLayouts.Rungs`, `Knit` and `NameAll`, `CityNetwork`, and the `streets` tool's table in
+`docs/design/studies/cities-C30/streets.md`.
+
+Per's streets are one network; before C35 it was 3 pieces of streets that no street joined to the rest (20 homes on them). The plan joins any piece left apart to the rest by a
+lane (along the straight line, or round the plots on the ground's grid), and lays a cross lane wherever the walk by the
+streets from one street to the next one beside it would be over 1.6 times the line across, the cross lanes 45 m or more
+apart: on open ground before the houses and in each round of filling (42 here), and through the house rows after them,
+the house or two in the way laid again along the new lane (23 here). A walk between two doors 30 m or more apart
+is now, at the middle, 1.22 times the straight line (1.19 before), and 69% of such walks are within 1.5 (74% before). Its people's walks on their calmest day (K31's `people 1 <folder> giant`, by the talk's street graph, which keeps to the major roads where it can) went from 1.5 to 1.6 times the straight line.
+
+Every street, lane and bridge has a name from the world's syllables (C30's names) and its kind's word (Street, Lane,
+Stair, Terrace, Gallery, Dike, Rib, Girth, Walk or Gangway, Bridge): 43 by their own names, 62 short joins by the
+name of the street they join, so a person gives the way by names.
 
 ## Zoning and its reasons
 

@@ -25,7 +25,7 @@ Vidukin has 830 people, so 166 houses are wanted, 42 of them poor; 166 are laid 
 dwellings and shops with the five shops, 179 buildings in all, 6 of them open inside. By standing: 34 high, 91 middle,
 41 low.
 
-**What gave to fit the houses:** the caps' rings did not hold them all, so 10 houses stand on narrower plots, 6.5 m
+**What gave to fit the houses:** the caps' rings did not hold them all, so 9 houses stand on narrower plots, 6.5 m
 fronts from 8 m (`caps.leastFront`), on both sides of every street and lane. No second row and no new side streets were
 needed.
 
@@ -35,7 +35,7 @@ needed.
 |---|---|---|---|---|
 | Major | 12 m | 1 in 12 | the main street from the quay to the market and on to the queen cap; the Ring round the market; the works spurs | 1,121 m in 13 pieces (Tawa Street 212 m, Rigo Ring 67 m, Zeli Road 296 m named) |
 | Minor | 8 m | 1 in 8 | a straight street from each cap in to the Ring | 4,217 m in 39 pieces |
-| Lane | 4 m | 1 in 5 | the loop round each stem, the joins at dead ends | 1,928 m in 47 pieces |
+| Lane | 4 m | 1 in 5 | the loop round each stem, the joins at dead ends | 2,720 m in 82 pieces, with the cross lanes (C35) |
 | Bridge | | | rope bridges cap to cap, 12 m up, never touching the ground | 2,001 m |
 
 Where the ground is steeper than a rank allows, the way climbs as steps. Only the main street from the landing is cut
@@ -47,6 +47,22 @@ Every works, yard, store and sacred ground of the theme is laid (C32), each join
 major road) where it lies off them. At Vidukin all seven are laid and none is absent: the spore mill, the dye house, the
 lantern works, the **root slip** (the yard, added by C32: the ship is ordered here), the spore store, the rot garden and
 the fish landing. Two works spurs were laid.
+
+## Its streets as one network (C35)
+
+Describes: `CityLayouts.Rungs`, `Knit` and `NameAll`, `CityNetwork`, and the `streets` tool's table in
+`docs/design/studies/cities-C30/streets.md`.
+
+Vidukin's streets are one network; before C35 it was already one piece. The plan joins any piece left apart to the rest by a
+lane (along the straight line, or round the plots on the ground's grid), and lays a cross lane wherever the walk by the
+streets from one street to the next one beside it would be over 1.6 times the line across, the cross lanes 45 m or more
+apart: on open ground before the houses and in each round of filling (23 here), and through the house rows after them,
+the house or two in the way laid again along the new lane (12 here). A walk between two doors 30 m or more apart
+is now, at the middle, 1.18 times the straight line (1.25 before), and 96% of such walks are within 1.5 (86% before).
+
+Every street, lane and bridge has a name from the world's syllables (C30's names) and its kind's word (Street, Lane,
+Stair, Terrace, Gallery, Dike, Rib, Girth, Walk or Gangway, Bridge): 152 by their own names, 22 short joins by the
+name of the street they join, so a person gives the way by names.
 
 ## Zoning and its reasons
 

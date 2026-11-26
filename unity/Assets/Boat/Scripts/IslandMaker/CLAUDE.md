@@ -244,6 +244,27 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   rule, its colour and mark the city's, its materials its own biome's, its people as many as its ground holds.
   Tests: `CityPlanTests` (houses, works, the market's walk, recipes),
   `CityBuildingsTests.EveryThemesBuildingTypeIsRaisedFromARecipeOfItsOwnCitysKit`.
+- **One network of named streets (C35):** `CityNetwork(plan)` is a plan's streets as a person walks them (a point every
+  2 m, streets joined where they meet within their half widths and `JoinWithin`, every street at the market joined across
+  it; the island's own paths count where they come within `ReachShare` 1.5 of the radius): its `PiecesApart`, `Gap`,
+  `HomesApart`, `Walk` and `DoorRatios` (600 pairs of dwelling doors 30 m or more apart, by the streets over the
+  straight line; `Middle`, `Share`). `CityLayouts.Rungs` lays **cross lanes** where the walk round from a street to the
+  next beside it is over `RungDetour` (1.6) times the line across (plus `RungSlack`), each `RungApart` (45 m) or more
+  from the last between the same two streets: on open ground after `JoinEnds` and in each round of `Infill` (only from
+  that round's new streets), then through the house rows at the end of `Houses` (`Through`: a lane may move up to
+  `RungMostHouses` houses, laid again along it, kept only if as many are laid again or the city has houses to spare;
+  `CityWork.Take` lifts a street that is not kept). `Knit` joins any piece left apart, along the straight line to the
+  nearest points (within `KnitReach` 160 m) or round the plots on the work grid (`Around`, `CityWork.Route`); it runs
+  after the first lanes, after the houses and after `Fronting`, the last dropping a city street no plot fronts that
+  stays apart. Houses front an island path only where it lies within `OwnShare` of the city or is joined to it
+  (`CityNetwork.Serves`). `NameAll` names every street from the world's syllables with its kind's word (`Word`), longest
+  first; a join under `NameLeast` (20 m) takes the name of the longest street it meets (`CityStreet.borrowed`, no sign of
+  its own). The inn is taken from a house, never a poor house (C35: two cities laid one poor house fewer than they
+  wanted). Tests: `CityPlanTests.EveryPlanIsOneJoinedNetwork`, `AWalkBetweenTwoDoorsIsAtMostAboutHalfAgainTheStraightLine`,
+  `EveryStreetAHomeFrontsHasAName`. Tool: `streets [seed:which ...]` (core/Islands), the table in
+  `docs/design/studies/cities-C30/streets.md`; the `city` tool prints the network's line. `TownPlans.PlanOf` and
+  `HouseOf` say whose plan and house a town lays (the giant's and the hulks' are laid only on their own ground), and the
+  `towns` tool says it.
 - **The great cities' buildings** (C31): `City/` holds each city's building types and furniture as building kit
   recipes, their looks from the biomes' entries, and a whole city's cost; `unity/docs/building-kit.md` has the detail,
   `CityBuildingsTests` the rules, `buildings <city|all> [folder]` the sheets.

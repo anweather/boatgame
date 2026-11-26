@@ -37,10 +37,26 @@ Every way here is a boardwalk (`CityStreetKind.Walkway`), laid on the mud at its
 |---|---|---|---|---|
 | major | the spokes (the fan), the way from the market to the tide temple and a works spur | 12 m | 1 in 12 | 2,382 m in 11 pieces |
 | minor | the rings, every 34 m | 8 m | 1 in 8 | 5,322 m in 13 pieces |
-| lane | the joins at dead ends and the paths to plots that front none | 4 m | 1 in 5 | 722 m in 7 pieces |
+| lane | the joins at dead ends and the paths to plots that front none | 4 m | 1 in 5 | 3,422 m in 98 pieces, with the cross lanes (C35) |
 
 Kes has no bridge (0 m). Its named ways are Nine Tagol Street (63 m) and Sanek Road (380 m), both major. It has the
 least lane of the nine cities in the table.
+
+## Its streets as one network (C35)
+
+Describes: `CityLayouts.Rungs`, `Knit` and `NameAll`, `CityNetwork`, and the `streets` tool's table in
+`docs/design/studies/cities-C30/streets.md`.
+
+Kes's streets are one network; before C35 it was already one piece. The plan joins any piece left apart to the rest by a
+lane (along the straight line, or round the plots on the ground's grid), and lays a cross lane wherever the walk by the
+streets from one street to the next one beside it would be over 1.6 times the line across, the cross lanes 45 m or more
+apart: on open ground before the houses and in each round of filling (48 here), and through the house rows after them,
+the house or two in the way laid again along the new lane (40 here); 3 joins of a piece left apart. A walk between two doors 30 m or more apart
+is now, at the middle, 1.18 times the straight line (1.19 before), and 97% of such walks are within 1.5 (95% before).
+
+Every street, lane and bridge has a name from the world's syllables (C30's names) and its kind's word (Street, Lane,
+Stair, Terrace, Gallery, Dike, Rib, Girth, Walk or Gangway, Bridge): 121 by their own names, 1 short joins by the
+name of the street they join, so a person gives the way by names.
 
 ## Zoning and its reasons
 
