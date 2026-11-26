@@ -77,6 +77,11 @@ New ones are added here by the curator, newest last.
   show and don't tell when we can." A thing is known first by what it shows (a sign carries a thing or a picture); a
   written word only where a picture cannot say it. And "Cities and regions should also have unique furniture in
   addition to architecture": each city's theme has its own furniture from its own ground, and its towns take the forms.
+- 2026-11-26, the user, the rule on words made plain: "City folks and villagers will have dialog and are allowed to say
+  where they live. The big thing I want to avoid is a bunch of text in the user interface like 'press x to row' or
+  whatever. That's a no no. But words that fit in world are totally fine." Words that belong to the world (speech,
+  signs, names, the chart) are welcome; interface text that tells the player what to press or do stays out. To be
+  written as a decision amending D7 and D16.
 
 ## Releases
 
