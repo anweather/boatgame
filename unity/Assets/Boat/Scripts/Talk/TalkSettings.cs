@@ -1,0 +1,38 @@
+// Every number the talk's rules use (D50), as fields, so play, the tests and the tool can each set their own: how near and how long a look starts talk, how far a voice carries, how long before a person says the same thing again, the hours of a person's day, and how directions are found and said.
+public sealed class TalkSettings
+{
+    public float addressMetres = 3f, lookDegrees = 20f, lookSeconds = 0.6f;
+    public float leaveMetres = 6f, awaySeconds = 2f;
+    public float callMetres = 12f, hearMetres = 14f;
+    public double callGapSeconds = 8.0;
+    public float followSeconds = 3f;
+    public float pointDegrees = 15f, pointBeyondMetres = 10f;
+    public float offerSeconds = 20f;
+    public double warnAgainSeconds = 300.0, callAgainSeconds = 600.0, repeatSeconds = 600.0;
+    public double momentSeconds = 50.0;
+    public double daySeconds = GameDay.Seconds;
+    public float startHour = 7f;
+    public float dawnHour = 6f, marketHour = 9f, noonHour = 12f, duskHour = 18f, bedHour = 21f;
+    public float nodeEvery = 4f, joinMetres = 9f, endJoinMetres = 30f, apartJoinMetres = 100f, minorCost = 1.3f, laneCost = 1.8f;
+    public float shortLegMetres = 20f, markMetres = 45f, towardMetres = 8f, hereMetres = 20f, reachMetres = 35f, arriveMetres = 45f;
+    public int mostLegs = 2;
+    public float straightDegrees = 30f, namedShare = 0.4f;
+    public float pastDegrees = 12f, pastShare = 0.8f;
+    public float morningDays = 0.375f, halfDays = 0.75f, oneDays = 1.5f;
+    public int mostSentences = 2;
+    public AskPace pace = AskPace.Default;
+
+    public static readonly TalkSettings Default = new();
+
+    public long Moment(double now) => (long)System.Math.Floor(now / momentSeconds);
+
+    public double Day(double now) => System.Math.Floor(now / daySeconds + startHour / 24.0);
+
+    public float HourAt(double now)
+    {
+        double d = now / daySeconds + startHour / 24.0;
+        return (float)((d - System.Math.Floor(d)) * 24.0);
+    }
+
+    public double TimeOf(double day, float hour) => (day + hour / 24.0 - startHour / 24.0) * daySeconds;
+}

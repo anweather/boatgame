@@ -66,5 +66,112 @@
     "the crocodile's name",
     "one way only",
     "that a stilt will last for ever"
-  ]
+  ],
+  "talk": {
+    "token": "a shell on a red cloth",
+    "nod": "a nod, and a second smaller nod",
+    "jobs": {
+      "Fisher": "netter",
+      "Grower": "pot-setter",
+      "Weaver": "bark-beater",
+      "Boatwright": "canoe-builder",
+      "Gatherer": "crab-picker",
+      "Cook": "cook",
+      "Elder": "log-keeper",
+      "Child": "ladder-child"
+    },
+    "places": {
+      "market": "the water market",
+      "quay": "the quay and its heron",
+      "great": "the tide temple",
+      "yard": "the canoe yards",
+      "well": "the rain jars",
+      "gate": "the shell bell",
+      "inn": "the inn",
+      "sacred": "the burial island"
+    },
+    "toward": {
+      "up": "ring-in",
+      "down": "ring-out",
+      "along": "round"
+    },
+    "left": "left",
+    "right": "right",
+    "sides": "hand",
+    "whereILive": [
+      "{quarter}, off {street}. Off {street}, {quarter}.",
+      "By {near}, near {near}. On {street}."
+    ],
+    "leg": "{toward} by {street} to {mark}",
+    "legEnd": "{toward} by {street}",
+    "then": ", then ",
+    "arrive": [
+      "Your {side}, your {side}.",
+      "On the {side}, the {side}, there."
+    ],
+    "askAgain": "Ask at {mark}, ask again.",
+    "here": [
+      "Here it is, here you are."
+    ],
+    "wayFar": [
+      "{place}, {bearing}{past}. {time}, {time}.",
+      "{bearing}{past}, to {place}. {time}."
+    ],
+    "unknown": [
+      "Not my ring, not my spoke. Ask at the quay."
+    ],
+    "weather": {
+      "fair": [
+        "Bright water, bright sky."
+      ],
+      "windRising": [
+        "The heron sits low, the wind comes up. Tie twice, tie twice."
+      ],
+      "storm": [
+        "Black water, black sky. Stay in, stay up."
+      ],
+      "fog": [
+        "Fog on the mud, fog on the water. Lamps lit, lamps lit."
+      ],
+      "calm": [
+        "Still water, still air. Pole, then paddle."
+      ],
+      "rain": [
+        "Rain on the thatch, rain on the channel."
+      ]
+    },
+    "ask": [
+      "{want}, {by}. {pays}, paid gladly, paid well.",
+      "{want}, {by}. Paid {pays}, paid well."
+    ],
+    "by": {
+      "noon": "by noon",
+      "dusk": "by the lamps",
+      "market": "before the next water market",
+      "days": "within {n} tides",
+      "none": "tide to tide",
+      "soon": "soon, soon"
+    },
+    "taken": [
+      "So, and so again."
+    ],
+    "refused": [
+      "Not up, not down."
+    ],
+    "done": [
+      "{thanks} {pays}, as said, as said."
+    ],
+    "heard": {
+      "short": [
+        "{place} is short of {good}, short of it."
+      ],
+      "plenty": [
+        "{good} is plenty at {place}, plenty there."
+      ]
+    },
+    "never": [
+      "solid ground",
+      "for ever"
+    ]
+  }
 }

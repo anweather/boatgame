@@ -50,5 +50,115 @@
     "Stands on the dike's edge and never steps onto a pan."
   ],
   "landmarks": ["the quay dike", "the crossing", "the salt store's steps", "the ring of great dikes", "the dike gatehouses", "a windcatcher known by its slats", "the brine boilers' smoke", "the glass kiln's dome", "the pink lake", "the well sweep", "dikes counted seaward, landward, windward and leeward"],
-  "neverSaid": ["about, roughly, some or a few", "the salt wyrm's name", "it'll keep, of a fresh fish", "a good word for rain", "lost"]
+  "neverSaid": ["about, roughly, some or a few", "the salt wyrm's name", "it'll keep, of a fresh fish", "a good word for rain", "lost"],
+  "talk": {
+    "token": "a weighed salt cake",
+    "nod": "two fingers pressed together and lifted, a full measure",
+    "jobs": {
+      "Fisher": "fisher",
+      "Grower": "pan-raker",
+      "Weaver": "weigher",
+      "Boatwright": "boatwright",
+      "Gatherer": "crust-cutter",
+      "Cook": "cook",
+      "Elder": "keeper",
+      "Child": "water carrier"
+    },
+    "places": {
+      "market": "the crossing",
+      "quay": "the quay dike",
+      "great": "the salt store's steps",
+      "yard": "the slip",
+      "well": "the well sweep",
+      "gate": "the gatehouse",
+      "inn": "the inn",
+      "sacred": "the court"
+    },
+    "toward": {
+      "up": "in",
+      "down": "out",
+      "along": "along"
+    },
+    "left": "left",
+    "right": "right",
+    "sides": "hand",
+    "whereILive": [
+      "{quarter}. {street}, by {near}.",
+      "On {street}. In {quarter}."
+    ],
+    "leg": "{toward} {street} to {mark}",
+    "legEnd": "{toward} {street}",
+    "then": ", then ",
+    "arrive": [
+      "It's on your {side}.",
+      "Your {side}, and that counts."
+    ],
+    "askAgain": "Ask again at {mark}.",
+    "here": [
+      "You're in its square."
+    ],
+    "wayFar": [
+      "{place}: {bearing}{past}. {time}.",
+      "{place} is {bearing}{past}. {time}, counted."
+    ],
+    "unknown": [
+      "Not a dike I've counted. Ask at the quay dike."
+    ],
+    "weather": {
+      "fair": [
+        "Dry wind, second day. Pans will whiten."
+      ],
+      "windRising": [
+        "Wind up a step since noon. Two lines on your boat tonight."
+      ],
+      "storm": [
+        "The pans went dark at noon. A storm by dark."
+      ],
+      "fog": [
+        "Fog off the lake. Keep the dike on your hand."
+      ],
+      "calm": [
+        "No wind. The pans will hold their water."
+      ],
+      "rain": [
+        "Rain. No salt today."
+      ]
+    },
+    "ask": [
+      "{want}, {by}. {pays}, full weight.",
+      "I need {want}, {by}. That's {pays}."
+    ],
+    "by": {
+      "noon": "by noon",
+      "dusk": "by dusk",
+      "market": "before the next market",
+      "days": "within {n} days",
+      "none": "in your own count of days",
+      "soon": "inside one hour"
+    },
+    "taken": [
+      "That counts."
+    ],
+    "refused": [
+      "Light, then."
+    ],
+    "done": [
+      "{thanks} {pays}, full weight."
+    ],
+    "heard": {
+      "short": [
+        "{place} is light on {good}."
+      ],
+      "plenty": [
+        "{place} has {good} by the cartload."
+      ]
+    },
+    "never": [
+      "about",
+      "roughly",
+      "some",
+      "a few",
+      "lost"
+    ]
+  }
 }

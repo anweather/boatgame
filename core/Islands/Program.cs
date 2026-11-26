@@ -84,11 +84,14 @@ public static class Program
             case "city":
                 CityTool.City(seed, args.Length > 2 ? args[2] : "1");
                 return 0;
+            case "talk":
+                TalkTool.Run(seed, args.Length > 2 ? args[2] : "docs/design/studies/talk-D50");
+                return 0;
             case "world":
                 WorldMap(seed, args.Length > 2 ? args[2] : "world.png");
                 return 0;
         }
-        Console.WriteLine("islands census|sheet|world|cities|regions|city|themes|mouth|asks|faults [seed] [out.png] [count] [world]");
+        Console.WriteLine("islands census|sheet|world|cities|regions|city|themes|talk|mouth|asks|faults [seed] [out.png] [count] [world]");
         return 1;
     }
 

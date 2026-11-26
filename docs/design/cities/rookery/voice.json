@@ -47,5 +47,114 @@
     "children click like puffins to call each other"
   ],
   "landmarks": ["the stair and its turns", "the galleries, counted up from the quay", "the lifts, by their gallery", "the gannet hall at the top", "the egg market at the foot", "the stink (the guano store)", "the sky burial ledge", "the turf on top"],
-  "neverSaid": ["the word for falling", "the drop", "the roc's name", "careful", "a long goodbye"]
+  "neverSaid": ["the word for falling", "the drop", "the roc's name", "careful", "a long goodbye"],
+  "talk": {
+    "token": "a tied egg-net",
+    "nod": "a thumb up, toward the gallery above",
+    "jobs": {
+      "Fisher": "netter",
+      "Grower": "turf-cutter",
+      "Weaver": "net-knotter",
+      "Boatwright": "boat-lowerer",
+      "Gatherer": "egger",
+      "Cook": "cook",
+      "Elder": "rope-reader",
+      "Child": "basket child"
+    },
+    "places": {
+      "market": "egg market",
+      "quay": "the foot",
+      "great": "gannet hall",
+      "yard": "slip",
+      "well": "cistern",
+      "gate": "the lift",
+      "inn": "the inn",
+      "sacred": "the ledge"
+    },
+    "toward": {
+      "up": "up",
+      "down": "down",
+      "along": "along"
+    },
+    "left": "left",
+    "right": "right",
+    "sides": "hand",
+    "whereILive": [
+      "{street}. {quarter}.",
+      "{quarter}."
+    ],
+    "leg": "{toward} {street}, {mark}",
+    "legEnd": "{toward} {street}",
+    "then": ", ",
+    "arrive": [
+      "{side}.",
+      "Your {side}."
+    ],
+    "askAgain": "Ask at {mark}.",
+    "here": [
+      "Here."
+    ],
+    "wayFar": [
+      "{place}. {bearing}.",
+      "{bearing}. {time}."
+    ],
+    "unknown": [
+      "Not mine. Ask down."
+    ],
+    "weather": {
+      "fair": [
+        "Clear."
+      ],
+      "windRising": [
+        "Wind. Tie twice."
+      ],
+      "storm": [
+        "Storm. Stay in."
+      ],
+      "fog": [
+        "Fog. Stay near."
+      ],
+      "calm": [
+        "Flat calm."
+      ],
+      "rain": [
+        "Wet rock."
+      ]
+    },
+    "ask": [
+      "{want}, {by}. {pays}.",
+      "{want}, {by}. {pays}."
+    ],
+    "by": {
+      "noon": "by noon",
+      "dusk": "by dusk",
+      "market": "before market",
+      "days": "in {n} days",
+      "none": "when you can",
+      "soon": "now"
+    },
+    "taken": [
+      "Sound."
+    ],
+    "refused": [
+      "No rope."
+    ],
+    "done": [
+      "{thanks} {pays}."
+    ],
+    "heard": {
+      "short": [
+        "{place}. No {good}."
+      ],
+      "plenty": [
+        "{place}. {good}, plenty."
+      ]
+    },
+    "never": [
+      "falling",
+      "fall",
+      "drop",
+      "careful"
+    ]
+  }
 }

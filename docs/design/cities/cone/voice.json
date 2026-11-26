@@ -46,5 +46,113 @@
     "a goat-leader keeps a hand on the rope"
   ],
   "landmarks": ["the Stair", "the arches over the Stair", "the market's ring", "the fire temple", "the plume watchtower", "the black-sand shore", "the tether stones", "the red doors", "plume side and clear side"],
-  "neverSaid": ["Maybe.", "Who knows.", "With luck.", "the mountain's waking by its name"]
+  "neverSaid": ["Maybe.", "Who knows.", "With luck.", "the mountain's waking by its name"],
+  "talk": {
+    "token": "a chip of red glass",
+    "nod": "a hand lifted, palm toward the plume",
+    "jobs": {
+      "Fisher": "net-keeper",
+      "Grower": "ash gardener",
+      "Weaver": "glass-spinner",
+      "Boatwright": "hull-binder",
+      "Gatherer": "pumice cutter",
+      "Cook": "cook",
+      "Elder": "keeper",
+      "Child": "runner"
+    },
+    "places": {
+      "market": "the market's ring",
+      "quay": "the black-sand shore",
+      "great": "the fire temple",
+      "yard": "the slip",
+      "well": "the cistern",
+      "gate": "the arches",
+      "inn": "the inn",
+      "sacred": "the tether stones"
+    },
+    "toward": {
+      "up": "up",
+      "down": "down",
+      "along": "across"
+    },
+    "left": "plume side",
+    "right": "clear side",
+    "sides": "hand",
+    "whereILive": [
+      "{quarter}. Off {street}.",
+      "On {street}. Below {near}."
+    ],
+    "leg": "{toward} {street} to {mark}",
+    "legEnd": "{toward} {street}",
+    "then": ", then ",
+    "arrive": [
+      "It will be on your {side}.",
+      "You will find it, {side}."
+    ],
+    "askAgain": "Ask again at {mark}.",
+    "here": [
+      "You stand at it."
+    ],
+    "wayFar": [
+      "{place} lies {bearing}{past}. {time}.",
+      "Go {bearing}{past}. {place}, {time}."
+    ],
+    "unknown": [
+      "That is off the reading. Ask the keepers."
+    ],
+    "weather": {
+      "fair": [
+        "The plume stands. Fair until dusk."
+      ],
+      "windRising": [
+        "The lean grows. Wind by dusk."
+      ],
+      "storm": [
+        "The plume lies flat. A storm will come."
+      ],
+      "fog": [
+        "The low air comes. Stay in sight of land."
+      ],
+      "calm": [
+        "No lean at all. Calm tomorrow."
+      ],
+      "rain": [
+        "Rain on the ash. It will pass."
+      ]
+    },
+    "ask": [
+      "{want}, {by}. {pays} will be paid.",
+      "There will be {want}, {by}. {pays} for it."
+    ],
+    "by": {
+      "noon": "by noon",
+      "dusk": "before the lamps",
+      "market": "before the next market",
+      "days": "within {n} days",
+      "none": "when the plume allows",
+      "soon": "within the hour"
+    },
+    "taken": [
+      "So it will be."
+    ],
+    "refused": [
+      "It will not, then."
+    ],
+    "done": [
+      "{thanks} {pays}, as was said."
+    ],
+    "heard": {
+      "short": [
+        "{place} will want {good}. It is short there."
+      ],
+      "plenty": [
+        "{place} has {good} to spare."
+      ]
+    },
+    "never": [
+      "maybe",
+      "who knows",
+      "with luck"
+    ]
+  }
 }

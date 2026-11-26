@@ -137,5 +137,115 @@
     "worthless",
     "'it' for a hull that has a berth",
     "I'll build one"
-  ]
+  ],
+  "talk": {
+    "token": "a knotted rope-end",
+    "nod": "a thumb jerked over the shoulder, at the flagship",
+    "jobs": {
+      "Fisher": "netter",
+      "Grower": "deck gardener",
+      "Weaver": "sailcloth patcher",
+      "Boatwright": "hull-warper",
+      "Gatherer": "wreck-picker",
+      "Cook": "galley cook",
+      "Elder": "old hand",
+      "Child": "deck runner"
+    },
+    "places": {
+      "market": "the flagship's deck",
+      "quay": "the outer hulls",
+      "great": "the flagship",
+      "yard": "the breaking yard",
+      "well": "the water butts",
+      "gate": "the gangway",
+      "inn": "the inn",
+      "sacred": "the drowned bell"
+    },
+    "toward": {
+      "up": "in",
+      "down": "out",
+      "along": "along"
+    },
+    "left": "to port",
+    "right": "to starboard",
+    "sides": "hand",
+    "whereILive": [
+      "Off {street}, and in {quarter}, and you'll know her by {near}.",
+      "In {quarter}, and off {street}, and that's home."
+    ],
+    "leg": "{toward} along {street} to {mark}",
+    "legEnd": "{toward} along {street}",
+    "then": ", and then ",
+    "arrive": [
+      "And she's {side}.",
+      "And there she lies, {side}."
+    ],
+    "askAgain": "And ask again at {mark}.",
+    "here": [
+      "You're stood on her, and that's that."
+    ],
+    "wayFar": [
+      "{place}'s {bearing}{past}, and {time}, and mind the reef.",
+      "Go {bearing}{past}, and {place} comes up, and it's {time}."
+    ],
+    "unknown": [
+      "Not on my rope, and not on the next, so ask at the flagship."
+    ],
+    "weather": {
+      "fair": [
+        "Holding fair, and the deck's steady."
+      ],
+      "windRising": [
+        "Wind's coming up, and the lashings are singing, and I'd double yours."
+      ],
+      "storm": [
+        "The bell's swinging, and it's a big one coming, and I'd stay tied in the pack."
+      ],
+      "fog": [
+        "Fog in the masts, and keep a lantern lit, and stay in hail."
+      ],
+      "calm": [
+        "Flat as a plank, and no wind, and oars it is."
+      ],
+      "rain": [
+        "Rain on the deck, and the butts are filling, and that's a swap with the sky."
+      ]
+    },
+    "ask": [
+      "I'll swap you {pays} for {want}, {by}.",
+      "Get {want}, {by}, and that's {pays}, and a fair swap."
+    ],
+    "by": {
+      "noon": "by noon",
+      "dusk": "by lantern-light",
+      "market": "before the next deck market",
+      "days": "within {n} days",
+      "none": "whenever you're back in",
+      "soon": "quick, and quicker"
+    },
+    "taken": [
+      "Done, and done."
+    ],
+    "refused": [
+      "That won't float, then."
+    ],
+    "done": [
+      "{thanks} {pays}, and we're square."
+    ],
+    "heard": {
+      "short": [
+        "{place} is short of {good}, and they'll pay for it."
+      ],
+      "plenty": [
+        "{place} is full of {good}, and it's cheap there."
+      ]
+    },
+    "never": [
+      "fire",
+      "sunk",
+      "lost at sea",
+      "free",
+      "worthless"
+    ]
+  }
 }

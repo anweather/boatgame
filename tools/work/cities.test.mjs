@@ -4,10 +4,13 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { root } from '../lib/machine.mjs';
-import { faults, faultsHere, files, themesFile, folderOf, keys, kitsIn, themesIn, voiceFaults } from './cities.mjs';
+import { faults, faultsHere, files, themesFile, folderOf, keys, kitsIn, talkFaults, themesIn, voiceFaults } from './cities.mjs';
 
 const source = 'var chalk = T("chalk", "the chalk city", "downs", CityLayout.StreetAndPlots,\n var cone = T("cone", "the terraced cone", "cone",';
-const voice = (over = {}) => JSON.stringify({ theme: 'chalk', name: 'the chalk city', rhythm: 'slow', greetings: ['a'], leaveTakings: ['a'], yes: ['a'], no: ['a'], thanks: ['a'], oaths: ['a'], sayings: Array(10).fill('a'), tics: ['a'], landmarks: ['a'], neverSaid: ['a'], ownWords: [{ word: 'a', meaning: 'b' }], ...over });
+const map = (ks) => Object.fromEntries(ks.map((k) => [k, 'a']));
+const book = (ks) => Object.fromEntries(ks.map((k) => [k, ['a']]));
+const talk = () => ({ token: 'a', nod: 'a', left: 'a', right: 'a', sides: 'hand', leg: 'a', legEnd: 'a', then: 'a', askAgain: 'a', jobs: map(['Fisher', 'Grower', 'Weaver', 'Boatwright', 'Gatherer', 'Cook', 'Elder', 'Child']), places: map(['market', 'quay', 'great', 'yard', 'well', 'gate', 'inn', 'sacred']), toward: map(['up', 'down', 'along']), by: map(['noon', 'dusk', 'market', 'days', 'none', 'soon']), whereILive: ['a'], arrive: ['a'], here: ['a'], wayFar: ['a'], unknown: ['a'], ask: ['a'], taken: ['a'], refused: ['a'], done: ['a'], never: ['a'], weather: book(['fair', 'windRising', 'storm', 'fog', 'calm', 'rain']), heard: book(['short', 'plenty']) });
+const voice = (over = {}) => JSON.stringify({ theme: 'chalk', name: 'the chalk city', rhythm: 'slow', greetings: ['a'], leaveTakings: ['a'], yes: ['a'], no: ['a'], thanks: ['a'], oaths: ['a'], sayings: Array(10).fill('a'), tics: ['a'], landmarks: ['a'], neverSaid: ['a'], ownWords: [{ word: 'a', meaning: 'b' }], talk: talk(), ...over });
 const whole = (except = []) => {
   const there = new Set(['docs/design/cities/chalk', 'docs/design/cities/cone']);
   for (const d of ['chalk', 'cone', '_template']) for (const f of files) there.add(`docs/design/cities/${d}/${f}`);
@@ -56,6 +59,15 @@ test('a voice that lacks a key, or has fewer than ten sayings, fails', () => {
   }
   assert.deepEqual(voiceFaults(voice({ sayings: ['one'] }), 'chalk'), ['voice.json has 1 sayings, fewer than ten']);
   assert.deepEqual(voiceFaults(voice({ ownWords: [{ word: 'a' }] }), 'chalk'), ['voice.json\'s "ownWords" is not a list of a word and its meaning']);
+});
+
+test('a voice whose talk block lacks a frame fails (D50)', () => {
+  assert.deepEqual(voiceFaults(voice(), 'chalk'), []);
+  const t = talk();
+  delete t.ask;
+  delete t.weather.fog;
+  delete t.by.soon;
+  assert.deepEqual(talkFaults(t), ['voice.json\'s talk.by lacks "soon"', 'voice.json\'s talk.ask is not a list of words', 'voice.json\'s talk.weather.fog is not a list of words']);
 });
 
 test('a voice filed under another theme fails', () => {

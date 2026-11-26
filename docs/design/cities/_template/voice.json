@@ -12,5 +12,107 @@
   "ownWords": [{ "word": "<their word>", "meaning": "<its plain meaning>" }],
   "tics": ["<a tic of speech or of body>"],
   "landmarks": ["<what they give directions by>"],
-  "neverSaid": ["<what they never say>"]
+  "neverSaid": ["<what they never say>"],
+  "talk": {
+    "token": "<the small thing an asker holds out with an ask: taken, the ask is taken>",
+    "nod": "<the gesture for a second greeting the same day>",
+    "jobs": {
+      "Fisher": "<their word for a fisher>",
+      "Grower": "<their word for a grower>",
+      "Weaver": "<their word for a weaver>",
+      "Boatwright": "<their word for a boatwright>",
+      "Gatherer": "<their word for a gatherer>",
+      "Cook": "<their word for a cook>",
+      "Elder": "<their word for a elder>",
+      "Child": "<their word for a child>"
+    },
+    "places": {
+      "market": "<what they call the market>",
+      "quay": "<what they call the quay>",
+      "great": "<what they call the great>",
+      "yard": "<what they call the yard>",
+      "well": "<what they call the well>",
+      "gate": "<what they call the gate>",
+      "inn": "<what they call the inn>",
+      "sacred": "<what they call the sacred>"
+    },
+    "toward": {
+      "up": "<toward the great building>",
+      "down": "<away from it>",
+      "along": "<neither>"
+    },
+    "left": "<left>",
+    "right": "<right>",
+    "sides": "<hand, or sun to say east and west by the morning and the evening>",
+    "whereILive": [
+      "<where I live, with {quarter}, {street}, {near}; at most two sentences>"
+    ],
+    "leg": "<a leg of the way: {toward} {street} to {mark}>",
+    "legEnd": "<a leg with no landmark at its end: {toward} {street}>",
+    "then": "<what joins two legs, no full stop: , then >",
+    "arrive": [
+      "<one sentence: the place is on your {side}>"
+    ],
+    "askAgain": "<one sentence: ask again at {mark}>",
+    "here": [
+      "<you are at it>"
+    ],
+    "wayFar": [
+      "<{place} lies {bearing}{past}. {time}.>"
+    ],
+    "unknown": [
+      "<they do not know the way, never saying so plainly if their voice never does>"
+    ],
+    "weather": {
+      "fair": [
+        "<what they say of fair>"
+      ],
+      "windRising": [
+        "<what they say of windRising>"
+      ],
+      "storm": [
+        "<what they say of storm>"
+      ],
+      "fog": [
+        "<what they say of fog>"
+      ],
+      "calm": [
+        "<what they say of calm>"
+      ],
+      "rain": [
+        "<what they say of rain>"
+      ]
+    },
+    "ask": [
+      "<an ask aloud: {want}, {by}, {pays}; at most two sentences>"
+    ],
+    "by": {
+      "noon": "<by noon>",
+      "dusk": "<by dusk>",
+      "market": "<before the next market>",
+      "days": "<within {n} days>",
+      "none": "<no deadline>",
+      "soon": "<within the hour>"
+    },
+    "taken": [
+      "<the token taken>"
+    ],
+    "refused": [
+      "<the token not taken>"
+    ],
+    "done": [
+      "<{thanks} {pays}, as said>"
+    ],
+    "heard": {
+      "short": [
+        "<{place} is short of {good}>"
+      ],
+      "plenty": [
+        "<{place} has {good} to spare>"
+      ]
+    },
+    "never": [
+      "<words a line in this voice must never hold>"
+    ]
+  }
 }

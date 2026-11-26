@@ -1,4 +1,4 @@
-// The city compendium's guard (C34): every city theme in the code (`CityThemes.cs`, its `T("id", ...)`) has a folder in `docs/design/cities/`, named by the city's building kit id (`City/*Kit.cs`, matched by the city's name in words; the theme's own id where it has no kit), holding every file of the compendium, and each folder's `voice.json` parses and holds every key a dialogue system will read. Run as `node tools/work/cities.mjs`; it prints what is missing and fails, or prints "the compendium holds every city".
+// The city compendium's guard (C34): every city theme in the code (`CityThemes.cs`, its `T("id", ...)`) has a folder in `docs/design/cities/`, named by the city's building kit id (`City/*Kit.cs`, matched by the city's name in words; the theme's own id where it has no kit), holding every file of the compendium, and each folder's `voice.json` parses and holds every key a dialogue system will read, its "talk" block (D50: the frames each kind of line is made from) whole. Run as `node tools/work/cities.mjs`; it prints what is missing and fails, or prints "the compendium holds every city".
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -9,7 +9,11 @@ export const kitsDir = 'unity/Assets/Boat/Scripts/IslandMaker/City';
 export const compendium = 'docs/design/cities';
 export const files = ['README.md', 'region.md', 'materials.md', 'architecture.md', 'furniture.md', 'plan.md', 'people.md', 'goods.md', 'voice.md', 'voice.json', 'open-questions.md'];
 export const lists = ['greetings', 'leaveTakings', 'yes', 'no', 'thanks', 'oaths', 'sayings', 'tics', 'landmarks', 'neverSaid'];
-export const keys = ['theme', 'name', 'rhythm', ...lists, 'ownWords'];
+export const keys = ['theme', 'name', 'rhythm', ...lists, 'ownWords', 'talk'];
+export const talkWords = ['token', 'nod', 'left', 'right', 'sides', 'leg', 'legEnd', 'then', 'askAgain'];
+export const talkMaps = { jobs: ['Fisher', 'Grower', 'Weaver', 'Boatwright', 'Gatherer', 'Cook', 'Elder', 'Child'], places: ['market', 'quay', 'great', 'yard', 'well', 'gate', 'inn', 'sacred'], toward: ['up', 'down', 'along'], by: ['noon', 'dusk', 'market', 'days', 'none', 'soon'] };
+export const talkLists = ['whereILive', 'arrive', 'here', 'wayFar', 'unknown', 'ask', 'taken', 'refused', 'done', 'never'];
+export const talkBooks = { weather: ['fair', 'windRising', 'storm', 'fog', 'calm', 'rain'], heard: ['short', 'plenty'] };
 
 export function constantsIn(source) {
   const named = new Map();
@@ -49,7 +53,20 @@ export function voiceFaults(text, id) {
   for (const k of lists) if (k in voice && (!Array.isArray(voice[k]) || voice[k].length === 0 || voice[k].some((s) => typeof s !== 'string' || !s.trim()))) faults.push(`voice.json's "${k}" is not a list of words`);
   if ('sayings' in voice && Array.isArray(voice.sayings) && voice.sayings.length < 10) faults.push(`voice.json has ${voice.sayings.length} sayings, fewer than ten`);
   if ('ownWords' in voice && (!Array.isArray(voice.ownWords) || voice.ownWords.length === 0 || voice.ownWords.some((w) => !w || typeof w.word !== 'string' || typeof w.meaning !== 'string'))) faults.push('voice.json\'s "ownWords" is not a list of a word and its meaning');
+  if ('talk' in voice) faults.push(...talkFaults(voice.talk));
   return faults;
+}
+
+const words = (l) => Array.isArray(l) && l.length > 0 && l.every((x) => typeof x === 'string' && x.trim());
+
+export function talkFaults(t) {
+  if (!t || typeof t !== 'object') return ['voice.json\'s "talk" is not a block of frames'];
+  const found = [];
+  for (const k of talkWords) if (typeof t[k] !== 'string' || !t[k].trim()) found.push(`voice.json's talk lacks "${k}"`);
+  for (const [k, need] of Object.entries(talkMaps)) for (const n of need) if (!t[k] || typeof t[k][n] !== 'string') found.push(`voice.json's talk.${k} lacks "${n}"`);
+  for (const k of talkLists) if (!words(t[k])) found.push(`voice.json's talk.${k} is not a list of words`);
+  for (const [k, need] of Object.entries(talkBooks)) for (const n of need) if (!t[k] || !words(t[k][n])) found.push(`voice.json's talk.${k}.${n} is not a list of words`);
+  return found;
 }
 
 export function faults({ source, kits = new Map(), has, read }) {

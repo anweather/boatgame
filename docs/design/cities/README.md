@@ -78,9 +78,15 @@ roof of the farther. A town's materials are always its own biome's. The home isl
    - its building types and furniture as building kit recipes, a `City/<Name>Kit.cs` whose `KitCity` carries the
      same name in words and the folder's id (`unity/docs/building-kit.md`);
    - its looks in `City/CityLooks.cs`, each from one entry of its biome in `Natures.cs` or `Biomes.cs`;
-   - its voice: `voice.json` is what a dialogue system will read; no code reads it yet.
+   - its voice: `voice.json` is what the talk reads (D50, `unity/Assets/Boat/Scripts/Talk/`): its `talk` block holds
+     the frames each kind of line is made from (where I live, the way, the weather, an ask aloud, taken, refused,
+     paid, what they heard), what its people call each place, the token an asker holds out, its trades by the goals
+     module's jobs and the words its lines must never hold; every line at most two short sentences. Run
+     `node tools/work/voices.mjs` to write the talk's `CityVoices.cs` from it.
 5. **The checks that hold it:** `node tools/work/cities.mjs` (and its test, `node --test tools/work/cities.test.mjs`)
-   fails if a theme in the code has no folder, a folder lacks a file, or `voice.json` does not parse or lacks a key;
+   fails if a theme in the code has no folder, a folder lacks a file, or `voice.json` does not parse or lacks a key
+   (its `talk` block whole); `node tools/work/voices.mjs --check` if the talk's voices are not the compendium's; the
+   core's `TalkTests` if a line of any kind is over two sentences, names a button or a key, or says a `never` word;
    in the core, `CityThemesTests` (`FiveCitiesFiveThemesOnSeedsOneToTwenty`, `TownsTakeAfterTheirCityByTheFadingRule`,
    `EveryCitysMaterialsAreItsOwnBiomes`), `CityPlanTests` (long: `EveryCityKeepsItsLandingTheSiteRulesAndAQuay`,
    `EveryPlotFrontsAStreetAndIsAShortWalkFromAMajorRoadAndTheMarket`,

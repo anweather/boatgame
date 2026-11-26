@@ -48,5 +48,114 @@
     "never says a bigger number than needed: a fair few, more than a handful"
   ],
   "landmarks": ["the quay", "the legs (the yard's sheer legs)", "the warehouses", "the well", "the cross", "the wool hall", "the white horse", "the windmills", "the gates in the bank", "plots counted up or down the street", "a shop by the thing over its door"],
-  "neverSaid": ["a boast", "hurry", "fire, after dark", "the name of a lost ship", "I don't know", "praise of a ship before her launch"]
+  "neverSaid": ["a boast", "hurry", "fire, after dark", "the name of a lost ship", "I don't know", "praise of a ship before her launch"],
+  "talk": {
+    "token": "a chalk tally",
+    "nod": "a slow nod, and a knuckle tapped twice on the nearest post",
+    "jobs": {
+      "Fisher": "fisher",
+      "Grower": "shepherd",
+      "Weaver": "wool grader",
+      "Boatwright": "framer",
+      "Gatherer": "knapper",
+      "Cook": "baker",
+      "Elder": "horse-scourer",
+      "Child": "framer's boy"
+    },
+    "places": {
+      "market": "the fleeces",
+      "quay": "the quay",
+      "great": "the wool hall",
+      "yard": "the legs",
+      "well": "the well",
+      "gate": "the gates",
+      "inn": "the inn",
+      "sacred": "the burial ground"
+    },
+    "toward": {
+      "up": "up",
+      "down": "down",
+      "along": "along"
+    },
+    "left": "left",
+    "right": "right",
+    "sides": "hand",
+    "whereILive": [
+      "Up in {quarter}, off {street}. There it is.",
+      "{quarter}. A step off {street}, by {near}."
+    ],
+    "leg": "{toward} {street} to {mark}",
+    "legEnd": "{toward} {street}",
+    "then": ", then ",
+    "arrive": [
+      "It's on your {side}.",
+      "You'll have it on your {side}, there it is."
+    ],
+    "askAgain": "Ask again at {mark}.",
+    "here": [
+      "Well. You're stood at it."
+    ],
+    "wayFar": [
+      "{place} lies {bearing}{past}. {time}, in fair weather.",
+      "Well, {place}: {bearing}{past}. {time}."
+    ],
+    "unknown": [
+      "That's past the bank, that is. Ask at the quay."
+    ],
+    "weather": {
+      "fair": [
+        "A white day. You'll see the horse from far out."
+      ],
+      "windRising": [
+        "Wind's getting up off the downs. I'd tie up sound tonight."
+      ],
+      "storm": [
+        "That's not hay-smoke over the sea. I'd be in before it, myself."
+      ],
+      "fog": [
+        "Thick out there. I'd not go past the legs in that."
+      ],
+      "calm": [
+        "Not a breath. Oars, if you're going."
+      ],
+      "rain": [
+        "Wet chalk. Mind the step."
+      ]
+    },
+    "ask": [
+      "I'd want {want}, {by}. {pays} in it.",
+      "Well. {want}, {by}, if you would, and {pays} for it."
+    ],
+    "by": {
+      "noon": "by noon",
+      "dusk": "by dusk",
+      "market": "before the next market",
+      "days": "within {n} days",
+      "none": "when the weather suits",
+      "soon": "before long"
+    },
+    "taken": [
+      "Sound. That'll do."
+    ],
+    "refused": [
+      "Fair enough. Another time."
+    ],
+    "done": [
+      "{thanks} {pays}, as said.",
+      "That was not nothing. {pays}, as said."
+    ],
+    "heard": {
+      "short": [
+        "They're short of {good} at {place}, I hear."
+      ],
+      "plenty": [
+        "{good} is cheap at {place}, they say. Hay-smoke, maybe."
+      ]
+    },
+    "never": [
+      "hurry",
+      "I don't know",
+      "boast"
+    ]
+  }
 }

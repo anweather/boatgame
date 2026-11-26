@@ -68,5 +68,114 @@
     "always or never, of the wood",
     "it's there, with a pointing hand",
     "cut it down"
-  ]
+  ],
+  "talk": {
+    "token": "a glowing cap button",
+    "nod": "a half-turn of the head, toward the queen cap",
+    "jobs": {
+      "Fisher": "pool-netter",
+      "Grower": "spore farmer",
+      "Weaver": "dyer",
+      "Boatwright": "bridge-binder",
+      "Gatherer": "snail herder",
+      "Cook": "cook",
+      "Elder": "glow-keeper",
+      "Child": "stem-child"
+    },
+    "places": {
+      "market": "the Spore Market",
+      "quay": "the landing",
+      "great": "the queen cap",
+      "yard": "the boards",
+      "well": "the drip",
+      "gate": "the Ring",
+      "inn": "the inn",
+      "sacred": "the low roots"
+    },
+    "toward": {
+      "up": "toward the queen",
+      "down": "away from the queen",
+      "along": "round"
+    },
+    "left": "left",
+    "right": "right",
+    "sides": "hand",
+    "whereILive": [
+      "Somewhere off {street}, in {quarter}, if the wood hasn't moved it.",
+      "Near {near}, round from {street}. In {quarter}, mostly."
+    ],
+    "leg": "{toward} along {street} to {mark}",
+    "legEnd": "{toward} along {street}",
+    "then": ", and then ",
+    "arrive": [
+      "It tends to be on your {side}.",
+      "You'll find it's on your {side}, more or less."
+    ],
+    "askAgain": "Ask again at {mark}, they'd know.",
+    "here": [
+      "You're more or less at it already."
+    ],
+    "wayFar": [
+      "{place} is somewhere {bearing}{past}. {time}, or near it.",
+      "If you went {bearing}{past}, you'd come to {place}. {time}, roughly."
+    ],
+    "unknown": [
+      "That one comes and goes. Ask at the Ring."
+    ],
+    "weather": {
+      "fair": [
+        "The bright is up. The glow will be late tonight."
+      ],
+      "windRising": [
+        "The caps are creaking. I'd not be on the bridges at dusk."
+      ],
+      "storm": [
+        "The caps are closing up. Something big is coming over the sea."
+      ],
+      "fog": [
+        "The spores are low. You'll want a glow to walk by."
+      ],
+      "calm": [
+        "Nothing moving. The spores will fall straight."
+      ],
+      "rain": [
+        "The drip's running. Mind the boards."
+      ]
+    },
+    "ask": [
+      "I was wondering about {want}, {by}. There'd be {pays} in it.",
+      "If {want} came about, {by}, {pays} would find its way to you."
+    ],
+    "by": {
+      "noon": "before the bright",
+      "dusk": "before glow-come",
+      "market": "before the next Spore Market",
+      "days": "within {n} days",
+      "none": "whenever the wood allows",
+      "soon": "sooner rather than later"
+    },
+    "taken": [
+      "The cap holds."
+    ],
+    "refused": [
+      "That spore hasn't dropped, then."
+    ],
+    "done": [
+      "{thanks} {pays}, as was hoped."
+    ],
+    "heard": {
+      "short": [
+        "{place} seems short of {good}, from what drifts by."
+      ],
+      "plenty": [
+        "{good} is said to be easy at {place}."
+      ]
+    },
+    "never": [
+      "fire",
+      "always",
+      "never",
+      "cut it down"
+    ]
+  }
 }

@@ -48,5 +48,117 @@
     "lays a flat hand on the air downward at a loud voice, asking for hush"
   ],
   "landmarks": ["the brow house", "the spine walk", "the tail", "the blowhole well", "the pontoon", "the curing racks", "the goat pens", "the sea-burial stair", "the count of girths (knots) from the brow or the tail", "the dry side and the down-flank"],
-  "neverSaid": ["hammer, nail or stake, about the back", "awake, about the giant", "this island", "a shouted name", "it will", "I own"]
+  "neverSaid": ["hammer, nail or stake, about the back", "awake, about the giant", "this island", "a shouted name", "it will", "I own"],
+  "talk": {
+    "token": "a knotted cord",
+    "nod": "a slow nod with the eyes closed",
+    "jobs": {
+      "Fisher": "pearl-picker",
+      "Grower": "weed grower",
+      "Weaver": "rope maker",
+      "Boatwright": "girth-keeper",
+      "Gatherer": "scale-gatherer",
+      "Cook": "curer",
+      "Elder": "eye-watcher",
+      "Child": "rider's child"
+    },
+    "places": {
+      "market": "the well",
+      "quay": "the pontoon",
+      "great": "the brow house",
+      "yard": "the racks",
+      "well": "the blowhole well",
+      "gate": "the girth posts",
+      "inn": "the inn",
+      "sacred": "the sea-burial stair"
+    },
+    "toward": {
+      "up": "toward the brow",
+      "down": "toward the tail",
+      "along": "along"
+    },
+    "left": "left",
+    "right": "right",
+    "sides": "hand",
+    "whereILive": [
+      "On {street}, in {quarter}?",
+      "Do you know {quarter}? Off {street}, by {near}?"
+    ],
+    "leg": "{toward} on {street} to {mark}",
+    "legEnd": "{toward} on {street}",
+    "then": ", then ",
+    "arrive": [
+      "Is it on your {side}?",
+      "Would it be on your {side}, then?"
+    ],
+    "askAgain": "Would you ask again at {mark}?",
+    "here": [
+      "Aren't you stood at it?"
+    ],
+    "wayFar": [
+      "{place}? Isn't it {bearing}{past}, {time}?",
+      "Would {place} be {bearing}{past}? {time}, if the sleeper lies still?"
+    ],
+    "unknown": [
+      "Does anyone on the back know? Ask at the brow house?"
+    ],
+    "weather": {
+      "fair": [
+        "An easy sky, isn't it?"
+      ],
+      "windRising": [
+        "Do you feel the girths pulling? Wind by dusk, wouldn't you say?"
+      ],
+      "storm": [
+        "Have you seen the sea out there? Wouldn't you rather be tied light and ashore?"
+      ],
+      "fog": [
+        "Can you see the tail from here? Stay near the pontoon?"
+      ],
+      "calm": [
+        "Is there a breath anywhere? Oars, then?"
+      ],
+      "rain": [
+        "Rain on the hide? It drinks it, doesn't it?"
+      ]
+    },
+    "ask": [
+      "Would you see {want}, {by}? Would {pays} sit well?",
+      "Could you see to {want}, {by}? {pays}, would that do?"
+    ],
+    "by": {
+      "noon": "by noon",
+      "dusk": "before dusk",
+      "market": "before the next market",
+      "days": "within {n} days",
+      "none": "whenever the sea has you",
+      "soon": "soon, would you"
+    },
+    "taken": [
+      "Would it be otherwise?"
+    ],
+    "refused": [
+      "Is that ours to ask, then?"
+    ],
+    "done": [
+      "{thanks} {pays}, as we said?"
+    ],
+    "heard": {
+      "short": [
+        "Did you hear {place} is short of {good}?"
+      ],
+      "plenty": [
+        "Isn't {good} cheap at {place}, they say?"
+      ]
+    },
+    "never": [
+      "hammer",
+      "nail",
+      "stake",
+      "awake",
+      "this island",
+      "it will",
+      "I own"
+    ]
+  }
 }

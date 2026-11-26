@@ -65,6 +65,21 @@ and the sailing word follows once in brackets.
   greetings, yes and no, oaths, sayings, own words, tics and the landmarks they give directions by. Words that belong to
   the world, for dialogue; never interface text.
 
+**Talk**, **line** and **talk kind**
+: A person of a settlement speaking (D50, `Scripts/Talk/`): a **line** is one turn, at most two short sentences and
+  perhaps a gesture, of one **talk kind** (greeting, nod, leave-taking, yes, no, thanks, where I live, the way, the way
+  over the sea, the weather's sign, an ask said aloud, taken, refused, done, what I heard), made from its city's voice.
+  Never interface text. Started and ended by standing near, looking and walking off; no button.
+
+**Ask token**
+: The small thing an asker holds out while saying their ask aloud (D50; a chalk tally, a knotted cord, each city its
+  own in its `voice.json`): a hand that takes it takes the ask, walking off with it not taken refuses it, and given back
+  with the ask done it is paid.
+
+**Sign** (the weather's, as said)
+: The weather a person sees and says (D50, `TalkSign`): fair, wind rising, storm, fog, calm, rain. Wind rising, storm
+  and fog are dangers, and a person calls them out unasked: a warning sign in words.
+
 **Open plot** and **front**
 : In a city's plan (C30), a plot whose building has an inside to walk into (the great building, the market's shops, the
   inn) and one that is a front only (an ordinary house).

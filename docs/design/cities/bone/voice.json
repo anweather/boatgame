@@ -70,5 +70,116 @@
     "luck",
     "anything loud in the hall after dark",
     "a price shouted across the market"
-  ]
+  ],
+  "talk": {
+    "token": "a carved rib-bone peg",
+    "nod": "a long silence, then the head bowed once",
+    "jobs": {
+      "Fisher": "netter",
+      "Grower": "kelp grower",
+      "Weaver": "baleen weaver",
+      "Boatwright": "rib-stander",
+      "Gatherer": "comb carver",
+      "Cook": "tryer",
+      "Elder": "counter",
+      "Child": "bone-runner"
+    },
+    "places": {
+      "market": "the market bay",
+      "quay": "the bone bollards",
+      "great": "the rib hall",
+      "yard": "the slip",
+      "well": "the well",
+      "gate": "the jaw gates",
+      "inn": "the inn",
+      "sacred": "the skull hill"
+    },
+    "toward": {
+      "up": "skullward",
+      "down": "tailward",
+      "along": "along"
+    },
+    "left": "morning side",
+    "right": "evening side",
+    "sides": "sun",
+    "whereILive": [
+      "{quarter}, so. Off {street}.",
+      "Off {street}, in {quarter}. By {near}."
+    ],
+    "leg": "{toward} by {street} to {mark}",
+    "legEnd": "{toward} by {street}",
+    "then": ", then ",
+    "arrive": [
+      "On the {side}.",
+      "It stands on the {side}, so."
+    ],
+    "askAgain": "Ask again at {mark}.",
+    "here": [
+      "You are at it. So."
+    ],
+    "wayFar": [
+      "{place}. {bearing}{past}, {time}.",
+      "{place}, so. {time}, {bearing}{past}."
+    ],
+    "unknown": [
+      "That is not in the count. Ask at the rib hall."
+    ],
+    "weather": {
+      "fair": [
+        "Clean sky. The singer is quiet."
+      ],
+      "windRising": [
+        "The wind is getting up. Be in by the lamp."
+      ],
+      "storm": [
+        "A black sky. Stay ashore tonight."
+      ],
+      "fog": [
+        "Fog. Keep the lamp in sight."
+      ],
+      "calm": [
+        "Still water. Oars."
+      ],
+      "rain": [
+        "Rain on the bone. It will clean it."
+      ]
+    },
+    "ask": [
+      "{want}. {by}, and {pays}.",
+      "{want}, {by}. {pays}, so."
+    ],
+    "by": {
+      "noon": "by noon",
+      "dusk": "by the lamp",
+      "market": "before the next market",
+      "days": "within {n} days",
+      "none": "at the count's pace",
+      "soon": "before long"
+    },
+    "taken": [
+      "So."
+    ],
+    "refused": [
+      "Not this time. So."
+    ],
+    "done": [
+      "{thanks} {pays}.",
+      "Kept. {pays}, as said."
+    ],
+    "heard": {
+      "short": [
+        "{place} is short of {good}. So."
+      ],
+      "plenty": [
+        "{place} has {good} to spare."
+      ]
+    },
+    "never": [
+      "kill",
+      "dead",
+      "died",
+      "hurry",
+      "luck"
+    ]
+  }
 }
