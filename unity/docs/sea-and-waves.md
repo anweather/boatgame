@@ -735,6 +735,15 @@ lie 20, 18, 13, 7 and 3.
   the frame rate (the 7% rule), and the gathering's hitch (once a km, on
   the main thread).
 
+## Work a frame kept small (T86, T85)
+
+- The wake and the spray find the hulls and sailors in `Every<Hull>` and `Every<Sailor>` (a hull joins for its life,
+  as the scene search found it), not by a search of the scene each second; the wake looks for oar blades again only
+  when the hulls change or every `Wake.BladesLookedEvery` (10 s).
+- `ProjectSettings/TimeManager.asset`: Unity runs at most 0.1 s of physics after a slow frame (was 0.333, up to 26
+  steps at 80 a second), so one stall no longer makes the next frame several times as long.
+- The wind lines' points are set by array (`LineRenderer.SetPositions`).
+
 ## Checks
 
 - `node tools/measure/sea/surf.mjs` (Play mode): the game begun wrecked on the starting
