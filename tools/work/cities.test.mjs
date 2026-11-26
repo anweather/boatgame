@@ -1,16 +1,17 @@
-// The city compendium's guard's tests (C34, tools/work/cities.mjs): the repository's compendium holds every theme in the code, and a missing folder, a missing file, a voice that does not parse and a voice that lacks a key each fail.
+// The city compendium's guard's tests (C34, K31, tools/work/cities.mjs): the repository's compendium holds every theme in the code, and a missing folder, a missing file (days.md too), a voice that does not parse, a voice that lacks a key and a days block that lacks a reason or a trade's place each fail.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { root } from '../lib/machine.mjs';
-import { faults, faultsHere, files, themesFile, folderOf, keys, kitsIn, talkFaults, themesIn, voiceFaults } from './cities.mjs';
+import { daysFaults, faults, faultsHere, files, jobs, reasons, themesFile, folderOf, keys, kitsIn, talkFaults, themesIn, voiceFaults } from './cities.mjs';
 
 const source = 'var chalk = T("chalk", "the chalk city", "downs", CityLayout.StreetAndPlots,\n var cone = T("cone", "the terraced cone", "cone",';
 const map = (ks) => Object.fromEntries(ks.map((k) => [k, 'a']));
 const book = (ks) => Object.fromEntries(ks.map((k) => [k, ['a']]));
 const talk = () => ({ token: 'a', nod: 'a', left: 'a', right: 'a', sides: 'hand', leg: 'a', legEnd: 'a', then: 'a', askAgain: 'a', jobs: map(['Fisher', 'Grower', 'Weaver', 'Boatwright', 'Gatherer', 'Cook', 'Elder', 'Child']), places: map(['market', 'quay', 'great', 'yard', 'well', 'gate', 'inn', 'sacred']), toward: map(['up', 'down', 'along']), by: map(['noon', 'dusk', 'market', 'days', 'none', 'soon']), whereILive: ['a'], arrive: ['a'], here: ['a'], wayFar: ['a'], unknown: ['a'], ask: ['a'], taken: ['a'], refused: ['a'], done: ['a'], never: ['a'], weather: book(['fair', 'windRising', 'storm', 'fog', 'calm', 'rain']), heard: book(['short', 'plenty']) });
-const voice = (over = {}) => JSON.stringify({ theme: 'chalk', name: 'the chalk city', rhythm: 'slow', greetings: ['a'], leaveTakings: ['a'], yes: ['a'], no: ['a'], thanks: ['a'], oaths: ['a'], sayings: Array(10).fill('a'), tics: ['a'], landmarks: ['a'], neverSaid: ['a'], ownWords: [{ word: 'a', meaning: 'b' }], talk: talk(), ...over });
+const days = () => ({ cares: ['a', 'b', 'c'], trades: Object.fromEntries(jobs.map((j) => [j, [j === 'Child' ? 'a' : 'a@b|c']])), reasons: book(reasons), work: { a: ['a'] } });
+const voice = (over = {}) => JSON.stringify({ theme: 'chalk', name: 'the chalk city', rhythm: 'slow', greetings: ['a'], leaveTakings: ['a'], yes: ['a'], no: ['a'], thanks: ['a'], oaths: ['a'], sayings: Array(10).fill('a'), tics: ['a'], landmarks: ['a'], neverSaid: ['a'], ownWords: [{ word: 'a', meaning: 'b' }], talk: talk(), days: days(), ...over });
 const whole = (except = []) => {
   const there = new Set(['docs/design/cities/chalk', 'docs/design/cities/cone']);
   for (const d of ['chalk', 'cone', '_template']) for (const f of files) there.add(`docs/design/cities/${d}/${f}`);
@@ -81,4 +82,18 @@ test('a folder is named by the city kit id, matched by the city name in words', 
   const src = 'T("grid", "the white grid", "salt",';
   const has = (p) => p !== 'docs/design/cities/salt';
   assert.deepEqual(faults({ source: src, kits, has, read: () => voice({ theme: 'salt' }) }), ['docs/design/cities/salt: no folder for the white grid']);
+});
+
+test('a days block that lacks a reason, a trade without where it works or too few cares fails (K31)', () => {
+  assert.deepEqual(daysFaults(days()), []);
+  const d = days();
+  delete d.reasons.owed;
+  d.trades.Fisher = ['fisher'];
+  d.cares = ['a'];
+  assert.deepEqual(daysFaults(d), ['voice.json\'s days.cares is not a list of 3 or more', 'voice.json\'s days.trades.Fisher has a trade without "@" and where it works', 'voice.json\'s days.reasons.owed is not a list of words']);
+});
+
+test('a city without its days.md fails (K31)', () => {
+  const read = (p) => voice({ theme: p.split('/')[3] });
+  assert.deepEqual(faults({ source, has: whole(['docs/design/cities/cone/days.md']), read }), ['docs/design/cities/cone/days.md: missing']);
 });

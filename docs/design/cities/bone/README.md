@@ -58,6 +58,7 @@ up the stair to sit.
 - [Its furniture](furniture.md): the pieces, the signature pieces, the street's things, the signs.
 - [Its plan](plan.md): the spine and ribs, the roads, the zoning, the text picture.
 - [Its people](people.md): who they are, what they care about and fear (proposed).
+- [days.md](days.md): their people's day hour by hour, their customs and night watches, what the weather and their needs change, and the asks their needs make (K31, proposed).
 - [Its goods](goods.md): what it makes, needs and carries.
 - [Its voice](voice.md) and [its voice as data](voice.json): how they speak (proposed).
 - [Open questions](open-questions.md).

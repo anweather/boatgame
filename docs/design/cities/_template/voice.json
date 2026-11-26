@@ -114,5 +114,43 @@
     "never": [
       "<words a line in this voice must never hold>"
     ]
+  },
+  "days": {
+    "cares": ["what they care about, a few words each, three or more"],
+    "trades": {
+      "Fisher": ["trade@a building's name or a place|another"],
+      "Grower": ["trade@a building's name or a place|another"],
+      "Weaver": ["trade@a building's name or a place|another"],
+      "Boatwright": ["trade@a building's name or a place|another"],
+      "Gatherer": ["trade@a building's name or a place|another"],
+      "Cook": ["trade@a building's name or a place|another"],
+      "Elder": ["trade@a building's name or a place|another"],
+      "Child": ["trade@a building's name or a place|another"]
+    },
+    "reasons": {
+      "asleep": ["a short line in the voice: why they are doing it"],
+      "home": ["a short line in the voice: why they are doing it"],
+      "work": ["a short line in the voice: why they are doing it"],
+      "market": ["a short line in the voice: why they are doing it"],
+      "well": ["a short line in the voice: why they are doing it"],
+      "great": ["a short line in the voice: why they are doing it"],
+      "gather": ["a short line in the voice: why they are doing it"],
+      "fire": ["a short line in the voice: why they are doing it"],
+      "rest": ["a short line in the voice: why they are doing it"],
+      "watch": ["a short line in the voice: why they are doing it"],
+      "shelter": ["a short line in the voice: why they are doing it"],
+      "storm": ["a short line in the voice: why they are doing it"],
+      "play": ["a short line in the voice: why they are doing it"],
+      "errand": ["a short line in the voice: why they are doing it"],
+      "hold": ["a short line in the voice: why they are doing it"],
+      "visit": ["a short line in the voice: why they are doing it"],
+      "hungry": ["a short line in the voice: why they are doing it"],
+      "short": ["a short line in the voice: why they are doing it"],
+      "owed": ["a short line in the voice: why they are doing it"],
+      "worried": ["a short line in the voice: why they are doing it"]
+    },
+    "work": {
+      "trade": ["a short line: why that trade is at its work now"]
+    }
   }
 }

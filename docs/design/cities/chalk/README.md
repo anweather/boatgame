@@ -49,6 +49,7 @@ building. Beyond it the fields, the tithe barn and the windmills, and the bank w
 - [furniture.md](furniture.md): settles, box beds, cressets, the signature pieces, the signs.
 - [plan.md](plan.md): one street and its plots, the zoning, the picture from above.
 - [people.md](people.md): who lives here, what they care about, their day (proposed).
+- [days.md](days.md): their people's day hour by hour, their customs and night watches, what the weather and their needs change, and the asks their needs make (K31, proposed).
 - [goods.md](goods.md): what it makes and needs, and what is only here.
 - [voice.md](voice.md) and [voice.json](voice.json): how they speak (proposed).
 - [open-questions.md](open-questions.md): what is not decided.

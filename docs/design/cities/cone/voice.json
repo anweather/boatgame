@@ -154,5 +154,55 @@
       "who knows",
       "with luck"
     ]
+  },
+  "days": {
+    "cares": ["knowing what comes next", "the plume read right", "a lamp in every ring", "the forges kept low", "the stair kept clear", "a guest given a blossom"],
+    "trades": {
+      "Fisher": ["net-keeper@quay"],
+      "Grower": ["ash gardener@fields", "stall-keeper@market"],
+      "Weaver": ["glass-spinner@forge|works"],
+      "Boatwright": ["hull-binder@black-sand slip|yard"],
+      "Gatherer": ["pumice cutter@pumice store|quay", "knapper@obsidian works"],
+      "Cook": ["cook@inn|market"],
+      "Elder": ["fire-keeper@fire temple|great", "keeper@plume watchtower"],
+      "Child": ["runner"]
+    },
+    "reasons": {
+      "fire": ["The fire at the terrace's end. Then sleep."],
+      "asleep": ["The lamps go out. Sleep will come."],
+      "home": ["Home. The terrace will wait."],
+      "work": ["The work will be done by noon."],
+      "market": ["The reading is down. The market will open."],
+      "well": ["Water from the cistern. Before the heat."],
+      "great": ["Up to the temple. The fire will be fed."],
+      "gather": ["The inn. Then early to bed."],
+      "rest": ["The hot hours. The roof walk, under ferns."],
+      "watch": ["The fire will not go out tonight."],
+      "shelter": ["Rain on the rock. Inside."],
+      "storm": ["The plume lies flat. The nets will come in."],
+      "play": ["Out on the terrace. Not off the steps."],
+      "errand": ["Water from the cistern. Quickly back."],
+      "hold": ["Still, a moment."],
+      "visit": ["{name} will pay. I will ask at the door."],
+      "hungry": ["The jars are empty. Tomorrow will be lean."],
+      "short": ["No {good}. The work will stop."],
+      "owed": ["{name} owes. It will be paid."],
+      "worried": ["Embers against the wind. A crack will open."],
+      "climb": ["Up the stair before dawn. The plume will tell."],
+      "call": ["The reading goes down the stair. Ring by ring."]
+    },
+    "work": {
+      "stall-keeper": ["The stall will be set before the reading is down."],
+      "net-keeper": ["The nets will be mended by the heat."],
+      "ash gardener": ["The ash garden will want water."],
+      "glass-spinner": ["The glass will run while the forge is white."],
+      "hull-binder": ["The hull will be bound before the swell."],
+      "pumice cutter": ["The raft will float in. It will be cut."],
+      "knapper": ["Black glass. It will break clean."],
+      "cook": ["The pots will be full by noon."],
+      "fire-keeper": ["The fire will be fed. It will not fail."],
+      "keeper": ["The plume will be read. Every hour."],
+      "innkeeper": ["The inn will fill. Then empty early."]
+    }
   }
 }

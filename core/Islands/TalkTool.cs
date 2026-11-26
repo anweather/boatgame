@@ -32,12 +32,15 @@ public static class TalkTool
     {
         public TalkTown town;
         public List<Person> people;
+        public Folk folk;
         public StreetGraph graph;
         public readonly List<(Person who, Ask ask, double now)> met = new();
         public TalkSign sign;
         public TalkNeighbour nearest;
         public TalkNews news;
         public string theme;
+        public Vector2 centre;
+        public PlacedIsland island;
     }
 
     public static Walk City(int seed, string theme, TalkSettings s)
@@ -66,7 +69,9 @@ public static class TalkTool
             sea.places[near[k].key] = near[k];
             if (settled[k]) sea.peopled.Add(near[k].key);
         }
-        var w = new Walk { town = town, people = Townsfolk.Of(town), graph = new StreetGraph(town, s), theme = theme };
+        var graph = new StreetGraph(town, s);
+        var folk = new Folk(town, null, s, new TownRoutes(graph));
+        var w = new Walk { town = town, people = folk.people, folk = folk, graph = graph, theme = theme, centre = p.centre, island = p };
         var used = new HashSet<int>();
         for (int day = FirstDay; day < FirstDay + MostDays && w.met.Count < Met; day++)
             foreach (var ask in AskBoard.For(seed, key, day, sea, AskBoard.Slots, s.pace))
@@ -97,7 +102,7 @@ public static class TalkTool
     {
         var m = new Meeting { who = who, trade = who.trade };
         float hour = s.HourAt(now);
-        var at = who.home != null ? who.home.at : who.At(hour, s);
+        var at = who.home != null ? who.home.at : w.folk.At(who, (int)s.Day(now), hour);
         m.home = who.home != null ? $"{who.home.quarter}, {who.home.street}" : "-";
         m.greeting = Speech.Greeting(who, now, s).ToString();
         m.where = Speech.WhereILive(who, now, s).ToString();
@@ -121,7 +126,7 @@ public static class TalkTool
         var lines = new List<string>();
         if (w.met.Count == 0) return lines;
         var (who, ask, start) = w.met[0];
-        var at = who.At(s.HourAt(start), s);
+        var at = w.folk.At(who, (int)s.Day(start), s.HourAt(start));
         var talker = new Talker(who, at) { ask = ask, sign = w.sign, news = w.news, graph = w.graph, journal = new Journal() };
         var a = new Hearer { id = 0, at = at + new Vector2(0f, -20f), facing = Vector2.up };
         var b = new Hearer { id = 1, at = at + new Vector2(5f, -20f), facing = Vector2.up };

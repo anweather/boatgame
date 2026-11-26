@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-// A city's voice as data (D50): the same words as its voice.json in the city compendium (docs/design/cities/<id>/voice.json; its "talk" block holds the frames each kind of line is made from, what they call each place, the token they hold out with an ask and the trades by the goals module's jobs). CityVoices.All is written from those files by tools/work/voices.mjs; a village speaks in the voice of the city its region looks to.
+// A city's voice as data (D50): the same words as its voice.json in the city compendium (docs/design/cities/<id>/voice.json; its "talk" block holds the frames each kind of line is made from, what they call each place, the token they hold out with an ask and the trades by the goals module's jobs; its "days" block, K31, what they care about, each job's trades with where each works, and the reasons they give for what they do). CityVoices.All is written from those files by tools/work/voices.mjs; a village speaks in the voice of the city its region looks to.
 public sealed class CityVoice
 {
     public string id, plan, name, rhythm;
@@ -9,6 +9,8 @@ public sealed class CityVoice
     public Dictionary<string, string> jobs, places, toward, by;
     public string[] whereILive, arrive, here, wayFar, unknown, ask, taken, refused, done, never;
     public Dictionary<string, string[]> weather, heard;
+    public string[] cares;
+    public Dictionary<string, string[]> trades, reasons, work;
 
     public bool BySun => sides == "sun";
 

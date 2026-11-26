@@ -57,6 +57,7 @@ rises in white steps, and inside it is a hall of salt.
 - [Furniture](furniture.md): the salt bench, the string bed, the salt crock, the well sweep.
 - [Plan](plan.md): the grid of dikes and pans, from above.
 - [People](people.md): the salters and the pan-workers.
+- [days.md](days.md): their people's day hour by hour, their customs and night watches, what the weather and their needs change, and the asks their needs make (K31, proposed).
 - [Goods](goods.md): salt, salted fish, pink pigment, glass.
 - [Voice](voice.md) and its data, [voice.json](voice.json): the counters.
 - [Open questions](open-questions.md).

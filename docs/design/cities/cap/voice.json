@@ -177,5 +177,56 @@
       "never",
       "cut it down"
     ]
+  },
+  "days": {
+    "cares": ["the caps standing", "the glow coming at dusk", "the caps kept wet", "quiet under a wide cap", "what was there yesterday", "the bridges' ropes"],
+    "trades": {
+      "Fisher": ["pool-netter@quay"],
+      "Grower": ["spore farmer@fields|spore mill", "stall-keeper@market"],
+      "Weaver": ["dyer@dye house"],
+      "Boatwright": ["bridge-binder@root slip|yard"],
+      "Gatherer": ["snail herder@fields", "moss scraper@lantern works"],
+      "Cook": ["cook@inn|market", "spore miller@spore mill"],
+      "Elder": ["glow-keeper@queen cap hall|great", "ring keeper@fields"],
+      "Child": ["stem-child"]
+    },
+    "reasons": {
+      "fire": ["The glow posts, and a sit under them."],
+      "asleep": ["It's late, and the wood does its own changing in the dark."],
+      "home": ["Home for a while, under our own cap."],
+      "work": ["There's the work, more or less where we left it."],
+      "market": ["The wood's lighting up, so the stalls will be out."],
+      "well": ["The drip will have filled the basin by now."],
+      "great": ["Over to the queen cap, to see how she is."],
+      "gather": ["The inn, while the glow holds."],
+      "rest": ["The middle of the day, when it's best to be quiet."],
+      "watch": ["Someone ought to sit up, in case."],
+      "shelter": ["Rain, and the caps drinking it."],
+      "storm": ["The caps are closing up. The pools can wait."],
+      "play": ["Round the stem, not past the roots."],
+      "errand": ["To the drip, with the jug."],
+      "hold": ["Better to keep still a moment."],
+      "visit": ["{name} owes me a little. I'll go round."],
+      "hungry": ["The spore bin is thin, in a way."],
+      "short": ["There's no {good} to be had, which is awkward."],
+      "owed": ["{name} owes me, more or less."],
+      "worried": ["The low roots went quiet. The children stay up on the bridges."],
+      "bridges": ["Every board knocked, before the dark."],
+      "rings": ["Out to count the caps, before anyone else has."]
+    },
+    "work": {
+      "stall-keeper": ["The stall, once the glow comes up."],
+      "pool-netter": ["The pools, while they're still."],
+      "spore farmer": ["The beds want turning, gently."],
+      "dyer": ["The vats, and whatever colour comes."],
+      "bridge-binder": ["The ropes, one knot after another."],
+      "snail herder": ["Keeping the snails off the young caps."],
+      "moss scraper": ["Fresh moss for the jars, before dusk."],
+      "cook": ["Something warm for after."],
+      "spore miller": ["The mill, slowly, so the spores don't fly."],
+      "glow-keeper": ["The hall's walls, so they glow."],
+      "ring keeper": ["Counting caps, which is the town's memory."],
+      "innkeeper": ["Cups out for the dusk market."]
+    }
   }
 }

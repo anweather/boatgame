@@ -53,6 +53,7 @@ on its hour"); nothing in the game's clock keeps it yet ([open-questions.md](ope
 - [furniture.md](furniture.md): hammocks, hung tables, fire baskets.
 - [plan.md](plan.md): the girths, the spine walk and the picture from above.
 - [people.md](people.md): the riders (proposed).
+- [days.md](days.md): their people's day hour by hour, their customs and night watches, what the weather and their needs change, and the asks their needs make (K31, proposed).
 - [goods.md](goods.md): scale and pearl.
 - [voice.md](voice.md) and [voice.json](voice.json): the askers (proposed).
 - [open-questions.md](open-questions.md).

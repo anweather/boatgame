@@ -80,6 +80,31 @@ and the sailing word follows once in brackets.
 : The weather a person sees and says (D50, `TalkSign`): fair, wind rising, storm, fog, calm, rain. Wind rising, storm
   and fog are dangers, and a person calls them out unasked: a warning sign in words.
 
+**A person's day**: its **parts**, each a **stay** or a **walk**
+: Where one of a settlement's people is from midnight to midnight of a game day (K31, `PersonDay`): stays (asleep, at
+  home, at work, at the market, at the well, at the great building, out at dusk, keeping watch, sheltering, holding
+  still, calling on someone) joined by walks along the town's streets. Fixed by the world's seed, the day and that
+  day's sky, never stepped or rolled: where anyone is at an hour is read from it.
+
+**Household**, **kin** and **friends**
+: The people who share a home (K31): its members are each other's kin; each person has one or two friends from the
+  homes nearest. The working grown of a household share a job, and it lives as near as it can to its first worker's
+  work.
+
+**Trade** and **workplace**
+: A person's own work in their city's words (K31; the compendium's `days.trades`: a salter, a rib-hall keeper, a
+  girth-keeper, a pump hand) under the goals module's job, and the place they do it: a building or a place of the plan
+  in a zone that fits the job, the nearest to home.
+
+**Reason** (a person's)
+: Why a person is doing what they are doing, in a short line in their city's voice (K31, `Reasons`, the compendium's
+  `days.reasons` and `days.work`): "The pans want raking before the sun's high." Words in the world, never interface
+  text.
+
+**The giant's hour**
+: One fixed hour of each game day on the giant's back, the same every day of a world and set by its seed (K31,
+  `CityDay.StillFrom`): the stalls fold half an hour before, and through it nobody walks.
+
 **Open plot** and **front**
 : In a city's plan (C30), a plot whose building has an inside to walk into (the great building, the market's shops, the
   inn) and one that is a front only (an ordinary house).
@@ -824,6 +849,9 @@ and the sailing word follows once in brackets.
 : What a living thing must have: food, rest, safety, young to feed, others of
   its kind. What it is doing shows what it needs most right now, so its
   behaviour can be read as a warning sign (D14).
+  A person's needs (K31, `Needs`): **hungry** (the town's food short), **short** (a good their work uses under half a
+  week's need), **owed** (coins a neighbour owes them), **worried** (their city's creature's sign). A need changes their
+  day, and one the town cannot meet becomes an ask on the board, given by the person who has it.
 
 **New mast**
 : A pole with a sail rolled round it, standing in the sand at the land end of

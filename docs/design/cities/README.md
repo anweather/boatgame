@@ -65,7 +65,7 @@ roof of the farther. A town's materials are always its own biome's. The home isl
 1. **Copy `_template/`** to a folder named by the new city's short id (one lowercase word), and give it its name in
    words at the top of its `README.md`.
 2. **Fill each file**, top to bottom, in this order: `region.md` (the ground first: a city comes from its island),
-   `materials.md`, `architecture.md`, `plan.md`, `furniture.md`, `people.md`, `goods.md`, `voice.md` and
+   `materials.md`, `architecture.md`, `plan.md`, `furniture.md`, `people.md`, `days.md`, `goods.md`, `voice.md` and
    `voice.json`, `open-questions.md`, and last its `README.md`. Make it unlike the nine: its own ground, shape,
    trade, furniture and voice, and one thing done only there. Add its line to the table above.
 3. **Have the owner read it.** The compendium is the owner's word once agreed.
@@ -81,12 +81,15 @@ roof of the farther. A town's materials are always its own biome's. The home isl
    - its voice: `voice.json` is what the talk reads (D50, `unity/Assets/Boat/Scripts/Talk/`): its `talk` block holds
      the frames each kind of line is made from (where I live, the way, the weather, an ask aloud, taken, refused,
      paid, what they heard), what its people call each place, the token an asker holds out, its trades by the goals
-     module's jobs and the words its lines must never hold; every line at most two short sentences. Run
+     module's jobs and the words its lines must never hold; every line at most two short sentences. Its `days` block
+     (K31) holds what its people care about, each job's trades with where each works (`trade@a building's name|a place`),
+     and the reasons they give for each part of their day; its hours go in `Talk/CityDays.cs`, as its `days.md` says. Run
      `node tools/work/voices.mjs` to write the talk's `CityVoices.cs` from it.
 5. **The checks that hold it:** `node tools/work/cities.mjs` (and its test, `node --test tools/work/cities.test.mjs`)
-   fails if a theme in the code has no folder, a folder lacks a file, or `voice.json` does not parse or lacks a key
-   (its `talk` block whole); `node tools/work/voices.mjs --check` if the talk's voices are not the compendium's; the
-   core's `TalkTests` if a line of any kind is over two sentences, names a button or a key, or says a `never` word;
+   fails if a theme in the code has no folder, a folder lacks a file (`days.md` too), or `voice.json` does not parse or
+   lacks a key (its `talk` and `days` blocks whole); `node tools/work/voices.mjs --check` if the talk's voices are not the compendium's; the
+   core's `TalkTests` if a line of any kind is over two sentences, names a button or a key, or says a `never` word, and
+   `PeopleTests` the same of every reason;
    in the core, `CityThemesTests` (`FiveCitiesFiveThemesOnSeedsOneToTwenty`, `TownsTakeAfterTheirCityByTheFadingRule`,
    `EveryCitysMaterialsAreItsOwnBiomes`), `CityPlanTests` (long: `EveryCityKeepsItsLandingTheSiteRulesAndAQuay`,
    `EveryPlotFrontsAStreetAndIsAShortWalkFromAMajorRoadAndTheMarket`,

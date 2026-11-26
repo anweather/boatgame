@@ -355,7 +355,7 @@ public static class Directions
         var great = town.Spot(TalkSpotKind.Great);
         foreach (var l in r.legs)
         {
-            l.street = MostOf(l, town);
+            l.street = MostOf(l, town, s);
             l.mark = town.NearestSpot(l.To, s.markMetres, sp => sp.kind != TalkSpotKind.Works && sp.kind != TalkSpotKind.Store);
             if (great != null)
             {
@@ -381,17 +381,15 @@ public static class Directions
         return r;
     }
 
-    public const float OnTheStreet = 0.05f;
-
-    public static TalkStreet MostOf(TalkLeg leg, TalkTown town)
+    public static TalkStreet MostOf(TalkLeg leg, TalkTown town, TalkSettings s)
     {
         var metres = new Dictionary<TalkStreet, float>();
         for (int j = 1; j < leg.path.Count; j++)
         {
-            var middle = (leg.path[j] + leg.path[j - 1]) * 0.5f;
+            var mid = (leg.path[j] + leg.path[j - 1]) * 0.5f;
             float step = (leg.path[j] - leg.path[j - 1]).magnitude;
             foreach (var st in town.streets)
-                if (st.Distance(middle) < OnTheStreet) metres[st] = (metres.TryGetValue(st, out var x) ? x : 0f) + step;
+                if (st.Distance(mid) < s.onStreetMetres) metres[st] = (metres.TryGetValue(st, out var x) ? x : 0f) + step;
         }
         TalkStreet best = leg.street;
         float most = metres.TryGetValue(leg.street, out var own) ? own : 0f;

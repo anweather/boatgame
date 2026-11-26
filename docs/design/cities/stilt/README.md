@@ -53,6 +53,7 @@ does today: see [open-questions.md](open-questions.md).
 - [furniture.md](furniture.md): what they sit, sleep and trade at, and the signs.
 - [plan.md](plan.md): rings, spokes, zoning and the picture from above.
 - [people.md](people.md): who lives here and what they care about.
+- [days.md](days.md): their people's day hour by hour, their customs and night watches, what the weather and their needs change, and the asks their needs make (K31, proposed).
 - [goods.md](goods.md): what it makes, needs and carries.
 - [voice.md](voice.md) and [voice.json](voice.json): how they speak.
 - [open-questions.md](open-questions.md): what is not decided.

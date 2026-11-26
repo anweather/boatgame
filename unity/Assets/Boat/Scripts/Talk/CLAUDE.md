@@ -1,9 +1,10 @@
-# Talk: people who speak (D50)
+# Talk: people who speak (D50), and their days (K31)
 
-The rules of people speaking, in plain C# built in the core (`core/World/World.csproj` takes every file here) and tested
-there (`core/Tests/TalkTests.cs`, quick; `core/Tests/TalkCityTests.cs`, long, on seed 1's chalk and giant's cities). It
+The rules of people speaking, and of their days, in plain C# built in the core (`core/World/World.csproj` takes every file here) and tested
+there (`core/Tests/TalkTests.cs` and `PeopleTests.cs`, quick; `core/Tests/TalkCityTests.cs` and `PeopleCityTests.cs`, long,
+on seed 1's cities). It
 uses only the `world` module (`Seeded`, `GameDay`, the world's syllables in `CityNames`) and the `goals` module (`Ask`,
-`Journal`, `Settlement.JobsOf`, `Job`, `Coins`, `AskPace`). Nothing in the game uses it yet.
+`Journal`, `Settlement` and its stock, `Market`, `Goods`, `Job`, `Coins`, `AskPace`). Nothing in the game uses it yet.
 
 The owner's rule (2026-11-26, `docs/work/RULINGS.md`): city folks and villagers talk and may say where they live; words
 that fit in the world are fine; no interface text ("press X to row"); show, don't tell; not too many words. So: no
@@ -23,10 +24,11 @@ button, no prompt, no panel; at most two short sentences a line; the same seed, 
   and run `node tools/work/voices.mjs` (`--check` fails when they differ). A village speaks in the voice of the city its
   region looks to.
 - **`Townsfolk.Of(town)`**: a `Person` for each of the town's people: a name from the world's syllables (unique in the
-  town; a shop's keeper is the person its sign names), a `Job` by `Settlement.JobsOf`'s shares said as the voice's trade
-  (`talk.jobs`: the chalk city's framers, the giant's girth-keepers), a home among the town's homes, and a work place by
-  the job. `Person.At(hour)` is where their hour puts them (home at night, work by day, half of them at the market from
-  the market's hour to noon, some at the inn at dusk). `Townsfolk.AskerOf(people, ask)` is the grown-up who gives an ask.
+  town; a shop's keeper is the person its sign names, never a child), a `Job` by `Settlement.JobsOf`'s shares, an
+  `AgeBand` by it (children, the grown, the old: the elders), a household in one of the town's homes (K31: a keeper's in
+  the home nearest the shop; the working grown of a household share a job, and the household takes the free home
+  nearest its first worker's work), and a trade with its workplace from the city's `days.trades` (below); where they
+  are at an hour is `Folk`'s. `Townsfolk.AskerOf(people, ask)` is the grown-up who gives a board's ask.
 - **`Speech`**: each kind of line (`TalkKind`): `Greeting`, `Nod`, `LeaveTaking`, `Yes`, `No`, `Thanks`, `WhereILive`,
   `Way` (in the town), `WayFar` (over the sea), `Unknown`, `Weather` (by `TalkSign`: fair, wind rising, storm, fog,
   calm, rain; the first three are dangers), `Ask`, `Taken`, `Refused`, `Done`, `Heard` (`TalkNews`: short of a good, or
@@ -53,6 +55,60 @@ button, no prompt, no panel; at most two short sentences a line; the same seed, 
   every player who heard it.
 - **`TalkWords`**: numbers and coins as words, a frame's `{slots}` filled, sentences begun with a capital and counted.
 - **`TalkSettings`**: every number (`TalkSettings.Default`).
+
+## Their days (K31)
+
+The owner (2026-11-26): "People in cities should also have jobs and places to go and reasons for doing things." A
+person's place is a function of the clock, their day and the seed: nothing is stepped, nothing is rolled.
+
+- **`TalkTown`** carries what the days need: each spot's `zone` (`TalkZone`, the plan's `CityZone`) and `building` (its
+  type's name), the `Field` spots (the fields quarter and every street's end out at the city's edge that the market's streets reach, `TalkTowns.EdgeEnds`)
+  and each home's `poor` and `zone`.
+- **The compendium's `days` block** (each city's `voice.json`, written into `CityVoice` by `voices.mjs`): `cares` (what
+  they care about), `trades` (each job's trades as `"word@where|where"`: a building's name or a place, `market`, `quay`,
+  `great`, `yard`, `well`, `gate`, `inn`, `sacred`, `fields`, `store`, `works`, `shop`, in the order tried), `reasons`
+  (a line for each reason: `asleep`, `home`, `work`, `market`, `well`, `great`, `gather`, `fire`, `rest`, `watch`,
+  `shelter`, `storm`, `play`, `errand`, `hold`, `visit`, `hungry`, `short`, `owed`, `worried`, and the city's own
+  customs'), `work` (a trade's own line at work). A person's trade is the fitting one whose place is nearest home
+  (`tradeChoiceMetres` of seeded give); its workplace that place; one with none in the town takes the nearest spot in a
+  zone its job fits (`PeopleSettings.jobZones`).
+- **`CityDays`** (`CityDay`, one a city, the numbers of its `days.md`): `wake`, `sleep` (past 24 runs past midnight),
+  `work` and `market` spans, the noon `rest` (`restSleeps` where they sleep then), who goes out at dusk (`duskShare`,
+  `duskWhere`: the inn, or the great building), `customs` (`DayCustom`: a reason, a place, the hours, a share, by job or
+  age band), `watches` (`NightWatch`: a job's share keeps watch all night and sleeps by day), and for the giant `still`:
+  the giant's hour, `StillFrom(seed)`, one fixed hour from the seed between `stillEarliest` and `stillLatest`.
+- **`Folk`** (`new Folk(town)`): the town's people, and on demand a household at a time (`Household(h)`, the same every
+  time in any order) each one's `kin`, one or two `friends` from the `friendHomes` nearest, two or three `cares`, and
+  whether a neighbour owes them (`owedBy`, `owed`). `Day(person, day, sky, stock)` is their `PersonDay`, made the first
+  time and kept; `At`, `Whereabouts(day, hour)` (everyone, a look-up each), `Near(spot, metres, day, hour)` (who to draw
+  near a player), `Asks(day, sky, stock)`, `ReasonOf`. `settled` says which asks are done (an owed debt fetched).
+- **`DaySky`**: the weather's sign each hour of the day (`TalkTowns.SignAt` at the city, an hour at a time) and the
+  city's creature's sign; `Fair()` for none.
+- **`DayPlanner.Make`**: the day in slots of `slotHours` (0.25), painted bottom up: home; asleep from bedtime to waking
+  and through a sleeping noon; at work in the city's spans (the old to `oldWorkTo`; between spans at home, or resting at
+  work when home is past `noonWalkMostHours`; children playing in the street by the house); the household's shopper at
+  the market every `shopEveryDays` for `marketHours`, a child to the well every `wellEveryDays`, the old at the market;
+  at dusk the inn or the great building when it is within `duskWalkMostHours` by the streets, else the fire in the street;
+  the city's customs; the needs (the short to the market at its opening when it is within `duskWalkMostHours` of their work, the owed to the debtor's door at dusk); the night
+  watch; the weather (rain: the market, play, errands and a fire in the street go home; a storm: those and visits; a
+  storm's first sign, wind rising or a storm: the waterfront's fishers go home at once); the giant's hour (the market kept
+  `packHours` clear of it); the last quarter hour where midnight finds them. Then the stays are joined by walks
+  (`TownRoutes`): a walk to a set hour leaves early to arrive on it, but never out of bed early; a walk the weather started
+  leaves at once in the hour its sign shows and is always walked; a stay too short to reach, or from which they could not
+  be home within `lateBedHours` of bedtime, is not gone to; nobody walks through the giant's hour (they hold still).
+- **`TownRoutes`**: walks on D50's `StreetGraph` (majors first): the cheapest ways to one place from every point,
+  worked out the first time someone walks there and kept (thread-safe); a walk is door, street points, door.
+- **`Needs`**: `Of(folk, person, day, sky, stock)` (`stock` is the economy's `Settlement`): hungry (the town's food under
+  `foodDays` of eating: the poor first, all under half), short (a good of `jobUses` under `shortMilli` of a week's need),
+  owed, worried (a creature's sign). `Board` gives at most `asksADay` asks from them (hungry, short, owed, the first
+  person of each in a seeded order of the day): an `Ask` of the goals module (`Gave` the good here; for a debt `Got` and
+  `Gave` it), paid at the good's worth and a half (the economy's `Offer` cuts it to the chest's means).
+- **`Reasons.Line(person, part, day)`**: the part's reason in their voice: a trade's own line at work, else the reason's;
+  a walk gives its destination's. Seeded by the person, the day and the part.
+- **`PeopleSettings`**: every number (`PeopleSettings.Default`): people walk at `walkMetresASecond` 3.2 m/s, the
+  player's own pace (`CityPlans.WalkPace`), 160 m a game hour.
+- What Unity's half must draw: `docs/design/studies/people-K31/README.md`; seed 1's chalk city's day:
+  `docs/design/studies/people-K31/day-seed1.md`.
 
 ## How talk starts and ends (the scheme proposed, built)
 
@@ -89,7 +145,10 @@ them (a wave), unasked only for a warning; a second wave ends it. Fewer words he
 - No randomness: `Seeded` with the town's seed, its place, the person and the moment.
 - What play must build is in the study: `docs/design/studies/talk-D50/README.md`.
 
-Checks: `dotnet test core --filter "FullyQualifiedName~TalkTests"` (quick);
+Checks: `dotnet test core --filter "FullyQualifiedName~TalkTests|FullyQualifiedName~PeopleTests"` (quick);
+`dotnet test core --filter "FullyQualifiedName~PeopleCityTests" --settings core/Tests/long.runsettings` (seed 1's five
+cities, under a minute); `dotnet run --project core/Islands -c Release -- people 1` (seed 1's chalk city's day, into
+`docs/design/studies/people-K31/`);
 `dotnet test core --filter "FullyQualifiedName~TalkCityTests" --settings core/Tests/long.runsettings` (about a minute);
 `dotnet run --project core/Islands -c Release -- talk 1 docs/design/studies/talk-D50` (the walk through seed 1's chalk
 and giant's cities); `node tools/work/voices.mjs --check`.

@@ -16,7 +16,7 @@ public sealed class TalkSettings
     public float nodeEvery = 4f, joinMetres = 9f, endJoinMetres = 30f, apartJoinMetres = 100f, minorCost = 1.3f, laneCost = 1.8f;
     public float shortLegMetres = 20f, markMetres = 45f, towardMetres = 8f, hereMetres = 20f, reachMetres = 35f, arriveMetres = 45f;
     public int mostLegs = 2;
-    public float straightDegrees = 30f, namedShare = 0.4f;
+    public float straightDegrees = 30f, namedShare = 0.4f, onStreetMetres = 0.05f;
     public float pastDegrees = 12f, pastShare = 0.8f;
     public float morningDays = 0.375f, halfDays = 0.75f, oneDays = 1.5f;
     public int mostSentences = 2;

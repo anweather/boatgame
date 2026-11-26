@@ -10,7 +10,7 @@ public class TalkTests
 {
     static readonly TalkSettings S = TalkSettings.Default;
 
-    static readonly string[] Interface = { "press", "click", "button", "buttons", "key", "keys", "keyboard", "mouse", "trigger", "bumper", "gamepad", "controller", "joystick", "thumbstick", "menu", "hud", "lmb", "rmb", "ctrl", "spacebar", "inventory", "quest", "objective", "tutorial", "e", "f", "q", "r", "x", "y", "lb", "rb", "lt", "rt" };
+    public static readonly string[] Interface = { "press", "click", "button", "buttons", "key", "keys", "keyboard", "mouse", "trigger", "bumper", "gamepad", "controller", "joystick", "thumbstick", "menu", "hud", "lmb", "rmb", "ctrl", "spacebar", "inventory", "quest", "objective", "tutorial", "e", "f", "q", "r", "x", "y", "lb", "rb", "lt", "rt" };
 
     public static TalkTown Little(string voice, int seed = 1)
     {

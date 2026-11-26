@@ -55,6 +55,7 @@ on a stem of tuff, glow moss up its walls. Downwind, in the low roots, the dye w
 - [furniture.md](furniture.md): how they sit, sleep and light; the signature pieces; the signs.
 - [plan.md](plan.md): the ring, the caps, the bridges, the zoning, the picture from above.
 - [people.md](people.md): who lives here, what they care about and fear, their day.
+- [days.md](days.md): their people's day hour by hour, their customs and night watches, what the weather and their needs change, and the asks their needs make (K31, proposed).
 - [goods.md](goods.md): what it makes and needs, prices, the one good found only here.
 - [voice.md](voice.md) and [voice.json](voice.json): how they speak (the sideways).
 - [open-questions.md](open-questions.md): what is not decided.

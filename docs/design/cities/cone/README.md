@@ -52,6 +52,7 @@ courses stepped up to a court open to the plume, pumice pillars round, and the f
 - [furniture.md](furniture.md): the pieces, the signature ones, the signs.
 - [plan.md](plan.md): the terraces, the Stair, the zoning by height, the picture from above.
 - [people.md](people.md): the fire-keepers and the people of the terraces (proposed).
+- [days.md](days.md): their people's day hour by hour, their customs and night watches, what the weather and their needs change, and the asks their needs make (K31, proposed).
 - [goods.md](goods.md): obsidian, sulphur, pumice and what they lack.
 - [voice.md](voice.md) and [voice.json](voice.json): the forecasters' way of speaking (proposed).
 - [open-questions.md](open-questions.md): what is not decided.

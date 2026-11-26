@@ -96,6 +96,9 @@ public static class Program
             case "talk":
                 TalkTool.Run(seed, args.Length > 2 ? args[2] : "docs/design/studies/talk-D50");
                 return 0;
+            case "people":
+                PeopleTool.Run(seed, args.Length > 2 ? args[2] : "docs/design/studies/people-K31", args.Length > 3 ? args[3] : "chalk");
+                return 0;
             case "towns":
                 CityTool.Towns(seed, args.Length > 2 ? args[2] : "chalk");
                 return 0;
@@ -103,7 +106,7 @@ public static class Program
                 WorldMap(seed, args.Length > 2 ? args[2] : "world.png");
                 return 0;
         }
-        Console.WriteLine("islands census|sheet|world|cities|regions|city|citytable|towns|themes|talk|mouth|asks|faults [seed] [out.png] [count] [world]");
+        Console.WriteLine("islands census|sheet|world|cities|regions|city|citytable|towns|themes|talk|people|mouth|asks|faults [seed] [out.png] [count] [world]");
         return 1;
     }
 
