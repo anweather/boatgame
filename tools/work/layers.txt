@@ -131,6 +131,7 @@ Scripts/Sea/World.cs             shared
 
 Shaders/Air.hlsl                 far
 Shaders/Bird.shader              middle
+Shaders/ChartSheet.shader        near
 Shaders/Kit.shader               middle
 Shaders/KitPatches.hlsl          middle
 Shaders/PatchCells.compute       middle

@@ -3,8 +3,7 @@
 Plain C# built in the core (`core/World/World.csproj` takes every file here), tested in `core/Tests/ChartTests.cs`,
 drawn by `core/Islands` (`chart`). The `chart` module uses only `world` (`World`, `Seeded`), `landplan`
 (`IslandPlan`: where the islands are, their size and heights, home, the wreck cay) and `goals` (`AskPace`, `AskBoat`:
-the economy's fair-weather pace of each boat, for the cord's day's sail). Nothing in the game calls it yet: holding it,
-the ship's table and the village's copy are H11. The user, 2026-11-26: "this fills up the entire map that you're looking
+the economy's fair-weather pace of each boat, for the cord's day's sail). The game's half is H11 (below, "In play"). The user, 2026-11-26: "this fills up the entire map that you're looking
 at when you only know a little bit, and then as you know more, the little bit you know is smaller". Their answers of the
 same day (`docs/work/RULINGS.md`), built in H12: each redraw doubles the distance the sheet covers; a knotted cord along
 the sheet's edge, knots a day's sail apart, redrawn with the sheet; small islands drawn larger than true, their outline
@@ -103,6 +102,32 @@ an island seen from afar drawn nameless; a wide sheet, 4 by 3, held in both hand
   grow_b <= d - gap` and two grown islands never overlap; where the water is too narrow for both to reach the least
   size, each is drawn at what its half allows (never under true), so a tight pair reads as two small islands, not one.
   Only islands on the chart count: an island seen later may make its neighbour drawn smaller at the next drawing.
+
+## In play (H11, `Play/CrewChart`, `Play/ChartSheet`)
+
+- **One chart a crew** (`CrewChart`, made at the scene's load): kept by the host or a lone player and fed by every
+  player about once a second: each one's eyes `Look` (how far: `Air.ReachIn` by the humidity here times ln 5, no further
+  than the fog lets one see, `Sky.SeeHere`), `Sailed` aboard any boat, `Landed` on a first step ashore, `Walked` while
+  afoot on land, `Visited` the home village within its round. The cord is a raft's day (the player module may not use
+  the goals' `AskBoat` to tell it the canoe or the ship: the module map's). Its text (`ChartSaved`) goes to the crew when
+  it changes, at most every 2 s, and again every 10 s for one who joins (`NetWorld.ChartTextRpc`); a crew member's copy
+  is that text read back. Saved (`SaveGame.chart`, `PauseMenu`) and loaded when the save keeps it (version 23).
+- **The sheet** (`ChartSheet`): bark cloth on a lectern beside the ship's wheel (`ShipLectern` from `ShipPlan.Helm`,
+  made when she is laid) and one in the village (5 m from the fire, 120 degrees from the way to the sea), both showing
+  the crew's chart. An empty hand closed looking at one (anywhere on it, within reach; the aim ring on it) takes it up:
+  held before the eyes, 0.6 by 0.45 m at 0.42 m, filling most of the view; a hand closed again stows it. Drawn by
+  `ChartDrawing.Draw` on a worker from a copy of the chart's text, at most every 3 s (the whole chart, `Chart.Whole`, while
+  the debug row unlocks it), rows flipped for Unity; at a redraw the new drawing is inked over the old from the middle out
+  over the chart's easing time (`Shaders/ChartSheet.shader`, which the building kit carries so a build has it) with a
+  soft brush (`Chart: inked`); other changes are swapped in at once. Lit by the daylight. Another player holding it is
+  seen holding a sheet before their eyes (`NetSailor`'s chart flag, `Sailor.ChartUp`).
+- **The debug page:** "The whole chart" and "The chart as found" (`CrewChart.Unlock`).
+- **Shown on the Mac (H11):** taken by hand from the ship's lectern; carried with the raft from 60 m off the village
+  to off the forest island, held, 14 islands to 15, two redraws (5.7 km to 11.3 to 22.7 km across), each inked over the
+  last; the whole chart unlocked and drawn on the worker; `CrewChart.Update` and `ChartSheet.Update` 0.01 ms a frame
+  each in the Editor. Two players (`make/net.mjs <folder> 80 local chart`, `Net/NetChartTest`): both took it up by hand,
+  the same chart's text at 58 of 65 moments (the rest within a send), each seeing the other hold it at all 54 moments
+  both held it. `node tools/measure/play/chart.mjs <folder>` films it.
 
 ## Every number is a setting
 

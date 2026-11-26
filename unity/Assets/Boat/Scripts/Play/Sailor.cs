@@ -304,6 +304,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
     /// <summary>Over the side, a step out from where you stand the way given (in the boat's frame).</summary>
     /// <summary>A hand closed this frame; and a hand is closed.</summary>
     public bool HandClosed { get; private set; }
+    public bool ChartUp { get; set; }
     public bool HandHeld => held[0] || held[1];
     public bool Down(int hand) => held[hand];
     public bool Closed(int hand) => closedNow[hand];

@@ -4617,6 +4617,7 @@ MonoBehaviour:
   - {fileID: 2100000, guid: f266381a45edffa42b48ab3b94b612d7, type: 2}
   - {fileID: 2100000, guid: 0bcab58fa24693848afecd56d6b41150, type: 2}
   patchCells: {fileID: 7200000, guid: 5f24c3e48a2894b14aeeb67e6e10f522, type: 3}
+  chartSheet: {fileID: 4800000, guid: 47ae141ef92514bd382b5fc3e8cedce9, type: 3}
 --- !u!1 &8856561664262000
 GameObject:
   m_ObjectHideFlags: 0

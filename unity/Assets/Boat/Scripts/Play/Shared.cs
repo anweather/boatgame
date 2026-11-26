@@ -28,6 +28,7 @@ public interface ISharedWorld
     void PostDeed(int post, int deed, double stamp);
     void PostState(int post, string state);
     void BellTolls(int tolls);
+    void ChartText(string text);
     void BellRung(bool brought);
     void Switch(int kind);
     void SwitchSound(int kind);
@@ -64,6 +65,7 @@ public sealed class Alone : ISharedWorld
     public void PostDeed(int post, int deed, double stamp) { }
     public void PostState(int post, string state) { }
     public void BellTolls(int tolls) { }
+    public void ChartText(string text) { }
     public void BellRung(bool brought) { }
     public void Switch(int kind) { }
     public void SwitchSound(int kind) { }

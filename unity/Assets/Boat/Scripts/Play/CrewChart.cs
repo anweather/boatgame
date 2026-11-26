@@ -1,0 +1,151 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// The crew's chart in play (H11, H12; GLOSSARY: chart): one Chart for the crew, kept by the host (or a lone player) and fed by every player in the game about once a second: each one's eyes look (how far the air lets an island's top be noticed, Air.ReachIn by the humidity here times ln 5, and no further than the fog lets one see), the boat they are aboard has sailed there, a first step ashore lands, walking on an island walks it, and coming within the home village visits it; the cord is tied by a raft's day, the chart's own until told (the crew's slowest boat: the raft; the canoe and the ship told when the goals' boats reach the player, not yet in the module map). Its text (ChartSaved) goes to the crew when it changes, at most every SendsEvery, and again every ResendsEvery for one who joins; a crew member's copy is that text read back. Saved with the game (SaveGame.chart). Redrawn raises the sheet's re-inking (ChartSheet).
+public class CrewChart : MonoBehaviour
+{
+    public const float LooksEvery = 1f, SendsEvery = 2f, ResendsEvery = 10f, AshoreOver = 0.3f;
+
+    public static CrewChart Instance { get; private set; }
+
+    public Chart Chart { get; private set; }
+    public int Changes { get; private set; }
+    public int Redraws { get; private set; }
+    public string Text { get; private set; } = "";
+
+    readonly Dictionary<int, bool> wasAboard = new();
+    float nextLook, nextSend, nextResend;
+    string sent = "";
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Make()
+    {
+        if (Instance != null) return;
+        var go = new GameObject("Crew chart");
+        go.AddComponent<CrewChart>();
+        go.AddComponent<ChartSheet>();
+    }
+
+    int Seed => Islands.Instance != null ? Islands.Instance.seed : 1;
+
+    void OnEnable()
+    {
+        Instance = this;
+        Fresh();
+    }
+
+    void OnDisable()
+    {
+        if (Instance == this) Instance = null;
+    }
+
+    void Fresh()
+    {
+        if (Chart != null) Chart.Redrawn -= OnRedrawn;
+        Chart = new Chart(Seed);
+        Chart.Redrawn += OnRedrawn;
+        Text = ChartSaved.Write(Chart);
+        Changes++;
+    }
+
+    void OnRedrawn(ChartRedraw r)
+    {
+        Redraws++;
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CHART redrawn ({0} in all)", Redraws));
+    }
+
+    public static string SaveText() => Instance != null ? ChartSaved.Write(Instance.Chart) : "";
+
+    public static void Load(string text)
+    {
+        if (Instance == null) return;
+        Instance.Take(text, true);
+    }
+
+    public void Take(string text, bool said)
+    {
+        var read = ChartSaved.Parse(text, Seed, Chart != null ? Chart.settings : null, out var chart);
+        if (chart == null)
+        {
+            if (said) Debug.Log("CHART not read (" + read + "): a new chart");
+            Fresh();
+            return;
+        }
+        if (Chart != null) Chart.Redrawn -= OnRedrawn;
+        Chart = chart;
+        Chart.Redrawn += OnRedrawn;
+        Text = ChartSaved.Write(Chart);
+        Changes++;
+        if (said) Debug.Log("CHART loaded (" + read + "), " + Chart.islands.Count + " islands");
+    }
+
+    void Update()
+    {
+        using var cost = Cost.Of("CrewChart.Update");
+        if (Chart == null) return;
+        Chart.Advance(GameClock.Step);
+        if (!Shared.Keeper) return;
+        if (GameClock.Reached(nextLook))
+        {
+            nextLook = GameClock.Next(LooksEvery);
+            Feed();
+        }
+        if (Shared.Together && (Text != sent && GameClock.Reached(nextSend) || GameClock.Reached(nextResend)))
+        {
+            nextSend = GameClock.Next(SendsEvery);
+            nextResend = GameClock.Next(ResendsEvery);
+            sent = Text;
+            Shared.Send.ChartText(Text);
+        }
+    }
+
+    void Feed()
+    {
+        var sea = Sea.Instance;
+        float level = sea != null ? sea.level : 0f;
+        float see = SeeMetres();
+        var me = Sailor.Mine;
+        if (me != null && Camera.main != null) Deeds(Shared.Me, Camera.main.transform.position, me.transform.position, me.boat != null, me.Swimming, level, see);
+        foreach (var c in Crews.Shared)
+            if (Crews.Alive(c) && c.IsSpawned && !c.IsOwner) Deeds(c.Who, c.Eyes, c.Feet, c.Deck != null, c.InWater, level, see);
+        string text = ChartSaved.Write(Chart);
+        if (text != Text)
+        {
+            Text = text;
+            Changes++;
+        }
+    }
+
+    float SeeMetres()
+    {
+        var sky = Sky.Instance;
+        float humidity = sky != null ? sky.Here.humidity : 0.5f;
+        float see = Air.ReachIn(humidity) * Mathf.Log(5f);
+        return sky != null ? Mathf.Min(see, sky.SeeHere) : see;
+    }
+
+    void Deeds(int who, Vector3 eye, Vector3 feet, bool aboard, bool inWater, float level, float see)
+    {
+        var at = new Vector2(feet.x, feet.z);
+        Chart.Look(new Vector2(eye.x, eye.z), Mathf.Max(0.5f, eye.y - level), see);
+        if (aboard) Chart.Sailed(at);
+        bool ashore = !aboard && !inWater && feet.y > level + AshoreOver;
+        if (ashore)
+        {
+            if (wasAboard.TryGetValue(who, out bool was) && was) Chart.Landed(at);
+            Chart.Walked(at, feet.y - level);
+            var village = Village.Instance;
+            var plan = IslandPlan.Home(Seed);
+            if (village != null && plan.villageRound > 0f && (at - plan.village).magnitude < plan.villageRound)
+                Chart.Visited(new ChartPlace { key = 1, x = Mathf.RoundToInt(plan.village.x), y = Mathf.RoundToInt(plan.village.y), city = false });
+        }
+        wasAboard[who] = !ashore;
+    }
+
+    public void Unlock(bool on)
+    {
+        Chart.settings.wholeChartUnlocked = on;
+        Changes++;
+        Debug.Log("CHART the whole chart " + (on ? "unlocked" : "locked again"));
+    }
+}

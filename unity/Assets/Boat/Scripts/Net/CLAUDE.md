@@ -107,6 +107,9 @@ stops only this clone's build, by its path, never another clone's.
   the race stake, hold, and on the third knock the joiner runs for the dock's bell and the host walks after it,
   filming (`hostfilm/race-*.png`, then `stake-notch.png`). Prints each player's steps, the host's `POST` and `BELL`
   lines and both machines' posts at the end (`reports.games`).
+- `chart` (80, H11): each player is set before the village's lectern and takes the chart up by hand
+  (`Net/NetChartTest`); each machine logs each second its chart's text (a hash), its islands, whether it holds it and
+  whether it sees the other hold it (`reports.chart`).
 - `spar` (140, B334): the host breaks the raft's mast and gives it its spare spar; the joiner steps the spar
   (`Net/NetSparTest`): since B334 a joiner's spar is asked of the host (`ISharedBoat.AskStep`, `NetBoat.StepRpc`)
   and the mast stands on both 5 s later (before, it stood on the joiner's for a moment and came back broken). Then ten

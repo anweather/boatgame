@@ -19,6 +19,12 @@ public sealed class AskedSounds : Sounds.IAnswer
     {
         ["Bell: rung"] = new Made("Bell", () => Noise.Once("Bell: rung", 2.6f, 431u, (ref Maker m) =>
             Noise.Knock(m.t, 392f, 1.1f) + 0.6f * Noise.Knock(m.t, 784f * 1.01f, 0.7f) + 0.35f * Noise.Knock(m.t, 1176f * 1.03f, 0.35f) + 0.2f * Noise.Knock(m.t, 1650f, 0.15f) + 0.3f * m.White() * Noise.Decay(m.t, 0.004f))),
+        ["Chart: inked"] = new Made("Chart", () => Noise.Once("Chart: inked", 0.9f, 449u, (ref Maker m) =>
+        {
+            m.a += (m.White() - m.a) * 0.08f;
+            float swell = Mathf.Sin(Mathf.Clamp01(m.t / 0.9f) * Mathf.PI);
+            return (m.White() - m.a) * 0.35f * swell * (0.7f + 0.3f * Mathf.Sin(m.t * 37f));
+        })),
         ["Game: knock"] = new Made("Game", () => Noise.Once("Game: knock", 0.4f, 441u, (ref Maker m) =>
             Noise.Knock(m.t, 180f, 0.06f) + 0.6f * Noise.Knock(m.t, 410f, 0.03f) + 0.4f * m.White() * Noise.Decay(m.t, 0.003f))),
         ["Game: falling knock"] = new Made("Game", () => Noise.Once("Game: falling knock", 0.5f, 443u, (ref Maker m) =>

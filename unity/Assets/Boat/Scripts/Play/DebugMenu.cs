@@ -60,6 +60,11 @@ public static class DebugMenu
             Add("Wet the ship's deck", () => PatchesShown.Instance.WetDeck(Wetness.Soaked), shuts: true);
             Add("Put the ship's fire out", () => PatchesShown.Instance.DouseAll(), shuts: true);
         }
+        if (CrewChart.Instance != null && Shared.Keeper)
+        {
+            bool whole = CrewChart.Instance.Chart.settings.wholeChartUnlocked;
+            Add(whole ? "The chart as found" : "The whole chart", () => CrewChart.Instance.Unlock(!whole), shuts: true);
+        }
         Add("Advanced", advanced);
         return rows;
     }

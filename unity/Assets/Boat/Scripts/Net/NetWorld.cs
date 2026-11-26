@@ -97,6 +97,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     public void PostDeed(int post, int deed, double stamp) => PostDeedRpc(post, deed, stamp);
     public void PostState(int post, string state) => PostStateRpc(post, state);
     public void BellTolls(int tolls) => BellTollsRpc(tolls);
+    public void ChartText(string text) => ChartTextRpc(text);
     public void BellRung(bool brought) => BellRungRpc(brought);
     public void Switch(int kind) => SwitchRpc(kind);
     public void SwitchSound(int kind) => SwitchSoundRpc(kind);
@@ -120,6 +121,12 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     {
         var p = GamePost.Of(post);
         if (p != null) p.Show(state);
+    }
+
+    [Rpc(SendTo.NotServer)]
+    public void ChartTextRpc(string text)
+    {
+        if (CrewChart.Instance != null) CrewChart.Instance.Take(text, false);
     }
 
     [Rpc(SendTo.Everyone)]

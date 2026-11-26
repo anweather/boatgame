@@ -16,6 +16,8 @@ public class NetSailor : NetworkBehaviour, IShared, ICrewMember
     readonly NetworkVariable<Vector3> place = new(default, NetworkVariableReadPermission.Everyone, Mine);   // on the boat's deck, or in the world
     readonly NetworkVariable<Vector4> look = new(default, NetworkVariableReadPermission.Everyone, Mine);    // yaw (from the boat's heading), pitch, how far under water, 1 swimming
     readonly NetworkVariable<Vector4> work = new(default, NetworkVariableReadPermission.Everyone, Mine);    // steer, throttle, oar port, oar starboard
+    readonly NetworkVariable<bool> chartUp = new(false, NetworkVariableReadPermission.Everyone, Mine);
+    Transform chartShown;
     readonly NetworkVariable<int> hands = new(0, NetworkVariableReadPermission.Everyone, Mine);             // what each hand holds (the boat's handle, +1), the tiller, bailing
     readonly NetworkVariable<Vector2> rest = new(default, NetworkVariableReadPermission.Everyone, Mine);
     readonly NetworkVariable<Vector2> climb = new(default, NetworkVariableReadPermission.Everyone, Mine);
@@ -242,13 +244,36 @@ public class NetSailor : NetworkBehaviour, IShared, ICrewMember
         if (IsOwner)
         {
             Tell();
+            if (Sailor.Mine != null && chartUp.Value != Sailor.Mine.ChartUp) chartUp.Value = Sailor.Mine.ChartUp;
             return;
         }
+        ShowChart();
         if (IsServer)
         {
             Muster();
             if (shoving.Value.TryGet(out NetBoat pushed) && pushed.Boat != null) pushed.Boat.Shove(this, shoveForce.Value, pushed.Boat.transform.TransformPoint(shoveAt.Value));
         }
+    }
+
+    public bool ChartUp => chartUp.Value;
+
+    void ShowChart()
+    {
+        bool up = chartUp.Value && ChartSheet.Instance != null && ChartSheet.Instance.Material != null;
+        if (up && chartShown == null)
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            go.name = "Chart held by " + name;
+            Destroy(go.GetComponent<Collider>());
+            go.transform.localScale = new Vector3(ChartSheet.Wide, ChartSheet.High, 1f);
+            go.GetComponent<MeshRenderer>().sharedMaterial = ChartSheet.Instance.Material;
+            chartShown = go.transform;
+        }
+        if (chartShown == null) return;
+        chartShown.gameObject.SetActive(up);
+        if (!up) return;
+        var way = Quaternion.Euler(0f, LookYaw, 0f);
+        chartShown.SetPositionAndRotation(Eyes + way * new Vector3(0f, -0.22f, 0.42f), way * Quaternion.Euler(25f, 180f, 0f));
     }
 
     void Muster()

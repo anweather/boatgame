@@ -847,6 +847,23 @@ export function hurry(logs) {
   ];
 }
 
+export function chart(logs) {
+  const rowsOf = (text) => new Map(linesOf(text).map((l) => /NET CHART clock=(\d+) \w+ hash=(\w+) length=(\d+) islands=(\d+) redraws=(\d+) held=(\w+) other=(\w+)/.exec(l)).filter(Boolean).map((m) => [m[1], { hash: m[2], length: +m[3], islands: +m[4], held: m[6] === 'True', other: m[7] === 'True' }]));
+  const h = rowsOf(logs.host), j = rowsOf(logs.client);
+  if (!h.size || !j.size) return ['chart: no NET CHART lines'];
+  const clocks = [...h.keys()].filter((c) => j.has(c));
+  const same = clocks.filter((c) => h.get(c).hash === j.get(c).hash).length;
+  const both = clocks.filter((c) => h.get(c).held && j.get(c).held);
+  const seen = both.filter((c) => h.get(c).other && j.get(c).other).length;
+  const lastH = h.get(clocks[clocks.length - 1]), lastJ = j.get(clocks[clocks.length - 1]);
+  return [
+    ...linesOf(logs.host + logs.client).filter((l) => /NET CHART the /.test(l)).map((l) => `chart: ${/(NET CHART the .*)$/.exec(l)[1]}`),
+    `chart: at ${clocks.length} moments of the shared clock the two machines had the same chart's text at ${same} (the rest within a send of it)`,
+    `chart: both holding it at ${both.length} moments; each seeing the other hold it at ${seen} of them`,
+    `chart: at the end the host ${lastH.islands} islands, ${lastH.length} characters; the joiner ${lastJ.islands} islands, ${lastJ.length} characters`,
+  ];
+}
+
 export function games(logs) {
   const lines = (text) => linesOf(text);
   const steps = lines(logs.host + logs.client).filter((l) => /NET GAMES the /.test(l)).map((l) => /(NET GAMES the .*)$/.exec(l)[1]);
