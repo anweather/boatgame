@@ -40,6 +40,17 @@ public sealed class GrassShells
         }
     }
 
+    System.Threading.Tasks.Task BuildAway(Vector2 at)
+    {
+        var b = builder;
+        var p = plan;
+        float[] h = heights;
+        Color32[] c = colors;
+        int size = n;
+        float grid = step;
+        return System.Threading.Tasks.Task.Run(() => b.Build(p, h, c, size, grid, at, GrassPlan.Reach + GrassPlan.MovedBy));
+    }
+
     public void Draw(Material material, Camera camera, Matrix4x4 toWorld)
     {
         if (Hidden) return;
@@ -58,16 +69,7 @@ public sealed class GrassShells
             builder.Build(plan, heights, colors, n, step, at, GrassPlan.Reach + GrassPlan.MovedBy);
             Upload();
         }
-        else if (building == null && GrassPlan.Moved(centre, at))
-        {
-            var b = builder;
-            var p = plan;
-            float[] h = heights;
-            Color32[] c = colors;
-            int size = n;
-            float grid = step;
-            building = System.Threading.Tasks.Task.Run(() => b.Build(p, h, c, size, grid, at, GrassPlan.Reach + GrassPlan.MovedBy));
-        }
+        else if (building == null && GrassPlan.Moved(centre, at)) building = BuildAway(at);
         if (triangles == 0) return;
         var bounds = mesh.bounds;
         var rp = new RenderParams(material)

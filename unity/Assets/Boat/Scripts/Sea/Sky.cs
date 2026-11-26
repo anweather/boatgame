@@ -1129,7 +1129,7 @@ public partial class Sky : MonoBehaviour
                 hideFlags = HideFlags.DontSave,
             };
         }
-        tex.SetPixelData(data, 0);
+        tex.GetPixelData<uint>(0).CopyFrom(data);
         tex.Apply(true, false);
         return tex;
     }

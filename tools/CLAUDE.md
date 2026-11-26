@@ -332,7 +332,9 @@ shows what changed.
 - **Garbage a frame (T84):** beside the table `<out>.garbage.txt` gives each view's bytes of garbage a frame and the
   collector's runs a minute: `bytes_a_frame_profiler` is the profiler's own count ("GC Allocated In Frame"), read only in a
   development build (`WindowsBuild.BuildDevelopment`, then `make/build.mjs` again before any kept number), -1 in a plain
-  build; `heap_growth_a_frame` (the managed heap's growth over frames with no collection) is a rough stand-in in any build;
+  build; `heap_growth_a_frame` (the managed heap's growth over every frame with no collection) is a stand-in in any build
+  (T92: before, it was the growth over only the frames in which the heap grew, which the heap does in blocks of about
+  4 KB, so it read 4.5 to 6 KB a frame in every view whatever the garbage; now it reads within 15% of the profiler's count);
   `bytes_a_frame_thread` reads 0 in Unity's runtime. A busy machine does not change them. On 2026-11-25 (T84) at 1280x720:
   `aboard-fair` 29.5 KB a frame, `wreck-beach` 29.4 KB, `forest-under` 45.8 KB, the collector 326 to 396 times a minute.
   **Where it comes from (T84):** in a development build `-bench-profile <folder>` writes each view's profile with the

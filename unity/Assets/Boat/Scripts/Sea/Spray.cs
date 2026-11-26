@@ -34,7 +34,7 @@ public class Spray : MonoBehaviour
     ParticleSystem spray, rain, sheets, drift, torn, mist;
     Material material, driftMaterial, rainMaterial, sheetMaterial, tornMaterial, mistMaterial;
     float tornShare;
-    IReadOnlyList<Hull> hulls = new Hull[0];
+    List<Hull> hulls = new();
     readonly Dictionary<Hull, Rigidbody> bodies = new();
     readonly Dictionary<Hull, bool> under = new();
     readonly Dictionary<Hull, Boat> boats = new();
