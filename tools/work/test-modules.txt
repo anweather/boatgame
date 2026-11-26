@@ -1,0 +1,170 @@
+# The core's test classes by module (T97; tools/check/picked.mjs): a row a test class, the modules (tools/work/modules.txt)
+# whose code it proves; the picked set for a change runs every class whose row's modules, or a module they use in the
+# core's code, the change touches. "none <modules>" marks the modules no core test proves.
+# "path <path> <what>" says what a changed file outside unity/Assets/Boat/ moves: nothing, everything, or own (the test
+# classes in that file, those using its types and those naming it). Code the test project compiles outside
+# unity/Assets/Boat/ (core/World's own files, core/Tests', core/SeaLook's) is always own, but core/UnityMath, which every
+# file uses. A path ends in / for a folder, * is any run of a name's letters, ** any run of folders; the longest row wins;
+# a file in no module and no row moves everything.
+# The check (picked.mjs --check, the tools' tests): every test class has a row, every module its classes or none, and
+# every module a class uses is reached from its row. A new test class gets its row from picked.mjs --write.
+
+path docs/                              nothing
+path tools/                             nothing
+path **.md                              nothing
+path .claude/                           nothing
+path .github/                           nothing
+path .editorconfig                      nothing
+path **.gitignore                       nothing
+path .gitattributes                     everything
+path unity/                             nothing
+path core/                              everything
+path core/Tests/                        own
+path core/Tests/Tests.csproj            everything
+path core/Tests/*.runsettings           everything
+path core/SeaLook/                      own
+path core/SeaLook/SeaLook.csproj        everything
+path core/Weather/                      own
+path core/Weather/Weather.csproj        everything
+path core/Islands/                      nothing
+path core/Sailing/                      nothing
+
+AirTests                         far
+BeachPlantTests                  landplan
+BeamStrengthTests                boats
+BerthTests                       boats
+BiomeBalanceTests                islandmaker
+BirdTests                        life
+BoatForceTests                   boats
+BreakingCrestsTests              sea player
+BreezeTests                      sky
+CalmTests                        sky editor
+CanoeBuildTests                  land
+CloudNoiseTests                  sky
+CrossingSeaTests                 sky player
+CryTests                         life
+DockDeckTests                    land
+EditorNumbersTests               editor
+FalseTurnTests                   boats
+FarHazeTests                     far
+FishTests                        life
+FlightTests                      player
+FogTests                         sky editor
+FootingTests                     player
+ForestCapTests                   far
+ForestFarTests                   far life
+ForestIslandTests                landplan
+ForestKindsTests                 landplan
+ForestShapeTests                 look
+ForestTreeTests                  landplan
+FreeHandsTests                   player
+FrondPlanTests                   look
+GoalsTests                       goals
+GorgeTests                       islandmaker
+GrassBuilderTests                look
+GrassPlanTests                   look
+GreatStormTests                  sky editor
+GripsTests                       boats
+GroundLayersTests                look
+GroundPaletteTests               look
+GroveFloorTests                  look
+HaulTests                        land
+HomeWindTests                    sky
+HorizonDipTests                  far
+HullThrownTests                  boats
+HullWaterTests                   boats
+HullWindTests                    boats player
+HurryTests                       player
+HutTests                         land
+InlandPlantTests                 landplan player
+IslandFarTests                   far
+IslandLayoutTests                islandmaker
+IslandMakerTests                 islandmaker
+IslandRocksTests                 landplan
+IslandTests                      landplan
+KeelLiftTests                    boats player
+KitTests                         land
+LooseGripsTests                  land
+MadeIslandStepsCostTests         islandmaker
+MadeIslandsBackgroundTests       landplan islandmaker
+MadeIslandsLetGoTests            landplan islandmaker
+MadeIslandsMemoryTests           landplan islandmaker
+MadeIslandsOutlineSeenTests      landplan islandmaker
+MadeIslandsSwitchTests           islandmaker
+MadeIslandsTests                 landplan islandmaker
+MadeLookTests                    landplan islandmaker
+MastTests                        boats
+MuffleTests                      sound
+NatureTests                      islandmaker
+NetVersionTests                  net
+NightSkyTests                    sky
+OutriggerTests                   boats player
+OwnRaftTests                     boats
+PalmGroveTests                   look
+PalmPlanTests                    look
+PathEverySeedTests               landplan
+PegTests                         boats
+QuickRunTests                    sky player
+RaftTests                        boats
+ReachTests                       far
+RestTests                        player
+RollDampingTests                 boats player
+SailSideTests                    boats
+SailorIntentTests                player
+SailorStatesTests                player
+SandHandsTests                   land
+SandPatchPlanTests               land
+SaveFolderTests                  world
+SaveGameTests                    save sky
+SceneIdsTests                    editor
+SeaAnchorTests                   boats player
+SeaAndHullTests                  boats
+SeaLookTests                     sea
+SeaRingsTests                    sea
+SeaSeamTests                     sea
+SeeFarTests                      sky
+SeededTests                      world
+ShipAccessTests                  islandmaker
+ShipBilgeCopyTests               boats
+ShipClimbTests                   ship
+ShipFloodTests                   boats player
+ShipMeshTests                    boats
+ShipOarsTests                    boats player
+ShipPartsTests                   boats
+ShipPlanTests                    boats player
+ShipSailsTests                   boats player
+ShipSpeedTests                   boats player
+ShipWalkTests                    boats
+SiteTests                        islandmaker
+SolidTrunksTests                 sea
+StartingWindTests                sky
+StormSeaRaftTests                boats editor
+StormSightTests                  sky
+StormSwellTests                  sea editor
+StormTests                       sky
+StrewnTests                      land
+SurfHeardTests                   sound
+SurfWashTests                    sea
+SwayPlanTests                    look
+SwellBendTests                   sea
+SwitchTests                      land
+ThirdPersonTests                 player
+TillerTests                      boats
+UnityMathTests                   world
+ViewClearTests                   player
+ViewListTests                    measure
+ViewsTests                       islandmaker
+WaysTests                        islandmaker
+WeatherHereNowTests              sky
+WeatherHereTests                 sky player
+WeatherKindTests                 sky editor save
+WeatherMapBlendTests             sky
+WeatherTests                     sky editor
+WheelTests                       boats
+WhichSeaTests                    boats player
+WhirlpoolTests                   sea
+WorldShapeTests                  far save
+WorldSitesTests                  islandmaker
+WorldWrapTests                   sky
+
+none menu tests
