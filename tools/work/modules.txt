@@ -7,6 +7,7 @@
 #
 #   world    the clock, the world's size and seed, the cost lines, the player's settings, the sounds asked for by name, the crew's face (who is here, who is shared): what every module may use
 #   goals    the gameplay loop's rules (D25): deeds, asks and their kinds, the board, rewards, cowries and where they are kept, stalls, hirelings
+#   games    the games played with friends: the game post's round and each game's rules
 #   islandmaker the island maker (D26): biomes, recipes, an island's shape from its recipe, the landing check; the islands it makes handed to the islands' plan (K02)
 #   landplan the islands' plan: where the islands, their paths, rocks, trees and plants are, as plain sums of the seed
 #            (the land's face: what the sea, the sky, the far field and the shapes may know of the land)
@@ -30,6 +31,7 @@
 module world    uses
 module landplan uses world
 module goals    uses world
+module games    uses world
 module islandmaker uses world landplan
 module save     uses world
 module far      uses world landplan
@@ -55,6 +57,7 @@ Shaders/                           sea
 
 Scripts/Boats/                     boats
 Scripts/Goals/                     goals
+Scripts/Games/                     games
 Scripts/IslandMaker/               islandmaker
 Scripts/Boats/Ship*                ship
 Scripts/Boats/ShipPlan.cs          boats
