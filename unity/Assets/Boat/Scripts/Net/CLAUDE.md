@@ -104,8 +104,11 @@ stops only this clone's build, by its path, never another clone's.
   times both reach for one bundle on the deck in the same moment and the joiner lets go 0.6 s later: the host keeps
   it 10 of 10 (8 before: the joiner's let-go tore it from the host's hand). The host acts on a drop, lay, put aboard,
   hang, stand, fit, shelve or stamp only for the player who holds the thing (`NetWorld.HeldBySender`, a `NET refused`
-  line otherwise). Lashing two boats is not shared yet: a joiner's lash is refused with a line
-  (`Sailor.LashedByTheHost`).
+  line otherwise). Lashing is shared since B340: `lash` below.
+- `lash` (120, B340): the host lays the first own raft alongside the raft and gives the raft its spare spar; the
+  joiner takes the spar and lets it go looking at the own raft (`Net/NetLashTest`), which asks the host to lash them
+  (`NetBoat.LashRpc`); each machine logs `NET LASH` every 10 s for a minute (lashed, the beams, the own raft's metres
+  from where it was lashed in the raft's frame), then the host saves, snaps the beams, loads, and each logs again.
 - `land` (150, L17): things left on land stay there (`Net/NetLandTest`, `../Land/CLAUDE.md`); prints its NET LAND
   lines: each beach thing's place laid, 6 km off, back and loaded, and where each machine has the far bundle and sail.
 - `leave` (70, B333): both aboard; the host launches the village's canoe, hurries the world 30 times for 20 s (ten

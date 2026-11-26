@@ -677,9 +677,13 @@ public class Boat : MonoBehaviour
     // Take a boat alongside: it gives up its own body and pushes this one's, set square and level.
     void Take(Boat b, Vector3 placed)
     {
-        DestroyImmediate(b.Body);
+        Stir();
+        b.Stir();
+        if (b.Shared == null) DestroyImmediate(b.Body);
+        else b.HoldOwnBody(this, true);
         b.transform.SetParent(transform, true);
         b.transform.SetLocalPositionAndRotation(placed, Quaternion.identity);
+        b.Jump(b.transform.position, b.transform.rotation);
         b.Body = Body;
         b.forces = new UnityBody(Body, b.transform);
         b.Step.body = b.forces;
@@ -694,7 +698,7 @@ public class Boat : MonoBehaviour
         int n = 0;
         foreach (var beam in Beams) if (beam.other == b) n++;
         var at = LashPlan.BeamAt(design, b.design, b.transform.localPosition, n);
-        var made = new Beam(this, b, at.z, beamStrength);
+        var made = new Beam(this, b, at.z, LashPlan.Strength(beamStrength, b.design, b.transform.localPosition.x));
         made.look = Round(transform, "Beam", trimMaterial, at, 0.12f, Mathf.Abs(b.transform.localPosition.x) + 0.6f, Quaternion.Euler(0f, 0f, 90f));
         Beams.Add(made);
     }
@@ -722,13 +726,73 @@ public class Boat : MonoBehaviour
         lastPointVelocity.Remove(b);
         b.transform.SetParent(null, true);
         b.LashedTo = null;
-        b.Body = b.gameObject.AddComponent<Rigidbody>();
+        if (b.heldBody != null) b.HoldOwnBody(this, false);
+        else b.Body = b.gameObject.AddComponent<Rigidbody>();
         b.forces = new UnityBody(b.Body, b.transform);
         b.Step.body = b.forces;
         b.SetUpBody();
+        b.Body.isKinematic = false;
         b.Body.linearVelocity = v;
         b.Body.angularVelocity = Body.angularVelocity;
         b.Hull.Attach(b.Body);
+    }
+
+    Rigidbody heldBody;
+
+    void HoldOwnBody(Boat root, bool hold)
+    {
+        var own = hold ? Body : heldBody;
+        if (hold)
+        {
+            own.linearVelocity = Vector3.zero;
+            own.angularVelocity = Vector3.zero;
+            own.interpolation = RigidbodyInterpolation.None;
+            own.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
+            own.isKinematic = true;
+            heldBody = own;
+        }
+        else
+        {
+            Body = own;
+            heldBody = null;
+        }
+        foreach (var mine in GetComponentsInChildren<Collider>(true))
+        {
+            if (mine.attachedRigidbody != own) continue;
+            foreach (var theirs in root.GetComponentsInChildren<Collider>(true))
+                if (theirs.attachedRigidbody == root.Body) Physics.IgnoreCollision(mine, theirs, hold);
+        }
+    }
+
+    public void ShowLashed(Boat root, int beams)
+    {
+        if (LashedTo != null && LashedTo != root)
+        {
+            var was = LashedTo;
+            for (int i = was.Beams.Count - 1; i >= 0; i--)
+            {
+                if (was.Beams[i].other != this) continue;
+                if (was.Beams[i].look != null) Destroy(was.Beams[i].look.gameObject);
+                was.Beams.RemoveAt(i);
+            }
+            was.Lashed.Remove(this);
+            transform.SetParent(null, true);
+            LashedTo = null;
+        }
+        if (root == null) return;
+        if (LashedTo == null)
+        {
+            transform.SetParent(root.transform, true);
+            LashedTo = root;
+            root.Lashed.Add(this);
+        }
+        while (root.BeamsTo(this) < beams) root.AddBeam(this);
+        for (int i = root.Beams.Count - 1; i >= 0 && root.BeamsTo(this) > beams; i--)
+        {
+            if (root.Beams[i].other != this) continue;
+            if (root.Beams[i].look != null) Destroy(root.Beams[i].look.gameObject);
+            root.Beams.RemoveAt(i);
+        }
     }
 
     static void Drop(Transform piece)
