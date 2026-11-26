@@ -233,17 +233,42 @@ public class ForestTreeTests
     public void CheapOnTheWorkerThread()
     {
         var plan = IslandPlan.Forest(Seed);
-        ForestTrees.Place(plan);
-        double best = double.MaxValue;
-        int count = 0;
-        for (int k = 0; k < 3; k++)
+        var c = new ForestTrees.Tally();
+        int count = ForestTrees.Place(plan, c).Count;
+        TestContext.Out?.WriteLine($"seed 1: {count} trees from {c.placesTried} places tried, {c.groundSamples} ground samples, {c.drawnSamples} drawn samples on {c.groundSquares} squares of ground, {c.noiseSamples} noise samples, {c.segmentsMeasured} segments measured, {c.squaresVisited} squares visited and {c.treesCompared} trees compared");
+        Assert.AreEqual(new[] { 10246, 127042, 208386, 10383, 17714, 2856, 1524211, 697836, 354186 }, new[] { count, c.placesTried, c.groundSamples, c.drawnSamples, c.groundSquares, c.noiseSamples, c.segmentsMeasured, c.squaresVisited, c.treesCompared }, "the placing's work, the same on every machine");
+
+        double placing = double.MaxValue, reference = double.MaxValue;
+        for (int k = 0; k < Rounds; k++)
         {
             var clock = System.Diagnostics.Stopwatch.StartNew();
-            count = ForestTrees.Place(plan).Count;
-            best = System.Math.Min(best, clock.Elapsed.TotalMilliseconds);
+            Assert.Greater(ReferenceLoop(), 0.0);
+            reference = System.Math.Min(reference, clock.Elapsed.TotalMilliseconds);
+            clock.Restart();
+            ForestTrees.Place(plan);
+            placing = System.Math.Min(placing, clock.Elapsed.TotalMilliseconds);
         }
-        TestContext.Out?.WriteLine($"seed 1: {count} trees placed in {best:0} ms (the fastest of 3), off the main thread as the palms are");
-        Assert.Less(best, 400.0);
+        double limit = reference * PlacingToReference * Slack;
+        TestContext.Out?.WriteLine($"seed 1: placed in {placing:0} ms, the reference loop in {reference:0} ms (the fastest of {Rounds} each), {placing / reference:0.00} times it; the alarm at {limit:0} ms ({PlacingToReference} times the loop, by {Slack})");
+        Assert.Less(placing, limit, "the placing much slower for the same work");
+    }
+
+    const int Rounds = 5;
+    const double PlacingToReference = 7.5, Slack = 2.0;
+    const int ReferenceSteps = 2000000;
+
+    static double ReferenceLoop()
+    {
+        var cells = new double[4096];
+        double sum = 0, x = 0.5;
+        for (int k = 0; k < ReferenceSteps; k++)
+        {
+            x = (x * 1.618034 + System.Math.Sqrt(k & 1023) * 0.01) % 97.0;
+            int at = (int)(((uint)k * 2654435761u) >> 20) & 4095;
+            cells[at] = System.Math.Sin(x) + cells[at] * 0.5;
+            sum += cells[at];
+        }
+        return sum;
     }
 
     static bool[] Walked(IslandPlan f, Vector2 from, out int n, out float step)
