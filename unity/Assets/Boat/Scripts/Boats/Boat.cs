@@ -890,7 +890,7 @@ public class Boat : MonoBehaviour
         Step.BreakMast();
         brokenLee = Vector3.Dot(Sail.Force, transform.right) >= 0f ? 1f : -1f;
         if (rig != null) rig.localRotation = Quaternion.Euler(0f, 0f, -brokenLee * 70f);
-        FollowRigs();
+        FollowRigs(GameClock.Step);
         Tell("The mast broke! Step a spare spar in its place.");
     }
 
@@ -899,7 +899,7 @@ public class Boat : MonoBehaviour
     {
         Step.StepMast(ClothArea);
         if (rig != null) rig.localRotation = Quaternion.identity;
-        FollowRigs();
+        FollowRigs(GameClock.Step);
         Tell("A new mast. Raise the sail on the halyard.");
     }
 
@@ -970,9 +970,30 @@ public class Boat : MonoBehaviour
         // The boom swings on its sheet; a luffing sail shakes it a little (a steady shake, not a random one).
         float flutter = Sail.Luffing ? Mathf.Sin(GameClock.Time * 23f) * 2f + Mathf.Sin(GameClock.Time * 37f) * 1f : 0f;
         boomVisual.localRotation = Quaternion.Euler(0f, -(Sail.Boom + flutter), 0f);
-        ShapeSail(GameClock.Step);
+        sailOwed += GameClock.Step;
+        bool shape = SailSeen();
+        if (shape) ShapeSail(sailOwed);
         ShowPennant();
-        FollowRigs();
+        FollowRigs(shape ? sailOwed : -1f);
+        if (shape) sailOwed = 0f;
+        SailsShaped += shape ? 1 : 0;
+        SailsSkipped += shape ? 0 : 1;
+    }
+
+    public const float SailsNear = 300f;
+    public const int FarSailsEvery = 4;
+    public static int SailsShaped, SailsSkipped;
+
+    float sailOwed;
+    Renderer sailRenderer;
+
+    bool SailSeen()
+    {
+        if (sailRenderer == null && sailVisual != null) sailRenderer = sailVisual.GetComponent<Renderer>();
+        if (sailRenderer != null && !sailRenderer.isVisible) return false;
+        var cam = Camera.main;
+        if (cam == null || (cam.transform.position - transform.position).sqrMagnitude < SailsNear * SailsNear) return true;
+        return (GameClock.Frame + GetInstanceID()) % FarSailsEvery == 0;
     }
 
     void ShowPennant()
@@ -1340,7 +1361,7 @@ public class Boat : MonoBehaviour
             if (o.pennant != null) o.pennant.localRotation = pennant.localRotation;
     }
 
-    void FollowRigs()
+    void FollowRigs(float shaped)
     {
         for (int i = 0; i < otherRigs.Count; i++)
         {
@@ -1350,9 +1371,7 @@ public class Boat : MonoBehaviour
             var own = MastCount > i + 1 ? SailOf(i + 1) : null;
             if (o.boom != null && own != null && o.mesh != null)
             {
-                float flutter = own.Luffing ? Mathf.Sin(GameClock.Time * 23f + i) * 2f + Mathf.Sin(GameClock.Time * 37f + i) * 1f : 0f;
-                o.boom.localRotation = Quaternion.Euler(0f, -(own.Boom + flutter), 0f);
-                ShapeSail(own, o.mesh, o.points, o.boom, o.yard, ref o.fill, ref o.shiver, ref o.ahead, GameClock.Step);
+                if (shaped >= 0f) ShapeOther(i, o, own, shaped);
             }
             else
             {
@@ -1362,6 +1381,14 @@ public class Boat : MonoBehaviour
             if (o.pennant != null && pennant != null) o.pennant.localRotation = pennant.localRotation;
         }
     }
+
+    void ShapeOther(int i, OtherRig o, Sail own, float shaped)
+    {
+        float flutter = own.Luffing ? Mathf.Sin(GameClock.Time * 23f + i) * 2f + Mathf.Sin(GameClock.Time * 37f + i) * 1f : 0f;
+        o.boom.localRotation = Quaternion.Euler(0f, -(own.Boom + flutter), 0f);
+        ShapeSail(own, o.mesh, o.points, o.boom, o.yard, ref o.fill, ref o.shiver, ref o.ahead, shaped);
+    }
+
     public float SailCut(Vector3 from, Vector3 to)
     {
         float cut = 1f;

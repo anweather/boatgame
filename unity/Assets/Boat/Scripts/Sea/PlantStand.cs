@@ -117,18 +117,33 @@ public sealed class PlantStand
         Shapes();
         GeometryUtility.CalculateFrustumPlanes(cam, planes);
         var eye = cam.transform.position;
-        for (int k = 0; k < Kinds; k++) near[k].Clear();
-        foreach (var p in patches)
+        if (states.Length != patches.Count) { states = new int[patches.Count]; stale = true; }
+        for (int i = 0; i < patches.Count; i++)
         {
+            var p = patches[i];
             float away = Vector3.Distance(eye, p.bounds.ClosestPoint(eye));
-            if (away > High || !GeometryUtility.TestPlanesAABB(planes, p.bounds)) continue;
-            for (int k = 0; k < Kinds; k++)
-                if (away < Low || !Small((Kind)k)) near[k].AddRange(p.kinds[k]);
+            int state = away > High || !GeometryUtility.TestPlanesAABB(planes, p.bounds) ? 0 : 1 | (away < Low ? 2 : 0);
+            if (state != states[i]) { states[i] = state; stale = true; }
         }
-        for (int k = 0; k < Kinds; k++) Drawn(k, near[k]);
+        bool upload = stale;
+        if (stale)
+        {
+            stale = false;
+            for (int k = 0; k < Kinds; k++) near[k].Clear();
+            for (int i = 0; i < patches.Count; i++)
+            {
+                if (states[i] == 0) continue;
+                for (int k = 0; k < Kinds; k++)
+                    if ((states[i] & 2) != 0 || !Small((Kind)k)) near[k].AddRange(patches[i].kinds[k]);
+            }
+        }
+        for (int k = 0; k < Kinds; k++) Drawn(k, near[k], upload);
     }
 
-    void Drawn(int slot, List<Matrix4x4> list)
+    int[] states = new int[0];
+    bool stale = true;
+
+    void Drawn(int slot, List<Matrix4x4> list, bool upload)
     {
         if (list.Count == 0) return;
         var buffer = buffers[slot];
@@ -136,8 +151,14 @@ public sealed class PlantStand
         {
             buffer?.Release();
             buffer = buffers[slot] = new GraphicsBuffer(GraphicsBuffer.Target.Structured, Mathf.NextPowerOfTwo(list.Count), 64);
+            upload = true;
         }
-        buffer.SetData(list);
+        ForestStand.DrawnBytes += list.Count * 64L;
+        if (upload)
+        {
+            buffer.SetData(list);
+            ForestStand.UploadedBytes += list.Count * 64L;
+        }
         var block = blocks[slot] ??= new MaterialPropertyBlock();
         block.SetBuffer(TreesId, buffer);
         var shadows = Small((Kind)slot) ? UnityEngine.Rendering.ShadowCastingMode.Off : UnityEngine.Rendering.ShadowCastingMode.On;

@@ -261,7 +261,7 @@ public partial class Islands : MonoBehaviour
                 if (b.making.IsFaulted) Debug.LogException(b.making.Exception);
                 if (b.making.IsCompleted && !b.making.IsFaulted) Raise(b, atOnce);
             }
-            else if (!b.solid && b.baking != null && b.baking.IsCompleted) Collide(b);
+            else if (!b.solid && b.baking != null && b.baking.IsCompleted) CollideNext(b);
         }
         foreach (long key in gone)
         {
@@ -364,6 +364,18 @@ public partial class Islands : MonoBehaviour
                 foreach (var id in ids) Physics.BakeMesh(id, false);
             });
         }
+    }
+
+    static void CollideNext(RaisedIsland b)
+    {
+        var steps = RaisingStep.ByRaise;
+        if (b.collided < steps.Length)
+        {
+            var s = steps[b.collided++];
+            using var cost = Cost.Of(s.Colliding);
+            s.Collide(b);
+        }
+        if (b.collided >= steps.Length) b.solid = true;
     }
 
     static void Collide(RaisedIsland b)

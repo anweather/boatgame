@@ -1,4 +1,4 @@
-// Footprints in the sand (Footprints.cs, B94): each print a quad laid on the ground, its foot drawn from numbers (heel, ball and toes; u across the foot, mirrored for the left, v from heel to toe), multiplied into the ground already drawn: the hollow darker, its rim of pushed-up sand a little lighter, fading with the print's age and as the sea takes it (the vertex colour's a) and into the fog.
+// Footprints in the sand (Footprints.cs, B94): each print a quad laid on the ground, its foot drawn from numbers (heel, ball and toes; u across the foot, mirrored for the left, v from heel to toe), multiplied into the ground already drawn: the hollow darker, its rim of pushed-up sand a little lighter, fading with the print's age and as the sea takes it (the vertex colour's a, its sand, faded here by the print's made and taken times in its second uv against _PrintNow, as FootprintBook.Shown, T86) and into the fog.
 Shader "Boat/Footprint"
 {
     SubShader
@@ -24,8 +24,11 @@ Shader "Boat/Footprint"
             {
                 float4 positionOS : POSITION;
                 float2 uv : TEXCOORD0;
+                float2 times : TEXCOORD1;
                 half4 color : COLOR;
             };
+
+            float _PrintNow, _PrintLife, _PrintFades, _PrintWashes;
 
             struct Varyings
             {
@@ -42,6 +45,9 @@ Shader "Boat/Footprint"
                 o.positionCS = TransformWorldToHClip(WorldBent(p));
                 o.uv = input.uv;
                 o.color = input.color;
+                float aged = saturate((_PrintNow - input.times.x - _PrintLife) / _PrintFades);
+                float washed = input.times.y < 0.0 ? 0.0 : saturate((_PrintNow - input.times.y) / _PrintWashes);
+                o.color.a = input.color.a * (1.0 - aged) * (1.0 - washed);
                 o.airDist = length(p - _WorldSpaceCameraPos);
                 return o;
             }

@@ -28,7 +28,14 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   the other thread (`ForestStand.Prepare`, `PlantStand.Prepare`), and the forest's trunks and the palms are made
   after the island is raised, `ForestStep.TrunksAFrame` and `PalmsStep.PalmsAFrame` a frame (`Islands.Later`, T34; at once out of
   Play mode and in a scripted run); `Islands.Ready` waits for them. The forest's trees are laid into their squares
-  on the other thread too (`ForestStand.Lay`, T36), so the frame it lands in only hands them over. Arriving is
+  on the other thread too (`ForestStand.Lay`, T36), so the frame it lands in only hands them over. Since T86 the
+  island's colliders are made a raising step a frame once their meshes are baked (`Islands.CollideNext`,
+  `RaisedIsland.collided`; at once out of Play mode), the trees' and plants' places are uploaded only when the
+  squares seen change (`ForestStand`, `PlantStand`: each square's state, seen, near, low, shrub; `ForestStand.DrawnBytes`
+  and `UploadedBytes` count what is drawn and what is sent), the grass patch is built again on a worker into kept lists
+  (`GrassPlan.Builder`, `GrassShells`: only its upload on the main thread; `GrassBuilderTests`), and the footprints
+  fade in their shader by each print's times (`Footprint.shader`'s second uv), their mesh built only when a print is
+  laid, taken or forgotten (`Footprints.Rebuilt`). Arriving is
   measured in a build: `node tools/measure/bench.mjs 2560 1440 "" -bench-views arrive-home,arrive-wreck,arrive-forest`
   (`BenchViews.Arriving`: the view starts 5.2 km off the island, beyond where it is dropped, and comes in at 60 m/s
   to 1.4 km, the worst frame, the share of frames over 16.6 ms and the hitches over 16.6 ms in the table (T75: each hitch with the dearest part of ours in its frame, `[name:ms]`); left out of the plain bench).

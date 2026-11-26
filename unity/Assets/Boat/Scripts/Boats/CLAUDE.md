@@ -154,6 +154,10 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   past the line of the yard or boom (`180 - |Boom|` from dead astern; within `Sail.TackBy`, 12 degrees, of dead ahead
   it stays), not 12 degrees off dead astern as before, so running before the wind the sail no longer flips side to side
   as the raft yaws. `core/Tests/SailSideTests.cs` (long): steered at 90 to 180 degrees off the wind it never crosses.
+- **Sails shaped only when seen (T86):** a sail's cloth is reshaped in `Boat.LateUpdate` only while its renderer is seen,
+  every frame within `Boat.SailsNear` (300 m) of the view and every `FarSailsEvery` (4th) frame beyond, with the time
+  owed since (`sailOwed`, so its fill eases the same); the other masts' cloths with it (`FollowRigs`, `ShapeOther`),
+  their rig and pennant every frame. `Boat.SailsShaped`, `SailsSkipped` count them.
 - **The pennant (B87):** at the masthead it streams with the apparent wind,
   and droops toward hanging (80 degrees below level) as that falls from 2 m/s
   to 0.2 m/s (`Boat.PennantHangs`, `PennantLimpBelow`, `PennantStreamsFrom`):

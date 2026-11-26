@@ -244,6 +244,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
 
     void OnEnable()
     {
+        Every<Sailor>.Join(this);
         Cursor.lockState = CursorLockMode.Locked;
         Mine = this;
         if (robot != null) robot.gameObject.SetActive(true);
@@ -251,6 +252,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
 
     void OnDisable()
     {
+        Every<Sailor>.Leave(this);
         Cursor.lockState = CursorLockMode.None;
         for (int i = 0; i < 2; i++) LetGo(i);
         Clear();

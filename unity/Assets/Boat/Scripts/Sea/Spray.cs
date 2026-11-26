@@ -34,7 +34,7 @@ public class Spray : MonoBehaviour
     ParticleSystem spray, rain, sheets, drift, torn, mist;
     Material material, driftMaterial, rainMaterial, sheetMaterial, tornMaterial, mistMaterial;
     float tornShare;
-    Hull[] hulls = new Hull[0];
+    IReadOnlyList<Hull> hulls = new Hull[0];
     readonly Dictionary<Hull, Rigidbody> bodies = new();
     readonly Dictionary<Hull, bool> under = new();
     readonly Dictionary<Hull, Boat> boats = new();
@@ -209,7 +209,7 @@ public class Spray : MonoBehaviour
         if (GameClock.Reached(nextLook))
         {
             nextLook = GameClock.Next(1f);
-            hulls = FindObjectsByType<Hull>(FindObjectsSortMode.None);
+            hulls = Every<Hull>.All;
         }
         float dt = GameClock.StepAtMost(0.05f);
         if (dt <= 0f) return;

@@ -191,27 +191,46 @@ public sealed class ForestStand
         Shapes();
         GeometryUtility.CalculateFrustumPlanes(cam, planes);
         var eye = cam.transform.position;
-        for (int k = 0; k < Kinds; k++)
+        if (states.Length != patches.Count) { states = new int[patches.Count]; stale = true; }
+        for (int i = 0; i < patches.Count; i++)
         {
-            near[k].Clear();
-            far[k].Clear();
-        }
-        foreach (var p in patches)
-        {
+            var p = patches[i];
             float away = Vector3.Distance(eye, p.bounds.ClosestPoint(eye));
-            if (away > ShadeNear && !GeometryUtility.TestPlanesAABB(planes, p.bounds)) continue;
-            var into = away < Whole ? near : far;
+            int state = away > ShadeNear && !GeometryUtility.TestPlanesAABB(planes, p.bounds) ? 0 : 1 | (away < Whole ? 2 : 0) | (away < LowDrawn ? 4 : 0) | (away >= ShrubWhole ? 8 : 0);
+            if (state != states[i]) { states[i] = state; stale = true; }
+        }
+        bool upload = stale;
+        if (stale)
+        {
+            stale = false;
             for (int k = 0; k < Kinds; k++)
-                if (!ForestTrees.Low((ForestTrees.Kind)k) || away < LowDrawn) (k == (int)ForestTrees.Kind.Bush && away >= ShrubWhole ? far : into)[k].AddRange(p.kinds[k]);
+            {
+                near[k].Clear();
+                far[k].Clear();
+            }
+            for (int i = 0; i < patches.Count; i++)
+            {
+                int state = states[i];
+                if (state == 0) continue;
+                var p = patches[i];
+                var into = (state & 2) != 0 ? near : far;
+                for (int k = 0; k < Kinds; k++)
+                    if (!ForestTrees.Low((ForestTrees.Kind)k) || (state & 4) != 0) (k == (int)ForestTrees.Kind.Bush && (state & 8) != 0 ? far : into)[k].AddRange(p.kinds[k]);
+            }
         }
         for (int k = 0; k < Kinds; k++)
         {
-            Drawn(k, whole[k], near[k], ForestTrees.Low((ForestTrees.Kind)k) && k != (int)ForestTrees.Kind.Sapling ? UnityEngine.Rendering.ShadowCastingMode.Off : UnityEngine.Rendering.ShadowCastingMode.On);
-            Drawn(Kinds + k, plain[k], far[k], UnityEngine.Rendering.ShadowCastingMode.Off);
+            Drawn(k, whole[k], near[k], ForestTrees.Low((ForestTrees.Kind)k) && k != (int)ForestTrees.Kind.Sapling ? UnityEngine.Rendering.ShadowCastingMode.Off : UnityEngine.Rendering.ShadowCastingMode.On, upload);
+            Drawn(Kinds + k, plain[k], far[k], UnityEngine.Rendering.ShadowCastingMode.Off, upload);
         }
     }
 
-    void Drawn(int slot, Mesh mesh, List<Matrix4x4> list, UnityEngine.Rendering.ShadowCastingMode shadows)
+    int[] states = new int[0];
+    bool stale = true;
+
+    public static long DrawnBytes, UploadedBytes;
+
+    void Drawn(int slot, Mesh mesh, List<Matrix4x4> list, UnityEngine.Rendering.ShadowCastingMode shadows, bool upload)
     {
         if (list.Count == 0) return;
         var buffer = buffers[slot];
@@ -219,8 +238,14 @@ public sealed class ForestStand
         {
             buffer?.Release();
             buffer = buffers[slot] = new GraphicsBuffer(GraphicsBuffer.Target.Structured, Mathf.NextPowerOfTwo(list.Count), 64);
+            upload = true;
         }
-        buffer.SetData(list);
+        DrawnBytes += list.Count * 64L;
+        if (upload)
+        {
+            buffer.SetData(list);
+            UploadedBytes += list.Count * 64L;
+        }
         var block = blocks[slot] ??= new MaterialPropertyBlock();
         block.SetBuffer(TreesId, buffer);
         var rp = new RenderParams(material) { shadowCastingMode = shadows, receiveShadows = true, worldBounds = extent, matProps = block };

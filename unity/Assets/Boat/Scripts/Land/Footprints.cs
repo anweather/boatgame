@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// Footprints in the sand (B94): every player walking on a beach leaves a line of prints, left and right, kept until the sea reaches them or some minutes have gone. Each machine lays its own player's and tells the others where (NetSailor.SharePrint), so everyone in a session sees everyone's prints in the same places; they are for looks and are not saved. Drawn as one mesh that darkens the ground under it (Footprint.shader). FootprintBook holds the numbers.
+// Footprints in the sand (B94): every player walking on a beach leaves a line of prints, left and right, kept until the sea reaches them or some minutes have gone. Each machine lays its own player's and tells the others where (NetSailor.SharePrint), so everyone in a session sees everyone's prints in the same places; they are for looks and are not saved. Drawn as one mesh that darkens the ground under it (Footprint.shader), built again only when a print is laid, taken or forgotten (T86): each print fades in the shader by its own times, as FootprintBook.Shown has it. FootprintBook holds the numbers.
 public class Footprints : MonoBehaviour
 {
     public const int Mine = -1;
@@ -41,6 +41,9 @@ public class Footprints : MonoBehaviour
     readonly List<Vector3> verts = new();
     readonly List<Vector2> uvs = new();
     readonly List<Color> colors = new();
+    readonly List<Vector2> times = new();
+    static readonly int NowId = Shader.PropertyToID("_PrintNow"), LifeId = Shader.PropertyToID("_PrintLife"), FadesId = Shader.PropertyToID("_PrintFades"), WashesId = Shader.PropertyToID("_PrintWashes");
+    public int Rebuilt { get; private set; }
     readonly List<int> tris = new();
 
     void OnEnable()
@@ -85,10 +88,14 @@ public class Footprints : MonoBehaviour
         var soft = SandPatch.Instance;
         int softNow = soft != null ? soft.Version : -1;
         if (softNow != softSeen) { softSeen = softNow; dirty = true; }
-        if (dirty || Book.Changing(now)) Rebuild(now);
+        if (dirty) Rebuild(now);
         dirty = false;
         if (drawn && material != null && Book.prints.Count > 0)
         {
+            material.SetFloat(NowId, now);
+            material.SetFloat(LifeId, life);
+            material.SetFloat(FadesId, fades);
+            material.SetFloat(WashesId, washes);
             var rp = new RenderParams(material) { worldBounds = mesh.bounds, shadowCastingMode = ShadowCastingMode.Off, receiveShadows = false, layer = gameObject.layer };
             Graphics.RenderMesh(rp, mesh, 0, Matrix4x4.identity);
         }
@@ -169,12 +176,13 @@ public class Footprints : MonoBehaviour
         verts.Clear();
         uvs.Clear();
         colors.Clear();
+        times.Clear();
         tris.Clear();
+        Rebuilt++;
         var soft = SandPatch.Instance;
         foreach (var p in Book.prints)
         {
-            float shown = Book.Shown(p, now);
-            if (shown <= 0f || soft != null && soft.Shows(p.at)) continue;
+            if (p.sand <= 0f || soft != null && soft.Shows(p.at)) continue;
             var right = Vector3.Cross(p.up, p.forward).normalized;
             var lift = p.up * 0.012f;
             var back = p.at - p.forward * (length * 0.5f) + lift;
@@ -190,8 +198,13 @@ public class Footprints : MonoBehaviour
             uvs.Add(new Vector2(r, 0f));
             uvs.Add(new Vector2(r, 1f));
             uvs.Add(new Vector2(l, 1f));
-            var c = new Color(1f, 1f, 1f, shown);
-            for (int j = 0; j < 4; j++) colors.Add(c);
+            var c = new Color(1f, 1f, 1f, p.sand);
+            var t = new Vector2(p.made, float.IsNaN(p.taken) ? -1f : p.taken);
+            for (int j = 0; j < 4; j++)
+            {
+                colors.Add(c);
+                times.Add(t);
+            }
             tris.Add(k); tris.Add(k + 2); tris.Add(k + 1);
             tris.Add(k); tris.Add(k + 3); tris.Add(k + 2);
         }
@@ -199,6 +212,7 @@ public class Footprints : MonoBehaviour
         mesh.SetVertices(verts);
         mesh.SetUVs(0, uvs);
         mesh.SetColors(colors);
+        mesh.SetUVs(1, times);
         mesh.SetTriangles(tris, 0, true);
     }
 }

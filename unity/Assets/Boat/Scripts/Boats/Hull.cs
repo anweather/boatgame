@@ -66,8 +66,11 @@ public class Hull : MonoBehaviour
 
     [System.NonSerialized] public bool summed;
 
+    void OnDestroy() => Every<Hull>.Leave(this);
+
     void Awake()
     {
+        Every<Hull>.Join(this);
         Attach(GetComponentInParent<Rigidbody>());
         Load();
     }

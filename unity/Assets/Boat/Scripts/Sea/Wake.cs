@@ -55,8 +55,10 @@ public class Wake : MonoBehaviour
     Vector2 corner;
     bool placed;
     float owed, nextLook;
-    Hull[] hulls = new Hull[0];
-    Sailor[] sailors = new Sailor[0];
+    public const float BladesLookedEvery = 10f;
+    IReadOnlyList<Hull> hulls = new Hull[0];
+    IReadOnlyList<Sailor> sailors = new Sailor[0];
+    float bladesFound = float.NegativeInfinity;
     readonly List<Transform> blades = new();
     readonly Dictionary<Hull, (MaterialPropertyBlock block, Rigidbody body)> churns = new();
     static readonly int ChurnId = Shader.PropertyToID("_WakeChurn"), LastsId = Shader.PropertyToID("_WakeLasts"),
@@ -211,8 +213,10 @@ public class Wake : MonoBehaviour
     void Look()
     {
         nextLook = GameClock.Next(1f);
-        hulls = FindObjectsByType<Hull>(FindObjectsSortMode.None);
-        sailors = FindObjectsByType<Sailor>(FindObjectsSortMode.None);
+        sailors = Every<Sailor>.All;
+        if (ReferenceEquals(hulls, Every<Hull>.All) && GameClock.Time - bladesFound < BladesLookedEvery) return;
+        hulls = Every<Hull>.All;
+        bladesFound = GameClock.Time;
         blades.Clear();
         foreach (var hull in hulls)
             foreach (var t in hull.transform.root.GetComponentsInChildren<Transform>())
