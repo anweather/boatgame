@@ -159,7 +159,7 @@ public sealed class CityTheme
 public static class CityThemes
 {
     public const string Giant = "giant", Hulks = "hulks";
-    public const float HulksFitLeast = 0.5f;
+    public const float HulksFitLeast = 0.5f, YardWide = 16f, YardDeep = 40f;
 
     static BuildingType B(string name, BuildingRole role, float w, float d, int floors = 1) => new BuildingType(name, role, w, d, floors);
 
@@ -216,6 +216,15 @@ public static class CityThemes
         return c != null && b.kit != null && (c.Type(b.kit) != null || c.Piece(b.kit) != null);
     }
 
+    public static BuildingType SameAs(CityTheme t, BuildingType b)
+    {
+        if (b.kit == null || b.kit == b.name) return null;
+        var into = System.Array.Find(t.buildings, x => x.name == b.kit);
+        return into != null && into.kit == into.name ? into : null;
+    }
+
+    public static bool OwnRecipe(CityTheme t, BuildingType b) => HasRecipe(t, b) && (b.kit == b.name || SameAs(t, b) != null);
+
     static void Finish(CityTheme t, string store, string sacred)
     {
         var list = new List<BuildingType>(t.buildings);
@@ -258,7 +267,7 @@ public static class CityThemes
         chalk.buildings = new[]
         {
             B("flint house", BuildingRole.House, 7f, 12f, 2), B("lean-to cottage", BuildingRole.PoorHouse, 5f, 7f),
-            B("wool hall", BuildingRole.Great, 14f, 40f), B("shipyard slip", BuildingRole.Shipyard, 12f, 36f),
+            B("wool hall", BuildingRole.Great, 14f, 40f), B("shipyard slip", BuildingRole.Shipyard, YardWide, YardDeep),
             B("tithe barn", BuildingRole.Works, 10f, 30f), B("loom hall", BuildingRole.Works, 10f, 28f), B("windmill", BuildingRole.Works, 7f, 7f, 3),
             B("tannery", BuildingRole.Works, 10f, 14f), B("tar shed", BuildingRole.Works, 8f, 12f),
             Shop("bakery", "bakery", "a loaf", 8f, 12f, 2), Shop("chandlery", "chandlery", "a sail", 8f, 14f, 2), Shop("smithy", "smithy", "a hammer", 9f, 12f),
@@ -282,7 +291,7 @@ public static class CityThemes
         cone.buildings = new[]
         {
             B("terrace house", BuildingRole.House, 6f, 10f, 2), B("fern hut", BuildingRole.PoorHouse, 4f, 6f),
-            B("fire temple", BuildingRole.Great, 24f, 24f), B("black-sand slip", BuildingRole.Shipyard, 10f, 30f),
+            B("fire temple", BuildingRole.Great, 24f, 24f), B("black-sand slip", BuildingRole.Shipyard, YardWide, YardDeep),
             B("forge", BuildingRole.Works, 6f, 12f), B("bath house", BuildingRole.Works, 14f, 18f), B("plume watchtower", BuildingRole.Works, 5f, 5f, 4),
             B("obsidian works", BuildingRole.Works, 12f, 16f),
             Shop("knapper", "blade shop", "a blade", 6f, 10f), Shop("sulphur seller", "sulphur shop", "a flame", 6f, 10f), Shop("bakery", "bakery", "a loaf", 6f, 10f, 2),
@@ -306,7 +315,7 @@ public static class CityThemes
         {
             B("courtyard house", BuildingRole.House, 12f, 12f), B("pan-worker's row house", BuildingRole.PoorHouse, 6f, 8f),
             B("salt store", BuildingRole.Great, 30f, 30f), B("salting house", BuildingRole.Works, 10f, 30f), B("brine boiler", BuildingRole.Works, 8f, 10f),
-            B("glass kiln", BuildingRole.Works, 8f, 8f), B("mending slip", BuildingRole.Shipyard, 10f, 24f),
+            B("glass kiln", BuildingRole.Works, 8f, 8f), B("mending slip", BuildingRole.Shipyard, YardWide, YardDeep),
             Shop("salter", "salt shop", "a barrel", 10f, 10f), Shop("dyer", "dye shop", "a pink cloth", 10f, 10f), Shop("glassblower", "glass shop", "a glass", 8f, 8f),
             Shop("date seller", "date shop", "a palm", 8f, 8f), Shop("inn", "inn", "a tankard", 12f, 12f),
         };
@@ -327,7 +336,7 @@ public static class CityThemes
         bone.buildings = new[]
         {
             B("rib house", BuildingRole.House, 5f, 9f), B("kelp hut", BuildingRole.PoorHouse, 4f, 6f),
-            B("rib hall", BuildingRole.Great, 20f, 60f), B("spine slip", BuildingRole.Shipyard, 10f, 28f),
+            B("rib hall", BuildingRole.Great, 20f, 60f), B("spine slip", BuildingRole.Shipyard, YardWide, YardDeep),
             B("try-works", BuildingRole.Works, 10f, 12f), B("baleen screen-house", BuildingRole.Works, 8f, 12f), B("oil store", BuildingRole.Works, 8f, 10f),
             B("kelp drying racks", BuildingRole.Works, 4f, 20f),
             Shop("bone carver", "bone shop", "a carved rib", 5f, 9f), Shop("oil seller", "oil shop", "a lamp", 5f, 9f), Shop("baleen maker", "baleen shop", "a comb", 5f, 9f),
@@ -374,7 +383,7 @@ public static class CityThemes
         stilt.buildings = new[]
         {
             B("stilt house", BuildingRole.House, 5f, 8f), B("raft hut", BuildingRole.PoorHouse, 4f, 5f),
-            B("tide temple", BuildingRole.Great, 16f, 16f), B("canoe yards", BuildingRole.Shipyard, 10f, 24f),
+            B("tide temple", BuildingRole.Great, 16f, 16f), B("canoe yards", BuildingRole.Shipyard, YardWide, YardDeep),
             B("smokehouse", BuildingRole.Works, 6f, 8f), B("bark tannery", BuildingRole.Works, 8f, 10f), B("honey store", BuildingRole.Works, 4f, 4f),
             Shop("crab seller", "crab shop", "a crab", 5f, 8f), Shop("tanner", "bark shop", "a bark roll", 5f, 8f), Shop("honey seller", "honey shop", "a hive", 5f, 8f),
             Shop("fishmonger", "fish shop", "a fish", 5f, 8f), Shop("inn", "inn", "a cup", 8f, 10f),
@@ -397,7 +406,7 @@ public static class CityThemes
         {
             B("cap house", BuildingRole.House, 6f, 6f, 2), B("root hut", BuildingRole.PoorHouse, 4f, 5f),
             B("queen cap hall", BuildingRole.Great, 20f, 20f, 3), B("spore mill", BuildingRole.Works, 8f, 10f), B("dye house", BuildingRole.Works, 8f, 10f),
-            B("lantern works", BuildingRole.Works, 6f, 8f), B("root slip", BuildingRole.Shipyard, 10f, 28f),
+            B("lantern works", BuildingRole.Works, 6f, 8f), B("root slip", BuildingRole.Shipyard, YardWide, YardDeep),
             Shop("lantern seller", "lantern shop", "a glowing cap", 6f, 6f), Shop("dyer", "dye shop", "a cloth", 6f, 6f), Shop("flour seller", "flour shop", "a loaf", 6f, 6f),
             Shop("eel seller", "fish shop", "an eel", 6f, 6f), Shop("inn", "inn", "a cup", 8f, 8f, 2),
         };
@@ -420,7 +429,7 @@ public static class CityThemes
         {
             B("gallery house", BuildingRole.House, 6f, 4f, 2), B("nest-ledge hut", BuildingRole.PoorHouse, 4f, 3.5f),
             B("gannet hall", BuildingRole.Great, 18f, 12f, 2), B("guano store", BuildingRole.Works, 8f, 6f), B("rope lift house", BuildingRole.Works, 4f, 4f),
-            B("egg cellar", BuildingRole.Works, 6f, 4f), B("net loft", BuildingRole.Works, 6f, 4f, 2), B("cave slip", BuildingRole.Shipyard, 10f, 28f),
+            B("egg cellar", BuildingRole.Works, 6f, 4f), B("net loft", BuildingRole.Works, 6f, 4f, 2), B("cave slip", BuildingRole.Shipyard, YardWide, YardDeep),
             Shop("egg seller", "egg shop", "an egg", 6f, 4f), Shop("feather seller", "feather shop", "a feather", 6f, 4f), Shop("guano trader", "guano shop", "a sack", 6f, 4f),
             Shop("fishmonger", "fish shop", "a fish", 6f, 4f), Shop("inn", "inn", "a cup", 8f, 5f, 2),
         };

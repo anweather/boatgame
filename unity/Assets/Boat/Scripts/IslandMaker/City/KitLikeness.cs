@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// How alike two building kit recipes are in shape alone, their looks taken away (C33): where their solids stand in their own bounds (a grid of Cells a side, the best of the four quarter turns and their mirrors), their proportions (the longer and shorter sides over the height, and the size), which kit parts and plain shapes they are made of and in what shares, and how many solids; each weighed by a setting and summed to 1 for the same shape, 0 for nothing alike. Two cities' pieces of the same kind are to be no likelier than Bound.
+// How alike two building kit recipes are in shape alone, their looks taken away (C33): where their solids stand in their own bounds (a grid of Cells a side, the best of the four quarter turns and their mirrors), their proportions (the longer and shorter sides over the height, and the size), which kit parts and plain shapes they are made of and in what shares, and how many solids; each weighed by a setting and summed to 1 for the same shape, 0 for nothing alike. Two cities' pieces of the same kind are to be no likelier than Bound, and no two building types of one city likelier than TypeBound.
 public sealed class KitShapeOf
 {
     public readonly bool[] cells;
@@ -26,7 +26,7 @@ public static class KitLikeness
     public const int Cells = 6, Samples = 7;
     public const float Smallest = 0.05f, ProportionScale = 1.2f;
     public const float CellsWeight = 0.4f, ProportionWeight = 0.2f, PartsWeight = 0.15f, ShapesWeight = 0.15f, CountWeight = 0.1f;
-    public const float Bound = 0.65f;
+    public const float Bound = 0.65f, TypeBound = 0.8f;
 
     public static KitShapeOf Of(KitRecipe r)
     {

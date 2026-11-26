@@ -24,13 +24,13 @@ public class CityBuildingsTests
     }
 
     [Test]
-    public void NineCitiesEachWithFiveToTenBuildingTypesAndSixOrMorePiecesOfFurniture()
+    public void NineCitiesEachWithFiveOrMoreBuildingTypesAndSixOrMorePiecesOfFurniture()
     {
         Assert.AreEqual(9, KitBuildings.All.Length);
         Assert.AreEqual(9, KitBuildings.All.Select(c => c.id).Distinct().Count());
         foreach (var c in KitBuildings.All)
         {
-            Assert.That(c.types.Length, Is.InRange(5, 10), c.id);
+            Assert.That(c.types.Length, Is.GreaterThanOrEqualTo(5), c.id);
             Assert.That(c.furniture.Length, Is.GreaterThanOrEqualTo(6), c.id);
             foreach (var role in new[] { BuildingRole.House, BuildingRole.Great, BuildingRole.Market, BuildingRole.Shop })
                 Assert.IsTrue(c.types.Any(t => t.role == role), $"{c.id} has a {role}");
@@ -493,6 +493,85 @@ public class CityBuildingsTests
             Assert.LessOrEqual(k.nearDraws, KitCityCost.NearDrawsBar, c.id);
         }
         TestContext.Out?.WriteLine(KitCityCost.Table());
+    }
+
+    [Test]
+    public void EveryThemesTypeNamesARecipeOfItsOwnNameThatNoOtherTypeUsesButTheMergedNames()
+    {
+        var faults = new List<string>();
+        foreach (var theme in CityThemes.All)
+        {
+            foreach (var b in theme.buildings)
+                if (!CityThemes.OwnRecipe(theme, b)) faults.Add($"{theme.id}: {b.name} is raised as {b.kit ?? "nothing"}, not a recipe of its own name nor one it is merged into");
+            var merged = theme.buildings.Where(b => CityThemes.SameAs(theme, b) != null).Select(b => $"{b.name} into {b.kit}");
+            TestContext.Out?.WriteLine($"{theme.id}: {theme.buildings.Count(b => b.kit == b.name)} of {theme.buildings.Length} types raised from a recipe of their own name; merged: {string.Join(", ", merged)}");
+        }
+        None(faults);
+    }
+
+    static IEnumerable<(string city, KitRecipe recipe)> Yards()
+    {
+        foreach (var theme in CityThemes.All)
+        {
+            var kit = CityThemes.KitOf(theme);
+            var yards = theme.buildings.Where(b => b.role == BuildingRole.Shipyard).Select(b => (b.kit, b.width, b.depth)).ToList();
+            if (!theme.shipyard) yards.AddRange(kit.types.Where(t => t.role == BuildingRole.Shipyard).Select(t => (t.name, t.frontage, t.depth)));
+            Assert.IsNotEmpty(yards, $"{theme.id} has no yard nor a recipe the ship is mended at");
+            foreach (var (name, w, d) in yards)
+            {
+                var t = kit.Type(name);
+                Assert.IsNotNull(t, $"{theme.id}: {name}");
+                Assert.AreEqual(BuildingRole.Shipyard, t.role, $"{theme.id}: {name}");
+                foreach (var (fw, fd) in new[] { (w, d), (t.frontage, t.depth), (w * 1.15f, d * 1.15f), (w * 1.4f, d * 1.4f) })
+                    foreach (int seed in new[] { 1, 2 })
+                        yield return (theme.id, KitBuildings.Make(kit.id, t.name, fw, fd, seed));
+            }
+        }
+    }
+
+    [Test]
+    public void EveryYardHoldsTheShipByHerLengthAndBeamWithNothingInHerRoom()
+    {
+        var faults = new List<string>();
+        var needs = KitRecipe.ShipNeeds;
+        Assert.AreEqual(new Vector3(ShipPlan.Beam, ShipPlan.Depth + ShipPlan.KeelDepth + ShipPlan.Rail, ShipPlan.Length), needs, "the ship's room is her beam, her hull's height with its keel and rail, and her length");
+        foreach (var (city, r) in Yards())
+        {
+            string what = $"{city} {r.type} {r.frontage:0.0}x{r.depth:0.0}";
+            if (!r.HoldsShip) { faults.Add($"{what} keeps no room for the ship"); continue; }
+            var room = r.shipHi - r.shipLo;
+            if (room.x < needs.x - Slack || room.y < needs.y - Slack || room.z < needs.z - Slack) faults.Add($"{what}: her room {room} is less than {needs}");
+            if (r.shipLo.x < -Slack || r.shipLo.z < -Slack || r.shipLo.y < -Slack || r.shipHi.x > r.frontage + Slack || r.shipHi.z > r.depth + Slack) faults.Add($"{what}: her room {r.shipLo} to {r.shipHi} leaves the plot");
+            foreach (var s in r.All)
+            {
+                if (s.look == CityLooks.Opening) continue;
+                s.Bounds(out var lo, out var hi);
+                if (lo.x < r.shipHi.x - Slack && hi.x > r.shipLo.x + Slack && lo.y < r.shipHi.y - Slack && hi.y > r.shipLo.y + Slack && lo.z < r.shipHi.z - Slack && hi.z > r.shipLo.z + Slack)
+                    faults.Add($"{what}: {r.parts[s.part]} {s.look} {lo} to {hi} stands in her room {r.shipLo} to {r.shipHi}");
+            }
+        }
+        None(faults);
+    }
+
+    [Test]
+    public void NoTwoBuildingTypesOfACityAreAlikeInShape()
+    {
+        var faults = new List<string>();
+        foreach (var c in KitBuildings.All)
+        {
+            var made = c.types.Select(t => KitBuildings.Make(c, t, 1)).ToList();
+            float most = 0f;
+            string pair = "";
+            for (int i = 0; i < made.Count; i++)
+                for (int j = i + 1; j < made.Count; j++)
+                {
+                    float l = KitLikeness.Between(made[i], made[j]);
+                    if (l > most) (most, pair) = (l, $"{made[i].type} and {made[j].type}");
+                    if (l >= KitLikeness.TypeBound) faults.Add($"{c.id}: {made[i].type} and {made[j].type} are {l:0.00} alike");
+                }
+            TestContext.Out?.WriteLine($"{c.id}: the likeliest two types {pair}, {most:0.00} (bound {KitLikeness.TypeBound:0.00})");
+        }
+        None(faults);
     }
 
     [Test]
