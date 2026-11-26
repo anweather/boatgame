@@ -760,6 +760,14 @@ lie 20, 18, 13, 7 and 3.
   point as a Burst call (Burst's sines differ from Mono's in the last bits, up to 36 microns of height; the quick run's
   number moved, on the branch `task/T85-burst-point`). `node tools/measure/play/stall.mjs` forces a stall and counts the
   next frame's physics steps against the cap.
+- **Asked at the step's start (T93):** `HullsAhead` (made by the first hull's `Awake`, `DefaultExecutionOrder(-90)`)
+  schedules every hull's sea at the start of each physics step (`Hull.AskEarly`) and lets the workers start at once
+  (`JobHandle.ScheduleBatchedJobs`); the first `Hull.FixedUpdate` of the step only waits (`Hull.SeaWait` in the costs).
+  A hull whose places moved in between (laid on the sea, jumped) gets its answers from the sea itself, as `SeaAhead`
+  hands over only the same places, so the bits are the same. Five bench views at 2560x1440, three rounds each: the wait
+  0.10 to 0.14 ms a frame before, 0.06 to 0.08 after; `Hull.FixedUpdate` 0.36 to 0.48 before, 0.32 to 0.42 after, with
+  the scheduling's 0.04 to 0.05 now in `HullsAhead.FixedUpdate` (so the main thread's total for the hulls moved by
+  about 0.01 ms: the wait was mostly the scheduling, not the workers).
 
 ## Checks
 

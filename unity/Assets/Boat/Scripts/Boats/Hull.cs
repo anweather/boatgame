@@ -70,6 +70,7 @@ public class Hull : MonoBehaviour
     void OnDestroy()
     {
         Every<Hull>.Leave(this);
+        early.Complete();
         ahead.Dispose();
     }
 
@@ -77,12 +78,36 @@ public class Hull : MonoBehaviour
     Vector3[] corners = new Vector3[0], gunwale = new Vector3[0];
     static double askedAt = double.NaN;
 
-    static void AskAhead(Sea sea)
+    static JobHandle early;
+    static double earlyAt = double.NaN;
+
+    static JobHandle ScheduleAll(Sea sea)
     {
         JobHandle all = default;
         foreach (var hull in Every<Hull>.All)
             if (hull != null && hull.isActiveAndEnabled && hull.water.Loaded) all = JobHandle.CombineDependencies(all, hull.Ask(sea));
-        all.Complete();
+        return all;
+    }
+
+    public static void AskEarly(Sea sea)
+    {
+        double now = GameClock.TimeAsDouble;
+        if (sea == null || now == askedAt || now == earlyAt) return;
+        earlyAt = now;
+        early = ScheduleAll(sea);
+        JobHandle.ScheduleBatchedJobs();
+    }
+
+    static void AskAhead(Sea sea, double now)
+    {
+        using var wait = Cost.Of("Hull.SeaWait");
+        if (now == earlyAt)
+        {
+            early.Complete();
+            return;
+        }
+        early.Complete();
+        ScheduleAll(sea).Complete();
     }
 
     JobHandle Ask(Sea sea)
@@ -98,6 +123,7 @@ public class Hull : MonoBehaviour
     void Awake()
     {
         Every<Hull>.Join(this);
+        HullsAhead.Begin();
         Attach(GetComponentInParent<Rigidbody>());
         Load();
     }
@@ -130,7 +156,7 @@ public class Hull : MonoBehaviour
         if (now != askedAt)
         {
             askedAt = now;
-            AskAhead(sea);
+            AskAhead(sea, now);
         }
         water.slips = slips;
         water.slipsAcross = slipsAcross;
