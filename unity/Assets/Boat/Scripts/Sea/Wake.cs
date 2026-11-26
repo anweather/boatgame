@@ -56,8 +56,8 @@ public class Wake : MonoBehaviour
     bool placed;
     float owed, nextLook;
     public const float BladesLookedEvery = 10f;
-    IReadOnlyList<Hull> hulls = new Hull[0];
-    IReadOnlyList<Sailor> sailors = new Sailor[0];
+    List<Hull> hulls = new();
+    List<Sailor> sailors = new();
     float bladesFound = float.NegativeInfinity;
     readonly List<Transform> blades = new();
     readonly Dictionary<Hull, (MaterialPropertyBlock block, Rigidbody body)> churns = new();

@@ -14,7 +14,7 @@ public class SeaSound : MonoBehaviour
     bool had;
     float lastLanding, lastStruck, moving;
     UnderEar ear;
-    System.Collections.Generic.IReadOnlyList<Boat> boats = new Boat[0];
+    System.Collections.Generic.List<Boat> boats = new();
     float nextLook;
     AudioLowPassFilter windDulled, rainDulled;
 

@@ -19,6 +19,8 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
     readonly NetworkVariable<Vector4> anchor = new(); // the stone's place, and the line out (negative: it hangs, not on the bed)
     readonly NetworkVariable<Vector4> cone = new();
     readonly NetworkVariable<Vector3> rig2 = new(), rig3 = new();
+    readonly NetworkVariable<ulong> lashedTo = new();
+    readonly NetworkVariable<int> lashedBeams = new();
     readonly NetworkVariable<Vector2> moor = new(new Vector2(-1f, 0f)); // the post its painter is on (-1: none), and the line's length
 
     Boat boat;
@@ -76,6 +78,10 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
             if ((c - cone.Value).sqrMagnitude > 1e-4f) cone.Value = c;
             var m = new Vector2(OwnRafts.PostNumber(b.TiedTo), b.TieLength);
             if ((m - moor.Value).sqrMagnitude > 1e-4f) moor.Value = m;
+            ulong to = b.LashedTo != null && b.LashedTo.Shared is { IsSpawned: true } root ? root.Id + 1 : 0;
+            int beams = b.LashedTo != null ? b.LashedTo.BeamsTo(b) : 0;
+            if (lashedTo.Value != to) lashedTo.Value = to;
+            if (lashedBeams.Value != beams) lashedBeams.Value = beams;
             return;
         }
         // A copy: shown as the host has it. But the sheet and the halyard in this machine's own hands are
@@ -119,6 +125,28 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
         if (mastBroken.Value != b.MastBroken) b.ShowMast(mastBroken.Value);
         if (cloth.Value != (int)b.Cloth) b.Fit((SailCloth)cloth.Value);
         b.ShowTie(OwnRafts.PostNumbered(Mathf.RoundToInt(moor.Value.x)), moor.Value.y);
+        var lashedRoot = BoatOf(lashedTo.Value);
+        if (b.LashedTo != lashedRoot || lashedRoot != null && lashedRoot.BeamsTo(b) != lashedBeams.Value) b.ShowLashed(lashedRoot, lashedBeams.Value);
+    }
+
+    Boat BoatOf(ulong idPlusOne) =>
+        idPlusOne > 0 && NetworkManager.SpawnManager.SpawnedObjects.TryGetValue(idPlusOne - 1, out var o) && o.TryGetComponent(out Boat found) ? found : null;
+
+    public void AskLash(ulong other, ulong spareOn) => LashRpc(other, spareOn);
+
+    [Rpc(SendTo.Server)]
+    void LashRpc(ulong other, ulong spareOn, RpcParams from = default)
+    {
+        var mate = BoatOf(other + 1);
+        var spare = BoatOf(spareOn + 1);
+        if (mate == null || spare == null || !spare.HasSpare)
+        {
+            Debug.Log($"NET LASH refused: player {from.Receive.SenderClientId} asked to lash the {Boat.design.name} (the other boat {(mate != null ? mate.design.name : "not found")}, a spare {(spare != null && spare.HasSpare)})");
+            return;
+        }
+        var (done, said) = Boat.Lash(Boat, mate);
+        if (done) spare.Spare(false);
+        Debug.Log($"NET LASH player {from.Receive.SenderClientId} {(done ? "lashed" : "could not lash")} the {Boat.design.name} and the {mate.design.name}: {said}");
     }
 
     /// <summary>A crew member makes the boat fast to a post (its number), or casts it off (-1).</summary>

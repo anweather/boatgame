@@ -9,7 +9,7 @@ public class NetBoatsPart : ScenePart
     {
         foreach (var b in scene.Networked)
         {
-            b.gameObject.AddComponent<Unity.Netcode.NetworkObject>();
+            b.gameObject.AddComponent<Unity.Netcode.NetworkObject>().AutoObjectParentSync = false;
             var moved = b.gameObject.AddComponent<Unity.Netcode.Components.NetworkTransform>();
             moved.SyncScaleX = moved.SyncScaleY = moved.SyncScaleZ = false;
             b.gameObject.AddComponent<Unity.Netcode.Components.NetworkRigidbody>();

@@ -38,6 +38,11 @@ The same way: `Shoal` (which schools and packs there are and where each one's
 middle is, pure arithmetic, with `FishKind`) and `Fish` (bodies near the view:
 schooling, bolting from hunters and swimmers; `Fish.shader`, `Look/FishShape`).
 
+**Which schools are near is found on a worker (B71):** every 2 s `Fish` asks `Shoal.Near` (the island plans' depths
+round each island, 4.5 to 8 ms on the PC, which came every 2 s in every bench view and with the sky's probe made
+the village's frames 18 to 20 ms) on a worker thread into a second list, and takes it up the frame it is done; under
+the scripted clock it asks in the frame, as before.
+
 ## The reef
 
 `Reef`: what grows on the sea bed round an island: coral on rocks, sea fans,

@@ -342,7 +342,7 @@ public partial class Sailor
         }
     }
 
-    public const string LashedByTheHost = "Lashing is done from the hosting player's game for now.";
+    public const string AskedToLash = "You lash the spar across.";
 
     bool PutSpar(Handle spar)
     {
@@ -375,8 +375,11 @@ public partial class Sailor
             if (other == null || other == boat) continue;
             if (boat.remote || other.remote)
             {
-                Say(LashedByTheHost);
-                return false;
+                var spareOn = spar.GetComponentInParent<Boat>();
+                if (boat.Shared is not { IsSpawned: true } mine || other.Shared is not { IsSpawned: true } theirs || spareOn == null || spareOn.Shared is not { IsSpawned: true } from) return false;
+                mine.AskLash(theirs.Id, from.Id);
+                Use(spar, AskedToLash);
+                return true;
             }
             var (done, said) = Boat.Lash(boat, other);
             if (done) Use(spar, said);

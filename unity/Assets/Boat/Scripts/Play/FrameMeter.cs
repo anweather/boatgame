@@ -55,6 +55,7 @@ public class FrameMeter : MonoBehaviour
         if (views >= 0 && views + 2 < args.Length) ViewTaker.Run(args[views + 1], args[views + 2], true);
         int shipCheck = System.Array.IndexOf(args, "-ship-check");
         if (shipCheck >= 0 && shipCheck + 1 < args.Length) ShipCheck.Run(args[shipCheck + 1]);
+        StormArrival.FromArgs(args);
     }
 
     void Update()
@@ -81,7 +82,11 @@ public class FrameMeter : MonoBehaviour
             if (allocated.Valid && !begunThisFrame) allocatedSum += allocated.LastValue;
             begunThisFrame = false;
             long heap = System.GC.GetTotalMemory(false);
-            if (gcNow == lastGc && heap > heapWas) { heapGrew += heap - heapWas; heapFrames++; }
+            if (gcNow == lastGc)
+            {
+                heapGrew += System.Math.Max(0L, heap - heapWas);
+                heapFrames++;
+            }
             heapWas = heap;
             string dearest = Cost.DearestSinceLastLook(4, 1.0, ms > LongFrameMs);
             if (ms > LongFrameMs)

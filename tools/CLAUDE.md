@@ -46,6 +46,10 @@ The rest, each in its area's file:
   (the speakers' icons) every time a tool begins Play mode, and leaves them off; `editor.gizmos(on)` sets them.
 - `measure/weather/weather.mjs`, `measure/weather/pace.mjs`, `measure/weather/storm.mjs`, `tools/measure/weather/weather.cs`:
   `weather-and-storms.md`.
+- `measure/weather/storm-hitch.mjs <folder> [--lead 600] [--after 420] [--rounds 1]` (B71): pace.mjs village's storm
+  in a build (`-storm-village <file> [lead] [after]`, `Play/StormArrival`): the raft tied at the dock, the village's first
+  storm brought on, every frame timed; the slowest from the first sign to the end (under 33 ms) and each over 16.6 ms
+  with our dearest part in it. Takes the graphics lock.
 - `views/sky.mjs`, `views/editview.mjs`, `measure/weather/fog.mjs`: `sky-and-light.md`.
 - `measure/sea/surf.mjs`, `measure/sea/lagoon.mjs`, `views/water.mjs`, `measure/sea/calm.mjs`, `measure/sea/swell.mjs`, `measure/sea/swell-lee.mjs`, `measure/sea/storm-swell.mjs`, `measure/sea/calm.cs`, `tools/measure/sea/sea.cs`, `measure/sea/float.cs`, `measure/sea/foam.cs`, `measure/sea/small.cs`,
   `measure/sea/surf.cs`: `sea-and-waves.md`.
@@ -72,6 +76,7 @@ The rest, each in its area's file:
 - `measure/play/allocs.mjs [--frames 300]` (B332): standing aboard the raft in the Editor's Play mode, Unity's "GC Allocated In Frame" a frame (the Editor's own work in it) and the bytes the player's own `Update` and `LateUpdate` take a frame (each called 200 times at once, the heap's growth): 164 before B332, 82 after.
 - `measure/boats/sea-anchor.mjs [--minutes 10] [--floating] [--no-cone] [--wind w] [--film <folder>]` (B314: the ship laid beam-on in the storm skip point's sea, a hand paying the sea anchor out to its 36 m; the line out, the cone over or under the sea, its pull and the hand each quarter second for 10 s, then her head off the sea, her tilt, the pull and the water in her; `--no-cone` the same with the cone stowed; B326: `--core-sea` lays her on the core's great storm's sea, wind 5.5, no gusts and a 1.29 m swell, in place of the skip point's hurricane sea, 5.4 with gusts 1 and a 6 m swell; `--gusts`, `--swell h,length`; `--closely s` the quarter-second lines, now with her roll rate, the wind on her hull, the sea under her and the breaking at her gunwale, for that many seconds; `--upright` laid afloat but upright, as the core lays her, `--hold-heading` her turn about the vertical frozen, as the core's table holds her beam-on) and `measure/boats/canoe-roll.mjs [--astern n]` (B202, B316: the canoe emptied at each heading, the water she took; `--astern` n windows held stern to the sea): `../unity/Assets/Boat/Scripts/Boats/CLAUDE.md`.
 - `measure/boats/peg.mjs [--minutes 5] [--film <folder>]` (B253: the autopilot peg holds a heading while the player walks the deck, and lets go for the tiller, for a second taking and near land): `../unity/Assets/Boat/Scripts/Boats/CLAUDE.md`.
+- `measure/boats/lash.mjs [--seconds 60] [--strength <N m>] [--closely]` (B340: two log rafts lashed in play with two beams, a minute under full sail in a fresh wind and a minute in a gale: the lashed raft's metres from its lashed place, the largest spin, the beams' strain and load; `--strength` sets the beams', `--closely` reads them every frame for 30 frames after the lash) and `make/net.mjs <folder> 150 local lash` (a guest lashes them, saved and loaded): `../unity/Assets/Boat/Scripts/Boats/CLAUDE.md`.
 - `measure/boats/bell.mjs [--film <folder>]` (B255: the dock's bell struck by hand brings a raft to the berth, flat while one lies there) and `measure/land/landing.mjs moored` (the berth's rafts saved and loaded): `../unity/Assets/Boat/Scripts/Boats/CLAUDE.md`.
 - `make/net.mjs` and its modes (`--three`: a second joiner, three players, B246): `../unity/Assets/Boat/Scripts/Net/CLAUDE.md`.
 - `measure/land/switches.mjs [--film <folder>]` (B254: the gong, the storm shrine and the calm stone worked by hand, and the Debug page's time and storm rows): `../unity/docs/islands-and-land.md`.
@@ -327,7 +332,9 @@ shows what changed.
 - **Garbage a frame (T84):** beside the table `<out>.garbage.txt` gives each view's bytes of garbage a frame and the
   collector's runs a minute: `bytes_a_frame_profiler` is the profiler's own count ("GC Allocated In Frame"), read only in a
   development build (`WindowsBuild.BuildDevelopment`, then `make/build.mjs` again before any kept number), -1 in a plain
-  build; `heap_growth_a_frame` (the managed heap's growth over frames with no collection) is a rough stand-in in any build;
+  build; `heap_growth_a_frame` (the managed heap's growth over every frame with no collection) is a stand-in in any build
+  (T92: before, it was the growth over only the frames in which the heap grew, which the heap does in blocks of about
+  4 KB, so it read 4.5 to 6 KB a frame in every view whatever the garbage; now it reads within 15% of the profiler's count);
   `bytes_a_frame_thread` reads 0 in Unity's runtime. A busy machine does not change them. On 2026-11-25 (T84) at 1280x720:
   `aboard-fair` 29.5 KB a frame, `wreck-beach` 29.4 KB, `forest-under` 45.8 KB, the collector 326 to 396 times a minute.
   **Where it comes from (T84):** in a development build `-bench-profile <folder>` writes each view's profile with the
