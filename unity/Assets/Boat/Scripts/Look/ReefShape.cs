@@ -180,16 +180,29 @@ public sealed class ReefShape
 
     public Mesh Build(string name)
     {
+        Mesh mesh = null;
+        var steps = Building(name, m => mesh = m);
+        while (steps.MoveNext()) { }
+        return mesh;
+    }
+
+    public System.Collections.IEnumerator Building(string name, System.Action<Mesh> made)
+    {
         var mesh = new Mesh { name = name, hideFlags = HideFlags.DontSave, indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+        made(mesh);
         mesh.SetVertices(verts);
         mesh.SetColors(colors);
         mesh.SetUVs(0, sway);
+        yield return null;
         mesh.SetTriangles(tris, 0);
+        yield return null;
         mesh.RecalculateNormals();
+        yield return null;
         mesh.RecalculateBounds();
         var b = mesh.bounds;
-        b.Expand(1f); // (it sways)
+        b.Expand(SwaysOut);
         mesh.bounds = b;
-        return mesh;
     }
+
+    public const float SwaysOut = 1f;
 }

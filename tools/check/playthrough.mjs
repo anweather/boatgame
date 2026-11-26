@@ -88,7 +88,7 @@ async function main() {
     writeFileSync(path.join(out, 'errors.json'), JSON.stringify(errs, null, 1));
     console.log(`playthrough: ${made.filter((m) => !m.error).length} of ${made.length} stops filmed in ${Math.round((Date.now() - began) / 60000)} min; ${errs.ours.length} errors of ours in the console`);
   } finally {
-    await ev(`${reset} GameClock.Source = null; return 1;`).catch(() => { });
+    await ev(`${reset} GameClock.GiveUpSource("playthrough.mjs"); return 1;`).catch(() => { });
     await stop();
   }
 }

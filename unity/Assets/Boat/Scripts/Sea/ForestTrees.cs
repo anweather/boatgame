@@ -122,8 +122,7 @@ public static class ForestTrees
     static float Tops(IslandPlan plan, TallLand t, Vector2 xz, float here, int index, Kind kind, Tally c)
     {
         float round = 0f;
-        c.groundSamples += Round.Length;
-        for (int k = 0; k < Round.Length; k++) round += plan.Height(xz + Round[k] * HollowAcross);
+        for (int k = 0; k < Round.Length; k++) round += Ground(plan, xz + Round[k] * HollowAcross, c);
         float hollow = Mathf.Clamp((round / Round.Length - here) / HollowFull, -1f, 1f);
         float tops = (1f + hollow * HollowGrows) * Mathf.Lerp(StandLowest, StandHighest, Stands(plan, xz));
         if (t.OnTheWeatherSide(xz)) tops *= WeatherSideTops;

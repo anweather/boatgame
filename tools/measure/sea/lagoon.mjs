@@ -19,10 +19,10 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const holdSea = `var sea = Sea.Instance; var sky = Sky.Instance; var plan = IslandPlan.Home(1);
 if (sky != null) sky.driveSea = false; sea.past = null;
 var w = sea.weather; w.swellHeight = 0f; w.windToward = -plan.villageWay;
-float lo = 0.5f, hi = 6f; var ownClock = GameClock.Source; double fake = GameClock.Now + 1e5;
-GameClock.Source = () => fake;
+float lo = 0.5f, hi = 6f; double fake = GameClock.Now + 1e5;
+GameClock.AskSource("lagoon.mjs", GameClock.Rank.Measurer, () => fake);
 for (int k = 0; k < 30; k++) { fake += 1.0; w.windStrength = 0.5f * (lo + hi); sea.weather = w; if (sea.Waves.SignificantHeight < 3f) lo = w.windStrength; else hi = w.windStrength; }
-GameClock.Source = ownClock;`;
+GameClock.GiveUpSource("lagoon.mjs");`;
 
 async function toHome() {
   await editor.evaluate('Castaway.Instance.SkipToVillage(); return 1;');

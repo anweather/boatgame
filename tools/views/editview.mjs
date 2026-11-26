@@ -97,7 +97,7 @@ try {
   await editor.ready();
   await editor.answers();
   if (await editor.playing()) { await editor.stopPlay(); await editor.until('return !UnityEngine.Application.isPlaying;', { what: 'Play mode stopped' }); }
-  await r(`GameClock.Source = () => (double)${clock}; UnityEditor.SceneManagement.EditorSceneManager.OpenScene("${editor.scene}"); return 1;`);
+  await r(`GameClock.AskSource("editview.mjs", GameClock.Rank.Measurer, () => (double)${clock}); UnityEditor.SceneManagement.EditorSceneManager.OpenScene("${editor.scene}"); return 1;`);
   await tick(6);
   const pose = await r(`var c = UnityEngine.Camera.main; var t = c.transform; var flat = UnityEngine.Vector3.ProjectOnPlane(t.forward, UnityEngine.Vector3.up).normalized;
 var hz = c.WorldToViewportPoint(t.position + flat * 20000f).y;
@@ -106,21 +106,21 @@ return t.position.x + " " + t.position.y + " " + t.position.z + " " + t.eulerAng
   console.log(`edit mode: the scene's camera at (${x}, ${y}, ${z}) turned (${rx}, ${ry}, ${rz}), ${fov} deg, the hour ${hour}, the clock ${clock} s`);
   await shot('edit');
   console.log(`edit mode: ${await r(highest)}`);
-  await r('GameClock.Source = null; return 1;');
+  await r('GameClock.GiveUpSource("editview.mjs"); return 1;');
 
   await editor.play();
   await r(`var h = UnityEngine.Object.FindFirstObjectByType<Helm>(); h.Aboard(false); h.overview.enabled = false;
 var hud = UnityEngine.Object.FindFirstObjectByType<HelmHud>(); if (hud != null) hud.enabled = false;
 foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) foreach (var x in b.GetComponentsInChildren<UnityEngine.Renderer>()) x.enabled = false;
 foreach (var x in UnityEngine.Object.FindObjectsByType<UnityEngine.Renderer>(UnityEngine.FindObjectsSortMode.None)) if (x.sharedMaterial != null && (x.sharedMaterial.shader.name.Contains("Smoke") || x.sharedMaterial.shader.name.Contains("Flame"))) x.enabled = false;
-GameClock.Source = () => (double)${clock}; Sky.Instance.SetHour(${hour}f);
+GameClock.AskSource("editview.mjs", GameClock.Rank.Measurer, () => (double)${clock}); Sky.Instance.SetHour(${hour}f);
 var c = UnityEngine.Camera.main; c.transform.SetPositionAndRotation(new UnityEngine.Vector3(${x}f, ${y}f, ${z}f), UnityEngine.Quaternion.Euler(${rx}f, ${ry}f, ${rz}f)); c.fieldOfView = ${fov}f; return 1;`);
   await editor.frames(90);
   await shot('play-1');
   await editor.frames(30);
   await shot('play-2');
   console.log(`play mode: ${await r(highest)}`);
-  await r('GameClock.Source = null; return 1;');
+  await r('GameClock.GiveUpSource("editview.mjs"); return 1;');
   await editor.stopPlay();
   await editor.until('return !UnityEngine.Application.isPlaying;', { what: 'Play mode stopped' });
   console.log(await r(measure(horizon)));
