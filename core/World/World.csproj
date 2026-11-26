@@ -129,5 +129,13 @@
     <Compile Include="$(Game)../Editor/SceneIds.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)IslandMaker/*.cs" Link="Game/IslandMaker/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Goals/*.cs" Link="Game/Goals/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Games/GameBoard*.cs" Link="Game/Games/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Games/Congkak*.cs" Link="Game/Games/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Games/MuTorere*.cs" Link="Game/Games/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Games/Konane*.cs" Link="Game/Games/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Games/Morris*.cs" Link="Game/Games/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Games/Cards*.cs" Link="Game/Games/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Games/Casino*.cs" Link="Game/Games/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Games/Goofspiel*.cs" Link="Game/Games/%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

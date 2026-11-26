@@ -25,6 +25,7 @@ Textures/                        shared
 
 Scripts/Boats/                   near
 Scripts/Goals/                   shared
+Scripts/Games/                   shared
 Scripts/IslandMaker/             middle
 Scripts/Land/                    middle
 Scripts/Life/                    middle
