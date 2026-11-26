@@ -1,0 +1,51 @@
+{
+  "theme": "rookery",
+  "name": "the cliff city of the birds",
+  "rhythm": "The terse: one to three words at a time, shouted over the birds and the wind, then silence; the hands say the rest. A long sentence means something is wrong.",
+  "greetings": ["Up.", "Down.", "Rope?", "Ship.", "Dusk."],
+  "leaveTakings": ["Rope.", "Dusk.", "Hold.", "Good rope."],
+  "yes": ["Sound.", "Holds.", "(a thumb pressed down on the other fist)"],
+  "no": ["Frayed.", "No rope.", "(a flat hand cutting sideways)"],
+  "thanks": ["Good rope.", "Sound rope.", "(two fingers to the brow, pointed up at the birds)"],
+  "oaths": ["On my rope.", "Dusk sees it.", "On the white."],
+  "sayings": [
+    "Test the rail.",
+    "Rope first.",
+    "Every bird comes home.",
+    "White on the rock, bread on the table.",
+    "One egg in five.",
+    "Low door, warm bed.",
+    "The skua eats first.",
+    "Nothing falls up.",
+    "Ask the windlass.",
+    "Flat to the rock.",
+    "A ship brings rats.",
+    "Shout once.",
+    "Short rope, short life."
+  ],
+  "ownWords": [
+    { "word": "the white", "meaning": "the drop below the face" },
+    { "word": "went to the birds", "meaning": "fell; died by falling" },
+    { "word": "the shadow", "meaning": "the roc, never named" },
+    { "word": "the count-back", "meaning": "the first dusk of the laying season, watched by all" },
+    { "word": "sound", "meaning": "yes; true; safe" },
+    { "word": "frayed", "meaning": "no; untrue; unsafe" },
+    { "word": "a basket", "meaning": "one ride of the lift; a load of anything" },
+    { "word": "flat people", "meaning": "people of the other cities, who live on level ground" },
+    { "word": "ledge-born", "meaning": "born in the city" },
+    { "word": "the stink", "meaning": "the guano store's end of the face; downwind" },
+    { "word": "the gallery above", "meaning": "anyone richer than you" },
+    { "word": "crust", "meaning": "guano as it is dug, before it is sacked" }
+  ],
+  "tics": [
+    "touches the nearest rope, rail or post before answering",
+    "points with the chin, never a hand",
+    "the knot sign (a thumb pressed on the other fist) for yes and for a deal",
+    "looks up mid-word when a bird's shadow crosses",
+    "answers only the question asked",
+    "shouts the first word even indoors, then mutters",
+    "children click like puffins to call each other"
+  ],
+  "landmarks": ["the stair and its turns", "the galleries, counted up from the quay", "the lifts, by their gallery", "the gannet hall at the top", "the egg market at the foot", "the stink (the guano store)", "the sky burial ledge", "the turf on top"],
+  "neverSaid": ["the word for falling", "the drop", "the roc's name", "careful", "a long goodbye"]
+}

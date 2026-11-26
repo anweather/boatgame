@@ -1,0 +1,55 @@
+# The chalk city (`chalk`)
+
+Describes: `CityThemes.cs` (`T("chalk", "the chalk city", "downs", ...)`: its plan, house, roof, colour, mark, silhouette
+and only-here), `City/ChalkKit.cs` (its buildings and furniture), and the `city 1 3` tool's run for seed 1's Rik. What
+the people do, feel and say is proposed for the owner, and marked so.
+
+## What it is
+
+The city of the green downs: one long street climbing from a dredged harbour through a market to a great wool hall,
+narrow plots square to it, a bank with gates round the whole. It is the plainest of the nine and the nearest to home in
+most worlds (seed 1's Rik is 21.8 km from home, and home looks to it), and the only city where a ship is ordered and her
+frames are seen rising on the slip. Where the other cities are strange, this one is sound: the strangeness is in how
+well it is made.
+
+## From the sea
+
+By day (the theme's `silhouette`): "a dark-flecked white town on a green shoulder, its thatch a gold band, windmills on
+the skyline and the yard's sheer legs over the harbour". The walls are dark flint checked with pale chalk (the theme's
+`colour`); the thatch is wheat straw; the white horse is cut into the chalk of the hill above (the city's `mark`), and
+that is what a crew picks out first. By night (proposed): a line of lamps up the main street to the market and on up to
+the wool hall, the cross street a second line across it, the shipyard's shed lit late when a ship is building. What you
+hear (proposed): the yard's mallets and adzes, sheep on the downs above the town, the post mills' sails turning, the
+wool hall's bell for the market.
+
+## Only here
+
+The ship is ordered here, and her frames rise on the slip over the day she takes (`onlyHere`; the Goals module's
+`Shipyard`: ordered at the nearest great city, launched one game day, 20 minutes of play, after). A crew that comes back
+through the day sees the keel, then the frames, then the planking, under the sheer legs at the harbour.
+
+## A walk from the quay
+
+You tie up at the quay on the dredged harbour, under the city's name and the white horse on its sign. The shipyard shed
+and its slip are beside you, with the fish landing; the tannery and the tar sheds lie along the shore downwind. Up the
+main street (12 m wide, never steeper than 1 in 12) the warehouses stand between the quay and the market, and the inn
+is within 160 m of the water under its tankard. About 100 m up (seed 1) you come into the market: the well-head in the
+middle, the wool stalls, the covered market house on its sarsen pads, the bakery's loaf and the smithy's hammer, the
+cider and cheese house with its whole front open. The cross street runs both ways from here along the hill. Narrow
+flint houses stand gable-on to the street, each a door and a long yard behind; back lanes run behind the yards. Higher
+up the houses are taller and better kept: the rich live upwind on the hill. At the top, at 48 m up and seeing the sea on
+6 of 16 bearings, is the wool hall, its thatch topped by a louvre: the market's covered half, and the city's great
+building. Beyond it the fields, the tithe barn and the windmills, and the bank with its gates.
+
+## The files
+
+- [region.md](region.md): the ground it fits, what its island gives, its region and its towns.
+- [materials.md](materials.md): flint, chalk, sarsen, oak, ash, wheat straw, wool.
+- [architecture.md](architecture.md): how they build, the building types, the core buildings.
+- [furniture.md](furniture.md): settles, box beds, cressets, the signature pieces, the signs.
+- [plan.md](plan.md): one street and its plots, the zoning, the picture from above.
+- [people.md](people.md): who lives here, what they care about, their day (proposed).
+- [goods.md](goods.md): what it makes and needs, and what is only here.
+- [voice.md](voice.md) and [voice.json](voice.json): how they speak (proposed).
+- [open-questions.md](open-questions.md): what is not decided.
+- The compendium: [../README.md](../README.md).

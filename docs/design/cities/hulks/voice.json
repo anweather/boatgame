@@ -1,0 +1,141 @@
+{
+  "theme": "hulks",
+  "name": "the city of lashed hulks",
+  "rhythm": "The hagglers: fast, one long run of clauses lashed with 'and', every talk a swap, neighbours finishing each other's sentences; a pause when the deck lifts. As the hulls are tied each to the next, so is every sentence.",
+  "greetings": [
+    "What've you brought, and what'll you take for it?",
+    "Holding?",
+    "Holding, and yours?",
+    "Make fast and come aboard, and mind the gap, and what's your cargo?"
+  ],
+  "leaveTakings": [
+    "Fair swap.",
+    "Tied till next time.",
+    "Come in whole."
+  ],
+  "yes": [
+    "Done.",
+    "That's a swap.",
+    "Tie it."
+  ],
+  "no": [
+    "Not at that.",
+    "That won't float.",
+    "Cut it loose."
+  ],
+  "thanks": [
+    "We're square.",
+    "I owe you a knot.",
+    "That's one on my rope."
+  ],
+  "oaths": [
+    "By the hawser.",
+    "As the knot holds.",
+    "On the flagship's keel."
+  ],
+  "sayings": [
+    "Every wreck is somebody's street.",
+    "A hull's worth what it carries, and a hand's worth what it ties.",
+    "Lash it before you love it.",
+    "Cut loose a neighbour in the red, and buy them a drink after.",
+    "No plank is wasted, only waiting.",
+    "The swell comes under everyone's floor.",
+    "Bow to the swell and you'll never roll.",
+    "Fair swap, no sinking.",
+    "Tar your seams before the rain asks.",
+    "Rope wears where it rubs.",
+    "A dry hold and a full cask.",
+    "What the sea gives, the yard keeps.",
+    "Don't step on a man's lashing.",
+    "The bell rings for the careless."
+  ],
+  "ownWords": [
+    {
+      "word": "holding",
+      "meaning": "how are you; is all well (your lashing holds)"
+    },
+    {
+      "word": "come in",
+      "meaning": "a wreck brought to the city; also anyone new who stays"
+    },
+    {
+      "word": "the red",
+      "meaning": "fire, which they do not name"
+    },
+    {
+      "word": "gone to the bell",
+      "meaning": "drowned"
+    },
+    {
+      "word": "a swap",
+      "meaning": "any deal, and any conversation"
+    },
+    {
+      "word": "on my rope",
+      "meaning": "in my debt, remembered"
+    },
+    {
+      "word": "the pack",
+      "meaning": "the whole city of hulls, lashed together"
+    },
+    {
+      "word": "a berth",
+      "meaning": "a family's place in the pack, and its hull"
+    },
+    {
+      "word": "a gap",
+      "meaning": "the water between two hulls; also trouble between two people"
+    },
+    {
+      "word": "the high sterns",
+      "meaning": "the rich and where they live"
+    },
+    {
+      "word": "the bilges",
+      "meaning": "the poor and the half-sunk hulls, said without scorn"
+    },
+    {
+      "word": "a dead hull",
+      "meaning": "one that will not float, broken for plank"
+    },
+    {
+      "word": "warp",
+      "meaning": "to bring a hull in on ropes; to talk someone round"
+    },
+    {
+      "word": "bow on",
+      "meaning": "honest, facing you"
+    }
+  ],
+  "tics": [
+    "joins everything with 'and', and no sentence ends until a price is in it",
+    "finishes the other's sentence and waits to see if it guessed right",
+    "works a short end of line into knots while talking; a knot pulled tight means the talk is settled",
+    "stands with soft knees, weight moving, riding a deck that is still",
+    "taps a hull or rail with a knuckle when a thing is agreed",
+    "looks at a stranger's boat and its knots before the stranger",
+    "stops mid-word when the deck lifts and goes on when it settles"
+  ],
+  "landmarks": [
+    "the flagship",
+    "the ring",
+    "the rows out from the flagship, counted",
+    "upwind and downwind",
+    "the lantern masts",
+    "the figurehead over each shop",
+    "the hull's old name",
+    "the drowned bell",
+    "the breaking yard",
+    "the smoke of the tar boilers",
+    "the Sterns and the Bilges"
+  ],
+  "neverSaid": [
+    "fire",
+    "sunk",
+    "lost at sea",
+    "free",
+    "worthless",
+    "'it' for a hull that has a berth",
+    "I'll build one"
+  ]
+}

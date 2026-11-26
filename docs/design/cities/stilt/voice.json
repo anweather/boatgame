@@ -1,0 +1,70 @@
+{
+  "theme": "stilt",
+  "name": "the stilt city",
+  "rhythm": "The doublers: everything said in pairs, a thing and its mirror, the second half softer, two to five words each, as every lamp in the city burns twice; time told by the water and the light, not the hour.",
+  "greetings": ["Dry deck, dry feet.", "Dry feet, dry deck.", "Tied up, come up."],
+  "leaveTakings": ["Light here, light there.", "Ladder up, lamp lit."],
+  "yes": ["So, and so again.", "Twice so."],
+  "no": ["Not up, not down.", "No plank."],
+  "thanks": ["Your plank, my plank."],
+  "oaths": ["By the stilt and its shadow.", "By the heron's two legs."],
+  "sayings": [
+    "Mud gives, mud takes.",
+    "A stilt for the house, a canoe for the hands.",
+    "Every lamp has a twin; every log has eyes.",
+    "High water carries, low water shows.",
+    "Lift the pot slow, lift the pot twice.",
+    "Bark for the net, net for the bed.",
+    "Count the rings in, count the rings out.",
+    "Brown water out, green water home.",
+    "A plank laid, a plank owed.",
+    "Strike the shell once, wait once.",
+    "Still water, still log: stay on the boards.",
+    "Two roofs see what one roof hides.",
+    "Sweet from the hive, bitter from the bark: both keep.",
+    "The heron waits, the heron eats."
+  ],
+  "ownWords": [
+    { "word": "ring-in", "meaning": "toward the quay" },
+    { "word": "ring-out", "meaning": "away from the quay" },
+    { "word": "spoke", "meaning": "one of the main boardwalks fanning out from the quay" },
+    { "word": "wet street", "meaning": "a channel between two rings" },
+    { "word": "the double", "meaning": "a lamp's reflection; also a partner or a best friend" },
+    { "word": "the log", "meaning": "the saltwater crocodile, never named" },
+    { "word": "deck-kin", "meaning": "the households that share a walkway between their decks" },
+    { "word": "ladder-side", "meaning": "the water side of a house, its back" },
+    { "word": "red cloth", "meaning": "cloth and netting dyed with tannin bark" },
+    { "word": "shell-call", "meaning": "striking the shell bell on a mooring post to call the ferry" },
+    { "word": "below the marks", "meaning": "very old, older than the lowest flood mark on the temple's posts" },
+    { "word": "on the mud", "meaning": "poor; living on the outer ring" },
+    { "word": "first pots", "meaning": "dawn, when the crab pots are lifted" }
+  ],
+  "tics": [
+    "Says the second half of a pair softer, looking down at the water.",
+    "Holds two flat hands one over the other to mean the same, or as it should be.",
+    "Touches two fingers to a rail before stepping off a deck.",
+    "Agrees by tapping a heel twice on the plank.",
+    "Knots net, splits nipa rib or turns a pot's lid while talking.",
+    "Says the first half of a question back before answering it."
+  ],
+  "landmarks": [
+    "the quay and its heron",
+    "the water market",
+    "the tide temple",
+    "the canoe yards",
+    "the inn's cup",
+    "the rings counted out from the quay",
+    "the spokes counted round",
+    "a shell bell at a spoke's end",
+    "a red net or a carved crab over a door",
+    "the smokehouse smoke, downwind on the outer ring",
+    "the burial island",
+    "up the wind, toward the rich rings"
+  ],
+  "neverSaid": [
+    "solid ground, as praise",
+    "the crocodile's name",
+    "one way only",
+    "that a stilt will last for ever"
+  ]
+}

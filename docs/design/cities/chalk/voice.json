@@ -1,0 +1,52 @@
+{
+  "theme": "chalk",
+  "name": "the chalk city",
+  "rhythm": "The understaters: slow whole sentences in the order the work is done, a pause as part of the answer, praise by understatement, never raised voices; from a people who build ships frame on frame and have farmed the same downs forever.",
+  "greetings": ["Fair morning for it.", "Dry enough.", "Tied up sound, then.", "There you are.", "Good of you to come up the street."],
+  "leaveTakings": ["Well. The frames won't raise themselves.", "I'll let you get on.", "Bank the fire.", "Mind the step.", "Till the horse is white again."],
+  "yes": ["That'll do.", "Fair enough.", "I don't see why not.", "Sound."],
+  "no": ["I'd not.", "Not this side of the harvest.", "I'd want to think on that.", "That wouldn't be sound."],
+  "thanks": ["Much obliged.", "That's a kindness.", "I'll not forget it.", "I owe you a frame."],
+  "oaths": ["By the horse on the hill.", "As true as a keel.", "Chalk and flint."],
+  "sayings": [
+    "Flint breaks true or not at all.",
+    "Thatch from the bottom up.",
+    "Measure at the slip, not at the inn.",
+    "The horse is white because someone scrubs it.",
+    "A frame stands on the one below it.",
+    "Sheep don't hurry, and the grass still gets eaten.",
+    "No good wool off a wet sheep.",
+    "Chalk shows every hand that touched it.",
+    "The tithe barn is never full.",
+    "What's built in a day is mended for a year.",
+    "You can see the horse from the sea, and the sea from the horse.",
+    "One street and every road in it.",
+    "Cut the sail to the mast you have.",
+    "Dry chalk, wet flint."
+  ],
+  "ownWords": [
+    { "word": "the horse", "meaning": "the white horse cut in the hill; under the horse is home, in the city" },
+    { "word": "the red", "meaning": "fire, never named out loud after dark" },
+    { "word": "the long yard", "meaning": "a lifetime's work" },
+    { "word": "a knapped answer", "meaning": "a short sharp answer, rude but true" },
+    { "word": "frame-up", "meaning": "early morning, when the framers start" },
+    { "word": "keel's day", "meaning": "the day a ship's keel is laid; a good day to start anything" },
+    { "word": "a fleece", "meaning": "a shop, from the fleece hung as its sign; the fleeces is the market" },
+    { "word": "up the street", "meaning": "towards the wool hall and the rich; down the street is towards the quay and the poor" },
+    { "word": "the legs", "meaning": "the yard's sheer legs over the harbour" },
+    { "word": "sound", "meaning": "well made, honest, safe" },
+    { "word": "a white day", "meaning": "a clear day, when the horse is seen from far out at sea" },
+    { "word": "hay-smoke", "meaning": "rumour with nothing under it" }
+  ],
+  "tics": [
+    "pauses before a number, as if measuring it",
+    "begins a long answer with 'Well.' and ends it with 'There it is.'",
+    "rubs chalk dust off the fingers while thinking",
+    "taps a thing twice with a knuckle before speaking of it, as a framer tests a timber",
+    "sights along a flat hand to point the way",
+    "sits with the back to a wall and the face to the door",
+    "never says a bigger number than needed: a fair few, more than a handful"
+  ],
+  "landmarks": ["the quay", "the legs (the yard's sheer legs)", "the warehouses", "the well", "the cross", "the wool hall", "the white horse", "the windmills", "the gates in the bank", "plots counted up or down the street", "a shop by the thing over its door"],
+  "neverSaid": ["a boast", "hurry", "fire, after dark", "the name of a lost ship", "I don't know", "praise of a ship before her launch"]
+}
