@@ -994,9 +994,9 @@ public partial class Sky : MonoBehaviour
                     {
                         int k = j * RegionTexels + i;
                         uint was = mapBlend != null ? mapBlend.FromWeather[k] : 0u, wasSheets = mapBlend != null ? mapBlend.FromSheets[k] : 0u;
-                        tops = (byte)Mathf.Max(tops, px[k].g, (was >> 8) & 255u);
-                        storm = (byte)Mathf.Max(storm, px[k].b, (was >> 16) & 255u);
-                        rain = (byte)Mathf.Max(rain, px2[k].b, (wasSheets >> 16) & 255u);
+                        tops = Most(tops, px[k].g, (was >> 8) & 255u);
+                        storm = Most(storm, px[k].b, (was >> 16) & 255u);
+                        rain = Most(rain, px2[k].b, (wasSheets >> 16) & 255u);
                     }
                 float share = Mathf.Max(0.16f, Mathf.Max(0.6f * Rise(Mathf.Min(1f, tops / 255f * TowersBroad) / 0.8f), 0.85f * Rise((storm / 255f - 0.03f) / 0.75f)));
                 if (rain > 0) share = Mathf.Max(share, 0.5f);
@@ -1026,6 +1026,8 @@ public partial class Sky : MonoBehaviour
         ceilings.Apply(false, false);
         SetT(CeilingsId, ceilings);
     }
+
+    static byte Most(byte a, byte b, uint c) => (byte)System.Math.Max(System.Math.Max(a, b), c);
 
     static float Rise(float x)
     {
