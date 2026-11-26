@@ -7,6 +7,8 @@ using UnityEngine;
 // Where the bed is within an oar's reach the blade bears on it as a pole does, harder than on the water and
 // with no water to slip through: a boat aground is shoved off (B187). The rudder's tiller stays where the hand leaves
 // it (B191): a hand on it moves it while A or D is held, and letting go of it or of the keys leaves it set there.
+// On the ship the wheel steers the oars while she is rowed slower than her rudder grips (B343): its turn holds, then
+// backs, the oars on the side the bow turns toward, fading out as she gathers way; a rower's strength goes into the oars he works.
 public class Oars
 {
     public const float PoleReach = 1.6f, PoleBy = 3f, PoleSpeed = 1.2f;
@@ -105,7 +107,7 @@ public class Oars
         }
         if (k <= 0f) return;
         s /= k;
-        float power = pullers * placePower * Mathf.Abs(effort) * 0.5f;
+        float power = pullers * placePower * Strength(effort);
         float low = Mathf.Max(0f, s), high = low + 20f;
         for (int n = 0; n < 30; n++)
         {
@@ -123,6 +125,24 @@ public class Oars
             Pull += f;
             body.AddForceAtPosition(ahead * (way * f), at);
         }
+    }
+
+    public float Strength(float effort)
+    {
+        float both = Mathf.Abs(port) + Mathf.Abs(starboard);
+        return both > 0f ? Mathf.Abs(effort) / both * Mathf.Max(Mathf.Abs(port), Mathf.Abs(starboard)) : 0f;
+    }
+
+    public const float RudderGrips = 0.8f;
+
+    public static float WheelShare(float speed) => 1f - Mathf.Clamp01(speed * speed / (RudderGrips * RudderGrips));
+
+    public void SteerBy(float wheel, float speed)
+    {
+        float most = Mathf.Max(Mathf.Abs(port), Mathf.Abs(starboard));
+        float ease = 2f * Mathf.Clamp(Mathf.Abs(wheel), 0f, 1f) * WheelShare(speed) * most;
+        if (wheel > 0f && Mathf.Abs(starboard) > 0.01f) starboard = Mathf.Clamp(starboard - ease, -most, most);
+        if (wheel < 0f && Mathf.Abs(port) > 0.01f) port = Mathf.Clamp(port - ease, -most, most);
     }
 
     public void Apply(IBody body, float waterline, float dt, System.Func<Vector3, float> depthAt = null)
