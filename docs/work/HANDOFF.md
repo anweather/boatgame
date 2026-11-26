@@ -119,6 +119,13 @@ All ADRs are in `docs/design/adr/` (index `docs/design/DECISIONS.md`). The ones 
   lower deck's water felt at 0.8 of its run (the flood test passes; left beam-on unpumped in a great storm she is lost in
   19 of 24, the middle start 10.1 minutes) and her sails cut to 0.96 of her yards (her three speeds within a twentieth);
   one player still cannot row her into a fresh wind (-0.3 knots): the sea turns her, not the oars; the owner's to rule.
+- **The cities as the user answered** (C37, on `integrate/core-waiting-2026-11-29`, core only): name signs on main and
+  side streets only (1,878 corner signs in the nine studied cities to 622, the lanes named in speech); a long quay of
+  quay landings and workshop rows among the houses (at their own door 3% to 28% before, 0% to 5% after; workplaces 23 to
+  45 a city before, 33 to 71 after); the cross lanes 35 m apart, so every middle walk falls (the bone city 1.404 to
+  1.323); nobody walks over three game hours; the giant's floating pontoon its yard on its floating quay; and what each
+  yard offers (`YardOffers`: order in the seven shipbuilding cities, the white grid mends and refits, the hulks mend, buy
+  old boats and sell salvaged parts); `docs/design/studies/cities-C37/README.md`.
 - **Waiting to merge, on branches:** `task/F11-the-sky-from-the-sky` (the night sea no brighter than its sky: night mended,
   three views fail that passed; the user's to judge on the pictures); the world-design session's
   `origin/claude/boat-game-gameplay-loop-kdgtlr` (the loop and navigation prototypes, the economy's tasks K22 to K26 and

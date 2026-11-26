@@ -101,7 +101,7 @@ public sealed class CityPlan
     public readonly List<CityQuarter> quarters = new();
     public readonly List<CityThing> furniture = new();
     public readonly List<CitySign> signs = new();
-    public readonly List<Vector2> bank = new(), landings = new();
+    public readonly List<Vector2> bank = new(), quayLandings = new();
     public readonly List<string> gave = new(), absent = new();
     public int spurs, knits, rungs, lateRungs;
     public float dropped;

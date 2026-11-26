@@ -186,3 +186,14 @@ pp#### -  -    ,==============,,,d,,,,,dddd=======######L.....******...........~
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 ```
+
+## As the user answered (C37)
+
+The user's answers of 2026-11-26 (the table of the nine: `docs/design/studies/cities-C37/README.md`). In Fan (seed 1):
+
+- **Name signs** on main and side streets only, a lane named in speech with no sign: 118 corner signs before, 60 after.
+- **More workplaces:** the quay and 2 quay landings along the waterfront, and 24 workshops among the houses
+  (the city's own workshop, `KitWorkshop`): 26 workplaces before, 45 after; at their own door 38 of 996 (4%) before,
+  4 of 996 (0%) after; game hours walked a person a day 1.51 (2.98) before, 1.31 (3.00) after (the most in brackets).
+- **The middle walk** between two doors 1.352 before, 1.349 after (the cross lanes 35 m apart).
+- **The yard:** a new ship is ordered here (one of the seven shipbuilding cities, D34's one price); its yard mends and refits (2 sailcloth, 3 flax and 4 hours a size).

@@ -6,11 +6,11 @@ island: Green downs (downs), Small Rolling, 71 m x1.8, peak 13 m, 3 beaches, cli
 its region would give it: plan chalk, house chalk, roof chalk, colour chalk, mark chalk; it lays the plan its own island's, the chalk's and the house its own island's, the chalk's
 so its plan is StreetAndPlots (a cross: the main street from the quay through the market and on up to the wool hall, and the cross street), its house a narrow two-floored house, gable to the street, a long yard behind, its roof steep thatch, its colour dark stone checked with pale, its mark the white horse cut in the hill
 materials (its own biome's): walls of chalk, frames of oak, roofs of wildflowers, panels of hawthorn, footings of sarsen stones
-people 55: 11 houses wanted, 11 laid; 17 buildings in all, 220 m across; market 64 m from the landing
-buildings by name (and the kit recipe each is raised from): bakery 1 (chalk: bakery), chandlery 1 (chalk: chandlery), flint house 8 (chalk: flint house), inn 1 (chalk: inn), lean-to cottage 3 (chalk: lean-to cottage), tithe barn 1 (chalk: tithe barn), warehouse 1 (chalk: warehouse), wool hall 1 (chalk: wool hall)
-named: Kawa's inn, Sus's chandlery, Wowas's bakery, Porin Lane, Mapas Lane, Toriki Lane, Kegor Lane, Monon Lane, Niwamu Street, Malos Zelohon Street, Rita Street, Niwamu Street, Nimul Lane, Zetavas Lane, Nil Lane, Suwaruk Lane, Lor Lane, Zelipath Lane, Nehon Lane, Polir Lane, Suruse Lane, Nimul Lane, Poru Lane, Rimurus Lane, Fath Lane, Kegor Lane, Wone Lane, Sagol Lane, Same Lane, Nimul Lane, Raruse Street, Niwamu Street, Wogol Street, Zenor Street, Sawapan Street, Pon Street, Kegoki Street, Lorawar Street, Nirus Lane, Nimul Lane, Fakir Lane, Ton Lane, Mok Lane, Zetavas Lane, Zelipath Lane, Moth Lane, Harith Lane, Karin Lane, Fakir Lane, Por Lane, Kegor Lane, Zelipath Lane, Nipan Lane, Nimul Lane, Kegor Lane, Kane Lane, Nil Lane, Zeth Lane, Raki Lane, Kalo Lane, Zelipath Lane, Netal Lane, Nimul Lane, Saseses Lane, Fapal Lane, Ralonen Lane, Sakith Lane, Zelipath Lane, Wok Lane, Vik Lane, Pepago Lane, Fakir Lane, Newak Lane, Kegor Lane, Zelipath Lane, Radupas Lane, Nimul Lane, Kegor Lane, Kane Lane, Nil Lane, Raho Lane, Vin Lane, Kemul Lane, Zelipath Lane, Zetal Lane
-road by rank: Major 495 m, Minor 42 m, Lane 2272 m
-what gave to fit the houses: 3 houses on narrower plots (8 m fronts, from 9 m) on both sides of every street and lane; round 1: 2 more on shallower plots (16 m deep, from 26 m) where the new streets left room; 1 houses on narrower plots (8 m fronts, from 9 m) on both sides of every street and lane; its ground holds fewer houses than its seed's people need, so its people are as many as it holds (55); absent: burial ground: no ground in the city fits it; loom hall: no ground in the city fits it; shipyard: a town has no yard: the ship is ordered at the chalk city's
+people 55: 11 houses wanted, 11 laid; 16 buildings in all, 220 m across; market 64 m from the landing
+buildings by name (and the kit recipe each is raised from): bakery 1 (chalk: bakery), chandlery 1 (chalk: chandlery), flint house 8 (chalk: flint house), inn 1 (chalk: inn), lean-to cottage 3 (chalk: lean-to cottage), warehouse 1 (chalk: warehouse), wool hall 1 (chalk: wool hall)
+named: Sus's chandlery, Kawa's inn, Wowas's bakery, Porin Lane, Mapas Lane, Moth Lane, Kegor Lane, Monon Lane, Niwamu Street, Malos Zelohon Street, Rita Street, Niwamu Street, Nimul Lane, Zetavas Lane, Nil Lane, Same Lane, Lor Lane, Zelipath Lane, Nehon Lane, Mok Lane, Suruse Lane, Nimul Lane, Suwaruk Lane, Wone Lane, Radupas Lane, Raho Lane, Kegor Lane, Ton Lane, Sagol Lane, Kane Lane, Nimul Lane, Poru Street, Niwamu Street, Fakir Street, Zenor Street, Nirus Street, Pon Street, Por Street, Lorawar Street, Niwamu Street, Raruse Lane, Nimul Lane, Wok Lane, Saseses Lane, Ralonen Lane, Zetavas Lane, Malin Lane, Newak Lane, Harith Lane, Karin Lane, Wok Lane, Fath Lane, Kegor Lane, Zelipath Lane, Fapal Lane, Nimul Lane, Kegor Lane, Fanor Lane, Nil Lane, Zeth Lane, Vin Lane, Kalo Lane, Zelipath Lane, Nimul Lane, Netal Lane, Nimul Lane, Toriki Lane, Wogol Lane, Sawapan Lane, Sakith Lane, Riru Lane, Kegoki Lane, Vik Lane, Pepago Lane, Wok Lane, Rimurus Lane, Kegor Lane, Zelipath Lane, Nipan Lane, Nimul Lane, Kegor Lane, Fanor Lane, Nil Lane, Polir Lane, Raki Lane, Kemul Lane, Zelipath Lane, Nimul Lane, Zetal Lane
+road by rank: Major 507 m, Minor 42 m, Lane 2363 m
+what gave to fit the houses: 4 houses on narrower plots (8 m fronts, from 9 m) on both sides of every street and lane; round 1: 2 more on shallower plots (16 m deep, from 26 m) where the new streets left room; 1 houses on narrower plots (8 m fronts, from 9 m) on both sides of every street and lane; its ground holds fewer houses than its seed's people need, so its people are as many as it holds (55); absent: burial ground: no ground in the city fits it; tithe barn: no ground in the city fits it; loom hall: no ground in the city fits it; shipyard: a town has no yard: the ship is ordered at the chalk city's
 from above, north up, a column 3 m and a row 6 m: ~ sea, . beach, ^ cliff, , gardens and fields, _ pans, o caps, * market, Q quay, # major road, = minor street, - lane, : bridge, | the bank;
 plots by zone: W waterfront, M market, C craft, S store, G the great building, V civic or sacred, D dwelling of high standing, d dwelling, p poor dwelling
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -32,31 +32,31 @@ plots by zone: W waterfront, M market, C craft, S store, G the great building, V
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~.....=====pppp,,,,----,,ddd,,,,,,,--|  ..~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~......=====pppppp,-------dd,,,,,,,--||  ..~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~.,....=====-----,-----d,,,,----------,|| .~~~~~~~~~~~~~
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~..,,,,..=====ppp,,---,-ddddddd,,,,,,--,,,||.~~~~~~~~~~~~~
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~..------=====,,ppp,,,,--,,,,ddd,,,,,---,,,||.~~~~~~~~~~~~~
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~.-----------,,,,,pGGGG,-MMMMMMM,,,,,,--,,,,||~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~..,,,,..=====MMM,,---,-ddddddd,,,,,,--,,,||.~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~..------=====,,MMM,,,,--,,,,ddd,,,,,---,,,||.~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~.-----------,,,,,MGGGG,-MMMMMMM,,,,,,--,,,,||~~~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~..^-----,,,,GGGGGGGGGGGGG-,,,MMMDDD,,,--,,,,.~~~~~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~.-------**GGGGGGGGGGGGGGGG,,,,,,,DDDDDD--,,,.~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~.-----###***GGGGGGGGGGGGGG,,,,,,,,DDDD,,D-,,,..~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~--#########****GGGGG*,####,,,,,,,,,,,DDDDD--,,,..~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~###############********#######,,,,,,,,.dddd.--.....~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~QQQ#############################,,,,,,,,..ddddd--....~~~~~~~~~~~~~~~~~~~
-~~~~~~~~~~~~~~~~~~~~~~~~QQQQQQQQQ#########################MMM,,,,,,,,^,...--....~~~~~~~~~~~~~~~~~~~~
-~~~~~~~~~~~~~~~~~~~QQQQQQQQQQQQQ-,,,pp,,,################,MMMMMM,,,,,-------..~~~~~~~~~~~~~~~~~~~~~~
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~..,--,,pppp,###############---,,MM---------,,-,.~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~QQQQQQQQQ#########################WWW,,,,,,,,^,...--....~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~QQQQQQQQQQQQQ-,,,pp,,,################,WWWWWW,,,,,-------..~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~..,--,,pppp,###############---,,WW---------,,-,.~~~~~~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~.,,--,,,ppp##############--,-----------,----,.~~~~~~~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~.----------############------------D-----,,,.~~~~~~~~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~----------###########--------,,,DDD,,,,,,,.~~~~~~~~~~~~~~~~~~~~~~~~~~
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~---,,SSS,,,#########--,---------DDDD,,,,,.~~~~~~~~~~~~~~~~~~~~~~~~~~~
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~---,,SSSSS,,#######,,,,----------,DDD,,,,,.~~~~~~~~~~~~~~~~~~~~~~~~~~~
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~----,SSSSS,,,######,WWWWWWW------,,,,,,,,,.~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~--------SS,,,,#####------..--ddddd,,,,,,,,.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~---,,,,,-----#####CCCCCC-----dddddd,,,,,,,~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~|||...,,,,,,#####.CCCCC....--,,,,,,,,,,..~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~|..,,,#####..CCCCC...--.,,,,,.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~||-#####...CCCCC..---.,,,,.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~. -|###||.CCCCCC.---.||||~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~........|CCCCCC|-|||..~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~---,,,,,,,,#########--,---------DDDD,,,,,.~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~---pppppp,,,#######,,------------,DDD,,,,,.~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~---------,,,,######--------------,,,,,,,,,.~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~----,,,,,-----#####.....S..--ddddd,,,,,,,,.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~---,,,,,,,,,,#####...SSSSS.--dddddd,,,,,,,~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~|||...,,,,,,#####.SSSSSSSSS--,,,,,,,,,,..~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~|..,,,########SSSSS..--.,,,,,.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~||-##########S....---.,,,,.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~. -|###||........---.||||~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~........||||||||-|||..~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~..............~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -65,7 +65,7 @@ plots by zone: W waterfront, M market, C craft, S store, G the great building, V
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 
-(chosen of the 6 largest islands of the band as the one whose ground holds its town best: Vigok 19 of 18, Moth 13 of 13, Tas 70 of 70, Tan 2 of 6, Pova 25 of 25, Pepalo 38 of 38)
+(chosen of the 6 largest islands of the band as the one whose ground holds its town best: Vigok 18 of 17, Moth 13 of 13, Tas 70 of 70, Tan 2 of 6, Pova 27 of 27, Pepalo 38 of 38)
 ## middle: Tas, square (3,3), 28.5 km from Rik of 48.5 km (share 0.59)
 island: Green downs (downs), Medium Rolling, 325 m x1.2, peak 42 m, 1 beach, cliffs 0.32, reef None; its own best theme chalk
 its region would give it: roof chalk, colour chalk, mark chalk; it lays the plan its own island's, the chalk's and the house its own island's, the chalk's
@@ -73,9 +73,9 @@ so its plan is StreetAndPlots (a cross: the main street from the quay through th
 materials (its own biome's): walls of chalk, frames of oak, roofs of wildflowers, panels of hawthorn, footings of sarsen stones
 people 350: 70 houses wanted, 70 laid; 77 buildings in all, 220 m across; market 250 m from the landing
 buildings by name (and the kit recipe each is raised from): bakery 1 (chalk: bakery), chandlery 1 (chalk: chandlery), flint house 52 (chalk: flint house), inn 1 (chalk: inn), lean-to cottage 18 (chalk: lean-to cottage), loom hall 1 (chalk: loom hall), tithe barn 1 (chalk: tithe barn), warehouse 1 (chalk: warehouse), wool hall 1 (chalk: wool hall)
-named: Rise's inn, Poho's chandlery, Maral's bakery, Tal Lane, Zeme Lane, Kava Lane, Nil Lane, Negometh Lane, Podul Lane, Ner Lane, Los Lane, Sumuk Lane, Zegorun Lane, Nen Lane, Polivan Kawath Street, Haner Street, Mar Street, Morar Street, Virin Street, Zerin Street, Vik Street, Nek Street, Kerur Street, Samul Lane, Netano Lane, Toran Lane, Lorurak Lane, Negoris Lane, Worath Lane, Riradur Lane, Hadus Road, Fameth Lane, Haduser Lane, Morar Street, Hamuvak Lane, Nipakil Lane, Tal Lane, Vimes Lane, Towak Lane, Zekis Lane, Mameth Lane, Podul Lane, Haner Street, Petas Street, Magok Street, Sudul Street, Kamul Street, Penovan Street, Ral Street, Fali Street, Haki Street, Zen Street, Kalivath Street, Fatar Street, Hagopar Lane, Polivan Kawath Street, Rivas Lane, Riwak Lane, Sus Lane, Sago Lane, Nedurun Lane, Kal Lane, Modur Lane, Rarawal Lane, Halo Lane, Malo Lane, Rak Lane, Rarur Lane, Lovak Lane, Radukith Lane, Manoril Lane, Ralol Lane, Viran Lane, Salor Lane, Lon Lane, Fak Lane, Mava Lane, Maneth Lane, Worath Lane, Mokikik Lane, Woparu Lane, Togokin Lane, Kelil Lane, Tor Lane, Peral Lane, Pok Lane, Wosehol Lane, Rame Lane, Mori Lane, Tapal Lane, Radudu Lane, Tal Lane, Tath Lane, Kakith Street, Vikimur Lane, Kakith Street, Zehos Lane, Nener Lane, Rital Lane, Rarawal Lane, Radukith Lane, Wodus Lane, Polivan Kawath Street, Rir Lane, Rinok Lane, Niline Lane, Loth Lane, Peru Lane, Sadus Lane, Fal Lane, Vidupas Lane, Rarath Lane, Mon Lane, Lomes Lane, Same Lane, Zeralis Lane, Tamel Lane, Nirar Lane, Lorapa Lane, Wokidur Lane, Torur Lane, Peserar Lane, Ralir Lane, Toho Lane, Mahorin Lane, Worath Lane, Niki Lane, Makihoth Lane, Kelith Lane, Kenel Lane, Kepan Lane, Fatanol Lane, Tose Lane, Sulolin Lane, Hal Lane, Wosehol Lane, Pol Lane, Karukith Lane, Ril Lane, Kalori Lane, Tal Lane, Sumelik Lane, Tath Lane, Netano Lane, Polivan Kawath Street, Tal Lane, Tal Lane, Nime Lane
+named: Rise's inn, Poho's chandlery, Maral's bakery, Tal Lane, Zeme Lane, Kava Lane, Nil Lane, Lomes Lane, Podul Lane, Ner Lane, Los Lane, Sumuk Lane, Zegorun Lane, Nen Lane, Polivan Kawath Street, Haner Street, Mar Street, Morar Street, Virin Street, Zerin Street, Vik Street, Negometh Street, Kerur Street, Samul Lane, Netano Lane, Toran Lane, Lorurak Lane, Negoris Lane, Worath Lane, Riradur Lane, Hadus Road, Fameth Lane, Haduser Lane, Morar Street, Polivan Kawath Street, Hamuvak Lane, Nipakil Lane, Tal Lane, Vimes Lane, Podul Lane, Towak Lane, Zekis Lane, Nek Lane, Haner Street, Petas Street, Magok Street, Sudul Street, Kamul Street, Penovan Street, Ral Street, Fali Street, Haki Street, Zen Street, Kalivath Street, Fatar Street, Hagopar Lane, Polivan Kawath Street, Rir Lane, Riwak Lane, Lorapa Lane, Sago Lane, Nedurun Lane, Sadus Lane, Modur Lane, Rarawal Lane, Halo Lane, Mon Lane, Rak Lane, Rarur Lane, Lovak Lane, Radukith Lane, Manoril Lane, Niline Lane, Viran Lane, Salor Lane, Peserar Lane, Sulolin Lane, Toho Lane, Mahorin Lane, Worath Lane, Mokikik Lane, Makihoth Lane, Kelith Lane, Kenel Lane, Tor Lane, Fatanol Lane, Pok Lane, Wosehol Lane, Rame Lane, Mori Lane, Ril Lane, Radudu Lane, Tal Lane, Tath Lane, Kakith Street, Vikimur Lane, Kakith Street, Zehos Lane, Nener Lane, Rital Lane, Rarawal Lane, Radukith Lane, Wodus Lane, Polivan Kawath Street, Rivas Lane, Rinok Lane, Mameth Lane, Loth Lane, Peru Lane, Kal Lane, Fal Lane, Vidupas Lane, Rarath Lane, Malo Lane, Sus Lane, Same Lane, Zeralis Lane, Tamel Lane, Nirar Lane, Ralol Lane, Wokidur Lane, Torur Lane, Lon Lane, Ralir Lane, Mava Lane, Maneth Lane, Worath Lane, Niki Lane, Woparu Lane, Togokin Lane, Kelil Lane, Karukith Lane, Peral Lane, Tose Lane, Fak Lane, Hal Lane, Wosehol Lane, Pol Lane, Kepan Lane, Tapal Lane, Kalori Lane, Tal Lane, Sumelik Lane, Tath Lane, Netano Lane, Polivan Kawath Street, Tal Lane, Tal Lane, Nime Lane
 road by rank: Major 1541 m, Minor 366 m, Lane 7865 m
-what gave to fit the houses: 6 houses on narrower plots (8 m fronts, from 9 m) on both sides of every street and lane; round 1: 8 houses in a second row on 2182 m of back lanes and on 47 m of new minor streets (8 pieces with their joins); round 1: 2 more on shallower plots (16 m deep, from 26 m) where the new streets left room; 1 houses on narrower plots (8 m fronts, from 9 m) on both sides of every street and lane; its ground holds fewer houses than its seed's people need, so its people are as many as it holds (350); absent: burial ground: no ground in the city fits it; shipyard: a town has no yard: the ship is ordered at the chalk city's
+what gave to fit the houses: 7 houses on narrower plots (8 m fronts, from 9 m) on both sides of every street and lane; round 1: 8 houses in a second row on 2182 m of back lanes and on 47 m of new minor streets (8 pieces with their joins); round 1: 2 more on shallower plots (16 m deep, from 26 m) where the new streets left room; 1 houses on narrower plots (8 m fronts, from 9 m) on both sides of every street and lane; its ground holds fewer houses than its seed's people need, so its people are as many as it holds (350); absent: burial ground: no ground in the city fits it; shipyard: a town has no yard: the ship is ordered at the chalk city's
 from above, north up, a column 3 m and a row 6 m: ~ sea, . beach, ^ cliff, , gardens and fields, _ pans, o caps, * market, Q quay, # major road, = minor street, - lane, : bridge, | the bank;
 plots by zone: W waterfront, M market, C craft, S store, G the great building, V civic or sacred, D dwelling of high standing, d dwelling, p poor dwelling
                     ##########                                                                      
@@ -84,7 +84,7 @@ plots by zone: W waterfront, M market, C craft, S store, G the great building, V
                  ####ppp#########                MMM                                                
                      pppp #######               MMMM                                                
                       pppp ######               MMM                                                 
-                       pppp ########  -###    -||----||||                                           
+                       pppp ########  -###   --||----||||                                           
                         pppp ##################--,,,--,,|||===-|                                    
                               ###################,-----,,--====-||||                                
                           ############,,,,,,######-,,,------====-----||                             
@@ -110,19 +110,19 @@ plots by zone: W waterfront, M market, C craft, S store, G the great building, V
              ||,,,,,ddd,,--,,,,,,,,==========----,---d,,--#########,,,GGGGGGGGG,,,---,           ddd
               ||,,,,dddd,,--,==========,,,,,-------------,,#######,GGGGGGGGGGGG,----|               
                ||,,,,dddd=========,,,--,,,,-----------,,,,,,###GGGGGGGGGGGGG,----,||                
-                ||==========,,,,,,,,,,--,,--ddd----,--,,,----,--GGGGGGGGG,===dddddddddd             
-                =======,---,,,,,,,,,,,,---,dddd,,---------,,,,---,GGG,,,,,===dddddddddd             
-                  ||,,,,,--,,,,ddd,,,,,--,dddd------,,,,,,,,,,---,,,,,,,,,====,,||                  
-                   |||,,,,--,,,,ddd,,,--,dddd,ddd====,,,ddd,,,---dddddddddd==dddddddddd             
-                     |||,,,--,,,,ddd----,dd,,,ddd,====,,,ddd,,---dddddddddd==dddddddddd             
-                       |||,-------------,,,,,ddd,,,====,,dddd,---dddddddddd==dddddddddd             
-                         -----,,,,-dd,,----,,ddd,,,,===,,----ddd,,,,,,,,,||==                       
-                            ,--||--dddddd,-----,,,,,====-,ddd,ddd,,,,,,|||                          
-                          dddd----|||,,ddddd,,-----,,====,dddd,ddd,||||                             
-                     ddddddddd--dddd,|||||||,,,,,,----====,ddd|||||                                 
-                     dddd     --dddddddd,,,,||||||||||d====||                                       
-                   d         --     ddddd            ddd                                            
-                  dddddd    -ddddd                 dddd                                             
+                ||==========--,,,,,,,,--,,--ddd----,--,,,----,--GGGGGGGGG,===dddddddddd             
+                =======,,,,,--,,,,,,,,,---,dddd,,---------,,,,---,GGG,,,,,===dddddddddd             
+                  ||,,,,,,,,,--ddd,,,,,--,dddd------,,,,,,,,,,---,,,,,,,,,====,,||                  
+                   |||,,,,,,,---ddd,,,--,dddd,ddd====,,,ddd,,,---dddddddddd==dddddddddd             
+                     |||,,,,,,--,ddd----,dd,,,ddd,====,,,ddd,,---dddddddddd==dddddddddd             
+                       |||,,,-----------,,,,,ddd,,,====,,dddd,---dddddddddd==dddddddddd             
+                         -----,,---dd,,----,,ddd,,,,===,,----ddd,,,,,,,,,||==                       
+                            ,|||---dddddd,-----,,,,,====-,ddd,ddd,,,,,,|||                          
+                              ,,--|||,,ddddd,,-----,,====,dddd,ddd,||||                             
+                     d         -dddd,|||||||,,,,,,----====,ddd|||||                                 
+                    dddddd    --dddddddd,,,,||||||||||d====||                                       
+                   d    dddddd-     ddddd            ddd                                            
+                  dddddd    dddddd                 dddd                                             
                  d   ddddddd-  ddddddd            dddd                                              
                 dddddd   ddddddd   ddd           dddd                                               
                    ddddddd-  ddddddd                                                                
@@ -138,9 +138,9 @@ so its plan is StreetAndPlots (a cross: the main street from the quay through th
 materials (its own biome's): walls of slate, frames of lantern tree, roofs of slate, panels of fern, footings of mossed boulders
 people 288: 57 houses wanted, 58 laid; 65 buildings in all, 220 m across; market 160 m from the landing
 buildings by name (and the kit recipe each is raised from): bakery 1 (chalk: bakery), burial ground 1 (chalk: burial ground), cap house 44 (cap: cap house), chandlery 1 (chalk: chandlery), inn 1 (chalk: inn), loom hall 1 (chalk: loom hall), root hut 14 (cap: root hut), tithe barn 1 (chalk: tithe barn), warehouse 1 (chalk: warehouse)
-named: Rawar's inn, Keduk's bakery, Riner's chandlery, Mokirur Lane, Poduth Lane, Tal Lane, Toran Lane, Wova Lane, Kewath Lane, Peth Lane, Samesek Lane, Sath Lane, Tal Lane, Momen Niru Street, Rirath Street, Pelir Street, Povar Street, Samur Street, Peth Lane, Vipar Street, Fanoth Lane, Kepas Lane, Wodun Lane, Havaho Lane, Kanogon Lane, Neru Lane, Mapa Lane, Mata Lane, Moriner Road, Fanoth Lane, Moriner Road, Wor Lane, Kanogon Lane, Neru Lane, Mono Lane, Fanoth Lane, Wor Lane, Nita Lane, Wome Lane, Nimek Lane, Vil Lane, Peth Lane, Rirath Street, Niran Lane, Niran Lane, Mol Street, Tamuran Street, Lol Street, Fal Street, Topa Street, Niki Street, Sase Street, Rak Street, Kedu Lane, Wor Lane, Malowas Lane, Hath Lane, Wotak Lane, Mak Lane, Pomerul Lane, Nin Lane, Zel Lane, Vimus Lane, Haduk Lane, Modul Lane, Wor Lane, Lonek Lane, Pomu Lane, Wor Lane, Fanoth Lane, Manes Lane, Rino Lane, Mos Lane, Raloth Lane, Ririr Lane, Kal Lane, Niran Lane, Rak Street, Kath Lane, Vir Lane, Vis Lane, Kanogon Lane, Peta Lane, Suranek Lane, Kano Lane, Powa Lane, Fame Lane, Tos Street, Rino Lane, Kanogon Lane, Niseri Lane, Pokin Lane, Wonor Lane, Wor Lane, Perawa Lane, Vipar Street, Kakis Lane, Lowal Lane, Nino Lane
-road by rank: Major 1188 m, Minor 212 m, Lane 4067 m
-what gave to fit the houses: 6 houses on narrower plots (6.5 m fronts, from 9 m) on both sides of every street and lane; round 1: 8 houses in a second row on 1330 m of back lanes and on 24 m of new minor streets (5 pieces with their joins); absent: shipyard: a town has no yard: the ship is ordered at the chalk city's
+named: Rawar's inn, Keduk's bakery, Riner's chandlery, Mokirur Lane, Poduth Lane, Tal Lane, Toran Lane, Wova Lane, Kewath Lane, Peth Lane, Samesek Lane, Sath Lane, Tal Lane, Momen Niru Street, Rirath Street, Pelir Street, Povar Street, Samur Street, Peth Lane, Vipar Street, Fanoth Lane, Mos Lane, Wodun Lane, Havaho Lane, Kanogon Lane, Neru Lane, Mapa Lane, Mata Lane, Moriner Road, Fanoth Lane, Moriner Road, Wor Lane, Kanogon Lane, Neru Lane, Mono Lane, Fanoth Lane, Talo Lane, Nita Lane, Wome Lane, Perawa Lane, Wonor Lane, Vil Lane, Peth Lane, Rirath Street, Niran Lane, Niran Lane, Mol Street, Tamuran Street, Lol Street, Fal Street, Topa Street, Niki Street, Sase Street, Rak Street, Kedu Lane, Wor Lane, Malowas Lane, Hath Lane, Wotak Lane, Mak Lane, Pomerul Lane, Nin Lane, Zel Lane, Vimus Lane, Haduk Lane, Modul Lane, Wor Lane, Lonek Lane, Pomu Lane, Wor Lane, Fanoth Lane, Manes Lane, Rino Lane, Kepas Lane, Raloth Lane, Ririr Lane, Kal Lane, Niran Lane, Rak Street, Kath Lane, Vir Lane, Vis Lane, Kanogon Lane, Peta Lane, Suranek Lane, Kano Lane, Powa Lane, Fame Lane, Tos Street, Rino Lane, Kanogon Lane, Niseri Lane, Pokin Lane, Kakis Lane, Vipar Street, Lowal Lane, Nimek Lane, Peth Lane, Nino Lane
+road by rank: Major 1188 m, Minor 212 m, Lane 4070 m
+what gave to fit the houses: 5 houses on narrower plots (6.5 m fronts, from 9 m) on both sides of every street and lane; round 1: 7 houses in a second row on 1315 m of back lanes and on 24 m of new minor streets (5 pieces with their joins); absent: shipyard: a town has no yard: the ship is ordered at the chalk city's
 from above, north up, a column 3 m and a row 6 m: ~ sea, . beach, ^ cliff, , gardens and fields, _ pans, o caps, * market, Q quay, # major road, = minor street, - lane, : bridge, | the bank;
 plots by zone: W waterfront, M market, C craft, S store, G the great building, V civic or sacred, D dwelling of high standing, d dwelling, p poor dwelling
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^               --                                                   
@@ -156,27 +156,27 @@ plots by zone: W waterfront, M market, C craft, S store, G the great building, V
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^,,-pppppp,,--pp,,,,,--,dddddddddd####dddddd             
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~=====--,,,,,---pppp,,,--,dddddddddd####    dddddd         
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^========----,,,,,ppppp-,,,,,,,,####### dddddddd          
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^---,,,========--,,,,,,p--ppp,,,,########ddddd              
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~===~^^^^^---ppp,,,,---,========,,,---pppp,ddd,,########                 
-~~~~~~~~~~~~~~~~~~~|^^^^^^^,===,,----,,,,ppp,,---,,,,,,========-pppp,,,,ddddd#######                
-~~~~~~~~~..     |||,,,,,,,,,===----,,,,,,,ppp,--,,,,,-------======p=---------########               
-~~~.############################################,,,,------------========-,--,,######## dd           
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^---,,,========--,,,,,,p--ddd,,,,########ddddd              
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~===~^^^^^----,pp,ppp,,,========,,,---dddd,ddd,,########                 
+~~~~~~~~~~~~~~~~~~~|^^^^^^^,===,,----,,--pp,,,ppppp--,,========-dddd,,,,ddddd#######                
+~~~~~~~~~..     |||,,,,,,,,,===----,,,,,--,,,,,,,---,-------======d=---------########               
+~~~.############################################---,------------========-,--,,######## dd           
 ##################################################,,,,,,,,,--,ddd,,-========,,,####### ddd          
 #######       ||,,,--#####,,,,,,,,----,,---,,######-----------dddddd----========######  dddd        
 ###..CCCCC WWWWWWWW--#####,,===,-----------,,,#####---,,,,,,------------,,,,===######-   d######    
 .....CCCCCCWWWWWWWW--,####,,===--------,,,ppp#####,,,-----,---,,,,,,,---,,,#######################  
 ......CCCCC WWWWWWW--,####,-===--------,,,pp#####,,#########################################  ##### 
 ......CCCCCC ||,,,,--,####--===----------ppp##********#########################-,,,-#####      ####d
-.      CCCCC ---------####--===----------####**********#########d#########-,--,,,,,---|     #######d
-..     CCCCC ,|SSSS,,,#####,===-,,,,--#######**********,-----,,dddd--,------,ddddd,,--,   ########  
-~~.         SSSSSSSS,,#####-===,,,,,##########********,,-----,,,,,-d,,,dd,--ddd,,,,,|--########     
-~~~~.       SSSSSSS,,,#####-===,,##############,,,,,,MMMMMMM-,,,,--ddd,dd,,--,,,,,----####### dddd  
-~~~~~~       S,|pppppp#####,==###############pp,,,,,,MMMMMMM-,,,--,,,,,dd,,--,-------##### dddddd  d
+.      CCCCC ---------####--===----------####**********#######dddd########,---,,,,,---|     #######d
+..     CCCCC ,|SSSS,,,#####,===-,,,,--#######**********,-----,dddd,,,,----,,--,,,,,,--,   ########  
+~~.         SSSSSSSS,,#####-===,,,,,##########********,,-----,dddd,ddd,,--,,,--,,,,,|--########     
+~~~~.       SSSSSSS,,,#####-===,,##############,,,,,,MMMMMMM-,dddd,ddd,,--,ddd--,,----####### dddd  
+~~~~~~       S,|pppppp#####,==###############pp,,,,,,MMMMMMM-,dddd,ddd,,--ddd,-------##### dddddd  d
 ~~~~~~~.      ,|pppppp#####,################pppp,,,,--------------------------ddd,,||####ddddd     d
 ~~~~~~~~~.     ,||,,,,,###,##############,--,,pppp,---,MMM,--,dddd,,,,ddd,--,,dddd||,######        d
-~~~~~~~~~~~^    ,||,,,,,,,,,,,#########,,,p--,,-,------MMM,--,dddd,,,,ddd,--,,,dddd,   ########    d
-~~~~~~~~~~~~~^   ,||,,,,,,,,,,,,#####,,ppppp---------,,MMM,--,dddd,,,,ddd,---,,,||,      ###########
-~~~~~~~~~~~~~~.^  ,||,,,,,,,,,,,,,,,,,,,,----------,,,,ddddd-,dddd,,,,ddd,,---,||,         ddd######
+~~~~~~~~~~~^    ,||,,,,,,,,,,,#########pppp--,,-,------MMM,--,dddd,,,,ddd,--,,,dddd,   ########    d
+~~~~~~~~~~~~~^   ,||,,,,,,,,,,,,#####pppppp,---------,,MMM,--,dddd,,,,ddd,---,,,||,      ###########
+~~~~~~~~~~~~~~.^  ,||,,,,,,,,,,,,,,,,,p,,----------,,,,ddddd-,dddd,,,,ddd,,---,||,         ddd######
 ~~~~~~~~~~~~~~~~.  ,||,,,,,,,,,,,,,,,-------------,,,,,ddddd-,dddd,,,,ddd,,,---|,         ddd ddd#dd
 ~~~~~~~~~~~~~~~~~~^ ,|||,,,,,,,,,,,,------------ddd,,,,,,,,--,,,,,,,,,,,,,,,----         ddd ddd  dd
 ~~~~~~~~~~~~~~~~~~~~^,,||,,,,,,,,,,,,,ppp--CCCCCCCCCCCC,,,,--,,,,,,,,,,,,,---,,             ddd   dd

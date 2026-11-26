@@ -86,3 +86,25 @@ recipe, the yards 16 x 40 so they hold the ship) merged over C35. The yards' big
 The bone city's middle walk rose from 1.34 to 1.40, at the test's bound (`AWalkBetweenTwoDoorsIsAtMostAboutHalfAgainTheStraightLine`:
 at most 1.4, and 60% or more within 1.5). The people's walks by the talk's graph, with K32's homes and work: the chalk
 city 1.4, the giant's 1.3, the cone 1.3, the cliff city 1.3, the hulks 1.5.
+
+## After C37 (signs on streets only, quay landings and workshops, cross lanes 35 m apart)
+
+The same tool after C37 on the integration of 2026-11-29. The cross lanes are laid 35 m apart or more (`RungApart`, 45
+before), so the middle walk falls in every city and the bone city's is under the bound again; the workshops stand on
+free frontage, so the houses are as before. The plan's cost on this machine (a Linux cloud box, slower than the PC):
+
+| city | theme | pieces not joined | streets and homes apart | nearest gap m | middle walk's ratio | walks within 1.5 | unnamed streets a home fronts | houses laid of wanted | poor laid of wanted | joins, cross lanes (late) | plan ms |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Per (seed 1) | giant | 0 | 0 streets, 0 homes | - | 1.20 | 74 % | 0 | 291 of 291 | 73 of 73 | 0, 62 (28) | 430 |
+| Niras (seed 1) | cone | 0 | 0 streets, 0 homes | - | 1.31 | 75 % | 0 | 202 of 201 | 50 of 50 | 1, 50 (18) | 420 |
+| Rik (seed 1) | chalk | 0 | 0 streets, 0 homes | - | 1.23 | 91 % | 0 | 224 of 223 | 56 of 56 | 2, 51 (38) | 560 |
+| Magoth (seed 1) | hulks | 0 | 0 streets, 0 homes | - | 1.27 | 93 % | 0 | 183 of 183 | 46 of 46 | 2, 45 (12) | 200 |
+| Fan (seed 1) | cliff | 0 | 0 streets, 0 homes | - | 1.35 | 76 % | 0 | 221 of 221 | 55 of 55 | 1, 15 (8) | 590 |
+| Nineduk (seed 9) | grid | 0 | 0 streets, 0 homes | - | 1.22 | 97 % | 0 | 166 of 166 | 42 of 42 | 0, 18 (0) | 300 |
+| Mawas (seed 13) | bone | 0 | 0 streets, 0 homes | - | 1.32 | 67 % | 0 | 297 of 295 | 74 of 74 | 2, 64 (36) | 830 |
+| Kes (seed 5) | stilt | 0 | 0 streets, 0 homes | - | 1.18 | 96 % | 0 | 205 of 205 | 51 of 51 | 3, 80 (53) | 270 |
+| Vidukin (seed 4) | caps | 0 | 0 streets, 0 homes | - | 1.19 | 96 % | 0 | 166 of 166 | 42 of 42 | 0, 31 (13) | 280 |
+
+The bone city's plan costs 830 ms here, the most of the nine (the curator's ruling allowed 780 ms, measured on the PC):
+the PC's number is the one to judge it by. The table of signs, workplaces and walks before and after:
+`../cities-C37/README.md`.

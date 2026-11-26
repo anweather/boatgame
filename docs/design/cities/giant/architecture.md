@@ -44,8 +44,8 @@ The plan's types (`giant.buildings` in `CityThemes.cs`, what `CityLayouts` lays)
 | pontoon store | the store | 10 x 16, two floors | front | 0 |
 | sea-burial stair | sacred ground | 24 x 24 | | 0 |
 
-None by design: the yard (the ship is mended alongside the floating pontoon) and the fish landing (the catch is landed
-on the pontoon).
+None by design but the fish landing (the catch is landed on the pontoon). The yard is the floating pontoon (C37), laid by
+the plan on the floating quay.
 
 ### The kit recipes
 
@@ -85,9 +85,10 @@ stay, sits on the hide with the elders and waits for the hour with them.
 quay. Every stall is a board hung from a pole between two lashed tripods, "folded in a breath". A visitor buys and sells
 across the board with two hands; at the giant's hour the whole market folds and is gone in a few breaths.
 
-**The floating pontoon: where the ship is mended** (the kit's `BuildingRole.Shipyard` recipe; the city has no yard,
-`shipyard = false`). Nothing is built or cut on the giant, so the ship is never laid down here: she is mended alongside
-the pontoon off the lee flank. Two arms of thicket-log decking, each a raft of lashed logs under planks, run out from a
+**The floating pontoon: the giant's yard** (the kit's `BuildingRole.Shipyard` recipe, a type of the plan since C37,
+laid on the floating quay). Nothing is built or cut on the giant, so the ship is laid down, built and mended alongside
+the pontoon off the lee flank, never on the giant (the user's answer of 2026-11-26: the giant is one of the seven
+shipbuilding cities). Two arms of thicket-log decking, each a raft of lashed logs under planks, run out from a
 head deck at the street end (its door), and she lies on the water between them in her room: 7.4 m across, 6.4 m from her
 keel's foot up, 35.3 m long on the 16 x 40 m plot (more on a bigger plot), centred across it, with nothing in it. A gantry of
 two tall poles on the arms carries a beam 1 m over her rail. On the arms: bundles of spars lashed down, coils of rope, cargo

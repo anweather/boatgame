@@ -98,8 +98,8 @@ the near town (9.2 km off, share 0.25), takes the hulks' plan, house, roof, colo
 a terraced cone town with the cone's recipes: 70 houses of 70. Vipal, the middle town (23.8 km, share 0.53), takes the
 house, roof, colour and mark and is laid as a town in the caps: 69 houses of 69, its rot garden absent (no ground in it
 fits). Mogol, at the edge (30.7 km, share 0.77), takes only the colour and the mark and is laid as a chalk town: its
-ground holds 49 houses, so its people are 245, as many as it holds. None has a yard: the ship is ordered at the city of
-lashed hulks.
+ground holds 49 houses, so its people are 245, as many as it holds. None has a yard; the hulks' breaking yard mends,
+buys old boats and sells their parts but builds no ship (C37).
 
 ## This city's twist
 
@@ -184,3 +184,14 @@ Key: `~` sea, `.` beach, `^` cliff, `,` gardens and fields, `_` pans, `o` caps, 
                                                                      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 ```
+
+## As the user answered (C37)
+
+The user's answers of 2026-11-26 (the table of the nine: `docs/design/studies/cities-C37/README.md`). In Magoth (seed 1):
+
+- **Name signs** on main and side streets only, a lane named in speech with no sign: 148 corner signs before, 36 after.
+- **More workplaces:** the quay and 8 quay landings along the waterfront, and 9 workshops among the houses
+  (the city's own workshop, `KitWorkshop`): 28 workplaces before, 42 after; at their own door 173 of 825 (21%) before,
+  2 of 825 (0%) after; game hours walked a person a day 1.30 (3.00) before, 1.46 (3.00) after (the most in brackets).
+- **The middle walk** between two doors 1.279 before, 1.266 after (the cross lanes 35 m apart).
+- **The yard:** its breaking yard mends, buys the crew's old boat to break (a quarter of her building coins, less a tenth of that a harm, never under an eighth: the ship sound 1 gold 5 silver) and sells the parts salvaged from her and from the wrecks warped into the pack at half their worth ("Hulks break ships for parts"); it builds and refits no ship.

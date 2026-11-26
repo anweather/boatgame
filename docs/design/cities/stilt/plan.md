@@ -188,3 +188,14 @@ Key: `~` sea, `.` beach, `^` cliff, `,` gardens and fields, `_` pans, `o` caps, 
 ```
 
 [Back to the stilt city](README.md).
+
+## As the user answered (C37)
+
+The user's answers of 2026-11-26 (the table of the nine: `docs/design/studies/cities-C37/README.md`). In Kes (seed 5):
+
+- **Name signs** on main and side streets only, a lane named in speech with no sign: 242 corner signs before, 48 after.
+- **More workplaces:** the quay and 2 quay landings along the waterfront, and 25 workshops among the houses
+  (the city's own workshop, `KitWorkshop`): 33 workplaces before, 46 after; at their own door 30 of 924 (3%) before,
+  2 of 924 (0%) after; game hours walked a person a day 1.60 (2.99) before, 1.52 (2.99) after (the most in brackets).
+- **The middle walk** between two doors 1.185 before, 1.181 after (the cross lanes 35 m apart).
+- **The yard:** a new ship is ordered here (one of the seven shipbuilding cities, D34's one price); its yard mends and refits (2 sailcloth, 3 flax and 4 hours a size).

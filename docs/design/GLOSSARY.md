@@ -202,6 +202,23 @@ and the sailing word follows once in brackets.
 : A major road laid from a city's major roads to a works, yard or store that lies off them (C32), so every trade gets
   its building and the major roads stay a shape one holds in the head: the theme's own shape and its spurs.
 
+**Quay landing**
+: A place along a great city's waterfront where a boat comes alongside and the catch and cargo are landed (C37,
+  `CityPlan.quayLandings`): a point of a street by the water, 70 m or more from the quay and from each other, within
+  420 m of the quay, at most eight, each with two bollards. With the quay they make the city's **long quay**; the
+  waterfront's people work at the nearest. People call one "the landing". Not a **landing** (a beach an island can be
+  come in to).
+
+**Workshop** and **workshop row**
+: A building where a trade is worked, open to the street under a deep awning, a bench at its front (C37, the building
+  type `workshop` in every theme, `BuildingType.workshop`, its city's own recipe in `KitWorkshop`): laid in rows of two
+  on free frontage among the houses where the nearest workplace is farthest (`CityLayouts.Workshops`), one for every
+  eight houses wanted, so few work at their own door. People call them "the workshops".
+
+**Name sign** (a street's)
+: A street's name written on a sign at both its ends (C30, C37): only on a main or side street (a major or minor
+  road, `CityLayouts.Signed`); a lane keeps its name, said in directions, but carries no sign.
+
 **Kit recipe**
 : A built thing as a list of the building kit's parts with their places, sizes and looks in its plot's frame (C31,
   `KitRecipe`), plain numbers Unity's kit draws. The new shared parts beside the old: a wall of coursed blocks, a flat
@@ -866,6 +883,16 @@ and the sailing word follows once in brackets.
   boatwrights mends it for goods (timber and resin, flax, sailcloth: the crew's own spares, or bought from the port's
   stock) and the shipwright's hours, paid into the port's chest; the ship's harm takes three times the raft's or the
   canoe's. Home's shipwright's shed halves the hours (`Shipyard`).
+
+**Shipbuilding city**, **refit**, and the **breaking yard**'s **salvaged parts**
+: What a great city's yard offers (C37, the user's answers of 2026-11-26, `YardOffers`): a new ship is ordered only in
+  the seven shipbuilding cities (the chalk city, the cone, the bone city, the giant's, the stilt city, the caps and the
+  cliff city), the giant's at its floating pontoon; every yard mends. A **refit** renews a boat's sails and running lines
+  whole and clears her wear (2 sailcloth, 3 flax and 4 shipwright's hours a size), at the seven and the white grid,
+  which mends and refits but builds no ship. The hulks' **breaking yard** mends, buys the crew's old boat to break (a
+  quarter of her building coins, less a tenth of that for each harm she carries, never under an eighth) and sells the
+  **salvaged parts** from her and from the wrecks warped into the pack (timber, sailcloth, flax, old anchors) at half
+  their worth: "Hulks break ships for parts".
 
 **Menu**
 : Esc or Start: go on, play together, save, load, settings, keys, quit. The

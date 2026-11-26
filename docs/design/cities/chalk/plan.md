@@ -197,3 +197,14 @@ pp                 ===|,,,,--,,,,,==dddd,--dd,--,,,,,==,dddd==DDD,,,,--DDDDD,,==
 The key: `~` sea, `.` beach, `^` cliff, `,` gardens and fields, `*` market, `Q` quay, `#` major road, `=` minor street,
 `-` lane, `|` the bank; plots by zone: `W` waterfront, `M` market, `C` craft, `S` store, `G` the great building, `V`
 civic or sacred, `D` dwelling of high standing, `d` dwelling, `p` poor dwelling. A column is 6 m and a row 12 m, north up.
+
+## As the user answered (C37)
+
+The user's answers of 2026-11-26 (the table of the nine: `docs/design/studies/cities-C37/README.md`). In Rik (seed 1):
+
+- **Name signs** on main and side streets only, a lane named in speech with no sign: 344 corner signs before, 54 after.
+- **More workplaces:** the quay and 6 quay landings along the waterfront, and 27 workshops among the houses
+  (the city's own workshop, `KitWorkshop`): 45 workplaces before, 71 after; at their own door 249 of 1005 (25%) before,
+  5 of 1005 (0%) after; game hours walked a person a day 1.26 (3.00) before, 1.43 (3.00) after (the most in brackets).
+- **The middle walk** between two doors 1.287 before, 1.232 after (the cross lanes 35 m apart).
+- **The yard:** a new ship is ordered here (one of the seven shipbuilding cities, D34's one price); its yard mends and refits (2 sailcloth, 3 flax and 4 hours a size).

@@ -153,7 +153,7 @@ public static class CityLayouts
         Houses(w);
         Rank(w);
         Shops(w);
-        Landings(w);
+        QuayLandings(w);
         Workshops(w);
         Fronting(w);
         plan.knits += Knit(w, true);
@@ -1447,7 +1447,7 @@ public static class CityLayouts
 
     public static int WorkshopsWanted(CityPlan plan) => plan.theme.Of(BuildingRole.Works) != null && System.Array.Exists(plan.theme.buildings, b => b.workshop) ? plan.housesWanted / HousesAWorkshop : 0;
 
-    static void Landings(CityWork w)
+    static void QuayLandings(CityWork w)
     {
         var plan = w.plan;
         var by = new List<Vector2>();
@@ -1465,9 +1465,9 @@ public static class CityLayouts
         by.Sort((a, b) => (a - plan.quay).sqrMagnitude.CompareTo((b - plan.quay).sqrMagnitude));
         foreach (var p in by)
         {
-            if (plan.landings.Count >= LandingsMost) break;
-            if ((p - plan.quay).magnitude < LandingApart || plan.landings.Exists(l => (l - p).magnitude < LandingApart)) continue;
-            plan.landings.Add(p);
+            if (plan.quayLandings.Count >= LandingsMost) break;
+            if ((p - plan.quay).magnitude < LandingApart || plan.quayLandings.Exists(l => (l - p).magnitude < LandingApart)) continue;
+            plan.quayLandings.Add(p);
         }
     }
 
@@ -1499,7 +1499,7 @@ public static class CityLayouts
         if (type == null) return;
         int want = WorkshopsWanted(plan);
         var places = new List<Vector2> { plan.market, plan.quay };
-        places.AddRange(plan.landings);
+        places.AddRange(plan.quayLandings);
         foreach (var p in plan.plots)
             if (p.type.role == BuildingRole.Works || p.type.role == BuildingRole.Shop || p.type.role == BuildingRole.Store || p.type.role == BuildingRole.Shipyard || p.type.role == BuildingRole.Great)
                 places.Add(p.at);
@@ -1990,7 +1990,7 @@ public static class CityLayouts
         }
         for (int k = 0; k < CityPlans.Troughs; k++) Put("trough", plan.market + IslandShape.Compass(k * 120f + 60f) * (plan.marketRadius + 2f), Vector2.up);
         for (int k = 0; k < CityPlans.Bollards; k++) Put("bollard", Vector2.Lerp(plan.quay, plan.quayEnd, k / (float)Mathf.Max(1, CityPlans.Bollards - 1)), plan.seaward);
-        foreach (var l in plan.landings)
+        foreach (var l in plan.quayLandings)
         {
             var to = Seaward(w, l);
             Put("bollard", l + to * 3f + Perp(to) * 2f, to);

@@ -1,22 +1,23 @@
 # Kes, the stilt city (stilt), seed 5, square (7,-6), 55.3 km from home
 island: Palm isle (palms), Large Ridge, 368 m x1.0, peak 31 m, 3 beaches, cliffs 0.30, reef None
 materials: walls of black lava boulders, frames of coconut palm, roofs of bird's-nest fern, panels of pandanus, footings of black lava boulders
-people 1027: 205 houses wanted (51 poor); 210 dwellings and shops laid; 219 buildings in all; 6 open inside
-size: 600 m across (3.1 min at the code's 3.2 m/s); land 52 % of the disc; the major roads 2378 m; free land inside the city (gardens and fields) 8.4 ha
+people 1027: 205 houses wanted (51 poor); 210 dwellings and shops laid; 244 buildings in all; 6 open inside
+size: 600 m across (3.1 min at the code's 3.2 m/s); land 52 % of the disc; the major roads 2378 m; free land inside the city (gardens and fields) 7.7 ha
 quay: on the dredged harbour; market 100 m from the quay; great building: tide temple at 33 m up, seeing the sea on 16 of 16 bearings; shipyard: canoe yards
 zoning: by the wind and the tide: smokehouses and the bark tannery downwind on the outer ring, the rich upwind on the inner; major roads: a fan: boardwalk spokes out from the quay
-buildings by type: bark tannery 1, burial island 1, canoe yards 1, crab seller 1, fish landing 1, fishmonger 1, honey seller 1, honey store 1, inn 1, raft hut 51, smokehouse 1, stilt house 154, stilt store 2, tanner 1, tide temple 1
-plots by zone: Waterfront 1%, Market 2%, Craft 1%, Dwelling 94%, Civic 1%, Store 1%, Garden 0%; dwellings by standing: high 42, middle 112, low 51
-road by rank: Major 2378 m (12 pieces, 12 m wide, steepest 0.08), Minor 5303 m (13 pieces, 8 m wide, steepest 0.12), Lane 3422 m (98 pieces, 4 m wide, steepest 0.20); bridges 0 m
+buildings by type: bark tannery 1, burial island 1, canoe yards 1, crab seller 1, fish landing 1, fishmonger 1, honey seller 1, honey store 1, inn 1, raft hut 51, smokehouse 1, stilt house 154, stilt store 2, tanner 1, tide temple 1, workshop 25
+plots by zone: Waterfront 1%, Market 2%, Craft 11%, Dwelling 84%, Civic 1%, Store 1%, Garden 0%; dwellings by standing: high 42, middle 112, low 51
+road by rank: Major 2378 m (12 pieces, 12 m wide, steepest 0.08), Minor 5303 m (13 pieces, 8 m wide, steepest 0.12), Lane 4658 m (143 pieces, 4 m wide, steepest 0.20); bridges 0 m
 what gave to fit the houses: nothing
 works absent: none; major spurs laid to works: 1
 quarters: Keki Water Market (market), Poho Quay (harbour), Salith Outer Ring (poor), Mahor Inner Ring (high), Per Canoe Yards (works), Pomuk Gardens (fields)
-named streets: 121 of 123 by their own name, 2 short joins by the name of the street they join, 0 unnamed; the major roads: Nine Tagol Street (63 m), Peruth Walk (264 m), Kahol Walk (352 m), Lol Walk (261 m), Wotas Walk (103 m), Kewa Walk (372 m), Ramer Walk (341 m), Vinor Street (167 m), Sanek Road (380 m), Riduk Street (28 m), Tath Street (39 m); the longest others: Woli Walk (Minor, 737 m), Rir Walk (Minor, 665 m), Ker Walk (Minor, 653 m), Tatal Walk (Minor, 612 m), Sago Walk (Minor, 522 m), Lonor Walk (Minor, 417 m)
-the streets as one network (C35): one piece; a walk between two doors at least 30 m apart (600 pairs) is at the middle 1.19 times the straight line, 96 % of them within 1.5; laid for it: 3 joins of pieces apart, 48 cross lanes on open ground and 40 through the house rows (the houses they displaced laid again along them)
+named streets: 164 of 168 by their own name, 4 short joins by the name of the street they join, 0 unnamed; the major roads: Nine Tagol Street (63 m), Peruth Walk (264 m), Kahol Walk (352 m), Lol Walk (261 m), Wotas Walk (103 m), Kewa Walk (372 m), Ramer Walk (341 m), Vinor Street (167 m), Sanek Road (380 m), Tamu Street (28 m), Tath Street (39 m); the longest others: Woli Walk (Minor, 737 m), Rir Walk (Minor, 665 m), Ker Walk (Minor, 653 m), Tatal Walk (Minor, 612 m), Sago Walk (Minor, 522 m), Lonor Walk (Minor, 417 m)
+the streets as one network (C35): one piece; a walk between two doors at least 30 m apart (600 pairs) is at the middle 1.18 times the straight line, 96 % of them within 1.5; laid for it: 3 joins of pieces apart, 80 cross lanes on open ground and 53 through the house rows (the houses they displaced laid again along them)
+the long quay and the workshops (C37): the quay and 2 quay landings (203 m, 264 m from the quay); 25 workshops of 25 wanted, 24 of them in rows; name signs on 24 main and side streets, 140 lanes named without one
 open shops: Sul's honey shop (sign: a hive and its name), Tavago's bark shop (sign: a bark roll and its name), Ran's fish shop (sign: a fish and its name), Kase's inn (sign: a cup and its name), Keru's crab shop (sign: a crab and its name)
-furniture: bench 39, bollard 6, lamp post 96, raft stall 12, trough 3, well-head 1
-signs: quay 1: the heron, the words "Kes"; street corner 242: no picture, the words "Moli Lane"; honey seller 1: a hive, the words "Sul's honey shop"; tanner 1: a bark roll, the words "Tavago's bark shop"; fishmonger 1: a fish, the words "Ran's fish shop"; inn 1: a cup, the words "Kase's inn"; crab seller 1: a crab, the words "Keru's crab shop"; tide temple 1: the heron
-cost: settling the whole island 1740 ms of processor time; the city's plan alone 620, 460, 370 ms of processor time (one thread, not tiled)
+furniture: bench 39, bollard 10, lamp post 96, raft stall 12, trough 3, well-head 1
+signs: quay 1: the heron, the words "Kes"; street corner 48: no picture, the words "Nine Tagol Street"; honey seller 1: a hive, the words "Sul's honey shop"; tanner 1: a bark roll, the words "Tavago's bark shop"; fishmonger 1: a fish, the words "Ran's fish shop"; inn 1: a cup, the words "Kase's inn"; crab seller 1: a crab, the words "Keru's crab shop"; tide temple 1: the heron
+cost: settling the whole island 1490 ms of processor time; the city's plan alone 590, 380, 280 ms of processor time (one thread, not tiled)
 from above, north up, a column 6 m and a row 12 m: ~ sea, . beach, ^ cliff, , gardens and fields, _ pans, o caps, * market, Q quay, # major road, = minor street, - lane, : bridge, | the bank;
 plots by zone: W waterfront, M market, C craft, S store, G the great building, V civic or sacred, D dwelling of high standing, d dwelling, p poor dwelling
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -27,55 +28,55 @@ plots by zone: W waterfront, M market, C craft, S store, G the great building, V
                        ...............................~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
                            ........-....................   .~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
                                ...--..................      C  .~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                                 .--..............===,,,,CC,CC=,,,.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                  ppp  p             ---.......====,,,,,,,C====,,...~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                ##ppp#pppppp         -p ###pp===.,--,,====,-,,,,.....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                pppppp###ppppppp    --,pppp##=.pp,,====,,,,,-,===.....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-               pp pppp ppp###ppppp --,,,p==###ppp===--,,,,=====.......~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                       ppp p#####=-,,p,===pppp###=ppp,-====,,--,......~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                             dd#####pp==p,,-p==###pp,===--,,,,-====....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                            ,===dddd###pppp===pppp###=,,,--,====-,.....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                           ,===--dd==,d#####ppppp==####pp===,,,,,-,.==..~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                         ,,===,,,,==-dd,=#####p===p,,p###=,p,,,,====pp...~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-        --              ,,===,,,,==,,,-==,,ddd##pp,dp==###ppp====,,-.pp....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-       --             d,d===--,,==,,,,==,,,d===###d===pppp###=--,CC,====.....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-       -            ###dd==dddd==--,,==,,,,===,,dd###,,-p==####,-===pp-pp==....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      -             dddd#####d#=dddd==,,,,===,,--==##dd===,pp####=pp,p--p=====..~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    --             ,--d===ddd########=dddd==--dd==,,###=,-d-,==####pp=p=p===....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
- ----             --,,,==-,dd==,,dd########dd,,==dd,,###dddd==-dd####=pp,WWWW..~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   ---           ==,,,,==,,,===,,d==,,,,=#d######ddd==##dd===ddd-d=##ppppWWWW.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      ---       ===,,,==----==,,,,==-dd===d,,==############=dddd==,,S###=WWWW.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-         ------ ==,,,,==,,,,==,,,===ddd==,---==--d,==#######ddd==SSSSS####WWWW~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                ==,,,,==,,,===,,,==,,,,==,,,,==,dd==----d####d######==###,WWW..~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                ==,,,,==---==,,,,==,,,,==,,,==,,,,==dddd==##d==ddMM#######=###..~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-               ,==,,,===,,,==,,,,==,,,===---==,,,,==d--===,###=--M-==,d#########QQ~QQQ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-               ,==---===,,,==----=----===,,,==----==dddd==MM##******############QQ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-               ,==,,,,==,,,==,,,,,,,,,,==,ddd=,,,d==,ddd####**********#########WW...~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-               ,==,,,,==---==GGGGGD#########################**********,########===WWWW.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-               ,==DD-D==DDDD==,,##D#########d##d,,,==,,,-==,**********#dd,dd#dd,,,WW,,,...~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-               dd==D#DD#########D####,DD==d,d==dd--==--,dd=MM,******##,===##ddddd,,,,,,,,,...~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-               ######D###DDD==DDDD==,,,-==--,,==,,,,==dd--===MM####=SSSSS###==dd===,,,,,,,,,...~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                D==DDDD==DDD-==,,,,==,,,,==,,,,==,,,,==,d,dd####ddd===,S##ddddd-dd,,,,,,........~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                D,==---===,,,===,,,===,,,===,,,===,,,-==,dd###==ddd-dd=###ddddd-dddd,,,,,........~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                ,,==,,,,==,,,,==,,,,==,,,,===---,==-ddd####dddd==d-dddd##==d=======d=,,,........~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                 ,,==,,,,==----==---,==---,===,,,D==,d##d===d--dd====##ddd-ddddddd,d,,,.......~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                  ,===,--===,,,,==,,,,==,DDD===DDDD###dddd-===,,,,ddd##===ddddddddddd=.......~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                  ,,==,,,,===,,,===,,,,==,DD-,==D##DD===-,,,,===,ddd###,-============......~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                   ,,==,,,,===,---==,,,,===,,#####DDDD-===,,,,,-===###,-ddd,,,,-,,--......~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                    ,,==--,,===,,,,==-DD,=####DDD===-,,,,===,,-ddd###======,,,,-,,,=====..~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                     ,,==,,,,===,,,,===,D###==DD-,,===,,,,-=====dd#dddd-,,==========.-....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                      ,,==,,,,===D,DD####DDDD===,,,,,===,--,,dd=###=,d--,,,,-,,,,,,..--..~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-.                   VVVV##==,,--==DD##D===D,--,===,,,,,====,dddd#dd=====================~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-..                 VVVVV####=DDDD####,,DD===,,,,,===,,-,,,====##ddd--,,,,,,-======....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-...                    DDDD##=D###,===,--,,===,,,,,====,,,,DDD##====,,,,,,--........~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-....                    DDDD####,,-DD===,,,,-===,,--,,====,,###,dd-==============.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-......                       DD===,DDD,===--,,,====,,,,-,D=####,d-,,,,--,........~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-........                         ===,,,,,===,--,,,====-,DDD##D======,,--,......~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-...........                       ====,,,,,===,,,,,,-====,##DD,--,,,=========.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-............                         =,,,,,,,,===,,--,DDD###==--,,,,,,-,,..~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                                 .--....C.........===,,,,CC,CC=,,,.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                  ppp  p             --CCC.....====,,,,,,,C====,,...~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                ##ppp#pppppp         -p ###pp===pp--,,====,-,,,,.....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                pppppp###ppppppp    --,pppp##=..-p,====--,,,-,===.....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+               pp pppp ppd###ppppp --,,,p==####,,===--,,,-=====.......~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                       pdd p#####=-,,p,===pppp###=ppp,-====--,,,......~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                             dd#####pp==p,,-p==###pp,===--,,--,====....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                           CC===dddd###pppp===pppp###=,,,--,====-,.....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                          CCC==--dd==,d#####ppppp==####pp===,,,,,-,.==..~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                         ,,===,,,,==-dd,=#####p===d,,p###=,p-,,,====.....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        --              ,,===,,--==,,,-==CCddd##dd,dp==###ppp====,,pppp....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+       --             d,d===--,,==d---==---d===###d===pppp###=pp,--,pp==.....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+       -            ###dd==dddd==ddd,==,,,,===,,dd###,,-p==####CC===pp-pp==....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      -             dddd#####d#=,,,,==,,--===,,--==##dd===,ppp###=pp,p--p=====..~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    --          CCC,--d===ddd########=dddd==--dd==,,###=,,dpp==####pp=p=p===....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ ----           CCC-,,,==-,dd==,,dd########dd,,==dd,,###,--===-dd####=pp,WWWW..~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   ---           ==,,,,==,,,===--d==,CCC=#d######ddd==##dd===ddd-d=##ppppWWWW.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      ---       ===---==----==,,,,==-ddC==d,,==############ddd--==,,S###=WWWW.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+         ------ ==,,,,==,,,,==,,-===ddd==,---==--d,==#######d#,==SSSSS####WWWW~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                ==,,,-==---===,,,==,,--==,,,,==,dd==----d####d######==###,WWW..~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                ==,,,,==,,,==,,,,==,,,,==,,,==----==dddd==##d==ddMM#######=###..~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+               ,==---===---==----==,,,===---==,,,,==d--===-###=--M-==,d#########QQ~QQQ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+               ,==,,,===,,,==----=----===,,,==----==dddd==MM##******############QQ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+               ,==,,,,==---==,,,,,,-,,,==,ddd=,,,d==,ddd####**********#########WW...~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+               ,==,,,,==,,,==GGGGGD#########################**********,########===WWWW.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+               ,==DD-D==DDDD==,,##D#########d##dd,,==,,,-==,**********#dd,dd#dd,,,WW,,,...~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+               dd==D#DD#########D####,,===d,d===d--==--,dd=MM,******##,===##ddddd,,,,,,,,,...~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+               ######D###DDD==DDDD==D--,==-CCC==,,,,==dd--===MM####=SSSSS###==dd===,,,,,,,,,...~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                D==DDDD==DDD,==,,,,==D,--==,CC-==---,==,d,dd####ddd===,S##dddd-dddd,,,,,........~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                D,==---===,,-===---===,,,===,,,===,,,-==,dd###==ddd-dd=###ddd,-ddddd,,,,,........~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                CCC=,,,,==,,,,==,,,,==--,,===---,==-d,d####dddd==d-dddd##==d=======d=,,,........~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                C,,==--,,==----==---,==,,,-===,,,D==,d##d===d--,dd===##ddd-dddddd--d,,,.......~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                  ,===,--===,,,-==,,--==--,,===DDDD###dddd-===,d--ddd##===ddddddd--dd=.......~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                  ,,==,,,,===-,,===CCC,==,,-DD==D##DD===-,,,,===-ddd##dddd===========......~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                   ,,==----===,,,,==CC-,===,DD####DDDD,===,,,-,,===###dddd,-,,,,--,,-.....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                    ,,==,,,-===---,==,DD,=####DDD===,--,,===-,,ddd###======-,,,,,-,=====..~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                     ,,==-,,,===,,,-===,D###==DD-,,===,,--,=====dd#dddd-CCC=========......~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                      ,,==,---===D,DD####DDDD===,,--,===CCCC-dd=###=,d--CC,,-,,--,,--....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+.                   VVVV##==,,--==DD##D===D,,,-===,,,--====-dddd#dd=====================~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+..                 VVVVV####=DDDD####,,DD==CC-,,,===-,,--,====##ddd--,,--,,-======....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+...                    DDDD##=D##DD===,--,,===,--,,====,,--DDD##====,,,-,,--..-.....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+....                    DDDD####,DD-,===,,--,===,,--,,====,,###,dd-==============.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+......                       DD===,,,--===,,,--====,,,,--D=####,d-,,,-,,--..-....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+........                         ===-,,,-===-,,,-,====--DDD##D======--,,-...-..~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+...........                       CC==--,,,===--,,--,====,##DD,--,,,=========.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+............                     CCCC=,,,,,,,,===--,,-DDD###==--,,,,,,-,,..~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ...........                              ,,,,,,,,====DDDD##,-========--^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-..........                                   ,,,,,,,===###,--,,,,,,,===~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-.........                                          ,,,###=====,,,,,,,~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+..........                                   ,,,,,CCCC=###,--,,-,,,,===~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+.........                                          C,,###=====--,,,,,~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ................                                       #      ===  ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ~.................                                        ^^^^^^^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ~~~.................                                .~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

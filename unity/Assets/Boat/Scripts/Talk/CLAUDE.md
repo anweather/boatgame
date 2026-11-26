@@ -133,10 +133,14 @@ person's place is a function of the clock, their day and the seed: nothing is st
   walks more again, a `thrift` step at a time (`NoNoonHome`, `NoOutings`, `NoErrands`, `DoorWork`: the work done at
   their own door), and keeps the first that fits. A hop under `straightWalkMetres` (25) is walked straight; play and the
   street's fire are within `outsideMetres` (12) of the door. The night watch (`Folk.Watches`) is kept by its job's
-  share who live nearest the post (at least `watchLeast`, 2); one too far to walk home and back sleeps at the post.
+  share who live nearest the post (at least `watchLeast`, 2); one too far to walk home and back, or whose day walks too far even with the work done at their door (C37), sleeps at
+  the post.
   Seed 1's cities, before (3.2 m/s, the old homes and jobs) and after: the mean game hours walked a day 3.50 to 1.54
   (the giant), 4.90 to 1.04 (the cone), 4.51 to 1.03 (chalk), 4.58 to 1.18 (the hulks), 3.53 to 1.34 (the cliff); the
-  most 9.7 to 15.0 hours before, 3.0 after; working at their door 14%, 34%, 40%, 35%, 18% (`PeopleCityTests`).
+  most 9.7 to 15.0 hours before, 3.0 after; working at their door 14%, 34%, 40%, 35%, 18% (`PeopleCityTests`). With C37's quay landings and workshops (the
+  integration of 2026-11-29): 5%, 1%, 0%, 0%, 0% at their door (at most a tenth, `PeopleCityTests.MostAtTheirDoor`), the
+  mean 1.34 to 1.48 game hours, the most 3.00; quay spots named "the landing" and the workshops' "the workshops" are
+  spots of the town (`TalkTowns.From`).
 - What Unity's half must draw: `docs/design/studies/people-K31/README.md`; seed 1's chalk city's day:
   `docs/design/studies/people-K31/day-seed1.md`.
 

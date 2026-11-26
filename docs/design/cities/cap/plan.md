@@ -167,3 +167,14 @@ the quay are cut.)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ```
+
+## As the user answered (C37)
+
+The user's answers of 2026-11-26 (the table of the nine: `docs/design/studies/cities-C37/README.md`). In Vidukin (seed 4):
+
+- **Name signs** on main and side streets only, a lane named in speech with no sign: 306 corner signs before, 98 after.
+- **More workplaces:** the quay and 5 quay landings along the waterfront, and 14 workshops among the houses
+  (the city's own workshop, `KitWorkshop`): 25 workplaces before, 39 after; at their own door 62 of 748 (8%) before,
+  0 of 748 (0%) after; game hours walked a person a day 1.35 (3.00) before, 1.25 (2.98) after (the most in brackets).
+- **The middle walk** between two doors 1.192 before, 1.188 after (the cross lanes 35 m apart).
+- **The yard:** a new ship is ordered here (one of the seven shipbuilding cities, D34's one price); its yard mends and refits (2 sailcloth, 3 flax and 4 hours a size).

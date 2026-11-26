@@ -1,4 +1,4 @@
-// The great cities' plans (C30), on seed 1's five cities and one each of the themes seed 1 does not draw on: the island keeps its landing, the site rules and a quay the ship can reach; the giant's ground is untouched; every street keeps its rank's grade but where it climbs as steps; no plot in the sea (but the hulks', which float), on a cliff or across a street; every plot fronts a street; the major roads are joined and reach the quay, the market and the great building; every plot is a short walk from a major road and from the market; what needs the water touches it; what smokes or stinks lies downwind (or by the theme's own twist) of every house of high standing; the streets are one network, a walk between two doors is at the middle at most 1.4 times the straight line and most are within 1.5, and every street a home fronts has a name (C35); every city lays all its poor houses; the same seed lays the same plan; and as the user answered (C37): the giant's pontoon is laid on its floating quay, name signs stand on main and side streets only (a lane keeps its name, said, with no sign), and every city has landings along its quay and workshops among its houses, in rows of two where its houses stand in rows (not the hulks' pack or the caps' rings round their stems).
+// The great cities' plans (C30), on seed 1's five cities and one each of the themes seed 1 does not draw on: the island keeps its landing, the site rules and a quay the ship can reach; the giant's ground is untouched; every street keeps its rank's grade but where it climbs as steps; no plot in the sea (but the hulks', which float), on a cliff or across a street; every plot fronts a street; the major roads are joined and reach the quay, the market and the great building; every plot is a short walk from a major road and from the market; what needs the water touches it; what smokes or stinks lies downwind (or by the theme's own twist) of every house of high standing; the streets are one network, a walk between two doors is at the middle at most 1.4 times the straight line and most are within 1.5, and every street a home fronts has a name (C35); every city lays all its poor houses; the same seed lays the same plan; and as the user answered (C37): the giant's pontoon is laid on its floating quay, name signs stand on main and side streets only (a lane keeps its name, said, with no sign), and every city has quay landings along its waterfront and workshops among its houses, in rows of two where its houses stand in rows (not the hulks' pack or the caps' rings round their stems).
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
@@ -239,7 +239,7 @@ public class CityPlanTests
     }
 
     [Test]
-    public void EveryCityHasALongQuayOfLandingsAndRowsOfWorkshopsAmongItsHouses()
+    public void EveryCityHasALongQuayOfQuayLandingsAndRowsOfWorkshopsAmongItsHouses()
     {
         foreach (var (what, shape, sites) in Cities())
         {
@@ -254,14 +254,14 @@ public class CityPlanTests
             }
             int rows = shops.Count(p => shops.Any(q => q != p && (q.at - p.at).magnitude <= p.width + CityPlans.PlotGap + CityLayouts.RowSlack[CityLayouts.RowSlack.Length - 1] + 0.5f));
             if (plan.theme.layout != CityLayout.Hulks && plan.theme.layout != CityLayout.CapsAndBridges) Assert.Greater(rows, 0, $"{what}: no workshop stands in a row");
-            Assert.LessOrEqual(plan.landings.Count, CityLayouts.LandingsMost, what);
-            foreach (var l in plan.landings)
+            Assert.LessOrEqual(plan.quayLandings.Count, CityLayouts.LandingsMost, what);
+            foreach (var l in plan.quayLandings)
             {
                 Assert.GreaterOrEqual((l - plan.quay).magnitude, CityLayouts.LandingApart - 1e-3f, what);
-                Assert.IsTrue(plan.landings.All(o => o == l || (o - l).magnitude >= CityLayouts.LandingApart - 1e-3f), what);
+                Assert.IsTrue(plan.quayLandings.All(o => o == l || (o - l).magnitude >= CityLayouts.LandingApart - 1e-3f), what);
                 Assert.IsTrue(plan.streets.Any(s => s.kind != CityStreetKind.Bridge && s.way.Nearest(l, out _) < 0.5f), $"{what}: a landing at {l} is on no street");
             }
-            TestContext.Out?.WriteLine($"{what}: {shops.Count} workshops ({rows} in rows) of {CityLayouts.WorkshopsWanted(plan)} wanted; the quay and {plan.landings.Count} landings");
+            TestContext.Out?.WriteLine($"{what}: {shops.Count} workshops ({rows} in rows) of {CityLayouts.WorkshopsWanted(plan)} wanted; the quay and {plan.quayLandings.Count} quay landings");
         }
     }
 

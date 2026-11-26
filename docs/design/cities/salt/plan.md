@@ -108,7 +108,7 @@ the near town, Peru (share 0.18, on salt pans), takes Nineduk's plan, house, roo
 of the 6 houses its people need, so it has 30 people. The middle town, Niduk (share 0.64, on a palm isle), takes the
 roof, colour and mark, and its plan and its stilt houses from its own island's best theme, the stilt city. The edge
 town, Nin (share 1.00, in a cloud jungle), takes only the colour and the mark; its plan, house and roof are the caps'.
-Each is in its own biome's materials, and none has a yard: the ship is ordered at the white grid's.
+Each is in its own biome's materials, and none has a yard; the white grid's yard mends and refits but builds no ship (C37), so its towns' ship is ordered at a shipbuilding city.
 
 ## This city's twist
 
@@ -194,3 +194,14 @@ standing, `d` dwelling, `p` poor dwelling.
 ```
 
 See also [architecture](architecture.md), [region](region.md), [the compendium](../README.md).
+
+## As the user answered (C37)
+
+The user's answers of 2026-11-26 (the table of the nine: `docs/design/studies/cities-C37/README.md`). In Nineduk (seed 9):
+
+- **Name signs** on main and side streets only, a lane named in speech with no sign: 126 corner signs before, 90 after.
+- **More workplaces:** the quay and 1 quay landings along the waterfront, and 20 workshops among the houses
+  (the city's own workshop, `KitWorkshop`): 23 workplaces before, 33 after; at their own door 73 of 751 (10%) before,
+  0 of 751 (0%) after; game hours walked a person a day 1.56 (2.99) before, 1.59 (3.00) after (the most in brackets).
+- **The middle walk** between two doors 1.230 before, 1.223 after (the cross lanes 35 m apart).
+- **The yard:** its mending slip mends and refits but builds no ship: "this yard builds no ships".

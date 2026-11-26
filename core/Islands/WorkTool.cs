@@ -49,7 +49,7 @@ public static class WorkTool
                 }
             int places = f.people.Where(q => q.work != null).Select(q => q.work).Distinct().Count();
             int corners = plan.signs.Count(s => s.on == "street corner");
-            int landings = 1 + plan.landings.Count;
+            int landings = 1 + plan.quayLandings.Count;
             int shops = plan.plots.Count(x => x.type.workshop);
             if (Environment.GetEnvironmentVariable("CITY_ROWS") == "1")
                 foreach (var x in plan.plots.Where(x => x.type.workshop))

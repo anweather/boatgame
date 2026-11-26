@@ -83,16 +83,17 @@ Racks (the works), Halihok Meadow (the fields).
 Laid on Per: the blowhole well-house, the scale-curing racks, the goat pen, the pontoon store and the sea-burial stair.
 Absent by design, and said so by the plan:
 
-- **No yard** (`giant.yardInstead`): "nothing is built or cut on the giant, and the ship is mended alongside the floating
-  pontoon". The giant is the only city of the nine without a yard; its pontoon stands in for one.
+- **The yard is the floating pontoon** (C37, the user's answer: the giant is one of the seven shipbuilding cities):
+  nothing is built or cut on the giant, so the plan lays the floating pontoon (`CityThemes.Pontoon`, 16 x 40) on its
+  floating quay, its head 2 m out from the landing; the ship is ordered, built and mended alongside it.
 - **No fish landing** (`giant.byDesign`): "the catch is landed on the floating pontoon, since nothing is built on the
   giant's wet flanks".
 
 ## The recipes each building is raised from
 
 Every building type is raised from the kit recipe of its own name in `City/GiantKit.cs` (`BuildingType.kit`, C36): none
-borrowed, none merged ([architecture.md](architecture.md) has the table). The ship is mended at the kit's floating
-pontoon, which no plan type names.
+borrowed, none merged ([architecture.md](architecture.md) has the table). The floating pontoon is a type of the
+plan since C37, raised from the kit's recipe of its name.
 
 ## Its towns
 
@@ -168,3 +169,14 @@ down the flanks; the `#` line from the quay climbs to the spine walk and the bro
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~...............                                                                                    
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~...............                                                                                   
 ```
+
+## As the user answered (C37)
+
+The user's answers of 2026-11-26 (the table of the nine: `docs/design/studies/cities-C37/README.md`). In Per (seed 1):
+
+- **Name signs** on main and side streets only, a lane named in speech with no sign: 86 corner signs before, 62 after.
+- **More workplaces:** the quay and 0 quay landings along the waterfront, and 36 workshops among the houses
+  (the city's own workshop, `KitWorkshop`): 23 workplaces before, 47 after; at their own door 201 of 1312 (15%) before,
+  60 of 1312 (5%) after; game hours walked a person a day 1.44 (3.00) before, 1.49 (3.00) after (the most in brackets).
+- **The middle walk** between two doors 1.219 before, 1.204 after (the cross lanes 35 m apart).
+- **The yard:** a new ship is ordered here (one of the seven shipbuilding cities, D34's one price), at the floating pontoon; its yard mends and refits (2 sailcloth, 3 flax and 4 hours a size).

@@ -180,3 +180,14 @@ dwelling, `p` poor dwelling.
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ```
+
+## As the user answered (C37)
+
+The user's answers of 2026-11-26 (the table of the nine: `docs/design/studies/cities-C37/README.md`). In Niras (seed 1):
+
+- **Name signs** on main and side streets only, a lane named in speech with no sign: 162 corner signs before, 52 after.
+- **More workplaces:** the quay and 0 quay landings along the waterfront, and 23 workshops among the houses
+  (the city's own workshop, `KitWorkshop`): 33 workplaces before, 50 after; at their own door 250 of 908 (28%) before,
+  6 of 908 (1%) after; game hours walked a person a day 1.15 (3.00) before, 1.38 (3.00) after (the most in brackets).
+- **The middle walk** between two doors 1.313 before, 1.308 after (the cross lanes 35 m apart).
+- **The yard:** a new ship is ordered here (one of the seven shipbuilding cities, D34's one price); its yard mends and refits (2 sailcloth, 3 flax and 4 hours a size).

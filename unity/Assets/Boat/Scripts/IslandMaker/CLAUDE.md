@@ -217,7 +217,8 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   sacred ground 25 m clear of any house; the inn within 160 m of the quay; the poorest quarter of the houses low and
   downwind, a fifth high, dry and upwind.
 - **Names and signs:** the city's name is on its quay (and over its gates where it has a bank), with its mark; a named
-  street's name at its two ends; each open shop's sign carries its picture and its name ("Kalinol's chandlery", a sail);
+  main or side street's name at its two ends (C37, the user's answer: a lane keeps its name, said in directions, with no
+  sign; `CityLayouts.Signed`); each open shop's sign carries its picture and its name ("Kalinol's chandlery", a sail);
   the great building carries the mark only; quarters are named but carry no sign (people say them). The street furniture
   is `plan.furniture` by kind: a well-head in the market, its stalls, troughs, bollards along the quay, lamp posts every
   25 m and benches every 60 m along the major roads, and the theme's own (rope lifts, lanterns, mooring piles, ladders).
@@ -237,8 +238,9 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   any street, or on the shore for what needs the water, from three points along every 3 degrees, stepped inland), joined
   by a **works spur** (a major road from the major roads, kept only if the majors stay one) where it lies off them, or
   stated in `plan.absent` with why; the fish landing may stand wholly on the beach (`BuildingType.wades`). Every theme
-  has a yard (the grid's mending slip, the caps' root slip and the cliff's cave slip added) but the giant's, whose stand-in
-  is the pontoon (`yardInstead`, `byDesign`). Every building type names its kit recipe (`BuildingType.kit`, `kitCity`;
+  has a yard (the grid's mending slip, the caps' root slip and the cliff's cave slip added), the giant's its floating
+  pontoon since C37 (`CityThemes.Pontoon`, `BuildingType.floating`: laid by `CityLayouts.Pontoon` on the floating quay's
+  line, its head 2 m out from the landing, not on the ground grid; `yardInstead` is left for towns). Every building type names its kit recipe (`BuildingType.kit`, `kitCity`;
   `CityThemes.HasRecipe`); since C36 a recipe of its own name (`CityThemes.OwnRecipe`), or one it is merged into where two
   types are one building (`==` in the kit line, `CityThemes.SameAs`). A yard is 16 x 40 (`YardWide`, `YardDeep`) and
   its recipe keeps the **ship's room** (`KitRecipe.ShipOn`). Towns after their city: `TownPlans.Lay` lays a town of 220 m
@@ -253,7 +255,7 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   it; the island's own paths count where they come within `ReachShare` 1.5 of the radius): its `PiecesApart`, `Gap`,
   `HomesApart`, `Walk` and `DoorRatios` (600 pairs of dwelling doors 30 m or more apart, by the streets over the
   straight line; `Middle`, `Share`). `CityLayouts.Rungs` lays **cross lanes** where the walk round from a street to the
-  next beside it is over `RungDetour` (1.6) times the line across (plus `RungSlack`), each `RungApart` (45 m) or more
+  next beside it is over `RungDetour` (1.6) times the line across (plus `RungSlack`), each `RungApart` (35 m since C37, 45 before) or more
   from the last between the same two streets: on open ground after `JoinEnds` and in each round of `Infill` (only from
   that round's new streets), then through the house rows at the end of `Houses` (`Through`: a lane may move up to
   `RungMostHouses` houses, laid again along it, kept only if as many are laid again or the city has houses to spare;
@@ -269,6 +271,20 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   `docs/design/studies/cities-C30/streets.md`; the `city` tool prints the network's line. `TownPlans.PlanOf` and
   `HouseOf` say whose plan and house a town lays (the giant's and the hulks' are laid only on their own ground), and the
   `towns` tool says it.
+- **More workplaces (C37, the user's answer):** a **long quay** of **quay landings** (`QuayLandings`: every street point
+  by the water within `LandingFromQuayMost` 420 m of the quay, `LandingApart` 70 m from it and from each other, at most
+  `LandingsMost` 8; `plan.quayLandings`, two bollards each, a quay spot of the talk's town named "the landing") and
+  **workshop rows** among the houses (`Workshops`, after the shops: one `workshop` for every `HousesAWorkshop` 8 houses
+  wanted, `WorkshopsWanted`; every theme's own `workshop` type, its house's size, `BuildingType.workshop`, not `Needed`,
+  zone Craft; laid on free frontage of a street that serves homes, where the nearest workplace (the market, the quay, a
+  landing, a works, shop, store, yard or the great building) is farthest and 45 m or more off, a house within
+  `WorkshopAmong` 40 m, in rows of two first (`Row`, a neighbour within `RowSlack` 4 m on a curved street) and singly
+  after; never taken from a house, so the homes and the walks between doors stay). The hulks' pack and the caps' rings
+  leave room for singles only. Tests: `CityPlanTests.EveryCityHasALongQuayOfQuayLandingsAndRowsOfWorkshopsAmongItsHouses`,
+  `NameSignsStandOnMainAndSideStreetsOnlyAndALaneIsNamedWithoutOne`, `TheGiantsPontoonIsLaidByThePlanOnItsFloatingQuay`;
+  the table before and after: `docs/design/studies/cities-C37/README.md`, `workplaces [seed:which ...]` (core/Islands).
+  Which yard orders, mends, refits, buys and salvages is the goals module's (`YardOffers`); the plan's half is
+  `CityTheme.buildsShips` (false for the grid and the hulks), which `YardOffersTests` holds to it.
 - **The great cities' buildings** (C31): `City/` holds each city's building types and furniture as building kit
   recipes, their looks from the biomes' entries, and a whole city's cost; `unity/docs/building-kit.md` has the detail,
   `CityBuildingsTests` the rules, `buildings <city|all> [folder]` the sheets.

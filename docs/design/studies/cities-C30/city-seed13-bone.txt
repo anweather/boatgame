@@ -1,22 +1,23 @@
 # Mawas, the bone city (bone), seed 13, square (17,4), 104.0 km from home
 island: Whalefall (whalefall), Huge Crescent, 506 m x1.3, peak 21 m, 1 beach, cliffs 0.31, reef None
 materials: walls of rib arches, frames of rib arches, roofs of kelp forest, panels of baleen, footings of vertebra boulders
-people 1478: 295 houses wanted (74 poor); 301 dwellings and shops laid; 310 buildings in all; 6 open inside
-size: 600 m across (3.1 min at the code's 3.2 m/s); land 57 % of the disc; the major roads 2675 m; free land inside the city (gardens and fields) 7.6 ha
+people 1478: 295 houses wanted (74 poor); 302 dwellings and shops laid; 328 buildings in all; 6 open inside
+size: 600 m across (3.1 min at the code's 3.2 m/s); land 57 % of the disc; the major roads 2675 m; free land inside the city (gardens and fields) 7.1 ha
 quay: on the dredged harbour; market 178 m from the quay; great building: rib hall at 21 m up, seeing the sea on 14 of 16 bearings; shipyard: spine slip
 zoning: by the wind: the try-works downwind at the tail on the wrack, the skull end upwind for the rich; major roads: a spine: one street along the island's long axis from the quay end to the skull
-buildings by type: baleen maker 1, baleen screen-house 1, bone carver 1, bone garden 1, bone store 1, fish landing 1, fishmonger 1, inn 1, kelp drying racks 1, kelp hut 74, oil seller 1, oil store 1, rib hall 1, rib house 222, spine slip 1, try-works 1
-plots by zone: Waterfront 2%, Market 1%, Craft 1%, Dwelling 95%, Civic 1%, Store 0%, Garden 0%; dwellings by standing: high 60, middle 162, low 74
-road by rank: Major 2675 m (22 pieces, 12 m wide, steepest 0.08), Minor 3632 m (38 pieces, 8 m wide, steepest 0.12), Lane 6605 m (145 pieces, 4 m wide, steepest 0.20); bridges 0 m
-what gave to fit the houses: 19 houses on narrower plots (5.5 m fronts, from 7 m) on both sides of every street and lane; round 1: 133 houses in a second row on 1251 m of back lanes and on 3182 m of new minor streets (92 pieces with their joins)
+buildings by type: baleen maker 1, baleen screen-house 1, bone carver 1, bone garden 1, bone store 1, fish landing 1, fishmonger 1, inn 1, kelp drying racks 1, kelp hut 74, oil seller 1, oil store 1, rib hall 1, rib house 223, spine slip 1, try-works 1, workshop 17
+plots by zone: Waterfront 2%, Market 1%, Craft 6%, Dwelling 91%, Civic 1%, Store 0%, Garden 0%; dwellings by standing: high 60, middle 163, low 74
+road by rank: Major 2675 m (22 pieces, 12 m wide, steepest 0.08), Minor 3969 m (42 pieces, 8 m wide, steepest 0.12), Lane 6985 m (160 pieces, 4 m wide, steepest 0.20); bridges 0 m
+what gave to fit the houses: 16 houses on narrower plots (5.5 m fronts, from 7 m) on both sides of every street and lane; round 1: 133 houses in a second row on 1245 m of back lanes and on 3519 m of new minor streets (107 pieces with their joins)
 works absent: none; major spurs laid to works: 4
 quarters: Tava Bay (market), Samuta Quay (harbour), Newa Tail (poor), Perith Skull (high), Salok Try-works (works), Fane Wrack (fields)
-named streets: 173 of 205 by their own name, 32 short joins by the name of the street they join, 0 unnamed; the major roads: Pel Street (48 m), Zen Street (245 m), Pon Street (275 m), Kevak Spine (96 m), Nemu Cross (66 m), Saval Street (429 m), Hata Road (484 m), Loholon Street (84 m), Nene Street (82 m), Tonolon Street (93 m), Sarur Street (81 m), Kekir Street (84 m), Wome Street (74 m), Sakir Street (73 m), Pelo Street (104 m), Raripar Street (64 m), Motar Street (59 m), Mawath Street (114 m), Sadul Street (51 m), Viru Street (22 m), Hak Street (24 m), Nera Street (25 m); the longest others: Logo Lane (Lane, 495 m), Mora Lane (Lane, 487 m), Wol Lane (Lane, 273 m), Keri Lane (Lane, 259 m), Pos Rib (Minor, 245 m), Rarath Rib (Minor, 205 m)
-the streets as one network (C35): one piece; a walk between two doors at least 30 m apart (600 pairs) is at the middle 1.40 times the straight line, 62 % of them within 1.5; laid for it: 2 joins of pieces apart, 52 cross lanes on open ground and 34 through the house rows (the houses they displaced laid again along them)
-open shops: Peva's inn (sign: a tankard and its name), Mago's baleen shop (sign: a comb and its name), Vir's fish shop (sign: a fish and its name), Ravath's oil shop (sign: a lamp and its name), Zehovak's bone shop (sign: a carved rib and its name)
-furniture: bench 43, bollard 6, lamp post 107, stall 12, trough 3, well-head 1
-signs: quay 1: the rib arch, the words "Mawas"; street corner 346: no picture, the words "Pel Street"; inn 1: a tankard, the words "Peva's inn"; baleen maker 1: a comb, the words "Mago's baleen shop"; fishmonger 1: a fish, the words "Vir's fish shop"; oil seller 1: a lamp, the words "Ravath's oil shop"; bone carver 1: a carved rib, the words "Zehovak's bone shop"; rib hall 1: the rib arch
-cost: settling the whole island 2830 ms of processor time; the city's plan alone 1220, 1080, 1100 ms of processor time (one thread, not tiled)
+named streets: 183 of 224 by their own name, 41 short joins by the name of the street they join, 0 unnamed; the major roads: Pel Street (48 m), Zen Street (245 m), Pon Street (275 m), Kevak Spine (96 m), Nemu Cross (66 m), Saval Street (429 m), Hata Road (484 m), Sarur Street (84 m), Sakir Street (82 m), Loholon Street (93 m), Faral Street (81 m), Mal Street (84 m), Modu Street (74 m), Satal Street (73 m), Suparik Street (104 m), Woseth Street (64 m), Toth Street (59 m), Mawath Street (114 m), Sadul Street (51 m), Sunonoth Street (22 m), Manor Street (24 m), Rin Street (25 m); the longest others: Logo Lane (Lane, 495 m), Mora Lane (Lane, 487 m), Wol Lane (Lane, 273 m), Keri Lane (Lane, 259 m), Pos Rib (Minor, 245 m), Rarath Rib (Minor, 205 m)
+the streets as one network (C35): one piece; a walk between two doors at least 30 m apart (600 pairs) is at the middle 1.32 times the straight line, 67 % of them within 1.5; laid for it: 2 joins of pieces apart, 64 cross lanes on open ground and 36 through the house rows (the houses they displaced laid again along them)
+the long quay and the workshops (C37): the quay and 3 quay landings (228 m, 299 m, 370 m from the quay); 17 workshops of 36 wanted, 12 of them in rows; name signs on 61 main and side streets, 122 lanes named without one
+open shops: Peva's inn (sign: a tankard and its name), Zehovak's bone shop (sign: a carved rib and its name), Mago's baleen shop (sign: a comb and its name), Vir's fish shop (sign: a fish and its name), Ravath's oil shop (sign: a lamp and its name)
+furniture: bench 43, bollard 12, lamp post 107, stall 12, trough 3, well-head 1
+signs: quay 1: the rib arch, the words "Mawas"; street corner 122: no picture, the words "Pel Street"; inn 1: a tankard, the words "Peva's inn"; bone carver 1: a carved rib, the words "Zehovak's bone shop"; baleen maker 1: a comb, the words "Mago's baleen shop"; fishmonger 1: a fish, the words "Vir's fish shop"; oil seller 1: a lamp, the words "Ravath's oil shop"; rib hall 1: the rib arch
+cost: settling the whole island 2270 ms of processor time; the city's plan alone 900, 860, 800 ms of processor time (one thread, not tiled)
 from above, north up, a column 6 m and a row 12 m: ~ sea, . beach, ^ cliff, , gardens and fields, _ pans, o caps, * market, Q quay, # major road, = minor street, - lane, : bridge, | the bank;
 plots by zone: W waterfront, M market, C craft, S store, G the great building, V civic or sacred, D dwelling of high standing, d dwelling, p poor dwelling
 ~~~~~~~~~~~~~~~~~~...........~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -43,40 +44,40 @@ Q..WWWWW-             .....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ##################ppp**********.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~...
 ##########pppp#######*********##..~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~......
 #########  ppp########*******#######~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~......  
-#####      ppp####pp##CCCp#-ppp..######~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~.......    
-#          ppp###pp==pCCC,ppppp,..-..####~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~.......       
-             ###p--====,,-CCCCpppp.....####~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~........         
-             ###===-ppp===CCCCpppMM,.-..-#####~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~........            
-            #####,p==ppp-pp==ppp-MMMdd---...####~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~......===               
-            #####ppp,pp==p,--====MMMd,d-dd-...######~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~.........===,,               
-          pppp###dddp-ddd======ppddd=============.######~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~...........,,===,,,,               
-           ddd####dd--ddd-,,ddddd============,---...-.######...~~~~~~~~~~~~~~~~~~~~~~~~.........==...,,,,,===,--,,,               
-             ######-d,dd,--d-ddd,dd,dd,d,dddVVVVVdddddd=..################.,,,................===,,,,,,====,,,,,-===              
-             ###,###--d,--ddd,=d---d---dddddVVVVVdddddd--,d-dd-DD...........,..==.......,,,,=======,,===,,,--,,===,               
-           d d##,##ddd,--d-ddd=d,,-dddd==d,,VVVVV,,--dd,ddd-d--DD-DD-----,,..,,==,,,,,,,,,===-,,,=====,,--,,,===,,,               
-           ddd######dd,,,dddd=ddd-ddd=====dddd,,,--,,dd,-dddd-DD==,DD-DDD,....,==,,,,,,===--,--,,,,====-,,--===,,,,               
-              d######ddd,,ddd=,,d-,==ddd,dd=dddd-=====----ddddD-==DDDDDDDDDD...==,,,,===--,,---,,--,,====,===,,,,,                
-             d d######dd,,,==dd---==,dddddd======dddd====dddd-,D======================,,,--,,----,---,,,===,,,,,,,                
-              d ###d,####,d==-dd===,-dddd,,d====ddddddd-===ddDDDDDDD,==,,,==,,,==,,,==,,,,,----,,,,,---,,-===,,,,=                
-              dddd##,ddd###ddd--,,ddd,--==ddd,dd=ddd,ddddd===DDD==---==---==---==-,,==,,,=================-,==,,==                
-               dd ###ddddd##ddddd--ddd=dd,,dD,--,,D==,,D,,,,======,,,==,,,==,,,==,,,=======,--,,,--,,,,,-,----,==                 
-                 dd###-d-==####ddd--=,,ddd,D-DDD,,,,==D,,,,,======,D,==,,,==,,,==,,,==,,,-,,--,,,--,,,====,,,,==                  
-                 ddd##ddddddddd##,dd--,dDD-DD,D,,DDDDD,DDDD==,,,====,==---==,,,==,,,===================,,--,,==                   
-                 ddd##ddd---dddd###dddd-D-,,D,D,D,,=DDDD,D==----==DDD==,,,==,,,==,,,,==,,-,,,,==,,-,,,,,,--,==                    
-                 ddd##,,--,,--ddd###ddddDD--DDDDD==DD--==D-DD,,D==--,==,,,==,,,==,,,,==,,--,,,==,,-==========                     
-                 ddd##ddddddd,--ddddD###D##,,,-D==DDD====,D,-DD,--,,,==,,,==---==-,,,==-------=======,,,-,,,                      
-                  d##dddddddd,,dd-dDDD,D#GGGG,D==DDD=DDDD==,,,------===,,===,,===-,,,==,,,-,,,==,,,-,,,,-,                        
-               d d###dd  ,,,,dd,==dd--D,,GGGG,==,,==DD,D--====-,,,,,,=----=---===-,,,,==,,-,,,============                        
-              dd###d d     ,,dd=ddd-DDD,,GGGGG,DD====,--,,,--===,,,,--,,,,==,,,,--,,,,-,,,-,,,==,,,,,,,                           
-              dd##dd        ,d=d===,DDD,,,GGGGGDD,,,===,,--,,,,===--,,,,,,==,,===================,,,,,                            
-             ddd##ddd         ,,,,,====,,,,GGGG,,,,--,,===,,,,--,===,,,,,,========--,,,--,,-,,,==,,,                              
-             ddd### dd  d        ,,==,====,GGGGG,-----,,,===--,,,--===----==,,,-,,--,,,--,,-,,,==                                 
-               ddd#####dddddd     ==,,,,,====,,--,,,,,--,,====,--,,,,--,,,======================---                               
-               d     #d###dd          ,,,,,,====,,,,,,,,===,,===,,,,,-,,,,,==,,-,,,,,,,,,,,,       --                             
-                     ddd d##             ,,,,,,,--,,,,===,,,,,,========,,,,==,,-,,,,,,,,,             --                          
-                        dd                   ,,,,,--,===,,,,,,,,===,,==============,,                  --                         
-                                                   ===,,,,,,,,,,==,,,,,,,,,==,,                       -                           
-                                                                ==                                ---                             
+#####  C   ppp####pp#######,ppp-.######~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~.......    
+#          ppp###pp==pp--,Cppppppp.--####~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~.......       
+             ###p--====CCCC,ppppppp-...####~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~........         
+             ###===,ppp==pp-ppppppp,....-#####~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~........            
+            #####,p==ppp-pp=ppp,M--MMM---...####~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~........                
+            #####p--,====p,--=====MMM,d-dd-...######~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~....======,,,,               
+          dddd###---CCC--======ddd-==============.######~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~........===,,,======               
+           ddd####dddd-ddd,,ddddd============,---.-.-.######...~~~~~~~~~~~~~~~~~~~~~~~~..............===,,,--==,,,==              
+             ######-dddd,d-d-ddddd-,dd,d,dddVVVVVdddddd=..################.,,,...................,=====,---,,==---==              
+             ###,###,----,ddddd,d------dddddVVVVVdddddd--,d-dd-DD...........,...........,,,,,,,,===,===,,---,==,--,               
+           d d##,###dddddd---==ddd,-ddddd-,,VVVVVddddd==,dddd--DD--------=======,,,,,,,,,,,,,,===,--==,--,,-===,--,               
+           ddd######dd,,ddddd==,ddddd,dddddd,,,,,dddddd=d,d-,dDD-DDDDDD-DDDCC-,,===========,===,--,,==---,====,,-,,               
+              d######---,,,dd==dd,-dddddd-,d,,,,,,,dddd=ddd-,dDDDDDDDDD-DD..---==,,,--,,,,===,,,,,-==,,,,,====,--,                
+             d d#######ddd--=d=========ddddddddd,,,dddd============DD===DD=--,,==,,,-----,,----,,,,===========,-,,                
+              d ###d,###dd,,==dd-d,,dd,=ddd===d==,,,,,=ddddddddD=DDDDD=,-,,-,,,==,,--,,,,,--,,,,,,-==,,,,==,=======               
+              dddd##,ddd###ddd---dddddd-ddddd,-dddddCC==ddd===,,==,,,==-------========,,,,-,,,,,,,==-,,--====,-,,                 
+               dd ###ddddd##ddddd-dddd-ddd,D,-ddDDDDDDD=,,===DDDD==========-,,==,,,,================-,,,,==,,--,                  
+                 dd###-d--=####dd,,d,,-dddDDDDDDD,,-DDD=,,,,,-,,==,,,==,--,---==----==,,,==,,,--,,,--,,,==,,,-,,                  
+                 ddd##ddddd,ddd##dddd-=====================================,,===,,,,==---==-----,,,-,,,,=======                   
+                 ddd##ddd---dddd###,,d,----,-DCCC==D,,=DDDDC=DDDD=CCC==,,,--,==,,,,,==,,,==,,,-,,,,-----==,,,,                    
+                 ddd##,,--,,--ddd####dddDDDD-DDDD==D----DDD==DDDD=,CC==,,,--,==-----==,,,=======,,--,,,==,,,,                     
+                 ddd##ddddddd,--ddddD###D##--D-DD==DDD-DDDD==D,,==,,,==,,,--,,,--,,==---==,,,-==============                      
+                  d##ddddddddCCdd-dDDD,D#GGGG,,,D==,DDDDDD,==DDDD=,,,==,,,-,,,,-,,,==,,,==-,,-,,,,-==,,,,,                        
+               d d###dd  ,,,,dd,==DD--D,,GGGG,,CCC====================================,,==,,,-,,,,-==,,,,                         
+              dd###d d     ,,dd=ddD-DDD,,GGGGG,CCC==,,--CCC==,,CCCC,,,,,,---,,,,,,,===========,,---==,,                           
+              dd##dd        ,d=d===,DDD,,,GGGGG,,,==,===CCC====CCCC====,,--,-,,,,--==,,====,,===--==,,                            
+             ddd##ddd         ,,,,,==CCC,,,GGGG,,,=======,===,,,==,,,,===-------,,,,=====,,,,,===-==                              
+             ddd### dd  d        ,,==,====,GGGGG,,==,,,,,,===,,,==,,===,===,,,--,====,,,,,,,,,,,== --                             
+               ddd#####dddddd     ==,,,,,====,,,,,===,,,,-==,,,,=====-,,,,==,,====,,,,,,,,,,,,,      -                            
+               d     #d###dd          ,,,,,,====---,==---,,--,====,,,,--,--====,,--,,,,,,,,,          --                          
+                     ddd d##             ,,,,,,,,,,,,===,,,,===,========-,,,,==,,,--,,,,,               -                         
+                        dd                   ,,,,,,,,,======,,,,==,,=================                  --                         
+                                                   ,,,,,==,,,,,,==,,,,,,,,,,,,, =                     -                           
+                                                         =      ==                                ---                             
                                                                                               ---                                 
                                                                                             --                                    
                                                                                          --                                       
