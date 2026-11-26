@@ -11,8 +11,15 @@ export const files = ['README.md', 'region.md', 'materials.md', 'architecture.md
 export const lists = ['greetings', 'leaveTakings', 'yes', 'no', 'thanks', 'oaths', 'sayings', 'tics', 'landmarks', 'neverSaid'];
 export const keys = ['theme', 'name', 'rhythm', ...lists, 'ownWords'];
 
+export function constantsIn(source) {
+  const named = new Map();
+  for (const line of source.matchAll(/const string ([^;]+);/g)) for (const m of line[1].matchAll(/([A-Za-z_]\w*)\s*=\s*"([^"]*)"/g)) named.set(m[1], m[2]);
+  return named;
+}
+
 export function themesIn(source) {
-  return [...source.matchAll(/\bT\(\s*"([a-z]+)"\s*,\s*"([^"]+)"/g)].map((m) => ({ id: m[1], name: m[2] }));
+  const named = constantsIn(source);
+  return [...source.matchAll(/\bT\(\s*(?:"([a-z]+)"|([A-Za-z_]\w*))\s*,\s*"([^"]+)"/g)].map((m) => ({ id: m[1] ?? named.get(m[2]), name: m[3] })).filter((t) => t.id);
 }
 
 export function kitsIn(sources) {

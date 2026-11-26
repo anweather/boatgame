@@ -1,7 +1,10 @@
 // The city compendium's guard's tests (C34, tools/work/cities.mjs): the repository's compendium holds every theme in the code, and a missing folder, a missing file, a voice that does not parse and a voice that lacks a key each fail.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { faults, faultsHere, files, folderOf, keys, kitsIn, themesIn, voiceFaults } from './cities.mjs';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { root } from '../lib/machine.mjs';
+import { faults, faultsHere, files, themesFile, folderOf, keys, kitsIn, themesIn, voiceFaults } from './cities.mjs';
 
 const source = 'var chalk = T("chalk", "the chalk city", "downs", CityLayout.StreetAndPlots,\n var cone = T("cone", "the terraced cone", "cone",';
 const voice = (over = {}) => JSON.stringify({ theme: 'chalk', name: 'the chalk city', rhythm: 'slow', greetings: ['a'], leaveTakings: ['a'], yes: ['a'], no: ['a'], thanks: ['a'], oaths: ['a'], sayings: Array(10).fill('a'), tics: ['a'], landmarks: ['a'], neverSaid: ['a'], ownWords: [{ word: 'a', meaning: 'b' }], ...over });
@@ -16,8 +19,14 @@ test('the compendium in the repository holds every city theme in the code', () =
   assert.deepEqual(faultsHere(), []);
 });
 
-test('the themes are read from the code by their ids', () => {
+test('the themes are read from the code by their ids, a constant id too', () => {
   assert.deepEqual(themesIn(source).map((t) => t.id), ['chalk', 'cone']);
+  const consts = 'public const string Giant = "giant", Hulks = "hulks";\n var giant = T(Giant, "the city on the giant\'s back", "giant", CityLayout.Girths,\n var hulks = T(Hulks, "the city of lashed hulks", null,';
+  assert.deepEqual(themesIn(consts).map((t) => t.id), ['giant', 'hulks']);
+});
+
+test('the code holds nine themes today', () => {
+  assert.equal(themesIn(readFileSync(path.join(root, themesFile), 'utf8')).length, 9);
 });
 
 test('a whole compendium has no faults', () => {

@@ -1,0 +1,52 @@
+{
+  "theme": "giant",
+  "name": "the city on the giant's back",
+  "rhythm": "The askers: soft, hushed, short level sentences, nearly everything said as a question, because nothing they stand on is theirs and a loud word could wake it.",
+  "greetings": ["Are you lightly aboard?", "Is the back easy with you?", "You've come up from the pontoon, have you?", "Still here?"],
+  "leaveTakings": ["Go lightly?", "Will the sea have you kindly?", "Until the hour?", "Mind your knots?"],
+  "yes": ["Would it be otherwise?", "Could it be anything else?", "a slow nod with the eyes closed"],
+  "no": ["Would that sit well with the back?", "Is that ours to do?", "a hand laid flat and still on the nearest rope"],
+  "thanks": ["You walked softly for me?", "Light on you?", "a touch to the lashing knot worn at the throat"],
+  "oaths": ["By its long sleep?", "On my knot?"],
+  "sayings": [
+    "Would you cut the rope you ride on?",
+    "Who drives a stake in his own bed?",
+    "What is a city that cannot move?",
+    "Is a knot ever finished?",
+    "Does the chart know where we are? Do we?",
+    "Why stand when the girth will hold you?",
+    "Who shouts on the brow?",
+    "Will the spout wait for you?",
+    "Is a fire on the hide worth the hide?",
+    "Isn't a scale only yours once it falls?",
+    "Which way is downwind on a turning back?",
+    "Lash it light, lash it twice?",
+    "Does the sea ask the giant which way?"
+  ],
+  "ownWords": [
+    { "word": "the back", "meaning": "the city and the giant together; home" },
+    { "word": "the sleeper", "meaning": "the giant; also 'the old one'" },
+    { "word": "the hour", "meaning": "the giant's hour, when its eye opens and the city turns" },
+    { "word": "looking about", "meaning": "the giant's eye open" },
+    { "word": "a girth", "meaning": "one of the great ropes across the back, and the street along it" },
+    { "word": "a knot", "meaning": "one girth's width, used to count distance along the spine" },
+    { "word": "to sit to the post", "meaning": "to hold a girth post through the hour" },
+    { "word": "shed", "meaning": "a scale that has fallen of itself, the only kind one may take" },
+    { "word": "a rider", "meaning": "one of the people; a new rider is a stranger who asked leave" },
+    { "word": "lightly aboard", "meaning": "welcome, with leave given" },
+    { "word": "the spout", "meaning": "dawn; before the spout means very early" },
+    { "word": "a bite", "meaning": "a lashing pulled too tight, that could hurt the hide" },
+    { "word": "the down-flank", "meaning": "the low wet side, where the racks, the pens and the poor are" },
+    { "word": "tying up", "meaning": "coming to stay; also a rude stranger's boat tied to the hide" }
+  ],
+  "tics": [
+    "ends nearly every sentence as a question",
+    "hums softly before answering",
+    "keeps a hand on a rope or a girth post while talking",
+    "glances at the brow before saying anything that matters",
+    "ties and unties a cord between the fingers while listening",
+    "lays a flat hand on the air downward at a loud voice, asking for hush"
+  ],
+  "landmarks": ["the brow house", "the spine walk", "the tail", "the blowhole well", "the pontoon", "the curing racks", "the goat pens", "the sea-burial stair", "the count of girths (knots) from the brow or the tail", "the dry side and the down-flank"],
+  "neverSaid": ["hammer, nail or stake, about the back", "awake, about the giant", "this island", "a shouted name", "it will", "I own"]
+}
