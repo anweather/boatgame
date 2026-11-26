@@ -17,7 +17,7 @@ public sealed class BoatFire
     readonly int[][] sailPatches;
     readonly Patches.Skin[] masts;
     readonly float[] smokedAt;
-    readonly bool[] down;
+    readonly bool[] down, floors;
     float given;
 
     public double FirstSmoke { get; private set; } = -1.0;
@@ -54,6 +54,8 @@ public sealed class BoatFire
         sailPatches = new int[bySail.Length][];
         for (int m = 0; m < bySail.Length; m++) sailPatches[m] = bySail[m].ToArray();
         down = new bool[masts.Length];
+        floors = new bool[set.Skins.Count];
+        foreach (var skin in set.Skins) floors[skin.index] = IsFloor(set, skin);
     }
 
     public static System.Func<Vector3, float> StillSea(float level, float heelDegrees) =>
@@ -140,6 +142,54 @@ public sealed class BoatFire
             if (round) return true;
         }
         return false;
+    }
+
+    public const float ThroughReach = 0.3f;
+
+    public static bool IsFloor(Patches set, Patches.Skin skin)
+    {
+        if (skin.Count == 0 || skin.cols < 2 || skin.rows < 2 || BoatPatches.RoleOf(skin).part != BoatPatches.Part.Other) return false;
+        float y = set.PlaceOf(skin.first).y;
+        for (int i = skin.first; i < skin.End; i++)
+            if (Mathf.Abs(set.PlaceOf(i).y - y) > 1e-3f) return false;
+        return true;
+    }
+
+    public bool IsFloor(int i) => floors[set.SkinOf(i).index];
+
+    public int Beneath(int i)
+    {
+        var p = set.PlaceOf(i);
+        var skin = set.SkinOf(i);
+        float reach = Mathf.Max(ThroughReach, set.SizeOf(i) * 0.75f);
+        int best = -1;
+        float highest = float.NegativeInfinity;
+        for (int j = 0; j < set.Count; j++)
+        {
+            var q = set.PlaceOf(j);
+            if (set.SkinOf(j) == skin || q.y >= p.y - 0.05f || q.y <= highest) continue;
+            var s = set.SkinOf(j);
+            if (!floors[s.index] && BoatPatches.RoleOf(s).part != BoatPatches.Part.Hull) continue;
+            if (new Vector2(q.x - p.x, q.z - p.z).sqrMagnitude > reach * reach) continue;
+            highest = q.y;
+            best = j;
+        }
+        return best;
+    }
+
+    public bool Drops(Vector3 at, float size)
+    {
+        float reach = Mathf.Max(size * 0.5f, 0.01f);
+        int under = 0;
+        for (int i = 0; i < set.Count; i++)
+        {
+            if (!IsFloor(i)) continue;
+            var q = set.PlaceOf(i);
+            if (Mathf.Abs(q.y - at.y) > 0.3f || new Vector2(q.x - at.x, q.z - at.z).magnitude > reach) continue;
+            if (!Harms(i)) return false;
+            under++;
+        }
+        return under > 0;
     }
 
     public bool MastDown(int m) => m >= 0 && m < down.Length && down[m];

@@ -19,14 +19,14 @@ public sealed class PatchMaterial : System.IEquatable<PatchMaterial>
         this.soakedDries = soakedDries;
     }
 
-    public static readonly PatchMaterial Plank = new("plank", 100f, 30f, 16f, 15f, 600f, 1200f);
-    public static readonly PatchMaterial MastTimber = new("mast timber", 140f, 120f, 20f, 30f, 900f, 1800f);
-    public static readonly PatchMaterial Canvas = new("canvas", 50f, 8f, 40f, 5f, 120f, 300f);
+    public static readonly PatchMaterial Plank = new("plank", 100f, 120f, 3.6f, 5f, 600f, 1200f);
+    public static readonly PatchMaterial MastTimber = new("mast timber", 140f, 480f, 5.5f, 10f, 900f, 1800f);
+    public static readonly PatchMaterial Canvas = new("canvas", 50f, 32f, 10f, 3f, 120f, 300f);
     public static readonly PatchMaterial Thatch = new("thatch", 40f, 15f, 60f, 6f, 300f, 900f);
-    public static readonly PatchMaterial TarredPlank = new("tarred plank", 75f, 45f, 24f, 10f, 600f, 1200f);
+    public static readonly PatchMaterial TarredPlank = new("tarred plank", 75f, 180f, 10f, 4f, 600f, 1200f);
     public static readonly PatchMaterial Wattle = new("woven wall", 60f, 20f, 30f, 8f, 400f, 900f);
 
-    public static readonly PatchMaterial Pitch = new("pitch", 30f, 60f, 40f, 0f, 600f, 1200f);
+    public static readonly PatchMaterial Pitch = new("pitch", 30f, 240f, 10f, 0f, 600f, 1200f);
 
     public static readonly PatchMaterial[] All = { Plank, MastTimber, Canvas, Thatch, TarredPlank, Wattle, Pitch };
 
