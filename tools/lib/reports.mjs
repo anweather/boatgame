@@ -34,7 +34,7 @@ export function pennantRows(text) {
     const m = /clock=([\d.]+)/.exec(line);
     if (!m) continue;
     const boats = {};
-    for (const p of line.matchAll(/\| ([^|]+?) at \([^)]*\) [^|]*?pennant=(-?[\d.]+)\/(-?[\d.]+)/g)) boats[p[1]] = { yaw: parseFloat(p[2]), droop: parseFloat(p[3]) };
+    for (const p of line.matchAll(/\| ([^|]+?) at \([^)]*\) [^|]*?pennant=(-?[\d.]+)\/(-?[\d.]+)( stowed)?/g)) if (!p[4]) boats[p[1]] = { yaw: parseFloat(p[2]), droop: parseFloat(p[3]) };
     const w = /wind toward [-\d.]+ at ([\d.]+)/.exec(line);
     if (Object.keys(boats).length) out.push({ clock: parseFloat(m[1]), boats, wind: w ? parseFloat(w[1]) : NaN });
   }

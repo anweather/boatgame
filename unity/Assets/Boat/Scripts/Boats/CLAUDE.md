@@ -168,6 +168,13 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   once a second (`Boat.WindAt`, `PennantOwnWindPast`, B275): the sea's own
   wind is the one round the view, and a joiner 900 m off saw the host's
   pennant 105 degrees off.
+  A boat resting on the host (`Boat.Settle`: alongside, tied up) turns her
+  pennant too (`Boat.ShowPennant`, and the ship's other masts', `FollowPennants`),
+  where before it stood still on the host while every copy turned it: the
+  ship alongside heeled read 90.7 degrees apart on the joiner, 9.5 after
+  (`net.mjs ship`). The two-player check leaves stowed boats out (the NET report's
+  " stowed"): a hidden boat's pennant is never drawn, and a raft unbuilt by a
+  load read 41.8 degrees apart that no one could see.
 - **The ship (B247; since B260 its hull, weight and masts are the plan's, below, and the numbers here are B247's):** `BoatDesign.Ship`, a planked hull 20 m long, 5.5 m wide and 1.25 m deep with little sheer
   (0.2 m: with more, its ends rose over the eye and the sea showed inside the hull past the lid's mask), 14 t with its
   ballast low (its centre of mass 0.05 m over the bottom), a 1.3 m keel, a deck 0.45 m under the gunwale that the crew

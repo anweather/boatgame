@@ -964,6 +964,11 @@ public class Boat : MonoBehaviour
                 Bilge.Still(transform.InverseTransformDirection(Vector3.down));
                 ShowBilge();
             }
+            if (sailVisual != null)
+            {
+                ShowPennant();
+                FollowPennants();
+            }
             return;
         }
         ShowBilge();
@@ -974,11 +979,16 @@ public class Boat : MonoBehaviour
         float flutter = Sail.Luffing ? Mathf.Sin(GameClock.Time * 23f) * 2f + Mathf.Sin(GameClock.Time * 37f) * 1f : 0f;
         boomVisual.localRotation = Quaternion.Euler(0f, -(Sail.Boom + flutter), 0f);
         ShapeSail(GameClock.Step);
+        ShowPennant();
+        FollowRigs();
+    }
+
+    void ShowPennant()
+    {
         var w = PennantWind();
         if (w.magnitude > PennantTurnsFrom) pennantWay = w.normalized;
         float droop = PennantHangs * Mathf.Deg2Rad * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(PennantLimpBelow, PennantStreamsFrom, w.magnitude)));
         pennant.localRotation = Quaternion.LookRotation(pennantWay * Mathf.Cos(droop) + Vector3.down * Mathf.Sin(droop), Vector3.up);
-        FollowRigs();
     }
 
     // The water in the hull: a level surface as high as it's filled, run to the low side. A crew can
@@ -1330,6 +1340,12 @@ public class Boat : MonoBehaviour
             }
             otherRigs.Add(o);
         }
+    }
+
+    void FollowPennants()
+    {
+        foreach (var o in otherRigs)
+            if (o.pennant != null) o.pennant.localRotation = pennant.localRotation;
     }
 
     void FollowRigs()
