@@ -25,6 +25,9 @@ public enum BuildingRole
     Shipyard,
     Store,
     Sacred,
+    Market,
+    Street,
+    Furniture,
 }
 
 public enum CityZone

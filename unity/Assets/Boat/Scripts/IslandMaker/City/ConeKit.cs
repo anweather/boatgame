@@ -1,0 +1,273 @@
+using UnityEngine;
+
+// The terraced cone (C31; the design's A.2): dressed ropy-lava walls with clinker corners below, light pumice storeys above, ohia beams, flat roofs walked on behind lava parapets, tree-fern rafters and pioneer-fern awnings; the terrace house with its red ohia in a lava trough, the fire temple's stepped platform and court, the forge vaulted into the terrace face, the bath house, the obsidian market, the plume watchtower, the stair street and its gate; and its furniture, lava benches, pumice beds under fern, lava tables, ohia chests, pumice oil lamps, the lava oven, the knappers' stalls, an anvil, a quench tub, a goat's tether stone, and its signs: an obsidian blade hung from an ohia bracket over a board whose letters are burnt in with a hot iron.
+public static class ConeKit
+{
+    const string Id = "cone";
+    const string Lava = "cone.lava", Clinker = "cone.clinker", Pumice = "cone.pumice", Ohia = "cone.ohia", TreeFern = "cone.treefern", Fern = "cone.fern", Sulphur = "cone.sulphur", Obsidian = "cone.obsidian";
+    const float Thick = 0.5f, Inset = 0.3f;
+
+    public static readonly KitCity City = new KitCity(Id, "cone", "calderatown", "the terraced cone", "letters burnt into an ohia board with a hot iron",
+        new[]
+        {
+            new KitType("terrace house", BuildingRole.House, false, 6f, 10f, House, "a lava floor and a pumice floor backed into the terrace, a flat roof walked on, a red ohia in a lava trough at the door"),
+            new KitType("fire temple", BuildingRole.Great, true, 22f, 22f, Temple, "the great building: three lava courses stepped up to a court open to the plume, a fire kept on it, pumice pillars round"),
+            new KitType("obsidian market", BuildingRole.Market, true, 16f, 12f, Market, "the widest terrace: knapping floors and stalls under fern awnings on ohia posts"),
+            new KitType("forge", BuildingRole.Shop, true, 6f, 10f, Forge, "a lava vault into the terrace face, glowing at night: the forge, the anvil, the quench tub"),
+            new KitType("bath house", BuildingRole.Shop, true, 10f, 12f, Bath, "pumice walls and roof over a hot spring's pool, lava benches round it, a steam vent on top"),
+            new KitType("plume watchtower", BuildingRole.Street, false, 4f, 4f, Watchtower, "a slim pumice tower at the rim, open at the top where the fire-keepers read the plume"),
+            new KitType("stair-street gate", BuildingRole.Street, false, 6f, 2f, Gate, "a lava arch on clinker feet over the stair street, every tenth terrace"),
+            new KitType("stair street", BuildingRole.Street, false, 3f, 12f, StairStreet, "a flight of lava steps between clinker cheeks, climbing a terrace"),
+        },
+        new[]
+        {
+            new KitType("lava bench", BuildingRole.Furniture, false, 1.8f, 0.5f, Bench, "a ropy-lava slab on two pumice blocks, warm in the sun; sit"),
+            new KitType("pumice bed", BuildingRole.Furniture, false, 2f, 1f, Bed, "a pumice-block platform under a mattress of dry pioneer fern; lie"),
+            new KitType("lava table", BuildingRole.Furniture, false, 1.4f, 0.8f, Table, "a dressed lava slab on pumice legs"),
+            new KitType("ohia chest", BuildingRole.Furniture, false, 0.9f, 0.5f, Chest, "a chest of hard red ohia"),
+            new KitType("pumice lamp", BuildingRole.Furniture, false, 0.3f, 0.3f, Lamp, "an oil cup cut from pumice on an ohia post"),
+            new KitType("lava oven", BuildingRole.Furniture, false, 1.4f, 1.4f, Oven, "a clinker ring under a lava dome: the hearth and the bread oven"),
+            new KitType("knapper's stall", BuildingRole.Furniture, false, 2f, 1.4f, Stall, "a lava counter under a fern awning on ohia poles, obsidian blades laid out"),
+            new KitType("anvil", BuildingRole.Furniture, false, 0.6f, 0.4f, Anvil, "a lava block on a tree-fern stump"),
+            new KitType("quench tub", BuildingRole.Furniture, false, 0.7f, 0.7f, Quench, "an ohia tub of water by the forge"),
+            new KitType("ohia trough", BuildingRole.Furniture, false, 1.2f, 0.6f, Trough, "a lava trough by a door with a red-blossomed ohia in it"),
+            new KitType("tether stone", BuildingRole.Furniture, false, 0.5f, 0.5f, Tether, "a lava block with a rope ring where the stair's goats wait"),
+            new KitType("sign", BuildingRole.Furniture, false, 1.4f, 0.5f, SignPiece, "an obsidian blade hung from an ohia bracket over a board with burnt letters"),
+        });
+
+    static void House(KitRecipe r)
+    {
+        var v = r.variant;
+        float w = r.frontage - Inset * 2f, d = Mathf.Min(r.depth - Inset * 2f, 8f), low = 2.6f, upper = v.tall == 1 ? 2.6f : 0f;
+        float door = v.DoorAt(0f, w, KitBuildings.DoorWide);
+        KitBuildings.Shell(r, Lava, Clinker, null, Inset, Inset, w, d, low, Thick, 0f, KitBuildings.Front(r, w, door, 2, 0.9f));
+        r.Door(Inset + door, KitBuildings.DoorWide, KitBuildings.DoorHigh, Inset);
+        float top = low;
+        if (upper > 0f)
+        {
+            r.floor = low;
+            KitBuildings.Shell(r, Pumice, null, null, Inset, Inset, w, d, upper, 0.4f, 0f, new[] { new KitOpening(0.8f, 0.8f, 1.1f, 0.8f), new KitOpening(w - 1.6f, 0.8f, 1.1f, 0.8f) });
+            r.floor = 0f;
+            top += upper;
+        }
+        for (float x = Inset + 0.5f; x < Inset + w; x += 1.2f) KitParts.Beam(r, Ohia, new Vector3(x, top - 0.1f, Inset), new Vector3(x, top - 0.1f, Inset + 0.35f), 0.15f, false);
+        KitParts.FlatRoof(r, Lava, Lava, new Vector3(Inset, top, Inset), w, d, 0.25f, 0.9f, 0.25f);
+        if (v.extra == 1)
+        {
+            float x0 = Inset + 0.4f, z0 = Inset + d * 0.5f;
+            KitParts.Post(r, Ohia, new Vector3(x0, top + 0.25f, z0), 2f, 0.12f);
+            KitParts.Post(r, Ohia, new Vector3(x0 + 2f, top + 0.25f, z0), 2f, 0.12f);
+            KitParts.Post(r, Ohia, new Vector3(x0, top + 0.25f, z0 + 2f), 2f, 0.12f);
+            KitParts.Post(r, Ohia, new Vector3(x0 + 2f, top + 0.25f, z0 + 2f), 2f, 0.12f);
+            KitParts.Panel(r, Fern, new Vector3(x0 - 0.1f, top + 2.25f, z0 - 0.1f), new Vector3(x0 + 2.1f, top + 2.35f, z0 + 2.1f));
+        }
+        r.Place(KitBuildings.Furniture(Id, "ohia trough"), Inset + (v.door == 0 ? w - 0.8f : 0.8f), 0.35f + 0f, 0f, 0f);
+        r.Block(SolidShape.Box, Lava, new Vector3(Inset, 0f, Inset), new Vector3(Inset + w, low, Inset + d));
+        if (upper > 0f) r.Block(SolidShape.Box, Pumice, new Vector3(Inset, low, Inset), new Vector3(Inset + w, top, Inset + d));
+        r.Block(SolidShape.Box, Lava, new Vector3(Inset, top, Inset), new Vector3(Inset + w, top + 0.9f, Inset + d));
+    }
+
+    static void Temple(KitRecipe r)
+    {
+        float w = r.frontage, d = r.depth, step = 1.2f, inset = 1.6f;
+        for (int k = 0; k < 3; k++)
+        {
+            float o = inset * k + 0.2f;
+            KitBuildings.Slab(r, KitPart.Floor, Lava, new Vector3(o, k * step, o), new Vector3(w - o, (k + 1) * step, d - o));
+        }
+        float top = 3f * step, c0 = inset * 2f + 0.2f;
+        KitParts.Stair(r, Lava, Clinker, new Vector3(w * 0.5f - 1.5f, 0f, 0.4f), 3f, c0 - 0.4f, 0f, top, true);
+        r.floor = top;
+        r.Door(w * 0.5f, 3f, 3f, c0);
+        float cw = w - c0 * 2f, cd = d - c0 * 2f;
+        KitParts.Wall(r, Lava, Clinker, null, new Vector3(c0, top, d - c0 - 0.6f), true, cw, 4.5f, 0.6f, 0f);
+        for (int i = 0; i <= 4; i++)
+        {
+            float x = c0 + 0.4f + (cw - 0.8f) * i / 4f;
+            KitParts.Tower(r, Pumice, Lava, new Vector3(x, top, c0 + 0.4f), 0.6f, 0.6f, 3.6f, TowerHead.Cap, 0.3f, 1.3f);
+            KitParts.Tower(r, Pumice, Lava, new Vector3(x, top, c0 + cd * 0.5f), 0.6f, 0.6f, 3.6f, TowerHead.Cap, 0.3f, 1.3f);
+        }
+        KitBuildings.Inner(r, Obsidian, null, c0 - 0.3f, c0 - 0.3f, cw + 0.6f, cd + 0.6f, 0.3f, 0f);
+        r.Place(KitBuildings.Furniture(Id, "lava oven"), w * 0.5f, c0 + cd * 0.7f, 0f);
+        r.Place(KitBuildings.Furniture(Id, "lava bench"), c0 + 1.6f, c0 + cd * 0.75f, 90f);
+        r.Place(KitBuildings.Furniture(Id, "lava bench"), w - c0 - 1.6f, c0 + cd * 0.75f, 270f);
+        r.Place(KitBuildings.Furniture(Id, "pumice lamp"), c0 + 1f, c0 + cd - 1.2f, 0f);
+        r.Place(KitBuildings.Furniture(Id, "pumice lamp"), w - c0 - 1f, c0 + cd - 1.2f, 0f);
+        r.Inside = false;
+        r.floor = 0f;
+        r.Block(SolidShape.Pyramid, Lava, new Vector3(0.2f, 0f, 0.2f), new Vector3(w - 0.2f, top * 1.6f, d - 0.2f));
+    }
+
+    static void Market(KitRecipe r)
+    {
+        float w = r.frontage - 1f, d = r.depth - 1f, x0 = 0.5f, z0 = 0.5f;
+        KitParts.Floor(r, Lava, new Vector3(x0, 0f, z0), new Vector3(x0 + w, 0.1f, z0 + d));
+        r.floor = 0.1f;
+        r.Door(x0 + w * 0.5f, 3f, 2.6f, z0);
+        foreach (float zz in new[] { z0 + 2f, z0 + d - 2f })
+        {
+            for (float x = x0 + 0.3f; x <= x0 + w; x += 4f)
+            {
+                KitParts.Post(r, Ohia, new Vector3(x, 0.1f, zz - 1.4f), 2.6f, 0.15f);
+                KitParts.Post(r, Ohia, new Vector3(x, 0.1f, zz + 1.4f), 2.6f, 0.15f);
+            }
+            KitParts.Panel(r, Fern, new Vector3(x0, 2.7f, zz - 1.6f), new Vector3(x0 + w, 2.8f, zz + 1.6f));
+            for (float x = x0 + 0.3f; x < x0 + w; x += 0.9f) KitParts.Beam(r, TreeFern, new Vector3(x, 2.65f, zz - 1.6f), new Vector3(x, 2.65f, zz + 1.6f), 0.08f);
+        }
+        r.Inside = true;
+        var stall = KitBuildings.Furniture(Id, "knapper's stall");
+        for (float x = x0 + 2f; x < x0 + w - 1.5f; x += 4f)
+        {
+            r.Place(stall, x, z0 + 1.8f, 180f);
+            r.Place(stall, x, z0 + d - 1.8f, 0f);
+        }
+        r.Place(KitBuildings.Furniture(Id, "tether stone"), x0 + w - 0.6f, z0 + d * 0.5f, 0f);
+        r.Inside = false;
+        r.Block(SolidShape.Box, Fern, new Vector3(x0, 2.5f, z0), new Vector3(x0 + w, 2.8f, z0 + d));
+        r.Block(SolidShape.Box, Lava, new Vector3(x0, 0f, z0), new Vector3(x0 + w, 0.1f, z0 + d));
+    }
+
+    static void Forge(KitRecipe r)
+    {
+        float w = r.frontage - Inset * 2f, d = Mathf.Min(r.depth - Inset * 2f, 8f), high = 3.4f;
+        var front = new[] { new KitOpening(0.6f, w - 1.2f, 2.8f) };
+        KitBuildings.Shell(r, Lava, Clinker, null, Inset, Inset, w, d, high, Thick, 0f, front);
+        KitParts.Arch(r, Clinker, null, Inset + 0.6f, Inset + w - 0.6f, Inset - 0.0f + 0.25f, 0.5f, 2.2f, 0f, 1f, 0.35f);
+        r.Door(Inset + w * 0.5f, w - 1.2f, 2.8f, Inset);
+        KitParts.FlatRoof(r, Lava, null, new Vector3(Inset, high, Inset), w, d, 0.3f, 0f, 0f);
+        KitParts.Tower(r, Clinker, null, new Vector3(Inset + w - 0.7f, high, Inset + d - 0.7f), 0.8f, 0.8f, 2f, TowerHead.None, 0f);
+        KitBuildings.Sign(r, Ohia, Ohia, Obsidian, new Vector3(Inset + 0.1f, 2.9f, 0.15f), 1f, SolidShape.Pyramid, new Vector3(0.12f, 0.4f, 0.04f));
+        r.sign = "an obsidian blade";
+        KitBuildings.Inner(r, Lava, null, Inset, Inset, w, d, Thick, high);
+        r.Place(KitBuildings.Furniture(Id, "lava oven"), Inset + w - 1.3f, Inset + d - 1.3f, 180f);
+        r.Place(KitBuildings.Furniture(Id, "anvil"), Inset + w * 0.5f, Inset + d * 0.55f, 0f);
+        r.Place(KitBuildings.Furniture(Id, "quench tub"), Inset + 1f, Inset + d - 1f, 0f);
+        r.Place(KitBuildings.Furniture(Id, "lava bench"), Inset + 0.9f, Inset + d * 0.5f, 90f);
+        r.Inside = false;
+        r.Block(SolidShape.Box, Lava, new Vector3(Inset, 0f, Inset), new Vector3(Inset + w, high + 0.3f, Inset + d));
+    }
+
+    static void Bath(KitRecipe r)
+    {
+        float w = r.frontage - Inset * 2f, d = r.depth - Inset * 2f, high = 3.2f;
+        KitBuildings.Shell(r, Pumice, Lava, Lava, Inset, Inset, w, d, high, Thick, 0.6f, KitBuildings.Front(r, w, w * 0.5f, 2, 1.4f));
+        r.Door(Inset + w * 0.5f, KitBuildings.DoorWide, KitBuildings.DoorHigh, Inset);
+        KitParts.FlatRoof(r, Pumice, Lava, new Vector3(Inset, high, Inset), w, d, 0.3f, 0.5f, 0.3f);
+        KitParts.Tower(r, Pumice, Pumice, new Vector3(Inset + w * 0.5f, high + 0.3f, Inset + d * 0.6f), 1.6f, 1.6f, 1.8f, TowerHead.Slats, 1.2f);
+        KitBuildings.Sign(r, Ohia, Ohia, Pumice, new Vector3(Inset + 0.1f, 2.7f, 0.15f), 1f, SolidShape.Dome, new Vector3(0.35f, 0.25f, 0.3f));
+        r.sign = "a pumice stone, the bather's scourer";
+        KitBuildings.Inner(r, Lava, Pumice, Inset, Inset, w, d, Thick, high);
+        float pw = w - 4.4f, pd = d - 5.2f;
+        KitParts.Wall(r, Lava, null, null, new Vector3(Inset + 2.2f, r.floor, Inset + 3f), true, pw, 0.35f, 0.25f, 0f);
+        KitParts.Wall(r, Lava, null, null, new Vector3(Inset + 2.2f, r.floor, Inset + 3f + pd - 0.25f), true, pw, 0.35f, 0.25f, 0f);
+        KitParts.Wall(r, Lava, null, null, new Vector3(Inset + 2.2f, r.floor, Inset + 3.25f), false, pd - 0.5f, 0.35f, 0.25f, 0f);
+        KitParts.Wall(r, Lava, null, null, new Vector3(Inset + 2.2f + pw - 0.25f, r.floor, Inset + 3.25f), false, pd - 0.5f, 0.35f, 0.25f, 0f);
+        var bench = KitBuildings.Furniture(Id, "lava bench");
+        r.Place(bench, Inset + 0.8f, Inset + d * 0.5f, 90f);
+        r.Place(bench, Inset + w - 0.8f, Inset + d * 0.5f, 270f);
+        r.Place(bench, Inset + w * 0.5f, Inset + d - 0.8f, 180f);
+        r.Place(KitBuildings.Furniture(Id, "pumice lamp"), Inset + 0.8f, Inset + d - 0.8f, 0f);
+        r.Inside = false;
+        r.Block(SolidShape.Box, Pumice, new Vector3(Inset, 0f, Inset), new Vector3(Inset + w, high + 0.8f, Inset + d));
+    }
+
+    static void Watchtower(KitRecipe r)
+    {
+        float c = r.frontage * 0.5f;
+        KitBuildings.Slab(r, KitPart.Footing, Lava, new Vector3(c - 1.6f, 0f, c - 1.6f), new Vector3(c + 1.6f, 0.6f, c + 1.6f));
+        KitParts.Tower(r, Pumice, Lava, new Vector3(c, 0.6f, c), 2.2f, 2.2f, 11f, TowerHead.Open, 2f);
+        KitParts.Footing(r, Sulphur, new Vector3(c, 11.6f - 1.85f, c), 0.35f, 0.2f, 9, 5);
+        KitParts.FlatRoof(r, Lava, null, new Vector3(c - 1.3f, 11.6f, c - 1.3f), 2.6f, 2.6f, 0.2f, 0f, 0f);
+        r.Block(SolidShape.Box, Pumice, new Vector3(c - 1.1f, 0f, c - 1.1f), new Vector3(c + 1.1f, 11.8f, c + 1.1f));
+    }
+
+    static void Gate(KitRecipe r)
+    {
+        float w = r.frontage;
+        KitParts.Arch(r, Lava, Clinker, 0.6f, w - 0.6f, r.depth * 0.5f, r.depth - 0.4f, 0f, 2.6f, (w - 1.2f) * 0.5f, 0.7f);
+        KitParts.FlatRoof(r, Lava, null, new Vector3(0.2f, 2.6f + (w - 1.2f) * 0.5f + 0.3f, 0.2f), w - 0.4f, r.depth - 0.4f, 0.4f, 0f, 0f);
+        r.Block(SolidShape.Box, Lava, new Vector3(0.2f, 0f, 0.2f), new Vector3(w - 0.2f, 2.6f + (w - 1.2f) * 0.5f + 0.7f, r.depth - 0.2f));
+    }
+
+    static void StairStreet(KitRecipe r)
+    {
+        float w = r.frontage - 0.6f;
+        KitParts.Stair(r, Lava, Clinker, new Vector3(0.3f, 0f, 0f), w, r.depth, 0f, r.depth / 3f, true);
+        r.Block(SolidShape.Prism, Lava, new Vector3(0.1f, 0f, 0f), new Vector3(r.frontage - 0.1f, r.depth / 3f, r.depth), 90f);
+    }
+
+    static void Bench(KitRecipe r)
+    {
+        KitBuildings.Slab(r, KitPart.Footing, Pumice, new Vector3(0.1f, 0f, 0.05f), new Vector3(0.45f, 0.38f, 0.45f));
+        KitBuildings.Slab(r, KitPart.Footing, Pumice, new Vector3(1.35f, 0f, 0.05f), new Vector3(1.7f, 0.38f, 0.45f));
+        KitBuildings.Slab(r, KitPart.Plank, Lava, new Vector3(0f, 0.38f, 0f), new Vector3(1.8f, 0.48f, 0.5f));
+        r.Rest(new Vector3(0.9f, 0.48f, 0.25f), 180f, false, 2);
+    }
+
+    static void Bed(KitRecipe r)
+    {
+        KitBuildings.Slab(r, KitPart.Wall, Pumice, new Vector3(0f, 0f, 0f), new Vector3(2f, 0.4f, 1f));
+        KitBuildings.Slab(r, KitPart.Floor, Fern, new Vector3(0.05f, 0.4f, 0.05f), new Vector3(1.95f, 0.55f, 0.95f));
+        r.Rest(new Vector3(1f, 0.55f, 0.5f), 90f, true);
+    }
+
+    static void Table(KitRecipe r)
+    {
+        KitBuildings.Slab(r, KitPart.Plank, Lava, new Vector3(0f, 0.68f, 0f), new Vector3(1.4f, 0.78f, 0.8f));
+        KitBuildings.Legs(r, Pumice, 0.2f, 0.15f, 1.2f, 0.65f, 0.68f, 0.18f, false);
+    }
+
+    static void Chest(KitRecipe r)
+    {
+        KitBuildings.Slab(r, KitPart.Plank, Ohia, new Vector3(0f, 0f, 0f), new Vector3(0.9f, 0.5f, 0.5f));
+        KitBuildings.Slab(r, KitPart.Plank, Ohia, new Vector3(0f, 0.5f, 0f), new Vector3(0.9f, 0.56f, 0.5f));
+    }
+
+    static void Lamp(KitRecipe r)
+    {
+        KitParts.Post(r, Ohia, new Vector3(0.15f, 0f, 0.15f), 1.2f, 0.07f);
+        r.Begin(KitPart.Tub, Pumice);
+        r.Add(SolidShape.Dome, Pumice, new Vector3(0.15f, 1.27f, 0.15f), new Vector3(0.26f, 0.14f, 0.26f), Quaternion.Euler(180f, 0f, 0f));
+    }
+
+    static void Oven(KitRecipe r)
+    {
+        KitParts.Footing(r, Clinker, new Vector3(0.7f, 0f, 0.7f), 0.5f, 0.3f, 2, 8);
+        r.Begin(KitPart.Tower, Lava);
+        r.Add(SolidShape.Dome, Lava, new Vector3(0.7f, 0.55f, 0.7f), new Vector3(1.1f, 1.1f, 1.1f), Quaternion.identity);
+    }
+
+    static void Stall(KitRecipe r)
+    {
+        KitBuildings.Slab(r, KitPart.Wall, Lava, new Vector3(0.1f, 0f, 0.1f), new Vector3(1.9f, 0.85f, 0.7f));
+        KitBuildings.Slab(r, KitPart.Plank, Obsidian, new Vector3(0.3f, 0.85f, 0.2f), new Vector3(1.7f, 0.88f, 0.6f));
+        foreach (float x in new[] { 0.1f, 1.9f })
+            foreach (float z in new[] { 0.05f, 1.3f })
+                KitParts.Post(r, Ohia, new Vector3(x, 0f, z), 2.1f, 0.07f);
+        KitParts.Panel(r, Fern, new Vector3(0f, 2.1f, 0f), new Vector3(2f, 2.18f, 1.4f));
+    }
+
+    static void Anvil(KitRecipe r)
+    {
+        KitParts.Post(r, TreeFern, new Vector3(0.3f, 0f, 0.2f), 0.5f, 0.35f);
+        KitBuildings.Slab(r, KitPart.Footing, Lava, new Vector3(0.05f, 0.5f, 0.05f), new Vector3(0.55f, 0.8f, 0.35f));
+    }
+
+    static void Quench(KitRecipe r) => KitParts.Tub(r, Ohia, new Vector3(0.35f, 0f, 0.35f), 0.65f, 0.6f);
+
+    static void Trough(KitRecipe r)
+    {
+        KitBuildings.Slab(r, KitPart.Wall, Lava, new Vector3(0f, 0f, 0f), new Vector3(1.2f, 0.5f, 0.6f));
+        KitParts.Post(r, Ohia, new Vector3(0.6f, 0.5f, 0.3f), 1f, 0.08f);
+        r.Begin(KitPart.Pitch, Ohia);
+        r.Add(SolidShape.Dome, Ohia, new Vector3(0.6f, 1.6f, 0.3f), new Vector3(1.1f, 0.8f, 0.55f), Quaternion.identity);
+    }
+
+    static void Tether(KitRecipe r)
+    {
+        KitBuildings.Slab(r, KitPart.Footing, Lava, new Vector3(0.05f, 0f, 0.05f), new Vector3(0.45f, 0.7f, 0.45f));
+        KitParts.Lashing(r, new Vector3(0.25f, 0.55f, 0.25f), 0.4f);
+    }
+
+    static void SignPiece(KitRecipe r) => KitBuildings.Sign(r, Ohia, Ohia, Obsidian, new Vector3(0.1f, 1.2f, 0.15f), 1f, SolidShape.Pyramid, new Vector3(0.12f, 0.4f, 0.04f));
+}

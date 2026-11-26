@@ -224,6 +224,10 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   region), `city <seed> <1..5 or a theme's id>` (one city's counts, zones, roads by rank, furniture, signs, cost and its
   picture in characters), `themes <from> <to>`. Tests: `CityThemesTests`, `CityPlanTests` (long).
 
+- **The great cities' buildings** (C31): `City/` holds each city's building types and furniture as building kit
+  recipes, their looks from the biomes' entries, and a whole city's cost; `unity/docs/building-kit.md` has the detail,
+  `CityBuildingsTests` the rules, `buildings <city|all> [folder]` the sheets.
+
 ### The nine themes, in plain words
 
 Each theme's materials are named from its home biome's entries in `Natures.cs` and `Biomes.cs`; on another biome the same

@@ -88,3 +88,46 @@ a built thing. A part a structure needs and the kit lacks is added to the kit (a
   yards and the pole over the bow Pole; furled sails Sail; ladders Rope; flags Cloth; windows and ports Opening. B261
   makes the meshes. New shapes it needs beside the kit's: a turned post, a ring (the wheel, a porthole's frame) and a
   flag's cloth (`ShipParts.Shape`).
+
+## The great cities' buildings and furniture as recipes (C31, plain C# in the core)
+
+The cities' design (E.3) as plans, before anything is built in Unity: `Scripts/IslandMaker/City/` (the island maker's
+module: it reads the biomes' entries; `core/World/World.csproj` takes the folder), tested by `CityBuildingsTests` (core),
+drawn by `dotnet run --project core/Islands -c Release -- buildings <city|all> [folder]` (an SVG a city,
+`buildings-<city>.svg`: each type from the street and from above with its block and its inside, a street of its houses,
+its furniture with where one sits or lies; and each city's table and the whole city's cost printed).
+
+- **`KitSolid`**: one plain shape (box, prism, pyramid, round, cone, dome, the kit's thatch) with its look, place, size,
+  turn in a plot's frame (x along the street from the plot's left corner, z back from it, y up), the part it belongs
+  to and its triangles (`KitCost`: a box 12, a round post 28, the kit's four-sided thatch 3,252 and round 3,968 as
+  `ThatchShape` makes them; a wall's pieces 8 and its corner pieces 4, the faces between them not drawn; a shingle roof
+  two triangles a tab a course).
+- **`KitParts`**: the parts as plan shapes. The kit's own (`Post`, `Beam`, `Lashing`, `Plank`, `Decking`, `Pitch`,
+  `Panel`, `Footing`, `Floor`, `Tub`) and the new shared ones: `Wall` (coursed blocks, `Course` 0.3 m, corner pieces long
+  and short in turn, a plinth, openings: doors and windows, stacked ones in a column), `FlatRoof` (a parapet), `ShingleRoof`
+  (two slopes, a gable each end or none, curved like a shell with `curve`), `Arch` (between two feet, pointed when its
+  rise passes half its span, hanging when negative), `Stair` (risers of `Riser`, 0.18 m, between two levels, cheeks),
+  `Bridge` (a sagging span of planks with rails and end posts), `Tower` (`TowerHead`: slats, a cap, a dome, open, none;
+  a cap or dome wider than the shaft with `topScale`), `Screen` (panes in a frame, or plates with none). None knows a city.
+- **`CityLook`** (`CityLooks.All`): each a biome entry by name (`LookSource`: a stone or a plant in `Natures`, a ground in
+  `Biomes`, a good the biome trades) with the kit look it is painted as; its colour is the entry's (`Colour`). Plants
+  and goods had no colour: C31 gave the ones the cities use theirs in `Natures.cs` (`Tone`, `Good`). The kit's shared
+  looks every city may use: a doorway's dark, rope, cloth, sail, and worn, tarred and fresh plank and stone (the hulks').
+- **`KitRecipe`**: the parts, the shapes near, the `block` for the middle distance, the `inside` of an open building,
+  its `doors` (on the street side), its `rests` (where one sits or lies, facing, how many: for `RestingPlaces`), its
+  `sign`, its seeded `variant` (`KitVariant`: tall, door side, an extra such as a lean-to, the roof's age), and for a hulk
+  its `waterline` (it rides as one body) or a span's `hinge` (hinged at one end, resting free on the other). `Place` puts
+  a piece of furniture in, turned.
+- **`KitBuildings`**: the nine cities (`KitCity`: id, biome, great site, its signs' lettering, its building types and
+  furniture, `KitType`), found by name, biome or site id (`City`), a type by its name or role (`Type("house")`,
+  `"great building"`, `"market"`); `Make(city, type, frontage, depth, seed)` sizes a type to a plot; `Street(city, type,
+  plots, seed)` a row of houses no two alike (`Variants`: the variant index stepped by a seeded stride coprime to the
+  48 variants). The cities: `ChalkKit`, `ConeKit`, `SaltKit`, `BoneKit`, `GiantKit`, `StiltKit`, `CapKit`, `RookeryKit`,
+  `HulkKit` (its hulls are `HullPlan`'s at nine stations, held to it by `TheHulksAreTheBoatsOwnHulls`).
+- **`KitCityCost`**: a whole city at the ruled size reckoned (300 buildings for 1,000 people over 600 m) near, as blocks
+  and far, against bars, each a setting.
+
+What Unity's half must draw (not built): a mesh a `KitSolid` shape, merged by look; a city look's material, its kit
+look's painting tinted to its entry's colour (`BuildingKit.For` given a city look); the blocks vertex-coloured; a hulk
+parented to its hull's body, a span hinged.
+
