@@ -102,6 +102,10 @@ public sealed class CityPlan
     public readonly List<CityThing> furniture = new();
     public readonly List<CitySign> signs = new();
     public readonly List<Vector2> bank = new();
+    public readonly List<string> gave = new(), absent = new();
+    public int spurs;
+
+    public int Houses => Count(BuildingRole.House) + Count(BuildingRole.PoorHouse);
 
     public CityStreet Main => streets.Find(s => s.kind == CityStreetKind.Main);
 
@@ -167,6 +171,7 @@ public sealed class CityWork
     readonly byte[] cells;
     readonly float[] heights;
     readonly bool[] lakes, known;
+    readonly Dictionary<CityPlot, List<int>> marked = new();
     public bool wet, afloat;
     public Vector2 greatAt, headward = Vector2.up;
     public System.Func<Vector2, bool> reach;
@@ -261,11 +266,15 @@ public sealed class CityWork
 
     public void MarkPlot(CityPlot p)
     {
+        var mine = new List<int>();
         foreach (var q in p.Points(CityPlans.Cell * 0.5f))
         {
             int c = Index(q);
-            if (c >= 0 && cells[c] == Free) cells[c] = Plot;
+            if (c < 0 || cells[c] != Free) continue;
+            cells[c] = Plot;
+            mine.Add(c);
         }
+        marked[p] = mine;
     }
 
     public bool Fits(CityPlot p)
@@ -308,7 +317,7 @@ public sealed class CityWork
             p.floor = CityPlans.Freeboard;
             return true;
         }
-        if (wetPoints * 2 > allPoints) return false;
+        if (wetPoints * 2 > allPoints && !p.type.wades) return false;
         if (highest - lowest > CityPlans.PlotMostRise + (p.type.water ? CityPlans.WaterfrontDeep : 0f)) return false;
         float bl = float.MaxValue, bh = float.MinValue;
         foreach (var q in p.Points(CityPlans.Cell, true))
@@ -322,6 +331,14 @@ public sealed class CityWork
             if (shape.GroundAt(q) == IslandGround.Cliff) return false;
         p.floor = bh;
         return true;
+    }
+
+    public void Unplace(CityPlot p)
+    {
+        plan.plots.Remove(p);
+        if (!marked.TryGetValue(p, out var mine)) return;
+        foreach (int c in mine) cells[c] = Free;
+        marked.Remove(p);
     }
 
     public CityPlot Put(BuildingType type, Vector2 at, Vector2 front, float width, float depth)

@@ -185,6 +185,37 @@ public class CityPlanTests
     }
 
     [Test]
+    public void EveryCityHousesItsPeopleAndLaysEveryWorkOrSaysWhyNot()
+    {
+        foreach (var (what, _, sites) in Cities())
+        {
+            var plan = sites.city;
+            Assert.GreaterOrEqual(plan.Houses, plan.housesWanted, $"{what}: houses for its people");
+            foreach (var b in plan.theme.buildings)
+                if (plan.theme.Needed(b)) Assert.IsTrue(plan.plots.Exists(p => p.type == b), $"{what}: no {b.name} ({string.Join("; ", plan.absent)})");
+            if (plan.theme.shipyard) Assert.IsNotNull(plan.shipyard, $"{what}: a yard the ship is ordered at (D34)");
+            else Assert.IsTrue(plan.absent.Exists(x => x.StartsWith("shipyard: ")) && plan.theme.yardInstead != null, $"{what}: says what stands in for the yard");
+            Assert.AreEqual(plan.theme.byDesign.Count + (plan.theme.shipyard ? 0 : 1), plan.absent.Count, $"{what}: {string.Join("; ", plan.absent)}");
+        }
+    }
+
+    [Test]
+    public void TheMarketIsWithinItsWalkOfTheQuay()
+    {
+        foreach (var (what, _, sites) in Cities())
+            Assert.LessOrEqual((sites.city.market - sites.city.quay).magnitude, CityLayouts.MarketFromQuayMost, what);
+        Assert.AreEqual(250f, CityLayouts.MarketFromQuayMost);
+    }
+
+    [Test]
+    public void EveryPlotsBuildingHasAKitRecipe()
+    {
+        foreach (var (what, _, sites) in Cities())
+            foreach (var p in sites.city.plots)
+                Assert.IsTrue(CityThemes.HasRecipe(sites.city.theme, p.type), $"{what}: {p.type.name} ({p.type.kit}) has no recipe");
+    }
+
+    [Test]
     public void TheSameSeedLaysTheSamePlan()
     {
         var (shape, sites) = Settle(1, "3");

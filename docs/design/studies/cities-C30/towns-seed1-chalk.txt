@@ -1,0 +1,193 @@
+# Towns after Rik, the chalk city, seed 1: one of each trait level, near (a share under 0.35), middle (under 0.75) and edge, each on the island of its band (of the largest that hold no great site) whose ground holds it best
+
+(chosen of the 1 largest islands of the band as the one whose ground holds its town best: Tonos 7 of 7)
+## near: Tonos, square (-3,1), 13.4 km from Rik of 44.3 km (share 0.30)
+island: Green downs (downs), Small Rolling, 71 m x1.8, peak 13 m, 3 beaches, cliffs 0.39, reef None; its own best theme chalk
+takes from its city: plan chalk, house chalk, roof chalk, colour chalk, mark chalk; so its plan is StreetAndPlots (a cross: the main street from the quay through the market and on up to the wool hall, and the cross street), its house a narrow two-floored house, gable to the street, a long yard behind, its roof steep thatch, its colour dark stone checked with pale, its mark the white horse cut in the hill
+materials (its own biome's): walls of chalk, frames of oak, roofs of wildflowers, panels of hawthorn, footings of sarsen stones
+people 35: 7 houses wanted, 7 laid; 13 buildings in all, 220 m across; market 64 m from the landing
+buildings by name (and the kit recipe each is raised from): bakery 1 (chalk: cider and cheese house), chandlery 1 (chalk: cider and cheese house), flint house 6 (chalk: house), inn 1 (chalk: loom hall), lean-to cottage 1 (chalk: house), warehouse 2 (chalk: tithe barn), wool hall 1 (chalk: wool hall)
+named: Kawa's inn, Sus's chandlery, Wowas's bakery, Malos Zelohon Street, Rita Street
+road by rank: Major 495 m, Minor 85 m, Lane 1392 m
+what gave to fit the houses: 3 houses on narrower plots (8 m fronts, from 9 m) on both sides of every street and lane; round 1: 1 more on shallower plots (16 m deep, from 26 m) where the new streets left room; its ground holds fewer houses than its seed's people need, so its people are as many as it holds (35); absent: burial ground: no ground in the city fits it; tithe barn: no ground in the city fits it; loom hall: no ground in the city fits it; shipyard: a town has no yard: the ship is ordered at the chalk city's
+from above, north up, a column 3 m and a row 6 m: ~ sea, . beach, ^ cliff, , gardens and fields, _ pans, o caps, * market, Q quay, # major road, = minor street, - lane, : bridge, | the bank;
+plots by zone: W waterfront, M market, C craft, S store, G the great building, V civic or sacred, D dwelling of high standing, d dwelling, p poor dwelling
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~..    ....~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~...       -----....~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~..|||||            -- ..~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~..,,,,,,||||           -..~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~.......,,,,,,,,,,,||||         ..~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~.,,,==,,,^,,,,,,,,,,,,,|||        .~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~.,,=====,,,,,,,,,,,,,,,,,,|||      ..~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~...^=====,,,,,,,,,,,,,,,,,,,,||     ..~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~.....=====,,,,,,,,,--,,,,,,,,,,,|||   ..~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~.....=====pppp,,,,----,,,,,,,,,,,,|||  ..~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~......=====pppppp,----,,,,,,,,,,,,,,|=  ..~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~.,....=====-----,-----d,,,,,,,,,,,,,==== .~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~..,,,,..=====MMM,,---,-ddddddd,,,,,,,====||.~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~..------=====,,MMM,,,,--,,,,ddd,,,,,,====,||.~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~.-----------,,,,,MGGGG,-ddddddd,,,,,,====,,||~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~..^-----,,,,GGGGGGGGGGGGG-,,,ddd,,,,,,====,,.~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~.-------**GGGGGGGGGGGGGGGG,,,,,,,,========,,.~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~.-----###***GGGGGGGGGGGGGG,,,,,,,,,,,,,====,,..~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~--#########****GGGGG*,####,,,,,,,,,,,,,,,,,,,,,..~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~###############********#######,,,,,,,,.............~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~QQQ#############################,,,,,,,,.............~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~QQQQQQQQQ#########################MMM,,,,,,,,^,.........~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~QQQQQQQQQQQQQ-,,,WW,,,################,MMMMMM,,,,,-------..~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~..,--,,WWWW,###############---,,MM-------,,,,-,.~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~.,,--,,,WWW##############--,-----D-----,,,--,.~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~.----------############-----,--DDD-------,,,.~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~----------###########--------,,DDD,,,,,,,,.~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~---SSSSS,,,#########--,------,,DDDD,,,,,,.~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~---,SSSSS,,,#######,,----------,,DDDD,,,,,.~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~----,SSSSS,,,######,..SS.-----,,,,,,,,,,,,.~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~----,,SSSSS,,,#####.SSSSSS.--DDDDD,,,,,,,,.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~---,,,,,,,,,,#####...SSSSS.--DDDDDD,,,,,,,~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~|||...,,,,,,#####....SSSSSS--,,,,,,,,,,..~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~|..,,,#####...dddSS..--.,,,,,.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~||-#####dd..dddddd---.,,,,.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~. -|###ddddddd..d---.||||~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~........||dd||||-|||..~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~..............~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+(chosen of the 6 largest islands of the band as the one whose ground holds its town best: Vigok 36 of 35, Moth 13 of 13, Tas 76 of 76, Tan 1 of 6, Pova 35 of 35, Pepalo 38 of 38)
+## middle: Tas, square (3,3), 28.5 km from Rik of 48.5 km (share 0.59)
+island: Green downs (downs), Medium Rolling, 325 m x1.2, peak 42 m, 1 beach, cliffs 0.32, reef None; its own best theme chalk
+takes from its city: roof chalk, colour chalk, mark chalk; so its plan is StreetAndPlots (a cross: the main street from the quay through the market and on up to the wool hall, and the cross street), its house a narrow two-floored house, gable to the street, a long yard behind, its roof steep thatch, its colour dark stone checked with pale, its mark the white horse cut in the hill
+materials (its own biome's): walls of chalk, frames of oak, roofs of wildflowers, panels of hawthorn, footings of sarsen stones
+people 383: 76 houses wanted, 76 laid; 83 buildings in all, 220 m across; market 250 m from the landing
+buildings by name (and the kit recipe each is raised from): bakery 1 (chalk: cider and cheese house), chandlery 1 (chalk: cider and cheese house), flint house 58 (chalk: house), inn 1 (chalk: loom hall), lean-to cottage 18 (chalk: house), loom hall 1 (chalk: loom hall), tithe barn 1 (chalk: tithe barn), warehouse 1 (chalk: tithe barn), wool hall 1 (chalk: wool hall)
+named: Rise's inn, Poho's chandlery, Maral's bakery, Polivan Kawath Street, Haner Street, Mar Street, Hadus Road
+road by rank: Major 1541 m, Minor 366 m, Lane 5278 m
+what gave to fit the houses: 10 houses on narrower plots (8 m fronts, from 9 m) on both sides of every street and lane; round 1: 8 houses in a second row on 2182 m of back lanes and on 47 m of new minor streets (4 pieces with their joins); round 1: 1 more on shallower plots (16 m deep, from 26 m) where the new streets left room; absent: burial ground: no ground in the city fits it; shipyard: a town has no yard: the ship is ordered at the chalk city's
+from above, north up, a column 3 m and a row 6 m: ~ sea, . beach, ^ cliff, , gardens and fields, _ pans, o caps, * market, Q quay, # major road, = minor street, - lane, : bridge, | the bank;
+plots by zone: W waterfront, M market, C craft, S store, G the great building, V civic or sacred, D dwelling of high standing, d dwelling, p poor dwelling
+                    ##########                                                                      
+                    ###########                   MMM                                               
+                ################                 MMMM                                               
+                 ####ppp#########                MMM                                                
+                     pppp #######               MMMM                                                
+                      pppp ######               MMM                                                 
+                       pppp ########  -###    -||----||||                                           
+                        pppp ##################--,,,--,,|||===-|                                    
+                              ###################,,,,--,,--====-||||                                
+                          ############,,,,,,######,,,,------====-----||                             
+                       ################,#####*******,,,,-----====--,,,|||                 ddddd     
+                     ########|,,-,##########*********,,,,-----====---,,#############   dddddd       
+                   #######----,,--,-#######**********##,-------====###################dddd          
+        dddddddddd#####---------------------********#####-,,,--###########,,||,  #######            
+                  #####|----,,-----------,MMMM,###########################################          
+                   #####,,----,--------MMMMM,,,,#####-#####################################     dddd
+               CCCCC#####-,ddd-----,-----,,,,,---#####-#######,-#######,------,|############dddddddd
+           CCCCCCCCCC,,--ddddd,-d----------------######,#############-----====,,||,##########dd     
+         CCCCCCCCCC,,,--dddd,,,dddd-------------,,#####,,,#########-------====---||,##########      
+         CCCCCC||,,,--ddddd,,,dddd,,,,------,----,-#####--########--------====--,,||##### #####     
+              |||,,--,,,d,,,,,,,,,,,,,,---,---------#####,,########-----,-==############ #####      
+              ||,,--,,,,,,,,,,,,,,,,,,,,---,--------######-########----,--=############ ######      
+             ||,---,,,,,,,,,,,,,,,,,,,,------,,--,---##############------############,--#####       
+            ----,,dd,,,,,,,,,,,,,------,d----,,,------#############-====###########--,,     CC---   
+     ---     ddd,,ddd,,,,,,,------,ddddddd---,,,----,,,############====###########--|ddddd CCCCCCd--
+   --        |ddd,ddd,------,,,,,,,ddd,dddd---,,----,,,############,,,##########,,--dddd  CCCCCCdddd
+ --          ||ddd-----,,,,,,,,,,,,,ddd,ddd,---,---=====###########,,#########-,,,,---,  CCCCCCdddd 
+--           ----,,,,,,,,,,,,,,,,,,,,,,,,ddd--=========dd##########,,#######G---------- CCCCCCdddd D
+-            ||,,,,,,,,,,,,,,,,,,,,,,,,,=d========---,dddd#########,,,,,,GGGGG,,------  CCCCCdddd DD
+             ||,,,,,ddd,,,,,,,,,,,,==========----,---,,ddd#########,,,GGGGGGGGG,,,---,           DDD
+              ||,,,,dddd,,,,,==========,,,,,--------,,,,ddd#######,GGGGGGGGGGGG,----|               
+               ||,,,,dddd=========,,,,,,,,,--------,,,,,dddd###GGGGGGGGGGGGG,----,||                
+                ||==========,,,,,,,,,,,,,,--ddd----,,,,,,----,,-GGGGGGGGG,===dddddddddd             
+                =======,,,,,,,,,,,,,,,,,--,dddd,,-,-------,,,,---,GGG,,,,,===dddddddddd             
+                  ||,,,,,,,,,,,ddd,,,,,--,dddd------,,,,,,,,,,---,,,,,,,,,====,,||                  
+                   |||,,,,,,,,,,ddd,,,--,dddd,ddd====,,,ddd,,,---dddddddddd==dddddddddd             
+                     |||,,,,,,,,,ddd----,dd,,,ddd,====,,,ddd,,---dddddddddd==dddddddddd             
+                       |||,,,--------,,,,,,,,ddd,,,====,,dddd,---dddddddddd==dddddddddd             
+                         -----,,,,-dd,,,,,,,,ddd,,,,===,,----ddd,,,,,,,,,||==                       
+                            ,||||--dddddd,,,,,,,,,,,====-,ddd,ddd,,,,,,|||                          
+                              ,,--|||,,ddddd,,,,,,,,,====,dddd,ddd,||||                             
+                     d         -dddd,|||||||,,,,,,,,,,====,ddd|||||                                 
+                    dddddd    --dddddddd,,,,|||||||||||====||                                       
+                   d    dddddd-     ddddd                                                           
+                  dddddd    dddddd                                                                  
+                 d   ddddddd-  ddddddd                                                              
+                dddddd   ddddddd   ddd                                                              
+                   ddddddd-  ddddddd                                                                
+                       ddddddd   ddd                                                                
+             dddddddddd--  ddddddd                                                                  
+
+
+(chosen of the 6 largest islands of the band as the one whose ground holds its town best: Vimuvas 0 of 6, Rath 31 of 30, Pono 35 of 35, Tath 58 of 57, Kek 9 of 9, Nerul 5 of 6)
+## edge: Tath, square (5,7), 48.2 km from Rik of 52.1 km (share 0.93), at the edge with Fan
+island: Lantern moss (glowmoss), Large Dome, 384 m x1.4, peak 34 m, 1 beach, cliffs 0.43, reef None; its own best theme caps
+takes from its city: plan chalk, roof cliff, colour chalk, mark chalk; so its plan is StreetAndPlots (a cross: the main street from the quay through the market and on up to the wool hall, and the cross street), its house a round house ringed round a stem under a cap, a room up in the cap, its roof the rock itself, a turf lip over the door, its colour dark stone checked with pale, its mark the white horse cut in the hill
+materials (its own biome's): walls of slate, frames of lantern tree, roofs of slate, panels of fern, footings of mossed boulders
+people 288: 57 houses wanted, 58 laid; 65 buildings in all, 220 m across; market 160 m from the landing
+buildings by name (and the kit recipe each is raised from): bakery 1 (chalk: cider and cheese house), burial ground 1 (chalk: market house), cap house 44 (cap: cap house), chandlery 1 (chalk: cider and cheese house), inn 1 (chalk: loom hall), loom hall 1 (chalk: loom hall), root hut 14 (cap: cap house), tithe barn 1 (chalk: tithe barn), warehouse 1 (chalk: tithe barn)
+named: Rawar's inn, Keduk's bakery, Riner's chandlery, Momen Niru Street, Rirath Street, Pelir Street, Moriner Road
+road by rank: Major 1188 m, Minor 188 m, Lane 2276 m
+what gave to fit the houses: 1 houses on narrower plots (6.5 m fronts, from 9 m) on both sides of every street and lane; absent: shipyard: a town has no yard: the ship is ordered at the chalk city's
+from above, north up, a column 3 m and a row 6 m: ~ sea, . beach, ^ cliff, , gardens and fields, _ pans, o caps, * market, Q quay, # major road, = minor street, - lane, : bridge, | the bank;
+plots by zone: W waterfront, M market, C craft, S store, G the great building, V civic or sacred, D dwelling of high standing, d dwelling, p poor dwelling
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^               --                                                   
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^             --                                                    
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^            -                                                     
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^           -                                                     
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^          -                        d                            
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^         -                       ddddd                         
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^        -                         dddddd   #                  
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^pppppp-||||||||||,,,,       ddddd  dddd#####                
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~|||,,,-,,,,,,,,,,||||||||,   dddddddd######                 
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^,,,,-pppppp,,,,,,,,,,,,|||||    ddd####dddd               
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^,,-pppppp,,,,,,,,,,,,,,dddddddddd####dddddd             
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~=====,,,,,,,,,,,,,,,,,,,,dddddddddd####    dddddd         
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^========-,,,,,,,,,,,,,,,,,,,,,,####### dddddddd          
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^---,,,========,,,,,,,,,,,ppp,,,,########ddddd              
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~===~^^^^^---ppp,,,,,,,,========,,,,,,pppp,,,,,,########                 
+~~~~~~~~~~~~~~~~~~~|^^^^^^^,===,,----,,,,ppp,,,,,,,,,,,========,pppp,,,,,,,,########                
+~~~~~~~~~..     |||,,,,,,,,,===--,,,,,,,,,ppp,,,,,,,,,---,--======p=,,,,---,,########               
+~~~.############################################,,,,------------========-,,,,,######## dd           
+##################################################,,,,,,,,,--ddddddd========,,,####### ddd          
+#######      WWWWWppp#####,,,,,,,,,---,,,,,,,######,,ppp,,,,-ddddddd----========######  dddd        
+###..CCCCC   WWWWWppp#####,,===,,,---------,,,#####,,ppp,,,,--,,,,,,,---,,,,===######|   d######    
+.....CCCCCC  WWWWWppp,####,,===-,------,,,ppp#####,,,ppp,,,---,,,,,,,,--,,,#######################  
+......CCCCC WWWWWWppp,####,,===----,---,,,pp#####,,#########################################  ##### 
+......CCCCCC ||,,,ppp,####--===,,,---,---ppp##********#########################,,,,,#####      ####d
+.      CCCCC ---------####--===----------####**********####MMMdddd########,,,,,,,,,,,||     #######d
+..     CCCCC ,|SSSS,,,#####,===-,,,,,,#######**********,---MMMdddd,,,,,,,,,,,,,,,,,,||,   ########  
+~~.         SSSSSSSS,,#####-===,,,,,##########********,,--,MMMdddd,ddd,,,,,,,,,,,,,,||,########     
+~~~~.       SSSSSSS,,,#####-===,,##############,,,,,,,,,,,,MMMdddd,ddd,,,,,,,,,,,,----####### dddd  
+~~~~~~       S,|pppppp#####,==###############pp,,,,,,,,,,,,MMMdddd,ddd,,,,,,,,-----||##### dddddd  d
+~~~~~~~.      ,|pppppp#####,################pppp,,,,--------------------------ddd,,||####ddddd     d
+~~~~~~~~~.     ,||,,,,,###,##############,,,,,pppp,---,MMM,,,,dddd,,,,ddd,,,,,dddd||,######        d
+~~~~~~~~~~~^    ,||,,,,,,,,,,,#########,,,,,,,,,,----,,MMM,,,,dddd,,,,ddd,,,,,,dddd,   ########    d
+~~~~~~~~~~~~~^   ,||,,,,,,,,,,,,#####,,,,,,,,----,--dd,MMM,,,,dddd,,,,ddd,,,,,,,||,      ###########
+~~~~~~~~~~~~~~.^  ,||,,,,,,,,,,,,,,,,,,,,----,,,---ddddd,,,,,,dddd,,,,ddd,,,,,,||,         ddd######
+~~~~~~~~~~~~~~~~.  ,||,,,,,,,,,,,,,,,----,,,,----,,,,dddd,,,,,dddd,,,,ddd,,,,,||,         ddd    #dd
+~~~~~~~~~~~~~~~~~~^ ,|||,,,,,,,,,,,,,,---,,---,,,,,,,,,dddd,,,,,,,,,,,,,,,,,|||,         ddd      dd
+~~~~~~~~~~~~~~~~~~~~^,,||,,,,,,,,,,,,,ppp--CCCCCCCCCCCC,,d,,,,,,,,,,,,,,,,,||,,                   dd
+~~~~~~~~~~~~~~~~~~~~~  ,|||,,,,,,,,,,pppp,,CCCCCCCCCCCC,,,,,,,,,,,,,,,,,,|||,                     dd
+~~~~~~~~~~~~~~~~~~~~~~   ,|||,,,,,,pppp,,,,CCCCCCCCCCCC,,,,,,,,,,,,,,,,|||,                       dd
+~~~~~~~~~~~~~~~~~~~~~~.     |||,,pppp,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,|||                            
+~~~~~~~~~~~~~~~~~~~~~~.       ,|||,p,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,|||,                              
+~~~~~~~~~~~~~~~~~~~~~~.           ||||,,,,,,,,,,,,,,,,,,,,,,,,||||                                  
+~~~~~~~~~~~~~~~~~~~~~.                ||||||,,,,,,,,,,,,||||||                                      
+~~~~~~~~~~~~~~~~~~~~.                       ||||||||||||                                            
+~~~~~~~~~~~~~~~~~~~.                                                                                
+~~~~~~~~~~~~~~~~~.                                                                                  
+~~~~~~~~~~~~~~~..                                                                                   
+~~~~~~~~~~~~~...........                                                                            
+~~~~~~~~~~~.............                                                                            
+~~~~~~~~~..............                                                                             
+

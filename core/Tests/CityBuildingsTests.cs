@@ -401,4 +401,26 @@ public class CityBuildingsTests
         }
         TestContext.Out?.WriteLine(KitCityCost.Table());
     }
+
+    [Test]
+    public void EveryThemesBuildingTypeIsRaisedFromARecipeOfItsOwnCitysKit()
+    {
+        Assert.AreEqual(9, CityThemes.All.Length);
+        Assert.AreEqual(CityThemes.All.Length, CityThemes.All.Select(t => t.kit).Distinct().Count());
+        foreach (var theme in CityThemes.All)
+        {
+            var kit = CityThemes.KitOf(theme);
+            Assert.IsNotNull(kit, theme.id);
+            foreach (var b in theme.buildings)
+            {
+                Assert.IsTrue(CityThemes.HasRecipe(theme, b), $"{theme.id}: {b.name} ({b.kit ?? "no recipe named"})");
+                var t = kit.Type(b.kit);
+                var r = t != null ? KitBuildings.Make(kit.id, t.name, b.width, b.depth, 1) : KitBuildings.Furniture(kit.id, b.kit);
+                Assert.IsNotNull(r, $"{theme.id}: {b.name}");
+                if (t != null) Assert.AreEqual(b.width, r.frontage, $"{theme.id}: {b.name} sized to its plot");
+            }
+        }
+        Assert.AreEqual("house", CityThemes.Find("chalk").Of(BuildingRole.House).kit);
+        Assert.AreEqual("half-sunk hull", System.Array.Find(CityThemes.Find(CityThemes.Hulks).buildings, b => b.name == "drowned bell").kit);
+    }
 }

@@ -1,19 +1,21 @@
 # Magoth, the city of lashed hulks (hulks), seed 1, square (7,-5), 51.5 km from home
 island: Green downs (downs), Large Rolling, 544 m x1.0, peak 46 m, 2 beaches, cliffs 0.36, reef None
 materials: walls of grain barge, frames of worn plank, roofs of sailcloth, panels of tarred plank, footings of rope
-people 917: 183 houses wanted (46 poor); 183 dwellings and shops laid; 185 buildings in all; 6 open inside
-size: 600 m across (3.1 min at the code's 3.2 m/s); land 57 % of the disc; the major roads 256 m; free land inside the city (gardens and fields) 9.7 ha
-quay: floating, a pontoon 36 m out to the ship's depth; market 60 m from the quay; great building: flagship at 2 m up, seeing the sea on 16 of 16 bearings; shipyard: none
+people 917: 183 houses wanted (46 poor); 188 dwellings and shops laid; 196 buildings in all; 6 open inside
+size: 600 m across (3.1 min at the code's 3.2 m/s); land 57 % of the disc; the major roads 372 m; free land inside the city (gardens and fields) 9.7 ha
+quay: floating, a pontoon 36 m out to the ship's depth; market 60 m from the quay; great building: flagship at 2 m up, seeing the sea on 16 of 16 bearings; shipyard: breaking yard
 zoning: by the wind and the fire: the tar boilers and smokehouses downwind on the outermost hulls, where a burning hull can be cut loose; the market on the flagship's deck; the rich in the high sterns upwind, the poor in the half-sunk hulls downwind; major roads: a ring: the gangway from the landing out to the flagship and the ring of plank round it
-buildings by type: chandler 1, fishmonger 1, flagship 1, half-sunk hull 46, inn 1, middling hull 132, net loft 1, rope maker 1, salvage seller 1
-plots by zone: Waterfront 1%, Market 2%, Craft 1%, Dwelling 96%, Civic 1%, Store 0%, Garden 0%; dwellings by standing: high 37, middle 95, low 46
-road by rank: Major 256 m (3 pieces, 12 m wide, steepest 0.08), Minor 2982 m (15 pieces, 8 m wide, steepest 0.12), Lane 2086 m (10 pieces, 4 m wide, steepest 0.20); bridges 0 m
+buildings by type: breaking yard 1, chandler 1, drowned bell 1, fish landing 1, fishmonger 1, flagship 1, great hull 1, half-sunk hull 46, inn 1, middling hull 137, net loft 1, rope maker 1, salvage seller 1, smokehouse 1, tar boiler 1
+plots by zone: Waterfront 2%, Market 2%, Craft 2%, Dwelling 93%, Civic 1%, Store 1%, Garden 0%; dwellings by standing: high 38, middle 99, low 46
+road by rank: Major 372 m (4 pieces, 12 m wide, steepest 0.08), Minor 2982 m (15 pieces, 8 m wide, steepest 0.12), Lane 2086 m (10 pieces, 4 m wide, steepest 0.20); bridges 0 m
+what gave to fit the houses: nothing
+works absent: none; major spurs laid to works: 1
 quarters: Rata Flagship (market), Vin Gangway (harbour), Talith Bilges (poor), Marar Sterns (high), Mowa Yard (works), Sago Moorings (fields)
 named streets: Nime Street (Minor, 70 m), Nerir Hakirur Gangway (Major, 34 m), Kakil Ring (Major, 198 m)
 open shops: Mar's salvage hull (sign: an anchor and its name), Lori's fish hull (sign: a fish and its name), Tak's chandlery (sign: a sail and its name), Kek's rope hull (sign: a knot and its name), Kan's inn (sign: a lantern and its name)
-furniture: bench 4, bollard 6, ladder 184, lamp post 10, mooring pile 12, stall 12, trough 3, well-head 1
+furniture: bench 6, bollard 6, ladder 195, lamp post 15, mooring pile 12, stall 12, trough 3, well-head 1
 signs: quay 1: the knotted hawser, the words "Magoth"; street corner 6: no picture, the words "Nime Street"; salvage seller 1: an anchor, the words "Mar's salvage hull"; fishmonger 1: a fish, the words "Lori's fish hull"; chandler 1: a sail, the words "Tak's chandlery"; rope maker 1: a knot, the words "Kek's rope hull"; inn 1: a lantern, the words "Kan's inn"; flagship 1: the knotted hawser
-cost: settling the whole island 891 ms of processor time; the city's plan alone 47, 78, 78 ms of processor time (one thread, not tiled)
+cost: settling the whole island 1590 ms of processor time; the city's plan alone 300, 330, 260 ms of processor time (one thread, not tiled)
 from above, north up, a column 6 m and a row 12 m: ~ sea, . beach, ^ cliff, , gardens and fields, _ pans, o caps, * market, Q quay, # major road, = minor street, - lane, : bridge, | the bank;
 plots by zone: W waterfront, M market, C craft, S store, G the great building, V civic or sacred, D dwelling of high standing, d dwelling, p poor dwelling
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -22,52 +24,52 @@ plots by zone: W waterfront, M market, C craft, S store, G the great building, V
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~==~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~p~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ppppp==~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ^^^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~==~~~~~pppppp===pppppdddd~~==~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    ^^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~pp~~~~==~~~~~~pppp~p=p~~~~~ppp~ddd=dd~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-       ^^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~p~ppppp==~~~~~ppp~ppp=~ppppppp~ppp=~~dddddd~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-  ---     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~p~ppppp==~~~~~ppp~ppppppp~~dd~pppp=dd~~~~d~ddddddd~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      ---   ^^~~~~~~~~~~~~~~~~~~~~==~~~~~~ppppp~==~~~~~pp~ppppppp~ppd~ddddd=dd~dddddddddddd~dddd~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-          ---  ^~~~~~~~~~~~~~~~~~===~~~~~ppppp~==~~~~~p~ppppp=pp~ppp~ddddd=d~dddddddddd=d~dddddd~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-              -- ^~~~~~~~~~~~~~~===~~~~~pppp~pp=~~~~~p~ppppp=p~ppppppp~~~==dddddddddd~d=dddddd~ddd~==~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                   ^^~~~~~~~~~====~~~~~ppp~ppp=~~~~~~ppppp===pppppp~~pppp=dddddddddd~d=ddddd~d~~~dd==~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                      ^~~~~~~~~====~~~ppp~ppp=~~~~~~ppppp~==ppppppppp~~=ddddd~dddd~dd=dddd~dd~~=====~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                        ^~~~~~==~====~p~pppp==~~~~~pppp~p=ppppp~ddd~ppp=dddd~ddd~ddd=d~~~~dd~======~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                        ,,,~~==~~~~===ppppp=pppp~~ppp~pppppppp~pp~dddd=ddd~ddd~dddd=d~ddddd====~==~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                      ,,,,,,,.~~~~~~~~~~~==ppp~ppppp~ppppppp~ppp~pppp=dd~dddd~ddddd=ddddd====~~===~~~~~d~~~~~~~~~~~~~~~~~~~~~~~~~~
-                     ,,,,,,,,.....~~~~~~==pp~ppppp~pppp=pp~ppp~ppppp=dd~ddddddddd==~~~~====~~~===~~~~~~ddddd==~~~~~~~~~~~~~~~~~~~~
-                    ,,,,,,,,,,,,,.......~~~~ppp~~ppppp=pp~pppdddddd=d~dddddddddd==~~~====~~~~~==~~~~~dddddd==~~~~~~~~~~~~~~~~~~~~~
-                   ,,,,,,,,,,,,,,,,,,,.......~~~CCC~===~ppppddddd~d=dddddddddd~d==~====~~~~~~~~~~~~~DDDDD~d=~~~~~~~~~~~~~~~~~~~~~~
-                  ,,,,,,,,,,,,,,,,,,,,,,,,,.....~~C==ppppp~pppp~dddddddddddd~dd======~~~~~~~~~~~~~~dddd~DD=DDDDD~~~~~~~~~~~~~~~~~~
-                  ,,,,,,,,,,,,,,,,,,,,,,,,,,,,....~==~~~~ppppp~pp=dd~~~dddd~dd=====~~~~~~~~~~~~~~~DDDD~dd=DDDD~DD~~~~~~~~~~~~~~~~~
-                 ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,...~~~~~ppp~~ppp=~~dddddd~ddd====~~~d~~~~~==dd~~~~dd~DDD=DDD~DD~~~~~~~~~~~~~~~~~~~
-                ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,...==ppp~~~~~===MMM~M~~ddd===ddd~~d~ddddd=d~ddddd~dddd=DDD~DDD~~~~~~~~~~~~~~~~~~~
-                ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,..~===ppppp===~MM~MMM~~=d=dd~~dddddddd===dddddd~dddddDD~DDDD~~~~~~~~~~~~~~~~~~~~
-                ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,..~~====~p==~~MMMMM~=====~dddddddddd===ddddddddd~~=D~DDDDD~~~~~~~~~~~~~~~~~~~~~
-               ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,..~~~~===########M#=====~ddddddddd~d=ddddd~dDD~ddd=~DDDDD~~~~~==~~~~~~~~~~~~~~~
-               ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,.~~~~~~###GGG~~~###~==ddddd~ddd~dddddddd~ddd~DDD=DDDDD~~~~~~~==~~~~~~~~~~~~~~~
-               ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,..~~~~###~GGGG*~~###=ddd~~~ddd~ddddddd~dd~~dddd=DDDDD~D~~~~~==~~~~~~~~~~~~~~~~
+    ^^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~==pp~~~~pppp~p=p~~~~~ppp~ddd=dd~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+       ^^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~pppppp==pp~pppppp~ppp=~ppppppp~ppp=~~dddddd~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  ---     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ppppp~p=p~ppppppp~ppppppp~~dd~pppp=dd~~~~d~ddddddd~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      ---   ^^~~~~~~~~~~~~~~~~~~~~==~~~~~~ppp~pp==ppppppp~ppppppp~ppd~ddddd=dd~dddddddddddd~dddd~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+          ---  ^~~~~~~~~~~~~~~~~~===~~~~~ppp~pp==pppppp~ppppp=pp~ppp~ddddd=d~dddddddddd=d~dddddd~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+              -- ^~~~~~~~~~~~~~~===~~~~~pp~ppppppppp~p~ppppp=p~ppppddd~~~==dddddddddd~d=dddddd~ddd~==~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                   ^^~~~~~~~~CC===~~~~~~~pppppppp~~~pppppp===ppppppp~dddd=dddddddddd~d=ddddd~d~~~dd==~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                      ^~~~~~CCC====~~~~~ppppp=p~ppppppppp~==ppppp~~~ppppddddd~dddd~dd=dddd~dd~~====dddd~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                        ^~~~~~==~====~~~~~~===ppppppppp~p=ppppp~ppppp~==dddd~ddd~ddd=d~~~~dd~=====dddd~dd~~~~~~~~~~~~~~~~~~~~~~~~~
+                        ,,,~~==~~CCC==~~~~==pppp~~ppp~pppppppp~ddddd~p=ddd~ddd~dddd=d~ddddd====~==dd~ddd~~~~~~~~~~~~~~~~~~~~~~~~~~
+                      ,,,,,,,.~~~~~~~~~~~===~~~ppppp~ppppppp~pdddd~dd=dd~dddd~ddddd=ddddd====~~==d~ddddddd~~~~~~~~~~~~~~~~~~~~~~~~
+                     ,,,,,,,,.....~~~~~~===~~~~~pp~pppp=pp~pppdd~ddd=dd~ddddddddd==~~~~====~~~==d~dddddd~dddd=~~~~~~~~~~~~~~~~~~~~
+                    ,,,,,,,,,,,,,.......~~~~~~~~~ppppp=pp~pppdd~ddd=d~dddddddddd==~~~====~~~~~==dddddd~dddddDDDDD~~~~~~~~~~~~~~~~~
+                   ,,,,,,,,,,,,,,,,,,,.......~~~CCC~===~ppppp~ddddd=dddddddddd~d==~====~~~~~WWW~~~~~d~ddddd=DDD~DD~~~~~~~~~~~~~~~~
+                  ,,,,,,,,,,,,,,,,,,,,,,,,,.....~~C==pp~~~~~ppppp=dddddddddd~dd======~~~WWWWWWWW~~~~ddddd==DDD~DD~~~~~~~~~~~~~~~~~
+                  ,,,,,,,,,,,,,,,,,,,,,,,,,,,,....~==~~ppppppppp==dd~~~dddd~dd=====~~~WWWWWW~~~~~~~~~~~~===~~DDDD~~~~~~~~~~~~~~~~~
+                 ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,...~~~~~~ddddd~p=~~dddddd~ddd====~~####WW~==~~~~~~~~~~~===~~~~~~~~~~~~~~~~~~~~~~~~
+                ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,...===~WWWW~dd==MMM~M~~ddd====~#####~~~~==d~~~~~d~~~~~=DDD~~~~~~~~~~~~~~~~~~~~~~~
+                ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,..~====~~~WW==~MM~MMM~~=d==####d~dd~~~===dddddd~dddddDD~DDDD~~~~~~~~~~~~~~~~~~~~
+                ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,..~~====~~==~~MMMMM~===####dd~dd~dd~===ddddddddd~~=D~DDDDD~~~~~~~~~~~~~~~~~~~~~
+               ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,..~~~~===########M#=####dd~~ddddddd~=ddddd~dDD~ddd=~DDDDD~~~~~==~~~~~~~~~~~~~~~
+               ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,.~~WWW~###GGG~~~#####==~dd~~~dd~~~=ddddd~ddd~DDD=DDDDD~~~~~~~==~~~~~~~~~~~~~~~
+               ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,..~~~W###~GGGG*~~###=ddd~ddddd~~~=dddd~dd~~dddd=DDDDD~D~~~~~==~~~~~~~~~~~~~~~~
                ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,..~~~###~~*GGGG*~~###~~ddddd~ddddd~~~dddddddd==DDDD~DD~~~~~==~~~~~~~~~~~~~~~~~
-               ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,..~==##QQ#*GGGG~###MMMMMM~ddddd=ddddddDDDD~d=DDD~DDD~~~~~==~~~~~~~~~~~~~~~~~~
-               ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,..QQQQ###~~~GGG###MMMM~~dddddd=ddddd~ddd~DDDDDD~DDD~~~~~==~~~~~~~~~~~~~~~~~~~
+               ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,..~==##QQ#*GGGG~###MMMMMM~ddddd=dddddddddd~d=DDD~DDD~~~~~==~~~~~~~~~~~~~~~~~~
+               ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,..QQQQ###~~~GGG###MMMM~~dddddd=ddddd~ddd~dddDDD~DDD~~~~~==~~~~~~~~~~~~~~~~~~~
                ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,--,,,,,===QQ~~~##########===~MMMdddd==dddd~ddDD~dddDD~DDDD~~~~~===~~~~~~~~~~~~~~~~~~~
-                ,,,,,,,,,,,,,,,,,,,,,,,,,,,--,,====,==,,..~~~~~WW~~==~~====dddd~d=dd~~~ddd~DDDDD~DDDDD~~~~~===~~~~~~~~~~~~~~~~~~~~
-                ,,,,,,,,,,,,,,,,,,,,,,,,,--,,,,,,=====,,,..~~~~WW~===~~~~====~~d=d~ddddd~ddddd=~DDDDD~~~~~~==~~~~~~~~~~~~~~~~~~~~~
-                ,,,,,,,,,,,,,,,,,,,,,--,,,,,,,,,,,,,==,,,,...~WW~===~~~~~~~======dddddd~ddddd=DDDDD~D~~~~~==~~~~~~~~~~~~~~~~~~~~~~
-                 ,,,,,,,,,,,,,,,,,--,,,,,,,,,,,,,,,,,,,,,,,,...~~==~~~~~dd~~~===ddddd~ddddd==DDDDD~D~~~~~==~~~~~~~~~~~~~~~~~~~~~~~
-                  ,,,,,,,,,,,,,,--,,,,,,,,,,,,,,,,,,,,,,,,,,,,...~~~~~~~~~dddd=====~d~~~DD~=DDDD~DD~~~~~==~~~~~~~~~~~~~~~~~~~~~~~~
-                  ,,,,,,,,,,,,--,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,...~~~~ddddd~==d~~====~DDD~=DDD~DDD~~~~~==~~~~~~~~~~~~~~~~~~~~~~~~~
-                   ,,,,,,,,---,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,...~ddddd~d=d~ddddd=DD~~=DDD~DDD~~~~~===~~~~~~~~~~~~~~~~~~~~~~~~~
-                    ,,,,--,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,...~~~~dd==ddddd~ddd===DD~DDDD~~~~~===~~~~~~~~~~~~~~~~~~~~~~~~~~
-                     --,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,...~~~~=ddddddddd~~~===DDDDD~DD~~===~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                ,,,,,,,,,,,,,,,,,,,,,,,,,,,--,,====,==,,..~~~~VVV~~==~~SS==dddd~d=dd~~~ddd~DDDDD~DDDDD~~~~~===~~~~~~~~~~~~~~~~~~~~
+                ,,,,,,,,,,,,,,,,,,,,,,,,,--,,,,,,=====,,,..~~~VV~~===SSSSS===~~d=d~ddddd~ddddd=~DDDDD~~~~~~==~~~~~~~~~~~~~~~~~~~~~
+                ,,,,,,,,,,,,,,,,,,,,,--,,,,,,,,,,,,,==,,,,...~~~~==SSSSS~~~======dddddd~ddddd=DDDDD~D~~~~~==~~~~~~~~~~~~~~~~~~~~~~
+                 ,,,,,,,,,,,,,,,,,--,,,,,,,,,,,,,,,,,,,,,,,,...~~==SSS~~dd~~~===ddddd~ddddd==DDDDD~DD~~~~==~~~~~~~~~~~~~~~~~~~~~~~
+                  ,,,,,,,,,,,,,,--,,,,,,,,,,,,,,,,,,,,,,,,,,,,...~~~~~~~~~dddd=====~d~~~DD~=DDDD~DD~DDDDD=~~~~~~~~~~~~~~~~~~~~~~~~
+                  ,,,,,,,,,,,,--,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,...~~~~ddddd~==d~~====~DDD~=DDD~DDD~DDDDD=~~~~~~~~~~~~~~~~~~~~~~~~~
+                   ,,,,,,,,---,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,...~ddddd~d=d~ddddd=DD~~=DDD~DDDDDDDD===~~~~~~~~~~~~~~~~~~~~~~~~~
+                    ,,,,--,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,...~~~~dd==ddddd~ddd===DD~DDDDDDDD~===~~~~~~~~~~~~~~~~~~~~~~~~~~
+                     --,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,...~~~~=ddddddddd~~~===DDDDD~DD~~D==~~~~~~~~~~~~~~~~~~~~~~~~~~~
                   --  ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,...~~=ddddd~d~~~~~====D==~DDD~~~==~~~~~~~~~~~~~~~~~~~~~~~~~~~~
                 --      ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,..~=dddd~dd~ddddd==DDD=DDD~~~~==~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
                --        ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,...~~~~~ddddddd==DDD~DDDDD==~==~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
               --           ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,...~~~~~~dddd~d==~~DDDDDD~DD==~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-             --             ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,...~~~~DDDD~ddDDD~~~DD~DDD=====~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-            --                ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,...~~~ddd~DDDDD~DDDD~~DD~===~==~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-           --                    ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,..~~dd~dddd=D~DDDD~~~~~===~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+             --             ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,...~~~~dddd~ddDDD~~~DD~DDD=====~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+            --                ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,...~~~ddd~dddDD~DDDDD~DD~===~==~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+           --                    ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,..~~dd~dddd=D~DDDD~DDDDD==~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
          --                        ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,..~dd~dddd=~DDDDD~~~~~~==~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
        --                             ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,~~ddddd=D~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
      --                                  ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,^DDDDDD=D~DDDDD~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

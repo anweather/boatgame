@@ -106,6 +106,16 @@ and the sailing word follows once in brackets.
   roof's colours), and, for an open one, with an inside. A city's **furniture** is recipes too: what one sits, lies,
   eats, stores, lights and cooks by, and trades from, with where one sits or lies and which way one faces.
 
+**Borrowed recipe**
+: A city building type raised from another type's kit recipe of its own city (C32, `BuildingType.kit`): every plot's
+  type names the recipe it is raised from, its own where the kit has one (the chalk city's wool hall), another's where
+  it has none yet (the chalk city's bakery is raised as the cider and cheese house, with its own sign); a sacred ground
+  names its gate or marker (the bone garden's jaw gate).
+
+**Works spur**
+: A major road laid from a city's major roads to a works, yard or store that lies off them (C32), so every trade gets
+  its building and the major roads stay a shape one holds in the head: the theme's own shape and its spurs.
+
 **Kit recipe**
 : A built thing as a list of the building kit's parts with their places, sizes and looks in its plot's frame (C31,
   `KitRecipe`), plain numbers Unity's kit draws. The new shared parts beside the old: a wall of coursed blocks, a flat
