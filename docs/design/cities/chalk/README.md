@@ -30,12 +30,12 @@ through the day sees the keel, then the frames, then the planking, under the she
 
 ## A walk from the quay
 
-You tie up at the quay on the dredged harbour, under the city's name and the white horse on its sign. The shipyard shed
-and its slip are beside you, with the fish landing; the tannery and the tar sheds lie along the shore downwind. Up the
+You tie up at the quay on the dredged harbour, under the city's name and the white horse on its sign. The shipyard slip
+and its sheer legs are beside you, with the fish landing; the tannery and the tar sheds lie along the shore downwind. Up the
 main street (12 m wide, never steeper than 1 in 12) the warehouses stand between the quay and the market, and the inn
 is within 160 m of the water under its tankard. About 100 m up (seed 1) you come into the market: the well-head in the
 middle, the wool stalls, the covered market house on its sarsen pads, the bakery's loaf and the smithy's hammer, the
-cider and cheese house with its whole front open. The cross street runs both ways from here along the hill. Narrow
+cider house with its whole front open. The cross street runs both ways from here along the hill. Narrow
 flint houses stand gable-on to the street, each a door and a long yard behind; back lanes run behind the yards. Higher
 up the houses are taller and better kept: the rich live upwind on the hill. At the top, at 48 m up and seeing the sea on
 6 of 16 bearings, is the wool hall, its thatch topped by a louvre: the market's covered half, and the city's great

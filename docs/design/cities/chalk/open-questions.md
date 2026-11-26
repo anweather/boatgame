@@ -17,15 +17,6 @@ that stops at things. 600 m is 3.1 minutes at the code's 3.2 m/s; eight minutes 
 cities' islands hold. A walk with the market, the shops and the yard to look at could take eight minutes without the
 city being bigger.
 
-## Which list of building types is the city's: the plan's or the kit's?
-
-Recommended: one list, the plan's names with the kit's recipes, made the same in one task. The plan (`CityThemes.cs`)
-lays a flint house, a lean-to cottage, a loom hall of 10 x 28 as works, a tannery, a tar shed, a bakery, a chandlery, a
-smithy, a fish shop, an inn and a cider house; the kit (`ChalkKit.cs`) draws a house, a loom hall of 8 x 20 as a shop, a
-market house, a cider and cheese house and a shipyard shed, and has no recipe yet for the lean-to cottage, the tannery,
-the tar shed, the bakery, the chandlery, the smithy, the fish shop or the inn. Until they meet, Unity cannot raise them
-by name and size.
-
 ## Can a hand work the cider press, carry a cresset, or sleep in a box bed?
 
 Recommended: yes for the three, with nothing new to press: two hands on the press's beam (a held pull, as at an oar)

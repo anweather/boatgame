@@ -50,15 +50,9 @@ spur (a major road from the major roads to a works lying off them) joins them.
 
 **The recipes.** Every building type names the kit recipe it is raised from (`CityThemes.cs`, the chalk kit's):
 
-- **Its own:** the wool hall, the tithe barn, the loom hall and the windmill by their own names; the flint house and
-  the lean-to cottage are both raised as the kit's house, the shipyard slip as its shipyard shed, the cider house as
-  the cider and cheese house.
-- **Borrowed** (another type's recipe of the chalk kit, with its own sign): the bakery, the chandlery, the smithy and
-  the fishmonger as the cider and cheese house; the inn as the loom hall; the tannery and the warehouses as the tithe
-  barn; the tar shed and the fish landing as the shipyard shed; the burial ground as the market house (its gate or
-  marker; the ground itself has no recipe).
-
-Proposed: recipes of their own for the borrowed types, the slip's first (an open question C32 left).
+- **Its own, every one** (C36): each of the eighteen types is raised from a recipe of its own name and shape (the
+  shipyard slip first, the yard that holds the ship), none borrowed and none merged; the market house stays the
+  market's recipe and stands, small, as the burial ground's lych-gate. See [architecture.md](architecture.md).
 
 ## Zoning and its reasons
 

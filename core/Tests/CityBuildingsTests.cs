@@ -595,7 +595,7 @@ public class CityBuildingsTests
                 if (t != null) Assert.AreEqual(b.width, r.frontage, $"{theme.id}: {b.name} sized to its plot");
             }
         }
-        Assert.AreEqual("house", CityThemes.Find("chalk").Of(BuildingRole.House).kit);
+        Assert.AreEqual("flint house", CityThemes.Find("chalk").Of(BuildingRole.House).kit);
         Assert.AreEqual("half-sunk hull", System.Array.Find(CityThemes.Find(CityThemes.Hulks).buildings, b => b.name == "drowned bell").kit);
     }
 }
