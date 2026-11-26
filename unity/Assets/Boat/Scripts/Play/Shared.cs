@@ -24,7 +24,10 @@ public interface ISharedWorld
     void TakeMast();
     void DropMast(Vector3 at, Quaternion turn);
     void StepMast(Vector3 from);
-    void Strike();
+    void Strike(double stamp);
+    void PostDeed(int post, int deed, double stamp);
+    void PostState(int post, string state);
+    void BellTolls(int tolls);
     void BellRung(bool brought);
     void Switch(int kind);
     void SwitchSound(int kind);
@@ -57,7 +60,10 @@ public sealed class Alone : ISharedWorld
     public void TakeMast() { }
     public void DropMast(Vector3 at, Quaternion turn) { }
     public void StepMast(Vector3 from) { }
-    public void Strike() { }
+    public void Strike(double stamp) { }
+    public void PostDeed(int post, int deed, double stamp) { }
+    public void PostState(int post, string state) { }
+    public void BellTolls(int tolls) { }
     public void BellRung(bool brought) { }
     public void Switch(int kind) { }
     public void SwitchSound(int kind) { }

@@ -7,6 +7,14 @@ public enum KitTheme { Home, Forest }
 
 public static class KitPalette
 {
+    static readonly Color[] Dyes =
+    {
+        new Color(0.55f, 0.24f, 0.17f), new Color(0.22f, 0.31f, 0.42f), new Color(0.68f, 0.52f, 0.22f),
+        new Color(0.27f, 0.38f, 0.28f), new Color(0.4f, 0.27f, 0.41f), new Color(0.8f, 0.76f, 0.66f),
+    };
+
+    public static Color Dye(int player) => Dyes[Mathf.Abs(player) % Dyes.Length];
+
     public const float TideLine = 0.35f;
     public static readonly Color WetBy = new(0.42f, 0.45f, 0.42f, 1f);
     public static readonly int Looks = System.Enum.GetValues(typeof(KitLook)).Length;

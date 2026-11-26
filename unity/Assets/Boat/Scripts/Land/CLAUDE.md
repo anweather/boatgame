@@ -585,6 +585,28 @@ Shared as `NetWorld`'s `LooseShared` list and the pulls list (RPCs `TakeRpc`,
   the sand's total read back after each.
 - `node tools/measure/land/sand-hands.mjs [--film <folder>]`; `node tools/make/net.mjs <folder> 90 local sandhands`.
 
+### The game post and the race stake (G2, G3, `GamePost`, `VillageLayout.PostAt`; GLOSSARY: game post, ribbon, notch, round)
+
+- **Laid by `Village`:** the game post 6 m from the fire 60 degrees left of the way to the sea, and the race stake as
+  far 60 degrees right (`PostOut`, `PostTurn`, `StakeTurn`): a pole 1.7 m high with a crossbar and a lashing, the post
+  with a hanging knocker. The race stake is laid, not yet carried (G3's write-up: a one-hand `LooseKind` stood like a
+  torch).
+- **The hand** (as the bell: look at it within reach, empty hands, the aim ring on its top): an empty hand closed and
+  opened within `StrikeWithin` (0.35 s) is a strike (ties the ribbon, or unties it); held longer it holds the post,
+  stamped from the moment it closed; opened it lets go. A crew member's deed goes to the host (`Shared.Send.PostDeed`).
+- **The host** keeps each post's `GameRound` (`Games/`) on the shared clock and sends its whole state when it changes
+  and every 2 s (`Shared.Send.PostState`); every machine shows it alike: a ribbon in each player's colour
+  (`KitPalette.Dye`, the body's dye) on the crossbar in the order tied, a notch under it for each round won, the
+  count-in's knocks and the falling knocks (`Game: knock`, `Game: falling knock`, heard 150 m). A round in play holds
+  passing time (`PassingTime.Why.Playing`).
+- **The race (G3):** the stake's round starting is a `BellRace`; the dock's bell then hands it each strike with the
+  striker and the shared clock's stamp (`DockBell.StruckHere(player, stamp)`, `NetWorld.StrikeRpc`): a racer's strike
+  brings no raft and is one toll, the winner is tolled home three times (`DockBell.Tolls`, `BellTollsRpc`), and a racer
+  reaching the bell up to `LaterFor` (60 s) after is tolled once. `POST` and `BELL` lines in the log.
+- `node tools/measure/land/game-post.mjs [--pictures <folder>]` (alone: strike, hold, let go, untie each);
+  `node tools/make/net.mjs <folder> 120 local games` (`Net/NetGamesTest`: a round counted in and called off at the post,
+  then a race from the stake to the bell, filmed from the host's eyes).
+
 ### Resting places (L16, `VillageLayout`, `Play/RestingPlaces`; GLOSSARY: resting place, passing time)
 
 - **The plan, built in the core** (`RestingPlacesTests`): `RestingPlaces.Of(seed)` lists, from the village's own recipe,

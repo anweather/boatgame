@@ -847,6 +847,19 @@ export function hurry(logs) {
   ];
 }
 
+export function games(logs) {
+  const lines = (text) => linesOf(text);
+  const steps = lines(logs.host + logs.client).filter((l) => /NET GAMES the /.test(l)).map((l) => /(NET GAMES the .*)$/.exec(l)[1]);
+  const said = lines(logs.host).filter((l) => /^(POST |BELL )/.test(l.replace(/^.*?(POST |BELL )/, '$1'))).map((l) => l.replace(/^.*?((POST|BELL) )/, '$1'));
+  const last = (text) => lines(text).filter((l) => l.includes('NET GAMES clock=')).pop() ?? '(none)';
+  return [
+    ...steps.map((l) => `games: ${l}`),
+    ...said.map((l) => `games: the host: ${l}`),
+    `games: the host at the end: ${last(logs.host).replace(/^.*NET GAMES /, '')}`,
+    `games: the joiner at the end: ${last(logs.client).replace(/^.*NET GAMES /, '')}`,
+  ];
+}
+
 export function sleep(logs) {
   const rowsOf = (text) => new Map(linesOf(text).map((l) => /NET SLEEP clock=([\d.]+) world=([-\d.]+) hour=([\d.]+) pose=(\w+) passing=(\w+) pace=([\d.]+) stopped=(\w+)/.exec(l)).filter(Boolean).map((m) => [m[1], { world: parseFloat(m[2]), hour: parseFloat(m[3]), pose: m[4], passing: m[5] === 'True', pace: parseFloat(m[6]), stopped: m[7] }]));
   const onHost = rowsOf(logs.host), onJoiner = rowsOf(logs.client);

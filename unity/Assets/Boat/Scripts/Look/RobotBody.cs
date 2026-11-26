@@ -39,12 +39,6 @@ public class RobotBody : MonoBehaviour
     float pace, stride, back;
 
     /// <summary>Makes a body from the kit: one's own (no head in the way of the view), or another player's.</summary>
-    static readonly Color[] Dyes =
-    {
-        new Color(0.55f, 0.24f, 0.17f), new Color(0.22f, 0.31f, 0.42f), new Color(0.68f, 0.52f, 0.22f),
-        new Color(0.27f, 0.38f, 0.28f), new Color(0.4f, 0.27f, 0.41f), new Color(0.8f, 0.76f, 0.66f),
-    };
-
     public static RobotBody Make(string name, bool own, int which = 0)
     {
         var kit = RobotKit.Instance;
@@ -125,7 +119,7 @@ public class RobotBody : MonoBehaviour
             r.materials = mats;
         }
         if (kit.cloth == null || hips == null) return;
-        var dye = Dyes[Mathf.Abs(which) % Dyes.Length];
+        var dye = KitPalette.Dye(which);
         var up = transform.up;
         float belt = own ? OwnBeltRound : BeltRound;
         dyed.Add(Wear("Belt", Tube(belt, belt + 0.008f, BeltHigh, false), kit.cloth, dye, hips, hips.position + up * BeltOver, transform.rotation));
@@ -200,7 +194,7 @@ public class RobotBody : MonoBehaviour
 
     public int DyedParts => dyed.Count;
 
-    public Color DyeOf(int which) => Dyes[Mathf.Abs(which) % Dyes.Length];
+    public Color DyeOf(int which) => KitPalette.Dye(which);
 
     public Color Dyed => dyed.Count > 0 && dyed[0] != null ? dyed[0].material.color : Color.clear;
 

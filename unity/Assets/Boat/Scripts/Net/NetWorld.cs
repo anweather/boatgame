@@ -93,16 +93,39 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     public void TakeMast() => TakeMastRpc();
     public void DropMast(Vector3 at, Quaternion turn) => DropMastRpc(at, turn);
     public void StepMast(Vector3 from) => StepMastRpc(from);
-    public void Strike() => StrikeRpc();
+    public void Strike(double stamp) => StrikeRpc(stamp);
+    public void PostDeed(int post, int deed, double stamp) => PostDeedRpc(post, deed, stamp);
+    public void PostState(int post, string state) => PostStateRpc(post, state);
+    public void BellTolls(int tolls) => BellTollsRpc(tolls);
     public void BellRung(bool brought) => BellRungRpc(brought);
     public void Switch(int kind) => SwitchRpc(kind);
     public void SwitchSound(int kind) => SwitchSoundRpc(kind);
     public void Deed(int deed, float hour, Vector2 place) => DeedRpc(deed, hour, place);
 
     [Rpc(SendTo.Server)]
-    public void StrikeRpc()
+    public void StrikeRpc(double stamp, RpcParams rpc = default)
     {
-        if (DockBell.Instance != null) DockBell.Instance.StruckHere();
+        if (DockBell.Instance != null) DockBell.Instance.StruckHere((int)rpc.Receive.SenderClientId, stamp);
+    }
+
+    [Rpc(SendTo.Server)]
+    public void PostDeedRpc(int post, int deed, double stamp, RpcParams rpc = default)
+    {
+        var p = GamePost.Of(post);
+        if (p != null) p.DoHere((int)rpc.Receive.SenderClientId, deed, stamp);
+    }
+
+    [Rpc(SendTo.NotServer)]
+    public void PostStateRpc(int post, string state)
+    {
+        var p = GamePost.Of(post);
+        if (p != null) p.Show(state);
+    }
+
+    [Rpc(SendTo.Everyone)]
+    public void BellTollsRpc(int tolls)
+    {
+        if (DockBell.Instance != null) DockBell.Instance.Toll(tolls);
     }
 
     [Rpc(SendTo.Everyone)]

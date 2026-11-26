@@ -2,7 +2,7 @@
 
 The rules of the mini games the owner chose (the village set and the fireside games), plain C# built in the core
 (`core/World/World.csproj` takes every file here) and tested there (`core/Tests/`). It uses only the `world`
-module and `core/UnityMath`; nothing in the game uses it yet. Nothing here reads the clock, the scene or another
+module and `core/UnityMath`; the land uses it (`Land/GamePost`, G2 and G3: the map's `land uses ... games`). Nothing here reads the clock, the scene or another
 module: it is told who did what, and the shared clock's time (`GameClock.Now`) each thing was stamped with. Nothing
 in the village set is random. Rounds are not saved. The words: `docs/design/GLOSSARY.md` (game post, ribbon, notch, round, count-in,
 tag, home free, the shy, tug rope, drum, echo, throw; for the boards, carved tallies, shuffle and cut).
@@ -88,6 +88,9 @@ when a coconut falls off its cup (`Nobody` for a wave or the wind); `Step(now)` 
 throw, most knocked winning, then all stand again.
 
 ## What Unity's half must build for the village set, in order (G2, G3, G5, G7, G9, G10, G11, G16)
+
+Built (G2, G3, on the Mac, batch 6): the game post and the race stake in the village (`Land/GamePost`,
+`../Land/CLAUDE.md`, "The game post and the race stake"); the race stake is laid, not yet carried (a `LooseKind`).
 
 1. **G2 the game post:** a post from the building kit laid by `Village`, with a crossbar and a knocker; a strike ties
    or unties a ribbon in the player's colour, a closed hand holds; the knocks and falling knocks from new recipes

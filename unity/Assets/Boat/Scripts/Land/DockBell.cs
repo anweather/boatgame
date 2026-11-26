@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The bell at the village dock's end (B255): struck with an empty hand (look at it, close a hand: D7), it brings a new raft alongside the berth by the dock's head, tied to the berth's post (OwnRafts.Strike), when the berth is empty; while a raft lies there it sounds flat and brings nothing. In fog it is how home is found (B67, the user, 2026-11-25): while fog lies over the village and a crew is at sea it rings by itself, a stroke each six seconds on the game clock on every machine alike, and in fog every stroke, rung by itself or struck, carries far. The host (or a lone player) decides; a crew member's stroke goes to the host (NetWorld.StrikeRpc) and every machine hears the bell (NetWorld.BellRungRpc). Its look is the building kit's (D18): a post, a crossbar and a hanging wooden bell.
+// The bell at the village dock's end (B255): struck with an empty hand (look at it, close a hand: D7), it brings a new raft alongside the berth by the dock's head, tied to the berth's post (OwnRafts.Strike), when the berth is empty; while a raft lies there it sounds flat and brings nothing. In fog it is how home is found (B67, the user, 2026-11-25): while fog lies over the village and a crew is at sea it rings by itself, a stroke each six seconds on the game clock on every machine alike, and in fog every stroke, rung by itself or struck, carries far. In a race to the bell (G3, GamePost) a strike carries the striker and the shared clock's stamp to the host, a racer's strike brings no raft and is one toll, and the winner is tolled home three times (Tolls). The host (or a lone player) decides; a crew member's stroke goes to the host (NetWorld.StrikeRpc) and every machine hears the bell (NetWorld.BellRungRpc). Its look is the building kit's (D18): a post, a crossbar and a hanging wooden bell.
 public class DockBell : MonoBehaviour
 {
     public const float Reach = 1.6f, Round = 0.35f, BellLevel = 0.7f, Near = 3f, Far = 150f;
@@ -15,6 +15,10 @@ public class DockBell : MonoBehaviour
 
     public int Rung { get; private set; }
     public int Flat { get; private set; }
+    public int Tolled { get; private set; }
+    public const float TollEvery = 0.8f;
+    int tollsOwed;
+    float nextToll;
     public int RungInFog { get; private set; }
 
     void OnEnable() => Instance = this;
@@ -36,6 +40,13 @@ public class DockBell : MonoBehaviour
     {
         using var cost = Cost.Of("DockBell.Update");
         RingInFog();
+        if (tollsOwed > 0 && GameClock.Reached(nextToll))
+        {
+            tollsOwed--;
+            nextToll = GameClock.Next(TollEvery);
+            bool fog = InFog;
+            Sounds.Once("Bell: rung", Bell, fog ? FogLevel : BellLevel, 1f, fog ? FogNear : Near, fog ? FogFar : Far);
+        }
         var s = Crews.Here;
         if (pointed && s != null) s.LooseAt = null;
         pointed = false;
@@ -79,19 +90,45 @@ public class DockBell : MonoBehaviour
 
     public void Strike()
     {
+        double stamp = GameClock.Now;
         if (Shared.Crew)
         {
-            Shared.Send.Strike();
+            Shared.Send.Strike(stamp);
             return;
         }
-        StruckHere();
+        StruckHere(Shared.Me, stamp);
     }
 
-    public void StruckHere()
+    public void StruckHere() => StruckHere(Shared.Me, GameClock.Now);
+
+    public void StruckHere(int player, double stamp)
     {
+        var post = GamePost.RaceOn;
+        var kind = post != null ? post.Race.Strike(player, stamp) : BellStrike.Plain;
+        if (kind != BellStrike.Plain)
+        {
+            Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "BELL struck in the race by player {0} at {1:0.000} s of the shared clock: {2}", player, stamp, kind));
+            if (kind == BellStrike.Again) return;
+            if (Shared.Together) Shared.Send.BellTolls(1);
+            else Toll(1);
+            return;
+        }
         bool brought = OwnRafts.Instance != null && OwnRafts.Instance.Strike() != null;
         if (Shared.Together) Shared.Send.BellRung(brought);
         else Sound(brought);
+    }
+
+    public void Tolls(int tolls)
+    {
+        if (Shared.Together) Shared.Send.BellTolls(tolls);
+        else Toll(tolls);
+    }
+
+    public void Toll(int tolls)
+    {
+        tollsOwed += tolls;
+        Tolled += tolls;
+        Debug.Log("BELL tolls " + tolls);
     }
 
     public void Sound(bool brought)

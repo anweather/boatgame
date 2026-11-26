@@ -44,7 +44,7 @@ module far      uses world landplan
 module sky      uses world landplan far
 module sea      uses world landplan sky far
 module look     uses world landplan sky far sea
-module land     uses world landplan save sky far sea look patches
+module land     uses world landplan save sky far sea look patches games
 module life     uses world landplan sky far sea look land patches
 module boats    uses world landplan save sky far sea look land patches
 module ship     uses world landplan save sky far sea look land boats patches

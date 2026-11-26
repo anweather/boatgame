@@ -123,6 +123,8 @@ public class Village : MonoBehaviour
             var seat = BuildingKit.Beam(transform, at - across, at + across, VillageLayout.LogThick, name: "Seat");
             seat.gameObject.AddComponent<CapsuleCollider>();
         }
+        LayPost("Game post", VillageLayout.PostAt(middle, facing, false), facing, false);
+        LayPost("Race stake", VillageLayout.PostAt(middle, facing, true), facing, true);
         AddFire(middle + Vector3.up * 0.35f, 1f);
         if (smoke != null) AddSmoke(middle + Vector3.up * 0.8f);
         // The fire seen from far off at night: a glow, as big to the eye from two kilometres as from two hundred metres.
@@ -220,6 +222,24 @@ public class Village : MonoBehaviour
         foreach (var h in huts)
             if (HutPlan.Inside(h, p)) return true;
         return false;
+    }
+
+    void LayPost(string what, Vector3 foot, float facing, bool race)
+    {
+        var go = new GameObject(what);
+        go.transform.SetParent(transform, true);
+        var up = Vector3.up * VillageLayout.PostHigh;
+        var across = Quaternion.Euler(0f, facing, 0f) * Vector3.right * VillageLayout.BarHalf;
+        var bar = foot + up - Vector3.up * VillageLayout.BarDown;
+        BuildingKit.Post(go.transform, foot, foot + up, VillageLayout.PostThick, look: KitLook.Pole);
+        BuildingKit.Beam(go.transform, bar - across, bar + across, VillageLayout.PostThick * 0.5f, look: KitLook.Pole, name: "Crossbar");
+        BuildingKit.Lashing(go.transform, bar, across.normalized, VillageLayout.PostThick * 0.6f);
+        if (!race) BuildingKit.Beam(go.transform, bar + across * 0.7f - Vector3.up * 0.05f, bar + across * 0.7f - Vector3.up * 0.4f, 0.07f, look: KitLook.Log, name: "Knocker");
+        var post = go.AddComponent<GamePost>();
+        post.race = race;
+        post.Top = foot + up;
+        post.BarFrom = bar - across;
+        post.BarTo = bar + across;
     }
 
     public IReadOnlyList<HutPlan.Hut> Huts => huts;

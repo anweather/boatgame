@@ -105,7 +105,7 @@ public class Hurrying : MonoBehaviour
         if (passing.Passing && village != null && PassingTime.LooksNow(world - dt, world))
             villageSigns = PassingTime.StormSigns(seed, new Vector2(village.Fire.x, village.Fire.z), world, pace, shift);
         if (!passing.Passing && !passing.Held) villageSigns = false;
-        var reason = villageSigns ? PassingTime.Why.Sign : PassingTime.Why.None;
+        var reason = villageSigns ? PassingTime.Why.Sign : GamePost.AnyPlaying ? PassingTime.Why.Playing : PassingTime.Why.None;
         double to = passing.Step(players, resting, inBed, underway, reason, dt, float.NaN, world - dt, PassingTime.NextLight(world - dt, pace, shift));
         double extra = to - world;
         if (extra > 0.0) GameClock.MoveAhead(extra);

@@ -102,6 +102,11 @@ stops only this clone's build, by its path, never another clone's.
   (`Net/NetSleepTest`, which adds itself on `-net-test-sleep`), the joiner first; once both lie the night passes, and
   150 s of the world on the host stands. Prints the host's `PASSING` lines, how fast the world ran with one lying and
   with both, where each machine's hour was as it stopped, and how far apart the hours ever were (`reports.sleep`).
+- `games` (120, G2, G3): at fixed moments of the shared clock both tie ribbons on the game post, hold it (three
+  knocks, the round in play), let go and hold again (three falling knocks, called off) and untie; then both tie on at
+  the race stake, hold, and on the third knock the joiner runs for the dock's bell and the host walks after it,
+  filming (`hostfilm/race-*.png`, then `stake-notch.png`). Prints each player's steps, the host's `POST` and `BELL`
+  lines and both machines' posts at the end (`reports.games`).
 - `spar` (140, B334): the host breaks the raft's mast and gives it its spare spar; the joiner steps the spar
   (`Net/NetSparTest`): since B334 a joiner's spar is asked of the host (`ISharedBoat.AskStep`, `NetBoat.StepRpc`)
   and the mast stands on both 5 s later (before, it stood on the joiner's for a moment and came back broken). Then ten
