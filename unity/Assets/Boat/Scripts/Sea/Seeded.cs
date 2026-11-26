@@ -184,5 +184,21 @@ public static class Seeded
         }
     }
 
+    public static double Loop(params int[] keys)
+    {
+        unchecked
+        {
+            uint h = 0x9E3779B9u;
+            foreach (int k in keys)
+            {
+                h = (h ^ (uint)k) * 0x85EBCA6Bu;
+                h ^= h >> 13;
+                h *= 0xC2B2AE35u;
+                h ^= h >> 16;
+            }
+            return h / 4294967296.0;
+        }
+    }
+
     static float Fraction(uint h) => (h & 0xFFFFFF) / 16777216f;
 }

@@ -85,7 +85,7 @@ public static class LoopExport
     {
         var shape = IslandMaker.Fitted(placed.recipe, out _);
         var grant = ws.GrantOf(placed);
-        var plan = IslandMaker.Settle(shape, grant);
+        var plan = IslandMaker.Settle(shape, grant, ws.OrderOf(placed));
         var r = shape.recipe;
         var b = r.biome;
         var anchor = ShipAccess.Best(shape);

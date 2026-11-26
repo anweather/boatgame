@@ -187,6 +187,7 @@ public sealed class IslandShape
     public readonly List<Way> ways = new();
     public readonly List<FieldPatch> fields = new();
     public readonly List<RiverWork> rivers = new();
+    public readonly List<FloatingQuay> floats = new();
     public GorgePlan gorge;
 
     public float Height(Vector2 p, out float inland, out bool lake)

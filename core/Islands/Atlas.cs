@@ -146,7 +146,7 @@ public static class Atlas
         var centre = placed.centre;
         var shape = IslandMaker.Fitted(placed.recipe, out _);
         var grant = ws.GrantOf(placed);
-        var plan = IslandMaker.Settle(shape, grant);
+        var plan = IslandMaker.Settle(shape, grant, ws.OrderOf(placed));
         float reach = shape.recipe.Reach;
         int n = PixelsFor(reach);
         float mpp = 2f * reach / n;

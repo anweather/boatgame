@@ -6,7 +6,7 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
 
 ## Its face
 
-- **`Biome`** and **`Biomes.All`**: 20 biomes. A new biome is a new entry: warmth, wetness, strangeness (0 to 1),
+- **`Biome`** and **`Biomes.All`**: 22 biomes. A new biome is a new entry: warmth, wetness, strangeness (0 to 1),
   the reef's and cliffs' shares, peak and radius ranges, the landforms it takes, a `GroundLook` (name and colour)
   for beach, low, mid, high, cliff and lake (only beach and low are needed), and lists of growth, roams, hunts, fish,
   goods, wrecks and signs, and its oddity in a line. `Biome.Fit(warm, wet, strange)` is how well it suits a place.
@@ -176,6 +176,110 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   `IslandGrowthTests` (the Editor's file, built by the core): the six islands' table, the forest's heights, nothing on
   the wrong ground, the trail, any order the same, one island drawn in characters.
 
+- **The great cities' themes, regions and plans (C30, the cities' design):** `CityThemes.All` (nine `CityTheme`s), drawn
+  five a world by `WorldSites.Make` (`themes`, `ThemeOf`, `giantKey`; `CityThemes.Assign`: the giant city always the
+  giant's, then the city of hulks on the city whose ground fits it best at `HulksFitLeast` (0.5) or more, then the rest by
+  greatest fit, nearer home first, no theme twice). A theme's fit is its biome's weight times its landform's (and, for
+  the hulks, its reef's). `WorldSites.names` names every island of a world in the loop prototype's way (`CityNames.For`,
+  the port of `tools/loop/rules.js` `nameFor` on `Seeded.Loop`, its hash; cities first, then the rest by key, a
+  `NameBook` keeping each unique); `OrderOf(p)` is what `IslandMaker.Settle(shape, grant, order)` takes to lay a city
+  (its theme, name and the weather's side, `GroundLayers.WeatherFrom`); without it a city is laid in its own biome's
+  best theme. `CityRegions.Make(ws, placed)` gives every island its `Region` (its city, d, D, the share, by lane or with
+  its archipelago, at the edge) and its `CityTraits`. `CityLayouts.Lay` makes `IslandSites.city` (`CityPlan`) at the end of
+  `IslandMaker.Shape`; `CityMaterials.For(theme, biome)` is always the island's own biome's.
+- **A city's size:** `CityPlans.Across` 600 m (the site's radius 300 m, `Sites.cs` reads it). The code's walking pace on
+  land is `Sailor.landSpeed` 3.2 m/s (`CityPlans.WalkPace`): 600 m is 3.1 minutes at it, and 8 minutes at it would be
+  1.5 km, more than most cities' islands hold (the owner's ruling and the code disagree: a question for the owner). People
+  600 to 1,500 (`Settlement`'s city), a house to five, a quarter of the houses poor. An island whose land is under
+  `HoldsAt` (0.4) of the city's disc cannot hold it whole: the city stays on its island and runs along its shore (no city
+  moves, so no chart's city moves). A city's ground: the `Level` earthwork grows with the site (0.85 of 300 m, its rim 0.45)
+  but now keeps the shore (`Earthwork.shore`: nothing below 1 m is lifted, a 2.5 m ramp above), so the city's landing
+  survives; the giant's, the stilt city's, the caps' and the hulks' themes lay none (`CityTheme.levels`), the giant's and
+  the hulks' have a floating quay (`IslandShape.floats`, `FloatingQuay`: a pontoon from the landing out to the ship's
+  depth, which `ShipAccess` counts as a quay), and nothing is cut into the giant (`CityTheme.uncut`: every way on it is
+  `Way.laid`, which follows the ground without cutting it).
+- **Roads in ranks** (`RoadRank`, `CityLayouts.HalfOf`, `GradeOf`): major roads 12 m wide at 1 in 12 (`WayKind.MainStreet`'s
+  grade), minor streets 8 m at 1 in 8, lanes 4 m at 1 in 5; where the ground is steeper a way climbs as steps
+  (`Way.steps`). Laid in that order: the main street from the quay to the market and on to the great building, the
+  theme's own major shape, the road out; then the minor streets; then lanes, the joins at dead ends (`JoinEnds`, within
+  90 m) and a footpath to any plot that fronts none. Only the main street from the landing is cut into the island's ground
+  (as before); the plan's other streets are `laid`, at the heights of their graded line. Every plot fronts a street
+  (within 10 m), lies within 260 m of a major road and 600 m of the market; no dead end is over 120 m but by design (a
+  rib, a girth, a gallery or a boardwalk ending at the water or the cliff).
+- **Zoning** (`CityZone` on every plot, `Standing` on every house): what needs the water touches it (`BuildingType.water`:
+  the slips, the fish landing, the salting house, the try-works, within 8 m of the sea; a slip may stand into the shallows
+  to 2 m); what smokes or stinks (`smoky`) is placed downwind (`plan.wind`, the weather's side) and no house of high
+  standing lies downwind of any of it (or, for the cone and the giant, `ZoneBy.Height`: none lies below it); the noisy
+  (`noisy`) and the smoky are 40 m or more from the high houses; the market where the major roads meet, 30 to 500 m from
+  the quay; the stores between the quay and the market; the smith by water, the miller on the summit, the weaver facing
+  north; the great building on the best ground in sight of the sea (it sees open sea on 2 or more of 16 bearings);
+  sacred ground 25 m clear of any house; the inn within 160 m of the quay; the poorest quarter of the houses low and
+  downwind, a fifth high, dry and upwind.
+- **Names and signs:** the city's name is on its quay (and over its gates where it has a bank), with its mark; a named
+  street's name at its two ends; each open shop's sign carries its picture and its name ("Kalinol's chandlery", a sail);
+  the great building carries the mark only; quarters are named but carry no sign (people say them). The street furniture
+  is `plan.furniture` by kind: a well-head in the market, its stalls, troughs, bollards along the quay, lamp posts every
+  25 m and benches every 60 m along the major roads, and the theme's own (rope lifts, lanterns, mooring piles, ladders).
+- **Tools:** `dotnet run --project core/Islands -c Release -- regions <seed>` (the five cities and every settlement's
+  region), `city <seed> <1..5 or a theme's id>` (one city's counts, zones, roads by rank, furniture, signs, cost and its
+  picture in characters), `themes <from> <to>`. Tests: `CityThemesTests`, `CityPlanTests` (long).
+
+### The nine themes, in plain words
+
+Each theme's materials are named from its home biome's entries in `Natures.cs` and `Biomes.cs`; on another biome the same
+roles (wall, frame, roof, panel, footing) are filled from that biome's own stones and plants.
+
+1. **The chalk city** (green downs; moor, pine fells): one street and its plots. Narrow plots square to the main street and
+   the cross street, back lanes behind, side streets every 90 m, a bank with gates. Flint nodules with chalk, oak frames,
+   wheat-straw thatch. Steep thatch, gable to the street. Windmills on the skyline, the yard's sheer legs over the harbour.
+   Only here: the ship's frames rise on the slip. Majors: a cross.
+2. **The terraced cone** (smoking cone; ash garden, geode, lodestone): every terrace a contour street with one row of houses
+   backed against the next face, one stair straight up the fall line. Ropy lava, pumice, ohia, tree-fern rafters. Flat roof
+   walks. Rings of lamplight climbing the black mountain. Only here: read tomorrow's wind from the plume at dawn. Majors: a stair.
+3. **The white grid** (salt pans; thorn scrub, glass dunes, risen reef): square dikes 30 m apart set square to the quay,
+   courtyard houses on the higher cells, pans in the low ones, every street straight. Salt crust, gypsum, date palm.
+   Flat roofs with windcatchers. Only here: salt the catch. Majors: a square.
+4. **The bone city** (whalefall; ice, risen reef): a spine street on the island's long axis, rib lanes every 24 m bending
+   back toward the tail, houses between. Rib arches, vertebra footings, baleen screens, kelp thatch. Arched roofs to the
+   ground. Only here: the ghost whale sings over the rib hall. Majors: a spine.
+5. **The city on the giant's back** (sleeping giant only; the bizarre one): girths, great ropes across the back every 20 m,
+   houses lashed along them, a spine walk from brow to tail; nothing cut, a floating quay. Back thicket poles, weed panels,
+   giant's-scale shingle, barnacle-basket footings. Only here: the city turns under your feet at the giant's hour. Majors: a T.
+6. **The stilt city** (mangrove maze; palm isle, cloud jungle, singing bamboo): rings of boardwalk round the quay with the
+   channels between, spokes out from it, houses on stilts over the mud. Red mangrove poles and stilts, nipa thatch and
+   panels, black mangrove footings. High-peaked thatch. Lamps doubled in still channels. Only here: the tide makes the
+   streets (canoe lanes at high water, mud at low). Majors: a fan.
+7. **The town in the caps** (mushroom wood; lantern moss, bamboo, jungle): houses ring the stems of the giant caps under
+   them, rope bridges from cap to cap, the low roots below, a ring road round the queen cap. Cap flesh, puffball skins, soft
+   tuff. The cap itself is the roof. The town glows at dusk. Only here: walk the bridges at dusk and find the rings of caps
+   that were not there yesterday. Majors: a ring.
+8. **The cliff city of the birds** (bird mountain; organ pipes, wind moor): galleries cut level along the steep face one
+   above another every 8 m, houses' fronts on the ledge and their rooms cut 8 m back into the rock, a zigzag stair and rope
+   lifts. Guano-white rock, basalt lintels, tussock turf lips, woven scrub screens. Rows of dark doorways on a white cliff.
+   Only here: ride the rope lift up the face at dusk when every bird comes home. Majors: a zigzag.
+9. **The city of lashed hulks** (the second bizarre one; a mangrove lagoon, a palm isle's or a risen reef's barrier lagoon,
+   a sheltered crescent bay; a ship graveyard's shore): wrecked hulls lashed into a raft round a moored flagship, bows to
+   the prevailing swell; the gangway from the landing and a ring of plank round the flagship are its majors, the planks
+   between the rows of hulls its minors, ladders down into the hulls. It floats: no earthwork, its quay its own outer hulls
+   (a floating quay out to the ship's depth), every berth riding the sea's own height (`CityPlans.DeckAt`: the sea's height
+   at the berth plus its freeboard, so neighbours work against each other on a timetable of the sea, never a surprise).
+   The tar boilers and smokehouses downwind on the outermost hulls (half the radius out or more) where a burning hull can
+   be cut loose; the market on the flagship's deck; the rich in the high sterns upwind, the poor in half-sunk hulls. The
+   breaking yard at the edge where new wrecks are warped in. Materials: the hulls of its own biome's wrecks (`Biome.wrecks`),
+   worn plank, tarred plank, rope and sailcloth (the kit's WornPlank, Tarred, Rope, Sail). Berths: flagship 14 x 50, great
+   hull 12 x 36, middling hull 8 x 26, small hull 6 x 16, half-sunk hull 7 x 20, deckhouse 6 x 10; boardwalk spans are its
+   streets, mooring piles its furniture. From the sea: a thicket of masts with no ship under way, lanterns swinging in rows
+   at night, the sound of hulls grinding and rigging. Only here: bring a wreck in and watch it become a street.
+
+### What Unity's half draws (not built)
+
+The plan is all plain data. Unity raises, for a city within its whole step: each plot's building by `BuildingType.name`
+and size at `plot.Building` (its front along `plot.front`, at `plot.floor`), open ones with insides; each street as a
+paved band at its points' heights (only the main street is cut into the ground; the giant's are laid on the hide; the
+hulks' are deck planks at the sea's height); the floating quays, the bank, the pans, the caps; the furniture by kind; the
+signs with their words and pictures; and, for the hulks, every berth set on the sea's height each frame (`DeckAt`). The
+building types meet the kit's recipes (another builder's `CityBuildings*`) by name and size.
+
 ## Rules
 
 - Plain arithmetic, any thread; the same recipe makes the same ground.
@@ -186,6 +290,11 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
 - Every island it gives has a landing: a change that makes `EveryBiomesIslandsHaveALanding` fail is a broken maker.
 - Every island keeps the site rules (`SiteTests.EveryIslandKeepsTheSiteRules`; the census prints how many break one,
   and must print 0).
+- Five cities, five themes, the giant's on the giant, the hulks' where the ground fits; every island in one region
+  (`CityThemesTests`). Every city keeps its landing, the site rules and a quay; the giant's ground untouched; every
+  street within its rank's grade but its steps; no plot in the sea (but the hulks'), on a cliff or across a street; every
+  plot fronting a street and a short walk from a major road and the market; the majors joined to the quay, the market
+  and the great building; the waterfront on the water; the smoke downwind of the rich (`CityPlanTests`, long).
 - No great sites in neighbouring squares, five cities, every lane joined, no gap round a cave mouth
   (`WorldSitesTests`).
 - A ramp up a steep hill winds and is mostly ramp, not steps; no way fills the sea or cuts past its cap; a

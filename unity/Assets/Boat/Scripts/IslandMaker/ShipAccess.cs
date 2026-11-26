@@ -9,6 +9,11 @@ public sealed class Anchorage
     public bool close, quay;
 }
 
+public sealed class FloatingQuay
+{
+    public Vector2 at, to;
+}
+
 public static class ShipAccess
 {
     public const float Draft = 2.9f, UnderKeel = 1.6f, Swing = 58f, LongestRow = 800f, QuayWithin = 40f, Step = 4f;
@@ -42,7 +47,7 @@ public static class ShipAccess
             }
             if (!last.HasValue) continue;
             float row = (last.Value - l.shore).magnitude;
-            found.Add(new Anchorage { at = last.Value, landing = l.shore, depth = -shape.Height(last.Value), row = row, close = Quay(shape, l.shore, way), quay = Quay(shape, l.shore, way) && Dredged(shape, l.shore) });
+            found.Add(new Anchorage { at = last.Value, landing = l.shore, depth = -shape.Height(last.Value), row = row, close = Quay(shape, l.shore, way) || Floats(shape, l.shore), quay = (Quay(shape, l.shore, way) && Dredged(shape, l.shore)) || Floats(shape, l.shore) });
         }
         found.Sort((a, b) => a.row.CompareTo(b.row));
         return found;
@@ -52,6 +57,13 @@ public static class ShipAccess
     {
         for (float t = 0f; t <= QuayWithin; t += 2f)
             if (shape.Height(shore + seaward * t) <= -Deep) return true;
+        return false;
+    }
+
+    static bool Floats(IslandShape shape, Vector2 shore)
+    {
+        foreach (var f in shape.floats)
+            if ((f.at - shore).magnitude < QuayWithin && shape.Height(f.to) <= -Deep) return true;
         return false;
     }
 

@@ -19,6 +19,7 @@ public sealed class Way
     public WayKind kind;
     public float halfWidth, grade;
     public int steps;
+    public bool laid;
     public readonly List<Vector3> points = new();
     Vector2 min, max;
 
@@ -75,7 +76,7 @@ public sealed class Way
 
     public float Apply(Vector2 p, float h)
     {
-        if (kind == WayKind.Bridge || h <= 0f || !Near(p)) return h;
+        if (laid || kind == WayKind.Bridge || h <= 0f || !Near(p)) return h;
         float d = Nearest(p, out float target);
         float bank = Mathf.Min(BankBase + Mathf.Abs(h - target) * BankPerMetre, WidestBank);
         float w = 1f - IslandShape.Edge(halfWidth, halfWidth + bank, d);

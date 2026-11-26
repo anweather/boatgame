@@ -42,6 +42,24 @@ and the sailing word follows once in brackets.
   **gather** on its own shore ("gather us six coconut from our own shore", paid the goods' worth and the minutes it
   takes), a feast's catch, a fetch or a carry near by. So the raft and the canoe have a paid job about every half hour.
 
+**Berth**
+: A hull's place in the city of lashed hulks (C30): a flagship, a great hull, a middling hull, a small hull, a half-sunk hull or a
+  deckhouse, each a plot afloat, riding the sea's own height and working against its neighbours.
+
+**City region** and **distance share**
+: The great city an island's people look to (C30, `CityRegions`): the nearest across the sea and the wrap, or the nearer
+  end of a sea lane within 8 km of it, an archipelago whole; the share is the distance to the city over how far, on that
+  bearing, the next city's region begins. A town takes its city's plan, house, roof, colour and mark as the share falls.
+
+**City theme**
+: How one people builds a great city (C30, `CityThemes`): its layout rule, building types, roof, house, colour, mark, the
+  biomes and landforms it fits and the thing done only there. Nine in all, five drawn a world; the giant's always on the
+  giant, the hulks' wherever the ground fits it.
+
+**Open plot** and **front**
+: In a city's plan (C30), a plot whose building has an inside to walk into (the great building, the market's shops, the
+  inn) and one that is a front only (an ordinary house).
+
 **Pay on delivery**
 : A carry or a ferry is paid where the parcel or the passenger is delivered (K29, D25), from the asker's chest, so a
   voyage out ends with coins in hand at the far end and a new ask from its board; both the asker and the place
@@ -429,6 +447,11 @@ and the sailing word follows once in brackets.
 : A place where a file of one module uses what the module map does not let it use (R01, D22): a type, a shader global
   or an include of a module above it. `node tools/work/modules.mjs` lists them; the lint fails a new one, and the old ones
   (`tools/work/modules-known.txt`) may only fall. Not the drawing distances of `Reach.cs`.
+
+**Road rank**: **major road**, **minor street**, **lane**
+: A city's ways by their part (C30): the major roads (12 m, 1 in 12) join the quay, the market and the great building in a
+  shape held in the head; the minor streets (8 m, 1 in 8) serve the plots; the lanes (4 m, 1 in 5) are the alleys, stairs
+  and footpaths. Laid in that order.
 
 **The islands' plan** (the `landplan` module)
 : Where the islands, their paths, rocks, trees and plants are, as plain sums of the seed (`IslandPlan`, `HillPath`,
@@ -1270,3 +1293,7 @@ and the sailing word follows once in brackets.
   island and 123 km west of it. North to south the world is 120 km (20
   squares), an ice wall at its northern edge and a sand coast at its southern
   (W03, W04, not built yet).
+**Zone**
+: What a city plot is for and so where it goes (C30): waterfront, market, craft (by its trade), dwelling (by standing:
+  high, middle, low), civic or sacred, store, garden or field.
+

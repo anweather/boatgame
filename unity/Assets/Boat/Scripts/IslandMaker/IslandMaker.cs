@@ -7,6 +7,7 @@ public static class IslandMaker
     public const int Tries = 6, MostPatches = 7;
     public const float FarmedLandPerPatch = 120000f, HarbourDepth = 5.5f, RiverWetness = 0.7f, RiverPeak = 45f, BridgeSag = 0.6f;
     public const string NoGorge = "ruins";
+    public const float LevelShare = 0.85f, RimShare = 0.45f, CityShore = 1f;
 
     public static IslandShape For(int worldSeed, int i, int j) => Fitted(IslandRecipe.Roll(worldSeed, i, j), out _);
 
@@ -29,12 +30,15 @@ public static class IslandMaker
         return new IslandShape(recipe);
     }
 
-    public static IslandSites Settle(IslandShape shape, SiteGrant grant)
+    public static IslandSites Settle(IslandShape shape, SiteGrant grant, CityOrder order = null)
     {
         var plan = SitePlanner.Plan(shape, grant);
+        if (grant == SiteGrant.City) plan.order = order ?? new CityOrder { theme = CityThemes.Best(shape.recipe.biome, shape.recipe.form), name = CityNames.For(shape.recipe.seed), key = shape.recipe.seed };
         Shape(shape, plan);
         return plan;
     }
+
+    static CityTheme ThemeOf(IslandShape shape, IslandSites plan) => plan.order?.theme ?? CityThemes.Best(shape.recipe.biome, shape.recipe.form);
 
     public static void Shape(IslandShape shape, IslandSites plan)
     {
@@ -42,7 +46,9 @@ public static class IslandMaker
         shape.ways.Clear();
         shape.fields.Clear();
         shape.rivers.Clear();
+        shape.floats.Clear();
         shape.gorge = null;
+        plan.city = null;
         int seed = shape.recipe.seed;
         foreach (var site in plan.sites)
         {
@@ -51,9 +57,13 @@ public static class IslandMaker
             switch (site.type.work)
             {
                 case SiteWork.City:
-                    shape.works.Add(new Earthwork { kind = EarthworkKind.Level, at = site.at, radius = r * 0.85f, rim = r * 0.45f, level = Mathf.Clamp(ground, 2.5f, 12f), terraces = 1, terrace = Mathf.Clamp(shape.recipe.peak * 0.05f, 2.5f, 4.5f), seed = s });
-                    Port(shape, site.at, r);
+                {
+                    var theme = ThemeOf(shape, plan);
+                    if (theme.levels) shape.works.Add(new Earthwork { kind = EarthworkKind.Level, at = site.at, radius = r * LevelShare, rim = r * RimShare, level = Mathf.Clamp(ground, 2.5f, 12f), terraces = 1, terrace = theme.terrace > 0f ? theme.terrace : Mathf.Clamp(shape.recipe.peak * 0.05f, 2.5f, 4.5f), seed = s, shore = CityShore });
+                    if (theme.floats) Pontoon(shape, site.at);
+                    else Port(shape, site.at, CityPlans.HarbourRadius);
                     break;
+                }
                 case SiteWork.Crag:
                     shape.works.Add(new Earthwork { kind = EarthworkKind.Crag, at = site.at, radius = r * 1.1f, level = Mathf.Max(ground + 14f, 22f), seed = s });
                     break;
@@ -83,7 +93,31 @@ public static class IslandMaker
             shape.ways.RemoveRange(laid, shape.ways.Count - laid);
             plan.views = Views.Plan(shape, plan, (_, _) => false);
         }
+        var city = plan.sites.Find(x => x.type.work == SiteWork.City);
+        if (city != null && ThemeOf(shape, plan).uncut)
+            foreach (var w in shape.ways) w.laid = true;
         foreach (var site in plan.sites) site.height = shape.Height(site.at);
+        if (city != null) plan.city = CityLayouts.Lay(shape, plan, city, plan.order ?? new CityOrder { theme = ThemeOf(shape, plan), name = CityNames.For(shape.recipe.seed), key = shape.recipe.seed });
+    }
+
+    static void Pontoon(IslandShape shape, Vector2 city)
+    {
+        var landings = IslandCheck.Landings(shape);
+        landings.Sort((a, b) => (a.shore - city).sqrMagnitude.CompareTo((b.shore - city).sqrMagnitude));
+        foreach (var l in landings)
+        {
+            var seaward = IslandShape.Compass(l.bearing);
+            for (float t = 0f; t <= CityPlans.PontoonLongest; t += CityPlans.PontoonStep)
+            {
+                if (shape.Height(l.shore + seaward * t) > -ShipAccess.Deep) continue;
+                var quay = new FloatingQuay { at = l.shore, to = l.shore + seaward * (t + CityPlans.PontoonStep) };
+                shape.floats.Add(quay);
+                var best = ShipAccess.Best(shape);
+                if (best != null && best.quay) return;
+                shape.floats.Remove(quay);
+                break;
+            }
+        }
     }
 
     static void Rivers(IslandShape shape, IslandSites plan)
@@ -241,6 +275,7 @@ public static class IslandMaker
                 {
                     var landing = NearestLanding(shape, site.at);
                     if (landing.HasValue) Add(shape, Inland(shape, landing.Value, site.at), site.at, WayKind.MainStreet);
+                    if (site.type.work == SiteWork.City) break;
                     int radials = Mathf.Clamp(site.rooms / 2, 3, 7);
                     float first = Seeded.Plan(seed, 810) * 360f;
                     var ring = new List<Vector2>();

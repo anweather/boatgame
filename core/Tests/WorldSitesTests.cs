@@ -121,7 +121,7 @@ public class WorldSitesTests
         for (int k = 0; k < 24; k++)
         {
             var p = level.at + IslandShape.Compass(k * 15f) * level.radius * 0.2f;
-            if (shape.Natural(p) > 0f) tops.Add(level.Apply(p, shape.Natural(p)));
+            if (shape.Natural(p) > level.shore + Earthwork.ShoreRamp) tops.Add(level.Apply(p, shape.Natural(p)));
         }
         foreach (var h in tops) Assert.AreEqual(level.level, h, 0.5f, "the city's first terrace is level");
         var far = level.at + (level.at.sqrMagnitude > 1f ? -level.at.normalized : Vector2.up) * (level.radius + level.rim + 20f);

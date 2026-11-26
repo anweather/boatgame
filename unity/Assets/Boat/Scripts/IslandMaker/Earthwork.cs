@@ -11,11 +11,11 @@ public enum EarthworkKind
 
 public sealed class Earthwork
 {
-    public const float CoreShare = 0.3f, ClearOfBeach = 25f;
+    public const float CoreShare = 0.3f, ClearOfBeach = 25f, ShoreRamp = 2.5f;
 
     public EarthworkKind kind;
     public Vector2 at, to;
-    public float radius, rim = 30f, level, depth = 4f, terrace = 0f;
+    public float radius, rim = 30f, level, depth = 4f, terrace = 0f, shore;
     public int terraces, seed;
 
     public float Rim(Vector2 p)
@@ -43,7 +43,8 @@ public sealed class Earthwork
                     float core = edge * CoreShare;
                     target = Mathf.Lerp(level, stepped, IslandShape.Edge(core, core * 1.5f, d));
                 }
-                return Mathf.Lerp(h, target, 1f - IslandShape.Edge(edge, edge + rim, d));
+                float keep = shore > 0f ? IslandShape.Edge(shore, shore + ShoreRamp, h) : 1f;
+                return Mathf.Lerp(h, target, (1f - IslandShape.Edge(edge, edge + rim, d)) * keep);
             }
             case EarthworkKind.Crag:
             {

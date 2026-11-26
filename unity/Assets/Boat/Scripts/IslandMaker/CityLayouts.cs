@@ -1,0 +1,1212 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// How each theme lays its great city (C30): roads in three ranks laid in order (the major roads first, a simple shape held in the head and different in each theme, wide and gentle and joining the quay, the market and the great building; then the minor streets that serve the plots; then the lanes, alleys, stairs and footpaths), then the plots by zone (what needs the water on the water, what stinks or smokes downwind of where people live or by the theme's own twist, stores between the quay and the market, each trade where it needs to be, the great building on the best ground in sight of the sea, sacred ground set apart, the inn by the quay, the houses along the streets, the rich high, dry and upwind and the poor low, wet and downwind), then the furniture and the signs.
+public enum RoadRank
+{
+    Major,
+    Minor,
+    Lane,
+}
+
+public sealed class CityOrder
+{
+    public CityTheme theme;
+    public string name;
+    public Vector2 weatherFrom = Vector2.up;
+    public int key;
+}
+
+public static class CityLayouts
+{
+    public const float MajorHalf = 6f, MinorHalf = 4f, LaneHalf = 2f;
+    public const float FrontWithin = 10f, JoinWithin = 3f, JoinReach = 90f, DeadEndMost = 120f, MajorWalk = 260f, MarketWalk = 600f;
+    public const float MarketFromQuay = 100f, MarketFromQuayLeast = 30f, MarketFromQuayMost = 500f, InnFromQuay = 160f, WaterTouch = 8f, SacredApart = 25f, QuietApart = 40f, HighShare = 0.2f;
+    public const int GreatTries = 60, YardTries = 5, QuayRoadTries = 12;
+    public const float MajorJoinReach = 80f;
+    public const float HulkMarket = 18f, HulkRingClear = 12f, HullRow = 74f, MooringEvery = 20f, HulkOuter = 0.5f;
+    public const float PlotFront = 9f, PlotDeep = 26f, CrossEvery = 90f, GridEvery = 30f, RibEvery = 24f, RibCurve = 260f, GirthEvery = 20f;
+    public const float RingEvery = 34f, SpokeDegrees = 28f, CapEvery = 52f, CapRing = 11f, CapLane = 6f, CapHigh = 12f, ContourRows = 22f, GreatHigh = 10f, SeaLook = 600f;
+    public const int SeaBearings = 16, LeastSeaBearings = 2, MostCaps = 60, MostContours = 24, MostRibs = 40, MostGirths = 40, MostGridLines = 40;
+
+    public static float HalfOf(RoadRank rank) => rank == RoadRank.Major ? MajorHalf : rank == RoadRank.Minor ? MinorHalf : LaneHalf;
+
+    public static float GradeOf(RoadRank rank) => Way.GradeOf(WayOf(rank));
+
+    public static WayKind WayOf(RoadRank rank) => rank == RoadRank.Major ? WayKind.MainStreet : rank == RoadRank.Minor ? WayKind.Street : WayKind.Path;
+
+    public static CityPlan Lay(IslandShape shape, IslandSites sites, IslandSite site, CityOrder order)
+    {
+        var theme = order.theme;
+        int seed = shape.recipe.seed + 7919 * (int)(site.at.x * 0.1f) + 104729 * (int)(site.at.y * 0.1f);
+        var plan = new CityPlan { theme = theme, centre = site.at, market = site.at, radius = CityPlans.Radius, marketRadius = CityPlans.MarketRadius, name = order.name, wind = order.weatherFrom.sqrMagnitude > 1e-6f ? order.weatherFrom.normalized : Vector2.up };
+        plan.materials = CityMaterials.For(theme, shape.recipe.biome);
+        plan.people = CityPlans.PeopleOf(seed);
+        plan.housesWanted = plan.people / CityPlans.PeopleAHouse;
+        plan.poorWanted = Mathf.RoundToInt(plan.housesWanted * CityPlans.PoorShare);
+        var w = new CityWork(shape, plan, seed) { wet = theme.layout == CityLayout.StiltRings, afloat = theme.afloat };
+        plan.landShare = w.LandShare(site.at, plan.radius);
+        plan.spread = plan.landShare < CityPlans.HoldsAt;
+        Anchorage anchor = null;
+        foreach (var a in ShipAccess.All(shape))
+            if (a.quay && (anchor == null || (a.landing - site.at).sqrMagnitude < (anchor.landing - site.at).sqrMagnitude)) anchor = a;
+        anchor ??= ShipAccess.Best(shape);
+        plan.quay = anchor != null ? anchor.landing : site.at;
+        plan.seaward = anchor != null && (anchor.at - anchor.landing).sqrMagnitude > 1f ? (anchor.at - anchor.landing).normalized : (plan.quay.sqrMagnitude > 1f ? plan.quay.normalized : Vector2.up);
+        plan.quayEnd = plan.quay + plan.seaward * CityPlans.QuayLength * 0.5f;
+        foreach (var f in shape.floats)
+            if ((f.at - plan.quay).magnitude < ShipAccess.QuayWithin * 2f)
+            {
+                plan.floatingQuay = true;
+                plan.quayEnd = f.to;
+            }
+        var inland = (site.at - plan.quay).sqrMagnitude > 1f ? (site.at - plan.quay).normalized : -plan.seaward;
+        if (theme.afloat)
+        {
+            plan.marketRadius = HulkMarket;
+            for (float t = MarketFromQuay * 0.6f; t <= MarketFromQuay * 4f; t += 4f)
+            {
+                var p = plan.quay + plan.seaward * t;
+                plan.market = plan.centre = p;
+                if (shape.Height(p) <= -CityPlans.FlagshipDepth) break;
+            }
+        }
+        else if ((site.at - plan.quay).magnitude < MarketFromQuay)
+        {
+            var at = site.at;
+            foreach (var dir in new[] { inland, -plan.seaward, -plan.quay.normalized })
+            {
+                var found = plan.quay;
+                for (float t = 4f; t <= MarketFromQuay * 1.5f; t += 4f)
+                {
+                    var p = plan.quay + dir * t;
+                    float h = shape.Height(p);
+                    if (h < 0f && t > MarketFromQuayLeast) break;
+                    if (h >= CityPlans.PlotLowest + 0.5f) found = p;
+                    if (t >= MarketFromQuay && (found - plan.quay).magnitude >= MarketFromQuayLeast) break;
+                }
+                if ((found - plan.quay).magnitude < MarketFromQuayLeast) continue;
+                at = found;
+                break;
+            }
+            plan.market = plan.centre = at;
+        }
+        foreach (var s in sites.sites)
+            if (s != site && (s.at - site.at).magnitude < plan.radius + CityPlans.Margin) w.MarkCircle(s.at, s.type.radius * 0.9f, CityWork.Kept);
+        w.MarkCircle(plan.quay, 8f, CityWork.Kept);
+        foreach (var way in shape.ways)
+        {
+            if (way.kind == WayKind.Bridge) continue;
+            bool main = way.kind == WayKind.MainStreet && way.points.Count > 1 && (new Vector2(way.points[way.points.Count - 1].x, way.points[way.points.Count - 1].z) - site.at).magnitude < 20f;
+            w.Add(new CityStreet { kind = main ? CityStreetKind.Main : CityStreetKind.Lane, rank = main ? RoadRank.Major : RoadRank.Lane, way = way, cut = !way.laid, island = true, name = main ? w.Name(1, "Street") : null });
+        }
+        var island = plan.streets.Find(s => s.rank == RoadRank.Major);
+        if (island != null && !theme.afloat)
+        {
+            var end = End(island, false);
+            if ((end - plan.market).magnitude > plan.marketRadius + 4f) Major(w, end, plan.market - (plan.market - end).normalized * plan.marketRadius, null, theme.uncut);
+        }
+        else Major(w, plan.quay + (plan.market - plan.quay).normalized * 8f, plan.market - (plan.market - plan.quay).normalized * plan.marketRadius, w.Name(1, theme.afloat ? "Gangway" : "Street"), theme.uncut || theme.afloat);
+        var great = theme.afloat ? Flagship(w) : GreatGround(w);
+        w.greatAt = great;
+        w.MarkCircle(plan.market, plan.marketRadius, CityWork.Kept);
+        var early = plan.streets.FindAll(s => s.rank == RoadRank.Major);
+        w.reach = p => (p - plan.market).magnitude <= MarketWalk && early.Exists(s => s.way.Nearest(p, out _) <= MajorWalk * 0.8f);
+        Waterfront(w);
+        w.reach = null;
+        switch (theme.layout)
+        {
+            case CityLayout.StreetAndPlots: Chalk(w, great); break;
+            case CityLayout.ContourTerraces: Terraces(w, great, CityStreetKind.Street); break;
+            case CityLayout.CliffGalleries: Terraces(w, great, CityStreetKind.Gallery); break;
+            case CityLayout.DikesAndPans: Grid(w, great); break;
+            case CityLayout.SpineAndRibs: Ribs(w, great, false); break;
+            case CityLayout.Girths: Ribs(w, great, true); break;
+            case CityLayout.StiltRings: Stilts(w, great); break;
+            case CityLayout.CapsAndBridges: Caps(w, great); break;
+            case CityLayout.Hulks: Hulks(w); break;
+        }
+        if (!theme.afloat) RoadOut(w, great);
+        QuayRoad(w);
+        JoinMajors(w);
+        JoinEnds(w);
+        var majors = plan.streets.FindAll(s => s.rank == RoadRank.Major && s.kind != CityStreetKind.Bridge);
+        w.reach = p => (p - plan.market).magnitude <= MarketWalk && majors.Exists(s => s.way.Nearest(p, out _) <= MajorWalk);
+        Works(w);
+        Houses(w);
+        Rank(w);
+        Shops(w);
+        Fronting(w);
+        Quarters(w);
+        Furnish(w);
+        plan.fieldCells = w.FreeLandCells(1f);
+        return plan;
+    }
+
+    static Vector2 GreatGround(CityWork w)
+    {
+        var plan = w.plan;
+        var shape = w.shape;
+        var spots = new List<(float h, Vector2 p)>();
+        for (float y = -plan.radius; y <= plan.radius; y += 25f)
+            for (float x = -plan.radius; x <= plan.radius; x += 25f)
+            {
+                var p = plan.centre + new Vector2(x, y);
+                if (!w.Inside(p, 0.85f) || (p - plan.market).magnitude < plan.marketRadius + 30f) continue;
+                float h = shape.Natural(p);
+                if (h < CityPlans.PlotLowest + 1f) continue;
+                spots.Add((h, p));
+            }
+        spots.Sort((a, b) => b.h.CompareTo(a.h));
+        var scored = new List<(float score, Vector2 p)>();
+        for (int k = 0; k < Mathf.Min(GreatTries, spots.Count); k++)
+        {
+            var (h, p) = spots[k];
+            int sees = SeaView(shape, p, h + GreatHigh);
+            if (sees < LeastSeaBearings) continue;
+            scored.Add((h / Mathf.Max(shape.recipe.peak, 1f) + sees / (float)SeaBearings * 2f - (p - plan.market).magnitude / plan.radius * 0.5f, p));
+        }
+        scored.Sort((a, b) => b.score.CompareTo(a.score));
+        var type = w.theme.Of(BuildingRole.Great);
+        foreach (var (_, p) in scored)
+        {
+            var toward = (plan.market - p).normalized;
+            foreach (var f in new[] { toward, Perp(toward), -Perp(toward) })
+            {
+                var put = w.Put(type, p, f, type.width + CityPlans.NearPad, type.depth + CityPlans.NearPad);
+                if (put == null) continue;
+                plan.great = put;
+                return put.at + put.front * (put.depth * 0.5f + MajorHalf + 1f);
+            }
+        }
+        plan.great = w.PlaceNear(type, plan.market + (plan.market - plan.quay).normalized * (plan.marketRadius + 30f), null, 240f, p => SeaView(shape, p.at, p.floor + GreatHigh) >= LeastSeaBearings) ?? w.PlaceNear(type, plan.market, null, 240f);
+        return plan.great != null ? plan.great.at + plan.great.front * (plan.great.depth * 0.5f + MajorHalf + 1f) : plan.market + (plan.market - plan.quay).normalized * plan.marketRadius * 2.5f;
+    }
+
+    public static int SeaView(IslandShape shape, Vector2 p, float eye)
+    {
+        int clear = 0;
+        for (int b = 0; b < SeaBearings; b++)
+        {
+            var way = IslandShape.Compass(b * 360f / SeaBearings);
+            for (float t = 20f; t <= SeaLook; t += 20f)
+            {
+                float h = shape.Natural(p + way * t);
+                if (h > eye) break;
+                if (h < 0f)
+                {
+                    clear++;
+                    break;
+                }
+            }
+        }
+        return clear;
+    }
+
+    static CityStreet Major(CityWork w, Vector2 from, Vector2 to, string word, bool straight = false)
+    {
+        Way way = null;
+        if (!straight) way = WayFinder.Find(w.shape.Height, from, to, WayKind.MainStreet);
+        if (way != null && w.Blocked(way)) way = null;
+        if (way == null)
+        {
+            var laid = w.Street(CityWork.Line(from, to), CityStreetKind.Main, RoadRank.Major, null, p => w.Inside(p, 1.4f));
+            if (laid.Count > 0 && word != null) laid[0].name = w.Name(2 + w.plan.streets.Count, word);
+            return laid.Count > 0 ? laid[0] : null;
+        }
+        way.halfWidth = MajorHalf;
+        way.laid = true;
+        way.Seal();
+        var s = new CityStreet { kind = CityStreetKind.Main, rank = RoadRank.Major, way = way, name = word != null ? w.Name(2 + w.plan.streets.Count, word) : null };
+        w.Add(s);
+        return s;
+    }
+
+    static Vector2 OnLand(CityWork w, Vector2 from, Vector2 toward, float most)
+    {
+        var dir = (toward - from).sqrMagnitude > 1e-3f ? (toward - from).normalized : Vector2.up;
+        var last = from;
+        bool seen = false;
+        for (float t = 4f; t <= most; t += 4f)
+        {
+            var p = from + dir * t;
+            if (!w.Land(p, CityPlans.PlotLowest + 0.5f))
+            {
+                if (seen) break;
+                continue;
+            }
+            seen = true;
+            last = p;
+        }
+        return last;
+    }
+
+    static float Run(CityWork w, Vector2 from, Vector2 dir, float most)
+    {
+        float t = 0f;
+        for (float s = 4f; s <= most; s += 4f)
+        {
+            if (!w.Land(from + dir * s, CityPlans.PlotLowest + 0.5f)) break;
+            t = s;
+        }
+        return t;
+    }
+
+    static Vector2 Perp(Vector2 v) => new Vector2(-v.y, v.x);
+
+    static List<Vector2> Offset(Way way, float by)
+    {
+        var line = new List<Vector2>();
+        var p = way.points;
+        for (int k = 0; k < p.Count; k++)
+        {
+            var a = new Vector2(p[Mathf.Max(0, k - 1)].x, p[Mathf.Max(0, k - 1)].z);
+            var b = new Vector2(p[Mathf.Min(p.Count - 1, k + 1)].x, p[Mathf.Min(p.Count - 1, k + 1)].z);
+            var along = (b - a).sqrMagnitude > 1e-6f ? (b - a).normalized : Vector2.up;
+            line.Add(new Vector2(p[k].x, p[k].z) + Perp(along) * by);
+        }
+        return line;
+    }
+
+    static void Chalk(CityWork w, Vector2 greatAt)
+    {
+        var plan = w.plan;
+        var up = (plan.market - plan.quay).sqrMagnitude > 1f ? (plan.market - plan.quay).normalized : -plan.seaward;
+        Major(w, plan.market, greatAt, "Street");
+        Vector2 best = Perp(up);
+        float longest = 0f;
+        for (int k = -3; k <= 3; k++)
+        {
+            var dir = (Quaternion.Euler(0f, 0f, k * 12f) * (Vector3)Perp(up));
+            var d = new Vector2(dir.x, dir.y);
+            float run = Run(w, plan.market, d, plan.radius) + Run(w, plan.market, -d, plan.radius);
+            if (run > longest)
+            {
+                longest = run;
+                best = d;
+            }
+        }
+        var east = OnLand(w, plan.market, plan.market + best, plan.radius * 0.95f);
+        var west = OnLand(w, plan.market, plan.market - best, plan.radius * 0.95f);
+        var cross = new List<CityStreet>();
+        foreach (var end in new[] { east, west })
+            if ((end - plan.market).magnitude > plan.marketRadius + CityPlans.LeastStreet)
+            {
+                var s = Major(w, plan.market + (end - plan.market).normalized * plan.marketRadius, end, cross.Count == 0 ? "Street" : null);
+                if (s != null) cross.Add(s);
+            }
+        var majors = plan.streets.FindAll(s => s.rank == RoadRank.Major);
+        foreach (var m in majors)
+            for (float at = CrossEvery; at < m.Length - 20f; at += CrossEvery)
+            {
+                var p = Along(m.way, at, out var along);
+                foreach (int side in new[] { -1, 1 })
+                {
+                    var from = p + Perp(along) * side * (MajorHalf + 1f);
+                    w.Street(CityWork.Line(from, from + Perp(along) * side * plan.radius * 2f), CityStreetKind.Street, RoadRank.Minor);
+                }
+            }
+        foreach (var m in plan.streets.FindAll(s => s.rank == RoadRank.Major && s.way.kind != WayKind.Bridge))
+            foreach (int side in new[] { -1, 1 })
+                w.Street(Offset(m.way, side * (HalfOf(m.rank) + CityPlans.StreetClear + CityPlans.PlotGap + PlotDeep + LaneHalf + 1f)), CityStreetKind.Lane, RoadRank.Lane);
+        var rim = new List<Vector2>();
+        for (int k = 0; k <= 96; k++)
+        {
+            float a = k * Mathf.PI * 2f / 96f;
+            rim.Add(plan.centre + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * plan.radius * (0.97f + 0.03f * Mathf.Sin(a * 3f + w.seed % 7)));
+        }
+        plan.bank.AddRange(rim);
+    }
+
+    static void RoadOut(CityWork w, Vector2 greatAt)
+    {
+        var plan = w.plan;
+        var inland = (plan.market - plan.quay).sqrMagnitude > 1f ? (plan.market - plan.quay).normalized : -plan.seaward;
+        Vector2 best = inland, end = plan.market;
+        float longest = 0f;
+        foreach (float turn in new[] { 60f, -60f, 100f, -100f })
+        {
+            var r = Quaternion.Euler(0f, 0f, turn) * (Vector3)inland;
+            var dir = new Vector2(r.x, r.y);
+            if (plan.great != null && Segment(plan.great.at, plan.market, plan.market + dir * plan.radius) < plan.great.depth * 0.5f + plan.great.width * 0.5f + MajorHalf) continue;
+            var to = OnLand(w, plan.market, plan.market + dir, plan.radius * 1.3f);
+            float run = (to - plan.market).magnitude;
+            if (run <= longest) continue;
+            longest = run;
+            best = dir;
+            end = to;
+        }
+        if (longest > plan.marketRadius + 30f) Major(w, plan.market + best * plan.marketRadius, end, "Road", w.theme.uncut || w.theme.layout == CityLayout.DikesAndPans);
+    }
+
+    static float Segment(Vector2 p, Vector2 a, Vector2 b)
+    {
+        var ab = b - a;
+        float t = Mathf.Clamp01(Vector2.Dot(p - a, ab) / Mathf.Max(ab.sqrMagnitude, 1e-4f));
+        return (a + ab * t - p).magnitude;
+    }
+
+    static Vector2 Along(Way way, float at, out Vector2 dir)
+    {
+        float walked = 0f;
+        var p = way.points;
+        dir = Vector2.up;
+        for (int k = 1; k < p.Count; k++)
+        {
+            var a = new Vector2(p[k - 1].x, p[k - 1].z);
+            var b = new Vector2(p[k].x, p[k].z);
+            float len = (b - a).magnitude;
+            if (len < 1e-4f) continue;
+            dir = (b - a) / len;
+            if (walked + len >= at) return a + dir * (at - walked);
+            walked += len;
+        }
+        return new Vector2(p[p.Count - 1].x, p[p.Count - 1].z);
+    }
+
+    static Vector2 Pivot(CityWork w)
+    {
+        var shape = w.shape;
+        float reach = shape.recipe.Reach, most = float.MinValue;
+        var best = Vector2.zero;
+        for (float y = -reach; y <= reach; y += 25f)
+            for (float x = -reach; x <= reach; x += 25f)
+            {
+                float h = shape.Natural(new Vector2(x, y));
+                if (h > most)
+                {
+                    most = h;
+                    best = new Vector2(x, y);
+                }
+            }
+        return best;
+    }
+
+    static void Terraces(CityWork w, Vector2 greatAt, CityStreetKind along)
+    {
+        var plan = w.plan;
+        var shape = w.shape;
+        var pivot = Pivot(w);
+        var stairTop = OnLand(w, plan.quay, pivot, plan.radius * 1.6f);
+        var stair = plan.Main;
+        if (along == CityStreetKind.Gallery)
+        {
+            var zig = new List<Vector2>();
+            var up = (stairTop - plan.market).sqrMagnitude > 1f ? (stairTop - plan.market).normalized : -plan.seaward;
+            var side = Perp(up);
+            float rise = (stairTop - plan.market).magnitude;
+            for (int k = 0; k <= 6; k++) zig.Add(plan.market + up * (rise * k / 6f) + side * ((k % 2 == 0 ? -1f : 1f) * Mathf.Min(40f, rise * 0.15f)));
+            var line = new List<Vector2>();
+            for (int k = 1; k < zig.Count; k++) line.AddRange(CityWork.Line(zig[k - 1], zig[k]));
+            var made = w.Street(line, CityStreetKind.Stair, RoadRank.Major, w.Name(3, "Stair"), p => w.Inside(p, 1.2f));
+        }
+        else Major(w, plan.market, stairTop, "Stair", true);
+        Major(w, plan.market, greatAt, null);
+        var level = shape.works.Find(x => x.kind == EarthworkKind.Level);
+        float baseH = level != null ? level.level : shape.Natural(plan.market);
+        float step = level != null && level.terrace > 0f ? level.terrace : Mathf.Max(w.theme.terrace, 3f);
+        float slope = Mathf.Max(0.05f, Mathf.Abs(shape.Natural(stairTop) - shape.Natural(plan.quay)) / Mathf.Max(20f, (stairTop - plan.quay).magnitude));
+        int every = Mathf.Max(1, Mathf.CeilToInt(ContourRows * slope / step));
+        float top = shape.Natural(stairTop);
+        int made2 = 0;
+        for (int k = every; made2 < MostContours && baseH + step * k < top; k += every, made2++)
+        {
+            float h = baseH + step * (k + 0.39f);
+            foreach (var line in w.Contour(h, pivot))
+                w.Street(line, along == CityStreetKind.Street ? CityStreetKind.Terrace : along, RoadRank.Minor);
+        }
+        foreach (var line in w.Contour(baseH + step * 0.39f, pivot, 1f))
+            w.Street(line, along == CityStreetKind.Street ? CityStreetKind.Terrace : along, along == CityStreetKind.Street ? RoadRank.Major : RoadRank.Minor);
+    }
+
+    static void Grid(CityWork w, Vector2 greatAt)
+    {
+        var plan = w.plan;
+        var a = -plan.seaward;
+        var b = Perp(a);
+        float half = GridEvery * 2f;
+        var corners = new[] { plan.market + (a + b) * half, plan.market + (a - b) * half, plan.market + (-a - b) * half, plan.market + (-a + b) * half };
+        for (int k = 0; k < 4; k++) w.Street(CityWork.Line(corners[k], corners[(k + 1) % 4]), CityStreetKind.Dike, RoadRank.Major, k == 0 ? w.Name(4, "Dike") : null, p => w.Inside(p, 1.2f));
+        Major(w, plan.market + a * half, greatAt, null, true);
+        int lines = Mathf.Min(MostGridLines, Mathf.CeilToInt(plan.radius / GridEvery));
+        for (int i = -lines; i <= lines; i++)
+        {
+            if (Mathf.Abs(i) <= 2) continue;
+            var o = plan.market + b * (i * GridEvery);
+            w.Street(CityWork.Line(o - a * plan.radius * 1.2f, o + a * plan.radius * 1.2f), CityStreetKind.Dike, RoadRank.Minor);
+            var o2 = plan.market + a * (i * GridEvery);
+            w.Street(CityWork.Line(o2 - b * plan.radius * 1.2f, o2 + b * plan.radius * 1.2f), CityStreetKind.Dike, RoadRank.Minor);
+        }
+        for (int i = -2; i <= 2; i++)
+        {
+            if (i == 0) continue;
+            foreach (int s in new[] { -1, 1 })
+            {
+                var o = plan.market + b * (i * GridEvery);
+                w.Street(CityWork.Line(o + a * s * half, o + a * s * plan.radius * 1.2f), CityStreetKind.Dike, RoadRank.Minor);
+                var o2 = plan.market + a * (i * GridEvery);
+                w.Street(CityWork.Line(o2 + b * s * half, o2 + b * s * plan.radius * 1.2f), CityStreetKind.Dike, RoadRank.Minor);
+            }
+        }
+        for (int i = -lines; i <= lines; i++)
+            for (int j = -lines; j <= lines; j++)
+            {
+                var c = plan.market + a * ((i + 0.5f) * GridEvery) + b * ((j + 0.5f) * GridEvery);
+                if (!w.Inside(c) || !w.Land(c, CityPlans.PlotLowest)) continue;
+                if ((c - plan.quay).magnitude > InnFromQuay && w.shape.Natural(c) < w.shape.Natural(plan.market) - 0.6f) plan.areas.Add(new CityArea { kind = "pan", at = c, front = a, width = GridEvery - 8f, depth = GridEvery - 8f });
+            }
+        foreach (var pan in plan.areas)
+            if (pan.kind == "pan") w.MarkCircle(pan.at, (GridEvery - 10f) * 0.5f, CityWork.Kept);
+    }
+
+    static void Ribs(CityWork w, Vector2 greatAt, bool giant)
+    {
+        var plan = w.plan;
+        var shape = w.shape;
+        float turn = shape.recipe.turn;
+        var axis = new Vector2(Mathf.Cos(turn), Mathf.Sin(turn));
+        var head = plan.market + axis * plan.radius;
+        var tail = plan.market - axis * plan.radius;
+        if (shape.Natural(OnLand(w, plan.market, tail, plan.radius)) > shape.Natural(OnLand(w, plan.market, head, plan.radius)))
+        {
+            (head, tail) = (tail, head);
+            axis = -axis;
+        }
+        w.headward = axis;
+        var spines = w.Street(CityWork.Line(tail, head), CityStreetKind.Spine, RoadRank.Major, w.Name(5, giant ? "Walk" : "Spine"), p => w.Inside(p, 1.05f));
+        var across = Perp(axis);
+        var from = giant ? plan.quay - plan.seaward * 6f : plan.market + across * Run(w, plan.market, across, plan.radius);
+        var to = plan.market - across * Run(w, plan.market, -across, plan.radius);
+        w.Street(CityWork.Line(from, to), giant ? CityStreetKind.Girth : CityStreetKind.Street, RoadRank.Major, w.Name(8, giant ? "Girth" : "Cross"), p => w.Inside(p, 1.05f));
+        if ((greatAt - head).magnitude > 40f) Major(w, plan.market, greatAt, null, giant);
+        float every = giant ? GirthEvery : RibEvery;
+        float span = (head - tail).magnitude;
+        int ribs = Mathf.Min(2 * (giant ? MostGirths : MostRibs), Mathf.FloorToInt(span / every));
+        var side = Perp(axis);
+        for (int r = 1; r < ribs; r++)
+        {
+            var p = tail + axis * (r * every);
+            if (!spines.Exists(s => s.way.Nearest(p, out _) < s.way.halfWidth + 2f)) continue;
+            if ((p - plan.market).magnitude < plan.marketRadius + every * 0.5f) continue;
+            foreach (int s in new[] { -1, 1 })
+            {
+                var line = new List<Vector2>();
+                for (float t = MajorHalf + 1f; t <= plan.radius; t += CityPlans.Densify)
+                {
+                    var q = p + side * s * t - axis * (giant ? 0f : t * t / RibCurve);
+                    if (giant && shape.Natural(q) < 1.5f) break;
+                    line.Add(q);
+                }
+                w.Street(line, giant ? CityStreetKind.Girth : CityStreetKind.Rib, RoadRank.Minor);
+            }
+        }
+    }
+
+    static void Stilts(CityWork w, Vector2 greatAt)
+    {
+        var plan = w.plan;
+        var hub = plan.quay - plan.seaward * 10f;
+        var inland = -plan.seaward;
+        float baseA = Mathf.Atan2(inland.y, inland.x);
+        for (float d = -80f; d <= 80f; d += SpokeDegrees)
+        {
+            float a = baseA + d * Mathf.Deg2Rad;
+            var dir = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+            w.Street(CityWork.Line(hub + dir * 12f, hub + dir * plan.radius * 1.6f), CityStreetKind.Walkway, RoadRank.Major, Mathf.Abs(d) < 1f ? w.Name(6, "Walk") : null);
+        }
+        Major(w, plan.market, greatAt, null, true);
+        for (float r = RingEvery; r <= plan.radius * 1.6f; r += RingEvery)
+        {
+            var line = new List<Vector2>();
+            for (float d = -100f; d <= 100f; d += 2f)
+            {
+                float a = baseA + d * Mathf.Deg2Rad;
+                line.Add(hub + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r);
+            }
+            w.Street(line, CityStreetKind.Walkway, RoadRank.Minor);
+        }
+    }
+
+    static void Caps(CityWork w, Vector2 greatAt)
+    {
+        var plan = w.plan;
+        var ring = new List<Vector2>();
+        float ringR = plan.marketRadius + 40f;
+        for (int k = 0; k <= 72; k++)
+        {
+            float a = k * Mathf.PI * 2f / 72f;
+            ring.Add(plan.market + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * ringR);
+        }
+        w.Street(ring, CityStreetKind.Street, RoadRank.Major, w.Name(7, "Ring"));
+        Major(w, plan.market, greatAt, null, true);
+        var caps = new List<Vector2>();
+        int n = Mathf.CeilToInt(plan.radius / CapEvery);
+        for (int i = -n; i <= n && caps.Count < MostCaps; i++)
+            for (int j = -n; j <= n && caps.Count < MostCaps; j++)
+            {
+                var c = plan.market + new Vector2(i, j) * CapEvery + new Vector2(w.U(10 + i * 31 + j) - 0.5f, w.U(400 + i * 17 + j) - 0.5f) * CapEvery * 0.4f;
+                if ((c - plan.market).magnitude < ringR + CapRing + 10f || !w.Inside(c) || !w.Land(c, CityPlans.PlotLowest + 0.5f)) continue;
+                caps.Add(c);
+            }
+        foreach (var c in caps)
+        {
+            plan.areas.Add(new CityArea { kind = "cap", at = c, radius = CapRing + 6f });
+            var loop = new List<Vector2>();
+            for (int k = 0; k <= 24; k++) loop.Add(c + IslandShape.Compass(k * 15f) * CapLane);
+            w.Street(loop, CityStreetKind.Lane, RoadRank.Lane);
+            w.MarkCircle(c, CapLane - LaneHalf - 0.5f, CityWork.Kept);
+        }
+        foreach (var c in caps)
+        {
+            var toward = (plan.market - c).normalized;
+            w.Street(CityWork.Line(c + toward * CapLane, plan.market - toward * (ringR - MajorHalf)), CityStreetKind.Lane, RoadRank.Minor);
+            var near = caps.FindAll(o => o != c);
+            near.Sort((x, y) => (x - c).sqrMagnitude.CompareTo((y - c).sqrMagnitude));
+            for (int k = 0; k < Mathf.Min(2, near.Count); k++)
+                if ((near[k] - c).magnitude < CapEvery * 1.6f && c.x + c.y < near[k].x + near[k].y) w.Bridge(c, near[k], CapHigh);
+        }
+        plan.caps.AddRange(caps);
+    }
+
+    static Vector2 Flagship(CityWork w)
+    {
+        var plan = w.plan;
+        var type = w.theme.Of(BuildingRole.Great);
+        var toward = (plan.quay - plan.market).normalized;
+        foreach (var f in new[] { Perp(toward), toward })
+        {
+            plan.great = w.Put(type, plan.market, f, type.width + CityPlans.NearPad, type.depth + CityPlans.NearPad);
+            if (plan.great != null) break;
+        }
+        plan.great ??= w.PlaceNear(type, plan.market, null, 120f);
+        return plan.market;
+    }
+
+    static void Hulks(CityWork w)
+    {
+        var plan = w.plan;
+        var type = w.theme.Of(BuildingRole.Great);
+        float ring = type.depth * 0.5f + HulkRingClear;
+        var loop = new List<Vector2>();
+        for (int k = 0; k <= 48; k++) loop.Add(plan.market + IslandShape.Compass(k * 7.5f) * ring);
+        w.Street(loop, CityStreetKind.Walkway, RoadRank.Major, w.Name(9, "Ring"));
+        var along = Perp(plan.wind);
+        int rows = Mathf.CeilToInt(plan.radius / HullRow);
+        for (int k = -rows; k <= rows; k++)
+        {
+            var o = plan.market + plan.wind * (k * HullRow + HullRow * 0.5f);
+            w.Street(CityWork.Line(o - along * plan.radius, o + along * plan.radius), CityStreetKind.Walkway, RoadRank.Minor);
+        }
+        for (int k = 0; k < 4; k++)
+        {
+            var d = IslandShape.Compass(k * 90f + 45f);
+            w.Street(CityWork.Line(plan.market + d * (ring + MajorHalf), plan.market + d * plan.radius), CityStreetKind.Walkway, RoadRank.Minor);
+        }
+    }
+
+    public static List<List<CityStreet>> MajorGroups(CityPlan plan)
+    {
+        var majors = plan.streets.FindAll(s => s.rank == RoadRank.Major && s.kind != CityStreetKind.Bridge);
+        var group = new int[majors.Count];
+        for (int k = 0; k < group.Length; k++) group[k] = k;
+        int Root(int k)
+        {
+            for (int guard = 0; guard < group.Length && group[k] != k; guard++) k = group[k];
+            return k;
+        }
+        bool AtMarket(CityStreet s) => s.way.Nearest(plan.market, out _) <= plan.marketRadius + s.way.halfWidth + JoinWithin;
+        bool Touch(CityStreet a, CityStreet b)
+        {
+            foreach (var p in a.way.points)
+                if (b.way.Nearest(new Vector2(p.x, p.z), out _) <= a.way.halfWidth + b.way.halfWidth + JoinWithin) return true;
+            return false;
+        }
+        for (int a = 0; a < majors.Count; a++)
+            for (int b = a + 1; b < majors.Count; b++)
+                if ((AtMarket(majors[a]) && AtMarket(majors[b])) || Touch(majors[a], majors[b])) group[Root(a)] = Root(b);
+        var by = new Dictionary<int, List<CityStreet>>();
+        for (int k = 0; k < majors.Count; k++)
+        {
+            int r = Root(k);
+            if (!by.TryGetValue(r, out var list)) by[r] = list = new List<CityStreet>();
+            list.Add(majors[k]);
+        }
+        var groups = new List<List<CityStreet>>(by.Values);
+        groups.Sort((x, y) => (x.Exists(AtMarket) ? 0 : 1).CompareTo(y.Exists(AtMarket) ? 0 : 1));
+        return groups;
+    }
+
+    static void QuayRoad(CityWork w)
+    {
+        var plan = w.plan;
+        if (plan.streets.Exists(s => s.rank == RoadRank.Major && s.way.Nearest(plan.quay, out _) <= s.way.halfWidth + FrontWithin)) return;
+        Link(w, plan.quay, () => plan.streets.Exists(s => s.rank == RoadRank.Major && s.way.Nearest(plan.quay, out _) <= s.way.halfWidth + FrontWithin), 4f);
+    }
+
+    static void Link(CityWork w, Vector2 from, System.Func<bool> done, float off = 0f)
+    {
+        var plan = w.plan;
+        var targets = new List<Vector2>();
+        foreach (var s in plan.streets)
+            if (s.rank == RoadRank.Major && s.kind != CityStreetKind.Bridge)
+                for (int k = 0; k < s.way.points.Count; k += 4) targets.Add(new Vector2(s.way.points[k].x, s.way.points[k].z));
+        targets.Sort((a, b) => (a - from).sqrMagnitude.CompareTo((b - from).sqrMagnitude));
+        for (int k = 0; k < Mathf.Min(QuayRoadTries, targets.Count); k++)
+        {
+            var to = targets[k];
+            var dir = (to - from).sqrMagnitude > 1f ? (to - from).normalized : -plan.seaward;
+            w.Street(CityWork.Line(from + dir * off, to), CityStreetKind.Main, RoadRank.Major, null, p => w.Inside(p, 1.6f) && w.Land(p, CityPlans.WetLowest));
+            if (done()) return;
+        }
+    }
+
+    static void JoinMajors(CityWork w)
+    {
+        var plan = w.plan;
+        var groups = MajorGroups(plan);
+        for (int g = 1; g < groups.Count; g++)
+        {
+            Vector2 from = default, to = default;
+            float most = float.MaxValue;
+            foreach (var s in groups[g])
+                foreach (var p in s.way.points)
+                    foreach (var m in groups[0])
+                        foreach (var r in m.way.points)
+                        {
+                            float d = (new Vector2(r.x, r.z) - new Vector2(p.x, p.z)).sqrMagnitude;
+                            if (d < most)
+                            {
+                                most = d;
+                                from = new Vector2(p.x, p.z);
+                                to = new Vector2(r.x, r.z);
+                            }
+                        }
+            if (most < MajorJoinReach * MajorJoinReach) w.Street(CityWork.Line(from, to), CityStreetKind.Main, RoadRank.Major, null, p => w.Inside(p, 1.5f));
+        }
+        groups = MajorGroups(plan);
+        for (int g = 1; g < groups.Count; g++)
+            foreach (var s in groups[g]) s.rank = RoadRank.Minor;
+    }
+
+    static void JoinEnds(CityWork w)
+    {
+        var plan = w.plan;
+        var all = new List<CityStreet>(plan.streets);
+        foreach (var s in all)
+        {
+            if (s.rank == RoadRank.Major || s.kind == CityStreetKind.Bridge) continue;
+            foreach (bool first in new[] { true, false })
+            {
+                var e = End(s, first);
+                if (Joined(plan, s, e) || EndsByDesign(w, s, e)) continue;
+                Vector2? best = null;
+                float most = JoinReach;
+                foreach (var o in plan.streets)
+                {
+                    if (o == s || o.kind == CityStreetKind.Bridge) continue;
+                    foreach (var p in o.way.points)
+                    {
+                        var q = new Vector2(p.x, p.z);
+                        float d = (q - e).magnitude;
+                        if (d < most)
+                        {
+                            most = d;
+                            best = q;
+                        }
+                    }
+                }
+                if (best.HasValue && most > 1f) w.Street(CityWork.Line(e, best.Value), CityStreetKind.Lane, RoadRank.Lane, null, p => w.Inside(p, 1.5f));
+            }
+        }
+        foreach (var s in all)
+        {
+            if (s.rank == RoadRank.Major || s.kind == CityStreetKind.Bridge || s.Length <= DeadEndMost) continue;
+            bool a = Joined(plan, s, End(s, true)) || EndsByDesign(w, s, End(s, true)), b = Joined(plan, s, End(s, false)) || EndsByDesign(w, s, End(s, false));
+            if (a && b) continue;
+            if (!a && !b)
+            {
+                plan.streets.Remove(s);
+                continue;
+            }
+            var pts = s.way.points;
+            if (!a) pts.Reverse();
+            float run = 0f;
+            int keep = pts.Count;
+            for (int k = 1; k < pts.Count; k++)
+            {
+                run += new Vector2(pts[k].x - pts[k - 1].x, pts[k].z - pts[k - 1].z).magnitude;
+                if (run > DeadEndMost)
+                {
+                    keep = k;
+                    break;
+                }
+            }
+            pts.RemoveRange(keep, pts.Count - keep);
+            s.way.Seal();
+        }
+    }
+
+    public static Vector2 End(CityStreet s, bool first)
+    {
+        var p = first ? s.way.points[0] : s.way.points[s.way.points.Count - 1];
+        return new Vector2(p.x, p.z);
+    }
+
+    public static bool Joined(CityPlan plan, CityStreet s, Vector2 e)
+    {
+        if ((e - plan.market).magnitude < plan.marketRadius + JoinWithin + HalfOf(s.rank)) return true;
+        foreach (var o in plan.streets)
+        {
+            if (o == s) continue;
+            if (o.way.Nearest(e, out _) <= o.way.halfWidth + s.way.halfWidth + JoinWithin) return true;
+        }
+        return false;
+    }
+
+    public static bool EndsByDesign(CityWork w, CityStreet s, Vector2 e)
+    {
+        if ((End(s, true) - End(s, false)).magnitude < 1f) return true;
+        if (s.kind == CityStreetKind.Rib || s.kind == CityStreetKind.Girth || s.kind == CityStreetKind.Gallery || s.kind == CityStreetKind.Terrace || s.kind == CityStreetKind.Walkway || s.kind == CityStreetKind.Dike) return true;
+        return !w.Inside(e, 0.97f) || w.shape.Height(e) < CityPlans.PlotLowest + 0.4f;
+    }
+
+    public static bool TouchesWater(CityWork w, CityPlot p)
+    {
+        foreach (var q in p.Points(CityPlans.Cell * 2f))
+            foreach (var d in new[] { p.front, -p.front, p.Side, -p.Side })
+            {
+                float h = w.H(q + d * WaterTouch, out bool lake);
+                if (h < 0f && !lake) return true;
+            }
+        return false;
+    }
+
+    static Vector2 Downwind(CityWork w, bool shore)
+    {
+        var plan = w.plan;
+        Vector2 best = plan.market;
+        float most = float.MaxValue;
+        for (float y = -plan.radius; y <= plan.radius; y += 15f)
+            for (float x = -plan.radius; x <= plan.radius; x += 15f)
+            {
+                var p = plan.centre + new Vector2(x, y);
+                if (!w.Inside(p) || !w.Land(p, CityPlans.PlotLowest + 0.5f)) continue;
+                float score = w.theme.zoneBy == ZoneBy.Height ? w.H(p) + (p - plan.quay).magnitude * 0.01f : Vector2.Dot(p - plan.centre, plan.wind);
+                if (shore && w.shape.Height(p + (p - plan.centre).normalized * 30f) > 0f) score += 1000f;
+                if (score < most)
+                {
+                    most = score;
+                    best = p;
+                }
+            }
+        return best;
+    }
+
+    static Vector2 Summit(CityWork w, float within)
+    {
+        var plan = w.plan;
+        Vector2 best = plan.centre;
+        float most = float.MinValue;
+        for (float y = -within; y <= within; y += 20f)
+            for (float x = -within; x <= within; x += 20f)
+            {
+                var p = plan.centre + new Vector2(x, y);
+                if (w.State(p) != CityWork.Free) continue;
+                float h = w.shape.Natural(p);
+                if (h > most)
+                {
+                    most = h;
+                    best = p;
+                }
+            }
+        return best;
+    }
+
+    static CityPlot Place(CityWork w, BuildingType type, Vector2 target, System.Func<CityPlot, bool> ok = null, Vector2? facing = null, float within = 160f)
+    {
+        return w.PlaceNear(type, target, facing, within, ok);
+    }
+
+    static void Waterfront(CityWork w)
+    {
+        var plan = w.plan;
+        var theme = w.theme;
+        var along = Perp(plan.seaward);
+        var shoreA = plan.quay + along * 45f;
+        var shoreB = plan.quay - along * 45f;
+        var smokyAt = Downwind(w, false);
+        var downShore = w.afloat ? smokyAt : Downwind(w, true);
+        if (w.afloat)
+        {
+            shoreA = plan.market + plan.seaward * plan.radius * 0.8f;
+            shoreB = smokyAt;
+        }
+        if (theme.shipyard)
+        {
+            var yard = theme.Of(BuildingRole.Shipyard);
+            plan.shipyard = Place(w, yard, shoreA, p => TouchesWater(w, p), -plan.seaward, 200f) ?? Place(w, yard, shoreB, p => TouchesWater(w, p), -plan.seaward, 200f);
+            for (int k = 2; k <= YardTries && plan.shipyard == null; k++)
+                foreach (int s in new[] { 1, -1 })
+                    plan.shipyard ??= Place(w, yard, ShoreNear(w, plan.quay + along * (s * k * 60f)), p => TouchesWater(w, p), along, 60f);
+        }
+        foreach (var b in theme.All(BuildingRole.Works))
+            if (b.water) Place(w, b, b.smoky ? downShore : shoreB, p => TouchesWater(w, p), -plan.seaward, 220f);
+    }
+
+    static Vector2 ShoreNear(CityWork w, Vector2 at)
+    {
+        var toward = w.plan.seaward;
+        for (float t = -150f; t <= 150f; t += 4f)
+        {
+            var p = at + toward * t;
+            if (w.H(p) < 0f) return p - toward * 12f;
+        }
+        return at;
+    }
+
+    static void Works(CityWork w)
+    {
+        var plan = w.plan;
+        var theme = w.theme;
+        if (plan.great != null && !FrontsRank(plan, plan.great, RoadRank.Major))
+        {
+            var front = plan.great.at + plan.great.front * (plan.great.depth * 0.5f + 1.5f);
+            Link(w, front, () => FrontsRank(plan, plan.great, RoadRank.Major));
+        }
+        var smokyAt = Downwind(w, false);
+        var downShore = w.afloat ? smokyAt : Downwind(w, true);
+        var store = theme.Of(BuildingRole.Store);
+        for (int k = 1; k <= 2; k++) Place(w, store, Vector2.Lerp(plan.quay, plan.market, k / 3f), p => Between(plan, p.at), null, 80f);
+        foreach (var b in theme.All(BuildingRole.Works))
+        {
+            if (b.water) continue;
+            if (b.smoky) Place(w, b, smokyAt, null, null, 160f);
+            else if (b.trade == "miller") Place(w, b, Summit(w, plan.radius * 1.5f), null, null, 60f);
+            else if (b.trade == "smith") Place(w, b, downShore, p => NearWater(w, p, 80f), null, 160f);
+            else if (b.trade == "weaver") Place(w, b, Vector2.Lerp(plan.market, plan.centre - plan.wind * plan.radius * 0.3f, 0.5f), null, Vector2.up, 160f);
+            else Place(w, b, Vector2.Lerp(plan.market, smokyAt, 0.5f), null, null, 160f);
+        }
+        var sacred = theme.Of(BuildingRole.Sacred);
+        var far = plan.centre + (plan.centre - plan.quay).normalized * plan.radius * 0.8f + plan.wind * plan.radius * 0.3f;
+        Place(w, sacred, far, p => Apart(plan, p, SacredApart), null, 200f);
+    }
+
+    static bool Between(CityPlan plan, Vector2 p)
+    {
+        var qm = plan.market - plan.quay;
+        float t = Vector2.Dot(p - plan.quay, qm) / Mathf.Max(qm.sqrMagnitude, 1f);
+        return t > 0f && t < 1f;
+    }
+
+    static bool NearWater(CityWork w, CityPlot p, float within)
+    {
+        for (float a = 0f; a < 360f; a += 30f)
+            for (float t = 10f; t <= within; t += 10f)
+            {
+                float h = w.H(p.at + IslandShape.Compass(a) * t, out bool lake);
+                if (h < 0f || lake) return true;
+            }
+        return false;
+    }
+
+    static bool Apart(CityPlan plan, CityPlot p, float apart)
+    {
+        foreach (var o in plan.plots)
+            if (o.type.zone == CityZone.Dwelling && (o.at - p.at).magnitude < apart + (o.width + p.width) * 0.5f) return false;
+        return true;
+    }
+
+    static void Houses(CityWork w)
+    {
+        var plan = w.plan;
+        var theme = w.theme;
+        var house = theme.Of(BuildingRole.House);
+        int want = plan.housesWanted;
+        var order = new List<CityStreet>(plan.streets.FindAll(s => s.kind != CityStreetKind.Bridge));
+        order.Sort((a, b) => a.rank != b.rank ? a.rank.CompareTo(b.rank) : (Mid(a) - plan.market).sqrMagnitude.CompareTo((Mid(b) - plan.market).sqrMagnitude));
+        float frontage, depth;
+        switch (theme.layout)
+        {
+            case CityLayout.StreetAndPlots: frontage = PlotFront; depth = PlotDeep; break;
+            case CityLayout.DikesAndPans: frontage = GridEvery - 2f * MinorHalf - 2f; depth = GridEvery - 2f * MinorHalf - 2f * CityPlans.StreetClear - 2f * CityPlans.PlotGap; break;
+            case CityLayout.SpineAndRibs: frontage = house.width + 2f; depth = RibEvery - 2f * MinorHalf - 2f * CityPlans.StreetClear - 2f * CityPlans.PlotGap - 1f; break;
+            case CityLayout.Girths: frontage = house.width + 1.5f; depth = GirthEvery - 2f * MinorHalf - 2f * CityPlans.StreetClear - 2f * CityPlans.PlotGap - 1f; break;
+            default: frontage = house.width + 2f; depth = house.depth + 4f; break;
+        }
+        int placed = 0;
+        if (theme.layout == CityLayout.DikesAndPans)
+        {
+            var a = -plan.seaward;
+            var b = Perp(a);
+            int lines = Mathf.CeilToInt(plan.radius / GridEvery);
+            float size = GridEvery - 2f * MinorHalf - 2f * CityPlans.StreetClear - 2f * CityPlans.PlotGap;
+            var cells = new List<Vector2>();
+            for (int i = -lines; i <= lines; i++)
+                for (int j = -lines; j <= lines; j++) cells.Add(plan.market + a * ((i + 0.5f) * GridEvery) + b * ((j + 0.5f) * GridEvery));
+            cells.Sort((x, y) => (x - plan.market).sqrMagnitude.CompareTo((y - plan.market).sqrMagnitude));
+            foreach (var c in cells)
+            {
+                if (placed >= want) break;
+                if (!w.Inside(c)) continue;
+                var off = c - plan.market;
+                var face = Mathf.Abs(Vector2.Dot(off, a)) > Mathf.Abs(Vector2.Dot(off, b)) ? -a * Mathf.Sign(Vector2.Dot(off, a)) : -b * Mathf.Sign(Vector2.Dot(off, b));
+                if (w.Put(house, c, face, size, size) != null) placed++;
+            }
+            return;
+        }
+        bool oneSide = theme.layout == CityLayout.ContourTerraces || theme.layout == CityLayout.CliffGalleries || theme.layout == CityLayout.SpineAndRibs || theme.layout == CityLayout.Girths || theme.layout == CityLayout.DikesAndPans;
+        if (theme.layout == CityLayout.CapsAndBridges)
+            foreach (var c in plan.caps)
+                for (int k = 0; k < 6 && placed < want; k++)
+                {
+                    var out_ = IslandShape.Compass(k * 60f + w.U(800 + k) * 20f);
+                    if (w.Put(house, c + out_ * (CapLane + LaneHalf + CityPlans.StreetClear + CityPlans.PlotGap + depth * 0.5f), -out_, frontage, depth) != null) placed++;
+                }
+        for (int pass = 0; pass < 2 && placed < want; pass++)
+            foreach (var s in order)
+            {
+                if (placed >= want) break;
+                if (pass == 0 && s.rank == RoadRank.Lane && theme.layout != CityLayout.StreetAndPlots) continue;
+                int side = oneSide ? (theme.layout == CityLayout.SpineAndRibs || theme.layout == CityLayout.Girths ? RibSide(w, s) : theme.layout == CityLayout.DikesAndPans ? 1 : w.UphillSide(s)) : 1;
+                placed += w.FrontAlong(s, side, _ => house, frontage, depth, want - placed);
+                if (!oneSide || pass == 1) placed += w.FrontAlong(s, -side, _ => house, frontage, depth, want - placed);
+            }
+    }
+
+    static int RibSide(CityWork w, CityStreet s)
+    {
+        var a = End(s, true);
+        var b = End(s, false);
+        var along = (b - a).normalized;
+        var toHead = w.headward;
+        return Vector2.Dot(Perp(along), toHead) >= 0f ? 1 : -1;
+    }
+
+    static Vector2 Mid(CityStreet s)
+    {
+        var p = s.way.points[s.way.points.Count / 2];
+        return new Vector2(p.x, p.z);
+    }
+
+    public static float Upwind(CityPlan plan, Vector2 p) => Vector2.Dot(p - plan.centre, plan.wind);
+
+    static void Rank(CityWork w)
+    {
+        var plan = w.plan;
+        var theme = w.theme;
+        var homes = plan.plots.FindAll(p => p.type.role == BuildingRole.House);
+        if (homes.Count == 0) return;
+        var foul = plan.plots.FindAll(p => p.type.smoky);
+        var loud = plan.plots.FindAll(p => p.type.noisy || p.type.smoky);
+        bool byHeight = theme.zoneBy == ZoneBy.Height;
+        float line = float.MinValue;
+        foreach (var f in foul) line = Mathf.Max(line, byHeight ? f.floor : Upwind(plan, f.at));
+        float Score(CityPlot p) => byHeight ? p.floor : Upwind(plan, p.at) / Mathf.Max(plan.radius, 1f) * 10f + p.floor * 0.3f;
+        homes.Sort((a, b) => Score(a).CompareTo(Score(b)));
+        int poor = Mathf.Min(plan.poorWanted, homes.Count / 3);
+        var poorType = theme.Of(BuildingRole.PoorHouse);
+        for (int k = 0; k < poor; k++)
+        {
+            homes[k].type = poorType;
+            homes[k].standing = Standing.Low;
+        }
+        int high = Mathf.RoundToInt(homes.Count * HighShare);
+        for (int k = homes.Count - 1, made = 0; k >= poor && made < high; k--)
+        {
+            var p = homes[k];
+            float mine = byHeight ? p.floor : Upwind(plan, p.at);
+            if (mine <= line + (byHeight ? 1f : 10f)) continue;
+            bool quiet = true;
+            foreach (var l in loud) quiet &= (l.at - p.at).magnitude >= QuietApart;
+            if (!quiet) continue;
+            p.standing = Standing.High;
+            made++;
+        }
+    }
+
+    static void Shops(CityWork w)
+    {
+        var plan = w.plan;
+        var shops = w.theme.All(BuildingRole.Shop);
+        var homes = plan.plots.FindAll(p => p.type.role == BuildingRole.House && p.standing == Standing.Middle);
+        var inn = shops.Find(s => s.name == "inn");
+        if (inn != null)
+        {
+            homes.Sort((a, b) => (a.at - plan.quay).sqrMagnitude.CompareTo((b.at - plan.quay).sqrMagnitude));
+            CityPlot put = null;
+            var near = plan.plots.FindAll(p => (p.type.zone == CityZone.Dwelling || p.type.role == BuildingRole.Store) && (p.at - plan.quay).magnitude <= InnFromQuay);
+            near.Sort((a, b) => (a.at - plan.quay).sqrMagnitude.CompareTo((b.at - plan.quay).sqrMagnitude));
+            if (near.Count > 0)
+            {
+                put = near[0];
+                put.type = inn;
+                put.standing = Standing.Middle;
+                homes.Remove(put);
+            }
+            else put = w.PlaceNear(inn, plan.quay, null, InnFromQuay, p => (p.at - plan.quay).magnitude <= InnFromQuay);
+            if (put != null) put.name = w.Name(30, inn.word, true);
+            shops.Remove(inn);
+        }
+        homes.Sort((a, b) => (a.at - plan.market).sqrMagnitude.CompareTo((b.at - plan.market).sqrMagnitude));
+        for (int k = 0; k < Mathf.Min(shops.Count, Mathf.Min(CityPlans.MostShops, homes.Count)); k++)
+        {
+            homes[k].type = shops[k];
+            homes[k].name = w.Name(31 + k, shops[k].word, true);
+        }
+        foreach (var p in plan.plots)
+        {
+            if (p.type.role == BuildingRole.Shop) p.sign = p.type.sign;
+            p.zone = p.type.zone;
+        }
+    }
+
+    static void Fronting(CityWork w)
+    {
+        var plan = w.plan;
+        var drop = new List<CityPlot>();
+        foreach (var p in plan.plots)
+        {
+            var front = p.at + p.front * (p.depth * 0.5f);
+            if (Fronts(plan, p)) continue;
+            var to = w.NearestStreet(front);
+            var line = CityWork.Line(front + p.front * 0.5f, to);
+            bool clear = line.Count >= 2;
+            foreach (var q in line)
+                if ((q - front).magnitude > 3f && (w.State(q) == CityWork.Plot || !w.Land(q))) clear = false;
+            if (clear) w.Lay(line, CityStreetKind.Lane, RoadRank.Lane, null);
+            if (!Fronts(plan, p)) drop.Add(p);
+        }
+        foreach (var p in drop) plan.plots.Remove(p);
+        if (plan.great != null && !plan.plots.Contains(plan.great)) plan.great = null;
+        if (plan.shipyard != null && !plan.plots.Contains(plan.shipyard)) plan.shipyard = null;
+    }
+
+    public static bool Fronts(CityPlan plan, CityPlot p) => FrontsRank(plan, p, RoadRank.Lane);
+
+    public static bool FrontsRank(CityPlan plan, CityPlot p, RoadRank most)
+    {
+        var front = p.at + p.front * (p.depth * 0.5f);
+        foreach (var s in plan.streets)
+            if (s.rank <= most && s.way.Nearest(front, out _) <= s.way.halfWidth + FrontWithin) return true;
+        return false;
+    }
+
+    static Vector2 NearestMajor(CityPlan plan, Vector2 at)
+    {
+        var best = plan.market;
+        float most = float.MaxValue;
+        foreach (var s in plan.streets)
+        {
+            if (s.rank != RoadRank.Major) continue;
+            foreach (var p in s.way.points)
+            {
+                float d = (new Vector2(p.x, p.z) - at).sqrMagnitude;
+                if (d < most)
+                {
+                    most = d;
+                    best = new Vector2(p.x, p.z);
+                }
+            }
+        }
+        return best;
+    }
+
+    static void Quarters(CityWork w)
+    {
+        var plan = w.plan;
+        var words = w.theme.quarterWords;
+        Vector2 Mean(System.Predicate<CityPlot> which, Vector2 none)
+        {
+            var sum = Vector2.zero;
+            int n = 0;
+            foreach (var p in plan.plots)
+                if (which(p))
+                {
+                    sum += p.at;
+                    n++;
+                }
+            return n == 0 ? none : sum / n;
+        }
+        plan.quarters.Add(new CityQuarter { kind = "market", at = plan.market, name = w.Name(40, words[0]) });
+        plan.quarters.Add(new CityQuarter { kind = "harbour", at = plan.quay, name = w.Name(41, words[1]) });
+        plan.quarters.Add(new CityQuarter { kind = "poor", at = Mean(p => p.standing == Standing.Low, plan.quay), name = w.Name(42, words[2]) });
+        plan.quarters.Add(new CityQuarter { kind = "high", at = Mean(p => p.standing == Standing.High, plan.centre), name = w.Name(43, words[3]) });
+        plan.quarters.Add(new CityQuarter { kind = "works", at = Mean(p => p.type.zone == CityZone.Craft, plan.centre), name = w.Name(44, words[4]) });
+        plan.quarters.Add(new CityQuarter { kind = "fields", at = plan.centre - (plan.quay - plan.centre).normalized * plan.radius * 0.8f, name = w.Name(45, words[5]) });
+        foreach (var p in plan.plots)
+        {
+            CityQuarter best = null;
+            foreach (var q in plan.quarters)
+                if (best == null || (q.at - p.at).sqrMagnitude < (best.at - p.at).sqrMagnitude) best = q;
+            p.quarter = best.name;
+        }
+    }
+
+    static void Furnish(CityWork w)
+    {
+        var plan = w.plan;
+        void Put(string kind, Vector2 at, Vector2 facing) => plan.furniture.Add(new CityThing { kind = kind, at = at, facing = facing });
+        Put("well-head", plan.market, Vector2.up);
+        for (int k = 0; k < CityPlans.Stalls; k++)
+        {
+            var d = IslandShape.Compass(k * 360f / CityPlans.Stalls);
+            Put(w.theme.layout == CityLayout.StiltRings ? "raft stall" : "stall", plan.market + d * plan.marketRadius * 0.7f, -d);
+        }
+        for (int k = 0; k < CityPlans.Troughs; k++) Put("trough", plan.market + IslandShape.Compass(k * 120f + 60f) * (plan.marketRadius + 2f), Vector2.up);
+        for (int k = 0; k < CityPlans.Bollards; k++) Put("bollard", Vector2.Lerp(plan.quay, plan.quayEnd, k / (float)Mathf.Max(1, CityPlans.Bollards - 1)), plan.seaward);
+        foreach (var s in plan.streets)
+        {
+            if (s.rank != RoadRank.Major || s.kind == CityStreetKind.Bridge) continue;
+            int n = 0;
+            for (float t = CityPlans.LampEvery * 0.5f; t < s.Length; t += CityPlans.LampEvery, n++)
+            {
+                var p = Along(s.way, t, out var dir);
+                Put("lamp post", p + Perp(dir) * ((n % 2 == 0 ? 1f : -1f) * (s.way.halfWidth + 0.5f)), Perp(dir));
+            }
+            for (float t = CityPlans.BenchEvery * 0.5f; t < s.Length; t += CityPlans.BenchEvery)
+            {
+                var p = Along(s.way, t, out var dir);
+                Put("bench", p + Perp(dir) * (s.way.halfWidth + 1f), -Perp(dir));
+            }
+        }
+        if (w.afloat)
+        {
+            foreach (var s in plan.streets)
+                if (s.rank == RoadRank.Major && s.kind == CityStreetKind.Walkway)
+                    for (float t = 0f; t < s.Length; t += MooringEvery)
+                    {
+                        var p = Along(s.way, t, out var dir);
+                        Put("mooring pile", p + Perp(dir) * (s.way.halfWidth + 1f), Vector2.up);
+                    }
+            foreach (var p in plan.plots)
+                if (p.type.role != BuildingRole.Great) Put("ladder", p.at + p.front * (p.depth * 0.5f), p.front);
+        }
+        if (w.theme.layout == CityLayout.CliffGalleries)
+            foreach (var s in plan.streets)
+                if (s.kind == CityStreetKind.Gallery) Put("rope lift", End(s, true), plan.seaward);
+        if (w.theme.layout == CityLayout.CapsAndBridges)
+            foreach (var s in plan.streets)
+                if (s.kind == CityStreetKind.Bridge)
+                {
+                    Put("lantern", End(s, true), Vector2.up);
+                    Put("lantern", End(s, false), Vector2.up);
+                }
+        plan.signs.Add(new CitySign { on = "quay", at = plan.quay, facing = plan.seaward, words = plan.name, picture = w.theme.mark });
+        foreach (var s in plan.streets)
+            if (s.name != null)
+            {
+                plan.signs.Add(new CitySign { on = "street corner", at = End(s, true), facing = Vector2.up, words = s.name });
+                plan.signs.Add(new CitySign { on = "street corner", at = End(s, false), facing = Vector2.up, words = s.name });
+            }
+        if (plan.bank.Count > 0 && plan.Main != null)
+            foreach (var s in plan.streets)
+            {
+                if (s.rank != RoadRank.Major) continue;
+                var e = End(s, false);
+                if ((e - plan.centre).magnitude > plan.radius * 0.85f) plan.signs.Add(new CitySign { on = "gate", at = e, facing = (e - plan.centre).normalized, words = plan.name, picture = w.theme.mark });
+            }
+        foreach (var p in plan.plots)
+            if (p.type.role == BuildingRole.Shop) plan.signs.Add(new CitySign { on = p.type.name, at = p.at + p.front * (p.depth * 0.5f), facing = p.front, words = p.name, picture = p.type.sign });
+        if (plan.great != null) plan.signs.Add(new CitySign { on = plan.great.type.name, at = plan.great.at + plan.great.front * (plan.great.depth * 0.5f), facing = plan.great.front, picture = w.theme.mark });
+    }
+}

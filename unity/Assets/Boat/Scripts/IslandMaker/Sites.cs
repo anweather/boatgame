@@ -151,7 +151,7 @@ public static class SiteTypes
         Major("spore", "a spore-hall", SiteKind.Wonder, SiteNeed.Inland, 24f, 2, 3, "lantern caps; the stalker's den", "fungus"),
         Major("icehall", "an ice-carved hall", SiteKind.Underground, SiteNeed.Cliff, 20f, 2, 3, "frozen stores; a frozen crew", "ice"),
 
-        Great("city", "a city with a port", SiteKind.Settlement, SiteNeed.Landing, 150f, 4, 12, 1, 2, "many asks, stalls, hirelings, a shipwright; the region's news",
+        Great("city", "a city with a port", SiteKind.Settlement, SiteNeed.Landing, CityPlans.Radius, 4, 12, 1, 2, "many asks, stalls, hirelings, a shipwright; the region's news",
             new[] { "port", "commercial quarter", "residential quarter", "industrial quarter" }, new[] { "old town", "temple quarter", "shipyards", "market square", "gardens", "citadel" }, SiteSize.Medium),
         Great("markettown", "a market town amid its fields", SiteKind.Settlement, SiteNeed.Flat, 110f, 6, 14, 1, 2, "the fair, stalls of every good, farmers to hire, the harvest festival",
             new[] { "market square", "inn", "mill", "fields" }, new[] { "fairground", "temple", "tannery", "brewery", "wool hall" }, SiteSize.Medium, "downs"),

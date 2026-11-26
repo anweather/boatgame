@@ -38,6 +38,8 @@ public sealed class IslandSites
     public readonly List<IslandSite> sites = new();
     public IslandSite draw;
     public IslandViews views = new();
+    public CityOrder order;
+    public CityPlan city;
 
     public int Points
     {

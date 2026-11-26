@@ -520,7 +520,7 @@ public sealed class MadeIslands : IIslandSource
     {
         Making?.Invoke(p.key);
         var shape = IslandMaker.Fitted(p.recipe, out _);
-        var sites = IslandMaker.Settle(shape, w.sites.GrantOf(p));
+        var sites = IslandMaker.Settle(shape, w.sites.GrantOf(p), w.sites.OrderOf(p));
         var r = shape.recipe;
         var plan = new IslandPlan
         {

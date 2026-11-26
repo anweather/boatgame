@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Which islands may hold a great site, over the whole world (D29, D33). Five great cities stand round the world, one in each fifth of it east to west and turn about north and south of the middle, each on the island nearest its mark, a large island before a medium one up to 30 km nearer, and one always on the back of a sleeping giant (the giant city, the user's wish); the nearest city to home lies within the canoe's reach of it (K29: when none does, the one nearest home moves to the island within 24 km of home nearest where it stood, a large one before a medium one 30 km nearer, and one 12 km or more from home, past the raft's reach, before any nearer); then every other island that would be a destination keeps its great site only if no great site stands within 9 km of it (15 km of a city), taken in an order fixed by the seed, so great sites spread evenly. The cities are joined by sea lanes, each city to its two nearest, and traders sail each lane on a timetable from the seed: where a trader is is a sum of the time.
+// Which islands may hold a great site, over the whole world (D29, D33). Five great cities stand round the world, one in each fifth of it east to west and turn about north and south of the middle, each on the island nearest its mark, a large island before a medium one up to 30 km nearer, and one always on the back of a sleeping giant (the giant city, the user's wish); the nearest city to home lies within the canoe's reach of it (K29: when none does, the one nearest home moves to the island within 24 km of home nearest where it stood, a large one before a medium one 30 km nearer, and one 12 km or more from home, past the raft's reach, before any nearer); then every other island that would be a destination keeps its great site only if no great site stands within 9 km of it (15 km of a city), taken in an order fixed by the seed, so great sites spread evenly. The cities are joined by sea lanes, each city to its two nearest, and traders sail each lane on a timetable from the seed: where a trader is is a sum of the time. Each city is given its theme (C30, CityThemes.Assign: the giant city the giant's, the hulks' where the ground fits, the rest by greatest fit, no theme twice) and every island its name in the world's syllables.
 public enum SiteGrant
 {
     Own,
@@ -26,6 +26,7 @@ public sealed class WorldSites
     public const string GiantBiome = "giant";
     public const float GiantRoomIsWorth = 80f;
     public const float TraderMetresASecond = 3f, DwellSeconds = 6f * 3600f;
+    public const int WeatherSalt = 900;
 
     public readonly int worldSeed;
     public readonly Dictionary<Vector2Int, SiteGrant> grants = new();
@@ -34,6 +35,9 @@ public sealed class WorldSites
     public readonly Dictionary<int, SiteGrant> byKey = new();
     readonly Dictionary<int, Vector2> centres = new();
     public readonly List<SeaLane> lanes = new();
+    public readonly Dictionary<int, CityTheme> themes = new();
+    public readonly Dictionary<int, string> names = new();
+    public int giantKey = -1;
 
     WorldSites(int worldSeed) => this.worldSeed = worldSeed;
 
@@ -92,7 +96,11 @@ public sealed class WorldSites
                 }
             }
         }
-        if (giant != null) w.Grant(giant, SiteGrant.City);
+        if (giant != null)
+        {
+            w.Grant(giant, SiteGrant.City);
+            w.giantKey = giant.key;
+        }
         for (int k = 0; k < Cities; k++)
         {
             if (k == giantMark) continue;
@@ -114,7 +122,19 @@ public sealed class WorldSites
             }
             if (best != null) w.Grant(best, SiteGrant.City);
         }
-        w.CityNearHome(placed, IslandPlan.Home(worldSeed).centre, giant?.key, cityWithinKm);
+        var home = IslandPlan.Home(worldSeed).centre;
+        w.CityNearHome(placed, home, giant?.key, cityWithinKm);
+        var themed = new List<(int, IslandRecipe, float)>();
+        foreach (var p in placed)
+            if (w.cityKeys.Contains(p.key)) themed.Add((p.key, p.recipe, World.Distance(p.centre, home)));
+        foreach (var kv in CityThemes.Assign(themed, w.giantKey)) w.themes[kv.Key] = kv.Value;
+        var book = new NameBook();
+        foreach (var key in w.cityKeys) w.names[key] = book.Take(key);
+        var keys = new List<int>();
+        foreach (var p in placed)
+            if (!w.names.ContainsKey(p.key)) keys.Add(p.key);
+        keys.Sort();
+        foreach (var key in keys) w.names[key] = book.Take(key);
         order.Sort((a, b) => a.key.CompareTo(b.key));
         var great = new List<(Vector2 at, bool city)>();
         foreach (var c in w.cityKeys) great.Add((w.centres[c], true));
@@ -190,6 +210,24 @@ public sealed class WorldSites
     public SiteGrant GrantOf(PlacedIsland p) => byKey.TryGetValue(p.key, out var g) ? g : SiteGrant.None;
 
     public Vector2 CentreOf(int key) => centres[key];
+
+    public CityTheme ThemeOf(int key) => themes.TryGetValue(key, out var t) ? t : null;
+
+    public CityTheme ThemeOf(PlacedIsland p) => GrantOf(p) == SiteGrant.City ? ThemeOf(p.key) : null;
+
+    public static Vector2 WeatherFrom(int worldSeed)
+    {
+        float a = Seeded.Cell(worldSeed, 0, 0, WeatherSalt) * Mathf.PI * 2f;
+        return -new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+    }
+
+    public string NameOf(int key) => names.TryGetValue(key, out var n) ? n : CityNames.For(key);
+
+    public CityOrder OrderOf(PlacedIsland p)
+    {
+        var theme = ThemeOf(p);
+        return theme == null ? null : new CityOrder { theme = theme, name = NameOf(p.key), key = p.key, weatherFrom = WeatherFrom(worldSeed) };
+    }
 
     void Join()
     {

@@ -112,7 +112,7 @@ public class WaysTests
             var plan = IslandMaker.Settle(shape, SiteGrant.City);
             Assert.IsEmpty(SiteRules.Faults(plan), shape.recipe.Line());
             Assert.Greater(IslandCheck.Landings(shape).Count, 0, shape.recipe.Line());
-            Assert.Greater(shape.ways.Count, 2, "a city has its streets: " + shape.recipe.Line());
+            Assert.Greater(plan.city.streets.Count, 2, "a city has its streets: " + shape.recipe.Line());
             settled++;
         }
         for (int j = -2; j <= 2; j++)

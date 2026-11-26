@@ -74,11 +74,20 @@ public static class Program
             case "mouth":
                 Mouth(seed, args.Length > 2 ? args[2] : "mouth.png");
                 return 0;
+            case "themes":
+                CityTool.Themes(seed, args.Length > 2 ? int.Parse(args[2]) : seed);
+                return 0;
+            case "regions":
+                CityTool.Regions(seed);
+                return 0;
+            case "city":
+                CityTool.City(seed, args.Length > 2 ? args[2] : "1");
+                return 0;
             case "world":
                 WorldMap(seed, args.Length > 2 ? args[2] : "world.png");
                 return 0;
         }
-        Console.WriteLine("islands census|sheet|world|cities|mouth|asks|faults [seed] [out.png] [count] [world]");
+        Console.WriteLine("islands census|sheet|world|cities|regions|city|themes|mouth|asks|faults [seed] [out.png] [count] [world]");
         return 1;
     }
 
