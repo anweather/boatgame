@@ -57,8 +57,8 @@ door (`unity/Assets/Boat/Scripts/Talk/DayPlanner.cs`). A person says why they ar
 murmur unless close); where they live, only when talked to.
 
 Seed 1's the lashed hulks (917 people, a fair day; `PeopleCityTests.NobodyWalksMoreThanAboutThreeHoursADay`): game hours a
-person walked a day before (at the player's 3.2 m/s, the old homes and jobs) 4.58, the 95th 12.08, the most 14.59; 639 over three hours; after 1.18, the 95th 2.85, the most 3.00; none over three.
-Home to work 1.28 game hours at the middle; 286 of 825 (35%) work at their own door, for want of places of work near
+person walked a day before (at the player's 3.2 m/s, the old homes and jobs) 4.58, the 95th 12.08, the most 14.59; 639 over three hours; after 1.30, the 95th 2.85, the most 3.00; none over three (with C35's cross lanes and C36's yards, the integration of 2026-11-29).
+Home to work 0.84 game hours at the middle; 173 of 825 (21%) work at their own door, for want of places of work near
 their homes (the plan's quay is one point).
 
 The tar-watch is kept by the elders who live nearest the tar boiler (seed 1's hulks: 38 at 1:00); one too far to walk

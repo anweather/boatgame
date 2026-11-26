@@ -60,6 +60,6 @@ door (`unity/Assets/Boat/Scripts/Talk/DayPlanner.cs`). A person says why they ar
 murmur unless close); where they live, only when talked to.
 
 Seed 1's the chalk city (1,117 people, a fair day; `PeopleCityTests.NobodyWalksMoreThanAboutThreeHoursADay`): game hours a
-person walked a day before (at the player's 3.2 m/s, the old homes and jobs) 4.51, the 95th 10.19, the most 15.03; 703 over three hours; after 1.03, the 95th 2.64, the most 3.00; none over three.
-Home to work 0.86 game hours at the middle; 402 of 1,005 (40%) work at their own door, for want of places of work near
+person walked a day before (at the player's 3.2 m/s, the old homes and jobs) 4.51, the 95th 10.19, the most 15.03; 703 over three hours; after 1.26, the 95th 2.74, the most 3.00; none over three (with C35's cross lanes and C36's yards, the integration of 2026-11-29).
+Home to work 0.78 game hours at the middle; 249 of 1,005 (25%) work at their own door, for want of places of work near
 their homes (the plan's quay is one point).

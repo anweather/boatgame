@@ -95,15 +95,17 @@ it face to face too, and thanks and pays when it is done.
 
    | City | People | Before: mean, 95th, most, over 3 h (3.2 m/s) | After: mean, 95th, most, over 3 h (2.13 m/s) | Work at their own door |
    |---|---:|---|---|---:|
-   | the giant's back | 1,456 | 3.50, 6.04, 9.73, 884 | 1.54, 2.88, 3.00, 0 | 178 of 1,312 (14%) |
-   | the cone | 1,007 | 4.90, 8.93, 15.03, 774 | 1.04, 2.73, 3.00, 0 | 311 of 908 (34%) |
-   | the chalk city | 1,117 | 4.51, 10.19, 15.03, 703 | 1.03, 2.64, 3.00, 0 | 402 of 1,005 (40%) |
-   | the lashed hulks | 917 | 4.58, 12.08, 14.59, 639 | 1.18, 2.85, 3.00, 0 | 286 of 825 (35%) |
-   | the cliff | 1,107 | 3.53, 6.96, 10.07, 682 | 1.34, 2.73, 3.00, 0 | 175 of 996 (18%) |
+   | the giant's back | 1,456 | 3.50, 6.04, 9.73, 884 | 1.44, 2.84, 3.00, 0 | 201 of 1,312 (15%) |
+   | the cone | 1,007 | 4.90, 8.93, 15.03, 774 | 1.15, 2.77, 3.00, 0 | 250 of 908 (28%) |
+   | the chalk city | 1,117 | 4.51, 10.19, 15.03, 703 | 1.26, 2.74, 3.00, 0 | 249 of 1,005 (25%) |
+   | the lashed hulks | 917 | 4.58, 12.08, 14.59, 639 | 1.30, 2.85, 3.00, 0 | 173 of 825 (21%) |
+   | the cliff | 1,107 | 3.53, 6.96, 10.07, 682 | 1.51, 2.79, 2.98, 0 | 38 of 996 (4%) |
 
-   Home to work by the streets after: 0.88 h at the middle on the giant's back, 1.03 the cone, 0.86 chalk, 1.28 the
-   hulks, 0.74 the cliff (a game hour each way at a stroll is 107 m). A city's plan has only 40 to 60 places of work
-   (the quay is one point), so a third of some cities work at home.
+   Home to work by the streets after: 0.85 h at the middle on the giant's back, 1.01 the cone, 0.78 chalk, 0.84 the
+   hulks, 0.62 the cliff (a game hour each way at a stroll is 107 m). The after column is the integration of
+   2026-11-29, with C35's cross lanes and C36's yards: K32 measured it before them (the giant's 1.54, the cone's 1.04,
+   chalk 1.03, the hulks 1.18, the cliff 1.34, and a third of the cone's, the chalk city's and the hulks' workers at
+   their own door). A city's plan has only 40 to 60 places of work (the quay is one point), so some still work at home.
 2. **Who keeps the night:** each city its own watch, the rest sleep: as built; the hulks' tar-watch is now kept (38 at
    1:00 in seed 1's hulks, where none could reach the tar boiler before).
 3. **The giant's hour:** the same hour every day for a world: as built.
@@ -120,7 +122,7 @@ it face to face too, and thanks and pays when it is done.
   1.6, the cone's 1.4, the cliff's 1.5, the hulks' 1.5 (`docs/design/studies/cities-C30/streets.md`); `day-seed1.md` made
   again.
   Since K32, with homes and work chosen near each other and short hops walked straight, a walk is 1.3 to 1.4 times the
-  straight line in each of the five (`PeopleCityTests`).
+  straight line in each of the five (`PeopleCityTests`; 1.28 to 1.43 with C36's yards, the hulks the highest).
 - A city's plan gives 40 to 60 places of work and one point for its quay, for 900 to 1,300 working people: at a
   stroll, a third of the cone's, the chalk city's and the hulks' workers can only keep their walking under three hours by
   working at their own door. More places of work in the plans (a long quay with several landings, workshop rows among

@@ -57,6 +57,6 @@ door (`unity/Assets/Boat/Scripts/Talk/DayPlanner.cs`). A person says why they ar
 murmur unless close); where they live, only when talked to.
 
 Seed 1's the cliff (1,107 people, a fair day; `PeopleCityTests.NobodyWalksMoreThanAboutThreeHoursADay`): game hours a
-person walked a day before (at the player's 3.2 m/s, the old homes and jobs) 3.53, the 95th 6.96, the most 10.07; 682 over three hours; after 1.34, the 95th 2.73, the most 3.00; none over three.
-Home to work 0.74 game hours at the middle; 175 of 996 (18%) work at their own door, for want of places of work near
+person walked a day before (at the player's 3.2 m/s, the old homes and jobs) 3.53, the 95th 6.96, the most 10.07; 682 over three hours; after 1.51, the 95th 2.79, the most 2.98; none over three (with C35's cross lanes and C36's yards, the integration of 2026-11-29).
+Home to work 0.62 game hours at the middle; 38 of 996 (4%) work at their own door, for want of places of work near
 their homes (the plan's quay is one point).
