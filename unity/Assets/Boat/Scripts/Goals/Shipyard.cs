@@ -1,4 +1,4 @@
-// Mending boats and the one yard where the ship is ordered (K27 and K17, made one when they met; D24, D34; the owner's ruling, 2026-11-25: the ship is ordered at the nearest great city): harm shows on the boat (a holed hull, a parted line, a burnt sail, a broken mast), and a port with boatwrights mends it for goods (the crew's own, or bought from the port's stock) and a shipwright's hours, paid into the port's chest; a bigger boat's harm takes more of both, and home's shipwright's shed halves the hours. The canoe is built by any settlement with boatwrights for coins and goods. The ship (and a second one after her) is ordered only at the city's shipyard, a Shipyard for that place: with standing there and D34's one price (ShipPrice) paid whole or not at all, the coins into the city's chest; she is built for so many minutes of play and launched at the city's quay; one ship building at a time.
+// Mending boats and the one yard where the ship is ordered (K27 and K17, made one when they met; D24, D34; the owner's ruling, 2026-11-25: the ship is ordered at the nearest great city): harm shows on the boat (a holed hull, a parted line, a burnt sail, a broken mast), and a port with boatwrights mends it for goods (the crew's own, or bought from the port's stock) and a shipwright's hours, paid into the port's chest; a bigger boat's harm takes more of both, and home's shipwright's shed halves the hours. The canoe is built by any settlement with boatwrights for coins and goods. The ship (and a second one after her) is ordered only at the city's shipyard, a Shipyard for that place: with standing there and D34's one price (ShipPrice) paid whole or not at all, the coins into the city's chest; she is built for so many minutes of play and launched at the city's quay; one ship building at a time. A boat in use wears (K28): each day a shipwright's hour a size of her, paid at any port with boatwrights into its chest; left unkept, every holeAfterDays days of wear opens a hole in her (harm the crew sees and must mend).
 public enum Harm
 {
     Holed,
@@ -219,5 +219,34 @@ public sealed class Shipyard
             if (buy > 0 && e.Buy(payer, used, place, g.good, buy) < buy) return false;
         }
         return true;
+    }
+}
+
+public sealed class Wear
+{
+    public const int HoursADay = 1, HoleAfterDays = 6;
+
+    public readonly int size;
+    public int hoursADay = HoursADay, holeAfterDays = HoleAfterDays, days;
+
+    public Wear(int size) => this.size = System.Math.Max(1, size);
+
+    public int Owed(Settlement port) => days * size * hoursADay * Shipyard.AnHour / (port != null && port.Has(VillageWork.ShipwrightsShed) ? VillageWorks.ShedDivides : 1);
+
+    public bool Day()
+    {
+        days++;
+        return holeAfterDays > 0 && days % holeAfterDays == 0;
+    }
+
+    public int Mend(Economy e, Hoard payer, int place)
+    {
+        var s = e.At(place);
+        if (!Shipyard.CanMend(s)) return -1;
+        int n = Owed(s);
+        if (payer.coins < n) return -1;
+        if (n > 0) payer.MoveCoins(s.chest, n, "upkeep of the boats");
+        days = 0;
+        return n;
     }
 }

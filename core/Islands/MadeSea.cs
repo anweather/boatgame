@@ -25,6 +25,7 @@ public sealed class MadeSea : IAskWorld
 
     public bool Charted(int place) => charted.Contains(place);
     public bool Sighted(int place) => sighted.Contains(place);
+    public bool Peopled(int place) => true;
     public string[] GoodsOf(int place) => places[place].r.biome.goods;
     public string[] FishOf(int place) => places[place].r.biome.fish;
     public string[] BeastsOf(int place) => places[place].r.biome.hunts;

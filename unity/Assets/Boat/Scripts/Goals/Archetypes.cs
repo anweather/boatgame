@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-// The kinds of ask (D25): each makes one ask from the asker's place, the day and a slot (all from the seed, D2) and what it may know of the world (IAskWorld): fetch, carry, ferry, find, chart, catch, raise, hunt, race, supply, sound, weather. A new kind is a new class here and a row in All; an archetype that finds nothing to ask (no wreck near, no fish) gives null and the board tries the next.
+// The kinds of ask (D25): each makes one ask from the asker's place, the day and a slot (all from the seed, D2) and what it may know of the world (IAskWorld): gather (on its own shore, K29), fetch, carry, ferry, find, chart, catch, raise, hunt, race, supply, sound, weather. A new kind is a new class here and a row in All; an archetype that finds nothing to ask (no wreck near, no fish) gives null and the board tries the next.
 public interface IAskWorld
 {
     IReadOnlyList<int> Near(int place, int most);
@@ -10,6 +10,7 @@ public interface IAskWorld
     string[] FishOf(int place);
     string[] BeastsOf(int place);
     string[] WrecksOf(int place);
+    bool Peopled(int place);
     float KmBetween(int a, int b);
 }
 
@@ -17,9 +18,11 @@ public readonly struct AskSeed
 {
     public readonly int worldSeed, place, day, slot;
     public readonly AskPace pace;
+    public readonly float withinKm;
 
-    public AskSeed(int worldSeed, int place, int day, int slot, AskPace pace = null)
+    public AskSeed(int worldSeed, int place, int day, int slot, AskPace pace = null, float withinKm = float.PositiveInfinity)
     {
+        this.withinKm = withinKm;
         this.worldSeed = worldSeed;
         this.place = place;
         this.day = day;
@@ -54,10 +57,10 @@ public abstract class Archetype
 
     protected static int Elsewhere(AskSeed s, IAskWorld w, int k, System.Func<int, bool> fits = null)
     {
-        var near = w.Near(s.place, 6);
+        var near = w.Near(s.place, s.pace.nearMost);
         var ok = new List<int>();
         foreach (var p in near)
-            if (p != s.place && (fits == null || fits(p))) ok.Add(p);
+            if (p != s.place && w.KmBetween(s.place, p) <= s.withinKm && (fits == null || fits(p))) ok.Add(p);
         return ok.Count == 0 ? -1 : s.Pick(ok, k);
     }
 
@@ -66,6 +69,11 @@ public abstract class Archetype
     public static readonly Archetype[] All =
     {
         new FetchAsk(), new CarryAsk(), new FerryAsk(), new FindAsk(), new ChartAsk(), new CatchAsk(), new RaiseAsk(), new HuntAsk(), new RaceAsk(), new SupplyAsk(), new SoundAsk(), new StormAsk(),
+    };
+
+    public static readonly Archetype[] Near =
+    {
+        new GatherAsk(), new CatchAsk(), new FetchAsk(), new CarryAsk(),
     };
 }
 
@@ -86,6 +94,24 @@ public sealed class FetchAsk : Archetype
     }
 }
 
+public sealed class GatherAsk : Archetype
+{
+    public override string Id => "gather";
+    public override float Weight => 2f;
+
+    public override Ask Make(AskSeed s, IAskWorld w)
+    {
+        var here = w.GoodsOf(s.place);
+        if (here.Length == 0) return null;
+        string good = s.Pick(here, 1);
+        int n = 3 + (int)(s.U(2) * 6f);
+        var a = New(s, $"Our hands are all at the nets. Gather us {n} {good} from our own shore.", Goods.Value(good) * n + (int)(n * s.pace.gatherMinutes * s.pace.bronzeAMinute));
+        a.steps.Add(S(DeedKind.Got, good, s.place, n));
+        a.steps.Add(S(DeedKind.Gave, good, s.place, n));
+        return a;
+    }
+}
+
 public sealed class CarryAsk : Archetype
 {
     public override string Id => "carry";
@@ -93,9 +119,10 @@ public sealed class CarryAsk : Archetype
 
     public override Ask Make(AskSeed s, IAskWorld w)
     {
-        int to = Elsewhere(s, w, 1, w.Sighted);
+        int to = Elsewhere(s, w, 1, p => w.Sighted(p) && w.Peopled(p));
         if (to < 0) return null;
         var a = New(s, "Take this parcel to them over there.", Trip(s, w, s.place, to) + 10);
+        a.onDelivery = s.pace.onDelivery;
         a.steps.Add(S(DeedKind.Got, "parcel", s.place, 1));
         a.steps.Add(S(DeedKind.Gave, "parcel", to, 1));
         return a;
@@ -108,9 +135,10 @@ public sealed class FerryAsk : Archetype
 
     public override Ask Make(AskSeed s, IAskWorld w)
     {
-        int to = Elsewhere(s, w, 1, w.Sighted);
+        int to = Elsewhere(s, w, 1, p => w.Sighted(p) && w.Peopled(p));
         if (to < 0) return null;
         var a = New(s, "Take me across, and be quick about it.", Trip(s, w, s.place, to) * 2);
+        a.onDelivery = s.pace.onDelivery;
         a.steps.Add(S(DeedKind.Got, "passenger", s.place, 1));
         a.steps.Add(S(DeedKind.Gave, "passenger", to, 1));
         a.until = s.Start + s.pace.Seconds(w.KmBetween(s.place, to)) * s.pace.ferryTimes + s.pace.ferrySpareMinutes * 60.0;

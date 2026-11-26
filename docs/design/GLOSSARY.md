@@ -33,8 +33,19 @@ and the sailing word follows once in brackets.
 **Ask**, **step** and **board**
 : What someone wants done (D25): its **steps** each count one kind of **deed** (this many, of this thing, at this
   place), in order or not, by a time or not; doing them all earns its **reward**. Each place's **board** offers three
-  asks a day, fixed by the seed, the place and the day. An ask's **kind** (archetype) is fetch, carry, ferry, find,
-  chart, catch, raise, hunt, race, supply, sound or weather. The crew's taken asks are its **journal**.
+  asks a day, fixed by the seed, the place and the day, and three more **asks nearby** (K29). An ask's **kind**
+  (archetype) is fetch, carry, ferry, find, chart, catch, raise, hunt, race, supply, sound, weather or gather. The
+  crew's taken asks are its **journal**.
+
+**Asks nearby** and **gather**
+: The asks a board offers beside its three (K29, `AskPace.nearAsks`), each lying within a raft's reach of it (8 km): a
+  **gather** on its own shore ("gather us six coconut from our own shore", paid the goods' worth and the minutes it
+  takes), a feast's catch, a fetch or a carry near by. So the raft and the canoe have a paid job about every half hour.
+
+**Pay on delivery**
+: A carry or a ferry is paid where the parcel or the passenger is delivered (K29, D25), from the asker's chest, so a
+  voyage out ends with coins in hand at the far end and a new ask from its board; both the asker and the place
+  delivered to give standing. Carries and ferries go only where people live.
 
 **Atoll**
 : A ring of reef round a deep lagoon, with low sandy islets on parts of the
@@ -1100,6 +1111,46 @@ and the sailing word follows once in brackets.
 **Weavers' week**
 : Weavers weave only the flax beyond a week of what their settlement uses (K27), so a settlement keeps flax for its
   lines and for a crew to buy; before, they wove it all and the world had none by day 10.
+
+**Reserve** and **spare** (a chest's)
+: What a settlement's chest keeps back (K28, `Economy.Reserve`): three quarters of the coins its people started
+  with. Only the coins above it are **spare**, and a settlement buys (from a crew or a trade ship) and pays an ask's
+  coins only from its spare; a market that has spent what it can spare says so and buys no more until coins come
+  back to it.
+
+**Paid in kind**
+: An ask offered within its giver's means (K28, `Economy.Offer`): its coins are at most a fifth of the giver's
+  spare, and the rest of the job's worth is paid in the giver's own goods that keep (beyond a week of its need), at
+  their worth; what even those cannot cover is not offered. The board shows the pay as offered, so a poor village's
+  ask reads "45 bronze and 30 salt".
+
+**Upkeep** (of the works) and **standing idle**
+: Each built village work owes its keepers a hundredth of what it cost each day (K28), paid into the village's
+  chest; owed more than five days of it, it **stands idle** (no smoke, the loom still, the shed shut) until paid up,
+  and is never lost. Since K29 a crew's day-by-day costs (upkeep, a boat's wear, wages, food) come at **a quarter of
+  the rate** (`CrewCosts.Lighter`): a game day passes in about five of the player's minutes while hurried, and at the
+  full rate those costs came four times as fast as the pay.
+
+**Wear** (a boat's)
+: A boat in use wears (K28, `Wear`): a shipwright's hour a day for each size of her (the ship three), paid at any
+  port with boatwrights into its chest; left unkept, every sixth day of wear opens a hole in her.
+
+**Orders** (a rich chest's)
+: A settlement whose chest holds more than its people started with spends the rest (K28, `Economy.Orders`): each day
+  its trade ships carry it up to a cargo of what it lacks most from the port at the lane's other end, paid at that
+  port's price into that port's chest.
+
+**Ledger**
+: The economy's book of coins moved (K28): who paid whom and what for, so the flows between the crew, each
+  settlement and the trade ships can be read. It only counts.
+
+**Played crew** (a crew played by the core)
+: A computer crew that plays the gameplay loop in the core with real minutes (K09, `PlayedCrew`): it sails at its
+  boat's speed, meets the weather's storms, lands, loads, fishes and waits, takes asks and carries cargo, pays its
+  way and saves for the canoe, the ship and the village's works, so the hours to each and the coins earned a minute
+  can be read. Its hours are counted two ways: the **player's hours** (a passage hurried or a wait rested through
+  takes a quarter of the time the world's clock shows) and the world's clock's own. It is a measuring tool, not a
+  player in the game.
 
 **Weapon**
 : A thing a hand holds to fight with (D24): a boat hook, an oar, a harpoon, a

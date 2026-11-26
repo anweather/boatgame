@@ -22,6 +22,7 @@ public static class AskPaceTable
         public IReadOnlyList<int> Near(int place, int most) => sea.Near(place, 200).Where(p => sea.KmBetween(place, p) >= FarFrom).Take(most).ToList();
         public bool Charted(int place) => sea.Charted(place);
         public bool Sighted(int place) => true;
+        public bool Peopled(int place) => sea.Peopled(place);
         public string[] GoodsOf(int place) => sea.GoodsOf(place);
         public string[] FishOf(int place) => sea.FishOf(place);
         public string[] BeastsOf(int place) => sea.BeastsOf(place);

@@ -104,7 +104,7 @@ public sealed class Settlement
         jobs = JobsOf(people);
     }
 
-    public bool Has(VillageWork work) => works != null && works.Built(work);
+    public bool Has(VillageWork work) => works != null && works.Working(work);
 
     public int Of(Job job) => jobs[(int)job];
 

@@ -23,6 +23,39 @@ public class WorldSitesTests
     }
 
     [Test]
+    public void TheNearestCityLiesWithinTheCanoesReachOfHome()
+    {
+        var sb = new System.Text.StringBuilder("seed | the nearest city to home before (km) | after (km) | the cities that moved\n");
+        for (int seed = 1; seed <= 10; seed++)
+        {
+            var home = IslandPlan.Home(seed).centre;
+            var avoid = new List<Vector3>();
+            foreach (var p in new[] { IslandPlan.Home(seed), IslandPlan.Wreck(seed), IslandPlan.Forest(seed) }) avoid.Add(new Vector3(p.centre.x, p.centre.y, p.half));
+            var placed = IslandLayout.All(seed, avoid);
+            var before = WorldSites.Make(seed, placed, float.PositiveInfinity);
+            var after = WorldSites.Make(seed, placed);
+            float Nearest(WorldSites w)
+            {
+                float best = float.MaxValue;
+                foreach (var k in w.cityKeys) best = Mathf.Min(best, World.Distance(w.CentreOf(k), home));
+                return best / 1000f;
+            }
+            int moved = 0;
+            for (int c = 0; c < after.cityKeys.Count; c++)
+                if (after.cityKeys[c] != before.cityKeys[c]) moved++;
+            sb.AppendLine($"{seed} | {Nearest(before):0.0} | {Nearest(after):0.0} | {moved}");
+            Assert.LessOrEqual(Nearest(after), WorldSites.HomeCityWithinKm + 1e-3f, $"seed {seed}");
+            Assert.AreEqual(WorldSites.Cities, after.cityKeys.Count);
+            Assert.LessOrEqual(moved, 1);
+            if (Nearest(before) <= WorldSites.HomeCityWithinKm) Assert.AreEqual(0, moved, $"seed {seed} keeps its cities");
+            for (int a = 0; a < after.cityKeys.Count; a++)
+                for (int b = a + 1; b < after.cityKeys.Count; b++)
+                    Assert.GreaterOrEqual(World.Distance(after.CentreOf(after.cityKeys[a]), after.CentreOf(after.cityKeys[b])), WorldSites.CitiesApartKm * 1000f);
+        }
+        TestContext.Out?.WriteLine(sb.ToString());
+    }
+
+    [Test]
     public void FiveCitiesSpreadRoundTheWorld()
     {
         var w = Sites();

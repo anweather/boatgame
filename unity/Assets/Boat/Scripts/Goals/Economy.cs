@@ -1,22 +1,25 @@
 using System.Collections.Generic;
 
-// The closed economy (K22, the user 2026-11-24: "I want a closed economy game"): every coin in the world is in a settlement's chest, a trade ship's strongbox, a hoard lying where it fell, or a crew's purse and strongbox, and is only ever moved. One step a game day in a fixed order: each settlement, by its place, lets its fish spoil, makes goods by its people's jobs (each job's day shared evenly over what the island gives of its kind), weaves (leaving a week of the flax its people use, K27: before, the weavers wove it all and the world had none by day 10), eats, uses what it needs and drops what it has no room for (more than four a person, or two weeks' need); then each trade ship sails its lane both ways. A crew sells to a settlement's chest, buys from its stock, is paid its asks from the giver's chest (a broke one pays what it can) and spends into the chest of the port it is in: its hands' wages (PayWages), its provisions, its repairs and its boats (Shipyard), its village's works (VillageWorks).
+// The closed economy (K22, the user 2026-11-24: "I want a closed economy game"): every coin in the world is in a settlement's chest, a trade ship's strongbox, a hoard lying where it fell, or a crew's purse and strongbox, and is only ever moved. One step a game day in a fixed order: each settlement, by its place, lets its fish spoil, makes goods by its people's jobs (each job's day shared evenly over what the island gives of its kind), weaves (leaving a week of the flax its people use, K27: before, the weavers wove it all and the world had none by day 10), eats, uses what it needs and drops what it has no room for (more than four a person, or two weeks' need); then each trade ship sails its lane both ways. A crew sells to a settlement's chest, buys from its stock, is paid its asks from the giver's chest (a broke one pays what it can) and spends into the chest of the port it is in: its hands' wages (PayWages), its provisions, its repairs and its boats (Shipyard), its village's works (VillageWorks). Since K28 a settlement keeps a reserve and buys, and pays an ask's coins, only from what it holds above it (Spare); an ask is offered within its giver's means, the rest of its worth in the giver's goods (Offer); a chest richer than its start spends the rest on orders along its lanes (Orders); and the Ledger writes down who paid whom, for what.
 public sealed class Economy
 {
-    public const int FisherMakes = 4, GrowerMakes = 4, GathererMakes = 2, FewPeople = 3, FewMakeHalves = 3, FlaxForACloth = 4, StockMost = 60, StockMostEach = 4, WeeksKept = 2, WeaversLeaveDays = 7;
+    public const int FisherMakes = 4, GrowerMakes = 4, GathererMakes = 2, FewPeople = 3, FewMakeHalves = 3, FlaxForACloth = 4, StockMost = 60, StockMostEach = 4, WeeksKept = 2, WeaversLeaveDays = 7, Milli = 1000, ReserveMilli = 750, AskShareMilli = 200, RichMilli = 1000, InKindGoods = 3;
 
     public readonly int worldSeed;
     public readonly SortedDictionary<int, Settlement> settlements = new();
     public readonly List<Trader> traders = new();
     public readonly List<Hoard> lying = new();
+    public readonly Ledger ledger = new();
     readonly HashSet<int> cutOff = new();
-    public int day, weaversLeaveDays = WeaversLeaveDays;
+    public int richMilli = RichMilli;
+    public int day, weaversLeaveDays = WeaversLeaveDays, reserveMilli = ReserveMilli, askShareMilli = AskShareMilli;
 
     public Economy(int worldSeed) => this.worldSeed = worldSeed;
 
     public Settlement Add(Settlement s)
     {
         settlements.Add(s.place, s);
+        ledger.Name(s.chest, $"settlement {s.place}");
         return s;
     }
 
@@ -26,6 +29,7 @@ public sealed class Economy
     {
         var t = new Trader(a, b, coins);
         traders.Add(t);
+        ledger.Name(t.strongbox, $"trade ship {a}-{b}");
         return t;
     }
 
@@ -50,14 +54,91 @@ public sealed class Economy
             var a = At(t.a);
             var b = At(t.b);
             if (a == null || b == null) continue;
-            t.Sail(a, b);
-            t.Sail(b, a);
+            Orders(a, b);
+            Orders(b, a);
+            t.Sail(a, b, Reserve(b));
+            t.Sail(b, a, Reserve(a));
         }
+    }
+
+    public int Rich(Settlement s) => richMilli <= 0 ? int.MaxValue : (int)((long)s.people * Settlement.CoinsEach * richMilli / Milli);
+
+    public int Orders(Settlement buyer, Settlement seller)
+    {
+        int spare = buyer.chest.coins - Rich(buyer), bought = 0;
+        for (int n = 0; n < Trader.Cargo && spare > 0; n++)
+        {
+            string best = null;
+            int gain = 0, price = 0;
+            foreach (var g in seller.chest.goods)
+            {
+                if (g.Value <= Market.NeedAWeek(seller, g.Key) || g.Value <= Trader.LeavesStock) continue;
+                int ask = Market.AsksFor(seller, g.Key), d = Market.Pays(buyer, g.Key) - ask;
+                if (d > gain && ask <= spare)
+                {
+                    gain = d;
+                    best = g.Key;
+                    price = ask;
+                }
+            }
+            if (best == null) break;
+            buyer.chest.MoveCoins(seller.chest, price, "an order carried by a trade ship");
+            seller.chest.MoveGood(buyer.chest, best, 1);
+            spare -= price;
+            bought++;
+        }
+        return bought;
+    }
+
+    public int Reserve(Settlement s) => (int)((long)s.people * Settlement.CoinsEach * reserveMilli / Milli);
+
+    public int Spare(Settlement s) => s == null ? 0 : System.Math.Max(0, s.chest.coins - Reserve(s));
+
+    public int Offer(Ask ask)
+    {
+        var s = At(ask.giver);
+        if (s == null || askShareMilli <= 0) return 0;
+        int most = (int)((long)Spare(s) * askShareMilli / Milli);
+        if (ask.reward.coins <= most) return 0;
+        int rest = ask.reward.coins - most;
+        ask.reward.coins = most;
+        var given = new Dictionary<string, int>();
+        for (int n = 0; n < InKindGoods && rest > 0; n++)
+        {
+            string good = InKind(s, given);
+            if (good == null) break;
+            int left = s.Stock(good) - Market.NeedAWeek(s, good) - (given.TryGetValue(good, out var g) ? g : 0);
+            int count = System.Math.Min((rest + Goods.Value(good) - 1) / Goods.Value(good), left);
+            if (count <= 0) break;
+            given[good] = (given.TryGetValue(good, out var had) ? had : 0) + count;
+            ask.reward.goods.Add(new KeyValuePair<string, int>(good, count));
+            rest = System.Math.Max(0, rest - count * Goods.Value(good));
+        }
+        return rest;
+    }
+
+    static string InKind(Settlement s, Dictionary<string, int> given)
+    {
+        string best = null;
+        int most = 0;
+        foreach (var list in new[] { s.wares, s.crops, s.fish })
+            foreach (var g in list)
+            {
+                if (Goods.Spoils(g) || Goods.Value(g) <= 0) continue;
+                int over = s.Stock(g) - Market.NeedAWeek(s, g) - (given.TryGetValue(g, out var n) ? n : 0);
+                if (over > 0 && over * Goods.Value(g) > most)
+                {
+                    most = over * Goods.Value(g);
+                    best = g;
+                }
+            }
+        return best;
     }
 
     void Live(Settlement s)
     {
         var c = s.chest;
+        if (s.works != null && s.works.wornInDay) s.works.Wear();
         foreach (var g in new List<string>(c.goods.Keys))
             if (s.Spoils(g)) c.Take(g, c.Has(g) - Goods.LeftAfterADay(c.Has(g), s.KeepsMinutes(g)));
         int few = s.people <= FewPeople ? s.people * FewMakeHalves / 2 : 0;
@@ -118,7 +199,7 @@ public sealed class Economy
         for (int k = 0; k < count && from.Has(good) > 0; k++)
         {
             int price = Market.Pays(s, good);
-            if (price <= 0 || s.chest.coins < price) break;
+            if (price <= 0 || Spare(s) < price) break;
             from.MoveGood(s.chest, good, 1);
             s.chest.MoveCoins(from, price);
             paid += price;
@@ -155,7 +236,9 @@ public sealed class Economy
     public int Claim(Journal journal, Ask ask, int at, Hoard into)
     {
         var s = At(ask.giver);
-        return s == null ? -1 : journal.Claim(ask, at, into, s.chest);
+        if (s == null) return -1;
+        ledger.why = "ask";
+        return journal.Claim(ask, at, into, s.chest);
     }
 
     public bool Spend(Hoard from, int place, int coins)
@@ -169,6 +252,7 @@ public sealed class Economy
         var s = At(place);
         if (s == null) return (0, new List<Hireling>());
         int before = strongbox.coins;
+        ledger.why = "wages";
         var left = hands.PayDay(strongbox, now, s.chest);
         return (before - strongbox.coins, left);
     }
