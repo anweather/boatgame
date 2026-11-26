@@ -342,6 +342,8 @@ public partial class Sailor
         }
     }
 
+    public const string LashedByTheHost = "Lashing is done from the hosting player's game for now.";
+
     bool PutSpar(Handle spar)
     {
         var eye = view.transform;
@@ -352,6 +354,14 @@ public partial class Sailor
             var to = foot - eye.position;
             if (to.magnitude < reach + 1.5f && Vector3.Angle(eye.forward, to) < 25f)
             {
+                if (b.remote)
+                {
+                    var spareOn = spar.GetComponentInParent<Boat>();
+                    if (b.Shared is not { IsSpawned: true } shared || spareOn == null || spareOn.Shared is not { IsSpawned: true } from) return false;
+                    shared.AskStep(from.Id);
+                    Use(spar, "You step the spar: a new mast. Raise the sail on the halyard.");
+                    return true;
+                }
                 b.StepMast();
                 Use(spar, "You step the spar: a new mast. Raise the sail on the halyard.");
                 return true;
@@ -363,6 +373,11 @@ public partial class Sailor
         {
             var other = hit.collider.GetComponentInParent<Boat>();
             if (other == null || other == boat) continue;
+            if (boat.remote || other.remote)
+            {
+                Say(LashedByTheHost);
+                return false;
+            }
             var (done, said) = Boat.Lash(boat, other);
             if (done) Use(spar, said);
             else Say(said);

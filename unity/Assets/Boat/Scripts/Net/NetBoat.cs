@@ -139,6 +139,22 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
 
     public void AskPeg(bool on) => PegRpc(on);
 
+    public void AskStep(ulong spareOn) => StepRpc(spareOn);
+
+    [Rpc(SendTo.Server)]
+    void StepRpc(ulong spareOn, RpcParams from = default)
+    {
+        var spare = NetworkManager.SpawnManager.SpawnedObjects.TryGetValue(spareOn, out var o) && o.TryGetComponent(out Boat b) ? b : null;
+        if (!Boat.MastBroken || spare == null || !spare.HasSpare)
+        {
+            Debug.Log($"NET STEP refused: player {from.Receive.SenderClientId} asked to step a spar on the {Boat.design.name} (mast broken {Boat.MastBroken}, a spare {(spare != null && spare.HasSpare)})");
+            return;
+        }
+        Boat.StepMast();
+        spare.Spare(false);
+        Debug.Log($"NET STEP player {from.Receive.SenderClientId} stepped the {spare.design.name}'s spare spar on the {Boat.design.name}");
+    }
+
     [Rpc(SendTo.Server)]
     void PegRpc(bool on) => Boat.Peg(on, on ? null : "worked again");
 
