@@ -8,6 +8,21 @@ description: Draw one kind of a great city's thing (a building type, a piece of 
 The rule is `docs/work/RULINGS.md`, "How a city's buildings are drawn": the city's guide (`docs/design/cities/<city>/`)
 wins over a recipe, and a difference is said. A kind is done, pictured and shown before the next one starts.
 
+## Shape first, from the core (T112)
+
+Judge a kind's shape, proportion and variation from the core before Unity: `dotnet run --project core/Islands -c Release --
+kind <city> "<type>" [--furniture] [--variants a,b,c,d] [--afar 100] <folder>` draws the recipe with no Unity, in about a
+second, on any machine (a cloud job too): the four variations kit.mjs lays (seed 1 + n, variation n; `--variants` lays
+other variation indices) side by side from the street, a corner and 100 m (at a 1080-row screen's 60 degrees, each pixel
+drawn 2 x 2), and each close, on a pad beside a red 1.8 m post, flat-shaded by a noon sun and sky light in each look's
+guide colour (`KitMesh.ColourOf`), outlined where the depth or the face turns: `<city>-<kind>.png` (the sheet), `-street`,
+`-corner`, `-afar` and `-1` to `-4`. Beside them `<city>-<kind>.md` and `.json`, the facts to check against the guide
+without eyes: each variation's built width, depth and height, its doors' middle, size and place, its parts and solids by
+look, its triangles as drawn and as reckoned, and a fingerprint of its shape (two variations with one fingerprint are one
+shape). Mend the recipe here until its shape reads as the guide's lines; then Unity (step 3) for the look: textures, the
+game's light, the kind in its city. The drawing is `core/Islands/KitRaster.cs`, the tool `KindPicture.cs`, the tests
+`core/Tests/KindPictureTests.cs`.
+
 ## Each kind
 
 1. **Read its lines in the guide.** `architecture.md` for a building type, `furniture.md` for a piece or the street's
