@@ -21,8 +21,15 @@ whalefall's warmth is 0.4), and the kelp laid over them to the ground keeps it o
   high in the kit's rib house), light coming through in strips.
 - **The footing**: each arch stands on a vertebra at either side, 0.4 m high; nothing is dug in.
 - **The house** (`bone.house`): "a low house of two arches with its roof laid to the ground and screens at the ends";
-  in the kit two arches, or three for a taller one (3.6 m against 3 m), and sometimes a small back room under two
-  low ribs.
+  in the kit two arches, and sometimes a small back room under two low ribs. A street of them is built in four ways
+  (the owner's choice, 2026-11-27), each laid either hand:
+  - **Low, end-on to its street**: the house above, its door in the baleen end.
+  - **The loft**: a house of a household that keeps its stores dry stands taller over a loft floor of rib slats, with
+    a ladder to a door in its gable (three arches, 4.5 to 5.1 m high).
+  - **Side-on**: where a plot is wide and shallow the house lies along its street, its door in the long side under the
+    kelp lifted on a short rib; some have a second door so, or a smoke gap hooded with kelp on the ridge.
+  - **The double**: two households build their two rows of ribs side by side and share the middle row, one roof humped
+    twice, a door to each or one between them.
 - **The silhouette** (`bone.silhouette`): white arches against the sky, a cloud of gulls, black smoke from the
   try-works, the rib hall lit at night like a lantern.
 
@@ -36,7 +43,7 @@ rest are fronts. The footprint and height are the kit's at the plan's plot, on s
 
 | Recipe | Plot | Stands | What it is |
 |---|---|---|---|
-| rib house | 5 x 9, house | front; 4.4 x 6.8, 3.3 m high | two or three rib arches on vertebra feet, kelp laid over them to the ground, baleen ends, sometimes a back room under two low ribs |
+| rib house | 5 x 9, house (side-on 9 x 5, the double 7.6 x 9) | front; low 3.4 to 4.2 x 5.4 to 6.8, 3.2 m high; the loft 4.4 x 8.4, up to 5.3 m | rib arches on vertebra feet, kelp laid over them to the ground, baleen ends; low end-on (sometimes a back room under two low ribs), the loft, side-on or the double |
 | kelp hut | 4 x 6, poor house | front; 3.2 x 5.2, 2.7 m high | a round hut: six short ribs leaning together on a ring of vertebrae, kelp heaped over them to a point, a low porch of two little rib arches under a kelp mat before its door |
 | rib hall | 20 x 60, the great building | open; 19 x 59, 19.1 m high | paired ribs 17 m high every 5 m, open sided, a spine of vertebrae along the top, a baleen screen at the far end, benches, the hearth and lamps inside |
 | rib bay market | 16 x 12, the market | open; 15 x 11, 3.3 m high | the widest bay between two rib lanes: two rows of low rib arches with kelp awnings over the stalls, a bone bollard |
@@ -54,6 +61,7 @@ rest are fronts. The footprint and height are the kit's at the plan's plot, on s
 | bone garden | 24 x 24, sacred | front; 23.8 x 23.8, 3.3 m high | the keepers' ground behind the jaw gate (below) |
 | fish landing | 6 x 12, works, may wade | front; 3.2 x 11.4, 3.3 m high | a deck of rib slats 0.9 m up on paired vertebra piers walked out over the beach, vertebra steps up to it from the street, a gutting table, four bone bollards, a drying frame of a rib arch at its end and a brine pot |
 | vertebra stair | 3 x 10, street | 2.4 x 9.9, 5.4 m high | steps of single vertebrae up the skull hill |
+| workshop | 5 x 9, works among the houses | open; 3.7 to 4.4 x 5 to 6.6, 2.8 to 3.1 m high | *proposed, not yet ruled:* a workshop is a low hump of two or three arches under kelp, open at its street end where the work is done at a baleen bench, sometimes under a kelp awning on two ribs |
 
 On seed 13 (`city 13 bone`): rib house 222, kelp hut 73, rib hall 1, spine slip 1, try-works 1, baleen screen-house 1,
 oil store 1, kelp drying racks 1, bone store 2, bone garden 1, fish landing 1, and one each of the five shops.
