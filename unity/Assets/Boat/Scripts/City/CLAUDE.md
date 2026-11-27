@@ -241,7 +241,7 @@ islandmaker boats`; `menu` uses it (the Debug page's row); the player's code nev
   blueprint is its variant's `tall` and `extra`, `Fits` its rule for a plot, `Pick` a street's choice (never the same
   blueprint and hand as a neighbour of its type within `Beside`, 12 m, where another fits); `CityBlocks.Recipe` lays the
   rib house so, any other recipe type mirrored by the seed. `kit.mjs --blueprints` pictures the eight and a street of
-  twenty. The kelp hut has none: its guide line gives one plan.
+  twenty. The kelp hut has two forms (the user, 2026-11-27): the single hut and a pair sharing one porch across both doors on a plot 7.2 m wide or more (`BoneKit.HutFits`; its `extra`), each hut of the pair its own size and height; its `tall` a taller heap, so its four blueprints are two forms by two heights.
 - **Its frames in a build:** `node tools/measure/city/stand.mjs <log>` (after `make/build.mjs`).
 - **The workshop (C44, 16 plots):** the bone city's own (it was the kit's shared `KitWorkshop`, a box walled in rib
   slabs under a flat lean-to): a rib hump under kelp to the ground open at its street end, its back baleen plates, two

@@ -131,6 +131,7 @@ public sealed class Nature
     public readonly List<Stone> stones = new();
     public readonly List<Animal> animals = new();
     public readonly Dictionary<string, Color> goods = new();
+    public readonly Dictionary<string, Color> made = new();
 
     public Plant Plant(string name) => plants.Find(p => p.name == name);
 

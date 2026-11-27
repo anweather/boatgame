@@ -47,6 +47,8 @@ public static class Natures
 
     static void Good(string biome, string good, float r, float g, float b) => byId[biome].goods[good] = new Color(r, g, b, 1f);
 
+    static void Made(string biome, string thing, float r, float g, float b) => byId[biome].made[thing] = new Color(r, g, b, 1f);
+
     public static Nature Of(string id) => byId.TryGetValue(id, out var n) ? n : byId["palms"];
 
     public static IEnumerable<Nature> All => byId.Values;
@@ -677,6 +679,8 @@ public static class Natures
         Good("salt", "pink pigment", 0.86f, 0.46f, 0.56f);
         Good("whalefall", "baleen", 0.14f, 0.13f, 0.12f);
         Good("whalefall", "whale oil", 0.78f, 0.62f, 0.30f);
+        Made("whalefall", "split drying fish", 0.74f, 0.76f, 0.76f);
+        Made("whalefall", "soot", 0.05f, 0.05f, 0.05f);
         Good("giant", "giant's scale", 0.58f, 0.63f, 0.61f);
         Good("giant", "barnacle pearl", 0.91f, 0.89f, 0.85f);
         Good("mangrove", "tannin bark", 0.45f, 0.24f, 0.14f);

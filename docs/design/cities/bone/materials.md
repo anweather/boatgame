@@ -2,7 +2,7 @@
 
 Describes: `bone.own` in `CityThemes.cs` (`CityMaterials`: wall, frame, roof, panel, footing), the bone city's looks
 in `City/CityLooks.cs` (each named for a whalefall entry and coloured with that entry's colour from `Natures.cs` and
-`Biomes.cs`), and `City/BoneKit.cs`. Colours are the entries' own (red, green, blue from 0 to 1, and as hex).
+`Biomes.cs`; the two things the city makes, the split fish and the soot, in `Natures.cs` as the whalefall's made things, the user's 2026-11-27), and `City/BoneKit.cs`. Colours are the entries' own (red, green, blue from 0 to 1, and as hex).
 
 The bone city builds without wood (`BoneKit`'s own line). On the whalefall:
 
@@ -15,6 +15,8 @@ The bone city builds without wood (`BoneKit`'s own line). On the whalefall:
 | Beach rye | plant, `beach rye` (shore) | 0.73, 0.67, 0.45 (#BAAB73) | mats and mattresses |
 | Grey shingle | stone, `grey shingle` (rivers) | 0.60, 0.58, 0.54 (#99948A) | floors, the hearth's ring |
 | Bone sand | stone, `bone sand` (beach) | 0.88, 0.86, 0.78 (#E0DBC7) | the paving and floors of beaten white sand |
+| Split drying fish | made, `split drying fish` | 0.74, 0.76, 0.76 (#BDC2C2) | the catch hung split on the fishmonger's and the fish landing's rails, pale silver-grey |
+| Soot | made, `soot` | 0.05, 0.05, 0.05 (#0D0D0D) | matt black: the try-works' chimney, its top drums and lip |
 
 The city's colour, which its towns take after: bone white, kelp brown and black (the baleen, and the try-works'
 smoke). Its mark: the rib arch.

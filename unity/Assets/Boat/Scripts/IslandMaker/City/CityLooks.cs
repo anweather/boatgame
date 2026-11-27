@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The great cities' looks (C31, D18, D37): each a building kit look named for one entry of its own biome (a stone or a plant in Natures, a ground in Biomes, a good the biome trades), painted as one of the kit's looks (Paint, a KitLook's name) and coloured with that entry's own colour, never one of its own; and the kit's few looks every city shares (a doorway's dark, rope, cloth, sail). A city builds only from its own looks and the shared ones.
-public enum LookSource { Stone, Ground, Plant, Good }
+// The great cities' looks (C31, D18, D37): each a building kit look named for one entry of its own biome (a stone or a plant in Natures, a ground in Biomes, a good the biome trades, or a thing its people make from them: the bone city's split drying fish and soot, the user's 2026-11-27), painted as one of the kit's looks (Paint, a KitLook's name) and coloured with that entry's own colour, never one of its own; and the kit's few looks every city shares (a doorway's dark, rope, cloth, sail). A city builds only from its own looks and the shared ones.
+public enum LookSource { Stone, Ground, Plant, Good, Made }
 
 public sealed class CityLook
 {
@@ -30,7 +30,7 @@ public static class CityLooks
     public const string WornPlank = "kit.wornplank", Tarred = "kit.tarred", FreshPlank = "kit.freshplank", Stone = "kit.stone";
     public static readonly string[] Shared = { Opening, Rope, Cloth, SailLook, WornPlank, Tarred, FreshPlank, Stone };
 
-    const LookSource St = LookSource.Stone, Gr = LookSource.Ground, Pl = LookSource.Plant, Gd = LookSource.Good;
+    const LookSource St = LookSource.Stone, Gr = LookSource.Ground, Pl = LookSource.Plant, Gd = LookSource.Good, Md = LookSource.Made;
 
     static CityLook L(string city, string name, string biome, LookSource source, string entry, string paint) => new CityLook(city, name, biome, source, entry, paint);
 
@@ -68,6 +68,8 @@ public static class CityLooks
         L("bone", "baleen", "whalefall", Gd, "baleen", "Mat"),
         L("bone", "kelp", "whalefall", Pl, "kelp forest", "Thatch"),
         L("bone", "rye", "whalefall", Pl, "beach rye", "Mat"),
+        L("bone", "fish", "whalefall", Md, "split drying fish", "Shell"),
+        L("bone", "soot", "whalefall", Md, "soot", "Earth"),
 
         L("giant", "scale", "giant", Gd, "giant's scale", "Shell"),
         L("giant", "pearl", "giant", Gd, "barnacle pearl", "Shell"),
@@ -131,6 +133,7 @@ public static class CityLooks
                 case LookSource.Stone: return nature.stones.Exists(s => s.name == entry);
                 case LookSource.Plant: return nature.Plant(entry) != null && nature.Plant(entry).colour.a > 0f;
                 case LookSource.Good: return nature.goods.ContainsKey(entry) && System.Array.IndexOf(BiomeOf(biome).goods, entry) >= 0;
+                case LookSource.Made: return nature.made.ContainsKey(entry);
                 default: return Ground(BiomeOf(biome), entry) != null;
             }
         }
@@ -155,6 +158,7 @@ public static class CityLooks
             case LookSource.Stone: return n.stones.Find(s => s.name == entry).colour;
             case LookSource.Plant: return n.Plant(entry).colour;
             case LookSource.Good: return n.goods[entry];
+            case LookSource.Made: return n.made[entry];
             default: return Ground(BiomeOf(biome), entry).colour;
         }
     }

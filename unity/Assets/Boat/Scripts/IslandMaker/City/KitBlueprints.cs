@@ -10,6 +10,7 @@ public static class KitBlueprints
     public static readonly Dictionary<string, System.Func<int, float, float, bool>> Fits = new()
     {
         ["rib house"] = BoneKit.HouseFits,
+        ["kelp hut"] = BoneKit.HutFits,
     };
 
     public static bool Has(string type) => type != null && Fits.ContainsKey(type);

@@ -18,7 +18,7 @@ kinds commonest first: the guide's architecture page gives each type's count on 
   `architecture.md` and say which lines each rests on; never invent a form the guide would not allow. If the guide gives
   fewer than four, say so and propose the lines it would need (the user decides). The bone city's rib house: low (two
   arches), tall (three, 3.6 m against 3 m), and each with or without its back room under two low ribs (the guide's
-  "sometimes"). Its kelp hut: the guide gives one plan (a round hut with its porch), so no blueprints yet.
+  "sometimes"). Its kelp hut: two forms (the user's answer), the single hut and a pair sharing one porch, by `KitBlueprints` as the rib house.
 - **A blueprint is the variant's `tall` and `extra`** (`KitBlueprints`, `IslandMaker/City/`): `KitBlueprints.Fits` names
   each common type's rule for whether a blueprint fits a plot (the rib house's back room needs 8.4 m of depth inside its
   plot). The recipe must make each of the four plainly different from the street.
