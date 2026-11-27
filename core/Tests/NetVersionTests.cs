@@ -3,7 +3,7 @@ using NUnit.Framework;
 
 public class NetVersionTests
 {
-    [Test]
+    [Test, Category("Smoke")]
     public void TheSameVersionJoinsAnotherIsRefusedNamingBoth()
     {
         Assert.IsNull(NetVersion.Refusal("0.0.13", NetVersion.Of(NetVersion.Data("0.0.13"))));

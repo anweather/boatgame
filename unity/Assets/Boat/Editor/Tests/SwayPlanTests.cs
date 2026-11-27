@@ -162,7 +162,7 @@ public class SwayPlanTests
         Assert.Greater(Most(10f, Tip), Most(10f, frondBase) + 0.05f);
     }
 
-    [Test]
+    [Test, Category("Smoke")]
     public void TheGustMovesItMore()
     {
         var n = SwayPlan.At(500.0, 12f);

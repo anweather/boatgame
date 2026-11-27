@@ -644,9 +644,11 @@ and the sailing word follows once in brackets.
   sets it.
 
 **Picked set** (of the core's tests)
-: The core's test classes a change can move, and only those (T97, `tools/check/picked.mjs`): the classes of the
-  modules it touches and of the modules depending on them, by the test map (`tools/work/test-modules.txt`). A task's
-  own proof; the **whole set** (`dotnet test core`) is the batch's and the nightly's.
+: The core's test projects a change runs, and only those (T97, T105, `tools/check/picked.mjs`): every **test
+  project** that compiles a module the change touches, read from the projects themselves. A **stop** (`stop <module>
+  <project>` in `tools/work/test-modules.txt`, the curator's) sends a project past it to its **smoke**: its
+  `[Category("Smoke")]` tests, one or two quick ones a project. A task's own proof; the **whole set** (`dotnet test
+  core`) is the batch's, the after-batch run's and the release's.
 
 **Pirate** (a bird)
 : A bird that lives by robbing other birds of their catch: the frigatebird.
@@ -920,6 +922,12 @@ and the sailing word follows once in brackets.
   longer the wider the island); to either side the swell bends round the island
   and crosses the open swell, a lumpy pattern fading with distance (B114,
   `SwellBend`). Felt before the island is seen. Not the **lee** of the wind.
+
+**Test project** (of the core) and **the rest**
+: One project of the core's tests a module (T104, `core/Tests.<Module>/`): the test files `core/Tests.props` lists for
+  that module and the game's files of the modules it names, so a test that reaches past them fails to build. **The
+  rest** (`core/Tests/Tests.csproj`) runs every test file the core builds that no row names, so a file added on
+  another branch still runs once. `docs/work/test-projects.md`.
 
 **Test scene**
 : One section of the scripted run: a boat, a place, a wind and what is done,

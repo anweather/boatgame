@@ -14,7 +14,7 @@ public class WeatherMapBlendTests
         return a;
     }
 
-    [Test]
+    [Test, Category("Smoke")]
     public void MixGoesStraightFromOneToTheOther()
     {
         uint a = 0x10204080u, b = 0xF0E0C0A0u;

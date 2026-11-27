@@ -27,7 +27,7 @@ public class LooseGripsTests
         Assert.AreEqual(0.6f, on.z, 1e-5f);
     }
 
-    [Test]
+    [Test, Category("Smoke")]
     public void AHandWithinAThingStaysWhereItIs()
     {
         var from = new Vector3(0.05f, 0.05f, 0.2f);

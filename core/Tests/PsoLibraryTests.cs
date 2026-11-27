@@ -15,7 +15,7 @@ public class PsoLibraryTests
         Assert.That(PsoLibrary.Stale(true, 1000, "", ""), Is.True);
     }
 
-    [Test]
+    [Test, Category("Smoke")]
     public void TheMarkerIsWrittenOnlyWhenTheStartFoundNoLibrary()
     {
         Assert.That(PsoLibrary.BornHere(false), Is.True);

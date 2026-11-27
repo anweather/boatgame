@@ -62,7 +62,7 @@ public class ViewListTests
         Assert.That(ViewList.Parse("one 12 sea:300,2 out 0 60 - - -").Single().Pictures().ToArray(), Is.EqualTo(new[] { "one" }));
     }
 
-    [Test]
+    [Test, Category("Smoke")]
     public void ASwimmerUnderTheSeaIsNeitherFlownNorACamera()
     {
         var v = ViewList.Parse("under-3m 12 sea:300,-3 out 0 60 as=swimmer - -").Single();

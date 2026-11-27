@@ -5,6 +5,7 @@ using UnityEngine;
 
 // The island maker's islands made off the asker's thread (I12): asked for, an island not yet made is given at once as its recipe's outline, and made by the source's workers, nearest the focus first; then the plan gives the coarse island (I14), and the whole made island within its reach of the focus. The asker's own cost is each stand-in's peak sampled on its recipe's shape (I16, about 1 ms each; T101: 220 ms for the 40 km ask, where the 100 ms held before I16 was for the outlines alone).
 [Category("Long")]
+[NonParallelizable, Property("Alone", "puts the made islands in place of the hand-made ones (IslandPlan.Source), which every island fixture reads")]
 public class MadeIslandsBackgroundTests
 {
     public const double AskedMs = 100.0, AStandInsPeakMs = 2.0;

@@ -224,6 +224,7 @@ async function insideAfterBatch() {
     steps.open = await run('the Editor', 'make/reopen.mjs', ['open'], { timeoutMinutes: 60 });
     if (wanted('build')) steps.build = await run('the build', 'make/build.mjs', [], { timeoutMinutes: 40, log: path.join(out, 'build.log') });
     const built = existsSync(path.join(clone, 'unity', 'Builds', 'Windows', 'Boat.exe'));
+    if (wanted('core')) steps.corePlain = await runCommand('the core plain set', 'dotnet', ['test', 'core'], 'dotnet test core', { timeoutMinutes: 30, log: path.join(out, 'core-plain.log') });
     if (wanted('core')) steps.core = await runCommand('the core long set', 'dotnet', ['test', 'core', '--settings', 'core/Tests/long.runsettings'], 'dotnet test core --settings core/Tests/long.runsettings', { timeoutMinutes: 60, log: path.join(out, 'core.log') });
     if (wanted('guards')) steps.guards = await run('the guards, the lock a guard at a time', 'check/guards.mjs', ['--each', '--out', path.join(out, 'guards'), ...guardsNamed], { timeoutMinutes: 60, log: path.join(out, 'guards.log') });
     if (wanted('tour')) steps.tour = await run('the full scripted run', 'check/tour.mjs', [], { timeoutMinutes: 30, log: path.join(out, 'tour.log') });

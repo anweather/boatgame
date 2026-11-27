@@ -1,9 +1,10 @@
 using NUnit.Framework;
 
 // The switch for the island maker's islands at sea (I07): off unless asked for or kept on, and a tool's run never takes the kept choice.
+[NonParallelizable, Property("Alone", "puts the made islands in place of the hand-made ones (IslandPlan.Source), which every island fixture reads")]
 public class MadeIslandsSwitchTests
 {
-    [Test]
+    [Test, Category("Smoke")]
     public void OffUnlessAskedOrKept()
     {
         Assert.That(MadeIslandsSwitch.On(new[] { "Boat.exe" }, false), Is.False);

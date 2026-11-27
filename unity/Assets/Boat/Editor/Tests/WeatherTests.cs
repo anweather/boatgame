@@ -5,6 +5,7 @@ using UnityEngine;
 // front's signs come in order, about ten minutes from the first overhead to the rain; the wind turns at
 // a cold front (these with the storms of their own held off by a long quiet start, and no calms, B59); nothing jumps; never more than two
 // storms near one place on the fronts; and storms reach the home waters, but not in the quiet start (B48).
+[NonParallelizable, Property("Alone", "sets the game's pace (Pace.Use), which every weather fixture reads")]
 public class WeatherTests
 {
     const int Seed = 1;

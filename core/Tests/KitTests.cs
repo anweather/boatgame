@@ -22,7 +22,7 @@ public class KitTests
         }
     }
 
-    [Test]
+    [Test, Category("Smoke")]
     public void BelowTheTideLineIsWet()
     {
         Assert.IsTrue(KitPalette.Wet(0f));

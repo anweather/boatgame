@@ -1,8 +1,9 @@
-// The picked set's tests (T97, tools/lib/picked.mjs, tools/check/picked.mjs): the real test map holds, a test class in no module fails it, and a change picks the classes of the modules it touches and of those depending on them.
+// The picked set's tests (T97, T105; tools/lib/picked.mjs, tools/lib/testprojects.mjs, tools/check/picked.mjs): every file a project compiles selects it, a file in the wrong module fails that, and a change picks the projects that compile what it touches.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readMap } from '../work/rules/modules.mjs';
-import { readTestMap, survey, checkMap, pick, filter, compiled, testClassesIn, pathRow, linksOnly } from './picked.mjs';
+import { readTestMap, survey, compiled, testClassesIn, pathRow, linksOnly } from './picked.mjs';
+import { pickProjects, checkSelects, intersect, gameModules, gameModulesText } from './testprojects.mjs';
 import { load } from '../check/picked.mjs';
 
 const boat = 'unity/Assets/Boat/';
@@ -55,42 +56,59 @@ path tools/ nothing
 path unity/ nothing
 path core/ everything
 path core/Tests/ own
-path core/Tests/Tests.csproj everything
-StormTests sky
-GreatStormTests sky
-HutTests land
-DeedTests goals
-TimeTests world
-QuickRunTests sea
-none menu tests`;
+path core/Tests/Tests.csproj everything`;
 
-function fixture(mapText = testMapText, more = {}) {
-  const all = { ...files, ...more };
+const project = (m, modules, more = '') => `<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TestModule>${m}</TestModule></PropertyGroup><Import Project="../Tests.props" /><ItemGroup><BoatModule Include="${modules}" />${more}</ItemGroup></Project>`;
+const projects = {
+  'core/Tests.props': `<Project><ItemGroup>
+    <BoatTest Include="$(EditorTests)StormTests.cs" Project="sky" />
+    <BoatTest Include="$(CoreTests)GreatStormTests.cs" Project="sky" />
+    <BoatTest Include="$(CoreTests)HutTests.cs" Project="land" />
+    <BoatTest Include="$(CoreTests)DeedTests.cs" Project="goals" />
+    <BoatTest Include="$(CoreTests)TimeTests.cs" Project="world" />
+  </ItemGroup></Project>`,
+  'core/Tests.Sky/Tests.Sky.csproj': project('sky', 'sky;world'),
+  'core/Tests.Land/Tests.Land.csproj': project('land', 'land;world;sky;sea', '</ItemGroup><ItemGroup><Compile Include="../Tests/PlainBody.cs" />'),
+  'core/Tests.Goals/Tests.Goals.csproj': project('goals', 'goals;world'),
+  'core/Tests.World/Tests.World.csproj': project('world', 'world'),
+  'core/Tests.Sea/Tests.Sea.csproj': project('sea', 'sea;world;sky', '<BoatModule Include="land" Why="QuickRunTests uses QuickRun" />'),
+};
+
+function fixture(mapText = testMapText, more = {}, edit = (x) => x) {
+  const base = { ...files, ...projects, ...more };
+  base['core/Tests.props'] = base['core/Tests.props'].replace('</ItemGroup>', '  <BoatTest Include="$(CoreTests)QuickRunTests.cs" Project="sea" />\n  </ItemGroup>');
   const map = readMap(modulesText);
+  const s0 = survey({ tracked: Object.keys(base), read: (f) => base[f], map });
+  const tracked = Object.keys(base);
+  base['core/GameModules.props'] = gameModulesText(gameModules({ s: s0, map, tracked, read: (f) => base[f] }));
+  const all = edit(base);
   const s = survey({ tracked: Object.keys(all), read: (f) => all[f], map });
   const tm = readTestMap(mapText, new Set(map.order));
-  return { map, s, tm, exists: (f) => f in all };
+  return { map, s, tm, tracked: Object.keys(all), read: (f) => all[f] ?? null, now: (f) => all[f] ?? null, exists: (f) => f in all };
 }
+const pick = (changed, f) => pickProjects(changed, f);
+const names = (r) => [...r.projects].map((p) => p.split('/').pop().replace('.csproj', ''));
 
-test('the repository\'s test map holds: every core test class in a module, every module with its classes or marked none', () => {
-  const { map, s, tm } = load();
-  assert.ok(s.classes.size > 100, `only ${s.classes.size} test classes found`);
-  assert.deepEqual(checkMap(tm, s, map.order), []);
+test('the repository\'s test projects hold: every file a project compiles selects it, and no class row is left', () => {
+  const ctx = load();
+  assert.ok(ctx.s.classes.size > 100, `only ${ctx.s.classes.size} test classes found`);
+  assert.deepEqual(ctx.tm.problems, []);
+  assert.deepEqual(checkSelects(ctx), []);
 });
 
-test('the fixture\'s test map holds', () => {
+test('the fixture\'s projects hold, and a file put in the wrong module fails the check', () => {
   const f = fixture();
   assert.deepEqual([...f.s.classes.keys()].sort(), ['DeedTests', 'GreatStormTests', 'HutTests', 'QuickRunTests', 'StormTests', 'TimeTests']);
-  assert.deepEqual(checkMap(f.tm, f.s, f.map.order), []);
+  assert.deepEqual(checkSelects(f), []);
+  const wrong = fixture(testMapText, {}, (all) => ({ ...all, 'core/GameModules.props': all['core/GameModules.props'].replace(/(Goals\/Deed\.cs"\s+)Module="goals"/, '$1Module="sky"') }));
+  assert.deepEqual(checkSelects(wrong), ['Land', 'Sea', 'Sky'].map((p) => `${boat}Scripts/Goals/Deed.cs is compiled by Tests.${p}, but a change to it runs Tests.Goals: it is in the wrong project (or the wrong module in core/GameModules.props)`));
 });
 
-test('a test class in no module fails the check, and so do a module with no class and no none, and a class whose row does not reach what it uses', () => {
-  const f = fixture(testMapText.replace('DeedTests goals\n', ''));
-  assert.deepEqual(checkMap(f.tm, f.s, f.map.order), ['DeedTests (core/Tests/DeedTests.cs) is in no module: give it a row in tools/work/test-modules.txt', 'goals has no test class and is not marked none']);
-  const g = fixture(testMapText.replace('HutTests land', 'HutTests sky'));
-  assert.deepEqual(checkMap(g.tm, g.s, g.map.order), ['land has no test class and is not marked none', 'HutTests uses land, sea, which its row\'s modules (sky) do not reach: add them to its row']);
-  const h = fixture(testMapText + '\nGoneTests sky\nBadTests nowhere');
-  assert.deepEqual(checkMap(h.tm, h.s, h.map.order), ['tools/work/test-modules.txt:15: BadTests: no such module nowhere', 'GoneTests has a row but the core has no such test class', 'BadTests has a row but the core has no such test class']);
+test('a class row in the test map is refused, and so is a stop on no module or no project', () => {
+  assert.match(readTestMap('StormTests sky', new Set(['sky'])).problems[0], /a test class's row went in T105/);
+  const r = readTestMap('stop nowhere Tests.Sky\nstop sky Tests.Nope', new Set(['sky']), new Set(['Tests.Sky']));
+  assert.deepEqual(r.problems, ['tools/work/test-modules.txt:1: no such module nowhere', 'tools/work/test-modules.txt:2: no such test project Tests.Nope']);
+  assert.deepEqual([...readTestMap('stop sky Tests.Land Tests.Sea', new Set(['sky']), new Set(['Tests.Land', 'Tests.Sea'])).stops.get('sky')], ['Tests.Land', 'Tests.Sea']);
 });
 
 test('only top-level classes with a test in them are test classes', () => {
@@ -102,43 +120,63 @@ test('a project\'s files: its own folder, its links with $(Game) and a wildcard'
   assert.deepEqual(compiled('core/World/World.csproj', files['core/World/World.csproj'], Object.keys(files)), ['core/UnityMath/Mathf.cs', 'core/World/QuickRun.cs', boat + 'Scripts/Goals/Deed.cs', boat + 'Scripts/Land/Hut.cs', boat + 'Scripts/Sea/SeaWaves.cs', boat + 'Scripts/Sea/Seeded.cs', boat + 'Scripts/Sky/Storms.cs']);
 });
 
-test('docs and tools alone pick no test class', () => {
+test('docs and tools alone pick no test project', () => {
   const r = pick(['docs/work/how-we-work.md', 'tools/work/lint.mjs'], fixture());
   assert.equal(r.everything, null);
-  assert.deepEqual(r.classes, []);
+  assert.deepEqual(r.projects, []);
 });
 
-test('a module touched picks its classes and those of the modules depending on it', () => {
+test('a module touched picks every project that compiles it', () => {
   const f = fixture();
-  assert.deepEqual(pick([boat + 'Scripts/Goals/Deed.cs'], f).classes, ['DeedTests']);
-  const sky = pick([boat + 'Scripts/Sky/Storms.cs'], f);
-  assert.deepEqual(sky.classes, ['GreatStormTests', 'HutTests', 'QuickRunTests', 'StormTests']);
-  assert.deepEqual(sky.touched, ['sky']);
-  assert.deepEqual(sky.dependents, ['land', 'sea']);
-  assert.equal(pick([boat + 'Scripts/Sea/Seeded.cs'], f).classes.length, 6);
+  assert.deepEqual(names(pick([boat + 'Scripts/Goals/Deed.cs'], f)), ['Tests.Goals']);
+  assert.deepEqual(names(pick([boat + 'Scripts/Sky/Storms.cs'], f)), ['Tests.Land', 'Tests.Sea', 'Tests.Sky']);
+  assert.deepEqual(names(pick([boat + 'Scripts/Land/Hut.cs'], f)), ['Tests.Land', 'Tests.Sea']);
+  assert.equal(pick([boat + 'Scripts/Sea/Seeded.cs'], f).projects.length, 5);
+});
+
+test('a stop sends a project past it to its smoke', () => {
+  const r = pick([boat + 'Scripts/Land/Hut.cs'], fixture(testMapText + '\nstop land Tests.Sea'));
+  assert.deepEqual(names(r), ['Tests.Land']);
+  assert.deepEqual(r.smoke, ['core/Tests.Sea/Tests.Sea.csproj']);
 });
 
 test('a game file the core does not compile picks nothing; one in no row, or core code with no row, picks everything', () => {
   const f = fixture();
-  assert.deepEqual(pick([boat + 'Scripts/Sky/Sky.cs'], f).classes, []);
+  assert.deepEqual(pick([boat + 'Scripts/Sky/Sky.cs'], f).projects, []);
   const lost = pick([boat + 'Scripts/Boats/Raft.cs'], fixture(testMapText, { [boat + 'Scripts/Boats/Raft.cs']: '' }));
-  assert.match(lost.everything, /in no module/);
-  assert.equal(lost.classes.length, 6);
-  assert.match(pick(['core/UnityMath/Mathf.cs'], f).everything, /moves every test/);
+  assert.match(lost.everything, /in no row/);
+  assert.equal(lost.projects.length, 5);
+  assert.equal(pick(['core/UnityMath/Mathf.cs'], f).projects.length, 5);
   assert.match(pick(['README.toml'], f).everything, /no path row/);
+  assert.match(pick(['core/Directory.Build.targets'], f).everything, /path row/);
 });
 
-test('a gone game file counts its module as touched', () => {
-  assert.deepEqual(pick([boat + 'Scripts/Goals/Deed2.cs'], fixture()).touched, ['goals']);
+test('a file core/World compiles that core/GameModules.props does not name moves everything', () => {
+  const f = fixture(testMapText, {}, (all) => ({ ...all, 'core/GameModules.props': all['core/GameModules.props'].replace(/.*Goals\/Deed\.cs.*\n/, '') }));
+  assert.match(pick([boat + 'Scripts/Goals/Deed.cs'], f).everything, /not in core\/GameModules\.props/);
 });
 
-test('a test file picks its own classes, a helper those using it, a file a test names that test', () => {
+test('a gone game file picks the projects of its module', () => {
+  assert.deepEqual(names(pick([boat + 'Scripts/Goals/Deed2.cs'], fixture())), ['Tests.Goals']);
+});
+
+test('a test file picks its project, a helper those compiling it, a core file its module\'s, a file a test names that test\'s', () => {
   const f = fixture();
-  assert.deepEqual(pick(['core/Tests/DeedTests.cs'], f).classes, ['DeedTests']);
-  assert.deepEqual(pick([boat + 'Editor/Tests/StormTests.cs'], f).classes, ['StormTests']);
-  assert.deepEqual(pick(['core/Tests/PlainBody.cs'], f).classes, ['HutTests']);
-  assert.deepEqual(pick(['core/World/QuickRun.cs'], f).classes, ['QuickRunTests']);
-  assert.deepEqual(pick(['unity/ProjectSettings/TimeManager.asset'], f).classes, ['TimeTests']);
+  assert.deepEqual(names(pick(['core/Tests/DeedTests.cs'], f)), ['Tests.Goals']);
+  assert.deepEqual(names(pick([boat + 'Editor/Tests/StormTests.cs'], f)), ['Tests.Sky']);
+  assert.deepEqual(names(pick(['core/Tests/PlainBody.cs'], f)), ['Tests.Land']);
+  assert.deepEqual(names(pick(['core/World/QuickRun.cs'], f)), ['Tests.Land', 'Tests.Sea']);
+  assert.deepEqual(names(pick(['unity/ProjectSettings/TimeManager.asset'], f)), ['Tests.World']);
+  assert.deepEqual(names(pick(['core/Tests.Goals/Tests.Goals.csproj'], f)), ['Tests.Goals']);
+});
+
+test('core/Tests.props changed only in its BoatTest rows picks the projects they name; any other change moves everything', () => {
+  const f = fixture();
+  const now = f.read('core/Tests.props');
+  const was = now.replace('    <BoatTest Include="$(CoreTests)DeedTests.cs" Project="goals" />\n', '');
+  const asked = { ...f, before: () => was };
+  assert.deepEqual(names(pick(['core/Tests.props'], asked)), ['Tests.Goals']);
+  assert.match(pick(['core/Tests.props'], { ...f, before: () => now.replace('<Project>', '<Project x="1">') }).everything, /every test project shares/);
 });
 
 test('a data file under an own row that no test names picks everything', () => {
@@ -153,34 +191,26 @@ test('the path rows: the longest wins, ** any folders', () => {
   assert.equal(pathRow('LICENSE', rows), null);
 });
 
-test('the filter keeps a class whose name ends another\'s apart from it, and the long ones out (or alone)', () => {
-  const all = ['GreatStormTests', 'HutTests', 'StormTests'];
-  assert.equal(filter(['StormTests'], all), '(FullyQualifiedName~StormTests.&FullyQualifiedName!~GreatStormTests.)&TestCategory!=Long');
-  assert.equal(filter(['HutTests', 'StormTests'], all, true), '(FullyQualifiedName~HutTests.|(FullyQualifiedName~StormTests.&FullyQualifiedName!~GreatStormTests.))&TestCategory=Long');
-});
-
 test('a project file whose only change is its links counts as the files it links or drops; any other change moves everything', () => {
   const f = fixture();
   const was = files['core/World/World.csproj'].replace('    <Compile Include="$(Game)Goals/Deed.cs" />\n', '');
-  const asked = { ...f, tracked: Object.keys(files), before: () => was, now: (p) => files[p] };
-  assert.deepEqual(linksOnly('core/World/World.csproj', was, files['core/World/World.csproj'], Object.keys(files)), [boat + 'Scripts/Goals/Deed.cs']);
-  assert.deepEqual(pick(['core/World/World.csproj'], asked).classes, ['DeedTests']);
+  const asked = { ...f, before: () => was };
+  assert.deepEqual(linksOnly('core/World/World.csproj', was, files['core/World/World.csproj'], f.tracked), [boat + 'Scripts/Goals/Deed.cs']);
+  assert.deepEqual(names(pick(['core/World/World.csproj'], asked)), ['Tests.Goals']);
   const other = { ...asked, before: () => was.replace('<Project>', '<Project Sdk="x">') };
-  assert.match(pick(['core/World/World.csproj'], other).everything, /moves every test/);
+  assert.match(pick(['core/World/World.csproj'], other).everything, /path row/);
 });
 
 test('a scene or other game file that is not code, in no row, picks only the tests naming it', () => {
-  assert.deepEqual(pick([boat + 'Scenes/SailingTest.unity'], fixture()).classes, []);
+  assert.deepEqual(pick([boat + 'Scenes/SailingTest.unity'], fixture()).projects, []);
 });
 
-test('by file, a change picks only the classes whose files reach the changed file', () => {
-  const f = { ...fixture(), byFile: true };
-  assert.deepEqual(pick([boat + 'Scripts/Sea/SeaWaves.cs'], f).classes, ['HutTests', 'QuickRunTests']);
-  const more = { [boat + 'Scripts/Sea/Breakers.cs']: 'public static class Breakers { }' };
-  assert.deepEqual(pick([boat + 'Scripts/Sea/Breakers.cs'], fixture(testMapText, more)).classes, ['HutTests', 'QuickRunTests']);
-  assert.deepEqual(pick([boat + 'Scripts/Sea/Breakers.cs'], { ...fixture(testMapText, more), byFile: true }).classes, []);
-  assert.deepEqual(pick([boat + 'Scripts/Sky/Storms.cs'], f).classes, ['GreatStormTests', 'HutTests', 'QuickRunTests', 'StormTests']);
-  assert.deepEqual(pick([boat + 'Scripts/Goals/Deed2.cs'], f).classes, ['DeedTests']);
+test('after a rebase, only the projects both the change and the commits that came in pick run again', () => {
+  const f = fixture();
+  const mine = pick([boat + 'Scripts/Land/Hut.cs'], f);
+  assert.deepEqual(intersect(mine, pick([boat + 'Scripts/Goals/Deed.cs'], f)), []);
+  assert.deepEqual(intersect(mine, pick([boat + 'Scripts/Sky/Storms.cs'], f)).map((p) => p.split('/').pop()), ['Tests.Land.csproj', 'Tests.Sea.csproj']);
+  assert.deepEqual(intersect(mine, pick(['README.toml'], f)), mine.projects);
 });
 
 test('the replay reads the failed classes from a run\'s results and names those the picked set would have missed', async () => {

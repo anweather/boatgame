@@ -4,6 +4,7 @@ using UnityEngine;
 
 // A generated island not yet made is drawn by its outline (I12); from the deck its outline stands a pixel over the horizon wherever the made island stands clearly over it (I15): six of I11's islands, sailed toward from 15 km to 0.5 km off their reach, the coarse island standing for it within MadeIslands.MakeWithin as in play (I14); and it stands no more than a tenth taller than its made island, so an island never shrinks as it comes in (I16).
 [Category("Long")]
+[NonParallelizable, Property("Alone", "puts the made islands in place of the hand-made ones (IslandPlan.Source), which every island fixture reads")]
 public class MadeIslandsOutlineSeenTests
 {
     public const float NoTallerBy = 0.1f, Eye = 3f, FieldOfView = 60f, Rows = 720f, Pixel = 1f, Clearly = 1.5f, Every = 250f, From = 15000f, To = 500f;

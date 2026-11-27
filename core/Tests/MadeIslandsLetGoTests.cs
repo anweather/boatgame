@@ -3,6 +3,7 @@ using NUnit.Framework;
 using UnityEngine;
 
 // A generated island made in the background is let go again once the eye is far from it (I13), so a long sail does not keep every island it passed; asked for again, it is given as its outline and made again.
+[NonParallelizable, Property("Alone", "puts the made islands in place of the hand-made ones (IslandPlan.Source), which every island fixture reads")]
 public class MadeIslandsLetGoTests
 {
     [TearDown]

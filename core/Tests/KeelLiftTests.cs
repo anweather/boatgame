@@ -4,7 +4,7 @@ using UnityEngine;
 
 public class KeelLiftTests
 {
-    [Test]
+    [Test, Category("Smoke")]
     public void TheLiftRisesWithTheAngleToTheStallAndMeetsAFlatPlateThere()
     {
         float slope = Fin.SlopeOf(3f, 25f), stall = Fin.StallAt * Mathf.Deg2Rad;
