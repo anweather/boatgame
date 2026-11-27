@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The city's ground drawn (C38): each of CityPaving's skins made a mesh under the city's root in the building kit's look for its surface (paved streets and squares in stone, lanes in trodden earth), lying on the island's own ground and its collider, so no collider of its own; the quay a plank deck at the plan's freeboard over the sea, solid (a box collider), on piles to the bed; the plan's waterfront (C41, CityPlan.waterfront): a stone wall along each quay stretch's sea edge from under the bed to its top and bollards at its moorings, and the stretch's fill built solid in stone from under the ground to its top across its width (C43: the ground's grid sags a walled fill narrower than its cells, Banks.Masonry), and a boardwalk stretch a plank deck at its heights on posts, each solid.
+// The city's ground drawn (C38): each of CityPaving's skins made a mesh under the city's root in the building kit's look for its surface (paved streets and squares in stone, lanes in trodden earth), lying on the island's own ground and its collider, so no collider of its own; in the bone city its streets, lanes, square and door paths are bone cobbles, a picture made from numbers (BoneCobbles, C51: the paved streets fine, the lanes coarse, their worn middles smooth, the paths sparse) laid over BoneCobbles.Metres; the quay a plank deck at the plan's freeboard over the sea, solid (a box collider), on piles to the bed; the plan's waterfront (C41, CityPlan.waterfront): a stone wall along each quay stretch's sea edge from under the bed to its top and bollards at its moorings, and the stretch's fill built solid in stone from under the ground to its top across its width (C43: the ground's grid sags a walled fill narrower than its cells, Banks.Masonry), and a boardwalk stretch a plank deck at its heights on posts, each solid.
 public static class CityGround
 {
     public static string LookOf(CityPaving.Surface s) => s switch
@@ -43,7 +43,35 @@ public static class CityGround
         _ => null,
     };
 
-    static Material MaterialOf(Looks? looks, CityPaving.Surface s) => looks is { } l ? KitDrawn.Material(l.Of(s)) : Material(LookOf(s));
+    static Material MaterialOf(Looks? looks, CityPaving.Surface s, string theme) => looks is { } l ? (theme == "bone" && CobblesOf(s) is { } rough ? Cobbled(KitDrawn.Material(l.Of(s)), s, rough) : KitDrawn.Material(l.Of(s))) : Material(LookOf(s));
+
+    public static BoneCobbles.Rough? CobblesOf(CityPaving.Surface s) => s switch
+    {
+        CityPaving.Surface.Paved => BoneCobbles.Street,
+        CityPaving.Surface.Trodden => BoneCobbles.Lane,
+        CityPaving.Surface.Worn => BoneCobbles.Worn,
+        CityPaving.Surface.Square => BoneCobbles.Square,
+        CityPaving.Surface.Path => BoneCobbles.Path,
+        _ => null,
+    };
+
+    public const int CobbleSeed = 151;
+    static readonly System.Collections.Generic.Dictionary<CityPaving.Surface, Material> cobbled = new();
+
+    static Material Cobbled(Material from, CityPaving.Surface s, BoneCobbles.Rough rough)
+    {
+        if (from == null) return null;
+        if (cobbled.TryGetValue(s, out var m) && m != null) return m;
+        var tex = new Texture2D(BoneCobbles.Size, BoneCobbles.Size, TextureFormat.RGBA32, true) { name = "Bone cobbles, " + s, wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Trilinear, anisoLevel = 4 };
+        tex.SetPixels32(BoneCobbles.Pixels(rough, CobbleSeed + (int)s));
+        tex.Apply(true, true);
+        m = new Material(from) { name = from.name + " (bone cobbles)" };
+        m.SetTexture("_BaseMap", tex);
+        m.SetTextureScale("_BaseMap", Vector2.one * (CityPaving.TileMetres / BoneCobbles.Metres));
+        m.SetColor("_BaseColor", Color.white);
+        cobbled[s] = m;
+        return m;
+    }
 
     static void Paint(Transform t, Material m)
     {
@@ -68,7 +96,7 @@ public static class CityGround
         mesh.RecalculateBounds();
         go.AddComponent<MeshFilter>().sharedMesh = mesh;
         var r = go.AddComponent<MeshRenderer>();
-        r.sharedMaterial = MaterialOf(LooksOf(theme), skin.surface);
+        r.sharedMaterial = MaterialOf(LooksOf(theme), skin.surface, theme);
         r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         return go.transform;
     }

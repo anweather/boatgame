@@ -317,6 +317,14 @@ islandmaker boats`; `menu` uses it (the Debug page's row); the player's code nev
   sea grass grow in the sea), a tuft by the door on one side or both, a vertebra pot of it, or a row of three to six
   along the front; Mawas 324 plants at 146 houses; the city 3.58 to 3.60 million triangles with the paths and plants (fewer fronts where paths run). Pictures `house-door`, `hut-door`,
   `house-door-2` (`city.mjs`).
+- **Bone cobbles (the user, on C51: "the road is made of pieces of bone in a cobblestone effect"):** the bone city's
+  paved streets, lanes, worn lane middles, square and door paths are drawn in a picture made from numbers
+  (`Look/BoneCobbles`, plain: setts in a jittered grid that wraps, each its own bone hue and wear, some vertebra discs
+  with their dark ring, the joints grey shingle and sand; `Rough` per surface: the streets fine and close, a lane's edges
+  coarse with wide joints and pieces gone, its worn middle smooth, the paths sparse), made a texture once a surface
+  (`CityGround.Cobbled`, 512 pixels over `BoneCobbles.Metres` 12 m; about 0.17 s each in the Editor, once at laying) and
+  laid over the paving's own UVs; no geometry. No seam or grid at eye height or from 30 m (`cobbles-close`,
+  `cobbles-30m`). Not done: the main street is one surface, so it is not worn smoother down its middle (the lanes are).
 - Five more pictures (`walk-1` to `walk-5`): at eye height along the route from the quay to the market and on to the
   house lane.
 
