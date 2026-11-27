@@ -335,6 +335,17 @@ public sealed class CityBlocks
         return sb.ToString();
     }
 
+    public IEnumerable<(Vector2 door, Vector2 front)> Doors()
+    {
+        foreach (var k in kits)
+        {
+            if (k.recipe.role == BuildingRole.Furniture) continue;
+            var fwd = k.turn * Vector3.forward;
+            var front = new Vector2(-fwd.x, -fwd.z);
+            foreach (var d in k.recipe.doors) yield return (Placed(k.recipe, k.corner, front, k.mirrored, d.at.x, d.at.z), front);
+        }
+    }
+
     public const float MarketWidest = 40f;
     public int marketStalls;
     public bool stallsHeld;

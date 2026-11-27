@@ -607,6 +607,8 @@ public static class BoneKit
         KitType.Piece("line", "drying line", 3.6f, 0.4f, DryingLine, "two rib posts and a rib rail with the catch hung split on it to dry, silver-grey"),
         KitType.Piece("heap", "midden", 2.6f, 1.8f, Midden, "a low heap of grey shingle and spent bone behind the houses, a rib or two lying on it"),
         KitType.Piece("kerb", "quay kerb", 4f, 0.45f, QuayKerb, "a single course of whole vertebrae laid end to end along a quay's or a fill's edge by the water, one now and then gone"),
+        KitType.Piece("plant", "rye tuft", 0.6f, 0.6f, RyeTuft, "beach rye, the island's own grass (Natures: whalefall), a tuft of thin straw blades knee to waist high, planted by a door"),
+        KitType.Piece("plant", "rye pot", 0.6f, 0.6f, RyePot, "beach rye growing from the hollow of a vertebra stood on end, by a door"),
         KitType.Piece("rack", "kelp rack", 5.6f, 1.6f, KelpRack, "a short trestle of rib arches with a rib ridge and rails, hung with kelp: kelp racks hang everywhere"),
     };
 
@@ -647,6 +649,30 @@ public static class BoneKit
             y += tallest * 0.9f;
         }
         r.Bones = BoneForm.Fitted;
+    }
+
+    static void RyeTuft(KitRecipe r) => RyeBlades(r, 0f, Mathf.Lerp(0.4f, 0.9f, Seeded.Unit(r.seed, FrontGrowth + 90)));
+
+    static void RyeBlades(KitRecipe r, float y, float high)
+    {
+        r.Begin(KitPart.Panel, Rye);
+        int n = 6 + Mathf.FloorToInt(Seeded.Unit(r.seed, FrontGrowth + 91) * 5f);
+        for (int i = 0; i < n; i++)
+        {
+            float a = Seeded.Unit(r.seed, FrontGrowth + 100 + i) * 360f, lean = Seeded.Unit(r.seed, FrontGrowth + 120 + i), h = high * Mathf.Lerp(0.6f, 1f, Seeded.Unit(r.seed, FrontGrowth + 140 + i));
+            var turn = Quaternion.Euler(0f, a, 0f) * Quaternion.Euler(10f + lean * 22f, 0f, 0f);
+            var foot = new Vector3(r.frontage * 0.5f, y, r.depth * 0.5f) + Quaternion.Euler(0f, a, 0f) * new Vector3(0f, 0f, lean * 0.12f);
+            r.Add(SolidShape.Pyramid, Rye, foot + turn * new Vector3(0f, h * 0.5f, 0f), new Vector3(0.05f, h, 0.03f), turn);
+        }
+    }
+
+    static void RyePot(KitRecipe r)
+    {
+        r.Begin(KitPart.Tub, Vertebra);
+        r.Bones = BoneForm.AlongY;
+        r.Add(SolidShape.Box, Vertebra, new Vector3(r.frontage * 0.5f, 0.2f, r.depth * 0.5f), new Vector3(0.45f, 0.4f, 0.45f), Quaternion.identity);
+        r.Bones = BoneForm.Fitted;
+        RyeBlades(r, 0.38f, Mathf.Lerp(0.35f, 0.6f, Seeded.Unit(r.seed, FrontGrowth + 92)));
     }
 
     static void QuayKerb(KitRecipe r)

@@ -90,6 +90,12 @@ another street, before a door, on an open plot, in the market or on the sea.
 | drying line | 3.6 x 0.4, 1.9 high | two rib posts, a rib rail, split fish | the catch hung split on a rail to dry, silver-grey | between houses |
 | midden | 2.6 x 1.8, 0.5 to 0.85 high | grey shingle, spent bone | a low heap of shingle with a rib and a vertebra lying on it | between houses |
 | kelp rack | 5.6 x 1.6, 2.1 high | rib arches and rails, kelp | the kelp drying racks in short: rib arches with a rib ridge and rails, kelp hung in fronds | along the major roads (half the pieces) |
+| quay kerb | 5 x 0.45, 0.3 to 0.4 high | whole vertebrae | one course laid end to end, one now and then gone | along both edges of the quay's deck, gaps where boats tie; inside the edge of a major road over the water |
+| rye tuft | 0.6 x 0.6, 0.4 to 0.9 high | beach rye | the island's own grass (whalefall: beach rye; its bone lichen has no look of its own, its kelp and sea grass grow in the sea), six to ten thin straw blades | by a door, one side or both, or a row along a house's front (the user: "not every house has plants ... some variety who has what"): about half the houses |
+| rye pot | 0.6 x 0.6 | a vertebra, beach rye | rye growing from the hollow of a vertebra stood on end | by a door |
+
+A path from each door that stands back from its street (the user: "we need a path or something that goes from the road
+to the houses"): 1.1 m wide straight out from the door to the street, laid on the ground as the lanes are.
 
 ## Signs
 

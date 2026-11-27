@@ -174,8 +174,10 @@ public class CityScene : MonoBehaviour
             if (++n % PlotsAFrame == 0) { LaidFrames++; yield return null; }
         }
         Blocks.Market(Plan, GroundLocal);
+        Paving.DoorPaths(Plan, Blocks.Doors(), GroundLocal);
+        if (Paving.skins.TryGetValue(CityPaving.Surface.Path, out var pathSkin)) CityGround.Draw(root, pathSkin, Plan.theme.id);
         Fronts = new CityFronts();
-        Fronts.Lay(Plan, Blocks, GroundLocal, sea);
+        Fronts.Lay(Plan, Blocks, GroundLocal, sea, Paving.paths);
         Debug.Log("CITY fronts: " + Fronts.Said());
         LaidFrames++;
         yield return null;

@@ -309,6 +309,14 @@ islandmaker boats`; `menu` uses it (the Debug page's row); the player's code nev
   (`KerbIn`). Mawas: 16 things on the deck. The works by the water stand where the plan put them (the fish landing 25 m
   along the shore from the quay, the kelp drying racks 124 m, the try-works 178 m): moving them onto the quay is the
   plan's zoning, not done.
+- **Paths and plants (the user's two, on C51):** a path from each door that stands back from its street
+  (`CityPaving.DoorPaths`, from `CityBlocks.Doors()`: straight out along the building's front to `PathIn` inside the first
+  street, within `PathLongest` 14 m, `PathWide` 1.1 m, a paving skin of its own, `Surface.Path`; the fronts keep off it):
+  Mawas 358 paths, 934 m. Plants at about half the houses by the seed (`CityFronts.Plants`, `PlantsShare`): the bone
+  island's beach rye (`Natures` whalefall: "beach rye", the only land plant with a look; bone lichen has none, kelp and
+  sea grass grow in the sea), a tuft by the door on one side or both, a vertebra pot of it, or a row of three to six
+  along the front; Mawas 324 plants at 146 houses; the city 3.58 to 3.60 million triangles with the paths and plants (fewer fronts where paths run). Pictures `house-door`, `hut-door`,
+  `house-door-2` (`city.mjs`).
 - Five more pictures (`walk-1` to `walk-5`): at eye height along the route from the quay to the market and on to the
   house lane.
 
