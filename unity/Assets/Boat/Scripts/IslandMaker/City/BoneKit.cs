@@ -1032,10 +1032,20 @@ public static class BoneKit
                 if (e - s < 0.1f) continue;
                 if (System.Array.Exists(gaps, g => e > g.x && s < g.y && y1 > g.z && y0 < g.w)) continue;
                 float proud = CourseProud * (0.6f + 0.8f * Seeded.Unit(seed, j * 97 + Mathf.RoundToInt(a * 10f)));
-                float off = outward * proud * 0.5f, m = (s + e) * 0.5f;
-                var at = alongX ? new Vector3(lo.x + m, (y0 + y1) * 0.5f, lo.z + off) : new Vector3(lo.x + off, (y0 + y1) * 0.5f, lo.z + m);
-                var size = alongX ? new Vector3(e - s, y1 - y0, proud) : new Vector3(proud, y1 - y0, e - s);
-                r.Add(SolidShape.Box, Vertebra, at, size, Quaternion.identity);
+                float deep = proud + CourseBed, off = outward * (proud - deep * 0.5f);
+                int pieces = Mathf.Max(1, Mathf.CeilToInt((e - s) / Mathf.Max(CourseDrumLongest, block * 0.5f)));
+                float piece = (e - s + CourseJoint) / pieces;
+                for (int q = 0; q < pieces; q++)
+                {
+                    float ps = s + q * piece, pe = ps + piece - CourseJoint, m = (ps + pe) * 0.5f;
+                    var at = alongX ? new Vector3(lo.x + m, (y0 + y1) * 0.5f, lo.z + off) : new Vector3(lo.x + off, (y0 + y1) * 0.5f, lo.z + m);
+                    var size = alongX ? new Vector3(y1 - y0, pe - ps, deep) : new Vector3(deep, pe - ps, y1 - y0);
+                    r.Add(SolidShape.Box, Vertebra, at, size, alongX ? Quaternion.Euler(0f, 0f, 90f) : Quaternion.Euler(90f, 0f, 0f));
+                }
+                float bs = Mathf.Max(s - CourseJoint, 0f), be = Mathf.Min(e + CourseJoint, length), bm = (bs + be) * 0.5f, back = -outward * CourseBed * 0.5f;
+                var bat = alongX ? new Vector3(lo.x + bm, y0 + CourseHigh * 0.5f, lo.z + back) : new Vector3(lo.x + back, y0 + CourseHigh * 0.5f, lo.z + bm);
+                var bsize = alongX ? new Vector3(be - bs, CourseHigh, CourseBed) : new Vector3(CourseBed, CourseHigh, be - bs);
+                r.Add(SolidShape.Box, Shingle, bat, bsize, Quaternion.identity);
             }
         }
     }
@@ -1043,7 +1053,7 @@ public static class BoneKit
     const int SellerGrowth = 96;
     const int ParapetFrom = 120, QuoinFrom = 121, DrumFrom = 122;
     const float DrumApart = 0.47f;
-    const float QuoinIn = 0.18f, SellerParapet = 0.68f, CourseHigh = 0.43f, CourseLong = 0.62f, CourseJoint = 0.05f, CourseProud = 0.07f;
+    const float QuoinIn = 0.18f, SellerParapet = 0.68f, CourseHigh = 0.43f, CourseLong = 0.62f, CourseJoint = 0.05f, CourseProud = 0.07f, CourseBed = 0.2f, CourseDrumLongest = 1f;
 
 
     static void BaleenMaker(KitRecipe r)
