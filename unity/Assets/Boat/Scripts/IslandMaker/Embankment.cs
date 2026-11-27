@@ -135,6 +135,17 @@ public sealed class Banks
         return top;
     }
 
+    public bool On(Vector2 p)
+    {
+        if (all.Count == 0 || !cells.TryGetValue(Key(p), out var list)) return false;
+        foreach (var (bank, k) in list)
+        {
+            bank.Nearest(k, p, out float off, out _);
+            if (off <= 0f) return true;
+        }
+        return false;
+    }
+
     public bool Made(Vector2 p, float h)
     {
         if (all.Count == 0 || h < 0f || !cells.TryGetValue(Key(p), out var list)) return false;

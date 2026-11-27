@@ -186,6 +186,40 @@ public class CityShoreTests
     }
 
     [Test]
+    public void LowLandAFillCutsOffFromTheSeaAndTheFillsBanksDoNotLookBeach()
+    {
+        var said = new List<string>();
+        foreach (var (what, shape, plan) in Cities())
+        {
+            if (shape.banks.Count == 0) continue;
+            int behind = 0, behindBeach = 0, bank = 0, bankBeach = 0;
+            var seen = new HashSet<long>();
+            foreach (var e in shape.banks.All)
+                for (int k = 0; k < e.Segments; k++)
+                {
+                    e.Bounds(k, out var low, out var high, out _);
+                    for (float y = Mathf.Floor(low.y / 2f) * 2f - 20f; y <= high.y + 20f; y += 2f)
+                        for (float x = Mathf.Floor(low.x / 2f) * 2f - 20f; x <= high.x + 20f; x += 2f)
+                        {
+                            if (!seen.Add(((long)Mathf.RoundToInt(x) << 32) ^ (uint)Mathf.RoundToInt(y))) continue;
+                            var q = new Vector2(x, y);
+                            float h = shape.Height(q, out float inland, out bool lake);
+                            if (lake || (h < 0f && inland <= 0f)) continue;
+                            var g = shape.GroundAt(q);
+                            if (g == IslandGround.Road || g == IslandGround.River) { if (shape.banks.Made(q, Mathf.Max(0f, shape.Natural(q)))) bank++; continue; }
+                            if (shape.banks.Made(q, Mathf.Max(0f, shape.Natural(q)))) { bank++; if (g == IslandGround.Beach) bankBeach++; continue; }
+                            if (h >= 0.9f || !shape.BehindABank(q)) continue;
+                            behind++;
+                            if (g == IslandGround.Beach) behindBeach++;
+                        }
+                }
+            said.Add(string.Format(CultureInfo.InvariantCulture, "{0}: {1} points on a fill's banks, {2} of them Beach; {3} under 0.9 m behind a fill, {4} of them Beach", what, bank, bankBeach, behind, behindBeach));
+        }
+        TestContext.Out?.WriteLine(string.Join("\n", said));
+        Assert.That(said.Where(x => !x.Contains(", 0 of them Beach;") || !x.EndsWith(", 0 of them Beach")), Is.Empty);
+    }
+
+    [Test]
     public void TheGroundAsDrawnOrAWalledQuaysMasonryCarriesEveryStreetsMiddleOverTheLine()
     {
         var said = new List<string>();

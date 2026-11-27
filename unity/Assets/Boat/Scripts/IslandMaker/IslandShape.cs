@@ -248,6 +248,21 @@ public sealed class IslandShape
         return LandAt(p, h, Mathf.Sqrt(gx * gx + gz * gz) / (2f * step), BeachAt(p));
     }
 
+    public bool BehindABank(Vector2 p)
+    {
+        if (banks.Count == 0) return false;
+        float inland = Inland(p, out _);
+        if (inland <= 0f || inland > BankLooksBehind) return false;
+        var grad = new Vector2(Inland(p + new Vector2(1f, 0f), out _) - Inland(p - new Vector2(1f, 0f), out _), Inland(p + new Vector2(0f, 1f), out _) - Inland(p - new Vector2(0f, 1f), out _));
+        if (grad.sqrMagnitude < 1e-6f) return false;
+        var toSea = -grad.normalized;
+        for (float s = 0f; s <= inland + BankStep; s += BankStep)
+            if (banks.On(p + toSea * s)) return true;
+        return false;
+    }
+
+    public const float BankLooksBehind = 60f, BankStep = 2f;
+
     public IslandGround LandAt(Vector2 p, float h, float slope, float beach)
     {
         if (slope > 0.9f) return IslandGround.Cliff;
@@ -255,8 +270,8 @@ public sealed class IslandShape
             if (r.InWater(p, h)) return IslandGround.River;
         foreach (var w in ways)
             if (w.kind != WayKind.Bridge && w.On(p)) return IslandGround.Road;
-        if (banks.Made(p, h)) return IslandGround.Road;
-        if ((beach > 0.3f && h < 2.6f) || h < 0.9f) return IslandGround.Beach;
+        if (banks.Count > 0 && banks.Made(p, Mathf.Max(0f, Natural(p)))) return IslandGround.Road;
+        if ((beach > 0.3f && h < 2.6f) || h < 0.9f) return h < 0.9f && BehindABank(p) ? IslandGround.Low : IslandGround.Beach;
         if (slope < FieldPatch.SteepestField)
             foreach (var patch in fields)
                 if (patch.Holds(p)) return IslandGround.Field;
