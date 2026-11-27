@@ -105,6 +105,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/Biomes.cs"                           Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CaveMouth.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/BoneKit.cs"                     Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/BonePlay.cs"                    Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/CapKit.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/ChalkKit.cs"                    Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/CityLooks.cs"                   Module="islandmaker" />
@@ -128,6 +129,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/CityLayouts.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityMajors.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityNetwork.cs"                      Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/CityOpen.cs"                         Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityPlan.cs"                         Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityRegions.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityShore.cs"                        Module="islandmaker" />

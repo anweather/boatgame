@@ -136,9 +136,24 @@ and the sailing word follows once in brackets.
   it is laid mirrored. A city's plan lays each house plot for a form and a hand, as wide as its form, mixed along a
   street by the seed (`HouseForms`, `CityPlot.form`, `mirrored`).
 
-**Open plot** and **front**
+**Open building** and **front**
 : In a city's plan (C30), a plot whose building has an inside to walk into (the great building, the market's shops, the
-  inn) and one that is a front only (an ordinary house).
+  inn; `BuildingType.open`, `CityPlot.Open`) and one that is a front only (an ordinary house). C30 called the first an
+  open plot; since C50 an open plot is a plot left unbuilt (below).
+
+**Open plot**
+: A house plot of a city's plan left unbuilt (C50, the owner: "we shouldn't try to fill every single plot of land"),
+  by a rule from the seed: more toward the city's edge, fewer on the major roads and fewest on the main street, never a
+  whole street front; and wherever a house would take a shallow form only because no deeper one fitted. Each has a use
+  from the city's own life, kept on the plot as plain data (the bone city's yard, kelp drying ground, boat hauled up,
+  bone midden or garden patch; `CityPlot.use`, `CityPlan.open`, `CityOpen`).
+
+**Play green**
+: The open ground in each residential quarter of a city where its children play (C50, the owner's answer: "about the
+  size of three or four house plots", several to a city, not one large park): a run of three or four house plots side by
+  side left unbuilt, with the city's own play things stood in it (the bone city's sand ring, rib swing, vertebra
+  stepping stones and jaw-bone climbing arch, `BonePlay`); a city whose guide names none has a bare green
+  (`CityArea` of kind `play green`, its `things`).
 
 **Pay on delivery**
 : A carry or a ferry is paid where the parcel or the passenger is delivered (K29, D25), from the asker's chest, so a

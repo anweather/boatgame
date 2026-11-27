@@ -78,3 +78,11 @@ room, up a lava stair along its side: crews sleep there on warm-rock beds under 
 terrace face at night; the bath house is a pool under a pumice roof with a steam vent on top. Each shop is its own
 shape: the knapper's low and open with its stall out under the awning, the sulphur seller's raised on its vault, the
 bakery behind its dome oven, the fishmonger's an open hall.
+
+## Open plots and the play green (C50; proposed, not yet ruled)
+
+Where a city has room for more houses than it needs, up to about one house plot in eight along a street is left unbuilt
+(more toward the edge, fewest on the main street, never a whole street front), and each residential quarter of about
+sixty homes has one play green of three or four house plots (`CityOpen`, `docs/design/studies/C50/`): its open plots are
+terrace gardens, ash heaps downwind, sulphur drying floors at the edge, fern patches and canoes drawn up; its play green
+is bare (the guide names no play things: proposed, a pumice heap to climb and a tree-fern swing).

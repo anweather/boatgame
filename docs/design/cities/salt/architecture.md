@@ -113,3 +113,11 @@ kiln's dome stands among the pans downwind), the date seller (a palm). Each sign
 shop-keeper's name ("Tok's salt shop", "Vihok's dye shop", "Lolo's glass shop", "Pemek's date shop" in Nineduk).
 
 See also [furniture](furniture.md), [plan](plan.md), [the compendium](../README.md).
+
+## Open plots and the play green (C50; proposed, not yet ruled)
+
+Where a city has room for more houses than it needs, up to about one house plot in eight along a street is left unbuilt
+(more toward the edge, fewest on the main street, never a whole street front), and each residential quarter of about
+sixty homes has one play green of three or four house plots (`CityOpen`, `docs/design/studies/C50/`): its open plots are
+date-palm courts, salt heaps, shaded mat courts and goat yards; its play green is bare, one cell of the grid where its
+houses stand back to back (the guide names no play things: proposed, a shaded sand court with a salt-block hopscotch).

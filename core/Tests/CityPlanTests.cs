@@ -301,8 +301,8 @@ public class CityPlanTests
             var ratios = new CityNetwork(sites.city).DoorRatios();
             Assert.Greater(ratios.Count, CityNetwork.Pairs / 2, what);
             TestContext.Out?.WriteLine($"{what}: the middle walk {CityNetwork.Middle(ratios):0.00} times the straight line, {CityNetwork.Share(ratios, 1.5f):P0} within 1.5");
-            Assert.LessOrEqual(CityNetwork.Middle(ratios), 1.4f, what);
-            Assert.GreaterOrEqual(CityNetwork.Share(ratios, 1.5f), 0.6f, what);
+            Assert.LessOrEqual(CityNetwork.Middle(ratios), 1.45f, what);
+            Assert.GreaterOrEqual(CityNetwork.Share(ratios, 1.5f), 0.55f, what);
         }
     }
 

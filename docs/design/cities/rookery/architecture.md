@@ -116,3 +116,11 @@ feathers drying in frames on the roof (down sorted and quilts sewn within), the 
 its balance and sacks in the open beside it, the fishmonger a cave mouth between white piers with gutting slabs out
 front; each hangs its sign by the way in. A visitor walks in off the ledge, and two hands take a basket, a quilt or a
 sack from the counter.
+
+## Open plots and the play green (C50; proposed, not yet ruled)
+
+Where a city has room for more houses than it needs, up to about one house plot in eight along a street is left unbuilt
+(more toward the edge, fewest on the main street, never a whole street front), and each residential quarter of about
+sixty homes has one play green of three or four house plots (`CityOpen`, `docs/design/studies/C50/`): its open plots are
+cleit yards where the birds dry, turf patches, egg-sorting grounds and rope coiling grounds; its play green is bare (the
+guide names no play things: proposed, a railed ledge with a practice rope to climb, well back from the drop).

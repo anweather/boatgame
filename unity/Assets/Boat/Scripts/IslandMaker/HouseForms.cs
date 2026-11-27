@@ -5,25 +5,27 @@ using UnityEngine;
 public sealed class HouseForm
 {
     public readonly string name;
-    public readonly float width, depth;
+    public readonly float width, depth, lean;
 
-    public HouseForm(string name, float width, float depth)
+    public HouseForm(string name, float width, float depth, float lean = 0f)
     {
         this.name = name;
         this.width = width;
         this.depth = depth;
+        this.lean = lean;
     }
 }
 
 public static class HouseForms
 {
-    public const int Hands = 2, OrderFrom = 4701;
+    public const int Hands = 2, OrderFrom = 4701, LeanFrom = 5041;
+    public const float SideOnLean = 0.08f;
 
     public static readonly HouseForm[] Bone =
     {
         new HouseForm("low end-on", 5f, 9f),
         new HouseForm("loft", 5f, 9f),
-        new HouseForm("side-on", 9f, 5f),
+        new HouseForm("side-on", 9f, 5f, SideOnLean),
         new HouseForm("double", 7.6f, 9f),
     };
 
@@ -39,6 +41,26 @@ public static class HouseForms
             if (Coprime(s, laid) && n++ == pick) step = s;
         int from = Mathf.FloorToInt(Seeded.Unit(seed, key, OrderFrom + 1) * laid) % laid;
         return (from + step * k) % laid;
+    }
+
+    public static int[] Picks(HouseForm[] forms, int seed, int key)
+    {
+        int laid = Laid(forms);
+        var picks = new int[laid];
+        for (int k = 0; k < laid; k++) picks[k] = Order(seed, key, k, laid);
+        float u = Seeded.Unit(seed, key, LeanFrom), sum = 0f;
+        for (int f = 0; f < forms.Length; f++)
+        {
+            sum += forms[f].lean;
+            if (u >= sum) continue;
+            var leaned = new List<int>();
+            foreach (int p in picks)
+                if (p / Hands == f) leaned.Add(p);
+            foreach (int p in picks)
+                if (p / Hands != f) leaned.Add(p);
+            return leaned.ToArray();
+        }
+        return picks;
     }
 
     static bool Coprime(int a, int b)
@@ -96,30 +118,46 @@ public static class HouseForms
             var start = At(edge, out _);
             int key = Key(start);
             CityPlot put = null;
+            float deepestRefused = 0f;
+            var picks = Picks(forms, w.seed, key);
             for (int k = 0; k < laid && put == null; k++)
             {
-                int pick = Order(w.seed, key, k, laid), form = pick / Hands;
+                int pick = picks[k], form = pick / Hands;
                 bool mirrored = pick % Hands == 1;
                 var f = forms[form];
                 if (edge + f.width > length || counts[form] + 1 > MostOfOne(mine.Count + 1)) continue;
                 var c = At(edge + f.width * 0.5f, out var dir);
                 var normal = new Vector2(-dir.y, dir.x) * side;
+                bool mixRefused = false;
                 foreach (float d in new[] { depth, Mathf.Min(depth, Mathf.Max(f.depth + CityPlans.PlotGap, depth * 0.6f)) })
                 {
                     if (d < f.depth) continue;
                     var plot = new CityPlot { type = type, at = c + normal * (half + d * 0.5f), front = -normal, width = f.width, depth = d, form = form, mirrored = mirrored };
-                    if (w.plan.plots.Exists(q => q.form >= 0 && q.type.forms == forms && q.form == form && q.mirrored == mirrored && SideBySide(plot, q))) continue;
+                    if (w.plan.plots.Exists(q => q.form >= 0 && q.type.forms == forms && q.form == form && q.mirrored == mirrored && SideBySide(plot, q)))
+                    {
+                        mixRefused = true;
+                        continue;
+                    }
                     put = w.Put(type, plot.at, plot.front, plot.width, plot.depth);
                     if (put == null) continue;
                     put.form = form;
                     put.mirrored = mirrored;
                     put.street = s;
+                    put.side = side;
+                    put.fallback = f.depth < deepestRefused;
                     break;
                 }
+                if (put == null && !mixRefused) deepestRefused = Mathf.Max(deepestRefused, f.depth);
             }
             if (put == null)
             {
                 edge += narrowest * 0.5f;
+                continue;
+            }
+            if (put.fallback)
+            {
+                CityOpen.Keep(w, put);
+                edge += put.width + CityPlans.PlotGap;
                 continue;
             }
             mine.Add(put);

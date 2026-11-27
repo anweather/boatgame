@@ -45,6 +45,15 @@ hand side by side and no form over a third of a street's houses (`HouseForms`). 
 inside one another but where they meet (`CityMajors.Apart`): the fan of works spurs from the quay keeps its rays apart;
 1,903 m of major road in 16 pieces (`docs/design/studies/C47/`).
 
+## Open plots and play greens (C50)
+
+Not every plot is built (`CityOpen`): on seed 13 the plan lays 407 house plots and builds 296 homes on them, the rest
+left open: 92 **open plots** (37 garden patches, 32 yards and 23 bone middens; 47 of them where a rib house would have
+stood side-on only because no deeper form fitted) and 6 **play greens** of 3 or 4 plots, one in each quarter of about
+60 homes round the market, each with a sand ring, a rib swing, vertebra stepping stones and a jaw-bone climbing arch
+(proposed in `architecture.md`, not yet ruled). Side-on is 41 of the 222 rib houses (61 before); the middle walk between
+two doors 1.27 times the straight line (1.34 before). `docs/design/studies/C50/`.
+
 ## Major roads, minor streets and lanes
 
 - **Major roads** (12 m wide, never steeper than 1 in 12): the spine, from the tail through the market to the skull
