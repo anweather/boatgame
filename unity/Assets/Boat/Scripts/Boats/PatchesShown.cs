@@ -235,7 +235,7 @@ public class PatchesShown : MonoBehaviour
         {
             if (!Held) Step();
             var due = Share.Due();
-            if (due != null && Shared.Together) Shared.Send.Patches(due);
+            if (due != null && Shared.Together && Shared.Joined) Shared.Send.Patches(due);
         }
         else if (!asked && Shared.Crew)
         {
@@ -422,7 +422,7 @@ public class PatchesShown : MonoBehaviour
     {
         if (Share == null || !Share.WorksThemOut) return;
         var whole = Share.ForJoiner();
-        if (whole != null && Shared.Together) Shared.Send.Patches(whole);
+        if (whole != null && Shared.Together && Shared.Joined) Shared.Send.Patches(whole);
         if (whole != null) Debug.Log("PATCHES the ship's whole set sent to one who joins: " + whole.Length + " bytes, " + Burning + " burning");
     }
 

@@ -90,7 +90,7 @@ public class CrewChart : MonoBehaviour
             nextLook = GameClock.Next(LooksEvery);
             Feed();
         }
-        if (Shared.Together && (Text != sent && GameClock.Reached(nextSend) || GameClock.Reached(nextResend)))
+        if (Shared.Together && Shared.Joined && (Text != sent && GameClock.Reached(nextSend) || GameClock.Reached(nextResend)))
         {
             nextSend = GameClock.Next(SendsEvery);
             nextResend = GameClock.Next(ResendsEvery);

@@ -157,7 +157,7 @@ public class GamePost : MonoBehaviour
             nextSend = GameClock.Next(SendsEvery);
             sentVersion = round.Version;
             string state = State();
-            if (Shared.Together) Shared.Send.PostState(Index, state);
+            if (Shared.Together && Shared.Joined) Shared.Send.PostState(Index, state);
             Show(state);
         }
     }
