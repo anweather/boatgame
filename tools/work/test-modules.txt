@@ -143,6 +143,7 @@ StormSeaRaftTests                boats editor
 StormSightTests                  sky
 StormSwellAheadTests             sky
 StormSwellTests                  sea editor
+StormPassTests                   sky editor
 StormTests                       sky
 StrewnTests                      land
 SurfHeardTests                   sound

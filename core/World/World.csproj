@@ -132,6 +132,7 @@
     <Compile Include="$(Game)Save/SaveJson.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Save/Grisu.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)../Editor/WeatherTables.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)../Editor/StormPasses.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)../Editor/SceneIds.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)IslandMaker/*.cs" Link="Game/IslandMaker/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Goals/*.cs" Link="Game/Goals/%(Filename)%(Extension)" />

@@ -12,6 +12,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="$(Game)../Editor/Tests/StormTests.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)../Editor/Tests/StormPassTests.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)../Editor/Tests/GreatStormTests.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)../Editor/Tests/WeatherTests.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)../Editor/Tests/IslandTests.cs" Link="Game/%(Filename)%(Extension)" />
