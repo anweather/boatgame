@@ -181,6 +181,15 @@ copies), so what is built moves into the world unchanged.
 - C41's picks stand until the user has walked a city: a boardwalk on posts for the giant's back and the stilt city's mud, not streets moved inland; a lee shore takes no less; the quay stays at 1.5 m.
 - The three "stops" T105 proposes, in the test split's own write-up, are the user's to rule; none is set.
 
+## How a city's buildings are drawn (the user, 2026-11-27)
+
+On the Mac's city build: "The buildings look really bad right now ... Be sure to follow the architecture guide for the city. Let's do one building at a time. It can be in a dedicated scene per building type. We probably need 4 variations of the common buildings. As we build if we find skills here for common things, let's save those out. We are gonna do this a lot."
+
+- A city's architecture guide (docs/design/cities/<city>/architecture.md) is the rule for every building drawn; where the guide and a recipe differ, the guide wins and the difference is said.
+- One building type at a time, each in a scene of its own, shown to the user before the next.
+- The common types have four variations each.
+- What is done the same way each time (a building type's scene, its pictures, its variations, its check against the guide) is saved as a skill in .claude/skills as it is found, since there are nine cities to come.
+
 ## Releases
 
 - 2026-11-24: `v0.0.11-alpha` published at the user's word on 9c67f93a, and `main` moved to it; its slow set: guards 15
