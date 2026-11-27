@@ -233,6 +233,7 @@ Shown that today's world (seed 1) has no bone city and that the chalk city, Rik,
 
 - The kelp hut has two forms: the single hut, and a pair of huts sharing one porch; each also mirrored, with seeded differences. Not the store heap behind, not half dug (the guide's "nothing is dug in" stands).
 - The builders' proposed lines that only add detail to the bone city's architecture guide (the workshop's row and each single building's) are accepted: the "proposed, not yet ruled" marks come off them. The user may still strike a line on seeing the build.
+- The four departures from the guide's words stand, and the guide is rewritten to say what is drawn: the fishmonger's six rib posts are the feet of three low arches; its awning covers the front two thirds with the drying frame in the open behind; the baleen maker's roof is curved to its arches, not steep; the oil store's jaw-bone roof is two jaw halves meeting at a tip along the ridge.
 
 ## Releases
 
