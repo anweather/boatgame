@@ -1264,31 +1264,48 @@ public static class BoneKit
     static void BoneGarden(KitRecipe r)
     {
         float w = r.frontage, d = r.depth, cx = w * 0.5f, edge = 0.5f, gate = 1.6f;
+        float turn = (Seeded.Unit(r.seed, GardenGrowth) - 0.5f) * 16f, tall = Mathf.Lerp(3.6f, 4.4f, Seeded.Unit(r.seed, GardenGrowth + 1));
         r.Place(KitBuildings.Furniture(Id, "jaw gate"), cx, 0.35f, 0f, 0f);
         r.Door(cx, 2f, 3f, 0.35f, 0f);
-        float step = 1.6f;
-        for (float x = edge; x + 0.8f < w - edge + 0.01f; x += step)
+        r.Begin(KitPart.Footing, Vertebra);
+        int n = 0;
+        void Ring(float x, float z)
         {
-            if (x + 0.8f > cx - gate && x < cx + gate) continue;
-            KitBuildings.Slab(r, KitPart.Footing, Vertebra, new Vector3(x, 0f, 0.1f), new Vector3(x + 0.8f, 0.45f, 0.6f));
+            float size = GardenRing * (0.85f + 0.3f * Seeded.Unit(r.seed, GardenGrowth + 10 + n));
+            r.Add(SolidShape.Round, Vertebra, new Vector3(x, size * 0.3f, z), new Vector3(size, size * 0.6f, size), Quaternion.identity);
+            n++;
         }
-        for (float x = edge; x + 0.8f < w - edge + 0.01f; x += step)
-            KitBuildings.Slab(r, KitPart.Footing, Vertebra, new Vector3(x, 0f, d - 0.6f), new Vector3(x + 0.8f, 0.45f, d - 0.1f));
-        for (float z = 1.4f; z + 0.8f < d - 1f; z += step)
+        for (float x = edge; x < w - edge + 0.01f; x += GardenStep)
         {
-            KitBuildings.Slab(r, KitPart.Footing, Vertebra, new Vector3(0.1f, 0f, z), new Vector3(0.6f, 0.45f, z + 0.8f));
-            KitBuildings.Slab(r, KitPart.Footing, Vertebra, new Vector3(w - 0.6f, 0f, z), new Vector3(w - 0.1f, 0.45f, z + 0.8f));
+            if (x + 0.4f < cx - gate || x - 0.4f > cx + gate) Ring(x, 0.55f);
+            Ring(x, d - 0.55f);
+        }
+        for (float z = edge + GardenStep; z < d - edge - 0.3f; z += GardenStep)
+        {
+            Ring(0.55f, z);
+            Ring(w - 0.55f, z);
         }
         float skullZ = d * 0.68f, sw = Mathf.Min(6f, w * 0.26f), sd = sw * 0.75f;
         KitParts.Floor(r, Shingle, new Vector3(cx - 1f, 0f, 0.7f), new Vector3(cx + 1f, 0.04f, skullZ - sd * 0.5f));
         KitParts.RoundFloor(r, Shingle, new Vector3(cx, 0f, skullZ), sw * 0.85f, 0.04f);
+        var q = Quaternion.Euler(0f, turn, 0f);
         r.Begin(KitPart.Footing, Vertebra);
-        r.Add(SolidShape.Dome, Vertebra, new Vector3(cx, 1.3f, skullZ), new Vector3(sw, 2.6f, sd), Quaternion.identity);
+        r.Add(SolidShape.Dome, Vertebra, new Vector3(cx, 0.9f, skullZ + sd * 0.1f), new Vector3(sw, 1.8f, sd * 0.8f), q);
+        r.Add(SolidShape.Pyramid, Vertebra, new Vector3(cx, 0.35f, skullZ) + q * new Vector3(0f, 0f, -sd * 0.7f), new Vector3(sw * 0.45f, sd * 0.9f, 0.7f), q * Quaternion.Euler(-90f, 0f, 0f));
         foreach (float s in new[] { -1f, 1f })
-            KitParts.Arch(r, Rib, null, cx + s * (sw * 0.5f + 0.4f), cx + s * (sw * 0.5f + 2.6f), skullZ, 0.25f, 0f, 0f, 2.4f, 0.22f);
+            KitBuildings.Slab(r, KitPart.Wall, CityLooks.Opening, new Vector3(cx + s * sw * 0.32f - 0.25f, 0.55f, skullZ - sd * 0.32f), new Vector3(cx + s * sw * 0.32f + 0.25f, 0.95f, skullZ - sd * 0.28f));
+        foreach (float s in new[] { -1f, 1f })
+        {
+            var foot = new Vector3(cx + s * (sw * 0.5f + 1.2f), 0f, skullZ);
+            var bend = foot + new Vector3(s * 0.35f, tall * 0.55f, 0f);
+            var tip = foot + new Vector3(-s * 0.6f, tall, 0f);
+            KitBuildings.Slab(r, KitPart.Footing, Vertebra, foot - new Vector3(0.35f, 0f, 0.35f), foot + new Vector3(0.35f, 0.4f, 0.35f));
+            KitParts.Beam(r, Rib, foot + Vector3.up * 0.3f, bend, 0.26f);
+            KitParts.Beam(r, Rib, bend, tip, 0.2f);
+        }
         float gx0 = 1.6f, gx1 = cx - 2f, gz0 = 2.6f, gz1 = d - 2f;
         int cols = Mathf.Max(2, Mathf.FloorToInt((gx1 - gx0) / 2.2f)), rows = Mathf.Max(2, Mathf.FloorToInt((gz1 - gz0) / 3.2f));
-        int n = 0;
+        int g = 0;
         for (int i = 0; i < cols; i++)
             for (int j = 0; j < rows; j++)
                 foreach (float s in new[] { -1f, 1f })
@@ -1296,12 +1313,17 @@ public static class BoneKit
                     float gx = gx0 + (gx1 - gx0) * (i + 0.5f) / cols, gz = gz0 + (gz1 - gz0) * (j + 0.5f) / rows;
                     float x = s < 0 ? gx : w - gx;
                     if (Mathf.Abs(gz - skullZ) < sd * 0.5f + 1.2f && Mathf.Abs(x - cx) < sw * 0.5f + 3.2f) continue;
-                    KitParts.Footing(r, Shingle, new Vector3(x, 0f, gz), 0.35f, 0.3f, r.seed + n++, 5);
-                    KitParts.Arch(r, Rib, null, x - 0.45f, x + 0.45f, gz - 0.7f, 0.1f, 0f, 0f, 0.8f, 0.09f);
+                    float age = Seeded.Unit(r.seed, GardenGrowth + 500 + g);
+                    KitParts.Footing(r, Shingle, new Vector3(x, 0f, gz), 0.35f, 0.3f, r.seed + g++, 5);
+                    KitParts.Arch(r, Rib, null, x - 0.45f, x + 0.45f, gz - 0.7f, 0.1f, 0f, 0f, Mathf.Lerp(0.65f, 1.05f, age), 0.09f);
                 }
         r.Block(SolidShape.Box, Shingle, new Vector3(0.1f, 0f, 0.1f), new Vector3(w - 0.1f, 0.45f, d - 0.1f));
-        r.Block(SolidShape.Dome, Vertebra, new Vector3(cx - sw * 0.5f, 0f, skullZ - sd * 0.5f), new Vector3(cx + sw * 0.5f, 2.6f, skullZ + sd * 0.5f));
+        r.Block(SolidShape.Dome, Vertebra, new Vector3(cx - sw * 0.5f, 0f, skullZ - sd * 0.5f), new Vector3(cx + sw * 0.5f, 1.8f, skullZ + sd * 0.5f));
     }
+
+    const int GardenGrowth = 105;
+    const float GardenRing = 0.7f, GardenStep = 1.15f;
+
 
     static void FishLanding(KitRecipe r)
     {

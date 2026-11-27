@@ -106,4 +106,4 @@ awning over a counter and a frame where the catch dries.
 **The bone garden** (the sacred ground, 25 m clear of any house). Proposed for the owner, following from a people who
 keep the dead: the keepers' ground. Its gate is the jaw gate at the street side, its way in; a low ring of vertebrae
 edges the square; a raked shingle path runs from the gate to a whale's skull at its heart, two ribs stood beside it;
-either side of the path, rows of graves, each a little pair of ribs stood as an arch over a cairn of shingle.
+either side of the path, rows of graves, each a little pair of ribs stood as an arch over a cairn of shingle. *Proposed, not yet ruled:* the ring whole vertebrae of uneven size; the skull a low broad dome with its beak laid toward the gate and its two dark eyes, turned a little as it fell; the two ribs stood on vertebrae either side, curving in over it; each grave's arch its own height.
