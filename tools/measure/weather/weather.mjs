@@ -5,6 +5,7 @@ import path from 'node:path';
 import * as editor from '../../lib/editor.mjs';
 import * as core from '../../lib/core.mjs';
 import { machine, root } from '../../lib/machine.mjs';
+import { flagsRefused, paceFlagsFrom, paceOwnFlags } from '../../lib/weather-flags.mjs';
 import { compareWaves, differences, keptFile, readWaves, sayDifferences, waveColumns } from '../../lib/tables.mjs';
 
 const usage = `node tools/measure/weather/weather.mjs [place] [--hours 3] [--from <s>] [--day-minutes <m>] [--start-hour <h>]
@@ -37,6 +38,12 @@ node tools/measure/weather/weather.mjs breeze reach [the pace's flags] [--core |
        the breeze alone, in no weather of its own, along the way out from the home island past the village's dock
        (from the island's middle through the dock's head), at the shore and 0.5 to 6 km out, at the land breeze's
        strongest hour and the sea breeze's: its wind level and its share of the strength at the shore
+node tools/measure/weather/weather.mjs passes [--days 180] [--seeds 1,5,9,13] [--overhead] [the pace's flags] [--core | --both]
+       the storms that pass near the village and three other islands at its latitude (W20: the islands nearest
+       30, 60 and 90 km east and west of home, 20 km or more from it and out of the stormy seas) for each seed, with
+       the home waters and the stormy seas each as set and switched off (homeShare 1, seasShare 0): how many storms'
+       middles came within 1, 3 and 10 km of each while overhead (StormPasses), and with --overhead how many were
+       overhead at the place itself (as storms counts them; slower)
 node tools/measure/weather/weather.mjs kinds [--core | --both]
        every kind of weather (W01, WeatherKind): its name, its settings (each with its flag, default, range and what it
        does) and its warning signs in order (each with its lead, a share of the kind's own, and the level it shows at)
@@ -98,7 +105,7 @@ const number = (name) => {
   if (!Number.isFinite(Number(v))) { console.error(`${name} wants a number, not ${v}`); process.exit(1); }
   return Number(v);
 };
-const switches = new Set(['--list', '--waves', '--no-sea', '--core', '--both', '--light', '--strong']);
+const switches = new Set(['--list', '--waves', '--no-sea', '--core', '--both', '--light', '--strong', '--overhead']);
 const taken = new Set();
 for (let i = 0; i < args.length; i++) if (args[i].startsWith('--')) { taken.add(i); if (!switches.has(args[i])) taken.add(i + 1); }
 const positional = args.filter((a, i) => !taken.has(i));
@@ -164,6 +171,31 @@ async function homeWaters() {
     console.log(`  ${v[0].padEnd(12)} (${v[1]}, ${v[2]}), ${v[3]} km from the home island's middle, ${v[4]} of the home waters`);
     console.log(`      a storm's towers in sight ${(100 * seen / n).toFixed(1)}% of the time, the longest stretch with none ${(Number(v[9]) / 60).toFixed(1)} min (ending at ${clock(Number(v[10]))}), the nearest in sight ${seen ? (Number(v[11]) / 1000).toFixed(1) + ' to ' + (Number(v[12]) / 1000).toFixed(1) + ' km off' : '-'}; within 30 km ${(100 * Number(v[17]) / n).toFixed(1)}% of the time, the longest stretch with none within 30 km ${(Number(v[18]) / 60).toFixed(1)} min, the longest with one ${(Number(v[19]) / 60).toFixed(1)} min`);
     console.log(`      the strongest wind wind level ${v[13]} (at ${clock(Number(v[14]))})${sea ? `, the highest sea ${v[15]} m (at ${clock(Number(v[16]))})` : ''}`);
+  }
+}
+
+const options = new Set(['--days', '--hours', '--from', '--step', '--minutes', '--count', '--day', '--reach', '--storm-in', '--seeds']);
+
+async function checkFlags() {
+  const asked = args.filter((a) => a.startsWith('--') && !switches.has(a) && !options.has(a));
+  if (asked.length === 0) return;
+  const paceFlags = asked.every((a) => paceOwnFlags.includes(a)) ? new Set(paceOwnFlags) : paceFlagsFrom(await ask(['kinds']));
+  const refused = flagsRefused(args, { switches: new Set([...switches, '--help']), options, paceFlags });
+  if (refused.length === 0) return;
+  for (const r of refused) console.error(r);
+  process.exit(1);
+}
+
+async function passes() {
+  const days = number('--days') ?? 180, seeds = flag('--seeds') ?? '1,5,9,13', overhead = args.includes('--overhead');
+  if (!/^-?\d+(,-?\d+)*$/.test(seeds)) { console.error(`--seeds wants seeds apart by commas, not ${seeds}`); process.exit(1); }
+  const [said, ...lines] = (await ask(['passes', seeds, days, overhead ? 1 : 0, ...given].map(String))).trimEnd().split('\n');
+  console.log(`Storms passing near the village and three other islands over ${days} days of the pace (${said}):`);
+  console.log(`  seed  switches          place        where (x, z)          within 1 km  3 km  10 km${overhead ? '  overhead' : ''}`);
+  for (const line of lines) {
+    const [seed, sw, place, x, z, within, over] = line.split('|');
+    const [a, b, c] = within.split(' ');
+    console.log(`  ${seed.padStart(4)}  ${sw.padEnd(16)}  ${place.padEnd(11)}  ${`(${x}, ${z})`.padEnd(20)}  ${a.padStart(11)}  ${b.padStart(4)}  ${c.padStart(5)}${overhead ? over.padStart(10) : ''}`);
   }
 }
 
@@ -376,8 +408,10 @@ async function writeKept() {
 }
 
 try {
+  await checkFlags();
   sayWhere();
   if (positional[0] === 'storms') await count();
+  else if (positional[0] === 'passes') await passes();
   else if (positional[0] === 'home') await homeWaters();
   else if (positional[0] === 'breeze') await breezes();
   else if (positional[0] === 'waves') await seaSamples();

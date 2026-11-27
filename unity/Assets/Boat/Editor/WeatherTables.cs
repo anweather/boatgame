@@ -45,10 +45,23 @@ public static class WeatherTables
                 return Swell(seed, At(1), Flag("--from", 0.0), double.Parse(At(2), Inv), double.Parse(At(3), Inv), pace, said);
             case "lane":
                 return Lane(seed, Flag("--from", 0.0), double.Parse(At(1), Inv), Flag("--raft", 1.7), Flag("--canoe", 2.6), Flag("--every", 10.0), pace, said);
+            case "passes":
+                return Passes(At(1), double.Parse(At(2), Inv), At(3) == "1", pace, said);
             case "kind":
                 return Kind(seed, At(1), At(2), Where(At(2)), Flag("--from", 0.0), double.Parse(At(3), Inv), At(4) == "1", pace, said);
         }
         throw new System.ArgumentException("no table called " + (words.Length > 0 ? words[0] : "(none)"));
+    }
+
+    public static string Passes(string seeds, double days, bool overhead, PaceSettings pace, string said)
+    {
+        var list = new System.Collections.Generic.List<int>();
+        foreach (var w in seeds.Split(',')) list.Add(int.Parse(w, Inv));
+        var r = new StringBuilder();
+        r.Append(said).Append("; ").Append(pace.ToString()).Append('\n');
+        foreach (var row in StormPasses.Table(list, days, pace, overhead))
+            r.Append(string.Format(Inv, "{0}|{1}|{2}|{3:0}|{4:0}|{5}|{6}\n", row.seed, row.switches, row.place, row.at.x, row.at.y, string.Join(" ", System.Array.ConvertAll(row.passes, n => n.ToString(Inv))), row.overhead));
+        return r.ToString();
     }
 
     public static Vector2 Place(int seed, PaceSettings pace, string name)
