@@ -211,6 +211,10 @@ Glancing at the Mac's city: "the variety of similar houses: there's a residentia
 - On top, each house takes small differences from the seed (age, courses, door, wear), so no two in a street look stamped.
 - The cohesion comes from the city's guide: its materials, its proportions, its way of building. A blueprint the guide would not allow is not made for variety's sake.
 
+## The bone city's four rib houses (the user, 2026-11-27)
+
+Asked which four of the PC's eight candidate forms, the user chose: the low house end-on to the street (in the guide), the loft (a tall house over a loft floor, a ladder to a door in its gable: the two-storey equivalent), the side-on house (along its street, its door in the long side under a lifted eave) and the double (two rows of ribs sharing the middle row). The three new forms' lines go into docs/design/cities/bone/architecture.md in the guide's voice. Side-on and double need wider plots than 5 m: the plan gives them (C47).
+
 ## Releases
 
 - 2026-11-24: `v0.0.11-alpha` published at the user's word on 9c67f93a, and `main` moved to it; its slow set: guards 15
