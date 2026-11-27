@@ -1,17 +1,19 @@
 using UnityEngine;
 
-// How a great site shapes its island's ground (D29, D34): a city levels its land in terraces stepping up toward the hills that stay round it, and dredges a harbour off its shore and a channel out through any reef, so the ship can come to its quay; a castle stands its land up into a flat-topped crag; a tower raises a knoll; a temple, a labyrinth or a library lays a level platform. Each is a change to the height at a point, applied after the island's own shape, so the ground, the checks and the drawing all see the same island.
+// How a great site shapes its island's ground (D29, D34): a city levels its land in terraces stepping up toward the hills that stay round it, and dredges a harbour off its shore and a channel out through any reef, so the ship can come to its quay; a castle stands its land up into a flat-topped crag; a tower raises a knoll; a temple, a labyrinth or a library lays a level platform; a city's ship yard runs its slip down into the water and dredges its way out (C42, CityYard). Each is a change to the height at a point, applied after the island's own shape, so the ground, the checks and the drawing all see the same island.
 public enum EarthworkKind
 {
     Level,
     Crag,
     Harbour,
     Channel,
+    Slip,
+    Dredge,
 }
 
 public sealed class Earthwork
 {
-    public const float CoreShare = 0.3f, ClearOfBeach = 25f, ShoreRamp = 2.5f;
+    public const float CoreShare = 0.3f, ClearOfBeach = 25f, ShoreRamp = 2.5f, SlipEdge = 1f;
 
     public EarthworkKind kind;
     public Vector2 at, to;
@@ -61,6 +63,26 @@ public sealed class Earthwork
                 float across = (at + ab * t - p).magnitude, along = t * ab.magnitude;
                 float w = (1f - IslandShape.Edge(radius * 0.6f, radius, across)) * IslandShape.Edge(ClearOfBeach, ClearOfBeach + 15f, along);
                 return w <= 0f ? h : Mathf.Lerp(h, Mathf.Min(h, -depth), w);
+            }
+            case EarthworkKind.Slip:
+            {
+                var ab = to - at;
+                float len = ab.magnitude;
+                if (len < 1e-3f) return h;
+                var dir = ab / len;
+                float along = Vector2.Dot(p - at, dir), across = Mathf.Abs(Vector2.Dot(p - at, new Vector2(dir.y, -dir.x)));
+                if (along < 0f || along > len + rim || across > radius + SlipEdge) return h;
+                float y = along <= len ? CityYard.SlopeAt(this, along) : Mathf.Min(h, -depth);
+                return Mathf.Lerp(y, h, Mathf.Clamp01((across - radius) / SlipEdge));
+            }
+            case EarthworkKind.Dredge:
+            {
+                if (h >= 0f) return h;
+                var ab = to - at;
+                float t = Mathf.Clamp01(Vector2.Dot(p - at, ab) / Mathf.Max(ab.sqrMagnitude, 1e-3f));
+                float across = (at + ab * t - p).magnitude;
+                if (across >= radius) return h;
+                return Mathf.Lerp(h, Mathf.Min(h, -depth), 1f - IslandShape.Edge(radius * 0.6f, radius, across));
             }
             default:
             {
