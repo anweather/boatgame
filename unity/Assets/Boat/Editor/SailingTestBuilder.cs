@@ -11,7 +11,15 @@ public static class SailingTestBuilder
     public const string ScenePath = Folder + "/Scenes/SailingTest.unity";
 
     [MenuItem("Boat/Build Sailing Test")]
-    public static void Build() => Lay(ScenePath);
+    public static void Build()
+    {
+        Lay(ScenePath);
+        var city = ModuleScenes.Named(CityScene.SceneName);
+        SceneKit.EnsureFolder(ModuleScenes.Folder);
+        Lay(city.Path, city.Parts());
+        EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true), new EditorBuildSettingsScene(city.Path, true) };
+        EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+    }
 
     public static List<ScenePart> Parts() => TypeCache.GetTypesDerivedFrom<ScenePart>()
         .Where(t => !t.IsAbstract)

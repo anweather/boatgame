@@ -31,6 +31,7 @@ detail is in `docs/` beside this file until it is split into subfolders
 | `Scripts/Goals/` | the gameplay loop's rules: deeds, asks, the board, coins and their hoards, stalls, hirelings (D25) | `Assets/Boat/Scripts/Goals/CLAUDE.md` |
 | `Scripts/Patches/` | patches: wet, heat and fire on a thing's surface in small squares, no rolls (D38) | `Assets/Boat/Scripts/Patches/CLAUDE.md` |
 | `Scripts/Chart/` | the crew's chart: what is found and how well, its span redrawn smaller as the known world grows, drawn on bark cloth (H10) | `Assets/Boat/Scripts/Chart/CLAUDE.md` |
+| `Scripts/City/` | a great city in play: its own scene, its streets and quay from its plan (C38) | `Assets/Boat/Scripts/City/CLAUDE.md` |
 | `Scripts/IslandMaker/` | islands from recipes and biomes, each with a landing (D26) | `Assets/Boat/Scripts/IslandMaker/CLAUDE.md` |
 | `Scripts/Games/` | the games played with friends: the game post's round, the race, hide and seek, the sandcastle contest, tug of war, echo, the throw, the shy | `Assets/Boat/Scripts/Games/CLAUDE.md` |
 | `Scripts/Talk/` | people who speak: who they are, how talk starts and ends with no button, their lines in their city's voice, asks said aloud, the way (D50); their households, trades and days hour by hour with reasons, and the asks their needs make (K31) | `Assets/Boat/Scripts/Talk/CLAUDE.md` |

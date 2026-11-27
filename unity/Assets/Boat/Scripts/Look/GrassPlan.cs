@@ -3,7 +3,7 @@ using UnityEngine;
 
 // The grass in the shader (B98), as numbers: the phases of the bands of light and dark that run down the wind over
 // the grass, from the game's clock; where grass may stand (not in the village, on its way to the dock, on the hill
-// path or round the shrine; on the drawn grid, cleared a grid's diagonal wider, since the shells' grass is blended
+// path or round the shrine, nor where the island's plan says the ground is bare: a city's streets, C38; on the drawn grid, cleared a grid's diagonal wider, since the shells' grass is blended
 // between the grid's points and spilled over the path before, B245); and the patch of the ground's grid near the view
 // that the shells of grass are drawn on.
 public static class GrassPlan
@@ -44,6 +44,7 @@ public static class GrassPlan
     public static float Clear(IslandPlan plan, Vector2 world, float grid = 0f)
     {
         float clear = 1f;
+        if (plan.bare != null && plan.bare(world - plan.centre)) return 0f;
         if (plan.villageRound > 0f)
         {
             var v = world - plan.village;

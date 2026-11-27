@@ -11,6 +11,7 @@
 
 Editor/                          shared
 Scripts/Boats/Editor/            shared
+Scripts/City/Editor/             shared
 Scripts/Land/Editor/             shared
 Scripts/Life/Editor/             shared
 Scripts/Look/Editor/             shared
@@ -29,6 +30,7 @@ Scripts/Games/                   shared
 Scripts/Talk/                    shared
 Scripts/Chart/                   shared
 Scripts/IslandMaker/             middle
+Scripts/City/                    middle
 Scripts/Land/                    middle
 Scripts/Life/                    middle
 Scripts/Look/                    middle

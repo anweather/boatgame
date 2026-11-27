@@ -11,7 +11,7 @@ public static class IslandRocks
 {
     public enum Kind { Outcrop, Boulder, Scree, Stone, Column, Block }
 
-    public const float Cell = 5f, Sunk = 0.12f, FarFrom = 2f, BeachTop = 1.6f, WashedUpClear = 0.25f, FootAbove = 1.2f, Lowest = 0.28f, PathClear = 0.6f, TopClear = 1.6f, BesideEvery = 9f;
+    public const float Cell = 5f, Sunk = 0.12f, FarFrom = 2f, BeachTop = 1.6f, WashedUpClear = 0.25f, FootAbove = 1.2f, Lowest = 0.28f, PathClear = 0.6f, TopClear = 1.6f, BareRoom = 2.5f, BesideEvery = 9f;
     public const int Most = 700, MostTall = 2600, MostHeadland = 40, MostInStream = 260;
     public const float CoveOut = 25f, LandingClear = 14f, MouthClear = 8f, PoolClear = 16f, StreamEvery = 1.5f, StreamBed = 0.6f, HeadlandSea = 30f, HeadlandTop = 6f, OutcropSteep = 1.2f, HeadlandShare = 0.7f;
     public const float WaterlineFrom = -4f, WaterlineTo = 4f, AboveTheSea = 0.6f;
@@ -302,6 +302,9 @@ public static class IslandRocks
     static bool Clear(IslandPlan plan, Vector2 local, List<Vector2> clearOf)
     {
         var world = plan.centre + local;
+        if (plan.bare != null)
+            for (int k = 0; k < 5; k++)
+                if (plan.bare(local + (k == 0 ? Vector2.zero : new Vector2(Mathf.Cos(k * Mathf.PI * 0.5f), Mathf.Sin(k * Mathf.PI * 0.5f)) * BareRoom))) return false;
         if (plan.villageRound > 0f)
         {
             var v = world - plan.village;

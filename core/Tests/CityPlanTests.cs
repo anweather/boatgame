@@ -326,4 +326,19 @@ public class CityPlanTests
         Assert.AreEqual(Digest(sites.city), Digest(sites2.city));
         Assert.AreEqual(shape.Height(sites.city.market), shape2.Height(sites2.city.market));
     }
+
+    [Test]
+    public void TheRouteBetweenTheCitysTwoFarthestPlacesIsItsWalk()
+    {
+        var (_, sites) = Settle(13, "bone");
+        var net = new CityNetwork(sites.city);
+        var (a, b, metres) = net.Farthest();
+        var route = net.Route(a, b);
+        float along = 0f;
+        for (int k = 1; k < route.Count; k++) along += (route[k] - route[k - 1]).magnitude;
+        TestContext.Out?.WriteLine($"bone's two farthest places {metres:0} m apart by its streets, the route {route.Count} points and {along:0} m");
+        Assert.Greater(metres, 300f);
+        Assert.AreEqual(net.Walk(a, b, float.PositiveInfinity), metres, 0.5f);
+        Assert.AreEqual(metres, along, 1f);
+    }
 }

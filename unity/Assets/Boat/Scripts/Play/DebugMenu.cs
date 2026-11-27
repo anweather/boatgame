@@ -66,6 +66,7 @@ public static class DebugMenu
             bool whole = CrewChart.Instance.Chart.settings.wholeChartUnlocked;
             Add(whole ? "The chart as found" : "The whole chart", () => CrewChart.Instance.Unlock(!whole), shuts: true);
         }
+        if (!Shared.Together) Add(CityStart.In ? "Back to the world" : "The city of bone, in its own scene", () => { if (CityStart.In) CityStart.Back(); else CityStart.Go(); }, shuts: true);
         Add("Advanced", advanced);
         return rows;
     }

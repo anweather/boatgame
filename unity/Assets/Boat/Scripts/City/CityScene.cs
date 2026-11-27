@@ -1,0 +1,192 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+// The city's own scene (C38; the user, 2026-11-26: "Let's get it in a dedicated scene first"): one great city on its island and the sea round it, with the game's own sky, sea, islands, boats and player, and no other island, no village and no start. On waking it has the island maker hand the islands' plan only the city's island (MadeIslands.Only, IslandPlan.SourceAlone) on its seed (Seed, the city of bone on seed 13: the core's CityPlanTests' own); first the raft and the player are put just off the island (OffshoreOff past its reach), as the island maker makes only what lies near the view; once its plan is made (asked for each frame until it is) it puts the raft alongside the quay's end and tells the player's side (Ready; Play/CityArrival stands the player at the quay's middle facing the city), so the island is raised round them; once raised it lays the city's ground from its plan a few streets a frame (CityPaving: streets, squares and the quay) and tells the player's side again, the quay now under them. Started by -city (CityStart) or the Debug page's row.
+[DefaultExecutionOrder(-900)]
+public class CityScene : MonoBehaviour
+{
+    public const int Seed = 13, StreetsAFrame = 12;
+    public const float OffshoreOff = 150f, ReadyAfter = 0.5f;
+    public const string Theme = "bone", SceneName = "City";
+
+    public static CityScene Instance { get; private set; }
+
+    public static System.Action<CityScene> Ready;
+
+    public string theme = Theme;
+    public int seed = Seed;
+
+    public CityPlan Plan { get; private set; }
+    public Vector2 Centre { get; private set; }
+    public IslandPlan Island { get; private set; }
+    public bool Laid { get; private set; }
+    public bool Placed { get; private set; }
+    public bool Arrived { get; private set; }
+    public CityPaving Paving { get; private set; }
+    public int LaidFrames { get; private set; }
+
+    MadeIslands made;
+    PlacedIsland placed;
+    bool laying, offshore;
+    Transform root;
+
+    void Awake()
+    {
+        Instance = this;
+        if (Islands.Instance != null) Islands.Instance.seed = seed;
+        else
+        {
+            var islands = FindFirstObjectByType<Islands>();
+            if (islands != null) islands.seed = seed;
+        }
+        made = IslandPlan.Source as MadeIslands ?? MadeIslands.Use(true);
+        placed = made.CityOf(seed, theme);
+        if (placed == null)
+        {
+            Debug.LogWarning("CITY no " + theme + " city on seed " + seed);
+            return;
+        }
+        made.Only = placed.key;
+        IslandPlan.SourceAlone = true;
+        IslandPlan.Changed();
+        Centre = placed.centre;
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY the city of {0} on seed {1}: its island {2} at ({3:0}, {4:0}), the only island", theme, seed, placed.key, Centre.x, Centre.y));
+    }
+
+    void OnDestroy()
+    {
+        if (Instance != this) return;
+        Instance = null;
+        if (made != null) made.Only = -1;
+        IslandPlan.SourceAlone = false;
+    }
+
+    void Update()
+    {
+        using var cost = Cost.Of("CityScene.Update");
+        if (placed == null) return;
+        if (!offshore && GameClock.Time > ReadyAfter)
+        {
+            offshore = true;
+            LayRaft(World(new Vector3(0f, 0f, placed.recipe.Reach + OffshoreOff)), Quaternion.LookRotation(Vector3.back));
+            Ready?.Invoke(this);
+            return;
+        }
+        if (Plan == null)
+        {
+            var near = new List<IslandPlan>();
+            IslandPlan.Near(seed, Centre, 1f, near);
+            var sites = made.SitesOf(seed, placed.key);
+            if (sites == null || sites.city == null) return;
+            Plan = sites.city;
+            Island = near.Find(p => (p.centre - Centre).sqrMagnitude < 1f && p.made != null);
+            Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY {0}'s plan: {1} streets, {2} plots, {3} squares, the quay from ({4:0}, {5:0}) to ({6:0}, {7:0})", Plan.name, Plan.streets.Count, Plan.plots.Count, Plan.areas.Count, Plan.quay.x, Plan.quay.y, Plan.quayEnd.x, Plan.quayEnd.y));
+            Place();
+            return;
+        }
+        if (Island == null || Island.made == null)
+        {
+            var near = new List<IslandPlan>();
+            IslandPlan.Near(seed, Centre, 1f, near);
+            Island = near.Find(p => (p.centre - Centre).sqrMagnitude < 1f && p.made != null);
+            return;
+        }
+        if (!laying && Islands.Instance != null && Islands.Instance.Ready && Raised())
+        {
+            laying = true;
+            StartCoroutine(Lay());
+        }
+        if (Laid && !Arrived)
+        {
+            Arrived = true;
+            Ready?.Invoke(this);
+        }
+    }
+
+    bool Raised()
+    {
+        foreach (var p in Islands.Instance.Plans)
+            if ((p.centre - Centre).sqrMagnitude < 1f && p.made != null) return true;
+        return false;
+    }
+
+    public float GroundLocal(Vector2 local) => Island != null ? Island.Height(local + Centre) : 0f;
+
+    public Vector3 World(Vector3 local) => new Vector3(local.x + Centre.x, local.y, local.z + Centre.y);
+
+    IEnumerator Lay()
+    {
+        root = new GameObject("City of " + Plan.name).transform;
+        root.SetParent(transform, false);
+        root.position = new Vector3(Centre.x, 0f, Centre.y);
+        Paving = new CityPaving();
+        int n = 0;
+        foreach (var s in Plan.streets)
+        {
+            Paving.Street(s, GroundLocal, Sea.Instance != null ? Sea.Instance.level : 0f);
+            if (++n % StreetsAFrame == 0) { LaidFrames++; yield return null; }
+        }
+        foreach (var a in Plan.areas) Paving.Square(a, GroundLocal);
+        LaidFrames++;
+        yield return null;
+        foreach (var k in Paving.skins.Values) CityGround.Draw(root, k);
+        LaidFrames++;
+        yield return null;
+        CityGround.Quay(root, Plan, Sea.Instance != null ? Sea.Instance.level : 0f, GroundLocal);
+        LaidFrames++;
+        Laid = true;
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY laid: {0} streets ({1:0} m, {4:0} m of them left out under the sea), {2} squares and the quay over {3} frames", Paving.streets, Paving.metres, Paving.squares, LaidFrames, Paving.wet));
+    }
+
+    public Vector3 QuayMiddle()
+    {
+        var (from, to) = CityPaving.QuayLine(Plan);
+        var m = (from + to) * 0.5f;
+        float sea = Sea.Instance != null ? Sea.Instance.level : 0f;
+        return World(new Vector3(m.x, CityPaving.QuayDeck(sea) + 0.05f, m.y));
+    }
+
+    public Vector3 Berth(float off, out Quaternion turn)
+    {
+        var (from, to) = CityPaving.QuayLine(Plan);
+        var dir = (to - from).normalized;
+        var side = new Vector2(dir.y, -dir.x);
+        var at = to - dir * 6f + side * (CityPaving.QuayWide * 0.5f + off);
+        turn = Quaternion.LookRotation(new Vector3(dir.x, 0f, dir.y));
+        return World(new Vector3(at.x, 0f, at.y));
+    }
+
+    public Boat Raft
+    {
+        get
+        {
+            foreach (var b in Every<Boat>.All)
+                if (b != null && b.IsTheRaft && !b.Stowed) return b;
+            return null;
+        }
+    }
+
+    void LayRaft(Vector3 at, Quaternion turn)
+    {
+        var raft = Raft;
+        if (raft == null) return;
+        raft.MakeFast(null, 0f);
+        raft.Body.position = at;
+        raft.Body.rotation = turn;
+        raft.transform.SetPositionAndRotation(at, turn);
+        raft.Body.linearVelocity = Vector3.zero;
+        raft.Body.angularVelocity = Vector3.zero;
+    }
+
+    void Place()
+    {
+        var at = Berth(2.5f, out var turn);
+        LayRaft(at, turn);
+        Placed = true;
+        Debug.Log("CITY the raft laid alongside the quay");
+        Ready?.Invoke(this);
+    }
+
+    public float FacingInland => Mathf.Atan2(-Plan.seaward.x, -Plan.seaward.y) * Mathf.Rad2Deg;
+}

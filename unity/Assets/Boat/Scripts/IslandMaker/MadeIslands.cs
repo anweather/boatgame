@@ -348,6 +348,21 @@ public sealed class MadeIslands : IIslandSource
         }
     }
 
+    public int Only { get; set; } = -1;
+
+    public PlacedIsland CityOf(int worldSeed, string theme)
+    {
+        var w = Of(worldSeed);
+        foreach (int key in w.sites.cityKeys)
+        {
+            if (w.sites.ThemeOf(key).id != theme) continue;
+            foreach (var list in w.bySquare.Values)
+                foreach (var p in list)
+                    if (p.key == key) return p;
+        }
+        return null;
+    }
+
     public IslandSites SitesOf(int worldSeed, int key)
     {
         var w = Of(worldSeed);
@@ -360,7 +375,8 @@ public sealed class MadeIslands : IIslandSource
         int baseI = (int)(i - round * World.SquaresAround);
         var w = Of(worldSeed);
         if (!w.bySquare.TryGetValue(new Vector2Int(baseI, j), out var list)) return;
-        foreach (var p in list) into.Add(Plan(w, p).Moved(round * World.Around));
+        foreach (var p in list)
+            if (Only < 0 || p.key == Only) into.Add(Plan(w, p).Moved(round * World.Around));
     }
 
     IslandPlan Plan(Laid w, PlacedIsland p)
@@ -540,6 +556,11 @@ public sealed class MadeIslands : IIslandSource
             rocks = 0,
         };
         plan.GridPoints(out float step);
+        if (sites.city != null)
+        {
+            var bare = new CityBare(sites.city, plan.half);
+            plan.bare = bare.Bare;
+        }
         var ground = new MadeGround(shape, plan.half, step);
         if (background) ground.Warm();
         plan.made = ground;

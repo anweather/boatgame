@@ -67,8 +67,10 @@ public sealed class IslandPlan
     Vector2 noiseAt;
     IslandPlan of;
     public IMadeGround made;
+    public System.Func<Vector2, bool> bare;
     public bool outline, coarse;
     public static IIslandSource Source;
+    public static bool SourceAlone;
 
     public int Detail => outline ? 0 : coarse ? 1 : 2;
     public static Vector2 Focus;
@@ -371,6 +373,7 @@ public sealed class IslandPlan
                 var p = For(worldSeed, i, j);
                 if (p != null && (p.centre - xz).magnitude - p.half <= range) into.Add(p);
             }
+        if (SourceAlone) return;
         if (made != null)
         {
             var h = Home(worldSeed);

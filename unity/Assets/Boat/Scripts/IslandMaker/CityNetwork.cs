@@ -266,6 +266,51 @@ public sealed class CityNetwork
         return dist;
     }
 
+    public List<Vector2> Route(int from, int to)
+    {
+        var dist = new float[nodes.Count];
+        var prev = new int[nodes.Count];
+        for (int k = 0; k < dist.Length; k++) { dist[k] = float.PositiveInfinity; prev[k] = -1; }
+        var open = new SortedSet<(float d, int n)>();
+        dist[from] = 0f;
+        open.Add((0f, from));
+        while (open.Count > 0)
+        {
+            var (d, n) = open.Min;
+            open.Remove(open.Min);
+            if (n == to) break;
+            foreach (var (m, c) in edges[n])
+            {
+                float e = d + c;
+                if (e >= dist[m]) continue;
+                if (!float.IsPositiveInfinity(dist[m])) open.Remove((dist[m], m));
+                dist[m] = e;
+                prev[m] = n;
+                open.Add((e, m));
+            }
+        }
+        var route = new List<Vector2>();
+        if (float.IsPositiveInfinity(dist[to])) return route;
+        for (int n = to; n >= 0; n = prev[n]) route.Add(nodes[n]);
+        route.Reverse();
+        return route;
+    }
+
+    public (int a, int b, float metres) Farthest()
+    {
+        int Far(float[] d)
+        {
+            int best = market;
+            for (int k = 0; k < d.Length; k++)
+                if (!float.IsPositiveInfinity(d[k]) && d[k] > d[best]) best = k;
+            return best;
+        }
+        int a = Far(From(market));
+        var fromA = From(a);
+        int b = Far(fromA);
+        return (a, b, fromA[b]);
+    }
+
     public float Walk(int from, int to, float most)
     {
         var dist = new Dictionary<int, float> { [from] = 0f };

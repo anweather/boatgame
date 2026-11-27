@@ -1,0 +1,73 @@
+#!/usr/bin/env node
+// A great city in its own scene (C38), in the open Editor's Play mode: the city scene (Scenes/Modules/City.unity) opened and played until the city is laid and the player is on the quay; its plan and what was laid (streets, metres, squares, frames); then pictures, the player flown to each place and looking (as a view taken as=flown): from the sea 1 km and 300 m off the quay's end, from the quay, down the main street from its highest point, down the back lane on the highest ground and from 250 m above; into <folder>/<view>.png. --walk then walks from the quay along the core's route (CityNetwork.Route) to the place farthest from the market and on to the place farthest from that (CityNetwork.Farthest), by Play/CityWalk: reached or stuck, the metres walked against the plan's, the half-seconds off the streets and in the water. The sailing test scene is opened again at the end.
+import { mkdirSync } from 'node:fs';
+import path from 'node:path';
+import * as editor from '../../lib/editor.mjs';
+import { take } from '../../lib/lock.mjs';
+
+const usage = 'node tools/measure/city/city.mjs <folder> [--hour 10] [--walk] [--no-pictures]';
+const args = process.argv.slice(2);
+if (!args[0] || args.includes('--help')) { console.log(usage); process.exit(args[0] ? 0 : 1); }
+const flag = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
+const folder = path.resolve(args[0]);
+const hour = Number(flag('--hour', 10));
+mkdirSync(folder, { recursive: true });
+const inv = 'System.Globalization.CultureInfo.InvariantCulture';
+const pre = `var c = CityScene.Instance; var p = c.Plan; var s = Sailor.Mine; var inv = ${inv}; float sea = Sea.Instance != null ? Sea.Instance.level : 0f;`;
+const ev = async (code) => editor.text(await editor.evaluate(`${pre} ${code}`));
+const city = 'Assets/Boat/Scenes/Modules/City.unity';
+const world = 'Assets/Boat/Scenes/SailingTest.unity';
+
+const views = {
+  'sea-1km': 'var e2 = p.quayEnd + p.seaward * 1000f; var eye = c.World(new UnityEngine.Vector3(e2.x, sea + 4f, e2.y)); var at = c.World(new UnityEngine.Vector3(p.centre.x, sea + 20f, p.centre.y));',
+  'sea-300m': 'var e2 = p.quayEnd + p.seaward * 300f; var eye = c.World(new UnityEngine.Vector3(e2.x, sea + 4f, e2.y)); var at = c.World(new UnityEngine.Vector3(p.centre.x, sea + 10f, p.centre.y));',
+  'quay': 'var eye = c.QuayMiddle() + UnityEngine.Vector3.up * 1.7f; var at = c.World(new UnityEngine.Vector3(p.centre.x, c.GroundLocal(p.centre) + 1.7f, p.centre.y));',
+  'main-street': 'var m = p.Main ?? p.streets[0]; var pts = m.way.points; int k = 0; float best = float.MinValue; for (int i = 0; i + 4 < pts.Count; i++) { float g = c.GroundLocal(new UnityEngine.Vector2(pts[i].x, pts[i].z)); if (g > best) { best = g; k = i; } } var a = new UnityEngine.Vector2(pts[k].x, pts[k].z); var b2 = new UnityEngine.Vector2(pts[k + 4].x, pts[k + 4].z); if ((b2 - p.quay).sqrMagnitude < (a - p.quay).sqrMagnitude && k >= 4) b2 = new UnityEngine.Vector2(pts[k - 4].x, pts[k - 4].z); var eye = c.World(new UnityEngine.Vector3(a.x, c.GroundLocal(a) + 1.7f, a.y)); var at = c.World(new UnityEngine.Vector3(b2.x, c.GroundLocal(b2) + 1.7f, b2.y));',
+  'back-lane': 'CityStreet lane = null; float best = float.MinValue; foreach (var st in p.streets) { if (st.rank != RoadRank.Lane || st.way.points.Count < 4) continue; var q = st.way.points[st.way.points.Count / 2]; float g = c.GroundLocal(new UnityEngine.Vector2(q.x, q.z)); if (g > best) { best = g; lane = st; } } lane ??= p.streets[p.streets.Count - 1]; var pts = lane.way.points; int k = pts.Count / 2 - 1; var a = new UnityEngine.Vector2(pts[k].x, pts[k].z); var b = new UnityEngine.Vector2(pts[pts.Count - 1].x, pts[pts.Count - 1].z); var eye = c.World(new UnityEngine.Vector3(a.x, c.GroundLocal(a) + 1.7f, a.y)); var at = c.World(new UnityEngine.Vector3(b.x, c.GroundLocal(b) + 1.7f, b.y));',
+  'above': 'var e2 = p.centre - p.seaward * 120f; var eye = c.World(new UnityEngine.Vector3(e2.x, sea + 250f, e2.y)); var at = c.World(new UnityEngine.Vector3(p.centre.x, c.GroundLocal(p.centre), p.centre.y));',
+};
+
+let done = false;
+try {
+  await take('city.mjs');
+  await editor.ready();
+  if (await editor.playing()) await editor.stopPlay();
+  await editor.evaluate(`UnityEditor.SceneManagement.EditorSceneManager.OpenScene("${city}"); return 1;`);
+  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 1f && CityScene.Instance != null' });
+  await editor.until('return CityScene.Instance.Arrived;', { seconds: 300, every: 1000, what: 'the city laid and the player on its quay' });
+  console.log(await ev('return string.Format(inv, "the city of {0} ({1}, seed {2}): {3} streets laid, {4:0} m of them, {5} squares, {9:0} m of street left out under the sea, the quay {6:0} m; over {7} frames; {8} plots in its plan", p.name, p.theme.id, c.seed, c.Paving.streets, c.Paving.metres, c.Paving.squares, (p.quayEnd - p.quay).magnitude + CityPaving.QuayWide * 0.5f, c.LaidFrames, p.plots.Count, c.Paving.wet);'));
+  console.log(await ev('var m = p.Main ?? p.streets[0]; float gmin = float.MaxValue, gmax = float.MinValue, ymin = float.MaxValue, ymax = float.MinValue; foreach (var q in m.way.points) { float g = c.GroundLocal(new UnityEngine.Vector2(q.x, q.z)); gmin = UnityEngine.Mathf.Min(gmin, g); gmax = UnityEngine.Mathf.Max(gmax, g); ymin = UnityEngine.Mathf.Min(ymin, q.y); ymax = UnityEngine.Mathf.Max(ymax, q.y); } int low = 0, all = 0; foreach (var st in p.streets) foreach (var q in st.way.points) { all++; if (c.GroundLocal(new UnityEngine.Vector2(q.x, q.z)) < sea + 1f) low++; } var a0 = m.way.points[0]; var a1 = m.way.points[m.way.points.Count - 1]; return string.Format(inv, "the main street {0} ({1}, {2:0} m, from ({3:0}, {4:0}) to ({5:0}, {6:0})): its ground {7:0.0} to {8:0.0} m, its way laid {9:0.0} to {10:0.0} m; of all the streets\' points {11} of {12} on ground under 1 m", m.name, m.kind, m.Length, a0.x, a0.z, a1.x, a1.z, gmin, gmax, ymin, ymax, low, all);'));
+  await ev(`Sky.Instance.ShiftHour(UnityEngine.Mathf.Repeat(${hour}f - Sky.Instance.hour, 24f)); return 1;`);
+  for (const [name, where] of Object.entries(args.includes('--no-pictures') ? {} : views)) {
+    await ev(`${where} s.enabled = true; s.Fly(true); var look = (at - eye).normalized; s.Strand(eye - UnityEngine.Vector3.up * s.standHeight, UnityEngine.Mathf.Atan2(look.x, look.z) * UnityEngine.Mathf.Rad2Deg); s.TestLook(() => at); return 1;`);
+    await editor.frames(30);
+    await editor.until('return Islands.Instance.Ready;', { seconds: 60, every: 500, what: 'the island raised' }).catch(() => 0);
+    await editor.frames(20);
+    await editor.capture(path.join(folder, `${name}.png`));
+    console.log(`  ${name} -> ${path.join(folder, name + '.png')}`);
+  }
+  await ev('s.TestLook(() => null); s.Fly(false); return 1;');
+  if (args.includes('--walk')) {
+    console.log(await ev('s.TestLook(() => null); s.Fly(false); s.Strand(c.QuayMiddle(), c.FacingInland); var net = new CityNetwork(p); var (a, b, metres) = net.Farthest(); var start = net.Nearest(p.quay); var route = net.Route(start, a); float toA = 0f; for (int k = 1; k < route.Count; k++) toA += (route[k] - route[k - 1]).magnitude; var ab = net.Route(a, b); for (int k = 1; k < ab.Count; k++) route.Add(ab[k]); var way = new System.Collections.Generic.List<UnityEngine.Vector3>(); var qe = c.QuayMiddle(); var (qf, qt) = CityPaving.QuayLine(p); way.Add(c.World(new UnityEngine.Vector3(qf.x, c.GroundLocal(qf), qf.y))); foreach (var r in route) way.Add(c.World(new UnityEngine.Vector3(r.x, c.GroundLocal(r), r.y))); CityWalk.Begin(way); return string.Format(inv, "the walk: from the quay to the street nearest it, {0:0} m by the streets to the farthest place from the market, then {1:0} m to the place farthest from that (the plan\'s: {2} points, {3:0} m in all)", toA, metres, way.Count, toA + metres);'));
+    const t0 = Date.now();
+    let said = '';
+    while (Date.now() - t0 < 25 * 60 * 1000) {
+      await editor.seconds(10);
+      said = await ev('var w = CityWalk.Current; return string.Format(inv, "{0}|{1}|{2}|{3:0}|{4:0}|{5}|{6}|{7}|{8}", w.Done, w.Stuck, w.next, w.way.Count, w.walked, w.samples, w.offStreet, w.wet, w.StuckAt);');
+      const [d, st] = said.split('|');
+      if (d === 'True' || st === 'True') break;
+    }
+    const [d, st, next, count, walked, samples, off, wet, stuckAt] = said.split('|');
+    if (st === 'True') {
+      console.log(await ev('var w = CityWalk.Current; var f = w.StuckAt; var loc = new UnityEngine.Vector2(f.x - c.Centre.x, f.z - c.Centre.y); CityStreet near = null; float nd = float.MaxValue; foreach (var st in p.streets) { float d = st.way.Nearest(loc, out _); if (d < nd) { nd = d; near = st; } } var t = w.way[w.next]; var tl = new UnityEngine.Vector2(t.x - c.Centre.x, t.z - c.Centre.y); var dir = (tl - loc).normalized; var sb = new System.Text.StringBuilder(); for (int k = 0; k <= 6; k++) { var q = loc + dir * (k * 0.5f); sb.Append(c.GroundLocal(q).ToString("0.00", inv)).Append(k < 6 ? " " : ""); } bool hit = UnityEngine.Physics.Raycast(f + UnityEngine.Vector3.up * 0.8f, new UnityEngine.Vector3(dir.x, 0f, dir.y), out var h, 1.5f); return string.Format(inv, "stuck on {0} ({1}, {2:0.0} m off it), the ground ahead every 0.5 m: {3}; {4}", near?.name, near?.kind, nd, sb, hit ? "a collider ahead: " + h.collider.name + " at " + h.distance.ToString("0.00", inv) + " m" : "no collider ahead at the knees");'));
+      await editor.capture(path.join(folder, 'walk-stuck.png'));
+    }
+    console.log(`city walk: ${d === 'True' ? 'reached the far end' : st === 'True' ? `STUCK at ${stuckAt}, point ${next} of ${count}` : `not done in 25 minutes, point ${next} of ${count}`}; ${walked} m walked; off the streets ${off} of ${samples} half-seconds, in the water ${wet}`);
+  }
+  done = true;
+} catch (e) { editor.fail(e); }
+finally {
+  await editor.stopPlay().catch(() => { });
+  await editor.evaluate(`UnityEditor.SceneManagement.EditorSceneManager.OpenScene("${world}"); return 1;`).catch(() => { });
+}
+process.exit(done ? 0 : 1);

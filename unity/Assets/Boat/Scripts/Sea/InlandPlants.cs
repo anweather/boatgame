@@ -209,6 +209,7 @@ public static class InlandPlants
         foreach (var q in Footprint(p))
         {
             var world = plan.centre + q;
+            if (plan.bare != null && plan.bare(q)) return false;
             if (plan.villageRound > 0f)
             {
                 var v = world - plan.village;

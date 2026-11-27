@@ -11,6 +11,7 @@
 #   games    the games played with friends: the game post's round and each game's rules
 #   talk     people speaking (D50): who speaks, how talk starts and ends with no button, what they say in their city's voice, asks said aloud, the way; their households, trades and days, and the asks their needs make (K31)
 #   chart    the crew's chart (H10): what the crew has found and how well, its span redrawn smaller as the known world grows, drawn on bark cloth
+#   city     a great city in play (C38): its ground, streets and quay drawn from its plan, and its own scene
 #   islandmaker the island maker (D26): biomes, recipes, an island's shape from its recipe, the landing check; the islands it makes handed to the islands' plan (K02)
 #   landplan the islands' plan: where the islands, their paths, rocks, trees and plants are, as plain sums of the seed
 #            (the land's face: what the sea, the sky, the far field and the shapes may know of the land)
@@ -48,10 +49,11 @@ module land     uses world landplan save sky far sea look patches games
 module life     uses world landplan sky far sea look land patches
 module boats    uses world landplan save sky far sea look land patches
 module ship     uses world landplan save sky far sea look land boats patches
-module player   uses world landplan save sky far sea look land life boats ship patches chart
+module city     uses world landplan save sky far sea look land islandmaker boats
+module player   uses world landplan save sky far sea look land life boats ship patches chart city
 module sound    uses world landplan sky far sea land life boats ship player patches
 module net      uses world landplan save sky far sea look land life boats ship player sound patches chart
-module menu     uses world landplan save sky far sea look land life boats ship player sound net patches chart
+module menu     uses world landplan save sky far sea look land life boats ship player sound net patches chart city
 module measure  uses *
 module editor   uses *
 module tests    uses *
@@ -77,6 +79,7 @@ Scripts/Boats/ShipWalk.cs          boats
 Scripts/Boats/ShipLook.cs          boats
 Scripts/Boats/ShipMesh.cs          boats
 Scripts/Ship/                      ship
+Scripts/City/                      city
 Scripts/Land/                      land
 Scripts/Land/FlaxPull.cs           save
 Scripts/Land/LooseSaved.cs         save
