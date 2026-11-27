@@ -175,6 +175,12 @@ copies), so what is built moves into the world unchanged.
   height, never ground a wave reaches; the core's plan is mended (C41), and until then play leaves out what lies under
   0.6 m, as the Mac did.
 
+## The PC's batch 5 and the washed streets' plan (the curator, 2026-11-27)
+
+- The ship's greatest speed at her pier through a Debug jump is 1.5 m/s against B345's "under 1": accepted, it is her riding the swell at her berth (284 m/s before).
+- C41's picks stand until the user has walked a city: a boardwalk on posts for the giant's back and the stilt city's mud, not streets moved inland; a lee shore takes no less; the quay stays at 1.5 m.
+- The three "stops" T105 proposes (docs/work/test-projects.md) are the user's to rule; none is set.
+
 ## Releases
 
 - 2026-11-24: `v0.0.11-alpha` published at the user's word on 9c67f93a, and `main` moved to it; its slow set: guards 15
