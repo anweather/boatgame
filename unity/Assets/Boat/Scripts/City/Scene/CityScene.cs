@@ -173,6 +173,7 @@ public class CityScene : MonoBehaviour
             Blocks.Add(p, GroundLocal, sea, Plan.slip);
             if (++n % PlotsAFrame == 0) { LaidFrames++; yield return null; }
         }
+        Blocks.Market(Plan, GroundLocal);
         CityHouses.Blocks(root, Plan, Blocks);
         LaidFrames++;
         yield return null;
@@ -180,7 +181,7 @@ public class CityScene : MonoBehaviour
         LaidFrames++;
         yield return null;
         Furniture = new CityFurniture();
-        Furniture.Lay(Plan, GroundLocal);
+        Furniture.Lay(Plan, GroundLocal, Blocks.kept);
         Furniture.Draw(root);
         LaidFrames++;
         Debug.Log("CITY street furniture: " + Furniture.Said());

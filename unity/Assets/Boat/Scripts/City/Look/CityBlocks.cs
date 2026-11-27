@@ -4,7 +4,7 @@ using UnityEngine;
 // A great city's buildings as plain shapes (C39): every plot of its plan (CityPlot) a block of its building's footprint (BuildingWidth by BuildingDepth, at the plot's Building, turned to its front) and its floors' height (FloorHigh a floor) standing on the lowest ground under it with its floor at the plan's (CityPlot.floor, raised to the shore's line by the water, C41; a step up to a door the floor lifts over the ground), with a roof (pitched along its frontage, flat on the great building and the market's) and a door on its front, the street the plan fronts it to; a type drawn from its kit recipe (FromRecipe, C44: the rib house) laid as that recipe instead, seeded by its place (a common type's blueprint and hand by KitBlueprints.Pick, none the same as a neighbour's of its type; another type mirrored by the seed), on its floor over a footing to its foot the size of what its recipe stands on the ground (Underneath: its near parts that reach within UnderneathBelow of its floor), its box kept for the collider; a plot that holds water (a shipyard, a floating or wading building) a roof on posts and no walls, so the water stays open; the yard on the plan's slip (CitySlip, C42) an open shed down its bed, each post on its own ground, and the ship's cradle along her keel's line (keel blocks and shores). Mesh data in the island's frame, a skin each for walls, roofs and doors, and a box a block for its collider. How much of a block lies on a street (OnStreets, against each street's own width) is counted, to be none.
 public sealed class CityBlocks
 {
-    public const float FloorHigh = 3f, RoofPitch = 0.55f, DoorWide = 1.2f, DoorHigh = 2.2f, PostThick = 0.3f, OpenHigh = 5f, FootSink = 0.5f, StepOver = 0.25f, StepDeep = 1.2f, ShedOver = 1f, ShedPostsEvery = 8f, CradleHigh = 0.6f, CradleEvery = 2f, CradleWide = 0.8f, CradleLong = 0.6f, ShoreEvery = 4f, ShoreHigh = 1.6f, ShoreThick = 0.25f;
+    public const float FloorHigh = 3f, RoofPitch = 0.55f, DoorWide = 1.2f, DoorHigh = 2.2f, PostThick = 0.3f, OpenHigh = 5f, WadesUnder = 1.5f, FootSink = 0.5f, StepOver = 0.25f, StepDeep = 1.2f, ShedOver = 1f, ShedPostsEvery = 8f, CradleHigh = 0.6f, CradleEvery = 2f, CradleWide = 0.8f, CradleLong = 0.6f, ShoreEvery = 4f, ShoreHigh = 1.6f, ShoreThick = 0.25f;
 
     public sealed class Skin
     {
@@ -41,10 +41,12 @@ public sealed class CityBlocks
             this.turn = turn;
             this.mirrored = mirrored;
         }
+
+        public bool WalkedInto => recipe.open;
     }
 
-    public static readonly HashSet<string> FromRecipe = new() { "rib house", "kelp hut", "workshop" };
-    public const float KitFootingOver = 0.05f, KitFootingRound = 0.1f, UnderneathBelow = 0.5f;
+    public static readonly HashSet<string> FromRecipe = new() { "rib house", "kelp hut", "workshop", "rib hall", "rib bay market", "spine slip", "try-works", "baleen screen-house", "oil store", "kelp drying racks", "bone carver", "oil seller", "baleen maker", "fishmonger", "inn", "bone store", "bone garden", "fish landing" };
+    public const float MarketClear = 1f, KitFloorOverStreet = 0.3f, KitFootingOver = 0.05f, KitFootingRound = 0.1f, UnderneathBelow = 0.5f;
     public const int PlotSeedFrom = 83, MirroredFrom = 87;
 
     public readonly List<Laid> kits = new();
@@ -74,6 +76,36 @@ public sealed class CityBlocks
         laidBlueprints.Add((mid, p.type.kit, laid));
         mirrored = laid % KitBlueprints.Hands == 1;
         return KitBlueprints.Make(p.type.kitCity, p.type.kit, w, d, seed, laid / KitBlueprints.Hands);
+    }
+
+    public readonly List<(Vector2 mid, Vector2 front, float wide, float deep)> kept = new();
+
+    public void Market(CityPlan plan, System.Func<Vector2, float> ground)
+    {
+        var city = KitBuildings.City(CityThemes.KitOf(plan.theme).id);
+        if (city == null || plan.marketRadius <= 0f) return;
+        var type = System.Array.Find(city.types, t => t.role == BuildingRole.Market);
+        if (type == null || !FromRecipe.Contains(type.name)) return;
+        var front = plan.quay - plan.market;
+        front = front.sqrMagnitude > 1e-6f ? front.normalized : Vector2.up;
+        var side = new Vector2(front.y, -front.x);
+        int seed = Mathf.FloorToInt(Seeded.Unit(PlotSeedFrom, Mathf.RoundToInt(plan.market.x * 4f), Mathf.RoundToInt(plan.market.y * 4f)) * 1e6f);
+        var recipe = KitBuildings.Make(city.id, type.name, type.frontage, type.depth, seed);
+        if (recipe == null) return;
+        var corner = plan.market + front * (type.depth * 0.5f) + side * (type.frontage * 0.5f);
+        kits.Add(new Laid(recipe, new Vector3(corner.x, ground(plan.market), corner.y), Quaternion.LookRotation(new Vector3(-front.x, 0f, -front.y)), false));
+        kept.Add((plan.market, front, type.frontage + MarketClear * 2f, type.depth + MarketClear * 2f));
+    }
+
+    public static bool InKept(IEnumerable<(Vector2 mid, Vector2 front, float wide, float deep)> kept, Vector2 at)
+    {
+        foreach (var k in kept)
+        {
+            var off = at - k.mid;
+            var side = new Vector2(k.front.y, -k.front.x);
+            if (Mathf.Abs(Vector2.Dot(off, side)) <= k.wide * 0.5f && Mathf.Abs(Vector2.Dot(off, k.front)) <= k.deep * 0.5f) return true;
+        }
+        return false;
     }
 
     public static Vector4 Underneath(KitRecipe r, bool mirrored)
@@ -130,8 +162,23 @@ public sealed class CityBlocks
         bool water = HoldsWater(p) || low < seaLevel;
         float foot = water ? Mathf.Max(low, seaLevel - 1f) : low - FootSink;
         float floorAt = water ? Mathf.Max(seaLevel, low) : Mathf.Max(low, p.floor);
+        if (!water && p.type.kit != null && FromRecipe.Contains(p.type.kit))
+            floorAt = Mathf.Max(low, Mathf.Min(floorAt, ground(mid + front * (d * 0.5f)) + KitFloorOverStreet));
         float top = floorAt + Mathf.Max(1, p.type.floors) * FloorHigh;
         float yaw = Mathf.Atan2(side.x, side.y) * Mathf.Rad2Deg;
+        if (water && HoldsWater(p) && low >= seaLevel - WadesUnder)
+        {
+            var wet = Recipe(p, w, d, mid, out bool wetMirrored);
+            if (wet != null)
+            {
+                float at = Mathf.Max(seaLevel, low);
+                var wetCorner = mid + front * (d * 0.5f) + side * (w * 0.5f);
+                kits.Add(new Laid(wet, new Vector3(wetCorner.x, at, wetCorner.y), Quaternion.LookRotation(new Vector3(-front.x, 0f, -front.y)), wetMirrored));
+                open++;
+                blocks.Add(new Block(new Vector3(mid.x, at + HighOf(wet) * 0.5f, mid.y), new Vector3(w, HighOf(wet), d), yaw, true));
+                return;
+            }
+        }
         if (water)
         {
             open++;
@@ -153,6 +200,12 @@ public sealed class CityBlocks
                 Box(walls, new Vector3(at.x, (foot + floorAt) * 0.5f, at.y), side, front, under.z + KitFootingRound * 2f, floorAt - foot, under.w + KitFootingRound * 2f);
             }
             top = floorAt + HighOf(recipe);
+            if (recipe.open)
+            {
+                open++;
+                blocks.Add(new Block(new Vector3(mid.x, (foot + top) * 0.5f, mid.y), new Vector3(w, top - foot, d), yaw, true));
+                return;
+            }
         }
         else
         {
@@ -162,7 +215,7 @@ public sealed class CityBlocks
         var door = mid + front * (d * 0.5f + 0.02f);
         float doorFoot = ground(door);
         if (recipe == null) Quad(doors, new Vector3(door.x, Mathf.Max(floorAt, doorFoot), door.y), side, DoorWide, DoorHigh, front);
-        if (floorAt - doorFoot > StepOver)
+        if (recipe == null && floorAt - doorFoot > StepOver)
         {
             var step = mid + front * (d * 0.5f + StepDeep * 0.5f);
             Box(walls, new Vector3(step.x, (doorFoot + floorAt) * 0.5f, step.y), side, front, DoorWide + 0.4f, floorAt - doorFoot, StepDeep);
@@ -181,6 +234,16 @@ public sealed class CityBlocks
         float top = slip.headHeight + CradleHigh + need.y + ShedOver;
         shedTop = top;
         open++;
+        var yard = Recipe(p, w, d, mid, out bool yardMirrored);
+        if (yard != null)
+        {
+            float run = (slip.shipTo - slip.shipFrom).magnitude, fall = run > 1f ? Mathf.Atan2(slip.keelFrom - slip.keelTo, run) * Mathf.Rad2Deg : 0f;
+            var yardCorner = mid + front * (d * 0.5f) + side * (w * 0.5f);
+            kits.Add(new Laid(yard, new Vector3(yardCorner.x, slip.headHeight, yardCorner.y), Quaternion.LookRotation(new Vector3(-front.x, 0f, -front.y)) * Quaternion.Euler(fall, 0f, 0f), yardMirrored));
+            shedTop = slip.headHeight + HighOf(yard);
+            blocks.Add(new Block(new Vector3(mid.x, shedTop * 0.5f, mid.y), new Vector3(w, shedTop, d), Mathf.Atan2(side.x, side.y) * Mathf.Rad2Deg, true));
+            return;
+        }
         int rows = Mathf.Max(1, Mathf.CeilToInt((d - PostThick) / ShedPostsEvery));
         for (int i = 0; i <= rows; i++)
         {

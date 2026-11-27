@@ -55,8 +55,10 @@ public static class CityHouses
             var all = new GameObject("Buildings from their recipes").transform;
             all.SetParent(houses, false);
             var tiles = new Dictionary<long, (KitMesh near, KitMesh far)>();
+            var walkedInto = new KitMesh { plainBones = true };
             foreach (var k in blocks.kits)
             {
+                if (k.WalkedInto) walkedInto.Add(k.recipe, k.corner, k.turn, k.mirrored);
                 long key = ((long)Mathf.FloorToInt(k.corner.x / BonesTile) << 32) ^ (uint)Mathf.FloorToInt(k.corner.z / BonesTile);
                 if (!tiles.TryGetValue(key, out var t)) tiles[key] = t = (new KitMesh(), new KitMesh { plainBones = true });
                 t.near.Add(k.recipe, k.corner, k.turn, k.mirrored);
@@ -72,6 +74,9 @@ public static class CityHouses
                 lod.SetLODs(new[] { new LOD(BonesNearOver, near), new LOD(BonesFarOver, far) });
                 lod.RecalculateBounds();
             }
+            if (walkedInto.Triangles > 0)
+                foreach (var r in KitDrawn.Draw(all, "Open buildings, solid", walkedInto, true).GetComponentsInChildren<Renderer>())
+                    r.enabled = false;
         }
         var solid = new GameObject("Buildings, solid").transform;
         solid.SetParent(houses, false);

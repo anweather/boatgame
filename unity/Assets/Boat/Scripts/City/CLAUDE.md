@@ -243,6 +243,18 @@ islandmaker boats`; `menu` uses it (the Debug page's row); the player's code nev
   rib house so, any other recipe type mirrored by the seed. `kit.mjs --blueprints` pictures the eight and a street of
   twenty. The kelp hut has two forms (the user, 2026-11-27): the single hut and a pair sharing one porch across both doors on a plot 7.2 m wide or more (`BoneKit.HutFits`; its `extra`), each hut of the pair its own size and height; its `tall` a taller heap, so its four blueprints are two forms by two heights.
 - **Its frames in a build:** `node tools/measure/city/stand.mjs <log>` (after `make/build.mjs`).
+- **Every kind laid (C44, the user's "every kind laid"):** `CityBlocks.FromRecipe` holds all eighteen of the bone city's drawn
+  types. A rib house's plot carries its form and hand from the plan (C47, `plot.form`, `plot.mirrored`); a kelp hut picks.
+  A recipe building's floor stands at most `KitFloorOverStreet` (0.3 m) over the ground at its front's middle (the plan's
+  terraced floor stood some 1 to 3 m over the ground as drawn, a white plinth under each house), its back set into the
+  slope, and no step box (it stood at the plot's middle, away from a hut set left or right). An open recipe (the hall, the
+  works, the shops, the inn) has no box collider but its plain-bone mesh as a hidden collider ("Open buildings, solid"), so
+  it can be walked into. The works by the water and the fish landing are laid as their recipes on their ground or the sea,
+  whichever is higher, where the ground is no more than `WadesUnder` (1.5 m) under it; the spine slip's recipe is laid
+  down its slip, tilted to the keel's fall, in place of the shed and cradle. The plan has no market plot: the rib bay
+  market is laid at the market's middle facing the quay (`CityBlocks.Market`), and the plan's furniture within it and 1 m
+  round is left out (`kept`; the well-head). `city.mjs` counts the recipes' triangles near and far, and has a
+  `fish-landing` view.
 - **The workshop (C44, 16 plots):** the bone city's own (it was the kit's shared `KitWorkshop`, a box walled in rib
   slabs under a flat lean-to): a rib hump under kelp to the ground open at its street end, its back baleen plates, two
   arches or three (`tall`), a kelp awning on two rib posts before it or none (`extra`), the baleen bench on vertebrae and
