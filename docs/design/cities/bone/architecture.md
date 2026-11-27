@@ -20,6 +20,9 @@ whalefall's warmth is 0.4), and the kelp laid over them to the ground keeps it o
 - **The ends** are baleen screens: dark plates stood edge to edge either side of a narrow door (0.9 m wide, 1.9 m
   high in the kit's rib house), light coming through in strips.
 - **The footing**: each arch stands on a vertebra at either side, 0.4 m high; nothing is dug in.
+- *Proposed, not yet ruled:* **coursed walls** away from the street are whole vertebrae laid on their sides end to
+  end, bedded in shingle; a **baleen gable** over a rye mat has a rib rail across it at about 0.4 of its rise; plates
+  stood in the open (the yard's stock) stand on a rib sill, of uneven height, leaning a little, one now and then taken.
 - **The house** (`bone.house`): "a low house of two arches with its roof laid to the ground and screens at the ends";
   in the kit two arches, and sometimes a small back room under two low ribs. A street of them is built in four ways
   (the owner's choice, 2026-11-27), each laid either hand:
