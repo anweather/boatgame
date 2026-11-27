@@ -34,7 +34,7 @@ answer the question first.
   `node tools/work/lint.mjs` checks it: a comment already in the code is a
   warning (they are being taken out, task C02), one on a new or changed
   line is an error and fails the task and the commit
-  (`node tools/work/lint-install.mjs`, once a clone).
+  (`node tools/work/lint-install.mjs`, once a clone; it also puts each commit's cost on it, T103).
 - **The backlog is GitHub's issues** (T72): one issue a task, its write-up
   the body, its status a label; no backlog file is in the repository.
   `node tools/work/backlog.mjs next` says what can be started, `take pc`

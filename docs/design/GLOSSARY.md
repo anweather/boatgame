@@ -153,6 +153,11 @@ and the sailing word follows once in brackets.
 : The birds of one kind that spend the night on one island. They leave after
   dawn, fish by day and are home by dusk (D14).
 
+**Cost trailers** (a commit's cost)
+: The lines under a commit's message that say what the agent work behind it cost (T103, `tools/telemetry/commit-cost.mjs`):
+  `Host-Time`, `Host-Tokens`, `Host-Checks`, `Host-Merging` and the rest, or `Host-Cost: not had (why)`. Cost is counted
+  in **input-token equivalents** (ite): new input + 1.25 x cache write + 0.1 x cache read + 5 x output.
+
 **Core** (the .NET build)
 : The game's code that needs no engine (the weather, the storms, the sea's
   waves, the pace, the islands' plan), built and tested with .NET alone from
