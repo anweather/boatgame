@@ -2,12 +2,12 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-// The city's own scene (C38; the user, 2026-11-26: "Let's get it in a dedicated scene first"): one great city on its island and the sea round it, with the game's own sky, sea, islands, boats and player, and no other island, no village and no start. On waking it has the island maker hand the islands' plan only the city's island (MadeIslands.Only, IslandPlan.SourceAlone) on its seed (Seed, the city of bone on seed 13: the core's CityPlanTests' own); first the raft is put just off the island with the player aboard (OffshoreOff past its reach), as the island maker makes only what lies near the view; once its plan is made (asked for each frame until it is) it puts the raft alongside the quay's end and stands the player (LandCrew, the face the player fills for the land) at the quay's middle facing the city, so the island is raised round them; once raised it lays the city's ground from its plan a few streets a frame (CityPaving: streets, squares and the quay) and stands the player on the quay again, the quay now under them (Ready says so to anyone listening). Started by -city (CityStart) or the Debug page's row.
+// The city's own scene (C38; the user, 2026-11-26: "Let's get it in a dedicated scene first"): one great city on its island and the sea round it, with the game's own sky, sea, islands, boats and player, and no other island, no village and no start. On waking it has the island maker hand the islands' plan only the city's island (MadeIslands.Only, IslandPlan.SourceAlone) on its seed (Seed, the city of bone on seed 13: the core's CityPlanTests' own); first the raft is put just off the island with the player aboard (OffshoreOff past its reach), as the island maker makes only what lies near the view; once its plan is made (asked for each frame until it is) it puts the raft alongside the quay's end and stands the player (LandCrew, the face the player fills for the land) at the quay's middle facing the city, so the island is raised round them; once raised it lays the city from its plan a few streets and plots a frame (CityPaving: streets, squares and the quay; CityBlocks and CityHouses: every building a plain shape, every main and side street's name signs; how much of the buildings lies on a street counted on a worker, OnStreets) and stands the player on the quay again, the quay now under them (Ready says so to anyone listening). Started by -city (CityStart) or the Debug page's row.
 [DefaultExecutionOrder(-900)]
 public class CityScene : MonoBehaviour
 {
-    public const int Seed = 13, StreetsAFrame = 12;
-    public const float OffshoreOff = 150f, ReadyAfter = 0.5f, QuayRoom = 0.4f, FrameLong = 16.6f;
+    public const int Seed = 13, StreetsAFrame = 12, PlotsAFrame = 40;
+    public const float OffshoreOff = 150f, ReadyAfter = 0.5f, QuayRoom = 0.4f, FrameLong = 16.6f, YardDeepest = 2.5f;
     public const string Theme = "bone", SceneName = "City";
 
     public static CityScene Instance { get; private set; }
@@ -16,6 +16,7 @@ public class CityScene : MonoBehaviour
 
     public string theme = Theme;
     public int seed = Seed;
+    public Material letters;
 
     public CityPlan Plan { get; private set; }
     public Vector2 Centre { get; private set; }
@@ -25,6 +26,9 @@ public class CityScene : MonoBehaviour
     public bool Arrived { get; private set; }
     public CityPaving Paving { get; private set; }
     public int LaidFrames { get; private set; }
+    public CityBlocks Blocks { get; private set; }
+    public int SignsLaid { get; private set; }
+    public System.Threading.Tasks.Task<float> OnStreets { get; private set; }
 
     MadeIslands made;
     PlacedIsland placed;
@@ -168,8 +172,29 @@ public class CityScene : MonoBehaviour
         yield return null;
         CityGround.Quay(root, Plan, Sea.Instance != null ? Sea.Instance.level : 0f, GroundLocal);
         LaidFrames++;
+        yield return null;
+        Blocks = new CityBlocks();
+        float sea = Sea.Instance != null ? Sea.Instance.level : 0f;
+        n = 0;
+        foreach (var p in Plan.plots)
+        {
+            Blocks.Add(p, GroundLocal, sea);
+            if (++n % PlotsAFrame == 0) { LaidFrames++; yield return null; }
+        }
+        CityHouses.Blocks(root, Plan, Blocks);
+        LaidFrames++;
+        yield return null;
+        SignsLaid = CityHouses.Signs(root, Plan, GroundLocal, letters);
+        LaidFrames++;
+        var plan = Plan;
+        var counted = Blocks;
+        OnStreets = System.Threading.Tasks.Task.Run(() =>
+        {
+            counted.CountOnStreets(plan);
+            return counted.onStreets;
+        });
         Laid = true;
-        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY laid: {0} streets ({1:0} m, {4:0} m of them left out under the sea), {2} squares and the quay over {3} frames", Paving.streets, Paving.metres, Paving.squares, LaidFrames, Paving.wet));
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY laid: {0} streets ({1:0} m, {4:0} m of them left out under the sea), {2} squares, the quay, {5} buildings ({6} open over water) and {7} street signs over {3} frames", Paving.streets, Paving.metres, Paving.squares, LaidFrames, Paving.wet, Blocks.blocks.Count, Blocks.open, SignsLaid));
     }
 
     public Vector3 QuayMiddle()
@@ -227,6 +252,26 @@ public class CityScene : MonoBehaviour
         }
         b.MakeFast(null, 0f);
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY {0} laid alongside the quay, {1:0.0} m off its side", b.name, BerthOff(b)));
+    }
+
+    public bool LayInYard(Boat b)
+    {
+        var yard = Plan != null ? Plan.shipyard : null;
+        if (yard == null || b == null) return false;
+        float sea = Sea.Instance != null ? Sea.Instance.level : 0f;
+        float bed = GroundLocal(yard.Building);
+        if (bed > sea - YardDeepest)
+        {
+            Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY the {0} is dry: its ground {1:0.0} m against the sea (under {2:0.0} m wanted to float her); {3} not laid there", yard.type.name, bed - sea, -YardDeepest, b.name));
+            return false;
+        }
+        var front = yard.front.sqrMagnitude > 1e-6f ? yard.front.normalized : Vector2.up;
+        var at = World(new Vector3(yard.Building.x, 0f, yard.Building.y));
+        var turn = Quaternion.LookRotation(new Vector3(-front.x, 0f, -front.y));
+        if (OwnRafts.Instance != null) OwnRafts.Instance.Lay(b, at, turn);
+        b.MakeFast(null, 0f);
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY {0} laid in the {1} ({2:0} by {3:0} m)", b.name, yard.type.name, yard.BuildingWidth, yard.BuildingDepth));
+        return true;
     }
 
     void LayRaft(Vector3 at, Quaternion turn)

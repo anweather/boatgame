@@ -1436,6 +1436,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CityScene
   theme: bone
   seed: 13
+  letters: {fileID: 2100000, guid: a9a2d1a7b2bbf44b39b4438abde2e85b, type: 2}
 --- !u!1 &3569216935591000
 GameObject:
   m_ObjectHideFlags: 0

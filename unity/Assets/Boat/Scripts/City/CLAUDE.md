@@ -31,6 +31,22 @@ islandmaker boats`; `menu` uses it (the Debug page's row); the player's code nev
   so the grass (`Look/GrassPlan.Clear`), the rocks (`IslandRocks`, a rock's middle and 2.5 m round) and the beach and
   inland plants keep off them from the first raising.
 
+## Its buildings and signs (C39)
+
+- **Every building a plain shape (`CityBlocks`, plain; `CityHouses` draws it):** each plot's building (`CityPlot.Building`,
+  `BuildingWidth` by `BuildingDepth`, turned to its front) a block 3 m a floor high on the lowest ground under it, a
+  pitched roof along its frontage (flat on the great building and the market's), a dark door on its front; a plot that
+  holds water (a shipyard, a floating or wading building, or one whose ground is under the sea) a roof on posts and no
+  walls. Walls and roofs in the city's own colours (its materials' entries as `CityLooks.ColourOf` colours them), three
+  meshes for the whole city drawn from both sides, a box collider a walled block. The same three meshes are the city
+  from any distance, so its skyline does not change as one sails in.
+- **Street signs:** each of the plan's street-corner signs (both ends of every signed street) a post 0.6 m beside the
+  street and 2 m in from its end, a board across the way lettered on both faces with the street's name (`TextMesh`, in
+  the scene's own "City letters" material: URP's unlit, clipped by the font's alpha and its back culled, as the font's
+  own material draws through the board).
+- **A yard:** `CityScene.LayInYard` lays a boat in the plan's shipyard when its ground is 2.5 m or more under the sea
+  (`YardDeepest`), and says it is dry otherwise.
+
 ## Seen (Mac, Editor; `tools/measure/city/city.mjs <folder> [--walk]`)
 
 - Mawas (bone, seed 13): 224 streets, 13.6 km, no squares in its plan, 328 plots; laid over 21 frames; 1.1 km of street
@@ -51,7 +67,15 @@ islandmaker boats`; `menu` uses it (the Debug page's row); the player's code nev
   hulls' step), the rest outside our code; on this Mac most frames are over 16.6 ms at 2560x1440 (its graphics card; the
   bar is the PC's, C40).
 
+- C39: 328 buildings of the plan's 328 plots, 4 of them open over water; none on a street (0 m2, each street's own
+  width, counted on a worker, `CityScene.OnStreets`); 122 signs of 122, read in pictures from 10 m ("Satal Street",
+  "Modu Street", "Kehos Street", "Nemupas Street"); the walk still reaches the end (2,893 m, dry); bone's spine slip
+  stands on dry beach and grass (its ground over the sea), so no ship lies in it (a question for the curator); the
+  frames in a build (`-city -city-stand`, Mac, 2560x1440): on the main street the middle 39.1 ms (26 fps), from the
+  sea 300 m off 44.9 ms (22 fps), against the Mac's kept lines `island` 18 to `aboard-fair` 24 and `fair-sea` 22;
+  hitches of about 240 ms in the slowest 1% of both (C40's).
+
 ## Not yet
 
-- Buildings (C39), arriving under 16.6 ms and two players
+- Each building's own design (its kit recipe), arriving under 16.6 ms and two players
   (C40); the city in the world (after the user has walked the scene).
