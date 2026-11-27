@@ -148,6 +148,13 @@ New ones are added here by the curator, newest last.
 - T97, the curator: a task's own proof may run the picked set **by file**; a batch's merge and the nightly run the whole set. The heaviest classes are marked long as T17 says, and the tools' tests that need a build are skipped on a machine with none (T100).
 - **The chart's cord reads the crew's slowest boat**: the boats' fair-weather pace moves to where the player's code may reach it (the boats' own data), not by letting the player's module use the goals'.
 
+## Alpha 0.0.13 published with its known faults (the user, 2026-11-26)
+
+Asked with the release checks' failures named (the ship thrown at her pier after some Debug page jumps, B345; the
+stutter arriving at the city and the gorge island; three long core tests off their kept numbers, T101), the user chose
+"Publish now": the usual alpha pre-release, the faults under Known, their fixes for 0.0.14. The reference pictures
+(24 views and the builder's faults list) were sent to the user; none is approved.
+
 ## Releases
 
 - 2026-11-24: `v0.0.11-alpha` published at the user's word on 9c67f93a, and `main` moved to it; its slow set: guards 15
