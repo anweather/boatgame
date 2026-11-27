@@ -349,8 +349,8 @@ public static class BoneKit
         r.Door(x0 + w * 0.5f, 4f, 3f, z0);
         foreach (float z in new[] { z0 + 2.2f, z0 + d - 2.2f })
         {
-            for (float x = x0 + 1f; x + 3f < x0 + w - 0.2f; x += 4f) KitParts.Arch(r, Rib, null, x, x + 3f, z, 0.2f, 0f, 0f, 3.2f, 0.18f, true);
-            KitParts.Panel(r, Kelp, new Vector3(x0 + 0.6f, 2.9f, z - 1.6f), new Vector3(x0 + w - 0.6f, 3f, z + 1.6f));
+            for (float x = x0 + 1f; x + 3f < x0 + w - 0.2f; x += 4f) KitParts.Arch(r, Rib, Vertebra, x, x + 3f, z, 0.2f, 0f, 0.3f, 2.85f, 0.18f, true);
+            KelpAwning(r, x0 + 0.6f, x0 + w - 0.6f, z - 1.6f, z + 1.6f, 3.1f);
         }
         r.Inside = true;
         var stall = KitBuildings.Furniture(Id, "kelp stall");
