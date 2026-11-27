@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A great city's buildings as plain shapes (C39): every plot of its plan (CityPlot) a block of its building's footprint (BuildingWidth by BuildingDepth, at the plot's Building, turned to its front) and its floors' height (FloorHigh a floor) standing on the lowest ground under it, with a roof (pitched along its frontage, flat on the great building and the market's) and a door on its front, the street the plan fronts it to; a plot that holds water (a shipyard, a floating or wading building) a roof on posts and no walls, so the water stays open. Mesh data in the island's frame, a skin each for walls, roofs and doors, and a box a block for its collider. How much of a block lies on a street (OnStreets, against each street's own width) is counted, to be none.
+// A great city's buildings as plain shapes (C39): every plot of its plan (CityPlot) a block of its building's footprint (BuildingWidth by BuildingDepth, at the plot's Building, turned to its front) and its floors' height (FloorHigh a floor) standing on the lowest ground under it with its floor at the plan's (CityPlot.floor, raised to the shore's line by the water, C41; a step up to a door the floor lifts over the ground), with a roof (pitched along its frontage, flat on the great building and the market's) and a door on its front, the street the plan fronts it to; a plot that holds water (a shipyard, a floating or wading building) a roof on posts and no walls, so the water stays open. Mesh data in the island's frame, a skin each for walls, roofs and doors, and a box a block for its collider. How much of a block lies on a street (OnStreets, against each street's own width) is counted, to be none.
 public sealed class CityBlocks
 {
-    public const float FloorHigh = 3f, RoofPitch = 0.55f, DoorWide = 1.2f, DoorHigh = 2.2f, PostThick = 0.3f, OpenHigh = 5f, FootSink = 0.5f;
+    public const float FloorHigh = 3f, RoofPitch = 0.55f, DoorWide = 1.2f, DoorHigh = 2.2f, PostThick = 0.3f, OpenHigh = 5f, FootSink = 0.5f, StepOver = 0.25f, StepDeep = 1.2f;
 
     public sealed class Skin
     {
@@ -29,7 +29,7 @@ public sealed class CityBlocks
 
     public readonly Skin walls = new(), roofs = new(), doors = new();
     public readonly List<Block> blocks = new();
-    public int open;
+    public int open, steps;
     public float onStreets;
 
     public static bool HoldsWater(CityPlot p) => p.type.water || p.type.floating || p.type.wades || p.type.role == BuildingRole.Shipyard;
@@ -51,7 +51,8 @@ public sealed class CityBlocks
         low = Mathf.Min(low, ground(mid));
         bool water = HoldsWater(p) || low < seaLevel;
         float foot = water ? Mathf.Max(low, seaLevel - 1f) : low - FootSink;
-        float top = (water ? Mathf.Max(seaLevel, low) : low) + Mathf.Max(1, p.type.floors) * FloorHigh;
+        float floorAt = water ? Mathf.Max(seaLevel, low) : Mathf.Max(low, p.floor);
+        float top = floorAt + Mathf.Max(1, p.type.floors) * FloorHigh;
         float yaw = Mathf.Atan2(side.x, side.y) * Mathf.Rad2Deg;
         if (water)
         {
@@ -66,7 +67,13 @@ public sealed class CityBlocks
         Roof(p, mid, side, front, w, d, top);
         var door = mid + front * (d * 0.5f + 0.02f);
         float doorFoot = ground(door);
-        Quad(doors, new Vector3(door.x, Mathf.Max(doorFoot, low), door.y), side, DoorWide, DoorHigh, front);
+        Quad(doors, new Vector3(door.x, Mathf.Max(floorAt, doorFoot), door.y), side, DoorWide, DoorHigh, front);
+        if (floorAt - doorFoot > StepOver)
+        {
+            var step = mid + front * (d * 0.5f + StepDeep * 0.5f);
+            Box(walls, new Vector3(step.x, (doorFoot + floorAt) * 0.5f, step.y), side, front, DoorWide + 0.4f, floorAt - doorFoot, StepDeep);
+            steps++;
+        }
         blocks.Add(new Block(new Vector3(mid.x, (foot + top) * 0.5f, mid.y), new Vector3(w, top - foot, d), yaw, false));
     }
 

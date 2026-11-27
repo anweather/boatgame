@@ -22,10 +22,13 @@ islandmaker boats`; `menu` uses it (the Debug page's row); the player's code nev
   stood on the quay again.
 - **The ground (`CityPaving`, plain; `CityGround` draws it):** every street a ribbon a few centimetres over the
   island's own ground, as wide as its way, sampled every 2 m, paved (the kit's stone) for main streets and streets,
-  trodden earth for lanes; left out where its ground is under `DryAbove` (0.6 m) over the sea, where the waves run up
-  (`wet` counts those metres); squares a grid over their area; the quay a plank deck from 4 m inland of its landing out
+  trodden earth for lanes, all of it drawn: since C41 the plan raises every street by the water to its line on fills
+  (`CityPlan.waterfront`), and `wet` counts the metres whose middle's ground is still under that line (a check); squares a grid over their area; the quay a plank deck from 4 m inland of its landing out
   to its end (`CityPaving.QuayLine`) at the plan's freeboard (1.5 m over the sea), 8 m wide, solid (a box collider), on
-  piles to the bed. The streets have no collider of their own: the island's ground is under them.
+  piles to the bed. The streets have no collider of their own: the island's ground is under them. The plan's waterfront
+  (C41): a stone wall along each quay stretch's sea edge with bollards at its moorings, a boardwalk a plank deck on
+  posts (the giant's and the stilt city's), each solid; buildings stand on their raised floors with a step up to a
+  door; `CityBare` keeps the plants 5 m off each embankment's line, where its banks reach.
 - **The streets kept bare (`../IslandMaker/CityBare`):** the island maker gives a city island's plan a mask of its
   streets (1 m cells, each street's width and 1.5 m beside, `IslandPlan.bare`, in the island's frame) when it makes it,
   so the grass (`Look/GrassPlan.Clear`), the rocks (`IslandRocks`, a rock's middle and 2.5 m round) and the beach and
@@ -49,9 +52,11 @@ islandmaker boats`; `menu` uses it (the Debug page's row); the player's code nev
 
 ## Seen (Mac, Editor; `tools/measure/city/city.mjs <folder> [--walk]`)
 
-- Mawas (bone, seed 13): 224 streets, 13.6 km, no squares in its plan, 328 plots; laid over 21 frames; 1.1 km of street
-  left out under 0.6 m (its main street, Pel Street, 48 m by the water near the island's middle, lies on ground 0.1 to
-  0.3 m over the sea: the core's plan, a question for the curator).
+- Mawas (bone, seed 13): 224 streets, 13.6 km, no squares in its plan, 328 plots; laid over 21 frames (31 with its
+  buildings). Before C41, 1.1 km of street lay under 0.6 m and was left out; since, none is left out, the main street
+  runs on an embankment over the sea, 17 quay wall pieces (27 m) and 3 bollards stand at its quay, and 410 m of street
+  still has its middle's ground under the line as drawn: the ground's grid (`MadeGround`) smooths the plan's narrow
+  fills, by up to 0.57 m under Mora Lane (2,576 m of street laid 0.1 m or more over the ground as drawn).
 - The pictures: from the sea 1 km and 300 m off the quay's end, from the quay, down the main street and the highest
   back lane, from 250 m above (`unity/Builds/pictures/C38/`).
 - The walk (`CityWalk`, a measurer): from the quay along the core's route (`CityNetwork.Route`) to the place farthest from the

@@ -7,7 +7,7 @@ using UnityEngine;
 public class CityScene : MonoBehaviour
 {
     public const int Seed = 13, StreetsAFrame = 12, PlotsAFrame = 40;
-    public const float OffshoreOff = 150f, ReadyAfter = 0.5f, QuayRoom = 0.4f, FrameLong = 16.6f, YardDeepest = 2.5f, HitchOver = 33f;
+    public const float OffshoreOff = 150f, ReadyAfter = 0.5f, QuayRoom = 0.4f, FrameLong = 16.6f, YardDeepest = 2.5f, LineWithin = 0.05f, HitchOver = 33f;
     public const int HitchesKept = 200;
     public const string Theme = "bone", SceneName = "City";
 
@@ -29,6 +29,7 @@ public class CityScene : MonoBehaviour
     public int LaidFrames { get; private set; }
     public CityBlocks Blocks { get; private set; }
     public int SignsLaid { get; private set; }
+    public string Waterfront { get; private set; } = "";
     public System.Threading.Tasks.Task<float> OnStreets { get; private set; }
 
     MadeIslands made;
@@ -161,6 +162,8 @@ public class CityScene : MonoBehaviour
         return false;
     }
 
+    public float Line => (Plan.reach > float.NegativeInfinity ? Plan.reach : (Sea.Instance != null ? Sea.Instance.level : 0f)) + CityShore.Margin - LineWithin;
+
     public float GroundLocal(Vector2 local) => Island != null ? Island.Height(local + Centre) : 0f;
 
     public Vector3 World(Vector3 local) => new Vector3(local.x + Centre.x, local.y, local.z + Centre.y);
@@ -174,7 +177,7 @@ public class CityScene : MonoBehaviour
         int n = 0;
         foreach (var s in Plan.streets)
         {
-            Paving.Street(s, GroundLocal, Sea.Instance != null ? Sea.Instance.level : 0f);
+            Paving.Street(s, GroundLocal, Line);
             if (++n % StreetsAFrame == 0) { LaidFrames++; yield return null; }
         }
         foreach (var a in Plan.areas) Paving.Square(a, GroundLocal);
@@ -184,6 +187,7 @@ public class CityScene : MonoBehaviour
         LaidFrames++;
         yield return null;
         CityGround.Quay(root, Plan, Sea.Instance != null ? Sea.Instance.level : 0f, GroundLocal);
+        Waterfront = CityGround.Waterfront(root, Plan, Sea.Instance != null ? Sea.Instance.level : 0f, GroundLocal);
         LaidFrames++;
         yield return null;
         Blocks = new CityBlocks();
@@ -207,7 +211,7 @@ public class CityScene : MonoBehaviour
             return counted.onStreets;
         });
         Laid = true;
-        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY laid: {0} streets ({1:0} m, {4:0} m of them left out under the sea), {2} squares, the quay, {5} buildings ({6} open over water) and {7} street signs over {3} frames", Paving.streets, Paving.metres, Paving.squares, LaidFrames, Paving.wet, Blocks.blocks.Count, Blocks.open, SignsLaid));
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY laid: {0} streets ({1:0} m, {4:0} m of them under the plan's line, {9:0} m laid by the plan over the ground as drawn), the waterfront ({8}), {2} squares, the quay, {5} buildings ({6} open over water) and {7} street signs over {3} frames", Paving.streets, Paving.metres, Paving.squares, LaidFrames, Paving.wet, Blocks.blocks.Count, Blocks.open, SignsLaid, Waterfront, Paving.raised));
     }
 
     public Vector3 QuayMiddle()

@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A great city's ground in play (C38) as plain sums: its streets, squares and quay drawn from its plan (CityPlan) on the island's own ground, each a skin a few centimetres over the ground it lies on, in the island's frame (the plan's own); a street a ribbon along its way's points, as wide as its way, sampled every Step, left out where its ground is not DryAbove the sea (where a street runs down a beach to the quay's landing; wet counts those metres); a square a grid over its area; the quay a deck from the landing out to its end at the plan's freeboard. Which surface each takes is its kind: Paved, Trodden or Planked. Mesh data only: the component (CityGround) makes the meshes.
+// A great city's ground in play (C38) as plain sums: its streets, squares and quay drawn from its plan (CityPlan) on the island's own ground, each a skin a few centimetres over the ground it lies on, in the island's frame (the plan's own); a street a ribbon along its way's points, as wide as its way, sampled every Step, all of it drawn on the island's ground; the plan raises every street by the water to its line (C41), and wet counts the metres whose middle's ground is still under that line, a check that should read 0; raised counts the metres whose way the plan laid RaisedOver above the ground as drawn (the ground's grid smooths the plan's narrow fills); a square a grid over its area; the quay a deck from the landing out to its end at the plan's freeboard. Which surface each takes is its kind: Paved, Trodden or Planked. Mesh data only: the component (CityGround) makes the meshes.
 public sealed class CityPaving
 {
     public enum Surface { Paved, Trodden, Planked }
 
-    public const float DryAbove = 0.6f, Above = 0.05f, Step = 2f, SquareStep = 2f, QuayWide = 8f, QuayThick = 0.4f;
+    public const float RaisedOver = 0.1f, Above = 0.05f, Step = 2f, SquareStep = 2f, QuayWide = 8f, QuayThick = 0.4f;
 
     public sealed class Skin
     {
@@ -20,7 +20,7 @@ public sealed class CityPaving
 
     public readonly Dictionary<Surface, Skin> skins = new();
     public int streets, squares;
-    public float metres, wet;
+    public float metres, wet, raised;
 
     public Skin Of(Surface s)
     {
@@ -30,25 +30,32 @@ public sealed class CityPaving
 
     public static Surface SurfaceOf(CityStreet s) => s.rank == RoadRank.Lane || s.kind == CityStreetKind.Lane ? Surface.Trodden : Surface.Paved;
 
-    public void Street(CityStreet street, System.Func<Vector2, float> ground, float seaLevel = float.NegativeInfinity)
+    public void Street(CityStreet street, System.Func<Vector2, float> ground, float lineHeight = float.NegativeInfinity)
     {
         var pts = street.way.points;
         if (pts.Count < 2) return;
         var k = Of(SurfaceOf(street));
         float half = Mathf.Max(0.6f, street.way.halfWidth);
         var line = new List<Vector2>();
+        var laid = new List<float>();
         line.Add(new Vector2(pts[0].x, pts[0].z));
+        laid.Add(pts[0].y);
         for (int i = 1; i < pts.Count; i++)
         {
             var a = new Vector2(pts[i - 1].x, pts[i - 1].z);
             var b = new Vector2(pts[i].x, pts[i].z);
             float len = (b - a).magnitude;
             int n = Mathf.Max(1, Mathf.CeilToInt(len / Step));
-            for (int j = 1; j <= n; j++) line.Add(Vector2.Lerp(a, b, j / (float)n));
+            for (int j = 1; j <= n; j++)
+            {
+                line.Add(Vector2.Lerp(a, b, j / (float)n));
+                laid.Add(Mathf.Lerp(pts[i - 1].y, pts[i].y, j / (float)n));
+            }
         }
         int first = k.Count;
         float along = 0f;
         var dry = new bool[line.Count];
+        float line_ = lineHeight;
         for (int i = 0; i < line.Count; i++)
         {
             var dir = (i + 1 < line.Count ? line[i + 1] : line[i]) - (i > 0 ? line[i - 1] : line[i]);
@@ -58,8 +65,9 @@ public sealed class CityPaving
             if (i > 0) along += (line[i] - line[i - 1]).magnitude;
             var l = line[i] - side;
             var r = line[i] + side;
-            float gl = ground(l), gr = ground(r);
-            dry[i] = Mathf.Min(gl, gr, ground(line[i])) > seaLevel + DryAbove;
+            float gl = ground(l), gr = ground(r), gm = ground(line[i]);
+            if (laid[i] > gm + RaisedOver) raised += Step;
+            dry[i] = gm > line_;
             k.vertices.Add(new Vector3(l.x, gl + Above, l.y));
             k.vertices.Add(new Vector3(r.x, gr + Above, r.y));
             k.uvs.Add(new Vector2(0f, along / (half * 2f)));
@@ -67,11 +75,7 @@ public sealed class CityPaving
         }
         for (int i = 0; i + 1 < line.Count; i++)
         {
-            if (!dry[i] || !dry[i + 1])
-            {
-                wet += (line[i + 1] - line[i]).magnitude;
-                continue;
-            }
+            if (!dry[i] || !dry[i + 1]) wet += (line[i + 1] - line[i]).magnitude;
             int a = first + i * 2;
             k.triangles.Add(a); k.triangles.Add(a + 2); k.triangles.Add(a + 1);
             k.triangles.Add(a + 1); k.triangles.Add(a + 2); k.triangles.Add(a + 3);
