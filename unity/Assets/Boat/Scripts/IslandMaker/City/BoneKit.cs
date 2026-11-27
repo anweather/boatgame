@@ -568,7 +568,7 @@ public static class BoneKit
     }
 
     const int VaultGrowth = 102;
-    const float VaultDrum = 0.78f, VaultIn = 0.3f;
+    const float VaultDrum = 0.78f, VaultIn = 0.15f;
 
 
     static void Racks(KitRecipe r)
