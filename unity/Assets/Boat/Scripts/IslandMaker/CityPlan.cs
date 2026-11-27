@@ -63,6 +63,9 @@ public sealed class CityPlot
     public Vector2 at, front;
     public float width, depth, floor;
     public string quarter, name, sign;
+    public int form = -1;
+    public bool mirrored;
+    public CityStreet street;
 
     public bool Open => type.open;
 
@@ -70,9 +73,11 @@ public sealed class CityPlot
 
     public Vector2 Building => at + front * (depth * 0.5f - BuildingDepth * 0.5f);
 
-    public float BuildingWidth => Mathf.Min(type.width, width);
+    public HouseForm Form => form >= 0 && type.forms != null && form < type.forms.Length ? type.forms[form] : null;
 
-    public float BuildingDepth => Mathf.Min(type.depth, depth);
+    public float BuildingWidth => Mathf.Min(Form?.width ?? type.width, width);
+
+    public float BuildingDepth => Mathf.Min(Form?.depth ?? type.depth, depth);
 
     public IEnumerable<Vector2> Points(float step, bool building = false)
     {
@@ -208,6 +213,7 @@ public sealed class CityWork
     public System.Func<CityStreet, bool> serves = _ => true;
     public float narrow, shallow;
     public int spare;
+    public readonly Dictionary<CityStreet, List<CityPlot>> formed = new();
 
     public CityWork(IslandShape shape, CityPlan plan, int seed)
     {
@@ -379,6 +385,14 @@ public sealed class CityWork
     {
         var p = new CityPlot { type = type, at = at, front = front.normalized, width = width, depth = depth };
         if ((reach != null && !reach(at)) || !Fits(p)) return null;
+        MarkPlot(p);
+        plan.plots.Add(p);
+        return p;
+    }
+
+    public CityPlot PutBack(CityPlot p)
+    {
+        if ((reach != null && !reach(p.at)) || !Fits(p)) return null;
         MarkPlot(p);
         plan.plots.Add(p);
         return p;
@@ -583,10 +597,14 @@ public sealed class CityWork
             }
     }
 
+    public bool Placed(CityPlot p) => marked.ContainsKey(p);
+
     public int FrontAlong(CityStreet s, int side, System.Func<Vector2, BuildingType> pick, float frontage, float depth, int most, float from = 0f)
     {
         if (most <= 0 || s.kind == CityStreetKind.Bridge) return 0;
         var pts = s.way.points;
+        var first = pick(new Vector2(pts[0].x, pts[0].z));
+        if (first?.forms != null) return HouseForms.FrontAlong(this, s, side, first, depth, most, from);
         float half = s.way.halfWidth + CityPlans.StreetClear + CityPlans.PlotGap;
         int placed = 0;
         float walked = 0f, next = from + frontage * 0.5f;

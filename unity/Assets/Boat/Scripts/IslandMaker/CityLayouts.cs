@@ -149,12 +149,14 @@ public static class CityLayouts
         if (!theme.afloat) RoadOut(w, great);
         QuayRoad(w);
         JoinMajors(w);
+        CityMajors.Apart(w);
         JoinEnds(w);
         plan.rungs = Rungs(w, false);
         plan.knits = Knit(w, false);
         w.reach = p => (p - plan.market).magnitude <= MarketWalk && plan.streets.Exists(s => s.rank == RoadRank.Major && s.kind != CityStreetKind.Bridge && s.way.Nearest(p, out _) <= MajorWalk);
         Works(w);
         Ensure(w);
+        CityMajors.Apart(w);
         Houses(w);
         Rank(w);
         Shops(w);
@@ -162,6 +164,8 @@ public static class CityLayouts
         Workshops(w);
         Fronting(w);
         plan.knits += Knit(w, true);
+        CityMajors.Apart(w);
+        HouseForms.Balance(w);
         NameAll(w);
         Quarters(w);
         Sign(w);
@@ -1279,7 +1283,7 @@ public static class CityLayouts
         var order = new List<CityStreet>(plan.streets.FindAll(s => s.kind != CityStreetKind.Bridge && w.serves(s)));
         order.Sort((a, b) => (Mid(a) - plan.market).sqrMagnitude.CompareTo((Mid(b) - plan.market).sqrMagnitude));
         int got = Along(order, narrow, depth, !FaceBound(theme));
-        if (got > 0) plan.gave.Add($"{got} houses on narrower plots ({narrow:0.#} m fronts, from {frontage:0.#} m){(FaceBound(theme) ? "" : " on both sides of every street and lane")}");
+        if (got > 0) plan.gave.Add(house.forms != null ? $"{got} more houses at their forms' widths{(FaceBound(theme) ? "" : " on both sides of every street and lane")}" : $"{got} houses on narrower plots ({narrow:0.#} m fronts, from {frontage:0.#} m){(FaceBound(theme) ? "" : " on both sides of every street and lane")}");
         placed += got;
         for (int round = 0; round < InfillRounds && placed < want; round++)
         {
@@ -1428,7 +1432,7 @@ public static class CityLayouts
         return Vector2.Dot(Perp(along), toHead) >= 0f ? 1 : -1;
     }
 
-    static Vector2 Mid(CityStreet s)
+    public static Vector2 Mid(CityStreet s)
     {
         var p = s.way.points[s.way.points.Count / 2];
         return new Vector2(p.x, p.z);
@@ -1867,7 +1871,7 @@ public static class CityLayouts
         var plan = w.plan;
         var line = CityWork.Line(from, to);
         var away = InTheWay(plan, line);
-        if (away.Count == 0 || away.Count > RungMostHouses || away.Exists(x => x.type != house || x == plan.great || x == plan.shipyard)) return null;
+        if (away.Count == 0 || away.Count > (house.forms != null ? HouseForms.RungMostHouses : RungMostHouses) || house.forms != null && !HouseForms.Spared(plan, away) || away.Exists(x => x.type != house || x == plan.great || x == plan.shipyard)) return null;
         foreach (var x in away) w.Unplace(x);
         made = Join(w, from, to, cliffs);
         if (made != null)
@@ -1875,15 +1879,18 @@ public static class CityLayouts
             int got = 0;
             foreach (int side in new[] { 1, -1 })
                 got += w.FrontAlong(made, side, _ => house, w.narrow, w.shallow, away.Count - got);
+            var elsewhere = house.forms != null && got + w.spare < away.Count ? HouseForms.Elsewhere(w, made, house, away.Count - got - w.spare) : new List<CityPlot>();
+            got += elsewhere.Count;
             if (got + w.spare >= away.Count)
             {
                 w.spare += got - away.Count;
                 return made;
             }
+            foreach (var x in elsewhere) w.Unplace(x);
             foreach (var x in w.plan.plots.FindAll(x => x.type == house && FrontsOnly(w.plan, x, made))) w.Unplace(x);
             w.Take(made);
         }
-        foreach (var x in away) w.Put(x.type, x.at, x.front, x.width, x.depth);
+        foreach (var x in away) w.PutBack(x);
         return null;
     }
 

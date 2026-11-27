@@ -130,6 +130,12 @@ and the sailing word follows once in brackets.
 : One fixed hour of each game day on the giant's back, the same every day of a world and set by its seed (K31,
   `CityDay.StillFrom`): the stalls fold half an hour before, and through it nobody walks.
 
+**House form** and its **hand**
+: One of the shapes a city's house is built in (C47, the owner's choice for the bone city's rib house: low end-on,
+  loft, side-on, double), with the plot it needs, width along the street by depth back from it; the **hand** is whether
+  it is laid mirrored. A city's plan lays each house plot for a form and a hand, as wide as its form, mixed along a
+  street by the seed (`HouseForms`, `CityPlot.form`, `mirrored`).
+
 **Open plot** and **front**
 : In a city's plan (C30), a plot whose building has an inside to walk into (the great building, the market's shops, the
   inn) and one that is a front only (an ordinary house).
