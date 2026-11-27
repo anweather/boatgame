@@ -83,7 +83,6 @@ Shader "Boat/Sail"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitForwardPass.hlsl"
             #include "SailSeeThrough.hlsl"
-            #define KIT_PATCH_HOLES_CUT
             #include "KitPatches.hlsl"
 
             void SailForwardFragment(
