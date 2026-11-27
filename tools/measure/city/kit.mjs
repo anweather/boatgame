@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-// A city's building kit drawn one kind at a time on the city's workbench (C45, C44, T111; the user's "one building at a time ... a dedicated scene per building type ... 4 variations"): in the open Editor, in edit mode (no Play mode), the workbench scene (Scenes/Modules/CityWorkbench.unity: the building kit, a lit pad, a 1.8 m figure, a camera; WorkbenchPart) opened, each building type laid as its recipe's variations side by side (four by default, the variants a street of them takes from the seed, KitBuildings.Variants; --mirrored also each mirrored beside it) and each piece of furniture alone, drawn by the city's look (KitMesh, KitDrawn) and rendered by the workbench camera: from the front quarter, down the street, from 100 m, and each variation close and from its corner; --blueprints a common type's four blueprints and their mirrors (KitBlueprints) and a street of twenty from the seed, along it and across it; --candidates the candidate blueprints for the user (BoneKit.Candidates), each alone from 20 m and from the front, with --street-of a street of twenty from those chosen; into <folder>/<city>-<kind>*.png (candidates.txt beside them), its triangles and looks printed, and the seconds it took. The scene is left as it was (nothing saved) and the sailing test opened again.
+// A city's building kit drawn one kind at a time on the city's workbench (C45, C44, T111; the user's "one building at a time ... a dedicated scene per building type ... 4 variations"): in the open Editor, in edit mode (no Play mode), the workbench scene (Scenes/Modules/CityWorkbench.unity: the building kit, a lit pad, a 1.8 m figure, a camera; WorkbenchPart) opened, each building type laid as its recipe's variations side by side (four by default, the variants a street of them takes from the seed, KitBuildings.Variants; --mirrored also each mirrored beside it) and each piece of furniture alone, drawn by the city's look (KitMesh, KitDrawn) and rendered by the workbench camera: from the front quarter, down the street, from 100 m, and each variation close and from its corner; --blueprints a common type's four blueprints and their mirrors (KitBlueprints) and a street of twenty from the seed, along it and across it; --candidates the candidate blueprints for the user (BoneKit.Candidates), each alone from 20 m and from the front, with --street-of a street of twenty from those chosen; --bones the bone parts alone (a rib arch from KitParts.Arch, the vertebra stool, the bone bollard, the jaw gate) beside the figure; into <folder>/<city>-<kind>*.png (candidates.txt beside them), its triangles and looks printed, and the seconds it took. The scene is left as it was (nothing saved) and the sailing test opened again.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import * as editor from '../../lib/editor.mjs';
 
-const usage = 'node tools/measure/city/kit.mjs <folder> <city> [--types a,b | --no-types] [--furniture [a,b]] [--variations 4] [--seed 13] [--mirrored] [--blueprints] [--candidates [--street-of 0,3,2,4]] [--no-close]';
+const usage = 'node tools/measure/city/kit.mjs <folder> <city> [--types a,b | --no-types] [--furniture [a,b]] [--variations 4] [--seed 13] [--mirrored] [--blueprints] [--candidates [--street-of 0,3,2,4]] [--bones] [--no-close]';
 const args = process.argv.slice(2);
 if (args.length < 2 || args.includes('--help')) { console.log(usage); process.exit(args.length < 2 && !args.includes('--help') ? 1 : 0); }
 const flag = (n, d) => { const i = args.indexOf(n); return i >= 0 && args[i + 1] && !args[i + 1].startsWith('--') ? args[i + 1] : d; };
@@ -75,6 +75,21 @@ try {
   const types = args.includes('--no-types') ? [] : (want('--types') ?? (await ev('var n = new System.Collections.Generic.List<string>(); foreach (var t in kc.types) n.Add(t.name); return string.Join("|", n);')).split('|'));
   const furniture = !args.includes('--furniture') ? [] : (want('--furniture') ?? (await ev('var n = new System.Collections.Generic.List<string>(); foreach (var f in kc.furniture) n.Add(f.name); return string.Join("|", n);')).split('|'));
   const kinds = [...types.map((t) => ({ name: t, furniture: false })), ...furniture.map((f) => ({ name: f, furniture: true }))];
+  if (args.includes('--bones')) {
+    const bones = [
+      ['rib arch', 'new System.Func<KitRecipe>(() => { var r = new KitRecipe("bone", "rib arch", BuildingRole.House, false, 5f, 1f, 1); KitParts.Arch(r, "bone.rib", "bone.vertebra", 0.5f, 4.5f, 0.5f, 0.3f, 0f, 0.4f, 3f, 0.3f); return r; })()'],
+      ['vertebra stool', 'KitBuildings.Furniture("bone", "vertebra stool")'],
+      ['bone bollard', 'KitBuildings.Furniture("bone", "bone bollard")'],
+      ['jaw gate', 'KitBuildings.Furniture("bone", "jaw gate")'],
+    ];
+    for (const [name, make] of bones) {
+      const one = await laid(make, 1);
+      const base = path.join(folder, `bones-${safe(name)}`);
+      await shoot(`${base}.png`, one.wide / 2, one.deep / 2, Math.max(one.wide, 3), one.deep, Math.max(one.high, 1.8));
+      console.log(`bone ${name}: ${one.wide.toFixed(1)} by ${one.deep.toFixed(1)} m, ${one.high.toFixed(1)} m high, ${one.tris} triangles -> ${base}.png`);
+    }
+    kinds.length = 0;
+  }
   if (args.includes('--candidates')) {
     const lines = [];
     for (const t of types) {
