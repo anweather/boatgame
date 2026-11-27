@@ -240,6 +240,7 @@ Shown that today's world (seed 1) has no bone city and that the chalk city, Rik,
 
 ## Answers that belong to no one city (the user, 2026-11-27)
 
+- At the ship's oars, for now, only the oars are seen, moving together; a place is left at each for a figure (a crew or spirits of the boat) once the world's people are built.
 - The ship's oars (B344, asked whether one rower should hold her into a fresh wind): "I think we're thinking about rowers wrong still. There's going to be too many jobs on the big ship, and rowing shouldn't necessarily be rowing: it should be telling the people what to row ... less about one rower making headway, more about people manning the rowing stations. Maybe we have a crew, or spirits of the boat, or something simple ... I just assume that the boat has people manning the oars, if they're there or not, and so the rowing station effectively commands the rowers' oars." So on the ship the rowing station commands all her oars, manned whether or not a player sits at each; a player at the station is not one rower pulling one oar. Who or what is seen at the oars (a crew, spirits, nothing yet) is to be kept simple and is asked later (B349).
 - A city with no shore low enough for a ship yard (a cliff city such as Nir) has no yard, and its plan says so; no cave slip, no yard outside the city.
 
