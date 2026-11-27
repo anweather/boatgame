@@ -179,7 +179,7 @@ copies), so what is built moves into the world unchanged.
 
 - The ship's greatest speed at her pier through a Debug jump is 1.5 m/s against B345's "under 1": accepted, it is her riding the swell at her berth (284 m/s before).
 - C41's picks stand until the user has walked a city: a boardwalk on posts for the giant's back and the stilt city's mud, not streets moved inland; a lee shore takes no less; the quay stays at 1.5 m.
-- The three "stops" T105 proposes (docs/work/test-projects.md) are the user's to rule; none is set.
+- The three "stops" T105 proposes, in the test split's own write-up, are the user's to rule; none is set.
 
 ## Releases
 
