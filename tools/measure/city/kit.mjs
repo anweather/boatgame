@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-// A city's building kit drawn in play, one kind at a time (C45, the user's "one building at a time ... a dedicated scene per building type ... 4 variations"): in the open Editor's Play mode in the city's own scene (Scenes/Modules/City.unity), each building type laid as its recipe's variations side by side (four by default, the variants a street of them takes from the seed, KitBuildings.Variants, --seed 13) and each beside a post 1.8 m high (a person's height), on a bare pad 20 m over the sea 300 m off the quay's end, drawn by City/KitDrawn from KitMesh; a picture of each from the front quarter, a type's row also from its street side and from 100 m, and each variation close from the quarter and its corner, into <folder>/<city>-<kind>.png, -street.png, -100m.png, -<n>.png and -<n>-corner.png; --blueprints (a common type's, KitBlueprints) also its four blueprints and their mirrors side by side (-blueprints.png, -blueprints-street.png) and a street of twenty laid plot against plot as the city picks them, never the same blueprint and hand beside itself (-street20.png from the quarter, -street20-along.png walking down it); its triangles and looks printed. The sailing test scene is opened again at the end.
-import { mkdirSync } from 'node:fs';
+// A city's building kit drawn in play, one kind at a time (C45, the user's "one building at a time ... a dedicated scene per building type ... 4 variations"): in the open Editor's Play mode in the city's own scene (Scenes/Modules/City.unity), each building type laid as its recipe's variations side by side (four by default, the variants a street of them takes from the seed, KitBuildings.Variants, --seed 13) and each beside a post 1.8 m high (a person's height), on a bare pad 20 m over the sea 300 m off the quay's end, drawn by City/KitDrawn from KitMesh; a picture of each from the front quarter, a type's row also from its street side and from 100 m, and each variation close from the quarter and its corner, into <folder>/<city>-<kind>.png, -street.png, -100m.png, -<n>.png and -<n>-corner.png; --blueprints (a common type's, KitBlueprints) also its four blueprints and their mirrors side by side (-blueprints.png, -blueprints-street.png) and a street of twenty laid plot against plot as the city picks them, never the same blueprint and hand beside itself (-street20.png from the quarter, -street20-along.png walking down it); --candidates (the bone city's rib house and kelp hut, BoneKit.Candidates) each candidate blueprint alone, 20 m off its front quarter and front, with its guide line or the line it needs in candidates.txt; its triangles and looks printed. The sailing test scene is opened again at the end.
+import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import * as editor from '../../lib/editor.mjs';
 import { take } from '../../lib/lock.mjs';
 
-const usage = 'node tools/measure/city/kit.mjs <folder> <city> [--types a,b | --no-types] [--furniture [a,b]] [--variations 4] [--seed 13] [--blueprints] [--hour 10] [--no-close]';
+const usage = 'node tools/measure/city/kit.mjs <folder> <city> [--types a,b | --no-types] [--furniture [a,b]] [--variations 4] [--seed 13] [--blueprints] [--candidates [--street-of 0,3,2,4]] [--hour 10] [--no-close]';
 const args = process.argv.slice(2);
 if (args.length < 2 || args.includes('--help')) { console.log(usage); process.exit(args.length < 2 && !args.includes('--help') ? 1 : 0); }
 const flag = (n, d) => { const i = args.indexOf(n); return i >= 0 && args[i + 1] && !args[i + 1].startsWith('--') ? args[i + 1] : d; };
@@ -43,6 +43,9 @@ const look = async (file, cx, cz, wide, deep, high, view = 'quarter') => {
   if (view === 'street') { dist = Math.max(reach * 0.9, 6); side = 0; up = 1.7; }
   if (view === 'corner') { dist = Math.max(reach * 0.7, 5); side = 1; up = 1.7; }
   if (view === 'far') { dist = 100; side = 0.6; up = 12; }
+  if (view === 'at20') { dist = 20; side = 0.35; up = 1.7; }
+  if (view === 'front20') { dist = 20; side = 0; up = 1.7; }
+  if (view === 'across') { await ev(`var pad = UnityEngine.GameObject.Find("Kit pad").transform; var at = pad.position + new UnityEngine.Vector3(${wide * 0.32}f, 1.8f, ${deep * 0.3}f); var eye = pad.position + new UnityEngine.Vector3(${wide * 0.22}f, 1.7f, -14f); s.enabled = true; s.Fly(true); var l = (at - eye).normalized; s.Strand(eye - UnityEngine.Vector3.up * s.standHeight, UnityEngine.Mathf.Atan2(l.x, l.z) * UnityEngine.Mathf.Rad2Deg); s.TestLook(() => at); return 1;`); await editor.frames(40); await editor.capture(file); return; }
   if (view === 'along') { await ev(`var pad = UnityEngine.GameObject.Find("Kit pad").transform; var at = pad.position + new UnityEngine.Vector3(${wide * 0.6}f, 1.6f, ${deep * 0.3}f); var eye = pad.position + new UnityEngine.Vector3(-4f, 1.7f, -2.5f); s.enabled = true; s.Fly(true); var l = (at - eye).normalized; s.Strand(eye - UnityEngine.Vector3.up * s.standHeight, UnityEngine.Mathf.Atan2(l.x, l.z) * UnityEngine.Mathf.Rad2Deg); s.TestLook(() => at); return 1;`); await editor.frames(40); await editor.capture(file); return; }
   await ev(`var pad = UnityEngine.GameObject.Find("Kit pad").transform; var at = pad.position + new UnityEngine.Vector3(${cx}f, ${high * 0.4}f, ${cz}f); var eye = pad.position + new UnityEngine.Vector3(${cx - dist * side}f, ${up}f, ${cz - dist}f);
     s.enabled = true; s.Fly(true); var l = (at - eye).normalized; s.Strand(eye - UnityEngine.Vector3.up * s.standHeight, UnityEngine.Mathf.Atan2(l.x, l.z) * UnityEngine.Mathf.Rad2Deg); s.TestLook(() => at); return 1;`);
@@ -64,6 +67,41 @@ try {
   const types = args.includes('--no-types') ? [] : (want('--types') ?? (await ev('var n = new System.Collections.Generic.List<string>(); foreach (var t in kc.types) n.Add(t.name); return string.Join("|", n);')).split('|'));
   const furniture = !args.includes('--furniture') ? [] : (want('--furniture') ?? (await ev('var n = new System.Collections.Generic.List<string>(); foreach (var f in kc.furniture) n.Add(f.name); return string.Join("|", n);')).split('|'));
   const kinds = [...types.map((t) => ({ name: t, furniture: false })), ...furniture.map((f) => ({ name: f, furniture: true }))];
+  if (args.includes('--candidates')) {
+    const lines = [];
+    for (const t of types) {
+      const names = (await ev(`return string.Join("|", BoneKit.Candidates("${q(t)}"));`)).split('|');
+      for (let n = 0; n < names.length; n++) {
+        const said = await ev(lay(`BoneKit.Candidate("${q(t)}", ${n}, ${seed})`, 1, true));
+        const [, w, d, h, tris] = said.split('|');
+        const file = path.join(folder, `${cityId}-${safe(t)}-candidate-${n + 1}-${safe(names[n])}`);
+        await look(`${file}.png`, Number(w) / 2, Number(d) / 2, Number(w), Number(d), Number(h), 'at20');
+        await look(`${file}-front.png`, Number(w) / 2, Number(d) / 2, Number(w), Number(d), Number(h), 'front20');
+        const line = await ev(`return BoneKit.CandidateLine("${q(t)}", ${n});`);
+        lines.push(`${t} ${n + 1}, ${names[n]} (${Number(w).toFixed(1)} by ${Number(d).toFixed(1)} m, ${Number(h).toFixed(1)} m high, ${tris} triangles): ${line}`);
+        console.log(lines[lines.length - 1]);
+      }
+    }
+    const pickFrom = flag('--street-of', null);
+    if (pickFrom) {
+      const list = pickFrom.split(',').map(Number);
+      const t = types[0];
+      const pick = `((System.Func<KitRecipe>)(() => { var list = new[] { ${list.join(', ')} }; var bs = new System.Collections.Generic.HashSet<int>(); if (near.Count > 0) bs.Add(near[near.Count - 1]); int l = KitBlueprints.Pick("candidates", 0f, 0f, ${seed} * 100 + v, bs) % (list.Length * KitBlueprints.Hands); if (bs.Contains(l)) l = (l + KitBlueprints.Hands) % (list.Length * KitBlueprints.Hands); near.Add(l); hands.Add(l % KitBlueprints.Hands == 1); return BoneKit.Candidate("${q(t)}", list[l / KitBlueprints.Hands], ${seed} * 100 + v); }))()`;
+      const street = await ev(lay(pick, 20, true, 0).replace('return string.Format(inv, "{0}|', 'return string.Join(",", near) + "#" + string.Format(inv, "{0}|'));
+      const [laid, rest] = street.split('#');
+      const [, sw, sd, sh] = rest.split('|');
+      const base = path.join(folder, `${cityId}-${safe(t)}-chosen-street20`);
+      await look(`${base}.png`, Number(sw) / 2, Number(sd) / 2, Number(sw), Number(sd), Number(sh));
+      await look(`${base}-along.png`, Number(sw) / 2, Number(sd) / 2, Number(sw), Number(sd), Number(sh), 'along');
+      await look(`${base}-across.png`, Number(sw) / 2, Number(sd) / 2, Number(sw), Number(sd), Number(sh), 'across');
+      lines.push(`a street of twenty from candidates ${list.map((n) => n + 1).join(', ')} and their mirrors (each 2 x its place in that list + mirrored): ${laid}`);
+      console.log(lines[lines.length - 1]);
+    }
+    writeFileSync(path.join(folder, 'candidates.txt'), lines.join('\n') + '\n');
+    await ev('var old = UnityEngine.GameObject.Find("Kit pad"); if (old != null) UnityEngine.Object.DestroyImmediate(old); s.TestLook(() => null); s.Fly(false); return 1;');
+    done = true;
+    kinds.length = 0;
+  }
   for (const k of kinds) {
     const make = k.furniture
       ? `KitBuildings.Furniture(kc.id, "${q(k.name)}")`
@@ -100,6 +138,7 @@ try {
       const [, sw, sd, sh, stris] = rest.split('|');
       await look(`${base}-street20.png`, Number(sw) / 2, Number(sd) / 2, Number(sw), Number(sd), Number(sh));
       await look(`${base}-street20-along.png`, Number(sw) / 2, Number(sd) / 2, Number(sw), Number(sd), Number(sh), 'along');
+      await look(`${base}-street20-across.png`, Number(sw) / 2, Number(sd) / 2, Number(sw), Number(sd), Number(sh), 'across');
       console.log(`  a street of twenty from the seed (blueprint and hand each, as 2 b + mirrored): ${laid}; ${stris} triangles -> ${base}-street20.png`);
     }
     console.log(`${cityId} ${k.furniture ? 'furniture' : 'type'} ${k.name}: ${count} ${k.furniture ? 'piece' : 'variations'}, ${Number(wide).toFixed(1)} m wide in all, ${Number(deep).toFixed(1)} deep, ${Number(high).toFixed(1)} high, ${tris} triangles; looks ${looks} -> ${base}.png`);
