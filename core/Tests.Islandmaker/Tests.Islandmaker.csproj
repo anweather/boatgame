@@ -16,5 +16,6 @@
     <BoatModule Include="talk" Why="the test file PeopleCityTests.cs uses TalkSettings.cs" />
     <BoatModule Include="measure" Why="the test file PeopleCityTests.cs uses TalkTowns.cs" />
     <BoatModule Include="editor" Why="measure's Program.cs uses WeatherTables.cs" />
+    <Compile Include="../Islands/KindPicture.cs;../Islands/KitRaster.cs;../Islands/Png.cs" Link="Tools/%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>
