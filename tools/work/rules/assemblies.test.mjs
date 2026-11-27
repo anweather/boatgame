@@ -26,5 +26,5 @@ test('the repository holds it', () => {
   const all = new Map(tracked.map((f) => [f, readFileSync(root + f, 'utf8')]));
   const r = sealedFindings(all);
   assert.deepEqual(r.errors, []);
-  assert.ok(r.types >= 4, `${r.types} types found in the city's look`);
+  assert.ok(r.types >= 10, `${r.types} types found in the city's sealed assemblies`);
 });

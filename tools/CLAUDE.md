@@ -414,7 +414,7 @@ shows what changed.
   writes every `GC.Alloc` summed by the marker over it and its call stack, bytes a frame, largest first.
 - **What costs the main thread:** every Update, LateUpdate, FixedUpdate and
   OnGUI of ours opens with `using var cost = Cost.Of("Class.Method");`
-  (`Scripts/Play/Cost.cs`); the benchmark writes each view's costs beside its
+  (`Scripts/World/Cost.cs`); the benchmark writes each view's costs beside its
   table (`<name>.costs.txt`). Give a new component's updates the same line.
 - **A flicker or a hitch:** `node tools/views/film.mjs <folder> [seconds, default 10]`
   films Play mode (small pictures thirty times a second and `frames.csv`,

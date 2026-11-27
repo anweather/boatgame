@@ -1,0 +1,14 @@
+{
+    "name": "Boat.CityFaces",
+    "rootNamespace": "",
+    "references": ["Boat.World", "Boat.IslandMaker"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

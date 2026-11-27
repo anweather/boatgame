@@ -150,15 +150,25 @@ islandmaker boats`; `menu` uses it (the Debug page's row); the player's code nev
 - Pictures: `unity/Builds/pictures/C49/C49-sheet.png` (a rib arch, the stool, the bollard and the jaw gate before and
   after beside the figure; the rib house, kelp hut, workshop and stall after); `kit.mjs --bones`.
 
-## Its assemblies (T111, the user: "build and test independently")
+## Its assemblies (T111, T114; the user: "build and test independently")
 
 | Assembly | Folder | Uses | Who may name it |
 |---|---|---|---|
-| `Boat.World` | `Scripts/World/` (`World`, `Seeded`) | nothing | anyone |
+| `Boat.World` | `Scripts/World/` (`World`, `Seeded`, `GameClock`, `Cost`, `Every`, `MenuRows`) | nothing | anyone |
 | `Boat.IslandMaker` | `Scripts/IslandMaker/` (the plans, the recipes in `City/`, `KitMesh`) | `Boat.World` | anyone the module map lets use the island maker |
-| `Boat.CityLook` | `Scripts/City/Look/` (`KitDrawn`, `KitPaints`, `CityPaving`, `CityBlocks`, `CityFurniture`) | `Boat.World`, `Boat.IslandMaker` | `Scripts/City/` only (the lint's `assembly` rule) |
-| the game's (`Assembly-CSharp`) | everything else, the city's scene code too (`CityScene`, `CityGround`, `CityHouses`, `CityStart`, `CityWalk`) | all three | |
+| `Boat.CityLook` | `Scripts/City/Look/` (`KitDrawn`, `KitPaints`, `CityPaving`, `CityBlocks`, `CityFurniture`) | `Boat.World`, `Boat.IslandMaker` | `Scripts/City/` only |
+| `Boat.CityFaces` | `Scripts/City/Faces/` (`CityFaces`: the sea, the islands, the crew, the boats) | `Boat.World`, `Boat.IslandMaker` | `Scripts/City/` only |
+| `Boat.CityScene` | `Scripts/City/Scene/` (`CityScene`, `CityGround`, `CityHouses`, `CityStart`) | the four above | `Scripts/City/` and the scene builder and its tests (`Editor/`) |
+| the game's (`Assembly-CSharp`) | everything else; the city's side of it: `City/Game/` (`CityFacesFilled` fills the faces, `CityBoats` the boat code), `CityWalk` (measure), `City/Editor/` (the parts) | all | |
 
+- **The faces (T114):** the city's scene names none of the game's classes; it asks `CityFaces` for the sea's level, the
+  islands (only the city's island made, its plan, made, raised, its height and shape), the crew (stand, aboard) and
+  the boats (lay the raft, leave the spare ones out, which hulls step), which `City/Game/CityFacesFilled` fills before
+  the first scene loads. Its Debug row is added through `MenuRows` (the world's), so the menu no longer names the city.
+  The kit's post is the city's own (`KitDrawn.Post`) and its looks are `KitPaints` by name. A change in `CityHouses`:
+  Unity compiles `Boat.CityScene` alone, 1.8 to 2.1 s (a change in the game's assembly 2.7 to 2.8 s), then its domain
+  reload, 6.5 s either way; `make/compile.mjs` 29 to 33 s against its own 25 s with nothing changed. `picked.mjs` runs
+  the island maker's test project for it.
 - **What moved:** `Sea/World.cs` and `Sea/Seeded.cs` to `Scripts/World/` (the home island's middle a constant there,
   `World.HomeCentre`, which the islands' plan and `WorldSites` both read: `WorldSites` had asked `IslandPlan.Home` for it,
   the island maker's one use of the islands' plan); the island maker's four game-facing files (`MadeIslands` with

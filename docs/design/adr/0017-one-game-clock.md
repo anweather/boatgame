@@ -5,7 +5,7 @@
 Parent: D3 (the sea runs on a shared clock).
 
 - **Decision:** the game tells the time by one clock, `GameClock`
-  (`Scripts/Sea/GameClock.cs`). Nothing in the game's behaviour reads Unity's
+  (`Scripts/World/GameClock.cs`). Nothing in the game's behaviour reads Unity's
   `Time`, real time, `DateTime.Now` or a stopwatch directly, and nothing but
   the clock sets `Time.timeScale` or `Time.captureDeltaTime`.
   - **What it gives:** `Now`, the shared time the sea, the weather and the

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Building kit recipes drawn (C45, for C44 too): a KitMesh (one or many recipes added, each placed and turned) made into a child under the parent a skin, one mesh a look in the kit's paint for it (KitPaints, the scene's copy of the kit's looks, by KitMesh.PaintOf) coloured so it averages the look's own colour (KitMesh.ColourOf) over the paint's texture (its colour divided by the texture's mean, in linear light: the kit's bark under the bone city's kelp drew it near black), one material a look kept for every caller; solid gives each skin a mesh collider (static), else none.
+// Building kit recipes drawn (C45, for C44 too): a KitMesh (one or many recipes added, each placed and turned) made into a child under the parent a skin, one mesh a look in the kit's paint for it (KitPaints, the scene's copy of the kit's looks, by KitMesh.PaintOf) coloured so it averages the look's own colour (KitMesh.ColourOf) over the paint's texture (its colour divided by the texture's mean, in linear light: the kit's bark under the bone city's kelp drew it near black), one material a look kept for every caller; solid gives each skin a mesh collider (static), else none; Post a round post from a foot to a top in a paint (T114: the city's piers, bollards and sign posts, in place of the game's kit's).
 public static class KitDrawn
 {
     static readonly Dictionary<string, Material> materials = new();
@@ -56,6 +56,19 @@ public static class KitDrawn
         var mean = sum / (Side * Side);
         means[tex] = mean;
         return mean;
+    }
+
+    public static Transform Post(Transform parent, Vector3 foot, Vector3 top, float thick, Material material)
+    {
+        var go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        go.name = "Post";
+        var t = go.transform;
+        t.SetParent(parent, true);
+        var d = top - foot;
+        t.SetPositionAndRotation((foot + top) * 0.5f, d.sqrMagnitude > 1e-8f ? Quaternion.FromToRotation(Vector3.up, d.normalized) : Quaternion.identity);
+        t.localScale = new Vector3(thick, d.magnitude * 0.5f, thick);
+        if (material != null) go.GetComponent<MeshRenderer>().sharedMaterial = material;
+        return t;
     }
 
     public static Material Material(string look)

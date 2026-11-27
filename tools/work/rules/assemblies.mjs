@@ -1,8 +1,10 @@
-// The game's sealed assemblies (T111, the user: "build and test independently"): a folder with an assembly definition named in Sealed holds a part of the game the rest of the game may not name but from the folders the row allows (the city's own code, which lays it through its scene's part), so a change inside it cannot break a file outside; the compiler already stops the assembly naming the game, and this stops the game naming it. Every type a sealed folder defines, named by a game file under unity/Assets/Boat outside the row's own and allowed folders, is an error.
+// The game's sealed assemblies (T111, the user: "build and test independently"): a folder with an assembly definition named in Sealed holds a part of the game the rest of the game may not name but from the folders the row allows (the city's own code, which lays it through its scene's part, and for the city's scene the scene builder and its tests, the scene's part: T114), so a change inside it cannot break a file outside; the compiler already stops the assembly naming the game, and this stops the game naming it. Every type a sealed folder defines, named by a game file under unity/Assets/Boat outside the row's own and allowed folders, is an error.
 import { typesDefined, namedTypes } from '../../lib/picked.mjs';
 
 export const Sealed = [
   { assembly: 'Boat.CityLook', folder: 'unity/Assets/Boat/Scripts/City/Look/', allowed: ['unity/Assets/Boat/Scripts/City/'] },
+  { assembly: 'Boat.CityScene', folder: 'unity/Assets/Boat/Scripts/City/Scene/', allowed: ['unity/Assets/Boat/Scripts/City/', 'unity/Assets/Boat/Editor/'] },
+  { assembly: 'Boat.CityFaces', folder: 'unity/Assets/Boat/Scripts/City/Faces/', allowed: ['unity/Assets/Boat/Scripts/City/'] },
 ];
 
 export function sealedFindings(files, sealed = Sealed) {

@@ -14,10 +14,9 @@ public static class CityHouses
         return otherwise;
     }
 
-    static Material Painted(KitLook look, Color colour)
+    static Material Painted(string look, Color colour)
     {
-        var kit = BuildingKit.Instance;
-        var from = kit != null && kit.looks.Length > (int)look ? kit.looks[(int)look] : null;
+        var from = KitPaints.Of(look);
         if (from == null) return null;
         var m = new Material(from) { name = from.name + " (city)" };
         m.SetColor("_BaseColor", colour);
@@ -44,13 +43,12 @@ public static class CityHouses
         houses.SetParent(root, false);
         var wall = ColourOf(plan, plan.materials.wall, new Color(0.8f, 0.76f, 0.68f));
         var roof = ColourOf(plan, plan.materials.roof, new Color(0.45f, 0.36f, 0.24f));
-        Drawn(houses, "Walls", blocks.walls, Painted(KitLook.Stone, wall));
-        Drawn(houses, "Roofs", blocks.roofs, Painted(KitLook.Thatch, roof));
-        Drawn(houses, "Doors", blocks.doors, Painted(KitLook.Opening, new Color(0.07f, 0.055f, 0.04f)));
+        Drawn(houses, "Walls", blocks.walls, Painted("Stone", wall));
+        Drawn(houses, "Roofs", blocks.roofs, Painted("Thatch", roof));
+        Drawn(houses, "Doors", blocks.doors, Painted("Opening", new Color(0.07f, 0.055f, 0.04f)));
         if (blocks.cradle.vertices.Count > 0)
         {
-            var kit = BuildingKit.Instance;
-            Drawn(houses, "The ship's cradle", blocks.cradle, kit != null && kit.looks.Length > (int)KitLook.Log ? kit.looks[(int)KitLook.Log] : null);
+            Drawn(houses, "The ship's cradle", blocks.cradle, KitPaints.Of("Log"));
         }
         if (blocks.kits.Count > 0)
         {
@@ -129,7 +127,7 @@ public static class CityHouses
             post.SetParent(signs, false);
             post.localPosition = new Vector3(at.x, foot, at.y);
             post.localRotation = Quaternion.LookRotation(new Vector3(along.x, 0f, along.y));
-            BuildingKit.Post(post, post.position, post.position + Vector3.up * (SignHigh + BoardHigh * 0.5f), 0.1f, look: KitLook.Pole);
+            KitDrawn.Post(post, post.position, post.position + Vector3.up * (SignHigh + BoardHigh * 0.5f), 0.1f, KitPaints.Of("Pole"));
             float wide = Mathf.Max(BoardLeast, street.name.Length * LetterWide + 0.3f);
             var board = GameObject.CreatePrimitive(PrimitiveType.Cube);
             board.name = "Board";
@@ -137,8 +135,8 @@ public static class CityHouses
             board.transform.SetParent(post, false);
             board.transform.localPosition = new Vector3(-wide * 0.5f + 0.05f, SignHigh, 0f);
             board.transform.localScale = new Vector3(wide, BoardHigh, 0.05f);
-            var kit = BuildingKit.Instance;
-            if (kit != null) board.GetComponent<MeshRenderer>().sharedMaterial = kit.looks[(int)KitLook.WornPlank];
+            var plank = KitPaints.Of("WornPlank");
+            if (plank != null) board.GetComponent<MeshRenderer>().sharedMaterial = plank;
             for (int face = 0; face < 2; face++)
             {
                 var t = new GameObject("Lettering").AddComponent<TextMesh>();

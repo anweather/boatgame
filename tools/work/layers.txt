@@ -100,7 +100,9 @@ Scripts/Sea/WindLines.cs         near
 Scripts/Sea/WorldShapes.cs       far
 Scripts/Sea/Calm.cs              shared
 Scripts/Sea/CalmWater.cs         shared
-Scripts/Sea/GameClock.cs         shared
+Scripts/World/GameClock.cs       shared
+Scripts/World/Cost.cs            shared
+Scripts/World/Every.cs           shared
 Scripts/Sea/GameDay.cs           shared
 Scripts/Sea/ISeaSurface.cs       shared
 Scripts/Sea/LandAndSeaBreeze.cs  shared
