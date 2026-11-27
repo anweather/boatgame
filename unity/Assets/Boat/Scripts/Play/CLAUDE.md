@@ -295,8 +295,14 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   none with a fresh library. A library born under another build (the marker `dx12_pso_cache_lib.build` beside it
   names the build it was born under) or past 16 MB is stale: the game says so in a `PSO LIBRARY` line and, as it
   quits, has a hidden PowerShell delete it once this process has gone, so the next start makes a fresh one; the tools
-  delete a stale one before they start a build (`tools/lib/machine.mjs`, `clearStalePsoLibrary`). The first run of a new
-  build still loads the old library and may crash at its quit once. Unity's own switch for one file in place of the
+  delete a stale one before they start a build (`tools/lib/machine.mjs`, `clearStalePsoLibrary`). Since T99 the game does
+  it itself for a player: a stale library found at the start (`BeforeSceneLoad`, before anything is drawn) is set aside
+  as `dx12_pso_cache_lib.stale` and the game starts itself again with its own arguments and `-pso-started-again`, and
+  ends that first run at once (`Process.Kill`, so Unity never saves the old library at its quit); the second run finds
+  no library, makes a fresh one, and deletes the aside one. A `PSO LIBRARY stale (N MB), set aside: the game starts
+  again without it` line ends the first run's log. Where the move or the start fails it falls back to the delete after
+  the quit, as before. Not yet: the shaders warmed behind the loading screen, so the fresh library's first frames do
+  not compile them (T99's second half). Unity's own switch for one file in place of the
   library (`-force-d3d12-single-pso-disk-cache`) is read only from the command line, not from `boot.config`.
 - `FrameMeter` (`-bench <file>`: the nineteen views of `BenchViews`, each in the weather it names; `glass` and `glass-night` hold the water glass, `CalmWater.held`) and `Cost` (each update's main-thread cost):
   `../../../../../tools/CLAUDE.md`, "Frame rate".
