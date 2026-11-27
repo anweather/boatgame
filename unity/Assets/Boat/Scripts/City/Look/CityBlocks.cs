@@ -61,6 +61,12 @@ public sealed class CityBlocks
             mirrored = Seeded.Unit(seed, MirroredFrom) >= 0.5f;
             return KitBuildings.Make(p.type.kitCity, p.type.kit, w, d, seed);
         }
+        if (p.form >= 0 && p.type.forms != null && p.form < p.type.forms.Length)
+        {
+            mirrored = p.mirrored;
+            laidBlueprints.Add((mid, p.type.kit, p.form * KitBlueprints.Hands + (p.mirrored ? 1 : 0)));
+            return KitBlueprints.Make(p.type.kitCity, p.type.kit, w, d, seed, p.form);
+        }
         var beside = new HashSet<int>();
         foreach (var b in laidBlueprints)
             if (b.type == p.type.kit && (b.at - mid).sqrMagnitude < KitBlueprints.Beside * KitBlueprints.Beside) beside.Add(b.laid);

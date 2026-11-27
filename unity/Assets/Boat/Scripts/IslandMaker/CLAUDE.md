@@ -346,6 +346,19 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   masonry, within `GridSlack` (5 cm, where a fill's ramp meets its flat top between the grid's points) of the line less
   play's 5 cm; before, 0 to 247 m of street a city under it (Mawas 75 m by this count, up to 1.71 m deep in the cliff
   city of seed 8), after none (2 cm at most, Perinen).
+- **Plots by house form, major roads apart (C47):** a house type may carry its **house forms** (`BuildingType.forms`,
+  `HouseForm`: name, width, depth; the bone city's rib house has four, `HouseForms.Bone`: low end-on 5 x 9, loft 5 x 9,
+  side-on 9 x 5, double 7.6 x 9); `CityWork.FrontAlong` then lays each house plot for a form and a **hand** (`CityPlot.form`,
+  `mirrored`, and the `street` it was laid along) exactly its form's width, in the seed's order of the eight
+  (`HouseForms.Order`), never beside a plot of the same form and hand (`SideBySide`) nor over a third of a street's houses
+  of one form (`MostOfOne`); `BuildingWidth` and `BuildingDepth` are the form's. A cross lane through such rows may move
+  three houses and lay them on any near street (`HouseForms.Elsewhere`, `Spared`), and `HouseForms.Balance` narrows a plot
+  to another form where a street lost houses since. A theme without forms lays its plots as before. Kit recipes read the
+  plot's form and hand (not a pick of their own). `CityMajors` says where a major road's middle lies on another's paving
+  but where they meet (crossing at 20 degrees or more, one ending on the other, the market and 24 m round it);
+  `CityMajors.Apart` (after `JoinMajors`, after `Ensure`, after the last `Knit`) lifts the later of two such roads there
+  and lays its pieces outside again. Tool: `plots [seed:which ...] [--png <folder> <tag>]` (core/Islands); study
+  `docs/design/studies/C47/`; tests `CityHouseFormsTests`, `CityMajorsTests` (long but the small ones).
 - **The great cities' buildings** (C31): `City/` holds each city's building types and furniture as building kit
   recipes, their looks from the biomes' entries, and a whole city's cost; `unity/docs/building-kit.md` has the detail,
   `CityBuildingsTests` the rules, `buildings <city|all> [folder]` the sheets.

@@ -36,6 +36,15 @@ The ribs alone did not hold 295 houses (246 before C32). What gave, in the order
 With them the bone city has 6,617 m of lane, more than any city in the table but the chalk. (C32 had 13 on narrower
 plots and 116 in the second row.)
 
+## Plots by form (C47)
+
+Every rib house's plot is laid for one of the house's four forms and a hand, as wide as the form: low end-on and loft
+5 m, double 7.6 m, side-on 9 m (and 5 m deep; the others 9), mixed along each street by the seed, no two of one form and
+hand side by side and no form over a third of a street's houses (`HouseForms`). On seed 13: 143 plots 5 m wide, 65 at
+7.6 and 88 at 9; low end-on 75, loft 70, side-on 89, double 66, either hand about half. The major roads no longer lie
+inside one another but where they meet (`CityMajors.Apart`): the fan of works spurs from the quay keeps its rays apart;
+1,903 m of major road in 16 pieces (`docs/design/studies/C47/`).
+
 ## Major roads, minor streets and lanes
 
 - **Major roads** (12 m wide, never steeper than 1 in 12): the spine, from the tail through the market to the skull

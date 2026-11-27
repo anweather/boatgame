@@ -62,6 +62,7 @@ public sealed class BuildingType
     public float width, depth, cutInto;
     public int floors = 1;
     public bool open, smoky, water, noisy, wades, merged, workshop, floating;
+    public HouseForm[] forms;
 
     public BuildingType(string name, BuildingRole role, float width, float depth, int floors = 1)
     {
@@ -517,6 +518,7 @@ public static class CityThemes
         cone.leastFront = 6.5f;
         salt.leastFront = 10f;
         bone.leastFront = 5.5f;
+        bone.Of(BuildingRole.House).forms = HouseForms.Bone;
         giant.leastFront = 4.5f;
         stilt.leastFront = 5.5f;
         caps.leastFront = 6.5f;
