@@ -248,4 +248,24 @@ function main() {
   }
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();
+export const refusedWrite = (e) => /HTTP 40[13]|not available|Resource not accessible|forbidden/i.test(String(e?.stderr || e?.message));
+const writes = {
+  take: (a, b) => `that ${a} took ${b ?? 'the task'} (status doing, by ${a})`,
+  set: (a, b) => `that ${a} should be set to ${b}`,
+  report: (a) => `the report for ${a} itself: your last commit's message, its body beginning "Report:"`,
+  need: (a, b) => `that ${a} needs ${b}`,
+  add: (a, b) => `the new task ${a} "${b}" and its write-up, for the curator to add`,
+};
+export function refusedMessage(command, a, b, e) {
+  const said = String(e?.stderr || e?.message).trim().split('\n')[0].slice(0, 160);
+  return `GitHub refused the write (${said}).\nNothing was changed on the issues. Put in your report instead ${writes[command](a, b)}; the curator writes it from the PC.`;
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  try { main(); } catch (e) {
+    const [command, a, b] = flags(process.argv.slice(2))._;
+    if (!writes[command] || !refusedWrite(e)) throw e;
+    console.error(refusedMessage(command, a, b, e));
+    process.exit(3);
+  }
+}
