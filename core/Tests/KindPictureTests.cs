@@ -1,4 +1,4 @@
-// A city kind pictured from the core (T112, KindPicture and KitRaster): every recipe of the nine cities draws to a picture with something in it, the facts tell apart any two of a common type's four variations that differ in shape, some city's four houses differ, and the bone city's rib house and kelp hut measure as their guide says.
+// A city kind pictured from the core (T112, KindPicture and KitRaster): every recipe of the nine cities draws to a picture with something in it, the facts tell apart any two of a common type's four variations that differ in shape, some city's four houses differ, and the bone city's rib house (each of its four forms on its plot) and kelp hut measure within their guide's ranges over forty seeds.
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
@@ -79,16 +79,28 @@ public class KindPictureTests
         Assert.That(facts.Select(f => f.height).Distinct().Count(), Is.EqualTo(4), "the chalk house's roof rises with its age");
     }
 
-    [TestCase("rib house", 4.14f, 7.02f, 3.28f)]
-    [TestCase("kelp hut", 2.97f, 4.31f, 2.83f)]
-    public void TheBoneCitysHousesMeasureAsTheirGuideSays(string type, float wide, float deep, float high)
+    [TestCase("rib house", BoneKit.LowEndOn, 5f, 9f, 3.4f, 4.3f, 5.7f, 8.5f, 3.2f, 3.3f)]
+    [TestCase("rib house", BoneKit.Loft, 5f, 9f, 4f, 4.5f, 8.7f, 8.9f, 4.8f, 5.4f)]
+    [TestCase("rib house", BoneKit.SideOn, 9f, 5f, 6.9f, 8.7f, 4.2f, 4.4f, 3.2f, 3.9f)]
+    [TestCase("rib house", BoneKit.Double, 7.6f, 9f, 6.9f, 7.1f, 6.9f, 8.1f, 3.3f, 3.7f)]
+    [TestCase("kelp hut", 0, 4f, 6f, 2.5f, 3.2f, 3.9f, 4.6f, 2.8f, 3.3f)]
+    public void TheBoneCitysHousesMeasureAsTheirGuideSays(string type, int blueprint, float frontage, float depth, float wideLo, float wideHi, float deepLo, float deepHi, float highLo, float highHi)
     {
-        var f = KindPicture.FactsOf(KindPicture.Laid(KitBuildings.City("bone"), type)[0], 1);
-        TestContext.Out?.WriteLine($"{type}: {f.width:0.00} x {f.depth:0.00}, {f.height:0.00} m high");
-        Assert.That(f.width, Is.EqualTo(wide).Within(0.1f));
-        Assert.That(f.depth, Is.EqualTo(deep).Within(0.1f));
-        Assert.That(f.height, Is.EqualTo(high).Within(0.1f));
-        Assert.That(f.doors.Count, Is.EqualTo(1));
-        Assert.That(f.triangles, Is.GreaterThan(0));
+        var city = KitBuildings.City("bone");
+        var t = city.types.First(k => k.name == type);
+        Assert.Multiple(() =>
+        {
+            for (int seed = 1; seed <= 40; seed++)
+            {
+                var r = KitBlueprints.Has(type) ? KitBlueprints.Make("bone", type, frontage, depth, seed, blueprint) : KitBuildings.Make(city, t, seed, KitBuildings.Variants(seed, 1)[0]);
+                var f = KindPicture.FactsOf(r, 1);
+                TestContext.Out?.WriteLine($"{type} {blueprint} seed {seed}: {f.width:0.00} x {f.depth:0.00}, {f.height:0.00} m high");
+                Assert.That(f.width, Is.InRange(wideLo, wideHi), $"seed {seed}: wide");
+                Assert.That(f.depth, Is.InRange(deepLo, deepHi), $"seed {seed}: deep");
+                Assert.That(f.height, Is.InRange(highLo, highHi), $"seed {seed}: high");
+                Assert.That(f.doors.Count, Is.GreaterThanOrEqualTo(1));
+                Assert.That(f.triangles, Is.GreaterThan(0));
+            }
+        });
     }
 }
