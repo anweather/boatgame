@@ -38,6 +38,18 @@ quick run 0fc74be42f3b as kept, two players, body and hands, the golden views ag
 reached: T99 (the first run's shader stall and the first quit's crash after an update), T94's leftovers, F30, B121. The
 long set's 116 minutes is past the nightly's 60 minute deadline for its core step (`make/nightly.mjs`).
 
+**The PC's batch 6** (2026-11-27, tools, tests and one fix): the core's tests are a project a module and a change runs
+the projects it touches (T104, T105, merged from the cloud: the plain set 282 s to about 100 s on the PC, the same 680
+tests by name; no stop set, the stops are the user's); the nightly's after-batch run can finish the core's long set (T107:
+the boats' project four fixtures at a time, its long set 91 to 47.5 min, the whole set at most 55.6 min against a 90 minute
+deadline), the PC's full scripted run kept again at 2ee2a23c8af0, the anchor guard naming what failed; the body guard
+measured in the game's seconds and the two-player pennant check past the joiner's first second (T102 on the PC: the
+Mac's ten runs and the oars eased in the ship run not done); a new build's first run sets a stale pipeline library aside
+and starts itself again, so its first quit never saves the old one (T99's first half; its shaders warmed behind the
+loading screen not done). Its regression test passed (lint, the Editor's tests, the tools' 256, the core's plain set
+twice, the quick run 0fc74be42f3b as kept, two players, body and hands, the golden views against batch 5's take 0 of 24
+moved). Not reached: F30, B121, T94's leftovers.
+
 ## Read first
 
 1. `CLAUDE.md` (the rules) and `unity/CLAUDE.md` (the map of the Unity project; the detail in `unity/docs/`).
