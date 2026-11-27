@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A great city's buildings as plain shapes (C39): every plot of its plan (CityPlot) a block of its building's footprint (BuildingWidth by BuildingDepth, at the plot's Building, turned to its front) and its floors' height (FloorHigh a floor) standing on the lowest ground under it with its floor at the plan's (CityPlot.floor, raised to the shore's line by the water, C41; a step up to a door the floor lifts over the ground), with a roof (pitched along its frontage, flat on the great building and the market's) and a door on its front, the street the plan fronts it to; a plot that holds water (a shipyard, a floating or wading building) a roof on posts and no walls, so the water stays open. Mesh data in the island's frame, a skin each for walls, roofs and doors, and a box a block for its collider. How much of a block lies on a street (OnStreets, against each street's own width) is counted, to be none.
+// A great city's buildings as plain shapes (C39): every plot of its plan (CityPlot) a block of its building's footprint (BuildingWidth by BuildingDepth, at the plot's Building, turned to its front) and its floors' height (FloorHigh a floor) standing on the lowest ground under it with its floor at the plan's (CityPlot.floor, raised to the shore's line by the water, C41; a step up to a door the floor lifts over the ground), with a roof (pitched along its frontage, flat on the great building and the market's) and a door on its front, the street the plan fronts it to; a plot that holds water (a shipyard, a floating or wading building) a roof on posts and no walls, so the water stays open; the yard on the plan's slip (CitySlip, C42) an open shed down its bed, each post on its own ground, and the ship's cradle along her keel's line (keel blocks and shores). Mesh data in the island's frame, a skin each for walls, roofs and doors, and a box a block for its collider. How much of a block lies on a street (OnStreets, against each street's own width) is counted, to be none.
 public sealed class CityBlocks
 {
-    public const float FloorHigh = 3f, RoofPitch = 0.55f, DoorWide = 1.2f, DoorHigh = 2.2f, PostThick = 0.3f, OpenHigh = 5f, FootSink = 0.5f, StepOver = 0.25f, StepDeep = 1.2f;
+    public const float FloorHigh = 3f, RoofPitch = 0.55f, DoorWide = 1.2f, DoorHigh = 2.2f, PostThick = 0.3f, OpenHigh = 5f, FootSink = 0.5f, StepOver = 0.25f, StepDeep = 1.2f, ShedOver = 1f, ShedPostsEvery = 8f, CradleHigh = 0.6f, CradleEvery = 2f, CradleWide = 0.8f, CradleLong = 0.6f, ShoreEvery = 4f, ShoreHigh = 1.6f, ShoreThick = 0.25f;
 
     public sealed class Skin
     {
@@ -27,9 +27,10 @@ public sealed class CityBlocks
         }
     }
 
-    public readonly Skin walls = new(), roofs = new(), doors = new();
+    public readonly Skin walls = new(), roofs = new(), doors = new(), cradle = new();
     public readonly List<Block> blocks = new();
-    public int open, steps;
+    public int open, steps, cradles, shores;
+    public float shedTop = float.NaN;
     public float onStreets;
 
     public static bool HoldsWater(CityPlot p) => p.type.water || p.type.floating || p.type.wades || p.type.role == BuildingRole.Shipyard;
@@ -38,9 +39,14 @@ public sealed class CityBlocks
 
     public static bool Drawn(CityPlot p) => p.type.role != BuildingRole.Street && p.type.role != BuildingRole.Furniture;
 
-    public void Add(CityPlot p, System.Func<Vector2, float> ground, float seaLevel)
+    public void Add(CityPlot p, System.Func<Vector2, float> ground, float seaLevel, CitySlip slip = null)
     {
         if (!Drawn(p)) return;
+        if (slip != null && !slip.afloat && slip.yard == p)
+        {
+            Slipway(p, slip, ground);
+            return;
+        }
         float w = p.BuildingWidth, d = p.BuildingDepth;
         if (w < 0.5f || d < 0.5f) return;
         var front = p.front.sqrMagnitude > 1e-6f ? p.front.normalized : Vector2.up;
@@ -75,6 +81,54 @@ public sealed class CityBlocks
             steps++;
         }
         blocks.Add(new Block(new Vector3(mid.x, (foot + top) * 0.5f, mid.y), new Vector3(w, top - foot, d), yaw, false));
+    }
+
+    void Slipway(CityPlot p, CitySlip slip, System.Func<Vector2, float> ground)
+    {
+        float w = p.BuildingWidth, d = p.BuildingDepth;
+        var front = p.front.sqrMagnitude > 1e-6f ? p.front.normalized : Vector2.up;
+        var side = new Vector2(front.y, -front.x);
+        var mid = p.Building;
+        var need = KitRecipe.ShipNeeds;
+        float top = slip.headHeight + CradleHigh + need.y + ShedOver;
+        shedTop = top;
+        open++;
+        int rows = Mathf.Max(1, Mathf.CeilToInt((d - PostThick) / ShedPostsEvery));
+        for (int i = 0; i <= rows; i++)
+        {
+            float v = -(d - PostThick) * 0.5f + (d - PostThick) * i / rows;
+            for (int s = -1; s <= 1; s += 2)
+            {
+                var c = mid + side * (s * (w - PostThick) * 0.5f) + front * v;
+                float foot = ground(c) - FootSink;
+                Box(walls, new Vector3(c.x, (foot + top) * 0.5f, c.y), side, front, PostThick, top - foot, PostThick);
+            }
+        }
+        Roof(p, mid, side, front, w, d, top);
+        float len = (slip.shipTo - slip.shipFrom).magnitude;
+        int n = Mathf.Max(1, Mathf.CeilToInt(len / CradleEvery));
+        float shoreNext = 0f;
+        for (int i = 0; i <= n; i++)
+        {
+            float t = i / (float)n, along = len * t;
+            var at = Vector2.Lerp(slip.shipFrom, slip.shipTo, t);
+            float keel = Mathf.Lerp(slip.keelFrom, slip.keelTo, t) + CradleHigh;
+            float foot = Mathf.Min(ground(at), keel - CradleHigh) - FootSink;
+            Box(cradle, new Vector3(at.x, (foot + keel) * 0.5f, at.y), side, front, CradleWide, keel - foot, CradleLong);
+            cradles++;
+            if (along + 1e-3f < shoreNext) continue;
+            shoreNext = along + ShoreEvery;
+            for (int s = -1; s <= 1; s += 2)
+            {
+                var q = at + side * (s * (need.x * 0.5f + ShoreThick * 0.5f));
+                float qFoot = ground(q) - FootSink, qTop = keel + ShoreHigh;
+                if (qTop <= qFoot) continue;
+                Box(cradle, new Vector3(q.x, (qFoot + qTop) * 0.5f, q.y), side, front, ShoreThick, qTop - qFoot, ShoreThick);
+                shores++;
+            }
+        }
+        float yaw = Mathf.Atan2(side.x, side.y) * Mathf.Rad2Deg;
+        blocks.Add(new Block(new Vector3(mid.x, top * 0.5f, mid.y), new Vector3(w, top, d), yaw, true));
     }
 
     public void CountOnStreets(CityPlan plan)

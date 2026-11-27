@@ -47,8 +47,16 @@ islandmaker boats`; `menu` uses it (the Debug page's row); the player's code nev
   street and 2 m in from its end, a board across the way lettered on both faces with the street's name (`TextMesh`, in
   the scene's own "City letters" material: URP's unlit, clipped by the font's alpha and its back culled, as the font's
   own material draws through the board).
-- **A yard:** `CityScene.LayInYard` lays a boat in the plan's shipyard when its ground is 2.5 m or more under the sea
-  (`YardDeepest`), and says it is dry otherwise.
+- **A yard (C42):** the plan's slip (`plan.slip`, `CitySlip`; the core's `CityYard` cuts its ground, so the island's
+  ground already runs down it) is drawn as an open shed on posts down its bed, each post on its own ground, its roof
+  over the head by the ship's height, with the ship's cradle from `shipFrom` to `shipTo` at her keel's heights (keel
+  blocks every 2 m, a shore either side every 4 m, the kit's log look; `CityBlocks.Slipway`). A floating yard is drawn
+  as before. `CityScene.LayInYard` lays a boat afloat off the slip's ways, her stern at its foot, heading out along
+  the slip, when the plan says the slip holds her and the ground as drawn is 2.5 m or more under the sea under all of
+  her (`YardDeepest`, `ShallowestUnder`), and says why not otherwise.
+- **Squares and doors (C42):** only the market's square is paved (`CityPaving.Paved`: a `CityArea` of kind
+  `CityYard.Square`; a pan or a cap is not a square), at its `top` where it has one; a door's quay (`CityEdge.door`) is
+  paved as a street along its line, and its wall and bollards (a quay) or deck (a boardwalk) drawn as C41's.
 
 ## Seen (Mac, Editor; `tools/measure/city/city.mjs <folder> [--walk]`)
 
@@ -96,6 +104,12 @@ islandmaker boats`; `menu` uses it (the Debug page's row); the player's code nev
   card keeps most frames just over it at 2560x1440.
 - **Two players** (`make/net.mjs <folder> 90 local city`): both started with `-city`, the host hosts and the guest joins
   in the city's scene, each sees two players, both stand on the quay, the boats' copies within 0.93 m.
+
+- C42 (Mac, Editor, the measurer's own run): Mawas's plan in play has 223 streets, 327 plots, one square (its market,
+  paved, one area of one), the spine slip from its head 1.9 m up to its foot 3.2 m under (3.2 m of water there by
+  the plan in Mono's sums; the core's study says 4.0), 611 m of way out; its shed and cradle (16 keel blocks, 12
+  shores) drawn; the ship laid off its ways with 3.5 m of water under her at the shallowest; one door's quay paved (the
+  fish landing's). 437 m of street still has its middle's ground under the line as drawn (C43's).
 
 ## Not yet
 

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A great city's ground in play (C38) as plain sums: its streets, squares and quay drawn from its plan (CityPlan) on the island's own ground, each a skin a few centimetres over the ground it lies on, in the island's frame (the plan's own); a street a ribbon along its way's points, as wide as its way, sampled every Step, all of it drawn on the island's ground; the plan raises every street by the water to its line (C41), and wet counts the metres whose middle's ground is still under that line, a check that should read 0; raised counts the metres whose way the plan laid RaisedOver above the ground as drawn (the ground's grid smooths the plan's narrow fills); a square a grid over its area; the quay a deck from the landing out to its end at the plan's freeboard. Which surface each takes is its kind: Paved, Trodden or Planked. Mesh data only: the component (CityGround) makes the meshes.
+// A great city's ground in play (C38) as plain sums: its streets, squares and quay drawn from its plan (CityPlan) on the island's own ground, each a skin a few centimetres over the ground it lies on, in the island's frame (the plan's own); a street a ribbon along its way's points, as wide as its way, sampled every Step, all of it drawn on the island's ground; the plan raises every street by the water to its line (C41), and wet counts the metres whose middle's ground is still under that line, a check that should read 0; raised counts the metres whose way the plan laid RaisedOver above the ground as drawn (the ground's grid smooths the plan's narrow fills); a square a grid over its area, the market's alone (CityYard.Square, C42: a pan or a cap is not one); a door's quay (CityEdge.door, C42) a paved ribbon along its line, as a street on its fill; the quay a deck from the landing out to its end at the plan's freeboard. Which surface each takes is its kind: Paved, Trodden or Planked. Mesh data only: the component (CityGround) makes the meshes.
 public sealed class CityPaving
 {
     public enum Surface { Paved, Trodden, Planked }
@@ -19,7 +19,7 @@ public sealed class CityPaving
     }
 
     public readonly Dictionary<Surface, Skin> skins = new();
-    public int streets, squares;
+    public int streets, squares, doorQuays;
     public float metres, wet, raised;
 
     public Skin Of(Surface s)
@@ -84,8 +84,40 @@ public sealed class CityPaving
         metres += street.Length;
     }
 
+    public static bool Paved(CityArea area) => area.kind == CityYard.Square;
+
+    public void DoorQuay(CityEdge e, System.Func<Vector2, float> ground)
+    {
+        if (!e.door || e.kind == CityEdgeKind.Boardwalk || e.line.Count < 2) return;
+        var k = Of(Surface.Paved);
+        int first = k.Count;
+        float along = 0f, half = Mathf.Max(0.6f, e.half);
+        for (int i = 0; i < e.line.Count; i++)
+        {
+            var dir = (i + 1 < e.line.Count ? e.line[i + 1] : e.line[i]) - (i > 0 ? e.line[i - 1] : e.line[i]);
+            if (dir.sqrMagnitude < 1e-6f) dir = Vector2.up;
+            dir.Normalize();
+            var side = new Vector2(dir.y, -dir.x) * half;
+            if (i > 0) along += (e.line[i] - e.line[i - 1]).magnitude;
+            var l = e.line[i] - side;
+            var r = e.line[i] + side;
+            k.vertices.Add(new Vector3(l.x, ground(l) + Above, l.y));
+            k.vertices.Add(new Vector3(r.x, ground(r) + Above, r.y));
+            k.uvs.Add(new Vector2(0f, along / (half * 2f)));
+            k.uvs.Add(new Vector2(1f, along / (half * 2f)));
+        }
+        for (int i = 0; i + 1 < e.line.Count; i++)
+        {
+            int a = first + i * 2;
+            k.triangles.Add(a); k.triangles.Add(a + 2); k.triangles.Add(a + 1);
+            k.triangles.Add(a + 1); k.triangles.Add(a + 2); k.triangles.Add(a + 3);
+        }
+        doorQuays++;
+    }
+
     public void Square(CityArea area, System.Func<Vector2, float> ground)
     {
+        if (!Paved(area)) return;
         var k = Of(Surface.Paved);
         var front = area.front.sqrMagnitude > 1e-6f ? area.front.normalized : Vector2.up;
         var side = new Vector2(front.y, -front.x);
@@ -106,7 +138,7 @@ public sealed class CityPaving
                     v = q.y * 0.5f;
                 }
                 var p = area.at + side * (u * w) + front * (v * d);
-                k.vertices.Add(new Vector3(p.x, ground(p) + Above * 1.6f, p.y));
+                k.vertices.Add(new Vector3(p.x, Mathf.Max(ground(p), area.top) + Above * 1.6f, p.y));
                 k.uvs.Add(new Vector2(p.x / 4f, p.y / 4f));
             }
         for (int z = 0; z < nz; z++)

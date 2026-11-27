@@ -46,6 +46,11 @@ public static class CityHouses
         Drawn(houses, "Walls", blocks.walls, Painted(KitLook.Stone, wall));
         Drawn(houses, "Roofs", blocks.roofs, Painted(KitLook.Thatch, roof));
         Drawn(houses, "Doors", blocks.doors, Painted(KitLook.Opening, new Color(0.07f, 0.055f, 0.04f)));
+        if (blocks.cradle.vertices.Count > 0)
+        {
+            var kit = BuildingKit.Instance;
+            Drawn(houses, "The ship's cradle", blocks.cradle, kit != null && kit.looks.Length > (int)KitLook.Log ? kit.looks[(int)KitLook.Log] : null);
+        }
         var solid = new GameObject("Buildings, solid").transform;
         solid.SetParent(houses, false);
         foreach (var b in blocks.blocks)

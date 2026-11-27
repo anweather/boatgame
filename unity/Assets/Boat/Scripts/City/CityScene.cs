@@ -102,7 +102,7 @@ public class CityScene : MonoBehaviour
             if (sites == null || sites.city == null) return;
             Plan = sites.city;
             Island = near.Find(p => (p.centre - Centre).sqrMagnitude < 1f && p.made != null);
-            Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY {0}'s plan: {1} streets, {2} plots, {3} squares, the quay from ({4:0}, {5:0}) to ({6:0}, {7:0})", Plan.name, Plan.streets.Count, Plan.plots.Count, Plan.areas.Count, Plan.quay.x, Plan.quay.y, Plan.quayEnd.x, Plan.quayEnd.y));
+            Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY {0}'s plan: {1} streets, {2} plots, {3} squares ({8} areas), the quay from ({4:0}, {5:0}) to ({6:0}, {7:0}); {9}", Plan.name, Plan.streets.Count, Plan.plots.Count, Plan.areas.FindAll(CityPaving.Paved).Count, Plan.quay.x, Plan.quay.y, Plan.quayEnd.x, Plan.quayEnd.y, Plan.areas.Count, SlipSaid()));
             Place();
             return;
         }
@@ -181,6 +181,7 @@ public class CityScene : MonoBehaviour
             if (++n % StreetsAFrame == 0) { LaidFrames++; yield return null; }
         }
         foreach (var a in Plan.areas) Paving.Square(a, GroundLocal);
+        foreach (var e in Plan.waterfront) Paving.DoorQuay(e, GroundLocal);
         LaidFrames++;
         yield return null;
         foreach (var k in Paving.skins.Values) CityGround.Draw(root, k);
@@ -195,7 +196,7 @@ public class CityScene : MonoBehaviour
         n = 0;
         foreach (var p in Plan.plots)
         {
-            Blocks.Add(p, GroundLocal, sea);
+            Blocks.Add(p, GroundLocal, sea, Plan.slip);
             if (++n % PlotsAFrame == 0) { LaidFrames++; yield return null; }
         }
         CityHouses.Blocks(root, Plan, Blocks);
@@ -211,7 +212,7 @@ public class CityScene : MonoBehaviour
             return counted.onStreets;
         });
         Laid = true;
-        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY laid: {0} streets ({1:0} m, {4:0} m of them under the plan's line, {9:0} m laid by the plan over the ground as drawn), the waterfront ({8}), {2} squares, the quay, {5} buildings ({6} open over water) and {7} street signs over {3} frames", Paving.streets, Paving.metres, Paving.squares, LaidFrames, Paving.wet, Blocks.blocks.Count, Blocks.open, SignsLaid, Waterfront, Paving.raised));
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY laid: {0} streets ({1:0} m, {4:0} m of them under the plan's line, {9:0} m laid by the plan over the ground as drawn), the waterfront ({8}), {2} squares, the quay, {5} buildings ({6} open over water) and {7} street signs over {3} frames; {10} door quays paved; the yard's cradle {11} blocks and {12} shores", Paving.streets, Paving.metres, Paving.squares, LaidFrames, Paving.wet, Blocks.blocks.Count, Blocks.open, SignsLaid, Waterfront, Paving.raised, Paving.doorQuays, Blocks.cradles, Blocks.shores));
     }
 
     public Vector3 QuayMiddle()
@@ -271,23 +272,60 @@ public class CityScene : MonoBehaviour
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY {0} laid alongside the quay, {1:0.0} m off its side", b.name, BerthOff(b)));
     }
 
+    public string SlipSaid()
+    {
+        var slip = Plan != null ? Plan.slip : null;
+        if (slip == null) return "no slip";
+        if (slip.afloat) return string.Format(System.Globalization.CultureInfo.InvariantCulture, "the {0} afloat, {1:0.0} m at its end", slip.yard.type.name, slip.depth);
+        return string.Format(System.Globalization.CultureInfo.InvariantCulture, "the {0}'s slip from its head {1:0.0} m up to its foot {2:0.0} m under, {3:0.0} m of water there by the plan, {4:0} m of way out{5}", slip.yard.type.name, slip.headHeight, -slip.footHeight, slip.depth, WayOutMetres(slip), slip.dredged ? ", dredged" : "");
+    }
+
+    static float WayOutMetres(CitySlip slip)
+    {
+        float m = 0f;
+        for (int i = 1; i < slip.wayOut.Count; i++) m += (slip.wayOut[i] - slip.wayOut[i - 1]).magnitude;
+        return m;
+    }
+
+    public Vector2 OffTheWays(Boat b)
+    {
+        var slip = Plan.slip;
+        float half = b != null ? b.design.length * 0.5f : KitRecipe.ShipNeeds.z * 0.5f;
+        return slip.foot + slip.along.normalized * half;
+    }
+
+    public float ShallowestUnder(Vector2 from, Vector2 dir, float length, float beam)
+    {
+        float sea = Sea.Instance != null ? Sea.Instance.level : 0f, most = float.MaxValue;
+        var side = new Vector2(dir.y, -dir.x);
+        for (float t = -length * 0.5f; t <= length * 0.5f + 1e-3f; t += 1f)
+            for (int s = -1; s <= 1; s++)
+                most = Mathf.Min(most, sea - GroundLocal(from + dir * t + side * (s * beam * 0.5f)));
+        return most;
+    }
+
     public bool LayInYard(Boat b)
     {
-        var yard = Plan != null ? Plan.shipyard : null;
-        if (yard == null || b == null) return false;
-        float sea = Sea.Instance != null ? Sea.Instance.level : 0f;
-        float bed = GroundLocal(yard.Building);
-        if (bed > sea - YardDeepest)
+        var slip = Plan != null ? Plan.slip : null;
+        if (slip == null || b == null) return false;
+        if (!slip.Holds)
         {
-            Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY the {0} is dry: its ground {1:0.0} m against the sea (under {2:0.0} m wanted to float her); {3} not laid there", yard.type.name, bed - sea, -YardDeepest, b.name));
+            Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY the {0} does not hold her by its plan ({1:0.0} m at its foot, {2} points of way out); {3} not laid there", slip.yard.type.name, slip.depth, slip.wayOut.Count, b.name));
             return false;
         }
-        var front = yard.front.sqrMagnitude > 1e-6f ? yard.front.normalized : Vector2.up;
-        var at = World(new Vector3(yard.Building.x, 0f, yard.Building.y));
-        var turn = Quaternion.LookRotation(new Vector3(-front.x, 0f, -front.y));
+        var dir = slip.along.normalized;
+        var mid = slip.afloat ? slip.foot + dir * (b.design.length * 0.5f) : OffTheWays(b);
+        float shallowest = ShallowestUnder(mid, dir, b.design.length, b.design.beam);
+        if (shallowest < YardDeepest)
+        {
+            Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY off the {0}'s ways the ground as drawn is {1:0.0} m under the sea at its shallowest under her (under {2:0.0} m wanted to float her); {3} not laid there", slip.yard.type.name, shallowest, YardDeepest, b.name));
+            return false;
+        }
+        var at = World(new Vector3(mid.x, 0f, mid.y));
+        var turn = Quaternion.LookRotation(new Vector3(dir.x, 0f, dir.y));
         if (OwnRafts.Instance != null) OwnRafts.Instance.Lay(b, at, turn);
         b.MakeFast(null, 0f);
-        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY {0} laid in the {1} ({2:0} by {3:0} m)", b.name, yard.type.name, yard.BuildingWidth, yard.BuildingDepth));
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY {0} laid off the {1}'s ways, her stern at its foot, {2:0.0} m of water under her at the shallowest", b.name, slip.yard.type.name, shallowest));
         return true;
     }
 
