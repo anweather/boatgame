@@ -4,7 +4,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import * as editor from '../../lib/editor.mjs';
 
-const usage = 'node tools/measure/city/kit.mjs <folder> <city> [--types a,b | --no-types] [--furniture [a,b]] [--variations 4] [--seed 13] [--mirrored] [--blueprints] [--candidates [--street-of 0,3,2,4]] [--bones] [--no-close]';
+const usage = 'node tools/measure/city/kit.mjs <folder> <city> [--types a,b | --no-types] [--furniture [a,b]] [--variations 4] [--seed 13] [--mirrored] [--blueprints] [--candidates [--street-of 0,3,2,4]] [--bones] [--mixed [a,b,c]] [--no-close]';
 const args = process.argv.slice(2);
 if (args.length < 2 || args.includes('--help')) { console.log(usage); process.exit(args.length < 2 && !args.includes('--help') ? 1 : 0); }
 const flag = (n, d) => { const i = args.indexOf(n); return i >= 0 && args[i + 1] && !args[i + 1].startsWith('--') ? args[i + 1] : d; };
@@ -26,9 +26,10 @@ const t0 = Date.now();
 const lay = (make, count, gap = 3) => `var old = UnityEngine.GameObject.Find("Kit"); if (old != null) UnityEngine.Object.DestroyImmediate(old);
   var root = new UnityEngine.GameObject("Kit"); root.hideFlags = UnityEngine.HideFlags.DontSave;
   var mesh = new KitMesh(); float x = 0f, deep = 0f; var made = new System.Collections.Generic.List<KitRecipe>(); var vs = KitBuildings.Variants(${seed}, ${count}); var near = new System.Collections.Generic.List<int>(); var hands = new System.Collections.Generic.List<bool>(); var xs = new System.Collections.Generic.List<string>();
-  for (int v = 0; v < ${count}; v++) { var r = ${make}; if (r == null) continue; bool hand = hands.Count > made.Count && hands[made.Count]; made.Add(r); for (int m = 0; m < ${mirrored ? 2 : 1}; m++) { mesh.Add(r, new UnityEngine.Vector3(x, 0f, 0f), UnityEngine.Quaternion.identity, hand != (m == 1)); xs.Add(string.Format(inv, "{0:0.##}:{1:0.##}:{2:0.##}:{3}", x, r.frontage, r.depth, (r.variant.ToString() + (hand != (m == 1) ? ", mirrored" : "")).Replace(" ", "_"))); x += r.frontage + ${gap}f; deep = UnityEngine.Mathf.Max(deep, r.depth); } }
+  for (int v = 0; v < ${count}; v++) { var r = ${make}; if (r == null) continue; bool hand = hands.Count > made.Count && hands[made.Count]; made.Add(r); for (int m = 0; m < ${mirrored ? 2 : 1}; m++) { mesh.Add(r, new UnityEngine.Vector3(x, 0f, 0f), UnityEngine.Quaternion.identity, hand != (m == 1)); xs.Add(string.Format(inv, "{0:0.##}:{1:0.##}:{2:0.##}:{3}", x, r.frontage, r.depth, (r.type + ": " + r.variant.ToString() + (hand != (m == 1) ? ", mirrored" : "")).Replace(" ", "_"))); x += r.frontage + ${gap}f; deep = UnityEngine.Mathf.Max(deep, r.depth); } }
   if (xs.Count == 0) return "none";
   float wide = x - ${gap}f, high = 0f; foreach (var k in mesh.skins) foreach (var vtx in k.vertices) high = UnityEngine.Mathf.Max(high, vtx.y);
+  var pad = UnityEngine.GameObject.Find("Workbench pad"); if (pad != null) { float px1 = UnityEngine.Mathf.Max(50f, wide + 25f), pz1 = UnityEngine.Mathf.Max(30f, deep + 20f); pad.transform.position = new UnityEngine.Vector3((px1 - 10f) * 0.5f, -0.1f, (pz1 - 25f) * 0.5f); pad.transform.localScale = new UnityEngine.Vector3(px1 + 10f, 0.2f, pz1 + 25f); }
   KitDrawn.Draw(root.transform, "Kit", mesh, false); foreach (var t in root.GetComponentsInChildren<UnityEngine.Transform>()) t.gameObject.hideFlags = UnityEngine.HideFlags.DontSave;
   var looks = new System.Collections.Generic.List<string>(); foreach (var k in mesh.skins) looks.Add(k.look);
   return string.Join(",", near) + "#" + string.Format(inv, "{0}|{1:0.##}|{2:0.##}|{3:0.##}|{4}|{5}|{6}", xs.Count, wide, deep, high, mesh.Triangles, string.Join(" ", looks), string.Join(" ", xs));`;
@@ -52,6 +53,8 @@ const shoot = async (file, cx, cz, wide, deep, high, view = 'quarter') => {
   let said;
   if (view === 'across') said = await render(file, [wide * 0.22, 1.7, -14], [wide * 0.32, 1.8, deep * 0.3]);
   else if (view === 'along') said = await render(file, [-4, 1.7, -2.5], [wide * 0.6, 1.6, deep * 0.3]);
+  else if (view === 'across-middle') said = await render(file, [wide * 0.5, 1.7, -14], [wide * 0.5, 2.2, deep * 0.3]);
+  else if (view === 'street-corner') said = await render(file, [wide + 6, 1.7, -8], [wide * 0.7, 2, deep * 0.3]);
   else {
     const reach = Math.max(wide, high * 1.6, 4);
     let dist = reach * 1.25 + deep * 0.5, side = 0.45, up = Math.max(1.7, high * 0.6 + dist * 0.12);
@@ -88,6 +91,36 @@ try {
       await shoot(`${base}.png`, one.wide / 2, one.deep / 2, Math.max(one.wide, 3), one.deep, Math.max(one.high, 1.8));
       console.log(`bone ${name}: ${one.wide.toFixed(1)} by ${one.deep.toFixed(1)} m, ${one.high.toFixed(1)} m high, ${one.tris} triangles -> ${base}.png`);
     }
+    kinds.length = 0;
+  }
+  if (args.includes('--mixed')) {
+    const singles = (flag('--mixed', null) ?? 'oil seller,fishmonger,baleen maker').split(',');
+    const at = singles.map((_, i) => 3 + Math.round(i * 14 / Math.max(1, singles.length - 1)));
+    const make = `((System.Func<KitRecipe>)(() => {
+      var singles = new[] { ${singles.map((n) => `"${q(n)}"`).join(', ')} }; var at = new[] { ${at.join(', ')} }; int s = ${seed} * 100 + v;
+      string type = null; for (int i = 0; i < at.Length; i++) if (at[i] == v) type = singles[i];
+      if (type == null && v == 13) type = "workshop";
+      if (type == null) type = Seeded.Unit(s, 7001) < ${(73 / (222 + 73)).toFixed(3)}f ? "kelp hut" : "rib house";
+      var kt = System.Array.Find(kc.types, t => t.name == type); if (kt == null) return null;
+      if (KitBlueprints.Has(type)) {
+        var bs = new System.Collections.Generic.HashSet<int>(); if (near.Count > 0 && near[near.Count - 1] >= 0) bs.Add(near[near.Count - 1]);
+        var all = KitBlueprints.PlotFor(type, -1, kt.frontage, kt.depth); int l = KitBlueprints.Pick(type, all.x, all.y, s, bs);
+        near.Add(l); hands.Add(l % KitBlueprints.Hands == 1); var p = KitBlueprints.PlotFor(type, l / KitBlueprints.Hands, kt.frontage, kt.depth);
+        return KitBlueprints.Make(kc.id, type, p.x, p.y, s, l / KitBlueprints.Hands);
+      }
+      near.Add(-1); hands.Add(Seeded.Unit(s, 7002) < 0.5f); return KitBuildings.Make(kc, kt, s, KitBuildings.Variants(s, 1)[0]);
+    }))()`;
+    const street = await laid(make, 20, 0.4);
+    const base = path.join(folder, `${cityId}-mixed-street`);
+    await shoot(`${base}-across.png`, street.wide / 2, street.deep / 2, street.wide, street.deep, street.high, 'across');
+    await shoot(`${base}-across-middle.png`, street.wide / 2, street.deep / 2, street.wide, street.deep, street.high, 'across-middle');
+    await shoot(`${base}-along.png`, street.wide / 2, street.deep / 2, street.wide, street.deep, street.high, 'along');
+    await shoot(`${base}-corner.png`, street.wide / 2, street.deep / 2, street.wide, street.deep, street.high, 'street-corner');
+    await shoot(`${base}.png`, street.wide / 2, street.deep / 2, street.wide, street.deep, street.high);
+    const laidOut = street.xs.split(' ').map((e) => e.split(':').slice(3).join(':').replace(/_/g, ' '));
+    console.log(`a mixed street of ${street.n}, ${street.wide.toFixed(0)} m, ${street.tris} triangles (rib houses' blueprint and hand as 2 b + mirrored, -1 another type: ${street.picked}):`);
+    laidOut.forEach((w, i) => console.log(`  ${i + 1}. ${w}`));
+    console.log(`  -> ${base}-across.png, -across-middle, -along, -corner and the quarter`);
     kinds.length = 0;
   }
   if (args.includes('--candidates')) {

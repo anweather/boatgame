@@ -212,7 +212,9 @@ islandmaker boats`; `menu` uses it (the Debug page's row); the player's code nev
   seed, `KitBuildings.Variants`: before C44 it laid variants 0 to 3, which differ only in the roof's age, so a recipe that
   reads no age drew one house four times) or a piece on the city's workbench beside its 1.8 m figure, and pictures the
   row from the front quarter, its street side and 100 m off, and each variation close from the quarter and its corner
-  (the `city-kind` skill).
+  (the `city-kind` skill). `--mixed [a,b,c]`: a street of twenty mixed as the plan mixes them (rib houses by blueprint and
+  hand on the plots they need, kelp huts about one in four, a workshop, the single buildings named), from across at eye
+  height (`-across`, `-across-middle`), along it and from its corner; the pad grows to hold what is laid.
 - **The rib house (C44, bone's commonest: 222 of Mawas's 328 plots):** two or three rib arches on vertebra feet, the
   end arches white and the middle one under the kelp; the kelp laid to the ground in courses (`KelpCourses`: two to four
   by the roof's age, a renewed bottom course from age 2); each end baleen plates stood edge to edge to the arch's curve
