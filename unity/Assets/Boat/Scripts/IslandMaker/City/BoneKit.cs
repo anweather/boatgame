@@ -435,14 +435,52 @@ public static class BoneKit
 
     static void OilStore(KitRecipe r)
     {
-        float w = r.frontage - Inset * 2f, d = r.depth - Inset * 2f;
-        KitBuildings.Shell(r, Vertebra, null, null, Inset, Inset, w, d, 1.2f, 0.5f, 0f, new[] { new KitOpening(w * 0.5f - 0.5f, 1f, 1.2f) });
-        KitParts.Arch(r, Rib, null, Inset + 0.25f, Inset + w - 0.25f, Inset + d * 0.5f, d - 0.6f, 1.2f, 0f, 1.4f, 0.4f);
-        KitParts.ShingleRoof(r, Kelp, null, new Vector3(Inset, 1.2f, Inset), w, d, 1.7f, true, 1f, 3);
-        r.Door(Inset + w * 0.5f, 1f, 1.2f, Inset);
-        r.Block(SolidShape.Box, Vertebra, new Vector3(Inset, 0f, Inset), new Vector3(Inset + w, 1.2f, Inset + d));
-        r.Block(SolidShape.Prism, Kelp, new Vector3(Inset, 1.2f, Inset), new Vector3(Inset + w, 2.9f, Inset + d));
+        var v = r.variant;
+        float grown = Seeded.Unit(r.seed, VaultGrowth), other = Seeded.Unit(r.seed, VaultGrowth + 1);
+        float w = r.frontage - Inset * 2f, d = r.depth - Inset * 2f, wall = 1.2f, rise = Mathf.Lerp(1.3f, 1.6f, grown), x1 = Inset + w, z1 = Inset + d;
+        float door = w * Mathf.Lerp(0.35f, 0.65f, other), dx = Inset + door;
+        KitBuildings.Shell(r, Vertebra, null, null, Inset, Inset, w, d, wall, 0.5f, 0f, new[] { new KitOpening(door - 0.5f, 1f, 1.2f) });
+        r.Begin(KitPart.Wall, Vertebra);
+        int n = 0;
+        for (int row = 0; row < 2; row++)
+        {
+            float y = 0.3f + row * 0.6f, step = VaultDrum;
+            foreach (var (a, b, z, alongX) in new[] { (Inset, x1, Inset + VaultIn, true), (Inset, x1, z1 - VaultIn, true), (Inset + step, z1 - step * 0.5f, Inset + VaultIn, false), (Inset + step, z1 - step * 0.5f, x1 - VaultIn, false) })
+                for (float t = a + (row % 2) * step * 0.5f + step * 0.5f; t < b - step * 0.3f; t += step, n++)
+                {
+                    if (alongX && z < Inset + 1f && t > dx - 0.75f && t < dx + 0.75f) continue;
+                    float size = step * (0.9f + 0.25f * Seeded.Unit(r.seed, VaultGrowth + 10 + n));
+                    var at = alongX ? new Vector3(t, y, z) : new Vector3(z, y, t);
+                    r.Add(SolidShape.Round, Vertebra, at, new Vector3(size, 0.58f, size), Quaternion.Euler(0f, n * 37f, 0f));
+                }
+        }
+        KitParts.ShingleRoof(r, Kelp, null, new Vector3(Inset - 0.05f, wall, Inset + 0.1f), w + 0.1f, d - 0.2f, rise, true, 1f, 6);
+        KelpCourses(r, Inset - 0.05f, w + 0.1f, Inset + 0.1f, d - 0.2f, rise, 2 + v.age % 2, false, wall);
+        GablePlates(r, Inset + w * 0.5f, w * 0.5f - 0.1f, Inset + 0.15f, wall, rise - 0.1f, true, MatBehind);
+        GablePlates(r, Inset + w * 0.5f, w * 0.5f - 0.1f, z1 - 0.15f, wall, rise - 0.1f, true, -MatBehind);
+        float top = wall + rise + 0.12f, mid = Inset + w * 0.5f, tipZ = z1 - 0.3f, spread = Mathf.Min(1.4f, w * 0.2f);
+        foreach (float s in new[] { -1f, 1f })
+        {
+            var a = new Vector3(mid + s * spread, wall + rise * 0.55f, Inset + 0.05f);
+            var m = new Vector3(mid + s * spread * 0.55f, top + 0.25f, Inset + d * 0.45f);
+            var b = new Vector3(mid + s * 0.12f, top - 0.05f, tipZ);
+            KitParts.Beam(r, Rib, a, m, 0.3f);
+            KitParts.Beam(r, Rib, m, b, 0.26f);
+        }
+        KitParts.Post(r, Rib, new Vector3(dx - 0.58f, 0f, Inset - 0.05f), 1.3f, 0.14f);
+        KitParts.Post(r, Rib, new Vector3(dx + 0.58f, 0f, Inset - 0.05f), 1.3f, 0.14f);
+        KitBuildings.Slab(r, KitPart.Beam, Rib, new Vector3(dx - 0.75f, 1.2f, Inset - 0.13f), new Vector3(dx + 0.75f, 1.35f, Inset + 0.03f));
+        int pots = 1 + Mathf.FloorToInt(grown * 2.999f);
+        for (int k = 0; k < pots; k++)
+            KitParts.Tub(r, Vertebra, new Vector3(dx + (door < w * 0.5f ? 1.3f : -1.3f) * (1f + k * 0.55f), 0f, Inset + 0.05f), 0.5f, 0.6f);
+        r.Door(dx, 1f, 1.2f, Inset);
+        r.Block(SolidShape.Box, Vertebra, new Vector3(Inset, 0f, Inset), new Vector3(x1, wall, z1));
+        r.Block(SolidShape.Prism, Kelp, new Vector3(Inset, wall, Inset), new Vector3(x1, wall + rise, z1));
     }
+
+    const int VaultGrowth = 102;
+    const float VaultDrum = 0.78f, VaultIn = 0.3f;
+
 
     static void Racks(KitRecipe r)
     {
