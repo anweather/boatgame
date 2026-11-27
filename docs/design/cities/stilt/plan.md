@@ -189,6 +189,16 @@ Key: `~` sea, `.` beach, `^` cliff, `,` gardens and fields, `_` pans, `o` caps, 
 
 [Back to the stilt city](README.md).
 
+## By the water (C41)
+
+No street, market or door lies where a wave reaches: the sea runs up this city's shore to 1.20 m (the surf's highest
+run-up; the game has no tide), and nothing is laid under that and 0.3 m. A street the plan lays by the water under that
+line is raised to the quay's height (1.5 m over the sea), ramped at its own grade: an embankment banked to the sea, or a
+quay walled where a boat floats alongside. Its mud stays open to the tide: its low walkways stand on posts as
+boardwalks, not on heaped earth. In Kes (seed 5), 386 m of its 12.3 km of streets lay under the reach before; now none,
+with 680 m of boardwalk on posts at the quay's height; 6 doors raised to the line (`CityShore`; the table and pictures:
+`docs/design/studies/C41/`).
+
 ## As the user answered (C37)
 
 The user's answers of 2026-11-26 (the table of the nine: `docs/design/studies/cities-C37/README.md`). In Kes (seed 5):

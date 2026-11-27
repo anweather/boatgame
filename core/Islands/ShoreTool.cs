@@ -1,4 +1,4 @@
-// The sea's reach on the great cities' shores (C41): `shore [seed:which ... | all] [--wet] [--png <folder> <tag>]` lays each city and prints, a city a row, the height the sea reaches on its shore, its line (the reach and a margin), its streets, the metres of them under the reach and under the line, the market's ground and the doors under the line, what was raised as quay, embankment or boardwalk, its berths, the doors raised and what was moved (all: four seeds of each theme; --wet lists each stretch under the line; --before takes the raising off again, its doors as raised; --again lays the plan a second time on the same island and prints its ground's sum before and after); with --png it draws each city from above at PictureMetre a pixel, the streets under the line red, the raised ones by their kind (a quay cyan, an embankment green, a boardwalk orange, the sea's edge white, a berth yellow) and the moved ones magenta.
+// The sea's reach on the great cities' shores (C41): `shore [seed:which ... | all] [--wet] [--before] [--again] [--png <folder> <tag>]` lays each city and prints, a city a row, the height the sea reaches on its shore, its line (the reach and a margin), its streets, the metres of them under the reach and under the line, the market's ground and the doors under the line, what was raised as quay, embankment or boardwalk, its moorings, the doors raised and what was moved (all: four seeds of each theme; --wet lists each stretch under the line; --before takes the raising off again, its doors as raised; --again lays the plan a second time on the same island and prints its ground's sum before and after); with --png it draws each city from above at PictureMetre a pixel, the streets under the line red, the raised ones by their kind (a quay cyan, an embankment green, a boardwalk orange, the sea's edge white, a mooring yellow) and the moved ones magenta.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -36,7 +36,7 @@ public static class ShoreTool
         }
         if (chosen.Count == 0) chosen.AddRange(CityTool.Studied.Select(x => $"{x.seed}:{x.which}"));
         if (chosen.Count == 1 && chosen[0] == "all") chosen = Seeds.Select(x => $"{x.seed}:{x.which}").ToList();
-        Console.WriteLine("| city | theme | the sea's reach m | line m | streets km | under the reach m | under the line m | market cells under | doors under | quay m | embankment m | boardwalk m | berths | doors raised | moved m |");
+        Console.WriteLine("| city | theme | the sea's reach m | line m | streets km | under the reach m | under the line m | market cells under | doors under | quay m | embankment m | boardwalk m | moorings | doors raised | moved m |");
         Console.WriteLine("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|");
         foreach (var c in chosen)
         {
@@ -55,9 +55,23 @@ public static class ShoreTool
             {
                 float Sum() { float t = 0f; for (float y = -400f; y <= 400f; y += 3f) for (float x = -400f; x <= 400f; x += 3f) t += shape.Height(plan.centre + new Vector2(x, y)); return t; }
                 float first = Sum();
+                var kept = shape.banks.All.ToList();
+                var clock = new System.Diagnostics.Stopwatch();
+                double raisedMs = double.MaxValue, bareMs = double.MaxValue;
+                for (int round = 0; round < 3; round++)
+                {
+                    shape.banks.Clear();
+                    clock.Restart();
+                    Sum();
+                    bareMs = Math.Min(bareMs, clock.Elapsed.TotalMilliseconds);
+                    foreach (var e in kept) shape.banks.Add(e);
+                    clock.Restart();
+                    Sum();
+                    raisedMs = Math.Min(raisedMs, clock.Elapsed.TotalMilliseconds);
+                }
                 var site = sites.sites.First(x => x.type.work == SiteWork.City);
                 var second = CityLayouts.Lay(shape, sites, site, sites.order);
-                Console.WriteLine($"  laid again: the ground's sum {first:0.0} then {Sum():0.0}; " + Row(seed, shape, second));
+                Console.WriteLine($"  laid again: the ground's sum {first:0.0} then {Sum():0.0}; {kept.Count} embankments; 71,289 heights in {raisedMs:0} ms with them, {bareMs:0} ms without (the least of three); " + Row(seed, shape, second));
             }
             if (wet && !CityShore.Floats(plan))
                 foreach (var w in CityShore.Wet(shape, plan, CityShore.Line(shape, plan)))
@@ -74,8 +88,8 @@ public static class ShoreTool
         float under = CityShore.Metres(CityShore.Wet(shape, plan, reach)), underLine = CityShore.Metres(CityShore.Wet(shape, plan, line));
         float quay = plan.waterfront.Where(x => x.kind == CityEdgeKind.Quay).Sum(x => x.Length), bank = plan.waterfront.Where(x => x.kind == CityEdgeKind.Embankment).Sum(x => x.Length);
         float boards = plan.waterfront.Where(x => x.kind == CityEdgeKind.Boardwalk).Sum(x => x.Length);
-        int berths = plan.waterfront.Sum(x => x.berths.Count);
-        return $"| {plan.name} (seed {seed}) | {plan.theme.id} | {reach:0.00} | {line:0.00} | {CityShore.StreetMetres(plan) / 1000f:0.0} | {under:0} | {underLine:0} | {CityShore.MarketUnder(shape, plan, line)} | {CityShore.DoorsUnder(plan, line).Count} | {quay:0} | {bank:0} | {boards:0} | {berths} | {plan.raisedDoors} | {plan.moved:0} |";
+        int moorings = plan.waterfront.Sum(x => x.moorings.Count);
+        return $"| {plan.name} (seed {seed}) | {plan.theme.id} | {reach:0.00} | {line:0.00} | {CityShore.StreetMetres(plan) / 1000f:0.0} | {under:0} | {underLine:0} | {CityShore.MarketUnder(shape, plan, line)} | {CityShore.DoorsUnder(plan, line).Count} | {quay:0} | {bank:0} | {boards:0} | {moorings} | {plan.raisedDoors} | {plan.moved:0} |";
     }
 
     public static void Draw(IslandShape shape, CityPlan plan, string path)
@@ -126,7 +140,7 @@ public static class ShoreTool
             var (cr, cg, cb) = e.kind == CityEdgeKind.Quay ? (0.1f, 0.85f, 0.95f) : e.kind == CityEdgeKind.Embankment ? (0.15f, 0.75f, 0.25f) : (0.95f, 0.6f, 0.15f);
             Band(e.line, e.half, cr, cg, cb);
             Band(e.edge, 0.6f, 1f, 1f, 1f);
-            foreach (var b in e.berths)
+            foreach (var b in e.moorings)
             {
                 var (x, y) = Pixel(b);
                 pic.Dot(x, y, 3, 1f, 0.9f, 0.1f);

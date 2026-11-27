@@ -41,7 +41,7 @@ public sealed class CityEdge
     public CityEdgeKind kind;
     public CityStreet street;
     public float from, to, top, half;
-    public readonly List<Vector2> line = new(), edge = new(), berths = new();
+    public readonly List<Vector2> line = new(), edge = new(), moorings = new();
     public readonly List<float> alongs = new(), heights = new();
 
     public float HeightAt(float along)

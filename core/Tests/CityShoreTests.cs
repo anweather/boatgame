@@ -1,4 +1,4 @@
-// No street of a great city is washed by the sea (C41): on four seeds of each of the nine themes, no street, market or door of a city lies under the height the sea reaches on its shore and its margin (the city of hulks floats, and has none), every stretch raised is a quay, an embankment or a boardwalk at the quay's height, a quay has its berths, and the giant's back is raised only by boardwalks; the check finds the streets under the reach on a plan left unraised; and the reach is the surf's own run-up and the reef's own shelter, read from Surf.cs and ShoreField.cs.
+// No street of a great city is washed by the sea (C41): on four seeds of each of the nine themes, no street, market or door of a city lies under the height the sea reaches on its shore and its margin (the city of hulks floats, and has none), every stretch raised is a quay, an embankment or a boardwalk at the quay's height, a quay has its moorings, and the giant's back is raised only by boardwalks; the check finds the streets under the reach on a plan left unraised; and the reach is the surf's own run-up and the reef's own shelter, read from Surf.cs and ShoreField.cs.
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -67,7 +67,7 @@ public class CityShoreTests
     }
 
     [Test]
-    public void EveryRaisedStretchIsAtTheQuaysHeightAndAQuayHasItsBerths()
+    public void EveryRaisedStretchIsAtTheQuaysHeightAndAQuayHasItsMoorings()
     {
         foreach (var (what, shape, plan) in Cities())
         {
@@ -78,13 +78,13 @@ public class CityShoreTests
                 Assert.AreEqual(CityPlans.Freeboard, top, 1e-3f, what);
                 Assert.Greater(e.Length, 0f, what);
                 Assert.AreEqual(e.line.Count, e.heights.Count, what);
-                if (e.kind == CityEdgeKind.Quay) Assert.IsNotEmpty(e.berths, $"{what}: a quay on {e.street.name} where no boat lies");
-                if (e.kind == CityEdgeKind.Embankment) Assert.IsEmpty(e.berths, what);
+                if (e.kind == CityEdgeKind.Quay) Assert.IsNotEmpty(e.moorings, $"{what}: a quay on {e.street.name} where no boat lies");
+                if (e.kind == CityEdgeKind.Embankment) Assert.IsEmpty(e.moorings, what);
                 Assert.AreEqual(CityShore.Boards(plan), e.kind == CityEdgeKind.Boardwalk, $"{what}: a {e.kind}");
                 for (int k = 1; k < e.heights.Count; k++)
                     Assert.LessOrEqual(Mathf.Abs(e.heights[k] - e.heights[k - 1]), CityShore.GradeFor(e.street) * (e.alongs[k] - e.alongs[k - 1]) + 1e-3f, $"{what}: a {e.kind} on {e.street.name} ramps within its grade");
             }
-            if (plan.theme.uncut) Assert.IsEmpty(shape.works, $"{what}: nothing is cut into or heaped on the giant");
+            if (plan.theme.uncut) Assert.IsTrue(shape.works.Count == 0 && shape.banks.Count == 0, $"{what}: nothing is cut into or heaped on the giant");
         }
     }
 

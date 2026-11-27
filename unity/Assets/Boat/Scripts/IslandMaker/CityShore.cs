@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// How high the sea reaches on a great city's shore (C41), and the city's ground measured against it: the game has no tide, so the sea's still level is its level; on it the highest sea the surf takes (Surf.HighestSea) runs up a shore by Surf.RunUpPerHeight of its height to Surf.HighestRunUp, the swell coming from any side, cut down only where the shore lies inside a reef (ShoreField's lagoon share, fading back to the open sea's within GapFade of the channel the city dredged through it). No street, square or door is laid under that height and Margin: the line. A city that floats (the hulks) rides the sea and has none. Where the plan's streets lie under the line is Wet, sampled as play paves them (every Step, at the middle and both edges). Raise lifts every such stretch to the quay's height (CityPlans.Freeboard over the sea), ramped at its street's grade: an embankment of earth (Earthwork.Embankment), walled as a quay where water a boat floats in lies alongside (its berths every BerthEvery), banked elsewhere; on ground that must not be cut or filled (the giant's back) and over the stilt city's mud, a boardwalk on posts at that height instead; the market's ground the same, and every door at the line or over it.
+// How high the sea reaches on a great city's shore (C41), and the city's ground measured against it: the game has no tide, so the sea's still level is its level; on it the highest sea the surf takes (Surf.HighestSea) runs up a shore by Surf.RunUpPerHeight of its height to Surf.HighestRunUp, the swell coming from any side, cut down only where the shore lies inside a reef (ShoreField's lagoon share, fading back to the open sea's within GapFade of the channel the city dredged through it). No street, square or door is laid under that height and Margin: the line. A city that floats (the hulks) rides the sea and has none. Where the plan's streets lie under the line is Wet, sampled as play paves them (every Step, at the middle and both edges). Raise lifts every such stretch to the quay's height (CityPlans.Freeboard over the sea), ramped at its street's grade: an embankment of earth (Embankment, in the island's Banks), walled as a quay where water a boat floats in lies alongside (its moorings every MooringEvery), banked elsewhere; on ground that must not be cut or filled (the giant's back) and over the stilt city's mud, a boardwalk on posts at that height instead; the market's ground the same, and every door at the line or over it.
 public static class CityShore
 {
     public const float Tide = 0f, HighestSea = 4f, RunUpPerHeight = 0.4f, HighestRunUp = 1.2f, LagoonShare = 0.2f, GapFade = 25f;
-    public const float Margin = 0.3f, Step = 2f, ShoreFrom = 2.5f, ShoreWithin = 30f, ShoreEvery = 6f, Alongside = 3f, BerthEvery = 12f, FillPad = 0.5f, Within = 0.02f;
+    public const float Margin = 0.3f, Step = 2f, ShoreFrom = 2.5f, ShoreWithin = 30f, ShoreEvery = 6f, Alongside = 3f, MooringEvery = 12f, FillPad = 0.5f, Within = 0.02f;
     public const string MarketDeck = "market deck";
 
     public sealed class Stretch
@@ -65,10 +65,10 @@ public static class CityShore
 
     public static void Undo(IslandShape shape)
     {
-        foreach (var w in shape.works)
-            if (w.kind == EarthworkKind.Embankment && w.restore != null)
+        foreach (var w in shape.banks.All)
+            if (w.restore != null)
                 for (int k = 0; k < w.before.Count && k < w.restore.points.Count; k++) w.restore.points[k] = w.before[k];
-        shape.works.RemoveAll(w => w.kind == EarthworkKind.Embankment);
+        shape.banks.Clear();
     }
 
     public static void Raise(IslandShape shape, CityPlan plan)
@@ -84,10 +84,9 @@ public static class CityShore
             if (boards) plan.areas.Add(new CityArea { kind = MarketDeck, at = plan.market, radius = plan.marketRadius, top = top });
             else
             {
-                var fill = new Earthwork { kind = EarthworkKind.Embankment, half = plan.marketRadius + FillPad };
+                var fill = new Embankment { half = plan.marketRadius + FillPad };
                 fill.path.Add(new Vector3(plan.market.x, top, plan.market.y));
-                fill.Seal();
-                shape.works.Add(fill);
+                shape.banks.Add(fill);
             }
         }
         foreach (var p in plan.plots)
@@ -126,7 +125,7 @@ public static class CityShore
         for (int i = n - 2; i >= 0; i--) profile[i] = Mathf.Max(profile[i], profile[i + 1] - grade * (samples[i + 1].along - samples[i].along));
         float half = s.way.halfWidth;
         int start = -1;
-        Earthwork first = null;
+        Embankment first = null;
         for (int i = 0; i <= n; i++)
         {
             bool up = i < n && profile[i] > ground[i];
@@ -153,11 +152,11 @@ public static class CityShore
         }
     }
 
-    static Earthwork Edge(IslandShape shape, CityPlan plan, CityStreet s, List<(Vector2 at, Vector2 side, float along)> samples, float[] profile, int from, int to, float half, bool boards)
+    static Embankment Edge(IslandShape shape, CityPlan plan, CityStreet s, List<(Vector2 at, Vector2 side, float along)> samples, float[] profile, int from, int to, float half, bool boards)
     {
         int deep = 0, count = 0;
         var e = new CityEdge { street = s, from = samples[from].along, to = samples[to].along, top = float.MinValue, half = half };
-        float lastBerth = float.NegativeInfinity;
+        float lastMooring = float.NegativeInfinity;
         for (int i = from; i <= to; i++)
         {
             var (at, side, along) = samples[i];
@@ -173,18 +172,17 @@ public static class CityShore
             if (water < 0f) e.edge.Add(at + sea * half);
             if (water > -CityPlans.BerthDepth) continue;
             deep++;
-            if (along - lastBerth < BerthEvery) continue;
-            e.berths.Add(at + sea * (half + 1f));
-            lastBerth = along;
+            if (along - lastMooring < MooringEvery) continue;
+            e.moorings.Add(at + sea * (half + 1f));
+            lastMooring = along;
         }
         e.kind = boards ? CityEdgeKind.Boardwalk : deep > 0 && deep * 2 >= count ? CityEdgeKind.Quay : CityEdgeKind.Embankment;
-        if (e.kind == CityEdgeKind.Embankment) e.berths.Clear();
+        if (e.kind == CityEdgeKind.Embankment) e.moorings.Clear();
         plan.waterfront.Add(e);
         if (boards) return null;
-        var fill = new Earthwork { kind = EarthworkKind.Embankment, half = half + FillPad, face = e.kind == CityEdgeKind.Quay ? Earthwork.WalledFace : Earthwork.BankedFace };
+        var fill = new Embankment { half = half + FillPad, face = e.kind == CityEdgeKind.Quay ? Embankment.WalledFace : Embankment.BankedFace };
         for (int i = 0; i < e.line.Count; i++) fill.path.Add(new Vector3(e.line[i].x, e.heights[i], e.line[i].y));
-        fill.Seal();
-        shape.works.Add(fill);
+        shape.banks.Add(fill);
         return fill;
     }
 

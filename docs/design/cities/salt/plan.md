@@ -195,6 +195,15 @@ standing, `d` dwelling, `p` poor dwelling.
 
 See also [architecture](architecture.md), [region](region.md), [the compendium](../README.md).
 
+## By the water (C41)
+
+No street, market or door lies where a wave reaches: the sea runs up this city's shore to 1.20 m (the surf's highest
+run-up; the game has no tide), and nothing is laid under that and 0.3 m. A street the plan lays by the water under that
+line is raised to the quay's height (1.5 m over the sea), ramped at its own grade: an embankment banked to the sea, or a
+quay walled where a boat floats alongside. In Nineduk (seed 9), 605 m of its 11.9 km of streets lay under the reach
+before; now none, with 876 m of embankment and 0 m of quay, 0 moorings; 94 doors raised to the line or over the ground
+heaped by them (`CityShore`; the table and pictures: `docs/design/studies/C41/`).
+
 ## As the user answered (C37)
 
 The user's answers of 2026-11-26 (the table of the nine: `docs/design/studies/cities-C37/README.md`). In Nineduk (seed 9):

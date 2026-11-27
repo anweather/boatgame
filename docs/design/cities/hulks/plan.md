@@ -185,6 +185,11 @@ Key: `~` sea, `.` beach, `^` cliff, `,` gardens and fields, `_` pans, `o` caps, 
 
 ```
 
+## By the water (C41)
+
+The city floats: its decks ride the sea at its freeboard, so the sea's reach on a shore does not apply to it and nothing
+is raised (`CityShore`; the study `docs/design/studies/C41/`).
+
 ## As the user answered (C37)
 
 The user's answers of 2026-11-26 (the table of the nine: `docs/design/studies/cities-C37/README.md`). In Magoth (seed 1):
