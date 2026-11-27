@@ -247,6 +247,12 @@ Shown that today's world (seed 1) has no bone city and that the chalk city, Rik,
 - The ship's oars (B344, asked whether one rower should hold her into a fresh wind): "I think we're thinking about rowers wrong still. There's going to be too many jobs on the big ship, and rowing shouldn't necessarily be rowing: it should be telling the people what to row ... less about one rower making headway, more about people manning the rowing stations. Maybe we have a crew, or spirits of the boat, or something simple ... I just assume that the boat has people manning the oars, if they're there or not, and so the rowing station effectively commands the rowers' oars." So on the ship the rowing station commands all her oars, manned whether or not a player sits at each; a player at the station is not one rower pulling one oar. Who or what is seen at the oars (a crew, spirits, nothing yet) is to be kept simple and is asked later (B349).
 - A city with no shore low enough for a ship yard (a cliff city such as Nir) has no yard, and its plan says so; no cave slip, no yard outside the city.
 
+## The bone city, walked in pictures: the user's asks, 2026-11-27
+
+- **A city has an edge.** "Maybe we need some city walls ... certain cities need walls around them ... there's a boundary here. Obviously we don't want walls at the waterfront ... walls that can go around the land part of the city." Which kinds are walled is each kind's guide's, proposed to the user (C52).
+- **A path from the street to each house's door.** "The connection from the road to the house is a little weird too, we need a path or something that goes from the road to the houses" (C51).
+- **Plants in the city.** "Some sort of flora in the city itself, maybe people have in front of their house a plant or something, doesn't need to be huge ... not every house has plants ... some variety who has what plants ... or if they have plants at all." The island's own plants, by the seed a house (C51).
+
 ## Releases
 
 - 2026-11-24: `v0.0.11-alpha` published at the user's word on 9c67f93a, and `main` moved to it; its slow set: guards 15
