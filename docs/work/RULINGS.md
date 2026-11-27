@@ -202,6 +202,15 @@ What must be true, and the curator's order to reach it:
 - Until the assembly is in, by rule: a change only to a city's recipes, the drawer, the city's scene or its tools runs the city's own test projects, the lint and the kind's pictures, and not the scripted runs, the two-player runs, the guards or the golden views. A builder who must touch a file outside the city for a look says so first.
 - Each kind's cost in tokens and minutes is read from its commits' cost lines (T103) and reported with its pictures; the aim is for the tenth kind to cost a fraction of the first.
 
+## A common building has four blueprints, each mirrored (the user, 2026-11-27)
+
+Glancing at the Mac's city: "the variety of similar houses: there's a residential house ... we should have four different blueprints of that that we can stamp about, and then also add in mirroring as an option, so you have the four different layouts, including maybe two that are one storey and two that are two storey, or whatever the equivalent for that particular region of the world is (maybe there's an underground house in some regions) ... then we can add mirroring so that we get eight different types of houses and have every house unique looking, so we don't have a bunch of the same thing stamped out again and again, while still having some cohesion on the theme of the world design."
+
+- "Four variations" of a common type means four blueprints: four layouts that differ in plan and outline (two lower and two taller, or what that city's guide gives as its equivalent), not one layout with small changes.
+- Each blueprint may be laid mirrored: eight.
+- On top, each house takes small differences from the seed (age, courses, door, wear), so no two in a street look stamped.
+- The cohesion comes from the city's guide: its materials, its proportions, its way of building. A blueprint the guide would not allow is not made for variety's sake.
+
 ## Releases
 
 - 2026-11-24: `v0.0.11-alpha` published at the user's word on 9c67f93a, and `main` moved to it; its slow set: guards 15
