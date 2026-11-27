@@ -491,10 +491,11 @@ public static class BoneKit
         foreach (float s in new[] { -1f, 1f })
         {
             var a = new Vector3(mid + s * spread, wall + rise * 0.55f, Inset + 0.05f);
-            var m = new Vector3(mid + s * spread * 0.55f, top + 0.25f, Inset + d * 0.45f);
-            var b = new Vector3(mid + s * 0.12f, top - 0.05f, tipZ);
-            KitParts.Beam(r, Rib, a, m, 0.3f);
-            KitParts.Beam(r, Rib, m, b, 0.26f);
+            float half = w * 0.5f + 0.05f, on = rise * Mathf.Sin((1f - spread * 0.55f / half) * Mathf.PI * 0.5f);
+            var m = new Vector3(mid + s * spread * 0.55f, wall + on + 0.22f, Inset + d * 0.45f);
+            var b = new Vector3(mid + s * 0.12f, top + 0.05f, tipZ);
+            KitParts.Beam(r, Rib, a, m, 0.38f);
+            KitParts.Beam(r, Rib, m, b, 0.32f);
         }
         KitParts.Post(r, Rib, new Vector3(dx - 0.58f, 0f, Inset - 0.05f), 1.3f, 0.14f);
         KitParts.Post(r, Rib, new Vector3(dx + 0.58f, 0f, Inset - 0.05f), 1.3f, 0.14f);
@@ -1106,6 +1107,7 @@ public static class BoneKit
     }
 
     const int MakerGrowth = 98, GableMatStrips = 7;
+    const float GableRail = 0.4f, GableRailWide = 0.68f;
 
 
     static void Fishmonger(KitRecipe r)
@@ -1290,6 +1292,11 @@ public static class BoneKit
             if (alongX) r.Box(Baleen, new Vector3(a, spring, z - PlateThick), new Vector3(b, top, z + PlateThick));
             else r.Box(Baleen, new Vector3(z - PlateThick, spring, a), new Vector3(z + PlateThick, top, b));
         }
+        if (matBehind == 0f) return;
+        r.Begin(KitPart.Beam, Rib);
+        float railY = spring + crown * GableRail, railHalf = half * GableRailWide, railZ = z - Mathf.Sign(matBehind) * (PlateThick + 0.05f);
+        if (alongX) r.Box(Rib, new Vector3(mid - railHalf, railY, railZ - 0.04f), new Vector3(mid + railHalf, railY + 0.1f, railZ + 0.04f));
+        else r.Box(Rib, new Vector3(railZ - 0.04f, railY, mid - railHalf), new Vector3(railZ + 0.04f, railY + 0.1f, mid + railHalf));
     }
 
     static void GableMat(KitRecipe r, float mid, float half, float z, float spring, float crown, bool alongX)
