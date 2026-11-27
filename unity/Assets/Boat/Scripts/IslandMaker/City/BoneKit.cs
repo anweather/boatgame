@@ -379,7 +379,7 @@ public static class BoneKit
             bool end = i != 1;
             KitBuildings.Slab(r, KitPart.Footing, Vertebra, new Vector3(x0, 0f, z - 0.35f), new Vector3(x0 + 0.7f, 0.45f, z + 0.35f));
             KitBuildings.Slab(r, KitPart.Footing, Vertebra, new Vector3(x0 + w - 0.7f, 0f, z - 0.35f), new Vector3(x0 + w, 0.45f, z + 0.35f));
-            KitParts.Arch(r, Rib, null, x0 + 0.35f + (end ? 0f : UnderKelp), x0 + w - 0.35f - (end ? 0f : UnderKelp), z, 0.32f, 0.45f, 0f, rise - 0.45f - (end ? 0f : UnderKelp), 0.32f);
+            KitParts.Arch(r, Rib, null, x0 + 0.35f + (end ? 0f : UnderKelp * 2f), x0 + w - 0.35f - (end ? 0f : UnderKelp * 2f), z, 0.32f, 0.45f, 0f, rise - 0.45f - (end ? 0f : UnderKelp * 2f), end ? 0.32f : 0.24f);
         }
         float roofFrom = front + 0.2f, roofDeep = back - front - 0.4f;
         KitParts.ShingleRoof(r, Kelp, null, new Vector3(x0 + 0.1f, 0f, roofFrom), w - 0.2f, roofDeep, rise + 0.15f, true, 1f, 6);
