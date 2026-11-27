@@ -90,12 +90,26 @@ public sealed class CityBlocks
         front = front.sqrMagnitude > 1e-6f ? front.normalized : Vector2.up;
         var side = new Vector2(front.y, -front.x);
         int seed = Mathf.FloorToInt(Seeded.Unit(PlotSeedFrom, Mathf.RoundToInt(plan.market.x * 4f), Mathf.RoundToInt(plan.market.y * 4f)) * 1e6f);
-        var recipe = KitBuildings.Make(city.id, type.name, type.frontage, type.depth, seed);
+        int stalls = 0;
+        foreach (var f in plan.furniture) if (f.kind == "stall") stalls++;
+        float wide = type.frontage;
+        var recipe = KitBuildings.Make(city.id, type.name, wide, type.depth, seed);
+        while (recipe != null && StallsIn(recipe) < stalls && wide < MarketWidest)
+        {
+            wide += 1f;
+            recipe = KitBuildings.Make(city.id, type.name, wide, type.depth, seed);
+        }
         if (recipe == null) return;
-        var corner = plan.market + front * (type.depth * 0.5f) + side * (type.frontage * 0.5f);
-        kits.Add(new Laid(recipe, new Vector3(corner.x, ground(plan.market), corner.y), Quaternion.LookRotation(new Vector3(-front.x, 0f, -front.y)), false));
-        Made(recipe, new Vector3(corner.x, 0f, corner.y), front, false);
-        kept.Add((plan.market, front, type.frontage + MarketClear * 2f, type.depth + MarketClear * 2f));
+        marketStalls = StallsIn(recipe);
+        stallsHeld = marketStalls >= stalls;
+        var corner = plan.market + front * (type.depth * 0.5f) + side * (wide * 0.5f);
+        var at = new Vector3(corner.x, ground(plan.market), corner.y);
+        Made(recipe, at, front, false);
+        footOver = Mathf.Max(footOver, Over(recipe, at, front, false, ground));
+        carried += CarryDown(recipe, at, front, false, ground);
+        footGap = Mathf.Max(footGap, Gap(recipe, at, front, false, ground));
+        kits.Add(new Laid(recipe, at, Quaternion.LookRotation(new Vector3(-front.x, 0f, -front.y)), false));
+        kept.Add((plan.market, front, wide + MarketClear * 2f, type.depth + MarketClear * 2f));
     }
 
     public readonly List<(Vector2 mid, Vector2 front, float wide, float deep)> made = new();
@@ -320,6 +334,12 @@ public sealed class CityBlocks
         sb.Append(string.Format(inv, "the way from the quay to the market {0:0} m, fronted left {1:0}%, right {2:0}%", f.z, f.z > 0f ? 100f * f.x / f.z : 0f, f.z > 0f ? 100f * f.y / f.z : 0f));
         return sb.ToString();
     }
+
+    public const float MarketWidest = 40f;
+    public int marketStalls;
+    public bool stallsHeld;
+
+    public static int StallsIn(KitRecipe r) => r.placed.FindAll(t => t.Contains("stall")).Count;
 
     public static bool InKept(IEnumerable<(Vector2 mid, Vector2 front, float wide, float deep)> kept, Vector2 at)
     {

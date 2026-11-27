@@ -70,7 +70,10 @@ public sealed class CityFurniture
         yield return new Placed("harpoon rack", "harpoon rack", plan.quay + landward * 4f + across * (CityPaving.QuayWide * 0.5f + 1.5f), across);
     }
 
-    public void Lay(CityPlan plan, System.Func<Vector2, float> ground, IEnumerable<(Vector2 mid, Vector2 front, float wide, float deep)> kept = null)
+    public const float BesideKept = 2.5f;
+    public int heldBy;
+
+    public void Lay(CityPlan plan, System.Func<Vector2, float> ground, IEnumerable<(Vector2 mid, Vector2 front, float wide, float deep)> kept = null, bool stallsHeld = false)
     {
         var city = KitBuildings.City(CityThemes.KitOf(plan.theme).id);
         var all = new List<Placed>();
@@ -82,6 +85,14 @@ public sealed class CityFurniture
         foreach (var asked in all)
         {
             var p = asked;
+            if (stallsHeld && p.kind == "stall")
+            {
+                heldBy++;
+                continue;
+            }
+            if (kept != null && p.kind == "well-head" && CityBlocks.InKept(kept, p.at))
+                foreach (var k in kept)
+                    if (CityBlocks.InKept(new[] { k }, p.at)) p = new Placed(p.kind, p.piece, k.mid + k.front * (k.deep * 0.5f + BesideKept), p.facing);
             if (kept != null && p.kind != "jaw gate" && CityBlocks.InKept(kept, p.at))
             {
                 underBuildings++;
@@ -293,6 +304,6 @@ public sealed class CityFurniture
         parts.Sort(System.StringComparer.Ordinal);
         var why = new List<string>();
         foreach (var kv in blockers) why.Add(kv.Value + " by a " + kv.Key);
-        return string.Join(", ", parts) + (why.Count > 0 ? " (left out: " + string.Join(", ", why) + ")" : "") + string.Format(System.Globalization.CultureInfo.InvariantCulture, "; {3} moved off a street's way or a door, {4} left out with no room, {5} left out under a building that has its own; {0} within a street's width, {1} at a door; {2} tiles", onWay, atDoor, tilesDrawn, moved, leftOut, underBuildings);
+        return string.Join(", ", parts) + (why.Count > 0 ? " (left out: " + string.Join(", ", why) + ")" : "") + string.Format(System.Globalization.CultureInfo.InvariantCulture, "; {3} moved off a street's way or a door, {4} left out with no room, {5} left out under a building that has its own, {6} stalls held under the market's arches; {0} within a street's width, {1} at a door; {2} tiles", onWay, atDoor, tilesDrawn, moved, leftOut, underBuildings, heldBy);
     }
 }

@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A great city's ground in play (C38) as plain sums: its streets, squares and quay drawn from its plan (CityPlan) on the island's own ground, each a skin a few centimetres over the ground it lies on, in the island's frame (the plan's own); a street a ribbon along its way's points, as wide as its way, sampled every Step along and every AcrossEvery across (a wide street with only its edges laid sagged under the fill's flat top in its middle, C45), all of it drawn on the island's ground; the plan raises every street by the water to its line (C41), and wet counts the metres whose middle's ground is still under that line, a check that should read 0; raised counts the metres whose way the plan laid RaisedOver above the ground as drawn (the ground's grid smooths the plan's narrow fills); a square a grid over its area, the market's alone (CityYard.Square, C42: a pan or a cap is not one); a door's quay (CityEdge.door, C42) a paved ribbon along its line, as a street on its fill; the quay a deck from the landing out to its end at the plan's freeboard. Which surface each takes is its kind: Paved, Trodden or Planked; a paved street has a kerb strip along each edge (Kerb, KerbWide), a lane a worn strip down its middle (Worn, WornShare of its width), and the market's square is its own (Square, C45), so the city's guide can give each its material. Mesh data only: the component (CityGround) makes the meshes.
+// A great city's ground in play (C38) as plain sums: its streets, squares and quay drawn from its plan (CityPlan) on the island's own ground, each a skin a few centimetres over the ground it lies on, in the island's frame (the plan's own); a street a ribbon along its way's points, as wide as its way, sampled every Step along and every AcrossEvery across (a wide street with only its edges laid sagged under the fill's flat top in its middle, C45), all of it drawn on the island's ground; the plan raises every street by the water to its line (C41), and wet counts the metres whose middle's ground is still under that line, a check that should read 0; raised counts the metres whose way the plan laid RaisedOver above the ground as drawn (the ground's grid smooths the plan's narrow fills); a square a grid over its area, the market's alone (CityYard.Square, C42: a pan or a cap is not one); a door's quay (CityEdge.door, C42) a paved ribbon along its line, as a street on its fill; the quay a deck from the landing out to its end at the plan's freeboard. Which surface each takes is its kind: Paved, Trodden or Planked; a paved street has a kerb strip along each edge (Kerb, KerbWide), a lane a worn strip down its middle (Worn, WornShare of its width), and the market's square is its own (Square, C45), so the city's guide can give each its material. Mesh data only: the component (CityGround) makes the meshes. The market's square is paved out to the buildings round it (Reach, C51): on each of ReachBearings bearings from its middle to the first plot (ReachClear off it), the sea's line or ReachBeyond past its radius, smoothed.
 public sealed class CityPaving
 {
     public enum Surface { Paved, Trodden, Planked, Kerb, Worn, Square }
 
-    public const float RaisedOver = 0.1f, Above = 0.05f, AcrossEvery = 1.5f, Step = 2f, SquareStep = 2f, QuayWide = 8f, QuayThick = 0.4f, KerbWide = 0.35f, KerbLift = 0.03f, WornShare = 0.4f, WornLift = 0.015f;
+    public const float RaisedOver = 0.1f, Above = 0.05f, AcrossEvery = 1.5f, Step = 2f, SquareStep = 2f, QuayWide = 8f, QuayThick = 0.4f, KerbWide = 0.35f, KerbLift = 0.03f, WornShare = 0.4f, WornLift = 0.015f, SquareOver = 0.15f;
 
     public sealed class Skin
     {
@@ -134,13 +134,59 @@ public sealed class CityPaving
         doorQuays++;
     }
 
-    public void Square(CityArea area, System.Func<Vector2, float> ground)
+    public const int ReachBearings = 72;
+    public const float ReachBeyond = CityBare.SquareBeyond, ReachStep = 1f, ReachClear = 1.5f, ReachOnLand = 0.3f;
+
+    public static float[] Reach(CityPlan plan, CityArea area, System.Func<Vector2, float> ground, float sea)
+    {
+        if (area.radius <= 0f) return null;
+        var reach = new float[ReachBearings];
+        for (int i = 0; i < ReachBearings; i++)
+        {
+            float a = i * Mathf.PI * 2f / ReachBearings;
+            var dir = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+            float r = area.radius;
+            while (r < area.radius + ReachBeyond)
+            {
+                var q = area.at + dir * (r + ReachStep);
+                if (ground(q) < sea + ReachOnLand) break;
+                bool hit = false;
+                foreach (var p in plan.plots)
+                {
+                    if (!CityBlocks.Drawn(p) || (p.at - q).sqrMagnitude > (p.width + p.depth) * (p.width + p.depth)) continue;
+                    var f = p.front.sqrMagnitude > 1e-6f ? p.front.normalized : Vector2.up;
+                    if (CityBlocks.Distance((p.at, f, p.width, p.depth), q) < ReachClear) { hit = true; break; }
+                }
+                if (hit) break;
+                r += ReachStep;
+            }
+            reach[i] = r;
+        }
+        var smooth = new float[ReachBearings];
+        for (int i = 0; i < ReachBearings; i++)
+            smooth[i] = Mathf.Min(reach[i], (reach[(i + ReachBearings - 1) % ReachBearings] + reach[i] * 2f + reach[(i + 1) % ReachBearings]) * 0.25f);
+        return smooth;
+    }
+
+    static float ReachAt(float[] reach, Vector2 dir)
+    {
+        float t = Mathf.Repeat(Mathf.Atan2(dir.y, dir.x) / (Mathf.PI * 2f), 1f) * reach.Length;
+        int i = Mathf.FloorToInt(t) % reach.Length;
+        return Mathf.Lerp(reach[i], reach[(i + 1) % reach.Length], t - Mathf.Floor(t));
+    }
+
+    public float squareReach;
+
+    public void Square(CityArea area, System.Func<Vector2, float> ground, float[] reach = null)
     {
         if (!Paved(area)) return;
         var k = Of(Surface.Square);
         var front = area.front.sqrMagnitude > 1e-6f ? area.front.normalized : Vector2.up;
         var side = new Vector2(front.y, -front.x);
-        float w = area.radius > 0f ? area.radius * 2f : area.width, d = area.radius > 0f ? area.radius * 2f : area.depth;
+        float most = area.radius;
+        if (reach != null) foreach (float r in reach) most = Mathf.Max(most, r);
+        squareReach = Mathf.Max(squareReach, most);
+        float w = area.radius > 0f ? most * 2f : area.width, d = area.radius > 0f ? most * 2f : area.depth;
         if (w <= 0f || d <= 0f) return;
         int nx = Mathf.Max(1, Mathf.CeilToInt(w / SquareStep)), nz = Mathf.Max(1, Mathf.CeilToInt(d / SquareStep));
         int first = k.Count;
@@ -157,7 +203,12 @@ public sealed class CityPaving
                     v = q.y * 0.5f;
                 }
                 var p = area.at + side * (u * w) + front * (v * d);
-                k.vertices.Add(new Vector3(p.x, Mathf.Max(ground(p), area.top) + Above * 1.6f, p.y));
+                if (reach != null && area.radius > 0f)
+                {
+                    var off = side * (u * 2f) + front * (v * 2f);
+                    p = area.at + (off.sqrMagnitude > 1e-8f ? off * ReachAt(reach, off.normalized) : Vector2.zero);
+                }
+                k.vertices.Add(new Vector3(p.x, Mathf.Max(ground(p), area.top) + SquareOver, p.y));
                 k.uvs.Add(Tiled(p));
             }
         for (int z = 0; z < nz; z++)

@@ -154,7 +154,7 @@ public class CityScene : MonoBehaviour
             Paving.Street(s, GroundLocal, Line);
             if (++n % StreetsAFrame == 0) { LaidFrames++; yield return null; }
         }
-        foreach (var a in Plan.areas) Paving.Square(a, GroundLocal);
+        foreach (var a in Plan.areas) Paving.Square(a, GroundLocal, a.kind == "market" ? CityPaving.Reach(Plan, a, GroundLocal, CityFaces.SeaLevel) : null);
         foreach (var e in Plan.waterfront) Paving.DoorQuay(e, GroundLocal);
         LaidFrames++;
         yield return null;
@@ -186,7 +186,7 @@ public class CityScene : MonoBehaviour
         LaidFrames++;
         yield return null;
         Furniture = new CityFurniture();
-        Furniture.Lay(Plan, GroundLocal, Blocks.kept);
+        Furniture.Lay(Plan, GroundLocal, Blocks.kept, Blocks.stallsHeld);
         Furniture.Draw(root);
         LaidFrames++;
         Debug.Log("CITY street furniture: " + Furniture.Said());

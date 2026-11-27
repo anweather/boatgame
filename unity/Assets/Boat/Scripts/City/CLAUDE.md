@@ -294,6 +294,14 @@ islandmaker boats`; `menu` uses it (the Debug page's row); the player's code nev
   minor streets 13 to 26%, lanes 10 to 21%, streets with four houses or more 33 to 88%, the way from the quay to the
   market left 24 to 61%, right 9 to 44%. The rib houses' fronts stand 1 to 2 m from the street's edge, the kelp huts'
   porches 2 to 3 m (the plan's plots front 1 to 2 m off it). The recipes' near meshes 1.56 to 2.49 million triangles.
+- **The market a market:** the rib bay market is laid as wide as holds the plan's stalls under its arches (`CityBlocks.Market`,
+  a metre wider at a time from the type's 16 m to `MarketWidest` 40 m until its recipe places as many kelp stalls as the
+  plan has, `StallsIn`; Mawas 12 of 12), and the plan's stalls are then left out of the street furniture
+  (`CityFurniture.Lay(..., stallsHeld)`, `heldBy`); its well-head, under the market, is stood `BesideKept` (2.5 m) before
+  its front; the square is paved out to the buildings round it (`CityPaving.Reach`: on 72 bearings to the first plot,
+  the sea's line or `ReachBeyond` past its radius, smoothed; Mawas out to 50 m from 30) at `SquareOver` (0.15 m: the
+  streets' kerbs showed through it as white dashes at 0.08), and the island's plan keeps its grass off the square and
+  `CityBare.SquareBeyond` (20 m) round it; the market carried down as the rest.
 - Five more pictures (`walk-1` to `walk-5`): at eye height along the route from the quay to the market and on to the
   house lane.
 
