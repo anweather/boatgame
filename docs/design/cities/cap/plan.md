@@ -168,6 +168,15 @@ the quay are cut.)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ```
 
+## By the water (C41)
+
+No street, market or door lies where a wave reaches: the sea runs up this city's shore to 1.20 m (the surf's highest
+run-up; the game has no tide), and nothing is laid under that and 0.3 m. A street the plan lays by the water under that
+line is raised to the quay's height (1.5 m over the sea), ramped at its own grade: an embankment banked to the sea, or a
+quay walled where a boat floats alongside. In Vidukin (seed 4), 107 m of its 8.2 km of streets lay under the reach
+before; now none, with 144 m of embankment and 13 m of quay, 2 moorings; 80 doors raised to the line or over the ground
+heaped by them (`CityShore`; the table and pictures: `docs/design/studies/C41/`).
+
 ## As the user answered (C37)
 
 The user's answers of 2026-11-26 (the table of the nine: `docs/design/studies/cities-C37/README.md`). In Vidukin (seed 4):

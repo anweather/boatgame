@@ -37,8 +37,10 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   lies within `HomeCityWithinKm` (24, the canoe's reach) of it (K29): when none does, the one nearest home moves to the
   island within reach nearest where it stood, one `HomeCityBeyondKm` (12) or more from home first; `Make(seed, placed,
   float.PositiveInfinity)` is the world before (`WorldSitesTests.TheNearestCityLiesWithinTheCanoesReachOfHome`).
-- **`Earthwork`** (`Level` with terraces, `Crag`, `Harbour`): `IslandShape.works`, applied in `Height` after
-  `Natural` (the island's own ground). A site kind's `work` (`SiteWork`) says which it makes.
+- **`Earthwork`** (`Level` with terraces, `Crag`, `Harbour`, `Channel`): `IslandShape.works`, applied in `Height` after
+  `Natural` (the island's own ground); a city street's `Embankment` (C41) is kept in `IslandShape.banks` (`Banks`, over a
+  grid of 16 m cells) and applied after the rivers and before the ways.
+  A site kind's `work` (`SiteWork`) says which it makes.
 - **`CaveMouth.Cut(height, origin, step, at, into, width, depth)`**: on the ground mesh's own grid (its origin and
   step), the `cut` cells, the `collarCorners` loop and the `collar` and `throat` rings. The ground mesh leaves out
   the cut cells; the cave mesh joins `collar[k]` to `throat[k]`. A site's planned mouths are `IslandSite.mouths`
@@ -285,6 +287,19 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   the table before and after: `docs/design/studies/cities-C37/README.md`, `workplaces [seed:which ...]` (core/Islands).
   Which yard orders, mends, refits, buys and salvages is the goals module's (`YardOffers`); the plan's half is
   `CityTheme.buildsShips` (false for the grid and the hulks), which `YardOffersTests` holds to it.
+- **No street washed by the sea (C41, the curator's ruling of 2026-11-26):** `CityShore` reckons how high the sea reaches
+  on a city's shore (no tide; the surf's highest run-up, `Surf.RunUpPerHeight` 0.4 of `Surf.HighestSea` 4 m to
+  `HighestRunUp` 1.2 m, the swell from any side; inside a reef the lagoon's share, `ShoreField.LagoonShare`, fading back
+  within `GapFade` of the dredged channel; `plan.reach`) and keeps every street, the market and every door at its line
+  (the reach and `Margin` 0.3 m) or over it: at the end of `CityLayouts.Lay`, `CityShore.Raise` lifts each stretch under
+  the line (`Wet`: every 2 m at the middle and both edges, as play paves) to the quay's height (`CityPlans.Freeboard`),
+  ramped at its street's grade, as a `CityEdge` in `plan.waterfront`: an `Embankment` (an `Embankment` in `IslandShape.banks` along
+  its line of heights, banked to the sea), a `Quay` (walled, where 1.2 m of water lies alongside, its `moorings` every
+  12 m), or on the giant's back and the stilt city's mud a `Boardwalk` (the street's way at the deck's heights, no
+  earth). The fills' tops and banks are `IslandGround.Road`; `Lay` takes a former laying's fills off first
+  (`CityShore.Undo`). Nothing is moved. Tests: `CityShoreTests` (long, four seeds of each theme); tool: `shore [seed:which
+  ... | all] [--before] [--wet] [--png <folder> <tag>]` (core/Islands); the table and pictures:
+  `docs/design/studies/C41/README.md`.
 - **The great cities' buildings** (C31): `City/` holds each city's building types and furniture as building kit
   recipes, their looks from the biomes' entries, and a whole city's cost; `unity/docs/building-kit.md` has the detail,
   `CityBuildingsTests` the rules, `buildings <city|all> [folder]` the sheets.
@@ -384,8 +399,9 @@ roles (wall, frame, roof, panel, footing) are filled from that biome's own stone
 The plan is all plain data. Unity raises, for a city within its whole step: each plot's building by `BuildingType.name`
 and size at `plot.Building` (its front along `plot.front`, at `plot.floor`), open ones with insides; each street as a
 paved band at its points' heights (only the main street is cut into the ground; the giant's are laid on the hide; the
-hulks' are deck planks at the sea's height); the floating quays, the bank, the pans, the caps; the furniture by kind; the
-signs with their words and pictures; and, for the hulks, every berth set on the sea's height each frame (`DeckAt`). Each
+hulks' are deck planks at the sea's height; a `Boardwalk` stretch of `plan.waterfront` a deck at its heights on posts,
+a `Quay` stretch's wall along its `edge` and its moorings, C41); the floating quays, the bank, the pans, the caps; the
+furniture by kind; the signs with their words and pictures; and, for the hulks, every berth set on the sea's height each frame (`DeckAt`). Each
 building type is raised from its kit recipe (`BuildingType.kit` in `KitBuildings.City(kitCity)`), sized to the plot.
 
 ## Rules
@@ -403,6 +419,8 @@ building type is raised from its kit recipe (`BuildingType.kit` in `KitBuildings
   street within its rank's grade but its steps; no plot in the sea (but the hulks'), on a cliff or across a street; every
   plot fronting a street and a short walk from a major road and the market; the majors joined to the quay, the market
   and the great building; the waterfront on the water; the smoke downwind of the rich (`CityPlanTests`, long).
+  No street, market or door of a city under the sea's reach and its margin, every low stretch raised to the quay's
+  height (`CityShoreTests`, long).
 - No great sites in neighbouring squares, five cities, every lane joined, no gap round a cave mouth
   (`WorldSitesTests`).
 - A ramp up a steep hill winds and is mostly ramp, not steps; no way fills the sea or cuts past its cap; a

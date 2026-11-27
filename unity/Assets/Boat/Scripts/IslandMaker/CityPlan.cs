@@ -29,6 +29,31 @@ public sealed class CityStreet
     public float Length => way.Length;
 }
 
+public enum CityEdgeKind
+{
+    Quay,
+    Embankment,
+    Boardwalk,
+}
+
+public sealed class CityEdge
+{
+    public CityEdgeKind kind;
+    public CityStreet street;
+    public float from, to, top, half;
+    public readonly List<Vector2> line = new(), edge = new(), moorings = new();
+    public readonly List<float> alongs = new(), heights = new();
+
+    public float HeightAt(float along)
+    {
+        for (int k = 1; k < alongs.Count; k++)
+            if (along <= alongs[k]) return Mathf.Lerp(heights[k - 1], heights[k], Mathf.InverseLerp(alongs[k - 1], alongs[k], along));
+        return heights.Count > 0 ? heights[heights.Count - 1] : float.NegativeInfinity;
+    }
+
+    public float Length => to - from;
+}
+
 public sealed class CityPlot
 {
     public BuildingType type;
@@ -62,7 +87,7 @@ public sealed class CityArea
 {
     public string kind;
     public Vector2 at, front = Vector2.up;
-    public float width, depth, radius;
+    public float width, depth, radius, top = float.NegativeInfinity;
 }
 
 public sealed class CityQuarter
@@ -103,8 +128,10 @@ public sealed class CityPlan
     public readonly List<CitySign> signs = new();
     public readonly List<Vector2> bank = new(), quayLandings = new();
     public readonly List<string> gave = new(), absent = new();
-    public int spurs, knits, rungs, lateRungs;
-    public float dropped;
+    public readonly List<CityEdge> waterfront = new();
+    public readonly List<List<Vector2>> movedLines = new();
+    public int spurs, knits, rungs, lateRungs, raisedDoors;
+    public float dropped, reach = float.NegativeInfinity, moved;
 
     public int Houses => Count(BuildingRole.House) + Count(BuildingRole.PoorHouse);
 

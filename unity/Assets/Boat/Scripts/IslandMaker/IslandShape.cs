@@ -188,14 +188,16 @@ public sealed class IslandShape
     public readonly List<FieldPatch> fields = new();
     public readonly List<RiverWork> rivers = new();
     public readonly List<FloatingQuay> floats = new();
+    public readonly Banks banks = new();
     public GorgePlan gorge;
 
     public float Height(Vector2 p, out float inland, out bool lake)
     {
         float h = Natural(p, out inland, out lake);
-        if (works.Count == 0 && ways.Count == 0 && rivers.Count == 0) return h;
+        if (works.Count == 0 && ways.Count == 0 && rivers.Count == 0 && banks.Count == 0) return h;
         foreach (var w in works) h = w.Apply(p, h);
         foreach (var r in rivers) h = r.Apply(p, h);
+        h = banks.Apply(p, h);
         foreach (var w in ways) h = w.Apply(p, h);
         if (h >= LandFloor) lake = false;
         return h;
@@ -253,6 +255,7 @@ public sealed class IslandShape
             if (r.InWater(p, h)) return IslandGround.River;
         foreach (var w in ways)
             if (w.kind != WayKind.Bridge && w.On(p)) return IslandGround.Road;
+        if (banks.Made(p, h)) return IslandGround.Road;
         if ((beach > 0.3f && h < 2.6f) || h < 0.9f) return IslandGround.Beach;
         if (slope < FieldPatch.SteepestField)
             foreach (var patch in fields)

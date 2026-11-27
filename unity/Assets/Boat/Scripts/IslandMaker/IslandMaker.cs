@@ -47,6 +47,7 @@ public static class IslandMaker
         shape.fields.Clear();
         shape.rivers.Clear();
         shape.floats.Clear();
+        shape.banks.Clear();
         shape.gorge = null;
         plan.city = null;
         int seed = shape.recipe.seed;

@@ -170,6 +170,16 @@ down the flanks; the `#` line from the quay climbs to the spine walk and the bro
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~...............                                                                                   
 ```
 
+## By the water (C41)
+
+No street, market or door lies where a wave reaches: the sea runs up this city's shore to 1.20 m (the surf's highest
+run-up; the game has no tide), and nothing is laid under that and 0.3 m. A street the plan lays by the water under that
+line is raised to the quay's height (1.5 m over the sea), ramped at its own grade: an embankment banked to the sea, or a
+quay walled where a boat floats alongside. Nothing is heaped on the giant's back, so its low streets stand on boardwalks
+on padded baskets, and its market on a deck. In Per (seed 1), 296 m of its 9.5 km of streets lay under the reach before;
+now none, with 490 m of boardwalk on posts at the quay's height; 10 doors raised to the line (`CityShore`; the table and
+pictures: `docs/design/studies/C41/`).
+
 ## As the user answered (C37)
 
 The user's answers of 2026-11-26 (the table of the nine: `docs/design/studies/cities-C37/README.md`). In Per (seed 1):

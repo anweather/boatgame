@@ -209,6 +209,15 @@ and the sailing word follows once in brackets.
   waterfront's people work at the nearest. People call one "the landing". Not a **landing** (a beach an island can be
   come in to).
 
+**The sea's reach**, **embankment**, **boardwalk** and **mooring**
+: How high the sea runs up a great city's shore (C41, `CityShore`): the game has no tide, so it is the surf's highest
+  run-up, 1.2 m (0.4 of a 4 m sea), less only inside a reef away from the channel the city dredged through it. No street,
+  market or door of a city lies under it and 0.3 m (its **line**). A street the plan lays by the water under the line is
+  raised to the quay's height (1.5 m over the sea), ramped at its street's grade: an **embankment** of heaped earth with
+  a sloping bank to the sea, a stretch of **quay** where a boat floats alongside (walled, with a **mooring** every 12 m
+  where the water is 1.2 m deep or more), or, where nothing may be heaped (the giant's back) and over the stilt city's
+  mud, a **boardwalk** on posts. `CityPlan.waterfront`, each a `CityEdge`. Not a hull's **berth**.
+
 **Workshop** and **workshop row**
 : A building where a trade is worked, open to the street under a deep awning, a bench at its front (C37, the building
   type `workshop` in every theme, `BuildingType.workshop`, its city's own recipe in `KitWorkshop`): laid in rows of two
@@ -729,7 +738,7 @@ and the sailing word follows once in brackets.
 
 **Earthwork**
 : How a great site shapes its island's ground (D29): a city's terraces in a bowl of hills and its dredged harbour, a
-  castle's crag, a tower's knoll, a temple's platform.
+  castle's crag, a tower's knoll, a temple's platform, a city street's **embankment** (C41).
 
 **Hill path**
 : The worn earth path from the home village up the island's hill to the **shrine** at its top (B81): it

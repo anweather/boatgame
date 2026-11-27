@@ -11,6 +11,7 @@ public static class Program
         string what = args.Length > 0 ? args[0] : "census";
         if (what == "buildings") return BuildingSheet.Run(args);
         if (what == "furniture") return FurnitureAudit.Run(args);
+        if (what == "shore") return ShoreTool.Run(args);
         if (what == "citytable")
         {
             var chosen = args.Length > 1 ? args.Skip(1).ToArray() : new[] { "1:1", "1:2", "1:3", "1:4", "1:5", "9:grid", "13:bone", "5:stilt", "4:caps" };

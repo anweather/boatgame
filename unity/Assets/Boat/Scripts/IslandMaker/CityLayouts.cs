@@ -50,6 +50,7 @@ public static class CityLayouts
 
     public static CityPlan Lay(IslandShape shape, IslandSites sites, IslandSite site, CityOrder order)
     {
+        CityShore.Undo(shape);
         var theme = order.theme;
         int seed = shape.recipe.seed + 7919 * (int)(site.at.x * 0.1f) + 104729 * (int)(site.at.y * 0.1f);
         var plan = new CityPlan { theme = theme, centre = site.at, market = site.at, radius = order.radius > 0f ? order.radius : CityPlans.Radius, marketRadius = order.marketRadius > 0f ? order.marketRadius : CityPlans.MarketRadius, name = order.name, wind = order.weatherFrom.sqrMagnitude > 1e-6f ? order.weatherFrom.normalized : Vector2.up };
@@ -161,6 +162,7 @@ public static class CityLayouts
         Quarters(w);
         Furnish(w);
         plan.fieldCells = w.FreeLandCells(1f);
+        CityShore.Raise(shape, plan);
         return plan;
     }
 

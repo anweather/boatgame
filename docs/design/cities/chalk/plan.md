@@ -198,6 +198,15 @@ The key: `~` sea, `.` beach, `^` cliff, `,` gardens and fields, `*` market, `Q` 
 `-` lane, `|` the bank; plots by zone: `W` waterfront, `M` market, `C` craft, `S` store, `G` the great building, `V`
 civic or sacred, `D` dwelling of high standing, `d` dwelling, `p` poor dwelling. A column is 6 m and a row 12 m, north up.
 
+## By the water (C41)
+
+No street, market or door lies where a wave reaches: the sea runs up this city's shore to 1.20 m (the surf's highest
+run-up; the game has no tide), and nothing is laid under that and 0.3 m. A street the plan lays by the water under that
+line is raised to the quay's height (1.5 m over the sea), ramped at its own grade: an embankment banked to the sea, or a
+quay walled where a boat floats alongside. In Rik (seed 1), 190 m of its 17.2 km of streets lay under the reach before;
+now none, with 208 m of embankment and 10 m of quay, 3 moorings; 48 doors raised to the line or over the ground heaped
+by them (`CityShore`; the table and pictures: `docs/design/studies/C41/`).
+
 ## As the user answered (C37)
 
 The user's answers of 2026-11-26 (the table of the nine: `docs/design/studies/cities-C37/README.md`). In Rik (seed 1):
