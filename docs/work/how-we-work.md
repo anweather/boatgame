@@ -208,6 +208,27 @@ task's issue names the commit that last held its write-up, its log and its pictu
 - **Without a network** a builder reads the copy (`--offline`) and writes nothing to the backlog until it has one again:
   its report waits in a file under `unity/Builds/docs/design/reports/`, and `report` and `set` are run once it can.
 
+## What a task costs (T103, the user, 2026-11-26)
+
+Every commit carries what the agent work behind it cost, as trailers, and a report reads them back.
+
+- **Install it once a clone:** `node tools/work/lint-install.mjs [a name for this machine]` puts the lint's
+  `pre-commit` hook and the cost's `prepare-commit-msg` hook in place (`tools/telemetry/install.mjs`; the name defaults
+  to `boat-pc` on Windows, `mac` on a Mac and `cloud` in a cloud session). A cloud session runs it before its first commit.
+- **What a commit gets** (`tools/telemetry/commit-cost.mjs`, from the transcripts Claude Code keeps under
+  `~/.claude/projects`, every session whose folder is in this clone, its subagents' with it, since the clone's last
+  commit): `Host:` the machine, `Host-Time` the minutes, `Host-Tokens`, `Host-Context`, `Host-Tools` (calls, failed),
+  `Host-Checks` (the minutes the checks' commands ran, by kind: `dotnet test`, the tools' tests, lint, compile, the
+  scripted run, two players, guards and the rest) and `Host-Merging` (the minutes of `git merge`, `rebase`,
+  `cherry-pick` and `stack.mjs`). Where none can be had it writes `Host-Cost: not had (why)`: no Claude Code session
+  made the commit (a person's), or the session keeps no transcript here. It never stops a commit, and an amend or a
+  rebase keeps the trailers the message has.
+- **Reading it:** `node tools/telemetry/task-costs.mjs [--since <date>] [--price <$ a million input tokens>]`: per week and per
+  task, the median minutes, cost (in input-token equivalents, and dollars with `--price`), cost a code line, the share
+  of minutes spent merging and on checks. `node tools/telemetry/dev-speed.mjs [--since <date>]`: per week from git alone, tasks
+  finished and the median commits, code lines and hours a task. The "before" is `docs/work/dev-speed-baseline.md`, with
+  how to take the "after". `tools/telemetry/feature-costs.mjs` is the older report by merge, with outliers and clusters.
+
 ## Before you start
 
 - **The Unity Editor must be open on `unity/`** (6000.3.27f1). Everything is

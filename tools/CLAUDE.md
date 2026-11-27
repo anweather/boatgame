@@ -99,7 +99,11 @@ The rest, each in its area's file:
   task's issue and keeps the copy in `.cache/backlog.json` (not in git). `work/issues.mjs`: the board, the ideas inbox and
   the tree's check.
 - `work/lint-install.mjs`: once a clone, has git refuse a commit that breaks the
-  rules.
+  rules, and puts what the agent work behind each commit cost on it (`telemetry/install.mjs`, T103).
+- `telemetry/commit-cost.mjs` (the hook's), `telemetry/task-costs.mjs` (per task and week: minutes, cost, cost a code line,
+  the share merging and on checks), `telemetry/dev-speed.mjs` (per week from git alone), `telemetry/feature-costs.mjs`
+  (by merge, the older one); `telemetry/costs.test.mjs` proves them on a made-up history: `docs/work/how-we-work.md`,
+  "What a task costs", and `docs/work/dev-speed-baseline.md`.
 - `make/release.sh` (and `make/release.mjs`, ported but not yet run): packs the Windows
   build and publishes a GitHub release. Builders never run it.
 
