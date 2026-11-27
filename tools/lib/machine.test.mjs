@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { machine, stalePsoLibrary, psoLargest, refuseUserSaves, withOwnSaves, toolSaves, here, playersFolderListing, listingChanges } from './machine.mjs';
+import { machine, stalePsoLibrary, psoLargest, refuseUserSaves, withOwnSaves, toolSaves, here, noBuildHere, playersFolderListing, listingChanges } from './machine.mjs';
 
 test('on Windows the build is Boat.exe under Builds/Windows and the saves under LocalLow', () => {
   const m = machine('win32', 'C:\\Users\\a', 'C:\\work\\boatgame');
@@ -52,7 +52,7 @@ test('a machine with no build says so', () => {
   assert.throws(() => machine('linux', '/home/a', '/work'), /no builds for linux/);
 });
 
-test("a tool's game is given a folder of its own, never the player's (T73)", () => {
+test("a tool's game is given a folder of its own, never the player's (T73)", { skip: noBuildHere }, () => {
   const given = withOwnSaves(['-aboard'], 'machine-test');
   assert.deepEqual(given.slice(0, 2), ['-aboard', '-save-folder']);
   assert.equal(given[2], path.join(toolSaves, 'machine-test'));

@@ -4,6 +4,7 @@ using System.Text;
 using NUnit.Framework;
 using UnityEngine;
 
+[Category("Long")]
 public class WhirlpoolTests
 {
     sealed class Hand : ICrew

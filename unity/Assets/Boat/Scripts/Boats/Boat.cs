@@ -96,7 +96,13 @@ public class Boat : MonoBehaviour
         restShown = 0;
         wakeAsked = false;
         if (Hull != null) Hull.enabled = false;
+        if (!Body.isKinematic)
+        {
+            Body.linearVelocity = Vector3.zero;
+            Body.angularVelocity = Vector3.zero;
+        }
         Body.isKinematic = true;
+        ridePlaced = false;
     }
 
     public void Stir()
@@ -120,6 +126,7 @@ public class Boat : MonoBehaviour
     bool Roused => wakeAsked || !Alongside && (Crew.Count > 0 || Cargo.Count > 0 || shoves.Count > 0) || TiedTo == null;
 
     int rideSkipped;
+    bool ridePlaced;
 
     public const float RidesNear = 300f;
     public const int FarRidesEvery = 4;
@@ -133,7 +140,8 @@ public class Boat : MonoBehaviour
 
     void Ride(Sea sea)
     {
-        if (!RideSeen() && ++rideSkipped < FarRidesEvery)
+        bool seen = RideSeen();
+        if (!seen && ++rideSkipped < FarRidesEvery)
         {
             RidesSkipped++;
             return;
@@ -142,9 +150,24 @@ public class Boat : MonoBehaviour
         Rides++;
         var at = restAt;
         at.y = sea.HeightAt(at) + restAfloat;
+        var turned = Level(sea, at, Quaternion.Euler(0f, restYaw, 0f)) * Quaternion.Euler(0f, 0f, RestHeel);
+        if (!seen || !ridePlaced || SeaJumped(Body.position, at, GameClock.PhysicsStep))
+        {
+            if (seen && ridePlaced) RidesJumped++;
+            ridePlaced = true;
+            Body.position = at;
+            Body.rotation = turned;
+            transform.SetPositionAndRotation(at, turned);
+            return;
+        }
         Body.MovePosition(at);
-        Body.MoveRotation(Level(sea, at, Quaternion.Euler(0f, restYaw, 0f)) * Quaternion.Euler(0f, 0f, RestHeel));
+        Body.MoveRotation(turned);
     }
+
+    public const float SeaRisesAtMost = 4f;
+    public static int RidesJumped;
+
+    public static bool SeaJumped(Vector3 from, Vector3 to, float seconds) => (to - from).magnitude > SeaRisesAtMost * seconds;
 
     void RestWhenStill()
     {

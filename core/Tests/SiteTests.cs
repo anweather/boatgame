@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using NUnit.Framework;
 
+[Category("Long")]
 public class SiteTests
 {
     static IEnumerable<IslandShape> Islands()

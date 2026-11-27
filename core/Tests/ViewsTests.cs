@@ -4,6 +4,7 @@ using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 
+[Category("Long")]
 public class ViewsTests
 {
     static IEnumerable<(IslandShape, IslandSites)> Islands(int seed)

@@ -5,7 +5,7 @@ import { copyFileSync, mkdtempSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { here } from '../../lib/machine.mjs';
+import { here, noBuildHere } from '../../lib/machine.mjs';
 import { verdict } from './ship-dry.mjs';
 
 const own = path.dirname(fileURLToPath(import.meta.url));
@@ -25,11 +25,11 @@ a.save(${JSON.stringify(path.join(take, 'dry-cabin.png'))})`;
   return verdict(JSON.parse(r.stdout));
 }
 
-test('the cabin floor as drawn and with the sea hidden alike: dry', () => {
+test('the cabin floor as drawn and with the sea hidden alike: dry', { skip: noBuildHere }, () => {
   assert.equal(judge(false).pass, true);
 });
 
-test('sea painted on her floor still fails the dry guard (F31: the views were turned, not the rule loosened)', () => {
+test('sea painted on her floor still fails the dry guard (F31: the views were turned, not the rule loosened)', { skip: noBuildHere }, () => {
   const v = judge(true);
   assert.equal(v.pass, false);
   assert.ok(v.most > 0.05, `the painted pool is ${v.most} of the view`);

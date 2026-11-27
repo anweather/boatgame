@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;
 
+[Category("Long")]
 public class WaysTests
 {
     static float Cone(Vector2 p) => 60f - p.magnitude * 0.45f;

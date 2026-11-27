@@ -4,6 +4,7 @@ using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 
+[Category("Long")]
 public class GorgeTests
 {
     static IEnumerable<IslandShape> Gorges()

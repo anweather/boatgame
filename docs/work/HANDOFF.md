@@ -78,6 +78,10 @@ All ADRs are in `docs/design/adr/` (index `docs/design/DECISIONS.md`). The ones 
   and tools landings went from 13.5 minutes of core tests on a cloud machine to seconds, the island maker to 8 minutes;
   the sky, sea, land, boats and the islands' plan still pick nearly all, held together by old reaches
   (`docs/work/test-costs.md`).
+- **Every commit carries its cost** (T103, 2026-11-27): `node tools/work/lint-install.mjs` puts the cost's hook beside the
+  lint's (re-run it once in each clone: the PC's old hook still writes the trailers, without the checks' and merging's
+  minutes); `tools/telemetry/task-costs.mjs` reads them per task and week, and `docs/work/dev-speed-baseline.md` is the
+  "before" of how fast tasks land.
 - **In hand** (`backlog.mjs next` lists them with who): chance and combat in the core (B289 to B296), each with its core
   half on a `task/...` branch and its Unity half waiting for a Unity builder.
 - **The boat in water and weather is in play** (B309, 2026-11-24: B274, B284 to B288 and B307 merged): buoyancy at the

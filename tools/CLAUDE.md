@@ -108,7 +108,11 @@ The rest, each in its area's file:
   task's issue and keeps the copy in `.cache/backlog.json` (not in git). `work/issues.mjs`: the board, the ideas inbox and
   the tree's check.
 - `work/lint-install.mjs`: once a clone, has git refuse a commit that breaks the
-  rules.
+  rules, and puts what the agent work behind each commit cost on it (`telemetry/install.mjs`, T103).
+- `telemetry/commit-cost.mjs` (the hook's), `telemetry/task-costs.mjs` (per task and week: minutes, cost, cost a code line,
+  the share merging and on checks), `telemetry/dev-speed.mjs` (per week from git alone), `telemetry/feature-costs.mjs`
+  (by merge, the older one); `telemetry/costs.test.mjs` proves them on a made-up history: `docs/work/how-we-work.md`,
+  "What a task costs", and `docs/work/dev-speed-baseline.md`.
 - `make/release.mjs [alpha] [--channel nightly] [--dry-run --feed <folder>]`: packs the Windows build and publishes a
   GitHub release, the zip and, since T87, the updates (below, "Updates in small steps"); `--dry-run` publishes nothing.
   Builders never run it but with `--dry-run`. `make/release.sh` is the old zip-only one.
@@ -656,6 +660,19 @@ drift, the first breeze, the canoe let go heeled, the great and ordinary storms'
 runner (`tools/check/tests.cs`) leaves the long ones out unless `--all` or `--only` (T21). On the PC (2026-11-20) the long set took 19 min (40 tests; `FogTests.AFogLastsItsMinutes` 4.2 min, `WorldWrapTests`' hand-over 2.0, the weather across the seam 1.8). Run side by side a fixture a core (NUnit `Parallelizable`, the pace- and kind-changing fixtures alone) it was slower, not faster: over 31 min and not done, one core busy (the weather's caches are kept a thread each, `[ThreadStatic]`, so each worker makes them again); so it runs one at a time. Tried again on the Mac (T39, fixtures side by side, 8 workers): five tests failed
 (timings and a plan kept by the seed) and it hung on one core for over 80 min.
 
+**The island maker's heaviest classes are long (T100, 2026-11-26):** on the PC the plain set had grown to 12 min 26 s
+(714 tests): `GorgeTests` 172 s, `ViewsTests` 136, `WhirlpoolTests` 40, `SiteTests` 39, `WaysTests` 34 and
+`ShipAccessTests` 28 between them 449 s. Each is now `[Category("Long")]` on its class: the plain set 4 min 53 s (680
+tests, no class over 25 s), the long set 34 tests more, none lost (792 in all). They run where the long set runs: a
+batch's merge of core branches, the nightly's and the after-batch run's `core` step, a release, and
+`check/picked.mjs --long`.
+
+**The tools' tests on a machine with no build (T100):** `tools/lib/machine.mjs`'s `here` throws on a machine the game is
+not built for (a Linux cloud job), so the four tests that need it (the horizon rules' picture sums, the T73 save
+folder's, the two ship-dry ones: each runs the machine's python or names its player's folder) pass there as
+`# SKIP skipped: no build for this machine` (`noBuildHere`); `node --import <a file setting process.platform to linux>
+--test "tools/**/*.test.mjs"` shows it on the PC.
+
 A test of cost (T88, `ForestTreeTests.CheapOnTheWorkerThread`) holds the work done, not the time: the placing
 counts what it does (a `ForestTrees.Tally`: places tried, ground samples, squares visited, trees compared ...) and
 the test holds the counts exactly, which no machine's load moves. The clock is kept only as a loose alarm: the
@@ -709,8 +726,11 @@ added to the core must not touch the engine; one that does breaks
   Measured again in Unity on 2026-11-21 (T20, `measure/sea/swell.mjs` and `measure/sea/glass.mjs` on the Mac; `unityKept`): the swell held
   within 20% of the core's at every heading but the roll on the quarter (+32%), astern (+24%) and the pitch abeam
   (+40%, the smallest number); the calm and the way before the wind apart for the reasons `docs/work/how-we-work.md`'s
-  check layers name, and the table marks those lines "named (T20)". `QuickRunTests` still hold the core to its own
-  T16 agreement (the way 1.09 and 1.01, the calm's second 10 s 0.61).
+  check layers name, and the table marks those lines "named (T20)". `QuickRunTests` still hold the core's first crossing
+  and the calm's second 10 s (0.61) to the T16 agreement; since T101 (2026-11-26) the way before the wind is held to the
+  core's own numbers after B322 moved the raft's mast forward (1.06, 1.16, 1.15, 1.21 m/s within 5%; before it 1.17,
+  1.19, 1.18, 1.14, and the quarter's 1.18 already broke the old 15% of Unity's 1.01), and the calm's coasting may
+  rise by the swell's to and fro (0.02 m/s) from one 10 s to the next (after B322 0.31 then 0.32).
   It does not replace the Unity scripted run: it comes before it.
 - **The crossing's wind and sea (T28):** `check/sailing.mjs cross` (`QuickRun.Cross`) sails in `CrossingSea`
   (`core/World`): every `WindEvery` (10 s) at the boat's place the wind as play's sky feels it

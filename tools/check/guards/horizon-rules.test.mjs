@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { judge, table, guardResult, limits, readKnown, missingViews, withoutPictures } from './horizon-rules.mjs';
-import { here } from '../../lib/machine.mjs';
+import { here, noBuildHere } from '../../lib/machine.mjs';
 
 const own = path.dirname(fileURLToPath(import.meta.url));
 const fixtures = path.join(own, 'fixtures', 'horizon');
@@ -59,7 +59,7 @@ test('a take that took fewer pictures than its views file asked fails, naming th
 
 const expected = { A: 'black', A2: 'black', A3: 'black', B: 'flat', C: 'flat', D: 'black', F: 'haze', H: 'haze', H2: 'haze', I: 'haze', S1: 'black', J: 'block', K: 'block', N1: 'flat', N2: 'black', E: 'near', G: 'near' };
 
-test("the picture sums: each of the review's tampered pictures fails its rule, the clean pictures under them pass but for the night sea, and the tip's blank blocks fail by name", () => {
+test("the picture sums: each of the review's tampered pictures fails its rule, the clean pictures under them pass but for the night sea, and the tip's blank blocks fail by name", { skip: noBuildHere }, () => {
   const out = mkdtempSync(path.join(os.tmpdir(), 'horizon-'));
   const py = (args) => { const r = spawnSync(here.python, [path.join(own, 'horizon_rules.py'), ...args], { encoding: 'utf8' }); assert.equal(r.status, 0, r.stderr); };
   const list = path.join(out, 'tampered.json');
