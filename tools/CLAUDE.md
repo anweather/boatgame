@@ -612,6 +612,12 @@ drift, the first breeze, the canoe let go heeled, the great and ordinary storms'
 runner (`tools/check/tests.cs`) leaves the long ones out unless `--all` or `--only` (T21). On the PC (2026-11-20) the long set took 19 min (40 tests; `FogTests.AFogLastsItsMinutes` 4.2 min, `WorldWrapTests`' hand-over 2.0, the weather across the seam 1.8). Run side by side a fixture a core (NUnit `Parallelizable`, the pace- and kind-changing fixtures alone) it was slower, not faster: over 31 min and not done, one core busy (the weather's caches are kept a thread each, `[ThreadStatic]`, so each worker makes them again); so it runs one at a time. Tried again on the Mac (T39, fixtures side by side, 8 workers): five tests failed
 (timings and a plan kept by the seed) and it hung on one core for over 80 min.
 
+**The long set's two longest tests sail side by side (T101, 2026-11-26):** the long set had not finished in 135 minutes
+on the PC: `ShipPlanTests.SheSailsAtThePlansSpeedsBesideB247sShip` alone took 35 to 39 minutes (since B283, 7ac262ad:
+each course's three starts of 1,500 s, `QuickRun.ShipAtThePlansSpeed`, one after another) and
+`KeelLiftTests.TheShipSlidesFewDegreesAtSpeedTheRaftManyAndTheCanoeLessThanTheRaft` 14 (ten `QuickRun.SailsAt` one after
+another). Each now sails its runs as tasks side by side, the same lines to the character: 13 min 17 s and 3 min 5 s.
+
 **The island maker's heaviest classes are long (T100, 2026-11-26):** on the PC the plain set had grown to 12 min 26 s
 (714 tests): `GorgeTests` 172 s, `ViewsTests` 136, `WhirlpoolTests` 40, `SiteTests` 39, `WaysTests` 34 and
 `ShipAccessTests` 28 between them 449 s. Each is now `[Category("Long")]` on its class: the plain set 4 min 53 s (680
