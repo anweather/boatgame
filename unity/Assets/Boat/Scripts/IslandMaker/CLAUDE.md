@@ -1,6 +1,9 @@
 # The island maker: islands from recipes and biomes (D26)
 
-Plain C# built in the core (`core/World/World.csproj` takes every file here), tested in
+Plain C# built in the core (`core/World/World.csproj` takes every file here), and in Unity its own assembly,
+`Boat.IslandMaker` (T111), which uses only `Boat.World` (`../World/`: `World`, `Seeded`): the four files that face the
+game (`MadeIslands`, `MadeGround` in it, `Growth`, `NearestCity`, `MadeIslandsInPlay`) are in `../MadeIslands/`, still
+this module's (`tools/work/modules.txt`), in the game's assembly. Tested in
 `core/Tests/IslandMakerTests.cs`, drawn by `core/Islands`. It uses only the `world` module (`Seeded`, `World`);
 the game uses it only behind the switch (I07, below); otherwise the islands in play are `IslandPlan`'s four kinds.
 
@@ -91,7 +94,7 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   <folder> --game -made-islands`; https://github.com/anweather/boatgame/tree/56cbb66d/docs/backlog/pictures/I08/.
 - **In play, behind a switch** (I07): `MadeIslandsSwitch.On(args, kept)` (plain, `MadeIslandsSwitchTests`): on with
   `-made-islands` on the command line, or with the menu's Debug page's Advanced row "Generated islands" (`Settings.MadeIslandsKept`,
-  from the next start); a run a tool drives (`-tour`, `-bench`, `-views`) ignores the kept choice. `InPlay/MadeIslandsInPlay`
+  from the next start); a run a tool drives (`-tour`, `-bench`, `-views`) ignores the kept choice. `../MadeIslands/MadeIslandsInPlay`
   installs it before the scene loads (`ISLANDS made by the island maker` in the log); off, nothing changes. Both players
   must start with the same switch: the host does not send it. Arrivals: `bench.mjs ... -made-islands -bench-arrive
   "<name>@<x>,<z>;..."` (from 5.2 km to 1.4 km off the island's reach); pictures: `views.mjs tools/views/far/made-island-views.txt
@@ -224,6 +227,15 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   the great building carries the mark only; quarters are named but carry no sign (people say them). The street furniture
   is `plan.furniture` by kind: a well-head in the market, its stalls, troughs, bollards along the quay, lamp posts every
   25 m and benches every 60 m along the major roads, and the theme's own (rope lifts, lanterns, mooring piles, ladders).
+  **It stands clear (C46):** `Furnish` runs last in `Lay` (after the yard, the waterfront's moorings and the doors' quays;
+  the signs are laid before, `Sign`), and every piece is stood by `CityClear.Stand`: never within a street's width and
+  `StreetClear` (the market's square is open ground), a doorway's step (`DoorHalf`, `DoorClear`, play's rule), a quay's
+  mooring (`MooringClear`), a walled building (`Open`: one that holds water, or the market's hall, is not walled) or
+  `Apart` of another piece; slid along its line up to 8 m first, then stepped off. A lamp or bench is tried on its side,
+  the other side, then a metre further out each time up to `KerbPast` (8 m), and left out where none is clear (81 to 100%
+  of their places laid; a hulk's ladder beside its door). `furnishing [seed:which ...]` (core/Islands) prints each
+  city's pieces and what stands in a way, door, mooring or building (`docs/design/studies/C46/`); test:
+  `CityPlanTests.StreetFurnitureStandsClearOfEveryWayDoorMooringAndWalledBuildingAndKeepsItsCounts`.
 - **Tools:** `dotnet run --project core/Islands -c Release -- regions <seed>` (the five cities and every settlement's
   region), `city <seed> <1..5 or a theme's id>` (one city's counts, zones, roads by rank, what gave, the works absent, furniture,
   signs, cost and its picture in characters), `citytable [seed:which ...]` (the table of houses, works, roads and zones;

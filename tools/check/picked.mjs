@@ -8,6 +8,10 @@ import { readMap } from '../work/rules/modules.mjs';
 import { readTestMap, survey } from '../lib/picked.mjs';
 import { check as checkProjects, checkSelects, layout, pickProjects, intersect, short, classesOf, restProject, isModuleProject } from '../lib/testprojects.mjs';
 
+export const CityLook = ['unity/Assets/Boat/Scripts/City/Look/', 'unity/Assets/Boat/Scripts/IslandMaker/City/', 'core/Tests/KitMeshTests.cs', 'core/Tests/CityBuildingsTests.cs', 'tools/measure/city/kit.mjs', 'docs/design/cities/', '.claude/skills/city-kind/'];
+export const CityLookProject = 'core/Tests.Islandmaker/Tests.Islandmaker.csproj';
+export const isCityLook = (f) => CityLook.some((p) => f.startsWith(p));
+
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const usage = `node tools/check/picked.mjs [base] [--to <rev>] [--as <path,...>]   the test projects the change since base runs (base:
                                               origin/u1-sailing-test; --to: that commit, not the working tree; --as: as if
@@ -84,6 +88,9 @@ function main() {
   const changed = as ? as.split(',').filter(Boolean) : changedSince(base, to);
   const asked = { ...ctx, layout: L, before: as ? () => null : shown(base), ...(to ? { now: shown(to) } : {}) };
   let r = pickProjects(changed, asked);
+  if (!r.everything && changed.length && changed.every(isCityLook)) {
+    r = { everything: null, projects: [CityLookProject], smoke: [], why: [...r.why, `all ${changed.length} files are the city's look (T111, the user's rule: ${CityLook.join(', ')}): ${short(CityLookProject)}, the lint and the kind's pictures (tools/measure/city/kit.mjs); not the scripted runs, the two-player runs, the guards or the golden views`] };
+  }
   console.log(as ? `as if ${changed.length} files changed` : `since ${base}${to ? ` to ${to}` : ''}: ${changed.length} files changed`);
   for (const w of r.why) console.log(`  ${w}`);
   const old = opt('--again');

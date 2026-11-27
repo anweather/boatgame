@@ -9,6 +9,7 @@ import { farFindings, bendFindings, screenFindings, MostFarPixelReads } from './
 import { readRows, layerOf } from './rules/layers.mjs';
 import { blanked } from './rules/csharp.mjs';
 import { reachFindings } from './rules/modules.mjs';
+import { sealedFindings } from './rules/assemblies.mjs';
 
 export { blanked };
 
@@ -19,6 +20,8 @@ branch left origin/u1-sailing-test), or with --staged in what is about to be com
   --warnings   list every warning, not only how many each file has
   --globals    print every shader global our C# writes and the class that writes it (D20)
 Rules:
+  assembly     a sealed assembly's types (tools/work/rules/assemblies.mjs: the city's look, Scripts/City/Look/) named only
+               by the folders its row allows (T111)
   comment      no comments in C# or shader code (the game's, unity/Assets/Boat, and the .NET build's, core/), but for
                one at the top of the file, above its first type
   clock        the game tells the time by GameClock (D17): no direct read of Unity's Time, real time, DateTime.Now
@@ -256,6 +259,9 @@ function main() {
   errors.push(...reach.errors);
   for (const n of reach.notes) console.log('note: ' + n);
   console.log(`reaches across the module map (tools/work/modules.txt): ${reach.old} old, listed in tools/work/modules-known.txt${reach.gone.length ? `; ${reach.gone.length} listed and gone from the code (the curator takes them out)` : ''}; ${reach.errors.length} new or grown`);
+  const sealed = sealedFindings(new Map([...texts].filter(([p]) => /^unity\/Assets\/Boat\/(Scripts|Editor)\//.test(p))));
+  errors.push(...sealed.errors);
+  console.log(`the sealed assemblies (tools/work/rules/assemblies.mjs, T111): ${sealed.types} types, ${sealed.errors.length} named from outside`);
   const screen = screenFindings([...texts].filter(([p]) => p.startsWith('unity/Assets/Boat/')), (p) => layerOf(p, layerRows));
   errors.push(...screen.errors);
   for (const w of screen.warnings) console.log('warning: ' + w);

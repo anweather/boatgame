@@ -32,6 +32,21 @@ kinds commonest first: the guide's architecture page gives each type's count on 
   `-blueprints-street`), then a street of twenty laid plot against plot as the city picks them (`-street20` from the
   quarter, `-street20-along` walking down it), the picks printed.
 
+## Shape first, from the core (T112)
+
+Judge a kind's shape, proportion and variation from the core before Unity: `dotnet run --project core/Islands -c Release --
+kind <city> "<type>" [--furniture] [--variants a,b,c,d] [--afar 100] <folder>` draws the recipe with no Unity, in about a
+second, on any machine (a cloud job too): the four variations kit.mjs lays (seed 1 + n, variation n; `--variants` lays
+other variation indices) side by side from the street, a corner and 100 m (at a 1080-row screen's 60 degrees, each pixel
+drawn 2 x 2), and each close, on a pad beside a red 1.8 m post, flat-shaded by a noon sun and sky light in each look's
+guide colour (`KitMesh.ColourOf`), outlined where the depth or the face turns: `<city>-<kind>.png` (the sheet), `-street`,
+`-corner`, `-afar` and `-1` to `-4`. Beside them `<city>-<kind>.md` and `.json`, the facts to check against the guide
+without eyes: each variation's built width, depth and height, its doors' middle, size and place, its parts and solids by
+look, its triangles as drawn and as reckoned, and a fingerprint of its shape (two variations with one fingerprint are one
+shape). Mend the recipe here until its shape reads as the guide's lines; then Unity (step 3) for the look: textures, the
+game's light, the kind in its city. The drawing is `core/Islands/KitRaster.cs`, the tool `KindPicture.cs`, the tests
+`core/Tests/KindPictureTests.cs`.
+
 ## Each kind
 
 1. **Read its lines in the guide.** `architecture.md` for a building type (its row in the table and any paragraph on
@@ -42,10 +57,12 @@ kinds commonest first: the guide's architecture page gives each type's count on 
    `.furniture`; a type's name is the recipe's, e.g. "rib house", "kelp stall"; its method is the `KitType`'s last
    argument). Read which of its variant's fields it uses (`r.variant`: `tall`, `door`, `extra`, `age`) and whether
    it reads `r.seed`. Its sheet without Unity: `dotnet run --project core/Islands -c Release -- buildings <city> <folder>`.
-3. **Pictures before, in its own scene:**
-   `node tools/measure/city/kit.mjs unity/Builds/pictures/<task>/<kind>/before <city> --types "<type>"`. It lays the
-   four variations a street of them takes from the city's seed (`KitBuildings.Variants`, `--seed`), side by side on a
-   bare pad off the quay in the city's scene under the game's own sky, beside a 1.8 m post, and pictures the row from
+3. **Pictures before, on the city's workbench:**
+   `node tools/measure/city/kit.mjs unity/Builds/pictures/<task>/<kind>/before <city> --types "<type>"`. It opens the
+   city's workbench (`Scenes/Modules/CityWorkbench.unity`: the kit, a sun as the game's by day, a bare pad, a 1.8 m figure,
+   a camera; no sea, sky, boats or player) in the Editor without Play mode, lays the four variations a street of them
+   takes from the city's seed (`KitBuildings.Variants`, `--seed`; `--mirrored` each mirrored beside it) side by side, and
+   renders in seconds the row from
    the quarter, its street side (`-street`) and 100 m off (`-100m`), and each variation close (`-<n>`) and from its
    corner (`-<n>-corner`); it prints what each variation is, its triangles and looks. Furniture: `--no-types
    --furniture "<piece>,<piece>"`. Look at every picture yourself.
@@ -84,6 +101,14 @@ kinds commonest first: the guide's architecture page gives each type's count on 
    the guide's lines it keeps and those it does not; the pictures' folders named in it. Put a note on the task's issue
    (`node tools/work/backlog.mjs report <id> <file>`) with the pictures' paths first, and wait for the user's word when
    the curator says so.
+
+## What a kind's change runs (T111, the user's rule)
+
+A change only to the city's look (`Scripts/City/Look/`, the recipes in `Scripts/IslandMaker/City/`, their tests, `kit.mjs`,
+the guide) runs the island maker's test project (`dotnet test core/Tests.Islandmaker/Tests.Islandmaker.csproj`; `node
+tools/check/picked.mjs` picks it alone), the lint and the kind's pictures; not the scripted runs, the two-player runs, the
+guards or the golden views. The city's look is its own assembly (`Boat.CityLook`): only `Scripts/City/` may name it (the
+lint's `assembly` rule). Report each kind's cost from its commits' cost lines with its pictures.
 
 ## Kept the same each time
 

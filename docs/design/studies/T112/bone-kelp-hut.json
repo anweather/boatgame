@@ -1,0 +1,145 @@
+{
+  "city": "bone",
+  "kind": "kelp hut",
+  "furniture": false,
+  "afar": 100,
+  "seconds": 0.91,
+  "variations": [
+    {
+      "n": 1,
+      "seed": 1,
+      "variant": 0,
+      "what": "low, door left, plain, roof age 0",
+      "plotFrontage": 4,
+      "plotDepth": 6,
+      "width": 3.23,
+      "depth": 5.25,
+      "height": 2.7,
+      "doors": [
+        {
+          "x": 2,
+          "z": 0.3,
+          "y": 0,
+          "wide": 0.9,
+          "high": 1.6
+        }
+      ],
+      "partsByLook": {
+        "bone.kelp": 2,
+        "bone.rib": 8,
+        "bone.vertebra": 3
+      },
+      "solidsByLook": {
+        "bone.kelp": 2,
+        "bone.rib": 22,
+        "bone.vertebra": 12
+      },
+      "triangles": 530,
+      "trianglesReckoned": 530,
+      "insideTriangles": 0,
+      "shape": "5d1fbd632add11ba"
+    },
+    {
+      "n": 2,
+      "seed": 2,
+      "variant": 1,
+      "what": "low, door left, plain, roof age 1",
+      "plotFrontage": 4,
+      "plotDepth": 6,
+      "width": 3.24,
+      "depth": 5.22,
+      "height": 2.7,
+      "doors": [
+        {
+          "x": 2,
+          "z": 0.3,
+          "y": 0,
+          "wide": 0.9,
+          "high": 1.6
+        }
+      ],
+      "partsByLook": {
+        "bone.kelp": 2,
+        "bone.rib": 8,
+        "bone.vertebra": 3
+      },
+      "solidsByLook": {
+        "bone.kelp": 2,
+        "bone.rib": 22,
+        "bone.vertebra": 12
+      },
+      "triangles": 530,
+      "trianglesReckoned": 530,
+      "insideTriangles": 0,
+      "shape": "54675b86e3684616"
+    },
+    {
+      "n": 3,
+      "seed": 3,
+      "variant": 2,
+      "what": "low, door left, plain, roof age 2",
+      "plotFrontage": 4,
+      "plotDepth": 6,
+      "width": 3.23,
+      "depth": 5.22,
+      "height": 2.7,
+      "doors": [
+        {
+          "x": 2,
+          "z": 0.3,
+          "y": 0,
+          "wide": 0.9,
+          "high": 1.6
+        }
+      ],
+      "partsByLook": {
+        "bone.kelp": 2,
+        "bone.rib": 8,
+        "bone.vertebra": 3
+      },
+      "solidsByLook": {
+        "bone.kelp": 2,
+        "bone.rib": 22,
+        "bone.vertebra": 12
+      },
+      "triangles": 530,
+      "trianglesReckoned": 530,
+      "insideTriangles": 0,
+      "shape": "4f6e34716babc852"
+    },
+    {
+      "n": 4,
+      "seed": 4,
+      "variant": 3,
+      "what": "low, door left, plain, roof age 3",
+      "plotFrontage": 4,
+      "plotDepth": 6,
+      "width": 3.22,
+      "depth": 5.25,
+      "height": 2.7,
+      "doors": [
+        {
+          "x": 2,
+          "z": 0.3,
+          "y": 0,
+          "wide": 0.9,
+          "high": 1.6
+        }
+      ],
+      "partsByLook": {
+        "bone.kelp": 2,
+        "bone.rib": 8,
+        "bone.vertebra": 3
+      },
+      "solidsByLook": {
+        "bone.kelp": 2,
+        "bone.rib": 22,
+        "bone.vertebra": 12
+      },
+      "triangles": 530,
+      "trianglesReckoned": 530,
+      "insideTriangles": 0,
+      "shape": "a93f7e00fb1d73c2"
+    }
+  ]
+}

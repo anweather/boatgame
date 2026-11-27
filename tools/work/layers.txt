@@ -30,6 +30,7 @@ Scripts/Games/                   shared
 Scripts/Talk/                    shared
 Scripts/Chart/                   shared
 Scripts/IslandMaker/             middle
+Scripts/MadeIslands/             middle
 Scripts/City/                    middle
 Scripts/Land/                    middle
 Scripts/Life/                    middle
@@ -116,7 +117,7 @@ Scripts/Sea/SeaOfWeatherAhead.cs shared
 Scripts/Sea/SeaWaves.cs          shared
 Scripts/Sea/SeaWeather.cs        shared
 Scripts/Sea/SeaWavesForJobs.cs   shared
-Scripts/Sea/Seeded.cs            shared
+Scripts/World/Seeded.cs          shared
 Scripts/Sea/StartingWind.cs      shared
 Scripts/Sea/StormSwell.cs        shared
 Scripts/Sea/Storms.cs            shared
@@ -129,7 +130,7 @@ Scripts/Sea/WeatherHere.cs       shared
 Scripts/Sea/WeatherKind.cs       shared
 Scripts/Sea/WeatherMapBlend.cs   shared
 Scripts/Sea/WindGusts.cs         shared
-Scripts/Sea/World.cs             shared
+Scripts/World/World.cs           shared
 
 Shaders/Air.hlsl                 far
 Shaders/Bird.shader              middle

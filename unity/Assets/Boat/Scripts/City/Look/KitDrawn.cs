@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Building kit recipes drawn (C45, for C44 too): a KitMesh (one or many recipes added, each placed and turned) made into a child under the parent a skin, one mesh a look in the kit's paint for it (BuildingKit's look, KitMesh.PaintOf) coloured so it averages the look's own colour (KitMesh.ColourOf) over the paint's texture (its colour divided by the texture's mean, in linear light: the kit's bark under the bone city's kelp drew it near black), one material a look kept for every caller; solid gives each skin a mesh collider (static), else none.
+// Building kit recipes drawn (C45, for C44 too): a KitMesh (one or many recipes added, each placed and turned) made into a child under the parent a skin, one mesh a look in the kit's paint for it (KitPaints, the scene's copy of the kit's looks, by KitMesh.PaintOf) coloured so it averages the look's own colour (KitMesh.ColourOf) over the paint's texture (its colour divided by the texture's mean, in linear light: the kit's bark under the bone city's kelp drew it near black), one material a look kept for every caller; solid gives each skin a mesh collider (static), else none.
 public static class KitDrawn
 {
     static readonly Dictionary<string, Material> materials = new();
@@ -61,9 +61,7 @@ public static class KitDrawn
     public static Material Material(string look)
     {
         if (materials.TryGetValue(look, out var known) && known != null) return known;
-        var kit = BuildingKit.Instance;
-        var paint = System.Enum.TryParse<KitLook>(KitMesh.PaintOf(look), out var p) ? p : KitLook.Stone;
-        var from = kit != null && kit.looks.Length > (int)paint ? kit.looks[(int)paint] : null;
+        var from = KitPaints.Of(KitMesh.PaintOf(look)) ?? KitPaints.Of("Stone");
         if (from == null) return null;
         var mat = new Material(from) { name = from.name + " (" + look + ")" };
         mat.SetColor("_BaseColor", Under(KitMesh.ColourOf(look), MeanOf(from.GetTexture("_BaseMap"))));

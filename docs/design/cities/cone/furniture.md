@@ -78,7 +78,7 @@ puts it back.
 
 ## The street's own things
 
-From Niras's plan (the `city 1 2` tool): 100 lamp posts (every 25 m along the major roads, the rings of light from the
+From Niras's plan (the `city 1 2` tool): 95 lamp posts (of 100 places since C46, none in a street's width; every 25 m along the major roads, the rings of light from the
 sea), 40 benches (every 60 m), 12 market stalls, 6 bollards on the quay, 3 troughs and 1 well-head in the market. The
 theme's own street pieces in the kit are the stair street's flights, the lava arch of the stair-street gate every tenth
 terrace, and the plume watchtower at the rim. Proposed: the cone's lamp posts are its own sulphur torches in their

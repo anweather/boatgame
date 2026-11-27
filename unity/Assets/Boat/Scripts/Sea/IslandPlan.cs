@@ -124,7 +124,7 @@ public sealed class IslandPlan
         {
             var p = new IslandPlan
             {
-                kind = IslandKind.High, seed = worldSeed, centre = new Vector2(0f, 300f),
+                kind = IslandKind.High, seed = worldSeed, centre = World.HomeCentre,
                 radius = 118f, rough = 0.3f, hills = 3, peak = 27f, ridge = Seeded.Unit(worldSeed, 0, 0, 40) * Mathf.PI,
                 // (The gap is on the north-east: the way the wreck island lies, and the village's dock faces.)
                 reefAt = 190f, gapBearing = 131f,

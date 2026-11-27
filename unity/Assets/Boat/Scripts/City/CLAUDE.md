@@ -130,6 +130,33 @@ islandmaker boats`; `menu` uses it (the Debug page's row); the player's code nev
   27.2 before); in the market (a new stand) the middle 11.9, the worst 21.5. Pictures:
   `unity/Builds/pictures/C45/C45-before-after.png`.
 
+## Its assemblies (T111, the user: "build and test independently")
+
+| Assembly | Folder | Uses | Who may name it |
+|---|---|---|---|
+| `Boat.World` | `Scripts/World/` (`World`, `Seeded`) | nothing | anyone |
+| `Boat.IslandMaker` | `Scripts/IslandMaker/` (the plans, the recipes in `City/`, `KitMesh`) | `Boat.World` | anyone the module map lets use the island maker |
+| `Boat.CityLook` | `Scripts/City/Look/` (`KitDrawn`, `KitPaints`, `CityPaving`, `CityBlocks`, `CityFurniture`) | `Boat.World`, `Boat.IslandMaker` | `Scripts/City/` only (the lint's `assembly` rule) |
+| the game's (`Assembly-CSharp`) | everything else, the city's scene code too (`CityScene`, `CityGround`, `CityHouses`, `CityStart`, `CityWalk`) | all three | |
+
+- **What moved:** `Sea/World.cs` and `Sea/Seeded.cs` to `Scripts/World/` (the home island's middle a constant there,
+  `World.HomeCentre`, which the islands' plan and `WorldSites` both read: `WorldSites` had asked `IslandPlan.Home` for it,
+  the island maker's one use of the islands' plan); the island maker's four game-facing files (`MadeIslands` with
+  `MadeGround`, `Growth`, `NearestCity`, `InPlay/MadeIslandsInPlay`) to `Scripts/MadeIslands/`, still the island maker's
+  module; the drawer, the paving, the blocks and the furniture to `City/Look/`. The look's kit paints come from
+  `KitPaints` (the scene's copy of the building kit's looks by name), filled by the city's scene part and the
+  workbench's when the scene is laid, so the look never names the game's `BuildingKit`.
+- **What stopped a cleaner cut:** the city's scene code (`CityScene`, `CityGround`, `CityHouses`, `CityWalk`) stands on
+  the sea, the islands' raising, the player (`LandCrew`), the boats and the kit's parts (`BuildingKit.Post`), so it stays
+  in the game's assembly, and that assembly uses the look; so a change in the look or a recipe still recompiles the
+  game (Unity's own recompile of a change is about 4 s over the 26 s `make/compile.mjs` takes with nothing changed, its
+  forced reload; the same before and after). The gain is the pictures: a kind's on the workbench in seconds.
+- **The workbench** (`Scenes/Modules/CityWorkbench.unity`, `Editor/WorkbenchPart`): the building kit, a sun as the
+  game's by day and its sky light, a bare pad, a 1.8 m figure, a camera; no sea, sky, weather, islands, boats, player or
+  net; not in the build. `tools/measure/city/kit.mjs` draws a kind there in the Editor without Play mode and renders the
+  camera: a building type's four variations and five pictures 2.3 s, the whole run with the scene's opening 7 s (46 s in
+  the city's scene in Play mode before). The city's scene stays for laying a kind in the streets.
+
 ## Drawing a kit recipe (C45, for C44 too)
 
 - **In:** one or more `KitRecipe`s (`KitBuildings.Make(city, type, frontage, depth, seed, variant)` for a building,
@@ -142,12 +169,13 @@ islandmaker boats`; `menu` uses it (the Debug page's row); the player's code nev
   the recipe's near list as flat-shaded faces; the kit's own triangles for a box, prism, pyramid, round post and cone,
   a plain pyramid or cone for thatch), in the kit's paint for the look (`KitMesh.PaintOf`) coloured the look's own
   colour (`KitMesh.ColourOf`, the same the core's building sheets use), one material a look shared by every caller
-  (`KitDrawn.Material(look)`). `solid` true gives each look's mesh a static mesh collider; false none.
-- **One kind alone:** `node tools/measure/city/kit.mjs <folder> <city> [--types a,b] [--furniture a,b] [--seed 13]` lays a
-  type's four variations (the variants a street of them takes from the seed, `KitBuildings.Variants`: before C44 it laid
-  variants 0 to 3, which differ only in the roof's age, so a recipe that reads no age drew one house four times) or a
-  piece, each beside a 1.8 m post, on a bare pad off the quay, and pictures the row from the front quarter, its street
-  side and 100 m off, and each variation close from the quarter and its corner (the `city-kind` skill).
+  (`KitDrawn.Material(look)`, from the scene's `KitPaints`). `solid` true gives each look's mesh a static mesh collider; false none.
+- **One kind alone:** `node tools/measure/city/kit.mjs <folder> <city> [--types a,b] [--furniture a,b] [--seed 13]
+  [--mirrored] [--blueprints] [--candidates]` lays a type's four variations (the variants a street of them takes from the
+  seed, `KitBuildings.Variants`: before C44 it laid variants 0 to 3, which differ only in the roof's age, so a recipe that
+  reads no age drew one house four times) or a piece on the city's workbench beside its 1.8 m figure, and pictures the
+  row from the front quarter, its street side and 100 m off, and each variation close from the quarter and its corner
+  (the `city-kind` skill).
 - **The rib house (C44, bone's commonest: 222 of Mawas's 328 plots):** two or three rib arches on vertebra feet, the
   end arches white and the middle one under the kelp; the kelp laid to the ground in courses (`KelpCourses`: two to four
   by the roof's age, a renewed bottom course from age 2); each end baleen plates stood edge to edge to the arch's curve

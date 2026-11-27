@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The world's size and its wrap (W02): 40 of the islands' squares around (240 km), east to west, so sailing east past the seam brings you back from the west; 20 squares (120 km) from the southern edge to the northern, which are only named here (W03, W04). The seam runs along a squares' edge 117 km east of the home island's square, so the home island is near the middle, far from it.
+// The world's size and its wrap (W02): 40 of the islands' squares around (240 km), east to west, so sailing east past the seam brings you back from the west; 20 squares (120 km) from the southern edge to the northern, which are only named here (W03, W04). The seam runs along a squares' edge 117 km east of the home island's square, so the home island is near the middle, far from it; the home island's middle (HomeCentre), which the islands' plan and the island maker's great sites both read.
 public static class World
 {
     public const int SquaresAround = 40, SquaresNorthSouth = 20;
@@ -9,6 +9,7 @@ public static class World
     public const float West = -20.5f * Square, East = West + Around;
     public const float South = -10.5f * Square, North = South + NorthSouth;
     public const float SeamBand = 20000f;
+    public static readonly Vector2 HomeCentre = new Vector2(0f, 300f);
 
     public static float Wrap(float x)
     {
