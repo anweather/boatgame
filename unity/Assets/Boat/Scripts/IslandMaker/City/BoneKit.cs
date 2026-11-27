@@ -53,41 +53,47 @@ public static class BoneKit
     static void House(KitRecipe r)
     {
         var v = r.variant;
-        bool backRoom = v.extra == 1 && r.depth - Inset * 2f >= BackRoomMain + BackRoomDeep;
-        float w = r.frontage - Inset * 2f, d = Mathf.Min(r.depth - Inset * 2f - (backRoom ? BackRoomDeep : 0f), v.tall == 1 ? 8.4f : 6.8f), rise = v.tall == 1 ? 3.6f : 3f;
-        int ribs = v.tall == 1 ? 3 : 2;
+        bool tall = v.tall == 1, backRoom = !tall && v.extra == 1 && r.depth - Inset * 2f >= BackRoomMain + BackRoomDeep;
+        float full = r.frontage - Inset * 2f, grown = Seeded.Unit(r.seed, HouseGrowth);
+        float w = tall ? full : full * Mathf.Lerp(LowNarrowest, LowWidest, grown);
+        float longest = Mathf.Min(r.depth - Inset * 2f - (backRoom ? BackRoomDeep : 0f), tall ? 8.4f : 6.8f);
+        float d = tall ? longest : Mathf.Min(longest, Mathf.Lerp(LowShortest, 6.8f, grown)), rise = tall ? 3.6f : 3f;
+        int ribs = tall ? 3 : 2;
+        float side = Inset + (full - w) * 0.5f;
         float front = Inset + EndArchIn, back = Inset + d - EndArchIn, spring = 0.4f, crown = rise - 0.4f, member = 0.28f;
-        float x0 = Inset + 0.3f, x1 = Inset + w - 0.3f;
+        float x0 = side + 0.3f, x1 = side + w - 0.3f;
         for (int i = 0; i < ribs; i++)
         {
             float z = front + (back - front) * i / (ribs - 1);
-            KitBuildings.Slab(r, KitPart.Footing, Vertebra, new Vector3(Inset, 0f, z - 0.3f), new Vector3(Inset + 0.6f, spring, z + 0.3f));
-            KitBuildings.Slab(r, KitPart.Footing, Vertebra, new Vector3(Inset + w - 0.6f, 0f, z - 0.3f), new Vector3(Inset + w, spring, z + 0.3f));
+            KitBuildings.Slab(r, KitPart.Footing, Vertebra, new Vector3(side, 0f, z - 0.3f), new Vector3(side + 0.6f, spring, z + 0.3f));
+            KitBuildings.Slab(r, KitPart.Footing, Vertebra, new Vector3(side + w - 0.6f, 0f, z - 0.3f), new Vector3(side + w, spring, z + 0.3f));
             bool end = i == 0 || i == ribs - 1;
             KitParts.Arch(r, Rib, null, x0 + (end ? 0f : UnderKelp), x1 - (end ? 0f : UnderKelp), z, 0.3f, spring, 0f, crown - (end ? 0f : UnderKelp), member);
         }
         float roofFrom = front + 0.05f, roofDeep = back - front - 0.1f;
-        KitParts.ShingleRoof(r, Kelp, null, new Vector3(Inset + 0.05f, 0f, roofFrom), w - 0.1f, roofDeep, rise + 0.2f, true, 1f, 6);
-        KelpCourses(r, Inset + 0.05f, w - 0.1f, roofFrom, roofDeep, rise + 0.2f, 2 + v.age % 3, v.age >= 2);
-        float door = v.DoorAt(0.4f, w - 0.4f, 0.9f);
+        KitParts.ShingleRoof(r, Kelp, null, new Vector3(side + 0.05f, 0f, roofFrom), w - 0.1f, roofDeep, rise + 0.2f, true, 1f, 6);
+        KelpCourses(r, side + 0.05f, w - 0.1f, roofFrom, roofDeep, rise + 0.2f, 2 + v.age % 3, v.age >= 2);
+        float door = side - Inset + v.DoorAt(0.4f, w - 0.4f, 0.9f);
         float inner = (x1 - x0) * 0.5f - member * 0.5f;
-        EndPlates(r, Inset + w * 0.5f, inner, front + 0.2f, spring, crown, Inset + door);
-        EndPlates(r, Inset + w * 0.5f, inner, back - 0.2f, spring, crown, float.NaN);
+        EndPlates(r, side + w * 0.5f, inner, front + 0.2f, spring, crown, Inset + door);
+        EndPlates(r, side + w * 0.5f, inner, back - 0.2f, spring, crown, float.NaN, 1f);
         Doorway(r, Inset + door, front + 0.2f, 0.9f, 1.9f);
         r.Door(Inset + door, 0.9f, 1.9f, Inset);
         if (backRoom)
         {
-            float z0 = Inset + d + 0.1f, z1 = Inset + d + BackRoomDeep - 0.15f, bw = w * BackRoomWide, bx = Inset + (w - bw) * 0.5f;
+            float z0 = Inset + d + 0.1f, z1 = Inset + d + BackRoomDeep - 0.15f, bw = w * BackRoomWide, bx = side + (w - bw) * 0.5f;
             KitParts.Arch(r, Rib, null, bx, bx + bw, z0 + 0.1f, 0.15f, 0f, 0f, BackRoomHigh, 0.12f);
             KitParts.Arch(r, Rib, null, bx, bx + bw, z1, 0.15f, 0f, 0f, BackRoomHigh, 0.12f);
             KitParts.ShingleRoof(r, Kelp, null, new Vector3(bx - 0.05f, 0f, z0), bw + 0.1f, z1 - z0, BackRoomHigh + 0.1f, true, 1f, 4);
-            EndPlates(r, bx + bw * 0.5f, bw * 0.5f - 0.1f, z1 - 0.12f, 0f, BackRoomHigh - 0.05f, float.NaN);
+            EndPlates(r, bx + bw * 0.5f, bw * 0.5f - 0.1f, z1 - 0.12f, 0f, BackRoomHigh - 0.05f, float.NaN, 1f);
         }
-        r.Block(SolidShape.Prism, Kelp, new Vector3(Inset, 0f, Inset), new Vector3(Inset + w, rise + 0.2f, Inset + d));
+        r.Block(SolidShape.Prism, Kelp, new Vector3(side, 0f, Inset), new Vector3(side + w, rise + 0.2f, Inset + d));
     }
 
+    const int HouseGrowth = 81;
+    const float LowNarrowest = 0.78f, LowWidest = 0.95f, LowShortest = 5.4f;
     const float BackRoomMain = 6.2f, BackRoomDeep = 2.2f, BackRoomWide = 0.75f, BackRoomHigh = 1.5f, UnderKelp = 0.45f;
-    const float EndArchIn = 0.15f, PlateWide = 0.3f, PlateGap = 0.06f, PlateThick = 0.06f, DoorJamb = 0.12f, Lintel = 0.15f;
+    const float EndArchIn = 0.15f, PlateWide = 0.28f, PlateGap = 0.1f, PlateThick = 0.06f, PlateRagged = 0.12f, MatBehind = 0.22f, RailHigh = 1.05f, DoorJamb = 0.12f, Lintel = 0.15f;
 
     static float ArchHigh(float mid, float half, float spring, float crown, float x)
     {
@@ -95,7 +101,7 @@ public static class BoneKit
         return t * t >= 1f ? spring : spring + crown * Mathf.Sqrt(1f - t * t);
     }
 
-    static void EndPlates(KitRecipe r, float mid, float half, float z, float spring, float crown, float door)
+    static void EndPlates(KitRecipe r, float mid, float half, float z, float spring, float crown, float door, float outward = -1f)
     {
         r.Begin(KitPart.Screen, Baleen);
         int n = Mathf.FloorToInt((half * 2f + PlateGap) / (PlateWide + PlateGap));
@@ -107,8 +113,26 @@ public static class BoneKit
             float top = Mathf.Min(ArchHigh(mid, half, spring, crown, a), ArchHigh(mid, half, spring, crown, b));
             if (top <= 0.3f) continue;
             bool atDoor = !float.IsNaN(door) && b > door - doorHalf && a < door + doorHalf;
+            if (i % 2 == 1) top -= PlateRagged;
             if (!atDoor) r.Box(Baleen, new Vector3(a, 0f, z - PlateThick), new Vector3(b, top, z + PlateThick));
             else if (top > over + 0.2f) r.Box(Baleen, new Vector3(Mathf.Max(a, door - doorHalf), over, z - PlateThick), new Vector3(Mathf.Min(b, door + doorHalf), top, z + PlateThick));
+        }
+        float matTop = spring + crown * 0.85f, matHalf = half * 0.92f, matLo = z - outward * MatBehind - 0.02f, railLo = z + outward * (PlateThick + 0.035f) - 0.035f;
+        r.Begin(KitPart.Panel, Rye);
+        if (float.IsNaN(door)) r.Box(Rye, new Vector3(mid - matHalf, 0.2f, matLo), new Vector3(mid + matHalf, matTop, matLo + 0.04f));
+        else
+        {
+            r.Box(Rye, new Vector3(mid - matHalf, 0.2f, matLo), new Vector3(door - doorHalf, matTop, matLo + 0.04f));
+            r.Box(Rye, new Vector3(door + doorHalf, 0.2f, matLo), new Vector3(mid + matHalf, matTop, matLo + 0.04f));
+            r.Box(Rye, new Vector3(door - doorHalf, over, matLo), new Vector3(door + doorHalf, matTop, matLo + 0.04f));
+        }
+        float railHalf = half * Mathf.Sqrt(Mathf.Max(0f, 1f - Mathf.Pow((RailHigh - spring) / crown, 2f)));
+        r.Begin(KitPart.Beam, Rib);
+        if (float.IsNaN(door)) r.Box(Rib, new Vector3(mid - railHalf, RailHigh, railLo), new Vector3(mid + railHalf, RailHigh + 0.09f, railLo + 0.07f));
+        else
+        {
+            r.Box(Rib, new Vector3(mid - railHalf, RailHigh, railLo), new Vector3(door - doorHalf, RailHigh + 0.09f, railLo + 0.07f));
+            r.Box(Rib, new Vector3(door + doorHalf, RailHigh, railLo), new Vector3(mid + railHalf, RailHigh + 0.09f, railLo + 0.07f));
         }
     }
 
