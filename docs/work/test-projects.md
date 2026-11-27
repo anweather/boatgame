@@ -92,6 +92,31 @@ thing to change.
 Each project builds alone (`dotnet build core/Tests.<Module>`, from no `bin` or `obj` anywhere): the rest 9.1 s (it builds
 `core/World`, `core/Weather` and `core/SeaLook`), Boats 5.6, Editor 4.2, Far 3.3, Islandmaker 3.1, the others 1.9 to 2.9.
 
+## On the PC (16 threads, 2026-11-27, merged at 72b550c9)
+
+- The plain set: 680 tests by name before and after the split, the same names, none twice, all passing; one project
+  282 s (4 min 42 s, at 27d1bbd2), a project a module 97 and 95 s (two runs after one build).
+- The long set: 112 tests by name before (batch 5's run) and after, the same names, none twice. Split, one fixture at
+  a time in each project, it took 92 min (5,506 s): `Tests.Boats` alone 1 h 31 min, every other project done by 22
+  min (`Tests.Sky`), so the boats' project was the whole of it (its classes 91.7 min end to end: `ShipSailsTests` 20.3,
+  `ShipPlanTests` 13.1, `SeaAnchorTests` 10.9, `HullWindTests` 7.8, `WhichSeaTests` 7.7, `ShipOarsTests` 7.6).
+- **The boats' fixtures four at a time (T107):** `Tests.Boats` sets `BoatFixturesAtOnce` (`core/TestParallel.cs`:
+  `LevelOfParallelism(4)` there, 1 in every other project). Its fixtures share nothing (no pace, no weather kind, no
+  other seed's island; `QuickRun` keeps no state between runs, and its long tests already sail their runs side by side
+  in threads). Its long set alone: 47 min 31 s (from 91 min), its 25 tests' every printed line the same to the
+  character as one at a time. The whole long set after: 55 min 39 s (3,339 s; `Tests.Boats` 55.6 min, `Tests.Sky` 53.7), with a
+  game build, the body guard and the stale-library starts running beside it the whole time, so it is the most it took, not
+  what it takes; the same 112 tests by name. The after-batch run's deadline for it is 90 minutes (`tools/make/nightly.mjs`;
+  60 before, against 116 minutes in batch 5). Past four the heavy tests (`ShipPlanTests`, `ShipSailsTests`, `SeaAnchorTests`), each
+  many threads of its own, only share the same cores.
+- The Editor's NUnit (Unity's own 3.5) has no `NonParallelizable` and its `Property` is ambiguous beside UnityEngine's:
+  the Editor's tests hold a stand-in (`unity/Assets/Boat/Editor/Tests/NonParallelizableAttribute.cs`) and the six
+  marked Editor test files name `NUnit.Framework.Property` in full.
+- A test that times itself across processes: `MadeIslandsBackgroundTests.AnOutlineAtOnceThenTheMadeIsland` (long,
+  `Tests.Landplan`) holds the asking thread's milliseconds (under 100 ms and 2 a stand-in: 370 for its 135), and with the
+  other projects running beside it on a loaded machine read 638 ms and failed, twice; alone it passes. Its
+  `NonParallelizable` keeps it alone only in its own project.
+
 ## Merging with `integrate/core-waiting-2026-11-29`
 
 `git merge --no-commit` of that branch into this one is clean, and the merged tree builds: its 32 new game files are not

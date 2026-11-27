@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TestModule>boats</TestModule>
+    <BoatFixturesAtOnce>true</BoatFixturesAtOnce>
   </PropertyGroup>
   <Import Project="../Tests.props" />
   <ItemGroup>
