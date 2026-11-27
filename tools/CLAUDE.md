@@ -96,7 +96,7 @@ The rest, each in its area's file:
   `work/stack.mjs --unity` sets the backup aside the same way.
 - `work/backlog.mjs`: the backlog, kept as GitHub's issues (T72): `next`, `take`, `show`, `set`, `report`, `add`, `need`,
   `tree`, `check`, `fetch` (`docs/work/how-we-work.md`, "The backlog is GitHub's issues"); `lib/tasks.mjs` reads and writes a
-  task's issue and keeps the copy in `.cache/backlog.json` (not in git). `work/issues.mjs`: the board, the ideas inbox and
+  task's issue and keeps the copy in `.cache/backlog.json` (not in git); where GraphQL is refused (a cloud session) it reads by REST, and a refused write says what to put in the report instead (T106, `work/backlog-rest.test.mjs`, a stand-in gh by `BACKLOG_GH`, the copy by `BACKLOG_CACHE`). `work/issues.mjs`: the board, the ideas inbox and
   the tree's check.
 - `work/lint-install.mjs`: once a clone, has git refuse a commit that breaks the
   rules, and puts what the agent work behind each commit cost on it (`telemetry/install.mjs`, T103).

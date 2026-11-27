@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-export const cacheFile = join(root, '.cache', 'backlog.json');
+export const cacheFile = process.env.BACKLOG_CACHE || join(root, '.cache', 'backlog.json');
 export const statuses = ['ready', 'doing', 'done', 'blocked', 'decide', 'later'];
 export const lanes = ['pc', 'mac'];
 export const people = ['builder', 'curator', 'user', 'mac'];
@@ -86,6 +86,8 @@ export function taskOfIssue(issue) {
 }
 
 export function gh(args, input) {
+  const stand = process.env.BACKLOG_GH;
+  if (stand) return execFileSync(process.execPath, [stand, ...args], { cwd: root, input, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, stdio: ['pipe', 'pipe', 'pipe'] });
   return execFileSync('gh', args, { cwd: root, input, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, stdio: ['pipe', 'pipe', 'pipe'] });
 }
 
@@ -123,12 +125,24 @@ export function graphql(query, variables = {}) {
   }
 }
 
+export const graphqlRefused = (e) => /graphql/i.test(String(e?.stderr || e?.message)) && /HTTP 403|not available|forbidden/i.test(String(e?.stderr || e?.message));
+
+export function repoOfRemote(url) {
+  const m = String(url).trim().replace(/\.git$/, '').replace(/\/+$/, '').match(/(?:github\.com[/:]|\/git\/)([^/:@\s]+)\/([^/:@\s]+)$/);
+  return m ? `${m[1]}/${m[2]}` : null;
+}
+
+function remoteUrl() {
+  try { return execFileSync('git', ['remote', 'get-url', 'origin'], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch { return ''; }
+}
+
 let repoName = '';
-export const repo = () => (repoName ||= gh(['repo', 'view', '--json', 'nameWithOwner', '--jq', '.nameWithOwner']).trim());
+export const repo = () => (repoName ||= repoOfRemote(remoteUrl()) ?? gh(['repo', 'view', '--json', 'nameWithOwner', '--jq', '.nameWithOwner']).trim());
 
 const ISSUE_FIELDS = 'number id databaseId title state body milestone { title } labels(first: 40) { nodes { name } } parent { number }';
+let graphqlWorks = true;
 
-function fetchLabelled(label, fields) {
+function fetchLabelledByGraphql(label, fields) {
   const [owner, name] = repo().split('/');
   const out = [];
   let after = null;
@@ -139,6 +153,37 @@ function fetchLabelled(label, fields) {
     if (!page.pageInfo.hasNextPage) return out;
     after = page.pageInfo.endCursor;
   }
+}
+
+export const issueOfRest = (i) => ({
+  number: i.number,
+  id: i.node_id,
+  databaseId: i.id,
+  title: i.title,
+  state: String(i.state).toUpperCase(),
+  body: i.body ?? '',
+  milestone: i.milestone ? { title: i.milestone.title } : null,
+  labels: i.labels.map((l) => (typeof l === 'string' ? l : l.name)),
+  parent: i.parent_issue_url ? { number: Number(i.parent_issue_url.split('/').pop()) } : null,
+});
+
+function fetchLabelledByRest(label) {
+  const out = [];
+  for (let page = 1; ; page++) {
+    const got = api('GET', `repos/${repo()}/issues?labels=${encodeURIComponent(label)}&state=all&per_page=100&page=${page}`);
+    out.push(...got.filter((i) => !i.pull_request).map(issueOfRest));
+    if (got.length < 100) return out;
+  }
+}
+
+function fetchLabelled(label, fields) {
+  if (graphqlWorks) {
+    try { return fetchLabelledByGraphql(label, fields); } catch (e) {
+      if (!graphqlRefused(e)) throw e;
+      graphqlWorks = false;
+    }
+  }
+  return fetchLabelledByRest(label);
 }
 
 export function fetchAll() {
