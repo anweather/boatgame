@@ -225,13 +225,13 @@ public class Sea : MonoBehaviour, ISeaSurface, IBreakingSea
         }
         var view = new Vector2(cam.transform.position.x, cam.transform.position.z);
         double now = GameClock.World;
-        GatherStormsAhead(sky.seed, view);
+        using (Cost.Of("Sea.StormsAhead")) GatherStormsAhead(sky.seed, view);
         if (now - stormsLooked >= StormsLookEvery || now < stormsLooked)
         {
             stormsLooked = now;
             using (Cost.Of("Sea.Storms")) storms.Find(sky.seed, Pace.WeatherNow, Pace.Settings, view);
         }
-        else storms.Follow(Pace.WeatherNow, Pace.Settings, view);
+        else using (Cost.Of("Sea.StormsFollow")) storms.Follow(Pace.WeatherNow, Pace.Settings, view);
         waves.storms = storms.count > 0 ? storms : null;
     }
 

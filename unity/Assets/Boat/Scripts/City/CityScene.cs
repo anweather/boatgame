@@ -55,6 +55,8 @@ public class CityScene : MonoBehaviour
             if (islands != null) islands.seed = seed;
         }
         installed = !(IslandPlan.Source is MadeIslands);
+        var sky = Sky.Instance != null ? Sky.Instance : FindFirstObjectByType<Sky>();
+        if (sky != null) sky.seed = seed;
         made = IslandPlan.Source as MadeIslands ?? MadeIslands.Use(true);
         placed = made.CityOf(seed, theme);
         if (placed == null)
