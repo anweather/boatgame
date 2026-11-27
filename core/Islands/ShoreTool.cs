@@ -1,4 +1,4 @@
-// The sea's reach on the great cities' shores (C41): `shore [seed:which ... | all] [--wet] [--png <folder> <tag>]` lays each city and prints, a city a row, the height the sea reaches on its shore, its line (the reach and a margin), its streets, the metres of them under the reach and under the line, the market's ground and the doors under the line, what was raised as quay, embankment or boardwalk, its berths, the doors raised and what was moved (all: four seeds of each theme; --wet lists each stretch under the line); with --png it draws each city from above at PictureMetre a pixel, the streets under the line red, the raised ones by their kind (a quay cyan, an embankment green, a boardwalk orange, the sea's edge white, a berth yellow) and the moved ones magenta.
+// The sea's reach on the great cities' shores (C41): `shore [seed:which ... | all] [--wet] [--png <folder> <tag>]` lays each city and prints, a city a row, the height the sea reaches on its shore, its line (the reach and a margin), its streets, the metres of them under the reach and under the line, the market's ground and the doors under the line, what was raised as quay, embankment or boardwalk, its berths, the doors raised and what was moved (all: four seeds of each theme; --wet lists each stretch under the line; --before takes the raising off again, its doors as raised; --again lays the plan a second time on the same island and prints its ground's sum before and after); with --png it draws each city from above at PictureMetre a pixel, the streets under the line red, the raised ones by their kind (a quay cyan, an embankment green, a boardwalk orange, the sea's edge white, a berth yellow) and the moved ones magenta.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -25,11 +25,13 @@ public static class ShoreTool
     {
         var chosen = new List<string>();
         string folder = null, tag = "plan";
-        bool wet = false;
+        bool wet = false, again = false, before = false;
         for (int k = 1; k < args.Length; k++)
         {
             if (args[k] == "--png") { folder = args[++k]; tag = args[++k]; continue; }
             if (args[k] == "--wet") { wet = true; continue; }
+            if (args[k] == "--again") { again = true; continue; }
+            if (args[k] == "--before") { before = true; continue; }
             chosen.Add(args[k]);
         }
         if (chosen.Count == 0) chosen.AddRange(CityTool.Studied.Select(x => $"{x.seed}:{x.which}"));
@@ -42,7 +44,21 @@ public static class ShoreTool
             string which = c.Split(':')[1];
             var (_, shape, sites, _) = CityTool.Settled(seed, which);
             var plan = sites.city;
+            if (before)
+            {
+                CityShore.Undo(shape);
+                plan.waterfront.Clear();
+                plan.areas.RemoveAll(a => a.kind == CityShore.MarketDeck);
+            }
             Console.WriteLine(Row(seed, shape, plan));
+            if (again)
+            {
+                float Sum() { float t = 0f; for (float y = -400f; y <= 400f; y += 3f) for (float x = -400f; x <= 400f; x += 3f) t += shape.Height(plan.centre + new Vector2(x, y)); return t; }
+                float first = Sum();
+                var site = sites.sites.First(x => x.type.work == SiteWork.City);
+                var second = CityLayouts.Lay(shape, sites, site, sites.order);
+                Console.WriteLine($"  laid again: the ground's sum {first:0.0} then {Sum():0.0}; " + Row(seed, shape, second));
+            }
             if (wet && !CityShore.Floats(plan))
                 foreach (var w in CityShore.Wet(shape, plan, CityShore.Line(shape, plan)))
                     Console.WriteLine($"  under the line: {w.street.name} ({w.street.rank} {w.street.kind}) {w.from:0} to {w.to:0} m of {w.street.Length:0} m from {w.points[0]}");
