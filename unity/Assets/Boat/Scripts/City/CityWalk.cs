@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A scripted walk through the city in its own scene (C38; tools/measure/city/city.mjs --walk): the player walks a list of points on the ground (the core's route, CityNetwork.Route), looking at the next and moving ahead until within Reached of it; counts the metres walked over the ground, the samples off the streets (not on the city's bare ground, IslandPlan.bare: CityBare) and in the water (swimming), and stops as stuck when it has moved under StuckUnder in StuckFor seconds. A game started with -city-walk walks the city's route (RouteOf: from the quay by the core's route to the place farthest from the market and on to the place farthest from that) once it has arrived, and logs the end with the slowest frame since arriving (CITY WALK). One started with -city-stand instead stands (flown) on the main street's middle and 300 m off the quay's end, StandFor seconds each after StandSettle, and logs each one's frames (CITY STAND).
+// A scripted walk through the city in its own scene (C38; tools/measure/city/city.mjs --walk): the player walks a list of points on the ground (the core's route, CityNetwork.Route), looking at the next and moving ahead until within Reached of it; counts the metres walked over the ground, the samples off the streets (not on the city's bare ground, IslandPlan.bare: CityBare) and in the water (swimming), and stops as stuck when it has moved under StuckUnder in StuckFor seconds. A game started with -city-walk walks the city's route (RouteOf: from the quay by the core's route to the place farthest from the market and on to the place farthest from that) once it has arrived, and logs the end with the slowest frame since arriving (CITY WALK). One started with -city-stand instead stands (flown) on the main street's middle and 300 m off the quay's end, StandFor seconds each after StandSettle, and logs each one's frames (CITY STAND); one started with -city-sail carries the raft, the player aboard, once round the island SailOff past its ground at SailSpeed, looking at the city, and logs the frames (CITY SAIL).
 public class CityWalk : MonoBehaviour
 {
     public const float Reached = 1.6f, StuckFor = 6f, StuckUnder = 0.5f, SampleEvery = 0.5f;
@@ -26,17 +26,23 @@ public class CityWalk : MonoBehaviour
     static void Listen()
     {
         var args = System.Environment.GetCommandLineArgs();
-        if (System.Array.IndexOf(args, Flag) < 0 && System.Array.IndexOf(args, StandFlag) < 0) return;
+        if (System.Array.IndexOf(args, Flag) < 0 && System.Array.IndexOf(args, StandFlag) < 0 && System.Array.IndexOf(args, SailFlag) < 0) return;
         CityScene.Ready -= OnReady;
         CityScene.Ready += OnReady;
     }
 
     public const string StandFlag = "-city-stand";
-    public const float StandFor = 20f, StandSettle = 5f;
+    public const float StandFor = 20f, StandSettle = 5f, SailOff = 200f, SailSpeed = 12f;
+    public const string SailFlag = "-city-sail";
 
     static void OnReady(CityScene city)
     {
         if (!city.Arrived || Current != null) return;
+        if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), SailFlag) >= 0)
+        {
+            Begin(new List<Vector3>()).StartCoroutine(SailRound(city));
+            return;
+        }
         if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), StandFlag) >= 0)
         {
             Begin(new List<Vector3>()).StartCoroutine(Stands(city));
@@ -63,6 +69,37 @@ public class CityWalk : MonoBehaviour
     }
 
     bool logs;
+
+    static System.Collections.IEnumerator SailRound(CityScene c)
+    {
+        var raft = c.Raft;
+        var s = Sailor.Mine;
+        if (raft == null || s == null) yield break;
+        float sea = Sea.Instance != null ? Sea.Instance.level : 0f;
+        float round = c.Island != null ? c.Island.half + SailOff : 900f;
+        s.Board(raft, raft.transform.position + Vector3.up * 0.3f);
+        raft.Body.isKinematic = true;
+        float start = Mathf.Atan2(raft.transform.position.z - c.Centre.y, raft.transform.position.x - c.Centre.x);
+        float travelled = 0f, whole = 2f * Mathf.PI * round;
+        var ms = new List<float>();
+        int hitchesBefore = c.Hitches.Count;
+        while (travelled < whole)
+        {
+            yield return null;
+            ms.Add(GameClock.FrameTookSeconds * 1000f);
+            travelled += SailSpeed * GameClock.Step;
+            float a = start + travelled / round;
+            var at = new Vector3(c.Centre.x + Mathf.Cos(a) * round, sea + 0.2f, c.Centre.y + Mathf.Sin(a) * round);
+            var ahead = new Vector3(-Mathf.Sin(a), 0f, Mathf.Cos(a));
+            raft.Body.position = at;
+            raft.transform.SetPositionAndRotation(at, Quaternion.LookRotation(ahead));
+            s.TestLook(() => new Vector3(c.Centre.x, sea + 20f, c.Centre.y));
+        }
+        raft.Body.isKinematic = false;
+        ms.Sort();
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY SAIL round the island {0:0} m off its middle at {1:0} m/s, {2:0} m: {3} frames, the middle {4:0.0} ms, the 99th percentile {5:0.0} ms, the worst {6:0.0} ms, over 16.6 ms {7:0.0}%, frames over 33 ms {8}", round, SailSpeed, whole, ms.Count, ms[ms.Count / 2], ms[(int)(ms.Count * 0.99f)], ms[ms.Count - 1], 100f * ms.FindAll(x => x > 16.6f).Count / ms.Count, c.Hitches.Count - hitchesBefore));
+        Debug.Log("CITY SAIL done");
+    }
 
     static System.Collections.IEnumerator Stands(CityScene c)
     {

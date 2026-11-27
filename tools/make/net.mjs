@@ -6,7 +6,7 @@ import { freshFolder, here, startGame, stopGames, toolSaves } from '../lib/machi
 import * as reports from '../lib/reports.mjs';
 import { take } from '../lib/lock.mjs';
 
-const usage = `node tools/make/net.mjs <folder> [seconds, default 40] [local|online] [dock|pull|warp|build|edge|save|tie|breeze|gust|washup|flax|sail|glass|jump|torch|prints|trunks|castles|shelf|rest|hands|ashore|sandhands|hurry|sleep|games|chart|fire|spar|lash|land|leave|haul|canoe|ship|boats|skips|version|washupfar|switches|own|moored|fly|far|farswap] [--three]
+const usage = `node tools/make/net.mjs <folder> [seconds, default 40] [local|online] [dock|pull|warp|build|edge|save|tie|breeze|gust|washup|flax|sail|glass|jump|torch|prints|trunks|castles|shelf|rest|hands|ashore|sandhands|hurry|sleep|games|chart|fire|city|spar|lash|land|leave|haul|canoe|ship|boats|skips|version|washupfar|switches|own|moored|fly|far|farswap] [--three]
 The joiner takes the tiller and puts it hard over. Printed: how far apart the two have the raft at the same
 moment of the shared clock, whether each sees both players, the host's rudder and each one's blade as drawn.
 The reports, the logs and a few pictures from each are left in the folder. The save folder and the build's
@@ -48,6 +48,7 @@ const flags = {
   games: { joiner: ['-net-test-games'], hoster: ['-net-test-games'], aboard: true },
   chart: { joiner: ['-net-test-chart'], hoster: ['-net-test-chart'], aboard: true },
   fire: { joiner: ['-net-test-fire'], hoster: ['-net-test-fire'], aboard: true },
+  city: { joiner: ['-city'], hoster: ['-city'], aboard: false },
   land: { joiner: ['-net-test-land'], hoster: ['-net-test-land'], aboard: true, apart: true },
   spar: { joiner: ['-net-test-spar'], hoster: ['-net-test-spar'], aboard: true },
   lash: { joiner: ['-net-test-lash'], hoster: ['-net-test-lash'], aboard: true },

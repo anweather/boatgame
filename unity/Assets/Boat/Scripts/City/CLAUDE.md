@@ -80,7 +80,25 @@ islandmaker boats`; `menu` uses it (the Debug page's row); the player's code nev
   sea 300 m off 44.9 ms (22 fps), against the Mac's kept lines `island` 18 to `aboard-fair` 24 and `fair-sea` 22;
   hitches of about 240 ms in the slowest 1% of both (C40's).
 
+## Its frames and two players (C40, Mac builds)
+
+- **Measured by the build itself** (`CityWalk`, a measurer): `-city -city-stand` stands on the main street and 300 m off
+  the quay's end; `-city-sail` carries the raft once round the island 200 m off its ground at 12 m/s; `-city-walk` walks
+  the route. `CityScene` logs every frame over 33 ms with its dearest parts and whether the collector ran (`CITY HITCH`).
+- **Mended:** the home, wreck and forest plans were kept for one seed (`IslandPlan`), so a scene on seed 13 with
+  something asking for seed 1 made them again about every 1.4 s (200 ms frames); the city now sets the sky's seed
+  with the islands'; the raft and the player are laid off the city when the scene is built (no 100 km move at the
+  start).
+- **At 1280x720:** standing on the main street the worst frame 26 ms (435 before); 300 m off 24 ms at 62 fps before
+  C41's fills, a run of 50 to 100 ms frames after (our parts about 20 ms each, the hulls' physics catching up);
+  sailing round, 7.6 km, the middle 14.3 ms, the 99th percentile 25 ms, 180 frames over 33 ms led by the hulls'
+  physics (about 15 ms), one of 988 ms outside our code. Not yet held: 16.6 ms is the PC's bar; this Mac's graphics
+  card keeps most frames just over it at 2560x1440.
+- **Two players** (`make/net.mjs <folder> 90 local city`): both started with `-city`, the host hosts and the guest joins
+  in the city's scene, each sees two players, both stand on the quay, the boats' copies within 0.93 m.
+
 ## Not yet
 
-- Each building's own design (its kit recipe), arriving under 16.6 ms and two players
+- Each building's own design (its kit recipe); every frame under 16.6 ms (the hulls' physics, the sea's frame as the
+  island is made, the 40 to 90 ms frames as it is raised and laid)
   (C40); the city in the world (after the user has walked the scene).
