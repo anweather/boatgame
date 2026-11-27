@@ -31,6 +31,7 @@ public static class CityLayouts
     public const float StoreFromWay = 80f, NearSpot = 12f, SpotApart = 6f;
     public const int GridWorkCells = 24;
     static readonly float[] ShoreSteps = { -2f, 0f, 2f, 4f, 7f, 10f, 14f, 18f, 24f };
+    static readonly float[] YardTurns = { 0f, 20f, -20f, 40f, -40f };
     public const int SpotTries = 900, NearTries = 80, InfillRounds = 3, MostSideStreets = 60;
     public const float LandingApart = 70f, LandingWater = 12f, LandingFromQuayMost = 420f, WorkshopApart = 45f, WorkshopAmong = 40f;
     public const float PontoonOff = 2f;
@@ -51,6 +52,7 @@ public static class CityLayouts
     public static CityPlan Lay(IslandShape shape, IslandSites sites, IslandSite site, CityOrder order)
     {
         CityShore.Undo(shape);
+        CityYard.Undo(shape);
         var theme = order.theme;
         int seed = shape.recipe.seed + 7919 * (int)(site.at.x * 0.1f) + 104729 * (int)(site.at.y * 0.1f);
         var plan = new CityPlan { theme = theme, centre = site.at, market = site.at, radius = order.radius > 0f ? order.radius : CityPlans.Radius, marketRadius = order.marketRadius > 0f ? order.marketRadius : CityPlans.MarketRadius, name = order.name, wind = order.weatherFrom.sqrMagnitude > 1e-6f ? order.weatherFrom.normalized : Vector2.up };
@@ -68,6 +70,7 @@ public static class CityLayouts
         plan.quay = anchor != null ? anchor.landing : site.at;
         plan.seaward = anchor != null && (anchor.at - anchor.landing).sqrMagnitude > 1f ? (anchor.at - anchor.landing).normalized : (plan.quay.sqrMagnitude > 1f ? plan.quay.normalized : Vector2.up);
         plan.quayEnd = plan.quay + plan.seaward * CityPlans.QuayLength * 0.5f;
+        plan.anchorage = anchor != null ? anchor.at : plan.quayEnd;
         foreach (var f in shape.floats)
             if ((f.at - plan.quay).magnitude < ShipAccess.QuayWithin * 2f)
             {
@@ -123,6 +126,7 @@ public static class CityLayouts
             if ((end - plan.market).magnitude > plan.marketRadius + 4f) Major(w, end, plan.market - (plan.market - end).normalized * plan.marketRadius, null, theme.uncut);
         }
         else Major(w, plan.quay + (plan.market - plan.quay).normalized * 8f, plan.market - (plan.market - plan.quay).normalized * plan.marketRadius, w.Name(1, theme.afloat ? "Gangway" : "Street"), theme.uncut || theme.afloat);
+        if (!theme.afloat) w.MarkCircle(plan.market, plan.marketRadius, CityWork.Kept);
         var great = theme.afloat ? Flagship(w) : GreatGround(w);
         w.greatAt = great;
         w.MarkCircle(plan.market, plan.marketRadius, CityWork.Kept);
@@ -162,7 +166,10 @@ public static class CityLayouts
         Quarters(w);
         Furnish(w);
         plan.fieldCells = w.FreeLandCells(1f);
+        CityYard.Squares(plan);
+        plan.slip = CityYard.Lay(shape, plan);
         CityShore.Raise(shape, plan);
+        plan.doorQuays = CityYard.DoorQuays(shape, plan);
         return plan;
     }
 
@@ -893,10 +900,18 @@ public static class CityLayouts
         else if (theme.shipyard)
         {
             var yard = theme.Of(BuildingRole.Shipyard);
-            plan.shipyard = Place(w, yard, shoreA, p => TouchesWater(w, p), -plan.seaward, 200f) ?? Place(w, yard, shoreB, p => TouchesWater(w, p), -plan.seaward, 200f);
+            plan.shipyard = Place(w, yard, shoreA, p => YardFits(w, p), -plan.seaward, 200f) ?? Place(w, yard, shoreB, p => YardFits(w, p), -plan.seaward, 200f);
             for (int k = 2; k <= YardTries && plan.shipyard == null; k++)
                 foreach (int s in new[] { 1, -1 })
-                    plan.shipyard ??= Place(w, yard, ShoreNear(w, plan.quay + along * (s * k * 60f)), p => TouchesWater(w, p), along, 60f);
+                    plan.shipyard ??= Place(w, yard, ShoreNear(w, plan.quay + along * (s * k * 60f)), p => YardFits(w, p), along, 60f);
+            if (plan.shipyard == null && !w.afloat)
+            {
+                var reach = w.reach;
+                w.reach = null;
+                plan.shipyard = YardOnShore(w, yard);
+                w.reach = reach;
+            }
+            if (plan.shipyard != null) CityYard.KeepRun(w, plan.shipyard);
         }
         foreach (var b in theme.All(BuildingRole.Works))
             if (b.water) Place(w, b, b.smoky ? downShore : shoreB, p => TouchesWater(w, p), -plan.seaward, 220f);
@@ -904,9 +919,60 @@ public static class CityLayouts
             if (b.water && theme.Needed(b) && !plan.plots.Exists(p => p.type == b))
             {
                 var put = Spot(w, b, smokyAt);
-                if (put != null && b.role == BuildingRole.Shipyard) plan.shipyard ??= put;
+                if (put != null && b.role == BuildingRole.Shipyard)
+                {
+                    plan.shipyard ??= put;
+                    CityYard.KeepRun(w, put);
+                }
             }
     }
+
+    static CityPlot YardOnShore(CityWork w, BuildingType b)
+    {
+        var plan = w.plan;
+        float width = b.width + CityPlans.PlotGap, depth = b.depth + CityPlans.PlotGap;
+        var spots = new List<(float score, Vector2 at, Vector2 front)>();
+        foreach (var from in new[] { plan.centre, plan.market, plan.quay - plan.seaward * 20f })
+            for (float a = 0f; a < 360f; a += ShoreEvery)
+            {
+                var dir = IslandShape.Compass(a);
+                bool land = false;
+                for (float t = 0f; t <= plan.radius * 1.3f; t += 2f)
+                {
+                    var p = from + dir * t;
+                    bool here = w.H(p) >= 0f;
+                    if (land && !here)
+                    {
+                        foreach (float turn in YardTurns)
+                        {
+                            var r = Quaternion.Euler(0f, 0f, turn) * (Vector3)dir;
+                            var d = new Vector2(r.x, r.y);
+                            foreach (float inland in ShoreSteps)
+                                spots.Add(((p - plan.quay).magnitude + inland + Mathf.Abs(turn), p - d * (depth * 0.5f + inland), -d));
+                        }
+                        break;
+                    }
+                    land |= here;
+                }
+            }
+        spots.Sort((x, y) => x.score.CompareTo(y.score));
+        var seen = new HashSet<(int, int, int)>();
+        foreach (var (_, at, front) in spots)
+        {
+            if (!seen.Add((Mathf.RoundToInt(at.x / SpotApart), Mathf.RoundToInt(at.y / SpotApart), Mathf.RoundToInt(Mathf.Atan2(front.y, front.x) * 8f)))) continue;
+            var put = w.Put(b, at, front, width, depth);
+            if (put == null) continue;
+            if (!Keeps(w, b, put) || !Served(w, put))
+            {
+                w.Unplace(put);
+                continue;
+            }
+            return put;
+        }
+        return null;
+    }
+
+    static bool YardFits(CityWork w, CityPlot p) => w.afloat ? TouchesWater(w, p) : CityYard.Slips(w, p);
 
     static CityPlot Pontoon(CityWork w, BuildingType type)
     {
@@ -970,12 +1036,17 @@ public static class CityLayouts
         {
             if (!theme.Needed(b) || b.floating || plan.plots.Exists(p => p.type == b)) continue;
             var put = Spot(w, b, smokyAt);
+            if (put == null && b.role == BuildingRole.Shipyard && !w.afloat) put = YardOnShore(w, b);
             if (put == null)
             {
                 plan.absent.Add($"{b.name}: no ground in the city fits it");
                 continue;
             }
-            if (b.role == BuildingRole.Shipyard) plan.shipyard ??= put;
+            if (b.role == BuildingRole.Shipyard)
+            {
+                plan.shipyard ??= put;
+                CityYard.KeepRun(w, put);
+            }
         }
         if (!theme.shipyard && theme.yardInstead != null) plan.absent.Add("shipyard: " + theme.yardInstead);
         foreach (var (name, why) in theme.byDesign) plan.absent.Add($"{name}: {why}");
@@ -984,6 +1055,7 @@ public static class CityLayouts
     static bool Keeps(CityWork w, BuildingType b, CityPlot p)
     {
         var plan = w.plan;
+        if (b.role == BuildingRole.Shipyard && !b.floating && !YardFits(w, p)) return false;
         if (b.water && !TouchesWater(w, p)) return false;
         if (b.role == BuildingRole.Store && Segment(p.at, plan.quay, plan.market) > StoreFromWay) return false;
         if (b.role == BuildingRole.Sacred && !Apart(plan, p, SacredApart)) return false;
@@ -1610,7 +1682,7 @@ public static class CityLayouts
         foreach (var p in plan.plots)
         {
             var front = p.at + p.front * (p.depth * 0.5f);
-            if (Fronts(plan, p)) continue;
+            if (p.type.floating || Fronts(plan, p)) continue;
             var to = w.NearestStreet(front);
             var line = CityWork.Line(front + p.front * 0.5f, to);
             bool clear = line.Count >= 2;

@@ -41,6 +41,7 @@ public sealed class CityEdge
     public CityEdgeKind kind;
     public CityStreet street;
     public float from, to, top, half;
+    public bool door;
     public readonly List<Vector2> line = new(), edge = new(), moorings = new();
     public readonly List<float> alongs = new(), heights = new();
 
@@ -114,12 +115,13 @@ public sealed class CityPlan
     public CityMaterials materials;
     public string name;
     public int people, housesWanted, poorWanted;
-    public Vector2 centre, quay, seaward, market, quayEnd, wind = Vector2.up;
+    public Vector2 centre, quay, seaward, market, quayEnd, anchorage, wind = Vector2.up;
     public int fieldCells;
     public readonly List<Vector2> caps = new();
     public float radius, landShare, marketRadius;
     public bool floatingQuay, spread;
     public CityPlot great, shipyard;
+    public CitySlip slip;
     public readonly List<CityStreet> streets = new();
     public readonly List<CityPlot> plots = new();
     public readonly List<CityArea> areas = new();
@@ -130,7 +132,7 @@ public sealed class CityPlan
     public readonly List<string> gave = new(), absent = new();
     public readonly List<CityEdge> waterfront = new();
     public readonly List<List<Vector2>> movedLines = new();
-    public int spurs, knits, rungs, lateRungs, raisedDoors;
+    public int spurs, knits, rungs, lateRungs, raisedDoors, doorQuays;
     public float dropped, reach = float.NegativeInfinity, moved;
 
     public int Houses => Count(BuildingRole.House) + Count(BuildingRole.PoorHouse);
@@ -314,6 +316,7 @@ public sealed class CityWork
         int wetPoints = 0, allPoints = 0;
         int nw = Mathf.Max(1, Mathf.CeilToInt(p.width / CityPlans.Cell)), nd = Mathf.Max(1, Mathf.CeilToInt(p.depth / CityPlans.Cell));
         var row = new float[nw + 1];
+        bool slip = p.type.role == BuildingRole.Shipyard && !p.type.floating;
         for (int j = 0; j <= nd; j++)
         {
             float before = float.NaN;
@@ -335,8 +338,8 @@ public sealed class CityWork
                 }
                 else if (wet ? h < CityPlans.WetLowest && !lake : h < CityPlans.PlotLowest || lake) return false;
                 float step = Mathf.Min(p.width / nw, p.depth / nd);
-                if (!float.IsNaN(before) && Mathf.Abs(h - before) > CityPlans.CliffSlope * p.width / nw) return false;
-                if (j > 0 && Mathf.Abs(h - row[i]) > CityPlans.CliffSlope * p.depth / nd) return false;
+                if (!slip && !float.IsNaN(before) && Mathf.Abs(h - before) > CityPlans.CliffSlope * p.width / nw) return false;
+                if (!slip && j > 0 && Mathf.Abs(h - row[i]) > CityPlans.CliffSlope * p.depth / nd) return false;
                 before = h;
                 row[i] = h;
                 lowest = Mathf.Min(lowest, h);
@@ -348,8 +351,8 @@ public sealed class CityWork
             p.floor = CityPlans.Freeboard;
             return true;
         }
-        if (wetPoints * 2 > allPoints && !p.type.wades) return false;
-        if (highest - lowest > CityPlans.PlotMostRise + (p.type.water ? CityPlans.WaterfrontDeep : 0f)) return false;
+        if (wetPoints * 2 > allPoints && !p.type.wades && !slip) return false;
+        if (highest - lowest > CityPlans.PlotMostRise + (p.type.water ? CityPlans.WaterfrontDeep : 0f) && !slip) return false;
         float bl = float.MaxValue, bh = float.MinValue;
         foreach (var q in p.Points(CityPlans.Cell, true))
         {
@@ -357,7 +360,7 @@ public sealed class CityWork
             bl = Mathf.Min(bl, h);
             bh = Mathf.Max(bh, h);
         }
-        if (bh - bl > (p.type.water ? CityPlans.WaterfrontRise : CityPlans.BuildingMostRise)) return false;
+        if (bh - bl > (p.type.water ? CityPlans.WaterfrontRise : CityPlans.BuildingMostRise) && !slip) return false;
         foreach (var q in p.Points(CityPlans.Cell * 2f, true))
             if (shape.GroundAt(q) == IslandGround.Cliff) return false;
         p.floor = bh;
@@ -560,6 +563,7 @@ public sealed class CityWork
                 Mark(a, b, oh, Road);
             }
         }
+        MarkCircle(plan.market, plan.marketRadius, Kept);
     }
 
     public void Mark(Vector2 a, Vector2 b, float half, byte state, byte only)

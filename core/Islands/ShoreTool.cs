@@ -92,12 +92,26 @@ public static class ShoreTool
         return $"| {plan.name} (seed {seed}) | {plan.theme.id} | {reach:0.00} | {line:0.00} | {CityShore.StreetMetres(plan) / 1000f:0.0} | {under:0} | {underLine:0} | {CityShore.MarketUnder(shape, plan, line)} | {CityShore.DoorsUnder(plan, line).Count} | {quay:0} | {bank:0} | {boards:0} | {moorings} | {plan.raisedDoors} | {plan.moved:0} |";
     }
 
-    public static void Draw(IslandShape shape, CityPlan plan, string path)
+    public sealed class Overlay
     {
-        float r = plan.radius + PictureMargin;
+        public Action<Vector2, float, float, float, float> Ring;
+        public Action<IEnumerable<Vector2>, float, float, float, float> Line;
+        public Action<Vector2, int, float, float, float> Spot;
+    }
+
+    public static void Draw(IslandShape shape, CityPlan plan, string path, Action<Overlay> more = null, IEnumerable<Vector2> also = null)
+    {
+        var lo = plan.centre - Vector2.one * plan.radius;
+        var hi = plan.centre + Vector2.one * plan.radius;
+        foreach (var q in also ?? Enumerable.Empty<Vector2>())
+        {
+            lo = Vector2.Min(lo, q);
+            hi = Vector2.Max(hi, q);
+        }
+        float r = Mathf.Max(hi.x - lo.x, hi.y - lo.y) * 0.5f + PictureMargin;
         int n = Mathf.CeilToInt(2f * r / PictureMetre);
         var pic = new Picture(n, n);
-        var origin = plan.centre - new Vector2(r, r);
+        var origin = (lo + hi) * 0.5f - new Vector2(r, r);
         float line = CityShore.Floats(plan) ? float.NegativeInfinity : CityShore.Line(shape, plan);
         Vector2 World(int x, int y) => origin + new Vector2(x * PictureMetre, (n - 1 - y) * PictureMetre);
         (int x, int y) Pixel(Vector2 p) => (Mathf.RoundToInt((p.x - origin.x) / PictureMetre), n - 1 - Mathf.RoundToInt((p.y - origin.y) / PictureMetre));
@@ -149,6 +163,13 @@ public static class ShoreTool
         foreach (var m in plan.movedLines) Band(m, 2f, 0.9f, 0.2f, 0.9f);
         if (!CityShore.Floats(plan))
             foreach (var w in CityShore.Wet(shape, plan, line)) Band(w.points, Mathf.Max(1.5f, w.street.way.halfWidth), 0.95f, 0.1f, 0.1f);
+        if (more != null)
+            more(new Overlay
+            {
+                Line = Band,
+                Spot = (p, r, cr, cg, cb) => { var (x, y) = Pixel(p); pic.Dot(x, y, r, cr, cg, cb); },
+                Ring = (c, r, cr, cg, cb) => Band(Enumerable.Range(0, 73).Select(k => c + new Vector2(Mathf.Cos(k * Mathf.PI / 36f), Mathf.Sin(k * Mathf.PI / 36f)) * r), 0.8f, cr, cg, cb),
+            });
         var (qx, qy) = Pixel(plan.quay);
         pic.Dot(qx, qy, 5, 1f, 1f, 1f);
         System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(path));

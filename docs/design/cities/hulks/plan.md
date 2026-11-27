@@ -200,3 +200,8 @@ The user's answers of 2026-11-26 (the table of the nine: `docs/design/studies/ci
   2 of 825 (0%) after; game hours walked a person a day 1.30 (3.00) before, 1.46 (3.00) after (the most in brackets).
 - **The middle walk** between two doors 1.279 before, 1.266 after (the cross lanes 35 m apart).
 - **The yard:** its breaking yard mends, buys the crew's old boat to break (a quarter of her building coins, less a tenth of that a harm, never under an eighth: the ship sound 1 gold 5 silver) and sells the parts salvaged from her and from the wrecks warped into the pack at half their worth ("Hulks break ships for parts"); it builds and refits no ship.
+
+## Squares (C42)
+
+- **Squares promised:** 1: the market on the flagship's deck (a deck at the quay's height over the sea, not ground). The plan lays it as a square (`CityArea` of kind `market`, the market's radius, at the
+  market; `CityYard.Squares`), so play paves it as one; before C42 no city's plan laid its market as a square.

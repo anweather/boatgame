@@ -215,3 +215,8 @@ The user's answers of 2026-11-26 (the table of the nine: `docs/design/studies/ci
   15 of 1331 (1%) after; game hours walked a person a day 1.25 (3.07) before, 1.54 (3.00) after (the most in brackets).
 - **The middle walk** between two doors 1.404 before, 1.323 after (the cross lanes 35 m apart).
 - **The yard:** a new ship is ordered here (one of the seven shipbuilding cities, D34's one price); its yard mends and refits (2 sailcloth, 3 flax and 4 hours a size).
+
+## Squares (C42)
+
+- **Squares promised:** 1: the market, the widest bay between the rib lanes (no rib is laid within its radius and half a rib more: "the market is the widest bay", above). The plan lays it as a square (`CityArea` of kind `market`, the market's radius, at the
+  market; `CityYard.Squares`), so play paves it as one; before C42 no city's plan laid its market as a square.

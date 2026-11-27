@@ -59,7 +59,7 @@ public static class CityShore
     {
         float most = float.NegativeInfinity;
         foreach (var e in plan.waterfront)
-            if (e.street == s && e.kind == CityEdgeKind.Boardwalk && along >= e.from - 1e-3f && along <= e.to + 1e-3f) most = Mathf.Max(most, e.HeightAt(along));
+            if (e.street == s && !e.door && e.kind == CityEdgeKind.Boardwalk && along >= e.from - 1e-3f && along <= e.to + 1e-3f) most = Mathf.Max(most, e.HeightAt(along));
         return most;
     }
 
