@@ -227,6 +227,15 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   the great building carries the mark only; quarters are named but carry no sign (people say them). The street furniture
   is `plan.furniture` by kind: a well-head in the market, its stalls, troughs, bollards along the quay, lamp posts every
   25 m and benches every 60 m along the major roads, and the theme's own (rope lifts, lanterns, mooring piles, ladders).
+  **It stands clear (C46):** `Furnish` runs last in `Lay` (after the yard, the waterfront's moorings and the doors' quays;
+  the signs are laid before, `Sign`), and every piece is stood by `CityClear.Stand`: never within a street's width and
+  `StreetClear` (the market's square is open ground), a doorway's step (`DoorHalf`, `DoorClear`, play's rule), a quay's
+  mooring (`MooringClear`), a walled building (`Open`: one that holds water, or the market's hall, is not walled) or
+  `Apart` of another piece; slid along its line up to 8 m first, then stepped off. A lamp or bench is tried on its side,
+  the other side, then a metre further out each time up to `KerbPast` (8 m), and left out where none is clear (81 to 100%
+  of their places laid; a hulk's ladder beside its door). `furnishing [seed:which ...]` (core/Islands) prints each
+  city's pieces and what stands in a way, door, mooring or building (`docs/design/studies/C46/`); test:
+  `CityPlanTests.StreetFurnitureStandsClearOfEveryWayDoorMooringAndWalledBuildingAndKeepsItsCounts`.
 - **Tools:** `dotnet run --project core/Islands -c Release -- regions <seed>` (the five cities and every settlement's
   region), `city <seed> <1..5 or a theme's id>` (one city's counts, zones, roads by rank, what gave, the works absent, furniture,
   signs, cost and its picture in characters), `citytable [seed:which ...]` (the table of houses, works, roads and zones;

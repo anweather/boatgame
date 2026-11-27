@@ -63,10 +63,12 @@ holding a thing over the pot on the rib ladle, the other feeding the fire.
 
 ## The street's own things
 
-On seed 13 (`city 13 bone`): **107 lamp posts** (every 25 m along the major roads, alternately either side; drawn
-in the bone city as its rib hoop lamp: proposed), **43 benches** (every 60 m along the major roads; its rib saddle:
+On seed 13 (`city 13 bone`; since C46, `furnishing 13:bone`): **93 lamp posts** (every 25 m along the major roads,
+alternately either side, of 106 places: the rest lie where major roads overlap and no edge is clear; drawn in the bone
+city as its rib hoop lamp: proposed), **37 benches** (every 60 m along the major roads, of 43; its rib saddle:
 proposed), **12 stalls** round the market (its kelp stall), **3 troughs** round the market, **1 well-head** in the
-market, **6 bollards** along the quay (its bone bollard). The theme lays no street furniture of its own beyond these;
+market, **12 bollards**: 6 along the quay and two at each of its 3 quay landings (its bone bollard). None stands within a
+street's width, in a doorway, at a mooring or in a building (C46, `docs/design/studies/C46/`). The theme lays no street furniture of its own beyond these;
 the kit's **jaw gate** at a rib lane's mouth (the bone garden's recipe stands one as its gate), the **ambergris censer**, the
 **harpoon rack** and the **vertebra stair** up the skull hill are its own street things, not yet laid by the plan (an
 open question).
