@@ -83,8 +83,8 @@ public class PatchPackTests
         int agreed = 0;
         for (int s = 1; s <= 4 * 120; s++)
         {
-            if (s <= 4 * 15) run.fire.HoldFlame(lit);
-            if (s == 4 * 40) run.fire.weather.Bucket(host.PlaceOf(lit));
+            if (s <= 4 * 30) run.fire.HoldFlame(lit);
+            if (s == 4 * 90) run.fire.weather.Bucket(host.PlaceOf(lit));
             if (s == 4 * 30) host.Rules = host.Rules.With(PatchRule.FirePace, 1.5f);
             if (s == 4 * 45) host.SetDials(main, PatchDials.Flammable(1.25f));
             if (s == 4 * 60) run.Join();

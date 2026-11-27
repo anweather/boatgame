@@ -251,7 +251,7 @@ public class BoatFireTests
         int foot = mast.At(0, 0);
         set.Light(foot);
         float down = float.NaN, burnt = float.NaN;
-        for (int s = 0; s < 4 * 400 && float.IsNaN(down); s++)
+        for (int s = 0; s < 4 * 1500 && float.IsNaN(down); s++)
         {
             a.harm.Step(0f, Sun, Wind, 0f, BoatFire.StillSea(a.Level, 0f), 0f);
             if (float.IsNaN(burnt) && set.BurntThrough(foot)) burnt = a.harm.Seconds;
@@ -261,6 +261,35 @@ public class BoatFireTests
         Assert.IsFalse(float.IsNaN(down), "it falls");
         Assert.IsTrue(a.step.Sail.Split, "as the lightning's split mast");
         Assert.AreEqual(0f, a.step.Sail.area);
+    }
+
+    [Test]
+    public void ABurntThroughDeckOpensOntoTheDeckBelowOrHerHoldNeverTheSea()
+    {
+        var set = BoatPatches.Ship();
+        var harm = new BoatFire(BoatDesign.Ship, set, null, null);
+        var at = new Vector3(1.5f, ShipPlan.MainDeck, -4f);
+        var main = set.Skins.First(s => s.name == "main deck");
+        var lit = Enumerable.Range(main.first, main.Count).OrderBy(i => (set.PlaceOf(i) - at).sqrMagnitude).Take(12).ToList();
+        for (int i = 0; i < set.Count; i++)
+            if (!lit.Contains(i)) set.Wet(i, Wetness.Soaked);
+        foreach (int i in lit) set.Light(i);
+        var sea = BoatFire.StillSea(-3f, 0f);
+        for (int s = 0; s < 4 * 600 && !lit.All(harm.Harms); s++) harm.Step(0f, Sun, Wind, 0f, sea, 0f);
+        int middle = lit[0], below = harm.Beneath(middle);
+        TestContext.Out?.WriteLine($"a disc of {lit.Count} main deck patches burnt through by {harm.Seconds:0} s: under its middle {(below < 0 ? "nothing" : set.SkinOf(below).name)}; a thing 0.3 m across drops {harm.Drops(set.PlaceOf(middle), 0.3f)}, 1.5 m across {harm.Drops(set.PlaceOf(middle), 1.5f)}");
+        Assert.IsTrue(lit.All(harm.Harms), "burnt through and past harmAfter");
+        Assert.AreEqual("lower deck", set.SkinOf(below).name, "the deck below");
+        Assert.IsTrue(harm.Drops(set.PlaceOf(middle), 0.3f), "a small thing drops through");
+        Assert.IsFalse(harm.Drops(set.PlaceOf(middle), 1.5f), "a thing wider than the hole stays");
+        Assert.IsFalse(harm.Drops(set.PlaceOf(main.first + main.Count / 2), 0.3f), "where the deck is whole");
+        foreach (var skin in set.Skins.Where(s => harm.IsFloor(s.first)))
+            for (int i = skin.first; i < skin.End; i += 7)
+            {
+                int j = harm.Beneath(i);
+                Assert.GreaterOrEqual(j, 0, $"{skin.name} at {set.PlaceOf(i)}: something under it, never the sea");
+                if (skin.name == "lower deck") Assert.AreEqual(BoatPatches.Part.Hull, BoatPatches.RoleOf(set.SkinOf(j)).part, "under the lower deck her hold's bottom");
+            }
     }
 
     [Test, Category("Long")]

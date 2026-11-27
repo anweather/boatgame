@@ -94,7 +94,7 @@ public class PatchRulesTests
             TestContext.Out?.WriteLine($"| {(pace == 1f ? "1 (the file's own)" : pace.ToString("0.#"))} | {S(all[pace])} | {file.Reads} times |");
             Assert.AreEqual(pace, file.Rules[PatchRule.FirePace], "the run took the changed file");
         }
-        Assert.AreEqual(61f, all[1f], 1f, "X11's deck at the file's first numbers");
+        Assert.AreEqual(281f, all[1f], 1f, "X11's deck at the file's numbers since X20");
         Assert.Greater(all[0.5f], all[1f] * 1.5f, "half pace: much slower");
         Assert.Less(all[2f], all[1f] * 0.75f, "double pace: much faster");
     }
@@ -119,15 +119,15 @@ public class PatchRulesTests
         }
         ulong past = b.Hash();
         Assert.AreEqual(a.Hash(), past);
-        File.WriteAllText(path, File.ReadAllText(path).Replace("\"heatOut\": 16,", "\"heatOut\": 32,"));
+        File.WriteAllText(path, File.ReadAllText(path).Replace("\"heatOut\": 3.6,", "\"heatOut\": 7.2,"));
         File.SetLastWriteTimeUtc(path, Written.AddSeconds(1));
         Assert.IsTrue(file.Poll(), "the change is seen");
-        Assert.AreEqual(32f, file.Rules.Of(PatchMaterial.Plank).heatOut);
+        Assert.AreEqual(7.2f, file.Rules.Of(PatchMaterial.Plank).heatOut);
         b.Rules = file.Rules;
         Assert.AreEqual(past, b.Hash(), "the past stays as it was");
         a.Step(0f);
         b.Step(0f);
-        TestContext.Out?.WriteLine($"after 40 steps both {past:x16}; plank's heat out 16 to 32 in the file; the next step: {a.Hash():x16} at the old numbers, {b.Hash():x16} at the new");
+        TestContext.Out?.WriteLine($"after 40 steps both {past:x16}; plank's heat out 3.6 to 7.2 in the file; the next step: {a.Hash():x16} at the old numbers, {b.Hash():x16} at the new");
         Assert.AreNotEqual(a.Hash(), b.Hash(), "the next step is the file's new numbers");
         Assert.IsFalse(file.Poll(), "unchanged, not read again");
     }
@@ -209,8 +209,8 @@ public class PatchRulesTests
             var t = MainMastFire(one);
             TestContext.Out?.WriteLine($"| {name} | {S(t.sail)} | {S(t.below)} |");
         }
-        Assert.AreEqual(29f, plain.sail, 1f, "X12's ship, as it was");
-        Assert.AreEqual(72f, plain.below, 1f);
+        Assert.AreEqual(113f, plain.sail, 1f, "X12's ship at X20's numbers");
+        Assert.AreEqual(269f, plain.below, 1f);
         Assert.Less(twice.sail, plain.sail * 0.75f);
         Assert.Less(twice.below, plain.below * 0.75f);
     }

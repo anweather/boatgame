@@ -125,6 +125,33 @@ The study behind it: `docs/design/studies/5e-effects-engine.md`; the user's answ
   never steps; a guest's torch, lantern and bucket go to the host as the hands' other deeds do (when `WorksThemOut`
   is false). The save writes `SaveGame.PatchesSaved` for each thing and loads with `UseDials` then `PatchPack.Load`.
 
+## The fire's pace: about ten minutes for the ship (X20)
+
+The user's ruling (2026-11-26): from the first flame a fire nobody fights takes most of the ship in "About ten
+minutes", like the storm; two with buckets beat a small one; smoke warns first. `ShipFireTests` (long) holds it over
+24 starts (six places, dry and damp wood, a calm and a fresh wind) and the six places in rain: the middle start has
+three quarters of her patches above the sea caught at 10.8 min (8 to 12 held), none before 7.1 (4 held); damp wood
+1.3 to 1.6 times slower; rain never lets half of her burn; where the start is wood, smoke a minute or more before a
+square metre burns. Fought (a bucket every 8 s a sailor): one beats a fire of 2 m2, two of 6 m2; one may start 23 s to
+1.6 min after the first flame, two 53 s to 2.1 min. The raft is lost in 2 to 4 min and the village canoe in 4 to 5 by
+the same numbers. The tables before and after: `docs/design/studies/fire-X20/README.md`.
+
+- **How the numbers do it:** a warm patch keeps its heat four times as long (`coolShift` 7: about 32 s to lose most of
+  it), wood gives a quarter of the heat a second (plank 3.6, tarred plank 10, mast timber 5.5, canvas 10, pitch 10) and
+  burns four times as long (plank 2 minutes, a mast's timber 8). A plank burning alone barely lights its neighbour
+  (half a minute to a minute), three burning round one light it in about 10 s: a fire is slow to start and quick once
+  it has a front, which is what gives the minute of smoke and still takes the ship in ten. Damp wood holds a flame off
+  for 5 s (plank; 4 tarred, 10 mast timber, 3 canvas). The starters: the galley's spilt embers smoulder (`cookHeat` 55,
+  `cookPool` 3 for 90 s: smoke at once, flame in about 40 s); a torch gives 5.5 a second (a plank in about 20 s, a mast
+  in about a minute); a lantern's oil lights 0.2 m round it; a strike 0.5 m round the masthead; a patch smokes from a
+  quarter of its catch heat (`smokesAt` 0.25).
+- **No rule changed:** every bound is met by the file's numbers. The wind does not fan a fire (it only dries damp wood
+  faster); that would be a rule (the owner's question in X20's report).
+- **The pace dial is steep now:** the fire lives near the heat it needs, so `firePace` 0.5 lets X11's deck go out
+  before it is burnt and 1.5 makes the ship's fire several times as quick (`PatchPackTests`' 1,929 patches in two
+  minutes); a curse's `Flammable(2)` takes the ship's course in 23 s, not 113.
+- `PatchPackCostTests`' bytes and times above were measured on X19's numbers, before X20.
+
 ## Seen on the ship (X15, `Boats/PatchesShown`)
 
 - Added to the ship when she is laid (`OwnRafts.LayShip`): her cut (`BoatPatches.Ship`, 15,708 patches in 25 skins)

@@ -59,7 +59,7 @@ public class PatchFireTests
             TestContext.Out?.WriteLine($"| {st} | {S(t[(st, Wetness.Dry)])} | {S(t[(st, Wetness.Damp)])} | {S(t[(st, Wetness.Soaked)])} |");
         }
         Assert.Greater(t[("a torch held to it", Wetness.Dry)], 2f, "a held flame, slowly");
-        Assert.Greater(t[("a torch held to it", Wetness.Damp)], t[("a torch held to it", Wetness.Dry)] + 10f, "damp, after its damp is driven off");
+        Assert.Greater(t[("a torch held to it", Wetness.Damp)], t[("a torch held to it", Wetness.Dry)] + PatchMaterial.Plank.dampHolds * 0.5f, "damp, after its damp is driven off");
         Assert.Less(t[("a lantern dropped", Wetness.Dry)], 1f, "a dropped lantern, at once");
         foreach (var st in Starters)
         {
@@ -186,8 +186,16 @@ public class PatchFireTests
         Assert.IsTrue(fire.Roll(spill + 1f), "spilt past it");
         Assert.IsTrue(hearth.Spilt);
         fire.Step(0f, 0f, 0f);
-        TestContext.Out?.WriteLine($"the cooking fire left burning on the lower deck spills past a roll of {spill:0} degrees: {set.CountOf(set.Caught)} patches alight at once");
-        Assert.Greater(set.CountOf(set.Caught), 0);
+        int smoking = set.CountOf(set.Smokes);
+        float alight = float.NaN;
+        for (int s = 0; s < Mathf.RoundToInt(set.Rules[PatchRule.CookBurns] / set.StepSeconds) && float.IsNaN(alight); s++)
+        {
+            fire.Step(0f, 0f, 0f);
+            if (set.CountOf(set.Caught) > 0) alight = (float)set.Seconds;
+        }
+        TestContext.Out?.WriteLine($"the cooking fire left burning on the lower deck spills past a roll of {spill:0} degrees: {smoking} patches smoking at once, the first alight at {alight:0} s");
+        Assert.Greater(smoking, 0, "the spilt embers smoke at once");
+        Assert.Less(alight, set.Rules[PatchRule.CookBurns], "and set the deck alight while they burn");
         TestContext.Out?.WriteLine("the ship beam-on to each sea for two minutes, no wind on her sails, her roll at most:");
         TestContext.Out?.WriteLine("| the sea | the wind it is made by | her roll at most | the cooking fire |");
         TestContext.Out?.WriteLine("|---|---|---|---|");
