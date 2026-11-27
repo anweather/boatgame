@@ -495,6 +495,24 @@ Play mode):
   within 30 km), the longest time with none, the strongest wind and the
   highest sea. A place can be `12km@120` (so far from the home island's middle
   on that bearing).
+- `measure/weather/weather.mjs passes [--days 180] [--seeds 1,5,9,13] [--overhead]` (W20,
+  `Editor/StormPasses.cs`): for each seed, the village and three other islands at its latitude (the nearest
+  to 30, 60 and 90 km east and west of home, 20 km or more from it and out of the stormy seas), with the home
+  waters and the stormy seas each as set and switched off: how many storms' middles came within 1, 3 and 10 km
+  while overhead (from its first minute to its last, not faded out turning round home), and with `--overhead`
+  how many were overhead at the place. A storm stands over its site, so within 1 km is all or none: whether a
+  site lies within about 1.5 km. On 2026-11-27 over 180 days: as set the village met none overhead and none
+  within 3 km on all four seeds (274 to 372 within 10 km, the storms beyond the home waters); with `homeShare`
+  1 it met 119 or 120 overhead, the islands 119 or 120; the stormy seas switched off moved nothing there.
+  `StormPassTests` hold it.
+- **A flag the tool would drop is refused (W20):** a name no setting has (`--home-waters 1`), `--name=value`,
+  or a setting with no number after it stops the tool with what was wrong (`tools/lib/weather-flags.mjs`);
+  before, the table was the default pace's, said as "the default pace", and a switch asked for was not taken.
+- **Storms every 0.25 days run together:** at the default `stormMinutes` a storm is over half for about 330 s,
+  longer than a period of 0.25 days (300 s), so a place under its own site's storms stays under one storm
+  from the first to the end, and `storms` counts one, `WeatherAhead.StormIn` finds no storm coming (it is
+  already there). Between sites, where the share dips, each still counts (3 km east of home's middle: 116 in
+  30 days).
 - `--core` prints a table from the .NET build, `--both` asks both and says
   where they differ; `measure/weather/weather.mjs kept` writes the Editor's kept answers
   (`../../tools/CLAUDE.md`, "Without Unity").
