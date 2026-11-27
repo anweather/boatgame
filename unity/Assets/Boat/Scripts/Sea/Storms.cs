@@ -42,7 +42,7 @@ public static class Storms
     const float Reach = 2f * Spacing;
     const float StormRamp = 90f, VeilRamp = 100f, CirrusRamp = 160f, CirrusStays = 240f, VeilsStay = 150f, TowersStay = 180f;
 
-    public static readonly WeatherSetting StormDays = new("stormDays", 2.25f, 0.05f, 100f, "days between storms over a place", "storm every {0:0.##} d", steps: new[] { 0.25f, 0.5f, 0.75f, 1f, 1.5f, 2f, 2.25f, 3f, 5f, 10f });
+    public static readonly WeatherSetting StormDays = new("stormDays", 2.25f, 0.05f, 100f, "days between storms over a place", "storm every {0:0.##} d", steps: new[] { 0.5f, 0.75f, 1f, 1.5f, 2f, 2.25f, 3f, 5f, 10f });
     public static readonly WeatherSetting StormMinutes = new("stormMinutes", 4f, 0.5f, 60f, "how long one is overhead, in minutes", "lasts {0:0.#} min", 1f);
     public static readonly WeatherSetting SignMinutes = new("signMinutes", 15f, 1f, 60f, "how long its warning signs come before it, in minutes", "signs {0:0.#} min", 1f);
     public static readonly WeatherSetting QuietDays = new("quietDays", 1f, 0f, 100f, "the quiet start: days of the seed's weather before the first", "quiet {0:0.#} d", 0.5f);
