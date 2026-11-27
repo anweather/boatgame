@@ -229,6 +229,10 @@ Shown that today's world (seed 1) has no bone city and that the chalk city, Rik,
 - Bone is finished when the user is content with it in the city's scene, in a PC build: every kind laid, the four house forms in its streets, the streets' look, its frame times held.
 - Chalk is the second city, by the city-kind skill and the lessons written into it; its guide is the rule as bone's was.
 
+## The bone city: the user's answers, 2026-11-27
+
+- The kelp hut has two forms: the single hut, and a pair of huts sharing one porch; each also mirrored, with seeded differences. Not the store heap behind, not half dug (the guide's "nothing is dug in" stands).
+
 ## Releases
 
 - 2026-11-24: `v0.0.11-alpha` published at the user's word on 9c67f93a, and `main` moved to it; its slow set: guards 15
