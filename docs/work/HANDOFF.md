@@ -28,6 +28,16 @@ end in 135 minutes (stopped), with three failures by then: `MadeIslandsBackgroun
 1.01 within 0.15) and `QuickRunTests.InADeadCalmTheRaftCoastsToAStopWithinAboutAMinute` (0.315 against 0.306); all three fail the same alone on a quiet machine (220.4 ms, 1.21, 0.315).
 Not run: the release, a tag, a push to `main`: the curator's with the user.
 
+**Alpha 0.0.13 is published** (the user, `docs/work/RULINGS.md`). **The PC's batch 5 after it** (2026-11-26, fixes only):
+the ship at her pier no longer thrown about by the Debug page's storm (B345: a resting boat is set where the sea puts her
+when she is first laid, far from the view, or the sea under her jumped; the `anchor` and `sane` guards pass three rounds),
+the core's long set finishes and passes (T101: 112 of 112 in 116 minutes on the PC, its two longest tests sailing their
+runs side by side, three kept numbers set to what is true), and the plain core set takes 4 min 53 s (T100: six island
+maker classes long; the tools' tests skip what needs a build on a machine with none). Its regression test passed (the
+quick run 0fc74be42f3b as kept, two players, body and hands, the golden views against 0.0.13's take 0 of 24 moved). Not
+reached: T99 (the first run's shader stall and the first quit's crash after an update), T94's leftovers, F30, B121. The
+long set's 116 minutes is past the nightly's 60 minute deadline for its core step (`make/nightly.mjs`).
+
 ## Read first
 
 1. `CLAUDE.md` (the rules) and `unity/CLAUDE.md` (the map of the Unity project; the detail in `unity/docs/`).

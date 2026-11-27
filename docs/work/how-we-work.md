@@ -205,6 +205,11 @@ task's issue names the commit that last held its write-up, its log and its pictu
   (`backlog.mjs report`) and sets the status. A cloud session that designs the world writes its new tasks' write-ups as
   files under `docs/work/new-tasks/<id>.md` on its branch, with a first line giving the `add` command's flags; the curator
   runs `add` for each and deletes the file in the merge.
+- **A cloud session reads the backlog by REST (T106):** GitHub's GraphQL is refused there (HTTP 403), so `show`, `next`,
+  `list`, `tree`, `check` and `fetch` read the issues by REST once GraphQL has refused, and the repository's name comes
+  from `git remote` (`gh repo view` only when the remote is not GitHub's). On the PC and the Mac GraphQL works and is used
+  as before. A write GitHub refuses (`take`, `set`, `report`, `need`, `add`) changes nothing and says what to put in the
+  `Report:` instead (exit 3).
 - **Without a network** a builder reads the copy (`--offline`) and writes nothing to the backlog until it has one again:
   its report waits in a file under `unity/Builds/docs/design/reports/`, and `report` and `set` are run once it can.
 

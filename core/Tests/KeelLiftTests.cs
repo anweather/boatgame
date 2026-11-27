@@ -68,15 +68,24 @@ public class KeelLiftTests
     [Test, Category("Long")]
     public void TheShipSlidesFewDegreesAtSpeedTheRaftManyAndTheCanoeLessThanTheRaft()
     {
-        foreach (float off in new[] { 40f, 60f, 75f, 90f })
+        var offs = new[] { 40f, 60f, 75f, 90f };
+        var sailed = new System.Collections.Generic.Dictionary<(int, float), System.Threading.Tasks.Task<QuickRun.Reach>>();
+        foreach (float off in offs)
+            foreach (int boat in off < 75f ? new[] { 0, 2 } : new[] { 0, 2, 3 })
+            {
+                int b = boat;
+                float o = off;
+                sailed[(b, o)] = System.Threading.Tasks.Task.Factory.StartNew(() => QuickRun.SailsAt(b, o), System.Threading.Tasks.TaskCreationOptions.LongRunning);
+            }
+        foreach (float off in offs)
         {
-            var raft = QuickRun.SailsAt(0, off);
-            var canoe = QuickRun.SailsAt(2, off);
+            var raft = sailed[(0, off)].Result;
+            var canoe = sailed[(2, off)].Result;
             TestContext.Out?.WriteLine(raft.line + "\n" + canoe.line);
             Assert.Greater(raft.leeway, 20f, "the raft");
             Assert.Less(canoe.leeway, raft.leeway, "the canoe");
             if (off < 75f) continue;
-            var ship = QuickRun.SailsAt(3, off);
+            var ship = sailed[(3, off)].Result;
             TestContext.Out?.WriteLine(ship.line);
             Assert.Less(ship.leeway, 8f, "the ship");
         }

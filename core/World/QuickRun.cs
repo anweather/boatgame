@@ -366,8 +366,14 @@ public static partial class QuickRun
 
     public static (float knots, float least, float most, float wheel, string line) ShipAtThePlansSpeed(BoatDesign d, int course)
     {
+        var starts = new System.Threading.Tasks.Task<ShipWay>[PlanStarts.Length];
+        for (int k = 0; k < starts.Length; k++)
+        {
+            double at = PlanStarts[k];
+            starts[k] = System.Threading.Tasks.Task.Factory.StartNew(() => ShipSailed(d, course, 2f, PlanSettle + PlanMeasured, true, PlanMeasured, at), System.Threading.Tasks.TaskCreationOptions.LongRunning);
+        }
         var ways = new List<ShipWay>();
-        foreach (var at in PlanStarts) ways.Add(ShipSailed(d, course, 2f, PlanSettle + PlanMeasured, true, PlanMeasured, at));
+        foreach (var start in starts) ways.Add(start.Result);
         float sum = 0f, least = float.MaxValue, most = 0f;
         foreach (var w in ways)
         {
