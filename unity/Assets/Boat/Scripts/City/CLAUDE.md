@@ -91,6 +91,23 @@ islandmaker boats`; `menu` uses it (the Debug page's row); the player's code nev
   sea 300 m off 44.9 ms (22 fps), against the Mac's kept lines `island` 18 to `aboard-fair` 24 and `fair-sea` 22;
   hitches of about 240 ms in the slowest 1% of both (C40's).
 
+## Drawing a kit recipe (C45, for C44 too)
+
+- **In:** one or more `KitRecipe`s (`KitBuildings.Make(city, type, frontage, depth, seed, variant)` for a building,
+  `KitBuildings.Furniture(city, piece)` for a piece), added to a `KitMesh` (`IslandMaker/City/KitMesh.cs`, plain, in
+  the core: `KitMeshTests`): `mesh.Add(recipe, corner, turn)` puts the recipe's plot corner at `corner` (the recipe's x
+  along its street, z back from it, y up) turned by `turn`; any number of recipes into one `KitMesh`.
+- **Out:** `KitDrawn.Draw(parent, name, mesh, solid)` makes a child of the parent with one mesh a look (each shape of
+  the recipe's near list as flat-shaded faces; the kit's own triangles for a box, prism, pyramid, round post and cone,
+  a plain pyramid or cone for thatch), in the kit's paint for the look (`KitMesh.PaintOf`) coloured the look's own
+  colour (`KitMesh.ColourOf`, the same the core's building sheets use), one material a look shared by every caller
+  (`KitDrawn.Material(look)`). `solid` true gives each look's mesh a static mesh collider; false none.
+- **One kind alone:** `node tools/measure/city/kit.mjs <folder> <city> [--types a,b] [--furniture a,b]` lays a type's
+  four variations or a piece beside a 1.8 m post on a bare pad off the quay and pictures each (the `city-kind` skill).
+- Seen (Mac, Editor): the bone city's rib house's four variations (2,448 triangles), its kelp stall, oil lamp, bone
+  bollard and jaw gate, each its recipe's shape. The kelp reads near black: its colour (0.36, 0.32, 0.16) times the
+  kit's thatch texture.
+
 ## Its frames and two players (C40, Mac builds)
 
 - **Measured by the build itself** (`CityWalk`, a measurer): `-city -city-stand` stands on the main street and 300 m off

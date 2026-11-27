@@ -134,22 +134,7 @@ public static class BuildingSheet
 
     static string Esc(string s) => s.Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;");
 
-    public static Color ColourOf(string look)
-    {
-        switch (look)
-        {
-            case CityLooks.Opening: return new Color(0.09f, 0.08f, 0.08f);
-            case CityLooks.Rope: return new Color(0.62f, 0.5f, 0.33f);
-            case CityLooks.Cloth: return new Color(0.86f, 0.83f, 0.74f);
-            case CityLooks.SailLook: return new Color(0.88f, 0.84f, 0.72f);
-            case CityLooks.WornPlank: return new Color(0.6f, 0.55f, 0.46f);
-            case CityLooks.Tarred: return new Color(0.3f, 0.18f, 0.13f);
-            case CityLooks.FreshPlank: return new Color(0.74f, 0.6f, 0.42f);
-            case CityLooks.Stone: return new Color(0.62f, 0.6f, 0.56f);
-        }
-        var l = CityLooks.Of(look);
-        return l != null ? l.Colour : new Color(1f, 0f, 1f);
-    }
+    public static Color ColourOf(string look) => KitMesh.ColourOf(look);
 
     static string Hex(Color c, float shade = 1f) =>
         "#" + string.Concat(new[] { c.r, c.g, c.b }.Select(v => ((int)Mathf.Clamp(v * shade * 255f, 0f, 255f)).ToString("x2")));
