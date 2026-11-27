@@ -190,6 +190,18 @@ On the Mac's city build: "The buildings look really bad right now ... Be sure to
 - The common types have four variations each.
 - What is done the same way each time (a building type's scene, its pictures, its variations, its check against the guide) is saved as a skill in .claude/skills as it is found, since there are nine cities to come.
 
+## The city's look is built and tested on its own (the user, 2026-11-27)
+
+"Our goal here is to make this initial development as fast and detailed as what we did with the sky and the sea two weeks ago ... what needs to be true for us to be able to move super fast on iterating on details and getting the look of these right without spending a ton of tokens. Make sure nothing else breaks ... we spent a lot of time ensuring nothing is breaking because our system is still too tightly coupled together: separate assemblies and separate game modules so that these things can be built and tested independently. That's the core thing here: the systems are going to interact, but we need the ability to build and test independently."
+
+What must be true, and the curator's order to reach it:
+
+- The city's look (its recipes, the drawer, the city's scene) is an assembly of its own that the game's other code does not reference, so a change in it cannot break the sea, the boats, the player or the net, and the compiler says so (T111). It is the first module to get its assembly; MODULES.md's last step starts here.
+- A kind is looked at in a workbench scene with a light, a pad and the kit and nothing else, from edit to picture in seconds (T111).
+- A kind's shape is pictured from the core with no Unity, so recipes are iterated in seconds and by cloud jobs side by side (T112).
+- Until the assembly is in, by rule: a change only to a city's recipes, the drawer, the city's scene or its tools runs the city's own test projects, the lint and the kind's pictures, and not the scripted runs, the two-player runs, the guards or the golden views. A builder who must touch a file outside the city for a look says so first.
+- Each kind's cost in tokens and minutes is read from its commits' cost lines (T103) and reported with its pictures; the aim is for the tenth kind to cost a fraction of the first.
+
 ## Releases
 
 - 2026-11-24: `v0.0.11-alpha` published at the user's word on 9c67f93a, and `main` moved to it; its slow set: guards 15
