@@ -32,12 +32,14 @@ public sealed class CityBlocks
         public readonly KitRecipe recipe;
         public readonly Vector3 corner;
         public readonly Quaternion turn;
+        public readonly bool mirrored;
 
-        public Laid(KitRecipe recipe, Vector3 corner, Quaternion turn)
+        public Laid(KitRecipe recipe, Vector3 corner, Quaternion turn, bool mirrored)
         {
             this.recipe = recipe;
             this.corner = corner;
             this.turn = turn;
+            this.mirrored = mirrored;
         }
     }
 
@@ -49,21 +51,23 @@ public sealed class CityBlocks
 
     readonly List<(Vector2 at, string type, int laid)> laidBlueprints = new();
 
-    public KitRecipe Recipe(CityPlot p, float w, float d, Vector2 mid)
+    public KitRecipe Recipe(CityPlot p, float w, float d, Vector2 mid, out bool mirrored)
     {
+        mirrored = false;
         if (p.type.kit == null || !FromRecipe.Contains(p.type.kit)) return null;
         int seed = Mathf.FloorToInt(Seeded.Unit(PlotSeedFrom, Mathf.RoundToInt(mid.x * 4f), Mathf.RoundToInt(mid.y * 4f)) * 1e6f);
         if (!KitBlueprints.Has(p.type.kit))
         {
-            var one = KitBuildings.Make(p.type.kitCity, p.type.kit, w, d, seed);
-            return one != null && Seeded.Unit(seed, MirroredFrom) >= 0.5f ? KitBlueprints.Mirror(one) : one;
+            mirrored = Seeded.Unit(seed, MirroredFrom) >= 0.5f;
+            return KitBuildings.Make(p.type.kitCity, p.type.kit, w, d, seed);
         }
         var beside = new HashSet<int>();
         foreach (var b in laidBlueprints)
             if (b.type == p.type.kit && (b.at - mid).sqrMagnitude < KitBlueprints.Beside * KitBlueprints.Beside) beside.Add(b.laid);
         int laid = KitBlueprints.Pick(p.type.kit, w, d, seed, beside);
         laidBlueprints.Add((mid, p.type.kit, laid));
-        return KitBlueprints.Make(p.type.kitCity, p.type.kit, w, d, seed, laid / KitBlueprints.Hands, laid % KitBlueprints.Hands == 1);
+        mirrored = laid % KitBlueprints.Hands == 1;
+        return KitBlueprints.Make(p.type.kitCity, p.type.kit, w, d, seed, laid / KitBlueprints.Hands);
     }
 
     public static float HighOf(KitRecipe r)
@@ -115,11 +119,11 @@ public sealed class CityBlocks
             blocks.Add(new Block(new Vector3(mid.x, (foot + top) * 0.5f, mid.y), new Vector3(w, top - foot, d), yaw, true));
             return;
         }
-        var recipe = Recipe(p, w, d, mid);
+        var recipe = Recipe(p, w, d, mid, out bool mirrored);
         if (recipe != null)
         {
             var corner = mid + front * (d * 0.5f) + side * (w * 0.5f);
-            kits.Add(new Laid(recipe, new Vector3(corner.x, floorAt, corner.y), Quaternion.LookRotation(new Vector3(-front.x, 0f, -front.y))));
+            kits.Add(new Laid(recipe, new Vector3(corner.x, floorAt, corner.y), Quaternion.LookRotation(new Vector3(-front.x, 0f, -front.y)), mirrored));
             if (floorAt - foot > KitFootingOver) Box(walls, new Vector3(mid.x, (foot + floorAt) * 0.5f, mid.y), side, front, w, floorAt - foot, d);
             top = floorAt + HighOf(recipe);
         }

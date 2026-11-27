@@ -54,7 +54,7 @@ public static class CityHouses
         if (blocks.kits.Count > 0)
         {
             var mesh = new KitMesh();
-            foreach (var k in blocks.kits) mesh.Add(k.recipe, k.corner, k.turn);
+            foreach (var k in blocks.kits) mesh.Add(k.recipe, k.corner, k.turn, k.mirrored);
             KitDrawn.Draw(houses, "Buildings from their recipes", mesh, false);
         }
         var solid = new GameObject("Buildings, solid").transform;

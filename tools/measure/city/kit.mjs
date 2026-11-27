@@ -25,8 +25,8 @@ const q = (n) => n.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
 
 const lay = (make, count, marker, gap = 3) => `var old = UnityEngine.GameObject.Find("Kit pad"); if (old != null) UnityEngine.Object.DestroyImmediate(old);
   var e2 = p.quayEnd + p.seaward * 300f; var pad = new UnityEngine.GameObject("Kit pad").transform; pad.position = c.World(new UnityEngine.Vector3(e2.x, sea + 20f, e2.y));
-  var mesh = new KitMesh(); float x = 0f, deep = 0f; var made = new System.Collections.Generic.List<KitRecipe>(); var vs = KitBuildings.Variants(${seed}, ${count}); var near = new System.Collections.Generic.List<int>();
-  for (int v = 0; v < ${count}; v++) { var r = ${make}; if (r == null) continue; mesh.Add(r, new UnityEngine.Vector3(x, 0f, 0f), UnityEngine.Quaternion.identity); made.Add(r); x += r.frontage + ${gap}f; deep = UnityEngine.Mathf.Max(deep, r.depth); }
+  var mesh = new KitMesh(); float x = 0f, deep = 0f; var made = new System.Collections.Generic.List<KitRecipe>(); var vs = KitBuildings.Variants(${seed}, ${count}); var near = new System.Collections.Generic.List<int>(); var hands = new System.Collections.Generic.List<bool>();
+  for (int v = 0; v < ${count}; v++) { var r = ${make}; if (r == null) continue; mesh.Add(r, new UnityEngine.Vector3(x, 0f, 0f), UnityEngine.Quaternion.identity, hands.Count > made.Count && hands[made.Count]); made.Add(r); x += r.frontage + ${gap}f; deep = UnityEngine.Mathf.Max(deep, r.depth); }
   if (made.Count == 0) return "none";
   ${marker ? 'mesh.Add(new KitSolid(SolidShape.Round, CityLooks.Stone, 0, new UnityEngine.Vector3(x + 0.5f, 0.9f, 0.5f), new UnityEngine.Vector3(0.15f, 1.8f, 0.15f), UnityEngine.Quaternion.identity, 0), UnityEngine.Vector3.zero, UnityEngine.Quaternion.identity); x += 1.5f;' : ''}
   float wide = x - ${gap}f, high = 0f; foreach (var k in mesh.skins) foreach (var vtx in k.vertices) high = UnityEngine.Mathf.Max(high, vtx.y);
@@ -89,12 +89,12 @@ try {
     }
     if (!k.furniture && args.includes('--blueprints')) {
       const kt = `System.Array.Find(kc.types, t => t.name == "${q(k.name)}")`;
-      const eight = await ev(lay(`KitBlueprints.Make(kc.id, "${q(k.name)}", ${kt}.frontage, ${kt}.depth, ${seed} + v, v / KitBlueprints.Hands, v % KitBlueprints.Hands == 1)`, 8, true));
+      const eight = await ev(lay(`((System.Func<KitRecipe>)(() => { hands.Add(v % KitBlueprints.Hands == 1); return KitBlueprints.Make(kc.id, "${q(k.name)}", ${kt}.frontage, ${kt}.depth, ${seed} + v, v / KitBlueprints.Hands); }))()`, 8, true));
       const [, ew, ed, eh, etris] = eight.split('|');
       await look(`${base}-blueprints.png`, Number(ew) / 2, Number(ed) / 2, Number(ew), Number(ed), Number(eh));
       await look(`${base}-blueprints-street.png`, Number(ew) / 2, Number(ed) / 2, Number(ew), Number(ed), Number(eh), 'street');
       console.log(`  the four blueprints and their mirrors: ${etris} triangles -> ${base}-blueprints.png`);
-      const pick = `((System.Func<KitRecipe>)(() => { var bs = new System.Collections.Generic.HashSet<int>(); if (near.Count > 0) bs.Add(near[near.Count - 1]); var f = ${kt}; int l = KitBlueprints.Pick(f.name, f.frontage, f.depth, ${seed} * 100 + v, bs); near.Add(l); return KitBlueprints.Make(kc.id, f.name, f.frontage, f.depth, ${seed} * 100 + v, l / KitBlueprints.Hands, l % KitBlueprints.Hands == 1); }))()`;
+      const pick = `((System.Func<KitRecipe>)(() => { var bs = new System.Collections.Generic.HashSet<int>(); if (near.Count > 0) bs.Add(near[near.Count - 1]); var f = ${kt}; int l = KitBlueprints.Pick(f.name, f.frontage, f.depth, ${seed} * 100 + v, bs); near.Add(l); hands.Add(l % KitBlueprints.Hands == 1); return KitBlueprints.Make(kc.id, f.name, f.frontage, f.depth, ${seed} * 100 + v, l / KitBlueprints.Hands); }))()`;
       const street = await ev(lay(pick, 20, true, 0) .replace('return string.Format(inv, "{0}|', 'return string.Join(",", near) + "#" + string.Format(inv, "{0}|'));
       const [laid, rest] = street.split('#');
       const [, sw, sd, sh, stris] = rest.split('|');
