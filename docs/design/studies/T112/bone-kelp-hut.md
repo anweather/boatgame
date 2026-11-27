@@ -1,6 +1,6 @@
 # bone: kelp hut
 
-Written by `dotnet run --project core/Islands -c Release -- kind bone "kelp hut" <folder>` in 0.90 s (the run, its build apart). The four variations kit.mjs lays (seed 1 + n, variation index n), left to right. The sheet: from the street, from a corner, from 100 m at a 1080-row screen's 60 degrees (each pixel drawn 2 x 2); below, each close. The red post is 1.8 m.
+Written by `dotnet run --project core/Islands -c Release -- kind bone "kelp hut" <folder>` in 0.91 s (the run, its build apart). The four variations kit.mjs lays (seed 1 + n, variation index n), left to right. The sheet: from the street, from a corner, from 100 m at a 1080-row screen's 60 degrees (each pixel drawn 2 x 2); below, each close. The red post is 1.8 m.
 
 | # | Seed | Variation | Plot (m) | Built w x d, high (m) | Door: middle x, z; wide x high (m) | Triangles (reckoned, inside) | Shape |
 |---|---|---|---|---|---|---|---|
