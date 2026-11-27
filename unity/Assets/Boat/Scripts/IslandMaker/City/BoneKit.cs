@@ -506,14 +506,36 @@ public static class BoneKit
 
     static void Racks(KitRecipe r)
     {
-        float w = r.frontage, d = r.depth;
+        float w = r.frontage, d = r.depth, cx = w * 0.5f, high = 2.2f, rail = 1.75f;
         for (float z = 0.4f; z < d - 0.2f; z += 2.8f)
-            KitParts.Arch(r, Rib, null, 0.5f, w - 0.5f, z, 0.15f, 0f, 0f, 2.2f, 0.15f);
-        KitParts.Beam(r, Rib, new Vector3(w * 0.5f, 2.15f, 0.3f), new Vector3(w * 0.5f, 2.15f, d - 0.3f), 0.1f);
-        for (float x = 0.9f; x < w - 0.8f; x += 0.7f) KitParts.Panel(r, Kelp, new Vector3(x, 0.8f, 0.5f), new Vector3(x + 0.04f, 2f, d - 0.5f));
-        r.Door(w * 0.5f, 1f, 1.2f, 0.4f);
+            KitParts.Arch(r, Rib, Vertebra, 0.5f, w - 0.5f, z, 0.15f, 0f, 0.25f, high - 0.25f, 0.15f);
+        KitParts.Beam(r, Rib, new Vector3(cx, high + 0.02f, 0.3f), new Vector3(cx, high + 0.02f, d - 0.3f), 0.1f);
+        float half = (w - 1f) * 0.5f, railOff = half * Mathf.Sqrt(1f - Mathf.Pow((rail - 0.25f) / (high - 0.25f), 2f));
+        foreach (float s in new[] { -1f, 1f })
+            KitParts.Beam(r, Rib, new Vector3(cx + s * railOff, rail, 0.3f), new Vector3(cx + s * railOff, rail, d - 0.3f), 0.06f);
+        r.Begin(KitPart.Panel, Kelp);
+        int n = 0;
+        foreach (float s in new[] { -1f, 1f })
+            for (float z = 0.6f; z < d - 0.5f; z += RackFrond, n++)
+            {
+                float u = Seeded.Unit(r.seed, RackGrowth + n);
+                if (u < 0.15f) continue;
+                float hang = Mathf.Lerp(0.8f, 1.5f, u);
+                r.Add(SolidShape.Box, Kelp, new Vector3(cx + s * (railOff + 0.04f), rail - hang * 0.5f, z), new Vector3(0.03f, hang, 0.3f), Quaternion.Euler(s * (u - 0.5f) * 10f, 0f, 0f));
+            }
+        for (float z = 0.6f; z < d - 0.5f; z += RackFrond * 1.5f, n++)
+        {
+            float u = Seeded.Unit(r.seed, RackGrowth + n);
+            if (u < 0.3f) continue;
+            r.Add(SolidShape.Box, Kelp, new Vector3(cx, high - 0.4f * u, z), new Vector3(0.03f, 0.8f * u + 0.2f, 0.32f), Quaternion.identity);
+        }
+        r.Door(cx, 1f, 1.2f, 0.4f);
         r.Block(SolidShape.Prism, Kelp, new Vector3(0.4f, 0f, 0.3f), new Vector3(w - 0.4f, 2.3f, d - 0.3f));
     }
+
+    const int RackGrowth = 104;
+    const float RackFrond = 0.42f;
+
 
     static void KelpHut(KitRecipe r)
     {
