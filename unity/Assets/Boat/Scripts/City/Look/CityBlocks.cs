@@ -186,6 +186,16 @@ public sealed class CityBlocks
         return under.Count;
     }
 
+    public static void Sheared(KitRecipe r, float fall)
+    {
+        foreach (var list in new[] { r.near, r.inside })
+            for (int i = 0; i < list.Count; i++)
+            {
+                var s = list[i];
+                list[i] = new KitSolid(s.shape, s.look, s.part, s.at - Vector3.up * (s.at.z * fall), s.size, s.turn, s.tris, s.course, s.bone);
+            }
+    }
+
     public static float Gap(KitRecipe r, Vector3 corner, Vector2 front, bool mirrored, System.Func<Vector2, float> ground)
     {
         var los = new List<Vector3>();
@@ -423,7 +433,12 @@ public sealed class CityBlocks
         {
             float run = (slip.shipTo - slip.shipFrom).magnitude, fall = run > 1f ? Mathf.Atan2(slip.keelFrom - slip.keelTo, run) * Mathf.Rad2Deg : 0f;
             var yardCorner = mid + front * (d * 0.5f) + side * (w * 0.5f);
-            kits.Add(new Laid(yard, new Vector3(yardCorner.x, slip.headHeight, yardCorner.y), Quaternion.LookRotation(new Vector3(-front.x, 0f, -front.y)) * Quaternion.Euler(fall, 0f, 0f), yardMirrored));
+            Sheared(yard, Mathf.Tan(fall * Mathf.Deg2Rad));
+            var yardAt = new Vector3(yardCorner.x, slip.headHeight, yardCorner.y);
+            kits.Add(new Laid(yard, yardAt, Quaternion.LookRotation(new Vector3(-front.x, 0f, -front.y)), yardMirrored));
+            footOver = Mathf.Max(footOver, Over(yard, yardAt, front, yardMirrored, ground));
+            carried += CarryDown(yard, yardAt, front, yardMirrored, ground);
+            footGap = Mathf.Max(footGap, Gap(yard, yardAt, front, yardMirrored, ground));
             shedTop = slip.headHeight + HighOf(yard);
             Made(yard, new Vector3(yardCorner.x, 0f, yardCorner.y), front, yardMirrored);
             blocks.Add(new Block(new Vector3(mid.x, shedTop * 0.5f, mid.y), new Vector3(w, shedTop, d), Mathf.Atan2(side.x, side.y) * Mathf.Rad2Deg, true));

@@ -251,7 +251,8 @@ islandmaker boats`; `menu` uses it (the Debug page's row); the player's code nev
   works, the shops, the inn) has no box collider but its plain-bone mesh as a hidden collider ("Open buildings, solid"), so
   it can be walked into. The works by the water and the fish landing are laid as their recipes on their ground or the sea,
   whichever is higher, where the ground is no more than `WadesUnder` (1.5 m) under it; the spine slip's recipe is laid
-  down its slip, tilted to the keel's fall, in place of the shed and cradle. The plan has no market plot: the rib bay
+  down its slip in place of the shed and cradle, each part lowered by the keel's fall at its distance back (`Sheared`, C51:
+  tilted before, its frames leaned seaward), so its frames stand upright on the sloping way, and carried down. The plan has no market plot: the rib bay
   market is laid at the market's middle facing the quay (`CityBlocks.Market`), and the plan's furniture within it and 1 m
   round is left out (`kept`; the well-head). `city.mjs` counts the recipes' triangles near and far, and has a
   `fish-landing` view.
