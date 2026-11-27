@@ -922,29 +922,59 @@ public static class BoneKit
 
     static void FishLanding(KitRecipe r)
     {
-        float w = r.frontage, d = r.depth, cx = w * 0.5f, deck = 0.9f, dw = Mathf.Min(3.2f, w - 1.2f), dx0 = cx - dw * 0.5f, start = 1.4f;
-        KitParts.Stair(r, Vertebra, null, new Vector3(dx0 + 0.4f, 0f, 0.4f), dw - 0.8f, start - 0.4f, 0f, deck, true);
+        var v = r.variant;
+        float grown = Seeded.Unit(r.seed, LandingGrowth), hung = Seeded.Unit(r.seed, LandingGrowth + 1);
+        int stairSide = Mathf.FloorToInt(Seeded.Unit(r.seed, LandingGrowth + 2) * 2.999f);
+        bool shade = Seeded.Unit(r.seed, LandingGrowth + 3) < 0.6f, twoFrames = Seeded.Unit(r.seed, LandingGrowth + 4) < 0.5f;
+        float w = r.frontage, d = r.depth, cx = w * 0.5f, deck = 0.9f, dw = Mathf.Min(Mathf.Lerp(2.8f, 3.6f, grown), w - 1.2f), dx0 = cx - dw * 0.5f, start = 1.4f;
+        float stairAt = cx + (stairSide - 1) * (dw * 0.5f - LandingStair * 0.5f);
+        KitParts.Stair(r, Vertebra, null, new Vector3(stairAt - LandingStair * 0.5f, 0f, 0.4f), LandingStair, start - 0.4f, 0f, deck, true);
+        r.Begin(KitPart.Footing, Vertebra);
         for (float z = start + 0.3f; z < d - 0.2f; z += 2.2f)
             foreach (float x in new[] { dx0 + 0.3f, dx0 + dw - 0.3f })
             {
-                KitBuildings.Slab(r, KitPart.Footing, Vertebra, new Vector3(x - 0.3f, 0f, z - 0.3f), new Vector3(x + 0.3f, deck - 0.12f, z + 0.3f));
+                r.Add(SolidShape.Round, Vertebra, new Vector3(x, 0.21f, z), new Vector3(0.66f, 0.42f, 0.66f), Quaternion.identity);
+                r.Add(SolidShape.Round, Vertebra, new Vector3(x, 0.6f, z), new Vector3(0.56f, 0.38f, 0.56f), Quaternion.Euler(0f, 40f, 0f));
             }
         KitParts.Beam(r, Rib, new Vector3(dx0 + 0.3f, deck - 0.06f, start), new Vector3(dx0 + 0.3f, deck - 0.06f, d - 0.2f), 0.12f, false);
         KitParts.Beam(r, Rib, new Vector3(dx0 + dw - 0.3f, deck - 0.06f, start), new Vector3(dx0 + dw - 0.3f, deck - 0.06f, d - 0.2f), 0.12f, false);
         KitParts.Decking(r, Rib, new Vector3(dx0, deck, start), dw, d - 0.2f - start, 0.08f, 0.35f, true);
-        r.Place(KitBuildings.Furniture(Id, "shoulder-blade table"), cx, start + 2.5f, 90f, deck + 0.08f);
+        float top = deck + 0.08f, table = start + 2.5f;
+        r.Place(KitBuildings.Furniture(Id, "shoulder-blade table"), cx, table, 90f, top);
+        if (shade)
+        {
+            foreach (float z in new[] { table - 1f, table + 1f })
+                KitParts.Arch(r, Rib, Vertebra, dx0 + 0.15f, dx0 + dw - 0.15f, z, 0.14f, top, 0.25f, 1.9f, 0.13f);
+            KitParts.ShingleRoof(r, Kelp, null, new Vector3(dx0 - 0.1f, top + 1.45f, table - 1.25f), dw + 0.2f, 2.5f, 0.75f, true, 1f, 4);
+        }
         var bollard = KitBuildings.Furniture(Id, "bone bollard");
         foreach (float z in new[] { d * 0.55f, d - 0.6f })
         {
-            r.Place(bollard, dx0 + 0.3f, z, 0f, deck + 0.08f);
-            r.Place(bollard, dx0 + dw - 0.3f, z, 0f, deck + 0.08f);
+            r.Place(bollard, dx0 + 0.3f, z, 0f, top);
+            r.Place(bollard, dx0 + dw - 0.3f, z, 0f, top);
         }
-        KitParts.Arch(r, Rib, null, dx0 + 0.1f, dx0 + dw - 0.1f, d - 1.4f, 0.15f, deck + 0.08f, 0f, 2.2f, 0.15f);
-        KitParts.Beam(r, Rib, new Vector3(dx0 + 0.5f, deck + 1.6f, d - 1.4f), new Vector3(dx0 + dw - 0.5f, deck + 1.6f, d - 1.4f), 0.06f);
-        KitParts.Tub(r, Vertebra, new Vector3(dx0 + dw - 0.6f, deck + 0.08f, start + 1.1f), 0.6f, 0.55f);
-        r.Door(cx, 1.6f, 2.2f, 0.2f, 0f);
+        int frames = twoFrames ? 2 : 1;
+        float f0 = d - 1.4f - (frames - 1) * 1.1f;
+        for (int k = 0; k < frames; k++)
+            KitParts.Arch(r, Rib, null, dx0 + 0.1f, dx0 + dw - 0.1f, f0 + k * 1.1f, 0.15f, top, 0f, 2.2f, 0.15f);
+        int fish = Mathf.FloorToInt((dw - 1f) / LandingFishApart * Mathf.Lerp(0.5f, 1f, hung));
+        for (int k = 0; k < frames; k++)
+            foreach (float y in new[] { top + 1.75f, top + 1.2f })
+            {
+                float z = f0 + k * 1.1f;
+                KitParts.Beam(r, Rib, new Vector3(dx0 + 0.45f, y, z), new Vector3(dx0 + dw - 0.45f, y, z), 0.06f);
+                r.Begin(KitPart.Panel, Kelp);
+                for (int i = 0; i < fish; i++)
+                    r.Add(SolidShape.Pyramid, Kelp, new Vector3(dx0 + 0.6f + i * LandingFishApart, y - 0.26f, z), new Vector3(0.14f, 0.42f, 0.04f), Quaternion.Euler(0f, 0f, 180f));
+            }
+        KitParts.Tub(r, Vertebra, new Vector3(dx0 + dw - 0.6f, top, start + 1.1f), 0.6f, 0.55f);
+        if (v.age >= 2) KitParts.Tub(r, Vertebra, new Vector3(dx0 + 0.6f, top, start + 1.1f), 0.5f, 0.45f);
+        r.Door(stairAt, LandingStair, 2.2f, 0.2f, 0f);
         r.Block(SolidShape.Box, Rib, new Vector3(dx0, 0f, start), new Vector3(dx0 + dw, deck + 0.1f, d - 0.2f));
     }
+
+    const int LandingGrowth = 93;
+    const float LandingStair = 1.6f, LandingFishApart = 0.28f;
 
     static void Stair(KitRecipe r)
     {
