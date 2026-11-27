@@ -3,7 +3,7 @@ using NUnit.Framework;
 using UnityEngine;
 
 // The world wraps east to west (W02): islands, weather, wind, storms, calm, fog and the swell the same at x and x + 240 km for three seeds, at many places and times; nothing jumps at the seam; the shortest way across it; the home island far from it.
-[NonParallelizable, Property("Alone", "asks for the home islands of several seeds, and IslandPlan keeps one seed's home: beside a fixture on another seed each ask makes the island again under its lock, and the run never ends")]
+[NonParallelizable, NUnit.Framework.Property("Alone", "asks for the home islands of several seeds, and IslandPlan keeps one seed's home: beside a fixture on another seed each ask makes the island again under its lock, and the run never ends")]
 public class WorldWrapTests
 {
     static readonly int[] Seeds = { 1, 7, 2026 };
