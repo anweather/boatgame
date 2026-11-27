@@ -1599,7 +1599,7 @@ public static class BoneKit
         KitParts.ShingleRoof(r, Kelp, null, new Vector3(side + 0.05f, 0f, front + 0.05f), w - 0.1f, back - front - 0.1f, rise + 0.2f, true, 1f, 6);
         KelpCourses(r, side + 0.05f, w - 0.1f, front + 0.05f, back - front - 0.1f, rise + 0.2f, 2 + v.age % 2, v.age == 3);
         EndPlates(r, mid, (x1 - x0) * 0.5f - member * 0.5f, back - 0.2f, spring, crown, float.NaN, 1f);
-        KitBuildings.Slab(r, KitPart.Wall, CityLooks.Opening, new Vector3(x0 + 0.4f, 0f, back - 0.45f), new Vector3(x1 - 0.4f, crown * 0.7f, back - 0.4f));
+        KitBuildings.Slab(r, KitPart.Wall, CityLooks.Opening, new Vector3(mid - (x1 - x0) * 0.3f, 0f, back - 0.45f), new Vector3(mid + (x1 - x0) * 0.3f, spring + crown * 0.7f, back - 0.4f));
         float benchX = v.door == 2 ? side + w - 1.75f : side + 0.3f;
         float workZ = awning ? Inset + 0.5f : front - 0.1f;
         KitBuildings.Slab(r, KitPart.Footing, Vertebra, new Vector3(benchX, 0f, workZ), new Vector3(benchX + 0.25f, 0.7f, workZ + 0.5f));
