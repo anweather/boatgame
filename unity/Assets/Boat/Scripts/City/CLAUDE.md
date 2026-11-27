@@ -190,6 +190,13 @@ islandmaker boats`; `menu` uses it (the Debug page's row); the player's code nev
   a plain pyramid or cone for thatch), in the kit's paint for the look (`KitMesh.PaintOf`) coloured the look's own
   colour (`KitMesh.ColourOf`, the same the core's building sheets use), one material a look shared by every caller
   (`KitDrawn.Material(look)`, from the scene's `KitPaints`). `solid` true gives each look's mesh a static mesh collider; false none.
+- **A bone drawn plain or laid (C44):** a box or round post in a bone look is drawn as its bone fitted in it (`KitMesh`,
+  a rib along its longest axis, a vertebra an upright drum with its processes, about 160 triangles); a recipe asks
+  otherwise per solid with `r.Bones` (`BoneForm`, kept on each `KitSolid` added while it is set): `Plain` a dressed
+  block drawn as its box (12 triangles: the bone city's coursed walls away from the street, the shells behind them, the
+  sills and the landing's deck), `AlongX`/`AlongY`/`AlongZ` a vertebra laid along that axis of the solid, a waisted drum
+  of three rings with no processes (44 triangles: the street fronts' drums, the quoins, parapets, vault walls, the
+  slip's way and the garden's ring). Set it back to `Fitted` after.
 - **One kind alone:** `node tools/measure/city/kit.mjs <folder> <city> [--types a,b] [--furniture a,b] [--seed 13]
   [--mirrored] [--blueprints] [--candidates]` lays a type's four variations (the variants a street of them takes from the
   seed, `KitBuildings.Variants`: before C44 it laid variants 0 to 3, which differ only in the roof's age, so a recipe that

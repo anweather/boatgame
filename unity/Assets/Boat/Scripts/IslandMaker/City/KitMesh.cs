@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A building kit recipe (KitRecipe, C31) as mesh data (C45, for C44 too): every shape of its near list (a box, a gable's prism, a pyramid or four-sided thatch, a round post, a cone or round thatch, a dome) laid as flat-shaded faces, outward, each face its own corners and normal, into one skin a look (KitSolid.look), its colour the look's own (ColourOf: a city look's entry's colour, or the shared looks' fixed ones) and its paint the kit's look it is drawn as (PaintOf); many recipes add into the same skins, each placed by where its plot's corner stands and its turn about the vertical, and laid mirrored if asked (left for right across the plot's street axis, x to frontage less x, its normals and winding turned with it: the user's rule, a common building's four blueprints each also mirrored). A box or round post in a bone look (Bones: the bone city's rib and vertebra; C49, the user: more curve and more taper) is drawn as that bone fitted in it: a rib a rod of BoneSides sides along its longest axis, thick at its lower end and tapering to its tip (RibTip, or the solid's course where KitParts joins it to the next, as an arch's segments, then one station and no heads), its heads swollen and long ones bowed, oval as its box; a vertebra a waisted drum with stubs of its processes; so every recipe that stands a bone changes with it and none had to; plainBones draws them as their boxes, the cheaper far form. Plain sums: the Unity half (City/KitDrawn) makes the meshes.
+// A building kit recipe (KitRecipe, C31) as mesh data (C45, for C44 too): every shape of its near list (a box, a gable's prism, a pyramid or four-sided thatch, a round post, a cone or round thatch, a dome) laid as flat-shaded faces, outward, each face its own corners and normal, into one skin a look (KitSolid.look), its colour the look's own (ColourOf: a city look's entry's colour, or the shared looks' fixed ones) and its paint the kit's look it is drawn as (PaintOf); many recipes add into the same skins, each placed by where its plot's corner stands and its turn about the vertical, and laid mirrored if asked (left for right across the plot's street axis, x to frontage less x, its normals and winding turned with it: the user's rule, a common building's four blueprints each also mirrored). A box or round post in a bone look (Bones: the bone city's rib and vertebra; C49, the user: more curve and more taper) is drawn as that bone fitted in it: a rib a rod of BoneSides sides along its longest axis, thick at its lower end and tapering to its tip (RibTip, or the solid's course where KitParts joins it to the next, as an arch's segments, then one station and no heads), its heads swollen and long ones bowed, oval as its box; a vertebra a waisted drum with stubs of its processes; so every recipe that stands a bone changes with it and none had to; plainBones draws them as their boxes, the cheaper far form; a solid may ask for its own (KitSolid.bone): a dressed block drawn plain, or a vertebra laid along one of its axes, a waisted drum of three rings with no processes, as a wall's coursed bones show only their ends. Plain sums: the Unity half (City/KitDrawn) makes the meshes.
 public sealed class KitMesh
 {
     public sealed class Skin
@@ -57,10 +57,11 @@ public sealed class KitMesh
     {
         solids++;
         var k = Of(s.look);
-        var form = plainBones ? Bone.None : BoneOf(s.look);
+        var form = plainBones || s.bone == BoneForm.Plain ? Bone.None : BoneOf(s.look);
         if (form != Bone.None && (s.shape == SolidShape.Box || s.shape == SolidShape.Round))
         {
-            if (form == Bone.Rib) Rib(k, s, corner, turn, mirrorFrontage);
+            if (s.bone != BoneForm.Fitted) Laid(k, s, (int)s.bone - (int)BoneForm.AlongX, corner, turn, mirrorFrontage);
+            else if (form == Bone.Rib) Rib(k, s, corner, turn, mirrorFrontage);
             else Vertebra(k, s, corner, turn, mirrorFrontage);
             return;
         }
@@ -152,6 +153,27 @@ public sealed class KitMesh
             }
             Tube(k, stub, corner, turn, mirrorFrontage);
         }
+    }
+
+    public static readonly float[] LaidAt = { 0f, 0.5f, 1f }, LaidWaist = { 1f, VertebraWaist, 1f };
+
+    void Laid(Skin k, KitSolid s, int along, Vector3 corner, Quaternion turn, float mirrorFrontage)
+    {
+        int u = (along + 1) % 3, v = (along + 2) % 3;
+        var axes = new[] { s.turn * Vector3.right, s.turn * Vector3.up, s.turn * Vector3.forward };
+        float len = s.size[along], ru = s.size[u] * 0.5f * VertebraBody, rv = s.size[v] * 0.5f * VertebraBody;
+        var rings = new Vector3[LaidAt.Length][];
+        for (int i = 0; i < LaidAt.Length; i++)
+        {
+            var c = s.at + axes[along] * (LaidAt[i] - 0.5f) * len;
+            rings[i] = new Vector3[BoneSides];
+            for (int j = 0; j < BoneSides; j++)
+            {
+                float a = 2f * Mathf.PI * (j + 0.5f) / BoneSides;
+                rings[i][j] = c + axes[u] * (Mathf.Cos(a) * ru * LaidWaist[i]) + axes[v] * (Mathf.Sin(a) * rv * LaidWaist[i]);
+            }
+        }
+        Tube(k, rings, corner, turn, mirrorFrontage);
     }
 
     void Tube(Skin k, Vector3[][] rings, Vector3 corner, Quaternion turn, float mirrorFrontage)

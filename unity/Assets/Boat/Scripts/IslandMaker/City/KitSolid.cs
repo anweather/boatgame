@@ -1,9 +1,11 @@
 using UnityEngine;
 
-// One plain shape a building kit part is drawn from (C31, D18): a box, a gable's prism, a pyramid, a round post, a cone, a dome, or the kit's thatch, with its look, its place, size and turn in a plot's frame (x along the street, z back from it, y up from the ground), the part it belongs to and the triangles it costs; the points it reaches, for the plot's bounds and the sheet's pictures.
+// One plain shape a building kit part is drawn from (C31, D18): a box, a gable's prism, a pyramid, a round post, a cone, a dome, or the kit's thatch, with its look, its place, size and turn in a plot's frame (x along the street, z back from it, y up from the ground), the part it belongs to and the triangles it costs, and in a bone look how its bone is drawn (BoneForm: fitted as the look's bone, a dressed block drawn plain, or a vertebra laid along one of its axes); the points it reaches, for the plot's bounds and the sheet's pictures.
 public enum KitPart { Post, Beam, Lashing, Plank, Decking, Pitch, Panel, Footing, Floor, Tub, Wall, FlatRoof, ShingleRoof, Arch, Stair, Bridge, Tower, Screen }
 
 public enum SolidShape { Box, Prism, Pyramid, Round, Cone, Dome, Thatch, RoundThatch }
+
+public enum BoneForm { Fitted, Plain, AlongX, AlongY, AlongZ }
 
 public readonly struct KitSolid
 {
@@ -14,8 +16,9 @@ public readonly struct KitSolid
     public readonly Quaternion turn;
     public readonly int tris;
     public readonly float course;
+    public readonly BoneForm bone;
 
-    public KitSolid(SolidShape shape, string look, int part, Vector3 at, Vector3 size, Quaternion turn, int tris, float course = 0f)
+    public KitSolid(SolidShape shape, string look, int part, Vector3 at, Vector3 size, Quaternion turn, int tris, float course = 0f, BoneForm bone = BoneForm.Fitted)
     {
         this.shape = shape;
         this.look = look;
@@ -25,12 +28,13 @@ public readonly struct KitSolid
         this.turn = turn;
         this.tris = tris > 0 ? tris : KitCost.Of(shape);
         this.course = course;
+        this.bone = bone;
     }
 
     public KitSolid Moved(Quaternion by, Vector3 to, int newPart) =>
-        new KitSolid(shape, look, newPart, to + by * at, size, by * turn, tris, course);
+        new KitSolid(shape, look, newPart, to + by * at, size, by * turn, tris, course, bone);
 
-    public KitSolid Looked(string other) => new KitSolid(shape, other, part, at, size, turn, tris, course);
+    public KitSolid Looked(string other) => new KitSolid(shape, other, part, at, size, turn, tris, course, bone);
 
     public Vector3[] Points()
     {

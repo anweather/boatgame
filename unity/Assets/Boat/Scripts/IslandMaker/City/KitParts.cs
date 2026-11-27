@@ -247,7 +247,7 @@ public static class KitParts
 
     static float Height(float t, float curve) => Mathf.Lerp(t, Mathf.Sin(t * Mathf.PI * 0.5f), curve);
 
-    public static void Arch(KitRecipe r, string look, string footLook, float x0, float x1, float z, float deep, float footY, float footHigh, float rise, float member, bool alongX = true)
+    public static void Arch(KitRecipe r, string look, string footLook, float x0, float x1, float z, float deep, float footY, float footHigh, float rise, float member, bool alongX = true, int segments = 0)
     {
         r.Begin(KitPart.Arch, look);
         Vector3 P(float along, float y) => alongX ? new Vector3(along, y, z) : new Vector3(z, y, along);
@@ -259,7 +259,7 @@ public static class KitParts
             AddBox(r, f, P(hi, footY + footHigh * 0.5f), new Vector3(member, footHigh, deep), alongX);
         }
         float spring = footY + footHigh;
-        int each = Mathf.Max(2, ArchSegments / 2 + 2);
+        int each = segments > 0 ? segments : Mathf.Max(2, ArchSegments / 2 + 2);
         for (int side = 0; side < 2; side++)
             for (int i = 0; i < each; i++)
             {

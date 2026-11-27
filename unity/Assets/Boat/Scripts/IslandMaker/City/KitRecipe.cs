@@ -149,6 +149,8 @@ public sealed class KitRecipe
         into = near;
     }
 
+    public BoneForm Bones = BoneForm.Fitted;
+
     public bool Inside
     {
         get => into == inside;
@@ -166,9 +168,9 @@ public sealed class KitRecipe
 
     public void Add(SolidShape shape, string look, Vector3 at, Vector3 size, Quaternion turn, int tris = 0, float course = 0f)
     {
-        var s = new KitSolid(shape, look, current, at, size, turn, tris, course);
+        var s = new KitSolid(shape, look, current, at, size, turn, tris, course, Bones);
         s.Bounds(out var lo, out _);
-        if (lo.y < 0f && lo.y > -Settles) s = new KitSolid(shape, look, current, at - new Vector3(0f, lo.y, 0f), size, turn, tris, course);
+        if (lo.y < 0f && lo.y > -Settles) s = new KitSolid(shape, look, current, at - new Vector3(0f, lo.y, 0f), size, turn, tris, course, Bones);
         into.Add(s);
     }
 

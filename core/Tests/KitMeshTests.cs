@@ -1,4 +1,4 @@
-// A building kit recipe as mesh data (C45, KitMesh): every face of every shape faces out of it, a shape costs the kit's own triangles (but the thatch, drawn as its plain pyramid or cone), every city's every building and piece of furniture is drawn in skins of known looks with every corner within the recipe's own bounds, and a recipe placed and turned is drawn there.
+// A building kit recipe as mesh data (C45, KitMesh): every face of every shape faces out of it, a shape costs the kit's own triangles (but the thatch, drawn as its plain pyramid or cone), every city's every building and piece of furniture is drawn in skins of known looks with every corner within the recipe's own bounds, and a recipe placed and turned is drawn there; a bone asked plain is its box, and a vertebra asked laid along an axis is a drum along that axis.
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
@@ -38,6 +38,24 @@ public class KitMeshTests
             m.Add(new KitSolid(shape, CityLooks.Stone, 0, Vector3.zero, Vector3.one, Quaternion.identity, 0), Vector3.zero, Quaternion.identity);
             Assert.AreEqual(KitCost.Of(shape), m.Triangles, shape.ToString());
         }
+    }
+
+    [Test]
+    public void ABoneAskedPlainIsItsBoxAndAVertebraLaidAlongAnAxisRunsAlongIt()
+    {
+        var size = new Vector3(3f, 0.4f, 0.3f);
+        var plain = new KitMesh();
+        plain.Add(new KitSolid(SolidShape.Box, "bone.vertebra", 0, Vector3.zero, size, Quaternion.identity, 0, 0f, BoneForm.Plain), Vector3.zero, Quaternion.identity);
+        Assert.AreEqual(KitCost.Of(SolidShape.Box), plain.Triangles);
+        var laid = new KitMesh();
+        laid.Add(new KitSolid(SolidShape.Box, "bone.vertebra", 0, Vector3.zero, size, Quaternion.identity, 0, 0f, BoneForm.AlongX), Vector3.zero, Quaternion.identity);
+        var fitted = new KitMesh();
+        fitted.Add(new KitSolid(SolidShape.Box, "bone.vertebra", 0, Vector3.zero, size, Quaternion.identity, 0), Vector3.zero, Quaternion.identity);
+        var v = laid.skins.Single().vertices;
+        Assert.That(v.Max(p => p.x) - v.Min(p => p.x), Is.EqualTo(size.x).Within(1e-3f));
+        Assert.That(v.Max(p => p.y) - v.Min(p => p.y), Is.LessThanOrEqualTo(size.y + 1e-3f));
+        Assert.That(v.Max(p => p.z) - v.Min(p => p.z), Is.LessThanOrEqualTo(size.z + 1e-3f));
+        Assert.That(laid.Triangles, Is.LessThan(fitted.Triangles));
     }
 
     [Test]
