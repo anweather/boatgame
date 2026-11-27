@@ -2,7 +2,7 @@
 
 The nine cities are planned in the core (`../IslandMaker/CLAUDE.md`: `CityLayouts.Lay` makes `IslandSites.city`, a
 `CityPlan`; C35 to C37). This folder draws one in play. The `city` module uses `world landplan save sky far sea look land
-islandmaker boats`; `player` and `menu` use it (`tools/work/modules.txt`).
+islandmaker boats`; `menu` uses it (the Debug page's row); the player's code never names it (the curator's ruling): the city stands the player through `LandCrew`, the face the player fills for the land, and its walker (`CityWalk`) is in the `measure` module (`tools/work/modules.txt`).
 
 ## Its own scene first (C38; the user, 2026-11-26: "Let's get it in a dedicated scene first")
 
@@ -17,7 +17,7 @@ islandmaker boats`; `player` and `menu` use it (`tools/work/modules.txt`).
   `IslandPlan.SourceAlone`: no home, wreck or forest island either) on its seed: the city of bone on seed 13 (`Seed`,
   `Theme`; the core's `CityPlanTests` use it), Mawas. The island maker makes only what lies near the view, so the raft
   and the player are put `OffshoreOff` (150 m) past the island's reach first; once its plan is made the raft is laid
-  alongside the quay's end and the player stood at the quay's middle facing the city (`Ready`, `Play/CityArrival`), so
+  alongside the quay's end and the player stood at the quay's middle facing the city (through `LandCrew`), so
   the island is raised round them; then the city's ground is laid `StreetsAFrame` (12) streets a frame, and the player
   stood on the quay again.
 - **The ground (`CityPaving`, plain; `CityGround` draws it):** every street a ribbon a few centimetres over the
@@ -38,7 +38,7 @@ islandmaker boats`; `player` and `menu` use it (`tools/work/modules.txt`).
   0.3 m over the sea: the core's plan, a question for the curator).
 - The pictures: from the sea 1 km and 300 m off the quay's end, from the quay, down the main street and the highest
   back lane, from 250 m above (`unity/Builds/pictures/C38/`).
-- The walk (`Play/CityWalk`): from the quay along the core's route (`CityNetwork.Route`) to the place farthest from the
+- The walk (`CityWalk`, a measurer): from the quay along the core's route (`CityNetwork.Route`) to the place farthest from the
   market and on to the place farthest from that (`CityNetwork.Farthest`; 1,652 m apart by the streets, the core's
   `CityPlanTests.TheRouteBetweenTheCitysTwoFarthestPlacesIsItsWalk`).
 

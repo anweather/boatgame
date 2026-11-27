@@ -50,7 +50,7 @@ module life     uses world landplan sky far sea look land patches
 module boats    uses world landplan save sky far sea look land patches
 module ship     uses world landplan save sky far sea look land boats patches
 module city     uses world landplan save sky far sea look land islandmaker boats
-module player   uses world landplan save sky far sea look land life boats ship patches chart city
+module player   uses world landplan save sky far sea look land life boats ship patches chart
 module sound    uses world landplan sky far sea land life boats ship player patches
 module net      uses world landplan save sky far sea look land life boats ship player sound patches chart
 module menu     uses world landplan save sky far sea look land life boats ship player sound net patches chart city
@@ -80,6 +80,7 @@ Scripts/Boats/ShipLook.cs          boats
 Scripts/Boats/ShipMesh.cs          boats
 Scripts/Ship/                      ship
 Scripts/City/                      city
+Scripts/City/CityWalk.cs           measure
 Scripts/Land/                      land
 Scripts/Land/FlaxPull.cs           save
 Scripts/Land/LooseSaved.cs         save

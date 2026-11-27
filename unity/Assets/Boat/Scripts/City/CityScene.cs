@@ -2,7 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-// The city's own scene (C38; the user, 2026-11-26: "Let's get it in a dedicated scene first"): one great city on its island and the sea round it, with the game's own sky, sea, islands, boats and player, and no other island, no village and no start. On waking it has the island maker hand the islands' plan only the city's island (MadeIslands.Only, IslandPlan.SourceAlone) on its seed (Seed, the city of bone on seed 13: the core's CityPlanTests' own); first the raft and the player are put just off the island (OffshoreOff past its reach), as the island maker makes only what lies near the view; once its plan is made (asked for each frame until it is) it puts the raft alongside the quay's end and tells the player's side (Ready; Play/CityArrival stands the player at the quay's middle facing the city), so the island is raised round them; once raised it lays the city's ground from its plan a few streets a frame (CityPaving: streets, squares and the quay) and tells the player's side again, the quay now under them. Started by -city (CityStart) or the Debug page's row.
+// The city's own scene (C38; the user, 2026-11-26: "Let's get it in a dedicated scene first"): one great city on its island and the sea round it, with the game's own sky, sea, islands, boats and player, and no other island, no village and no start. On waking it has the island maker hand the islands' plan only the city's island (MadeIslands.Only, IslandPlan.SourceAlone) on its seed (Seed, the city of bone on seed 13: the core's CityPlanTests' own); first the raft is put just off the island with the player aboard (OffshoreOff past its reach), as the island maker makes only what lies near the view; once its plan is made (asked for each frame until it is) it puts the raft alongside the quay's end and stands the player (LandCrew, the face the player fills for the land) at the quay's middle facing the city, so the island is raised round them; once raised it lays the city's ground from its plan a few streets a frame (CityPaving: streets, squares and the quay) and stands the player on the quay again, the quay now under them (Ready says so to anyone listening). Started by -city (CityStart) or the Debug page's row.
 [DefaultExecutionOrder(-900)]
 public class CityScene : MonoBehaviour
 {
@@ -73,7 +73,7 @@ public class CityScene : MonoBehaviour
         {
             offshore = true;
             LayRaft(World(new Vector3(0f, 0f, placed.recipe.Reach + OffshoreOff)), Quaternion.LookRotation(Vector3.back));
-            Ready?.Invoke(this);
+            Arrive();
             return;
         }
         if (Plan == null)
@@ -103,7 +103,7 @@ public class CityScene : MonoBehaviour
         if (Laid && !Arrived)
         {
             Arrived = true;
-            Ready?.Invoke(this);
+            Arrive();
         }
     }
 
@@ -188,6 +188,26 @@ public class CityScene : MonoBehaviour
         LayRaft(at, turn);
         Placed = true;
         Debug.Log("CITY the raft laid alongside the quay");
+        Arrive();
+    }
+
+    void Arrive()
+    {
+        var s = LandCrew.Mine;
+        if (s != null)
+        {
+            if (Plan == null)
+            {
+                var raft = Raft;
+                if (raft != null) s.BoardAt(raft, raft.transform.position);
+                Debug.Log("CITY the player aboard the raft off the city's island");
+            }
+            else
+            {
+                s.Strand(QuayMiddle(), FacingInland);
+                Debug.Log("CITY the player on the quay facing the city");
+            }
+        }
         Ready?.Invoke(this);
     }
 
