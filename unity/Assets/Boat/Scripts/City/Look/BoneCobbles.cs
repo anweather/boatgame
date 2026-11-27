@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The bone city's street surfaces as a picture made from numbers (C51, the user: "the road is made of pieces of bone in a cobblestone effect"): pieces of bone set as setts, each a cell of a jittered grid that wraps (so the picture tiles with no seam), its own bone hue and wear, now and then a vertebra disc (a round piece with its dark hollow ring) or a knuckle end (a round piece, paler), the joints between them grey shingle and sand; Rough says how coarse a surface is (the paved streets fine and close, a lane's edges coarse with wide joints and pieces sunk or gone, its worn middle smoothed): wider joints, more contrast, darker hollows, fewer whole pieces. Plain: Pixels gives the colours; the scene makes them a texture laid over Metres of street.
+// The bone city's street surfaces as a picture made from numbers (C51, the user: "the road is made of pieces of bone in a cobblestone effect"): pieces of bone set as setts, each a cell of a jittered grid that wraps (so the picture tiles with no seam), its own bone hue and wear, now and then a vertebra disc (a round piece with its dark hollow ring) or a knuckle end (a round piece, paler), the joints between them grey shingle and sand; Rough says how coarse a surface is (the paved streets fine and close, a lane's edges coarse with wide joints and pieces sunk or gone, its worn middle smoothed): wider joints, more contrast, darker hollows, fewer whole pieces; the play green beaten bone sand with no piece whole, an open plot's ground worn earth (C53: earth browns the joints). Plain: Pixels gives the colours; the scene makes them a texture laid over Metres of street.
 public static class BoneCobbles
 {
     public const int Size = 512;
@@ -8,15 +8,16 @@ public static class BoneCobbles
 
     public readonly struct Rough
     {
-        public readonly float piece, joint, contrast, gone, discs;
+        public readonly float piece, joint, contrast, gone, discs, earth;
 
-        public Rough(float piece, float joint, float contrast, float gone, float discs)
+        public Rough(float piece, float joint, float contrast, float gone, float discs, float earth = 0f)
         {
             this.piece = piece;
             this.joint = joint;
             this.contrast = contrast;
             this.gone = gone;
             this.discs = discs;
+            this.earth = earth;
         }
     }
 
@@ -25,8 +26,10 @@ public static class BoneCobbles
     public static readonly Rough Worn = new(0.32f, 0.025f, 0.06f, 0.02f, 0.10f);
     public static readonly Rough Square = new(0.30f, 0.045f, 0.13f, 0.03f, 0.25f);
     public static readonly Rough Path = new(0.30f, 0.09f, 0.16f, 0.3f, 0.08f);
+    public static readonly Rough Green = new(0.15f, 1f, 0.04f, 1f, 0f);
+    public static readonly Rough Bare = new(0.15f, 1f, 0.05f, 1f, 0f, 0.8f);
 
-    static readonly Color Bone = new(0.84f, 0.81f, 0.72f), Old = new(0.70f, 0.66f, 0.56f), Shingle = new(0.52f, 0.50f, 0.46f), Sand = new(0.80f, 0.77f, 0.68f);
+    static readonly Color Bone = new(0.84f, 0.81f, 0.72f), Old = new(0.70f, 0.66f, 0.56f), Shingle = new(0.52f, 0.50f, 0.46f), Sand = new(0.80f, 0.77f, 0.68f), Earth = new(0.55f, 0.47f, 0.37f);
 
     public static Color32[] Pixels(Rough r, int seed, int size = Size)
     {
@@ -57,7 +60,7 @@ public static class BoneCobbles
                 if (edge < r.joint || u < r.gone)
                 {
                     float g = Seeded.Unit(seed, x, y, 5);
-                    col = Color.Lerp(Shingle, Sand, 0.35f + 0.4f * g) * (0.9f + 0.1f * w);
+                    col = Color.Lerp(Color.Lerp(Shingle, Sand, 0.35f + 0.4f * g), Earth, r.earth * (0.7f + 0.3f * g)) * (0.9f + 0.1f * w);
                 }
                 else
                 {

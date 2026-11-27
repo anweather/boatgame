@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// A great city's bare ground (C38): where its streets lie, as a mask over the island in its own frame at Cell, each street as wide as its way and Pad beside it, so the grass, the rocks and the plants keep off its streets, BankPad beside each embankment (C41), where the fills' banks reach, and the market's square and SquareBeyond round it, where play paves it out to the buildings round it (C51); given to the island's plan when the island maker makes it (IslandPlan.bare, MadeIslands).
+// A great city's bare ground (C38): where its streets lie, as a mask over the island in its own frame at Cell, each street as wide as its way and Pad beside it, so the grass, the rocks and the plants keep off its streets, BankPad beside each embankment (C41), where the fills' banks reach, and the market's square and SquareBeyond round it, where play paves it out to the buildings round it (C51), and each play green and open plot (C53, where play lays beaten sand and worn earth); given to the island's plan when the island maker makes it (IslandPlan.bare, MadeIslands).
 public sealed class CityBare
 {
     public const float Cell = 1f, Pad = 1.5f, Step = 1f, BankPad = 5f, SquareBeyond = 20f;
@@ -32,6 +32,17 @@ public sealed class CityBare
         Fills(plan);
         foreach (var a in plan.areas)
             if (a.kind == CityYard.Square && a.radius > 0f) Mark(a.at, a.radius + SquareBeyond);
+            else if (a.kind == CityOpen.Green) Rect(a.at, a.front, a.width, a.depth);
+        foreach (var p in plan.open) Rect(p.at, p.front, p.width, p.depth);
+    }
+
+    void Rect(Vector2 at, Vector2 front, float w, float d)
+    {
+        front = front.sqrMagnitude > 1e-6f ? front.normalized : Vector2.up;
+        var side = new Vector2(front.y, -front.x);
+        for (float z = -d * 0.5f; z <= d * 0.5f + 1e-3f; z += Cell * 0.5f)
+            for (float x = -w * 0.5f; x <= w * 0.5f + 1e-3f; x += Cell * 0.5f)
+                Mark(at + side * x + front * z, Cell);
     }
 
     void Fills(CityPlan plan)

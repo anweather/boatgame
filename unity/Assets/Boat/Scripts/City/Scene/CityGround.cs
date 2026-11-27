@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The city's ground drawn (C38): each of CityPaving's skins made a mesh under the city's root in the building kit's look for its surface (paved streets and squares in stone, lanes in trodden earth), lying on the island's own ground and its collider, so no collider of its own; in the bone city its streets, lanes, square and door paths are bone cobbles, a picture made from numbers (BoneCobbles, C51: the paved streets fine, the lanes coarse, their worn middles smooth, the paths sparse) laid over BoneCobbles.Metres; the quay a plank deck at the plan's freeboard over the sea, solid (a box collider), on piles to the bed; the plan's waterfront (C41, CityPlan.waterfront): a stone wall along each quay stretch's sea edge from under the bed to its top and bollards at its moorings, and the stretch's fill built solid in stone from under the ground to its top across its width (C43: the ground's grid sags a walled fill narrower than its cells, Banks.Masonry), and a boardwalk stretch a plank deck at its heights on posts, each solid.
+// The city's ground drawn (C38): each of CityPaving's skins made a mesh under the city's root in the building kit's look for its surface (paved streets and squares in stone, lanes in trodden earth), lying on the island's own ground and its collider, so no collider of its own; in the bone city its streets, lanes, square and door paths are bone cobbles, a picture made from numbers (BoneCobbles, C51: the paved streets fine, the main street's worn middle smoother, the lanes coarse, their worn middles smooth, the paths sparse; C53: the play greens beaten bone sand and the open plots worn earth) laid over BoneCobbles.Metres; the quay a plank deck at the plan's freeboard over the sea, solid (a box collider), on piles to the bed; the plan's waterfront (C41, CityPlan.waterfront): a stone wall along each quay stretch's sea edge from under the bed to its top and bollards at its moorings, and the stretch's fill built solid in stone from under the ground to its top across its width (C43: the ground's grid sags a walled fill narrower than its cells, Banks.Masonry), and a boardwalk stretch a plank deck at its heights on posts, each solid.
 public static class CityGround
 {
     public static string LookOf(CityPaving.Surface s) => s switch
@@ -52,6 +52,8 @@ public static class CityGround
         CityPaving.Surface.Worn => BoneCobbles.Worn,
         CityPaving.Surface.Square => BoneCobbles.Square,
         CityPaving.Surface.Path => BoneCobbles.Path,
+        CityPaving.Surface.Green => BoneCobbles.Green,
+        CityPaving.Surface.Bare => BoneCobbles.Bare,
         _ => null,
     };
 

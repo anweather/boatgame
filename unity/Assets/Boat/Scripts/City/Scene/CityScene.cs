@@ -156,6 +156,7 @@ public class CityScene : MonoBehaviour
         }
         foreach (var a in Plan.areas) Paving.Square(a, GroundLocal, a.kind == "market" ? CityPaving.Reach(Plan, a, GroundLocal, CityFaces.SeaLevel) : null);
         foreach (var e in Plan.waterfront) Paving.DoorQuay(e, GroundLocal);
+        Paving.Open(Plan, GroundLocal);
         LaidFrames++;
         yield return null;
         foreach (var k in Paving.skins.Values) CityGround.Draw(root, k, Plan.theme.id);

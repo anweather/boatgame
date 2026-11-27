@@ -4,7 +4,7 @@ using UnityEngine;
 // A great city's ground in play (C38) as plain sums: its streets, squares and quay drawn from its plan (CityPlan) on the island's own ground, each a skin a few centimetres over the ground it lies on, in the island's frame (the plan's own); a street a ribbon along its way's points, as wide as its way, sampled every Step along and every AcrossEvery across (a wide street with only its edges laid sagged under the fill's flat top in its middle, C45), all of it drawn on the island's ground; the plan raises every street by the water to its line (C41), and wet counts the metres whose middle's ground is still under that line, a check that should read 0; raised counts the metres whose way the plan laid RaisedOver above the ground as drawn (the ground's grid smooths the plan's narrow fills); a square a grid over its area, the market's alone (CityYard.Square, C42: a pan or a cap is not one); a door's quay (CityEdge.door, C42) a paved ribbon along its line, as a street on its fill; the quay a deck from the landing out to its end at the plan's freeboard. Which surface each takes is its kind: Paved, Trodden or Planked; a paved street has a kerb strip along each edge (Kerb, KerbWide), a lane a worn strip down its middle (Worn, WornShare of its width), and the market's square is its own (Square, C45), so the city's guide can give each its material. Mesh data only: the component (CityGround) makes the meshes. The market's square is paved out to the buildings round it (Reach, C51): on each of ReachBearings bearings from its middle to the first plot (ReachClear off it), the sea's line or ReachBeyond past its radius, smoothed. A path from each door that stands back from its street (DoorPaths, C51, the user: "we need a path or something that goes from the road to the houses"): from the door straight out along its front to PathIn inside the first street it meets, within PathLongest, PathWide wide, laid on the ground as the streets are.
 public sealed class CityPaving
 {
-    public enum Surface { Paved, Trodden, Planked, Kerb, Worn, Square, Path }
+    public enum Surface { Paved, Trodden, Planked, Kerb, Worn, Square, Path, Green, Bare, Smooth }
 
     public const float RaisedOver = 0.1f, Above = 0.05f, AcrossEvery = 1.5f, Step = 2f, SquareStep = 2f, QuayWide = 8f, QuayThick = 0.4f, KerbWide = 0.35f, KerbLift = 0.03f, WornShare = 0.4f, WornLift = 0.015f, SquareOver = 0.15f;
 
@@ -215,6 +215,51 @@ public sealed class CityPaving
                 k.triangles.Add(a + 1); k.triangles.Add(a + 2); k.triangles.Add(a + 3);
             }
         }
+    }
+
+    public const float OpenStep = 2f, OpenLift = 0.02f;
+    public int greens, openPlots;
+    public float greenArea, openArea;
+
+    public void Open(CityPlan plan, System.Func<Vector2, float> ground)
+    {
+        foreach (var a in plan.areas)
+        {
+            if (a.kind != CityOpen.Green) continue;
+            Rect(a.at, a.front, a.width, a.depth, ground, Surface.Green);
+            greens++;
+            greenArea += a.width * a.depth;
+        }
+        foreach (var p in plan.open)
+        {
+            Rect(p.at, p.front, p.width, p.depth, ground, Surface.Bare);
+            openPlots++;
+            openArea += p.width * p.depth;
+        }
+    }
+
+    public void Rect(Vector2 at, Vector2 front, float w, float d, System.Func<Vector2, float> ground, Surface surface)
+    {
+        if (w <= 0f || d <= 0f) return;
+        var k = Of(surface);
+        front = front.sqrMagnitude > 1e-6f ? front.normalized : Vector2.up;
+        var side = new Vector2(front.y, -front.x);
+        int nx = Mathf.Max(1, Mathf.CeilToInt(w / OpenStep)), nz = Mathf.Max(1, Mathf.CeilToInt(d / OpenStep));
+        int first = k.Count;
+        for (int z = 0; z <= nz; z++)
+            for (int x = 0; x <= nx; x++)
+            {
+                var p = at + side * ((x / (float)nx - 0.5f) * w) + front * ((z / (float)nz - 0.5f) * d);
+                k.vertices.Add(new Vector3(p.x, ground(p) + Above + OpenLift, p.y));
+                k.uvs.Add(Tiled(p));
+            }
+        for (int z = 0; z < nz; z++)
+            for (int x = 0; x < nx; x++)
+            {
+                int a = first + z * (nx + 1) + x;
+                k.triangles.Add(a); k.triangles.Add(a + nx + 1); k.triangles.Add(a + 1);
+                k.triangles.Add(a + 1); k.triangles.Add(a + nx + 1); k.triangles.Add(a + nx + 2);
+            }
     }
 
     public float squareReach;

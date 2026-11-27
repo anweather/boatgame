@@ -328,6 +328,19 @@ islandmaker boats`; `menu` uses it (the Debug page's row); the player's code nev
 - Five more pictures (`walk-1` to `walk-5`): at eye height along the route from the quay to the market and on to the
   house lane.
 
+## Its open space (C53, from C50's plan; the user: "like a park or something for the kids to play in")
+
+- **The play greens** (`CityArea` of kind `CityOpen.Green`): beaten bone sand over their rectangle (`CityPaving.Open`,
+  `Surface.Green`, `BoneCobbles.Green`: no piece whole), their play things from `BonePlay.Make` at the plan's places
+  facing their street (`CityFronts.Open`). **The open plots** (`plan.open`, by `use`): worn earth (`Surface.Bare`,
+  `BoneCobbles.Bare`) and their things: a yard a drying line at its back, a chest, a stool and rib fences down its sides;
+  a garden patch rows of beach rye; a bone midden two or three heaps; a kelp drying ground rows of kelp racks; a boat
+  hauled up (the guide gives the bone city no boat) a drying line, a chest and a harpoon rack. The island maker keeps its
+  grass off both (`CityBare`). No front piece or plant on either, nor between a green, a midden or a kelp ground and its
+  street (`CityFronts.ToStreet`); a yard and a garden keep their street's fence. Mawas: 6 greens (1,720 m2, 24 play
+  things), 86 open plots (6,242 m2: 35 garden patches, 29 yards, 22 middens; none by the water), 1,243 things on them.
+  `city.mjs` views `green`, `green-2`, `open-yard`, `open-garden`, `open-midden` (each the nearest the market of its kind).
+
 ## Its frames and two players (C40, Mac builds)
 
 - **Measured by the build itself** (`CityWalk`, a measurer): `-city -city-stand` stands on the main street and 300 m off

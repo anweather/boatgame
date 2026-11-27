@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A city's streets fronted (C51, the curator from the bone city's pictures: "a camp on a lawn"): along each side of every street, wherever no building or made thing stands at its edge, the city's own front pieces (KitBuildings.Fronts: the bone city's rib fence, yard wall, drying line, midden and kelp rack) are laid end to end just off the edge, their backs to it, when the stretch lies between two buildings on that side no more than RowGap apart (a house row), along a street with HouseLaneHouses houses or more on it (both sides: the row's yards and the backs of the next row's, the plan's houses standing on one side of each rib) or along a major road (the guide: "kelp racks hang everywhere"); never on another street or within Clear of it, before a door (DoorWay out from it, DoorBeside either side), on a plot that has no building (an open plot's), in the market and MarketOff round it, on a plan's street thing, or where the ground is under the sea's line and OnLand; each piece on the ground at its middle and carried down (CityBlocks.CarryDown), drawn with the buildings from their recipes and counted in CityBlocks.made, so the fronted share counts it. On the quay's deck (Quay): a kerb of the city's quay kerb along both its edges from QuayKerbFrom, KerbGap between pieces where boats tie, a drying line and the quay's goods (three baleen chests, one on another, a stool, a harpoon rack) at its landward end; and along a major road whose edge falls to the water (its fill's top by the sea), the quay kerb just inside its edge (KerbIn). Not on a door's path (the paving's DoorPaths). Plants at the houses (Plants, C51, the user: "not every house has plants ... some variety who has what"): the city's own (the bone city's beach rye, in tufts or growing from a vertebra pot) at under PlantsShare of the houses by the seed, by its door on one side or both, a pot by it, or a row along its front, never on a street or within PlantStreetClear of one. Plain; the scene lays it.
+// A city's streets fronted (C51, the curator from the bone city's pictures: "a camp on a lawn"): along each side of every street, wherever no building or made thing stands at its edge, the city's own front pieces (KitBuildings.Fronts: the bone city's rib fence, yard wall, drying line, midden and kelp rack) are laid end to end just off the edge, their backs to it, when the stretch lies between two buildings on that side no more than RowGap apart (a house row), along a street with HouseLaneHouses houses or more on it (both sides: the row's yards and the backs of the next row's, the plan's houses standing on one side of each rib) or along a major road (the guide: "kelp racks hang everywhere"); never on another street or within Clear of it, before a door (DoorWay out from it, DoorBeside either side), on a plot that has no building (an open plot's), in the market and MarketOff round it, on a plan's street thing, or where the ground is under the sea's line and OnLand; each piece on the ground at its middle and carried down (CityBlocks.CarryDown), drawn with the buildings from their recipes and counted in CityBlocks.made, so the fronted share counts it. On the quay's deck (Quay): a kerb of the city's quay kerb along both its edges from QuayKerbFrom, KerbGap between pieces where boats tie, a drying line and the quay's goods (three baleen chests, one on another, a stool, a harpoon rack) at its landward end; and along a major road whose edge falls to the water (its fill's top by the sea), the quay kerb just inside its edge (KerbIn). Not on a door's path (the paving's DoorPaths). Plants at the houses (Plants, C51, the user: "not every house has plants ... some variety who has what"): the city's own (the bone city's beach rye, in tufts or growing from a vertebra pot) at under PlantsShare of the houses by the seed, by its door on one side or both, a pot by it, or a row along its front, never on a street or within PlantStreetClear of one. The open space (C53, from C50's plan): each play green's play things (BonePlay.Make, at the plan's places facing its street) and each open plot's by its use (Open: a yard a drying line at its back, a chest and a stool, rib fences down its sides; a garden patch rows of beach rye; a bone midden two or three heaps; a kelp drying ground rows of kelp racks; a boat hauled up, the bone city's guide giving it no boat, a drying line, a chest and a harpoon rack); no front piece or plant stands on a green or an open plot, nor between a green, a midden or a kelp ground and its street (ToStreet), a yard and a garden keeping their street's fence. Plain; the scene lays it.
 public sealed class CityFronts
 {
     public const float Step = 1f, Off = 0.4f, Apart = 0.25f, RowGap = 30f, Clear = 1.5f, OnLand = 0.3f, MarketOff = 4f, Taken = 0.6f, DoorWay = 4f, DoorBeside = 0.6f, KerbIn = 0.35f, KerbLong = 5f, KerbGap = 1.2f, QuayKerbFrom = 4f, Cell = 8f, Shortest = 1.2f;
@@ -61,11 +61,130 @@ public sealed class CityFronts
                 if (along.sqrMagnitude < 1e-4f) continue;
                 Put(((from + to) * 0.5f, along.normalized, CityPaving.PathWide + DoorBeside * 2f, along.magnitude + 1f));
             }
+        Spaces(plan);
         Quay(plan, blocks, city, kinds, sea);
         Plants(plan, blocks, ground, city, kinds);
         foreach (var s in plan.streets)
             for (int sd = -1; sd <= 1; sd += 2)
                 Side(plan, blocks, ground, sea, s, sd, built, kinds, city);
+        Open(plan, blocks, ground, city, kinds);
+    }
+
+    public const float ToStreet = 3.5f, OpenIn = 0.7f, RyeRows = 1.3f, RyeApart = 1.1f;
+    public const string Yard = "a yard", Garden = "a garden patch", MiddenUse = "a bone midden", KelpGround = "a kelp drying ground", Hauled = "a boat hauled up";
+    public readonly SortedDictionary<string, int> uses = new();
+    public int greens, playThings, openThings;
+    readonly List<(Vector2 mid, Vector2 front, float wide, float deep)> spaces = new();
+
+    static bool FencedFront(string use) => use == Yard || use == Garden;
+
+    void Spaces(CityPlan plan)
+    {
+        foreach (var a in plan.areas)
+            if (a.kind == CityOpen.Green) Space(a.at, a.front, a.width, a.depth, true);
+        foreach (var p in plan.open) Space(p.at, p.front, p.width, p.depth, !FencedFront(p.use));
+    }
+
+    void Space(Vector2 at, Vector2 front, float w, float d, bool toStreet)
+    {
+        front = front.sqrMagnitude > 1e-6f ? front.normalized : Vector2.up;
+        var k = toStreet ? (at + front * (ToStreet * 0.5f), front, w, d + ToStreet) : (at, front, w, d);
+        spaces.Add(k);
+        Put(k);
+    }
+
+    bool InSpace(Vector2 at)
+    {
+        foreach (var k in spaces)
+            if (CityBlocks.Distance(k, at) <= 0.2f) return true;
+        return false;
+    }
+
+    void Stand(CityBlocks blocks, System.Func<Vector2, float> ground, KitRecipe recipe, Vector2 at, Vector2 front, bool carry = true)
+    {
+        if (recipe == null) return;
+        var side = new Vector2(front.y, -front.x);
+        var corner = at + side * (recipe.frontage * 0.5f) + front * (recipe.depth * 0.5f);
+        var c = new Vector3(corner.x, ground(at), corner.y);
+        blocks.kits.Add(new CityBlocks.Laid(recipe, c, Quaternion.LookRotation(new Vector3(-front.x, 0f, -front.y)), false));
+        if (carry) blocks.carried += CityBlocks.CarryDown(recipe, c, front, false, ground);
+    }
+
+    void Open(CityPlan plan, CityBlocks blocks, System.Func<Vector2, float> ground, string city, KitType[] kinds)
+    {
+        foreach (var a in plan.areas)
+        {
+            if (a.kind != CityOpen.Green) continue;
+            greens++;
+            foreach (var t in a.things)
+            {
+                var front = t.facing.sqrMagnitude > 1e-6f ? t.facing.normalized : a.front.normalized;
+                Stand(blocks, ground, city == "bone" ? BonePlay.Make(t.kind) : null, t.at, front, false);
+                playThings++;
+            }
+        }
+        foreach (var p in plan.open)
+        {
+            string use = p.use ?? Yard;
+            uses.TryGetValue(use, out int n);
+            uses[use] = n + 1;
+            var front = p.front.sqrMagnitude > 1e-6f ? p.front.normalized : Vector2.up;
+            var side = new Vector2(front.y, -front.x);
+            int seed = Mathf.FloorToInt(Seeded.Unit(SeedFrom + 21, Mathf.RoundToInt(p.at.x * 4f), Mathf.RoundToInt(p.at.y * 4f)) * 1e6f);
+            float u = Seeded.Unit(seed, 1), hand = u < 0.5f ? 1f : -1f, w = p.width, d = p.depth;
+            var back = p.at - front * (d * 0.5f);
+            Vector2 At(float x, float z) => p.at + side * (x * w * 0.5f) - front * (z * d * 0.5f);
+            if (use == Garden)
+            {
+                for (float z = -d * 0.5f + OpenIn + 0.5f; z <= d * 0.5f - OpenIn; z += RyeRows)
+                    for (float x = -w * 0.5f + OpenIn + 0.3f; x <= w * 0.5f - OpenIn; x += RyeApart)
+                    {
+                        int k = Mathf.RoundToInt(z * 10f) * 31 + Mathf.RoundToInt(x * 10f);
+                        if (Seeded.Unit(seed, 100 + k) < 0.15f) continue;
+                        Stand(blocks, ground, KitBuildings.Front(city, Kind(kinds, "rye tuft"), 0.6f, seed + k), p.at + side * x - front * z, front, false);
+                        openThings++;
+                    }
+            }
+            else if (use == MiddenUse)
+            {
+                int heaps = 2 + (u < 0.4f ? 1 : 0);
+                var kind = Kind(kinds, "midden");
+                for (int i = 0; i < heaps; i++)
+                {
+                    float x = Mathf.Lerp(-0.5f, 0.5f, (i + 0.5f) / heaps) * hand, z = Mathf.Lerp(-0.2f, 0.5f, Seeded.Unit(seed, 10 + i));
+                    var turn = Quaternion.Euler(0f, Seeded.Unit(seed, 20 + i) * 60f - 30f, 0f) * new Vector3(front.x, 0f, front.y);
+                    Stand(blocks, ground, KitBuildings.Front(city, kind, kind.frontage * Mathf.Lerp(0.8f, 1.3f, Seeded.Unit(seed, 30 + i)), seed + i), At(x, z), new Vector2(turn.x, turn.z).normalized);
+                    openThings++;
+                }
+            }
+            else if (use == KelpGround)
+            {
+                var kind = Kind(kinds, "kelp rack");
+                for (float z = -d * 0.5f + 1.5f; z <= d * 0.5f - 1f; z += kind.depth + 1.4f)
+                {
+                    Stand(blocks, ground, KitBuildings.Front(city, kind, Mathf.Min(kind.frontage, w - 1f), seed + Mathf.RoundToInt(z * 10f)), p.at - front * z, front);
+                    openThings++;
+                }
+            }
+            else
+            {
+                var line = Kind(kinds, "drying line");
+                Stand(blocks, ground, KitBuildings.Front(city, line, Mathf.Min(line.frontage, w - 1.2f), seed + 3), back + front * 1.2f, front);
+                Stand(blocks, ground, KitBuildings.Furniture(city, "baleen chest"), At(0.55f * hand, 0.35f), side * hand);
+                Stand(blocks, ground, KitBuildings.Furniture(city, use == Hauled ? "harpoon rack" : "vertebra stool"), At(0.5f * hand, -0.1f), side * hand);
+                openThings += 3;
+                if (use == Yard)
+                {
+                    var fence = Kind(kinds, "rib fence");
+                    foreach (float sd in new[] { -1f, 1f })
+                    {
+                        var pa = p.at + side * (sd * (w * 0.5f - 0.3f)) + front * (d * 0.5f - 0.6f);
+                        var pb = p.at + side * (sd * (w * 0.5f - 0.3f)) - front * (d * 0.5f - 0.4f);
+                        if (Place(blocks, ground, city, fence, pa, pb, -side * sd, float.NaN, seed + 40 + (int)sd)) openThings++;
+                    }
+                }
+            }
+        }
     }
 
     bool Housed(List<(Vector2 mid, Vector2 front, float wide, float deep)> built, Vector2 edge, Vector2 m, Vector2 outward)
@@ -291,6 +410,7 @@ public sealed class CityFronts
 
     bool PlantFree(CityPlan plan, Vector2 at)
     {
+        if (InSpace(at)) return false;
         foreach (var st in plan.streets)
             if (st.way.Nearest(at, out _) < st.way.halfWidth + PlantStreetClear) return false;
         return true;
@@ -345,6 +465,9 @@ public sealed class CityFronts
     {
         var sb = new System.Text.StringBuilder();
         foreach (var kv in metres) sb.Append(string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0} {1:0} m, ", kv.Key, kv.Value));
-        return sb.Append(pieces).Append(" pieces, ").Append(onQuay).Append(" on the quay's deck; ").Append(plants).Append(" plants at ").Append(planted).Append(" houses").ToString();
+        sb.Append(pieces).Append(" pieces, ").Append(onQuay).Append(" on the quay's deck; ").Append(plants).Append(" plants at ").Append(planted).Append(" houses; ");
+        sb.Append(greens).Append(" play greens, ").Append(playThings).Append(" play things; open plots ");
+        foreach (var kv in uses) sb.Append(kv.Key).Append(' ').Append(kv.Value).Append(", ");
+        return sb.Append(openThings).Append(" things on them").ToString();
     }
 }
