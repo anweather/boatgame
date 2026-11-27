@@ -43,7 +43,7 @@ public class TourRunner : MonoBehaviour
         StartCoroutine(System.Array.IndexOf(args, "-tour-start") >= 0 ? StartAboard() : Run());
     }
 
-    public const float StartAboardSeconds = 30f, StartAboardMostTipped = 15f, LandBreezeAfter = 0.5f;
+    public const float StartAboardSeconds = 30f, StartAboardMostTipped = 15f, LandBreezeAfter = 0.5f, RowedOutTo = 1000f;
 
     IEnumerator StartAboard()
     {
@@ -403,8 +403,10 @@ public class TourRunner : MonoBehaviour
             s.TestTake(Grip.Tiller, Vector2.zero);
             Facing(homeWay);
             p.Begin("3 away from the village by oar", homeWay);
+            p.SteerTo(raft.transform.position + homeWay.normalized * RowedOutTo);
             p.Hurry(1f, 60f);
             yield return Leg(p);
+            p.SteerTo(null);
             Clear();
             float dawn = Mathf.Repeat(Pace.Settings[LandAndSeaBreeze.LandBreezeMost] + LandBreezeAfter - Sky.Instance.hour, 24f);
             Sky.Instance.ShiftHour(dawn);
