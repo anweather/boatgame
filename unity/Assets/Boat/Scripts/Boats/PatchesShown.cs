@@ -5,6 +5,7 @@ using UnityEngine;
 public class PatchesShown : MonoBehaviour
 {
     public const float CellSize = 0.25f, WritesEvery = 0.25f, EmitsEvery = 0.1f, FlamesAtOnce = 90, SmokesAtOnce = 14, SoaksEvery = 2f;
+    public const int SailReach = 3;
 
     public static PatchesShown Instance { get; private set; }
 
@@ -72,9 +73,10 @@ public class PatchesShown : MonoBehaviour
             for (int i = 0; i < Set.Count; i++)
             {
                 var g = Cell(Set.PlaceOf(i));
-                for (int dz = -1; dz <= 1; dz++)
-                    for (int dy = -1; dy <= 1; dy++)
-                        for (int dx = -1; dx <= 1; dx++)
+                int r = BoatPatches.RoleOf(Set.SkinOf(i)).part == BoatPatches.Part.Sail ? SailReach : 1;
+                for (int dz = -r; dz <= r; dz++)
+                    for (int dy = -r; dy <= r; dy++)
+                        for (int dx = -r; dx <= r; dx++)
                         {
                             bool own = dx == 0 && dy == 0 && dz == 0;
                             if (own != (pass == 0)) continue;
@@ -117,6 +119,7 @@ public class PatchesShown : MonoBehaviour
         tex = KitPatches.Cells(n, "Ship patches");
         Own();
         flames = Particles("Ship flames", Village.Instance != null ? Village.Instance.FlameMaterial : null, 400);
+        Flames(flames);
         var smokeShader = Shader.Find("Boat/Smoke");
         smoke = Particles("Ship smoke", smokeShader != null ? new Material(smokeShader) { hideFlags = HideFlags.DontSave } : null, 300);
         var lightGo = new GameObject("Ship fire's light");
@@ -161,6 +164,27 @@ public class PatchesShown : MonoBehaviour
         r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         ps.Play();
         return ps;
+    }
+
+    static void Flames(ParticleSystem ps)
+    {
+        var r = ps.GetComponent<ParticleSystemRenderer>();
+        r.renderMode = ParticleSystemRenderMode.Stretch;
+        r.velocityScale = 0.28f;
+        r.lengthScale = 1.6f;
+        var noise = ps.noise;
+        noise.enabled = true;
+        noise.strength = 0.55f;
+        noise.frequency = 1.6f;
+        noise.scrollSpeed = 0.8f;
+        noise.quality = ParticleSystemNoiseQuality.Low;
+        var fade = ps.colorOverLifetime;
+        var g = new Gradient();
+        g.SetKeys(new[] { new GradientColorKey(new Color(1f, 0.92f, 0.62f), 0f), new GradientColorKey(new Color(1f, 0.55f, 0.15f), 0.3f), new GradientColorKey(new Color(0.75f, 0.18f, 0.05f), 0.75f), new GradientColorKey(new Color(0.3f, 0.06f, 0.02f), 1f) },
+            new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.08f), new GradientAlphaKey(0.75f, 0.55f), new GradientAlphaKey(0f, 1f) });
+        fade.color = g;
+        var grow = ps.sizeOverLifetime;
+        grow.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.5f), new Keyframe(0.15f, 1f), new Keyframe(1f, 0.1f)));
     }
 
     void Update()
@@ -275,9 +299,9 @@ public class PatchesShown : MonoBehaviour
     Color32 Of(int i)
     {
         byte wet = Set.WetnessOf(i) switch { Wetness.Soaked => 255, Wetness.Damp => 128, _ => 0 };
-        byte burnt = (byte)(Set.BurntThrough(i) ? 255 : Set.Caught(i) ? 128 + Mathf.RoundToInt(Set.BurntShare(i) * 127f) : Set.Scorched(i) ? 110 : Set.Glows(i) ? 60 : 0);
+        byte burnt = (byte)(Set.BurntThrough(i) ? 255 : Set.Caught(i) ? 128 + Mathf.RoundToInt(Set.BurntShare(i) * 110f) : Set.Scorched(i) ? 110 : Set.Glows(i) ? 60 : 0);
         byte burning = (byte)(Set.Burning(i) ? 255 : Set.Glows(i) ? 90 : 0);
-        byte there = (byte)(Set.BurntThrough(i) ? 128 : 255);
+        const byte there = 255;
         return new Color32(wet, burnt, burning, there);
     }
 
@@ -296,12 +320,14 @@ public class PatchesShown : MonoBehaviour
             var w = transform.TransformPoint(Set.PlaceOf(i));
             middle += w;
             if (burning % stride != 0) continue;
-            ep.position = w + Vector3.up * 0.1f;
-            ep.velocity = Vector3.up * 1.6f;
-            ep.startSize = 0.85f;
-            ep.startLifetime = 0.9f;
-            ep.startColor = new Color(1f, 0.55f, 0.15f);
-            flames.Emit(ep, 1);
+            uint h = (uint)(i * 2654435761u) ^ (uint)(burnStride * 40503);
+            float u = (h & 1023) / 1023f, v = ((h >> 10) & 1023) / 1023f, k = ((h >> 20) & 1023) / 1023f;
+            ep.position = w + new Vector3(u - 0.5f, 0.05f, v - 0.5f) * 0.25f;
+            ep.velocity = Vector3.up * (1.3f + 0.9f * k) + (Sea.Instance != null ? Vector3.ClampMagnitude(Sea.Instance.WindAt(w) * 0.12f, 0.8f) : Vector3.zero);
+            ep.startSize = 0.28f + 0.3f * u;
+            ep.startLifetime = 0.55f + 0.45f * v;
+            ep.startColor = Color.white;
+            flames.Emit(ep, 2);
         }
         burnStride++;
         int smokeStep = Mathf.Max(1, CountSmoking() / (int)SmokesAtOnce);

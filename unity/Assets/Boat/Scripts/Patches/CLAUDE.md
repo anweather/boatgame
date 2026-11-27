@@ -135,7 +135,7 @@ The study behind it: `docs/design/studies/5e-effects-engine.md`; the user's answ
   x 116 cells of 25 cm in her frame on the graphics card, each patch owning its cell and the empty cells round it
   (worked out once), and only the cells whose patch changed sent each 0.25 s (`KitPatches.Scatter`). Flames at up to
   90 burning patches and smoke or steam at up to 14 smoking or steaming ones every 0.1 s, a point light at the fire's
-  middle. The sail is drawn by its own shader and does not show its patches yet; its fire shows by the flames.
+  middle. The sail reads the same cells through the kit's fragment (`Sail.shader` with `KIT_PATCH_HOLES_CUT`: a hole burnt through its cloth is cut away), its patches reaching 3 cells round them as the cloth billows. A burnt edge is a ragged char line across a cell (the cells blended, a noise at the edge), a plank burnt through a dark charred void (never what lies past her hull, which is not drawn from inside), the soaked deck at 0.36 of the dry's colour. Flames are stretched along their rise, stirred by a noise, white-yellow to orange to dark red as they burn out, two a burning patch shown, jittered by the patch and the moment (the user: "soft round blobs" before).
 - The debug page: "Light a fire on the ship's deck", "Wet the ship's deck", "Put the ship's fire out". The bench's
   `ship-fire` view (named only) lights 500 patches across her decks and holds the fire still (`LightAcrossDeck`).
 - Costs (Mac, Editor, 500 burning): `PatchesShown.Update` 0.12 ms a frame. In a build at 2560x1440 the ship's view

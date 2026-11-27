@@ -1,4 +1,4 @@
-// The patches on the building kit's surfaces (X15): one thing's patches as a 3D texture in its own frame, a cell each 25 cm (Patches/ThingPatches writes it: r wetness, g scorched to charred, b burning, a 1 a patch is there and 0.5 burnt through), looked up where the pixel lies: whether a patch is there (or burnt through) from its own cell, its wetness, scorching and burning blended between cells; outside the box, or in a cell with no patch, the surface is as Lit made it. KitPassFragment is LitForwardPass.hlsl's LitPassFragment with ApplyKitPatches before the lighting.
+// The patches on the building kit's surfaces (X15): one thing's patches as a 3D texture in its own frame, a cell each 25 cm (Boats/PatchesShown writes it: r wetness, g scorched to charred to burnt through at its top, b burning, a a patch is there), looked up where the pixel lies: whether a patch is there from its own cell, its wetness, scorching, burning and burning through blended between cells and edged by a noise, so a char line runs ragged across a cell; a hole burnt through is a dark charred void in a plank (never what lies past the hull, which is not drawn from inside) and cut away in cloth (KIT_PATCH_HOLES_CUT, the sail); outside the box, or in a cell with no patch, the surface is as Lit made it. KitPassFragment is LitForwardPass.hlsl's LitPassFragment with ApplyKitPatches before the lighting.
 #ifndef BOAT_KIT_PATCHES_INCLUDED
 #define BOAT_KIT_PATCHES_INCLUDED
 
@@ -13,28 +13,43 @@ static const half3 KitScorched = half3(0.22, 0.13, 0.07);
 static const half3 KitCharred = half3(0.035, 0.03, 0.025);
 static const half3 KitFlame = half3(1.0, 0.36, 0.08);
 
+float KitNoise(float3 p)
+{
+    return 0.5 + 0.25 * sin(dot(p, float3(5.1, 3.7, 4.3)) + 1.7 * sin(dot(p, float3(2.3, -4.1, 3.3))))
+        + 0.25 * sin(dot(p, float3(-7.9, 6.1, 8.3)) + 2.0 * sin(dot(p, float3(3.1, 1.3, -2.9))));
+}
+
 void ApplyKitPatches(float3 positionWS, inout SurfaceData surface)
 {
     if (_PatchOn < 0.5) return;
     float3 uvw = mul(_PatchWorldToBox, float4(positionWS, 1.0)).xyz;
     if (any(uvw < 0.0) || any(uvw > 1.0)) return;
-    half4 p = SAMPLE_TEXTURE3D_LOD(_PatchTex, sampler_point_clamp, uvw, 0);
-    if (p.a < 0.25) return;
-    clip(p.a - 0.75);
+    if (SAMPLE_TEXTURE3D_LOD(_PatchTex, sampler_point_clamp, uvw, 0).a < 0.5) return;
     half3 soft = SAMPLE_TEXTURE3D_LOD(_PatchTex, sampler_linear_clamp, uvw, 0).rgb;
-    half grainOfWood = dot(surface.albedo, half3(0.3, 0.59, 0.11));
     half wet = soft.r, burnt = soft.g, burning = soft.b;
-    surface.albedo *= lerp(1.0, 0.55, wet);
-    surface.smoothness = lerp(surface.smoothness, 0.7, wet * 0.85);
-    surface.albedo = lerp(surface.albedo, KitScorched, saturate(burnt * 2.0));
-    surface.albedo = lerp(surface.albedo, KitCharred, saturate(burnt * 2.0 - 1.0));
-    surface.smoothness *= 1.0 - saturate(burnt * 2.0) * (1.0 - wet);
+    half grainOfWood = dot(surface.albedo, half3(0.3, 0.59, 0.11));
+    float edge = KitNoise(positionWS * 4.0) * 0.6 + KitNoise(positionWS * 11.0) * 0.4;
+    float hole = smoothstep(0.02, 0.0, 0.96 - burnt + (edge - 0.5) * 0.12);
+    float charLine = smoothstep(0.0, 0.08, 0.99 - burnt + (edge - 0.5) * 0.2);
+    surface.albedo *= lerp(1.0, 0.36, wet);
+    surface.smoothness = lerp(surface.smoothness, 0.78, wet * 0.9);
+    float scorch = saturate(burnt * 2.0 + (edge - 0.5) * 0.3);
+    surface.albedo = lerp(surface.albedo, KitScorched, scorch);
+    surface.albedo = lerp(surface.albedo, KitCharred, saturate(burnt * 2.0 - 1.0 + (edge - 0.5) * 0.3));
+    surface.smoothness *= 1.0 - scorch * (1.0 - wet);
     float slow = 0.5 + 0.5 * sin(dot(positionWS, float3(1.3, 0.9, 1.1)) + 0.7 * sin(dot(positionWS, float3(-0.7, 1.9, 0.6)) + _PatchFlicker * 0.9));
     float flicker = 0.75 + 0.25 * sin(_PatchFlicker * 8.0 + slow * 9.0);
     half embers = burning * burning;
     surface.albedo = lerp(surface.albedo, KitCharred, embers * 0.85);
     half cracks = saturate(1.0 - grainOfWood * 2.6);
     surface.emission += KitFlame * embers * (cracks * cracks * 1.8 + 0.04) * (0.4 + 0.6 * slow) * flicker;
+    surface.emission += KitFlame * (1.0 - charLine) * (1.0 - hole) * embers * 1.5;
+#ifdef KIT_PATCH_HOLES_CUT
+    clip(0.5 - hole);
+#else
+    surface.albedo = lerp(surface.albedo, half3(0.012, 0.01, 0.009), hole);
+    surface.smoothness *= 1.0 - hole;
+#endif
 }
 
 void KitPassFragment(
