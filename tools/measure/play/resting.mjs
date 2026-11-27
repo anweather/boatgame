@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Resting places and passing time in play (L16): Play mode in the open Editor. Each of the fire's log seats, the bench and every hut's beds taken as a player takes them (stood in front, looked at, an empty hand closed): the pose, the eyes' height over the place and a picture of some; then alone in a bed at 20:00, the real seconds until the world stops at dawn, the hour reached and every boat still tied; a storm brought to the village in the night wakes the sleeper (the hour of its first signs and the hour it stopped); --film <folder> sits by the fire at dusk and takes a picture a second until dawn, made into an MP4.
+// Resting places and passing time in play (L16): Play mode in the open Editor. Each of the fire's log seats, the bench and every hut's beds taken as a player takes them (stood in front, looked at, an empty hand closed): the pose, the eyes' height over the place and a picture of some; then alone in a bed at 20:00, the real seconds until the world stops at dawn, the hour reached and every boat still tied; the village's next storm in the night (W20's switch: homeShare 1, laneShare 1, stormDays 1.5; the next storm in the seed's weather brought to 1,100 s after bedtime by WeatherAhead.StormIn) wakes the sleeper (the hour of its first signs and the hour it stopped); --film <folder> sits by the fire at dusk and takes a picture a second until dawn, made into an MP4.
 import { execFileSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
@@ -114,8 +114,8 @@ async function storm() {
   await ev('var sky = Sky.Instance; sky.ShiftHour(UnityEngine.Mathf.Repeat(20f - sky.hour, 24f)); return 1;');
   await editor.frames(10);
   const bed = Number(await ev('for (int i = 0; i < places.Count; i++) if (places[i].kind == RestingPlaces.Kind.Bed) return i.ToString(); return "-1";'));
-  const brought = await ev('var pace = Pace.Settings; pace[Storms.LaneShare] = 1f; pace[Storms.LaneKm] = 0f; pace[Storms.LaneFadeKm] = 0f; var f = Village.Instance.Fire; return WeatherAhead.StormIn(Islands.Instance.seed, new UnityEngine.Vector2(f.x, f.z), 1100f).ToString();');
-  console.log(`  the home lane made as stormy as anywhere (laneShare 1, laneKm and laneFadeKm 0: by default no storm comes over the village); a storm brought: ${brought}`);
+  const brought = await ev('var pace = Pace.Settings; pace[Storms.HomeShare] = 1f; pace[Storms.LaneShare] = 1f; pace[Storms.StormDays] = 1.5f; Pace.Use(pace); var f = Village.Instance.Fire; return WeatherAhead.StormIn(Islands.Instance.seed, new UnityEngine.Vector2(f.x, f.z), 1100f) ? "the village\'s next storm in the seed\'s weather brought to 1,100 s on" : "no storm over the village in the next 48 hours of the weather";');
+  console.log(`  W20's switch: the home waters and the lane as stormy as anywhere (homeShare 1, laneShare 1), a storm every 1.5 days a place, applied (Pace.Use); ${brought}`);
   const r = await takePlace(bed);
   check(r.pose === 'Lying', `in bed at 20:00 with a storm brought to the village 1,100 s of the world on (its signs 900 s before it): ${r.pose}`);
   const t0 = Date.now();
@@ -129,7 +129,7 @@ async function storm() {
   const [, stopped, hour] = said.split('|');
   const signs = await ev('var f = Village.Instance.Fire; var sky = Sky.Instance; bool now = PassingTime.StormSigns(Islands.Instance.seed, new UnityEngine.Vector2(f.x, f.z), GameClock.World, Pace.Settings, sky.HourShift); return now.ToString();');
   check(stopped === 'Sign', `the storm's first signs woke the sleeper: stopped (${stopped}) at ${hour} h, the signs ${signs === 'True' ? 'on' : 'not yet'} at the village`);
-  await ev('var pace = Pace.Settings; pace[Storms.LaneShare] = 0f; pace[Storms.LaneKm] = 4f; pace[Storms.LaneFadeKm] = 4f; return 1;');
+  await ev('var pace = Pace.Settings; pace[Storms.HomeShare] = 0f; pace[Storms.LaneShare] = 0f; pace[Storms.StormDays] = 2.25f; Pace.Use(pace); return 1;');
   await standUp();
 }
 
