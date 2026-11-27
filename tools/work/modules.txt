@@ -95,7 +95,6 @@ Scripts/Net/Net*Test.cs            measure
 Scripts/Net/VoiceMeter.cs          measure
 Scripts/Play/                      player
 Scripts/Play/BenchViews.cs         measure
-Scripts/Play/Cost.cs               world
 Scripts/Play/Crews.cs              world
 Scripts/Play/DebugMenu.cs          menu
 Scripts/Play/FrameMeter.cs         measure
@@ -113,7 +112,6 @@ Scripts/Play/SettingsApplied.cs    menu
 Scripts/Play/Shared.cs             world
 Scripts/Play/ShipCheck.cs          measure
 Scripts/Play/StartScene.cs         measure
-Scripts/Play/Every.cs              world
 Scripts/Play/TourRunner.cs         measure
 Scripts/Play/ViewList.cs           measure
 Scripts/Play/ViewTaker.cs          measure
@@ -139,7 +137,6 @@ Scripts/Sea/ForestCap.cs           far
 Scripts/Sea/ForestFar.cs           far
 Scripts/Sea/ForestStand.cs         land
 Scripts/Sea/ForestTrees.cs         landplan
-Scripts/Sea/GameClock.cs           world
 Scripts/Sea/GameDay.cs             world
 Scripts/Sea/PaceRecord.cs          world
 Scripts/Sea/HillPath.cs            landplan

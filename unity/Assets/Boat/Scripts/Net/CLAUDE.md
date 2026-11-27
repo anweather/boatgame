@@ -15,7 +15,7 @@ GameObjects, one player hosting.
   the peg, a jump), which `NetBoat` is; a sail or boat named over the network is named by that id
   (`ISharedBoat.Id`, Netcode's object id). The networked sailors are `Crews.Shared` (`IShared`: whose, eyes, look,
   feet, in the water, the deck they stand on). So the land and the boats name no type of this folder.
-- **Every boat** (`Every<Boat>.All`, `../Play/Every.cs`): each boat joins in `OnEnable` and leaves in `OnDisable`;
+- **Every boat** (`Every<Boat>.All`, `../World/Every.cs`): each boat joins in `OnEnable` and leaves in `OnDisable`;
   ordered by instance id, and a change makes a new list, so a list held is a snapshot and a loop over it never
   breaks. It replaces the scene searches for boats (`FindObjectsByType<Boat>`) everywhere but `NetSession` (kept
   clear of R03).

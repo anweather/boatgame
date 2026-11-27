@@ -1,6 +1,6 @@
 # The game clock
 
-`GameClock` (`Scripts/Sea/GameClock.cs`) is the one clock the whole game tells
+`GameClock` (`Scripts/World/GameClock.cs`) is the one clock the whole game tells
 the time by. The decision and its "As built", with the list of what may read
 real time and why: D17, `docs/design/adr/0017-one-game-clock.md`.
 

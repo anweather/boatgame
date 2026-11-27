@@ -63,6 +63,13 @@ public class CityWalk : MonoBehaviour
         Debug.Log("CITY WALK begun: " + walk.way.Count + " points");
     }
 
+    public static IslandPlan IslandOf(CityScene c)
+    {
+        var near = new List<IslandPlan>();
+        IslandPlan.Near(c.seed, c.Centre, 1f, near);
+        return near.Find(p => (p.centre - c.Centre).sqrMagnitude < 1f && p.made != null);
+    }
+
     public static List<Vector3> Within(List<Vector3> way, float metres)
     {
         var kept = new List<Vector3>();
@@ -128,11 +135,12 @@ public class CityWalk : MonoBehaviour
 
     static System.Collections.IEnumerator SailRound(CityScene c)
     {
-        var raft = c.Raft;
+        var raft = CityBoats.Raft;
         var s = Sailor.Mine;
         if (raft == null || s == null) yield break;
         float sea = Sea.Instance != null ? Sea.Instance.level : 0f;
-        float round = c.Island != null ? c.Island.half + SailOff : 900f;
+        var island = IslandOf(c);
+        float round = island != null ? island.half + SailOff : 900f;
         s.Board(raft, raft.transform.position + Vector3.up * 0.3f);
         raft.Body.isKinematic = true;
         float start = Mathf.Atan2(raft.transform.position.z - c.Centre.y, raft.transform.position.x - c.Centre.x);
@@ -253,7 +261,8 @@ public class CityWalk : MonoBehaviour
             nextSample = GameClock.Next(SampleEvery);
             samples++;
             if (s.Swimming) wet++;
-            if (city.Island.bare == null || !city.Island.bare(new Vector2(feet.x - city.Centre.x, feet.z - city.Centre.y))) offStreet++;
+            var isle = IslandOf(city);
+            if (isle == null || isle.bare == null || !isle.bare(new Vector2(feet.x - city.Centre.x, feet.z - city.Centre.y))) offStreet++;
         }
         if ((feet - anchor).magnitude > StuckUnder)
         {

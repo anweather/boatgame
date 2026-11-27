@@ -3,11 +3,11 @@ using UnityEngine;
 // The city's ground drawn (C38): each of CityPaving's skins made a mesh under the city's root in the building kit's look for its surface (paved streets and squares in stone, lanes in trodden earth), lying on the island's own ground and its collider, so no collider of its own; the quay a plank deck at the plan's freeboard over the sea, solid (a box collider), on piles to the bed; the plan's waterfront (C41, CityPlan.waterfront): a stone wall along each quay stretch's sea edge from under the bed to its top and bollards at its moorings, and the stretch's fill built solid in stone from under the ground to its top across its width (C43: the ground's grid sags a walled fill narrower than its cells, Banks.Masonry), and a boardwalk stretch a plank deck at its heights on posts, each solid.
 public static class CityGround
 {
-    public static KitLook LookOf(CityPaving.Surface s) => s switch
+    public static string LookOf(CityPaving.Surface s) => s switch
     {
-        CityPaving.Surface.Trodden => KitLook.Earth,
-        CityPaving.Surface.Planked => KitLook.WornPlank,
-        _ => KitLook.Stone,
+        CityPaving.Surface.Trodden => "Earth",
+        CityPaving.Surface.Planked => "WornPlank",
+        _ => "Stone",
     };
 
     public readonly struct Looks
@@ -51,10 +51,9 @@ public static class CityGround
         foreach (var r in t.GetComponentsInChildren<Renderer>()) r.sharedMaterial = m;
     }
 
-    static Material Material(KitLook look)
+    static Material Material(string look)
     {
-        var kit = BuildingKit.Instance;
-        return kit != null && kit.looks.Length > (int)look ? kit.looks[(int)look] : null;
+        return KitPaints.Of(look);
     }
 
     public static Transform Draw(Transform root, CityPaving.Skin skin, string theme = null)
@@ -92,13 +91,13 @@ public static class CityGround
         top.transform.localScale = new Vector3(CityPaving.QuayWide, CityPaving.QuayThick, len);
         var looks = LooksOf(plan.theme.id);
         var r = top.GetComponent<MeshRenderer>();
-        r.sharedMaterial = looks is { } lk ? KitDrawn.Material(lk.deck) : Material(KitLook.WornPlank);
+        r.sharedMaterial = looks is { } lk ? KitDrawn.Material(lk.deck) : Material("WornPlank");
         foreach (var p in CityPaving.Piles(plan))
         {
             float bed = Mathf.Min(ground(p), seaLevel - 0.5f);
             if (bed > deck - CityPaving.QuayThick - 0.2f) continue;
             var o = root.position;
-            var post = BuildingKit.Post(root, new Vector3(p.x + o.x, bed - 0.5f, p.y + o.z), new Vector3(p.x + o.x, deck - CityPaving.QuayThick, p.y + o.z), looks.HasValue ? PierThick : 0.35f, look: KitLook.Log);
+            var post = KitDrawn.Post(root, new Vector3(p.x + o.x, bed - 0.5f, p.y + o.z), new Vector3(p.x + o.x, deck - CityPaving.QuayThick, p.y + o.z), looks.HasValue ? PierThick : 0.35f, KitPaints.Of("Log"));
             if (looks is { } pl) Paint(post, KitDrawn.Material(pl.pier));
         }
         return quay;
@@ -126,7 +125,7 @@ public static class CityGround
                     if (len < 0.05f) continue;
                     var mid = (a + b) * 0.5f;
                     float bed = Mathf.Min(ground(mid), seaLevel - WallUnder);
-                    Slab(front, "Quay wall", new Vector3(mid.x, (bed + e.top) * 0.5f, mid.y), b - a, len, e.top - bed, WallThick, KitLook.Stone, looks?.wall);
+                    Slab(front, "Quay wall", new Vector3(mid.x, (bed + e.top) * 0.5f, mid.y), b - a, len, e.top - bed, WallThick, "Stone", looks?.wall);
                     wallMetres += len;
                     walls++;
                 }
@@ -138,13 +137,13 @@ public static class CityGround
                     if (len < 0.05f) continue;
                     var mid = (a + b) * 0.5f;
                     float foot = Mathf.Min(Mathf.Min(ground(a), ground(b)), ground(mid)) - FillUnder;
-                    Slab(front, "Quay fill", new Vector3(mid.x, (foot + e.top) * 0.5f, mid.y), b - a, len, e.top - foot, (e.half + CityShore.FillPad) * 2f, KitLook.Stone, looks?.paved);
+                    Slab(front, "Quay fill", new Vector3(mid.x, (foot + e.top) * 0.5f, mid.y), b - a, len, e.top - foot, (e.half + CityShore.FillPad) * 2f, "Stone", looks?.paved);
                     fillMetres += len;
                 }
                 foreach (var m in e.moorings)
                 {
                     if (CityFurniture.PieceOf(plan.theme.id, "bollard") != null) continue;
-                    BuildingKit.Post(front, new Vector3(m.x + o.x, e.top, m.y + o.z), new Vector3(m.x + o.x, e.top + BollardHigh, m.y + o.z), BollardThick, look: KitLook.Log);
+                    KitDrawn.Post(front, new Vector3(m.x + o.x, e.top, m.y + o.z), new Vector3(m.x + o.x, e.top + BollardHigh, m.y + o.z), BollardThick, KitPaints.Of("Log"));
                     bollards++;
                 }
             }
@@ -160,14 +159,14 @@ public static class CityGround
                     float ha = k - 1 < e.heights.Count ? e.heights[k - 1] : e.top, hb = k < e.heights.Count ? e.heights[k] : e.top;
                     var mid = (a + b) * 0.5f;
                     float top = Mathf.Max(ha, hb);
-                    Slab(front, "Boardwalk", new Vector3(mid.x, top - DeckThick * 0.5f, mid.y), b - a, len, DeckThick, e.half * 2f, KitLook.WornPlank, looks?.deck);
+                    Slab(front, "Boardwalk", new Vector3(mid.x, top - DeckThick * 0.5f, mid.y), b - a, len, DeckThick, e.half * 2f, "WornPlank", looks?.deck);
                     deckMetres += len;
                     decks++;
                     for (; postAt <= deckMetres; postAt += DeckPostsEvery)
                     {
                         var p = Vector2.Lerp(a, b, Mathf.InverseLerp(deckMetres - len, deckMetres, postAt));
                         float bed = Mathf.Min(ground(p), seaLevel - 0.5f);
-                        if (bed < top - DeckThick) BuildingKit.Post(front, new Vector3(p.x + o.x, bed - 0.3f, p.y + o.z), new Vector3(p.x + o.x, top - DeckThick, p.y + o.z), 0.25f, look: KitLook.Log);
+                        if (bed < top - DeckThick) KitDrawn.Post(front, new Vector3(p.x + o.x, bed - 0.3f, p.y + o.z), new Vector3(p.x + o.x, top - DeckThick, p.y + o.z), 0.25f, KitPaints.Of("Log"));
                     }
                 }
             }
@@ -175,7 +174,7 @@ public static class CityGround
         return string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0} quay wall pieces, {1:0} m; {2} bollards; {3} boardwalk pieces, {4:0} m; {5:0} m of quay built solid", walls, wallMetres, bollards, decks, deckMetres, fillMetres);
     }
 
-    static void Slab(Transform parent, string name, Vector3 centre, Vector2 along, float length, float high, float wide, KitLook look, string cityLook = null)
+    static void Slab(Transform parent, string name, Vector3 centre, Vector2 along, float length, float high, float wide, string look, string cityLook = null)
     {
         var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
         go.name = name;
