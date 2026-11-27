@@ -232,6 +232,7 @@ Shown that today's world (seed 1) has no bone city and that the chalk city, Rik,
 ## The bone city: the user's answers, 2026-11-27
 
 - The kelp hut has two forms: the single hut, and a pair of huts sharing one porch; each also mirrored, with seeded differences. Not the store heap behind, not half dug (the guide's "nothing is dug in" stands).
+- The builders' proposed lines that only add detail to the bone city's architecture guide (the workshop's row and each single building's) are accepted: the "proposed, not yet ruled" marks come off them. The user may still strike a line on seeing the build.
 
 ## Releases
 
