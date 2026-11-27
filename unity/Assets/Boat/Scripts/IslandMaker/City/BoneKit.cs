@@ -1415,8 +1415,8 @@ public static class BoneKit
         foreach (float s in new[] { -1f, 1f })
         {
             var foot = new Vector3(cx + s * (sw * 0.5f + 1.2f), 0f, skullZ);
-            var bend = foot + new Vector3(s * 0.35f, tall * 0.55f, 0f);
-            var tip = foot + new Vector3(-s * 0.6f, tall, 0f);
+            var bend = foot + new Vector3(-s * 0.15f, tall * 0.62f, 0f);
+            var tip = foot + new Vector3(-s * (1f + sw * 0.2f), tall * 0.92f, 0f);
             KitBuildings.Slab(r, KitPart.Footing, Vertebra, foot - new Vector3(0.35f, 0f, 0.35f), foot + new Vector3(0.35f, 0.4f, 0.35f));
             KitParts.Beam(r, Rib, foot + Vector3.up * 0.3f, bend, 0.26f);
             KitParts.Beam(r, Rib, bend, tip, 0.2f);
