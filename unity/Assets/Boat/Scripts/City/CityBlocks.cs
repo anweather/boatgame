@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A great city's buildings as plain shapes (C39): every plot of its plan (CityPlot) a block of its building's footprint (BuildingWidth by BuildingDepth, at the plot's Building, turned to its front) and its floors' height (FloorHigh a floor) standing on the lowest ground under it with its floor at the plan's (CityPlot.floor, raised to the shore's line by the water, C41; a step up to a door the floor lifts over the ground), with a roof (pitched along its frontage, flat on the great building and the market's) and a door on its front, the street the plan fronts it to; a type drawn from its kit recipe (FromRecipe, C44: the rib house) laid as that recipe instead, seeded by its place (a common type's blueprint and hand by KitBlueprints.Pick, none the same as a neighbour's of its type; another type mirrored by the seed), on its floor over a footing to its foot, its box kept for the collider; a plot that holds water (a shipyard, a floating or wading building) a roof on posts and no walls, so the water stays open; the yard on the plan's slip (CitySlip, C42) an open shed down its bed, each post on its own ground, and the ship's cradle along her keel's line (keel blocks and shores). Mesh data in the island's frame, a skin each for walls, roofs and doors, and a box a block for its collider. How much of a block lies on a street (OnStreets, against each street's own width) is counted, to be none.
+// A great city's buildings as plain shapes (C39): every plot of its plan (CityPlot) a block of its building's footprint (BuildingWidth by BuildingDepth, at the plot's Building, turned to its front) and its floors' height (FloorHigh a floor) standing on the lowest ground under it with its floor at the plan's (CityPlot.floor, raised to the shore's line by the water, C41; a step up to a door the floor lifts over the ground), with a roof (pitched along its frontage, flat on the great building and the market's) and a door on its front, the street the plan fronts it to; a type drawn from its kit recipe (FromRecipe, C44: the rib house) laid as that recipe instead, seeded by its place (a common type's blueprint and hand by KitBlueprints.Pick, none the same as a neighbour's of its type; another type mirrored by the seed), on its floor over a footing to its foot the size of what its recipe stands on the ground (Underneath: its near parts that reach within UnderneathBelow of its floor), its box kept for the collider; a plot that holds water (a shipyard, a floating or wading building) a roof on posts and no walls, so the water stays open; the yard on the plan's slip (CitySlip, C42) an open shed down its bed, each post on its own ground, and the ship's cradle along her keel's line (keel blocks and shores). Mesh data in the island's frame, a skin each for walls, roofs and doors, and a box a block for its collider. How much of a block lies on a street (OnStreets, against each street's own width) is counted, to be none.
 public sealed class CityBlocks
 {
     public const float FloorHigh = 3f, RoofPitch = 0.55f, DoorWide = 1.2f, DoorHigh = 2.2f, PostThick = 0.3f, OpenHigh = 5f, FootSink = 0.5f, StepOver = 0.25f, StepDeep = 1.2f, ShedOver = 1f, ShedPostsEvery = 8f, CradleHigh = 0.6f, CradleEvery = 2f, CradleWide = 0.8f, CradleLong = 0.6f, ShoreEvery = 4f, ShoreHigh = 1.6f, ShoreThick = 0.25f;
@@ -44,7 +44,7 @@ public sealed class CityBlocks
     }
 
     public static readonly HashSet<string> FromRecipe = new() { "rib house", "kelp hut" };
-    public const float KitFootingOver = 0.05f;
+    public const float KitFootingOver = 0.05f, KitFootingRound = 0.1f, UnderneathBelow = 0.5f;
     public const int PlotSeedFrom = 83, MirroredFrom = 87;
 
     public readonly List<Laid> kits = new();
@@ -68,6 +68,22 @@ public sealed class CityBlocks
         laidBlueprints.Add((mid, p.type.kit, laid));
         mirrored = laid % KitBlueprints.Hands == 1;
         return KitBlueprints.Make(p.type.kitCity, p.type.kit, w, d, seed, laid / KitBlueprints.Hands);
+    }
+
+    public static Vector4 Underneath(KitRecipe r, bool mirrored)
+    {
+        float x0 = float.MaxValue, x1 = float.MinValue, z0 = float.MaxValue, z1 = float.MinValue;
+        foreach (var b in r.near)
+        {
+            if (b.at.y - b.size.y * 0.5f > UnderneathBelow) continue;
+            x0 = Mathf.Min(x0, b.at.x - b.size.x * 0.5f);
+            x1 = Mathf.Max(x1, b.at.x + b.size.x * 0.5f);
+            z0 = Mathf.Min(z0, b.at.z - b.size.z * 0.5f);
+            z1 = Mathf.Max(z1, b.at.z + b.size.z * 0.5f);
+        }
+        if (x0 > x1) return new Vector4(r.frontage * 0.5f, r.depth * 0.5f, r.frontage, r.depth);
+        float cx = (x0 + x1) * 0.5f;
+        return new Vector4(mirrored ? r.frontage - cx : cx, (z0 + z1) * 0.5f, x1 - x0, z1 - z0);
     }
 
     public static float HighOf(KitRecipe r)
@@ -124,7 +140,12 @@ public sealed class CityBlocks
         {
             var corner = mid + front * (d * 0.5f) + side * (w * 0.5f);
             kits.Add(new Laid(recipe, new Vector3(corner.x, floorAt, corner.y), Quaternion.LookRotation(new Vector3(-front.x, 0f, -front.y)), mirrored));
-            if (floorAt - foot > KitFootingOver) Box(walls, new Vector3(mid.x, (foot + floorAt) * 0.5f, mid.y), side, front, w, floorAt - foot, d);
+            if (floorAt - foot > KitFootingOver)
+            {
+                var under = Underneath(recipe, mirrored);
+                var at = corner - side * under.x - front * under.y;
+                Box(walls, new Vector3(at.x, (foot + floorAt) * 0.5f, at.y), side, front, under.z + KitFootingRound * 2f, floorAt - foot, under.w + KitFootingRound * 2f);
+            }
             top = floorAt + HighOf(recipe);
         }
         else
