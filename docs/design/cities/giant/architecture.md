@@ -117,3 +117,11 @@ cannot lift it; the riders' goods heaped in cargo nets along both sides and more
 into the giant, so the stair is poles lashed flat on pads down the flank, its head marked by two girth posts (its gate,
 the street side), pearl lamps along it, and at its foot a giving-off platform with the frame the dead are lowered from on a
 rope. Either side run lines of knotted cords on posts, a knot tied for each one given to the sea.
+
+## Open plots and the play green (C50; proposed, not yet ruled)
+
+Where a city has room for more houses than it needs, up to about one house plot in eight along a street is left unbuilt
+(more toward the edge, fewest on the main street, never a whole street front), and each residential quarter of about
+sixty homes has one play green of three or four house plots (`CityOpen`, `docs/design/studies/C50/`): its open plots are
+weed meadows, goat tethers, net-mending grounds and lashing grounds for loose gear; its play green is bare (the guide
+names no play things: proposed, a slung net to bounce in and a lashed tripod swing that swings level with the back).

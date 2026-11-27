@@ -93,3 +93,11 @@ in flesh blocks lined with puffball down; the room upstairs is in the cap itself
 seller (an eel). Each is its own shape: the lantern seller's one tall glowing cap over a flat roof, the dyer's cloth
 drying on its roof, the flour seller's beehive and its oven, the eel seller's lean roof and tank. Each has an inside a
 visitor can walk into.
+
+## Open plots and the play green (C50; proposed, not yet ruled)
+
+Where a city has room for more houses than it needs, up to about one house plot in eight along a street is left unbuilt
+(more toward the edge, fewest on the main street, never a whole street front), and each residential quarter of about
+sixty homes has one play green of three or four house plots (`CityOpen`, `docs/design/studies/C50/`): its open plots are
+spawn beds, spore drying floors, puffball patches, stone fire pits clear of the flesh and boats drawn up; its play green
+is bare (the guide names no play things: proposed, puffball seats to bounce on and a ring of shelf fungus steps).

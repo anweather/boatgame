@@ -112,3 +112,11 @@ fish shop (a fish) and the cider house (an apple). Each is open and each its own
 its posts, the fish stall under its pentice, and the cider house with its whole front open as a shop, its press and its
 cheese shelves in view. Seed 1's: Fal's smithy, Kalinol's chandlery, Neme's cider house, Ker's
 inn, Fak's fish shop, Tagol's bakery.
+
+## Open plots and the play green (C50; proposed, not yet ruled)
+
+Where a city has room for more houses than it needs, up to about one house plot in eight along a street is left unbuilt
+(more toward the edge, fewest on the main street, never a whole street front), and each residential quarter of about
+sixty homes has one play green of three or four house plots (`CityOpen`, `docs/design/studies/C50/`): its open plots are
+kitchen gardens, apple garths, hurdle folds at the edge and drying greens; its play green is bare (the guide names no
+play things: proposed, an oak see-saw on a flint block and a hurdle maze).

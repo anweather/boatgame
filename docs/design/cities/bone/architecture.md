@@ -110,3 +110,28 @@ awning over a counter and a frame where the catch dries.
 keep the dead: the keepers' ground. Its gate is the jaw gate at the street side, its way in; a low ring of vertebrae
 edges the square; a raked shingle path runs from the gate to a whale's skull at its heart, two ribs stood beside it;
 either side of the path, rows of graves, each a little pair of ribs stood as an arch over a cairn of shingle. the ring whole vertebrae of uneven size; the skull a low broad dome with its beak laid toward the gate and its two dark eyes, turned a little as it fell; the two ribs stood on vertebrae either side, curving in over it; each grave's arch its own height.
+
+## Open plots and the play green (C50; proposed, not yet ruled)
+
+Proposed for the owner, following from the owner's answer ("we shouldn't try to fill every single plot of land ...
+open space like a park or something for the kids to play in, the bone people's kids"):
+
+- **Open plots.** About one house plot in eight along a street is left unbuilt by the seed, more toward the city's edge,
+  fewer on the major roads and fewest on the spine and the main street, never a whole street front (`CityOpen`). Each is used: a
+  **yard** behind a rib house, a **kelp drying ground** by the water, a **boat hauled up** on the shore side, a **bone
+  midden** downwind where the old bones are heaped for the hagfish and the crows, a **garden patch** of beach rye. A
+  place where the rib house would stand side-on only because no deeper form fits stays open too, so side-on is about
+  a quarter of the rib houses, not a third (25% on the four cities, 29% before).
+- **The play green.** In each residential quarter (about sixty homes round the market) the children have one play green
+  the size of three or four house plots, of beaten bone sand, its play things of the city's own bone and nothing
+  bought (`BonePlay`):
+  - **the sand ring**, a round of bone sand 3.2 m across edged by twelve vertebrae, for wrestling, racing round and
+    digging;
+  - **the rib swing**, one rib arch 2.6 m high on vertebra feet, a flat vertebra hung on two cords from its crown for the
+    seat;
+  - **the vertebra stepping stones**, seven vertebrae set in the sand in a bow, rising to the middle, crossed without
+    touching the sand;
+  - **the jaw-bone climbing arch**, two low jaw arches side by side, 1.5 m high, with five rib rungs across them, climbed
+    hand over hand and sat astride at the top.
+- On seed 13 Mawas has 6 play greens (22 to 35 m along their street, 7 to 12 m deep), every one holding all four, and
+  92 open plots: 37 garden patches, 32 yards and 23 bone middens (47 of them where only side-on would have fitted).

@@ -85,3 +85,11 @@ pyramid, the tanner's bark shop (a bark roll) a roof on poles hung with red clot
 bank, round the cairn; the mooring post where the canoe ties up, its shell bell rung for the dead, is the island's gate.
 
 [Back to the stilt city](README.md).
+
+## Open plots and the play green (C50; proposed, not yet ruled)
+
+Where a city has room for more houses than it needs, up to about one house plot in eight along a street is left unbuilt
+(more toward the edge, fewest on the main street, never a whole street front), and each residential quarter of about
+sixty homes has one play green of three or four house plots (`CityOpen`, `docs/design/studies/C50/`): its open plots are
+fish drying decks, canoe berths, stacks of crab pots, mud gardens and hive log stands; its play green is bare (the guide
+names no play things: proposed, a deck with a rope swing over the channel and a mud slide at low water).

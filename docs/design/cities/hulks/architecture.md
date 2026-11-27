@@ -115,3 +115,12 @@ Kek's rope hull, Kan's inn.
 ship's bell hung under their yard, so the way in passes under the bell; a plank walk leads to a kneeling board at a ring
 of piles roped together round a sunk longship's bow, only her rail above the water, her broken mast leaning. Proposed:
 the swell rings the bell.
+
+## Open plots and the play green (C50; proposed, not yet ruled)
+
+Where a city has room for more houses than it needs, up to about one house plot in eight along a street is left unbuilt
+(more toward the edge, fewest on the main street, never a whole street front), and each residential quarter of about
+sixty homes has one play green of three or four house plots (`CityOpen`, `docs/design/studies/C50/`): its open plots are
+open water in the pack: berths for small boats, salvage rafts, net-drying floats, crab-pot rafts and stripped hulls kept
+for their timbers; its play green is bare water (the guide names no play things: proposed, a lashed raft deck with a
+rope swing from a yard).

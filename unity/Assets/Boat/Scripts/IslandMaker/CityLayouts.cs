@@ -1204,7 +1204,7 @@ public static class CityLayouts
         var plan = w.plan;
         var theme = w.theme;
         var house = theme.Of(BuildingRole.House);
-        int want = plan.housesWanted + HousesFromHomes(theme);
+        int keep = plan.housesWanted + HousesFromHomes(theme), want = keep + CityOpen.Spare(keep);
         var net = new CityNetwork(plan);
         w.serves = net.Serves;
         var order = new List<CityStreet>(plan.streets.FindAll(s => s.kind != CityStreetKind.Bridge && w.serves(s)));
@@ -1222,6 +1222,7 @@ public static class CityLayouts
         if (theme.layout == CityLayout.DikesAndPans)
         {
             GridHouses(w, house, want);
+            CityOpen.Leave(w, house, keep);
             return;
         }
         bool oneSide = theme.layout == CityLayout.ContourTerraces || theme.layout == CityLayout.CliffGalleries || theme.layout == CityLayout.SpineAndRibs || theme.layout == CityLayout.Girths;
@@ -1254,6 +1255,7 @@ public static class CityLayouts
             Infill(w, house, frontage, depth, had, want);
             if (plan.Count(BuildingRole.House) == had) break;
         }
+        CityOpen.Leave(w, house, keep);
     }
 
     static bool FaceBound(CityTheme theme) => theme.layout == CityLayout.ContourTerraces || theme.layout == CityLayout.CliffGalleries;
@@ -1894,7 +1896,7 @@ public static class CityLayouts
         return null;
     }
 
-    public static int Rungs(CityWork w, bool cliffs, BuildingType house = null, int since = 0)
+    public static int Rungs(CityWork w, bool cliffs, BuildingType house = null, int since = 0, float detour = RungDetour)
     {
         var plan = w.plan;
         var net = new CityNetwork(plan);
@@ -1931,7 +1933,7 @@ public static class CityLayouts
                     if (laid.Exists(r => (p - r.a).magnitude < RungApart && (h - r.b).magnitude < RungApart || (p - r.b).magnitude < RungApart && (h - r.a).magnitude < RungApart)) continue;
                     float straight = (hit.Value - p).magnitude;
                     int to = net.Nearest(hit.Value);
-                    if (net.Walk(at, to, straight * RungDetour + RungSlack) <= straight * RungDetour + RungSlack) continue;
+                    if (net.Walk(at, to, straight * detour + RungSlack) <= straight * detour + RungSlack) continue;
                     var made2 = Through(w, start - n * 1f, hit.Value + n * 1f, cliffs, house);
                     if (made2 == null) continue;
                     laid.Add((p, hit.Value));
@@ -2058,6 +2060,17 @@ public static class CityLayouts
                 if (best == null || (q.at - p.at).sqrMagnitude < (best.at - p.at).sqrMagnitude) best = q;
             p.quarter = best.name;
         }
+        foreach (var p in plan.open) p.quarter = QuarterOf(plan, p.at);
+        foreach (var a in plan.areas)
+            if (a.kind == CityOpen.Green) a.quarter = QuarterOf(plan, a.at);
+    }
+
+    static string QuarterOf(CityPlan plan, Vector2 at)
+    {
+        CityQuarter best = null;
+        foreach (var q in plan.quarters)
+            if (best == null || (q.at - at).sqrMagnitude < (best.at - at).sqrMagnitude) best = q;
+        return best?.name;
     }
 
     static void Furnish(CityWork w)

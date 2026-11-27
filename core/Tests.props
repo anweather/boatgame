@@ -191,6 +191,7 @@
     <BoatTest Include="$(CoreTests)CityBuildingsTests.cs" Project="islandmaker" />
     <BoatTest Include="$(CoreTests)CityHouseFormsTests.cs" Project="islandmaker" />
     <BoatTest Include="$(CoreTests)CityMajorsTests.cs" Project="islandmaker" />
+    <BoatTest Include="$(CoreTests)CityOpenTests.cs" Project="islandmaker" />
     <BoatTest Include="$(CoreTests)CityPlanTests.cs" Project="islandmaker" />
     <BoatTest Include="$(CoreTests)CityShoreTests.cs" Project="islandmaker" />
     <BoatTest Include="$(CoreTests)CityThemesTests.cs" Project="islandmaker" />

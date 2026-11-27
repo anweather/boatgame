@@ -359,6 +359,26 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   `CityMajors.Apart` (after `JoinMajors`, after `Ensure`, after the last `Knit`) lifts the later of two such roads there
   and lays its pieces outside again. Tool: `plots [seed:which ...] [--png <folder> <tag>]` (core/Islands); study
   `docs/design/studies/C47/`; tests `CityHouseFormsTests`, `CityMajorsTests` (long but the small ones).
+- **Open space (C50, the owner: "we shouldn't try to fill every single plot of land"):** `CityOpen`. `Houses` lays
+  `CityOpen.Spare` more house plots than the city needs (`SpareShare` a sixth, and four a quarter for the greens), then
+  `CityOpen.Leave`: (1) a **play green** (`CityArea` of kind `CityOpen.Green`, its `plots`, `quarter` and `things`) in each
+  residential quarter, the homes taken in turn round the market, about `HomesAQuarter` (60) to a quarter, at most
+  `MostGreens` (6): the run of three or four house plots side by side along a street (`Run`: fronts within
+  `RowAligned`, gaps up to `RowAlong` 6 m) nearest the quarter's middle, off the major roads, its rectangle clear of any
+  other plot, street or the market and leaving no house form over a third of its street (`HouseForms.Spared`); else two
+  back to back (the white grid's cells), two side by side or one plot of `SingleLeast` (150 m2) or more; the whole
+  rectangle is kept (marked a plot) and the theme's play things laid in it in rows from the back (`PlayOf`: the bone
+  city's `City/BonePlay.cs`, none for the rest); (2) **open plots** (`CityPlan.open`, each a `CityPlot` with its `use`,
+  `UsesOf(theme)`, by `OpenWhere`: by the water, at the edge, downwind or anywhere), the house plots taken in the seed's
+  order weighted by `Share` (from `InnerShare` at the market to `OuterShare` at the radius, half on a major road, a fifth
+  on the main street) until the city has its houses again, never more than half a street front (`MostOfAFront`) nor a
+  front of under `LeastFront` plots; (3) `Across`: cross lanes laid again through the open plots (`AcrossDetour` 1.4), a
+  plot a lane crosses dropped from the open. A rib house plot laid for side-on only because a deeper form was refused
+  (`CityPlot.fallback`, `HouseForms.FrontAlong`) is left open where it is laid (`CityOpen.Keep`), so the plan lays the
+  house elsewhere; and the seed's order leans to side-on at `HouseForm.lean` (`SideOnLean` 0.08): side-on is 25% of the
+  four bone cities' rib houses (29% before). A city short of houses keeps its greens and leaves no plot open by the seed.
+  Tool: `open [seed:which ...] [--png <folder> <tag>] [--things]` (core/Islands); study `docs/design/studies/C50/`; tests
+  `CityOpenTests` (long but the small ones).
 - **The great cities' buildings** (C31): `City/` holds each city's building types and furniture as building kit
   recipes, their looks from the biomes' entries, and a whole city's cost; `unity/docs/building-kit.md` has the detail,
   `CityBuildingsTests` the rules, `buildings <city|all> [folder]` the sheets.

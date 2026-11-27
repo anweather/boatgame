@@ -63,9 +63,10 @@ public sealed class CityPlot
     public Vector2 at, front;
     public float width, depth, floor;
     public string quarter, name, sign;
-    public int form = -1;
-    public bool mirrored;
+    public int form = -1, side;
+    public bool mirrored, fallback;
     public CityStreet street;
+    public string use;
 
     public bool Open => type.open;
 
@@ -94,6 +95,9 @@ public sealed class CityArea
     public string kind;
     public Vector2 at, front = Vector2.up;
     public float width, depth, radius, top = float.NegativeInfinity;
+    public int plots;
+    public string quarter;
+    public readonly List<CityThing> things = new();
 }
 
 public sealed class CityQuarter
@@ -128,7 +132,7 @@ public sealed class CityPlan
     public CityPlot great, shipyard;
     public CitySlip slip;
     public readonly List<CityStreet> streets = new();
-    public readonly List<CityPlot> plots = new();
+    public readonly List<CityPlot> plots = new(), open = new();
     public readonly List<CityArea> areas = new();
     public readonly List<CityQuarter> quarters = new();
     public readonly List<CityThing> furniture = new();
@@ -627,6 +631,8 @@ public sealed class CityWork
                     {
                         var put = Put(type, p + normal * (half + d * 0.5f), -normal, frontage - CityPlans.PlotGap, d);
                         if (put == null) continue;
+                        put.street = s;
+                        put.side = side;
                         placed++;
                         done = true;
                         break;
