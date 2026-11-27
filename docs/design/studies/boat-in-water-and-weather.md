@@ -328,6 +328,53 @@ The owner's ruling: keep her stiffer (B338), then mend what it cost. Measured in
   further (0.9 and 1.2 m), the rower steering by easing one side. Two rowers make -0.2 knots, three 2.5 (they hold her
   head). Rowed 5 and 10 degrees either side of the wind the old ship made 0.1 to 0.9 knots, the stiffer one -0.5 to -0.2.
 
+## The wheel steers the oars (B343, the user's game rule, 2026-11-26)
+
+The owner chose a game rule for the one rower into a fresh wind: "The wheel steers the oars". Measured in the core
+(`node tools/check/sailing.mjs wheel`), on the stiffer ship as B339 left her.
+
+- **The rule:** while any oar is rowed and she makes under 1.56 knots (0.8 m/s, `Oars.RudderGrips`: where her rudder hard
+  over turns her as hard as one rower pulling one side and backing the other, 21,494 against 21,425 N m; at 1 knot the
+  rudder gives 8,888, at 2 knots 35,553), the wheel's turn eases the oars on the side her bow turns toward: half over
+  they are held, hard over backed, the other side pulls. It fades as the square of her speed over the grip speed, as the
+  rudder's grip grows. It reads only the rudder's angle, so a second player at the wheel, a wheel a lone rower set before
+  taking the oars and a helm all work it. An oar nobody holds is never worked: rowed on one side alone the wheel can only
+  hold or back that side.
+- **A rower's strength goes into the oars he works** (found needed on the way): before, each side took half a player's
+  strength whatever the other side did, so a held side threw half away. Now a held side's share goes to the side that
+  pulls. Without it one rower made -0.3 knots and two 1.1 under the rule; with it -0.4 to 0.3 and 1.9.
+- **Straight into a fresh wind** (before, after): one rower -0.3, -0.4 by the kept line's measure (240 s, then 120 s);
+  two -0.2, 1.9; three 2.5, 2.4. Held 5 minutes after the first: one rower with the helm on the wheel -0.2 knots, 80.5
+  degrees rms off the wind (92 at most), after -0.2 knots, 44.5 rms (69); with a second player at the wheel -0.3, 81.2
+  rms (93), after 0.3, 18.9 rms (43); two rowers -0.2, 74 rms, after 1.7, 6.7 rms (16 at most); three 2.1 to 2.3, 4.6 to
+  6.6 rms, after 2.2, 4.2 to 4.4 rms. One rower steering by his own oars (the wheel amidships) -0.3, 71.5 rms before,
+  -0.2, 68.1 rms after; nobody steering -0.3, 82 rms both. 40 degrees off, one rower: 0.2 before, -0.1 after.
+- **Why one rower still falls off:** traced second by second, she comes head to wind and settles (from 240 s she makes
+  0.7 to 1.3 knots within 5 degrees, the wheel 0 to 5 degrees over), but a run of large waves knocks her bow 40 degrees
+  off at 2.3 degrees a second, where one rower's whole strength turns her 1.3 a second in a calm; the sea pushes her bow
+  off the same side throughout, and hard over she spends it all turning and makes no way. Sharper helms hold her within
+  14 to 16 degrees rms and make -0.1 to 0.2 knots; a steadier wheel (held only, never backed) 77 degrees rms; easing
+  harder (backed from a third of the wheel's turn) 15 to 17 rms and 0 knots. No helm tried made 0.5.
+- **In a calm:** one, two, three rowers 3.0, 3.8, 4.3 knots (unchanged); turned by the oars alone in 270 s within 29 m
+  (unchanged); the wheel set hard over and one rower pulling every oar, before round in 501 s within 307 m (the rudder
+  alone, 1.8 knots at most), after round in 270 s within 38 m (0.1 knots at most); stopped from 3 knots in 46 s and 30 m
+  (unchanged).
+- **Not reached:** under sail nobody rows, or she makes over the grip speed, so nothing changes; the storm table has no
+  rower (`Oars.pullers` 0) and was not run again.
+
+### For the Unity machine
+
+- Compile, the EditMode tests and the quick scripted run (the raft and canoes have no blades and no wheel: unchanged).
+- The ship's two drawn oars at her rail sweep by `Oars.port` and `Oars.starboard` (`Boat.ShowHandles`), which the rule
+  sets, so the eased side is seen held still (under 0.01: no sweep) or swept backward; look at it from the deck with a
+  second player turning the wheel hard over at rest, and from the joiner's view. Her 24 oars at the ports are not drawn.
+- The wheel's state is already shared: the host steps the ship, its `Rudder.angle` goes to every machine in `NetBoat`'s rig
+  and the sides' efforts in its hull vector, and a guest's hand on the wheel reaches the host as its `Steer`
+  (`NetSailor`'s work). Nothing new to send; check with `make/net.mjs <folder> 120 local ship` that the joiner's drawn
+  oars ease with the host's wheel.
+- In play from the rowing place, one player: set the wheel, take the oars and row at rest; she turns toward the wheel
+  within about two lengths, and the rule fades by about 1.5 knots.
+
 ## Smaller things the sea core did
 
 - **Holes in solid parts let no water in.** A hole in an outrigger's float or a

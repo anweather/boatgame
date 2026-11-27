@@ -54,13 +54,13 @@ if (args.Length > 0 && args[0] == "leg")
     Console.WriteLine(QuickRun.Cross(legSeed, legOut, legCraft, legWorld).line);
     return 0;
 }
-var known = new[] { "trip", "calm", "swell", "way", "cross", "roll", "ship", "course", "oars", "weather", "limit", "today", "lean", "warns", "seas", "old", "reach", "cone", "table", "hull", "crests", "storm" };
-var asked = args.Length == 0 ? known.Where(k => k != "cross" && k != "roll" && k != "ship" && k != "course" && k != "oars" && k != "weather" && k != "limit" && k != "today" && k != "lean" && k != "warns" && k != "seas" && k != "old" && k != "reach" && k != "cone" && k != "table" && k != "hull" && k != "crests" && k != "storm").ToArray() : args;
+var known = new[] { "trip", "calm", "swell", "way", "cross", "roll", "ship", "course", "oars", "weather", "limit", "today", "lean", "warns", "seas", "old", "reach", "cone", "table", "hull", "crests", "storm", "wheel" };
+var asked = args.Length == 0 ? known.Where(k => k != "cross" && k != "roll" && k != "ship" && k != "course" && k != "oars" && k != "weather" && k != "limit" && k != "today" && k != "lean" && k != "warns" && k != "seas" && k != "old" && k != "reach" && k != "cone" && k != "table" && k != "hull" && k != "crests" && k != "storm" && k != "wheel").ToArray() : args;
 QuickRun.OldWater = args.Contains("old");
 foreach (var a in asked)
     if (!known.Contains(a))
     {
-        Console.Error.WriteLine($"unknown scene {a}: trip, calm, swell, way, cross, roll, ship, course, oars, weather, limit, lean, warns, seas, reach, cone, table, hull, crests or storm (today: weather as before B280; old: seas with the water as before B284)");
+        Console.Error.WriteLine($"unknown scene {a}: trip, calm, swell, way, cross, roll, ship, course, oars, weather, limit, lean, warns, seas, reach, cone, table, hull, crests, storm or wheel (today: weather as before B280; old: seas with the water as before B284)");
         return 2;
     }
 var jobs = new List<Func<string>>();
@@ -133,6 +133,32 @@ foreach (var a in asked)
                 jobs.Add(() => QuickRun.ShipInSwell(BoatDesign.Ship, o).line);
             }
             jobs.Add(() => QuickRun.ShipTurns(BoatDesign.Ship, QuickRun.TurnWind, "mfa", 90f, QuickRun.TurnSet).line);
+            break;
+        case "wheel":
+            for (int n = 1; n <= 3; n++)
+            {
+                int nn = n;
+                jobs.Add(() => QuickRun.ShipRowedIntoTheWind(BoatDesign.Ship, 0f, 2f, nn).line);
+                foreach (var by in new[] { QuickRun.Steered.Helm, QuickRun.Steered.Wheel })
+                {
+                    var bb = by;
+                    jobs.Add(() => QuickRun.ShipHeldIntoTheWind(BoatDesign.Ship, nn, bb).line);
+                }
+            }
+            foreach (var by in new[] { QuickRun.Steered.Hands, QuickRun.Steered.Left })
+            {
+                var bb = by;
+                jobs.Add(() => QuickRun.ShipHeldIntoTheWind(BoatDesign.Ship, 1, bb).line);
+            }
+            jobs.Add(() => QuickRun.ShipRowedIntoTheWind(BoatDesign.Ship, 40f).line);
+            for (int n = 1; n <= 3; n++)
+            {
+                int nn = n;
+                jobs.Add(() => QuickRun.ShipRowedInACalm(BoatDesign.Ship, nn).line);
+            }
+            jobs.Add(() => QuickRun.ShipTurnedByOars(BoatDesign.Ship).line);
+            jobs.Add(() => QuickRun.ShipTurnedByOarsAndWheel(BoatDesign.Ship).line);
+            jobs.Add(() => QuickRun.ShipStoppedByOars(BoatDesign.Ship).line);
             break;
         case "oars":
             for (int n = 1; n <= 3; n++)

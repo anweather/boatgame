@@ -139,6 +139,8 @@ public sealed class BoatStep
             Oars.port = steer * 0.7f;
             Oars.starboard = -steer * 0.7f;
         }
+        if (blades && design.wheel && Oars.pullers > 0)
+            Oars.SteerBy(Rudder.angle / Rudder.Most, Mathf.Abs(Vector3.Dot(body.Velocity - hull.WaterVelocity, body.Forward)));
 
         Bilge.bailers = bailing + buckets;
         Bilge.ported = Ports(design, dt);

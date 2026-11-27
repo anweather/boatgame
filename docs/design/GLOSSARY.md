@@ -1525,6 +1525,8 @@ and the sailing word follows once in brackets.
 
 **Wheel**
 : What steers the ship (D21), on the wheel deck: a hand on its spokes turns the rudder, and it holds where it is left.
+  Rowed slower than her rudder grips (B343), the wheel steers the oars too: turned, the oars on the side her bow turns
+  toward ease, held at half over and backed hard over, and the rudder takes over as she gathers way.
 
 **Wheel deck** (quarterdeck)
 : The ship's raised deck at the back, up the stairs from the main deck, with the wheel (D21).

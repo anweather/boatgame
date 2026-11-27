@@ -265,6 +265,27 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   the blades in the water at mid-stroke. Every boat without blades is as it was. `node tools/check/sailing.mjs oars`
   (`QuickRun.ShipRowedInACalm`, `ShipTurnedByOars`, `ShipStoppedByOars`, `ShipRowedIntoTheWind`, `ShipRowedUnderSail`,
   `ShipRowedInASwell`); `core/Tests/ShipOarsTests.cs`; the kept table in https://github.com/anweather/boatgame/tree/56cbb66d/docs/backlog/pictures/B273/.
+- **The wheel steers the oars (B343, the user's game rule):** while any oar is rowed and she makes under
+  `Oars.RudderGrips` (0.8 m/s, 1.56 knots through the water along her heading: where her rudder hard over turns her as
+  hard as one rower's oars pulling one side and backing the other, 21,494 against 21,425 N m;
+  `ShipOarsTests.HerRudderHardOverGripsAsHardAsOneRowersOarsAtTheGripSpeed`), `BoatStep` hands `Rudder.angle` to
+  `Oars.SteerBy`: the side the bow turns toward is eased by twice the wheel's share of hard over times the stronger
+  side's effort, so half over holds that side and hard over backs it, the other side pulling as before; the ease fades
+  as `1 - (speed / RudderGrips)^2` (`Oars.WheelShare`), as the rudder's grip grows with the square of her speed, so the
+  two together turn her about as hard at every speed up to the grip. The rudder's angle is the wheel's whoever turns it
+  (a second player at the wheel, `Rudder.set` left by a lone rower before taking the oars, a helm's `Boat.steer`), and the
+  rule reads only that angle, so it is the same on the host for all. An oar nobody works is never worked by the wheel: one
+  side rowed alone, the wheel can hold or back that side (her bow then turns toward it) but cannot pull the other, so a
+  lone rower on one oar still cannot row her straight. **A rower's strength goes into the oars he works**
+  (`Oars.Strength`): a side's share of a player's `placePower` is its effort over both sides' efforts times the stronger
+  one, so both sides pulling or one pulling and one backing are as before (half each), and a side held puts it all into
+  the other (before, a side held threw its half away; one side rowed alone now pulls twice as hard as before B343). The
+  ship's rowing in a calm, her turn and her stop by oars alone are unchanged (3.0, 3.8, 4.3 knots; 270 s and 29 m; 46 s
+  and 30 m); one rower pulling every oar with the wheel hard over turns her within 38 m (307 m before, the rudder alone
+  at 1.8 knots at most). Straight into a fresh wind two rowers make 1.9 knots (-0.2 before) and three 2.4 (2.5); one
+  rower still falls off (-0.4 knots by the kept line's helm, 0.3 held 5 minutes by a second player at the wheel):
+  `ShipOarsTests.SheTurnsAndStopsByOarsAndMakesWayIntoTheWind` still fails, the owner's to rule (the boat study, B343).
+  `node tools/check/sailing.mjs wheel` (`QuickRun.ShipHeldIntoTheWind`, `ShipTurnedByOarsAndWheel`).
 - **The ship's mooring (B282):** the Debug page's ship (`OwnRafts.LayShip`) is laid at a mooring off the dock's head:
   a pile (`The ship's mooring`, a kit post with a `Bollard` on it, made the first time she is laid) where the water is
   deeper than her draft by `ShipUnderKeel` (0.5 m) at the lowest sea (`LowestSea`, 0.5 m under the sea's level: half
@@ -446,7 +467,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   takes in about 5 m3 a minute lying beam-on and goes over at 40 to 60 m3. What the stiffer ship costs (B339): at `Bilge.Sloshes` 0.8 the flood test passes and, left beam-on with nobody pumping, she
   is lost in 19 of 24 (the first at 6.8 minutes, the middle start 10.1, the last 11.7), all 24 living handled; her sails
   cut to `ShipPlan.SailCut` (0.96) of her yards' box bring her three speeds within a twentieth (9.6, 9.1 and 7.6 knots);
-  and one player still cannot row her into a fresh wind (-0.3 knots, `ShipOarsTests` fails, the owner's to rule): her roll
+  and one player still cannot row her into a fresh wind (-0.3 knots, `ShipOarsTests` fails, the owner's to rule; since B343 the wheel steers the oars and two rowers make 1.9 knots, one still falls off): her roll
   period fell from 5.1 s to 3.8 s, by the fresh sea's 4.1 s waves, and she pitches less, and the sea turns her off the wind
   (beam-on within two minutes) whatever the oars, ports, blades, trim or rudder are; three rowers hold her head (2.5 knots). `node tools/check/sailing.mjs storm`;
   `ShipInAStormTests` (long).
@@ -580,7 +601,7 @@ a second: hard over to hard over in 5 s, the tiller's 1.75), and it holds where 
 (`Rudder.set`). The wheel drawn turns `ShipPlan.WheelTurnsOver` (a turn and a quarter) from amidships to hard over,
 its top to the side the bow goes (`ShipPlan.WheelTurn`, `ShipLook`'s "Wheel", by `Rudder.angle`, so a second player
 sees the host's). The rudder is hung at her stern as before; her turning circle is the rudder's (B270, 116 m at 6
-knots), not the wheel's. The autopilot peg stands beside the wheel (`ShipPlan.Peg`). `core/Tests/WheelTests.cs`.
+knots), not the wheel's. Rowed slower than her rudder grips, the wheel steers the oars too (B343, the ship's oars above). The autopilot peg stands beside the wheel (`ShipPlan.Peg`). `core/Tests/WheelTests.cs`.
 
 ## The autopilot peg (B253)
 
