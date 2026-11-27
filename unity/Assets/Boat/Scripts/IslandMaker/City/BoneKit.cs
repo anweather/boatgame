@@ -1130,7 +1130,7 @@ public static class BoneKit
         KitParts.Floor(r, Shingle, new Vector3(x0, 0f, z0), new Vector3(x0 + w, 0.06f, z0 + d));
         r.floor = 0.06f;
         foreach (float z in new[] { z0 + 0.15f, z0 + roofed * 0.5f, zr - 0.15f })
-            KitParts.Arch(r, Rib, Vertebra, x0 + 0.1f, x0 + w - 0.1f, z, 0.16f, 0f, 0.3f, high - 0.3f, 0.16f);
+            KitParts.Arch(r, Rib, Vertebra, x0 + 0.1f, x0 + w - 0.1f, z, 0.16f, 0f, 0.3f, high - 0.2f, 0.16f);
         KelpAwning(r, x0, x0 + w, z0, zr, high);
         float door = doorRight ? x0 + w - 1.1f : x0 + 1.1f, c0 = doorRight ? x0 + 0.2f : door + 0.7f, c1 = doorRight ? door - 0.7f : x0 + w - 0.2f;
         r.Begin(KitPart.Footing, Vertebra);
