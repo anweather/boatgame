@@ -105,8 +105,10 @@ islandmaker boats`; `menu` uses it (the Debug page's row); the player's code nev
 - **One kind alone:** `node tools/measure/city/kit.mjs <folder> <city> [--types a,b] [--furniture a,b]` lays a type's
   four variations or a piece beside a 1.8 m post on a bare pad off the quay and pictures each (the `city-kind` skill).
 - Seen (Mac, Editor): the bone city's rib house's four variations (2,448 triangles), its kelp stall, oil lamp, bone
-  bollard and jaw gate, each its recipe's shape. The kelp reads near black: its colour (0.36, 0.32, 0.16) times the
-  kit's thatch texture.
+  bollard and jaw gate, each its recipe's shape. The kelp read near black: its colour (0.36, 0.32, 0.16) times the
+  kit's thatch paint's bark texture; since, a look's material colour is its entry's colour divided by its paint texture's
+  mean in linear light (`KitDrawn.Under`, `MeanOf`), so what is drawn averages the guide's colour and keeps the
+  texture's grain: the rib house's roof and the kelp stall's awning kelp brown (`unity/Builds/pictures/C45/kelp-sheet.png`).
 
 ## Its frames and two players (C40, Mac builds)
 
