@@ -102,8 +102,18 @@ islandmaker boats`; `menu` uses it (the Debug page's row); the player's code nev
   a plain pyramid or cone for thatch), in the kit's paint for the look (`KitMesh.PaintOf`) coloured the look's own
   colour (`KitMesh.ColourOf`, the same the core's building sheets use), one material a look shared by every caller
   (`KitDrawn.Material(look)`). `solid` true gives each look's mesh a static mesh collider; false none.
-- **One kind alone:** `node tools/measure/city/kit.mjs <folder> <city> [--types a,b] [--furniture a,b]` lays a type's
-  four variations or a piece beside a 1.8 m post on a bare pad off the quay and pictures each (the `city-kind` skill).
+- **One kind alone:** `node tools/measure/city/kit.mjs <folder> <city> [--types a,b] [--furniture a,b] [--seed 13]` lays a
+  type's four variations (the variants a street of them takes from the seed, `KitBuildings.Variants`: before C44 it laid
+  variants 0 to 3, which differ only in the roof's age, so a recipe that reads no age drew one house four times) or a
+  piece, each beside a 1.8 m post, on a bare pad off the quay, and pictures the row from the front quarter, its street
+  side and 100 m off, and each variation close from the quarter and its corner (the `city-kind` skill).
+- **The rib house (C44, bone's commonest: 222 of Mawas's 328 plots):** two or three rib arches on vertebra feet, the
+  end arches white and the middle one under the kelp; the kelp laid to the ground in courses (`KelpCourses`: two to four
+  by the roof's age, a renewed bottom course from age 2); each end baleen plates stood edge to edge to the arch's curve
+  with gaps between (`EndPlates`); the door in white rib jambs and a lintel round a dark opening set back (`Doorway`;
+  the guide does not say how a door is framed: a dark doorway on black baleen could not be seen); and with its back room
+  (the variant's `extra`) the house 6.2 m deep and a room 2.2 m deep behind under two low ribs, which before never fitted
+  a 5 x 9 plot. Pictures: `unity/Builds/pictures/C44/rib-house/`.
 - Seen (Mac, Editor): the bone city's rib house's four variations (2,448 triangles), its kelp stall, oil lamp, bone
   bollard and jaw gate, each its recipe's shape. The kelp read near black: its colour (0.36, 0.32, 0.16) times the
   kit's thatch paint's bark texture; since, a look's material colour is its entry's colour divided by its paint texture's

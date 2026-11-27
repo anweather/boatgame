@@ -18,7 +18,10 @@ wins over a recipe, and a difference is said. A kind is done, pictured and shown
    `.furniture`; a type's name is the recipe's, e.g. "rib house", "kelp stall"). Its sheet without Unity:
    `dotnet run --project core/Islands -c Release -- buildings <city> <folder>`.
 3. **Draw it in play, alone, with its variations:**
-   `node tools/measure/city/kit.mjs <folder> <city> --types "<type>"` (four variations, seeds 1 to 4, and each close) or
+   `node tools/measure/city/kit.mjs <folder> <city> --types "<type>"` (four variations as a street of them takes them
+   from the city's seed, the row from the quarter, its street side and 100 m, each close from the quarter and its corner,
+   all beside a 1.8 m post; it prints what each variation is: look that the four really differ, as a recipe that reads
+   none of its variant draws one house four times) or
    `--no-types --furniture "<piece>,<piece>"` (each beside a 1.8 m post). It lays them on a bare pad over the sea in the
    city's own scene and prints each kind's triangles and looks. The recipe is drawn by `City/KitDrawn` from
    `IslandMaker/City/KitMesh` (`unity/Assets/Boat/Scripts/City/CLAUDE.md`, "Drawing a kit recipe").
