@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// A city's building kit drawn one kind at a time on the city's workbench (C45, C44, T111; the user's "one building at a time ... a dedicated scene per building type ... 4 variations"): in the open Editor, in edit mode (no Play mode), the workbench scene (Scenes/Modules/CityWorkbench.unity: the building kit, a lit pad, a 1.8 m figure, a camera; WorkbenchPart) opened, each building type laid as its recipe's variations side by side (four by default, the variants a street of them takes from the seed, KitBuildings.Variants; --mirrored also each mirrored beside it) and each piece of furniture alone, drawn by the city's look (KitMesh, KitDrawn) and rendered by the workbench camera: from the front quarter, down the street, from 100 m, and each variation close and from its corner; --blueprints a common type's four blueprints and their mirrors (KitBlueprints) and a street of twenty from the seed, along it and across it; --candidates the candidate blueprints for the user (BoneKit.Candidates), each alone from 20 m and from the front, with --street-of a street of twenty from those chosen; --bones the bone parts alone (a rib arch from KitParts.Arch, the vertebra stool, the bone bollard, the jaw gate) beside the figure; into <folder>/<city>-<kind>*.png (candidates.txt beside them), its triangles and looks printed, and the seconds it took. The scene is left as it was (nothing saved) and the sailing test opened again.
+// A city's building kit drawn one kind at a time on the city's workbench (C45, C44, T111; the user's "one building at a time ... a dedicated scene per building type ... 4 variations"): in the open Editor, in edit mode (no Play mode), the workbench scene (Scenes/Modules/CityWorkbench.unity: the building kit, a lit pad, a 1.8 m figure, a camera; WorkbenchPart) opened, each building type laid as its recipe's variations side by side (four by default, the variants a street of them takes from the seed, KitBuildings.Variants, or a common type's four blueprints each on the least plot it fits, KitBlueprints.PlotFor; --mirrored also each mirrored beside it) and each piece of furniture alone, drawn by the city's look (KitMesh, KitDrawn) and rendered by the workbench camera (shaders compiled before each picture, not in the background, so a first picture is never drawn with a stand-in): from the front quarter, down the street, from 100 m, and each variation close and from its corner; --blueprints a common type's four blueprints and their mirrors (KitBlueprints) and a street of twenty from the seed, along it and across it; --candidates the candidate blueprints for the user (BoneKit.Candidates), each alone from 20 m and from the front, with --street-of a street of twenty from those chosen; --bones the bone parts alone (a rib arch from KitParts.Arch, the vertebra stool, the bone bollard, the jaw gate) beside the figure; into <folder>/<city>-<kind>*.png (candidates.txt beside them), its triangles and looks printed, and the seconds it took. The scene is left as it was (nothing saved) and the sailing test opened again.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import * as editor from '../../lib/editor.mjs';
@@ -69,7 +69,7 @@ let done = false;
 try {
   await editor.ready();
   if (await editor.playing()) await editor.stopPlay();
-  await editor.evaluate(`UnityEditor.SceneManagement.EditorSceneManager.OpenScene("${bench}"); return 1;`);
+  await editor.evaluate(`UnityEditor.ShaderUtil.allowAsyncCompilation = false; UnityEditor.SceneManagement.EditorSceneManager.OpenScene("${bench}"); return 1;`);
   if ((await ev('return kc != null ? "yes" : "no";')) !== 'yes') throw new Error(`no kit city ${cityId}`);
   const want = (name) => { const v = flag(name, null); return v ? v.split(',') : null; };
   const types = args.includes('--no-types') ? [] : (want('--types') ?? (await ev('var n = new System.Collections.Generic.List<string>(); foreach (var t in kc.types) n.Add(t.name); return string.Join("|", n);')).split('|'));
@@ -122,9 +122,14 @@ try {
   }
   for (const k of kinds) {
     const started = Date.now();
+    const kt = `System.Array.Find(kc.types, t => t.name == "${q(k.name)}")`;
+    const blueprinted = !k.furniture && (await ev(`return KitBlueprints.Has("${q(k.name)}") ? "yes" : "no";`)) === 'yes';
+    const plotOf = (b) => `KitBlueprints.PlotFor("${q(k.name)}", ${b}, ${kt}.frontage, ${kt}.depth)`;
     const make = k.furniture
       ? `KitBuildings.Furniture(kc.id, "${q(k.name)}")`
-      : `System.Array.Find(kc.types, t => t.name == "${q(k.name)}") is KitType kt ? KitBuildings.Make(kc, kt, ${seed} + v, vs[v]) : null`;
+      : blueprinted
+        ? `((System.Func<KitRecipe>)(() => { int b = v % KitBlueprints.Count; var p = ${plotOf('b')}; return KitBlueprints.Make(kc.id, "${q(k.name)}", p.x, p.y, ${seed} + v, b); }))()`
+        : `${kt} is KitType kt ? KitBuildings.Make(kc, kt, ${seed} + v, vs[v]) : null`;
     const one = await laid(make, k.furniture ? 1 : variations);
     if (!one) { console.log(`${cityId} ${k.name}: no recipe`); continue; }
     const base = path.join(folder, `${cityId}-${safe(k.name)}`);
@@ -144,12 +149,11 @@ try {
       }
     }
     if (!k.furniture && args.includes('--blueprints')) {
-      const kt = `System.Array.Find(kc.types, t => t.name == "${q(k.name)}")`;
-      const eight = await laid(`((System.Func<KitRecipe>)(() => { hands.Add(v % KitBlueprints.Hands == 1); return KitBlueprints.Make(kc.id, "${q(k.name)}", ${kt}.frontage, ${kt}.depth, ${seed} + v, v / KitBlueprints.Hands); }))()`, 8);
+      const eight = await laid(`((System.Func<KitRecipe>)(() => { hands.Add(v % KitBlueprints.Hands == 1); var p = ${plotOf('v / KitBlueprints.Hands')}; return KitBlueprints.Make(kc.id, "${q(k.name)}", p.x, p.y, ${seed} + v, v / KitBlueprints.Hands); }))()`, 8);
       await shoot(`${base}-blueprints.png`, eight.wide / 2, eight.deep / 2, eight.wide, eight.deep, eight.high);
       await shoot(`${base}-blueprints-street.png`, eight.wide / 2, eight.deep / 2, eight.wide, eight.deep, eight.high, 'street');
       console.log(`  the four blueprints and their mirrors: ${eight.tris} triangles -> ${base}-blueprints.png`);
-      const pick = `((System.Func<KitRecipe>)(() => { var bs = new System.Collections.Generic.HashSet<int>(); if (near.Count > 0) bs.Add(near[near.Count - 1]); var f = ${kt}; int l = KitBlueprints.Pick(f.name, f.frontage, f.depth, ${seed} * 100 + v, bs); near.Add(l); hands.Add(l % KitBlueprints.Hands == 1); return KitBlueprints.Make(kc.id, f.name, f.frontage, f.depth, ${seed} * 100 + v, l / KitBlueprints.Hands); }))()`;
+      const pick = `((System.Func<KitRecipe>)(() => { var bs = new System.Collections.Generic.HashSet<int>(); if (near.Count > 0) bs.Add(near[near.Count - 1]); var f = ${kt}; var all = KitBlueprints.PlotFor(f.name, -1, f.frontage, f.depth); int l = KitBlueprints.Pick(f.name, all.x, all.y, ${seed} * 100 + v, bs); near.Add(l); hands.Add(l % KitBlueprints.Hands == 1); var p = ${plotOf('l / KitBlueprints.Hands')}; return KitBlueprints.Make(kc.id, f.name, p.x, p.y, ${seed} * 100 + v, l / KitBlueprints.Hands); }))()`;
       const street = await laid(pick, 20, 0);
       await shoot(`${base}-street20.png`, street.wide / 2, street.deep / 2, street.wide, street.deep, street.high);
       await shoot(`${base}-street20-along.png`, street.wide / 2, street.deep / 2, street.wide, street.deep, street.high, 'along');
@@ -163,6 +167,6 @@ try {
   console.log(`in all ${((Date.now() - t0) / 1000).toFixed(1)} s`);
 } catch (e) { editor.fail(e); }
 finally {
-  await editor.evaluate(`UnityEditor.SceneManagement.EditorSceneManager.OpenScene("${world}"); return 1;`).catch(() => 0);
+  await editor.evaluate(`UnityEditor.ShaderUtil.allowAsyncCompilation = true; UnityEditor.SceneManagement.EditorSceneManager.OpenScene("${world}"); return 1;`).catch(() => 0);
 }
 process.exit(done ? 0 : 1);

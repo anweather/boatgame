@@ -1,4 +1,4 @@
-// A city kind pictured from the core (T112, KindPicture and KitRaster): every recipe of the nine cities draws to a picture with something in it, the facts tell apart any two of a common type's four variations that differ in shape, some city's four houses differ, and the bone city's rib house (each of its four forms on its plot) and kelp hut measure within their guide's ranges over forty seeds.
+// A city kind pictured from the core (T112, KindPicture and KitRaster): every recipe of the nine cities draws to a picture with something in it, the facts tell apart any two of a common type's four variations that differ in shape, some city's four houses differ, and the bone city's rib house (each of its four forms on its plot) and kelp hut measure within their guide's ranges over forty seeds; the plot the workbench lays a blueprint on is one it fits.
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
@@ -104,5 +104,18 @@ public class KindPictureTests
                 Assert.That(f.triangles, Is.GreaterThan(0));
             }
         });
+    }
+
+    [Test]
+    public void ThePlotTheWorkbenchLaysEachBlueprintOnIsOneItFits()
+    {
+        var t = System.Array.Find(KitBuildings.City("bone").types, k => k.name == "rib house");
+        for (int b = 0; b < KitBlueprints.Count; b++)
+        {
+            var p = KitBlueprints.PlotFor(t.name, b, t.frontage, t.depth);
+            Assert.That(KitBlueprints.Fit(t.name, b, p.x, p.y), $"blueprint {b} on {p}");
+        }
+        var all = KitBlueprints.PlotFor(t.name, -1, t.frontage, t.depth);
+        for (int b = 0; b < KitBlueprints.Count; b++) Assert.That(KitBlueprints.Fit(t.name, b, all.x, all.y), $"blueprint {b} on every one's plot {all}");
     }
 }

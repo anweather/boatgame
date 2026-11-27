@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A common building type's four blueprints, each laid either hand (the user's rule, 2026-11-27, "A common building has four blueprints, each mirrored"): a blueprint is the variant's tall and extra (low or tall, without or with its own addition: the guide's lines say what each is for a type), the seed's small differences on top (the door's place and the roof's age), laid either hand by the drawer (KitMesh.Add's mirrored); a street picks for each plot the seed's first blueprint and hand that fits it and that no neighbour of the same type has, where another fits.
+// A common building type's four blueprints, each laid either hand (the user's rule, 2026-11-27, "A common building has four blueprints, each mirrored"): a blueprint is the variant's tall and extra (low or tall, without or with its own addition: the guide's lines say what each is for a type), the seed's small differences on top (the door's place and the roof's age), laid either hand by the drawer (KitMesh.Add's mirrored); a street picks for each plot the seed's first blueprint and hand that fits it and that no neighbour of the same type has, where another fits; PlotFor is the least plot from a type's own that a blueprint (or every one, -1) fits, for the workbench's sheets.
 public static class KitBlueprints
 {
     public const int Count = 4, Hands = 2, Laid = Count * Hands, DoorFrom = 84, AgeFrom = 85, OrderFrom = 86;
@@ -15,6 +15,22 @@ public static class KitBlueprints
     public static bool Has(string type) => type != null && Fits.ContainsKey(type);
 
     public static bool Fit(string type, int blueprint, float frontage, float depth) => !Fits.TryGetValue(type, out var f) || f(blueprint, frontage, depth);
+
+    public const float PlotStep = 0.5f, PlotMost = 4f;
+
+    public static Vector2 PlotFor(string type, int blueprint, float frontage, float depth)
+    {
+        bool Fine(float f, float d)
+        {
+            if (blueprint >= 0) return Fit(type, blueprint, f, d);
+            for (int b = 0; b < Count; b++) if (!Fit(type, b, f, d)) return false;
+            return true;
+        }
+        for (float d = depth; d <= depth * PlotMost; d += PlotStep)
+            for (float f = frontage; f <= frontage * PlotMost; f += PlotStep)
+                if (Fine(f, d)) return new Vector2(f, d);
+        return new Vector2(frontage, depth);
+    }
 
     public static int Variant(int blueprint, int seed)
     {
