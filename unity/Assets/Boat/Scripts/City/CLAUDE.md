@@ -176,6 +176,13 @@ islandmaker boats`; `menu` uses it (the Debug page's row); the player's code nev
   rib house so, any other recipe type mirrored by the seed. `kit.mjs --blueprints` pictures the eight and a street of
   twenty. The kelp hut has none: its guide line gives one plan.
 - **Its frames in a build:** `node tools/measure/city/stand.mjs <log>` (after `make/build.mjs`).
+- **The workshop (C44, 16 plots):** the bone city's own (it was the kit's shared `KitWorkshop`, a box walled in rib
+  slabs under a flat lean-to): a rib hump under kelp to the ground open at its street end, its back baleen plates, two
+  arches or three (`tall`), a kelp awning on two rib posts before it or none (`extra`), the baleen bench on vertebrae and
+  the vertebra block either side of a 1.2 m door, baleen stock leaning inside, 0.85 to 1 of the plot's width and 2.8 to
+  3.1 m high by the seed. The guide has no row for it: the recipe follows the bone carver's "low humped workroom of three
+  ribs under kelp to the ground" and the general lines. In the city: 313 of 327 buildings from their recipes,
+  286,874 triangles.
 - Seen (Mac, Editor): the bone city's rib house's four variations (2,448 triangles), its kelp stall, oil lamp, bone
   bollard and jaw gate, each its recipe's shape. The kelp read near black: its colour (0.36, 0.32, 0.16) times the
   kit's thatch paint's bark texture; since, a look's material colour is its entry's colour divided by its paint texture's

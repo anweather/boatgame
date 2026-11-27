@@ -43,7 +43,7 @@ public sealed class CityBlocks
         }
     }
 
-    public static readonly HashSet<string> FromRecipe = new() { "rib house", "kelp hut" };
+    public static readonly HashSet<string> FromRecipe = new() { "rib house", "kelp hut", "workshop" };
     public const float KitFootingOver = 0.05f, KitFootingRound = 0.1f, UnderneathBelow = 0.5f;
     public const int PlotSeedFrom = 83, MirroredFrom = 87;
 

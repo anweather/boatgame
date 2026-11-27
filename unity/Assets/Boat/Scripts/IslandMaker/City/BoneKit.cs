@@ -947,5 +947,60 @@ public static class BoneKit
         }
     }
 
-    static void Workshop(KitRecipe r) => KitWorkshop.Make(r, new WorkshopOf { wall = Rib, corner = Vertebra, plinth = null, roof = Kelp, frame = Rib, bench = Baleen, stock = Baleen, trade = Vertebra, kind = WorkshopRoof.Lean, high = 2.9f, rise = 1.2f, tradeShape = SolidShape.Round, tradeSize = new Vector3(0.9f, 0.6f, 0.9f) });
+    static void Workshop(KitRecipe r)
+    {
+        var v = r.variant;
+        bool long3 = v.tall == 1, awning = v.extra == 1;
+        float full = r.frontage - Inset * 2f, grown = Seeded.Unit(r.seed, WorkshopGrowth);
+        float w = full * Mathf.Lerp(0.85f, 1f, grown), side = Inset + (full - w) * 0.5f, rise = 2.8f + 0.3f * grown;
+        float z0 = Inset + (awning ? WorkAwningDeep : 0.6f), d = Mathf.Min(r.depth - Inset - z0, long3 ? 6.6f : 5f);
+        float front = z0 + EndArchIn, back = z0 + d - EndArchIn, spring = 0.4f, crown = rise - 0.4f, member = 0.28f;
+        float x0 = side + 0.3f, x1 = side + w - 0.3f, mid = side + w * 0.5f;
+        int ribs = long3 ? 3 : 2;
+        for (int i = 0; i < ribs; i++)
+        {
+            float z = front + (back - front) * i / (ribs - 1);
+            bool end = i == 0 || i == ribs - 1;
+            KitBuildings.Slab(r, KitPart.Footing, Vertebra, new Vector3(side, 0f, z - 0.3f), new Vector3(side + 0.6f, spring, z + 0.3f));
+            KitBuildings.Slab(r, KitPart.Footing, Vertebra, new Vector3(side + w - 0.6f, 0f, z - 0.3f), new Vector3(side + w, spring, z + 0.3f));
+            KitParts.Arch(r, Rib, null, x0 + (end ? 0f : UnderKelp), x1 - (end ? 0f : UnderKelp), z, 0.3f, spring, 0f, crown - (end ? 0f : UnderKelp), member);
+        }
+        KitParts.ShingleRoof(r, Kelp, null, new Vector3(side + 0.05f, 0f, front + 0.05f), w - 0.1f, back - front - 0.1f, rise + 0.2f, true, 1f, 6);
+        KelpCourses(r, side + 0.05f, w - 0.1f, front + 0.05f, back - front - 0.1f, rise + 0.2f, 2 + v.age % 2, v.age == 3);
+        EndPlates(r, mid, (x1 - x0) * 0.5f - member * 0.5f, back - 0.2f, spring, crown, float.NaN, 1f);
+        KitBuildings.Slab(r, KitPart.Wall, CityLooks.Opening, new Vector3(x0 + 0.4f, 0f, back - 0.45f), new Vector3(x1 - 0.4f, crown * 0.7f, back - 0.4f));
+        float benchX = v.door == 2 ? side + w - 1.75f : side + 0.3f;
+        float workZ = awning ? Inset + 0.5f : front - 0.1f;
+        KitBuildings.Slab(r, KitPart.Footing, Vertebra, new Vector3(benchX, 0f, workZ), new Vector3(benchX + 0.25f, 0.7f, workZ + 0.5f));
+        KitBuildings.Slab(r, KitPart.Footing, Vertebra, new Vector3(benchX + 1.15f, 0f, workZ), new Vector3(benchX + 1.4f, 0.7f, workZ + 0.5f));
+        KitBuildings.Slab(r, KitPart.Panel, Baleen, new Vector3(benchX - 0.05f, 0.7f, workZ - 0.05f), new Vector3(benchX + 1.45f, 0.78f, workZ + 0.55f));
+        float blockX = v.door == 2 ? side + 0.75f : side + w - 0.75f;
+        r.Begin(KitPart.Footing, Vertebra);
+        r.Add(SolidShape.Round, Vertebra, new Vector3(blockX, 0.3f, workZ + 0.3f), new Vector3(0.9f, 0.6f, 0.9f), Quaternion.identity);
+        for (int k = 0; k < 4; k++)
+        {
+            float x = x0 + 0.5f + k * 0.35f;
+            r.Begin(KitPart.Panel, Baleen);
+            r.Add(SolidShape.Box, Baleen, new Vector3(x, 0.9f, back - 0.9f), new Vector3(0.28f, 1.8f, 0.05f), Quaternion.Euler(-12f, 0f, 0f));
+        }
+        if (awning)
+        {
+            float az0 = Inset + 0.1f, az1 = front + 0.2f;
+            for (int s = -1; s <= 1; s += 2)
+            {
+                float px = mid + s * (w * 0.5f - 0.35f);
+                KitBuildings.Slab(r, KitPart.Footing, Vertebra, new Vector3(px - 0.2f, 0f, az0 - 0.2f), new Vector3(px + 0.2f, 0.25f, az0 + 0.2f));
+                KitParts.Beam(r, Rib, new Vector3(px, 0.25f, az0), new Vector3(px, 2.1f, az0), 0.12f);
+            }
+            KitParts.Beam(r, Rib, new Vector3(mid - w * 0.5f + 0.35f, 2.1f, az0), new Vector3(mid + w * 0.5f - 0.35f, 2.1f, az0), 0.12f);
+            float run = az1 - az0, fall = 2.45f - 2.15f, len = Mathf.Sqrt(run * run + fall * fall);
+            r.Begin(KitPart.ShingleRoof, Kelp);
+            r.Add(SolidShape.Box, Kelp, new Vector3(mid, (2.15f + 2.45f) * 0.5f, (az0 + az1) * 0.5f), new Vector3(w - 0.4f, 0.08f, len), Quaternion.Euler(Mathf.Atan2(fall, run) * Mathf.Rad2Deg * -1f, 0f, 0f));
+        }
+        r.Door(mid, WorkDoor, crown * 0.7f, z0);
+        r.Block(SolidShape.Prism, Kelp, new Vector3(side, 0f, z0), new Vector3(side + w, rise + 0.2f, z0 + d));
+    }
+
+    const int WorkshopGrowth = 88;
+    const float WorkAwningDeep = 1.8f, WorkDoor = 1.2f;
 }
