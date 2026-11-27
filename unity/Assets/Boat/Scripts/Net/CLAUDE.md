@@ -111,6 +111,9 @@ stops only this clone's build, by its path, never another clone's.
   (`Net/NetChartTest`); each machine logs each second its chart's text (a hash), its islands, whether it holds it and
   whether it sees the other hold it (`reports.chart`).
 - `city` (90, C40): both copies started with `-city` meet in the city's own scene (`../City/CLAUDE.md`).
+- `citywalk` (260, C40): both copies started with `-city -city-walk-street` walk the same 300 m of the city's route from
+  the quay to a street and say where each stands and sees the other (`CITY STREET`); the tool says whether both reached
+  the same street and how far each is from where the other sees it.
 - `fire` (170, X17): the host lays the ship and both board her; the guest lights a fire on her deck (its deed goes to
   the host); each machine logs the patches' hash every second and at every 40th patch step, how many burn and the bytes;
   90 s in the guest drops its patches and asks for the whole set; at 100 s both picture her deck from beside its middle

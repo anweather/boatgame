@@ -110,7 +110,7 @@ public class Sea : MonoBehaviour, ISeaSurface, IBreakingSea
             double now = GameClock.Now;
             if (settled && now == advancedTo && originX == advancedX && originZ == advancedZ && mixedSeed == seed
                 && mixedFlat == flat && Same(mixedWeather, weather)) return waves;
-            Mix(now);
+            using (Cost.Of("Sea.Mix")) Mix(now);
             waves.Set(energy, weather);
             if (flat) waves.count = waves.drawn = 0;
             waves.Advance(now, originX, originZ);
@@ -395,7 +395,11 @@ public class Sea : MonoBehaviour, ISeaSurface, IBreakingSea
 
     // The sea at a tick: for each band, the wind seas of the last minutes' winds, weighted by how long
     // that band remembers.
-    void Remember(long tick, float[] into) => waves.Remembered(past, tick * Tick, into, scratch);
+    void Remember(long tick, float[] into)
+    {
+        using var cost = Cost.Of("Sea.Remember");
+        waves.Remembered(past, tick * Tick, into, scratch);
+    }
 
     static bool Same(in SeaWeather a, in SeaWeather b) =>
         a.windStrength == b.windStrength && a.seaBelow == b.seaBelow && a.gusts == b.gusts && a.windToward == b.windToward && a.swellHeight == b.swellHeight
@@ -408,7 +412,7 @@ public class Sea : MonoBehaviour, ISeaSurface, IBreakingSea
         using (Cost.Of("Sea.Bend")) FindBend(ViewCamera());
         FollowStorms(ViewCamera());
         using (Cost.Of("Sea.Follow")) Follow(ViewCamera());
-        Publish();
+        using (Cost.Of("Sea.Publish")) Publish();
     }
 
     void DrawnFor(ScriptableRenderContext context, Camera cam)

@@ -105,8 +105,21 @@ islandmaker boats`; `menu` uses it (the Debug page's row); the player's code nev
   sailing round, 7.6 km, the middle 14.3 ms, the 99th percentile 25 ms, 180 frames over 33 ms led by the hulls'
   physics (about 15 ms), one of 988 ms outside our code. Not yet held: 16.6 ms is the PC's bar; this Mac's graphics
   card keeps most frames just over it at 2560x1440.
+- **Since C43 (1280x720, Mac build):** the city's scene leaves out the boats it has no use for, as the world's start
+  does (`CityScene.LeaveOut`: the motor canoe), and a stowed boat stills every hull under it (`Boat.Stow`: the stowed
+  canoe's outrigger float stepped), so one hull steps (the raft's; three before): the hulls' physics 3.4 to 1.3 ms a
+  frame, our own code on the main street 9.2 to 6.4 ms a frame (`CITY STAND <place>'s costs`, `Cost.Report`). Standing
+  on the main street the middle 19.0 ms, the worst 27.2 (the rest of the frame is this Mac's drawing); 300 m off the
+  middle 16.4, the worst 22.9; sailing round (7.6 km) the middle 14.9 ms, the 99th percentile 22.7, the worst 55.6 (988
+  before), 3 frames over 33 ms (180 before; `CITY SAIL costs`). Left: the sea's remembered waves (`Sea.Remember`, once a
+  second, about 14 ms in one frame and 164 ms the first time, at 10 s: the sky's past weather at 10 lags, cold), a
+  `Boat.LateUpdate` of 51 ms once while the raft is carried round, and the arrival's 208 ms frame (our code about 10 ms of
+  it; the rest outside our code, likely the city's meshes drawn for the first time).
 - **Two players** (`make/net.mjs <folder> 90 local city`): both started with `-city`, the host hosts and the guest joins
-  in the city's scene, each sees two players, both stand on the quay, the boats' copies within 0.93 m.
+  in the city's scene, each sees two players, both stand on the quay, the boats' copies within 0.93 m. Walking to the
+  same street (`make/net.mjs <folder> 260 local citywalk`, `-city-walk-street`): both walk the route's first 300 m from
+  the quay and reach Zen Street, each seen by the other 0.00 m from where it stands, 0.10 m apart; the copies of the
+  boats within 0.56 m and of the players within 0.49 m.
 
 - C42 (Mac, Editor, the measurer's own run): Mawas's plan in play has 223 streets, 327 plots, one square (its market,
   paved, one area of one), the spine slip from its head 1.9 m up to its foot 3.2 m under (3.2 m of water there by

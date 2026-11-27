@@ -217,7 +217,35 @@ public class CityScene : MonoBehaviour
             return counted.onStreets;
         });
         Laid = true;
+        Debug.Log("CITY hulls stepping: " + HullsStepping());
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY laid: {0} streets ({1:0} m, {4:0} m of them under the plan's line, {9:0} m laid by the plan over the ground as drawn), the waterfront ({8}), {2} squares, the quay, {5} buildings ({6} open over water) and {7} street signs over {3} frames; {10} door quays paved; the yard's cradle {11} blocks and {12} shores", Paving.streets, Paving.metres, Paving.squares, LaidFrames, Paving.wet, Blocks.blocks.Count, Blocks.open, SignsLaid, Waterfront, Paving.raised, Paving.doorQuays, Blocks.cradles, Blocks.shores));
+    }
+
+    public int LeftOut { get; private set; }
+
+    void LeaveOut()
+    {
+        var raft = Raft;
+        var ship = Ship;
+        var spare = new List<Boat>();
+        foreach (var b in Every<Boat>.All)
+            if (b != null && b != raft && b != ship && !b.ownRaft && !b.stowedAtStart && b.design.name != BoatDesign.Canoe.name && b.LashedTo == null) spare.Add(b);
+        foreach (var b in spare) b.gameObject.SetActive(false);
+        LeftOut = spare.Count;
+        if (spare.Count > 0) Debug.Log("CITY boats left out of the city's scene: " + string.Join(", ", spare.ConvertAll(b => b.name)));
+    }
+
+    public static string HullsStepping()
+    {
+        var said = new List<string>();
+        foreach (var h in Object.FindObjectsByType<Hull>(FindObjectsSortMode.None))
+            if (h.isActiveAndEnabled)
+            {
+                var b = h.GetComponentInParent<Boat>();
+                var rb = h.GetComponentInParent<Rigidbody>();
+                said.Add(string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0}{1}{2}", h.name, b != null && b.Stowed ? " (stowed)" : "", rb != null && rb.isKinematic ? " (kinematic)" : rb != null && rb.IsSleeping() ? " (asleep)" : ""));
+            }
+        return said.Count + ": " + string.Join(", ", said);
     }
 
     public Vector3 QuayMiddle()
@@ -348,6 +376,7 @@ public class CityScene : MonoBehaviour
 
     void Place()
     {
+        LeaveOut();
         var at = Berth(2.5f, out var turn);
         LayRaft(at, turn);
         Placed = true;

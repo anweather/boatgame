@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A scripted walk through the city in its own scene (C38; tools/measure/city/city.mjs --walk): the player walks a list of points on the ground (the core's route, CityNetwork.Route), looking at the next and moving ahead until within Reached of it; counts the metres walked over the ground, the samples off the streets (not on the city's bare ground, IslandPlan.bare: CityBare) and in the water (swimming), and stops as stuck when it has moved under StuckUnder in StuckFor seconds. A game started with -city-walk walks the city's route (RouteOf: from the quay by the core's route to the place farthest from the market and on to the place farthest from that) once it has arrived, and logs the end with the slowest frame since arriving (CITY WALK). One started with -city-stand instead stands (flown) on the main street's middle and 300 m off the quay's end, StandFor seconds each after StandSettle, and logs each one's frames (CITY STAND); one started with -city-sail carries the raft, the player aboard, once round the island SailOff past its ground at SailSpeed, looking at the city, and logs the frames (CITY SAIL).
+// A scripted walk through the city in its own scene (C38; tools/measure/city/city.mjs --walk): the player walks a list of points on the ground (the core's route, CityNetwork.Route), looking at the next and moving ahead until within Reached of it; counts the metres walked over the ground, the samples off the streets (not on the city's bare ground, IslandPlan.bare: CityBare) and in the water (swimming), and stops as stuck when it has moved under StuckUnder in StuckFor seconds. A game started with -city-walk walks the city's route (RouteOf: from the quay by the core's route to the place farthest from the market and on to the place farthest from that) once it has arrived, and logs the end with the slowest frame since arriving (CITY WALK). One started with -city-stand instead stands (flown) on the main street's middle and 300 m off the quay's end, StandFor seconds each after StandSettle, and logs each one's frames (CITY STAND); one started with -city-walk-street walks the route's first StreetMetres to a street and then says every SaysEvery where it stands and where it sees each other player (CITY STREET; tools/make/net.mjs's citywalk, two players walking to the same street); one started with -city-sail carries the raft, the player aboard, once round the island SailOff past its ground at SailSpeed, looking at the city, and logs the frames (CITY SAIL).
 public class CityWalk : MonoBehaviour
 {
     public const float Reached = 1.6f, StuckFor = 6f, StuckUnder = 0.5f, SampleEvery = 0.5f;
@@ -26,7 +26,7 @@ public class CityWalk : MonoBehaviour
     static void Listen()
     {
         var args = System.Environment.GetCommandLineArgs();
-        if (System.Array.IndexOf(args, Flag) < 0 && System.Array.IndexOf(args, StandFlag) < 0 && System.Array.IndexOf(args, SailFlag) < 0) return;
+        if (System.Array.IndexOf(args, Flag) < 0 && System.Array.IndexOf(args, StandFlag) < 0 && System.Array.IndexOf(args, SailFlag) < 0 && System.Array.IndexOf(args, StreetFlag) < 0) return;
         CityScene.Ready -= OnReady;
         CityScene.Ready += OnReady;
     }
@@ -34,6 +34,8 @@ public class CityWalk : MonoBehaviour
     public const string StandFlag = "-city-stand";
     public const float StandFor = 20f, StandSettle = 5f, SailOff = 200f, SailSpeed = 12f;
     public const string SailFlag = "-city-sail";
+    public const string StreetFlag = "-city-walk-street";
+    public const float StreetMetres = 300f, SaysEvery = 2f;
 
     static void OnReady(CityScene city)
     {
@@ -48,9 +50,63 @@ public class CityWalk : MonoBehaviour
             Begin(new List<Vector3>()).StartCoroutine(Stands(city));
             return;
         }
+        if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), StreetFlag) >= 0)
+        {
+            var toStreet = Begin(Within(RouteOf(city), StreetMetres));
+            toStreet.logs = true;
+            toStreet.StartCoroutine(SaySeen(city, toStreet));
+            Debug.Log("CITY STREET begun: " + toStreet.way.Count + " points, to " + StreetAt(city, toStreet.way[toStreet.way.Count - 1]));
+            return;
+        }
         var walk = Begin(RouteOf(city));
         walk.logs = true;
         Debug.Log("CITY WALK begun: " + walk.way.Count + " points");
+    }
+
+    public static List<Vector3> Within(List<Vector3> way, float metres)
+    {
+        var kept = new List<Vector3>();
+        float walked = 0f;
+        for (int i = 0; i < way.Count; i++)
+        {
+            if (i > 0) walked += Vector3.Distance(way[i - 1], way[i]);
+            kept.Add(way[i]);
+            if (walked >= metres) break;
+        }
+        return kept;
+    }
+
+    public static string StreetAt(CityScene c, Vector3 at)
+    {
+        var local = new Vector2(at.x - c.Centre.x, at.z - c.Centre.y);
+        CityStreet near = null;
+        float most = float.MaxValue;
+        foreach (var st in c.Plan.streets)
+        {
+            float d = st.way.Nearest(local, out _);
+            if (d < most)
+            {
+                most = d;
+                near = st;
+            }
+        }
+        return near != null ? (near.name ?? "a street without a name") : "no street";
+    }
+
+    static System.Collections.IEnumerator SaySeen(CityScene c, CityWalk walk)
+    {
+        while (!walk.Done && !walk.Stuck) yield return null;
+        while (true)
+        {
+            var me = Sailor.Mine;
+            var sb = new System.Text.StringBuilder();
+            if (me != null) sb.AppendFormat(System.Globalization.CultureInfo.InvariantCulture, "CITY STREET {0}: me at ({1:0.00}, {2:0.00}) on {3}", walk.Done ? "reached" : "STUCK", me.transform.position.x, me.transform.position.z, StreetAt(c, me.transform.position));
+            foreach (var n in NetSailor.All)
+                if (n != null && !n.IsOwner) sb.AppendFormat(System.Globalization.CultureInfo.InvariantCulture, "; another at ({0:0.00}, {1:0.00}) on {2}", n.Feet.x, n.Feet.z, StreetAt(c, n.Feet));
+            Debug.Log(sb.ToString());
+            float until = GameClock.Time + SaysEvery;
+            while (GameClock.Time < until) yield return null;
+        }
     }
 
     public static List<Vector3> RouteOf(CityScene c)
@@ -82,6 +138,7 @@ public class CityWalk : MonoBehaviour
         float start = Mathf.Atan2(raft.transform.position.z - c.Centre.y, raft.transform.position.x - c.Centre.x);
         float travelled = 0f, whole = 2f * Mathf.PI * round;
         var ms = new List<float>();
+        Cost.Report();
         int hitchesBefore = c.Hitches.Count;
         while (travelled < whole)
         {
@@ -98,6 +155,8 @@ public class CityWalk : MonoBehaviour
         raft.Body.isKinematic = false;
         ms.Sort();
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY SAIL round the island {0:0} m off its middle at {1:0} m/s, {2:0} m: {3} frames, the middle {4:0.0} ms, the 99th percentile {5:0.0} ms, the worst {6:0.0} ms, over 16.6 ms {7:0.0}%, frames over 33 ms {8}", round, SailSpeed, whole, ms.Count, ms[ms.Count / 2], ms[(int)(ms.Count * 0.99f)], ms[ms.Count - 1], 100f * ms.FindAll(x => x > 16.6f).Count / ms.Count, c.Hitches.Count - hitchesBefore));
+        var costs = Cost.Report().Split('\n');
+        Debug.Log("CITY SAIL costs: " + string.Join("\n", costs, 0, Mathf.Min(costs.Length, 14)));
         Debug.Log("CITY SAIL done");
     }
 
@@ -125,6 +184,7 @@ public class CityWalk : MonoBehaviour
             float until = GameClock.Time + StandSettle;
             while (GameClock.Time < until) yield return null;
             var ms = new List<float>();
+            Cost.Report();
             until = GameClock.Time + StandFor;
             while (GameClock.Time < until)
             {
@@ -133,6 +193,8 @@ public class CityWalk : MonoBehaviour
             }
             ms.Sort();
             Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY STAND {0}: {1} frames in {2:0} s, the middle {3:0.0} ms ({4:0} fps), the 99th percentile {5:0.0} ms, the worst {6:0.0} ms, over 16.6 ms {7:0.0}%", name, ms.Count, StandFor, ms[ms.Count / 2], 1000f / ms[ms.Count / 2], ms[(int)(ms.Count * 0.99f)], ms[ms.Count - 1], 100f * ms.FindAll(x => x > 16.6f).Count / ms.Count));
+            var rows = Cost.Report().Split('\n');
+            Debug.Log("CITY STAND " + name + "'s costs: " + string.Join("\n", rows, 0, Mathf.Min(rows.Length, 14)));
         }
         Debug.Log("CITY STAND done");
     }

@@ -40,7 +40,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   the one body at the float's place through `LashedBody`, its weight and the booms' in `BoatWeight`, the booms'
   load as `Boat.Strain` has it). **The village canoe has an outrigger** (B200): `BoatDesign.Float` 2 m out to port
   on two booms (`LashPlan.OutriggerAt`, `OutriggerBooms`), lashed at the start before the canoe stows
-  (`LashedAtStart` runs first); a lashed hull is stowed with its craft (`Boat.Stowed`). In still water it comes
+  (`LashedAtStart` runs first); a lashed hull is stowed with its craft (`Boat.Stowed`), and stowing a boat stills every hull under it (C40: before, the stowed canoe's outrigger float went on stepping its water forces, about 1 ms a frame). In still water it comes
   back from 60 degrees of heel either way, where the bare dugout goes over at 70 (`OutriggerTests`, core). The float is
   `awash` like the raft but has no sail, so it is never `IsTheRaft` (tools find the raft by `IsTheRaft`, never by
   `design.awash`). A jump (`LayOnSeaAgain`, `Castaway`'s placing: `Boat.Jumped`) and a body held kinematic put no

@@ -6,7 +6,7 @@ import { freshFolder, here, startGame, stopGames, toolSaves } from '../lib/machi
 import * as reports from '../lib/reports.mjs';
 import { take } from '../lib/lock.mjs';
 
-const usage = `node tools/make/net.mjs <folder> [seconds, default 40] [local|online] [dock|pull|warp|build|edge|save|tie|breeze|gust|washup|flax|sail|glass|jump|torch|prints|trunks|castles|shelf|rest|hands|ashore|sandhands|hurry|sleep|games|chart|fire|city|spar|lash|land|leave|haul|canoe|ship|boats|skips|version|washupfar|switches|own|moored|fly|far|farswap] [--three]
+const usage = `node tools/make/net.mjs <folder> [seconds, default 40] [local|online] [dock|pull|warp|build|edge|save|tie|breeze|gust|washup|flax|sail|glass|jump|torch|prints|trunks|castles|shelf|rest|hands|ashore|sandhands|hurry|sleep|games|chart|fire|city|citywalk|spar|lash|land|leave|haul|canoe|ship|boats|skips|version|washupfar|switches|own|moored|fly|far|farswap] [--three]
 The joiner takes the tiller and puts it hard over. Printed: how far apart the two have the raft at the same
 moment of the shared clock, whether each sees both players, the host's rudder and each one's blade as drawn.
 The reports, the logs and a few pictures from each are left in the folder. The save folder and the build's
@@ -49,6 +49,7 @@ const flags = {
   chart: { joiner: ['-net-test-chart'], hoster: ['-net-test-chart'], aboard: true },
   fire: { joiner: ['-net-test-fire'], hoster: ['-net-test-fire'], aboard: true },
   city: { joiner: ['-city'], hoster: ['-city'], aboard: false },
+  citywalk: { joiner: ['-city', '-city-walk-street'], hoster: ['-city', '-city-walk-street'], aboard: false },
   land: { joiner: ['-net-test-land'], hoster: ['-net-test-land'], aboard: true, apart: true },
   spar: { joiner: ['-net-test-spar'], hoster: ['-net-test-spar'], aboard: true },
   lash: { joiner: ['-net-test-lash'], hoster: ['-net-test-lash'], aboard: true },
@@ -131,6 +132,19 @@ try {
       const same = after === flags.joinerSave;
       console.log(`the joiner's own save after it quit: ${same ? 'the same text as before it joined' : `CHANGED (${after.length} chars)`}`);
       if (!same) code = 1;
+    }
+    if (mode === 'citywalk') {
+      const last = (log) => reports.linesOf(log).filter((l) => l.includes('CITY STREET ') && !l.includes('begun')).pop() ?? '';
+      const xz = (t) => (t ? t.slice(1, -1).split(', ').map(Number) : null);
+      const read = (line) => {
+        const me = line.match(/me at (\([^)]*\)) on ([^;]*)/);
+        const other = line.match(/another at (\([^)]*\)) on (.*)$/);
+        return { reached: line.includes('reached'), me: me ? xz(me[1]) : null, street: me?.[2], other: other ? xz(other[1]) : null, otherStreet: other?.[2] };
+      };
+      const h = read(last(logs.host)), c = read(last(logs.client));
+      const apart = (a, b) => (a && b ? Math.hypot(a[0] - b[0], a[1] - b[1]).toFixed(2) : 'not seen');
+      console.log(`the city walk: the host ${h.reached ? 'reached' : 'did NOT reach'} ${h.street ?? '?'}, the guest ${c.reached ? 'reached' : 'did NOT reach'} ${c.street ?? '?'}; the host where the guest sees it ${apart(h.me, c.other)} m off its own, the guest where the host sees it ${apart(c.me, h.other)} m off its own; the two ${apart(h.me, c.me)} m apart`);
+      if (!h.reached || !c.reached || h.street !== c.street || !c.other || !h.other) code = 1;
     }
     for (const l of reports.events(logs, out, path.sep)) console.log(l);
   }

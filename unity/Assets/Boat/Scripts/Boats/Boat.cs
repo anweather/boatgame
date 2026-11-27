@@ -75,6 +75,7 @@ public class Boat : MonoBehaviour
     public bool Stowed => LashedTo != null ? LashedTo.Stowed : stowed;
     readonly List<Renderer> hidden = new();
     readonly List<Collider> unsolid = new();
+    readonly List<Hull> stilled = new();
 
     public bool Resting { get; private set; }
     public const float RestAfter = 15f, RestStill = 0.3f;
@@ -200,9 +201,12 @@ public class Boat : MonoBehaviour
             foreach (var r in GetComponentsInChildren<Renderer>(true)) if (r.enabled) { r.enabled = false; hidden.Add(r); }
             foreach (var c in GetComponentsInChildren<Collider>(true)) if (c.enabled) { c.enabled = false; unsolid.Add(c); }
             if (Body != null) Body.isKinematic = true;
-            if (Hull != null) Hull.enabled = false;
+            stilled.Clear();
+            foreach (var h in GetComponentsInChildren<Hull>()) if (h.enabled) { h.enabled = false; stilled.Add(h); }
             return;
         }
+        foreach (var h in stilled) if (h != null) h.enabled = true;
+        stilled.Clear();
         if (Hull != null) Hull.enabled = true;
         foreach (var r in hidden) if (r != null) r.enabled = true;
         foreach (var c in unsolid) if (c != null) c.enabled = true;
