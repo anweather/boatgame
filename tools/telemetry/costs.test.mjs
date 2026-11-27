@@ -59,6 +59,7 @@ test('the report on a made-up history: a task, its merge, a week, checks and mer
   assert.deepEqual([b01.costedCommits, b01.minutes, b01.code, b01.checkMinutes, b01.mergeMinutes], [2, 40, 120, 15, 2]);
   assert.equal(b01.ite, 1500 + 5 * 150 + 0.1 * 2000000);
   assert.equal(rows.find((r) => r.id === 'B02').code, 0);
+  assert.equal(readHistory({ ref: 'main', cwd: dir, since: '2026-11-24' }).length, 3);
   const t03 = rows.find((r) => r.id === 'T03');
   assert.deepEqual([t03.costedCommits, t03.notHad], [0, 1]);
   assert.equal(rows.find((r) => r.id === 'T04').mergeMinutes, 20);

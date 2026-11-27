@@ -63,7 +63,7 @@ export function parseLog(text) {
 
 export function readHistory({ ref = 'origin/u1-sailing-test', since, cwd } = {}) {
   const args = ['log', ref, '--format=%x1e%H%x1f%P%x1f%aI%x1f%s%x1f%B%x1d', '--numstat', '--no-renames'];
-  if (since) args.push(`--since=${since}`);
+  if (since) args.push(`--since=${/^\d{4}-\d\d-\d\d$/.test(since) ? `${since}T00:00:00Z` : since}`);
   return parseLog(execFileSync('git', args, { cwd, encoding: 'utf8', maxBuffer: 1 << 30 }));
 }
 
