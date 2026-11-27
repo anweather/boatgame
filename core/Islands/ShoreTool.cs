@@ -99,12 +99,19 @@ public static class ShoreTool
         public Action<Vector2, int, float, float, float> Spot;
     }
 
-    public static void Draw(IslandShape shape, CityPlan plan, string path, Action<Overlay> more = null)
+    public static void Draw(IslandShape shape, CityPlan plan, string path, Action<Overlay> more = null, IEnumerable<Vector2> also = null)
     {
-        float r = plan.radius + PictureMargin;
+        var lo = plan.centre - Vector2.one * plan.radius;
+        var hi = plan.centre + Vector2.one * plan.radius;
+        foreach (var q in also ?? Enumerable.Empty<Vector2>())
+        {
+            lo = Vector2.Min(lo, q);
+            hi = Vector2.Max(hi, q);
+        }
+        float r = Mathf.Max(hi.x - lo.x, hi.y - lo.y) * 0.5f + PictureMargin;
         int n = Mathf.CeilToInt(2f * r / PictureMetre);
         var pic = new Picture(n, n);
-        var origin = plan.centre - new Vector2(r, r);
+        var origin = (lo + hi) * 0.5f - new Vector2(r, r);
         float line = CityShore.Floats(plan) ? float.NegativeInfinity : CityShore.Line(shape, plan);
         Vector2 World(int x, int y) => origin + new Vector2(x * PictureMetre, (n - 1 - y) * PictureMetre);
         (int x, int y) Pixel(Vector2 p) => (Mathf.RoundToInt((p.x - origin.x) / PictureMetre), n - 1 - Mathf.RoundToInt((p.y - origin.y) / PictureMetre));

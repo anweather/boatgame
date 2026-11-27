@@ -15,7 +15,7 @@ public sealed class CitySlip
 
 public static class CityYard
 {
-    public const float Step = 4f, BerthGrade = 1f / 24f, BerthSteepest = 1f / 9f, WaysGrade = 1f / 8f, FootBelow = 0.3f, Beyond = 8f, DredgeHalf = 10f, DredgeBelow = 0.6f, DoorStep = 1f, DoorHalf = 2f, PlotClear = 2f;
+    public const float Step = 4f, BerthGrade = 1f / 24f, BerthSteepest = 1f / 9f, WaysGrade = 1f / 8f, FootBelow = 0.3f, Beyond = 8f, DredgeHalf = 10f, DredgeBelow = 0.6f, DoorStep = 1f, DoorHalf = 2f, PlotClear = 2f, OnLand = 0.5f;
     public const string Square = "market";
 
     public static float FootDepth => ShipAccess.Draft + FootBelow;
@@ -52,6 +52,7 @@ public static class CityYard
         float ground = w.H(head, out bool lake);
         if (lake || ground < 0f || ground > HeadMost(p.depth)) return false;
         float run = Run(HeadHeight(ground), p.depth), half = p.BuildingWidth * 0.5f;
+        if (w.H(head + dir * (p.depth * OnLand)) < 0f) return false;
         for (float t = 0f; t <= run + Beyond; t += CityPlans.Cell)
             foreach (float s in new[] { -1f, 0f, 1f })
             {

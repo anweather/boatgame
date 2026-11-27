@@ -126,6 +126,7 @@ public static class CityLayouts
             if ((end - plan.market).magnitude > plan.marketRadius + 4f) Major(w, end, plan.market - (plan.market - end).normalized * plan.marketRadius, null, theme.uncut);
         }
         else Major(w, plan.quay + (plan.market - plan.quay).normalized * 8f, plan.market - (plan.market - plan.quay).normalized * plan.marketRadius, w.Name(1, theme.afloat ? "Gangway" : "Street"), theme.uncut || theme.afloat);
+        if (!theme.afloat) w.MarkCircle(plan.market, plan.marketRadius, CityWork.Kept);
         var great = theme.afloat ? Flagship(w) : GreatGround(w);
         w.greatAt = great;
         w.MarkCircle(plan.market, plan.marketRadius, CityWork.Kept);

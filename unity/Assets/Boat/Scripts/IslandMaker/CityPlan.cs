@@ -331,7 +331,7 @@ public sealed class CityWork
                     if (h > -CityPlans.BerthDepth || lake) return false;
                     continue;
                 }
-                if (p.type.water && !lake && (h >= -CityPlans.WaterfrontDeep || slip))
+                if (p.type.water && !lake && h >= -CityPlans.WaterfrontDeep)
                 {
                     if (h < CityPlans.PlotLowest) wetPoints++;
                     allPoints++;
@@ -563,6 +563,7 @@ public sealed class CityWork
                 Mark(a, b, oh, Road);
             }
         }
+        MarkCircle(plan.market, plan.marketRadius, Kept);
     }
 
     public void Mark(Vector2 a, Vector2 b, float half, byte state, byte only)

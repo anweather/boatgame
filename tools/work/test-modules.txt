@@ -49,6 +49,7 @@ ChartTests                       chart islandmaker
 CityBuildingsTests               islandmaker
 CityPlanTests                    islandmaker
 CityShoreTests                   islandmaker
+CityYardTests                    islandmaker
 CityThemesTests                  islandmaker
 CloudNoiseTests                  sky
 CoconutShyTests                  games

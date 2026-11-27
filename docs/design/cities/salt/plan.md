@@ -214,3 +214,8 @@ The user's answers of 2026-11-26 (the table of the nine: `docs/design/studies/ci
   0 of 751 (0%) after; game hours walked a person a day 1.56 (2.99) before, 1.59 (3.00) after (the most in brackets).
 - **The middle walk** between two doors 1.230 before, 1.223 after (the cross lanes 35 m apart).
 - **The yard:** its mending slip mends and refits but builds no ship: "this yard builds no ships".
+
+## Squares (C42)
+
+- **Squares promised:** 1: the market, the square where the great dikes cross (README.md). The plan lays it as a square (`CityArea` of kind `market`, the market's radius, at the
+  market; `CityYard.Squares`), so play paves it as one; before C42 no city's plan laid its market as a square.

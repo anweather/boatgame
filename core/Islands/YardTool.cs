@@ -27,6 +27,12 @@ public static class YardTool
             var (_, shape, sites, _) = CityTool.Settled(seed, which);
             var plan = sites.city;
             Console.WriteLine(Row(seed, shape, plan));
+            if (plan.slip != null) Console.WriteLine($"  the yard's head ({plan.slip.head.x:0}, {plan.slip.head.y:0}) at {plan.slip.headHeight:0.0} m, its foot ({plan.slip.foot.x:0}, {plan.slip.foot.y:0}); the city's middle ({plan.centre.x:0}, {plan.centre.y:0}), the market ({plan.market.x:0}, {plan.market.y:0}), the quay ({plan.quay.x:0}, {plan.quay.y:0})");
+            foreach (var p in plan.plots)
+            {
+                float d = p.Points(CityPlans.Cell, true).Min(q => (q - plan.market).magnitude);
+                if (d < plan.marketRadius * 0.9f) Console.WriteLine($"  in the square: {p.type.name} {p.type.role} at ({p.at.x:0}, {p.at.y:0}) {d:0.0} m from the market's middle, radius {plan.marketRadius}");
+            }
             foreach (var p in CityYard.DoorsOverWater(shape, plan)) Console.WriteLine($"  over water: {p.type.name} at ({p.at.x:0}, {p.at.y:0}), its door's step {shape.Height(CityYard.DoorStepAt(p)):0.00} m");
             if (folder != null) Draw(shape, plan, Path.Combine(folder, $"{plan.theme.id}-seed{seed}-{tag}.png"));
         }
@@ -65,6 +71,8 @@ public static class YardTool
         return $"| {plan.name} (seed {seed}) | {plan.theme.id} | {yardName} | {depth} | {way} | {holds} | {dredged} | {ship} | {Promised(plan.theme)} | {CityYard.SquaresLaid(plan)} | {CityYard.DoorsOverWater(shape, plan).Count} |";
     }
 
+    static bool HoldsAsLaid(IslandShape shape, CityPlan plan, CityPlot yard) => CityYard.Depth(shape, CityYard.Back(yard)) >= ShipAccess.Draft && CityYard.WayOut(shape, plan, CityYard.Back(yard)).Count > 0;
+
     static float Length(List<Vector2> way)
     {
         float t = 0f;
@@ -84,7 +92,12 @@ public static class YardTool
                 pic.Line(new[] { plan.slip.shipFrom, plan.slip.shipTo }, KitRecipe.ShipNeeds.x * 0.5f, 0.95f, 0.95f, 0.95f);
                 pic.Line(plan.slip.wayOut, 1f, 0.95f, 0.2f, 0.85f);
             }
+            if (plan.slip == null && plan.shipyard != null)
+            {
+                pic.Line(new[] { CityYard.Head(plan.shipyard), CityYard.Back(plan.shipyard) }, 1.5f, 0.75f, 0.55f, 0.95f);
+                pic.Spot(CityYard.Back(plan.shipyard), 4, HoldsAsLaid(shape, plan, plan.shipyard) ? 0.2f : 1f, HoldsAsLaid(shape, plan, plan.shipyard) ? 0.9f : 0.1f, 0.1f);
+            }
             foreach (var p in CityYard.DoorsOverWater(shape, plan)) pic.Spot(CityYard.DoorStepAt(p), 4, 1f, 0.1f, 0.1f);
-        });
+        }, new[] { plan.quay, plan.market, plan.quayEnd }.Concat(plan.shipyard != null ? new[] { CityYard.Head(plan.shipyard), CityYard.Back(plan.shipyard) } : new Vector2[0]).Concat(plan.slip != null ? new[] { plan.slip.foot } : new Vector2[0]));
     }
 }
