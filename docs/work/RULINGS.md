@@ -240,6 +240,7 @@ Shown that today's world (seed 1) has no bone city and that the chalk city, Rik,
 
 ## Answers that belong to no one city (the user, 2026-11-27)
 
+- None of the three test "stops" T105 proposed is set, for now: real separation between those modules is the better mend; revisit if builders report waiting on them.
 - Direct3D 11 as the Windows build's default: measure more first (several scenes with a storm and the city, three rounds each, and nothing looking different), then switch if it holds (T115).
 - After an update the game's first start closing after about 4 seconds and opening again by itself (T99: the old shader cache set aside) is fine for now; revisit when there is a proper updater.
 - At the ship's oars, for now, only the oars are seen, moving together; a place is left at each for a figure (a crew or spirits of the boat) once the world's people are built.
