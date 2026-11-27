@@ -89,6 +89,13 @@ the six `MadeIslands*` fixtures and `MadeLookTests` (swap the islands' source), 
 `StormSwellTests.ItCostsLittle` (times itself). Before raising the thread count, the islands' one-seed cache is the
 thing to change.
 
+**The long set** (`--settings core/Tests/long.runsettings`), once on the same machine, 2026-11-27: Editor 5 tests 3 min
+43 s, Landplan 4 in 3 min 46 s, Life 2 in 1 min 28 s, Islandmaker 29 in 27 min 55 s, Sea 10 in 30 min 49 s, Sky 37 in 37
+min 37 s, all passed but one; Boats was still running on one core when the run was stopped at two hours, so its long
+tests were not seen to end here. The one failure, `MadeIslandsBackgroundTests.AnOutlineAtOnceThenTheMadeIsland`
+(558 ms on the asker's thread against 370), times itself: it passed twice alone. A timed test can miss its limit with
+other projects' processes on the same cores, which no `[NonParallelizable]` prevents.
+
 Each project builds alone (`dotnet build core/Tests.<Module>`, from no `bin` or `obj` anywhere): the rest 9.1 s (it builds
 `core/World`, `core/Weather` and `core/SeaLook`), Boats 5.6, Editor 4.2, Far 3.3, Islandmaker 3.1, the others 1.9 to 2.9.
 
