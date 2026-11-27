@@ -114,6 +114,14 @@ islandmaker boats`; `menu` uses it (the Debug page's row); the player's code nev
   the guide does not say how a door is framed: a dark doorway on black baleen could not be seen); and with its back room
   (the variant's `extra`) the house 6.2 m deep and a room 2.2 m deep behind under two low ribs, which before never fitted
   a 5 x 9 plot. Pictures: `unity/Builds/pictures/C44/rib-house/`.
+- **Laid in the city (C44):** a plot whose type's recipe is in `CityBlocks.FromRecipe` (the rib house) is laid as its
+  recipe (`KitBuildings.Make`, at the building's footprint, seeded by its place, `PlotSeedFrom`), its corner at the
+  building's front edge and turned to look along `-front`, on its floor, over a footing to its foot where the floor stands
+  higher; its block's box stays its collider and its step stays. `CityHouses.Blocks` draws them all as one `KitMesh`
+  through `KitDrawn` ("Buildings from their recipes", a mesh a look). Mawas in play: 223 of 327 buildings, 211,796
+  triangles in 6 meshes (the blocks left 5,278). A build at 2560x1440 on the PC, standing on the main street 20 s: the
+  middle frame 3.2 ms, the 99th percentile 8.5, the worst 36.7 (as blocks 3.2, 8.3, 44.1); 300 m off 3.3, 13.3, 35.4 (3.3,
+  12.9, 41.1). `city.mjs --only house-lane`: the lane with the most houses along it.
 - Seen (Mac, Editor): the bone city's rib house's four variations (2,448 triangles), its kelp stall, oil lamp, bone
   bollard and jaw gate, each its recipe's shape. The kelp read near black: its colour (0.36, 0.32, 0.16) times the
   kit's thatch paint's bark texture; since, a look's material colour is its entry's colour divided by its paint texture's

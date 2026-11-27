@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A great city's buildings as plain shapes (C39): every plot of its plan (CityPlot) a block of its building's footprint (BuildingWidth by BuildingDepth, at the plot's Building, turned to its front) and its floors' height (FloorHigh a floor) standing on the lowest ground under it with its floor at the plan's (CityPlot.floor, raised to the shore's line by the water, C41; a step up to a door the floor lifts over the ground), with a roof (pitched along its frontage, flat on the great building and the market's) and a door on its front, the street the plan fronts it to; a plot that holds water (a shipyard, a floating or wading building) a roof on posts and no walls, so the water stays open; the yard on the plan's slip (CitySlip, C42) an open shed down its bed, each post on its own ground, and the ship's cradle along her keel's line (keel blocks and shores). Mesh data in the island's frame, a skin each for walls, roofs and doors, and a box a block for its collider. How much of a block lies on a street (OnStreets, against each street's own width) is counted, to be none.
+// A great city's buildings as plain shapes (C39): every plot of its plan (CityPlot) a block of its building's footprint (BuildingWidth by BuildingDepth, at the plot's Building, turned to its front) and its floors' height (FloorHigh a floor) standing on the lowest ground under it with its floor at the plan's (CityPlot.floor, raised to the shore's line by the water, C41; a step up to a door the floor lifts over the ground), with a roof (pitched along its frontage, flat on the great building and the market's) and a door on its front, the street the plan fronts it to; a type drawn from its kit recipe (FromRecipe, C44: the rib house) laid as that recipe instead, seeded by its place, on its floor over a footing to its foot, its box kept for the collider; a plot that holds water (a shipyard, a floating or wading building) a roof on posts and no walls, so the water stays open; the yard on the plan's slip (CitySlip, C42) an open shed down its bed, each post on its own ground, and the ship's cradle along her keel's line (keel blocks and shores). Mesh data in the island's frame, a skin each for walls, roofs and doors, and a box a block for its collider. How much of a block lies on a street (OnStreets, against each street's own width) is counted, to be none.
 public sealed class CityBlocks
 {
     public const float FloorHigh = 3f, RoofPitch = 0.55f, DoorWide = 1.2f, DoorHigh = 2.2f, PostThick = 0.3f, OpenHigh = 5f, FootSink = 0.5f, StepOver = 0.25f, StepDeep = 1.2f, ShedOver = 1f, ShedPostsEvery = 8f, CradleHigh = 0.6f, CradleEvery = 2f, CradleWide = 0.8f, CradleLong = 0.6f, ShoreEvery = 4f, ShoreHigh = 1.6f, ShoreThick = 0.25f;
@@ -25,6 +25,40 @@ public sealed class CityBlocks
             this.yaw = yaw;
             this.open = open;
         }
+    }
+
+    public readonly struct Laid
+    {
+        public readonly KitRecipe recipe;
+        public readonly Vector3 corner;
+        public readonly Quaternion turn;
+
+        public Laid(KitRecipe recipe, Vector3 corner, Quaternion turn)
+        {
+            this.recipe = recipe;
+            this.corner = corner;
+            this.turn = turn;
+        }
+    }
+
+    public static readonly HashSet<string> FromRecipe = new() { "rib house" };
+    public const float KitFootingOver = 0.05f;
+    public const int PlotSeedFrom = 83;
+
+    public readonly List<Laid> kits = new();
+
+    public static KitRecipe Recipe(CityPlot p, float w, float d, Vector2 mid)
+    {
+        if (p.type.kit == null || !FromRecipe.Contains(p.type.kit)) return null;
+        int seed = Mathf.FloorToInt(Seeded.Unit(PlotSeedFrom, Mathf.RoundToInt(mid.x * 4f), Mathf.RoundToInt(mid.y * 4f)) * 1e6f);
+        return KitBuildings.Make(p.type.kitCity, p.type.kit, w, d, seed);
+    }
+
+    public static float HighOf(KitRecipe r)
+    {
+        float high = 0f;
+        foreach (var b in r.block) high = Mathf.Max(high, b.at.y + b.size.y * 0.5f);
+        return high;
     }
 
     public readonly Skin walls = new(), roofs = new(), doors = new(), cradle = new();
@@ -69,11 +103,22 @@ public sealed class CityBlocks
             blocks.Add(new Block(new Vector3(mid.x, (foot + top) * 0.5f, mid.y), new Vector3(w, top - foot, d), yaw, true));
             return;
         }
-        Box(walls, new Vector3(mid.x, (foot + top) * 0.5f, mid.y), side, front, w, top - foot, d);
-        Roof(p, mid, side, front, w, d, top);
+        var recipe = Recipe(p, w, d, mid);
+        if (recipe != null)
+        {
+            var corner = mid + front * (d * 0.5f) + side * (w * 0.5f);
+            kits.Add(new Laid(recipe, new Vector3(corner.x, floorAt, corner.y), Quaternion.LookRotation(new Vector3(-front.x, 0f, -front.y))));
+            if (floorAt - foot > KitFootingOver) Box(walls, new Vector3(mid.x, (foot + floorAt) * 0.5f, mid.y), side, front, w, floorAt - foot, d);
+            top = floorAt + HighOf(recipe);
+        }
+        else
+        {
+            Box(walls, new Vector3(mid.x, (foot + top) * 0.5f, mid.y), side, front, w, top - foot, d);
+            Roof(p, mid, side, front, w, d, top);
+        }
         var door = mid + front * (d * 0.5f + 0.02f);
         float doorFoot = ground(door);
-        Quad(doors, new Vector3(door.x, Mathf.Max(floorAt, doorFoot), door.y), side, DoorWide, DoorHigh, front);
+        if (recipe == null) Quad(doors, new Vector3(door.x, Mathf.Max(floorAt, doorFoot), door.y), side, DoorWide, DoorHigh, front);
         if (floorAt - doorFoot > StepOver)
         {
             var step = mid + front * (d * 0.5f + StepDeep * 0.5f);
