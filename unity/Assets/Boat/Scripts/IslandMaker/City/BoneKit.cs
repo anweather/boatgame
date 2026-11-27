@@ -826,17 +826,19 @@ public static class BoneKit
         r.Block(SolidShape.Box, Kelp, new Vector3(bx, 0f, z0), new Vector3(bx + bay, 2.3f, z0 + d));
     }
 
-    static void CoursedFace(KitRecipe r, Vector3 lo, bool alongX, float length, float high, float outward, int seed, params Vector4[] gaps)
+    static void CoursedFace(KitRecipe r, Vector3 lo, bool alongX, float length, float high, float outward, int seed, params Vector4[] gaps) => CoursedFace(r, lo, alongX, length, high, outward, seed, CourseLong, gaps);
+
+    static void CoursedFace(KitRecipe r, Vector3 lo, bool alongX, float length, float high, float outward, int seed, float block, params Vector4[] gaps)
     {
         r.Begin(KitPart.Wall, Vertebra);
         int rows = Mathf.RoundToInt(high / CourseHigh);
         for (int j = 0; j < rows; j++)
         {
             float y0 = j * CourseHigh, y1 = y0 + CourseHigh - CourseJoint;
-            float shift = j % 2 == 0 ? 0f : CourseLong * 0.5f;
-            for (float a = -shift; a < length; a += CourseLong)
+            float shift = j % 2 == 0 ? 0f : block * 0.5f;
+            for (float a = -shift; a < length; a += block)
             {
-                float s = Mathf.Max(a, 0.02f), e = Mathf.Min(a + CourseLong - CourseJoint, length - 0.02f);
+                float s = Mathf.Max(a, 0.02f), e = Mathf.Min(a + block - CourseJoint, length - 0.02f);
                 if (e - s < 0.1f) continue;
                 if (System.Array.Exists(gaps, g => e > g.x && s < g.y && y1 > g.z && y0 < g.w)) continue;
                 float proud = CourseProud * (0.6f + 0.8f * Seeded.Unit(seed, j * 97 + Mathf.RoundToInt(a * 10f)));
@@ -1102,23 +1104,54 @@ public static class BoneKit
 
     static void BoneStore(KitRecipe r)
     {
-        float w = r.frontage - Inset * 2f, d = r.depth - Inset * 2f, x0 = Inset, z0 = Inset, high = 5.2f, thick = 0.6f, rise = Mathf.Min(3.2f, w * 0.35f);
-        float door = w * 0.5f;
+        var v = r.variant;
+        float grown = Seeded.Unit(r.seed, StoreGrowth), other = Seeded.Unit(r.seed, StoreGrowth + 1);
+        float w = r.frontage - Inset * 2f, d = r.depth - Inset * 2f, x0 = Inset, z0 = Inset, high = 5.2f, thick = 0.6f, rise = Mathf.Min(Mathf.Lerp(2.9f, 3.4f, grown), w * 0.35f);
+        float door = w * 0.5f, apart = Mathf.Lerp(2.6f, 3.4f, other);
         var front = new[] { new KitOpening(door - 1.1f, 2.2f, 2.6f), new KitOpening(door - 0.8f, 1.6f, 1.5f, 3.2f), new KitOpening(1.2f, 0.4f, 0.8f, 1.4f), new KitOpening(w - 1.6f, 0.4f, 0.8f, 1.4f) };
         var sides = new System.Collections.Generic.List<KitOpening>();
-        for (float z = 2f; z < d - 2f; z += 3f) sides.Add(new KitOpening(z, 0.4f, 0.8f, 3.6f));
+        for (float z = 2f; z < d - 2f; z += apart) sides.Add(new KitOpening(z, 0.4f, 0.8f, 3.6f));
         KitBuildings.Shell(r, Vertebra, null, null, x0, z0, w, d, high, thick, 0f, front, null, sides.ToArray(), sides.ToArray());
-        KitParts.Beam(r, Rib, new Vector3(x0 + 0.2f, 2.9f, z0 - 0.05f + thick * 0.5f), new Vector3(x0 + w - 0.2f, 2.9f, z0 - 0.05f + thick * 0.5f), 0.22f, false);
-        for (float z = z0 + 0.5f; z < z0 + d; z += (d - 1f) / 3f)
-            KitParts.Arch(r, Rib, null, x0 + 0.3f, x0 + w - 0.3f, z, 0.3f, high, 0f, rise - 0.2f, 0.3f);
-        KitParts.ShingleRoof(r, Kelp, Baleen, new Vector3(x0 - 0.2f, high, z0), w + 0.4f, d, rise, true);
-        var hook = new Vector3(x0 + door, high + rise * 0.55f, 0.15f);
-        KitParts.Beam(r, Rib, new Vector3(x0 + door, high + rise * 0.55f, z0 + 2.2f), hook, 0.22f, false);
-        KitParts.Beam(r, CityLooks.Rope, hook, hook - Vector3.up * 3f, 0.03f);
-        r.Door(x0 + door, 2.2f, 2.6f, z0);
+        var frontGaps = System.Array.ConvertAll(front, o => new Vector4(o.at, o.at + o.wide, o.sill, o.sill + o.high));
+        var sideGaps = sides.ConvertAll(o => new Vector4(thick + o.at, thick + o.at + o.wide, o.sill, o.sill + o.high)).ToArray();
+        CoursedFace(r, new Vector3(x0, 0f, z0), true, w, high, -1f, r.seed, frontGaps);
+        CoursedFace(r, new Vector3(x0, 0f, z0 + d), true, w, high, 1f, r.seed + 1, StoreBlock);
+        CoursedFace(r, new Vector3(x0, 0f, z0), false, d, high, -1f, r.seed + 2, StoreBlock, sideGaps);
+        CoursedFace(r, new Vector3(x0 + w, 0f, z0), false, d, high, 1f, r.seed + 3, StoreBlock, sideGaps);
+        KitParts.Beam(r, Rib, new Vector3(x0 + 0.2f, 2.9f, z0 - 0.12f), new Vector3(x0 + w - 0.2f, 2.9f, z0 - 0.12f), 0.24f, false);
+        float dx = x0 + door;
+        KitParts.Post(r, Rib, new Vector3(dx - 1.18f, 0f, z0 - 0.1f), 2.6f + Lintel, 0.16f);
+        KitParts.Post(r, Rib, new Vector3(dx + 1.18f, 0f, z0 - 0.1f), 2.6f + Lintel, 0.16f);
+        KitBuildings.Slab(r, KitPart.Beam, Rib, new Vector3(dx - 1.4f, 2.6f, z0 - 0.2f), new Vector3(dx + 1.4f, 2.6f + Lintel, z0 + 0.02f));
+        KitBuildings.Slab(r, KitPart.Beam, Rib, new Vector3(dx - 0.95f, 3.05f, z0 - 0.3f), new Vector3(dx + 0.95f, 3.2f, z0 + 0.02f));
+        KitBuildings.Slab(r, KitPart.Beam, Rib, new Vector3(dx - 0.95f, 4.7f, z0 - 0.15f), new Vector3(dx + 0.95f, 4.82f, z0 + 0.02f));
+        float front0 = z0 + 0.3f, back0 = z0 + d - 0.3f, half = w * 0.5f - 0.3f;
+        for (int i = 0; i < 4; i++)
+        {
+            float z = front0 + (back0 - front0) * i / 3f;
+            bool end = i == 0 || i == 3;
+            KitParts.Arch(r, Rib, null, x0 + 0.3f + (end ? 0f : UnderKelp), x0 + w - 0.3f - (end ? 0f : UnderKelp), z, 0.3f, high, 0f, rise - 0.2f - (end ? 0f : UnderKelp), 0.3f);
+        }
+        float roofFrom = front0 + 0.2f, roofDeep = back0 - front0 - 0.4f;
+        KitParts.ShingleRoof(r, Kelp, null, new Vector3(x0 - 0.2f, high, roofFrom), w + 0.4f, roofDeep, rise, true, 1f, 6);
+        KelpCourses(r, x0 - 0.2f, w + 0.4f, roofFrom, roofDeep, rise, 2 + v.age % 3, false, high);
+        GablePlates(r, x0 + w * 0.5f, half - 0.15f, front0 + 0.2f, high, rise - 0.45f, true, MatBehind);
+        GablePlates(r, x0 + w * 0.5f, half - 0.15f, back0 - 0.2f, high, rise - 0.45f, true, -MatBehind);
+        float hy = high + rise * 0.45f;
+        var hook = new Vector3(dx, hy, 0.15f);
+        KitParts.Beam(r, Rib, new Vector3(dx, hy, front0 + 2.2f), hook, 0.3f, false);
+        KitParts.Beam(r, Rib, new Vector3(dx, high - 0.6f, z0 - 0.05f), new Vector3(dx, hy - 0.05f, 0.5f), 0.18f);
+        KitParts.Beam(r, CityLooks.Rope, hook, hook - Vector3.up * 2.6f, 0.04f);
+        r.Begin(KitPart.Panel, Baleen);
+        r.Add(SolidShape.Box, Baleen, hook - Vector3.up * 3f, new Vector3(0.7f, 0.8f, 0.12f), Quaternion.identity);
+        r.Door(dx, 2.2f, 2.6f, z0);
         r.Block(SolidShape.Box, Vertebra, new Vector3(x0, 0f, z0), new Vector3(x0 + w, high, z0 + d));
         r.Block(SolidShape.Prism, Kelp, new Vector3(x0 - 0.2f, high, z0), new Vector3(x0 + w + 0.2f, high + rise, z0 + d));
     }
+
+    const int StoreGrowth = 100;
+    const float StoreBlock = 3.1f;
+
 
     static void BoneGarden(KitRecipe r)
     {
