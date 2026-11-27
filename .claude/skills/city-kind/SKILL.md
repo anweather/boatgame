@@ -1,41 +1,97 @@
 ---
 name: city-kind
-description: Draw one kind of a great city's thing (a building type, a piece of furniture, a street's surface) from its kit recipe, check it against that city's design guide line by line, picture it with its variations, and show the user before the next kind. Use whenever a builder works on how a city's buildings, furniture or streets look (C44, C45 and the nine cities after them). The user's rule, 2026-11-27: "follow the architecture guide for the city. Let's do one building at a time ... a dedicated scene per building type ... 4 variations of the common buildings ... We are gonna do this a lot."
+description: Draw one kind of a great city's thing (a building type, a piece of furniture, a street's surface) from its kit recipe, check it against that city's design guide line by line, picture it with its variations, lay it in the city, and show the user before the next kind. Use whenever a builder works on how a city's buildings, furniture or streets look (C44, C45 and the nine cities after them). The user's rule, 2026-11-27: "follow the architecture guide for the city. Let's do one building at a time ... a dedicated scene per building type ... 4 variations of the common buildings ... We are gonna do this a lot."
 ---
 
 # One kind of a city's thing at a time
 
 The rule is `docs/work/RULINGS.md`, "How a city's buildings are drawn": the city's guide (`docs/design/cities/<city>/`)
-wins over a recipe, and a difference is said. A kind is done, pictured and shown before the next one starts.
+wins over a recipe, and a difference is said. A kind is done, pictured and shown before the next one starts. Take the
+kinds commonest first: the guide's architecture page gives each type's count on the city's seed (the bone city on seed
+13: the rib house 222 of 328, the kelp hut 73, the rest one or two each); the city's scene counts the plan in play
+(`CityScene.Instance.Plan.plots` by `type.kit`).
+
+## A common type: four blueprints, each mirrored (the user, 2026-11-27, `docs/work/RULINGS.md`)
+
+- **Four blueprints** that plainly differ in plan and outline: "two that are one storey and two that are two storey, or
+  whatever the equivalent for that particular region of the world is". Find the city's equivalent in its
+  `architecture.md` and say which lines each rests on; never invent a form the guide would not allow. If the guide gives
+  fewer than four, say so and propose the lines it would need (the user decides). The bone city's rib house: low (two
+  arches), tall (three, 3.6 m against 3 m), and each with or without its back room under two low ribs (the guide's
+  "sometimes"). Its kelp hut: the guide gives one plan (a round hut with its porch), so no blueprints yet.
+- **A blueprint is the variant's `tall` and `extra`** (`KitBlueprints`, `IslandMaker/City/`): `KitBlueprints.Fits` names
+  each common type's rule for whether a blueprint fits a plot (the rib house's back room needs 8.4 m of depth inside its
+  plot). The recipe must make each of the four plainly different from the street.
+- **Each laid either hand:** eight. `KitMesh.Add(recipe, corner, turn, mirrored: true)` lays a recipe left for right.
+  A symmetric house's mirror differs only where it is not symmetric (the rib house: its door's side): say so.
+- **The seed's small differences on top** (the door's place, the roof's age, the courses, the width), so no two in a
+  street look stamped.
+- **A street picks** for each plot the seed's first blueprint and hand that fits it and that no neighbour of its type
+  within `KitBlueprints.Beside` (12 m) has, where another fits (`KitBlueprints.Pick`; `CityBlocks.Recipe` in play).
+- **Its sheet:** `kit.mjs ... --types "<type>" --blueprints`: the four and their mirrors side by side (`-blueprints`,
+  `-blueprints-street`), then a street of twenty laid plot against plot as the city picks them (`-street20` from the
+  quarter, `-street20-along` walking down it), the picks printed.
 
 ## Each kind
 
-1. **Read its lines in the guide.** `architecture.md` for a building type, `furniture.md` for a piece or the street's
-   things, `materials.md` for what each part is made of and its colour. Copy the lines that describe the kind into the
-   task's notes: they are the checklist.
+1. **Read its lines in the guide.** `architecture.md` for a building type (its row in the table and any paragraph on
+   it), `furniture.md` for a piece or the street's things, `materials.md` for what each part is made of and its colour.
+   Copy the lines that describe the kind: they are the checklist, one line each, read back at step 5.
 2. **Find its recipe.** The kit city's types and furniture are in
    `unity/Assets/Boat/Scripts/IslandMaker/City/<Theme>Kit.cs` (`KitBuildings.City("<kit id>")`, `.types` and
-   `.furniture`; a type's name is the recipe's, e.g. "rib house", "kelp stall"). Its sheet without Unity:
-   `dotnet run --project core/Islands -c Release -- buildings <city> <folder>`.
-3. **Draw it in play, alone, with its variations:**
-   `node tools/measure/city/kit.mjs <folder> <city> --types "<type>"` (four variations as a street of them takes them
-   from the city's seed, the row from the quarter, its street side and 100 m, each close from the quarter and its corner,
-   all beside a 1.8 m post; it prints what each variation is: look that the four really differ, as a recipe that reads
-   none of its variant draws one house four times) or
-   `--no-types --furniture "<piece>,<piece>"` (each beside a 1.8 m post). It lays them on a bare pad over the sea in the
-   city's own scene and prints each kind's triangles and looks. The recipe is drawn by `City/KitDrawn` from
-   `IslandMaker/City/KitMesh` (`unity/Assets/Boat/Scripts/City/CLAUDE.md`, "Drawing a kit recipe").
-4. **Check it against the guide's lines**, one by one, from the pictures: each line kept, missed, or different (and
-   why). Mend the recipe where it differs and it is the recipe's fault (the core: `CityBuildingsTests` and
-   `KitMeshTests` must still pass); say where the guide is silent.
-5. **Pictures for the user:** the kind's sheet (`python tools/views/sheet.py <folder>` or a sheet of the kind's own
-   pictures), sent with the checklist's result. Wait for the user's word before the next kind when the curator says so.
-6. **Then in the city:** the kind laid where the plan puts it (`CityScene`), pictured in place
-   (`node tools/measure/city/city.mjs <folder> --only <views>`), its count and its cost (triangles, the frame on the main
-   street in a build: `-city -city-stand`).
+   `.furniture`; a type's name is the recipe's, e.g. "rib house", "kelp stall"; its method is the `KitType`'s last
+   argument). Read which of its variant's fields it uses (`r.variant`: `tall`, `door`, `extra`, `age`) and whether
+   it reads `r.seed`. Its sheet without Unity: `dotnet run --project core/Islands -c Release -- buildings <city> <folder>`.
+3. **Pictures before, in its own scene:**
+   `node tools/measure/city/kit.mjs unity/Builds/pictures/<task>/<kind>/before <city> --types "<type>"`. It lays the
+   four variations a street of them takes from the city's seed (`KitBuildings.Variants`, `--seed`), side by side on a
+   bare pad off the quay in the city's scene under the game's own sky, beside a 1.8 m post, and pictures the row from
+   the quarter, its street side (`-street`) and 100 m off (`-100m`), and each variation close (`-<n>`) and from its
+   corner (`-<n>-corner`); it prints what each variation is, its triangles and looks. Furniture: `--no-types
+   --furniture "<piece>,<piece>"`. Look at every picture yourself.
+4. **Mend the recipe** (the core: plain C#, no Unity), by the checklist. What the first two kinds needed, to look for
+   first in the next:
+   - **The four were one.** A recipe that reads none of its variant's fields, or whose field changes nothing seen
+     (bone's rib house never read `age`; its `extra` back room never fitted the plot), draws one building four times.
+     Make every field change the silhouette from the street, and size it by the seed too
+     (`Seeded.Unit(r.seed, <a new number>)`: the low rib house 0.78 to 0.95 of its plot's width and 5.4 to 6.8 m
+     long, the tall one the whole plot), so a street of them varies and the guide's taller kind is plainly bigger.
+   - **The door could not be seen.** A dark opening on a dark panel, or inside a sloped roof or a cone, vanishes:
+     frame it in a light part where the guide allows (the rib house's white rib jambs and lintel) and stand it in front
+     of the slope (the kelp hut's opening at the heap's foot); its porch against it, not a step away.
+   - **A dark panel read as one flat slab.** Split it into the guide's own pieces with gaps over something paler (the
+     baleen plates over a rye mat), ragged tops and a light rail across, so the pieces show at 10 m by day.
+   - **A part shown where the guide covers it, or hidden where the guide shows it.** The kelp is laid over the ribs:
+     only the end arches show; the kelp hut's rib tips cross above its point.
+   - **A smooth solid where the guide says courses or heaped:** a few proud bands or stacked layers (`KelpCourses`, the
+     hut's layer cones), counted by `age`.
+   Where the guide is silent (how a door is framed, what holds the plates), the recipe chooses: say so in the commit.
+   Then `dotnet test core/Tests.<the city's project>` (the island maker's: `CityBuildingsTests`, `KitMeshTests`, the
+   likeness bound) and `node tools/check/picked.mjs <base> --run` before the push.
+5. **Pictures after**, the same command into `.../<kind>/after`; `python tools/views/sheet.py <folder>` in each makes
+   `sheet.png`. Read the checklist back against them: each line kept, missed or different, and why. Picture again until
+   it holds; two or three rounds is usual.
+6. **Lay it in the city:** add its type's recipe name to `CityBlocks.FromRecipe` (`unity/Assets/Boat/Scripts/City/`):
+   every plot of it is then drawn from its recipe in place of its block, seeded by its place, its block kept as its
+   collider. Picture the city before and after (`node tools/measure/city/city.mjs <folder> --only
+   main-street,house-lane,quay,sea-300m`; `house-lane` is the lane with the most houses along it: the plan's
+   `back-lane` and `mora-lane` may have none), walk it (`--walk`: still reaches its end), count what is drawn from
+   recipes and their triangles in Play mode (`CityScene.Instance.Blocks.kits`, the "Buildings from their recipes"
+   meshes), and time it in a build: `node tools/make/build.mjs`, then `node tools/measure/city/stand.mjs
+   unity/Builds/<task>/stand.log` (the main street and 300 m off, 20 s each, against 16.6 ms). For a before that is
+   blocks, take the type out of `FromRecipe` for that run only.
+7. **Commit and push** the task branch: one commit for the kind's recipe, one for laying it in the city, each saying
+   the guide's lines it keeps and those it does not; the pictures' folders named in it. Put a note on the task's issue
+   (`node tools/work/backlog.mjs report <id> <file>`) with the pictures' paths first, and wait for the user's word when
+   the curator says so.
 
 ## Kept the same each time
 
-- One commit a kind, saying the guide's lines it keeps and those it does not.
-- Pictures under `unity/Builds/pictures/<task>/`, never in git; the sheet sent to the user.
-- A change to `KitMesh` or `KitDrawn` serves both machines: say it to the curator.
+- Pictures under `unity/Builds/pictures/<task>/<kind>/before|after` and `.../city/before|after`, never in git.
+- `KitMesh`, `KitDrawn` and `KitParts` serve both machines: a fault in them (the kit roof's dark slivers where its
+  facets meet, `KitParts.ShingleRoof`: each facet a box exactly its length, so the outer corners of every bend and the
+  ridge leave a thin V open) goes to the curator, not mended in a kind's task.
+- Opening the Editor on another branch re-saves some of the kit's materials (`unity/Assets/Boat/Materials`): put them
+  back (`git checkout -- unity/Assets/Boat/Materials`) before a commit.
+- A script edited while a tool has the Editor in Play mode stops that tool: edit between runs.
+- The pictures are the Editor's Play mode; the frame time is the build's.

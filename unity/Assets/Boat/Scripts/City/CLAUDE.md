@@ -122,6 +122,19 @@ islandmaker boats`; `menu` uses it (the Debug page's row); the player's code nev
   triangles in 6 meshes (the blocks left 5,278). A build at 2560x1440 on the PC, standing on the main street 20 s: the
   middle frame 3.2 ms, the 99th percentile 8.5, the worst 36.7 (as blocks 3.2, 8.3, 44.1); 300 m off 3.3, 13.3, 35.4 (3.3,
   12.9, 41.1). `city.mjs --only house-lane`: the lane with the most houses along it.
+- **The kelp hut (C44, 74 plots in play):** six ribs leaning together whose tips cross white above the kelp's point, the
+  kelp heaped in one to three layers by the roof's age on a ring of vertebrae, a porch of two little rib arches under a
+  kelp mat against the hut before a dark doorway at the heap's foot (inside the heap it could not be seen); sized 0.8
+  to 1 of its room by the seed and set left, middle or right on its plot. Laid in the city with the rib house: 297 of 327
+  buildings from their recipes, 254,218 triangles; the walk still reaches its end (2,934 m, 13 of 1,743 half-seconds off
+  the streets, none in the water). A raised hut stands on a footing of its whole plot's rectangle, which reads as a white
+  slab under a round hut (not mended).
+- **Four blueprints, each mirrored (C44, the user's rule):** `IslandMaker/City/KitBlueprints` (plain): a common type's
+  blueprint is its variant's `tall` and `extra`, `Fits` its rule for a plot, `Pick` a street's choice (never the same
+  blueprint and hand as a neighbour of its type within `Beside`, 12 m, where another fits); `CityBlocks.Recipe` lays the
+  rib house so, any other recipe type mirrored by the seed. `kit.mjs --blueprints` pictures the eight and a street of
+  twenty. The kelp hut has none: its guide line gives one plan.
+- **Its frames in a build:** `node tools/measure/city/stand.mjs <log>` (after `make/build.mjs`).
 - Seen (Mac, Editor): the bone city's rib house's four variations (2,448 triangles), its kelp stall, oil lamp, bone
   bollard and jaw gate, each its recipe's shape. The kelp read near black: its colour (0.36, 0.32, 0.16) times the
   kit's thatch paint's bark texture; since, a look's material colour is its entry's colour divided by its paint texture's
