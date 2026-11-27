@@ -22,7 +22,6 @@ public static class SceneKit
             AssetDatabase.CreateAsset(m, path);
         }
         m.shader = shader;
-        if (shader != null && shader.name == "Boat/Kit") m.SetShaderPassEnabled("MotionVectors", false);
         if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", color);
         if (m.HasProperty("_Color")) m.SetColor("_Color", color);
         if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", smoothness);
