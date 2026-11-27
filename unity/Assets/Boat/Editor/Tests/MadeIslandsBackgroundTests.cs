@@ -3,10 +3,12 @@ using System.Diagnostics;
 using NUnit.Framework;
 using UnityEngine;
 
-// The island maker's islands made off the asker's thread (I12): asked for, an island not yet made is given at once as its recipe's outline, and made by the source's workers, nearest the focus first; then the plan gives the coarse island (I14), and the whole made island within its reach of the focus.
+// The island maker's islands made off the asker's thread (I12): asked for, an island not yet made is given at once as its recipe's outline, and made by the source's workers, nearest the focus first; then the plan gives the coarse island (I14), and the whole made island within its reach of the focus. The asker's own cost is each stand-in's peak sampled on its recipe's shape (I16, about 1 ms each; T101: 220 ms for the 40 km ask, where the 100 ms held before I16 was for the outlines alone).
 [Category("Long")]
 public class MadeIslandsBackgroundTests
 {
+    public const double AskedMs = 100.0, AStandInsPeakMs = 2.0;
+
     [TearDown]
     public void Stop() => MadeIslands.Stop();
 
@@ -19,13 +21,15 @@ public class MadeIslandsBackgroundTests
         var near = new List<IslandPlan>();
         IslandPlan.Near(1, city, 3000f, near);
         var clock = Stopwatch.StartNew();
-        IslandPlan.Near(1, city + new Vector2(30000f, 0f), 40000f, new List<IslandPlan>());
+        var all = new List<IslandPlan>();
+        IslandPlan.Near(1, city + new Vector2(30000f, 0f), 40000f, all);
         double askedMs = clock.Elapsed.TotalMilliseconds;
+        int standIns = all.FindAll(p => p.outline).Count;
         var first = near.Find(p => (p.centre - city).magnitude < 1f);
         Assert.That(first, Is.Not.Null);
         Assert.That(first.outline, Is.True);
         Assert.That(first.made, Is.Null);
-        Assert.That(askedMs, Is.LessThan(100.0), "asking for every island within 40 km makes none on the asker's thread");
+        Assert.That(askedMs, Is.LessThan(AskedMs + standIns * AStandInsPeakMs), $"asking for every island within 40 km makes none on the asker's thread, only {standIns} stand-ins, each with its peak sampled (I16)");
         int changes = IslandPlan.Changes;
         double coarseAt = -1;
         while (clock.Elapsed.TotalSeconds < 120)

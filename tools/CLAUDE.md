@@ -661,8 +661,11 @@ added to the core must not touch the engine; one that does breaks
   Measured again in Unity on 2026-11-21 (T20, `measure/sea/swell.mjs` and `measure/sea/glass.mjs` on the Mac; `unityKept`): the swell held
   within 20% of the core's at every heading but the roll on the quarter (+32%), astern (+24%) and the pitch abeam
   (+40%, the smallest number); the calm and the way before the wind apart for the reasons `docs/work/how-we-work.md`'s
-  check layers name, and the table marks those lines "named (T20)". `QuickRunTests` still hold the core to its own
-  T16 agreement (the way 1.09 and 1.01, the calm's second 10 s 0.61).
+  check layers name, and the table marks those lines "named (T20)". `QuickRunTests` still hold the core's first crossing
+  and the calm's second 10 s (0.61) to the T16 agreement; since T101 (2026-11-26) the way before the wind is held to the
+  core's own numbers after B322 moved the raft's mast forward (1.06, 1.16, 1.15, 1.21 m/s within 5%; before it 1.17,
+  1.19, 1.18, 1.14, and the quarter's 1.18 already broke the old 15% of Unity's 1.01), and the calm's coasting may
+  rise by the swell's to and fro (0.02 m/s) from one 10 s to the next (after B322 0.31 then 0.32).
   It does not replace the Unity scripted run: it comes before it.
 - **The crossing's wind and sea (T28):** `check/sailing.mjs cross` (`QuickRun.Cross`) sails in `CrossingSea`
   (`core/World`): every `WindEvery` (10 s) at the boat's place the wind as play's sky feels it
