@@ -1101,7 +1101,7 @@ public static class BoneKit
     const float OpeningIn = 0.04f;
     const int ParapetFrom = 120, QuoinFrom = 121, DrumFrom = 122;
     const float DrumApart = 0.47f;
-    const float QuoinIn = 0.18f, SellerParapet = 0.68f, CourseHigh = 0.43f, CourseLong = 0.62f, CourseJoint = 0.05f, CourseProud = 0.07f, CourseBed = 0.2f;
+    const float QuoinIn = 0.18f, SellerParapet = 0.68f, CourseHigh = 0.43f, CourseLong = 0.62f, CourseJoint = 0.09f, CourseProud = 0.1f, CourseBed = 0.2f;
 
 
     static void BaleenMaker(KitRecipe r)
