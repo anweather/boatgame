@@ -362,6 +362,11 @@ The owner chose a game rule for the one rower into a fresh wind: "The wheel stee
 - **Not reached:** under sail nobody rows, or she makes over the grip speed, so nothing changes; the storm table has no
   rower (`Oars.pullers` 0) and was not run again.
 
+- **Checked:** `dotnet test core` 1,023 of 1,023; the long ShipOarsTests, ShipSailsTests, ShipSpeedTests, WheelTests,
+  ShipPlanTests and ShipFloodTests all pass but `SheTurnsAndStopsByOarsAndMakesWayIntoTheWind` (one rower -0.4 knots,
+  and 40 degrees off -0.1: it failed on both before, -0.3 and 0.2). Under sail her lines are B339's: 9.6, 9.1, 7.6 knots
+  against the plan; the held wheel 9.5, 9.5, 7.4; hard over at 6.1 knots 138 m.
+
 ### For the Unity machine
 
 - Compile, the EditMode tests and the quick scripted run (the raft and canoes have no blades and no wheel: unchanged).
