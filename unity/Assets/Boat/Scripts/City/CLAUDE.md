@@ -268,6 +268,22 @@ islandmaker boats`; `menu` uses it (the Debug page's row); the player's code nev
   mean in linear light (`KitDrawn.Under`, `MeanOf`), so what is drawn averages the guide's colour and keeps the
   texture's grain: the rib house's roof and the kelp stall's awning kelp brown (`unity/Builds/pictures/C45/kelp-sheet.png`).
 
+## On the ground, fronted (C51)
+
+- **Every part carried down to the ground in its own stuff** (`CityBlocks.CarryDown`): a recipe's floor stays at most
+  `KitFloorOverStreet` over the ground at its front, and each of its parts that stands on that floor (its bounds' foot
+  within `OnTheGround`) is carried down to the lowest ground under it and `CarriedUnder` (0.3 m) into it: a bone as up
+  to `CarriedCourses` stacked vertebrae (laid drums, `BoneForm.AlongY`), a doorway's opening as a vertebra sill, kelp,
+  baleen or a wall as itself (a round heap on a round drum); no plain plinth. `city.mjs` prints the highest a foot
+  stands over the ground (`footOver`) and the largest gap left under one (`footGap`, `Gap`: the stack under each foot's
+  corners and middle against the ground). Mawas: 179 cm over the ground at most, the gap 179 cm (a white plinth) before,
+  0 after; 7,980 parts carried; the near meshes 1.31 to 1.56 million triangles.
+- **Fronted:** `city.mjs` prints, for each road rank and the way from the quay to the market (`CityNetwork.Route`),
+  the share of its length on each side with a building or made thing (`CityBlocks.made`, each laid recipe's footprint)
+  within `FrontedWithin` (3 m) of its edge, outward.
+- Five more pictures (`walk-1` to `walk-5`): at eye height along the route from the quay to the market and on to the
+  house lane.
+
 ## Its frames and two players (C40, Mac builds)
 
 - **Measured by the build itself** (`CityWalk`, a measurer): `-city -city-stand` stands on the main street and 300 m off

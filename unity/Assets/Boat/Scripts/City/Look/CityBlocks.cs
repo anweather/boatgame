@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A great city's buildings as plain shapes (C39): every plot of its plan (CityPlot) a block of its building's footprint (BuildingWidth by BuildingDepth, at the plot's Building, turned to its front) and its floors' height (FloorHigh a floor) standing on the lowest ground under it with its floor at the plan's (CityPlot.floor, raised to the shore's line by the water, C41; a step up to a door the floor lifts over the ground), with a roof (pitched along its frontage, flat on the great building and the market's) and a door on its front, the street the plan fronts it to; a type drawn from its kit recipe (FromRecipe, C44: the rib house) laid as that recipe instead, seeded by its place (a common type's blueprint and hand by KitBlueprints.Pick, none the same as a neighbour's of its type; another type mirrored by the seed), on its floor over a footing to its foot the size of what its recipe stands on the ground (Underneath: its near parts that reach within UnderneathBelow of its floor), its box kept for the collider; a plot that holds water (a shipyard, a floating or wading building) a roof on posts and no walls, so the water stays open; the yard on the plan's slip (CitySlip, C42) an open shed down its bed, each post on its own ground, and the ship's cradle along her keel's line (keel blocks and shores). Mesh data in the island's frame, a skin each for walls, roofs and doors, and a box a block for its collider. How much of a block lies on a street (OnStreets, against each street's own width) is counted, to be none.
+// A great city's buildings as plain shapes (C39): every plot of its plan (CityPlot) a block of its building's footprint (BuildingWidth by BuildingDepth, at the plot's Building, turned to its front) and its floors' height (FloorHigh a floor) standing on the lowest ground under it with its floor at the plan's (CityPlot.floor, raised to the shore's line by the water, C41; a step up to a door the floor lifts over the ground), with a roof (pitched along its frontage, flat on the great building and the market's) and a door on its front, the street the plan fronts it to; a type drawn from its kit recipe (FromRecipe, C44: the rib house) laid as that recipe instead, seeded by its place (a common type's blueprint and hand by KitBlueprints.Pick, none the same as a neighbour's of its type; another type mirrored by the seed), on its floor, each of its parts that stands on that floor carried down to the ground under it in its own stuff (CarryDown, C51: a bone as stacked vertebrae, kelp, baleen or a wall as itself; never a plain plinth), its box kept for the collider; a plot that holds water (a shipyard, a floating or wading building) a roof on posts and no walls, so the water stays open; the yard on the plan's slip (CitySlip, C42) an open shed down its bed, each post on its own ground, and the ship's cradle along her keel's line (keel blocks and shores). Mesh data in the island's frame, a skin each for walls, roofs and doors, and a box a block for its collider. How much of a block lies on a street (OnStreets, against each street's own width) is counted, to be none.
 public sealed class CityBlocks
 {
     public const float FloorHigh = 3f, RoofPitch = 0.55f, DoorWide = 1.2f, DoorHigh = 2.2f, PostThick = 0.3f, OpenHigh = 5f, WadesUnder = 1.5f, FootSink = 0.5f, StepOver = 0.25f, StepDeep = 1.2f, ShedOver = 1f, ShedPostsEvery = 8f, CradleHigh = 0.6f, CradleEvery = 2f, CradleWide = 0.8f, CradleLong = 0.6f, ShoreEvery = 4f, ShoreHigh = 1.6f, ShoreThick = 0.25f;
@@ -46,7 +46,7 @@ public sealed class CityBlocks
     }
 
     public static readonly HashSet<string> FromRecipe = new() { "rib house", "kelp hut", "workshop", "rib hall", "rib bay market", "spine slip", "try-works", "baleen screen-house", "oil store", "kelp drying racks", "bone carver", "oil seller", "baleen maker", "fishmonger", "inn", "bone store", "bone garden", "fish landing" };
-    public const float MarketClear = 1f, KitFloorOverStreet = 0.3f, KitFootingOver = 0.05f, KitFootingRound = 0.1f, UnderneathBelow = 0.5f;
+    public const float MarketClear = 1f, KitFloorOverStreet = 0.3f;
     public const int PlotSeedFrom = 83, MirroredFrom = 87;
 
     public readonly List<Laid> kits = new();
@@ -94,7 +94,205 @@ public sealed class CityBlocks
         if (recipe == null) return;
         var corner = plan.market + front * (type.depth * 0.5f) + side * (type.frontage * 0.5f);
         kits.Add(new Laid(recipe, new Vector3(corner.x, ground(plan.market), corner.y), Quaternion.LookRotation(new Vector3(-front.x, 0f, -front.y)), false));
+        Made(recipe, new Vector3(corner.x, 0f, corner.y), front, false);
         kept.Add((plan.market, front, type.frontage + MarketClear * 2f, type.depth + MarketClear * 2f));
+    }
+
+    public readonly List<(Vector2 mid, Vector2 front, float wide, float deep)> made = new();
+    public float footOver, footGap;
+    public const float FrontedWithin = 3f;
+
+    public void Made(KitRecipe r, Vector3 corner, Vector2 front, bool mirrored)
+    {
+        float x0 = float.MaxValue, x1 = float.MinValue, z0 = float.MaxValue, z1 = float.MinValue;
+        foreach (var s in r.near)
+        {
+            s.Bounds(out var lo, out var hi);
+            x0 = Mathf.Min(x0, lo.x); x1 = Mathf.Max(x1, hi.x);
+            z0 = Mathf.Min(z0, lo.z); z1 = Mathf.Max(z1, hi.z);
+        }
+        if (x0 > x1) return;
+        var side = new Vector2(front.y, -front.x);
+        float mx = (x0 + x1) * 0.5f, mz = (z0 + z1) * 0.5f;
+        if (mirrored) mx = r.frontage - mx;
+        made.Add((new Vector2(corner.x, corner.z) - side * mx - front * mz, front, x1 - x0, z1 - z0));
+    }
+
+    public const float OnTheGround = 0.05f;
+
+    public static Vector2 Placed(KitRecipe r, Vector3 corner, Vector2 front, bool mirrored, float x, float z)
+    {
+        var side = new Vector2(front.y, -front.x);
+        return new Vector2(corner.x, corner.z) - side * (mirrored ? r.frontage - x : x) - front * z;
+    }
+
+    public static float Over(KitRecipe r, Vector3 corner, Vector2 front, bool mirrored, System.Func<Vector2, float> ground)
+    {
+        float most = 0f;
+        foreach (var s in r.near)
+        {
+            s.Bounds(out var lo, out var hi);
+            if (lo.y > OnTheGround) continue;
+            for (int i = 0; i < 5; i++)
+            {
+                float x = i == 4 ? (lo.x + hi.x) * 0.5f : (i & 1) == 0 ? lo.x : hi.x, z = i == 4 ? (lo.z + hi.z) * 0.5f : (i & 2) == 0 ? lo.z : hi.z;
+                most = Mathf.Max(most, corner.y + lo.y - ground(Placed(r, corner, front, mirrored, x, z)));
+            }
+        }
+        return most;
+    }
+
+    public const float CarriedUnder = 0.3f, CarriedFrom = 0.004f;
+    public const int CarriedCourses = 4;
+    public const string Threshold = "kit.opening";
+    public int carried;
+
+    public static int CarryDown(KitRecipe r, Vector3 corner, Vector2 front, bool mirrored, System.Func<Vector2, float> ground)
+    {
+        var under = new List<KitSolid>();
+        foreach (var s in r.near)
+        {
+            s.Bounds(out var lo, out var hi);
+            if (lo.y > OnTheGround) continue;
+            float low = float.MaxValue;
+            for (int i = 0; i < 5; i++)
+            {
+                float x = i == 4 ? (lo.x + hi.x) * 0.5f : (i & 1) == 0 ? lo.x : hi.x, z = i == 4 ? (lo.z + hi.z) * 0.5f : (i & 2) == 0 ? lo.z : hi.z;
+                low = Mathf.Min(low, ground(Placed(r, corner, front, mirrored, x, z)));
+            }
+            float drop = corner.y + lo.y - low;
+            if (drop < CarriedFrom) continue;
+            float from = lo.y - drop - CarriedUnder, to = lo.y;
+            var size = new Vector3(hi.x - lo.x, 0f, hi.z - lo.z);
+            var mid = new Vector3((lo.x + hi.x) * 0.5f, 0f, (lo.z + hi.z) * 0.5f);
+            bool round = s.shape == SolidShape.Round || s.shape == SolidShape.Cone || s.shape == SolidShape.RoundThatch || s.shape == SolidShape.Dome;
+            var bone = KitMesh.BoneOf(s.look);
+            if (s.look == Threshold)
+            {
+                under.Add(new KitSolid(SolidShape.Box, "bone.vertebra", s.part, new Vector3(mid.x, (from + to) * 0.5f, mid.z), new Vector3(size.x, to - from, size.z), Quaternion.identity, 0, 0f, BoneForm.AlongX));
+                continue;
+            }
+            if (bone != KitMesh.Bone.None)
+            {
+                int n = Mathf.Clamp(Mathf.CeilToInt((to - from) / Mathf.Max(0.2f, Mathf.Min(size.x, size.z))), 1, CarriedCourses);
+                float each = (to - from) / n;
+                for (int k = 0; k < n; k++)
+                    under.Add(new KitSolid(SolidShape.Box, "bone.vertebra", s.part, new Vector3(mid.x, to - each * (k + 0.5f), mid.z), new Vector3(size.x, each, size.z), Quaternion.identity, 0, 0f, BoneForm.AlongY));
+                continue;
+            }
+            under.Add(new KitSolid(round ? SolidShape.Round : SolidShape.Box, s.look, s.part, new Vector3(mid.x, (from + to) * 0.5f, mid.z), new Vector3(size.x, to - from, size.z), Quaternion.identity, 0, 0f, BoneForm.Plain));
+        }
+        r.near.AddRange(under);
+        return under.Count;
+    }
+
+    public static float Gap(KitRecipe r, Vector3 corner, Vector2 front, bool mirrored, System.Func<Vector2, float> ground)
+    {
+        var los = new List<Vector3>();
+        var his = new List<Vector3>();
+        var below = new List<int>();
+        foreach (var s in r.near)
+        {
+            s.Bounds(out var lo, out var hi);
+            if (lo.y < -OnTheGround) below.Add(los.Count);
+            los.Add(lo);
+            his.Add(hi);
+        }
+        float most = 0f;
+        for (int j = 0; j < los.Count; j++)
+        {
+            var lo = los[j];
+            var hi = his[j];
+            if (lo.y > OnTheGround || lo.y < -OnTheGround) continue;
+            for (int i = 0; i < 5; i++)
+            {
+                float x = i == 4 ? (lo.x + hi.x) * 0.5f : (i & 1) == 0 ? lo.x : hi.x, z = i == 4 ? (lo.z + hi.z) * 0.5f : (i & 2) == 0 ? lo.z : hi.z;
+                float bottom = lo.y, was;
+                do
+                {
+                    was = bottom;
+                    foreach (int u in below)
+                        if (los[u].y < bottom && his[u].y >= bottom - 0.01f && x >= los[u].x - 0.01f && x <= his[u].x + 0.01f && z >= los[u].z - 0.01f && z <= his[u].z + 0.01f) bottom = los[u].y;
+                } while (bottom < was);
+                most = Mathf.Max(most, corner.y + bottom - ground(Placed(r, corner, front, mirrored, x, z)));
+            }
+        }
+        return most;
+    }
+
+    public static float Distance((Vector2 mid, Vector2 front, float wide, float deep) k, Vector2 at)
+    {
+        var off = at - k.mid;
+        var side = new Vector2(k.front.y, -k.front.x);
+        float u = Mathf.Max(0f, Mathf.Abs(Vector2.Dot(off, side)) - k.wide * 0.5f), v = Mathf.Max(0f, Mathf.Abs(Vector2.Dot(off, k.front)) - k.deep * 0.5f);
+        return Mathf.Sqrt(u * u + v * v);
+    }
+
+    public Vector3 Fronted(CityStreet s)
+    {
+        var line = new List<Vector2>();
+        foreach (var q in s.way.points) line.Add(new Vector2(q.x, q.z));
+        return Fronted(line, _ => s.way.halfWidth);
+    }
+
+    public Vector3 Fronted(List<Vector2> line, System.Func<Vector2, float> half)
+    {
+        float left = 0f, right = 0f, all = 0f;
+        for (int i = 0; i + 1 < line.Count; i++)
+        {
+            var a = line[i];
+            var b = line[i + 1];
+            float len = (b - a).magnitude;
+            if (len < 1e-3f) continue;
+            var dir = (b - a) / len;
+            var n = new Vector2(-dir.y, dir.x);
+            var m = (a + b) * 0.5f;
+            float h = half(m);
+            all += len;
+            for (int sd = -1; sd <= 1; sd += 2)
+            {
+                var edge = m + n * (sd * h);
+                bool hit = false;
+                foreach (var k in made)
+                {
+                    float reach = (k.wide + k.deep) * 0.5f + FrontedWithin;
+                    if ((k.mid - edge).sqrMagnitude > reach * reach) continue;
+                    if (Vector2.Dot(k.mid - m, n * sd) <= 0f) continue;
+                    if (Distance(k, edge) <= FrontedWithin) { hit = true; break; }
+                }
+                if (!hit) continue;
+                if (sd < 0) right += len; else left += len;
+            }
+        }
+        return new Vector3(left, right, all);
+    }
+
+    public static float HalfWidthAt(CityPlan plan, Vector2 at)
+    {
+        float best = float.MaxValue, half = 0f;
+        foreach (var s in plan.streets)
+        {
+            float d = s.way.Nearest(at, out _);
+            if (d < best) { best = d; half = s.way.halfWidth; }
+        }
+        return half;
+    }
+
+    public string FrontedSaid(CityPlan plan)
+    {
+        var sb = new System.Text.StringBuilder();
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        foreach (RoadRank rank in System.Enum.GetValues(typeof(RoadRank)))
+        {
+            var sum = Vector3.zero;
+            foreach (var s in plan.streets) if (s.rank == rank) sum += Fronted(s);
+            sb.Append(string.Format(inv, "{0} {1:0} m, fronted {2:0}% (left {3:0}%, right {4:0}%); ", rank, sum.z, sum.z > 0f ? 50f * (sum.x + sum.y) / sum.z : 0f, sum.z > 0f ? 100f * sum.x / sum.z : 0f, sum.z > 0f ? 100f * sum.y / sum.z : 0f));
+        }
+        var net = new CityNetwork(plan);
+        var route = net.Route(net.Nearest(plan.quay), net.Nearest(plan.market));
+        var f = Fronted(route, q => HalfWidthAt(plan, q));
+        sb.Append(string.Format(inv, "the way from the quay to the market {0:0} m, fronted left {1:0}%, right {2:0}%", f.z, f.z > 0f ? 100f * f.x / f.z : 0f, f.z > 0f ? 100f * f.y / f.z : 0f));
+        return sb.ToString();
     }
 
     public static bool InKept(IEnumerable<(Vector2 mid, Vector2 front, float wide, float deep)> kept, Vector2 at)
@@ -106,22 +304,6 @@ public sealed class CityBlocks
             if (Mathf.Abs(Vector2.Dot(off, side)) <= k.wide * 0.5f && Mathf.Abs(Vector2.Dot(off, k.front)) <= k.deep * 0.5f) return true;
         }
         return false;
-    }
-
-    public static Vector4 Underneath(KitRecipe r, bool mirrored)
-    {
-        float x0 = float.MaxValue, x1 = float.MinValue, z0 = float.MaxValue, z1 = float.MinValue;
-        foreach (var b in r.near)
-        {
-            if (b.at.y - b.size.y * 0.5f > UnderneathBelow) continue;
-            x0 = Mathf.Min(x0, b.at.x - b.size.x * 0.5f);
-            x1 = Mathf.Max(x1, b.at.x + b.size.x * 0.5f);
-            z0 = Mathf.Min(z0, b.at.z - b.size.z * 0.5f);
-            z1 = Mathf.Max(z1, b.at.z + b.size.z * 0.5f);
-        }
-        if (x0 > x1) return new Vector4(r.frontage * 0.5f, r.depth * 0.5f, r.frontage, r.depth);
-        float cx = (x0 + x1) * 0.5f;
-        return new Vector4(mirrored ? r.frontage - cx : cx, (z0 + z1) * 0.5f, x1 - x0, z1 - z0);
     }
 
     public static float HighOf(KitRecipe r)
@@ -174,6 +356,8 @@ public sealed class CityBlocks
                 float at = Mathf.Max(seaLevel, low);
                 var wetCorner = mid + front * (d * 0.5f) + side * (w * 0.5f);
                 kits.Add(new Laid(wet, new Vector3(wetCorner.x, at, wetCorner.y), Quaternion.LookRotation(new Vector3(-front.x, 0f, -front.y)), wetMirrored));
+                Made(wet, new Vector3(wetCorner.x, at, wetCorner.y), front, wetMirrored);
+                carried += CarryDown(wet, new Vector3(wetCorner.x, at, wetCorner.y), front, wetMirrored, ground);
                 open++;
                 blocks.Add(new Block(new Vector3(mid.x, at + HighOf(wet) * 0.5f, mid.y), new Vector3(w, HighOf(wet), d), yaw, true));
                 return;
@@ -185,6 +369,7 @@ public sealed class CityBlocks
             top = Mathf.Max(top, seaLevel + OpenHigh);
             foreach (var c in Corners(mid, side, front, w - PostThick, d - PostThick)) Box(walls, new Vector3(c.x, (foot + top) * 0.5f, c.y), side, front, PostThick, top - foot, PostThick);
             Roof(p, mid, side, front, w, d, top);
+            made.Add((mid, front, w, d));
             blocks.Add(new Block(new Vector3(mid.x, (foot + top) * 0.5f, mid.y), new Vector3(w, top - foot, d), yaw, true));
             return;
         }
@@ -193,12 +378,10 @@ public sealed class CityBlocks
         {
             var corner = mid + front * (d * 0.5f) + side * (w * 0.5f);
             kits.Add(new Laid(recipe, new Vector3(corner.x, floorAt, corner.y), Quaternion.LookRotation(new Vector3(-front.x, 0f, -front.y)), mirrored));
-            if (floorAt - foot > KitFootingOver)
-            {
-                var under = Underneath(recipe, mirrored);
-                var at = corner - side * under.x - front * under.y;
-                Box(walls, new Vector3(at.x, (foot + floorAt) * 0.5f, at.y), side, front, under.z + KitFootingRound * 2f, floorAt - foot, under.w + KitFootingRound * 2f);
-            }
+            Made(recipe, new Vector3(corner.x, floorAt, corner.y), front, mirrored);
+            footOver = Mathf.Max(footOver, Over(recipe, new Vector3(corner.x, floorAt, corner.y), front, mirrored, ground));
+            carried += CarryDown(recipe, new Vector3(corner.x, floorAt, corner.y), front, mirrored, ground);
+            footGap = Mathf.Max(footGap, Gap(recipe, new Vector3(corner.x, floorAt, corner.y), front, mirrored, ground));
             top = floorAt + HighOf(recipe);
             if (recipe.open)
             {
@@ -211,6 +394,7 @@ public sealed class CityBlocks
         {
             Box(walls, new Vector3(mid.x, (foot + top) * 0.5f, mid.y), side, front, w, top - foot, d);
             Roof(p, mid, side, front, w, d, top);
+            made.Add((mid, front, w, d));
         }
         var door = mid + front * (d * 0.5f + 0.02f);
         float doorFoot = ground(door);
@@ -241,6 +425,7 @@ public sealed class CityBlocks
             var yardCorner = mid + front * (d * 0.5f) + side * (w * 0.5f);
             kits.Add(new Laid(yard, new Vector3(yardCorner.x, slip.headHeight, yardCorner.y), Quaternion.LookRotation(new Vector3(-front.x, 0f, -front.y)) * Quaternion.Euler(fall, 0f, 0f), yardMirrored));
             shedTop = slip.headHeight + HighOf(yard);
+            Made(yard, new Vector3(yardCorner.x, 0f, yardCorner.y), front, yardMirrored);
             blocks.Add(new Block(new Vector3(mid.x, shedTop * 0.5f, mid.y), new Vector3(w, shedTop, d), Mathf.Atan2(side.x, side.y) * Mathf.Rad2Deg, true));
             return;
         }
