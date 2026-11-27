@@ -8,7 +8,7 @@ import { readMap } from '../work/rules/modules.mjs';
 import { readTestMap, survey } from '../lib/picked.mjs';
 import { check as checkProjects, checkSelects, layout, pickProjects, intersect, short, classesOf, restProject, isModuleProject } from '../lib/testprojects.mjs';
 
-export const CityLook = ['unity/Assets/Boat/Scripts/City/Look/', 'unity/Assets/Boat/Scripts/IslandMaker/City/', 'core/Tests/KitMeshTests.cs', 'core/Tests/CityBuildingsTests.cs', 'tools/measure/city/kit.mjs', 'docs/design/cities/', '.claude/skills/city-kind/'];
+export const CityLook = ['unity/Assets/Boat/Scripts/City/', 'unity/Assets/Boat/Scripts/IslandMaker/City/', 'unity/Assets/Boat/Scenes/Modules/CityWorkbench.unity', 'core/Tests/KitMeshTests.cs', 'core/Tests/CityBuildingsTests.cs', 'core/Tests/KindPictureTests.cs', 'core/Islands/KindPicture.cs', 'core/Islands/KitRaster.cs', 'tools/measure/city/', 'docs/design/cities/', '.claude/skills/city-kind/'];
 export const CityLookProject = 'core/Tests.Islandmaker/Tests.Islandmaker.csproj';
 export const isCityLook = (f) => CityLook.some((p) => f.startsWith(p));
 

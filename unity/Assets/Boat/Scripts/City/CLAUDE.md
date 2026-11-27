@@ -130,6 +130,26 @@ islandmaker boats`; `menu` uses it (the Debug page's row); the player's code nev
   27.2 before); in the market (a new stand) the middle 11.9, the worst 21.5. Pictures:
   `unity/Builds/pictures/C45/C45-before-after.png`.
 
+## Its bones (C49, the user: "more curve and more taper")
+
+- **Every bone of every recipe changes together, and no recipe had to:** the drawer (`KitMesh`) draws a box or round
+  post in a bone look (`KitMesh.Bones`: `bone.rib`, `bone.vertebra`) as that bone fitted in it: a rib a rod of 8 sides,
+  oval as its box, thick at its lower end and tapering to its tip, its heads swollen and a long one bowed; a vertebra a
+  waisted drum with stubs of its two side processes and its spine. `KitParts.Arch` is two ribs, one from each foot, in
+  short segments tapering to 0.6 of the foot at the crown, each running a little past it so they meet and cross at their
+  thin tips (its call shape kept). The jaw gate, the stalls, the stool, the bollard, the houses, huts and workshop
+  change with it. The colour is the guide's (`#D6D1BD`, materials.md, averaged over the paint's texture); darker in the
+  hollows and at the foot is not done (the kit's paints take no vertex colour).
+- **Near and far:** the city's buildings from their recipes are drawn in 64 m tiles, each a near mesh of round bones and
+  a far one of the bones as their boxes (`KitMesh.plainBones`), handed over at a quarter of the screen's height (about
+  220 m, where a 0.3 m rib is a pixel or two). Mawas: 449,718 triangles before, 1,251,354 with round bones everywhere,
+  the near and far meshes both kept; a build at 1280x720, the main street's middle frame 19.4 ms before, 20.4 with round
+  bones everywhere, 19.5 with the tiles (the market 12.4, 13.4, 12.5).
+- **A shingle roof's facets meet:** each runs on past its upper end toward the bend or the ridge (`KitParts.ShingleRoof`:
+  before, a V gap opened on the outer face at every bend and the ridge; `KitMeshTests.AShingleRoofsFacetsMeetAtEveryBendAndTheRidge`).
+- Pictures: `unity/Builds/pictures/C49/C49-sheet.png` (a rib arch, the stool, the bollard and the jaw gate before and
+  after beside the figure; the rib house, kelp hut, workshop and stall after); `kit.mjs --bones`.
+
 ## Its assemblies (T111, the user: "build and test independently")
 
 | Assembly | Folder | Uses | Who may name it |

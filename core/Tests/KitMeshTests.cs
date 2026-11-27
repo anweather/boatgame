@@ -122,4 +122,29 @@ public class KitMeshTests
             }
         }
     }
+
+    [Test]
+    public void AShingleRoofsFacetsMeetAtEveryBendAndTheRidge()
+    {
+        var r = new KitRecipe("chalk", "roof", BuildingRole.House, false, 6f, 8f, 1);
+        KitParts.ShingleRoof(r, CityLooks.Stone, null, Vector3.zero, 6f, 8f, 3f, true, 0.6f, 3);
+        var facets = r.near.Where(f => f.shape == SolidShape.Box).ToList();
+        Assert.That(facets.Count, Is.EqualTo(6));
+        for (int side = 0; side < 2; side++)
+            for (int b = 0; b + 1 < 3; b++)
+            {
+                var lower = facets[side * 3 + b];
+                var upper = facets[side * 3 + b + 1];
+                var lowerTop = lower.at + lower.turn * Vector3.Scale(new Vector3(side == 0 ? 0.5f : -0.5f, 0.5f, 0f), lower.size);
+                var upperFoot = upper.at + upper.turn * Vector3.Scale(new Vector3(side == 0 ? -0.5f : 0.5f, 0.5f, 0f), upper.size);
+                var dir = upper.turn * new Vector3(side == 0 ? 1f : -1f, 0f, 0f);
+                Assert.That(Vector3.Dot(lowerTop - upperFoot, dir), Is.GreaterThanOrEqualTo(-1e-4f), $"side {side}: the outer faces of facets {b} and {b + 1} leave a gap at their bend");
+            }
+        foreach (var side in new[] { 2, 5 })
+        {
+            var top = facets[side];
+            var end = top.at + top.turn * new Vector3(side == 2 ? 0.5f : -0.5f, 0f, 0f) * top.size.x;
+            Assert.That(side == 2 ? end.x : 6f - end.x, Is.GreaterThanOrEqualTo(3f - 1e-3f), $"facet {side} short of the ridge");
+        }
+    }
 }

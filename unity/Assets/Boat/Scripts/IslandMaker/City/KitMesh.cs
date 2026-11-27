@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A building kit recipe (KitRecipe, C31) as mesh data (C45, for C44 too): every shape of its near list (a box, a gable's prism, a pyramid or four-sided thatch, a round post, a cone or round thatch, a dome) laid as flat-shaded faces, outward, each face its own corners and normal, into one skin a look (KitSolid.look), its colour the look's own (ColourOf: a city look's entry's colour, or the shared looks' fixed ones) and its paint the kit's look it is drawn as (PaintOf); many recipes add into the same skins, each placed by where its plot's corner stands and its turn about the vertical, and laid mirrored if asked (left for right across the plot's street axis, x to frontage less x, its normals and winding turned with it: the user's rule, a common building's four blueprints each also mirrored). Plain sums: the Unity half (City/KitDrawn) makes the meshes.
+// A building kit recipe (KitRecipe, C31) as mesh data (C45, for C44 too): every shape of its near list (a box, a gable's prism, a pyramid or four-sided thatch, a round post, a cone or round thatch, a dome) laid as flat-shaded faces, outward, each face its own corners and normal, into one skin a look (KitSolid.look), its colour the look's own (ColourOf: a city look's entry's colour, or the shared looks' fixed ones) and its paint the kit's look it is drawn as (PaintOf); many recipes add into the same skins, each placed by where its plot's corner stands and its turn about the vertical, and laid mirrored if asked (left for right across the plot's street axis, x to frontage less x, its normals and winding turned with it: the user's rule, a common building's four blueprints each also mirrored). A box or round post in a bone look (Bones: the bone city's rib and vertebra; C49, the user: more curve and more taper) is drawn as that bone fitted in it: a rib a rod of BoneSides sides along its longest axis, thick at its lower end and tapering to its tip (RibTip, or the solid's course where KitParts joins it to the next, as an arch's segments, then one station and no heads), its heads swollen and long ones bowed, oval as its box; a vertebra a waisted drum with stubs of its processes; so every recipe that stands a bone changes with it and none had to; plainBones draws them as their boxes, the cheaper far form. Plain sums: the Unity half (City/KitDrawn) makes the meshes.
 public sealed class KitMesh
 {
     public sealed class Skin
@@ -18,6 +18,7 @@ public sealed class KitMesh
     public readonly List<Skin> skins = new();
     readonly Dictionary<string, Skin> byLook = new();
     public int recipes, solids;
+    public bool plainBones;
 
     public Skin Of(string look)
     {
@@ -56,7 +57,150 @@ public sealed class KitMesh
     {
         solids++;
         var k = Of(s.look);
+        var form = plainBones ? Bone.None : BoneOf(s.look);
+        if (form != Bone.None && (s.shape == SolidShape.Box || s.shape == SolidShape.Round))
+        {
+            if (form == Bone.Rib) Rib(k, s, corner, turn, mirrorFrontage);
+            else Vertebra(k, s, corner, turn, mirrorFrontage);
+            return;
+        }
         foreach (var face in Faces(s.shape)) Face(k, face, s, corner, turn, mirrorFrontage);
+    }
+
+    public enum Bone { None, Rib, Vertebra }
+
+    public static readonly Dictionary<string, Bone> Bones = new() { { "bone.rib", Bone.Rib }, { "bone.vertebra", Bone.Vertebra } };
+
+    public static Bone BoneOf(string look) => Bones.TryGetValue(look, out var b) ? b : Bone.None;
+
+    public const int BoneSides = 8;
+    public const float RibTip = 0.62f, RibHead = 0.12f, RibBow = 0.25f, RibStation = 0.3f, VertebraWaist = 0.74f, VertebraBody = 0.78f, ProcessThick = 0.28f;
+
+    void Rib(Skin k, KitSolid s, Vector3 corner, Quaternion turn, float mirrorFrontage)
+    {
+        var size = s.size;
+        int along = size.x >= size.y && size.x >= size.z ? 0 : size.y >= size.z ? 1 : 2;
+        int u = (along + 1) % 3, v = (along + 2) % 3;
+        var axes = new[] { s.turn * Vector3.right, s.turn * Vector3.up, s.turn * Vector3.forward };
+        var ea = axes[along];
+        float len = size[along];
+        bool footFirst = (s.at - ea * len * 0.5f).y <= (s.at + ea * len * 0.5f).y + 1e-4f;
+        if (!footFirst) ea = -ea;
+        bool joined = s.course > 0f && s.course <= 1f;
+        float tip = joined ? s.course : RibTip;
+        var eu = axes[u];
+        var ev = axes[v];
+        float ru = size[u] * 0.5f, rv = size[v] * 0.5f;
+        int stations = joined ? 1 : Mathf.Clamp(Mathf.CeilToInt(len / RibStation), 2, 8);
+        float bow = len > 1.2f ? Mathf.Min(ru, rv) * RibBow : 0f;
+        var rings = new Vector3[stations + 1][];
+        for (int i = 0; i <= stations; i++)
+        {
+            float t = i / (float)stations;
+            float r = Mathf.Lerp(1f, tip, t) * (joined ? 1f : 1f - RibHead + RibHead * Mathf.Max(Head(t), Head(1f - t))) * (1f - bow / Mathf.Max(Mathf.Min(ru, rv), 1e-4f));
+            var c = s.at + ea * (t - 0.5f) * len + eu * bow * Mathf.Sin(Mathf.PI * t);
+            rings[i] = new Vector3[BoneSides];
+            for (int j = 0; j < BoneSides; j++)
+            {
+                float a = 2f * Mathf.PI * (j + 0.5f) / BoneSides;
+                rings[i][j] = c + eu * (Mathf.Cos(a) * ru * r) + ev * (Mathf.Sin(a) * rv * r);
+            }
+        }
+        Tube(k, rings, corner, turn, mirrorFrontage);
+    }
+
+    static float Head(float t) => Mathf.Clamp01(1f - t * 6f);
+
+    void Vertebra(Skin k, KitSolid s, Vector3 corner, Quaternion turn, float mirrorFrontage)
+    {
+        var up = s.turn * Vector3.up;
+        var ex = s.turn * Vector3.right;
+        var ez = s.turn * Vector3.forward;
+        float h = s.size.y, rx = s.size.x * 0.5f * VertebraBody, rz = s.size.z * 0.5f * VertebraBody;
+        float[] at = { 0f, 0.2f, 0.5f, 0.8f, 1f };
+        float[] w = { 0.92f, 1f, VertebraWaist, 1f, 0.92f };
+        var rings = new Vector3[at.Length][];
+        for (int i = 0; i < at.Length; i++)
+        {
+            var c = s.at + up * (at[i] - 0.5f) * h;
+            rings[i] = new Vector3[BoneSides];
+            for (int j = 0; j < BoneSides; j++)
+            {
+                float a = 2f * Mathf.PI * (j + 0.5f) / BoneSides;
+                rings[i][j] = c + ex * (Mathf.Cos(a) * rx * w[i]) + ez * (Mathf.Sin(a) * rz * w[i]);
+            }
+        }
+        Tube(k, rings, corner, turn, mirrorFrontage);
+        float pr = Mathf.Min(s.size.x, s.size.z) * 0.5f * ProcessThick, py = h * ProcessThick * 0.5f;
+        foreach (var side in new[] { ex * (s.size.x * 0.5f), -ex * (s.size.x * 0.5f), -ez * (s.size.z * 0.5f) })
+        {
+            var outward = side.normalized;
+            var across = Vector3.Cross(outward, up).normalized;
+            var root = s.at + side * (VertebraBody * 0.8f);
+            var end = s.at + side - outward * pr * 0.1f;
+            var stub = new Vector3[2][];
+            for (int i = 0; i < 2; i++)
+            {
+                var c = i == 0 ? root : end;
+                float r = i == 0 ? 1f : 0.6f;
+                stub[i] = new Vector3[BoneSides];
+                for (int j = 0; j < BoneSides; j++)
+                {
+                    float a = 2f * Mathf.PI * (j + 0.5f) / BoneSides;
+                    stub[i][j] = c + across * (Mathf.Cos(a) * pr * r) + up * (Mathf.Sin(a) * py * r);
+                }
+            }
+            Tube(k, stub, corner, turn, mirrorFrontage);
+        }
+    }
+
+    void Tube(Skin k, Vector3[][] rings, Vector3 corner, Quaternion turn, float mirrorFrontage)
+    {
+        int n = rings[0].Length;
+        var centres = new Vector3[rings.Length];
+        for (int i = 0; i < rings.Length; i++)
+        {
+            var c = Vector3.zero;
+            foreach (var p in rings[i]) c += p;
+            centres[i] = c / n;
+        }
+        for (int i = 0; i + 1 < rings.Length; i++)
+            for (int j = 0; j < n; j++)
+            {
+                int jj = (j + 1) % n;
+                Plotted(k, new[] { rings[i][j], rings[i][jj], rings[i + 1][jj], rings[i + 1][j] }, (centres[i] + centres[i + 1]) * 0.5f, corner, turn, mirrorFrontage);
+            }
+        Plotted(k, rings[0], centres[1], corner, turn, mirrorFrontage);
+        Plotted(k, rings[rings.Length - 1], centres[rings.Length - 2], corner, turn, mirrorFrontage);
+    }
+
+    void Plotted(Skin k, Vector3[] plot, Vector3 inside, Vector3 corner, Quaternion turn, float mirrorFrontage)
+    {
+        bool mirrored = !float.IsNaN(mirrorFrontage);
+        var mid = Vector3.zero;
+        foreach (var p in plot) mid += p;
+        mid /= plot.Length;
+        var n = Vector3.Cross(plot[1] - plot[0], plot[2] - plot[0]);
+        if (n.sqrMagnitude < 1e-14f) return;
+        bool outward = Vector3.Dot(n, mid - inside) >= 0f;
+        var normalPlot = (outward ? n : -n).normalized;
+        if (mirrored) normalPlot.x = -normalPlot.x;
+        var normal = (turn * normalPlot).normalized;
+        bool flip = outward == mirrored;
+        int first = k.vertices.Count;
+        foreach (var p in plot)
+        {
+            var q = p;
+            if (mirrored) q.x = mirrorFrontage - q.x;
+            k.vertices.Add(corner + turn * q);
+            k.normals.Add(normal);
+        }
+        for (int i = 1; i + 1 < plot.Length; i++)
+        {
+            k.triangles.Add(first);
+            k.triangles.Add(flip ? first + i + 1 : first + i);
+            k.triangles.Add(flip ? first + i : first + i + 1);
+        }
     }
 
     void Face(Skin k, Vector3[] local, KitSolid s, Vector3 corner, Quaternion turn, float mirrorFrontage)

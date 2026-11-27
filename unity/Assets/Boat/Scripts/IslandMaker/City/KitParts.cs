@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The building kit's parts as plan shapes (C31, D18), for any city: the kit's own (post, beam, lashing, plank, decking, thatch, woven panel, footing, floor, tub) and the new shared ones, a wall of coursed blocks with corner pieces, a plinth and openings, a flat roof with a parapet, a pitched roof of shingles, an arch between two feet, a stair between two levels, a bridge's span, a tower with slats or a cap, and a screen of panes in a frame. Each takes sizes and looks and lays its shapes into a recipe with the triangles they cost; none knows a city. Every number is a setting here.
+// The building kit's parts as plan shapes (C31, D18), for any city: the kit's own (post, beam, lashing, plank, decking, thatch, woven panel, footing, floor, tub) and the new shared ones, a wall of coursed blocks with corner pieces, a plinth and openings, a flat roof with a parapet, a pitched roof of shingles, an arch between two feet, a stair between two levels, a bridge's span, a tower with slats or a cap, and a screen of panes in a frame. Each takes sizes and looks and lays its shapes into a recipe with the triangles they cost; none knows a city. Every number is a setting here. An arch is two ribs, one from each foot, in short segments thick at the foot and tapering to ArchTip at the crown, each running ArchCross past it so they meet and cross at their thin tips (C49), drawn as bones where their look is (KitMesh.Bones). A shingle roof's facets each run 2 RoofThick past their upper end, toward the bend or the ridge, and not past the eaves, so no gap opens at a bend or the ridge (the arch's segments run past theirs the same way).
 public readonly struct KitOpening
 {
     public readonly float at, wide, high, sill;
@@ -24,6 +24,7 @@ public static class KitParts
     public const float Course = 0.3f, CornerLong = 0.6f, CornerShort = 0.35f, OpeningInset = 0.06f;
     public const float ShingleCourse = 0.35f, ShingleTab = 0.9f, RoofThick = 0.08f;
     public const int ArchSegments = 8;
+    public const float ArchTip = 0.6f, ArchCross = 0.06f;
     public const float Riser = 0.18f;
     public const int BridgeSegments = 8;
     public const float RailHigh = 1f, SlatEvery = 0.3f, SlatThick = 0.04f, FrameWide = 0.08f, PaneThick = 0.02f;
@@ -204,9 +205,10 @@ public static class KitParts
                 float t0 = (float)b / bends, t1 = (b + 1f) / bends;
                 float x0 = half - half * t0, x1 = half - half * t1;
                 float y0 = rise * Height(t0, curve), y1 = rise * Height(t1, curve);
-                float dx = x1 - x0, dy = y1 - y0, len = Mathf.Sqrt(dx * dx + dy * dy);
+                float dx = x1 - x0, dy = y1 - y0, len0 = Mathf.Sqrt(dx * dx + dy * dy), len = len0 + RoofThick * 2f;
                 float angle = Mathf.Atan2(dy, -dx) * Mathf.Rad2Deg;
-                float mx = half + side * (x0 + x1) * 0.5f, my = (y0 + y1) * 0.5f + RoofThick * 0.5f;
+                float up = len0 > 1e-5f ? RoofThick / len0 : 0f;
+                float mx = half + side * ((x0 + x1) * 0.5f + dx * up), my = (y0 + y1) * 0.5f + dy * up + RoofThick * 0.5f;
                 int courses = Mathf.Max(1, Mathf.CeilToInt(len / ShingleCourse)), tabs = Mathf.Max(1, Mathf.CeilToInt(run / ShingleTab));
                 int tris = courses * tabs * 2 + 4;
                 Vector3 c;
@@ -257,17 +259,22 @@ public static class KitParts
             AddBox(r, f, P(hi, footY + footHigh * 0.5f), new Vector3(member, footHigh, deep), alongX);
         }
         float spring = footY + footHigh;
-        for (int i = 0; i < ArchSegments; i++)
-        {
-            float a0 = Mathf.PI * i / ArchSegments, a1 = Mathf.PI * (i + 1) / ArchSegments;
-            float ax = mid - half * Mathf.Cos(a0), ay = spring + rise * Mathf.Sin(a0);
-            float bx = mid - half * Mathf.Cos(a1), by = spring + rise * Mathf.Sin(a1);
-            float dx = bx - ax, dy = by - ay, len = Mathf.Sqrt(dx * dx + dy * dy) + member * 0.25f;
-            float angle = Mathf.Atan2(dy, dx) * Mathf.Rad2Deg;
-            var c = P((ax + bx) * 0.5f, (ay + by) * 0.5f);
-            var q = alongX ? Quaternion.Euler(0f, 0f, angle) : Quaternion.Euler(0f, -90f, 0f) * Quaternion.Euler(0f, 0f, angle);
-            r.Add(SolidShape.Box, look, c, new Vector3(len, member, deep), q);
-        }
+        int each = Mathf.Max(2, ArchSegments / 2 + 2);
+        for (int side = 0; side < 2; side++)
+            for (int i = 0; i < each; i++)
+            {
+                float t0 = (float)i / each, t1 = (i + 1f) / each;
+                float a0 = Mathf.PI * 0.5f * (t0 * (1f + ArchCross)), a1 = Mathf.PI * 0.5f * (t1 * (1f + ArchCross));
+                float s0 = side == 0 ? -1f : 1f;
+                float ax = mid + s0 * half * Mathf.Cos(a0), ay = spring + rise * Mathf.Sin(a0);
+                float bx = mid + s0 * half * Mathf.Cos(a1), by = spring + rise * Mathf.Sin(a1);
+                float thick0 = Mathf.Lerp(1f, ArchTip, t0), thick1 = Mathf.Lerp(1f, ArchTip, t1);
+                float dx = bx - ax, dy = by - ay, len = Mathf.Sqrt(dx * dx + dy * dy) + member * thick0 * 0.25f;
+                float angle = Mathf.Atan2(dy, dx) * Mathf.Rad2Deg;
+                var c = P((ax + bx) * 0.5f, (ay + by) * 0.5f);
+                var q = alongX ? Quaternion.Euler(0f, 0f, angle) : Quaternion.Euler(0f, -90f, 0f) * Quaternion.Euler(0f, 0f, angle);
+                r.Add(SolidShape.Box, look, c, new Vector3(len, member * thick0, deep * thick0), q, 0, thick1 / thick0);
+            }
     }
 
     static void AddBox(KitRecipe r, string look, Vector3 c, Vector3 size, bool alongX) =>
