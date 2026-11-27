@@ -389,6 +389,12 @@ test('pennant: the joiner pennant against the host one, by the shared clock, in 
   assert.equal(now.kinds.breeze.n, 3);
   assert.equal(now.kinds.calm.n, 1);
   assert.ok(now.worst < 2.1);
+  const joiner = (clock, pennant) => row(clock, pennant, '3.000').replace(' host ', ' client ');
+  const joined = [row('0.00', '-5.0/5.0', '3.000'), joiner('9.60', '-5.0/5.0'), joiner('10.00', '172.0/5.0'), joiner('11.00', '-176.0/5.0')].join('\n');
+  const first = reports.pennant(host, joined);
+  assert.ok(first.ok, first.lines[0]);
+  assert.match(first.lines[0], /2 in the joiner's first 1 s in the session left out/);
+  assert.equal(reports.pennant(host, joined.replace(/ client /g, ' host ')).ok, false);
 });
 
 test('fly: the joiner flying as both machines have it, then in the water (B243)', () => {

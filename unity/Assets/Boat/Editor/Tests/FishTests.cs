@@ -33,7 +33,7 @@ public class FishTests
         Assert.IsTrue(differs, "another seed has other fish");
     }
 
-    [Test]
+    [Test, Category("Smoke")]
     public void EverySchoolIsInTheWaterOverItsBed()
     {
         var near = Round(1, out var islands);

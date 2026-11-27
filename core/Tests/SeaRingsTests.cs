@@ -72,7 +72,7 @@ public class SeaRingsTests
         }
     }
 
-    [Test]
+    [Test, Category("Smoke")]
     public void TheEyesHeightIsKeptInSteps()
     {
         Assert.That(SeaRings.HeightStep(2f), Is.EqualTo(0f));

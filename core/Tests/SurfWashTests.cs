@@ -3,7 +3,7 @@ using NUnit.Framework;
 
 public class SurfWashTests
 {
-    [Test]
+    [Test, Category("Smoke")]
     public void EachWashHasItsOwnNumberFromTheClock()
     {
         Assert.AreEqual(0.0, Surf.WashCount(0.0, 2.5));

@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TestModule>games</TestModule>
+  </PropertyGroup>
+  <Import Project="../Tests.props" />
+  <ItemGroup>
+    <BoatModule Include="games;world" />
+    <BoatModule Include="landplan" Why="land's CanoeBuild.cs uses IslandPlan.cs" />
+    <BoatModule Include="patches" Why="land's BuildingPatches.cs uses Patches.cs" />
+    <BoatModule Include="islandmaker" Why="landplan's HomeLane.cs uses NearestCity.cs, by reflection (INearestCity)" />
+    <BoatModule Include="far" Why="landplan's BeachPlants.cs uses Reach.cs" />
+    <BoatModule Include="sky" Why="landplan's IslandPlan.cs uses WeatherCells.cs" />
+    <BoatModule Include="sea" Why="boats's CoreBoat.cs uses OpenSea.cs" />
+    <BoatModule Include="look" Why="land's ThatchShape.cs uses ForestShapes.cs" />
+    <BoatModule Include="land" Why="the test file SandcastleContestTests.cs uses SandcastleBook.cs" />
+    <BoatModule Include="boats" Why="land's LooseGrips.cs uses Grips.cs" />
+    <Compile Include="../Tests/VillageRounds.cs" Link="Tests/%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

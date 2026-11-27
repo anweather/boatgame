@@ -1,10 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <AssemblyName>Boat.World.Tests</AssemblyName>
+    <AssemblyName>Boat.Rest.Tests</AssemblyName>
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
     <RunSettingsFilePath>$(MSBuildProjectDirectory)/default.runsettings</RunSettingsFilePath>
   </PropertyGroup>
+  <Import Project="../Tests.props" />
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
     <PackageReference Include="NUnit" Version="3.14.0" />
@@ -77,5 +78,8 @@
     <ProjectReference Include="../World/World.csproj" />
     <ProjectReference Include="../Weather/Weather.csproj" />
     <ProjectReference Include="../SeaLook/SeaLook.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Remove="@(BoatTest)" />
   </ItemGroup>
 </Project>

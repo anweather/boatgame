@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TestModule>islandmaker</TestModule>
+  </PropertyGroup>
+  <Import Project="../Tests.props" />
+  <ItemGroup>
+    <BoatModule Include="islandmaker;world;landplan" />
+    <BoatModule Include="far" Why="the test file MadeIslandStepsCostTests.cs uses ForestFar.cs" />
+    <BoatModule Include="sky" Why="landplan's IslandPlan.cs uses WeatherCells.cs" />
+    <BoatModule Include="sea" Why="look's SwayPlan.cs uses SeaWaves.cs" />
+    <BoatModule Include="look" Why="landplan's InlandPlants.cs uses GroundLayers.cs" />
+    <BoatModule Include="land" Why="landplan's BeachPlants.cs uses FootprintBook.cs" />
+    <BoatModule Include="boats" Why="land's LooseGrips.cs uses Grips.cs" />
+    <BoatModule Include="patches" Why="land's BuildingPatches.cs uses Patches.cs" />
+    <BoatModule Include="goals" Why="the test file PeopleCityTests.cs uses Economy.cs" />
+    <BoatModule Include="talk" Why="the test file PeopleCityTests.cs uses TalkSettings.cs" />
+    <BoatModule Include="measure" Why="the test file PeopleCityTests.cs uses TalkTowns.cs" />
+    <BoatModule Include="editor" Why="measure's Program.cs uses WeatherTables.cs" />
+  </ItemGroup>
+</Project>

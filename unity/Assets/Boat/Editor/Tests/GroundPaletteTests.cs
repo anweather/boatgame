@@ -37,7 +37,7 @@ public class GroundPaletteTests
         Assert.Less(Mathf.Abs(forest.rock.r - forest.rock.b), 0.02f);
     }
 
-    [Test]
+    [Test, Category("Smoke")]
     public void WetAndThinGrassUnderTheTrees()
     {
         var forest = GroundPalette.Forest;

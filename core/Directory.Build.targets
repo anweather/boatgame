@@ -1,0 +1,10 @@
+<Project>
+  <Target Name="BoatCompiled" Returns="@(_BoatCompiled)">
+    <PropertyGroup>
+      <_BoatObj>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)/$(BaseIntermediateOutputPath)'))</_BoatObj>
+    </PropertyGroup>
+    <ItemGroup>
+      <_BoatCompiled Include="@(Compile->'%(FullPath)')" Condition="!$([System.String]::new('%(Compile.FullPath)').StartsWith('$(_BoatObj)'))" />
+    </ItemGroup>
+  </Target>
+</Project>

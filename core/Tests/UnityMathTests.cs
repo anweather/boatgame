@@ -20,7 +20,7 @@ public class UnityMathTests
         Assert.AreEqual(170f, Mathf.DeltaAngle(-170f, 0f), 1e-4f);
     }
 
-    [Test]
+    [Test, Category("Smoke")]
     public void SmoothStepIsUnitysPolynomial()
     {
         float t = 0.3f, s = -2f * t * t * t + 3f * t * t;

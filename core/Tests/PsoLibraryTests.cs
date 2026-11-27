@@ -15,7 +15,7 @@ public class PsoLibraryTests
         Assert.That(PsoLibrary.Stale(true, 1000, "", ""), Is.True);
     }
 
-    [Test]
+    [Test, Category("Smoke")]
     public void TheMarkerIsWrittenOnlyWhenTheStartFoundNoLibrary()
     {
         Assert.That(PsoLibrary.BornHere(false), Is.True);
@@ -28,5 +28,18 @@ public class PsoLibraryTests
         var said = PsoLibrary.Remover(42, @"C:\Users\O'Neil\Temp\dx12_pso_cache_lib.bin");
         Assert.That(said, Does.Contain("Wait-Process -Id 42"));
         Assert.That(said, Does.Contain(@"'C:\Users\O''Neil\Temp\dx12_pso_cache_lib.bin'"));
+    }
+
+    [Test]
+    public void AStaleLibraryStartsTheGameAgainOnceWithItsOwnArguments()
+    {
+        var plain = new[] { @"C:\Games\Boat\Boat.exe", "-aboard" };
+        Assert.That(PsoLibrary.StartAgain(true, plain), Is.True);
+        Assert.That(PsoLibrary.StartAgain(false, plain), Is.False);
+        Assert.That(PsoLibrary.StartAgain(true, new[] { "Boat.exe", PsoLibrary.AgainArg }), Is.False);
+        Assert.That(PsoLibrary.ArgumentsAgain(plain), Is.EqualTo("-aboard " + PsoLibrary.AgainArg));
+        Assert.That(PsoLibrary.ArgumentsAgain(new[] { "Boat.exe" }), Is.EqualTo(PsoLibrary.AgainArg));
+        var spaced = new[] { "Boat.exe", "-save-folder", @"C:\Users\A B\saves\", "-note", "say \"hi\"", "" };
+        Assert.That(PsoLibrary.ArgumentsAgain(spaced), Is.EqualTo("-save-folder \"C:\\Users\\A B\\saves\\\\\" -note \"say \\\"hi\\\"\" \"\" " + PsoLibrary.AgainArg));
     }
 }

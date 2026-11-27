@@ -375,7 +375,7 @@ public class StormSwellTests
         Assert.Less(doppler, 0.35f, "nor run far off their own speed");
     }
 
-    [Test]
+    [Test, NonParallelizable, NUnit.Framework.Property("Alone", "times its own sums against a limit, which a fixture beside it on the same core makes it miss")]
     public void ItCostsLittle()
     {
         var pace = MeasuredAt;

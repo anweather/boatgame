@@ -7,6 +7,7 @@ using UnityEngine;
 // than their kind goes; at dusk they fly toward land and at dawn away from it; a pirate goes where
 // there are birds to rob, and nowhere without that reason. The round fits the day: checked in days of 20 and 48
 // minutes (B51).
+[NonParallelizable, NUnit.Framework.Property("Alone", "lets the hour run by the clock (Colony.hourStandsStill), which every bird fixture reads")]
 public class BirdTests
 {
     static List<Colony> Home()
@@ -23,7 +24,7 @@ public class BirdTests
         return null;
     }
 
-    [Test]
+    [Test, Category("Smoke")]
     public void TheHomeIslandHasTernsAndFrigatebirds()
     {
         var tern = Of(BirdKind.Tern);

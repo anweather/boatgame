@@ -4,6 +4,7 @@ using UnityEngine;
 
 // A long sail among generated islands holds no more of them at its end than at its start (I16): the eye sails past the gorge island as the bench does, the worker makes what it asks for, and the managed heap after a full collection is weighed at each end with what the island maker holds.
 [Category("Long")]
+[NonParallelizable, Property("Alone", "puts the made islands in place of the hand-made ones (IslandPlan.Source), which every island fixture reads")]
 public class MadeIslandsMemoryTests
 {
     [TearDown]

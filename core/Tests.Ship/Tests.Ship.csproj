@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TestModule>ship</TestModule>
+  </PropertyGroup>
+  <Import Project="../Tests.props" />
+  <ItemGroup>
+    <BoatModule Include="ship;world;landplan;far;sky;sea;look;land;boats" />
+    <BoatModule Include="patches" />
+    <BoatModule Include="islandmaker" Why="landplan's HomeLane.cs uses NearestCity.cs, by reflection (INearestCity)" />
+    <BoatModule Include="player" Why="the test file ShipInAStormTests.cs uses QuickRun.cs" />
+  </ItemGroup>
+</Project>

@@ -3,6 +3,7 @@ using System.Globalization;
 using NUnit.Framework;
 using UnityEngine;
 
+[NonParallelizable, Property("Alone", "asks for the home islands of seeds 1, 2 and 3 in turn, and IslandPlan keeps one seed's home: beside a fixture on seed 1 each ask makes the island again under its lock, and the run never ends")]
 public class StormSightTests
 {
     const float SightKm = 40f;

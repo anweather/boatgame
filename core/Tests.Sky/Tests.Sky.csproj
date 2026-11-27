@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TestModule>sky</TestModule>
+  </PropertyGroup>
+  <Import Project="../Tests.props" />
+  <ItemGroup>
+    <BoatModule Include="sky;world;landplan;far" />
+    <BoatModule Include="save" Why="the test file WeatherKindTests.cs uses SaveGame.cs" />
+    <BoatModule Include="sea" Why="the test file CalmTests.cs uses SeaWaves.cs" />
+    <BoatModule Include="look" Why="landplan's InlandPlants.cs uses GroundLayers.cs" />
+    <BoatModule Include="land" Why="landplan's BeachPlants.cs uses FootprintBook.cs" />
+    <BoatModule Include="boats" Why="the test file CrossingSeaTests.cs uses CoreBody.cs" />
+    <BoatModule Include="player" Why="the test file CrossingSeaTests.cs uses QuickRun.cs" />
+    <BoatModule Include="editor" Why="the test file CalmTests.cs uses WeatherTables.cs" />
+    <BoatModule Include="patches" Why="player's QuickRunSeas.cs uses Patches.cs" />
+    <BoatModule Include="islandmaker" Why="sky's HomeLane.cs finds the nearest great city by reflection (INearestCity, islandmaker's NearestCity), which no use shows: without it the home lane is not laid and StormTests counts 303 storms where 255" />
+  </ItemGroup>
+</Project>

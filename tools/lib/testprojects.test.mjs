@@ -1,0 +1,51 @@
+// The test projects' check (T104, tools/lib/testprojects.mjs): the real projects hold; a stale module file, a test file in two projects, a module a project's files use and it does not compile, one the map does not allow without its reason, and one compiled for nothing each fail it.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { load } from '../check/picked.mjs';
+import { check, readTests, readProject, toRepo, toMsbuild, gameModulesText, gameModules, testsProps } from './testprojects.mjs';
+
+const ctx = load();
+const base = { ...ctx, read: ctx.now };
+const edited = (file, change) => ({ ...base, read: (f) => (f === file ? change(ctx.now(f)) : ctx.now(f)) });
+
+test('the real test projects hold, and each test file the core builds runs in one of them', () => {
+  assert.deepEqual(check(base), []);
+  const listed = readTests(ctx.now(testsProps)).map((t) => t.file);
+  assert.equal(new Set(listed).size, listed.length);
+  for (const [, f] of ctx.s.classes) assert.ok(listed.includes(f), `${f} is listed`);
+});
+
+test('paths go between the repository and the props both ways', () => {
+  for (const f of ['unity/Assets/Boat/Scripts/Sea/SeaWaves.cs', 'unity/Assets/Boat/Editor/WeatherTables.cs', 'core/UnityMath/Mathf.cs']) assert.equal(toRepo(toMsbuild(f)), f);
+  assert.equal(toRepo('$(EditorTests)FogTests.cs'), 'unity/Assets/Boat/Editor/Tests/FogTests.cs');
+  assert.equal(toRepo('$(CoreTests)RaftTests.cs'), 'core/Tests/RaftTests.cs');
+});
+
+test('a stale module file fails', () => {
+  const rows = gameModules(base).map((r) => (r.file.endsWith('/Seeded.cs') ? { ...r, module: 'sea' } : r));
+  const problems = check({ ...base, read: (f) => (f === 'core/GameModules.props' ? gameModulesText(rows) : ctx.now(f)) });
+  assert.ok(problems.some((p) => /GameModules\.props is stale/.test(p)), problems.join('\n'));
+});
+
+test('a test file in two projects fails', () => {
+  const problems = check(edited(testsProps, (t) => t.replace('<BoatTest Include="$(CoreTests)GoalsTests.cs" Project="goals" />', '<BoatTest Include="$(CoreTests)GoalsTests.cs" Project="goals" />\n    <BoatTest Include="$(CoreTests)GoalsTests.cs" Project="world" />')));
+  assert.ok(problems.some((p) => /GoalsTests\.cs is listed for goals and world/.test(p)), problems.join('\n'));
+});
+
+test('a module a project uses and does not compile, one not allowed without Why, and one compiled for nothing each fail', () => {
+  const sky = 'core/Tests.Sky/Tests.Sky.csproj';
+  const less = check(edited(sky, (t) => t.replace(/\s*<BoatModule Include="editor"[^>]*\/>/, '')));
+  assert.ok(less.some((p) => /Tests\.Sky\.csproj uses editor .* and does not compile it/.test(p)), less.join('\n'));
+  const bare = check(edited(sky, (t) => t.replace(/<BoatModule Include="editor"[^>]*\/>/, '<BoatModule Include="editor" />')));
+  assert.ok(bare.some((p) => /sky may not use editor .* says Why/.test(p)), bare.join('\n'));
+  const goals = 'core/Tests.Goals/Tests.Goals.csproj';
+  const more = check(edited(goals, (t) => t.replace('<BoatModule Include="goals;world" />', '<BoatModule Include="goals;world" />\n    <BoatModule Include="life" Why="none" />')));
+  assert.ok(more.some((p) => /Tests\.Goals\.csproj compiles life and none of its files uses it/.test(p)), more.join('\n'));
+});
+
+test('a project reads its module, its modules with their reasons and its helpers', () => {
+  const r = readProject('<TestModule>boats</TestModule><BoatModule Include="boats;world" /><BoatModule Include="player" Why="QuickRun" /><Compile Include="../Tests/PlainBody.cs" />', 'core/Tests.Boats/Tests.Boats.csproj');
+  assert.equal(r.module, 'boats');
+  assert.deepEqual(r.modules, [{ module: 'boats', why: null }, { module: 'world', why: null }, { module: 'player', why: 'QuickRun' }]);
+  assert.deepEqual(r.helpers, ['core/Tests/PlainBody.cs']);
+});

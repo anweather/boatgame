@@ -2,6 +2,7 @@ using NUnit.Framework;
 using UnityEngine;
 
 // A kind of weather is one pattern (W01): a kind made here in the tests alone (Squalls, added to the list for these tests and taken out after) gets its settings in pace.json's text, on the command line, in weather.mjs's flags and tables and in a save with no other file changed; and the kinds moved onto the pattern keep what they did (their settings, names and signs, and no storm comes bare at the six B50 places).
+[NonParallelizable, NUnit.Framework.Property("Alone", "adds a kind of weather to the list every weather fixture reads (WeatherKinds.Add)")]
 public class WeatherKindTests
 {
     const int Seed = 1;

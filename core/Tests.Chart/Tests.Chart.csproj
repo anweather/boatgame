@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TestModule>chart</TestModule>
+  </PropertyGroup>
+  <Import Project="../Tests.props" />
+  <ItemGroup>
+    <BoatModule Include="chart;world" />
+    <BoatModule Include="landplan" />
+    <BoatModule Include="patches" Why="land's BuildingPatches.cs uses Patches.cs" />
+    <BoatModule Include="goals" />
+    <BoatModule Include="islandmaker" Why="the test file ChartTests.cs uses MadeIslands.cs" />
+    <BoatModule Include="far" Why="landplan's BeachPlants.cs uses Reach.cs" />
+    <BoatModule Include="sky" Why="landplan's IslandPlan.cs uses WeatherCells.cs" />
+    <BoatModule Include="sea" Why="sky's WeatherHere.cs uses SeaWaves.cs" />
+    <BoatModule Include="look" Why="landplan's InlandPlants.cs uses GroundLayers.cs" />
+    <BoatModule Include="land" Why="landplan's BeachPlants.cs uses FootprintBook.cs" />
+    <BoatModule Include="boats" Why="land's LooseGrips.cs uses Grips.cs" />
+  </ItemGroup>
+</Project>

@@ -44,7 +44,7 @@ public class WorldShapeTests
         Assert.That(flat.ForShaders.y, Is.GreaterThan(WorldShapes.EarthRadius));
     }
 
-    [Test]
+    [Test, Category("Smoke")]
     public void ASmallerWorldBendsMore()
     {
         var small = WorldShapes.Of(38f);

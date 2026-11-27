@@ -80,7 +80,7 @@ public class EditorNumbersTests
 
     static float Float(string hex) => System.BitConverter.Int32BitsToSingle(int.Parse(hex, System.Globalization.NumberStyles.HexNumber));
 
-    [Test]
+    [Test, Category("Smoke")]
     public void EveryTableIsAsked()
     {
         var kinds = new HashSet<string>();

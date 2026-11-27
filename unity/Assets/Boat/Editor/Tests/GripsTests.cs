@@ -11,7 +11,7 @@ public class GripsTests
             Assert.DoesNotThrow(() => Grips.Of(g), g.ToString());
     }
 
-    [Test]
+    [Test, Category("Smoke")]
     public void AHandTakesABarAtItsNearestPoint()
     {
         var a = new Vector3(0f, 0f, 0f);
