@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TestModule>boats</TestModule>
+  </PropertyGroup>
+  <Import Project="../Tests.props" />
+  <ItemGroup>
+    <BoatModule Include="boats;world;landplan;far;sky;sea;look;land" />
+    <BoatModule Include="player" Why="the test file HullWindTests.cs uses QuickRun.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../Tests/PlainBody.cs" Link="Tests/%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

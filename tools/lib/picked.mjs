@@ -124,7 +124,7 @@ export function closure(start, edges) {
 export function survey({ tracked, read, map }) {
   const projects = tracked.filter((f) => /^core\/[^/]+\/[^/]+\.csproj$/.test(f));
   const byProject = new Map(projects.map((p) => [p, compiled(p, read(p), tracked)]));
-  const testProject = projects.find((p) => /<IsTestProject>true</.test(read(p)));
+  const testProject = projects.find((p) => p === 'core/Tests/Tests.csproj') ?? projects.find((p) => /<IsTestProject>true</.test(read(p)));
   const testRefs = closure([testProject], new Map(projects.map((p) => [p, projectRefs(p, read(p))])));
   const inTests = new Set([...testRefs].flatMap((p) => byProject.get(p) ?? []));
   const testFiles = new Set(byProject.get(testProject) ?? []);

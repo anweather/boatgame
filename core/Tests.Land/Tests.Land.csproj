@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TestModule>land</TestModule>
+  </PropertyGroup>
+  <Import Project="../Tests.props" />
+  <ItemGroup>
+    <BoatModule Include="land;world;landplan;far;sky;sea;look" />
+    <BoatModule Include="boats" Why="land's LooseGrips.cs uses Grips.cs" />
+  </ItemGroup>
+</Project>

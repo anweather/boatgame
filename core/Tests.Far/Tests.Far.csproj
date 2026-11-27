@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TestModule>far</TestModule>
+  </PropertyGroup>
+  <Import Project="../Tests.props" />
+  <ItemGroup>
+    <BoatModule Include="far;world;landplan" />
+    <BoatModule Include="save" Why="the test file WorldShapeTests.cs uses SaveJson.cs" />
+    <BoatModule Include="sky" Why="the test file FarHazeTests.cs uses Atmosphere.cs" />
+    <BoatModule Include="sea" Why="sky's LandAndSeaBreeze.cs uses SeaWaves.cs" />
+    <BoatModule Include="look" Why="the test file IslandFarTests.cs uses PalmGroves.cs" />
+    <BoatModule Include="land" Why="landplan's BeachPlants.cs uses FootprintBook.cs" />
+    <BoatModule Include="life" Why="the test file ForestFarTests.cs uses Colony.cs" />
+    <BoatModule Include="boats" Why="land's LooseGrips.cs uses Grips.cs" />
+  </ItemGroup>
+</Project>

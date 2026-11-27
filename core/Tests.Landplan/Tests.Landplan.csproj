@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TestModule>landplan</TestModule>
+  </PropertyGroup>
+  <Import Project="../Tests.props" />
+  <ItemGroup>
+    <BoatModule Include="landplan;world" />
+    <BoatModule Include="islandmaker" Why="the test file MadeIslandsBackgroundTests.cs uses MadeIslands.cs" />
+    <BoatModule Include="far" Why="the test file MadeIslandsOutlineSeenTests.cs uses ForestFar.cs" />
+    <BoatModule Include="sky" Why="the test file ForestIslandTests.cs uses PaceSettings.cs" />
+    <BoatModule Include="sea" Why="the test file ForestIslandTests.cs uses SeaWaves.cs" />
+    <BoatModule Include="look" Why="the test file ForestIslandTests.cs uses GroundLayers.cs" />
+    <BoatModule Include="land" Why="the test file BeachPlantTests.cs uses FootprintBook.cs" />
+    <BoatModule Include="boats" Why="land's LooseGrips.cs uses Grips.cs" />
+    <BoatModule Include="player" Why="the test file InlandPlantTests.cs uses Footing.cs" />
+  </ItemGroup>
+</Project>

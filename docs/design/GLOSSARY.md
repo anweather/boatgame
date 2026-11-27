@@ -916,6 +916,12 @@ and the sailing word follows once in brackets.
   and crosses the open swell, a lumpy pattern fading with distance (B114,
   `SwellBend`). Felt before the island is seen. Not the **lee** of the wind.
 
+**Test project** (of the core) and **the rest**
+: One project of the core's tests a module (T104, `core/Tests.<Module>/`): the test files `core/Tests.props` lists for
+  that module and the game's files of the modules it names, so a test that reaches past them fails to build. **The
+  rest** (`core/Tests/Tests.csproj`) runs every test file the core builds that no row names, so a file added on
+  another branch still runs once. `docs/work/test-projects.md`.
+
 **Test scene**
 : One section of the scripted run: a boat, a place, a wind and what is done,
   with its own line of numbers.
