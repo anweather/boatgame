@@ -354,9 +354,9 @@ or the sky, and the first task of a new kind of thing; it reads beside the next 
 
 ## A change to the city's look (T111, the user, 2026-11-27: "build and test independently")
 
-A change only to the city's look (`unity/Assets/Boat/Scripts/City/Look/`, the kit's recipes in
-`Scripts/IslandMaker/City/`, `core/Tests/KitMeshTests.cs`, `core/Tests/CityBuildingsTests.cs`, `tools/measure/city/kit.mjs`,
-`docs/design/cities/`, the `city-kind` skill) runs the island maker's test project (`node tools/check/picked.mjs` picks it
+A change only to the city's look or its scene (`unity/Assets/Boat/Scripts/City/`, the kit's recipes in
+`Scripts/IslandMaker/City/`, the workbench scene, `core/Tests/KitMeshTests.cs`, `CityBuildingsTests.cs`, `KindPictureTests.cs`,
+the core's kind picture, `tools/measure/city/`, `docs/design/cities/`, the `city-kind` skill) runs the island maker's test project (`node tools/check/picked.mjs` picks it
 alone: `dotnet test core/Tests.Islandmaker/Tests.Islandmaker.csproj`), the lint and the kind's pictures
 (`tools/measure/city/kit.mjs` on the city's workbench), and not the scripted runs, the two-player runs, the guards or the
 golden views. The look is an assembly of its own (`Boat.CityLook`) that only `Scripts/City/` may name (the lint's
