@@ -294,24 +294,42 @@ public static class BoneKit
     static void KelpHut(KitRecipe r)
     {
         var v = r.variant;
-        float cx = r.frontage * 0.5f, reach = Mathf.Min(r.frontage * 0.5f - Inset - 0.1f, (r.depth - 1.6f) * 0.5f - 0.2f), cz = r.depth - Inset - reach - 0.1f;
-        float high = v.tall == 1 ? 2.8f : 2.4f;
+        float grown = Seeded.Unit(r.seed, HutGrowth);
+        float most = Mathf.Min(r.frontage * 0.5f - Inset - 0.1f, (r.depth - 1.6f) * 0.5f - 0.2f);
+        float reach = most * Mathf.Lerp(HutSmallest, 1f, grown);
+        float cx = r.frontage * 0.5f + (v.door - 1) * (r.frontage * 0.5f - Inset - 0.1f - reach), cz = r.depth - Inset - most - 0.1f;
+        float high = v.tall == 1 ? 2.8f : 2.4f, heap = high + 0.3f;
         var top = new Vector3(cx, high, cz);
         KitParts.Footing(r, Vertebra, new Vector3(cx, 0f, cz), reach - 0.25f, 0.45f, r.seed, 8);
-        for (int i = 0; i < 6; i++)
+        for (int i = 0; i < HutRibs; i++)
         {
-            float a = Mathf.PI * 2f * (i + 0.5f) / 6f;
-            KitParts.Beam(r, Rib, new Vector3(cx + Mathf.Cos(a) * (reach - 0.3f), 0.2f, cz + Mathf.Sin(a) * (reach - 0.3f)), top, 0.14f);
+            float a = Mathf.PI * 2f * (i + 0.5f) / HutRibs;
+            var foot = new Vector3(cx + Mathf.Cos(a) * (reach - 0.3f), 0.2f, cz + Mathf.Sin(a) * (reach - 0.3f));
+            KitParts.Beam(r, Rib, foot, top + (top - foot).normalized * RibTipsOver, 0.14f);
         }
         r.Begin(KitPart.Panel, Kelp);
-        r.Add(SolidShape.Cone, Kelp, new Vector3(cx, (high + 0.3f) * 0.5f, cz), new Vector3(reach * 2f, high + 0.3f, reach * 2f), Quaternion.identity);
-        float pz = Inset + 0.15f, pd = cz - reach - pz + 0.2f;
+        r.Add(SolidShape.Cone, Kelp, new Vector3(cx, heap * 0.5f, cz), new Vector3(reach * 2f, heap, reach * 2f), Quaternion.identity);
+        for (int k = 0; k < 1 + v.age % 3; k++)
+        {
+            float from = heap * (HeapLayerFrom + HeapLayerApart * k), apex = heap - HeapLayerUnder * (k + 1), wide = (reach * (1f - from / heap) + HeapLayerOut) * 2f;
+            r.Add(SolidShape.Cone, Kelp, new Vector3(cx, (from + apex) * 0.5f, cz), new Vector3(wide, apex - from, wide), Quaternion.identity);
+        }
+        float faceAt = cz - reach + DoorInFromFoot, pz = Mathf.Max(Inset + 0.15f, faceAt - PorchDeep), pd = faceAt - pz;
         KitParts.Arch(r, Rib, Vertebra, cx - 0.6f, cx + 0.6f, pz, 0.15f, 0f, 0.3f, 1.4f, 0.12f);
         KitParts.Arch(r, Rib, Vertebra, cx - 0.6f, cx + 0.6f, pz + pd, 0.15f, 0f, 0.3f, 1.4f, 0.12f);
-        KitParts.Panel(r, Kelp, new Vector3(cx - 0.75f, 1.65f, pz - 0.05f), new Vector3(cx + 0.75f, 1.75f, pz + pd));
+        KitParts.Panel(r, Kelp, new Vector3(cx - PorchMat, 1.62f, pz - 0.1f), new Vector3(cx + PorchMat, 1.8f, pz + pd));
+        KitBuildings.Slab(r, KitPart.Wall, CityLooks.Opening, new Vector3(cx - 0.45f, 0f, faceAt - 0.02f), new Vector3(cx + 0.45f, HutDoorHigh, faceAt + 0.02f));
+        if (v.extra == 1)
+        {
+            r.Begin(KitPart.Panel, Rye);
+            r.Box(Rye, new Vector3(cx - 0.62f, 0.5f, pz - 0.02f), new Vector3(cx - 0.3f, 1.6f, pz + 0.02f));
+        }
         r.Door(cx, 0.9f, 1.6f, Inset);
-        r.Block(SolidShape.Cone, Kelp, new Vector3(cx - reach, 0f, cz - reach), new Vector3(cx + reach, high + 0.3f, cz + reach));
+        r.Block(SolidShape.Cone, Kelp, new Vector3(cx - reach, 0f, cz - reach), new Vector3(cx + reach, heap, cz + reach));
     }
+
+    const int HutGrowth = 82, HutRibs = 6;
+    const float HutSmallest = 0.8f, RibTipsOver = 0.45f, HeapLayerOut = 0.1f, HeapLayerFrom = 0.12f, HeapLayerApart = 0.24f, HeapLayerUnder = 0.08f, HutDoorHigh = 1.6f, PorchDeep = 1.3f, PorchMat = 0.85f, DoorInFromFoot = 0.05f;
 
     static void Slip(KitRecipe r)
     {
