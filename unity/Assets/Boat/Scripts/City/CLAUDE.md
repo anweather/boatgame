@@ -332,6 +332,13 @@ islandmaker boats`; `menu` uses it (the Debug page's row); the player's code nev
 - Five more pictures (`walk-1` to `walk-5`): at eye height along the route from the quay to the market and on to the
   house lane.
 
+- **The catch and the yard wall (C53):** a split fish on a drying line, the fishmonger's frame and the fish landing's
+  (`BoneKit.HungCatch`) is hung by its tail: a forked tail (two lobes in a V), a body widening down and its head, each
+  its own size and sway, `FishApart` 0.19 m apart (0.28 before), so at 30 m a line of them reads as a silver line; a
+  yard wall's vertebrae are short bodies (`WallBody` half their width) in two rows `WallRowsApart` apart, their round ends
+  out, with a spine stood on some of the top course (C51's were drums longer than wide, which read as logs). Views
+  `fish-5m`, `fish-30m`, `wall-5m`.
+
 ## Its open space (C53, from C50's plan; the user: "like a park or something for the kids to play in")
 
 - **The play greens** (`CityArea` of kind `CityOpen.Green`): beaten bone sand over their rectangle (`CityPaving.Open`,

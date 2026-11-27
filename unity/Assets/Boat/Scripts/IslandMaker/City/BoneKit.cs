@@ -629,25 +629,34 @@ public static class BoneKit
         KitParts.Beam(r, Rib, new Vector3(0.05f, high * 0.72f, z - 0.07f), new Vector3(r.frontage - 0.05f, high * 0.72f, z - 0.07f), 0.06f);
     }
 
+    public const float WallBody = 0.5f, WallRowsApart = 0.26f, WallSpineShare = 0.4f;
+
     static void YardWall(KitRecipe r)
     {
         r.Begin(KitPart.Wall, Vertebra);
-        r.Bones = BoneForm.AlongZ;
         int k = 0, courses = 2 + (Seeded.Unit(r.seed, FrontGrowth + 19) < 0.5f ? 1 : 0);
-        float y = 0f;
+        float y = 0f, mid = r.depth * 0.5f;
+        var spines = new System.Collections.Generic.List<Vector3>();
         for (int course = 0; course < courses; course++)
         {
             float x = 0.02f + (course % 2) * 0.16f, tallest = 0f;
             while (x < r.frontage - 0.2f)
             {
-                float u = Seeded.Unit(r.seed, FrontGrowth + 20 + k++), dia = Mathf.Lerp(0.24f, 0.34f, u);
+                float u = Seeded.Unit(r.seed, FrontGrowth + 20 + k++), dia = Mathf.Lerp(0.24f, 0.36f, u);
                 if (course == courses - 1 && u < 0.12f) { x += dia + 0.03f; continue; }
-                r.Add(SolidShape.Box, Vertebra, new Vector3(x + dia * 0.5f, y + dia * 0.5f, r.depth * 0.5f), new Vector3(dia, dia, Mathf.Min(r.depth - 0.2f, dia * 1.2f)), Quaternion.identity);
+                float body = dia * WallBody * Mathf.Lerp(0.85f, 1.15f, Seeded.Unit(r.seed, FrontGrowth + 400 + k));
+                r.Bones = BoneForm.AlongZ;
+                foreach (float s in new[] { -1f, 1f })
+                    r.Add(SolidShape.Box, Vertebra, new Vector3(x + dia * 0.5f, y + dia * 0.5f, mid + s * WallRowsApart * 0.5f * Mathf.Min(1f, r.depth / 0.6f)), new Vector3(dia, dia, body), Quaternion.Euler(0f, 0f, (u - 0.5f) * 20f));
+                if (course == courses - 1 && Seeded.Unit(r.seed, FrontGrowth + 500 + k) < WallSpineShare) spines.Add(new Vector3(x + dia * 0.5f, y + dia, dia));
                 x += dia + 0.03f;
                 tallest = Mathf.Max(tallest, dia);
             }
             y += tallest * 0.9f;
         }
+        r.Bones = BoneForm.Plain;
+        foreach (var sp in spines)
+            r.Add(SolidShape.Pyramid, Vertebra, new Vector3(sp.x, sp.y + sp.z * 0.2f - 0.02f, mid), new Vector3(sp.z * 0.22f, sp.z * 0.45f, r.depth * 0.5f), Quaternion.Euler(0f, 0f, (sp.x * 37f % 1f - 0.5f) * 30f));
         r.Bones = BoneForm.Fitted;
     }
 
@@ -1455,12 +1464,25 @@ public static class BoneKit
         }
     }
 
+    public const float FishApart = 0.19f, FishTail = 0.08f, FishBody = 0.26f, FishHead = 0.09f, FishWide = 0.15f;
+
     static void HungCatch(KitRecipe r, float x0, float x1, float y, float z, int fish)
     {
         KitParts.Beam(r, Rib, new Vector3(x0, y, z), new Vector3(x1, y, z), 0.06f);
         r.Begin(KitPart.Panel, SplitFish);
-        for (int i = 0; i < fish; i++)
-            r.Add(SolidShape.Pyramid, SplitFish, new Vector3(x0 + 0.15f + i * LandingFishApart, y - 0.26f, z), new Vector3(0.14f, 0.42f, 0.04f), Quaternion.Euler(0f, 0f, 180f));
+        int n = Mathf.RoundToInt(fish * LandingFishApart / FishApart);
+        for (int i = 0; i < n; i++)
+        {
+            float x = x0 + 0.12f + i * FishApart;
+            if (x > x1 - 0.1f) break;
+            float u = Seeded.Unit(r.seed, FrontGrowth + 600 + i), size = Mathf.Lerp(0.8f, 1.15f, u), top = y - 0.05f;
+            var sway = Quaternion.Euler(0f, (u - 0.5f) * 30f, (u - 0.5f) * 8f);
+            float tail = FishTail * size, body = FishBody * size, head = FishHead * size, wide = FishWide * size;
+            foreach (float lobe in new[] { -1f, 1f })
+                r.Add(SolidShape.Box, SplitFish, new Vector3(x + lobe * wide * 0.2f, top - tail * 0.45f, z), new Vector3(wide * 0.22f, tail * 1.1f, 0.02f), sway * Quaternion.Euler(0f, 0f, -lobe * 28f));
+            r.Add(SolidShape.Pyramid, SplitFish, new Vector3(x, top - tail - body * 0.5f + 0.01f, z), new Vector3(wide, body, 0.03f), sway);
+            r.Add(SolidShape.Box, SplitFish, new Vector3(x, top - tail - body - head * 0.5f + 0.02f, z), new Vector3(wide * 0.85f, head, 0.035f), sway);
+        }
     }
 
     const int MongerGrowth = 95;
