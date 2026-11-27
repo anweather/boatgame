@@ -54,6 +54,7 @@ public static class CityGround
         CityPaving.Surface.Path => BoneCobbles.Path,
         CityPaving.Surface.Green => BoneCobbles.Green,
         CityPaving.Surface.Bare => BoneCobbles.Bare,
+        CityPaving.Surface.Smooth => BoneCobbles.Smooth,
         _ => null,
     };
 

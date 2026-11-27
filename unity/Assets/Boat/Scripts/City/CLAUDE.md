@@ -324,7 +324,11 @@ islandmaker boats`; `menu` uses it (the Debug page's row); the player's code nev
   coarse with wide joints and pieces gone, its worn middle smooth, the paths sparse), made a texture once a surface
   (`CityGround.Cobbled`, 512 pixels over `BoneCobbles.Metres` 12 m; about 0.17 s each in the Editor, once at laying) and
   laid over the paving's own UVs; no geometry. No seam or grid at eye height or from 30 m (`cobbles-close`,
-  `cobbles-30m`). Not done: the main street is one surface, so it is not worn smoother down its middle (the lanes are).
+  `cobbles-30m`). **Since C53** smaller and alike: 512 pixels over `Metres` 6 m, a sett 0.15 to 0.18 m, a vertebra end a
+  round disc `Disc` 0.125 m in radius set over the setts with a faint ring and hollow, the joints pale shingle and sand, the
+  contrast about half C51's; a major road's middle `SmoothShare` of its width smoother still (`Surface.Smooth`); and the
+  island maker keeps its grass `CityBare.Pad` 4.5 m off every street (1.5 before: the grass is drawn between the ground's
+  4 m grid points, so a grassy point 1.5 m off grew blades over a lane's edge).
 - Five more pictures (`walk-1` to `walk-5`): at eye height along the route from the quay to the market and on to the
   house lane.
 

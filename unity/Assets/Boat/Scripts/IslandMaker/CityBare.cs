@@ -1,9 +1,9 @@
 using UnityEngine;
 
-// A great city's bare ground (C38): where its streets lie, as a mask over the island in its own frame at Cell, each street as wide as its way and Pad beside it, so the grass, the rocks and the plants keep off its streets, BankPad beside each embankment (C41), where the fills' banks reach, and the market's square and SquareBeyond round it, where play paves it out to the buildings round it (C51), and each play green and open plot (C53, where play lays beaten sand and worn earth); given to the island's plan when the island maker makes it (IslandPlan.bare, MadeIslands).
+// A great city's bare ground (C38): where its streets lie, as a mask over the island in its own frame at Cell, each street as wide as its way and Pad beside it (C53: 4.5 m, as the grass is drawn between the ground's 4 m grid points, so a grassy point 1.5 m off grew its blades over a lane's edge), so the grass, the rocks and the plants keep off its streets, BankPad beside each embankment (C41), where the fills' banks reach, and the market's square and SquareBeyond round it, where play paves it out to the buildings round it (C51), and each play green and open plot (C53, where play lays beaten sand and worn earth); given to the island's plan when the island maker makes it (IslandPlan.bare, MadeIslands).
 public sealed class CityBare
 {
-    public const float Cell = 1f, Pad = 1.5f, Step = 1f, BankPad = 5f, SquareBeyond = 20f;
+    public const float Cell = 1f, Pad = 4.5f, Step = 1f, BankPad = 5f, SquareBeyond = 20f;
 
     readonly bool[] mask;
     readonly int n;
