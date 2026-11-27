@@ -51,7 +51,11 @@ public static class StormPasses
     public static PaceSettings Switched(PaceSettings pace, bool homeWatersOff, bool stormySeasOff)
     {
         var p = pace;
-        if (homeWatersOff) p[Storms.HomeShare] = 1f;
+        if (homeWatersOff)
+        {
+            p[Storms.HomeShare] = 1f;
+            p[Storms.LaneShare] = 1f;
+        }
         if (stormySeasOff) p[Storms.SeasShare] = 0f;
         return p;
     }
