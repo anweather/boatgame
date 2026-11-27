@@ -110,6 +110,10 @@ stops only this clone's build, by its path, never another clone's.
 - `chart` (80, H11): each player is set before the village's lectern and takes the chart up by hand
   (`Net/NetChartTest`); each machine logs each second its chart's text (a hash), its islands, whether it holds it and
   whether it sees the other hold it (`reports.chart`).
+- `fire` (170, X17): the host lays the ship and both board her; the guest lights a fire on her deck (its deed goes to
+  the host); each machine logs the patches' hash every second and at every 40th patch step, how many burn and the bytes;
+  90 s in the guest drops its patches and asks for the whole set; at 100 s both picture her deck from beside its middle
+  (`Net/NetFireTest`, `reports.fire`).
 - `spar` (140, B334): the host breaks the raft's mast and gives it its spare spar; the joiner steps the spar
   (`Net/NetSparTest`): since B334 a joiner's spar is asked of the host (`ISharedBoat.AskStep`, `NetBoat.StepRpc`)
   and the mast stands on both 5 s later (before, it stood on the joiner's for a moment and came back broken). Then ten

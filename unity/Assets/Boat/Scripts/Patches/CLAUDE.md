@@ -113,7 +113,14 @@ The study behind it: `docs/design/studies/5e-effects-engine.md`; the user's answ
   5.7 kB a second on the whole and 12.5 in its last second; a fire left to the file's numbers, 8.4 kB a second when it
   first has 500 burning and 116 kB at 8,930 burning two minutes in (most of it the heat of warmed patches cooling);
   her soaked decks drying, 224 bytes a second.
-- **Unity's half:** one `HostPatchShare` a thing with patches; the host calls `PatchFire.Step` and sends `Due()` to
+- **Unity's half, built for the ship (X17, `Boats/PatchesShown`):** her `HostPatchShare`; the host sends `Due()` to the
+  guests (`NetWorld.PatchesRpc`), a guest asks once for the whole set (`PatchesAskRpc`, answered with `ForJoiner()`) and
+  a guest's deed (light, wet the deck, douse) goes to the host (`PatchDeedRpc`, `PatchesShown.Deed`); every machine gives
+  the ship her patches when she is laid (`OwnRafts.Update`). Two players (Mac, `make/net.mjs <folder> 170 local fire`,
+  `Net/NetFireTest`): a fire the guest lit, the same hash at the same patch step on both 13 of 13 (again after the guest
+  dropped its patches and asked 90 s in); 9.3 kB a second sent while 300 to 800 burned, 38.7 kB a second over two
+  minutes up to 5,538 burning; the whole set 18.5 kB before the fire and 45.6 kB with 3,959 burning. Not yet: the save.
+- **Unity's half (as planned):** one `HostPatchShare` a thing with patches; the host calls `PatchFire.Step` and sends `Due()` to
   every guest (reliable and in order), and `ForJoiner()` to one who joins; a guest calls `Take` on what comes and
   never steps; a guest's torch, lantern and bucket go to the host as the hands' other deeds do (when `WorksThemOut`
   is false). The save writes `SaveGame.PatchesSaved` for each thing and loads with `UseDials` then `PatchPack.Load`.

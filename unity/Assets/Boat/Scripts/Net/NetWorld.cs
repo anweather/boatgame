@@ -98,6 +98,9 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     public void PostState(int post, string state) => PostStateRpc(post, state);
     public void BellTolls(int tolls) => BellTollsRpc(tolls);
     public void ChartText(string text) => ChartTextRpc(text);
+    public void Patches(byte[] message) => PatchesRpc(message);
+    public void PatchesAsk() => PatchesAskRpc();
+    public void PatchDeed(int deed, Vector3 local, float reach) => PatchDeedRpc(deed, local, reach);
     public void BellRung(bool brought) => BellRungRpc(brought);
     public void Switch(int kind) => SwitchRpc(kind);
     public void SwitchSound(int kind) => SwitchSoundRpc(kind);
@@ -121,6 +124,24 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     {
         var p = GamePost.Of(post);
         if (p != null) p.Show(state);
+    }
+
+    [Rpc(SendTo.NotServer)]
+    public void PatchesRpc(byte[] message)
+    {
+        if (PatchesShown.Instance != null) PatchesShown.Instance.Take(message);
+    }
+
+    [Rpc(SendTo.Server)]
+    public void PatchesAskRpc()
+    {
+        if (PatchesShown.Instance != null) PatchesShown.Instance.Asked();
+    }
+
+    [Rpc(SendTo.Server)]
+    public void PatchDeedRpc(int deed, Vector3 local, float reach)
+    {
+        if (PatchesShown.Instance != null) PatchesShown.Instance.DeedHere(deed, local, reach);
     }
 
     [Rpc(SendTo.NotServer)]

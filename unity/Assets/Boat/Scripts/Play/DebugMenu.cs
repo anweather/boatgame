@@ -54,11 +54,12 @@ public static class DebugMenu
         var berth = OwnRafts.Instance;
         if (berth != null && berth.ship != null && GameClock.SourceKind != GameClock.Kind.Host)
             Add("A ship by the dock", berth.ShipForMe, shuts: true);
-        if (PatchesShown.Instance != null && Shared.Keeper)
+        if (PatchesShown.Instance != null)
         {
-            Add("Light a fire on the ship's deck", () => PatchesShown.Instance.Light(PatchesShown.Instance.DeckMiddle(), 0.6f), shuts: true);
-            Add("Wet the ship's deck", () => PatchesShown.Instance.WetDeck(Wetness.Soaked), shuts: true);
-            Add("Put the ship's fire out", () => PatchesShown.Instance.DouseAll(), shuts: true);
+            var ps = PatchesShown.Instance;
+            Add("Light a fire on the ship's deck", () => ps.Deed(PatchesShown.DeedLight, ps.DeckMiddle(), 0.6f), shuts: true);
+            Add("Wet the ship's deck", () => ps.Deed(PatchesShown.DeedWetDeck, Vector3.zero, 0f), shuts: true);
+            Add("Put the ship's fire out", () => ps.Deed(PatchesShown.DeedDouseAll, Vector3.zero, 0f), shuts: true);
         }
         if (CrewChart.Instance != null && Shared.Keeper)
         {

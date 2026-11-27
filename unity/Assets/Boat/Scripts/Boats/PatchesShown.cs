@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The ship's patches seen (X15, D38; the user: "the boat surfaces, the meshes, the material"; "our own material for built things"): her cut (BoatPatches.Ship) stepped on the host or a lone player every patch step of the game clock by the weather here (rain, sun, wind) and the sea round her hull (every SoaksEvery, her waterline from the sea's height at her bow, middle and stern), with PatchFire for what starts a fire; written into a 3D texture in her own frame on the graphics card, a cell a patch (CellSize) and each patch owning the empty cells round it (worked out once), only the cells whose patch changed sent (KitPatches.Scatter), which the building kit's material reads (Kit.shader, KitPatches.hlsl: wet darker and glossier, scorched brown, charred black, burning aglow, burnt through cut away); flames, smoke and steam drawn at the burning, smoking and steaming patches a few at a time, with one light at the fire's middle. The debug page lights a fire, wets the deck and puts it out (Light, WetDeck, Douse); the bench's ship-fire view lights 500 across her decks and holds the fire still (LightAcrossDeck, Held). Only the ship for now: the shader takes one thing's patches.
+// The ship's patches seen (X15, D38; the user: "the boat surfaces, the meshes, the material"; "our own material for built things"): her cut (BoatPatches.Ship) stepped on the host or a lone player every patch step of the game clock by the weather here (rain, sun, wind) and the sea round her hull (every SoaksEvery, her waterline from the sea's height at her bow, middle and stern), with PatchFire for what starts a fire; written into a 3D texture in her own frame on the graphics card, a cell a patch (CellSize) and each patch owning the empty cells round it (worked out once), only the cells whose patch changed sent (KitPatches.Scatter), which the building kit's material reads (Kit.shader, KitPatches.hlsl: wet darker and glossier, scorched brown, charred black, burning aglow, burnt through cut away); flames, smoke and steam drawn at the burning, smoking and steaming patches a few at a time, with one light at the fire's middle. The debug page lights a fire, wets the deck and puts it out (Light, WetDeck, Douse); the bench's ship-fire view lights 500 across her decks and holds the fire still (LightAcrossDeck, Held). Shared (X17): the host (or a lone player) steps her patches and sends what changed four times a second (HostPatchShare, IPatchShare, so lockstep may take its place), a guest steps nothing, takes what comes and asks once for the whole set (PatchesAsk), and a guest's deed (light, wet, douse) goes to the host (Deed). Only the ship for now: the shader takes one thing's patches.
 public class PatchesShown : MonoBehaviour
 {
     public const float CellSize = 0.25f, WritesEvery = 0.25f, EmitsEvery = 0.1f, FlamesAtOnce = 90, SmokesAtOnce = 14, SoaksEvery = 2f;
@@ -10,6 +10,9 @@ public class PatchesShown : MonoBehaviour
 
 
     public Patches Set { get; private set; }
+    public IPatchShare Share { get; private set; }
+    public long BytesTaken { get; private set; }
+    bool keeper, asked;
     public bool Held { get; set; }
     public PatchWeather Weather { get; private set; }
     public PatchFire Fire { get; private set; }
@@ -169,7 +172,23 @@ public class PatchesShown : MonoBehaviour
             KitPatches.Hide();
             return;
         }
-        if (Shared.Keeper && !Held) Step();
+        if (Share == null || keeper != Shared.Keeper)
+        {
+            keeper = Shared.Keeper;
+            Share = new HostPatchShare(Set, keeper);
+            asked = false;
+        }
+        if (keeper)
+        {
+            if (!Held) Step();
+            var due = Share.Due();
+            if (due != null && Shared.Together) Shared.Send.Patches(due);
+        }
+        else if (!asked && Shared.Crew)
+        {
+            asked = true;
+            Shared.Send.PatchesAsk();
+        }
         if (GameClock.Reached(nextWrite))
         {
             nextWrite = GameClock.Next(WritesEvery);
@@ -342,6 +361,46 @@ public class PatchesShown : MonoBehaviour
     }
 
     public int Douse(Vector3 localAt) => Weather.Bucket(localAt);
+
+    public void AskAgain() => asked = false;
+
+    public void Asked()
+    {
+        if (Share == null || !Share.WorksThemOut) return;
+        var whole = Share.ForJoiner();
+        if (whole != null && Shared.Together) Shared.Send.Patches(whole);
+        if (whole != null) Debug.Log("PATCHES the ship's whole set sent to one who joins: " + whole.Length + " bytes, " + Burning + " burning");
+    }
+
+    public void Take(byte[] message)
+    {
+        if (Share == null || Share.WorksThemOut) return;
+        try
+        {
+            Share.Take(message);
+            BytesTaken += message.Length;
+        }
+        catch (System.FormatException e)
+        {
+            Debug.LogWarning("PATCHES a message from the host would not read: " + e.Message);
+        }
+    }
+
+    public const int DeedLight = 0, DeedWetDeck = 1, DeedDouse = 2, DeedDouseAll = 3;
+
+    public void Deed(int deed, Vector3 local, float reach)
+    {
+        if (Shared.Crew) Shared.Send.PatchDeed(deed, local, reach);
+        else DeedHere(deed, local, reach);
+    }
+
+    public void DeedHere(int deed, Vector3 local, float reach)
+    {
+        if (deed == DeedLight) Light(local, reach);
+        else if (deed == DeedWetDeck) WetDeck(Wetness.Soaked);
+        else if (deed == DeedDouse) Douse(local);
+        else DouseAll();
+    }
 
     public int LightAcrossDeck(int count, bool hold)
     {

@@ -847,6 +847,34 @@ export function hurry(logs) {
   ];
 }
 
+export function fire(logs) {
+  const rowsOf = (text) => new Map(linesOf(text).map((l) => /NET FIRE clock=(\d+) \w+ hash=(\w+) burning=(\d+) sent=(\d+) taken=(\d+) fire=(-?\d+)/.exec(l)).filter(Boolean).map((m) => [m[1], { hash: m[2], burning: +m[3], sent: +m[4], taken: +m[5], fire: +m[6] }]));
+  const h = rowsOf(logs.host), j = rowsOf(logs.client);
+  if (!h.size || !j.size) return ['fire: no NET FIRE lines'];
+  const clocks = [...h.keys()].filter((c) => j.has(c)).sort((a, b) => a - b);
+  const burning = clocks.filter((c) => h.get(c).fire >= 0);
+  const same = burning.filter((c) => h.get(c).hash === j.get(c).hash).length;
+  const at = (s) => { const c = burning.find((k) => h.get(k).fire >= s); return c ? `${s} s: ${h.get(c).hash === j.get(c).hash ? 'the same' : 'NOT the same'} (${h.get(c).burning} burning on the host, ${j.get(c).burning} on the joiner)` : `${s} s: not reached`; };
+  const first = burning[0], last = burning[burning.length - 1];
+  const secs = first && last ? Math.max(1, +last - +first) : 1;
+  const sent = last ? h.get(last).sent - (first ? h.get(first).sent : 0) : 0;
+  const most = Math.max(0, ...burning.map((c) => h.get(c).burning));
+  const stepsOf = (text) => new Map(linesOf(text).map((l) => /NET FIRE step=(\d+) \w+ hash=(\w+) burning=(\d+)/.exec(l)).filter(Boolean).map((m) => [m[1], { hash: m[2], burning: +m[3] }]));
+  const hs = stepsOf(logs.host), js = stepsOf(logs.client);
+  const both = [...hs.keys()].filter((k) => js.has(k) && hs.get(k).burning > 0);
+  const agree = both.filter((k) => hs.get(k).hash === js.get(k).hash).length;
+  const near500 = burning.filter((c, i) => i > 0 && h.get(c).burning >= 300 && h.get(c).burning <= 800);
+  const rate500 = near500.length ? Math.round(near500.reduce((a, c) => { const i = burning.indexOf(c); return a + h.get(c).sent - h.get(burning[i - 1]).sent; }, 0) / near500.length) : -1;
+  return [
+    `fire: at the same patch step on both machines (every 40th, while it burned): the same hash at ${agree} of ${both.length}`,
+    `fire: bytes a second sent while 300 to 800 burned: ${rate500 < 0 ? 'not seen' : rate500}`,
+    ...linesOf(logs.host + logs.client).filter((l) => /NET FIRE the /.test(l)).map((l) => `fire: ${/(NET FIRE the .*)$/.exec(l)[1]}`),
+    `fire: while it burned, at ${burning.length} moments of the shared clock the patches' hash the same on both machines at ${same} (the rest a send behind)`,
+    `fire: ${at(30)}; ${at(60)}; ${at(120)}`,
+    `fire: the host sent ${sent} bytes over ${secs} s of fire, ${Math.round(sent / secs)} a second, the most burning ${most}`,
+  ];
+}
+
 export function chart(logs) {
   const rowsOf = (text) => new Map(linesOf(text).map((l) => /NET CHART clock=(\d+) \w+ hash=(\w+) length=(\d+) islands=(\d+) redraws=(\d+) held=(\w+) other=(\w+)/.exec(l)).filter(Boolean).map((m) => [m[1], { hash: m[2], length: +m[3], islands: +m[4], held: m[6] === 'True', other: m[7] === 'True' }]));
   const h = rowsOf(logs.host), j = rowsOf(logs.client);

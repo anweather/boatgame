@@ -28,6 +28,7 @@ public class OwnRafts : MonoBehaviour
     {
         using var cost = Cost.Of("OwnRafts.Update");
         if (ship != null && ship.remote && !ship.Stowed && mooring == null) ShipPost();
+        if (ship != null && !ship.Stowed && ship.GetComponent<PatchesShown>() == null) ship.gameObject.AddComponent<PatchesShown>();
         for (int i = 0; i < rafts.Length; i++)
         {
             var r = rafts[i];
