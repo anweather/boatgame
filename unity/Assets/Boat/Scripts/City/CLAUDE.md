@@ -108,6 +108,28 @@ islandmaker boats`; `menu` uses it (the Debug page's row); the player's code nev
 - Pictures: `unity/Builds/pictures/C45/paving-before-after.png`. Left: a thin band at the seaward edge of the main
   street on its fill where the bank shows past the kerb.
 
+## Its street furniture (C45)
+
+- **What the plan places, as the kit's own pieces** (`CityFurniture`, laid after the signs): the market's stalls, its
+  well-head and troughs, the quay's bollards and the waterfront's moorings, the lamp posts every 25 m and benches every
+  60 m along the major roads (`plan.furniture`, the core's `CityLayouts.Furnish`), each drawn as its city's piece of that
+  kind (`CityFurniture.PieceOf`; the bone city: the kelp stall, the oil lamp, the jawbone bench, the bone bollard, as
+  `furniture.md` proposes), on the ground at its place, its front the way the plan faces it. The kit has no well-head
+  or trough: a vertebra ring and a vertebra box (the guide is silent on their shapes).
+- **The guide's own street things the plan does not place, by a rule** (`Guided`): the jaw gate over the main street
+  where it comes into the market, the ambergris censer beside it ("at the market's mouth"), a harpoon rack beside the
+  quay's landward end ("on the beach where the boats come in").
+- **Nothing in a street's way or a doorway:** a piece within a street's width (and `StreetClear`) or a doorway's step
+  (`InADoorway`) is slid along its way up to 8 m, else moved straight off, else left out; inside the market's square no
+  street counts (the square is open ground). No colliders. Drawn in 64 m tiles (`Tile`), a mesh a look a tile
+  (`KitDrawn`), each culled under `CullUnder` of the screen's height (a `LODGroup`).
+- Seen (Mac, seed 13): 1 jaw gate, 1 censer, 1 harpoon rack, 1 well-head, 12 stalls, 13 bollards, 29 benches, 3
+  troughs, 67 lamps in 27 tiles; 26 moved, 55 left out (54 of them lamps and benches that lie within the main street's
+  own width as the plan places them: the plan's question, for the core); 0 within a street's width or a doorway after.
+  The walk reaches its end dry. A build at 1280x720: on the main street the middle 18.8 ms, the worst 26.5 (19.0 and
+  27.2 before); in the market (a new stand) the middle 11.9, the worst 21.5. Pictures:
+  `unity/Builds/pictures/C45/C45-before-after.png`.
+
 ## Drawing a kit recipe (C45, for C44 too)
 
 - **In:** one or more `KitRecipe`s (`KitBuildings.Make(city, type, frontage, depth, seed, variant)` for a building,

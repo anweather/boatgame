@@ -143,6 +143,7 @@ public static class CityGround
                 }
                 foreach (var m in e.moorings)
                 {
+                    if (CityFurniture.PieceOf(plan.theme.id, "bollard") != null) continue;
                     BuildingKit.Post(front, new Vector3(m.x + o.x, e.top, m.y + o.z), new Vector3(m.x + o.x, e.top + BollardHigh, m.y + o.z), BollardThick, look: KitLook.Log);
                     bollards++;
                 }
