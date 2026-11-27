@@ -170,8 +170,47 @@ islandmaker boats`; `menu` uses it (the Debug page's row); the player's code nev
   a plain pyramid or cone for thatch), in the kit's paint for the look (`KitMesh.PaintOf`) coloured the look's own
   colour (`KitMesh.ColourOf`, the same the core's building sheets use), one material a look shared by every caller
   (`KitDrawn.Material(look)`, from the scene's `KitPaints`). `solid` true gives each look's mesh a static mesh collider; false none.
-- **One kind alone:** `node tools/measure/city/kit.mjs <folder> <city> [--types a,b] [--furniture a,b] [--mirrored]` lays a
-  type's four variations (and each mirrored) or a piece on the city's workbench and pictures each (the `city-kind` skill).
+- **One kind alone:** `node tools/measure/city/kit.mjs <folder> <city> [--types a,b] [--furniture a,b] [--seed 13]
+  [--mirrored] [--blueprints] [--candidates]` lays a type's four variations (the variants a street of them takes from the
+  seed, `KitBuildings.Variants`: before C44 it laid variants 0 to 3, which differ only in the roof's age, so a recipe that
+  reads no age drew one house four times) or a piece on the city's workbench beside its 1.8 m figure, and pictures the
+  row from the front quarter, its street side and 100 m off, and each variation close from the quarter and its corner
+  (the `city-kind` skill).
+- **The rib house (C44, bone's commonest: 222 of Mawas's 328 plots):** two or three rib arches on vertebra feet, the
+  end arches white and the middle one under the kelp; the kelp laid to the ground in courses (`KelpCourses`: two to four
+  by the roof's age, a renewed bottom course from age 2); each end baleen plates stood edge to edge to the arch's curve
+  with gaps between (`EndPlates`); the door in white rib jambs and a lintel round a dark opening set back (`Doorway`;
+  the guide does not say how a door is framed: a dark doorway on black baleen could not be seen); and with its back room
+  (the variant's `extra`) the house 6.2 m deep and a room 2.2 m deep behind under two low ribs, which before never fitted
+  a 5 x 9 plot. Pictures: `unity/Builds/pictures/C44/rib-house/`.
+- **Laid in the city (C44):** a plot whose type's recipe is in `CityBlocks.FromRecipe` (the rib house) is laid as its
+  recipe (`KitBuildings.Make`, at the building's footprint, seeded by its place, `PlotSeedFrom`), its corner at the
+  building's front edge and turned to look along `-front`, on its floor, over a footing to its foot where the floor stands
+  higher; its block's box stays its collider and its step stays. `CityHouses.Blocks` draws them all as one `KitMesh`
+  through `KitDrawn` ("Buildings from their recipes", a mesh a look). Mawas in play: 223 of 327 buildings, 211,796
+  triangles in 6 meshes (the blocks left 5,278). A build at 2560x1440 on the PC, standing on the main street 20 s: the
+  middle frame 3.2 ms, the 99th percentile 8.5, the worst 36.7 (as blocks 3.2, 8.3, 44.1); 300 m off 3.3, 13.3, 35.4 (3.3,
+  12.9, 41.1). `city.mjs --only house-lane`: the lane with the most houses along it.
+- **The kelp hut (C44, 74 plots in play):** six ribs leaning together whose tips cross white above the kelp's point, the
+  kelp heaped in one to three layers by the roof's age on a ring of vertebrae, a porch of two little rib arches under a
+  kelp mat against the hut before a dark doorway at the heap's foot (inside the heap it could not be seen); sized 0.8
+  to 1 of its room by the seed and set left, middle or right on its plot. Laid in the city with the rib house: 297 of 327
+  buildings from their recipes, 254,218 triangles; the walk still reaches its end (2,934 m, 13 of 1,743 half-seconds off
+  the streets, none in the water). A raised hut stands on a footing of its whole plot's rectangle, which reads as a white
+  slab under a round hut (not mended).
+- **Four blueprints, each mirrored (C44, the user's rule):** `IslandMaker/City/KitBlueprints` (plain): a common type's
+  blueprint is its variant's `tall` and `extra`, `Fits` its rule for a plot, `Pick` a street's choice (never the same
+  blueprint and hand as a neighbour of its type within `Beside`, 12 m, where another fits); `CityBlocks.Recipe` lays the
+  rib house so, any other recipe type mirrored by the seed. `kit.mjs --blueprints` pictures the eight and a street of
+  twenty. The kelp hut has none: its guide line gives one plan.
+- **Its frames in a build:** `node tools/measure/city/stand.mjs <log>` (after `make/build.mjs`).
+- **The workshop (C44, 16 plots):** the bone city's own (it was the kit's shared `KitWorkshop`, a box walled in rib
+  slabs under a flat lean-to): a rib hump under kelp to the ground open at its street end, its back baleen plates, two
+  arches or three (`tall`), a kelp awning on two rib posts before it or none (`extra`), the baleen bench on vertebrae and
+  the vertebra block either side of a 1.2 m door, baleen stock leaning inside, 0.85 to 1 of the plot's width and 2.8 to
+  3.1 m high by the seed. The guide has no row for it: the recipe follows the bone carver's "low humped workroom of three
+  ribs under kelp to the ground" and the general lines. In the city: 313 of 327 buildings from their recipes,
+  286,874 triangles.
 - Seen (Mac, Editor): the bone city's rib house's four variations (2,448 triangles), its kelp stall, oil lamp, bone
   bollard and jaw gate, each its recipe's shape. The kelp read near black: its colour (0.36, 0.32, 0.16) times the
   kit's thatch paint's bark texture; since, a look's material colour is its entry's colour divided by its paint texture's

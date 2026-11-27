@@ -79,11 +79,12 @@ public class KindPictureTests
         Assert.That(facts.Select(f => f.height).Distinct().Count(), Is.EqualTo(4), "the chalk house's roof rises with its age");
     }
 
-    [TestCase("rib house", 4.4f, 6.8f, 3.3f)]
-    [TestCase("kelp hut", 3.2f, 5.2f, 2.7f)]
+    [TestCase("rib house", 4.14f, 7.02f, 3.28f)]
+    [TestCase("kelp hut", 2.97f, 4.31f, 2.83f)]
     public void TheBoneCitysHousesMeasureAsTheirGuideSays(string type, float wide, float deep, float high)
     {
         var f = KindPicture.FactsOf(KindPicture.Laid(KitBuildings.City("bone"), type)[0], 1);
+        TestContext.Out?.WriteLine($"{type}: {f.width:0.00} x {f.depth:0.00}, {f.height:0.00} m high");
         Assert.That(f.width, Is.EqualTo(wide).Within(0.1f));
         Assert.That(f.depth, Is.EqualTo(deep).Within(0.1f));
         Assert.That(f.height, Is.EqualTo(high).Within(0.1f));

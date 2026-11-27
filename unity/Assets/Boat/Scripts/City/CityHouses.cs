@@ -51,6 +51,12 @@ public static class CityHouses
             var kit = BuildingKit.Instance;
             Drawn(houses, "The ship's cradle", blocks.cradle, kit != null && kit.looks.Length > (int)KitLook.Log ? kit.looks[(int)KitLook.Log] : null);
         }
+        if (blocks.kits.Count > 0)
+        {
+            var mesh = new KitMesh();
+            foreach (var k in blocks.kits) mesh.Add(k.recipe, k.corner, k.turn, k.mirrored);
+            KitDrawn.Draw(houses, "Buildings from their recipes", mesh, false);
+        }
         var solid = new GameObject("Buildings, solid").transform;
         solid.SetParent(houses, false);
         foreach (var b in blocks.blocks)
