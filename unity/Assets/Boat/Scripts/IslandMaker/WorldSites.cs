@@ -122,7 +122,7 @@ public sealed class WorldSites
             }
             if (best != null) w.Grant(best, SiteGrant.City);
         }
-        var home = IslandPlan.Home(worldSeed).centre;
+        var home = World.HomeCentre;
         w.CityNearHome(placed, home, giant?.key, cityWithinKm);
         var themed = new List<(int, IslandRecipe, float)>();
         foreach (var p in placed)

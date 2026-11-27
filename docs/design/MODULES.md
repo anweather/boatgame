@@ -22,7 +22,7 @@
 
 5. **Each module gets its own small scene, pictures and frame-rate line** (in progress). The sea and sky alone, or an island alone, can then be opened, checked and timed without the whole game.
 
-**Last step, not yet done:** one compiled assembly per module, so the compiler enforces the map and Unity only recompiles the module you changed. It comes last because it only works once the couplings above are gone.
+**Last step, begun (T111, 2026-11-27):** one compiled assembly per module, so the compiler enforces the map and Unity only recompiles the module you changed. The first three: `Boat.World` (`World`, `Seeded`), `Boat.IslandMaker` (the island maker, its four game-facing files moved out to `Scripts/MadeIslands/`) and `Boat.CityLook` (the city's look: the kit's drawer, the paving, the blocks, the furniture; `Scripts/City/Look/`, sealed by the lint to `Scripts/City/`). The rest of the game is still one assembly, and it uses all three, so a change in them still recompiles it (`unity/Assets/Boat/Scripts/City/CLAUDE.md`, "Its assemblies").
 
 ## How a change is checked
 
@@ -39,6 +39,6 @@
 | Sky stops pushing weather into everyone | Core half merged; Unity half queued |
 | Two-player tests register themselves | Blocked: the two players stop agreeing |
 | A scene per module | In progress on the Mac |
-| An assembly per module | Queued, last |
+| An assembly per module | Begun: the world, the island maker and the city's look (T111) |
 
 The decision behind this is ADR 0022 (`docs/design/adr/0022-*.md`); the measurements are in `docs/design/studies/modules-2026-11-22.md`.

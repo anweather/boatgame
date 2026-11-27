@@ -352,6 +352,17 @@ batch, never once a task.
 **An independent review** (a reader that did not build it) follows a batch that changes the structure of the sea
 or the sky, and the first task of a new kind of thing; it reads beside the next batch and blocks nothing.
 
+## A change to the city's look (T111, the user, 2026-11-27: "build and test independently")
+
+A change only to the city's look (`unity/Assets/Boat/Scripts/City/Look/`, the kit's recipes in
+`Scripts/IslandMaker/City/`, `core/Tests/KitMeshTests.cs`, `core/Tests/CityBuildingsTests.cs`, `tools/measure/city/kit.mjs`,
+`docs/design/cities/`, the `city-kind` skill) runs the island maker's test project (`node tools/check/picked.mjs` picks it
+alone: `dotnet test core/Tests.Islandmaker/Tests.Islandmaker.csproj`), the lint and the kind's pictures
+(`tools/measure/city/kit.mjs` on the city's workbench), and not the scripted runs, the two-player runs, the guards or the
+golden views. The look is an assembly of its own (`Boat.CityLook`) that only `Scripts/City/` may name (the lint's
+`assembly` rule, `tools/work/rules/assemblies.mjs`). A builder who must touch a file outside it for a look says so first.
+The way it is done, kind by kind: the `city-kind` skill.
+
 ## The checks, in layers (the user, 2026-11-17)
 
 No single check catches everything, and running every check on every task

@@ -31,8 +31,9 @@ detail is in `docs/` beside this file until it is split into subfolders
 | `Scripts/Goals/` | the gameplay loop's rules: deeds, asks, the board, coins and their hoards, stalls, hirelings (D25) | `Assets/Boat/Scripts/Goals/CLAUDE.md` |
 | `Scripts/Patches/` | patches: wet, heat and fire on a thing's surface in small squares, no rolls (D38) | `Assets/Boat/Scripts/Patches/CLAUDE.md` |
 | `Scripts/Chart/` | the crew's chart: what is found and how well, its span redrawn smaller as the known world grows, drawn on bark cloth (H10) | `Assets/Boat/Scripts/Chart/CLAUDE.md` |
-| `Scripts/City/` | a great city in play: its own scene, its streets and quay from its plan (C38) | `Assets/Boat/Scripts/City/CLAUDE.md` |
-| `Scripts/IslandMaker/` | islands from recipes and biomes, each with a landing (D26) | `Assets/Boat/Scripts/IslandMaker/CLAUDE.md` |
+| `Scripts/City/` | a great city in play: its own scene, its streets and quay from its plan (C38); its look an assembly of its own, `Boat.CityLook` (`City/Look/`, T111), drawn on the city's workbench | `Assets/Boat/Scripts/City/CLAUDE.md` |
+| `Scripts/World/` | the world's size and wrap, the one seeded hash: an assembly of its own, `Boat.World` (T111) | `Assets/Boat/Scripts/City/CLAUDE.md` |
+| `Scripts/IslandMaker/` | islands from recipes and biomes, each with a landing (D26); an assembly of its own, `Boat.IslandMaker` (T111), its game-facing files in `Scripts/MadeIslands/` | `Assets/Boat/Scripts/IslandMaker/CLAUDE.md` |
 | `Scripts/Games/` | the games played with friends: the game post's round, the race, hide and seek, the sandcastle contest, tug of war, echo, the throw, the shy | `Assets/Boat/Scripts/Games/CLAUDE.md` |
 | `Scripts/Talk/` | people who speak: who they are, how talk starts and ends with no button, their lines in their city's voice, asks said aloud, the way (D50); their households, trades and days hour by hour with reasons, and the asks their needs make (K31) | `Assets/Boat/Scripts/Talk/CLAUDE.md` |
 | `Scripts/Life/` | birds, fish, the reef's growth | `Assets/Boat/Scripts/Life/CLAUDE.md` |
@@ -76,7 +77,7 @@ Read an eval's answer with `--result-only`. More: `docs/editor-driving.md`.
   `dotnet test core` proves it without an Editor; the component, the mesh,
   the drawing and the physics only call it (`HullPlan` and `HullShape`,
   `Colony` and `Birds`). The list: `../tools/CLAUDE.md`, ".NET build".
-- **A number from the seed comes from `Seeded`** (`Scripts/Sea/Seeded.cs`,
+- **A number from the seed comes from `Seeded`** (`Scripts/World/Seeded.cs`,
   B169), never a new private hash; a new variant goes there, with its old
   copy beside it in `core/Tests/SeededTests.cs` if it replaces one.
 - **Frame rate is judged on a build** (`tools/measure/bench.mjs`), never in the Editor.

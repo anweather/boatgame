@@ -1,6 +1,9 @@
 # The island maker: islands from recipes and biomes (D26)
 
-Plain C# built in the core (`core/World/World.csproj` takes every file here), tested in
+Plain C# built in the core (`core/World/World.csproj` takes every file here), and in Unity its own assembly,
+`Boat.IslandMaker` (T111), which uses only `Boat.World` (`../World/`: `World`, `Seeded`): the four files that face the
+game (`MadeIslands`, `MadeGround` in it, `Growth`, `NearestCity`, `MadeIslandsInPlay`) are in `../MadeIslands/`, still
+this module's (`tools/work/modules.txt`), in the game's assembly. Tested in
 `core/Tests/IslandMakerTests.cs`, drawn by `core/Islands`. It uses only the `world` module (`Seeded`, `World`);
 the game uses it only behind the switch (I07, below); otherwise the islands in play are `IslandPlan`'s four kinds.
 
@@ -91,7 +94,7 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   <folder> --game -made-islands`; https://github.com/anweather/boatgame/tree/56cbb66d/docs/backlog/pictures/I08/.
 - **In play, behind a switch** (I07): `MadeIslandsSwitch.On(args, kept)` (plain, `MadeIslandsSwitchTests`): on with
   `-made-islands` on the command line, or with the menu's Debug page's Advanced row "Generated islands" (`Settings.MadeIslandsKept`,
-  from the next start); a run a tool drives (`-tour`, `-bench`, `-views`) ignores the kept choice. `InPlay/MadeIslandsInPlay`
+  from the next start); a run a tool drives (`-tour`, `-bench`, `-views`) ignores the kept choice. `../MadeIslands/MadeIslandsInPlay`
   installs it before the scene loads (`ISLANDS made by the island maker` in the log); off, nothing changes. Both players
   must start with the same switch: the host does not send it. Arrivals: `bench.mjs ... -made-islands -bench-arrive
   "<name>@<x>,<z>;..."` (from 5.2 km to 1.4 km off the island's reach); pictures: `views.mjs tools/views/far/made-island-views.txt

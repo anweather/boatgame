@@ -17,10 +17,12 @@ wins over a recipe, and a difference is said. A kind is done, pictured and shown
    `unity/Assets/Boat/Scripts/IslandMaker/City/<Theme>Kit.cs` (`KitBuildings.City("<kit id>")`, `.types` and
    `.furniture`; a type's name is the recipe's, e.g. "rib house", "kelp stall"). Its sheet without Unity:
    `dotnet run --project core/Islands -c Release -- buildings <city> <folder>`.
-3. **Draw it in play, alone, with its variations:**
-   `node tools/measure/city/kit.mjs <folder> <city> --types "<type>"` (four variations, seeds 1 to 4, and each close) or
-   `--no-types --furniture "<piece>,<piece>"` (each beside a 1.8 m post). It lays them on a bare pad over the sea in the
-   city's own scene and prints each kind's triangles and looks. The recipe is drawn by `City/KitDrawn` from
+3. **Draw it on the workbench, alone, with its variations:**
+   `node tools/measure/city/kit.mjs <folder> <city> --types "<type>" [--mirrored]` (four variations, seeds 1 to 4, each
+   mirrored beside it with `--mirrored`, and each close) or `--no-types --furniture "<piece>,<piece>"`. It opens the
+   city's workbench (`Scenes/Modules/CityWorkbench.unity`: the kit, a lit pad, a 1.8 m figure, a camera; no sea, sky,
+   boats or player) in the Editor without Play mode, draws the kind and renders its pictures in seconds, and prints each
+   kind's triangles, looks and seconds. The recipe is drawn by `City/KitDrawn` from
    `IslandMaker/City/KitMesh` (`unity/Assets/Boat/Scripts/City/CLAUDE.md`, "Drawing a kit recipe").
 4. **Check it against the guide's lines**, one by one, from the pictures: each line kept, missed, or different (and
    why). Mend the recipe where it differs and it is the recipe's fault (the core: `CityBuildingsTests` and
@@ -30,6 +32,14 @@ wins over a recipe, and a difference is said. A kind is done, pictured and shown
 6. **Then in the city:** the kind laid where the plan puts it (`CityScene`), pictured in place
    (`node tools/measure/city/city.mjs <folder> --only <views>`), its count and its cost (triangles, the frame on the main
    street in a build: `-city -city-stand`).
+
+## What a kind's change runs (T111, the user's rule)
+
+A change only to the city's look (`Scripts/City/Look/`, the recipes in `Scripts/IslandMaker/City/`, their tests, `kit.mjs`,
+the guide) runs the island maker's test project (`dotnet test core/Tests.Islandmaker/Tests.Islandmaker.csproj`; `node
+tools/check/picked.mjs` picks it alone), the lint and the kind's pictures; not the scripted runs, the two-player runs, the
+guards or the golden views. The city's look is its own assembly (`Boat.CityLook`): only `Scripts/City/` may name it (the
+lint's `assembly` rule). Report each kind's cost from its commits' cost lines with its pictures.
 
 ## Kept the same each time
 

@@ -71,6 +71,8 @@ Scripts/Patches/                   patches
 Scripts/Games/                     games
 Scripts/Talk/                      talk
 Scripts/IslandMaker/               islandmaker
+Scripts/MadeIslands/               islandmaker
+Scripts/World/                     world
 Scripts/IslandMaker/CityNames.cs   world
 Scripts/Boats/Ship*                ship
 Scripts/Boats/ShipPlan.cs          boats
@@ -159,7 +161,6 @@ Scripts/Sea/Reach.cs               far
 Scripts/Sea/SeaSound.cs            sound
 Scripts/Sea/Chance*                world
 Scripts/Sea/SeaWeather.cs          sky
-Scripts/Sea/Seeded.cs              world
 Scripts/Sea/Sky.cs                 sky
 Scripts/Sea/SkyAmbient.cs          sky
 Scripts/Sea/SkyFigures.cs          sky
@@ -175,7 +176,6 @@ Scripts/Sea/WeatherHere.cs         sky
 Scripts/Sea/WeatherKind.cs         sky
 Scripts/Sea/WeatherMapBlend.cs     sky
 Scripts/Sea/WindGusts.cs           sky
-Scripts/Sea/World.cs               world
 Scripts/Sea/WorldShapes.cs         far
 Shaders/Air.hlsl                   far
 Shaders/Kit.shader                 land
