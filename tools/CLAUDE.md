@@ -608,6 +608,19 @@ drift, the first breeze, the canoe let go heeled, the great and ordinary storms'
 runner (`tools/check/tests.cs`) leaves the long ones out unless `--all` or `--only` (T21). On the PC (2026-11-20) the long set took 19 min (40 tests; `FogTests.AFogLastsItsMinutes` 4.2 min, `WorldWrapTests`' hand-over 2.0, the weather across the seam 1.8). Run side by side a fixture a core (NUnit `Parallelizable`, the pace- and kind-changing fixtures alone) it was slower, not faster: over 31 min and not done, one core busy (the weather's caches are kept a thread each, `[ThreadStatic]`, so each worker makes them again); so it runs one at a time. Tried again on the Mac (T39, fixtures side by side, 8 workers): five tests failed
 (timings and a plan kept by the seed) and it hung on one core for over 80 min.
 
+**The island maker's heaviest classes are long (T100, 2026-11-26):** on the PC the plain set had grown to 12 min 26 s
+(714 tests): `GorgeTests` 172 s, `ViewsTests` 136, `WhirlpoolTests` 40, `SiteTests` 39, `WaysTests` 34 and
+`ShipAccessTests` 28 between them 449 s. Each is now `[Category("Long")]` on its class: the plain set 4 min 53 s (680
+tests, no class over 25 s), the long set 34 tests more, none lost (792 in all). They run where the long set runs: a
+batch's merge of core branches, the nightly's and the after-batch run's `core` step, a release, and
+`check/picked.mjs --long`.
+
+**The tools' tests on a machine with no build (T100):** `tools/lib/machine.mjs`'s `here` throws on a machine the game is
+not built for (a Linux cloud job), so the four tests that need it (the horizon rules' picture sums, the T73 save
+folder's, the two ship-dry ones: each runs the machine's python or names its player's folder) pass there as
+`# SKIP skipped: no build for this machine` (`noBuildHere`); `node --import <a file setting process.platform to linux>
+--test "tools/**/*.test.mjs"` shows it on the PC.
+
 A test of cost (T88, `ForestTreeTests.CheapOnTheWorkerThread`) holds the work done, not the time: the placing
 counts what it does (a `ForestTrees.Tally`: places tried, ground samples, squares visited, trees compared ...) and
 the test holds the counts exactly, which no machine's load moves. The clock is kept only as a loose alarm: the

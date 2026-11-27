@@ -59,6 +59,10 @@ export function machine(platform = process.platform, home = homedir(), repo = ro
 
 export const here = (() => { try { return machine(); } catch (e) { return new Proxy({}, { get() { throw e; } }); } })();
 
+export const builtHere = (() => { try { machine(); return true; } catch { return false; } })();
+
+export const noBuildHere = builtHere ? false : 'skipped: no build for this machine';
+
 export const toolSaves = path.join(root, 'unity', 'Builds', 'saves');
 export const editorSaves = path.join(root, 'unity', 'Builds', 'editor-saves');
 

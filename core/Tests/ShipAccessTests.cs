@@ -3,6 +3,7 @@ using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 
+[Category("Long")]
 public class ShipAccessTests
 {
     [Test]
