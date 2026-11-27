@@ -5,7 +5,7 @@ import { clearEditorSaves } from '../../lib/machine.mjs';
 
 const usage = `node tools/measure/boats/anchor-moved.mjs
     a line a case: "<case>: moved <boats>; the largest pull on a moved boat's line N kN; a cone past its line by M m"
-    then "the largest pull on a moved boat's line in 10 s: N kN; a cone past its line by at most M m; PASS|FAIL"`;
+    then "the largest pull on a moved boat's line in 10 s: N kN; a cone past its line by at most M m; PASS|FAIL (what failed: each case's pull or cone, or the boats not sane)"`;
 if (process.argv.includes('--help') || process.argv.includes('-h')) { console.log(usage); process.exit(0); }
 
 const Past = 1;
@@ -46,6 +46,7 @@ const cases = [
 ];
 
 let pull = 0, past = 0, failed = false;
+const why = [];
 async function one(name, act, before) {
   if (before) await before();
   await r(stream);
@@ -59,7 +60,7 @@ async function one(name, act, before) {
   pull = Math.max(pull, p);
   past = Math.max(past, x);
   const bad = (moved !== 'none' && p > 0) || x > Past;
-  if (bad) failed = true;
+  if (bad) { failed = true; why.push(`${name}: ${p > 0 ? `pulled ${p.toFixed(1)} kN` : ''}${p > 0 && x > Past ? ', ' : ''}${x > Past ? `the cone ${x.toFixed(2)} m past its line` : ''}`); }
   console.log(`${name}: moved ${moved}; the largest pull on a moved boat's line ${p.toFixed(1)} kN; a cone past its line by ${x.toFixed(2)} m${bad ? ' FAIL' : ''}`);
 }
 
@@ -90,9 +91,10 @@ try {
     await gameSeconds(1);
   });
   const saneLine = await r(saneSaid);
-  if (!/ 0 not sane/.test(saneLine)) failed = true;
+  const notSane = saneLine.match(/, (\d+) not sane/);
+  if (!notSane || notSane[1] !== '0') { failed = true; why.push(`not sane: ${notSane ? `${notSane[1]} boat frames` : 'no count'} (the sane guard's check)`); }
   console.log(saneLine);
-  console.log(`the largest pull on a moved boat's line in 10 s: ${pull.toFixed(1)} kN; a cone past its line by at most ${past.toFixed(2)} m; ${failed ? 'FAIL' : 'PASS'}`);
+  console.log(`the largest pull on a moved boat's line in 10 s: ${pull.toFixed(1)} kN; a cone past its line by at most ${past.toFixed(2)} m; ${failed ? `FAIL (${why.join('; ')})` : 'PASS'}`);
   const { ours } = await editor.gameErrors();
   console.log(`errors of ours in the console: ${ours.length}${ours.length ? ` (${String(ours[0]).slice(0, 200)})` : ''}`);
 } catch (e) { editor.fail(e); }

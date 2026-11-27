@@ -66,7 +66,12 @@ test("the wrapped tools' numbers read from their lines", () => {
   const before = '"A ship by the dock": moved Ship; the largest pull on a moved boat\'s line 1665.8 kN; a cone past its line by 153.51 m FAIL\nthe largest pull on a moved boat\'s line in 10 s: 1665.8 kN; a cone past its line by at most 153.51 m; FAIL';
   assert.equal(movedPull(before).value, 1665.8);
   assert.equal(movedPull(before).pass, false);
-  assert.equal(movedPull(before).lines.length, 2);
+  assert.equal(movedPull(before).lines.length, 3);
+  assert.equal(movedPull(before).lines[0], "what failed: a moved boat's line pulled 1665.8 kN");
+  const onlySane = 'every boat sane: 52000 boat frames watched, the fastest 284.0 m/s, 10 not sane (Ship too fast)\nthe largest pull on a moved boat\'s line in 10 s: 0.0 kN; a cone past its line by at most 0.13 m; FAIL (not sane: 10 boat frames (the sane guard\'s check))';
+  assert.equal(movedPull(onlySane).pass, false);
+  assert.equal(movedPull(onlySane).value, 0);
+  assert.equal(movedPull(onlySane).lines[0], "what failed: not sane: 10 boat frames (the sane guard's check)");
   assert.equal(movedPull('the largest pull on a moved boat\'s line in 10 s: 0.0 kN; a cone past its line by at most 0.13 m; PASS').pass, true);
   assert.equal(movedPull('nothing').pass, false);
   assert.equal(insane('every boat sane: 52000 boat frames watched, the fastest 7.1 m/s, 0 not sane').pass, true);
