@@ -155,6 +155,14 @@ stutter arriving at the city and the gorge island; three long core tests off the
 "Publish now": the usual alpha pre-release, the faults under Known, their fixes for 0.0.14. The reference pictures
 (24 views and the builder's faults list) were sent to the user; none is approved.
 
+## The city is built in a scene of its own first (the user, 2026-11-26)
+
+"OK keep pushing on the city. Let's get it in a dedicated scene first." The city in play (C38, C39, C40) is built and
+judged in a scene of its own: one city, its sea round it, a boat at its quay and a player, started straight from the
+menu's Debug page or a start flag, with no world, islands or village to load. It goes into the world only after the
+user has walked it there. The curator's reading: the scene shares the game's own sea, sky, boats and player (no
+copies), so what is built moves into the world unchanged.
+
 ## Releases
 
 - 2026-11-24: `v0.0.11-alpha` published at the user's word on 9c67f93a, and `main` moved to it; its slow set: guards 15
