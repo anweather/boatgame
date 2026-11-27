@@ -91,6 +91,23 @@ islandmaker boats`; `menu` uses it (the Debug page's row); the player's code nev
   sea 300 m off 44.9 ms (22 fps), against the Mac's kept lines `island` 18 to `aboard-fair` 24 and `fair-sea` 22;
   hitches of about 240 ms in the slowest 1% of both (C40's).
 
+## The ground in the city's own looks (C45)
+
+- **From the guide** (`docs/design/cities/bone/materials.md`, `architecture.md`): `CityGround.LooksOf(theme)` names each
+  surface's city look; a theme with none keeps the kit's looks. The bone city: streets and lanes of beaten bone sand
+  (`bone.bonesand`, "the paving and floors of beaten white sand"), a vertebra kerb strip (`KerbWide` 0.35 m) along
+  each edge of a paved street, a lane's middle worn to grey shingle (`WornShare` 0.4 of its width), the market's square
+  a shingle floor ("A shingle floor"), the quay a deck of rib slats on vertebra piers and its wall vertebra boulders
+  (the guide says nothing of the quay: the fish landing's "a deck of rib slats ... on paired vertebra piers" taken for
+  it). Drawn through `KitDrawn.Material`, so each averages its entry's colour.
+- **Laid across, not only along:** a street is strips every `AcrossEvery` (1.5 m) across its width, each on the ground
+  at both its edges; before, a 12 m main street was one span from edge to edge, and on a fill whose sides fall away
+  its middle sagged under the fill's flat top, so the island's road look showed through it. Its texture is tiled by
+  the world's metres (`CityPaving.Tiled`, 4 m), not stretched across the street. `city.mjs` prints the solid ground
+  against the paving at every street point (0 of 4,769 over it).
+- Pictures: `unity/Builds/pictures/C45/paving-before-after.png`. Left: a thin band at the seaward edge of the main
+  street on its fill where the bank shows past the kerb.
+
 ## Drawing a kit recipe (C45, for C44 too)
 
 - **In:** one or more `KitRecipe`s (`KitBuildings.Make(city, type, frontage, depth, seed, variant)` for a building,
