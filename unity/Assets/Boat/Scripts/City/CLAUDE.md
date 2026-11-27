@@ -135,7 +135,9 @@ islandmaker boats`; `menu` uses it (the Debug page's row); the player's code nev
 - **In:** one or more `KitRecipe`s (`KitBuildings.Make(city, type, frontage, depth, seed, variant)` for a building,
   `KitBuildings.Furniture(city, piece)` for a piece), added to a `KitMesh` (`IslandMaker/City/KitMesh.cs`, plain, in
   the core: `KitMeshTests`): `mesh.Add(recipe, corner, turn)` puts the recipe's plot corner at `corner` (the recipe's x
-  along its street, z back from it, y up) turned by `turn`; any number of recipes into one `KitMesh`.
+  along its street, z back from it, y up) turned by `turn`; any number of recipes into one `KitMesh`. `mesh.Add(recipe, corner, turn, mirrored: true)` lays it left for right across its plot's street axis (x to
+  frontage less x), its normals and winding turned with it (the user's rule: a common building's four blueprints each also
+  mirrored; `KitMeshTests.ARecipeLaidMirroredIsItsMirrorAcrossThePlotWithItsFacesOutward`).
 - **Out:** `KitDrawn.Draw(parent, name, mesh, solid)` makes a child of the parent with one mesh a look (each shape of
   the recipe's near list as flat-shaded faces; the kit's own triangles for a box, prism, pyramid, round post and cone,
   a plain pyramid or cone for thatch), in the kit's paint for the look (`KitMesh.PaintOf`) coloured the look's own

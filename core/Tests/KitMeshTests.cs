@@ -90,4 +90,36 @@ public class KitMeshTests
                 Assert.That((turn * at.skins[i].normals[v] - moved.skins[i].normals[v]).magnitude, Is.LessThan(1e-4f));
             }
     }
+
+    [Test]
+    public void ARecipeLaidMirroredIsItsMirrorAcrossThePlotWithItsFacesOutward()
+    {
+        foreach (var r in new[] { KitBuildings.Make("bone", "rib house", 5f, 9f, 3), KitBuildings.Furniture("bone", "kelp stall") })
+        {
+            var plain = KitMesh.Of(r);
+            var mirror = new KitMesh();
+            mirror.Add(r, Vector3.zero, Quaternion.identity, true);
+            Assert.AreEqual(plain.skins.Count, mirror.skins.Count, r.type);
+            for (int i = 0; i < plain.skins.Count; i++)
+            {
+                var a = plain.skins[i];
+                var b = mirror.skins[i];
+                Assert.AreEqual(a.vertices.Count, b.vertices.Count);
+                for (int v = 0; v < a.vertices.Count; v++)
+                {
+                    var want = new Vector3(r.frontage - a.vertices[v].x, a.vertices[v].y, a.vertices[v].z);
+                    Assert.That((want - b.vertices[v]).magnitude, Is.LessThan(1e-4f), $"{r.type} {b.look} vertex {v}");
+                    var n = new Vector3(-a.normals[v].x, a.normals[v].y, a.normals[v].z);
+                    Assert.That((n - b.normals[v]).magnitude, Is.LessThan(1e-4f), $"{r.type} {b.look} normal {v}");
+                }
+                for (int t = 0; t < b.triangles.Count; t += 3)
+                {
+                    var p0 = b.vertices[b.triangles[t]];
+                    var wound = Vector3.Cross(b.vertices[b.triangles[t + 1]] - p0, b.vertices[b.triangles[t + 2]] - p0);
+                    if (wound.sqrMagnitude < 1e-10f) continue;
+                    Assert.That(Vector3.Dot(wound.normalized, b.normals[b.triangles[t]]), Is.GreaterThan(0.99f), $"{r.type} {b.look}: mirrored triangle {t / 3} faces in");
+                }
+            }
+        }
+    }
 }
