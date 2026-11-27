@@ -1,4 +1,4 @@
-// The great cities' plans (C30), on seed 1's five cities and one each of the themes seed 1 does not draw on: the island keeps its landing, the site rules and a quay the ship can reach; the giant's ground is untouched; every street keeps its rank's grade but where it climbs as steps; no plot in the sea (but the hulks', which float), on a cliff or across a street; every plot fronts a street; the major roads are joined and reach the quay, the market and the great building; every plot is a short walk from a major road and from the market; what needs the water touches it; what smokes or stinks lies downwind (or by the theme's own twist) of every house of high standing; the streets are one network, a walk between two doors is at the middle at most 1.4 times the straight line and most are within 1.5, and every street a home fronts has a name (C35); every city lays all its poor houses; the same seed lays the same plan; and as the user answered (C37): the giant's pontoon is laid on its floating quay, name signs stand on main and side streets only (a lane keeps its name, said, with no sign), and every city has quay landings along its waterfront and workshops among its houses, in rows of two where its houses stand in rows (not the hulks' pack or the caps' rings round their stems).
+// The great cities' plans (C30), on seed 1's five cities and one each of the themes seed 1 does not draw on: the island keeps its landing, the site rules and a quay the ship can reach; the giant's ground is untouched; every street keeps its rank's grade but where it climbs as steps; no plot in the sea (but the hulks', which float), on a cliff or across a street; every plot fronts a street; the major roads are joined and reach the quay, the market and the great building; every plot is a short walk from a major road and from the market; what needs the water touches it; what smokes or stinks lies downwind (or by the theme's own twist) of every house of high standing; the streets are one network, a walk between two doors is at the middle at most 1.4 times the straight line and most are within 1.5, and every street a home fronts has a name (C35); every city lays all its poor houses; the same seed lays the same plan; and as the user answered (C37): the giant's pontoon is laid on its floating quay, name signs stand on main and side streets only (a lane keeps its name, said, with no sign), and every city has quay landings along its waterfront and workshops among its houses, in rows of two where its houses stand in rows (not the hulks' pack or the caps' rings round their stems); and (C46) its street furniture stands clear of every street's width, doorway, quay mooring and walled building, every piece the plan asks for laid but its lamp posts and benches, of which MostOfTheRhythm of their places at the least.
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
@@ -341,4 +341,36 @@ public class CityPlanTests
         Assert.AreEqual(net.Walk(a, b, float.PositiveInfinity), metres, 0.5f);
         Assert.AreEqual(metres, along, 1f);
     }
+
+    [Test]
+    public void StreetFurnitureStandsClearOfEveryWayDoorMooringAndWalledBuildingAndKeepsItsCounts()
+    {
+        foreach (var (what, _, sites) in Cities())
+        {
+            var plan = sites.city;
+            foreach (var f in plan.furniture)
+            {
+                Assert.IsFalse(CityClear.OnAWay(plan, f.at), $"{what}: a {f.kind} at {f.at} within a street's width");
+                Assert.IsFalse(CityClear.AtADoor(plan, f.at), $"{what}: a {f.kind} at {f.at} in a doorway");
+                Assert.IsFalse(CityClear.AtAMooring(plan, f.at), $"{what}: a {f.kind} at {f.at} at a quay's mooring");
+                Assert.IsFalse(CityClear.InABuilding(plan, f.at), $"{what}: a {f.kind} at {f.at} in a building");
+            }
+            int Laid(string kind) => plan.furniture.Count(f => f.kind == kind);
+            var majors = plan.streets.Where(s => s.rank == RoadRank.Major && s.kind != CityStreetKind.Bridge).ToList();
+            int Slots(float every) => majors.Sum(s => Mathf.Max(0, Mathf.CeilToInt((s.Length - every * 0.5f) / every)));
+            int lamps = Laid("lamp post"), benches = Laid("bench");
+            TestContext.Out?.WriteLine($"{what}: {plan.furniture.Count} pieces, {lamps} lamp posts of {Slots(CityPlans.LampEvery)}, {benches} benches of {Slots(CityPlans.BenchEvery)}");
+            Assert.GreaterOrEqual(lamps, Slots(CityPlans.LampEvery) * MostOfTheRhythm, $"{what}: lamp posts");
+            Assert.GreaterOrEqual(benches, Slots(CityPlans.BenchEvery) * MostOfTheRhythm, $"{what}: benches");
+            Assert.AreEqual(1, Laid("well-head"), what);
+            Assert.AreEqual(CityPlans.Stalls, Laid(plan.theme.layout == CityLayout.StiltRings ? "raft stall" : "stall"), what);
+            Assert.AreEqual(CityPlans.Troughs, Laid("trough"), what);
+            Assert.AreEqual(CityPlans.Bollards + 2 * plan.quayLandings.Count, Laid("bollard"), what);
+            if (plan.theme.layout == CityLayout.CliffGalleries) Assert.AreEqual(plan.streets.Count(s => s.kind == CityStreetKind.Gallery), Laid("rope lift"), what);
+            if (plan.theme.layout == CityLayout.CapsAndBridges) Assert.AreEqual(2 * plan.streets.Count(s => s.kind == CityStreetKind.Bridge), Laid("lantern"), what);
+            if (plan.theme.afloat) Assert.AreEqual(plan.plots.Count(p => p.type.role != BuildingRole.Great), Laid("ladder"), what);
+        }
+    }
+
+    const float MostOfTheRhythm = 0.8f;
 }

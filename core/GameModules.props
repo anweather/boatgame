@@ -124,6 +124,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/SaltKit.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/StiltKit.cs"                    Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityBare.cs"                         Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/CityClear.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityLayouts.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityNetwork.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityPlan.cs"                         Module="islandmaker" />
