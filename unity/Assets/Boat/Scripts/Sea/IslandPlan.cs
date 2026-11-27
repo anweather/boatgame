@@ -105,7 +105,7 @@ public sealed class IslandPlan
         return p;
     }
 
-    static IslandPlan home;
+    static readonly System.Collections.Generic.Dictionary<int, IslandPlan> homes = new(), wrecks = new(), forests = new();
     static readonly object homeLock = new();
 
     /// <summary>The island every crew starts beside: a high island 300 m ahead of the start, its gap toward it,
@@ -114,8 +114,8 @@ public sealed class IslandPlan
     {
         lock (homeLock)
         {
-            if (home != null && home.seed == worldSeed) return home;
-            return home = MakeHome(worldSeed);
+            if (homes.TryGetValue(worldSeed, out var known)) return known;
+            return homes[worldSeed] = MakeHome(worldSeed);
         }
     }
 
@@ -148,8 +148,6 @@ public sealed class IslandPlan
     /// first six minutes (seed 1: 1.4 to 1.7), so the first crossing takes the same six minutes whenever it is made.</summary>
     public const float BreezeStrength = 1.6f;
 
-    static IslandPlan wreck;
-    static int wreckFor = int.MinValue;
 
     /// <summary>The island every game begins on (Land/Castaway): a low bank of sand north-east of the village, with no
     /// reef to cross. From there the village's dock lies south-south-west, dead downwind for the first quarter hour
@@ -161,7 +159,7 @@ public sealed class IslandPlan
     {
         lock (homeLock)
         {
-            if (wreck != null && wreckFor == worldSeed) return wreck;
+            if (wrecks.TryGetValue(worldSeed, out var known)) return known;
             var to = Home(worldSeed).DockHead;
             var from = new Vector2(Mathf.Sin(WreckBearing * Mathf.Deg2Rad), Mathf.Cos(WreckBearing * Mathf.Deg2Rad));
             var p = new IslandPlan
@@ -180,15 +178,12 @@ public sealed class IslandPlan
             while (s > 4f && p.Height(p.centre + way * s) < 1f) s -= 0.5f;
             p.village = p.centre + way * s;
             p.villageWay = way;
-            wreckFor = worldSeed;
-            return wreck = p;
+            return wrecks[worldSeed] = p;
         }
     }
 
     public const float ForestAway = 6000f, ForestBearing = 25f, ForestClear = 2000f, ForestHalf = 600f;
 
-    static IslandPlan forest;
-    static int forestFor = int.MinValue;
 
     public static Vector2 Compass(float bearing) => new Vector2(Mathf.Sin(bearing * Mathf.Deg2Rad), Mathf.Cos(bearing * Mathf.Deg2Rad));
 
@@ -200,7 +195,7 @@ public sealed class IslandPlan
     {
         lock (homeLock)
         {
-            if (forest != null && forestFor == worldSeed) return forest;
+            if (forests.TryGetValue(worldSeed, out var known)) return known;
             var weather = -WeatherCells.Steering(worldSeed);
             var along = new Vector2(weather.y, -weather.x);
             float turn = Mathf.Atan2(along.y, along.x);
@@ -214,8 +209,7 @@ public sealed class IslandPlan
             p.Finish();
             p.half = ForestHalf;
             p.tall = new TallLand(p, weather);
-            forestFor = worldSeed;
-            return forest = p;
+            return forests[worldSeed] = p;
         }
     }
 

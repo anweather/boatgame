@@ -7,7 +7,8 @@ using UnityEngine;
 public class CityScene : MonoBehaviour
 {
     public const int Seed = 13, StreetsAFrame = 12, PlotsAFrame = 40;
-    public const float OffshoreOff = 150f, ReadyAfter = 0.5f, QuayRoom = 0.4f, FrameLong = 16.6f, YardDeepest = 2.5f;
+    public const float OffshoreOff = 150f, ReadyAfter = 0.5f, QuayRoom = 0.4f, FrameLong = 16.6f, YardDeepest = 2.5f, HitchOver = 33f;
+    public const int HitchesKept = 200;
     public const string Theme = "bone", SceneName = "City";
 
     public static CityScene Instance { get; private set; }
@@ -34,12 +35,14 @@ public class CityScene : MonoBehaviour
     PlacedIsland placed;
     bool laying, offshore, installed;
     long[] costSince = new long[0];
+    int lastCollections;
 
     public float SlowestArrivingMs { get; private set; }
     public float SlowestSinceMs { get; private set; }
     public string SlowestArriving { get; private set; } = "";
     public string SlowestSince { get; private set; } = "";
     public int FramesOver { get; private set; }
+    public readonly List<string> Hitches = new();
     Transform root;
 
     void Awake()
@@ -126,8 +129,16 @@ public class CityScene : MonoBehaviour
     {
         float ms = GameClock.FrameTookSeconds * 1000f;
         string parts = Cost.InAFrame(ref costSince, 3, 1.0, true);
+        int gc = System.GC.CollectionCount(0);
+        int collected = gc - lastCollections;
+        lastCollections = gc;
         if (GameClock.Time < ReadyAfter) return;
         if (ms > FrameLong) FramesOver++;
+        if (ms > HitchOver && Hitches.Count < HitchesKept)
+        {
+            Hitches.Add(string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0:0} ms at {1:0.0} s {2} ({3}){4}", ms, GameClock.Time, Phase, parts, collected > 0 ? " gc " + collected : ""));
+            Debug.Log("CITY HITCH " + Hitches[Hitches.Count - 1]);
+        }
         string said = string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0:0.0} ms {1} at {2:0.0} s ({3})", ms, Phase, GameClock.Time, parts);
         if (!Arrived && ms > SlowestArrivingMs)
         {
