@@ -222,6 +222,13 @@ Asked which four of the PC's eight candidate forms, the user chose: the low hous
 - From the Mac's handoff on, the PC owns integrate/core-waiting-2026-11-29 and pushes to it; tasks marked for the Mac are the PC's.
 - The PC's order: the city (its scene's own assembly, the kit's faults, every kind laid in the city, a build for the user), then the decoupling of the next modules, then the faults waiting on the playable branch.
 
+## Bone first, then chalk (the user, 2026-11-27)
+
+Shown that today's world (seed 1) has no bone city and that the chalk city, Rik, is the nearest to home (21.8 km), while the bone city, Mawas, is 104 km from home in seed 13's world: "Let's finish bone. Then we'll take the skills and lessons and bring them to chalk."
+
+- Bone is finished when the user is content with it in the city's scene, in a PC build: every kind laid, the four house forms in its streets, the streets' look, its frame times held.
+- Chalk is the second city, by the city-kind skill and the lessons written into it; its guide is the rule as bone's was.
+
 ## Releases
 
 - 2026-11-24: `v0.0.11-alpha` published at the user's word on 9c67f93a, and `main` moved to it; its slow set: guards 15
