@@ -322,6 +322,18 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   `door`, walled with moorings where a boat floats alongside; a boardwalk on the giant and in the stilt city). Tests:
   `CityYardTests` (long, the 36 cities of `CityShoreTests`); tool: `yards [seed:which ... | all] [--png <folder> <tag>]`;
   the study: `docs/design/studies/C42/README.md`.
+- **The ground as drawn carries the fills (C43, the Mac's finding in play):** the ground mesh's grid (`MadeGround`, 4 m
+  cells on a city's island) sagged a fill narrower than its cells between its points, so 410 m of the bone city's raised
+  streets had their middle under the line as drawn (0.57 m under Mora Lane). `Banks.Drawn(p, h, grid)` gives a grid point
+  within `Embankment.DrawnReach` (1.42) cells of a banked fill's line the fill's top (its flat top is widened by up to a
+  cell either side; its banks are then steeper by as much), and `MadeGround` takes it at every grid point, so every
+  triangle under a street's middle lies at the fill's height. A walled face is carried only to its edge, so its wall
+  stands at the water; `Banks.Masonry(p)` is a walled fill's top within its width, which play builds solid in stone
+  (`City/CityGround.Waterfront`). `CityShoreTests.TheGroundAsDrawnOrAWalledQuaysMasonryCarriesEveryStreetsMiddleOverTheLine`
+  (long, the 36 cities but those that float or board): every street's middle every 2 m on the drawn ground, or on the
+  masonry, within `GridSlack` (5 cm, where a fill's ramp meets its flat top between the grid's points) of the line less
+  play's 5 cm; before, 0 to 247 m of street a city under it (Mawas 75 m by this count, up to 1.71 m deep in the cliff
+  city of seed 8), after none (2 cm at most, Perinen).
 - **The great cities' buildings** (C31): `City/` holds each city's building types and furniture as building kit
   recipes, their looks from the biomes' entries, and a whole city's cost; `unity/docs/building-kit.md` has the detail,
   `CityBuildingsTests` the rules, `buildings <city|all> [folder]` the sheets.

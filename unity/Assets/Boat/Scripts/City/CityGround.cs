@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The city's ground drawn (C38): each of CityPaving's skins made a mesh under the city's root in the building kit's look for its surface (paved streets and squares in stone, lanes in trodden earth), lying on the island's own ground and its collider, so no collider of its own; the quay a plank deck at the plan's freeboard over the sea, solid (a box collider), on piles to the bed; the plan's waterfront (C41, CityPlan.waterfront): a stone wall along each quay stretch's sea edge from under the bed to its top and bollards at its moorings, and a boardwalk stretch a plank deck at its heights on posts, each solid.
+// The city's ground drawn (C38): each of CityPaving's skins made a mesh under the city's root in the building kit's look for its surface (paved streets and squares in stone, lanes in trodden earth), lying on the island's own ground and its collider, so no collider of its own; the quay a plank deck at the plan's freeboard over the sea, solid (a box collider), on piles to the bed; the plan's waterfront (C41, CityPlan.waterfront): a stone wall along each quay stretch's sea edge from under the bed to its top and bollards at its moorings, and the stretch's fill built solid in stone from under the ground to its top across its width (C43: the ground's grid sags a walled fill narrower than its cells, Banks.Masonry), and a boardwalk stretch a plank deck at its heights on posts, each solid.
 public static class CityGround
 {
     public static KitLook LookOf(CityPaving.Surface s) => s switch
@@ -61,7 +61,7 @@ public static class CityGround
         return quay;
     }
 
-    public const float WallThick = 0.6f, WallUnder = 1.5f, BollardHigh = 0.8f, BollardThick = 0.3f, DeckThick = 0.3f, DeckPostsEvery = 4f;
+    public const float FillUnder = 0.5f, WallThick = 0.6f, WallUnder = 1.5f, BollardHigh = 0.8f, BollardThick = 0.3f, DeckThick = 0.3f, DeckPostsEvery = 4f;
 
     public static string Waterfront(Transform root, CityPlan plan, float seaLevel, System.Func<Vector2, float> ground)
     {
@@ -69,7 +69,7 @@ public static class CityGround
         var front = new GameObject("Waterfront").transform;
         front.SetParent(root, false);
         int walls = 0, bollards = 0, decks = 0;
-        float wallMetres = 0f, deckMetres = 0f;
+        float wallMetres = 0f, deckMetres = 0f, fillMetres = 0f;
         foreach (var e in plan.waterfront)
         {
             if (e.kind == CityEdgeKind.Quay)
@@ -85,6 +85,17 @@ public static class CityGround
                     Slab(front, "Quay wall", new Vector3(mid.x, (bed + e.top) * 0.5f, mid.y), b - a, len, e.top - bed, WallThick, KitLook.Stone);
                     wallMetres += len;
                     walls++;
+                }
+                for (int k = 1; k < e.line.Count; k++)
+                {
+                    var a = e.line[k - 1];
+                    var b = e.line[k];
+                    float len = (b - a).magnitude;
+                    if (len < 0.05f) continue;
+                    var mid = (a + b) * 0.5f;
+                    float foot = Mathf.Min(Mathf.Min(ground(a), ground(b)), ground(mid)) - FillUnder;
+                    Slab(front, "Quay fill", new Vector3(mid.x, (foot + e.top) * 0.5f, mid.y), b - a, len, e.top - foot, (e.half + CityShore.FillPad) * 2f, KitLook.Stone);
+                    fillMetres += len;
                 }
                 foreach (var m in e.moorings)
                 {
@@ -116,7 +127,7 @@ public static class CityGround
                 }
             }
         }
-        return string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0} quay wall pieces, {1:0} m; {2} bollards; {3} boardwalk pieces, {4:0} m", walls, wallMetres, bollards, decks, deckMetres);
+        return string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0} quay wall pieces, {1:0} m; {2} bollards; {3} boardwalk pieces, {4:0} m; {5:0} m of quay built solid", walls, wallMetres, bollards, decks, deckMetres, fillMetres);
     }
 
     static void Slab(Transform parent, string name, Vector3 centre, Vector2 along, float length, float high, float wide, KitLook look)

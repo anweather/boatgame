@@ -134,4 +134,68 @@ public class CityShoreTests
         Assert.AreEqual(CityShore.HighestRunUp, CityShore.RunUp(CityShore.HighestSea), 1e-5f);
         Assert.LessOrEqual(CityShore.Tide + CityShore.HighestRunUp + CityShore.Margin, CityPlans.Freeboard + 1e-5f, "the quay's height stands over the line");
     }
+
+    public const float GridSlack = 0.05f;
+
+    public static (float wetMetres, float deepest, string where) UnderTheLineAsDrawn(IslandShape shape, CityPlan plan)
+    {
+        var grid = new IslandPlan { half = Mathf.Ceil(shape.recipe.Reach / 8f) * 8f };
+        grid.GridPoints(out float step);
+        var drawn = new MadeGround(shape, grid.half, step);
+        float line = CityShore.Line(shape, plan) - 0.05f - GridSlack, wet = 0f, deepest = 0f;
+        string where = "";
+        foreach (var s in plan.streets)
+        {
+            if (s.kind == CityStreetKind.Bridge) continue;
+            var pts = s.way.points;
+            for (int i = 1; i < pts.Count; i++)
+            {
+                var a = new Vector2(pts[i - 1].x, pts[i - 1].z);
+                var b = new Vector2(pts[i].x, pts[i].z);
+                float len = (b - a).magnitude;
+                int n = Mathf.Max(1, Mathf.CeilToInt(len / 2f));
+                for (int j = 0; j < n; j++)
+                {
+                    var q = Vector2.Lerp(a, b, (j + 0.5f) / n);
+                    float g = Mathf.Max(drawn.Shape(q, out _, out _, out _), shape.banks.Masonry(q));
+                    if (g >= line) continue;
+                    wet += len / n;
+                    if (line - g <= deepest) continue;
+                    deepest = line - g;
+                    where = string.Format(CultureInfo.InvariantCulture, "{0} at ({1:0}, {2:0}), the plan's ground {3:0.00}, {4}", s.name, q.x, q.y, shape.Height(q), NearestFill(shape, q));
+                }
+            }
+        }
+        return (wet, deepest, where);
+    }
+
+    static string NearestFill(IslandShape shape, Vector2 q)
+    {
+        float best = float.MaxValue;
+        Embankment near = null;
+        foreach (var e in shape.banks.All)
+            for (int k = 0; k < e.Segments; k++)
+            {
+                e.Nearest(k, q, out float off, out _);
+                if (off >= best) continue;
+                best = off;
+                near = e;
+            }
+        if (near == null) return "no fill";
+        return string.Format(CultureInfo.InvariantCulture, "{0:0.0} m past the edge of a {1} fill {2:0.0} m wide", best, near.face >= Embankment.WalledFace ? "walled" : "banked", near.half * 2f);
+    }
+
+    [Test]
+    public void TheGroundAsDrawnOrAWalledQuaysMasonryCarriesEveryStreetsMiddleOverTheLine()
+    {
+        var said = new List<string>();
+        foreach (var (what, shape, plan) in Cities())
+        {
+            if (CityShore.Floats(plan) || CityShore.Boards(plan)) continue;
+            var (wet, deepest, where) = UnderTheLineAsDrawn(shape, plan);
+            said.Add(string.Format(CultureInfo.InvariantCulture, "{0}: {1:0} m, {2:0.00} m deepest {3}", what, wet, deepest, where));
+        }
+        TestContext.Out.WriteLine(string.Join("\n", said));
+        Assert.That(said.Where(x => !x.Contains(": 0 m,")), Is.Empty);
+    }
 }

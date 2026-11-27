@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A city street raised by the water to the quay's height (C41): heaped earth along a line of heights, as wide as the street and FillPad beside it, its bank falling to the land at Batter and to the sea at its face (walled where a boat lies alongside, banked elsewhere); Banks holds an island's embankments over a grid of Cell, so a height asks only the segments that can reach it; applied after the rivers and before the ways, and its top and banks above the sea are made ground (IslandGround.Road).
+// A city street raised by the water to the quay's height (C41): heaped earth along a line of heights, as wide as the street and FillPad beside it, its bank falling to the land at Batter and to the sea at its face (walled where a boat lies alongside, banked elsewhere); Banks holds an island's embankments over a grid of Cell, so a height asks only the segments that can reach it; applied after the rivers and before the ways, and its top and banks above the sea are made ground (IslandGround.Road). The ground's drawn grid carries a fill (C43, Drawn): a grid point within DrawnReach of a cell of a banked fill's line takes its top, so the triangles under a street's middle lie at the fill's height and not on the bank's slope a cell either side; a walled face is carried only to its edge, so its wall stands at the water, and its fill is built as masonry from the bed to its top (Masonry: the top of a walled fill at a point within its width), which play draws solid, since a fill narrower than the grid's cells sags between them.
 public sealed class Embankment
 {
-    public const float Batter = 0.25f, BankedFace = 0.67f, WalledFace = 4f, Shoulder = 1f;
+    public const float Batter = 0.25f, BankedFace = 0.67f, WalledFace = 4f, Shoulder = 1f, DrawnReach = 1.42f;
 
     public float half, face = BankedFace;
     public readonly List<Vector3> path = new();
@@ -50,6 +50,13 @@ public sealed class Embankment
     {
         Nearest(k, p, out float off, out float y);
         return y - Mathf.Max(0f, off) * (h < 0f ? face : Batter);
+    }
+
+    public float Carried(int k, Vector2 p, float h, float grid)
+    {
+        Nearest(k, p, out float off, out float y);
+        float within = face >= WalledFace ? 0f : Mathf.Max(0f, grid * DrawnReach - half);
+        return off <= within ? Mathf.Max(h, y) : h;
     }
 
     public bool Made(int k, Vector2 p, float h)
@@ -105,6 +112,27 @@ public sealed class Banks
         float most = h;
         foreach (var (bank, k) in list) most = Mathf.Max(most, bank.Surface(k, p, h));
         return most;
+    }
+
+    public float Drawn(Vector2 p, float h, float grid)
+    {
+        if (all.Count == 0 || h >= highest || !cells.TryGetValue(Key(p), out var list)) return h;
+        float most = h;
+        foreach (var (bank, k) in list) most = Mathf.Max(most, bank.Carried(k, p, h, grid));
+        return most;
+    }
+
+    public float Masonry(Vector2 p)
+    {
+        float top = float.NegativeInfinity;
+        if (all.Count == 0 || !cells.TryGetValue(Key(p), out var list)) return top;
+        foreach (var (bank, k) in list)
+        {
+            if (bank.face < Embankment.WalledFace) continue;
+            bank.Nearest(k, p, out float off, out float y);
+            if (off <= 0f) top = Mathf.Max(top, y);
+        }
+        return top;
     }
 
     public bool Made(Vector2 p, float h)

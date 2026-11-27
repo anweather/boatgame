@@ -164,7 +164,12 @@ public class CityScene : MonoBehaviour
 
     public float Line => (Plan.reach > float.NegativeInfinity ? Plan.reach : (Sea.Instance != null ? Sea.Instance.level : 0f)) + CityShore.Margin - LineWithin;
 
-    public float GroundLocal(Vector2 local) => Island != null ? Island.Height(local + Centre) : 0f;
+    public float GroundLocal(Vector2 local)
+    {
+        if (Island == null) return 0f;
+        float h = Island.Height(local + Centre);
+        return Island.made is MadeGround m ? Mathf.Max(h, m.shape.banks.Masonry(local)) : h;
+    }
 
     public Vector3 World(Vector3 local) => new Vector3(local.x + Centre.x, local.y, local.z + Centre.y);
 

@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-// A great city in its own scene (C38), in the open Editor's Play mode: the city scene (Scenes/Modules/City.unity) opened and played until the city is laid and the player is on the quay; its plan and what was laid (streets, metres, squares, frames); then pictures, the player flown to each place and looking (as a view taken as=flown): from the sea 1 km and 300 m off the quay's end, from the quay, down the main street from its highest point, down the back lane on the highest ground and from 250 m above; into <folder>/<view>.png. --boats lays the raft, the canoe and the ship alongside the quay five times each and has the player, aboard, walk and jump for the quay's deck (20 s each). --walk then walks from the quay along the core's route (CityNetwork.Route) to the place farthest from the market and on to the place farthest from that (CityNetwork.Farthest), by CityWalk: reached or stuck, the metres walked against the plan's, the half-seconds off the streets and in the water. The sailing test scene is opened again at the end.
+// A great city in its own scene (C38), in the open Editor's Play mode: the city scene (Scenes/Modules/City.unity) opened and played until the city is laid and the player is on the quay; its plan and what was laid (streets, metres, squares, frames); then pictures, the player flown to each place and looking (as a view taken as=flown): from the sea 1 km and 300 m off the quay's end, from the quay, down the main street from its highest point, down the back lane on the highest ground and from 250 m above; into <folder>/<view>.png. --boats lays the raft, the canoe and the ship alongside the quay five times each and has the player, aboard, walk and jump for the quay's deck (20 s each). --walk then walks from the quay along the core's route (CityNetwork.Route) to the place farthest from the market and on to the place farthest from that (CityNetwork.Farthest), by CityWalk: reached or stuck, the metres walked against the plan's, the half-seconds off the streets and in the water. --edges walks along both edges of every raised stretch and door quay (C43: CityPlan.waterfront, a boardwalk's deck aside), 0.4 m in from its street's side: trapped or not, and in the water. The sailing test scene is opened again at the end.
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import * as editor from '../../lib/editor.mjs';
 import { take } from '../../lib/lock.mjs';
 
-const usage = 'node tools/measure/city/city.mjs <folder> [--hour 10] [--walk] [--boats] [--no-pictures]';
+const usage = 'node tools/measure/city/city.mjs <folder> [--hour 10] [--walk] [--boats] [--no-pictures] [--only a,b] [--edges]';
 const args = process.argv.slice(2);
 if (!args[0] || args.includes('--help')) { console.log(usage); process.exit(args[0] ? 0 : 1); }
 const flag = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
@@ -31,6 +31,8 @@ const views = {
   'yard': 'var sl = p.slip; var laid = sl != null && c.LayInYard(c.Ship); var f = sl != null ? sl.along.normalized : p.seaward; var side = new UnityEngine.Vector2(f.y, -f.x); var m = sl != null ? (sl.head + sl.foot) * 0.5f : p.quay; var e2 = m + side * 45f + f * 12f; var eye = c.World(new UnityEngine.Vector3(e2.x, UnityEngine.Mathf.Max(c.GroundLocal(e2), sea) + 8f, e2.y)); var at = c.World(new UnityEngine.Vector3(m.x, sea + 2f, m.y));',
   'market': 'var e2 = p.market + p.seaward * (p.marketRadius + 25f); var eye = c.World(new UnityEngine.Vector3(e2.x, c.GroundLocal(e2) + 14f, e2.y)); var at = c.World(new UnityEngine.Vector3(p.market.x, c.GroundLocal(p.market), p.market.y));',
   'door-quay': 'var dq = p.waterfront.Find(x => x.door); var a = dq != null ? dq.line[0] : p.quay; var b = dq != null ? dq.line[dq.line.Count - 1] : p.quayEnd; var d2 = (b - a).normalized; var sd = new UnityEngine.Vector2(d2.y, -d2.x); var e2 = b + d2 * 10f + sd * 6f; var eye = c.World(new UnityEngine.Vector3(e2.x, UnityEngine.Mathf.Max(c.GroundLocal(e2), sea) + 3f, e2.y)); var at = c.World(new UnityEngine.Vector3(a.x, c.GroundLocal(a) + 1.5f, a.y));',
+  'mora-lane': 'var ml = p.streets.Find(st => st.name == "Mora Lane") ?? p.streets[0]; var pts = ml.way.points; var walled = new System.Collections.Generic.List<UnityEngine.Vector2>(); foreach (var e in p.waterfront) if (e.kind == CityEdgeKind.Quay) walled.AddRange(e.line); if (walled.Count == 0) walled.Add(p.quay); int k = 0; float near = float.MaxValue; for (int i = 0; i < pts.Count; i++) { var q = new UnityEngine.Vector2(pts[i].x, pts[i].z); foreach (var w in walled) { float d = (q - w).sqrMagnitude; if (d < near) { near = d; k = i; } } } int k2 = k + 3 < pts.Count ? k + 3 : UnityEngine.Mathf.Max(0, k - 3); var a = new UnityEngine.Vector2(pts[k2].x, pts[k2].z); var b2 = new UnityEngine.Vector2(pts[k].x, pts[k].z); var d2 = (b2 - a).normalized; var e2 = a - d2 * 8f; var eye = c.World(new UnityEngine.Vector3(e2.x, pts[k2].y + 1.7f, e2.y)); var at = c.World(new UnityEngine.Vector3(b2.x, pts[k].y + 0.5f, b2.y));',
+  'main-by-water': 'var m = p.Main ?? p.streets[0]; var pts = m.way.points; var low = new System.Collections.Generic.List<int>(); for (int i = 0; i < pts.Count; i++) if (pts[i].y < CityPlans.Freeboard + 0.05f) low.Add(i); int k = low.Count > 0 ? low[low.Count / 2] : 0; int k2 = k + 6 < pts.Count ? k + 6 : UnityEngine.Mathf.Max(0, k - 6); var a = new UnityEngine.Vector2(pts[k2].x, pts[k2].z); var b2 = new UnityEngine.Vector2(pts[k].x, pts[k].z); var eye = c.World(new UnityEngine.Vector3(a.x, pts[k2].y + 1.7f, a.y)); var at = c.World(new UnityEngine.Vector3(b2.x, pts[k].y + 1f, b2.y));',
   'above': 'var e2 = p.centre - p.seaward * 120f; var eye = c.World(new UnityEngine.Vector3(e2.x, sea + 250f, e2.y)); var at = c.World(new UnityEngine.Vector3(p.centre.x, c.GroundLocal(p.centre), p.centre.y));',
 };
 
@@ -48,7 +50,8 @@ try {
   await editor.until('return CityScene.Instance.OnStreets.IsCompleted;', { seconds: 600, every: 2000, what: 'the buildings on the streets counted' });
   console.log(await ev('return string.Format(inv, "buildings on a street: {0:0.00} m2 (its own width; open shapes over water left out)", c.OnStreets.Result);'));
   await ev(`Sky.Instance.ShiftHour(UnityEngine.Mathf.Repeat(${hour}f - Sky.Instance.hour, 24f)); return 1;`);
-  for (const [name, where] of Object.entries(args.includes('--no-pictures') ? {} : views)) {
+  const only = args.includes('--only') ? args[args.indexOf('--only') + 1].split(',') : null;
+  for (const [name, where] of Object.entries(args.includes('--no-pictures') ? {} : views).filter(([n]) => !only || only.includes(n))) {
     await ev(`${where} s.enabled = true; s.Fly(true); var look = (at - eye).normalized; s.Strand(eye - UnityEngine.Vector3.up * s.standHeight, UnityEngine.Mathf.Atan2(look.x, look.z) * UnityEngine.Mathf.Rad2Deg); s.TestLook(() => at); return 1;`);
     await editor.frames(30);
     await editor.until('return Islands.Instance.Ready;', { seconds: 60, every: 500, what: 'the island raised' }).catch(() => 0);
@@ -95,6 +98,34 @@ try {
       await editor.capture(path.join(folder, 'walk-stuck.png'));
     }
     console.log(`city walk: ${d === 'True' ? 'reached the far end' : st === 'True' ? `STUCK at ${stuckAt}, point ${next} of ${count}` : `not done in 25 minutes, point ${next} of ${count}`}; ${walked} m walked; off the streets ${off} of ${samples} half-seconds, in the water ${wet}`);
+  }
+  if (args.includes('--edges')) {
+    const n = Number(await ev('int n = 0; foreach (var e in p.waterfront) if (e.kind != CityEdgeKind.Boardwalk && e.line.Count >= 2) n++; return n;'));
+    let walks = 0, trapped = 0, wetWalks = 0, metres = 0;
+    for (let i = 0; i < n; i++) {
+      for (const side of [-1, 1]) {
+        const began = await ev(`s.TestLook(() => null); s.Fly(false); CityEdge e = null; int k = 0; foreach (var x in p.waterfront) { if (x.kind == CityEdgeKind.Boardwalk || x.line.Count < 2) continue; if (k++ == ${i}) { e = x; break; } } float half = (e.street != null ? e.street.way.halfWidth : e.half) - 0.4f; var way = new System.Collections.Generic.List<UnityEngine.Vector3>(); for (int j = 0; j < e.line.Count; j++) { var d = e.line[UnityEngine.Mathf.Min(j + 1, e.line.Count - 1)] - e.line[UnityEngine.Mathf.Max(j - 1, 0)]; if (d.sqrMagnitude < 1e-6f) continue; d.Normalize(); var q = e.line[j] + new UnityEngine.Vector2(d.y, -d.x) * (${side} * half); way.Add(c.World(new UnityEngine.Vector3(q.x, c.GroundLocal(q), q.y))); } if (way.Count < 2) return "0"; var f = way[1] - way[0]; s.Strand(way[0] + UnityEngine.Vector3.up * 0.05f, UnityEngine.Mathf.Atan2(f.x, f.z) * UnityEngine.Mathf.Rad2Deg); CityWalk.Begin(way); return way.Count.ToString();`);
+        if (began === '0') continue;
+        const t0 = Date.now();
+        let said = '';
+        while (Date.now() - t0 < 3 * 60 * 1000) {
+          await editor.seconds(2);
+          said = await ev('var w = CityWalk.Current; return string.Format(inv, "{0}|{1}|{2:0}|{3}|{4}", w.Done, w.Stuck, w.walked, w.wet, w.StuckAt);');
+          const [d, st] = said.split('|');
+          if (d === 'True' || st === 'True') break;
+        }
+        const [d, st, walked, wet, at] = said.split('|');
+        walks++;
+        metres += Number(walked);
+        if (Number(wet) > 0) wetWalks++;
+        if (d !== 'True') {
+          trapped++;
+          console.log(`  edge ${i} side ${side}: ${st === 'True' ? `STUCK at ${at}` : 'not done in 3 minutes'}, ${walked} m walked`);
+          await editor.capture(path.join(folder, `edge-${i}-${side < 0 ? 'left' : 'right'}-stuck.png`));
+        }
+      }
+    }
+    console.log(`edges: ${walks} walks along both edges of ${n} raised stretches and door quays, ${metres} m; trapped ${trapped}; in the water on ${wetWalks}`);
   }
   done = true;
 } catch (e) { editor.fail(e); }

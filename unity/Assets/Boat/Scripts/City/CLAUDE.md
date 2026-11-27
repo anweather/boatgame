@@ -28,7 +28,10 @@ islandmaker boats`; `menu` uses it (the Debug page's row); the player's code nev
   piles to the bed. The streets have no collider of their own: the island's ground is under them. The plan's waterfront
   (C41): a stone wall along each quay stretch's sea edge with bollards at its moorings, a boardwalk a plank deck on
   posts (the giant's and the stilt city's), each solid; buildings stand on their raised floors with a step up to a
-  door; `CityBare` keeps the plants 5 m off each embankment's line, where its banks reach.
+  door; `CityBare` keeps the plants 5 m off each embankment's line, where its banks reach. Since C43 the island's ground as drawn carries every banked fill at
+  its top (`IslandMaker/Banks.Drawn`, on the ground mesh's grid) and a walled quay stretch is built solid in stone across
+  its width from under the ground to its top (`CityGround.Waterfront`, "Quay fill"; `Banks.Masonry`, which
+  `CityScene.GroundLocal` reads as ground), so the streets' paving lies on ground at the plan's height.
 - **The streets kept bare (`../IslandMaker/CityBare`):** the island maker gives a city island's plan a mask of its
   streets (1 m cells, each street's width and 1.5 m beside, `IslandPlan.bare`, in the island's frame) when it makes it,
   so the grass (`Look/GrassPlan.Clear`), the rocks (`IslandRocks`, a rock's middle and 2.5 m round) and the beach and
@@ -109,7 +112,11 @@ islandmaker boats`; `menu` uses it (the Debug page's row); the player's code nev
   paved, one area of one), the spine slip from its head 1.9 m up to its foot 3.2 m under (3.2 m of water there by
   the plan in Mono's sums; the core's study says 4.0), 611 m of way out; its shed and cradle (16 keel blocks, 12
   shores) drawn; the ship laid off its ways with 3.5 m of water under her at the shallowest; one door's quay paved (the
-  fish landing's). 437 m of street still has its middle's ground under the line as drawn (C43's).
+  fish landing's).
+- C43 (Mac, Editor): metres of street with the middle's ground under the plan's line as drawn 437 before (410 at C41's
+  tip), 0 after; 26 m of quay built solid; the walk reaches its end dry (2,894 m, 13 of 1,813 half-seconds off the
+  streets, none in the water); pictures of Mora Lane by its quay wall and the main street by the water before and after
+  (`unity/Builds/pictures/C43-sheet.png`; `city.mjs --only mora-lane,main-by-water`).
 
 ## Not yet
 
