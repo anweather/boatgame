@@ -34,7 +34,7 @@ public class HorizonDipTests
         }
     }
 
-    [Test]
+    [Test, Category("Smoke")]
     public void AnEyeUnderTheFloorIsTakenAtTheFloor()
     {
         var shape = WorldShapes.Of(2000f);

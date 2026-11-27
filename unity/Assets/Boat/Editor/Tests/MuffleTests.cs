@@ -65,7 +65,7 @@ public class MuffleTests
         Assert.LessOrEqual(m.Turns, Mathf.CeilToInt(3f / Muffle.Hold) + 1);
     }
 
-    [Test]
+    [Test, Category("Smoke")]
     public void GoingUnderAndComingUpAreQuick()
     {
         var m = new Muffle();

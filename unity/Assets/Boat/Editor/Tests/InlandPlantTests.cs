@@ -150,7 +150,7 @@ public class InlandPlantTests
         }
     }
 
-    [Test]
+    [Test, Category("Smoke")]
     public void TheLushHollowsGrowMoreThanTheDryRidges()
     {
         var b = All(1)[0];

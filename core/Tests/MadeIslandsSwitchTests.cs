@@ -4,7 +4,7 @@ using NUnit.Framework;
 [NonParallelizable, Property("Alone", "puts the made islands in place of the hand-made ones (IslandPlan.Source), which every island fixture reads")]
 public class MadeIslandsSwitchTests
 {
-    [Test]
+    [Test, Category("Smoke")]
     public void OffUnlessAskedOrKept()
     {
         Assert.That(MadeIslandsSwitch.On(new[] { "Boat.exe" }, false), Is.False);

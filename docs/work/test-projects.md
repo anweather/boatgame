@@ -100,3 +100,71 @@ same set by name as the same merge without the split, none twice; its 54 new tes
 games, the charts, the fishing, the people) run in the rest. After the merge, `--write` then `--check` names 24
 `BoatModule` rows to add, for the branch's new modules (patches, talk, chart) and goals and islandmaker in Save, Sea,
 Editor and Measure.
+
+## What a change runs (T105)
+
+`node tools/check/picked.mjs` reads the projects themselves (`docs/work/how-we-work.md`, "Without Unity"); the class
+rows of `tools/work/test-modules.txt` are gone, its path rows stay. Its check: every file a project compiles selects
+that project. Put `Goals/Deed.cs` in the sound module by hand in `core/GameModules.props` and `picked.mjs --check` says:
+
+```
+core/GameModules.props is stale (a file core/World compiles, or its module, changed): node tools/check/test-projects.mjs --write
+unity/Assets/Boat/Scripts/Goals/Deed.cs is compiled by Tests.Sound, but a change to it runs Tests.Goals: it is in the wrong project (or the wrong module in core/GameModules.props)
+2 problems
+```
+
+A change of one file in each module, before (T97's picked classes in the one project, `dotnet test core --filter`) and
+after (`picked.mjs --as <file> --run`'s lines), on the same 4-core machine on 2026-11-27. After includes the incremental
+build of the projects run. Before is measured where it says so; the ring's rows pick the same 132 of 139 classes as
+sea's, so they are taken as sea's 425 s, and world's 136 of 139 as the whole run's 414 s; a row of a few classes whose
+tests sum under a second is taken as goals' 4 s.
+
+| A change in | Before: classes, wall | After: projects, tests, wall |
+|---|---|---|
+| docs (`docs/work/HANDOFF.md`) | none | none (the tools' tests run when docs or tools change, as before) |
+| tools (`tools/check/tour.mjs`) | none | none, and the tools' tests |
+| world (`Sea/Seeded.cs`) | 136, about 414 s | 18, 680, 194 s (235 the first time) |
+| landplan (`Sea/IslandPlan.cs`) | 132, about 425 s | 14, 646, 147 s |
+| far (`Sea/FarHaze.cs`) | 132, about 425 s | 14, 646, 147 s (232 the first time, with a full rebuild) |
+| sky (`Sea/Storms.cs`) | 132, about 425 s | 14, 646, 160 s |
+| sea (`Sea/SeaWaves.cs`) | 132, 646 tests, 425 s measured | 14, 646, 163 s |
+| look (`Look/PalmPlan.cs`) | 132, about 425 s | 14, 646, 151 s |
+| land (`Land/DockDeck.cs`) | 132, about 425 s | 14, 646, 144 s |
+| boats (`Boats/Sail.cs`) | 132, about 425 s | 14, 646, 163 s |
+| islandmaker (`IslandMaker/Gorge.cs`) | 18, 36 tests, 66 s measured | 2, 93, 115 s |
+| player (`Play/Footing.cs`) | 26, 135 tests, 57 s measured | 5, 430, 203 s |
+| editor (`Editor/WeatherTables.cs`) | 9, 41 tests, 51 s measured | 4, 176, 99 s |
+| save (`Save/SaveGame.cs`) | 3, about 4 s | 3, 151, 89 s |
+| measure (`Play/ViewList.cs`) | 1, about 4 s | 2, 22, 38 s |
+| life (`Life/Colony.cs`) | 4, 22 tests, 7 s measured | 2, 67, 9 s |
+| goals (`Goals/Deed.cs`) | 1, 11 tests, 4 s measured | 1, 11, 2 s |
+| ship (`Boats/ShipClimb.cs`) | 1, about 4 s | 1, 5, 2 s |
+| sound (`Sound/Muffle.cs`) | 2, about 4 s | 1, 11, 2 s |
+| net (`Net/NetVersion.cs`) | 1, about 4 s | 1, 1, 2 s |
+| menu (`Play/PauseMenu.cs`, not in the core) | none | none |
+| tests (`Editor/Tests/SettingsTests.cs`, not in the core) | none | none |
+
+So the ring's changes, most of the work, run in about a third of the time, from the projects running side by side,
+not from running less: they still run 14 of 18 projects. The modules just outside the ring got slower: a project runs
+all its classes, where T97 picked classes, so islandmaker (Landplan's 64 tests), player (Boats, Landplan, Sea and Sky
+compile player for `QuickRun` and `Footing`), editor, save and measure each run more. The stops below are what would
+give that back.
+
+## The stops one could set (the curator's; none set)
+
+`node tools/check/picked.mjs --stops <run>/*.trx` lists, for each module, the projects that compile it only through a
+reach (their `Why` rows): a stop there runs their smoke instead of all their tests. The seconds are their tests'
+summed seconds in the plain run; the wall saved is inferred from those, not measured.
+
+| Stop | Cuts (s of tests) | Wall, about | What it risks |
+|---|---|---|---|
+| `stop islandmaker Tests.Landplan` | 120 | 115 s to 40 | the made islands' plan (`MadeIslands*`, `MadeLookTests`) broken by an island maker change, found only after the push |
+| `stop save Tests.Far Tests.Sky` | 102 | 89 s to 15 | the world's shape and a weather kind as saved (`WorldShapeTests`, `WeatherKindTests`) broken by a save change |
+| `stop editor Tests.Sea Tests.Sky` | 142 | 99 s to 40 | the kept weather tables (`WeatherTables`) that `CalmTests` and `StormSwellTests` ask, broken by a change to them |
+| `stop player Tests.Boats Tests.Landplan Tests.Sea Tests.Sky` | 374 | 203 s to 20 | `QuickRun` (the core's sailing run, in player by the lowest-module rule) and `Footing` changes seen by the boats', the sea's and the crossing's tests only after the push: the most cut and the most risk |
+| a stop in the ring (sea, look, land, boats ...) | 250 to 320 | 160 s to about 110 | the ring is where the faults cross modules: not proposed |
+
+Wherever a stop is set, the after-batch run's `core` step still runs the whole plain set and the long set after the push
+(`tools/make/nightly.mjs --after-batch`, T105 added the plain set: before, it ran only the long set, and the plain set ran
+only in the batch's own regression test), so a fault a stop let through is found there and bisected. No GitHub workflow
+runs the core's tests (`.github/workflows` has none).

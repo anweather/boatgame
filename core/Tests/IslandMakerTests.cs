@@ -50,7 +50,7 @@ public class IslandMakerTests
         }
     }
 
-    [Test]
+    [Test, Category("Smoke")]
     public void TheNorthIsColdTheSouthWarmAndTheFarStrange()
     {
         float north = 0f, south = 0f, near = 0f, far = 0f;

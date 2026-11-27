@@ -40,7 +40,7 @@ public class GoalsTests
         Assert.AreEqual(10, a.steps[0].done);
     }
 
-    [Test]
+    [Test, Category("Smoke")]
     public void StepsInOrderWaitTheirTurn()
     {
         var a = new Ask { id = "c", giver = 1 };

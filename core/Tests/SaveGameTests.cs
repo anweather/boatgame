@@ -527,7 +527,7 @@ public class SaveGameTests
         foreach (var (bits, text) in unity) Assert.AreEqual(text, SaveJson.Number(System.BitConverter.Int64BitsToDouble(unchecked((long)bits))), bits.ToString("X16"));
     }
 
-    [Test]
+    [Test, Category("Smoke")]
     public void GrisusPowersOfTenAreRapidJsons()
     {
         Assert.AreEqual((0xfa8fd5a0081c0288UL, -1220), Grisu.CachedPower(0));

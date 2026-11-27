@@ -24,7 +24,7 @@ public class BirdTests
         return null;
     }
 
-    [Test]
+    [Test, Category("Smoke")]
     public void TheHomeIslandHasTernsAndFrigatebirds()
     {
         var tern = Of(BirdKind.Tern);

@@ -33,7 +33,7 @@ public class BreezeTests
         Assert.Less(LandAndSeaBreeze.Blow(Seed, Vector2.zero, 0f, Dock, 20.5f, p).magnitude, 0.3f, "still in the evening");
     }
 
-    [Test]
+    [Test, Category("Smoke")]
     public void StrongestInMidAfternoonAndJustBeforeDawn()
     {
         var p = PaceSettings.Default;

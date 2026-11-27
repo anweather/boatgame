@@ -117,7 +117,7 @@ public class HurryTests
         Assert.AreEqual(Hurry.Top, h.Times, 1e-4f);
     }
 
-    [Test]
+    [Test, Category("Smoke")]
     public void OneHitchDoesNotEaseIt()
     {
         var h = new Hurry();

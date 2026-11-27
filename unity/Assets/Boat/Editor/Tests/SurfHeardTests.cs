@@ -15,7 +15,7 @@ public class SurfHeardTests
             Assert.GreaterOrEqual(SurfHeard.Far(swell) * 0.6f, SurfHeard.Reach(swell) - 0.01f, "the fading starts past the reach");
     }
 
-    [Test]
+    [Test, Category("Smoke")]
     public void AReefsCrestBreaksInACalmAndItsLagoonNever()
     {
         Assert.Greater(SurfHeard.BreaksUnder(0.23f, 0.2f), 0.4f, "a crest 0.4 m under in a calm");

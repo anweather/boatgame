@@ -66,7 +66,7 @@ public class MadeIslandsTests
         Assert.AreEqual(moved.Original.Height(p.centre + new Vector2(30f, 20f)), moved.Height(p.centre + new Vector2(World.Around + 30f, 20f)), 0.01f, "a centimetre: a float's step a world's width out");
     }
 
-    [Test]
+    [Test, Category("Smoke")]
     public void WithoutTheSourceThePlansOwnSquaresComeBack()
     {
         MadeIslands.Use();

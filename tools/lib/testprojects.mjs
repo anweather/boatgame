@@ -1,6 +1,6 @@
 // The core's test projects by module (T104): which module each file the tests build on is in (core/GameModules.props, made from tools/work/modules.txt and the files core/World compiles), which test project each test file runs in (core/Tests.props), which modules each project compiles and why (its csproj's BoatModule rows), and the check that holds them together.
 import { boat, moduleOf, allowed } from '../work/rules/modules.mjs';
-import { closure, compiled } from './picked.mjs';
+import { closure, compiled, linksOnly, isCode, pathRow } from './picked.mjs';
 
 export const propsPath = 'core/GameModules.props';
 export const testsProps = 'core/Tests.props';
@@ -184,4 +184,131 @@ export function extras({ s, map, tracked, read }) {
     out.push({ project: p, module: r.module, files: files.length, modules: r.modules, extra: r.modules.filter((m) => !allowed(map, r.module, m.module)), need, moved: tests.filter((t) => t.project === r.module && t.why) });
   }
   return out;
+}
+
+export const short = (p) => (p === restProject ? 'the rest' : p.split('/').pop().replace(/\.csproj$/, ''));
+
+export function layout({ s, map, tracked, read }) {
+  const gm = gameModules({ s, map, tracked, read });
+  const committed = read(propsPath) == null ? [] : readGameModules(read(propsPath));
+  const tests = readTests(read(testsProps));
+  const projects = new Map(tracked.filter(isModuleProject).sort().map((p) => [p, readProject(read(p), p)]));
+  const restFiles = compiled(restProject, read(restProject), tracked);
+  const listed = new Map(tests.map((t) => [t.file, projectPath(t.project)]));
+  const restTests = restFiles.filter((f) => s.units.get(f)?.classes.length && !listed.has(f));
+  const tools = ['core/World/World.csproj', 'core/Weather/Weather.csproj', 'core/SeaLook/SeaLook.csproj'].flatMap((p) => (read(p) == null ? [] : compiled(p, read(p), tracked)));
+  return { gm, committed, tests, projects, restFiles, restTests, listed, tools };
+}
+
+export function compiledBy(project, L) {
+  if (project === restProject) return [...new Set([...L.restFiles.filter((f) => !L.listed.has(f)), ...L.tools])].sort();
+  const r = L.projects.get(project);
+  const mods = new Set(r.modules.map((m) => m.module));
+  return [...L.tests.filter((t) => projectPath(t.project) === project).map((t) => t.file), ...r.helpers, ...L.committed.filter((g) => mods.has(g.module)).map((g) => g.file)].sort();
+}
+
+export function classesOf(projects, L, s) {
+  const want = new Set(projects);
+  return [...s.classes].filter(([, f]) => want.has(L.listed.get(f) ?? restProject)).map(([c]) => c).sort();
+}
+
+function boatTestLines(text) {
+  return new Set((text ?? '').split(/\r?\n/).map((l) => l.trim()).filter((l) => l.startsWith('<BoatTest ')));
+}
+
+export function pickProjects(changed, ctx) {
+  const L = ctx.layout ?? layout(ctx);
+  const { map, tm, s, tracked = [] } = ctx;
+  const exists = ctx.exists ?? (() => true);
+  const before = ctx.before ?? (() => null);
+  const now = ctx.now ?? ctx.read;
+  const all = [...L.projects.keys(), ...(L.restTests.length ? [restProject] : [])];
+  const fresh = new Map(L.gm.map((r) => [r.file, r.module]));
+  const committed = new Map(L.committed.map((r) => [r.file, r.module]));
+  const full = new Set(), smoke = new Set(), why = [];
+  let everything = null;
+  const all_ = (f, reason) => { everything ??= `${f}: ${reason}`; why.push(`${f}: ${reason}, so everything`); };
+  const take = (f, list, how) => { for (const p of list) full.add(p); why.push(`${f}: ${how}, so ${list.length ? list.map(short).join(', ') : 'no core test project'}`); };
+  const rest = () => (L.restTests.length ? [restProject] : []);
+  const ofModule = (f, m, how) => {
+    const stops = tm.stops?.get(m) ?? new Set();
+    const using = [...L.projects].filter(([, r]) => r.modules.some((x) => x.module === m)).map(([p]) => p);
+    const cut = using.filter((p) => stops.has(short(p)));
+    for (const p of cut) smoke.add(p);
+    take(f, [...using.filter((p) => !cut.includes(p)), ...rest()], `${how ?? m}${cut.length ? ` (past its stop: ${cut.map(short).join(', ')} the smoke)` : ''}`);
+  };
+  let files = [...new Set(changed)];
+  for (const f of [...files]) {
+    if (f === 'core/World/World.csproj' || f === restProject) {
+      const moved = linksOnly(f, before(f), now(f), tracked);
+      if (moved) { why.push(`${f}: only its links, so as if ${moved.length ? moved.map((m) => m.split('/').pop()).join(', ') : 'nothing'} changed`); files = files.filter((x) => x !== f).concat(moved); }
+    }
+  }
+  for (const f of [...new Set(files)]) {
+    if (f === testsProps) {
+      const a = boatTestLines(before(f)), b = boatTestLines(now(f));
+      const rest_ = (t) => (t ?? '').split(/\r?\n/).filter((l) => !l.trim().startsWith('<BoatTest ')).join('\n');
+      if (before(f) != null && now(f) != null && rest_(before(f)) === rest_(now(f))) {
+        const moved = [...a].filter((l) => !b.has(l)).concat([...b].filter((l) => !a.has(l)));
+        const named = [...new Set(moved.map((l) => (l.match(/Project="([^"]+)"/) ?? [])[1]).filter(Boolean).map(projectPath))];
+        take(f, [...named, ...(L.restFiles.length ? [restProject] : [])].filter((p) => p === restProject || L.projects.has(p)), 'only its BoatTest rows');
+      } else all_(f, 'what every test project shares');
+      continue;
+    }
+    if (isModuleProject(f)) { take(f, L.projects.has(f) ? [f] : [], 'the project itself'); continue; }
+    if (L.listed.has(f)) { take(f, [L.listed.get(f)], 'a test file'); continue; }
+    if (L.restFiles.includes(f) && s.units.get(f)?.classes.length) { take(f, [restProject], 'a test file no row names'); continue; }
+    const helpedBy = [...L.projects].filter(([, r]) => r.helpers.includes(f)).map(([p]) => p);
+    if (helpedBy.length) { take(f, [...helpedBy, ...rest()], 'a helper'); continue; }
+    if (fresh.has(f) && !committed.has(f)) { all_(f, `not in ${propsPath}, so every project compiles every module`); continue; }
+    if (f.startsWith(boat)) {
+      const m = moduleOf(f, map);
+      if (m === '' && !isCode(f) && pathRow(f, tm.paths) !== null) { if (pathRow(f, tm.paths) === 'everything') all_(f, 'its path row'); continue; }
+      if (m === '') { all_(f, 'in no row of tools/work/modules.txt'); continue; }
+      if (fresh.has(f)) { ofModule(f, m); continue; }
+      if (f.endsWith('.cs') && !exists(f)) { ofModule(f, m, `${m}, gone`); continue; }
+      why.push(`${f}: ${m}, not compiled by the core`);
+      continue;
+    }
+    if (fresh.has(f)) { ofModule(f, fresh.get(f), `${fresh.get(f)} (${propsPath})`); continue; }
+    const what = pathRow(f, tm.paths);
+    if (what === null) { all_(f, 'in no module and no path row'); continue; }
+    if (what === 'everything') { all_(f, 'its path row'); continue; }
+    if (what === 'nothing') continue;
+    if (f.endsWith('.cs') && exists(f)) { all_(f, 'core code no test project names'); continue; }
+  }
+  const readers = new Map();
+  for (const f of files) {
+    const b = f.split('/').pop();
+    if (b.length < 5) continue;
+    for (const u of s.units.values()) if (u.classes.length && u.text.includes(b)) readers.set(u.file, f);
+  }
+  for (const [t, f] of readers) take(f, [L.listed.get(t) ?? restProject], `named by ${t.split('/').pop()}`);
+  for (const f of files) if (pathRow(f, tm.paths) === 'own' && !f.endsWith('.cs') && ![...readers.values()].includes(f) && !fresh.has(f) && !L.listed.has(f)) all_(f, 'no test names it');
+  if (everything) return { everything, projects: all, smoke: [], why };
+  for (const p of full) smoke.delete(p);
+  const order = (list) => all.filter((p) => list.has(p));
+  return { everything: null, projects: order(full), smoke: order(smoke), why };
+}
+
+export function checkSelects(ctx) {
+  const L = ctx.layout ?? layout(ctx);
+  const problems = [];
+  const projects = [...L.projects.keys(), ...(L.restTests.length ? [restProject] : [])];
+  const memo = new Map();
+  for (const p of projects) for (const f of compiledBy(p, L)) {
+    if (f === 'core/TestParallel.cs') continue;
+    if (!memo.has(f)) memo.set(f, pickProjects([f], { ...ctx, layout: L, before: () => null }));
+    const r = memo.get(f);
+    if (!r.everything && !r.projects.includes(p) && !r.smoke.includes(p)) problems.push(`${f} is compiled by ${short(p)}, but a change to it runs ${r.projects.length ? r.projects.map(short).join(', ') : 'no core test project'}: it is in the wrong project (or the wrong module in ${propsPath})`);
+  }
+  return problems;
+}
+
+export function intersect(a, b) {
+  if (a.everything && b.everything) return a.projects;
+  if (a.everything) return [...b.projects, ...b.smoke];
+  if (b.everything) return [...a.projects, ...a.smoke];
+  const theirs = new Set([...b.projects, ...b.smoke]);
+  return [...a.projects, ...a.smoke].filter((p) => theirs.has(p));
 }

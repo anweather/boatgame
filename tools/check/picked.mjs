@@ -1,34 +1,38 @@
 #!/usr/bin/env node
-// The picked set (T97): the core's test classes a change can move, printed and run by dotnet test --filter; a change to a file in no module runs them all; --check the test map (tools/work/test-modules.txt), --write a fresh one.
+// The picked set (T97, T105): the core's test projects a change runs, read from the projects' own module rows (core/Tests.props, core/Tests.<Module>/, core/GameModules.props) and the path rows of tools/work/test-modules.txt, printed and run side by side; a file in no module runs them all; --check every file a project compiles selects that project.
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readMap } from '../work/rules/modules.mjs';
-import { readTestMap, survey, checkMap, pick, filter, proposeRow, closure } from '../lib/picked.mjs';
+import { readTestMap, survey } from '../lib/picked.mjs';
+import { check as checkProjects, checkSelects, layout, pickProjects, intersect, short, classesOf, restProject, isModuleProject } from '../lib/testprojects.mjs';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const usage = `node tools/check/picked.mjs [base] [--to <rev>]   the modules the change since base touches, those that depend on them, the test classes
-                                              picked and the dotnet test line (base: origin/u1-sailing-test; --to: that commit, not the working tree)
-  --run            run it (dotnet test core with the filter; nothing when no class is picked); the tools' tests too when tools/ or docs changed
-  --long           the long ones of the picked classes (core/Tests/long.runsettings) in place of the plain ones
-  --classes        only the picked classes, a line each
-  --by-file        pick by file, not by module: the classes whose files reach a changed file through the core's references (not yet the rule)
-node tools/check/picked.mjs --check       the test map's check: every test class in a module, every module with its classes or marked none,
-                                              every module a class uses reached from its row
-node tools/check/picked.mjs --graph       which modules the core's files use, and each test class's row with what it reaches
-node tools/check/picked.mjs --write       a test map made from the code, rows kept where they pass (for the curator to read and commit)`;
+const usage = `node tools/check/picked.mjs [base] [--to <rev>] [--as <path,...>]   the test projects the change since base runs (base:
+                                              origin/u1-sailing-test; --to: that commit, not the working tree; --as: as if
+                                              only those paths changed), why, and the dotnet test line
+  --run            run it (the projects side by side, then the smoke of any past a stop; nothing when none is picked);
+                   the tools' tests too when tools/ or docs changed
+  --long           the long ones of the picked projects (core/Tests/long.runsettings) in place of the plain ones
+  --smoke          also the smoke tests ([Category("Smoke")]) of every project not picked
+  --again <old>    after a rebase from <old> onto base: only the projects both this change and the commits old..base pick
+  --classes        the test classes of the picked projects, a line each
+node tools/check/picked.mjs --check       every file a test project compiles selects that project, and the test projects'
+                                              own check (tools/check/test-projects.mjs --check)
+node tools/check/picked.mjs --stops <run>/*.trx   the stops one could set (tools/work/test-modules.txt), with the seconds of
+                                              tests each cuts, from a run's results (dotnet test core --logger trx)`;
 const args = process.argv.slice(2);
 const opt = (n) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : undefined; };
-const git = (...a) => execFileSync('git', ['-C', root, ...a], { encoding: 'utf8', maxBuffer: 1 << 28 });
 
 export function load(at = root, testMap = path.join(at, 'tools/work/test-modules.txt')) {
-  const read = (f) => readFileSync(path.join(at, f), 'utf8');
+  const read = (f) => (existsSync(path.join(at, f)) ? readFileSync(path.join(at, f), 'utf8') : null);
   const tracked = execFileSync('git', ['-C', at, 'ls-files', '--cached', '--others', '--exclude-standard'], { encoding: 'utf8', maxBuffer: 1 << 28 }).split('\n').filter((f) => f && existsSync(path.join(at, f)));
   const map = readMap(read('tools/work/modules.txt'));
   const s = survey({ tracked, read, map });
-  const tm = readTestMap(readFileSync(testMap, 'utf8'), new Set(map.order));
-  return { map, s, tm, tracked, exists: (f) => existsSync(path.join(at, f)), now: (f) => (existsSync(path.join(at, f)) ? read(f) : null) };
+  const projects = new Set(tracked.filter(isModuleProject).map((p) => p.split('/').pop().replace(/\.csproj$/, '')));
+  const tm = readTestMap(readFileSync(testMap, 'utf8'), new Set(map.order), projects);
+  return { map, s, tm, tracked, read, exists: (f) => existsSync(path.join(at, f)), now: read };
 }
 
 export function shown(rev, at = root) {
@@ -41,67 +45,99 @@ export function changedSince(base, to, at = root) {
   return [...new Set(diff.split('\n').filter(Boolean))];
 }
 
+export function slnf(projects, name, at = root) {
+  mkdirSync(path.join(at, 'core', 'obj'), { recursive: true });
+  const file = path.join(at, 'core', 'obj', name);
+  writeFileSync(file, JSON.stringify({ solution: { path: '../Boat.Core.sln', projects: projects.map((p) => p.slice('core/'.length)) } }, null, 2) + '\n');
+  return path.relative(at, file).replace(/\\/g, '/');
+}
+
+export function lines(r, all, { long = false, smoke = [] } = {}) {
+  const settings = long ? ['--settings', 'core/Tests/long.runsettings'] : [];
+  const out = [];
+  if (r.projects.length === all.length) out.push(['test', 'core', ...settings]);
+  else if (r.projects.length === 1) out.push(['test', r.projects[0], ...settings]);
+  else if (r.projects.length) out.push(['test', slnf(r.projects, 'picked.slnf'), ...settings]);
+  const past = [...new Set([...r.smoke, ...smoke])].filter((p) => !r.projects.includes(p));
+  if (past.length && !long) out.push(['test', past.length === 1 ? past[0] : slnf(past, 'smoke.slnf'), '--filter', 'TestCategory=Smoke&TestCategory!=Long']);
+  return out;
+}
+
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) main();
 
 function main() {
   if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }
   const ctx = load();
-  const { map, s, tm } = ctx;
+  const L = layout(ctx);
+  const all = [...L.projects.keys(), ...(L.restTests.length ? [restProject] : [])];
   if (args.includes('--check')) {
-    const problems = checkMap(tm, s, map.order);
+    const problems = [...ctx.tm.problems, ...checkProjects(ctx), ...checkSelects({ ...ctx, layout: L })];
     for (const p of problems) console.log(p);
-    const homes = new Set([...tm.classes.values()].flat());
-    console.log(problems.length ? `${problems.length} problems` : `the test map holds: ${s.classes.size} test classes in ${homes.size} modules, ${tm.none.size} marked none`);
+    console.log(problems.length ? `${problems.length} problems` : `the test projects hold: ${L.projects.size} projects${L.restTests.length ? ` and the rest (${L.restTests.length} files)` : ''}, every file each compiles selects it, ${ctx.tm.stops.size} stops set`);
     process.exit(problems.length ? 1 : 0);
   }
-  if (args.includes('--graph')) {
-    for (const m of map.order) if (s.edges.has(m)) console.log(`${m.padEnd(12)} uses ${[...s.edges.get(m)].filter((n) => !s.units.has(n)).sort().join(' ') || '-'}`);
-    for (const [c, f] of [...s.classes].sort()) {
-      const row = tm.classes.get(c) ?? [];
-      console.log(`${c.padEnd(32)} ${row.join(' ').padEnd(20)} reaches ${[...closure(row, s.edges)].filter((n) => !s.units.has(n)).length} modules  (${f})`);
-    }
-    process.exit(0);
-  }
-  if (args.includes('--write')) {
-    const head = readFileSync(path.join(root, 'tools/work/test-modules.txt'), 'utf8').split('\n').filter((l) => l.startsWith('#') || l.startsWith('path ')).join('\n');
-    const rows = [];
-    for (const [c, f] of [...s.classes].sort()) {
-      const old = tm.classes.get(c);
-      const row = old && checkMap({ ...tm, problems: [], classes: new Map([[c, old]]) }, { ...s, classes: new Map([[c, f]]) }, []).length === 0 ? old : proposeRow(f, s);
-      rows.push(`${c.padEnd(32)} ${row.join(' ')}`);
-    }
-    const homes = new Set(rows.flatMap((r) => r.split(/\s+/).slice(1)));
-    const none = map.order.filter((m) => !homes.has(m));
-    console.log(`${head}\n\n${rows.join('\n')}\n\nnone ${none.join(' ')}`);
-    process.exit(0);
-  }
-  const base = args.find((a, i) => !a.startsWith('--') && !['--to'].includes(args[i - 1])) ?? 'origin/u1-sailing-test';
+  if (args.includes('--stops')) { stops(ctx, L); process.exit(0); }
+  const base = args.find((a, i) => !a.startsWith('--') && !['--to', '--as', '--again'].includes(args[i - 1])) ?? 'origin/u1-sailing-test';
   const to = opt('--to');
-  const changed = changedSince(base, to);
-  const r = pick(changed, { ...ctx, before: shown(base), ...(to ? { now: shown(to) } : {}), byFile: args.includes('--by-file') });
-  const all = [...s.classes.keys()].sort();
-  if (args.includes('--classes')) { for (const c of r.classes) console.log(c); process.exit(0); }
-  console.log(`since ${base}${to ? ` to ${to}` : ''}: ${changed.length} files changed`);
+  const as = opt('--as');
+  const changed = as ? as.split(',').filter(Boolean) : changedSince(base, to);
+  const asked = { ...ctx, layout: L, before: as ? () => null : shown(base), ...(to ? { now: shown(to) } : {}) };
+  let r = pickProjects(changed, asked);
+  console.log(as ? `as if ${changed.length} files changed` : `since ${base}${to ? ` to ${to}` : ''}: ${changed.length} files changed`);
   for (const w of r.why) console.log(`  ${w}`);
-  const long = args.includes('--long');
-  const settings = long ? ['--settings', 'core/Tests/long.runsettings'] : [];
-  if (r.everything) console.log(`everything: ${r.everything}`);
-  else if (args.includes('--by-file')) console.log(`modules touched: ${r.touched.join(', ') || 'none'}; picked by file`);
-  else {
-    console.log(`modules touched: ${r.touched.join(', ') || 'none'}`);
-    console.log(`depending on them: ${r.dependents.join(', ') || 'none'}`);
+  const old = opt('--again');
+  if (old) {
+    const came = changedSince(old, base);
+    const theirs = pickProjects(came, { ...ctx, layout: L, before: shown(old), now: shown(base) });
+    const both = new Set(intersect(r, theirs));
+    console.log(`again after ${old}..${base} (${came.length} files): ${theirs.everything ? 'they move everything' : `they run ${[...theirs.projects, ...theirs.smoke].map(short).join(', ') || 'nothing'}`}`);
+    r = { everything: null, projects: r.projects.filter((p) => both.has(p)), smoke: r.smoke.filter((p) => both.has(p)), why: r.why };
   }
-  console.log(`test classes picked: ${r.classes.length} of ${all.length}${r.everything || r.classes.length > 12 ? '' : r.classes.length ? ` (${r.classes.join(', ')})` : ''}`);
+  if (args.includes('--classes')) { for (const c of classesOf(r.projects, L, ctx.s)) console.log(c); process.exit(0); }
+  if (r.everything) console.log(`everything: ${r.everything}`);
+  console.log(`test projects: ${r.projects.length} of ${all.length}${r.projects.length && r.projects.length < all.length ? ` (${r.projects.map(short).join(', ')})` : ''}`);
+  if (r.smoke.length) console.log(`past a stop, the smoke only: ${r.smoke.map(short).join(', ')}`);
+  const extra = args.includes('--smoke') ? all.filter((p) => !r.projects.includes(p)) : [];
+  const runs = lines(r, all, { long: args.includes('--long'), smoke: extra });
+  for (const l of runs) console.log(`run: dotnet ${l.map((a) => (/[|&!~ ]/.test(a) ? `"${a}"` : a)).join(' ')}`);
+  if (!runs.length) console.log('run: no core test (dotnet build core still proves it compiles)');
   const tools = changed.some((f) => f.startsWith('tools/') || f.endsWith('.md'));
-  const line = r.classes.length === 0 ? null : r.classes.length === all.length ? ['test', 'core', ...settings] : ['test', 'core', '--filter', filter(r.classes, all, long)];
-  console.log(line ? `run: dotnet ${line.map((a) => (/[|&!~ ]/.test(a) ? `"${a}"` : a)).join(' ')}` : 'run: no core test (dotnet build core still proves it compiles)');
   if (tools) console.log('and: node --test "tools/**/*.test.mjs"');
   if (!args.includes('--run')) process.exit(0);
   let failed = 0;
   const dotnet = process.env.DOTNET ?? 'dotnet';
-  if (line) failed |= spawnSync(dotnet, line, { cwd: root, stdio: 'inherit' }).status !== 0;
-  else failed |= spawnSync(dotnet, ['build', 'core', '-nologo', '-v', 'q'], { cwd: root, stdio: 'inherit' }).status !== 0;
+  for (const l of runs) failed |= spawnSync(dotnet, l, { cwd: root, stdio: 'inherit' }).status !== 0;
+  if (!runs.length) failed |= spawnSync(dotnet, ['build', 'core', '-nologo', '-v', 'q'], { cwd: root, stdio: 'inherit' }).status !== 0;
   if (tools) failed |= spawnSync(process.execPath, ['--test', 'tools/**/*.test.mjs'], { cwd: root, stdio: 'inherit' }).status !== 0;
   process.exit(failed ? 1 : 0);
+}
+
+export function secondsOf(files) {
+  const out = {};
+  for (const f of files) {
+    const x = readFileSync(f, 'utf8');
+    const dll = (x.match(/storage="[^"]*[\\/]([^\\/"]+)\.dll"/i) ?? [])[1];
+    if (!dll) continue;
+    const name = dll.toLowerCase() === 'boat.rest.tests' ? 'the rest' : dll.replace(/^tests\.(\w)/i, (_, c) => `Tests.${c.toUpperCase()}`);
+    for (const m of x.matchAll(/<UnitTestResult [^>]*duration="(\d+):(\d+):([\d.]+)"/g)) out[name] = (out[name] ?? 0) + +m[1] * 3600 + +m[2] * 60 + +m[3];
+  }
+  return out;
+}
+
+function stops(ctx, L) {
+  const seconds = secondsOf(args.filter((a) => a.endsWith('.trx')));
+  const { map } = ctx;
+  const ring = new Set();
+  console.log('a change in   runs (seconds of tests, summed)                 the stop that could be set, what it cuts and risks');
+  for (const m of map.order) {
+    const using = [...L.projects].filter(([, r]) => r.modules.some((x) => x.module === m));
+    if (!using.length) continue;
+    const own = using.filter(([, r]) => r.module === m || map.uses.get(r.module)?.has(m) || map.uses.get(r.module)?.has('*'));
+    const past = using.filter(([p]) => !own.some(([q]) => q === p));
+    const sum = (list) => list.reduce((a, [p]) => a + (seconds[short(p)] ?? 0), 0);
+    if (past.length) ring.add(m);
+    console.log(`${m.padEnd(12)} ${using.map(([p]) => short(p)).join(' ').slice(0, 46).padEnd(46)} ${Math.round(sum(using))} s`);
+    if (past.length) console.log(`${''.padEnd(12)}   stop ${m} ${past.map(([p]) => short(p)).join(' ')}: cuts ${Math.round(sum(past))} s to their smoke; a fault in ${m} only their tests see waits for the whole set after the push`);
+  }
 }

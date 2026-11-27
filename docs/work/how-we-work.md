@@ -90,21 +90,30 @@ machine with .NET 8 or later and git but no Unity can work on them.
   Editor's own answers (`core/Tests/editor-numbers.txt`).
 - **The long ones (T17):** a test or class marked `[Category("Long")]` (and the slow questions in
   `EditorNumbersTests`' `LongQuestions`) is skipped by the plain `dotnet test core`
-  (`core/Tests/default.runsettings`; about 4 minutes on the Mac since T39, one test after another), and run alone by
+  (`core/Tests/default.runsettings`; about 4 minutes on the Mac since T39 as one project, 2.5 on 4 cores as a project a
+  module side by side since T104), and run alone by
   `dotnet test core --settings core/Tests/long.runsettings` (about 28 minutes on the Mac). Mark a new core test
   long when it takes over about 5 s, or when its class's shared tables do; never weaken one to make
   it fast. The Editor's runner (`tools/check/tests.cs`) ignores the category and runs every test.
-- **The picked set (T97):** `node tools/check/picked.mjs [base]` prints which of the core's test classes the change
-  since base (the tip of `u1-sailing-test` by default) can move, and `--run` runs only those (`dotnet test core --filter`,
-  the long ones kept out as the plain run keeps them; `--long` the picked long ones alone). A class is picked when the
-  change touches a module its row in `tools/work/test-modules.txt` names, or a module those use in the core's code; a
-  test file, a core file outside the game's folder, or a file a test reads by name picks the classes that use it; docs,
-  tools and game files the core does not compile pick none; a file in no module, `core/UnityMath` or a project file
-  changed beyond its links runs the whole set. **The picked set is enough for a task's own proof** (step 1 of the batch's
-  regression test, below), and for a cloud or core branch's report. **The whole set runs** for a batch before it merges,
-  in the nightly, for a release, and whenever the picked line says everything. A new test class needs its row
-  (`picked.mjs --write` proposes one; `--check`, in the tools' tests, fails a class in no module). What a landing cost
-  before and after: `docs/work/test-costs.md`.
+- **The picked set (T97, T105):** `node tools/check/picked.mjs [base]` prints which of the core's test projects (a
+  project a module, T104, `docs/work/test-projects.md`) the change since base (the tip of `u1-sailing-test` by default)
+  runs, and why, and `--run` runs them side by side (`dotnet test` on a solution filter of them, the long ones kept out as
+  the plain run keeps them; `--long` their long ones alone). It is read from the projects themselves, not a table: a game
+  file runs every project that compiles its module (the project's `BoatModule` rows), a test file the project its row in
+  `core/Tests.props` names (the rest when none does), a helper the projects that compile it, a project file that project,
+  `core/Tests.props` changed only in its rows the projects those rows name; docs, tools and game files the core does not
+  compile run none; a file in no module, `core/UnityMath`'s or a core file outside every project's list, or a project
+  file changed beyond its links runs the whole set. `tools/work/test-modules.txt` holds only the path rows for what lies
+  outside the game's code, and the **stops** (`stop <module> <project>...`, the curator's, none set): for a change in
+  that module those projects run only their **smoke** tests (`[Category("Smoke")]`, one or two quick tests a project, 31
+  in all, about 15 s with every project's start), `--smoke` adds the smoke of every project not picked, and `--stops
+  <run>/*.trx` proposes stops with the seconds each cuts. `--check` (in the tools' tests) proves the map agrees with the
+  projects: every file a project compiles selects that project. **The picked set is enough for a task's own proof** (step
+  1 of the batch's regression test, below), and for a cloud or core branch's report. **The whole set runs** for a batch
+  before it merges, after it is pushed (the after-batch run's `core` step: the plain set, then the long set, T105), for a
+  release, and whenever the picked line says everything. **After a rebase** (the tip moved under a batch whose checks
+  passed), `picked.mjs --again <the old tip>` names only the projects that both the batch and the commits that came in
+  pick; none, and the core's tests need not run again. No tool retries a merge by itself: the merger runs it. What a landing cost before and after: `docs/work/test-costs.md` (T97), `docs/work/test-projects.md` (T105).
 - Tests print with `TestContext.Out?.WriteLine`; `node tools/work/lint.mjs` fails `TestContext.WriteLine(`
   in a test file (it throws in the Editor's runner).
 - `node tools/measure/weather/weather.mjs ... --core` prints the weather's tables (`storms`,
@@ -283,7 +292,7 @@ tests of what it touches are its picked set (`node tools/check/picked.mjs --run`
 | Always | Takes |
 |---|---|
 | lint, compile, the Editor's tests (`check/tests.mjs`), the tools' tests | about 3 min |
-| `dotnet test core` (not its long set) | about 4 min |
+| `dotnet test core` (not its long set; the whole set, not the picked) | about 2.5 min |
 | the quick scripted run (`check/tour.mjs quick`) | under 2 min |
 
 | By the layers the batch touches (`node tools/work/layers.mjs <base>` names them) | Takes |
@@ -302,7 +311,7 @@ task, go on.
 tools/work/stack.mjs bisect <base> [--unity] -- <the check>`), push the tasks before the one at fault, fix that one if it
 is a line or two, else push its branch and mark it blocked.
 
-**4. After the merge, off the builder's clock: the slow set.** The core's whole long set, every guard, the full
+**4. After the merge, off the builder's clock: the slow set.** The core's whole plain set and long set (T105), every guard, the full
 scripted run, two and three players, the playthrough's films, three rounds of frame rate and every picture run in
 the nightly's own clone (`node tools/make/nightly.mjs`, T42; after each batch as well as at 03:00 once T64 is in). It
 names the range of commits since its last pass. A failure there is a regression in a merged batch: the curator
@@ -330,7 +339,7 @@ change touches; the table says which. Say in the log which layers you ran
 |---|---|---|---|
 | Lint (`node tools/work/lint.mjs`) | seconds | comments in code, reads of Unity's time, `TestContext.WriteLine` in a test, Unity touched in a component's field initializer | always (the commit hook runs it) |
 | Compile and EditMode tests (`make/compile.mjs`, `check/tests.mjs --quiet`) | compile 1 to 2 min; the tests under a minute on the PC (`--all` about 13) | broken code, broken rules of the world | any C# or shader change: while working `check/tests.mjs --only` the classes touched; before a merge (or once for a batch) `check/tests.mjs`, the classes only Unity can run (T21) |
-| The core tests (`dotnet test core`) | about 4 min on the Mac (T39); the long ones (`--settings core/Tests/long.runsettings`) about 28 min there | the weather's and the sea's numbers | any change under `Scripts/Sea/` or to the weather; do the number work here first, it is fast; the long ones when the change touches what they test (storms, fog, calms, the weather's kinds, the path), and always in a batch merge |
+| The core tests (`dotnet test core`; a task's own: `check/picked.mjs --run`) | 2.5 min on 4 cores, a test project a module side by side (T104; 6.9 as one project); the long ones (`--settings core/Tests/long.runsettings`) about 28 min on the Mac | the weather's and the sea's numbers, and the game's plain code without Unity | any change to code the core compiles: while working the picked projects (`picked.mjs --run`: a change in the ring of seven modules runs 14 of 18, about 2.5 min; one in goals, ship, sound, net or world's own tests seconds); before a merge, or once for a batch, the whole set; the long ones when the change touches what they test (storms, fog, calms, the weather's kinds, the path), and always in a batch merge and after it is pushed |
 | Tool tests (`node --test "tools/**/*.test.mjs"`) | seconds | the tools | any change under `tools/` |
 | Sailing's quick run without Unity (`node tools/check/sailing.mjs`, T16) | about 1.5 min on 4 cores, no Unity | sailing that got worse before an Editor is opened: the first crossing's time, speed and gust, a calm's coasting, the swell's roll and pitch by heading and the raft's way in it, each beside the Unity run's | any change to the boats, the hulls, the sea's waves or the starting wind; on a cloud builder it stands where the quick scripted run cannot; within 15% of the Unity run's times and speeds is the mark, but for two scenes named by T20 (measured again on 2026-11-21): the calm's coasting (Unity's is the glass skip point's own sea, a 1.56 m swell whose to and fro floors its tail, the core's the scripted run's 1.29 m swell: 10 to 40 s over by 29 to 55%, the first 10 s and the last 20 within 15%) and the way before the wind (Unity's raft now makes 0.89 to 0.97 m/s down the wind and ends 31 to 37 degrees off it, where B112 measured 1.09 to 1.01; the core's 1.05 to 1.13 and 3 to 21 degrees: over by 15 to 27%, the cause in Unity not found). The table marks those lines "named (T20)". Not a stand-in for the Unity run: no land, dock or players' feet |
 | The quick scripted run (`check/tour.mjs quick`) | under 2 min | play that got worse | any change to play: boats, the player, the sea, the weather, the land, startup. Judge it line by line, not by the hash (T04) |
@@ -349,7 +358,7 @@ problem is `done` only when its guard passes and is in the set. The nightly run 
 tip; a guard that breaks becomes a task the next morning.
 
 **What runs where (T21):** `check/tests.mjs` runs by default only the Editor's test classes the core does not build
-(`core/Tests/Tests.csproj` names those, so a file moved into the core leaves the Editor's run by itself), and no
+(`core/Tests/Tests.csproj` names those, so a file moved into the core leaves the Editor's run by itself; `core/Tests.props` says which test project runs each), and no
 `[Category("Long")]` test; `dotnet test core` runs the rest, and its long set (`--settings
 core/Tests/long.runsettings`) runs the long ones, once before a merge (not again after a rebase that brought
 nothing they cover). `check/tests.mjs --all` runs every class and long test in the Editor, as before T21: for a change to
@@ -357,7 +366,7 @@ the Editor's own maths (`core/UnityMath/` against Unity's), or when in doubt. `c
 classes named. A batch's regression is found with `node tools/work/stack.mjs bisect <base> [--unity] -- <the check>`.
 
 After rebasing over another builder's merge: compile and the tests again,
-and the quick scripted run if game code came in.
+and the quick scripted run if game code came in; of the core's tests only those `picked.mjs --again <the old tip>` names.
 
 ## The nightly run (T42, the user, 2026-11-22)
 

@@ -4,7 +4,7 @@ using NUnit.Framework;
 // Where a run of the game keeps what it writes (T73): the folder a tool gives on the command line or in the environment, else none (the player's own), and the settings kept as text in it.
 public class SaveFolderTests
 {
-    [Test]
+    [Test, Category("Smoke")]
     public void TheCommandLineThenTheEnvironmentThenThePlayersOwn()
     {
         Assert.That(SaveFolder.Given(new[] { "Boat.exe", "-aboard" }, null), Is.Null);

@@ -76,7 +76,7 @@ test('a bench that crashed is not held to its lines: each lined view with no row
 
 test('after a batch: each check that fails is bisected from where it last passed, and passing ones move up', () => {
   const n = {
-    steps: { build: { code: 0 }, core: { code: 1 }, tour: { code: 0 }, bench: { code: 0 } },
+    steps: { build: { code: 0 }, corePlain: { code: 0 }, core: { code: 1 }, tour: { code: 0 }, bench: { code: 0 } },
     guards: [{ name: 'tied', pass: false, editor: true }, { name: 'arrive', pass: true, build: true }, { name: 'walk', pass: false, editor: true }],
     golden: [{ name: 'dock', pass: true }],
     net: { plain: 0, 'plain-three': 1 },
@@ -84,6 +84,7 @@ test('after a batch: each check that fails is bisected from where it last passed
   };
   const checks = checksOf(n);
   assert.deepEqual(checks.filter((c) => !c.pass).map((c) => c.name), ['core long', 'guard tied', 'guard walk', 'net plain-three']);
+  assert.equal(checks.find((c) => c.name === 'core plain').command, 'dotnet test core');
   assert.equal(checks.find((c) => c.name === 'guard arrive').command, 'node tools/make/build.mjs && node tools/check/guards.mjs arrive --no-film');
   assert.equal(checks.find((c) => c.name === 'net plain-three').command, 'node tools/make/build.mjs && node tools/make/net.mjs unity/Builds/bisect-net 40 local --three');
   const { plans, passes } = bisectPlan(checks, { 'guard tied': 'aaaaaaaaaaaa1111', 'core long': 'bbbbbbbbbbbb' }, 'cccccccccccc');

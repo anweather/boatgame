@@ -110,7 +110,7 @@ public class ShipClimbTests
         }
     }
 
-    [Test]
+    [Test, Category("Smoke")]
     public void FromTheNestTheHorizonAndAPalmTopAreSeenFarther()
     {
         float r = WorldShapes.NewGameKm * 1000f;
