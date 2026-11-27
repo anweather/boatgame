@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A great city's buildings as plain shapes (C39): every plot of its plan (CityPlot) a block of its building's footprint (BuildingWidth by BuildingDepth, at the plot's Building, turned to its front) and its floors' height (FloorHigh a floor) standing on the lowest ground under it with its floor at the plan's (CityPlot.floor, raised to the shore's line by the water, C41; a step up to a door the floor lifts over the ground), with a roof (pitched along its frontage, flat on the great building and the market's) and a door on its front, the street the plan fronts it to; a type drawn from its kit recipe (FromRecipe, C44: the rib house) laid as that recipe instead, seeded by its place, on its floor over a footing to its foot, its box kept for the collider; a plot that holds water (a shipyard, a floating or wading building) a roof on posts and no walls, so the water stays open; the yard on the plan's slip (CitySlip, C42) an open shed down its bed, each post on its own ground, and the ship's cradle along her keel's line (keel blocks and shores). Mesh data in the island's frame, a skin each for walls, roofs and doors, and a box a block for its collider. How much of a block lies on a street (OnStreets, against each street's own width) is counted, to be none.
+// A great city's buildings as plain shapes (C39): every plot of its plan (CityPlot) a block of its building's footprint (BuildingWidth by BuildingDepth, at the plot's Building, turned to its front) and its floors' height (FloorHigh a floor) standing on the lowest ground under it with its floor at the plan's (CityPlot.floor, raised to the shore's line by the water, C41; a step up to a door the floor lifts over the ground), with a roof (pitched along its frontage, flat on the great building and the market's) and a door on its front, the street the plan fronts it to; a type drawn from its kit recipe (FromRecipe, C44: the rib house) laid as that recipe instead, seeded by its place (a common type's blueprint and hand by KitBlueprints.Pick, none the same as a neighbour's of its type; another type mirrored by the seed), on its floor over a footing to its foot, its box kept for the collider; a plot that holds water (a shipyard, a floating or wading building) a roof on posts and no walls, so the water stays open; the yard on the plan's slip (CitySlip, C42) an open shed down its bed, each post on its own ground, and the ship's cradle along her keel's line (keel blocks and shores). Mesh data in the island's frame, a skin each for walls, roofs and doors, and a box a block for its collider. How much of a block lies on a street (OnStreets, against each street's own width) is counted, to be none.
 public sealed class CityBlocks
 {
     public const float FloorHigh = 3f, RoofPitch = 0.55f, DoorWide = 1.2f, DoorHigh = 2.2f, PostThick = 0.3f, OpenHigh = 5f, FootSink = 0.5f, StepOver = 0.25f, StepDeep = 1.2f, ShedOver = 1f, ShedPostsEvery = 8f, CradleHigh = 0.6f, CradleEvery = 2f, CradleWide = 0.8f, CradleLong = 0.6f, ShoreEvery = 4f, ShoreHigh = 1.6f, ShoreThick = 0.25f;
@@ -41,17 +41,29 @@ public sealed class CityBlocks
         }
     }
 
-    public static readonly HashSet<string> FromRecipe = new() { "rib house" };
+    public static readonly HashSet<string> FromRecipe = new() { "rib house", "kelp hut" };
     public const float KitFootingOver = 0.05f;
-    public const int PlotSeedFrom = 83;
+    public const int PlotSeedFrom = 83, MirroredFrom = 87;
 
     public readonly List<Laid> kits = new();
 
-    public static KitRecipe Recipe(CityPlot p, float w, float d, Vector2 mid)
+    readonly List<(Vector2 at, string type, int laid)> laidBlueprints = new();
+
+    public KitRecipe Recipe(CityPlot p, float w, float d, Vector2 mid)
     {
         if (p.type.kit == null || !FromRecipe.Contains(p.type.kit)) return null;
         int seed = Mathf.FloorToInt(Seeded.Unit(PlotSeedFrom, Mathf.RoundToInt(mid.x * 4f), Mathf.RoundToInt(mid.y * 4f)) * 1e6f);
-        return KitBuildings.Make(p.type.kitCity, p.type.kit, w, d, seed);
+        if (!KitBlueprints.Has(p.type.kit))
+        {
+            var one = KitBuildings.Make(p.type.kitCity, p.type.kit, w, d, seed);
+            return one != null && Seeded.Unit(seed, MirroredFrom) >= 0.5f ? KitBlueprints.Mirror(one) : one;
+        }
+        var beside = new HashSet<int>();
+        foreach (var b in laidBlueprints)
+            if (b.type == p.type.kit && (b.at - mid).sqrMagnitude < KitBlueprints.Beside * KitBlueprints.Beside) beside.Add(b.laid);
+        int laid = KitBlueprints.Pick(p.type.kit, w, d, seed, beside);
+        laidBlueprints.Add((mid, p.type.kit, laid));
+        return KitBlueprints.Make(p.type.kitCity, p.type.kit, w, d, seed, laid / KitBlueprints.Hands, laid % KitBlueprints.Hands == 1);
     }
 
     public static float HighOf(KitRecipe r)

@@ -53,7 +53,7 @@ public static class BoneKit
     static void House(KitRecipe r)
     {
         var v = r.variant;
-        bool tall = v.tall == 1, backRoom = !tall && v.extra == 1 && r.depth - Inset * 2f >= BackRoomMain + BackRoomDeep;
+        bool tall = v.tall == 1, backRoom = v.extra == 1 && HouseFits(1, r.frontage, r.depth);
         float full = r.frontage - Inset * 2f, grown = Seeded.Unit(r.seed, HouseGrowth);
         float w = tall ? full : full * Mathf.Lerp(LowNarrowest, LowWidest, grown);
         float longest = Mathf.Min(r.depth - Inset * 2f - (backRoom ? BackRoomDeep : 0f), tall ? 8.4f : 6.8f);
@@ -89,6 +89,8 @@ public static class BoneKit
         }
         r.Block(SolidShape.Prism, Kelp, new Vector3(side, 0f, Inset), new Vector3(side + w, rise + 0.2f, Inset + d));
     }
+
+    public static bool HouseFits(int blueprint, float frontage, float depth) => blueprint % 2 == 0 || depth - Inset * 2f >= BackRoomMain + BackRoomDeep;
 
     const int HouseGrowth = 81;
     const float LowNarrowest = 0.78f, LowWidest = 0.95f, LowShortest = 5.4f;
