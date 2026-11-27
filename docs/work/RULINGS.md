@@ -251,6 +251,7 @@ Shown that today's world (seed 1) has no bone city and that the chalk city, Rik,
 
 - **A city has an edge.** "Maybe we need some city walls ... certain cities need walls around them ... there's a boundary here. Obviously we don't want walls at the waterfront ... walls that can go around the land part of the city." Which kinds are walled is each kind's guide's, proposed to the user (C52).
 - **A path from the street to each house's door.** "The connection from the road to the house is a little weird too, we need a path or something that goes from the road to the houses" (C51).
+- **The streets have a surface worth looking at.** "Some more texture to the road ... more interesting than just a white and grey slab ... since it's the bone city maybe the road is made of pieces of bone in a cobblestone effect." Each city's streets are paved in its own stuff (C51 for bone).
 - **Plants in the city.** "Some sort of flora in the city itself, maybe people have in front of their house a plant or something, doesn't need to be huge ... not every house has plants ... some variety who has what plants ... or if they have plants at all." The island's own plants, by the seed a house (C51).
 
 ## Releases
