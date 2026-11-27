@@ -289,17 +289,28 @@ public static class BoneKit
     static void Hall(KitRecipe r)
     {
         float w = r.frontage - 1f, d = r.depth - 1f, x0 = 0.5f, z0 = 0.5f, rise = 17f;
+        float pair = Mathf.Lerp(0.7f, 1f, Seeded.Unit(r.seed, HallGrowth));
         KitParts.Floor(r, Shingle, new Vector3(x0, 0f, z0), new Vector3(x0 + w, 0.1f, z0 + d));
         r.floor = 0.1f;
+        float last = z0 + 1f;
         for (float z = z0 + 1f; z < z0 + d; z += 5f)
         {
-            KitBuildings.Slab(r, KitPart.Footing, Vertebra, new Vector3(x0, 0f, z - 0.6f), new Vector3(x0 + 1.2f, 1f, z + 0.6f));
-            KitBuildings.Slab(r, KitPart.Footing, Vertebra, new Vector3(x0 + w - 1.2f, 0f, z - 0.6f), new Vector3(x0 + w, 1f, z + 0.6f));
-            KitParts.Arch(r, Rib, null, x0 + 0.6f, x0 + w - 0.6f, z, 0.6f, 1f, 0f, rise, 0.6f);
+            last = z;
+            r.Begin(KitPart.Footing, Vertebra);
+            foreach (float x in new[] { x0 + 0.65f, x0 + w - 0.65f })
+                r.Add(SolidShape.Round, Vertebra, new Vector3(x, 0.5f, z), new Vector3(1.3f, 1f, pair + 1f), Quaternion.Euler(0f, z * 23f, 0f));
+            foreach (float s in new[] { -0.5f, 0.5f })
+                KitParts.Arch(r, Rib, null, x0 + 0.6f, x0 + w - 0.6f, z + s * pair, 0.45f, 1f, 0f, rise, 0.5f);
         }
-        for (float z = z0 + 1f; z < z0 + d - 1f; z += 1.25f)
-            KitBuildings.Slab(r, KitPart.Footing, Vertebra, new Vector3(x0 + w * 0.5f - 0.5f, rise + 1.3f, z - 0.5f), new Vector3(x0 + w * 0.5f + 0.5f, rise + 2.1f, z + 0.5f));
-        KitParts.Screen(r, null, Baleen, new Vector3(x0 + 2f, 0.1f, z0 + d - 0.3f), true, w - 4f, 6f, 16, 1, 0.1f);
+        r.Begin(KitPart.Footing, Vertebra);
+        int k = 0;
+        for (float z = z0 + 1f; z < last + 0.1f; z += 1.25f, k++)
+        {
+            float size = 0.9f + 0.25f * Seeded.Unit(r.seed, HallGrowth + 1 + k);
+            r.Add(SolidShape.Round, Vertebra, new Vector3(x0 + w * 0.5f, rise + 1.2f + size * 0.35f, z), new Vector3(size, size * 0.7f, 0.95f), Quaternion.Euler(0f, 0f, k % 2 == 0 ? 0f : 90f));
+        }
+        float half = w * 0.5f - 1.1f, back = last + pair * 0.5f + 0.35f;
+        GablePlates(r, x0 + w * 0.5f, half, back, 1f, rise - 0.6f, true, HallMatBehind);
         r.Door(x0 + w * 0.5f, w - 4f, 8f, z0);
         r.Inside = true;
         var bench = KitBuildings.Furniture(Id, "jawbone bench");
@@ -318,6 +329,10 @@ public static class BoneKit
         r.Inside = false;
         r.Block(SolidShape.Prism, Rib, new Vector3(x0, 0f, z0), new Vector3(x0 + w, rise + 1f, z0 + d));
     }
+
+    const int HallGrowth = 99;
+    const float HallMatBehind = 0.3f;
+
 
     static void Market(KitRecipe r)
     {
