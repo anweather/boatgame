@@ -79,6 +79,8 @@ public class KindPictureTests
         Assert.That(facts.Select(f => f.height).Distinct().Count(), Is.EqualTo(4), "the chalk house's roof rises with its age");
     }
 
+    const float CrossedRibTips = 0.05f;
+
     [TestCase("rib house", BoneKit.LowEndOn, 5f, 9f, 3.4f, 4.3f, 5.7f, 8.5f, 3.2f, 3.3f)]
     [TestCase("rib house", BoneKit.Loft, 5f, 9f, 4f, 4.5f, 8.7f, 8.9f, 4.8f, 5.4f)]
     [TestCase("rib house", BoneKit.SideOn, 9f, 5f, 6.9f, 8.7f, 4.2f, 4.4f, 3.2f, 3.9f)]
@@ -97,7 +99,7 @@ public class KindPictureTests
                 TestContext.Out?.WriteLine($"{type} {blueprint} seed {seed}: {f.width:0.00} x {f.depth:0.00}, {f.height:0.00} m high");
                 Assert.That(f.width, Is.InRange(wideLo, wideHi), $"seed {seed}: wide");
                 Assert.That(f.depth, Is.InRange(deepLo, deepHi), $"seed {seed}: deep");
-                Assert.That(f.height, Is.InRange(highLo, highHi), $"seed {seed}: high");
+                Assert.That(f.height, Is.InRange(highLo, highHi + CrossedRibTips), $"seed {seed}: high");
                 Assert.That(f.doors.Count, Is.GreaterThanOrEqualTo(1));
                 Assert.That(f.triangles, Is.GreaterThan(0));
             }

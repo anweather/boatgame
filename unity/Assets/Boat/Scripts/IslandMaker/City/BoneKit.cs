@@ -240,14 +240,21 @@ public static class BoneKit
             if (!atDoor) r.Box(Baleen, new Vector3(a, 0f, z - PlateThick), new Vector3(b, top, z + PlateThick));
             else if (top > over + 0.2f) r.Box(Baleen, new Vector3(Mathf.Max(a, door - doorHalf), over, z - PlateThick), new Vector3(Mathf.Min(b, door + doorHalf), top, z + PlateThick));
         }
-        float matTop = spring + crown * 0.85f, matHalf = half * 0.92f, matLo = z - outward * MatBehind - 0.02f, railLo = z + outward * (PlateThick + 0.035f) - 0.035f;
+        float matLo = z - outward * MatBehind - 0.02f, railLo = z + outward * (PlateThick + 0.035f) - 0.035f;
         r.Begin(KitPart.Panel, Rye);
-        if (float.IsNaN(door)) r.Box(Rye, new Vector3(mid - matHalf, 0.2f, matLo), new Vector3(mid + matHalf, matTop, matLo + 0.04f));
-        else
+        for (int i = 0; i < GableMatStrips; i++)
         {
-            r.Box(Rye, new Vector3(mid - matHalf, 0.2f, matLo), new Vector3(door - doorHalf, matTop, matLo + 0.04f));
-            r.Box(Rye, new Vector3(door + doorHalf, 0.2f, matLo), new Vector3(mid + matHalf, matTop, matLo + 0.04f));
-            r.Box(Rye, new Vector3(door - doorHalf, over, matLo), new Vector3(door + doorHalf, matTop, matLo + 0.04f));
+            float a = mid - half * 0.92f + half * 1.84f * i / GableMatStrips, b = a + half * 1.84f / GableMatStrips;
+            float top = Mathf.Min(ArchHigh(mid, half, spring, crown, a), ArchHigh(mid, half, spring, crown, b)) - 0.12f;
+            if (top <= 0.5f) continue;
+            bool atDoor = !float.IsNaN(door) && b > door - doorHalf && a < door + doorHalf;
+            if (!atDoor) r.Box(Rye, new Vector3(a, 0.2f, matLo), new Vector3(b, top, matLo + 0.04f));
+            else
+            {
+                if (a < door - doorHalf) r.Box(Rye, new Vector3(a, 0.2f, matLo), new Vector3(door - doorHalf, top, matLo + 0.04f));
+                if (b > door + doorHalf) r.Box(Rye, new Vector3(door + doorHalf, 0.2f, matLo), new Vector3(b, top, matLo + 0.04f));
+                if (top > over + 0.05f) r.Box(Rye, new Vector3(Mathf.Max(a, door - doorHalf), over, matLo), new Vector3(Mathf.Min(b, door + doorHalf), top, matLo + 0.04f));
+            }
         }
         float railHalf = half * Mathf.Sqrt(Mathf.Max(0f, 1f - Mathf.Pow((RailHigh - spring) / crown, 2f)));
         r.Begin(KitPart.Beam, Rib);
