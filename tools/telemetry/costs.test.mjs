@@ -11,7 +11,7 @@ import { measure, trailers, appendTrailers, whyNotHad, commandsIn, checkCommands
 import { hookText } from './install.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const scratch = () => fs.mkdtempSync(path.join(os.tmpdir(), 'costs-'));
+const scratch = () => fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'costs-')));
 const git = (cwd, args, env = {}) => execFileSync('git', args, { cwd, encoding: 'utf8', env: { ...process.env, ...env } });
 const repo = () => {
   const dir = scratch();
