@@ -110,7 +110,13 @@ public sealed class CityBlocks
         footGap = Mathf.Max(footGap, Gap(recipe, at, front, false, ground));
         kits.Add(new Laid(recipe, at, Quaternion.LookRotation(new Vector3(-front.x, 0f, -front.y)), false));
         kept.Add((plan.market, front, wide + MarketClear * 2f, type.depth + MarketClear * 2f));
+        marketFront = front;
+        marketWide = wide;
+        marketDeep = type.depth;
     }
+
+    public Vector2 marketFront = Vector2.up;
+    public float marketWide, marketDeep;
 
     public readonly List<(Vector2 mid, Vector2 front, float wide, float deep)> made = new();
     public float footOver, footGap;

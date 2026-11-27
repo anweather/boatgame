@@ -301,7 +301,7 @@ islandmaker boats`; `menu` uses it (the Debug page's row); the player's code nev
   its front; the square is paved out to the buildings round it (`CityPaving.Reach`: on 72 bearings to the first plot,
   the sea's line or `ReachBeyond` past its radius, smoothed; Mawas out to 50 m from 30) at `SquareOver` (0.15 m: the
   streets' kerbs showed through it as white dashes at 0.08), and the island's plan keeps its grass off the square and
-  `CityBare.SquareBeyond` (20 m) round it; the market carried down as the rest.
+  `CityBare.SquareBeyond` (20 m) round it; the market carried down as the rest. **Since C53** only the market's own floor is paved (`CityPaving.MarketFloor`: the market laid and `FloorBeyond` 4 m round it, shingle, at `SquareOver`); the rest of that reach is worn earth (`Earth`, `Surface.Bare`, `EarthUnder` 2 cm under the streets so the ways into it show on it), and on it, `SquareFromFloor` out from the floor on 24 bearings where no street, building or piece is, kelp racks, jawbone benches facing the market, a drying line, a harpoon rack and a midden (`CityFronts.Square`). Mawas: paved 5,142 m2 before (the whole reach, out to 50 m), 680 m2 after; 15 pieces on the earth. Not done: the buildings round it still front their own streets, not the square (the plan's).
 - **The quay's deck** (`CityFronts.Quay`): the bone city's quay kerb (`BoneKit` "quay kerb", a course of vertebrae laid
   end to end) along both its edges from `QuayKerbFrom` (4 m) in 5 m pieces with `KerbGap` (1.2 m) between where boats
   tie, a drying line and the quay's goods at its landward end (three baleen chests, one on another, a stool, a harpoon

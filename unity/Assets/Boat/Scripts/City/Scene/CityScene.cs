@@ -154,7 +154,9 @@ public class CityScene : MonoBehaviour
             Paving.Street(s, GroundLocal, Line);
             if (++n % StreetsAFrame == 0) { LaidFrames++; yield return null; }
         }
-        foreach (var a in Plan.areas) Paving.Square(a, GroundLocal, a.kind == "market" ? CityPaving.Reach(Plan, a, GroundLocal, CityFaces.SeaLevel) : null);
+        foreach (var a in Plan.areas)
+            if (a.kind == "market") Paving.Earth(a, GroundLocal, CityPaving.Reach(Plan, a, GroundLocal, CityFaces.SeaLevel));
+            else Paving.Square(a, GroundLocal);
         foreach (var e in Plan.waterfront) Paving.DoorQuay(e, GroundLocal);
         Paving.Open(Plan, GroundLocal);
         LaidFrames++;
@@ -175,6 +177,8 @@ public class CityScene : MonoBehaviour
             if (++n % PlotsAFrame == 0) { LaidFrames++; yield return null; }
         }
         Blocks.Market(Plan, GroundLocal);
+        Paving.MarketFloor(Plan.market, Blocks.marketFront, Blocks.marketWide, Blocks.marketDeep, GroundLocal);
+        if (Paving.skins.TryGetValue(CityPaving.Surface.Square, out var floorSkin)) CityGround.Draw(root, floorSkin, Plan.theme.id);
         Paving.DoorPaths(Plan, Blocks.Doors(), GroundLocal);
         if (Paving.skins.TryGetValue(CityPaving.Surface.Path, out var pathSkin)) CityGround.Draw(root, pathSkin, Plan.theme.id);
         Fronts = new CityFronts();
