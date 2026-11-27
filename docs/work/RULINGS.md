@@ -235,6 +235,7 @@ Shown that today's world (seed 1) has no bone city and that the chalk city, Rik,
 - The builders' proposed lines that only add detail to the bone city's architecture guide (the workshop's row and each single building's) are accepted: the "proposed, not yet ruled" marks come off them. The user may still strike a line on seeing the build.
 - The four departures from the guide's words stand, and the guide is rewritten to say what is drawn: the fishmonger's six rib posts are the feet of three low arches; its awning covers the front two thirds with the drying frame in the open behind; the baleen maker's roof is curved to its arches, not steep; the oil store's jaw-bone roof is two jaw halves meeting at a tip along the ridge.
 - The bone city's materials gain two colours: a pale silver-grey for split drying fish, and a matt soot black; hung fish and the try-works' chimney use them.
+- Asked how common the side-on house should be: "we can have empty plots too ... we shouldn't try to fill every single plot of land. There should be some empty space in the city, open space like a park or something for the kids to play in, the bone people's kids." So a city's plan leaves some plots unbuilt and lays open places, a play place for children among them. (The curator's reading for the side-on house: no plot is filled with a form only because nothing else fits; a shallow plot may stay open, which brings the side-on house down toward a quarter. C50.)
 
 ## Releases
 
