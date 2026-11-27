@@ -277,6 +277,15 @@ public sealed class CityBlocks
         return new Vector3(left, right, all);
     }
 
+    public const int HouseLaneHouses = 4;
+
+    public static int HousesOn(CityPlan plan, CityStreet s)
+    {
+        int n = 0;
+        foreach (var p in plan.plots) if (p.street == s && (p.type.role == BuildingRole.House || p.type.role == BuildingRole.PoorHouse)) n++;
+        return n;
+    }
+
     public static float HalfWidthAt(CityPlan plan, Vector2 at)
     {
         float best = float.MaxValue, half = 0f;
@@ -298,6 +307,13 @@ public sealed class CityBlocks
             foreach (var s in plan.streets) if (s.rank == rank) sum += Fronted(s);
             sb.Append(string.Format(inv, "{0} {1:0} m, fronted {2:0}% (left {3:0}%, right {4:0}%); ", rank, sum.z, sum.z > 0f ? 50f * (sum.x + sum.y) / sum.z : 0f, sum.z > 0f ? 100f * sum.x / sum.z : 0f, sum.z > 0f ? 100f * sum.y / sum.z : 0f));
         }
+        var lanes = Vector3.zero;
+        foreach (var s in plan.streets)
+        {
+            if (s.rank == RoadRank.Major || HousesOn(plan, s) < HouseLaneHouses) continue;
+            lanes += Fronted(s);
+        }
+        sb.Append(string.Format(inv, "streets and lanes with {0} houses or more on them {1:0} m, fronted {2:0}%; ", HouseLaneHouses, lanes.z, lanes.z > 0f ? 50f * (lanes.x + lanes.y) / lanes.z : 0f));
         var net = new CityNetwork(plan);
         var route = net.Route(net.Nearest(plan.quay), net.Nearest(plan.market));
         var f = Fronted(route, q => HalfWidthAt(plan, q));

@@ -282,6 +282,18 @@ islandmaker boats`; `menu` uses it (the Debug page's row); the player's code nev
 - **Fronted:** `city.mjs` prints, for each road rank and the way from the quay to the market (`CityNetwork.Route`),
   the share of its length on each side with a building or made thing (`CityBlocks.made`, each laid recipe's footprint)
   within `FrontedWithin` (3 m) of its edge, outward.
+- **What stands between the houses** (`CityFronts`, plain, laid by the scene after the buildings): the city's front
+  pieces (`KitBuildings.Fronts`; the bone city's rib fence, yard wall, drying line, midden and kelp rack, `BoneKit.Fronts`,
+  `furniture.md` "Between the houses") laid end to end `Off` (0.4 m) off a street's edge, their backs to it, on each
+  free stretch (no building or piece within `Taken` of the spot, no other street within `Clear`, no doorway `DoorWay`
+  out from a door, no plot without a building, not the market and `MarketOff` round it, on land `OnLand` over the
+  sea): between two buildings of a row no more than `RowGap` (30 m) apart, along a street with `HouseLaneHouses` (4)
+  houses or more on it (both sides), and along the major roads (kelp racks half the pieces). Each on the ground at its
+  middle and carried down; drawn with the buildings from their recipes (no collider). Mawas: 942 pieces, rib fence
+  1,992 m, yard wall 675, kelp rack 414, drying line 305, midden 160; fronted before and after: major roads 26 to 74%,
+  minor streets 13 to 26%, lanes 10 to 21%, streets with four houses or more 33 to 88%, the way from the quay to the
+  market left 24 to 61%, right 9 to 44%. The rib houses' fronts stand 1 to 2 m from the street's edge, the kelp huts'
+  porches 2 to 3 m (the plan's plots front 1 to 2 m off it). The recipes' near meshes 1.56 to 2.49 million triangles.
 - Five more pictures (`walk-1` to `walk-5`): at eye height along the route from the quay to the market and on to the
   house lane.
 

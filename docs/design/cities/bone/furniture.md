@@ -73,6 +73,24 @@ the kit's **jaw gate** at a rib lane's mouth (the bone garden's recipe stands on
 **harpoon rack** and the **vertebra stair** up the skull hill are its own street things, not yet laid by the plan (an
 open question).
 
+## Between the houses (C51, proposed)
+
+The curator's word from the city's pictures ("a camp on a lawn"): what stands between two houses and along a street's
+edge is the guide's, not lawn. The walk from the quay (`README.md`): "almost at once you are walking between rib
+houses ... Kelp racks hang everywhere, long bone trestles draped brown". Five pieces, laid end to end just off a
+street's edge where no building stands (`CityFronts`, the kit's `BoneKit.Fronts`), their backs to it: along a street
+with four houses or more on it (both its sides: the row's yards, and the backs of the next row's, as the houses stand on
+one side of each rib), between two buildings of a row no more than 30 m apart, and along the major roads; never on
+another street, before a door, on an open plot, in the market or on the sea.
+
+| Piece | Size (m) | Made of | Shape | Where |
+|---|---|---|---|---|
+| rib fence | 3 to 6 x 0.4, 1 to 1.4 high | short ribs, a rib rail | short ribs stood in a row, leaning a little, a rib rail lashed along them; one now and then taken | between houses (over half the pieces), along the major roads |
+| yard wall | 3 to 6 x 0.6, 0.6 to 0.9 high | whole vertebrae | two or three courses with their round ends out (the guide's street fronts), one now and then gone from the top | between houses, along the major roads |
+| drying line | 3.6 x 0.4, 1.9 high | two rib posts, a rib rail, split fish | the catch hung split on a rail to dry, silver-grey | between houses |
+| midden | 2.6 x 1.8, 0.5 to 0.85 high | grey shingle, spent bone | a low heap of shingle with a rib and a vertebra lying on it | between houses |
+| kelp rack | 5.6 x 1.6, 2.1 high | rib arches and rails, kelp | the kelp drying racks in short: rib arches with a rib ridge and rails, kelp hung in fronds | along the major roads (half the pieces) |
+
 ## Signs
 
 - **What is hung:** a scratched bone board hung on two cords in a little jaw arch, a carved bone whale on the arch's

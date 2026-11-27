@@ -174,6 +174,11 @@ public class CityScene : MonoBehaviour
             if (++n % PlotsAFrame == 0) { LaidFrames++; yield return null; }
         }
         Blocks.Market(Plan, GroundLocal);
+        Fronts = new CityFronts();
+        Fronts.Lay(Plan, Blocks, GroundLocal, sea);
+        Debug.Log("CITY fronts: " + Fronts.Said());
+        LaidFrames++;
+        yield return null;
         CityHouses.Blocks(root, Plan, Blocks);
         LaidFrames++;
         yield return null;
@@ -198,6 +203,8 @@ public class CityScene : MonoBehaviour
     }
 
     public CityFurniture Furniture { get; private set; }
+
+    public CityFronts Fronts { get; private set; }
 
     public Vector3 QuayMiddle()
     {

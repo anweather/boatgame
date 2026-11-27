@@ -121,6 +121,17 @@ public static class KitBuildings
         return r;
     }
 
+    public static KitType[] Fronts(string city) => City(city) == BoneKit.City ? BoneKit.Fronts : System.Array.Empty<KitType>();
+
+    public static KitRecipe Front(string city, KitType t, float frontage, int seed)
+    {
+        var c = City(city);
+        if (c == null || t == null) return null;
+        var r = new KitRecipe(c.id, t.name, BuildingRole.Furniture, false, frontage, t.depth, seed);
+        t.make(r);
+        return r;
+    }
+
     static readonly int[] steps = { 1, 5, 7, 11, 13, 17, 19, 23, 25, 29, 31, 35, 37, 41, 43, 47 };
 
     public static int[] Variants(int seed, int count)
