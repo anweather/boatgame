@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A building kit recipe (KitRecipe, C31) as mesh data (C45, for C44 too): every shape of its near list (a box, a gable's prism, a pyramid or four-sided thatch, a round post, a cone or round thatch, a dome) laid as flat-shaded faces, outward, each face its own corners and normal, into one skin a look (KitSolid.look), its colour the look's own (ColourOf: a city look's entry's colour, or the shared looks' fixed ones) and its paint the kit's look it is drawn as (PaintOf); many recipes add into the same skins, each placed by where its plot's corner stands and its turn about the vertical. Plain sums: the Unity half (City/KitDrawn) makes the meshes.
+// A building kit recipe (KitRecipe, C31) as mesh data (C45, for C44 too): every shape of its near list (a box, a gable's prism, a pyramid or four-sided thatch, a round post, a cone or round thatch, a dome) laid as flat-shaded faces, outward, each face its own corners and normal, into one skin a look (KitSolid.look), its colour the look's own (ColourOf: a city look's entry's colour, or the shared looks' fixed ones) and its paint the kit's look it is drawn as (PaintOf); many recipes add into the same skins, each placed by where its plot's corner stands and its turn about the vertical, and laid mirrored if asked (left for right across the plot's street axis, x to frontage less x, its normals and winding turned with it: the user's rule, a common building's four blueprints each also mirrored). Plain sums: the Unity half (City/KitDrawn) makes the meshes.
 public sealed class KitMesh
 {
     public sealed class Skin
@@ -46,33 +46,39 @@ public sealed class KitMesh
         return m;
     }
 
-    public void Add(KitRecipe r, Vector3 corner, Quaternion turn)
+    public void Add(KitRecipe r, Vector3 corner, Quaternion turn, bool mirrored = false)
     {
         recipes++;
-        foreach (var s in r.near) Add(s, corner, turn);
+        foreach (var s in r.near) Add(s, corner, turn, mirrored ? r.frontage : float.NaN);
     }
 
-    public void Add(KitSolid s, Vector3 corner, Quaternion turn)
+    public void Add(KitSolid s, Vector3 corner, Quaternion turn, float mirrorFrontage = float.NaN)
     {
         solids++;
         var k = Of(s.look);
-        foreach (var face in Faces(s.shape)) Face(k, face, s, corner, turn);
+        foreach (var face in Faces(s.shape)) Face(k, face, s, corner, turn, mirrorFrontage);
     }
 
-    void Face(Skin k, Vector3[] local, KitSolid s, Vector3 corner, Quaternion turn)
+    void Face(Skin k, Vector3[] local, KitSolid s, Vector3 corner, Quaternion turn, float mirrorFrontage)
     {
+        bool mirrored = !float.IsNaN(mirrorFrontage);
         var a = local[0];
         var n = Vector3.Cross(local[1] - a, local[2] - a);
         var mid = Vector3.zero;
         foreach (var p in local) mid += p;
         mid /= local.Length;
-        bool flip = Vector3.Dot(n, mid) < 0f;
+        bool outward = Vector3.Dot(n, mid) >= 0f;
         var scaled = new Vector3(Inverse(s.size.x), Inverse(s.size.y), Inverse(s.size.z));
-        var normal = (turn * (s.turn * Vector3.Scale(flip ? -n : n, scaled))).normalized;
+        var inPlot = s.turn * Vector3.Scale(outward ? n : -n, scaled);
+        if (mirrored) inPlot.x = -inPlot.x;
+        var normal = (turn * inPlot).normalized;
+        bool flip = outward == mirrored;
         int first = k.vertices.Count;
         foreach (var p in local)
         {
-            k.vertices.Add(corner + turn * (s.at + s.turn * Vector3.Scale(p, s.size)));
+            var q = s.at + s.turn * Vector3.Scale(p, s.size);
+            if (mirrored) q.x = mirrorFrontage - q.x;
+            k.vertices.Add(corner + turn * q);
             k.normals.Add(normal);
         }
         for (int i = 1; i + 1 < local.Length; i++)

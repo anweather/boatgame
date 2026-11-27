@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A great city's ground in play (C38) as plain sums: its streets, squares and quay drawn from its plan (CityPlan) on the island's own ground, each a skin a few centimetres over the ground it lies on, in the island's frame (the plan's own); a street a ribbon along its way's points, as wide as its way, sampled every Step, all of it drawn on the island's ground; the plan raises every street by the water to its line (C41), and wet counts the metres whose middle's ground is still under that line, a check that should read 0; raised counts the metres whose way the plan laid RaisedOver above the ground as drawn (the ground's grid smooths the plan's narrow fills); a square a grid over its area, the market's alone (CityYard.Square, C42: a pan or a cap is not one); a door's quay (CityEdge.door, C42) a paved ribbon along its line, as a street on its fill; the quay a deck from the landing out to its end at the plan's freeboard. Which surface each takes is its kind: Paved, Trodden or Planked. Mesh data only: the component (CityGround) makes the meshes.
+// A great city's ground in play (C38) as plain sums: its streets, squares and quay drawn from its plan (CityPlan) on the island's own ground, each a skin a few centimetres over the ground it lies on, in the island's frame (the plan's own); a street a ribbon along its way's points, as wide as its way, sampled every Step along and every AcrossEvery across (a wide street with only its edges laid sagged under the fill's flat top in its middle, C45), all of it drawn on the island's ground; the plan raises every street by the water to its line (C41), and wet counts the metres whose middle's ground is still under that line, a check that should read 0; raised counts the metres whose way the plan laid RaisedOver above the ground as drawn (the ground's grid smooths the plan's narrow fills); a square a grid over its area, the market's alone (CityYard.Square, C42: a pan or a cap is not one); a door's quay (CityEdge.door, C42) a paved ribbon along its line, as a street on its fill; the quay a deck from the landing out to its end at the plan's freeboard. Which surface each takes is its kind: Paved, Trodden or Planked; a paved street has a kerb strip along each edge (Kerb, KerbWide), a lane a worn strip down its middle (Worn, WornShare of its width), and the market's square is its own (Square, C45), so the city's guide can give each its material. Mesh data only: the component (CityGround) makes the meshes.
 public sealed class CityPaving
 {
-    public enum Surface { Paved, Trodden, Planked }
+    public enum Surface { Paved, Trodden, Planked, Kerb, Worn, Square }
 
-    public const float RaisedOver = 0.1f, Above = 0.05f, Step = 2f, SquareStep = 2f, QuayWide = 8f, QuayThick = 0.4f;
+    public const float RaisedOver = 0.1f, Above = 0.05f, AcrossEvery = 1.5f, Step = 2f, SquareStep = 2f, QuayWide = 8f, QuayThick = 0.4f, KerbWide = 0.35f, KerbLift = 0.03f, WornShare = 0.4f, WornLift = 0.015f;
 
     public sealed class Skin
     {
@@ -28,13 +28,16 @@ public sealed class CityPaving
         return k;
     }
 
+    public const float TileMetres = 4f;
+
+    public static Vector2 Tiled(Vector2 at) => at / TileMetres;
+
     public static Surface SurfaceOf(CityStreet s) => s.rank == RoadRank.Lane || s.kind == CityStreetKind.Lane ? Surface.Trodden : Surface.Paved;
 
     public void Street(CityStreet street, System.Func<Vector2, float> ground, float lineHeight = float.NegativeInfinity)
     {
         var pts = street.way.points;
         if (pts.Count < 2) return;
-        var k = Of(SurfaceOf(street));
         float half = Mathf.Max(0.6f, street.way.halfWidth);
         var line = new List<Vector2>();
         var laid = new List<float>();
@@ -52,36 +55,52 @@ public sealed class CityPaving
                 laid.Add(Mathf.Lerp(pts[i - 1].y, pts[i].y, j / (float)n));
             }
         }
+        var dry = new bool[line.Count];
+        for (int i = 0; i < line.Count; i++)
+        {
+            float gm = ground(line[i]);
+            if (laid[i] > gm + RaisedOver) raised += Step;
+            dry[i] = gm > lineHeight;
+        }
+        for (int i = 0; i + 1 < line.Count; i++)
+            if (!dry[i] || !dry[i + 1]) wet += (line[i + 1] - line[i]).magnitude;
+        int across = Mathf.Max(1, Mathf.CeilToInt(half * 2f / AcrossEvery));
+        for (int c = 0; c < across; c++) Strip(line, ground, -half + half * 2f * c / across, -half + half * 2f * (c + 1) / across, SurfaceOf(street), 0f);
+        if (SurfaceOf(street) == Surface.Trodden) Strip(line, ground, -half * WornShare, half * WornShare, Surface.Worn, WornLift);
+        else if (half > KerbWide * 3f)
+        {
+            Strip(line, ground, -half, -half + KerbWide, Surface.Kerb, KerbLift);
+            Strip(line, ground, half - KerbWide, half, Surface.Kerb, KerbLift);
+        }
+        streets++;
+        metres += street.Length;
+    }
+
+    public void Strip(List<Vector2> line, System.Func<Vector2, float> ground, float from, float to, Surface surface, float lift)
+    {
+        var k = Of(surface);
         int first = k.Count;
         float along = 0f;
-        var dry = new bool[line.Count];
-        float line_ = lineHeight;
         for (int i = 0; i < line.Count; i++)
         {
             var dir = (i + 1 < line.Count ? line[i + 1] : line[i]) - (i > 0 ? line[i - 1] : line[i]);
             if (dir.sqrMagnitude < 1e-6f) dir = Vector2.up;
             dir.Normalize();
-            var side = new Vector2(dir.y, -dir.x) * half;
+            var side = new Vector2(dir.y, -dir.x);
             if (i > 0) along += (line[i] - line[i - 1]).magnitude;
-            var l = line[i] - side;
-            var r = line[i] + side;
-            float gl = ground(l), gr = ground(r), gm = ground(line[i]);
-            if (laid[i] > gm + RaisedOver) raised += Step;
-            dry[i] = gm > line_;
-            k.vertices.Add(new Vector3(l.x, gl + Above, l.y));
-            k.vertices.Add(new Vector3(r.x, gr + Above, r.y));
-            k.uvs.Add(new Vector2(0f, along / (half * 2f)));
-            k.uvs.Add(new Vector2(1f, along / (half * 2f)));
+            var l = line[i] + side * from;
+            var r = line[i] + side * to;
+            k.vertices.Add(new Vector3(l.x, ground(l) + Above + lift, l.y));
+            k.vertices.Add(new Vector3(r.x, ground(r) + Above + lift, r.y));
+            k.uvs.Add(Tiled(l));
+            k.uvs.Add(Tiled(r));
         }
         for (int i = 0; i + 1 < line.Count; i++)
         {
-            if (!dry[i] || !dry[i + 1]) wet += (line[i + 1] - line[i]).magnitude;
             int a = first + i * 2;
             k.triangles.Add(a); k.triangles.Add(a + 2); k.triangles.Add(a + 1);
             k.triangles.Add(a + 1); k.triangles.Add(a + 2); k.triangles.Add(a + 3);
         }
-        streets++;
-        metres += street.Length;
     }
 
     public static bool Paved(CityArea area) => area.kind == CityYard.Square;
@@ -103,8 +122,8 @@ public sealed class CityPaving
             var r = e.line[i] + side;
             k.vertices.Add(new Vector3(l.x, ground(l) + Above, l.y));
             k.vertices.Add(new Vector3(r.x, ground(r) + Above, r.y));
-            k.uvs.Add(new Vector2(0f, along / (half * 2f)));
-            k.uvs.Add(new Vector2(1f, along / (half * 2f)));
+            k.uvs.Add(Tiled(l));
+            k.uvs.Add(Tiled(r));
         }
         for (int i = 0; i + 1 < e.line.Count; i++)
         {
@@ -118,7 +137,7 @@ public sealed class CityPaving
     public void Square(CityArea area, System.Func<Vector2, float> ground)
     {
         if (!Paved(area)) return;
-        var k = Of(Surface.Paved);
+        var k = Of(Surface.Square);
         var front = area.front.sqrMagnitude > 1e-6f ? area.front.normalized : Vector2.up;
         var side = new Vector2(front.y, -front.x);
         float w = area.radius > 0f ? area.radius * 2f : area.width, d = area.radius > 0f ? area.radius * 2f : area.depth;
@@ -139,7 +158,7 @@ public sealed class CityPaving
                 }
                 var p = area.at + side * (u * w) + front * (v * d);
                 k.vertices.Add(new Vector3(p.x, Mathf.Max(ground(p), area.top) + Above * 1.6f, p.y));
-                k.uvs.Add(new Vector2(p.x / 4f, p.y / 4f));
+                k.uvs.Add(Tiled(p));
             }
         for (int z = 0; z < nz; z++)
             for (int x = 0; x < nx; x++)

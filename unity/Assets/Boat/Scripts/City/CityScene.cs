@@ -189,7 +189,7 @@ public class CityScene : MonoBehaviour
         foreach (var e in Plan.waterfront) Paving.DoorQuay(e, GroundLocal);
         LaidFrames++;
         yield return null;
-        foreach (var k in Paving.skins.Values) CityGround.Draw(root, k);
+        foreach (var k in Paving.skins.Values) CityGround.Draw(root, k, Plan.theme.id);
         LaidFrames++;
         yield return null;
         CityGround.Quay(root, Plan, Sea.Instance != null ? Sea.Instance.level : 0f, GroundLocal);
@@ -209,6 +209,12 @@ public class CityScene : MonoBehaviour
         yield return null;
         SignsLaid = CityHouses.Signs(root, Plan, GroundLocal, letters);
         LaidFrames++;
+        yield return null;
+        Furniture = new CityFurniture();
+        Furniture.Lay(Plan, GroundLocal);
+        Furniture.Draw(root);
+        LaidFrames++;
+        Debug.Log("CITY street furniture: " + Furniture.Said());
         var plan = Plan;
         var counted = Blocks;
         OnStreets = System.Threading.Tasks.Task.Run(() =>
@@ -247,6 +253,8 @@ public class CityScene : MonoBehaviour
             }
         return said.Count + ": " + string.Join(", ", said);
     }
+
+    public CityFurniture Furniture { get; private set; }
 
     public Vector3 QuayMiddle()
     {

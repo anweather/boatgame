@@ -91,12 +91,53 @@ islandmaker boats`; `menu` uses it (the Debug page's row); the player's code nev
   sea 300 m off 44.9 ms (22 fps), against the Mac's kept lines `island` 18 to `aboard-fair` 24 and `fair-sea` 22;
   hitches of about 240 ms in the slowest 1% of both (C40's).
 
+## The ground in the city's own looks (C45)
+
+- **From the guide** (`docs/design/cities/bone/materials.md`, `architecture.md`): `CityGround.LooksOf(theme)` names each
+  surface's city look; a theme with none keeps the kit's looks. The bone city: streets and lanes of beaten bone sand
+  (`bone.bonesand`, "the paving and floors of beaten white sand"), a vertebra kerb strip (`KerbWide` 0.35 m) along
+  each edge of a paved street, a lane's middle worn to grey shingle (`WornShare` 0.4 of its width), the market's square
+  a shingle floor ("A shingle floor"), the quay a deck of rib slats on vertebra piers and its wall vertebra boulders
+  (the guide says nothing of the quay: the fish landing's "a deck of rib slats ... on paired vertebra piers" taken for
+  it). Drawn through `KitDrawn.Material`, so each averages its entry's colour.
+- **Laid across, not only along:** a street is strips every `AcrossEvery` (1.5 m) across its width, each on the ground
+  at both its edges; before, a 12 m main street was one span from edge to edge, and on a fill whose sides fall away
+  its middle sagged under the fill's flat top, so the island's road look showed through it. Its texture is tiled by
+  the world's metres (`CityPaving.Tiled`, 4 m), not stretched across the street. `city.mjs` prints the solid ground
+  against the paving at every street point (0 of 4,769 over it).
+- Pictures: `unity/Builds/pictures/C45/paving-before-after.png`. Left: a thin band at the seaward edge of the main
+  street on its fill where the bank shows past the kerb.
+
+## Its street furniture (C45)
+
+- **What the plan places, as the kit's own pieces** (`CityFurniture`, laid after the signs): the market's stalls, its
+  well-head and troughs, the quay's bollards and the waterfront's moorings, the lamp posts every 25 m and benches every
+  60 m along the major roads (`plan.furniture`, the core's `CityLayouts.Furnish`), each drawn as its city's piece of that
+  kind (`CityFurniture.PieceOf`; the bone city: the kelp stall, the oil lamp, the jawbone bench, the bone bollard, as
+  `furniture.md` proposes), on the ground at its place, its front the way the plan faces it. The kit has no well-head
+  or trough: a vertebra ring and a vertebra box (the guide is silent on their shapes).
+- **The guide's own street things the plan does not place, by a rule** (`Guided`): the jaw gate over the main street
+  where it comes into the market, the ambergris censer beside it ("at the market's mouth"), a harpoon rack beside the
+  quay's landward end ("on the beach where the boats come in").
+- **Nothing in a street's way or a doorway:** a piece within a street's width (and `StreetClear`) or a doorway's step
+  (`InADoorway`) is slid along its way up to 8 m, else moved straight off, else left out; inside the market's square no
+  street counts (the square is open ground). No colliders. Drawn in 64 m tiles (`Tile`), a mesh a look a tile
+  (`KitDrawn`), each culled under `CullUnder` of the screen's height (a `LODGroup`).
+- Seen (Mac, seed 13): 1 jaw gate, 1 censer, 1 harpoon rack, 1 well-head, 12 stalls, 13 bollards, 29 benches, 3
+  troughs, 67 lamps in 27 tiles; 26 moved, 55 left out (54 of them lamps and benches that lie within the main street's
+  own width as the plan places them: the plan's question, for the core); 0 within a street's width or a doorway after.
+  The walk reaches its end dry. A build at 1280x720: on the main street the middle 18.8 ms, the worst 26.5 (19.0 and
+  27.2 before); in the market (a new stand) the middle 11.9, the worst 21.5. Pictures:
+  `unity/Builds/pictures/C45/C45-before-after.png`.
+
 ## Drawing a kit recipe (C45, for C44 too)
 
 - **In:** one or more `KitRecipe`s (`KitBuildings.Make(city, type, frontage, depth, seed, variant)` for a building,
   `KitBuildings.Furniture(city, piece)` for a piece), added to a `KitMesh` (`IslandMaker/City/KitMesh.cs`, plain, in
   the core: `KitMeshTests`): `mesh.Add(recipe, corner, turn)` puts the recipe's plot corner at `corner` (the recipe's x
-  along its street, z back from it, y up) turned by `turn`; any number of recipes into one `KitMesh`.
+  along its street, z back from it, y up) turned by `turn`; any number of recipes into one `KitMesh`. `mesh.Add(recipe, corner, turn, mirrored: true)` lays it left for right across its plot's street axis (x to
+  frontage less x), its normals and winding turned with it (the user's rule: a common building's four blueprints each also
+  mirrored; `KitMeshTests.ARecipeLaidMirroredIsItsMirrorAcrossThePlotWithItsFacesOutward`).
 - **Out:** `KitDrawn.Draw(parent, name, mesh, solid)` makes a child of the parent with one mesh a look (each shape of
   the recipe's near list as flat-shaded faces; the kit's own triangles for a box, prism, pyramid, round post and cone,
   a plain pyramid or cone for thatch), in the kit's paint for the look (`KitMesh.PaintOf`) coloured the look's own

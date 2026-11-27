@@ -172,6 +172,7 @@ public class CityWalk : MonoBehaviour
         {
             ("main street", c.World(new Vector3(mp.x, c.GroundLocal(new Vector2(mp.x, mp.z)) + 1.7f, mp.z)), c.World(new Vector3(mp2.x, c.GroundLocal(new Vector2(mp2.x, mp2.z)) + 1.7f, mp2.z))),
             ("the sea 300 m off", c.World(new Vector3(e2.x, sea + 4f, e2.y)), c.World(new Vector3(p.centre.x, sea + 10f, p.centre.y))),
+            ("the market", c.World(new Vector3(p.market.x - (p.market - p.quay).normalized.x * p.marketRadius * 0.8f, c.GroundLocal(p.market - (p.market - p.quay).normalized * p.marketRadius * 0.8f) + 1.7f, p.market.y - (p.market - p.quay).normalized.y * p.marketRadius * 0.8f)), c.World(new Vector3(p.market.x, c.GroundLocal(p.market) + 1.2f, p.market.y))),
         };
         foreach (var (name, eye, at) in stands)
         {
