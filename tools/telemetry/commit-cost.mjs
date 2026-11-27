@@ -7,16 +7,22 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
+const tool = (name) => new RegExp(`^node\\s+(\\S*[\\\\/])?${name}\\.mjs\\b`);
 export const checkCommands = [
-  ['dotnet test', /\bdotnet\s+test\b/], ['tools tests', /\bnode\s+--test\b/], ['lint', /\blint\.mjs\b/], ['picked', /\bpicked\.mjs\b/],
-  ['editor tests', /\btests\.(mjs|cs)\b/], ['compile', /\bcompile\.mjs\b/], ['build', /\bbuild\.mjs\b|\bdotnet\s+build\b/],
-  ['tour', /\btour(-editor)?\.mjs\b/], ['two players', /\bnet\.mjs\b/], ['bench', /\bbench\.mjs\b/], ['guards', /\bguards\.mjs\b/],
-  ['golden', /\bgolden\.mjs\b/], ['views', /\bviews\.mjs\b/], ['sailing', /\bsailing\.mjs\b/], ['playthrough', /\bplaythrough\.mjs\b/],
+  ['dotnet test', /^dotnet\s+test\b/], ['tools tests', /^node\s+--test\b/], ['lint', tool('lint')], ['picked', tool('picked')],
+  ['editor tests', tool('tests')], ['compile', tool('compile')], ['build', /^dotnet\s+build\b/], ['build', tool('build')],
+  ['tour', tool('tour(-editor)?')], ['two players', tool('net')], ['bench', tool('bench')], ['guards', tool('guards')],
+  ['golden', tool('golden')], ['views', tool('views')], ['sailing', tool('sailing')], ['playthrough', tool('playthrough')],
 ];
 export const mergeCommands = [
-  ['merge', /\bgit\s+(-C\s+\S+\s+)?merge\b/], ['rebase', /\bgit\s+(-C\s+\S+\s+)?rebase\b/], ['cherry-pick', /\bgit\s+(-C\s+\S+\s+)?cherry-pick\b/],
-  ['stack', /\bstack\.mjs\b/],
+  ['merge', /^git\s+(-C\s+\S+\s+)?merge\b/], ['rebase', /^git\s+(-C\s+\S+\s+)?rebase\b/], ['cherry-pick', /^git\s+(-C\s+\S+\s+)?cherry-pick\b/],
+  ['stack', tool('stack')],
 ];
+
+export const commandsIn = (cmd) => {
+  const body = cmd.replace(/<<-?\s*['"]?(\w+)['"]?[^\n]*\n[\s\S]*?\n\1(\n|$)/g, '\n');
+  return body.split(/\n|&&|\|\||;|\||\(|\)/).map((part) => part.trim().replace(/^((\w+=\S*|time|timeout\s+\S+|env)\s+)+/, '')).filter(Boolean);
+};
 
 const inside = (dir, root) => {
   if (typeof dir !== 'string') return false;
@@ -35,7 +41,7 @@ function* transcripts(dir, since) {
   }
 }
 
-const kindOf = (cmd, kinds) => kinds.find(([, re]) => re.test(cmd))?.[0];
+const kindOf = (cmd, kinds) => commandsIn(cmd).map((c) => kinds.find(([, re]) => re.test(c))?.[0]).find(Boolean);
 
 export function measure({ config, root, since, now = Date.now() }) {
   const files = [...transcripts(path.join(config, 'projects'), since)];

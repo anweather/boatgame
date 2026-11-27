@@ -7,7 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { taskOf, costOf, ite, readHistory, taskCosts, weeklyCosts, costTables, weeklySpeed, speedTable, weekOf } from './costs.mjs';
-import { measure, trailers, appendTrailers, whyNotHad } from './commit-cost.mjs';
+import { measure, trailers, appendTrailers, whyNotHad, commandsIn, checkCommands } from './commit-cost.mjs';
 import { hookText } from './install.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -141,4 +141,13 @@ test('the hook puts the trailers on a commit, says so where it cannot, and never
   git(dir, ['add', '-A']);
   git(dir, ['commit', '-q', '-m', 'still commits'], env);
   assert.equal(git(dir, ['log', '-1', '--format=%s']).trim(), 'still commits');
+});
+
+test('a check or a merge is a command run, not one named in a heredoc or a message', () => {
+  const kinds = (cmd) => commandsIn(cmd).map((c) => checkCommands.find(([, re]) => re.test(c))?.[0]).filter(Boolean);
+  assert.deepEqual(kinds('cd /x && node tools/work/lint.mjs 2>&1 | tail -3'), ['lint']);
+  assert.deepEqual(kinds('FOO=1 timeout 600 dotnet test core --filter A'), ['dotnet test']);
+  assert.deepEqual(kinds('node ..\\tools\\check\\tour.mjs quick'), ['tour']);
+  assert.deepEqual(kinds("git commit -q -F - <<'EOF'\nT1: ran dotnet test and node tools/work/lint.mjs\nEOF\ngit log -1"), []);
+  assert.deepEqual(kinds("python3 - <<'EOF'\ns = 'node --test'\nEOF"), []);
 });
