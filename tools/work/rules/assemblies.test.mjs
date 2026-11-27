@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { sealedFindings } from './assemblies.mjs';
 
 const look = 'unity/Assets/Boat/Scripts/City/Look/';
@@ -21,7 +22,7 @@ test('the city\'s look is named only by the city\'s own code', () => {
 });
 
 test('the repository holds it', () => {
-  const root = new URL('../../../', import.meta.url).pathname;
+  const root = fileURLToPath(new URL('../../../', import.meta.url));
   const tracked = execFileSync('git', ['ls-files', 'unity/Assets/Boat'], { cwd: root, encoding: 'utf8' }).split('\n').filter((f) => f.endsWith('.cs'));
   const all = new Map(tracked.map((f) => [f, readFileSync(root + f, 'utf8')]));
   const r = sealedFindings(all);
