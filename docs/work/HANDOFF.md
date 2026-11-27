@@ -1,24 +1,32 @@
 # Handoff
 
 Where the work stands, 2026-11-24 (cut to today by T77; what it held before is in git's history, in the tasks' issues
-and in the ADRs). The work branch is `u1-sailing-test`, pushed. **Alpha 0.0.11 is released** (2026-11-24,
-`v0.0.11-alpha` on 9c67f93a; `main` is there too). A release is the curator's with the user: set the version in
+and in the ADRs). The work branch is `u1-sailing-test`, pushed. A release is the curator's with the user: set the version in
 `WindowsBuild.cs` and the notes in `tools/make/release.mjs`, build, run the slow set on that build, then
 `node tools/make/release.mjs alpha` from a clean, pushed tree.
 
-**Alpha 0.0.12 is prepared, not published** (2026-11-24, the PC's first clone, on f976967b): the version and the notes in
-`tools/make/release.mjs` (the ship's pier and gangway, the ladders to the crow's nest, her lower deck's water, boats in the
-sea by the new physics, smoother arrivals, Unity's analytics off; the known faults). Built (`unity/Builds/Windows`, left as
-built); the slow set on that build (`unity/Builds/release-0.0.12`): the guards 15 passed, 6 failed: the horizon's black 2,
-flat 22, haze 8 and block 2 (`nest-sunset` known; block's `hz-0000-storm` and `hz-2000-storm` pass now), `dry` 0.007 of a
-view (the cabin's views, 422 to 740 pixels), `arrive` 53.8 ms against 16.6 (one frame each at the wreck, the forest and
-the city, `Hull.FixedUpdate` the dearest part, the Editor's import workers running beside it; run again with the Editor
-shut 28.8 ms, the wreck island, the city 22.6, the gorge 17.2); passed: body 0 m, walk 0.950, jump 3.51 m, far 1.999
-times, near 0, hands 0.055 m, tied 0.17 m, berth 3.54 m, hut, gust, castle, bell, dock, switches, errors 0. The full
-scripted run 4440a6f458a8 (0 errors; the kept `tools/check/tour.txt` still holds b5a26893676d from before B309, the
-curator's to move). The golden views 24 of 24 within their limits against 0.0.11's take and B309's (none approved by the
-user). Two players agree (plain 0.53 m, with hands 0.47 m), three players agree (0.55 m). Not run: the release, a tag, a
-push to `main`: the curator's with the user.
+**Alpha 0.0.12 is released** (2026-11-25, `v0.0.12-alpha` on e5520d7d; `main` is there too).
+
+**Alpha 0.0.13 is prepared, not published** (2026-11-26, the PC's first clone; fixes only, the user's word): the version
+and the notes in `tools/make/release.mjs` (what the fixes since 0.0.12 change for a player, grouped, and what is known and
+not fixed). Built (`unity/Builds/Windows`, left as built); the slow set on that build (`unity/Builds/release-0.0.13`):
+the guards 20 passed, 6 failed: the horizon's black 2, flat 21 and haze 3 (the raised views at sunset and midnight and
+the other worlds', not on the known list; block and near pass with the list exact), `anchor` (its own verdict FAIL with 0 kN
+on a moved boat's line) and `sane` (10 boat frames: the ship at her pier going 158 to 284 m/s at clock 68 of the anchor
+tool's run; both as in the nightly of 2026-11-26 at f52cad1, after B332's pass), `arrive` 64.3 ms against 16.6 with the
+Editor open (the city 64.3 and the gorge 46.3, their own frames; home, wreck and forest 10.7 to 13.2); passed: body 0 m,
+walk 0.950, jump 3.48 m, far 1.999 times, near 0, hands 0.039 m, arms, tied 0.16 m, berth 3.63 m, fly, hut, dry 0 (6
+pixels at most), gust, ship, castle, bell, dock, switches, errors 0. The full scripted run 2ee2a23c8af0 (0 errors; the
+kept `tools/check/tour.txt` still holds b5a26893676d, the curator's to move), the quick one 0fc74be42f3b as kept. The
+frame rate, three rounds with the Editor shut: every view held to its line (looking-down 351 against 350, the nearest).
+The golden views: none approved (`docs/golden/` holds none); against 0.0.12's take 17 held, 7 moved, each by a fix since
+(the raft's mast, the islands' plants, the brighter horizon glow); a fresh sheet and a faults list for the user in
+`unity/Builds/pictures/golden-0.0.13/`. Two players agree (plain 0.50 m, with hands 0.44 m), three agree (0.59 m). The
+Editor's tests all passed, the tools' 220 of 220, lint no errors, `dotnet test core` 714 of 714; its long set did not
+end in 135 minutes (stopped), with three failures by then: `MadeIslandsBackgroundTests.AnOutlineAtOnceThenTheMadeIsland`
+(224.7 ms against 100, a timing), `QuickRunTests.BeforeTheWindInTheSwellTheRaftKeepsSwellMjssWay(3)` (1.21 against
+1.01 within 0.15) and `QuickRunTests.InADeadCalmTheRaftCoastsToAStopWithinAboutAMinute` (0.315 against 0.306); all three fail the same alone on a quiet machine (220.4 ms, 1.21, 0.315).
+Not run: the release, a tag, a push to `main`: the curator's with the user.
 
 ## Read first
 
@@ -65,6 +73,11 @@ All ADRs are in `docs/design/adr/` (index `docs/design/DECISIONS.md`). The ones 
 - **The docs are sorted** (T77): `docs/design/`, `docs/work/`, `docs/play/`, mapped by `docs/README.md`; a guard in the
   tools' tests fails a doc path or link that is not there (`tools/work/doc-paths.mjs`), as one does for the tools'
   paths (`tools/work/tool-paths.mjs`, T76).
+- **The core's tests are picked by module** (T97, 2026-11-26): `node tools/check/picked.mjs --run` runs only the test
+  classes a change can move (a task's own proof); the whole set stays the batch's, the nightly's and a release's. Docs
+  and tools landings went from 13.5 minutes of core tests on a cloud machine to seconds, the island maker to 8 minutes;
+  the sky, sea, land, boats and the islands' plan still pick nearly all, held together by old reaches
+  (`docs/work/test-costs.md`).
 - **In hand** (`backlog.mjs next` lists them with who): chance and combat in the core (B289 to B296), each with its core
   half on a `task/...` branch and its Unity half waiting for a Unity builder.
 - **The boat in water and weather is in play** (B309, 2026-11-24: B274, B284 to B288 and B307 merged): buoyancy at the

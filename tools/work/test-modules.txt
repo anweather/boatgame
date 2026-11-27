@@ -1,0 +1,225 @@
+# The core's test classes by module (T97; tools/check/picked.mjs): a row a test class, the modules (tools/work/modules.txt)
+# whose code it proves; the picked set for a change runs every class whose row's modules, or a module they use in the
+# core's code, the change touches. "none <modules>" marks the modules no core test proves.
+# "path <path> <what>" says what a changed file outside unity/Assets/Boat/ moves: nothing, everything, or own (the test
+# classes in that file, those using its types and those naming it). Code the test project compiles outside
+# unity/Assets/Boat/ (core/World's own files, core/Tests', core/SeaLook's) is always own, but core/UnityMath, which every
+# file uses. A path ends in / for a folder, * is any run of a name's letters, ** any run of folders; the longest row wins;
+# a file in no module and no row moves everything.
+# The check (picked.mjs --check, the tools' tests): every test class has a row, every module its classes or none, and
+# every module a class uses is reached from its row. A new test class gets its row from picked.mjs --write.
+path docs/                              nothing
+path tools/                             nothing
+path **.md                              nothing
+path .claude/                           nothing
+path .github/                           nothing
+path .editorconfig                      nothing
+path **.gitignore                       nothing
+path .gitattributes                     everything
+path unity/                             nothing
+path core/                              everything
+path core/Tests/                        own
+path core/Tests/Tests.csproj            everything
+path core/Tests/*.runsettings           everything
+path core/SeaLook/                      own
+path core/SeaLook/SeaLook.csproj        everything
+path core/Weather/                      own
+path core/Weather/Weather.csproj        everything
+path core/Islands/                      nothing
+path core/Sailing/                      nothing
+
+AirTests                         far
+BeachPlantTests                  landplan
+BeamStrengthTests                boats
+BellRaceTests                    games
+BerthTests                       boats
+BiomeBalanceTests                islandmaker
+BirdTests                        life
+BoatFireTests                    boats
+BoatForceTests                   boats
+BoatPaceTests                    goals chart
+BreakingCrestsTests              sea player
+BreezeTests                      sky
+CalmTests                        sky editor
+CanoeBuildTests                  land
+CardsTests                       games
+CasinoTests                      games
+ChanceTests                      save
+ChartTests                       chart islandmaker
+CityBuildingsTests               islandmaker
+CityPlanTests                    islandmaker
+CityThemesTests                  islandmaker
+CloudNoiseTests                  sky
+CoconutShyTests                  games
+CongkakTests                     games
+CrossingSeaTests                 sky player
+CryTests                         life
+DockDeckTests                    land
+EchoTests                        games
+EconomyTests                     goals
+EditorNumbersTests               editor
+FalseTurnTests                   boats
+FarHazeTests                     far
+FishTests                        life
+FishingLineTests                 life
+FishingTests                     life islandmaker goals
+FlightTests                      player
+FogTests                         sky editor
+FootingTests                     player
+ForestCapTests                   far
+ForestFarTests                   far life
+ForestIslandTests                landplan
+ForestKindsTests                 landplan
+ForestShapeTests                 look
+ForestTreeTests                  landplan
+FreeHandsTests                   player
+FrondPlanTests                   look
+GameBoardTests                   games
+GameRoundTests                   games
+GoalsTests                       goals
+GoofspielTests                   games
+GorgeTests                       islandmaker
+GrassBuilderTests                look
+GrassPlanTests                   look
+GreatStormTests                  sky editor
+GripsTests                       boats
+GroundLayersTests                look
+GroundPaletteTests               look
+GroveFloorTests                  look
+GustCapTests                     sky
+HaulTests                        land
+HeldPoleTests                    boats
+HideAndSeekTests                 games
+HomeLaneTests                    sky editor
+HomeWindTests                    sky
+HorizonDipTests                  far
+HullThrownTests                  boats
+HullWaterTests                   boats
+HullWindTests                    boats player
+HurryTests                       player
+HutTests                         land
+InlandPlantTests                 landplan player
+IslandFarTests                   far
+IslandGrowthTests                islandmaker
+IslandLayoutTests                islandmaker
+IslandMakerTests                 islandmaker
+IslandRocksTests                 landplan
+IslandTests                      landplan
+KeelLiftTests                    boats player
+KitTests                         land
+KnockedDownTests                 player
+KonaneTests                      games
+LineChafeTests                   boats
+LoopPaceTests                    goals
+LooseGripsTests                  land
+MadeIslandStepsCostTests         islandmaker
+MadeIslandsBackgroundTests       landplan islandmaker
+MadeIslandsLetGoTests            landplan islandmaker
+MadeIslandsMemoryTests           landplan islandmaker
+MadeIslandsOutlineSeenTests      landplan islandmaker
+MadeIslandsSwitchTests           islandmaker
+MadeIslandsTests                 landplan islandmaker
+MadeLookTests                    landplan islandmaker
+MastLightningTests               boats
+MastTests                        boats
+MorrisTests                      games
+MuTorereTests                    games
+MuffleTests                      sound
+NatureTests                      islandmaker
+NetVersionTests                  net
+NightSkyTests                    sky
+OutriggerTests                   boats player
+OwnRaftTests                     boats
+PalmGroveTests                   look
+PalmPlanTests                    look
+PassingTimeTests                 player
+PatchCostTests                   patches
+PatchCutTests                    boats
+PatchFireTests                   patches boats
+PatchPackCostTests               patches boats
+PatchPackTests                   patches boats save
+PatchRulesTests                  patches boats
+PatchWeatherTests                patches boats
+PatchesTests                     patches
+PathEverySeedTests               landplan
+PegTests                         boats
+PeopleCityTests                  talk islandmaker
+PeopleTests                      talk islandmaker
+PlayedCrewTests                  goals landplan islandmaker
+PsoLibraryTests                  player
+QuickRunTests                    sky player
+RaftTests                        boats
+RamTests                         boats
+ReachTests                       far
+RestTests                        player
+RestingPlacesTests               player
+RollDampingTests                 boats player
+SailSideTests                    boats
+SailorIntentTests                player
+SailorStatesTests                player
+SandHandsTests                   land
+SandPatchPlanTests               land
+SandcastleContestTests           games land
+SaveFolderTests                  world
+SaveGameTests                    save sky chart islandmaker
+SceneIdsTests                    editor
+SeaAnchorTests                   boats player
+SeaAndHullTests                  boats
+SeaLookTests                     sea
+SeaRingsTests                    sea islandmaker
+SeaSeamTests                     sea
+SeeFarTests                      sky
+SeededTests                      world
+ShipAccessTests                  islandmaker
+ShipBilgeCopyTests               boats
+ShipClimbTests                   ship
+ShipFireTests                    patches boats
+ShipFloodTests                   boats player
+ShipInAStormTests                world boats player
+ShipMeshTests                    boats
+ShipOarsTests                    boats player
+ShipPartsTests                   boats
+ShipPlanTests                    boats player
+ShipSailsTests                   boats player
+ShipSpeedTests                   boats player
+ShipWalkTests                    boats
+SiteTests                        islandmaker
+SolidTrunksTests                 sea
+StartingWindTests                sky
+StormPassTests                   sky editor
+StormSeaRaftTests                boats editor
+StormSightTests                  sky
+StormSwellAheadTests             sky
+StormSwellTests                  sea editor
+StormTests                       sky
+StrewnTests                      land
+SurfHeardTests                   sound
+SurfWashTests                    sea
+SwayPlanTests                    look
+SwellBendTests                   sea
+SwitchTests                      land
+TalkCityTests                    talk islandmaker
+TalkTests                        talk islandmaker
+ThirdPersonTests                 player
+ThrowTests                       games
+TillerTests                      boats
+TugTests                         games
+UnityMathTests                   world
+ViewClearTests                   player
+ViewListTests                    measure
+ViewsTests                       islandmaker
+WaysTests                        islandmaker
+WeatherHereNowTests              sky
+WeatherHereTests                 sky player
+WeatherKindTests                 sky editor save
+WeatherMapBlendTests             sky
+WeatherTests                     sky editor
+WheelTests                       boats
+WhichSeaTests                    boats player
+WhirlpoolTests                   sea
+WorldShapeTests                  far save
+WorldSitesTests                  islandmaker
+WorldWrapTests                   sky
+YardOffersTests                  goals islandmaker
+
+none menu tests

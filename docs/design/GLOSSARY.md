@@ -987,6 +987,11 @@ and the sailing word follows once in brackets.
   (X16): a hole in her hull under the sea, a sail's pull gone, a mast burnt through falls; a deck burnt through opens
   onto the deck below or her hold, never the sea (X20).
 
+**Picked set** (of the core's tests)
+: The core's test classes a change can move, and only those (T97, `tools/check/picked.mjs`): the classes of the
+  modules it touches and of the modules depending on them, by the test map (`tools/work/test-modules.txt`). A task's
+  own proof; the **whole set** (`dotnet test core`) is the batch's and the nightly's.
+
 **Pirate** (a bird)
 : A bird that lives by robbing other birds of their catch: the frigatebird.
   It goes where others are fishing and no further (D14).

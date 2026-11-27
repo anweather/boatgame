@@ -18,6 +18,4 @@ under-30m block a swimmer at 25 m: near black, no seabed (F19)
 hz-1000-storm block a pale clipped-white band standing on the line either side of the storm, under cloudless sky (F24 mends it; fails since the drift rule, T66)
 hz-1600-storm block a pale clipped-white band standing on the line either side of the storm, under cloudless sky (F24 mends it; fails since the drift rule, T66)
 d0-alt-500m-level flat the far sea smooth from 500 m at the low detail (F23); 8.33 on the Mac in two takes, 7.25 on the PC
-hz-0000-storm block the night storm's smooth glow down to the line with stars over it (0.255 against 0.2): the rule's, not the picture's (T71)
-hz-2000-storm block the night storm's smooth glow down to the line with stars over it (0.218 against 0.2): the rule's, not the picture's (T71)
 w600-60m-noon flat reads 7.9 to 10.1 by the views taken before it; 8.19 alone on the tip (T65)

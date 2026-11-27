@@ -8,7 +8,7 @@ public static class WindowsBuild
 {
     public const string Exe = "Builds/Windows/Boat.exe";
     public const string MacApp = "Builds/Mac/Boat.app";
-    public const string Version = "0.0.12";
+    public const string Version = "0.0.13";
 
     [MenuItem("Boat/Build Windows")]
     public static void Build() => Build("Windows", Exe, BuildTarget.StandaloneWindows64);

@@ -26,6 +26,7 @@ project's own topic files are in `unity/docs/`, mapped by `unity/CLAUDE.md`; the
 |---|---|
 | `work/how-we-work.md` | How a task is taken, built, proved and merged; the checks in layers; the backlog as issues |
 | `work/HANDOFF.md` | Where the work stands today |
+| `work/test-costs.md` | What a landing's checks cost, before and after the core's tests were picked by module (T97) |
 | `work/ROADMAP.md` | The milestones and the questions still open |
 | `work/RULINGS.md` | The curator's rulings and the user's answers that belong to no task |
 | `work/kickoff.md` | The first unattended run's prompt (2026-11-15), kept as it was |

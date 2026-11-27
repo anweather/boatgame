@@ -156,22 +156,62 @@ function publishNightly() {
 function writeNotes(notes) {
 writeFileSync(notes, `You begin wrecked on a small island. Build a raft from what washed up, and sail to the smoke on the horizon: a village. Alone or with friends, with voices. Windows, 64-bit. Unzip and run \`Boat/Boat.exe\`.
 
-**New in 0.0.12**
-- **The ship at her own pier.** From the menu's Debug page, the three-masted ship now lies alongside a pier of her own off the village dock's head, riding the swell there until she is cast off. Walk aboard and ashore by a gangway from the pier to a gap in her rail; it gives as she moves, and is gone when she sails.
-- **Up the rigging.** Her rope ladders run from the rail up to the masts. Take the rungs with both hands and climb hand over hand into the crow's nest and down again; let go of both and you fall.
-- **Water in her hold.** Water the ship takes in lies on her lower deck as dark water, a level sheet that wets the floor and comes to the ankles, running to her low side as she heels. She rides lower by its weight.
-- **Boats in the sea, worked out anew.** The water damps a boat's roll; the keel and rudder hold her across the wind; the crests that break come aboard where the foam is; the wind pushes on the hull and rigging as well as the sails. Over deep water the hand on the anchor's line streams a sea anchor, a cloth cone that holds her head to the sea. One rower can make way into a fresh wind. A ship left lying side-on to a great storm is lost in about ten minutes: keep her head to the sea.
-- **Smoother arrivals.** Generated islands are put together a little each frame as you come in, so arriving at one, the generated city too, no longer stalls the game.
-- **Unity's own analytics are off**: its usage reports, engine diagnostics and hardware statistics.
+**New in 0.0.13: fixes from playing 0.0.12**
+
+*Smoother*
+- The game no longer crashes as you quit it (see Known for the one exception).
+- Fewer stalls and hitches: at the village, under the forest's trees, sailing over the reef, and when a storm comes in to the village. One slow moment no longer makes the next ones slow too, as the game catches up.
+- The game makes about a third of the throwaway work it did each moment, so the short pauses that work caused come less often.
+
+*The islands*
+- Trees are solid: you can no longer walk, jump or fly through a trunk.
+- The forest floor is dry, brown leaf litter instead of dark wet moss, and the bushes are leafy shrubs. A big forest tree's foot spreads into roots, and the tree tops rise and fall over the island as a real wood's do.
+- Things you leave lying on land stay where you left them.
+- A sandcastle sits on its heap as the waves wash the sand from under it.
+
+*The boats*
+- The raft's mast stands further forward, with its oars, rowing seat and anchor post moved to match.
+- Every boat with oars has a rowing place: take hold of it and both hands go to the oars.
+- The village canoe no longer fills with water in an ordinary crossing's wind; breaking crests pour in much less until a gale.
+- The ladders on the ship's aftmost mast no longer pass through its sail, and climbing on and off a ladder, into the crow's nest and over the gangway is an eased step, not a sudden jump of the view.
+- The sea anchor's line runs from the bow down into the water, where it pulls.
+- Two rafts lashed together move as one boat, for everyone in the session, stay lashed when you save and load, and both hulls stop on the beach.
+- A boat moved by the Debug page, or loaded, takes her sea anchor in first.
+- The Debug page's ship by the dock now appears and can be boarded from a fresh start and after every one of its jumps.
+
+*Saves*
+- A save keeps every boat: where the canoe is, each raft's parts, which boats are lashed together, the water aboard and who is on which boat.
+- A save this version cannot read is set aside beside the others, never deleted, and the menu says so.
+
+*Together*
+- A friend on another version cannot join by mistake: both are told which versions they have.
+- A Debug page jump takes the whole crew along.
+- Washed up with no shore near enough, you come to on the home beach by the dock.
+- A second player sees the ship's pier, its gangway and the water in her hold, and walks aboard as the host does. A spare mast stepped by a second player stands for both. The pennants agree, and when a session ends the guest's day carries on where it was.
+
+*The sea and the sky*
+- The grey blur that sat over the horizon is gone.
+- From high up the sea no longer shows a repeating pattern, nor the clouds straight lines; a storm's foam has no grid in it.
+- In fog you can find home by ear: the dock's bell rings by itself, and the surf on the reef is heard from a fair way off.
+
+*Controls*
+- On a gamepad, each arm answers only its own side's trigger and bumper.
+- For exploring: on a gamepad, both sticks clicked together start flying where you stand, and again stop it.
 
 **Known**
+- The first time you quit after installing this version, the game may still crash once (it is clearing a leftover from the old version). After that it should quit cleanly.
+- The Debug page's "a storm in 10 minutes" freezes the game for about two seconds.
+- When the weather changes, or a storm comes into view, there can still be a short hitch now and then: partly mended.
+- Two lashed rafts run onto the reef have not been tried yet.
+- After some of the Debug page's jumps the ship at her pier can be thrown about for a moment: being looked into.
 - Streaming the sea anchor while the ship lies side-on to a great storm capsizes her.
-- Stepping onto a rope ladder, or off the gangway, is a sudden snap, not a step.
-- The ladders of the aftmost mast pass through its sail when the sail is set.
-- Arriving at the gorge island still stutters.
+- From high up (the crow's nest, or flying), the far sea at sunset can look smooth and streaky, with no waves.
 - Generated islands are an early look behind the Debug page's switch, off by default.
+- Arriving at a generated island (the gorge island, the city) can still stutter.
 - The sinking sun's disc is a flat, dull circle, darker than the glare round it: being reworked.
 - Swimming under the raft in a big swell, the view can dip into the logs for a moment.
+
+**New in 0.0.12**: the ship at her own pier with a gangway, rope ladders up to the crow's nest, water in her hold, boats in the sea worked out anew with a sea anchor, smoother arrivals at generated islands, Unity's own analytics off.
 
 **New in 0.0.11**: the ship moored off the dock as an early look (her tarred planks, three levels and her wheel), cleaner nights, generated islands as an early look behind a debug switch.
 
