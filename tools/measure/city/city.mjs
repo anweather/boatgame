@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-// A great city in its own scene (C38), in the open Editor's Play mode: the city scene (Scenes/Modules/City.unity) opened and played until the city is laid and the player is on the quay; its plan and what was laid (streets, metres, squares, frames); then pictures, the player flown to each place and looking (as a view taken as=flown): from the sea 1 km and 300 m off the quay's end, from the quay, down the main street from its highest point, down the back lane on the highest ground and from 250 m above; into <folder>/<view>.png. --walk then walks from the quay along the core's route (CityNetwork.Route) to the place farthest from the market and on to the place farthest from that (CityNetwork.Farthest), by CityWalk: reached or stuck, the metres walked against the plan's, the half-seconds off the streets and in the water. The sailing test scene is opened again at the end.
+// A great city in its own scene (C38), in the open Editor's Play mode: the city scene (Scenes/Modules/City.unity) opened and played until the city is laid and the player is on the quay; its plan and what was laid (streets, metres, squares, frames); then pictures, the player flown to each place and looking (as a view taken as=flown): from the sea 1 km and 300 m off the quay's end, from the quay, down the main street from its highest point, down the back lane on the highest ground and from 250 m above; into <folder>/<view>.png. --boats lays the raft, the canoe and the ship alongside the quay five times each and has the player, aboard, walk and jump for the quay's deck (20 s each). --walk then walks from the quay along the core's route (CityNetwork.Route) to the place farthest from the market and on to the place farthest from that (CityNetwork.Farthest), by CityWalk: reached or stuck, the metres walked against the plan's, the half-seconds off the streets and in the water. The sailing test scene is opened again at the end.
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import * as editor from '../../lib/editor.mjs';
 import { take } from '../../lib/lock.mjs';
 
-const usage = 'node tools/measure/city/city.mjs <folder> [--hour 10] [--walk] [--no-pictures]';
+const usage = 'node tools/measure/city/city.mjs <folder> [--hour 10] [--walk] [--boats] [--no-pictures]';
 const args = process.argv.slice(2);
 if (!args[0] || args.includes('--help')) { console.log(usage); process.exit(args[0] ? 0 : 1); }
 const flag = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
@@ -47,6 +47,28 @@ try {
     console.log(`  ${name} -> ${path.join(folder, name + '.png')}`);
   }
   await ev('s.TestLook(() => null); s.Fly(false); return 1;');
+  if (args.includes('--boats')) {
+    const onQuay = 'var f = s.transform.position; var loc = new UnityEngine.Vector2(f.x - c.Centre.x, f.z - c.Centre.y); var (qf, qt) = CityPaving.QuayLine(p); var dir = (qt - qf).normalized; float along = UnityEngine.Vector2.Dot(loc - qf, dir), across = UnityEngine.Mathf.Abs(UnityEngine.Vector2.Dot(loc - qf, new UnityEngine.Vector2(dir.y, -dir.x))); bool on = !s.Aboard && !s.Swimming && along >= 0f && along <= (qt - qf).magnitude && across <= CityPaving.QuayWide * 0.5f && f.y > CityPaving.QuayDeck(sea) - 0.3f;';
+    for (const boat of ['Raft', 'Canoe', 'Ship']) {
+      let ok = 0;
+      for (let t = 1; t <= 5; t++) {
+        await ev(`s.TestLook(() => null); s.TestMove(UnityEngine.Vector2.zero); s.Fly(false); var b = c.${boat}; c.LayAtQuay(b); return 1;`);
+        await editor.frames(30);
+        await ev(`var b = c.${boat}; s.Board(b, b.transform.position + UnityEngine.Vector3.up * 0.3f); var (qf, qt) = CityPaving.QuayLine(p); var dir = (qt - qf).normalized; var at = c.Berth(0f, out _) - c.World(UnityEngine.Vector3.zero); var mid = new UnityEngine.Vector2(at.x, at.z) - new UnityEngine.Vector2(dir.y, -dir.x) * (CityPaving.QuayWide * 0.5f); var aim = c.World(new UnityEngine.Vector3(mid.x, CityPaving.QuayDeck(sea) + 1.6f, mid.y)); s.TestLook(() => aim); s.TestMove(UnityEngine.Vector2.up); return 1;`);
+        let on = false;
+        const t0 = Date.now();
+        while (Date.now() - t0 < 20000 && !on) {
+          await editor.seconds(0.7);
+          on = (await ev(`${onQuay} if (!on && (s.Aboard || s.Swimming)) s.TestJump(); return on.ToString();`)) === 'True';
+        }
+        if (on) ok++;
+        else console.log(`  ${boat} ${t}: not ashore: ${await ev('var f = s.transform.position; return string.Format(inv, "aboard {0}, swimming {1}, feet {2:0.00} m (the quay\'s deck {3:0.00})", s.Aboard, s.Swimming, f.y, CityPaving.QuayDeck(sea));')}`);
+      }
+      const depth = await ev(`var b = c.${boat}; var at = c.Berth(c.BerthOff(b), out _); var bounds = new UnityEngine.Bounds(b.transform.position, UnityEngine.Vector3.zero); foreach (var r in b.GetComponentsInChildren<UnityEngine.Renderer>()) bounds.Encapsulate(r.bounds); float least = float.MaxValue; for (int i = -2; i <= 2; i++) { var q = b.transform.position + b.transform.forward * (b.design.length * 0.45f * i / 2f); least = UnityEngine.Mathf.Min(least, sea - Islands.Instance.HeightAt(new UnityEngine.Vector2(q.x, q.z))); } return string.Format(inv, "she reaches {0:0.00} m under the sea, the water {1:0.0} m deep at its shallowest along her", sea - bounds.min.y, least);`).catch((e) => 'not read: ' + e.message);
+      console.log(`city boats: the ${boat.toLowerCase()} laid at the quay and stepped ashore from, ${ok} of 5; ${depth}`);
+    }
+    await ev('s.TestLook(() => null); s.TestMove(UnityEngine.Vector2.zero); return 1;');
+  }
   if (args.includes('--walk')) {
     console.log(await ev('s.TestLook(() => null); s.Fly(false); s.Strand(c.QuayMiddle(), c.FacingInland); var net = new CityNetwork(p); var (a, b, metres) = net.Farthest(); var start = net.Nearest(p.quay); var route = net.Route(start, a); float toA = 0f; for (int k = 1; k < route.Count; k++) toA += (route[k] - route[k - 1]).magnitude; var ab = net.Route(a, b); for (int k = 1; k < ab.Count; k++) route.Add(ab[k]); var way = new System.Collections.Generic.List<UnityEngine.Vector3>(); var qe = c.QuayMiddle(); var (qf, qt) = CityPaving.QuayLine(p); way.Add(c.World(new UnityEngine.Vector3(qf.x, c.GroundLocal(qf), qf.y))); foreach (var r in route) way.Add(c.World(new UnityEngine.Vector3(r.x, c.GroundLocal(r), r.y))); CityWalk.Begin(way); return string.Format(inv, "the walk: from the quay to the street nearest it, {0:0} m by the streets to the farthest place from the market, then {1:0} m to the place farthest from that (the plan\'s: {2} points, {3:0} m in all)", toA, metres, way.Count, toA + metres);'));
     const t0 = Date.now();

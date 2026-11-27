@@ -7,7 +7,7 @@ using UnityEngine;
 public class CityScene : MonoBehaviour
 {
     public const int Seed = 13, StreetsAFrame = 12;
-    public const float OffshoreOff = 150f, ReadyAfter = 0.5f;
+    public const float OffshoreOff = 150f, ReadyAfter = 0.5f, QuayRoom = 0.4f, FrameLong = 16.6f;
     public const string Theme = "bone", SceneName = "City";
 
     public static CityScene Instance { get; private set; }
@@ -29,6 +29,13 @@ public class CityScene : MonoBehaviour
     MadeIslands made;
     PlacedIsland placed;
     bool laying, offshore, installed;
+    long[] costSince = new long[0];
+
+    public float SlowestArrivingMs { get; private set; }
+    public float SlowestSinceMs { get; private set; }
+    public string SlowestArriving { get; private set; } = "";
+    public string SlowestSince { get; private set; } = "";
+    public int FramesOver { get; private set; }
     Transform root;
 
     void Awake()
@@ -68,6 +75,7 @@ public class CityScene : MonoBehaviour
     void Update()
     {
         using var cost = Cost.Of("CityScene.Update");
+        Watch();
         if (placed == null) return;
         if (!offshore && GameClock.Time > ReadyAfter)
         {
@@ -102,8 +110,30 @@ public class CityScene : MonoBehaviour
         }
         if (Laid && !Arrived)
         {
+            Debug.Log("CITY the slowest frame arriving: " + SlowestArriving + "; frames over 16.6 ms so far " + FramesOver);
             Arrived = true;
             Arrive();
+        }
+    }
+
+    public string Phase => Plan == null ? "waiting for its plan" : !laying ? "raising its island" : !Laid ? "laying its streets" : "arrived";
+
+    void Watch()
+    {
+        float ms = GameClock.FrameTookSeconds * 1000f;
+        string parts = Cost.InAFrame(ref costSince, 3, 1.0, true);
+        if (GameClock.Time < ReadyAfter) return;
+        if (ms > FrameLong) FramesOver++;
+        string said = string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0:0.0} ms {1} at {2:0.0} s ({3})", ms, Phase, GameClock.Time, parts);
+        if (!Arrived && ms > SlowestArrivingMs)
+        {
+            SlowestArrivingMs = ms;
+            SlowestArriving = said;
+        }
+        else if (Arrived && ms > SlowestSinceMs)
+        {
+            SlowestSinceMs = ms;
+            SlowestSince = said;
         }
     }
 
@@ -168,6 +198,35 @@ public class CityScene : MonoBehaviour
                 if (b != null && b.IsTheRaft && !b.Stowed) return b;
             return null;
         }
+    }
+
+    public Boat Canoe
+    {
+        get
+        {
+            foreach (var b in Every<Boat>.All)
+                if (b != null && b.design.name == BoatDesign.Canoe.name && !b.ownRaft) return b;
+            return null;
+        }
+    }
+
+    public Boat Ship => OwnRafts.Instance != null ? OwnRafts.Instance.ship : null;
+
+    public float BerthOff(Boat b) => b.design.beam * 0.5f + QuayRoom;
+
+    public void LayAtQuay(Boat b)
+    {
+        var at = Berth(BerthOff(b), out var turn);
+        if (OwnRafts.Instance != null) OwnRafts.Instance.Lay(b, at, turn);
+        else
+        {
+            b.Stow(false);
+            b.Body.position = at;
+            b.Body.rotation = turn;
+            b.transform.SetPositionAndRotation(at, turn);
+        }
+        b.MakeFast(null, 0f);
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY {0} laid alongside the quay, {1:0.0} m off its side", b.name, BerthOff(b)));
     }
 
     void LayRaft(Vector3 at, Quaternion turn)

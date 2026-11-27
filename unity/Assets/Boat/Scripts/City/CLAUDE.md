@@ -9,8 +9,8 @@ islandmaker boats`; `menu` uses it (the Debug page's row); the player's code nev
 - **The scene:** `Scenes/Modules/City.unity` (`ModuleScenes`' "City", laid by `Boat > Build Sailing Test` beside the
   sailing test and in the build's scene list): the game's own sky, sea, under the sea, clouds, islands, building kit
   (`Land/Editor/KitPart`, split from the village's part), boats, boat physics, camera, player, helm, sound, robot figure
-  and net, and the city's part (`Editor/CityPart`, `Wanted` false, so never in the sailing test). No village, no start,
-  no sand, no own rafts or ship yet.
+  and net, and the city's part (`Editor/CityPart`, `Wanted` false, so never in the sailing test). No village, no start
+  and no sand; the own rafts' part brings the ship.
 - **Into it:** a build or the Editor started with `-city` goes there once the first scene loads (`CityStart`); the Debug
   page's "The city of bone, in its own scene" goes there alone and "Back to the world" comes back (a new start).
 - **`CityScene`:** on waking it has the island maker hand the islands' plan only the city's island (`MadeIslands.Only`,
@@ -42,7 +42,16 @@ islandmaker boats`; `menu` uses it (the Debug page's row); the player's code nev
   market and on to the place farthest from that (`CityNetwork.Farthest`; 1,652 m apart by the streets, the core's
   `CityPlanTests.TheRouteBetweenTheCitysTwoFarthestPlacesIsItsWalk`).
 
+- The boats at the quay (`city.mjs --boats`, `CityScene.LayAtQuay`; the scene holds the own rafts' part for the ship):
+  the raft, the canoe and the ship each laid alongside the quay's end and stepped ashore from (walked and jumped for the
+  quay's deck) 5 of 5; the ship reaches 2.2 m under the sea in water 3.6 m deep at its shallowest along her.
+- The slowest frames, named (not yet held; `CityScene.Watch`, a build started with `-city -city-walk` walks the route by
+  itself, `CityWalk.RouteOf`; Mac build at 2560x1440): arriving 821 ms at 0.6 s, the raft moved 100 km to the island
+  (`Boat.LateUpdate` 418 ms, the sky's cells 201 ms); after arriving 946 ms at 309 s with our own parts at 27 ms (the
+  hulls' step), the rest outside our code; on this Mac most frames are over 16.6 ms at 2560x1440 (its graphics card; the
+  bar is the PC's, C40).
+
 ## Not yet
 
-- Buildings (C39), the boats but the raft at the quay (the canoe and the ship), arriving under 16.6 ms and two players
+- Buildings (C39), arriving under 16.6 ms and two players
   (C40); the city in the world (after the user has walked the scene).

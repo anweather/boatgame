@@ -28,7 +28,7 @@ public static class ModuleScenes
     public static readonly Scene[] All =
     {
         new() { name = "SeaSky", parts = new[] { typeof(SkyPart), typeof(SeaPart), typeof(UnderSeaPart), typeof(CloudsPart) }, stand = () => new StandPart(new Vector3(0f, 6f, -4000f), new Vector3(0f, 0f, 0f)) },
-        new() { name = CityScene.SceneName, parts = new[] { typeof(SkyPart), typeof(SeaPart), typeof(UnderSeaPart), typeof(CloudsPart), typeof(IslandsPart), typeof(KitPart), typeof(BoatsPart), typeof(BoatPhysicsPart), typeof(CameraPart), typeof(SailorPart), typeof(HelmPart), typeof(SoundPart), typeof(RobotKitPart), typeof(NetPart), typeof(NetBoatsPart), typeof(CityPart) } },
+        new() { name = CityScene.SceneName, parts = new[] { typeof(SkyPart), typeof(SeaPart), typeof(UnderSeaPart), typeof(CloudsPart), typeof(IslandsPart), typeof(KitPart), typeof(BoatsPart), typeof(BoatPhysicsPart), typeof(OwnRaftsPart), typeof(CameraPart), typeof(SailorPart), typeof(HelmPart), typeof(SoundPart), typeof(RobotKitPart), typeof(NetPart), typeof(NetBoatsPart), typeof(CityPart) } },
         new() { name = "Island", parts = new[] { typeof(SkyPart), typeof(IslandsPart), typeof(CloudsPart) }, stand = () => StandPart.Facing(IslandPlan.Home(Sky.DefaultSeed).centre, 450f, 60f) },
     };
 
