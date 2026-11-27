@@ -821,12 +821,32 @@ public static class BoneKit
         }
         foreach (float z in new[] { zr0 + 0.5f, zr1 - 0.5f })
             KitBuildings.Slab(r, KitPart.Footing, Vertebra, new Vector3(px0, 0f, z - 0.3f), new Vector3(px1, 0.3f, z + 0.3f));
-        KitParts.Screen(r, null, Baleen, new Vector3(px0, 0f, 1.2f), true, px1 - px0, 2f, 6, 1, 0.1f);
-        KitParts.Screen(r, null, Baleen, new Vector3(px0, 0f, 1.8f), true, px1 - px0, 1.8f, 6, 1, 0.1f);
+        StoodPlates(r, px0, px1, 1.2f, 2f, r.seed);
+        StoodPlates(r, px0 + 0.15f, px1 - 0.15f, 1.9f, 1.8f, r.seed + 1);
         KitParts.Footing(r, Vertebra, new Vector3((sx0 + sx1) * 0.5f, 0f, 1.8f), 0.7f, 0.55f, r.seed, 7);
         r.Door(cx, 3f, 3f, 0f);
         r.Block(SolidShape.Prism, Rib, new Vector3(0.4f, 0f, 2.8f), new Vector3(w - 0.4f, 0.8f + rise + 0.4f, d - 0.6f));
         r.Block(SolidShape.Box, Vertebra, new Vector3(sx0, 0f, zr0), new Vector3(w - 1.1f, 1f, zr1));
+    }
+
+    const int StoodPlateGrowth = 113;
+    const float StoodPlateGap = 0.16f, StoodPlateShortest = 0.7f;
+
+    static void StoodPlates(KitRecipe r, float x0, float x1, float z, float high, int seed)
+    {
+        KitBuildings.Slab(r, KitPart.Footing, Rib, new Vector3(x0, 0f, z - 0.12f), new Vector3(x1, 0.14f, z + 0.12f));
+        r.Begin(KitPart.Screen, Baleen);
+        int n = Mathf.FloorToInt((x1 - x0 + StoodPlateGap) / (PlateWide + StoodPlateGap));
+        float from = (x0 + x1 - (n * (PlateWide + StoodPlateGap) - StoodPlateGap)) * 0.5f;
+        for (int i = 0; i < n; i++)
+        {
+            float u = Seeded.Unit(seed, StoodPlateGrowth, i);
+            if (u < 0.12f) continue;
+            float a = from + i * (PlateWide + StoodPlateGap), top = high * Mathf.Lerp(StoodPlateShortest, 1f, u);
+            float lean = (Seeded.Unit(seed, StoodPlateGrowth + 1, i) - 0.5f) * 8f;
+            r.Add(SolidShape.Box, Baleen, new Vector3(a + PlateWide * 0.5f, 0.14f + top * 0.5f, z), new Vector3(PlateWide, top, PlateThick * 2f), Quaternion.Euler(lean * 0.4f, 0f, lean));
+        }
+        KitBuildings.Slab(r, KitPart.Beam, Rib, new Vector3(x0, high * 0.55f, z - 0.16f), new Vector3(x1, high * 0.55f + 0.08f, z - 0.08f));
     }
 
     static void BoneCarver(KitRecipe r)
