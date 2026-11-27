@@ -238,6 +238,10 @@ Shown that today's world (seed 1) has no bone city and that the chalk city, Rik,
 - Asked how common the side-on house should be: "we can have empty plots too ... we shouldn't try to fill every single plot of land. There should be some empty space in the city, open space like a park or something for the kids to play in, the bone people's kids." So a city's plan leaves some plots unbuilt and lays open places, a play place for children among them. (The curator's reading for the side-on house: no plot is filled with a form only because nothing else fits; a shallow plot may stay open, which brings the side-on house down toward a quarter. C50.)
 - The children's play place: one small open green in each residential quarter, about the size of three or four house plots, with simple play things of the city's own stuff (for bone: a rib swing, vertebra stepping stones); several across a city. Not one large park.
 
+## Answers that belong to no one city (the user, 2026-11-27)
+
+- A city with no shore low enough for a ship yard (a cliff city such as Nir) has no yard, and its plan says so; no cave slip, no yard outside the city.
+
 ## Releases
 
 - 2026-11-24: `v0.0.11-alpha` published at the user's word on 9c67f93a, and `main` moved to it; its slow set: guards 15
