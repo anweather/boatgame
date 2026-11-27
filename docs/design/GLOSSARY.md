@@ -209,6 +209,20 @@ and the sailing word follows once in brackets.
   waterfront's people work at the nearest. People call one "the landing". Not a **landing** (a beach an island can be
   come in to).
 
+**Slip**, its **head**, **bed**, **ways** and **foot**, and the **way out**
+: A great city's yard as ground (C42, `CityYard`, `CityPlan.slip`): a slip runs from its **head** at the street, at the
+  quay's height or over it, down its **bed** (the yard's plot, where the ship lies on her keel blocks and is built, at 1
+  in 24, or steeper to 1 in 9 where the head stands high) and on down the **ways** she is launched along (1 in 8) to its
+  **foot** in water of her draught (2.9 m) and a little more, with a pocket of that depth beyond. The **way out** is water
+  of her draught all the way from the foot to the city's anchorage and the open sea; where there is none the yard's way
+  is **dredged**. The giant's floating pontoon and the hulks' breaking yard hold her afloat. Not a **berth** (a hulk's
+  place in the city of hulks).
+
+**Square** (a city's)
+: An open place in a great city where people gather, laid by its plan and paved in play as one (C42, a `CityArea`
+  of kind `market`): each city's design says how many it promises (its `plan.md`, "Squares promised"); today every
+  city's one is its market.
+
 **The sea's reach**, **embankment**, **boardwalk** and **mooring**
 : How high the sea runs up a great city's shore (C41, `CityShore`): the game has no tide, so it is the surf's highest
   run-up, 1.2 m (0.4 of a 4 m sea), less only inside a reef away from the channel the city dredged through it. No street,

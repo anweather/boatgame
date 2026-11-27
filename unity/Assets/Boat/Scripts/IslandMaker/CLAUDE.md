@@ -300,6 +300,28 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   (`CityShore.Undo`). Nothing is moved. Tests: `CityShoreTests` (long, four seeds of each theme); tool: `shore [seed:which
   ... | all] [--before] [--wet] [--png <folder> <tag>]` (core/Islands); the table and pictures:
   `docs/design/studies/C41/README.md`.
+- **The yard reaches the water, the squares, the doors (C42, the Mac's finding on the bone city in play):** `CityYard`.
+  A yard (not the giant's pontoon or the hulks' breaking yard, which float) is placed with its back to the sea
+  (`CityYard.Slips`: its head on land no higher than `HeadMost`, the middle of its plot on land (`OnLand`), and the run of
+  its ways and `Beyond` past them all sea and free; `KeepRun` keeps that water clear of later plots), first by the old
+  places, then anywhere along the city's shore (`CityLayouts.YardOnShore`: from three points every 3 degrees, turned up to
+  40 degrees); a yard's plot is exempt from `Fits`' wet and rise rules, as its slip grades it. At the end of the laying
+  (before `CityShore.Raise`) `CityYard.Lay` makes `plan.slip` (`CitySlip`) and lays its ground as an `EarthworkKind.Slip`:
+  the head at the quay's height or over it, the bed along the plot at `BedGrade` (1 in 24; to `BedSteepest` 1 in 9 where
+  the head stands high, so the bed comes down to the quay's height), the ways at `WaysGrade` (1 in 8) to the foot at
+  `FootDepth` (her draught and `FootBelow`), and a pocket of that depth `Beyond` it; then `WayOut` (a search of the water of
+  her draught on a 4 m grid from the foot to the line from the city's anchorage, `plan.anchorage`, to the open sea), and
+  where there is none `Dredge` cuts the water's shortest way to it (`EarthworkKind.Dredge`, never under a plot or on
+  land). `CitySlip` says where the ship lies (`shipFrom`, `shipTo`, from the kit recipe's ship's room) and her keel's
+  heights there. `CityYard.Undo` takes a laying's slip and dredges off again. Every city's market is laid as a **square**
+  (`CityYard.Squares`, a `CityArea` of kind `market`; the market's circle is kept before the great building is placed and
+  again when a street is lifted, so nothing stands in it but the hulks' flagship, whose deck it is); each city's
+  `plan.md` says how many squares it promises (`Squares promised`, `CityYard.PromisedSquares`). After the raising,
+  `CityYard.DoorQuays` lays a quay before every door whose step (`DoorStep` 1 m out) lies under the sea's reach and on no
+  quay or boardwalk (`OverWater`): heaped earth from the door to its street at the quay's height (a `CityEdge` with
+  `door`, walled with moorings where a boat floats alongside; a boardwalk on the giant and in the stilt city). Tests:
+  `CityYardTests` (long, the 36 cities of `CityShoreTests`); tool: `yards [seed:which ... | all] [--png <folder> <tag>]`;
+  the study: `docs/design/studies/C42/README.md`.
 - **The great cities' buildings** (C31): `City/` holds each city's building types and furniture as building kit
   recipes, their looks from the biomes' entries, and a whole city's cost; `unity/docs/building-kit.md` has the detail,
   `CityBuildingsTests` the rules, `buildings <city|all> [folder]` the sheets.
@@ -400,7 +422,7 @@ The plan is all plain data. Unity raises, for a city within its whole step: each
 and size at `plot.Building` (its front along `plot.front`, at `plot.floor`), open ones with insides; each street as a
 paved band at its points' heights (only the main street is cut into the ground; the giant's are laid on the hide; the
 hulks' are deck planks at the sea's height; a `Boardwalk` stretch of `plan.waterfront` a deck at its heights on posts,
-a `Quay` stretch's wall along its `edge` and its moorings, C41); the floating quays, the bank, the pans, the caps; the
+a `Quay` stretch's wall along its `edge` and its moorings, C41; a door's quay, `CityEdge.door`, the same, C42); the yard's slip on its ground, the yard's building laid down its bed and the ship's cradle at `plan.slip`'s `shipFrom` to `shipTo` at her keel's heights (C42); the market's square (`CityArea` of kind `market`; a pan or a cap is not a square); the floating quays, the bank, the pans, the caps; the
 furniture by kind; the signs with their words and pictures; and, for the hulks, every berth set on the sea's height each frame (`DeckAt`). Each
 building type is raised from its kit recipe (`BuildingType.kit` in `KitBuildings.City(kitCity)`), sized to the plot.
 

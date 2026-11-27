@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A great city's ship yard reaching the water (C42): the slip is ground that runs from its head at the street (at the quay's height or over it) down into the water: the berth, where the ship lies and is built, along the yard's plot at BerthGrade (steeper, to BerthSteepest, where its head stands high, so the berth comes down to the quay's height), then the ways she is launched down at the grade that brings them to her draught (ShipAccess.Draft) and FootBelow at its foot, a pocket of that depth Beyond it (an EarthworkKind.Slip), and on out by water of that depth to the city's anchorage and the open sea beyond it (WayOut, over a grid of Step); where it does not, the yard's run is dredged (an EarthworkKind.Dredge cut along the water's shortest way to deep water). The plan's slip (CitySlip) says where the ship lies on it, her keel's heights, the foot's depth and the way out. The floating pontoon and the hulks' breaking yard hold her afloat: their foot is their seaward end. Squares: every city's market is laid as an open square (CityArea of kind Square), what each city's design promises (docs/design/cities/<kit>/plan.md, its Squares line). Doors: a door whose step lies under the sea's reach (CityShore) and on no quay or boardwalk opens onto a quay laid before it at the quay's height (DoorQuays: heaped earth to its street, walled where a boat floats alongside).
+// A great city's ship yard reaching the water (C42): the slip is ground that runs from its head at the street (at the quay's height or over it) down into the water: the bed, where the ship lies and is built, along the yard's plot at BedGrade (steeper, to BedSteepest, where its head stands high, so the bed comes down to the quay's height), then the ways she is launched down at the grade that brings them to her draught (ShipAccess.Draft) and FootBelow at its foot, a pocket of that depth Beyond it (an EarthworkKind.Slip), and on out by water of that depth to the city's anchorage and the open sea beyond it (WayOut, over a grid of Step); where it does not, the yard's run is dredged (an EarthworkKind.Dredge cut along the water's shortest way to deep water). The plan's slip (CitySlip) says where the ship lies on it, her keel's heights, the foot's depth and the way out. The floating pontoon and the hulks' breaking yard hold her afloat: their foot is their seaward end. Squares: every city's market is laid as an open square (CityArea of kind Square), what each city's design promises (docs/design/cities/<kit>/plan.md, its Squares line). Doors: a door whose step lies under the sea's reach (CityShore) and on no quay or boardwalk opens onto a quay laid before it at the quay's height (DoorQuays: heaped earth to its street, walled where a boat floats alongside).
 public sealed class CitySlip
 {
     public CityPlot yard;
@@ -15,7 +15,7 @@ public sealed class CitySlip
 
 public static class CityYard
 {
-    public const float Step = 4f, BerthGrade = 1f / 24f, BerthSteepest = 1f / 9f, WaysGrade = 1f / 8f, FootBelow = 0.3f, Beyond = 8f, DredgeHalf = 10f, DredgeBelow = 0.6f, DoorStep = 1f, DoorHalf = 2f, PlotClear = 2f, OnLand = 0.5f;
+    public const float Step = 4f, BedGrade = 1f / 24f, BedSteepest = 1f / 9f, WaysGrade = 1f / 8f, FootBelow = 0.3f, Beyond = 8f, DredgeHalf = 10f, DredgeBelow = 0.6f, DoorStep = 1f, DoorHalf = 2f, PlotClear = 2f, OnLand = 0.5f;
     public const string Square = "market";
 
     public static float FootDepth => ShipAccess.Draft + FootBelow;
@@ -32,11 +32,11 @@ public static class CityYard
 
     public static float HeadHeight(float ground) => Mathf.Max(ground, CityPlans.Freeboard);
 
-    public static float GradeOf(float head, float berth) => Mathf.Clamp((head - CityPlans.Freeboard) / berth, BerthGrade, BerthSteepest);
+    public static float GradeOf(float head, float bed) => Mathf.Clamp((head - CityPlans.Freeboard) / bed, BedGrade, BedSteepest);
 
-    public static float HeadMost(float berth) => CityPlans.Freeboard + berth * BerthSteepest;
+    public static float HeadMost(float bed) => CityPlans.Freeboard + bed * BedSteepest;
 
-    public static float Run(float head, float berth) => berth + Mathf.Max(0f, (head - berth * GradeOf(head, berth) + FootDepth) / WaysGrade);
+    public static float Run(float head, float bed) => bed + Mathf.Max(0f, (head - bed * GradeOf(head, bed) + FootDepth) / WaysGrade);
 
     public static float SlopeAt(Earthwork slip, float along)
     {

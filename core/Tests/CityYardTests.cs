@@ -71,11 +71,11 @@ public class CityYardTests
                 last = h;
             }
             Assert.Less(shape.Height(slip.head + slip.along * (run - 1f)), -ShipAccess.Draft, $"{what}: under her draught at its foot");
-            Assert.GreaterOrEqual(CityYard.GradeOf(slip.headHeight, yard.depth), CityYard.BerthGrade - 1e-5f, what);
-            Assert.LessOrEqual(CityYard.GradeOf(slip.headHeight, yard.depth), CityYard.BerthSteepest + 1e-5f, what);
+            Assert.GreaterOrEqual(CityYard.GradeOf(slip.headHeight, yard.depth), CityYard.BedGrade - 1e-5f, what);
+            Assert.LessOrEqual(CityYard.GradeOf(slip.headHeight, yard.depth), CityYard.BedSteepest + 1e-5f, what);
             float from = Vector2.Dot(slip.shipFrom - slip.head, slip.along), to = Vector2.Dot(slip.shipTo - slip.head, slip.along);
-            Assert.That(from, Is.GreaterThanOrEqualTo(0f), $"{what}: the ship lies on the berth");
-            Assert.LessOrEqual(to, yard.depth + 1e-3f, $"{what}: the ship lies on the berth");
+            Assert.That(from, Is.GreaterThanOrEqualTo(0f), $"{what}: the ship lies on the bed");
+            Assert.LessOrEqual(to, yard.depth + 1e-3f, $"{what}: the ship lies on the bed");
             Assert.GreaterOrEqual(to - from, KitRecipe.ShipNeeds.z - 0.1f, $"{what}: the ship's length on it");
             Assert.Greater(slip.keelFrom, slip.keelTo, $"{what}: her keel falls toward the water");
             Assert.Greater(slip.keelFrom, 0f, $"{what}: her bow over the sea");
@@ -92,7 +92,7 @@ public class CityYardTests
         float laid = CityYard.Depth(shape, end);
         CityYard.Undo(shape);
         float natural = CityYard.Depth(shape, end);
-        TestContext.Out?.WriteLine($"Mawas's {plan.shipyard.type.name}: the water at its berth's end {laid:0.00} m on its slip, {natural:0.00} m on the island's own ground");
+        TestContext.Out?.WriteLine($"Mawas's {plan.shipyard.type.name}: the water at its bed's end {laid:0.00} m on its slip, {natural:0.00} m on the island's own ground");
         Assert.Less(natural, ShipAccess.Draft, "the ground left as it was holds no ship at the yard's end");
         Assert.IsNotNull(Faults(new CityPlan { theme = plan.theme, anchorage = plan.anchorage, centre = plan.centre, radius = plan.radius, slip = new CitySlip { foot = end } }, shape));
     }
