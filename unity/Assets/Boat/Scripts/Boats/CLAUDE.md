@@ -286,6 +286,10 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   rower still falls off (-0.4 knots by the kept line's helm, 0.3 held 5 minutes by a second player at the wheel):
   `ShipOarsTests.SheTurnsAndStopsByOarsAndMakesWayIntoTheWind` still fails, the owner's to rule (the boat study, B343).
   `node tools/check/sailing.mjs wheel` (`QuickRun.ShipHeldIntoTheWind`, `ShipTurnedByOarsAndWheel`).
+  In play (`tools/measure/boats/wheel-oars.mjs`, Mac, Editor): one rower from rest with the wheel hard over, the side the
+  bow turns toward backed (-0.8 to -0.98) and the other pulling, she turned 90 degrees in 120 s and 57 m (2.0 of her
+  lengths); with the wheel centred, 8 degrees in 180 s. One rower moves her under 0.6 knots, so the wheel's share never
+  fades in that run (it is `Oars.WheelShare`'s, held by the core).
 - **The ship's mooring (B282):** the Debug page's ship (`OwnRafts.LayShip`) is laid at a mooring off the dock's head:
   a pile (`The ship's mooring`, a kit post with a `Bollard` on it, made the first time she is laid) where the water is
   deeper than her draft by `ShipUnderKeel` (0.5 m) at the lowest sea (`LowestSea`, 0.5 m under the sea's level: half
