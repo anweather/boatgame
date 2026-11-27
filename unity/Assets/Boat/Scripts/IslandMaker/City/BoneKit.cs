@@ -606,6 +606,7 @@ public static class BoneKit
         KitType.Piece("wall", "yard wall", 4f, 0.6f, YardWall, "whole vertebrae laid in two or three courses with their round ends out, one now and then gone from the top"),
         KitType.Piece("line", "drying line", 3.6f, 0.4f, DryingLine, "two rib posts and a rib rail with the catch hung split on it to dry, silver-grey"),
         KitType.Piece("heap", "midden", 2.6f, 1.8f, Midden, "a low heap of grey shingle and spent bone behind the houses, a rib or two lying on it"),
+        KitType.Piece("kerb", "quay kerb", 4f, 0.45f, QuayKerb, "a single course of whole vertebrae laid end to end along a quay's or a fill's edge by the water, one now and then gone"),
         KitType.Piece("rack", "kelp rack", 5.6f, 1.6f, KelpRack, "a short trestle of rib arches with a rib ridge and rails, hung with kelp: kelp racks hang everywhere"),
     };
 
@@ -644,6 +645,22 @@ public static class BoneKit
                 tallest = Mathf.Max(tallest, dia);
             }
             y += tallest * 0.9f;
+        }
+        r.Bones = BoneForm.Fitted;
+    }
+
+    static void QuayKerb(KitRecipe r)
+    {
+        r.Begin(KitPart.Wall, Vertebra);
+        r.Bones = BoneForm.AlongX;
+        float x = 0.05f;
+        int k = 0;
+        while (x < r.frontage - 0.25f)
+        {
+            float u = Seeded.Unit(r.seed, FrontGrowth + 80 + k++), len = Mathf.Lerp(0.4f, 0.6f, u), dia = Mathf.Lerp(0.3f, 0.4f, u);
+            len = Mathf.Min(len, r.frontage - x);
+            if (u >= 0.06f) r.Add(SolidShape.Box, Vertebra, new Vector3(x + len * 0.5f, dia * 0.5f, r.depth * 0.5f), new Vector3(len, dia, Mathf.Min(r.depth, dia)), Quaternion.Euler(0f, (u - 0.5f) * 12f, 0f));
+            x += len + 0.05f;
         }
         r.Bones = BoneForm.Fitted;
     }

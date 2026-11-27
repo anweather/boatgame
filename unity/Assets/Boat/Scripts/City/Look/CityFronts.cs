@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A city's streets fronted (C51, the curator from the bone city's pictures: "a camp on a lawn"): along each side of every street, wherever no building or made thing stands at its edge, the city's own front pieces (KitBuildings.Fronts: the bone city's rib fence, yard wall, drying line, midden and kelp rack) are laid end to end just off the edge, their backs to it, when the stretch lies between two buildings on that side no more than RowGap apart (a house row), along a street with HouseLaneHouses houses or more on it (both sides: the row's yards and the backs of the next row's, the plan's houses standing on one side of each rib) or along a major road (the guide: "kelp racks hang everywhere"); never on another street or within Clear of it, before a door (DoorWay out from it, DoorBeside either side), on a plot that has no building (an open plot's), in the market and MarketOff round it, on a plan's street thing, or where the ground is under the sea's line and OnLand; each piece on the ground at its middle and carried down (CityBlocks.CarryDown), drawn with the buildings from their recipes and counted in CityBlocks.made, so the fronted share counts it. Plain; the scene lays it.
+// A city's streets fronted (C51, the curator from the bone city's pictures: "a camp on a lawn"): along each side of every street, wherever no building or made thing stands at its edge, the city's own front pieces (KitBuildings.Fronts: the bone city's rib fence, yard wall, drying line, midden and kelp rack) are laid end to end just off the edge, their backs to it, when the stretch lies between two buildings on that side no more than RowGap apart (a house row), along a street with HouseLaneHouses houses or more on it (both sides: the row's yards and the backs of the next row's, the plan's houses standing on one side of each rib) or along a major road (the guide: "kelp racks hang everywhere"); never on another street or within Clear of it, before a door (DoorWay out from it, DoorBeside either side), on a plot that has no building (an open plot's), in the market and MarketOff round it, on a plan's street thing, or where the ground is under the sea's line and OnLand; each piece on the ground at its middle and carried down (CityBlocks.CarryDown), drawn with the buildings from their recipes and counted in CityBlocks.made, so the fronted share counts it. On the quay's deck (Quay): a kerb of the city's quay kerb along both its edges from QuayKerbFrom, KerbGap between pieces where boats tie, a drying line and the quay's goods (three baleen chests, one on another, a stool, a harpoon rack) at its landward end; and along a major road whose edge falls to the water (its fill's top by the sea), the quay kerb just inside its edge (KerbIn). Plain; the scene lays it.
 public sealed class CityFronts
 {
-    public const float Step = 1f, Off = 0.4f, Apart = 0.25f, RowGap = 30f, Clear = 1.5f, OnLand = 0.3f, MarketOff = 4f, Taken = 0.6f, DoorWay = 4f, DoorBeside = 0.6f, Cell = 8f, Shortest = 1.2f;
+    public const float Step = 1f, Off = 0.4f, Apart = 0.25f, RowGap = 30f, Clear = 1.5f, OnLand = 0.3f, MarketOff = 4f, Taken = 0.6f, DoorWay = 4f, DoorBeside = 0.6f, KerbIn = 0.35f, KerbLong = 5f, KerbGap = 1.2f, QuayKerbFrom = 4f, Cell = 8f, Shortest = 1.2f;
     public const int SeedFrom = 141, RowLook = 3;
 
     public readonly SortedDictionary<string, float> metres = new();
@@ -54,6 +54,7 @@ public sealed class CityFronts
             }
         }
         foreach (var t in plan.furniture) Put((t.at, Vector2.up, 0.1f, 0.1f));
+        Quay(plan, blocks, city, kinds, sea);
         foreach (var s in plan.streets)
             for (int sd = -1; sd <= 1; sd += 2)
                 Side(plan, blocks, ground, sea, s, sd, built, kinds, city);
@@ -96,6 +97,7 @@ public sealed class CityFronts
         bool houses = CityBlocks.HousesOn(plan, s) >= CityBlocks.HouseLaneHouses;
         var free = new bool[n];
         var housed = new bool[n];
+        var water = new bool[n];
         for (int i = 0; i < n; i++)
         {
             At(line, along, (i + 0.5f) * Step, out var m, out var dir);
@@ -103,6 +105,25 @@ public sealed class CityFronts
             var edge = m + outward * s.way.halfWidth;
             housed[i] = Housed(built, edge, m, outward);
             free[i] = Free(plan, s, ground, sea, edge + outward * Off, edge + outward * (Off + 0.8f));
+            var inside = edge - outward * KerbIn;
+            water[i] = s.rank == RoadRank.Major && !housed[i] && ground(edge + outward * (Off + 0.8f)) < sea + OnLand && ground(inside) >= sea + OnLand && !Near(inside, Taken) && (plan.marketRadius <= 0f || (inside - plan.market).magnitude > plan.marketRadius + MarketOff);
+        }
+        for (int a0 = 0; a0 < n;)
+        {
+            if (!water[a0]) { a0++; continue; }
+            int b0 = a0;
+            while (b0 < n && water[b0]) b0++;
+            for (float t = a0 * Step + Apart; t + Shortest < b0 * Step; t += KerbLong + KerbGap)
+            {
+                float len = Mathf.Min(KerbLong, b0 * Step - t);
+                At(line, along, t, out var ka, out var da);
+                At(line, along, t + len, out var kb, out var db);
+                var pa = ka + new Vector2(-da.y, da.x) * (sd * (s.way.halfWidth - KerbIn));
+                var pb = kb + new Vector2(-db.y, db.x) * (sd * (s.way.halfWidth - KerbIn));
+                var kerb = Kind(kinds, "quay kerb");
+                if (kerb != null) Place(blocks, ground, city, kerb, pa, pb, (new Vector2(da.y, -da.x) + new Vector2(db.y, -db.x)) * sd, float.NaN, Mathf.FloorToInt(Seeded.Unit(SeedFrom, Mathf.RoundToInt(pa.x * 4f), Mathf.RoundToInt(pa.y * 4f)) * 1e6f));
+            }
+            a0 = b0;
         }
         int a = 0;
         while (a < n)
@@ -185,10 +206,82 @@ public sealed class CityFronts
         }
     }
 
+    static KitType Kind(KitType[] kinds, string name)
+    {
+        foreach (var k in kinds) if (k.name == name) return k;
+        return null;
+    }
+
+    bool Place(CityBlocks blocks, System.Func<Vector2, float> ground, string city, KitType kind, Vector2 pa, Vector2 pb, Vector2 toward, float y, int seed)
+    {
+        var chord = pb - pa;
+        float run = chord.magnitude;
+        if (run < Shortest) return false;
+        var dir = chord / run;
+        var front = new Vector2(dir.y, -dir.x);
+        if (Vector2.Dot(front, toward) < 0f) front = -front;
+        var side = new Vector2(front.y, -front.x);
+        var corner = Vector2.Dot(-side, dir) > 0f ? pa : pb;
+        var recipe = KitBuildings.Front(city, kind, run, seed);
+        if (recipe == null) return false;
+        var mid = corner - side * (run * 0.5f) - front * (kind.depth * 0.5f);
+        var at = new Vector3(corner.x, float.IsNaN(y) ? ground(mid) : y, corner.y);
+        blocks.kits.Add(new CityBlocks.Laid(recipe, at, Quaternion.LookRotation(new Vector3(-front.x, 0f, -front.y)), false));
+        blocks.Made(recipe, at, front, false);
+        Put(blocks.made[blocks.made.Count - 1]);
+        if (float.IsNaN(y)) blocks.carried += CityBlocks.CarryDown(recipe, at, front, false, ground);
+        metres.TryGetValue(kind.name, out float m);
+        metres[kind.name] = m + run;
+        pieces++;
+        return true;
+    }
+
+    public int onQuay;
+
+    void Quay(CityPlan plan, CityBlocks blocks, string city, KitType[] kinds, float sea)
+    {
+        var (from, to) = CityPaving.QuayLine(plan);
+        float len = (to - from).magnitude;
+        if (len < 4f) return;
+        var dir = (to - from) / len;
+        var across = new Vector2(dir.y, -dir.x);
+        float half = CityPaving.QuayWide * 0.5f, deck = CityPaving.QuayDeck(sea);
+        var kerb = Kind(kinds, "quay kerb");
+        int seed = Mathf.FloorToInt(Seeded.Unit(SeedFrom, Mathf.RoundToInt(from.x * 4f), Mathf.RoundToInt(from.y * 4f)) * 1e6f);
+        if (kerb != null)
+            for (int sd = -1; sd <= 1; sd += 2)
+                for (float t = QuayKerbFrom; t + Shortest < len; t += KerbLong + KerbGap)
+                {
+                    float l = Mathf.Min(KerbLong, len - t);
+                    var off = across * (sd * (half - KerbIn));
+                    if (Place(blocks, null, city, kerb, from + dir * t + off, from + dir * (t + l) + off, -across * sd, deck, seed + Mathf.RoundToInt(t) * 2 + sd)) onQuay++;
+                }
+        var line = Kind(kinds, "drying line");
+        if (line != null)
+        {
+            var off = across * (half - KerbIn - 1f);
+            if (Place(blocks, null, city, line, from + dir * (QuayKerbFrom + 1f) + off, from + dir * (QuayKerbFrom + 1f + line.frontage) + off, -across, deck, seed + 7)) onQuay++;
+        }
+        var goods = new[] { "baleen chest", "baleen chest", "baleen chest", "vertebra stool", "harpoon rack" };
+        for (int i = 0; i < goods.Length; i++)
+        {
+            var piece = KitBuildings.Furniture(city, goods[i]);
+            if (piece == null) continue;
+            float t = QuayKerbFrom + 1.2f + i * 1.3f;
+            var at2 = from + dir * t - across * (half - KerbIn - 1.2f);
+            var front = across;
+            var side = new Vector2(front.y, -front.x);
+            var corner = at2 + side * (piece.frontage * 0.5f) + front * (piece.depth * 0.5f);
+            blocks.kits.Add(new CityBlocks.Laid(piece, new Vector3(corner.x, deck + (i == 2 ? 0.62f : 0f), corner.y), Quaternion.LookRotation(new Vector3(-front.x, 0f, -front.y)), false));
+            blocks.Made(piece, new Vector3(corner.x, deck, corner.y), front, false);
+            onQuay++;
+        }
+    }
+
     public string Said()
     {
         var sb = new System.Text.StringBuilder();
         foreach (var kv in metres) sb.Append(string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0} {1:0} m, ", kv.Key, kv.Value));
-        return sb.Append(pieces).Append(" pieces").ToString();
+        return sb.Append(pieces).Append(" pieces, ").Append(onQuay).Append(" on the quay's deck").ToString();
     }
 }

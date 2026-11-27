@@ -302,6 +302,13 @@ islandmaker boats`; `menu` uses it (the Debug page's row); the player's code nev
   the sea's line or `ReachBeyond` past its radius, smoothed; Mawas out to 50 m from 30) at `SquareOver` (0.15 m: the
   streets' kerbs showed through it as white dashes at 0.08), and the island's plan keeps its grass off the square and
   `CityBare.SquareBeyond` (20 m) round it; the market carried down as the rest.
+- **The quay's deck** (`CityFronts.Quay`): the bone city's quay kerb (`BoneKit` "quay kerb", a course of vertebrae laid
+  end to end) along both its edges from `QuayKerbFrom` (4 m) in 5 m pieces with `KerbGap` (1.2 m) between where boats
+  tie, a drying line and the quay's goods at its landward end (three baleen chests, one on another, a stool, a harpoon
+  rack), laid on the deck's height; along a major road whose edge falls to the water, the kerb just inside its edge
+  (`KerbIn`). Mawas: 16 things on the deck. The works by the water stand where the plan put them (the fish landing 25 m
+  along the shore from the quay, the kelp drying racks 124 m, the try-works 178 m): moving them onto the quay is the
+  plan's zoning, not done.
 - Five more pictures (`walk-1` to `walk-5`): at eye height along the route from the quay to the market and on to the
   house lane.
 
