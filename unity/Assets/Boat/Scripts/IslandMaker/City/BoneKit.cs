@@ -360,24 +360,46 @@ public static class BoneKit
 
     static void TryWorks(KitRecipe r)
     {
-        float w = r.frontage - 1f, d = r.depth - 1f, x0 = 0.5f, z0 = 0.5f;
+        var v = r.variant;
+        float grown = Seeded.Unit(r.seed, WorksGrowth), other = Seeded.Unit(r.seed, WorksGrowth + 1);
+        float w = r.frontage - 1f, d = r.depth - 1f, x0 = 0.5f, z0 = 0.5f, rise = Mathf.Lerp(3.3f, 3.7f, grown), mid = x0 + w * 0.5f;
         KitParts.Floor(r, Shingle, new Vector3(x0, 0f, z0), new Vector3(x0 + w, 0.08f, z0 + d));
         r.floor = 0.08f;
-        for (float z = z0 + 0.4f; z < z0 + d; z += (d - 0.8f) / 2f)
-            KitParts.Arch(r, Rib, null, x0 + 0.3f, x0 + w - 0.3f, z, 0.3f, 0f, 0f, 4.2f, 0.3f);
-        KitParts.Screen(r, null, Kelp, new Vector3(x0 + 0.3f, 4.2f, z0 + 0.4f), true, w - 0.6f, 0.1f, 4, 1, d - 0.8f);
-        KitParts.Tower(r, Vertebra, null, new Vector3(x0 + w * 0.5f, 0.08f, z0 + d - 1f), 1f, 1f, 5.5f, TowerHead.None, 0f);
-        r.Door(x0 + w * 0.5f, w - 1.6f, 3.5f, z0);
+        float front = z0 + 0.4f, back = z0 + d - 0.4f;
+        for (int i = 0; i < 3; i++)
+        {
+            float z = front + (back - front) * i / 2f;
+            bool end = i != 1;
+            KitBuildings.Slab(r, KitPart.Footing, Vertebra, new Vector3(x0, 0f, z - 0.35f), new Vector3(x0 + 0.7f, 0.45f, z + 0.35f));
+            KitBuildings.Slab(r, KitPart.Footing, Vertebra, new Vector3(x0 + w - 0.7f, 0f, z - 0.35f), new Vector3(x0 + w, 0.45f, z + 0.35f));
+            KitParts.Arch(r, Rib, null, x0 + 0.35f + (end ? 0f : UnderKelp), x0 + w - 0.35f - (end ? 0f : UnderKelp), z, 0.32f, 0.45f, 0f, rise - 0.45f - (end ? 0f : UnderKelp), 0.32f);
+        }
+        float roofFrom = front + 0.2f, roofDeep = back - front - 0.4f;
+        KitParts.ShingleRoof(r, Kelp, null, new Vector3(x0 + 0.1f, 0f, roofFrom), w - 0.2f, roofDeep, rise + 0.15f, true, 1f, 6);
+        KelpCourses(r, x0 + 0.1f, w - 0.2f, roofFrom, roofDeep, rise + 0.15f, 2 + v.age % 2, false);
+        float stackX = mid + (other < 0.5f ? -1f : 1f) * w * 0.18f, stackZ = z0 + d - 0.05f, high = Mathf.Lerp(5.2f, 5.8f, other);
+        r.Begin(KitPart.Footing, Vertebra);
+        int drums = Mathf.RoundToInt(high / WorksDrum);
+        for (int k = 0; k < drums; k++)
+        {
+            float size = 1.05f - 0.3f * k / drums;
+            r.Add(SolidShape.Round, k >= drums - 2 ? Baleen : Vertebra, new Vector3(stackX, 0.08f + WorksDrum * (k + 0.5f), stackZ), new Vector3(size, WorksDrum + 0.04f, size), Quaternion.Euler(0f, k * 31f, 0f));
+        }
+        r.Door(mid, w - 1.6f, 3.5f, z0);
+        r.Place(KitBuildings.Furniture(Id, "harpoon rack"), other < 0.5f ? x0 + w - 1.4f : x0 + 1.4f, z0 + d - 0.8f, 180f);
         r.Inside = true;
         var pot = KitBuildings.Furniture(Id, "try-pot hearth");
         r.Place(pot, x0 + w * 0.3f, z0 + d * 0.5f, 0f);
         r.Place(pot, x0 + w * 0.7f, z0 + d * 0.5f, 0f);
         r.Place(KitBuildings.Furniture(Id, "vertebra stool"), x0 + w * 0.5f, z0 + d * 0.5f + 1.3f, 0f);
         r.Place(KitBuildings.Furniture(Id, "baleen chest"), x0 + 1f, z0 + d - 1f, 0f);
-        r.Place(KitBuildings.Furniture(Id, "harpoon rack"), x0 + w - 1.4f, z0 + d - 0.8f, 180f);
         r.Inside = false;
-        r.Block(SolidShape.Prism, Rib, new Vector3(x0, 0f, z0), new Vector3(x0 + w, 4.4f, z0 + d), 90f);
+        r.Block(SolidShape.Prism, Rib, new Vector3(x0, 0f, z0), new Vector3(x0 + w, rise + 0.2f, z0 + d), 90f);
     }
+
+    const int WorksGrowth = 103;
+    const float WorksDrum = 0.5f;
+
 
     static void ScreenHouse(KitRecipe r)
     {
