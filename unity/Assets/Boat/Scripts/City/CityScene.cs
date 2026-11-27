@@ -28,7 +28,7 @@ public class CityScene : MonoBehaviour
 
     MadeIslands made;
     PlacedIsland placed;
-    bool laying, offshore;
+    bool laying, offshore, installed;
     Transform root;
 
     void Awake()
@@ -40,6 +40,7 @@ public class CityScene : MonoBehaviour
             var islands = FindFirstObjectByType<Islands>();
             if (islands != null) islands.seed = seed;
         }
+        installed = !(IslandPlan.Source is MadeIslands);
         made = IslandPlan.Source as MadeIslands ?? MadeIslands.Use(true);
         placed = made.CityOf(seed, theme);
         if (placed == null)
@@ -60,6 +61,8 @@ public class CityScene : MonoBehaviour
         Instance = null;
         if (made != null) made.Only = -1;
         IslandPlan.SourceAlone = false;
+        if (installed) MadeIslands.Stop();
+        IslandPlan.Changed();
     }
 
     void Update()

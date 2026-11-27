@@ -222,4 +222,4 @@ WorldSitesTests                  islandmaker
 WorldWrapTests                   sky
 YardOffersTests                  goals islandmaker
 
-none menu tests
+none menu tests city
