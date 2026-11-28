@@ -63,16 +63,17 @@ public sealed class CityFronts
                 if (along.sqrMagnitude < 1e-4f) continue;
                 Put(((from + to) * 0.5f, along.normalized, CityPaving.PathWide + DoorBeside * 2f, along.magnitude + 1f));
             }
-        Spaces(plan);
-        Plots(plan);
-        Wall(plan, blocks, ground, city);
-        Quay(plan, blocks, city, kinds, sea);
-        Plants(plan, blocks, ground, city, kinds);
-        foreach (var s in plan.streets)
-            for (int sd = -1; sd <= 1; sd += 2)
-                Side(plan, blocks, ground, sea, s, sd, built, kinds, city);
-        Open(plan, blocks, ground, city, kinds);
-        Square(plan, blocks, ground, city, kinds, sea);
+        using (Cost.Of("CityFronts.Spaces")) Spaces(plan);
+        using (Cost.Of("CityFronts.Plots")) Plots(plan);
+        using (Cost.Of("CityFronts.Wall")) Wall(plan, blocks, ground, city);
+        using (Cost.Of("CityFronts.Quay")) Quay(plan, blocks, city, kinds, sea);
+        using (Cost.Of("CityFronts.Plants")) Plants(plan, blocks, ground, city, kinds);
+        using (Cost.Of("CityFronts.Side"))
+            foreach (var s in plan.streets)
+                for (int sd = -1; sd <= 1; sd += 2)
+                    Side(plan, blocks, ground, sea, s, sd, built, kinds, city);
+        using (Cost.Of("CityFronts.Open")) Open(plan, blocks, ground, city, kinds);
+        using (Cost.Of("CityFronts.Square")) Square(plan, blocks, ground, city, kinds, sea);
     }
 
     public const float WallStep = 0.5f, WallShortest = 1.5f, WallSink = 0.04f, GateBeside = 0.15f, GateDeep = 3f, WallSteepest = 0.45f, StepLong = 2f;

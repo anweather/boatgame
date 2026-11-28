@@ -114,7 +114,7 @@ public class CityVisit : MonoBehaviour
                 Quit();
                 yield break;
             }
-            Say(string.Format(System.Globalization.CultureInfo.InvariantCulture, "round {0}: {1} laid {2:0.0} s after its island was raised ({3:0.0} s after the raft was carried off its quay), over {4} frames; the slowest frame laying it: {5}; hitches over 33 ms while laying {6}", round, city.Plan.name, city.LaidAfterRaised, city.LaidAt - carried, city.LaidFrames, city.SlowestArriving, city.Hitches.Count));
+            Say(string.Format(System.Globalization.CultureInfo.InvariantCulture, "round {0}: {1} laid {2:0.0} s after its island was raised ({7:0.0} s of the game's clock, which a long frame holds short; {3:0.0} s of it after the raft was carried off its quay), over {4} frames; the slowest frame laying it: {5}; hitches over 33 ms while laying {6}", round, city.Plan.name, city.LaidAfterRaisedReally, city.LaidAt - carried, city.LaidFrames, city.SlowestArriving, city.Hitches.Count, city.LaidAfterRaised));
             wait = GameClock.Time + ReadyWithin;
             while (GameClock.Time < wait && (CityFaces.People == null || !CityFaces.People.Ready || CityIndoorsShown.Instance == null || !CityIndoorsShown.Instance.Ready)) yield return null;
             yield return Wait(Settle);

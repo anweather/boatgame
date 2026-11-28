@@ -18,6 +18,8 @@ public class CityScene : MonoBehaviour
     public float RaisedAt { get; private set; } = -1f;
     public float LaidAt { get; private set; } = -1f;
     public float LaidAfterRaised => LaidAt >= 0f && RaisedAt >= 0f ? LaidAt - RaisedAt : -1f;
+    public double LaidAfterRaisedReally { get; private set; } = -1.0;
+    double sinceRaised;
 
     public static System.Action<CityScene> Ready;
 
@@ -143,6 +145,7 @@ public class CityScene : MonoBehaviour
     void Watch()
     {
         float ms = GameClock.FrameTookSeconds * 1000f;
+        if (RaisedAt >= 0f && !Laid) sinceRaised += GameClock.FrameTookSeconds;
         string parts = Cost.InAFrame(ref costSince, 3, 1.0, true);
         int gc = System.GC.CollectionCount(0);
         int collected = gc - lastCollections;
@@ -241,13 +244,19 @@ public class CityScene : MonoBehaviour
         }
         Stepped();
         Step(LayFronts);
-        Blocks.Market(Plan, GroundLocal);
-        Paving.MarketFloor(Plan.market, Blocks.marketFront, Blocks.marketWide, Blocks.marketDeep, GroundLocal);
-        if (Paving.skins.TryGetValue(CityPaving.Surface.Square, out var floorSkin)) CityGround.Draw(root, floorSkin, Plan.theme.id);
-        Paving.DoorPaths(Plan, Blocks.Doors(), GroundLocal);
-        if (Paving.skins.TryGetValue(CityPaving.Surface.Path, out var pathSkin)) CityGround.Draw(root, pathSkin, Plan.theme.id);
+        using (Cost.Of("CityScene.Lay market"))
+        {
+            Blocks.Market(Plan, GroundLocal);
+            Paving.MarketFloor(Plan.market, Blocks.marketFront, Blocks.marketWide, Blocks.marketDeep, GroundLocal);
+            if (Paving.skins.TryGetValue(CityPaving.Surface.Square, out var floorSkin)) CityGround.Draw(root, floorSkin, Plan.theme.id);
+        }
+        using (Cost.Of("CityScene.Lay door paths"))
+        {
+            Paving.DoorPaths(Plan, Blocks.Doors(), GroundLocal);
+            if (Paving.skins.TryGetValue(CityPaving.Surface.Path, out var pathSkin)) CityGround.Draw(root, pathSkin, Plan.theme.id);
+        }
         Fronts = new CityFronts();
-        Fronts.Lay(Plan, Blocks, GroundLocal, sea, Paving.paths);
+        using (Cost.Of("CityFronts.Lay")) Fronts.Lay(Plan, Blocks, GroundLocal, sea, Paving.paths);
         Debug.Log("CITY fronts: " + Fronts.Said());
         LaidFrames++;
         Stepped();
@@ -282,12 +291,13 @@ public class CityScene : MonoBehaviour
         });
         Laid = true;
         LaidAt = GameClock.Time;
+        LaidAfterRaisedReally = sinceRaised;
         People = gameObject.AddComponent<CityPeople>();
         People.Begin(this);
         Stepped();
         Debug.Log("CITY hulls stepping: " + (CityFaces.Boats != null ? CityFaces.Boats.Stepping() : "none"));
         if (Weighs) Debug.Log("CITY WEIGHED laid, " + Plan.name + "'s meshes: " + CityWeighed.Of(transform) + "; " + CityWeighed.Memory());
-        if (InWorld) Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY laid in the sailing world: {0} of {1} {2:0.0} s after its island was raised, over {3} frames", Plan.name, theme, LaidAfterRaised, LaidFrames));
+        if (InWorld) Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY laid in the sailing world: {0} of {1} {2:0.0} s after its island was raised ({4:0.0} s of the game's clock), over {3} frames", Plan.name, theme, LaidAfterRaisedReally, LaidFrames, LaidAfterRaised));
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY laid: {0} streets ({1:0} m, {4:0} m of them under the plan's line, {9:0} m laid by the plan over the ground as drawn), the waterfront ({8}), {2} squares, the quay, {5} buildings ({6} open over water) and {7} street signs over {3} frames; {10} door quays paved; the yard's cradle {11} blocks and {12} shores", Paving.streets, Paving.metres, Paving.squares, LaidFrames, Paving.wet, Blocks.blocks.Count, Blocks.open, SignsLaid, Waterfront, Paving.raised, Paving.doorQuays, Blocks.cradles, Blocks.shores));
     }
 
