@@ -68,10 +68,11 @@ public class KitMeshTests
             foreach (var r in all)
             {
                 var m = KitMesh.Of(r);
-                Assert.AreEqual(r.near.Count + r.within.Count, m.solids, $"{c.id} {r.type}");
+                var leaves = r.Leaves.SelectMany(l => l.Open).ToList();
+                Assert.AreEqual(r.near.Count + r.within.Count + leaves.Count, m.solids, $"{c.id} {r.type}");
                 var lo = Vector3.one * float.MaxValue;
                 var hi = Vector3.one * float.MinValue;
-                foreach (var s in r.near.Concat(r.within))
+                foreach (var s in r.near.Concat(r.within).Concat(leaves))
                 {
                     s.Bounds(out var a, out var b);
                     lo = Vector3.Min(lo, a);
