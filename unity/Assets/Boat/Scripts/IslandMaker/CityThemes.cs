@@ -160,7 +160,7 @@ public sealed class CityTheme
 
 public static class CityThemes
 {
-    public const string Giant = "giant", Hulks = "hulks", Workshop = "workshop", Pontoon = "floating pontoon";
+    public const string Giant = "giant", Hulks = "hulks", Bone = "bone", Workshop = "workshop", Pontoon = "floating pontoon";
     public const float HulksFitLeast = 0.5f, YardWide = 16f, YardDeep = 40f;
 
     static BuildingType B(string name, BuildingRole role, float w, float d, int floors = 1) => new BuildingType(name, role, w, d, floors);
@@ -588,5 +588,25 @@ public static class CityThemes
             taken.Add(p.theme.id);
         }
         return given;
+    }
+
+    public static void NearestTakes(Dictionary<int, CityTheme> given, IList<(int key, IslandRecipe recipe, float fromHome)> cities, int giantKey, string kind)
+    {
+        int nearest = -1;
+        float nearestKm = float.MaxValue;
+        foreach (var c in cities)
+        {
+            if (c.key == giantKey || !given.TryGetValue(c.key, out var t) || t.id == Hulks) continue;
+            if (c.fromHome < nearestKm)
+            {
+                nearestKm = c.fromHome;
+                nearest = c.key;
+            }
+        }
+        if (nearest < 0 || given[nearest].id == kind) return;
+        var was = given[nearest];
+        foreach (var c in cities)
+            if (given.TryGetValue(c.key, out var t) && t.id == kind) given[c.key] = was;
+        given[nearest] = Find(kind);
     }
 }

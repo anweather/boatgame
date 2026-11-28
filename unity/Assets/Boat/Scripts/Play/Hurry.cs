@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-// Hurrying a passage (B131): when every player aboard is sitting, the whole game eases up to Top times as fast; anyone standing or leaving, or a reason the crew must act (a warning sign, land ahead, the hull touching, tipping, water coming aboard, dawn or dusk), drops it back to once over a second, and a reason holds it there until the crew stands and sits again. Frames that each carry more than a quarter second of the world for half a second of real time (a machine that cannot keep up, so the waves would jump) ease the top down by half a step, to twice as fast at the least, until the crew stands (B195). How it shows (B176): from the game's multiplier alone, the wake and the wind lines stretch and every sound lifts a little in pitch. The bodies do not race (B220): a body seated on a hurried boat moves at the plain pace, what its hands work (an oar's stroke, a line hauled hand over hand) shown falling behind the hurried world by all but a share of it, and caught up again over half a second once the hurry ends. Pure arithmetic, built and tested in the core; Hurrying finds the reasons in play.
+// Hurrying a passage (B131): when every player aboard is sitting, the whole game eases up to Top times as fast; anyone standing or leaving, or a reason the crew must act (a warning sign, land ahead, the hull touching, tipping, water coming aboard), drops it back to once over a second, and a reason holds it there until the crew stands and sits again; dawn and dusk pass without a stop (C67, the owner's answer "No stops at dawn and dusk": Light is no reason a hurry stops for). Frames that each carry more than a quarter second of the world for half a second of real time (a machine that cannot keep up, so the waves would jump) ease the top down by half a step, to twice as fast at the least, until the crew stands (B195). How it shows (B176): from the game's multiplier alone, the wake and the wind lines stretch and every sound lifts a little in pitch. The bodies do not race (B220): a body seated on a hurried boat moves at the plain pace, what its hands work (an oar's stroke, a line hauled hand over hand) shown falling behind the hurried world by all but a share of it, and caught up again over half a second once the hurry ends. Pure arithmetic, built and tested in the core; Hurrying finds the reasons in play.
 public sealed class Hurry
 {
     public enum Why { None, Standing, Left, Warning, Land, Touched, Tipped, Water, Light }
@@ -33,7 +33,7 @@ public sealed class Hurry
             Most = Top;
             slow = 0f;
         }
-        else if (reason != Why.None)
+        else if (StopsFor(reason))
         {
             if (Times > 1f && !Held) Stopped = reason;
             Held = true;
@@ -60,6 +60,8 @@ public sealed class Hurry
         Most = Mathf.Max(Least, Mathf.Min(Most, Times) - EasesBy);
         slow = 0f;
     }
+
+    public static bool StopsFor(Why reason) => reason != Why.None && reason != Why.Light;
 
     public static float Ahead(float speed) => AheadLeast + speed * AheadFor;
 

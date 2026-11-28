@@ -433,7 +433,8 @@ public class CrowdTests
 
     [Test, Category("Long")]
     [TestCase(13, "bone")]
-    [TestCase(1, "chalk")]
+    [TestCase(1, "bone")]
+    [TestCase(15, "chalk")]
     public void InTheBoneAndChalkCitiesNobodyIsInTheSeaTheWallOrABuildingAndNobodyJumps(int seed, string which)
     {
         var (c, shape) = City(seed, which);
@@ -454,7 +455,8 @@ public class CrowdTests
 
     [Test, Category("Long")]
     [TestCase(13, "bone")]
-    [TestCase(1, "chalk")]
+    [TestCase(1, "bone")]
+    [TestCase(15, "chalk")]
     public void InTheBoneAndChalkCitiesTheDayEndsSpreadWorkmatesGoApartAndChildrenPlayOnTheGreens(int seed, string which)
     {
         var (c, _) = City(seed, which);

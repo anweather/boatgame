@@ -6,11 +6,11 @@ using UnityEngine;
 
 public class CityWallTests
 {
-    public static readonly (int seed, string theme)[] Walled = { (13, "bone"), (15, "bone"), (18, "bone"), (22, "bone"), (26, "bone"), (1, "chalk"), (2, "chalk"), (10, "chalk"), (15, "chalk") };
+    public static readonly (int seed, string theme)[] Walled = { (13, "bone"), (15, "bone"), (18, "bone"), (22, "bone"), (26, "bone"), (1, "bone"), (2, "chalk"), (10, "chalk"), (15, "chalk") };
     public static readonly (int seed, string theme)[] NoRoadThrough = { (22, "bone"), (9, "chalk") };
-    public static readonly (int seed, string theme)[] Outlying = { (13, "bone"), (15, "bone"), (18, "bone"), (1, "chalk"), (15, "chalk") };
+    public static readonly (int seed, string theme)[] Outlying = { (13, "bone"), (15, "bone"), (18, "bone"), (1, "bone"), (15, "chalk") };
     public static readonly (int seed, string theme)[] Turreted = { (26, "bone"), (5, "chalk") };
-    public static readonly (int seed, string theme)[] CliffTopped = { (1, "chalk"), (3, "bone") };
+    public static readonly (int seed, string theme)[] CliffTopped = { (1, "bone"), (11, "chalk"), (3, "bone") };
     public static readonly (int seed, string theme)[] NoSeaCliff = { (6, "chalk") };
     public static readonly (int seed, string theme, string why)[] Unwalled = { (9, "bone", "no landward side"), (8, "chalk", "too little landward side") };
 

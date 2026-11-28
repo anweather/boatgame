@@ -919,7 +919,8 @@ and the sailing word follows once in brackets.
   the host's clock that every machine follows); the crew is agreeing to let time pass. Anyone standing or leaving
   the boat drops it back to once over a second, and so does a reason the crew must act: the gust's band or a
   weather's first signs coming, land, a reef or surf ahead within the safe distance at the boat's speed, the hull
-  touching, tipping past 20 degrees, water coming aboard, dawn or dusk. A reason holds it at once until the crew
+  touching, tipping past 20 degrees, water coming aboard (dawn and dusk pass without a stop since C67, the owner's
+  answer). A reason holds it at once until the crew
   stands and sits again.
 
 **Hull speed**
