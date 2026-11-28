@@ -112,17 +112,20 @@ public static class WallTool
                 int n = Mathf.Max(1, Mathf.CeilToInt((b - a).magnitude / 0.5f));
                 for (int k = 0; k < n; k++) pts.Add(Vector2.Lerp(a, b, k / (float)n));
             }
+        var style = plan.wall.style;
         foreach (var (at, front, w, d, what) in Rectangles(plan))
         {
+            bool outside = plan.wall.outside.Exists(p => p.at == at) || plan.wall.outsideAreas.Exists(a => a.at == at);
+            float edge = outside ? style.Outer : style.Inner, room = outside ? CityWalls.OutsideRoom(style) : style.Inner + style.clear;
             float reach = Mathf.Max(w, d) * 0.75f + plan.wall.style.Inner + plan.wall.style.clear + 2f;
             float least = float.MaxValue;
             foreach (var p in pts)
                 if ((p - at).sqrMagnitude < reach * reach) least = Mathf.Min(least, FromRectangle(p, at, front, w, d));
             if (least == float.MaxValue) continue;
             nearest = Mathf.Min(nearest, least);
-            if (least <= plan.wall.style.Inner) crossed++;
-            else if (least < plan.wall.style.Inner + plan.wall.style.clear - 0.5f) near++;
-            if (least < plan.wall.style.Inner + plan.wall.style.clear - 0.5f && Environment.GetEnvironmentVariable("WALL_DEBUG") != null) Console.WriteLine($"  near: {what} at {at} {least:0.00} m");
+            if (least <= edge) crossed++;
+            else if (least < room - 0.5f) near++;
+            if (least < room - 0.5f && Environment.GetEnvironmentVariable("WALL_DEBUG") != null) Console.WriteLine($"  near: {what} at {at} {least:0.00} m{(outside ? ", outside" : "")}");
         }
         return (crossed, near, nearest);
     }
@@ -149,7 +152,7 @@ public static class WallTool
     {
         var w = plan.wall;
         bool In(Vector2 p) => w.Inside(p);
-        int n = plan.plots.Count(p => !In(p.at)) + plan.open.Count(p => !In(p.at)) + plan.areas.Count(a => a.kind == CityOpen.Green && !In(a.at));
+        int n = plan.plots.Count(p => !In(p.at) && !w.outside.Contains(p)) + plan.open.Count(p => !In(p.at) && !w.outside.Contains(p)) + plan.areas.Count(a => a.kind == CityOpen.Green && !In(a.at) && !w.outsideAreas.Contains(a));
         if (Environment.GetEnvironmentVariable("WALL_DEBUG") != null)
             foreach (var p in plan.plots.Concat(plan.open).Where(p => !In(p.at))) Console.WriteLine($"  outside: {p.type.name} at {p.at}");
         return n;
@@ -174,8 +177,8 @@ public static class WallTool
         var kept = CityThemes.All.ToDictionary(t => t.id, t => t.wall);
         if (before)
             foreach (var t in CityThemes.All) t.wall = null;
-        Console.WriteLine("| city | kind | homes | wall m | runs | gates | gates' widths (the roads through) | piers | towers | each tower: m from the water, carried m, its ground | ends inland, why | m of wall along the waterfront, the quay or the yard | m of the landward part within 10 m of the water (the sea, its reach) | plots crossed | plots within its clear room | nearest plot m | crossings not at a gate | plots and greens outside | stubs enclosed | bearings on a ridge, a cliff | plan ms (settle), the wall's own (least of 3) | none because |");
-        Console.WriteLine("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|");
+        Console.WriteLine("| city | kind | homes | wall m | runs | gates | gates' widths (the roads through) | gates on the land side | the land gate's lane m | homes outside (plots, greens) | piers | towers | ends at the sea with no tower | each tower: m from the water, carried m, its ground | ends inland, why | m of wall along the waterfront, the quay or the yard | m of the landward part within 10 m of the water (the sea, its reach) | plots crossed | plots within its clear room | nearest plot m | crossings not at a gate | plots and greens outside | stubs enclosed | bearings on a ridge, a cliff | plan ms (settle), the wall's own (least of 3) | none because |");
+        Console.WriteLine("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|");
         foreach (var (seed, which) in chosen)
         {
             var clock = System.Diagnostics.Stopwatch.StartNew();
@@ -191,14 +194,14 @@ public static class WallTool
                 wallMs = Math.Min(wallMs, clock.Elapsed.TotalMilliseconds);
             }
             if (w == null || !w.Stands)
-                Console.WriteLine($"| {seed} {plan.theme.id} {plan.name} | {CityWalls.Of(plan.theme).name} | {plan.Houses} | 0 | 0 | 0 | | 0 | 0 | | | 0 | 0 | 0 | 0 | | 0 | 0 | 0 | | {ms:0}, the wall {wallMs:0} | {w?.none ?? "laid before C52"} |");
+                Console.WriteLine($"| {seed} {plan.theme.id} {plan.name} | {CityWalls.Of(plan.theme).name} | {plan.Houses} | 0 | 0 | 0 | | 0 | | 0 | 0 | 0 | 0 | | | 0 | 0 | 0 | 0 | | 0 | 0 | 0 | | {ms:0}, the wall {wallMs:0} | {w?.none ?? "laid before C52"} |");
             else
             {
                 var (crossed, near, nearest) = Plots(plan);
                 float sea = CityShore.Line(shape, plan);
                 string towers = string.Join("; ", w.towers.Select(t => $"{t.fromWater:0.0}, {t.carried:0}, {t.stands.ToString().ToLowerInvariant()}"));
                 string inland = string.Join("; ", w.inland.Select(i => i.why));
-                Console.WriteLine($"| {seed} {plan.theme.id} {plan.name} | {w.style.name} | {plan.Houses} | {w.Length:0} | {w.runs.Count} | {w.gates.Count} | {Gates(plan)} | {w.piers.Count} | {w.towers.Count} | {towers} | {(w.inland.Count == 0 ? "0" : $"{w.inland.Count}: {inland}")} | {AlongTheWaterfront(shape, plan, sea):0} | {LandwardShoreMetres(shape, w, 0f):0}, {LandwardShoreMetres(shape, w, sea):0} | {crossed} | {near} | {nearest:0.0} | {StrayCrossings(plan)} | {Outside(plan)} | {w.stubs} | {w.ridges}, {w.cliffs} | {ms:0}, the wall {wallMs:0} | |");
+                Console.WriteLine($"| {seed} {plan.theme.id} {plan.name} | {w.style.name} | {plan.Houses} | {w.Length:0} | {w.runs.Count} | {w.gates.Count} | {Gates(plan)} | {w.gates.Count(g => CityWalls.OnTheLandSide(w, g.at))} | {(w.landGate != null ? $"{w.landGate.Length:0}" : "-")} | {w.outside.Count(PlotsTool.Housing)} ({w.outside.Count}, {w.outsideAreas.Count}) | {w.piers.Count} | {w.towers.Count} | {w.seaEnds.Count} | {towers} | {(w.inland.Count == 0 ? "0" : $"{w.inland.Count}: {inland}")} | {AlongTheWaterfront(shape, plan, sea):0} | {LandwardShoreMetres(shape, w, 0f):0}, {LandwardShoreMetres(shape, w, sea):0} | {crossed} | {near} | {nearest:0.0} | {StrayCrossings(plan)} | {Outside(plan)} | {w.stubs} | {w.ridges}, {w.cliffs} | {ms:0}, the wall {wallMs:0} | |");
             }
             if (folder != null) Draw(shape, plan, Path.Combine(folder, $"{plan.theme.id}-seed{seed}-{tag}.png"));
         }
