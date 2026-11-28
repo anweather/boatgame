@@ -58,9 +58,9 @@ button, no prompt, no panel; at most two short sentences a line; the same seed, 
   `docs/design/studies/K35/`.
   K37 (the owner: "let them walk farther"): a big works draws its crew within `crewWalkMetres` (350 m by the streets, the
   street graph's weighted metres; 150 m before), the big works with the fewest people of working age within that walk
-  drawing first, each taking the nearest whose job may work there from any place of two or more but a big works already
-  drawn and not over its crew; a crew's day may walk `farWalkShare` (2) times `mostWalkHours` (below). The 36 cities'
-  big works 1,478 of 4,457 full crews before, 3,456 after; `docs/design/studies/K37/`.
+  drawing first, each taking the nearest whose job fits its zone from any place of two or more but another big works
+  not over its crew; a crew's day may walk `farWalkShare` (2) times `mostWalkHours` (below). The 36 cities' big works
+  hold 1,478 of their 4,457 full crews before, 3,344 after; `docs/design/studies/K37/`.
 - **`AskGivers`** (K32, the owner's answer: every job comes from a person): `Board(folk, boardAsks, day, sky, stock)`
   is the board as the town's tokens: the people's own needs' asks (`Needs.Board`) and every `AskBoard` ask, each with its
   giver (`AskGiver`: the person, why), `Ask.by` set to their name. `GiverOf(people, ask)` picks by the ask's kind

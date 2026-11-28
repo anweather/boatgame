@@ -345,10 +345,8 @@ public static class Townsfolk
         foreach (var s in crews)
             near[s] = all.FindAll(p => p.age != AgeBand.Child && From(p, s) <= ps.crewWalkMetres).Count;
         crews.Sort((a, b) => near[a] != near[b] ? near[a].CompareTo(near[b]) : town.spots.IndexOf(a).CompareTo(town.spots.IndexOf(b)));
-        var drawn = new HashSet<TalkSpot>();
         foreach (var s in crews)
         {
-            drawn.Add(s);
             while (at[s].Count < most[s])
             {
                 Person best = null;
@@ -356,7 +354,7 @@ public static class Townsfolk
                 float d = float.PositiveInfinity;
                 foreach (var p in all)
                 {
-                    if (p.keeper || p.work == null || p.work == s || p.age == AgeBand.Child || at[p.work].Count < 2 || drawn.Contains(p.work) && at[p.work].Count <= most[p.work]) continue;
+                    if (p.keeper || p.work == null || p.work == s || p.age == AgeBand.Child || at[p.work].Count < 2 || BigWorks(p.work) && at[p.work].Count <= most[p.work]) continue;
                     float e = From(p, s);
                     if (e > System.Math.Max(ps.crewWalkMetres, From(p, p.work)) || !ps.Fits(p.job, s.zone)) continue;
                     var word = WorkAs(town, p.job, s, ps);
