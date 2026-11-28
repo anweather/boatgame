@@ -32,6 +32,34 @@ kinds commonest first: the guide's architecture page gives each type's count on 
   `-blueprints-street`), then a street of twenty laid plot against plot as the city picks them (`-street20` from the
   quarter, `-street20-along` walking down it), the picks printed.
 
+## A building is made to be entered (C59, the user: "let's do that now before we get too far on chalk buildings")
+
+Every kind is entered, or says why not (`r.Shut("...")`: a store kept shut, a chimney, racks, a yard or a deck in the
+open). Never a shell with a door painted on. A kind that is entered has, in its recipe:
+
+- **A real doorway** a 1.9 m figure walks through (`KitRecipe.HeadRoom`): no dark `CityLooks.Opening` slab in it (a wall's
+  opening box is taken out, the bone city's `EnterBy`), its frame in the city's stuff, and a door leaf or hanging of the
+  city's stuff open or drawn aside by day (the bone city: a rye mat rolled up over the lintel).
+- **A threshold** (`r.Threshold(lo, hi, face)`): the way from outside the door's face to the room, at least 0.45 m
+  across and clear to the lintel; a door on the street side, along z.
+- **Rooms** (`r.Room(lo, hi, walled)`): the floor a person's feet may stand on, a body's width (`KitRecipe.Body`, 0.3 m)
+  in from every drawn thing up to a 1.9 m head, at least 0.6 m each way; several rectangles make one room's outline
+  (the bone house's rooms either side of a middle arch, the narrow way under it). Walled (a house, a shop) or open (a
+  hall, a market's aisle, an awning).
+- **A floor** at the threshold's height (`FloorTop`, 0.02 m) drawn in `r.within` (drawn only near, a shade darker,
+  `KitMesh.Indoors`), walls with thickness and the roof seen from inside: thin boxes are seen from both their faces, a
+  solid cone or dome is not (a hut's heap is boxes in rings, not a cone).
+- **What only the city knows:** the shell (`KitShell.Of`: the footprint and a 0.4 m ring round the walled rooms, less the
+  thresholds) is the building's collider in place of its box; its floor is raised to clear the ground under its rooms
+  and a ramp of its floor's stuff runs from each door to the ground (`CityBlocks.Hold`), never a step a walker cannot
+  take (a rise of 8 cm in a frame stops a walker); its rooms go to the town's people (`TownGround.indoors`).
+
+Checks: `KitRoomTests` (core: every kind entered or shut, every room reached from a door, clear to the head and a body
+in, every threshold clear, the shell holds a walker in, the floor not in the far shape); `kit.mjs <folder> <city>
+--types "<type>" --inside` (each variation from before its door, inside looking in and from its back looking out, and
+walked into and out of on the workbench, pushed against each wall); `city.mjs <folder> --walk-in` (the player's own feet
+into and out of one of each kind in the city, never stuck, never through a wall).
+
 ## Shape first, from the core (T112)
 
 Judge a kind's shape, proportion and variation from the core before Unity: `dotnet run --project core/Islands -c Release --

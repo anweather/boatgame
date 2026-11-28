@@ -170,6 +170,18 @@ piece outside its plot). Sheets: `docs/design/studies/cities-C36/` (C36, with `r
 - **`KitCityCost`**: a whole city at the ruled size reckoned (300 buildings for 1,000 people over 600 m) near, as blocks
   and far, against bars, each a setting.
 
+- **Made to be entered (C59):** a `KitRecipe` says its `rooms` (`KitRoom`: a rectangle of floor at its height, walled
+  or open), its `thresholds` (each the way from a door's `face` to a room), what is drawn of them only near (`within`:
+  the floor, drawn by `KitMesh` unless `leavesWithin`, the far shape, in its look's `Indoors` skin a shade darker) or
+  why no one enters it (`shut`). `KitShell.Of(r)` is the walls a walker is held by: the building's footprint from its
+  block and a ring `Thick` (0.4 m) round each walled room, less the rooms and the thresholds, merged into boxes up to
+  `High` (2.2 m) over the floor, and a floor slab under each room and threshold. `KitRoomTests` holds every bone kind to
+  it (the rule and its checks: the `city-kind` skill, "A building is made to be entered"). The bone city: the rib house's
+  four forms, the kelp hut and its pair, the workshop, the bone carver's workroom (and its yard, open), the oil seller,
+  the baleen maker, the screen-house and the inn walled; the rib hall, the market's aisle, the try-works and the
+  fishmonger open; the oil store and the bone store shut (stores), the racks, the bone garden, the fish landing, the
+  spine slip and the vertebra stair in the open with no room.
+
 What Unity's half must draw (not built): a mesh a `KitSolid` shape, merged by look; a city look's material, its kit
 look's painting tinted to its entry's colour (`BuildingKit.For` given a city look); the blocks vertex-coloured; a hulk
 parented to its hull's body, a span hinged.

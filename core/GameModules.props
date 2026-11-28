@@ -123,6 +123,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/KitMesh.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/KitParts.cs"                    Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/KitRecipe.cs"                   Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/KitShell.cs"                    Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/KitSolid.cs"                    Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/KitWorkshop.cs"                 Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/RookeryKit.cs"                  Module="islandmaker" />

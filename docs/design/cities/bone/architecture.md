@@ -163,3 +163,31 @@ walled the way the whale is, by its ribs.
   its gate, the vertebra-cup lamp its light. From it the look-outs watch for spouts and sails; the lamp is lit at dusk
   (a lit beacon is not yet in the game). `docs/design/studies/C55/`.
 - Nothing stands within 4 m of the wall inside or out; the play greens and open plots stay inside.
+
+## Made to be entered (C59, the user: "let's do that now before we get too far on chalk buildings")
+
+Every building is made to be entered or says why not (the rule: the `city-kind` skill, "A building is made to be
+entered"). The guide is silent on insides but for the open buildings; where the recipe chose, it says so here.
+
+- **The rib house:** its door a real opening in the baleen end, a rye mat rolled up over its lintel by day (the
+  hanging), a floor of trodden shingle and the kelp lining seen from inside; the end mats now reach the roof's
+  underside, so no daylight shows round the arch from inside. Its back room under two low ribs (1.5 m) is a store, not
+  entered. The loft has its "loft floor of rib slats" over the room, reached only by its outside ladder (not walked). The
+  side-on house's door is under the kelp lifted on a short rib: the roof's lower courses are left out over the door and
+  a short kelp hood with kelp cheeks closes the gap; its doors stand clear of its arches. **The double** always has a
+  door to each household (the guide's "a door to each"): "one between them" is not drawn, as the shared middle row of
+  ribs leaves no room under it.
+- **The kelp hut:** kelp heaped in courses over six bowed ribs, steep to head height and then to a point (it was a solid
+  cone: no one could stand in it), its door at the heap's foot 1.9 m high, its porch's two little arches 2.15 m high so
+  the door is walked under (1.4 m before); a pair's porch two pairs of little arches under one mat. 2.6 to 3.2 m across.
+- **The workshop:** entered from its open street end past its baleen bench (now 1.2 m long); a long workshop's room
+  stops at its middle arch, which stands under the kelp too low to pass.
+- **The bone carver:** its yard under the awning is open, its workroom entered from the yard by a real door; the
+  workroom stands 2.8 to 3.1 m (2.5 to 2.9 before) and its middle rib 0.2 m under the kelp (0.45), so the room passes
+  under it.
+- **The oil seller, the baleen maker, the screen-house, the inn:** their doors real openings, the rib laid in a vault's
+  front wall and the shingle banked at its foot left out across the door.
+- **Open, with a room and no walls:** the rib hall, the market's aisle between its rows (entered from its open end),
+  the try-works and the fishmonger (its sign moved over its counter, away from its way in).
+- **Not entered:** the oil store and the bone store (stores, their doors kept shut), the kelp drying racks, the bone
+  garden, the fish landing, the spine slip and the vertebra stair (in the open, no room).

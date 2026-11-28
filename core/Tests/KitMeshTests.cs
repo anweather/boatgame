@@ -68,10 +68,10 @@ public class KitMeshTests
             foreach (var r in all)
             {
                 var m = KitMesh.Of(r);
-                Assert.AreEqual(r.near.Count, m.solids, $"{c.id} {r.type}");
+                Assert.AreEqual(r.near.Count + r.within.Count, m.solids, $"{c.id} {r.type}");
                 var lo = Vector3.one * float.MaxValue;
                 var hi = Vector3.one * float.MinValue;
-                foreach (var s in r.near)
+                foreach (var s in r.near.Concat(r.within))
                 {
                     s.Bounds(out var a, out var b);
                     lo = Vector3.Min(lo, a);
@@ -79,7 +79,7 @@ public class KitMeshTests
                 }
                 foreach (var k in m.skins)
                 {
-                    Assert.IsTrue(CityLooks.Known(k.look), $"{c.id} {r.type}: {k.look} is no look");
+                    Assert.IsTrue(CityLooks.Known(KitMesh.Outdoors(k.look)), $"{c.id} {r.type}: {k.look} is no look");
                     Assert.AreNotEqual(new Color(1f, 0f, 1f), KitMesh.ColourOf(k.look), $"{c.id} {r.type}: {k.look} has no colour");
                     foreach (var v in k.vertices) Assert.IsTrue(v.x >= lo.x - 1e-3f && v.y >= lo.y - 1e-3f && v.z >= lo.z - 1e-3f && v.x <= hi.x + 1e-3f && v.y <= hi.y + 1e-3f && v.z <= hi.z + 1e-3f, $"{c.id} {r.type}: {v} outside its bounds {lo} to {hi}");
                     Assert.AreEqual(k.vertices.Count, k.normals.Count);

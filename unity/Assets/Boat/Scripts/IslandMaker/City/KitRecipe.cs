@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A building or a piece of furniture as a building kit recipe (C31, D18): the parts it is made of, each as plain shapes with their looks, in a plot's frame (x along the street from the plot's left corner, z back from the street, y up from the ground); the whole thing near, a block with its roof's shape and wall's colour for the middle distance, and for an open building its inside (floor, inner walls, what stands in it); its doors on the street side, where one sits or lies, and the house's seeded variety. Unity's kit draws what it lists; the recipe knows nothing of Unity.
+// A building or a piece of furniture as a building kit recipe (C31, D18): the parts it is made of, each as plain shapes with their looks, in a plot's frame (x along the street from the plot's left corner, z back from the street, y up from the ground); the whole thing near, a block with its roof's shape and wall's colour for the middle distance, and for an open building its inside (floor, inner walls, what stands in it); its rooms (C59: the floor a person stands on inside, walled or open, each reached from a door by its threshold), what is drawn of them only near (within: the floor, the hanging) and, for a kind no one enters, why (shut); its doors on the street side, where one sits or lies, and the house's seeded variety. Unity's kit draws what it lists; the recipe knows nothing of Unity.
 public readonly struct KitDoor
 {
     public readonly Vector3 at;
@@ -13,6 +13,27 @@ public readonly struct KitDoor
         this.wide = wide;
         this.high = high;
     }
+}
+
+public readonly struct KitRoom
+{
+    public readonly Vector3 lo, hi;
+    public readonly bool walled;
+    public readonly float face;
+
+    public KitRoom(Vector3 lo, Vector3 hi, bool walled, float face = float.NaN)
+    {
+        this.lo = lo;
+        this.hi = hi;
+        this.walled = walled;
+        this.face = face;
+    }
+
+    public float Face => float.IsNaN(face) ? lo.z : face;
+
+    public Vector3 Middle => new Vector3((lo.x + hi.x) * 0.5f, lo.y, (lo.z + hi.z) * 0.5f);
+
+    public bool Holds(float x, float z, float slack = 0f) => x >= lo.x - slack && x <= hi.x + slack && z >= lo.z - slack && z <= hi.z + slack;
 }
 
 public sealed class KitHinge
@@ -129,7 +150,21 @@ public sealed class KitRecipe
     public bool Rides => waterline >= 0f;
     public readonly List<KitPart> parts = new();
     public readonly List<string> partLooks = new();
-    public readonly List<KitSolid> near = new(), block = new(), inside = new();
+    public readonly List<KitSolid> near = new(), block = new(), inside = new(), within = new();
+    public readonly List<KitRoom> rooms = new(), thresholds = new();
+    public string shut;
+
+    public const float Body = 0.3f, HeadRoom = 1.9f, AtTheDoor = 0.2f;
+
+    public bool Entered => rooms.Count > 0;
+
+    public bool Walled => rooms.Exists(x => x.walled);
+
+    public void Room(Vector3 lo, Vector3 hi, bool walled = true) => rooms.Add(new KitRoom(lo, hi, walled));
+
+    public void Threshold(Vector3 lo, Vector3 hi, float face = float.NaN) => thresholds.Add(new KitRoom(lo, hi, true, face));
+
+    public void Shut(string why) => shut = why;
     public readonly List<KitDoor> doors = new();
     public readonly List<KitRest> rests = new();
     public readonly List<string> placed = new();
@@ -156,6 +191,12 @@ public sealed class KitRecipe
     {
         get => into == inside;
         set => into = value ? inside : near;
+    }
+
+    public bool Within
+    {
+        get => into == within;
+        set => into = value ? within : near;
     }
 
     public void Begin(KitPart part, string look)
@@ -209,6 +250,10 @@ public sealed class KitRecipe
         foreach (var l in partLooks) r.partLooks.Add(look(l));
         foreach (var s in near) r.near.Add(s.Looked(look(s.look)));
         foreach (var s in inside) r.inside.Add(s.Looked(look(s.look)));
+        foreach (var s in within) r.within.Add(s.Looked(look(s.look)));
+        r.rooms.AddRange(rooms);
+        r.thresholds.AddRange(thresholds);
+        r.shut = shut;
         foreach (var s in block) r.block.Add(s.Looked(look(s.look)));
         r.doors.AddRange(doors);
         r.rests.AddRange(rests);
@@ -222,6 +267,7 @@ public sealed class KitRecipe
         get
         {
             foreach (var s in near) yield return s;
+            foreach (var s in within) yield return s;
             foreach (var s in inside) yield return s;
         }
     }

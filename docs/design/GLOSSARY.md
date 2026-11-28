@@ -152,7 +152,8 @@ and the sailing word follows once in brackets.
 **Open building** and **front**
 : In a city's plan (C30), a plot whose building has an inside to walk into (the great building, the market's shops, the
   inn; `BuildingType.open`, `CityPlot.Open`) and one that is a front only (an ordinary house). C30 called the first an
-  open plot; since C50 an open plot is a plot left unbuilt (below).
+  open plot; since C50 an open plot is a plot left unbuilt (below). Since C59 a front has rooms too (**room**, below):
+  "open" now says only that the plan lets the street's people walk in.
 
 **Open plot**
 : A house plot of a city's plan left unbuilt (C50, the owner: "we shouldn't try to fill every single plot of land"),
@@ -220,6 +221,14 @@ and the sailing word follows once in brackets.
   (`KitLikeness.TypeBound`), but a **merged type**: two types that are truly one building, raised from one recipe and
   said with `==` in the theme's kit line (`BuildingType.merged`, `CityThemes.SameAs`). A sacred ground keeps its gate
   or marker at its street side and has its own recipe.
+
+**Room**, **threshold** and **shell** (of a building)
+: Since C59 (the user: "let's do that now before we get too far on chalk buildings") every kind of a city's building is
+  made to be entered or says why not (a store kept shut, racks or a yard in the open). Its **rooms** are the floor a
+  person stands on inside (`KitRoom`: a rectangle at the floor's height, a 1.9 m figure's head clear over it and a body's
+  width in from every drawn thing), walled or open; a **threshold** is the way from a door into a room; the **shell** is
+  the walls the game holds a walker by, hidden boxes round the walled rooms 0.4 m through (`KitShell`). A room's floor
+  and what hangs in its doorway are drawn only near.
 
 **Ship's room**
 : The box a yard's recipe keeps clear for the ship's hull on her cradle (C36, `KitRecipe.ShipOn`, `HoldsShip`): her
