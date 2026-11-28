@@ -259,3 +259,13 @@ at the wall's end becomes a bank and ditch carried down to the beach and a tower
 4. **A works by the houses can lose its crew** when the seating chain moves people to a works within the longer walk
    (the cone's Magoth: two landings 19 and 10 to 1 and 7, its fish landing 1 to 15). Right, or should a works that
    was full stay full?
+
+## Run on this branch (cloud, .NET 8, no Unity)
+
+`CityWallTests` 21 of 21 with the long ones (11.6 minutes); `PeopleCityTests`, `CrowdTests`, `TalkCityTests`,
+`PeopleTests`, `TalkTests` 53 of 53 with the long ones; the island maker's other tests with the long ones (the plan's
+`CityPlanTests`, `CityOpenTests`, `CityShoreTests`, `CityMajorsTests`, `CityYardTests`, `CityThemesTests`,
+`CityHouseFormsTests`, `CityBuildingsTests` and the rest) 176 of 176 (61 minutes); the goals module's long ones (the
+economy's kept numbers) 3 of 3, its quick 63 of 63. The goals module is not changed (the talk uses it, not it the talk),
+so no kept number moved. `node tools/check/picked.mjs 276c89ae --run`: 18 projects of 21, 1,031 tests, and the tools'
+tests 269 pass, 0 fail, 20 skipped; `node tools/work/lint.mjs`: no errors.
