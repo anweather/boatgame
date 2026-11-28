@@ -247,7 +247,7 @@ public class PlayedCrewTests
             r.crewDaily.Add(crew.HeldCoins);
             foreach (var s in r.e.settlements.Values)
             {
-                bool poor = s.chest.coins * PoorDivides < s.people * Settlement.CoinsEach;
+                bool poor = s.chest.coins * PoorDivides < s.StartCoins;
                 r.poorNow[s.place] = poor ? r.poorNow[s.place] + 1 : 0;
                 r.longestPoor[s.place] = System.Math.Max(r.longestPoor[s.place], r.poorNow[s.place]);
                 r.richest[s.place] = System.Math.Max(r.richest[s.place], s.chest.coins);
@@ -324,7 +324,7 @@ public class PlayedCrewTests
     static string Misses(Row r)
     {
         var m = new List<string>();
-        if (r.shareEnd < 10) m.Add("the crew under a tenth");
+        if (r.shareEnd < EconomyTests.CrewShareFloor) m.Add($"the crew under {EconomyTests.CrewShareFloor}%");
         if (r.shareEnd > 33) m.Add("the crew over a third");
         if (r.climb >= 2) m.Add("still climbing");
         if (r.poorest > 10) m.Add("a chest poor");

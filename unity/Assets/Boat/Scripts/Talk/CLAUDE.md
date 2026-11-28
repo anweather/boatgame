@@ -43,6 +43,19 @@ button, no prompt, no panel; at most two short sentences a line; the same seed, 
   nearest place with room their job may work at within `spreadMetres` (300) by the streets, else work at their own door
   (`Person.atDoor`: `DayPlanner` paints their work at home, as `DoorWork`'s thrift does; the crowd shows them at work
   at their door). The keepers never move.
+  K35 (the owner's answers: "a mix of home crafts and bigger crews"): the **big works by the water** (`Townsfolk.BigWorks`:
+  the quay and its landings, the yard, a works in the waterfront zone, such as the fish landing and the try-works) take a
+  crew of `crewFrom` to `crewTo` (15 to 20) by the seed (`Townsfolk.CrewOf`), any other workplace `mostAtAWorkplace`
+  (8). After the empty workplaces are given someone, each big works draws the nearest people whose job may work there
+  within `spreadMetres` or their own walk; then the full places shed their farthest as before; then each one left at home
+  is seated by a chain of moves (`Seat`: a place with room within their reach, else one whose sitter can move on to
+  another within theirs); then, past `homeShareMost` (a fifth) of the working at home, the nearest are sent to any place
+  with room. A city's home of several households (K35, the plan's) is a `TalkHome` a household, at the one door
+  (`TalkHome.flat` 1, 2 ...). Who works at home has a **home craft** by their job (`PeopleSettings.homeCrafts`,
+  `HomeCraft`: its words, the `thing` in hand, the crowd's pose `CrowdPose.Crafting`; `Townsfolk.HomeCraftOf`).
+  Seed 13's Mawas: 150 of 409 working at home before, 81 after (20%); the big works' crews are only as large as the homes
+  within a walk give (its slip 1 of 18: two people of working age live within 150 m of it by the streets);
+  `docs/design/studies/K35/`.
 - **`AskGivers`** (K32, the owner's answer: every job comes from a person): `Board(folk, boardAsks, day, sky, stock)`
   is the board as the town's tokens: the people's own needs' asks (`Needs.Board`) and every `AskBoard` ask, each with its
   giver (`AskGiver`: the person, why), `Ask.by` set to their name. `GiverOf(people, ask)` picks by the ask's kind
@@ -171,6 +184,8 @@ half of drawing them: what a scene needs each moment, from their days.
   `PeopleSettings.playMetres` (150) of home and within `playWalkMostHours` (0.5, 53 m) by the streets, somewhere in it
   (`playMarginMetres` from its edge); else, or on a day made thriftily from `NoOutings` on, in the street by the house as
   before.
+- **At a home craft** (K35): a person at work at their own door is `CrowdPose.Crafting`, their `thing` their job's home
+  craft's (a net, a basket, cord, treenails, a band loom, a quern, a carving).
 - **`CityCrowd`** (`new CityCrowd(folk)`): `Seen(day, hour, eye, reach, into, sky, stock, most)` (or `Seen(world, ...)`
   from the game time) fills `into` with the shown people within `reach` of the eye, nearest first (the person's number
   on a tie), at most `CrowdSettings.nearest` (300); `Of(person, day, hour)` one; `Everyone(day, hour)` all, the hidden
@@ -199,7 +214,8 @@ half of drawing them: what a scene needs each moment, from their days.
   with fewer people (K34): `docs/design/studies/K34/`.
   Tool: `dotnet run --project core/Islands -c Release -- crowd [seed:which ...] [--out <folder>]` (by default seed 13's
   bone city, Mawas, and seed 1's chalk city, Rik; with K34's crowding at noon: the most before one workplace, at their
-  own door, and within 60 m of one point on a street).
+  own door, and within 60 m of one point on a street; K35's: at the big works by the water and each one's crew, at the
+  other workplaces, at a home craft).
 
 ## How talk starts and ends (the owner's answers of 2026-11-26, K32)
 
@@ -245,7 +261,7 @@ No button and no prompt: the player's look, place and hands say it all.
 
 Checks: `dotnet test core --filter "FullyQualifiedName~TalkTests|FullyQualifiedName~PeopleTests"` (quick);
 `dotnet test core --filter "FullyQualifiedName~PeopleCityTests" --settings core/Tests/long.runsettings` (seed 1's five
-cities, under a minute); `dotnet run --project core/Islands -c Release -- people 1` (seed 1's chalk city's day, into
+cities, under a minute; K35's crews and home share, `TheBigWorksTakeCrewsTheRestEightAndAFifthAtMostWorkAtHome`); `dotnet run --project core/Islands -c Release -- people 1` (seed 1's chalk city's day, into
 `docs/design/studies/people-K31/`);
 `dotnet test core --filter "FullyQualifiedName~TalkCityTests" --settings core/Tests/long.runsettings` (about a minute);
 `dotnet run --project core/Islands -c Release -- talk 1 docs/design/studies/talk-D50` (the walk through seed 1's chalk

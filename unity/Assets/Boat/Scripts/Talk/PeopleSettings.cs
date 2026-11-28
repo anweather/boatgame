@@ -1,13 +1,20 @@
 using System.Collections.Generic;
 
-// Every number a settlement's people and their days use (K31), as fields, so play, the tests and the tool can each set their own: the day's grain, how fast people stroll (two thirds of the player's pace), how long they may walk in a day, and how near they stand to one another, households, friends and cares, how often a household shops and a child fetches water, who goes out at dusk, what each job may work at and what it uses, when a need is unmet, and what the asks a need makes pay.
+// Every number a settlement's people and their days use (K31), as fields, so play, the tests and the tool can each set their own: the day's grain, how fast people stroll (two thirds of the player's pace), how long they may walk in a day, and how near they stand to one another, households, friends and cares, how often a household shops and a child fetches water, who goes out at dusk, what each job may work at and what it uses, how many crew the big works by the water and how many any other workplace, the most of a city who work at home and the home craft each job does there (K35), when a need is unmet, and what the asks a need makes pay.
+public sealed class HomeCraft
+{
+    public string word, thing;
+    public CrowdPose pose = CrowdPose.Crafting;
+}
+
 public sealed class PeopleSettings
 {
     public float slotHours = 0.25f, leastStayHours = 0.25f, leastSleepHours = 5f, lateBedHours = 0.5f;
     public float playerMetresASecond = 3.2f, strollShare = 2f / 3f, duskWalkMostHours = 0.75f, noonWalkMostHours = 0.5f, tradeChoiceMetres = 60f, tradeFarMetres = 80f;
     public float mostWalkHours = 3f, straightWalkMetres = 25f;
     public int mostThrift = 4, watchLeast = 2, mostAtAWorkplace = 8;
-    public float spreadMetres = 150f;
+    public int crewFrom = 15, crewTo = 20;
+    public float spreadMetres = 150f, homeShareMost = 0.2f;
     public float spotSpreadMetres = 7f, homeSpreadMetres = 2f, outsideSpreadMetres = 4f, outsideMetres = 12f, doorMetres = 45f, playMetres = 150f, playMarginMetres = 1.5f, playWalkMostHours = 0.5f;
     public int friendsLeast = 1, friendsMost = 2, caresLeast = 2, caresMost = 3, friendHomes = 6;
     public int shopEveryDays = 2, wellEveryDays = 2;
@@ -39,7 +46,20 @@ public sealed class PeopleSettings
         [Job.Cook] = new[] { "salt" },
     };
 
+    public readonly Dictionary<Job, HomeCraft> homeCrafts = new()
+    {
+        [Job.Fisher] = new HomeCraft { word = "mending a net", thing = "net", pose = CrowdPose.Crafting },
+        [Job.Grower] = new HomeCraft { word = "weaving a basket", thing = "basket", pose = CrowdPose.Crafting },
+        [Job.Weaver] = new HomeCraft { word = "at the band loom", thing = "band loom", pose = CrowdPose.Crafting },
+        [Job.Boatwright] = new HomeCraft { word = "whittling treenails", thing = "treenails", pose = CrowdPose.Crafting },
+        [Job.Gatherer] = new HomeCraft { word = "twisting cord", thing = "cord", pose = CrowdPose.Crafting },
+        [Job.Cook] = new HomeCraft { word = "grinding at the quern", thing = "quern", pose = CrowdPose.Crafting },
+        [Job.Elder] = new HomeCraft { word = "carving", thing = "carving", pose = CrowdPose.Crafting },
+    };
+
     public static readonly PeopleSettings Default = new();
+
+    public HomeCraft CraftOf(Job job) => homeCrafts.TryGetValue(job, out var c) ? c : null;
 
     public int Slots => (int)System.Math.Round(24f / slotHours);
 

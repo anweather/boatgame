@@ -22,9 +22,9 @@ public static class Market
 
     public static int NeedADayMilli(Settlement s, string good)
     {
-        if (s.Eats(good)) return s.people * EatsMilli / System.Math.Max(1, s.fish.Length + s.crops.Length);
+        if (s.Eats(good)) return s.Counted * EatsMilli / System.Math.Max(1, s.fish.Length + s.crops.Length);
         int uses = UsesMilli(good);
-        return s.people * (uses > 0 ? uses : LuxuryMilli);
+        return s.Counted * (uses > 0 ? uses : LuxuryMilli);
     }
 
     public static int NeedAWeek(Settlement s, string good) => (int)(((long)NeedADayMilli(s, good) * DaysOfNeed + Milli - 1) / Milli);

@@ -48,6 +48,19 @@ name (C36), sized to its plot; the kit's sizes are the plan's.
 
 The likeliest two types in shape are the forge and the bakery (0.72 by `KitLikeness`, the bound 0.8).
 
+## The many-household house (K35; proposed for the owner, not yet ruled)
+
+Where a cone's ground holds fewer than 120 houses (`CityPlans.LeastHouseholds`; of the 36 cities, Magoth on seed 4: 28
+houses), each terrace house holds several households (`CityPlot.households`, one to three people each; the plan's
+`storeys`, a storey for every two households, `CityPlans.HouseholdsAStorey`). Magoth's: 4 or 5 households, 3 storeys.
+
+Proposed: **the stacked terrace house.** The cone already builds a row as its own retaining wall, so a house of several
+households is the same house cut deeper into the face and built higher up it: a lava storey at the street, pumice
+storeys stepped back into the slope above, each storey's door on its own ledge reached by a lava stair at the side,
+each household's roof walk the floor of the one above. Seen from the sea it reads as a taller step in the contour lines.
+No kit recipe yet (K35 is the plan's half): the terrace house's recipe raised a storey for every two households, its stair
+outside.
+
 ## The core buildings
 
 **The fire temple** (the great building). On the best ground in sight of the sea: Niras's stands 34 m up and sees the

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The city's people moment by moment (K33): what a scene needs to show them, read from their days (Folk) and never stepped. For a town, a game time and an eye's place, the people within a reach (the nearest CrowdSettings.nearest), each a CrowdFigure: a place on the ground, a heading, a pace and a pose (walking, carrying their trade's thing or what they bought, standing, at work by their trade's place, sitting on a bench or at a door, a child at play on a play green or an open plot, buying or keeping at a market stall; at home indoors or asleep, and then not shown). A game day is prepared once for the whole town in the people's order, so every machine makes the same from the seed and the time: each stay gets a stand of its own (a cell of a walk grid, cellMetres, no two people in one over the same hours), each walk its way from stand to stand by Folk's streets, kept to the street's side (each person their own distance from the middle), out of a door to the street, through a gate in the wall, and round a building, the wall or the water where the street's way would cross it; a walk's pace is its way's length over Folk's hours for it. The grid's free cells are the dry ground (TownGround's lattice; the streets always) off every building's footprint, the wall and its ditch, by bodyMetres and half a cell's diagonal. Who is near is found from a grid of indexMetres a bucketHours slot.
+// The city's people moment by moment (K33): what a scene needs to show them, read from their days (Folk) and never stepped. For a town, a game time and an eye's place, the people within a reach (the nearest CrowdSettings.nearest), each a CrowdFigure: a place on the ground, a heading, a pace and a pose (walking, carrying their trade's thing or what they bought, standing, at work by their trade's place, sitting on a bench or at a door, a child at play on a play green or an open plot, buying or keeping at a market stall, at their home craft before their door (K35: its thing in hand); at home indoors or asleep, and then not shown). A game day is prepared once for the whole town in the people's order, so every machine makes the same from the seed and the time: each stay gets a stand of its own (a cell of a walk grid, cellMetres, no two people in one over the same hours), each walk its way from stand to stand by Folk's streets, kept to the street's side (each person their own distance from the middle), out of a door to the street, through a gate in the wall, and round a building, the wall or the water where the street's way would cross it; a walk's pace is its way's length over Folk's hours for it. The grid's free cells are the dry ground (TownGround's lattice; the streets always) off every building's footprint, the wall and its ditch, by bodyMetres and half a cell's diagonal. Who is near is found from a grid of indexMetres a bucketHours slot.
 public enum CrowdPose
 {
     Walking,
@@ -12,6 +12,7 @@ public enum CrowdPose
     Playing,
     Buying,
     Keeping,
+    Crafting,
     Indoors,
     Asleep,
 }
@@ -489,6 +490,7 @@ public sealed class CityCrowd
                 return AtHome(p, part) || part.spot != null && part.spot.kind == TalkSpotKind.Inn ? CrowdPose.Indoors : CrowdPose.Standing;
             case Doing.Work:
                 if (old) return CrowdPose.Sitting;
+                if (part.spot == null) return folk.settings.CraftOf(p.job)?.pose ?? CrowdPose.AtWork;
                 return part.spot != null && part.spot.kind == TalkSpotKind.Market && town.ground != null && town.ground.stalls.Count > 0 ? CrowdPose.Keeping : CrowdPose.AtWork;
             case Doing.Market:
                 return old ? CrowdPose.Sitting : town.ground != null && town.ground.stalls.Count > 0 ? CrowdPose.Buying : CrowdPose.Standing;
@@ -514,6 +516,7 @@ public sealed class CityCrowd
         float until = part.to;
         for (int n = k + 1; n < d.parts.Count && !d.parts[n].Walking && (d.parts[n].at - part.at).sqrMagnitude < 1e-6f; n++) until = d.parts[n].to;
         var piece = new Piece { from = part.from, to = part.to, pose = PoseOf(p, part), part = part };
+        if (piece.pose == CrowdPose.Crafting) piece.thing = folk.settings.CraftOf(p.job)?.thing;
         if (!CrowdFigure.Out(piece.pose))
         {
             piece.stand = HiddenAt(p, part, k);
@@ -524,7 +527,11 @@ public sealed class CityCrowd
             piece.stand = before.stand;
             piece.heading = before.heading;
             piece.toward = before.toward;
-            if (piece.pose == CrowdPose.Sitting && before.pose != CrowdPose.Sitting) piece.pose = before.pose;
+            if (piece.pose == CrowdPose.Sitting && before.pose != CrowdPose.Sitting)
+            {
+                piece.pose = before.pose;
+                piece.thing = before.thing;
+            }
             return piece;
         }
         Vector2 want = part.at, toward = part.spot != null ? part.spot.at : part.at;

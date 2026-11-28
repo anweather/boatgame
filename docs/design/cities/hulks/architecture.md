@@ -80,6 +80,18 @@ the water (rides at its waterline as one body, is hinged, or stands fixed) and i
 No two types are alike in shape (`KitLikeness`: the likeliest two, the inn and the chandlery, at 0.71 against the bound
 0.8).
 
+## The many-household house (K35; proposed for the owner, not yet ruled)
+
+Where the hulks' water holds fewer than 120 houses (`CityPlans.LeastHouseholds`; of the 36 cities, Mahogo on seed 6: 13
+hulls), each house hull holds several households (`CityPlot.households`, one to three people each; the plan's
+`storeys`, a storey for every two households, `CityPlans.HouseholdsAStorey`). Mahogo's: 9 or 10 households, 5 storeys.
+
+Proposed: **the tiered hull.** They keep, not build, so a hull of many households is a big hull kept longer: the middling
+hull's deck built up in tiers of salvaged deckhouses and cabins lashed one on another, a ladder and a gangway to each
+tier, the families sharing the hull's one keel and its pumps, washing hung between the tiers. The tiers stand amidships
+so the hull still floats level; the tallest is the city's landmark after the flagship. No kit recipe yet (K35 is the
+plan's half).
+
 ## The core buildings
 
 **The great building: the flagship.** The biggest hull, moored at the city's middle on 4 m of water, cut down to her
