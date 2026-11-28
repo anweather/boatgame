@@ -104,6 +104,12 @@ public sealed class CityBlocks
         stallsHeld = marketStalls >= stalls;
         var corner = plan.market + front * (type.depth * 0.5f) + side * (wide * 0.5f);
         var at = new Vector3(corner.x, ground(plan.market), corner.y);
+        foreach (var (kind, edge, faces) in recipe.placedAt)
+        {
+            if (!kind.Contains("stall")) continue;
+            var facing = -side * faces.x - front * faces.z;
+            stallsDrawn.Add((Placed(recipe, at, front, false, edge.x, edge.z), facing.normalized));
+        }
         Made(recipe, at, front, false);
         footOver = Mathf.Max(footOver, Over(recipe, at, front, false, ground));
         carried += CarryDown(recipe, at, front, false, ground);
@@ -354,6 +360,7 @@ public sealed class CityBlocks
 
     public const float MarketWidest = 40f;
     public int marketStalls;
+    public readonly List<(Vector2 at, Vector2 facing)> stallsDrawn = new();
     public bool stallsHeld;
 
     public static int StallsIn(KitRecipe r) => r.placed.FindAll(t => t.Contains("stall")).Count;

@@ -65,7 +65,7 @@ public struct CityFigure
 
 public interface ICityPeople
 {
-    void Prepare(CityPlan plan, int seed, int key);
+    void Prepare(CityPlan plan, int seed, int key, IReadOnlyList<(Vector2 at, Vector2 facing)> stalls = null);
     bool Ready { get; }
     string Said { get; }
     int Seen(Vector2 eye, float reach, int most, List<CityFigure> into);

@@ -19,6 +19,7 @@ public class CityScene : MonoBehaviour
     public int seed = Seed;
     public Material letters;
     public Shader smoke;
+    public Shader fade;
 
     public CityPlan Plan { get; private set; }
     public Vector2 Centre { get; private set; }

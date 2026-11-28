@@ -411,7 +411,7 @@ islandmaker boats talk goals` (talk and goals for its people, C57); `menu` uses 
   stops `wide / 2` short of its middle, at the drum's face. A stretch steeper than `WallSteepest` (0.45) is stepped:
   `StepLong` (2 m) level pieces each at the highest ground over it, carried down (`Stepped`). The street furniture keeps
   `TowerClear` (1.5 m) off a drum (`CityFurniture.byTower`). Mawas: 2 towers, 0 stretches stepped, the wall 1,851 m in 313
-  pieces, the tower 6,922 triangles near. Views `tower-in`, `tower-out`, `tower-sea-300m` (`towers[0]`). The chalk
+  pieces, the tower 6,922 triangles near. Views `tower-in`, `tower-out`, `tower-sea-300m` (`towers[0]`). A run's open end with no tower (C56: `wall.seaEnds`, or Mawas's western run stopped inland where its outlying shore-road houses begin) is `BoneWall`'s "wall's end pier" (a vertebra pier as the gate's, `CityFronts.EndPier`), the run stopping at its face; views `wall-end`, `wall-end-above`. Mawas after C56: the wall 1,400 m in 239 pieces, 3 gates, 1 coastal tower, 1 end pier. The chalk
   city's bank and ditch is not drawn in play yet, so not carried down either. Each great jaw gate is laid square to the street through it (`CityFronts.Through`, the nearest within
   `GateOnStreet` 2 m): Wodun Lane crosses the wall 27 degrees off square, and the scripted walk stopped at a pier
   (point 809 of 1,405); after, it reaches its end (2,699 m, 13 of 1,654 half-seconds off the streets, none in the water).
@@ -442,9 +442,17 @@ islandmaker boats talk goals` (talk and goals for its people, C57); `menu` uses 
   drawn). `measure/city/people-film.mjs <folder> [--hour 10]` walks and films from the quay to the market, the lane with
   the most houses and its nearest green. `-city-stand` stands at noon (`CityWalk.StandHour`) and logs each stand's
   people in the view's frame (`CityPeople.InView`, behind buildings counted too).
-- **Not done:** fading in and out at a door (a figure appears and goes at once); keepers stand at the plan's stall
-  places, where the drawn market (`CityBlocks.Market`) no longer puts its stalls; the weather (`DaySky`) is always fair;
-  no faces.
+- **The follow-on (after K34 and C56):** Mawas has 454 people (K34). Keepers and buyers stand at the stalls as drawn
+  under the market's arches: `CityBlocks.Market` keeps each placed stall's front and facing (`KitRecipe.placedAt`,
+  `stallsDrawn`) and `CityPeople.Begin` hands them to the crowd (`ICityPeople.Prepare`), which uses them in place of the
+  plan's stall places. A figure that appears or goes fades over `FadeSeconds` (0.5 s) in `FadeSteps` (8) steps, drawn in
+  `Shaders/PersonFade` (lit by the sky and sun, cut away in a screen dither; no shadow while fading; the scene keeps the
+  shader, `CityScene.fade`); one that goes walks on along its heading while it fades; a jump of the world's time over
+  `JumpSeconds` (the pictures' `ShiftHour`) shows and hides at once. A figure on the quay stands on its deck
+  (`FootAt`). `people-film.mjs` walks the market's leg along the aisle between its two rows of stalls to its middle
+  and prints how many are fading; `city.mjs` views `green-play` (the green with most children at play).
+- **Not done:** the weather (`DaySky`) is always fair; no faces; at 18:00 the city's lanes empty within a few game
+  minutes; no child plays on a play green at noon or mid-afternoon in Mawas (they play on the open plots).
 
 ## Its frames and two players (C40, Mac builds)
 

@@ -17,6 +17,7 @@ public class CityPart : ScenePart
         letters.EnableKeyword("_ALPHATEST_ON");
         city.letters = letters;
         city.smoke = Shader.Find("Boat/Smoke");
+        city.fade = Shader.Find("Boat/PersonFade");
         WorkbenchPart.Paints(city.gameObject);
         var placed = new MadeIslands().CityOf(CityScene.Seed, CityScene.Theme);
         if (placed == null) return;

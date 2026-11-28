@@ -20,8 +20,9 @@ public sealed class CityPeopleFace : ICityPeople
 
     public double World => GameClock.World;
 
-    public void Prepare(CityPlan plan, int seed, int key)
+    public void Prepare(CityPlan plan, int seed, int key, IReadOnlyList<(Vector2 at, Vector2 facing)> stalls = null)
     {
+        var drawn = stalls != null ? new List<(Vector2 at, Vector2 facing)>(stalls) : null;
         if (making != null || plan == null) return;
         var shape = CityFaces.Islands?.Shape;
         int day = DayAt(GameClock.World);
@@ -29,6 +30,11 @@ public sealed class CityPeopleFace : ICityPeople
         {
             var town = TalkTowns.From(seed, key, plan);
             if (shape != null) TalkTowns.Land(town, shape);
+            if (drawn != null && drawn.Count > 0 && town.ground != null)
+            {
+                town.ground.stalls.Clear();
+                foreach (var (at, facing) in drawn) town.ground.stalls.Add(new TalkThing { at = at, facing = facing });
+            }
             var folk = new Folk(town);
             var made = new CityCrowd(folk);
             made.Day(day);

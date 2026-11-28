@@ -1439,6 +1439,7 @@ MonoBehaviour:
   seed: 13
   letters: {fileID: 2100000, guid: a9a2d1a7b2bbf44b39b4438abde2e85b, type: 2}
   smoke: {fileID: 4800000, guid: b3fcaadc2490287428bc433a19daa517, type: 3}
+  fade: {fileID: 4800000, guid: 7d4f6692db8e2b4428e30a8727a73a8c, type: 3}
 --- !u!114 &3364542478010003
 MonoBehaviour:
   m_ObjectHideFlags: 0

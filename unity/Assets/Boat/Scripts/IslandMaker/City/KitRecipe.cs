@@ -133,6 +133,7 @@ public sealed class KitRecipe
     public readonly List<KitDoor> doors = new();
     public readonly List<KitRest> rests = new();
     public readonly List<string> placed = new();
+    public readonly List<(string type, Vector3 front, Vector3 faces)> placedAt = new();
     List<KitSolid> into;
     int current = -1;
 
@@ -198,6 +199,7 @@ public sealed class KitRecipe
         foreach (var s in piece.near) into.Add(s.Moved(by, to, s.part + first));
         foreach (var r in piece.rests) rests.Add(new KitRest(to + by * r.at, r.facing + turnY, r.pose, r.takes, piece.type));
         placed.Add(piece.type);
+        placedAt.Add((piece.type, to + by * new Vector3(piece.frontage * 0.5f, 0f, 0f), by * Vector3.back));
     }
 
     public KitRecipe Restyled(System.Func<string, string> look)
@@ -211,6 +213,7 @@ public sealed class KitRecipe
         r.doors.AddRange(doors);
         r.rests.AddRange(rests);
         r.placed.AddRange(placed);
+        r.placedAt.AddRange(placedAt);
         return r;
     }
 
