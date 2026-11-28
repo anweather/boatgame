@@ -204,6 +204,8 @@ public class KitRoomTests
 
     [TestCase("baleen screen-house")]
     [TestCase("inn")]
+    [TestCase("rib house")]
+    [TestCase("baleen maker")]
     public void NoSkyShowsFromAWalledRoomBetweenItsWallsAndItsRoof(string type)
     {
         foreach (var r in Every(BoneKit.City, type))
