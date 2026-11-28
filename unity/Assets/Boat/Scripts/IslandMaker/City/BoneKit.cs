@@ -309,7 +309,7 @@ public static class BoneKit
             foreach (float x in new[] { x0 + 0.65f, x0 + w - 0.65f })
                 r.Add(SolidShape.Round, Vertebra, new Vector3(x, 0.5f, z), new Vector3(1.3f, 1f, pair + 1f), Quaternion.Euler(0f, z * 23f, 0f));
             foreach (float s in new[] { -0.5f, 0.5f })
-                KitParts.Arch(r, Rib, null, x0 + 0.6f, x0 + w - 0.6f, z + s * pair, 0.45f, 1f, 0f, rise, 0.5f);
+                KitParts.Arch(r, Rib, null, x0 + 0.6f, x0 + w - 0.6f, z + s * pair, HallRibDeep, 1f, 0f, rise, HallRib);
         }
         r.Begin(KitPart.Footing, Vertebra);
         r.Bones = BoneForm.AlongY;
@@ -342,6 +342,7 @@ public static class BoneKit
     }
 
     const int HallGrowth = 99;
+    public const float HallRib = 0.9f, HallRibDeep = 0.75f;
     const float HallMatBehind = 0.3f;
 
 

@@ -401,6 +401,11 @@ islandmaker boats`; `menu` uses it (the Debug page's row); the player's code nev
 - Mawas: 1,793 m in 303 stretches of the plan's 1,823 m (the gates' widths and their piers left open), 2 gates, the
   largest gap under it 0 cm; the rib wall 754,124 near triangles.
 
+- **From the sea (C54):** the rib hall's ribs 0.9 m by 0.75 m (`BoneKit.HallRib`, `HallRibDeep`; 0.5 by 0.45 before), so
+  each pair reads as one broad white rib at 300 m and the hall as a row of arches, not a grey lattice; the wall a dark
+  line with pale ribs along the hill behind the city. `city.mjs` views `sea-wall-300m`, `sea-wall-1km` (off the wall's
+  first end, looking along it). The jaw gates stand on the island's inland side, out of sight from the sea.
+
 ## Its frames and two players (C40, Mac builds)
 
 - **Measured by the build itself** (`CityWalk`, a measurer): `-city -city-stand` stands on the main street and 300 m off
