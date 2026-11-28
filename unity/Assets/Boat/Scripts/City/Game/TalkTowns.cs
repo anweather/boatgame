@@ -88,7 +88,7 @@ public static partial class TalkTowns
             var street = named != null && named.Distance(p.at) <= HomeStreetMetres ? named : t.NearestStreet(p.at);
             var sizes = p.households != null && p.households.Length > 0 ? p.households : new[] { p.dwellers };
             for (int h = 0; h < sizes.Length; h++)
-                t.homes.Add(new TalkHome { at = p.at, door = DoorOf(p), front = p.front, quarter = p.quarter ?? t.QuarterAt(p.at), street = street?.TalkSaid ?? plan.name, poor = p.type.role == BuildingRole.PoorHouse, dwellers = sizes[h], flat = sizes.Length > 1 ? h + 1 : 0, zone = ZoneOf(p.zone) });
+                t.homes.Add(new TalkHome { at = p.at, door = DoorOf(p), front = p.front, quarter = p.quarter ?? t.QuarterAt(p.at), street = street?.TalkSaid ?? plan.name, poor = p.type.role == BuildingRole.PoorHouse, byYard = p.byYard, dwellers = sizes[h], flat = sizes.Length > 1 ? h + 1 : 0, zone = ZoneOf(p.zone) });
         }
         t.ground = GroundOf(plan);
         return t;

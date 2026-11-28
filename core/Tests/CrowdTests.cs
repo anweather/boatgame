@@ -319,10 +319,15 @@ public class CrowdTests
             Assert.LessOrEqual(home, ps.innWalkMostHours + 1e-3f, $"{p.name} lives {home:0.00} h from the inn");
             if (home > ps.duskWalkMostHours) farther++;
             var walk = d.parts.FindIndex(k, x => x.Walking);
-            float late = c.sleep + ps.innLateHours;
+            float until = DayPlanner.InnUntil(folk), late = Mathf.Min(24f, until + ps.innLateHours);
             Assert.LessOrEqual(d.parts[walk].to, late + 1e-3f, $"{p.name} home from the inn at {d.parts[walk].to:0.00}");
-            Assert.GreaterOrEqual(d.parts[k].to, Mathf.Min(c.duskTo - ps.apartHours, late - d.parts[walk].Hours) - 1e-3f, $"{p.name} leaves the inn at {d.parts[k].to:0.00}, before the evening's end and with time to be home");
+            Assert.GreaterOrEqual(d.parts[k].to, Mathf.Min(until - ps.apartHours, late - d.parts[walk].Hours) - 1e-3f, $"{p.name} leaves the inn at {d.parts[k].to:0.00}, before the inn's evening ends at {until:0.00} and with time to be home");
         }
+        Assert.AreEqual(Mathf.Min(ps.innUntilHour, c.wake + 24f - ps.leastSleepHours - ps.innLateHours), DayPlanner.InnUntil(folk), "the inn's company stays to 23:00 where the city's dusk ends sooner, or as late as the night's sleep allows");
+        Assert.Greater(DayPlanner.InnUntil(folk), c.duskTo, "later than the city's dusk");
+        int at2230 = folk.people.Count(p => folk.Day(p, Day).PartAt(22.5f) is DayPart x && !x.Walking && x.doing == Doing.Gather && x.spot == inn);
+        TestContext.Out?.WriteLine($"at 22:30 {at2230} at the inn");
+        Assert.Greater(at2230, 0, "the inn has company at 22:30");
         TestContext.Out?.WriteLine($"the inn at 19:30: {Company(before)} with an evening walk of {ps.duskWalkMostHours} game hours, {Company(folk)} with {ps.innWalkMostHours}; {farther} live beyond the old walk");
         Assert.Greater(farther, 0, "some come from beyond the old evening walk");
         Assert.Greater(Company(folk), Company(before), "the inn's evening company is larger");

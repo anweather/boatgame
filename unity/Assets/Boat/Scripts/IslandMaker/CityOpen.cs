@@ -157,7 +157,7 @@ public static class CityOpen
     static void Greens(CityWork w, BuildingType house)
     {
         var plan = w.plan;
-        var homes = plan.plots.FindAll(p => p.type == house);
+        var homes = plan.plots.FindAll(p => p.type == house && !p.byYard);
         if (homes.Count < GreenLeast) return;
         int quarters = Quarters(homes.Count);
         float turn = Seeded.Unit(w.seed, GreenFrom) * Mathf.PI * 2f;
@@ -423,7 +423,7 @@ public static class CityOpen
         var chosen = new List<(CityPlot p, float by)>();
         foreach (var p in plan.plots)
         {
-            if (p.type != house || p.street == null) continue;
+            if (p.type != house || p.street == null || p.byYard) continue;
             float u = Seeded.Unit(w.seed, HouseForms.Key(p.at), OpenFrom);
             chosen.Add((p, u / Share(plan, p)));
         }

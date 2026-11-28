@@ -1,4 +1,4 @@
-// The great cities' yards, squares and doors (C42): `yards [seed:which ... | all] [--png <folder> <tag>]` lays each city and prints, a city a row, its yard, the water's depth at the yard's foot, whether a way of the ship's draught runs from it to the open sea (and how long), whether the yard holds the ship, whether it was dredged, where the ship lies on the slip and her keel's heights, the squares its design promises and those its plan lays, its doors that open over water and the quays laid before doors, and any building standing in its square (all: four seeds of each theme); with --png it draws each city as `shore` does, the slip and the ship on it, the way out and the squares.
+// The great cities' yards, squares and doors (C42): `yards [seed:which ... | all] [--png <folder> <tag>]` lays each city and prints, a city a row, its yard, the water's depth at the yard's foot, whether a way of the ship's draught runs from it to the open sea (and how long), whether the yard holds the ship, whether it was dredged, where the ship lies on the slip and her keel's heights, the squares its design promises and those its plan lays, its doors that open over water and the quays laid before doors, and any building standing in its square (all: four seeds of each theme); with --png it draws each city as `shore` does, the slip and the ship on it, the way out and the squares; with --by-yard <folder> <tag> (K39) the 260 m round the yard alone, its homes kept for the yard's shipwrights yellow and a ring of 60 m round the yard.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -10,10 +10,11 @@ public static class YardTool
     public static int Run(string[] args)
     {
         var chosen = new List<string>();
-        string folder = null, tag = "plan";
+        string folder = null, tag = "plan", byFolder = null, byTag = null;
         for (int k = 1; k < args.Length; k++)
         {
             if (args[k] == "--png") { folder = args[++k]; tag = args[++k]; continue; }
+            if (args[k] == "--by-yard") { byFolder = args[++k]; byTag = args[++k]; continue; }
             chosen.Add(args[k]);
         }
         if (chosen.Count == 0) chosen.AddRange(CityTool.Studied.Select(x => $"{x.seed}:{x.which}"));
@@ -34,6 +35,7 @@ public static class YardTool
                 if (d < plan.marketRadius * 0.9f) Console.WriteLine($"  in the square: {p.type.name} {p.type.role} at ({p.at.x:0}, {p.at.y:0}) {d:0.0} m from the market's middle, radius {plan.marketRadius}");
             }
             foreach (var p in CityYard.DoorsOverWater(shape, plan)) Console.WriteLine($"  over water: {p.type.name} at ({p.at.x:0}, {p.at.y:0}), its door's step {shape.Height(CityYard.DoorStepAt(p)):0.00} m");
+            if (byFolder != null && plan.shipyard != null) ByYard(shape, plan, Path.Combine(byFolder, $"{plan.theme.id}-seed{seed}-{byTag}.png"));
             if (folder != null) Draw(shape, plan, Path.Combine(folder, $"{plan.theme.id}-seed{seed}-{tag}.png"));
         }
         return 0;
@@ -79,6 +81,19 @@ public static class YardTool
         for (int k = 1; k < way.Count; k++) t += (way[k] - way[k - 1]).magnitude;
         return t;
     }
+
+    public static void ByYard(IslandShape shape, CityPlan plan, string path)
+    {
+        ShoreTool.Draw(shape, plan, path, pic =>
+        {
+            foreach (var p in plan.plots.Where(p => p.byYard))
+                foreach (var q in p.Points(1f, true)) pic.Spot(q, 0, 0.98f, 0.85f, 0.1f);
+            pic.Line(new[] { CityYard.Head(plan.shipyard), CityYard.Back(plan.shipyard) }, 1.5f, 0.75f, 0.55f, 0.95f);
+            pic.Ring(plan.shipyard.at, ByYardRing, 0.95f, 0.95f, 0.95f);
+        }, null, plan.shipyard.at, 130f);
+    }
+
+    public const float ByYardRing = 60f;
 
     public static void Draw(IslandShape shape, CityPlan plan, string path)
     {

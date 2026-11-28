@@ -84,12 +84,12 @@ public static class HouseForms
 
     public const float Beside = 1.5f;
 
-    public static int FrontAlong(CityWork w, CityStreet s, int side, BuildingType type, float depth, int most, float from)
+    public static int FrontAlong(CityWork w, CityStreet s, int side, BuildingType type, float depth, int most, float from, float to = float.MaxValue)
     {
         var forms = type.forms;
         int laid = Laid(forms);
         var pts = s.way.points;
-        float half = s.way.halfWidth + CityPlans.StreetClear + CityPlans.PlotGap, length = s.way.Length, narrowest = float.MaxValue;
+        float half = s.way.halfWidth + CityPlans.StreetClear + CityPlans.PlotGap, length = Mathf.Min(s.way.Length, to), narrowest = float.MaxValue;
         foreach (var f in forms) narrowest = Mathf.Min(narrowest, f.width);
         if (!w.formed.TryGetValue(s, out var mine)) w.formed[s] = mine = new List<CityPlot>();
         Vector2 At(float t, out Vector2 dir)

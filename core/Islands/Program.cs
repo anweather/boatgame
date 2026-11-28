@@ -24,6 +24,7 @@ public static class Program
         if (what == "doors") return DoorsTool.Run(args);
         if (what == "households") return HouseholdsTool.Run(args);
         if (what == "crews") return CrewsTool.Run(args);
+        if (what == "inns") return InnsTool.Run(args);
         if (what == "villages") return VillagesTool.Run(args);
         if (what == "passage") return PassageTool.Run(args);
         if (what == "citytable")

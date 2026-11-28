@@ -319,6 +319,18 @@ public static class Townsfolk
             }
             return (to, toWord, d);
         }
+        bool ByItsYard(Person p) => p.home != null && p.home.byYard && p.work != null && p.work.kind == TalkSpotKind.Yard && !p.atDoor;
+        foreach (var yard in town.spots)
+        {
+            if (yard.kind != TalkSpotKind.Yard) continue;
+            var by = all.FindAll(p => !p.keeper && p.home != null && p.home.byYard && p.work != null && p.age != AgeBand.Child && p.work != yard && ps.Fits(p.job, yard.zone) && WorkAs(town, p.job, yard, ps) != null);
+            by.Sort((a, b) => a.job == Job.Boatwright != (b.job == Job.Boatwright) ? (a.job == Job.Boatwright ? -1 : 1) : From(a, yard) != From(b, yard) ? From(a, yard).CompareTo(From(b, yard)) : a.index.CompareTo(b.index));
+            foreach (var p in by)
+            {
+                if (at[yard].Count >= most[yard]) break;
+                Move(p, yard, WorkAs(town, p.job, yard, ps));
+            }
+        }
         foreach (var s in town.spots)
         {
             if (System.Array.IndexOf(Workplaces, s.kind) < 0 || at[s].Count > 0) continue;
@@ -425,7 +437,7 @@ public static class Townsfolk
                 sitting.Sort((a, b) => a.index.CompareTo(b.index));
                 foreach (var q in sitting)
                 {
-                    if (q.keeper || !Seat(q, seen)) continue;
+                    if (q.keeper || ByItsYard(q) || !Seat(q, seen)) continue;
                     Move(p, o, word);
                     return true;
                 }
@@ -460,6 +472,43 @@ public static class Townsfolk
             if (pick == null) break;
             Move(pick, pickTo, pickWord);
             home.Remove(pick);
+        }
+        Even(town, all, ps, crews, at, most, From, Move, ByItsYard);
+    }
+
+    public static float ShareOf(int crew, int full) => full > 0 ? crew / (float)full : 1f;
+
+    static void Even(TalkTown town, List<Person> all, PeopleSettings ps, List<TalkSpot> crews, Dictionary<TalkSpot, List<Person>> at, Dictionary<TalkSpot, int> most, System.Func<Person, TalkSpot, float> from, System.Action<Person, TalkSpot, string> move, System.Predicate<Person> anchored)
+    {
+        var dead = new HashSet<TalkSpot>();
+        for (int guard = 0; guard < all.Count * 4; guard++)
+        {
+            TalkSpot s = null;
+            foreach (var o in crews)
+                if (!dead.Contains(o) && at[o].Count < most[o] && (s == null || ShareOf(at[o].Count, most[o]) < ShareOf(at[s].Count, most[s]))) s = o;
+            if (s == null) return;
+            float after = ShareOf(at[s].Count + 1, most[s]);
+            Person best = null;
+            string bestWord = null;
+            float d = float.PositiveInfinity;
+            foreach (var p in all)
+            {
+                if (p.keeper || p.work == null || p.work == s && !p.atDoor || p.age == AgeBand.Child || anchored(p) || !ps.Fits(p.job, s.zone)) continue;
+                if (!p.atDoor)
+                {
+                    if (at[p.work].Count < 2) continue;
+                    if (BigWorks(p.work) && ShareOf(at[p.work].Count - 1, most[p.work]) <= after) continue;
+                }
+                float e = from(p, s);
+                if (e > System.Math.Max(ps.crewWalkMetres, p.atDoor ? 0f : from(p, p.work)) || e >= d) continue;
+                var word = WorkAs(town, p.job, s, ps);
+                if (word == null) continue;
+                d = e;
+                best = p;
+                bestWord = word;
+            }
+            if (best == null) dead.Add(s);
+            else move(best, s, bestWord);
         }
     }
 
@@ -515,7 +564,7 @@ public static class Townsfolk
         if (groups.Count == 0) return;
         var cost = new Dictionary<(int, Job), float>();
         foreach (var h in groups.Keys)
-            foreach (var j in GrownJobs) cost[(h, j)] = JobMetres(town, j, town.homes[h].at, ps, ways);
+            foreach (var j in GrownJobs) cost[(h, j)] = j == Job.Boatwright && town.homes[h].byYard ? 0f : JobMetres(town, j, town.homes[h].at, ps, ways);
         var jobs = new List<Job>(GrownJobs);
         jobs.RemoveAll(j => !quota.ContainsKey(j));
         var places = new Dictionary<Job, int>();
