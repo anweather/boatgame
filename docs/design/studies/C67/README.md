@@ -18,7 +18,9 @@ C65's first part (C65.1, the passage printed) and the rule that makes the city n
   crowd, evening, wall, shore and furnishing tools and their tests. The chalk guide (`docs/design/cities/chalk/`) says so
   at its top; its pages about Rik describe the chalk Rik before C67.
 - **The passage is printed** by `dotnet run --project core/Islands -c Release -- passage [seed] [kind] [--hours]`:
-  section 3.
+  20.69 km by sea from off the starting island, bearing 327, one straight leg of open sea. In the world's own wind,
+  which is light on this way, the raft takes 620 real minutes plain and **276 hurried** setting off at the start's hour
+  (157 to 316 for other departures), the ship 252 and 108; far more than C65's 45 to 60 (section 3).
 - **A hurried passage no longer stops at dawn and dusk** (`Hurry.StopsFor`, core, tested); it still stops for land,
   weather and danger, and four times stays the top. Taking the now-dead dawn-and-dusk check out of `Hurrying` (Unity) is
   written out for the PC builder in section 5.
@@ -110,7 +112,48 @@ Mawas's the same run beside it ([bone-seed13-noon.png](bone-seed13-noon.png), [c
 core/World/Passage.cs; tests `core/Tests/PassageTests.cs`). The full print: [passage-seed1.md](passage-seed1.md);
 Mawas, seed 13, the same: [passage-seed13.md](passage-seed13.md).
 
-PASSAGE
+**The way** (seed 1, Rik; checked, printed by the tool):
+
+| from | straight | bearing | by sea | legs | islands passed within 600 m of their reach |
+|---|---|---|---|---|---|
+| the starting island's middle (559, 895) | 20.92 km | 327 | 20.69 km from (415, 1075), 180 m off its shore | 1: a straight line clear of every island's ground shoaler than 3 m, 120 m off | home, the starting island |
+| the village's dock head (159, 325) | 21.19 km | 329 | 20.91 km from (15, 575) | 1 | (home, the starting island) |
+
+To off the quay's end: (-10,835, 18,445), 60 m out from the quay's end (-10,885, 18,478) along its seaward
+(0.84, -0.54); the same quay's end as the chalk Rik's. C65's grid way (22.70 km) ran long by the grid's steps; drawn
+straight between its turns it is one straight leg.
+
+**Sailed, setting off at 7:00 of a new world** (the start's hour; checked: printed by the tool; the speeds are the
+core's, the minutes inferred from them):
+
+| boat | km | plain, real min | hurried now, real min | hurried before C67 | land stops | weather stops | dawns and dusks passed (each a stop before C67) | wind level met | made no way |
+|---|---|---|---|---|---|---|---|---|---|
+| the raft | 20.69 | 620 | **276** | 285 | 1 | 36 | 62 (40) | 0 to 3.6, mean 0.5 | 86 min |
+| the village canoe | 20.69 | 721 | **313** | 323 | 1 | 41 | 72 (42) | 0 to 3.6 | 100 min |
+| the ship | 20.69 | 252 | **108** | 112 | 1 | 15 | 25 (14) | 0 to 3.6 | 38 min |
+
+**Setting off later** ([passage-seed1-departures.md](passage-seed1-departures.md)), the raft plain and hurried:
+2 h after 7:00, 725 and 316 min; 4 h, 703 and 306; 8 h, 545 and 230; 16 h, 387 and 157. The ship: 451 and 200 to
+229 and 94.
+
+**Mawas, seed 13** (for comparison, [passage-seed13.md](passage-seed13.md)): 102.88 km straight at bearing 77, 105.47 km
+by sea in 12 legs past seven islands; the raft 2,276 min plain, 1,228 hurried, 126 stops; the ship 1,280 and 710.
+
+What it says (inferred):
+
+- **The passage is far longer than C65 estimated** (144 to 184 min plain by raft, 45 to 60 hurried). C65 took the
+  raft's kept speed in a fresh wind (level 2, 4.0 to 4.7 knots); the world's own wind along this way is mostly light:
+  level 0.5 on the average for the raft's passage, a fresh wind only in its first two world hours, and calm (no way
+  made) for 86 minutes of it. The raft makes good 1.1 knots on the average. The speeds below level 1 are not measured:
+  the tool takes them in a straight line from nothing at level 0 to level 1's (`PassageTool.SpeedOf`), so the light-air
+  minutes are an estimate.
+- **The hurry is held back by the weather, not the light.** Of the raft's 276 hurried minutes most are sailed at the
+  plain pace while a weather's first signs are within their lead (36 stops, one every 8 real minutes); without them the
+  passage would be about 155 min hurried. Dawn and dusk, before C67, added 40 stops but only 9 minutes: the owner's answer
+  takes away the interruptions more than the time.
+- **The way is open sea.** One land stop, at the end, the harbour within `Hurry.Ahead`; nothing else within 600 m.
+- **The canoe's speed at level 3 and 90 degrees (0.69 knots) stands out** against 4.37 at 75 degrees and 5.73 at 135:
+  the village canoe across a strong wind likely lies over or ships water in `SailsAt` (not looked into here).
 
 **How it is sailed** (`Passage.Sail`): the way is walked in 10 s steps of the world's time; the wind is the world's own
 where the boat is (`CrossingSea.At`, read every 60 s); the speed made good is the boat's speed off the wind at that
@@ -159,6 +202,12 @@ and dusk: the owner's answer is about a hurried passage.
   its `HURRY stopped` lines should show no stop for the light.
 - **C65's estimate:** the "two to three rounds more for a bone city on seed 1" are partly done here (the rule, the plan,
   its numbers); the Unity half (walking Rik's kinds, its wall and towers in the scene) stays one round, inside C65.2.
+- **C65's sailing times** (its section 3: the raft 45 to 60 min hurried) were the kept fresh-wind speeds; in the
+  world's own wind they are 157 to 316 min hurried by raft and 94 to 200 by the ship (section 3). C65.5's measured
+  passage should be judged against these, for the same departure.
+- **C65's risk "the raft cannot make Rik's bearing"** does not arise: the wind on this way is mostly from the south-east
+  to south, abaft the beam for a passage to the north-north-west (135 to 180 degrees off). The risk that does is light
+  air and weather signs.
 - **C65's question 1** is answered (a bone city) and **question 3** is built in the core.
 
 ## 7. The 36 cities before and after
@@ -190,3 +239,16 @@ chalk cliff-top tower; `CrowdTests`' two long cases run Mawas, Rik and Fapa; `Ta
 - **The people's:** Rik's 339 people become 336; the 36 cities' sum 10,042 becomes 10,039; the crowd's Rik rows
   (K33's study) are a bone city's now (section 2).
 - **The Editor's kept answers** (`core/Tests/editor-numbers.txt`): none name a city's kind; unchanged.
+
+## 9. Questions for the owner
+
+1. **Rik's rib streets pack close on its broad downs** (the plan picture): keep it as the bone rules lay it (Perinen
+   does the same), or space the ribs out where the island is broad (a change to the bone layout that moves Perinen and
+   Nelo too)? Recommended: look at C65.2's pictures of Rik first.
+2. **Rik's island stays green chalk downs** under a bone city (the houses, wall and towers are bone; the ground, its
+   plants and the plan's material words are the downs'). Keep it, or make the game's seed's bone city take the bone
+   city's own materials and ground? Recommended: keep it for the first sail-in; a whalefall's ground is a larger change
+   to the island maker.
+3. **The passage is long:** by raft about 2.5 to 5 real hours hurried, the ship 1.5 to 3.5, because the world's wind on
+   this way is mostly light and a weather's signs hold the hurry back about one minute in four. Is that the passage
+   wanted, or should the hurry's top, the light-air speeds or the weather's signs while hurried be looked at?
