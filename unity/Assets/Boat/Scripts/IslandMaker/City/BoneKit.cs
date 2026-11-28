@@ -119,7 +119,7 @@ public static class BoneKit
         float inner = (x1 - x0) * 0.5f - member * 0.5f;
         EndPlates(r, side + w * 0.5f, inner, front + 0.2f, spring, crown, door, -1f, (w - 0.1f) * 0.5f, rise + 0.2f);
         EndPlates(r, side + w * 0.5f, inner, back - 0.2f, spring, crown, float.NaN, 1f, (w - 0.1f) * 0.5f, rise + 0.2f);
-        float roomFront = front + 0.2f + MatBehind + 0.04f + KitRecipe.Body, roomBack = back - 0.2f - MatBehind - 0.04f - KitRecipe.Body;
+        float roomFront = front + 0.2f + MatBehind + 0.02f + BoneDoors.Folded + KitRecipe.Body, roomBack = back - 0.2f - MatBehind - 0.04f - KitRecipe.Body;
         float roomHalf = UnderTheArches(w, rise, x1 - x0, spring, crown, member, ribs > 2);
         float mid = side + w * 0.5f;
         InnerFloor(r, x0 + 0.1f, front + 0.25f, x1 - 0.1f, back - 0.25f);
@@ -404,12 +404,11 @@ public static class BoneKit
         r.Bones = BoneForm.AlongX;
         r.Box(Vertebra, new Vector3(door - half, 0f, z - 0.14f), new Vector3(door + half, SillHigh, z + 0.14f));
         r.Bones = BoneForm.Fitted;
-        r.Begin(KitPart.Panel, Rye);
-        r.Add(SolidShape.Round, Rye, new Vector3(door, high + Lintel * 0.5f, z - 0.08f - HangingRoll * 0.5f), new Vector3(HangingRoll, wide + 0.2f, HangingRoll), Quaternion.Euler(0f, 0f, 90f));
+        BoneDoors.InAFrame(r, door, z, wide, high, jambs);
         r.Threshold(new Vector3(door - half + KitRecipe.AtTheDoor, FloorTop, z - ThresholdOut), new Vector3(door + half - KitRecipe.AtTheDoor, FloorTop + high, roomFront + 0.05f), z - 0.14f);
     }
 
-    const float HangingRoll = 0.14f, ThresholdOut = 0.9f;
+    const float ThresholdOut = 0.9f;
 
     static void EnterBy(KitRecipe r, float door, float face, float wide, float high, float roomFront, float lintel = Lintel)
     {
@@ -420,8 +419,7 @@ public static class BoneKit
             q.Bounds(out var lo, out var hi);
             return hi.x > door - half - 0.05f && lo.x < door + half + 0.05f && hi.z > face - 0.6f && lo.z < face + 1.2f && lo.y < high;
         });
-        r.Begin(KitPart.Panel, Rye);
-        r.Add(SolidShape.Round, Rye, new Vector3(door, high + lintel + HangingRoll * 0.5f, face - 0.12f), new Vector3(HangingRoll, wide + 0.2f, HangingRoll), Quaternion.Euler(0f, 0f, 90f));
+        BoneDoors.InAWall(r, door, face, wide, high, roomFront);
         r.Threshold(new Vector3(door - half + KitRecipe.AtTheDoor, FloorTop, face - ThresholdOut), new Vector3(door + half - KitRecipe.AtTheDoor, FloorTop + Mathf.Max(high, KitRecipe.HeadRoom), roomFront + 0.05f), face);
     }
 
@@ -743,6 +741,7 @@ public static class BoneKit
         for (int k = 0; k < pots; k++)
             KitParts.Tub(r, Vertebra, new Vector3(dx + (door < w * 0.5f ? 1.3f : -1.3f) * (1f + k * 0.55f), 0f, Inset + 0.05f), 0.5f, 0.6f);
         r.Door(dx, 1f, 1.2f, Inset);
+        BoneDoors.Store(r, dx, Inset, 1f, 1.2f);
         r.Block(SolidShape.Box, Vertebra, new Vector3(Inset, 0f, Inset), new Vector3(x1, wall, z1));
         r.Block(SolidShape.Prism, Kelp, new Vector3(Inset, wall, Inset), new Vector3(x1, wall + rise, z1));
         r.Shut("a store: half sunk to keep the oil cool, its door 1.2 m high and kept shut");
@@ -1121,7 +1120,7 @@ public static class BoneKit
             if (!float.IsNaN(door) && !entered) Doorway(r, door, front + 0.2f, 0.9f, 1.9f);
             if (!float.IsNaN(door) && entered)
             {
-                float roomFront = front + 0.2f + MatBehind + 0.04f + KitRecipe.Body, roomBack = back - 0.2f - MatBehind - 0.04f - KitRecipe.Body, mid = x0 + w * 0.5f;
+                float roomFront = front + 0.2f + MatBehind + 0.02f + BoneDoors.Folded + KitRecipe.Body, roomBack = back - 0.2f - MatBehind - 0.04f - KitRecipe.Body, mid = x0 + w * 0.5f;
                 InnerFloor(r, ax0 + 0.1f, front + 0.25f, ax1 - 0.1f, back - 0.25f);
                 Entry(r, door, front + 0.2f, 0.9f, 1.9f, roomFront);
                 float under0 = UnderTheArches(w, rise, ax1 - ax0, spring, crown, member, ribs > 2, under), wide = UnderTheArches(w, rise, ax1 - ax0, spring, crown, member, false);
@@ -1951,6 +1950,7 @@ public static class BoneKit
         r.Begin(KitPart.Panel, Baleen);
         r.Add(SolidShape.Box, Baleen, hook - Vector3.up * 3f, new Vector3(0.7f, 0.8f, 0.12f), Quaternion.identity);
         r.Door(dx, 2.2f, 2.6f, z0);
+        BoneDoors.Store(r, dx, z0, 2.2f, 2.6f);
         r.Block(SolidShape.Box, Vertebra, new Vector3(x0, 0f, z0), new Vector3(x0 + w, high, z0 + d));
         r.Block(SolidShape.Prism, Kelp, new Vector3(x0 - 0.2f, high, z0), new Vector3(x0 + w + 0.2f, high + rise, z0 + d));
         r.Shut("a store: its doors kept shut on the bones and baleen inside");
