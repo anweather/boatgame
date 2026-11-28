@@ -74,6 +74,10 @@ wheel; no sea inside her; no gangway yet, so one swims to her; her rope ladders 
 and the island maker's generated islands behind the Debug page's switch, off by default (each wears its biome's colours,
 far ones pale toward the sky, a cheap stand-in far off that gains detail as you come closer).
 
+Since B349 (with B343's wheel on the oars), one player at the ship's rowing station rows her with all 24 oars, seen
+moving together out of her ports (4.3 knots in a calm, 2.3 straight into a fresh wind); a second player there adds
+nothing and is free for her other jobs.
+
 ## Decisions that shape the work
 
 All ADRs are in `docs/design/adr/` (index `docs/design/DECISIONS.md`). The ones a builder meets most:

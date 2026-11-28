@@ -493,7 +493,11 @@ public class Boat : MonoBehaviour
             if (!Body.isKinematic) Body.isKinematic = true;
             return;
         }
-        if (remote) return;
+        if (remote)
+        {
+            Oars?.Keep(dt);
+            return;
+        }
         if (Resting)
         {
             if (!Roused)

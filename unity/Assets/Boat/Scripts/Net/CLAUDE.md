@@ -165,6 +165,10 @@ stops only this clone's build, by its path, never another clone's.
   whether the two machines' posts are the same, what the joiner saw alongside, its walks to the wheel dry, at how many
   moments of the shared clock both had it laid, how far apart, both players aboard it on both machines, and its speed
   under sail.
+- `shiprow` (130, B349): the host lays the ship alongside her pier, casts her off, takes the oars at her rowing station and
+  rows ahead 50 s, then backs every oar 20 s (`Net/NetShipRowTest`, which adds itself on `-net-test-ship-row`); the joiner
+  flies off her starboard side looking at her and films her (`clientfilm/rowed/`). Prints, by the shared clock, how far
+  apart the two machines had the oars' efforts, her speed and the first oar's sweep, and her speed ahead on each.
 - `boats` (90, B335): the host lays the canoe 500 m off the village's dock and boards her, the joiner boards her; the
   ship at her pier and the first own raft with the woven sail, her mast broken and her anchor down; a loose thing aboard
   the canoe and one aboard the ship; save, move the canoe 200 m, put the own raft back as she began, jump to the open

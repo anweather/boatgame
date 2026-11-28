@@ -762,6 +762,20 @@ public static partial class QuickRun
         return Vector3.Dot(moved, want) / measured * 1.94384f;
     }
 
+    public static Rowed RowedInACalm(BoatDesign d)
+    {
+        var boat = new CoreBoat(d, CalmSea(), Vector3.zero, 0f);
+        boat.crew.Add(new Hand { Place = Vector3.zero, HasTiller = true, High = Rest.SitHigh });
+        boat.Weigh();
+        boat.LayOnSea();
+        boat.row = 1f;
+        var r = new Rowed { players = 1, knots = RowAlong(boat, Vector3.forward, RowedSettle, RowedMeasured) };
+        r.line = string.Format(Inv, "B349 the {0} rowed ahead in a calm by one: {1:0.000} knots", d.name, r.knots);
+        return r;
+    }
+
+    public const float RowedSettle = 60f, RowedMeasured = 60f;
+
     public static Rowed ShipRowedInACalm(BoatDesign d, int players)
     {
         var (ship, rowers) = Manned(d, CalmSea(), 0f, players);

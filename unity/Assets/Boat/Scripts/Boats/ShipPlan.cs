@@ -269,7 +269,7 @@ public static class ShipPlan
         }
     }
 
-    public const float OarInboard = 1.6f, BladeDeep = 0.25f, BladeArea = 0.2f, BladeHigh = 0.5f, PlacePower = 8000f;
+    public const float OarInboard = 1.6f, BladeDeep = 0.25f, BladeArea = 0.2f, BladeHigh = 0.5f, PlacePower = 24000f;
 
     public static IEnumerable<Vector3> OarBlades()
     {

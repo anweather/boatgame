@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// The ship drawn from the building kit (B261): her parts (ShipParts, ShipMesh) made into a mesh a kit look, each drawn in that look's material from the scene's kit, in place of the plain hull and deck the boat draws for itself (whose shape, the sea's mask inside her and the sails' cloth stay). The furled sails along each yard show while that mast's sail is down. It hands the sea her hull's shape (B301: a table of her half-width by length and height, ShipMesh.HullHalves, and where she lies), so the sea is not drawn inside her.
+// The ship drawn from the building kit (B261): her parts (ShipParts, ShipMesh) made into a mesh a kit look, each drawn in that look's material from the scene's kit, in place of the plain hull and deck the boat draws for itself (whose shape, the sea's mask inside her and the sails' cloth stay). The furled sails along each yard show while that mast's sail is down. It hands the sea her hull's shape (B301: a table of her half-width by length and height, ShipMesh.HullHalves, and where she lies), so the sea is not drawn inside her. Her 24 oars are drawn out through her ports and posed each frame by the stroke her rowing station gives (ShipOars, B349), with an empty place beside each on her lower deck for a figure.
 [RequireComponent(typeof(Boat))]
 public class ShipLook : MonoBehaviour
 {
@@ -11,6 +11,7 @@ public class ShipLook : MonoBehaviour
 
     readonly List<(int mast, Renderer drawn)> furled = new List<(int, Renderer)>();
     Transform wheel;
+    Transform[] oars = new Transform[0];
     Boat boat;
     Texture2D hullHalves;
     float hullMost;
@@ -71,7 +72,38 @@ public class ShipLook : MonoBehaviour
         onAxle.SetParent(wheel, false);
         onAxle.localPosition = -ShipPlan.WheelHub;
         foreach (var (key, piece) in ShipMesh.Build(turning)) Make(onAxle, "Wheel " + key.look, key.look, key.wet, piece);
+        DrawOars(root);
         HidePlainHull();
+    }
+
+    void DrawOars(Transform root)
+    {
+        var pieces = ShipMesh.Build(ShipOars.Parts());
+        oars = new Transform[ShipOars.Count];
+        var places = new GameObject("Places at the oars").transform;
+        places.SetParent(root, false);
+        for (int i = 0; i < ShipOars.Count; i++)
+        {
+            var oar = new GameObject("Oar " + i).transform;
+            oar.SetParent(root, false);
+            oar.localPosition = ShipOars.Ports[i];
+            oar.localRotation = ShipOars.Pose(i, 0f, 0f, false);
+            foreach (var (key, piece) in pieces) Make(oar, "Oar " + key.look, key.look, key.wet, piece);
+            oars[i] = oar;
+            var place = new GameObject("Place at oar " + i).transform;
+            place.SetParent(places, false);
+            place.localPosition = ShipOars.FigureAt(i);
+        }
+    }
+
+    void PoseOars()
+    {
+        var o = boat.Oars;
+        if (o == null) return;
+        bool rowed = Mathf.Abs(o.port) > 0.01f || Mathf.Abs(o.starboard) > 0.01f;
+        float stroke = boat.ShownStroke;
+        for (int i = 0; i < oars.Length; i++)
+            if (oars[i] != null) oars[i].localRotation = ShipOars.Pose(i, stroke, ShipOars.Starboard(i) ? o.starboard : o.port, rowed);
     }
 
     static int MastOf(string owner)
@@ -107,6 +139,16 @@ public class ShipLook : MonoBehaviour
             var t = look.Find(name);
             if (t != null && t.TryGetComponent<Renderer>(out var r)) r.enabled = false;
         }
+        foreach (var name in new[] { "Port oar", "Starboard oar" })
+        {
+            var t = look.Find(name);
+            if (t == null) continue;
+            foreach (var part in new[] { "Shaft", "Blade" })
+            {
+                var drawn = t.Find(part);
+                if (drawn != null && drawn.TryGetComponent<Renderer>(out var r)) r.enabled = false;
+            }
+        }
     }
 
     void LateUpdate()
@@ -119,5 +161,6 @@ public class ShipLook : MonoBehaviour
         foreach (var (m, drawn) in furled)
             if (drawn != null && m < boat.MastCount) drawn.enabled = !boat.Stowed && boat.SailOf(m).set < FurledBelow;
         if (wheel != null) wheel.localRotation = Quaternion.Euler(0f, 0f, boat.WheelTurn);
+        PoseOars();
     }
 }

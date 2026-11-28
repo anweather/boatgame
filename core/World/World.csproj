@@ -93,6 +93,7 @@
     <Compile Include="$(Game)Sea/WeatherMapBlend.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/HullPlan.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/ShipPlan.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Boats/ShipOars.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/ShipParts.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/ShipWalk.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/ShipClimb.cs" Link="Game/%(Filename)%(Extension)" />

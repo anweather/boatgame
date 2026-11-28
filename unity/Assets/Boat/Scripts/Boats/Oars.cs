@@ -9,6 +9,7 @@ using UnityEngine;
 // it (B191): a hand on it moves it while A or D is held, and letting go of it or of the keys leaves it set there.
 // On the ship the wheel steers the oars while she is rowed slower than her rudder grips (B343): its turn holds, then
 // backs, the oars on the side the bow turns toward, fading out as she gathers way; a rower's strength goes into the oars he works.
+// Her rowing station commands every oar she has (B349): manned, all of them pull with the station's whole power, whoever sits there.
 public class Oars
 {
     public const float PoleReach = 1.6f, PoleBy = 3f, PoleSpeed = 1.2f;
@@ -45,11 +46,23 @@ public class Oars
 
     public Vector3[] blades;
     public float bladeArea, bladeHigh, placePower;
-    public int pullers;
+    public bool manned;
     public bool Bladed => blades.Length > 0;
     public int Catches { get; private set; }
     public int Dips { get; private set; }
     public float Pull { get; private set; }
+
+    public void Keep(float dt)
+    {
+        if (Mathf.Abs(port) < 0.01f && Mathf.Abs(starboard) < 0.01f)
+        {
+            Stroke = 0f;
+            time = 0f;
+            return;
+        }
+        time += dt;
+        Stroke = time / period % 1f;
+    }
 
     readonly float[] wet;
     bool caught;
@@ -57,7 +70,7 @@ public class Oars
     public void ApplyBlades(IBody body, float dt, System.Func<Vector3, float> seaHeightAt, Vector3 water)
     {
         Pull = 0f;
-        if (pullers <= 0 || (Mathf.Abs(port) < 0.01f && Mathf.Abs(starboard) < 0.01f))
+        if (!manned || (Mathf.Abs(port) < 0.01f && Mathf.Abs(starboard) < 0.01f))
         {
             Stroke = 0f;
             time = 0f;
@@ -107,7 +120,7 @@ public class Oars
         }
         if (k <= 0f) return;
         s /= k;
-        float power = pullers * placePower * Strength(effort);
+        float power = placePower * Strength(effort);
         float low = Mathf.Max(0f, s), high = low + 20f;
         for (int n = 0; n < 30; n++)
         {
@@ -133,7 +146,7 @@ public class Oars
         return both > 0f ? Mathf.Abs(effort) / both * Mathf.Max(Mathf.Abs(port), Mathf.Abs(starboard)) : 0f;
     }
 
-    public const float RudderGrips = 0.8f;
+    public const float RudderGrips = 1.15f;
 
     public static float WheelShare(float speed) => 1f - Mathf.Clamp01(speed * speed / (RudderGrips * RudderGrips));
 

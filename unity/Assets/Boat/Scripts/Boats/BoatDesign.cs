@@ -63,7 +63,7 @@ public class BoatDesign
     public Vector3[] oarBlades = new Vector3[0];
     [Tooltip("Each blade's area (m^2) and height (m).")]
     public float bladeArea = 0.2f, bladeHigh = 0.5f;
-    [Tooltip("The power one player at a rowing place puts through every oar in the drive (W).")]
+    [Tooltip("The power her rowing station puts through every oar in the drive, her whole complement manned (W).")]
     public float placePower;
 
     [Header("Motor (the sailing test's own)")]

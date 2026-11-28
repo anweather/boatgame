@@ -142,6 +142,7 @@
     <BoatTest Include="$(CoreTests)WheelTests.cs" Project="boats" />
     <BoatTest Include="$(CoreTests)WhichSeaTests.cs" Project="boats" />
     <BoatTest Include="$(CoreTests)ShipClimbTests.cs" Project="ship" />
+    <BoatTest Include="$(CoreTests)ShipOarsSeenTests.cs" Project="ship" />
     <BoatTest Include="$(EditorTests)FlightTests.cs" Project="player" />
     <BoatTest Include="$(EditorTests)FootingTests.cs" Project="player" />
     <BoatTest Include="$(EditorTests)FreeHandsTests.cs" Project="player" />

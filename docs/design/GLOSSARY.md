@@ -382,7 +382,9 @@ and the sailing word follows once in brackets.
 : The ladders of rope from the ship's rails up each mast (D21), climbed hand over hand.
 
 **Rowing place**
-: Where a player takes the ship's two oar handles on the lower deck (D21): one place works every oar along both sides; more places manned add power.
+: Where a player takes the ship's two oar handles (D21); the ship's **rowing station**. Since B349 it commands every oar
+  she has, manned whether or not a player sits at each: one player there rows her with her whole complement, and a
+  second adds nothing. On the raft and the canoes a player pulls their own oars.
 
 **Trees in the wind**
 : How the palms and the forest's trees move (B165, B177, `SwayPlan`): still in a
@@ -1071,6 +1073,8 @@ and the sailing word follows once in brackets.
 
 **Wheel**
 : What steers the ship (D21), on the wheel deck: a hand on its spokes turns the rudder, and it holds where it is left.
+  Rowed slower than her rudder grips (B343), the wheel steers the oars too: turned, the oars on the side her bow turns
+  toward ease, held at half over and backed hard over, and the rudder takes over as she gathers way.
 
 **Wheel deck** (quarterdeck)
 : The ship's raised deck at the back, up the stairs from the main deck, with the wheel (D21).
