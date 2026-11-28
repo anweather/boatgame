@@ -110,6 +110,17 @@ and the sailing word follows once in brackets.
   still, calling on someone) joined by walks along the town's streets. Fixed by the world's seed, the day and that
   day's sky, never stepped or rolled: where anyone is at an hour is read from it.
 
+**The crowd**, a **figure**, its **pose** and **stand**
+: The city's people as a scene shows them at one moment (K33, `CityCrowd`): each a figure with a place on the ground,
+  a heading, a pace and a pose (walking, carrying, standing, at work, sitting, at play, buying, keeping a stall; indoors
+  or asleep, and then not shown), read from their days and never stepped. A stay's **stand** is the spot of ground it
+  is kept on, no two people's on one spot at once; a walk goes from stand to stand by the streets, to the street's side,
+  out of doors and through the wall's gates, never through a building, the wall or the water.
+
+**Town's ground**
+: What a town's people stand and walk on (K33, `TownGround`): its buildings' footprints with their doors, the play
+  greens and open plots, the wall and its gates, the benches, stalls and well-heads, and where the land is dry.
+
 **Household**, **kin** and **friends**
 : The people who share a home (K31): its members are each other's kin; each person has one or two friends from the
   homes nearest. The working grown of a household share a job; the jobs go to the households living nearest their work

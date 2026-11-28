@@ -2,7 +2,7 @@
 
 The rules of people speaking, and of their days, in plain C# built in the core (`core/World/World.csproj` takes every file here) and tested
 there (`core/Tests/TalkTests.cs` and `PeopleTests.cs`, quick; `core/Tests/TalkCityTests.cs` and `PeopleCityTests.cs`, long,
-on seed 1's cities). It
+on seed 1's cities; `core/Tests/CrowdTests.cs`, quick on a little town with its ground, long on seed 13's bone city and seed 1's chalk city). It
 uses only the `world` module (`Seeded`, `GameDay`, the world's syllables in `CityNames`) and the `goals` module (`Ask`,
 `Journal`, `Settlement` and its stock, `Market`, `Goods`, `Job`, `Coins`, `AskPace`). Nothing in the game uses it yet.
 
@@ -144,6 +144,49 @@ person's place is a function of the clock, their day and the seed: nothing is st
 - What Unity's half must draw: `docs/design/studies/people-K31/README.md`; seed 1's chalk city's day:
   `docs/design/studies/people-K31/day-seed1.md`.
 
+## The crowd: the people moment by moment (K33)
+
+The owner, walking the bone city's build: "Where do people with jobs and places to be land? City is empty." The core's
+half of drawing them: what a scene needs each moment, from their days.
+
+- **`TownGround`** (`TalkTown.ground`, filled by `TalkTowns.From` from the plan and `TalkTowns.Land(town, shape)` from
+  the island's heights): each building's footprint (`TalkBox`: `at`, `front`, `width`, `depth`, its `Door` on its front;
+  `Holds`, `Outside`), the play greens and open plots (C50), the wall's lines (`TalkWall`: `inner`, the wall's half
+  thickness, `outer` its ditch or bank's room) and gates (`TalkGate`, C52), the benches, the market's stalls and
+  well-heads (`TalkThing`), and a lattice of `LatticeMetres` (1) of dry land (`Dry`: the sea and lakes wet, a street, a
+  quay or a bridge dry). `TalkHome` and `TalkSpot` carry their `door` and `front`, `TalkStreet` its `half` width.
+- **Children play on the greens** (K33, `DayPlanner`): a child's play is on the nearest play green or open plot within
+  `PeopleSettings.playMetres` (150) of home and within `playWalkMostHours` (0.5, 53 m) by the streets, somewhere in it
+  (`playMarginMetres` from its edge); else, or on a day made thriftily from `NoOutings` on, in the street by the house as
+  before.
+- **`CityCrowd`** (`new CityCrowd(folk)`): `Seen(day, hour, eye, reach, into, sky, stock, most)` (or `Seen(world, ...)`
+  from the game time) fills `into` with the shown people within `reach` of the eye, nearest first (the person's number
+  on a tie), at most `CrowdSettings.nearest` (300); `Of(person, day, hour)` one; `Everyone(day, hour)` all, the hidden
+  too. A `CrowdFigure` has `who`, `at` (on the ground, east and north), `heading` (a unit vector), `pace` (m/s of play,
+  0 standing), `pose` (`CrowdPose`) and `thing` (what is carried: their trade's word, or the good or "market" from the
+  market). Poses: `Walking`, `Carrying` (to or from work with their trade's thing, home from the market), `Standing`
+  (the well, a watch, a neighbour's door, the giant's hour), `AtWork` (by their workplace's door, out front, spread
+  along it; a keeper at their shop), `Sitting` (the old out of doors, a noon rest at work, the evening at the great
+  building or a street's fire; on a bench within `benchMetres` when a seat is free), `Playing` (a child on a green, its
+  heading swaying), `Buying` and `Keeping` (at a market stall, facing it or out from it); `Indoors` (at home, sheltering,
+  the inn) and `Asleep` are not shown (`Shown`).
+- **A day is prepared once** (`Day(day, sky, stock)`, `CrowdDay`, kept; about half a second for 1,500 people beside
+  their days' own second) for the whole town in the people's order, so every machine makes the same from the seed and
+  the time and a late joiner lacks nothing: each stay a **stand** (a cell of the walk grid, `cellMetres` 0.5, no two
+  people's in one over the same hours; the stays after it at the same place keep it); each walk its way from stand to
+  stand (or a door's step, `doorStepMetres` out of a door, for a stay indoors) along Folk's street points, each moved to
+  the right of the way by the person's own share of the street's half width (`sideShare` ± `sideGive`), and any stretch
+  that would cross a building, the wall or the water taken round it on the grid; a walk eased forward or back by up to
+  `shiftMetres` so those who leave together do not walk as one; and a walk longer than a stroll allows takes its time
+  from the stays either side (an indoor one first), so the pace stays within `strollGive` of the stroll.
+- **The walk grid**: a cell is free when its middle is dry, `bodyMetres` and half a cell's diagonal off every
+  building's footprint and the wall's `outer` room (but in a gate's opening), and joined to the streets (a courtyard
+  shut in by buildings is not stood in).
+- **Who is near** is found from an index of `indexMetres` (32) squares a `bucketHours` (a quarter hour) slot.
+- What the Unity half must call and draw, and the bone and chalk cities' day strips: `docs/design/studies/K33/`.
+  Tool: `dotnet run --project core/Islands -c Release -- crowd [seed:which ...] [--out <folder>]` (by default seed 13's
+  bone city, Mawas, and seed 1's chalk city, Rik).
+
 ## How talk starts and ends (the owner's answers of 2026-11-26, K32)
 
 No button and no prompt: the player's look, place and hands say it all.
@@ -192,4 +235,5 @@ cities, under a minute); `dotnet run --project core/Islands -c Release -- people
 `docs/design/studies/people-K31/`);
 `dotnet test core --filter "FullyQualifiedName~TalkCityTests" --settings core/Tests/long.runsettings` (about a minute);
 `dotnet run --project core/Islands -c Release -- talk 1 docs/design/studies/talk-D50` (the walk through seed 1's chalk
-and giant's cities); `node tools/work/voices.mjs --check`; `node tools/work/cities.mjs` (every voice's `murmur` block).
+and giant's cities); `dotnet test core --filter "FullyQualifiedName~CrowdTests" --settings core/Tests/long.runsettings`
+(the crowd, about four minutes with the two cities); `dotnet run --project core/Islands -c Release -- crowd` (K33's study); `node tools/work/voices.mjs --check`; `node tools/work/cities.mjs` (every voice's `murmur` block).

@@ -1,4 +1,4 @@
-// The bridge from the island maker to the talk (D50, K31), for the core's tests and tools: a great city's plan (CityPlan) made into the talk's town (its spots, each in its plan's zone, by the plan's market, the fields (its fields quarter and every street's end out at the city's edge that the market's streets reach), quay, great building, yard, well-head, gates, shops by their signs and owners, works, stores, sacred ground and quarters; its streets' points; its homes with their quarter and street) and the islands round it as neighbours, and the weather here and now read as the sign a person sees. Play will need the same from a module that may use both the island maker and the talk.
+// The bridge from the island maker to the talk (D50, K31), for the core's tests and tools: a great city's plan (CityPlan) made into the talk's town (its spots, each in its plan's zone, by the plan's market, the fields (its fields quarter and every street's end out at the city's edge that the market's streets reach), quay, great building, yard, well-head, gates, shops by their signs and owners, works, stores, sacred ground and quarters; its streets' points; its homes with their quarter and street) and the islands round it as neighbours, and the weather here and now read as the sign a person sees. Play will need the same from a module that may use both the island maker and the talk. K33: the ground its people stand and walk on (TownGround: each building's footprint, each home's and building's door, the play greens and open plots, the wall and its gates, the benches, stalls and well-heads, and the dry land on a lattice from the island's heights, Land).
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -43,8 +43,8 @@ public static class TalkTowns
         t.spots.Add(new TalkSpot { kind = TalkSpotKind.Market, zone = TalkZone.Market, name = "the market", at = plan.market });
         t.spots.Add(new TalkSpot { kind = TalkSpotKind.Quay, zone = TalkZone.Waterfront, name = "the quay", at = plan.quay });
         foreach (var l in plan.quayLandings) t.spots.Add(new TalkSpot { kind = TalkSpotKind.Quay, zone = TalkZone.Waterfront, name = "the landing", at = l });
-        if (plan.great != null) t.spots.Add(new TalkSpot { kind = TalkSpotKind.Great, zone = ZoneOf(plan.great.zone), building = plan.great.type.name, name = plan.great.type.name, at = plan.great.Building });
-        if (plan.shipyard != null) t.spots.Add(new TalkSpot { kind = TalkSpotKind.Yard, zone = ZoneOf(plan.shipyard.zone), building = plan.shipyard.type.name, name = plan.shipyard.type.name, at = plan.shipyard.Building });
+        if (plan.great != null) t.spots.Add(new TalkSpot { kind = TalkSpotKind.Great, zone = ZoneOf(plan.great.zone), building = plan.great.type.name, name = plan.great.type.name, at = plan.great.Building, door = DoorOf(plan.great), front = plan.great.front });
+        if (plan.shipyard != null) t.spots.Add(new TalkSpot { kind = TalkSpotKind.Yard, zone = ZoneOf(plan.shipyard.zone), building = plan.shipyard.type.name, name = plan.shipyard.type.name, at = plan.shipyard.Building, door = DoorOf(plan.shipyard), front = plan.shipyard.front });
         foreach (var f in plan.furniture)
             if (f.kind == "well-head") t.spots.Add(new TalkSpot { kind = TalkSpotKind.Well, zone = TalkZone.Market, name = "the well", at = f.at });
         foreach (var g in plan.signs)
@@ -52,20 +52,21 @@ public static class TalkTowns
         foreach (var p in plan.plots)
         {
             var type = p.type;
+            var door = p.at + (p.front.sqrMagnitude > 1e-6f ? p.front.normalized : Vector2.up) * (p.depth * 0.5f);
             if (type.role == BuildingRole.Shop)
             {
                 string owner = p.name != null && p.name.Contains("'s ") ? p.name.Substring(0, p.name.IndexOf("'s ")) : null;
                 string trade = type.trade ?? (type.name == "inn" ? "innkeeper" : type.name);
-                t.spots.Add(new TalkSpot { kind = type.name == "inn" ? TalkSpotKind.Inn : TalkSpotKind.Shop, zone = ZoneOf(p.zone), building = type.name, name = p.name ?? "the " + type.name, owner = owner, trade = trade, at = p.Building });
+                t.spots.Add(new TalkSpot { kind = type.name == "inn" ? TalkSpotKind.Inn : TalkSpotKind.Shop, zone = ZoneOf(p.zone), building = type.name, name = p.name ?? "the " + type.name, owner = owner, trade = trade, at = p.Building, door = door, front = p.front });
             }
-            else if (type.role == BuildingRole.Works) t.spots.Add(new TalkSpot { kind = TalkSpotKind.Works, zone = ZoneOf(p.zone), building = type.name, name = type.workshop ? "the workshops" : "the " + type.name, trade = type.trade, at = p.Building });
-            else if (type.role == BuildingRole.Store) t.spots.Add(new TalkSpot { kind = TalkSpotKind.Store, zone = ZoneOf(p.zone), building = type.name, name = "the " + type.name, at = p.Building });
-            else if (type.role == BuildingRole.Sacred) t.spots.Add(new TalkSpot { kind = TalkSpotKind.Sacred, zone = ZoneOf(p.zone), building = type.name, name = "the " + type.name, at = p.Building });
+            else if (type.role == BuildingRole.Works) t.spots.Add(new TalkSpot { kind = TalkSpotKind.Works, zone = ZoneOf(p.zone), building = type.name, name = type.workshop ? "the workshops" : "the " + type.name, trade = type.trade, at = p.Building, door = door, front = p.front });
+            else if (type.role == BuildingRole.Store) t.spots.Add(new TalkSpot { kind = TalkSpotKind.Store, zone = ZoneOf(p.zone), building = type.name, name = "the " + type.name, at = p.Building, door = door, front = p.front });
+            else if (type.role == BuildingRole.Sacred) t.spots.Add(new TalkSpot { kind = TalkSpotKind.Sacred, zone = ZoneOf(p.zone), building = type.name, name = "the " + type.name, at = p.Building, door = door, front = p.front });
         }
         foreach (var q in plan.quarters) t.spots.Add(new TalkSpot { kind = TalkSpotKind.Quarter, name = q.name, at = q.at });
         foreach (var s in plan.streets)
         {
-            var st = new TalkStreet { name = s.name, word = StreetWord(s.kind), rank = (int)s.rank };
+            var st = new TalkStreet { name = s.name, word = StreetWord(s.kind), rank = (int)s.rank, half = s.way.halfWidth };
             foreach (var p in s.way.points) st.points.Add(new Vector2(p.x, p.z));
             if (st.points.Count > 0) t.streets.Add(st);
         }
@@ -85,9 +86,79 @@ public static class TalkTowns
             if (p.type.role != BuildingRole.House && p.type.role != BuildingRole.PoorHouse) continue;
             var named = t.NearestStreet(p.at, true);
             var street = named != null && named.Distance(p.at) <= HomeStreetMetres ? named : t.NearestStreet(p.at);
-            t.homes.Add(new TalkHome { at = p.at, quarter = p.quarter ?? t.QuarterAt(p.at), street = street?.TalkSaid ?? plan.name, poor = p.type.role == BuildingRole.PoorHouse, zone = ZoneOf(p.zone) });
+            t.homes.Add(new TalkHome { at = p.at, door = DoorOf(p), front = p.front, quarter = p.quarter ?? t.QuarterAt(p.at), street = street?.TalkSaid ?? plan.name, poor = p.type.role == BuildingRole.PoorHouse, zone = ZoneOf(p.zone) });
         }
+        t.ground = GroundOf(plan);
         return t;
+    }
+
+    public static Vector2 DoorOf(CityPlot p) => p.at + (p.front.sqrMagnitude > 1e-6f ? p.front.normalized : Vector2.up) * (p.depth * 0.5f);
+
+    public static TownGround GroundOf(CityPlan plan)
+    {
+        var g = new TownGround { marketRadius = plan.marketRadius };
+        foreach (var p in plan.plots)
+            if (!p.Open) g.buildings.Add(new TalkBox { at = p.Building, front = p.front, width = p.BuildingWidth, depth = p.BuildingDepth, what = p.type.name });
+        foreach (var p in plan.open) g.open.Add(new TalkBox { at = p.at, front = p.front, width = p.width, depth = p.depth, what = p.use ?? "open plot" });
+        foreach (var a in plan.areas)
+            if (a.kind == CityOpen.Green) g.greens.Add(new TalkBox { at = a.at, front = a.front, width = a.width, depth = a.depth, what = a.kind });
+        if (plan.wall != null && plan.wall.Stands)
+        {
+            foreach (var run in plan.wall.runs)
+            {
+                var w = new TalkWall { closed = run.closed, inner = plan.wall.style.Inner, outer = plan.wall.style.Outer };
+                w.line.AddRange(run.line);
+                g.walls.Add(w);
+            }
+            foreach (var gate in plan.wall.gates) g.gates.Add(new TalkGate { at = gate.at, along = gate.along, width = gate.width });
+        }
+        foreach (var f in plan.furniture)
+        {
+            var thing = new TalkThing { at = f.at, facing = f.facing.sqrMagnitude > 1e-6f ? f.facing.normalized : Vector2.up };
+            if (f.kind == "bench") g.benches.Add(thing);
+            else if (f.kind == "stall" || f.kind == "raft stall") g.stalls.Add(thing);
+            else if (f.kind == "well-head") g.wells.Add(thing);
+        }
+        return g;
+    }
+
+    public static void Land(TalkTown t, IslandShape shape, float pad = 80f)
+    {
+        var g = t.ground;
+        if (g == null) return;
+        var lo = new Vector2(float.MaxValue, float.MaxValue);
+        var hi = new Vector2(float.MinValue, float.MinValue);
+        void Take(Vector2 p)
+        {
+            lo = Vector2.Min(lo, p);
+            hi = Vector2.Max(hi, p);
+        }
+        foreach (var sp in t.spots) Take(sp.at);
+        foreach (var b in g.buildings) Take(b.at);
+        foreach (var h in t.homes) Take(h.at);
+        foreach (var w in g.walls)
+            foreach (var p in w.line) Take(p);
+        g.Lattice(lo - Vector2.one * pad, hi + Vector2.one * pad);
+        for (int j = 0; j < g.up; j++)
+            for (int i = 0; i < g.across; i++)
+            {
+                float h = shape.Height(g.Point(i, j), out _, out bool lake);
+                g.dry[j * g.across + i] = h >= 0f && !lake;
+            }
+        foreach (var st in t.streets)
+            for (int k = 0; k < st.points.Count; k++)
+            {
+                var a = st.points[System.Math.Max(0, k - 1)];
+                var b = st.points[k];
+                float r = st.half;
+                var box0 = Vector2.Min(a, b) - Vector2.one * r;
+                var box1 = Vector2.Max(a, b) + Vector2.one * r;
+                int i0 = Mathf.Max(0, Mathf.FloorToInt((box0.x - g.origin.x) / TownGround.LatticeMetres)), i1 = Mathf.Min(g.across - 1, Mathf.CeilToInt((box1.x - g.origin.x) / TownGround.LatticeMetres));
+                int j0 = Mathf.Max(0, Mathf.FloorToInt((box0.y - g.origin.y) / TownGround.LatticeMetres)), j1 = Mathf.Min(g.up - 1, Mathf.CeilToInt((box1.y - g.origin.y) / TownGround.LatticeMetres));
+                for (int j = j0; j <= j1; j++)
+                    for (int i = i0; i <= i1; i++)
+                        if (TalkStreet.Segment(g.Point(i, j), a, b) <= r) g.dry[j * g.across + i] = true;
+            }
     }
 
     public static List<Vector2> EdgeEnds(TalkTown t, Vector2 centre, float radius)
