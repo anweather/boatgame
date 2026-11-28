@@ -131,3 +131,14 @@ corners 1.2 m wide either side and an oak field gate on each, stood open (gates 
 the downs' sheep out of the kitchen gardens and apple garths, and the city's name and white horse hang over the gate of
 every major road. Nothing stands within 4 m of the bank's foot inside. No kit recipe yet: the bank is drawn by the
 ground (an earthwork, not a building).
+
+**The coastal tower** (C55, the owner: "run to the water and end in a coastal tower"; proposed, no recipe yet): where
+the bank meets the sea at the city's flanks it is carried down to the high-water line (down a chalk cliff of up to 8 m
+onto the rock at its foot) and ends in a tower at the water. A round tower of knapped flint 4.5 m across and 7.5 m
+high, as the guide builds every wall: flint coursed in lime with a chalk band every 1.6 m up (the wool hall's), on a
+sarsen plinth 0.5 m high that keeps the wet off its foot, round because flint makes no corners and the chalk blocks are
+kept for the bands; its top a look-out's gallery under a steep thatched cap on four oak posts, the downs' straw roof,
+and in the gallery a chalk cresset (the city's lamp, `furniture.md`), not lit (no beacon yet); an open doorway framed in chalk at its foot
+on the landward side where the bank comes to it, the ditch ending at its plinth. The plan lays its place, facing,
+height (7.5 m), breadth (4.5 m) and foot (`CityWalls.Chalk`); the recipe (`ChalkKit`) waits on the owner's word.
+`docs/design/studies/C55/`.

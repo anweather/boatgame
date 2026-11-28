@@ -129,6 +129,13 @@ from the south-west shore round to the east, 4 gates (its major road's 12.3 m, a
 10 m of the water, no plot crossed. Of twelve chalk cities, ten have one (892 to 2,346 m); Ran and Zer, whose built
 ground meets the water all round or nearly, have none. `docs/design/studies/C52/`.
 
+Since C55 (the owner: "run to the water and end in a coastal tower") each end of the bank toward the sea is carried on
+down the ground to the high-water line and ends in a **coastal tower** at the water (proposed: a round flint tower,
+`architecture.md`); never along the waterfront, the quay or the yard. At Rik: carried 50 m down a 7 m chalk cliff onto
+the rock at its foot in the south-west, a tower there; its east end stands on a 28 m sea cliff and has none. Of the ten
+chalk cities with a bank, every one has one to six towers (22 in all), each 0.3 to 0.5 m from the water.
+`docs/design/studies/C55/`.
+
 ## From above
 
 Seed 1's Rik, from the study (the city 600 m across, the sea to the east and south):

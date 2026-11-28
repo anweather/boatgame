@@ -142,7 +142,8 @@ Proposed for the owner, following from the owner's ask ("walls that can go aroun
 don't want walls at the waterfront") and from how the bone people build: the plan is the animal, so the city is
 walled the way the whale is, by its ribs.
 
-- **The rib wall** round the city's landward side only, from shore to shore (`CityPlan.wall`; the recipe
+- **The rib wall** round the city's landward side only, from shore to shore (since C55 carried on down to the water at
+  each flank and ended there in a coastal tower, below) (`CityPlan.wall`; the recipe
   `City/BoneWall.cs`): three courses of vertebrae 1.2 m high and 1 m thick; a rib stood in them every 2 m, rising to
   3.2 m and bowed outward 0.45 m like a ribcage round the city; baleen plates stood between the ribs to 2.4 m, so the
   cold wind that keeps the houses low breaks on it and the light comes through in strips. Nothing is dug in.
@@ -151,4 +152,14 @@ walled the way the whale is, by its ribs.
   vertebra piers 1.6 m wide and 3.6 m high, each capped with a vertebra. A hand touches the jaw for the whalers' luck
   going out, as at the old jaw gate, which leaves the market's way in for the city's gates (the censer stays at the
   market). The jaws are drawn in the kit's rib look: the kit has no jaw look of its own.
+- **The coastal tower** (C55, the owner: "run to the water and end in a coastal tower"; the recipe `BoneWall`'s
+  "coastal tower", proposed): where the wall meets the sea at the city's flanks it is carried down to the high-water
+  line and ends in a tower standing at the water. A drum of great vertebrae 3.5 m across, stacked 8 to 10 courses high
+  (4.8 to 6 m) round a core of shingle, each course staggered half a bone on the last, the drum narrowing a little as
+  it rises; on it a look-out's platform of shoulder blades, proud of the drum and ringed with leaning rib stakes; over
+  the platform two great jaws stood crossed as its crown, 2.6 m high, and where they cross a whale-oil lamp in a
+  vertebra's cup hung on a rope; a rib ladder up its landward side, where the wall comes to it. 7.8 to 9 m high,
+  6,300 to 7,500 triangles. The guide's own stuff: the vertebra is already its tallest walls (the bone store), the jaw
+  its gate, the vertebra-cup lamp its light. From it the look-outs watch for spouts and sails; the lamp is lit at dusk
+  (a lit beacon is not yet in the game). `docs/design/studies/C55/`.
 - Nothing stands within 4 m of the wall inside or out; the play greens and open plots stay inside.

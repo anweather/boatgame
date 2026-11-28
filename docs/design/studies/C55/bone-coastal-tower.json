@@ -1,0 +1,129 @@
+{
+  "city": "bone",
+  "kind": "coastal tower",
+  "furniture": true,
+  "afar": 100,
+  "seconds": 1.13,
+  "variations": [
+    {
+      "n": 1,
+      "seed": 1,
+      "variant": 0,
+      "what": "furniture",
+      "plotFrontage": 4.4,
+      "plotDepth": 4.4,
+      "width": 4.44,
+      "depth": 4.56,
+      "height": 7.8,
+      "doors": [],
+      "partsByLook": {
+        "bone.rib": 26,
+        "bone.shingle": 1,
+        "bone.soot": 1,
+        "bone.vertebra": 3,
+        "kit.rope": 1
+      },
+      "solidsByLook": {
+        "bone.rib": 48,
+        "bone.shingle": 1,
+        "bone.soot": 1,
+        "bone.vertebra": 88,
+        "kit.rope": 1
+      },
+      "triangles": 6262,
+      "trianglesReckoned": 2210,
+      "insideTriangles": 0,
+      "shape": "a778b4e870d845a5"
+    },
+    {
+      "n": 2,
+      "seed": 2,
+      "variant": 0,
+      "what": "furniture",
+      "plotFrontage": 4.4,
+      "plotDepth": 4.4,
+      "width": 4.43,
+      "depth": 4.56,
+      "height": 9,
+      "doors": [],
+      "partsByLook": {
+        "bone.rib": 29,
+        "bone.shingle": 1,
+        "bone.soot": 1,
+        "bone.vertebra": 3,
+        "kit.rope": 1
+      },
+      "solidsByLook": {
+        "bone.rib": 51,
+        "bone.shingle": 1,
+        "bone.soot": 1,
+        "bone.vertebra": 111,
+        "kit.rope": 1
+      },
+      "triangles": 7406,
+      "trianglesReckoned": 2570,
+      "insideTriangles": 0,
+      "shape": "cd0098b7ef5e0a77"
+    },
+    {
+      "n": 3,
+      "seed": 3,
+      "variant": 0,
+      "what": "furniture",
+      "plotFrontage": 4.4,
+      "plotDepth": 4.4,
+      "width": 4.44,
+      "depth": 4.56,
+      "height": 9,
+      "doors": [],
+      "partsByLook": {
+        "bone.rib": 29,
+        "bone.shingle": 1,
+        "bone.soot": 1,
+        "bone.vertebra": 3,
+        "kit.rope": 1
+      },
+      "solidsByLook": {
+        "bone.rib": 51,
+        "bone.shingle": 1,
+        "bone.soot": 1,
+        "bone.vertebra": 112,
+        "kit.rope": 1
+      },
+      "triangles": 7450,
+      "trianglesReckoned": 2582,
+      "insideTriangles": 0,
+      "shape": "8be1f4bab2520faa"
+    },
+    {
+      "n": 4,
+      "seed": 4,
+      "variant": 0,
+      "what": "furniture",
+      "plotFrontage": 4.4,
+      "plotDepth": 4.4,
+      "width": 4.42,
+      "depth": 4.56,
+      "height": 8.4,
+      "doors": [],
+      "partsByLook": {
+        "bone.rib": 27,
+        "bone.shingle": 1,
+        "bone.soot": 1,
+        "bone.vertebra": 3,
+        "kit.rope": 1
+      },
+      "solidsByLook": {
+        "bone.rib": 49,
+        "bone.shingle": 1,
+        "bone.soot": 1,
+        "bone.vertebra": 101,
+        "kit.rope": 1
+      },
+      "triangles": 6878,
+      "trianglesReckoned": 2394,
+      "insideTriangles": 0,
+      "shape": "2e82e4341e60ab2d"
+    }
+  ]
+}

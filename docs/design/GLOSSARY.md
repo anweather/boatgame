@@ -253,7 +253,7 @@ and the sailing word follows once in brackets.
   where the water is 1.2 m deep or more), or, where nothing may be heaped (the giant's back) and over the stilt city's
   mud, a **boardwalk** on posts. `CityPlan.waterfront`, each a `CityEdge`. Not a hull's **berth**.
 
-**Landward edge**, **city wall**, **bank and ditch** and **city gate**
+**Landward edge**, **city wall**, **bank and ditch**, **city gate** and **coastal tower**
 : The line round a great city's built ground on its land side, from shore to shore (C52, the owner: "walls that can go
   around the land part of the city ... we don't want walls at the waterfront"): laid after the plan's houses, greens and
   streets, a few metres clear of them inside and out, moved out to a ridge's crest or a cliff within 20 m, never within
@@ -261,8 +261,11 @@ and the sailing word follows once in brackets.
   the bone city's **city wall** (its rib wall), the chalk city's **bank and ditch**; the other kinds open until the owner
   rules. A **city gate** stands where a road leaves through it (the bone city's great jaw gate); a short street that ends
   just outside is taken inside instead. A town, a city of under 60 homes and one whose built ground meets the water all
-  round has none. `CityPlan.wall` (`CityWall`: its `runs`, `bounds`, `gates`, `piers`), `CityWalls`. Not the
-  waterfront's **embankment** (above), nor a building's wall.
+  round has none. Since C55 each end toward the sea is carried down to the high-water line and ends in a **coastal
+  tower** standing at the water (the owner: "run to the water and end in a coastal tower"): the bone city's a drum of
+  great vertebrae with a look-out's platform under a crown of jaws, the chalk city's a round flint tower (proposed); an
+  end at an inland cliff, a high sea cliff or a stream has none. `CityPlan.wall` (`CityWall`: its `runs`, `bounds`,
+  `gates`, `piers`, `towers`), `CityWalls`. Not the waterfront's **embankment** (above), nor a building's wall.
 
 **Workshop** and **workshop row**
 : A building where a trade is worked, open to the street under a deep awning, a bench at its front (C37, the building

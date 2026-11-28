@@ -398,6 +398,19 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   the gates when it has any (`CityWalls.GatesAtTheWall`). The bone wall's and gate's recipes: `City/BoneWall.cs`. Tool:
   `walls [seed:which ...] [--before] [--png <folder> <tag>] [--parts] [--kinds]` (core/Islands); study
   `docs/design/studies/C52/`; tests `CityWallTests` (long but the small ones).
+  **To the water (C55, the owner: "run to the water and end in a coastal tower"):** the samples also keep
+  `WaterfrontClear` (15 m) off the waterfront's lines, the quay and the yard (`NearTheWaterfront`); then each open
+  run's end goes `ToTheShore`: the shortest way within `ShoreTurnMost` (90 degrees) of its line, in `ShoreStep` steps,
+  to the sea's reach line (a turn costs up to `ShoreTurnCost` times the length, an oblique last approach
+  `ObliqueCost` a metre), crossing no built ground, waterfront, lake, stream or other run, down a sea cliff of up to
+  `RockMost` (8 m) whose foot is the sea within `CliffAcross`; its last metres turned straight to the nearest water
+  from where it comes within `ApproachBack` of it. The points go on the run's `line` (`shoreStart`, `shoreEnd` count
+  them; `Landward()`, `Shoreward()`, `ToTheShore(segment)`), and a `CityWallTower` (`at`, `facing`, `high`, `wide`,
+  `foot` the lowest ground under its drum, `ground`, `stands`, `fromWater`, `carried`) stands at the end, in place of
+  its pier; the style names its tower (`WallStyle.tower`, `towerHigh`, `towerWide`; `CityWalls.Coastal`). An end that
+  cannot is kept with its reason in `wall.inland`, or joined to a run within `JoinReach` by a dry, clear way. The bone
+  tower's recipe: `BoneWall`'s "coastal tower" (`DrumCourses(seed)`); the kind tool draws its four seeds. Study
+  `docs/design/studies/C55/`.
 - **The great cities' buildings** (C31): `City/` holds each city's building types and furniture as building kit
   recipes, their looks from the biomes' entries, and a whole city's cost; `unity/docs/building-kit.md` has the detail,
   `CityBuildingsTests` the rules, `buildings <city|all> [folder]` the sheets.

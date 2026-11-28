@@ -64,6 +64,15 @@ round the inland side to the eastern beach, 2 gates on the paths south-east, 0 m
 crossed. Of twelve bone cities, ten have one (497 to 1,823 m); Woval and Zenowal, whose built ground meets the water
 all round or nearly, have none. `docs/design/studies/C52/`.
 
+Since C55 (the owner: "run to the water and end in a coastal tower") each end of the wall toward the sea is carried on
+down the ground to the high-water line, the shortest way that crosses no house, street, waterfront, quay, yard or
+stream, its last metres square onto the water, and ends in a **coastal tower** standing at the water (the drum of great
+vertebrae, `architecture.md`). Never along the waterfront: the wall keeps 15 m off the waterfront, the quay and the
+yard. An end at a cliff whose foot is land, a sea cliff over 8 m or a stream has no tower. In Mawas (seed 13): carried
+30 m down to the western spit's shore and 33 m to the eastern beach, a tower at each, 1,886 m in all. Of the ten
+walled bone cities, every one has one to four towers (24 in all), each 0.3 to 0.5 m from the water.
+`docs/design/studies/C55/`.
+
 ## Major roads, minor streets and lanes
 
 - **Major roads** (12 m wide, never steeper than 1 in 12): the spine, from the tail through the market to the skull
