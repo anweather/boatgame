@@ -31,6 +31,18 @@ button, no prompt, no panel; at most two short sentences a line; the same seed, 
   households that live nearest their work by the streets (`Townsfolk.Jobs`, `TownWays`: the job with the fewest places
   first, so the fishers live by the quay and the shepherds by the fields), and a trade's own place farther than
   `tradeFarMetres` (80) gives way to a nearer one its job's zone fits.
+  K34 (the owner's choice: one or two a home): where the town's homes carry their household's size (`TalkHome.dwellers`,
+  from the plan's `CityPlot.dwellers`, one to three by the seed) and those sum to its people, each home holds that many
+  (`Townsfolk.Sized`, `Sizes`): a grown one first in every home (so no child lives without one; an old keeper is not
+  counted as that grown one), the rest of the grown spread over the other seats, and a household goes to the nearest
+  free home of its own size; a town without sizes (a village) is split evenly as before. Then in a city (`Spread`):
+  every workplace (`Townsfolk.Workplaces`: the quay and its landings, the great building, the yard, the inn, sacred
+  ground, shops, works, stores) that nobody works at takes the nearest-housed person whose job may work there
+  (`WorkAs`: a trade of theirs names the place, or the job fits its zone) from a place with two or more; then no place
+  but the market (`Capped`) holds more than `PeopleSettings.mostAtAWorkplace` (8): those living farthest move to the
+  nearest place with room their job may work at within `spreadMetres` (300) by the streets, else work at their own door
+  (`Person.atDoor`: `DayPlanner` paints their work at home, as `DoorWork`'s thrift does; the crowd shows them at work
+  at their door). The keepers never move.
 - **`AskGivers`** (K32, the owner's answer: every job comes from a person): `Board(folk, boardAsks, day, sky, stock)`
   is the board as the town's tokens: the people's own needs' asks (`Needs.Board`) and every `AskBoard` ask, each with its
   giver (`AskGiver`: the person, why), `Ask.by` set to their name. `GiverOf(people, ask)` picks by the ask's kind
@@ -183,9 +195,11 @@ half of drawing them: what a scene needs each moment, from their days.
   building's footprint and the wall's `outer` room (but in a gate's opening), and joined to the streets (a courtyard
   shut in by buildings is not stood in).
 - **Who is near** is found from an index of `indexMetres` (32) squares a `bucketHours` (a quarter hour) slot.
-- What the Unity half must call and draw, and the bone and chalk cities' day strips: `docs/design/studies/K33/`.
+- What the Unity half must call and draw, and the bone and chalk cities' day strips: `docs/design/studies/K33/`; the same
+  with fewer people (K34): `docs/design/studies/K34/`.
   Tool: `dotnet run --project core/Islands -c Release -- crowd [seed:which ...] [--out <folder>]` (by default seed 13's
-  bone city, Mawas, and seed 1's chalk city, Rik).
+  bone city, Mawas, and seed 1's chalk city, Rik; with K34's crowding at noon: the most before one workplace, at their
+  own door, and within 60 m of one point on a street).
 
 ## How talk starts and ends (the owner's answers of 2026-11-26, K32)
 

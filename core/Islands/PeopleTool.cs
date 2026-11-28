@@ -1,4 +1,4 @@
-// The people's tool line (K31): `people <seed> [folder] [theme]` lays the seed's great city of the theme (the chalk city by default), makes its people and their days on a day of the world under that day's own sky, with the city's stock in the closed economy after a few days alone, and writes one household's day hour by hour with their reasons, the people in each zone at dawn, noon, dusk and midnight, the market's crowd through the day, three asks with who asked, why and where their day puts them, the first stormy day's fishers, and what it costs; into <folder>/day-seed<seed>.md.
+// The people's tool line (K31): `people <seed> [folder] [theme]` lays the seed's great city of the theme (the chalk city by default), makes its people and their days on a day of the world under that day's own sky, with the city's stock in the closed economy after a few days alone, and writes its stock, its chest and prices, the asks its people's needs make each day of a week, one household's day hour by hour with their reasons, the people in each zone at dawn, noon, dusk and midnight, the market's crowd through the day, three asks with who asked, why and where their day puts them, the first stormy day's fishers, and what it costs; into <folder>/day-seed<seed>.md.
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -134,6 +134,10 @@ public static class PeopleTool
         o.AppendLine();
         var short_ = Market.Wants.Select(x => x.good).Concat(stock.crops).Concat(stock.fish).Distinct().Select(g => $"{g} {stock.Stock(g)} of a week's {Market.NeedAWeek(stock, g)}");
         o.AppendLine("The stock: " + string.Join("; ", short_) + ".");
+        o.AppendLine();
+        o.AppendLine($"The chest: {stock.chest.coins} coins. The prices (what the next unit costs): " + string.Join("; ", Market.Wants.Select(x => x.good).Concat(stock.crops).Concat(stock.fish).Distinct().Select(g => $"{g} {Market.AsksFor(stock, g)}")) + ".");
+        o.AppendLine();
+        o.AppendLine($"The asks from people's own needs a day, days {Day} to {Day + 6} under a fair sky: " + string.Join(", ", Enumerable.Range(Day, 7).Select(d => folk.Asks(d, DaySky.Fair(), stock).Count)) + ".");
         o.AppendLine();
 
         int hh = PickHousehold(folk);

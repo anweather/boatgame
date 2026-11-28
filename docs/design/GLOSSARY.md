@@ -124,12 +124,14 @@ and the sailing word follows once in brackets.
 **Household**, **kin** and **friends**
 : The people who share a home (K31): its members are each other's kin; each person has one or two friends from the
   homes nearest. The working grown of a household share a job; the jobs go to the households living nearest their work
-  (K32), the town's shares kept.
+  (K32), the town's shares kept. In a city one to three a home by the seed, about one and a half (K34, the owner's
+  choice), a grown one in every home.
 
 **Trade** and **workplace**
 : A person's own work in their city's words (K31; the compendium's `days.trades`: a salter, a rib-hall keeper, a
   girth-keeper, a pump hand) under the goals module's job, and the place they do it: a building or a place of the plan
-  in a zone that fits the job, the nearest to home.
+  in a zone that fits the job, the nearest to home. In a city every workplace has someone, and at most eight work at
+  one; the rest work at their own door (K34).
 
 **Reason** (a person's)
 : Why a person is doing what they are doing, in a short line in their city's voice (K31, `Reasons`, the compendium's

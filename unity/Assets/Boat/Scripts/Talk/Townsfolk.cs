@@ -314,7 +314,7 @@ public static class Townsfolk
                 if (far == null) break;
                 TalkSpot to = null;
                 string toWord = null;
-                float d = ps.spreadMetres;
+                float d = System.Math.Max(ps.spreadMetres, From(far, s));
                 foreach (var o in town.spots)
                 {
                     if (o == s || !Capped(o) || at[o].Count >= ps.mostAtAWorkplace) continue;
