@@ -213,7 +213,7 @@ Glancing at the Mac's city: "the variety of similar houses: there's a residentia
 
 ## The bone city's four rib houses (the user, 2026-11-27)
 
-Asked which four of the PC's eight candidate forms, the user chose: the low house end-on to the street (in the guide), the loft (a tall house over a loft floor, a ladder to a door in its gable: the two-storey equivalent), the side-on house (along its street, its door in the long side under a lifted eave) and the double (two rows of ribs sharing the middle row). The three new forms' lines go into docs/design/cities/bone/architecture.md in the guide's voice. Side-on and double need wider plots than 5 m: the plan gives them (C47).
+Asked which four of the PC's eight candidate forms, the user chose: the low house end-on to the street (in the guide), the loft (a tall house over a loft floor, a ladder to a door in its gable: the two-storey equivalent), the side-on house (along its street, its door in the long side under a lifted eave) and the double (two rows of ribs sharing the middle row). The three new forms' lines go into the bone city's architecture guide (on the city branch) in the guide's voice. Side-on and double need wider plots than 5 m: the plan gives them (C47).
 
 ## The PC builds the boat game; the Mac goes to the other project for now (the user, 2026-11-27)
 
