@@ -135,7 +135,8 @@ and the sailing word follows once in brackets.
 **Big works** and **crew**
 : The works by the water (K35): the quay and its landings, the yard (the slip), and the works by the water (the fish
   landing, the try-works and each city's like): each takes a crew of 15 to 20 by the seed; any other workplace eight at
-  most. A crew comes from the homes within a walk of it.
+  most. A crew comes from the homes within a walk of it: a longer walk than to other work since K37 (the owner: "let
+  them walk farther"), the works with fewest homes near drawing first.
 
 **Home craft**
 : The work a person does before their own door when no workplace within a walk has room for them (K35, the owner's
@@ -147,6 +148,15 @@ and the sailing word follows once in brackets.
 : A person's last while out of doors at the end of a day out (K36): at their own door, on a bench near home, or on the
   quay before they leave their work by the water, an hour and a quarter at most in the evening and a quarter hour at
   noon, spread by the seed so a city's lanes empty slowly; never in rain or a storm's sign, never a child after dusk.
+
+**Walking farther** (a day's)
+: A day's walk is kept to about three game hours, twice that for one the owner let walk farther (K37): a crew at the
+  big works by the water, one whose evening is at the inn, a child who plays on a green.
+
+**Terraces** (a wall's)
+: Low cliffs stepping down from a wall's end to a beach, each a few metres with the next terrace at its foot (K37, the
+  owner: "carry it down to the water"): the wall steps down them to a coastal tower at the water; a cliff over 8 m is a
+  sea cliff, which it does not climb or descend.
 
 **The inn's tables**
 : The tables and benches the plan lays out of doors before an inn's door, and its lamp or fire (K36, the owner's

@@ -340,9 +340,15 @@ public static class Townsfolk
             }
             if (best != null) Move(best, s, bestWord);
         }
-        foreach (var s in town.spots)
+        var crews = town.spots.FindAll(BigWorks);
+        var near = new Dictionary<TalkSpot, int>();
+        foreach (var s in crews)
+            near[s] = all.FindAll(p => p.age != AgeBand.Child && From(p, s) <= ps.crewWalkMetres).Count;
+        crews.Sort((a, b) => near[a] != near[b] ? near[a].CompareTo(near[b]) : town.spots.IndexOf(a).CompareTo(town.spots.IndexOf(b)));
+        var drawn = new HashSet<TalkSpot>();
+        foreach (var s in crews)
         {
-            if (!BigWorks(s)) continue;
+            drawn.Add(s);
             while (at[s].Count < most[s])
             {
                 Person best = null;
@@ -350,9 +356,9 @@ public static class Townsfolk
                 float d = float.PositiveInfinity;
                 foreach (var p in all)
                 {
-                    if (p.keeper || p.work == null || p.work == s || p.age == AgeBand.Child || at[p.work].Count < 2 || BigWorks(p.work) && at[p.work].Count <= most[p.work]) continue;
+                    if (p.keeper || p.work == null || p.work == s || p.age == AgeBand.Child || at[p.work].Count < 2 || drawn.Contains(p.work) && at[p.work].Count <= most[p.work]) continue;
                     float e = From(p, s);
-                    if (e > System.Math.Max(ps.spreadMetres, From(p, p.work))) continue;
+                    if (e > System.Math.Max(ps.crewWalkMetres, From(p, p.work)) || !ps.Fits(p.job, s.zone)) continue;
                     var word = WorkAs(town, p.job, s, ps);
                     if (word == null) continue;
                     e -= at[p.work].Count > most[p.work] ? ps.spreadMetres : 0f;
@@ -399,7 +405,7 @@ public static class Townsfolk
                 if (!Capped(o) || System.Array.IndexOf(Workplaces, o.kind) < 0 && o != p.work) continue;
                 var word = o == p.work && !p.atDoor ? p.trade : WorkAs(town, p.job, o, ps);
                 float e = From(p, o);
-                if (word == null || e > within) continue;
+                if (word == null || e > (BigWorks(o) && ps.Fits(p.job, o.zone) ? System.Math.Max(within, ps.crewWalkMetres) : within)) continue;
                 int k = metres.Count;
                 while (k > 0 && metres[k - 1] > e) k--;
                 metres.Insert(k, e);
