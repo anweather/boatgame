@@ -4,6 +4,11 @@ Describes: `CityThemes.cs` (`T("chalk", "the chalk city", "downs", ...)`: its pl
 and only-here), `City/ChalkKit.cs` (its buildings and furniture), and the `city 1 3` tool's run for seed 1's Rik. What
 the people do, feel and say is proposed for the owner, and marked so.
 
+**Since C67 seed 1's Rik is a bone city** (the owner's answer "Put a bone city near the start"; `WorldSites.GameSeed`):
+what this guide says of Rik is the chalk Rik before C67 (commit 7f4a4f3c), and chalk's worked example from now is
+**seed 6's Tonos** (`city 6 chalk`, 18.9 km from home, the nearest city on its world as Rik was, 182 homes, a bank
+1,460 m long with four gates, one on its major road; not seed 19's Tonos), as the crowd, evening, shore and furnishing tools and their tests take it (`docs/design/studies/C67/`).
+
 ## What it is
 
 The city of the green downs: one long street climbing from a dredged harbour through a market to a great wool hall,

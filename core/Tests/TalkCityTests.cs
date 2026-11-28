@@ -1,4 +1,4 @@
-// The talk on seed 1's chalk city and its giant's city (D50), laid by the island maker: the town the talk is given is the plan's (its people, homes, streets and places); from two dozen homes the way to every place a person gives directions by follows the plan's streets, each leg on the plan's streets and named by the street most of it runs on, each leg joined to the next, and ends at the place; a way longer than two legs says the two, then to ask again at the landmark where the second ends; the way is found from every home; the same seed lays the same town and the same people.
+// The talk on seed 1's city nearest home (Rik, its bone city since C67, chalk before) and its giant's city (D50), laid by the island maker: the town the talk is given is the plan's (its people, homes, streets and places); from two dozen homes the way to every place a person gives directions by follows the plan's streets, each leg on the plan's streets and named by the street most of it runs on, each leg joined to the next, and ends at the place; a way longer than two legs says the two, then to ask again at the landmark where the second ends; the way is found from every home; the same seed lays the same town and the same people.
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
@@ -22,7 +22,7 @@ public class TalkCityTests
         return t;
     }
 
-    static readonly string[] Themes = { "chalk", "giant" };
+    static readonly string[] Themes = { WorldSites.GameSeedsNearestCity, "giant" };
 
     [Test]
     public void TheTownIsThePlans()

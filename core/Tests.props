@@ -50,6 +50,8 @@
     <BoatTest Include="$(CoreTests)ViewsTests.cs" Project="islandmaker" />
     <BoatTest Include="$(CoreTests)WaysTests.cs" Project="islandmaker" />
     <BoatTest Include="$(CoreTests)WorldSitesTests.cs" Project="islandmaker" />
+    <BoatTest Include="$(CoreTests)GameSeedCityTests.cs" Project="islandmaker" Why="it uses CityPlanTests and CityThemesTests" />
+    <BoatTest Include="$(CoreTests)PassageTests.cs" Project="measure" />
     <BoatTest Include="$(CoreTests)SaveGameTests.cs" Project="save" />
     <BoatTest Include="$(EditorTests)AirTests.cs" Project="far" />
     <BoatTest Include="$(CoreTests)FarHazeTests.cs" Project="far" />

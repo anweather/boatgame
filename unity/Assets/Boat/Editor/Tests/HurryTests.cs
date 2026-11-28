@@ -1,7 +1,7 @@
 using NUnit.Framework;
 using UnityEngine;
 
-// Hurrying a passage (B131) without Play mode: every player aboard sitting eases the game up to its top speed; standing, leaving or a reason drops it within a second; a reason holds it until the crew stands and sits again; land ahead within the safe distance at the boat's speed; tipping; dawn and dusk; how it shows (B176): the wake and the wind lines stretch and the sound lifts a little, from the multiplier alone; and a seated body's stroke goes at the plain pace hurried and catches up without a jump after (B220).
+// Hurrying a passage (B131) without Play mode: every player aboard sitting eases the game up to its top speed; standing, leaving or a reason drops it within a second; a reason holds it until the crew stands and sits again; land ahead within the safe distance at the boat's speed; tipping; dawn and dusk passing without a stop while every other reason still stops it and four times stays the top (C67); how it shows (B176): the wake and the wind lines stretch and the sound lifts a little, from the multiplier alone; and a seated body's stroke goes at the plain pace hurried and catches up without a jump after (B220).
 public class HurryTests
 {
     static void Run(Hurry h, int aboard, int seated, Hurry.Why why, float seconds)
@@ -73,7 +73,7 @@ public class HurryTests
     }
 
     [Test]
-    public void TippingAndTheLightTurningAreReasons()
+    public void TippingIsAReasonAndTheLightTurningIsSeen()
     {
         Assert.IsTrue(Hurry.Tipped(25f));
         Assert.IsFalse(Hurry.Tipped(10f));
@@ -82,6 +82,38 @@ public class HurryTests
         Assert.IsFalse(Hurry.LightTurns(12f, 12.5f));
         Assert.IsFalse(Hurry.LightTurns(23.9f, 0.1f));
         Assert.IsFalse(Hurry.LightTurns(-1f, 6.5f));
+    }
+
+    [Test]
+    public void DawnAndDuskPassWithoutStoppingAHurriedPassage()
+    {
+        var h = new Hurry();
+        Run(h, 2, 2, Hurry.Why.None, 6f);
+        bool stopped = false;
+        for (float t = 0f; t < 10f; t += 0.05f) stopped |= h.Step(2, 2, 2, Hurry.Why.Light, 0.05f);
+        Assert.IsFalse(stopped);
+        Assert.AreEqual(Hurry.Top, h.Times, 1e-4f);
+        Assert.AreEqual(Hurry.Why.None, h.Stopped);
+        Assert.IsFalse(h.Held);
+        Assert.IsFalse(Hurry.StopsFor(Hurry.Why.Light));
+        Assert.IsFalse(Hurry.StopsFor(Hurry.Why.None));
+    }
+
+    [Test]
+    public void EveryOtherReasonStillStopsItAndFourTimesStaysTheTop()
+    {
+        Assert.AreEqual(4f, Hurry.Top);
+        foreach (var why in new[] { Hurry.Why.Warning, Hurry.Why.Land, Hurry.Why.Touched, Hurry.Why.Tipped, Hurry.Why.Water })
+        {
+            var h = new Hurry();
+            Run(h, 2, 2, Hurry.Why.None, 6f);
+            Assert.AreEqual(Hurry.Top, h.Times, 1e-4f, $"{why}");
+            Run(h, 2, 2, why, Hurry.Falls + 0.05f);
+            Assert.AreEqual(1f, h.Times, $"{why}");
+            Assert.AreEqual(why, h.Stopped);
+            Assert.IsTrue(h.Held, $"{why}");
+            Assert.IsTrue(Hurry.StopsFor(why), $"{why}");
+        }
     }
 
     [Test]
