@@ -14,7 +14,7 @@ public sealed class Person
     public TalkHome home;
     public int household = -1;
     public TalkSpot work;
-    public bool keeper;
+    public bool keeper, atDoor;
     public readonly List<Person> kin = new(), friends = new();
     public string[] cares;
     public Person owedBy;
@@ -115,19 +115,44 @@ public static class Townsfolk
             p.trade = trade ?? (v != null ? v.Job(p.job) : p.job.ToString().ToLowerInvariant());
             p.work = work;
         }
+        Spread(town, all, ps, ways);
         return all;
     }
 
     public static Vector2 Centre(TalkTown town) => town.Spot(TalkSpotKind.Market)?.at ?? (town.homes.Count > 0 ? town.homes[0].at : Vector2.zero);
 
+    public static bool Sized(TalkTown town, int n)
+    {
+        int sum = 0;
+        foreach (var home in town.homes)
+        {
+            if (home.dwellers <= 0) return false;
+            sum += home.dwellers;
+        }
+        return town.homes.Count > 0 && sum == n;
+    }
+
+    public static int[] Sizes(TalkTown town, int n)
+    {
+        int h = town.homes.Count;
+        var size = new int[h];
+        bool sized = Sized(town, n);
+        for (int g = 0; g < h; g++) size[g] = sized ? town.homes[g].dwellers : (int)((long)(g + 1) * n / h - (long)g * n / h);
+        return size;
+    }
+
     public static void Homes(TalkTown town, List<Person> all, PeopleSettings ps, TownWays ways)
     {
         int h = town.homes.Count, n = all.Count;
         if (h == 0) return;
+        var size = Sizes(town, n);
+        bool bySize = Sized(town, n);
+        var start = new int[h + 1];
+        for (int g = 0; g < h; g++) start[g + 1] = start[g] + size[g];
         var seat = new int[n];
         for (int k = 0; k < n; k++) seat[k] = -1;
         int keepers = 0;
-        for (int g = 0; g < h && keepers < n && all[keepers].keeper; g++) seat[(int)((long)g * n / h)] = keepers++;
+        for (int g = 0; g < h && keepers < n && all[keepers].keeper; g++) seat[start[g]] = keepers++;
         var grown = new List<int>();
         var rest = new List<int>();
         for (int k = keepers; k < n; k++) (all[k].age == AgeBand.Grown ? grown : rest).Add(k);
@@ -138,16 +163,23 @@ public static class Townsfolk
             c = Seeded.Unit(town.seed, town.place, a, Person.Salt + 78).CompareTo(Seeded.Unit(town.seed, town.place, b, Person.Salt + 78));
             return c != 0 ? c : a.CompareTo(b);
         });
-        int gi = 0, ri = 0, G = grown.Count + keepers;
+        int grownKeepers = 0;
+        for (int k = 0; k < keepers; k++)
+            if (all[k].age == AgeBand.Grown) grownKeepers++;
+        int gi = 0, ri = 0, G = grown.Count + (bySize ? grownKeepers : keepers), lived = 0;
+        for (int g = 0; g < h; g++)
+            if (size[g] > 0) lived++;
+        long extraSeats = n - lived, extraGrown = System.Math.Max(0, G - lived), seen = 0;
+        int firsts = 0;
         for (int g = 0; g < h; g++)
         {
-            int from = (int)((long)g * n / h), to = (int)((long)(g + 1) * n / h);
-            int wantGrown = (int)((long)(g + 1) * G / h - (long)g * G / h);
-            for (int k = from; k < to; k++)
+            int wantGrown = !bySize ? (int)((long)(g + 1) * G / h - (long)g * G / h) : (firsts++ < G ? 1 : 0) + (extraSeats > 0 ? (int)((seen + size[g] - 1) * extraGrown / extraSeats - seen * extraGrown / extraSeats) : 0);
+            seen += size[g] - 1;
+            for (int k = start[g]; k < start[g + 1]; k++)
             {
                 if (seat[k] >= 0)
                 {
-                    wantGrown--;
+                    if (!bySize || all[seat[k]].age == AgeBand.Grown) wantGrown--;
                     continue;
                 }
                 if ((wantGrown > 0 || ri >= rest.Count) && gi < grown.Count)
@@ -163,20 +195,19 @@ public static class Townsfolk
         var loose = new List<int>();
         for (int g = 0; g < h; g++)
         {
-            int from = (int)((long)g * n / h), to = (int)((long)(g + 1) * n / h);
             Vector2? at = null;
-            for (int k = from; k < to && at == null; k++)
+            for (int k = start[g]; k < start[g + 1] && at == null; k++)
                 if (all[seat[k]].keeper) at = all[seat[k]].work.at;
-            for (int k = from; k < to && at == null; k++)
+            for (int k = start[g]; k < start[g + 1] && at == null; k++)
                 if (all[seat[k]].age == AgeBand.Grown) at = TradeOf(town, all[seat[k]], ps, Centre(town), ways).work?.at;
-            for (int k = from; k < to && at == null; k++)
+            for (int k = start[g]; k < start[g + 1] && at == null; k++)
                 if (all[seat[k]].age == AgeBand.Old) at = TradeOf(town, all[seat[k]], ps, Centre(town), ways).work?.at;
             if (at != null) anchors.Add((g, at.Value, Seeded.Unit(town.seed, town.place, g, Person.Salt + 77)));
             else loose.Add(g);
         }
         anchors.Sort((a, b) =>
         {
-            bool ka = all[seat[(int)((long)a.g * n / h)]].keeper, kb = all[seat[(int)((long)b.g * n / h)]].keeper;
+            bool ka = all[seat[start[a.g]]].keeper, kb = all[seat[start[b.g]]].keeper;
             if (ka != kb) return ka ? -1 : 1;
             int c = a.u.CompareTo(b.u);
             return c != 0 ? c : a.g.CompareTo(b.g);
@@ -186,8 +217,7 @@ public static class Townsfolk
         void Give(int g, int home)
         {
             free[home] = false;
-            int from = (int)((long)g * n / h), to = (int)((long)(g + 1) * n / h);
-            for (int k = from; k < to; k++)
+            for (int k = start[g]; k < start[g + 1]; k++)
             {
                 all[seat[k]].household = home;
                 all[seat[k]].home = town.homes[home];
@@ -199,7 +229,7 @@ public static class Townsfolk
             float d = float.PositiveInfinity;
             for (int m = 0; m < h; m++)
             {
-                if (!free[m]) continue;
+                if (!free[m] || bySize && size[m] != size[g]) continue;
                 float e = (town.homes[m].at - at).sqrMagnitude;
                 if (e < d)
                 {
@@ -212,8 +242,99 @@ public static class Townsfolk
         int next = 0;
         foreach (int g in loose)
         {
-            while (!free[next]) next++;
-            Give(g, next);
+            int at = bySize ? 0 : next;
+            while (!free[at] || bySize && size[at] != size[g]) at++;
+            if (!bySize) next = at;
+            Give(g, at);
+        }
+    }
+
+    public static readonly TalkSpotKind[] Workplaces = { TalkSpotKind.Quay, TalkSpotKind.Great, TalkSpotKind.Yard, TalkSpotKind.Inn, TalkSpotKind.Sacred, TalkSpotKind.Shop, TalkSpotKind.Works, TalkSpotKind.Store };
+
+    public static bool Capped(TalkSpot s) => s.kind != TalkSpotKind.Market && s.kind != TalkSpotKind.Quarter;
+
+    public static string WorkAs(TalkTown town, Job job, TalkSpot s, PeopleSettings ps)
+    {
+        var v = town.CityVoice;
+        string[] entries = v?.trades != null && v.trades.TryGetValue(job.ToString(), out var e) ? e : null;
+        if (entries != null)
+            foreach (var entry in entries)
+            {
+                var (word, where) = Entry(entry);
+                if (System.Array.Exists(where, w => Matches(s, w))) return word;
+            }
+        if (s.kind == TalkSpotKind.Field || !ps.Fits(job, s.zone)) return null;
+        return entries != null && entries.Length > 0 ? Entry(entries[0]).word : v != null ? v.Job(job) : job.ToString().ToLowerInvariant();
+    }
+
+    public static void Spread(TalkTown town, List<Person> all, PeopleSettings ps, TownWays ways)
+    {
+        if (ps.mostAtAWorkplace <= 0 || town.kind != SettlementKind.City) return;
+        var at = new Dictionary<TalkSpot, List<Person>>();
+        foreach (var s in town.spots) at[s] = new List<Person>();
+        foreach (var p in all)
+            if (p.work != null && p.age != AgeBand.Child && at.TryGetValue(p.work, out var l)) l.Add(p);
+        float From(Person p, TalkSpot s) => p.home != null ? ways.Metres(s, p.home.at) : float.PositiveInfinity;
+        void Move(Person p, TalkSpot to, string word)
+        {
+            at[p.work].Remove(p);
+            p.work = to;
+            p.trade = word;
+            at[to].Add(p);
+        }
+        foreach (var s in town.spots)
+        {
+            if (System.Array.IndexOf(Workplaces, s.kind) < 0 || at[s].Count > 0) continue;
+            Person best = null;
+            string bestWord = null;
+            float d = float.PositiveInfinity;
+            foreach (var p in all)
+            {
+                if (p.keeper || p.work == null || p.age == AgeBand.Child || at[p.work].Count < 2) continue;
+                var word = WorkAs(town, p.job, s, ps);
+                if (word == null) continue;
+                float e = From(p, s) - (at[p.work].Count > ps.mostAtAWorkplace ? ps.spreadMetres : 0f);
+                if (e < d)
+                {
+                    d = e;
+                    best = p;
+                    bestWord = word;
+                }
+            }
+            if (best != null) Move(best, s, bestWord);
+        }
+        foreach (var s in town.spots)
+        {
+            if (!Capped(s)) continue;
+            while (at[s].Count > ps.mostAtAWorkplace)
+            {
+                Person far = null;
+                foreach (var p in at[s])
+                    if (!p.keeper && (far == null || From(p, s) > From(far, s) || From(p, s) == From(far, s) && p.index > far.index)) far = p;
+                if (far == null) break;
+                TalkSpot to = null;
+                string toWord = null;
+                float d = System.Math.Max(ps.spreadMetres, From(far, s));
+                foreach (var o in town.spots)
+                {
+                    if (o == s || !Capped(o) || at[o].Count >= ps.mostAtAWorkplace) continue;
+                    var word = WorkAs(town, far.job, o, ps);
+                    if (word == null) continue;
+                    float e = From(far, o);
+                    if (e < d)
+                    {
+                        d = e;
+                        to = o;
+                        toWord = word;
+                    }
+                }
+                if (to != null) Move(far, to, toWord);
+                else
+                {
+                    at[s].Remove(far);
+                    far.atDoor = true;
+                }
+            }
         }
     }
 

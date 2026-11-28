@@ -194,8 +194,13 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   `IslandMaker.Shape`; `CityMaterials.For(theme, biome)` is always the island's own biome's.
 - **A city's size:** `CityPlans.Across` 600 m (the site's radius 300 m, `Sites.cs` reads it). The code's walking pace on
   land is `Sailor.landSpeed` 3.2 m/s (`CityPlans.WalkPace`): 600 m is 3.1 minutes at it, and 8 minutes at it would be
-  1.5 km, more than most cities' islands hold (the owner's ruling and the code disagree: a question for the owner). People
-  600 to 1,500 (`Settlement`'s city), a house to five, a quarter of the houses poor. An island whose land is under
+  1.5 km, more than most cities' islands hold (the owner's ruling and the code disagree: a question for the owner). Its
+  houses are as many as 600 to 1,500 people at five a house would need (`CityPlans.HousesOf`, the city's size,
+  `SizeFrom`, `SizeTo`, `SizeAHouse`: the houses of before K34, kept), a quarter of them poor; its people are each
+  house's household (`CityPlot.dwellers`, `CityPlans.HouseholdOf`: one to three by the seed, `HouseholdShares` 60, 30
+  and 10 in a hundred, about 1.5 a home; K34, the owner's choice), summed into `plan.people` at the end of `Lay`
+  (`CityPlans.Households`), so the bone city of seed 13, Mawas, has 454 people in 296 homes (1,478 before). A town
+  lays its houses the same way (`TownPlans.HousesOf`, 150 to 400 at five a house as its ground holds). An island whose land is under
   `HoldsAt` (0.4) of the city's disc cannot hold it whole: the city stays on its island and runs along its shore (no city
   moves, so no chart's city moves). A city's ground: the `Level` earthwork grows with the site (0.85 of 300 m, its rim 0.45)
   but now keeps the shore (`Earthwork.shore`: nothing below 1 m is lifted, a 2.5 m ramp above), so the city's landing
@@ -240,9 +245,11 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   region), `city <seed> <1..5 or a theme's id>` (one city's counts, zones, roads by rank, what gave, the works absent, furniture,
   signs, cost and its picture in characters), `citytable [seed:which ...]` (the table of houses, works, roads and zones;
   seed 1's five and one of each other theme by default), `towns <seed> <1..5 or a theme>` (a town of each trait level after
-  one city, with its picture), `themes <from> <to>`. Tests: `CityThemesTests`, `CityPlanTests` (long).
+  one city, with its picture), `themes <from> <to>`, `households [seed:which ...]` (K34: the 36 cities' people, homes,
+  people a home, homes by size, and from their townsfolk the workplaces nobody works at and the most at one;
+  `docs/design/studies/K34/`). Tests: `CityThemesTests`, `CityPlanTests` (long).
 
-- **Filled out (C32):** every city houses its people (a house to five, a quarter poor, the shops and the inn taken
+- **Filled out (C32):** every city lays its houses (its size at five a house, a quarter poor, the shops and the inn taken
   from houses on top): the theme's own rows first, then, while short, `Infill`: narrower plots (`CityTheme.leastFront`)
   on both sides of every street and lane (but the cone's and the cliff's, backed against the face), a second row on back
   lanes behind the streets, new minor side streets (`SideStreets`, every 30 m of free land, 110 m long at most) with

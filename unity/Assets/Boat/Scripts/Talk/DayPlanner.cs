@@ -66,7 +66,7 @@ public static class DayPlanner
         }
         if (c.rest != null) Paint(c.rest.from, c.rest.to, c.restSleeps ? Doing.Asleep : Doing.Rest, "rest", "home");
         bool works = p.work != null && p.age != AgeBand.Child;
-        bool atDoor = thrift >= DoorWork;
+        bool atDoor = thrift >= DoorWork || p.atDoor;
         string workAt = atDoor ? "home" : "work";
         if (works)
         {

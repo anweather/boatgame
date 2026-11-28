@@ -5,7 +5,7 @@ using UnityEngine;
 public static class TownPlans
 {
     public const float Radius = 110f, LandingInland = 40f, MarketRadius = 14f, FullAt = 0.6f, LandStep = 10f;
-    public const int PeopleFrom = 150, PeopleTo = 400, PeopleLeast = 30, MostShops = 2, MostWorks = 2, InlandTries = 4;
+    public const int SizeFrom = 150, SizeTo = 400, HousesLeast = 6, MostShops = 2, MostWorks = 2, InlandTries = 4;
 
     public static CityTheme Own(Biome biome, Landform form)
     {
@@ -70,7 +70,7 @@ public static class TownPlans
         return t;
     }
 
-    public static int PeopleOf(int seed, float landShare) => Mathf.Max(PeopleLeast, Mathf.RoundToInt((PeopleFrom + (int)(Seeded.Plan(seed, 1291) * (PeopleTo - PeopleFrom + 1))) * Mathf.Min(1f, landShare / FullAt)));
+    public static int HousesOf(int seed, float landShare) => Mathf.Max(HousesLeast, Mathf.RoundToInt((SizeFrom + (int)(Seeded.Plan(seed, 1291) * (SizeTo - SizeFrom + 1))) * Mathf.Min(1f, landShare / FullAt)) / CityPlans.SizeAHouse);
 
     public static float LandShare(IslandShape shape, Vector2 at)
     {
@@ -98,15 +98,15 @@ public static class TownPlans
             float ground = shape.Natural(at);
             shape.works.Add(new Earthwork { kind = EarthworkKind.Level, at = at, radius = Radius * IslandMaker.LevelShare, rim = Radius * IslandMaker.RimShare, level = Mathf.Clamp(ground, 2.5f, 12f), terraces = 1, terrace = theme.terrace > 0f ? theme.terrace : Mathf.Clamp(shape.recipe.peak * 0.05f, 2.5f, 4.5f), seed = shape.recipe.seed, shore = IslandMaker.CityShore });
         }
-        var order = new CityOrder { theme = theme, name = name, weatherFrom = weatherFrom, key = shape.recipe.seed, radius = Radius, marketRadius = MarketRadius, people = PeopleOf(shape.recipe.seed, LandShare(shape, at)) };
+        var order = new CityOrder { theme = theme, name = name, weatherFrom = weatherFrom, key = shape.recipe.seed, radius = Radius, marketRadius = MarketRadius, houses = HousesOf(shape.recipe.seed, LandShare(shape, at)) };
         var others = new IslandSites();
         foreach (var s in sites.sites)
             if (s != home) others.sites.Add(s);
         var plan = CityLayouts.Lay(shape, others, site, order);
         if (plan.Houses >= plan.housesWanted) return plan;
-        order.people = Mathf.Max(PeopleLeast, plan.Houses * CityPlans.PeopleAHouse);
+        order.houses = Mathf.Max(HousesLeast, plan.Houses);
         plan = CityLayouts.Lay(shape, others, site, order);
-        plan.gave.Add($"its ground holds fewer houses than its seed's people need, so its people are as many as it holds ({order.people})");
+        plan.gave.Add($"its ground holds fewer houses than its seed's size wants, so it lays as many as it holds ({order.houses}), {plan.people} people");
         return plan;
     }
 

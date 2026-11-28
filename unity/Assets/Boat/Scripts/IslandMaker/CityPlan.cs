@@ -63,7 +63,7 @@ public sealed class CityPlot
     public Vector2 at, front;
     public float width, depth, floor;
     public string quarter, name, sign;
-    public int form = -1, side;
+    public int form = -1, side, dwellers;
     public bool mirrored, fallback;
     public CityStreet street;
     public string use;
@@ -181,7 +181,8 @@ public static class CityPlans
 {
     public const float Across = 600f, WalkPace = 3.2f, HarbourRadius = 150f, PontoonLongest = 160f, PontoonStep = 2f;
     public const float Radius = Across * 0.5f;
-    public const int PeopleFrom = 600, PeopleTo = 1500, PeopleAHouse = 5, MostShops = 5;
+    public const int SizeFrom = 600, SizeTo = 1500, SizeAHouse = 5, MostShops = 5, HouseholdSalt = 1293;
+    public static readonly int[] HouseholdShares = { 60, 30, 10 };
     public const float PoorShare = 0.25f, HoldsAt = 0.4f, WaterfrontRise = 6f, WaterfrontDeep = 2f;
     public const float Cell = 2f, Margin = 220f, StreetClear = 0.5f, PlotLowest = 0.6f, StreetLowest = 0.4f, WetLowest = 0.45f, CliffSlope = 0.9f, PlotMostRise = 5f, BuildingMostRise = 1.5f;
     public const float LeastStreet = 12f, Densify = 4f, MarketRadius = 30f, QuayLength = 60f, QuayDepth = 12f, PlotGap = 1f, NearPad = 4f;
@@ -192,7 +193,44 @@ public static class CityPlans
 
     public static float WalkSeconds(float metres) => metres / WalkPace;
 
-    public static int PeopleOf(int seed) => PeopleFrom + (int)(Seeded.Plan(seed, 1290) * (PeopleTo - PeopleFrom + 1));
+    public static int HousesOf(int seed) => (SizeFrom + (int)(Seeded.Plan(seed, 1290) * (SizeTo - SizeFrom + 1))) / SizeAHouse;
+
+    public static int HouseholdOf(int seed, int home)
+    {
+        int u = (int)(Seeded.Unit(seed, home, HouseholdSalt) * 100f), sum = 0;
+        for (int k = 0; k < HouseholdShares.Length; k++)
+        {
+            sum += HouseholdShares[k];
+            if (u < sum) return k + 1;
+        }
+        return HouseholdShares.Length;
+    }
+
+    public static float HouseholdMean
+    {
+        get
+        {
+            int all = 0, people = 0;
+            for (int k = 0; k < HouseholdShares.Length; k++)
+            {
+                all += HouseholdShares[k];
+                people += HouseholdShares[k] * (k + 1);
+            }
+            return people / (float)System.Math.Max(1, all);
+        }
+    }
+
+    public static int Households(CityPlan plan, int seed)
+    {
+        int home = 0, people = 0;
+        foreach (var p in plan.plots)
+        {
+            if (p.type.role != BuildingRole.House && p.type.role != BuildingRole.PoorHouse) continue;
+            p.dwellers = HouseholdOf(seed, home++);
+            people += p.dwellers;
+        }
+        return people;
+    }
 }
 
 public sealed class CityWork

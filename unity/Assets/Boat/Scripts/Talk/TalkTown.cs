@@ -73,6 +73,7 @@ public sealed class TalkHome
     public Vector2 at, door, front;
     public string quarter, street;
     public bool poor;
+    public int dwellers;
     public TalkZone zone = TalkZone.Dwelling;
 }
 
