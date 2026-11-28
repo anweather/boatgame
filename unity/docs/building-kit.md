@@ -172,7 +172,7 @@ piece outside its plot). Sheets: `docs/design/studies/cities-C36/` (C36, with `r
 
 - **Made to be entered (C59):** a `KitRecipe` says its `rooms` (`KitRoom`: a rectangle of floor at its height, walled
   or open), its `thresholds` (each the way from a door's `face` to a room), what is drawn of them only near (`within`:
-  the floor, drawn by `KitMesh` unless `leavesWithin`, the far shape, in its look's `Indoors` skin a shade darker) or
+  the floor, drawn by `KitMesh` unless `leavesWithin`, the far shape, in its look's `Indoors` skin a shade darker; since C61 also every face of the near list turned into a walled room, its walls' and roof's inner faces, `KitMesh.Indoor`, so a room is dim and lit by its door) or
   why no one enters it (`shut`). `KitShell.Of(r)` is the walls a walker is held by: the building's footprint from its
   block and a ring `Thick` (0.4 m) round each walled room, less the rooms and the thresholds, merged into boxes up to
   `High` (2.2 m) over the floor, and a floor slab under each room and threshold. `KitRoomTests` holds every bone kind to

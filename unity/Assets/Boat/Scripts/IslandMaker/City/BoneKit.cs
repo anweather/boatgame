@@ -651,10 +651,11 @@ public static class BoneKit
         KitParts.Wall(r, Vertebra, null, null, new Vector3(Inset, 0f, Inset + d - 0.4f), true, w, plinth, 0.4f, 0f);
         KitParts.Wall(r, Vertebra, null, null, new Vector3(Inset, 0f, Inset + 0.4f), false, d - 0.8f, plinth, 0.4f, 0f);
         KitParts.Wall(r, Vertebra, null, null, new Vector3(x1 - 0.4f, 0f, Inset + 0.4f), false, d - 0.8f, plinth, 0.4f, 0f);
-        PlateWall(r, new Vector3(Inset, 0f, Inset + 0.15f), true, w, plinth, high, -1f, door - 0.6f - DoorJamb, door + 0.6f + DoorJamb, LightGap);
-        PlateWall(r, new Vector3(Inset, 0f, Inset + d - 0.15f), true, w, plinth, high, 1f, 0f, 0f, LightGap);
-        PlateWall(r, new Vector3(Inset + 0.15f, 0f, Inset + 0.4f), false, d - 0.8f, plinth, high, -1f, 0f, 0f, LightGap);
-        PlateWall(r, new Vector3(x1 - 0.15f, 0f, Inset + 0.4f), false, d - 0.8f, plinth, high, 1f, 0f, 0f, LightGap);
+        float roofX = Inset - 0.1f, roofW = w + 0.2f, roofRise = rise + 0.2f, sideMat = eave + RoofUnder(roofX, roofW, roofRise, RoofBends, Inset + 0.15f + MatBehind) + 0.04f;
+        PlateWall(r, new Vector3(Inset, 0f, Inset + 0.15f), true, w, plinth, high, -1f, door - 0.6f - DoorJamb, door + 0.6f + DoorJamb, LightGap, eave + 0.1f);
+        PlateWall(r, new Vector3(Inset, 0f, Inset + d - 0.15f), true, w, plinth, high, 1f, 0f, 0f, LightGap, eave + 0.1f);
+        PlateWall(r, new Vector3(Inset + 0.15f, 0f, Inset + 0.4f), false, d - 0.8f, plinth, high, -1f, 0f, 0f, LightGap, sideMat);
+        PlateWall(r, new Vector3(x1 - 0.15f, 0f, Inset + 0.4f), false, d - 0.8f, plinth, high, 1f, 0f, 0f, LightGap, sideMat);
         float front = Inset + 0.3f, back = Inset + d - 0.3f, mid = Inset + w * 0.5f;
         for (int i = 0; i < 4; i++)
         {
@@ -663,10 +664,12 @@ public static class BoneKit
             KitParts.Arch(r, Rib, null, Inset + 0.2f + (end ? 0f : UnderKelp), x1 - 0.2f - (end ? 0f : UnderKelp), z, 0.22f, eave, 0f, rise - (end ? 0f : UnderKelp * 0.5f), 0.22f);
         }
         float roofFrom = front + 0.15f, roofDeep = back - front - 0.3f;
-        KitParts.ShingleRoof(r, Kelp, null, new Vector3(Inset - 0.1f, eave, roofFrom), w + 0.2f, roofDeep, rise + 0.2f, true, 1f, 6);
+        KitParts.ShingleRoof(r, Kelp, null, new Vector3(roofX, eave, roofFrom), roofW, roofDeep, roofRise, true, 1f, RoofBends);
         KelpCourses(r, Inset - 0.1f, w + 0.2f, roofFrom, roofDeep, rise + 0.2f, 2 + v.age % 2, false, eave);
         GablePlates(r, mid, w * 0.5f - 0.35f, front + 0.15f, eave, rise - 0.15f, true, MatBehind, LightGap);
         GablePlates(r, mid, w * 0.5f - 0.35f, back - 0.15f, eave, rise - 0.15f, true, -MatBehind, LightGap);
+        RoofGable(r, roofX, roofW, roofRise, RoofBends, eave, front + 0.15f + MatBehind + 0.04f, Inset + FillIn, x1 - FillIn);
+        RoofGable(r, roofX, roofW, roofRise, RoofBends, eave, back - 0.15f - MatBehind - 0.04f, Inset + FillIn, x1 - FillIn);
         KitParts.Post(r, Rib, new Vector3(door - 0.6f - DoorJamb * 0.5f, 0f, Inset + 0.15f), 2.1f + Lintel, DoorJamb);
         KitParts.Post(r, Rib, new Vector3(door + 0.6f + DoorJamb * 0.5f, 0f, Inset + 0.15f), 2.1f + Lintel, DoorJamb);
         KitBuildings.Slab(r, KitPart.Beam, Rib, new Vector3(door - 0.85f, 2.1f, Inset + 0.07f), new Vector3(door + 0.85f, 2.1f + Lintel, Inset + 0.23f));
@@ -947,7 +950,7 @@ public static class BoneKit
                 r.Box(Rye, new Vector3(cx - 0.62f, 0.5f, pz - 0.02f), new Vector3(cx - 0.3f, 1.6f, pz + 0.02f));
             }
             r.Door(cx, 0.9f, HutDoorHigh, Inset);
-            r.Block(SolidShape.Cone, Kelp, new Vector3(cx - reach, 0f, cz - reach), new Vector3(cx + reach, high + 0.3f, cz + reach));
+            r.Block(SolidShape.Cone, Kelp, new Vector3(cx - reach, 0f, cz - reach), new Vector3(cx + reach, high + HutApexOver, cz + reach));
             return;
         }
         float room = r.frontage - Inset * 2f - PairApart, mostPair = Mathf.Min(room * 0.25f - 0.1f, deepest);
@@ -959,7 +962,8 @@ public static class BoneKit
         float face = Mathf.Min(faceA, faceB), porchZ = Mathf.Max(Inset + 0.15f, face - PorchDeep);
         HutPorch(r, cxA - PorchHalf, cxA + PorchHalf, porchZ, face, 0f);
         HutPorch(r, cxB - PorchHalf, cxB + PorchHalf, porchZ, face, 0f);
-        KitParts.Panel(r, Kelp, new Vector3(cxA - 0.85f, PorchHigh + 0.02f, porchZ - 0.1f), new Vector3(cxB + 0.85f, PorchHigh + 0.2f, face));
+        KitParts.Panel(r, Kelp, new Vector3(cxA - 0.85f, PorchHigh + 0.02f, porchZ - 0.1f), new Vector3(cxB + 0.85f, PorchHigh + 0.12f, face));
+        MatFringe(r, cxA - 0.85f, cxB + 0.85f, porchZ - 0.1f, PorchHigh + 0.02f, r.seed);
         foreach (var (cx, f) in new[] { (cxA, faceA), (cxB, faceB) })
             if (f > face + 0.05f) KitParts.Panel(r, Kelp, new Vector3(cx - 0.55f, PorchHigh + 0.02f, face), new Vector3(cx + 0.55f, PorchHigh + 0.14f, f));
         if (v.door != 1)
@@ -970,7 +974,7 @@ public static class BoneKit
         }
         r.Door(cxA, 0.9f, HutDoorHigh, Inset);
         r.Door(cxB, 0.9f, HutDoorHigh, Inset);
-        r.Block(SolidShape.Cone, Kelp, new Vector3(cxA - reachA, 0f, Mathf.Min(czA - reachA, czB - reachB)), new Vector3(cxB + reachB, Mathf.Max(high, highB) + 0.3f, back));
+        r.Block(SolidShape.Cone, Kelp, new Vector3(cxA - reachA, 0f, Mathf.Min(czA - reachA, czB - reachB)), new Vector3(cxB + reachB, Mathf.Max(high, highB) + HutApexOver, back));
     }
 
     public const int SingleHut = 0, PairOfHuts = 1;
@@ -980,7 +984,7 @@ public static class BoneKit
 
     static float HutBody(KitRecipe r, float cx, float cz, float reach, float high, int layers, int seed)
     {
-        float heap = high + 0.3f;
+        float apex = high + HutApexOver;
         r.Begin(KitPart.Footing, Vertebra);
         for (int i = 0; i < HutStones; i++)
         {
@@ -989,33 +993,29 @@ public static class BoneKit
             float size = 0.34f + 0.08f * Seeded.Unit(seed, HutGrowth + 10 + i);
             r.Add(SolidShape.Round, Vertebra, new Vector3(cx + Mathf.Cos(a) * ring, size * 0.4f, cz + Mathf.Sin(a) * ring), new Vector3(size, size * 0.8f, size), Quaternion.Euler(0f, a * Mathf.Rad2Deg, 0f));
         }
-        var top = new Vector3(cx, heap - 0.25f, cz);
+        var top = new Vector3(cx, apex - HutRibsUnder, cz);
         for (int i = 0; i < HutRibs; i++)
         {
             float a = Mathf.PI * 2f * i / HutRibs;
             var way = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
-            var last = new Vector3(cx, 0.2f, cz) + way * (reach - HutLining - 0.05f);
-            for (int k = 1; k <= HutRibBends; k++)
-            {
-                float y = 0.2f + (heap - 0.45f) * k / HutRibBends;
-                var at = new Vector3(cx, y, cz) + way * Mathf.Max(0.05f, HeapReach(reach, heap, y) - HutLining);
-                KitParts.Beam(r, Rib, last, at, 0.14f);
-                last = at;
-            }
-            KitParts.Beam(r, Rib, last, top + (top - last).normalized * RibTipsOver, 0.12f);
+            var foot = new Vector3(cx, 0.2f, cz) + way * (reach - HutLining - 0.05f);
+            var bend = new Vector3(cx, HutShoulder, cz) + way * (HeapReach(reach, apex, HutShoulder) - HutLining);
+            HutRib(r, foot, bend, 0.14f, HutRibWaist);
+            HutRib(r, bend, top + (top - bend).normalized * RibTipsOver, 0.12f, RibTipShare);
         }
         float faceAt = cz - reach + DoorInFromFoot;
-        float pointFrom = Mathf.Max(heap * HutPointFrom, KitRecipe.HeadRoom + 0.2f);
-        HeapRing(r, cx, cz, reach, heap, 0f, pointFrom, 0f);
+        float pointFrom = HutShoulder + HutPointAbove;
+        HeapRing(r, cx, cz, reach, apex, 0f, HutDoorHigh + Lintel, 0f, HutBands);
+        HeapRing(r, cx, cz, reach, apex, HutDoorHigh + Lintel, pointFrom, 0f, 1);
         for (int k = 0; k < layers; k++)
         {
-            float from = heap * (HeapLayerFrom + HeapLayerApart * k);
-            HeapRing(r, cx, cz, reach, heap, from, Mathf.Min(pointFrom, from + heap * 0.3f), HeapLayerOut * (k + 1) * 0.3f);
+            float from = HutShoulder * (HeapLayerFrom + HeapLayerApart * k);
+            HeapRing(r, cx, cz, reach, apex, from, from + HutCourseHigh, HutCourseOut, 1);
         }
-
         r.Begin(KitPart.Panel, Kelp);
-        r.Add(SolidShape.Cone, Kelp, new Vector3(cx, (pointFrom + heap + HutPointOver) * 0.5f, cz), new Vector3(HeapReach(reach, heap, pointFrom) * 2f + 0.1f, heap + HutPointOver - pointFrom, HeapReach(reach, heap, pointFrom) * 2f + 0.1f), Quaternion.identity);
-        float head = HeapReach(reach, heap, KitRecipe.HeadRoom + 0.05f) - HutLining - 0.08f;
+        float wide = HeapReach(reach, apex, pointFrom) * 2f + 0.1f;
+        r.Add(SolidShape.Cone, Kelp, new Vector3(cx, (pointFrom + apex) * 0.5f, cz), new Vector3(wide, apex - pointFrom, wide), Quaternion.identity);
+        float head = HeapReach(reach, apex, KitRecipe.HeadRoom + 0.05f) - HutLining - 0.08f;
         float across = Mathf.Max(0.3f, Mathf.Min(head, reach - HutStonesIn) / Mathf.Sqrt(2f) - KitRecipe.Body);
         InnerFloor(r, cx - reach * 0.7f, cz - reach * 0.7f, cx + reach * 0.7f, cz + reach * 0.7f);
         r.Room(new Vector3(cx - across, FloorTop, cz - across), new Vector3(cx + across, FloorTop + KitRecipe.HeadRoom, cz + across));
@@ -1023,20 +1023,32 @@ public static class BoneKit
         return faceAt;
     }
 
-    static float HeapReach(float reach, float heap, float y)
+    static void HutRib(KitRecipe r, Vector3 from, Vector3 to, float thick, float tip)
     {
-        float t = Mathf.Clamp01(y / heap);
-        return reach * Mathf.Pow(Mathf.Max(0f, 1f - Mathf.Pow(t, HeapFull)), 1f / HeapFull);
+        r.Begin(KitPart.Beam, Rib);
+        var d = to - from;
+        r.Add(SolidShape.Round, Rib, (from + to) * 0.5f, new Vector3(thick, d.magnitude, thick), Quaternion.FromToRotation(Vector3.up, d.normalized), 0, tip);
     }
 
-    static void HeapRing(KitRecipe r, float cx, float cz, float reach, float heap, float from, float to, float out_)
+    static float HeapReach(float reach, float apex, float y)
+    {
+        float foot = reach * HutFootIn, shoulder = Mathf.Min(foot, HutShoulderReach);
+        if (y <= HutShoulder)
+        {
+            float t = Mathf.Max(0f, y) / HutShoulder;
+            return foot - (foot - shoulder) * t * t;
+        }
+        float u = Mathf.Clamp01((y - HutShoulder) / Mathf.Max(0.1f, apex - HutShoulder));
+        return shoulder * (1f - u) * (1f + HutBelly * u);
+    }
+
+    static void HeapRing(KitRecipe r, float cx, float cz, float reach, float apex, float from, float to, float out_, int bands)
     {
         r.Begin(KitPart.Panel, Kelp);
-        int bands = Mathf.Max(1, Mathf.CeilToInt((to - from) / HeapBand));
         for (int b = 0; b < bands; b++)
         {
             float y0 = from + (to - from) * b / bands, y1 = from + (to - from) * (b + 1) / bands;
-            float r0 = HeapReach(reach, heap, y0) * HeapIn - HeapThick + out_, r1 = HeapReach(reach, heap, y1) * HeapIn - HeapThick + out_, rm = (r0 + r1) * 0.5f;
+            float r0 = HeapReach(reach, apex, y0) - HeapThick + out_, r1 = HeapReach(reach, apex, y1) - HeapThick + out_, rm = (r0 + r1) * 0.5f;
             float slope = Mathf.Atan2(r0 - r1, y1 - y0) * Mathf.Rad2Deg, len = Mathf.Sqrt((r0 - r1) * (r0 - r1) + (y1 - y0) * (y1 - y0)) + 0.08f;
             float arc = Mathf.PI * 2f * rm / HutSectors;
             for (int i = 0; i < HutSectors; i++)
@@ -1051,18 +1063,39 @@ public static class BoneKit
         }
     }
 
-    const int HutSectors = 12, HutRibBends = 2, HutStones = 9;
+    const int HutSectors = 12, HutBands = 2, HutStones = 9;
     const float HutStonesIn = 0.42f;
     const float PorchHigh = 2.05f, PorchHalf = 0.75f;
-    const float HeapIn = 0.95f, HeapThick = 0.06f, HeapOverlap = 1.08f, HeapFull = 3f, HeapBand = 0.65f, HutPointFrom = 0.75f, HutPointOver = 0.25f, HutLining = 0.2f, HutGapHalf = 0.5f;
+    const float HeapThick = 0.06f, HeapOverlap = 1.08f, HutShoulder = 1.95f, HutShoulderReach = 1.16f, HutBelly = 0.3f, HutPointAbove = 0.45f, HutApexOver = 0.8f, HutRibsUnder = 0.3f, HutCourseHigh = 0.45f, HutFootIn = 0.93f, HutCourseOut = 0.05f, HutRibWaist = 0.85f, RibTipShare = 0.6f, HutLining = 0.17f, HutGapHalf = 0.5f;
 
     static void HutPorch(KitRecipe r, float x0, float x1, float z0, float z1, float mat)
     {
         float mid = (x0 + x1) * 0.5f;
         KitParts.Arch(r, Rib, Vertebra, x0, x1, z0, 0.15f, 0f, 0.3f, PorchHigh - 0.3f, 0.12f);
         KitParts.Arch(r, Rib, Vertebra, x0, x1, z1, 0.15f, 0f, 0.3f, PorchHigh - 0.3f, 0.12f);
-        if (mat > 0f) KitParts.Panel(r, Kelp, new Vector3(mid - mat, PorchHigh + 0.02f, z0 - 0.1f), new Vector3(mid + mat, PorchHigh + 0.2f, z1));
+        if (mat <= 0f) return;
+        r.Begin(KitPart.Panel, Kelp);
+        float crown = PorchHigh + PorchHump, drop = crown - PorchMatFoot, half = mat + 0.02f, len = Mathf.Sqrt(half * half + drop * drop) + 0.06f;
+        float tilt = Mathf.Atan2(drop, half) * Mathf.Rad2Deg;
+        for (int side = -1; side <= 1; side += 2)
+            r.Add(SolidShape.Box, Kelp, new Vector3(mid + side * half * 0.5f, (crown + PorchMatFoot) * 0.5f, (z0 - 0.1f + z1) * 0.5f), new Vector3(len, 0.1f, z1 - z0 + 0.1f), Quaternion.Euler(0f, 0f, -side * tilt));
     }
+
+    const float PorchHump = 0.22f, PorchMatFoot = 1.6f;
+
+    static void MatFringe(KitRecipe r, float x0, float x1, float z, float under, int seed)
+    {
+        r.Begin(KitPart.Panel, Kelp);
+        int n = Mathf.Max(2, Mathf.RoundToInt((x1 - x0) / FringeWide));
+        float each = (x1 - x0) / n;
+        for (int i = 0; i < n; i++)
+        {
+            float hang = FringeShortest + (FringeLongest - FringeShortest) * Seeded.Unit(seed, HutGrowth + 40 + i);
+            r.Box(Kelp, new Vector3(x0 + i * each, under - hang, z - 0.03f), new Vector3(x0 + (i + 1) * each - 0.03f, under + 0.04f, z + 0.03f));
+        }
+    }
+
+    const float FringeWide = 0.35f, FringeShortest = 0.08f, FringeLongest = 0.22f;
 
     public static readonly string[] HouseCandidates = { "low end-on", "tall end-on", "side-on", "loft", "double", "lean-to", "pair end to end", "half dug" };
     public static readonly string[] HutCandidates = { "single", "pair sharing a porch", "store heap behind", "half dug" };
@@ -1787,10 +1820,11 @@ public static class BoneKit
         KitParts.Wall(r, Vertebra, null, null, new Vector3(x0, 0f, z0 + d - 0.45f), true, w, plinth, 0.45f, 0f);
         KitParts.Wall(r, Vertebra, null, null, new Vector3(x0, 0f, z0 + 0.45f), false, d - 0.9f, plinth, 0.45f, 0f);
         KitParts.Wall(r, Vertebra, null, null, new Vector3(x0 + w - 0.45f, 0f, z0 + 0.45f), false, d - 0.9f, plinth, 0.45f, 0f);
-        PlateWall(r, new Vector3(x0, 0f, z0 + 0.15f), true, w, plinth, wall, -1f, x0 + door - doorHalf - DoorJamb, x0 + door + doorHalf + DoorJamb, LightGap);
-        PlateWall(r, new Vector3(x0, 0f, z0 + d - 0.15f), true, w, plinth, wall, 1f, 0f, 0f, LightGap);
-        PlateWall(r, new Vector3(x0 + 0.15f, 0f, z0 + 0.45f), false, d - 0.9f, plinth, wall, -1f, 0f, 0f, LightGap);
-        PlateWall(r, new Vector3(x0 + w - 0.15f, 0f, z0 + 0.45f), false, d - 0.9f, plinth, wall, 1f, 0f, 0f, LightGap);
+        float roofX = x0 - 0.1f, roofW = w + 0.2f, roofRise = rise + 0.3f, sideMat = eave + RoofUnder(roofX, roofW, roofRise, RoofBends, x0 + 0.15f + MatBehind) + 0.04f;
+        PlateWall(r, new Vector3(x0, 0f, z0 + 0.15f), true, w, plinth, wall, -1f, x0 + door - doorHalf - DoorJamb, x0 + door + doorHalf + DoorJamb, LightGap, eave + 0.1f);
+        PlateWall(r, new Vector3(x0, 0f, z0 + d - 0.15f), true, w, plinth, wall, 1f, 0f, 0f, LightGap, eave + 0.1f);
+        PlateWall(r, new Vector3(x0 + 0.15f, 0f, z0 + 0.45f), false, d - 0.9f, plinth, wall, -1f, 0f, 0f, LightGap, sideMat);
+        PlateWall(r, new Vector3(x0 + w - 0.15f, 0f, z0 + 0.45f), false, d - 0.9f, plinth, wall, 1f, 0f, 0f, LightGap, sideMat);
         float half = w * 0.5f - 0.35f, front = z0 + 0.3f, back = z0 + d - 0.3f;
         for (int i = 0; i < 4; i++)
         {
@@ -1799,10 +1833,12 @@ public static class BoneKit
             KitParts.Arch(r, Rib, null, x0 + 0.2f + (end ? 0f : UnderKelp), x0 + w - 0.2f - (end ? 0f : UnderKelp), z, 0.3f, eave, 0f, rise - (end ? 0f : UnderKelp), 0.3f);
         }
         float roofFrom = front + 0.2f, roofDeep = back - front - 0.4f;
-        KitParts.ShingleRoof(r, Kelp, null, new Vector3(x0 - 0.1f, eave, roofFrom), w + 0.2f, roofDeep, rise + 0.3f, true, 1f, 6);
+        KitParts.ShingleRoof(r, Kelp, null, new Vector3(roofX, eave, roofFrom), roofW, roofDeep, roofRise, true, 1f, RoofBends);
         KelpCourses(r, x0 - 0.1f, w + 0.2f, roofFrom, roofDeep, rise + 0.3f, 2 + v.age % 3, false, eave);
         GablePlates(r, mid, half, front + 0.2f, eave, rise - 0.2f, true, MatBehind, LightGap);
         GablePlates(r, mid, half, back - 0.2f, eave, rise - 0.2f, true, -MatBehind, LightGap);
+        RoofGable(r, roofX, roofW, roofRise, RoofBends, eave, front + 0.2f + MatBehind + 0.04f, x0 + FillIn, x0 + w - FillIn);
+        RoofGable(r, roofX, roofW, roofRise, RoofBends, eave, back - 0.2f - MatBehind - 0.04f, x0 + FillIn, x0 + w - FillIn);
         float cz = z0 + d * 0.5f + (moved - 0.5f) * InnHearthMoves, top = eave + rise + 0.3f;
         r.Begin(KitPart.Footing, Vertebra);
         for (int k = 0; k < InnStack; k++)
@@ -1839,7 +1875,7 @@ public static class BoneKit
 
     const float InnWall = 0.5f;
 
-    static void PlateWall(KitRecipe r, Vector3 lo, bool alongX, float length, float y0, float high, float outward, float gapFrom, float gapTo, float plateGap = PlateGap)
+    static void PlateWall(KitRecipe r, Vector3 lo, bool alongX, float length, float y0, float high, float outward, float gapFrom, float gapTo, float plateGap = PlateGap, float matTo = float.NaN)
     {
         Vector3 P(float along, float y, float off) => alongX ? new Vector3(lo.x + along, y, lo.z + off) : new Vector3(lo.x + off, y, lo.z + along);
         Vector3 S(float along, float y, float off) => alongX ? new Vector3(along, y, off) : new Vector3(off, y, along);
@@ -1856,12 +1892,43 @@ public static class BoneKit
         }
         float mat = -outward * MatBehind, rail = outward * (PlateThick + 0.035f);
         r.Begin(KitPart.Panel, Rye);
+        float matLo = float.IsNaN(matTo) ? y0 + high * 0.055f : y0 - 0.02f, matHi = float.IsNaN(matTo) ? y0 + high * 0.905f : matTo;
         foreach (var (a, b) in Spans(length, gapLo, gapHi))
-            r.Add(SolidShape.Box, Rye, P((a + b) * 0.5f, y0 + high * 0.48f, mat), S(b - a, high * 0.85f, 0.04f), Quaternion.identity);
+            r.Add(SolidShape.Box, Rye, P((a + b) * 0.5f, (matLo + matHi) * 0.5f, mat), S(b - a, matHi - matLo, 0.04f), Quaternion.identity);
         r.Begin(KitPart.Beam, Rib);
         foreach (var (a, b) in Spans(length, gapLo, gapHi))
             r.Add(SolidShape.Box, Rib, P((a + b) * 0.5f, y0 + RailHigh, rail), S(b - a, 0.09f, 0.07f), Quaternion.identity);
     }
+
+    static float RoofUnder(float x0, float wide, float rise, int bends, float x)
+    {
+        float half = wide * 0.5f, t = Mathf.Clamp01(1f - Mathf.Abs(x - x0 - half) / half) * bends;
+        int b = Mathf.Min(bends - 1, Mathf.FloorToInt(t));
+        float y0 = rise * Mathf.Sin((float)b / bends * Mathf.PI * 0.5f), y1 = rise * Mathf.Sin((b + 1f) / bends * Mathf.PI * 0.5f);
+        return Mathf.Lerp(y0, y1, t - b);
+    }
+
+    static void RoofGable(KitRecipe r, float x0, float wide, float rise, int bends, float eave, float z, float from, float to)
+    {
+        r.Begin(KitPart.Panel, Rye);
+        float half = wide * 0.5f, mid = x0 + half;
+        for (int side = -1; side <= 1; side += 2)
+            for (int b = 0; b < bends; b++)
+            {
+                float xa = mid + side * half * (1f - (float)b / bends), xb = mid + side * half * (1f - (b + 1f) / bends);
+                float lo = Mathf.Max(Mathf.Min(xa, xb) - FillOverlap, from), hi = Mathf.Min(Mathf.Max(xa, xb) + FillOverlap, to);
+                if (hi - lo < 0.02f) continue;
+                float ya = eave + RoofUnder(x0, wide, rise, bends, lo), yb = eave + RoofUnder(x0, wide, rise, bends, hi);
+                r.Box(Rye, new Vector3(lo, eave - GableFillUnder, z - 0.02f), new Vector3(hi, Mathf.Min(ya, yb), z + 0.02f));
+                float dx = hi - lo, dy = yb - ya, len = Mathf.Sqrt(dx * dx + dy * dy), deep = Mathf.Abs(dy) + 0.06f;
+                var down = new Vector3(dy, -dx, 0f) / Mathf.Max(len, 1e-4f) * (deep * 0.5f);
+                if (down.y > 0f) down = -down;
+                r.Add(SolidShape.Box, Rye, new Vector3((lo + hi) * 0.5f, (ya + yb) * 0.5f, z) + down, new Vector3(len + 0.02f, deep, 0.04f), Quaternion.Euler(0f, 0f, Mathf.Atan2(dy, dx) * Mathf.Rad2Deg));
+            }
+    }
+
+    const float GableFillUnder = 0.02f, FillIn = 0.3f, FillOverlap = 0.06f;
+    const int RoofBends = 6;
 
     static (float, float)[] Spans(float length, float gapLo, float gapHi) =>
         gapHi > gapLo ? new[] { (0.05f, gapLo), (gapHi, length - 0.05f) } : new[] { (0.05f, length - 0.05f) };

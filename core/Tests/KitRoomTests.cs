@@ -1,4 +1,4 @@
-// A building is made to be entered (C59, the user: "let's do that now before we get too far on chalk buildings"): every kind of the bone city is entered or says why not; every room is reached from a door by its threshold, its floor clear of every drawn thing from a hand over the floor to a 1.9 m figure's head and a body's width in from its walls, every threshold clear to its lintel; every walled room's shell holds a walker in, out only by a threshold, with walls Thick through and never under a room or threshold; and the rooms' floors are drawn only near.
+// A building is made to be entered (C59, the user: "let's do that now before we get too far on chalk buildings"): every kind of the bone city is entered or says why not; every room is reached from a door by its threshold, its floor clear of every drawn thing from a hand over the floor to a 1.9 m figure's head and a body's width in from its walls, every threshold clear to its lintel; every walled room's shell holds a walker in, out only by a threshold, with walls Thick through and never under a room or threshold; and the rooms' floors are drawn only near; a walled room's walls and roof are drawn in their indoor look from inside (C61), and no sky shows from the screen-house's or the inn's room between its walls and its roof.
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
@@ -162,5 +162,68 @@ public class KitRoomTests
         var far = new KitMesh { plainBones = true, leavesWithin = true };
         far.Add(r, Vector3.zero, Quaternion.identity);
         Assert.That(near.solids - far.solids, Is.EqualTo(r.within.Count));
+    }
+
+    [Test]
+    public void AWalledRoomsWallsAndRoofAreDrawnInTheirIndoorLookAndTheirOuterFacesAreNot()
+    {
+        var r = KitBuildings.Make(BoneKit.City, BoneKit.City.types.First(t => t.name == "oil seller"), 13, KitBuildings.Variants(13, 1)[0]);
+        var near = new KitMesh();
+        near.Add(r, Vector3.zero, Quaternion.identity);
+        var inner = near.skins.Where(k => k.look.EndsWith(KitMesh.Indoors) && k.look != "bone.shingle" + KitMesh.Indoors).Sum(k => k.Triangles);
+        var outer = near.skins.Where(k => !k.look.EndsWith(KitMesh.Indoors)).Sum(k => k.Triangles);
+        TestContext.Out?.WriteLine($"oil seller: {inner} triangles indoors, {outer} out of doors");
+        Assert.That(inner, Is.GreaterThan(near.Triangles / 10));
+        Assert.That(outer, Is.GreaterThan(near.Triangles / 3));
+        var far = new KitMesh { plainBones = true, leavesWithin = true };
+        far.Add(r, Vector3.zero, Quaternion.identity);
+        Assert.That(far.skins.Any(k => k.look.EndsWith(KitMesh.Indoors)), Is.False);
+        var room = r.rooms.First(x => x.walled);
+        var middle = (room.lo + room.hi) * 0.5f;
+        Assert.That(KitMesh.Indoor(room, new Vector3(room.lo.x - 0.5f, 1.5f, middle.z), Vector3.right), Is.True, "a wall's inner face");
+        Assert.That(KitMesh.Indoor(room, new Vector3(room.lo.x - 0.7f, 1.5f, middle.z), Vector3.left), Is.False, "a wall's outer face");
+        Assert.That(KitMesh.Indoor(room, new Vector3(middle.x, 3f, middle.z), Vector3.down), Is.True, "the roof's underside");
+        Assert.That(KitMesh.Indoor(room, new Vector3(middle.x, 3.2f, middle.z), Vector3.up), Is.False, "the roof's top");
+    }
+
+    [TestCase("baleen screen-house")]
+    [TestCase("inn")]
+    public void NoSkyShowsFromAWalledRoomBetweenItsWallsAndItsRoof(string type)
+    {
+        foreach (var r in Every(BoneKit.City, type))
+            foreach (var room in r.rooms.Where(x => x.walled))
+            {
+                var eye = new Vector3((room.lo.x + room.hi.x) * 0.5f, room.lo.y + 1.6f, (room.lo.z + room.hi.z) * 0.5f);
+                var open = new List<string>();
+                for (int up = 15; up <= 80; up += 13)
+                    for (int round = 0; round < 360; round += 10)
+                    {
+                        float e = up * Mathf.Deg2Rad, a = round * Mathf.Deg2Rad;
+                        var way = new Vector3(Mathf.Cos(e) * Mathf.Cos(a), Mathf.Sin(e), Mathf.Cos(e) * Mathf.Sin(a));
+                        if (Escapes(r, eye, way)) open.Add($"{up} up, {round} round");
+                    }
+                Assert.That(open, Is.Empty, $"{Named(r)}: sky seen from its room's middle at {string.Join("; ", open.Take(6))}");
+            }
+    }
+
+    static bool Escapes(KitRecipe r, Vector3 eye, Vector3 way, float step = 0.025f)
+    {
+        float far = Mathf.Max(r.frontage, r.depth) + 2f;
+        var end = eye + way * far;
+        var lo = Vector3.Min(eye, end);
+        var hi = Vector3.Max(eye, end);
+        var solids = r.near.Where(s =>
+        {
+            s.Bounds(out var a, out var b);
+            return b.x > lo.x && a.x < hi.x && b.y > lo.y && a.y < hi.y && b.z > lo.z && a.z < hi.z;
+        }).ToList();
+        for (float t = 0.3f; t < far; t += step)
+        {
+            var p = eye + way * t;
+            if (p.x < -0.5f || p.x > r.frontage + 0.5f || p.z < -0.5f || p.z > r.depth + 0.5f) return true;
+            foreach (var s in solids)
+                if (InSolid(s, p)) return false;
+        }
+        return true;
     }
 }
