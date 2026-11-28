@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The bone city's landward edge as its kit's recipes (C52, proposed for the owner): the rib wall, a stretch of three courses of vertebrae with a rib stood in it every two metres bowed outward like the city's own ribcage and baleen screens between them against the wind, the great jaw gate where a road leaves, whale jaws stood tip to tip as arches between vertebra piers, one bay to every six metres of road, and (C55, the owner: "run to the water and end in a coastal tower") the coastal tower where a run meets the shore, a drum of great vertebrae stacked in courses round a core of shingle, a look-out's platform of shoulder blades on it in a ring of rib stakes, two great jaws crossed over it as its crown and a whale-oil lamp in a vertebra's cup hung where they cross, a rib ladder up its landward side; the wall's line, heights, gates and towers are the plan's (CityWall), each stretch laid along it at its run's foot.
+// The bone city's landward edge as its kit's recipes (C52, proposed for the owner): the rib wall, a stretch of three courses of vertebrae with a rib stood in it every two metres bowed outward like the city's own ribcage and baleen screens between them against the wind, the great jaw gate where a road leaves, whale jaws stood tip to tip as arches between vertebra piers, one bay to every six metres of road, and (C58, the owner: "small turrets") the turret where an inner end of a wall in several runs meets the shore, a short drum of great vertebrae half the tower's height capped with a round of shoulder blade and a broken coping of vertebrae, no look-out; and (C55, the owner: "run to the water and end in a coastal tower") the coastal tower where a run meets the shore, a drum of great vertebrae stacked in courses round a core of shingle, a look-out's platform of shoulder blades on it in a ring of rib stakes, two great jaws crossed over it as its crown and a whale-oil lamp in a vertebra's cup hung where they cross, a rib ladder up its landward side; the wall's line, heights, gates and towers are the plan's (CityWall), each stretch laid along it at its run's foot.
 public static class BoneWall
 {
     const string City = "bone", Rib = "bone.rib", Vertebra = "bone.vertebra", Baleen = "bone.baleen", Soot = "bone.soot", Shingle = "bone.shingle";
@@ -18,11 +18,16 @@ public static class BoneWall
             "at the water's edge where the rib wall meets the shore, at the city's two flanks", "climb its rib ladder to the platform and watch the sea for spouts and sails; light its lamp at dusk"),
         KitType.Piece("", EndPierName, PierWide, Deep, EndPier, "a vertebra pier as high as the gate's, coursed and capped with a round vertebra",
             "where a run of the rib wall comes down to the water with no tower", "sit on its foot with the sea at your back"),
+        KitType.Piece("", TurretName, TurretWide, TurretWide, Turret, "a short drum of great vertebrae stacked in courses round a core of shingle, capped with a round of shoulder blade and a coping of vertebrae stood in a broken ring",
+            "at the water's edge where an inner end of the rib wall meets the shore, between the city's two coastal towers", "sit on its foot out of the wind; read the tide on its courses"),
     };
 
     public const string EndPierName = "wall's end pier";
 
-    public const string TowerName = CityWalls.Coastal;
+    public const string TowerName = CityWalls.Coastal, TurretName = CityWalls.Turret;
+    public const float TurretWide = 3.4f, TurretRadius = 1.25f, CopingHigh = 0.5f, CopingDeep = 0.6f;
+    public const int TurretLeast = 6, TurretMost = 7, Copings = 12;
+    public static float TurretHigh => TurretMost * GreatCourse + PlatformThick + CopingHigh;
     public const float TowerWide = 4.4f, DrumRadius = 1.75f, GreatCourse = 0.6f, GreatLong = 1.02f, GreatDeep = 0.85f, PlatformThick = 0.3f, PlatformOver = 0.35f;
     public const float StakeHigh = 1.1f, CrownRise = 2.6f, CrownMember = 0.32f, LampHang = 0.9f, LadderWide = 0.6f;
     public const int CoursesLeast = 8, CoursesMost = 10, Stakes = 12;
@@ -125,29 +130,7 @@ public static class BoneWall
         var mid = new Vector3(c, 0f, c);
         int courses = DrumCourses(r.seed);
         float turn0 = Seeded.Unit(r.seed, Growth + 901) * 360f;
-        int each = Mathf.Max(6, Mathf.RoundToInt(2f * Mathf.PI * DrumRadius / GreatLong));
-        r.Begin(KitPart.Footing, Vertebra);
-        r.Bones = BoneForm.AlongX;
-        int k = 0;
-        for (int course = 0; course < courses; course++)
-        {
-            float lean = course * 0.012f, radius = DrumRadius * (1f - lean), half = course % 2 == 0 ? 0f : 0.5f;
-            for (int i = 0; i < each; i++)
-            {
-                float u = Seeded.Unit(r.seed, Growth + 1000 + k++);
-                if (course == courses - 1 && u < 0.06f) continue;
-                float a = turn0 + (i + half + (u - 0.5f) * 0.15f) * 360f / each;
-                var round = Quaternion.Euler(0f, a, 0f);
-                float dia = GreatCourse * Mathf.Lerp(0.95f, 1.1f, Seeded.Unit(r.seed, Growth + 2000 + k));
-                var at = mid + round * new Vector3(0f, 0f, radius) + Vector3.up * (course * GreatCourse + dia * 0.5f);
-                float len = 2f * Mathf.PI * radius / each * Mathf.Lerp(0.9f, 1.02f, u);
-                r.Add(SolidShape.Box, Vertebra, at, new Vector3(len, dia, GreatDeep), round * Quaternion.Euler(0f, 0f, (u - 0.5f) * 4f));
-            }
-        }
-        float top = courses * GreatCourse;
-        r.Bones = BoneForm.Plain;
-        r.Begin(KitPart.Footing, Shingle);
-        r.Add(SolidShape.Round, Shingle, mid + Vector3.up * (top * 0.5f), new Vector3((DrumRadius - GreatDeep * 0.3f) * 2f, top, (DrumRadius - GreatDeep * 0.3f) * 2f), Quaternion.identity);
+        float top = Drum(r, mid, DrumRadius, courses, turn0, 0);
         r.Begin(KitPart.Floor, Vertebra);
         r.Add(SolidShape.Round, Vertebra, mid + Vector3.up * (top + PlatformThick * 0.5f), new Vector3((DrumRadius + PlatformOver) * 2f, PlatformThick, (DrumRadius + PlatformOver) * 2f), Quaternion.identity);
         r.Bones = BoneForm.Fitted;
@@ -180,6 +163,60 @@ public static class BoneWall
     }
 
     static void EndPier(KitRecipe r) => Pier(r, 0f, r.frontage);
+
+    static float Drum(KitRecipe r, Vector3 mid, float drumRadius, int courses, float turn0, int salt)
+    {
+        int each = Mathf.Max(6, Mathf.RoundToInt(2f * Mathf.PI * drumRadius / GreatLong));
+        r.Begin(KitPart.Footing, Vertebra);
+        r.Bones = BoneForm.AlongX;
+        int k = 0;
+        for (int course = 0; course < courses; course++)
+        {
+            float lean = course * 0.012f, radius = drumRadius * (1f - lean), half = course % 2 == 0 ? 0f : 0.5f;
+            for (int i = 0; i < each; i++)
+            {
+                float u = Seeded.Unit(r.seed, Growth + salt + 1000 + k++);
+                if (course == courses - 1 && u < 0.06f) continue;
+                float a = turn0 + (i + half + (u - 0.5f) * 0.15f) * 360f / each;
+                var round = Quaternion.Euler(0f, a, 0f);
+                float dia = GreatCourse * Mathf.Lerp(0.95f, 1.1f, Seeded.Unit(r.seed, Growth + salt + 2000 + k));
+                var at = mid + round * new Vector3(0f, 0f, radius) + Vector3.up * (course * GreatCourse + dia * 0.5f);
+                float len = 2f * Mathf.PI * radius / each * Mathf.Lerp(0.9f, 1.02f, u);
+                r.Add(SolidShape.Box, Vertebra, at, new Vector3(len, dia, GreatDeep), round * Quaternion.Euler(0f, 0f, (u - 0.5f) * 4f));
+            }
+        }
+        float top = courses * GreatCourse;
+        r.Bones = BoneForm.Plain;
+        r.Begin(KitPart.Footing, Shingle);
+        r.Add(SolidShape.Round, Shingle, mid + Vector3.up * (top * 0.5f), new Vector3((drumRadius - GreatDeep * 0.3f) * 2f, top, (drumRadius - GreatDeep * 0.3f) * 2f), Quaternion.identity);
+        return top;
+    }
+
+    public static int TurretCourses(int seed) => TurretLeast + Mathf.FloorToInt(Seeded.Unit(seed, Growth + 903) * (TurretMost - TurretLeast + 1) - 1e-4f);
+
+    static void Turret(KitRecipe r)
+    {
+        float c = TurretWide * 0.5f;
+        var mid = new Vector3(c, 0f, c);
+        int courses = TurretCourses(r.seed);
+        float turn0 = Seeded.Unit(r.seed, Growth + 904) * 360f;
+        float top = Drum(r, mid, TurretRadius, courses, turn0, 5000);
+        float capRadius = TurretRadius * (1f - (courses - 1) * 0.012f) + GreatDeep * 0.5f;
+        r.Begin(KitPart.Footing, Vertebra);
+        r.Add(SolidShape.Round, Vertebra, mid + Vector3.up * (top + PlatformThick * 0.5f), new Vector3(capRadius * 2f, PlatformThick, capRadius * 2f), Quaternion.identity);
+        float cap = top + PlatformThick;
+        r.Bones = BoneForm.AlongX;
+        for (int i = 0; i < Copings; i++)
+        {
+            if (i % 2 == 1) continue;
+            float u = Seeded.Unit(r.seed, Growth + 4000 + i);
+            float a = turn0 + i * 360f / Copings;
+            var round = Quaternion.Euler(0f, a, 0f);
+            var at = mid + round * new Vector3(0f, 0f, capRadius - CopingDeep * 0.5f) + Vector3.up * (cap + CopingHigh * 0.5f);
+            r.Add(SolidShape.Box, Vertebra, at, new Vector3(2f * Mathf.PI * capRadius / Copings * Mathf.Lerp(0.85f, 1f, u), CopingHigh, CopingDeep), round * Quaternion.Euler(0f, 0f, (u - 0.5f) * 5f));
+        }
+        r.Bones = BoneForm.Plain;
+    }
 
     static void Pier(KitRecipe r, float x0, float wide)
     {

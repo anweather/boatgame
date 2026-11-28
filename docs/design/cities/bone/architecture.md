@@ -162,6 +162,12 @@ walled the way the whale is, by its ribs.
   6,300 to 7,500 triangles. The guide's own stuff: the vertebra is already its tallest walls (the bone store), the jaw
   its gate, the vertebra-cup lamp its light. From it the look-outs watch for spouts and sails; the lamp is lit at dusk
   (a lit beacon is not yet in the game). `docs/design/studies/C55/`.
+- **The turret** (C58, the owner: "small turrets"; the recipe `BoneWall`'s "turret", proposed): where an inner end of a
+  wall in several runs meets the sea, between the city's two coastal towers, it ends in a turret at the water instead of
+  a bare pier. The coastal tower's drum made short and plain: great vertebrae 2.5 m across stacked 6 or 7 courses (3.6
+  to 4.2 m) round a core of shingle, capped with one round of shoulder blade and a coping of vertebrae stood on it in a
+  broken ring; no look-out, no jaws, no lamp, no ladder. 4.4 to 5 m high, about half the tower, 2,400 to 2,800 triangles. People sit at its foot
+  out of the wind and read the tide on its courses. `docs/design/studies/C58/`.
 - Nothing stands within 4 m of the wall inside or out; the play greens and open plots stay inside.
 
 ## Made to be entered (C59, the user: "let's do that now before we get too far on chalk buildings")

@@ -73,6 +73,13 @@ yard. An end at a cliff whose foot is land, a sea cliff over 8 m or a stream has
 walled bone cities, every one has one to four towers (24 in all), each 0.3 to 0.5 m from the water.
 `docs/design/studies/C55/`.
 
+Since C58 (the owner: "carry it to the water", "small turrets") an end stopped by outlying houses is carried on beside
+them to the water and its tower, crossing their road at a gate: Mawas (seed 13) has a tower at both flanks again, its
+western wall carried 76 m from the root of the spit's shore road across it to the water, the two houses at the road's
+root taken back in and the 42 homes along the spit left outside. An inner end at the water of a wall in several runs
+ends in a **turret** (the short drum of great vertebrae, `architecture.md`): Zel's two inner ends meet the water
+together at one turret. `docs/design/studies/C58/`.
+
 ## Major roads, minor streets and lanes
 
 - **Major roads** (12 m wide, never steeper than 1 in 12): the spine, from the tail through the market to the skull
