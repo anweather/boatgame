@@ -736,6 +736,17 @@ public class Castaway : MonoBehaviour
         PutOnSea(to, Quaternion.LookRotation(with.sqrMagnitude > 0.01f ? with.normalized : Vector3.forward, Vector3.up));
     }
 
+    public void SkipTo(Vector3 at, Quaternion turned, bool sailSet)
+    {
+        if (!CanSkip) return;
+        SkipToRaft();
+        Storm(false);
+        BreezeUntil = double.NegativeInfinity;
+        SkipTheGust();
+        PutAboard(raft, at, turned);
+        if (sailSet) raft.SetSails(1f);
+    }
+
     public Vector3 WindToward(Vector3 at)
     {
         var sky = Sky.Instance;

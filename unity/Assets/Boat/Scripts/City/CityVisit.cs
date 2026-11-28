@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 
-// A visit to the nearest great city in the sailing world (C68, a measurer; tools/measure/city/visit.mjs): a game started with the island maker's islands on, aboard, and -city-visit <folder> carries the raft, the player aboard, to FarOff past the reach of the great city nearest home (NearestCity; or -city-visit-at <theme>:<seed>, the world's islands and sky put on that seed first, as the city's own scene does, so a city of another seed is laid in the sailing world: Mawas, bone:13), waits for its island to be made whole and weighs the game's memory there (CityWeighed.Memory); carries it to OffQuay off the quay's end, waits for the island to be raised and the city laid round it (CitiesInWorld), its people and its doors and furnished rooms made, says how long after its island was raised it was laid and weighs the city's meshes and the memory again; takes pictures from the sea 1 km and 300 m off the quay's end and from the quay (<folder>/*.png); in the second round stands the player on the quay and walks the city's route (CityWalk.RouteOf, as the city's own scene walks it); carries the raft back to FarOff, waits for the city to be let go with its island and weighs again, after a collection and the unused assets let go; three rounds (Rounds), the pictures and the walk only in the second (WalkedIn), so the first and third weigh a lay and a letting go alone and each return lays the city again. Each step a CITY VISIT line; the lay's long frames are the city's own CITY HITCH lines. Then the game quits.
+// A visit to the nearest great city in the sailing world (C68, a measurer; tools/measure/city/visit.mjs): a game started with the island maker's islands on, aboard, and -city-visit <folder> carries the raft, the player aboard, to FarOff past the reach of the great city nearest home (NearestCity; or -city-visit-at <theme>:<seed>, the world's islands and sky put on that seed first, as the city's own scene does, so a city of another seed is laid in the sailing world: Mawas, bone:13), waits for its island to be made whole and weighs the game's memory there (CityWeighed.Memory); carries it to OffQuay off the quay's end, waits for the island to be raised and the city laid round it (CitiesInWorld), its people and its doors and furnished rooms made, says how long after its island was raised it was laid and weighs the city's meshes and the memory again; takes pictures from the sea 1 km and 300 m off the quay's end and from the quay (<folder>/*.png); in the second round stands the player on the quay and walks the city's route (CityWalk.RouteOf, as the city's own scene walks it); carries the raft back to FarOff, waits for the city to be let go with its island and weighs again, after a collection and the unused assets let go; three rounds (Rounds), the pictures and the walk only in the second (WalkedIn), so the first and third weigh a lay and a letting go alone and each return lays the city again. Each step a CITY VISIT line; the lay's long frames are the city's own CITY HITCH lines. Then the game quits. A game started with -sail-in <theme>:<seed> and -sail-in-measure <folder> (the Debug page's sailing in, CitiesInWorld) instead sails the raft in from where the jump put it, its helm put over toward the quay's end and its sheet trimmed by the Autopilot, and says each SailInSays the metres left and the speed, and at the end the minutes of the game's clock to within SailInArrived of the quay's end, the slowest frame on the way and how the city was laid (CITY VISIT SAIL IN); pictures sail-in-start and sail-in-arrived.
 public class CityVisit : MonoBehaviour
 {
     public const string Flag = "-city-visit", AtFlag = "-city-visit-at";
@@ -20,6 +20,92 @@ public class CityVisit : MonoBehaviour
         if (i < 0 || CityStart.In) return;
         var v = new GameObject("City visit").AddComponent<CityVisit>();
         v.folder = i + 1 < args.Length && !args[i + 1].StartsWith("-") ? args[i + 1] : Path.Combine(Application.persistentDataPath, "city-visit");
+    }
+
+    public const string SailInFlag = "-sail-in-measure";
+    public const float SailInArrived = 30f, SailInLongest = 1800f, SailInSays = 20f;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void ListenSailIn()
+    {
+        var args = System.Environment.GetCommandLineArgs();
+        int i = System.Array.IndexOf(args, SailInFlag);
+        if (i < 0 || CityStart.In) return;
+        var v = new GameObject("City sail in").AddComponent<CityVisit>();
+        v.folder = i + 1 < args.Length && !args[i + 1].StartsWith("-") ? args[i + 1] : Path.Combine(Application.persistentDataPath, "city-sail-in");
+        v.sailIn = true;
+    }
+
+    bool sailIn;
+
+    IEnumerator SailInMeasured()
+    {
+        Directory.CreateDirectory(folder);
+        float wait = GameClock.Time + 240f;
+        while (GameClock.Time < wait && (CitiesInWorld.Instance == null || CitiesInWorld.Instance.SailInMetres <= 0f || CitiesInWorld.Instance.SailingIn)) yield return null;
+        var cities = CitiesInWorld.Instance;
+        var raft = CityBoats.Raft;
+        if (cities == null || cities.SailInMetres <= 0f || raft == null)
+        {
+            Say("SAIL IN FAILED: no sailing in (start with -made-islands -aboard -sail-in <theme>:<seed>)");
+            Quit();
+            yield break;
+        }
+        Say("SAIL IN begun: " + cities.SailInSaid);
+        var pilot = raft.GetComponent<Autopilot>() ?? raft.gameObject.AddComponent<Autopilot>();
+        pilot.steers = false;
+        pilot.trim = true;
+        var quay = cities.QuayEnd;
+        float began = GameClock.Time, real = 0f, slowest = 0f, nextSay = GameClock.Time + SailInSays;
+        string slowestWhen = "";
+        long[] since = new long[0];
+        bool pictured = false;
+        float left = float.MaxValue;
+        while (GameClock.Time - began < SailInLongest)
+        {
+            yield return null;
+            float ms = GameClock.FrameTookSeconds * 1000f;
+            string parts = Cost.InAFrame(ref since, 3, 1.0, true);
+            real += GameClock.FrameTookSeconds;
+            if (ms > slowest)
+            {
+                slowest = ms;
+                slowestWhen = string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0:0.0} ms {1:0} s in ({2})", ms, GameClock.Time - began, parts);
+            }
+            var sea = Sea.Instance;
+            var to = quay - raft.transform.position;
+            to.y = 0f;
+            left = to.magnitude;
+            if (sea != null)
+            {
+                var w = sea.weather.Wind;
+                var from = -new Vector3(w.x, 0f, w.z).normalized;
+                pilot.offWind = Vector3.SignedAngle(from, to.normalized, Vector3.up);
+            }
+            var bow = Vector3.ProjectOnPlane(raft.transform.forward, Vector3.up).normalized;
+            raft.steer = Mathf.Clamp(Vector3.SignedAngle(bow, to, Vector3.up) / 25f - raft.Body.angularVelocity.y * Mathf.Rad2Deg / 40f, -1f, 1f);
+            if (!pictured && GameClock.Time - began > 5f)
+            {
+                pictured = true;
+                ScreenCapture.CaptureScreenshot(Path.Combine(folder, "sail-in-start.png"));
+            }
+            if (GameClock.Reached(nextSay))
+            {
+                nextSay = GameClock.Time + SailInSays;
+                var fwd = Vector3.ProjectOnPlane(raft.transform.forward, Vector3.up);
+                var vel = raft.Body.linearVelocity;
+                vel.y = 0f;
+                Say(string.Format(System.Globalization.CultureInfo.InvariantCulture, "SAIL IN {0:0.0} min: {1:0} m to the quay's end, {2:0.00} m/s; the bow {3:0} degrees off the way to it, the way made {4:0} degrees off it, the way to it {5:0} degrees off the wind's way (0 dead before it), the wind toward {7:0} degrees at {8:0.0} m/s{6}", (GameClock.Time - began) / 60f, left, vel.magnitude, Vector3.SignedAngle(to, fwd, Vector3.up), vel.sqrMagnitude > 0.01f ? Vector3.SignedAngle(to, vel, Vector3.up) : 0f, 180f - Mathf.Abs(pilot.offWind), CitiesInWorld.Instance.Laid != null && CitiesInWorld.Instance.Laid.Laid ? ", the city laid" : "", sea != null ? Mathf.Atan2(sea.weather.Wind.x, sea.weather.Wind.z) * Mathf.Rad2Deg : float.NaN, sea != null ? sea.weather.Wind.magnitude : float.NaN));
+            }
+            if (left < SailInArrived || raft.Aground) break;
+        }
+        Object.Destroy(pilot);
+        ScreenCapture.CaptureScreenshot(Path.Combine(folder, "sail-in-arrived.png"));
+        yield return Wait(1f);
+        var city = CitiesInWorld.Instance.Laid;
+        Say(string.Format(System.Globalization.CultureInfo.InvariantCulture, "SAIL IN {0}: {1:0.0} minutes of the game's clock ({2:0.0} real) from {3:0} m off to {4:0} m from the quay's end{5}; the slowest frame on the way {6}; the city {7}", left < SailInArrived ? "arrived" : raft.Aground ? "AGROUND" : "NOT arrived", (GameClock.Time - began) / 60f, real / 60f, cities.SailInMetres, left, raft.Aground ? " aground" : "", slowestWhen, city != null && city.Laid ? string.Format(System.Globalization.CultureInfo.InvariantCulture, "laid {0:0.0} s after its island was raised, its slowest frame arriving {1}", city.LaidAfterRaisedReally, city.SlowestArriving) : "NOT laid"));
+        Say("done");
+        Quit();
     }
 
     static void Say(string line) => Debug.Log("CITY VISIT " + line);
@@ -43,6 +129,11 @@ public class CityVisit : MonoBehaviour
 
     IEnumerator Start()
     {
+        if (sailIn)
+        {
+            yield return SailInMeasured();
+            yield break;
+        }
         Directory.CreateDirectory(folder);
         float wait = GameClock.Time + 60f;
         while (GameClock.Time < wait && (Sailor.Mine == null || CityBoats.Raft == null || Islands.Instance == null || CitiesInWorld.Instance == null)) yield return null;

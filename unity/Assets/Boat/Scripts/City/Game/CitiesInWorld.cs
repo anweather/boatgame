@@ -1,6 +1,7 @@
+using System.Collections;
 using UnityEngine;
 
-// The great cities standing in the sailing world (C68, the study's way A, docs/design/studies/C65/): with the island maker's islands on (MadeIslandsInPlay.On) and outside the city's own scene, every LookEvery it looks among the islands raised (Islands.Raised) for a great city's island (MadeIslands.CityAt) and lays that city round it, a CityScene of its own laid in the world (InTheWorld: nothing seeded, installed, moved or left out, and the player never moved) with this object's letters, smoke, fading, doorways' dark and lamp glow, as the city's own scene does with its part's; once the island is dropped (no longer among the islands raised, Reach.DropBeyond off it) it lets the city go: its meshes destroyed (CityScene.LetGo) and its object with its people, doors and furnished rooms. One city at a time (the great cities lie 30 km apart and more, WorldSites.CitiesApartKm; an island is raised within Reach.BuildWithin). Off (or with -no-cities, the generated islands without their cities, for a measure before and after), it does nothing: a run a tool drives ignores the kept switch (MadeIslandsSwitch), so the scripted run, the bench and the views never lay a city.
+// The great cities standing in the sailing world (C68, the study's way A, docs/design/studies/C65/): with the island maker's islands on (MadeIslandsInPlay.On) and outside the city's own scene, every LookEvery it looks among the islands raised (Islands.Raised) for a great city's island (MadeIslands.CityAt) and lays that city round it, a CityScene of its own laid in the world (InTheWorld: nothing seeded, installed, moved or left out, and the player never moved) with this object's letters, smoke, fading, doorways' dark and lamp glow, as the city's own scene does with its part's; once the island is dropped (no longer among the islands raised, Reach.DropBeyond off it) it lets the city go: its meshes destroyed (CityScene.LetGo) and its object with its people, doors and furnished rooms. The sailing in (SailIn, the Debug page's row, or -sail-in <theme>:<seed> at the start, the world's islands and sky put on that seed at once on every machine started so (a joiner's too, as the host does not send it) and the host jumping: the user's testing jump, never the game's way there): the crew and the raft jumped as the start's other jumps (Castaway.SkipTo; every crew machine follows the host's jump), first NearFirst off the city's island while its plan is made and WindSettles more while the sea takes the wind there, then SailInFrom off its quay's end on its open-water way in (CityApproach), heading at the quay with the wind the sea has there now (what a sail feels) on the quarter or astern, the sail set. One city at a time (the great cities lie 30 km apart and more, WorldSites.CitiesApartKm; an island is raised within Reach.BuildWithin). Off (or with -no-cities, the generated islands without their cities, for a measure before and after), it does nothing: a run a tool drives ignores the kept switch (MadeIslandsSwitch), so the scripted run, the bench and the views never lay a city.
 public class CitiesInWorld : MonoBehaviour
 {
     public const float LookEvery = 0.5f;
@@ -91,6 +92,127 @@ public class CitiesInWorld : MonoBehaviour
         Laid = null;
         raised = null;
         LetGoes++;
+    }
+
+    public const string SailInFlag = "-sail-in";
+    public const float SailInFrom = 600f, NearFirst = 3000f, MadeWithin = 90f, WindSettles = 20f;
+
+    public bool SailingIn { get; private set; }
+    public string SailInSaid { get; private set; } = "";
+    public Vector3 QuayEnd { get; private set; }
+    public float SailInMetres { get; private set; }
+
+    public static bool Asked(out string theme, out int seed)
+    {
+        theme = null;
+        seed = 0;
+        var args = System.Environment.GetCommandLineArgs();
+        int i = System.Array.IndexOf(args, SailInFlag);
+        var parts = i >= 0 && i + 1 < args.Length ? args[i + 1].Split(':') : null;
+        if (parts == null || parts.Length != 2 || !int.TryParse(parts[1], out seed)) return false;
+        theme = parts[0];
+        return true;
+    }
+
+    IEnumerator Start()
+    {
+        if (!enabled || !Asked(out _, out int askedSeed)) yield break;
+        OnSeed(askedSeed);
+        float until = GameClock.Time + 120f;
+        while (GameClock.Time < until && Castaway.Instance == null) yield return null;
+        if (Castaway.Instance != null && !Castaway.Instance.Begun) Castaway.Instance.Begin();
+        while (GameClock.Time < until && (Castaway.Instance == null || !Castaway.Instance.CanSkip)) yield return null;
+        if (Castaway.Instance != null && Castaway.Instance.CanSkip) SailIn();
+    }
+
+    void OnSeed(int seed)
+    {
+        var isles = Islands.Instance;
+        if (isles == null || isles.seed == seed) return;
+        LetGo();
+        isles.seed = seed;
+        if (Sky.Instance != null) Sky.Instance.seed = seed;
+        IslandPlan.Changed();
+        Debug.Log("CITY SAIL IN the world's islands and sky on seed " + seed);
+    }
+
+    public string SailInLabel()
+    {
+        return Asked(out string theme, out int seed) ? "Sail in to the " + theme + " city of seed " + seed : "Sail in to the nearest great city";
+    }
+
+    public void SailIn()
+    {
+        if (!enabled || SailingIn) return;
+        StartCoroutine(SailingInTo());
+    }
+
+    IEnumerator SailingInTo()
+    {
+        SailingIn = true;
+        var isles = Islands.Instance;
+        var made = IslandPlan.Source as MadeIslands;
+        var cast = Castaway.Instance;
+        if (isles == null || made == null || cast == null || !cast.CanSkip)
+        {
+            SailInSaid = "not now: no generated islands, or the start cannot jump";
+            Debug.Log("CITY SAIL IN " + SailInSaid);
+            SailingIn = false;
+            yield break;
+        }
+        PlacedIsland placed = null;
+        string theme = null;
+        if (Asked(out string askedTheme, out int askedSeed))
+        {
+            OnSeed(askedSeed);
+            placed = made.CityOf(askedSeed, askedTheme);
+            theme = askedTheme;
+        }
+        else if (new NearestCity().Find(isles.seed, World.HomeCentre, out var nearest)) placed = made.CityAt(isles.seed, nearest, out theme);
+        if (placed == null)
+        {
+            SailInSaid = "no such city on seed " + isles.seed;
+            Debug.Log("CITY SAIL IN " + SailInSaid);
+            SailingIn = false;
+            yield break;
+        }
+        int worldSeed = isles.seed;
+        var centre = placed.centre;
+        var home = (World.HomeCentre - centre).normalized;
+        var sites = made.SitesOf(worldSeed, placed.key);
+        var first = centre + home * (placed.recipe.Reach + NearFirst);
+        cast.SkipTo(new Vector3(first.x, 0f, first.y), Quaternion.LookRotation(new Vector3(-home.x, 0f, -home.y)), false);
+        float until = GameClock.Time + MadeWithin;
+        while (GameClock.Time < until && (sites = made.SitesOf(worldSeed, placed.key)) == null) yield return null;
+        float settled = GameClock.Time + WindSettles;
+        while (GameClock.Time < settled) yield return null;
+        if (sites == null || sites.city == null)
+        {
+            SailInSaid = "its island not made within " + MadeWithin + " s";
+            Debug.Log("CITY SAIL IN " + SailInSaid);
+            SailingIn = false;
+            yield break;
+        }
+        var plan = sites.city;
+        var near = new System.Collections.Generic.List<IslandPlan>();
+        IslandPlan.Near(worldSeed, centre, 1f, near);
+        var island = near.Find(p => (p.centre - centre).sqrMagnitude < 1f && p.made is MadeGround);
+        var shape = island != null ? ((MadeGround)island.made).shape : null;
+        var quayEnd = centre + plan.quayEnd;
+        var wind = Sea.Instance != null ? Sea.Instance.weather.Wind : cast.WindToward(new Vector3(quayEnd.x, 0f, quayEnd.y));
+        System.Func<Vector2, float> height = p => shape != null ? shape.Height(p - centre) : 0f;
+        if (!CityApproach.Find(quayEnd, plan.seaward, new Vector2(wind.x, wind.z), SailInFrom, height, out var at, out var heading, out float offWind))
+        {
+            at = quayEnd + plan.seaward.normalized * SailInFrom;
+            heading = -plan.seaward.normalized;
+            offWind = Vector2.Angle(heading, new Vector2(wind.x, wind.z));
+        }
+        QuayEnd = new Vector3(quayEnd.x, 0f, quayEnd.y);
+        SailInMetres = SailInFrom;
+        cast.SkipTo(new Vector3(at.x, 0f, at.y), Quaternion.LookRotation(new Vector3(heading.x, 0f, heading.y)), true);
+        SailInSaid = string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0} ({1}, seed {2}): the raft {3:0} m off its quay's end at ({4:0}, {5:0}), heading at it {6:0} degrees off the wind's way (0 dead before it), the sail set", plan.name, theme, worldSeed, SailInFrom, at.x, at.y, offWind);
+        Debug.Log("CITY SAIL IN " + SailInSaid);
+        SailingIn = false;
     }
 
     sealed class IslandFace : ICityIslands

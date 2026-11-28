@@ -34,6 +34,8 @@ public static class DebugMenu
             Add("Go to the village", cast.SkipToVillage, shuts: true);
             Add("Go to the forest island", cast.SkipToForest, shuts: true);
             Add("Go to the open sea", cast.SkipToOpenSea, shuts: true);
+            var cities = CitiesInWorld.Instance;
+            if (cities != null && cities.isActiveAndEnabled && !cities.SailingIn) Add(cities.SailInLabel(), cities.SailIn, shuts: true);
         }
         var me = Sailor.Mine;
         if (me != null) Add(me.Flying ? "Stop flying" : "Fly", () => me.Fly(!me.Flying), shuts: true);
