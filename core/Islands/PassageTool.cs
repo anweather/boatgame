@@ -1,4 +1,4 @@
-// The island tool's `passage [seed] [kind] [--hours] [--speeds <file>]` (C67, C65.1): the passage from the start to off a great city's quay's end (by default seed 1's nearest city, the bone city Rik): its way by sea from the starting island and from the dock head, the straight line, the bearing, the islands passed; each boat's speed off the wind by the core's own sailing (QuickRun.SailsAt at wind levels 1, 2 and 3, every sail set and steered); then the raft, the village canoe and the ship sailed along the way in the world's own wind from 7:00 of the first day (a new world's hour): world time, real minutes plain and hurried (now, and as before C67 with a stop at every dawn and dusk), the stops for land and for a weather's first signs, the dawns and dusks passed, the wind met; with --hours the wind and the speed made good each game hour; --speeds keeps the boats' speeds in a file, read again if it is there (they cost about 40 minutes on 4 cores, the same for every seed).
+// The island tool's `passage [seed] [kind] [--hours] [--speeds <file>] [--depart <world hours>]` (C67, C65.1): the passage from the start to off a great city's quay's end (by default seed 1's nearest city, the bone city Rik): its way by sea from the starting island and from the dock head, the straight line, the bearing, the islands passed; each boat's speed off the wind by the core's own sailing (QuickRun.SailsAt at wind levels 1, 2 and 3, every sail set and steered); then the raft, the village canoe and the ship sailed along the way in the world's own wind from 7:00 of the first day (a new world's hour): world time, real minutes plain and hurried (now, and as before C67 with a stop at every dawn and dusk), the stops for land and for a weather's first signs, the dawns and dusks passed, the wind met; with --hours the wind and the speed made good each game hour; --depart sets off that many hours of the world's time after the new world's 7:00 (0 by default); --speeds keeps the boats' speeds in a file, read again if it is there (they cost about 40 minutes on 4 cores, the same for every seed).
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -41,6 +41,9 @@ public static class PassageTool
         int kept = Array.IndexOf(args, "--speeds");
         string speedsFile = kept >= 0 && kept + 1 < args.Length ? args[kept + 1] : null;
         if (speedsFile != null) rest = rest.Where(a => a != speedsFile).ToArray();
+        int departAt = Array.IndexOf(args, "--depart");
+        double departHours = departAt >= 0 && departAt + 1 < args.Length ? double.Parse(args[departAt + 1], Inv) : 0.0;
+        if (departAt >= 0) rest = rest.Where(a => a != args[departAt + 1]).ToArray();
         if (theme == null)
         {
             Console.WriteLine("passage <seed> <kind>: name the city's kind on a seed other than the game's own");
@@ -96,9 +99,9 @@ public static class PassageTool
             {
                 var w = sea.At(new Vector3(at.x, 0f, at.y), world);
                 return (w.windStrength, w.windToward.sqrMagnitude > 1e-6f ? w.windToward.normalized : Vector2.up);
-            }, (at, world) => Passage.SignsAt(seed, at, world, pace), pace);
+            }, (at, world) => Passage.SignsAt(seed, at, world, pace), pace, departHours * 3600.0);
         });
-        Console.WriteLine($"## Sailed from off the starting island at 7:00 of a new world, in the world's own wind (CrossingSea), {Passage.Step:0} s of world time a step");
+        Console.WriteLine($"## Sailed from off the starting island {departHours:0.##} world hours after 7:00 of a new world, in the world's own wind (CrossingSea), {Passage.Step:0} s of world time a step");
         Console.WriteLine();
         Console.WriteLine("| boat | km | arrived | world hours (game days) | plain, real min | hurried now, real min | hurried before C67, real min | land stops | weather stops | dawns and dusks passed (stops before C67) | wind level met | made no way, min |");
         Console.WriteLine("|---|---|---|---|---|---|---|---|---|---|---|---|");
