@@ -2,7 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-// The city's own scene (C38; the user, 2026-11-26: "Let's get it in a dedicated scene first"): one great city on its island and the sea round it, with the game's own sky, sea, islands, boats and player, and no other island, no village and no start. On waking it has the game (its faces, CityFaces: T114, the scene an assembly of its own that names none of the game's classes) hand the islands' plan only the city's island on its seed (Seed, the city of bone on seed 13: the core's CityPlanTests' own); first the raft is put just off the island with the player aboard (OffshoreOff past its reach), as the island maker makes only what lies near the view; once its plan is made (asked for each frame until it is) it puts the raft alongside the quay's end and stands the player (CityFaces.Crew) at the quay's middle facing the city, so the island is raised round them; once raised it lays the city from its plan a few streets and plots a frame (CityPaving: streets, squares and the quay; CityBlocks and CityHouses: every building a plain shape, every main and side street's name signs; how much of the buildings lies on a street counted on a worker, OnStreets) and stands the player on the quay again, the quay now under them (Ready says so to anyone listening); and the try-works smoke black from its chimney's sooted top (Smoke, C53: the guide's "black smoke leaning off the tail end where the try-works boil", what the city shows from the sea), in the village fire's smoke shader, leaning downwind. Started by -city (CityStart) or the Debug page's row.
+// The city's own scene (C38; the user, 2026-11-26: "Let's get it in a dedicated scene first"): one great city on its island and the sea round it, with the game's own sky, sea, islands, boats and player, and no other island, no village and no start. On waking it has the game (its faces, CityFaces: T114, the scene an assembly of its own that names none of the game's classes) hand the islands' plan only the city's island on its seed (Seed, the city of bone on seed 13: the core's CityPlanTests' own); first the raft is put just off the island with the player aboard (OffshoreOff past its reach), as the island maker makes only what lies near the view; once its plan is made (asked for each frame until it is) it puts the raft alongside the quay's end and stands the player (CityFaces.Crew) at the quay's middle facing the city, so the island is raised round them; once raised it lays the city from its plan a few streets and plots a frame (CityPaving: streets, squares and the quay; CityBlocks and CityHouses: every building a plain shape, every main and side street's name signs; how much of the buildings lies on a street counted on a worker, OnStreets) and stands the player on the quay again, the quay now under them (Ready says so to anyone listening); and the try-works smoke from its chimney's sooted top (Smoke, C53: the guide's "black smoke leaning off the tail end where the try-works boil", what the city shows from the sea; since C54 grey-brown and thin at the chimney, spreading, paling and fading as it rises and leaning downwind, as a black column read as a mass over the street), in the village fire's smoke shader, leaning downwind. Started by -city (CityStart) or the Debug page's row.
 [DefaultExecutionOrder(-900)]
 public class CityScene : MonoBehaviour
 {
@@ -214,9 +214,9 @@ public class CityScene : MonoBehaviour
     public CityFurniture Furniture { get; private set; }
 
     public const string SmokesFrom = "try-works";
-    public const float SmokeLife = 50f, SmokeRise = 3.2f, SmokeWide = 30f, SmokeRate = 4.5f, SmokeLean = 2.2f;
+    public const float SmokeLife = 50f, SmokeRise = 3.2f, SmokeWide = 34f, SmokeRate = 5f, SmokeLean = 3.6f;
     public const int SmokeMost = 360;
-    public static readonly Color SmokeBlack = new(0.1f, 0.09f, 0.08f), SmokeGrey = new(0.32f, 0.3f, 0.28f);
+    public static readonly Color SmokeBrown = new(0.3f, 0.26f, 0.21f), SmokeGrey = new(0.46f, 0.44f, 0.41f), SmokePale = new(0.62f, 0.61f, 0.59f);
 
     public int Smokes { get; private set; }
 
@@ -258,9 +258,9 @@ public class CityScene : MonoBehaviour
             var main = ps.main;
             main.startLifetime = SmokeLife;
             main.startSpeed = new ParticleSystem.MinMaxCurve(SmokeRise * 0.85f, SmokeRise * 1.1f);
-            main.startSize = new ParticleSystem.MinMaxCurve(1.2f, 1.8f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.9f, 1.4f);
             main.startRotation = new ParticleSystem.MinMaxCurve(0f, 6.28f);
-            main.startColor = SmokeBlack;
+            main.startColor = Color.white;
             main.simulationSpace = ParticleSystemSimulationSpace.World;
             main.maxParticles = SmokeMost;
             main.prewarm = true;
@@ -268,23 +268,23 @@ public class CityScene : MonoBehaviour
             emission.rateOverTime = SmokeRate;
             var shape = ps.shape;
             shape.shapeType = ParticleSystemShapeType.Cone;
-            shape.angle = 9f;
-            shape.radius = 0.4f;
+            shape.angle = 6f;
+            shape.radius = 0.25f;
             shape.rotation = new Vector3(-90f, 0f, 0f);
             var grow = ps.sizeOverLifetime;
             grow.enabled = true;
-            grow.size = new ParticleSystem.MinMaxCurve(SmokeWide, new AnimationCurve(new Keyframe(0f, 0.05f), new Keyframe(0.3f, 0.4f), new Keyframe(1f, 1f)));
+            grow.size = new ParticleSystem.MinMaxCurve(SmokeWide, new AnimationCurve(new Keyframe(0f, 0.025f), new Keyframe(0.08f, 0.07f), new Keyframe(0.35f, 0.35f), new Keyframe(1f, 1f)));
             var fade = ps.colorOverLifetime;
             fade.enabled = true;
             var g = new Gradient();
-            g.SetKeys(new[] { new GradientColorKey(SmokeBlack, 0f), new GradientColorKey(SmokeBlack, 0.3f), new GradientColorKey(SmokeGrey, 1f) },
-                new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(0.8f, 0.03f), new GradientAlphaKey(0.55f, 0.45f), new GradientAlphaKey(0f, 1f) });
+            g.SetKeys(new[] { new GradientColorKey(SmokeBrown, 0f), new GradientColorKey(SmokeGrey, 0.25f), new GradientColorKey(SmokePale, 1f) },
+                new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(0.42f, 0.02f), new GradientAlphaKey(0.32f, 0.2f), new GradientAlphaKey(0.16f, 0.6f), new GradientAlphaKey(0f, 1f) });
             fade.color = g;
             var carried = ps.velocityOverLifetime;
             carried.enabled = true;
             carried.space = ParticleSystemSimulationSpace.World;
             var lee = -Plan.wind.normalized * SmokeLean;
-            var rise = new AnimationCurve(new Keyframe(0f, 0.15f), new Keyframe(0.35f, 0.8f), new Keyframe(1f, 1f));
+            var rise = new AnimationCurve(new Keyframe(0f, 0.25f), new Keyframe(0.25f, 0.85f), new Keyframe(1f, 1f));
             carried.x = new ParticleSystem.MinMaxCurve(lee.x, rise);
             carried.y = new ParticleSystem.MinMaxCurve(0f, rise);
             carried.z = new ParticleSystem.MinMaxCurve(lee.y, rise);

@@ -343,7 +343,7 @@ islandmaker boats`; `menu` uses it (the Debug page's row); the player's code nev
   its chimney's sooted top (`CityScene.Smoke`, a particle column in the village fire's `Boat/Smoke` shader, `SmokeLife`
   50 s rising `SmokeRise` 3.2 m/s, leaning `SmokeLean` downwind by the plan's wind), so the city stands up from the sea:
   at 1080p (pictures at 720p, by their dark pixels over the waterline) the city stood 51 pixels at 300 m and 25 at
-  1 km before, its smoke now 485 and 138 (its pale top higher still, out of the frame at 300 m). Not drawn: the gulls (the city's scene names no
+  1 km before, its smoke now 485 and 138 (its pale top higher still, out of the frame at 300 m). **Since C54** the smoke is grey-brown and thin at the chimney (`SmokeBrown`, a puff 0.9 to 1.4 m, alpha 0.42), paling to grey and then pale grey (`SmokeGrey`, `SmokePale`) as it spreads to `SmokeWide` times its size and fades out, leaning `SmokeLean` 3.6 m/s downwind: close up it is a thin plume over the street, not a black mass; from 300 m and 1 km a grey-brown plume leaning off the city's tail end. Not drawn: the gulls (the city's scene names no
   bird), the hall lit at night. **The far shape** (`CityHouses`, past a tile's quarter of the screen) leaves out the
   pieces between and before the buildings (every recipe of the furniture's role: `CityHouses.thinned` counts their
   solids, 36,956 in Mawas); `city.mjs` prints those pieces' near triangles by kind (Mawas: 1.24 million of the city's
