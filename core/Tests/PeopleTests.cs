@@ -264,7 +264,7 @@ public class PeopleTests
             var d = f.Day(p, 3);
             foreach (var x in d.parts)
                 if (x.Walking && x.Metres > 1f && !x.reacts) Assert.That(x.Metres / x.Hours, Is.LessThanOrEqualTo(ps.MetresAnHour * 1.01f), $"{p.name}: a walk no faster than the stroll");
-            Assert.That(d.WalkHours, Is.LessThanOrEqualTo(ps.mostWalkHours + 1e-3f), $"{p.name} walks {d.WalkHours:0.00} h");
+            Assert.That(d.WalkHours, Is.LessThanOrEqualTo(DayPlanner.MostWalkHours(f, p) + 1e-3f), $"{p.name} walks {d.WalkHours:0.00} h");
         }
     }
 

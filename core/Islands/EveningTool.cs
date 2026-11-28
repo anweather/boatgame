@@ -112,7 +112,7 @@ public static class EveningTool
             o.AppendLine();
             o.AppendLine("| hour | the inn's evening company | indoors at the inn | out of doors at the inn | sitting at a table | standing with a cup | anyone out of doors within 20 m of its door |");
             o.AppendLine("|---|---|---|---|---|---|---|");
-            foreach (float h in new[] { 19f, 21f })
+            foreach (float h in new[] { 19f, 20f, 21f })
             {
                 var all = crowd.Everyone(day, h);
                 int company = 0, inside = 0, outside = 0, sitting = 0, cups = 0, near = 0;
@@ -129,6 +129,14 @@ public static class EveningTool
                 }
                 o.AppendLine($"| {Clock(h)} | {company} | {inside} | {outside} | {sitting} | {cups} | {near} |");
             }
+            var walk = folk.settings;
+            var grown = folk.people.Where(p => p.age != AgeBand.Child && p.home != null && (inn.at - p.home.at).magnitude <= walk.innWalkMostHours * walk.MetresAnHour && DayPlanner.WalkHours(folk, p.home.at, inn.at) <= walk.innWalkMostHours).ToList();
+            var goers = grown.Where(p => DayPlanner.InnOfAnEvening(folk, p) == inn).ToList();
+            bool Went(Person p) => folk.Day(p, day).parts.Any(x => x.doing == Doing.Gather && x.spot == inn);
+            bool Kept(Person p) => folk.Day(p, day).needs.Exists(n => n.kind == NeedKind.Hungry || n.kind == NeedKind.Worried);
+            o.AppendLine();
+            if (folk.customs.duskWhere != "inn") o.AppendLine($"- **Who could come:** nobody: the city's evening is at its {folk.customs.duskWhere} (its own custom), not the inn.");
+            else o.AppendLine($"- **Who could come** (its evening walk {walk.innWalkMostHours:0.##} game hours by the streets, {walk.innWalkMostHours * walk.MetresAnHour:0} m; the city's dusk {folk.customs.duskFrom:0.##} to {folk.customs.duskTo:0.##}, bed at {folk.customs.sleep:0.##}): {grown.Count} grown live within it; {goers.Count} of them go out of an evening by the city's share ({folk.customs.duskShare:0.##}); of those {goers.Count(Kept)} are kept home by hunger or worry, {goers.Count(p => !Kept(p) && folk.Day(p, day).thrift >= DayPlanner.NoOutings)} have a day too long for it, {goers.Count(p => !Kept(p) && folk.Day(p, day).thrift < DayPlanner.NoOutings && !Went(p))} cannot be home by bed and {walk.innLateHours:0.##} hours; {goers.Count(Went)} come; {folk.people.Count(p => !grown.Contains(p) && Went(p))} more come straight from work.");
         }
         o.AppendLine();
 

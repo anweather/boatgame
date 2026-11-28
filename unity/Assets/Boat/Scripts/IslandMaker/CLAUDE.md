@@ -476,6 +476,13 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   room and 2 m off every plot; the nearest wins. It goes in `wall.towers` with `cliffTop`, `overSea`, `fromEdge` (the
   drum's side to the edge), `fromEnd`, `carried` 0; the end keeps its pier and its `inland` reason, and the wall is not
   carried up (the cliff stands for it). Study `docs/design/studies/C60/`.
+  **Down the terraces (K37, the owner: "carry it down to the water"):** an end C55's straight ways stop at a cliff whose
+  foot is land, with no outlying plot near and no run within `JoinReach` to join (`JoinsRun`), is looked for again on
+  the same bearings by `Down(..., terraces)`: a cliff may be crossed when its foot is a terrace lower than the ground
+  before it and the cliff is `RockMost` (8 m) or less, the last one to the water as C55's; the way keeps C55's other
+  stops (the built ground, the waterfront and `WaterfrontClear`, a stream, a lake, another run). Its coastal tower
+  stands at the water as C55's, `terraces` the cliffs it stepped down. Only Tonos (chalk, seed 6) of the 24 has such an
+  end: carried 27 m down 2 terraces. Study `docs/design/studies/K37/`.
 - **The great cities' buildings** (C31): `City/` holds each city's building types and furniture as building kit
   recipes, their looks from the biomes' entries, its door leaves (C62, `KitLeaf`, the bone city's `BoneDoors`), and a whole city's cost; `unity/docs/building-kit.md` has the detail,
   `CityBuildingsTests` the rules, `buildings <city|all> [folder]` the sheets.
