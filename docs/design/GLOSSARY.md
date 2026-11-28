@@ -253,7 +253,7 @@ and the sailing word follows once in brackets.
   where the water is 1.2 m deep or more), or, where nothing may be heaped (the giant's back) and over the stilt city's
   mud, a **boardwalk** on posts. `CityPlan.waterfront`, each a `CityEdge`. Not a hull's **berth**.
 
-**Landward edge**, **city wall**, **bank and ditch**, **city gate** and **coastal tower**
+**Landward edge**, **city wall**, **bank and ditch**, **city gate**, **coastal tower**, **outlying houses** and **land gate**
 : The line round a great city's built ground on its land side, from shore to shore (C52, the owner: "walls that can go
   around the land part of the city ... we don't want walls at the waterfront"): laid after the plan's houses, greens and
   streets, a few metres clear of them inside and out, moved out to a ridge's crest or a cliff within 20 m, never within
@@ -264,8 +264,13 @@ and the sailing word follows once in brackets.
   round has none. Since C55 each end toward the sea is carried down to the high-water line and ends in a **coastal
   tower** standing at the water (the owner: "run to the water and end in a coastal tower"): the bone city's a drum of
   great vertebrae with a look-out's platform under a crown of jaws, the chalk city's a round flint tower (proposed); an
-  end at an inland cliff, a high sea cliff or a stream has none. `CityPlan.wall` (`CityWall`: its `runs`, `bounds`,
-  `gates`, `piers`, `towers`), `CityWalls`. Not the waterfront's **embankment** (above), nor a building's wall.
+  end at an inland cliff, a high sea cliff or a stream has none. Since C56 the line keeps to the **main built ground**
+  (what stays of it when every part under 60 m across is taken off, its gaps of up to 10 m closed): houses more than 20
+  m beyond it that the wall would wrap, half of them or more within its reach, are **outlying houses** and stand outside,
+  the wall crossing their road at a gate; a city with no gate on its land side gets a **land gate** with a lane from a
+  street inside out to the island's paths; with several runs only the two outermost ends toward the sea have a coastal
+  tower, the others a pier at the water. `CityPlan.wall` (`CityWall`: its `runs`, `bounds`,
+  `gates`, `piers`, `towers`, `outside`, `seaEnds`, `landGate`), `CityWalls`. Not the waterfront's **embankment** (above), nor a building's wall.
 
 **Workshop** and **workshop row**
 : A building where a trade is worked, open to the street under a deep awning, a bench at its front (C37, the building
