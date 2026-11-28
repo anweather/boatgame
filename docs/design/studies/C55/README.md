@@ -179,3 +179,9 @@ The wall is laid after everything else, so no plot, street, square, yard or quay
   a tower at it, under 3 m from the water and out of it, facing it, its foot at or under its ground, no pier; or a
   reason; no metre of any run within 15 m of the waterfront, the quay or the yard, or in the water, or running along the
   shore within 10 m of it), and C52's four, the landward one now on the landward part.
+
+Run on this branch (cloud, .NET 8, no Unity): `CityWallTests` 10 of 10 with the long ones (3 min); the plan's long
+tests with no kept number moved: `CityPlanTests` and `CityOpenTests` 28, `CityShoreTests` and `CityMajorsTests` 9,
+`CityYardTests`, `CityThemesTests`, `CityHouseFormsTests`, `PeopleCityTests` and `TalkCityTests` 26, all passing;
+`node tools/check/picked.mjs origin/integrate/core-waiting-2026-11-29 --run` (18 projects of 21, 1,006 tests, and the
+tools' tests: fail 0); `node tools/work/lint.mjs`: no errors.
