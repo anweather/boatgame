@@ -1,4 +1,4 @@
-// A great city's landward edge (C52, the owner: "walls that can go around the land part of the city ... we don't want walls at the waterfront"): each kind has its edge, the bone city's rib wall and the chalk city's bank and ditch laid and the rest open until the owner rules; the bone wall's and gate's recipes are its own bone and leave the road open; a town, a small city and one whose built ground meets the water all round have none; and, laid on bone and chalk cities, the wall keeps 10 m off the water, crosses no plot, leaves room either side, lets every street through at a gate, keeps the open plots and play greens inside and takes the bone city's jaw gate from the market's way in to its gates (CityWalls.GatesAtTheWall, which play's CityFurniture asks).
+// A great city's landward edge (C52, the owner: "walls that can go around the land part of the city ... we don't want walls at the waterfront"): each kind has its edge, the bone city's rib wall and the chalk city's bank and ditch laid and the rest open until the owner rules; the bone wall's and gate's recipes are its own bone and leave the road open; a town, a small city and one whose built ground meets the water all round have none; and, laid on bone and chalk cities, the wall's landward part keeps 10 m off the water, each end toward the shore is carried down to the water's edge and ends in a coastal tower under 3 m from it, never along the waterfront, the quay or the yard (C55, the owner: "run to the water and end in a coastal tower"), the bone city's tower its own bone under 8,000 triangles in four shapes, and the wall crosses no plot, leaves room either side, lets every street through at a gate, keeps the open plots and play greens inside and takes the bone city's jaw gate from the market's way in to its gates (CityWalls.GatesAtTheWall, which play's CityFurniture asks).
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
@@ -116,7 +116,7 @@ public class CityWallTests
             float sea = CityShore.Line(shape, plan);
             int samples = 0;
             foreach (var run in w.runs)
-                foreach (var (a, b) in run.Segments())
+                foreach (var (a, b) in run.Landward())
                     for (float t = 0f; t < 1f; t += 0.25f)
                     {
                         var p = Vector2.Lerp(a, b, t);
@@ -126,6 +126,105 @@ public class CityWallTests
                                 Assert.IsFalse(CityWalls.Wet(shape, p + IslandShape.Compass(k * 11.25f) * r, sea), $"{what}: the wall at {p} within {r} m of the water");
                     }
             TestContext.Out?.WriteLine($"{what}: {w.style.name} {w.Length:0} m in {w.runs.Count} runs, {w.gates.Count} gates, {samples} points 10 m or more off the water");
+        }
+    }
+
+    [Test]
+    public void EachWalledKindHasItsCoastalTower()
+    {
+        foreach (var style in new[] { CityWalls.Bone, CityWalls.Chalk })
+        {
+            Assert.AreEqual("coastal tower", style.tower, style.name);
+            Assert.Greater(style.towerHigh, style.high * 2f, $"{style.name}: its tower stands well over the wall");
+            Assert.Greater(style.towerWide, style.thick, $"{style.name}: its tower is broader than the wall");
+        }
+        Assert.AreEqual(BoneWall.TowerHigh, CityWalls.Bone.towerHigh);
+        Assert.AreEqual(BoneWall.TowerWide, CityWalls.Bone.towerWide);
+        Assert.IsNull(CityWalls.Open.tower);
+    }
+
+    [Test]
+    public void TheBoneCoastalTowerIsItsOwnBoneUnderEightThousandTrianglesInFourShapes()
+    {
+        var own = new HashSet<string> { "bone.rib", "bone.vertebra", "bone.baleen", "bone.soot", "bone.shingle", CityLooks.Rope };
+        var shapes = new HashSet<string>();
+        var heights = new HashSet<int>();
+        for (int seed = 1; seed <= 4; seed++)
+        {
+            var r = BoneWall.Make(BoneWall.TowerName, 0f, seed);
+            Assert.IsNotEmpty(r.near, $"seed {seed}");
+            Assert.IsTrue(r.near.All(s => own.Contains(s.look)), string.Join(", ", r.near.Select(s => s.look).Distinct()));
+            r.Footprint(out var lo, out var hi);
+            Assert.LessOrEqual(hi.x - lo.x, BoneWall.TowerWide + 0.2f, $"seed {seed}");
+            Assert.LessOrEqual(hi.z - lo.z, BoneWall.TowerWide + 0.3f, $"seed {seed}");
+            Assert.LessOrEqual(hi.y, BoneWall.TowerHigh + 0.3f, $"seed {seed}");
+            float drum = BoneWall.DrumCourses(seed) * BoneWall.GreatCourse;
+            Assert.Greater(hi.y, drum + BoneWall.CrownRise, $"seed {seed}: the jaws' crown over the platform");
+            Assert.GreaterOrEqual(r.near.Count(s => s.look == "bone.vertebra" && s.at.y < drum), BoneWall.DrumCourses(seed) * 8, $"seed {seed}: a drum of great vertebrae in courses");
+            Assert.IsTrue(r.near.Any(s => s.look == "bone.soot" && s.at.y > drum), $"seed {seed}: the lamp's oil burns up on the crown");
+            int tris = KitMesh.Of(r).Triangles;
+            TestContext.Out?.WriteLine($"seed {seed}: {BoneWall.DrumCourses(seed)} courses, {hi.y:0.0} m high, {tris} triangles");
+            Assert.Less(tris, 8000, $"seed {seed}");
+            shapes.Add(string.Join(";", r.near.Select(s => $"{s.at.x:0.00},{s.at.y:0.00},{s.at.z:0.00}")));
+            heights.Add(BoneWall.DrumCourses(seed));
+        }
+        Assert.AreEqual(4, shapes.Count, "four shapes");
+        Assert.GreaterOrEqual(heights.Count, 2, "drums of more than one height");
+    }
+
+    [Test, Category("Long")]
+    public void EachEndTowardTheShoreRunsToTheWaterAndEndsInACoastalTowerNeverAlongTheWaterfront()
+    {
+        foreach (var (what, shape, plan) in Cities())
+        {
+            var w = plan.wall;
+            float sea = CityShore.Line(shape, plan);
+            Assert.GreaterOrEqual(w.towers.Count, 1, $"{what}: no tower");
+            int ends = 0;
+            foreach (var run in w.runs.Where(r => !r.closed))
+                foreach (bool start in new[] { true, false })
+                {
+                    ends++;
+                    var end = start ? run.line[0] : run.line[run.line.Count - 1];
+                    var tower = w.towers.FirstOrDefault(t => t.run == run && t.atStart == start);
+                    bool carried = (start ? run.shoreStart : run.shoreEnd) > 0;
+                    if (tower == null)
+                    {
+                        Assert.IsTrue(w.inland.Any(i => i.why == "joins another run" ? carried : (i.at - end).magnitude < 0.01f), $"{what}: an end at {end} with no tower nor reason");
+                        continue;
+                    }
+                    Assert.IsTrue(carried, $"{what}: a tower at an end not carried to the shore");
+                    Assert.AreEqual(0f, (tower.at - end).magnitude, 0.01f, $"{what}: the tower at {tower.at} is not at its run's end {end}");
+                    float from = CityWalls.FromWater(shape, tower.at, sea, 5f);
+                    Assert.Less(from, 3f, $"{what}: the tower at {tower.at} {from:0.0} m from the water");
+                    Assert.IsFalse(CityWalls.Wet(shape, tower.at, sea), $"{what}: the tower at {tower.at} stands in the water");
+                    Assert.LessOrEqual(tower.foot, shape.Height(tower.at) + 0.01f, $"{what}: the tower's foot over its ground");
+                    Assert.AreEqual(w.style.towerHigh, tower.high, $"{what}");
+                    Assert.Greater(Vector2.Dot(tower.facing, CityWalls.NearestWater(shape, tower.at, sea, out var toWater, 5f) < 5f ? toWater : tower.facing), 0.5f, $"{what}: the tower at {tower.at} does not face the water");
+                    Assert.IsFalse(w.piers.Any(p => (p - end).magnitude < 0.01f), $"{what}: a pier at a tower");
+                }
+            foreach (var run in w.runs)
+            {
+                int k = 0;
+                foreach (var (a, b) in run.Segments())
+                {
+                    bool shore = run.ToTheShore(k++);
+                    float len = (b - a).magnitude;
+                    var d = (b - a) / Mathf.Max(len, 1e-3f);
+                    for (float t = 0f; t < len; t += 1f)
+                    {
+                        var p = a + d * t;
+                        Assert.IsFalse(CityWalls.NearTheWaterfront(plan, p), $"{what}: the wall at {p} along the waterfront, the quay or the yard");
+                        Assert.IsFalse(CityWalls.Wet(shape, p, sea), $"{what}: the wall at {p} in the water");
+                        if (!shore) continue;
+                        float here = CityWalls.FromWater(shape, p, sea, CityWalls.ShoreClear + 1f);
+                        if (here >= CityWalls.ShoreClear) continue;
+                        float fall = Mathf.Abs(CityWalls.FromWater(shape, p - d * 0.5f, sea, CityWalls.ShoreClear + 1f) - CityWalls.FromWater(shape, p + d * 0.5f, sea, CityWalls.ShoreClear + 1f));
+                        Assert.GreaterOrEqual(fall, 0.5f, $"{what}: the wall at {p}, {here:0.0} m off the water, runs along the shore, not down to it");
+                    }
+                }
+            }
+            TestContext.Out?.WriteLine($"{what}: {ends} ends, {w.towers.Count} coastal towers ({string.Join("; ", w.towers.Select(t => $"{t.fromWater:0.0} m off the water, {t.carried:0} m carried, on {t.stands}"))}), inland: {string.Join(", ", w.inland.Select(i => i.why))}");
         }
     }
 

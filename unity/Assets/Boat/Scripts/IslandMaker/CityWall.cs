@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A great city's landward edge (C52, the owner: "walls that can go around the land part of the city ... we don't want walls at the waterfront"): a line round the city's built ground from shore to shore, laid after everything else is placed, a sweep of bearings from the market taking the farthest plot, square, green or street among the houses on each and standing off it by the kind's clear room, moved out to a ridge's crest or a cliff within reach (Follow), kept ShoreClear off the sea, a lake or a stream and cut where it would come nearer, enclosing a short street that ends outside (a stub) and opening a gate where a road leaves; its kind is the theme's (WallStyle: the bone city's rib wall, the chalk city's bank and ditch; the rest open until the owner rules), and a town, a city under HousesLeast homes or one with under LengthLeast of landward side has none (CityWall.none says why).
+// A great city's landward edge (C52, the owner: "walls that can go around the land part of the city ... we don't want walls at the waterfront"): a line round the city's built ground from shore to shore, laid after everything else is placed, a sweep of bearings from the market taking the farthest plot, square, green or street among the houses on each and standing off it by the kind's clear room, moved out to a ridge's crest or a cliff within reach (Follow), kept ShoreClear off the sea, a lake or a stream and WaterfrontClear off the waterfront, the quay and the yard, and cut where it would come nearer, enclosing a short street that ends outside (a stub) and opening a gate where a road leaves; each end of a run toward the shore (C55, the owner: "run to the water and end in a coastal tower") carried on down the ground to the high-water line (ToTheShore: the shortest way within ShoreTurnMost of its line that crosses no built ground, waterfront, stream, lake or other run, down a sea cliff of up to RockMost onto the rock at its foot, its last metres turned square onto the water) and ended in its kind's coastal tower (CityWallTower) standing at the water, an end that cannot reach the sea that way left where it is with its reason (CityWall.inland: a cliff, a stream, a higher sea cliff, the waterfront) or joined to a run within JoinReach; its kind is the theme's (WallStyle: the bone city's rib wall, the chalk city's bank and ditch; the rest open until the owner rules), and a town, a city under HousesLeast homes or one with under LengthLeast of landward side has none (CityWall.none says why).
 public enum WallKind
 {
     Open,
@@ -14,8 +14,8 @@ public enum WallKind
 public sealed class WallStyle
 {
     public WallKind kind;
-    public string name, gate, pier;
-    public float high, thick, outer, outerDeep, clear, gateHigh, pierWide, postEvery;
+    public string name, gate, pier, tower;
+    public float high, thick, outer, outerDeep, clear, gateHigh, pierWide, postEvery, towerHigh, towerWide;
 
     public float Inner => thick * 0.5f;
 
@@ -30,10 +30,19 @@ public sealed class CityGate
     public readonly List<CityStreet> streets = new();
 }
 
+public sealed class CityWallTower
+{
+    public Vector2 at, facing;
+    public float high, wide, foot, ground, fromWater, carried;
+    public IslandGround stands;
+    public CityWallRun run;
+    public bool atStart;
+}
+
 public sealed class CityWallRun
 {
     public bool closed;
-    public int loop;
+    public int loop, shoreStart, shoreEnd;
     public readonly List<Vector2> line = new();
     public readonly List<float> foot = new();
     public readonly List<string> follows = new();
@@ -54,6 +63,22 @@ public sealed class CityWallRun
         for (int k = 1; k < line.Count; k++) yield return (line[k - 1], line[k]);
         if (closed && line.Count > 2) yield return (line[line.Count - 1], line[0]);
     }
+
+    public bool ToTheShore(int segment) => segment < shoreStart || segment >= line.Count - 1 - shoreEnd;
+
+    public IEnumerable<(Vector2 a, Vector2 b)> Landward()
+    {
+        int k = 0;
+        foreach (var s in Segments())
+            if (!ToTheShore(k++)) yield return s;
+    }
+
+    public IEnumerable<(Vector2 a, Vector2 b)> Shoreward()
+    {
+        int k = 0;
+        foreach (var s in Segments())
+            if (ToTheShore(k++)) yield return s;
+    }
 }
 
 public sealed class CityWall
@@ -64,6 +89,8 @@ public sealed class CityWall
     public readonly List<List<Vector2>> bounds = new();
     public readonly List<CityGate> gates = new();
     public readonly List<Vector2> piers = new();
+    public readonly List<CityWallTower> towers = new();
+    public readonly List<(Vector2 at, string why)> inland = new();
     public int stubs, ridges, cliffs, cut;
 
     public bool Stands => runs.Count > 0;
@@ -112,20 +139,24 @@ public sealed class CityWall
 public static class CityWalls
 {
     public const int HousesLeast = 60, SmoothPasses = 10, FollowHalf = 5;
+    public const string Coastal = "coastal tower";
     public const float Step = 2f, ShoreClear = 10f, StreetPad = 1.5f, AmongHouses = 14f, LeaveReach = 30f, FollowMost = 20f, RidgeRise = 1f, Close = 30f, AreaShare = 0.15f;
     public const float RunLeast = 60f, LengthLeast = 200f, TownShare = 0.75f, PushStep = 0.5f, PushMost = 4f, GateApart = 4f, Hash = 8f, LandwardStep = 5f, LandwardReach = 60f;
+    public const float ShoreReach = 120f, ShoreStep = 0.5f, ShoreTurn = 5f, ShoreTurnMost = 90f, ShoreTurnCost = 1f, ShoreBack = 10f, WaterfrontClear = 15f, CliffAcross = 15f, RockMost = 8f, CliffFoot = 2f, JoinReach = 40f, ApproachBack = 5f, ApproachMost = 20f, ObliqueCost = 12f;
     static readonly float[] LandwardTurns = { 0f, 30f, -30f };
 
     public static readonly WallStyle Bone = new WallStyle
     {
         kind = WallKind.Wall, name = "rib wall", gate = "jaw gate", pier = "vertebra pier",
         high = BoneWall.RibTop, thick = BoneWall.Deep, clear = 4f, gateHigh = BoneWall.JawRise, pierWide = BoneWall.PierWide, postEvery = BoneWall.RibEvery,
+        tower = BoneWall.TowerName, towerHigh = BoneWall.TowerHigh, towerWide = BoneWall.TowerWide,
     };
 
     public static readonly WallStyle Chalk = new WallStyle
     {
         kind = WallKind.Bank, name = "bank and ditch", gate = "bank gate", pier = "flint gate pier",
         high = 2.4f, thick = 4f, outer = 3f, outerDeep = 1.2f, clear = 4f, gateHigh = 2.8f, pierWide = 1.2f,
+        tower = Coastal, towerHigh = 7.5f, towerWide = 4.5f,
     };
 
     public static readonly WallStyle Open = new WallStyle { kind = WallKind.Open, name = "open" };
@@ -186,7 +217,7 @@ public static class CityWalls
                 if (near) wall.cut++;
                 if (follows[i] == "ridge") wall.ridges++;
                 else if (follows[i] == "cliff") wall.cliffs++;
-                samples.Add((p, !near && Dry(shape, p, sea) && Landward(shape, p, n, sea), follows[i]));
+                samples.Add((p, !near && Dry(shape, p, sea) && Landward(shape, p, n, sea) && !NearTheWaterfront(plan, p), follows[i]));
             }
             var bound = new List<Vector2>();
             foreach (var x in samples) bound.Add(x.p);
@@ -200,6 +231,12 @@ public static class CityWalls
             wall.bounds.Clear();
             return wall;
         }
+        foreach (var run in wall.runs)
+            if (!run.closed)
+            {
+                ToTheShore(shape, plan, wall, run, true, hash, sea);
+                ToTheShore(shape, plan, wall, run, false, hash, sea);
+            }
         Gates(shape, plan, wall);
         foreach (var g in wall.gates)
         {
@@ -209,10 +246,262 @@ public static class CityWalls
         foreach (var run in wall.runs)
             if (!run.closed)
             {
-                wall.piers.Add(run.line[0]);
-                wall.piers.Add(run.line[run.line.Count - 1]);
+                if (run.shoreStart == 0) wall.piers.Add(run.line[0]);
+                if (run.shoreEnd == 0) wall.piers.Add(run.line[run.line.Count - 1]);
             }
         return wall;
+    }
+
+    static void ToTheShore(IslandShape shape, CityPlan plan, CityWall wall, CityWallRun run, bool atStart, Dictionary<long, List<Built>> hash, float sea)
+    {
+        int n = run.line.Count, back = Mathf.Min(n - 1, Mathf.RoundToInt(ShoreBack / Step));
+        var end = atStart ? run.line[0] : run.line[n - 1];
+        var from = atStart ? run.line[back] : run.line[n - 1 - back];
+        var on = (end - from).normalized;
+        float best = float.MaxValue, bestReach = 0f;
+        Vector2 bestWay = default;
+        string why = "no water within reach";
+        for (float turn = 0f; turn <= ShoreTurnMost; turn += ShoreTurn)
+            foreach (float sign in turn == 0f ? new[] { 1f } : new[] { 1f, -1f })
+            {
+                var way = (Vector2)(Quaternion.Euler(0f, 0f, turn * sign) * (Vector3)on);
+                float reach = Down(shape, plan, wall, run, end, way, hash, sea, out string stop);
+                if (reach < 0f)
+                {
+                    if (turn == 0f || stop.StartsWith("a sea cliff")) why = stop;
+                    continue;
+                }
+                float cost = reach * (1f + ShoreTurnCost * (1f - Mathf.Cos(turn * Mathf.Deg2Rad))) + Oblique(shape, end, way, reach, sea) * ObliqueCost;
+                if (cost < best)
+                {
+                    best = cost;
+                    bestReach = reach;
+                    bestWay = way;
+                }
+            }
+        if (best == float.MaxValue)
+        {
+            if (Join(shape, plan, wall, run, atStart, end, hash, sea)) why = "joins another run";
+            wall.inland.Add((end, why));
+            return;
+        }
+        var at = end + bestWay * bestReach;
+        float approach = ApproachBack;
+        while (approach < ApproachMost && approach < bestReach - Step && FromWater(shape, end + bestWay * (bestReach - approach), sea, ApproachBack + ShoreStep) < ApproachBack) approach += ShoreStep;
+        var bend = end + bestWay * (bestReach - approach);
+        float toWater = NearestWater(shape, bend, sea, out var head, ApproachBack * 2f);
+        var straight = bend + head * Mathf.Max(0f, toWater - ShoreStep);
+        if (bestReach > approach + Step && toWater < ApproachBack * 2f && Clear(shape, plan, bend, straight, hash, sea))
+        {
+            Carry(shape, run, atStart, end, bend);
+            Carry(shape, run, atStart, bend, straight);
+            at = straight;
+            bestWay = head;
+            bestReach = (bend - end).magnitude + (straight - bend).magnitude;
+        }
+        else Carry(shape, run, atStart, end, at);
+        var style = wall.style;
+        float foot = shape.Height(at);
+        for (int k = 0; k < 16; k++) foot = Mathf.Min(foot, shape.Height(at + IslandShape.Compass(k * 22.5f) * style.towerWide * 0.5f));
+        wall.towers.Add(new CityWallTower
+        {
+            at = at, facing = bestWay, high = style.towerHigh, wide = style.towerWide, foot = foot, ground = shape.Height(at),
+            fromWater = FromWater(shape, at, sea), carried = bestReach, stands = shape.GroundAt(at), run = run, atStart = atStart,
+        });
+    }
+
+    static void Carry(IslandShape shape, CityWallRun run, bool atStart, Vector2 end, Vector2 to)
+    {
+        var added = new List<Vector2>();
+        float reach = (to - end).magnitude;
+        var way = (to - end) / Mathf.Max(reach, 1e-4f);
+        for (float t = Step; t < reach - Step * 0.5f; t += Step) added.Add(end + way * t);
+        added.Add(to);
+        foreach (var p in added)
+        {
+            int k = atStart ? 0 : run.line.Count;
+            run.line.Insert(k, p);
+            run.foot.Insert(k, shape.Height(p));
+            run.follows.Insert(k, "shore");
+        }
+        if (atStart) run.shoreStart += added.Count;
+        else run.shoreEnd += added.Count;
+    }
+
+    static bool Clear(IslandShape shape, CityPlan plan, Vector2 a, Vector2 b, Dictionary<long, List<Built>> hash, float sea)
+    {
+        float len = (b - a).magnitude;
+        for (float t = 0f; t <= len; t += ShoreStep)
+        {
+            var p = Vector2.Lerp(a, b, len > 0f ? t / len : 0f);
+            if (TooNear(hash, p) || NearTheWaterfront(plan, p) || Wet(shape, p, sea) || shape.GroundAt(p) == IslandGround.River) return false;
+        }
+        return true;
+    }
+
+    public static float Oblique(IslandShape shape, Vector2 end, Vector2 way, float reach, float sea)
+    {
+        float back = Mathf.Min(ApproachBack, reach);
+        return back - Mathf.Min(back, FromWater(shape, end + way * (reach - back), sea, back + ShoreStep));
+    }
+
+    static bool Join(IslandShape shape, CityPlan plan, CityWall wall, CityWallRun run, bool atStart, Vector2 end, Dictionary<long, List<Built>> hash, float sea)
+    {
+        float nearest = JoinReach;
+        Vector2 to = default;
+        foreach (var r in wall.runs)
+        {
+            if (r == run) continue;
+            foreach (var (a, b) in r.Segments())
+            {
+                var ab = b - a;
+                float u = ab.sqrMagnitude > 1e-6f ? Mathf.Clamp01(Vector2.Dot(end - a, ab) / ab.sqrMagnitude) : 0f;
+                var q = a + ab * u;
+                float d = (q - end).magnitude;
+                if (d < nearest)
+                {
+                    nearest = d;
+                    to = q;
+                }
+            }
+        }
+        if (nearest >= JoinReach) return false;
+        var way = (to - end) / Mathf.Max(nearest, 1e-4f);
+        for (float t = ShoreStep; t < nearest - Step; t += ShoreStep)
+            if (TooNear(hash, end + way * t) || !Dry(shape, end + way * t, sea) || NearTheWaterfront(plan, end + way * t)) return false;
+        Carry(shape, run, atStart, end, to);
+        return true;
+    }
+
+    static float Down(IslandShape shape, CityPlan plan, CityWall wall, CityWallRun run, Vector2 end, Vector2 way, Dictionary<long, List<Built>> hash, float sea, out string stop)
+    {
+        stop = "";
+        float cliffTop = -1f, cliffHigh = 0f;
+        for (float t = ShoreStep; t <= ShoreReach; t += ShoreStep)
+        {
+            var p = end + way * t;
+            float h = shape.Height(p, out _, out bool lake);
+            if (lake)
+            {
+                stop = "a lake";
+                return -1f;
+            }
+            if (h < sea)
+            {
+                if (cliffTop >= 0f && cliffHigh - sea > RockMost)
+                {
+                    stop = $"a sea cliff {cliffHigh - sea:0} m high";
+                    return -1f;
+                }
+                float dry = t - ShoreStep;
+                if (dry < Step)
+                {
+                    stop = "the waterfront";
+                    return -1f;
+                }
+                return dry;
+            }
+            var ground = shape.GroundAt(p);
+            if (ground == IslandGround.River)
+            {
+                stop = "a stream";
+                return -1f;
+            }
+            if (TooNear(hash, p))
+            {
+                stop = "the built ground";
+                return -1f;
+            }
+            if (NearTheWaterfront(plan, p))
+            {
+                stop = "the waterfront";
+                return -1f;
+            }
+            if (t > ShoreStep && Crosses(wall, run, end + way * (t - ShoreStep), p))
+            {
+                stop = "another run";
+                return -1f;
+            }
+            if (ground == IslandGround.Cliff)
+            {
+                float top = cliffTop < 0f ? t : cliffTop;
+                if (t - top > CliffAcross)
+                {
+                    stop = "a cliff";
+                    return -1f;
+                }
+                if (cliffTop < 0f)
+                {
+                    cliffTop = t;
+                    cliffHigh = h;
+                }
+                cliffHigh = Mathf.Max(cliffHigh, h);
+                continue;
+            }
+            if (cliffTop >= 0f && h > sea + CliffFoot)
+            {
+                stop = "a cliff";
+                return -1f;
+            }
+        }
+        stop = "no water within reach";
+        return -1f;
+    }
+
+    static bool Crosses(CityWall wall, CityWallRun self, Vector2 a, Vector2 b)
+    {
+        foreach (var r in wall.runs)
+        {
+            if (r == self) continue;
+            foreach (var (p, q) in r.Segments())
+                if (Cross(a, b, p, q, out _)) return true;
+        }
+        return false;
+    }
+
+    public static bool NearTheWaterfront(CityPlan plan, Vector2 p)
+    {
+        foreach (var e in plan.waterfront)
+        {
+            foreach (var q in e.line)
+                if ((q - p).sqrMagnitude < WaterfrontClear * WaterfrontClear) return true;
+            foreach (var q in e.edge)
+                if ((q - p).sqrMagnitude < WaterfrontClear * WaterfrontClear) return true;
+        }
+        if ((plan.quay - p).sqrMagnitude < WaterfrontClear * WaterfrontClear) return true;
+        if (plan.shipyard != null && FromPlot(plan.shipyard, p) < WaterfrontClear) return true;
+        return false;
+    }
+
+    public static float FromPlot(CityPlot plot, Vector2 p)
+    {
+        var f = plot.front.sqrMagnitude > 1e-6f ? plot.front.normalized : Vector2.up;
+        var side = new Vector2(f.y, -f.x);
+        var d = p - plot.at;
+        float x = Mathf.Max(0f, Mathf.Abs(Vector2.Dot(d, side)) - plot.width * 0.5f), y = Mathf.Max(0f, Mathf.Abs(Vector2.Dot(d, f)) - plot.depth * 0.5f);
+        return Mathf.Sqrt(x * x + y * y);
+    }
+
+    public static float FromWater(IslandShape shape, Vector2 p, float sea, float most = ShoreReach) => NearestWater(shape, p, sea, out _, most);
+
+    public static float NearestWater(IslandShape shape, Vector2 p, float sea, out Vector2 way, float most = ShoreReach)
+    {
+        way = Vector2.zero;
+        if (Wet(shape, p, sea)) return 0f;
+        for (float r = ShoreStep * 0.5f; r <= most; r += ShoreStep * 0.5f)
+        {
+            int bearings = Mathf.Clamp(Mathf.CeilToInt(r * 8f), 16, 256);
+            for (int k = 0; k < bearings; k++)
+            {
+                var d = IslandShape.Compass(k * 360f / bearings);
+                if (Wet(shape, p + d * r, sea))
+                {
+                    way = d;
+                    return r;
+                }
+            }
+        }
+        return float.MaxValue;
     }
 
     static void Runs(IslandShape shape, CityWall wall, List<(Vector2 p, bool ok, string follow)> samples, int loop)

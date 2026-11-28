@@ -1,4 +1,4 @@
-// The island tool's `walls [seed:which ...] [--before] [--png <folder> <tag>] [--parts] [--kinds]` (C52): for each city (by default the twelve bone and twelve chalk cities of Chosen) its landward edge: its kind, length in runs, gates with the roads through them, the metres of wall within ShoreClear of the water (a finer ring than the plan's own), the plots and greens it crosses or comes within its kind's clear room of, the street crossings not in a gate, what it followed, and the plan's time; --before lays each with no edge (the theme's wall taken away), --png draws each from above, --parts prints the bone wall's and gate's recipes as a table.
+// The island tool's `walls [seed:which ...] [--before] [--png <folder> <tag>] [--parts] [--kinds]` (C52): for each city (by default the twelve bone and twelve chalk cities of Chosen) its landward edge: its kind, length in runs, gates with the roads through them, its coastal towers (C55: each one's distance from the water, the metres carried down to it and the ground it stands on) and the run ends left inland and why, the metres of wall along the waterfront, the quay or the yard (within WaterfrontClear of them, or within ShoreClear of the water on the landward part or running along the shore on the part carried down to it), the metres of the landward part within ShoreClear of the water (a finer ring than the plan's own), the plots and greens it crosses or comes within its kind's clear room of, the street crossings not in a gate, what it followed, and the plan's time; --before lays each with no edge (the theme's wall taken away), --png draws each from above, --parts prints the bone wall's and gate's recipes as a table.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -28,6 +28,53 @@ public static class WallTool
             }
         return wet;
     }
+
+    public static float LandwardShoreMetres(IslandShape shape, CityWall wall, float sea)
+    {
+        float wet = 0f;
+        foreach (var run in wall.runs)
+            foreach (var (a, b) in run.Landward())
+            {
+                int n = Mathf.Max(1, Mathf.CeilToInt((b - a).magnitude));
+                for (int k = 0; k < n; k++)
+                    if (NearWater(shape, Vector2.Lerp(a, b, (k + 0.5f) / n), sea)) wet += (b - a).magnitude / n;
+            }
+        return wet;
+    }
+
+    public static float AlongTheWaterfront(IslandShape shape, CityPlan plan, float sea)
+    {
+        float along = 0f;
+        foreach (var run in plan.wall.runs)
+        {
+            int seg = 0;
+            foreach (var (a, b) in run.Segments())
+            {
+                bool shore = run.ToTheShore(seg++);
+                float len = (b - a).magnitude;
+                int n = Mathf.Max(1, Mathf.CeilToInt(len));
+                for (int k = 0; k < n; k++)
+                {
+                    var p = Vector2.Lerp(a, b, (k + 0.5f) / n);
+                    bool counts = CityWalls.NearTheWaterfront(plan, p) && CityWalls.FromWater(shape, p, sea, CityWalls.WaterfrontClear) < CityWalls.WaterfrontClear;
+                    if (!counts && NearWater(shape, p, sea))
+                    {
+                        if (!shore) counts = true;
+                        else
+                        {
+                            var d = (b - a) / Mathf.Max(len, 1e-3f);
+                            float fall = CityWalls.FromWater(shape, p - d * 0.5f, sea, CityWalls.ShoreClear + 1f) - CityWalls.FromWater(shape, p + d * 0.5f, sea, CityWalls.ShoreClear + 1f);
+                            counts = Mathf.Abs(fall) < AlongFall;
+                        }
+                    }
+                    if (counts) along += len / n;
+                }
+            }
+        }
+        return along;
+    }
+
+    public const float AlongFall = 0.5f;
 
     static bool NearWater(IslandShape shape, Vector2 p, float sea)
     {
@@ -127,8 +174,8 @@ public static class WallTool
         var kept = CityThemes.All.ToDictionary(t => t.id, t => t.wall);
         if (before)
             foreach (var t in CityThemes.All) t.wall = null;
-        Console.WriteLine("| city | kind | homes | wall m | runs | gates | gates' widths (the roads through) | piers | m within 10 m of the water (the sea, its reach) | plots crossed | plots within its clear room | nearest plot m | crossings not at a gate | plots and greens outside | stubs enclosed | bearings on a ridge, a cliff | plan ms (settle), the wall's own (least of 3) | none because |");
-        Console.WriteLine("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|");
+        Console.WriteLine("| city | kind | homes | wall m | runs | gates | gates' widths (the roads through) | piers | towers | each tower: m from the water, carried m, its ground | ends inland, why | m of wall along the waterfront, the quay or the yard | m of the landward part within 10 m of the water (the sea, its reach) | plots crossed | plots within its clear room | nearest plot m | crossings not at a gate | plots and greens outside | stubs enclosed | bearings on a ridge, a cliff | plan ms (settle), the wall's own (least of 3) | none because |");
+        Console.WriteLine("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|");
         foreach (var (seed, which) in chosen)
         {
             var clock = System.Diagnostics.Stopwatch.StartNew();
@@ -144,11 +191,14 @@ public static class WallTool
                 wallMs = Math.Min(wallMs, clock.Elapsed.TotalMilliseconds);
             }
             if (w == null || !w.Stands)
-                Console.WriteLine($"| {seed} {plan.theme.id} {plan.name} | {CityWalls.Of(plan.theme).name} | {plan.Houses} | 0 | 0 | 0 | | 0 | 0 | 0 | 0 | | 0 | 0 | 0 | | {ms:0}, the wall {wallMs:0} | {w?.none ?? "laid before C52"} |");
+                Console.WriteLine($"| {seed} {plan.theme.id} {plan.name} | {CityWalls.Of(plan.theme).name} | {plan.Houses} | 0 | 0 | 0 | | 0 | 0 | | | 0 | 0 | 0 | 0 | | 0 | 0 | 0 | | {ms:0}, the wall {wallMs:0} | {w?.none ?? "laid before C52"} |");
             else
             {
                 var (crossed, near, nearest) = Plots(plan);
-                Console.WriteLine($"| {seed} {plan.theme.id} {plan.name} | {w.style.name} | {plan.Houses} | {w.Length:0} | {w.runs.Count} | {w.gates.Count} | {Gates(plan)} | {w.piers.Count} | {ShoreMetres(shape, w, 0f):0}, {ShoreMetres(shape, w, CityShore.Line(shape, plan)):0} | {crossed} | {near} | {nearest:0.0} | {StrayCrossings(plan)} | {Outside(plan)} | {w.stubs} | {w.ridges}, {w.cliffs} | {ms:0}, the wall {wallMs:0} | |");
+                float sea = CityShore.Line(shape, plan);
+                string towers = string.Join("; ", w.towers.Select(t => $"{t.fromWater:0.0}, {t.carried:0}, {t.stands.ToString().ToLowerInvariant()}"));
+                string inland = string.Join("; ", w.inland.Select(i => i.why));
+                Console.WriteLine($"| {seed} {plan.theme.id} {plan.name} | {w.style.name} | {plan.Houses} | {w.Length:0} | {w.runs.Count} | {w.gates.Count} | {Gates(plan)} | {w.piers.Count} | {w.towers.Count} | {towers} | {(w.inland.Count == 0 ? "0" : $"{w.inland.Count}: {inland}")} | {AlongTheWaterfront(shape, plan, sea):0} | {LandwardShoreMetres(shape, w, 0f):0}, {LandwardShoreMetres(shape, w, sea):0} | {crossed} | {near} | {nearest:0.0} | {StrayCrossings(plan)} | {Outside(plan)} | {w.stubs} | {w.ridges}, {w.cliffs} | {ms:0}, the wall {wallMs:0} | |");
             }
             if (folder != null) Draw(shape, plan, Path.Combine(folder, $"{plan.theme.id}-seed{seed}-{tag}.png"));
         }
@@ -169,6 +219,7 @@ public static class WallTool
         Console.WriteLine("| part | laid at (m, along x deep) | stands (m, w x d, high) | parts | solids by look | what it is |");
         Console.WriteLine("|---|---|---|---|---|---|");
         var rows = new List<(string, KitRecipe)> { ("rib wall", BoneWall.Make("rib wall")) };
+        for (int seed = 1; seed <= 4; seed++) rows.Add(($"coastal tower, seed {seed} ({BoneWall.DrumCourses(seed)} courses)", BoneWall.Make(BoneWall.TowerName, 0f, seed)));
         foreach (float road in new[] { 4f, 8f, 12f })
             rows.Add(($"great jaw gate, a {road:0} m road", BoneWall.Make("great jaw gate", BoneWall.GateFrontage(road))));
         foreach (var (name, r) in rows)
@@ -210,6 +261,13 @@ public static class WallTool
             foreach (var g in w.gates)
                 pic.Line(new[] { g.at - g.along * g.width * 0.5f, g.at + g.along * g.width * 0.5f }, 2.5f, 1f, 0.85f, 0.1f);
             foreach (var p in w.piers) pic.Spot(p, 3, 0.85f, 0.1f, 0.1f);
+            foreach (var t in w.towers)
+            {
+                pic.Ring(t.at, t.wide * 0.5f + 5f, 1f, 0.1f, 0.9f);
+                pic.Ring(t.at, t.wide * 0.5f + 6f, 1f, 0.1f, 0.9f);
+                pic.Spot(t.at, Mathf.CeilToInt(t.wide * 0.5f), 0.1f, 0.1f, 0.1f);
+            }
+            foreach (var (at, _) in w.inland) pic.Ring(at, 6f, 0.1f, 0.9f, 0.95f);
         }, plan.plots.Select(p => p.at).Concat(new[] { plan.market, plan.quay }).Concat(w != null ? w.runs.SelectMany(r => r.line) : Enumerable.Empty<Vector2>()));
     }
 
