@@ -418,6 +418,26 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   cannot is kept with its reason in `wall.inland`, or joined to a run within `JoinReach` by a dry, clear way. The bone
   tower's recipe: `BoneWall`'s "coastal tower" (`DrumCourses(seed)`); the kind tool draws its four seeds. Study
   `docs/design/studies/C55/`.
+  **A simple line (C56, the owner: houses a road leads out to stay outside, and every walled city has a gate inland):**
+  the first line is laid as before; then the **main built ground** is its grid's built cover closed by `MainClose`
+  (10 m) and opened by `MainReach` (30 m: every part under 60 m across taken off), its parts of `MainShare` or more of
+  the largest. A plot, open plot or area more than `BeyondReach` (20 m) from it, in a group (plots within `Close` of
+  each other) half or more of which (`HugShare`) lies within the wall's room, `PushMost` and `HugSlack` of the first
+  line, is **outlying** (`wall.outside`, `outsideAreas`), as is any plot further out within the wall's room of one;
+  one that would stand nearer a kept plot or a kept street than their rooms and `OutsideRoom` (the wall's outer face
+  and `OutsideClear`) and `CutSlack` comes back in. The line is laid again without them: a street among them, or a
+  city street more than `BeyondReach` off the main ground, is a road that leaves (a gate where it crosses); the grid
+  keeps the line where a kept and an outlying plot leave each its room (`Fill`'s weighted divide), and a point that
+  still meets one is moved up to `FitMost` to fit; an outlying plot the line still crosses comes back in (up to
+  `RootPasses`). The way to the shore keeps off them too. **Towers** (`Flanks`): over two, only the two outermost by
+  their bearing from the market against the inland way keep theirs; the rest end at the water with a pier
+  (`wall.seaEnds`). **A land gate** (`LandGate`, when no gate stands on a run's land part, `OnTheLandSide`): every
+  `GateEvery`th point of a land part `GateFromEnd` from its ends, a lane from a street point inside within
+  `GateInReach`, straight through the wall, to the nearest island path within `GatePathReach` (or `GateOut` out),
+  dry, off cliffs, streams and the waterfront and a lane's room off every plot, crossing no other run; the cheapest
+  by its length, `GateTurnCost` for facing away from the island's middle and `GateSteepCost` a unit of its steepest
+  grade, laid by the plan's own street layer (`CityLayouts` passes `CityWork.Lay`) as `wall.landGate`; the gates are
+  then laid again. A merged gate is set back onto the wall's line. Study `docs/design/studies/C56/`.
 - **The great cities' buildings** (C31): `City/` holds each city's building types and furniture as building kit
   recipes, their looks from the biomes' entries, and a whole city's cost; `unity/docs/building-kit.md` has the detail,
   `CityBuildingsTests` the rules, `buildings <city|all> [folder]` the sheets.

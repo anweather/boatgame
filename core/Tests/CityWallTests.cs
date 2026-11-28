@@ -1,4 +1,4 @@
-// A great city's landward edge (C52, the owner: "walls that can go around the land part of the city ... we don't want walls at the waterfront"): each kind has its edge, the bone city's rib wall and the chalk city's bank and ditch laid and the rest open until the owner rules; the bone wall's and gate's recipes are its own bone and leave the road open; a town, a small city and one whose built ground meets the water all round have none; and, laid on bone and chalk cities, the wall's landward part keeps 10 m off the water, each end toward the shore is carried down to the water's edge and ends in a coastal tower under 3 m from it, never along the waterfront, the quay or the yard (C55, the owner: "run to the water and end in a coastal tower"), the bone city's tower its own bone under 8,000 triangles in four shapes, and the wall crosses no plot, leaves room either side, lets every street through at a gate, keeps the open plots and play greens inside and takes the bone city's jaw gate from the market's way in to its gates (CityWalls.GatesAtTheWall, which play's CityFurniture asks).
+// A great city's landward edge (C52, the owner: "walls that can go around the land part of the city ... we don't want walls at the waterfront"): each kind has its edge, the bone city's rib wall and the chalk city's bank and ditch laid and the rest open until the owner rules; the bone wall's and gate's recipes are its own bone and leave the road open; a town, a small city and one whose built ground meets the water all round have none; and, laid on bone and chalk cities, the wall's landward part keeps 10 m off the water, each end toward the shore is carried down to the water's edge and ends in a coastal tower under 3 m from it, never along the waterfront, the quay or the yard (C55, the owner: "run to the water and end in a coastal tower"), the bone city's tower its own bone under 8,000 triangles in four shapes, and the wall crosses no plot, leaves room either side, lets every street through at a gate, keeps the open plots and play greens inside and takes the bone city's jaw gate from the market's way in to its gates (CityWalls.GatesAtTheWall, which play's CityFurniture asks); and (C56) the houses a road leads out to beyond the main built ground stand outside and walk to the market in through a gate or round the wall's end, every walled city has a gate on its land side whose way leads out, a land gate's lane runs from a street inside through the wall's land side out to the island's paths over no plot, water or cliff, and a wall in several runs keeps coastal towers only at its two outermost ends.
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
@@ -6,16 +6,20 @@ using UnityEngine;
 
 public class CityWallTests
 {
-    public static readonly (int seed, string theme)[] Walled = { (13, "bone"), (15, "bone"), (26, "bone"), (1, "chalk"), (2, "chalk"), (10, "chalk") };
+    public static readonly (int seed, string theme)[] Walled = { (13, "bone"), (15, "bone"), (18, "bone"), (22, "bone"), (26, "bone"), (1, "chalk"), (2, "chalk"), (10, "chalk"), (15, "chalk") };
+    public static readonly (int seed, string theme)[] NoRoadThrough = { (22, "bone"), (9, "chalk") };
+    public static readonly (int seed, string theme)[] Outlying = { (15, "bone"), (18, "bone"), (1, "chalk"), (15, "chalk") };
     public static readonly (int seed, string theme, string why)[] Unwalled = { (9, "bone", "no landward side"), (8, "chalk", "too little landward side") };
 
     static List<(string what, IslandShape shape, CityPlan plan)> cities;
+
+    static IEnumerable<(string what, IslandShape shape, CityPlan plan)> Some((int seed, string theme)[] which) => Cities().Where(c => which.Any(w => c.what.StartsWith($"seed {w.seed} {w.theme} ")));
 
     static List<(string what, IslandShape shape, CityPlan plan)> Cities()
     {
         if (cities != null) return cities;
         cities = new List<(string, IslandShape, CityPlan)>();
-        foreach (var (seed, theme) in Walled)
+        foreach (var (seed, theme) in Walled.Concat(NoRoadThrough).Distinct())
         {
             var (shape, sites) = CityPlanTests.Settle(seed, theme);
             cities.Add(($"seed {seed} {theme} {sites.city.name}", shape, sites.city));
@@ -108,7 +112,7 @@ public class CityWallTests
     [Test, Category("Long")]
     public void TheWallStandsOnlyOnTheLandwardSideTenMetresOrMoreOffTheWater()
     {
-        foreach (var (what, shape, plan) in Cities())
+        foreach (var (what, shape, plan) in Some(Walled))
         {
             var w = plan.wall;
             Assert.IsTrue(w.Stands, $"{what}: {w.none}");
@@ -175,7 +179,7 @@ public class CityWallTests
     [Test, Category("Long")]
     public void EachEndTowardTheShoreRunsToTheWaterAndEndsInACoastalTowerNeverAlongTheWaterfront()
     {
-        foreach (var (what, shape, plan) in Cities())
+        foreach (var (what, shape, plan) in Some(Walled))
         {
             var w = plan.wall;
             float sea = CityShore.Line(shape, plan);
@@ -190,7 +194,14 @@ public class CityWallTests
                     bool carried = (start ? run.shoreStart : run.shoreEnd) > 0;
                     if (tower == null)
                     {
-                        Assert.IsTrue(w.inland.Any(i => i.why == "joins another run" ? carried : (i.at - end).magnitude < 0.01f), $"{what}: an end at {end} with no tower nor reason");
+                        bool atSea = w.seaEnds.Any(e => (e - end).magnitude < 0.01f);
+                        if (atSea)
+                        {
+                            Assert.IsTrue(carried, $"{what}: an end at the sea at {end} not carried to it");
+                            Assert.Less(CityWalls.FromWater(shape, end, sea, 5f), 3f, $"{what}: an end at the sea at {end} away from the water");
+                            Assert.IsTrue(w.piers.Any(p => (p - end).magnitude < 0.01f), $"{what}: an end at the sea at {end} with no pier");
+                        }
+                        else Assert.IsTrue(w.inland.Any(i => i.why == "joins another run" ? carried : (i.at - end).magnitude < 0.01f), $"{what}: an end at {end} with no tower nor reason");
                         continue;
                     }
                     Assert.IsTrue(carried, $"{what}: a tower at an end not carried to the shore");
@@ -231,21 +242,22 @@ public class CityWallTests
     [Test, Category("Long")]
     public void TheWallCrossesNoPlotLeavesItsRoomEitherSideAndLetsEveryStreetThroughAtAGate()
     {
-        foreach (var (what, _, plan) in Cities())
+        foreach (var (what, _, plan) in Some(Walled))
         {
             var w = plan.wall;
             var pts = new List<Vector2>();
             foreach (var run in w.runs)
                 foreach (var (a, b) in run.Segments())
                     for (float t = 0f; t < 1f; t += 0.25f) pts.Add(Vector2.Lerp(a, b, t));
-            float room = w.style.Inner + w.style.clear - 0.5f, nearest = float.MaxValue;
-            foreach (var (at, front, width, depth, kind) in WallToolRectangles(plan))
+            float inner = w.style.Inner + w.style.clear - 0.5f, outer = CityWalls.OutsideRoom(w.style) - 0.5f, nearest = float.MaxValue;
+            foreach (var (at, front, width, depth, kind, outside) in WallToolRectangles(plan))
                 foreach (var p in pts)
                 {
+                    float room = outside ? outer : inner;
                     if ((p - at).magnitude > Mathf.Max(width, depth) + room + 2f) continue;
                     float d = FromRectangle(p, at, front, width, depth);
                     nearest = Mathf.Min(nearest, d);
-                    Assert.GreaterOrEqual(d, room, $"{what}: a {kind} at {at} {d:0.0} m from the wall at {p}");
+                    Assert.GreaterOrEqual(d, room, $"{what}: a {kind}{(outside ? " outside" : "")} at {at} {d:0.0} m from the wall at {p}");
                 }
             int crossings = 0;
             foreach (var s in plan.streets)
@@ -262,20 +274,20 @@ public class CityWallTests
                             }
                 }
             foreach (var g in w.gates) Assert.GreaterOrEqual(g.width, g.street.way.halfWidth * 2f - 0.01f, $"{what}: a gate narrower than its road");
-            TestContext.Out?.WriteLine($"{what}: nearest plot {nearest:0.0} m (its room {room:0.0}), {crossings} street crossings in {w.gates.Count} gates");
+            TestContext.Out?.WriteLine($"{what}: nearest plot {nearest:0.0} m (its room {inner:0.0} inside, {outer:0.0} outside), {crossings} street crossings in {w.gates.Count} gates");
         }
     }
 
     [Test, Category("Long")]
     public void TheOpenPlotsAndPlayGreensStayInsideAndTheBoneJawGateIsAtTheWall()
     {
-        foreach (var (what, _, plan) in Cities())
+        foreach (var (what, _, plan) in Some(Walled))
         {
             var w = plan.wall;
             bool Inside(Vector2 p) => w.Inside(p);
-            foreach (var a in plan.areas.Where(a => a.kind == CityOpen.Green)) Assert.IsTrue(Inside(a.at), $"{what}: the play green at {a.at} outside the wall");
-            foreach (var p in plan.open) Assert.IsTrue(Inside(p.at), $"{what}: the open plot at {p.at} outside the wall");
-            foreach (var p in plan.plots) Assert.IsTrue(Inside(p.at), $"{what}: a {p.type.name} at {p.at} outside the wall");
+            foreach (var a in plan.areas.Where(a => a.kind == CityOpen.Green)) Assert.AreEqual(!w.outsideAreas.Contains(a), Inside(a.at), $"{what}: the play green at {a.at} on the wrong side of the wall");
+            foreach (var p in plan.open) Assert.AreEqual(!w.outside.Contains(p), Inside(p.at), $"{what}: the open plot at {p.at} on the wrong side of the wall");
+            foreach (var p in plan.plots) Assert.AreEqual(!w.outside.Contains(p), Inside(p.at), $"{what}: a {p.type.name} at {p.at} on the wrong side of the wall");
             foreach (var f in plan.furniture) Assert.IsFalse(CityClear.AtTheWall(plan, f.at), $"{what}: a {f.kind} at {f.at} at the wall");
             if (plan.theme.id != "bone") continue;
             Assert.AreEqual(w.gates.Count > 0, CityWalls.GatesAtTheWall(plan), $"{what}: the jaw gate goes to the wall's gates when it has any");
@@ -283,11 +295,119 @@ public class CityWallTests
         }
     }
 
-    static IEnumerable<(Vector2 at, Vector2 front, float width, float depth, string kind)> WallToolRectangles(CityPlan plan)
+    [Test, Category("Long")]
+    public void HousesARoadLeadsOutToBeyondTheMainBuiltGroundStayOutsideAndTheirWalksGoThroughAGate()
     {
-        foreach (var p in plan.plots) yield return (p.at, p.front, p.width, p.depth, p.type.name);
-        foreach (var p in plan.open) yield return (p.at, p.front, p.width, p.depth, "open plot");
-        foreach (var a in plan.areas.Where(a => a.radius <= 0f)) yield return (a.at, a.front, a.width, a.depth, a.kind);
+        foreach (var (what, shape, plan) in Some(Outlying))
+        {
+            var w = plan.wall;
+            Assert.IsNotEmpty(w.outside, $"{what}: no houses outside");
+            var routes = new TownRoutes(new StreetGraph(TalkTowns.From(1, 0, plan), TalkSettings.Default)) { straightMetres = PeopleSettings.Default.straightWalkMetres };
+            int walks = 0, through = 0;
+            foreach (var q in w.outside)
+            {
+                Assert.IsFalse(w.Inside(q.at), $"{what}: the {q.type.name} at {q.at} counted outside is inside");
+                var path = routes.Walk(q.Building, plan.market, false);
+                walks++;
+                bool crossed = false;
+                for (int k = 1; k < path.Count; k++)
+                    foreach (var run in w.runs)
+                        foreach (var (a, b) in run.Segments())
+                            if (CityWalls.Cross(path[k - 1], path[k], a, b, out var x))
+                            {
+                                crossed = true;
+                                Assert.IsTrue(w.InAGate(x, 1f), $"{what}: the walk from the {q.type.name} at {q.at} to the market crosses the wall at {x}, not in a gate");
+                            }
+                if (crossed) through++;
+            }
+            Assert.Greater(through, 0, $"{what}: no walk from outside comes in through a gate");
+            TestContext.Out?.WriteLine($"{what}: {w.outside.Count} plots and {w.outsideAreas.Count} greens outside ({w.outside.Count(p => p.type.role == BuildingRole.House || p.type.role == BuildingRole.PoorHouse)} homes), {through} of {walks} walks to the market through a gate and the rest round the wall's end, the wall {w.Length:0} m");
+        }
+    }
+
+    [Test, Category("Long")]
+    public void EveryWalledCityHasAGateOnItsLandSideWhoseWayLeadsOutIntoTheIsland()
+    {
+        foreach (var (what, shape, plan) in Some(Walled))
+        {
+            var w = plan.wall;
+            var land = w.gates.Where(g => CityWalls.OnTheLandSide(w, g.at)).ToList();
+            Assert.IsNotEmpty(land, $"{what}: no gate on its land side");
+            Assert.IsTrue(land.Any(g => g.streets.Any(s => CityWalls.Along(s.way, 2f).Any(p => !w.Inside(p) && w.Nearest(p) >= 20f))), $"{what}: no land gate's way leads 20 m out from the wall");
+            TestContext.Out?.WriteLine($"{what}: {w.gates.Count} gates, {land.Count} on the land side{(w.landGate != null ? $", one laid with its lane of {w.landGate.Length:0} m" : "")}");
+        }
+    }
+
+    [Test, Category("Long")]
+    public void WhereNoRoadCrossesTheWallALandGateIsLaidWithALaneFromAStreetInsideOutToTheIslandsPaths()
+    {
+        foreach (var (what, shape, plan) in Some(NoRoadThrough))
+        {
+            var w = plan.wall;
+            float sea = CityShore.Line(shape, plan);
+            var kept = w.landGate;
+            CityStreet laid = null;
+            Assert.IsTrue(CityWalls.LandGate(shape, plan, w, sea, line =>
+            {
+                var way = WayFinder.Along(shape.Height, line, WayKind.Path);
+                way.halfWidth = CityLayouts.LaneHalf;
+                way.laid = true;
+                way.Seal();
+                return laid = new CityStreet { kind = CityStreetKind.Lane, rank = RoadRank.Lane, way = way };
+            }), $"{what}: no land gate laid");
+            Assert.AreSame(laid, w.landGate, what);
+            var pts = CityWalls.Along(laid.way, 1f).ToList();
+            Assert.IsTrue(w.Inside(pts[0]), $"{what}: the lane starts outside the wall");
+            Assert.IsTrue(plan.streets.Any(s => !s.island && s.way.Nearest(pts[0], out _) < 1f), $"{what}: the lane does not start on a street");
+            Assert.IsFalse(w.Inside(pts[pts.Count - 1]), $"{what}: the lane ends inside the wall");
+            int crossings = 0;
+            for (int k = 1; k < pts.Count; k++)
+                foreach (var run in w.runs)
+                    foreach (var (a, b) in run.Segments())
+                        if (CityWalls.Cross(pts[k - 1], pts[k], a, b, out var x))
+                        {
+                            crossings++;
+                            Assert.IsTrue(CityWalls.OnTheLandSide(w, x), $"{what}: the lane crosses the wall at {x}, not on its land side");
+                        }
+            Assert.AreEqual(1, crossings, $"{what}: the lane crosses the wall {crossings} times");
+            foreach (var p in pts)
+            {
+                Assert.IsFalse(CityWalls.Wet(shape, p, sea), $"{what}: the lane at {p} in the water");
+                Assert.AreNotEqual(IslandGround.Cliff, shape.GroundAt(p), $"{what}: the lane at {p} on a cliff");
+                foreach (var q in plan.plots.Concat(plan.open)) Assert.GreaterOrEqual(CityWalls.FromPlot(q, p), CityLayouts.LaneHalf, $"{what}: the lane at {p} across the {q.type.name} at {q.at}");
+            }
+            var end = pts[pts.Count - 1];
+            bool joins = plan.streets.Any(s => s.island && s.way.Nearest(end, out _) < 1f);
+            w.landGate = kept;
+            TestContext.Out?.WriteLine($"{what}: a lane of {laid.Length:0} m from {pts[0]} through the wall out to {end}, {(joins ? "on an island path" : $"{CityWalls.GateOut:0} m out")}");
+        }
+    }
+
+    [Test, Category("Long")]
+    public void AWallInSeveralRunsHasCoastalTowersOnlyAtItsTwoOutermostEndsTowardTheSea()
+    {
+        foreach (var (what, shape, plan) in Some(Walled))
+        {
+            var w = plan.wall;
+            Assert.LessOrEqual(w.towers.Count, 2, $"{what}: {w.towers.Count} towers");
+            if (w.seaEnds.Count == 0) continue;
+            Assert.AreEqual(2, w.towers.Count, $"{what}: ends at the sea with no tower but not two towers");
+            var inland = -plan.seaward.normalized;
+            float a = Vector2.SignedAngle(inland, w.towers[0].at - plan.market), b = Vector2.SignedAngle(inland, w.towers[1].at - plan.market);
+            foreach (var e in w.seaEnds)
+            {
+                float c = Vector2.SignedAngle(inland, e - plan.market);
+                Assert.IsTrue(c > Mathf.Min(a, b) && c < Mathf.Max(a, b), $"{what}: the end at the sea at {e} ({c:0} degrees) lies beyond the towers ({a:0}, {b:0})");
+            }
+            TestContext.Out?.WriteLine($"{what}: {w.runs.Count} runs, towers at {a:0} and {b:0} degrees from inland, {w.seaEnds.Count} ends at the sea between them with a pier");
+        }
+    }
+
+    static IEnumerable<(Vector2 at, Vector2 front, float width, float depth, string kind, bool outside)> WallToolRectangles(CityPlan plan)
+    {
+        foreach (var p in plan.plots) yield return (p.at, p.front, p.width, p.depth, p.type.name, plan.wall.outside.Contains(p));
+        foreach (var p in plan.open) yield return (p.at, p.front, p.width, p.depth, "open plot", plan.wall.outside.Contains(p));
+        foreach (var a in plan.areas.Where(a => a.radius <= 0f)) yield return (a.at, a.front, a.width, a.depth, a.kind, plan.wall.outsideAreas.Contains(a));
     }
 
     static float FromRectangle(Vector2 p, Vector2 at, Vector2 front, float width, float depth)

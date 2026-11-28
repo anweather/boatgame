@@ -173,7 +173,7 @@ public static class CityLayouts
         plan.slip = CityYard.Lay(shape, plan);
         CityShore.Raise(shape, plan);
         plan.doorQuays = CityYard.DoorQuays(shape, plan);
-        plan.wall = CityWalls.Lay(shape, plan);
+        plan.wall = CityWalls.Lay(shape, plan, line => w.Lay(line, CityStreetKind.Lane, RoadRank.Lane, null));
         GateSigns(w);
         Furnish(w);
         plan.people = CityPlans.Households(plan, seed);

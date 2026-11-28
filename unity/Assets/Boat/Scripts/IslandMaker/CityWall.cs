@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A great city's landward edge (C52, the owner: "walls that can go around the land part of the city ... we don't want walls at the waterfront"): a line round the city's built ground from shore to shore, laid after everything else is placed, a sweep of bearings from the market taking the farthest plot, square, green or street among the houses on each and standing off it by the kind's clear room, moved out to a ridge's crest or a cliff within reach (Follow), kept ShoreClear off the sea, a lake or a stream and WaterfrontClear off the waterfront, the quay and the yard, and cut where it would come nearer, enclosing a short street that ends outside (a stub) and opening a gate where a road leaves; each end of a run toward the shore (C55, the owner: "run to the water and end in a coastal tower") carried on down the ground to the high-water line (ToTheShore: the shortest way within ShoreTurnMost of its line that crosses no built ground, waterfront, stream, lake or other run, down a sea cliff of up to RockMost onto the rock at its foot, its last metres turned square onto the water) and ended in its kind's coastal tower (CityWallTower) standing at the water, an end that cannot reach the sea that way left where it is with its reason (CityWall.inland: a cliff, a stream, a higher sea cliff, the waterfront) or joined to a run within JoinReach; its kind is the theme's (WallStyle: the bone city's rib wall, the chalk city's bank and ditch; the rest open until the owner rules), and a town, a city under HousesLeast homes or one with under LengthLeast of landward side has none (CityWall.none says why).
+// A great city's landward edge (C52, the owner: "walls that can go around the land part of the city ... we don't want walls at the waterfront"): a line round the city's built ground from shore to shore, laid after everything else is placed, a sweep of bearings from the market taking the farthest plot, square, green or street among the houses on each and standing off it by the kind's clear room, moved out to a ridge's crest or a cliff within reach (Follow), kept ShoreClear off the sea, a lake or a stream and WaterfrontClear off the waterfront, the quay and the yard, and cut where it would come nearer, enclosing a short street that ends outside (a stub) and opening a gate where a road leaves; each end of a run toward the shore (C55, the owner: "run to the water and end in a coastal tower") carried on down the ground to the high-water line (ToTheShore: the shortest way within ShoreTurnMost of its line that crosses no built ground, waterfront, stream, lake or other run, down a sea cliff of up to RockMost onto the rock at its foot, its last metres turned square onto the water) and ended in its kind's coastal tower (CityWallTower) standing at the water, an end that cannot reach the sea that way left where it is with its reason (CityWall.inland: a cliff, a stream, a higher sea cliff, the waterfront) or joined to a run within JoinReach; its kind is the theme's (WallStyle: the bone city's rib wall, the chalk city's bank and ditch; the rest open until the owner rules), and a town, a city under HousesLeast homes or one with under LengthLeast of landward side has none (CityWall.none says why); and its line kept simple (C56, the owner: houses a road leads out to stay outside, every walled city has a gate inland): laid round the main built ground only (the built cover closed by MainClose and opened by MainReach), the houses BeyondReach beyond it that the first line would wrap left outside (CityWall.outside) with a gate where their road crosses, a land gate and its lane laid where no gate stands on the land side (LandGate), and only the two outermost ends toward the sea keeping a coastal tower (Flanks).
 public enum WallKind
 {
     Open,
@@ -91,6 +91,10 @@ public sealed class CityWall
     public readonly List<Vector2> piers = new();
     public readonly List<CityWallTower> towers = new();
     public readonly List<(Vector2 at, string why)> inland = new();
+    public readonly List<CityPlot> outside = new();
+    public readonly List<CityArea> outsideAreas = new();
+    public readonly List<Vector2> seaEnds = new();
+    public CityStreet landGate;
     public int stubs, ridges, cliffs, cut;
 
     public bool Stands => runs.Count > 0;
@@ -138,11 +142,12 @@ public sealed class CityWall
 
 public static class CityWalls
 {
-    public const int HousesLeast = 60, SmoothPasses = 10, FollowHalf = 5;
+    public const int HousesLeast = 60, SmoothPasses = 10, FollowHalf = 5, GateEvery = 3, RootPasses = 3;
     public const string Coastal = "coastal tower";
     public const float Step = 2f, ShoreClear = 10f, StreetPad = 1.5f, AmongHouses = 14f, LeaveReach = 30f, FollowMost = 20f, RidgeRise = 1f, Close = 30f, AreaShare = 0.15f;
     public const float RunLeast = 60f, LengthLeast = 200f, TownShare = 0.75f, PushStep = 0.5f, PushMost = 4f, GateApart = 4f, Hash = 8f, LandwardStep = 5f, LandwardReach = 60f;
     public const float ShoreReach = 120f, ShoreStep = 0.5f, ShoreTurn = 5f, ShoreTurnMost = 90f, ShoreTurnCost = 1f, ShoreBack = 10f, WaterfrontClear = 15f, CliffAcross = 15f, RockMost = 8f, CliffFoot = 2f, JoinReach = 40f, ApproachBack = 5f, ApproachMost = 20f, ObliqueCost = 12f;
+    public const float MainClose = 10f, OutsideClear = 1f, FitMost = 6f, CutSlack = 1.5f, MainReach = 30f, MainShare = 0.25f, BeyondReach = 20f, HugSlack = 2f, HugShare = 0.5f, GateFromEnd = 20f, GateInReach = 40f, GateOut = 30f, GatePathReach = 150f, GateTurnCost = 200f, GateSteepCost = 500f;
     static readonly float[] LandwardTurns = { 0f, 30f, -30f };
 
     public static readonly WallStyle Bone = new WallStyle
@@ -177,7 +182,7 @@ public static class CityWalls
         }
     }
 
-    public static CityWall Lay(IslandShape shape, CityPlan plan)
+    public static CityWall Lay(IslandShape shape, CityPlan plan, System.Func<List<Vector2>, CityStreet> lane = null)
     {
         var style = Of(plan.theme);
         var wall = new CityWall { style = style };
@@ -187,12 +192,93 @@ public static class CityWalls
         else if (plan.Houses < HousesLeast) wall.none = $"too small: {plan.Houses} homes, under {HousesLeast}";
         if (wall.none != null) return wall;
         float sea = CityShore.Line(shape, plan);
-        var built = BuiltGround(plan, style, out var loose);
-        var grid = new WallGrid(built, loose, Close + 40f);
-        grid.Fill(built);
-        built.AddRange(Stubs(grid, plan, loose, out wall.stubs));
-        grid.Fill(built);
+        var hash = Line(shape, plan, wall, null, sea, out var grid);
+        var beyond = Beyond(plan, wall, grid);
+        var first = grid;
+        bool roadsOut = wall.runs.Count > 0 && plan.streets.Exists(s => !s.island && s.kind != CityStreetKind.Bridge && Out(s));
+        bool Out(CityStreet s)
+        {
+            foreach (var p in Along(s.way, Step))
+                if (first.FromMain(p) > BeyondReach) return true;
+            return false;
+        }
+        for (int pass = 0; pass < RootPasses && (beyond.Count > 0 || roadsOut); pass++)
+        {
+            wall.runs.Clear();
+            wall.bounds.Clear();
+            wall.stubs = wall.ridges = wall.cliffs = wall.cut = 0;
+            hash = Line(shape, plan, wall, beyond, sea, out _, p => first.FromMain(p) > BeyondReach);
+            if (beyond.RemoveWhere(t => Crossed(wall, t)) == 0) break;
+        }
+        foreach (var q in plan.plots)
+            if (beyond.Contains(q)) wall.outside.Add(q);
+        foreach (var q in plan.open)
+            if (beyond.Contains(q)) wall.outside.Add(q);
+        foreach (var a in plan.areas)
+            if (beyond.Contains(a)) wall.outsideAreas.Add(a);
+        if (wall.Length < LengthLeast)
+        {
+            wall.none = wall.runs.Count == 0 ? "no landward side: its built ground meets the water all round" : $"too little landward side: {wall.Length:0} m";
+            wall.runs.Clear();
+            wall.bounds.Clear();
+            wall.outside.Clear();
+            wall.outsideAreas.Clear();
+            return wall;
+        }
+        foreach (var run in wall.runs)
+            if (!run.closed)
+            {
+                ToTheShore(shape, plan, wall, run, true, hash, sea);
+                ToTheShore(shape, plan, wall, run, false, hash, sea);
+            }
+        Flanks(plan, wall);
+        Gates(shape, plan, wall);
+        if (!wall.gates.Exists(g => OnTheLandSide(wall, g.at)) && LandGate(shape, plan, wall, sea, lane))
+        {
+            wall.gates.Clear();
+            Gates(shape, plan, wall);
+        }
+        foreach (var g in wall.gates)
+        {
+            wall.piers.Add(g.at + g.along * (g.width * 0.5f + style.pierWide * 0.5f));
+            wall.piers.Add(g.at - g.along * (g.width * 0.5f + style.pierWide * 0.5f));
+        }
+        foreach (var run in wall.runs)
+            if (!run.closed)
+            {
+                if (!wall.towers.Exists(t => t.run == run && t.atStart)) wall.piers.Add(run.line[0]);
+                if (!wall.towers.Exists(t => t.run == run && !t.atStart)) wall.piers.Add(run.line[run.line.Count - 1]);
+            }
+        return wall;
+    }
+
+    static Dictionary<long, List<Built>> Line(IslandShape shape, CityPlan plan, CityWall wall, HashSet<object> beyond, float sea, out WallGrid grid, System.Func<Vector2, bool> outer = null)
+    {
+        var style = wall.style;
+        var built = BuiltGround(plan, style, beyond, outer, out var loose, out var outlying, out var away);
+        grid = new WallGrid(built, loose, Close + 40f);
+        float room = style.Inner + style.clear;
+        grid.Fill(built, away, room, OutsideRoom(style) + Step);
+        built.AddRange(Stubs(grid, plan, loose, outlying, out wall.stubs));
+        grid.Fill(built, away, room, OutsideRoom(style) + Step);
         var hash = HashOf(built);
+        var against = HashOf(away);
+        var outsidePlots = new List<CityPlot>();
+        if (beyond != null)
+        {
+            foreach (var q in plan.plots)
+                if (beyond.Contains(q)) outsidePlots.Add(q);
+            foreach (var q in plan.open)
+                if (beyond.Contains(q)) outsidePlots.Add(q);
+        }
+        float outsideRoom = OutsideRoom(style);
+        bool Fits(Vector2 p)
+        {
+            if (TooNear(hash, p) || TooNear(against, p)) return false;
+            foreach (var q in outsidePlots)
+                if ((q.at - p).sqrMagnitude < 2500f && FromPlot(q, p) < outsideRoom) return false;
+            return true;
+        }
         var loops = grid.Outlines();
         float largest = 0f;
         foreach (var l in loops) largest = Mathf.Max(largest, Area(l));
@@ -206,13 +292,30 @@ public static class CityWalls
             for (int i = 0; i < line.Count; i++)
             {
                 var n = normals[i];
-                var p = line[i] + n * off[i];
+                float o = off[i];
+                while (o > 0f && TooNear(against, line[i] + n * o)) o = Mathf.Max(0f, o - PushStep);
+                var p = line[i] + n * o;
                 float pushed = 0f;
                 while (TooNear(hash, p) && pushed < PushMost)
                 {
                     pushed += PushStep;
                     p += n * PushStep;
                 }
+                if (!Fits(p))
+                    for (float r = PushStep; r <= FitMost; r += PushStep)
+                    {
+                        bool found = false;
+                        for (int k = 0; k < 32 && !found; k++)
+                        {
+                            var q = p + IslandShape.Compass(k * 11.25f) * r;
+                            if (Fits(q) && (samples.Count == 0 || (q - samples[samples.Count - 1].p).magnitude <= Step * 1.5f))
+                            {
+                                p = q;
+                                found = true;
+                            }
+                        }
+                        if (found) break;
+                    }
                 bool near = TooNear(hash, p);
                 if (near) wall.cut++;
                 if (follows[i] == "ridge") wall.ridges++;
@@ -224,32 +327,306 @@ public static class CityWalls
             wall.bounds.Add(bound);
             Runs(shape, wall, samples, wall.bounds.Count - 1);
         }
-        if (wall.Length < LengthLeast)
+        foreach (var x in away)
         {
-            wall.none = wall.runs.Count == 0 ? "no landward side: its built ground meets the water all round" : $"too little landward side: {wall.Length:0} m";
-            wall.runs.Clear();
-            wall.bounds.Clear();
-            return wall;
+            long key = Key(x.at, Hash);
+            if (!hash.TryGetValue(key, out var l)) hash[key] = l = new List<Built>();
+            l.Add(x);
         }
-        foreach (var run in wall.runs)
-            if (!run.closed)
-            {
-                ToTheShore(shape, plan, wall, run, true, hash, sea);
-                ToTheShore(shape, plan, wall, run, false, hash, sea);
-            }
-        Gates(shape, plan, wall);
-        foreach (var g in wall.gates)
+        return hash;
+    }
+
+    public static float OutsideRoom(WallStyle style) => style.Outer + OutsideClear;
+
+    static bool Crossed(CityWall wall, object thing)
+    {
+        float edge = wall.style.Outer + OutsideClear * 0.5f;
+        if (thing is CityPlot q)
         {
-            wall.piers.Add(g.at + g.along * (g.width * 0.5f + style.pierWide * 0.5f));
-            wall.piers.Add(g.at - g.along * (g.width * 0.5f + style.pierWide * 0.5f));
+            foreach (var run in wall.runs)
+                foreach (var (a, b) in run.Segments())
+                    for (float t = 0f; t < 1f; t += 0.25f)
+                    {
+                        var p = Vector2.Lerp(a, b, t);
+                        if ((p - q.at).sqrMagnitude < 2500f && FromPlot(q, p) < edge) return true;
+                    }
+            return false;
         }
-        foreach (var run in wall.runs)
-            if (!run.closed)
+        foreach (var p in AreaPoints((CityArea)thing))
+            if (wall.Nearest(p) < edge) return true;
+        return false;
+    }
+
+    static List<(object thing, List<Vector2> points)> Things(CityPlan plan)
+    {
+        var things = new List<(object, List<Vector2>)>();
+        foreach (var q in plan.plots) things.Add((q, new List<Vector2>(q.Points(Step))));
+        foreach (var q in plan.open) things.Add((q, new List<Vector2>(q.Points(Step))));
+        foreach (var a in plan.areas) things.Add((a, new List<Vector2>(AreaPoints(a))));
+        return things;
+    }
+
+    static float Apart(List<Vector2> a, List<Vector2> b)
+    {
+        float best = float.MaxValue;
+        foreach (var p in a)
+            foreach (var q in b) best = Mathf.Min(best, (p - q).sqrMagnitude);
+        return Mathf.Sqrt(best);
+    }
+
+    static HashSet<object> Beyond(CityPlan plan, CityWall wall, WallGrid grid)
+    {
+        var beyond = new HashSet<object>();
+        if (wall.runs.Count == 0) return beyond;
+        grid.Main(MainReach);
+        var things = Things(plan);
+        var from = new float[things.Count];
+        var candidates = new List<int>();
+        for (int i = 0; i < things.Count; i++)
+        {
+            from[i] = float.MaxValue;
+            foreach (var p in things[i].points) from[i] = Mathf.Min(from[i], grid.FromMain(p));
+            if (from[i] > BeyondReach) candidates.Add(i);
+        }
+        if (candidates.Count == 0) return beyond;
+        float gap = (wall.style.Inner + wall.style.clear) * 2f + StreetPad;
+        var parent = new int[candidates.Count];
+        for (int i = 0; i < parent.Length; i++) parent[i] = i;
+        int Find(int i)
+        {
+            while (parent[i] != i) i = parent[i] = parent[parent[i]];
+            return i;
+        }
+        for (int i = 0; i < candidates.Count; i++)
+            for (int j = i + 1; j < candidates.Count; j++)
+                if (Apart(things[candidates[i]].points, things[candidates[j]].points) < Close) parent[Find(i)] = Find(j);
+        float hug = wall.style.Inner + wall.style.clear + PushMost + HugSlack;
+        var groups = new Dictionary<int, (int all, int hugged)>();
+        for (int i = 0; i < candidates.Count; i++)
+        {
+            float nearest = float.MaxValue;
+            foreach (var p in things[candidates[i]].points) nearest = Mathf.Min(nearest, wall.Nearest(p));
+            int root = Find(i);
+            groups.TryGetValue(root, out var g);
+            groups[root] = (g.all + 1, g.hugged + (nearest <= hug ? 1 : 0));
+        }
+        var taken = new List<int>();
+        for (int i = 0; i < candidates.Count; i++)
+        {
+            var g = groups[Find(i)];
+            if (g.hugged >= g.all * HugShare) taken.Add(candidates[i]);
+        }
+        var isTaken = new bool[things.Count];
+        foreach (int i in taken) isTaken[i] = true;
+        for (bool grew = true; grew;)
+        {
+            grew = false;
+            for (int i = 0; i < things.Count; i++)
             {
-                if (run.shoreStart == 0) wall.piers.Add(run.line[0]);
-                if (run.shoreEnd == 0) wall.piers.Add(run.line[run.line.Count - 1]);
+                if (isTaken[i] || from[i] <= 0f) continue;
+                foreach (int j in taken)
+                    if (Apart(things[i].points, things[j].points) < gap)
+                    {
+                        isTaken[i] = true;
+                        taken.Add(i);
+                        grew = true;
+                        break;
+                    }
             }
-        return wall;
+        }
+        float apart = wall.style.Inner + wall.style.clear + OutsideRoom(wall.style) + CutSlack;
+        var roads = new List<(Vector2 at, float reach)>();
+        foreach (var s in plan.streets)
+            if (!s.island && s.kind != CityStreetKind.Bridge)
+                foreach (var p in Along(s.way, Step))
+                    if (grid.FromMain(p) <= BeyondReach) roads.Add((p, s.way.halfWidth + StreetPad + apart));
+        for (bool back = true; back;)
+        {
+            back = false;
+            for (int i = 0; i < things.Count; i++)
+            {
+                if (!isTaken[i]) continue;
+                foreach (var (at, reach) in roads)
+                {
+                    if ((things[i].points[0] - at).sqrMagnitude > 10000f) continue;
+                    foreach (var p in things[i].points)
+                        if ((p - at).sqrMagnitude < reach * reach)
+                        {
+                            isTaken[i] = false;
+                            break;
+                        }
+                    if (!isTaken[i]) break;
+                }
+                if (!isTaken[i])
+                {
+                    back = true;
+                    continue;
+                }
+                for (int j = 0; j < things.Count; j++)
+                    if (!isTaken[j] && (things[i].points[0] - things[j].points[0]).sqrMagnitude < 10000f && Apart(things[i].points, things[j].points) < apart)
+                    {
+                        isTaken[i] = false;
+                        back = true;
+                        break;
+                    }
+            }
+        }
+        for (int i = 0; i < things.Count; i++)
+            if (isTaken[i]) beyond.Add(things[i].thing);
+        return beyond;
+    }
+
+    static void Flanks(CityPlan plan, CityWall wall)
+    {
+        if (wall.towers.Count <= 2) return;
+        var inland = plan.seaward.sqrMagnitude > 1e-6f ? -plan.seaward.normalized : (plan.market - plan.quay).normalized;
+        CityWallTower lo = null, hi = null;
+        float least = float.MaxValue, most = float.MinValue;
+        foreach (var t in wall.towers)
+        {
+            float a = Vector2.SignedAngle(inland, t.at - plan.market);
+            if (a < least)
+            {
+                least = a;
+                lo = t;
+            }
+            if (a > most)
+            {
+                most = a;
+                hi = t;
+            }
+        }
+        foreach (var t in wall.towers)
+            if (t != lo && t != hi) wall.seaEnds.Add(t.at);
+        wall.towers.RemoveAll(t => t != lo && t != hi);
+    }
+
+    public static bool OnTheLandSide(CityWall wall, Vector2 p)
+    {
+        float best = float.MaxValue;
+        bool land = false;
+        foreach (var run in wall.runs)
+        {
+            int k = 0;
+            foreach (var (a, b) in run.Segments())
+            {
+                float d = Segment(p, a, b);
+                if (d < best)
+                {
+                    best = d;
+                    land = !run.ToTheShore(k);
+                }
+                k++;
+            }
+        }
+        return land;
+    }
+
+    public static bool LandGate(IslandShape shape, CityPlan plan, CityWall wall, float sea, System.Func<List<Vector2>, CityStreet> lane)
+    {
+        if (lane == null) return false;
+        var inner = new List<Vector2>();
+        var paths = new List<Vector2>();
+        foreach (var s in plan.streets)
+        {
+            if (s.kind == CityStreetKind.Bridge) continue;
+            foreach (var p in Along(s.way, Step))
+                if (s.island) paths.Add(p);
+                else if (wall.Inside(p)) inner.Add(p);
+        }
+        float room = CityLayouts.LaneHalf + StreetPad;
+        bool Walkable(Vector2 a, Vector2 b, CityWallRun self, int at)
+        {
+            float len = (b - a).magnitude;
+            for (float t = 0f; t <= len; t += 1f)
+            {
+                var p = Vector2.Lerp(a, b, len > 0f ? t / len : 0f);
+                if (Wet(shape, p, sea) || shape.GroundAt(p) == IslandGround.River || shape.GroundAt(p) == IslandGround.Cliff || NearTheWaterfront(plan, p)) return false;
+                foreach (var q in plan.plots)
+                    if ((q.at - p).sqrMagnitude < 900f && FromPlot(q, p) < room) return false;
+                foreach (var q in plan.open)
+                    if ((q.at - p).sqrMagnitude < 900f && FromPlot(q, p) < room) return false;
+            }
+            foreach (var run in wall.runs)
+            {
+                int k = 0;
+                foreach (var (p, q) in run.Segments())
+                {
+                    if (!(run == self && Mathf.Abs(k - at) <= 2) && Cross(a, b, p, q, out _)) return false;
+                    k++;
+                }
+            }
+            return true;
+        }
+        var choices = new List<(float cost, List<Vector2> line)>();
+        foreach (var run in wall.runs)
+        {
+            int n = run.line.Count, edge = Mathf.RoundToInt(GateFromEnd / Step);
+            int first = run.closed ? 0 : run.shoreStart + edge, last = run.closed ? n - 1 : n - 1 - run.shoreEnd - edge;
+            for (int i = first; i <= last; i += GateEvery)
+            {
+                var p = run.line[i];
+                var d = run.line[Mathf.Min(n - 1, i + 1)] - run.line[Mathf.Max(0, i - 1)];
+                if (d.sqrMagnitude < 1e-6f) continue;
+                d = d.normalized;
+                var outward = new Vector2(d.y, -d.x);
+                if (wall.Inside(p + outward * (wall.style.Outer + 2f))) outward = -outward;
+                var inside = p - outward * (wall.style.Inner + room + 1f);
+                var outside = p + outward * (wall.style.Outer + room + 1f);
+                if (wall.Inside(outside) || !wall.Inside(inside)) continue;
+                Vector2 from = default;
+                float fromLen = GateInReach;
+                foreach (var q in inner)
+                {
+                    float l = (q - inside).magnitude;
+                    if (l < fromLen && Walkable(q, inside, run, i))
+                    {
+                        fromLen = l;
+                        from = q;
+                    }
+                }
+                if (fromLen >= GateInReach) continue;
+                var to = outside + outward * GateOut;
+                float toLen = GateOut;
+                bool joins = false;
+                foreach (var q in paths)
+                {
+                    float l = (q - outside).magnitude;
+                    if (l < GatePathReach && !wall.Inside(q) && Vector2.Dot(q - outside, outward) > 0f && (!joins || l < toLen) && Walkable(outside, q, run, i))
+                    {
+                        to = q;
+                        toLen = l;
+                        joins = true;
+                    }
+                }
+                if (!joins && !Walkable(outside, to, run, i)) continue;
+                if (!Walkable(inside, outside, run, i)) continue;
+                float toward = p.sqrMagnitude > 1e-6f ? Vector2.Dot(outward, -p.normalized) : 0f;
+                float steep = 0f;
+                var line = new List<Vector2> { from, inside, outside, to };
+                for (int k = 1; k < line.Count; k++)
+                {
+                    float len = (line[k] - line[k - 1]).magnitude;
+                    for (float t = 0f; t + 1f <= len; t += 2f)
+                    {
+                        var a = Vector2.Lerp(line[k - 1], line[k], t / len);
+                        var b = Vector2.Lerp(line[k - 1], line[k], Mathf.Min(len, t + 2f) / len);
+                        steep = Mathf.Max(steep, Mathf.Abs(shape.Height(b) - shape.Height(a)) / Mathf.Max(0.1f, (b - a).magnitude));
+                    }
+                }
+                float cost = fromLen + toLen + GateTurnCost * (1f - toward) + GateSteepCost * steep;
+                choices.Add((cost, line));
+            }
+        }
+        choices.Sort((x, y) => x.cost.CompareTo(y.cost));
+        foreach (var (cost, line) in choices)
+        {
+            var s = lane(line);
+            if (s == null) continue;
+            wall.landGate = s;
+            return true;
+        }
+        return false;
     }
 
     static void ToTheShore(IslandShape shape, CityPlan plan, CityWall wall, CityWallRun run, bool atStart, Dictionary<long, List<Built>> hash, float sea)
@@ -651,45 +1028,33 @@ public static class CityWalls
         return smooth;
     }
 
-    static List<Built> BuiltGround(CityPlan plan, WallStyle style, out List<(CityStreet street, Vector2 at, bool end)> loose)
+    static List<Built> BuiltGround(CityPlan plan, WallStyle style, HashSet<object> beyond, System.Func<Vector2, bool> outer, out List<(CityStreet street, Vector2 at, bool end)> loose, out System.Func<Vector2, bool> outlying, out List<Built> away)
     {
         float pad = style.Inner + style.clear;
         var built = new List<Built>();
+        away = new List<Built>();
         var houses = new Dictionary<long, List<Vector2>>();
-        void Mark(Vector2 p)
+        var far = new Dictionary<long, List<Vector2>>();
+        void Mark(Dictionary<long, List<Vector2>> into, Vector2 p)
         {
             long key = Key(p, Hash);
-            if (!houses.TryGetValue(key, out var l)) houses[key] = l = new List<Vector2>();
+            if (!into.TryGetValue(key, out var l)) into[key] = l = new List<Vector2>();
             l.Add(p);
         }
-        foreach (var q in plan.plots)
-            foreach (var p in q.Points(Step))
+        foreach (var (thing, points) in Things(plan))
+            foreach (var p in points)
             {
+                if (beyond != null && beyond.Contains(thing))
+                {
+                    Mark(far, p);
+                    away.Add(new Built(p, OutsideRoom(style)));
+                    continue;
+                }
                 built.Add(new Built(p, pad));
-                Mark(p);
+                Mark(houses, p);
             }
-        foreach (var q in plan.open)
-            foreach (var p in q.Points(Step))
-            {
-                built.Add(new Built(p, pad));
-                Mark(p);
-            }
-        foreach (var a in plan.areas)
-            foreach (var p in AreaPoints(a))
-            {
-                built.Add(new Built(p, pad));
-                Mark(p);
-            }
-        bool AmongThem(Vector2 p)
-        {
-            int cx = Mathf.FloorToInt(p.x / Hash), cy = Mathf.FloorToInt(p.y / Hash), reach = Mathf.CeilToInt(AmongHouses / Hash);
-            for (int dy = -reach; dy <= reach; dy++)
-                for (int dx = -reach; dx <= reach; dx++)
-                    if (houses.TryGetValue(((long)(cx + dx) << 32) ^ (uint)(cy + dy), out var l))
-                        foreach (var q in l)
-                            if ((q - p).sqrMagnitude < AmongHouses * AmongHouses) return true;
-            return false;
-        }
+        outlying = p => Among(far, p);
+        bool AmongThem(Vector2 p) => Among(houses, p);
         loose = new List<(CityStreet, Vector2, bool)>();
         foreach (var s in plan.streets)
         {
@@ -697,11 +1062,22 @@ public static class CityWalls
             for (int k = 0; k < along.Count; k++)
             {
                 var p = along[k];
-                if (AmongThem(p) || !s.island && (s.rank != RoadRank.Major || (p - plan.market).magnitude <= plan.radius)) built.Add(new Built(p, s.way.halfWidth + style.Inner + StreetPad));
+                if (!outlying(p) && (AmongThem(p) || !s.island && (outer == null || !outer(p)) && (s.rank != RoadRank.Major || (p - plan.market).magnitude <= plan.radius))) built.Add(new Built(p, s.way.halfWidth + style.Inner + StreetPad));
                 else loose.Add((s, p, k == 0 || k == along.Count - 1));
             }
         }
         return built;
+    }
+
+    static bool Among(Dictionary<long, List<Vector2>> houses, Vector2 p)
+    {
+        int cx = Mathf.FloorToInt(p.x / Hash), cy = Mathf.FloorToInt(p.y / Hash), reach = Mathf.CeilToInt(AmongHouses / Hash);
+        for (int dy = -reach; dy <= reach; dy++)
+            for (int dx = -reach; dx <= reach; dx++)
+                if (houses.TryGetValue(((long)(cx + dx) << 32) ^ (uint)(cy + dy), out var l))
+                    foreach (var q in l)
+                        if ((q - p).sqrMagnitude < AmongHouses * AmongHouses) return true;
+        return false;
     }
 
     static IEnumerable<Vector2> AreaPoints(CityArea a)
@@ -782,7 +1158,7 @@ public static class CityWalls
         return true;
     }
 
-    static List<Built> Stubs(WallGrid grid, CityPlan plan, List<(CityStreet street, Vector2 at, bool end)> loose, out int enclosed)
+    static List<Built> Stubs(WallGrid grid, CityPlan plan, List<(CityStreet street, Vector2 at, bool end)> loose, System.Func<Vector2, bool> outlying, out int enclosed)
     {
         var outside = new List<(CityStreet street, Vector2 at, bool end)>();
         var kept = new List<Built>();
@@ -817,7 +1193,7 @@ public static class CityWalls
         for (int i = 0; i < outside.Count; i++)
         {
             var p = outside[i].at;
-            bool far = outside[i].end && grid.FromBuilt(p) > LeaveReach;
+            bool far = outside[i].end && grid.FromBuilt(p) > LeaveReach || outlying(p);
             int root = Find(i);
             leaves[root] = (leaves.TryGetValue(root, out bool l) && l) || far;
         }
@@ -871,7 +1247,31 @@ public static class CityWalls
             into.width = hi - lo;
             if (!into.streets.Contains(x.street)) into.streets.Add(x.street);
         }
-        foreach (var g in wall.gates) g.foot = shape.Height(g.at);
+        foreach (var g in wall.gates)
+        {
+            g.at = OnTheLine(wall, g.at);
+            g.foot = shape.Height(g.at);
+        }
+    }
+
+    static Vector2 OnTheLine(CityWall wall, Vector2 p)
+    {
+        float best = float.MaxValue;
+        var on = p;
+        foreach (var run in wall.runs)
+            foreach (var (a, b) in run.Segments())
+            {
+                var ab = b - a;
+                float t = ab.sqrMagnitude > 1e-6f ? Mathf.Clamp01(Vector2.Dot(p - a, ab) / ab.sqrMagnitude) : 0f;
+                var q = a + ab * t;
+                float d = (q - p).sqrMagnitude;
+                if (d < best)
+                {
+                    best = d;
+                    on = q;
+                }
+            }
+        return on;
     }
 
     public static bool Cross(Vector2 a, Vector2 b, Vector2 p, Vector2 q, out Vector2 at)
@@ -900,7 +1300,8 @@ public static class CityWalls
         readonly Vector2 origin;
         readonly int nx, ny;
         readonly bool[] inside;
-        float[] near;
+        bool[] closed;
+        float[] near, main;
 
         public WallGrid(List<Built> built, List<(CityStreet street, Vector2 at, bool end)> loose, float margin)
         {
@@ -930,9 +1331,53 @@ public static class CityWalls
             return i >= 0 && j >= 0 && i < nx && j < ny ? near[j * nx + i] : float.MaxValue;
         }
 
+        public float FromMain(Vector2 p)
+        {
+            int i = Mathf.FloorToInt((p.x - origin.x) / Step), j = Mathf.FloorToInt((p.y - origin.y) / Step);
+            return main != null && i >= 0 && j >= 0 && i < nx && j < ny ? main[j * nx + i] : float.MaxValue;
+        }
+
+        public void Main(float reach)
+        {
+            var outer = new bool[nx * ny];
+            for (int k = 0; k < outer.Length; k++) outer[k] = !closed[k];
+            var fromOut = Distance(outer);
+            var core = new bool[nx * ny];
+            for (int k = 0; k < core.Length; k++) core[k] = fromOut[k] > reach;
+            var fromCore = Distance(core);
+            var opened = new bool[nx * ny];
+            for (int k = 0; k < opened.Length; k++) opened[k] = closed[k] && fromCore[k] <= reach;
+            var part = new int[nx * ny];
+            var sizes = new List<int> { 0 };
+            var queue = new Queue<int>();
+            for (int k = 0; k < opened.Length; k++)
+            {
+                if (!opened[k] || part[k] != 0) continue;
+                int label = sizes.Count, size = 0;
+                part[k] = label;
+                queue.Enqueue(k);
+                while (queue.Count > 0)
+                {
+                    int c = queue.Dequeue(), i = c % nx, j = c / nx;
+                    size++;
+                    foreach (int o in new[] { i > 0 ? c - 1 : -1, i < nx - 1 ? c + 1 : -1, j > 0 ? c - nx : -1, j < ny - 1 ? c + nx : -1 })
+                        if (o >= 0 && opened[o] && part[o] == 0)
+                        {
+                            part[o] = label;
+                            queue.Enqueue(o);
+                        }
+                }
+                sizes.Add(size);
+            }
+            int largest = 0;
+            foreach (int z in sizes) largest = Mathf.Max(largest, z);
+            for (int k = 0; k < opened.Length; k++) opened[k] = opened[k] && sizes[part[k]] >= largest * MainShare;
+            main = Distance(opened);
+        }
+
         public bool Inside(Vector2 p) => In(Mathf.FloorToInt((p.x - origin.x) / Step), Mathf.FloorToInt((p.y - origin.y) / Step));
 
-        public void Fill(List<Built> built)
+        bool[] Cover(List<Built> built)
         {
             var seed = new bool[nx * ny];
             foreach (var b in built)
@@ -942,11 +1387,47 @@ public static class CityWalls
                     for (int i = Mathf.Max(0, Mathf.FloorToInt(fx - r)); i <= Mathf.Min(nx - 1, Mathf.CeilToInt(fx + r)); i++)
                         if ((i - fx) * (i - fx) + (j - fy) * (j - fy) <= r * r) seed[j * nx + i] = true;
             }
-            near = Distance(seed);
+            return seed;
+        }
+
+        bool[] Cells(List<Built> built)
+        {
+            var at = new bool[nx * ny];
+            foreach (var b in built)
+            {
+                int i = Mathf.FloorToInt((b.at.x - origin.x) / Step), j = Mathf.FloorToInt((b.at.y - origin.y) / Step);
+                if (i >= 0 && j >= 0 && i < nx && j < ny) at[j * nx + i] = true;
+            }
+            return at;
+        }
+
+        public void Fill(List<Built> built, List<Built> away, float room, float awayRoom)
+        {
+            var mine = Cover(built);
+            var kept = Cover(away);
+            near = Distance(mine);
+            var seed = new bool[nx * ny];
+            for (int k = 0; k < seed.Length; k++) seed[k] = mine[k] || kept[k];
+            var all = away.Count > 0 ? Distance(seed) : near;
             var beyond = new bool[nx * ny];
-            for (int k = 0; k < beyond.Length; k++) beyond[k] = near[k] > Close;
+            for (int k = 0; k < beyond.Length; k++) beyond[k] = all[k] > Close;
             var far = Distance(beyond);
             for (int k = 0; k < inside.Length; k++) inside[k] = seed[k] || far[k] > Close;
+            var grown = new bool[nx * ny];
+            for (int k = 0; k < grown.Length; k++) grown[k] = !(all[k] <= MainClose);
+            var shrink = Distance(grown);
+            closed = new bool[nx * ny];
+            for (int k = 0; k < closed.Length; k++) closed[k] = shrink[k] > MainClose;
+            if (away.Count > 0)
+            {
+                var fromMine = Distance(Cells(built));
+                var fromAway = Distance(Cells(away));
+                for (int k = 0; k < inside.Length; k++)
+                {
+                    kept[k] = kept[k] && !mine[k];
+                    if (kept[k] || !mine[k] && fromMine[k] - room > fromAway[k] - awayRoom) inside[k] = false;
+                }
+            }
             var reached = new bool[nx * ny];
             var queue = new Queue<int>();
             void Reach(int i, int j)
@@ -967,6 +1448,8 @@ public static class CityWalls
                 Reach(0, j);
                 Reach(nx - 1, j);
             }
+            for (int k = 0; k < kept.Length; k++)
+                if (kept[k]) Reach(k % nx, k / nx);
             while (queue.Count > 0)
             {
                 int k = queue.Dequeue(), i = k % nx, j = k / nx;
