@@ -145,6 +145,12 @@ try {
       const apart = (a, b) => (a && b ? Math.hypot(a[0] - b[0], a[1] - b[1]).toFixed(2) : 'not seen');
       console.log(`the city walk: the host ${h.reached ? 'reached' : 'did NOT reach'} ${h.street ?? '?'}, the guest ${c.reached ? 'reached' : 'did NOT reach'} ${c.street ?? '?'}; the host where the guest sees it ${apart(h.me, c.other)} m off its own, the guest where the host sees it ${apart(c.me, h.other)} m off its own; the two ${apart(h.me, c.me)} m apart`);
       if (!h.reached || !c.reached || h.street !== c.street || !c.other || !h.other) code = 1;
+      const crowd = (log) => new Map(reports.linesOf(log).map((l) => l.match(/CITY CROWD person (\d+) at ([\d.]+) s: \(([-\d.]+), ([-\d.]+)\)/)).filter(Boolean).map((m) => [`${m[1]}@${m[2]}`, [Number(m[3]), Number(m[4])]]));
+      const hc = crowd(logs.host), cc = crowd(logs.client);
+      const both = [...hc.keys()].filter((k) => cc.has(k));
+      const most = both.reduce((m, k) => Math.max(m, Math.hypot(hc.get(k)[0] - cc.get(k)[0], hc.get(k)[1] - cc.get(k)[1])), 0);
+      console.log(`the city's people: ${hc.size} places said by the host, ${cc.size} by the guest, ${both.length} of the same person at the same instant on both, the most apart ${most.toFixed(3)} m${both.length ? ` (${both.slice(0, 3).join(', ')} ...)` : ''}`);
+      if (both.length === 0 || most >= 0.5) code = 1;
     }
     for (const l of reports.events(logs, out, path.sep)) console.log(l);
   }
