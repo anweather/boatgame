@@ -285,6 +285,7 @@ Shown that today's world (seed 1) has no bone city and that the chalk city, Rik,
 - **Lingering at the day's end (the user, 2026-11-28):** "Yes, that's fine": people may linger out of doors up to an hour and a quarter past bedtime.
 - **Cliff-top towers by one rule (the user, 2026-11-28):** "Keep all four": Rik, Perinen, Zehor and Ken.
 - **The wall and its cliff-top tower (the user, 2026-11-28):** "No, the cliff is the wall": the wall stops at the cliff's foot, the tower stands alone on top.
+- **A wall end above low terraces to a beach (the user, 2026-11-28):** "Carry it down to the water": Tonos's wall steps down its terraces to a coastal tower at the beach.
 - **A path from the street to each house's door.** "The connection from the road to the house is a little weird too, we need a path or something that goes from the road to the houses" (C51).
 - **The streets have a surface worth looking at.** "Some more texture to the road ... more interesting than just a white and grey slab ... since it's the bone city maybe the road is made of pieces of bone in a cobblestone effect." Each city's streets are paved in its own stuff (C51 for bone).
 - **Plants in the city.** "Some sort of flora in the city itself, maybe people have in front of their house a plant or something, doesn't need to be huge ... not every house has plants ... some variety who has what plants ... or if they have plants at all." The island's own plants, by the seed a house (C51).
