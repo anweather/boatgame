@@ -1,11 +1,13 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The city's doors and furnished rooms measured (C64; tools/measure/city/doors.mjs and tools/make/net.mjs's citydoors): LookIn opens a building's first doorway and gives an eye in its inner end looking at the place to stand in its room (a room pictured from its door); Film, at FilmHour, walks LanePoints of the lane with the most houses as a player's own feet go, then the walk-in's own way (CityWalk.WalkInto) into FilmedKinds (a kelp hut, a low rib house, a tall one with its back room, the oil seller): each door opened by hand, in, against its walls and its nearest solid piece, out, and last a locked door pushed and walked into, logging each (CITY FILM); a game started with -city-doors-test (two machines) has the crew member open the nearest home door to the market that is shut and unlocked by hand at a shared moment, each machine saying every SaysEvery what it sees of that door (CITY DOOR TEST), beside CityIndoorsShown's CITY DOORS lines.
+// The city's doors and furnished rooms measured (C64; tools/measure/city/doors.mjs and tools/make/net.mjs's citydoors): LookIn opens a building's first doorway and gives an eye in its inner end looking at the place to stand in its room (a room pictured from its door); Film, at FilmHour, walks LanePoints of the lane with the most houses as a player's own feet go, then the walk-in's own way (CityWalk.WalkInto) into FilmedKinds (a kelp hut, a low rib house, a tall one with its back room, the oil seller): each door opened by hand, in, against its walls and its nearest solid piece, out, and last a locked door pushed and walked into, logging each (CITY FILM); C66: then, at DuskHour, into a tall rib house (DuskKinds), and last the lane looked down from where the film's walk began with every other doorway along it opened (DownTheLane: the far ones dark, the near ones open); a game started with -city-doors-test (two machines) has the crew member open the nearest home door to the market that is shut and unlocked by hand at a shared moment, each machine saying every SaysEvery what it sees of that door (CITY DOOR TEST), beside CityIndoorsShown's CITY DOORS lines.
 public static class CityDoorsFilm
 {
     public const int LanePoints = 8;
     public const string TestFlag = "-city-doors-test", FilmFlag = "-city-doors-film";
+    public static readonly string[] DuskKinds = { "rib house 1" };
+    public const float DuskHour = 18.6f, LaneDoorsWithin = 12f, LaneLookFor = 6f, LaneLooksAlong = 60f;
     public const float FilmHour = 10.5f, StuckUnder = 0.3f, StuckFor = 3f, Settles = 0.5f;
     public const float Before = 5f, Reach = 0.25f, WalkFor = 15f, LookFor = 1.2f, SaysEvery = 2f, TestAfter = 40f, InTheDoor = 0.25f;
 
@@ -222,9 +224,50 @@ public static class CityDoorsFilm
         yield return CityWalk.WalkInto(c);
         CityWalk.onlyKinds = null;
         foreach (var line in CityWalk.walkedInSaid) Say(line);
+        Hour(DuskHour);
+        CityWalk.onlyKinds = new HashSet<string>(DuskKinds);
+        yield return CityWalk.WalkInto(c);
+        CityWalk.onlyKinds = null;
+        foreach (var line in CityWalk.walkedInSaid) Say("at dusk: " + line);
+        Hour(FilmHour);
+        yield return DownTheLane(c, lane);
         s.TestLook(() => null);
         s.TestMove(Vector2.zero);
         filming = false;
+    }
+
+    static System.Collections.IEnumerator DownTheLane(CityScene c, CityStreet lane)
+    {
+        var doors = CityIndoorsShown.Instance;
+        var s = Sailor.Mine;
+        int start = Mathf.Max(0, lane.way.points.Count / 2 - LanePoints);
+        var a = lane.way.points[start];
+        var b = lane.way.points[lane.way.points.Count - 1];
+        for (int i = start; i < lane.way.points.Count; i++)
+            if ((new Vector2(lane.way.points[i].x - a.x, lane.way.points[i].z - a.z)).magnitude >= LaneLooksAlong)
+            {
+                b = lane.way.points[i];
+                break;
+            }
+        var from = c.World(new Vector3(a.x, c.GroundLocal(new Vector2(a.x, a.z)), a.z));
+        var to = c.World(new Vector3(b.x, c.GroundLocal(new Vector2(b.x, b.z)), b.z));
+        int opened = 0;
+        foreach (var d in doors.Indoors.doorways)
+        {
+            if (d.store || d.index % 2 != 0) continue;
+            foreach (var q in lane.way.points)
+                if ((new Vector2(q.x, q.z) - d.at).sqrMagnitude < LaneDoorsWithin * LaneDoorsWithin)
+                {
+                    doors.Indoors.Swung(d.index, true, CityIndoors.Code(doors.UnderNow(d.index)));
+                    opened++;
+                    break;
+                }
+        }
+        Cut(from, to);
+        s.TestLook(() => to + Vector3.up * 1.4f);
+        float until = GameClock.Time + LaneLookFor;
+        while (GameClock.Time < until) yield return null;
+        Say(string.Format(System.Globalization.CultureInfo.InvariantCulture, "looked down {0} from where the walk began, {1:0} m along it, {2} doorways along it opened", lane.name, (to - from).magnitude, opened));
     }
 
     static System.Collections.IEnumerator Timed(CityScene c)

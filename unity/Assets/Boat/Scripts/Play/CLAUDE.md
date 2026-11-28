@@ -268,6 +268,11 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   reads both wrists. Holding, rowing, climbing and steering were already a hand to each trigger; the bumpers do nothing there. The bumpers
   still trim the sail at the helm (`Helm`), where the hands are full.
 
+- **A hand to what it pushes (C66, `Sailor.Touch`, on `IHere`):** a thing pushed by a hand (the city's door leaves) asks
+  for the hand that closed to go to the point it touched, on its transform, for a time: the hand eases out from the
+  body over `TouchIn`, follows that point (at most the arm's reach from the shoulder) and eases back over `TouchOut`;
+  only one's own robot body shows it (not sent to the others).
+
 ### What the screen shows
 
 - The aim ring on what a hand can take, with its grab icon (`HelmHud.Dot`,

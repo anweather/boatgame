@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The city's doors and furnished rooms (C64), in the open Editor's Play mode: the city's own scene laid, its people made and its doors and rooms (CityIndoorsShown) made, the hour set (--hour, 16.5 by default); its doorways, rooms and furnishing's triangles said; --checks (C66): the buildings whose floor the grass grows through and the doorways something crosses (CityChecks); --rooms (C66: each with the furniture's mean brightness, the picture taken again with the rooms' pieces hidden and the pixels that changed averaged; --night <hour> one more of each kind at that hour, the first of the four whose hearth or lamp burns then): four rooms of each furnished kind nearest the market (a rib house by each of its forms) pictured from just outside their door, opened for the picture (<folder>/rooms/<kind>-<n>.png, what each holds said); --lane (C66): the doorway nearest the middle of the lane with the most houses that looks out 62 m clear, opened, and every other doorway within 120 m of it, pictured from straight before it 60, 40, 25, 15, 8 and 4 m off (<folder>/lane/doorway-<n>m.png: a far doorway dark, clearing as one nears); --film: a stretch of the lane with the most houses walked as a player's own feet go, then a kelp hut's, two rib houses' and the oil seller's doors opened by hand and gone into and a locked door tried (CityDoorsFilm.Film, the walk-in's own way), filmed from the player's eyes at --rate pictures a game second into <folder>/<name>.mp4 (ffmpeg), played four times as fast.
+// The city's doors and furnished rooms (C64), in the open Editor's Play mode: the city's own scene laid, its people made and its doors and rooms (CityIndoorsShown) made, the hour set (--hour, 16.5 by default); its doorways, rooms and furnishing's triangles said; --checks (C66): the buildings whose floor the grass grows through and the doorways something crosses (CityChecks); --rooms (C66: each with the furniture's mean brightness, the picture taken again with the rooms' pieces hidden and the pixels that changed averaged; --night <hour> one more of each kind at that hour, the first of the four whose hearth or lamp burns then, or at 19:30, 18:30 or 17:48 when none does, as the inn and the shops are shut with nobody in from about 18:00): four rooms of each furnished kind nearest the market (a rib house by each of its forms) pictured from just outside their door, opened for the picture (<folder>/rooms/<kind>-<n>.png, what each holds said); --lane (C66): the doorway nearest the middle of the lane with the most houses that looks out 62 m clear, opened, and every other doorway within 120 m of it, pictured from straight before it 60, 40, 25, 15, 8 and 4 m off (<folder>/lane/doorway-<n>m.png: a far doorway dark, clearing as one nears); --film: a stretch of the lane with the most houses walked as a player's own feet go, then a kelp hut's, two rib houses' and the oil seller's doors opened by hand and gone into and a locked door tried (CityDoorsFilm.Film, the walk-in's own way), filmed from the player's eyes at --rate pictures a game second into <folder>/<name>.mp4 (ffmpeg), played four times as fast.
 import { mkdirSync, readdirSync, rmSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
@@ -53,13 +53,20 @@ try {
       await editor.frames(45);
       await editor.capture(file);
       const lit = await ev(`${bright} return ${brightSaid};`);
-      console.log(`  ${path.basename(file)}: ${what}${lit}`);
+      console.log(`  ${path.basename(file)} at ${h} h: ${what}${lit}`);
     };
     for (const [kind, ids] of Object.entries(kinds)) {
       for (let n = 0; n < ids.length; n++) await shoot(ids[n], hour, path.join(dir, `${kind.replace(/ /g, '-')}-${n + 1}.png`));
       if (night !== null) {
-        const lit = await ev(`${hourIs(night)} int[] ids = { ${ids.join(', ')} }; foreach (var i in ids) { int w = CityDoorsFilm.FirstDoorway(c, i); if (w < 0) continue; var b = CityIndoorsShown.Burning(d.UnderNow(w), true, ${night}f); if (b.fire >= 1f || b.lamp > 0f) return i.ToString(); } return ids[0].ToString();`);
-        await shoot(Number(lit), night, path.join(dir, `${kind.replace(/ /g, '-')}-night.png`));
+        let pick = null;
+        for (const h of [night, 19.5, 18.5, 17.8]) {
+          await ev(`${hourIs(h)} return 1;`);
+          await editor.frames(10);
+          const lit = await ev(`int[] ids = { ${ids.join(', ')} }; foreach (var i in ids) { int w = CityDoorsFilm.FirstDoorway(c, i); if (w < 0) continue; var b = CityIndoorsShown.Burning(d.UnderNow(w), true, ${h}f); if (b.fire >= 1f || b.lamp > 0f) return i.ToString(); } return "";`);
+          if (lit) { pick = [Number(lit), h]; break; }
+        }
+        if (!pick) pick = [ids[0], night];
+        await shoot(pick[0], pick[1], path.join(dir, `${kind.replace(/ /g, '-')}-night.png`));
       }
     }
     await ev('s.TestLook(() => null); s.Fly(false); return 1;');

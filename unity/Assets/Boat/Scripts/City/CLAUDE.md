@@ -571,6 +571,44 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
   last pushes a locked rib house's door and walks into it (`TryLocked`); `doors.mjs --rooms` and `--film`
   (`CityDoorsFilm`); `stand.mjs --doors` times a build through the film (`-city-doors-film`); `make/net.mjs ... citydoors`.
 
+## Rooms you can see in (C66)
+
+- **Lit from within, no Unity lights:** a face the kit draws indoors keeps its own colour; `KitDrawn` puts its shade
+  (near, far or farthest from a doorway, `KitMesh.ShadeOf`) in its renderer's rendering layers (`IndoorLayer`, bits 8
+  to 10), and the kit's shader (`Shaders/KitIndoors.hlsl`, from `KitPatches.hlsl`) multiplies only the sky's light on it
+  (the material's occlusion) by that shade. Every `StepEvery` `CityIndoorsShown.LightRooms` hands up to
+  `IndoorLight.Rooms` (16) rooms near the view (`LitReach` 32 m; the one the eye is in, or one seen through an open
+  doorway, nearest first) to the shader through `World/IndoorLight`: a box a room (its walled rooms and thresholds and
+  `BoxOut` round), its doorways, its hearth and its first lamp. Inside a box the sky's light falls off from the nearest
+  doorway (`KitDrawn.DoorReach`, to `DeepestSky` deep in), the sky's light through the doorway lights what faces it
+  (`DoorLight`), and the hearth and the lamp light what is round them, warm, falling off (`FireReach`, `LampReach`), no
+  shadow. How a hearth burns follows its door (`CityIndoorsShown.Burning`): by day embers (`FireDay`), after dark
+  bright while the door is unlocked (`FireEvening`, the lamp lit too), low asleep behind a shut door (`FireAsleep`),
+  banked with nobody in (`FireBanked`); a small flame over a burning hearth or a lit lamp. Cost: a loop over 16 boxes
+  for every pixel of a kit material, the rest only inside a box; the arrays 16 vectors a few times a second.
+- **No grass through a floor:** `CityBare.built` (a `World/KeptGround` at 0.4 m) marks every building's footprint,
+  `BuiltRound` round it and `BuiltStep` more before its front; the island's plan carries it (`IslandPlan.built`),
+  the grass's shader cuts its blades by a texture of it (`GrassShells`, `_GrassOff`), and no plant or rock stands there.
+  Why: the grass's shells are drawn on the ground's 4 m grid, its clear blended between the grid's points, so marking
+  the bare mask (C64's try) could only thin the grass round a house, never clear its floor.
+- **Nothing across a doorway:** the side-on rib house's second doorway is a door of its recipe (`BoneKit`; before it
+  had a threshold and a leaf but no `r.Door`, so the fences, plants and paths did not know it); `CityFronts` lays no
+  fence, wall or line across any door's way (`AcrossADoor`, `acrossDoors`), stands door plants clear of the threshold
+  (`DoorHalf`, `PlantClear`) and out of every door's way (`InADoorWay`); the street furniture keeps off the laid recipes'
+  own doors too (`CityFurniture.Lay`'s `laidDoors`).
+- **The hand on the door:** a hand closed on a leaf reaches to the point it touched (`Sailor.Touch`, `TouchIn`) and
+  follows it as it swings; the push comes once the hand is there.
+- **A far doorway dark:** one mesh, a dark quad just inside every doorway's leaves (`DarkDoorways`, `Boat/DoorwayDark`,
+  the scene's `CityScene.doorwayDark`), clear within 8 m, wholly dark past 24 m, its back culled; past the leaves' reach
+  (70 m) it stands in for them.
+- **Measured** (`City/CityChecks`, `doors.mjs --checks`): the buildings whose floor the grass would grow through (the
+  grass's own patch and the kept ground, every 0.25 m of every room and threshold), and the doorways something of
+  another's crosses within 1.2 m and within 4 m; `--rooms` each room's furniture's mean brightness (the picture taken
+  again with the pieces hidden, the pixels that changed); `--night`, `--lane`; the film (`--film`) adds a room at dusk
+  and a lane looked down. Mawas: grass through floors 305 of 324 buildings before, 0 after; doorways crossed within
+  1.2 m 66 of 371 before (56 rye tufts, 12 pots, 2 street things), 0 after; within 4 m, 6 rib fences and a drying line
+  before, none after (74 are a neighbour's door path, flat on the ground).
+
 ## Its frames and two players (C40, Mac builds)
 
 - **Measured by the build itself** (`CityWalk`, a measurer): `-city -city-stand` stands on the main street and 300 m off
