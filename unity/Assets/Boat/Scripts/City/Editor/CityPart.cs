@@ -1,4 +1,4 @@
-// The city scene's own part (C38): the city of the scene (CityScene) with the kit's paints its look draws with (KitPaints, T111, from the scene's building kit) and the material its signs are lettered in (URP's unlit, clipped by the font's own alpha, its back culled; C39), and the raft and the player laid where the city's scene first puts them, just off the city's island (CityScene.OffshoreOff past its reach on its seed), so the scene's start moves neither 100 km (C40); laid only into the city's scene (ModuleScenes' "City"), never the sailing test.
+// The city scene's own part (C38): the city of the scene (CityScene) with the kit's paints its look draws with (KitPaints, T111, from the scene's building kit) and the material its signs are lettered in (URP's unlit, clipped by the font's own alpha, its back culled; C39), the shader its try-works' smoke is drawn in (the village's, C53), and the raft and the player laid where the city's scene first puts them, just off the city's island (CityScene.OffshoreOff past its reach on its seed), so the scene's start moves neither 100 km (C40); laid only into the city's scene (ModuleScenes' "City"), never the sailing test.
 using UnityEngine;
 
 public class CityPart : ScenePart
@@ -16,6 +16,7 @@ public class CityPart : ScenePart
         letters.SetFloat("_Cull", 2f);
         letters.EnableKeyword("_ALPHATEST_ON");
         city.letters = letters;
+        city.smoke = Shader.Find("Boat/Smoke");
         WorkbenchPart.Paints(city.gameObject);
         var placed = new MadeIslands().CityOf(CityScene.Seed, CityScene.Theme);
         if (placed == null) return;

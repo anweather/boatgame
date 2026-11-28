@@ -335,9 +335,22 @@ islandmaker boats`; `menu` uses it (the Debug page's row); the player's code nev
 - **The catch and the yard wall (C53):** a split fish on a drying line, the fishmonger's frame and the fish landing's
   (`BoneKit.HungCatch`) is hung by its tail: a forked tail (two lobes in a V), a body widening down and its head, each
   its own size and sway, `FishApart` 0.19 m apart (0.28 before), so at 30 m a line of them reads as a silver line; a
-  yard wall's vertebrae are short bodies (`WallBody` half their width) in two rows `WallRowsApart` apart, their round ends
-  out, with a spine stood on some of the top course (C51's were drums longer than wide, which read as logs). Views
-  `fish-5m`, `fish-30m`, `wall-5m`.
+  yard wall's vertebrae are short bodies (`WallBody` 0.65 of their width) `WallGap` apart, their round ends out, each
+  turned a little, with a spine stood on some of the top course (C51's were drums longer than wide, which read as logs).
+  Views `fish-5m`, `fish-30m`, `wall-5m`.
+- **From the sea (C53):** the guide's skyline (`README.md` "From the sea": "white arches against the sky, a cloud of
+  gulls over them, and black smoke leaning off the tail end where the try-works boil"): the try-works smoke black from
+  its chimney's sooted top (`CityScene.Smoke`, a particle column in the village fire's `Boat/Smoke` shader, `SmokeLife`
+  50 s rising `SmokeRise` 3.2 m/s, leaning `SmokeLean` downwind by the plan's wind), so the city stands up from the sea:
+  at 1080p (pictures at 720p, by their dark pixels over the waterline) the city stood 51 pixels at 300 m and 25 at
+  1 km before, its smoke now 485 and 138 (its pale top higher still, out of the frame at 300 m). Not drawn: the gulls (the city's scene names no
+  bird), the hall lit at night. **The far shape** (`CityHouses`, past a tile's quarter of the screen) leaves out the
+  pieces between and before the buildings (every recipe of the furniture's role: `CityHouses.thinned` counts their
+  solids, 36,956 in Mawas); `city.mjs` prints those pieces' near triangles by kind (Mawas: 1.24 million of the city's
+  3.59, the rib fence 407,060 and the yard wall 291,978 the dearest; `BoneKit.FencePostsApart` 1.3 m, 0.9 before).
+  The city: 3,598,212 triangles at C51, 4,005,964 with C50's open ground and C53's pieces before thinning, 3,588,506
+  after.
+
 
 ## Its open space (C53, from C50's plan; the user: "like a park or something for the kids to play in")
 

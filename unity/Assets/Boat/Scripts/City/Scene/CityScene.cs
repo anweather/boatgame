@@ -2,7 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-// The city's own scene (C38; the user, 2026-11-26: "Let's get it in a dedicated scene first"): one great city on its island and the sea round it, with the game's own sky, sea, islands, boats and player, and no other island, no village and no start. On waking it has the game (its faces, CityFaces: T114, the scene an assembly of its own that names none of the game's classes) hand the islands' plan only the city's island on its seed (Seed, the city of bone on seed 13: the core's CityPlanTests' own); first the raft is put just off the island with the player aboard (OffshoreOff past its reach), as the island maker makes only what lies near the view; once its plan is made (asked for each frame until it is) it puts the raft alongside the quay's end and stands the player (CityFaces.Crew) at the quay's middle facing the city, so the island is raised round them; once raised it lays the city from its plan a few streets and plots a frame (CityPaving: streets, squares and the quay; CityBlocks and CityHouses: every building a plain shape, every main and side street's name signs; how much of the buildings lies on a street counted on a worker, OnStreets) and stands the player on the quay again, the quay now under them (Ready says so to anyone listening). Started by -city (CityStart) or the Debug page's row.
+// The city's own scene (C38; the user, 2026-11-26: "Let's get it in a dedicated scene first"): one great city on its island and the sea round it, with the game's own sky, sea, islands, boats and player, and no other island, no village and no start. On waking it has the game (its faces, CityFaces: T114, the scene an assembly of its own that names none of the game's classes) hand the islands' plan only the city's island on its seed (Seed, the city of bone on seed 13: the core's CityPlanTests' own); first the raft is put just off the island with the player aboard (OffshoreOff past its reach), as the island maker makes only what lies near the view; once its plan is made (asked for each frame until it is) it puts the raft alongside the quay's end and stands the player (CityFaces.Crew) at the quay's middle facing the city, so the island is raised round them; once raised it lays the city from its plan a few streets and plots a frame (CityPaving: streets, squares and the quay; CityBlocks and CityHouses: every building a plain shape, every main and side street's name signs; how much of the buildings lies on a street counted on a worker, OnStreets) and stands the player on the quay again, the quay now under them (Ready says so to anyone listening); and the try-works smoke black from its chimney's sooted top (Smoke, C53: the guide's "black smoke leaning off the tail end where the try-works boil", what the city shows from the sea), in the village fire's smoke shader, leaning downwind. Started by -city (CityStart) or the Debug page's row.
 [DefaultExecutionOrder(-900)]
 public class CityScene : MonoBehaviour
 {
@@ -18,6 +18,7 @@ public class CityScene : MonoBehaviour
     public string theme = Theme;
     public int seed = Seed;
     public Material letters;
+    public Shader smoke;
 
     public CityPlan Plan { get; private set; }
     public Vector2 Centre { get; private set; }
@@ -195,6 +196,7 @@ public class CityScene : MonoBehaviour
         Furniture = new CityFurniture();
         Furniture.Lay(Plan, GroundLocal, Blocks.kept, Blocks.stallsHeld);
         Furniture.Draw(root);
+        Smokes = Smoke();
         LaidFrames++;
         Debug.Log("CITY street furniture: " + Furniture.Said());
         var plan = Plan;
@@ -210,6 +212,92 @@ public class CityScene : MonoBehaviour
     }
 
     public CityFurniture Furniture { get; private set; }
+
+    public const string SmokesFrom = "try-works";
+    public const float SmokeLife = 50f, SmokeRise = 3.2f, SmokeWide = 30f, SmokeRate = 4.5f, SmokeLean = 2.2f;
+    public const int SmokeMost = 360;
+    public static readonly Color SmokeBlack = new(0.1f, 0.09f, 0.08f), SmokeGrey = new(0.32f, 0.3f, 0.28f);
+
+    public int Smokes { get; private set; }
+
+    public static Vector3 ChimneyTop(KitRecipe r, Vector3 corner, Quaternion turn, bool mirrored)
+    {
+        var fwd = turn * Vector3.forward;
+        var front = new Vector2(-fwd.x, -fwd.z);
+        float best = float.MinValue;
+        var at = Vector3.zero;
+        foreach (var sd in r.near)
+        {
+            if (sd.look != "bone.soot") continue;
+            float top = sd.at.y + sd.size.y * 0.5f;
+            if (top <= best) continue;
+            best = top;
+            at = sd.at;
+        }
+        if (best == float.MinValue) return new Vector3(float.NaN, 0f, 0f);
+        var p = CityBlocks.Placed(r, corner, front, mirrored, at.x, at.z);
+        return new Vector3(p.x, corner.y + best, p.y);
+    }
+
+    int Smoke()
+    {
+        if (smoke == null || Blocks == null) return 0;
+        int n = 0;
+        foreach (var k in Blocks.kits)
+        {
+            if (k.recipe.type != SmokesFrom) continue;
+            var top = ChimneyTop(k.recipe, k.corner, k.turn, k.mirrored);
+            if (float.IsNaN(top.x)) continue;
+            var go = new GameObject("Smoke of the " + SmokesFrom);
+            go.transform.SetParent(root, false);
+            go.transform.localPosition = top;
+            var ps = go.AddComponent<ParticleSystem>();
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            ps.useAutoRandomSeed = false;
+            ps.randomSeed = (uint)(seed * 7919 + n);
+            var main = ps.main;
+            main.startLifetime = SmokeLife;
+            main.startSpeed = new ParticleSystem.MinMaxCurve(SmokeRise * 0.85f, SmokeRise * 1.1f);
+            main.startSize = new ParticleSystem.MinMaxCurve(1.2f, 1.8f);
+            main.startRotation = new ParticleSystem.MinMaxCurve(0f, 6.28f);
+            main.startColor = SmokeBlack;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.maxParticles = SmokeMost;
+            main.prewarm = true;
+            var emission = ps.emission;
+            emission.rateOverTime = SmokeRate;
+            var shape = ps.shape;
+            shape.shapeType = ParticleSystemShapeType.Cone;
+            shape.angle = 9f;
+            shape.radius = 0.4f;
+            shape.rotation = new Vector3(-90f, 0f, 0f);
+            var grow = ps.sizeOverLifetime;
+            grow.enabled = true;
+            grow.size = new ParticleSystem.MinMaxCurve(SmokeWide, new AnimationCurve(new Keyframe(0f, 0.05f), new Keyframe(0.3f, 0.4f), new Keyframe(1f, 1f)));
+            var fade = ps.colorOverLifetime;
+            fade.enabled = true;
+            var g = new Gradient();
+            g.SetKeys(new[] { new GradientColorKey(SmokeBlack, 0f), new GradientColorKey(SmokeBlack, 0.3f), new GradientColorKey(SmokeGrey, 1f) },
+                new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(0.8f, 0.03f), new GradientAlphaKey(0.55f, 0.45f), new GradientAlphaKey(0f, 1f) });
+            fade.color = g;
+            var carried = ps.velocityOverLifetime;
+            carried.enabled = true;
+            carried.space = ParticleSystemSimulationSpace.World;
+            var lee = -Plan.wind.normalized * SmokeLean;
+            var rise = new AnimationCurve(new Keyframe(0f, 0.15f), new Keyframe(0.35f, 0.8f), new Keyframe(1f, 1f));
+            carried.x = new ParticleSystem.MinMaxCurve(lee.x, rise);
+            carried.y = new ParticleSystem.MinMaxCurve(0f, rise);
+            carried.z = new ParticleSystem.MinMaxCurve(lee.y, rise);
+            var r = go.GetComponent<ParticleSystemRenderer>();
+            r.sharedMaterial = new Material(smoke) { hideFlags = HideFlags.DontSave };
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            r.sortMode = ParticleSystemSortMode.Distance;
+            ps.Play();
+            n++;
+        }
+        Debug.Log("CITY smoke: " + n + " from the " + SmokesFrom + "' chimneys");
+        return n;
+    }
 
     public CityFronts Fronts { get; private set; }
 

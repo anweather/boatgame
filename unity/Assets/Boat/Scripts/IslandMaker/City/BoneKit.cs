@@ -618,7 +618,7 @@ public static class BoneKit
     {
         float high = Mathf.Lerp(1f, 1.4f, Seeded.Unit(r.seed, FrontGrowth)), z = r.depth * 0.5f;
         r.Begin(KitPart.Post, Rib);
-        int n = Mathf.Max(2, Mathf.RoundToInt(r.frontage / 0.9f));
+        int n = Mathf.Max(2, Mathf.RoundToInt(r.frontage / FencePostsApart));
         for (int i = 0; i <= n; i++)
         {
             float u = Seeded.Unit(r.seed, FrontGrowth + 1 + i);
@@ -629,7 +629,7 @@ public static class BoneKit
         KitParts.Beam(r, Rib, new Vector3(0.05f, high * 0.72f, z - 0.07f), new Vector3(r.frontage - 0.05f, high * 0.72f, z - 0.07f), 0.06f);
     }
 
-    public const float WallBody = 0.5f, WallRowsApart = 0.26f, WallSpineShare = 0.4f;
+    public const float WallBody = 0.65f, WallGap = 0.06f, WallSpineShare = 0.4f, FencePostsApart = 1.3f;
 
     static void YardWall(KitRecipe r)
     {
@@ -646,10 +646,9 @@ public static class BoneKit
                 if (course == courses - 1 && u < 0.12f) { x += dia + 0.03f; continue; }
                 float body = dia * WallBody * Mathf.Lerp(0.85f, 1.15f, Seeded.Unit(r.seed, FrontGrowth + 400 + k));
                 r.Bones = BoneForm.AlongZ;
-                foreach (float s in new[] { -1f, 1f })
-                    r.Add(SolidShape.Box, Vertebra, new Vector3(x + dia * 0.5f, y + dia * 0.5f, mid + s * WallRowsApart * 0.5f * Mathf.Min(1f, r.depth / 0.6f)), new Vector3(dia, dia, body), Quaternion.Euler(0f, 0f, (u - 0.5f) * 20f));
+                r.Add(SolidShape.Box, Vertebra, new Vector3(x + dia * 0.5f, y + dia * 0.5f, mid), new Vector3(dia, dia, body), Quaternion.Euler(0f, (u - 0.5f) * 16f, (u - 0.5f) * 20f));
                 if (course == courses - 1 && Seeded.Unit(r.seed, FrontGrowth + 500 + k) < WallSpineShare) spines.Add(new Vector3(x + dia * 0.5f, y + dia, dia));
-                x += dia + 0.03f;
+                x += dia + WallGap;
                 tallest = Mathf.Max(tallest, dia);
             }
             y += tallest * 0.9f;
