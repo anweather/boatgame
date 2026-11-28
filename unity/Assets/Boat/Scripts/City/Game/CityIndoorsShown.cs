@@ -6,8 +6,9 @@ using UnityEngine;
 // The city's doors and furnished rooms in play (C64; the owner: "doors on the houses that opens if you interact and it's unlocked ... interior furniture"): once the city is laid and its people made, CityIndoors is made on a worker (each building's leaves settled, gathered by doorway and matched to its door in the people's town; each walled room furnished for its household), and its meshes with it; then, a few a frame, each leaf is hung as a body of its own on its hinge (its mesh, its latch cord and the doorway's bar, a box collider while it stands in its doorway and as it swings, no rigid body so the feet's wall check meets it), and each room's furnishing drawn a piece at a time with a box collider for each piece that stops a walker. Each leaf swings to where its doorway's state says (CityIndoors.Open: open to its opens, else shut), StepEvery of the game clock, at Swings degrees a second, and stops short of any player's body in its way (BodyRoom), so it pushes nobody through; the cord hangs out while it is shut and unlocked, the bar lies across a doorway locked with nobody in. No new button (D7): looked at within reach with both hands empty it shows the aim ring, and a hand closed on it pushes it: an unlocked leaf swings open or shut, a locked one pushed from the street moves a finger's width and rattles; each with its stuff's sound. The host decides (Shared.Doors): a crew member's push is asked of it (Door) and every other machine is told (DoorSwung). A room's pieces (each its own mesh, in the indoor shade of its distance from the nearest doorway, KitMesh.IndoorLook) are drawn only when the view is inside the building, or, within RoomReach, sees the piece through one of its doorways whose leaf stands open (OpenEnough) or that has none: the line from the eye to the piece's middle or top passes through the doorway's opening (SeenThrough), so what the doorway's edges hide is not drawn and a shut door shows nothing inside (the owner, on C64); leaves within LeafReach; after dark (CityLamps.LitAt) an oil lamp burns by each door that is still unlocked, its light within LampLightWithin; the places at each piece go to the town's ground (TownGround.uses). Every SaysEvery of world time it logs its doorways' states and a hash of them (CITY DOORS), for two machines to compare.
 public class CityIndoorsShown : MonoBehaviour, ISharedDoors
 {
-    public const float RoomReach = 40f, DoorwayBy = 0.6f, OpenEnough = 25f, LampBeside = 0.45f, LampOut = 0.35f, LampHigh = 0.92f, LampRange = 4.5f, LampBright = 1.4f, LampLightWithin = 30f, LeafReach = 70f, Swings = 140f, StepEvery = 0.2f, ReachOver = 0.6f, BodyRoom = 0.34f, RattleFor = 0.35f, Rattle = 1.5f, SaysEvery = 10f, StatesNear = 60f;
-    public const int MadeAFrame = 12;
+    public const float RoomReach = 40f, DoorwayBy = 0.6f, OpenEnough = 25f, LampBeside = 0.45f, LampOut = 0.35f, LampHigh = 0.92f, LampRange = 4.5f, LampBright = 1.4f, LampLightWithin = 30f, LeafReach = 70f, Swings = 140f, StepEvery = 0.2f, ReachOver = 0.6f, BodyRoom = 0.34f, TouchFor = 0.9f, RattleFor = 0.35f, Rattle = 1.5f, SaysEvery = 10f, StatesNear = 60f;
+    public const int MadeAFrame = 12, LitRooms = IndoorLight.Rooms;
+    public const float LitReach = 32f, BoxOut = 0.7f, BoxHigh = 5f, DoorOut = 0.3f, FireOver = 0.2f, LampOver = 0.05f, FireDay = 0.45f, FireEvening = 1.5f, FireAsleep = 0.6f, FireBanked = 0.12f, LampNight = 2.2f, FireFlameFrom = 1f, FireFlame = 1.5f;
     static readonly float[] EdgeAt = { 0.35f, 0.65f, 0.95f };
 
     public static CityIndoorsShown Instance { get; private set; }
@@ -49,8 +50,10 @@ public class CityIndoorsShown : MonoBehaviour, ISharedDoors
 
     sealed class RoomShown
     {
-        public int kit;
+        public int kit, doorway = -1;
         public Vector3 at;
+        public Vector4 box, size, door, doorTwo, fire, lamp;
+        public bool hasFire, hasLamp;
         public readonly List<(GameObject drawn, Vector3 middle, Vector3 top)> pieces = new();
         public bool any;
     }
@@ -59,6 +62,7 @@ public class CityIndoorsShown : MonoBehaviour, ISharedDoors
     {
         public KitMesh mesh;
         public Vector3 middle, top;
+        public string piece;
     }
 
     readonly List<Hung> shown = new();
@@ -88,6 +92,7 @@ public class CityIndoorsShown : MonoBehaviour, ISharedDoors
 
     void OnDestroy()
     {
+        IndoorLight.None();
         if (Instance == this) Instance = null;
         if (Shared.Doors == (ISharedDoors)this) Shared.Doors = null;
     }
@@ -141,7 +146,7 @@ public class CityIndoorsShown : MonoBehaviour, ISharedDoors
                         top = Mathf.Max(top, hi.y);
                         m.Add(sd.Moved(by, to, -1).Looked(KitMesh.Outdoors(sd.look) + shade), kit.corner, kit.turn, kit.mirrored ? kit.recipe.frontage : float.NaN);
                     }
-                    pieces.Add(new PieceMesh { mesh = m, middle = placed.at + Vector3.up * (top * 0.5f), top = placed.at + Vector3.up * top });
+                    pieces.Add(new PieceMesh { mesh = m, middle = placed.at + Vector3.up * (top * 0.5f), top = placed.at + Vector3.up * top, piece = placed.piece });
                 }
                 roomMeshes.Add(pieces);
                 if (ground != null)
@@ -183,6 +188,7 @@ public class CityIndoorsShown : MonoBehaviour, ISharedDoors
         leafMeshes.Clear();
         barMeshes.Clear();
         roomMeshes.Clear();
+        DarkDoorways();
         int leaves = 0;
         foreach (var s in shown) leaves += s.leaves.Count;
         Said = string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0} doorways ({1} leaves, {2} stores; {3} matched to their doors in the town of {4}), {5} rooms furnished ({6} pieces, {7} of them solid, {8:N0} triangles); made in {9:0} ms on a worker",
@@ -190,6 +196,62 @@ public class CityIndoorsShown : MonoBehaviour, ISharedDoors
         Debug.Log("CITY INDOORS " + Said);
         Ready = true;
         nextSay = System.Math.Ceiling(GameClock.World / SaysEvery) * SaysEvery;
+    }
+
+    public const float DarkIn = 0.03f;
+    public int DarkFilled { get; private set; }
+
+    void DarkDoorways()
+    {
+        if (city.doorwayDark == null) return;
+        var verts = new List<Vector3>();
+        var tris = new List<int>();
+        var o = root.position;
+        foreach (var d in Indoors.doorways)
+        {
+            var k = Indoors.kits[d.kit];
+            float x0 = float.MaxValue, x1 = float.MinValue, y0 = float.MaxValue, y1 = float.MinValue, z = d.face;
+            foreach (var l in d.leaves)
+            {
+                l.Bounds(0f, out var lo, out var hi);
+                x0 = Mathf.Min(x0, lo.x); x1 = Mathf.Max(x1, hi.x); y0 = Mathf.Min(y0, lo.y); y1 = Mathf.Max(y1, hi.y); z = Mathf.Max(z, hi.z);
+            }
+            if (x0 > x1)
+                foreach (var door in k.recipe.doors)
+                    if (Mathf.Abs(door.at.x - d.middle) < door.wide)
+                    {
+                        x0 = door.at.x - door.wide * 0.5f; x1 = door.at.x + door.wide * 0.5f; y0 = door.at.y; y1 = door.at.y + door.high;
+                    }
+            if (x0 > x1) continue;
+            z += DarkIn;
+            Vector3 World(float x, float y)
+            {
+                var w = k.Placed(x, z);
+                return new Vector3(w.x + o.x, k.corner.y + y, w.y + o.z);
+            }
+            int at = verts.Count;
+            verts.Add(World(x0, y0));
+            verts.Add(World(x1, y0));
+            verts.Add(World(x1, y1));
+            verts.Add(World(x0, y1));
+            var n = Vector3.Cross(verts[at + 1] - verts[at], verts[at + 3] - verts[at]);
+            var outward = new Vector3(k.Front.x, 0f, k.Front.y);
+            if (Vector3.Dot(n, outward) > 0f) tris.AddRange(new[] { at, at + 1, at + 2, at, at + 2, at + 3 });
+            else tris.AddRange(new[] { at, at + 2, at + 1, at, at + 3, at + 2 });
+            DarkFilled++;
+        }
+        var mesh = new Mesh { name = "Doorways' dark", indexFormat = verts.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
+        mesh.SetVertices(verts);
+        mesh.SetTriangles(tris, 0);
+        mesh.RecalculateBounds();
+        var go = new GameObject("Doorways' dark from afar");
+        go.transform.SetParent(transform, false);
+        go.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+        go.AddComponent<MeshFilter>().sharedMesh = mesh;
+        var r = go.AddComponent<MeshRenderer>();
+        r.sharedMaterial = new Material(city.doorwayDark) { name = "Doorways' dark" };
+        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        r.receiveShadows = false;
     }
 
     Transform Building(int kit, string name)
@@ -330,7 +392,146 @@ public class CityIndoorsShown : MonoBehaviour, ISharedDoors
         var f = room.furnished.room.rooms[0];
         var mid = k.Placed((f.lo.x + f.hi.x) * 0.5f, (f.lo.z + f.hi.z) * 0.5f);
         shownRoom.at = new Vector3(mid.x, k.corner.y, mid.y);
+        Light(shownRoom, k, pieces);
         return shownRoom;
+    }
+
+    void Light(RoomShown r, CityIndoors.Kit k, List<PieceMesh> pieces)
+    {
+        var lo = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue);
+        var hi = -lo;
+        foreach (var q in k.recipe.rooms)
+            if (q.walled)
+            {
+                lo = Vector3.Min(lo, q.lo);
+                hi = Vector3.Max(hi, q.hi);
+            }
+        foreach (var t in k.recipe.thresholds)
+        {
+            lo = Vector3.Min(lo, t.lo);
+            hi = Vector3.Max(hi, t.hi);
+        }
+        if (lo.x > hi.x) return;
+        var o = root.position;
+        Vector3 World(Vector3 local)
+        {
+            var w = k.Placed(local.x, local.z);
+            return new Vector3(w.x + o.x, k.corner.y + local.y, w.y + o.z);
+        }
+        var middle = World(new Vector3((lo.x + hi.x) * 0.5f, lo.y, (lo.z + hi.z) * 0.5f));
+        var across = k.Placed(1f, 0f) - k.Placed(0f, 0f);
+        r.box = new Vector4(middle.x, middle.y, middle.z, across.x);
+        r.size = new Vector4((hi.x - lo.x) * 0.5f + BoxOut, BoxHigh, (hi.z - lo.z) * 0.5f + BoxOut, across.y);
+        var doors = KitMesh.DoorsOf(k.recipe);
+        if (doors.Count > 0)
+        {
+            var d = World(new Vector3(doors[0].x, doors[0].y, doors[0].z - DoorOut));
+            r.door = new Vector4(d.x, d.y, d.z, 1f);
+            r.doorway = Indoors.DoorwayOf(r.kit, doors[0].x);
+        }
+        if (doors.Count > 1)
+        {
+            var d = World(new Vector3(doors[1].x, doors[1].y, doors[1].z - DoorOut));
+            r.doorTwo = new Vector4(d.x, d.y, d.z, 1f);
+        }
+        foreach (var pm in pieces)
+        {
+            if (pm.piece == null) continue;
+            if (!r.hasFire && pm.piece.StartsWith("hearth"))
+            {
+                var w = World(new Vector3(pm.middle.x, pm.middle.y * 2f - pm.top.y + FireOver, pm.middle.z));
+                r.fire = new Vector4(w.x, w.y, w.z, 0f);
+                r.hasFire = true;
+            }
+            else if (!r.hasLamp && pm.piece.StartsWith("lamp"))
+            {
+                var w = World(pm.top);
+                r.lamp = new Vector4(w.x, w.y + LampOver, w.z, 0f);
+                r.hasLamp = true;
+            }
+        }
+    }
+
+    readonly Vector4[] litAt = new Vector4[LitRooms], litSize = new Vector4[LitRooms], litDoor = new Vector4[LitRooms], litDoorTwo = new Vector4[LitRooms], litFire = new Vector4[LitRooms], litLamp = new Vector4[LitRooms];
+    readonly List<(float far, RoomShown room)> lighting = new();
+    readonly GameObject[] fireFlames = new GameObject[LitRooms], lampFlames = new GameObject[LitRooms];
+    public int RoomsLit { get; private set; }
+
+    public static (float fire, float lamp) Burning(DoorNow under, bool known, float hour)
+    {
+        if (!known) return (FireDay, 0f);
+        if (under.Locked && under.sign == LockSign.Bar) return (FireBanked, 0f);
+        if (!CityLamps.LitAt(hour)) return (FireDay, 0f);
+        return under.Locked ? (FireAsleep, 0f) : (FireEvening, LampNight);
+    }
+
+    void LightRooms(Vector3 eye, float hour)
+    {
+        lighting.Clear();
+        foreach (var r in rooms)
+        {
+            if (r.size.x <= 0f) continue;
+            float far = (r.at - eye).magnitude;
+            if (far > LitReach) continue;
+            var k = Indoors.kits[r.kit];
+            var eyeL = k.Local(eye);
+            bool inside = CityIndoors.InsideOf(k.recipe, eyeL);
+            bool seen = inside || r.any;
+            if (!seen)
+                foreach (var t in k.recipe.thresholds)
+                    if (eyeL.z < t.Face && OpenAt(r.kit, t))
+                    {
+                        seen = true;
+                        break;
+                    }
+            if (seen) lighting.Add((inside ? -1f : far, r));
+        }
+        lighting.Sort((a, b) => a.far.CompareTo(b.far));
+        int n = Mathf.Min(LitRooms, lighting.Count);
+        for (int i = 0; i < LitRooms; i++)
+        {
+            bool on = i < n;
+            var r = on ? lighting[i].room : null;
+            float fire = 0f, lamp = 0f;
+            if (on)
+            {
+                (fire, lamp) = r.doorway >= 0 ? Burning(shown[r.doorway].under, shown[r.doorway].known, hour) : Burning(default, false, hour);
+                if (!r.hasFire) fire = 0f;
+                if (!r.hasLamp) lamp = 0f;
+            }
+            litAt[i] = on ? r.box : Vector4.zero;
+            litSize[i] = on ? r.size : Vector4.zero;
+            litDoor[i] = on ? r.door : Vector4.zero;
+            litDoorTwo[i] = on ? r.doorTwo : Vector4.zero;
+            litFire[i] = on ? new Vector4(r.fire.x, r.fire.y, r.fire.z, fire) : Vector4.zero;
+            litLamp[i] = on ? new Vector4(r.lamp.x, r.lamp.y, r.lamp.z, lamp) : Vector4.zero;
+            Flame(fireFlames, i, fire >= FireFlameFrom, litFire[i], FireFlame);
+            Flame(lampFlames, i, lamp > 0f, litLamp[i], 1f);
+        }
+        RoomsLit = n;
+        IndoorLight.Lit(litAt, litSize, litDoor, litDoorTwo, litFire, litLamp, n);
+    }
+
+    void Flame(GameObject[] pool, int i, bool on, Vector4 at, float size)
+    {
+        if (!on)
+        {
+            if (pool[i] != null && pool[i].activeSelf) pool[i].SetActive(false);
+            return;
+        }
+        if (pool[i] == null)
+        {
+            pool[i] = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            pool[i].name = "Flame indoors";
+            Destroy(pool[i].GetComponent<Collider>());
+            var fr = pool[i].GetComponent<MeshRenderer>();
+            fr.sharedMaterial = city.glow;
+            fr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            pool[i].transform.SetParent(transform, false);
+        }
+        pool[i].transform.position = new Vector3(at.x, at.y, at.z);
+        pool[i].transform.localScale = new Vector3(CityLamps.FlameSize * size, CityLamps.FlameSize * 1.6f * size, CityLamps.FlameSize * size);
+        if (!pool[i].activeSelf) pool[i].SetActive(true);
     }
 
     public (int rooms, int pieces, long triangles) Seen(Vector3 eye, bool show)
@@ -427,6 +628,7 @@ public class CityIndoorsShown : MonoBehaviour, ISharedDoors
         }
         LeavesShown = leaves;
         (RoomsShown, PiecesShown, TrianglesShown) = Seen(eye, true);
+        LightRooms(eye, hour);
         Lamps(eye, hour);
     }
 
@@ -496,7 +698,11 @@ public class CityIndoorsShown : MonoBehaviour, ISharedDoors
         {
             s.LooseAt = hit.point;
             pointed = true;
-            if (closed && !wasClosed) Push(doorway, s.transform.position);
+            if (closed && !wasClosed)
+            {
+                s.Touch(hit.collider.transform, hit.collider.transform.InverseTransformPoint(hit.point), TouchFor);
+                Push(doorway, s.transform.position);
+            }
         }
         wasClosed = closed;
     }

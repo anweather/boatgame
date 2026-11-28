@@ -561,6 +561,7 @@ public sealed class MadeIslands : IIslandSource
         {
             var bare = new CityBare(sites.city, plan.half);
             plan.bare = bare.Bare;
+            plan.built = bare.built;
         }
         var ground = new MadeGround(shape, plan.half, step);
         if (background) ground.Warm();

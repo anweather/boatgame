@@ -114,7 +114,7 @@ public sealed class KitMesh
 
     public static string IndoorLook(string look, float fromDoor) => Outdoors(look) + (fromDoor >= FarthestFrom ? Farthest : fromDoor >= FarFrom ? Far : "") + Indoors;
 
-    static float ShadeOf(string look) => look.EndsWith(Farthest + Indoors) ? FarthestShade : look.EndsWith(Far + Indoors) ? FarShade : NearShade;
+    public static float ShadeOf(string look) => look.EndsWith(Farthest + Indoors) ? FarthestShade : look.EndsWith(Far + Indoors) ? FarShade : NearShade;
 
     public static bool Indoor(KitRoom room, Vector3 at, Vector3 normal)
     {

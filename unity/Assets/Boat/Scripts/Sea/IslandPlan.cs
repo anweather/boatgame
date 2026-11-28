@@ -68,6 +68,7 @@ public sealed class IslandPlan
     IslandPlan of;
     public IMadeGround made;
     public System.Func<Vector2, bool> bare;
+    public KeptGround built;
     public bool outline, coarse;
     public static IIslandSource Source;
     public static bool SourceAlone;

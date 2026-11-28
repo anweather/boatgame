@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Building kit recipes drawn (C45, for C44 too): a KitMesh (one or many recipes added, each placed and turned) made into a child under the parent a skin, one mesh a look in the kit's paint for it (KitPaints, the scene's copy of the kit's looks, by KitMesh.PaintOf) coloured so it averages the look's own colour (KitMesh.ColourOf) over the paint's texture (its colour divided by the texture's mean, in linear light: the kit's bark under the bone city's kelp drew it near black), one material a look kept for every caller; solid gives each skin a mesh collider (static), else none; Post a round post from a foot to a top in a paint (T114: the city's piers, bollards and sign posts, in place of the game's kit's).
+// Building kit recipes drawn (C45, for C44 too): a KitMesh (one or many recipes added, each placed and turned) made into a child under the parent a skin, one mesh a look in the kit's paint for it (KitPaints, the scene's copy of the kit's looks, by KitMesh.PaintOf) coloured so it averages the look's own colour (KitMesh.ColourOf) over the paint's texture (its colour divided by the texture's mean, in linear light: the kit's bark under the bone city's kelp drew it near black), one material a look kept for every caller; a look drawn indoors (C66) in its own colour, its renderer carrying its shade in its rendering layers (IndoorLayer) for the kit's shader to light it as its room is (KitIndoors.hlsl), the indoor globals' reaches set with the first material; solid gives each skin a mesh collider (static), else none; Post a round post from a foot to a top in a paint (T114: the city's piers, bollards and sign posts, in place of the game's kit's).
 public static class KitDrawn
 {
     static readonly Dictionary<string, Material> materials = new();
@@ -21,13 +21,29 @@ public static class KitDrawn
             m.SetTriangles(k.triangles, 0);
             m.RecalculateBounds();
             go.AddComponent<MeshFilter>().sharedMesh = m;
-            go.AddComponent<MeshRenderer>().sharedMaterial = Material(k.look);
+            var drawn = go.AddComponent<MeshRenderer>();
+            drawn.sharedMaterial = Material(k.look);
+            if (k.look.EndsWith(KitMesh.Indoors)) drawn.renderingLayerMask = IndoorLayer(k.look);
             if (solid) go.AddComponent<MeshCollider>().sharedMesh = m;
         }
         return root;
     }
 
     static readonly Dictionary<Texture, Color> means = new();
+
+    public const uint IndoorNear = 1u << 8, IndoorFar = 1u << 9, IndoorFarthest = 1u << 10;
+    public const float DeepestSky = 0.16f, DoorReach = 1.9f, FireReach = 1.3f, LampReach = 1.5f, DoorLight = 0.9f;
+
+    public static uint IndoorLayer(string look)
+    {
+        float shade = KitMesh.ShadeOf(look);
+        return 1u | (shade >= KitMesh.NearShade ? IndoorNear : shade >= KitMesh.FarShade ? IndoorFar : IndoorFarthest);
+    }
+
+    static void Indoors()
+    {
+        IndoorLight.Reaches(new Vector4(KitMesh.NearShade, KitMesh.FarShade, KitMesh.FarthestShade, DeepestSky), new Vector4(DoorReach, FireReach, LampReach, DoorLight));
+    }
 
     public static Color Under(Color wanted, Color mean)
     {
@@ -76,8 +92,9 @@ public static class KitDrawn
         if (materials.TryGetValue(look, out var known) && known != null) return known;
         var from = KitPaints.Of(KitMesh.PaintOf(look)) ?? KitPaints.Of("Stone");
         if (from == null) return null;
+        if (materials.Count == 0) Indoors();
         var mat = new Material(from) { name = from.name + " (" + look + ")" };
-        mat.SetColor("_BaseColor", Under(KitMesh.ColourOf(look), MeanOf(from.GetTexture("_BaseMap"))));
+        mat.SetColor("_BaseColor", Under(KitMesh.ColourOf(KitMesh.Outdoors(look)), MeanOf(from.GetTexture("_BaseMap"))));
         materials[look] = mat;
         return mat;
     }

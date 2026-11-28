@@ -1,6 +1,8 @@
-// The patches on the building kit's surfaces (X15): one thing's patches as a 3D texture in its own frame, a cell each 25 cm (Boats/PatchesShown writes it: r wetness, g scorched to charred to burnt through at its top, b burning, a a patch is there), looked up where the pixel lies: whether a patch is there from its own cell, its wetness, scorching, burning and burning through blended between cells and edged by a noise, so a char line runs ragged across a cell; a hole burnt through is cut away where its cell says something drawn lies past it (a = 160: a deck over a deck or room, a sail) and is otherwise a dark charred void (her lower deck over the hold, her hull, which are not drawn from inside, so never the sea or its bed); outside the box, or in a cell with no patch, the surface is as Lit made it. KitPassFragment is LitForwardPass.hlsl's LitPassFragment with ApplyKitPatches before the lighting.
+// The patches on the building kit's surfaces (X15): one thing's patches as a 3D texture in its own frame, a cell each 25 cm (Boats/PatchesShown writes it: r wetness, g scorched to charred to burnt through at its top, b burning, a a patch is there), looked up where the pixel lies: whether a patch is there from its own cell, its wetness, scorching, burning and burning through blended between cells and edged by a noise, so a char line runs ragged across a cell; a hole burnt through is cut away where its cell says something drawn lies past it (a = 160: a deck over a deck or room, a sail) and is otherwise a dark charred void (her lower deck over the hold, her hull, which are not drawn from inside, so never the sea or its bed); outside the box, or in a cell with no patch, the surface is as Lit made it. KitPassFragment is LitForwardPass.hlsl's LitPassFragment with ApplyKitPatches before the lighting, and a face drawn indoors lit as its room is (KitIndoors.hlsl, C66).
 #ifndef BOAT_KIT_PATCHES_INCLUDED
 #define BOAT_KIT_PATCHES_INCLUDED
+
+#include "KitIndoors.hlsl"
 
 TEXTURE3D(_PatchTex);
 SAMPLER(sampler_point_clamp);
@@ -90,7 +92,12 @@ void KitPassFragment(
 
     InitializeBakedGIData(input, inputData);
 
+    half indoorSky;
+    half3 indoorLit;
+    if (KitIndoors(inputData.positionWS, inputData.normalWS, indoorSky, indoorLit)) surfaceData.occlusion *= indoorSky;
+
     half4 color = UniversalFragmentPBR(inputData, surfaceData);
+    color.rgb += surfaceData.albedo * indoorLit;
     color.rgb = MixFog(color.rgb, inputData.fogCoord);
     color.a = OutputAlpha(color.a, IsSurfaceTypeTransparent(_Surface));
 

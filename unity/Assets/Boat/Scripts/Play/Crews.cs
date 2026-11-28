@@ -13,6 +13,7 @@ public interface IHere
     bool HandsEmpty { get; }
     float ArmsReach { get; }
     Vector3? LooseAt { get; set; }
+    void Touch(Transform on, Vector3 local, float seconds);
 }
 
 public interface IShared

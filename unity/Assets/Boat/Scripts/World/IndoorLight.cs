@@ -1,0 +1,29 @@
+using UnityEngine;
+
+// The light of the rooms near the view as the building kit's shader reads it (C66, Shaders/KitIndoors.hlsl): how dark the sky's light is on a face drawn indoors by its shade (near, far, farthest from a doorway, and the deepest of a lit room) and how far the doorway's daylight, a hearth's and a lamp's light reach (Reaches, set by the city's look with its first material); and up to Rooms rooms, each a box, its doorways, its hearth and its lamp with how bright each burns (Lit, set by the city's rooms a few times a second), or none (None).
+public static class IndoorLight
+{
+    public const int Rooms = 16;
+
+    static readonly int ShadesId = Shader.PropertyToID("_KitIndoorShades"), ReachId = Shader.PropertyToID("_KitIndoorReach");
+    static readonly int AtId = Shader.PropertyToID("_KitRoomAt"), SizeId = Shader.PropertyToID("_KitRoomSize"), DoorId = Shader.PropertyToID("_KitRoomDoor"), DoorTwoId = Shader.PropertyToID("_KitRoomDoorTwo"), FireId = Shader.PropertyToID("_KitRoomFire"), LampId = Shader.PropertyToID("_KitRoomLamp"), CountId = Shader.PropertyToID("_KitRooms");
+
+    public static void Reaches(Vector4 shades, Vector4 reach)
+    {
+        Shader.SetGlobalVector(ShadesId, shades);
+        Shader.SetGlobalVector(ReachId, reach);
+    }
+
+    public static void Lit(Vector4[] at, Vector4[] size, Vector4[] door, Vector4[] doorTwo, Vector4[] fire, Vector4[] lamp, int count)
+    {
+        Shader.SetGlobalVectorArray(AtId, at);
+        Shader.SetGlobalVectorArray(SizeId, size);
+        Shader.SetGlobalVectorArray(DoorId, door);
+        Shader.SetGlobalVectorArray(DoorTwoId, doorTwo);
+        Shader.SetGlobalVectorArray(FireId, fire);
+        Shader.SetGlobalVectorArray(LampId, lamp);
+        Shader.SetGlobalFloat(CountId, count);
+    }
+
+    public static void None() => Shader.SetGlobalFloat(CountId, 0f);
+}

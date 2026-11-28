@@ -1440,6 +1440,7 @@ MonoBehaviour:
   letters: {fileID: 2100000, guid: a9a2d1a7b2bbf44b39b4438abde2e85b, type: 2}
   smoke: {fileID: 4800000, guid: b3fcaadc2490287428bc433a19daa517, type: 3}
   fade: {fileID: 4800000, guid: 7d4f6692db8e2b4428e30a8727a73a8c, type: 3}
+  doorwayDark: {fileID: 4800000, guid: 40e4fd1a1d43de34c8a76e41895e257d, type: 3}
   glow: {fileID: 2100000, guid: a8eba1f46890f45489262cfa68429738, type: 2}
 --- !u!114 &3364542478010003
 MonoBehaviour:

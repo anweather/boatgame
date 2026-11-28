@@ -179,6 +179,8 @@ Shaders/Air.hlsl                   far
 Shaders/Kit.shader                 land
 Shaders/ChartSheet.shader          player
 Shaders/KitPatches.hlsl            land
+Shaders/KitIndoors.hlsl            world
+Shaders/DoorwayDark.shader         city
 Shaders/PatchCells.compute         land
 Shaders/Bird.shader                look
 Shaders/Bolt.shader                sky

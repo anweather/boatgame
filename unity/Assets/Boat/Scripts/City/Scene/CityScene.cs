@@ -20,6 +20,7 @@ public class CityScene : MonoBehaviour
     public Material letters;
     public Shader smoke;
     public Shader fade;
+    public Shader doorwayDark;
     public Material glow;
 
     public CityPlan Plan { get; private set; }
@@ -210,7 +211,7 @@ public class CityScene : MonoBehaviour
         LaidFrames++;
         yield return null;
         Furniture = new CityFurniture();
-        Furniture.Lay(Plan, GroundLocal, Blocks.kept, Blocks.stallsHeld);
+        Furniture.Lay(Plan, GroundLocal, Blocks.kept, Blocks.stallsHeld, Blocks.Doors());
         Furniture.Draw(root);
         Lamps = gameObject.AddComponent<CityLamps>();
         Lamps.Lay(root, Furniture.placed, GroundLocal, glow);

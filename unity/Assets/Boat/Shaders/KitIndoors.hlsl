@@ -1,0 +1,77 @@
+// A building's rooms lit from within (C66, the owner: "Darker away from the door"): a face the kit drew as indoors carries its shade in its renderer's rendering layers (KitDrawn: near, far or farthest from a doorway), and the sky's light on it is that shade of what it would be; inside one of the rooms the city has near the view (CityIndoorsShown: a box a room, its doorways, its hearth and a lamp) the sky's light instead falls off from the nearest doorway to the room's deepest, the daylight through the doorway lights what faces it, and the hearth and the lamp light what is round them, warm and falling off with no shadow; a face drawn outdoors is lit as Lit lights it.
+#ifndef BOAT_KIT_INDOORS_INCLUDED
+#define BOAT_KIT_INDOORS_INCLUDED
+
+#define KIT_ROOMS 16
+
+float4 _KitRoomAt[KIT_ROOMS];
+float4 _KitRoomSize[KIT_ROOMS];
+float4 _KitRoomDoor[KIT_ROOMS];
+float4 _KitRoomDoorTwo[KIT_ROOMS];
+float4 _KitRoomFire[KIT_ROOMS];
+float4 _KitRoomLamp[KIT_ROOMS];
+float _KitRooms;
+float4 _KitIndoorShades;
+float4 _KitIndoorReach;
+
+static const uint KitIndoorNear = 256u;
+static const uint KitIndoorFar = 512u;
+static const uint KitIndoorFarthest = 1024u;
+static const half3 KitFireColour = half3(1.0, 0.52, 0.22);
+static const half3 KitLampColour = half3(1.0, 0.7, 0.4);
+
+half KitFalls(float d, float reach)
+{
+    float r = d / max(reach, 1e-3);
+    return 1.0 / (1.0 + r * r);
+}
+
+half3 KitWarm(float3 p, half3 n, float4 light, float reach, half3 colour)
+{
+    float3 to = light.xyz - p;
+    float d = length(to);
+    half facing = saturate((dot(n, to / max(d, 1e-3)) + 0.35) / 1.35);
+    return colour * (light.w * KitFalls(d, reach) * facing);
+}
+
+bool KitIndoors(float3 p, half3 n, out half sky, out half3 lit)
+{
+    sky = 1.0;
+    lit = half3(0.0, 0.0, 0.0);
+    uint layers = GetMeshRenderingLayer();
+    if ((layers & (KitIndoorNear | KitIndoorFar | KitIndoorFarthest)) == 0u) return false;
+    sky = (layers & KitIndoorNear) != 0u ? _KitIndoorShades.x : (layers & KitIndoorFar) != 0u ? _KitIndoorShades.y : _KitIndoorShades.z;
+    int rooms = (int)_KitRooms;
+    for (int i = 0; i < KIT_ROOMS; i++)
+    {
+        if (i >= rooms) break;
+        float4 at = _KitRoomAt[i];
+        float4 size = _KitRoomSize[i];
+        float3 d = p - at.xyz;
+        float across = d.x * at.w + d.z * size.w;
+        float along = d.z * at.w - d.x * size.w;
+        if (abs(across) > size.x || abs(along) > size.z || d.y < -0.4 || d.y > size.y) continue;
+        float4 door = _KitRoomDoor[i];
+        float near = distance(p, door.xyz);
+        half from = KitFalls(near, _KitIndoorReach.x);
+        float3 toDoor = (door.xyz - p) / max(near, 1e-3);
+        if (_KitRoomDoorTwo[i].w > 0.5)
+        {
+            float other = distance(p, _KitRoomDoorTwo[i].xyz);
+            half fromOther = KitFalls(other, _KitIndoorReach.x);
+            if (fromOther > from)
+            {
+                from = fromOther;
+                toDoor = (_KitRoomDoorTwo[i].xyz - p) / max(other, 1e-3);
+            }
+        }
+        sky = lerp(_KitIndoorShades.w, 1.0, from);
+        lit = SampleSH(toDoor) * (_KitIndoorReach.w * from * saturate(dot(n, toDoor)));
+        lit += KitWarm(p, n, _KitRoomFire[i], _KitIndoorReach.y, KitFireColour);
+        lit += KitWarm(p, n, _KitRoomLamp[i], _KitIndoorReach.z, KitLampColour);
+        return true;
+    }
+    return true;
+}
+
+#endif

@@ -1,7 +1,8 @@
 // The shells of grass near the view (B98, B130, GrassPlan.cs, drawn by Islands): thin copies of a patch of the ground
 // stacked just above it, each cut into blade tips scattered on three unrelated lattices, in tufts and thin patches,
 // coloured from the ground's layers, leaning and swaying with the wind over the grass (GrassWind.hlsl), thinning out
-// with distance and none where the land has no grass.
+// with distance and none where the land has no grass, nor where the island keeps its ground clear (C66, _GrassOff: a
+// great city's buildings' floors, IslandPlan.built).
 // On the forest island (B149, GroundPalette) short and sparse, in the moss's colours.
 Shader "Boat/Grass"
 {
@@ -18,6 +19,8 @@ Shader "Boat/Grass"
         _GrassShell ("Shell's height", Float) = 0.5
         _GrassSlab ("Shell's depth", Float) = 0.125
         _GrassLook ("How tall and thick, by island", Vector) = (1, 1, 0, 0)
+        _GrassOff ("Ground kept clear of grass", 2D) = "black" {}
+        _GrassOffRect ("Kept ground's place", Vector) = (0, 0, 0, 0)
     }
     SubShader
     {
@@ -42,12 +45,14 @@ Shader "Boat/Grass"
             #include "GrassWind.hlsl"
 
             TEXTURE2D(_PalmShade);
+            TEXTURE2D(_GrassOff);
 
             CBUFFER_START(UnityPerMaterial)
             half4 _Grass, _Lush, _Dry, _Earth;
             float4 _PalmShadeRect, _GroundLayersRect;
             float _GrassShell, _GrassSlab;
             float4 _GrassLook;
+            float4 _GrassOffRect;
             CBUFFER_END
 
             struct Attributes
@@ -140,6 +145,7 @@ Shader "Boat/Grass"
             half4 Frag(Varyings input) : SV_Target
             {
                 float2 q = input.local;
+                clip(0.5 - SAMPLE_TEXTURE2D_LOD(_GrassOff, sampler_LinearClamp, (q - _GrassOffRect.xy) * _GrassOffRect.zw, 0).r);
                 float h = input.grow.y;
                 float3 view = input.positionWS - _WorldSpaceCameraPos;
                 float drop = input.slab;

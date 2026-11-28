@@ -305,6 +305,9 @@ public static class IslandRocks
         if (plan.bare != null)
             for (int k = 0; k < 5; k++)
                 if (plan.bare(local + (k == 0 ? Vector2.zero : new Vector2(Mathf.Cos(k * Mathf.PI * 0.5f), Mathf.Sin(k * Mathf.PI * 0.5f)) * BareRoom))) return false;
+        if (plan.built != null)
+            for (int k = 0; k < 5; k++)
+                if (plan.built.Kept(local + (k == 0 ? Vector2.zero : new Vector2(Mathf.Cos(k * Mathf.PI * 0.5f), Mathf.Sin(k * Mathf.PI * 0.5f)) * BareRoom))) return false;
         if (plan.villageRound > 0f)
         {
             var v = world - plan.village;

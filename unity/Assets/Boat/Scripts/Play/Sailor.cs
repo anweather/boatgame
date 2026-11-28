@@ -325,6 +325,40 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
     public bool AimsAtSomething => TieAt.HasValue || LookingAt != null || CouldHelp != null || LooseAt.HasValue || CouldBoard != null;
 
     Vector3? FreeHand(int i, Vector3 eyes, Quaternion body) => robot != null ? FreeHands.Hand(FreeArms.Of(i), i, robot.Shoulder(i, eyes, body), body, robot.ArmLength(i) * 0.95f) : null;
+
+    public const float TouchIn = 0.3f, TouchOut = 0.3f;
+    static readonly Vector3 HandDown = new(0.12f, -0.55f, 0.18f);
+    Transform touchOn;
+    Vector3 touchLocal;
+    float touchFrom, touchFor;
+    int touchHand;
+
+    public void Touch(Transform on, Vector3 local, float seconds)
+    {
+        touchOn = on;
+        touchLocal = local;
+        touchFrom = GameClock.Time;
+        touchFor = Mathf.Max(seconds, TouchIn + TouchOut);
+        touchHand = closedNow[0] || !closedNow[1] && held[0] ? 0 : 1;
+    }
+
+    Vector3? Touching(int i, Vector3 eyes, Quaternion body)
+    {
+        if (touchOn == null || i != touchHand || robot == null) return null;
+        float t = GameClock.Time - touchFrom;
+        if (t < 0f || t > touchFor)
+        {
+            touchOn = null;
+            return null;
+        }
+        float w = Mathf.SmoothStep(0f, 1f, Mathf.Min(t / TouchIn, (touchFor - t) / TouchOut));
+        var shoulder = robot.Shoulder(i, eyes, body);
+        float arm = robot.ArmLength(i) * 0.95f;
+        var to = touchOn.TransformPoint(touchLocal) - shoulder;
+        if (to.magnitude > arm) to = to.normalized * arm;
+        var rest = body * new Vector3(i == 0 ? -HandDown.x : HandDown.x, HandDown.y, HandDown.z);
+        return shoulder + Vector3.Lerp(rest, to, w);
+    }
     /// <summary>With the painter in hand: the head of the post it would be made fast to if let go now (B03).</summary>
     public Vector3? TieAt { get; private set; }
     Bollard tieTo;

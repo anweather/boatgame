@@ -1,10 +1,11 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The bone city's rooms furnished (C63): for each walled kind its layouts (where the hearth, the beds, the table and the trade's things go, by zone of the room, either hand), and from who lives or works there the pieces wanted and their forms: a home's sleeping places by its grown and its children (a bed for two for a couple, a bed for one, the children's platform; a poor household's rolled rye mats, a pair rolled together for every two of them), its hearth always (but in a kelp hut, whose room is about a metre across under the heap: there the sleeping mats come first and the hearth, its smallest, only where it still fits, else the household cooks at the street's fire), a table, stools, chests, a shelf and lamps by how well off it is (the plot's standing; a kelp hut is poor), a hanging store, more for a bigger household, and its home craft's thing by the door when it is worked at the door, else by the hearth; a trade's bench and things by its kind, their number by the seed and its standing. The forms go plain to fine (a, b, c): the poor take a or b, the middling any, the well off b or c, by the seed. The layout and its hand are the seed's.
+// The bone city's rooms furnished (C63): for each walled kind its layouts (where the hearth, the beds, the table and the trade's things go, by zone of the room, either hand), and from who lives or works there the pieces wanted and their forms: a home's sleeping places by its grown and its children (a bed for two for a couple, a bed for one, the children's platform; a poor household's rolled rye mats, a pair rolled together for every two of them, or, in about SleepApart of the poor households by the seed, a mat each laid apart, C66), its hearth always (but in a kelp hut, whose room is about a metre across under the heap: there the sleeping mats come first and the hearth, its smallest, only where it still fits, else the household cooks at the street's fire), a table, stools, chests, a shelf and lamps by how well off it is (the plot's standing; a kelp hut is poor), a hanging store, more for a bigger household, and its home craft's thing by the door when it is worked at the door, else by the hearth; a trade's bench and things by its kind, their number by the seed and its standing. The forms go plain to fine (a, b, c): the poor take a or b, the middling any, the well off b or c, by the seed. The layout and its hand are the seed's.
 public static class BoneRooms
 {
-    const int LayoutFrom = 6301, HandFrom = 6302, FormFrom = 6303, CountFrom = 6304;
+    const int LayoutFrom = 6301, HandFrom = 6302, FormFrom = 6303, CountFrom = 6304, ApartFrom = 6305;
+    public const float SleepApart = 0.5f;
 
     sealed class Layout
     {
@@ -49,6 +50,8 @@ public static class BoneRooms
             R(ChestRole, KitZone.Right), R(TableRole, KitZone.Middle), R(StoolRole, KitZone.ByHearth), R(LampRole, KitZone.ByHearth), R(ShelfRole, KitZone.Left)),
         new Layout("sleeping at the back", R(HearthRole, KitZone.Left), R(SleepRole, KitZone.BackRight, KitZone.Right, KitZone.Back), R(HangRole, KitZone.FrontLeft),
             R(ChestRole, KitZone.FrontRight), R(TableRole, KitZone.ByHearth), R(StoolRole, KitZone.ByHearth), R(LampRole, KitZone.ByHearth), R(ShelfRole, KitZone.Back)),
+        new Layout("hearth by the door", R(HearthRole, KitZone.FrontLeft), R(SleepRole, KitZone.Back, KitZone.Right, KitZone.BackRight), R(HangRole, KitZone.FrontRight),
+            R(ChestRole, KitZone.Right), R(TableRole, KitZone.Middle), R(StoolRole, KitZone.ByHearth), R(LampRole, KitZone.ByHearth), R(ShelfRole, KitZone.Back)),
     };
 
     static readonly Layout[] WorkshopLayouts =
@@ -170,11 +173,16 @@ public static class BoneRooms
         if (!hut) Want(HearthRole, BoneFurniture.Hearth, true);
         int grown = h.Grown, children = h.children;
         if (h.WellOff == 0)
-            for (int left = h.people, k = 0; left > 0; left -= 2, k++)
+        {
+            bool apart = Seeded.Unit(h.seed, ApartFrom) < SleepApart;
+            for (int left = h.people, k = 0; left > 0; k++)
             {
                 used[SleepRole] = k + 1;
-                w.Add(new KitWant(BoneFurniture.Mat, left >= 2 ? 1 : FormOf(h, pieceNo++) == 0 ? 0 : 2, l.Zone(SleepRole, k), true));
+                bool pair = left >= 2 && !apart;
+                w.Add(new KitWant(BoneFurniture.Mat, pair ? 1 : FormOf(h, pieceNo++) == 0 ? 0 : 2, l.Zone(SleepRole, k), true));
+                left -= pair ? 2 : 1;
             }
+        }
         else
         {
             if (grown >= 2) Want(SleepRole, BoneFurniture.BedForTwo, true);

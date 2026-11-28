@@ -233,7 +233,7 @@ public static class BeachPlants
         foreach (var q in Footprint(p))
         {
             var world = plan.centre + q;
-            if (plan.bare != null && plan.bare(q)) return false;
+            if (plan.bare != null && plan.bare(q) || plan.built != null && plan.built.Kept(q)) return false;
             if (plan.villageRound > 0f)
             {
                 var v = world - plan.village;

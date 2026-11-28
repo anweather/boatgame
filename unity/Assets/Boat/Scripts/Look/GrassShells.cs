@@ -2,12 +2,12 @@ using UnityEngine;
 using UnityEngine.Rendering;
 
 // The shells of grass on one island's ground near the view (B98): the patch of the ground's grid GrassPlan picks
-// round the view, as a mesh, drawn GrassPlan.Shells times with Grass.shader, each shell a little higher; built again on a worker into kept lists when the view has moved 6 m (T86), only its upload on the main thread.
+// round the view, as a mesh, drawn GrassPlan.Shells times with Grass.shader, each shell a little higher; built again on a worker into kept lists when the view has moved 6 m (T86), only its upload on the main thread; where the island's plan keeps ground clear (C66, IslandPlan.built: a great city's floors) a texture of it cuts the blades.
 public sealed class GrassShells
 {
     public static bool Hidden { get; set; }
 
-    static readonly int ShellId = Shader.PropertyToID("_GrassShell"), SlabId = Shader.PropertyToID("_GrassSlab");
+    static readonly int ShellId = Shader.PropertyToID("_GrassShell"), SlabId = Shader.PropertyToID("_GrassSlab"), OffId = Shader.PropertyToID("_GrassOff"), OffRectId = Shader.PropertyToID("_GrassOffRect");
 
     readonly IslandPlan plan;
     readonly float[] heights;
@@ -16,6 +16,7 @@ public sealed class GrassShells
     readonly float step;
     readonly MaterialPropertyBlock[] shells = new MaterialPropertyBlock[GrassPlan.Shells];
     Mesh mesh;
+    Texture2D off;
     readonly GrassPlan.Builder builder = new();
     System.Threading.Tasks.Task building;
     bool built;
@@ -37,6 +38,21 @@ public sealed class GrassShells
             shade(shells[s]);
             shells[s].SetFloat(ShellId, (s + 1f) / shells.Length);
             shells[s].SetFloat(SlabId, GrassPlan.Slab);
+        }
+        Kept(plan.built);
+    }
+
+    void Kept(KeptGround kept)
+    {
+        if (kept == null) return;
+        off = new Texture2D(kept.wide, kept.deep, TextureFormat.R8, false, true) { name = "Grass kept off", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.DontSave };
+        off.LoadRawTextureData(kept.cells);
+        off.Apply(false, true);
+        var rect = new Vector4(kept.from.x - kept.cell * 0.5f, kept.from.y - kept.cell * 0.5f, 1f / (kept.cell * kept.wide), 1f / (kept.cell * kept.deep));
+        foreach (var shell in shells)
+        {
+            shell.SetTexture(OffId, off);
+            shell.SetVector(OffRectId, rect);
         }
     }
 
@@ -104,6 +120,12 @@ public sealed class GrassShells
     {
         building?.Wait();
         building = null;
+        if (off != null)
+        {
+            if (Application.isPlaying) Object.Destroy(off);
+            else Object.DestroyImmediate(off);
+            off = null;
+        }
         if (mesh == null) return;
         if (Application.isPlaying) Object.Destroy(mesh);
         else Object.DestroyImmediate(mesh);

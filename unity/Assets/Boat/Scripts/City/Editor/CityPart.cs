@@ -1,4 +1,4 @@
-// The city scene's own part (C38): the city of the scene (CityScene) with the kit's paints its look draws with (KitPaints, T111, from the scene's building kit) and the material its signs are lettered in (URP's unlit, clipped by the font's own alpha, its back culled; C39), the shader its try-works' smoke is drawn in (the village's, C53), and the raft and the player laid where the city's scene first puts them, just off the city's island (CityScene.OffshoreOff past its reach on its seed), so the scene's start moves neither 100 km (C40); laid only into the city's scene (ModuleScenes' "City"), never the sailing test.
+// The city scene's own part (C38): the city of the scene (CityScene) with the kit's paints its look draws with (KitPaints, T111, from the scene's building kit) and the material its signs are lettered in (URP's unlit, clipped by the font's own alpha, its back culled; C39), the shader its try-works' smoke is drawn in (the village's, C53), the shader its far doorways' dark is drawn in (C66), and the raft and the player laid where the city's scene first puts them, just off the city's island (CityScene.OffshoreOff past its reach on its seed), so the scene's start moves neither 100 km (C40); laid only into the city's scene (ModuleScenes' "City"), never the sailing test.
 using UnityEngine;
 
 public class CityPart : ScenePart
@@ -18,6 +18,7 @@ public class CityPart : ScenePart
         city.letters = letters;
         city.smoke = Shader.Find("Boat/Smoke");
         city.fade = Shader.Find("Boat/PersonFade");
+        city.doorwayDark = Shader.Find("Boat/DoorwayDark");
         city.glow = SceneKit.Mat("City lamp glow", Shader.Find("Universal Render Pipeline/Unlit"), CityLamps.Flame);
         WorkbenchPart.Paints(city.gameObject);
         var placed = new MadeIslands().CityOf(CityScene.Seed, CityScene.Theme);

@@ -208,7 +208,11 @@ public static class BoneKit
         r.Room(new Vector3(roomX0, FloorTop, roomFront), new Vector3(roomX1, FloorTop + KitRecipe.HeadRoom, zMid + roomHalf));
         LiftedEave(r, doorAt, z0, roomFront);
         r.Door(doorAt, 0.9f, 1.9f, Inset);
-        if (two) LiftedEave(r, otherAt, z0, roomFront);
+        if (two)
+        {
+            LiftedEave(r, otherAt, z0, roomFront);
+            r.Door(otherAt, 0.9f, 1.9f, Inset);
+        }
         else if (second < 0.8f) SmokeGap(r, otherAt, zMid, rise);
         r.Block(SolidShape.Box, Kelp, new Vector3(x0, 0f, z0), new Vector3(x0 + len, rise + 0.2f, z0 + deep));
     }
