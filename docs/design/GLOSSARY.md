@@ -143,6 +143,16 @@ and the sailing word follows once in brackets.
   mended, a basket woven, cord twisted, treenails whittled, a band loom, a quern, a carving); at most about a fifth of a
   city's working people.
 
+**Lingering**
+: A person's last while out of doors at the end of a day out (K36): at their own door, on a bench near home, or on the
+  quay before they leave their work by the water, an hour and a quarter at most in the evening and a quarter hour at
+  noon, spread by the seed so a city's lanes empty slowly; never in rain or a storm's sign, never a child after dusk.
+
+**The inn's tables**
+: The tables and benches the plan lays out of doors before an inn's door, and its lamp or fire (K36, the owner's
+  answer: "Yes, tables outside"): of an evening part of the inn's company sits at them or stands with a cup by the
+  light; in rain they go in.
+
 **Trade** and **workplace**
 : A person's own work in their city's words (K31; the compendium's `days.trades`: a salter, a rib-hall keeper, a
   girth-keeper, a pump hand) under the goals module's job, and the place they do it: a building or a place of the plan

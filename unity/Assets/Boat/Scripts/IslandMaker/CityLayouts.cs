@@ -2145,7 +2145,7 @@ public static class CityLayouts
     public const float InnBenchOff = 0.75f, InnTableHalf = 0.9f, InnFromWall = 2.2f, InnRowApart = 2.4f;
     public static readonly float[] InnAlong = { 3f, 5.5f, 8f, 10.5f };
 
-    public static string InnLightOf(CityTheme theme) => theme.id == "chalk" || theme.id == "stilt" || theme.id == "rookery" ? "inn fire" : "inn lamp";
+    public static string InnLightOf(CityTheme theme) => theme.id == "chalk" || theme.id == "stilt" || theme.id == "cliff" ? "inn fire" : "inn lamp";
 
     static void InnYard(CityPlan plan, CityPlot inn, CityTheme theme)
     {

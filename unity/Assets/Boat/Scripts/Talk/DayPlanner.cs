@@ -284,6 +284,18 @@ public static class DayPlanner
         return false;
     }
 
+    public static float Apart(Folk f, Person p, int day, int walk, int work)
+    {
+        float u;
+        if (work > 0 && p.work != null)
+        {
+            var (rank, of) = f.WorkRank(p, day);
+            u = (rank + Seeded.Unit(f.town.seed, f.town.place, day, Salt + ApartSalt + work)) / of;
+        }
+        else u = Seeded.Unit(f.town.seed, f.town.place, p.index, Salt + ApartSalt + day * 131 + walk);
+        return (u * 2f - 1f) * f.settings.apartHours;
+    }
+
     static void Schedule(Folk f, Person p, List<Stay> stays, float still, CityDay c, DaySky sky, PersonDay day)
     {
         var ps = f.settings;
@@ -308,9 +320,11 @@ public static class DayPlanner
             var path = f.routes.Walk(cur.at, next.at, toHome);
             var along = TownRoutes.Along(path);
             float hours = along[along.Length - 1] / speed;
-            float apart = (Seeded.Unit(f.town.seed, f.town.place, p.index, Salt + ApartSalt + day.day * 131 + i) * 2f - 1f) * ps.apartHours;
+            float apart = Apart(f, p, day.day, i, cur.want.doing == Doing.Work ? 1 : next.want.doing == Doing.Work ? 2 : 0);
             if (Wet(sky, next.from - hours - ps.apartHours, next.from + ps.apartHours + hours)) apart = 0f;
             float depart = next.want.reacts ? Mathf.Max(curFrom, next.from) : cur.want.doing == Doing.Asleep ? Mathf.Max(curFrom, next.from + Mathf.Abs(apart)) : Mathf.Max(curFrom, next.from - hours + apart);
+            float atTheEnd = Mathf.Max(curFrom, Mathf.Min(cur.to, next.from) + apart);
+            if (!next.want.reacts && cur.want.doing == Doing.Work && toHome && (last || atTheEnd + hours <= next.to - ps.leastStayHours)) depart = atTheEnd;
             if (!next.want.reacts && depart <= curFrom + 1e-4f) depart = curFrom + Mathf.Abs(apart);
             if (!float.IsNaN(still) && depart < still + c.stillHours && depart + hours > still) depart = Mathf.Max(depart, still + c.stillHours);
             if (depart + hours > 24f) depart = Mathf.Max(curFrom, 24f - hours);
@@ -413,6 +427,12 @@ public static class DayPlanner
                     parts.InsertRange(k, new[] { to, sit, back });
                     continue;
                 }
+            }
+            bool outAgain = home.doing == Doing.Home && home.Hours <= ps.shortHomeHours && k + 2 < parts.Count && parts[k + 2].Walking && parts[k + 2].toward != Doing.Home && parts[k + 2].toward != Doing.Asleep;
+            if (outAgain)
+            {
+                parts[k + 1] = Lingering(home.at, null, home.from, home.to);
+                continue;
             }
             parts.Insert(k + 1, Lingering(home.at, null, w.to, w.to + hours));
             home.from = w.to + hours;

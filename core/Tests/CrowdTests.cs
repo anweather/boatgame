@@ -193,7 +193,7 @@ public class CrowdTests
         return most;
     }
 
-    public static (int together, int mostInAMinute, int same) Apart(Folk folk, bool leaving)
+    public static (int together, int mostInAMinute, int same, int of) Apart(Folk folk, bool leaving)
     {
         var times = new Dictionary<TalkSpot, List<float>>();
         foreach (var p in folk.people)
@@ -206,17 +206,18 @@ public class CrowdTests
             if (!times.TryGetValue(p.work, out var l)) times[p.work] = l = new List<float>();
             l.Add(leaving ? d.parts[w].from : d.parts[w].to);
         }
-        int together = 0, most = 0, same = 0;
+        int together = 0, most = 0, same = 0, of = 0;
         foreach (var l in times.Values)
         {
             if (l.Count < 3) continue;
+            of += l.Count;
             if (l.Max() - l.Min() < 1f / 60f) together++;
             foreach (float t in l) most = System.Math.Max(most, l.Count(u => u >= t && u < t + 1f / 60f));
             var s = l.OrderBy(x => x).ToList();
             for (int k = 1; k < s.Count; k++)
                 if (s[k] - s[k - 1] < 1e-4f) same++;
         }
-        return (together, most, same);
+        return (together, most, same, of);
     }
 
     [Test]
@@ -328,7 +329,7 @@ public class CrowdTests
         var ps = folk.settings;
         foreach (bool leaving in new[] { true, false })
         {
-            var (together, most, same) = Apart(folk, leaving);
+            var (together, most, same, _) = Apart(folk, leaving);
             TestContext.Out?.WriteLine($"{(leaving ? "leaving" : "arriving")}: {together} workplaces all within a minute, the most within a minute {most}, {same} at the same moment");
             Assert.AreEqual(0, together, "no workplace's people all within one game minute");
             Assert.AreEqual(0, same, "no two of one workplace at the same moment");
@@ -466,10 +467,11 @@ public class CrowdTests
         Assert.That(fall.fall, Is.LessThanOrEqualTo(fall.of / 2), "the lanes never empty at once");
         foreach (bool leaving in new[] { true, false })
         {
-            var (together, inAMinute, same) = Apart(c.folk, leaving);
-            TestContext.Out?.WriteLine($"{c.town.name} {(leaving ? "leaving" : "arriving")}: {together} workplaces all within a minute, the most within a minute {inAMinute}, {same} at the same moment");
+            var (together, inAMinute, same, of) = Apart(c.folk, leaving);
+            TestContext.Out?.WriteLine($"{c.town.name} {(leaving ? "leaving" : "arriving")}: {together} workplaces all within a minute, the most within a minute {inAMinute}, {same} of {of} at the same moment as another");
             Assert.AreEqual(0, together, "no workplace's people all within one game minute");
-            Assert.AreEqual(0, same, "no two of one workplace at the same moment");
+            Assert.That(inAMinute, Is.LessThanOrEqualTo(MostInAMinute), "the most of one workplace within one game minute");
+            Assert.That(same, Is.LessThanOrEqualTo(of / 100), "two of one workplace at the same moment only by chance, when a walk is longer than the time to its hour");
         }
         var held = new Dictionary<TalkBox, int>();
         foreach (var p in c.folk.people)
@@ -486,7 +488,7 @@ public class CrowdTests
         Assert.That(g.innLights.Count, Is.EqualTo(1), "a light by the inn");
     }
 
-    const int GreatEvening = 5;
+    const int GreatEvening = 5, MostInAMinute = 4;
 
     [Test, Category("Long")]
     public void ACallForTheThreeHundredNearestCostsLittleAndIsTheSameOnASecondMaking()

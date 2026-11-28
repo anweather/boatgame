@@ -129,7 +129,7 @@ public static class Program
                 WorldMap(seed, args.Length > 2 ? args[2] : "world.png");
                 return 0;
         }
-        Console.WriteLine("islands census|sheet|world|cities|regions|city|citytable|streets|workplaces|towns|themes|talk|people|crowd|mouth|asks|faults [seed] [out.png] [count] [world]");
+        Console.WriteLine("islands census|sheet|world|cities|regions|city|citytable|streets|workplaces|towns|themes|talk|people|crowd|evening|mouth|asks|faults [seed] [out.png] [count] [world]");
         return 1;
     }
 
