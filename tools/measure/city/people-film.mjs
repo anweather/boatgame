@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-// The city's people filmed (C57): in the open Editor's Play mode the city's own scene laid and its people made, the hour set, the player walks from the quay by the streets to the market, on to the lane with the most houses and on to the play green nearest it (CityWalk, the core's routes), filmed from its own eyes at --rate pictures a game second (the game's clock a fixed step a frame, so the film runs at the game's pace however slow the Editor draws), into <folder>/<name>.mp4 (ffmpeg) with a still from its middle; each tenth of the way it prints how many people are drawn and in view. Takes the graphics lock.
+// The city's people filmed (C57): in the open Editor's Play mode the city's own scene laid and its people made, the hour set, the player walks the last --leg metres (45) of the way from the quay by the streets into each of: the quay (its first metres), the market's mouth (0.7 of its radius toward the quay: through its middle the walk is stopped by its stalls), on to the lane with the most houses and on to the play green nearest it (CityWalk, the core's routes), filmed from its own eyes at --rate pictures a game second (the game's clock a fixed step a frame, so the film runs at the game's pace however slow the Editor draws), into <folder>/<name>.mp4 (ffmpeg) with a still from its middle; at each leg's middle and end it prints how many people are drawn and in view. Takes the graphics lock.
 import { mkdirSync, readdirSync, rmSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import * as editor from '../../lib/editor.mjs';
 import { take } from '../../lib/lock.mjs';
 
-const usage = 'node tools/measure/city/people-film.mjs <folder> [--hour 10] [--name morning] [--rate 2] [--most 120]';
+const usage = 'node tools/measure/city/people-film.mjs <folder> [--hour 10] [--name morning] [--rate 2] [--most 120] [--leg 45]';
 const args = process.argv.slice(2);
 if (!args[0] || args.includes('--help')) { console.log(usage); process.exit(args[0] ? 0 : 1); }
 const flag = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
@@ -15,6 +15,7 @@ const hour = Number(flag('--hour', 10));
 const name = flag('--name', `hour-${hour}`);
 const rate = Number(flag('--rate', 2));
 const most = flag('--most', null);
+const legMetres = Number(flag('--leg', 45));
 mkdirSync(folder, { recursive: true });
 const inv = 'System.Globalization.CultureInfo.InvariantCulture';
 const pre = `var c = CityScene.Instance; var p = c.Plan; var s = Sailor.Mine; var inv = ${inv};`;
@@ -24,7 +25,7 @@ const world = 'Assets/Boat/Scenes/SailingTest.unity';
 const step = 10;
 const frames = path.join(folder, `frames-${name}`).replace(/\\/g, '/');
 
-const route = `var net = new CityNetwork(p); CityStreet lane = null; int best = -1; foreach (var st in p.streets) { if (st.rank != RoadRank.Lane || st.way.points.Count < 6) continue; int n = 0; foreach (var pl in p.plots) { if (pl.type.role != BuildingRole.House && pl.type.role != BuildingRole.PoorHouse) continue; foreach (var q in st.way.points) if ((new UnityEngine.Vector2(q.x, q.z) - pl.at).sqrMagnitude < 144f) { n++; break; } } if (n > best) { best = n; lane = st; } } var lp = lane.way.points[lane.way.points.Count / 2]; var laneAt = new UnityEngine.Vector2(lp.x, lp.z); var green = p.market; float gd = float.MaxValue; foreach (var ar in p.areas) if (ar.kind == CityOpen.Green && (ar.at - laneAt).sqrMagnitude < gd) { gd = (ar.at - laneAt).sqrMagnitude; green = ar.at; } var stops = new[] { net.Nearest(p.quay), net.Nearest(p.market), net.Nearest(laneAt), net.Nearest(green) }; var r = new System.Collections.Generic.List<UnityEngine.Vector2>(); for (int k = 0; k + 1 < stops.Length; k++) { var leg = net.Route(stops[k], stops[k + 1]); for (int i = r.Count == 0 ? 0 : 1; i < leg.Count; i++) r.Add(leg[i]); } var way = new System.Collections.Generic.List<UnityEngine.Vector3>(); var (qf, _) = CityPaving.QuayLine(p); way.Add(c.World(new UnityEngine.Vector3(qf.x, c.GroundLocal(qf), qf.y))); foreach (var q in r) way.Add(c.World(new UnityEngine.Vector3(q.x, c.GroundLocal(q), q.y)));`;
+const route = `var net = new CityNetwork(p); CityStreet lane = null; int best = -1; foreach (var st in p.streets) { if (st.rank != RoadRank.Lane || st.way.points.Count < 6) continue; int n = 0; foreach (var pl in p.plots) { if (pl.type.role != BuildingRole.House && pl.type.role != BuildingRole.PoorHouse) continue; foreach (var q in st.way.points) if ((new UnityEngine.Vector2(q.x, q.z) - pl.at).sqrMagnitude < 144f) { n++; break; } } if (n > best) { best = n; lane = st; } } var lp = lane.way.points[lane.way.points.Count / 2]; var laneAt = new UnityEngine.Vector2(lp.x, lp.z); var green = p.market; float gd = float.MaxValue; foreach (var ar in p.areas) if (ar.kind == CityOpen.Green && (ar.at - laneAt).sqrMagnitude < gd) { gd = (ar.at - laneAt).sqrMagnitude; green = ar.at; } var stops = new[] { net.Nearest(p.quay), net.Nearest(p.market + (p.quay - p.market).normalized * (p.marketRadius * 0.7f)), net.Nearest(laneAt), net.Nearest(green) }; var r = new System.Collections.Generic.List<UnityEngine.Vector2>(); var marks = new System.Collections.Generic.List<int> { 1 }; for (int k = 0; k + 1 < stops.Length; k++) { var leg = net.Route(stops[k], stops[k + 1]); for (int i = r.Count == 0 ? 0 : 1; i < leg.Count; i++) r.Add(leg[i]); marks.Add(r.Count); } var way = new System.Collections.Generic.List<UnityEngine.Vector3>(); var (qf, _) = CityPaving.QuayLine(p); way.Add(c.World(new UnityEngine.Vector3(qf.x, c.GroundLocal(qf), qf.y))); foreach (var q in r) way.Add(c.World(new UnityEngine.Vector3(q.x, c.GroundLocal(q), q.y)));`;
 
 let code = 0;
 try {
@@ -38,25 +39,28 @@ try {
   if (most) await ev(`CityPeople.Most = ${Number(most)}; return 1;`);
   await ev(`Sky.Instance.ShiftHour(UnityEngine.Mathf.Repeat(${hour}f - Sky.Instance.hour, 24f)); return 1;`);
   await editor.frames(30);
-  console.log(await ev(`${route} s.Fly(false); s.Strand(way[0], c.FacingInland); CityWalk.Begin(way); float m = 0f; for (int i = 1; i < way.Count; i++) m += (way[i] - way[i - 1]).magnitude; return string.Format(inv, "the walk: {0} points, {1:0} m, from the quay to the market, the lane with the most houses and its nearest green, at {2:0.0} h", way.Count, m, Sky.Instance.hour);`));
+  const legOf = (k) => `${route} int to = ${k} == 0 ? 0 : marks[${k}]; int from = to; float gone = 0f; if (${k} == 0) { while (to + 1 < way.Count && gone < ${legMetres}f) { gone += (way[to + 1] - way[to]).magnitude; to++; } } else { while (from > 0 && gone < ${legMetres}f) { gone += (way[from] - way[from - 1]).magnitude; from--; } } var legWay = way.GetRange(from, to - from + 1);`;
   rmSync(frames, { recursive: true, force: true });
   mkdirSync(frames, { recursive: true });
   await ev(`System.Collections.IEnumerator Run() { UnityEngine.Time.captureFramerate = ${step}; int i = 0, k = 0; while (UnityEngine.Time.captureFramerate == ${step} && i < 4000) { yield return new UnityEngine.WaitForEndOfFrame(); if (k++ % ${Math.max(1, Math.round(step / rate))} != 0) continue; var tex = UnityEngine.ScreenCapture.CaptureScreenshotAsTexture(); System.IO.File.WriteAllBytes("${frames}/f" + i.ToString("00000") + ".jpg", tex.EncodeToJPG(80)); UnityEngine.Object.Destroy(tex); i++; } } c.StartCoroutine(Run()); return 1;`);
-  const t0 = Date.now();
   let said = '';
-  let tenth = 0;
-  while (Date.now() - t0 < 40 * 60 * 1000) {
-    await editor.seconds(5);
-    said = await ev('var w = CityWalk.Current; return w == null ? "gone|False|0|1" : string.Format(inv, "{0}|{1}|{2}|{3}", w.Done, w.Stuck, w.next, w.way.Count);');
-    const [d, st, next, count] = said.split('|');
-    if (Number(next) / Number(count) >= tenth / 10) {
-      console.log(`  ${Math.round((100 * Number(next)) / Number(count))}% of the way: ${await ev('return c.People != null ? string.Format(inv, "{0} people drawn ({1} near, {2} far), {3} in view, at {4:0.00} h", c.People.shown, c.People.near, c.People.far, c.People.InView(UnityEngine.Camera.main), Sky.Instance.hour) : "no people";')}`);
-      tenth = Math.floor((10 * Number(next)) / Number(count)) + 1;
+  for (const [k, place] of [[0, 'the quay'], [1, 'the market'], [2, 'the house lane'], [3, 'the play green']]) {
+    console.log(await ev(`${legOf(k)} Sky.Instance.ShiftHour(UnityEngine.Mathf.Repeat(${hour}f - Sky.Instance.hour, 24f)); s.Fly(false); var d0 = legWay[UnityEngine.Mathf.Min(1, legWay.Count - 1)] - legWay[0]; s.Strand(legWay[0], UnityEngine.Mathf.Atan2(d0.x, d0.z) * UnityEngine.Mathf.Rad2Deg); CityWalk.Begin(legWay); return string.Format(inv, "${place}: {0:0} m walked to it from {1:0.00} h", gone, Sky.Instance.hour);`));
+    const t0 = Date.now();
+    let mid = false;
+    while (Date.now() - t0 < 10 * 60 * 1000) {
+      await editor.seconds(3);
+      said = await ev('var w = CityWalk.Current; return w == null ? "gone|False|0|1" : string.Format(inv, "{0}|{1}|{2}|{3}", w.Done, w.Stuck, w.next, w.way.Count);');
+      const [d, st, next, count] = said.split('|');
+      if (!mid && Number(next) >= Number(count) / 2) {
+        mid = true;
+        console.log(`  half way: ${await ev('return c.People != null ? string.Format(inv, "{0} people drawn ({1} near, {2} far), {3} in view, at {4:0.00} h", c.People.shown, c.People.near, c.People.far, c.People.InView(UnityEngine.Camera.main), Sky.Instance.hour) : "no people";')}`);
+      }
+      if (d === 'True' || st === 'True' || d === 'gone') break;
     }
-    if (d === 'True' || st === 'True' || d === 'gone') break;
+    console.log(`  ${said.startsWith('True') ? 'reached' : `ended ${said}`}: ${await ev('return c.People != null ? string.Format(inv, "{0} people drawn ({1} near, {2} far), {3} in view, at {4:0.00} h", c.People.shown, c.People.near, c.People.far, c.People.InView(UnityEngine.Camera.main), Sky.Instance.hour) : "no people";')}`);
   }
   await editor.evaluate('UnityEngine.Time.captureFramerate = 0; return 1;');
-  console.log(`the walk: ${said.startsWith('True') ? 'reached the green' : `ended ${said}`}`);
   await new Promise((r) => setTimeout(r, 1000));
   const n = readdirSync(frames).length;
   const out = path.join(folder, `${name}.mp4`);
