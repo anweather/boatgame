@@ -1,4 +1,4 @@
-// The city's people moment by moment (K33) on a small town laid by hand with its ground (a house a home, a smithy, a play green, a wall with a gate, the sea at the quay's end; K36: an inn with its tables and lamp) and, long, on the bone city of seed 13 and the chalk city of seed 1: nobody shown stands or walks in the sea, in the wall or inside a building, no two stand in one place, a second apart nobody steps further than their own pace, the children play on the green by day and are in by dusk, the old sit, a keeper stands at their shop, the same seed and time give the same people in the same places on a second making, and a call for the 300 nearest gives the nearest within the reach and costs little. K36: the inn's evening company is part out of doors, at its tables or standing with a cup by its lamp, and all in under rain; a child plays on a green within their walk before an open plot, and a green holds its share; the day ends spread, lingering at doors, benches and the quay, so no minute sees more than a small share of those out of doors go in; workmates leave and arrive a little apart; the bone city's evening at its great building is as before.
+// The city's people moment by moment (K33) on a small town laid by hand with its ground (a house a home, a smithy, a play green, a wall with a gate, the sea at the quay's end; K36: an inn with its tables and lamp) and, long, on the bone city of seed 13 and the chalk city of seed 1: nobody shown stands or walks in the sea, in the wall or inside a building, no two stand in one place, a second apart nobody steps further than their own pace, the children play on the green by day and are in by dusk, the old sit, a keeper stands at their shop, the same seed and time give the same people in the same places on a second making, and a call for the 300 nearest gives the nearest within the reach and costs little. K36: the inn's evening company is part out of doors, at its tables or standing with a cup by its lamp, and all in under rain; a child plays on a green within their walk before an open plot, and a green holds its share; the day ends spread, lingering at doors, benches and the quay, so no minute sees more than a small share of those out of doors go in; workmates leave and arrive a little apart; the bone city's evening at its great building is as before. K37: the inn draws its evening company from farther (its own evening walk) and they stay to the evening's end; a child walks farther to a green and still takes the nearer one with room.
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
@@ -293,6 +293,72 @@ public class CrowdTests
         foreach (float h in new[] { 10f, 15.5f })
             foreach (var f in c.Everyone(Day, h))
                 if (f.pose == CrowdPose.Playing && folk.PlayPlace(f.who) is TalkBox b) Assert.IsTrue(b.Holds(f.at, 0.01f), $"{f.who.name} plays on their green at {h}");
+    }
+
+    [Test]
+    public void TheInnDrawsItsEveningFromFartherAndItsCompanyStaysToTheEveningsEnd()
+    {
+        var t = WithAnInn();
+        var inn = t.spots.Find(s => s.kind == TalkSpotKind.Inn);
+        inn.at = new Vector2(-60f, -6f);
+        inn.door = inn.at + Vector2.up * 4f;
+        var folk = new Folk(t);
+        var ps = folk.settings;
+        var c = folk.customs;
+        var before = new Folk(t, new PeopleSettings { innWalkMostHours = ps.duskWalkMostHours, innLateHours = ps.lateBedHours });
+        int Company(Folk f) => f.people.Count(p => f.Day(p, Day).PartAt(19.5f) is DayPart x && !x.Walking && x.doing == Doing.Gather && x.spot == inn);
+        int farther = 0;
+        foreach (var p in folk.people)
+        {
+            var d = folk.Day(p, Day);
+            Assert.LessOrEqual(d.WalkHours, DayPlanner.MostWalkHours(folk, p) + 1e-3f, $"{p.name} walks {d.WalkHours:0.00} h");
+            int k = d.parts.FindIndex(x => !x.Walking && x.doing == Doing.Gather && x.spot == inn);
+            if (k < 0) continue;
+            Assert.AreEqual(inn, DayPlanner.InnOfAnEvening(folk, p) ?? inn, p.name);
+            float home = DayPlanner.WalkHours(folk, p.home.at, inn.at);
+            Assert.LessOrEqual(home, ps.innWalkMostHours + 1e-3f, $"{p.name} lives {home:0.00} h from the inn");
+            if (home > ps.duskWalkMostHours) farther++;
+            var walk = d.parts.FindIndex(k, x => x.Walking);
+            float late = c.sleep + ps.innLateHours;
+            Assert.LessOrEqual(d.parts[walk].to, late + 1e-3f, $"{p.name} home from the inn at {d.parts[walk].to:0.00}");
+            Assert.GreaterOrEqual(d.parts[k].to, Mathf.Min(c.duskTo - ps.apartHours, late - d.parts[walk].Hours) - 1e-3f, $"{p.name} leaves the inn at {d.parts[k].to:0.00}, before the evening's end and with time to be home");
+        }
+        TestContext.Out?.WriteLine($"the inn at 19:30: {Company(before)} with an evening walk of {ps.duskWalkMostHours} game hours, {Company(folk)} with {ps.innWalkMostHours}; {farther} live beyond the old walk");
+        Assert.Greater(farther, 0, "some come from beyond the old evening walk");
+        Assert.Greater(Company(folk), Company(before), "the inn's evening company is larger");
+    }
+
+    [Test]
+    public void AChildWalksFartherToAGreenAndStillTakesTheNearerOne()
+    {
+        var t = Little();
+        t.ground.greens.Clear();
+        t.ground.greens.Add(new TalkBox { at = new Vector2(-14f, -9f), front = Vector2.up, width = 5f, depth = 4f, what = CityOpenGreen });
+        t.ground.greens.Add(new TalkBox { at = new Vector2(-32f, -14f), front = Vector2.up, width = 12f, depth = 12f, what = CityOpenGreen });
+        var folk = new Folk(t);
+        var ps = folk.settings;
+        var before = new Folk(t, new PeopleSettings { greenWalkMostHours = 0.75f, greenMetres = 150f });
+        int OnGreens(Folk f) => f.people.Count(p => f.PlayPlace(p) is TalkBox b && t.ground.greens.Contains(b));
+        int farther = 0;
+        var count = new Dictionary<TalkBox, int>();
+        foreach (var p in folk.people)
+        {
+            if (!(folk.PlayPlace(p) is TalkBox b) || !t.ground.greens.Contains(b)) continue;
+            float h = DayPlanner.WalkHours(folk, p.home.at, b.at);
+            Assert.LessOrEqual(h, ps.greenWalkMostHours + 1e-3f, $"{p.name}: their green {h:0.00} h off");
+            Assert.LessOrEqual((b.at - p.home.at).magnitude, ps.greenMetres, p.name);
+            if (h > 0.75f) farther++;
+            foreach (var o in t.ground.greens)
+                if (o != b && DayPlanner.WalkHours(folk, p.home.at, o.at) < h && (o.at - p.home.at).magnitude <= ps.greenMetres)
+                    Assert.GreaterOrEqual(count.GetValueOrDefault(o), folk.Holds(o), $"{p.name} walks past a nearer green with room");
+            count[b] = count.GetValueOrDefault(b) + 1;
+            Assert.LessOrEqual(count[b], folk.Holds(b), "a green holds its share");
+            Assert.LessOrEqual(folk.Day(p, Day).WalkHours, DayPlanner.MostWalkHours(folk, p) + 1e-3f, p.name);
+            Assert.IsTrue(DayPlanner.WalksFar(folk, p), p.name);
+        }
+        TestContext.Out?.WriteLine($"children on the greens: {OnGreens(before)} with a walk of 0.75 game hours, {OnGreens(folk)} with {ps.greenWalkMostHours}; {farther} beyond the old walk; the greens hold {string.Join(", ", t.ground.greens.Select(folk.Holds))}");
+        Assert.Greater(farther, 0, "some walk farther to a green");
+        Assert.Greater(OnGreens(folk), OnGreens(before), "more children on the greens");
     }
 
     [Test]
