@@ -634,6 +634,22 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
 - **Measured:** `tools/measure/city/visit.mjs` (`CityVisit`, `-city-visit <folder>`): carried off the nearest great
   city, laid, weighed, pictured, walked from the quay, carried 5 km off its reach and let go, three rounds (the pictures and the walk in the second); `--at bone:13` puts
   the world on seed 13 first and does it at Mawas.
+- **The fronts' free test by cells (C68):** `CityFronts.Free` asked every street of the plan, every metre of every
+  street side (`Side`), how near it lay: bone Rik's 732 streets took 44 s in one frame; it now asks only the street
+  segments listed in the spot's 32 m cell (`StreetCells`, `Crosses`, the same sums as `Way.Nearest`), the same pieces
+  laid (Mawas 1,099 pieces and 270 plants, 4,760,810 triangles; Rik 993 and 242, before and after); 0.8 s.
+- **Seen (PC build, 1920x1080, `visit.mjs`, C68):** seed 1's Rik (bone since C67) laid 8.0, 6.4 and 6.5 s after its
+  island was raised (the frames' lengths summed), over 49 frames; its slowest frames the ground drawn (1.1 s), the plots
+  (eight frames of 0.23 to 0.36 s), the market, door paths and fronts (2.4 s, of it the door paths 1.4, the fronts 0.8)
+  and the buildings drawn (2.2 s), all in one frame each and on the main thread; its doors and rooms made 13 to 14 s
+  later on a worker. Its meshes with doors and rooms 8,485, 5,254,728 triangles, 260 MB on the graphics card and as
+  much again in memory (all kept readable); Unity's allocated memory 168 to 622 MB laid; carried 5 km off its reach,
+  0 of its objects left and 96.4, 96.3 and 99.7% of it given back in three rounds (the first lay keeps about 16 MB, the
+  walk's round 17 MB more; Unity's reserved memory grows, 264 to 732 MB, and is not given back). The walk from the quay
+  reaches its end dry (2,672 m, 5 of 1,673 half-seconds off the streets). Mawas, laid in the world on seed 13
+  (`--at bone:13`): 95.8, 95.1 and 99.8% given back. Pictures `unity/Builds/pictures/C68/` (not in git).
+- **The walk in Mawas sticks** at (100714, 24704), point 1,162 of 1,405 (2,256 m), in its own scene and in the world
+  alike (C68 found it; it reached its end at C61).
 - **Two machines:** each lays the city from the same seed when its own view raises the island; the people need nothing
   sent. The doors are the host's (C64): a push or a swing names a doorway by its number only, so it is lost on a machine
   whose city is not laid (the host's too: a joiner's push at the city while the host is away from it goes nowhere), and a
