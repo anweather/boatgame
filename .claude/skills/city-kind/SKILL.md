@@ -68,6 +68,24 @@ variation's leaves shut, barred, open and from inside, below); `kit.mjs <folder>
 walked into and out of on the workbench, pushed against each wall); `city.mjs <folder> --walk-in` (the player's own feet
 into and out of one of each kind in the city, never stuck, never through a wall).
 
+## A room is furnished by who lives there (C63, the owner: "variety in interior layout and choice furniture")
+
+An entered kind's walled room is furnished in the core (`KitRoomPlan`; the bone city's `BoneRooms` and `BoneFurniture`
+are the pattern for the next city: a `<City>Rooms` and `<City>Furniture` beside its kit, not in it):
+
+- **Every piece three forms of the guide's own stuff**, plain to fine; the household's standing picks among them. Read
+  `materials.md` first: what the city lacks it does not furnish with (the bone city has no wood and no hide).
+- **Layouts by zone, not by coordinates** (back, sides, middle, by the door, by the hearth), three or more a kind (four for
+  the commonest house), either hand; the seed picks. Let the grid find the spot: the kit's roofs come down to the ground,
+  so only the headroom over each cell says where a bed (low, by the wall) or a shelf (where a figure stands) goes.
+- **The household decides the pieces** (sleeping places for everyone first, then the hearth, then by how well off) and its
+  home craft's thing stands by the door when it is worked there.
+- **Keep the way and the door:** every place at a piece reached from the door, no walking floor cut off, nothing in a
+  threshold or the door's keep. The smallest kind tells you whether the guide's house is big enough to live in (the kelp
+  hut is not, quite): say so to the owner, do not shrink the people's needs silently.
+- **Check and picture from the core:** `KitFurnishTests`' rules for the new city, `core/Islands rooms` for the pieces
+  and four rooms a kind from above with the roof off and from the door.
+
 ## Shape first, from the core (T112)
 
 Judge a kind's shape, proportion and variation from the core before Unity: `dotnet run --project core/Islands -c Release --

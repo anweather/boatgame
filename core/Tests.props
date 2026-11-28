@@ -203,6 +203,7 @@
     <BoatTest Include="$(CoreTests)KitRoomTests.cs" Project="islandmaker" />
     <BoatTest Include="$(CoreTests)KitDoorTests.cs" Project="islandmaker" />
     <BoatTest Include="$(CoreTests)CityDoorsTests.cs" Project="islandmaker" Why="it uses CrowdTests and TalkTests" />
+    <BoatTest Include="$(CoreTests)KitFurnishTests.cs" Project="islandmaker" />
     <BoatTest Include="$(CoreTests)KindPictureTests.cs" Project="islandmaker" />
     <BoatTest Include="$(EditorTests)IslandGrowthTests.cs" Project="islandmaker" />
     <BoatTest Include="$(CoreTests)EconomyTests.cs" Project="goals" />

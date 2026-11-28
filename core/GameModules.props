@@ -108,8 +108,10 @@
     <GameModuleFile Include="$(Game)IslandMaker/Biomes.cs"                           Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CaveMouth.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/BoneDoors.cs"                   Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/BoneFurniture.cs"               Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/BoneKit.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/BonePlay.cs"                    Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/BoneRooms.cs"                   Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/BoneWall.cs"                    Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/CapKit.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/ChalkKit.cs"                    Module="islandmaker" />
@@ -126,6 +128,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/KitMesh.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/KitParts.cs"                    Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/KitRecipe.cs"                   Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/KitRoomPlan.cs"                 Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/KitShell.cs"                    Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/KitSolid.cs"                    Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/KitWorkshop.cs"                 Module="islandmaker" />

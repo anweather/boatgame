@@ -196,6 +196,17 @@ piece outside its plot). Sheets: `docs/design/studies/cities-C36/` (C36, with `r
   hold them; `kind <city> "<type>" --doors <folder>` (core/Islands, `DoorPicture`) pictures them; when each is open,
   shut or locked is `CityDoors`' (Talk). `docs/design/studies/C62/`.
 
+- **Furnished (C63):** a walled room is furnished by who lives or works there (`KitRoomPlan.Furnish`, the city's own
+  rules in `BoneRooms`, its pieces in `BoneFurniture`): each indoor piece (`IndoorPiece`) in three forms of the city's own
+  stuff, plain to fine, with its places at it (`KitUse`: stand, sit, kneel or lie, and the floor point walked to it
+  from); a kind's layouts (zones of the room, `KitZone`, either hand) and the household's wants (`KitHousehold`: people,
+  children, old, home craft, at the door, standing, seed `KitHousehold.SeedOf`) laid on a 10 cm grid of the recipe's
+  floor where the drawn building leaves the piece's height clear, never in a threshold or the door's keep (1.1 m in
+  from the doorway's face, C62's swing), no walking floor cut off and every place at a piece reached from the door.
+  `KitFurnished`: what was laid, its `solids`, `uses`, what was left out or laid as mats instead, and the recipe's own
+  placed pieces it lays in their stead (`KitRecipe.placedInside`, `dropped`); `KitRoomPlan.Faults` reads a furnished room
+  back. Tests `KitFurnishTests`; pictures and tables `core/Islands rooms`, `docs/design/studies/C63/`.
+
 What Unity's half must draw (not built): a mesh a `KitSolid` shape, merged by look; a door leaf its own body on its hinge, swung by a hand and by `CityDoors` (C62's list); a city look's material, its kit
 look's painting tinted to its entry's colour (`BuildingKit.For` given a city look); the blocks vertex-coloured; a hulk
 parented to its hull's body, a span hinged.

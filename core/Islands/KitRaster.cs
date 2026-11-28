@@ -128,7 +128,13 @@ public sealed class KitRaster
         var va = View(a);
         var vb = View(b);
         var vc = View(c);
-        if (va.z < Near || vb.z < Near || vc.z < Near) return;
+        if (va.z < Near && vb.z < Near && vc.z < Near) return;
+        if (va.z < Near || vb.z < Near || vc.z < Near)
+        {
+            var kept = Clipped(new[] { a, b, c }, new[] { va.z, vb.z, vc.z });
+            for (int i = 1; i + 1 < kept.Count; i++) Triangle(kept[0], kept[i], kept[i + 1], normal, linear, id);
+            return;
+        }
         var n = normal.sqrMagnitude > 1e-8f ? normal.normalized : Vector3.Cross(b - a, c - a).normalized;
         if (Vector3.Dot(n, eye - (a + b + c) / 3f) < 0f) n = -n;
         var lit = Shade(linear, n);
@@ -154,6 +160,20 @@ public sealed class KitRaster
                 facing[k] = n;
                 owner[k] = id;
             }
+    }
+
+    static List<Vector3> Clipped(Vector3[] p, float[] z)
+    {
+        var kept = new List<Vector3>();
+        float at = Near * 1.001f;
+        for (int i = 0; i < p.Length; i++)
+        {
+            int j = (i + 1) % p.Length;
+            bool inI = z[i] >= Near, inJ = z[j] >= Near;
+            if (inI) kept.Add(p[i]);
+            if (inI != inJ) kept.Add(Vector3.Lerp(p[i], p[j], (at - z[i]) / (z[j] - z[i])));
+        }
+        return kept;
     }
 
     static float Edge(Vector2 a, Vector2 b, Vector2 p) => (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x);

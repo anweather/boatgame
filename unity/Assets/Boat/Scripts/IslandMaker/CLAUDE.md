@@ -479,6 +479,12 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
 - **The great cities' buildings** (C31): `City/` holds each city's building types and furniture as building kit
   recipes, their looks from the biomes' entries, its door leaves (C62, `KitLeaf`, the bone city's `BoneDoors`), and a whole city's cost; `unity/docs/building-kit.md` has the detail,
   `CityBuildingsTests` the rules, `buildings <city|all> [folder]` the sheets.
+- **Rooms furnished (C63, the owner: "variety in interior layout and choice furniture"):** `City/KitRoomPlan.cs` (the
+  laying, any city), `City/BoneRooms.cs` (the bone city's layouts and what a household wants), `City/BoneFurniture.cs`
+  (its 30 pieces indoors, three forms each). `BoneRooms.Furnish(recipe, household)` gives a `KitFurnished`; the household
+  is filled by the caller from the people (talk is not this module's: `core/Islands/RoomsTool.cs`'s `HouseholdOf`).
+  `KitShell` and `BoneKit` are untouched. Tool `rooms [pieces|kinds|mawas|all] <folder>` (core/Islands); study
+  `docs/design/studies/C63/`; tests `KitFurnishTests` (one long).
 - **Each city's furniture is its own (C33, the owner: "not just reskin the same shape of furniture for each city").**
   A piece's shape comes from how its people live, not only its look; `KitLikeness` measures two recipes' likeness with
   the looks taken away and no two cities' pieces of a kind reach `KitLikeness.Bound`; each city has three or more pieces
