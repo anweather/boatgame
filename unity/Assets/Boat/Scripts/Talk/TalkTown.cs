@@ -36,7 +36,7 @@ public sealed class TalkSpot
     public TalkSpotKind kind;
     public TalkZone zone;
     public string name, owner, trade, building;
-    public Vector2 at;
+    public Vector2 at, door, front;
 
     public string TalkSaid(CityVoice v) => kind == TalkSpotKind.Shop || kind == TalkSpotKind.Works || kind == TalkSpotKind.Store || kind == TalkSpotKind.Quarter || kind == TalkSpotKind.Field ? name : v.Place(Key(kind));
 
@@ -47,6 +47,7 @@ public sealed class TalkStreet
 {
     public string name, word;
     public int rank;
+    public float half = 3f;
     public readonly List<Vector2> points = new();
 
     public string TalkSaid => name ?? word;
@@ -69,7 +70,7 @@ public sealed class TalkStreet
 
 public sealed class TalkHome
 {
-    public Vector2 at;
+    public Vector2 at, door, front;
     public string quarter, street;
     public bool poor;
     public TalkZone zone = TalkZone.Dwelling;
@@ -110,6 +111,7 @@ public sealed class TalkTown
     public readonly List<TalkHome> homes = new();
     public readonly List<TalkNeighbour> neighbours = new();
     public readonly Dictionary<int, string> names = new();
+    public TownGround ground;
 
     public CityVoice CityVoice => global::CityVoice.Of(voice);
 

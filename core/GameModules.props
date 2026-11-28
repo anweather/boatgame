@@ -81,6 +81,7 @@
     <GameModuleFile Include="$(Game)Games/Throwing.cs"                               Module="games" />
     <GameModuleFile Include="$(Game)Games/TugOfWar.cs"                               Module="games" />
     <GameModuleFile Include="$(Game)Talk/AskGivers.cs"                               Module="talk" />
+    <GameModuleFile Include="$(Game)Talk/CityCrowd.cs"                               Module="talk" />
     <GameModuleFile Include="$(Game)Talk/CityDays.cs"                                Module="talk" />
     <GameModuleFile Include="$(Game)Talk/CityVoice.cs"                               Module="talk" />
     <GameModuleFile Include="$(Game)Talk/CityVoices.cs"                              Module="talk" />
@@ -98,6 +99,7 @@
     <GameModuleFile Include="$(Game)Talk/TalkTown.cs"                                Module="talk" />
     <GameModuleFile Include="$(Game)Talk/TalkWords.cs"                               Module="talk" />
     <GameModuleFile Include="$(Game)Talk/Talker.cs"                                  Module="talk" />
+    <GameModuleFile Include="$(Game)Talk/TownGround.cs"                              Module="talk" />
     <GameModuleFile Include="$(Game)Talk/TownRoutes.cs"                              Module="talk" />
     <GameModuleFile Include="$(Game)Talk/Townsfolk.cs"                               Module="talk" />
     <GameModuleFile Include="$(Game)IslandMaker/Biome.cs"                            Module="islandmaker" />

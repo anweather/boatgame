@@ -182,6 +182,7 @@
     <BoatTest Include="$(CoreTests)PatchesTests.cs" Project="patches" />
     <BoatTest Include="$(EditorTests)PatchCostTests.cs" Project="patches" />
     <BoatTest Include="$(EditorTests)PatchPackCostTests.cs" Project="patches" />
+    <BoatTest Include="$(CoreTests)CrowdTests.cs" Project="islandmaker" Why="it uses CityPlanTests, CityThemesTests and TalkTests" />
     <BoatTest Include="$(CoreTests)PeopleCityTests.cs" Project="islandmaker" Why="it uses CityPlanTests and CityThemesTests" />
     <BoatTest Include="$(CoreTests)PeopleTests.cs" Project="islandmaker" Why="PeopleCityTests, which runs beside CityPlanTests, uses it" />
     <BoatTest Include="$(CoreTests)TalkCityTests.cs" Project="islandmaker" Why="it uses CityPlanTests and CityThemesTests" />
