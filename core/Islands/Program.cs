@@ -23,6 +23,7 @@ public static class Program
         if (what == "evening") return EveningTool.Run(args);
         if (what == "doors") return DoorsTool.Run(args);
         if (what == "households") return HouseholdsTool.Run(args);
+        if (what == "crews") return CrewsTool.Run(args);
         if (what == "villages") return VillagesTool.Run(args);
         if (what == "citytable")
         {

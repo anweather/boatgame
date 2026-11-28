@@ -37,6 +37,7 @@ public sealed class CityWallTower
     public IslandGround stands;
     public CityWallRun run;
     public bool atStart, past, cliffTop;
+    public int terraces;
 }
 
 public sealed class CityWallRun
@@ -670,28 +671,36 @@ public static class CityWalls
         var on = (end - from).normalized;
         float best = float.MaxValue, bestReach = 0f;
         Vector2 bestWay = default;
+        int bestSteps = 0;
         string why = "no water within reach";
-        for (float turn = 0f; turn <= ShoreTurnMost; turn += ShoreTurn)
-            foreach (float sign in turn == 0f ? new[] { 1f } : new[] { 1f, -1f })
-            {
-                var way = (Vector2)(Quaternion.Euler(0f, 0f, turn * sign) * (Vector3)on);
-                float reach = Down(shape, plan, wall, run, end, way, hash, sea, out string stop);
-                if (reach < 0f)
+        void Search(bool terraces)
+        {
+            for (float turn = 0f; turn <= ShoreTurnMost; turn += ShoreTurn)
+                foreach (float sign in turn == 0f ? new[] { 1f } : new[] { 1f, -1f })
                 {
-                    if (turn == 0f || stop.StartsWith("a sea cliff")) why = stop;
-                    continue;
+                    var way = (Vector2)(Quaternion.Euler(0f, 0f, turn * sign) * (Vector3)on);
+                    float reach = Down(shape, plan, wall, run, end, way, hash, sea, out string stop, out int steps, terraces);
+                    if (reach < 0f)
+                    {
+                        if (!terraces && (turn == 0f || stop.StartsWith("a sea cliff"))) why = stop;
+                        continue;
+                    }
+                    float cost = reach * (1f + ShoreTurnCost * (1f - Mathf.Cos(turn * Mathf.Deg2Rad))) + Oblique(shape, end, way, reach, sea) * ObliqueCost;
+                    if (cost < best)
+                    {
+                        best = cost;
+                        bestReach = reach;
+                        bestWay = way;
+                        bestSteps = steps;
+                    }
                 }
-                float cost = reach * (1f + ShoreTurnCost * (1f - Mathf.Cos(turn * Mathf.Deg2Rad))) + Oblique(shape, end, way, reach, sea) * ObliqueCost;
-                if (cost < best)
-                {
-                    best = cost;
-                    bestReach = reach;
-                    bestWay = way;
-                }
-            }
+        }
+        Search(false);
+        bool outlying = false;
+        if (best == float.MaxValue && !(outlying = NearOutlying(wall, end)) && !JoinsRun(shape, plan, wall, run, end, hash, sea)) Search(true);
         if (best == float.MaxValue)
         {
-            if (NearOutlying(wall, end) && PastTheOutlying(shape, plan, wall, run, end, hash, sea, out var past, out var ringed, out var ring))
+            if (outlying && PastTheOutlying(shape, plan, wall, run, end, hash, sea, out var past, out var ringed, out var ring))
             {
                 foreach (var t in ringed)
                 {
@@ -734,6 +743,7 @@ public static class CityWalls
         }
         else Carry(shape, run, atStart, end, at);
         AddTower(shape, wall, run, atStart, at, bestWay, bestReach, sea, false);
+        wall.towers[wall.towers.Count - 1].terraces = bestSteps;
     }
 
     static void AddTower(IslandShape shape, CityWall wall, CityWallRun run, bool atStart, Vector2 at, Vector2 facing, float carried, float sea, bool past)
@@ -1088,10 +1098,19 @@ public static class CityWalls
         return back - Mathf.Min(back, FromWater(shape, end + way * (reach - back), sea, back + ShoreStep));
     }
 
+    static bool JoinsRun(IslandShape shape, CityPlan plan, CityWall wall, CityWallRun run, Vector2 end, Dictionary<long, List<Built>> hash, float sea) => JoinTo(shape, plan, wall, run, end, hash, sea, out _);
+
     static bool Join(IslandShape shape, CityPlan plan, CityWall wall, CityWallRun run, bool atStart, Vector2 end, Dictionary<long, List<Built>> hash, float sea)
     {
+        if (!JoinTo(shape, plan, wall, run, end, hash, sea, out var to)) return false;
+        Carry(shape, run, atStart, end, to);
+        return true;
+    }
+
+    static bool JoinTo(IslandShape shape, CityPlan plan, CityWall wall, CityWallRun run, Vector2 end, Dictionary<long, List<Built>> hash, float sea, out Vector2 to)
+    {
         float nearest = JoinReach;
-        Vector2 to = default;
+        to = default;
         foreach (var r in wall.runs)
         {
             if (r == run) continue;
@@ -1112,14 +1131,16 @@ public static class CityWalls
         var way = (to - end) / Mathf.Max(nearest, 1e-4f);
         for (float t = ShoreStep; t < nearest - Step; t += ShoreStep)
             if (TooNear(hash, end + way * t) || !Dry(shape, end + way * t, sea) || NearTheWaterfront(plan, end + way * t)) return false;
-        Carry(shape, run, atStart, end, to);
         return true;
     }
 
-    static float Down(IslandShape shape, CityPlan plan, CityWall wall, CityWallRun run, Vector2 end, Vector2 way, Dictionary<long, List<Built>> hash, float sea, out string stop)
+    static float Down(IslandShape shape, CityPlan plan, CityWall wall, CityWallRun run, Vector2 end, Vector2 way, Dictionary<long, List<Built>> hash, float sea, out string stop) => Down(shape, plan, wall, run, end, way, hash, sea, out stop, out _, false);
+
+    static float Down(IslandShape shape, CityPlan plan, CityWall wall, CityWallRun run, Vector2 end, Vector2 way, Dictionary<long, List<Built>> hash, float sea, out string stop, out int steps, bool terraces)
     {
         stop = "";
-        float cliffTop = -1f, cliffHigh = 0f;
+        steps = 0;
+        float cliffTop = -1f, cliffHigh = 0f, above = shape.Height(end);
         for (float t = ShoreStep; t <= ShoreReach; t += ShoreStep)
         {
             var p = end + way * t;
@@ -1183,9 +1204,15 @@ public static class CityWalls
             }
             if (cliffTop >= 0f && h > sea + CliffFoot)
             {
-                stop = "a cliff";
-                return -1f;
+                if (!terraces || h >= above - CliffFoot || cliffHigh - h > RockMost)
+                {
+                    stop = "a cliff";
+                    return -1f;
+                }
+                steps++;
+                cliffTop = -1f;
             }
+            if (cliffTop < 0f) above = h;
         }
         stop = "no water within reach";
         return -1f;
