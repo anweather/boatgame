@@ -585,8 +585,9 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   [--film <folder>]` walks in, looks round, sits, lies, walks at the back wall and out;
 - solid to walk on and into; nobody lives there yet. Its people are counted only by the economy (`Settlement`'s
   Village, `../Assets/Boat/Scripts/Goals/CLAUDE.md`): 9 to 12 in its six huts since K35 (the owner's answer: "fewer
-  people, same huts"; one or two a hut, 36 to 48 before), each counted for four in its trade so the first days play as
-  before; a small village 7 to 12 (14 to 24 before) in its 5 to 10 houses (`Sites.cs`), a farmstead 4 to 8 as before.
+  people, same huts"; one or two a hut, 36 to 48 before), the economy still counting it as its 36 to 48 (its trade, stock
+  and jobs as before, so the first days play as before); a small village 7 to 12 (14 to 24 before) in its 5 to 10 houses
+  (`Sites.cs`), a farmstead 4 to 8 as before.
   The table: `dotnet run --project core/Islands -c Release -- villages 1`, `docs/design/studies/K35/villages.md`;
 - the world's own switches (B254, `WorldSwitch`, built by `Village.Switches` from the kit), each worked with an empty
   hand as the dock's bell is (look at it, close a hand; the ring shows on it): a wooden gong hung between two lashed

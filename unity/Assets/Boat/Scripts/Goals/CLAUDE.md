@@ -47,11 +47,13 @@ crew's hoards, and is only moved: `Economy.Coins(crew's hoards)` is the same at 
 - **`Settlement`** (`SettlementKind`, `Job`): `Settlement.Make(seed, place, kind, goods, fish)` sizes its people by
   its kind from the seed (`PeopleOf`), shares them into jobs by fixed shares (`JobsOf`, largest remainder), sorts its
   goods into fish, crops (`Goods.Food`) and wares, and fills its `chest` (coins `CoinsEach` a person, and its stock).
-  K35 (the owner's answers): a city 180 to 450 (the plan's count), the home village 9 to 12 and a small village 7 to 12
-  (one or two a hut), a farmstead 4 to 8 as before. In the economy a villager counts for `CountsTimes` of its kind
-  (four in a village, two in a small village, one elsewhere): `Counted` is what it makes, eats, uses, keeps and starts
-  with (`StartCoins`, the reserve and the rich mark from it), and its jobs are shared over that count, so the home
-  village trades as its 45 did and the first days play as before; the longhouse brings `LonghouseRoom` 3 (12 counted).
+  K35 (the owner's answers): a city 180 to 450 people (the plan's count); a village one or two a hut. The economy
+  still counts a village as before (`CountOf`, `Counted`: a village 36 to 48, a small village 14 to 24, by the same
+  seeded draw), and that count is what it makes, eats, uses, keeps and starts with (`StartCoins`, the reserve and the
+  rich mark from it) and what its jobs are shared over; its people (`PeopleOf`) are the count over `CountsTimes` (a
+  village 4, a small village 2, else 1): the home village 9 to 12 in its six huts, a small village 7 to 12. So the
+  villages trade exactly as before and the first days play as before; the longhouse brings `LonghouseRoom` 3 people (12
+  counted, as before). `new Settlement(place, kind, people, ...)` counts `people x CountsTimes`.
 - **`Market`**: `Price`, `AsksFor` (what the next unit costs), `Pays` (what the next unit sold fetches), `PriceAt`:
   worth x (a week's need / stock)^1.5, between a quarter and four times the worth, in integers.
 - **`Economy`**: `Add`, `Lane(a, b)` (a `Trader`), `Day()` (each settlement by place: spoil, make, weave, eat, use,
@@ -141,7 +143,7 @@ printing the chests and who paid whom; `EachRuleOfK28AndWhatTheWorldIsWithoutIt`
 (the owner: "shrink, accept the drift") the cities are a third the size and the targets' floor is
 `EconomyTests.CrewShareFloor` 9% (K28's tenth before): seed 1's crew ends a hundred days at 9% (18% before), its second
 ship launched on `SecondShipDay` 94 (day 104 before) and the K22 crew's asks paid short `ShortPaidBeforeK27`
-22,482 (11,141 before).
+22,408 (11,141 before).
 
 ## A crew played by the core (K09)
 
