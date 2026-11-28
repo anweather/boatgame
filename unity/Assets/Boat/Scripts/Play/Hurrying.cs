@@ -3,7 +3,7 @@ using System.Globalization;
 using Unity.Netcode;
 using UnityEngine;
 
-// Hurrying a passage in play (B131): on the host (or alone), each frame counts the players aboard the host's boat and those sitting, finds whether the crew must act (the gust's band or a weather's first signs coming, land, a reef or surf ahead within the safe distance at the boat's speed, the hull touching, tipping, water coming aboard, dawn or dusk), steps Hurry and sets the whole game's multiplier from it (its top eased down when this machine's frames cannot keep up, B195); the crew's machines follow the host's clock (NetWorld). HURRY lines in the log say when it is at its top and when and where it stopped, and why. Passing time while resting (L16) is worked out here too when no passage is hurried: every player sitting or lying (ashore, or aboard a boat tied up), those lying on a bed (Sailor.InBed), a storm's first signs at the village looked for every PassingTime.LooksEvery of the world's time, dawn and dusk as the mark; PassingTime gives the world's pace and the host moves the world's time ahead by it (GameClock.MoveAhead), which every crew machine follows (NetWorld's worldAhead). PASSING lines in the log.
+// Hurrying a passage in play (B131): on the host (or alone), each frame counts the players aboard the host's boat and those sitting, finds whether the crew must act (the gust's band or a weather's first signs coming, land, a reef or surf ahead within the safe distance at the boat's speed, the hull touching, tipping, water coming aboard; dawn and dusk pass, C67), steps Hurry and sets the whole game's multiplier from it (its top eased down when this machine's frames cannot keep up, B195); the crew's machines follow the host's clock (NetWorld). HURRY lines in the log say when it is at its top and when and where it stopped, and why. Passing time while resting (L16) is worked out here too when no passage is hurried: every player sitting or lying (ashore, or aboard a boat tied up), those lying on a bed (Sailor.InBed), a storm's first signs at the village looked for every PassingTime.LooksEvery of the world's time, dawn and dusk as the mark; PassingTime gives the world's pace and the host moves the world's time ahead by it (GameClock.MoveAhead), which every crew machine follows (NetWorld's worldAhead). PASSING lines in the log.
 public class Hurrying : MonoBehaviour
 {
     public static Hurrying Instance { get; private set; }
@@ -19,7 +19,7 @@ public class Hurrying : MonoBehaviour
     public const float LooksEvery = 10f, LooksStep = 60f, LooksFurthest = 1800f;
 
     bool owns, atTop, signsNear, passingWas, villageSigns;
-    float hourWas = -1f, bilgeLeast = float.PositiveInfinity, nextLook, mostWas = Hurry.Top;
+    float bilgeLeast = float.PositiveInfinity, nextLook, mostWas = Hurry.Top;
     static readonly List<IslandPlan> near = new();
 
     void OnEnable() => Instance = this;
@@ -123,9 +123,6 @@ public class Hurrying : MonoBehaviour
     Hurry.Why Why(Boat boat)
     {
         var sky = Sky.Instance;
-        float hour = sky != null ? sky.hour : -1f;
-        bool light = Hurry.LightTurns(hourWas, hour);
-        hourWas = hour;
         if (sky != null && sky.GustComing > 0f) return Hurry.Why.Warning;
         if (Signs(boat)) return Hurry.Why.Warning;
         if (boat.Aground || GameClock.Time - boat.StruckAt < 2f) return Hurry.Why.Touched;
@@ -137,7 +134,7 @@ public class Hurrying : MonoBehaviour
             if (bilge.Water - bilgeLeast > Hurry.WaterAt) return Hurry.Why.Water;
         }
         if (LandAhead(boat)) return Hurry.Why.Land;
-        return light ? Hurry.Why.Light : Hurry.Why.None;
+        return Hurry.Why.None;
     }
 
     bool Signs(Boat boat)

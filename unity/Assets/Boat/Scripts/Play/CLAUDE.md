@@ -180,9 +180,9 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   (`WeatherKinds.Next`, looked at every 10 s of game time), `Boat.Aground` or a strike, a tilt over 20 degrees,
   the bilge 0.02 m3 up on its least since sitting, land or a reef (`IslandPlan.Height` over -2 m) within
   `Hurry.Ahead(speed)` (150 m plus 60 s at the boat's speed) along its way. Dawn and dusk (6:00, 18:00) no longer stop
-  it (C67, the owner's answer "No stops at dawn and dusk": `Hurry.StopsFor(Why.Light)` is false, so `Step` lets the
-  light's turning pass; `Hurrying.Why` still returns `Why.Light` until the PC builder takes it out, the exact change in
-  `docs/design/studies/C67/README.md`). A reason
+  it (C67, the owner's answer "No stops at dawn and dusk": since C68 the light's turning is no reason at all: `Hurrying.Why` no
+  longer reads the hour and `Hurry.Why` has no `Light`; `Hurry.LightTurns` stays only for the core's `Passage`, which
+  counts the dawns and dusks a passage passes). A reason
   holds it until the crew stands and sits again. A machine that cannot keep up eases the top down (B195): frames
   each carrying over `Hurry.FrameCarries` (0.25 s) of the world for `SlowFor` (0.5 s of real time) lower `Hurry.Most`
   by half a step, to `Hurry.Least` (2) at the least, until the crew stands (`HURRY eased to` in the log); before it,

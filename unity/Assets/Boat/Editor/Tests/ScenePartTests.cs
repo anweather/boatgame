@@ -24,7 +24,7 @@ public class ScenePartTests
     {
         var parts = SailingTestBuilder.Parts();
         var names = parts.Select(p => p.GetType().Name).ToArray();
-        Assert.That(names, Is.EqualTo(new[] { "BoatPhysicsPart", "SkyPart", "SeaPart", "SoundPart", "UnderSeaPart", "LifePart", "SandPart", "IslandsPart", "KitPart", "VillagePart", "BoatsPart", "NetPart", "OwnRaftsPart", "NetBoatsPart", "RobotKitPart", "HelmPart", "CameraPart", "SailorPart", "CastawayPart", "CloudsPart" }));
+        Assert.That(names, Is.EqualTo(new[] { "BoatPhysicsPart", "SkyPart", "SeaPart", "SoundPart", "UnderSeaPart", "LifePart", "SandPart", "IslandsPart", "KitPart", "VillagePart", "BoatsPart", "NetPart", "OwnRaftsPart", "NetBoatsPart", "RobotKitPart", "HelmPart", "CameraPart", "SailorPart", "CastawayPart", "CitiesPart", "CloudsPart" }));
         Assert.That(parts.Select(p => p.Order), Is.Ordered);
     }
 

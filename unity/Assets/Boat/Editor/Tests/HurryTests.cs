@@ -89,13 +89,10 @@ public class HurryTests
     {
         var h = new Hurry();
         Run(h, 2, 2, Hurry.Why.None, 6f);
-        bool stopped = false;
-        for (float t = 0f; t < 10f; t += 0.05f) stopped |= h.Step(2, 2, 2, Hurry.Why.Light, 0.05f);
-        Assert.IsFalse(stopped);
+        Assert.IsFalse(System.Enum.IsDefined(typeof(Hurry.Why), "Light"));
         Assert.AreEqual(Hurry.Top, h.Times, 1e-4f);
         Assert.AreEqual(Hurry.Why.None, h.Stopped);
         Assert.IsFalse(h.Held);
-        Assert.IsFalse(Hurry.StopsFor(Hurry.Why.Light));
         Assert.IsFalse(Hurry.StopsFor(Hurry.Why.None));
     }
 
