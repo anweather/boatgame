@@ -6,8 +6,8 @@ import { startGame, stopGames } from '../../lib/machine.mjs';
 import { take } from '../../lib/lock.mjs';
 
 const usage = 'node tools/measure/city/stand.mjs <log file> [--size 2560x1440] [--hitches] [--doors]';
-const doors = args.includes('--doors');
 const args = process.argv.slice(2);
+const doors = args.includes('--doors');
 if (!args[0] || args.includes('--help')) { console.log(usage); process.exit(args[0] ? 0 : 1); }
 const flag = (n, d) => { const i = args.indexOf(n); return i >= 0 && args[i + 1] ? args[i + 1] : d; };
 const log = path.resolve(args[0]);

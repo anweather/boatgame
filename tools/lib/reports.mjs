@@ -1243,7 +1243,7 @@ export function cityDoors(logs) {
   const d = pushed[1];
   out.push(`the guest pushed doorway ${d} by hand: open ${pushed[2]}, swung to ${pushed[3]} degrees on its own screen`);
   const told = linesOf(logs.host).some((l) => l.includes(`CITY DOOR ${d} swung open by a crew member`));
-  const seen = linesOf(logs.host).map((l) => l.match(new RegExp(`CITY DOOR TEST the host sees doorway ${d} (open|shut) at (\d+) degrees .* at ([\d.]+) s`))).filter(Boolean);
+  const seen = linesOf(logs.host).map((l) => l.match(new RegExp(`CITY DOOR TEST the host sees doorway ${d} (open|shut) at (\\d+) degrees .* at ([\\d.]+) s`))).filter(Boolean);
   const firstOpen = seen.find((m) => m[1] === 'open');
   out.push(`the host ${told ? 'was asked and swung it' : 'was NOT asked'}; it sees it ${firstOpen ? `open (${firstOpen[2]} degrees at ${firstOpen[3]} s)` : 'never open'}; ${seen.length} sightings`);
   if (!told || !firstOpen || pushed[2] !== 'True') out.push('FAIL the host does not see the guest open the door');
