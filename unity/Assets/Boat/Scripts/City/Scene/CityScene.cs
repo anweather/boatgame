@@ -2,7 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-// The city's own scene (C38; the user, 2026-11-26: "Let's get it in a dedicated scene first"): one great city on its island and the sea round it, with the game's own sky, sea, islands, boats and player, and no other island, no village and no start. On waking it has the game (its faces, CityFaces: T114, the scene an assembly of its own that names none of the game's classes) hand the islands' plan only the city's island on its seed (Seed, the city of bone on seed 13: the core's CityPlanTests' own); first the raft is put just off the island with the player aboard (OffshoreOff past its reach), as the island maker makes only what lies near the view; once its plan is made (asked for each frame until it is) it puts the raft alongside the quay's end and stands the player (CityFaces.Crew) at the quay's middle facing the city, so the island is raised round them; once raised it lays the city from its plan a few streets and plots a frame (CityPaving: streets, squares and the quay; CityBlocks and CityHouses: every building a plain shape, every main and side street's name signs; how much of the buildings lies on a street counted on a worker, OnStreets) and stands the player on the quay again, the quay now under them (Ready says so to anyone listening); and the try-works smoke from its chimney's sooted top (Smoke, C53: the guide's "black smoke leaning off the tail end where the try-works boil", what the city shows from the sea; since C54 grey-brown and thin at the chimney, spreading, paling and fading as it rises and leaning downwind, as a black column read as a mass over the street), in the village fire's smoke shader, leaning downwind. Started by -city (CityStart) or the Debug page's row.
+// The city's own scene (C38; the user, 2026-11-26: "Let's get it in a dedicated scene first"): one great city on its island and the sea round it, with the game's own sky, sea, islands, boats and player, and no other island, no village and no start. On waking it has the game (its faces, CityFaces: T114, the scene an assembly of its own that names none of the game's classes) hand the islands' plan only the city's island on its seed (Seed, the city of bone on seed 13: the core's CityPlanTests' own); first the raft is put just off the island with the player aboard (OffshoreOff past its reach), as the island maker makes only what lies near the view; once its plan is made (asked for each frame until it is) it puts the raft alongside the quay's end and stands the player (CityFaces.Crew) at the quay's middle facing the city, so the island is raised round them; once raised it lays the city from its plan a few streets and plots a frame (CityPaving: streets, squares and the quay; CityBlocks and CityHouses: every building a plain shape, every main and side street's name signs; how much of the buildings lies on a street counted on a worker, OnStreets) and stands the player on the quay again, the quay now under them (Ready says so to anyone listening); and the try-works smoke from its chimney's sooted top (Smoke, C53: the guide's "black smoke leaning off the tail end where the try-works boil", what the city shows from the sea; since C54 grey-brown and thin at the chimney, spreading, paling and fading as it rises and leaning downwind, as a black column read as a mass over the street), in the village fire's smoke shader, leaning downwind. Started by -city (CityStart) or the Debug page's row; another city by -city-at <theme>:<seed> (or BOAT_CITY_AT in the Editor's environment, C61: the inn's evening where it has company).
 [DefaultExecutionOrder(-900)]
 public class CityScene : MonoBehaviour
 {
@@ -20,6 +20,7 @@ public class CityScene : MonoBehaviour
     public Material letters;
     public Shader smoke;
     public Shader fade;
+    public Material glow;
 
     public CityPlan Plan { get; private set; }
     public Vector2 Centre { get; private set; }
@@ -46,9 +47,23 @@ public class CityScene : MonoBehaviour
     public readonly List<string> Hitches = new();
     Transform root;
 
+    public const string AskedFlag = "-city-at", AskedVariable = "BOAT_CITY_AT";
+
+    public static void Asked(string[] args, string variable, ref string theme, ref int seed)
+    {
+        int i = System.Array.IndexOf(args, AskedFlag);
+        string at = i >= 0 && i + 1 < args.Length ? args[i + 1] : variable;
+        if (string.IsNullOrEmpty(at)) return;
+        var parts = at.Split(':');
+        if (parts.Length != 2 || !int.TryParse(parts[1], out int asked)) return;
+        theme = parts[0];
+        seed = asked;
+    }
+
     void Awake()
     {
         Instance = this;
+        Asked(System.Environment.GetCommandLineArgs(), System.Environment.GetEnvironmentVariable(AskedVariable), ref theme, ref seed);
         var isles = CityFaces.Islands;
         if (isles == null || !isles.Begin(seed, theme, out var centre, out reach))
         {
@@ -197,6 +212,8 @@ public class CityScene : MonoBehaviour
         Furniture = new CityFurniture();
         Furniture.Lay(Plan, GroundLocal, Blocks.kept, Blocks.stallsHeld);
         Furniture.Draw(root);
+        Lamps = gameObject.AddComponent<CityLamps>();
+        Lamps.Lay(root, Furniture.placed, GroundLocal, glow);
         Smokes = Smoke();
         LaidFrames++;
         Debug.Log("CITY street furniture: " + Furniture.Said());
@@ -215,6 +232,7 @@ public class CityScene : MonoBehaviour
     }
 
     public CityFurniture Furniture { get; private set; }
+    public CityLamps Lamps { get; private set; }
     public CityPeople People { get; private set; }
 
     public const string SmokesFrom = "try-works";

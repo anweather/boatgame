@@ -186,6 +186,12 @@ half of drawing them: what a scene needs each moment, from their days.
   before.
 - **K36: the inn's evening out of doors, the greens first, the day's end spread, workmates apart** (the owner's answer
   "Yes, tables outside", and the faults the PC's pictures of Mawas showed; `docs/design/studies/K36/`):
+  - **Drawn (C61, the Unity half):** the bone city's inn table, bench and lamp are its kit's shoulder-blade table, jawbone
+    bench and oil lamp (`CityFurniture.PieceOf`), a city whose kit has none draws plain ones in its footing look
+    (`CityFurniture.Plain`); the lamp or fire is lit from dusk (`City/Scene/CityLamps`); a figure sitting within 1.2 m of
+    an inn bench sits as on a bench facing the table, one standing with a cup holds it out (`PeopleShapes.Thing.Cup`).
+    Mawas's inn has no company (question 1 below); Taho's (stilt city, seed 26) is pictured with `evening-film.mjs --city
+    stilt:26 --at inn`.
   - **The inn's evening:** where the city's dusk is at the inn, `PeopleSettings.innOutShare` (two in five) of its company
     sit and stand out of doors by its door (`DayPlanner.OutAtTheInn`, `DayPart.outside`; under rain or a storm's sign they
     go in, the same place, no walk). The crowd seats `innSitShare` of them at the inn's tables (`TownGround.tables`, two

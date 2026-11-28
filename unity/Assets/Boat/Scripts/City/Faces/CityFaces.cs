@@ -71,6 +71,7 @@ public interface ICityPeople
     int Seen(Vector2 eye, float reach, int most, List<CityFigure> into);
     bool Of(int who, double world, out CityFigure figure);
     double World { get; }
+    float Hour { get; }
 }
 
 public static class CityFaces
@@ -82,4 +83,5 @@ public static class CityFaces
     public static ICityPeople People;
 
     public static float SeaLevel => Sea != null ? Sea.Level : 0f;
+    public static float Hour => People != null ? People.Hour : 12f;
 }

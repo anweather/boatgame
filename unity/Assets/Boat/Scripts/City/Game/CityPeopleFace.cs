@@ -19,6 +19,7 @@ public sealed class CityPeopleFace : ICityPeople
     public string Said => said;
 
     public double World => GameClock.World;
+    public float Hour => HourAt(GameClock.World);
 
     public void Prepare(CityPlan plan, int seed, int key, IReadOnlyList<(Vector2 at, Vector2 facing)> stalls = null, IReadOnlyList<(Vector2 building, Vector2 at, Vector2 front, float width, float depth)> floors = null)
     {
@@ -132,6 +133,8 @@ public sealed class CityPeopleFace : ICityPeople
         var g = crowd.town.ground;
         if (g == null) return false;
         foreach (var b in g.benches)
+            if ((b.at - at).sqrMagnitude < 1.2f * 1.2f) return true;
+        foreach (var b in g.tableBenches)
             if ((b.at - at).sqrMagnitude < 1.2f * 1.2f) return true;
         return false;
     }

@@ -230,6 +230,9 @@ public class CityPeople : MonoBehaviour
             case CityPose.Keeping:
                 frame = PeopleShapes.Frame.Keep;
                 break;
+            case CityPose.Standing:
+                if (PeopleShapes.ThingOf(f.thing) == PeopleShapes.Thing.Cup) frame = PeopleShapes.Frame.Buy;
+                break;
         }
         float s = f.tall;
         var where = scene.World(new Vector3(at.x, y + hop, at.y));
@@ -243,7 +246,7 @@ public class CityPeople : MonoBehaviour
         }
         near++;
         Add(MeshOf(frame, step, old), variant, level, m);
-        var thing = f.pose == CityPose.Carrying ? PeopleShapes.ThingOf(f.thing) : PeopleShapes.Thing.None;
+        var thing = f.pose == CityPose.Carrying || frame == PeopleShapes.Frame.Buy && f.pose == CityPose.Standing ? PeopleShapes.ThingOf(f.thing) : PeopleShapes.Thing.None;
         if (thing != PeopleShapes.Thing.None)
         {
             var hand = PeopleShapes.HandOf(frame, (float)step / PeopleShapes.WalkFrames, old);

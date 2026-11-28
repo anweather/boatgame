@@ -18,6 +18,7 @@ public class CityPart : ScenePart
         city.letters = letters;
         city.smoke = Shader.Find("Boat/Smoke");
         city.fade = Shader.Find("Boat/PersonFade");
+        city.glow = SceneKit.Mat("City lamp glow", Shader.Find("Universal Render Pipeline/Unlit"), CityLamps.Flame);
         WorkbenchPart.Paints(city.gameObject);
         var placed = new MadeIslands().CityOf(CityScene.Seed, CityScene.Theme);
         if (placed == null) return;

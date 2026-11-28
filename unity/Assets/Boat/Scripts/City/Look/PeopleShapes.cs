@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The city's people as shapes (C57): a figure of the players' own round limbs (Play/Arms: round limbs, a ball of a head), 1 m tall at the feet's middle facing +z, scaled to each person, in five parts a submesh each (Skin; Cloth, the bone city's kelp cloth tunic to mid-thigh and leggings to the knee; Dark, the baleen belt and the hair; Bone, two bone toggles at the breast and an old one's white hair), posed by a few frames: walking and carrying (WalkFrames over a stride, the right hand before the chest), standing, at work (WorkFrames of both hands working before the body), buying (a hand out), keeping (both on the stall), sitting on a bench or on the ground, a child at play (running with the arms up); each drawn upright or stooped for the old; and a far shape of a few faces (a body, legs and a head) past FarFrom. A carried thing's shapes (Things: a pole, a basket, a pot, a baleen plate, a bone) held at the right hand (HandOf).
+// The city's people as shapes (C57): a figure of the players' own round limbs (Play/Arms: round limbs, a ball of a head), 1 m tall at the feet's middle facing +z, scaled to each person, in five parts a submesh each (Skin; Cloth, the bone city's kelp cloth tunic to mid-thigh and leggings to the knee; Dark, the baleen belt and the hair; Bone, two bone toggles at the breast and an old one's white hair), posed by a few frames: walking and carrying (WalkFrames over a stride, the right hand before the chest), standing, at work (WorkFrames of both hands working before the body), buying (a hand out), keeping (both on the stall), sitting on a bench or on the ground, a child at play (running with the arms up); each drawn upright or stooped for the old; and a far shape of a few faces (a body, legs and a head) past FarFrom. A carried thing's shapes (Things: a pole, a basket, a pot, a baleen plate, a bone; C61: a bone cup, held out by one standing at the inn's evening) held at the right hand (HandOf).
 public static class PeopleShapes
 {
     public const int Skin = 0, Cloth = 1, Dark = 2, Bone = 3, Parts = 4, WalkFrames = 6, WorkFrames = 2, PlayFrames = 6, Sides = 6;
@@ -270,12 +270,14 @@ public static class PeopleShapes
         Pot,
         Plate,
         BoneStick,
+        Cup,
     }
 
     public static Thing ThingOf(string thing)
     {
         if (string.IsNullOrEmpty(thing)) return Thing.None;
         string t = thing.ToLowerInvariant();
+        if (t == "cup") return Thing.Cup;
         if (t.Contains("whal") || t.Contains("harpoon") || t.Contains("flens") || t.Contains("hunt") || t.Contains("spear") || t.Contains("watch")) return Thing.Pole;
         if (t.Contains("oil") || t.Contains("try") || t.Contains("ambergris")) return Thing.Pot;
         if (t.Contains("baleen")) return Thing.Plate;
@@ -300,6 +302,9 @@ public static class PeopleShapes
                 break;
             case Thing.Plate:
                 b.Tube(Dark, new Vector3(0f, -0.25f, 0.04f), new Vector3(0f, 0.2f, 0.04f), 0.04f, 0.02f, 4);
+                break;
+            case Thing.Cup:
+                b.Tube(Bone, new Vector3(0f, -0.03f, 0.05f), new Vector3(0f, 0.06f, 0.05f), 0.035f, 0.045f, 6);
                 break;
             case Thing.BoneStick:
                 b.Tube(Bone, new Vector3(-0.12f, 0f, 0.04f), new Vector3(0.12f, 0.01f, 0.04f), 0.02f, 0.015f, 5);
