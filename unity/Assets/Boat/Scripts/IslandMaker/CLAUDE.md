@@ -221,7 +221,7 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   facing north; the great building on the best ground in sight of the sea (it sees open sea on 2 or more of 16 bearings);
   sacred ground 25 m clear of any house; the inn within 160 m of the quay; the poorest quarter of the houses low and
   downwind, a fifth high, dry and upwind.
-- **Names and signs:** the city's name is on its quay (and over its gates where it has a bank), with its mark; a named
+- **Names and signs:** the city's name is on its quay (and over the gate of each major road through its wall, C52), with its mark; a named
   main or side street's name at its two ends (C37, the user's answer: a lane keeps its name, said in directions, with no
   sign; `CityLayouts.Signed`); each open shop's sign carries its picture and its name ("Kalinol's chandlery", a sail);
   the great building carries the mark only; quarters are named but carry no sign (people say them). The street furniture
@@ -379,6 +379,25 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   four bone cities' rib houses (29% before). A city short of houses keeps its greens and leaves no plot open by the seed.
   Tool: `open [seed:which ...] [--png <folder> <tag>] [--things]` (core/Islands); study `docs/design/studies/C50/`; tests
   `CityOpenTests` (long but the small ones).
+- **The landward edge (C52, the owner: "walls that can go around the land part of the city"):** `CityWalls.Lay`, the
+  last thing the plan lays before its furniture (after `CityYard.DoorQuays`), makes `plan.wall` (`CityWall`). The
+  **built ground** is every plot, open plot and area (`clear`, 4 m, and the wall's half thickness round each) and every
+  street among the houses (within `AmongHouses` 14 m) or of the city's own (not an island way; a major road only within
+  the radius), its half width and `StreetPad` round it; a stretch of street outside it is taken in unless it has an end
+  over `LeaveReach` (30 m) from it (a road that **leaves**). On a 2 m grid the built ground is closed by `Close` (30 m),
+  its holes filled, and its outline (`bounds`, each component over `AreaShare` of the largest) smoothed, moved out to a
+  ridge's crest or a cliff within `FollowMost` (20 m) and pushed off anything nearer than its room; the **runs** are the
+  stretches of it `Dry` (nothing within `ShoreClear` 10 m under the sea's reach line, a lake or a stream) and `Landward`
+  (no water within 60 m outward, on three rays), each `RunLeast` (60 m) or more; under `LengthLeast` (200 m) in all, or
+  for a town (radius under `TownShare` of a city's), a city of under `HousesLeast` (60) homes, a theme whose kind is open
+  or the hulks, none (`none` says why). A **gate** (`CityGate`: `at`, `along`, `outward`, `width` along the wall, its
+  streets) wherever a street crosses a run, crossings near one another one gate; a **pier** either side and at a run's
+  ends. The kind is the theme's `wall` (`WallStyle`: `CityWalls.Bone` the rib wall, `CityWalls.Chalk` the bank and
+  ditch, the rest `Open`); `CityClear.AtTheWall` keeps the furniture off it; a major road's gate carries the city's name
+  sign (it was the chalk city's `plan.bank`, a circle, before); the bone city's jaw gate leaves the market's way in for
+  the gates when it has any (`CityWalls.GatesAtTheWall`). The bone wall's and gate's recipes: `City/BoneWall.cs`. Tool:
+  `walls [seed:which ...] [--before] [--png <folder> <tag>] [--parts] [--kinds]` (core/Islands); study
+  `docs/design/studies/C52/`; tests `CityWallTests` (long but the small ones).
 - **The great cities' buildings** (C31): `City/` holds each city's building types and furniture as building kit
   recipes, their looks from the biomes' entries, and a whole city's cost; `unity/docs/building-kit.md` has the detail,
   `CityBuildingsTests` the rules, `buildings <city|all> [folder]` the sheets.

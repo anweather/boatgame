@@ -174,6 +174,8 @@ public static class CityLayouts
         plan.slip = CityYard.Lay(shape, plan);
         CityShore.Raise(shape, plan);
         plan.doorQuays = CityYard.DoorQuays(shape, plan);
+        plan.wall = CityWalls.Lay(shape, plan);
+        GateSigns(w);
         Furnish(w);
         return plan;
     }
@@ -361,13 +363,6 @@ public static class CityLayouts
         foreach (var m in plan.streets.FindAll(s => s.rank == RoadRank.Major && s.way.kind != WayKind.Bridge))
             foreach (int side in new[] { -1, 1 })
                 w.Street(Offset(m.way, side * (HalfOf(m.rank) + CityPlans.StreetClear + CityPlans.PlotGap + PlotDeep + LaneHalf + 1f)), CityStreetKind.Lane, RoadRank.Lane);
-        var rim = new List<Vector2>();
-        for (int k = 0; k <= 96; k++)
-        {
-            float a = k * Mathf.PI * 2f / 96f;
-            rim.Add(plan.centre + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * plan.radius * (0.97f + 0.03f * Mathf.Sin(a * 3f + w.seed % 7)));
-        }
-        plan.bank.AddRange(rim);
     }
 
     static void RoadOut(CityWork w, Vector2 greatAt)
@@ -2166,6 +2161,13 @@ public static class CityLayouts
         Beside(plan, kind, end, inward.sqrMagnitude > 1e-6f ? inward.normalized : Vector2.up, 1f, s.way.halfWidth + 0.5f, facing);
     }
 
+    static void GateSigns(CityWork w)
+    {
+        var plan = w.plan;
+        foreach (var g in plan.wall.gates)
+            if (g.street.rank == RoadRank.Major) plan.signs.Add(new CitySign { on = "gate", at = g.at, facing = g.outward, words = plan.name, picture = w.theme.mark });
+    }
+
     static void Sign(CityWork w)
     {
         var plan = w.plan;
@@ -2175,13 +2177,6 @@ public static class CityLayouts
             {
                 plan.signs.Add(new CitySign { on = "street corner", at = End(s, true), facing = Vector2.up, words = s.name });
                 plan.signs.Add(new CitySign { on = "street corner", at = End(s, false), facing = Vector2.up, words = s.name });
-            }
-        if (plan.bank.Count > 0 && plan.Main != null)
-            foreach (var s in plan.streets)
-            {
-                if (s.rank != RoadRank.Major) continue;
-                var e = End(s, false);
-                if ((e - plan.centre).magnitude > plan.radius * 0.85f) plan.signs.Add(new CitySign { on = "gate", at = e, facing = (e - plan.centre).normalized, words = plan.name, picture = w.theme.mark });
             }
         foreach (var p in plan.plots)
             if (p.type.role == BuildingRole.Shop) plan.signs.Add(new CitySign { on = p.type.name, at = p.at + p.front * (p.depth * 0.5f), facing = p.front, words = p.name, picture = p.type.sign });

@@ -354,6 +354,7 @@ public class CityPlanTests
                 Assert.IsFalse(CityClear.AtADoor(plan, f.at), $"{what}: a {f.kind} at {f.at} in a doorway");
                 Assert.IsFalse(CityClear.AtAMooring(plan, f.at), $"{what}: a {f.kind} at {f.at} at a quay's mooring");
                 Assert.IsFalse(CityClear.InABuilding(plan, f.at), $"{what}: a {f.kind} at {f.at} in a building");
+                Assert.IsFalse(CityClear.AtTheWall(plan, f.at), $"{what}: a {f.kind} at {f.at} at the city's wall");
             }
             int Laid(string kind) => plan.furniture.Count(f => f.kind == kind);
             var majors = plan.streets.Where(s => s.rank == RoadRank.Major && s.kind != CityStreetKind.Bridge).ToList();

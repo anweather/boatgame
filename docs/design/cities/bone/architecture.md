@@ -135,3 +135,20 @@ open space like a park or something for the kids to play in, the bone people's k
     hand over hand and sat astride at the top.
 - On seed 13 Mawas has 6 play greens (22 to 35 m along their street, 7 to 12 m deep), every one holding all four, and
   92 open plots: 37 garden patches, 32 yards and 23 bone middens (47 of them where only side-on would have fitted).
+
+## The rib wall and its gates (C52; proposed, not yet ruled)
+
+Proposed for the owner, following from the owner's ask ("walls that can go around the land part of the city ... we
+don't want walls at the waterfront") and from how the bone people build: the plan is the animal, so the city is
+walled the way the whale is, by its ribs.
+
+- **The rib wall** round the city's landward side only, from shore to shore (`CityPlan.wall`; the recipe
+  `City/BoneWall.cs`): three courses of vertebrae 1.2 m high and 1 m thick; a rib stood in them every 2 m, rising to
+  3.2 m and bowed outward 0.45 m like a ribcage round the city; baleen plates stood between the ribs to 2.4 m, so the
+  cold wind that keeps the houses low breaks on it and the light comes through in strips. Nothing is dug in.
+- **The great jaw gate** where a road leaves: whale jaws stood tip to tip as arches 5.6 m high over the road, a bay to
+  every 6 m of road (one over a lane, two over an 8 or 12 m road, a vertebra pier 1 m wide between them), between two
+  vertebra piers 1.6 m wide and 3.6 m high, each capped with a vertebra. A hand touches the jaw for the whalers' luck
+  going out, as at the old jaw gate, which leaves the market's way in for the city's gates (the censer stays at the
+  market). The jaws are drawn in the kit's rib look: the kit has no jaw look of its own.
+- Nothing stands within 4 m of the wall inside or out; the play greens and open plots stay inside.

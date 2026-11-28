@@ -1,0 +1,230 @@
+// The island tool's `walls [seed:which ...] [--before] [--png <folder> <tag>] [--parts] [--kinds]` (C52): for each city (by default the twelve bone and twelve chalk cities of Chosen) its landward edge: its kind, length in runs, gates with the roads through them, the metres of wall within ShoreClear of the water (a finer ring than the plan's own), the plots and greens it crosses or comes within its kind's clear room of, the street crossings not in a gate, what it followed, and the plan's time; --before lays each with no edge (the theme's wall taken away), --png draws each from above, --parts prints the bone wall's and gate's recipes as a table.
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using UnityEngine;
+
+public static class WallTool
+{
+    public static readonly (int seed, string which)[] Chosen =
+    {
+        (3, "bone"), (9, "bone"), (13, "bone"), (15, "bone"), (18, "bone"), (22, "bone"), (26, "bone"), (30, "bone"), (38, "bone"), (39, "bone"), (40, "bone"), (42, "bone"),
+        (1, "chalk"), (2, "chalk"), (4, "chalk"), (5, "chalk"), (6, "chalk"), (8, "chalk"), (9, "chalk"), (10, "chalk"), (11, "chalk"), (14, "chalk"), (15, "chalk"), (17, "chalk"),
+    };
+
+    public static float ShoreMetres(IslandShape shape, CityWall wall, float sea)
+    {
+        float wet = 0f;
+        foreach (var run in wall.runs)
+            foreach (var (a, b) in run.Segments())
+            {
+                int n = Mathf.Max(1, Mathf.CeilToInt((b - a).magnitude));
+                for (int k = 0; k < n; k++)
+                {
+                    var p = Vector2.Lerp(a, b, (k + 0.5f) / n);
+                    if (NearWater(shape, p, sea)) wet += (b - a).magnitude / n;
+                }
+            }
+        return wet;
+    }
+
+    static bool NearWater(IslandShape shape, Vector2 p, float sea)
+    {
+        if (CityWalls.Wet(shape, p, sea)) return true;
+        foreach (float r in new[] { 2.5f, 5f, 7.5f, CityWalls.ShoreClear - 0.1f })
+            for (int k = 0; k < 32; k++)
+                if (CityWalls.Wet(shape, p + IslandShape.Compass(k * 11.25f) * r, sea)) return true;
+        return false;
+    }
+
+    public static IEnumerable<(Vector2 at, Vector2 front, float width, float depth, string what)> Rectangles(CityPlan plan)
+    {
+        foreach (var p in plan.plots) yield return (p.at, p.front, p.width, p.depth, p.type.name);
+        foreach (var p in plan.open) yield return (p.at, p.front, p.width, p.depth, "open plot");
+        foreach (var a in plan.areas.Where(a => a.radius <= 0f)) yield return (a.at, a.front, a.width, a.depth, a.kind);
+    }
+
+    public static float FromRectangle(Vector2 p, Vector2 at, Vector2 front, float width, float depth)
+    {
+        var f = front.sqrMagnitude > 1e-6f ? front.normalized : Vector2.up;
+        var side = new Vector2(f.y, -f.x);
+        var d = p - at;
+        float x = Mathf.Max(0f, Mathf.Abs(Vector2.Dot(d, side)) - width * 0.5f), y = Mathf.Max(0f, Mathf.Abs(Vector2.Dot(d, f)) - depth * 0.5f);
+        return Mathf.Sqrt(x * x + y * y);
+    }
+
+    public static (int crossed, int near, float nearest) Plots(CityPlan plan)
+    {
+        int crossed = 0, near = 0;
+        float nearest = float.MaxValue;
+        var pts = new List<Vector2>();
+        foreach (var run in plan.wall.runs)
+            foreach (var (a, b) in run.Segments())
+            {
+                int n = Mathf.Max(1, Mathf.CeilToInt((b - a).magnitude / 0.5f));
+                for (int k = 0; k < n; k++) pts.Add(Vector2.Lerp(a, b, k / (float)n));
+            }
+        foreach (var (at, front, w, d, what) in Rectangles(plan))
+        {
+            float reach = Mathf.Max(w, d) * 0.75f + plan.wall.style.Inner + plan.wall.style.clear + 2f;
+            float least = float.MaxValue;
+            foreach (var p in pts)
+                if ((p - at).sqrMagnitude < reach * reach) least = Mathf.Min(least, FromRectangle(p, at, front, w, d));
+            if (least == float.MaxValue) continue;
+            nearest = Mathf.Min(nearest, least);
+            if (least <= plan.wall.style.Inner) crossed++;
+            else if (least < plan.wall.style.Inner + plan.wall.style.clear - 0.5f) near++;
+            if (least < plan.wall.style.Inner + plan.wall.style.clear - 0.5f && Environment.GetEnvironmentVariable("WALL_DEBUG") != null) Console.WriteLine($"  near: {what} at {at} {least:0.00} m");
+        }
+        return (crossed, near, nearest);
+    }
+
+    public static int StrayCrossings(CityPlan plan)
+    {
+        int stray = 0;
+        foreach (var s in plan.streets)
+        {
+            var pts = s.way.points;
+            for (int k = 1; k < pts.Count; k++)
+            {
+                var a = new Vector2(pts[k - 1].x, pts[k - 1].z);
+                var b = new Vector2(pts[k].x, pts[k].z);
+                foreach (var run in plan.wall.runs)
+                    foreach (var (p, q) in run.Segments())
+                        if (CityWalls.Cross(a, b, p, q, out var x) && !plan.wall.gates.Any(g => g.streets.Contains(s) && Mathf.Abs(Vector2.Dot(x - g.at, g.along)) <= g.width * 0.5f + 0.5f)) stray++;
+            }
+        }
+        return stray;
+    }
+
+    public static int Outside(CityPlan plan)
+    {
+        var w = plan.wall;
+        bool In(Vector2 p) => w.Inside(p);
+        int n = plan.plots.Count(p => !In(p.at)) + plan.open.Count(p => !In(p.at)) + plan.areas.Count(a => a.kind == CityOpen.Green && !In(a.at));
+        if (Environment.GetEnvironmentVariable("WALL_DEBUG") != null)
+            foreach (var p in plan.plots.Concat(plan.open).Where(p => !In(p.at))) Console.WriteLine($"  outside: {p.type.name} at {p.at}");
+        return n;
+    }
+
+    static string Gates(CityPlan plan) => string.Join(", ", plan.wall.gates.Select(g => $"{g.width:0.#} m ({string.Join("+", g.streets.Select(s => s.rank.ToString().ToLowerInvariant()))})"));
+
+    public static int Run(string[] args)
+    {
+        if (args.Contains("--parts")) return PartsTable();
+        if (args.Contains("--kinds")) return Kinds();
+        var chosen = new List<(int, string)>();
+        string folder = null, tag = null;
+        bool before = false;
+        for (int k = 1; k < args.Length; k++)
+        {
+            if (args[k] == "--png") { folder = args[++k]; tag = args[++k]; continue; }
+            if (args[k] == "--before") { before = true; continue; }
+            chosen.Add((int.Parse(args[k].Split(':')[0]), args[k].Split(':')[1]));
+        }
+        if (chosen.Count == 0) chosen.AddRange(Chosen);
+        var kept = CityThemes.All.ToDictionary(t => t.id, t => t.wall);
+        if (before)
+            foreach (var t in CityThemes.All) t.wall = null;
+        Console.WriteLine("| city | kind | homes | wall m | runs | gates | gates' widths (the roads through) | piers | m within 10 m of the water (the sea, its reach) | plots crossed | plots within its clear room | nearest plot m | crossings not at a gate | plots and greens outside | stubs enclosed | bearings on a ridge, a cliff | plan ms (settle), the wall's own (least of 3) | none because |");
+        Console.WriteLine("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|");
+        foreach (var (seed, which) in chosen)
+        {
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            var (_, shape, sites, _) = CityTool.Settled(seed, which);
+            double ms = clock.Elapsed.TotalMilliseconds;
+            var plan = sites.city;
+            var w = plan.wall;
+            double wallMs = double.MaxValue;
+            for (int round = 0; round < 3; round++)
+            {
+                clock.Restart();
+                CityWalls.Lay(shape, plan);
+                wallMs = Math.Min(wallMs, clock.Elapsed.TotalMilliseconds);
+            }
+            if (w == null || !w.Stands)
+                Console.WriteLine($"| {seed} {plan.theme.id} {plan.name} | {CityWalls.Of(plan.theme).name} | {plan.Houses} | 0 | 0 | 0 | | 0 | 0 | 0 | 0 | | 0 | 0 | 0 | | {ms:0}, the wall {wallMs:0} | {w?.none ?? "laid before C52"} |");
+            else
+            {
+                var (crossed, near, nearest) = Plots(plan);
+                Console.WriteLine($"| {seed} {plan.theme.id} {plan.name} | {w.style.name} | {plan.Houses} | {w.Length:0} | {w.runs.Count} | {w.gates.Count} | {Gates(plan)} | {w.piers.Count} | {ShoreMetres(shape, w, 0f):0}, {ShoreMetres(shape, w, CityShore.Line(shape, plan)):0} | {crossed} | {near} | {nearest:0.0} | {StrayCrossings(plan)} | {Outside(plan)} | {w.stubs} | {w.ridges}, {w.cliffs} | {ms:0}, the wall {wallMs:0} | |");
+            }
+            if (folder != null) Draw(shape, plan, Path.Combine(folder, $"{plan.theme.id}-seed{seed}-{tag}.png"));
+        }
+        foreach (var t in CityThemes.All) t.wall = kept[t.id];
+        return 0;
+    }
+
+    static int Kinds()
+    {
+        Console.WriteLine("| theme | its edge | built |");
+        Console.WriteLine("|---|---|---|");
+        foreach (var t in CityThemes.All) Console.WriteLine($"| {t.id} | {CityWalls.Of(t).name} ({CityWalls.Of(t).kind}) | {(t.wall != null ? "yes" : "no")} |");
+        return 0;
+    }
+
+    static int PartsTable()
+    {
+        Console.WriteLine("| part | laid at (m, along x deep) | stands (m, w x d, high) | parts | solids by look | what it is |");
+        Console.WriteLine("|---|---|---|---|---|---|");
+        var rows = new List<(string, KitRecipe)> { ("rib wall", BoneWall.Make("rib wall")) };
+        foreach (float road in new[] { 4f, 8f, 12f })
+            rows.Add(($"great jaw gate, a {road:0} m road", BoneWall.Make("great jaw gate", BoneWall.GateFrontage(road))));
+        foreach (var (name, r) in rows)
+        {
+            r.Footprint(out var lo, out var hi);
+            string looks = string.Join(", ", r.near.GroupBy(x => x.look).OrderBy(g => g.Key).Select(g => $"{g.Count()} {g.Key}"));
+            string parts = string.Join(", ", r.parts.GroupBy(x => x).OrderBy(g => g.Key.ToString()).Select(g => $"{g.Count()} {g.Key}"));
+            var t = BoneWall.Part(r.type);
+            Console.WriteLine($"| {name} | {r.frontage:0.0} x {r.depth:0.0} | {hi.x - lo.x:0.00} x {hi.z - lo.z:0.00}, {hi.y:0.00} | {parts} | {looks} | {t.tells} |");
+        }
+        return 0;
+    }
+
+    public static void Draw(IslandShape shape, CityPlan plan, string path)
+    {
+        var w = plan.wall;
+        ShoreTool.Draw(shape, plan, path, pic =>
+        {
+            foreach (var p in plan.plots.Where(PlotsTool.Housing))
+                foreach (var q in p.Points(ShoreTool.PictureMetre * 0.5f)) pic.Spot(q, 0, 0.55f, 0.55f, 0.55f);
+            foreach (var p in plan.open)
+                foreach (var q in p.Points(ShoreTool.PictureMetre * 0.5f)) pic.Spot(q, 0, 0.95f, 0.55f, 0.1f);
+            foreach (var a in OpenSpaceTool.Greens(plan))
+                foreach (var q in OpenSpaceTool.Points(a, ShoreTool.PictureMetre * 0.5f)) pic.Spot(q, 0, 0.85f, 0.2f, 0.75f);
+            pic.Ring(plan.market, plan.marketRadius, 1f, 1f, 1f);
+            if (w == null || !w.Stands) return;
+            foreach (var run in w.runs)
+            {
+                var line = run.closed ? run.line.Concat(new[] { run.line[0] }).ToList() : run.line;
+                if (w.style.outer > 0f)
+                {
+                    var outside = Offset(line, plan.market, w.style.Inner + w.style.outer * 0.5f);
+                    pic.Line(outside, w.style.outer * 0.5f, 0.15f, 0.2f, 0.45f);
+                }
+                pic.Line(line, Mathf.Max(2.5f, w.style.thick * 0.5f + 1f), 0.1f, 0.08f, 0.08f);
+                if (w.style.kind == WallKind.Bank) pic.Line(line, Mathf.Max(1.5f, w.style.thick * 0.5f), 0.55f, 0.7f, 0.25f);
+                else pic.Line(line, 1.5f, 1f, 0.97f, 0.88f);
+            }
+            foreach (var g in w.gates)
+                pic.Line(new[] { g.at - g.along * g.width * 0.5f, g.at + g.along * g.width * 0.5f }, 2.5f, 1f, 0.85f, 0.1f);
+            foreach (var p in w.piers) pic.Spot(p, 3, 0.85f, 0.1f, 0.1f);
+        }, plan.plots.Select(p => p.at).Concat(new[] { plan.market, plan.quay }).Concat(w != null ? w.runs.SelectMany(r => r.line) : Enumerable.Empty<Vector2>()));
+    }
+
+    static List<Vector2> Offset(List<Vector2> line, Vector2 centre, float by)
+    {
+        var o = new List<Vector2>();
+        for (int k = 0; k < line.Count; k++)
+        {
+            var a = line[Mathf.Max(0, k - 1)];
+            var b = line[Mathf.Min(line.Count - 1, k + 1)];
+            var d = (b - a).sqrMagnitude > 1e-6f ? (b - a).normalized : Vector2.up;
+            var n = new Vector2(d.y, -d.x);
+            if (Vector2.Dot(n, line[k] - centre) < 0f) n = -n;
+            o.Add(line[k] + n * by);
+        }
+        return o;
+    }
+}

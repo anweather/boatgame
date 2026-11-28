@@ -128,6 +128,7 @@ public sealed class CityTheme
 {
     public string id, name, home, plan, house, roof, colour, mark, silhouette, onlyHere, majors, zoning, kit, yardInstead;
     public float leastFront;
+    public WallStyle wall;
     public readonly List<(string name, string why)> byDesign = new();
     public ZoneBy zoneBy = ZoneBy.Wind;
     public CityLayout layout;
@@ -518,6 +519,8 @@ public static class CityThemes
         cone.leastFront = 6.5f;
         salt.leastFront = 10f;
         bone.leastFront = 5.5f;
+        chalk.wall = CityWalls.Chalk;
+        bone.wall = CityWalls.Bone;
         bone.Of(BuildingRole.House).forms = HouseForms.Bone;
         giant.leastFront = 4.5f;
         stilt.leastFront = 5.5f;
