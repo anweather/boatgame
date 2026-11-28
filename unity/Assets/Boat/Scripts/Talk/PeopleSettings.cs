@@ -6,7 +6,8 @@ public sealed class PeopleSettings
     public float slotHours = 0.25f, leastStayHours = 0.25f, leastSleepHours = 5f, lateBedHours = 0.5f;
     public float playerMetresASecond = 3.2f, strollShare = 2f / 3f, duskWalkMostHours = 0.75f, noonWalkMostHours = 0.5f, tradeChoiceMetres = 60f, tradeFarMetres = 80f;
     public float mostWalkHours = 3f, straightWalkMetres = 25f;
-    public int mostThrift = 4, watchLeast = 2;
+    public int mostThrift = 4, watchLeast = 2, mostAtAWorkplace = 8;
+    public float spreadMetres = 300f;
     public float spotSpreadMetres = 7f, homeSpreadMetres = 2f, outsideSpreadMetres = 4f, outsideMetres = 12f, doorMetres = 45f, playMetres = 150f, playMarginMetres = 1.5f, playWalkMostHours = 0.5f;
     public int friendsLeast = 1, friendsMost = 2, caresLeast = 2, caresMost = 3, friendHomes = 6;
     public int shopEveryDays = 2, wellEveryDays = 2;

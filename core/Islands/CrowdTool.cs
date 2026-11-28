@@ -166,6 +166,59 @@ public static class CrowdTool
         return n;
     }
 
+    public const float NearMetres = 60f, NodeEvery = 4f;
+
+    public static (Vector2 at, int n) MostWithin(TalkTown town, List<CrowdFigure> shown, float metres)
+    {
+        var cells = new Dictionary<(int, int), List<Vector2>>();
+        foreach (var f in shown)
+        {
+            var c = (Mathf.FloorToInt(f.at.x / metres), Mathf.FloorToInt(f.at.y / metres));
+            if (!cells.TryGetValue(c, out var l)) cells[c] = l = new List<Vector2>();
+            l.Add(f.at);
+        }
+        var best = (at: Vector2.zero, n: 0);
+        foreach (var st in town.streets)
+            for (int k = 0; k + 1 < st.points.Count; k++)
+            {
+                var a = st.points[k];
+                var b = st.points[k + 1];
+                int steps = Mathf.Max(1, Mathf.CeilToInt((b - a).magnitude / NodeEvery));
+                for (int s = 0; s <= steps; s++)
+                {
+                    var p = Vector2.Lerp(a, b, s / (float)steps);
+                    int ci = Mathf.FloorToInt(p.x / metres), cj = Mathf.FloorToInt(p.y / metres), n = 0;
+                    for (int dj = -1; dj <= 1; dj++)
+                        for (int di = -1; di <= 1; di++)
+                            if (cells.TryGetValue((ci + di, cj + dj), out var l))
+                                foreach (var q in l)
+                                    if ((q - p).sqrMagnitude <= metres * metres) n++;
+                    if (n > best.n) best = (p, n);
+                }
+            }
+        return best;
+    }
+
+    static void Crowding(StringBuilder o, Made m)
+    {
+        var all = m.crowd.Everyone(Day, 12f);
+        var shown = all.Where(f => f.Shown).ToList();
+        var atWork = all.Where(f => f.pose == CrowdPose.AtWork && f.who.work != null && !f.who.atDoor).GroupBy(f => f.who.work).Select(gr => (gr.Key, n: gr.Count())).OrderByDescending(x => x.n).ThenBy(x => x.Key.name).ToList();
+        var (at, near) = MostWithin(m.town, shown, NearMetres);
+        var places = m.town.spots.Where(s => Townsfolk.Workplaces.Contains(s.kind)).ToList();
+        var worked = new HashSet<TalkSpot>(m.folk.people.Where(p => p.work != null).Select(p => p.work));
+        var shops = m.town.spots.Where(s => s.kind == TalkSpotKind.Shop || s.kind == TalkSpotKind.Inn).ToList();
+        var workshops = places.Where(s => s.name == "the workshops").ToList();
+        int MostAt(TalkSpot s) => atWork.Where(x => x.Key == s).Select(x => x.n).DefaultIfEmpty(0).First();
+        o.AppendLine("## Crowding at noon (K34)");
+        o.AppendLine();
+        o.AppendLine($"- **Before one workplace** (at work by its door): the most {(atWork.Count > 0 ? $"{atWork[0].n}, before {atWork[0].Key.name}" : "0")}; the next: {string.Join(", ", atWork.Skip(1).Take(5).Select(x => $"{x.n} {x.Key.name}"))}; {atWork.Count(x => x.n > 8)} workplaces with more than 8.");
+        o.AppendLine($"- **At their own door** (their workplace full, K34): {m.folk.people.Count(p => p.atDoor)} in all, {all.Count(f => f.pose == CrowdPose.AtWork && f.who.atDoor)} at work there at noon; at the market {all.Count(f => f.who.work?.kind == TalkSpotKind.Market && (f.pose == CrowdPose.Keeping || f.pose == CrowdPose.AtWork))} keeping a stall or at work there.");
+        o.AppendLine($"- **Within {NearMetres:0} m of one point on a street:** the most {near} (at {at.x:0}, {at.y:0}).");
+        o.AppendLine($"- **Workplaces:** {places.Count} (quay and landings, great building, yard, inn, sacred ground, shops, works, stores), {places.Count(worked.Contains)} with someone working there, nobody at {(places.Count(s => !worked.Contains(s)) == 0 ? "none" : string.Join(", ", places.Where(s => !worked.Contains(s)).GroupBy(s => s.name).Select(gr => $"{gr.Count()} {gr.Key}")))}; shops and the inn {shops.Count}, kept by their keeper {shops.Count(s => m.folk.people.Any(p => p.keeper && p.work == s))}; workshop rows {workshops.Count}, the most at one at noon {workshops.Select(MostAt).DefaultIfEmpty(0).Max()}, working there in all {string.Join(", ", workshops.Select(s => m.folk.people.Count(p => p.work == s && !p.atDoor)))}.");
+        o.AppendLine();
+    }
+
     public static int Run(string[] args)
     {
         var chosen = new List<(int, string)>();
@@ -192,7 +245,7 @@ public static class CrowdTool
         float secondsAnHour = (float)(folk.settings.daySeconds / 24.0);
         string tag = $"{m.plan.theme.id}-seed{seed}";
         var o = new StringBuilder();
-        o.AppendLine($"# The people of {town.name} ({m.plan.theme.id}, seed {seed}) moment by moment (K33)");
+        o.AppendLine($"# The people of {town.name} ({m.plan.theme.id}, seed {seed}) moment by moment (K33, K34)");
         o.AppendLine();
         o.AppendLine($"Written by `dotnet run --project core/Islands -c Release -- crowd {seed}:{which}`. Game day {Day} under a fair sky (DaySky.Fair), no stock (nobody hungry or short). {folk.people.Count} people in {folk.Households} homes; {g.buildings.Count} buildings, {g.greens.Count} play greens, {g.open.Count} open plots, {g.walls.Count} wall runs with {g.gates.Count} gates, {g.benches.Count} benches, {g.stalls.Count} stalls. The walk grid: {crowd.across} x {crowd.up} cells of {crowd.settings.cellMetres} m (a byte each, {crowd.across * (long)crowd.up / 1e6:0.0} MB), {crowd.FreeCells} free. A game hour is {secondsAnHour:0} s of play.");
         o.AppendLine();
@@ -234,7 +287,7 @@ public static class CrowdTool
             o.AppendLine($"- **At {(h == 12f ? "noon" : "midnight")}:** {outside.Count} of {all.Count} out of doors ({100f * outside.Count / Math.Max(1, all.Count):0}%), {byStreet.Values.Sum()} of them on a street; the most on one street {(top.Key != null ? $"{top.Value}, on {top.Key.TalkSaid} ({(top.Key.rank == 0 ? "major" : top.Key.rank == 1 ? "minor" : "lane")}, {Length(top.Key):0} m)" : "none")}.");
         }
         o.AppendLine();
-
+        Crowding(o, m);
         var faults = new Faults(m);
         int sea = 0, wall = 0, ditch = 0, inside = 0, eaves = 0, pairs = 0, walkPairs = 0, stillPairs = 0, worstPairs = 0, looked = 0;
         float worstPairsAt = 0f;

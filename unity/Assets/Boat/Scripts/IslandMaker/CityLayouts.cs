@@ -14,7 +14,7 @@ public sealed class CityOrder
     public CityTheme theme;
     public string name;
     public Vector2 weatherFrom = Vector2.up;
-    public int key, people;
+    public int key, houses;
     public float radius, marketRadius;
 }
 
@@ -57,8 +57,7 @@ public static class CityLayouts
         int seed = shape.recipe.seed + 7919 * (int)(site.at.x * 0.1f) + 104729 * (int)(site.at.y * 0.1f);
         var plan = new CityPlan { theme = theme, centre = site.at, market = site.at, radius = order.radius > 0f ? order.radius : CityPlans.Radius, marketRadius = order.marketRadius > 0f ? order.marketRadius : CityPlans.MarketRadius, name = order.name, wind = order.weatherFrom.sqrMagnitude > 1e-6f ? order.weatherFrom.normalized : Vector2.up };
         plan.materials = CityMaterials.For(theme, shape.recipe.biome);
-        plan.people = order.people > 0 ? order.people : CityPlans.PeopleOf(seed);
-        plan.housesWanted = plan.people / CityPlans.PeopleAHouse;
+        plan.housesWanted = order.houses > 0 ? order.houses : CityPlans.HousesOf(seed);
         plan.poorWanted = Mathf.RoundToInt(plan.housesWanted * CityPlans.PoorShare);
         var w = new CityWork(shape, plan, seed) { wet = theme.layout == CityLayout.StiltRings, afloat = theme.afloat };
         plan.landShare = w.LandShare(site.at, plan.radius);
@@ -177,6 +176,7 @@ public static class CityLayouts
         plan.wall = CityWalls.Lay(shape, plan);
         GateSigns(w);
         Furnish(w);
+        plan.people = CityPlans.Households(plan, seed);
         return plan;
     }
 

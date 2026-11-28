@@ -86,7 +86,7 @@ public static class TalkTowns
             if (p.type.role != BuildingRole.House && p.type.role != BuildingRole.PoorHouse) continue;
             var named = t.NearestStreet(p.at, true);
             var street = named != null && named.Distance(p.at) <= HomeStreetMetres ? named : t.NearestStreet(p.at);
-            t.homes.Add(new TalkHome { at = p.at, door = DoorOf(p), front = p.front, quarter = p.quarter ?? t.QuarterAt(p.at), street = street?.TalkSaid ?? plan.name, poor = p.type.role == BuildingRole.PoorHouse, zone = ZoneOf(p.zone) });
+            t.homes.Add(new TalkHome { at = p.at, door = DoorOf(p), front = p.front, quarter = p.quarter ?? t.QuarterAt(p.at), street = street?.TalkSaid ?? plan.name, poor = p.type.role == BuildingRole.PoorHouse, dwellers = p.dwellers, zone = ZoneOf(p.zone) });
         }
         t.ground = GroundOf(plan);
         return t;
