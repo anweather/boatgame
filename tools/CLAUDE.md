@@ -512,7 +512,7 @@ them all (T52, above; `--editor`: the open Editor's Play mode, by the same code;
 `compare [folder]` sets each beside `docs/golden/<view>.jpg` by region (the sky, the horizon's band, the sea or
 ground below, the near thing) as a perceptual difference (CIE76 delta E in Lab on a picture 320 wide,
 `tools/check/golden.py`, Pillow alone with no numpy, so the Mac's python3 runs it, T48): a region moves past a mean of 3.5 or a 95th percentile of 14 (times the view's `loose`); each
-view's approved, taken and heat map side by side in `<folder>/compare/`; it exits 1 when any moved (a view in the views file with no picture taken is `NOT TAKEN` and fails, and `take` names it and exits 1, T59; a view with no
+view's approved, taken and heat map side by side in `<folder>/compare/`; `take --game <arg>` passes an argument to the build (T115: `--game -force-d3d11` takes them under Direct3D 11, and `compare <that take> --golden <a Direct3D 12 take>` sets the two side by side); it exits 1 when any moved (a view in the views file with no picture taken is `NOT TAKEN` and fails, and `take` names it and exits 1, T59; a view with no
 approved picture is `NOT APPROVED`: it compares nothing and fails nothing, and the nightly's line says how many, T55); `--golden
 <folder>` compares two takes. `sheet [folder] <out.jpg>` lays a take out for the user. `approve <view|all>
 [folder]` copies the taken one into `docs/golden/`: **only after the user has seen and approved it** (a builder
