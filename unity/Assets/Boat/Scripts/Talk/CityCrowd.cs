@@ -79,9 +79,6 @@ public sealed class CityCrowd
     readonly float secondsAnHour;
     Dictionary<int, List<(float from, float to)>> claims;
     Dictionary<int, List<(float from, float to)>> seats;
-    float[] cost;
-    int[] came, seen;
-    int stamp;
 
     public CityCrowd(Folk folk, CrowdSettings settings = null)
     {
@@ -388,18 +385,10 @@ public sealed class CityCrowd
     {
         int s0 = Free(a) ? Cell(a) : NearestFree(a), s1 = Free(b) ? Cell(b) : NearestFree(b);
         if (s0 < 0 || s1 < 0) return null;
-        if (cost == null)
-        {
-            cost = new float[free.Length];
-            came = new int[free.Length];
-            seen = new int[free.Length];
-        }
-        stamp++;
+        var best = new Dictionary<int, (float cost, int came)>();
         var open = new Heap();
         var goal = Centre(s1);
-        seen[s0] = stamp;
-        cost[s0] = 0f;
-        came[s0] = -1;
+        best[s0] = (0f, -1);
         open.Push((Centre(s0) - goal).magnitude, s0);
         int popped = 0;
         bool found = false;
@@ -412,6 +401,7 @@ public sealed class CityCrowd
                 found = true;
                 break;
             }
+            float here = best[c].cost;
             int i = c % across, j = c / across;
             for (int dj = -1; dj <= 1; dj++)
                 for (int di = -1; di <= 1; di++)
@@ -422,17 +412,15 @@ public sealed class CityCrowd
                     int n = nj * across + ni;
                     if (!free[n]) continue;
                     if (di != 0 && dj != 0 && (!free[j * across + ni] || !free[nj * across + i])) continue;
-                    float e = cost[c] + (di != 0 && dj != 0 ? 1.41421356f : 1f) * settings.cellMetres;
-                    if (seen[n] == stamp && e >= cost[n]) continue;
-                    seen[n] = stamp;
-                    cost[n] = e;
-                    came[n] = c;
+                    float e = here + (di != 0 && dj != 0 ? 1.41421356f : 1f) * settings.cellMetres;
+                    if (best.TryGetValue(n, out var had) && e >= had.cost) continue;
+                    best[n] = (e, c);
                     open.Push(e + (Centre(n) - goal).magnitude, n);
                 }
         }
         if (!found) return null;
         var cells = new List<Vector2>();
-        for (int c = s1; c >= 0; c = came[c]) cells.Add(Centre(c));
+        for (int c = s1; c >= 0; c = best[c].came) cells.Add(Centre(c));
         cells.Reverse();
         cells[0] = Free(a) ? a : cells[0];
         cells[cells.Count - 1] = Free(b) ? b : cells[cells.Count - 1];

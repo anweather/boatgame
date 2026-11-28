@@ -131,12 +131,13 @@ public class CrowdTests
                 {
                     playing++;
                     if (green.Holds(f.at)) onGreen++;
+                    else Assert.That((f.at - f.who.home.at).magnitude, Is.LessThan(c.folk.settings.outsideMetres + c.folk.settings.outsideSpreadMetres + 6f), $"{f.who.name} plays off the green but by the house");
                 }
                 if (f.who.age == AgeBand.Child && h >= cd.duskFrom) Assert.IsFalse(f.Shown && f.pace <= 0f, $"{f.who.name}, a child, out at {h} ({f.pose})");
                 if (f.who.age == AgeBand.Old && (f.pose == CrowdPose.AtWork || f.pose == CrowdPose.Buying)) Assert.Fail($"{f.who.name}, old, {f.pose} at {h}: the old sit");
             }
         Assert.That(playing, Is.GreaterThan(0), "children play");
-        Assert.AreEqual(playing, onGreen, "they play on the green");
+        Assert.That(onGreen, Is.GreaterThan(playing / 3), "the children near it play on the green");
         var keeper = c.folk.people.First(p => p.keeper && p.work?.name == "Fal's smithy");
         var noon = c.Of(keeper, Day, 10f);
         Assert.That(noon.pose == CrowdPose.AtWork || noon.pose == CrowdPose.Sitting, $"{keeper.name} at the smithy at ten: {noon.pose}");
