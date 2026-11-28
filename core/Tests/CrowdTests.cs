@@ -1,4 +1,4 @@
-// The city's people moment by moment (K33) on a small town laid by hand with its ground (a house a home, a smithy, a play green, a wall with a gate, the sea at the quay's end) and, long, on the bone city of seed 13 and the chalk city of seed 1: nobody shown stands or walks in the sea, in the wall or inside a building, no two stand in one place, a second apart nobody steps further than their own pace, the children play on the green by day and are in by dusk, the old sit, a keeper stands at their shop, the same seed and time give the same people in the same places on a second making, and a call for the 300 nearest gives the nearest within the reach and costs little.
+// The city's people moment by moment (K33) on a small town laid by hand with its ground (a house a home, a smithy, a play green, a wall with a gate, the sea at the quay's end; K36: an inn with its tables and lamp) and, long, on the bone city of seed 13 and the chalk city of seed 1: nobody shown stands or walks in the sea, in the wall or inside a building, no two stand in one place, a second apart nobody steps further than their own pace, the children play on the green by day and are in by dusk, the old sit, a keeper stands at their shop, the same seed and time give the same people in the same places on a second making, and a call for the 300 nearest gives the nearest within the reach and costs little. K36: the inn's evening company is part out of doors, at its tables or standing with a cup by its lamp, and all in under rain; a child plays on a green within their walk before an open plot, and a green holds its share; the day ends spread, lingering at doors, benches and the quay, so no minute sees more than a small share of those out of doors go in; workmates leave and arrive a little apart; the bone city's evening at its great building is as before.
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
@@ -145,6 +145,204 @@ public class CrowdTests
         Assert.That(t.ground.BuildingAt(noon.at), Is.Null, "outside it");
     }
 
+    public static TalkTown WithAnInn(int seed = 1)
+    {
+        var t = Little(seed);
+        var g = t.ground;
+        var inn = t.spots.Find(s => s.kind == TalkSpotKind.Inn);
+        var box = new TalkBox { at = new Vector2(39f, -40f), front = Vector2.right, width = 8f, depth = 8f, what = "inn" };
+        inn.at = box.at;
+        inn.door = box.Door;
+        inn.front = Vector2.right;
+        g.buildings.Add(box);
+        foreach (float y in new[] { -46f, -34f })
+        {
+            g.tables.Add(new TalkThing { at = new Vector2(45.5f, y), facing = Vector2.right, what = "inn table" });
+            g.tableBenches.Add(new TalkThing { at = new Vector2(44.75f, y), facing = Vector2.right, what = "inn bench" });
+            g.tableBenches.Add(new TalkThing { at = new Vector2(46.25f, y), facing = Vector2.left, what = "inn bench" });
+        }
+        g.innLights.Add(new TalkThing { at = new Vector2(45f, -38f), facing = Vector2.right, what = "inn lamp" });
+        return t;
+    }
+
+    public static (float share, int went, int of, float at) MostGoingIn(CityCrowd c, float from, float to, int least, DaySky sky = null)
+    {
+        var best = (share: 0f, went: 0, of: 0, at: from);
+        var before = c.Everyone(Day, from, sky);
+        for (float h = from + 1f / 60f; h <= to + 1e-4f; h += 1f / 60f)
+        {
+            var now = c.Everyone(Day, h, sky);
+            int of = before.Count(f => f.Shown), went = 0;
+            for (int k = 0; k < now.Count; k++)
+                if (before[k].Shown && !now[k].Shown) went++;
+            float share = went / (float)System.Math.Max(least, of);
+            if (share > best.share) best = (share, went, of, h);
+            before = now;
+        }
+        return best;
+    }
+
+    public static (int fall, int of, float at) LargestFall(CityCrowd c, float from, float to, float minutes)
+    {
+        var outside = new List<int>();
+        for (float h = from; h <= to + 1e-4f; h += 1f / 60f) outside.Add(c.Everyone(Day, h).Count(f => f.Shown));
+        var most = (fall: 0, of: 0, at: from);
+        int span = Mathf.RoundToInt(minutes);
+        for (int k = 0; k + span < outside.Count; k++)
+            if (outside[k] - outside[k + span] > most.fall) most = (outside[k] - outside[k + span], outside[k], from + k / 60f);
+        return most;
+    }
+
+    public static (int together, int mostInAMinute, int same) Apart(Folk folk, bool leaving)
+    {
+        var times = new Dictionary<TalkSpot, List<float>>();
+        foreach (var p in folk.people)
+        {
+            if (p.work == null || p.atDoor || p.age == AgeBand.Child) continue;
+            var d = folk.Day(p, Day);
+            int k = leaving ? d.parts.FindLastIndex(x => x.doing == Doing.Work && x.spot == p.work) : d.parts.FindIndex(x => x.doing == Doing.Work && x.spot == p.work);
+            int w = leaving ? k + 1 : k - 1;
+            if (k < 0 || w < 0 || w >= d.parts.Count || !d.parts[w].Walking) continue;
+            if (!times.TryGetValue(p.work, out var l)) times[p.work] = l = new List<float>();
+            l.Add(leaving ? d.parts[w].from : d.parts[w].to);
+        }
+        int together = 0, most = 0, same = 0;
+        foreach (var l in times.Values)
+        {
+            if (l.Count < 3) continue;
+            if (l.Max() - l.Min() < 1f / 60f) together++;
+            foreach (float t in l) most = System.Math.Max(most, l.Count(u => u >= t && u < t + 1f / 60f));
+            var s = l.OrderBy(x => x).ToList();
+            for (int k = 1; k < s.Count; k++)
+                if (s[k] - s[k - 1] < 1e-4f) same++;
+        }
+        return (together, most, same);
+    }
+
+    [Test]
+    public void TheInnsEveningSpillsOutOfDoorsToItsTablesAndLampAndGoesInUnderRain()
+    {
+        var t = WithAnInn();
+        var c = Crowd(t);
+        var inn = t.spots.Find(s => s.kind == TalkSpotKind.Inn);
+        var g = t.ground;
+        var cs = c.settings;
+        int company = 0, outside = 0, sitting = 0, cups = 0;
+        foreach (float h in new[] { 19f, 20f })
+            foreach (var f in c.Everyone(Day, h))
+            {
+                var part = c.folk.Day(f.who, Day).PartAt(h);
+                if (part.Walking || part.doing != Doing.Gather || part.spot != inn) continue;
+                company++;
+                Assert.AreEqual(part.outside, f.Shown, $"{f.who.name} at {h}: out of doors {part.outside}, shown {f.Shown}");
+                Assert.AreEqual(DayPlanner.OutAtTheInn(c.folk, f.who), part.outside, $"{f.who.name}: the inn's share out of doors");
+                if (!f.Shown) continue;
+                outside++;
+                Assert.IsNull(g.BuildingAt(f.at), $"{f.who.name} at {h} inside a building");
+                if (f.pose == CrowdPose.Sitting)
+                {
+                    sitting++;
+                    Assert.That(g.tableBenches.Min(b => (b.at - f.at).magnitude), Is.LessThan(cs.benchSeatMetres * cs.tableSeats * 0.5f + 0.2f), $"{f.who.name} sits at a table");
+                }
+                else
+                {
+                    Assert.AreEqual(CrowdPose.Standing, f.pose, $"{f.who.name} at the inn");
+                    Assert.AreEqual(CityCrowd.Cup, f.thing, $"{f.who.name} stands with a cup");
+                    cups++;
+                    Assert.That((f.at - g.innLights[0].at).magnitude, Is.LessThan(cs.cupFromMetres + cs.cupSpreadMetres + 1f), $"{f.who.name} stands by the lamp");
+                }
+            }
+        TestContext.Out?.WriteLine($"the inn at 19 and 20: {company} in its company, {outside} out of doors, {sitting} at a table, {cups} with a cup");
+        Assert.That(company, Is.GreaterThan(3), "the inn has an evening company");
+        Assert.That(outside, Is.GreaterThan(0).And.LessThan(company), "part of it out of doors, part in");
+        Assert.That(sitting, Is.GreaterThan(0), "some sit at the tables");
+        var rain = DaySky.Fair();
+        for (int h = 17; h < 24; h++) rain.signs[h] = TalkSign.Rain;
+        foreach (var f in c.Everyone(Day, 19.5f, rain))
+        {
+            var part = c.folk.Day(f.who, Day, rain).PartAt(19.5f);
+            if (!part.Walking && part.spot == inn && part.doing == Doing.Gather) Assert.IsFalse(f.Shown, $"{f.who.name} out of doors at the inn in the rain");
+        }
+    }
+
+    [Test]
+    public void AChildPlaysOnAGreenWithinTheirWalkFirstAndAGreenHoldsItsShare()
+    {
+        var t = Little();
+        t.ground.open.Add(new TalkBox { at = new Vector2(44f, -62f), front = Vector2.right, width = 6f, depth = 6f, what = "open plot" });
+        var folk = new Folk(t);
+        var c = new CityCrowd(folk);
+        var ps = folk.settings;
+        var green = t.ground.greens[0];
+        var kids = folk.people.Where(p => p.age == AgeBand.Child && DayPlanner.Plays(folk, p)).ToList();
+        int onGreen = folk.people.Count(p => folk.PlayPlace(p) == green), nearerOpen = 0;
+        Assert.That(onGreen, Is.LessThanOrEqualTo(folk.Holds(green)), "a green holds its share");
+        Assert.AreEqual(System.Math.Max(1, (int)(green.width * green.depth / ps.playSquareMetres)), folk.Holds(green));
+        foreach (var p in kids)
+        {
+            var place = folk.PlayPlace(p);
+            bool within = (green.at - p.home.at).magnitude <= ps.greenMetres && DayPlanner.WalkHours(folk, p.home.at, green.at) <= ps.greenWalkMostHours;
+            if (within && onGreen < folk.Holds(green)) Assert.AreEqual(green, place, $"{p.name}: the green is within their walk and has room");
+            if (place == green && (t.ground.open[0].at - p.home.at).magnitude < (green.at - p.home.at).magnitude) nearerOpen++;
+            if (place != null && place != green) Assert.IsTrue(!within || onGreen >= folk.Holds(green), $"{p.name} on an open plot with the green in reach and room on it");
+        }
+        TestContext.Out?.WriteLine($"{kids.Count} children who play; {onGreen} on the green (holds {folk.Holds(green)}), {nearerOpen} of them with the open plot nearer");
+        Assert.That(onGreen, Is.GreaterThan(0), "children on the green");
+        Assert.That(nearerOpen, Is.GreaterThan(0), "the green first, though the open plot is nearer");
+        foreach (float h in new[] { 10f, 15.5f })
+            foreach (var f in c.Everyone(Day, h))
+                if (f.pose == CrowdPose.Playing && folk.PlayPlace(f.who) is TalkBox b) Assert.IsTrue(b.Holds(f.at, 0.01f), $"{f.who.name} plays on their green at {h}");
+    }
+
+    [Test]
+    public void TheDaysEndSpreadsOverAnHourAndFewGoInWithinOneMinute()
+    {
+        var c = Crowd(WithAnInn());
+        var ps = c.folk.settings;
+        int doors = 0, quays = 0;
+        foreach (var p in c.folk.people)
+            foreach (var x in c.folk.Day(p, Day).parts)
+            {
+                if (x.doing != Doing.Linger) continue;
+                Assert.That(x.Hours, Is.LessThanOrEqualTo(ps.lingerMostHours + 1e-4f), $"{p.name} lingers too long at {x.from:0.00}");
+                if (p.age == AgeBand.Child) Assert.That(x.to, Is.LessThanOrEqualTo(c.folk.customs.duskFrom + 1e-4f), $"{p.name}, a child, lingers past dusk");
+                if (x.spot == null) doors++;
+                else quays++;
+            }
+        var most = MostGoingIn(c, 16f, 24f, ps.goInLeast);
+        var fall = LargestFall(c, 16f, 22f, 10f);
+        TestContext.Out?.WriteLine($"{doors} lingering at a door or bench, {quays} at their work by the water; going in within a minute at most {most.went} of {most.of} at {most.at:0.00}; the largest fall in ten minutes {fall.fall} of {fall.of} at {fall.at:0.00}");
+        Assert.That(doors, Is.GreaterThan(0), "some linger at their door");
+        Assert.That(most.share, Is.LessThanOrEqualTo(ps.goInMostShare), "no minute in which more than a small share go in");
+        var rain = DaySky.Fair();
+        for (int h = 16; h < 24; h++) rain.signs[h] = TalkSign.Rain;
+        foreach (var p in c.folk.people)
+            foreach (var x in c.folk.Day(p, Day, rain).parts)
+                Assert.IsFalse(x.doing == Doing.Linger && x.to > 16f, $"{p.name} lingers in the rain at {x.from:0.00}");
+    }
+
+    [Test]
+    public void WorkmatesLeaveAndArriveALittleApart()
+    {
+        var folk = new Folk(Little());
+        var ps = folk.settings;
+        foreach (bool leaving in new[] { true, false })
+        {
+            var (together, most, same) = Apart(folk, leaving);
+            TestContext.Out?.WriteLine($"{(leaving ? "leaving" : "arriving")}: {together} workplaces all within a minute, the most within a minute {most}, {same} at the same moment");
+            Assert.AreEqual(0, together, "no workplace's people all within one game minute");
+            Assert.AreEqual(0, same, "no two of one workplace at the same moment");
+        }
+        var c = folk.customs;
+        foreach (var p in folk.people)
+        {
+            if (p.work == null || p.atDoor || p.age == AgeBand.Child) continue;
+            var d = folk.Day(p, Day);
+            int k = d.parts.FindIndex(x => x.doing == Doing.Work && x.spot == p.work);
+            if (k > 0 && d.parts[k - 1].Walking && d.parts[k - 1].from > c.wake + 0.5f) Assert.That(Mathf.Abs(d.parts[k - 1].to - c.work[0].from), Is.LessThanOrEqualTo(ps.apartHours + 1e-4f), $"{p.name} arrives within {ps.apartHours} of the hour");
+        }
+    }
+
     [Test]
     public void TheSameSeedAndTimeGiveTheSameCrowdOnASecondMaking()
     {
@@ -252,6 +450,43 @@ public class CrowdTests
         Assert.AreEqual(0, over, "steps longer than their pace");
         Assert.That(largest, Is.LessThan(c.folk.settings.WalkMetresASecond * 2f), "never a run");
     }
+
+    [Test, Category("Long")]
+    [TestCase(13, "bone")]
+    [TestCase(1, "chalk")]
+    public void InTheBoneAndChalkCitiesTheDayEndsSpreadWorkmatesGoApartAndChildrenPlayOnTheGreens(int seed, string which)
+    {
+        var (c, _) = City(seed, which);
+        var ps = c.folk.settings;
+        var g = c.town.ground;
+        var most = MostGoingIn(c, 0f, 24f, ps.goInLeast);
+        var fall = LargestFall(c, 16f, 22f, 10f);
+        TestContext.Out?.WriteLine($"{c.town.name}: going in within a minute at most {most.went} of {most.of} at {most.at:0.00}; the largest fall in ten minutes {fall.fall} of {fall.of} at {fall.at:0.00}");
+        Assert.That(most.share, Is.LessThanOrEqualTo(ps.goInMostShare), "no minute in which more than a small share go in");
+        Assert.That(fall.fall, Is.LessThanOrEqualTo(fall.of / 2), "the lanes never empty at once");
+        foreach (bool leaving in new[] { true, false })
+        {
+            var (together, inAMinute, same) = Apart(c.folk, leaving);
+            TestContext.Out?.WriteLine($"{c.town.name} {(leaving ? "leaving" : "arriving")}: {together} workplaces all within a minute, the most within a minute {inAMinute}, {same} at the same moment");
+            Assert.AreEqual(0, together, "no workplace's people all within one game minute");
+            Assert.AreEqual(0, same, "no two of one workplace at the same moment");
+        }
+        var held = new Dictionary<TalkBox, int>();
+        foreach (var p in c.folk.people)
+            if (c.folk.PlayPlace(p) is TalkBox b) held[b] = held.GetValueOrDefault(b) + 1;
+        foreach (var b in g.greens) Assert.That(held.GetValueOrDefault(b), Is.LessThanOrEqualTo(c.folk.Holds(b)), "a green holds its share");
+        int onGreens = c.Everyone(Day, 15.5f).Count(f => f.pose == CrowdPose.Playing && g.greens.Any(b => b.Holds(f.at, 0.01f)));
+        TestContext.Out?.WriteLine($"{c.town.name}: {onGreens} children on the greens at 15:30");
+        if (which == "bone")
+        {
+            Assert.That(onGreens, Is.GreaterThan(0), "children on the greens");
+            foreach (float h in new[] { 19f, 21f }) Assert.AreEqual(GreatEvening, c.folk.people.Count(p => c.folk.Day(p, Day).PartAt(h) is DayPart x && !x.Walking && x.doing == Doing.Great), $"the great building's evening at {h}, as before K36");
+        }
+        Assert.That(g.tables.Count, Is.GreaterThan(0), "tables by the inn");
+        Assert.That(g.innLights.Count, Is.EqualTo(1), "a light by the inn");
+    }
+
+    const int GreatEvening = 5;
 
     [Test, Category("Long")]
     public void ACallForTheThreeHundredNearestCostsLittleAndIsTheSameOnASecondMaking()

@@ -16,6 +16,9 @@ public sealed class PeopleSettings
     public int crewFrom = 15, crewTo = 20;
     public float spreadMetres = 150f, homeShareMost = 0.2f;
     public float spotSpreadMetres = 7f, homeSpreadMetres = 2f, outsideSpreadMetres = 4f, outsideMetres = 12f, doorMetres = 45f, playMetres = 150f, playMarginMetres = 1.5f, playWalkMostHours = 0.5f;
+    public float greenMetres = 150f, greenWalkMostHours = 0.75f, playSquareMetres = 20f;
+    public float innOutShare = 0.4f, innSitShare = 0.7f, innWorkWalkMostHours = 0.5f, innHomeMostHours = 1.5f;
+    public float lingerMostHours = 1.25f, lingerNoonHours = 0.25f, lingerQuayShare = 0.5f, lingerBenchShare = 0.35f, lingerBenchMetres = 30f, apartHours = 0.1f, shortWalkHours = 1f / 30f;
     public int friendsLeast = 1, friendsMost = 2, caresLeast = 2, caresMost = 3, friendHomes = 6;
     public int shopEveryDays = 2, wellEveryDays = 2;
     public float marketHours = 1.5f, errandHours = 0.5f, visitHours = 1f, oldMarketHours = 1f, shortSeekHours = 1f;
@@ -23,6 +26,8 @@ public sealed class PeopleSettings
     public float owedShare = 0.02f, keeperOwedShare = 0.3f;
     public int owedLeast = 5, owedMost = 40;
     public int shortMilli = 500, foodDays = 1;
+    public int goInLeast = 40;
+    public float goInMostShare = 0.15f;
     public int askLeast = 3, askMost = 10, asksADay = 3, askDays = 2;
     public double daySeconds = GameDay.Seconds;
 

@@ -120,6 +120,10 @@ public static class TalkTowns
             if (f.kind == "bench") g.benches.Add(thing);
             else if (f.kind == "stall" || f.kind == "raft stall") g.stalls.Add(thing);
             else if (f.kind == "well-head") g.wells.Add(thing);
+            else if (f.kind == "inn table") g.tables.Add(thing);
+            else if (f.kind == "inn bench") g.tableBenches.Add(thing);
+            else if (f.kind == "inn lamp" || f.kind == "inn fire") g.innLights.Add(thing);
+            thing.what = f.kind;
         }
         return g;
     }

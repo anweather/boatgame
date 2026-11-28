@@ -19,6 +19,7 @@ public enum Doing
     Errand,
     Hold,
     Visit,
+    Linger,
 }
 
 public sealed class DaySky
@@ -70,7 +71,7 @@ public sealed class DayPart
     public TalkSpot spot;
     public List<Vector2> path;
     public float[] along;
-    public bool reacts;
+    public bool reacts, outside;
 
     public float Hours => to - from;
 

@@ -72,6 +72,7 @@ public sealed class TalkWall
 public sealed class TalkThing
 {
     public Vector2 at, facing = Vector2.up;
+    public string what;
 }
 
 public sealed class TownGround
@@ -81,7 +82,7 @@ public sealed class TownGround
     public readonly List<TalkBox> buildings = new(), greens = new(), open = new();
     public readonly List<TalkWall> walls = new();
     public readonly List<TalkGate> gates = new();
-    public readonly List<TalkThing> benches = new(), stalls = new(), wells = new();
+    public readonly List<TalkThing> benches = new(), stalls = new(), wells = new(), tables = new(), tableBenches = new(), innLights = new();
     public float marketRadius = 30f;
     public Vector2 origin;
     public int across, up;

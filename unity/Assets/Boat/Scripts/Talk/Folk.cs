@@ -205,6 +205,58 @@ public sealed class Folk
         }
     }
 
+    Dictionary<Person, TalkBox> playPlaces;
+
+    public int Holds(TalkBox green) => System.Math.Max(1, (int)(green.width * green.depth / settings.playSquareMetres));
+
+    public TalkBox PlayPlace(Person p)
+    {
+        if (town.ground == null || p.home == null) return null;
+        lock (guard)
+        {
+            if (playPlaces == null) playPlaces = Play();
+            return playPlaces.TryGetValue(p, out var b) ? b : null;
+        }
+    }
+
+    Dictionary<Person, TalkBox> Play()
+    {
+        var g = town.ground;
+        var placed = new Dictionary<Person, TalkBox>();
+        var count = new Dictionary<TalkBox, int>();
+        foreach (var p in people)
+        {
+            if (p.age != AgeBand.Child || p.home == null || !DayPlanner.Plays(this, p)) continue;
+            TalkBox best = null;
+            float bestHours = float.PositiveInfinity;
+            foreach (var green in g.greens)
+            {
+                if ((green.at - p.home.at).magnitude > settings.greenMetres || count.GetValueOrDefault(green) >= Holds(green)) continue;
+                float h = DayPlanner.WalkHours(this, p.home.at, green.at);
+                if (h <= settings.greenWalkMostHours && h < bestHours)
+                {
+                    best = green;
+                    bestHours = h;
+                }
+            }
+            if (best == null)
+            {
+                float d = float.PositiveInfinity;
+                foreach (var open in g.open)
+                {
+                    float e = (open.at - p.home.at).magnitude;
+                    if (e > settings.playMetres || e >= d || DayPlanner.WalkHours(this, p.home.at, open.at) > settings.playWalkMostHours) continue;
+                    d = e;
+                    best = open;
+                }
+            }
+            if (best == null) continue;
+            placed[p] = best;
+            count[best] = count.GetValueOrDefault(best) + 1;
+        }
+        return placed;
+    }
+
     public List<PersonAsk> Asks(int day, DaySky sky, Settlement stock) => Needs.Board(this, day, sky, stock);
 
     public string ReasonOf(Person p, DayPart part, int day) => Reasons.Line(p, part, day);

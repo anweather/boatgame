@@ -19,6 +19,7 @@ public static class Program
         if (what == "open") return OpenSpaceTool.Run(args);
         if (what == "walls") return WallTool.Run(args);
         if (what == "crowd") return CrowdTool.Run(args);
+        if (what == "evening") return EveningTool.Run(args);
         if (what == "households") return HouseholdsTool.Run(args);
         if (what == "villages") return VillagesTool.Run(args);
         if (what == "citytable")

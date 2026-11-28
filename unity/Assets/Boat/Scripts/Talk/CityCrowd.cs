@@ -34,6 +34,8 @@ public sealed class CrowdSettings
 {
     public float cellMetres = 0.5f, bodyMetres = 0.4f, sideShare = 0.5f, sideGive = 0.3f, standSearchMetres = 30f;
     public float doorStepMetres = 1.3f, doorSpreadMetres = 1.8f, workOutMetres = 1.8f, workSpreadMetres = 6f, stallMetres = 1.2f, keeperMetres = 1f;
+    public float innMetres = 25f, cupFromMetres = 1.2f, cupSpreadMetres = 2.5f;
+    public int tableSeats = 3;
     public float benchSeatMetres = 0.55f, benchMetres = 30f, indexMetres = 32f, bucketHours = 0.25f, indexPadMetres = 4f;
     public float swayDegrees = 35f, swaySeconds = 9f, worldPad = 60f, shiftMetres = 3f, shiftShare = 0.15f, strollGive = 1.1f, borrowShare = 0.5f, leastStayHours = 0.02f;
     public int nearest = 300, mostSearch = 200000, indexSamples = 6;
@@ -483,7 +485,11 @@ public sealed class CityCrowd
             case Doing.Rest:
                 return part.spot == null ? CrowdPose.Indoors : CrowdPose.Sitting;
             case Doing.Gather:
-                return part.spot != null && part.spot.kind == TalkSpotKind.Inn ? CrowdPose.Indoors : CrowdPose.Sitting;
+                if (part.spot != null && part.spot.kind == TalkSpotKind.Inn) return part.outside ? InnPose(p) : CrowdPose.Indoors;
+                return CrowdPose.Sitting;
+            case Doing.Linger:
+                if (part.spot != null) return CrowdPose.Standing;
+                return AtHome(p, part) ? old ? CrowdPose.Sitting : CrowdPose.Standing : CrowdPose.Sitting;
             case Doing.Great:
                 return CrowdPose.Sitting;
             case Doing.Hold:
@@ -499,6 +505,56 @@ public sealed class CityCrowd
             default:
                 return CrowdPose.Standing;
         }
+    }
+
+    CrowdPose InnPose(Person p) => U(p, 12) < folk.settings.innSitShare ? CrowdPose.Sitting : CrowdPose.Standing;
+
+    public const string Cup = "cup";
+
+    bool TableSeat(TalkSpot inn, float from, float to, out Vector2 at, out Vector2 facing)
+    {
+        at = inn.door;
+        facing = Vector2.up;
+        var g = town.ground;
+        if (g == null) return false;
+        var order = new List<int>();
+        for (int k = 0; k < g.tableBenches.Count; k++)
+            if ((g.tableBenches[k].at - inn.door).magnitude <= settings.innMetres) order.Add(k);
+        order.Sort((a, b) =>
+        {
+            int c = (g.tableBenches[a].at - inn.door).sqrMagnitude.CompareTo((g.tableBenches[b].at - inn.door).sqrMagnitude);
+            return c != 0 ? c : a.CompareTo(b);
+        });
+        foreach (int k in order)
+        {
+            var bench = g.tableBenches[k];
+            var along = new Vector2(bench.facing.y, -bench.facing.x);
+            for (int s = 0; s < settings.tableSeats; s++)
+            {
+                var p = bench.at + along * ((s - (settings.tableSeats - 1) * 0.5f) * settings.benchSeatMetres);
+                int key = -1 - (k * settings.tableSeats + s);
+                if (seats.TryGetValue(key, out var l) && Overlaps(l, from, to)) continue;
+                AddClaim(p, from, to);
+                if (l == null) seats[key] = l = new List<(float, float)>();
+                l.Add((from, to));
+                at = p;
+                facing = bench.facing;
+                return true;
+            }
+        }
+        return false;
+    }
+
+    Vector2 ByTheLight(Person p, TalkSpot inn, int day)
+    {
+        var g = town.ground;
+        TalkThing light = null;
+        if (g != null)
+            foreach (var l in g.innLights)
+                if ((l.at - inn.door).magnitude <= settings.innMetres && (light == null || (l.at - inn.door).sqrMagnitude < (light.at - inn.door).sqrMagnitude)) light = l;
+        var middle = light != null ? light.at : inn.door + (inn.front.sqrMagnitude > 1e-6f ? inn.front.normalized : Vector2.up) * settings.workOutMetres;
+        float a = U(p, day, 13) * Mathf.PI * 2f, r = settings.cupFromMetres + U(p, day, 14) * settings.cupSpreadMetres;
+        return middle + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r;
     }
 
     Vector2 HiddenAt(Person p, DayPart part, int k)
@@ -517,6 +573,7 @@ public sealed class CityCrowd
         for (int n = k + 1; n < d.parts.Count && !d.parts[n].Walking && (d.parts[n].at - part.at).sqrMagnitude < 1e-6f; n++) until = d.parts[n].to;
         var piece = new Piece { from = part.from, to = part.to, pose = PoseOf(p, part), part = part };
         if (piece.pose == CrowdPose.Crafting) piece.thing = folk.settings.CraftOf(p.job)?.thing;
+        bool atTheInn = part.doing == Doing.Gather && part.outside && part.spot != null && part.spot.kind == TalkSpotKind.Inn;
         if (!CrowdFigure.Out(piece.pose))
         {
             piece.stand = HiddenAt(p, part, k);
@@ -537,7 +594,26 @@ public sealed class CityCrowd
         Vector2 want = part.at, toward = part.spot != null ? part.spot.at : part.at;
         var spot = part.spot;
         TalkThing stall = null;
-        if ((piece.pose == CrowdPose.Keeping || piece.pose == CrowdPose.Buying) && g != null && g.stalls.Count > 0)
+        if (atTheInn)
+        {
+            if (piece.pose == CrowdPose.Sitting && TableSeat(spot, part.from, until, out var place, out var looks))
+            {
+                piece.stand = place;
+                piece.heading = looks;
+                piece.toward = place + looks;
+                return piece;
+            }
+            piece.pose = CrowdPose.Standing;
+            piece.thing = Cup;
+            want = ByTheLight(p, spot, day);
+            toward = g != null && g.innLights.Count > 0 ? g.innLights[0].at : spot.door;
+        }
+        else if (part.doing == Doing.Linger && spot == null && AtHome(p, part) && p.home != null)
+        {
+            want = DoorStep(p, p.home, part.at, 41);
+            toward = want + (p.home.front.sqrMagnitude > 1e-6f ? p.home.front.normalized : Vector2.up);
+        }
+        else if ((piece.pose == CrowdPose.Keeping || piece.pose == CrowdPose.Buying) && g != null && g.stalls.Count > 0)
         {
             int pick = piece.pose == CrowdPose.Keeping ? (int)(U(p, 3) * g.stalls.Count) : (int)(U(p, day, 4) * g.stalls.Count);
             stall = g.stalls[Mathf.Clamp(pick, 0, g.stalls.Count - 1)];
@@ -554,7 +630,7 @@ public sealed class CityCrowd
             want = DoorStep(p, p.owedBy.home, part.at, 43);
             toward = p.owedBy.home.door;
         }
-        else if (spot != null && spot.front.sqrMagnitude > 1e-6f && (part.doing == Doing.Work || part.doing == Doing.Rest || part.doing == Doing.Great || part.doing == Doing.Gather || part.doing == Doing.Hold || part.doing == Doing.Watch || part.doing == Doing.Market))
+        else if (spot != null && spot.front.sqrMagnitude > 1e-6f && (part.doing == Doing.Work || part.doing == Doing.Rest || part.doing == Doing.Linger || part.doing == Doing.Great || part.doing == Doing.Gather || part.doing == Doing.Hold || part.doing == Doing.Watch || part.doing == Doing.Market))
         {
             var f = spot.front.normalized;
             var side = new Vector2(f.y, -f.x);
@@ -565,7 +641,7 @@ public sealed class CityCrowd
             toward = folk.routes.graph.nodes[folk.routes.NodeOf(p.home.at)];
         else if (part.doing == Doing.Play)
         {
-            var green = g?.PlayNear(p.home != null ? p.home.at : part.at, folk.settings.playMetres);
+            var green = folk.PlayPlace(p);
             if (green != null && green.Holds(part.at)) toward = green.at;
             piece.sways = true;
         }
