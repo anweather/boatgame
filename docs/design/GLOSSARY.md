@@ -246,6 +246,15 @@ and the sailing word follows once in brackets.
   the walls the game holds a walker by, hidden boxes round the walled rooms 0.4 m through (`KitShell`). A room's floor
   and what hangs in its doorway are drawn only near.
 
+**Furnished room**, its **layout**, a **form** of a piece, a **place at a piece** and the door's **keep**
+: Since C63 (the owner: "interior furniture ... variety in interior layout and choice furniture") a walled room is
+  furnished by who lives or works there (`KitRoomPlan`, `BoneRooms`): its **layout** is where the hearth, the beds, the
+  table and a trade's things go, by part of the room (back, sides, middle, by the door, by the hearth), laid either hand;
+  each piece indoors comes in three **forms** of its city's own stuff, plain to fine, chosen by how well off the
+  household is; a **place at a piece** (`KitUse`) is where a person stands, sits, kneels or lies to use it and the floor
+  point they walk to it from, kept reached from the door; the door's **keep** is the threshold and 1.1 m in from the
+  doorway's face, the door's width, where nothing stands so a door's leaf can swing.
+
 **Ship's room**
 : The box a yard's recipe keeps clear for the ship's hull on her cradle (C36, `KitRecipe.ShipOn`, `HoldsShip`): her
   beam by her hull's height with its keel and rail by her length (`KitRecipe.ShipNeeds`, 7 x 6.1 x 28 m), nothing of

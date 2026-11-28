@@ -200,7 +200,7 @@ public static class RoomsTool
                 Above(f, RoomWide, RoomHigh).Into(sheet, ox, Margin, 1);
                 FromDoor(f, RoomWide, RoomHigh).Into(sheet, ox, Margin * 2 + RoomHigh, 1);
                 sheet.Number(ox + 6, Margin + 6, n + 1, 3);
-                md.AppendLine($"| {name} | {n + 1} | {r.variant}, {F(r.frontage)} x {F(r.depth)} | {f.layout}{(f.mirrored ? ", the other hand" : "")} | {hs[n]} | {f.Pieces} | {(f.instead.Count == 0 ? "-" : string.Join("; ", f.instead))} | {(f.left.Count == 0 ? "-" : string.Join(", ", f.left))} | {f.Triangles:N0} | {100f * f.walkCells / Mathf.Max(1, f.walkBare):0}% |");
+                md.AppendLine($"| {name} | {n + 1} | {r.variant}, {F(r.frontage)} x {F(r.depth)} | {f.layout}{(f.mirrored ? ", the other hand" : "")} | {(BoneRooms.Home(type) ? hs[n].ToString() : $"the trade's, {(hs[n].WellOff == 0 ? "poor" : hs[n].WellOff == 2 ? "well off" : "middling")}")} | {f.Pieces} | {(f.instead.Count == 0 ? "-" : string.Join("; ", f.instead))} | {(f.left.Count == 0 ? "-" : string.Join(", ", f.left))} | {f.Triangles:N0} | {100f * f.walkCells / Mathf.Max(1, f.walkBare):0}% |");
             }
             sheet.Save(Path.Combine(folder, $"bone-rooms-{name}.png"));
         }
@@ -323,6 +323,8 @@ public static class RoomsTool
         md.AppendLine("|---|---|---|---|---|");
         foreach (var kv in byType) md.AppendLine($"| {kv.Key} | {kv.Value.rooms} | {kv.Value.tris:N0} | {kv.Value.tris / Math.Max(1, kv.Value.rooms):N0} | {kv.Value.pieces / (float)Math.Max(1, kv.Value.rooms):0.0} |");
         md.AppendLine($"| all | {rooms} | {all:N0} | {all / Math.Max(1, rooms):N0} | |");
+        md.AppendLine();
+        md.AppendLine($"The homes' standing in the plan (how well off, `CityPlot.standing`): {string.Join(", ", plan.plots.Where(p => p.type.kit == "rib house" || p.type.kit == "kelp hut").GroupBy(p => $"{p.type.kit} {p.standing.ToString().ToLowerInvariant()}").OrderBy(g => g.Key).Select(g => $"{g.Count()} {g.Key}"))}; children in the city's homes: {folk.Count(x => x.age == AgeBand.Child)} of {folk.Count}.");
         md.AppendLine();
         md.AppendLine($"Worked in {watch.Elapsed.TotalSeconds:0.0} s.");
         File.WriteAllText(Path.Combine(folder, "mawas.md"), md.ToString());
