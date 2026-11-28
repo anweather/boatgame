@@ -1,7 +1,7 @@
 using NUnit.Framework;
 using UnityEngine;
 
-// Hurrying a passage (B131) without Play mode: every player aboard sitting eases the game up to its top speed; standing, leaving or a reason drops it within a second; a reason holds it until the crew stands and sits again; land ahead within the safe distance at the boat's speed; tipping; dawn and dusk passing without a stop while every other reason still stops it and four times stays the top (C67); how it shows (B176): the wake and the wind lines stretch and the sound lifts a little, from the multiplier alone; and a seated body's stroke goes at the plain pace hurried and catches up without a jump after (B220).
+// Hurrying a passage (B131) without Play mode: every player aboard sitting eases the game up to its top speed; standing, leaving or a reason drops it within a second; a reason holds it until the crew stands and sits again; land ahead within the safe distance at the boat's speed; tipping; dawn and dusk passing without a stop while every other reason still stops it and four times stays the top (C67); only real dangers stopping it, an ordinary weather's sign and a change of wind told and passed, eight times on open sea easing to four as land or a boat closes and land ahead stopping it, a caller that gives no top kept at four (C70); how it shows (B176): the wake and the wind lines stretch and the sound lifts a little, from the multiplier alone; and a seated body's stroke goes at the plain pace hurried and catches up without a jump after (B220).
 public class HurryTests
 {
     static void Run(Hurry h, int aboard, int seated, Hurry.Why why, float seconds)
@@ -114,6 +114,106 @@ public class HurryTests
             Assert.IsTrue(h.Held, $"{why}");
             Assert.IsTrue(Hurry.StopsFor(why), $"{why}");
         }
+    }
+
+    const float Sixtieth = 1f / 60f;
+
+    [Test]
+    public void AtEightTimesAFrameOfAThirtiethCarriesTooMuchOfTheWorldAndEasesIt()
+    {
+        var h = new Hurry();
+        for (float t = 0f; t < 10f; t += 1f / 30f) h.Step(2, 2, 2, Hurry.Why.None, 1f / 30f, Hurry.OpenSea);
+        Assert.That(h.Most, Is.LessThan(Hurry.OpenSea), "B195's quarter second a frame: eight times needs 32 frames a second");
+        Assert.That(h.Most, Is.GreaterThanOrEqualTo(Hurry.FrameCarries * 30f - Hurry.EasesBy));
+    }
+
+    [Test]
+    public void OnlyRealDangersStopItAndAnOrdinarySignAChangeOfWindOrTheLightIsTold()
+    {
+        foreach (var why in new[] { Hurry.Why.Storm, Hurry.Why.Land, Hurry.Why.Boat, Hurry.Why.Breaking, Hurry.Why.Touched, Hurry.Why.Tipped, Hurry.Why.Water, Hurry.Why.Warning })
+        {
+            var h = new Hurry();
+            for (float t = 0f; t < 10f; t += Sixtieth) h.Step(2, 2, 2, Hurry.Why.None, Sixtieth, Hurry.OpenSea);
+            Assert.AreEqual(Hurry.OpenSea, h.Times, 1e-4f, $"{why}");
+            for (float t = 0f; t < Hurry.Falls + 0.05f; t += Sixtieth) h.Step(2, 2, 2, why, Sixtieth, Hurry.OpenSea);
+            Assert.AreEqual(1f, h.Times, $"{why}: down within a second from eight times");
+            Assert.AreEqual(why, h.Stopped);
+            Assert.IsTrue(h.Held);
+            Assert.IsTrue(Hurry.StopsFor(why), $"{why}");
+            Assert.IsFalse(Hurry.Told(why), $"{why}");
+        }
+        foreach (var why in new[] { Hurry.Why.Sign, Hurry.Why.Wind, Hurry.Why.Light })
+        {
+            var h = new Hurry();
+            bool stopped = false;
+            for (float t = 0f; t < 10f; t += Sixtieth) stopped |= h.Step(2, 2, 2, t < 6f ? Hurry.Why.None : why, Sixtieth, Hurry.OpenSea);
+            Assert.IsFalse(stopped, $"{why}");
+            Assert.AreEqual(Hurry.OpenSea, h.Times, 1e-4f, $"{why}");
+            Assert.IsFalse(h.Held, $"{why}");
+            Assert.IsFalse(Hurry.StopsFor(why), $"{why}");
+            Assert.IsTrue(Hurry.Told(why), $"{why}");
+        }
+    }
+
+    [Test]
+    public void OnOpenSeaItRisesToEightTimesInTheSameFourSecondsAndACallerGivingNoTopKeepsFour()
+    {
+        var h = new Hurry();
+        Run(h, 2, 2, Hurry.Why.None, Hurry.Rises + 1f);
+        Assert.AreEqual(Hurry.Top, h.Times, 1e-4f);
+        var open = new Hurry();
+        for (float t = 0f; t < Hurry.Rises - 0.5f; t += Sixtieth) open.Step(2, 2, 2, Hurry.Why.None, Sixtieth, Hurry.OpenSea);
+        Assert.That(open.Times, Is.GreaterThan(Hurry.Top).And.LessThan(Hurry.OpenSea));
+        for (float t = 0f; t < 0.6f; t += Sixtieth) open.Step(2, 2, 2, Hurry.Why.None, Sixtieth, Hurry.OpenSea);
+        Assert.AreEqual(Hurry.OpenSea, open.Times, 1e-4f);
+        Assert.AreEqual(Hurry.OpenSea, open.Most, 1e-4f);
+        for (float t = 0f; t < 0.6f; t += Sixtieth) open.Step(2, 2, 2, Hurry.Why.None, Sixtieth, Hurry.Top);
+        Assert.AreEqual(Hurry.Top, open.Times, 1e-4f, "land closing eases it to four within a second, no stop");
+        Assert.AreEqual(Hurry.Why.None, open.Stopped);
+        Assert.IsFalse(open.Held);
+    }
+
+    [Test]
+    public void TheTopEasesFromEightToFourAsLandClosesAndLandAheadStopsIt()
+    {
+        float speed = 2f;
+        float open = Hurry.OpenFrom(speed), near = Hurry.NearFrom(speed), ahead = Hurry.Ahead(speed);
+        Assert.AreEqual(3200f, open, 1e-3f);
+        Assert.AreEqual(1600f, near, 1e-3f);
+        Assert.AreEqual(270f, ahead, 1e-3f);
+        float far = float.PositiveInfinity;
+        Assert.AreEqual(Hurry.OpenSea, Hurry.TopFor(far, far, speed));
+        Assert.AreEqual(Hurry.OpenSea, Hurry.TopFor(open, far, speed));
+        Assert.AreEqual(6f, Hurry.TopFor((open + near) / 2f, far, speed), 1e-4f);
+        Assert.AreEqual(Hurry.Top, Hurry.TopFor(near, far, speed));
+        Assert.AreEqual(Hurry.Top, Hurry.TopFor(ahead, far, speed));
+        Assert.That(Hurry.TopFor(open - 100f, far, speed), Is.LessThan(Hurry.OpenSea).And.GreaterThan(Hurry.TopFor(open - 1000f, far, speed)));
+        float Shore(Vector2 p) => p.x > 2000f ? 1f : -20f;
+        Assert.AreEqual(2000f, Hurry.LandNear(Shore, Vector2.zero, 5000f), Hurry.NearStep);
+        Assert.AreEqual(2000f, Hurry.LandNear(p => p.x < -2000f ? 1f : -20f, Vector2.zero, 5000f), Hurry.NearStep, "behind counts as near, not only ahead");
+        Assert.IsTrue(float.IsPositiveInfinity(Hurry.LandNear(Shore, Vector2.zero, 1500f)));
+        Assert.AreEqual(Hurry.Top, Hurry.TopFor(Hurry.LandNear(p => p.y < -1200f ? 1f : -20f, Vector2.zero, open), far, speed), "land abeam 1.2 km holds it to four");
+        Assert.IsFalse(Hurry.LandAhead(Shore, new Vector2(1700f, 0f), Vector2.right, speed));
+        Assert.IsTrue(Hurry.LandAhead(Shore, new Vector2(1750f, 0f), Vector2.right, speed));
+    }
+
+    [Test]
+    public void ABoatNearHoldsItToFourAndOneCloseStopsIt()
+    {
+        float far = float.PositiveInfinity;
+        Assert.AreEqual(Hurry.OpenSea, Hurry.TopFor(far, Hurry.BoatSlows, 1f));
+        Assert.AreEqual(Hurry.Top, Hurry.TopFor(far, Hurry.BoatSlows - 1f, 1f));
+        Assert.IsFalse(Hurry.BoatClose(Hurry.BoatStops));
+        Assert.IsTrue(Hurry.BoatClose(Hurry.BoatStops - 1f));
+    }
+
+    [Test]
+    public void AChangeOfWindIsALevelOrFortyFiveDegrees()
+    {
+        Assert.IsTrue(Hurry.WindTurned(1f, 90f, 2f, 90f));
+        Assert.IsFalse(Hurry.WindTurned(1f, 90f, 1.9f, 120f));
+        Assert.IsTrue(Hurry.WindTurned(1f, 350f, 1f, 35f));
+        Assert.IsFalse(Hurry.WindTurned(1f, 350f, 1f, 30f));
     }
 
     [Test]

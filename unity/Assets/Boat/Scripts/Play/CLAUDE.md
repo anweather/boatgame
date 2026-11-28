@@ -182,7 +182,17 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   `Hurry.Ahead(speed)` (150 m plus 60 s at the boat's speed) along its way. Dawn and dusk (6:00, 18:00) no longer stop
   it (C67, the owner's answer "No stops at dawn and dusk": `Hurry.StopsFor(Why.Light)` is false, so `Step` lets the
   light's turning pass; `Hurrying.Why` still returns `Why.Light` until the PC builder takes it out, the exact change in
-  `docs/design/studies/C67/README.md`). A reason
+  `docs/design/studies/C67/README.md`). **Only real dangers stop it (C70, the owner's "Only real dangers" and "8x on open
+  sea"; the core's half, `docs/design/studies/C70/README.md`):** `Hurry.StopsFor` is false for `Why.Sign` (an ordinary
+  weather's sign: a calm's or fog's), `Why.Wind` (a change of wind, `Hurry.WindTurned`: a level or 45 degrees) and
+  `Why.Light`, which are told (`Hurry.Told`); `Why.Storm` (a storm's first signs), `Why.Land`, `Why.Boat` (a boat within
+  `BoatStops`, 200 m), `Why.Breaking` and the rest stop it. `Step(..., top)` takes the frame's top from
+  `Hurry.TopFor(landNear, boatNear, speed)`: `OpenSea` (8) with no land within `OpenFrom(speed)` (2,000 m and 600 s at
+  the speed) in any direction (`Hurry.LandNear`, 16 rays every 50 m) nor a boat within `BoatSlows` (1,000 m), `Top` (4)
+  within `NearFrom(speed)` (1,000 m and 300 s) or that boat, in a straight line between; land ahead within `Ahead`
+  stops it as before. It rises to its top over `Rises` and falls over `Falls` whatever the top (`reached`). The 5-argument
+  `Step` keeps 4 as the top, so play is as it was until `Hurrying` passes the top and the new reasons (the Unity
+  half's list is in the study). A reason
   holds it until the crew stands and sits again. A machine that cannot keep up eases the top down (B195): frames
   each carrying over `Hurry.FrameCarries` (0.25 s) of the world for `SlowFor` (0.5 s of real time) lower `Hurry.Most`
   by half a step, to `Hurry.Least` (2) at the least, until the crew stands (`HURRY eased to` in the log); before it,
