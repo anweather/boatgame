@@ -80,6 +80,19 @@ Seed 9's Nineduk lays 100 buildings: 60 courtyard houses, 32 pan-worker's row ho
 brine boiler, glass kiln, salter, dyer, glassblower, date seller and inn; 6 open inside. Its island was too small for
 the salting house, the mending slip, the salt barn and the burial ground (see [open questions](open-questions.md)).
 
+## The many-household house (K35; proposed for the owner, not yet ruled)
+
+Where the white grid's high squares hold fewer than 120 houses (`CityPlans.LeastHouseholds`; of the 36 cities, Niri on
+seed 3, Magoth on seed 8 and Topath on seed 10: 61, 29 and 52 houses), each courtyard house holds several households
+(`CityPlot.households`, one to three people each; the plan's `storeys`, a storey for every two households,
+`CityPlans.HouseholdsAStorey`). Niri's: 2 a house, one storey; Magoth's: 4 or 5, 3 storeys; Topath's 2 or 3, 2 storeys.
+
+Proposed: **the court of many doors.** The grid's house already turns in on its court, so a house of several households
+is the same square, its rooms round the court each a household's with its own door onto the court, and where there are
+more than two, a second storey of rooms round a gallery over the court, reached by a white stair in one corner; the one
+windcatcher cools them all and the one cistern under the court serves them all. From the street it is still a blank
+white square with one gate, a little taller. No kit recipe yet (K35 is the plan's half).
+
 ## The core buildings
 
 **The salt store** (the great building). A white mass stepped like a ziggurat, 30 m square and 15 m high, on the best

@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-// A settlement in the closed economy (K22): how many people live there by its kind and the seed, the job each share of them does, what its island gives (its fish, its crops, its other goods), and its chest, which holds both its coins and its stock of goods: at the start two of each of its own goods a person, or a week's need if more, and a week's need of what it uses but can't make. Every number is an integer (D9); the economy's day moves it. A village may have works (K27), and its longhouse grows its people.
+// A settlement in the closed economy (K22): how many people live there by its kind and the seed, the job each share of them does, what its island gives (its fish, its crops, its other goods), and its chest, which holds both its coins and its stock of goods: at the start two of each of its own goods a person, or a week's need if more, and a week's need of what it uses but can't make. Every number is an integer (D9); the economy's day moves it. A village may have works (K27), and its longhouse grows its people. K35: a village has one or two people a hut (the home village 9 to 12, a small village 7 to 12) and a city 180 to 450, as the plan's; in the economy a villager counts for four and a small village's for two (Counted: what they make, eat, use, keep and start with, and the jobs shared over that count), so the villages trade as they did.
 public enum SettlementKind
 {
     Hermit,

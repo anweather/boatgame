@@ -1,4 +1,4 @@
-// The people's days (K31) in seed 1's five great cities, laid by the island maker: every workplace fits its trade's zone of the plan; every person's day runs end to end, each walk by the plan's streets from door to door, everyone asleep five hours or more, on a fair day and on a day a storm comes; on the giant's back nobody walks through the giant's hour; the same seed and hour put everyone in the same place; the asks of the chalk city's people, its stock after four days alone, are their real unmet needs; and the whole city's whereabouts at a moment cost little once the day is made; nobody walks more than about three game hours on a fair day, at a stroll of two thirds of the player's pace, and with the landings and the workshop rows (C37) no more than a tenth of those who work do it at their own door.
+// The people's days (K31) in seed 1's five great cities, laid by the island maker: every workplace fits its trade's zone of the plan; every person's day runs end to end, each walk by the plan's streets from door to door, everyone asleep five hours or more, on a fair day and on a day a storm comes; on the giant's back nobody walks through the giant's hour; the same seed and hour put everyone in the same place; the asks of the chalk city's people, its stock after four days alone, are their real unmet needs; and the whole city's whereabouts at a moment cost little once the day is made; nobody walks more than about three game hours on a fair day, at a stroll of two thirds of the player's pace, and with the landings and the workshop rows (C37) no more than a tenth of those who work do it at their own door; and (K35) no workplace holds more than its crew (the big works by the water 15 to 20, the rest 8), every workplace is worked, and at most a fifth of the working work at home, each with their job's home craft.
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
@@ -189,5 +189,31 @@ public class PeopleCityTests
             if (door > grown * MostAtTheirDoor) failed.Add($"{theme}: {door} of {grown} work at their own door");
         }
         Assert.IsEmpty(failed, "nobody walks more than about three game hours on a fair day");
+    }
+
+    [Test]
+    public void TheBigWorksTakeCrewsTheRestEightAndAFifthAtMostWorkAtHome()
+    {
+        var ps = PeopleSettings.Default;
+        foreach (var (theme, town) in Cities())
+        {
+            var folk = Townsfolk.Of(town);
+            int working = folk.Count(p => p.work != null && p.age != AgeBand.Child), home = folk.Count(p => p.atDoor);
+            var crews = new List<string>();
+            foreach (var s in town.spots.Where(Townsfolk.Capped))
+            {
+                int at = folk.Count(p => p.work == s && !p.atDoor && p.age != AgeBand.Child), crew = Townsfolk.CrewOf(town, s, ps);
+                Assert.LessOrEqual(at, crew, $"{theme}: {s.name}");
+                if (Townsfolk.BigWorks(s))
+                {
+                    Assert.That(crew, Is.InRange(ps.crewFrom, ps.crewTo), $"{theme}: {s.name}'s crew");
+                    crews.Add($"{s.name} {at} of {crew}");
+                }
+                if (System.Array.IndexOf(Townsfolk.Workplaces, s.kind) >= 0) Assert.Greater(at, 0, $"{theme}: nobody works at {s.name}");
+            }
+            Assert.LessOrEqual(home, (int)(working * ps.homeShareMost), $"{theme}: at home");
+            foreach (var p in folk.Where(p => p.atDoor)) Assert.IsNotNull(Townsfolk.HomeCraftOf(p, ps), $"{theme}: {p.name} has no home craft");
+            TestContext.Out?.WriteLine($"{theme}: {working} working, {home} at home ({100f * home / working:0}%); the big works {string.Join(", ", crews)}");
+        }
     }
 }

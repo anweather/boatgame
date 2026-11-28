@@ -199,7 +199,14 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   `SizeFrom`, `SizeTo`, `SizeAHouse`: the houses of before K34, kept), a quarter of them poor; its people are each
   house's household (`CityPlot.dwellers`, `CityPlans.HouseholdOf`: one to three by the seed, `HouseholdShares` 60, 30
   and 10 in a hundred, about 1.5 a home; K34, the owner's choice), summed into `plan.people` at the end of `Lay`
-  (`CityPlans.Households`), so the bone city of seed 13, Mawas, has 454 people in 296 homes (1,478 before). A town
+  (`CityPlans.Households`), so the bone city of seed 13, Mawas, has 454 people in 296 homes (1,478 before). K35 (the
+  owner's answer: "more people per home, but larger houses like apartments"): where a city lays fewer homes than
+  `CityPlans.LeastHouseholds` (120), its homes hold several households each, as many as make the floor
+  (`HouseholdsAHome`: the bigger buildings first), each household one to three as before (`CityPlot.households`, their
+  sizes; `dwellers` their sum), and `CityPlot.storeys` a storey for every `HouseholdsAStorey` (2) households, at least the
+  type's floors (`StoreysOf`); every city 175 to 459 people (the cone's Magoth 37 to 175 in its 28 homes, the hulks'
+  Mahogo 20 to 178 in 13). What such a home looks like is each kind's guide's (`docs/design/cities/<kind>/architecture.md`,
+  "The many-household house", proposed); no kit recipe draws it yet. A town
   lays its houses the same way (`TownPlans.HousesOf`, 150 to 400 at five a house as its ground holds). An island whose land is under
   `HoldsAt` (0.4) of the city's disc cannot hold it whole: the city stays on its island and runs along its shore (no city
   moves, so no chart's city moves). A city's ground: the `Level` earthwork grows with the site (0.85 of 300 m, its rim 0.45)
@@ -247,7 +254,9 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   seed 1's five and one of each other theme by default), `towns <seed> <1..5 or a theme>` (a town of each trait level after
   one city, with its picture), `themes <from> <to>`, `households [seed:which ...]` (K34: the 36 cities' people, homes,
   people a home, homes by size, and from their townsfolk the workplaces nobody works at and the most at one;
-  `docs/design/studies/K34/`). Tests: `CityThemesTests`, `CityPlanTests` (long).
+  `docs/design/studies/K34/`; K35: households and the homes holding more than one, who works at the big works, at the
+  other workplaces and at home, `docs/design/studies/K35/`), `villages [seed] [count]` (K35: the home village and the
+  first villages and farmsteads, people a hut before and after). Tests: `CityThemesTests`, `CityPlanTests` (long).
 
 - **Filled out (C32):** every city lays its houses (its size at five a house, a quarter poor, the shops and the inn taken
   from houses on top): the theme's own rows first, then, while short, `Infill`: narrower plots (`CityTheme.leastFront`)

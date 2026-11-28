@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A great city's plan (C30): its streets, its plots (each with its building type by name and size, the way it fronts, and whether it is open inside or only a front), its quarters, the market, the great building, the quay (dredged, or floating on the giant), the shipyard where its theme has one, the poor quarter, the street's furniture and the signs and what each carries, and since C52 its landward edge (CityWall); laid on the island's own ground by its theme's layout rule (CityLayouts), never in the sea, on a cliff or across a street.
+// A great city's plan (C30): its streets, its plots (each with its building type by name and size, the way it fronts, and whether it is open inside or only a front), its quarters, the market, the great building, the quay (dredged, or floating on the giant), the shipyard where its theme has one, the poor quarter, the street's furniture and the signs and what each carries, and since C52 its landward edge (CityWall); laid on the island's own ground by its theme's layout rule (CityLayouts), never in the sea, on a cliff or across a street. K35: a home's households (one to three people each, by the seed), and where the city's ground holds under LeastHouseholds homes, several households a home, the bigger homes first, and its storeys (one for every HouseholdsAStorey households).
 public enum CityStreetKind
 {
     Main,

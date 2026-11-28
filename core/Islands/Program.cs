@@ -20,6 +20,7 @@ public static class Program
         if (what == "walls") return WallTool.Run(args);
         if (what == "crowd") return CrowdTool.Run(args);
         if (what == "households") return HouseholdsTool.Run(args);
+        if (what == "villages") return VillagesTool.Run(args);
         if (what == "citytable")
         {
             var chosen = args.Length > 1 ? args.Skip(1).ToArray() : new[] { "1:1", "1:2", "1:3", "1:4", "1:5", "9:grid", "13:bone", "5:stilt", "4:caps" };

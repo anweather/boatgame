@@ -553,7 +553,7 @@ public class EconomyTests
         foreach (var s in e.settlements.Values)
         {
             var name = new[] { "home (village)", "Rik (city)", "the downs (city)", "the cove (small village)", "the harbour (city)" }[s.place];
-            sb.AppendLine($"{name}, {s.people} people (fishers {s.Of(Job.Fisher)}, growers {s.Of(Job.Grower)}, gatherers {s.Of(Job.Gatherer)}, weavers {s.Of(Job.Weaver)}), hungry {s.hungryDays} days");
+            sb.AppendLine($"{name}, {s.people} people{(s.CountsFor > 1 ? $", counted for {s.Counted}" : "")} (fishers {s.Of(Job.Fisher)}, growers {s.Of(Job.Grower)}, gatherers {s.Of(Job.Gatherer)}, weavers {s.Of(Job.Weaver)}), hungry {s.hungryDays} days");
             var goods = new SortedSet<string>(System.StringComparer.Ordinal);
             foreach (var snap in snaps)
                 foreach (var k in snap.Keys)

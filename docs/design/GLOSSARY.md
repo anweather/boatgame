@@ -124,14 +124,30 @@ and the sailing word follows once in brackets.
 **Household**, **kin** and **friends**
 : The people who share a home (K31): its members are each other's kin; each person has one or two friends from the
   homes nearest. The working grown of a household share a job; the jobs go to the households living nearest their work
-  (K32), the town's shares kept. In a city one to three a home by the seed, about one and a half (K34, the owner's
-  choice), a grown one in every home.
+  (K32), the town's shares kept. In a city one to three a household by the seed, about one and a half (K34, the owner's
+  choice), a grown one in every household; a village one or two a hut the same way (K35).
+
+**Many-household home**
+: A home of several households, each one to three people, where a city's ground holds too few houses for a city (fewer
+  than 120, K35, the owner's answer: "more people per home, but larger houses like apartments"): the bigger homes
+  first, a storey for every two households; what it looks like is each city's own (its guide's architecture, proposed).
+
+**Big works** and **crew**
+: The works by the water (K35): the quay and its landings, the yard (the slip), and the works by the water (the fish
+  landing, the try-works and each city's like): each takes a crew of 15 to 20 by the seed; any other workplace eight at
+  most. A crew comes from the homes within a walk of it.
+
+**Home craft**
+: The work a person does before their own door when no workplace within a walk has room for them (K35, the owner's
+  answer: "a mix of home crafts and bigger crews"): by their job, a thing in hand and a pose the crowd shows (a net
+  mended, a basket woven, cord twisted, treenails whittled, a band loom, a quern, a carving); at most about a fifth of a
+  city's working people.
 
 **Trade** and **workplace**
 : A person's own work in their city's words (K31; the compendium's `days.trades`: a salter, a rib-hall keeper, a
   girth-keeper, a pump hand) under the goals module's job, and the place they do it: a building or a place of the plan
   in a zone that fits the job, the nearest to home. In a city every workplace has someone, and at most eight work at
-  one; the rest work at their own door (K34).
+  one but the big works' crews; the rest work at their own door at a home craft (K34, K35).
 
 **Reason** (a person's)
 : Why a person is doing what they are doing, in a short line in their city's voice (K31, `Reasons`, the compendium's

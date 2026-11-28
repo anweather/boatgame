@@ -47,6 +47,11 @@ crew's hoards, and is only moved: `Economy.Coins(crew's hoards)` is the same at 
 - **`Settlement`** (`SettlementKind`, `Job`): `Settlement.Make(seed, place, kind, goods, fish)` sizes its people by
   its kind from the seed (`PeopleOf`), shares them into jobs by fixed shares (`JobsOf`, largest remainder), sorts its
   goods into fish, crops (`Goods.Food`) and wares, and fills its `chest` (coins `CoinsEach` a person, and its stock).
+  K35 (the owner's answers): a city 180 to 450 (the plan's count), the home village 9 to 12 and a small village 7 to 12
+  (one or two a hut), a farmstead 4 to 8 as before. In the economy a villager counts for `CountsTimes` of its kind
+  (four in a village, two in a small village, one elsewhere): `Counted` is what it makes, eats, uses, keeps and starts
+  with (`StartCoins`, the reserve and the rich mark from it), and its jobs are shared over that count, so the home
+  village trades as its 45 did and the first days play as before; the longhouse brings `LonghouseRoom` 3 (12 counted).
 - **`Market`**: `Price`, `AsksFor` (what the next unit costs), `Pays` (what the next unit sold fetches), `PriceAt`:
   worth x (a week's need / stock)^1.5, between a quarter and four times the worth, in integers.
 - **`Economy`**: `Add`, `Lane(a, b)` (a `Trader`), `Day()` (each settlement by place: spoil, make, weave, eat, use,
@@ -132,7 +137,11 @@ Every number is a field on the `Economy` (or the work, or the boat's `Wear`); 0 
 `EconomyTests.TheEconomyHoldsSteady` runs a hundred and three hundred days and holds the targets (the crew's share a
 tenth to a third and not climbing, no chest under a tenth of its start over ten days running nor over half the
 world, asks paid short under a tenth of what was offered, the canoe in 2 to 4 hours and the ship ordered in 6 to 10),
-printing the chests and who paid whom; `EachRuleOfK28AndWhatTheWorldIsWithoutIt` takes each rule out alone.
+printing the chests and who paid whom; `EachRuleOfK28AndWhatTheWorldIsWithoutIt` takes each rule out alone. Since K35
+(the owner: "shrink, accept the drift") the cities are a third the size and the targets' floor is
+`EconomyTests.CrewShareFloor` 9% (K28's tenth before): seed 1's crew ends a hundred days at 9% (18% before), its second
+ship launched on `SecondShipDay` 94 (day 104 before) and the K22 crew's asks paid short `ShortPaidBeforeK27`
+22,482 (11,141 before).
 
 ## A crew played by the core (K09)
 
