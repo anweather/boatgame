@@ -6,14 +6,19 @@ public static class DayPlanner
 {
     public const int Salt = 5101;
     public const int NoNoonHome = 1, NoOutings = 2, NoErrands = 3, DoorWork = 4;
+    public const int ApartSalt = 600, LingerSalt = 700;
+
+    public static bool Plays(Folk f, Person p) => p.age == AgeBand.Child && Seeded.Unit(f.town.seed, f.town.place, p.index, Salt + 11) < f.settings.childPlayShare;
+
+    public static bool OutAtTheInn(Folk f, Person p) => Seeded.Unit(f.town.seed, f.town.place, p.index, Salt + 17) < f.settings.innOutShare;
 
     struct Want
     {
         public Doing doing;
         public string why, place, good, name;
-        public bool reacts;
+        public bool reacts, outside;
 
-        public bool Same(Want o) => doing == o.doing && why == o.why && place == o.place && good == o.good && name == o.name && reacts == o.reacts;
+        public bool Same(Want o) => doing == o.doing && why == o.why && place == o.place && good == o.good && name == o.name && reacts == o.reacts && outside == o.outside;
     }
 
     sealed class Stay
@@ -82,7 +87,7 @@ public static class DayPlanner
         if (p.age == AgeBand.Child)
         {
             foreach (var span in c.work)
-                if (Fixed(11) < ps.childPlayShare) Paint(span.from + 1f, span.to, Doing.Play, "play", thrift < NoOutings ? "play" : "outside");
+                if (Plays(f, p)) Paint(span.from + 1f, span.to, Doing.Play, "play", thrift < NoOutings ? "play" : "outside");
             if (thrift < NoErrands && (day + house) % System.Math.Max(1, ps.wellEveryDays) == 0 && c.work.Length > 0)
             {
                 var span = c.work[0];
@@ -114,7 +119,15 @@ public static class DayPlanner
         {
             var place = Townsfolk.WhereOf(f.town, new[] { c.duskWhere }, p.home != null ? p.home.at : Vector2.zero);
             bool near = thrift < NoOutings && place != null && p.home != null && (place.at - p.home.at).magnitude <= ps.duskWalkMostHours * ps.MetresAnHour && WalkHours(f, p.home.at, place.at) <= ps.duskWalkMostHours;
-            if (near) Paint(c.duskFrom, c.duskTo, c.duskWhere == "great" ? Doing.Great : Doing.Gather, "gather", c.duskWhere);
+            bool fromWork = !near && c.duskWhere == "inn" && thrift < NoOutings && works && !atDoor && place != null && p.home != null && c.work.Length > 0 && p.work != null
+                && WalkHours(f, p.work.at, place.at) <= ps.innWorkWalkMostHours && WalkHours(f, place.at, p.home.at) <= ps.innHomeMostHours;
+            if (near || fromWork)
+            {
+                float from = fromWork ? Mathf.Min(c.duskFrom, c.work[c.work.Length - 1].to) : c.duskFrom;
+                Paint(from, c.duskTo, c.duskWhere == "great" ? Doing.Great : Doing.Gather, "gather", c.duskWhere);
+                if (c.duskWhere == "inn" && OutAtTheInn(f, p))
+                    for (int i = Mathf.RoundToInt(from / sh); i < Mathf.RoundToInt(c.duskTo / sh) && i < n; i++) w[i].outside = true;
+            }
             else Paint(c.duskFrom, c.duskTo, Doing.Gather, "fire", "outside");
         }
         for (int k = 0; k < c.customs.Length; k++)
@@ -152,6 +165,7 @@ public static class DayPlanner
             var sign = sky.At(h);
             bool began = h < 1f || sky.At(h - 1f) != sign;
             bool outdoors = Is(i, Doing.Market) || Is(i, Doing.Play) || Is(i, Doing.Errand) || Is(i, Doing.Gather) && w[i].place == "outside";
+            if (w[i].outside && (sign == TalkSign.Rain || sign == TalkSign.Storm)) w[i].outside = false;
             if (sign == TalkSign.Rain && outdoors) w[i] = new Want { doing = Doing.Shelter, why = "shelter", place = "home", reacts = began };
             else if (sign == TalkSign.Storm && (outdoors || Is(i, Doing.Visit))) w[i] = new Want { doing = Doing.Shelter, why = "storm", place = "home", reacts = began };
             else if (p.job == Job.Fisher && h >= danger && (Is(i, Doing.Work) || Is(i, Doing.Market)) && p.work != null && p.work.zone == TalkZone.Waterfront) w[i] = new Want { doing = Doing.Shelter, why = "storm", place = "home", reacts = h < danger + 1f };
@@ -174,7 +188,8 @@ public static class DayPlanner
             var (at, spot) = Resolve(f, p, w[i]);
             stays.Add(new Stay { from = HourOf(i), to = HourOf(i + 1), want = w[i], at = at, spot = spot });
         }
-        Schedule(f, p, stays, still, c, result);
+        Schedule(f, p, stays, still, c, sky, result);
+        Linger(f, p, day, c, sky, result);
         return result;
     }
 
@@ -225,8 +240,8 @@ public static class DayPlanner
                 if (toward.magnitude > ps.outsideMetres) toward = toward.normalized * ps.outsideMetres;
                 return (home + toward + Offset(f, p, "outside", ps.outsideSpreadMetres), null);
             case "play":
-                var green = f.town.ground?.PlayNear(home, ps.playMetres);
-                if (green == null || WalkHours(f, home, green.at) > ps.playWalkMostHours) goto case "outside";
+                var green = f.PlayPlace(p);
+                if (green == null) goto case "outside";
                 float gu = Seeded.Unit(f.town.seed, f.town.place, p.index, Salt + 3001), gv = Seeded.Unit(f.town.seed, f.town.place, p.index, Salt + 3002);
                 return (green.Within(gu, gv, ps.playMarginMetres), null);
             case "debtor":
@@ -239,7 +254,7 @@ public static class DayPlanner
 
     static DayPart PartOf(Stay s, float from, float to, Doing doing = Doing.Home, bool keep = true) => new DayPart
     {
-        from = from, to = to, doing = keep ? s.want.doing : doing, why = keep ? s.want.why : "hold", good = s.want.good, name = s.want.name, at = s.at, end = s.at, spot = s.spot, reacts = s.want.reacts,
+        from = from, to = to, doing = keep ? s.want.doing : doing, why = keep ? s.want.why : "hold", good = s.want.good, name = s.want.name, at = s.at, end = s.at, spot = s.spot, reacts = s.want.reacts, outside = keep && s.want.outside,
     };
 
     static void Close(PersonDay day, Stay s, float from, float to, float still, CityDay c)
@@ -259,7 +274,29 @@ public static class DayPlanner
         day.parts.Add(PartOf(s, from, to));
     }
 
-    static void Schedule(Folk f, Person p, List<Stay> stays, float still, CityDay c, PersonDay day)
+    static bool Wet(DaySky sky, float from, float to)
+    {
+        for (int h = Mathf.FloorToInt(from); h <= Mathf.FloorToInt(Mathf.Min(to, 23.99f)); h++)
+        {
+            var s = sky.At(h);
+            if (s == TalkSign.Rain || DaySky.Danger(s)) return true;
+        }
+        return false;
+    }
+
+    public static float Apart(Folk f, Person p, int day, int walk, int work)
+    {
+        float u;
+        if (work > 0 && p.work != null)
+        {
+            var (rank, of) = f.WorkRank(p, day);
+            u = (rank + Seeded.Unit(f.town.seed, f.town.place, day, Salt + ApartSalt + work)) / of;
+        }
+        else u = Seeded.Unit(f.town.seed, f.town.place, p.index, Salt + ApartSalt + day * 131 + walk);
+        return (u * 2f - 1f) * f.settings.apartHours;
+    }
+
+    static void Schedule(Folk f, Person p, List<Stay> stays, float still, CityDay c, DaySky sky, PersonDay day)
     {
         var ps = f.settings;
         float speed = ps.MetresAnHour;
@@ -283,7 +320,12 @@ public static class DayPlanner
             var path = f.routes.Walk(cur.at, next.at, toHome);
             var along = TownRoutes.Along(path);
             float hours = along[along.Length - 1] / speed;
-            float depart = next.want.reacts || cur.want.doing == Doing.Asleep ? Mathf.Max(curFrom, next.from) : Mathf.Max(curFrom, next.from - hours);
+            float apart = Apart(f, p, day.day, i, cur.want.doing == Doing.Work ? 1 : next.want.doing == Doing.Work ? 2 : 0);
+            if (Wet(sky, next.from - hours - ps.apartHours, next.from + ps.apartHours + hours)) apart = 0f;
+            float depart = next.want.reacts ? Mathf.Max(curFrom, next.from) : cur.want.doing == Doing.Asleep ? Mathf.Max(curFrom, next.from + Mathf.Abs(apart)) : Mathf.Max(curFrom, next.from - hours + apart);
+            float atTheEnd = Mathf.Max(curFrom, Mathf.Min(cur.to, next.from) + apart);
+            if (!next.want.reacts && cur.want.doing == Doing.Work && toHome && (last || atTheEnd + hours <= next.to - ps.leastStayHours)) depart = atTheEnd;
+            if (!next.want.reacts && depart <= curFrom + 1e-4f) depart = curFrom + Mathf.Abs(apart);
             if (!float.IsNaN(still) && depart < still + c.stillHours && depart + hours > still) depart = Mathf.Max(depart, still + c.stillHours);
             if (depart + hours > 24f) depart = Mathf.Max(curFrom, 24f - hours);
             float arrive = Mathf.Min(24f, depart + hours);
@@ -300,6 +342,119 @@ public static class DayPlanner
         }
         Close(day, cur, curFrom, 24f, still, c);
         Mend(day);
+    }
+
+    static bool Evening(DayPart p) => p.doing == Doing.Work || p.doing == Doing.Gather || p.doing == Doing.Great || p.doing == Doing.Rest && p.spot != null || p.doing == Doing.Market || p.doing == Doing.Play || p.doing == Doing.Watch || p.doing == Doing.Errand;
+
+    static bool AtHome(Folk f, Person p, DayPart part) => part.spot == null && (part.at - p.home.at).magnitude <= f.settings.homeSpreadMetres + 0.01f;
+
+    public const float Golden = 0.618034f;
+
+    public static float Spread(Folk f, Person p, int day, int k)
+    {
+        float u = Seeded.Unit(f.town.seed, f.town.place, day, Salt + LingerSalt + k) + p.index * Golden;
+        return u - Mathf.Floor(u);
+    }
+
+    static float Room(PeopleSettings ps, DayPart home, float most) => Mathf.Min(most, home.Hours - ps.leastStayHours);
+
+    static DayPart Lingering(Vector2 at, TalkSpot spot, float from, float to) => new DayPart
+    {
+        from = from, to = to, doing = Doing.Linger, why = "rest", at = at, end = at, spot = spot,
+    };
+
+    static DayPart WalkPart(Folk f, DayPart like, Vector2 from, Vector2 to, float start, bool toHome)
+    {
+        var path = f.routes.Walk(from, to, toHome);
+        var along = TownRoutes.Along(path);
+        return new DayPart
+        {
+            from = start, to = start + along[along.Length - 1] / f.settings.MetresAnHour, doing = Doing.Walk, toward = like.toward, why = like.why, at = from, end = to, path = path, along = along,
+        };
+    }
+
+    static float Until(CityDay c, Person p, float from, float room) => p.age == AgeBand.Child ? Mathf.Min(room, c.duskFrom - from) : room;
+
+    static void Linger(Folk f, Person p, int day, CityDay c, DaySky sky, PersonDay d)
+    {
+        var ps = f.settings;
+        if (c.work.Length == 0 || p.home == null) return;
+        float evening = c.work[c.work.Length - 1].to - 1f;
+        var parts = d.parts;
+        for (int k = parts.Count - 1; k >= 1; k--)
+        {
+            var at = parts[k];
+            var last = parts[k - 1];
+            bool lodges = at.doing == Doing.Asleep && at.spot != null && (last.at - at.at).sqrMagnitude < 1e-6f;
+            if (at.Walking || last.Walking || !AtHome(f, p, at) && !lodges || at.doing != Doing.Home && at.doing != Doing.Asleep || last.doing == Doing.Linger || !Evening(last) || (last.at - at.at).sqrMagnitude > 1e-6f && !AtHome(f, p, last)) continue;
+            float hours = Until(c, p, at.from, Room(ps, at, at.from < evening ? ps.lingerNoonHours : ps.lingerMostHours)) * Spread(f, p, day, 5);
+            if (hours < 1f / 60f || Wet(sky, at.from, at.from + hours)) continue;
+            parts.Insert(k, Lingering(at.at, lodges ? at.spot : null, at.from, at.from + hours));
+            at.from += hours;
+        }
+        for (int k = parts.Count - 2; k >= 1; k--)
+        {
+            var w = parts[k];
+            var before = parts[k - 1];
+            var home = parts[k + 1];
+            if (!w.Walking || w.reacts || before.Walking || home.Walking || !Evening(before)) continue;
+            if (home.doing != Doing.Home && home.doing != Doing.Asleep || !AtHome(f, p, home)) continue;
+            float room = Until(c, p, w.to, Room(ps, home, w.to < evening ? ps.lingerNoonHours : ps.lingerMostHours));
+            float U(int salt) => Seeded.Unit(f.town.seed, f.town.place, p.index, Salt + LingerSalt + day * 131 + k * 7 + salt);
+            float hours = room * Spread(f, p, day, 0);
+            if (hours < 1f / 60f || Wet(sky, w.from, w.to + hours + 0.5f)) continue;
+            var spot = before.spot;
+            bool quay = spot != null && (spot.kind == TalkSpotKind.Quay || before.doing == Doing.Work && spot.zone == TalkZone.Waterfront) && U(1) < ps.lingerQuayShare;
+            if (quay || w.Hours < ps.shortWalkHours)
+            {
+                var stay = Lingering(before.end, spot, w.from, w.from + hours);
+                w.from += hours;
+                w.to += hours;
+                home.from += hours;
+                parts.Insert(k, stay);
+                continue;
+            }
+            var bench = U(2) < ps.lingerBenchShare ? BenchNear(f, p.home.at) : null;
+            if (bench != null)
+            {
+                var to = WalkPart(f, w, w.at, bench.at, w.from, false);
+                var sit = Lingering(bench.at, null, to.to, to.to + hours);
+                var back = WalkPart(f, w, bench.at, home.at, sit.to, true);
+                if (back.to - w.to <= room && to.Hours >= ps.shortWalkHours && back.Hours >= ps.shortWalkHours)
+                {
+                    home.from = back.to;
+                    parts.RemoveAt(k);
+                    parts.InsertRange(k, new[] { to, sit, back });
+                    continue;
+                }
+            }
+            bool outAgain = home.doing == Doing.Home && home.Hours <= ps.shortHomeHours && k + 2 < parts.Count && parts[k + 2].Walking && parts[k + 2].toward != Doing.Home && parts[k + 2].toward != Doing.Asleep;
+            if (outAgain)
+            {
+                parts[k + 1] = Lingering(home.at, null, home.from, home.to);
+                continue;
+            }
+            parts.Insert(k + 1, Lingering(home.at, null, w.to, w.to + hours));
+            home.from = w.to + hours;
+        }
+    }
+
+    static TalkThing BenchNear(Folk f, Vector2 home)
+    {
+        var g = f.town.ground;
+        if (g == null) return null;
+        TalkThing best = null;
+        float d = f.settings.lingerBenchMetres;
+        foreach (var b in g.benches)
+        {
+            float e = (b.at - home).magnitude;
+            if (e < d)
+            {
+                d = e;
+                best = b;
+            }
+        }
+        return best;
     }
 
     static void Mend(PersonDay day)

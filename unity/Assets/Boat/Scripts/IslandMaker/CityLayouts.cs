@@ -2137,6 +2137,44 @@ public static class CityLayouts
                     AtTheEnd(plan, "lantern", s, true, Vector2.up);
                     AtTheEnd(plan, "lantern", s, false, Vector2.up);
                 }
+        foreach (var p in plan.plots)
+            if (p.type.name == "inn") InnYard(plan, p, w.theme);
+    }
+
+    public const int InnTables = 3;
+    public const float InnBenchOff = 0.75f, InnTableHalf = 0.9f, InnFromWall = 2.2f, InnRowApart = 2.4f;
+    public static readonly float[] InnAlong = { 3f, 5.5f, 8f, 10.5f };
+
+    public static string InnLightOf(CityTheme theme) => theme.id == "chalk" || theme.id == "stilt" || theme.id == "cliff" ? "inn fire" : "inn lamp";
+
+    static void InnYard(CityPlan plan, CityPlot inn, CityTheme theme)
+    {
+        var front = inn.front.sqrMagnitude > 1e-6f ? inn.front.normalized : Vector2.up;
+        var side = new Vector2(front.y, -front.x);
+        var door = inn.Building + front * (inn.BuildingDepth * 0.5f);
+        var tries = new List<(Vector2 at, Vector2 along, Vector2 across)>();
+        foreach (float fromWall in new[] { InnFromWall, InnFromWall + InnRowApart })
+            foreach (float a in InnAlong)
+                foreach (float sign in new[] { 1f, -1f })
+                    tries.Add((door + front * fromWall + side * (sign * a), side, front));
+        foreach (float sign in new[] { 1f, -1f })
+            for (float back = inn.BuildingDepth * 0.5f - 1.5f; back > -inn.BuildingDepth * 0.5f + 1f; back -= InnRowApart)
+                tries.Add((inn.Building + side * (sign * (inn.BuildingWidth * 0.5f + InnFromWall)) + front * back, front, side * sign));
+        int laid = 0;
+        foreach (var (at, along, across) in tries)
+        {
+            if (laid >= InnTables) break;
+            var points = new[] { at, at + along * InnTableHalf, at - along * InnTableHalf, at + across * InnBenchOff, at - across * InnBenchOff, at + across * InnBenchOff + along * InnTableHalf, at - across * InnBenchOff - along * InnTableHalf };
+            bool room = true;
+            foreach (var q in points)
+                if (!CityClear.Free(plan, q) || !CityClear.ClearOfOthers(plan, q)) room = false;
+            if (!room) continue;
+            plan.furniture.Add(new CityThing { kind = "inn table", at = at, facing = across });
+            plan.furniture.Add(new CityThing { kind = "inn bench", at = at + across * InnBenchOff, facing = -across });
+            plan.furniture.Add(new CityThing { kind = "inn bench", at = at - across * InnBenchOff, facing = across });
+            laid++;
+        }
+        if (CityClear.Stand(plan, door + front * CityClear.DoorClear + side * (CityClear.DoorHalf + 0.8f), side, out var lit)) plan.furniture.Add(new CityThing { kind = InnLightOf(theme), at = lit, facing = front });
     }
 
     static bool Beside(CityPlan plan, string kind, Vector2 on, Vector2 dir, float side, float off, Vector2 facing = default)

@@ -13,6 +13,7 @@ public static class CrowdTool
     public const float ViewPad = 40f, Eaves = 0.25f, SameMetres = 0.5f, ReachMetres = 400f, Grid = 16f;
     public static readonly float[] Hours = { 0f, 3f, 6f, 9f, 12f, 15f, 18f, 21f };
     public static readonly (int seed, string which)[] Chosen = { (13, "bone"), (1, "chalk") };
+    public static readonly (int seed, string which)[] Evenings = { (13, "bone"), (1, "chalk"), (26, "stilt") };
     public static readonly CrowdPose[] Shown = { CrowdPose.Walking, CrowdPose.Carrying, CrowdPose.Standing, CrowdPose.AtWork, CrowdPose.Sitting, CrowdPose.Playing, CrowdPose.Buying, CrowdPose.Keeping, CrowdPose.Crafting };
 
     public static (float r, float g, float b) Colour(CrowdPose p) => p switch
@@ -489,7 +490,7 @@ public static class CrowdTool
 
     static float Q(List<float> sorted, float q) => sorted.Count == 0 ? 0f : sorted[Mathf.Clamp((int)(q * (sorted.Count - 1)), 0, sorted.Count - 1)];
 
-    sealed class Sheet
+    internal sealed class Sheet
     {
         public Picture pic;
         public Vector2 origin;
@@ -520,14 +521,14 @@ public static class CrowdTool
         }
     }
 
-    static Sheet Copy(Sheet s)
+    internal static Sheet Copy(Sheet s)
     {
         var p = new Picture(s.pic.width, s.pic.height);
         Array.Copy(s.pic.rgb, p.rgb, p.rgb.Length);
         return new Sheet { pic = p, origin = s.origin, metre = s.metre };
     }
 
-    static Sheet Base(Made m, float metre)
+    internal static Sheet Base(Made m, float metre)
     {
         var g = m.town.ground;
         var pts = g.buildings.Select(b => b.at).Concat(g.walls.SelectMany(wl => wl.line)).Concat(m.town.homes.Select(x => x.at)).ToList();
@@ -557,7 +558,7 @@ public static class CrowdTool
         return s;
     }
 
-    static void Draw(Sheet s, Made m, float hour, float metre, int dot, float secondsAnHour)
+    internal static void Draw(Sheet s, Made m, float hour, float metre, int dot, float secondsAnHour)
     {
         float minute = 60f / secondsAnHour;
         var all = m.crowd.Everyone(Day, hour);

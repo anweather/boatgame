@@ -184,6 +184,38 @@ half of drawing them: what a scene needs each moment, from their days.
   `PeopleSettings.playMetres` (150) of home and within `playWalkMostHours` (0.5, 53 m) by the streets, somewhere in it
   (`playMarginMetres` from its edge); else, or on a day made thriftily from `NoOutings` on, in the street by the house as
   before.
+- **K36: the inn's evening out of doors, the greens first, the day's end spread, workmates apart** (the owner's answer
+  "Yes, tables outside", and the faults the PC's pictures of Mawas showed; `docs/design/studies/K36/`):
+  - **The inn's evening:** where the city's dusk is at the inn, `PeopleSettings.innOutShare` (two in five) of its company
+    sit and stand out of doors by its door (`DayPlanner.OutAtTheInn`, `DayPart.outside`; under rain or a storm's sign they
+    go in, the same place, no walk). The crowd seats `innSitShare` of them at the inn's tables (`TownGround.tables`, two
+    `tableBenches` a table, `CrowdSettings.tableSeats` 3 a bench, within `innMetres` of its door) while a seat is free, the
+    rest stand with a cup (`CityCrowd.Cup`) round its light (`TownGround.innLights`, `cupFromMetres` to
+    `cupFromMetres + cupSpreadMetres`). The inn also draws, straight from work, those who work within
+    `innWorkWalkMostHours` (0.5) of it and live within `innHomeMostHours` (1.5) of it (`DayPlanner.Make`). The plan lays
+    the tables, benches and light (`CityLayouts.InnYard`; below). The bone city's dusk is at its great building and is
+    unchanged (five at it at 19:00 and 21:00 in Mawas, before and after).
+  - **The greens first:** a child who plays (`DayPlanner.Plays`) is given a play place once a town (`Folk.PlayPlace`, in
+    the people's order): the green within `greenMetres` (150) whose walk is shortest and at most `greenWalkMostHours`
+    (0.75, 80 m by the streets) while it has room (`Folk.Holds`: its area over `playSquareMetres`, 20 m2 a child), else
+    the nearest open plot within `playMetres` and `playWalkMostHours` (0.5) as before, else the street by the house.
+  - **The day's end spread:** a walk home from out of doors (work, the inn or the great building, a fire, the market,
+    play, a watch, an errand) ends in a **linger** (`Doing.Linger`, its reason the voice's `rest`;
+    `DayPlanner.Linger`): at their own door (standing, the old sitting), on a bench within `lingerBenchMetres` (30) of home
+    (`lingerBenchShare`, a walk there and a walk home), or at their work by the water before they leave it
+    (`lingerQuayShare` of those at the quay, a landing or a waterfront works); a stay at their own door that ends the day
+    (a home craft, play by the house) lingers there too. How long is the room the home stay leaves (to
+    `lingerMostHours`, 1.25, in the evening; `lingerNoonHours`, 0.25, before it) times `DayPlanner.Spread` (the person's
+    number in the town times the golden ratio from a seeded start a day: an even spread, never a clump); a home stay
+    of `shortHomeHours` (0.5) or less between two outings is spent at the door. Never in rain or a storm's sign, never
+    for a child past dusk, never on a walk shorter than `shortWalkHours` (they linger where they were instead). No game
+    minute sees more than `goInMostShare` (0.15) of those out of doors go in, counted against at least `goInLeast` (40);
+    Mawas 12.5% at most (69% before), the largest fall in ten minutes 99 of 419 (391 of 425 before).
+  - **Workmates apart:** each workplace's people are put in an order by the seed each day (`Folk.WorkRank`) and arrive
+    and leave evenly spread over `apartHours` either side of the hour (0.1 game hours, 6 game minutes, 5 s of play;
+    `DayPlanner.Apart`); others' walks by their own seeded share. Leaving work for home is at the work's end (when home
+    can still be reached; else, as before, in time to be home on the hour). No spread where rain or a storm's sign
+    falls on the walk.
 - **At a home craft** (K35): a person at work at their own door is `CrowdPose.Crafting`, their `thing` their job's home
   craft's (a net, a basket, cord, treenails, a band loom, a quern, a carving).
 - **`CityCrowd`** (`new CityCrowd(folk)`): `Seen(day, hour, eye, reach, into, sky, stock, most)` (or `Seen(world, ...)`
@@ -215,7 +247,10 @@ half of drawing them: what a scene needs each moment, from their days.
   Tool: `dotnet run --project core/Islands -c Release -- crowd [seed:which ...] [--out <folder>]` (by default seed 13's
   bone city, Mawas, and seed 1's chalk city, Rik; with K34's crowding at noon: the most before one workplace, at their
   own door, and within 60 m of one point on a street; K35's: at the big works by the water and each one's crew, at the
-  other workplaces, at a home craft).
+  other workplaces, at a home craft). K36's: `dotnet run --project core/Islands -c Release -- evening [seed:which ...]
+  [--out <folder>]` (by default Mawas, Rik and seed 26's stilt city, Taho: out of doors every ten minutes from 16:00 to
+  22:00, the largest fall in ten minutes, the most going in within a minute, the great building's and the inn's evening,
+  the children on each green, workmates leaving and arriving; and the evening strip, `<theme>-seed<seed>-evening.png`).
 
 ## How talk starts and ends (the owner's answers of 2026-11-26, K32)
 
@@ -259,7 +294,10 @@ No button and no prompt: the player's look, place and hands say it all.
 - No randomness: `Seeded` with the town's seed, its place, the person and the moment.
 - What play must build is in the study: `docs/design/studies/talk-D50/README.md`.
 
-Checks: `dotnet test core --filter "FullyQualifiedName~TalkTests|FullyQualifiedName~PeopleTests"` (quick);
+Checks: `dotnet test core --filter "FullyQualifiedName~TalkTests|FullyQualifiedName~PeopleTests"` (quick); K36's in
+`CrowdTests` (`TheInnsEveningSpillsOutOfDoors...`, `AChildPlaysOnAGreenWithinTheirWalkFirst...`,
+`TheDaysEndSpreadsOverAnHour...`, `WorkmatesLeaveAndArriveALittleApart`, quick; long on Mawas and Rik:
+`InTheBoneAndChalkCitiesTheDayEndsSpread...`);
 `dotnet test core --filter "FullyQualifiedName~PeopleCityTests" --settings core/Tests/long.runsettings` (seed 1's five
 cities, under a minute; K35's crews and home share, `TheBigWorksTakeCrewsTheRestEightAndAFifthAtMostWorkAtHome`); `dotnet run --project core/Islands -c Release -- people 1` (seed 1's chalk city's day, into
 `docs/design/studies/people-K31/`);

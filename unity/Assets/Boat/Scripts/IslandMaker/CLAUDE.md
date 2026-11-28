@@ -245,7 +245,13 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   mooring (`MooringClear`), a walled building (`Open`: one that holds water, or the market's hall, is not walled) or
   `Apart` of another piece; slid along its line up to 8 m first, then stepped off. A lamp or bench is tried on its side,
   the other side, then a metre further out each time up to `KerbPast` (8 m), and left out where none is clear (81 to 100%
-  of their places laid; a hulk's ladder beside its door). `furnishing [seed:which ...]` (core/Islands) prints each
+  of their places laid; a hulk's ladder beside its door). **By each inn (K36, the owner's answer "Yes, tables outside"):** `CityLayouts.InnYard`, last in
+  `Furnish` (so nothing else moves): up to `InnTables` (3) tables (`inn table`, each with an `inn bench` either side,
+  `InnBenchOff` 0.75 m, facing it) before the inn's door in two rows (`InnFromWall` 2.2 m and 2.4 m on), `InnAlong` 3 to
+  10.5 m either side of the doorway, else along its sides; each table and bench clear by `CityClear.Free` and of the
+  pieces already stood; and its light beside the door (`InnLightOf`: an `inn fire` for the chalk city (its cresset), the
+  stilt city (its mud box) and the cliff city of birds, an `inn lamp` for the rest). The talk reads them into
+  `TownGround.tables`, `tableBenches` and `innLights`. Every city of `CityPlanTests` lays three tables and a light. `furnishing [seed:which ...]` (core/Islands) prints each
   city's pieces and what stands in a way, door, mooring or building (`docs/design/studies/C46/`); test:
   `CityPlanTests.StreetFurnitureStandsClearOfEveryWayDoorMooringAndWalledBuildingAndKeepsItsCounts`.
 - **Tools:** `dotnet run --project core/Islands -c Release -- regions <seed>` (the five cities and every settlement's
