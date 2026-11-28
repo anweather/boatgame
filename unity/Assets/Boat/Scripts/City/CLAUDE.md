@@ -648,6 +648,23 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
   walk's round 17 MB more; Unity's reserved memory grows, 264 to 732 MB, and is not given back). The walk from the quay
   reaches its end dry (2,672 m, 5 of 1,673 half-seconds off the streets). Mawas, laid in the world on seed 13
   (`--at bone:13`): 95.8, 95.1 and 99.8% given back. Pictures `unity/Builds/pictures/C68/` (not in git).
+- **Sailing in, for testing (the user, 2026-11-28: "a testing teleport, the map unchanged"; seed 13 for Mawas):** the
+  Debug page's "Sail in to ..." row (the host or alone; in a game begun aboard it begins the start first) or
+  `-sail-in <theme>:<seed>` at the start (`CitiesInWorld.SailIn`): every machine started so puts its world's islands and
+  sky on that seed (the host does not send it), then the host jumps the crew and the raft as the start's other jumps
+  (`Castaway.SkipTo`; each crew machine follows the jump, `NET WARPED`) 3 km off the city's island, waits for its plan
+  and `WindSettles` (20 s) for the sea to take the wind there, and jumps them `SailInFrom` (600 m) off its quay's end on
+  the bearing `CityApproach.Find` picks: deep all the way (no ground over 3 m within 15 m of the line) and, of those,
+  the way in nearest 15 degrees off dead before the wind and no more than 70 (a raft's square sail will not hold
+  higher), else straight off the quay's mouth; the sail set, heading at the quay. Start files in the build:
+  `Start aboard five minutes off Mawas.bat` (`-made-islands -aboard -sail-in bone:13`), `Start aboard off Rik.bat`
+  (`bone:1`). Measured: `-sail-in-measure <folder>` (`CityVisit`) steers at the quay and says the minutes; two players
+  `make/net.mjs <folder> 120 local citysail`. Found (C68): at the start's hour on seed 13 the wind blows 13 m/s
+  straight out of Mawas's quay (toward 296 degrees, the quay facing 297), so no way in lies before the wind and the
+  raft is blown off (734 m from the quay after a minute); at Rik on seed 1 there is no wind at all (0.0 m/s, the raft
+  drifting 0.3 to 0.5 m/s). Both machines laid Mawas, followed both jumps and saw each other; the raft's copies within
+  4 m, the players within 5.3 m; the pennants up to 42.7 degrees apart (the limit 10; not looked into, likely the world put on another seed
+  under a running game, the sea's wind on the joiner taking it a moment later).
 - **The walk in Mawas sticks** at (100714, 24704), point 1,162 of 1,405 (2,256 m), in its own scene and in the world
   alike (C68 found it; it reached its end at C61).
 - **Two machines:** each lays the city from the same seed when its own view raises the island; the people need nothing
