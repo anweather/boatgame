@@ -101,6 +101,19 @@ public class CityPeople : MonoBehaviour
         return m;
     }
 
+    public int InView(Camera cam)
+    {
+        if (cam == null || scene == null) return 0;
+        int n = 0;
+        foreach (var f in figures)
+        {
+            var w = scene.World(new Vector3(f.at.x, scene.GroundLocal(f.at) + f.tall * 0.6f, f.at.y));
+            var v = cam.WorldToViewportPoint(w);
+            if (v.z > 0f && v.x >= 0f && v.x <= 1f && v.y >= 0f && v.y <= 1f) n++;
+        }
+        return n;
+    }
+
     public static Vector2 Aside(Vector2 at, Vector2 player)
     {
         var d = at - player;

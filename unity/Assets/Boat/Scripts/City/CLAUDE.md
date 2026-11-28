@@ -2,7 +2,7 @@
 
 The nine cities are planned in the core (`../IslandMaker/CLAUDE.md`: `CityLayouts.Lay` makes `IslandSites.city`, a
 `CityPlan`; C35 to C37). This folder draws one in play. The `city` module uses `world landplan save sky far sea look land
-islandmaker boats`; `menu` uses it (the Debug page's row); the player's code never names it (the curator's ruling): the city stands the player through `LandCrew`, the face the player fills for the land, and its walker (`CityWalk`) is in the `measure` module (`tools/work/modules.txt`).
+islandmaker boats talk goals` (talk and goals for its people, C57); `menu` uses it (the Debug page's row); the player's code never names it (the curator's ruling): the city stands the player through `LandCrew`, the face the player fills for the land, and its walker (`CityWalk`) is in the `measure` module (`tools/work/modules.txt`).
 
 ## Its own scene first (C38; the user, 2026-11-26: "Let's get it in a dedicated scene first")
 
@@ -413,6 +413,36 @@ islandmaker boats`; `menu` uses it (the Debug page's row); the player's code nev
   `TowerClear` (1.5 m) off a drum (`CityFurniture.byTower`). Mawas: 2 towers, 0 stretches stepped, the wall 1,851 m in 313
   pieces, the tower 6,922 triangles near. Views `tower-in`, `tower-out`, `tower-sea-300m` (`towers[0]`). The chalk
   city's bank and ditch is not drawn in play yet, so not carried down either.
+
+## Its people (C57, from K33's crowd; the user: "Where do people with jobs and places to be land? City is empty.")
+
+- **Made by the game, drawn by the scene:** `CityFaces.People` (`ICityPeople`, `CityFigure`, `CityPose`, `CityAge`) is
+  filled by `City/Game/CityPeopleFace`: once the city is laid (`CityScene` adds `CityPeople` and calls `Begin`) it makes
+  the talk's town from the plan and the island (`City/Game/TalkTowns`, moved from the core, which still compiles it; its
+  weather signs stay in the core's `TalkWeather`), its folk and `CityCrowd`, and the game day, on a worker (Mawas, 1,478
+  people: about 8 s in the Editor); each later day is prepared on a worker as it begins, the last frame's people shown
+  meanwhile (the crowd locks while it prepares). Each frame `Seen` gives the nearest out of doors at the sky's hour of
+  `GameClock.World` (so the pictures' `ShiftHour` moves them), each with a height, build, skin and cloth from its person
+  by the seed (`Person.U`, salts from `CityPeopleFace.Salt`). The city module uses talk and goals for it.
+- **Drawn** (`Scene/CityPeople`, shapes `Look/PeopleShapes`): instanced (`Graphics.RenderMeshInstanced`), a mesh a pose
+  frame in four parts (skin; kelp cloth, two shades; baleen dark; bone), about 700 triangles near, a far shape of about
+  40 past `PeopleShapes.FarFrom` (45 m, no shadow), none past `CityPeople.Reach` (150 m); at most `CityPeople.Most`
+  (the Debug page's "People drawn in the city" row, through `MenuRows`, kept in `PlayerPrefs`: 0, 40, 80, 120 by default,
+  200, 300). The stride's frame by the metres walked, at work a two-handed motion, a child at play running with its arms
+  up and hopping, sitting on a bench (within 1.2 m of one of the town's benches) or on the ground, the old stooped and
+  white-haired, a carried thing at the right hand by its word (`PeopleShapes.ThingOf`: a pole for the whalers and
+  watch, a pot for oil, a baleen plate, a bone, else a basket). Within `Clear` (0.9 m) of the view a figure stands aside;
+  none is solid.
+- **Two machines:** nothing is sent; every `SaysEvery` (10 s) each logs one walking person's place at the last whole
+  10 s of world time (`CITY CROWD`), which `make/net.mjs ... citywalk` compares.
+- **Seen:** `city.mjs` waits for the people and says how many each view draws; views `people-walking`, `people-work`,
+  `people-play`, `people-sitting`, `people-carrying`, `people-stall` (the nearest of that pose to the market among those
+  drawn). `measure/city/people-film.mjs <folder> [--hour 10]` walks and films from the quay to the market, the lane with
+  the most houses and its nearest green. `-city-stand` stands at noon (`CityWalk.StandHour`) and logs each stand's
+  people in the view's frame (`CityPeople.InView`, behind buildings counted too).
+- **Not done:** fading in and out at a door (a figure appears and goes at once); keepers stand at the plan's stall
+  places, where the drawn market (`CityBlocks.Market`) no longer puts its stalls; the weather (`DaySky`) is always fair;
+  no faces.
 
 ## Its frames and two players (C40, Mac builds)
 
