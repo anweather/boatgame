@@ -120,3 +120,38 @@ lint's `assembly` rule). Report each kind's cost from its commits' cost lines wi
   back (`git checkout -- unity/Assets/Boat/Materials`) before a commit.
 - A script edited while a tool has the Editor in Play mode stops that tool: edit between runs.
 - The pictures are the Editor's Play mode; the frame time is the build's.
+
+## What a city needs beyond its buildings (C51 to C54, the bone city; start the chalk city with these)
+
+A street of good buildings still read as "a camp on a lawn" until these were laid. Each is in `Scripts/City/CLAUDE.md`.
+
+- **Footings.** Every part that stands on a recipe's floor is carried down to the lowest ground under it in its own
+  stuff (`CityBlocks.CarryDown`: a bone as stacked vertebrae, kelp or baleen as itself), the floor at most 0.3 m over the
+  ground at the front; `city.mjs` prints the largest gap left under a foot: keep it 0. No plain plinth.
+- **Street fronts.** Between the houses of a row, along a street of four houses or more and along the major roads, the
+  city's own front pieces end to end off the street's edge (`CityFronts`: fences, yard walls, drying lines, middens,
+  racks), off doors, paths and other streets; none along a lane with no plot within 15 m (C54: a fenced lane through
+  empty ground reads wrong).
+- **Door paths and plants.** A path from each door that stands back from its street; the city's own plant at about half
+  the houses by the seed, in a few schemes (a tuft, a pair, a pot, a row), never on a street.
+- **The street's surface.** A picture made from numbers laid on the paving's UVs (`BoneCobbles`), no geometry: small
+  pieces alike in size, pale joints, low contrast (C51's large, contrasty setts read as crazy paving); a major road's
+  middle worn smoother; the grass kept 4.5 m off every street (it is drawn on the ground's 4 m grid).
+- **Open ground.** Leave plots open with uses from the city's life (yards, gardens, middens); a play green reads as a
+  children's place from the street only with its play things together by the street, sand only round them, grass and
+  the city's plants over the rest, a worn path, a fence round it and a bench (C54). Every open surface's edge soft: a
+  1 m grid, each point sunk under the ground by its distance from the edge against a noise (`CityPaving.Rect`), never a
+  straight line; the open ground just under the streets, so a soft edge never laps over one. Pave only the market's own
+  floor; the rest of a square is worn earth with things round it.
+- **The wall** (the user: walls on the landward side only, never the waterfront). Draw the plan's runs in stretches,
+  each sheared to the ground's fall along it and carried down (no steps, no gap), gates at the roads at their width,
+  solid (an open recipe's collider), kept in the far shape. Build its recipe of single bones: a 6 m course as one box
+  in a bone look is drawn as one stretched bone.
+- **The far shape thinned.** Past a tile's quarter of the screen the pieces between the buildings (the furniture role)
+  are left out of the far mesh; what makes the skyline (the wall, the great building) stays. From the sea at 300 m a
+  part thinner than about 0.9 m is a pixel: broaden what must read (the rib hall's ribs, C54); a plume of smoke
+  stands the city up off the horizon.
+- **A triangle budget.** `city.mjs` prints the pieces' near triangles by kind; check it after each kind. Mawas: 3.6
+  million at C51 and C53, 4.7 million with the wall (the wall 0.75 million, the rib fence 0.43, the yard wall 0.28);
+  the middle frame stayed 3.4 to 3.5 ms on the main street at 1440p on the PC (C53 to C54), as only the near tiles draw
+  the round bones.
