@@ -253,7 +253,7 @@ and the sailing word follows once in brackets.
   where the water is 1.2 m deep or more), or, where nothing may be heaped (the giant's back) and over the stilt city's
   mud, a **boardwalk** on posts. `CityPlan.waterfront`, each a `CityEdge`. Not a hull's **berth**.
 
-**Landward edge**, **city wall**, **bank and ditch**, **city gate**, **coastal tower**, **outlying houses** and **land gate**
+**Landward edge**, **city wall**, **bank and ditch**, **city gate**, **coastal tower**, **turret**, **outlying houses** and **land gate**
 : The line round a great city's built ground on its land side, from shore to shore (C52, the owner: "walls that can go
   around the land part of the city ... we don't want walls at the waterfront"): laid after the plan's houses, greens and
   streets, a few metres clear of them inside and out, moved out to a ridge's crest or a cliff within 20 m, never within
@@ -269,8 +269,12 @@ and the sailing word follows once in brackets.
   m beyond it that the wall would wrap, half of them or more within its reach, are **outlying houses** and stand outside,
   the wall crossing their road at a gate; a city with no gate on its land side gets a **land gate** with a lane from a
   street inside out to the island's paths; with several runs only the two outermost ends toward the sea have a coastal
-  tower, the others a pier at the water. `CityPlan.wall` (`CityWall`: its `runs`, `bounds`,
-  `gates`, `piers`, `towers`, `outside`, `seaEnds`, `landGate`), `CityWalls`. Not the waterfront's **embankment** (above), nor a building's wall.
+  tower. Since C58 (the owner: "carry it to the water", "small turrets") an end stopped by outlying houses is carried on
+  beside them to the water, crossing their road at a gate, so a walled city has a coastal tower at both flanks where
+  there is shore to reach; and an inner end at the water (between the two towers) ends in a **turret**, a short plain
+  tower about half the coastal tower's height with no look-out (the bone city's a drum of great vertebrae capped with a
+  shoulder blade and a broken coping; the chalk city's a flint drum, proposed). `CityPlan.wall` (`CityWall`: its
+  `runs`, `bounds`, `gates`, `piers`, `towers`, `turrets`, `outside`, `seaEnds`, `landGate`, `backIn`), `CityWalls`. Not the waterfront's **embankment** (above), nor a building's wall.
 
 **Workshop** and **workshop row**
 : A building where a trade is worked, open to the street under a deep awning, a bench at its front (C37, the building

@@ -142,3 +142,11 @@ and in the gallery a chalk cresset (the city's lamp, `furniture.md`), not lit (n
 on the landward side where the bank comes to it, the ditch ending at its plinth. The plan lays its place, facing,
 height (7.5 m), breadth (4.5 m) and foot (`CityWalls.Chalk`); the recipe (`ChalkKit`) waits on the owner's word.
 `docs/design/studies/C55/`.
+
+**The turret** (C58, the owner: "small turrets"; proposed, no recipe yet): where an inner end of a bank in several runs
+meets the sea (between the city's two coastal towers) it ends in a turret at the water, not a bare pier. A plainer,
+smaller kin of the coastal tower: a round drum of knapped flint coursed in lime 4.2 m across (the bank is 4 m) and 3.8 m high (about half
+the tower's), one chalk band at half height, on the same sarsen plinth; no gallery, no cap on posts and no cresset: its
+top a flat lid of lime and flint with a low parapet of chalk blocks, the ditch ending at its plinth. The plan lays its
+place, facing, height (3.8 m), breadth (4.2 m) and foot (`CityWalls.Chalk`: `turret`, `turretHigh`, `turretWide`); the
+recipe waits on the owner's word. `docs/design/studies/C58/`.
