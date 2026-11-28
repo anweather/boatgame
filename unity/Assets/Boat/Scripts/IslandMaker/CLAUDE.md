@@ -467,6 +467,15 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   `TurretShare` turret widths share one (`AtATurret`). `wall.seaEnds` still lists the inner ends. The bone turret's
   recipe: `BoneWall`'s "turret" (`TurretCourses(seed)`); the kind tool draws its four seeds. Study
   `docs/design/studies/C58/`.
+  **A cliff-top tower (C60, the owner: "a tower on the cliff top"):** an end still left inland (and joining no run) is
+  looked out from on `ToTheShore`'s bearings by `OnTheCliffTop`: `SeaCliffEdge` walks up to `ShoreReach`, up a cliff and
+  across the top beyond (no stream, lake, built ground or outlying room, waterfront or other run), to where the last
+  cliff ground meets the water within `CliffAcross` with its top over `RockMost` above the sea. The full coastal tower
+  stands on that way back from the edge, its drum's side `CliffBack` (2 m: the ground's kinds are known on a 2 m step)
+  or up to `CliffBackMost` back, where `SafeFoot` finds no cliff, road, stream or water 2 m round the drum, a street's
+  room and 2 m off every plot; the nearest wins. It goes in `wall.towers` with `cliffTop`, `overSea`, `fromEdge` (the
+  drum's side to the edge), `fromEnd`, `carried` 0; the end keeps its pier and its `inland` reason, and the wall is not
+  carried up (the cliff stands for it). Study `docs/design/studies/C60/`.
 - **The great cities' buildings** (C31): `City/` holds each city's building types and furniture as building kit
   recipes, their looks from the biomes' entries, and a whole city's cost; `unity/docs/building-kit.md` has the detail,
   `CityBuildingsTests` the rules, `buildings <city|all> [folder]` the sheets.

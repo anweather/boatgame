@@ -301,7 +301,7 @@ and the sailing word follows once in brackets.
   where the water is 1.2 m deep or more), or, where nothing may be heaped (the giant's back) and over the stilt city's
   mud, a **boardwalk** on posts. `CityPlan.waterfront`, each a `CityEdge`. Not a hull's **berth**.
 
-**Landward edge**, **city wall**, **bank and ditch**, **city gate**, **coastal tower**, **turret**, **outlying houses** and **land gate**
+**Landward edge**, **city wall**, **bank and ditch**, **city gate**, **coastal tower**, **cliff-top tower**, **turret**, **outlying houses** and **land gate**
 : The line round a great city's built ground on its land side, from shore to shore (C52, the owner: "walls that can go
   around the land part of the city ... we don't want walls at the waterfront"): laid after the plan's houses, greens and
   streets, a few metres clear of them inside and out, moved out to a ridge's crest or a cliff within 20 m, never within
@@ -321,7 +321,10 @@ and the sailing word follows once in brackets.
   beside them to the water, crossing their road at a gate, so a walled city has a coastal tower at both flanks where
   there is shore to reach; and an inner end at the water (between the two towers) ends in a **turret**, a short plain
   tower about half the coastal tower's height with no look-out (the bone city's a drum of great vertebrae capped with a
-  shoulder blade and a broken coping; the chalk city's a flint drum, proposed). `CityPlan.wall` (`CityWall`: its
+  shoulder blade and a broken coping; the chalk city's a flint drum, proposed). Since C60 (the owner: "a tower on the
+  cliff top") an end left at the foot of a cliff whose top runs out to a sea cliff over 8 m has a **cliff-top tower**:
+  the full coastal tower standing on that top a few metres back from the edge, over the sea, the cliff standing for the
+  wall between it and the end (`CityWallTower.cliffTop`). `CityPlan.wall` (`CityWall`: its
   `runs`, `bounds`, `gates`, `piers`, `towers`, `turrets`, `outside`, `seaEnds`, `landGate`, `backIn`), `CityWalls`. Not the waterfront's **embankment** (above), nor a building's wall.
 
 **Workshop** and **workshop row**

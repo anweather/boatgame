@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A great city's landward edge (C52, the owner: "walls that can go around the land part of the city ... we don't want walls at the waterfront"): a line round the city's built ground from shore to shore, laid after everything else is placed, a sweep of bearings from the market taking the farthest plot, square, green or street among the houses on each and standing off it by the kind's clear room, moved out to a ridge's crest or a cliff within reach (Follow), kept ShoreClear off the sea, a lake or a stream and WaterfrontClear off the waterfront, the quay and the yard, and cut where it would come nearer, enclosing a short street that ends outside (a stub) and opening a gate where a road leaves; each end of a run toward the shore (C55, the owner: "run to the water and end in a coastal tower") carried on down the ground to the high-water line (ToTheShore: the shortest way within ShoreTurnMost of its line that crosses no built ground, waterfront, stream, lake or other run, down a sea cliff of up to RockMost onto the rock at its foot, its last metres turned square onto the water) and ended in its kind's coastal tower (CityWallTower) standing at the water, an end that cannot reach the sea that way left where it is with its reason (CityWall.inland: a cliff, a stream, a higher sea cliff, the waterfront) or joined to a run within JoinReach; its kind is the theme's (WallStyle: the bone city's rib wall, the chalk city's bank and ditch; the rest open until the owner rules), and a town, a city under HousesLeast homes or one with under LengthLeast of landward side has none (CityWall.none says why); and its line kept simple (C56, the owner: houses a road leads out to stay outside, every walled city has a gate inland): laid round the main built ground only (the built cover closed by MainClose and opened by MainReach), the houses BeyondReach beyond it that the first line would wrap left outside (CityWall.outside) with a gate where their road crosses, a land gate and its lane laid where no gate stands on the land side (LandGate), and only the two outermost ends toward the sea keeping a coastal tower (Flanks); and (C58, the owner: "carry it to the water", "small turrets") an end stopped by outlying houses carried on beside them to the water past their road's gate (PastTheOutlying: a search on the grid keeping their room, the few at their root it cannot pass taken back in), and each inner end at the water ending in its kind's turret (CityWall.turrets).
+// A great city's landward edge (C52, the owner: "walls that can go around the land part of the city ... we don't want walls at the waterfront"): a line round the city's built ground from shore to shore, laid after everything else is placed, a sweep of bearings from the market taking the farthest plot, square, green or street among the houses on each and standing off it by the kind's clear room, moved out to a ridge's crest or a cliff within reach (Follow), kept ShoreClear off the sea, a lake or a stream and WaterfrontClear off the waterfront, the quay and the yard, and cut where it would come nearer, enclosing a short street that ends outside (a stub) and opening a gate where a road leaves; each end of a run toward the shore (C55, the owner: "run to the water and end in a coastal tower") carried on down the ground to the high-water line (ToTheShore: the shortest way within ShoreTurnMost of its line that crosses no built ground, waterfront, stream, lake or other run, down a sea cliff of up to RockMost onto the rock at its foot, its last metres turned square onto the water) and ended in its kind's coastal tower (CityWallTower) standing at the water, an end that cannot reach the sea that way left where it is with its reason (CityWall.inland: a cliff, a stream, a higher sea cliff, the waterfront) or joined to a run within JoinReach; its kind is the theme's (WallStyle: the bone city's rib wall, the chalk city's bank and ditch; the rest open until the owner rules), and a town, a city under HousesLeast homes or one with under LengthLeast of landward side has none (CityWall.none says why); and its line kept simple (C56, the owner: houses a road leads out to stay outside, every walled city has a gate inland): laid round the main built ground only (the built cover closed by MainClose and opened by MainReach), the houses BeyondReach beyond it that the first line would wrap left outside (CityWall.outside) with a gate where their road crosses, a land gate and its lane laid where no gate stands on the land side (LandGate), and only the two outermost ends toward the sea keeping a coastal tower (Flanks); and (C58, the owner: "carry it to the water", "small turrets") an end stopped by outlying houses carried on beside them to the water past their road's gate (PastTheOutlying: a search on the grid keeping their room, the few at their root it cannot pass taken back in), and each inner end at the water ending in its kind's turret (CityWall.turrets); and (C60, the owner: "a tower on the cliff top") an end left at the foot of a cliff whose top runs out to a sea cliff over RockMost given the full coastal tower on that top, set back from the edge (OnTheCliffTop, CityWallTower.cliffTop), the cliff standing for the wall between.
 public enum WallKind
 {
     Open,
@@ -33,10 +33,10 @@ public sealed class CityGate
 public sealed class CityWallTower
 {
     public Vector2 at, facing;
-    public float high, wide, foot, ground, fromWater, carried;
+    public float high, wide, foot, ground, fromWater, carried, overSea, fromEdge, fromEnd;
     public IslandGround stands;
     public CityWallRun run;
-    public bool atStart, past;
+    public bool atStart, past, cliffTop;
 }
 
 public sealed class CityWallRun
@@ -152,6 +152,7 @@ public static class CityWalls
     public const float PastNear = 60f, PastReach = 150f, PastLongest = 400f, PastFromEnd = 8f, PastRunClear = 1.5f, PastShoreCost = 8f;
     public const int PastTakeMost = 4;
     public const float TurretShare = 1.5f;
+    public const float CliffBack = 2f, CliffBackMost = 12f;
     public const float MainClose = 10f, OutsideClear = 1f, FitMost = 6f, CutSlack = 1.5f, MainReach = 30f, MainShare = 0.25f, BeyondReach = 20f, HugSlack = 2f, HugShare = 0.5f, GateFromEnd = 20f, GateInReach = 40f, GateOut = 30f, GatePathReach = 150f, GateTurnCost = 200f, GateSteepCost = 500f;
     static readonly float[] LandwardTurns = { 0f, 30f, -30f };
 
@@ -253,8 +254,8 @@ public static class CityWalls
         foreach (var run in wall.runs)
             if (!run.closed)
             {
-                if (!wall.towers.Exists(t => t.run == run && t.atStart) && !AtATurret(wall, run.line[0])) wall.piers.Add(run.line[0]);
-                if (!wall.towers.Exists(t => t.run == run && !t.atStart) && !AtATurret(wall, run.line[run.line.Count - 1])) wall.piers.Add(run.line[run.line.Count - 1]);
+                if (!wall.towers.Exists(t => t.run == run && t.atStart && !t.cliffTop) && !AtATurret(wall, run.line[0])) wall.piers.Add(run.line[0]);
+                if (!wall.towers.Exists(t => t.run == run && !t.atStart && !t.cliffTop) && !AtATurret(wall, run.line[run.line.Count - 1])) wall.piers.Add(run.line[run.line.Count - 1]);
             }
         return wall;
     }
@@ -713,6 +714,7 @@ public static class CityWalls
                 return;
             }
             if (Join(shape, plan, wall, run, atStart, end, hash, sea)) why = "joins another run";
+            else OnTheCliffTop(shape, plan, wall, run, atStart, end, on, hash, sea);
             wall.inland.Add((end, why));
             return;
         }
@@ -745,6 +747,93 @@ public static class CityWalls
             fromWater = FromWater(shape, at, sea), carried = carried, stands = shape.GroundAt(at), run = run, atStart = atStart, past = past,
         });
     }
+
+    static bool OnTheCliffTop(IslandShape shape, CityPlan plan, CityWall wall, CityWallRun run, bool atStart, Vector2 end, Vector2 on, Dictionary<long, List<Built>> hash, float sea)
+    {
+        float best = float.MaxValue, bestBack = 0f, bestEdge = 0f;
+        Vector2 bestWay = default;
+        for (float turn = 0f; turn <= ShoreTurnMost; turn += ShoreTurn)
+            foreach (float sign in turn == 0f ? new[] { 1f } : new[] { 1f, -1f })
+            {
+                var way = (Vector2)(Quaternion.Euler(0f, 0f, turn * sign) * (Vector3)on);
+                float edge = SeaCliffEdge(shape, plan, wall, run, end, way, hash, sea);
+                if (edge < 0f) continue;
+                float back = CliffSetBack(shape, plan, wall.style, end, way, edge, hash, sea);
+                if (back < 0f) continue;
+                float cost = (edge - back) * (1f + ShoreTurnCost * (1f - Mathf.Cos(turn * Mathf.Deg2Rad)));
+                if (cost < best)
+                {
+                    best = cost;
+                    bestBack = back;
+                    bestEdge = edge;
+                    bestWay = way;
+                }
+            }
+        if (best == float.MaxValue) return false;
+        var at = end + bestWay * (bestEdge - bestBack);
+        AddTower(shape, wall, run, atStart, at, bestWay, 0f, sea, false);
+        var tower = wall.towers[wall.towers.Count - 1];
+        tower.cliffTop = true;
+        tower.overSea = tower.ground - sea;
+        tower.fromEdge = bestBack - tower.wide * 0.5f;
+        tower.fromEnd = (at - end).magnitude;
+        return true;
+    }
+
+    static float SeaCliffEdge(IslandShape shape, CityPlan plan, CityWall wall, CityWallRun run, Vector2 end, Vector2 way, Dictionary<long, List<Built>> hash, float sea)
+    {
+        float rise = -1f;
+        for (float t = ShoreStep; t <= ShoreReach; t += ShoreStep)
+        {
+            var p = end + way * t;
+            float h = shape.Height(p, out _, out bool lake);
+            if (lake) return -1f;
+            if (h < sea)
+            {
+                if (rise < 0f || t - rise > CliffAcross) return -1f;
+                float top = shape.Height(end + way * Mathf.Max(0f, rise - ShoreStep));
+                return top - sea > RockMost ? rise : -1f;
+            }
+            var ground = shape.GroundAt(p);
+            if (ground == IslandGround.River || TooNear(hash, p) || NearTheWaterfront(plan, p)) return -1f;
+            if (wall != null && Crosses(wall, run, end + way * (t - ShoreStep), p)) return -1f;
+            if (ground == IslandGround.Cliff)
+            {
+                if (rise < 0f) rise = t;
+            }
+            else rise = -1f;
+        }
+        return -1f;
+    }
+
+    static float CliffSetBack(IslandShape shape, CityPlan plan, WallStyle style, Vector2 end, Vector2 way, float edge, Dictionary<long, List<Built>> hash, float sea)
+    {
+        float half = style.towerWide * 0.5f;
+        for (float back = half + CliffBack; back <= half + CliffBackMost && back < edge; back += ShoreStep)
+            if (SafeFoot(shape, plan, end + way * (edge - back), half, hash, sea)) return back;
+        return -1f;
+    }
+
+    internal static bool SafeFoot(IslandShape shape, CityPlan plan, Vector2 at, float half, Dictionary<long, List<Built>> hash, float sea)
+    {
+        if (Wet(shape, at, sea) || shape.GroundAt(at) == IslandGround.Cliff || (hash != null && TooNear(hash, at))) return false;
+        for (int k = 0; k < 16; k++)
+        {
+            var p = at + IslandShape.Compass(k * 22.5f) * (half + CliffBack);
+            var ground = shape.GroundAt(p);
+            if (Wet(shape, p, sea) || ground == IslandGround.Cliff || ground == IslandGround.River || ground == IslandGround.Road) return false;
+        }
+        foreach (var s in plan.streets)
+            foreach (var q in Along(s.way, Step))
+                if ((q - at).sqrMagnitude < Sq(s.way.halfWidth + StreetPad + half)) return false;
+        foreach (var q in plan.plots)
+            if ((q.at - at).sqrMagnitude < 2500f && FromPlot(q, at) < half + CliffBack) return false;
+        foreach (var q in plan.open)
+            if ((q.at - at).sqrMagnitude < 2500f && FromPlot(q, at) < half + CliffBack) return false;
+        return true;
+    }
+
+    static float Sq(float x) => x * x;
 
     static bool NearOutlying(CityWall wall, Vector2 end)
     {
