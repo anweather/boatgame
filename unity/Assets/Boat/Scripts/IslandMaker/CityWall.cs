@@ -522,7 +522,7 @@ public static class CityWalls
         return land;
     }
 
-    static bool LandGate(IslandShape shape, CityPlan plan, CityWall wall, float sea, System.Func<List<Vector2>, CityStreet> lane)
+    public static bool LandGate(IslandShape shape, CityPlan plan, CityWall wall, float sea, System.Func<List<Vector2>, CityStreet> lane)
     {
         if (lane == null) return false;
         var inner = new List<Vector2>();
@@ -1247,7 +1247,31 @@ public static class CityWalls
             into.width = hi - lo;
             if (!into.streets.Contains(x.street)) into.streets.Add(x.street);
         }
-        foreach (var g in wall.gates) g.foot = shape.Height(g.at);
+        foreach (var g in wall.gates)
+        {
+            g.at = OnTheLine(wall, g.at);
+            g.foot = shape.Height(g.at);
+        }
+    }
+
+    static Vector2 OnTheLine(CityWall wall, Vector2 p)
+    {
+        float best = float.MaxValue;
+        var on = p;
+        foreach (var run in wall.runs)
+            foreach (var (a, b) in run.Segments())
+            {
+                var ab = b - a;
+                float t = ab.sqrMagnitude > 1e-6f ? Mathf.Clamp01(Vector2.Dot(p - a, ab) / ab.sqrMagnitude) : 0f;
+                var q = a + ab * t;
+                float d = (q - p).sqrMagnitude;
+                if (d < best)
+                {
+                    best = d;
+                    on = q;
+                }
+            }
+        return on;
     }
 
     public static bool Cross(Vector2 a, Vector2 b, Vector2 p, Vector2 q, out Vector2 at)
