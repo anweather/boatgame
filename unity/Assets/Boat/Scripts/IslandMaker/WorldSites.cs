@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Which islands may hold a great site, over the whole world (D29, D33). Five great cities stand round the world, one in each fifth of it east to west and turn about north and south of the middle, each on the island nearest its mark, a large island before a medium one up to 30 km nearer, and one always on the back of a sleeping giant (the giant city, the user's wish); the nearest city to home lies within the canoe's reach of it (K29: when none does, the one nearest home moves to the island within 24 km of home nearest where it stood, a large one before a medium one 30 km nearer, and one 12 km or more from home, past the raft's reach, before any nearer); then every other island that would be a destination keeps its great site only if no great site stands within 9 km of it (15 km of a city), taken in an order fixed by the seed, so great sites spread evenly. The cities are joined by sea lanes, each city to its two nearest, and traders sail each lane on a timetable from the seed: where a trader is is a sum of the time. Each city is given its theme (C30, CityThemes.Assign: the giant city the giant's, the hulks' where the ground fits, the rest by greatest fit, no theme twice) and every island its name in the world's syllables.
+// Which islands may hold a great site, over the whole world (D29, D33). Five great cities stand round the world, one in each fifth of it east to west and turn about north and south of the middle, each on the island nearest its mark, a large island before a medium one up to 30 km nearer, and one always on the back of a sleeping giant (the giant city, the user's wish); the nearest city to home lies within the canoe's reach of it (K29: when none does, the one nearest home moves to the island within 24 km of home nearest where it stood, a large one before a medium one 30 km nearer, and one 12 km or more from home, past the raft's reach, before any nearer); then every other island that would be a destination keeps its great site only if no great site stands within 9 km of it (15 km of a city), taken in an order fixed by the seed, so great sites spread evenly. The cities are joined by sea lanes, each city to its two nearest, and traders sail each lane on a timetable from the seed: where a trader is is a sum of the time. Each city is given its theme (C30, CityThemes.Assign: the giant city the giant's, the hulks' where the ground fits, the rest by greatest fit, no theme twice; on the game's own seed the city nearest home, not the giant's or the hulks', is then made the bone city, trading kinds with any city that held bone, C67) and every island its name in the world's syllables.
 public enum SiteGrant
 {
     Own,
@@ -26,7 +26,8 @@ public sealed class WorldSites
     public const string GiantBiome = "giant";
     public const float GiantRoomIsWorth = 80f;
     public const float TraderMetresASecond = 3f, DwellSeconds = 6f * 3600f;
-    public const int WeatherSalt = 900;
+    public const int WeatherSalt = 900, GameSeed = 1;
+    public const string GameSeedsNearestCity = CityThemes.Bone;
 
     public readonly int worldSeed;
     public readonly Dictionary<Vector2Int, SiteGrant> grants = new();
@@ -127,7 +128,9 @@ public sealed class WorldSites
         var themed = new List<(int, IslandRecipe, float)>();
         foreach (var p in placed)
             if (w.cityKeys.Contains(p.key)) themed.Add((p.key, p.recipe, World.Distance(p.centre, home)));
-        foreach (var kv in CityThemes.Assign(themed, w.giantKey)) w.themes[kv.Key] = kv.Value;
+        var given = CityThemes.Assign(themed, w.giantKey);
+        if (worldSeed == GameSeed) CityThemes.NearestTakes(given, themed, w.giantKey, GameSeedsNearestCity);
+        foreach (var kv in given) w.themes[kv.Key] = kv.Value;
         var book = new NameBook();
         foreach (var key in w.cityKeys) w.names[key] = book.Take(key);
         var keys = new List<int>();

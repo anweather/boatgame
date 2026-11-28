@@ -25,9 +25,10 @@ public static class Program
         if (what == "households") return HouseholdsTool.Run(args);
         if (what == "crews") return CrewsTool.Run(args);
         if (what == "villages") return VillagesTool.Run(args);
+        if (what == "passage") return PassageTool.Run(args);
         if (what == "citytable")
         {
-            var chosen = args.Length > 1 ? args.Skip(1).ToArray() : new[] { "1:1", "1:2", "1:3", "1:4", "1:5", "9:grid", "13:bone", "5:stilt", "4:caps" };
+            var chosen = args.Length > 1 ? args.Skip(1).ToArray() : new[] { "1:1", "1:2", "1:3", "1:4", "1:5", "15:chalk", "9:grid", "13:bone", "5:stilt", "4:caps" };
             CityTool.Table(chosen.Select(x => int.Parse(x.Split(':')[0])).ToArray(), chosen.Select(x => x.Split(':')[1]).ToArray());
             return 0;
         }

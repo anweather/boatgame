@@ -9,8 +9,8 @@ public static class WallTool
 {
     public static readonly (int seed, string which)[] Chosen =
     {
-        (3, "bone"), (9, "bone"), (13, "bone"), (15, "bone"), (18, "bone"), (22, "bone"), (26, "bone"), (30, "bone"), (38, "bone"), (39, "bone"), (40, "bone"), (42, "bone"),
-        (1, "chalk"), (2, "chalk"), (4, "chalk"), (5, "chalk"), (6, "chalk"), (8, "chalk"), (9, "chalk"), (10, "chalk"), (11, "chalk"), (14, "chalk"), (15, "chalk"), (17, "chalk"),
+        (1, "bone"), (3, "bone"), (9, "bone"), (13, "bone"), (15, "bone"), (18, "bone"), (22, "bone"), (26, "bone"), (30, "bone"), (38, "bone"), (39, "bone"), (40, "bone"), (42, "bone"),
+        (2, "chalk"), (4, "chalk"), (5, "chalk"), (6, "chalk"), (8, "chalk"), (9, "chalk"), (10, "chalk"), (11, "chalk"), (14, "chalk"), (15, "chalk"), (17, "chalk"),
     };
 
     public static float ShoreMetres(IslandShape shape, CityWall wall, float sea)

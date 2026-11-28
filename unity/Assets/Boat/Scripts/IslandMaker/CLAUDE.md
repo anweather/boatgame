@@ -184,7 +184,11 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
 - **The great cities' themes, regions and plans (C30, the cities' design):** `CityThemes.All` (nine `CityTheme`s), drawn
   five a world by `WorldSites.Make` (`themes`, `ThemeOf`, `giantKey`; `CityThemes.Assign`: the giant city always the
   giant's, then the city of hulks on the city whose ground fits it best at `HulksFitLeast` (0.5) or more, then the rest by
-  greatest fit, nearer home first, no theme twice). A theme's fit is its biome's weight times its landform's (and, for
+  greatest fit, nearer home first, no theme twice; then, on the game's own seed `WorldSites.GameSeed` (1) only,
+  `CityThemes.NearestTakes` makes the city nearest home, not the giant's or the hulks', `WorldSites.GameSeedsNearestCity`
+  (bone), trading kinds with any city that held it: C67, the owner's answer "Put a bone city near the start", so seed 1's
+  Rik, 21.8 km from home, is a bone city on its downs and seed 1 has no chalk city; every other seed is as before,
+  `GameSeedCityTests`). A theme's fit is its biome's weight times its landform's (and, for
   the hulks, its reef's). `WorldSites.names` names every island of a world in the loop prototype's way (`CityNames.For`,
   the port of `tools/loop/rules.js` `nameFor` on `Seeded.Loop`, its hash; cities first, then the rest by key, a
   `NameBook` keeping each unique); `OrderOf(p)` is what `IslandMaker.Settle(shape, grant, order)` takes to lay a city
@@ -262,7 +266,10 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   people a home, homes by size, and from their townsfolk the workplaces nobody works at and the most at one;
   `docs/design/studies/K34/`; K35: households and the homes holding more than one, who works at the big works, at the
   other workplaces and at home, `docs/design/studies/K35/`), `villages [seed] [count]` (K35: the home village and the
-  first villages and farmsteads, people a hut before and after). Tests: `CityThemesTests`, `CityPlanTests` (long).
+  first villages and farmsteads, people a hut before and after), `passage [seed] [kind] [--hours] [--speeds <file>]` (C67:
+  the way by sea from the starting island and the dock head to off a city's quay's end, each boat's speed off the wind,
+  the raft, the canoe and the ship sailed in the world's wind with their minutes plain and hurried and the stops;
+  `core/World/Passage.cs`, `PassageTests`; `docs/design/studies/C67/`). Tests: `CityThemesTests`, `CityPlanTests` (long).
 
 - **Filled out (C32):** every city lays its houses (its size at five a house, a quarter poor, the shops and the inn taken
   from houses on top): the theme's own rows first, then, while short, `Infill`: narrower plots (`CityTheme.leastFront`)

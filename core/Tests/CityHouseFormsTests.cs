@@ -7,7 +7,7 @@ using UnityEngine;
 public class CityHouseFormsTests
 {
     static readonly int[] BoneSeeds = { 3, 9, 13, 15 };
-    static readonly (int seed, string which)[] Others = { (1, "1"), (1, "2"), (1, "3"), (1, "4"), (1, "5"), (9, "grid"), (5, "stilt"), (4, "caps") };
+    static readonly (int seed, string which)[] Others = { (1, "1"), (1, "2"), (15, "chalk"), (1, "4"), (1, "5"), (9, "grid"), (5, "stilt"), (4, "caps") };
     static List<(string what, CityPlan plan)> bones;
 
     static List<(string what, CityPlan plan)> Bones()

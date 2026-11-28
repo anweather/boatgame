@@ -9,7 +9,7 @@ public class CityPlanTests
 {
     static List<(string what, IslandShape shape, IslandSites sites)> cities;
 
-    static readonly (int seed, string which)[] Chosen = { (1, "1"), (1, "2"), (1, "3"), (1, "4"), (1, "5"), (9, "grid"), (13, "bone"), (5, "stilt"), (4, "caps") };
+    static readonly (int seed, string which)[] Chosen = { (1, "1"), (1, "2"), (1, "3"), (1, "4"), (1, "5"), (15, "chalk"), (9, "grid"), (13, "bone"), (5, "stilt"), (4, "caps") };
 
     public static (IslandShape shape, IslandSites sites) Settle(int seed, string which)
     {
