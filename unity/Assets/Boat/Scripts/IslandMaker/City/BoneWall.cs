@@ -16,7 +16,11 @@ public static class BoneWall
             "where a road leaves the city through the rib wall", "walk under it; touch the jaw with a hand for the whalers' luck going out"),
         KitType.Piece("", TowerName, TowerWide, TowerWide, Tower, "a drum of great vertebrae stacked in courses, a look-out's platform of shoulder blades ringed with rib stakes, two great jaws crossed over it as its crown and a whale-oil lamp hung where they cross",
             "at the water's edge where the rib wall meets the shore, at the city's two flanks", "climb its rib ladder to the platform and watch the sea for spouts and sails; light its lamp at dusk"),
+        KitType.Piece("", EndPierName, PierWide, Deep, EndPier, "a vertebra pier as high as the gate's, coursed and capped with a round vertebra",
+            "where a run of the rib wall comes down to the water with no tower", "sit on its foot with the sea at your back"),
     };
+
+    public const string EndPierName = "wall's end pier";
 
     public const string TowerName = CityWalls.Coastal;
     public const float TowerWide = 4.4f, DrumRadius = 1.75f, GreatCourse = 0.6f, GreatLong = 1.02f, GreatDeep = 0.85f, PlatformThick = 0.3f, PlatformOver = 0.35f;
@@ -174,6 +178,8 @@ public static class BoneWall
         for (float y = 0.4f; y < deck; y += 0.45f)
             KitParts.Beam(r, Rib, new Vector3(c - LadderWide * 0.5f, y, lz), new Vector3(c + LadderWide * 0.5f, y, lz), 0.05f);
     }
+
+    static void EndPier(KitRecipe r) => Pier(r, 0f, r.frontage);
 
     static void Pier(KitRecipe r, float x0, float wide)
     {

@@ -75,7 +75,7 @@ public sealed class CityFronts
 
     public const float WallStep = 0.5f, WallShortest = 1.5f, WallSink = 0.04f, GateBeside = 0.15f, GateDeep = 3f, WallSteepest = 0.45f, StepLong = 2f;
     public float wallMetres, wallGap;
-    public int wallPieces, wallGates, wallTowers, wallSteps;
+    public int wallPieces, wallGates, wallTowers, wallSteps, wallEnds;
     public const int WallSamples = 6;
 
     bool AtAGate(CityWall w, Vector2 p)
@@ -195,6 +195,11 @@ public sealed class CityFronts
                 if (tower.atStart) from = tower.wide * 0.5f;
                 else to = length - tower.wide * 0.5f;
             }
+            if (!run.closed)
+            {
+                if (from == 0f) from = EndPier(plan, w, blocks, ground, line[0], line[1] - line[0]);
+                if (to == length) to = length - EndPier(plan, w, blocks, ground, line[line.Count - 1], line[line.Count - 2] - line[line.Count - 1]);
+            }
             int n = Mathf.FloorToInt(length / WallStep);
             var free = new bool[n];
             for (int i = 0; i < n; i++)
@@ -227,6 +232,18 @@ public sealed class CityFronts
                 a = b;
             }
         }
+    }
+
+    float EndPier(CityPlan plan, CityWall w, CityBlocks blocks, System.Func<Vector2, float> ground, Vector2 end, Vector2 toRun)
+    {
+        var dir = toRun.normalized;
+        var at = end + dir * (BoneWall.PierWide * 0.5f);
+        var recipe = BoneWall.Make(BoneWall.EndPierName, 0f, Mathf.FloorToInt(Seeded.Unit(SeedFrom + 33, Mathf.RoundToInt(at.x * 4f), Mathf.RoundToInt(at.y * 4f)) * 1e6f));
+        var front = Inward(plan, w, at, new Vector2(dir.y, -dir.x));
+        float foot = Mathf.Min(ground(at), Mathf.Min(ground(end), ground(end + dir * BoneWall.PierWide)));
+        WallPiece(blocks, ground, recipe, at, front, foot - WallSink, false);
+        wallEnds++;
+        return BoneWall.PierWide;
     }
 
     readonly List<(Vector2 at, float radius)> towers = new();
@@ -789,6 +806,6 @@ public sealed class CityFronts
         sb.Append(greens).Append(" play greens, ").Append(playThings).Append(" play things, ").Append(greenEdges).Append(" fence and kerb pieces round them, ").Append(greenBenches).Append(" benches, ").Append(greenRye).Append(" rye tufts; open plots ");
         foreach (var kv in uses) sb.Append(kv.Key).Append(' ').Append(kv.Value).Append(", ");
         sb.Append(openThings).Append(" things on them; ").Append(onSquare).Append(" on the market's square; ");
-        return sb.Append(string.Format(System.Globalization.CultureInfo.InvariantCulture, "the wall {0:0} m in {1} pieces ({4} stepped down a slope), {2} gates, {5} coastal towers, the largest gap under it {3:0} cm", wallMetres, wallPieces, wallGates, wallGap * 100f, wallSteps, wallTowers)).ToString();
+        return sb.Append(string.Format(System.Globalization.CultureInfo.InvariantCulture, "the wall {0:0} m in {1} pieces ({4} stepped down a slope), {2} gates, {5} coastal towers, {6} end piers, the largest gap under it {3:0} cm", wallMetres, wallPieces, wallGates, wallGap * 100f, wallSteps, wallTowers, wallEnds)).ToString();
     }
 }
