@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A city's doors through the day (C62, the owner: "We need doors on the houses that opens if you interact and it's unlocked"): each entered building's door, a home's (the households at one door together), a shop's, the inn's, a works' or a store's, and whether at an hour it stands open, shut or locked, read from its people's days, never stepped and never rolled: a home is unlocked while one of its people is in and awake (at home, sheltering, resting, at a craft at the door), locked when all are out or asleep, and opened for a moment by each of its people passing through it; a shop, the inn or a works stands open while one who works there is at work in it, else is locked; a store is always locked. How a locked door shows from the street: barred outside with a rib when nobody is in, its latch cord drawn in when they sleep inside, the cord hanging out when it is unlocked.
+// A city's doors through the day (C62, the owner: "We need doors on the houses that opens if you interact and it's unlocked"): each entered building's door, a home's (the households at one door together), a shop's, the inn's, a works' or a store's, and whether at an hour it stands open, shut or locked, read from its people's days, never stepped and never rolled: a home is unlocked while one of its people is in and awake (at home, sheltering, resting, at a craft at the door), locked when all are out or asleep, and opened for a moment by each of its people passing through it; a shop, the inn or a works stands open while one who works there is at work in it, else is locked; a store is always locked (a store spot, or a building the caller says is one: the bone city's oil store is laid as a works). How a locked door shows from the street: barred outside with a rib when nobody is in, its latch cord drawn in when they sleep inside, the cord hanging out when it is unlocked.
 public enum DoorState { Open, Shut, Locked }
 
 public enum DoorKeeping { Home, Shop, Inn, Works, Store }
@@ -42,7 +42,7 @@ public sealed class CityDoors
     public readonly Folk folk;
     public readonly List<CityDoor> doors = new();
 
-    public CityDoors(Folk folk, System.Predicate<string> hasLeaf = null)
+    public CityDoors(Folk folk, System.Predicate<string> hasLeaf = null, System.Predicate<string> store = null)
     {
         this.folk = folk;
         var town = folk.town;
@@ -65,6 +65,7 @@ public sealed class CityDoors
         {
             var keeping = KeepingOf(s);
             if (keeping == null || (hasLeaf != null && !hasLeaf(s.building))) continue;
+            if (store != null && store(s.building)) keeping = DoorKeeping.Store;
             var d = new CityDoor { keeping = keeping.Value, door = s.door, building = s.building, spot = s };
             doors.Add(d);
             bySpot[s] = d;

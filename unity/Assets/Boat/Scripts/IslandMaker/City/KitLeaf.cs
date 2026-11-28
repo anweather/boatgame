@@ -1,9 +1,11 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A door leaf hung in a building's doorway (C62, the owner: "We need doors on the houses that opens if you interact and it's unlocked"): its own kit recipe in its own frame (x from the hinge along the leaf, y up from its foot, z through it with the street side at -thick, the hinge on the inner face, or the street face when it swings out), hung at one jamb with its hinge at its inner face, turned about the hinge's upright by an angle (0 shut in the doorway), opening inward so it never swings over the street, or, where its doorway opens onto its own porch, outward over the porch (swing); it opens to the widest angle up to Most whose whole swing touches nothing the recipe draws (ClearTo); a doorway's leaf is chosen among its ways (a Choice: one leaf at either jamb, the seed's jamb first, or a pair of leaves, one at each (BoneDoors says the order), each with its top lower by a little more if none folds back flat), a way counting only where each leaf at rest stands out of every room's walking space (a body's width round it), every threshold and off the plot's edges (RestsClear); the first whose every leaf folds back flat (or, swung out, stands square to its doorway: enough), else the one whose least swing is widest, worked out once the recipe is whole, the first time its leaves are asked for; a store's never opens; with it its latch cord (moves with the leaf, hung out on its street face while it is shut and unlocked; Open draws it without) and its locked sign from outside (a bar across the doorway, the building's frame). OverTheStreet is how far its swing comes nearer the street than its doorway's face (inward) or the plot's street edge (outward). Plain sums: the Unity half swings the leaf and gives it its collider.
+// A door leaf hung in a building's doorway (C62, the owner: "We need doors on the houses that opens if you interact and it's unlocked"): its own kit recipe in its own frame (x from the hinge along the leaf, y up from its foot, z through it with the street side at -thick, the hinge on the inner face, or the street face when it swings out), hung at one jamb with its hinge at its inner face, turned about the hinge's upright by an angle (0 shut in the doorway), opening inward so it never swings over the street, or, where its doorway opens onto its own porch, outward over the porch (swing); it opens to the widest angle up to Most whose whole swing touches nothing the recipe draws (ClearTo); a doorway's leaf is chosen among its ways (a Choice: one leaf at either jamb, the seed's jamb first, or a pair of leaves, one at each (BoneDoors says the order), each with its top lower by a little more if none folds back flat), a way counting only where each leaf at rest stands out of every room's walking space (a body's width round it), every threshold and off the plot's edges (RestsClear); the first whose every leaf folds back flat (or, swung out, stands square to its doorway: enough), else the one whose least swing is widest, worked out once the recipe is whole, the first time its leaves are asked for; a store's never opens; with it its latch cord (moves with the leaf, hung out on its street face while it is shut and unlocked; Open draws it without; As draws it open, shut with its cord out, or shut and barred, a store's always barred) and its locked sign from outside (a bar across the doorway, the building's frame). OverTheStreet is how far its swing comes nearer the street than its doorway's face (inward) or the plot's street edge (outward). Plain sums: the Unity half swings the leaf and gives it its collider.
 public sealed class KitLeaf
 {
+    public enum Drawn { Open, Shut, Barred }
+
     public const float Gap = 0.02f, Step = 2.5f, Most = 180f, Along = 0.1f, Up = 0.15f, Edge = 0.01f, Around = 0.15f;
 
     public readonly KitRecipe leaf;
@@ -48,7 +50,18 @@ public sealed class KitLeaf
         foreach (var s in cord) yield return Mirrored(s).Moved(by, hinge, -1);
     }
 
-    public IEnumerable<KitSolid> Open => At(opens, false);
+    public IEnumerable<KitSolid> Open => As(Drawn.Open);
+
+    public IEnumerable<KitSolid> As(Drawn d)
+    {
+        if (store || d == Drawn.Barred)
+        {
+            foreach (var s in At(0f, false)) yield return s;
+            foreach (var s in bar) yield return s;
+            yield break;
+        }
+        foreach (var s in d == Drawn.Open ? At(opens, false) : At(0f, true)) yield return s;
+    }
 
     public IEnumerable<KitSolid> Shut => At(0f);
 
