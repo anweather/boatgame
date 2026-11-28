@@ -143,3 +143,9 @@ the sea, `CliffBack` to `CliffBackMost` back from the edge, the ground under the
 cliff, road, street, plot and water, a cliff's edge before it on its facing and the sea within `CliffAcross` below;
 the outlying houses still outside), `AnEndBelowACliffWhoseTopFallsToALowShoreHasNoCliffTopTower` (Tonos), and C52's to
 C58's as before: 20 of 20 (10 minutes with the long ones).
+
+Run on this branch (cloud, .NET 8, no Unity): `CityWallTests` 20 of 20 with the long ones; the plan's long tests with no
+kept number moved: `CityPlanTests`, `CityOpenTests`, `CityShoreTests`, `CityMajorsTests`, `CityYardTests`,
+`CityThemesTests`, `CityHouseFormsTests`, `PeopleCityTests`, `TalkCityTests` and `CityBuildingsTests`, 88 of 88 (47
+minutes); `node tools/check/picked.mjs origin/task/C58-wall-both-flanks --run` (18 projects of 21, 1,008 tests, and the
+tools' tests: 269 pass, 0 fail, 20 skipped); `node tools/work/lint.mjs`: no errors.
