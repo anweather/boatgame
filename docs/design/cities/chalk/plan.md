@@ -116,9 +116,18 @@ the chalk city's.
 
 It is the one plan that is a street before it is anything else: every other city follows a ground (a contour, a dike, a
 rib, a girth, a cliff, a cap, a tide, a raft). Here the plots are what is laid, square and even, with a back lane
-behind every row, and when the city is full it builds on the back lanes too. The bank and its gates are its own too: of
-the nine layouts only the chalk city's lays a bank (`plan.bank`, in `CityLayouts.Chalk`), so it is the one city with a
-wall round it and its name over its gates.
+behind every row, and when the city is full it builds on the back lanes too. The bank and its gates are its own too:
+since C52 it and the bone city are the two cities with an edge laid round their land side (`plan.wall`), the chalk
+city's a bank and ditch with its name over each major road's gate (below).
+
+## Its bank and ditch (C52)
+
+The bank (`CityWalls.Chalk`, proposed in `architecture.md`) runs round the city's built ground on its land side only,
+from shore to shore: 4 m clear of every plot, 10 m or more off the water, never along the quay, the yard or a beach,
+moved out to a ridge's crest or a cliff within 20 m. A gate where a road leaves. At Rik (seed 1): 2,346 m in one run
+from the south-west shore round to the east, 4 gates (its major road's 12.3 m, and three island paths), 0 m within
+10 m of the water, no plot crossed. Of twelve chalk cities, ten have one (892 to 2,346 m); Ran and Zer, whose built
+ground meets the water all round or nearly, have none. `docs/design/studies/C52/`.
 
 ## From above
 

@@ -54,6 +54,16 @@ stood side-on only because no deeper form fitted) and 6 **play greens** of 3 or 
 (proposed in `architecture.md`, not yet ruled). Side-on is 41 of the 222 rib houses (61 before); the middle walk between
 two doors 1.27 times the straight line (1.34 before). `docs/design/studies/C50/`.
 
+## The rib wall (C52)
+
+A rib wall (`CityWalls.Bone`, the recipe `City/BoneWall.cs`; proposed in `architecture.md`) runs round the city's built
+ground on its land side only, from shore to shore: 4 m clear of every plot, 10 m or more off the water, never along the
+quay, the yard or a beach, moved out to a ridge's crest or a cliff within 20 m; a great jaw gate where a road leaves,
+and the old jaw gate at the market's way in goes to them. In Mawas (seed 13): 1,823 m in one run from the western spit
+round the inland side to the eastern beach, 2 gates on the paths south-east, 0 m within 10 m of the water, no plot
+crossed. Of twelve bone cities, ten have one (497 to 1,823 m); Woval and Zenowal, whose built ground meets the water
+all round or nearly, have none. `docs/design/studies/C52/`.
+
 ## Major roads, minor streets and lanes
 
 - **Major roads** (12 m wide, never steeper than 1 in 12): the spine, from the tail through the market to the skull

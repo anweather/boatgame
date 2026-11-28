@@ -120,3 +120,14 @@ Where a city has room for more houses than it needs, up to about one house plot 
 sixty homes has one play green of three or four house plots (`CityOpen`, `docs/design/studies/C50/`): its open plots are
 kitchen gardens, apple garths, hurdle folds at the edge and drying greens; its play green is bare (the guide names no
 play things: proposed, an oak see-saw on a flint block and a hurdle maze).
+
+## The bank and its gates (C52; proposed, not yet ruled)
+
+The plan's "a bank round it with gates" (`chalk.plan`), laid since C52 round the city's landward side only, from shore
+to shore (`CityPlan.wall`, `CityWalls.Chalk`), proposed for the owner: a turf bank 4 m across at its foot and 1.4 m
+high, a quickset hawthorn hedge along its top to 2.4 m (the hawthorn is the downs' hedges' and the bank's quickset,
+`materials.md`), a ditch 3 m wide and 1.2 m deep outside it; where a road goes out, a gap with a flint pier with chalk
+corners 1.2 m wide either side and an oak field gate on each, stood open (gates that shut are not in the game). It keeps
+the downs' sheep out of the kitchen gardens and apple garths, and the city's name and white horse hang over the gate of
+every major road. Nothing stands within 4 m of the bank's foot inside. No kit recipe yet: the bank is drawn by the
+ground (an earthwork, not a building).

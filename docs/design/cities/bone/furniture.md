@@ -54,7 +54,8 @@ No other city has these (its pieces of its own, C33, each with where it stands a
   fight with, a thing thrown, and puts it back in the rack.
 - **The jaw gate.** A whale's whole jaw stood up as an arch over the mouth of the lane from the beach to the rib hall,
   and at the market's way in. You walk under it into the lane; a hand touches its bone for the whalers' luck before a
-  hunt.
+  hunt. Since C52 a city with a rib wall has its jaw gates where its roads go out through the wall (the great jaw
+  gate, `BoneWall`, `architecture.md`), not at the market's way in.
 
 Its common pieces keep a shape no other city's has: the vertebra chair with its spine for a back, the rib saddle sat
 astride by two in the rib hall (where the city listens at night), the rib cradle bed (proposed: it rocks a little on
