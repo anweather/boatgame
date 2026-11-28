@@ -197,3 +197,10 @@ The proposed budget, for the owner:
    already have one at dusk), or should the hut grow to 5 x 7 m so a hearth and two sleeping places fit?
 3. Should beds, tables and benches stop a walker (colliders), or stay walk-through as the street furniture is?
 4. The proposed budget: furnishings drawn within 24 m only, at most 80,000 triangles in view. Is that the right reach?
+
+## Checks run (cloud, .NET 8, no Unity)
+
+- `node tools/check/picked.mjs d4634c04 --run`: every test project (the module map changed with the three new files,
+  so the whole set): 21 of 21 passed, no failures; the tools' tests 269 passed, 0 failed, 20 skipped; 4 min 10 s on 4 cores.
+- The long `KitFurnishTests.NoTwoOfTwentyRoomsOfAKindAreAlike` (20 rooms of every walled kind): passed, 19 s.
+- `node tools/work/lint.mjs`: no errors.
