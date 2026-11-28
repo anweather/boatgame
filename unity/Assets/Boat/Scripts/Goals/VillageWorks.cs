@@ -21,7 +21,7 @@ public sealed class WorkPlan
 
 public sealed class VillageWorks
 {
-    public const int SmokesADay = 12, LoomTimes = 2, LonghouseRoom = 12, ShedDivides = 2, UpkeepMilli = 10, IdleAfterDays = 5;
+    public const int SmokesADay = 12, LoomTimes = 2, LonghouseRoom = 3, ShedDivides = 2, UpkeepMilli = 10, IdleAfterDays = 5;
 
     public static readonly WorkPlan[] Ladder =
     {

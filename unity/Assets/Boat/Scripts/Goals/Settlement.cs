@@ -27,9 +27,11 @@ public sealed class Settlement
 {
     public const int CoinsEach = 20, StartStockEach = 2;
 
+    public static readonly int[] CountsTimes = { 1, 1, 2, 4, 1, 1 };
+
     public static readonly int[] JobShareInHundredths = { 25, 20, 10, 8, 12, 8, 7, 10 };
 
-    static readonly int[][] Sizes = { new[] { 1, 1 }, new[] { 4, 8 }, new[] { 14, 24 }, new[] { 36, 48 }, new[] { 150, 400 }, new[] { 600, 1500 } };
+    static readonly int[][] Sizes = { new[] { 1, 1 }, new[] { 4, 8 }, new[] { 7, 12 }, new[] { 9, 12 }, new[] { 150, 400 }, new[] { 180, 450 } };
 
     public readonly int place;
     public readonly SettlementKind kind;
@@ -45,17 +47,23 @@ public sealed class Settlement
         this.place = place;
         this.kind = kind;
         this.people = System.Math.Max(1, people);
-        jobs = JobsOf(this.people);
+        jobs = JobsOf(Counted);
         this.fish = Distinct(fish, _ => true);
         var all = Distinct(goods, g => System.Array.IndexOf(this.fish, g) < 0);
         crops = System.Array.FindAll(all, Goods.Food);
         wares = System.Array.FindAll(all, g => !Goods.Food(g));
-        chest.coins = this.people * CoinsEach;
-        foreach (var g in this.fish) chest.Add(g, System.Math.Max(this.people * StartStockEach, Market.NeedAWeek(this, g)));
-        foreach (var g in all) chest.Add(g, System.Math.Max(this.people * StartStockEach, Market.NeedAWeek(this, g)));
+        chest.coins = StartCoins;
+        foreach (var g in this.fish) chest.Add(g, System.Math.Max(Counted * StartStockEach, Market.NeedAWeek(this, g)));
+        foreach (var g in all) chest.Add(g, System.Math.Max(Counted * StartStockEach, Market.NeedAWeek(this, g)));
         for (int k = 0; k < Market.WantedCount; k++)
             if (chest.Has(Market.Wanted(k)) == 0) chest.Add(Market.Wanted(k), Market.NeedAWeek(this, Market.Wanted(k)));
     }
+
+    public int CountsFor => CountsTimes[(int)kind];
+
+    public int Counted => people * CountsFor;
+
+    public int StartCoins => Counted * CoinsEach;
 
     public static Settlement Make(int worldSeed, int place, SettlementKind kind, IEnumerable<string> goods, IEnumerable<string> fish) => new(place, kind, PeopleOf(worldSeed, place, kind), goods, fish);
 
@@ -101,7 +109,7 @@ public sealed class Settlement
     {
         if (more <= 0) return;
         people += more;
-        jobs = JobsOf(people);
+        jobs = JobsOf(Counted);
     }
 
     public bool Has(VillageWork work) => works != null && works.Working(work);

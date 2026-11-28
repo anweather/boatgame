@@ -61,7 +61,7 @@ public sealed class Economy
         }
     }
 
-    public int Rich(Settlement s) => richMilli <= 0 ? int.MaxValue : (int)((long)s.people * Settlement.CoinsEach * richMilli / Milli);
+    public int Rich(Settlement s) => richMilli <= 0 ? int.MaxValue : (int)((long)s.StartCoins * richMilli / Milli);
 
     public int Orders(Settlement buyer, Settlement seller)
     {
@@ -90,7 +90,7 @@ public sealed class Economy
         return bought;
     }
 
-    public int Reserve(Settlement s) => (int)((long)s.people * Settlement.CoinsEach * reserveMilli / Milli);
+    public int Reserve(Settlement s) => (int)((long)s.StartCoins * reserveMilli / Milli);
 
     public int Spare(Settlement s) => s == null ? 0 : System.Math.Max(0, s.chest.coins - Reserve(s));
 
@@ -159,11 +159,11 @@ public sealed class Economy
         foreach (var g in new List<string>(c.goods.Keys))
         {
             int uses = Market.UsesMilli(g);
-            if (uses > 0) c.Take(g, System.Math.Min(c.Has(g), (s.people * uses + Market.Milli - 1) / Market.Milli));
+            if (uses > 0) c.Take(g, System.Math.Min(c.Has(g), (s.Counted * uses + Market.Milli - 1) / Market.Milli));
         }
         foreach (var g in new List<string>(c.goods.Keys))
         {
-            int most = System.Math.Max(System.Math.Max(StockMost, s.people * StockMostEach), Market.NeedAWeek(s, g) * WeeksKept);
+            int most = System.Math.Max(System.Math.Max(StockMost, s.Counted * StockMostEach), Market.NeedAWeek(s, g) * WeeksKept);
             if (c.Has(g) > most) c.Take(g, c.Has(g) - most);
         }
     }
@@ -179,7 +179,7 @@ public sealed class Economy
         foreach (var g in s.chest.goods.Keys)
             if (s.Eats(g)) foods.Add(g);
         foods.Sort((x, y) => s.Stock(x) != s.Stock(y) ? s.Stock(y).CompareTo(s.Stock(x)) : string.CompareOrdinal(x, y));
-        int hungry = s.people * Market.EatsMilli / Market.Milli;
+        int hungry = s.Counted * Market.EatsMilli / Market.Milli;
         foreach (var g in foods)
         {
             int ate = System.Math.Min(hungry, s.Stock(g));

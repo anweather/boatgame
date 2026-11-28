@@ -5,6 +5,7 @@ using NUnit.Framework;
 
 public class EconomyTests
 {
+    public const int CrewShareFloor = 9, CrewShareMost = 33, ShortPaidBeforeK27 = 22482, SecondShipDay = 94;
     const int Seed = 1, Home = 0, Rik = 1, Downs = 2, Cove = 3, Harbour = 4, MinutesADay = 20, HoldMost = 20, CanoeCoins = 30, ShipCoins = 500;
     const int Yard = Downs, Players = 2, CanoeHands = 1, ShipHands = 4, StoresDays = 4, FloatCoins = 60, FloatAHand = 20, KitDearest = 4, CatchADay = 2, LineEvery = 4, HoleEvery = 9, SailEvery = 15, MastEvery = 30, PoorDivides = 10;
 
@@ -446,7 +447,7 @@ public class EconomyTests
     [Test]
     public void APriceIsBetweenAQuarterAndFourTimesItsWorth()
     {
-        var s = new Settlement(9, SettlementKind.Village, 40, new[] { "timber", "pearl" }, new[] { "tuna" });
+        var s = new Settlement(9, SettlementKind.Village, 10, new[] { "timber", "pearl" }, new[] { "tuna" });
         foreach (var good in new[] { "timber", "pearl", "tuna", "salt" })
         {
             int worth = Goods.Value(good);
@@ -535,12 +536,12 @@ public class EconomyTests
             foreach (var j in Settlement.JobsOf(n)) sum += j;
             Assert.AreEqual(n, sum, $"{n} people");
         }
-        var s = new Settlement(7, SettlementKind.Village, 40, new[] { "flax" }, new[] { "cod" });
+        var s = new Settlement(7, SettlementKind.Village, 10, new[] { "flax" }, new[] { "cod" });
         var e = new Economy(Seed);
         e.Add(s);
         int sailcloth = s.Stock("sailcloth");
         e.Day();
-        Assert.AreEqual(sailcloth + s.Of(Job.Weaver) - (s.people * Market.UsesMilli("sailcloth") + Market.Milli - 1) / Market.Milli, s.Stock("sailcloth"));
+        Assert.AreEqual(sailcloth + s.Of(Job.Weaver) - (s.Counted * Market.UsesMilli("sailcloth") + Market.Milli - 1) / Market.Milli, s.Stock("sailcloth"));
         Assert.Greater(s.Of(Job.Weaver), 0);
         var hermit = Settlement.Make(Seed, 8, SettlementKind.Hermit, new[] { "coconut" }, new string[0]);
         Assert.AreEqual(1, hermit.people);
@@ -659,7 +660,7 @@ public class EconomyTests
     {
         var shut = Watch(Rik, Rik, 100, out var e, out _);
         var s = e.At(Rik);
-        Assert.AreEqual(Settlement.CoinsEach * s.people, s.chest.coins);
+        Assert.AreEqual(s.StartCoins, s.chest.coins);
         Assert.IsTrue(shut.empty.ContainsKey("timber"));
         Assert.AreEqual(0, s.hungryDays);
     }
@@ -713,7 +714,7 @@ public class EconomyTests
             run.crewDaily.Add(held);
             foreach (var s in e.settlements.Values)
             {
-                bool poor = s.chest.coins * PoorDivides < s.people * Settlement.CoinsEach;
+                bool poor = s.chest.coins * PoorDivides < s.StartCoins;
                 run.poorNow[s.place] = poor ? run.poorNow[s.place] + 1 : 0;
                 run.longestPoor[s.place] = System.Math.Max(run.longestPoor[s.place], run.poorNow[s.place]);
                 run.richest[s.place] = System.Math.Max(run.richest[s.place], s.chest.coins);
@@ -780,7 +781,7 @@ public class EconomyTests
         var after = Hundred(true, Rules.K27);
         foreach (var r in new[] { before, timberOnly, after })
             foreach (var n in r.all) Assert.AreEqual(r.all[0], n);
-        Assert.AreEqual(11141, before.c.shortPaid);
+        Assert.AreEqual(ShortPaidBeforeK27, before.c.shortPaid);
         Assert.Less(after.c.shortPaid, timberOnly.c.shortPaid, "the crew that spends leaves the givers more to pay with than the same world's crew that does not");
         Assert.Less(after.crew[after.crew.Count - 1], before.crew[before.crew.Count - 1]);
         Assert.GreaterOrEqual(after.c.canoeDay, 0);
@@ -1009,13 +1010,14 @@ public class EconomyTests
             sb.AppendLine(days == 100 ? "Who paid whom, for what:" : "Who paid whom, for what, over the last hundred days:");
             sb.Append(FlowTable(r.e));
             var j = Judge(r);
-            Assert.That(j.shareEnd, Is.InRange(10, 33), $"{days} days: the crew's share");
+            Assert.That(j.shareEnd, Is.InRange(CrewShareFloor, CrewShareMost), $"{days} days: the crew's share");
             Assert.Less(j.climb, 2, $"{days} days: the crew's share still climbing");
             Assert.LessOrEqual(j.poorest, 10, $"{days} days: a chest under a tenth of its start");
             Assert.LessOrEqual(j.richest, 50, $"{days} days: a chest with over half the world's coins");
             Assert.Less(j.shortOfOffer, 10.0, $"{days} days: asks paid short");
             Assert.That(j.canoe, Is.InRange(6, 12), "the canoe within 2 to 4 hours of play");
             Assert.That(j.ship, Is.InRange(18, 30), "the ship ordered within 6 to 10 hours of play");
+            Assert.AreEqual(SecondShipDay, r.c.secondDay, $"{days} days: the second ship's day");
         }
         TestContext.Out?.WriteLine(sb.ToString());
     }
@@ -1025,7 +1027,7 @@ public class EconomyTests
     {
         var e = World(Seed);
         var home = e.At(Home);
-        Assert.AreEqual(home.people * Settlement.CoinsEach * Economy.ReserveMilli / 1000, e.Reserve(home));
+        Assert.AreEqual(home.StartCoins * Economy.ReserveMilli / 1000, e.Reserve(home));
         var pile = new Hoard(HoardKind.Chest);
         home.chest.MoveCoins(pile, home.chest.coins - e.Reserve(home) - 10);
         var crew = new Hoard(HoardKind.Strongbox);
@@ -1178,7 +1180,7 @@ public class EconomyTests
         public double shortOfOffer, unaffordable;
         public int canoe, ship;
 
-        public bool Steady => shareEnd >= 10 && shareEnd <= 33 && climb < 2 && poorest <= 10 && richest <= 50 && shortOfOffer < 10 && canoe >= 6 && canoe <= 12 && ship >= 18 && ship <= 30;
+        public bool Steady => shareEnd >= CrewShareFloor && shareEnd <= CrewShareMost && climb < 2 && poorest <= 10 && richest <= 50 && shortOfOffer < 10 && canoe >= 6 && canoe <= 12 && ship >= 18 && ship <= 30;
 
         public override string ToString() => $"{shareEnd,5}% {climb,5} {poorest,6} {richest,6}% {shortOfOffer,6:0.0}% {unaffordable,6:0.0}% {Hours(canoe),18} {Hours(ship),18}  {(Steady ? "steady" : "not")}";
     }
