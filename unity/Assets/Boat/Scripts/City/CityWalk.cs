@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A scripted walk through the city in its own scene (C38; tools/measure/city/city.mjs --walk): the player walks a list of points on the ground (the core's route, CityNetwork.Route), looking at the next and moving ahead until within Reached of it; counts the metres walked over the ground, the samples off the streets (not on the city's bare ground, IslandPlan.bare: CityBare) and in the water (swimming), and stops as stuck when it has moved under StuckUnder in StuckFor seconds. A game started with -city-walk walks the city's route (RouteOf: from the quay by the core's route to the place farthest from the market and on to the place farthest from that) once it has arrived, and logs the end with the slowest frame since arriving (CITY WALK). One started with -city-stand instead stands (flown), at noon (StandHour) once the city's people are made, on the main street's middle, 300 m off the quay's end and in the market, StandFor seconds each after StandSettle, and logs each one's frames and its people in view (CITY STAND); one started with -city-walk-street walks the route's first StreetMetres to a street and then says every SaysEvery where it stands and where it sees each other player (CITY STREET; tools/make/net.mjs's citywalk, two players walking to the same street); one started with -city-sail carries the raft, the player aboard, once round the island SailOff past its ground at SailSpeed, looking at the city, and logs the frames (CITY SAIL).
+// A scripted walk through the city in its own scene (C38; tools/measure/city/city.mjs --walk): the player walks a list of points on the ground (the core's route, CityNetwork.Route), looking at the next and moving ahead until within Reached of it; counts the metres walked over the ground, the samples off the streets (not on the city's bare ground, IslandPlan.bare: CityBare) and in the water (swimming), and stops as stuck when it has moved under StuckUnder in StuckFor seconds. A game started with -city-walk walks the city's route (RouteOf: from the quay by the core's route to the place farthest from the market and on to the place farthest from that) once it has arrived, and logs the end with the slowest frame since arriving (CITY WALK). One started with -city-stand instead stands (flown), at noon (StandHour) once the city's people are made, on the main street's middle, 300 m off the quay's end and in the market, StandFor seconds each after StandSettle, and logs each one's frames and its people in view (CITY STAND); one started with -city-walk-street walks the route's first StreetMetres to a street and then says every SaysEvery where it stands and where it sees each other player (CITY STREET; tools/make/net.mjs's citywalk, two players walking to the same street); WalkInto (C59; city.mjs --walk-in) walks into one of each kind made to be entered nearest the market (a rib house by each form) from OutsideBy before its door, through the door to its room's middle, against its back and side walls for PushFor each and out again, as a player's own feet go, and logs each (CITY WALK IN): stuck before a mark, or through a wall (the feet more than PastMost outside its rooms and thresholds); one started with -city-sail carries the raft, the player aboard, once round the island SailOff past its ground at SailSpeed, looking at the city, and logs the frames (CITY SAIL).
 public class CityWalk : MonoBehaviour
 {
     public const float Reached = 1.6f, StuckFor = 6f, StuckUnder = 0.5f, SampleEvery = 0.5f;
@@ -212,6 +212,133 @@ public class CityWalk : MonoBehaviour
             Debug.Log("CITY STAND " + name + "'s costs: " + string.Join("\n", rows, 0, Mathf.Min(rows.Length, 14)));
         }
         Debug.Log("CITY STAND done");
+    }
+
+    public static int walkedIn, walkedInFailed;
+    public static readonly List<string> walkedInSaid = new();
+    public static bool walkingIn;
+    public const float InReached = 0.3f, InPast = 0.25f, InFor = 15f, PushFor = 2.5f, OutsideBy = 1.8f;
+
+    public static System.Collections.IEnumerator WalkInto(CityScene c)
+    {
+        walkingIn = true;
+        walkedIn = walkedInFailed = 0;
+        walkedInSaid.Clear();
+        var s = Sailor.Mine;
+        var chosen = new Dictionary<string, CityBlocks.Laid>();
+        float near = float.MaxValue;
+        foreach (var k in c.Blocks.kits)
+        {
+            if (!k.recipe.Walled || k.recipe.thresholds.Count == 0) continue;
+            string kind = k.recipe.type + (KitBlueprints.Has(k.recipe.type) ? " " + (k.recipe.variant.tall * 2 + k.recipe.variant.extra) : "");
+            float d = (new Vector2(k.corner.x, k.corner.z) - c.Plan.market).sqrMagnitude;
+            if (!chosen.TryGetValue(kind, out var had) || d < (new Vector2(had.corner.x, had.corner.z) - c.Plan.market).sqrMagnitude) chosen[kind] = k;
+            near = Mathf.Min(near, d);
+        }
+        foreach (var (kind, k) in chosen)
+        {
+            if (s == null) break;
+            var r = k.recipe;
+            var front = new Vector2(-(k.turn * Vector3.forward).x, -(k.turn * Vector3.forward).z);
+            Vector3 At(float x, float z)
+            {
+                var p = CityBlocks.Placed(r, k.corner, front, k.mirrored, x, z);
+                return c.World(new Vector3(p.x, c.GroundLocal(p), p.y));
+            }
+            var ways = new List<KitRoom>(r.thresholds);
+            ways.Sort((a, b) => a.lo.z.CompareTo(b.lo.z));
+            var t = ways[0];
+            float tx = (t.lo.x + t.hi.x) * 0.5f;
+            var big = r.rooms.Find(q => q.walled);
+            foreach (var q in r.rooms)
+                if (q.walled && (q.hi.x - q.lo.x) * (q.hi.z - q.lo.z) > (big.hi.x - big.lo.x) * (big.hi.z - big.lo.z)) big = q;
+            var outside = At(tx, t.Face - OutsideBy);
+            var steps = new List<(Vector3, string, Vector3)>();
+            foreach (var w in ways) steps.Add((At((w.lo.x + w.hi.x) * 0.5f, w.hi.z + InPast), "the door", Vector3.zero));
+            var inDoor = steps[steps.Count - 1].Item1;
+            var mid = At(big.Middle.x, big.Middle.z);
+            float Past()
+            {
+                var f = s.transform.position - c.World(Vector3.zero);
+                var d = new Vector2(f.x - k.corner.x, f.z - k.corner.z);
+                var side = new Vector2(front.y, -front.x);
+                float x = -Vector2.Dot(d, side), z = -Vector2.Dot(d, front);
+                if (k.mirrored) x = r.frontage - x;
+                float most = float.MaxValue;
+                foreach (var q in r.rooms) most = Mathf.Min(most, Off(q, x, z));
+                foreach (var q in r.thresholds) most = Mathf.Min(most, Off(q, x, z));
+                return most;
+            }
+            s.TestMove(Vector2.zero);
+            s.Fly(false);
+            var look = mid - outside;
+            s.Strand(outside, Mathf.Atan2(look.x, look.z) * Mathf.Rad2Deg);
+            float settle = GameClock.Time + 1f;
+            while (GameClock.Time < settle) yield return null;
+            bool ok = true;
+            float past = 0f;
+            string where = "";
+            steps.AddRange(new (Vector3, string, Vector3)[] { (mid, "the room's middle", Vector3.zero), (mid, "the back wall", (mid - outside).normalized * 20f), (mid, "a side wall", Vector3.Cross(Vector3.up, mid - outside).normalized * 20f), (mid, "the other side wall", -Vector3.Cross(Vector3.up, mid - outside).normalized * 20f), (inDoor, "the door", Vector3.zero) });
+            for (int w = ways.Count - 2; w >= 0; w--) steps.Add((At((ways[w].lo.x + ways[w].hi.x) * 0.5f, ways[w].hi.z + InPast), "the door", Vector3.zero));
+            steps.Add((outside, "outside", Vector3.zero));
+            foreach (var (to, name, push) in steps)
+            {
+                var target = to + push;
+                s.TestLook(() => target + Vector3.up * 1.6f);
+                s.TestMove(Vector2.up);
+                float until = GameClock.Time + (push != Vector3.zero ? PushFor : InFor);
+                bool got = push != Vector3.zero;
+                while (GameClock.Time < until)
+                {
+                    yield return null;
+                    if (name != "outside" && name != "the door") past = Mathf.Max(past, Past());
+                    var f = s.transform.position;
+                    if (push == Vector3.zero && new Vector2(f.x - to.x, f.z - to.z).magnitude < InReached) { got = true; break; }
+                }
+                s.TestMove(Vector2.zero);
+                if (push != Vector3.zero)
+                {
+                    s.TestLook(() => mid + Vector3.up * 1.6f);
+                    s.TestMove(Vector2.up);
+                    float back = GameClock.Time + InFor;
+                    while (GameClock.Time < back && new Vector2(s.transform.position.x - mid.x, s.transform.position.z - mid.z).magnitude >= InReached) yield return null;
+                    s.TestMove(Vector2.zero);
+                }
+                if (!got)
+                {
+                    ok = false;
+                    var f = s.transform.position - c.World(Vector3.zero);
+                    var d = new Vector2(f.x - k.corner.x, f.z - k.corner.z);
+                    var side = new Vector2(front.y, -front.x);
+                    float x = -Vector2.Dot(d, side), z = -Vector2.Dot(d, front);
+                    if (k.mirrored) x = r.frontage - x;
+                    where = string.Format(System.Globalization.CultureInfo.InvariantCulture, "stuck before {0} at ({1:0.00}, {2:0.00}) in its plot, feet {3:0.00} m over its floor, the door's threshold from {4:0.00} to {5:0.00}", name, x, z, f.y - k.corner.y, t.lo.z, t.hi.z);
+                    break;
+                }
+            }
+            if (past > PastMost)
+            {
+                ok = false;
+                where = string.Format(System.Globalization.CultureInfo.InvariantCulture, "through a wall ({0:0.00} m past it)", past);
+            }
+            walkedIn++;
+            if (!ok) walkedInFailed++;
+            var line = string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY WALK IN {0}: {1}; {2:0.00} m past its walls at most; its floor {3:0.00} m over the ground before its door", kind, ok ? "in, held by its walls, out" : where, past, k.corner.y + t.lo.y - c.GroundLocal(CityBlocks.Placed(r, k.corner, front, k.mirrored, tx, t.Face - 0.3f)));
+            walkedInSaid.Add(line);
+            Debug.Log(line);
+        }
+        s?.TestLook(() => null);
+        s?.TestMove(Vector2.zero);
+        Debug.Log(string.Format("CITY WALK IN done: {0} walked, {1} failed", walkedIn, walkedInFailed));
+        walkingIn = false;
+    }
+
+    public const float PastMost = 0.1f;
+
+    static float Off(KitRoom q, float x, float z)
+    {
+        float ux = Mathf.Max(0f, Mathf.Max(q.lo.x - x, x - q.hi.x)), uz = Mathf.Max(0f, Mathf.Max(q.lo.z - z, z - q.hi.z));
+        return Mathf.Sqrt(ux * ux + uz * uz);
     }
 
     public static CityWalk Begin(List<Vector3> way)

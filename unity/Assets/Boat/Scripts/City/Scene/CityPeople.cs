@@ -60,7 +60,7 @@ public class CityPeople : MonoBehaviour
     {
         scene = city;
         var plan = city.Plan;
-        CityFaces.People?.Prepare(plan, city.seed, CityFaces.Islands != null ? CityFaces.Islands.Key : 0, city.Blocks?.stallsDrawn);
+        CityFaces.People?.Prepare(plan, city.seed, CityFaces.Islands != null ? CityFaces.Islands.Key : 0, city.Blocks?.stallsDrawn, city.Blocks?.floors);
         Materials();
         farMesh = PeopleShapes.Far("Person far");
     }

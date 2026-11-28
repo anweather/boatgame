@@ -454,6 +454,29 @@ islandmaker boats talk goals` (talk and goals for its people, C57); `menu` uses 
 - **Not done:** the weather (`DaySky`) is always fair; no faces; at 18:00 the city's lanes empty within a few game
   minutes; no child plays on a play green at noon or mid-afternoon in Mawas (they play on the open plots).
 
+## Made to be entered (C59, the user: "let's do that now before we get too far on chalk buildings")
+
+The rule is the kit's (`unity/docs/building-kit.md`, the `city-kind` skill's "A building is made to be entered"); here
+is what the city does with it.
+
+- **Collider:** a recipe with a walled room (`KitRecipe.Walled`) has no box and no hidden mesh collider: its shell
+  (`KitShell.Of`) is laid as box colliders on one object a building (`CityHouses`, "Shell, <type>"), each wall's top
+  kept within `CityBlocks.LookDown` (2.9 m) of the lowest ground under it (a walker looks down from 3 m over its feet: a
+  wall whose top is higher than that is walked through, as every block's box was, the player's feet finding the ground
+  by a ray from 3 m up) and at least `ShellLeast` over the floor. The floor slabs reach `KitShell.FloorUnder` under the
+  walls: a crack of part of a cell between a wall and a floor dropped a foot to the ground under it and held it there.
+  An open recipe with no walled room keeps its hidden plain-bone mesh collider.
+- **Floor and door:** the floor is raised to clear the drawn ground under its rooms and thresholds (`RoomGround`,
+  `OverRoom`), so C51's 0.3 m at the front can be more (`raised`, `raisedMost`); from each door a ramp of the floor's
+  stuff runs down at `RampGrade` to `RampSink` under the ground where it ends (`ramps`, `rampMost`), with a collider: a
+  walker cannot step up more than about 8 cm in a frame.
+- **Far shape:** the rooms' floors and loft slats (`KitRecipe.within`) are in the near tiles only (`leavesWithin`).
+- **People:** each walled building's rooms are kept (`CityBlocks.floors`) and handed to the town's ground
+  (`TownGround.indoors`, and `TalkBox.inside` on its footprint) when the people are prepared; no one is stood indoors yet.
+- **The walk in:** `city.mjs <folder> --walk-in` (`CityWalk.WalkInto`) walks the player's own feet from 1.8 m before
+  the door of one of each kind nearest the market (a rib house of each form), through each door to its walled room's
+  middle, against its back and side walls 2.5 s each and out again; `CITY WALK IN` a line each.
+
 ## Its frames and two players (C40, Mac builds)
 
 - **Measured by the build itself** (`CityWalk`, a measurer): `-city -city-stand` stands on the main street and 300 m off

@@ -20,9 +20,10 @@ public sealed class CityPeopleFace : ICityPeople
 
     public double World => GameClock.World;
 
-    public void Prepare(CityPlan plan, int seed, int key, IReadOnlyList<(Vector2 at, Vector2 facing)> stalls = null)
+    public void Prepare(CityPlan plan, int seed, int key, IReadOnlyList<(Vector2 at, Vector2 facing)> stalls = null, IReadOnlyList<(Vector2 building, Vector2 at, Vector2 front, float width, float depth)> floors = null)
     {
         var drawn = stalls != null ? new List<(Vector2 at, Vector2 facing)>(stalls) : null;
+        var rooms = floors != null ? new List<(Vector2 building, Vector2 at, Vector2 front, float width, float depth)>(floors) : null;
         if (making != null || plan == null) return;
         var shape = CityFaces.Islands?.Shape;
         int day = DayAt(GameClock.World);
@@ -35,6 +36,7 @@ public sealed class CityPeopleFace : ICityPeople
                 town.ground.stalls.Clear();
                 foreach (var (at, facing) in drawn) town.ground.stalls.Add(new TalkThing { at = at, facing = facing });
             }
+            if (rooms != null && town.ground != null) Indoors(town.ground, rooms);
             var folk = new Folk(town);
             var made = new CityCrowd(folk);
             made.Day(day);
@@ -43,6 +45,21 @@ public sealed class CityPeopleFace : ICityPeople
             said = string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0} people in {1}, the day {2} prepared", folk.people.Count, plan.name, day);
         });
         making.ContinueWith(t => { if (t.Exception != null) said = "failed: " + t.Exception.InnerException?.Message; });
+    }
+
+    public static void Indoors(TownGround g, List<(Vector2 building, Vector2 at, Vector2 front, float width, float depth)> rooms)
+    {
+        foreach (var (building, at, front, width, depth) in rooms)
+        {
+            var box = new TalkBox { at = at, front = front, width = width, depth = depth, what = "a room" };
+            g.indoors.Add(box);
+            foreach (var b in g.buildings)
+                if ((b.at - building).sqrMagnitude < 0.25f)
+                {
+                    b.inside.Add(box);
+                    break;
+                }
+        }
     }
 
     int DayAt(double world) => crowd != null ? (int)crowd.folk.talk.Day(world) : (int)new TalkSettings().Day(world);

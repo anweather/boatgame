@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A great city's buildings as plain shapes (C39): every plot of its plan (CityPlot) a block of its building's footprint (BuildingWidth by BuildingDepth, at the plot's Building, turned to its front) and its floors' height (FloorHigh a floor) standing on the lowest ground under it with its floor at the plan's (CityPlot.floor, raised to the shore's line by the water, C41; a step up to a door the floor lifts over the ground), with a roof (pitched along its frontage, flat on the great building and the market's) and a door on its front, the street the plan fronts it to; a type drawn from its kit recipe (FromRecipe, C44: the rib house) laid as that recipe instead, seeded by its place (a common type's blueprint and hand by KitBlueprints.Pick, none the same as a neighbour's of its type; another type mirrored by the seed), on its floor, each of its parts that stands on that floor carried down to the ground under it in its own stuff (CarryDown, C51: a bone as stacked vertebrae, kelp, baleen or a wall as itself; never a plain plinth), its box kept for the collider; a plot that holds water (a shipyard, a floating or wading building) a roof on posts and no walls, so the water stays open; the yard on the plan's slip (CitySlip, C42) an open shed down its bed, each post on its own ground, and the ship's cradle along her keel's line (keel blocks and shores). Mesh data in the island's frame, a skin each for walls, roofs and doors, and a box a block for its collider. How much of a block lies on a street (OnStreets, against each street's own width) is counted, to be none.
+// A great city's buildings as plain shapes (C39): every plot of its plan (CityPlot) a block of its building's footprint (BuildingWidth by BuildingDepth, at the plot's Building, turned to its front) and its floors' height (FloorHigh a floor) standing on the lowest ground under it with its floor at the plan's (CityPlot.floor, raised to the shore's line by the water, C41; a step up to a door the floor lifts over the ground), with a roof (pitched along its frontage, flat on the great building and the market's) and a door on its front, the street the plan fronts it to; a type drawn from its kit recipe (FromRecipe, C44: the rib house) laid as that recipe instead, seeded by its place (a common type's blueprint and hand by KitBlueprints.Pick, none the same as a neighbour's of its type; another type mirrored by the seed), on its floor, each of its parts that stands on that floor carried down to the ground under it in its own stuff (CarryDown, C51: a bone as stacked vertebrae, kelp, baleen or a wall as itself; never a plain plinth), its box kept for the collider, or for a building made to be entered (C59: KitRecipe.Walled) its shell's boxes (KitShell, held), each wall's top never over LookDown above the lowest ground under it, its floor raised to clear the ground under its rooms and a ramp of the floor's stuff from each door down to the ground before it, and its rooms' floors kept (floors) for the town's people; a plot that holds water (a shipyard, a floating or wading building) a roof on posts and no walls, so the water stays open; the yard on the plan's slip (CitySlip, C42) an open shed down its bed, each post on its own ground, and the ship's cradle along her keel's line (keel blocks and shores). Mesh data in the island's frame, a skin each for walls, roofs and doors, and a box a block for its collider. How much of a block lies on a street (OnStreets, against each street's own width) is counted, to be none.
 public sealed class CityBlocks
 {
     public const float FloorHigh = 3f, RoofPitch = 0.55f, DoorWide = 1.2f, DoorHigh = 2.2f, PostThick = 0.3f, OpenHigh = 5f, WadesUnder = 1.5f, FootSink = 0.5f, StepOver = 0.25f, StepDeep = 1.2f, ShedOver = 1f, ShedPostsEvery = 8f, CradleHigh = 0.6f, CradleEvery = 2f, CradleWide = 0.8f, CradleLong = 0.6f, ShoreEvery = 4f, ShoreHigh = 1.6f, ShoreThick = 0.25f;
@@ -42,7 +42,7 @@ public sealed class CityBlocks
             this.mirrored = mirrored;
         }
 
-        public bool WalkedInto => recipe.open;
+        public bool WalkedInto => recipe.open && !recipe.Walled;
     }
 
     public static readonly HashSet<string> FromRecipe = new() { "rib house", "kelp hut", "workshop", "rib hall", "rib bay market", "spine slip", "try-works", "baleen screen-house", "oil store", "kelp drying racks", "bone carver", "oil seller", "baleen maker", "fishmonger", "inn", "bone store", "bone garden", "fish landing" };
@@ -447,12 +447,30 @@ public sealed class CityBlocks
         if (recipe != null)
         {
             var corner = mid + front * (d * 0.5f) + side * (w * 0.5f);
+            if (recipe.Walled)
+            {
+                float under = RoomGround(recipe, new Vector3(corner.x, 0f, corner.y), front, mirrored, ground) + OverRoom - recipe.rooms[0].lo.y;
+                if (under > floorAt)
+                {
+                    raised++;
+                    raisedMost = Mathf.Max(raisedMost, under - floorAt);
+                    floorAt = under;
+                }
+            }
             kits.Add(new Laid(recipe, new Vector3(corner.x, floorAt, corner.y), Quaternion.LookRotation(new Vector3(-front.x, 0f, -front.y)), mirrored));
             Made(recipe, new Vector3(corner.x, floorAt, corner.y), front, mirrored);
             footOver = Mathf.Max(footOver, Over(recipe, new Vector3(corner.x, floorAt, corner.y), front, mirrored, ground));
             carried += CarryDown(recipe, new Vector3(corner.x, floorAt, corner.y), front, mirrored, ground);
             footGap = Mathf.Max(footGap, Gap(recipe, new Vector3(corner.x, floorAt, corner.y), front, mirrored, ground));
             top = floorAt + HighOf(recipe);
+            if (recipe.Walled)
+            {
+                Hold(recipe, new Vector3(corner.x, floorAt, corner.y), front, mirrored, ground);
+                Floors(p, recipe, new Vector3(corner.x, floorAt, corner.y), front, mirrored);
+                open++;
+                blocks.Add(new Block(new Vector3(mid.x, (foot + top) * 0.5f, mid.y), new Vector3(w, top - foot, d), yaw, true));
+                return;
+            }
             if (recipe.open)
             {
                 open++;
@@ -476,6 +494,95 @@ public sealed class CityBlocks
             steps++;
         }
         blocks.Add(new Block(new Vector3(mid.x, (foot + top) * 0.5f, mid.y), new Vector3(w, top - foot, d), yaw, false));
+    }
+
+    public const float OverRoom = 0.02f, RampSink = 0.1f, RampGrade = 0.45f, RampFrom = 0.03f, RampThick = 0.15f, RampBeside = 0.3f, LookDown = 2.9f, ShellLeast = 0.5f, ShellUnder = 0.5f, GroundEvery = 0.5f;
+
+    public readonly Dictionary<int, List<(Vector3 centre, Vector3 size, Quaternion turn)>> held = new();
+    public readonly List<(Vector2 building, Vector2 at, Vector2 front, float width, float depth)> floors = new();
+    public const int RampTries = 5;
+    public int raised, ramps;
+    public float raisedMost, rampMost;
+
+    static IEnumerable<Vector2> Over(KitRoom q)
+    {
+        for (float x = q.lo.x; ; x += GroundEvery)
+        {
+            float cx = Mathf.Min(x, q.hi.x);
+            for (float z = q.lo.z; ; z += GroundEvery)
+            {
+                float cz = Mathf.Min(z, q.hi.z);
+                yield return new Vector2(cx, cz);
+                if (cz >= q.hi.z) break;
+            }
+            if (cx >= q.hi.x) break;
+        }
+    }
+
+    public static float RoomGround(KitRecipe r, Vector3 corner, Vector2 front, bool mirrored, System.Func<Vector2, float> ground)
+    {
+        float most = float.MinValue;
+        foreach (var q in r.rooms)
+            foreach (var at in Over(q)) most = Mathf.Max(most, ground(Placed(r, corner, front, mirrored, at.x, at.y)));
+        foreach (var t in r.thresholds)
+        {
+            var inside = new KitRoom(new Vector3(t.lo.x, t.lo.y, Mathf.Max(t.lo.z, t.Face)), t.hi, true);
+            foreach (var at in Over(inside)) most = Mathf.Max(most, ground(Placed(r, corner, front, mirrored, at.x, at.y)));
+        }
+        return most;
+    }
+
+    void Hold(KitRecipe r, Vector3 corner, Vector2 front, bool mirrored, System.Func<Vector2, float> ground)
+    {
+        var list = new List<(Vector3, Vector3, Quaternion)>();
+        float Mx(float x) => mirrored ? r.frontage - x : x;
+        float floor = r.rooms[0].lo.y;
+        foreach (var b in KitShell.Of(r))
+        {
+            float lo = b.lo.y, hi = b.hi.y;
+            if (!b.floor)
+            {
+                float low = float.MaxValue;
+                for (int i = 0; i < 5; i++)
+                {
+                    float x = i == 4 ? (b.lo.x + b.hi.x) * 0.5f : (i & 1) == 0 ? b.lo.x : b.hi.x, z = i == 4 ? (b.lo.z + b.hi.z) * 0.5f : (i & 2) == 0 ? b.lo.z : b.hi.z;
+                    low = Mathf.Min(low, ground(Placed(r, corner, front, mirrored, x, z)) - corner.y);
+                }
+                hi = Mathf.Max(floor + ShellLeast, Mathf.Min(hi, low + LookDown));
+                lo = Mathf.Min(lo, low - ShellUnder);
+            }
+            list.Add((new Vector3(Mx((b.lo.x + b.hi.x) * 0.5f), (lo + hi) * 0.5f, (b.lo.z + b.hi.z) * 0.5f), new Vector3(b.hi.x - b.lo.x, hi - lo, b.hi.z - b.lo.z), Quaternion.identity));
+        }
+        string look = CityLooks.Stone;
+        foreach (var s in r.within) { look = s.look; break; }
+        foreach (var t in r.thresholds)
+        {
+            float tx = (t.lo.x + t.hi.x) * 0.5f, face = t.Face, drop = corner.y + t.lo.y - ground(Placed(r, corner, front, mirrored, tx, face - 0.2f));
+            if (drop < RampFrom) continue;
+            float run = Mathf.Max(0.4f, drop / RampGrade);
+            for (int i = 0; i < RampTries; i++)
+            {
+                drop = corner.y + t.lo.y - ground(Placed(r, corner, front, mirrored, tx, face - run)) + RampSink;
+                run = Mathf.Max(0.4f, drop / RampGrade);
+            }
+            float a = Mathf.Atan2(drop, run), len = Mathf.Sqrt(run * run + drop * drop) + 0.1f, wide = t.hi.x - t.lo.x + RampBeside * 2f;
+            var mid = new Vector3(tx, t.lo.y - drop * 0.5f - Mathf.Cos(a) * RampThick * 0.5f, face - run * 0.5f + Mathf.Sin(a) * RampThick * 0.5f);
+            var turn = Quaternion.Euler(-a * Mathf.Rad2Deg, 0f, 0f);
+            r.near.Add(new KitSolid(SolidShape.Box, look, 0, mid, new Vector3(wide, RampThick, len), turn, 0, 0f, BoneForm.Plain));
+            list.Add((new Vector3(Mx(mid.x), mid.y, mid.z), new Vector3(wide, RampThick, len), turn));
+            ramps++;
+            rampMost = Mathf.Max(rampMost, drop);
+        }
+        held[kits.Count - 1] = list;
+    }
+
+    void Floors(CityPlot p, KitRecipe r, Vector3 corner, Vector2 front, bool mirrored)
+    {
+        foreach (var q in r.rooms)
+        {
+            var at = Placed(r, corner, front, mirrored, (q.lo.x + q.hi.x) * 0.5f, (q.lo.z + q.hi.z) * 0.5f);
+            floors.Add((p.Building, at, front, q.hi.x - q.lo.x, q.hi.z - q.lo.z));
+        }
     }
 
     void Slipway(CityPlot p, CitySlip slip, System.Func<Vector2, float> ground)
