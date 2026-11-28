@@ -33,10 +33,10 @@ public sealed class CityGate
 public sealed class CityWallTower
 {
     public Vector2 at, facing;
-    public float high, wide, foot, ground, fromWater, carried;
+    public float high, wide, foot, ground, fromWater, carried, overSea, fromEdge, fromEnd;
     public IslandGround stands;
     public CityWallRun run;
-    public bool atStart, past;
+    public bool atStart, past, cliffTop;
 }
 
 public sealed class CityWallRun
@@ -152,6 +152,7 @@ public static class CityWalls
     public const float PastNear = 60f, PastReach = 150f, PastLongest = 400f, PastFromEnd = 8f, PastRunClear = 1.5f, PastShoreCost = 8f;
     public const int PastTakeMost = 4;
     public const float TurretShare = 1.5f;
+    public const float CliffBack = 2f, CliffBackMost = 12f;
     public const float MainClose = 10f, OutsideClear = 1f, FitMost = 6f, CutSlack = 1.5f, MainReach = 30f, MainShare = 0.25f, BeyondReach = 20f, HugSlack = 2f, HugShare = 0.5f, GateFromEnd = 20f, GateInReach = 40f, GateOut = 30f, GatePathReach = 150f, GateTurnCost = 200f, GateSteepCost = 500f;
     static readonly float[] LandwardTurns = { 0f, 30f, -30f };
 
@@ -253,8 +254,8 @@ public static class CityWalls
         foreach (var run in wall.runs)
             if (!run.closed)
             {
-                if (!wall.towers.Exists(t => t.run == run && t.atStart) && !AtATurret(wall, run.line[0])) wall.piers.Add(run.line[0]);
-                if (!wall.towers.Exists(t => t.run == run && !t.atStart) && !AtATurret(wall, run.line[run.line.Count - 1])) wall.piers.Add(run.line[run.line.Count - 1]);
+                if (!wall.towers.Exists(t => t.run == run && t.atStart && !t.cliffTop) && !AtATurret(wall, run.line[0])) wall.piers.Add(run.line[0]);
+                if (!wall.towers.Exists(t => t.run == run && !t.atStart && !t.cliffTop) && !AtATurret(wall, run.line[run.line.Count - 1])) wall.piers.Add(run.line[run.line.Count - 1]);
             }
         return wall;
     }
@@ -713,6 +714,7 @@ public static class CityWalls
                 return;
             }
             if (Join(shape, plan, wall, run, atStart, end, hash, sea)) why = "joins another run";
+            else OnTheCliffTop(shape, plan, wall, run, atStart, end, on, hash, sea);
             wall.inland.Add((end, why));
             return;
         }
@@ -745,6 +747,93 @@ public static class CityWalls
             fromWater = FromWater(shape, at, sea), carried = carried, stands = shape.GroundAt(at), run = run, atStart = atStart, past = past,
         });
     }
+
+    static bool OnTheCliffTop(IslandShape shape, CityPlan plan, CityWall wall, CityWallRun run, bool atStart, Vector2 end, Vector2 on, Dictionary<long, List<Built>> hash, float sea)
+    {
+        float best = float.MaxValue, bestBack = 0f, bestEdge = 0f;
+        Vector2 bestWay = default;
+        for (float turn = 0f; turn <= ShoreTurnMost; turn += ShoreTurn)
+            foreach (float sign in turn == 0f ? new[] { 1f } : new[] { 1f, -1f })
+            {
+                var way = (Vector2)(Quaternion.Euler(0f, 0f, turn * sign) * (Vector3)on);
+                float edge = SeaCliffEdge(shape, plan, wall, run, end, way, hash, sea);
+                if (edge < 0f) continue;
+                float back = CliffSetBack(shape, plan, wall.style, end, way, edge, hash, sea);
+                if (back < 0f) continue;
+                float cost = (edge - back) * (1f + ShoreTurnCost * (1f - Mathf.Cos(turn * Mathf.Deg2Rad)));
+                if (cost < best)
+                {
+                    best = cost;
+                    bestBack = back;
+                    bestEdge = edge;
+                    bestWay = way;
+                }
+            }
+        if (best == float.MaxValue) return false;
+        var at = end + bestWay * (bestEdge - bestBack);
+        AddTower(shape, wall, run, atStart, at, bestWay, 0f, sea, false);
+        var tower = wall.towers[wall.towers.Count - 1];
+        tower.cliffTop = true;
+        tower.overSea = tower.ground - sea;
+        tower.fromEdge = bestBack - tower.wide * 0.5f;
+        tower.fromEnd = (at - end).magnitude;
+        return true;
+    }
+
+    static float SeaCliffEdge(IslandShape shape, CityPlan plan, CityWall wall, CityWallRun run, Vector2 end, Vector2 way, Dictionary<long, List<Built>> hash, float sea)
+    {
+        float rise = -1f;
+        for (float t = ShoreStep; t <= ShoreReach; t += ShoreStep)
+        {
+            var p = end + way * t;
+            float h = shape.Height(p, out _, out bool lake);
+            if (lake) return -1f;
+            if (h < sea)
+            {
+                if (rise < 0f || t - rise > CliffAcross) return -1f;
+                float top = shape.Height(end + way * Mathf.Max(0f, rise - ShoreStep));
+                return top - sea > RockMost ? rise : -1f;
+            }
+            var ground = shape.GroundAt(p);
+            if (ground == IslandGround.River || TooNear(hash, p) || NearTheWaterfront(plan, p)) return -1f;
+            if (wall != null && Crosses(wall, run, end + way * (t - ShoreStep), p)) return -1f;
+            if (ground == IslandGround.Cliff)
+            {
+                if (rise < 0f) rise = t;
+            }
+            else rise = -1f;
+        }
+        return -1f;
+    }
+
+    static float CliffSetBack(IslandShape shape, CityPlan plan, WallStyle style, Vector2 end, Vector2 way, float edge, Dictionary<long, List<Built>> hash, float sea)
+    {
+        float half = style.towerWide * 0.5f;
+        for (float back = half + CliffBack; back <= half + CliffBackMost && back < edge; back += ShoreStep)
+            if (SafeFoot(shape, plan, end + way * (edge - back), half, hash, sea)) return back;
+        return -1f;
+    }
+
+    internal static bool SafeFoot(IslandShape shape, CityPlan plan, Vector2 at, float half, Dictionary<long, List<Built>> hash, float sea)
+    {
+        if (Wet(shape, at, sea) || shape.GroundAt(at) == IslandGround.Cliff || (hash != null && TooNear(hash, at))) return false;
+        for (int k = 0; k < 16; k++)
+        {
+            var p = at + IslandShape.Compass(k * 22.5f) * (half + CliffBack);
+            var ground = shape.GroundAt(p);
+            if (Wet(shape, p, sea) || ground == IslandGround.Cliff || ground == IslandGround.River || ground == IslandGround.Road) return false;
+        }
+        foreach (var s in plan.streets)
+            foreach (var q in Along(s.way, Step))
+                if ((q - at).sqrMagnitude < Sq(s.way.halfWidth + StreetPad + half)) return false;
+        foreach (var q in plan.plots)
+            if ((q.at - at).sqrMagnitude < 2500f && FromPlot(q, at) < half + CliffBack) return false;
+        foreach (var q in plan.open)
+            if ((q.at - at).sqrMagnitude < 2500f && FromPlot(q, at) < half + CliffBack) return false;
+        return true;
+    }
+
+    static float Sq(float x) => x * x;
 
     static bool NearOutlying(CityWall wall, Vector2 end)
     {

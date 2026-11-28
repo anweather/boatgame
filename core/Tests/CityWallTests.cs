@@ -10,6 +10,8 @@ public class CityWallTests
     public static readonly (int seed, string theme)[] NoRoadThrough = { (22, "bone"), (9, "chalk") };
     public static readonly (int seed, string theme)[] Outlying = { (13, "bone"), (15, "bone"), (18, "bone"), (1, "chalk"), (15, "chalk") };
     public static readonly (int seed, string theme)[] Turreted = { (26, "bone"), (5, "chalk") };
+    public static readonly (int seed, string theme)[] CliffTopped = { (1, "chalk"), (3, "bone") };
+    public static readonly (int seed, string theme)[] NoSeaCliff = { (6, "chalk") };
     public static readonly (int seed, string theme, string why)[] Unwalled = { (9, "bone", "no landward side"), (8, "chalk", "too little landward side") };
 
     static List<(string what, IslandShape shape, CityPlan plan)> cities;
@@ -20,7 +22,7 @@ public class CityWallTests
     {
         if (cities != null) return cities;
         cities = new List<(string, IslandShape, CityPlan)>();
-        foreach (var (seed, theme) in Walled.Concat(NoRoadThrough).Concat(Turreted).Distinct())
+        foreach (var (seed, theme) in Walled.Concat(NoRoadThrough).Concat(Turreted).Concat(CliffTopped).Concat(NoSeaCliff).Distinct())
         {
             var (shape, sites) = CityPlanTests.Settle(seed, theme);
             cities.Add(($"seed {seed} {theme} {sites.city.name}", shape, sites.city));
@@ -223,6 +225,60 @@ public class CityWallTests
     }
 
     [Test, Category("Long")]
+    public void AnEndBelowACliffWhoseTopMeetsTheSeaHasItsCoastalTowerOnTheCliffTopItsFootSafe()
+    {
+        foreach (var (what, shape, plan) in Some(CliffTopped))
+        {
+            var w = plan.wall;
+            float sea = CityShore.Line(shape, plan);
+            Assert.AreEqual(2, w.towers.Count, $"{what}: a tower at both flanks");
+            var top = w.towers.SingleOrDefault(t => t.cliffTop);
+            Assert.IsNotNull(top, $"{what}: no tower on a cliff top");
+            var end = top.atStart ? top.run.line[0] : top.run.line[top.run.line.Count - 1];
+            Assert.IsTrue(w.inland.Any(i => (i.at - end).magnitude < 0.01f), $"{what}: the end below the cliff at {end} not kept with its reason");
+            Assert.IsTrue(w.piers.Any(p => (p - end).magnitude < 0.01f), $"{what}: the end below the cliff at {end} has no pier");
+            Assert.AreEqual((top.at - end).magnitude, top.fromEnd, 0.01f, $"{what}: its way from the end");
+            Assert.AreEqual(0f, top.carried, $"{what}: the wall carried to a cliff-top tower");
+            Assert.AreEqual(w.style.towerHigh, top.high, what);
+            Assert.AreEqual(w.style.towerWide, top.wide, what);
+            Assert.Greater(top.overSea, CityWalls.RockMost, $"{what}: the cliff-top tower {top.overSea:0.0} m over the sea");
+            Assert.AreEqual(shape.Height(top.at) - sea, top.overSea, 0.01f, $"{what}: its height over the sea");
+            Assert.GreaterOrEqual(top.fromEdge, CityWalls.CliffBack - 0.01f, $"{what}: the tower {top.fromEdge:0.0} m back from the edge");
+            Assert.LessOrEqual(top.fromEdge, CityWalls.CliffBackMost, $"{what}: the tower {top.fromEdge:0.0} m back from the edge");
+            Assert.Less(top.ground - top.foot, 1f, $"{what}: the ground under the drum falls {top.ground - top.foot:0.0} m");
+            Assert.IsTrue(CityWalls.SafeFoot(shape, plan, top.at, top.wide * 0.5f, null, sea), $"{what}: the tower at {top.at} on a cliff, a road, a street, a plot or the water");
+            float half = top.wide * 0.5f, edge = -1f, water = -1f;
+            for (float t = 0f; t <= half + CityWalls.CliffBackMost + CityWalls.CliffAcross + 2f; t += 0.5f)
+            {
+                var p = top.at + top.facing * t;
+                if (edge < 0f && shape.GroundAt(p) == IslandGround.Cliff) edge = t;
+                if (CityWalls.Wet(shape, p, sea))
+                {
+                    water = t;
+                    break;
+                }
+            }
+            Assert.Greater(edge, half, $"{what}: no cliff's edge before the tower at {top.at}");
+            Assert.GreaterOrEqual(water, edge, $"{what}: no sea below the cliff before the tower at {top.at}");
+            Assert.LessOrEqual(water - edge, CityWalls.CliffAcross + 0.5f, $"{what}: the cliff before the tower at {top.at} is no sea cliff");
+            foreach (var q in w.outside) Assert.IsFalse(w.Inside(q.at), $"{what}: the outlying {q.type.name} at {q.at} inside");
+            TestContext.Out?.WriteLine($"{what}: a coastal tower on the cliff top {top.overSea:0.0} m over the sea, {top.fromEdge:0.0} m back from the edge, the cliff falling to the water {water - edge:0.0} m out, {top.fromEnd:0} m from the wall's end below it (why: {w.inland.First(i => (i.at - end).magnitude < 0.01f).why})");
+        }
+    }
+
+    [Test, Category("Long")]
+    public void AnEndBelowACliffWhoseTopFallsToALowShoreHasNoCliffTopTower()
+    {
+        foreach (var (what, shape, plan) in Some(NoSeaCliff))
+        {
+            var w = plan.wall;
+            Assert.IsNotEmpty(w.inland, $"{what}: no end left inland");
+            Assert.IsFalse(w.towers.Any(t => t.cliffTop), $"{what}: a tower on a cliff top");
+            TestContext.Out?.WriteLine($"{what}: {w.towers.Count} towers, ends inland: {string.Join(", ", w.inland.Select(i => i.why))}");
+        }
+    }
+
+    [Test, Category("Long")]
     public void AnEndStoppedByOutlyingHousesIsCarriedBesideThemToTheWaterAndItsTowerAndTheyStayOutside()
     {
         foreach (var (what, shape, plan) in Some(new[] { (13, "bone") }))
@@ -309,7 +365,7 @@ public class CityWallTests
                 {
                     ends++;
                     var end = start ? run.line[0] : run.line[run.line.Count - 1];
-                    var tower = w.towers.FirstOrDefault(t => t.run == run && t.atStart == start);
+                    var tower = w.towers.FirstOrDefault(t => t.run == run && t.atStart == start && !t.cliffTop);
                     bool carried = (start ? run.shoreStart : run.shoreEnd) > 0;
                     if (tower == null)
                     {
