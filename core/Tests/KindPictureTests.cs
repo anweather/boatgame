@@ -85,9 +85,9 @@ public class KindPictureTests
     [TestCase("rib house", BoneKit.Loft, 5f, 9f, 4f, 4.5f, 8.7f, 8.9f, 4.8f, 5.4f)]
     [TestCase("rib house", BoneKit.SideOn, 9f, 5f, 6.9f, 8.7f, 4.2f, 4.4f, 3.2f, 3.9f)]
     [TestCase("rib house", BoneKit.Double, 7.6f, 9f, 6.9f, 7.1f, 6.9f, 8.1f, 3.3f, 3.7f)]
-    [TestCase("kelp hut", 0, 4f, 6f, 2.5f, 3.2f, 3.9f, 4.6f, 3.2f, 3.65f)]
-    [TestCase("kelp hut", BoneKit.PairOfHuts, 7.6f, 9f, 5.5f, 7.2f, 3f, 8.5f, 3.2f, 3.65f)]
-    [TestCase("kelp hut", BoneKit.PairOfHuts, 9f, 5f, 5.5f, 8.6f, 2.5f, 4.6f, 3.2f, 3.65f)]
+    [TestCase("kelp hut", 0, 4f, 6f, 2.5f, 3.2f, 3.9f, 4.6f, 3.3f, 3.75f)]
+    [TestCase("kelp hut", BoneKit.PairOfHuts, 7.6f, 9f, 5.5f, 7.2f, 3f, 8.5f, 3.3f, 3.75f)]
+    [TestCase("kelp hut", BoneKit.PairOfHuts, 9f, 5f, 5.5f, 8.6f, 2.5f, 4.6f, 3.3f, 3.75f)]
     public void TheBoneCitysHousesMeasureAsTheirGuideSays(string type, int blueprint, float frontage, float depth, float wideLo, float wideHi, float deepLo, float deepHi, float highLo, float highHi)
     {
         var city = KitBuildings.City("bone");

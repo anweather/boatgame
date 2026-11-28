@@ -1066,7 +1066,7 @@ public static class BoneKit
     const int HutSectors = 12, HutBands = 2, HutStones = 9;
     const float HutStonesIn = 0.42f;
     const float PorchHigh = 2.05f, PorchHalf = 0.75f;
-    const float HeapThick = 0.06f, HeapOverlap = 1.08f, HutShoulder = 1.95f, HutShoulderReach = 1.16f, HutBelly = 0.3f, HutPointAbove = 0.45f, HutApexOver = 0.8f, HutRibsUnder = 0.3f, HutCourseHigh = 0.45f, HutFootIn = 0.93f, HutCourseOut = 0.05f, HutRibWaist = 0.85f, RibTipShare = 0.6f, HutLining = 0.17f, HutGapHalf = 0.5f;
+    const float HeapThick = 0.06f, HeapOverlap = 1.08f, HutShoulder = 1.95f, HutShoulderReach = 1.27f, HutBelly = 0.3f, HutPointAbove = 0.45f, HutApexOver = 0.9f, HutRibsUnder = 0.3f, HutCourseHigh = 0.45f, HutFootIn = 0.93f, HutCourseOut = 0.05f, HutRibWaist = 0.85f, RibTipShare = 0.6f, HutLining = 0.17f, HutGapHalf = 0.5f;
 
     static void HutPorch(KitRecipe r, float x0, float x1, float z0, float z1, float mat)
     {

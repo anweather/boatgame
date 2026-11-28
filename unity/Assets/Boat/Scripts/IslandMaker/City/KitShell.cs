@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The walls a body is held by in a kit recipe's walled rooms (C59, the rule that every building is made to be entered): on a grid of Cell, the rooms (an open one too) and the thresholds are free; the rest of the building's footprint as its block draws it from the ground (a block that starts OnTheGround or higher, an awning, is no wall) (a box, prism or pyramid its rectangle, a cone, dome or round its ellipse) and a ring Thick round every walled room's cell is wall; the wall cells merged into boxes, each trimmed off any room or threshold it reaches into by part of a cell, from Under below the floor to High over it, never so tall that a walker's look down from 3 m over its feet starts inside one, and Thick (0.4 m) or more through, so no step of a running walker (0.29 m at the longest frame) lands past one; a door's threshold (always through a street-side wall, along z) kept clear Past its ends; each room and threshold (from its door's face in) (an open room of a walled building too: its threshold's slab would else stand a step over its ground) also a floor slab FloorThick deep with its top at the room's floor, reaching FloorUnder under the walls round it so no crack is left between a wall's cells and the floor for a foot to drop into. In the plot's frame (x along the street, z back, y up); plain sums, the city's Unity half makes the colliders.
+// The walls a body is held by in a kit recipe's walled rooms (C59, the rule that every building is made to be entered): on a grid of Cell, the rooms (an open one too) and the thresholds are free; the rest of the building's footprint as its block draws it from the ground (a block that starts OnTheGround or higher, an awning, is no wall) (a box, prism or pyramid its rectangle, a cone, dome or round its ellipse) and a ring Thick round every walled room's cell is wall; the wall cells merged into boxes, each cut round any room or threshold it reaches into by part of a cell (C61: the part over it taken out, the rest kept, where trimming the whole box left a slit a walker passed), from Under below the floor to High over it, never so tall that a walker's look down from 3 m over its feet starts inside one, and Thick (0.4 m) or more through, so no step of a running walker (0.29 m at the longest frame) lands past one; a door's threshold (always through a street-side wall, along z) kept clear Past its ends; each room and threshold (from its door's face in) (an open room of a walled building too: its threshold's slab would else stand a step over its ground) also a floor slab FloorThick deep with its top at the room's floor, reaching FloorUnder under the walls round it so no crack is left between a wall's cells and the floor for a foot to drop into. In the plot's frame (x along the street, z back, y up); plain sums, the city's Unity half makes the colliders.
 public static class KitShell
 {
     public const float OnTheGround = 1f, FloorUnder = 0.15f, Cell = 0.1f, Thick = 0.4f, High = 2.2f, Under = 1.5f, FloorThick = 0.3f, Past = 0.6f;
@@ -87,8 +87,10 @@ public static class KitShell
                 int from = open[run];
                 var lo = new Vector3(x0 + run.Item1 * Cell, floor - Under, z0 + from * Cell);
                 var hi = new Vector3(x0 + (run.Item2 + 1) * Cell, floor + High, z0 + j * Cell);
-                foreach (var q in free) Trim(ref lo, ref hi, q);
-                if (hi.x - lo.x > 0.01f && hi.z - lo.z > 0.01f) boxes.Add(new Box(lo, hi, false));
+                var pieces = new List<(Vector3 lo, Vector3 hi)> { (lo, hi) };
+                foreach (var q in free) pieces = Cut(pieces, q);
+                foreach (var (a, b) in pieces)
+                    if (b.x - a.x > 0.01f && b.z - a.z > 0.01f) boxes.Add(new Box(a, b, false));
                 open.Remove(run);
             }
             foreach (var run in runs)
@@ -99,20 +101,23 @@ public static class KitShell
         return boxes;
     }
 
-    static void Trim(ref Vector3 lo, ref Vector3 hi, KitRoom q)
+    static List<(Vector3 lo, Vector3 hi)> Cut(List<(Vector3 lo, Vector3 hi)> pieces, KitRoom q)
     {
-        float ox = Mathf.Min(hi.x, q.hi.x) - Mathf.Max(lo.x, q.lo.x), oz = Mathf.Min(hi.z, q.hi.z) - Mathf.Max(lo.z, q.lo.z);
-        if (ox <= 0f || oz <= 0f) return;
-        if (ox <= oz)
+        var kept = new List<(Vector3 lo, Vector3 hi)>();
+        foreach (var (lo, hi) in pieces)
         {
-            if (lo.x < q.lo.x) hi.x = q.lo.x;
-            else lo.x = q.hi.x;
+            if (Mathf.Min(hi.x, q.hi.x) <= Mathf.Max(lo.x, q.lo.x) || Mathf.Min(hi.z, q.hi.z) <= Mathf.Max(lo.z, q.lo.z))
+            {
+                kept.Add((lo, hi));
+                continue;
+            }
+            if (lo.x < q.lo.x) kept.Add((lo, new Vector3(q.lo.x, hi.y, hi.z)));
+            if (hi.x > q.hi.x) kept.Add((new Vector3(q.hi.x, lo.y, lo.z), hi));
+            float ax = Mathf.Max(lo.x, q.lo.x), bx = Mathf.Min(hi.x, q.hi.x);
+            if (lo.z < q.lo.z) kept.Add((new Vector3(ax, lo.y, lo.z), new Vector3(bx, hi.y, q.lo.z)));
+            if (hi.z > q.hi.z) kept.Add((new Vector3(ax, lo.y, q.hi.z), new Vector3(bx, hi.y, hi.z)));
         }
-        else
-        {
-            if (lo.z < q.lo.z) hi.z = q.lo.z;
-            else lo.z = q.hi.z;
-        }
+        return kept;
     }
 
     static bool PastAThreshold(KitRecipe r, float x, float z)

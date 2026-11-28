@@ -47,7 +47,7 @@ rest are fronts. The footprint and height are the kit's at the plan's plot, on s
 | Recipe | Plot | Stands | What it is |
 |---|---|---|---|
 | rib house | 5 x 9, house (side-on 9 x 5, the double 7.6 x 9) | front; low end-on 3.5 to 4.2 x 5.8 to 6.8 (8.5 with its back room), 3.3 m high; the loft 4.1 to 4.4 x 8.8, 4.8 to 5.4 m; side-on 6.9 to 8.7 x 4.2 to 4.4, 3.2 to 3.8 m; the double 7 x 7 to 8.1, 3.3 to 3.7 m | rib arches on vertebra feet, kelp laid over them to the ground, baleen ends; low end-on (sometimes a back room under two low ribs), the loft, side-on or the double |
-| kelp hut | 4 x 6, poor house (the pair 7.6 x 9 or 9 x 5) | front; the single 2.6 to 3.2 x 3.9 to 4.6, 3.2 to 3.6 m high (C61: 2.8 to 3.2 before it was entered) | a round hut: six short ribs leaning together on a ring of vertebrae, kelp heaped over them to a point, a low porch of two little rib arches under a kelp mat before its door; or, on a plot 7.2 m wide or more, a pair of huts side by side sharing one porch across both their doors (5.5 to 8.6 x 4 to 4.5, 3.2 to 3.6 m high), each hut its own size and height, either hand |
+| kelp hut | 4 x 6, poor house (the pair 7.6 x 9 or 9 x 5) | front; the single 2.6 to 3.2 x 3.9 to 4.6, 3.3 to 3.7 m high (C61: 2.8 to 3.2 before it was entered) | a round hut: six short ribs leaning together on a ring of vertebrae, kelp heaped over them to a point, a low porch of two little rib arches under a kelp mat before its door; or, on a plot 7.2 m wide or more, a pair of huts side by side sharing one porch across both their doors (5.5 to 8.6 x 4 to 4.5, 3.3 to 3.7 m high), each hut its own size and height, either hand |
 | rib hall | 20 x 60, the great building | open; 19 x 59, 19.1 m high | paired ribs 17 m high every 5 m, open sided, a spine of vertebrae along the top, a baleen screen at the far end, benches, the hearth and lamps inside; each pair two ribs side by side 0.7 to 1 m apart on one great vertebra a side, each rib 0.9 m across at its foot (C54: so a pair reads as one broad rib from the sea), the spine whole vertebrae of uneven size turned one way and the next, the far screen baleen plates over a rye mat filling the last arch to its crown |
 | rib bay market | 16 x 12, the market | open; 15 x 11, 3.3 m high | the widest bay between two rib lanes: two rows of low rib arches with kelp awnings over the stalls, a bone bollard |
 | spine slip | 16 x 40, the yard | front; 15.3 x 38.5, 11.7 m high | where the ship is built: a way of vertebrae from the street to the water, keel blocks and rib shores under her, tall rib frames over her, rib sheer legs at its head, the materials stacked beside her (below) |
@@ -185,13 +185,13 @@ entered"). The guide is silent on insides but for the open buildings; where the 
   ribs leaves no room under it.
 - **The kelp hut:** kelp heaped in courses over six ribs, each bent once at head height, and then to a point (it was a
   solid cone: no one could stand in it; C59's heap stood upright to 2.3 m and then a low cap, and read as a barrel). C61:
-  the heap leans in from its foot to the height of a head (1.95 m), where it is 1.16 m from its middle at most (a room a
-  body can stand in), and from there runs as a steep cone to its point, 0.8 m over the old heap's top: 3.25 m high (3.6
-  m the taller), a little higher than the guide's 2.8 to 3.2, as a point over a standing room needs; its rib tips
+  the heap leans in from its foot to the height of a head (1.95 m), where it is 1.27 m from its middle at most (a room a
+  body can stand in, 0.83 m across), and from there runs as a steep cone to its point, 0.9 m over the old heap's top:
+  3.3 m high (3.7 m the taller), a little higher than the guide's 2.8 to 3.2, as a point over a standing room needs; its rib tips
   cross above it. Its door at the heap's foot 1.9 m high, the heap's courses whole over the lintel; its porch's two
   little arches 2.15 m high so the door is walked under (1.4 m before), under a kelp mat humped over them to 1.6 m at
   its sides, so the porch reads low and its white legs are half hidden; a pair's porch two pairs of little arches under
-  one flat mat with a ragged fringe hanging from its front. 2.6 to 3.2 m across. About 3,700 triangles a single hut
+  one flat mat with a ragged fringe hanging from its front. 2.6 to 3.2 m across. About 3,850 triangles a single hut
   (3,500 before C59, 5,300 after it): its ribs drawn as two straight bones each and its heap in two bands to the
   lintel and one over it.
 
