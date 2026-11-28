@@ -162,3 +162,9 @@ turret under 3 m from the water, off the towers and the other turrets),
 `AnEndStoppedByOutlyingHousesIsCarriedBesideThemToTheWaterAndItsTowerAndTheyStayOutside` (Mawas: two towers, none
 inland, the carried way wraps no outlying plot, crosses their road only at a gate, at most four taken back in and those
 inside), and C52's, C55's and C56's as above: 18 of 18 (6.6 minutes with the long ones).
+
+Run on this branch (cloud, .NET 8, no Unity): `CityWallTests` 18 of 18 with the long ones; the plan's long tests with no
+kept number moved: `CityPlanTests` and `CityOpenTests` 28, `CityShoreTests`, `CityMajorsTests`, `CityYardTests`,
+`CityThemesTests` and `CityHouseFormsTests` 28, `PeopleCityTests`, `TalkCityTests` and `CityBuildingsTests` 32, all
+passing; `node tools/check/picked.mjs origin/task/C56-wall-simple-line --run` (18 projects of 21, 1,008 tests, and the
+tools' tests: fail 0); `node tools/work/lint.mjs`: no errors.
