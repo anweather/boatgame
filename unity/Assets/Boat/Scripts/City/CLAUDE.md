@@ -513,6 +513,43 @@ is what the city does with it.
   off: 34.6, 56.9 and 16.4 ms in the three rounds (main street 15.1, 21.4, 57.4): one frame each, our own code under 3 ms
   of it and no collection in it, a frame waiting outside the game's code. Pictures `unity/Builds/pictures/C61/`.
 
+## Doors and furnished rooms (C64, the Unity half of C62 and C63)
+
+The owner: "We need doors on the houses that opens if you interact and it's unlocked. We also need interior furniture."
+
+- **Made on a worker:** once the city is laid and its people made (`CityScene.Ready`, `City/Game/CityIndoorsShown.Begin`
+  through `CityFacesFilled`), `City/Game/CityIndoors` (plain, in the core: `CityIndoorsTests`) settles every laid
+  recipe's leaves (C62's 3 to 8 ms a building, never in a frame), gathers them by doorway (`KitLeaf.doorway`), matches
+  each doorway to its door in the people's town by its plot (a home's by `TalkHome.at`, a shop's, the inn's, a works' or
+  a store's by `TalkSpot.at`), and furnishes each walled room (`BoneRooms.Furnish`) for the household at its plot
+  (`CityIndoors.HouseholdOf`, as `RoomsTool`'s) or the trade in it; the meshes are made there too; then the Unity
+  objects a dozen a frame. Each laid recipe keeps its plot (`CityBlocks.Laid.plot`).
+- **A leaf is its own body:** the city's meshes draw no leaf (`KitMesh.leavesApart`); each leaf hangs on its hinge
+  (mirrored with its building), with its latch cord on it and its doorway's bar beside it, and a box collider and no
+  rigid body, so the feet's wall check meets it (`../Play/CLAUDE.md`, "Walls on foot"). It swings to what its doorway's
+  state says (`CityIndoors.Open`: the people's day, `CityDoors`, or a hand's swing until the day next changes it) at
+  `Swings` degrees a second and stops short of a player's body (`BodyRoom`). The cord shows while it is shut and
+  unlocked, the bar while it is locked with nobody in. Leaves are drawn within `LeafReach`, states read within
+  `StatesNear`, every `StepEvery`.
+- **The hand, no new button (D7):** looked at within reach with both hands empty, a leaf shows the aim ring
+  (`IHere.LooseAt`), and a hand closed on it pushes it: unlocked, it swings open or shut (`Door: baleen`, `Door: mat`,
+  `Door: planks`); locked and pushed from the street, it moves a finger's width and rattles (`Door: rattle`, or
+  `Door: bar` when barred) and stays shut; from inside a locked door opens, so nobody is shut in. Proposed lock rules,
+  C62's (`Talk/CityDoors`), unchanged.
+- **Two players:** the host decides. A crew member's push goes to it (`Shared.Send.Door`, `NetWorld.DoorRpc`) and every
+  other machine is told (`DoorSwung`, through `Shared.Doors`, the world's port); the people's day is the same on every
+  machine from the seed and the shared clock. `CITY DOORS` every 10 s of world time: the doorways' states and a hash.
+- **Furnished rooms:** each walled room's pieces drawn in the rooms' indoor shade (`KitMesh.Indoors`), no shadows,
+  within `FurnishedReach` (24 m, C63's budget) of the view; each piece that stops a walker in life (`CityIndoors.Solid`:
+  beds, tables, benches, chests, shelves, casks, hearths, the trades' benches, racks and stock; not mats, stools,
+  lamps or hanging things) a box collider from the floor to its top; none in a room too small to stand in clear of
+  them (a kelp hut's). The places at each piece go to the town's ground (`TownGround.uses`).
+- **The inn's tables lit:** a small lamp on each inn table within `CityLamps.TableFrom` of an inn's light.
+- **Measured:** `city.mjs --walk-in` opens each door by hand (`CityWalk.PushByHand`), walks to a place in the room clear
+  of its pieces and reached straight from the door (`CityIndoors.StandIn`), walks into its nearest solid piece, and
+  last pushes a locked rib house's door and walks into it (`TryLocked`); `doors.mjs --rooms` and `--film`
+  (`CityDoorsFilm`); `stand.mjs --doors` times a build through the film (`-city-doors-film`); `make/net.mjs ... citydoors`.
+
 ## Its frames and two players (C40, Mac builds)
 
 - **Measured by the build itself** (`CityWalk`, a measurer): `-city -city-stand` stands on the main street and 300 m off

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The city's buildings and street signs drawn (C39): CityBlocks' walls, roofs and doors as three meshes in the city's own colours (its walls' and roofs' materials as its own looks colour them, CityLooks.ColourOf; the kit's stone, thatch and doorway looks painted so), drawn from both sides, a box collider a walled block (an open one's posts are not solid), and a building made to be entered (C59) its shell's boxes and door ramps (CityBlocks.held) on one object a building, at its corner and turn; and a name sign at each end of every main and side street (the plan's street-corner signs, CitySign "street corner"): a post SignBeside the street and SignIn from its end, a board across the way one walks lettered on both faces with the street's name, readable from 10 m (the scene's own letters material, which hides the far face's letters behind the board; the font's own draws through it, mirrored). The buildings from their recipes are drawn in tiles of BonesTile metres, each a near mesh with the bones round (KitMesh's bones) while the tile stands over BonesNearOver of the screen's height and a far one with the bones as their boxes (plainBones) and no rooms' floors (leavesWithin, C59) to BonesFarOver (C49: a city of round bones is 1.25 million triangles), without the pieces laid between and before the buildings (C53: the fences, walls, racks, lines, middens, plants, play things and the quay's goods, a recipe of the furniture's role; thinned counts their solids), which are a pixel or two past the near mesh's reach.
+// The city's buildings and street signs drawn (C39): CityBlocks' walls, roofs and doors as three meshes in the city's own colours (its walls' and roofs' materials as its own looks colour them, CityLooks.ColourOf; the kit's stone, thatch and doorway looks painted so), drawn from both sides, a box collider a walled block (an open one's posts are not solid), and a building made to be entered (C59) its shell's boxes and door ramps (CityBlocks.held) on one object a building, at its corner and turn; and a name sign at each end of every main and side street (the plan's street-corner signs, CitySign "street corner"): a post SignBeside the street and SignIn from its end, a board across the way one walks lettered on both faces with the street's name, readable from 10 m (the scene's own letters material, which hides the far face's letters behind the board; the font's own draws through it, mirrored). The buildings from their recipes are drawn in tiles of BonesTile metres, each a near mesh with the bones round (KitMesh's bones) while the tile stands over BonesNearOver of the screen's height and a far one with the bones as their boxes (plainBones) and no rooms' floors (leavesWithin, C59) to BonesFarOver; their door leaves not in either (C64: each a body of its own on its hinge, City/Game/CityIndoorsShown) (C49: a city of round bones is 1.25 million triangles), without the pieces laid between and before the buildings (C53: the fences, walls, racks, lines, middens, plants, play things and the quay's goods, a recipe of the furniture's role; thinned counts their solids), which are a pixel or two past the near mesh's reach.
 public static class CityHouses
 {
     public const float BonesTile = 64f, BonesNearOver = 0.25f, BonesFarOver = 0.004f;
@@ -58,12 +58,12 @@ public static class CityHouses
             var all = new GameObject("Buildings from their recipes").transform;
             all.SetParent(houses, false);
             var tiles = new Dictionary<long, (KitMesh near, KitMesh far)>();
-            var walkedInto = new KitMesh { plainBones = true };
+            var walkedInto = new KitMesh { plainBones = true, leavesApart = true };
             foreach (var k in blocks.kits)
             {
                 if (k.WalkedInto) walkedInto.Add(k.recipe, k.corner, k.turn, k.mirrored);
                 long key = ((long)Mathf.FloorToInt(k.corner.x / BonesTile) << 32) ^ (uint)Mathf.FloorToInt(k.corner.z / BonesTile);
-                if (!tiles.TryGetValue(key, out var t)) tiles[key] = t = (new KitMesh(), new KitMesh { plainBones = true, leavesWithin = true });
+                if (!tiles.TryGetValue(key, out var t)) tiles[key] = t = (new KitMesh { leavesApart = true }, new KitMesh { plainBones = true, leavesWithin = true });
                 t.near.Add(k.recipe, k.corner, k.turn, k.mirrored);
                 if (k.recipe.role != BuildingRole.Furniture || BoneWall.Part(k.recipe.type) != null) t.far.Add(k.recipe, k.corner, k.turn, k.mirrored);
                 else thinned += k.recipe.near.Count;

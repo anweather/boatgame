@@ -1229,3 +1229,31 @@ export function switches(logs) {
   check(both > 0 && apart < 0.1, `the joiner's hour within ${f(apart, 3)} h of the host's at ${both} moments of the shared clock`);
   return lines;
 }
+
+export function cityDoors(logs) {
+  const out = [];
+  const pushed = linesOf(logs.client).map((l) => l.match(/CITY DOOR TEST the crew member pushed doorway (\d+): open (\w+), (\d+) degrees/)).find(Boolean);
+  const chosen = (log) => linesOf(log).map((l) => l.match(/CITY DOOR TEST chosen at ([\d.]+) s: doorway (-?\d+)/)).find(Boolean);
+  const hc = chosen(logs.host), cc = chosen(logs.client);
+  out.push(`the doors' test: the host chose doorway ${hc?.[2] ?? '?'}, the guest ${cc?.[2] ?? '?'} (at ${cc?.[1] ?? '?'} s of the world)`);
+  if (!pushed) {
+    out.push('FAIL the guest never pushed a door');
+    return out;
+  }
+  const d = pushed[1];
+  out.push(`the guest pushed doorway ${d} by hand: open ${pushed[2]}, swung to ${pushed[3]} degrees on its own screen`);
+  const told = linesOf(logs.host).some((l) => l.includes(`CITY DOOR ${d} swung open by a crew member`));
+  const seen = linesOf(logs.host).map((l) => l.match(new RegExp(`CITY DOOR TEST the host sees doorway ${d} (open|shut) at (\d+) degrees .* at ([\d.]+) s`))).filter(Boolean);
+  const firstOpen = seen.find((m) => m[1] === 'open');
+  out.push(`the host ${told ? 'was asked and swung it' : 'was NOT asked'}; it sees it ${firstOpen ? `open (${firstOpen[2]} degrees at ${firstOpen[3]} s)` : 'never open'}; ${seen.length} sightings`);
+  if (!told || !firstOpen || pushed[2] !== 'True') out.push('FAIL the host does not see the guest open the door');
+  const hashes = (log) => new Map(linesOf(log).map((l) => l.match(/CITY DOORS at ([\d.]+) s, .*? (\d+) open, (\d+) locked, (\d+) held by a hand, hash (\d+)/)).filter(Boolean).map((m) => [m[1], { open: m[2], locked: m[3], held: m[4], hash: m[5] }]));
+  const h = hashes(logs.host), c = hashes(logs.client);
+  const both = [...h.keys()].filter((k) => c.has(k)).sort((a, b) => Number(a) - Number(b));
+  const from = Number(cc?.[1] ?? 0) + 8.4;
+  const after = both.filter((k) => Number(k) >= from);
+  const differ = after.filter((k) => h.get(k).hash !== c.get(k).hash);
+  out.push(`the doors' states at the same moments: ${both.length} moments on both, ${both.filter((k) => h.get(k).hash === c.get(k).hash).length} alike; of the ${after.length} ten game minutes and more after the push, ${differ.length} differ${after.length ? ` (the last: host ${JSON.stringify(h.get(after[after.length - 1]))}, guest ${JSON.stringify(c.get(after[after.length - 1]))})` : ''}`);
+  if (after.length === 0 || differ.length > 0) out.push(`FAIL the two machines' doors ${after.length === 0 ? 'never compared ten game minutes after' : 'differ'}`);
+  return out;
+}

@@ -39,6 +39,23 @@ public sealed class AskedSounds : Sounds.IAnswer
             Noise.Knock(m.t, 620f, 0.08f) + 0.6f * Noise.Knock(m.t, 930f, 0.05f) + 0.5f * m.White() * Noise.Decay(m.t, 0.003f))),
         ["Peg: knock"] = new Made("Peg", () => Noise.Once("Peg: knock", 0.3f, 443u, (ref Maker m) =>
             Noise.Knock(m.t, 520f, 0.04f) + 0.5f * Noise.Knock(m.t, 830f, 0.025f) + 0.4f * m.White() * Noise.Decay(m.t, 0.003f))),
+        ["Door: baleen"] = new Made("Door", () => Noise.Once("Door: baleen", 0.7f, 451u, (ref Maker m) =>
+        {
+            m.a += (m.White() - m.a) * 0.05f;
+            float creak = Mathf.Sin(m.t * Mathf.PI * 2f * (170f + 60f * m.t)) * (0.5f + 0.5f * Mathf.Sin(m.t * 63f));
+            return (0.35f * creak + 0.4f * m.a) * Mathf.Sin(Mathf.Clamp01(m.t / 0.7f) * Mathf.PI) + 0.4f * Noise.Knock(m.t - 0.62f, 210f, 0.05f);
+        })),
+        ["Door: mat"] = new Made("Door", () => Noise.Once("Door: mat", 0.35f, 453u, (ref Maker m) =>
+        {
+            m.a += (m.White() - m.a) * 0.12f;
+            return 0.6f * m.a * Noise.Decay(m.t, 0.07f) + 0.25f * Noise.Knock(m.t, 95f, 0.05f);
+        })),
+        ["Door: planks"] = new Made("Door", () => Noise.Once("Door: planks", 0.4f, 457u, (ref Maker m) =>
+            Noise.Knock(m.t, 150f, 0.07f) + 0.5f * Noise.Knock(m.t, 340f, 0.04f) + 0.3f * m.White() * Noise.Decay(m.t, 0.004f))),
+        ["Door: rattle"] = new Made("Door", () => Noise.Once("Door: rattle", 0.45f, 459u, (ref Maker m) =>
+            Noise.Knock(m.t, 260f, 0.03f) + 0.8f * Noise.Knock(m.t - 0.09f, 240f, 0.03f) + 0.6f * Noise.Knock(m.t - 0.2f, 275f, 0.03f) + 0.35f * m.White() * (Noise.Decay(m.t, 0.004f) + Noise.Decay(m.t - 0.09f, 0.004f)))),
+        ["Door: bar"] = new Made("Door", () => Noise.Once("Door: bar", 0.5f, 461u, (ref Maker m) =>
+            Noise.Knock(m.t, 410f, 0.09f) + 0.5f * Noise.Knock(m.t, 690f * 1.02f, 0.05f) + 0.3f * m.White() * Noise.Decay(m.t, 0.003f))),
     };
 
     static readonly Dictionary<string, AudioClip> clips = new();

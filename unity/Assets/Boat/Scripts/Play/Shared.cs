@@ -36,6 +36,14 @@ public interface ISharedWorld
     void Switch(int kind);
     void SwitchSound(int kind);
     void Deed(int deed, float hour, Vector2 place);
+    void Door(int doorway, bool open, int under);
+    void DoorSwung(int doorway, bool open, int under);
+}
+
+public interface ISharedDoors
+{
+    void AskedHere(int doorway, bool open, int under);
+    void Shown(int doorway, bool open, int under);
 }
 
 public sealed class Alone : ISharedWorld
@@ -76,6 +84,8 @@ public sealed class Alone : ISharedWorld
     public void Switch(int kind) { }
     public void SwitchSound(int kind) { }
     public void Deed(int deed, float hour, Vector2 place) { }
+    public void Door(int doorway, bool open, int under) { }
+    public void DoorSwung(int doorway, bool open, int under) { }
 }
 
 public static class Shared
@@ -97,4 +107,6 @@ public static class Shared
     public static bool Together => Send.Together;
 
     public static bool Crew => Send.Together && !Send.Host;
+
+    public static ISharedDoors Doors;
 }

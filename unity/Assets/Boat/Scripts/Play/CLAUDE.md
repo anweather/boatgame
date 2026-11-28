@@ -37,6 +37,15 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   the mast, flax: `CarriesLoose`) is `carriedRuns` (0.8) of running empty-handed
   (`RunsBy`, ashore and on a deck; B76); a log or the mast gets no hard stroke in
   the water and no running dive off a deck. `node tools/measure/land/carry.mjs` measures it.
+- **Walls on foot (C64):** the feet find the ground by a ray from 3 m over them, so a wall stops them where its top
+  rises under the next step; a thin thing (a door leaf, 3.5 cm) was stepped over in one frame. Since C64 the eye-height
+  sphere check the dive used (`SailorFeet.Walled`, static colliders, near-upright faces; `DivedRound` 0.2 m) runs on
+  foot too (`AfootRound` 0.08 m: a doorway's way through a shell is 0.5 m), at the eyes' height less the crouch, so the
+  eyes keep off a wall and never step through a leaf (on foot a wall met at a graze, its face within `Grazes` of the
+  step's way, is left to the ground ray, so a 0.5 m doorway is not caught by its jambs); and a
+  wall the sphere already touches (`Deeper`: `ClosestPoint`, not a non-convex mesh or a terrain) stops a step into it
+  (more than `IntoAWall` against its face) and lets one out along or away from it (before, anything touched was
+  ignored).
 - **The pace on foot** (B100, B245, `Footing`, pure C# built in the core): ashore the walking or running pace is
   multiplied by `Sailor.Going`, from what is underfoot and the climb. Since B245 (the user: "you don't slow down in
   grass... maybe very slightly going up a hill") no ground slows you: grass, plants, sand, rock, the path and a dock

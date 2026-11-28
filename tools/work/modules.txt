@@ -83,6 +83,7 @@ Scripts/Boats/ShipMesh.cs          boats
 Scripts/Ship/                      ship
 Scripts/City/                      city
 Scripts/City/CityWalk.cs           measure
+Scripts/City/CityDoorsFilm.cs      measure
 Scripts/Land/                      land
 Scripts/Land/FlaxPull.cs           save
 Scripts/Land/LooseSaved.cs         save

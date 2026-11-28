@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A scripted walk through the city in its own scene (C38; tools/measure/city/city.mjs --walk): the player walks a list of points on the ground (the core's route, CityNetwork.Route), looking at the next and moving ahead until within Reached of it; counts the metres walked over the ground, the samples off the streets (not on the city's bare ground, IslandPlan.bare: CityBare) and in the water (swimming), and stops as stuck when it has moved under StuckUnder in StuckFor seconds. A game started with -city-walk walks the city's route (RouteOf: from the quay by the core's route to the place farthest from the market and on to the place farthest from that) once it has arrived, and logs the end with the slowest frame since arriving (CITY WALK). One started with -city-stand instead stands (flown), at noon (StandHour) once the city's people are made, on the main street's middle, 300 m off the quay's end and in the market, StandFor seconds each after StandSettle, and logs each one's frames and its people in view (CITY STAND); one started with -city-walk-street walks the route's first StreetMetres to a street and then says every SaysEvery where it stands and where it sees each other player (CITY STREET; tools/make/net.mjs's citywalk, two players walking to the same street); WalkInto (C59; city.mjs --walk-in) walks into one of each kind made to be entered nearest the market (a rib house by each form) from OutsideBy before its door, through the door to its room's middle, against its back and side walls for PushFor each and out again, as a player's own feet go, and logs each (CITY WALK IN): stuck before a mark, or through a wall (the feet more than PastMost outside its rooms and thresholds); one started with -city-sail carries the raft, the player aboard, once round the island SailOff past its ground at SailSpeed, looking at the city, and logs the frames (CITY SAIL).
+// A scripted walk through the city in its own scene (C38; tools/measure/city/city.mjs --walk): the player walks a list of points on the ground (the core's route, CityNetwork.Route), looking at the next and moving ahead until within Reached of it; counts the metres walked over the ground, the samples off the streets (not on the city's bare ground, IslandPlan.bare: CityBare) and in the water (swimming), and stops as stuck when it has moved under StuckUnder in StuckFor seconds. A game started with -city-walk walks the city's route (RouteOf: from the quay by the core's route to the place farthest from the market and on to the place farthest from that) once it has arrived, and logs the end with the slowest frame since arriving (CITY WALK). One started with -city-stand instead stands (flown), at noon (StandHour) once the city's people are made, on the main street's middle, 300 m off the quay's end and in the market, StandFor seconds each after StandSettle, and logs each one's frames and its people in view (CITY STAND); one started with -city-walk-street walks the route's first StreetMetres to a street and then says every SaysEvery where it stands and where it sees each other player (CITY STREET; tools/make/net.mjs's citywalk, two players walking to the same street); WalkInto (C59; city.mjs --walk-in) walks into one of each kind made to be entered nearest the market (a rib house by each form; C64: its door not locked, one shut first, opened by a hand, PushByHand) from OutsideBy before its door, through the door to its room's middle (C64: a place in it clear of its solid pieces and reached straight from the door, then into its nearest solid piece), against its back and side walls for PushFor each and out again, as a player's own feet go, and logs each (CITY WALK IN): stuck before a mark, or through a wall (the feet more than PastMost outside its rooms and thresholds); one started with -city-sail carries the raft, the player aboard, once round the island SailOff past its ground at SailSpeed, looking at the city, and logs the frames (CITY SAIL).
 public class CityWalk : MonoBehaviour
 {
     public const float Reached = 1.6f, StuckFor = 6f, StuckUnder = 0.5f, SampleEvery = 0.5f;
@@ -176,6 +176,7 @@ public class CityWalk : MonoBehaviour
         if (Sky.Instance != null) Sky.Instance.ShiftHour(Mathf.Repeat(StandHour - Sky.Instance.hour, 24f));
         float waitPeople = GameClock.Time + 120f;
         while (GameClock.Time < waitPeople && (CityFaces.People == null || !CityFaces.People.Ready)) yield return null;
+        while (GameClock.Time < waitPeople && (CityIndoorsShown.Instance == null || !CityIndoorsShown.Instance.Ready)) yield return null;
         var main = p.Main ?? p.streets[0];
         var mp = main.way.points[main.way.points.Count / 2];
         var mp2 = main.way.points[Mathf.Min(main.way.points.Count - 1, main.way.points.Count / 2 + 3)];
@@ -225,20 +226,42 @@ public class CityWalk : MonoBehaviour
         walkedIn = walkedInFailed = 0;
         walkedInSaid.Clear();
         var s = Sailor.Mine;
-        var chosen = new Dictionary<string, CityBlocks.Laid>();
-        float near = float.MaxValue;
-        foreach (var k in c.Blocks.kits)
+        var chosen = new Dictionary<string, int>();
+        var doors = CityIndoorsShown.Instance;
+        float wait = GameClock.Time + 180f;
+        while (doors != null && !doors.Ready && GameClock.Time < wait) yield return null;
+        int FirstDoorway(int ki)
         {
-            if (!k.recipe.Walled || k.recipe.thresholds.Count == 0) continue;
-            string kind = k.recipe.type + (KitBlueprints.Has(k.recipe.type) ? " " + (k.recipe.variant.tall * 2 + k.recipe.variant.extra) : "");
-            float d = (new Vector2(k.corner.x, k.corner.z) - c.Plan.market).sqrMagnitude;
-            if (!chosen.TryGetValue(kind, out var had) || d < (new Vector2(had.corner.x, had.corner.z) - c.Plan.market).sqrMagnitude) chosen[kind] = k;
-            near = Mathf.Min(near, d);
+            var r = c.Blocks.kits[ki].recipe;
+            if (doors == null || !doors.Ready || r.thresholds.Count == 0) return -1;
+            var t0 = r.thresholds[0];
+            foreach (var t in r.thresholds) if (t.lo.z < t0.lo.z) t0 = t;
+            return doors.Indoors.DoorwayOf(ki, (t0.lo.x + t0.hi.x) * 0.5f);
         }
-        foreach (var (kind, k) in chosen)
+        for (int pass = 0; pass < 2; pass++)
+        {
+            var shutOnes = new HashSet<string>(chosen.Keys);
+            for (int ki = 0; ki < c.Blocks.kits.Count; ki++)
+            {
+                var k = c.Blocks.kits[ki];
+                if (!k.recipe.Walled || k.recipe.thresholds.Count == 0) continue;
+                int dw = FirstDoorway(ki);
+                if (dw >= 0 && doors.UnderNow(dw).Locked && !doors.Indoors.Open(dw, doors.UnderNow(dw))) continue;
+                if (pass == 0 && dw >= 0 && doors.Indoors.Open(dw, doors.UnderNow(dw))) continue;
+                string kind = k.recipe.type + (KitBlueprints.Has(k.recipe.type) ? " " + (k.recipe.variant.tall * 2 + k.recipe.variant.extra) : "");
+                if (shutOnes.Contains(kind)) continue;
+                float d = (new Vector2(k.corner.x, k.corner.z) - c.Plan.market).sqrMagnitude;
+                if (!chosen.TryGetValue(kind, out var had) || d < (new Vector2(c.Blocks.kits[had].corner.x, c.Blocks.kits[had].corner.z) - c.Plan.market).sqrMagnitude) chosen[kind] = ki;
+            }
+        }
+        foreach (var (kind, ki) in chosen)
         {
             if (s == null) break;
+            if (onlyKinds != null && !onlyKinds.Contains(kind)) continue;
+            var k = c.Blocks.kits[ki];
             var r = k.recipe;
+            int doorway = FirstDoorway(ki);
+            string opened = doorway < 0 ? "no leaf" : "";
             var front = new Vector2(-(k.turn * Vector3.forward).x, -(k.turn * Vector3.forward).z);
             Vector3 At(float x, float z)
             {
@@ -265,7 +288,8 @@ public class CityWalk : MonoBehaviour
             var steps = new List<(Vector3, string, Vector3)>();
             foreach (var w in ways) steps.Add((At((w.lo.x + w.hi.x) * 0.5f, w.hi.z + InPast), "the door", Vector3.zero));
             var inDoor = steps[steps.Count - 1].Item1;
-            var mid = At(big.Middle.x, big.Middle.z);
+            var stand = doors != null && doors.Ready ? doors.Indoors.StandIn(ki, big, new Vector3((last.lo.x + last.hi.x) * 0.5f, big.lo.y, last.hi.z + InPast)) : new Vector3((big.lo.x + big.hi.x) * 0.5f, 0f, (big.lo.z + big.hi.z) * 0.5f);
+            var mid = At(stand.x, stand.z);
             float Past()
             {
                 var f = s.transform.position - c.World(Vector3.zero);
@@ -284,10 +308,41 @@ public class CityWalk : MonoBehaviour
             s.Strand(outside, Mathf.Atan2(look.x, look.z) * Mathf.Rad2Deg);
             float settle = GameClock.Time + 1f;
             while (GameClock.Time < settle) yield return null;
+            if (doorway >= 0)
+            {
+                var before = At(tx, t.Face - BeforeTheDoor);
+                s.TestLook(() => before + Vector3.up * 1.6f);
+                s.TestMove(Vector2.up);
+                float until = GameClock.Time + InFor;
+                while (GameClock.Time < until && new Vector2(s.transform.position.x - before.x, s.transform.position.z - before.z).magnitude > InDoorReached) yield return null;
+                s.TestMove(Vector2.zero);
+                if (!doors.Indoors.Open(doorway, doors.UnderNow(doorway)))
+                {
+                    yield return PushByHand(doors, doorway);
+                    opened = doors.OpenOf(doorway) ? string.Format(System.Globalization.CultureInfo.InvariantCulture, "its door opened by a hand to {0:0} degrees", doors.AngleOf(doorway)) : "its door NOT opened by a hand";
+                }
+                else opened = "its door already open";
+            }
             bool ok = true;
             float past = 0f;
             string where = "";
-            steps.AddRange(new (Vector3, string, Vector3)[] { (mid, "the room's middle", Vector3.zero), (mid, "the back wall", (mid - outside).normalized * 20f), (mid, "a side wall", Vector3.Cross(Vector3.up, mid - outside).normalized * 20f), (mid, "the other side wall", -Vector3.Cross(Vector3.up, mid - outside).normalized * 20f), (inDoor, "the door", Vector3.zero) });
+            var room = doors != null && doors.Ready ? doors.Indoors.RoomOf(ki) : null;
+            Vector3 plo = Vector3.zero, phi = Vector3.zero;
+            string piece = null;
+            float inside = float.MinValue;
+            if (room != null && room.solid.Count > 0)
+            {
+                float near2 = float.MaxValue;
+                foreach (var q in room.solid)
+                {
+                    var qm = (q.lo + q.hi) * 0.5f;
+                    float dd = new Vector2(qm.x - stand.x, qm.z - stand.z).sqrMagnitude;
+                    if (dd < near2) { near2 = dd; (plo, phi, piece) = q; }
+                }
+            }
+            steps.Add((mid, "the room's middle", Vector3.zero));
+            if (piece != null) steps.Add((mid, "a piece", At((plo.x + phi.x) * 0.5f, (plo.z + phi.z) * 0.5f) - mid));
+            steps.AddRange(new (Vector3, string, Vector3)[] { (mid, "the back wall", (mid - outside).normalized * 20f), (mid, "a side wall", Vector3.Cross(Vector3.up, mid - outside).normalized * 20f), (mid, "the other side wall", -Vector3.Cross(Vector3.up, mid - outside).normalized * 20f), (inDoor, "the door", Vector3.zero) });
             for (int w = ways.Count - 2; w >= 0; w--) steps.Add((At((ways[w].lo.x + ways[w].hi.x) * 0.5f, ways[w].hi.z + InPast), "the door", Vector3.zero));
             steps.Add((At(tx, (t.Face + t.hi.z) * 0.5f), "the doorway", Vector3.zero));
             steps.Add((outside, "outside", Vector3.zero));
@@ -302,6 +357,15 @@ public class CityWalk : MonoBehaviour
                 {
                     yield return null;
                     if (name != "outside" && name != "the door" && name != "the doorway") past = Mathf.Max(past, Past());
+                    if (name == "a piece")
+                    {
+                        var f2 = s.transform.position - c.World(Vector3.zero);
+                        var d2 = new Vector2(f2.x - k.corner.x, f2.z - k.corner.z);
+                        var side2 = new Vector2(front.y, -front.x);
+                        float x2 = -Vector2.Dot(d2, side2), z2 = -Vector2.Dot(d2, front);
+                        if (k.mirrored) x2 = r.frontage - x2;
+                        inside = Mathf.Max(inside, Mathf.Min(Mathf.Min(x2 - plo.x, phi.x - x2), Mathf.Min(z2 - plo.z, phi.z - z2)));
+                    }
                     var f = s.transform.position;
                     if (push == Vector3.zero && new Vector2(f.x - to.x, f.z - to.z).magnitude < (name == "the room's middle" || name == "outside" ? InReached : InDoorReached)) { got = true; break; }
                 }
@@ -322,10 +386,12 @@ public class CityWalk : MonoBehaviour
                     var side = new Vector2(front.y, -front.x);
                     float x = -Vector2.Dot(d, side), z = -Vector2.Dot(d, front);
                     if (k.mirrored) x = r.frontage - x;
-                    where = string.Format(System.Globalization.CultureInfo.InvariantCulture, "stuck before {0} at ({1:0.00}, {2:0.00}) in its plot, feet {3:0.00} m over its floor, the door's threshold from {4:0.00} to {5:0.00}", name, x, z, f.y - k.corner.y, t.lo.z, t.hi.z);
+                    where = string.Format(System.Globalization.CultureInfo.InvariantCulture, "stuck before {0} at ({1:0.00}, {2:0.00}) in its plot, feet {3:0.00} m over its floor, the door's threshold from {4:0.00} to {5:0.00}, across {7:0.00} to {8:0.00}; {6}", name, x, z, f.y - k.corner.y, t.lo.z, t.hi.z, Ahead(s, target), t.lo.x, t.hi.x);
                     break;
                 }
             }
+            string kept = piece == null ? "" : inside == float.MinValue ? "; its " + piece + " not reached" : string.Format(System.Globalization.CultureInfo.InvariantCulture, "; walked into its {0}: {1}", piece, inside > PieceIn ? string.Format(System.Globalization.CultureInfo.InvariantCulture, "INTO it {0:0.00} m", inside) : string.Format(System.Globalization.CultureInfo.InvariantCulture, "held {0:0.00} m off it", -inside));
+            if (piece != null && inside > PieceIn) ok = false;
             if (past > PastMost)
             {
                 ok = false;
@@ -333,17 +399,113 @@ public class CityWalk : MonoBehaviour
             }
             walkedIn++;
             if (!ok) walkedInFailed++;
-            var line = string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY WALK IN {0}: {1}; {2:0.00} m past its walls at most; its floor {3:0.00} m over the ground before its door", kind, ok ? "in, held by its walls, out" : where, past, k.corner.y + t.lo.y - c.GroundLocal(CityBlocks.Placed(r, k.corner, front, k.mirrored, tx, t.Face - 0.3f)));
+            var line = string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY WALK IN {0}: {1}; {2:0.00} m past its walls at most; its floor {3:0.00} m over the ground before its door; {4}; {5} solid pieces in its room", kind, (ok ? "in, held by its walls, out" : where) + kept, past, k.corner.y + t.lo.y - c.GroundLocal(CityBlocks.Placed(r, k.corner, front, k.mirrored, tx, t.Face - 0.3f)), opened, doors != null && doors.Ready && doors.Indoors.RoomOf(ki) != null ? doors.Indoors.RoomOf(ki).solid.Count : 0);
             walkedInSaid.Add(line);
             Debug.Log(line);
         }
+        if (doors != null && doors.Ready && s != null) yield return TryLocked(c, doors);
         s?.TestLook(() => null);
         s?.TestMove(Vector2.zero);
         Debug.Log(string.Format("CITY WALK IN done: {0} walked, {1} failed", walkedIn, walkedInFailed));
         walkingIn = false;
     }
 
-    public const float PastMost = 0.1f;
+    static string Ahead(Sailor s, Vector3 target)
+    {
+        var feet = s.transform.position;
+        var way = new Vector3(target.x - feet.x, 0f, target.z - feet.z).normalized;
+        var said = new List<string>();
+        foreach (var h in Physics.SphereCastAll(feet + Vector3.up * s.standHeight, Sailor.AfootRound, way, 0.5f, ~0, QueryTriggerInteraction.Ignore))
+            said.Add(string.Format(System.Globalization.CultureInfo.InvariantCulture, "at the eyes {0}/{1} {2:0.00} m", h.collider.transform.parent != null ? h.collider.transform.parent.name : "", h.collider.name, h.distance));
+        if (Physics.Raycast(feet + way * 0.1f + Vector3.up * 3f, Vector3.down, out var g, 6f, ~0, QueryTriggerInteraction.Ignore))
+            said.Add(string.Format(System.Globalization.CultureInfo.InvariantCulture, "the ground 0.1 m ahead {0}/{1} {2:0.00} m over the feet", g.collider.transform.parent != null ? g.collider.transform.parent.name : "", g.collider.name, g.point.y - feet.y));
+        return string.Join("; ", said);
+    }
+
+    public const float PastMost = 0.1f, PieceIn = 0.05f, BeforeTheDoor = 0.8f, PushedFor = 3f, LockedFor = 4f;
+
+    public static System.Collections.IEnumerator PushByHand(CityIndoorsShown doors, int doorway)
+    {
+        var s = Sailor.Mine;
+        var leaf = doors.LeafOf(doorway);
+        if (s == null || leaf == null) yield break;
+        var at = leaf.bounds.center;
+        s.TestLook(() => at);
+        float until = GameClock.Time + 0.4f;
+        while (GameClock.Time < until) yield return null;
+        s.TestClose(true);
+        yield return null;
+        yield return null;
+        s.TestClose(false);
+        until = GameClock.Time + PushedFor;
+        while (GameClock.Time < until && doors.OpenOf(doorway) && doors.AngleOf(doorway) < doors.Indoors.doorways[doorway].leaves[0].opens - 1f) yield return null;
+        if (!doors.OpenOf(doorway))
+        {
+            until = GameClock.Time + 0.6f;
+            while (GameClock.Time < until) yield return null;
+        }
+    }
+
+    public static string lockedTried = "";
+    public static HashSet<string> onlyKinds;
+
+    static System.Collections.IEnumerator TryLocked(CityScene c, CityIndoorsShown doors)
+    {
+        var s = Sailor.Mine;
+        int best = -1;
+        float near = float.MaxValue;
+        foreach (var d in doors.Indoors.doorways)
+        {
+            var r = doors.Indoors.kits[d.kit].recipe;
+            if (r.type != "rib house" || !doors.UnderNow(d.index).Locked || doors.Indoors.Open(d.index, doors.UnderNow(d.index))) continue;
+            float dd = (d.at - c.Plan.market).sqrMagnitude;
+            if (dd < near)
+            {
+                near = dd;
+                best = d.index;
+            }
+        }
+        if (best < 0)
+        {
+            lockedTried = "CITY WALK IN a locked door: none locked now";
+            Debug.Log(lockedTried);
+            yield break;
+        }
+        var w = doors.Indoors.doorways[best];
+        var kit = doors.Indoors.kits[w.kit];
+        var outside = doors.DoorwayWorld(best, OutsideBy);
+        var before = doors.DoorwayWorld(best, BeforeTheDoor);
+        var inside = doors.DoorwayWorld(best, -2f);
+        s.Fly(false);
+        var look = before - outside;
+        s.Strand(outside, Mathf.Atan2(look.x, look.z) * Mathf.Rad2Deg);
+        float until = GameClock.Time + 1f;
+        while (GameClock.Time < until) yield return null;
+        s.TestLook(() => before + Vector3.up * 1.6f);
+        s.TestMove(Vector2.up);
+        until = GameClock.Time + InFor;
+        while (GameClock.Time < until && new Vector2(s.transform.position.x - before.x, s.transform.position.z - before.z).magnitude > InDoorReached * 2f) yield return null;
+        s.TestMove(Vector2.zero);
+        int rattles = doors.Rattles;
+        yield return PushByHand(doors, best);
+        bool rattled = doors.Rattles > rattles;
+        s.TestLook(() => inside + Vector3.up * 1.6f);
+        s.TestMove(Vector2.up);
+        until = GameClock.Time + LockedFor;
+        float deepest = float.MaxValue;
+        while (GameClock.Time < until)
+        {
+            yield return null;
+            var local = kit.Local(s.transform.position - c.World(Vector3.zero));
+            deepest = Mathf.Min(deepest, w.face - local.z);
+        }
+        s.TestMove(Vector2.zero);
+        bool held = deepest > -0.05f;
+        lockedTried = string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY WALK IN a locked door ({0}, {1}): pushed by a hand, {2}; walked into for {3:0} s, {4} (the feet {5:0.00} m before its face at the nearest)", kit.recipe.type, doors.UnderNow(best), rattled ? "it rattled and stayed shut" : "it did NOT rattle", LockedFor, held ? "not passed" : "PASSED", deepest);
+        if (!rattled || !held) walkedInFailed++;
+        walkedInSaid.Add(lockedTried);
+        Debug.Log(lockedTried);
+    }
 
     static float Off(KitRoom q, float x, float z)
     {

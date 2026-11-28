@@ -6,7 +6,7 @@ import { freshFolder, here, startGame, stopGames, toolSaves } from '../lib/machi
 import * as reports from '../lib/reports.mjs';
 import { take } from '../lib/lock.mjs';
 
-const usage = `node tools/make/net.mjs <folder> [seconds, default 40] [local|online] [dock|pull|warp|build|edge|save|tie|breeze|gust|washup|flax|sail|glass|jump|torch|prints|trunks|castles|shelf|rest|hands|ashore|sandhands|hurry|sleep|games|chart|fire|city|citywalk|spar|lash|land|leave|haul|canoe|ship|boats|skips|version|washupfar|switches|own|moored|fly|far|farswap] [--three]
+const usage = `node tools/make/net.mjs <folder> [seconds, default 40] [local|online] [dock|pull|warp|build|edge|save|tie|breeze|gust|washup|flax|sail|glass|jump|torch|prints|trunks|castles|shelf|rest|hands|ashore|sandhands|hurry|sleep|games|chart|fire|city|citywalk|citydoors|spar|lash|land|leave|haul|canoe|ship|boats|skips|version|washupfar|switches|own|moored|fly|far|farswap] [--three]
 The joiner takes the tiller and puts it hard over. Printed: how far apart the two have the raft at the same
 moment of the shared clock, whether each sees both players, the host's rudder and each one's blade as drawn.
 The reports, the logs and a few pictures from each are left in the folder. The save folder and the build's
@@ -50,6 +50,7 @@ const flags = {
   fire: { joiner: ['-net-test-fire'], hoster: ['-net-test-fire'], aboard: true },
   city: { joiner: ['-city'], hoster: ['-city'], aboard: false },
   citywalk: { joiner: ['-city', '-city-walk-street'], hoster: ['-city', '-city-walk-street'], aboard: false },
+  citydoors: { joiner: ['-city', '-city-doors-test'], hoster: ['-city', '-city-doors-test'], aboard: false },
   land: { joiner: ['-net-test-land'], hoster: ['-net-test-land'], aboard: true, apart: true },
   spar: { joiner: ['-net-test-spar'], hoster: ['-net-test-spar'], aboard: true },
   lash: { joiner: ['-net-test-lash'], hoster: ['-net-test-lash'], aboard: true },
@@ -133,6 +134,7 @@ try {
       console.log(`the joiner's own save after it quit: ${same ? 'the same text as before it joined' : `CHANGED (${after.length} chars)`}`);
       if (!same) code = 1;
     }
+    if (mode === 'citydoors') for (const l of reports.cityDoors(logs)) { console.log(l); if (l.startsWith('FAIL')) code = 1; }
     if (mode === 'citywalk') {
       const last = (log) => reports.linesOf(log).filter((l) => l.includes('CITY STREET ') && !l.includes('begun')).pop() ?? '';
       const xz = (t) => (t ? t.slice(1, -1).split(', ').map(Number) : null);

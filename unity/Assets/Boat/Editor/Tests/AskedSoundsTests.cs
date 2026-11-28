@@ -8,9 +8,9 @@ public class AskedSoundsTests
     [Test]
     public void EverySoundTheLandAndTheBoatsAskForIsMade()
     {
-        string[] asked = { "Bell: rung", "Bell: flat", "Gong", "Offering", "Calm stone", "Peg: knock" };
-        string[] groups = { "Bell", "Bell", "Switch", "Switch", "Switch", "Peg" };
-        float[] seconds = { 2.6f, 0.35f, 4f, 1.2f, 0.8f, 0.3f };
+        string[] asked = { "Bell: rung", "Bell: flat", "Gong", "Offering", "Calm stone", "Peg: knock", "Door: baleen", "Door: mat", "Door: planks", "Door: rattle", "Door: bar" };
+        string[] groups = { "Bell", "Bell", "Switch", "Switch", "Switch", "Peg", "Door", "Door", "Door", "Door", "Door" };
+        float[] seconds = { 2.6f, 0.35f, 4f, 1.2f, 0.8f, 0.3f, 0.7f, 0.35f, 0.4f, 0.45f, 0.5f };
         for (int i = 0; i < asked.Length; i++)
         {
             var clip = AskedSounds.Clip(asked[i]);

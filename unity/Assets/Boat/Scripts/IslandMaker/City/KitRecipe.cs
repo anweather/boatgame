@@ -159,11 +159,23 @@ public sealed class KitRecipe
     {
         get
         {
-            foreach (var c in choices) leaves.AddRange(c.Settle(this));
+            foreach (var c in choices)
+            {
+                foreach (var l in c.Settle(this))
+                {
+                    l.doorway = doorways;
+                    leaves.Add(l);
+                }
+                doorways++;
+            }
             choices.Clear();
             return leaves;
         }
     }
+
+    int doorways;
+
+    public int Doorways => doorways + choices.Count;
 
     public void Hang(KitLeaf.Choice choice) => choices.Add(choice);
 
@@ -272,6 +284,7 @@ public sealed class KitRecipe
         r.rooms.AddRange(rooms);
         r.thresholds.AddRange(thresholds);
         foreach (var l in Leaves) r.leaves.Add(l.Looked(look));
+        r.doorways = doorways;
         r.shut = shut;
         foreach (var s in block) r.block.Add(s.Looked(look(s.look)));
         r.doors.AddRange(doors);

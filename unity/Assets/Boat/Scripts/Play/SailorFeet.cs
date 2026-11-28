@@ -156,7 +156,8 @@ public partial class Sailor
         var step = fly * dt;
         var next = SolidTrunks.Out(at + step);
         float nextGround = Ground(next, look);
-        bool walled = Under > 0.05f && step.sqrMagnitude > 1e-8f && Walled(at + Vector3.up * standHeight, step);
+        bool dived = Under > 0.05f;
+        bool walled = (dived || !Swimming && !InAir) && step.sqrMagnitude > 1e-8f && Walled(at + Vector3.up * (dived ? standHeight : standHeight - lowered), step, dived ? DivedRound : AfootRound);
         if (!walled && (Swimming || nextGround - ground < Mathf.Max(step.magnitude * 1.5f, 0.02f) || at.y >= nextGround - scramble && InAir)) at = next;
         else nextGround = ground;
         stroke += step.magnitude * (Swimming ? 0.9f : 0.75f);
@@ -238,12 +239,30 @@ public partial class Sailor
         return SettledDepth > swimDepth + (Swimming ? -swimMargin : swimMargin);
     }
 
-    static bool Walled(Vector3 eye, Vector3 step)
+    public const float DivedRound = 0.2f, AfootRound = 0.08f, Grazes = 0.3f;
+
+    static bool Walled(Vector3 eye, Vector3 step, float round)
     {
-        int n = Physics.SphereCastNonAlloc(eye, 0.2f, step.normalized, hits, step.magnitude + 0.3f, ~0, QueryTriggerInteraction.Ignore);
+        int n = Physics.SphereCastNonAlloc(eye, round, step.normalized, hits, step.magnitude + 0.3f, ~0, QueryTriggerInteraction.Ignore);
         for (int i = 0; i < n; i++)
-            if (hits[i].rigidbody == null && hits[i].distance > 0f && Mathf.Abs(hits[i].normal.y) < 0.45f) return true;
+        {
+            if (hits[i].rigidbody != null || Mathf.Abs(hits[i].normal.y) >= 0.45f) continue;
+            bool grazed = round < DivedRound && Vector3.Dot(hits[i].normal, step.normalized) > -Grazes;
+            if (hits[i].distance > 0f ? !grazed : Deeper(hits[i].collider, eye, step)) return true;
+        }
         return false;
+    }
+
+    public const float IntoAWall = 0.2f;
+
+    static bool Deeper(Collider c, Vector3 eye, Vector3 step)
+    {
+        if (c is MeshCollider m && !m.convex || c is TerrainCollider) return false;
+        var away = eye - c.ClosestPoint(eye);
+        if (away.sqrMagnitude < 1e-8f) away = eye - c.bounds.center;
+        away.y = 0f;
+        var flat = new Vector3(step.x, 0f, step.z);
+        return away.sqrMagnitude > 1e-8f && flat.sqrMagnitude > 1e-8f && Vector3.Dot(away.normalized, flat.normalized) < -IntoAWall;
     }
 
     void OffBoat()

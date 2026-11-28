@@ -15,6 +15,7 @@ public sealed class KitLeaf
     public readonly float wide, high, thick, face;
     public readonly bool store;
     public float opens;
+    public int doorway;
 
     public KitLeaf(KitRecipe leaf, Vector3 hinge, int side, int swing, float wide, float high, float thick, float face, bool store)
     {
@@ -232,7 +233,7 @@ public sealed class KitLeaf
 
     public KitLeaf Looked(System.Func<string, string> look)
     {
-        var l = new KitLeaf(leaf.Restyled(look), hinge, side, swing, wide, high, thick, face, store) { opens = opens };
+        var l = new KitLeaf(leaf.Restyled(look), hinge, side, swing, wide, high, thick, face, store) { opens = opens, doorway = doorway };
         foreach (var s in cord) l.cord.Add(s.Looked(look(s.look)));
         foreach (var s in bar) l.bar.Add(s.Looked(look(s.look)));
         return l;

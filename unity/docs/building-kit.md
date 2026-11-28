@@ -207,7 +207,7 @@ piece outside its plot). Sheets: `docs/design/studies/cities-C36/` (C36, with `r
   placed pieces it lays in their stead (`KitRecipe.placedInside`, `dropped`); `KitRoomPlan.Faults` reads a furnished room
   back. Tests `KitFurnishTests`; pictures and tables `core/Islands rooms`, `docs/design/studies/C63/`.
 
-What Unity's half must draw (not built): a mesh a `KitSolid` shape, merged by look; a door leaf its own body on its hinge, swung by a hand and by `CityDoors` (C62's list); a city look's material, its kit
+What Unity's half draws: since C64 a door leaf as its own body on its hinge, swung by a hand and by `CityDoors`, and each walled room furnished, near only (`City/Game/CityIndoorsShown`, `KitMesh.leavesApart`). Not built: a mesh a `KitSolid` shape, merged by look; a city look's material, its kit
 look's painting tinted to its entry's colour (`BuildingKit.For` given a city look); the blocks vertex-coloured; a hulk
 parented to its hull's body, a span hinged.
 

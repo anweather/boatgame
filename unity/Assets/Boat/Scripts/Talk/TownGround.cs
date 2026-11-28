@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The ground a town's people stand and walk on (K33), plain data the game (or a tool, from the island maker's plan) fills beside the TalkTown: each building's footprint (a box on the ground, its door on its front) and the floors of its rooms as the city drew them (C59: inside, and every one in indoors; no one is stood there yet), the play greens and open plots (C50) children play on, the landward wall's lines and their gates (C52), the benches, the market's stalls and the well-head, and where the land is dry on a lattice of LatticeMetres (the sea and the lakes wet; a street, a quay or a bridge always dry). The crowd (CityCrowd) keeps everyone out of the buildings, the wall and the water by it.
+// The ground a town's people stand and walk on (K33), plain data the game (or a tool, from the island maker's plan) fills beside the TalkTown: each building's footprint (a box on the ground, its door on its front) and the floors of its rooms as the city drew them (C59: inside, and every one in indoors; no one is stood there yet) and the places at the pieces furnishing them (C64: uses, each where a person sits, lies, kneels or stands at a piece, facing its way, named by the piece and the pose), the play greens and open plots (C50) children play on, the landward wall's lines and their gates (C52), the benches, the market's stalls and the well-head, and where the land is dry on a lattice of LatticeMetres (the sea and the lakes wet; a street, a quay or a bridge always dry). The crowd (CityCrowd) keeps everyone out of the buildings, the wall and the water by it.
 public sealed class TalkBox
 {
     public Vector2 at, front = Vector2.up;
@@ -83,7 +83,7 @@ public sealed class TownGround
     public readonly List<TalkBox> buildings = new(), greens = new(), open = new(), indoors = new();
     public readonly List<TalkWall> walls = new();
     public readonly List<TalkGate> gates = new();
-    public readonly List<TalkThing> benches = new(), stalls = new(), wells = new(), tables = new(), tableBenches = new(), innLights = new();
+    public readonly List<TalkThing> benches = new(), stalls = new(), wells = new(), tables = new(), tableBenches = new(), innLights = new(), uses = new();
     public float marketRadius = 30f;
     public Vector2 origin;
     public int across, up;

@@ -18,6 +18,12 @@ public sealed class CityPeopleFace : ICityPeople
 
     public string Said => said;
 
+    public Folk Folk => crowd?.folk;
+
+    public TownGround Ground => crowd?.town.ground;
+
+    public int DayNow => DayAt(GameClock.World);
+
     public double World => GameClock.World;
     public float Hour => HourAt(GameClock.World);
 
