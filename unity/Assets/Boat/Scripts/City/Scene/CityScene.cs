@@ -2,7 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-// The city's own scene (C38; the user, 2026-11-26: "Let's get it in a dedicated scene first"): one great city on its island and the sea round it, with the game's own sky, sea, islands, boats and player, and no other island, no village and no start. On waking it has the game (its faces, CityFaces: T114, the scene an assembly of its own that names none of the game's classes) hand the islands' plan only the city's island on its seed (Seed, the city of bone on seed 13: the core's CityPlanTests' own); first the raft is put just off the island with the player aboard (OffshoreOff past its reach), as the island maker makes only what lies near the view; once its plan is made (asked for each frame until it is) it puts the raft alongside the quay's end and stands the player (CityFaces.Crew) at the quay's middle facing the city, so the island is raised round them; once raised it lays the city from its plan a few streets and plots a frame (CityPaving: streets, squares and the quay; CityBlocks and CityHouses: every building a plain shape, every main and side street's name signs; how much of the buildings lies on a street counted on a worker, OnStreets) and stands the player on the quay again, the quay now under them (Ready says so to anyone listening); and the try-works smoke from its chimney's sooted top (Smoke, C53: the guide's "black smoke leaning off the tail end where the try-works boil", what the city shows from the sea; since C54 grey-brown and thin at the chimney, spreading, paling and fading as it rises and leaning downwind, as a black column read as a mass over the street), in the village fire's smoke shader, leaning downwind. Started by -city (CityStart) or the Debug page's row; another city by -city-at <theme>:<seed> (or BOAT_CITY_AT in the Editor's environment, C61: the inn's evening where it has company).
+// The city's own scene (C38; the user, 2026-11-26: "Let's get it in a dedicated scene first"): one great city on its island and the sea round it, with the game's own sky, sea, islands, boats and player, and no other island, no village and no start. On waking it has the game (its faces, CityFaces: T114, the scene an assembly of its own that names none of the game's classes) hand the islands' plan only the city's island on its seed (Seed, the city of bone on seed 13: the core's CityPlanTests' own); first the raft is put just off the island with the player aboard (OffshoreOff past its reach), as the island maker makes only what lies near the view; once its plan is made (asked for each frame until it is) it puts the raft alongside the quay's end and stands the player (CityFaces.Crew) at the quay's middle facing the city, so the island is raised round them; once raised it lays the city from its plan a few streets and plots a frame (CityPaving: streets, squares and the quay; CityBlocks and CityHouses: every building a plain shape, every main and side street's name signs; how much of the buildings lies on a street counted on a worker, OnStreets) and stands the player on the quay again, the quay now under them (Ready says so to anyone listening); and the try-works smoke from its chimney's sooted top (Smoke, C53: the guide's "black smoke leaning off the tail end where the try-works boil", what the city shows from the sea; since C54 grey-brown and thin at the chimney, spreading, paling and fading as it rises and leaning downwind, as a black column read as a mass over the street), in the village fire's smoke shader, leaning downwind. Started by -city (CityStart) or the Debug page's row; another city by -city-at <theme>:<seed> (or BOAT_CITY_AT in the Editor's environment, C61: the inn's evening where it has company). Since C68 its laying stands apart from the scene's start: in the sailing world a CityScene is laid by CitiesInWorld round a great city's island once it is raised (InTheWorld, handed that island's face: nothing seeded or installed, no boat moved or left out, the player never stood), Ready said once it is laid, and let go with its island (LetGo: every mesh it made destroyed, then its object); the scene's start (offshore, alongside, on the quay) runs only in its own scene. -city-weigh logs its meshes and the game's memory as it is laid (CITY WEIGHED, CityWeighed).
 [DefaultExecutionOrder(-900)]
 public class CityScene : MonoBehaviour
 {
@@ -12,6 +12,12 @@ public class CityScene : MonoBehaviour
     public const string Theme = "bone", SceneName = "City";
 
     public static CityScene Instance { get; private set; }
+
+    public ICityIslands Isles { get; private set; }
+    public bool InWorld { get; private set; }
+    public float RaisedAt { get; private set; } = -1f;
+    public float LaidAt { get; private set; } = -1f;
+    public float LaidAfterRaised => LaidAt >= 0f && RaisedAt >= 0f ? LaidAt - RaisedAt : -1f;
 
     public static System.Action<CityScene> Ready;
 
@@ -48,7 +54,9 @@ public class CityScene : MonoBehaviour
     public readonly List<string> Hitches = new();
     Transform root;
 
-    public const string AskedFlag = "-city-at", AskedVariable = "BOAT_CITY_AT";
+    public const string AskedFlag = "-city-at", AskedVariable = "BOAT_CITY_AT", WeighFlag = "-city-weigh";
+
+    public static bool Weighs => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), WeighFlag) >= 0;
 
     public static void Asked(string[] args, string variable, ref string theme, ref int seed)
     {
@@ -61,26 +69,35 @@ public class CityScene : MonoBehaviour
         seed = asked;
     }
 
+    public void InTheWorld(ICityIslands island)
+    {
+        Isles = island;
+        InWorld = true;
+    }
+
     void Awake()
     {
         Instance = this;
-        Asked(System.Environment.GetCommandLineArgs(), System.Environment.GetEnvironmentVariable(AskedVariable), ref theme, ref seed);
-        var isles = CityFaces.Islands;
-        if (isles == null || !isles.Begin(seed, theme, out var centre, out reach))
+        if (!InWorld)
+        {
+            Asked(System.Environment.GetCommandLineArgs(), System.Environment.GetEnvironmentVariable(AskedVariable), ref theme, ref seed);
+            Isles = CityFaces.Islands;
+        }
+        if (Isles == null || !Isles.Begin(seed, theme, out var centre, out reach))
         {
             Debug.LogWarning("CITY no " + theme + " city on seed " + seed);
             return;
         }
         begun = true;
         Centre = centre;
-        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY the city of {0} on seed {1}: its island at ({2:0}, {3:0}), the only island", theme, seed, Centre.x, Centre.y));
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, InWorld ? "CITY the city of {0} on seed {1}: its island at ({2:0}, {3:0}) raised in the sailing world" : "CITY the city of {0} on seed {1}: its island at ({2:0}, {3:0}), the only island", theme, seed, Centre.x, Centre.y));
     }
 
     void OnDestroy()
     {
         if (Instance != this) return;
         Instance = null;
-        if (begun) CityFaces.Islands?.End();
+        if (begun) Isles?.End();
     }
 
     void Update()
@@ -88,7 +105,7 @@ public class CityScene : MonoBehaviour
         using var cost = Cost.Of("CityScene.Update");
         Watch();
         if (!begun) return;
-        if (!offshore && GameClock.Time > ReadyAfter)
+        if (!InWorld && !offshore && GameClock.Time > ReadyAfter)
         {
             offshore = true;
             CityFaces.Boats?.LayRaft(World(new Vector3(0f, 0f, reach + OffshoreOff)), Quaternion.LookRotation(Vector3.back));
@@ -97,24 +114,27 @@ public class CityScene : MonoBehaviour
         }
         if (Plan == null)
         {
-            var plan = CityFaces.Islands.PlanOf();
+            var plan = Isles.PlanOf();
             if (plan == null) return;
             Plan = plan;
             Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY {0}'s plan: {1} streets, {2} plots, {3} squares ({8} areas), the quay from ({4:0}, {5:0}) to ({6:0}, {7:0}); {9}", Plan.name, Plan.streets.Count, Plan.plots.Count, Plan.areas.FindAll(CityPaving.Paved).Count, Plan.quay.x, Plan.quay.y, Plan.quayEnd.x, Plan.quayEnd.y, Plan.areas.Count, SlipSaid()));
-            Place();
+            if (!InWorld) Place();
             return;
         }
-        if (!CityFaces.Islands.Made) return;
-        if (!laying && CityFaces.Islands.Raised)
+        if (!Isles.Made) return;
+        if (!laying && Isles.Raised)
         {
             laying = true;
+            RaisedAt = GameClock.Time;
+            if (Weighs) Debug.Log("CITY WEIGHED before laying: " + CityWeighed.Memory());
             StartCoroutine(Lay());
         }
         if (Laid && !Arrived)
         {
             Debug.Log("CITY the slowest frame arriving: " + SlowestArriving + "; frames over 16.6 ms so far " + FramesOver);
             Arrived = true;
-            Arrive();
+            if (InWorld) Ready?.Invoke(this);
+            else Arrive();
         }
     }
 
@@ -151,7 +171,7 @@ public class CityScene : MonoBehaviour
 
     public float GroundLocal(Vector2 local)
     {
-        var isles = CityFaces.Islands;
+        var isles = Isles;
         if (isles == null || !isles.Made) return 0f;
         float h = isles.Height(local + Centre);
         var shape = isles.Shape;
@@ -160,8 +180,27 @@ public class CityScene : MonoBehaviour
 
     public Vector3 World(Vector3 local) => new Vector3(local.x + Centre.x, local.y, local.z + Centre.y);
 
+    public const string LayStreets = "CityScene.Lay streets", LayGround = "CityScene.Lay ground drawn", LayQuay = "CityScene.Lay quay", LayPlots = "CityScene.Lay plots", LayFronts = "CityScene.Lay market, paths and fronts", LayBuildings = "CityScene.Lay buildings drawn", LaySigns = "CityScene.Lay signs", LayFurniture = "CityScene.Lay furniture, lamps and smoke", LayPeople = "CityScene.Lay people begun";
+
+    Cost.Scope step;
+    bool stepping;
+
+    void Step(string part)
+    {
+        Stepped();
+        step = Cost.Of(part);
+        stepping = true;
+    }
+
+    void Stepped()
+    {
+        if (stepping) step.Dispose();
+        stepping = false;
+    }
+
     IEnumerator Lay()
     {
+        Step(LayStreets);
         root = new GameObject("City of " + Plan.name).transform;
         root.SetParent(transform, false);
         root.position = new Vector3(Centre.x, 0f, Centre.y);
@@ -170,7 +209,7 @@ public class CityScene : MonoBehaviour
         foreach (var s in Plan.streets)
         {
             Paving.Street(s, GroundLocal, Line);
-            if (++n % StreetsAFrame == 0) { LaidFrames++; yield return null; }
+            if (++n % StreetsAFrame == 0) { LaidFrames++; Stepped(); yield return null; Step(LayStreets); }
         }
         foreach (var a in Plan.areas)
             if (a.kind == "market") Paving.Earth(a, GroundLocal, CityPaving.Reach(Plan, a, GroundLocal, CityFaces.SeaLevel));
@@ -178,22 +217,30 @@ public class CityScene : MonoBehaviour
         foreach (var e in Plan.waterfront) Paving.DoorQuay(e, GroundLocal);
         Paving.Open(Plan, GroundLocal);
         LaidFrames++;
+        Stepped();
         yield return null;
+        Step(LayGround);
         foreach (var k in Paving.skins.Values) CityGround.Draw(root, k, Plan.theme.id);
         LaidFrames++;
+        Stepped();
         yield return null;
+        Step(LayQuay);
         CityGround.Quay(root, Plan, CityFaces.SeaLevel, GroundLocal);
         Waterfront = CityGround.Waterfront(root, Plan, CityFaces.SeaLevel, GroundLocal);
         LaidFrames++;
+        Stepped();
         yield return null;
+        Step(LayPlots);
         Blocks = new CityBlocks();
         float sea = CityFaces.SeaLevel;
         n = 0;
         foreach (var p in Plan.plots)
         {
             Blocks.Add(p, GroundLocal, sea, Plan.slip);
-            if (++n % PlotsAFrame == 0) { LaidFrames++; yield return null; }
+            if (++n % PlotsAFrame == 0) { LaidFrames++; Stepped(); yield return null; Step(LayPlots); }
         }
+        Stepped();
+        Step(LayFronts);
         Blocks.Market(Plan, GroundLocal);
         Paving.MarketFloor(Plan.market, Blocks.marketFront, Blocks.marketWide, Blocks.marketDeep, GroundLocal);
         if (Paving.skins.TryGetValue(CityPaving.Surface.Square, out var floorSkin)) CityGround.Draw(root, floorSkin, Plan.theme.id);
@@ -203,13 +250,19 @@ public class CityScene : MonoBehaviour
         Fronts.Lay(Plan, Blocks, GroundLocal, sea, Paving.paths);
         Debug.Log("CITY fronts: " + Fronts.Said());
         LaidFrames++;
+        Stepped();
         yield return null;
+        Step(LayBuildings);
         CityHouses.Blocks(root, Plan, Blocks);
         LaidFrames++;
+        Stepped();
         yield return null;
+        Step(LaySigns);
         SignsLaid = CityHouses.Signs(root, Plan, GroundLocal, letters);
         LaidFrames++;
+        Stepped();
         yield return null;
+        Step(LayFurniture);
         Furniture = new CityFurniture();
         Furniture.Lay(Plan, GroundLocal, Blocks.kept, Blocks.stallsHeld, Blocks.Doors());
         Furniture.Draw(root);
@@ -217,6 +270,8 @@ public class CityScene : MonoBehaviour
         Lamps.Lay(root, Furniture.placed, GroundLocal, glow);
         Smokes = Smoke();
         LaidFrames++;
+        Stepped();
+        Step(LayPeople);
         Debug.Log("CITY street furniture: " + Furniture.Said());
         var plan = Plan;
         var counted = Blocks;
@@ -226,9 +281,13 @@ public class CityScene : MonoBehaviour
             return counted.onStreets;
         });
         Laid = true;
+        LaidAt = GameClock.Time;
         People = gameObject.AddComponent<CityPeople>();
         People.Begin(this);
+        Stepped();
         Debug.Log("CITY hulls stepping: " + (CityFaces.Boats != null ? CityFaces.Boats.Stepping() : "none"));
+        if (Weighs) Debug.Log("CITY WEIGHED laid, " + Plan.name + "'s meshes: " + CityWeighed.Of(transform) + "; " + CityWeighed.Memory());
+        if (InWorld) Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY laid in the sailing world: {0} of {1} {2:0.0} s after its island was raised, over {3} frames", Plan.name, theme, LaidAfterRaised, LaidFrames));
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY laid: {0} streets ({1:0} m, {4:0} m of them under the plan's line, {9:0} m laid by the plan over the ground as drawn), the waterfront ({8}), {2} squares, the quay, {5} buildings ({6} open over water) and {7} street signs over {3} frames; {10} door quays paved; the yard's cradle {11} blocks and {12} shores", Paving.streets, Paving.metres, Paving.squares, LaidFrames, Paving.wet, Blocks.blocks.Count, Blocks.open, SignsLaid, Waterfront, Paving.raised, Paving.doorQuays, Blocks.cradles, Blocks.shores));
     }
 
@@ -394,6 +453,15 @@ public class CityScene : MonoBehaviour
             }
         }
         Ready?.Invoke(this);
+    }
+
+    public int LetGo()
+    {
+        StopAllCoroutines();
+        Stepped();
+        int meshes = CityWeighed.LetGo(transform);
+        Debug.Log("CITY let go: " + (Plan != null ? Plan.name : theme) + ", " + meshes + " meshes destroyed");
+        return meshes;
     }
 
     public float FacingInland => Mathf.Atan2(-Plan.seaward.x, -Plan.seaward.y) * Mathf.Rad2Deg;

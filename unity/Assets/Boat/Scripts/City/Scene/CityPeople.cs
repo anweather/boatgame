@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// The city's people drawn in its scene (C57, from K33's crowd through CityFaces.People): once the city is laid its crowd is made on a worker; each frame the nearest out of doors within Reach of the view (at most Most, the Debug page's "People drawn" row, kept between starts) are drawn instanced from PeopleShapes, each at its place on the ground turned to its heading, sized to its person (a child small, the old stooped and white-haired), posed by what it is doing (a stride's frame by the metres walked, at work its trade's motion, sitting on a bench or the ground, a child at play hopping), its carried thing at its hand, its skin and kelp cloth one of two each; the far shape past PeopleShapes.FarFrom; a figure within Clear of the player steps aside, so none stands in the player's way (none is solid). Nothing is sent: each machine draws the same from the seed and the game's time. Every SaysEvery it logs one person's place at a fixed instant (CITY CROWD), for two machines to be compared.
+// The city's people drawn in its scene (C57, from K33's crowd through CityFaces.People): once the city is laid its crowd is made on a worker; each frame the nearest out of doors within Reach of the view (at most Most, the Debug page's "People drawn" row, kept between starts) are drawn instanced from PeopleShapes, each at its place on the ground turned to its heading, sized to its person (a child small, the old stooped and white-haired), posed by what it is doing (a stride's frame by the metres walked, at work its trade's motion, sitting on a bench or the ground, a child at play hopping), its carried thing at its hand, its skin and kelp cloth one of two each; the far shape past PeopleShapes.FarFrom; a figure within Clear of the player steps aside, so none stands in the player's way (none is solid). Nothing is sent: each machine draws the same from the seed and the game's time. Every SaysEvery it logs one person's place at a fixed instant (CITY CROWD), for two machines to be compared. Destroyed with its city (C68: let go with its island in the sailing world), it destroys its meshes and materials and lets the crowd go.
 public class CityPeople : MonoBehaviour
 {
     public const float Reach = 150f, Clear = 0.9f, SaysEvery = 10f, Over = 0.04f, HopHigh = 0.12f, Stride = 1.35f, FadeSeconds = 0.5f, JumpSeconds = 5f;
@@ -48,6 +48,27 @@ public class CityPeople : MonoBehaviour
 
     void OnDisable() => MenuRows.Debug.Remove(Row);
 
+    void OnDestroy()
+    {
+        var made = new HashSet<Object>();
+        if (farMesh != null) made.Add(farMesh);
+        foreach (var m in meshes.Values) made.Add(m);
+        foreach (var m in things.Values) made.Add(m);
+        foreach (var m in fades.Values) made.Add(m);
+        foreach (var set in new[] { skins, cloths })
+            if (set != null)
+                foreach (var row in set)
+                    foreach (var m in row) made.Add(m);
+        made.Add(dark);
+        made.Add(bone);
+        foreach (var o in made)
+            if (o != null) Destroy(o);
+        meshes.Clear();
+        things.Clear();
+        fades.Clear();
+        CityFaces.People?.End();
+    }
+
     static (string, System.Action) Row()
     {
         int most = Most, next = Steps[0];
@@ -60,7 +81,7 @@ public class CityPeople : MonoBehaviour
     {
         scene = city;
         var plan = city.Plan;
-        CityFaces.People?.Prepare(plan, city.seed, CityFaces.Islands != null ? CityFaces.Islands.Key : 0, city.Blocks?.stallsDrawn, city.Blocks?.floors);
+        CityFaces.People?.Prepare(plan, city.seed, city.Isles != null ? city.Isles.Key : 0, city.Blocks?.stallsDrawn, city.Blocks?.floors, city.Isles?.Shape);
         Materials();
         farMesh = PeopleShapes.Far("Person far");
     }

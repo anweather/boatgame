@@ -364,6 +364,25 @@ public sealed class MadeIslands : IIslandSource
         return null;
     }
 
+    public PlacedIsland CityAt(int worldSeed, Vector2 centre, out string theme)
+    {
+        var w = Of(worldSeed);
+        theme = null;
+        foreach (int key in w.sites.cityKeys)
+        {
+            var at = w.sites.CentreOf(key);
+            if ((new Vector2(World.Near(at.x, centre.x), at.y) - centre).sqrMagnitude > 1f) continue;
+            foreach (var list in w.bySquare.Values)
+                foreach (var p in list)
+                    if (p.key == key)
+                    {
+                        theme = w.sites.ThemeOf(key).id;
+                        return p;
+                    }
+        }
+        return null;
+    }
+
     public IslandSites SitesOf(int worldSeed, int key)
     {
         var w = Of(worldSeed);

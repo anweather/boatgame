@@ -10,6 +10,9 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   the forest island; every step below raises them as it raises any island (`Scripts/IslandMaker/CLAUDE.md`). What grows on
   them and their trail to a view are planned (I09, `IslandGrowth`, plain, in the core) but not yet raised: that file's
   "What grows and what is laid" and "Not yet".
+- **A great city in the sailing world** (C68): with the island maker's islands on, a great city is laid round its island
+  once the island is raised and let go when it is dropped (`City/Game/CitiesInWorld`, the sailing test's "Cities in the
+  world"; `../Assets/Boat/Scripts/City/CLAUDE.md`, "In the sailing world"). Off, nothing is laid.
 - `IslandPlan`: one island as numbers, its kind, place and shape from the
   seed, 6 km apart. It builds without Unity (`../../tools/CLAUDE.md`). Named
   places on it: `IslandPlan.Home` (the home island's village, below),

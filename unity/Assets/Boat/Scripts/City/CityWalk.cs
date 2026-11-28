@@ -177,6 +177,7 @@ public class CityWalk : MonoBehaviour
         float waitPeople = GameClock.Time + 120f;
         while (GameClock.Time < waitPeople && (CityFaces.People == null || !CityFaces.People.Ready)) yield return null;
         while (GameClock.Time < waitPeople && (CityIndoorsShown.Instance == null || !CityIndoorsShown.Instance.Ready)) yield return null;
+        if (CityScene.Weighs) Debug.Log("CITY WEIGHED with its people, doors and rooms, " + p.name + "'s meshes: " + CityWeighed.Of(c.transform) + "; " + CityWeighed.Memory());
         var main = p.Main ?? p.streets[0];
         var mp = main.way.points[main.way.points.Count / 2];
         var mp2 = main.way.points[Mathf.Min(main.way.points.Count - 1, main.way.points.Count / 2 + 3)];
@@ -520,6 +521,13 @@ public class CityWalk : MonoBehaviour
         Current = go.AddComponent<CityWalk>();
         Current.way = way;
         return Current;
+    }
+
+    public static CityWalk Logged(List<Vector3> way)
+    {
+        var walk = Begin(way);
+        walk.logs = true;
+        return walk;
     }
 
     void OnDestroy()

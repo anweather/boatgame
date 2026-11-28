@@ -1,0 +1,80 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Profiling;
+
+// A city's meshes weighed and let go (C68, the study's C65.2 and C65.3): Of counts the meshes under a laid city (the streets, buildings, furniture, doors and furnished rooms; its people's are drawn instanced and are its CityPeople's own), their vertices, triangles and bytes on the graphics card (each vertex stream's stride times its vertices, and the indices) and in memory (as much again for a mesh kept readable, as the drawer keeps them); Memory says the game's whole memory as Unity counts it (the managed heap beside it; the graphics driver's share only in a development build); LetGo destroys every mesh the city made under it (never the engine's own primitives, which its posts, slabs and signs' boards share), so letting the city's objects go gives their memory back.
+public static class CityWeighed
+{
+    public struct Weight
+    {
+        public int meshes, readable;
+        public long vertices, triangles, card, memory;
+
+        public override string ToString() => string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0:N0} meshes ({1:N0} kept readable), {2:N0} vertices, {3:N0} triangles, {4:0.0} MB on the graphics card, {5:0.0} MB in memory", meshes, readable, vertices, triangles, card / 1048576.0, memory / 1048576.0);
+    }
+
+    static HashSet<Mesh> primitives;
+
+    static HashSet<Mesh> Primitives()
+    {
+        if (primitives != null) return primitives;
+        primitives = new HashSet<Mesh>();
+        foreach (PrimitiveType t in System.Enum.GetValues(typeof(PrimitiveType)))
+        {
+            var go = GameObject.CreatePrimitive(t);
+            var f = go.GetComponent<MeshFilter>();
+            if (f != null && f.sharedMesh != null) primitives.Add(f.sharedMesh);
+            Object.DestroyImmediate(go);
+        }
+        return primitives;
+    }
+
+    public static HashSet<Mesh> Made(Transform under)
+    {
+        var kept = Primitives();
+        var made = new HashSet<Mesh>();
+        foreach (var f in under.GetComponentsInChildren<MeshFilter>(true))
+            if (f.sharedMesh != null && !kept.Contains(f.sharedMesh)) made.Add(f.sharedMesh);
+        foreach (var c in under.GetComponentsInChildren<MeshCollider>(true))
+            if (c.sharedMesh != null && !kept.Contains(c.sharedMesh)) made.Add(c.sharedMesh);
+        return made;
+    }
+
+    public static Weight Of(Transform under)
+    {
+        var w = new Weight();
+        foreach (var m in Made(under))
+        {
+            w.meshes++;
+            long bytes = 0;
+            for (int s = 0; s < m.vertexBufferCount; s++) bytes += (long)m.GetVertexBufferStride(s) * m.vertexCount;
+            long indices = 0;
+            for (int sub = 0; sub < m.subMeshCount; sub++) indices += m.GetIndexCount(sub);
+            bytes += indices * (m.indexFormat == UnityEngine.Rendering.IndexFormat.UInt32 ? 4 : 2);
+            w.vertices += m.vertexCount;
+            w.triangles += indices / 3;
+            w.card += bytes;
+            if (m.isReadable)
+            {
+                w.readable++;
+                w.memory += bytes;
+            }
+        }
+        return w;
+    }
+
+    public static int LetGo(Transform under)
+    {
+        var made = Made(under);
+        foreach (var m in made) Object.Destroy(m);
+        return made.Count;
+    }
+
+    public static long Allocated => Profiler.GetTotalAllocatedMemoryLong();
+
+    public static string Memory()
+    {
+        long heap = System.GC.GetTotalMemory(false), card = Profiler.GetAllocatedMemoryForGraphicsDriver();
+        return string.Format(System.Globalization.CultureInfo.InvariantCulture, "Unity allocated {0:0.0} MB (reserved {1:0.0}), the managed heap {2:0.0} MB, the graphics driver {3}; meshes alive {4:N0}", Allocated / 1048576.0, Profiler.GetTotalReservedMemoryLong() / 1048576.0, heap / 1048576.0, card > 0 ? (card / 1048576.0).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " MB" : "not counted in this build", Resources.FindObjectsOfTypeAll<Mesh>().Length);
+    }
+}

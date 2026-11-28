@@ -609,6 +609,38 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
   1.2 m 66 of 371 before (56 rye tufts, 12 pots, 2 street things), 0 after; within 4 m, 6 rib fences and a drying line
   before, none after (74 are a neighbour's door path, flat on the ground).
 
+## In the sailing world (C68, the study's way A: `docs/design/studies/C65/`)
+
+- **The laying apart from the scene's start:** `CityScene` lays a city round an island it is handed through
+  `ICityIslands`. In its own scene that is the game's `CityFaces.Islands` (the city's island alone on its seed, the raft
+  put offshore, laid alongside, the player stood on the quay: the scene's start, as before). In the sailing world it is
+  handed one raised island's face (`InTheWorld`) by `City/Game/CitiesInWorld`, the sailing test's "Cities in the world"
+  (laid by `Editor/CitiesPart` with the letters, smoke, fading, doorways' dark, lamp glow and the kit's paints): every
+  `LookEvery` (0.5 s) it looks among the islands raised for a great city's (`MadeIslands.CityAt`) and lays it; nothing is
+  seeded or installed, no boat moved or left out, the player never stood. `Ready` is said once it is laid, so the
+  doors and furnished rooms follow (`CityIndoorsShown`), and its people are made as in the scene (`ICityPeople.Prepare`
+  takes the island's shape from the city). Once the island is dropped (`Reach.DropBeyond`, 4.6 km off its ground) the
+  city is let go: `CityScene.LetGo` destroys every mesh made under it (`CityWeighed.LetGo`; the engine's primitives
+  kept), then its object goes with its streets, buildings, signs, furniture, lamps, smoke, people (`CityPeople` destroys
+  its meshes and materials and ends the crowd: `ICityPeople.End`; a crowd still being made for a city let go is never
+  shown), doors and rooms (`IndoorLight.None`, `Shared.Doors` cleared). One city at a time.
+- **Only with the island maker's islands on** (`MadeIslandsInPlay.On`: `-made-islands` or the Debug page's row); `-no-cities`
+  keeps them on without their cities (a measure before and after). A run a tool drives ignores the kept switch, so the
+  scripted run, the bench and the views lay none.
+- **Weighed:** `-city-weigh` logs `CITY WEIGHED` as a city is laid (its meshes, vertices, triangles and bytes on the card
+  and in memory, `CityWeighed.Of`; Unity's allocated memory and the managed heap, `CityWeighed.Memory`) and, in
+  `-city-stand`, once its doors and rooms are made. The lay's own parts are named in its frames' costs
+  (`CityScene.Lay streets`, `... plots`, `... buildings drawn` ...), so a `CITY HITCH` says which.
+- **Measured:** `tools/measure/city/visit.mjs` (`CityVisit`, `-city-visit <folder>`): carried off the nearest great
+  city, laid, weighed, pictured, walked from the quay, carried 5 km off its reach and let go, three rounds (the pictures and the walk in the second); `--at bone:13` puts
+  the world on seed 13 first and does it at Mawas.
+- **Two machines:** each lays the city from the same seed when its own view raises the island; the people need nothing
+  sent. The doors are the host's (C64): a push or a swing names a doorway by its number only, so it is lost on a machine
+  whose city is not laid (the host's too: a joiner's push at the city while the host is away from it goes nowhere), and a
+  hand's swing is forgotten when the city is let go (the people's day sets every door again on the next lay).
+- **Not yet:** mooring at the quay and saving there (C65.4); the lay held under 16.6 ms (C65.6); two players sailing there
+  (C65.7).
+
 ## Its frames and two players (C40, Mac builds)
 
 - **Measured by the build itself** (`CityWalk`, a measurer): `-city -city-stand` stands on the main street and 300 m off
@@ -653,4 +685,4 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
 
 - Each building's own design (its kit recipe); every frame under 16.6 ms (the hulls' physics, the sea's frame as the
   island is made, the 40 to 90 ms frames as it is raised and laid)
-  (C40); the city in the world (after the user has walked the scene).
+  (C40); the city laid in the world is C68's (above), with its island maker's islands on only.

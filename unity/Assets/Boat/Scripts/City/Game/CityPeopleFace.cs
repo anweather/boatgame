@@ -2,14 +2,14 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using UnityEngine;
 
-// The city's people for its scene (C57, from K33's crowd): the town made from the city's plan and island on a worker (TalkTowns.From and Land), its folk and crowd, each game day prepared on a worker as it begins (the crowd shows the last frame's people meanwhile), and each frame the nearest out of doors as CityFigures at the sky's hour of the game's world time, so every machine shows the same people at the same places with nothing sent; each figure's height, build, skin and cloth from its person by the seed.
+// The city's people for its scene (C57, from K33's crowd): the town made from the city's plan and island on a worker (TalkTowns.From and Land), its folk and crowd, each game day prepared on a worker as it begins (the crowd shows the last frame's people meanwhile), and each frame the nearest out of doors as CityFigures at the sky's hour of the game's world time, so every machine shows the same people at the same places with nothing sent; each figure's height, build, skin and cloth from its person by the seed; End lets the crowd go (C68: a city in the sailing world let go with its island), and a crowd still being made for a city let go is never shown.
 public sealed class CityPeopleFace : ICityPeople
 {
     public const int Salt = 900;
 
     CityCrowd crowd;
     Task making, dayMaking;
-    int dayReady = int.MinValue;
+    int dayReady = int.MinValue, generation;
     string said = "not made";
     readonly List<CrowdFigure> seen = new();
     readonly List<CityFigure> last = new();
@@ -27,13 +27,14 @@ public sealed class CityPeopleFace : ICityPeople
     public double World => GameClock.World;
     public float Hour => HourAt(GameClock.World);
 
-    public void Prepare(CityPlan plan, int seed, int key, IReadOnlyList<(Vector2 at, Vector2 facing)> stalls = null, IReadOnlyList<(Vector2 building, Vector2 at, Vector2 front, float width, float depth)> floors = null)
+    public void Prepare(CityPlan plan, int seed, int key, IReadOnlyList<(Vector2 at, Vector2 facing)> stalls = null, IReadOnlyList<(Vector2 building, Vector2 at, Vector2 front, float width, float depth)> floors = null, IslandShape island = null)
     {
         var drawn = stalls != null ? new List<(Vector2 at, Vector2 facing)>(stalls) : null;
         var rooms = floors != null ? new List<(Vector2 building, Vector2 at, Vector2 front, float width, float depth)>(floors) : null;
         if (making != null || plan == null) return;
-        var shape = CityFaces.Islands?.Shape;
+        var shape = island ?? CityFaces.Islands?.Shape;
         int day = DayAt(GameClock.World);
+        int mine = generation;
         making = Task.Run(() =>
         {
             var town = TalkTowns.From(seed, key, plan);
@@ -47,11 +48,24 @@ public sealed class CityPeopleFace : ICityPeople
             var folk = new Folk(town);
             var made = new CityCrowd(folk);
             made.Day(day);
+            if (mine != generation) return;
             crowd = made;
             dayReady = day;
             said = string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0} people in {1}, the day {2} prepared", folk.people.Count, plan.name, day);
         });
         making.ContinueWith(t => { if (t.Exception != null) said = "failed: " + t.Exception.InnerException?.Message; });
+    }
+
+    public void End()
+    {
+        generation++;
+        making = null;
+        dayMaking = null;
+        crowd = null;
+        dayReady = int.MinValue;
+        seen.Clear();
+        last.Clear();
+        said = "not made";
     }
 
     public static void Indoors(TownGround g, List<(Vector2 building, Vector2 at, Vector2 front, float width, float depth)> rooms)
@@ -85,10 +99,11 @@ public sealed class CityPeopleFace : ICityPeople
         {
             int want = day;
             var c = crowd;
+            int mine = generation;
             dayMaking = Task.Run(() =>
             {
                 c.Day(want);
-                dayReady = want;
+                if (mine == generation) dayReady = want;
             });
         }
         return false;

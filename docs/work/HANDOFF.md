@@ -170,6 +170,11 @@ All ADRs are in `docs/design/adr/` (index `docs/design/DECISIONS.md`). The ones 
   1.323); nobody walks over three game hours; the giant's floating pontoon its yard on its floating quay; and what each
   yard offers (`YardOffers`: order in the seven shipbuilding cities, the white grid mends and refits, the hulks mend, buy
   old boats and sell salvaged parts); `docs/design/studies/cities-C37/README.md`.
+- **A great city stands in the sailing world** (C68, on `integrate/core-waiting-2026-11-29`, the study C65's way A): with
+  generated islands on, the city is laid when its island is raised and let go when it is dropped (`City/CLAUDE.md`, "In
+  the sailing world"); off, nothing is laid and the scripted run is as kept. On seed 1 the nearest is Rik (chalk, plain
+  blocks), 21 km north-north-west. Not yet: mooring and saving at its quay (C65.4), the lay's long frames held (C65.6),
+  two players there (C65.7).
 - **Waiting to merge, on branches:** `task/F11-the-sky-from-the-sky` (the night sea no brighter than its sky: night mended,
   three views fail that passed; the user's to judge on the pictures); the world-design session's
   `origin/claude/boat-game-gameplay-loop-kdgtlr` (the loop and navigation prototypes, the economy's tasks K22 to K26 and
