@@ -489,6 +489,30 @@ is what the city does with it.
   the main street, 3.7 300 m off and 2.8 in the market, before and after (99th percentile 8.6, 13.1, 7.4 before;
   8.7, 13.3, 7.3 after). Pictures `unity/Builds/pictures/C59/` (not in git).
 
+## After the walk-in round (C61)
+
+- **The kelp hut** heaped to a point again (the guide's line; `docs/design/cities/bone/architecture.md`): a beehive
+  leaning in to 1.27 m from its middle at head height and a steep cone to its point, 3.3 m (3.7 the taller); about 3,850
+  triangles a hut (5,300 after C59, 3,500 before it).
+- **Dim insides:** `KitMesh.Indoor` draws every face turned into a walled room in its look's indoor skin (0.45 of its
+  colour), near only: no triangles, a material more a look in the near tiles. The inside pictures' mean light fell 2.3 to
+  4 times (the oil seller 0.135 to 0.033; out of doors before the doors 0.19).
+- **No sky from the screen-house's or the inn's room:** the walls' rye mats run up to the roof and a mat fills each
+  gable (`BoneKit.RoofGable`); `KitRoomTests.NoSkyShowsFromAWalledRoomBetweenItsWallsAndItsRoof`.
+- **The shell** cuts a room or threshold out of a wall box (`KitShell.Cut`), where trimming the whole box left a 3 cm
+  slit; the city's tall kelp hut was walked through (its room 0.69 m across, the walker at its middle within 0.3 m).
+- **The inn's evening (K36's Unity half):** the bone city's inn table, bench and lamp are the kit's shoulder-blade
+  table, jawbone bench and oil lamp; another kit's are plain shapes in its footing look (`CityFurniture.Plain`);
+  `Scene/CityLamps` lights each inn lamp or fire (a point light and a glowing flame, the material `City lamp glow`)
+  from 17.6 to 6.4 by the sky's hour (`CityFaces.Hour`). A figure sitting within 1.2 m of an inn bench sits as on a
+  bench; one standing with a cup holds it out. `-city-at <theme>:<seed>` (or `BOAT_CITY_AT`) puts another city in the
+  scene: Taho (`stilt:26`), whose inn has company, draws as blocks with its people. `measure/city/evening-film.mjs`.
+- **Mawas:** 12 kinds walked into and out of, 0 failed; the city's meshes 4,904,358 triangles before, 4,772,974 after
+  (the buildings near 3,732,828 to 3,625,512, far 925,582 to 894,766); at 2560x1440 on the PC the middle frame 3.5 ms
+  on the main street, 3.7 300 m off and 2.8 in the market, before and after (three rounds). The worst single frame 300 m
+  off: 34.6, 56.9 and 16.4 ms in the three rounds (main street 15.1, 21.4, 57.4): one frame each, our own code under 3 ms
+  of it and no collection in it, a frame waiting outside the game's code. Pictures `unity/Builds/pictures/C61/`.
+
 ## Its frames and two players (C40, Mac builds)
 
 - **Measured by the build itself** (`CityWalk`, a measurer): `-city -city-stand` stands on the main street and 300 m off
