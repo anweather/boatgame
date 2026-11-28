@@ -68,6 +68,7 @@ public sealed class CityFronts
         using (Cost.Of("CityFronts.Wall")) Wall(plan, blocks, ground, city);
         using (Cost.Of("CityFronts.Quay")) Quay(plan, blocks, city, kinds, sea);
         using (Cost.Of("CityFronts.Plants")) Plants(plan, blocks, ground, city, kinds);
+        StreetCells(plan);
         using (Cost.Of("CityFronts.Side"))
             foreach (var s in plan.streets)
                 for (int sd = -1; sd <= 1; sd += 2)
@@ -559,12 +560,42 @@ public sealed class CityFronts
         if (ground(near) < sea + OnLand || ground(spot) < sea + OnLand) return false;
         if (plan.marketRadius > 0f && (spot - plan.market).magnitude < plan.marketRadius + MarketOff) return false;
         if (Near(spot, Taken)) return false;
+        foreach (var at in new[] { spot, near })
+            if (streetCells.TryGetValue(Key(Mathf.FloorToInt(at.x / StreetCell), Mathf.FloorToInt(at.y / StreetCell)), out var list))
+                foreach (var s in list)
+                {
+                    if (s == own) continue;
+                    if (s.way.Nearest(spot, out _) < s.way.halfWidth + Clear || s.way.Nearest(near, out _) < s.way.halfWidth + Clear) return false;
+                }
+        return true;
+    }
+
+    public const float StreetCell = 32f;
+
+    readonly Dictionary<long, List<CityStreet>> streetCells = new();
+
+    void StreetCells(CityPlan plan)
+    {
+        streetCells.Clear();
         foreach (var s in plan.streets)
         {
-            if (s == own) continue;
-            if (s.way.Nearest(spot, out _) < s.way.halfWidth + Clear || s.way.Nearest(near, out _) < s.way.halfWidth + Clear) return false;
+            if (s.way.points.Count == 0) continue;
+            float lx = float.MaxValue, ly = float.MaxValue, hx = float.MinValue, hy = float.MinValue;
+            foreach (var q in s.way.points)
+            {
+                lx = Mathf.Min(lx, q.x);
+                ly = Mathf.Min(ly, q.z);
+                hx = Mathf.Max(hx, q.x);
+                hy = Mathf.Max(hy, q.z);
+            }
+            float r = s.way.halfWidth + Clear;
+            for (int x = Mathf.FloorToInt((lx - r) / StreetCell); x <= Mathf.FloorToInt((hx + r) / StreetCell); x++)
+                for (int y = Mathf.FloorToInt((ly - r) / StreetCell); y <= Mathf.FloorToInt((hy + r) / StreetCell); y++)
+                {
+                    if (!streetCells.TryGetValue(Key(x, y), out var list)) streetCells[Key(x, y)] = list = new List<CityStreet>();
+                    list.Add(s);
+                }
         }
-        return true;
     }
 
     void Side(CityPlan plan, CityBlocks blocks, System.Func<Vector2, float> ground, float sea, CityStreet s, int sd, List<(Vector2 mid, Vector2 front, float wide, float deep)> built, KitType[] kinds, string city)

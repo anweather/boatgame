@@ -172,8 +172,8 @@ All ADRs are in `docs/design/adr/` (index `docs/design/DECISIONS.md`). The ones 
   old boats and sell salvaged parts); `docs/design/studies/cities-C37/README.md`.
 - **A great city stands in the sailing world** (C68, on `integrate/core-waiting-2026-11-29`, the study C65's way A): with
   generated islands on, the city is laid when its island is raised and let go when it is dropped (`City/CLAUDE.md`, "In
-  the sailing world"); off, nothing is laid and the scripted run is as kept. On seed 1 the nearest is Rik (chalk, plain
-  blocks), 21 km north-north-west. Not yet: mooring and saving at its quay (C65.4), the lay's long frames held (C65.6),
+  the sailing world"); off, nothing is laid and the scripted run is as kept. On seed 1 the nearest is Rik, a bone city
+  since C67 (merged here), 21 km north-north-west; a hurried passage no longer stops at dawn and dusk. Not yet: mooring and saving at its quay (C65.4), the lay's long frames held (C65.6),
   two players there (C65.7).
 - **Waiting to merge, on branches:** `task/F11-the-sky-from-the-sky` (the night sea no brighter than its sky: night mended,
   three views fail that passed; the user's to judge on the pictures); the world-design session's
