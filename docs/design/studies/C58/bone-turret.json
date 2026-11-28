@@ -1,0 +1,105 @@
+{
+  "city": "bone",
+  "kind": "turret",
+  "furniture": true,
+  "afar": 100,
+  "seconds": 0.91,
+  "variations": [
+    {
+      "n": 1,
+      "seed": 1,
+      "variant": 0,
+      "what": "furniture",
+      "plotFrontage": 3.4,
+      "plotDepth": 3.4,
+      "width": 3.45,
+      "depth": 3.48,
+      "height": 5.02,
+      "doors": [],
+      "partsByLook": {
+        "bone.shingle": 1,
+        "bone.vertebra": 2
+      },
+      "solidsByLook": {
+        "bone.shingle": 1,
+        "bone.vertebra": 63
+      },
+      "triangles": 2784,
+      "trianglesReckoned": 800,
+      "insideTriangles": 0,
+      "shape": "4925e974ccaea3f0"
+    },
+    {
+      "n": 2,
+      "seed": 2,
+      "variant": 0,
+      "what": "furniture",
+      "plotFrontage": 3.4,
+      "plotDepth": 3.4,
+      "width": 3.47,
+      "depth": 3.47,
+      "height": 5.01,
+      "doors": [],
+      "partsByLook": {
+        "bone.shingle": 1,
+        "bone.vertebra": 2
+      },
+      "solidsByLook": {
+        "bone.shingle": 1,
+        "bone.vertebra": 62
+      },
+      "triangles": 2740,
+      "trianglesReckoned": 788,
+      "insideTriangles": 0,
+      "shape": "91f8f25b3337b0a7"
+    },
+    {
+      "n": 3,
+      "seed": 3,
+      "variant": 0,
+      "what": "furniture",
+      "plotFrontage": 3.4,
+      "plotDepth": 3.4,
+      "width": 3.47,
+      "depth": 3.47,
+      "height": 4.42,
+      "doors": [],
+      "partsByLook": {
+        "bone.shingle": 1,
+        "bone.vertebra": 2
+      },
+      "solidsByLook": {
+        "bone.shingle": 1,
+        "bone.vertebra": 54
+      },
+      "triangles": 2388,
+      "trianglesReckoned": 692,
+      "insideTriangles": 0,
+      "shape": "a21d88934128e04b"
+    },
+    {
+      "n": 4,
+      "seed": 4,
+      "variant": 0,
+      "what": "furniture",
+      "plotFrontage": 3.4,
+      "plotDepth": 3.4,
+      "width": 3.48,
+      "depth": 3.48,
+      "height": 5.01,
+      "doors": [],
+      "partsByLook": {
+        "bone.shingle": 1,
+        "bone.vertebra": 2
+      },
+      "solidsByLook": {
+        "bone.shingle": 1,
+        "bone.vertebra": 62
+      },
+      "triangles": 2740,
+      "trianglesReckoned": 788,
+      "insideTriangles": 0,
+      "shape": "32d2c4a535b20e96"
+    }
+  ]
+}

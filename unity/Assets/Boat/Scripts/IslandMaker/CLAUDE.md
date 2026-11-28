@@ -431,6 +431,20 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   by its length, `GateTurnCost` for facing away from the island's middle and `GateSteepCost` a unit of its steepest
   grade, laid by the plan's own street layer (`CityLayouts` passes `CityWork.Lay`) as `wall.landGate`; the gates are
   then laid again. A merged gate is set back onto the wall's line. Study `docs/design/studies/C56/`.
+  **Both flanks and turrets (C58, the owner: "carry it to the water", "small turrets"):** an end `ToTheShore` cannot
+  carry straight, with an outlying plot within `PastNear` (60 m), is carried on by `PastTheOutlying`: a search on a
+  `Step` grid `PastReach` (150 m) round the end, up to `PastLongest` (400) of cost, to the sea's reach line, blocked by
+  the built ground and the outlying plots' room (the line's own hash), the waterfront, the quay and the yard, a lake, a
+  stream, a cliff and every run but its own end (`PastRunClear`, `PastFromEnd`), a metre within `ShoreClear` of the
+  water costing `PastShoreCost`; pulled straight, its last metres turned square onto the water as `ToTheShore`'s. An
+  outlying plot the way would wrap in (inside the way and the chord back to its end) is taken back in at its root with a
+  kept plot's room and the search run again, up to `PastTakeMost` (4) of them (`wall.backIn`, the way's ring added to
+  `bounds`); more, and the end stays inland. Its tower is `past`. The road it crosses gets its gate as any. **Turrets**
+  (`Flanks`): each end at the water between the two outermost ends gets its kind's turret (`wall.turrets`, a
+  `CityWallTower` of `WallStyle.turret`, `turretHigh`, `turretWide`) in place of its pier; ends within
+  `TurretShare` turret widths share one (`AtATurret`). `wall.seaEnds` still lists the inner ends. The bone turret's
+  recipe: `BoneWall`'s "turret" (`TurretCourses(seed)`); the kind tool draws its four seeds. Study
+  `docs/design/studies/C58/`.
 - **The great cities' buildings** (C31): `City/` holds each city's building types and furniture as building kit
   recipes, their looks from the biomes' entries, and a whole city's cost; `unity/docs/building-kit.md` has the detail,
   `CityBuildingsTests` the rules, `buildings <city|all> [folder]` the sheets.

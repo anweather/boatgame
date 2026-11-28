@@ -136,6 +136,11 @@ the rock at its foot in the south-west, a tower there; its east end stands on a 
 chalk cities with a bank, every one has one to six towers (22 in all), each 0.3 to 0.5 m from the water.
 `docs/design/studies/C55/`.
 
+Since C58 (the owner: "small turrets") an inner end of a bank in several runs ends at the water in a **turret** (a
+plain flint drum, proposed, `architecture.md`): Sagorith's two inner ends. An end stopped by outlying houses is carried
+on beside them to the water; of the chalk cities none gains a tower by it (Rik's east end, beyond its outlying houses,
+meets a sea cliff about 30 m high). `docs/design/studies/C58/`.
+
 ## From above
 
 Seed 1's Rik, from the study (the city 600 m across, the sea to the east and south):
