@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A great city's ground in play (C38) as plain sums: its streets, squares and quay drawn from its plan (CityPlan) on the island's own ground, each a skin a few centimetres over the ground it lies on, in the island's frame (the plan's own); a street a ribbon along its way's points, as wide as its way, sampled every Step along and every AcrossEvery across (a wide street with only its edges laid sagged under the fill's flat top in its middle, C45), all of it drawn on the island's ground; the plan raises every street by the water to its line (C41), and wet counts the metres whose middle's ground is still under that line, a check that should read 0; raised counts the metres whose way the plan laid RaisedOver above the ground as drawn (the ground's grid smooths the plan's narrow fills); a square a grid over its area, the market's alone (CityYard.Square, C42: a pan or a cap is not one); a door's quay (CityEdge.door, C42) a paved ribbon along its line, as a street on its fill; the quay a deck from the landing out to its end at the plan's freeboard. Which surface each takes is its kind: Paved, Trodden or Planked; a paved street has a kerb strip along each edge (Kerb, KerbWide), a lane a worn strip down its middle (Worn, WornShare of its width), a major road its middle worn smoother (Smooth, SmoothShare, C53), and the market's square is its own (Square, C45), so the city's guide can give each its material. Mesh data only: the component (CityGround) makes the meshes. The market's square is paved out to the buildings round it (Reach, C51): on each of ReachBearings bearings from its middle to the first plot (ReachClear off it), the sea's line or ReachBeyond past its radius, smoothed; since C53 that reach is worn earth just under the streets (Earth, EarthUnder) and only the market's floor is paved, FloorBeyond round the market laid (MarketFloor). The play greens are beaten sand and the open plots worn earth over their rectangles (Open, C53). A path from each door that stands back from its street (DoorPaths, C51, the user: "we need a path or something that goes from the road to the houses"): from the door straight out along its front to PathIn inside the first street it meets, within PathLongest, PathWide wide, laid on the ground as the streets are.
+// A great city's ground in play (C38) as plain sums: its streets, squares and quay drawn from its plan (CityPlan) on the island's own ground, each a skin a few centimetres over the ground it lies on, in the island's frame (the plan's own); a street a ribbon along its way's points, as wide as its way, sampled every Step along and every AcrossEvery across (a wide street with only its edges laid sagged under the fill's flat top in its middle, C45), all of it drawn on the island's ground; the plan raises every street by the water to its line (C41), and wet counts the metres whose middle's ground is still under that line, a check that should read 0; raised counts the metres whose way the plan laid RaisedOver above the ground as drawn (the ground's grid smooths the plan's narrow fills); a square a grid over its area, the market's alone (CityYard.Square, C42: a pan or a cap is not one); a door's quay (CityEdge.door, C42) a paved ribbon along its line, as a street on its fill; the quay a deck from the landing out to its end at the plan's freeboard. Which surface each takes is its kind: Paved, Trodden or Planked; a paved street has a kerb strip along each edge (Kerb, KerbWide), a lane a worn strip down its middle (Worn, WornShare of its width), a major road its middle worn smoother (Smooth, SmoothShare, C53), and the market's square is its own (Square, C45), so the city's guide can give each its material. Mesh data only: the component (CityGround) makes the meshes. The market's square is paved out to the buildings round it (Reach, C51): on each of ReachBearings bearings from its middle to the first plot (ReachClear off it), the sea's line or ReachBeyond past its radius, smoothed; since C53 that reach is worn earth just under the streets (Earth, EarthUnder) and only the market's floor is paved, FloorBeyond round the market laid (MarketFloor). The play greens are beaten sand and the open plots worn earth over their rectangles (Open, C53). A path from each door that stands back from its street (DoorPaths, C51, the user: "we need a path or something that goes from the road to the houses"): from the door straight out along its front to PathIn inside the first street it meets, within PathLongest, PathWide wide, laid on the ground as the streets are. Since C54 the open ground's edges are soft (Rect's and Grid's soft band: on a 1 m grid each point kept or sunk SoftSink under the ground by its distance in from the edge against a noise of SoftScale, so worn earth and sand thin out into the ground round them, never a straight line; inward only on the street side and round the market's earth); a play green is beaten sand only round its play things and a worn path across the rest; the open ground lies OpenLift under the streets.
 public sealed class CityPaving
 {
     public enum Surface { Paved, Trodden, Planked, Kerb, Worn, Square, Path, Green, Bare, Smooth }
@@ -218,40 +218,75 @@ public sealed class CityPaving
         }
     }
 
-    public const float OpenStep = 2f, OpenLift = 0.02f;
+    public const float OpenStep = 2f, OpenLift = -0.01f, SoftBand = 1.6f, SoftStep = 1f, SoftSink = 0.3f, SoftScale = 2.5f, SoftFine = 0.35f;
+    public const int SoftFrom = 161;
     public int greens, openPlots;
-    public float greenArea, openArea;
+    public float greenArea, openArea, greenSand, greenPaths;
 
     public void Open(CityPlan plan, System.Func<Vector2, float> ground)
     {
         foreach (var a in plan.areas)
         {
             if (a.kind != CityOpen.Green) continue;
-            Rect(a.at, a.front, a.width, a.depth, ground, Surface.Green);
+            if (CityOpen.PlayGround(plan, a, out var at, out var w, out var d))
+            {
+                Rect(at, a.front, w, d, ground, Surface.Green, OpenLift, SoftBand);
+                greenSand += w * d;
+                var (from, to) = CityOpen.PlayPath(plan, a);
+                var along = to - from;
+                if (along.sqrMagnitude > 1e-4f)
+                {
+                    Rect((from + to) * 0.5f, new Vector2(-along.y, along.x).normalized, along.magnitude, CityOpen.PlayPathWide, ground, Surface.Worn, OpenLift, SoftBand * 0.4f);
+                    greenPaths += along.magnitude;
+                }
+            }
+            else Rect(a.at, a.front, a.width, a.depth, ground, Surface.Green, OpenLift, SoftBand);
             greens++;
             greenArea += a.width * a.depth;
         }
         foreach (var p in plan.open)
         {
-            Rect(p.at, p.front, p.width, p.depth, ground, Surface.Bare);
+            Rect(p.at, p.front, p.width, p.depth, ground, Surface.Bare, OpenLift, SoftBand);
             openPlots++;
             openArea += p.width * p.depth;
         }
     }
 
-    public void Rect(Vector2 at, Vector2 front, float w, float d, System.Func<Vector2, float> ground, Surface surface, float lift = OpenLift)
+    public static float Noise(Vector2 p)
+    {
+        float gx = p.x / SoftScale, gz = p.y / SoftScale;
+        int ix = Mathf.FloorToInt(gx), iz = Mathf.FloorToInt(gz);
+        float fx = gx - ix, fz = gz - iz;
+        fx = fx * fx * (3f - 2f * fx);
+        fz = fz * fz * (3f - 2f * fz);
+        float a = Mathf.Lerp(Seeded.Unit(SoftFrom, ix, iz), Seeded.Unit(SoftFrom, ix + 1, iz), fx);
+        float b = Mathf.Lerp(Seeded.Unit(SoftFrom, ix, iz + 1), Seeded.Unit(SoftFrom, ix + 1, iz + 1), fx);
+        float fine = Seeded.Unit(SoftFrom + 1, Mathf.RoundToInt(p.x * 2f), Mathf.RoundToInt(p.y * 2f));
+        return (Mathf.Lerp(a, b, fz) * 2f - 1f) * (1f - SoftFine) + (fine * 2f - 1f) * SoftFine;
+    }
+
+    public static bool Kept(Vector2 p, float edge, float soft, bool inwardOnly = false) => soft <= 0f || (inwardOnly ? edge > soft * 0.5f * (1f + Noise(p)) : edge + soft * Noise(p) > 0f);
+
+    public int sunk;
+
+    public void Rect(Vector2 at, Vector2 front, float w, float d, System.Func<Vector2, float> ground, Surface surface, float lift = OpenLift, float soft = 0f)
     {
         if (w <= 0f || d <= 0f) return;
         var k = Of(surface);
         front = front.sqrMagnitude > 1e-6f ? front.normalized : Vector2.up;
         var side = new Vector2(front.y, -front.x);
-        int nx = Mathf.Max(1, Mathf.CeilToInt(w / OpenStep)), nz = Mathf.Max(1, Mathf.CeilToInt(d / OpenStep));
+        float step = soft > 0f ? SoftStep : OpenStep, ww = w + soft * 2f, back = d * 0.5f + soft, fore = d * 0.5f;
+        int nx = Mathf.Max(1, Mathf.CeilToInt(ww / step)), nz = Mathf.Max(1, Mathf.CeilToInt((back + fore) / step));
         int first = k.Count;
         for (int z = 0; z <= nz; z++)
             for (int x = 0; x <= nx; x++)
             {
-                var p = at + side * ((x / (float)nx - 0.5f) * w) + front * ((z / (float)nz - 0.5f) * d);
-                k.vertices.Add(new Vector3(p.x, ground(p) + Above + lift, p.y));
+                float lx = (x / (float)nx - 0.5f) * ww, lz = -back + (back + fore) * z / nz;
+                var p = at + side * lx + front * lz;
+                float sides = Mathf.Min(w * 0.5f - Mathf.Abs(lx), d * 0.5f + lz), fromFront = d * 0.5f - lz;
+                bool kept = Kept(p, sides, soft) && Kept(p, fromFront, soft, true);
+                if (!kept) sunk++;
+                k.vertices.Add(new Vector3(p.x, kept ? ground(p) + Above + lift : ground(p) - SoftSink, p.y));
                 k.uvs.Add(Tiled(p));
             }
         for (int z = 0; z < nz; z++)
@@ -278,7 +313,7 @@ public sealed class CityPaving
     public void Earth(CityArea area, System.Func<Vector2, float> ground, float[] reach)
     {
         if (!Paved(area) || reach == null || area.radius <= 0f) return;
-        Grid(area, ground, reach, Surface.Bare, Above + EarthUnder);
+        Grid(area, ground, reach, Surface.Bare, Above + EarthUnder, SoftStep, SoftBand * 1.5f);
         int n = reach.Length;
         for (int i = 0; i < n; i++) earthArea += 0.5f * reach[i] * reach[(i + 1) % n] * Mathf.Sin(Mathf.PI * 2f / n);
     }
@@ -291,7 +326,7 @@ public sealed class CityPaving
         if (Grid(area, ground, reach, Surface.Square, SquareOver)) squares++;
     }
 
-    bool Grid(CityArea area, System.Func<Vector2, float> ground, float[] reach, Surface surface, float over)
+    bool Grid(CityArea area, System.Func<Vector2, float> ground, float[] reach, Surface surface, float over, float step = SquareStep, float soft = 0f)
     {
         var k = Of(surface);
         var front = area.front.sqrMagnitude > 1e-6f ? area.front.normalized : Vector2.up;
@@ -301,16 +336,17 @@ public sealed class CityPaving
         squareReach = Mathf.Max(squareReach, most);
         float w = area.radius > 0f ? most * 2f : area.width, d = area.radius > 0f ? most * 2f : area.depth;
         if (w <= 0f || d <= 0f) return false;
-        int nx = Mathf.Max(1, Mathf.CeilToInt(w / SquareStep)), nz = Mathf.Max(1, Mathf.CeilToInt(d / SquareStep));
+        int nx = Mathf.Max(1, Mathf.CeilToInt(w / step)), nz = Mathf.Max(1, Mathf.CeilToInt(d / step));
         int first = k.Count;
         for (int z = 0; z <= nz; z++)
             for (int x = 0; x <= nx; x++)
             {
-                float u = x / (float)nx - 0.5f, v = z / (float)nz - 0.5f;
+                float u = x / (float)nx - 0.5f, v = z / (float)nz - 0.5f, ring = 0f;
                 if (area.radius > 0f)
                 {
                     var q = new Vector2(u, v) * 2f;
                     float m = Mathf.Max(Mathf.Abs(q.x), Mathf.Abs(q.y));
+                    ring = m;
                     if (q.sqrMagnitude > 1e-6f) q = q.normalized * m;
                     u = q.x * 0.5f;
                     v = q.y * 0.5f;
@@ -320,6 +356,18 @@ public sealed class CityPaving
                 {
                     var off = side * (u * 2f) + front * (v * 2f);
                     p = area.at + (off.sqrMagnitude > 1e-8f ? off * ReachAt(reach, off.normalized) : Vector2.zero);
+                }
+                if (soft > 0f && reach != null && area.radius > 0f)
+                {
+                    var dir = p - area.at;
+                    float r = dir.sqrMagnitude > 1e-8f ? ReachAt(reach, dir.normalized) : area.radius;
+                    if (!Kept(p, (1f - ring) * r, soft, true))
+                    {
+                        sunk++;
+                        k.vertices.Add(new Vector3(p.x, ground(p) - SoftSink, p.y));
+                        k.uvs.Add(Tiled(p));
+                        continue;
+                    }
                 }
                 k.vertices.Add(new Vector3(p.x, Mathf.Max(ground(p), area.top) + over, p.y));
                 k.uvs.Add(Tiled(p));

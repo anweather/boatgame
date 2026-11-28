@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// A great city's bare ground (C38): where its streets lie, as a mask over the island in its own frame at Cell, each street as wide as its way and Pad beside it (C53: 4.5 m, as the grass is drawn between the ground's 4 m grid points, so a grassy point 1.5 m off grew its blades over a lane's edge), so the grass, the rocks and the plants keep off its streets, BankPad beside each embankment (C41), where the fills' banks reach, and the market's square and SquareBeyond round it, where play paves it out to the buildings round it (C51), and each play green and open plot (C53, where play lays beaten sand and worn earth); given to the island's plan when the island maker makes it (IslandPlan.bare, MadeIslands).
+// A great city's bare ground (C38): where its streets lie, as a mask over the island in its own frame at Cell, each street as wide as its way and Pad beside it (C53: 4.5 m, as the grass is drawn between the ground's 4 m grid points, so a grassy point 1.5 m off grew its blades over a lane's edge), so the grass, the rocks and the plants keep off its streets, BankPad beside each embankment (C41), where the fills' banks reach, and the market's square and SquareBeyond round it, where play paves it out to the buildings round it (C51), and each play green and open plot (C53, where play lays beaten sand and worn earth); given to the island's plan when the island maker makes it (IslandPlan.bare, MadeIslands). Since C54 a play green is bare only round its play things (CityOpen.PlayGround) and along its path (PlayPath), the rest left to the grass.
 public sealed class CityBare
 {
     public const float Cell = 1f, Pad = 4.5f, Step = 1f, BankPad = 5f, SquareBeyond = 20f;
@@ -32,8 +32,21 @@ public sealed class CityBare
         Fills(plan);
         foreach (var a in plan.areas)
             if (a.kind == CityYard.Square && a.radius > 0f) Mark(a.at, a.radius + SquareBeyond);
-            else if (a.kind == CityOpen.Green) Rect(a.at, a.front, a.width, a.depth);
+            else if (a.kind == CityOpen.Green) Green(plan, a);
         foreach (var p in plan.open) Rect(p.at, p.front, p.width, p.depth);
+    }
+
+    void Green(CityPlan plan, CityArea a)
+    {
+        if (!CityOpen.PlayGround(plan, a, out var at, out var w, out var d))
+        {
+            Rect(a.at, a.front, a.width, a.depth);
+            return;
+        }
+        Rect(at, a.front, w, d);
+        var (from, to) = CityOpen.PlayPath(plan, a);
+        var along = to - from;
+        if (along.sqrMagnitude > 1e-4f) Rect((from + to) * 0.5f, new Vector2(-along.y, along.x).normalized, along.magnitude, CityOpen.PlayPathWide);
     }
 
     void Rect(Vector2 at, Vector2 front, float w, float d)

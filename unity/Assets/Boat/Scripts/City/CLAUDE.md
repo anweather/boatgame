@@ -364,6 +364,17 @@ islandmaker boats`; `menu` uses it (the Debug page's row); the player's code nev
   street (`CityFronts.ToStreet`); a yard and a garden keep their street's fence. Mawas: 6 greens (1,720 m2, 24 play
   things), 86 open plots (6,242 m2: 35 garden patches, 29 yards, 22 middens; none by the water), 1,243 things on them.
   `city.mjs` views `green`, `green-2`, `open-yard`, `open-garden`, `open-midden` (each the nearest the market of its kind).
+- **Since C54** (the curator from C53's pictures: "wide bare sand plains", "hard straight edges"): a green's play things
+  stand in rows centred near its street side (`CityOpen.Play`), beaten sand only `PlaySand` round them
+  (`CityOpen.PlayGround`), a worn path from the sand to the green's back (`PlayPath`, the lanes' worn shingle), the rest
+  the island's grass (`CityBare` marks only the sand and the path) and beach rye in clumps (`CityFronts.Green`), a rib
+  fence round its sides and back and either side of a `GateWide` way in, and a jawbone bench at the sand's back edge.
+  Mawas: 6 greens, 30 fence pieces, 6 benches, 203 tufts. **Soft edges** (`CityPaving.Rect` and `Grid`, `SoftBand`):
+  the open plots, the greens' sand and the market's worn earth on a 1 m grid, each point kept or sunk `SoftSink` under
+  the ground by its distance in from the edge against a noise (`Noise`, `SoftScale` 2.5 m and a fine jitter), so the
+  edge wanders and thins out over 1.6 m either side (inward only on the street side and at the earth's reach); the
+  open ground `OpenLift` 1 cm under the streets, so a soft edge never laps over one. The square's lighter streaks (the
+  island's ground through a 2 m grid) went with the 1 m grid.
 
 ## Its wall (C54, from C52's plan; the user: "Maybe we need some city walls ... obviously we don't want walls at the waterfront")
 

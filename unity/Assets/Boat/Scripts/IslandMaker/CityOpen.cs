@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A great city's open space (C50, the owner: "we shouldn't try to fill every single plot of land"): the plan lays its houses with plots to spare, then leaves a share of the house plots along each street unbuilt by a rule from the seed (more toward the city's edge, fewer on the major roads and fewest on the main street, never a whole street front), each open plot given a use from the city's own life (the bone city's yards, kelp drying grounds, boats hauled up, bone middens and garden patches); a plot laid for a shallow house form only because no deeper one fitted is left open too; and in each residential quarter (the homes in turn round the market, about HomesAQuarter to a quarter) a run of three or four house plots side by side is one play green, with the city's play things laid in it where its kit has them.
+// A great city's open space (C50, the owner: "we shouldn't try to fill every single plot of land"): the plan lays its houses with plots to spare, then leaves a share of the house plots along each street unbuilt by a rule from the seed (more toward the city's edge, fewer on the major roads and fewest on the main street, never a whole street front), each open plot given a use from the city's own life (the bone city's yards, kelp drying grounds, boats hauled up, bone middens and garden patches); a plot laid for a shallow house form only because no deeper one fitted is left open too; and in each residential quarter (the homes in turn round the market, about HomesAQuarter to a quarter) a run of three or four house plots side by side is one play green, with the city's play things laid in it where its kit has them. A green's play things stand together in rows centred near its street side (C54, the curator: "a children's place from the street"), their beaten sand PlaySand round them (PlayGround) and a worn path on from it to the green's back (PlayPath).
 public enum OpenWhere
 {
     Any,
@@ -306,7 +306,10 @@ public static class CityOpen
     {
         var things = PlayOf(plan.theme);
         var side = new Vector2(green.front.y, -green.front.x);
-        float x = 0f, rowDeep = 0f, y = 0f, wide = green.width - 2f * PlayGap, deep = green.depth - PlayKerb - PlayGap;
+        float wide = green.width - 2f * PlayGap, deep = green.depth - PlayKerb - PlayGap;
+        var rows = new List<List<KitType>> { new() };
+        float x = 0f, rowDeep = 0f, y = 0f;
+        var rowY = new List<float> { 0f };
         foreach (var t in things)
         {
             if (t.frontage > wide || t.depth > deep) continue;
@@ -315,13 +318,73 @@ public static class CityOpen
                 y += rowDeep + PlayGap;
                 x = 0f;
                 rowDeep = 0f;
+                rows.Add(new List<KitType>());
+                rowY.Add(y);
             }
-            if (y + t.depth > deep) break;
-            var c = green.at + side * (-green.width * 0.5f + PlayGap + x + t.frontage * 0.5f) - green.front * (green.depth * 0.5f - PlayGap - y - t.depth * 0.5f);
-            green.things.Add(new CityThing { kind = t.name, at = c, facing = green.front });
+            if (y + t.depth > deep)
+            {
+                rows.RemoveAt(rows.Count - 1);
+                break;
+            }
+            rows[rows.Count - 1].Add(t);
             x += t.frontage + PlayGap;
             rowDeep = Mathf.Max(rowDeep, t.depth);
         }
+        for (int i = 0; i < rows.Count; i++)
+        {
+            float used = -PlayGap;
+            foreach (var t in rows[i]) used += t.frontage + PlayGap;
+            float at = -used * 0.5f;
+            foreach (var t in rows[i])
+            {
+                var c = green.at + side * (at + t.frontage * 0.5f) + green.front * (green.depth * 0.5f - PlayKerb - rowY[i] - t.depth * 0.5f);
+                green.things.Add(new CityThing { kind = t.name, at = c, facing = green.front });
+                at += t.frontage + PlayGap;
+            }
+        }
+    }
+
+    public const float PlaySand = 1.2f, PlayPathWide = 1.1f;
+
+    public static bool PlayGround(CityPlan plan, CityArea green, out Vector2 at, out float width, out float depth)
+    {
+        at = green.at;
+        width = depth = 0f;
+        var kinds = PlayOf(plan.theme);
+        if (green.things.Count == 0 || kinds.Length == 0) return false;
+        var front = green.front.normalized;
+        var side = new Vector2(front.y, -front.x);
+        float x0 = float.MaxValue, x1 = float.MinValue, z0 = float.MaxValue, z1 = float.MinValue;
+        foreach (var t in green.things)
+        {
+            var k = System.Array.Find(kinds, q => q.name == t.kind);
+            if (k == null) continue;
+            var off = t.at - green.at;
+            float x = Vector2.Dot(off, side), z = Vector2.Dot(off, front);
+            x0 = Mathf.Min(x0, x - k.frontage * 0.5f);
+            x1 = Mathf.Max(x1, x + k.frontage * 0.5f);
+            z0 = Mathf.Min(z0, z - k.depth * 0.5f);
+            z1 = Mathf.Max(z1, z + k.depth * 0.5f);
+        }
+        if (x0 > x1) return false;
+        x0 = Mathf.Max(-green.width * 0.5f + 0.5f, x0 - PlaySand);
+        x1 = Mathf.Min(green.width * 0.5f - 0.5f, x1 + PlaySand);
+        z0 = Mathf.Max(-green.depth * 0.5f + 0.5f, z0 - PlaySand);
+        z1 = green.depth * 0.5f;
+        at = green.at + side * ((x0 + x1) * 0.5f) + front * ((z0 + z1) * 0.5f);
+        width = x1 - x0;
+        depth = z1 - z0;
+        return true;
+    }
+
+    public static (Vector2 from, Vector2 to) PlayPath(CityPlan plan, CityArea green)
+    {
+        var front = green.front.normalized;
+        var side = new Vector2(front.y, -front.x);
+        float back = -green.depth * 0.5f + 0.6f, start = green.depth * 0.5f;
+        if (PlayGround(plan, green, out var at, out _, out var d)) start = Vector2.Dot(at - green.at, front) - d * 0.5f + 0.5f;
+        float lean = Seeded.Unit(GreenFrom + 7, Mathf.RoundToInt(green.at.x * 4f), Mathf.RoundToInt(green.at.y * 4f)) < 0.5f ? -1f : 1f;
+        return (green.at + front * start, green.at + front * back + side * (lean * green.width * 0.28f));
     }
 
     static void Plots(CityWork w, BuildingType house, int keep)
