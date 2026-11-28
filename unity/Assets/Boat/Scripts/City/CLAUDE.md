@@ -454,6 +454,11 @@ islandmaker boats talk goals` (talk and goals for its people, C57); `menu` uses 
 - **Not done:** the weather (`DaySky`) is always fair; no faces; at 18:00 the city's lanes empty within a few game
   minutes; no child plays on a play green at noon or mid-afternoon in Mawas (they play on the open plots).
 
+- **Turrets (C58's plan):** each `plan.wall.turrets` (an inner end of a wall in several runs at the water) is
+  `BoneWall`'s "turret" at its `foot`, facing the land, the run stopping at its face (`CityFronts`, `TurretOf`); none
+  in Mawas (Zel, Sagorith). Mawas's west run carried to the water past its outlying houses is drawn by the run, gate and
+  tower already laid.
+
 ## Made to be entered (C59, the user: "let's do that now before we get too far on chalk buildings")
 
 The rule is the kit's (`unity/docs/building-kit.md`, the `city-kind` skill's "A building is made to be entered"); here
