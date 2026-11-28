@@ -60,7 +60,7 @@ public class CityWallTests
         wall.Footprint(out var lo, out var hi);
         Assert.AreEqual(BoneWall.RibTop, hi.y, 0.2f);
         Assert.LessOrEqual(hi.z - lo.z, BoneWall.Deep + BoneWall.RibBow + 0.2f);
-        Assert.AreEqual(BoneWall.Stretch / BoneWall.RibEvery, wall.near.Count(s => s.look == "bone.rib") / 2);
+        Assert.AreEqual(BoneWall.Stretch / BoneWall.RibEvery, wall.near.Count(s => s.look == "bone.rib" && Bounds(s).lo.y < BoneWall.Courses * BoneWall.Course), "a rib every two metres stood in the courses");
         foreach (var (road, bays) in new[] { (2.4f, 1), (4f, 1), (8f, 2), (12f, 2), (13f, 3) })
         {
             Assert.AreEqual(bays, BoneWall.Bays(road), $"{road} m");
