@@ -130,6 +130,35 @@ public class CityIndoorsTests
     }
 
     [Test]
+    public void ARoomIsSeenFromInsideOrThroughItsDoorwaysOpeningOnly()
+    {
+        var r = OneOfEach().First(k => k.recipe.type == "rib house").recipe;
+        var t = r.thresholds.OrderBy(x => x.lo.z).First();
+        var room = r.rooms.First(q => q.walled);
+        var mid = new Vector3((t.lo.x + t.hi.x) * 0.5f, t.lo.y + 1f, (room.lo.z + room.hi.z) * 0.5f);
+        Assert.That(CityIndoors.InsideOf(r, new Vector3(mid.x, 1.6f, mid.z)), Is.True);
+        Assert.That(CityIndoors.InsideOf(r, new Vector3(mid.x, 1.6f, t.Face - 3f)), Is.False);
+        Assert.That(CityIndoors.SeenThrough(t, new Vector3(mid.x, mid.y, t.Face - 6f), mid), Is.True, "lined up with the doorway");
+        Assert.That(CityIndoors.SeenThrough(t, new Vector3(mid.x + 8f, mid.y, t.Face - 2f), mid), Is.False, "from aside, the doorway's edge hides it");
+        Assert.That(CityIndoors.SeenThrough(t, new Vector3(mid.x, mid.y + 6f, t.Face - 2f), mid), Is.False, "from above, the lintel hides it");
+        Assert.That(CityIndoors.SeenThrough(t, new Vector3(mid.x, mid.y, room.hi.z + 3f), mid), Is.False, "from behind the building");
+    }
+
+    [Test]
+    public void ARoomIsDarkerAwayFromItsDoor()
+    {
+        string near = KitMesh.IndoorLook("bone.kelp", 0.5f), far = KitMesh.IndoorLook("bone.kelp", 3f), farthest = KitMesh.IndoorLook("bone.kelp", 6f);
+        foreach (var l in new[] { near, far, farthest })
+        {
+            Assert.That(l.EndsWith(KitMesh.Indoors), Is.True, l);
+            Assert.That(KitMesh.Outdoors(l), Is.EqualTo("bone.kelp"), l);
+        }
+        Assert.That(KitMesh.ColourOf(near).g, Is.GreaterThan(KitMesh.ColourOf(far).g));
+        Assert.That(KitMesh.ColourOf(far).g, Is.GreaterThan(KitMesh.ColourOf(farthest).g));
+        Assert.That(KitMesh.ColourOf(near).g, Is.LessThan(KitMesh.ColourOf("bone.kelp").g));
+    }
+
+    [Test]
     public void ADoorsStateCodeRoundTrips()
     {
         foreach (DoorState s in System.Enum.GetValues(typeof(DoorState)))

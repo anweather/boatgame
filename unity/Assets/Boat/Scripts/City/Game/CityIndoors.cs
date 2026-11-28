@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// What the city knows of its buildings' insides in play (C64, the owner: "doors on the houses that opens if you interact and it's unlocked ... interior furniture"), as plain sums: each laid building's door leaves (KitLeaf, C62) gathered by their doorway and matched to its door in the people's town (CityDoors: a home's by its plot, a shop's, the inn's, a works' or a store's by its building), each walled room furnished (BoneRooms.Furnish, C63) for the household that lives there (HouseholdOf, from the townsfolk at the plot) or the trade that works there, its pieces that stop a walker (Solid: beds, tables, benches, chests, casks, hearths and the trades' benches and stock; never a mat, a stool or a hanging thing) as boxes in its building's frame (none in a room too small to stand in clear of them: a kelp hut's metre), and its places at a piece; and each doorway's state now: what the people's day says (Under), or, once a hand has swung it, the way it was swung until the people's day next changes (Swing, Swung, Open: the host's to decide, sent as Code). A locked door rattles to a push from its street side and is not opened; from inside it opens, so nobody is shut in.
+// What the city knows of its buildings' insides in play (C64, the owner: "doors on the houses that opens if you interact and it's unlocked ... interior furniture"), as plain sums: each laid building's door leaves (KitLeaf, C62) gathered by their doorway and matched to its door in the people's town (CityDoors: a home's by its plot, a shop's, the inn's, a works' or a store's by its building), each walled room furnished (BoneRooms.Furnish, C63) for the household that lives there (HouseholdOf, from the townsfolk at the plot) or the trade that works there, its pieces that stop a walker (Solid: beds, tables, benches, chests, casks, hearths and the trades' benches and stock; never a mat, a stool or a hanging thing) as boxes in its building's frame (none in a room too small to stand in clear of them: a kelp hut's metre), and its places at a piece; and each doorway's state now: what the people's day says (Under), or, once a hand has swung it, the way it was swung until the people's day next changes (Swing, Swung, Open: the host's to decide, sent as Code). What of a room is seen from an eye: all of it from inside its building (InsideOf), else only what is seen through an open doorway's opening (SeenThrough). A locked door rattles to a push from its street side and is not opened; from inside it opens, so nobody is shut in.
 public sealed class CityIndoors
 {
-    public const float SolidUnder = 0.05f, SolidLeast = 0.25f, OutsideBy = 0.05f, StandClear = 0.35f, PassClear = 0.25f, StandEvery = 0.1f;
+    public const float SolidUnder = 0.05f, SolidLeast = 0.25f, OutsideBy = 0.05f, StandClear = 0.35f, InsideBy = 0.3f, PassClear = 0.25f, StandEvery = 0.1f;
 
     public static readonly HashSet<string> Solid = new()
     {
@@ -170,6 +170,24 @@ public sealed class CityIndoors
                     break;
                 }
         }
+    }
+
+    public static bool InsideOf(KitRecipe r, Vector3 local)
+    {
+        foreach (var q in r.rooms)
+            if (local.x > q.lo.x - InsideBy && local.x < q.hi.x + InsideBy && local.z > q.lo.z - InsideBy && local.z < q.hi.z + InsideBy) return true;
+        foreach (var t in r.thresholds)
+            if (local.x > t.lo.x && local.x < t.hi.x && local.z > t.Face && local.z < t.hi.z) return true;
+        return false;
+    }
+
+    public static bool SeenThrough(KitRoom t, Vector3 eye, Vector3 at)
+    {
+        float face = t.Face;
+        if (eye.z >= face || at.z <= face) return false;
+        float u = (face - eye.z) / (at.z - eye.z);
+        var p = eye + (at - eye) * u;
+        return p.x > t.lo.x && p.x < t.hi.x && p.y > t.lo.y && p.y < t.lo.y + Mathf.Min(t.hi.y - t.lo.y, KitRecipe.HeadRoom);
     }
 
     public Room RoomOf(int kit) => rooms.Find(r => r.kit == kit);

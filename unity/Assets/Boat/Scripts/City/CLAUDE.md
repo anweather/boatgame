@@ -517,6 +517,8 @@ is what the city does with it.
 
 The owner: "We need doors on the houses that opens if you interact and it's unlocked. We also need interior furniture."
 
+- **The owner's answers of 2026-11-28** (`docs/work/RULINGS.md`): the lock rules as C62 proposed them; indoors only
+  the island's own stuff (bone, baleen, kelp, rye, shingle; no hide, no wood).
 - **Made on a worker:** once the city is laid and its people made (`CityScene.Ready`, `City/Game/CityIndoorsShown.Begin`
   through `CityFacesFilled`), `City/Game/CityIndoors` (plain, in the core: `CityIndoorsTests`) settles every laid
   recipe's leaves (C62's 3 to 8 ms a building, never in a frame), gathers them by doorway (`KitLeaf.doorway`), matches
@@ -539,11 +541,30 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
 - **Two players:** the host decides. A crew member's push goes to it (`Shared.Send.Door`, `NetWorld.DoorRpc`) and every
   other machine is told (`DoorSwung`, through `Shared.Doors`, the world's port); the people's day is the same on every
   machine from the seed and the shared clock. `CITY DOORS` every 10 s of world time: the doorways' states and a hash.
-- **Furnished rooms:** each walled room's pieces drawn in the rooms' indoor shade (`KitMesh.Indoors`), no shadows,
-  within `FurnishedReach` (24 m, C63's budget) of the view; each piece that stops a walker in life (`CityIndoors.Solid`:
-  beds, tables, benches, chests, shelves, casks, hearths, the trades' benches, racks and stock; not mats, stools,
-  lamps or hanging things) a box collider from the floor to its top; none in a room too small to stand in clear of
-  them (a kelp hut's). The places at each piece go to the town's ground (`TownGround.uses`).
+- **Furnished rooms, drawn only where seen** (the owner, on C64: "cull stuff that's obscured by the edges of a
+  doorway"): each piece of each walled room is its own mesh, in the indoor shade of its distance from the nearest
+  doorway, no shadows; drawn only while the view is inside its building (`CityIndoors.InsideOf`) or, within `RoomReach`
+  (40 m), sees it through one of its doorways that stands open or has no leaf: the line from the eye to the piece's
+  middle or top passes through the doorway's opening (`CityIndoors.SeenThrough`), so what a doorway's edges or lintel
+  hide is not drawn and a shut door shows nothing inside; no reach at which furniture appears in plain sight. Mawas
+  (`CityIndoorsShown.Seen`, the eye 1.6 m over every street point, 4,567 of them): from the main street's middle 0
+  rooms at 08:30, 10:30, 13:30, 18:30 and 20:30; the worst street point 1 to 2 rooms, 2 to 5 pieces, 690 to 1,064
+  triangles (C63's proposal, drawn within 24 m: about 80,000). Not done: the darkness in an open doorway seen from
+  afar that clears as one nears (the rooms' falloff from the door darkens a room's depth). Each piece that stops a
+  walker in life (`CityIndoors.Solid`: beds, tables, benches, chests, shelves, casks, hearths, the trades' benches,
+  racks and stock; not mats, stools, lamps or hanging things) a box collider from the floor to its top, drawn or not;
+  none in a room too small to stand in clear of them. The places at each piece go to the town's ground
+  (`TownGround.uses`).
+- **Darker away from the door** (the owner): a walled room's faces and floors are drawn in one of three indoor
+  shades by their distance from the nearest doorway (`KitMesh.IndoorLook`: 0.6 of the look's colour within 2 m, 0.4,
+  0.25 from 4 m), in place of C61's even 0.45.
+- **A lamp by an unlocked door at night** (the owner: "Add a lamp at night"): after dark (`CityLamps.LitAt`) the bone
+  city's oil lamp stands lit beside each door still unlocked (its cord out, or a shop or the inn open), its light
+  within `LampLightWithin` (30 m). So a door's signs: the cord out, it opens; the bar across, nobody is home; neither,
+  they sleep inside; a lamp after dark, still open to a knock.
+- **The kelp hut grown a little** (the owner: "Grow the hut a little"): every hut takes its plot's whole room
+  (`HutSmallest` 1, from 0.8) and its vertebra ring sits nearer its wall (`HutStonesIn` 0.34, from 0.42), so a
+  household of three has a small hearth and two sleeping places (`rooms map "kelp hut"`); the pointed beehive kept.
 - **The inn's tables lit:** a small lamp on each inn table within `CityLamps.TableFrom` of an inn's light.
 - **Measured:** `city.mjs --walk-in` opens each door by hand (`CityWalk.PushByHand`), walks to a place in the room clear
   of its pieces and reached straight from the door (`CityIndoors.StandIn`), walks into its nearest solid piece, and

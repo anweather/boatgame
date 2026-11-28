@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A building kit recipe (KitRecipe, C31) as mesh data (C45, for C44 too): every shape of its near list (a box, a gable's prism, a pyramid or four-sided thatch, a round post, a cone or round thatch, a dome) laid as flat-shaded faces, outward, each face its own corners and normal, into one skin a look (KitSolid.look), its colour the look's own (ColourOf: a city look's entry's colour, or the shared looks' fixed ones) and its paint the kit's look it is drawn as (PaintOf); many recipes add into the same skins, each placed by where its plot's corner stands and its turn about the vertical, and laid mirrored if asked (left for right across the plot's street axis, x to frontage less x, its normals and winding turned with it: the user's rule, a common building's four blueprints each also mirrored). A box or round post in a bone look (Bones: the bone city's rib and vertebra; C49, the user: more curve and more taper) is drawn as that bone fitted in it: a rib a rod of BoneSides sides along its longest axis, thick at its lower end and tapering to its tip (RibTip, or the solid's course where KitParts joins it to the next, as an arch's segments, then one station and no heads), its heads swollen and long ones bowed, oval as its box; a vertebra a waisted drum with stubs of its processes; so every recipe that stands a bone changes with it and none had to; plainBones draws them as their boxes, the cheaper far form; a recipe's within (C59: its rooms' floors and what hangs in its doorways) is drawn unless leavesWithin (the far shape), in its look's skin of its own (Indoors), its colour IndoorShade of the look's: under a roof the sky does not light a floor as it does the street, and the game's light does not know it; so too each face of the near list that faces into one of the recipe's walled rooms (C61, Indoor: within IndoorReach of the room and up to IndoorOver over its floor, turned toward its eye height, or anything standing within a body's width of it under a head's height), its walls' and roof's inner faces drawn in that look's indoor skin, not in the far shape; its door leaves (C62, KitLeaf) are drawn as leaves says (open by default, a store's barred), near only as its within, or not at all where leavesApart (C64: the city hangs each as a body of its own on its hinge); a solid may ask for its own (KitSolid.bone): a dressed block drawn plain, or a vertebra laid along one of its axes, a waisted drum of three rings with no processes, as a wall's coursed bones show only their ends, in any look (a sooted vertebra in the soot's). Plain sums: the Unity half (City/KitDrawn) makes the meshes.
+// A building kit recipe (KitRecipe, C31) as mesh data (C45, for C44 too): every shape of its near list (a box, a gable's prism, a pyramid or four-sided thatch, a round post, a cone or round thatch, a dome) laid as flat-shaded faces, outward, each face its own corners and normal, into one skin a look (KitSolid.look), its colour the look's own (ColourOf: a city look's entry's colour, or the shared looks' fixed ones) and its paint the kit's look it is drawn as (PaintOf); many recipes add into the same skins, each placed by where its plot's corner stands and its turn about the vertical, and laid mirrored if asked (left for right across the plot's street axis, x to frontage less x, its normals and winding turned with it: the user's rule, a common building's four blueprints each also mirrored). A box or round post in a bone look (Bones: the bone city's rib and vertebra; C49, the user: more curve and more taper) is drawn as that bone fitted in it: a rib a rod of BoneSides sides along its longest axis, thick at its lower end and tapering to its tip (RibTip, or the solid's course where KitParts joins it to the next, as an arch's segments, then one station and no heads), its heads swollen and long ones bowed, oval as its box; a vertebra a waisted drum with stubs of its processes; so every recipe that stands a bone changes with it and none had to; plainBones draws them as their boxes, the cheaper far form; a recipe's within (C59: its rooms' floors and what hangs in its doorways) is drawn unless leavesWithin (the far shape), in its look's skin of its own (Indoors), its colour a shade of the look's: under a roof the sky does not light a floor as it does the street, and the game's light does not know it; so too each face of the near list that faces into one of the recipe's walled rooms (C61, Indoor: within IndoorReach of the room and up to IndoorOver over its floor, turned toward its eye height, or anything standing within a body's width of it under a head's height), its walls' and roof's inner faces drawn in that look's indoor skin, not in the far shape; since C64 (the owner: "darker away from the door") an indoor skin is one of three by how far it lies from the nearest of the recipe's doorways (IndoorLook: NearShade within FarFrom, FarShade, FarthestShade from FarthestFrom), in place of one even 0.45; its door leaves (C62, KitLeaf) are drawn as leaves says (open by default, a store's barred), near only as its within, or not at all where leavesApart (C64: the city hangs each as a body of its own on its hinge); a solid may ask for its own (KitSolid.bone): a dressed block drawn plain, or a vertebra laid along one of its axes, a waisted drum of three rings with no processes, as a wall's coursed bones show only their ends, in any look (a sooted vertebra in the soot's). Plain sums: the Unity half (City/KitDrawn) makes the meshes.
 public sealed class KitMesh
 {
     public sealed class Skin
@@ -53,10 +53,13 @@ public sealed class KitMesh
         recipes++;
         rooms = leavesWithin ? null : r.rooms.FindAll(x => x.walled);
         if (rooms != null && rooms.Count == 0) rooms = null;
+        doorsAt = rooms == null ? null : DoorsOf(r);
         foreach (var s in r.near) Add(s, corner, turn, mirrored ? r.frontage : float.NaN);
         rooms = null;
         if (leavesWithin) return;
-        foreach (var s in r.within) Add(s.Looked(s.look + Indoors), corner, turn, mirrored ? r.frontage : float.NaN);
+        doorsAt = DoorsOf(r);
+        foreach (var s in r.within) Add(s.Looked(IndoorLook(s.look, FromADoor(doorsAt, s.at))), corner, turn, mirrored ? r.frontage : float.NaN);
+        doorsAt = null;
         if (leavesApart) return;
         foreach (var l in r.Leaves)
             foreach (var s in l.As(leaves)) Add(s, corner, turn, mirrored ? r.frontage : float.NaN);
@@ -85,9 +88,33 @@ public sealed class KitMesh
     {
         if (rooms == null || k.look.EndsWith(Indoors)) return k;
         foreach (var room in rooms)
-            if (Indoor(room, at, normal)) return Of(k.look + Indoors);
+            if (Indoor(room, at, normal)) return Of(IndoorLook(k.look, FromADoor(doorsAt, at)));
         return k;
     }
+
+    List<Vector3> doorsAt;
+
+    public static List<Vector3> DoorsOf(KitRecipe r)
+    {
+        var at = new List<Vector3>();
+        foreach (var t in r.thresholds) at.Add(new Vector3((t.lo.x + t.hi.x) * 0.5f, t.lo.y + 1f, t.Face));
+        return at;
+    }
+
+    public static float FromADoor(List<Vector3> doors, Vector3 at)
+    {
+        if (doors == null || doors.Count == 0) return 0f;
+        float near = float.MaxValue;
+        foreach (var d in doors) near = Mathf.Min(near, new Vector2(at.x - d.x, at.z - d.z).magnitude);
+        return near;
+    }
+
+    public const string Far = " far", Farthest = " farthest";
+    public const float FarFrom = 2f, FarthestFrom = 4f, NearShade = 0.6f, FarShade = 0.4f, FarthestShade = 0.25f;
+
+    public static string IndoorLook(string look, float fromDoor) => Outdoors(look) + (fromDoor >= FarthestFrom ? Farthest : fromDoor >= FarFrom ? Far : "") + Indoors;
+
+    static float ShadeOf(string look) => look.EndsWith(Farthest + Indoors) ? FarthestShade : look.EndsWith(Far + Indoors) ? FarShade : NearShade;
 
     public static bool Indoor(KitRoom room, Vector3 at, Vector3 normal)
     {
@@ -383,16 +410,22 @@ public sealed class KitMesh
     }
 
     public const string Indoors = " indoors";
-    public const float IndoorShade = 0.45f;
 
-    public static string Outdoors(string look) => look.EndsWith(Indoors) ? look.Substring(0, look.Length - Indoors.Length) : look;
+    public static string Outdoors(string look)
+    {
+        if (!look.EndsWith(Indoors)) return look;
+        look = look.Substring(0, look.Length - Indoors.Length);
+        if (look.EndsWith(Farthest)) return look.Substring(0, look.Length - Farthest.Length);
+        return look.EndsWith(Far) ? look.Substring(0, look.Length - Far.Length) : look;
+    }
 
     public static Color ColourOf(string look)
     {
         if (look.EndsWith(Indoors))
         {
             var c = ColourOf(Outdoors(look));
-            return new Color(c.r * IndoorShade, c.g * IndoorShade, c.b * IndoorShade, c.a);
+            float shade = ShadeOf(look);
+            return new Color(c.r * shade, c.g * shade, c.b * shade, c.a);
         }
         switch (look)
         {

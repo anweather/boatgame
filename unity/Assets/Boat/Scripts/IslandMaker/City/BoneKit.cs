@@ -1072,7 +1072,7 @@ public static class BoneKit
     }
 
     const int HutSectors = 12, HutBands = 2, HutStones = 9;
-    const float HutStonesIn = 0.42f;
+    const float HutStonesIn = 0.34f;
     const float PorchHigh = 2.05f, PorchHalf = 0.75f;
     const float HeapThick = 0.06f, HeapOverlap = 1.08f, HutShoulder = 1.95f, HutShoulderReach = 1.27f, HutBelly = 0.3f, HutPointAbove = 0.45f, HutApexOver = 0.9f, HutRibsUnder = 0.3f, HutCourseHigh = 0.45f, HutFootIn = 0.93f, HutCourseOut = 0.05f, HutRibWaist = 0.85f, RibTipShare = 0.6f, HutLining = 0.17f, HutGapHalf = 0.5f;
 
@@ -1308,7 +1308,7 @@ public static class BoneKit
     }
 
     const int HutGrowth = 82, HutRibs = 6;
-    const float PairApart = 0.4f, PairNarrowest = 6.6f, HutSmallest = 0.8f, PairSmallest = 0.9f, RibTipsOver = 0.45f, HeapLayerOut = 0.1f, HeapLayerFrom = 0.12f, HeapLayerApart = 0.24f, HeapLayerUnder = 0.08f, HutDoorHigh = 1.9f, PorchDeep = 1.3f, PorchMat = 0.85f, DoorInFromFoot = 0.05f;
+    const float PairApart = 0.4f, PairNarrowest = 6.6f, HutSmallest = 1f, PairSmallest = 0.9f, RibTipsOver = 0.45f, HeapLayerOut = 0.1f, HeapLayerFrom = 0.12f, HeapLayerApart = 0.24f, HeapLayerUnder = 0.08f, HutDoorHigh = 1.9f, PorchDeep = 1.3f, PorchMat = 0.85f, DoorInFromFoot = 0.05f;
 
     static void Slip(KitRecipe r)
     {
