@@ -169,6 +169,7 @@ public sealed class KitRecipe
     public readonly List<KitRest> rests = new();
     public readonly List<string> placed = new();
     public readonly List<(string type, Vector3 front, Vector3 faces)> placedAt = new();
+    public readonly List<(string type, int from, int count)> placedInside = new();
     List<KitSolid> into;
     int current = -1;
 
@@ -234,10 +235,11 @@ public sealed class KitRecipe
     {
         var by = Quaternion.Euler(0f, turnY, 0f);
         var to = new Vector3(x, y < 0f ? floor : y, z) - by * new Vector3(piece.frontage * 0.5f, 0f, piece.depth * 0.5f);
-        int first = parts.Count;
+        int first = parts.Count, from = into.Count;
         parts.AddRange(piece.parts);
         partLooks.AddRange(piece.partLooks);
         foreach (var s in piece.near) into.Add(s.Moved(by, to, s.part + first));
+        if (into == inside) placedInside.Add((piece.type, from, into.Count - from));
         foreach (var r in piece.rests) rests.Add(new KitRest(to + by * r.at, r.facing + turnY, r.pose, r.takes, piece.type));
         placed.Add(piece.type);
         placedAt.Add((piece.type, to + by * new Vector3(piece.frontage * 0.5f, 0f, 0f), by * Vector3.back));
@@ -259,6 +261,7 @@ public sealed class KitRecipe
         r.rests.AddRange(rests);
         r.placed.AddRange(placed);
         r.placedAt.AddRange(placedAt);
+        r.placedInside.AddRange(placedInside);
         return r;
     }
 

@@ -11,6 +11,7 @@ public static class Program
         string what = args.Length > 0 ? args[0] : "census";
         if (what == "buildings") return BuildingSheet.Run(args);
         if (what == "kind") return KindPicture.Run(args);
+        if (what == "rooms") return RoomsTool.Run(args);
         if (what == "furniture") return FurnitureAudit.Run(args);
         if (what == "shore") return ShoreTool.Run(args);
         if (what == "yards") return YardTool.Run(args);
