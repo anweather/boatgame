@@ -1,8 +1,8 @@
-// The bridge from the island maker to the talk (D50, K31), for the core's tests and tools: a great city's plan (CityPlan) made into the talk's town (its spots, each in its plan's zone, by the plan's market, the fields (its fields quarter and every street's end out at the city's edge that the market's streets reach), quay, great building, yard, well-head, gates, shops by their signs and owners, works, stores, sacred ground and quarters; its streets' points; its homes with their quarter and street) and the islands round it as neighbours, and the weather here and now read as the sign a person sees. Play will need the same from a module that may use both the island maker and the talk. K33: the ground its people stand and walk on (TownGround: each building's footprint, each home's and building's door, the play greens and open plots, the wall and its gates, the benches, stalls and well-heads, and the dry land on a lattice from the island's heights, Land).
+// The bridge from the island maker to the talk (D50, K31), for the core's tests and tools and the city's crowd in play (C57; its weather signs in the core's TalkWeather): a great city's plan (CityPlan) made into the talk's town (its spots, each in its plan's zone, by the plan's market, the fields (its fields quarter and every street's end out at the city's edge that the market's streets reach), quay, great building, yard, well-head, gates, shops by their signs and owners, works, stores, sacred ground and quarters; its streets' points; its homes with their quarter and street) and the islands round it as neighbours, and the weather here and now read as the sign a person sees. Play will need the same from a module that may use both the island maker and the talk. K33: the ground its people stand and walk on (TownGround: each building's footprint, each home's and building's door, the play greens and open plots, the wall and its gates, the benches, stalls and well-heads, and the dry land on a lattice from the island's heights, Land).
 using System.Collections.Generic;
 using UnityEngine;
 
-public static class TalkTowns
+public static partial class TalkTowns
 {
     public const float HomeStreetMetres = 120f, StormKm = 25f, StormOverhead = 0.3f, FogLook = 0.35f, RainFrom = 0.35f, CalmBelow = 0.4f, RisingBy = 0.6f, RisingTo = 3f;
     public const double RisingSeconds = 600.0;
@@ -211,30 +211,4 @@ public static class TalkTowns
         all.Sort((a, b) => a.Km != b.Km ? a.Km.CompareTo(b.Km) : a.place.CompareTo(b.place));
         for (int k = 0; k < all.Count && k < most; k++) t.neighbours.Add(all[k]);
     }
-
-    public static float WindLevel(WeatherHereNow n) => n.ownWind.magnitude;
-
-    public static TalkSign Sign(WeatherHereNow now, WeatherHereNow later)
-    {
-        if (now.stormOverhead > StormOverhead || now.nearestStorm.any && now.nearestStorm.km < StormKm || later.nearestStorm.any && later.nearestStorm.km < StormKm * 0.5f) return TalkSign.Storm;
-        if (now.fog.look > FogLook) return TalkSign.Fog;
-        float w = WindLevel(now), w2 = WindLevel(later);
-        if (w2 - w > RisingBy || w2 >= RisingTo && w2 > w) return TalkSign.WindRising;
-        if (now.rain > RainFrom) return TalkSign.Rain;
-        if (w < CalmBelow) return TalkSign.Calm;
-        return TalkSign.Fair;
-    }
-
-    public static WeatherHereNow Here(int seed, Vector2 at, double world, float hour)
-    {
-        var pace = PaceSettings.Default;
-        return WeatherHereNow.Of(new WeatherHereNow.Asked
-        {
-            seed = seed, at = at, world = world, weather = pace.Weather(world), hour = hour, latitude = Sky.DefaultLatitude, drift = 1f, pace = pace,
-            skyLight = new WeatherHereNow.SkyLight { horizon = new Vector3(0.6f, 0.7f, 0.8f), adapt = 1f }, sunThroughCloud = 1f,
-            firstBreeze = new WeatherHere.FirstBreeze { until = double.NegativeInfinity, gustStrikes = double.NaN },
-        });
-    }
-
-    public static TalkSign SignAt(int seed, Vector2 at, double world, TalkSettings s) => Sign(Here(seed, at, world, s.HourAt(world)), Here(seed, at, world + RisingSeconds, s.HourAt(world + RisingSeconds)));
 }

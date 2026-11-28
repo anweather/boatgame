@@ -49,7 +49,7 @@ module land     uses world landplan save sky far sea look patches games
 module life     uses world landplan sky far sea look land patches
 module boats    uses world landplan save sky far sea look land patches
 module ship     uses world landplan save sky far sea look land boats patches
-module city     uses world landplan save sky far sea look land islandmaker boats
+module city     uses world landplan save sky far sea look land islandmaker boats talk goals
 module player   uses world landplan save sky far sea look land life boats ship patches chart
 module sound    uses world landplan sky far sea land life boats ship player patches
 module net      uses world landplan save sky far sea look land life boats ship player sound patches chart
