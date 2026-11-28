@@ -1367,6 +1367,7 @@ public static class BoneKit
                 r.Add(SolidShape.Round, Vertebra, new Vector3(x, 0.17f, z0 + 0.2f), new Vector3(0.42f, 0.34f, 0.4f), Quaternion.Euler(0f, x * 40f, 0f));
         Hump(r, hx, zb, hw, z0 + d - zb, rise, 3, mid, 0f, CarverUnderKelp, true);
         float cb = KitRecipe.Body + 0.05f;
+        InnerFloor(r, x0 + 0.3f, z0 + 0.45f, x0 + w - 0.3f, zb - 0.1f);
         r.Room(new Vector3(x0 + 0.4f + cb, FloorTop, z0 + 0.45f + cb), new Vector3(x0 + w - 0.4f - cb, FloorTop + KitRecipe.HeadRoom, zb - 0.3f - cb), false);
         r.Threshold(new Vector3(mid - 0.55f, FloorTop, z0 - ThresholdOut), new Vector3(mid + 0.55f, FloorTop + KitRecipe.HeadRoom, z0 + 0.5f + cb), z0);
         KelpCourses(r, hx + 0.05f, hw - 0.1f, zb + EndArchIn + 0.05f, z0 + d - zb - EndArchIn * 2f - 0.1f, rise + 0.2f, 2 + v.age % 2, v.age == 3);

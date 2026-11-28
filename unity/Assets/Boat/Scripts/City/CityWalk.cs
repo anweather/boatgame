@@ -217,7 +217,7 @@ public class CityWalk : MonoBehaviour
     public static int walkedIn, walkedInFailed;
     public static readonly List<string> walkedInSaid = new();
     public static bool walkingIn;
-    public const float InReached = 0.3f, InPast = 0.25f, InFor = 15f, PushFor = 2.5f, OutsideBy = 1.8f;
+    public const float InReached = 0.3f, InDoorReached = 0.12f, InPast = 0.25f, InFor = 15f, PushFor = 2.5f, OutsideBy = 1.8f;
 
     public static System.Collections.IEnumerator WalkInto(CityScene c)
     {
@@ -245,13 +245,22 @@ public class CityWalk : MonoBehaviour
                 var p = CityBlocks.Placed(r, k.corner, front, k.mirrored, x, z);
                 return c.World(new Vector3(p.x, c.GroundLocal(p), p.y));
             }
-            var ways = new List<KitRoom>(r.thresholds);
-            ways.Sort((a, b) => a.lo.z.CompareTo(b.lo.z));
+            var all = new List<KitRoom>(r.thresholds);
+            all.Sort((a, b) => a.lo.z.CompareTo(b.lo.z));
+            var ways = new List<KitRoom> { all[0] };
+            foreach (var w in all)
+                if (w.lo.z > ways[ways.Count - 1].hi.z) ways.Add(w);
             var t = ways[0];
             float tx = (t.lo.x + t.hi.x) * 0.5f;
+            var last = ways[ways.Count - 1];
             var big = r.rooms.Find(q => q.walled);
+            float bestFrom = float.MaxValue;
             foreach (var q in r.rooms)
-                if (q.walled && (q.hi.x - q.lo.x) * (q.hi.z - q.lo.z) > (big.hi.x - big.lo.x) * (big.hi.z - big.lo.z)) big = q;
+            {
+                if (!q.walled) continue;
+                float from = Off(q, (last.lo.x + last.hi.x) * 0.5f, last.hi.z) * 100f - (q.hi.x - q.lo.x) * (q.hi.z - q.lo.z);
+                if (from < bestFrom) { bestFrom = from; big = q; }
+            }
             var outside = At(tx, t.Face - OutsideBy);
             var steps = new List<(Vector3, string, Vector3)>();
             foreach (var w in ways) steps.Add((At((w.lo.x + w.hi.x) * 0.5f, w.hi.z + InPast), "the door", Vector3.zero));
@@ -280,6 +289,7 @@ public class CityWalk : MonoBehaviour
             string where = "";
             steps.AddRange(new (Vector3, string, Vector3)[] { (mid, "the room's middle", Vector3.zero), (mid, "the back wall", (mid - outside).normalized * 20f), (mid, "a side wall", Vector3.Cross(Vector3.up, mid - outside).normalized * 20f), (mid, "the other side wall", -Vector3.Cross(Vector3.up, mid - outside).normalized * 20f), (inDoor, "the door", Vector3.zero) });
             for (int w = ways.Count - 2; w >= 0; w--) steps.Add((At((ways[w].lo.x + ways[w].hi.x) * 0.5f, ways[w].hi.z + InPast), "the door", Vector3.zero));
+            steps.Add((At(tx, (t.Face + t.hi.z) * 0.5f), "the doorway", Vector3.zero));
             steps.Add((outside, "outside", Vector3.zero));
             foreach (var (to, name, push) in steps)
             {
@@ -291,9 +301,9 @@ public class CityWalk : MonoBehaviour
                 while (GameClock.Time < until)
                 {
                     yield return null;
-                    if (name != "outside" && name != "the door") past = Mathf.Max(past, Past());
+                    if (name != "outside" && name != "the door" && name != "the doorway") past = Mathf.Max(past, Past());
                     var f = s.transform.position;
-                    if (push == Vector3.zero && new Vector2(f.x - to.x, f.z - to.z).magnitude < InReached) { got = true; break; }
+                    if (push == Vector3.zero && new Vector2(f.x - to.x, f.z - to.z).magnitude < (name == "the room's middle" || name == "outside" ? InReached : InDoorReached)) { got = true; break; }
                 }
                 s.TestMove(Vector2.zero);
                 if (push != Vector3.zero)
