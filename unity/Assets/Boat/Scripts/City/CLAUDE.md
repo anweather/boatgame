@@ -481,6 +481,13 @@ is what the city does with it.
 - **The walk in:** `city.mjs <folder> --walk-in` (`CityWalk.WalkInto`) walks the player's own feet from 1.8 m before
   the door of one of each kind nearest the market (a rib house of each form), through each door to its walled room's
   middle, against its back and side walls 2.5 s each and out again; `CITY WALK IN` a line each.
+- **Mawas (seed 13, with K35's people and C58's wall):** 12 kinds walked into and out of (the inn, the screen-house,
+  the kelp hut single and pair, the rib house's four forms, the oil seller, the baleen maker, the bone carver, the
+  workshop), 0 stuck, at most 0.05 m past a wall; floors before their doors 0.03 to 0.59 m over the ground (ramped).
+  The city's meshes 4,475,150 triangles before, 4,904,358 after (the buildings near 3,452,496 to 3,732,828, far
+  776,750 to 925,582: most of it the kelp hut's heap in courses); at 2560x1440 on the PC the middle frame 3.5 ms on
+  the main street, 3.7 300 m off and 2.8 in the market, before and after (99th percentile 8.6, 13.1, 7.4 before;
+  8.7, 13.3, 7.3 after). Pictures `unity/Builds/pictures/C59/` (not in git).
 
 ## Its frames and two players (C40, Mac builds)
 
