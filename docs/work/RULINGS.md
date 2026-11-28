@@ -240,6 +240,8 @@ Shown that today's world (seed 1) has no bone city and that the chalk city, Rik,
 
 ## Answers that belong to no one city (the user, 2026-11-27)
 
+- **Direct3D 11 is the Windows build's first choice** (the user, 2026-11-28, on T115's measurement: 6.4% faster on the middle view, 1 wait on the screen against 8, the 24 golden views alike), Direct3D 12 kept as the fallback (T116).
+
 - None of the three test "stops" T105 proposed is set, for now: real separation between those modules is the better mend; revisit if builders report waiting on them.
 - Direct3D 11 as the Windows build's default: measure more first (several scenes with a storm and the city, three rounds each, and nothing looking different), then switch if it holds (T115).
 - After an update the game's first start closing after about 4 seconds and opening again by itself (T99: the old shader cache set aside) is fine for now; revisit when there is a proper updater.
