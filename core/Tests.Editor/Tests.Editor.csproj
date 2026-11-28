@@ -6,8 +6,6 @@
   <ItemGroup>
     <BoatModule Include="editor;world;landplan;far;sky;sea;look;land;boats;measure" />
     <BoatModule Include="patches" />
-    <BoatModule Include="goals" />
-    <BoatModule Include="talk" />
     <BoatModule Include="islandmaker" />
   </ItemGroup>
 </Project>

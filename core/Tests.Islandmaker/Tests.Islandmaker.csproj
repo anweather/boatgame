@@ -14,8 +14,7 @@
     <BoatModule Include="patches" Why="land's BuildingPatches.cs uses Patches.cs" />
     <BoatModule Include="goals" Why="the test file PeopleCityTests.cs uses Economy.cs" />
     <BoatModule Include="talk" Why="the test file PeopleCityTests.cs uses TalkSettings.cs" />
-    <BoatModule Include="measure" Why="the test file PeopleCityTests.cs uses TalkTowns.cs" />
-    <BoatModule Include="editor" Why="measure's Program.cs uses WeatherTables.cs" />
+    <BoatModule Include="city" Why="the test file PeopleCityTests.cs uses TalkTowns.cs" />
     <Compile Include="../Islands/KindPicture.cs;../Islands/KitRaster.cs;../Islands/Png.cs" Link="Tools/%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

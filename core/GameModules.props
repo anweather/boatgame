@@ -297,6 +297,8 @@
     <GameModuleFile Include="$(Game)Boats/ShipPlan.cs"                               Module="boats" />
     <GameModuleFile Include="$(Game)Boats/ShipWalk.cs"                               Module="boats" />
     <GameModuleFile Include="$(Game)Boats/ShipClimb.cs"                              Module="ship" />
+    <GameModuleFile Include="$(MSBuildThisFileDirectory)World/TalkWeather.cs"        Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/TalkTowns.cs"                          Module="city" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/QuickRun.cs"           Module="player" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/QuickRunCrests.cs"     Module="player" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/QuickRunSeas.cs"       Module="player" />
@@ -319,7 +321,6 @@
     <GameModuleFile Include="$(Game)Sound/SurfHeard.cs"                              Module="sound" />
     <GameModuleFile Include="$(Game)Net/NetVersion.cs"                               Module="net" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)Weather/Program.cs"          Module="measure" />
-    <GameModuleFile Include="$(MSBuildThisFileDirectory)World/TalkTowns.cs"          Module="measure" />
     <GameModuleFile Include="$(Game)Play/ViewList.cs"                                Module="measure" />
     <GameModuleFile Include="$(Game)../Editor/SceneIds.cs"                           Module="editor" />
     <GameModuleFile Include="$(Game)../Editor/StormPasses.cs"                        Module="editor" />
