@@ -279,6 +279,7 @@ Shown that today's world (seed 1) has no bone city and that the chalk city, Rik,
 - **Niras, a quarter at home at noon (the user, 2026-11-28):** "Leave it".
 - **Outlying houses taken back inside to reach the water (the user, 2026-11-28):** "Yes, inside is fine": Mawas's two houses at the spit road's root, and the same rule elsewhere (up to four).
 - **A wall end that stops at the waterfront's buildings (the user, 2026-11-28):** "Leave it at the waterfront" (Wolo's west end).
+- **The small turret's look (the user, 2026-11-28, from the bone turret's picture):** "Yes, keep it": bone a drum of vertebrae with a shoulder-blade cap and broken coping; chalk a flint drum, flat lid, low parapet, to be shown at chalk's turn.
 - **A path from the street to each house's door.** "The connection from the road to the house is a little weird too, we need a path or something that goes from the road to the houses" (C51).
 - **The streets have a surface worth looking at.** "Some more texture to the road ... more interesting than just a white and grey slab ... since it's the bone city maybe the road is made of pieces of bone in a cobblestone effect." Each city's streets are paved in its own stuff (C51 for bone).
 - **Plants in the city.** "Some sort of flora in the city itself, maybe people have in front of their house a plant or something, doesn't need to be huge ... not every house has plants ... some variety who has what plants ... or if they have plants at all." The island's own plants, by the seed a house (C51).
