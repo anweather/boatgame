@@ -154,3 +154,10 @@ looking out; below, each leaf's recipe alone from its street face and its back. 
   leaf would not fold back clear. Are double doors fine, or should those doorways be widened in their walls instead?
 - Leaves a little lower than their doorway (by up to 0.18 m, where the kelp lining comes low over it) leave a gap at the
   top: acceptable?
+
+## Checks run (cloud, no Unity)
+
+`node tools/check/picked.mjs d4634c04 --run`: every test project (the change touches `core/GameModules.props`, so the
+picked set is all 21), all passed (`Tests.Islandmaker` 150 tests), and the tools' tests (269 pass, 20 skipped, 0 fail);
+`node tools/work/lint.mjs`: no errors. Not run here: the Editor's compile and EditMode tests, `kit.mjs` on the
+workbench and the walk-in in play (a Unity machine's, at the merge).
