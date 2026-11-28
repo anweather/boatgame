@@ -73,9 +73,9 @@ public sealed class CityFronts
         Square(plan, blocks, ground, city, kinds, sea);
     }
 
-    public const float WallStep = 0.5f, WallShortest = 1.5f, WallSink = 0.04f, GateBeside = 0.15f, GateDeep = 3f;
+    public const float WallStep = 0.5f, WallShortest = 1.5f, WallSink = 0.04f, GateBeside = 0.15f, GateDeep = 3f, WallSteepest = 0.45f, StepLong = 2f;
     public float wallMetres, wallGap;
-    public int wallPieces, wallGates;
+    public int wallPieces, wallGates, wallTowers, wallSteps;
     public const int WallSamples = 6;
 
     bool AtAGate(CityWall w, Vector2 p)
@@ -139,6 +139,20 @@ public sealed class CityFronts
             WallPiece(blocks, ground, recipe, g.at, inward, ground(g.at) - WallSink, false);
             wallGates++;
         }
+        foreach (var tower in w.towers)
+        {
+            var recipe = BoneWall.Make(BoneWall.TowerName, 0f, Mathf.FloorToInt(Seeded.Unit(SeedFrom + 32, Mathf.RoundToInt(tower.at.x * 4f), Mathf.RoundToInt(tower.at.y * 4f)) * 1e6f));
+            float foot = ground(tower.at);
+            for (int k = 0; k < 16; k++)
+            {
+                float a = k * Mathf.PI / 8f;
+                foot = Mathf.Min(foot, ground(tower.at + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * (tower.wide * 0.5f)));
+            }
+            var toLand = tower.facing.sqrMagnitude > 1e-6f ? -tower.facing.normalized : Vector2.up;
+            WallPiece(blocks, ground, recipe, tower.at, toLand, foot - WallSink, false);
+            towers.Add((tower.at, tower.wide * 0.5f));
+            wallTowers++;
+        }
         foreach (var run in w.runs)
         {
             var line = new List<Vector2>(run.line);
@@ -146,20 +160,27 @@ public sealed class CityFronts
             if (line.Count < 2) continue;
             var along = new List<float> { 0f };
             for (int i = 1; i < line.Count; i++) along.Add(along[i - 1] + (line[i] - line[i - 1]).magnitude);
-            float length = along[along.Count - 1];
+            float length = along[along.Count - 1], from = 0f, to = length;
+            foreach (var tower in w.towers)
+            {
+                if (tower.run != run) continue;
+                if (tower.atStart) from = tower.wide * 0.5f;
+                else to = length - tower.wide * 0.5f;
+            }
             int n = Mathf.FloorToInt(length / WallStep);
             var free = new bool[n];
             for (int i = 0; i < n; i++)
             {
-                At(line, along, (i + 0.5f) * WallStep, out var m, out _);
-                free[i] = !AtAGate(w, m);
+                float t = (i + 0.5f) * WallStep;
+                At(line, along, t, out var m, out _);
+                free[i] = t > from && t < to && !AtAGate(w, m);
             }
             for (int a = 0; a < n;)
             {
                 if (!free[a]) { a++; continue; }
                 int b = a;
                 while (b < n && free[b]) b++;
-                float t0 = a * WallStep, t1 = b == n ? length : b * WallStep;
+                float t0 = Mathf.Max(from, a * WallStep), t1 = Mathf.Min(to, b == n ? length : b * WallStep);
                 int pieces = Mathf.Max(1, Mathf.CeilToInt((t1 - t0) / BoneWall.Stretch - 0.01f));
                 float each = (t1 - t0) / pieces;
                 for (int k = 0; k < pieces; k++)
@@ -172,14 +193,37 @@ public sealed class CityFronts
                     var dir = chord / run2;
                     var mid = (pa + pb) * 0.5f;
                     var front = Inward(plan, w, mid, new Vector2(dir.y, -dir.x));
-                    int seed = Mathf.FloorToInt(Seeded.Unit(SeedFrom + 30, Mathf.RoundToInt(mid.x * 4f), Mathf.RoundToInt(mid.y * 4f)) * 1e6f);
-                    var recipe = BoneWall.Make("rib wall", run2, seed);
-                    WallPiece(blocks, ground, recipe, mid, front, ground(mid), true);
-                    wallMetres += run2;
-                    wallPieces++;
+                    if (Mathf.Abs(ground(pa) - ground(pb)) / run2 > WallSteepest) Stepped(blocks, ground, pa, dir, run2, front);
+                    else Stretch(blocks, ground, mid, front, run2, true);
                 }
                 a = b;
             }
+        }
+    }
+
+    readonly List<(Vector2 at, float radius)> towers = new();
+    public IReadOnlyList<(Vector2 at, float radius)> Towers => towers;
+
+    void Stretch(CityBlocks blocks, System.Func<Vector2, float> ground, Vector2 mid, Vector2 front, float run, bool follow, float y = float.NaN)
+    {
+        int seed = Mathf.FloorToInt(Seeded.Unit(SeedFrom + 30, Mathf.RoundToInt(mid.x * 4f), Mathf.RoundToInt(mid.y * 4f)) * 1e6f);
+        var recipe = BoneWall.Make("rib wall", run, seed);
+        WallPiece(blocks, ground, recipe, mid, front, float.IsNaN(y) ? ground(mid) : y, follow);
+        wallMetres += run;
+        wallPieces++;
+    }
+
+    void Stepped(CityBlocks blocks, System.Func<Vector2, float> ground, Vector2 from, Vector2 dir, float run, Vector2 front)
+    {
+        int steps = Mathf.Max(1, Mathf.RoundToInt(run / StepLong));
+        float each = run / steps;
+        for (int k = 0; k < steps; k++)
+        {
+            var a = from + dir * (each * k);
+            var b = a + dir * each;
+            float high = Mathf.Max(ground(a), ground(b), ground((a + b) * 0.5f));
+            Stretch(blocks, ground, (a + b) * 0.5f, front, each, false, high - WallSink);
+            wallSteps++;
         }
     }
 
@@ -717,6 +761,6 @@ public sealed class CityFronts
         sb.Append(greens).Append(" play greens, ").Append(playThings).Append(" play things, ").Append(greenEdges).Append(" fence and kerb pieces round them, ").Append(greenBenches).Append(" benches, ").Append(greenRye).Append(" rye tufts; open plots ");
         foreach (var kv in uses) sb.Append(kv.Key).Append(' ').Append(kv.Value).Append(", ");
         sb.Append(openThings).Append(" things on them; ").Append(onSquare).Append(" on the market's square; ");
-        return sb.Append(string.Format(System.Globalization.CultureInfo.InvariantCulture, "the wall {0:0} m in {1} pieces, {2} gates, the largest gap under it {3:0} cm", wallMetres, wallPieces, wallGates, wallGap * 100f)).ToString();
+        return sb.Append(string.Format(System.Globalization.CultureInfo.InvariantCulture, "the wall {0:0} m in {1} pieces ({4} stepped down a slope), {2} gates, {5} coastal towers, the largest gap under it {3:0} cm", wallMetres, wallPieces, wallGates, wallGap * 100f, wallSteps, wallTowers)).ToString();
     }
 }

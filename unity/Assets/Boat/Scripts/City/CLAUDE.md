@@ -406,6 +406,14 @@ islandmaker boats`; `menu` uses it (the Debug page's row); the player's code nev
   line with pale ribs along the hill behind the city. `city.mjs` views `sea-wall-300m`, `sea-wall-1km` (off the wall's
   first end, looking along it). The jaw gates stand on the island's inland side, out of sight from the sea.
 
+- **To the water (C57, drawing C55's plan):** each `plan.wall.towers` is `BoneWall`'s "coastal tower" stood at the lowest
+  drawn ground under its drum, its ladder to the land (`-facing`), carried down and kept in the far shape; the run it ends
+  stops `wide / 2` short of its middle, at the drum's face. A stretch steeper than `WallSteepest` (0.45) is stepped:
+  `StepLong` (2 m) level pieces each at the highest ground over it, carried down (`Stepped`). The street furniture keeps
+  `TowerClear` (1.5 m) off a drum (`CityFurniture.byTower`). Mawas: 2 towers, 0 stretches stepped, the wall 1,851 m in 313
+  pieces, the tower 6,922 triangles near. Views `tower-in`, `tower-out`, `tower-sea-300m` (`towers[0]`). The chalk
+  city's bank and ditch is not drawn in play yet, so not carried down either.
+
 ## Its frames and two players (C40, Mac builds)
 
 - **Measured by the build itself** (`CityWalk`, a measurer): `-city -city-stand` stands on the main street and 300 m off

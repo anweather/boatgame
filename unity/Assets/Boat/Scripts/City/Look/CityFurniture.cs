@@ -24,7 +24,16 @@ public sealed class CityFurniture
     public readonly List<Placed> placed = new();
     public readonly Dictionary<string, int> counts = new(), blockers = new();
     public readonly Dictionary<long, KitMesh> tiles = new();
-    public int onWay, atDoor, tilesDrawn, moved, leftOut, underBuildings;
+    public int onWay, atDoor, tilesDrawn, moved, leftOut, underBuildings, byTower;
+    public const float TowerClear = 1.5f;
+
+    static bool ByATower(CityPlan plan, Vector2 at)
+    {
+        if (plan.wall == null) return false;
+        foreach (var t in plan.wall.towers)
+            if ((at - t.at).magnitude < t.wide * 0.5f + TowerClear) return true;
+        return false;
+    }
 
     public static string PieceOf(string theme, string kind) => theme switch
     {
@@ -96,6 +105,11 @@ public sealed class CityFurniture
             if (kept != null && p.kind != "jaw gate" && CityBlocks.InKept(kept, p.at))
             {
                 underBuildings++;
+                continue;
+            }
+            if (ByATower(plan, p.at))
+            {
+                byTower++;
                 continue;
             }
             if (p.kind != "jaw gate")
@@ -304,6 +318,6 @@ public sealed class CityFurniture
         parts.Sort(System.StringComparer.Ordinal);
         var why = new List<string>();
         foreach (var kv in blockers) why.Add(kv.Value + " by a " + kv.Key);
-        return string.Join(", ", parts) + (why.Count > 0 ? " (left out: " + string.Join(", ", why) + ")" : "") + string.Format(System.Globalization.CultureInfo.InvariantCulture, "; {3} moved off a street's way or a door, {4} left out with no room, {5} left out under a building that has its own, {6} stalls held under the market's arches; {0} within a street's width, {1} at a door; {2} tiles", onWay, atDoor, tilesDrawn, moved, leftOut, underBuildings, heldBy);
+        return string.Join(", ", parts) + (why.Count > 0 ? " (left out: " + string.Join(", ", why) + ")" : "") + string.Format(System.Globalization.CultureInfo.InvariantCulture, "; {3} moved off a street's way or a door, {4} left out with no room, {5} left out under a building that has its own, {6} stalls held under the market's arches, {7} kept off a coastal tower; {0} within a street's width, {1} at a door; {2} tiles", onWay, atDoor, tilesDrawn, moved, leftOut, underBuildings, heldBy, byTower);
     }
 }
