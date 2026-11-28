@@ -182,7 +182,21 @@ piece outside its plot). Sheets: `docs/design/studies/cities-C36/` (C36, with `r
   fishmonger open; the oil store and the bone store shut (stores), the racks, the bone garden, the fish landing, the
   spine slip and the vertebra stair in the open with no room.
 
-What Unity's half must draw (not built): a mesh a `KitSolid` shape, merged by look; a city look's material, its kit
+- **A door leaf in every entered doorway (C62):** `KitLeaf` is a leaf as its own recipe (`leaf`, in its frame: x from
+  the hinge along it, y up, z through it, the street face at -thick), hung at a jamb (`hinge`, `side`), swinging in or,
+  under a building's own porch, out (`swing`); `Turn`, `At(degrees, cordOut)`, `As(Drawn)` (open, shut with its latch
+  cord out, barred: a store's always), its `cord` and its `bar` (the locked sign outside, the building's frame).
+  `ClearTo` is the widest angle (to `Most`, 180) its whole swing touches nothing drawn; a doorway is a `KitLeaf.Choice`
+  of ways (one leaf at either jamb, or a pair), settled when the recipe's `Leaves` are first asked for: the first whose
+  every leaf folds flat with its rest out of the rooms' walking space, the thresholds and the plot (`RestsClear`), else
+  the widest. A recipe hangs them with `KitRecipe.Hang`; `KitMesh` draws them near only, as `KitMesh.leaves` says (open
+  by default). The bone city's leaves: `BoneDoors` (baleen plates on a rib frame; the kelp hut's rye mat, swung out
+  under its porch; the stores' driftwood planks, barred), hung by `BoneKit`'s `Entry` and `EnterBy` (the rolled mat
+  over the lintel gone) and its two stores. `KitDoorTests` and `KitRoomTests` (each leaf open, and shut and unlocked)
+  hold them; `kind <city> "<type>" --doors <folder>` (core/Islands, `DoorPicture`) pictures them; when each is open,
+  shut or locked is `CityDoors`' (Talk). `docs/design/studies/C62/`.
+
+What Unity's half must draw (not built): a mesh a `KitSolid` shape, merged by look; a door leaf its own body on its hinge, swung by a hand and by `CityDoors` (C62's list); a city look's material, its kit
 look's painting tinted to its entry's colour (`BuildingKit.For` given a city look); the blocks vertex-coloured; a hulk
 parented to its hull's body, a span hinged.
 

@@ -15,6 +15,6 @@
     <BoatModule Include="goals" Why="the test file PeopleCityTests.cs uses Economy.cs" />
     <BoatModule Include="talk" Why="the test file PeopleCityTests.cs uses TalkSettings.cs" />
     <BoatModule Include="city" Why="the test file PeopleCityTests.cs uses TalkTowns.cs" />
-    <Compile Include="../Islands/KindPicture.cs;../Islands/KitRaster.cs;../Islands/Png.cs" Link="Tools/%(Filename)%(Extension)" />
+    <Compile Include="../Islands/KindPicture.cs;../Islands/DoorPicture.cs;../Islands/KitRaster.cs;../Islands/Png.cs" Link="Tools/%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

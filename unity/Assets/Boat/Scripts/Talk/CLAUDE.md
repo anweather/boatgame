@@ -258,6 +258,21 @@ half of drawing them: what a scene needs each moment, from their days.
   22:00, the largest fall in ten minutes, the most going in within a minute, the great building's and the inn's evening,
   the children on each green, workmates leaving and arriving; and the evening strip, `<theme>-seed<seed>-evening.png`).
 
+## Their doors (C62)
+
+The owner: "We need doors on the houses that opens if you interact and it's unlocked." **`CityDoors`** (`new
+CityDoors(folk, hasLeaf, store)`): every home door (the households at one door together), and every shop, inn, works and
+store spot whose building hangs a leaf (`hasLeaf`, the caller's, from the city's kit; a building the caller says is a
+store is kept as one, as the bone city's oil store is laid as a works). `At(door, day, hour, sky)` is a `DoorNow`: its
+`DoorState` (open, shut, locked) and its `LockSign` (`CordOut` unlocked, `CordIn` locked by its sleepers, `Bar` locked
+with nobody in), read from its people's days, never stepped: a store always locked and barred; a shop, the inn or a
+works open while one who works there is at work (or resting) in it (`AtWorkIn`), else barred; a home unlocked while one
+of its people is in and awake (`AwakeIn`: at home, sheltering or resting at home, at a craft at their own door), else
+locked, and open for `PassHours` (a game minute) either side of each of its people's walks leaving or reaching it
+(`Passing`). Tested by `core/Tests/CityDoorsTests.cs`; tool: `dotnet run --project core/Islands -c Release -- doors
+[seed:which ...] [--out <folder>]` (by default Mawas: its doors unlocked by hour and kind); the leaves themselves are the
+building kit's (`IslandMaker/City/KitLeaf.cs`, `unity/docs/building-kit.md`); `docs/design/studies/C62/`.
+
 ## How talk starts and ends (the owner's answers of 2026-11-26, K32)
 
 No button and no prompt: the player's look, place and hands say it all.

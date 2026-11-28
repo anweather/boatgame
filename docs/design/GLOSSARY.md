@@ -524,6 +524,16 @@ and the sailing word follows once in brackets.
 : A post on the dock that a boat's mooring rope is tied to: one at each
   outer corner of the dock's end and two along the walkway (B03).
 
+**Door leaf**, **latch cord** and **bar** (of a building's door)
+: Since C62 (the owner: "We need doors on the houses that opens if you interact and it's unlocked") every entered
+  building's doorway has a **door leaf**: its own kit recipe in its city's stuff (`KitLeaf`; the bone city's baleen
+  plates, rye mat or driftwood planks, `BoneDoors`), hung at one jamb, swinging inward (a kelp hut's out under its
+  porch), sometimes a **pair** of leaves meeting in the middle. A door is **open**, **shut** or **locked**, from its
+  people's days (`CityDoors`): a home unlocked while one of its people is in and awake, a shop while one works in it, a
+  store never. Its signs from outside: the **latch cord**, a rope hung out on the leaf's street face while it is
+  unlocked and drawn in when its people sleep; the **bar**, a rib laid across the doorway outside when it is locked
+  with nobody in.
+
 **Far air**
 : The haze between the eye and anything far off (B148, B164, B167, `Air.hlsl`): clear dry air keeps an island in sight for tens of kilometres, damp air less, rain and a fog bank hide it. The islands' ground, their far shapes and the sea all take it, so land and water at the same distance look equally hazed.
 

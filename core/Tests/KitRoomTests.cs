@@ -1,4 +1,4 @@
-// A building is made to be entered (C59, the user: "let's do that now before we get too far on chalk buildings"): every kind of the bone city is entered or says why not; every room is reached from a door by its threshold, its floor clear of every drawn thing from a hand over the floor to a 1.9 m figure's head and a body's width in from its walls, every threshold clear to its lintel; every walled room's shell holds a walker in, out only by a threshold, with walls Thick through and never under a room or threshold; and the rooms' floors are drawn only near; a walled room's walls and roof are drawn in their indoor look from inside (C61), and no sky shows from the screen-house's or the inn's room between its walls and its roof.
+// A building is made to be entered (C59, the user: "let's do that now before we get too far on chalk buildings"): every kind of the bone city is entered or says why not; every room is reached from a door by its threshold, its floor clear of every drawn thing from a hand over the floor to a 1.9 m figure's head and a body's width in from its walls, every threshold clear to its lintel; each of those with every door leaf (C62) open, and shut and unlocked (the room clear, the threshold clear but for its leaf, which a hand swings open clear of all drawn); every walled room's shell holds a walker in, out only by a threshold, with walls Thick through and never under a room or threshold; and the rooms' floors are drawn only near; a walled room's walls and roof are drawn in their indoor look from inside (C61), and no sky shows from the screen-house's or the inn's room between its walls and its roof.
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
@@ -26,6 +26,16 @@ public class KitRoomTests
             }
             foreach (int seed in Seeds) yield return KitBuildings.Make(city, t, seed, KitBuildings.Variants(seed, 1)[0]);
         }
+    }
+
+    public enum Leaves { Hung, Open, ShutUnlocked }
+
+    public static KitRecipe Drawn(KitRecipe r, Leaves leaves)
+    {
+        if (leaves == Leaves.Hung) return r;
+        var c = r.Restyled(x => x);
+        foreach (var l in c.Leaves.Where(l => !l.store)) c.near.AddRange(leaves == Leaves.Open ? l.Open : l.Shut);
+        return c;
     }
 
     static string Named(KitRecipe r) => $"{r.type} ({r.variant}, seed {r.seed}, {r.frontage:0.0} x {r.depth:0.0})";
@@ -83,9 +93,9 @@ public class KitRoomTests
     }
 
     [Test]
-    public void EveryRoomIsClearToAFiguresHeadAndABodyInFromItsWalls()
+    public void EveryRoomIsClearToAFiguresHeadAndABodyInFromItsWalls([Values] Leaves leaves)
     {
-        foreach (var r in Every(BoneKit.City))
+        foreach (var r in Every(BoneKit.City).Select(x => Drawn(x, leaves)))
             foreach (var room in r.rooms)
             {
                 Assert.That(room.hi.x - room.lo.x, Is.GreaterThanOrEqualTo(RoomLeast), $"{Named(r)}: a room {room.hi.x - room.lo.x:0.00} m across its feet");
@@ -97,14 +107,20 @@ public class KitRoomTests
     }
 
     [Test]
-    public void EveryThresholdIsClearToItsLintel()
+    public void EveryThresholdIsClearToItsLintel([Values] Leaves leaves)
     {
         foreach (var r in Every(BoneKit.City))
+        {
+            var drawn = Drawn(r, leaves == Leaves.ShutUnlocked ? Leaves.Hung : leaves);
             foreach (var t in r.thresholds)
             {
-                var hit = FirstInTheWay(r, new Vector3(t.lo.x, t.lo.y + 0.1f, t.lo.z), new Vector3(t.hi.x, t.hi.y - 0.02f, t.hi.z), 0.05f);
+                var hit = FirstInTheWay(drawn, new Vector3(t.lo.x, t.lo.y + 0.1f, t.lo.z), new Vector3(t.hi.x, t.hi.y - 0.02f, t.hi.z), 0.05f);
                 Assert.That(hit, Is.Null, $"{Named(r)}: in its doorway: {hit}");
             }
+            if (leaves != Leaves.ShutUnlocked) continue;
+            foreach (var l in r.Leaves.Where(l => !l.store))
+                Assert.That(l.ClearTo(r), Is.GreaterThanOrEqualTo(l.opens), $"{Named(r)}: its leaf shut cannot be swung open");
+        }
     }
 
     [Test]
@@ -161,7 +177,7 @@ public class KitRoomTests
         near.Add(r, Vector3.zero, Quaternion.identity);
         var far = new KitMesh { plainBones = true, leavesWithin = true };
         far.Add(r, Vector3.zero, Quaternion.identity);
-        Assert.That(near.solids - far.solids, Is.EqualTo(r.within.Count));
+        Assert.That(near.solids - far.solids, Is.EqualTo(r.within.Count + r.Leaves.Sum(l => l.Open.Count())));
     }
 
     [Test]

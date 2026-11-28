@@ -38,8 +38,13 @@ Every kind is entered, or says why not (`r.Shut("...")`: a store kept shut, a ch
 open). Never a shell with a door painted on. A kind that is entered has, in its recipe:
 
 - **A real doorway** a 1.9 m figure walks through (`KitRecipe.HeadRoom`): no dark `CityLooks.Opening` slab in it (a wall's
-  opening box is taken out, the bone city's `EnterBy`), its frame in the city's stuff, and a door leaf or hanging of the
-  city's stuff open or drawn aside by day (the bone city: a rye mat rolled up over the lintel).
+  opening box is taken out, the bone city's `EnterBy`), its frame in the city's stuff, and a **door leaf** of the
+  city's stuff (C62, `KitLeaf`; the bone city's `BoneDoors`: baleen plates on a rib frame, a hut's rye mat, a store's
+  driftwood planks), hung at one jamb by the city's kit (`InAFrame`, `InAWall`, `Store`) where the doorway is made:
+  swinging inward, never over the street (out only under the building's own porch), folding back flat clear of all the
+  recipe draws, its rest out of the room's walking space and the threshold, a pair of leaves where one will not fold
+  (`KitLeaf.Choice`); its latch cord hung out on its street face while unlocked and a bar across outside when locked with
+  nobody in; a store's always barred. When it is open, shut or locked is the people's days' (`CityDoors`, Talk).
 - **A threshold** (`r.Threshold(lo, hi, face)`): the way from outside the door's face to the room, at least 0.45 m
   across and clear to the lintel; a door on the street side, along z.
 - **Rooms** (`r.Room(lo, hi, walled)`): the floor a person's feet may stand on, a body's width (`KitRecipe.Body`, 0.3 m)
@@ -55,7 +60,10 @@ open). Never a shell with a door painted on. A kind that is entered has, in its 
   take (a rise of 8 cm in a frame stops a walker); its rooms go to the town's people (`TownGround.indoors`).
 
 Checks: `KitRoomTests` (core: every kind entered or shut, every room reached from a door, clear to the head and a body
-in, every threshold clear, the shell holds a walker in, the floor not in the far shape); `kit.mjs <folder> <city>
+in, every threshold clear, each with every leaf open and shut and unlocked, the shell holds a walker in, the floor not
+in the far shape); `KitDoorTests` (a leaf in every walled kind's doorway, its swing clear and never over the street, its
+rest out of the way, its signs outside, its stuff the city's); `kind <city> "<type>" --doors <folder>` (core: each
+variation's leaves shut, barred, open and from inside, below); `kit.mjs <folder> <city>
 --types "<type>" --inside` (each variation from before its door, inside looking in and from its back looking out, and
 walked into and out of on the workbench, pushed against each wall); `city.mjs <folder> --walk-in` (the player's own feet
 into and out of one of each kind in the city, never stuck, never through a wall).
@@ -63,7 +71,7 @@ into and out of one of each kind in the city, never stuck, never through a wall)
 ## Shape first, from the core (T112)
 
 Judge a kind's shape, proportion and variation from the core before Unity: `dotnet run --project core/Islands -c Release --
-kind <city> "<type>" [--furniture] [--variants a,b,c,d] [--afar 100] <folder>` draws the recipe with no Unity, in about a
+kind <city> "<type>" [--furniture] [--doors] [--variants a,b,c,d] [--afar 100] <folder>` draws the recipe with no Unity, in about a
 second, on any machine (a cloud job too): the four variations kit.mjs lays (seed 1 + n, variation n; `--variants` lays
 other variation indices) side by side from the street, a corner and 100 m (at a 1080-row screen's 60 degrees, each pixel
 drawn 2 x 2), and each close, on a pad beside a red 1.8 m post, flat-shaded by a noon sun and sky light in each look's

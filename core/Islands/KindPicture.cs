@@ -1,4 +1,4 @@
-// The island tool's `kind <city> "<type>" [--furniture] [--variants a,b,c,d] [--afar 100] <folder>` (T112): a city kind's recipe pictured with no Unity, its four variations (the four tools/measure/city/kit.mjs lays) side by side from the street, a corner and afar and each close, on a pad beside a 1.8 m post, by KitRaster; one sheet PNG, the separate pictures, and each variation's facts as markdown and JSON.
+// The island tool's `kind <city> "<type>" [--furniture] [--doors] [--variants a,b,c,d] [--afar 100] <folder>` (T112): a city kind's recipe pictured with no Unity, its four variations (the four tools/measure/city/kit.mjs lays) side by side from the street, a corner and afar and each close, on a pad beside a 1.8 m post, by KitRaster; one sheet PNG, the separate pictures, and each variation's facts as markdown and JSON; with --doors, its door leaves instead (DoorPicture, C62).
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -41,11 +41,12 @@ public static class KindPicture
         var watch = Stopwatch.StartNew();
         var rest = args.Skip(1).ToList();
         bool furniture = Take(rest, "--furniture");
+        bool doors = Take(rest, "--doors");
         string variants = Value(rest, "--variants");
         string afarText = Value(rest, "--afar");
         if (rest.Count < 3)
         {
-            Console.Error.WriteLine("kind <city> \"<type>\" [--furniture] [--variants a,b,c,d] [--afar 100] <folder>");
+            Console.Error.WriteLine("kind <city> \"<type>\" [--furniture] [--doors] [--variants a,b,c,d] [--afar 100] <folder>");
             return 1;
         }
         string cityName = rest[0], kindName = rest[1], folder = rest[2];
@@ -63,6 +64,7 @@ public static class KindPicture
             Console.Error.WriteLine($"no {(furniture ? "piece" : "type")} {kindName} in {city.id}: one of {string.Join(", ", names)}");
             return 1;
         }
+        if (doors) return DoorPicture.Run(city, kindName, recipes, folder);
         float afar = afarText != null ? float.Parse(afarText, CultureInfo.InvariantCulture) : 100f;
         Directory.CreateDirectory(folder);
         string stem = Path.Combine(folder, $"{city.id}-{Safe(kindName)}");

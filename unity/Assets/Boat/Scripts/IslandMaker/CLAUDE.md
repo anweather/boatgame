@@ -477,7 +477,7 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   drum's side to the edge), `fromEnd`, `carried` 0; the end keeps its pier and its `inland` reason, and the wall is not
   carried up (the cliff stands for it). Study `docs/design/studies/C60/`.
 - **The great cities' buildings** (C31): `City/` holds each city's building types and furniture as building kit
-  recipes, their looks from the biomes' entries, and a whole city's cost; `unity/docs/building-kit.md` has the detail,
+  recipes, their looks from the biomes' entries, its door leaves (C62, `KitLeaf`, the bone city's `BoneDoors`), and a whole city's cost; `unity/docs/building-kit.md` has the detail,
   `CityBuildingsTests` the rules, `buildings <city|all> [folder]` the sheets.
 - **Each city's furniture is its own (C33, the owner: "not just reskin the same shape of furniture for each city").**
   A piece's shape comes from how its people live, not only its look; `KitLikeness` measures two recipes' likeness with
