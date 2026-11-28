@@ -288,8 +288,7 @@ public static class CityTool
             }
         }
         if (road != ' ') return road;
-        for (int k = 1; k < plan.bank.Count; k++)
-            if (Segment(p, plan.bank[k - 1], plan.bank[k]) < 3f && shape.Height(p) > 0f) return '|';
+        if (plan.wall != null && plan.wall.Stands && plan.wall.Nearest(p) < 3f) return '|';
         foreach (var a in plan.areas)
         {
             if (a.kind == "cap" && (p - a.at).magnitude < 6f) return 'o';

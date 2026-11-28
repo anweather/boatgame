@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A great city's plan (C30): its streets, its plots (each with its building type by name and size, the way it fronts, and whether it is open inside or only a front), its quarters, the market, the great building, the quay (dredged, or floating on the giant), the shipyard where its theme has one, the poor quarter, the street's furniture and the signs and what each carries; laid on the island's own ground by its theme's layout rule (CityLayouts), never in the sea, on a cliff or across a street.
+// A great city's plan (C30): its streets, its plots (each with its building type by name and size, the way it fronts, and whether it is open inside or only a front), its quarters, the market, the great building, the quay (dredged, or floating on the giant), the shipyard where its theme has one, the poor quarter, the street's furniture and the signs and what each carries, and since C52 its landward edge (CityWall); laid on the island's own ground by its theme's layout rule (CityLayouts), never in the sea, on a cliff or across a street.
 public enum CityStreetKind
 {
     Main,
@@ -137,7 +137,8 @@ public sealed class CityPlan
     public readonly List<CityQuarter> quarters = new();
     public readonly List<CityThing> furniture = new();
     public readonly List<CitySign> signs = new();
-    public readonly List<Vector2> bank = new(), quayLandings = new();
+    public readonly List<Vector2> quayLandings = new();
+    public CityWall wall;
     public readonly List<string> gave = new(), absent = new();
     public readonly List<CityEdge> waterfront = new();
     public readonly List<List<Vector2>> movedLines = new();

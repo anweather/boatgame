@@ -1,10 +1,10 @@
-// Where a great city's street furniture may stand (C46): clear of every street's own width (StreetClear past its edge; the market's square open ground, so no street counts in it), of every doorway's step (DoorHalf either side of a door's middle, DoorClear out from its wall, as play draws a door), of every walled building (BuildingClear round it; one that holds water, Open, stands on posts over open ground or water, as play draws it, and a market's hall is its stalls' floor), of the quay's moorings (MooringClear round each) and of the pieces already stood (Apart); Stand finds the nearest such place to one asked for, slid along its line first (Slides, so a row keeps its rhythm), then stepped off round it (Rings, Turns).
+// Where a great city's street furniture may stand (C46): clear of every street's own width (StreetClear past its edge; the market's square open ground, so no street counts in it), of every doorway's step (DoorHalf either side of a door's middle, DoorClear out from its wall, as play draws a door), of every walled building (BuildingClear round it; one that holds water, Open, stands on posts over open ground or water, as play draws it, and a market's hall is its stalls' floor), of the quay's moorings (MooringClear round each) and of the pieces already stood (Apart); Stand finds the nearest such place to one asked for, slid along its line first (Slides, so a row keeps its rhythm), then stepped off round it (Rings, Turns). Since C52, clear of the city's wall by its kind's outer half and WallClear (AtTheWall).
 using System.Collections.Generic;
 using UnityEngine;
 
 public static class CityClear
 {
-    public const float StreetClear = 0.15f, DoorClear = 1.6f, DoorHalf = 0.8f, MooringClear = 1.5f, BuildingClear = 0.3f, Apart = 1.2f;
+    public const float StreetClear = 0.15f, DoorClear = 1.6f, DoorHalf = 0.8f, MooringClear = 1.5f, WallClear = 1.5f, BuildingClear = 0.3f, Apart = 1.2f;
     public static readonly float[] Slides = { 0f, 2f, -2f, 4f, -4f, 6f, -6f, 8f, -8f };
     public static readonly float[] Rings = { 1f, 2f, 3f, 4f, 6f, 8f };
     public const int Turns = 8;
@@ -68,7 +68,9 @@ public static class CityClear
         return false;
     }
 
-    public static bool Free(CityPlan plan, Vector2 at) => !OnAWay(plan, at) && !AtADoor(plan, at) && !AtAMooring(plan, at) && !InABuilding(plan, at);
+    public static bool AtTheWall(CityPlan plan, Vector2 at) => plan.wall != null && plan.wall.Stands && plan.wall.Nearest(at) < plan.wall.style.Outer + WallClear;
+
+    public static bool Free(CityPlan plan, Vector2 at) => !OnAWay(plan, at) && !AtADoor(plan, at) && !AtAMooring(plan, at) && !InABuilding(plan, at) && !AtTheWall(plan, at);
 
     public static bool ClearOfOthers(CityPlan plan, Vector2 at)
     {
