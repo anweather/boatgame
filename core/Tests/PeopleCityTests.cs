@@ -1,4 +1,4 @@
-// The people's days (K31) in seed 1's five great cities, laid by the island maker: every workplace fits its trade's zone of the plan; every person's day runs end to end, each walk by the plan's streets from door to door, everyone asleep five hours or more, on a fair day and on a day a storm comes; on the giant's back nobody walks through the giant's hour; the same seed and hour put everyone in the same place; the asks of the people of the city nearest home (Rik, chalk before C67, bone since), its stock after four days alone, are their real unmet needs; and the whole city's whereabouts at a moment cost little once the day is made; nobody walks more than about three game hours on a fair day, at a stroll of two thirds of the player's pace, and with the landings and the workshop rows (C37) no more than a tenth of those who work do it at their own door; and (K35) no workplace holds more than its crew (the big works by the water 15 to 20, the rest 8), every workplace is worked, and at most a fifth of the working work at home, each with their job's home craft; and (K37, the owner: "let them walk farther") the big works by the water draw their crews from farther, and a crew's day fits the longer walk.
+// The people's days (K31) in seed 1's five great cities, laid by the island maker: every workplace fits its trade's zone of the plan; every person's day runs end to end, each walk by the plan's streets from door to door, everyone asleep five hours or more, on a fair day and on a day a storm comes; on the giant's back nobody walks through the giant's hour; the same seed and hour put everyone in the same place; the asks of the people of the city nearest home (Rik, chalk before C67, bone since), its stock after four days alone, are their real unmet needs; and the whole city's whereabouts at a moment cost little once the day is made; nobody walks more than about three game hours on a fair day, at a stroll of two thirds of the player's pace, and with the landings and the workshop rows (C37) no more than a tenth of those who work do it at their own door; and (K35) no workplace holds more than its crew (the big works by the water 15 to 20, the rest 8), every workplace is worked, and at most a fifth of the working work at home, each with their job's home craft; and (K37, the owner: "let them walk farther") the big works by the water draw their crews from farther, and a crew's day fits the longer walk; and (K39) everyone who works away from home reaches work on time (but one whose day has the market in it: the household's shopping or a good their trade lacks), far walkers rising before the city with their sleep kept, no one at a big works could even out the one with the lowest share of its crew within their walk, and the yard takes the working people of its homes first.
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
@@ -250,5 +250,58 @@ public class PeopleCityTests
         Assert.Greater(after, before, "the big works draw from farther");
         Assert.Greater(far, 0, "some walk farther than before to the water and work there");
         Assert.LessOrEqual(door, crews * MostAtTheirDoor, "a crew's day fits its walk");
+    }
+
+    [Test]
+    public void FarWalkersRiseForWorkTheBigWorksShareTheirCrewsAndTheShipwrightsLiveByTheYard()
+    {
+        var ps = PeopleSettings.Default;
+        int away = 0, late = 0, early = 0, byYard = 0, yardCrew = 0;
+        foreach (var (theme, town) in Cities())
+        {
+            var f = new Folk(town);
+            var c = f.customs;
+            float begins = c.work[0].from;
+            foreach (var p in f.people.Where(p => p.work != null && !p.atDoor && p.age != AgeBand.Child && p.home != null))
+            {
+                var d = f.Day(p, 0);
+                int first = d.parts.FindIndex(x => x.doing == Doing.Work && !x.Walking);
+                if (d.thrift >= DayPlanner.DoorWork || first < 1) continue;
+                away++;
+                bool errandFirst = DayPlanner.MarketInTheDay(f, p, 0);
+                if (d.parts[first].from > begins + 0.25f && !errandFirst)
+                {
+                    late++;
+                    TestContext.Out?.WriteLine($"{theme}: {p.name} late: " + string.Join("; ", d.parts.Take(6).Select(x => $"{x.doing} {x.from:0.00}-{x.to:0.00} {x.why}")));
+                }
+                if (d.parts[0].doing == Doing.Asleep && d.parts[0].to < c.wake - 1e-3f) early++;
+                Assert.GreaterOrEqual(d.Hours(Doing.Asleep), ps.leastSleepHours - 1e-3f, $"{theme}: {p.name} sleeps");
+            }
+            var big = town.spots.Where(s => System.Array.IndexOf(Townsfolk.Workplaces, s.kind) >= 0 && Townsfolk.BigWorks(s)).ToList();
+            int Crew(TalkSpot s) => f.people.Count(p => p.work == s && !p.atDoor && p.age != AgeBand.Child);
+            var ways = new TownWays(f.routes.graph);
+            var lowest = big.Where(s => Crew(s) < Townsfolk.CrewOf(town, s, ps)).OrderBy(s => Townsfolk.ShareOf(Crew(s), Townsfolk.CrewOf(town, s, ps))).FirstOrDefault();
+            if (lowest != null)
+            {
+                float after = Townsfolk.ShareOf(Crew(lowest) + 1, Townsfolk.CrewOf(town, lowest, ps));
+                foreach (var p in f.people.Where(p => !p.keeper && p.work != null && !p.atDoor && p.age != AgeBand.Child && Townsfolk.BigWorks(p.work) && p.work != lowest && !(p.home.byYard && p.work.kind == TalkSpotKind.Yard)))
+                {
+                    if (!ps.Fits(p.job, lowest.zone) || Townsfolk.WorkAs(town, p.job, lowest, ps) == null || ways.Metres(lowest, p.home.at) > System.Math.Max(ps.crewWalkMetres, ways.Metres(p.work, p.home.at))) continue;
+                    Assert.LessOrEqual(Townsfolk.ShareOf(Crew(p.work) - 1, Townsfolk.CrewOf(town, p.work, ps)), after + 1e-4f, $"{theme}: {p.name} at {p.work.name} ({Crew(p.work)}) could even out {lowest.name} ({Crew(lowest)})");
+                }
+            }
+            var yard = town.spots.Find(s => s.kind == TalkSpotKind.Yard);
+            if (yard == null) continue;
+            Assert.Greater(town.homes.Count(h => h.byYard), 0, $"{theme}: homes by the yard");
+            yardCrew += Crew(yard);
+            byYard += f.people.Count(p => p.work == yard && !p.atDoor && p.home.byYard);
+            if (Crew(yard) < Townsfolk.CrewOf(town, yard, ps))
+                foreach (var p in f.people.Where(p => !p.keeper && p.home != null && p.home.byYard && p.work != null && p.age != AgeBand.Child && p.work != yard && ps.Fits(p.job, yard.zone) && Townsfolk.WorkAs(town, p.job, yard, ps) != null))
+                    Assert.Fail($"{theme}: {p.name} lives by the yard and works at {p.work.name} while the yard is short");
+        }
+        TestContext.Out?.WriteLine($"seed 1's five cities: {late} of {away} who work away from home arrive over a quarter hour late (but those with the market in their day), {early} rise before the city wakes; the yards' crews {yardCrew}, {byYard} of them living by the yard");
+        Assert.AreEqual(0, late, "everyone reaches work on time");
+        Assert.Greater(early, 0, "far walkers rise before the city");
+        Assert.Greater(byYard, 0, "shipwrights live by the yard");
     }
 }

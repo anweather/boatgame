@@ -54,7 +54,7 @@ public static class CrewsTool
         }
         Console.WriteLine($"| all {chosen.Length} | | {crews} | {full} | {door} | {late} | {filled} of {works} |");
         Console.WriteLine();
-        Console.WriteLine("| city | late, of all at work away from home | late, of the crews | share of its full crew: lowest | middle | big works full | crews' walk from home, longest m (game hours) | middle m (game hours) | the yard: crew of full | of it living by the yard | homes by the yard |");
+        Console.WriteLine("| city | late, of all at work away from home (of them with the market in their day) | late, of the crews | share of its full crew: lowest | middle | big works full | crews' walk from home, longest m (game hours) | middle m (game hours) | the yard: crew of full | of it living by the yard | homes by the yard |");
         Console.WriteLine("|---|---|---|---|---|---|---|---|---|---|---|");
         foreach (var row in rows) Console.WriteLine(row);
         return 0;
@@ -82,6 +82,7 @@ public static class CrewsTool
             byYard = $"{at.Count(p => p.home != null && p.home.byYard)}";
         }
         int yardHomes = town.homes.Count(h => h.byYard);
-        return $"| {seed} {plan.theme.id} {plan.name} | {away.Count(p => Late(folk, p, begins))} of {away.Count} | {crew.Count(p => Late(folk, p, begins))} of {crew.Count} | {100f * (shares.Count > 0 ? shares.Min() : 0f):0}% | {100f * Middle(shares):0}% | {fullCount} of {big.Count} | {(walks.Count > 0 ? Walk(walks.Max()) : "-")} | {Walk(Middle(walks))} | {yardCrew} | {byYard} | {yardHomes} |";
+        int lateMarket = away.Count(p => Late(folk, p, begins) && DayPlanner.MarketInTheDay(folk, p, 0));
+        return $"| {seed} {plan.theme.id} {plan.name} | {away.Count(p => Late(folk, p, begins))} of {away.Count} ({lateMarket} with the market in their day) | {crew.Count(p => Late(folk, p, begins))} of {crew.Count} | {100f * (shares.Count > 0 ? shares.Min() : 0f):0}% | {100f * Middle(shares):0}% | {fullCount} of {big.Count} | {(walks.Count > 0 ? Walk(walks.Max()) : "-")} | {Walk(Middle(walks))} | {yardCrew} | {byYard} | {yardHomes} |";
     }
 }

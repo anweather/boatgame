@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The people of a settlement (D50, K31): as many as the goals module counts there, each with a name in the world's syllables, a job by the settlement's shares (Settlement.JobsOf), an age by it (children, the grown, the old), a household in one of the town's homes (a shop's keeper in the home nearest the shop), a trade from their city's own (its compendium's days block, each with where it works) and a workplace that fits it, the nearest to home (a place its job's zone fits when the trade's own is farther than PeopleSettings.tradeFarMetres); the working grown of a household share a job, and the jobs (the town's shares kept) go to the households that live nearest their work, the job with the fewest places first, so that the fishers live by the quay and the shepherds by the fields; a shop's keeper is the person its sign names. All from the seed, the place and the person's number: the same seed gives the same people. Their days are Folk's. K35: in a city the big works by the water (the quay and its landings, the yard, the works by the water) take crews of crewFrom to crewTo by the seed and any other workplace at most mostAtAWorkplace; the nearest seats within reach are found by moving a chain of people; at most homeShareMost of the working work at home, each at their job's home craft.
+// The people of a settlement (D50, K31): as many as the goals module counts there, each with a name in the world's syllables, a job by the settlement's shares (Settlement.JobsOf), an age by it (children, the grown, the old), a household in one of the town's homes (a shop's keeper in the home nearest the shop), a trade from their city's own (its compendium's days block, each with where it works) and a workplace that fits it, the nearest to home (a place its job's zone fits when the trade's own is farther than PeopleSettings.tradeFarMetres); the working grown of a household share a job, and the jobs (the town's shares kept) go to the households that live nearest their work, the job with the fewest places first, so that the fishers live by the quay and the shepherds by the fields; a shop's keeper is the person its sign names. All from the seed, the place and the person's number: the same seed gives the same people. Their days are Folk's. K35: in a city the big works by the water (the quay and its landings, the yard, the works by the water) take crews of crewFrom to crewTo by the seed and any other workplace at most mostAtAWorkplace; the nearest seats within reach are found by moving a chain of people; at most homeShareMost of the working work at home, each at their job's home craft. K39: the yard first takes the working people of the homes the plan lays by it (TalkHome.byYard, its boatwrights first), and they stay; last, while some big works has a lower share of its crew than another could spare one to and still have more, the one with the lowest share takes the nearest who fits it within the walk (Even), from a workplace of two or more or from their door.
 public sealed class Person
 {
     public const int Salt = 5011;
@@ -339,7 +339,7 @@ public static class Townsfolk
             float d = float.PositiveInfinity;
             foreach (var p in all)
             {
-                if (p.keeper || p.work == null || p.age == AgeBand.Child || at[p.work].Count < 2) continue;
+                if (p.keeper || p.work == null || p.age == AgeBand.Child || at[p.work].Count < 2 || ByItsYard(p)) continue;
                 var word = WorkAs(town, p.job, s, ps);
                 if (word == null) continue;
                 float e = From(p, s) - (at[p.work].Count > most[p.work] ? ps.spreadMetres : 0f);
@@ -508,7 +508,11 @@ public static class Townsfolk
                 bestWord = word;
             }
             if (best == null) dead.Add(s);
-            else move(best, s, bestWord);
+            else
+            {
+                move(best, s, bestWord);
+                dead.Clear();
+            }
         }
     }
 

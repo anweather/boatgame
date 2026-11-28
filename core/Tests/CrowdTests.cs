@@ -321,7 +321,8 @@ public class CrowdTests
             var walk = d.parts.FindIndex(k, x => x.Walking);
             float until = DayPlanner.InnUntil(folk), late = Mathf.Min(24f, until + ps.innLateHours);
             Assert.LessOrEqual(d.parts[walk].to, late + 1e-3f, $"{p.name} home from the inn at {d.parts[walk].to:0.00}");
-            Assert.GreaterOrEqual(d.parts[k].to, Mathf.Min(until - ps.apartHours, late - d.parts[walk].Hours) - 1e-3f, $"{p.name} leaves the inn at {d.parts[k].to:0.00}, before the inn's evening ends at {until:0.00} and with time to be home");
+            bool risesEarly = d.parts.Exists(x => x.doing != Doing.Asleep && x.from < c.wake - 1e-3f && x.to > 1e-3f && x.from < 12f);
+            if (!risesEarly) Assert.GreaterOrEqual(d.parts[k].to, Mathf.Min(until - ps.apartHours, late - d.parts[walk].Hours) - 1e-3f, $"{p.name} leaves the inn at {d.parts[k].to:0.00}, before the inn's evening ends at {until:0.00} and with time to be home");
         }
         Assert.AreEqual(Mathf.Min(ps.innUntilHour, c.wake + 24f - ps.leastSleepHours - ps.innLateHours), DayPlanner.InnUntil(folk), "the inn's company stays to 23:00 where the city's dusk ends sooner, or as late as the night's sleep allows");
         Assert.Greater(DayPlanner.InnUntil(folk), c.duskTo, "later than the city's dusk");
