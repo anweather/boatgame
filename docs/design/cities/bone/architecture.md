@@ -175,8 +175,8 @@ walled the way the whale is, by its ribs.
 Every building is made to be entered or says why not (the rule: the `city-kind` skill, "A building is made to be
 entered"). The guide is silent on insides but for the open buildings; where the recipe chose, it says so here.
 
-- **The rib house:** its door a real opening in the baleen end, a rye mat rolled up over its lintel by day (the
-  hanging), a floor of trodden shingle and the kelp lining seen from inside; the end mats now reach the roof's
+- **The rib house:** its door a real opening in the baleen end, its leaf of baleen plates (below; a rye mat rolled up
+  over its lintel before C62), a floor of trodden shingle and the kelp lining seen from inside; the end mats now reach the roof's
   underside, so no daylight shows round the arch from inside. Its back room under two low ribs (1.5 m) is a store, not
   entered. The loft has its "loft floor of rib slats" over the room, reached only by its outside ladder (not walked). The
   side-on house's door is under the kelp lifted on a short rib: the roof's lower courses are left out over the door and
@@ -197,3 +197,22 @@ entered"). The guide is silent on insides but for the open buildings; where the 
   the try-works and the fishmonger (its sign moved over its counter, away from its way in).
 - **Not entered:** the oil store and the bone store (stores, their doors kept shut), the kelp drying racks, the bone
   garden, the fish landing, the spine slip and the vertebra stair (in the open, no room).
+
+## Its doors (C62, the owner: "We need doors on the houses that opens if you interact and it's unlocked"; proposed)
+
+The guide is silent on doors; the leaves are made of what its walls are (`City/BoneDoors.cs`, `docs/design/studies/C62/`):
+
+- **A house's, a shop's and the inn's leaf** is baleen plates edge to edge on a rib frame of two stiles and three
+  rails, the plates' tops a little uneven as the ends' are, hung at one jamb and swinging in. In the rib house it hangs
+  behind the end's rye mat and folds back flat against it; in a vault or a baleen wall at the wall's inner face. Where
+  one leaf will not fold back clear (the side-on house under its hood, the carver's workroom, the oil seller's narrow
+  vault) the doorway takes a pair, meeting in the middle or a little to one side.
+- **The kelp hut's** is a rye mat lashed on a rib frame, as its porch's mat, a pair swinging **out** under its porch:
+  the round hut has no room inside to swing one.
+- **A store's** (the oil store, the bone store) is driftwood planks, bought as the yard's are, on two rib ledges and a
+  brace, always barred.
+- **Its signs:** a rope latch cord hung out on its street face by its free edge while it is unlocked, drawn in when its
+  people sleep; a rib laid across the doorway outside in two rope loops when it is locked with nobody in.
+- **When:** a home is unlocked while one of its people is in and awake, a shop while one works in it, the stores never
+  (`Talk/CityDoors.cs`).
+
