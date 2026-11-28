@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A city's streets fronted (C51, the curator from the bone city's pictures: "a camp on a lawn"): along each side of every street, wherever no building or made thing stands at its edge, the city's own front pieces (KitBuildings.Fronts: the bone city's rib fence, yard wall, drying line, midden and kelp rack) are laid end to end just off the edge, their backs to it, when the stretch lies between two buildings on that side no more than RowGap apart (a house row), along a street with HouseLaneHouses houses or more on it (both sides: the row's yards and the backs of the next row's, the plan's houses standing on one side of each rib) or along a major road (the guide: "kelp racks hang everywhere"); never on another street or within Clear of it, before a door (DoorWay out from it, DoorBeside either side), on a plot that has no building (an open plot's), in the market and MarketOff round it, on a plan's street thing, or where the ground is under the sea's line and OnLand; each piece on the ground at its middle and carried down (CityBlocks.CarryDown), drawn with the buildings from their recipes and counted in CityBlocks.made, so the fronted share counts it. On the quay's deck (Quay): a kerb of the city's quay kerb along both its edges from QuayKerbFrom, KerbGap between pieces where boats tie, a drying line and the quay's goods (three baleen chests, one on another, a stool, a harpoon rack) at its landward end; and along a major road whose edge falls to the water (its fill's top by the sea), the quay kerb just inside its edge (KerbIn). Not on a door's path (the paving's DoorPaths). Plants at the houses (Plants, C51, the user: "not every house has plants ... some variety who has what"): the city's own (the bone city's beach rye, in tufts or growing from a vertebra pot) at under PlantsShare of the houses by the seed, by its door on one side or both, a pot by it, or a row along its front, never on a street or within PlantStreetClear of one. The open space (C53, from C50's plan): each play green's play things (BonePlay.Make, at the plan's places facing its street) and each open plot's by its use (Open: a yard a drying line at its back, a chest and a stool, rib fences down its sides; a garden patch rows of beach rye; a bone midden two or three heaps; a kelp drying ground rows of kelp racks; a boat hauled up, the bone city's guide giving it no boat, a drying line, a chest and a harpoon rack); no front piece or plant stands on a green or an open plot, nor between a green, a midden or a kelp ground and its street (ToStreet), a yard and a garden keeping their street's fence. On the market's worn earth (Square, C53): kelp racks, jawbone benches facing the market, a drying line, a harpoon rack and a midden on SquareBearings bearings SquareFromFloor out from its shingle floor, where no street, building or piece is. Plain; the scene lays it. The city's landward wall (Wall, C54): for the bone city each run of the plan's wall laid as BoneWall's rib wall in stretches of up to Stretch between its gates, its front (the recipe's street side) to the city's inside, each stretch sheared to the ground's fall along it and carried down, so it follows the ground with no gap under it; a great jaw gate at each gate at its road's width; solid (an open recipe's collider), kept in the far shape (CityHouses). A play green (Green, C54) is fenced in rib fence round its sides and back and either side of a GateWide way in from its street, a jawbone bench at its sand's back edge facing the play things, and beach rye in clumps over the rest, off its path and sand. Since C54 no front piece stands along a street other than a major road where no plot, open plot or green lies within PlotWithin (Plotted): a lane through empty ground is left bare.
+// A city's streets fronted (C51, the curator from the bone city's pictures: "a camp on a lawn"): along each side of every street, wherever no building or made thing stands at its edge, the city's own front pieces (KitBuildings.Fronts: the bone city's rib fence, yard wall, drying line, midden and kelp rack) are laid end to end just off the edge, their backs to it, when the stretch lies between two buildings on that side no more than RowGap apart (a house row), along a street with HouseLaneHouses houses or more on it (both sides: the row's yards and the backs of the next row's, the plan's houses standing on one side of each rib) or along a major road (the guide: "kelp racks hang everywhere"); never on another street or within Clear of it, before a door (DoorWay out from it, DoorBeside either side), on a plot that has no building (an open plot's), in the market and MarketOff round it, on a plan's street thing, or where the ground is under the sea's line and OnLand; each piece on the ground at its middle and carried down (CityBlocks.CarryDown), drawn with the buildings from their recipes and counted in CityBlocks.made, so the fronted share counts it. On the quay's deck (Quay): a kerb of the city's quay kerb along both its edges from QuayKerbFrom, KerbGap between pieces where boats tie, a drying line and the quay's goods (three baleen chests, one on another, a stool, a harpoon rack) at its landward end; and along a major road whose edge falls to the water (its fill's top by the sea), the quay kerb just inside its edge (KerbIn). Not on a door's path (the paving's DoorPaths). Plants at the houses (Plants, C51, the user: "not every house has plants ... some variety who has what"): the city's own (the bone city's beach rye, in tufts or growing from a vertebra pot) at under PlantsShare of the houses by the seed, by its door on one side or both, a pot by it, or a row along its front, never on a street or within PlantStreetClear of one. The open space (C53, from C50's plan): each play green's play things (BonePlay.Make, at the plan's places facing its street) and each open plot's by its use (Open: a yard a drying line at its back, a chest and a stool, rib fences down its sides; a garden patch rows of beach rye; a bone midden two or three heaps; a kelp drying ground rows of kelp racks; a boat hauled up, the bone city's guide giving it no boat, a drying line, a chest and a harpoon rack); no front piece or plant stands on a green or an open plot, nor between a green, a midden or a kelp ground and its street (ToStreet), a yard and a garden keeping their street's fence. On the market's worn earth (Square, C53): kelp racks, jawbone benches facing the market, a drying line, a harpoon rack and a midden on SquareBearings bearings SquareFromFloor out from its shingle floor, where no street, building or piece is. Plain; the scene lays it. The city's landward wall (Wall, C54): for the bone city each run of the plan's wall laid as BoneWall's rib wall in stretches of up to Stretch between its gates, its front (the recipe's street side) to the city's inside, each stretch sheared to the ground's fall along it and carried down, so it follows the ground with no gap under it; a great jaw gate at each gate at its road's width, square to the street through it (Through, C57: a lane crossing the wall 27 degrees off square ran into a pier); solid (an open recipe's collider), kept in the far shape (CityHouses). A play green (Green, C54) is fenced in rib fence round its sides and back and either side of a GateWide way in from its street, a jawbone bench at its sand's back edge facing the play things, and beach rye in clumps over the rest, off its path and sand. Since C54 no front piece stands along a street other than a major road where no plot, open plot or green lies within PlotWithin (Plotted): a lane through empty ground is left bare.
 public sealed class CityFronts
 {
     public const float Step = 1f, Off = 0.4f, Apart = 0.25f, RowGap = 30f, Clear = 1.5f, OnLand = 0.3f, MarketOff = 4f, Taken = 0.6f, DoorWay = 4f, DoorBeside = 0.6f, KerbIn = 0.35f, KerbLong = 5f, KerbGap = 1.2f, QuayKerbFrom = 4f, Cell = 8f, Shortest = 1.2f;
@@ -88,6 +88,32 @@ public sealed class CityFronts
         return false;
     }
 
+    public const float GateOnStreet = 2f;
+
+    static Vector2 Through(CityPlan plan, Vector2 at)
+    {
+        CityStreet near = null;
+        float nd = GateOnStreet;
+        foreach (var st in plan.streets)
+        {
+            float d = st.way.Nearest(at, out _);
+            if (d < nd) { nd = d; near = st; }
+        }
+        if (near == null || near.way.points.Count < 2) return Vector2.zero;
+        var pts = near.way.points;
+        int best = 0;
+        float bd = float.MaxValue;
+        for (int i = 0; i < pts.Count; i++)
+        {
+            float d = (new Vector2(pts[i].x, pts[i].z) - at).sqrMagnitude;
+            if (d < bd) { bd = d; best = i; }
+        }
+        var a = pts[Mathf.Max(0, best - 1)];
+        var b = pts[Mathf.Min(pts.Count - 1, best + 1)];
+        var dir = new Vector2(b.x - a.x, b.z - a.z);
+        return dir.sqrMagnitude > 1e-6f ? dir.normalized : Vector2.zero;
+    }
+
     static Vector2 Inward(CityPlan plan, CityWall w, Vector2 mid, Vector2 n)
     {
         if (w.bounds.Count > 0)
@@ -136,6 +162,8 @@ public sealed class CityFronts
             var recipe = BoneWall.Make("great jaw gate", BoneWall.GateFrontage(g.width), Mathf.FloorToInt(Seeded.Unit(SeedFrom + 31, Mathf.RoundToInt(g.at.x * 4f), Mathf.RoundToInt(g.at.y * 4f)) * 1e6f));
             var along = g.along.normalized;
             var inward = Inward(plan, w, g.at, new Vector2(along.y, -along.x));
+            var through = Through(plan, g.at);
+            if (through.sqrMagnitude > 0.5f) inward = Vector2.Dot(through, inward) >= 0f ? through : -through;
             WallPiece(blocks, ground, recipe, g.at, inward, ground(g.at) - WallSink, false);
             wallGates++;
         }

@@ -412,7 +412,9 @@ islandmaker boats talk goals` (talk and goals for its people, C57); `menu` uses 
   `StepLong` (2 m) level pieces each at the highest ground over it, carried down (`Stepped`). The street furniture keeps
   `TowerClear` (1.5 m) off a drum (`CityFurniture.byTower`). Mawas: 2 towers, 0 stretches stepped, the wall 1,851 m in 313
   pieces, the tower 6,922 triangles near. Views `tower-in`, `tower-out`, `tower-sea-300m` (`towers[0]`). The chalk
-  city's bank and ditch is not drawn in play yet, so not carried down either.
+  city's bank and ditch is not drawn in play yet, so not carried down either. Each great jaw gate is laid square to the street through it (`CityFronts.Through`, the nearest within
+  `GateOnStreet` 2 m): Wodun Lane crosses the wall 27 degrees off square, and the scripted walk stopped at a pier
+  (point 809 of 1,405); after, it reaches its end (2,699 m, 13 of 1,654 half-seconds off the streets, none in the water).
 
 ## Its people (C57, from K33's crowd; the user: "Where do people with jobs and places to be land? City is empty.")
 
