@@ -12,7 +12,7 @@ public static class FurnishingTool
     {
         (1, "giant"), (2, "giant"), (3, "giant"), (4, "giant"),
         (1, "cone"), (2, "cone"), (3, "cone"), (4, "cone"),
-        (1, "chalk"), (2, "chalk"), (4, "chalk"), (5, "chalk"),
+        (6, "chalk"), (2, "chalk"), (4, "chalk"), (5, "chalk"),
         (1, "hulks"), (2, "hulks"), (5, "hulks"), (6, "hulks"),
         (1, "cliff"), (2, "cliff"), (4, "cliff"), (8, "cliff"),
         (3, "grid"), (8, "grid"), (9, "grid"), (10, "grid"),

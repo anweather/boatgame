@@ -2,7 +2,7 @@
 
 The rules of people speaking, and of their days, in plain C# built in the core (`core/World/World.csproj` takes every file here) and tested
 there (`core/Tests/TalkTests.cs` and `PeopleTests.cs`, quick; `core/Tests/TalkCityTests.cs` and `PeopleCityTests.cs`, long,
-on seed 1's cities; `core/Tests/CrowdTests.cs`, quick on a little town with its ground, long on seed 13's bone city and seed 1's chalk city). It
+on seed 1's cities; `core/Tests/CrowdTests.cs`, quick on a little town with its ground, long on seed 13's bone city, seed 1's bone city Rik and seed 6's chalk city Tonos, chalk's worked example since C67 made Rik bone). It
 uses only the `world` module (`Seeded`, `GameDay`, the world's syllables in `CityNames`) and the `goals` module (`Ask`,
 `Journal`, `Settlement` and its stock, `Market`, `Goods`, `Job`, `Coins`, `AskPace`). Nothing in the game uses it yet.
 
@@ -261,10 +261,10 @@ half of drawing them: what a scene needs each moment, from their days.
 - What the Unity half must call and draw, and the bone and chalk cities' day strips: `docs/design/studies/K33/`; the same
   with fewer people (K34): `docs/design/studies/K34/`.
   Tool: `dotnet run --project core/Islands -c Release -- crowd [seed:which ...] [--out <folder>]` (by default seed 13's
-  bone city, Mawas, and seed 1's chalk city, Rik; with K34's crowding at noon: the most before one workplace, at their
+  bone city, Mawas, seed 1's bone city, Rik (chalk before C67), and seed 6's chalk city, Tonos; with K34's crowding at noon: the most before one workplace, at their
   own door, and within 60 m of one point on a street; K35's: at the big works by the water and each one's crew, at the
   other workplaces, at a home craft). K36's: `dotnet run --project core/Islands -c Release -- evening [seed:which ...]
-  [--out <folder>]` (by default Mawas, Rik and seed 26's stilt city, Taho: out of doors every ten minutes from 16:00 to
+  [--out <folder>]` (by default Mawas, Rik, Tonos (seed 6) and seed 26's stilt city, Taho: out of doors every ten minutes from 16:00 to
   22:00, the largest fall in ten minutes, the most going in within a minute, the great building's and the inn's evening,
   the children on each green, workmates leaving and arriving; and the evening strip, `<theme>-seed<seed>-evening.png`;
   K37: the inn's company at 19:00, 20:00 and 21:00 and who could come and why not). K37's crews: `dotnet run --project
@@ -330,7 +330,7 @@ No button and no prompt: the player's look, place and hands say it all.
 
 Checks: `dotnet test core --filter "FullyQualifiedName~TalkTests|FullyQualifiedName~PeopleTests"` (quick); K36's in
 `CrowdTests` (`TheInnsEveningSpillsOutOfDoors...`, `AChildPlaysOnAGreenWithinTheirWalkFirst...`,
-`TheDaysEndSpreadsOverAnHour...`, `WorkmatesLeaveAndArriveALittleApart`, quick; long on Mawas and Rik:
+`TheDaysEndSpreadsOverAnHour...`, `WorkmatesLeaveAndArriveALittleApart`, quick; long on Mawas, Rik and Tonos (seed 6):
 `InTheBoneAndChalkCitiesTheDayEndsSpread...`; K37's, quick: `TheInnDrawsItsEveningFromFartherAndItsCompanyStaysToTheEveningsEnd`,
 `AChildWalksFartherToAGreenAndStillTakesTheNearerOne`; long: `PeopleCityTests.TheBigWorksByTheWaterDrawTheirCrewsFromFartherAndTheCrewsDaysFitTheWalk`);
 `dotnet test core --filter "FullyQualifiedName~PeopleCityTests" --settings core/Tests/long.runsettings` (seed 1's five

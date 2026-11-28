@@ -7,5 +7,6 @@
     <BoatModule Include="editor;world;landplan;far;sky;sea;look;land;boats;measure" />
     <BoatModule Include="patches" />
     <BoatModule Include="islandmaker" />
+    <BoatModule Include="player" Why="measure's Passage.cs uses Hurry.cs and QuickRun.cs" />
   </ItemGroup>
 </Project>

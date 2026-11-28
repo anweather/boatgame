@@ -330,6 +330,7 @@
     <GameModuleFile Include="$(Game)Sound/SurfHeard.cs"                              Module="sound" />
     <GameModuleFile Include="$(Game)Net/NetVersion.cs"                               Module="net" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)Weather/Program.cs"          Module="measure" />
+    <GameModuleFile Include="$(MSBuildThisFileDirectory)World/Passage.cs"            Module="measure" />
     <GameModuleFile Include="$(Game)Play/ViewList.cs"                                Module="measure" />
     <GameModuleFile Include="$(Game)../Editor/SceneIds.cs"                           Module="editor" />
     <GameModuleFile Include="$(Game)../Editor/StormPasses.cs"                        Module="editor" />

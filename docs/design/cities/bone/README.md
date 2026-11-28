@@ -5,6 +5,10 @@ its kit in `unity/Assets/Boat/Scripts/IslandMaker/City/BoneKit.cs`, and seed 13'
 city's shape, its buildings, its materials and what is done there come from that code; the people, their customs and
 their voice are proposed for the owner (marked so in their files).
 
+**Seed 1's Rik is a bone city too since C67** (the owner's answer "Put a bone city near the start"): the game's own
+seed's nearest city to the start, 20.9 km from the starting island at bearing 327, laid by the same rules on chalk
+downs (`city 1 bone`; `docs/design/studies/C67/`).
+
 ## What it is
 
 A city built without wood on an island made of the bones of whales. The old whales come to this shore to die, and the

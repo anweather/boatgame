@@ -1,4 +1,4 @@
-// The people's days (K31) in seed 1's five great cities, laid by the island maker: every workplace fits its trade's zone of the plan; every person's day runs end to end, each walk by the plan's streets from door to door, everyone asleep five hours or more, on a fair day and on a day a storm comes; on the giant's back nobody walks through the giant's hour; the same seed and hour put everyone in the same place; the asks of the chalk city's people, its stock after four days alone, are their real unmet needs; and the whole city's whereabouts at a moment cost little once the day is made; nobody walks more than about three game hours on a fair day, at a stroll of two thirds of the player's pace, and with the landings and the workshop rows (C37) no more than a tenth of those who work do it at their own door; and (K35) no workplace holds more than its crew (the big works by the water 15 to 20, the rest 8), every workplace is worked, and at most a fifth of the working work at home, each with their job's home craft; and (K37, the owner: "let them walk farther") the big works by the water draw their crews from farther, and a crew's day fits the longer walk.
+// The people's days (K31) in seed 1's five great cities, laid by the island maker: every workplace fits its trade's zone of the plan; every person's day runs end to end, each walk by the plan's streets from door to door, everyone asleep five hours or more, on a fair day and on a day a storm comes; on the giant's back nobody walks through the giant's hour; the same seed and hour put everyone in the same place; the asks of the people of the city nearest home (Rik, chalk before C67, bone since), its stock after four days alone, are their real unmet needs; and the whole city's whereabouts at a moment cost little once the day is made; nobody walks more than about three game hours on a fair day, at a stroll of two thirds of the player's pace, and with the landings and the workshop rows (C37) no more than a tenth of those who work do it at their own door; and (K35) no workplace holds more than its crew (the big works by the water 15 to 20, the rest 8), every workplace is worked, and at most a fifth of the working work at home, each with their job's home craft; and (K37, the owner: "let them walk farther") the big works by the water draw their crews from farther, and a crew's day fits the longer walk.
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
@@ -134,9 +134,9 @@ public class PeopleCityTests
     }
 
     [Test]
-    public void TheChalkCitysAsksAreItsPeoplesUnmetNeeds()
+    public void TheNearestCitysAsksAreItsPeoplesUnmetNeeds()
     {
-        var (theme, town) = Cities().First(x => x.theme == "chalk");
+        var (theme, town) = Cities().First(x => x.theme == WorldSites.GameSeedsNearestCity);
         var f = new Folk(town);
         var (placed, ws) = CityThemesTests.World1(1);
         var biome = placed.First(x => x.key == town.place).recipe.biome;
