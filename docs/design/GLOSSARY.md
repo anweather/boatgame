@@ -773,6 +773,10 @@ and the sailing word follows once in brackets.
   line with the middle tallest, a square sail on each. It is what makes the far islands reachable; the raft stays
   the first boat. For now it is laid off the village dock's head from the menu's Debug page.
 
+**Shipped** (oars)
+: Oars drawn in and stowed rather than out through their ports (T116): the ship's, moored at her pier with nobody at
+  her rowing station, lie in a rack along each side of her lower deck.
+
 **Sideways drift** (leeway)
 : How much a boat slides sideways in the wind. A keel keeps it small: it is a foil, lifting against the slide at a
   few degrees, the more the faster she goes (B285, `Fin`), so a boat that has lost her way slides off.

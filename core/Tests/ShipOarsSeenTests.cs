@@ -1,4 +1,4 @@
-// The ship's oars as they are seen (B349, ShipOars): at the drive's middle each blade at the plan's place, forward at the catch and aft at the finish, backed the other way, in the water through the drive, over the sea in the recovery and with nobody rowing, held still in the water on a side held, every oar of a side together, and a place on her lower deck beside each for a figure.
+// The ship's oars as they are seen (B349, ShipOars): at the drive's middle each blade at the plan's place, forward at the catch and aft at the finish, backed the other way, in the water through the drive, over the sea in the recovery and with nobody rowing, held still in the water on a side held, every oar of a side together, a place on her lower deck beside each for a figure, and moored with nobody at them shipped in a rack inside her lower deck (T116).
 using NUnit.Framework;
 using UnityEngine;
 
@@ -51,6 +51,44 @@ public class ShipOarsSeenTests
             Assert.IsTrue(ShipWalk.SurfaceAt(at, out float y), $"oar {i}'s place stands on a floor");
             Assert.That(y, Is.EqualTo(ShipPlan.LowerDeck).Within(0.01f), $"oar {i}'s place on her lower deck");
             Assert.That(Mathf.Sign(at.x), Is.EqualTo(Mathf.Sign(ShipOars.Ports[i].x)), $"oar {i}'s place on its own side");
+        }
+    }
+
+    [Test]
+    public void ShippedOnlyAlongsideWithNobodyAtTheOarsAndNobodyRowing()
+    {
+        Assert.IsTrue(ShipOars.Shipped(true, false, false), "moored, nobody at them");
+        Assert.IsFalse(ShipOars.Shipped(false, false, false), "cast off");
+        Assert.IsFalse(ShipOars.Shipped(true, true, false), "the station taken");
+        Assert.IsFalse(ShipOars.Shipped(true, false, true), "rowed");
+    }
+
+    [Test]
+    public void ShippedEveryOarLiesInsideHerLowerDeckClearOfEveryOther()
+    {
+        var room = ShipPlan.LowerDeckRoom;
+        for (int i = 0; i < ShipOars.Count; i++)
+        {
+            var at = ShipOars.ShippedAt(i);
+            var along = ShipOars.ShippedPose(i) * Vector3.forward;
+            Assert.That(Mathf.Sign(at.x), Is.EqualTo(Mathf.Sign(ShipOars.Ports[i].x)), $"oar {i} racked on its own side");
+            for (float s = -ShipPlan.OarInboard; s <= ShipOars.Tip + 1e-3f; s += 0.05f)
+            {
+                var p = at + along * s;
+                float half = s > ShipOars.Outboard - ShipOars.BladeLong * 0.5f ? ShipOars.BladeWide * 0.5f : ShipOars.Loom * 0.5f;
+                Assert.That(p.z, Is.InRange(room.aft, room.fore), $"oar {i} between the lower deck's walls at {s:0.00}");
+                Assert.Greater(p.y - half, room.floor, $"oar {i} above the lower deck at {s:0.00}");
+                Assert.Less(p.y + half, room.ceiling, $"oar {i} under the main deck at {s:0.00}");
+                foreach (float y in new[] { p.y - half, p.y + half })
+                    Assert.Less(Mathf.Abs(p.x) + ShipOars.Loom * 0.5f, ShipPlan.Inside(p.z, y), $"oar {i} inside her wall at {s:0.00}");
+            }
+            for (int j = 0; j < i; j++)
+            {
+                if (ShipOars.Starboard(i) != ShipOars.Starboard(j)) continue;
+                float apart = Mathf.Abs(ShipOars.RackHigh(i) - ShipOars.RackHigh(j));
+                Assert.Greater(apart, ShipOars.Loom, $"oars {i} and {j} apart in the rack");
+                if (ShipOars.BladeForwardInRack(i) == ShipOars.BladeForwardInRack(j)) Assert.Greater(apart, ShipOars.BladeWide, $"blades {i} and {j} apart in the rack");
+            }
         }
     }
 }

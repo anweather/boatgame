@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// The ship drawn from the building kit (B261): her parts (ShipParts, ShipMesh) made into a mesh a kit look, each drawn in that look's material from the scene's kit, in place of the plain hull and deck the boat draws for itself (whose shape, the sea's mask inside her and the sails' cloth stay). The furled sails along each yard show while that mast's sail is down. It hands the sea her hull's shape (B301: a table of her half-width by length and height, ShipMesh.HullHalves, and where she lies), so the sea is not drawn inside her. Her 24 oars are drawn out through her ports and posed each frame by the stroke her rowing station gives (ShipOars, B349), with an empty place beside each on her lower deck for a figure.
+// The ship drawn from the building kit (B261): her parts (ShipParts, ShipMesh) made into a mesh a kit look, each drawn in that look's material from the scene's kit, in place of the plain hull and deck the boat draws for itself (whose shape, the sea's mask inside her and the sails' cloth stay). The furled sails along each yard show while that mast's sail is down. It hands the sea her hull's shape (B301: a table of her half-width by length and height, ShipMesh.HullHalves, and where she lies), so the sea is not drawn inside her. Her 24 oars are drawn out through her ports and posed each frame by the stroke her rowing station gives (ShipOars, B349), with an empty place beside each on her lower deck for a figure; moored alongside with nobody at her oars they lie shipped in a rack along her lower deck's sides (T116).
 [RequireComponent(typeof(Boat))]
 public class ShipLook : MonoBehaviour
 {
@@ -101,9 +101,21 @@ public class ShipLook : MonoBehaviour
         var o = boat.Oars;
         if (o == null) return;
         bool rowed = Mathf.Abs(o.port) > 0.01f || Mathf.Abs(o.starboard) > 0.01f;
+        bool shipped = ShipOars.Shipped(boat.Alongside, AtTheOars(), rowed);
         float stroke = boat.ShownStroke;
         for (int i = 0; i < oars.Length; i++)
-            if (oars[i] != null) oars[i].localRotation = ShipOars.Pose(i, stroke, ShipOars.Starboard(i) ? o.starboard : o.port, rowed);
+        {
+            if (oars[i] == null) continue;
+            oars[i].localPosition = shipped ? ShipOars.ShippedAt(i) : ShipOars.Ports[i];
+            oars[i].localRotation = shipped ? ShipOars.ShippedPose(i) : ShipOars.Pose(i, stroke, ShipOars.Starboard(i) ? o.starboard : o.port, rowed);
+        }
+    }
+
+    bool AtTheOars()
+    {
+        foreach (var c in boat.Crew)
+            if (c is ICrewMember m && m.AtTheOars) return true;
+        return false;
     }
 
     static int MastOf(string owner)

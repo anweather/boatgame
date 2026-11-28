@@ -78,6 +78,10 @@ Since B349 (with B343's wheel on the oars), one player at the ship's rowing stat
 moving together out of her ports (4.3 knots in a calm, 2.3 straight into a fresh wind); a second player there adds
 nothing and is free for her other jobs.
 
+Since T116 the Windows build starts under Direct3D 11, Direct3D 12 its fallback (the user, on T115's measure: about
+6% more frames and steadier); the Editor runs under 11 too. Moored at her pier with nobody at her oars, the ship's oars
+lie drawn in, in a rack along each side of her lower deck.
+
 ## Decisions that shape the work
 
 All ADRs are in `docs/design/adr/` (index `docs/design/DECISIONS.md`). The ones a builder meets most:

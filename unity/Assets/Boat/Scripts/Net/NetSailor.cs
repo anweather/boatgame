@@ -105,6 +105,15 @@ public class NetSailor : NetworkBehaviour, IShared, ICrewMember
 
     public bool Seated => Rest.Seated(Pose);
 
+    public bool AtTheOars => HoldsAnOar(0) && HoldsAnOar(1);
+
+    bool HoldsAnOar(int hand)
+    {
+        var b = On;
+        int index = (hands.Value >> (hand * 8) & 0xFF) - 1;
+        return b != null && index >= 0 && index < b.Handles.Count && b.Handles[index].grip == Grip.Oar;
+    }
+
     public string Key => OwnRafts.KeyOf(OwnerClientId, SignInId);
 
     Boat On => aboard.Value.TryGet(out NetBoat b) ? b.Boat : null;

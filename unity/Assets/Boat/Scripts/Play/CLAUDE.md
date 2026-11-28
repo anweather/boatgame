@@ -287,6 +287,11 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   each call, and the sky's maps copied by `SetPixelData`.
 - **Quitting by the menu in a build (T95, `QuitByMenuTest`):** `-quit-by-menu <seconds>` quits that many seconds after the
   start as the pause menu's Quit does (`PauseMenu.QuitNow`), alone, as a host or as a guest, with a `QUIT BY MENU` line.
+- **The graphics API (T115, T116, the user):** the Windows build starts under Direct3D 11, with Direct3D 12 as the
+  fallback (`ProjectSettings.asset`, `WindowsStandaloneSupport`: `0200000012000000`, not automatic); the Editor follows
+  the list's first and runs under 11 too. T115 measured 11 6.4% faster in the bench's middle view, its slowest frames
+  lower in every view and one wait on the screen against eight. `-force-d3d12` runs a build under 12; the pipeline
+  library below is 12's only, so it is idle under 11.
 - **Direct3D 12's pipeline library (T95, `PsoLibrary` plain in the core, `PsoLibraryKept`):** Unity keeps every pipeline
   state the game has drawn with in `dx12_pso_cache_lib.bin` in the game's temporary folder (`%TEMP%/anweather/Boat`),
   loads it at the start and saves it as the game quits, so it only grows. Grown over a week of builds to 35 MB (a whole
