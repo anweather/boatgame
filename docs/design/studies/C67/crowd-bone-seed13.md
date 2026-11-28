@@ -76,6 +76,6 @@ Children out of doors and not walking home from dusk (18.5) to midnight, over ev
 
 ## Cost
 
-- **A call for the 300 nearest** within 400 m of the market: 0.070 ms (mean of 600, 6:00 to 21:00); at noon it gives 300, the farthest 377 m off; within 60 m: 0.005 ms; everyone (454) at once: 0.022 ms.
-- **Once a game day** (on a worker): the people's days 357 ms, then the crowd's day (stands, ways, the index) 67 ms (734 stretches of way taken round a building, the wall or the water, 0 with no way round, 61 sittings on a bench; 643 walks given time from the stays either side to keep to a stroll, 0 still hurried). **Once a town:** its land lattice 1145 ms, the walk grid 105 ms; the plan itself 4605 ms.
+- **A call for the 300 nearest** within 400 m of the market: 0.084 ms (mean of 600, 6:00 to 21:00); at noon it gives 300, the farthest 377 m off; within 60 m: 0.004 ms; everyone (454) at once: 0.021 ms.
+- **Once a game day** (on a worker): the people's days 368 ms, then the crowd's day (stands, ways, the index) 61 ms (734 stretches of way taken round a building, the wall or the water, 0 with no way round, 61 sittings on a bench; 643 walks given time from the stays either side to keep to a stroll, 0 still hurried). **Once a town:** its land lattice 912 ms, the walk grid 88 ms; the plan itself 3790 ms.
 - **A second making** of the town, its people and its crowd: 0 of 5448 figures differ (twelve moments); the noon call's 300 the same: yes.
