@@ -1,4 +1,4 @@
-// The island tool's `crowd [seed:which ...] [--out <folder>]` (K33): for each city (by default the bone city of seed 13, Mawas, and the chalk city of seed 1, Rik) its people moment by moment (CityCrowd) on a fair game day: a picture of the city's plan with its people at noon, a dot each by pose and a line for each one's last minute of play (60 s), and a strip of eight hours across the day; counts by pose at each of the eight hours; who is out of doors at noon and at midnight and the most on one street; over the whole day at one-minute steps, everyone in the sea, in the wall, inside a building's footprint or under its eaves, and two in one place; a second apart, the largest step against each one's pace; children at play on the greens and open plots and out after dusk; the waterfront's works by the hour; and what a call for the 300 nearest costs, and the same answer from a second making of the town; into <folder>/crowd-<theme>-seed<seed>.md and its pictures.
+// The island tool's `crowd [seed:which ...] [--out <folder>]` (K33): for each city (by default the bone city of seed 13, Mawas, and the chalk city of seed 1, Rik) its people moment by moment (CityCrowd) on a fair game day: a picture of the city's plan with its people at noon, a dot each by pose and a line for each one's last minute of play (60 s), and a strip of eight hours across the day; counts by pose at each of the eight hours; who is out of doors at noon and at midnight and the most on one street; over the whole day at one-minute steps, everyone in the sea, in the wall, inside a building's footprint or under its eaves, and two in one place; a second apart, the largest step against each one's pace; children at play on the greens and open plots and out after dusk; the waterfront's works by the hour; at noon (K34, K35) the most before one workplace, at the big works by the water, at the other workplaces, at a home craft and at their own door; and what a call for the 300 nearest costs, and the same answer from a second making of the town; into <folder>/crowd-<theme>-seed<seed>.md and its pictures.
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -13,7 +13,7 @@ public static class CrowdTool
     public const float ViewPad = 40f, Eaves = 0.25f, SameMetres = 0.5f, ReachMetres = 400f, Grid = 16f;
     public static readonly float[] Hours = { 0f, 3f, 6f, 9f, 12f, 15f, 18f, 21f };
     public static readonly (int seed, string which)[] Chosen = { (13, "bone"), (1, "chalk") };
-    public static readonly CrowdPose[] Shown = { CrowdPose.Walking, CrowdPose.Carrying, CrowdPose.Standing, CrowdPose.AtWork, CrowdPose.Sitting, CrowdPose.Playing, CrowdPose.Buying, CrowdPose.Keeping };
+    public static readonly CrowdPose[] Shown = { CrowdPose.Walking, CrowdPose.Carrying, CrowdPose.Standing, CrowdPose.AtWork, CrowdPose.Sitting, CrowdPose.Playing, CrowdPose.Buying, CrowdPose.Keeping, CrowdPose.Crafting };
 
     public static (float r, float g, float b) Colour(CrowdPose p) => p switch
     {
@@ -25,6 +25,7 @@ public static class CrowdTool
         CrowdPose.Playing => (1f, 0.25f, 0.7f),
         CrowdPose.Buying => (0.1f, 1f, 0.85f),
         CrowdPose.Keeping => (0.95f, 0.1f, 0.1f),
+        CrowdPose.Crafting => (0.3f, 0.85f, 0.2f),
         _ => (0f, 0f, 0f),
     };
 
@@ -132,6 +133,7 @@ public static class CrowdTool
     {
         CrowdPose.AtWork => "at work",
         CrowdPose.Carrying => "carrying",
+        CrowdPose.Crafting => "at a home craft",
         _ => p.ToString().ToLowerInvariant(),
     };
 
@@ -213,7 +215,14 @@ public static class CrowdTool
         o.AppendLine("## Crowding at noon (K34)");
         o.AppendLine();
         o.AppendLine($"- **Before one workplace** (at work by its door): the most {(atWork.Count > 0 ? $"{atWork[0].n}, before {atWork[0].Key.name}" : "0")}; the next: {string.Join(", ", atWork.Skip(1).Take(5).Select(x => $"{x.n} {x.Key.name}"))}; {atWork.Count(x => x.n > 8)} workplaces with more than 8.");
-        o.AppendLine($"- **At their own door** (their workplace full, K34): {m.folk.people.Count(p => p.atDoor)} in all, {all.Count(f => f.pose == CrowdPose.AtWork && f.who.atDoor)} at work there at noon; at the market {all.Count(f => f.who.work?.kind == TalkSpotKind.Market && (f.pose == CrowdPose.Keeping || f.pose == CrowdPose.AtWork))} keeping a stall or at work there.");
+        o.AppendLine($"- **At their own door** (their workplace full, K34): {m.folk.people.Count(p => p.atDoor)} in all, {all.Count(f => (f.pose == CrowdPose.AtWork || f.pose == CrowdPose.Crafting) && f.who.atDoor)} at work there at noon; at the market {all.Count(f => f.who.work?.kind == TalkSpotKind.Market && (f.pose == CrowdPose.Keeping || f.pose == CrowdPose.AtWork))} keeping a stall or at work there.");
+        var ways = new TownWays(new StreetGraph(m.town, TalkSettings.Default));
+        var big = atWork.Where(x => Townsfolk.BigWorks(x.Key)).ToList();
+        var other = atWork.Where(x => !Townsfolk.BigWorks(x.Key) && Townsfolk.Capped(x.Key)).ToList();
+        var crafts = all.Where(f => f.pose == CrowdPose.Crafting || f.pose == CrowdPose.AtWork && f.who.work != null && f.who.atDoor).ToList();
+        o.AppendLine($"- **At the big works by the water** (the quay and its landings, the yard, the works by the water; K35): {big.Sum(x => x.n)} at work at noon at {big.Count} of {places.Count(Townsfolk.BigWorks)}, the most {(big.Count > 0 ? $"{big[0].n}, at {big[0].Key.name}" : "0")}; their crews (of the most it takes; the people of working age living within {PeopleSettings.Default.spreadMetres:0} m of it by the streets) {string.Join(", ", places.Where(Townsfolk.BigWorks).Select(s => $"{s.name} {m.folk.people.Count(p => p.work == s && !p.atDoor)} of {Townsfolk.CrewOf(m.town, s, PeopleSettings.Default)} ({m.folk.people.Count(p => p.age != AgeBand.Child && p.home != null && ways.Metres(s, p.home.at) <= PeopleSettings.Default.spreadMetres)})"))}.");
+        o.AppendLine($"- **At the other workplaces** (not the market): {other.Sum(x => x.n)} at work at noon, the most {(other.Count > 0 ? $"{other[0].n}, at {other[0].Key.name}" : "0")}.");
+        o.AppendLine($"- **At a home craft before their door** (K35): {crafts.Count} at noon ({string.Join(", ", crafts.GroupBy(f => f.thing ?? "no craft").OrderByDescending(gr => gr.Count()).Select(gr => $"{gr.Count()} {gr.Key}"))}); of the working, {m.folk.people.Count(p => p.atDoor)} of {m.folk.people.Count(p => p.work != null && p.age != AgeBand.Child)} work at home ({100f * m.folk.people.Count(p => p.atDoor) / Math.Max(1, m.folk.people.Count(p => p.work != null && p.age != AgeBand.Child)):0}%).");
         o.AppendLine($"- **Within {NearMetres:0} m of one point on a street:** the most {near} (at {at.x:0}, {at.y:0}).");
         o.AppendLine($"- **Workplaces:** {places.Count} (quay and landings, great building, yard, inn, sacred ground, shops, works, stores), {places.Count(worked.Contains)} with someone working there, nobody at {(places.Count(s => !worked.Contains(s)) == 0 ? "none" : string.Join(", ", places.Where(s => !worked.Contains(s)).GroupBy(s => s.name).Select(gr => $"{gr.Count()} {gr.Key}")))}; shops and the inn {shops.Count}, kept by their keeper {shops.Count(s => m.folk.people.Any(p => p.keeper && p.work == s))}; workshop rows {workshops.Count}, the most at one at noon {workshops.Select(MostAt).DefaultIfEmpty(0).Max()}, working there in all {string.Join(", ", workshops.Select(s => m.folk.people.Count(p => p.work == s && !p.atDoor)))}.");
         o.AppendLine();
@@ -249,7 +258,7 @@ public static class CrowdTool
         o.AppendLine();
         o.AppendLine($"Written by `dotnet run --project core/Islands -c Release -- crowd {seed}:{which}`. Game day {Day} under a fair sky (DaySky.Fair), no stock (nobody hungry or short). {folk.people.Count} people in {folk.Households} homes; {g.buildings.Count} buildings, {g.greens.Count} play greens, {g.open.Count} open plots, {g.walls.Count} wall runs with {g.gates.Count} gates, {g.benches.Count} benches, {g.stalls.Count} stalls. The walk grid: {crowd.across} x {crowd.up} cells of {crowd.settings.cellMetres} m (a byte each, {crowd.across * (long)crowd.up / 1e6:0.0} MB), {crowd.FreeCells} free. A game hour is {secondsAnHour:0} s of play.");
         o.AppendLine();
-        o.AppendLine($"Pictures: `{tag}-noon.png` (noon, 1 m a pixel) and `{tag}-day.png` (the eight hours, 0 to 21 every three, left to right and top to bottom, 2 m a pixel, the hour written top left). A dot by pose: white walking, yellow carrying, light blue standing, orange at work, purple sitting, pink a child at play, cyan buying, red keeping a stall; a grey line is each one's last minute of play (60 s, {60f / secondsAnHour:0.0} game hours). Homes and buildings brown, play greens magenta, open plots orange, the wall black with its gates yellow.");
+        o.AppendLine($"Pictures: `{tag}-noon.png` (noon, 1 m a pixel) and `{tag}-day.png` (the eight hours, 0 to 21 every three, left to right and top to bottom, 2 m a pixel, the hour written top left). A dot by pose: white walking, yellow carrying, light blue standing, orange at work, purple sitting, pink a child at play, cyan buying, red keeping a stall, green at a home craft before their door; a grey line is each one's last minute of play (60 s, {60f / secondsAnHour:0.0} game hours). Homes and buildings brown, play greens magenta, open plots orange, the wall black with its gates yellow.");
         o.AppendLine();
 
         o.AppendLine("## By pose at each of the eight hours");

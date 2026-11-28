@@ -63,7 +63,8 @@ public sealed class CityPlot
     public Vector2 at, front;
     public float width, depth, floor;
     public string quarter, name, sign;
-    public int form = -1, side, dwellers;
+    public int form = -1, side, dwellers, storeys;
+    public int[] households;
     public bool mirrored, fallback;
     public CityStreet street;
     public string use;
@@ -181,7 +182,7 @@ public static class CityPlans
 {
     public const float Across = 600f, WalkPace = 3.2f, HarbourRadius = 150f, PontoonLongest = 160f, PontoonStep = 2f;
     public const float Radius = Across * 0.5f;
-    public const int SizeFrom = 600, SizeTo = 1500, SizeAHouse = 5, MostShops = 5, HouseholdSalt = 1293;
+    public const int SizeFrom = 600, SizeTo = 1500, SizeAHouse = 5, MostShops = 5, HouseholdSalt = 1293, LeastHouseholds = 120, HouseholdsAStorey = 2;
     public static readonly int[] HouseholdShares = { 60, 30, 10 };
     public const float PoorShare = 0.25f, HoldsAt = 0.4f, WaterfrontRise = 6f, WaterfrontDeep = 2f;
     public const float Cell = 2f, Margin = 220f, StreetClear = 0.5f, PlotLowest = 0.6f, StreetLowest = 0.4f, WetLowest = 0.45f, CliffSlope = 0.9f, PlotMostRise = 5f, BuildingMostRise = 1.5f;
@@ -220,13 +221,41 @@ public static class CityPlans
         }
     }
 
+    public static bool Home(CityPlot p) => p.type.role == BuildingRole.House || p.type.role == BuildingRole.PoorHouse;
+
+    public static int[] HouseholdsAHome(List<CityPlot> homes)
+    {
+        int n = homes.Count, all = System.Math.Max(n, LeastHouseholds);
+        var order = new List<int>();
+        for (int k = 0; k < n; k++) order.Add(k);
+        order.Sort((a, b) =>
+        {
+            int c = (homes[b].BuildingWidth * homes[b].BuildingDepth).CompareTo(homes[a].BuildingWidth * homes[a].BuildingDepth);
+            return c != 0 ? c : a.CompareTo(b);
+        });
+        var count = new int[n];
+        for (int r = 0; r < n; r++) count[order[r]] = all / n + (r < all % n ? 1 : 0);
+        return count;
+    }
+
+    public static int StoreysOf(CityPlot p) => p.households == null || p.households.Length <= 1 ? p.type.floors : System.Math.Max(p.type.floors, (p.households.Length + HouseholdsAStorey - 1) / HouseholdsAStorey);
+
     public static int Households(CityPlan plan, int seed)
     {
-        int home = 0, people = 0;
-        foreach (var p in plan.plots)
+        var homes = plan.plots.FindAll(Home);
+        var count = HouseholdsAHome(homes);
+        int household = 0, people = 0;
+        for (int k = 0; k < homes.Count; k++)
         {
-            if (p.type.role != BuildingRole.House && p.type.role != BuildingRole.PoorHouse) continue;
-            p.dwellers = HouseholdOf(seed, home++);
+            var p = homes[k];
+            p.households = new int[count[k]];
+            p.dwellers = 0;
+            for (int h = 0; h < count[k]; h++)
+            {
+                p.households[h] = HouseholdOf(seed, household++);
+                p.dwellers += p.households[h];
+            }
+            p.storeys = StoreysOf(p);
             people += p.dwellers;
         }
         return people;

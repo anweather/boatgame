@@ -1,4 +1,4 @@
-// The bridge from the island maker to the talk (D50, K31), for the core's tests and tools: a great city's plan (CityPlan) made into the talk's town (its spots, each in its plan's zone, by the plan's market, the fields (its fields quarter and every street's end out at the city's edge that the market's streets reach), quay, great building, yard, well-head, gates, shops by their signs and owners, works, stores, sacred ground and quarters; its streets' points; its homes with their quarter and street) and the islands round it as neighbours, and the weather here and now read as the sign a person sees. Play will need the same from a module that may use both the island maker and the talk. K33: the ground its people stand and walk on (TownGround: each building's footprint, each home's and building's door, the play greens and open plots, the wall and its gates, the benches, stalls and well-heads, and the dry land on a lattice from the island's heights, Land).
+// The bridge from the island maker to the talk (D50, K31), for the core's tests and tools: a great city's plan (CityPlan) made into the talk's town (its spots, each in its plan's zone, by the plan's market, the fields (its fields quarter and every street's end out at the city's edge that the market's streets reach), quay, great building, yard, well-head, gates, shops by their signs and owners, works, stores, sacred ground and quarters; its streets' points; its homes with their quarter and street, a home of several households (K35) a TalkHome for each at its door) and the islands round it as neighbours, and the weather here and now read as the sign a person sees. Play will need the same from a module that may use both the island maker and the talk. K33: the ground its people stand and walk on (TownGround: each building's footprint, each home's and building's door, the play greens and open plots, the wall and its gates, the benches, stalls and well-heads, and the dry land on a lattice from the island's heights, Land).
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -86,7 +86,9 @@ public static class TalkTowns
             if (p.type.role != BuildingRole.House && p.type.role != BuildingRole.PoorHouse) continue;
             var named = t.NearestStreet(p.at, true);
             var street = named != null && named.Distance(p.at) <= HomeStreetMetres ? named : t.NearestStreet(p.at);
-            t.homes.Add(new TalkHome { at = p.at, door = DoorOf(p), front = p.front, quarter = p.quarter ?? t.QuarterAt(p.at), street = street?.TalkSaid ?? plan.name, poor = p.type.role == BuildingRole.PoorHouse, dwellers = p.dwellers, zone = ZoneOf(p.zone) });
+            var sizes = p.households != null && p.households.Length > 0 ? p.households : new[] { p.dwellers };
+            for (int h = 0; h < sizes.Length; h++)
+                t.homes.Add(new TalkHome { at = p.at, door = DoorOf(p), front = p.front, quarter = p.quarter ?? t.QuarterAt(p.at), street = street?.TalkSaid ?? plan.name, poor = p.type.role == BuildingRole.PoorHouse, dwellers = sizes[h], flat = sizes.Length > 1 ? h + 1 : 0, zone = ZoneOf(p.zone) });
         }
         t.ground = GroundOf(plan);
         return t;

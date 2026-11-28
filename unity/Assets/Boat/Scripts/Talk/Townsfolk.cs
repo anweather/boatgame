@@ -251,6 +251,8 @@ public static class Townsfolk
 
     public static readonly TalkSpotKind[] Workplaces = { TalkSpotKind.Quay, TalkSpotKind.Great, TalkSpotKind.Yard, TalkSpotKind.Inn, TalkSpotKind.Sacred, TalkSpotKind.Shop, TalkSpotKind.Works, TalkSpotKind.Store };
 
+    public static bool BigWorks(TalkSpot s) => s.kind == TalkSpotKind.Quay || s.kind == TalkSpotKind.Yard || s.kind == TalkSpotKind.Works && s.zone == TalkZone.Waterfront;
+
     public static bool Capped(TalkSpot s) => s.kind != TalkSpotKind.Market && s.kind != TalkSpotKind.Quarter;
 
     public static string WorkAs(TalkTown town, Job job, TalkSpot s, PeopleSettings ps)
@@ -267,20 +269,55 @@ public static class Townsfolk
         return entries != null && entries.Length > 0 ? Entry(entries[0]).word : v != null ? v.Job(job) : job.ToString().ToLowerInvariant();
     }
 
+    public static HomeCraft HomeCraftOf(Person p, PeopleSettings ps = null) => (ps ?? PeopleSettings.Default).CraftOf(p.job);
+
+    public static int CrewOf(TalkTown town, TalkSpot s, PeopleSettings ps)
+    {
+        if (!BigWorks(s)) return ps.mostAtAWorkplace;
+        int k = town.spots.IndexOf(s);
+        return ps.crewFrom + System.Math.Min(ps.crewTo - ps.crewFrom, (int)(Seeded.Unit(town.seed, town.place, k, Person.Salt + 79) * (ps.crewTo - ps.crewFrom + 1)));
+    }
+
     public static void Spread(TalkTown town, List<Person> all, PeopleSettings ps, TownWays ways)
     {
         if (ps.mostAtAWorkplace <= 0 || town.kind != SettlementKind.City) return;
         var at = new Dictionary<TalkSpot, List<Person>>();
-        foreach (var s in town.spots) at[s] = new List<Person>();
+        var most = new Dictionary<TalkSpot, int>();
+        foreach (var s in town.spots)
+        {
+            at[s] = new List<Person>();
+            most[s] = CrewOf(town, s, ps);
+        }
         foreach (var p in all)
             if (p.work != null && p.age != AgeBand.Child && at.TryGetValue(p.work, out var l)) l.Add(p);
         float From(Person p, TalkSpot s) => p.home != null ? ways.Metres(s, p.home.at) : float.PositiveInfinity;
         void Move(Person p, TalkSpot to, string word)
         {
-            at[p.work].Remove(p);
+            if (!p.atDoor) at[p.work].Remove(p);
+            p.atDoor = false;
             p.work = to;
             p.trade = word;
             at[to].Add(p);
+        }
+        (TalkSpot to, string word, float metres) Nearest(Person p, TalkSpot from, float within, System.Predicate<TalkSpot> may)
+        {
+            TalkSpot to = null;
+            string toWord = null;
+            float d = within;
+            foreach (var o in town.spots)
+            {
+                if (o == from || !Capped(o) || at[o].Count >= most[o] || !may(o)) continue;
+                var word = WorkAs(town, p.job, o, ps);
+                if (word == null) continue;
+                float e = From(p, o);
+                if (e < d)
+                {
+                    d = e;
+                    to = o;
+                    toWord = word;
+                }
+            }
+            return (to, toWord, d);
         }
         foreach (var s in town.spots)
         {
@@ -293,7 +330,7 @@ public static class Townsfolk
                 if (p.keeper || p.work == null || p.age == AgeBand.Child || at[p.work].Count < 2) continue;
                 var word = WorkAs(town, p.job, s, ps);
                 if (word == null) continue;
-                float e = From(p, s) - (at[p.work].Count > ps.mostAtAWorkplace ? ps.spreadMetres : 0f);
+                float e = From(p, s) - (at[p.work].Count > most[p.work] ? ps.spreadMetres : 0f);
                 if (e < d)
                 {
                     d = e;
@@ -305,36 +342,120 @@ public static class Townsfolk
         }
         foreach (var s in town.spots)
         {
+            if (!BigWorks(s)) continue;
+            while (at[s].Count < most[s])
+            {
+                Person best = null;
+                string bestWord = null;
+                float d = float.PositiveInfinity;
+                foreach (var p in all)
+                {
+                    if (p.keeper || p.work == null || p.work == s || p.age == AgeBand.Child || at[p.work].Count < 2 || BigWorks(p.work) && at[p.work].Count <= most[p.work]) continue;
+                    float e = From(p, s);
+                    if (e > System.Math.Max(ps.spreadMetres, From(p, p.work))) continue;
+                    var word = WorkAs(town, p.job, s, ps);
+                    if (word == null) continue;
+                    e -= at[p.work].Count > most[p.work] ? ps.spreadMetres : 0f;
+                    if (e < d)
+                    {
+                        d = e;
+                        best = p;
+                        bestWord = word;
+                    }
+                }
+                if (best == null) break;
+                Move(best, s, bestWord);
+            }
+        }
+        var home = new List<Person>();
+        foreach (var s in town.spots)
+        {
             if (!Capped(s)) continue;
-            while (at[s].Count > ps.mostAtAWorkplace)
+            while (at[s].Count > most[s])
             {
                 Person far = null;
                 foreach (var p in at[s])
                     if (!p.keeper && (far == null || From(p, s) > From(far, s) || From(p, s) == From(far, s) && p.index > far.index)) far = p;
                 if (far == null) break;
-                TalkSpot to = null;
-                string toWord = null;
-                float d = System.Math.Max(ps.spreadMetres, From(far, s));
-                foreach (var o in town.spots)
-                {
-                    if (o == s || !Capped(o) || at[o].Count >= ps.mostAtAWorkplace) continue;
-                    var word = WorkAs(town, far.job, o, ps);
-                    if (word == null) continue;
-                    float e = From(far, o);
-                    if (e < d)
-                    {
-                        d = e;
-                        to = o;
-                        toWord = word;
-                    }
-                }
-                if (to != null) Move(far, to, toWord);
+                var (to, word, _) = Nearest(far, s, System.Math.Max(ps.spreadMetres, From(far, s)), _ => true);
+                if (to != null) Move(far, to, word);
                 else
                 {
                     at[s].Remove(far);
                     far.atDoor = true;
+                    home.Add(far);
                 }
             }
+        }
+        var reach = new Dictionary<Person, List<(TalkSpot s, string word)>>();
+        List<(TalkSpot s, string word)> Reach(Person p)
+        {
+            if (reach.TryGetValue(p, out var r)) return r;
+            r = new List<(TalkSpot, string)>();
+            var metres = new List<float>();
+            float within = System.Math.Max(ps.spreadMetres, p.work == null ? 0f : From(p, p.work));
+            foreach (var o in town.spots)
+            {
+                if (!Capped(o) || System.Array.IndexOf(Workplaces, o.kind) < 0 && o != p.work) continue;
+                var word = o == p.work && !p.atDoor ? p.trade : WorkAs(town, p.job, o, ps);
+                float e = From(p, o);
+                if (word == null || e > within) continue;
+                int k = metres.Count;
+                while (k > 0 && metres[k - 1] > e) k--;
+                metres.Insert(k, e);
+                r.Insert(k, (o, word));
+            }
+            return reach[p] = r;
+        }
+        bool Seat(Person p, HashSet<TalkSpot> seen)
+        {
+            foreach (var (o, word) in Reach(p))
+            {
+                if (o == p.work && !p.atDoor || !seen.Add(o)) continue;
+                if (at[o].Count < most[o])
+                {
+                    Move(p, o, word);
+                    return true;
+                }
+                var sitting = new List<Person>(at[o]);
+                sitting.Sort((a, b) => a.index.CompareTo(b.index));
+                foreach (var q in sitting)
+                {
+                    if (q.keeper || !Seat(q, seen)) continue;
+                    Move(p, o, word);
+                    return true;
+                }
+            }
+            return false;
+        }
+        home.Sort((a, b) => a.index.CompareTo(b.index));
+        foreach (var p in home)
+            if (Seat(p, new HashSet<TalkSpot>())) reach.Clear();
+        home.RemoveAll(p => !p.atDoor);
+        int working = 0;
+        foreach (var p in all)
+            if (p.work != null && p.age != AgeBand.Child) working++;
+        int homeMost = (int)(working * ps.homeShareMost);
+        while (home.Count > homeMost)
+        {
+            Person pick = null;
+            TalkSpot pickTo = null;
+            string pickWord = null;
+            float d = float.PositiveInfinity;
+            foreach (var p in home)
+            {
+                var (to, word, metres) = Nearest(p, null, float.PositiveInfinity, _ => true);
+                if (to != null && (metres < d || metres == d && p.index < pick.index))
+                {
+                    d = metres;
+                    pick = p;
+                    pickTo = to;
+                    pickWord = word;
+                }
+            }
+            if (pick == null) break;
+            Move(pick, pickTo, pickWord);
+            home.Remove(pick);
         }
     }
 
