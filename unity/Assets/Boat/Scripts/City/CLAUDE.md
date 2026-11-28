@@ -352,6 +352,12 @@ islandmaker boats`; `menu` uses it (the Debug page's row); the player's code nev
   after.
 
 
+- **Lanes through empty ground (C54):** no front piece along a street other than a major road where no plot, open
+  plot or green lies within `CityFronts.PlotWithin` (15 m) of the spot (`Plotted`, a 16 m grid of the plan's plots).
+  Mawas: 6,240 m of otherwise free street side left bare; the fences, walls, lines and middens 4,442 to 4,269 m (rib
+  fence 3,147 to 3,016, yard wall 721 to 709, drying line 374 to 349, midden 200 to 195), the pieces between the
+  buildings 2,052,760 to 2,019,604 near triangles. Most bare lane sides were already bare (no row, under four houses).
+
 ## Its open space (C53, from C50's plan; the user: "like a park or something for the kids to play in")
 
 - **The play greens** (`CityArea` of kind `CityOpen.Green`): beaten bone sand over their rectangle (`CityPaving.Open`,
