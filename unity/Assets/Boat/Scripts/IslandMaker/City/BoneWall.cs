@@ -5,8 +5,8 @@ public static class BoneWall
 {
     const string City = "bone", Rib = "bone.rib", Vertebra = "bone.vertebra", Baleen = "bone.baleen";
     public const float Stretch = 6f, Deep = 1f, Course = 0.4f, RibEvery = 2f, RibTop = 3.2f, RibBow = 0.45f, ScreenTop = 2.4f;
-    public const float PierWide = 1.6f, PierHigh = 3.6f, MidPier = 1f, BayMost = 6f, JawRise = 5.6f, JawMember = 0.35f;
-    public const int Courses = 3, ScreenPlates = 6;
+    public const float PierWide = 1.6f, PierHigh = 3.6f, MidPier = 1f, BayMost = 6f, JawRise = 5.6f, JawMember = 0.45f;
+    public const int Courses = 3;
 
     public static readonly KitType[] Parts =
     {
@@ -18,11 +18,11 @@ public static class BoneWall
 
     public static KitType Part(string name) => System.Array.Find(Parts, t => t.name == name);
 
-    public static KitRecipe Make(string name, float frontage = 0f)
+    public static KitRecipe Make(string name, float frontage = 0f, int seed = 0)
     {
         var t = Part(name);
         if (t == null) return null;
-        var r = new KitRecipe(City, t.name, BuildingRole.Furniture, false, frontage > 0f ? frontage : t.frontage, t.depth, 0);
+        var r = new KitRecipe(City, t.name, BuildingRole.Furniture, true, frontage > 0f ? frontage : t.frontage, t.depth, seed);
         t.make(r);
         return r;
     }
@@ -31,34 +31,57 @@ public static class BoneWall
 
     public static int Bays(float road) => Mathf.Max(1, Mathf.CeilToInt(road / BayMost - 0.01f));
 
+    public const float DrumLong = 0.5f, DrumGap = 0.04f, PlateWide = 0.22f, PlateGap = 0.06f, PlateThick = 0.035f, PlateRagged = 0.3f, RailHigh = 2f;
+    const int Growth = 700;
+
     static void Wall(KitRecipe r)
     {
-        float l = r.frontage;
+        float l = r.frontage, mid = Deep * 0.5f, foot = Courses * Course;
+        r.Begin(KitPart.Footing, Vertebra);
+        r.Bones = BoneForm.AlongX;
+        int k = 0;
         for (int c = 0; c < Courses; c++)
         {
-            float inset = c * 0.06f;
-            KitBuildings.Slab(r, KitPart.Footing, Vertebra, new Vector3(0f, c * Course, inset), new Vector3(l, (c + 1) * Course, Deep - inset));
+            float inset = c * 0.07f, x = 0.02f + (c % 2) * DrumLong * 0.5f;
+            while (x < l - 0.25f)
+            {
+                float u = Seeded.Unit(r.seed, Growth + k++), len = Mathf.Min(DrumLong * Mathf.Lerp(0.8f, 1.2f, u), l - 0.02f - x), dia = Course * Mathf.Lerp(0.95f, 1.12f, Seeded.Unit(r.seed, Growth + 200 + k));
+                if (c == Courses - 1 && u < 0.08f) { x += len + DrumGap; continue; }
+                r.Add(SolidShape.Box, Vertebra, new Vector3(x + len * 0.5f, c * Course + dia * 0.5f, mid), new Vector3(len, dia, Deep - inset * 2f), Quaternion.Euler(0f, (u - 0.5f) * 6f, (u - 0.5f) * 5f));
+                x += len + DrumGap;
+            }
         }
-        float foot = Courses * Course, mid = Deep * 0.5f;
+        r.Bones = BoneForm.Fitted;
         int ribs = Mathf.Max(1, Mathf.RoundToInt(l / RibEvery));
         float every = l / ribs;
+        var ribAt = new float[ribs];
         for (int i = 0; i < ribs; i++)
         {
-            float x = every * (i + 0.5f);
-            var a = new Vector3(x, foot - 0.1f, mid);
-            var b = new Vector3(x, (foot + RibTop) * 0.5f + 0.2f, mid + RibBow * 0.45f);
-            var e = new Vector3(x, RibTop, mid + RibBow);
-            KitParts.Beam(r, Rib, a, b, 0.16f);
-            KitParts.Beam(r, Rib, b, e, 0.13f);
+            float u = Seeded.Unit(r.seed, Growth + 300 + i), x = every * (i + 0.5f) + (u - 0.5f) * 0.2f, top = RibTop * Mathf.Lerp(0.92f, 1.04f, u);
+            ribAt[i] = x;
+            var a = new Vector3(x, foot - 0.3f, mid);
+            var b = new Vector3(x, foot + (top - foot) * 0.45f, mid + RibBow * 0.25f);
+            var c2 = new Vector3(x, foot + (top - foot) * 0.8f, mid + RibBow * 0.65f);
+            var e = new Vector3(x, top, mid + RibBow);
+            KitParts.Beam(r, Rib, a, b, 0.24f);
+            KitParts.Beam(r, Rib, b, c2, 0.2f);
+            KitParts.Beam(r, Rib, c2, e, 0.15f);
         }
-        for (int i = 0; i < ribs; i++)
+        r.Begin(KitPart.Screen, Baleen);
+        int p = 0;
+        for (float a = 0.05f; a + PlateWide <= l - 0.05f; a += PlateWide + PlateGap)
         {
-            float x0 = every * (i + 0.5f) + 0.1f, x1 = i + 1 < ribs ? every * (i + 1.5f) - 0.1f : l;
-            if (x1 - x0 < 0.4f) continue;
-            KitParts.Screen(r, null, Baleen, new Vector3(x0, foot, mid - 0.05f), true, x1 - x0, ScreenTop - foot, ScreenPlates, 1, 0.08f);
+            float b = a + PlateWide, centre = (a + b) * 0.5f;
+            bool atRib = false;
+            foreach (var x in ribAt) atRib |= Mathf.Abs(centre - x) < 0.2f;
+            float u = Seeded.Unit(r.seed, Growth + 500 + p++);
+            if (atRib || u < 0.05f) continue;
+            float top = ScreenTop - (p % 2 == 0 ? PlateRagged * u : PlateRagged * 0.35f * u);
+            float z = mid + RibBow * 0.12f;
+            r.Box(Baleen, new Vector3(a, foot - 0.05f, z - PlateThick), new Vector3(b, top, z + PlateThick));
         }
-        if (ribs > 0)
-            KitParts.Screen(r, null, Baleen, new Vector3(0f, foot, mid - 0.05f), true, every * 0.5f - 0.1f, ScreenTop - foot, ScreenPlates / 2, 1, 0.08f);
+        float rz = mid + RibBow * 0.12f - PlateThick - 0.05f;
+        KitParts.Beam(r, Rib, new Vector3(0.02f, RailHigh, rz), new Vector3(l - 0.02f, RailHigh, rz), 0.07f);
     }
 
     static void Gate(KitRecipe r)

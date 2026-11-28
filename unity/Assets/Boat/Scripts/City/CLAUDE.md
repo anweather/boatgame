@@ -365,6 +365,25 @@ islandmaker boats`; `menu` uses it (the Debug page's row); the player's code nev
   things), 86 open plots (6,242 m2: 35 garden patches, 29 yards, 22 middens; none by the water), 1,243 things on them.
   `city.mjs` views `green`, `green-2`, `open-yard`, `open-garden`, `open-midden` (each the nearest the market of its kind).
 
+## Its wall (C54, from C52's plan; the user: "Maybe we need some city walls ... obviously we don't want walls at the waterfront")
+
+- **Drawn from the plan's wall** (`CityFronts.Wall`): each run of `plan.wall` cut at its gates (`AtAGate`: the gate's
+  frontage and `GateBeside` along it, `GateDeep` across) and laid as `BoneWall`'s "rib wall" in equal stretches of up to
+  `BoneWall.Stretch` (6 m), their front to the city's inside (`Inward`: the wall's bounds, else the market's side), each
+  sheared to the ground's fall along it (its parts lowered by x times the fall, upright still) at the highest the ground
+  rises over that line, then carried down (`CarryDown`), so no gap is left under it; the great jaw gate at each gate at
+  `GateFrontage(width)`. Both recipes are open (`KitRecipe.open`: a hidden plain-bone collider, so the wall is solid and
+  the gate's bays walked through) and kept in the far shape (`CityHouses`: `BoneWall.Part`). The market's jaw gate goes
+  (`CityFurniture`, C52). `city.mjs` views `wall-in`, `wall-out`, `wall-gate`, `wall-gate-out`, `wall-above`; `Said()`
+  prints the wall's metres, pieces, gates and the largest gap under it.
+- **The rib wall's recipe** (`BoneWall.Wall`): three courses of vertebrae laid on their sides end to end (`DrumLong`
+  0.5 m, staggered, a few gone from the top: the guide's coursed walls), three ribs a stretch bowed outward in three
+  tapering lengths, baleen plates edge to edge between them with gaps and ragged tops (the light in strips), a rib rail
+  across; before, each course was one 6 m box drawn as one stretched vertebra and the screens solid black slabs
+  (`core/Islands kind bone "rib wall" --furniture`).
+- Mawas: 1,793 m in 303 stretches of the plan's 1,823 m (the gates' widths and their piers left open), 2 gates, the
+  largest gap under it 0 cm; the rib wall 754,124 near triangles.
+
 ## Its frames and two players (C40, Mac builds)
 
 - **Measured by the build itself** (`CityWalk`, a measurer): `-city -city-stand` stands on the main street and 300 m off

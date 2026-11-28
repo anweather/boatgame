@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A city's streets fronted (C51, the curator from the bone city's pictures: "a camp on a lawn"): along each side of every street, wherever no building or made thing stands at its edge, the city's own front pieces (KitBuildings.Fronts: the bone city's rib fence, yard wall, drying line, midden and kelp rack) are laid end to end just off the edge, their backs to it, when the stretch lies between two buildings on that side no more than RowGap apart (a house row), along a street with HouseLaneHouses houses or more on it (both sides: the row's yards and the backs of the next row's, the plan's houses standing on one side of each rib) or along a major road (the guide: "kelp racks hang everywhere"); never on another street or within Clear of it, before a door (DoorWay out from it, DoorBeside either side), on a plot that has no building (an open plot's), in the market and MarketOff round it, on a plan's street thing, or where the ground is under the sea's line and OnLand; each piece on the ground at its middle and carried down (CityBlocks.CarryDown), drawn with the buildings from their recipes and counted in CityBlocks.made, so the fronted share counts it. On the quay's deck (Quay): a kerb of the city's quay kerb along both its edges from QuayKerbFrom, KerbGap between pieces where boats tie, a drying line and the quay's goods (three baleen chests, one on another, a stool, a harpoon rack) at its landward end; and along a major road whose edge falls to the water (its fill's top by the sea), the quay kerb just inside its edge (KerbIn). Not on a door's path (the paving's DoorPaths). Plants at the houses (Plants, C51, the user: "not every house has plants ... some variety who has what"): the city's own (the bone city's beach rye, in tufts or growing from a vertebra pot) at under PlantsShare of the houses by the seed, by its door on one side or both, a pot by it, or a row along its front, never on a street or within PlantStreetClear of one. The open space (C53, from C50's plan): each play green's play things (BonePlay.Make, at the plan's places facing its street) and each open plot's by its use (Open: a yard a drying line at its back, a chest and a stool, rib fences down its sides; a garden patch rows of beach rye; a bone midden two or three heaps; a kelp drying ground rows of kelp racks; a boat hauled up, the bone city's guide giving it no boat, a drying line, a chest and a harpoon rack); no front piece or plant stands on a green or an open plot, nor between a green, a midden or a kelp ground and its street (ToStreet), a yard and a garden keeping their street's fence. On the market's worn earth (Square, C53): kelp racks, jawbone benches facing the market, a drying line, a harpoon rack and a midden on SquareBearings bearings SquareFromFloor out from its shingle floor, where no street, building or piece is. Plain; the scene lays it.
+// A city's streets fronted (C51, the curator from the bone city's pictures: "a camp on a lawn"): along each side of every street, wherever no building or made thing stands at its edge, the city's own front pieces (KitBuildings.Fronts: the bone city's rib fence, yard wall, drying line, midden and kelp rack) are laid end to end just off the edge, their backs to it, when the stretch lies between two buildings on that side no more than RowGap apart (a house row), along a street with HouseLaneHouses houses or more on it (both sides: the row's yards and the backs of the next row's, the plan's houses standing on one side of each rib) or along a major road (the guide: "kelp racks hang everywhere"); never on another street or within Clear of it, before a door (DoorWay out from it, DoorBeside either side), on a plot that has no building (an open plot's), in the market and MarketOff round it, on a plan's street thing, or where the ground is under the sea's line and OnLand; each piece on the ground at its middle and carried down (CityBlocks.CarryDown), drawn with the buildings from their recipes and counted in CityBlocks.made, so the fronted share counts it. On the quay's deck (Quay): a kerb of the city's quay kerb along both its edges from QuayKerbFrom, KerbGap between pieces where boats tie, a drying line and the quay's goods (three baleen chests, one on another, a stool, a harpoon rack) at its landward end; and along a major road whose edge falls to the water (its fill's top by the sea), the quay kerb just inside its edge (KerbIn). Not on a door's path (the paving's DoorPaths). Plants at the houses (Plants, C51, the user: "not every house has plants ... some variety who has what"): the city's own (the bone city's beach rye, in tufts or growing from a vertebra pot) at under PlantsShare of the houses by the seed, by its door on one side or both, a pot by it, or a row along its front, never on a street or within PlantStreetClear of one. The open space (C53, from C50's plan): each play green's play things (BonePlay.Make, at the plan's places facing its street) and each open plot's by its use (Open: a yard a drying line at its back, a chest and a stool, rib fences down its sides; a garden patch rows of beach rye; a bone midden two or three heaps; a kelp drying ground rows of kelp racks; a boat hauled up, the bone city's guide giving it no boat, a drying line, a chest and a harpoon rack); no front piece or plant stands on a green or an open plot, nor between a green, a midden or a kelp ground and its street (ToStreet), a yard and a garden keeping their street's fence. On the market's worn earth (Square, C53): kelp racks, jawbone benches facing the market, a drying line, a harpoon rack and a midden on SquareBearings bearings SquareFromFloor out from its shingle floor, where no street, building or piece is. Plain; the scene lays it. The city's landward wall (Wall, C54): for the bone city each run of the plan's wall laid as BoneWall's rib wall in stretches of up to Stretch between its gates, its front (the recipe's street side) to the city's inside, each stretch sheared to the ground's fall along it and carried down, so it follows the ground with no gap under it; a great jaw gate at each gate at its road's width; solid (an open recipe's collider), kept in the far shape (CityHouses).
 public sealed class CityFronts
 {
     public const float Step = 1f, Off = 0.4f, Apart = 0.25f, RowGap = 30f, Clear = 1.5f, OnLand = 0.3f, MarketOff = 4f, Taken = 0.6f, DoorWay = 4f, DoorBeside = 0.6f, KerbIn = 0.35f, KerbLong = 5f, KerbGap = 1.2f, QuayKerbFrom = 4f, Cell = 8f, Shortest = 1.2f;
@@ -62,6 +62,7 @@ public sealed class CityFronts
                 Put(((from + to) * 0.5f, along.normalized, CityPaving.PathWide + DoorBeside * 2f, along.magnitude + 1f));
             }
         Spaces(plan);
+        Wall(plan, blocks, ground, city);
         Quay(plan, blocks, city, kinds, sea);
         Plants(plan, blocks, ground, city, kinds);
         foreach (var s in plan.streets)
@@ -69,6 +70,116 @@ public sealed class CityFronts
                 Side(plan, blocks, ground, sea, s, sd, built, kinds, city);
         Open(plan, blocks, ground, city, kinds);
         Square(plan, blocks, ground, city, kinds, sea);
+    }
+
+    public const float WallStep = 0.5f, WallShortest = 1.5f, WallSink = 0.04f, GateBeside = 0.15f, GateDeep = 3f;
+    public float wallMetres, wallGap;
+    public int wallPieces, wallGates;
+    public const int WallSamples = 6;
+
+    bool AtAGate(CityWall w, Vector2 p)
+    {
+        foreach (var g in w.gates)
+        {
+            var d = p - g.at;
+            if (Mathf.Abs(Vector2.Dot(d, g.along)) <= BoneWall.GateFrontage(g.width) * 0.5f + GateBeside && Mathf.Abs(Vector2.Dot(d, g.outward)) <= GateDeep) return true;
+        }
+        return false;
+    }
+
+    static Vector2 Inward(CityPlan plan, CityWall w, Vector2 mid, Vector2 n)
+    {
+        if (w.bounds.Count > 0)
+        {
+            bool a = w.Inside(mid + n * 3f), b = w.Inside(mid - n * 3f);
+            if (a && !b) return n;
+            if (b && !a) return -n;
+        }
+        return Vector2.Dot(n, plan.market - mid) >= 0f ? n : -n;
+    }
+
+    void WallPiece(CityBlocks blocks, System.Func<Vector2, float> ground, KitRecipe recipe, Vector2 mid, Vector2 front, float y, bool follow)
+    {
+        var side = new Vector2(front.y, -front.x);
+        var corner = mid + side * (recipe.frontage * 0.5f) + front * (recipe.depth * 0.5f);
+        var at = new Vector3(corner.x, y, corner.y);
+        if (follow)
+        {
+            float l = recipe.frontage, z = recipe.depth * 0.5f;
+            float g0 = ground(CityBlocks.Placed(recipe, at, front, false, 0.2f, z)), g1 = ground(CityBlocks.Placed(recipe, at, front, false, l - 0.2f, z));
+            float fall = (g0 - g1) / Mathf.Max(0.5f, l - 0.4f), over = float.MinValue;
+            for (int i = 0; i <= WallSamples; i++)
+            {
+                float x = l * i / WallSamples;
+                over = Mathf.Max(over, ground(CityBlocks.Placed(recipe, at, front, false, x, z)) - (g0 - (x - 0.2f) * fall));
+            }
+            at.y = g0 + over - WallSink;
+            for (int i = 0; i < recipe.near.Count; i++)
+            {
+                var sd = recipe.near[i];
+                recipe.near[i] = new KitSolid(sd.shape, sd.look, sd.part, sd.at - Vector3.up * (sd.at.x * fall), sd.size, sd.turn, sd.tris, sd.course, sd.bone);
+            }
+        }
+        blocks.kits.Add(new CityBlocks.Laid(recipe, at, Quaternion.LookRotation(new Vector3(-front.x, 0f, -front.y)), false));
+        blocks.carried += CityBlocks.CarryDown(recipe, at, front, false, ground);
+        wallGap = Mathf.Max(wallGap, CityBlocks.Gap(recipe, at, front, false, ground));
+        Put((mid, front, recipe.frontage, recipe.depth));
+    }
+
+    void Wall(CityPlan plan, CityBlocks blocks, System.Func<Vector2, float> ground, string city)
+    {
+        var w = plan.wall;
+        if (w == null || !w.Stands || w.style.kind != WallKind.Wall || city != "bone") return;
+        foreach (var g in w.gates)
+        {
+            var recipe = BoneWall.Make("great jaw gate", BoneWall.GateFrontage(g.width), Mathf.FloorToInt(Seeded.Unit(SeedFrom + 31, Mathf.RoundToInt(g.at.x * 4f), Mathf.RoundToInt(g.at.y * 4f)) * 1e6f));
+            var along = g.along.normalized;
+            var inward = Inward(plan, w, g.at, new Vector2(along.y, -along.x));
+            WallPiece(blocks, ground, recipe, g.at, inward, ground(g.at) - WallSink, false);
+            wallGates++;
+        }
+        foreach (var run in w.runs)
+        {
+            var line = new List<Vector2>(run.line);
+            if (run.closed && line.Count > 2) line.Add(line[0]);
+            if (line.Count < 2) continue;
+            var along = new List<float> { 0f };
+            for (int i = 1; i < line.Count; i++) along.Add(along[i - 1] + (line[i] - line[i - 1]).magnitude);
+            float length = along[along.Count - 1];
+            int n = Mathf.FloorToInt(length / WallStep);
+            var free = new bool[n];
+            for (int i = 0; i < n; i++)
+            {
+                At(line, along, (i + 0.5f) * WallStep, out var m, out _);
+                free[i] = !AtAGate(w, m);
+            }
+            for (int a = 0; a < n;)
+            {
+                if (!free[a]) { a++; continue; }
+                int b = a;
+                while (b < n && free[b]) b++;
+                float t0 = a * WallStep, t1 = b == n ? length : b * WallStep;
+                int pieces = Mathf.Max(1, Mathf.CeilToInt((t1 - t0) / BoneWall.Stretch - 0.01f));
+                float each = (t1 - t0) / pieces;
+                for (int k = 0; k < pieces; k++)
+                {
+                    At(line, along, t0 + each * k, out var pa, out _);
+                    At(line, along, t0 + each * (k + 1), out var pb, out _);
+                    var chord = pb - pa;
+                    float run2 = chord.magnitude;
+                    if (run2 < WallShortest) continue;
+                    var dir = chord / run2;
+                    var mid = (pa + pb) * 0.5f;
+                    var front = Inward(plan, w, mid, new Vector2(dir.y, -dir.x));
+                    int seed = Mathf.FloorToInt(Seeded.Unit(SeedFrom + 30, Mathf.RoundToInt(mid.x * 4f), Mathf.RoundToInt(mid.y * 4f)) * 1e6f);
+                    var recipe = BoneWall.Make("rib wall", run2, seed);
+                    WallPiece(blocks, ground, recipe, mid, front, ground(mid), true);
+                    wallMetres += run2;
+                    wallPieces++;
+                }
+                a = b;
+            }
+        }
     }
 
     public const int SquareBearings = 24;
@@ -512,6 +623,7 @@ public sealed class CityFronts
         sb.Append(pieces).Append(" pieces, ").Append(onQuay).Append(" on the quay's deck; ").Append(plants).Append(" plants at ").Append(planted).Append(" houses; ");
         sb.Append(greens).Append(" play greens, ").Append(playThings).Append(" play things; open plots ");
         foreach (var kv in uses) sb.Append(kv.Key).Append(' ').Append(kv.Value).Append(", ");
-        return sb.Append(openThings).Append(" things on them; ").Append(onSquare).Append(" on the market's square").ToString();
+        sb.Append(openThings).Append(" things on them; ").Append(onSquare).Append(" on the market's square; ");
+        return sb.Append(string.Format(System.Globalization.CultureInfo.InvariantCulture, "the wall {0:0} m in {1} pieces, {2} gates, the largest gap under it {3:0} cm", wallMetres, wallPieces, wallGates, wallGap * 100f)).ToString();
     }
 }

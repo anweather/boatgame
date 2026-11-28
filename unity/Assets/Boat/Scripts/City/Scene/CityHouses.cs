@@ -65,7 +65,7 @@ public static class CityHouses
                 long key = ((long)Mathf.FloorToInt(k.corner.x / BonesTile) << 32) ^ (uint)Mathf.FloorToInt(k.corner.z / BonesTile);
                 if (!tiles.TryGetValue(key, out var t)) tiles[key] = t = (new KitMesh(), new KitMesh { plainBones = true });
                 t.near.Add(k.recipe, k.corner, k.turn, k.mirrored);
-                if (k.recipe.role != BuildingRole.Furniture) t.far.Add(k.recipe, k.corner, k.turn, k.mirrored);
+                if (k.recipe.role != BuildingRole.Furniture || BoneWall.Part(k.recipe.type) != null) t.far.Add(k.recipe, k.corner, k.turn, k.mirrored);
                 else thinned += k.recipe.near.Count;
             }
             foreach (var t in tiles.Values)

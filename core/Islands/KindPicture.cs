@@ -103,7 +103,7 @@ public static class KindPicture
 
     public static List<KitRecipe> One(KitCity city, string piece)
     {
-        var r = KitBuildings.Furniture(city.id, piece);
+        var r = KitBuildings.Furniture(city.id, piece) ?? (city.id == "bone" ? BoneWall.Make(piece) : null);
         return r == null ? new List<KitRecipe>() : new List<KitRecipe> { r };
     }
 
