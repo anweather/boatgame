@@ -233,6 +233,16 @@ public class HurryTests
     }
 
     [Test]
+    public void AHullWithSidesTipsAtThirtyDegreesWhereItsDeckBeginsToSlideOneOffARaftAtTwenty()
+    {
+        Assert.IsTrue(Hurry.Tipped(21f));
+        Assert.IsTrue(Hurry.Tipped(21f, true));
+        Assert.IsFalse(Hurry.Tipped(21f, false));
+        Assert.IsFalse(Hurry.Tipped(29f, false));
+        Assert.IsTrue(Hurry.Tipped(31f, false));
+    }
+
+    [Test]
     public void TheTellingSpeaksOfThingsThatPassAndNeverStopsTheHurry()
     {
         foreach (var why in new[] { Hurry.Why.Sign, Hurry.Why.Light, Hurry.Why.Wind })

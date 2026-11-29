@@ -141,7 +141,7 @@ public class Hurrying : MonoBehaviour
         if (sky != null && sky.GustComing > 0f) return Hurry.Why.Warning;
         if (Signs(boat) == Hurry.Why.Storm) return Hurry.Why.Storm;
         if (boat.Aground || GameClock.Time - boat.StruckAt < 2f) return Hurry.Why.Touched;
-        if (Hurry.Tipped(Vector3.Angle(boat.transform.up, Vector3.up))) return Hurry.Why.Tipped;
+        if (Hurry.Tipped(Vector3.Angle(boat.transform.up, Vector3.up), boat.design.awash)) return Hurry.Why.Tipped;
         var bilge = boat.Bilge;
         if (bilge != null)
         {
