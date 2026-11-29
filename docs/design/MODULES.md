@@ -22,7 +22,7 @@
 
 5. **Each module gets its own small scene, pictures and frame-rate line** (in progress). The sea and sky alone, or an island alone, can then be opened, checked and timed without the whole game.
 
-**Last step, begun (T111, 2026-11-27):** one compiled assembly per module, so the compiler enforces the map and Unity only recompiles the module you changed. The first three: `Boat.World` (`World`, `Seeded`), `Boat.IslandMaker` (the island maker, its four game-facing files moved out to `Scripts/MadeIslands/`) and `Boat.CityLook` (the city's look: the kit's drawer, the paving, the blocks, the furniture; `Scripts/City/Look/`, sealed by the lint to `Scripts/City/`). The rest of the game is still one assembly, and it uses all three, so a change in them still recompiles it (`unity/Assets/Boat/Scripts/City/CLAUDE.md`, "Its assemblies").
+**Last step, begun (T111, 2026-11-27):** one compiled assembly per module, so the compiler enforces the map and Unity only recompiles the module you changed. The first three: `Boat.World` (`World`, `Seeded`), `Boat.IslandMaker` (the island maker, its four game-facing files moved out to `Scripts/MadeIslands/`) and `Boat.CityLook` (the city's look: the kit's drawer, the paving, the blocks, the furniture; `Scripts/City/Look/`, sealed by the lint to `Scripts/City/`). The rest of the game is still one assembly, and it uses all three, so a change in them still recompiles it (`unity/Assets/Boat/Scripts/City/CLAUDE.md`, "Its assemblies"). The map for the rest, assembly by assembly with its crossings and the rounds in order: `docs/design/studies/T118/README.md` (T118; R07 is the split).
 
 ## How a change is checked
 

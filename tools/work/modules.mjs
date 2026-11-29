@@ -7,6 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readMap, moduleOf, references, reaches, readKnown, cycles, allowed, boat } from './rules/modules.mjs';
 import { readRows, sorted } from './rules/layers.mjs';
+import { readPlan, planReport, planText } from './rules/assembly-plan.mjs';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const usage = `node tools/work/modules.mjs                the report: each module's uses and users, the cycles, the worst reaches by count and by cost, the
@@ -14,6 +15,9 @@ const usage = `node tools/work/modules.mjs                the report: each modul
 node tools/work/modules.mjs <base>         the modules (and layers) the branch's changes touch since base
 node tools/work/modules.mjs --known        the reaches the map does not allow today, as tools/work/modules-known.txt holds them (the curator's)
 node tools/work/modules.mjs --reaches <from> [to]   every reach out of a module (into one), with file and lines
+node tools/work/modules.mjs --assemblies <plan> [--crossings <assembly>|moves] [--into <assembly>]   a plan of assemblies over the map (T118): each one's files, references,
+                                      upward crossings, files to move, packages and what recompiles with it; with --crossings every crossing out of one (moves: the files
+                                      that change folder), with --into every type named in one from the others
   --since <date>   count the history (churn, cost) from this date (git's --since), default all of it`;
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }
@@ -38,6 +42,12 @@ if (args[0] === '--known') {
 if (args[0] === '--reaches') {
   const [, from, to] = args;
   for (const r of [...now.values()].filter((x) => x.from === from && (!to || x.to === to)).sort((a, b) => b.uses - a.uses)) console.log(`${pad(r.from + '>' + r.to, 16)} ${lpad(r.uses, 4)}  ${r.path.slice(boat.length)}:${r.lines.slice(0, 8).join(',')} ${r.kind} ${r.target}`);
+  process.exit(0);
+}
+
+if (args[0] === '--assemblies') {
+  const plan = readPlan(readFileSync(path.resolve(args[1]), 'utf8'), map);
+  console.log(planText(planReport(files, map, plan), { crossingsOf: opt('--crossings'), into: opt('--into') }));
   process.exit(0);
 }
 
