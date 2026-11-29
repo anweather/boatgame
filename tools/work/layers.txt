@@ -133,12 +133,14 @@ Scripts/Sea/WeatherKind.cs       shared
 Scripts/Sea/WeatherMapBlend.cs   shared
 Scripts/Sea/WindGusts.cs         shared
 Scripts/World/World.cs           shared
+Scripts/World/IndoorLight.cs     middle
 
 Shaders/Air.hlsl                 far
 Shaders/Bird.shader              middle
 Shaders/ChartSheet.shader        near
 Shaders/Kit.shader               middle
 Shaders/KitPatches.hlsl          middle
+Shaders/KitIndoors.hlsl          middle
 Shaders/PatchCells.compute       middle
 Shaders/Bolt.shader              sky
 Shaders/CloudPass.shader         sky
