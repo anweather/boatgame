@@ -384,7 +384,9 @@ and the sailing word follows once in brackets.
 **Rowing place**
 : Where a player takes the ship's two oar handles (D21); the ship's **rowing station**. Since B349 it commands every oar
   she has, manned whether or not a player sits at each: one player there rows her with her whole complement, and a
-  second adds nothing. On the raft and the canoes a player pulls their own oars.
+  second adds nothing. Since B354 the canoe's paddles are manned by her crew the same way (`BoatDesign.crewedOars`):
+  one player paddles her with her whole crew and a second takes a crew member's place, adding nothing. On the raft
+  her one or two players pull their own oars, and each one's hands add.
 
 **Trees in the wind**
 : How the palms and the forest's trees move (B165, B177, `SwayPlan`): still in a
@@ -610,6 +612,12 @@ and the sailing word follows once in brackets.
   mast and let go on the mast's socket, it becomes the raft's mast, and then
   it is gone. The raft starts with no spare, so the mast broken on the first
   trip can only be mended there.
+
+**Oars' floor**
+: The way a boat's oars always make (B354, the user's rule "oars always make way"): rowed ahead into any wind from
+  fresh to a gale, her crew dig in and pull her up to it, never past it; it fades out across a gale to nothing in a
+  storm, and a calm or a light wind leaves her rowing as before. The raft's is 1.5 knots, the canoe's 2.5, the ship's
+  2 (`BoatDesign.oarsFloor`, `Oars.HoldFloor`).
 
 **Outrigger**
 : A small log hull (**float**) lashed out to one side of a canoe on two poles

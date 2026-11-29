@@ -65,6 +65,10 @@ public class BoatDesign
     public float bladeArea = 0.2f, bladeHigh = 0.5f;
     [Tooltip("The power her rowing station puts through every oar in the drive, her whole complement manned (W).")]
     public float placePower;
+    [Tooltip("The way her oars always make (knots) into any wind from fresh to a gale, rowed ahead by her crew (Oars.HoldFloor, B354); 0: none.")]
+    public float oarsFloor;
+    [Tooltip("Her oars are manned by her crew (B349, B354): one player rows with her whole complement and a second takes a crew place, adding nothing; else each player's hands add to the oars' effort (the raft).")]
+    public bool crewedOars;
 
     [Header("Motor (the sailing test's own)")]
     [Tooltip("The motor's push at a standstill (N); 0 for none.")]
@@ -151,7 +155,7 @@ public class BoatDesign
         // again for a first crossing of six minutes (B22): about 1.5 m/s under sail off the wreck beach,
         // the oars a little slower than that in a fair wind.
         slips = 0.1f,
-        rowers = 2, pushPerRower = 150f, strokeSpeed = 2.6f, strokePeriod = 2.2f,
+        rowers = 2, pushPerRower = 150f, strokeSpeed = 2.6f, strokePeriod = 2.2f, oarsFloor = 1.5f,
         rudderArea = 0.4f, windage = 1.5f,
         sailArea = 12f, sailHeight = 1.9f, mastForward = 1.4f, squareSail = true,
     });
@@ -165,7 +169,7 @@ public class BoatDesign
         sectionSquareness = 2.2f, endSharpness = 1.1f, sheer = 0.2f, keelDepth = 0.06f, keelLength = 0.8f,
         // The crew sit low in the bottom: the centre of mass is low, and it still heels hard under sail.
         mass = 260f, centreOfMassHeight = 0.12f,
-        rowers = 2, pushPerRower = 130f, strokeSpeed = 3.4f, strokePeriod = 1.3f,
+        rowers = 2, pushPerRower = 130f, strokeSpeed = 3.4f, strokePeriod = 1.3f, oarsFloor = 2.5f, crewedOars = true,
         rudderArea = 0.08f, seaAnchorArea = 0.5f, windage = 0.8f,
         sailArea = 2.0f, sailHeight = 1.2f, mastForward = 0.9f, squareSail = false,
     });
@@ -226,7 +230,7 @@ public class BoatDesign
         name = "Ship",
         slips = 0.1f,
         wheel = true,
-        rowers = 4, pushPerRower = 160f, strokeSpeed = 3.6f, strokePeriod = 2.2f,
+        rowers = 4, pushPerRower = 160f, strokeSpeed = 3.6f, strokePeriod = 2.2f, oarsFloor = 2f, crewedOars = true,
         squareSail = true,
     });
 }

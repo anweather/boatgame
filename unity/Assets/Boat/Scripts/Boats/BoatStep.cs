@@ -118,7 +118,7 @@ public sealed class BoatStep
         }
         float perSide = Mathf.Max(1f, design.rowers * 0.5f), helm = steer;
         bool blades = Oars.Bladed;
-        if (blades)
+        if (blades || design.crewedOars)
         {
             int pullers = 0;
             foreach (var s in Crew)
@@ -126,7 +126,7 @@ public sealed class BoatStep
             bool rowing = Mathf.Abs(row) > 0.01f;
             Oars.manned = pullers > 0 || rowing;
             perSide = Mathf.Max(1, pullers);
-            if (!rowing) steer = 0f;
+            if (blades && !rowing) steer = 0f;
         }
 
         if (held) Rudder.Turn(tiller, dt);
@@ -157,6 +157,7 @@ public sealed class BoatStep
         Motor.Apply(body, seaHeightAt, Rudder.angle);
         var wind = windAt(body.Position);
         Windage(design, wind);
+        if (!(blades && PortsShut)) Oars.HoldFloor(body, WaterlineOf(design), hull.WaterVelocity, wind, dt);
         float pushed = 0f;
         foreach (var s in Sails)
         {

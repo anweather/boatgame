@@ -287,6 +287,40 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   her turn by the wheel within 38 m and 39 m. The stiffer ship's -0.4 knots into the wind (B338, B339, B343 on
   `integrate/core-waiting-2026-11-29`) is not on this branch. `ShipOarsTests`; `QuickRun.RowedInACalm` holds the raft's
   and the dugout's rowing in a calm (2.703 and 4.416 knots) as they were.
+- **Oars always make way (B354, the user's rule, 2026-11-29, `docs/work/RULINGS.md` "Rowing into the wind"):** a boat
+  rowed ahead makes at least her floor (`BoatDesign.oarsFloor`, knots) through the water whatever the wind, from fresh to
+  a gale. `Oars.HoldFloor` (from `BoatStep`, after her windage; not with the ship's ports shut) reads her way through the
+  water along her heading averaged over `WayTime` (1 s, so a wave's surge does not count) and, while she is short of the
+  floor, the crew dig in: a pull forward at her oars (the raft's and the canoe's two sides at the waterline, the ship's
+  each side's blades' middle), shared between the sides as each pulls (a side backed or held gets none, so the hands'
+  steering holds and turning on the spot gets nothing), as hard as how far short she is plus how long she has been
+  short (`DigTime` 2 s), never more than `FloorMost` (1 m/s2) of her mass, and nothing once she is at it. The floor's
+  target is the harder-pulled side's effort times the floor. It is whole from a fresh wind (8 m/s) to a gale (20),
+  rises from nothing at a light wind (4) and fades to nothing at a storm (28) (`Oars.FloorStrength`), so in a calm and
+  a light wind every boat rows exactly as before. The floors, about half to two thirds of each boat's way in a calm, a
+  pace that gets somewhere without rivalling a sail: the raft 1.5 knots (a calm 2.9), the canoe 2.5 (4.1), the ship 2
+  (4.7; she is the sailing boat). **The canoe's paddles are manned by her crew (`BoatDesign.crewedOars`, the canoe
+  and the ship):** the hands' efforts are averaged as on the ship (B349), so one player paddles her with her whole
+  crew and a second takes a crew member's place, adding nothing (two at half effort paddle her at half; summed before,
+  so the two made full); the raft's one or two players still each add their hands (summed, clamped to full). Knots
+  made good straight into each wind level, the sail down, one player, before and after (`QuickRun.RowedStraightIntoTheWind`;
+  the raft steered by the oars as a player can, turning on the spot past 30 degrees off; the canoe by her helm; the
+  ship by the helm on her wheel):
+
+  | level | raft | canoe | ship |
+  |---|---|---|---|
+  | 0 calm | 2.86, 2.86 | 4.07, 4.07 | 4.71, 4.71 |
+  | 1 light | 2.51, 2.51 | 3.74, 3.74 | 4.08, 4.08 |
+  | 2 fresh | 1.44, 1.71 | 3.17, 3.18 | 2.33, 2.30 |
+  | 3 strong | 0.29, 1.45 | 2.38, 2.52 | 0.06, 2.23 |
+  | 4 gale | -3.58, 1.28 | -0.17, 2.32 | -0.88, 1.99 |
+  | 5 storm | -5.10, -5.10 | -5.40, -5.40 | -2.20, -2.20 |
+
+  Held by the helm alone (the tiller and the oars eased to 0.4 at most) the raft cannot keep her head to a strong
+  wind and its sea: the waves knock her off, she drifts astern, her steering oar aft leads and she swings round stern
+  to the wind (before: 1.93, -1.91, -3.56 knots at levels 2 to 4); only turning her on the spot holds her. `OarsMakeWayTests`
+  (the table, long; the pull, the canoe's crew); in play once the scene is built again (every boat in it carries its
+  design: `node tools/make/compile.mjs build`).
 - **Her oars seen (B349, the user: only the oars are seen for now, a place left for a figure):** `ShipOars` (plain, in the
   core) poses each of her 24 oars from its port (`ShipPlan.OarPorts`, `OarBlades`): at the drive's middle the blade at
   the plan's place, `Sweep` (22 degrees, times the effort, at least `Easy` 0.4) forward at the catch and aft at the finish

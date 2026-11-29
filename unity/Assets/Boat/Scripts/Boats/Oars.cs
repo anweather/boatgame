@@ -10,6 +10,7 @@ using UnityEngine;
 // On the ship the wheel steers the oars while she is rowed slower than her rudder grips (B343): its turn holds, then
 // backs, the oars on the side the bow turns toward, fading out as she gathers way; a rower's strength goes into the oars he works.
 // Her rowing station commands every oar she has (B349): manned, all of them pull with the station's whole power, whoever sits there.
+// Oars always make way (B354): rowed ahead into any wind from fresh to a gale, the crew dig in and pull her up to her floor, never past it.
 public class Oars
 {
     public const float PoleReach = 1.6f, PoleBy = 3f, PoleSpeed = 1.2f;
@@ -40,6 +41,56 @@ public class Oars
         bladeHigh = d.bladeHigh;
         placePower = d.placePower;
         wet = new float[blades.Length];
+        floor = d.oarsFloor / Knots;
+    }
+
+    public const float Knots = 1.94384f, FloorMost = 1f, WayTime = 1f, DigTime = 2f;
+
+    public float floor;
+    public float Floored { get; private set; }
+    public float Way { get; private set; }
+    public float Dig { get; private set; }
+
+    public static float FloorStrength(float wind)
+    {
+        var speeds = SeaWeather.Speeds;
+        float rising = Mathf.Clamp01((wind - speeds[1]) / (speeds[2] - speeds[1]));
+        float fading = 1f - Mathf.Clamp01((wind - speeds[4]) / (speeds[5] - speeds[4]));
+        return rising * fading;
+    }
+
+    public float Ahead => Mathf.Clamp01((port + starboard) * 0.5f);
+
+    public void HoldFloor(IBody body, float waterline, Vector3 water, Vector3 wind, float dt)
+    {
+        Floored = 0f;
+        Vector3 ahead = Vector3.ProjectOnPlane(body.Forward, Vector3.up).normalized;
+        Way += (Vector3.Dot(body.Velocity - water, ahead) - Way) * Mathf.Clamp01(dt / WayTime);
+        bool rowed = Bladed ? manned : rowers > 0;
+        float strength = FloorStrength(new Vector2(wind.x, wind.z).magnitude), want = floor * Mathf.Clamp01(Mathf.Max(port, starboard));
+        if (!rowed || Ahead <= 0f || want <= 0f || strength <= 0f)
+        {
+            Dig = 0f;
+            return;
+        }
+        float lacking = Mathf.Min(1f, (want - Way) / want);
+        Dig = Mathf.Clamp01(Dig + (lacking > 0f ? lacking : -1f) * dt / DigTime);
+        float pull = Mathf.Clamp01(Dig + lacking);
+        if (pull <= 0f) return;
+        Floored = strength * body.Mass * FloorMost * pull;
+        float portPull = Mathf.Max(0f, port), starboardPull = Mathf.Max(0f, starboard), both = portPull + starboardPull;
+        body.AddForceAtPosition(ahead * (Floored * portPull / both), body.TransformPoint(PullAt(-1f, waterline)));
+        body.AddForceAtPosition(ahead * (Floored * starboardPull / both), body.TransformPoint(PullAt(1f, waterline)));
+    }
+
+    public Vector3 PullAt(float side, float waterline)
+    {
+        if (!Bladed) return new Vector3(side * beam, waterline, forward);
+        Vector3 sum = Vector3.zero;
+        int n = 0;
+        foreach (var b in blades)
+            if (Mathf.Sign(b.x) == side) { sum += b; n++; }
+        return n > 0 ? sum / n : new Vector3(side * beam, waterline, forward);
     }
 
     public const float BladeDrag = 1.2f, Drive = 0.5f, WaterDensity = 1025f;
