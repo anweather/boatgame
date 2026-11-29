@@ -68,7 +68,7 @@ real time and why: D17, `docs/design/adr/0017-one-game-clock.md`.
 ## Chance moments (D23, B289)
 
 The few things left to chance are settled on the world's time (`World`, which a save keeps and a load puts back),
-never on a frame or a roll out of sight. `ChanceBook` (`Scripts/Sea/ChanceBook.cs`, the core) holds at most one
+never on a frame or a roll out of sight. `ChanceBook` (`Scripts/World/ChanceBook.cs`, the core) holds at most one
 waiting moment (`ChanceMoment`: its kind, its place, when its sign began) and none is begun within `Gap` (10
 minutes) of the last one's start: about six an hour when a sign is on all the while. A moment is undecided for
 `Seen` (5 s) at the least; then on each whole `Tick` (5 s) of the world's time it is drawn from the seed, the

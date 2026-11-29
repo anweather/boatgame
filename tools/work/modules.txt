@@ -58,13 +58,53 @@ module measure  uses *
 module editor   uses *
 module tests    uses *
 
+# The assemblies (T118's plan, R17 on): "assembly <name> <folder> <modules...> [+<assembly>...] [-<assembly>...]", bottom up,
+# the modules it holds, the folder its .asmdef is in (- for none) and references beyond the modules' "uses"; "place <path>
+# <assembly>" a folder or file held by another assembly than its module's. A row whose folder holds <name>.asmdef is cut:
+# tools/work/rules/assemblies.mjs holds its .asmdef to the row (no reference beyond it, no package, Boat.Analyzers listed) and
+# every file of it in its folder. node tools/work/modules.mjs --assemblies reports them.
+assembly Boat.World       Scripts/World/        world
+assembly Boat.Games       Scripts/Games/        games
+assembly Boat.Goals       Scripts/Goals/        goals
+assembly Boat.Patches     Scripts/Patches/      patches
+assembly Boat.Save        Scripts/Save/         save
+assembly Boat.LandPlan    Scripts/LandPlan/     landplan
+assembly Boat.Talk        Scripts/Talk/         talk
+assembly Boat.IslandMaker Scripts/IslandMaker/  islandmaker
+assembly Boat.Chart       Scripts/Chart/        chart
+assembly Boat.SeaSky      Scripts/Sea/          far sky sea
+assembly Boat.MadeIslands Scripts/MadeIslands/  +Boat.World +Boat.LandPlan +Boat.IslandMaker +Boat.SeaSky
+assembly Boat.Look        Scripts/Look/         look
+assembly Boat.Land        Scripts/Land/         land
+assembly Boat.Life        Scripts/Life/         life
+assembly Boat.Boats       Scripts/Boats/        boats ship
+assembly Boat.CityLook    Scripts/City/Look/    +Boat.World +Boat.IslandMaker
+assembly Boat.CityFaces   Scripts/City/Faces/   +Boat.World +Boat.IslandMaker
+assembly Boat.CityScene   Scripts/City/Scene/   +Boat.World +Boat.IslandMaker +Boat.CityLook +Boat.CityFaces
+assembly Boat.City        Scripts/City/Game/    city +Boat.CityLook +Boat.CityFaces +Boat.CityScene +Boat.MadeIslands
+assembly Boat.Player      Scripts/Play/         player
+assembly Boat.Sound       Scripts/Sound/        sound
+assembly Boat.Menu        Scripts/Menu/         menu -Boat.Net
+assembly Boat.Net         Scripts/Net/          net +Boat.Menu
+assembly Boat.Measure     Scripts/Measure/      measure
+assembly Boat.NetRuns     Scripts/Net/Runs/     +*
+assembly Assembly-CSharp  -                     +*
+assembly Boat.Editor      Editor/               editor
+assembly Boat.Tests       Editor/Tests/         tests
+place Scripts/MadeIslands/  Boat.MadeIslands
+place Scripts/City/CityChecks.cs Boat.Measure
+place Scripts/Net/Net*Test.cs    Boat.NetRuns
+place Scripts/Net/VoiceMeter.cs  Boat.NetRuns
+place Scripts/City/Look/    Boat.CityLook
+place Scripts/City/Faces/   Boat.CityFaces
+place Scripts/City/Scene/   Boat.CityScene
+
 Editor/                            editor
 Editor/Tests/                      tests
 Scripts/*/Editor/                  editor
 Shaders/                           sea
 
 Scripts/Boats/                     boats
-Scripts/Boats/BoatPace.cs          world
 Scripts/Goals/                     goals
 Scripts/Chart/                     chart
 Scripts/Patches/                   patches
@@ -73,7 +113,6 @@ Scripts/Talk/                      talk
 Scripts/IslandMaker/               islandmaker
 Scripts/MadeIslands/               islandmaker
 Scripts/World/                     world
-Scripts/IslandMaker/CityNames.cs   world
 Scripts/Boats/Ship*                ship
 Scripts/Boats/ShipPlan.cs          boats
 Scripts/Boats/ShipParts.cs         boats
@@ -90,8 +129,6 @@ Scripts/City/CityStay.cs           measure
 Scripts/City/CityDoorsTwo.cs       measure
 Scripts/City/CityPassage.cs        measure
 Scripts/Land/                      land
-Scripts/Land/FlaxPull.cs           save
-Scripts/Land/LooseSaved.cs         save
 Scripts/Life/                      life
 Scripts/Look/                      look
 Scripts/Look/RobotBody.cs          player
@@ -101,21 +138,15 @@ Scripts/Net/Net*Test.cs            measure
 Scripts/Net/VoiceMeter.cs          measure
 Scripts/Play/                      player
 Scripts/Play/BenchViews.cs         measure
-Scripts/Play/Crews.cs              world
 Scripts/Play/DebugMenu.cs          menu
 Scripts/Play/FrameMeter.cs         measure
-Scripts/Play/GameFolder.cs         world
 Scripts/Play/HelmHud.cs            menu
 Scripts/Play/Marks.cs              menu
-Scripts/Play/OldSaves.cs           save
 Scripts/Play/PauseMenu.cs          menu
 Scripts/Play/PolarProbe.cs         measure
 Scripts/Play/QuitByMenuTest.cs     measure
-Scripts/Play/SaveFolder.cs         world
 Scripts/Play/Probe.cs              measure
-Scripts/Play/Settings.cs           world
 Scripts/Play/SettingsApplied.cs    menu
-Scripts/Play/Shared.cs             world
 Scripts/Play/ShipCheck.cs          measure
 Scripts/Play/StartScene.cs         measure
 Scripts/Play/TourRunner.cs         measure
@@ -124,7 +155,6 @@ Scripts/Play/ViewTaker.cs          measure
 Scripts/Save/                      save
 Scripts/Sound/                     sound
 Scripts/Sound/SoundMeter.cs        measure
-Scripts/Sound/Sounds.cs            world
 Scripts/Sea/                       sea
 Scripts/Sea/Air.cs                 far
 Scripts/Sea/AirInPlay.cs           far
@@ -143,8 +173,6 @@ Scripts/Sea/ForestCap.cs           far
 Scripts/Sea/ForestFar.cs           far
 Scripts/Sea/ForestStand.cs         land
 Scripts/Sea/ForestTrees.cs         landplan
-Scripts/Sea/GameDay.cs             world
-Scripts/Sea/PaceRecord.cs          world
 Scripts/Sea/HillPath.cs            landplan
 Scripts/Sea/IWorldShape.cs         far
 Scripts/Sea/InlandPlants.cs        landplan
@@ -162,7 +190,6 @@ Scripts/Sea/PaceSettings.cs        sky
 Scripts/Sea/PlantStand.cs          land
 Scripts/Sea/Reach.cs               far
 Scripts/Sea/SeaSound.cs            sound
-Scripts/Sea/Chance*                world
 Scripts/Sea/SeaWeather.cs          sky
 Scripts/Sea/Sky.cs                 sky
 Scripts/Sea/SkyAmbient.cs          sky

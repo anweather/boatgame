@@ -13,9 +13,9 @@
     <Compile Include="$(Game)World/Seeded.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/KeptGround.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/KeptDoors.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)Sea/GameDay.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)Sea/ChanceMoment.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)Sea/ChanceBook.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/GameDay.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/ChanceMoment.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/ChanceBook.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/WeatherCells.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/Storms.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/WeatherAhead.cs" Link="Game/%(Filename)%(Extension)" />
@@ -32,7 +32,7 @@
     <Compile Include="$(Game)Sea/FlatWorld.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/WorldShapes.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/PaceSettings.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)Sea/PaceRecord.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/PaceRecord.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/WeatherKind.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/IslandPlan.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/IslandSource.cs" Link="Game/%(Filename)%(Extension)" />
@@ -68,7 +68,7 @@
     <Compile Include="$(Game)Play/ThirdPerson.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/ScriptedIntent.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/ViewList.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)Play/SaveFolder.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/SaveFolder.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/PsoLibrary.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/Footing.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/Rest.cs" Link="Game/%(Filename)%(Extension)" />
@@ -150,9 +150,10 @@
     <Compile Include="$(Game)Sea/StormSwell.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/Muffle.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/SurfHeard.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)Boats/BoatPace.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)Land/LooseSaved.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)Land/FlaxPull.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/BoatPace.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/CityNames.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Save/LooseSaved.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Save/FlaxPull.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Save/SaveGame.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Save/ISaveStore.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Save/ISaveFormat.cs" Link="Game/%(Filename)%(Extension)" />

@@ -11,7 +11,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
 
 - `ICrew` (each physics step's hands) and `ICrewMember` (`Seated`), in `ICrew.cs`: a boat's `Crew` list; a boat
   hurries its hands' work only when every member is seated (`Boat.CrewSeated`).
-- `Crews` (`Scripts/Play/Crews.cs`, the world's module, so the land may ask it too): `Crews.Here`, the player on
+- `Crews` (`Scripts/World/Crews.cs`, the world's module, so the land may ask it too): `Crews.Here`, the player on
   this machine (`IHere`: where its body is, aboard, hanging on, diving, swimming, in the air, the hand closed, the
   hands empty, its reach, what it points at as `LooseAt`), set with `Sailor.Mine`; `Crews.Shared`, every player's
   networked sailor in the session (`IShared`: spawned, owned, the host's, its feet, its key for its own raft, asking

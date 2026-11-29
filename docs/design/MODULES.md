@@ -39,9 +39,34 @@
 | Sky stops pushing weather into everyone | Core half merged; Unity half queued |
 | Two-player tests register themselves | Blocked: the two players stop agreeing |
 | A scene per module | In progress on the Mac |
-| An assembly per module | Begun: the world, the island maker and the city's look (T111) |
+| An assembly per module | Round 1 of 8 in (R17): ten assemblies of the game's own, the game's analyzers on each |
 
 The decision behind this is ADR 0022 (`docs/design/adr/0022-*.md`); the measurements are in `docs/design/studies/modules-2026-11-22.md`.
+
+## The assemblies cut so far (R17, 2026-11-29)
+
+Bottom up; each is a row of `tools/work/modules.txt` (`assembly`), held to it by the lint (`tools/work/rules/assemblies.mjs`)
+and checked by the game's analyzers (`Boat.Analyzers`, `tools/CLAUDE.md`, "The analyzers"). None references a package.
+The rest of the game is still `Assembly-CSharp`; the rounds still to come are `docs/design/studies/T118/README.md`'s.
+
+| Assembly | Folder | What it holds | References | Cut by |
+|---|---|---|---|---|
+| `Boat.World` | `Scripts/World/` | the world's size and wrap, the seeded hash, the clock, the cost lines, the player's settings and the game's folders, the crew's face (`Crews`, `Shared`), sounds by name, chance moments, city names, the menu's rows | none | T111, R17 (12 files in) |
+| `Boat.Games` | `Scripts/Games/` | the games played with friends | World | R17 |
+| `Boat.Goals` | `Scripts/Goals/` | deeds, asks, the board, coins, stalls, hirelings | World | R17 |
+| `Boat.Patches` | `Scripts/Patches/` | wet, heat and fire in small squares | World | R17 |
+| `Boat.Save` | `Scripts/Save/` | the save as plain values, its stores, the loose things' and the flax's records | World | R17 (3 files in; `FlaxPull` sent by the network wrapped, no longer marked) |
+| `Boat.Talk` | `Scripts/Talk/` | people who speak, their days | World, Goals | R17 |
+| `Boat.IslandMaker` | `Scripts/IslandMaker/` | the island maker | World | T111 |
+| `Boat.CityLook` | `Scripts/City/Look/` | the city's look | World, IslandMaker | T111 |
+| `Boat.CityFaces` | `Scripts/City/Faces/` | the city's faces on the game | World, IslandMaker | T114 |
+| `Boat.CityScene` | `Scripts/City/Scene/` | the city's own scene | World, IslandMaker, CityLook, CityFaces | T114 |
+
+**What a change compiles (R17, the PC, the Editor's `Tundra build success` line, three each, a one-line change that leaves
+the assembly's public face as it was):** a change in a game (`Games/Morris.cs`) 2.9 to 3.2 s before the cut, 2.55 to 2.76 s
+after; in the save (`Save/SaveGame.cs`) 2.95 to 3.04 s, 2.50 to 2.65 s; in the player (`Play/Footing.cs`, still the game's
+assembly) 2.74 to 3.14 s, 2.39 to 2.69 s. The domain reload after any of them is 6.3 to 6.9 s either way, so a change
+costs about 9 s in the Editor before and after; the gain is the compiler holding the map, not the wait.
 
 ## Cutting a module into an assembly of its own (T111, T114: how the city was cut; the next follows it)
 
@@ -61,8 +86,9 @@ The decision behind this is ADR 0022 (`docs/design/adr/0022-*.md`); the measurem
    game (the city's boats) moves out to the game's side (`City/Game/CityBoats`) rather than becoming a face of its own.
 4. **What the game asks of the module** goes through a registered part: a scene part (the builders, `Editor/`) or a
    list in the world the game reads (`MenuRows.Debug`, the city's Debug row), never the game naming the module.
-5. **Seal it.** A row in `tools/work/rules/assemblies.mjs` (`Sealed`): the assembly, its folder and who may name it;
-   the lint fails anything else that names its types. Show it failing once.
+5. **Seal it.** Its row in `tools/work/modules.txt` (`assembly`, R17) holds its `.asmdef` (references, `Boat.Analyzers`, its
+   files in its folder); for a module the game may not name, a row in `tools/work/rules/assemblies.mjs` (`Sealed`): the
+   assembly, its folder and who may name it; the lint fails anything else that names its types. Show it failing once.
 6. **Say what a change runs.** `picked.mjs` (`CityLook` for the city) and how-we-work: a change only inside the module runs
    its own test project, the lint and its own pictures.
 7. **Check it once**, since files move: the game builds, the Editor's tests, the quick scripted run's number, the

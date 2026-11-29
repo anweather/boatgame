@@ -40,6 +40,7 @@ export function readPlan(text, map) {
       continue;
     }
     if (words[0] === 'place' && words.length === 3) { placed.push({ at: words[1], assembly: words[2] }); continue; }
+    if (words[0] === 'module' || words.length === 2) continue;
     throw new Error(`plan: a row is "assembly <name> <folder> <modules...>" or "place <path> <assembly>": ${l}`);
   }
   for (const a of assemblies) for (const u of [...a.plus, ...a.minus]) if (u !== '*' && !assemblies.some((b) => b.name === u)) throw new Error(`plan: ${a.name} references no such assembly ${u}`);

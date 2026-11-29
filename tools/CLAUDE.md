@@ -225,7 +225,7 @@ may pass its own `-save-folder`, never inside the player's folder (`refuseUserSa
 `unity/Builds/editor-saves`, which the Editor tools that save and load empty before and after
 (`clearEditorSaves`). Nothing copies, moves or deletes the player's folder any more; `work/own-saves.test.mjs` fails any
 tool that names it but `machine.mjs`, which names it only to refuse it; since T121 it also fails any game code but
-`Play/GameFolder.cs` that names `persistentDataPath` (a measurer's start option with no folder given takes
+`World/GameFolder.cs` that names `persistentDataPath` (a measurer's start option with no folder given takes
 `GameFolder.ForTool`: under the save folder a tool gave, else the Editor's own, else `tool-runs/` beside the build; before,
 `CityPassage` and `CityVisit` fell back to the player's folder), and any tool that starts the build but through
 `startGame` or `runGame` (which give it its own `-save-folder`). Unity's own bookkeeping in the build's
@@ -641,6 +641,27 @@ ends with a count a class and the number of classes.
   failure halves back to the first commit where it fails (`--unity` closes and opens this clone's Editor around each
   checkout and compiles). `tools/lib/stack.mjs`, `stack.test.mjs`.
 
+## The analyzers (R17)
+
+The game's own Roslyn analyzers, the lint's rules the compiler holds better (it knows each name's type, so a renamed
+`using` or an alias does not hide a read): `tools/analyzers/` (plain .NET, netstandard2.0, Microsoft.CodeAnalysis 4.3, the
+Roslyn of Unity 6.3), built by `dotnet build tools/analyzers -c Release`, which copies `Boat.Checks.dll` into
+`unity/Assets/Boat/Analyzers/` (committed; the build is deterministic, the same bytes from the same source). Unity hands it to
+every assembly that references `Boat.Analyzers` (that folder's `.asmdef`, not referenced by itself) or stands on one that
+does, `Assembly-CSharp` too, and the analyzers check only a `Boat.*` assembly (`Unity.Ours`), so every cut assembly lists it
+(the lint's `assembly` rule fails one that does not) and the game's own assembly is left to the lint. The DLL is not named
+as the `.asmdef` (Unity warns, and Burst then reads the analyzer as the assembly and fails on its references). Each is an
+error, so the Editor's compile fails on it:
+
+| Rule | What it holds | The lint's rule it takes over |
+|---|---|---|
+| `BOAT001` | no read of Unity's `Time`, `DateTime.Now`, a `Stopwatch`, `WaitForSecondsRealtime` or `Environment.TickCount` but in `World/GameClock.cs` and `World/Cost.cs` (D17) | `clock` (still the lint's in the game's assembly) |
+| `BOAT002` | no field of a MonoBehaviour or ScriptableObject set from a new engine object, a `Find`, a `Load`, `Instantiate`, `Camera.main`, `Application`, `Screen`, `QualitySettings` or `SystemInfo` (T33) | `initializer` |
+| `BOAT003` | a MonoBehaviour or ScriptableObject is the one of its file and named as the file, and not nested ("level0 is corrupted") | none: `unity/CLAUDE.md`'s rule, held by nothing before |
+| `BOAT004` | every `Update`, `LateUpdate`, `FixedUpdate` and `OnGUI` of a MonoBehaviour opens with `using var cost = Cost.Of(...)` | none: `unity/CLAUDE.md`'s rule |
+
+The comment rule stays the lint's: the compiler does not know a new line from an old one.
+
 ## Without Unity (T08)
 
 `dotnet test core` (from the repo's root, .NET 8 or later):
@@ -651,7 +672,7 @@ ends with a count a class and the number of classes.
   `Land/FootprintBook.cs`, `Life/BirdKind.cs`, `Colony.cs`, `Shoal.cs` (T12), `FishingLine.cs` (B293), `LineFish.cs`, `FishingGrounds.cs`, `FishSigns.cs`, `HandLine.cs`, `FishFight.cs`, `CaughtFish.cs` (G03),
   `Boats/IBody.cs`, `Sail.cs`, `Oars.cs`, `Motor.cs`, `Anchor.cs`, `Berth.cs` (T13),
   `Boats/HullWater.cs`, `Bilge.cs`, `Sea/ISeaSurface.cs`, `OpenSea.cs` (T14),
-  `Boats/BoatWeight.cs`, `BoatStep.cs` (T15), `Sea/WindGusts.cs`, `StartingWind.cs` (T16), `World/World.cs` (W02), `World/Seeded.cs` (the one seeded hash, B169), `Sea/Air.cs` (the one air, B166), `Sea/WeatherHere.cs` and `Sea/CloudNoise.cs` (the weather a sailor feels and the clouds' noise tables, out of `Sky`, B172), `Save/SaveGame.cs`, `ISaveStore.cs`, `ISaveFormat.cs`, `FileSaveStore.cs`, `MemorySaveStore.cs`, `SaveJson.cs`, `Grisu.cs`, `Land/LooseSaved.cs`, `FlaxPull.cs` (the save, B173) and
+  `Boats/BoatWeight.cs`, `BoatStep.cs` (T15), `Sea/WindGusts.cs`, `StartingWind.cs` (T16), `World/World.cs` (W02), `World/Seeded.cs` (the one seeded hash, B169), `Sea/Air.cs` (the one air, B166), `Sea/WeatherHere.cs` and `Sea/CloudNoise.cs` (the weather a sailor feels and the clouds' noise tables, out of `Sky`, B172), `Save/SaveGame.cs`, `ISaveStore.cs`, `ISaveFormat.cs`, `FileSaveStore.cs`, `MemorySaveStore.cs`, `SaveJson.cs`, `Grisu.cs`, `Save/LooseSaved.cs`, `FlaxPull.cs` (the save, B173) and
   `Editor/WeatherTables.cs` where they are, with `core/UnityMath/` in place of
   Unity's `Vector2`, `Vector3`, `Vector4`, `Quaternion`, `Matrix4x4`, `Mathf` and `Color`
   (Unity's own formulas);

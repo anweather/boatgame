@@ -54,7 +54,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     readonly NetworkVariable<double> canoeLumpsAt = new(double.NaN);
 
     NetworkList<LooseShared> loose;
-    NetworkList<FlaxPull> pulls;
+    NetworkList<ForceNetworkSerializeByMemcpy<FlaxPull>> pulls;
     NetworkList<HeapShared> heaps;
     int heapsShared = -1;
     readonly System.Collections.Generic.HashSet<int> listed = new();
@@ -66,7 +66,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
         Instance = this;
         Shared.Send = this;
         loose = new NetworkList<LooseShared>();
-        pulls = new NetworkList<FlaxPull>();
+        pulls = new NetworkList<ForceNetworkSerializeByMemcpy<FlaxPull>>();
         heaps = new NetworkList<HeapShared>();
     }
 
@@ -371,7 +371,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
                     || Mathf.Abs(now.flame - was.flame) > 0.02f || (now.flame > 0f) != (was.flame > 0f)) loose[i] = now;
             }
         bool pulled = pulls.Count == Flax.Pulls.Count;
-        for (int i = 0; pulled && i < pulls.Count; i++) pulled = pulls[i].Equals(Flax.Pulls[i]);
+        for (int i = 0; pulled && i < pulls.Count; i++) pulled = pulls[i].Value.Equals(Flax.Pulls[i]);
         if (pulled) return;
         pulls.Clear();
         foreach (var p in Flax.Pulls) pulls.Add(p);
@@ -389,10 +389,10 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
         }
         things.FollowGone(listed);
         bool pulled = pulls.Count == Flax.Pulls.Count;
-        for (int i = 0; pulled && i < pulls.Count; i++) pulled = pulls[i].Equals(Flax.Pulls[i]);
+        for (int i = 0; pulled && i < pulls.Count; i++) pulled = pulls[i].Value.Equals(Flax.Pulls[i]);
         if (pulled) return;
         Flax.Pulls.Clear();
-        foreach (var p in pulls) Flax.Pulls.Add(p);
+        foreach (var p in pulls) Flax.Pulls.Add(p.Value);
     }
 
     void Update()

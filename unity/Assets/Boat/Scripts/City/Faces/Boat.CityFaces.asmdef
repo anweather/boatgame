@@ -1,7 +1,7 @@
 {
     "name": "Boat.CityFaces",
     "rootNamespace": "",
-    "references": ["Boat.World", "Boat.IslandMaker"],
+    "references": ["Boat.World", "Boat.IslandMaker", "Boat.Analyzers"],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

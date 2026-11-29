@@ -1,8 +1,6 @@
-using Unity.Netcode;
-
 // A bundle pulled from a stand of flax (B09): the island, the stand and when; shared byte for byte and kept in a save.
 [System.Serializable]
-public struct FlaxPull : INetworkSerializeByMemcpy, System.IEquatable<FlaxPull>
+public struct FlaxPull : System.IEquatable<FlaxPull>
 {
     public long island;
     public int stand;

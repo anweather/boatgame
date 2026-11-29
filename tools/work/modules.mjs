@@ -15,7 +15,7 @@ const usage = `node tools/work/modules.mjs                the report: each modul
 node tools/work/modules.mjs <base>         the modules (and layers) the branch's changes touch since base
 node tools/work/modules.mjs --known        the reaches the map does not allow today, as tools/work/modules-known.txt holds them (the curator's)
 node tools/work/modules.mjs --reaches <from> [to]   every reach out of a module (into one), with file and lines
-node tools/work/modules.mjs --assemblies <plan> [--crossings <assembly>|moves] [--into <assembly>]   a plan of assemblies over the map (T118): each one's files, references,
+node tools/work/modules.mjs --assemblies [<plan>] [--crossings <assembly>|moves] [--into <assembly>]   a plan of assemblies over the map (T118; tools/work/modules.txt's own assembly rows when none is named, R17): each one's files, references,
                                       upward crossings, files to move, packages and what recompiles with it; with --crossings every crossing out of one (moves: the files
                                       that change folder), with --into every type named in one from the others
   --since <date>   count the history (churn, cost) from this date (git's --since), default all of it`;
@@ -46,7 +46,7 @@ if (args[0] === '--reaches') {
 }
 
 if (args[0] === '--assemblies') {
-  const plan = readPlan(readFileSync(path.resolve(args[1]), 'utf8'), map);
+  const plan = readPlan(readFileSync(args[1] && !args[1].startsWith('--') ? path.resolve(args[1]) : path.join(root, 'tools', 'work', 'modules.txt'), 'utf8'), map);
   console.log(planText(planReport(files, map, plan), { crossingsOf: opt('--crossings'), into: opt('--into') }));
   process.exit(0);
 }

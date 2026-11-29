@@ -1,12 +1,10 @@
-using Unity.Netcode;
-
 // A chance moment (D23, B289): its kind, its place and when its sign began on the shared clock, which is all that travels between players; and the budget it is kept to (no new one before quietUntil), the two saved with the game.
 public enum ChanceKind { None, Lightning, ChafedLine, BigSea, Bite }
 
 public enum ChanceEnd { None, Waiting, Happened, Passed }
 
 [System.Serializable]
-public struct ChanceMoment : INetworkSerializeByMemcpy, System.IEquatable<ChanceMoment>
+public struct ChanceMoment : System.IEquatable<ChanceMoment>
 {
     public int kind;
     public long place;
@@ -20,7 +18,7 @@ public struct ChanceMoment : INetworkSerializeByMemcpy, System.IEquatable<Chance
 }
 
 [System.Serializable]
-public struct ChanceShared : INetworkSerializeByMemcpy, System.IEquatable<ChanceShared>
+public struct ChanceShared : System.IEquatable<ChanceShared>
 {
     public ChanceMoment waiting;
     public double quietUntil;

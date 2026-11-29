@@ -39,7 +39,7 @@ test("no tool names the player's own save folder but to refuse it (T73)", () => 
 });
 
 const scripts = path.join(tools, '..', 'unity', 'Assets', 'Boat', 'Scripts');
-const gameAllowed = { 'Play/GameFolder.cs': "the run's own folder: the player's in a build with none given, as the player plays" };
+const gameAllowed = { 'World/GameFolder.cs': "the run's own folder: the player's in a build with none given, as the player plays" };
 
 export function gameNamers(root = scripts) {
   const found = [];

@@ -6,7 +6,7 @@ GameObjects, one player hosting.
 
 ## What is where
 
-- **The network's port** (B171, `../Play/Shared.cs`, the world's module): `Shared.Keeper` (alone, or the host: the
+- **The network's port** (B171, `../World/Shared.cs`, the world's module): `Shared.Keeper` (alone, or the host: the
   one who decides), `Shared.Me` (this player's number, 0 alone), `Shared.Joined`, `Shared.Together`, `Shared.Crew`
   (in a session and not the host), and `Shared.Send`, the sends the land makes (take, drop, lay, hang, stand, fit,
   pull, gather, haul, tow, scoop, shelve, stamp, washed up, the mast's take, drop and step, the bell, the switches,

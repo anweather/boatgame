@@ -9,7 +9,7 @@ import { farFindings, bendFindings, screenFindings, MostFarPixelReads } from './
 import { readRows, layerOf } from './rules/layers.mjs';
 import { blanked } from './rules/csharp.mjs';
 import { reachFindings } from './rules/modules.mjs';
-import { sealedFindings } from './rules/assemblies.mjs';
+import { sealedFindings, cutFindings } from './rules/assemblies.mjs';
 
 export { blanked };
 
@@ -22,6 +22,8 @@ branch left origin/u1-sailing-test), or with --staged in what is about to be com
 Rules:
   assembly     a sealed assembly's types (tools/work/rules/assemblies.mjs: the city's look, Scripts/City/Look/) named only
                by the folders its row allows (T111)
+               and each cut assembly held to its row in tools/work/modules.txt: its .asmdef's references, Boat.Analyzers,
+               its files in its folder (R17)
   comment      no comments in C# or shader code (the game's, unity/Assets/Boat, and the .NET build's, core/), but for
                one at the top of the file, above its first type
   clock        the game tells the time by GameClock (D17): no direct read of Unity's Time, real time, DateTime.Now
@@ -52,7 +54,7 @@ const clockFree = [
   { path: scripts + 'World/GameClock.cs', why: 'the clock itself' },
   { path: 'core/Islands/', line: /\bStopwatch\b/, why: "the island tool's own timings, outside the game (the chart's cost, H10)" },
   { path: scripts + 'Play/PauseMenu.cs', why: 'the menu' },
-  { path: scripts + 'Play/Settings.cs', why: 'the menu' },
+  { path: scripts + 'World/Settings.cs', why: 'the menu' },
   { path: scripts + 'Play/FrameMeter.cs', why: 'the frame meter' },
   { path: scripts + 'World/Cost.cs', why: 'the cost lines' },
   { path: scripts + 'Play/FramePhases.cs', why: "the frame meter's phases of a frame" },
@@ -262,6 +264,13 @@ function main() {
   const sealed = sealedFindings(new Map([...texts].filter(([p]) => /^unity\/Assets\/Boat\/(Scripts|Editor)\//.test(p))));
   errors.push(...sealed.errors);
   console.log(`the sealed assemblies (tools/work/rules/assemblies.mjs, T111): ${sealed.types} types, ${sealed.errors.length} named from outside`);
+  const asmdefs = new Map();
+  for (const p of (staged ? git('ls-files') : git('ls-files', '--cached', '--others', '--exclude-standard')).split('\n').filter((x) => x.startsWith('unity/Assets/Boat/') && x.endsWith('.asmdef'))) {
+    try { asmdefs.set(p, staged ? git('show', ':' + p) : readFileSync(join(root, p), 'utf8')); } catch { }
+  }
+  const cut = cutFindings(new Map([...texts].filter(([p]) => /^unity\/Assets\/Boat\/(Scripts|Editor)\//.test(p))), asmdefs, readFileSync(join(root, 'tools', 'work', 'modules.txt'), 'utf8'));
+  errors.push(...cut.errors);
+  console.log(`the cut assemblies (tools/work/modules.txt's rows with an .asmdef, R17): ${cut.cut.length} (${cut.cut.join(', ')}), ${cut.errors.length} not as their rows say`);
   const screen = screenFindings([...texts].filter(([p]) => p.startsWith('unity/Assets/Boat/')), (p) => layerOf(p, layerRows));
   errors.push(...screen.errors);
   for (const w of screen.warnings) console.log('warning: ' + w);

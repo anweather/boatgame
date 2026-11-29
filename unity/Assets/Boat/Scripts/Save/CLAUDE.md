@@ -39,7 +39,10 @@ puts the world back from it.
   save's field is empty, which `ChartSaved.Parse` reads as `Empty`, a new chart (`ChartKept` says whether the save
   held one). `SaveGameTests.TheCrewsChartIsAFieldOfTheSaveAndAnOlderSavesIsANewChart`. Nothing in the game fills it
   or reads it yet: the menu's save and load of the chart are H11's.
-- `LooseSaved` (`Land/LooseSaved.cs`) and `FlaxPull` (`Land/FlaxPull.cs`) are in the core too.
+- `LooseSaved` (`Save/LooseSaved.cs`) and `FlaxPull` (`Save/FlaxPull.cs`) are in the core too.
+- **An assembly of its own, `Boat.Save` (R17):** on `Boat.World` only. `LooseSaved`, `FlaxPull` (from `Land/`) and
+  `OldSaves` (from `Play/`) moved in. `FlaxPull` carries no Netcode marker: the network keeps its list as
+  `ForceNetworkSerializeByMemcpy<FlaxPull>` (`Net/NetWorld.cs`), the same bytes on the wire.
 
 A new field: add it to `SaveGame` (or its parts) at the end, raise `Version`, bring older saves
 up in `Upgraded`, add the version to `SaveGameTests.OldSave` and `Expected`, and a line to

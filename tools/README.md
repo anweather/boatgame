@@ -16,3 +16,4 @@ backlog's "checks, in layers" (`docs/work/how-we-work.md`). Run them from the re
 | `loop/` | the loop prototype, played by the computer and by hand |
 | `nature/` | the field guide's page |
 | `telemetry/` | what agent work cost, as commit trailers |
+| `analyzers/` | the game's own Roslyn analyzers, the lint's rules held by Unity's compiler (R17) |

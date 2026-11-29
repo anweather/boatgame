@@ -17,6 +17,7 @@ export function readMap(text) {
       order.push(name);
       continue;
     }
+    if (words[0] === 'assembly' || words[0] === 'place') continue;
     if (words.length !== 2) throw new Error(`tools/work/modules.txt: a row is a path and a module: ${l}`);
     rows.push({ at: words[0], module: words[1] });
   }

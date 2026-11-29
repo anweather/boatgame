@@ -16,15 +16,15 @@
     <GameModuleFile Include="$(MSBuildThisFileDirectory)UnityMath/Vector2Int.cs"     Module="world" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)UnityMath/Vector3.cs"        Module="world" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)UnityMath/Vector4.cs"        Module="world" />
-    <GameModuleFile Include="$(Game)Boats/BoatPace.cs"                               Module="world" />
-    <GameModuleFile Include="$(Game)IslandMaker/CityNames.cs"                        Module="world" />
-    <GameModuleFile Include="$(Game)Play/SaveFolder.cs"                              Module="world" />
-    <GameModuleFile Include="$(Game)Sea/ChanceBook.cs"                               Module="world" />
-    <GameModuleFile Include="$(Game)Sea/ChanceMoment.cs"                             Module="world" />
-    <GameModuleFile Include="$(Game)Sea/GameDay.cs"                                  Module="world" />
-    <GameModuleFile Include="$(Game)Sea/PaceRecord.cs"                               Module="world" />
+    <GameModuleFile Include="$(Game)World/BoatPace.cs"                               Module="world" />
+    <GameModuleFile Include="$(Game)World/ChanceBook.cs"                             Module="world" />
+    <GameModuleFile Include="$(Game)World/ChanceMoment.cs"                           Module="world" />
+    <GameModuleFile Include="$(Game)World/CityNames.cs"                              Module="world" />
+    <GameModuleFile Include="$(Game)World/GameDay.cs"                                Module="world" />
     <GameModuleFile Include="$(Game)World/KeptDoors.cs"                              Module="world" />
     <GameModuleFile Include="$(Game)World/KeptGround.cs"                             Module="world" />
+    <GameModuleFile Include="$(Game)World/PaceRecord.cs"                             Module="world" />
+    <GameModuleFile Include="$(Game)World/SaveFolder.cs"                             Module="world" />
     <GameModuleFile Include="$(Game)World/Seeded.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/World.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)Sea/BeachPlants.cs"                              Module="landplan" />
@@ -180,12 +180,12 @@
     <GameModuleFile Include="$(Game)Chart/ChartSaved.cs"                             Module="chart" />
     <GameModuleFile Include="$(Game)Chart/ChartSettings.cs"                          Module="chart" />
     <GameModuleFile Include="$(Game)Chart/ChartSpan.cs"                              Module="chart" />
-    <GameModuleFile Include="$(Game)Land/FlaxPull.cs"                                Module="save" />
-    <GameModuleFile Include="$(Game)Land/LooseSaved.cs"                              Module="save" />
     <GameModuleFile Include="$(Game)Save/FileSaveStore.cs"                           Module="save" />
+    <GameModuleFile Include="$(Game)Save/FlaxPull.cs"                                Module="save" />
     <GameModuleFile Include="$(Game)Save/Grisu.cs"                                   Module="save" />
     <GameModuleFile Include="$(Game)Save/ISaveFormat.cs"                             Module="save" />
     <GameModuleFile Include="$(Game)Save/ISaveStore.cs"                              Module="save" />
+    <GameModuleFile Include="$(Game)Save/LooseSaved.cs"                              Module="save" />
     <GameModuleFile Include="$(Game)Save/MemorySaveStore.cs"                         Module="save" />
     <GameModuleFile Include="$(Game)Save/SaveGame.cs"                                Module="save" />
     <GameModuleFile Include="$(Game)Save/SaveJson.cs"                                Module="save" />

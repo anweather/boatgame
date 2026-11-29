@@ -22,6 +22,9 @@ crossing**, which the compiler would refuse. Only C# counts: a shader's include 
 
 ## Where it stands
 
+**Since R17 (round 1, 2026-11-29)** the plan's `assembly` and `place` rows are in `tools/work/modules.txt` itself and
+`node tools/work/modules.mjs --assemblies` reads them there; `plan.txt` is kept as the study measured it.
+
 - 661 C# files under `unity/Assets/Boat/Scripts` and `Editor` (`git ls-files unity/Assets/Boat/Scripts unity/Assets/Boat/Editor | grep -c '\.cs$'`); 555 of them under `Scripts/`, of which 92 are in the five assemblies
   T111 and T114 cut (`Boat.World`, `Boat.IslandMaker`, `Boat.CityLook`, `Boat.CityFaces`, `Boat.CityScene`) and 463
   outside them: 440 in `Assembly-CSharp` and the modules' 23 scene parts (`Scripts/*/Editor/`) in `Assembly-CSharp-Editor`.

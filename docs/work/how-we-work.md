@@ -363,6 +363,18 @@ golden views. The look is an assembly of its own (`Boat.CityLook`) that only `Sc
 `assembly` rule, `tools/work/rules/assemblies.mjs`). A builder who must touch a file outside it for a look says so first.
 The way it is done, kind by kind: the `city-kind` skill.
 
+## A round of the code split (R07, T118's map; R17 the first)
+
+A round cuts one or two layers of the game into assemblies of their own, bottom up, by `docs/design/studies/T118/README.md`
+("The rounds, in order"). It is a Unity task with the round's base proof: compile, build, the Editor's tests, the quick
+scripted run's hash the same, `node tools/check/test-projects.mjs --write` then `--check` and `dotnet build core -c Release`
+when files moved, the lint, and the compile time (the Editor's `Tundra build success` line) for a one-line change in the
+round's assembly and in the player, before and after. A file moves with its `.meta` by `git mv`, its paths in
+`core/World/World.csproj`, `tools/work/layers.txt` and the docs in the same commit. The assembly's row is in
+`tools/work/modules.txt` (the `assembly` rows); once its folder holds the `.asmdef` the lint holds it to the row
+(`tools/work/rules/assemblies.mjs`: its references, `Boat.Analyzers`, its files in its folder; an upward crossing the compiler refuses), and the
+game's analyzers check it (`tools/CLAUDE.md`, "The analyzers").
+
 ## The checks, in layers (the user, 2026-11-17)
 
 No single check catches everything, and running every check on every task

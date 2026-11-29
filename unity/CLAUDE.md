@@ -26,20 +26,21 @@ detail is in `docs/` beside this file until it is split into subfolders
 | `Scripts/Boats/` | boat stats, hulls, sail, oars, rudder, anchor, lashing | `Assets/Boat/Scripts/Boats/CLAUDE.md` |
 | `Scripts/Play/` | the player and its hands, the menu, the aim ring | `Assets/Boat/Scripts/Play/CLAUDE.md` |
 | | saves, settings, playtest notes | `Assets/Boat/Scripts/Play/CLAUDE.md` |
-| `Scripts/Save/` | the save as a plain snapshot, its stores and its text | `Assets/Boat/Scripts/Save/CLAUDE.md` |
+| `Scripts/Save/` | the save as a plain snapshot, its stores and its text, the loose things' and the flax's records in it; an assembly of its own, `Boat.Save` (R17) | `Assets/Boat/Scripts/Save/CLAUDE.md` |
 | | the measurers and the frame meter | `../tools/CLAUDE.md` |
-| `Scripts/Goals/` | the gameplay loop's rules: deeds, asks, the board, coins and their hoards, stalls, hirelings (D25) | `Assets/Boat/Scripts/Goals/CLAUDE.md` |
-| `Scripts/Patches/` | patches: wet, heat and fire on a thing's surface in small squares, no rolls (D38) | `Assets/Boat/Scripts/Patches/CLAUDE.md` |
+| `Scripts/Goals/` | the gameplay loop's rules: deeds, asks, the board, coins and their hoards, stalls, hirelings (D25); an assembly of its own, `Boat.Goals` (R17) | `Assets/Boat/Scripts/Goals/CLAUDE.md` |
+| `Scripts/Patches/` | patches: wet, heat and fire on a thing's surface in small squares, no rolls (D38); an assembly of its own, `Boat.Patches` (R17) | `Assets/Boat/Scripts/Patches/CLAUDE.md` |
 | `Scripts/Chart/` | the crew's chart: what is found and how well, its span redrawn smaller as the known world grows, drawn on bark cloth (H10) | `Assets/Boat/Scripts/Chart/CLAUDE.md` |
 | `Scripts/City/` | a great city in play: its own scene, its streets and quay from its plan (C38); its look an assembly of its own, `Boat.CityLook` (`City/Look/`, T111), drawn on the city's workbench | `Assets/Boat/Scripts/City/CLAUDE.md` |
-| `Scripts/World/` | the world's size and wrap, the one seeded hash: an assembly of its own, `Boat.World` (T111) | `Assets/Boat/Scripts/City/CLAUDE.md` |
+| `Scripts/World/` | the world's size and wrap, the one seeded hash, the clock and the cost lines, the player's settings and the game's folders, the crew's face (`Crews`, `Shared`), the sounds asked for by name, the chance moments, the city names: an assembly of its own, `Boat.World` (T111, R17), which every other stands on | `Assets/Boat/Scripts/City/CLAUDE.md` |
 | `Scripts/IslandMaker/` | islands from recipes and biomes, each with a landing (D26); an assembly of its own, `Boat.IslandMaker` (T111), its game-facing files in `Scripts/MadeIslands/` | `Assets/Boat/Scripts/IslandMaker/CLAUDE.md` |
-| `Scripts/Games/` | the games played with friends: the game post's round, the race, hide and seek, the sandcastle contest, tug of war, echo, the throw, the shy | `Assets/Boat/Scripts/Games/CLAUDE.md` |
-| `Scripts/Talk/` | people who speak: who they are, how talk starts and ends with no button, their lines in their city's voice, asks said aloud, the way (D50); their households, trades and days hour by hour with reasons, and the asks their needs make (K31) | `Assets/Boat/Scripts/Talk/CLAUDE.md` |
+| `Scripts/Games/` | the games played with friends: the game post's round, the race, hide and seek, the sandcastle contest, tug of war, echo, the throw, the shy; an assembly of its own, `Boat.Games` (R17) | `Assets/Boat/Scripts/Games/CLAUDE.md` |
+| `Scripts/Talk/` | people who speak: who they are, how talk starts and ends with no button, their lines in their city's voice, asks said aloud, the way (D50); their households, trades and days hour by hour with reasons, and the asks their needs make (K31); an assembly of its own, `Boat.Talk` (R17) | `Assets/Boat/Scripts/Talk/CLAUDE.md` |
 | `Scripts/Life/` | birds, fish, the reef's growth | `Assets/Boat/Scripts/Life/CLAUDE.md` |
 | `Scripts/Look/` | shapes and textures from numbers, the players' body | `Assets/Boat/Scripts/Life/CLAUDE.md`, `Assets/Boat/Scripts/Play/CLAUDE.md` |
 | `Scripts/Sound/` | every sound, made from numbers; the sound meter | `Assets/Boat/Scripts/Sound/CLAUDE.md` |
 | `Scripts/Net/` | playing together, the voices | `Assets/Boat/Scripts/Net/CLAUDE.md` |
+| `Analyzers/` | the game's own Roslyn analyzers (R17): `Boat.Checks.dll`, built from `../tools/analyzers/`, checking the `Boat.*` assemblies, each of which references `Boat.Analyzers` | `../tools/CLAUDE.md`, "The analyzers" |
 | `Shaders/` | each shader is listed in its area's file | |
 | `Editor/` | `SailingTestBuilder` (**Boat > Build Sailing Test**), which lays the scene parts each module keeps in its own `Editor` folder (R02), and the tests | `docs/editor-driving.md` |
 

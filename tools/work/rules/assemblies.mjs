@@ -1,5 +1,7 @@
-// The game's sealed assemblies (T111, the user: "build and test independently"): a folder with an assembly definition named in Sealed holds a part of the game the rest of the game may not name but from the folders the row allows (the city's own code, which lays it through its scene's part, and for the city's scene the scene builder and its tests, the scene's part: T114), so a change inside it cannot break a file outside; the compiler already stops the assembly naming the game, and this stops the game naming it. Every type a sealed folder defines, named by a game file under unity/Assets/Boat outside the row's own and allowed folders, is an error.
+// The game's sealed assemblies (T111, the user: "build and test independently"): a folder with an assembly definition named in Sealed holds a part of the game the rest of the game may not name but from the folders the row allows (the city's own code, which lays it through its scene's part, and for the city's scene the scene builder and its tests, the scene's part: T114), so a change inside it cannot break a file outside; the compiler already stops the assembly naming the game, and this stops the game naming it. Every type a sealed folder defines, named by a game file under unity/Assets/Boat outside the row's own and allowed folders, is an error. And every cut assembly (R17: a row of tools/work/modules.txt whose folder holds its .asmdef) is held to its row: its .asmdef references no more than the row lets it (no package it does not list: no Netcode outside Net), it references Boat.Analyzers, and every file of it lies in its folder and no other file does (an upward crossing is the compiler's to refuse: the scanner reads some names as types that are not, CityPaving's constant PathStep).
 import { typesDefined, namedTypes } from '../../lib/picked.mjs';
+import { readMap, boat } from './modules.mjs';
+import { readPlan, planReport } from './assembly-plan.mjs';
 
 export const Sealed = [
   { assembly: 'Boat.CityLook', folder: 'unity/Assets/Boat/Scripts/City/Look/', allowed: ['unity/Assets/Boat/Scripts/City/'] },
@@ -30,4 +32,33 @@ export function sealedFindings(files, sealed = Sealed) {
     }
   }
   return { errors, types };
+}
+
+export const Analyzers = 'Boat.Analyzers';
+
+export function cutFindings(files, asmdefs, mapText) {
+  const map = readMap(mapText);
+  const plan = readPlan(mapText, map);
+  const report = planReport(new Map([...files].filter(([p]) => p.endsWith('.cs'))), map, plan);
+  const errors = [];
+  const cut = [];
+  for (const a of plan.assemblies) {
+    if (!a.home) continue;
+    const at = `${boat}${a.home}${a.name}.asmdef`;
+    const text = asmdefs.get(at);
+    if (text === undefined) continue;
+    cut.push(a.name);
+    let def;
+    try { def = JSON.parse(text); } catch { errors.push(`${at}: assembly: not JSON`); continue; }
+    if (def.name !== a.name) errors.push(`${at}: assembly: named ${def.name}, its row in tools/work/modules.txt says ${a.name}`);
+    const may = plan.refs.get(a.name);
+    const refs = def.references ?? [];
+    const beyond = refs.filter((r) => r !== Analyzers && !may.has(r));
+    if (beyond.length) errors.push(`${at}: assembly: references ${beyond.join(', ')}, beyond what its row in tools/work/modules.txt lets it (${[...may].join(', ') || 'nothing'}; a package only where its row lists it, R17: no Netcode outside Net)`);
+    if (!refs.includes(Analyzers)) errors.push(`${at}: assembly: does not reference ${Analyzers}, so the game's analyzers do not check it (R17)`);
+    const row = report.rows.get(a.name);
+    for (const f of row.moveIn) errors.push(`${boat}${f}: assembly: of ${a.name} by tools/work/modules.txt but outside its folder ${a.home}: move it in (git mv with its .meta)`);
+    for (const f of row.swallowed) errors.push(`${boat}${f.split(' ')[0]}: assembly: inside ${a.name}'s folder ${a.home} but of ${f.split(' ')[1].slice(1, -1)}: move it out, or give its folder an .asmref`);
+  }
+  return { errors, cut };
 }
