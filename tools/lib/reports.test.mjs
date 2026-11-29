@@ -46,7 +46,7 @@ test('the thirty-second run: two players, the rudder hard over, the blade drawn 
     'host sees 2 players, client sees 2',
     "the host's rudder with the joiner at the tiller: 35 degrees (35 is hard over)",
     "the raft's blade as drawn (+ trailing edge to starboard): the host's 35.0 deg at rudder 35, the joiner's copy 35.0 deg at rudder 35 (B36)",
-    "the two copies at 23 moments, 46 boat and 41 player comparisons (31 of the players moving steadily, held within 0.25 s of the host's way): boats at most 0.54 m (Log raft at 18.7 s), headings 2.7 degrees (Log raft at 11.6 s), rudders 0 degrees, players 0.09 m (player 0 at 9.6 s), the hour 0.000 h; agree (limits 2 m, 10 and 10 degrees, 0.05 h)",
+    "the two copies at 22 moments, 44 boat and 41 player comparisons (31 of the players moving steadily, held within 0.25 s of the host's way): boats at most 0.54 m (Log raft at 18.7 s), headings 2.7 degrees (Log raft at 11.6 s), rudders 0 degrees, players 0.09 m (player 0 at 9.6 s), the hour 0.000 h; agree (limits 2 m, 10 and 10 degrees, 0.05 h)",
   ]);
   assert.equal(reports.compare(host, client).ok, true);
 });
@@ -432,4 +432,24 @@ test('the night with two players: one lying keeps the plain pace, both lying it 
   assert.ok(r.includes('sleep: both lying: the world ran 14.0 s in 0.5 s of the shared clock (28.0 times)'), r.join('\n'));
   assert.ok(r.some((l) => l.startsWith('sleep: the host stood; passing ended by 3 s')), r.join('\n'));
   assert.ok(r.includes('sleep: at 6 moments of the shared clock the two machines\' hours at most 0.010 h apart'), r.join('\n'));
+});
+
+test("the joiner's first report, before it has the host's clock (clock 0), is left out: its raft where its own start left it (C80)", () => {
+  const raftAt = (x) => `| Log raft at (${x.toFixed(2)},0.20,0.00) water=0.10 heading=0 rudder=0 roll=0.0 blade=0.0`;
+  const host = [0, 1, 2, 3, 4, 5].map((c) => `clock=${c.toFixed(2)} hour=7.000 ${raftAt(1000)} | player 0 (me) at (1000.00,1.60,0.00) on Log raft`).join('\n');
+  const client = [0, 2, 3, 3.5].map((c) => `clock=${c.toFixed(2)} hour=7.000 ${raftAt(c === 0 ? 0 : 1000)} | player 0 at (1000.00,1.60,0.00) on Log raft`).join('\n');
+  const r = reports.agree(host, client);
+  assert.equal(r.ok, true, r.lines[0]);
+  assert.ok(r.worst.boat.v < 1, `${r.worst.boat.v}`);
+});
+
+test('the doors the joiner pushed while the host was away are open on both, or the run fails (C80)', () => {
+  const doors = Array.from({ length: 10 }, (_, i) => 100 + i);
+  const crew = `CITY DOORS TWO away check the crew member's:${doors.map((d) => ` ${d} open`).join('')}`;
+  const kept = doors.map((d) => `CITY DOOR ${d} swung open by a crew member at the city by (101146, 24585), kept by the host, whose doors there are not made (1 kept)`).join('\n');
+  const host = (last) => `${kept}\nCITY DOORS TWO away check the host's:${doors.map((d, i) => ` ${d} ${i === 9 ? last : 'open'}`).join('')}`;
+  assert.ok(!reports.cityAway({ host: host('open'), client: crew }).some((l) => l.startsWith('FAIL')));
+  const shut = reports.cityAway({ host: host('shut'), client: crew });
+  assert.ok(shut.some((l) => l.startsWith('FAIL')));
+  assert.match(shut.at(-2), /9 of 10 open on both machines \(109: open on the joiner, shut on the host\)/);
 });

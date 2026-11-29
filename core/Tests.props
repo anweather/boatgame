@@ -21,6 +21,7 @@
   <ItemGroup>
     <BoatTest Include="$(CoreTests)SaveFolderTests.cs" Project="world" />
     <BoatTest Include="$(CoreTests)SeededTests.cs" Project="world" />
+    <BoatTest Include="$(CoreTests)KeptDoorsTests.cs" Project="world" />
     <BoatTest Include="$(CoreTests)UnityMathTests.cs" Project="world" />
     <BoatTest Include="$(EditorTests)BeachPlantTests.cs" Project="landplan" />
     <BoatTest Include="$(EditorTests)ForestIslandTests.cs" Project="landplan" />

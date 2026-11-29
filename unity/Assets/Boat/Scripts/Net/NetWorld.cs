@@ -108,14 +108,14 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     public void Switch(int kind) => SwitchRpc(kind);
     public void SwitchSound(int kind) => SwitchSoundRpc(kind);
     public void Deed(int deed, float hour, Vector2 place) => DeedRpc(deed, hour, place);
-    public void Door(int doorway, bool open, int under) => DoorRpc(doorway, open, under);
-    public void DoorSwung(int doorway, bool open, int under) => DoorSwungRpc(doorway, open, under);
+    public void Door(Vector2 city, int doorway, bool open, int under) => DoorRpc(city, doorway, open, under);
+    public void DoorSwung(Vector2 city, int doorway, bool open, int under) => DoorSwungRpc(city, doorway, open, under);
 
     [Rpc(SendTo.Server)]
-    public void DoorRpc(int doorway, bool open, int under) => Shared.Doors?.AskedHere(doorway, open, under);
+    public void DoorRpc(Vector2 city, int doorway, bool open, int under) => Shared.DoorAsked(city, doorway, open, under);
 
     [Rpc(SendTo.NotServer)]
-    public void DoorSwungRpc(int doorway, bool open, int under) => Shared.Doors?.Shown(doorway, open, under);
+    public void DoorSwungRpc(Vector2 city, int doorway, bool open, int under) => Shared.DoorShown(city, doorway, open, under);
 
     [Rpc(SendTo.Server)]
     public void StrikeRpc(double stamp, RpcParams rpc = default)

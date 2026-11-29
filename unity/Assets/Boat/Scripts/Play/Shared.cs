@@ -36,12 +36,13 @@ public interface ISharedWorld
     void Switch(int kind);
     void SwitchSound(int kind);
     void Deed(int deed, float hour, Vector2 place);
-    void Door(int doorway, bool open, int under);
-    void DoorSwung(int doorway, bool open, int under);
+    void Door(Vector2 city, int doorway, bool open, int under);
+    void DoorSwung(Vector2 city, int doorway, bool open, int under);
 }
 
 public interface ISharedDoors
 {
+    bool Holds(Vector2 city);
     void AskedHere(int doorway, bool open, int under);
     void Shown(int doorway, bool open, int under);
 }
@@ -84,8 +85,8 @@ public sealed class Alone : ISharedWorld
     public void Switch(int kind) { }
     public void SwitchSound(int kind) { }
     public void Deed(int deed, float hour, Vector2 place) { }
-    public void Door(int doorway, bool open, int under) { }
-    public void DoorSwung(int doorway, bool open, int under) { }
+    public void Door(Vector2 city, int doorway, bool open, int under) { }
+    public void DoorSwung(Vector2 city, int doorway, bool open, int under) { }
 }
 
 public static class Shared
@@ -109,6 +110,26 @@ public static class Shared
     public static bool Crew => Send.Together && !Send.Host;
 
     public static ISharedDoors Doors;
+
+    public static readonly KeptDoors DoorsKept = new();
+
+    public static void DoorAsked(Vector2 city, int doorway, bool open, int under)
+    {
+        if (Doors != null && Doors.Holds(city))
+        {
+            Doors.AskedHere(doorway, open, under);
+            return;
+        }
+        DoorsKept.Keep(city, doorway, open, under);
+        Send.DoorSwung(city, doorway, open, under);
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY DOOR {0} swung {1} by a crew member at the city by ({2:0}, {3:0}), kept by the host, whose doors there are not made ({4} kept)", doorway, open ? "open" : "shut", city.x, city.y, DoorsKept.Count));
+    }
+
+    public static void DoorShown(Vector2 city, int doorway, bool open, int under)
+    {
+        if (Doors != null && Doors.Holds(city)) Doors.Shown(doorway, open, under);
+        else DoorsKept.Keep(city, doorway, open, under);
+    }
 
     public static System.Func<int> IslandsHere;
     public static System.Action<int> IslandsFollow;

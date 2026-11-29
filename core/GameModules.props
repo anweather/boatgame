@@ -23,6 +23,7 @@
     <GameModuleFile Include="$(Game)Sea/ChanceMoment.cs"                             Module="world" />
     <GameModuleFile Include="$(Game)Sea/GameDay.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)Sea/PaceRecord.cs"                               Module="world" />
+    <GameModuleFile Include="$(Game)World/KeptDoors.cs"                              Module="world" />
     <GameModuleFile Include="$(Game)World/KeptGround.cs"                             Module="world" />
     <GameModuleFile Include="$(Game)World/Seeded.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/World.cs"                                  Module="world" />

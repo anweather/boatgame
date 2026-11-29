@@ -222,6 +222,11 @@ stops only this clone's build, by its path, never another clone's.
 - `citytwo` (330, C77): the host alone started with `-made-islands -sail-in bone:13`, the joiner with neither: the joiner
   takes the host's generated islands and seed, both lay Mawas (its plan's hash on each), and at the city each pushes ten
   home doors by hand, one a round (`City/CityDoorsTwo`); `reports.cityTwo` says whether every push was seen open on both.
+  Since C80 its agreement leaves out the joiner's reports before it has the host's clock (`clock=0.00`, its raft where
+  its own start left it: the one failing line of every citytwo run, 1,009 m apart at 0.0 s).
+- `cityaway` (620, C80): citytwo, then the host carried 6 km off until its city is let go while the joiner pushes ten
+  more home doors, which the host keeps by the city and takes as its doors are made again (`../City/CLAUDE.md`, "Two
+  machines"); `reports.cityAway` says whether all ten are open on both.
 - Other modes: `pull`, `edge`, `tie`.
 - In a session started by hand: the debug panel's buttons (Esc frees the
   mouse).

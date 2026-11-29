@@ -170,6 +170,7 @@ export function agree(hostText, clientText, limits = Agree) {
   const arrived = {};
   for (const r of host) for (const id of Object.keys(r.players)) arrived[id] ??= r.clock;
   for (const [k, c] of client.entries()) {
+    if (c.clock <= 0) continue;
     const h = lerpAt(host, c.clock, (a, b, t) => ({ a, b, t }));
     if (!h) continue;
     if (jumpsAt(rafts[0], c.clock) || rafts[1].some((r, i) => i > 0 && Math.abs(r.clock - c.clock) < 1.5 && jumped(rafts[1][i - 1], r))) continue;
@@ -1313,5 +1314,24 @@ export function cityTwo(logs) {
   }
   out.push(`the pushes: ${same} of ${n} rounds chose the same two doors on both; the host's ${hostSeen} of ${n} seen open on both machines, the joiner's ${crewSeen} of ${n}; every door pushed so far the same on both after ${alike} of ${n} rounds${off.length ? ` (${off.join('; ')})` : ''}`);
   if (n === 0 || hostSeen < n || crewSeen < n || same < n) out.push('FAIL a push not seen open on both machines');
+  return out;
+}
+
+export function cityAway(logs) {
+  const out = [];
+  const said = (log, re) => linesOf(log).map((l) => l.match(re)).filter(Boolean);
+  for (const m of said(logs.host, /CITY DOORS TWO (away: .*|back: .*)/)) out.push(`the host ${m[1]}`);
+  const pairs = (m) => m ? [...m[1].matchAll(/(\d+) (\w+)/g)].map((p) => [Number(p[1]), p[2]]) : [];
+  const crew = new Map(pairs(said(logs.client, /CITY DOORS TWO away check the crew member's:(.*)/).at(-1)));
+  const host = new Map(pairs(said(logs.host, /CITY DOORS TWO away check the host's:(.*)/).at(-1)));
+  const kept = said(logs.host, /CITY DOOR (\d+) swung (\w+) by a crew member at the city by .* kept by the host/).length;
+  let both = 0;
+  const off = [];
+  for (const [d, now] of crew) {
+    const h = host.get(d) ?? 'not taken';
+    if (now === 'open' && h === 'open') both++; else off.push(`${d}: ${now} on the joiner, ${h} on the host`);
+  }
+  out.push(`the joiner pushed ${crew.size} doors with the host away; the host kept ${kept} pushes and took ${host.size} as its doors were made again; ${both} of ${crew.size} open on both machines${off.length ? ` (${off.join('; ')})` : ''}`);
+  if (crew.size < 10 || both < crew.size) out.push('FAIL a door pushed while the host was away not open on both machines');
   return out;
 }

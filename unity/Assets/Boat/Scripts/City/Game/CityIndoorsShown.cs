@@ -194,6 +194,7 @@ public class CityIndoorsShown : MonoBehaviour, ISharedDoors
         Said = string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0} doorways ({1} leaves, {2} stores; {3} matched to their doors in the town of {4}), {5} rooms furnished ({6} pieces, {7} of them solid, {8:N0} triangles); made in {9:0} ms on a worker",
             Indoors.doorways.Count, leaves, Indoors.doorways.FindAll(x => x.store).Count, Indoors.matched, Indoors.rules != null ? Indoors.rules.doors.Count : 0, Indoors.rooms.Count, Indoors.furnishedPieces, Indoors.solidPieces, FurnishedTriangles, worked);
         Debug.Log("CITY INDOORS " + Said);
+        TakeKept();
         Ready = true;
         nextSay = System.Math.Ceiling(GameClock.World / SaysEvery) * SaysEvery;
     }
@@ -737,8 +738,8 @@ public class CityIndoorsShown : MonoBehaviour, ISharedDoors
             return false;
         }
         int under = CityIndoors.Code(s.under);
-        if (Shared.Crew) Shared.Send.Door(doorway, open, under);
-        else if (Shared.Together) Shared.Send.DoorSwung(doorway, open, under);
+        if (Shared.Crew) Shared.Send.Door(city.Centre, doorway, open, under);
+        else if (Shared.Together) Shared.Send.DoorSwung(city.Centre, doorway, open, under);
         Swung(s, open);
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY DOOR {0} of a {1} pushed from {2}: {3}, swung {4}", doorway, k.recipe.type, outside ? "the street" : "inside", s.under, open ? "open" : "shut"));
         return true;
@@ -754,6 +755,22 @@ public class CityIndoorsShown : MonoBehaviour, ISharedDoors
 
     Vector3 Middle(Hung s) => root.TransformPoint(new Vector3(s.doorway.at.x, Indoors.kits[s.doorway.kit].corner.y + 1f, s.doorway.at.y));
 
+    public bool Holds(Vector2 at) => Ready && city != null && KeptDoors.SameCity(city.Centre, at);
+
+    public int KeptTaken => TakenKept.Count;
+    public readonly List<int> TakenKept = new();
+
+    void TakeKept()
+    {
+        foreach (var k in Shared.DoorsKept.Take(city.Centre))
+        {
+            if (k.doorway < 0 || k.doorway >= Indoors.doorways.Count) continue;
+            Indoors.Swung(k.doorway, k.open, k.under);
+            TakenKept.Add(k.doorway);
+            Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY DOOR {0} {1}, as swung while this machine's doors here were not made", k.doorway, k.open ? "open" : "shut"));
+        }
+    }
+
     public void AskedHere(int doorway, bool open, int under)
     {
         if (!Ready || doorway < 0 || doorway >= shown.Count) return;
@@ -762,7 +779,7 @@ public class CityIndoorsShown : MonoBehaviour, ISharedDoors
         if (s.doorway.store) return;
         int now = CityIndoors.Code(s.under);
         Indoors.Swung(doorway, open, now);
-        Shared.Send.DoorSwung(doorway, open, now);
+        Shared.Send.DoorSwung(city.Centre, doorway, open, now);
         Swung(s, open);
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY DOOR {0} swung {1} by a crew member, the host's now", doorway, open ? "open" : "shut"));
     }
