@@ -175,6 +175,14 @@ All ADRs are in `docs/design/adr/` (index `docs/design/DECISIONS.md`). The ones 
   the sailing world"); off, nothing is laid and the scripted run is as kept. On seed 1 the nearest is Rik, a bone city
   since C67 (merged here), 21 km north-north-west; a hurried passage no longer stops at dawn and dusk. Since C72 a hurried passage stops only for a real danger (a storm's signs, land or a boat close, the boat touching, tipping, taking water or breaking) and runs eight times as fast on open sea, easing to four as land or a boat nears; an ordinary weather's signs, a change of wind and dawn and dusk are told by a log line and a sound and pass (`Play/CLAUDE.md`). Measured in a build with generated islands on, the raft reached Rik in 93 real minutes (C70's model 91) and the ship in 52 (41): her physics holds her hurry to 5 to 6 times on the PC; `measure/play/passage.mjs`. Not yet: mooring and saving at its quay (C65.4), the lay's long frames held (C65.6),
   two players there (C65.7).
+- **The batch of 2026-11-29/30 on `integrate/core-waiting-2026-11-29`** (K39, T118, C73, B350, B351): far walkers rise in
+  time for work, the big works share their crews evenly, the yards have their shipwrights' homes and the inn's company
+  stays to about 23:00 (K39; the inn's own people work only as late as leaves them five hours' sleep); the assembly map
+  (T118, `docs/design/studies/T118/`); a deep bone house's back lit by its hearth's embers by day, the inn's fire banked
+  and its lamp low with nobody in, red-brown the bone city's one dye in its guide (C73, `City/CLAUDE.md`); two players
+  agree while hurried (B350: the reports at every half second of the shared clock while hurried); water aboard stops a
+  hurry at a fiftieth of what the hull holds (B351: the ship 9.1 m3, the raft and canoe 0.02 m3). Build
+  `unity/Builds/Boat-sail-to-city-2026-11-30.zip`.
 - **Waiting to merge, on branches:** `task/F11-the-sky-from-the-sky` (the night sea no brighter than its sky: night mended,
   three views fail that passed; the user's to judge on the pictures); the world-design session's
   `origin/claude/boat-game-gameplay-loop-kdgtlr` (the loop and navigation prototypes, the economy's tasks K22 to K26 and
