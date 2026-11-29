@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The city's ground drawn (C38): each of CityPaving's skins made a mesh under the city's root in the building kit's look for its surface (paved streets and squares in stone, lanes in trodden earth), lying on the island's own ground and its collider, so no collider of its own; in the bone city its streets, lanes, square and door paths are bone cobbles, a picture made from numbers (BoneCobbles, C51: the paved streets fine, the main street's worn middle smoother, the lanes coarse, their worn middles smooth, the paths sparse; C53: the play greens beaten bone sand and the open plots worn earth) laid over BoneCobbles.Metres; the quay a plank deck at the plan's freeboard over the sea, solid (a box collider), on piles to the bed; the plan's waterfront (C41, CityPlan.waterfront): a stone wall along each quay stretch's sea edge from under the bed to its top and bollards at its moorings, and the stretch's fill built solid in stone from under the ground to its top across its width (C43: the ground's grid sags a walled fill narrower than its cells, Banks.Masonry), and a boardwalk stretch a plank deck at its heights on posts, each solid.
+// The city's ground drawn (C38): each of CityPaving's skins made a mesh under the city's root in the building kit's look for its surface (paved streets and squares in stone, lanes in trodden earth), lying on the island's own ground and its collider, so no collider of its own; in the bone city its streets, lanes, square and door paths are bone cobbles, a picture made from numbers (BoneCobbles, C51: the paved streets fine, the main street's worn middle smoother, the lanes coarse, their worn middles smooth, the paths sparse; C53: the play greens beaten bone sand and the open plots worn earth) laid over BoneCobbles.Metres; the quay a deck at the plan's freeboard over the sea, solid (a box collider) in the pier's look, its top laid in slats across it in the deck's look with gaps between (Slats, C71: it was one box in the deck's averaged colour, no planking seen), on piles to the bed; the plan's waterfront (C41, CityPlan.waterfront): a stone wall along each quay stretch's sea edge from under the bed to its top and bollards at its moorings, and the stretch's fill built solid in stone from under the ground to its top across its width (C43: the ground's grid sags a walled fill narrower than its cells, Banks.Masonry), and a boardwalk stretch a deck at its heights on posts, slatted as the quay, each solid.
 public static class CityGround
 {
     public static string LookOf(CityPaving.Surface s) => s switch
@@ -122,7 +122,8 @@ public static class CityGround
         top.transform.localScale = new Vector3(CityPaving.QuayWide, CityPaving.QuayThick, len);
         var looks = LooksOf(plan.theme.id);
         var r = top.GetComponent<MeshRenderer>();
-        r.sharedMaterial = looks is { } lk ? KitDrawn.Material(lk.deck) : Material("WornPlank");
+        r.sharedMaterial = looks is { } lk ? KitDrawn.Material(lk.pier) : Material("Log");
+        Slats(quay, Vector3.up * (CityPaving.QuayThick * 0.5f), CityPaving.QuayWide, len, looks?.deck ?? CityLooks.WornPlank);
         foreach (var p in CityPaving.Piles(plan))
         {
             float bed = Mathf.Min(ground(p), seaLevel - 0.5f);
@@ -190,7 +191,12 @@ public static class CityGround
                     float ha = k - 1 < e.heights.Count ? e.heights[k - 1] : e.top, hb = k < e.heights.Count ? e.heights[k] : e.top;
                     var mid = (a + b) * 0.5f;
                     float top = Mathf.Max(ha, hb);
-                    Slab(front, "Boardwalk", new Vector3(mid.x, top - DeckThick * 0.5f, mid.y), b - a, len, DeckThick, e.half * 2f, "WornPlank", looks?.deck);
+                    Slab(front, "Boardwalk", new Vector3(mid.x, top - DeckThick * 0.5f, mid.y), b - a, len, DeckThick, e.half * 2f, "Log", looks?.pier);
+                    var walk = new GameObject("Boardwalk slats").transform;
+                    walk.SetParent(front, false);
+                    walk.localPosition = new Vector3(mid.x, top, mid.y);
+                    walk.localRotation = Quaternion.LookRotation(new Vector3((b - a).x, 0f, (b - a).y));
+                    Slats(walk, Vector3.zero, e.half * 2f, len + 0.05f, looks?.deck ?? CityLooks.WornPlank);
                     deckMetres += len;
                     decks++;
                     for (; postAt <= deckMetres; postAt += DeckPostsEvery)
@@ -203,6 +209,24 @@ public static class CityGround
             }
         }
         return string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0} quay wall pieces, {1:0} m; {2} bollards; {3} boardwalk pieces, {4:0} m; {5:0} m of quay built solid", walls, wallMetres, bollards, decks, deckMetres, fillMetres);
+    }
+
+    public const float SlatEvery = 0.32f, SlatGap = 0.05f, SlatThick = 0.07f, SlatProud = 0.012f;
+
+    public static int Slats(Transform parent, Vector3 deckTop, float wide, float length, string look)
+    {
+        var r = new KitRecipe("quay", "deck", BuildingRole.Furniture, true, wide, length, 0);
+        int n = Mathf.Max(1, Mathf.RoundToInt(length / SlatEvery));
+        float each = length / n, y = deckTop.y + SlatProud;
+        for (int i = 0; i < n; i++)
+        {
+            float a = -length * 0.5f + i * each + SlatGap * 0.5f, b = a + each - SlatGap;
+            r.Box(look, new Vector3(deckTop.x - wide * 0.5f, y - SlatThick, deckTop.z + a), new Vector3(deckTop.x + wide * 0.5f, y, deckTop.z + b));
+        }
+        var mesh = new KitMesh();
+        mesh.Add(r, Vector3.zero, Quaternion.identity);
+        KitDrawn.Draw(parent, "Deck slats", mesh, false);
+        return n;
     }
 
     static void Slab(Transform parent, string name, Vector3 centre, Vector2 along, float length, float high, float wide, string look, string cityLook = null)

@@ -40,6 +40,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
 
     readonly NetworkVariable<Vector4> seaByHand = new();   // with the wind by hand: its gusts, the swell's height and length, and 1 for the storm forced overhead
     readonly NetworkVariable<double> breezeUntil = new(double.NegativeInfinity); // the first breeze (Castaway.BreezeUntil, B35)
+    readonly NetworkVariable<Vector2> fairToward = new(Vector2.zero);
     readonly NetworkVariable<double> gustStrikes = new(double.NaN);
     readonly NetworkVariable<Vector2> gustPlace = new();
     readonly NetworkVariable<Vector4> mastPlace = new();
@@ -406,6 +407,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
                 int parts = cast.LogsPlaced | (cast.MastPlaced ? 256 : 0) | 512 | ((cast.Jumps & 0xFF) << 10);
                 if (raftParts.Value != parts) raftParts.Value = parts;
                 if (!breezeUntil.Value.Equals(cast.BreezeUntil)) breezeUntil.Value = cast.BreezeUntil;
+                if (fairToward.Value != cast.FairToward) fairToward.Value = cast.FairToward;
                 if (!gustStrikes.Value.Equals(cast.GustStrikes)) gustStrikes.Value = cast.GustStrikes;
                 if (gustPlace.Value != cast.GustPlace) gustPlace.Value = cast.GustPlace;
             }
@@ -453,7 +455,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
             }
             return;
         }
-        if (cast != null && (raftParts.Value & 512) != 0) cast.BreezeFollow(breezeUntil.Value);
+        if (cast != null && (raftParts.Value & 512) != 0) cast.FairWindFollow(breezeUntil.Value, fairToward.Value);
         if (cast != null && (raftParts.Value & 512) != 0) cast.GustFollow(gustStrikes.Value, gustPlace.Value);
         if (VillageMast.Instance != null && mastPlace.Value != Vector4.zero) VillageMast.Instance.Show(mastPlace.Value, mastTurn.Value);
 

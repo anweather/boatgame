@@ -247,7 +247,7 @@ public class CityScene : MonoBehaviour
         using (Cost.Of("CityScene.Lay market"))
         {
             Blocks.Market(Plan, GroundLocal);
-            Paving.MarketFloor(Plan.market, Blocks.marketFront, Blocks.marketWide, Blocks.marketDeep, GroundLocal);
+            Paving.MarketFloor(Blocks.marketAt, Blocks.marketFront, Blocks.marketWide, Blocks.marketDeep, GroundLocal);
             if (Paving.skins.TryGetValue(CityPaving.Surface.Square, out var floorSkin)) CityGround.Draw(root, floorSkin, Plan.theme.id);
         }
         using (Cost.Of("CityScene.Lay door paths"))
@@ -298,7 +298,7 @@ public class CityScene : MonoBehaviour
         Debug.Log("CITY hulls stepping: " + (CityFaces.Boats != null ? CityFaces.Boats.Stepping() : "none"));
         if (Weighs) Debug.Log("CITY WEIGHED laid, " + Plan.name + "'s meshes: " + CityWeighed.Of(transform) + "; " + CityWeighed.Memory());
         if (InWorld) Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY laid in the sailing world: {0} of {1} {2:0.0} s after its island was raised ({4:0.0} s of the game's clock), over {3} frames", Plan.name, theme, LaidAfterRaisedReally, LaidFrames, LaidAfterRaised));
-        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY laid: {0} streets ({1:0} m, {4:0} m of them under the plan's line, {9:0} m laid by the plan over the ground as drawn), the waterfront ({8}), {2} squares, the quay, {5} buildings ({6} open over water) and {7} street signs over {3} frames; {10} door quays paved; the yard's cradle {11} blocks and {12} shores", Paving.streets, Paving.metres, Paving.squares, LaidFrames, Paving.wet, Blocks.blocks.Count, Blocks.open, SignsLaid, Waterfront, Paving.raised, Paving.doorQuays, Blocks.cradles, Blocks.shores));
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY laid: {0} streets ({1:0} m, {4:0} m of them under the plan's line, {9:0} m laid by the plan over the ground as drawn), the waterfront ({8}), {2} squares, the quay, {5} buildings ({6} open over water) and {7} street signs ({13} moved off another street, {14} left out) over {3} frames; {10} door quays paved; the yard's cradle {11} blocks and {12} shores; the market laid {15:0} m from the plan's middle on ground falling {16:0.0} m under it ({17:0.0} at the plan's middle)", Paving.streets, Paving.metres, Paving.squares, LaidFrames, Paving.wet, Blocks.blocks.Count, Blocks.open, SignsLaid, Waterfront, Paving.raised, Paving.doorQuays, Blocks.cradles, Blocks.shores, CityHouses.SignsMoved, CityHouses.SignsLeftOut, (Blocks.marketAt - Plan.market).magnitude, Blocks.marketFall, Blocks.marketFallAtPlan));
     }
 
     public CityFurniture Furniture { get; private set; }

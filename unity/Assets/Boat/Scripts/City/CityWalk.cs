@@ -587,7 +587,7 @@ public class CityWalk : MonoBehaviour
             Stuck = true;
             StuckAt = feet;
             s.TestMove(Vector2.zero);
-            if (logs) Debug.Log("CITY WALK stuck at " + feet + " after " + walked.ToString("0") + " m");
+            if (logs) Debug.Log("CITY WALK stuck at " + feet + " after " + walked.ToString("0") + " m, before point " + next + " of " + way.Count + " at " + target + ": " + Ahead(s, target));
         }
     }
 }

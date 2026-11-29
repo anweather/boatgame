@@ -652,11 +652,9 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
   Debug page's "Sail in to ..." row (the host or alone; in a game begun aboard it begins the start first) or
   `-sail-in <theme>:<seed>` at the start (`CitiesInWorld.SailIn`): every machine started so puts its world's islands and
   sky on that seed (the host does not send it), then the host jumps the crew and the raft as the start's other jumps
-  (`Castaway.SkipTo`; each crew machine follows the jump, `NET WARPED`) 3 km off the city's island, waits for its plan
-  and `WindSettles` (20 s) for the sea to take the wind there, and jumps them `SailInFrom` (600 m) off its quay's end on
-  the bearing `CityApproach.Find` picks: deep all the way (no ground over 3 m within 15 m of the line) and, of those,
-  the way in nearest 15 degrees off dead before the wind and no more than 70 (a raft's square sail will not hold
-  higher), else straight off the quay's mouth; the sail set, heading at the quay. Start files in the build:
+  (`Castaway.SkipTo`; each crew machine follows the jump, `NET WARPED`) 3 km off the city's island, waits for its plan, and jumps them five minutes' sail off its quay's end with a fair
+  wind (C71, below; C68 jumped them 600 m off on the bearing nearest 15 degrees off dead before the wind the sea had there,
+  `CityApproach.Find`, after `WindSettles`, and found no way in at Mawas and no wind at Rik); the sail set, heading at the quay. Start files in the build:
   `Start aboard five minutes off Mawas.bat` (`-made-islands -aboard -sail-in bone:13`), `Start aboard off Rik.bat`
   (`bone:1`). Measured: `-sail-in-measure <folder>` (`CityVisit`) steers at the quay and says the minutes; two players
   `make/net.mjs <folder> 120 local citysail`. Found (C68): at the start's hour on seed 13 the wind blows 13 m/s
@@ -665,8 +663,40 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
   drifting 0.3 to 0.5 m/s). Both machines laid Mawas, followed both jumps and saw each other; the raft's copies within
   4 m, the players within 5.3 m; the pennants up to 42.7 degrees apart (the limit 10; not looked into, likely the world put on another seed
   under a running game, the sea's wind on the joiner taking it a moment later).
-- **The walk in Mawas sticks** at (100714, 24704), point 1,162 of 1,405 (2,256 m), in its own scene and in the world
-  alike (C68 found it; it reached its end at C61).
+- **The walk in Mawas stuck** at (100714, 24704), point 1,162 of 1,405 (2,256 m), in its own scene and in the world
+  alike (C68 found it): a street sign's post (`CityHouses.Signs`, a 0.1 m pole with a collider) stood on Saval Street,
+  the main street, at the corner where the street it named ended. Since C71 a sign is never laid on another street
+  (`CityHouses.SignSpot`, `OnAStreet`: `SignClear` off every street's edge; the other side, then farther in, else left
+  out; `CITY laid` says how many moved): Mawas 101 of the plan's 102, 22 moved, 1 left out, and the walk reaches its end dry (2,695 m, 14 of 1,671 half-seconds off the streets, none in the water; `city.mjs --walk`); Rik 106 of 106, 18 moved.
+- **The fair wind and the crew's own boat (C71):** the sail-in jump brings the boat the host is aboard (`Jump`, `Aboard`;
+  the raft by `Castaway.SkipTo` when aboard none) `SailInSeconds` (300 s) of its pace (`BoatPace`'s fair-weather pace: the raft
+  510 m, the canoe 780; the ship's as measured on the fair wind, `ShipInTheFairWind` 3.0 m/s, 900 m: at `BoatPace`'s
+  4.8 m/s she took 7.7 minutes from 1,440 m) off the quay's end on the deep bearing nearest the quay's seaward way
+  (`CityApproach.Fair`), heading at it, sails set, and sets a fair wind on its quarter (`CityApproach.Quarter`, 45
+  degrees off the way in, from the open sea's side) for ten minutes (`Castaway.FairWind`, `Land/CLAUDE.md`), on every
+  machine. `-sail-in-ship` boards the ship first (a measure's). `visit.mjs --sail-in <theme>:<seed> [--ship] [--film]`
+  sails it in by the tool's helm (the way made held at the quay, leeway allowed), lays it alongside and walks the
+  player ashore. Measured (PC build, 1920x1080, the clock unhurried): Mawas on the raft 4.7, 4.6 and 4.6
+  minutes from the jump to 30 m off the quay's end (the wind 6.4 m/s toward 72 degrees, 46 to 55 degrees off the way
+  in), on the quay 4.8, 4.7, 4.7; Rik on the raft 5.2 each time (toward 258 degrees), on the quay 5.3; Mawas on the
+  ship from 900 m 4.8, 5.1, 4.7 (from 1,440 m, at `BoatPace`'s ship pace, 7.7). The slowest frames are the city's lay a
+  few seconds after the jump, while the boat is still 450 m out and more, each one frame on the main thread (`CITY
+  HITCH`): Mawas the buildings drawn 2.5 to 2.6 s, the market, door paths and fronts 1.6 s (door paths 0.9, fronts
+  0.5), the ground drawn 1.2 s, the plots eight frames of 0.25 to 0.4 s, the furniture, lamps and smoke 0.14 s; Rik the
+  market, paths and fronts 2.4 s (door paths 1.4, fronts 0.8), the buildings drawn 2.2 s, the ground 1.1 s; after it,
+  a few frames of 34 to 56 ms (the hulls, the sky, the world's sound). The film `unity/Builds/pictures/C71/mawas-sail-in.mp4`.
+  The tool's helm once steered the bow at the quay and the raft slid onto the beach beside it (28 degrees of leeway);
+  it now holds the way made.
+- **The quay's deck in slats (C71):** it was one box in the deck's look averaged to a flat colour (no planking seen);
+  now the box is the pier's look and its top is laid in slats across it in the deck's look with gaps
+  (`CityGround.Slats`, `SlatEvery` 0.32 m; the bone city's rib slats, the kit's worn planks elsewhere), a boardwalk too.
+- **The market on level ground (C71):** the plan has no market plot; the rib bay market was laid at the plan's market
+  point facing the quay with its floor level, and on Rik that point lies on a slope of about one in one (the ground
+  under its footprint from 12 to 32 m): its shingle floor, carried down, stood as one grey wall 20 m high on the cliff
+  behind the quay. It is now laid where the ground under it falls least within the market's radius, clear of the plan's
+  buildings and the sea (`CityBlocks.MarketPlace`, kept at the plan's point where it falls no more than
+  `MarketLevelEnough`, 1.5 m), its floor, square and the pieces round it with it (`marketAt`); `CITY laid` says how far
+  and how much it falls. Rik: 26 m off the plan's point, falling 3.3 m (19.7 there). Mawas's falls 0.5 m at the plan's point and stays there.
 - **Two machines:** each lays the city from the same seed when its own view raises the island; the people need nothing
   sent. The doors are the host's (C64): a push or a swing names a doorway by its number only, so it is lost on a machine
   whose city is not laid (the host's too: a joiner's push at the city while the host is away from it goes nowhere), and a

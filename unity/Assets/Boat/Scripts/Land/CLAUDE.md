@@ -107,6 +107,17 @@ then the wind comes back as it would. `GLASS` lines in the log.
   (90 s). `BREEZE` lines in the log, a minute apart while it blows and at 0 to
   100 s after it is let go.
 - Shared by `NetWorld`, saved as `SaveGame.Beginning.breeze`; none after a skip point.
+- **The fair wind (C71, testing only; the user: "teleport sets a fair wind"):** the same breeze, set by the sail-in
+  jump alone (`Castaway.FairWind`, from `City/Game/CitiesInWorld`): toward `FairToward` at `IslandPlan.BreezeStrength`
+  (6.4 m/s) for `FairWindFor` (600 s of the world's clock), then the weather's own over `Sky.BreezeFades`; never let go
+  by landing; `FAIR WIND` in the log. Its way goes to every crew machine with its end (`NetWorld`'s `fairToward`,
+  `Castaway.FairWindFollow`); any other jump ends it. Not saved.
+- **A jump with the crew's own boat (C71, the user: "It shouldn't hard code the raft"):** the sail-in
+  (`City/Game/CitiesInWorld.Jump`, after `Castaway.ReadyToJump`, through `Castaway.Place`) jumps the boat the host
+  stands aboard (`CitiesInWorld.Aboard`: the canoe, an own raft, the ship)
+  with what lies on its deck (its cargo rides in its frame), stirred from rest and off its mooring, its sails set if
+  asked; aboard none, the raft as before. Every crew machine follows the host's boat (`FollowTheHost`), so two players
+  on different boats both end aboard the host's.
 
 ### The first trip's gust (B39)
 

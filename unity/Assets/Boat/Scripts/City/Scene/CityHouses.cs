@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The city's buildings and street signs drawn (C39): CityBlocks' walls, roofs and doors as three meshes in the city's own colours (its walls' and roofs' materials as its own looks colour them, CityLooks.ColourOf; the kit's stone, thatch and doorway looks painted so), drawn from both sides, a box collider a walled block (an open one's posts are not solid), and a building made to be entered (C59) its shell's boxes and door ramps (CityBlocks.held) on one object a building, at its corner and turn; and a name sign at each end of every main and side street (the plan's street-corner signs, CitySign "street corner"): a post SignBeside the street and SignIn from its end, a board across the way one walks lettered on both faces with the street's name, readable from 10 m (the scene's own letters material, which hides the far face's letters behind the board; the font's own draws through it, mirrored). The buildings from their recipes are drawn in tiles of BonesTile metres, each a near mesh with the bones round (KitMesh's bones) while the tile stands over BonesNearOver of the screen's height and a far one with the bones as their boxes (plainBones) and no rooms' floors (leavesWithin, C59) to BonesFarOver; their door leaves not in either (C64: each a body of its own on its hinge, City/Game/CityIndoorsShown) (C49: a city of round bones is 1.25 million triangles), without the pieces laid between and before the buildings (C53: the fences, walls, racks, lines, middens, plants, play things and the quay's goods, a recipe of the furniture's role; thinned counts their solids), which are a pixel or two past the near mesh's reach.
+// The city's buildings and street signs drawn (C39): CityBlocks' walls, roofs and doors as three meshes in the city's own colours (its walls' and roofs' materials as its own looks colour them, CityLooks.ColourOf; the kit's stone, thatch and doorway looks painted so), drawn from both sides, a box collider a walled block (an open one's posts are not solid), and a building made to be entered (C59) its shell's boxes and door ramps (CityBlocks.held) on one object a building, at its corner and turn; and a name sign at each end of every main and side street (the plan's street-corner signs, CitySign "street corner"): a post SignBeside the street and SignIn from its end (C71: never on another street, SignClear off its edge, OnAStreet: tried on the street's other side, then SignIn farther in at a time to SignFarthestIn, else left out; one stood in the main street's way at a corner and stopped the scripted walk in Mawas), a board across the way one walks lettered on both faces with the street's name, readable from 10 m (the scene's own letters material, which hides the far face's letters behind the board; the font's own draws through it, mirrored). The buildings from their recipes are drawn in tiles of BonesTile metres, each a near mesh with the bones round (KitMesh's bones) while the tile stands over BonesNearOver of the screen's height and a far one with the bones as their boxes (plainBones) and no rooms' floors (leavesWithin, C59) to BonesFarOver; their door leaves not in either (C64: each a body of its own on its hinge, City/Game/CityIndoorsShown) (C49: a city of round bones is 1.25 million triangles), without the pieces laid between and before the buildings (C53: the fences, walls, racks, lines, middens, plants, play things and the quay's goods, a recipe of the furniture's role; thinned counts their solids), which are a pixel or two past the near mesh's reach.
 public static class CityHouses
 {
     public const float BonesTile = 64f, BonesNearOver = 0.25f, BonesFarOver = 0.004f;
@@ -132,8 +132,58 @@ public static class CityHouses
         return lettered;
     }
 
+    public const float SignClear = 0.4f, SignFarthestIn = 12f;
+
+    public static int SignsMoved, SignsLeftOut;
+
+    public static Rect[] StreetBounds(CityPlan plan)
+    {
+        var b = new Rect[plan.streets.Count];
+        for (int i = 0; i < b.Length; i++)
+        {
+            var w = plan.streets[i].way;
+            float lx = float.MaxValue, lz = float.MaxValue, hx = float.MinValue, hz = float.MinValue;
+            foreach (var q in w.points)
+            {
+                lx = Mathf.Min(lx, q.x);
+                lz = Mathf.Min(lz, q.z);
+                hx = Mathf.Max(hx, q.x);
+                hz = Mathf.Max(hz, q.z);
+            }
+            float pad = w.halfWidth + SignClear;
+            b[i] = Rect.MinMaxRect(lx - pad, lz - pad, hx + pad, hz + pad);
+        }
+        return b;
+    }
+
+    public static bool SignSpot(CityPlan plan, Rect[] bounds, Vector2 end, Vector2 along, Vector2 side, float beside, out Vector2 at)
+    {
+        for (float back = SignIn; back <= SignFarthestIn; back += SignIn)
+            foreach (float hand in new[] { 1f, -1f })
+            {
+                at = end + along * back + side * (beside * hand);
+                if (!OnAStreet(plan, bounds, at)) return true;
+                if (back == SignIn && hand > 0f) SignsMoved++;
+            }
+        at = default;
+        return false;
+    }
+
+    public static bool OnAStreet(CityPlan plan, Rect[] bounds, Vector2 at)
+    {
+        for (int i = 0; i < plan.streets.Count; i++)
+        {
+            if (!bounds[i].Contains(at)) continue;
+            var w = plan.streets[i].way;
+            if (w.Nearest(at, out _) < w.halfWidth + SignClear) return true;
+        }
+        return false;
+    }
+
     public static int Signs(Transform root, CityPlan plan, System.Func<Vector2, float> ground, Material letters)
     {
+        SignsMoved = SignsLeftOut = 0;
+        var bounds = StreetBounds(plan);
         var signs = new GameObject("Street signs").transform;
         signs.SetParent(root, false);
         var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
@@ -153,7 +203,11 @@ public static class CityHouses
             if (along.sqrMagnitude < 1e-6f) continue;
             along.Normalize();
             var side = new Vector2(along.y, -along.x);
-            var at = new Vector2(end.x, end.z) + along * SignIn + side * (Mathf.Max(0.6f, street.way.halfWidth) + SignBeside);
+            if (!SignSpot(plan, bounds, new Vector2(end.x, end.z), along, side, Mathf.Max(0.6f, street.way.halfWidth) + SignBeside, out var at))
+            {
+                SignsLeftOut++;
+                continue;
+            }
             float foot = ground(at);
             var post = new GameObject("Sign, " + street.name).transform;
             post.SetParent(signs, false);

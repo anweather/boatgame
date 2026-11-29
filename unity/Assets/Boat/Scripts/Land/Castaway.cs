@@ -227,7 +227,7 @@ public class Castaway : MonoBehaviour
             }
             Debug.Log(string.Format(inv, "MAST {0} at {1:0.00} s of the world's clock, the raft {2:0.0} m from the dock's head", mastWas ? "the mast broke" : "a mast stepped again", GameClock.World, dock));
         }
-        sky.breezeToward = plan.villageWay;
+        sky.breezeToward = FairToward.sqrMagnitude > 0.01f && !Breezing ? FairToward : plan.villageWay;
         sky.breezeStrength = IslandPlan.BreezeStrength;
         sky.breezeUntil = BreezeUntil;
         sky.gustStrikes = GustStrikes;
@@ -270,10 +270,22 @@ public class Castaway : MonoBehaviour
         SkipTheGust();
     }
 
-    /// <summary>The first breeze as the host has it (a crew member's machine).</summary>
-    public void BreezeFollow(double until)
+    public const float FairWindFor = 600f;
+    public Vector2 FairToward { get; private set; }
+
+    public void FairWind(Vector2 toward)
     {
-        if (Begun) BreezeUntil = until;
+        FairToward = toward.normalized;
+        BreezeUntil = GameClock.World + FairWindFor;
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "FAIR WIND toward {0:0} degrees at strength {1:0.0} until {2:0.0} s of the world's clock, then the weather's own over {3:0} s",
+            Mathf.Repeat(Mathf.Atan2(FairToward.x, FairToward.y) * Mathf.Rad2Deg, 360f), IslandPlan.BreezeStrength, BreezeUntil, Sky.BreezeFades));
+    }
+
+    public void FairWindFollow(double until, Vector2 toward)
+    {
+        if (!Begun) return;
+        BreezeUntil = until;
+        FairToward = toward;
     }
 
     IEnumerator Run()
@@ -590,6 +602,13 @@ public class Castaway : MonoBehaviour
     public void SkipToRaft()
     {
         if (!CanSkip) return;
+        FinishRaft();
+        var s = LandCrew.Mine;
+        if (s.Deck != raft) s.BoardAt(raft, raft.transform.position);
+    }
+
+    void FinishRaft()
+    {
         var s = LandCrew.Mine;
         if (!Done)
         {
@@ -601,7 +620,6 @@ public class Castaway : MonoBehaviour
             raft.transform.SetPositionAndRotation(at, raft.Level(sea, at, raft.transform.rotation));
             raft.LayOnSeaAgain();
         }
-        if (s.Deck != raft) s.BoardAt(raft, raft.transform.position);
     }
 
     /// <summary>Past the first crossing too: aboard the raft off the village's dock, its sail down.</summary>
@@ -740,11 +758,25 @@ public class Castaway : MonoBehaviour
     {
         if (!CanSkip) return;
         SkipToRaft();
-        Storm(false);
-        BreezeUntil = double.NegativeInfinity;
-        SkipTheGust();
+        ClearTheSky();
         PutAboard(raft, at, turned);
         if (sailSet) raft.SetSails(1f);
+    }
+
+    public bool ReadyToJump()
+    {
+        if (!CanSkip) return false;
+        FinishRaft();
+        ClearTheSky();
+        return true;
+    }
+
+    void ClearTheSky()
+    {
+        Storm(false);
+        BreezeUntil = double.NegativeInfinity;
+        FairToward = Vector2.zero;
+        SkipTheGust();
     }
 
     public Vector3 WindToward(Vector3 at)

@@ -316,7 +316,7 @@ public sealed class CityFronts
             bool found = false;
             for (float r = toEdge + SquareFromFloor + recipe.depth; r < plan.marketRadius + CityPaving.ReachBeyond - 2f && !found; r += 2f)
             {
-                at = plan.market + dir * r;
+                at = blocks.marketAt + dir * r;
                 found = OnSquare(plan, ground, sea, at, recipe.frontage + recipe.depth);
             }
             if (!found) continue;

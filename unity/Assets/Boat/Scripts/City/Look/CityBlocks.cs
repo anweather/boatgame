@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A great city's buildings as plain shapes (C39): every plot of its plan (CityPlot) a block of its building's footprint (BuildingWidth by BuildingDepth, at the plot's Building, turned to its front) and its floors' height (FloorHigh a floor) standing on the lowest ground under it with its floor at the plan's (CityPlot.floor, raised to the shore's line by the water, C41; a step up to a door the floor lifts over the ground), with a roof (pitched along its frontage, flat on the great building and the market's) and a door on its front, the street the plan fronts it to; a type drawn from its kit recipe (FromRecipe, C44: the rib house) laid as that recipe instead, seeded by its place (a common type's blueprint and hand by KitBlueprints.Pick, none the same as a neighbour's of its type; another type mirrored by the seed), on its floor, each of its parts that stands on that floor carried down to the ground under it in its own stuff (CarryDown, C51: a bone as stacked vertebrae, kelp, baleen or a wall as itself; never a plain plinth), its plot kept with it (C64: its household and its door in the people's town), its box kept for the collider, or for a building made to be entered (C59: KitRecipe.Walled) its shell's boxes (KitShell, held), each wall's top never over LookDown above the lowest ground under it, its floor raised to clear the ground under its rooms and a ramp of the floor's stuff from each door down to the ground before it, and its rooms' floors kept (floors) for the town's people; a plot that holds water (a shipyard, a floating or wading building) a roof on posts and no walls, so the water stays open; the yard on the plan's slip (CitySlip, C42) an open shed down its bed, each post on its own ground, and the ship's cradle along her keel's line (keel blocks and shores). Mesh data in the island's frame, a skin each for walls, roofs and doors, and a box a block for its collider. How much of a block lies on a street (OnStreets, against each street's own width) is counted, to be none.
+// A great city's buildings as plain shapes (C39): every plot of its plan (CityPlot) a block of its building's footprint (BuildingWidth by BuildingDepth, at the plot's Building, turned to its front) and its floors' height (FloorHigh a floor) standing on the lowest ground under it with its floor at the plan's (CityPlot.floor, raised to the shore's line by the water, C41; a step up to a door the floor lifts over the ground), with a roof (pitched along its frontage, flat on the great building and the market's) and a door on its front, the street the plan fronts it to; a type drawn from its kit recipe (FromRecipe, C44: the rib house) laid as that recipe instead (the market, which the plan has no plot for, at its middle facing the quay, or, where the ground under it falls more than MarketLevelEnough, on the levelest ground within the market's radius clear of the plan's buildings and the sea, MarketPlace, C71: Rik's market on a cliff stood its shingle floor carried down 20 m as one grey wall), seeded by its place (a common type's blueprint and hand by KitBlueprints.Pick, none the same as a neighbour's of its type; another type mirrored by the seed), on its floor, each of its parts that stands on that floor carried down to the ground under it in its own stuff (CarryDown, C51: a bone as stacked vertebrae, kelp, baleen or a wall as itself; never a plain plinth), its plot kept with it (C64: its household and its door in the people's town), its box kept for the collider, or for a building made to be entered (C59: KitRecipe.Walled) its shell's boxes (KitShell, held), each wall's top never over LookDown above the lowest ground under it, its floor raised to clear the ground under its rooms and a ramp of the floor's stuff from each door down to the ground before it, and its rooms' floors kept (floors) for the town's people; a plot that holds water (a shipyard, a floating or wading building) a roof on posts and no walls, so the water stays open; the yard on the plan's slip (CitySlip, C42) an open shed down its bed, each post on its own ground, and the ship's cradle along her keel's line (keel blocks and shores). Mesh data in the island's frame, a skin each for walls, roofs and doors, and a box a block for its collider. How much of a block lies on a street (OnStreets, against each street's own width) is counted, to be none.
 public sealed class CityBlocks
 {
     public const float FloorHigh = 3f, RoofPitch = 0.55f, DoorWide = 1.2f, DoorHigh = 2.2f, PostThick = 0.3f, OpenHigh = 5f, WadesUnder = 1.5f, FootSink = 0.5f, StepOver = 0.25f, StepDeep = 1.2f, ShedOver = 1f, ShedPostsEvery = 8f, CradleHigh = 0.6f, CradleEvery = 2f, CradleWide = 0.8f, CradleLong = 0.6f, ShoreEvery = 4f, ShoreHigh = 1.6f, ShoreThick = 0.25f;
@@ -84,13 +84,11 @@ public sealed class CityBlocks
 
     public void Market(CityPlan plan, System.Func<Vector2, float> ground)
     {
+        marketAt = plan.market;
         var city = KitBuildings.City(CityThemes.KitOf(plan.theme).id);
         if (city == null || plan.marketRadius <= 0f) return;
         var type = System.Array.Find(city.types, t => t.role == BuildingRole.Market);
         if (type == null || !FromRecipe.Contains(type.name)) return;
-        var front = plan.quay - plan.market;
-        front = front.sqrMagnitude > 1e-6f ? front.normalized : Vector2.up;
-        var side = new Vector2(front.y, -front.x);
         int seed = Mathf.FloorToInt(Seeded.Unit(PlotSeedFrom, Mathf.RoundToInt(plan.market.x * 4f), Mathf.RoundToInt(plan.market.y * 4f)) * 1e6f);
         int stalls = 0;
         foreach (var f in plan.furniture) if (f.kind == "stall") stalls++;
@@ -104,8 +102,13 @@ public sealed class CityBlocks
         if (recipe == null) return;
         marketStalls = StallsIn(recipe);
         stallsHeld = marketStalls >= stalls;
-        var corner = plan.market + front * (type.depth * 0.5f) + side * (wide * 0.5f);
-        var at = new Vector3(corner.x, ground(plan.market), corner.y);
+        var middle = MarketPlace(plan, wide, type.depth, ground, out marketFall, out marketFallAtPlan);
+        marketAt = middle;
+        var front = plan.quay - middle;
+        front = front.sqrMagnitude > 1e-6f ? front.normalized : Vector2.up;
+        var side = new Vector2(front.y, -front.x);
+        var corner = middle + front * (type.depth * 0.5f) + side * (wide * 0.5f);
+        var at = new Vector3(corner.x, ground(middle), corner.y);
         foreach (var (kind, edge, faces) in recipe.placedAt)
         {
             if (!kind.Contains("stall")) continue;
@@ -117,13 +120,62 @@ public sealed class CityBlocks
         carried += CarryDown(recipe, at, front, false, ground);
         footGap = Mathf.Max(footGap, Gap(recipe, at, front, false, ground));
         kits.Add(new Laid(recipe, at, Quaternion.LookRotation(new Vector3(-front.x, 0f, -front.y)), false));
-        kept.Add((plan.market, front, wide + MarketClear * 2f, type.depth + MarketClear * 2f));
+        kept.Add((middle, front, wide + MarketClear * 2f, type.depth + MarketClear * 2f));
         marketFront = front;
         marketWide = wide;
         marketDeep = type.depth;
     }
 
     public Vector2 marketFront = Vector2.up;
+    public Vector2 marketAt;
+    public float marketFall, marketFallAtPlan;
+
+    public const float MarketStep = 3f, MarketSample = 3f, MarketLevelEnough = 1.5f, MarketFallPerMetre = 0.05f, MarketOverSea = 0.5f;
+
+    public static Vector2 MarketPlace(CityPlan plan, float wide, float deep, System.Func<Vector2, float> ground, out float fall, out float fallAtPlan)
+    {
+        fallAtPlan = Fall(plan, plan.market, wide, deep, ground, out bool fits);
+        fall = fallAtPlan;
+        if (fallAtPlan <= MarketLevelEnough) return plan.market;
+        var best = plan.market;
+        float score = fits ? fallAtPlan : float.MaxValue;
+        for (float ox = -plan.marketRadius; ox <= plan.marketRadius; ox += MarketStep)
+            for (float oz = -plan.marketRadius; oz <= plan.marketRadius; oz += MarketStep)
+            {
+                var off = new Vector2(ox, oz);
+                if (off.magnitude > plan.marketRadius) continue;
+                var mid = plan.market + off;
+                float f = Fall(plan, mid, wide, deep, ground, out bool ok);
+                if (!ok) continue;
+                float sc = f + off.magnitude * MarketFallPerMetre;
+                if (sc >= score) continue;
+                score = sc;
+                best = mid;
+                fall = f;
+            }
+        return best;
+    }
+
+    static float Fall(CityPlan plan, Vector2 mid, float wide, float deep, System.Func<Vector2, float> ground, out bool fits)
+    {
+        var front = plan.quay - mid;
+        front = front.sqrMagnitude > 1e-6f ? front.normalized : Vector2.up;
+        var side = new Vector2(front.y, -front.x);
+        float lo = float.MaxValue, hi = float.MinValue;
+        fits = true;
+        for (float x = -wide * 0.5f; x <= wide * 0.5f + 1e-3f; x += MarketSample)
+            for (float z = -deep * 0.5f; z <= deep * 0.5f + 1e-3f; z += MarketSample)
+            {
+                float g = ground(mid + side * x + front * z);
+                if (g < CityPlans.Freeboard + MarketOverSea) fits = false;
+                lo = Mathf.Min(lo, g);
+                hi = Mathf.Max(hi, g);
+            }
+        float reach = Mathf.Sqrt(wide * wide + deep * deep) * 0.5f + MarketClear;
+        foreach (var q in plan.plots)
+            if (Drawn(q) && (q.at - mid).magnitude < reach + Mathf.Max(q.width, q.depth) * 0.5f) fits = false;
+        return hi - lo;
+    }
     public float marketWide, marketDeep;
 
     public readonly List<(Vector2 mid, Vector2 front, float wide, float deep)> made = new();
