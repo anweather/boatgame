@@ -208,6 +208,16 @@ All ADRs are in `docs/design/adr/` (index `docs/design/DECISIONS.md`). The ones 
   stay's walk reaches the market (C81); no measurer's start option falls back to the player's folder and the `own-saves`
   guard holds every tool that starts a build to `startGame`/`runGame` (T121). Build
   `unity/Builds/Boat-sail-to-city-2026-11-30c.zip`.
+- **The batch of 2026-11-30d on `integrate/core-waiting-2026-11-29`** (the merge of `u1-sailing-test`, C82, C80; B353
+  done by the merge): the playable branch merged in (B349's rowing station commanding all the ship's oars and T116's
+  oars shipped at her pier; `ShipOarsTests` pass, the long ones too, so B353 is done); a save at a city loads behind a
+  dark screen with the city's name and a quiet sea, lifted when the city stands, the saved city's island made ahead
+  from the game's start (the wait 27.9 s to 7.8 s when loaded after it is made, 24.0 s loading 10 s after the start: its
+  island's settling takes 18.4 to 18.9 s in the build), stepping ashore after the sail-in 10 of 10, and no landing
+  bollard more than 2 m over the sea (C82); a joiner's door push reaches the host while the host is away, kept by the
+  city and taken when its doors are made, and the two-player check no longer fails on the joiner's first report (C80,
+  `net.mjs cityaway`). The full scripted run kept again (869d710e46a4: the playable branch's rowing out of the village).
+  Build `unity/Builds/Boat-sail-to-city-2026-11-30d.zip`.
 - **Waiting to merge, on branches:** `task/F11-the-sky-from-the-sky` (the night sea no brighter than its sky: night mended,
   three views fail that passed; the user's to judge on the pictures); the world-design session's
   `origin/claude/boat-game-gameplay-loop-kdgtlr` (the loop and navigation prototypes, the economy's tasks K22 to K26 and
