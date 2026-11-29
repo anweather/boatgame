@@ -61,6 +61,13 @@ button, no prompt, no panel; at most two short sentences a line; the same seed, 
   drawing first, each taking the nearest whose job fits its zone from any place of two or more but another big works
   not over its crew; a crew's day may walk `farWalkShare` (2) times `mostWalkHours` (below). The 36 cities' big works
   hold 1,478 of their 4,457 full crews before, 3,344 after; `docs/design/studies/K37/`.
+  K39 (the owner: "fill every works evenly", "shipwrights' houses by the slips"): the yard first takes the working people
+  who live in the homes the plan lays by it (`TalkHome.byYard`, from `CityPlot.byYard`; its boatwrights first, as
+  `Jobs` gives the boatwright's trade to those households first), and nothing later moves them off it; last, `Even`:
+  while a big works has a lower share of its crew (`ShareOf`) than another could spare one to and still have more, the
+  one with the lowest share takes the nearest who fits its zone within the walk (`crewWalkMetres`, or their walk now if
+  longer), from a workplace of two or more or from their door. The 37 cities' crews 3,429 to 3,618 of 4,641; the middle
+  city's lowest share 25% to 71%; `docs/design/studies/K39/`.
 - **`AskGivers`** (K32, the owner's answer: every job comes from a person): `Board(folk, boardAsks, day, sky, stock)`
   is the board as the town's tokens: the people's own needs' asks (`Needs.Board`) and every `AskBoard` ask, each with its
   giver (`AskGiver`: the person, why), `Ask.by` set to their name. `GiverOf(people, ask)` picks by the ask's kind
@@ -163,7 +170,13 @@ person's place is a function of the clock, their day and the seed: nothing is st
   one who walks farther by the owner's K37 answers (`DayPlanner.MostWalkHours`, `WalksFar`: a crew at a big works by the
   water, one whose evening is at the inn, `InnOfAnEvening`, a child given a play green): `DayPlanner.Make` makes a day that
   walks more again, a `thrift` step at a time (`NoNoonHome`, `NoOutings`, `NoErrands`, `DoorWork`: the work done at
-  their own door), and keeps the first that fits. A hop under `straightWalkMetres` (25) is walked straight; play and the
+  their own door), and keeps the first that fits. **On time (K39, the owner: "far walkers rise earlier"):**
+  `DayPlanner.RiseForWork` turns the sleep before a stay at work (or at the market or the well first) into time at home
+  from when its walk must leave (`apartHours` early), so everyone who works away from home reaches it on time; the night's
+  sleep keeps `leastSleepHours` (counting a noon sleep, from a bedtime and its `lateBedHours`, or `innLateHours` for one
+  at the inn), and one who cannot so rise goes to bed early enough the night before (`EarlyToBed`, over an evening out;
+  `BedOf`), and lingers into no sleep they need (`SleepToSpare`); what the city has them do before work in that time (the
+  cone's climb) is left out. A hop under `straightWalkMetres` (25) is walked straight; play and the
   street's fire are within `outsideMetres` (12) of the door. The night watch (`Folk.Watches`) is kept by its job's
   share who live nearest the post (at least `watchLeast`, 2); one too far to walk home and back, or whose day walks too far even with the work done at their door (C37), sleeps at
   the post.
@@ -207,7 +220,12 @@ half of drawing them: what a scene needs each moment, from their days.
     `cupFromMetres + cupSpreadMetres`). K37 (the owner: "people come from farther"): the inn's evening walk from home is
     `innWalkMostHours` (1.5 game hours, 160 m; the great building keeps `duskWalkMostHours`, 0.75); its company stays to
     the evening's end, or until they must leave to be home within `innLateHours` (1.25) of bedtime, and is not gone to
-    without a quarter hour there (`DayPlanner.Schedule`); a linger after it ends by bedtime and `lingerMostHours`. The inn also draws, straight from work, those who work within
+    without a quarter hour there (`DayPlanner.Schedule`); a linger after it ends by bedtime and `lingerMostHours`. K39
+    (the owner: "later bedtimes for inn-goers"): the inn's company stays to `DayPlanner.InnUntil`: `innUntilHour` (23:00)
+    where the city's dusk ends sooner, but no later than leaves `leastSleepHours` and `innLateHours` before the city wakes
+    (the cone's and the cliff's 22:15, the hulks' and stilt city's 22:45, the white grid's own 22:30, the caps' midnight);
+    and a walk to or from a place joins the streets at the place itself, not where the spot a person stands at in it
+    lies nearest (`TownRoutes.Walk` with the places' points: K37 found the inn's spot joined to a far node). The inn also draws, straight from work, those who work within
     `innWorkWalkMostHours` (0.5) of it and live within `innHomeMostHours` (1.5) of it (`DayPlanner.Make`). The plan lays
     the tables, benches and light (`CityLayouts.InnYard`; below). The bone city's dusk is at its great building and is
     unchanged (five at it at 19:00 and 21:00 in Mawas, before and after).
@@ -269,7 +287,11 @@ half of drawing them: what a scene needs each moment, from their days.
   the children on each green, workmates leaving and arriving; and the evening strip, `<theme>-seed<seed>-evening.png`;
   K37: the inn's company at 19:00, 20:00 and 21:00 and who could come and why not). K37's crews: `dotnet run --project
   core/Islands -c Release -- crews [seed:which ...]` (each big works by the water's crew of its full crew, at their door,
-  and the people of working age within 150, 250 and 350 m of it, the 36 cities by default).
+  and the people of working age within 150, 250 and 350 m of it, the 36 cities by default; K39: then a city a row, those
+  late to work of all who work away from home and of the crews, each big works' share of its crew lowest and middle and
+  how many are full, the crews' longest and middle walk, and the yard's crew and how many of it live by the yard). K39's
+  inns: `dotnet run --project core/Islands -c Release -- inns [seed:which ...]` (every city's evening, and its inn's company
+  at 19:00, 21:00 and 22:30 from the people's days; the 36 and Rik by default).
 
 ## Their doors (C62)
 
@@ -332,7 +354,9 @@ Checks: `dotnet test core --filter "FullyQualifiedName~TalkTests|FullyQualifiedN
 `CrowdTests` (`TheInnsEveningSpillsOutOfDoors...`, `AChildPlaysOnAGreenWithinTheirWalkFirst...`,
 `TheDaysEndSpreadsOverAnHour...`, `WorkmatesLeaveAndArriveALittleApart`, quick; long on Mawas, Rik and Tonos (seed 6):
 `InTheBoneAndChalkCitiesTheDayEndsSpread...`; K37's, quick: `TheInnDrawsItsEveningFromFartherAndItsCompanyStaysToTheEveningsEnd`,
-`AChildWalksFartherToAGreenAndStillTakesTheNearerOne`; long: `PeopleCityTests.TheBigWorksByTheWaterDrawTheirCrewsFromFartherAndTheCrewsDaysFitTheWalk`);
+`AChildWalksFartherToAGreenAndStillTakesTheNearerOne`; long: `PeopleCityTests.TheBigWorksByTheWaterDrawTheirCrewsFromFartherAndTheCrewsDaysFitTheWalk`;
+K39's, long: `PeopleCityTests.FarWalkersRiseForWorkTheBigWorksShareTheirCrewsAndTheShipwrightsLiveByTheYard`, and the inn's
+company to `InnUntil` in the quick inn test);
 `dotnet test core --filter "FullyQualifiedName~PeopleCityTests" --settings core/Tests/long.runsettings` (seed 1's five
 cities, under a minute; K35's crews and home share, `TheBigWorksTakeCrewsTheRestEightAndAFifthAtMostWorkAtHome`); `dotnet run --project core/Islands -c Release -- people 1` (seed 1's chalk city's day, into
 `docs/design/studies/people-K31/`);

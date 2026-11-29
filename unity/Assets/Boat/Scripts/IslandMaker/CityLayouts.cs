@@ -192,12 +192,20 @@ public static class CityLayouts
         foreach (var q in plan.open.ToArray())
         {
             if (plan.Houses >= plan.housesWanted) break;
-            if (q.type != house || OnACliff(w.shape, q) || plan.furniture.Exists(t => Within(q, t.at))) continue;
+            if (q.type != house || q.fallback || OnACliff(w.shape, q) || plan.furniture.Exists(t => Within(q, t.at)) || !FormsKept(plan, q)) continue;
             plan.open.Remove(q);
             plan.plots.Add(q);
             q.use = null;
             plan.gave.Add($"an open plot built on again for a house a cliff took");
         }
+    }
+
+    static bool FormsKept(CityPlan plan, CityPlot q)
+    {
+        if (q.form < 0 || q.type.forms == null) return true;
+        var street = plan.plots.FindAll(x => x.street == q.street && x.type == q.type && x.form >= 0);
+        if (street.FindAll(x => x.form == q.form).Count + 1 > HouseForms.MostOfOne(street.Count + 1)) return false;
+        return !plan.plots.Exists(x => x.type.forms == q.type.forms && x.form == q.form && x.mirrored == q.mirrored && HouseForms.SideBySide(q, x));
     }
 
     static bool Within(CityPlot p, Vector2 at)
