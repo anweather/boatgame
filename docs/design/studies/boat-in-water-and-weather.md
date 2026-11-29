@@ -375,6 +375,32 @@ The owner chose a game rule for the one rower into a fresh wind: "The wheel stee
 - In play from the rowing place, one player: set the wheel, take the oars and row at rest; she turns toward the wheel
   within about two lengths, and the rule fades by about 1.5 knots.
 
+## One rower into a fresh wind, traced to her ballast (B353, 2026-11-29)
+
+The kept line `ShipOarsTests.SheTurnsAndStopsByOarsAndMakesWayIntoTheWind` (one rower straight into a fresh wind, over
+0.5 knots) has failed since B338, not since f0e47020: measured by `QuickRun.ShipRowedIntoTheWind(Ship, 0)` at each
+commit, unrounded, B338's parent 7b2b3d1f makes 0.505 knots and B338 (493775a0) -0.311; the tip of
+`integrate/core-waiting-2026-11-29` (3e4d1109) -0.351, as the long test prints. At a fresh wind (level 2) B338's breaker
+changes are clamped off (they begin past a gale) and her bilge is dry, so what changes her row is her ballast lowered
+0.6 m (`ShipPlan.BallastLower`). On the tip with only that changed, and the row started at four moments of the same sea
+(0, 37, 91 and 173 s after the kept start; a scratch copy, not kept):
+
+| Ballast lowered | Knots made good | Over 0.5 |
+|---|---|---|
+| 0 (before B338) | 0.75, 1.04, 0.80, 0.84 | 4 of 4 |
+| 0.3 m | 0.55, 0.92, 0.62, 0.79 | 4 of 4 |
+| 0.4 m | 0.85 (the kept start only) | |
+| 0.45 m | 0.57 (the kept start only) | |
+| 0.5 m | 0.51 (the kept start only) | |
+| 0.55 m | 0.82, 0.30, 0.48, 0.40 | 1 of 4 |
+| 0.6 m (kept) | -0.35, 0.21, 0.20, 0.32 | 0 of 4 |
+
+So with the wheel steering the oars (B343) one rower makes 0.2 to 0.3 knots into a fresh wind on the stiffer ship, and
+the kept start is her worst of the four. The line comes back only by giving back stiffness (0.3 m keeps it at every start
+tried), which the owner ruled against (B343's rule was chosen over it); the owner's to rule again. Not changed here: her
+ballast, the line's limit. Not measured at 0.3 m: the storm table, the flood test and her speeds, which B338 and B339
+tuned on 0.6.
+
 ## Smaller things the sea core did
 
 - **Holes in solid parts let no water in.** A hole in an outrigger's float or a
