@@ -26,15 +26,28 @@ public class CitiesInWorld : MonoBehaviour
     {
         Instance = this;
         enabled = Wanted;
+        Shared.IslandsHere = () => IslandsOf(MadeIslandsInPlay.On, Islands.Instance != null ? Islands.Instance.seed : 0);
+        Shared.IslandsFollow = asked => FollowTheHost((asked & 1) != 0, asked >> 1);
     }
+
+    public static int IslandsOf(bool made, int seed) => (made ? 1 : 0) | (seed << 1);
 
     static bool Wanted => MadeIslandsInPlay.On && !CityStart.In && System.Array.IndexOf(System.Environment.GetCommandLineArgs(), OffFlag) < 0;
 
+    public void FollowTheHost(bool madeIslands, int seed)
+    {
+        MadeIslandsInPlay.Switch(madeIslands);
+        if (!Wanted) LetGo();
+        enabled = Wanted;
+        if (seed != 0) OnSeed(seed);
+    }
 
     void OnDestroy()
     {
         if (Instance != this) return;
         Instance = null;
+        Shared.IslandsHere = null;
+        Shared.IslandsFollow = null;
     }
 
     void Update()
@@ -84,6 +97,7 @@ public class CitiesInWorld : MonoBehaviour
         city.doorwayDark = doorwayDark;
         city.glow = glow;
         city.InTheWorld(new IslandFace(made, placed, b, worldSeed));
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY plan of {0} ({1}, seed {2}, island {3}): hash {4}", made.SitesOf(worldSeed, placed.key)?.city?.name, theme, worldSeed, placed.key, PlanHash(made.SitesOf(worldSeed, placed.key)?.city)));
         Laid = city;
         Lays++;
         go.SetActive(true);
@@ -160,6 +174,20 @@ public class CitiesInWorld : MonoBehaviour
     public bool LaidHere => Laid != null && Laid.Laid && PostsLaid;
 
     public void PutOnSeed(int seed) => OnSeed(seed);
+
+    public static string PlanHash(CityPlan plan)
+    {
+        if (plan == null) return "none";
+        unchecked
+        {
+            uint h = 2166136261u;
+            void Mix(float v) { h = (h ^ (uint)Mathf.RoundToInt(v * 100f)) * 16777619u; }
+            foreach (var s in plan.streets) foreach (var p in s.way.points) { Mix(p.x); Mix(p.y); }
+            foreach (var p in plan.plots) { Mix(p.at.x); Mix(p.at.y); Mix(p.width); Mix(p.form); }
+            foreach (var f in plan.furniture) { Mix(f.at.x); Mix(f.at.y); }
+            return string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0:x8} ({1} streets, {2} plots, {3} pieces of furniture)", h, plan.streets.Count, plan.plots.Count, plan.furniture.Count);
+        }
+    }
 
     public void LetGo()
     {

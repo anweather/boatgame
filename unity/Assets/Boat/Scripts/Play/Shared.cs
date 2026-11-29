@@ -109,4 +109,7 @@ public static class Shared
     public static bool Crew => Send.Together && !Send.Host;
 
     public static ISharedDoors Doors;
+
+    public static System.Func<int> IslandsHere;
+    public static System.Action<int> IslandsFollow;
 }

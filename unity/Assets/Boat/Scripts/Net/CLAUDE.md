@@ -215,6 +215,9 @@ stops only this clone's build, by its path, never another clone's.
   `Net/NetFarTest` adds itself from its own file. Each machine logs `NET FAR` every 5 s for 2 minutes;
   `node tools/make/far-storm.mjs <folder>` sets them side by side: the raft's height, tilt and place as each has it, the
   wave height each machine's sea has at it, and how far apart.
+- `citytwo` (330, C77): the host alone started with `-made-islands -sail-in bone:13`, the joiner with neither: the joiner
+  takes the host's generated islands and seed, both lay Mawas (its plan's hash on each), and at the city each pushes ten
+  home doors by hand, one a round (`City/CityDoorsTwo`); `reports.cityTwo` says whether every push was seen open on both.
 - Other modes: `pull`, `edge`, `tie`.
 - In a session started by hand: the debug panel's buttons (Esc frees the
   mouse).

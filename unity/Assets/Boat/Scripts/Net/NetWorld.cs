@@ -41,6 +41,8 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     readonly NetworkVariable<Vector4> seaByHand = new();   // with the wind by hand: its gusts, the swell's height and length, and 1 for the storm forced overhead
     readonly NetworkVariable<double> breezeUntil = new(double.NegativeInfinity); // the first breeze (Castaway.BreezeUntil, B35)
     readonly NetworkVariable<Vector2> fairToward = new(Vector2.zero);
+    readonly NetworkVariable<int> islands = new();
+    int islandsFollowed;
     readonly NetworkVariable<double> gustStrikes = new(double.NaN);
     readonly NetworkVariable<Vector2> gustPlace = new();
     readonly NetworkVariable<Vector4> mastPlace = new();
@@ -439,6 +441,8 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
                 hostClock.Value = new HostClock { now = GameClock.Now, server = server, times = GameClock.Multiplier };
             if (System.Math.Abs(GameClock.Ahead - worldAhead.Value) > 0.02) worldAhead.Value = GameClock.Ahead;
             if (!pace.Value.Equals(Pace.Settings)) pace.Value = Pace.Settings;
+            int made = Shared.IslandsHere != null ? Shared.IslandsHere() : 0;
+            if (islands.Value != made) islands.Value = made;
             if (sky != null)
             {
                 if (hourShift.Value != sky.HourShift) hourShift.Value = sky.HourShift;
@@ -454,6 +458,11 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
                 if ((more - seaByHand.Value).sqrMagnitude > 1e-6f) seaByHand.Value = more;
             }
             return;
+        }
+        if (islands.Value != 0 && islands.Value != islandsFollowed && Shared.IslandsFollow != null)
+        {
+            islandsFollowed = islands.Value;
+            Shared.IslandsFollow(islands.Value);
         }
         if (cast != null && (raftParts.Value & 512) != 0) cast.FairWindFollow(breezeUntil.Value, fairToward.Value);
         if (cast != null && (raftParts.Value & 512) != 0) cast.GustFollow(gustStrikes.Value, gustPlace.Value);

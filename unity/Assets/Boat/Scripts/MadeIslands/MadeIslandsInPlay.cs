@@ -1,7 +1,7 @@
 using System.Threading;
 using UnityEngine;
 
-// The island maker's islands put to sea before the scene loads (I07), when MadeIslandsSwitch says so, before anything asks IslandPlan.Near; with it off the plan's own islands, as always. An island made on the main thread holds that frame: each is logged with what asked for it.
+// The island maker's islands put to sea before the scene loads (I07), when MadeIslandsSwitch says so, before anything asks IslandPlan.Near; with it off the plan's own islands, as always. A crew member's machine takes the host's switch when it joins (Switch, C77). An island made on the main thread holds that frame: each is logged with what asked for it.
 public static class MadeIslandsInPlay
 {
     public static bool On { get; private set; }
@@ -22,6 +22,24 @@ public static class MadeIslandsInPlay
             Debug.Log("ISLANDS made by the island maker");
         }
         else if (IslandPlan.Source is MadeIslands) MadeIslands.Stop();
+    }
+
+    public static void Switch(bool on)
+    {
+        if (On == on) return;
+        On = on;
+        if (on)
+        {
+            MadeIslands.Use(true);
+            MadeIslands.Making = Making;
+        }
+        else
+        {
+            MadeIslands.Making = null;
+            MadeIslands.Stop();
+        }
+        IslandPlan.Changed();
+        Debug.Log("ISLANDS " + (on ? "made by the island maker" : "the plan's own") + ", as the host has them");
     }
 
     static void Making(int key)

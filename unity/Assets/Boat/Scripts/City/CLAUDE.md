@@ -749,6 +749,14 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
   `-sail-in-save` and then `-sail-in-loaded <folder>`): sailed in, made fast, ashore, walked to the market, saved,
   quit, started again and loaded; how far the boat and the player are from where they were saved, the tie, at the load
   and 10 s after (`CITY STAY`).
+- **Two players at the city (C77):** the host's generated-islands switch and islands' seed go to every crew machine
+  (`NetWorld`'s `islands`, through `Shared.IslandsHere` and `Shared.IslandsFollow`, which `CitiesInWorld` sets), and a
+  crew machine started without them switches to the host's (`MadeIslandsInPlay.Switch`, `CitiesInWorld.FollowTheHost`;
+  `ISLANDS made by the island maker, as the host has them`), so a joiner sees the host's world without `-made-islands`
+  or `-sail-in`. Each city laid logs its plan's hash (`CITY plan of ...: hash`, `CitiesInWorld.PlanHash`).
+  `make/net.mjs <folder> 330 local citytwo` (`CityDoorsTwo`, `-city-doors-two`): the host alone started with the
+  generated islands and the sail-in to Mawas; at the city each pushes ten home doors by hand, ten rounds, and both say
+  what they see of all twenty (`reports.cityTwo`).
 - **Not yet:** the lay held under 16.6 ms (C65.6, C76).
 
 ## Its frames and two players (C40, Mac builds)
