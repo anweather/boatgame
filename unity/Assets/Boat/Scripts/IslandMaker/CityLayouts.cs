@@ -38,7 +38,7 @@ public static class CityLayouts
     public static readonly float[] RowSlack = { 0f, 0.5f, 1f, 1.5f, 2f, 3f, 4f };
     static readonly float[] RowSearch = { 0f, 2f, -2f, 4f, -4f, 6f, -6f, 8f, -8f, 12f, -12f };
     public const int LandingsMost = 8, HousesAWorkshop = 8, WorkshopRow = 2, YardHomes = 12;
-    public const float YardRowReach = 60f, YardRowFar = 100f, YardRowAlong = 50f, YardLaneStep = 4f, YardNearest = 150f;
+    public const float YardRowReach = 60f, YardRowFar = 100f, YardRowAlong = 50f, YardLaneStep = 4f, YardNearest = 150f, YardLaneLowest = 2.5f;
     public const float HulkMarket = 18f, HulkRingClear = 12f, HullRow = 74f, MooringEvery = 20f, HulkOuter = 0.5f, LadderBeside = 0.4f, LadderOff = 0.1f, KerbPast = 8f;
     public const float PlotFront = 9f, PlotDeep = 26f, CrossEvery = 90f, GridEvery = 30f, RibEvery = 24f, RibCurve = 260f, GirthEvery = 20f;
     public const float RingEvery = 34f, SpokeDegrees = 28f, CapEvery = 52f, CapRing = 11f, CapLane = 6f, CapHigh = 12f, ContourRows = 22f, GreatHigh = 10f, SeaLook = 600f;
@@ -1372,7 +1372,7 @@ public static class CityLayouts
         var mid = CityYard.Head(yard) + yard.front * (LaneHalf + CityWork.StreetClearOf + CityPlans.PlotGap);
         var line = new List<Vector2>();
         for (float t = -YardRowAlong; t <= YardRowAlong + 0.01f; t += YardLaneStep) line.Add(mid + along * t);
-        var made = w.Street(line, CityStreetKind.Lane, RoadRank.Lane, null, _ => true);
+        var made = w.Street(line, CityStreetKind.Lane, RoadRank.Lane, null, p => w.H(p) >= YardLaneLowest);
         float metres = 0f;
         foreach (var x in made) metres += x.Length;
         if (made.Count > 0) w.plan.gave.Add($"a lane of {metres:0} m across the head of the {yard.type.name} for its homes");
