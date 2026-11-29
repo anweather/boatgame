@@ -189,7 +189,7 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   (bone), trading kinds with any city that held it: C67, the owner's answer "Put a bone city near the start", so seed 1's
   Rik, 21.8 km from home, is a bone city on its downs and seed 1 has no chalk city; every other seed is as before,
   `GameSeedCityTests`). Last in `CityLayouts.Lay` (C67), `OffCliffs` takes out a house whose ground a street laid after
-  it has banked into a cliff (Rik had two, Perinen two, Nelo three). A theme's fit is its biome's weight times its landform's (and, for
+  it has banked into a cliff (Rik had two, Perinen two, Nelo three). A street a cliff so took a house from and left with over a third of its houses of one form (C74) has one of that form's houses laid wider for another form that keeps the rule (`FormsAgain`, `Widen`: into the room beside it, standing as any plot, off a cliff, the water, the furniture, its doorway and the wall), the outermost first; only where none can is it given to the open plots (`CityOpen.Open`), and the city builds as many again on open plots by the form rule (Perinen's Kenos Lane and one of Nelo's streets each had one laid wider; no city's house count moved). A theme's fit is its biome's weight times its landform's (and, for
   the hulks, its reef's). `WorldSites.names` names every island of a world in the loop prototype's way (`CityNames.For`,
   the port of `tools/loop/rules.js` `nameFor` on `Seeded.Loop`, its hash; cities first, then the rest by key, a
   `NameBook` keeping each unique); `OrderOf(p)` is what `IslandMaker.Settle(shape, grant, order)` takes to lay a city
