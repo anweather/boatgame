@@ -124,12 +124,15 @@ public class CityScene : MonoBehaviour
             return;
         }
         if (!Isles.Made) return;
-        if (!laying && Isles.Raised)
+        if (!laying)
         {
             laying = true;
+            StartCoroutine(Lay());
+        }
+        if (RaisedAt < 0f && Isles.Raised)
+        {
             RaisedAt = GameClock.Time;
             if (Weighs) Debug.Log("CITY WEIGHED before laying: " + CityWeighed.Memory());
-            StartCoroutine(Lay());
         }
         if (Laid && !Arrived)
         {
@@ -140,7 +143,7 @@ public class CityScene : MonoBehaviour
         }
     }
 
-    public string Phase => Plan == null ? "waiting for its plan" : !laying ? "raising its island" : !Laid ? "laying its streets" : "arrived";
+    public string Phase => Plan == null ? "waiting for its plan" : RaisedAt < 0f ? "raising its island" : !Laid ? "laying its streets" : "arrived";
 
     void Watch()
     {
@@ -284,6 +287,14 @@ public class CityScene : MonoBehaviour
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY sums on a worker: {0:0} ms of work ({1}) over {2} frames, {3:0.00} s", sums.Ms, sums.Said(), SumFrames, SumSeconds));
         Debug.Log("CITY fronts: " + sums.frontsSaid);
         foreach (var kv in sums.cobbles) CityGround.Worked(kv.Key, kv.Value);
+        int waitedToRise = 0;
+        while (RaisedAt < 0f)
+        {
+            waitedToRise++;
+            LaidFrames++;
+            yield return null;
+        }
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY its sums begun once its island was made; {0}", waitedToRise > 0 ? "done " + waitedToRise + " frames before it was raised" : "the island raised before they were done"));
         root = new GameObject("City of " + Plan.name).transform;
         root.SetParent(transform, false);
         root.position = new Vector3(Centre.x, 0f, Centre.y);
