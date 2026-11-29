@@ -443,13 +443,14 @@ test("the joiner's first report, before it has the host's clock (clock 0), is le
   assert.ok(r.worst.boat.v < 1, `${r.worst.boat.v}`);
 });
 
-test('the doors the joiner pushed while the host was away are open on both, or the run fails (C80)', () => {
+test('the doors the joiner pushed while the host was away are open on both as the host takes them, and alike after (C80)', () => {
   const doors = Array.from({ length: 10 }, (_, i) => 100 + i);
-  const crew = `CITY DOORS TWO away check the crew member's:${doors.map((d) => ` ${d} open`).join('')}`;
-  const kept = doors.map((d) => `CITY DOOR ${d} swung open by a crew member at the city by (101146, 24585), kept by the host, whose doors there are not made (1 kept)`).join('\n');
-  const host = (last) => `${kept}\nCITY DOORS TWO away check the host's:${doors.map((d, i) => ` ${d} ${i === 9 ? last : 'open'}`).join('')}`;
-  assert.ok(!reports.cityAway({ host: host('open'), client: crew }).some((l) => l.startsWith('FAIL')));
-  const shut = reports.cityAway({ host: host('shut'), client: crew });
+  const crew = (last) => [...doors.map((d, i) => `CITY DOORS TWO away push ${i}: the crew member pushed ${d}, open`), `CITY DOORS TWO away check the crew member's:${doors.map((d, i) => ` ${d} ${i === 9 ? last : 'locked'}`).join('')}`].join('\n');
+  const kept = doors.map((d) => `CITY DOOR ${d} swung open by a crew member at the city by (101146, 24585), kept by the host, whose doors there are not made (1 kept)`);
+  const host = (taken) => [...kept, ...doors.map((d, i) => `CITY DOOR ${d} ${i === 9 ? taken : 'open'}, as swung while this machine's doors here were not made`), `CITY DOORS TWO away check the host's:${doors.map((d, i) => ` ${d} ${i === 9 ? 'open' : 'locked'}`).join('')}`].join('\n');
+  assert.ok(!reports.cityAway({ host: host('open'), client: crew('open') }).some((l) => l.startsWith('FAIL')));
+  const shut = reports.cityAway({ host: host('shut'), client: crew('open') });
   assert.ok(shut.some((l) => l.startsWith('FAIL')));
-  assert.match(shut.at(-2), /9 of 10 open on both machines \(109: open on the joiner, shut on the host\)/);
+  assert.match(shut.join('\n'), /9 of 10 open on both machines \(109: open on the joiner, shut on the host\)/);
+  assert.ok(reports.cityAway({ host: host('open'), client: crew('locked') }).some((l) => l.startsWith('FAIL')));
 });

@@ -1322,16 +1322,20 @@ export function cityAway(logs) {
   const said = (log, re) => linesOf(log).map((l) => l.match(re)).filter(Boolean);
   for (const m of said(logs.host, /CITY DOORS TWO (away: .*|back: .*)/)) out.push(`the host ${m[1]}`);
   const pairs = (m) => m ? [...m[1].matchAll(/(\d+) (\w+)/g)].map((p) => [Number(p[1]), p[2]]) : [];
+  const pushed = said(logs.client, /CITY DOORS TWO away push \d+: the crew member pushed (\d+), (\w+)/).map((m) => [Number(m[1]), m[2]]);
+  const kept = new Set(said(logs.host, /CITY DOOR (\d+) swung \w+ by a crew member at the city by .* kept by the host/).map((m) => Number(m[1])));
+  const taken = new Map(said(logs.host, /CITY DOOR (\d+) (\w+), as swung while this machine's doors here were not made/).map((m) => [Number(m[1]), m[2]]));
   const crew = new Map(pairs(said(logs.client, /CITY DOORS TWO away check the crew member's:(.*)/).at(-1)));
   const host = new Map(pairs(said(logs.host, /CITY DOORS TWO away check the host's:(.*)/).at(-1)));
-  const kept = said(logs.host, /CITY DOOR (\d+) swung (\w+) by a crew member at the city by .* kept by the host/).length;
-  let both = 0;
+  let both = 0, alike = 0;
   const off = [];
-  for (const [d, now] of crew) {
-    const h = host.get(d) ?? 'not taken';
+  for (const [d, now] of pushed) {
+    const h = taken.get(d) ?? (kept.has(d) ? 'kept, not taken' : 'not kept');
     if (now === 'open' && h === 'open') both++; else off.push(`${d}: ${now} on the joiner, ${h} on the host`);
+    if (crew.has(d) && crew.get(d) === host.get(d)) alike++;
   }
-  out.push(`the joiner pushed ${crew.size} doors with the host away; the host kept ${kept} pushes and took ${host.size} as its doors were made again; ${both} of ${crew.size} open on both machines${off.length ? ` (${off.join('; ')})` : ''}`);
-  if (crew.size < 10 || both < crew.size) out.push('FAIL a door pushed while the host was away not open on both machines');
+  out.push(`the joiner pushed ${pushed.length} doors with the host away; the host kept ${kept.size} and took ${taken.size} as its doors were made again; ${both} of ${pushed.length} open on both machines${off.length ? ` (${off.join('; ')})` : ''}`);
+  out.push(`at the check (the day goes on: a door's swing holds until its day next changes it): ${alike} of ${pushed.length} the same on both, the joiner's ${[...crew].map(([d, n]) => `${d} ${n}`).join(', ')}`);
+  if (pushed.length < 10 || both < pushed.length || alike < pushed.length) out.push('FAIL a door pushed while the host was away not open on both machines, or not the same on both after');
   return out;
 }
