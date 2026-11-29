@@ -338,7 +338,9 @@ public static class CityHouses
     {
         if (warm && more.Length == 0) return;
         warm = true;
+        float from = GameClock.RealSeconds;
         Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf").RequestCharactersInTexture(SignLetters + more, 64);
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY the signs' letters drawn into the font's texture in {0:0.0} ms", (GameClock.RealSeconds - from) * 1000f));
     }
 
     public static void SignsLettered()
