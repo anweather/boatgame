@@ -183,6 +183,14 @@ All ADRs are in `docs/design/adr/` (index `docs/design/DECISIONS.md`). The ones 
   agree while hurried (B350: the reports at every half second of the shared clock while hurried); water aboard stops a
   hurry at a fiftieth of what the hull holds (B351: the ship 9.1 m3, the raft and canoe 0.02 m3). Build
   `unity/Builds/Boat-sail-to-city-2026-11-30.zip`.
+- **The batch of 2026-11-30b on `integrate/core-waiting-2026-11-29`** (C74, C75, C77, B352; C76 blocked): a street a
+  cliff took a house from keeps no form over a third (C74, merged over K39 and C67: on the bone cities the last sweep
+  takes no house, so nothing changes); a boat is made fast at a great city's quay (its bollards and kerb gaps are
+  posts numbered from 10,000) and a save made there loads there (save version 24: the islands' seed and the city;
+  `measure/city/stay.mjs`; C75); a joiner takes the host's generated islands and seed, and two players at Mawas see
+  each other's door pushes (C77, `net.mjs citytwo`; the pennant check still fails while the city is laid, its cause
+  the lay's long frames, C76); a fog bank's grey wall fades at its sides and top (B352). Not yet: the city's lay
+  without long frames (C76, blocked with its costs measured). Build `unity/Builds/Boat-sail-to-city-2026-11-30b.zip`.
 - **Waiting to merge, on branches:** `task/F11-the-sky-from-the-sky` (the night sea no brighter than its sky: night mended,
   three views fail that passed; the user's to judge on the pictures); the world-design session's
   `origin/claude/boat-game-gameplay-loop-kdgtlr` (the loop and navigation prototypes, the economy's tasks K22 to K26 and
