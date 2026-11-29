@@ -15,7 +15,7 @@ project's own topic files are in `unity/docs/`, mapped by `unity/CLAUDE.md`; the
 | `design/MODULES.md` | The modular approach on one page (D22), and where it stands |
 | `design/PROTOTYPES.md` | What to prototype, in what order, and what each answers |
 | `design/paper/` | The paper prototypes' rules and their boats |
-| `design/studies/` | Studies and reviews: the audit of 2026-11-22, the modules, the gameplay loop, the storm sea, the boat in water and weather, the winds and the currents (W14, W15) |
+| `design/studies/` | Studies and reviews: the audit of 2026-11-22, the modules, the gameplay loop, the storm sea, the boat in water and weather, the winds and the currents (W14, W15), the belts in play measured again (W16) |
 | `design/reports/` | The first research reports (better water, the sky and weather) and their frame-rate tables |
 | `design/research_notes/` | The research behind those reports, and the first sea and boats model (`sea-core/`) |
 
