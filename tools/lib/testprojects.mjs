@@ -312,3 +312,53 @@ export function intersect(a, b) {
   const theirs = new Set([...b.projects, ...b.smoke]);
   return [...a.projects, ...a.smoke].filter((p) => theirs.has(p));
 }
+
+const longMark = /Category\(\s*"Long"\s*\)/;
+const sharedBuild = /\.(csproj|props|targets|runsettings)$|^core\/TestParallel\.cs$/;
+
+export function longFiles(s) {
+  return [...s.units.values()].filter((u) => u.classes.length && longMark.test(u.text)).map((u) => u.file).sort();
+}
+
+export function longReads(file, { s, map }) {
+  const own = new Set([file]), todo = [file], named = new Set();
+  while (todo.length) for (const f of s.fileEdges.get(todo.pop()) ?? []) {
+    const u = s.units.get(f);
+    if (!u) continue;
+    if (u.game && !map.uses.get(u.unit)?.has('*')) named.add(u.unit);
+    else if (!own.has(f)) { own.add(f); todo.push(f); }
+  }
+  const modules = new Set();
+  const add = (m) => {
+    if (modules.has(m)) return;
+    modules.add(m);
+    for (const x of map.uses.get(m) ?? []) for (const y of x === '*' ? map.order : [x]) add(y);
+  };
+  for (const m of named) add(m);
+  return { files: own, modules };
+}
+
+export function pickLong(changed, r, ctx) {
+  const L = ctx.layout ?? layout(ctx);
+  const { s, map } = ctx;
+  if (r.everything) return { everything: r.everything, whole: [], classes: [], why: [] };
+  const picked = new Set(r.projects);
+  const why = [], whole = new Set(), classes = new Map();
+  for (const f of changed) if (sharedBuild.test(f)) for (const p of picked) if (!whole.has(p)) { whole.add(p); why.push(`${f}: how the tests are built, so every long test of ${short(p)}`); }
+  const moduleOfChange = new Map(changed.filter((f) => f.startsWith(boat) && s.units.get(f)?.game).map((f) => [f, moduleOf(f, map)]));
+  for (const f of changed) if (!moduleOfChange.has(f) && f.startsWith(boat) && /\.cs$/.test(f) && !s.units.has(f)) { const m = moduleOf(f, map); if (m) moduleOfChange.set(f, m); }
+  for (const file of longFiles(s)) {
+    const p = L.listed.get(file) ?? restProject;
+    if (!picked.has(p) || whole.has(p)) continue;
+    const u = s.units.get(file);
+    const reads = longReads(file, ctx);
+    const hit = changed.find((f) => reads.files.has(f)) ?? changed.find((f) => moduleOfChange.has(f) && reads.modules.has(moduleOfChange.get(f)))
+      ?? changed.find((f) => !f.endsWith('.cs') && f.split('/').pop().length >= 5 && [...reads.files].some((t) => s.units.get(t).text.includes(f.split('/').pop())));
+    if (!hit) continue;
+    for (const c of u.classes) classes.set(c, p);
+    why.push(`${file.split('/').pop()}: reads ${moduleOfChange.has(hit) ? `${moduleOfChange.get(hit)} (${hit.split('/').pop()})` : hit}`);
+  }
+  return { everything: null, whole: [...whole], classes: [...classes].map(([c, p]) => ({ c, p })).sort((a, b) => a.c.localeCompare(b.c)), why };
+}
+
+export const longWhere = (classes) => `NUnit.Where=cat == Long && (${classes.map((c) => `class == ${c}`).join(' || ')})`;

@@ -18,6 +18,7 @@ public class PeopleCityTests
         var (placed, ws) = CityThemesTests.World1(1);
         for (int k = 1; k <= 5; k++)
         {
+            if (!CityPlanTests.InPlay(1, k.ToString())) continue;
             var (shape, sites) = CityPlanTests.Settle(1, k.ToString());
             cities.Add((sites.city.theme.id, TalkTowns.From(1, ws.cityKeys[k - 1], sites.city)));
         }

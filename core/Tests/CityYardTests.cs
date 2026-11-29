@@ -14,7 +14,7 @@ public class CityYardTests
     {
         if (cities != null) return cities;
         cities = new List<(string, IslandShape, CityPlan)>();
-        foreach (var (seed, theme) in CityShoreTests.FourSeedsACity)
+        foreach (var (seed, theme) in CityShoreTests.InPlay)
         {
             var (shape, sites) = CityPlanTests.Settle(seed, theme);
             cities.Add(($"seed {seed} {theme} {sites.city.name}", shape, sites.city));
@@ -48,7 +48,7 @@ public class CityYardTests
             Assert.IsTrue(plan.slip.Holds, what);
             TestContext.Out?.WriteLine($"{what}: {plan.shipyard.type.name}, {CityYard.Depth(shape, plan.slip.foot):0.0} m at its foot, {(plan.slip.dredged ? "dredged" : "its own water")}, the ship lies {(plan.slip.afloat ? "afloat" : $"with her keel {plan.slip.keelFrom:0.0} to {plan.slip.keelTo:0.0} m")}");
         }
-        Assert.GreaterOrEqual(yards, CityShoreTests.FourSeedsACity.Length - 1, "a yard in every city but one");
+        Assert.GreaterOrEqual(yards, CityShoreTests.InPlay.Length - 1, "a yard in every city but one");
     }
 
     [Test]
@@ -85,7 +85,7 @@ public class CityYardTests
     [Test]
     public void TheCheckFindsAYardsEndInShallowsWithoutItsSlip()
     {
-        var (shape, sites) = CityPlanTests.Settle(13, "bone");
+        var (shape, sites) = CityPlanTests.Lay(13, "bone");
         var plan = sites.city;
         Assert.IsNull(Faults(plan, shape), "Mawas");
         var end = CityYard.Back(plan.shipyard);
@@ -100,7 +100,7 @@ public class CityYardTests
     [Test]
     public void AYardWithNoWayOutHasOneDredged()
     {
-        var (shape, sites) = CityPlanTests.Settle(13, "bone");
+        var (shape, sites) = CityPlanTests.Lay(13, "bone");
         var plan = sites.city;
         var slip = plan.slip;
         CityYard.Undo(shape);
@@ -165,8 +165,10 @@ public class CityYardTests
     [Test]
     public void TheCheckFindsADoorOverWaterOnAPlanLeftWithoutItsQuays()
     {
-        foreach (var (what, shape, plan) in Cities().Where(c => c.plan.doorQuays > 0 && !CityShore.Boards(c.plan)).Take(2))
+        foreach (var (what, _, shared) in Cities().Where(c => c.plan.doorQuays > 0 && !CityShore.Boards(c.plan)).Take(2))
         {
+            var (shape, sites) = CityPlanTests.Lay(int.Parse(what.Split(' ')[1]), what.Split(' ')[2]);
+            var plan = sites.city;
             var kept = shape.banks.All.Take(shape.banks.Count - plan.doorQuays).ToList();
             var all = shape.banks.All.ToList();
             var doors = plan.waterfront.Where(e => e.door).ToList();

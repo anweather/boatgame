@@ -23,13 +23,15 @@ public class CityShoreTests
         (5, "stilt"), (7, "stilt"), (26, "stilt"), (46, "stilt"),
     };
 
+    public static readonly (int seed, string theme)[] InPlay = CityPlanTests.InPlay(FourSeedsACity);
+
     static List<(string what, IslandShape shape, CityPlan plan)> cities;
 
     static List<(string what, IslandShape shape, CityPlan plan)> Cities()
     {
         if (cities != null) return cities;
         cities = new List<(string, IslandShape, CityPlan)>();
-        foreach (var (seed, theme) in FourSeedsACity)
+        foreach (var (seed, theme) in InPlay)
         {
             var (shape, sites) = CityPlanTests.Settle(seed, theme);
             cities.Add(($"seed {seed} {theme} {sites.city.name}", shape, sites.city));
@@ -91,9 +93,9 @@ public class CityShoreTests
     [Test]
     public void TheCheckFindsTheStreetsUnderTheReachOnAPlanLeftUnraised()
     {
-        foreach (var (seed, theme) in new[] { (13, "bone"), (1, "giant") })
+        foreach (var (seed, theme) in CityPlanTests.InPlay(new[] { (13, "bone"), (1, "giant") }))
         {
-            var (shape, sites) = CityPlanTests.Settle(seed, theme);
+            var (shape, sites) = CityPlanTests.Lay(seed, theme);
             var plan = sites.city;
             float line = CityShore.Line(shape, plan);
             Assert.IsEmpty(CityShore.Wet(shape, plan, line), $"seed {seed} {theme}");

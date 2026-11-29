@@ -1,4 +1,4 @@
-// The great cities' plans (C30), on seed 1's five cities and one each of the themes seed 1 does not draw on: the island keeps its landing, the site rules and a quay the ship can reach; the giant's ground is untouched; every street keeps its rank's grade but where it climbs as steps; no plot in the sea (but the hulks', which float), on a cliff or across a street; every plot fronts a street; the major roads are joined and reach the quay, the market and the great building; every plot is a short walk from a major road and from the market; what needs the water touches it; what smokes or stinks lies downwind (or by the theme's own twist) of every house of high standing; the streets are one network, a walk between two doors is at the middle at most 1.4 times the straight line and most are within 1.5, and every street a home fronts has a name (C35); every city lays all its poor houses; the same seed lays the same plan; and as the user answered (C37): the giant's pontoon is laid on its floating quay, name signs stand on main and side streets only (a lane keeps its name, said, with no sign), and every city has quay landings along its waterfront and workshops among its houses, in rows of two where its houses stand in rows (not the hulks' pack or the caps' rings round their stems); and (C46) its street furniture stands clear of every street's width, doorway, quay mooring and walled building, every piece the plan asks for laid but its lamp posts and benches, of which MostOfTheRhythm of their places at the least; by each inn (K36) a table or more, two benches a table, at most one light.
+// The great cities' plans (C30), on seed 1's five cities and one each of the themes seed 1 does not draw on, those of the kinds in the game only (ThemesInPlay, the user's "Bone only, others off", T122), each laid once a run and shared (Settle) or laid afresh for a test that changes it (Lay): the island keeps its landing, the site rules and a quay the ship can reach; the giant's ground is untouched; every street keeps its rank's grade but where it climbs as steps; no plot in the sea (but the hulks', which float), on a cliff or across a street; every plot fronts a street; the major roads are joined and reach the quay, the market and the great building; every plot is a short walk from a major road and from the market; what needs the water touches it; what smokes or stinks lies downwind (or by the theme's own twist) of every house of high standing; the streets are one network, a walk between two doors is at the middle at most 1.4 times the straight line and most are within 1.5, and every street a home fronts has a name (C35); every city lays all its poor houses; the same seed lays the same plan; and as the user answered (C37): the giant's pontoon is laid on its floating quay, name signs stand on main and side streets only (a lane keeps its name, said, with no sign), and every city has quay landings along its waterfront and workshops among its houses, in rows of two where its houses stand in rows (not the hulks' pack or the caps' rings round their stems); and (C46) its street furniture stands clear of every street's width, doorway, quay mooring and walled building, every piece the plan asks for laid but its lamp posts and benches, of which MostOfTheRhythm of their places at the least; by each inn (K36) a table or more, two benches a table, at most one light.
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
@@ -11,10 +11,66 @@ public class CityPlanTests
 
     static readonly (int seed, string which)[] Chosen = { (1, "1"), (1, "2"), (1, "3"), (1, "4"), (1, "5"), (9, "grid"), (13, "bone"), (5, "stilt"), (4, "caps") };
 
+    public static readonly string[] ThemesInPlay = { CityThemes.Bone };
+
+    public static bool InPlay(string theme) => ThemesInPlay.Contains(theme);
+
+    public static bool InPlay(int seed, string which) => InPlay(int.TryParse(which, out _) ? ThemeOf(seed, which) : which);
+
+    public static (int seed, string theme)[] InPlay((int seed, string theme)[] cities) => cities.Where(c => InPlay(c.seed, c.theme)).ToArray();
+
+    public static void OnlyInPlay(string theme)
+    {
+        if (!InPlay(theme)) Assert.Ignore($"the {theme} cities are left out until that kind is in the game (CityPlanTests.ThemesInPlay)");
+    }
+
+    public static (int seed, string theme)[] InPlayOrLeftOut((int seed, string theme)[] cities)
+    {
+        var kept = InPlay(cities);
+        if (kept.Length == 0) Assert.Ignore($"its cities ({string.Join(", ", cities.Select(c => $"seed {c.seed} {c.theme}"))}) are left out until their kind is in the game (CityPlanTests.ThemesInPlay)");
+        return kept;
+    }
+
+    public static void OnlyInPlay(int seed, string which) => OnlyInPlay(int.TryParse(which, out _) ? ThemeOf(seed, which) : which);
+
+    static int KeyOf(WorldSites ws, string which) => int.TryParse(which, out int n) ? ws.cityKeys[n - 1] : ws.cityKeys.First(k => ws.ThemeOf(k).id == which);
+
+    public static string ThemeOf(int seed, string which)
+    {
+        var (_, ws) = CityThemesTests.World1(seed);
+        return ws.ThemeOf(KeyOf(ws, which)).id;
+    }
+
+    static readonly Dictionary<(int seed, int key), (IslandShape shape, IslandSites sites)> laid = new();
+    static readonly Dictionary<(int seed, int key), string> digests = new();
+
+    static string Digest(IslandShape shape, CityPlan p) =>
+        string.Join(";", p.plots.Select(x => $"{x.type.name}:{x.at.x:0.00},{x.at.y:0.00}:{x.standing}:{x.form}:{x.mirrored}"))
+        + "|" + string.Join(";", p.streets.Select(s => $"{s.rank}:{s.kind}:{s.Length:0.00}:{s.name}:{s.way.points.Count}"))
+        + $"|{p.waterfront.Count} {p.areas.Count} {p.open.Count} {p.people} {p.absent.Count} {p.furniture.Count} {p.signs.Count} {p.quayLandings.Count} {shape.works.Count} {shape.banks.Count} {p.wall?.runs.Count} {p.wall?.gates.Count} {p.wall?.towers.Count}";
+
     public static (IslandShape shape, IslandSites sites) Settle(int seed, string which)
     {
+        var (_, ws) = CityThemesTests.World1(seed);
+        var at = (seed, KeyOf(ws, which));
+        lock (laid)
+        {
+            if (laid.TryGetValue(at, out var city))
+            {
+                Assert.AreEqual(digests[at], Digest(city.shape, city.sites.city), $"seed {seed} {which}: a test changed a city it shares; it lays its own with CityPlanTests.Lay");
+                return city;
+            }
+            city = Lay(seed, which);
+            laid[at] = city;
+            digests[at] = Digest(city.shape, city.sites.city);
+            return city;
+        }
+    }
+
+    public static (IslandShape shape, IslandSites sites) Lay(int seed, string which)
+    {
         var (placed, ws) = CityThemesTests.World1(seed);
-        int key = int.TryParse(which, out int n) ? ws.cityKeys[n - 1] : ws.cityKeys.First(k => ws.ThemeOf(k).id == which);
+        int key = KeyOf(ws, which);
         var p = placed.First(x => x.key == key);
         var shape = IslandMaker.Fitted(p.recipe, out _);
         return (shape, IslandMaker.Settle(shape, SiteGrant.City, ws.OrderOf(p)));
@@ -24,7 +80,7 @@ public class CityPlanTests
     {
         if (cities != null) return cities;
         cities = new List<(string, IslandShape, IslandSites)>();
-        foreach (var (seed, which) in Chosen)
+        foreach (var (seed, which) in Chosen.Where(c => InPlay(c.seed, c.which)))
         {
             var (shape, sites) = Settle(seed, which);
             cities.Add(($"seed {seed} {which} {sites.city.theme.id} {sites.city.name}", shape, sites));
@@ -50,6 +106,7 @@ public class CityPlanTests
     [Test]
     public void TheGiantsGroundIsUnchanged()
     {
+        OnlyInPlay(CityThemes.Giant);
         var giant = Cities().First(c => c.sites.city.theme.id == CityThemes.Giant);
         Assert.IsEmpty(giant.shape.works, "no earthwork on the giant");
         Assert.IsTrue(giant.sites.city.floatingQuay);
@@ -204,6 +261,7 @@ public class CityPlanTests
     [Test]
     public void TheGiantsPontoonIsLaidByThePlanOnItsFloatingQuay()
     {
+        OnlyInPlay(CityThemes.Giant);
         var (_, shape, sites) = Cities().First(x => x.sites.city.theme.id == CityThemes.Giant);
         var plan = sites.city;
         var pontoon = plan.shipyard;
@@ -321,7 +379,7 @@ public class CityPlanTests
     public void TheSameSeedLaysTheSamePlan()
     {
         var (shape, sites) = Settle(1, "3");
-        var (shape2, sites2) = Settle(1, "3");
+        var (shape2, sites2) = Lay(1, "3");
         string Digest(CityPlan p) => string.Join(";", p.plots.Select(x => $"{x.type.name}:{x.at.x:0.0},{x.at.y:0.0}:{x.standing}")) + "|" + string.Join(";", p.streets.Select(s => $"{s.rank}:{s.Length:0.0}:{s.name}"));
         Assert.AreEqual(Digest(sites.city), Digest(sites2.city));
         Assert.AreEqual(shape.Height(sites.city.market), shape2.Height(sites2.city.market));

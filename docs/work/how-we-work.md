@@ -95,6 +95,26 @@ machine with .NET 8 or later and git but no Unity can work on them.
   `dotnet test core --settings core/Tests/long.runsettings` (about 28 minutes on the Mac). Mark a new core test
   long when it takes over about 5 s, or when its class's shared tables do; never weaken one to make
   it fast. The Editor's runner (`tools/check/tests.cs`) ignores the category and runs every test.
+- **Which long tests a round runs (T122, the user, 2026-11-29: "Isn't an hour long test suite a smell?"):** a round (a
+  task's proof, a batch before it merges) runs `node tools/check/picked.mjs <base> --long --run`: of the picked projects,
+  only the long test classes that read a changed file. A class reads its own file, the test and core files it names
+  (followed through them), and the modules of the game files those name with every module those may use by
+  `tools/work/modules.txt` (a module that uses `*`, the Editor's and the measurers', is followed file by file like a test
+  file); a change to how the tests are built (a `.csproj`, `.props`, `.targets`, `.runsettings`) runs every long test of
+  the picked projects, and a picked line that says everything runs the whole long set. So a change in the city's plan
+  (the island maker) runs the 24 long classes of the cities, islands and passage and none of the boats' or the weather's; a
+  change in the boats runs the boats', the ships' and the patches' and none of the cities' plans. A long test that reads a
+  module only through a reach the map does not allow is missed by a round and caught by the whole long set, which runs
+  after the merge (the after-batch run, the nightly, `make/nightly.mjs`) and on `picked.mjs --all --long`; a failure there
+  is bisected over the batch.
+- **The cities are laid once a run (T122):** every city test lays its city by `CityPlanTests.Settle(seed, which)`, kept
+  for the run by seed and island (so `(1, "3")` and `(1, "bone")`, both Rik, are laid once) and shared by every class; a
+  test that changes the city it is given (undoes its earthworks, strips its quays) lays its own with `CityPlanTests.Lay`.
+  A shared city is checked against its digest each time it is handed out, so a test that changed one fails the next.
+- **Bone only (the user, 2026-11-29: "Bone only, others off"):** the city tests check only the cities whose kind is in
+  the game, `CityPlanTests.ThemesInPlay` (the bone city: Rik, seed 1, Mawas, seed 13, and the other bone samples). The
+  other eight kinds' cities are left out of every run, round and nightly: a test of them alone is skipped with its
+  reason, a list of them is cut to its bone cities. A kind is put back by adding its id to that one list.
 - **The picked set (T97, T105):** `node tools/check/picked.mjs [base]` prints which of the core's test projects (a
   project a module, T104, `docs/work/test-projects.md`) the change since base (the tip of `u1-sailing-test` by default)
   runs, and why, and `--run` runs them side by side (`dotnet test` on a solution filter of them, the long ones kept out as
@@ -133,7 +153,8 @@ machine with .NET 8 or later and git but no Unity can work on them.
 Cloud and core builders push `claude/<id>-...` or `task/<id>-...` branches and never merge. A Unity
 machine merges them **as a batch**: put every waiting branch onto the tip together (rebase or merge each
 in, resolving conflicts), then run the checks **once** on the whole: compile, EditMode tests, `dotnet
-test core` and its long ones (`dotnet test core --settings core/Tests/long.runsettings`), lint, the quick scripted run (and the full run and two players when any of them touches
+test core` and the long ones the batch reads (`node tools/check/picked.mjs <base> --long --run`, T122; the whole long set
+only when that line says everything), lint, the quick scripted run (and the full run and two players when any of them touches
 play). If all pass, push the lot. If something fails, **bisect**: drop half the branches, check again,
 and so on until the one at fault is found; merge the rest and hand that one back to the curator. A batch
 waits for no new branch once its checks have started. A failure the merger can fix in a line or two (a
@@ -146,7 +167,7 @@ Editor's runner, `tools/check/tests.cs`, but passes in `dotnet test`; `node tool
 A Unity builder given several tasks builds each on its own branch with its own proof (its **Done when**, the
 tests of the classes it touches, its pictures and its frame rate), but runs the heavy layers **once for the
 batch**, not once per task: stack the finished tasks one commit (or merge) each onto the tip, then run the
-full EditMode suite, `dotnet test core` and its long set, the quick and full scripted runs and two players on
+full EditMode suite, `dotnet test core` and the long ones it reads (`check/picked.mjs <base> --long --run`, T122), the quick and full scripted runs and two players on
 the whole. All pass: push the lot and set each done. A regression: **bisect** over the stacked tasks
 (`git bisect` with the check that failed, or drop half and check again) until the task at fault is found;
 push the tasks before it, fix that one or hand it back, and go on. Each task keeps its own commit and its
@@ -327,7 +348,7 @@ tests of what it touches are its picked set (`node tools/check/picked.mjs --run`
 | middle: the golden views (`check/golden.mjs take`, `compare`) | about 2 min |
 | near: the `body` and `hands` guards | about 4 min |
 | the network, saves, startup, the scene's builder, a new MonoBehaviour or asset: build and two players | 5 to 10 min |
-| the weather, storms, fog, calms, the path: the core's long set, the classes touched only (`--filter`) | minutes |
+| any change the core compiles: the long tests that read it (`node tools/check/picked.mjs <base> --long --run`, T122: a long class runs when a changed file is in a module it reads; the whole long set only after the merge) | minutes |
 
 Frame rate is one round against the kept lines; three rounds (`measure/bench.mjs --rounds 3`) only for a view that lands
 within 7% under its line. A check that fails at random is not run again and again: say so in the log, name its

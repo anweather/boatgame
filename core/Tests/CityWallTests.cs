@@ -16,13 +16,17 @@ public class CityWallTests
 
     static List<(string what, IslandShape shape, CityPlan plan)> cities;
 
-    static IEnumerable<(string what, IslandShape shape, CityPlan plan)> Some((int seed, string theme)[] which) => Cities().Where(c => which.Any(w => c.what.StartsWith($"seed {w.seed} {w.theme} ")));
+    static IEnumerable<(string what, IslandShape shape, CityPlan plan)> Some((int seed, string theme)[] which)
+    {
+        var kept = CityPlanTests.InPlayOrLeftOut(which);
+        return Cities().Where(c => kept.Any(w => c.what.StartsWith($"seed {w.seed} {w.theme} "))).ToList();
+    }
 
     static List<(string what, IslandShape shape, CityPlan plan)> Cities()
     {
         if (cities != null) return cities;
         cities = new List<(string, IslandShape, CityPlan)>();
-        foreach (var (seed, theme) in Walled.Concat(NoRoadThrough).Concat(Turreted).Concat(CliffTopped).Concat(Terraced).Distinct())
+        foreach (var (seed, theme) in CityPlanTests.InPlay(Walled.Concat(NoRoadThrough).Concat(Turreted).Concat(CliffTopped).Concat(Terraced).Distinct().ToArray()))
         {
             var (shape, sites) = CityPlanTests.Settle(seed, theme);
             cities.Add(($"seed {seed} {theme} {sites.city.name}", shape, sites.city));
@@ -102,7 +106,7 @@ public class CityWallTests
     [Test, Category("Long")]
     public void ACityWhoseBuiltGroundMeetsTheWaterAllRoundOrHasLittleLandwardSideHasNone()
     {
-        foreach (var (seed, theme, why) in Unwalled)
+        foreach (var (seed, theme, why) in Unwalled.Where(u => CityPlanTests.InPlay(u.theme)))
         {
             var (_, sites) = CityPlanTests.Settle(seed, theme);
             var w = sites.city.wall;

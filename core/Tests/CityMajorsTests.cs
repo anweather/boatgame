@@ -10,7 +10,7 @@ public class CityMajorsTests
     [Category("Long")]
     public void NoMajorRoadLiesInsideAnothersWidthButWhereTheyMeet()
     {
-        foreach (var (seed, theme) in CityShoreTests.FourSeedsACity)
+        foreach (var (seed, theme) in CityShoreTests.InPlay)
         {
             var (_, sites) = CityPlanTests.Settle(seed, theme);
             var plan = sites.city;

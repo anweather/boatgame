@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readMap } from '../work/rules/modules.mjs';
 import { readTestMap, survey } from '../lib/picked.mjs';
-import { check as checkProjects, checkSelects, layout, pickProjects, intersect, short, classesOf, restProject, isModuleProject } from '../lib/testprojects.mjs';
+import { check as checkProjects, checkSelects, layout, pickProjects, pickLong, longWhere, intersect, short, classesOf, restProject, isModuleProject } from '../lib/testprojects.mjs';
 
 export const CityLook = ['unity/Assets/Boat/Scripts/City/', 'unity/Assets/Boat/Scripts/IslandMaker/City/', 'unity/Assets/Boat/Scenes/Modules/CityWorkbench.unity', 'core/Tests/KitMeshTests.cs', 'core/Tests/CityBuildingsTests.cs', 'core/Tests/KindPictureTests.cs', 'core/Islands/KindPicture.cs', 'core/Islands/KitRaster.cs', 'tools/measure/city/', 'docs/design/cities/', '.claude/skills/city-kind/'];
 export const CityLookProject = 'core/Tests.Islandmaker/Tests.Islandmaker.csproj';
@@ -18,7 +18,10 @@ const usage = `node tools/check/picked.mjs [base] [--to <rev>] [--as <path,...>]
                                               only those paths changed), why, and the dotnet test line
   --run            run it (the projects side by side, then the smoke of any past a stop; nothing when none is picked);
                    the tools' tests too when tools/ or docs changed
-  --long           the long ones of the picked projects (core/Tests/long.runsettings) in place of the plain ones
+  --long           the long ones in place of the plain ones (T122): of the picked projects, only the long test classes
+                   that read a changed file (the files their types reach, followed through the files those name); a
+                   change to how the tests are built, all of a picked project's; everything, the whole long set
+  --all            everything, whatever changed (with --long the whole long set, as the nightly runs it)
   --smoke          also the smoke tests ([Category("Smoke")]) of every project not picked
   --again <old>    after a rebase from <old> onto base: only the projects both this change and the commits old..base pick
   --classes        the test classes of the picked projects, a line each
@@ -56,6 +59,16 @@ export function slnf(projects, name, at = root) {
   return path.relative(at, file).replace(/\\/g, '/');
 }
 
+export function longLines(lr, all) {
+  if (lr.everything) return [['test', 'core', '--settings', 'core/Tests/long.runsettings']];
+  const out = [];
+  const target = (ps, name) => (ps.length === all.length ? 'core' : ps.length === 1 ? ps[0] : slnf(ps, name));
+  if (lr.whole.length) out.push(['test', target(lr.whole, 'long.slnf'), '--settings', 'core/Tests/long.runsettings']);
+  const ps = [...new Set(lr.classes.map((x) => x.p))];
+  if (ps.length) out.push(['test', target(ps, 'long-classes.slnf'), '--', longWhere(lr.classes.map((x) => x.c))]);
+  return out;
+}
+
 export function lines(r, all, { long = false, smoke = [] } = {}) {
   const settings = long ? ['--settings', 'core/Tests/long.runsettings'] : [];
   const out = [];
@@ -88,6 +101,7 @@ function main() {
   const changed = as ? as.split(',').filter(Boolean) : changedSince(base, to);
   const asked = { ...ctx, layout: L, before: as ? () => null : shown(base), ...(to ? { now: shown(to) } : {}) };
   let r = pickProjects(changed, asked);
+  if (args.includes('--all')) r = { everything: '--all', projects: all, smoke: [], why: [...r.why, '--all: everything'] };
   if (!r.everything && changed.length && changed.every(isCityLook)) {
     r = { everything: null, projects: [CityLookProject], smoke: [], why: [...r.why, `all ${changed.length} files are the city's look (T111, the user's rule: ${CityLook.join(', ')}): ${short(CityLookProject)}, the lint and the kind's pictures (tools/measure/city/kit.mjs); not the scripted runs, the two-player runs, the guards or the golden views`] };
   }
@@ -106,7 +120,13 @@ function main() {
   console.log(`test projects: ${r.projects.length} of ${all.length}${r.projects.length && r.projects.length < all.length ? ` (${r.projects.map(short).join(', ')})` : ''}`);
   if (r.smoke.length) console.log(`past a stop, the smoke only: ${r.smoke.map(short).join(', ')}`);
   const extra = args.includes('--smoke') ? all.filter((p) => !r.projects.includes(p)) : [];
-  const runs = lines(r, all, { long: args.includes('--long'), smoke: extra });
+  const long = args.includes('--long');
+  const lr = long ? pickLong(changed, r, asked) : null;
+  if (lr && !lr.everything) {
+    for (const w of lr.why) console.log(`  long: ${w}`);
+    console.log(`long tests: ${lr.whole.length ? `every one of ${lr.whole.map(short).join(', ')}` : ''}${lr.whole.length && lr.classes.length ? '; and ' : ''}${lr.classes.length ? `${lr.classes.length} classes (${lr.classes.map((x) => x.c).join(', ')})` : ''}${!lr.whole.length && !lr.classes.length ? 'none reads a changed file' : ''}`);
+  }
+  const runs = long ? longLines(lr, all) : lines(r, all, { smoke: extra });
   for (const l of runs) console.log(`run: dotnet ${l.map((a) => (/[|&!~ ]/.test(a) ? `"${a}"` : a)).join(' ')}`);
   if (!runs.length) console.log('run: no core test (dotnet build core still proves it compiles)');
   const tools = changed.some((f) => f.startsWith('tools/') || f.endsWith('.md'));
