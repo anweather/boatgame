@@ -59,7 +59,7 @@ agree: at each moment of the joiner's report against the host's at the same cloc
 its heading within 10 degrees and its rudder within 10 of the host's (the host's between its two reports), every
 player within 2 m of the way the host had it between those two reports (a boarding or a deed's put is a step, not a
 slide), the hour within 0.05 h of the host's span (the gong moves the day on at one shared moment, B276) (`reports.agree`, T55; a moment across a skip or a raft's jump left out);
-one over fails the run (exit 1). Before T55 it passed whenever both wrote a report. It passes `-aboard`, copies the save folder and the settings aside
+one over fails the run (exit 1). Before T55 it passed whenever both wrote a report. Each copy writes its report every real second and at every whole second of the shared clock (B350): hurried at 6 to 7 times, a report a real second left the host's rows 6 to 7 game seconds apart, and the raft rolling and yawing in a swell between two of them, taken as a straight line, stood 2.25 m and 11.4 degrees off the joiner's, though the two copies at the same moment were within 1.23 m. It passes `-aboard`, copies the save folder and the settings aside
 before and puts them back after, and takes the graphics lock. `stopGames`
 stops only this clone's build, by its path, never another clone's.
 

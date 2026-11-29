@@ -87,6 +87,7 @@ public class NetSession : MonoBehaviour
     int warpStep;
     float testAt;
     float nextReport;
+    double reportedSecond = double.NaN;
 
     public bool Together => Net != null && Net.IsListening;
     public bool Hosting => Net != null && Net.IsServer;
@@ -520,9 +521,10 @@ public class NetSession : MonoBehaviour
             if (meter != null) { meter.show = false; meter.Record(filmTo, 1.5f, 2f); }
             filmTo = null;
         }
-        if (reportFile != null && Time.realtimeSinceStartup >= nextReport)
+        if (reportFile != null && (Time.realtimeSinceStartup >= nextReport || System.Math.Floor(GameClock.Now) != reportedSecond))
         {
             nextReport = Time.realtimeSinceStartup + 1f;
+            reportedSecond = System.Math.Floor(GameClock.Now);
             Report();
         }
     }
