@@ -308,8 +308,12 @@ public class HurryTests
         Assert.AreEqual(Hurry.OpenSea, h.Most, 1e-3f);
         Assert.AreEqual(Hurry.OpenSea, h.Times, 1e-3f);
         var slow = new Hurry();
-        for (float t = 0f; t < 60f; t += 1f / 30f) slow.Step(1, 1, 1, Hurry.Why.None, 1f / 30f, Hurry.OpenSea);
-        Assert.AreEqual(Hurry.OpenSea - Hurry.EasesBy, slow.Most, 1e-3f, "at 30 frames a second it holds 7.5 times, never coming back to 8 to ease again");
+        for (float t = 0f; t < 30f; t += 1f / 25f) slow.Step(1, 1, 1, Hurry.Why.None, 1f / 25f, Hurry.OpenSea);
+        float settled = slow.Most;
+        for (float t = 0f; t < 30f; t += 1f / 25f) slow.Step(1, 1, 1, Hurry.Why.None, 1f / 25f, Hurry.OpenSea);
+        Assert.AreEqual(settled, slow.Most, 1e-4f, "at 25 frames a second it settles where its frames fit and never climbs back to ease again");
+        Assert.LessOrEqual(slow.Most / 25f, Hurry.FrameCarries);
+        Assert.Greater((slow.Most + Hurry.EasesBy) / 25f, Hurry.FrameCarries);
     }
 
     [Test, Category("Smoke")]
