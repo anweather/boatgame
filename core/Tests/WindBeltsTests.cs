@@ -1,4 +1,4 @@
-// The wind belts in the weather's wind (W16): two machines, each asking in its own order with its own caches and the pace carried as a save or the host carries it, get the same wind to the bit at every place and moment, and the kept winds by the start; the belt takes its share of the weather's own wind outside storms and none in one, the pace's settings take it away, and a mid-belt's wind blows the belt's way, within the 45 degrees a sail cannot point.
+// The wind belts in the weather's wind (W16): two machines, each asking in its own order with its own caches and the pace carried as a save or the host carries it, get the same wind to the bit at every place and moment, and the kept winds by the start; the belt takes its share of the weather's own wind outside storms and fronts and none in either, the pace's settings take it away, and a mid-belt's wind blows the belt's way, within the 45 degrees a sail cannot point.
 using System.Collections.Generic;
 using System.Globalization;
 using System.Threading;
@@ -66,12 +66,12 @@ public class WindBeltsTests
         Assert.AreEqual(Kept, string.Join(" ", said));
     }
 
-    const string Kept = "15.508,-9.811 -2.549,1.880 6.704,-3.113 0.000,0.000 11.510,-4.604 15.732,-8.333 -1.963,-1.721 2.474,3.076 -3.473,-4.603 -0.181,1.535 -0.026,-0.799 -1.057,-0.903";
+    const string Kept = "15.508,-9.811 -8.690,-4.779 6.704,-3.113 0.000,0.000 11.510,-4.604 13.857,-7.060 -5.056,-4.711 3.028,3.751 -3.473,-4.603 -0.165,1.403 -0.026,-0.799 -6.872,-4.377";
 
     const float PassageHeadwind = 45f;
 
     [Test]
-    public void TheBeltTakesItsShareOutsideStormsAndNoneInOne()
+    public void TheBeltTakesItsShareOutsideStormsAndFrontsAndNoneInEither()
     {
         var belts = new WindBelts(Seed, PaceSettings.Default);
         var at = new Vector2(1234f, belts.offset + belts.Edge(1234f) + belts.width * 0.5f);
@@ -80,6 +80,7 @@ public class WindBeltsTests
         Assert.AreEqual(expected.x, belts.Blown(own, at, 0f).x, 1e-5f);
         Assert.AreEqual(expected.y, belts.Blown(own, at, 0f).y, 1e-5f);
         Assert.AreEqual(own, belts.Blown(own, at, 1f));
+        Assert.AreEqual(own, belts.Blown(own, at, 0f, 1f));
         Assert.AreEqual(WindBelts.TradeLevel.byDefault, WeatherCells.Strength(belts.Wind(at).magnitude), 0.05f);
         var off = PaceSettings.Default;
         off[WindBelts.Share] = 0f;

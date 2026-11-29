@@ -51,6 +51,7 @@ public class BreezeTests
     public void AFifthByThreeKilometresOutNoneByFive()
     {
         var p = PaceSettings.Default;
+        p[LandAndSeaBreeze.BreezeKm] = 3f;
         var home = IslandPlan.Home(Seed);
         float shore = 0f;
         while (LandAndSeaBreeze.FromShore(home, home.centre + Out * shore) < 0f) shore += 1f;

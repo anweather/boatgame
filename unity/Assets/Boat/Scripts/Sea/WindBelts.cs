@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The wind belts (W14, W16, GLOSSARY): steady bands of wind lying east to west across the whole world, home too, each a seeded width (the pace's beltKm, 3 km either way) with a seeded wave in its edges that goes whole times round, in turn a trade belt (from the east-north-east, beltTrade wind levels) and a return belt (from the west-south-west, beltReturn), with a narrow slack of light air at each edge. The belt takes beltShare of the weather's own wind's place (WeatherCells.Wind), none in a storm, before a calm or a fog stills it, so every reader of the wind, the sea's memory of it included, takes the belts. Fixed by the seed and the settings (D2), read by the sky's signs: the belt's clouds in lines along its wind, the slack's still heaped cloud.
+// The wind belts (W14, W16, GLOSSARY): steady bands of wind lying east to west across the whole world, home too, each a seeded width (the pace's beltKm, 3 km either way) with a seeded wave in its edges that goes whole times round, in turn a trade belt (from the east-north-east, beltTrade wind levels) and a return belt (from the west-south-west, beltReturn), with a narrow slack of light air at each edge. The belt takes beltShare of the place of the weather's broad flow round its lows and highs (WeatherCells.Wind), none in a storm and none across a front's band (from 9 km ahead of a warm front to 3 km behind it, 6 km either side of a cold front), so a front's rising wind, its turn and a cold front's squall are read as before; a calm or a fog stills it all, and both are planned on the weather's wind without the belts (WeatherCells.Unbelted), so they keep their places and times; so every reader of the wind, the sea's memory of it included, takes the belts. Fixed by the seed and the settings (D2), read by the sky's signs: the belt's clouds in lines along its wind, the slack's still heaped cloud.
 public sealed class WindBelts
 {
     public const float TradeFrom = 70f, ReturnFrom = 250f, SlackLevel = 0.6f, WidthEitherWay = 3000f, Wave = 3000f, Slack = 1500f;
@@ -94,6 +94,6 @@ public sealed class WindBelts
 
     public Vector2 Wind(Vector2 at) => Toward(Trade(at) ? TradeFrom : ReturnFrom) * LandAndSeaBreeze.Speed(Level(at));
 
-    public Vector2 Blown(Vector2 own, Vector2 at, float storm) =>
-        share <= 0f ? own : Vector2.Lerp(own, Wind(at), share * LandAndSeaBreeze.Stilled(storm));
+    public Vector2 Blown(Vector2 own, Vector2 at, float storm, float front = 0f) =>
+        share <= 0f ? own : Vector2.Lerp(own, Wind(at), share * LandAndSeaBreeze.Stilled(storm) * (1f - Mathf.Clamp01(front)));
 }

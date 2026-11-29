@@ -220,7 +220,7 @@ public static class Calm
             if (busy[k] || (k & 1) == 1 && !busy[k - 1]) continue;
             WeatherCells.Now(seed, weather, pace, site, air, WeatherAhead.Near);
             air.weatherTime = double.NaN;
-            busy[k] = WeatherCells.Wind(seed, site, air).magnitude > WindFrom;
+            busy[k] = WeatherCells.Unbelted(seed, site, air).magnitude > WindFrom;
         }
         float Room(double start)
         {
