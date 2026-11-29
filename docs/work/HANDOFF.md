@@ -173,7 +173,7 @@ All ADRs are in `docs/design/adr/` (index `docs/design/DECISIONS.md`). The ones 
 - **A great city stands in the sailing world** (C68, on `integrate/core-waiting-2026-11-29`, the study C65's way A): with
   generated islands on, the city is laid when its island is raised and let go when it is dropped (`City/CLAUDE.md`, "In
   the sailing world"); off, nothing is laid and the scripted run is as kept. On seed 1 the nearest is Rik, a bone city
-  since C67 (merged here), 21 km north-north-west; a hurried passage no longer stops at dawn and dusk. Not yet: mooring and saving at its quay (C65.4), the lay's long frames held (C65.6),
+  since C67 (merged here), 21 km north-north-west; a hurried passage no longer stops at dawn and dusk. Since C72 a hurried passage stops only for a real danger (a storm's signs, land or a boat close, the boat touching, tipping, taking water or breaking) and runs eight times as fast on open sea, easing to four as land or a boat nears; an ordinary weather's signs, a change of wind and dawn and dusk are told by a log line and a sound and pass (`Play/CLAUDE.md`). Measured in a build with generated islands on, the raft reached Rik in 93 real minutes (C70's model 91); `measure/play/passage.mjs`. Not yet: mooring and saving at its quay (C65.4), the lay's long frames held (C65.6),
   two players there (C65.7).
 - **Waiting to merge, on branches:** `task/F11-the-sky-from-the-sky` (the night sea no brighter than its sky: night mended,
   three views fail that passed; the user's to judge on the pictures); the world-design session's

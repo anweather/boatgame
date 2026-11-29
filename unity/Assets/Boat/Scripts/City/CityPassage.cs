@@ -4,13 +4,13 @@ using System.Globalization;
 using System.IO;
 using UnityEngine;
 
-// The hurried passage measured in a build (C72, a measurer; tools/measure/play/passage.mjs): a game started with the island maker's islands on, aboard, and -passage <folder> jumps the raft (or with -passage-ship the ship, boarded first) off the village's dock head heading for the great city nearest home, its sail set, the player sitting, and sails it there by the Autopilot (its sheet trimmed; its heading at the city's quay's end, or Beat degrees off the wind on the nearer tack when that is to windward; its sails reefed to ReefedTo when the mast's strain passes ReefStrain or it heels past ReefHeel, as a crew would, and shaken out after ShakeOutAfter of the game's time easy), standing and sitting again as a crew would once a hurry's stop has passed; each SaysEvery of real time a PASSAGE line (the real and world minutes, the metres left, the multiplier and its top, the land nearest, the frames a second and the world's seconds a real second), and at the end the real minutes to within Arrived of the quay's end, the world minutes at each top, the stops by their causes and what was told. -passage-rate instead jumps RateOut metres toward the city and measures the world's speed there for RateFor real seconds plain and then hurried at its top (the world's and the physics' seconds a real second, the frames, each frame's step, the boat's way through the water and its largest step against its way), and -passage-film there films FilmFor real seconds hurried, the world moved to FilmLead of the world's time before an ordinary weather's first signs, so one is told and passes (<folder>/film/*.jpg and film.wav). -passage-frames <n> holds the game to n frames a second. Each step a PASSAGE line; then the game quits.
+// The hurried passage measured in a build (C72, a measurer; tools/measure/play/passage.mjs): a game started with the island maker's islands on, aboard, and -passage <folder> jumps the raft (or with -passage-ship the ship, boarded first) off the village's dock head heading for the great city nearest home, its sail set, the player sitting, and sails it there by the Autopilot (its sheet trimmed; its heading at the city's quay's end, or Beat degrees off the wind on the nearer tack when that is to windward; its sails reefed to ReefedTo when the mast's strain passes ReefStrain or it heels past ReefHeel (a hull with sides ReefHeelHull: the ship rolls past 14 degrees in a light sea), as a crew would, and shaken out after ShakeOutAfter of the game's time easy), standing and sitting again as a crew would once a hurry's stop has passed, or once it has held them HeldLongest of real time (water aboard that does not go down); each SaysEvery of real time a PASSAGE line (the real and world minutes, the metres left, the multiplier and its top, the land nearest, the frames a second and the world's seconds a real second), and at the end the real minutes to within Arrived of the quay's end, the world minutes at each top, the stops by their causes and what was told. -passage-rate instead jumps RateOut metres toward the city and measures the world's speed there for RateFor real seconds plain and then hurried at its top (the world's and the physics' seconds a real second, the frames, each frame's step, the boat's way through the water and its largest step against its way), and -passage-film there films FilmFor real seconds hurried, the world moved to FilmLead of the world's time before an ordinary weather's first signs, so one is told and passes (<folder>/film/*.jpg and film.wav). -passage-frames <n> holds the game to n frames a second. Each step a PASSAGE line; then the game quits.
 public class CityPassage : MonoBehaviour
 {
     public const string Flag = "-passage", ShipFlag = "-passage-ship", RateFlag = "-passage-rate", FilmFlag = "-passage-film", FramesFlag = "-passage-frames";
     public const float StartOff = 250f, Arrived = 300f, QuayOff = 60f, SaysEvery = 60f, LongestReal = 200f * 60f, SitAgainAfter = 3f, Beat = 52f, BeatShip = 60f, TackPast = 12f;
     public const float RateOut = 9000f, RateFor = 60f, PlainFor = 30f, FilmFor = 120f, FilmLead = 400f, FilmEvery = 1f / 15f, FilmAside = 40f, FilmAstern = 25f;
-    public const float ReefStrain = 0.6f, ReefHeel = 14f, ShakeOutStrain = 0.3f, ShakeOutHeel = 7f, ShakeOutAfter = 300f, ReefedTo = 0.5f;
+    public const float HeldLongest = 20f, ReefStrain = 0.6f, ReefHeel = 14f, ReefHeelHull = 24f, ShakeOutStrain = 0.3f, ShakeOutShare = 0.5f, ShakeOutAfter = 300f, ReefedTo = 0.5f;
     public const int FilmWidth = 960, FilmHeight = 540;
 
     string folder;
@@ -119,7 +119,7 @@ public class CityPassage : MonoBehaviour
         pilot.offWind = tack * beat;
     }
 
-    float easyFor;
+    float easyFor, heldFor;
     int reefs;
 
     void Reef(Boat boat)
@@ -127,8 +127,9 @@ public class CityPassage : MonoBehaviour
         var sail = boat.Sail;
         if (sail == null) return;
         float heel = Vector3.Angle(boat.transform.up, Vector3.up);
-        bool hard = boat.MastStrain > ReefStrain || heel > ReefHeel;
-        bool easy = boat.MastStrain < ShakeOutStrain && heel < ShakeOutHeel;
+        float reefHeel = boat.design.awash ? ReefHeel : ReefHeelHull;
+        bool hard = boat.MastStrain > ReefStrain || heel > reefHeel;
+        bool easy = boat.MastStrain < ShakeOutStrain && heel < reefHeel * ShakeOutShare;
         easyFor = easy ? easyFor + GameClock.Step : 0f;
         if (hard && sail.set > ReefedTo + 0.05f)
         {
@@ -220,6 +221,13 @@ public class CityPassage : MonoBehaviour
             bool seated = Rest.Seated(Sailor.Mine.Pose);
             if (!seated || h.hurry.Held) sinceClear = h.Now == Hurry.Why.None ? sinceClear + dt : 0f;
             else sinceClear = 0f;
+            heldFor = seated && h.hurry.Held ? heldFor + dt : 0f;
+            if (!sitting && heldFor >= HeldLongest)
+            {
+                heldFor = 0f;
+                sinceClear = SitAgainAfter;
+                Say(F("still held by {0} after {1:0} real s: the crew stands and sits again", h.Now, HeldLongest));
+            }
             if (!sitting && sinceClear >= SitAgainAfter)
             {
                 sitting = true;

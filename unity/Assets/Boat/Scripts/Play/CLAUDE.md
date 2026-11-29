@@ -178,7 +178,7 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   to the frame's top over `Hurry.Rises` (4 s of real time); it drops back over `Hurry.Falls` (1 s) when anyone
   stands or leaves, or for a real danger (C70's rules, played since C72; the owner's "Only real dangers" and "8x on open
   sea"): `Sky.GustComing` (the gust's band, `Why.Warning`), a storm's first signs within their lead (`Why.Storm`;
-  `WeatherKinds.Next`, looked at every 10 s of game time), `Boat.Aground` or a strike, a tilt over 20 degrees, the bilge
+  `WeatherKinds.Next`, looked at every 10 s of game time), `Boat.Aground` or a strike, a tilt over 20 degrees on a raft and 30 in a hull with sides (`Hurry.TipsAtHull`, C72: where a deck begins to slide one off, `SailorHands.slipRaft`, `slipHull`; the ship rolled past 20 fourteen times in five minutes of a light sea), the bilge
   0.02 m3 up on its least since sitting, the mast breaking, a sheet parting or a lashing snapping (`Why.Breaking`: the
   craft's broken masts and parted sheets up or its beams down since the last frame), land or a reef (`IslandPlan.Height`
   over -2 m) within `Hurry.Ahead(speed)` (150 m plus 60 s at the boat's speed) along its way, another boat under way
@@ -200,7 +200,7 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   eases further (below). `measure/play/passage.mjs` also sails the whole passage to the nearest great city hurried
   (`City/CityPassage`) and films two minutes of it through a told sign (`--film`). A machine that cannot keep up eases the top down (B195): frames
   each carrying over `Hurry.FrameCarries` (0.25 s) of the world for `SlowFor` (0.5 s of real time) lower `Hurry.Most`
-  by half a step, to `Hurry.Least` (2) at the least, until the crew stands (`HURRY eased to` in the log); before it,
+  by half a step, to `Hurry.Least` (2) at the least (`HURRY eased to` in the log); since C72 `Hurry.ComesBackAfter` (5 s of real time) of frames that would carry no more than 0.25 s at half a step more bring it back up that half step, so a burst of long frames (an island raised on the way) no longer holds a passage down to the end, and a machine that cannot keep up stays where it can (30 frames a second: 7.5, never back to 8 to ease again); before it,
   the Mac's Editor at 4 times fell to 3.6 frames a second, each frame jumping the waves 1.3 s. It leaves the multiplier alone when nobody sits, so Shift F5 and
   the tools' own multipliers work as before. `HURRY at the top` and `HURRY stopped: <why> at (x, z)` lines in the
   log. How it shows (B176), on every machine from `GameClock.Multiplier` alone (so Shift F5 shows it too): the
