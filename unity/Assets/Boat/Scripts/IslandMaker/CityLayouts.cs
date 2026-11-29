@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// How each theme lays its great city (C30): roads in three ranks laid in order (the major roads first, a simple shape held in the head and different in each theme, wide and gentle and joining the quay, the market and the great building; then the minor streets that serve the plots; then the lanes, alleys, stairs and footpaths), then the plots by zone (what needs the water on the water, what stinks or smokes downwind of where people live or by the theme's own twist, stores between the quay and the market, each trade where it needs to be, the great building on the best ground in sight of the sea, sacred ground set apart, the inn by the quay, the houses along the streets, the rich high, dry and upwind and the poor low, wet and downwind), then the furniture and the signs. Before the spare house plots are left open (C67), a house whose ground a street laid after it has banked into a cliff is taken out, so a spare takes its place.
+// How each theme lays its great city (C30): roads in three ranks laid in order (the major roads first, a simple shape held in the head and different in each theme, wide and gentle and joining the quay, the market and the great building; then the minor streets that serve the plots; then the lanes, alleys, stairs and footpaths), then the plots by zone (what needs the water on the water, what stinks or smokes downwind of where people live or by the theme's own twist, stores between the quay and the market, each trade where it needs to be, the great building on the best ground in sight of the sea, sacred ground set apart, the inn by the quay, the houses along the streets, the rich high, dry and upwind and the poor low, wet and downwind), then the furniture and the signs. Before the spare house plots are left open (C67), a house whose ground a street laid after it has banked into a cliff is taken out and the houses filled in again as before.
 public enum RoadRank
 {
     Major,
@@ -180,11 +180,17 @@ public static class CityLayouts
         return plan;
     }
 
-    static void OffCliffs(CityWork w)
+    static int OffCliffs(CityWork w)
     {
-        if (w.plan.theme.afloat) return;
+        if (w.plan.theme.afloat) return 0;
+        int off = 0;
         foreach (var p in w.plan.plots.ToArray())
-            if ((p.type.role == BuildingRole.House || p.type.role == BuildingRole.PoorHouse) && OnACliff(w.shape, p)) w.Unplace(p);
+            if ((p.type.role == BuildingRole.House || p.type.role == BuildingRole.PoorHouse) && OnACliff(w.shape, p))
+            {
+                w.Unplace(p);
+                off++;
+            }
+        return off;
     }
 
     static bool OnACliff(IslandShape shape, CityPlot p)
@@ -1264,6 +1270,7 @@ public static class CityLayouts
             Infill(w, house, frontage, depth, had, want);
             if (plan.Count(BuildingRole.House) == had) break;
         }
+        for (int again = 0; again < InfillRounds && OffCliffs(w) > 0; again++) Infill(w, house, frontage, depth, plan.Count(BuildingRole.House), want);
         OffCliffs(w);
         CityOpen.Leave(w, house, keep);
     }

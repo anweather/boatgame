@@ -11,7 +11,7 @@ C65's first part (C65.1, the passage printed) and the rule that makes the city n
   bearing 327, the same island, the same quay's end); only its kind changed, chalk to bone. The other four cities of
   seed 1 and every city of every other seed are as they were.
 - **Its plan is laid by the bone city's rules, as Mawas's is:** 336 people in 223 homes, a rib wall 1,688 m long with
-  4 gates and a coastal tower at both flanks (one on a 32 m sea cliff), 5 play greens, 90 open plots, every bone
+  4 gates and a coastal tower at both flanks (one on a 32 m sea cliff), 5 play greens, 92 open plots, every bone
   works laid. Its name is still Rik: a city's name is the world's, made from the island's key whatever its kind
   (`CityNames.For`), so there is no other "bone naming" to give it.
 - **Chalk's worked example is now seed 6's Tonos** (18.9 km from home, the nearest city on its world as Rik was; 182
@@ -65,8 +65,8 @@ same tools at `f745f778` (before C67).
 | households | 223 | 296 | 224 |
 | people | 336 | 454 | 339 |
 | homes of more than one household | 0 | 0 | 0 |
-| house plots laid, built, open | 328, 223, 90 | 407, 296, 92 | 272, 224, 32 |
-| open plots' uses | 41 garden patch, 28 yard, 21 bone midden | 37 garden patch, 32 yard, 23 bone midden | 10 drying green, 9 kitchen garden, 8 apple garth, 5 hurdle fold |
+| house plots laid, built, open | 330, 223, 92 | 407, 296, 92 | 272, 224, 32 |
+| open plots' uses | 40 garden patch, 29 yard, 23 bone midden | 37 garden patch, 32 yard, 23 bone midden | 10 drying green, 9 kitchen garden, 8 apple garth, 5 hurdle fold |
 | play greens | 5 | 6 | 5 |
 | the wall | a rib wall, 1,688 m, 1 run | a rib wall, 1,520 m, 1 run | a bank and ditch, 1,562 m, 1 run |
 | gates (on the land side) | 4 (4) | 4 (2) | 3 (3) |
@@ -75,10 +75,10 @@ same tools at `f745f778` (before C67).
 | turrets | 0 | 0 | 0 |
 | homes outside the wall | 18 | 42 | 24 |
 | works | spine slip, try-works, baleen screen-house, oil store, kelp drying racks, bone store, bone garden, fish landing | the same | shipyard slip, tithe barn, loom hall, windmill, tannery, tar shed, warehouse, burial ground, fish landing |
-| buildings by type | 167 rib houses, 56 kelp huts, 11 workshops, a rib hall, an inn and the rest one each | (C61) | 168 flint houses, 56 lean-to cottages |
+| buildings by type | 167 rib houses, 56 kelp huts, 12 workshops, a rib hall, an inn and the rest one each | (C61) | 168 flint houses, 56 lean-to cottages |
 | roads: major, minor, lane (m) | 1,809, 8,156, 19,756 | 1,903, 3,750, 7,252 | 1,277, 2,745, 20,035 |
 | street furniture | 144 (73 lamp posts, 29 benches, 16 bollards, an inn lamp) | 145 | 115 |
-| working; at the big works; at home | 303; 30; 48 (16%) | 409; 60; 81 (20%) | 305; 31; 36 (12%) |
+| working; at the big works; at home | 303; 27; 50 (17%) | 409; 60; 81 (20%) | 305; 31; 36 (12%) |
 | materials (the plan's words) | walls of chalk, frames of oak, roofs of wildflowers, panels of hawthorn, footings of sarsen | the bone city's own | the same as now |
 
 The plan from above (`walls 1:bone --png`): [bone-seed1-plan.png](bone-seed1-plan.png): the wall white, its towers
@@ -90,11 +90,11 @@ Mawas's the same run beside it ([bone-seed13-noon.png](bone-seed13-noon.png), [c
 
 | at noon | Rik | Mawas |
 |---|---|---|
-| out of doors | 318 of 336 (95%), 270 on a street | 428 of 454 (94%), 358 on a street |
-| at work | 216 | 263 |
-| at a home craft before their door | 52 (33 net, 13 cord, 4 quern, 2 basket) | 104 |
-| playing (children on the greens and open plots) | 26 | 34 |
-| the most on one street | 23, Popa Lane | 28, Hata Road |
+| out of doors | 318 of 336 (95%), 267 on a street | 428 of 454 (94%), 358 on a street |
+| at work | 212 | 263 |
+| at a home craft before their door | 53 (33 net, 15 cord, 3 quern, 2 basket) | 104 |
+| playing (children on the greens and open plots) | 27 | 34 |
+| the most on one street | 26, Popa Lane | 28, Hata Road |
 | in the sea, in the wall, inside a building, over the day | 0, 0, 0 | 0, 0, 0 |
 
 **What the owner would see that differs from Mawas:**
@@ -219,17 +219,18 @@ and dusk: the owner's answer is about a hurried passage.
 
 - **Changed kind:** Rik (seed 1), chalk to bone. Its row in every table changes (section 2), and the theme sums of
   `furnishing` move with it (bone 579 to 723 pieces, chalk 438 to 323).
-- **Changed plan:** Rik, and two other bone cities by a fix C67 needed. Rik laid two rib houses whose ground a back
-  lane's bank, laid after them in an infill round, had turned into a cliff (a 2 m step at the house's edge;
-  `CityPlanTests.NoPlotInTheSeaOnACliffOrAcrossAStreet` failed on Rik). `CityLayouts.OffCliffs` now takes such a house
-  out before `Houses` leaves its spare plots open, so a spare takes its place. Perinen and Nelo had the same fault
-  unseen, since no plan test lays them: **Perinen** (seed 3) 291 homes to 289, 421 people to 419 (it had no spare to
-  fill in); **Nelo** (seed 15) keeps 139 homes and 215 people but its plots move a little: its wall 828 m to 807, homes
-  outside it 41 to 43, open plots 56 to 54, the lanes 13,708 m to 13,658. Mawas and the other 33 are unchanged.
+- **Changed plan:** Rik, and two other bone cities a little, by a fix C67 needed. Rik laid two rib houses whose ground
+  a back lane's bank, laid after them in an infill round, had turned into a cliff (a 2 m step at the house's edge;
+  `CityPlanTests.NoPlotInTheSeaOnACliffOrAcrossAStreet` failed on Rik). `CityLayouts.OffCliffs` now takes such houses
+  out, the houses are filled in again (`Infill`, up to `InfillRounds` times) and a last sweep follows, before `Houses`
+  leaves its spare plots open. Perinen (seed 3) and Nelo (seed 15) had the same fault unseen (no plan test lays them):
+  their homes, people, walls and greens are as before; only who works where moves (Perinen at the big works 94 to 95,
+  at home the same 75; Nelo at the big works 36 to 39, at home 27 to 30) and Nelo's lanes 13,708 m to 13,722. Mawas and
+  the other 33 are unchanged. No plot of Rik, Perinen, Nelo or Mawas stands on a cliff now.
 - **The other 33:** the same in every column of the five tables but one: `walls`' "plan ms (settle)", the processor time
   of laying the plan, which differs on every row between any two runs.
-- `households`' sum: 10,042 people in 6,675 households and 6,258 homes before, 10,037 in 6,672 and 6,255 after (Rik's
-  3 people fewer as bone, Perinen's 2).
+- `households`' sum: 10,042 people in 6,675 households and 6,258 homes before, 10,039 in 6,674 and 6,257 after (Rik's
+  3 people and 1 home fewer as bone).
 
 The kept lists: `FurnishingTool.Chosen`, `ShoreTool.Seeds` and `CityShoreTests` take seed 6's chalk city (Tonos) for seed 1's
 (four chalk cities still; the 36's tables in this section were made before that change, with seed 1's city in its row),
@@ -244,10 +245,10 @@ least one for any other bone city: Rik has 2); `CityHouseFormsTests` takes Tonos
 - **The economy's:** none. Its model places (`EconomyTests`, `PlayedCrewTests`: home, "Rik", the downs, the cove, the
   harbour) are by kind of settlement, not by a city's kind, and the economy does not read `WorldSites`' kinds; its tests
   pass unchanged.
-- **The walls':** Rik's row (section 2); Perinen's homes 291 to 289; Nelo's wall 828 m to 807 and 43 homes outside it; no test held the chalk Rik's numbers (they were printed in studies C52 to C60,
+- **The walls':** Rik's row (section 2); no other city's; no test held the chalk Rik's numbers (they were printed in studies C52 to C60,
   which stay as they were written).
-- **The people's:** Rik's 339 people become 336, Perinen's 421 become 419 (the cliff fix); the 36 cities' sum 10,042
-  becomes 10,037; the crowd's Rik rows
+- **The people's:** Rik's 339 people become 336; the 36 cities' sum 10,042 becomes 10,039; Perinen's and Nelo's
+  workers move a little between workplaces (the cliff fix, section 7); the crowd's Rik rows
   (K33's study) are a bone city's now (section 2).
 - **The Editor's kept answers** (`core/Tests/editor-numbers.txt`): none name a city's kind; unchanged.
 
