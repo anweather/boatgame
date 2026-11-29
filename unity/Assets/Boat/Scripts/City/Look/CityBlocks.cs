@@ -439,7 +439,7 @@ public sealed class CityBlocks
 
     public readonly Skin walls = new(), roofs = new(), doors = new(), cradle = new();
     public readonly List<Block> blocks = new();
-    public int open, steps, cradles, shores;
+    public int open, overWater, steps, cradles, shores;
     public float shedTop = float.NaN;
     public float onStreets;
 
@@ -483,6 +483,7 @@ public sealed class CityBlocks
                 Made(wet, new Vector3(wetCorner.x, at, wetCorner.y), front, wetMirrored);
                 carried += CarryDown(wet, new Vector3(wetCorner.x, at, wetCorner.y), front, wetMirrored, ground);
                 open++;
+                overWater++;
                 blocks.Add(new Block(new Vector3(mid.x, at + HighOf(wet) * 0.5f, mid.y), new Vector3(w, HighOf(wet), d), yaw, true));
                 return;
             }
@@ -490,6 +491,7 @@ public sealed class CityBlocks
         if (water)
         {
             open++;
+            overWater++;
             top = Mathf.Max(top, seaLevel + OpenHigh);
             foreach (var c in Corners(mid, side, front, w - PostThick, d - PostThick)) Box(walls, new Vector3(c.x, (foot + top) * 0.5f, c.y), side, front, PostThick, top - foot, PostThick);
             Roof(p, mid, side, front, w, d, top);
@@ -649,6 +651,7 @@ public sealed class CityBlocks
         float top = slip.headHeight + CradleHigh + need.y + ShedOver;
         shedTop = top;
         open++;
+        overWater++;
         var yard = Recipe(p, w, d, mid, out bool yardMirrored);
         if (yard != null)
         {
