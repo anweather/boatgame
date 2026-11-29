@@ -1,0 +1,41 @@
+# T118's plan of the game's assemblies, bottom up (node tools/work/modules.mjs --assemblies docs/design/studies/T118/plan.txt).
+# "assembly <name> <folder> <modules...> [+<assembly>...] [-<assembly>...]": the modules of tools/work/modules.txt it holds, the folder its .asmdef is in
+# (- for none), and references beyond what the map's "uses" give (+* every assembly listed before it, -<assembly> one the map gives that it must not reference). "place <path> <assembly>":
+# a folder or file held by another assembly than its module's. Its references are the assemblies of its modules' "uses" in the map;
+# a type named in any other is an upward crossing. Measured on origin/integrate/core-waiting-2026-11-29.
+# The far field, the sky and the sea are one assembly here (Boat.SeaSky); plan-apart.txt keeps them three, for the comparison.
+assembly Boat.World       Scripts/World/        world
+assembly Boat.Games       Scripts/Games/        games
+assembly Boat.Goals       Scripts/Goals/        goals
+assembly Boat.Patches     Scripts/Patches/      patches
+assembly Boat.Save        Scripts/Save/         save
+assembly Boat.LandPlan    Scripts/LandPlan/     landplan
+assembly Boat.Talk        Scripts/Talk/         talk
+assembly Boat.IslandMaker Scripts/IslandMaker/  islandmaker
+assembly Boat.Chart       Scripts/Chart/        chart
+assembly Boat.SeaSky      Scripts/Sea/          far sky sea
+assembly Boat.MadeIslands Scripts/MadeIslands/  +Boat.World +Boat.LandPlan +Boat.IslandMaker +Boat.SeaSky
+assembly Boat.Look        Scripts/Look/         look
+assembly Boat.Land        Scripts/Land/         land
+assembly Boat.Life        Scripts/Life/         life
+assembly Boat.Boats       Scripts/Boats/        boats ship
+assembly Boat.CityLook    Scripts/City/Look/    +Boat.World +Boat.IslandMaker
+assembly Boat.CityFaces   Scripts/City/Faces/   +Boat.World +Boat.IslandMaker
+assembly Boat.CityScene   Scripts/City/Scene/   +Boat.World +Boat.IslandMaker +Boat.CityLook +Boat.CityFaces
+assembly Boat.City        Scripts/City/Game/    city +Boat.CityLook +Boat.CityFaces +Boat.CityScene +Boat.MadeIslands
+assembly Boat.Player      Scripts/Play/         player
+assembly Boat.Sound       Scripts/Sound/        sound
+assembly Boat.Menu        Scripts/Menu/         menu -Boat.Net
+assembly Boat.Net         Scripts/Net/          net +Boat.Menu
+assembly Boat.Measure     Scripts/Measure/      measure
+assembly Boat.NetRuns     Scripts/Net/Runs/     +*
+assembly Assembly-CSharp  -                     +*
+assembly Boat.Editor      Editor/               editor
+assembly Boat.Tests       Editor/Tests/         tests
+place Scripts/MadeIslands/  Boat.MadeIslands
+place Scripts/City/CityChecks.cs Boat.Measure
+place Scripts/Net/Net*Test.cs    Boat.NetRuns
+place Scripts/Net/VoiceMeter.cs  Boat.NetRuns
+place Scripts/City/Look/    Boat.CityLook
+place Scripts/City/Faces/   Boat.CityFaces
+place Scripts/City/Scene/   Boat.CityScene
