@@ -65,7 +65,7 @@ public sealed class CityPlot
     public string quarter, name, sign;
     public int form = -1, side, dwellers, storeys;
     public int[] households;
-    public bool mirrored, fallback;
+    public bool mirrored, fallback, byYard;
     public CityStreet street;
     public string use;
 
@@ -671,12 +671,12 @@ public sealed class CityWork
 
     public bool Placed(CityPlot p) => marked.ContainsKey(p);
 
-    public int FrontAlong(CityStreet s, int side, System.Func<Vector2, BuildingType> pick, float frontage, float depth, int most, float from = 0f)
+    public int FrontAlong(CityStreet s, int side, System.Func<Vector2, BuildingType> pick, float frontage, float depth, int most, float from = 0f, float to = float.MaxValue)
     {
         if (most <= 0 || s.kind == CityStreetKind.Bridge) return 0;
         var pts = s.way.points;
         var first = pick(new Vector2(pts[0].x, pts[0].z));
-        if (first?.forms != null) return HouseForms.FrontAlong(this, s, side, first, depth, most, from);
+        if (first?.forms != null) return HouseForms.FrontAlong(this, s, side, first, depth, most, from, to);
         float half = s.way.halfWidth + CityPlans.StreetClear + CityPlans.PlotGap;
         int placed = 0;
         float walked = 0f, next = from + frontage * 0.5f;
@@ -688,7 +688,7 @@ public sealed class CityWork
             if (len < 1e-3f) continue;
             var along = (b - a) / len;
             var normal = new Vector2(-along.y, along.x) * side;
-            for (int guard = 0; next <= walked + len && guard < 64 && placed < most; guard++)
+            for (int guard = 0; next <= walked + len && next + frontage * 0.5f <= to && guard < 64 && placed < most; guard++)
             {
                 var p = a + along * (next - walked);
                 var type = pick(p);

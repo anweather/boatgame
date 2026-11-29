@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The walks a town's people take (K31), on the talk's street graph (D50's StreetGraph, the plan's streets, the major roads cheapest): every walk ends at a place or a home, and the cheapest ways to one place from every point of the town are worked out once, the first time someone walks there, and kept; a walk is then read off it from the door to the street, along the streets and off the street to the door; a hop shorter than straightMetres (next door, across the yard) is walked straight. The same town gives the same walks in any order.
+// The walks a town's people take (K31), on the talk's street graph (D50's StreetGraph, the plan's streets, the major roads cheapest): every walk ends at a place or a home, and the cheapest ways to one place from every point of the town are worked out once, the first time someone walks there, and kept; a walk is then read off it from the door to the street, along the streets and off the street to the door; a hop shorter than straightMetres (next door, across the yard) is walked straight. A walk to or from a place joins the streets where the place itself does, not where the spot a person stands at within it happens to lie nearest (K39: the inn's seats). The same town gives the same walks in any order.
 public sealed class TownRoutes
 {
     public readonly StreetGraph graph;
@@ -46,7 +46,9 @@ public sealed class TownRoutes
         }
     }
 
-    public List<Vector2> Walk(Vector2 from, Vector2 to, bool rootAtFrom)
+    public List<Vector2> Walk(Vector2 from, Vector2 to, bool rootAtFrom) => Walk(from, to, rootAtFrom, from, to);
+
+    public List<Vector2> Walk(Vector2 from, Vector2 to, bool rootAtFrom, Vector2 fromJoins, Vector2 toJoins)
     {
         var path = new List<Vector2> { from };
         if (graph.nodes.Count == 0 || (to - from).magnitude <= straightMetres)
@@ -54,7 +56,7 @@ public sealed class TownRoutes
             path.Add(to);
             return path;
         }
-        int a = NodeOf(from), b = NodeOf(to);
+        int a = NodeOf(fromJoins), b = NodeOf(toJoins);
         int root = rootAtFrom ? a : b, start = rootAtFrom ? b : a;
         var prev = Tree(root);
         var nodes = new List<int>();

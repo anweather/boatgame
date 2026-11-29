@@ -495,6 +495,16 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   stops (the built ground, the waterfront and `WaterfrontClear`, a stream, a lake, another run). Its coastal tower
   stands at the water as C55's, `terraces` the cliffs it stepped down. Only Tonos (chalk, seed 6) of the 24 has such an
   end: carried 27 m down 2 terraces. Study `docs/design/studies/K37/`.
+- **Homes by the yard (K39, the owner: "shipwrights' houses by the slips"):** `CityLayouts.YardRow`, after the house rounds in `Houses`:
+  up to `YardHomes` (12) house plots along the streets within `YardRowReach` (60 m) of the yard's middle, `YardRowAlong`
+  (50 m) either way of the point nearest it (`CityWork.FrontAlong`'s and `HouseForms.FrontAlong`'s `to`), marked
+  `CityPlot.byYard` (laid first, it moved more of a city: Rik's homes by its great building went); then within `YardRowFar` (100 m), and where that lays none a lane on dry ground (`YardLaneLowest`, kept only if homes front it)
+  across the yard's head (`YardLane`); short still, the nearest houses within `YardNearest` (150 m) of its head are kept
+  for it (`NearestToTheYard`). A yard home is never a green or an open plot, nor moved by a cross lane (the inn and the shops may still be taken from one, as from any house, so the inn keeps its place and its tables).
+  The rest of the houses are as many as before (`CityOpen.Leave` opens the spare). Since C67's `OffCliffs` can leave a
+  city a house short at the very end, an open plot with nothing on it is built on again while it is (Rik). The talk
+  reads `byYard` into `TalkHome.byYard`. Tool: `yards [seed:which ...] --by-yard <folder> <tag>` (the 260 m round the
+  yard, its homes yellow); `crews` counts them. Study `docs/design/studies/K39/`.
 - **The great cities' buildings** (C31): `City/` holds each city's building types and furniture as building kit
   recipes, their looks from the biomes' entries, its door leaves (C62, `KitLeaf`, the bone city's `BoneDoors`), and a whole city's cost; `unity/docs/building-kit.md` has the detail,
   `CityBuildingsTests` the rules, `buildings <city|all> [folder]` the sheets.
