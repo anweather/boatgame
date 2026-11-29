@@ -187,6 +187,23 @@ public static class CityLayouts
         if (w.plan.theme.afloat) return;
         foreach (var p in w.plan.plots.ToArray())
             if ((p.type.role == BuildingRole.House || p.type.role == BuildingRole.PoorHouse) && OnACliff(w.shape, p)) w.Unplace(p);
+        var plan = w.plan;
+        var house = plan.theme.Of(BuildingRole.House);
+        foreach (var q in plan.open.ToArray())
+        {
+            if (plan.Houses >= plan.housesWanted) break;
+            if (q.type != house || OnACliff(w.shape, q) || plan.furniture.Exists(t => Within(q, t.at))) continue;
+            plan.open.Remove(q);
+            plan.plots.Add(q);
+            q.use = null;
+            plan.gave.Add($"an open plot built on again for a house a cliff took");
+        }
+    }
+
+    static bool Within(CityPlot p, Vector2 at)
+    {
+        var d = at - p.at;
+        return Mathf.Abs(Vector2.Dot(d, p.Side)) <= p.width * 0.5f && Mathf.Abs(Vector2.Dot(d, p.front)) <= p.depth * 0.5f;
     }
 
     static bool OnACliff(IslandShape shape, CityPlot p)
