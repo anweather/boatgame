@@ -12,7 +12,7 @@ Built on `u1-sailing-test` (9b97c2ad) with .NET alone. Everything here is printe
 dotnet run --project core/Islands -c Release -- winds 1        # about 8 minutes on 4 cores
 ```
 
-Its whole print is [passages-seed1.md](passages-seed1.md); the chart is [belts-seed1.png](belts-seed1.png) (the four
+Its whole print is [passages-seed1.md](passages-seed1.md) (the run took 514 s); the chart is [belts-seed1.png](belts-seed1.png) (the four
 passages) and [belts-seed1-rik.png](belts-seed1-rik.png) (the start to Rik, closer).
 
 ## In short
@@ -126,22 +126,22 @@ inferred from the core's speeds, `QuickRun.SailsAt`, kept in [speeds-seed1.txt](
 
 | # | boat | wind | way km | hurried real min: best | worst | median | from 7:00 of a new world | plain world h, median | headwind, median | best hour to leave (mean min) | worst hour (mean min) |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 (Rik) | the raft | today | 20.7 | 51 | 89 | **85** | R1T | 10.6 | 4% | 04:00 (74) | 07:00 (76) |
-| | | belts | 21.9 | 39 | 43 | **41** | R1B | 4.6 | 5% | 01:00 (40) | 10:00 (42) |
-| | the ship | today | 20.7 | 35 | 54 | **43** | S1T | 5.0 | 3% | 07:00 (42) | 04:00 (45) |
-| | | belts | 20.7 | 19 | 24 | **23** | S1B | 2.5 | 7% | 01:00 (22) | 13:00 (23) |
-| 2 | the raft | today | 50.7 | 160 | 192 | **185** | R2T | 20.5 | 62% | 07:00 (178) | 01:00 (180) |
-| | | belts | 52.2 | 101 | 114 | **108** | R2B | 12.2 | 22% | 22:00 (106) | 07:00 (109) |
-| | the ship | today | 50.7 | 95 | 128 | **102** | S2T | 11.3 | 68% | 07:00 (102) | 13:00 (108) |
-| | | belts | 51.9 | 52 | 61 | **58** | S2B | 6.3 | 24% | 04:00 (56) | 07:00 (59) |
-| 3 | the raft | today | 81.1 | 167 | 217 | **180** | R3T | 23.0 | 9% | 19:00 (181) | 04:00 (185) |
-| | | belts | 90.0 | 150 | 166 | **161** | R3B | 19.6 | 27% | 16:00 (157) | 04:00 (159) |
-| | the ship | today | 81.1 | 81 | 116 | **109** | S3T | 13.9 | 9% | 04:00 (103) | 10:00 (105) |
-| | | belts | 97.2 | 82 | 93 | **87** | S3B | 10.3 | 14% | 19:00 (86) | 07:00 (89) |
-| 4 | the raft | today | 88.9 | 286 | 327 | **305** | R4T | 33.6 | 24% | 07:00 (299) | 19:00 (311) |
-| | | belts | 91.7 | 185 | 194 | **190** | R4B | 19.3 | 18% | 04:00 (189) | 10:00 (191) |
-| | the ship | today | 88.9 | 149 | 211 | **173** | S4T | 17.7 | 24% | 16:00 (170) | 01:00 (177) |
-| | | belts | 101.2 | 117 | 128 | **122** | S4B | 11.1 | 14% | 22:00 (121) | 07:00 (124) |
+| 1 (Rik) | the raft | today | 20.7 | 51 | 89 | **85** | 87 | 10.6 | 4% | 04:00 (74) | 07:00 (76) |
+| | | belts | 21.9 | 39 | 43 | **41** | 42 | 4.6 | 5% | 01:00 (40) | 10:00 (42) |
+| | the ship | today | 20.7 | 35 | 54 | **43** | 37 | 5.0 | 3% | 07:00 (42) | 04:00 (45) |
+| | | belts | 20.7 | 19 | 24 | **23** | 21 | 2.5 | 7% | 01:00 (22) | 13:00 (23) |
+| 2 | the raft | today | 50.7 | 160 | 192 | **185** | 188 | 20.5 | 62% | 07:00 (178) | 01:00 (180) |
+| | | belts | 52.2 | 101 | 114 | **108** | 114 | 12.2 | 22% | 22:00 (106) | 07:00 (109) |
+| | the ship | today | 50.7 | 95 | 128 | **102** | 104 | 11.3 | 68% | 07:00 (102) | 13:00 (108) |
+| | | belts | 51.9 | 52 | 61 | **58** | 59 | 6.3 | 24% | 04:00 (56) | 07:00 (59) |
+| 3 | the raft | today | 81.1 | 167 | 217 | **180** | 203 | 23.0 | 9% | 19:00 (181) | 04:00 (185) |
+| | | belts | 90.0 | 150 | 166 | **161** | 164 | 19.6 | 27% | 16:00 (157) | 04:00 (159) |
+| | the ship | today | 81.1 | 81 | 116 | **109** | 115 | 13.9 | 9% | 04:00 (103) | 10:00 (105) |
+| | | belts | 97.2 | 82 | 93 | **87** | 87 | 10.3 | 14% | 19:00 (86) | 07:00 (89) |
+| 4 | the raft | today | 88.9 | 286 | 327 | **305** | 320 | 33.6 | 24% | 07:00 (299) | 19:00 (311) |
+| | | belts | 91.7 | 185 | 194 | **190** | 191 | 19.3 | 18% | 04:00 (189) | 10:00 (191) |
+| | the ship | today | 88.9 | 149 | 211 | **173** | 205 | 17.7 | 24% | 16:00 (170) | 01:00 (177) |
+| | | belts | 101.2 | 117 | 128 | **122** | 125 | 11.1 | 14% | 22:00 (121) | 07:00 (124) |
 
 The headwind share on the belts' planned ways, measured over the 14 days on the **shortest** way, is 6%, 31%, 46% and
 33%: the shortest way to the third city runs into the return belt's wind, which is why the planned way leaves it.
@@ -191,8 +191,8 @@ What it says (inferred):
 - **The hurry:** C70's top (8 times beyond 2,000 m and 600 s at the speed from land, 4 within 1,000 m and 300 s, between
   in a line) from a distance-to-land grid, and land ahead within `Hurry.Ahead` stopping it. Storm signs and traders were
   not counted (C70 found none on these passages; the hurry's rules are on the city branch and not in play here).
-- **Against C70** (inferred): today's raft to Rik from 7:00 of a new world, R1T real minutes here against C70's 91; the
-  ship S1T against 41; over the departures 51 to 89 against C70's 57 to 109. The model differs by the goal (the shore
+- **Against C70** (checked: this tool's print against C70's committed print, not run again here): today's raft to Rik from 7:00 of a new world, 87 real minutes
+  here against C70's 91 (the brief's 93); the ship 37 against C70's 41 (the brief's 52); over the departures 51 to 89 against C70's 57 to 109. The model differs by the goal (the shore
   nearest the island's middle, 20.7 km, the same length as C67's way to the quay), the wind (the game's wind at the
   place, without the felt gusts `WeatherHere.Felt` adds, and the made islands' breezes, where C67's `CrossingSea` had
   the old plan's islands), and the stops it leaves out.
