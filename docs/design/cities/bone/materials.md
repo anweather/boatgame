@@ -18,6 +18,15 @@ The bone city builds without wood (`BoneKit`'s own line). On the whalefall:
 | Split drying fish | made, `split drying fish` | 0.74, 0.76, 0.76 (#BDC2C2) | the catch hung split on the fishmonger's and the fish landing's rails, pale silver-grey |
 | Soot | made, `soot` | 0.05, 0.05, 0.05 (#0D0D0D) | matt black: the try-works' chimney, its top drums and lip |
 
+## Its one dye, and the look of standing (C73, the owner: "Keep red-brown")
+
+- **Red-brown** is the bone city's one dye 0.50, 0.27, 0.15 (#804526), proposed by C69 and kept by the owner on
+  2026-11-29: the rye of a well-off household's mats, mattresses and hangings is dyed it. Nothing else is dyed; the
+  city's other colours are its stuffs' own.
+- **Well-off:** the rye red-brown, the baleen new and black, the bone oiled to honey (`KitMesh.FineOf`).
+- **Poor:** the rye, bone and kelp worn and greyed, the baleen weathered grey (`KitMesh.WornOf`).
+- **Middling:** each stuff its own colour, as the table above.
+
 The city's colour, which its towns take after: bone white, kelp brown and black (the baleen, and the try-works'
 smoke). Its mark: the rib arch.
 
