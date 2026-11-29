@@ -1,4 +1,4 @@
-// The wind belts in the weather's wind (W16): two machines, each asking in its own order with its own caches and the pace carried as a save or the host carries it, get the same wind to the bit at every place and moment, and the kept winds by the start; the belt takes its share of the weather's own wind outside storms and fronts and none in either, the pace's settings take it away, and a mid-belt's wind blows the belt's way, within the 45 degrees a sail cannot point.
+// The wind belts in the weather's wind (W16): two machines, each asking in its own order with its own caches and the pace carried as a save or the host carries it, get the same wind to the bit at every place and moment, and the kept winds by the start; the belt takes its share of the weather's own wind outside storms and fronts and none in either, the pace's settings take it away, the belt's wind never leaps across an edge, and a mid-belt's wind blows the belt's way, within the 45 degrees a sail cannot point.
 using System.Collections.Generic;
 using System.Globalization;
 using System.Threading;
@@ -89,6 +89,10 @@ public class WindBeltsTests
         still[WindBelts.TradeLevel] = 0f;
         still[WindBelts.ReturnLevel] = 0f;
         Assert.AreEqual(own, new WindBelts(Seed, still).Blown(own, at, 0f));
+        float edge = belts.offset + belts.Edge(1234f);
+        for (float d = -600f; d < 600f; d += 10f)
+            Assert.Less((belts.Wind(new Vector2(1234f, edge + d + 10f)) - belts.Wind(new Vector2(1234f, edge + d))).magnitude, 0.2f, "no leap across an edge, " + d + " m");
+        Assert.AreEqual(0f, belts.Wind(new Vector2(1234f, edge)).magnitude, 0.01f);
         Assert.IsFalse(new WindBelts.Belts().Given(off));
         Assert.IsTrue(new WindBelts.Belts().Given(PaceSettings.Default));
     }
