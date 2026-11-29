@@ -1342,12 +1342,23 @@ public static class CityLayouts
             foreach (int side in new[] { 1, -1 })
                 if (had0 + laid < YardHomes) laid += w.FrontAlong(s, side, _ => house, frontage, depth, YardHomes - had0 - laid, Mathf.Max(0f, t - YardRowAlong), t + YardRowAlong);
         if (laid == 0 && reach > YardRowReach && !w.afloat)
-            foreach (var s in YardLane(w, yard))
+        {
+            var lane = YardLane(w, yard);
+            foreach (var s in lane)
             {
                 float t = AlongTo(s.way, CityYard.Head(yard), out _);
                 foreach (int side in new[] { 1, -1 })
                     if (had0 + laid < YardHomes) laid += w.FrontAlong(s, side, _ => house, frontage, depth, YardHomes - had0 - laid, Mathf.Max(0f, t - YardRowAlong), t + YardRowAlong);
             }
+            if (laid == 0)
+                foreach (var s in lane) w.Take(s);
+            else if (lane.Count > 0)
+            {
+                float metres = 0f;
+                foreach (var x in lane) metres += x.Length;
+                plan.gave.Add($"a lane of {metres:0} m across the head of the {yard.type.name} for its homes");
+            }
+        }
         foreach (var p in plan.plots)
             if (!had.Contains(p) && p.type == house) p.byYard = true;
         if (laid > 0) plan.gave.Add($"{laid} houses by the {yard.type.name} for its shipwrights{(reach > YardRowReach ? $" within {reach:0} m" : "")}");
@@ -1372,11 +1383,7 @@ public static class CityLayouts
         var mid = CityYard.Head(yard) + yard.front * (LaneHalf + CityWork.StreetClearOf + CityPlans.PlotGap);
         var line = new List<Vector2>();
         for (float t = -YardRowAlong; t <= YardRowAlong + 0.01f; t += YardLaneStep) line.Add(mid + along * t);
-        var made = w.Street(line, CityStreetKind.Lane, RoadRank.Lane, null, p => w.H(p) >= YardLaneLowest);
-        float metres = 0f;
-        foreach (var x in made) metres += x.Length;
-        if (made.Count > 0) w.plan.gave.Add($"a lane of {metres:0} m across the head of the {yard.type.name} for its homes");
-        return made;
+        return w.Street(line, CityStreetKind.Lane, RoadRank.Lane, null, p => w.H(p) >= YardLaneLowest);
     }
 
     static bool FaceBound(CityTheme theme) => theme.layout == CityLayout.ContourTerraces || theme.layout == CityLayout.CliffGalleries;
