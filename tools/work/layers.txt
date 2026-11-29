@@ -117,6 +117,7 @@ Scripts/Sea/WeatherHere.cs       shared
 Scripts/Sea/WeatherKind.cs       shared
 Scripts/Sea/WeatherMapBlend.cs   shared
 Scripts/Sea/WindGusts.cs         shared
+Scripts/Sea/WindBelts.cs         shared
 Scripts/Sea/World.cs             shared
 
 Shaders/Air.hlsl                 far

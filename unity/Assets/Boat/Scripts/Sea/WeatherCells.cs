@@ -501,7 +501,29 @@ public static class WeatherCells
         float calmed = Calm.Factor(seed, xz, s.weatherTime, s.pace, s, wind.magnitude), fogged = Fog.Eased(seed, xz, s.weatherTime, s.pace);
         calm = Calm.Level(calmed);
         still = Calm.Level(calmed * fogged);
+        wind = Belted(seed, xz, wind, s);
         return Storms.Calmed(wind * (calmed * fogged), xz, s);
+    }
+
+    public static Vector2 Belted(int seed, Vector2 xz, Vector2 own, Systems s)
+    {
+        if (s.background != null) return own;
+        var belts = WindBelts.For(seed, s.pace);
+        return belts.share <= 0f ? own : belts.Blown(own, xz, StormAt(xz, s));
+    }
+
+    public static float StormAt(Vector2 xz, Systems s)
+    {
+        float storm = 0f;
+        for (int i = 0; i < s.cellCount; i++)
+        {
+            var c = s.cells[i];
+            if (c.intensity <= 0f || c.storm <= 0f) continue;
+            float dd = (xz - c.at).sqrMagnitude;
+            if (dd >= Sq(1.3f * c.radius)) continue;
+            storm = Mathf.Max(storm, c.storm * c.intensity * Bump(Mathf.Sqrt(dd) / c.radius / 0.8f));
+        }
+        return Mathf.Max(storm, Storms.StormAt(xz, s));
     }
 
     /// <summary>The wind's speed (m/s) as the sea's strength (0 calm .. 6 hurricane; GLOSSARY: Strength).</summary>

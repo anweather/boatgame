@@ -1,0 +1,99 @@
+using UnityEngine;
+
+// The wind belts (W14, W16, GLOSSARY): steady bands of wind lying east to west across the whole world, home too, each a seeded width (the pace's beltKm, 3 km either way) with a seeded wave in its edges that goes whole times round, in turn a trade belt (from the east-north-east, beltTrade wind levels) and a return belt (from the west-south-west, beltReturn), with a narrow slack of light air at each edge. The belt takes beltShare of the weather's own wind's place (WeatherCells.Wind), none in a storm, before a calm or a fog stills it, so every reader of the wind, the sea's memory of it included, takes the belts. Fixed by the seed and the settings (D2), read by the sky's signs: the belt's clouds in lines along its wind, the slack's still heaped cloud.
+public sealed class WindBelts
+{
+    public const float TradeFrom = 70f, ReturnFrom = 250f, SlackLevel = 0.6f, WidthEitherWay = 3000f, Wave = 3000f, Slack = 1500f;
+
+    public static readonly WeatherSetting TradeLevel = new("beltTrade", 2.2f, 0f, 4f, "the trade belts' wind, in wind levels (with beltReturn 0, or beltShare 0, no belts)", "trade belt {0:0.#}", 0.2f);
+    public static readonly WeatherSetting ReturnLevel = new("beltReturn", 1.8f, 0f, 4f, "the return belts' wind, in wind levels", "return belt {0:0.#}", 0.2f);
+    public static readonly WeatherSetting Share = new("beltShare", 0.65f, 0f, 1f, "how much of the weather's own wind's place the belt takes outside storms (0 takes the belts away)", "belt takes {0:0.##}", 0.05f);
+    public static readonly WeatherSetting WidthKm = new("beltKm", 19f, 8f, 40f, "how wide a belt is, in km, each world's 3 km either way by its seed", "belts {0:0.#} km", 1f);
+
+    public sealed class Belts : WeatherKind
+    {
+        public override string Name => "belts";
+
+        public override int Order => 35;
+
+        public override WeatherSetting[] Settings => new[] { TradeLevel, ReturnLevel, Share, WidthKm };
+
+        public override bool Given(PaceSettings pace) => pace[Share] > 0f && (pace[TradeLevel] > 0f || pace[ReturnLevel] > 0f);
+
+        public override string Say(PaceSettings p) => string.Format(System.Globalization.CultureInfo.InvariantCulture,
+            "trade belts at wind level {0:0.##} and return belts at {1:0.##}, {2:0.#} km wide, taking {3:0.##} of the weather's wind", p[TradeLevel], p[ReturnLevel], p[WidthKm], p[Share]);
+
+        public override float Here(int seed, Vector2 place, double world, PaceSettings pace, float hourShift, WeatherCells.Systems s) =>
+            Given(pace) ? For(seed, pace).Level(place) : 0f;
+    }
+
+    public readonly int seed;
+    public readonly float width, offset, phase, tradeLevel, returnLevel, share;
+    public readonly int waves;
+
+    public WindBelts(int seed) : this(seed, PaceSettings.Default) { }
+
+    public WindBelts(int seed, PaceSettings pace)
+    {
+        this.seed = seed;
+        float mean = Mathf.Max(pace[WidthKm], 8f) * 1000f;
+        width = Mathf.Lerp(mean - WidthEitherWay, mean + WidthEitherWay, Seeded.Cell(seed, 14, 0, 901));
+        offset = Seeded.Cell(seed, 14, 1, 901) * width;
+        phase = Seeded.Cell(seed, 14, 2, 901) * Mathf.PI * 2f;
+        waves = 2 + Mathf.FloorToInt(Seeded.Cell(seed, 14, 3, 901) * 2.999f);
+        tradeLevel = pace[TradeLevel];
+        returnLevel = pace[ReturnLevel];
+        share = tradeLevel > 0f || returnLevel > 0f ? pace[Share] : 0f;
+    }
+
+    [System.ThreadStatic] static WindBelts last;
+
+    public static WindBelts For(int seed, PaceSettings pace)
+    {
+        var b = last;
+        if (b != null && b.seed == seed && b.Fits(pace)) return b;
+        return last = new WindBelts(seed, pace);
+    }
+
+    bool Fits(PaceSettings pace) => tradeLevel == pace[TradeLevel] && returnLevel == pace[ReturnLevel] && width == Width(seed, pace) &&
+        share == (tradeLevel > 0f || returnLevel > 0f ? pace[Share] : 0f);
+
+    static float Width(int seed, PaceSettings pace)
+    {
+        float mean = Mathf.Max(pace[WidthKm], 8f) * 1000f;
+        return Mathf.Lerp(mean - WidthEitherWay, mean + WidthEitherWay, Seeded.Cell(seed, 14, 0, 901));
+    }
+
+    public float Edge(float x) => Wave * Mathf.Sin(x / World.Around * Mathf.PI * 2f * waves + phase);
+
+    public float Across(Vector2 at) => (at.y - offset - Edge(at.x)) / width;
+
+    public int Band(Vector2 at) => Mathf.FloorToInt(Across(at));
+
+    public bool Trade(Vector2 at) => (Band(at) & 1) == 0;
+
+    public float FromEdge(Vector2 at)
+    {
+        float f = Across(at) - Band(at);
+        return Mathf.Min(f, 1f - f) * width;
+    }
+
+    public static Vector2 Toward(float fromBearing)
+    {
+        float a = (fromBearing + 180f) * Mathf.Deg2Rad;
+        return new Vector2(Mathf.Sin(a), Mathf.Cos(a));
+    }
+
+    public float SlackShare(Vector2 at) => 1f - Mathf.SmoothStep(0f, 1f, FromEdge(at) / Slack);
+
+    public float Level(Vector2 at)
+    {
+        float belt = Trade(at) ? tradeLevel : returnLevel;
+        return Mathf.Lerp(belt, Mathf.Min(SlackLevel, belt), SlackShare(at));
+    }
+
+    public Vector2 Wind(Vector2 at) => Toward(Trade(at) ? TradeFrom : ReturnFrom) * LandAndSeaBreeze.Speed(Level(at));
+
+    public Vector2 Blown(Vector2 own, Vector2 at, float storm) =>
+        share <= 0f ? own : Vector2.Lerp(own, Wind(at), share * LandAndSeaBreeze.Stilled(storm));
+}

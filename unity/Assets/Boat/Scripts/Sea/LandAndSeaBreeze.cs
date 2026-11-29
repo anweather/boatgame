@@ -20,7 +20,7 @@ public static class LandAndSeaBreeze
 
     public static readonly WeatherSetting SeaBreeze = new("seaBreeze", 2f, 0f, 4f, "the sea breeze's strength at most, in wind levels (0 takes it away)", "sea breeze {0:0.#}", 0.5f);
     public static readonly WeatherSetting LandBreeze = new("landBreeze", 3f, 0f, 4f, "the land breeze's strength at most, in wind levels (0 takes it away)", "land breeze {0:0.#}", 0.5f);
-    public static readonly WeatherSetting BreezeKm = new("breezeKm", 3f, 0f, 50f, "how far out from the shore the breezes reach, in km: whole for the first quarter, gone at it", "out {0:0.#} km", 0.5f);
+    public static readonly WeatherSetting BreezeKm = new("breezeKm", 6f, 0f, 50f, "how far out from the shore the breezes reach, in km: whole for the first quarter, gone at it", "out {0:0.#} km", 0.5f);
     public static readonly WeatherSetting SeaBreezeFrom = WeatherSetting.Hour("seaBreezeFrom", 11f, "the hour the sea breeze begins");
     public static readonly WeatherSetting SeaBreezeMost = WeatherSetting.Hour("seaBreezeMost", 15f, "the hour the sea breeze is strongest");
     public static readonly WeatherSetting SeaBreezeTo = WeatherSetting.Hour("seaBreezeTo", 20f, "the hour the sea breeze ends");

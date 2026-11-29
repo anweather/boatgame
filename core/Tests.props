@@ -75,6 +75,7 @@
     <BoatTest Include="$(CoreTests)StormSightTests.cs" Project="sky" />
     <BoatTest Include="$(CoreTests)StormSwellAheadTests.cs" Project="sky" />
     <BoatTest Include="$(EditorTests)StormTests.cs" Project="sky" />
+    <BoatTest Include="$(CoreTests)WindBeltsTests.cs" Project="sky" />
     <BoatTest Include="$(CoreTests)WeatherHereNowTests.cs" Project="sky" />
     <BoatTest Include="$(CoreTests)WeatherHereTests.cs" Project="sky" />
     <BoatTest Include="$(EditorTests)WeatherKindTests.cs" Project="sky" />

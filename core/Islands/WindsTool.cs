@@ -1,4 +1,4 @@
-// The island tool's `winds [seed] [folder]` and `currents [seed] [folder]` (W14, W15; studies, no change to play): the passages from the start to the nearest four cities, today's headwind share by the game hour and the world's day, and each passage's time by raft and ship leaving at many hours, in today's wind and with W14's wind belts and longer breezes or W15's currents, and a chart of seed 1's belts and breezes or currents with the ways.
+// The island tool's `winds [seed] [folder]` and `currents [seed] [folder]` (W14, W15, W16): the passages from the start to the nearest four cities, the headwind share by the game hour and the world's day, and each passage's time by raft and ship leaving at many hours, in the wind before W16 (no belts, the breezes 3 km out) and in the wind in play (the belts and the 6 km breezes, W16), or with W15's currents (a study, not in play), and a chart of seed 1's belts and breezes or currents with the ways.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -23,10 +23,18 @@ public static class WindsTool
         public bool belts, currents, planned;
     }
 
-    public static readonly Model Today = new() { name = "today" };
-    public static readonly Model Belts = new() { name = "W14 belts and breezes", belts = true, planned = true };
-    public static readonly Model Currents = new() { name = "W15 currents, today's wind", currents = true, planned = true };
-    public static readonly Model Both = new() { name = "W14 and W15 together", belts = true, currents = true, planned = true };
+    public static readonly Model Today = new() { name = "before W16" };
+    public static readonly Model Belts = new() { name = "in play (W16's belts and breezes)", belts = true, planned = true };
+    public static readonly Model Currents = new() { name = "W15 currents, the wind before W16", currents = true, planned = true };
+    public static readonly Model Both = new() { name = "W15 currents, the wind in play", belts = true, currents = true, planned = true };
+
+    public static PaceSettings Before(PaceSettings pace)
+    {
+        var before = pace;
+        before[WindBelts.Share] = 0f;
+        before[LandAndSeaBreeze.BreezeKm] = 3f;
+        return before;
+    }
 
     public static Func<float, float, float>[] MadeGoods(string speedsFile)
     {
@@ -54,15 +62,15 @@ public static class WindsTool
         public PassageStudy sea;
         public WindBelts belts;
         public SeaCurrents currents;
-        public PaceSettings pace, paced;
+        public PaceSettings pace, before;
         public List<Leg> legs = new();
         public Func<float, float, float>[] madeGood;
 
         public Func<Vector2, double, Vector2> WindOf(Model m)
         {
             var s = new WeatherCells.Systems();
-            if (m.belts) return (at, world) => belts.WindAt(at, world, paced, s);
-            return (at, world) => WindBelts.Today(seed, at, world, pace, s);
+            var p = m.belts ? pace : before;
+            return (at, world) => WeatherAhead.At(seed, at, world, p, 0f, Sky.DefaultLatitude, s).wind;
         }
 
         public Func<Vector2, double, Vector2> CurrentOf(Model m) => m.currents ? (at, world) => currents.At(at) : null;
@@ -78,8 +86,8 @@ public static class WindsTool
         var start = PassageStudy.Start(seed);
         var cities = placed.Where(p => ws.cityKeys.Contains(p.key)).OrderBy(p => World.Distance(p.centre, start)).Take(Cities).ToList();
         var shifted = cities.Select(c => new Vector2(World.Near(c.centre.x, start.x), c.centre.y)).ToList();
-        var st = new Study { seed = seed, pace = PaceSettings.Default, belts = new WindBelts(seed), madeGood = MadeGoods(speedsFile) };
-        st.paced = WindBelts.Paced(st.pace);
+        var st = new Study { seed = seed, pace = PaceSettings.Default, belts = new WindBelts(seed, PaceSettings.Default), madeGood = MadeGoods(speedsFile) };
+        st.before = Before(st.pace);
         var pts = shifted.Append(start).ToList();
         Vector2 lo = pts.Aggregate(Vector2.Min) - new Vector2(PassageStudy.Margin, PassageStudy.Margin), hi = pts.Aggregate(Vector2.Max) + new Vector2(PassageStudy.Margin, PassageStudy.Margin);
         var near = placed.Where(p => p.centre.x >= lo.x - p.recipe.Reach && p.centre.x <= hi.x + p.recipe.Reach && p.centre.y >= lo.y - p.recipe.Reach && p.centre.y <= hi.y + p.recipe.Reach).ToList();
@@ -114,8 +122,8 @@ public static class WindsTool
         var start = PassageStudy.Start(st.seed);
         Console.WriteLine($"# The passages from the start, seed {st.seed}");
         Console.WriteLine();
-        Console.WriteLine(string.Format(Inv, "The starting island's middle ({0:0}, {1:0}). The belts: {2:0} m wide, the first edge {3:0} m north of the line z = 0, its wave {4} times round the world, {5:0} m each way; trade belts from {6:0} at wind level {7:0.0}, return belts from {8:0} at {9:0.0}, the slack {10:0} m each side of an edge at {11:0.0}; the belt takes {12:0}% of the weather's own wind's place; breezes {13:0} km out (today {14:0}). Currents: a stream {15:0.0} m/s, {16:0} m each side of each belt's middle; {17} channels, gaps under {18:0} m, {19:0.0} m/s at {20:0} m.",
-            start.x, start.y, st.belts.width, st.belts.offset, st.belts.waves, WindBelts.Wave, WindBelts.TradeFrom, WindBelts.TradeLevel, WindBelts.ReturnFrom, WindBelts.ReturnLevel, WindBelts.Slack, WindBelts.SlackLevel, WindBelts.Share * 100f, WindBelts.BreezeKm, st.pace[LandAndSeaBreeze.BreezeKm],
+        Console.WriteLine(string.Format(Inv, "The starting island's middle ({0:0}, {1:0}). The belts: {2:0} m wide, the first edge {3:0} m north of the line z = 0, its wave {4} times round the world, {5:0} m each way; trade belts from {6:0} at wind level {7:0.0}, return belts from {8:0} at {9:0.0}, the slack {10:0} m each side of an edge at {11:0.0}; the belt takes {12:0}% of the weather's own wind's place; breezes {13:0} km out (before W16 {14:0}). Currents: a stream {15:0.0} m/s, {16:0} m each side of each belt's middle; {17} channels, gaps under {18:0} m, {19:0.0} m/s at {20:0} m.",
+            start.x, start.y, st.belts.width, st.belts.offset, st.belts.waves, WindBelts.Wave, WindBelts.TradeFrom, st.belts.tradeLevel, WindBelts.ReturnFrom, st.belts.returnLevel, WindBelts.Slack, WindBelts.SlackLevel, st.belts.share * 100f, st.pace[LandAndSeaBreeze.BreezeKm], st.before[LandAndSeaBreeze.BreezeKm],
             SeaCurrents.StreamSpeed, SeaCurrents.StreamHalf, st.currents.channels.Count, SeaCurrents.ChannelGap, SeaCurrents.ChannelSpeed, SeaCurrents.ChannelNarrow));
         Console.WriteLine();
         Console.WriteLine("| # | city's island | middle | straight km, bearing | off its shore at | shortest way km, legs | belt there |");
@@ -310,14 +318,15 @@ public static class WindsTool
                     gr = Mathf.Lerp(gr, 0.55f, slack);
                     b = Mathf.Lerp(b, 0.6f, slack);
                     float land = sea.LandNear(p);
-                    if (land < WindBelts.BreezeKm * 1000f)
+                    float reach = st.pace[LandAndSeaBreeze.BreezeKm] * 1000f;
+                    if (land < reach)
                     {
-                        float k = 0.25f * (1f - land / (WindBelts.BreezeKm * 1000f));
+                        float k = 0.25f * (1f - land / reach);
                         r += k;
                         gr += k * 0.6f;
                     }
-                    float today = st.pace[LandAndSeaBreeze.BreezeKm] * 1000f;
-                    if (Mathf.Abs(land - today) < mpp * 0.6f || Mathf.Abs(land - WindBelts.BreezeKm * 1000f) < mpp * 0.6f) (r, gr, b) = (0.95f, 0.75f, 0.3f);
+                    float today = st.before[LandAndSeaBreeze.BreezeKm] * 1000f;
+                    if (Mathf.Abs(land - today) < mpp * 0.6f || Mathf.Abs(land - reach) < mpp * 0.6f) (r, gr, b) = (0.95f, 0.75f, 0.3f);
                 }
                 else
                 {

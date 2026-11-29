@@ -20,7 +20,7 @@ public class PassageStudyTests
     public void TheBeltsTakeTurnsTradeAndReturnWithASlackAtEachEdgeAndGoWholeTimesRound()
     {
         var b = new WindBelts(1);
-        Assert.That(b.width, Is.InRange(WindBelts.LeastWidth, WindBelts.MostWidth));
+        Assert.That(b.width, Is.InRange(WindBelts.WidthKm.byDefault * 1000f - WindBelts.WidthEitherWay, WindBelts.WidthKm.byDefault * 1000f + WindBelts.WidthEitherWay));
         var x = 1234f;
         float edge = b.offset + b.Edge(x);
         var south = new Vector2(x, edge - b.width * 0.5f);
@@ -30,7 +30,7 @@ public class PassageStudyTests
         var back = b.Trade(south) ? north : south;
         Assert.AreEqual(WindBelts.TradeFrom, WindsFrom(b.Wind(trade)), 0.5f);
         Assert.AreEqual(WindBelts.ReturnFrom, WindsFrom(b.Wind(back)), 0.5f);
-        Assert.AreEqual(WindBelts.TradeLevel, WeatherCells.Strength(b.Wind(trade).magnitude), 0.05f);
+        Assert.AreEqual(WindBelts.TradeLevel.byDefault, WeatherCells.Strength(b.Wind(trade).magnitude), 0.05f);
         float atEdge = WeatherCells.Strength(b.Wind(new Vector2(x, edge + 1f)).magnitude);
         Assert.Less(atEdge, 1f);
         Assert.AreEqual(b.Edge(x), b.Edge(x + World.Around), 1f);

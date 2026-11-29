@@ -26,6 +26,16 @@ This file says where things are and how to set and check them.
   the short way across the seam (`World.Distance`). The sea's bank waves and the gusts go a whole number of
   crests round (`SeaWaves.AroundTheWorld`); the far swell, whose length and way wander, cannot (see W02's
   Unity part). `WorldWrapTests` (core).
+- **The wind belts** (W16, `WindBelts`, from W14's study, `docs/design/studies/W14/README.md`): steady bands of wind
+  lying east to west across the whole world, home too, in turn a trade belt (from 70 degrees, `beltTrade`) and a
+  return belt (from 250, `beltReturn`), `beltKm` wide with a seeded wave in their edges (3 km each way, two to four
+  times round), a slack of 1.5 km each side of an edge where the belt's wind falls to level 0.6. `WeatherCells.Wind`
+  blends the belt's wind in (`Belted`: `beltShare` of the weather's own wind's place, falling to none as the storm
+  there, `WeatherCells.StormAt`, goes from 0.1 to 0.5), after the calm has judged the weather's own wind (so the
+  calms keep their places and times) and before the calm, the fog and the home waters scale it (so a calm still
+  stills the belt). Every reader of the wind takes it: the wind ahead, the sky's wind here, the sea's memory of the
+  wind, the breezes on top. A bench view's held weather has none. Seed 1's home lies in a return belt. `WindBeltsTests`
+  (core): two machines get the same wind to the bit. The passages with it: `docs/design/studies/W16/README.md`.
 - Taking the wind over by hand, in play: `[` `]` `,` `.`; `\` gives it back.
 - The starting wind and the first trip's gust replace the weather's wind for a
   while: `../Assets/Boat/Scripts/Land/CLAUDE.md`.
@@ -61,7 +71,10 @@ declare (`node tools/measure/weather/weather.mjs kinds` prints it from the code)
 | `homeSightKm` | 44 | how far from the home island's middle the storms come at one time together (B101), so from home a storm is in sight about a third of the time, and only one of them a tower (B132; 32 before); 0 lets each come at its own | `-home-sight-km` |
 | `seaBreeze` | 2 | the sea breeze's strength at most, in wind levels; 0 takes it away (B61) | `-sea-breeze` |
 | `landBreeze` | 3 | the land breeze's strength at most; 0 takes it away | `-land-breeze` |
-| `breezeKm` | 3 | how far out from the shore the breezes reach: whole for the first quarter, gone at it | `-breeze-km` |
+| `breezeKm` | 6 | how far out from the shore the breezes reach: whole for the first quarter, gone at it (3 before W16) | `-breeze-km` |
+| `beltTrade`, `beltReturn` | 2.2, 1.8 | the trade and the return belts' wind, in wind levels (W16; both 0 takes the belts away) | `-belt-trade`, `-belt-return` |
+| `beltShare` | 0.65 | how much of the weather's own wind's place the belt takes outside storms; 0 takes the belts away | `-belt-share` |
+| `beltKm` | 19 | how wide a belt is, in km, each world's 3 km either way by its seed (seed 1: 17.4) | `-belt-km` |
 | `seaBreezeFrom`, `seaBreezeMost`, `seaBreezeTo` | 11, 15, 20 | the hours the sea breeze begins, is strongest and ends | `-sea-breeze-from`, `-most`, `-to` |
 | `landBreezeFrom`, `landBreezeMost`, `landBreezeTo` | 21, 5.5, 11 | the hours the land breeze begins, is strongest and ends | `-land-breeze-from`, `-most`, `-to` |
 | `calmDays` | 2 | days between calms over a place; 0 takes them away (B59) | `-calm-days` |

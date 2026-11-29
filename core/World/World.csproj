@@ -13,6 +13,7 @@
     <Compile Include="$(Game)Sea/Storms.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/WeatherAhead.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/LandAndSeaBreeze.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sea/WindBelts.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/Calm.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/Fog.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/Air.cs" Link="Game/%(Filename)%(Extension)" />
