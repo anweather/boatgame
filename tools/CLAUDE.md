@@ -224,7 +224,11 @@ crashed the game as it quit (`clearStalePsoLibrary`; `../unity/Assets/Boat/Scrip
 may pass its own `-save-folder`, never inside the player's folder (`refuseUserSaves`). The Editor keeps its own in
 `unity/Builds/editor-saves`, which the Editor tools that save and load empty before and after
 (`clearEditorSaves`). Nothing copies, moves or deletes the player's folder any more; `work/own-saves.test.mjs` fails any
-tool that names it but `machine.mjs`, which names it only to refuse it. Unity's own bookkeeping in the build's
+tool that names it but `machine.mjs`, which names it only to refuse it; since T121 it also fails any game code but
+`Play/GameFolder.cs` that names `persistentDataPath` (a measurer's start option with no folder given takes
+`GameFolder.ForTool`: under the save folder a tool gave, else the Editor's own, else `tool-runs/` beside the build; before,
+`CityPassage` and `CityVisit` fell back to the player's folder), and any tool that starts the build but through
+`startGame` or `runGame` (which give it its own `-save-folder`). Unity's own bookkeeping in the build's
 registry key (its window size, session count) is still written by every start. Unity's own analytics are off (T74: the Unity
 services' connection, engine diagnostics and hardware statistics off in `ProjectSettings`, the analytics module out of
 `Packages/manifest.json`). `node tools/work/players-folder.mjs take <file>` lists the player's folder (names, sizes and

@@ -19,7 +19,7 @@ public class CityVisit : MonoBehaviour
         int i = System.Array.IndexOf(args, Flag);
         if (i < 0 || CityStart.In) return;
         var v = new GameObject("City visit").AddComponent<CityVisit>();
-        v.folder = i + 1 < args.Length && !args[i + 1].StartsWith("-") ? args[i + 1] : Path.Combine(Application.persistentDataPath, "city-visit");
+        v.folder = i + 1 < args.Length && !args[i + 1].StartsWith("-") ? args[i + 1] : GameFolder.ForTool("city-visit");
     }
 
     public const string SailInFlag = "-sail-in-measure";
@@ -101,7 +101,7 @@ public class CityVisit : MonoBehaviour
         int i = System.Array.IndexOf(args, SailInFlag);
         if (i < 0 || CityStart.In) return;
         var v = new GameObject("City sail in").AddComponent<CityVisit>();
-        v.folder = i + 1 < args.Length && !args[i + 1].StartsWith("-") ? args[i + 1] : Path.Combine(Application.persistentDataPath, "city-sail-in");
+        v.folder = i + 1 < args.Length && !args[i + 1].StartsWith("-") ? args[i + 1] : GameFolder.ForTool("city-sail-in");
         v.sailIn = true;
     }
 

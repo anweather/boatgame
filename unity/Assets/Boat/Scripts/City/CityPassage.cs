@@ -23,7 +23,7 @@ public class CityPassage : MonoBehaviour
         int i = System.Array.IndexOf(args, Flag);
         if (i < 0 || CityStart.In) return;
         var p = new GameObject("City passage").AddComponent<CityPassage>();
-        p.folder = i + 1 < args.Length && !args[i + 1].StartsWith("-") ? args[i + 1] : Path.Combine(Application.persistentDataPath, "passage");
+        p.folder = i + 1 < args.Length && !args[i + 1].StartsWith("-") ? args[i + 1] : GameFolder.ForTool("passage");
         p.ship = System.Array.IndexOf(args, ShipFlag) >= 0;
         p.rate = System.Array.IndexOf(args, RateFlag) >= 0;
         p.film = System.Array.IndexOf(args, FilmFlag) >= 0;

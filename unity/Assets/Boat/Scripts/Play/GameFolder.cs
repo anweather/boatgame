@@ -3,7 +3,7 @@ using System.Globalization;
 using System.IO;
 using UnityEngine;
 
-// The folder this run keeps its save, its pace and its notes in, and where its settings are kept (T73): the one a tool gave (SaveFolder), else in a build the player's own folder and PlayerPrefs, and in the Editor a folder of the project's own (Builds/editor-saves), never the player's.
+// The folder this run keeps its save, its pace and its notes in, and where its settings are kept (T73): the one a tool gave (SaveFolder), else in a build the player's own folder and PlayerPrefs, and in the Editor a folder of the project's own (Builds/editor-saves), never the player's. A measurer's own folder when its start option names none (ForTool, T121): under the save folder a tool gave, else under the Editor's own, else in a build beside the build (ToolRuns), never the player's.
 public static class GameFolder
 {
     static string path;
@@ -11,6 +11,14 @@ public static class GameFolder
     static Dictionary<string, string> kept;
 
     public static string EditorOwn => System.IO.Path.GetFullPath(System.IO.Path.Combine(Application.dataPath, "..", "Builds", "editor-saves"));
+
+    public const string ToolRuns = "tool-runs";
+
+    public static string ForTool(string name)
+    {
+        var under = Given ? Path : Application.isEditor ? EditorOwn : System.IO.Path.GetFullPath(System.IO.Path.Combine(Application.dataPath, "..", ToolRuns));
+        return System.IO.Path.Combine(under, name);
+    }
 
     public static string Path
     {
