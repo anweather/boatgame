@@ -491,10 +491,10 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   stops (the built ground, the waterfront and `WaterfrontClear`, a stream, a lake, another run). Its coastal tower
   stands at the water as C55's, `terraces` the cliffs it stepped down. Only Tonos (chalk, seed 6) of the 24 has such an
   end: carried 27 m down 2 terraces. Study `docs/design/studies/K37/`.
-- **Homes by the yard (K39, the owner: "shipwrights' houses by the slips"):** `CityLayouts.YardRow`, first in `Houses`:
+- **Homes by the yard (K39, the owner: "shipwrights' houses by the slips"):** `CityLayouts.YardRow`, after the house rounds in `Houses`:
   up to `YardHomes` (12) house plots along the streets within `YardRowReach` (60 m) of the yard's middle, `YardRowAlong`
   (50 m) either way of the point nearest it (`CityWork.FrontAlong`'s and `HouseForms.FrontAlong`'s `to`), marked
-  `CityPlot.byYard`; after the house rounds again, then within `YardRowFar` (100 m), and where that lays none a lane
+  `CityPlot.byYard` (laid first, it moved more of a city: Rik's homes by its great building went); then within `YardRowFar` (100 m), and where that lays none a lane
   across the yard's head (`YardLane`); short still, the nearest houses within `YardNearest` (150 m) of its head are kept
   for it (`NearestToTheYard`). A yard home is never a green, an open plot, the inn or a shop, nor moved by a cross lane.
   The rest of the houses are as many as before (`CityOpen.Leave` opens the spare). Since C67's `OffCliffs` can leave a

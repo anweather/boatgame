@@ -1254,10 +1254,10 @@ public static class CityLayouts
             case CityLayout.Girths: frontage = house.width + 1.5f; depth = GirthEvery - 2f * MinorHalf - 2f * CityPlans.StreetClear - 2f * CityPlans.PlotGap - 1f; break;
             default: frontage = house.width + 2f; depth = house.depth + 4f; break;
         }
-        int placed = YardRow(w, house, frontage, depth);
+        int placed = 0;
         if (theme.layout == CityLayout.DikesAndPans)
         {
-            GridHouses(w, house, want - placed);
+            GridHouses(w, house, want);
             YardRow(w, house, frontage, depth);
             YardRow(w, house, frontage, depth, YardRowFar);
             NearestToTheYard(w, house);
