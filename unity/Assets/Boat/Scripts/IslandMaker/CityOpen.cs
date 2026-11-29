@@ -62,6 +62,12 @@ public static class CityOpen
         return p.street.rank == RoadRank.Major ? share * MajorShare : share;
     }
 
+    public static void Open(CityWork w, CityPlot p)
+    {
+        Keep(w, p);
+        p.use = UseOf(w, p);
+    }
+
     public static void Keep(CityWork w, CityPlot p)
     {
         w.Unplace(p);

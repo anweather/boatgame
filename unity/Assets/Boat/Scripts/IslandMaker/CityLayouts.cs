@@ -182,7 +182,7 @@ public static class CityLayouts
         return plan;
     }
 
-    static int OffCliffs(CityWork w)
+    static int OffCliffs(CityWork w, List<CityStreet> took = null)
     {
         if (w.plan.theme.afloat) return 0;
         int off = 0;
@@ -191,24 +191,96 @@ public static class CityLayouts
             {
                 w.Unplace(p);
                 off++;
+                if (took != null && p.form >= 0 && p.street != null && !took.Contains(p.street)) took.Add(p.street);
             }
         return off;
     }
 
     static void OffCliffsAtTheEnd(CityWork w)
     {
-        OffCliffs(w);
+        var took = new List<CityStreet>();
+        OffCliffs(w, took);
         var plan = w.plan;
         var house = plan.theme.Of(BuildingRole.House);
+        int keep = Mathf.Max(plan.housesWanted, plan.Houses);
+        foreach (var street in took) FormsAgain(w, house, street);
         foreach (var q in plan.open.ToArray())
         {
-            if (plan.Houses >= plan.housesWanted) break;
+            if (plan.Houses >= keep) break;
             if (q.type != house || q.fallback || OnACliff(w.shape, q) || plan.furniture.Exists(t => Within(q, t.at)) || !FormsKept(plan, q)) continue;
             plan.open.Remove(q);
             plan.plots.Add(q);
             q.use = null;
             plan.gave.Add($"an open plot built on again for a house a cliff took");
         }
+    }
+
+    static void FormsAgain(CityWork w, BuildingType house, CityStreet street)
+    {
+        var plan = w.plan;
+        if (house?.forms == null) return;
+        for (int over = OverAThird(plan, house, street); over >= 0; over = OverAThird(plan, house, street))
+        {
+            var row = plan.plots.FindAll(p => p.street == street && p.form == over && p.type == house && !p.byYard);
+            row.Sort((a, b) => (b.at - plan.market).sqrMagnitude.CompareTo((a.at - plan.market).sqrMagnitude));
+            if (row.Count == 0) return;
+            if (row.Exists(p => Widen(w, house, p))) plan.gave.Add("a house laid wider for another form, as a cliff left its street with over a third of one form");
+            else
+            {
+                CityOpen.Open(w, row[0]);
+                plan.gave.Add("a house given to the open plots, as a cliff left its street with over a third of one form");
+            }
+        }
+    }
+
+    static int OverAThird(CityPlan plan, BuildingType house, CityStreet street)
+    {
+        var row = plan.plots.FindAll(p => p.street == street && p.form >= 0);
+        for (int f = 0; f < house.forms.Length; f++)
+            if (row.FindAll(p => p.form == f).Count > HouseForms.MostOfOne(row.Count)) return f;
+        return -1;
+    }
+
+    static bool Widen(CityWork w, BuildingType house, CityPlot p)
+    {
+        var plan = w.plan;
+        var row = plan.plots.FindAll(x => x.street == p.street && x.form >= 0);
+        var (at, width, form, mirrored, floor) = (p.at, p.width, p.form, p.mirrored, p.floor);
+        int index = plan.plots.IndexOf(p);
+        w.Unplace(p);
+        for (int g = 0; g < house.forms.Length; g++)
+        {
+            var f = house.forms[g];
+            if (g == form || f.width <= width + 1e-4f || f.depth > p.depth + 1e-4f || row.FindAll(x => x.form == g).Count + 1 > HouseForms.MostOfOne(row.Count)) continue;
+            foreach (float toward in new[] { 1f, -1f })
+                foreach (bool hand in new[] { mirrored, !mirrored })
+                {
+                    p.at = at + p.Side * (toward * (f.width - width) * 0.5f);
+                    p.width = f.width;
+                    p.form = g;
+                    p.mirrored = hand;
+                    if (!StandsWider(w, p)) continue;
+                    plan.plots.Insert(index, p);
+                    w.MarkPlot(p);
+                    return true;
+                }
+        }
+        (p.at, p.width, p.form, p.mirrored, p.floor) = (at, width, form, mirrored, floor);
+        plan.plots.Insert(index, p);
+        w.MarkPlot(p);
+        return false;
+    }
+
+    static bool StandsWider(CityWork w, CityPlot p)
+    {
+        var plan = w.plan;
+        if (!w.Fits(p) || OnACliff(w.shape, p) || CityYard.OverWater(w.shape, plan, p)) return false;
+        if (plan.plots.Exists(x => x.type.forms == p.type.forms && x.form == p.form && x.mirrored == p.mirrored && HouseForms.SideBySide(p, x))) return false;
+        var door = p.Building + p.front * (p.BuildingDepth * 0.5f);
+        if (plan.furniture.Exists(t => Within(p, t.at) || CityClear.InADoorway(t.at, door, p.front))) return false;
+        foreach (var q in p.Points(CityPlans.Cell, true))
+            if (CityClear.AtTheWall(plan, q)) return false;
+        return true;
     }
 
     static bool FormsKept(CityPlan plan, CityPlot q)
