@@ -706,7 +706,7 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
   and 21:00 open, its keeper in, hearth 2.4, lamp 3.6; 02:00 shut, unlocked; no guests at any of the three (the inn's
   company is the people's, K36, K37).
 - **The quay's deck in slats (C71):** it was one box in the deck's look averaged to a flat colour (no planking seen);
-  now the box is the pier's look and its top is laid in slats across it in the deck's look with gaps
+  now the box is drawn dark (`CityLooks.Opening`; the pier's pale look first, whose joints barely read) and its top is laid in slats across it in the deck's look with gaps
   (`CityGround.Slats`, `SlatEvery` 0.32 m; the bone city's rib slats, the kit's worn planks elsewhere), a boardwalk too.
 - **The market on level ground (C71):** the plan has no market plot; the rib bay market was laid at the plan's market
   point facing the quay with its floor level, and on Rik that point lies on a slope of about one in one (the ground
