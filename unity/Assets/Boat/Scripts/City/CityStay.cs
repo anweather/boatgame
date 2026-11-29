@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 
-// A stay at a great city in the sailing world, saved and loaded there (C75, a measurer; tools/measure/city/stay.mjs): with -sail-in-save the sail-in measure (CityVisit) makes the boat fast at the quay by the painter as a player does at the village's dock (Moor: the boat laid along the quay so her bow lies by the nearest quay post when it is out of the painter's easy reach, as a helmsman brings her in; the painter taken, the post looked at, let go), steps ashore, walks the city's way from the quay to the market (CityNetwork.Route), saves (PauseMenu.SaveNow) and writes where the boat, its tie and the player were (<folder>/saved.txt); a game started with -sail-in-loaded <folder> loads that save once its start is ready, waits for the city to be laid round the saved place (PauseMenu.AtTheCity) and says how far the boat and the player are from where they were saved, the boat's tie, and again after LoadedSettle seconds (CITY STAY lines), pictures it and quits.
+// A stay at a great city in the sailing world, saved and loaded there (C75, a measurer; tools/measure/city/stay.mjs): with -sail-in-save the sail-in measure (CityVisit) makes the boat fast at the quay by the painter as a player does at the village's dock (Moor: the boat laid along the quay only so far that her bow comes within the painter's easy reach of the nearest quay post when it is out of it, as a helmsman brings her in, C81; the painter taken, the post looked at, let go), steps ashore, walks the city's way from the quay to the market (CityNetwork.Route), saves (PauseMenu.SaveNow) and writes where the boat, its tie and the player were (<folder>/saved.txt); a game started with -sail-in-loaded <folder> loads that save once its start is ready, waits for the city to be laid round the saved place (PauseMenu.AtTheCity) and says how far the boat and the player are from where they were saved, the boat's tie, and again after LoadedSettle seconds (CITY STAY lines), pictures it and quits.
 public class CityStay : MonoBehaviour
 {
     public const string SaveFlag = "-sail-in-save", LoadedFlag = "-sail-in-loaded", SavedFile = "saved.txt";
@@ -41,7 +41,10 @@ public class CityStay : MonoBehaviour
         {
             var bow = b.transform.TransformPoint(b.PainterCleat);
             var along = Vector3.ProjectOnPlane(b.transform.forward, Vector3.up).normalized;
-            var shift = along * Vector3.Dot(post.Top - bow, along);
+            var toPost = post.Top - bow;
+            float ahead = Vector3.Dot(toPost, along), aside = Vector3.ProjectOnPlane(toPost - along * ahead, Vector3.up).magnitude;
+            float reach = Mathf.Sqrt(Mathf.Max(0f, (Boat.PainterReach - SlidWithin) * (Boat.PainterReach - SlidWithin) - aside * aside));
+            var shift = along * (ahead - Mathf.Sign(ahead) * Mathf.Min(Mathf.Abs(ahead), reach));
             OwnRafts.Instance.Lay(b, b.transform.position + shift, b.transform.rotation);
             yield return Wait(1f);
             float was = off;
@@ -82,7 +85,8 @@ public class CityStay : MonoBehaviour
         float deck = CityPaving.QuayDeck(Sea.Instance != null ? Sea.Instance.level : 0f);
         way.Add(c.World(new Vector3(onLine.x, deck, onLine.y)));
         way.Add(c.World(new Vector3(qf.x, Mathf.Max(deck, c.GroundLocal(qf)), qf.y)));
-        foreach (var r in route) way.Add(c.World(new Vector3(r.x, c.GroundLocal(r), r.y)));
+        foreach (var r in route)
+            if (!c.Blocks.InMarket(r)) way.Add(c.World(new Vector3(r.x, c.GroundLocal(r), r.y)));
         foreach (var w in c.Blocks.MarketWayIn()) way.Add(c.World(new Vector3(w.x, c.GroundLocal(w), w.y)));
         return way;
     }

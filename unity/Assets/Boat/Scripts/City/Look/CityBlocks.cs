@@ -133,6 +133,8 @@ public sealed class CityBlocks
     public Vector3 marketCorner;
     public const float WayInOut = 3f, WayInBefore = 2f;
 
+    public bool InMarket(Vector2 at) => marketRecipe != null && InKept(new[] { (marketAt, marketFront, marketWide + MarketClear * 2f, marketDeep + MarketClear * 2f) }, at);
+
     public List<Vector2> MarketWayIn()
     {
         var way = new List<Vector2>();

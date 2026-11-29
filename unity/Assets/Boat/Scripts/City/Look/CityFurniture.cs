@@ -87,7 +87,7 @@ public sealed class CityFurniture
 
     static readonly List<(Vector2 at, Vector2 front)> laid = new();
 
-    public const float BollardIn = 0.35f, BollardFirst = 1.5f, BollardEndRoom = 1f, BollardOffEnd = 0.5f, QuayEndBeyond = 2f;
+    public const float BollardOverSea = 0.1f, BollardIn = 0.35f, BollardFirst = 1.5f, BollardEndRoom = 0.5f, BollardOffEnd = 0.3f, QuayEndBeyond = 2f;
 
     public static bool OnTheQuay(CityPlan plan, Vector2 at)
     {
@@ -122,11 +122,14 @@ public sealed class CityFurniture
         return laid;
     }
 
-    float deck;
+    float deck, sea;
+    public int underSea;
 
     public void Lay(CityPlan plan, System.Func<Vector2, float> ground, IEnumerable<(Vector2 mid, Vector2 front, float wide, float deep)> kept = null, bool stallsHeld = false, IEnumerable<(Vector2 door, Vector2 front)> laidDoors = null, float seaLevel = 0f)
     {
         deck = CityPaving.QuayDeck(seaLevel);
+        sea = seaLevel;
+        underSea = 0;
         laid.Clear();
         if (laidDoors != null) laid.AddRange(laidDoors);
         var city = KitBuildings.City(CityThemes.KitOf(plan.theme).id);
@@ -175,6 +178,11 @@ public sealed class CityFurniture
             var facing = p.facing.sqrMagnitude > 1e-6f ? p.facing.normalized : Vector2.up;
             var recipe = city != null && p.piece != null ? KitBuildings.Furniture(city.id, p.piece) : null;
             float y = p.kind == "bollard" && OnTheQuay(plan, p.at) ? Mathf.Max(ground(p.at), deck) : ground(p.at);
+            if (p.kind == "bollard" && y < sea + BollardOverSea)
+            {
+                underSea++;
+                continue;
+            }
             var back = new Vector3(-facing.x, 0f, -facing.y);
             var turn = Quaternion.LookRotation(back, Vector3.up);
             var mesh = TileOf(p.at);
@@ -395,6 +403,6 @@ public sealed class CityFurniture
         parts.Sort(System.StringComparer.Ordinal);
         var why = new List<string>();
         foreach (var kv in blockers) why.Add(kv.Value + " by a " + kv.Key);
-        return string.Join(", ", parts) + (why.Count > 0 ? " (left out: " + string.Join(", ", why) + ")" : "") + string.Format(System.Globalization.CultureInfo.InvariantCulture, "; {3} moved off a street's way or a door, {4} left out with no room, {5} left out under a building that has its own, {6} stalls held under the market's arches, {7} kept off a coastal tower; {0} within a street's width, {1} at a door; {2} tiles", onWay, atDoor, tilesDrawn, moved, leftOut, underBuildings, heldBy, byTower);
+        return string.Join(", ", parts) + (why.Count > 0 ? " (left out: " + string.Join(", ", why) + ")" : "") + string.Format(System.Globalization.CultureInfo.InvariantCulture, "; {3} moved off a street's way or a door, {4} left out with no room, {5} left out under a building that has its own, {6} stalls held under the market's arches, {7} kept off a coastal tower, {8} bollards left out under the sea; {0} within a street's width, {1} at a door; {2} tiles", onWay, atDoor, tilesDrawn, moved, leftOut, underBuildings, heldBy, byTower, underSea);
     }
 }
