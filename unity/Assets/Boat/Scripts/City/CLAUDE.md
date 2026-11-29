@@ -18,8 +18,8 @@ islandmaker boats talk goals` (talk and goals for its people, C57); `menu` uses 
   `Theme`; the core's `CityPlanTests` use it), Mawas. The island maker makes only what lies near the view, so the raft
   and the player are put `OffshoreOff` (150 m) past the island's reach first; once its plan is made the raft is laid
   alongside the quay's end and the player stood at the quay's middle facing the city (through `LandCrew`), so
-  the island is raised round them; then the city's ground is laid `StreetsAFrame` (12) streets a frame, and the player
-  stood on the quay again.
+  the island is raised round them; then the city is laid (its sums on a worker and its meshes made a few a frame, C78,
+  C79: "In the sailing world", "Laid with no long frame"), and the player stood on the quay again.
 - **The ground (`CityPaving`, plain; `CityGround` draws it):** every street a ribbon a few centimetres over the
   island's own ground, as wide as its way, sampled every 2 m, paved (the kit's stone) for main streets and streets,
   trodden earth for lanes, all of it drawn: since C41 the plan raises every street by the water to its line on fills
@@ -737,14 +737,29 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
   sent. The doors are the host's (C64): a push or a swing names a doorway by its number only, so it is lost on a machine
   whose city is not laid (the host's too: a joiner's push at the city while the host is away from it goes nowhere), and a
   hand's swing is forgotten when the city is let go (the people's day sets every door again on the next lay).
-- **Moored at the quay (C75):** once a city laid in the world is laid, `CitiesInWorld.LayPosts` puts a `Bollard` on each
-  of its drawn bollards (`CityFurniture.placed` of kind `bollard`, its head `PostHead` 0.85 m over what lies under it)
-  and at each gap in the quay's kerb where boats tie (`KerbGaps`: from `CityFronts.QuayKerbFrom`, a gap after each
-  `KerbLong` piece, on both edges, its head `KerbHead` 0.3 m over the deck), numbered from `Bollard.FirstNumbered`
-  (10,000) in that order, so a city laid or let go never moves the village's numbers and every machine that lays the
-  city names a post alike. A painter is made fast to them as at the village's dock (`Sailor.FindPost`). Mawas: 15
-  bollards and 8 kerb gaps; the plan's six quay bollards stand on the quay's middle line, 4 m from either edge, out of a
-  painter's 6 m reach from a boat alongside, so a boat is tied at the kerb's gaps. **Saved and loaded there:** save
+- **Moored at the quay (C75, C81):** once a city laid in the world is laid, `CitiesInWorld.LayPosts` puts a `Bollard` on
+  each of its drawn bollards (`CityFurniture.placed` of kind `bollard`, its head `PostHead` 0.85 m over what lies under
+  it), numbered from `Bollard.FirstNumbered` (10,000) in that order, so a city laid or let go never moves the village's
+  numbers and every machine that lays the city names a post alike. A painter is made fast to them as at the village's
+  dock (`Sailor.FindPost`). Since C81 the plan's bollards on the quay (its six on the quay's middle line, 4 m from either
+  edge, out of a painter's 6 m reach from a boat alongside; the sixth at the quay's very end, its ray past the deck
+  finding the sea bed 5.5 m under) are laid instead at both edges, `BollardIn` (0.35 m) in from each, on the deck
+  (`QuayBollards`, `OnTheQuay`): at `BollardFirst` (1.5 m) from its landward end, in each gap of its kerb, and at its
+  end where `BollardEndRoom` (0.5 m) is left past the last kerb piece; none past its end. A bollard whose ground lies
+  under `BollardOverSea` (0.1 m) over the sea is left out (`underSea`). The kerb-gap posts (C75's `KerbGaps`) went: a
+  bollard stands in each gap. Mawas: 18 bollards, 10 on the quay (at 1.5, 9.6, 15.8, 22.0 and 28.2 m along, 0.35 m in
+  from each edge, 1.50 m over the sea), 8 at its quay landings 0.61 to 1.25 m over the sea, one left out (0.05 m under);
+  Rik: 19, 10 on the quay as Mawas's (the first on its seaward edge slid to 7.5 m along, off a way), 9 at its landings 0.97
+  to 13.12 m over the sea (two on its cliffs' tops, 7.87 and 13.12 m, out of any boat's reach).
+  **Saved and loaded there:** save version 24 (`../Play/CLAUDE.md`). `tools/measure/city/stay.mjs <folder> [--ship]
+  [--film]` (`CityStay`, with `-sail-in-save` and then `-sail-in-loaded <folder>`): sailed in, made fast (a boat laid
+  along the quay only as far as brings her bow within the painter's easy reach of the nearest post: the ship 7.7 m, 10.2
+  before), ashore, walked to the market (from the quay's middle line, by the route, then into the market by its aisle's
+  open end, `CityBlocks.MarketWayIn`, leaving out the route's points inside it, `InMarket`), saved, quit, started again
+  and loaded; how far the boat and the player are from where they were saved, the tie, at the load and 10 s after
+  (`CITY STAY`). C81: the raft's and the ship's walks reach 1.6 m from the market's middle (6.7 m and 28 m out before:
+  the route ended at the market's node among its stalls; the ship's walk began beside the quay's landward end, on the
+  earth, blocked by a pile of the deck standing out of it). **Saved and loaded there:** save
   version 24 (`../Play/CLAUDE.md`). `tools/measure/city/stay.mjs <folder> [--ship] [--film]` (`CityStay`, with
   `-sail-in-save` and then `-sail-in-loaded <folder>`): sailed in, made fast, ashore, walked to the market, saved,
   quit, started again and loaded; how far the boat and the player are from where they were saved, the tie, at the load
@@ -757,7 +772,42 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
   `make/net.mjs <folder> 330 local citytwo` (`CityDoorsTwo`, `-city-doors-two`): the host alone started with the
   generated islands and the sail-in to Mawas; at the city each pushes ten home doors by hand, ten rounds, and both say
   what they see of all twenty (`reports.cityTwo`).
-- **Not yet:** the lay held under 16.6 ms (C65.6, C76).
+- **Laid with no long frame (C78, C79; C76's split):** laying a city took one long frame a part on the main thread
+  (Mawas: the buildings drawn 2.5 s, the market, door paths and fronts 1.5 s, the ground 1.1 s, the plots eight frames of
+  0.36 s). Now:
+  - **Its sums on a worker (C78, `CitySums`):** once its island is made (C79: not once it is raised) every sum that
+    touches no Unity object runs on a worker in the order the lay took them before, so the same plan lays the same
+    city: the paving (streets, squares, door quays, open ground), the plots' buildings, the market and its floor, the door
+    paths, the fronts, the buildings' tiles and their vertices (`CityHouses.TilesOf`: since C79 the tiles side by side,
+    each kit's recipe in one tile only and its leaves never read there), the signs' spots (`CityHouses.SignSpots`), the
+    furniture and its tiles, the bone cobbles' pixels (`CityGround.CobblesWorked`, alongside the rest, handed over by
+    `CityGround.Worked`), and the ground's skins cut into 64 m tiles with their normals summed (`CityGround.CutUp`,
+    C79). The island's ground is read through its own locked tiles (`MadeGround`). `CITY sums on a worker` says what each
+    part took (`GameClock.WorkerSeconds`). The ground is drawn once at the end (before C78 the square's skin was drawn
+    twice: once before the market's floor was added to it).
+  - **Made a few a frame (C79):** once the island is raised the meshes, colliders and objects are made as jobs within
+    `BudgetMs` (4 ms) a frame (`GameClock.RealSeconds`; at least one a frame), in phases, each nearest the eye first:
+    the ground's tiles, the quay, the waterfront and each building tile's far shape (its LOD the far mesh alone, which
+    stands in until the near parts are made); then the near meshes (a tile's near renderers turned on and its two LODs
+    set once its last is made); then the shells' and blocks' box colliders, the walked-into buildings' solid meshes (a
+    tile at a time, their colliders baked on a worker, `Physics.BakeMesh` with `Cooking`, and given to their
+    `MeshCollider`s as each bake ends), the street signs (their letters drawn into the font's texture when the cities
+    start, `CityHouses.WarmLetters`: the first sign's rebuild took 18.6 ms in one job), the furniture's tiles, the inn's
+    lamps and the smoke. `CITY made a few a frame` says the jobs, the frames, the time and the longest job. A load at
+    the city (`PauseMenu.AtTheCity` sets `CitiesInWorld.Waited`) makes them within `LoadingBudgetMs` (50 ms).
+  - **Measured (PC build, 1920x1080, `measure/city/visit.mjs --sail-in`, three runs each unless said):** the lay's
+    longest frame, before / after C78 alone / after C79: Mawas 2,505 to 2,581 ms (the buildings drawn) / 224 ms (the
+    buildings drawn, one run) / the city's longest job 7.2 to 7.4 ms; Rik 2,402 to 2,425 ms (the market, paths and
+    fronts) / 185 ms / 4.1 to 4.6 ms. The plan's hash the same throughout (Mawas 1f89f973, Rik 6b92473c). The sums on
+    the worker 8.4 s (C78) and 4.9 s (Mawas) and 5.3 s (Rik) since C79; the making 2,784 jobs and 108 baked colliders on
+    Mawas over 49 frames (0.4 s unhurried, 0.7 hurried), 2,939 and 122 on Rik over 47 frames. The city laid 7.7 to 8.0 s
+    after its island was raised before, 5.3 to 5.6 after (Rik 7.9, 5.7 to 6.0). With `--hurry` (the player seated: the
+    hurry eases to 4 times as land nears, so the sail-in from 510 m off never reaches 8) the slowest frame on the way
+    36.8, 45.6 and 38.2 ms at Mawas and 58.7, 45.6 and 40.4 at Rik, each the game's own at four times (the hulls'
+    physics, the sea's remembered waves, the hurry's own check), none the city's; unhurried the slowest arriving 24.9 ms
+    at Mawas (the sky and the world's sound) and 36.0 at Rik (the sky 17.5 ms), the frames over 16.6 ms from the raise to
+    the city laid 7 and 8 (17 and 18 before). Pictures from the quay before and after,
+    `unity/Builds/C79/quay-before-after.jpg` (not in git): the city the same.
 
 ## Its frames and two players (C40, Mac builds)
 

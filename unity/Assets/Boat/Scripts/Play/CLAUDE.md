@@ -444,8 +444,9 @@ The save itself is `SaveGame`, in the core (`../Save/CLAUDE.md`); `PauseMenu` ma
     (`cityLaid`, `CitiesInWorld.LaidHere`; C75). A load puts the islands and the sky on that seed
     (`CitiesInWorld.PutOnSeed`, as the sail-in does) and, when a city was laid, holds the player at where they stood
     until the city is laid round them again with its quay posts (`PauseMenu.AtTheCity`, up to `CityWaitedFor`, 120 s
-    real; `SAVE at a city` in the log), so the boats are put back alongside a laid quay and tied to its posts by
-    number; an older save leaves the seed alone and loads as before. With the generated islands off at the load the
+    real; `SAVE at a city` in the log, since C79 with when its island rose and how long the city then took; while it waits
+    `CitiesInWorld.Waited` lets the city be laid at 50 ms a frame, `CityScene.LoadingBudgetMs`, not 4), so the boats are
+    put back alongside a laid quay and tied to its posts by number; an older save leaves the seed alone and loads as before. With the generated islands off at the load the
     seed is still put on, but no city is laid.
 - **A loaded raft is laid on the sea as it is now** (B227, `PauseMenu.OnTheSeaNow`): a load puts the world's
   clock back but not the shared clock the waves run on, so the raft's saved height and tilt meet another
