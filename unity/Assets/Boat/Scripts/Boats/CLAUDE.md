@@ -318,7 +318,14 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
 
   Held by the helm alone (the tiller and the oars eased to 0.4 at most) the raft cannot keep her head to a strong
   wind and its sea: the waves knock her off, she drifts astern, her steering oar aft leads and she swings round stern
-  to the wind (before: 1.93, -1.91, -3.56 knots at levels 2 to 4); only turning her on the spot holds her. `OarsMakeWayTests`
+  to the wind (before: 1.93, -1.91, -3.56 knots at levels 2 to 4); only turning her on the spot holds her. The kept
+  lines that moved (`node tools/check/sailing.mjs trip calm swell way reach oars wheel --raw`, before and after): only
+  the ship rowed in a fresh wind, where she was under her floor: 40 degrees off it 1.9 to 2.2 knots, straight into it
+  held by the helm or a second player at the wheel 2.3 to 2.4 (her heading 4.7 to 4.3 degrees rms), steered by the oars
+  alone 2.4 to 2.7, the wheel left amidships 0.0 to 0.7 (she lies across the wind and is pulled along her heading);
+  the first crossing, the calm, the swell, the way before the wind and every boat's reach are unmoved. `cross` (the
+  village canoe paddled to the forest island) was not run: her paddled legs may gain where a headwind held her under
+  2.5 knots. `OarsMakeWayTests`
   (the table, long; the pull, the canoe's crew); in play once the scene is built again (every boat in it carries its
   design: `node tools/make/compile.mjs build`).
 - **Her oars seen (B349, the user: only the oars are seen for now, a place left for a figure):** `ShipOars` (plain, in the
