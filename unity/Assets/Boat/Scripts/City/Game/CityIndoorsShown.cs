@@ -8,7 +8,7 @@ public class CityIndoorsShown : MonoBehaviour, ISharedDoors
 {
     public const float RoomReach = 40f, DoorwayBy = 0.6f, OpenEnough = 25f, LampBeside = 0.45f, LampOut = 0.35f, LampHigh = 0.92f, LampRange = 4.5f, LampBright = 1.4f, LampLightWithin = 30f, LeafReach = 70f, Swings = 140f, StepEvery = 0.2f, ReachOver = 0.6f, BodyRoom = 0.34f, TouchFor = 1.1f, PushAfter = 0.25f, RattleFor = 0.35f, Rattle = 1.5f, SaysEvery = 10f, StatesNear = 60f;
     public const int MadeAFrame = 12, LitRooms = IndoorLight.Rooms;
-    public const float LitReach = 32f, BoxOut = 0.7f, BoxHigh = 5f, DoorOut = 0.3f, FireOver = 0.2f, LampOver = 0.05f, FireDay = 0.9f, FireEvening = 2.4f, FireAsleep = 1.2f, FireBanked = 0.25f, LampNight = 3.6f, FireFlameFrom = 1f, FireFlame = 1.5f;
+    public const float LitReach = 32f, BoxOut = 0.7f, BoxHigh = 5f, DoorOut = 0.3f, FireOver = 0.2f, LampOver = 0.05f, FireDay = 0.9f, FireEvening = 2.4f, FireAsleep = 1.2f, FireBanked = 0.25f, LampNight = 3.6f, LampLow = 0.9f, FireFlameFrom = 1f, FireFlame = 1.5f;
     static readonly float[] EdgeAt = { 0.35f, 0.65f, 0.95f };
 
     public static CityIndoorsShown Instance { get; private set; }
@@ -45,7 +45,7 @@ public class CityIndoorsShown : MonoBehaviour, ISharedDoors
         public Light light;
         public bool open, cordOut, barred;
         public DoorNow under;
-        public bool known;
+        public bool known, emptyInn;
     }
 
     sealed class RoomShown
@@ -457,9 +457,10 @@ public class CityIndoorsShown : MonoBehaviour, ISharedDoors
     readonly GameObject[] fireFlames = new GameObject[LitRooms], lampFlames = new GameObject[LitRooms];
     public int RoomsLit { get; private set; }
 
-    public static (float fire, float lamp) Burning(DoorNow under, bool known, float hour)
+    public static (float fire, float lamp) Burning(DoorNow under, bool known, float hour, bool emptyInn = false)
     {
         if (!known) return (FireDay, 0f);
+        if (emptyInn) return (FireBanked, CityLamps.LitAt(hour) ? LampLow : 0f);
         if (under.Locked && under.sign == LockSign.Bar) return (FireBanked, 0f);
         if (!CityLamps.LitAt(hour)) return (FireDay, 0f);
         return under.Locked ? (FireAsleep, 0f) : (FireEvening, LampNight);
@@ -495,7 +496,7 @@ public class CityIndoorsShown : MonoBehaviour, ISharedDoors
             float fire = 0f, lamp = 0f;
             if (on)
             {
-                (fire, lamp) = r.doorway >= 0 ? Burning(shown[r.doorway].under, shown[r.doorway].known, hour) : Burning(default, false, hour);
+                (fire, lamp) = r.doorway >= 0 ? Burning(shown[r.doorway].under, shown[r.doorway].known, hour, shown[r.doorway].emptyInn) : Burning(default, false, hour);
                 if (!r.hasFire) fire = 0f;
                 if (!r.hasLamp) lamp = 0f;
             }
@@ -635,6 +636,7 @@ public class CityIndoorsShown : MonoBehaviour, ISharedDoors
     void Read(Hung s, int day, float hour)
     {
         s.under = Indoors.Under(s.doorway, day, hour);
+        s.emptyInn = Indoors.EmptyInn(s.doorway, day, hour);
         s.known = true;
         s.open = Indoors.Open(s.doorway.index, s.under);
         bool locked = s.under.Locked && !s.open;
@@ -781,6 +783,8 @@ public class CityIndoorsShown : MonoBehaviour, ISharedDoors
         int day = (CityFaces.People as CityPeopleFace)?.DayNow ?? 0;
         foreach (var s in shown) Read(s, day, CityFaces.Hour);
     }
+
+    public bool EmptyInnNow(int doorway) => Indoors.EmptyInn(shown[doorway].doorway, (CityFaces.People as CityPeopleFace)?.DayNow ?? 0, CityFaces.Hour);
 
     public DoorNow UnderNow(int doorway) => Indoors.Under(shown[doorway].doorway, (CityFaces.People as CityPeopleFace)?.DayNow ?? 0, CityFaces.Hour);
 

@@ -287,6 +287,8 @@ public sealed class CityIndoors
         return rules.At(d.door, day, hour);
     }
 
+    public bool EmptyInn(Doorway d, int day, float hour) => d.door != null && rules != null && d.door.keeping == DoorKeeping.Inn && !rules.AnyoneIn(d.door, day, hour);
+
     public bool Open(int doorway, DoorNow under)
     {
         if (swung.TryGetValue(doorway, out var s))

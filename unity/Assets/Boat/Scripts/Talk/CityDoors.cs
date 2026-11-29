@@ -111,6 +111,17 @@ public sealed class CityDoors
 
     public bool Unlocked(CityDoor d, int day, float hour, DaySky sky = null) => !At(d, day, hour, sky).Locked;
 
+    public bool AnyoneIn(CityDoor d, int day, float hour, DaySky sky = null)
+    {
+        if (d.keeping == DoorKeeping.Home) return true;
+        foreach (var p in folk.people)
+        {
+            var part = folk.Day(p, day, sky).PartAt(hour);
+            if (part != null && part.spot == d.spot && !part.Walking) return true;
+        }
+        return false;
+    }
+
     public static bool AtWorkIn(DayPart part, TalkSpot spot) => part != null && part.spot == spot && (part.doing == Doing.Work || part.doing == Doing.Rest);
 
     public bool InHome(DayPart part, Person p) =>

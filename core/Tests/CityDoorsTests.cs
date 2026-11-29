@@ -69,6 +69,25 @@ public class CityDoorsTests
     }
 
     [Test]
+    public void TheInnIsEmptyOnlyWhileNeitherItsKeeperNorAGuestIsInIt()
+    {
+        var (folk, doors) = Made();
+        var inn = doors.doors.Single(d => d.keeping == DoorKeeping.Inn);
+        int empty = 0, kept = 0;
+        foreach (float h in Hours)
+        {
+            bool someone = folk.people.Any(p => folk.Day(p, Day).PartAt(h) is { } part && part.spot == inn.spot && !part.Walking);
+            Assert.That(doors.AnyoneIn(inn, Day, h), Is.EqualTo(someone), $"the inn at {h}");
+            if (someone) kept++;
+            else empty++;
+        }
+        TestContext.Out?.WriteLine($"the inn over the day: someone in at {kept} hours, empty at {empty}");
+        Assert.That(empty, Is.GreaterThan(0));
+        Assert.That(kept, Is.GreaterThan(0));
+        Assert.That(doors.doors.Where(d => d.keeping == DoorKeeping.Home).All(d => doors.AnyoneIn(d, Day, 2f)), Is.True);
+    }
+
+    [Test]
     public void AHomeIsUnlockedOnlyWhileOneOfItsPeopleIsInAndAwake()
     {
         var (folk, doors) = Made();
