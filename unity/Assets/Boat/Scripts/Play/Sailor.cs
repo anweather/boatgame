@@ -333,6 +333,11 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
     float touchFrom, touchFor;
     int touchHand;
 
+    public int Touches { get; private set; }
+    public int TouchHand => touchHand;
+    public float TouchFor => touchFor;
+    public Vector3? TouchPoint => touchOn != null ? touchOn.TransformPoint(touchLocal) : null;
+
     public void Touch(Transform on, Vector3 local, float seconds)
     {
         touchOn = on;
@@ -340,6 +345,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
         touchFrom = GameClock.Time;
         touchFor = Mathf.Max(seconds, TouchIn + TouchOut);
         touchHand = closedNow[0] || !closedNow[1] && held[0] ? 0 : 1;
+        Touches++;
     }
 
     Vector3? Touching(int i, Vector3 eyes, Quaternion body)
@@ -351,10 +357,13 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
             touchOn = null;
             return null;
         }
-        float w = Mathf.SmoothStep(0f, 1f, Mathf.Min(t / TouchIn, (touchFor - t) / TouchOut));
-        var shoulder = robot.Shoulder(i, eyes, body);
-        float arm = robot.ArmLength(i) * 0.95f;
-        var to = touchOn.TransformPoint(touchLocal) - shoulder;
+        return Reach(i, robot.Shoulder(i, eyes, body), robot.ArmLength(i) * 0.95f, touchOn.TransformPoint(touchLocal), body, t, touchFor);
+    }
+
+    public static Vector3 Reach(int i, Vector3 shoulder, float arm, Vector3 target, Quaternion body, float t, float lasts)
+    {
+        float w = Mathf.SmoothStep(0f, 1f, Mathf.Min(t / TouchIn, (lasts - t) / TouchOut));
+        var to = target - shoulder;
         if (to.magnitude > arm) to = to.normalized * arm;
         var rest = body * new Vector3(i == 0 ? -HandDown.x : HandDown.x, HandDown.y, HandDown.z);
         return shoulder + Vector3.Lerp(rest, to, w);

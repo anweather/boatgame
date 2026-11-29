@@ -687,6 +687,24 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
   a few frames of 34 to 56 ms (the hulls, the sky, the world's sound). The film `unity/Builds/pictures/C71/mawas-sail-in.mp4`.
   The tool's helm once steered the bow at the quay and the raft slid onto the beach beside it (28 degrees of leeway);
   it now holds the way made.
+- **A room by day and by night (C69, the owner: "dim room, bright by the door"):** inside a lit room's box the sky's
+  light falls off from the doorway as the square of C66's fall-off (`KitIndoors.hlsl`, `KitFallsSteep`) to
+  `DeepestSky` 0.025 (0.16), within `DoorReach` 1.4 m (1.9), the daylight through the doorway `DoorLight` 1.8 (0.9);
+  the hearth glows by day (`FireDay` 0.9, 0.45) and by night lights what is near it (`FireReach` 0.85 m, `LampReach`
+  0.75, steep, `FireEvening` 2.4, `LampNight` 3.6), so a room is not an even orange. An indoor face is drawn on rendering
+  layer `KitDrawn.UnlitByLamps` (bit 1) and not the lights' layer 0, so no Unity light reaches it (the door lamps' point
+  lights, 4.5 m with no shadow, lit a room's walls through them; the sun's leaks through thin kelp): its light is the
+  shader's alone.
+- **Poor, middling, well-off (C69):** a room's pieces are drawn in their stuff by the household's standing
+  (`KitMesh.ByStanding`: a poor household's ` worn`, a well-off one's ` fine`; `WornOf`, `FineOf`): worn bone and rye
+  greyed and dulled, baleen weathered grey; fine bone oiled to honey, rye dyed red-brown, baleen new and black. The guide
+  names no dye (`materials.md`): the red-brown rye is the curator's to keep or change. Mawas's poor all live in kelp
+  huts; no rib house there is a poor household's.
+- **The inn never locks (C69, the owner: "open all night"):** `CityDoors.At` keeps an inn shut with its cord out when
+  no one works in it, open while one does; its people stay at work in it from the day's work to the evening's end
+  (`DayPlanner`, `c.duskTo`), so its hearth burns and its door lamp is lit all night. Mawas, `doors.mjs --inn`: 19:00
+  and 21:00 open, its keeper in, hearth 2.4, lamp 3.6; 02:00 shut, unlocked; no guests at any of the three (the inn's
+  company is the people's, K36, K37).
 - **The quay's deck in slats (C71):** it was one box in the deck's look averaged to a flat colour (no planking seen);
   now the box is the pier's look and its top is laid in slats across it in the deck's look with gaps
   (`CityGround.Slats`, `SlatEvery` 0.32 m; the bone city's rib slats, the kit's worn planks elsewhere), a boardwalk too.

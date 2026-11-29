@@ -1,4 +1,4 @@
-// A building's rooms lit from within (C66, the owner: "Darker away from the door"): a face the kit drew as indoors carries its shade in its renderer's rendering layers (KitDrawn: near, far or farthest from a doorway), and the sky's light on it is that shade of what it would be; inside one of the rooms the city has near the view (CityIndoorsShown: a box a room, its doorways, its hearth and a lamp) the sky's light instead falls off from the nearest doorway to the room's deepest, the daylight through the doorway lights what faces it, and the hearth and the lamp light what is round them, warm and falling off with no shadow; a face drawn outdoors is lit as Lit lights it.
+// A building's rooms lit from within (C66, the owner: "Darker away from the door"): a face the kit drew as indoors carries its shade in its renderer's rendering layers (KitDrawn: near, far or farthest from a doorway), and the sky's light on it is that shade of what it would be; inside one of the rooms the city has near the view (CityIndoorsShown: a box a room, its doorways, its hearth and a lamp) the sky's light instead falls off from the nearest doorway to the room's deepest (C69, the owner: "dim room, bright by the door": as the square of a light's fall-off, so the room is dim past a pool of daylight by the door and the hearth lights what is near it, not the whole room), the daylight through the doorway lights what faces it, and the hearth and the lamp light what is round them, warm and falling off with no shadow; a face drawn outdoors is lit as Lit lights it.
 #ifndef BOAT_KIT_INDOORS_INCLUDED
 #define BOAT_KIT_INDOORS_INCLUDED
 
@@ -26,12 +26,18 @@ half KitFalls(float d, float reach)
     return 1.0 / (1.0 + r * r);
 }
 
+half KitFallsSteep(float d, float reach)
+{
+    half f = KitFalls(d, reach);
+    return f * f;
+}
+
 half3 KitWarm(float3 p, half3 n, float4 light, float reach, half3 colour)
 {
     float3 to = light.xyz - p;
     float d = length(to);
     half facing = saturate((dot(n, to / max(d, 1e-3)) + 0.35) / 1.35);
-    return colour * (light.w * KitFalls(d, reach) * facing);
+    return colour * (light.w * KitFallsSteep(d, reach) * facing);
 }
 
 bool KitIndoors(float3 p, half3 n, out half sky, out half3 lit)
@@ -53,12 +59,12 @@ bool KitIndoors(float3 p, half3 n, out half sky, out half3 lit)
         if (abs(across) > size.x || abs(along) > size.z || d.y < -0.4 || d.y > size.y) continue;
         float4 door = _KitRoomDoor[i];
         float near = distance(p, door.xyz);
-        half from = KitFalls(near, _KitIndoorReach.x);
+        half from = KitFallsSteep(near, _KitIndoorReach.x);
         float3 toDoor = (door.xyz - p) / max(near, 1e-3);
         if (_KitRoomDoorTwo[i].w > 0.5)
         {
             float other = distance(p, _KitRoomDoorTwo[i].xyz);
-            half fromOther = KitFalls(other, _KitIndoorReach.x);
+            half fromOther = KitFallsSteep(other, _KitIndoorReach.x);
             if (fromOther > from)
             {
                 from = fromOther;

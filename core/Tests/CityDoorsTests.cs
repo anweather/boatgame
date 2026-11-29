@@ -1,4 +1,4 @@
-// A city's doors through the day (C62, CityDoors) on the little town of CrowdTests with a store added: a store always locked and barred; a shop open only while one who works there is at work in it, else barred; a home unlocked while one of its people is in and awake, locked when all are out (barred) or asleep (its cord in), opened by each of its people passing through it; nothing but the seed and the clock, so a second making gives the same doors.
+// A city's doors through the day (C62, CityDoors) on the little town of CrowdTests with a store added: a store always locked and barred; a shop open only while one who works there is at work in it, else barred; the inn never locked (C69), open while one works in it, else shut with its cord out; a home unlocked while one of its people is in and awake, locked when all are out (barred) or asleep (its cord in), opened by each of its people passing through it; nothing but the seed and the clock, so a second making gives the same doors.
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
@@ -33,8 +33,8 @@ public class CityDoorsTests
     public void AShopStandsOpenOnlyWhileOneWhoWorksThereIsAtWorkInIt()
     {
         var (folk, doors) = Made();
-        var shops = doors.doors.Where(d => d.keeping == DoorKeeping.Shop || d.keeping == DoorKeeping.Inn).ToList();
-        Assert.That(shops.Count, Is.EqualTo(2));
+        var shops = doors.doors.Where(d => d.keeping == DoorKeeping.Shop).ToList();
+        Assert.That(shops.Count, Is.EqualTo(1));
         int open = 0;
         foreach (var d in shops)
         {
@@ -50,6 +50,22 @@ public class CityDoorsTests
             Assert.That(doors.At(d, Day, 3f).Locked, Is.True, $"{d.spot.name} in the night");
         }
         Assert.That(open, Is.GreaterThan(0));
+    }
+
+    [Test]
+    public void TheInnNeverLocksAndStandsOpenWhileOneWhoWorksThereIsAtWorkInIt()
+    {
+        var (folk, doors) = Made();
+        var inn = doors.doors.Single(d => d.keeping == DoorKeeping.Inn);
+        Assert.That(inn.people.Count, Is.GreaterThan(0));
+        foreach (float h in Hours)
+        {
+            bool working = inn.people.Any(p => CityDoors.AtWorkIn(folk.Day(p, Day).PartAt(h), inn.spot));
+            var now = doors.At(inn, Day, h);
+            Assert.That(now.Locked, Is.False, $"the inn at {h}: {now}");
+            Assert.That(now.state == DoorState.Open, Is.EqualTo(working), $"the inn at {h}: {now}");
+            Assert.That(now.sign, Is.EqualTo(LockSign.CordOut), $"the inn at {h}: {now}");
+        }
     }
 
     [Test]

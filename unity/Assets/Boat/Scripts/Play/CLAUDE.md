@@ -274,7 +274,8 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
 - **A hand to what it pushes (C66, `Sailor.Touch`, on `IHere`):** a thing pushed by a hand (the city's door leaves) asks
   for the hand that closed to go to the point it touched, on its transform, for a time: the hand eases out from the
   body over `TouchIn`, follows that point (at most the arm's reach from the shoulder) and eases back over `TouchOut`;
-  only one's own robot body shows it (not sent to the others).
+  since C69 the others see it too: the point, the hand and how long are sent with each touch (`NetSailor`'s `touch` and
+  `touchKey`) and another machine's figure reaches its hand there the same way (`Sailor.Reach`).
 
 ### What the screen shows
 

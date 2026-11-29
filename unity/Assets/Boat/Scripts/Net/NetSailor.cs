@@ -36,6 +36,12 @@ public class NetSailor : NetworkBehaviour, IShared, ICrewMember
 
     readonly NetworkVariable<Unity.Collections.FixedString64Bytes> signIn = new(default, NetworkVariableReadPermission.Everyone, Mine); // its Unity sign-in id: its voice's too
     readonly NetworkVariable<int> lasting = new(0, NetworkVariableReadPermission.Everyone, Mine);
+    readonly NetworkVariable<Vector4> touch = new(default, NetworkVariableReadPermission.Everyone, Mine);
+    readonly NetworkVariable<Vector2> touchKey = new(default, NetworkVariableReadPermission.Everyone, Mine);
+    float touchHeard = float.NegativeInfinity, touchHeardKey;
+    public Vector3 ReachShown { get; private set; }
+    public float ReachShownAt { get; private set; } = float.NegativeInfinity;
+    bool touchSeen;
 
     public int LastingNumber => lasting.Value;
 
@@ -335,6 +341,11 @@ public class NetSailor : NetworkBehaviour, IShared, ICrewMember
             && Unity.Services.Authentication.AuthenticationService.Instance.IsSignedIn)
             signIn.Value = Unity.Services.Authentication.AuthenticationService.Instance.PlayerId;
         if (h != hands.Value) hands.Value = h;
+        if (s.TouchPoint is { } reach && touchKey.Value.x != s.Touches)
+        {
+            touch.Value = new Vector4(reach.x, reach.y, reach.z, s.TouchHand);
+            touchKey.Value = new Vector2(s.Touches, s.TouchFor);
+        }
         var sh = s.Digging ? new Vector4(s.SandOffset(0).x, s.SandOffset(0).y, s.SandOffset(1).x, s.SandOffset(1).y) : Vector4.zero;
         if ((sh - sandHands.Value).sqrMagnitude > 1e-6f) sandHands.Value = sh;
         int shut = s.Digging ? 1 | (s.SandShut(0) ? 2 : 0) | (s.SandShut(1) ? 4 : 0) : 0;
@@ -450,9 +461,23 @@ public class NetSailor : NetworkBehaviour, IShared, ICrewMember
             bool digging = Digging && on == null && !swims;
             if (digging) DigAtSand(feet, Quaternion.Euler(0f, bodyYaw, 0f));
             else Sand.Reset();
+            if (!touchSeen || touchKey.Value.x != touchHeardKey)
+            {
+                touchHeard = touchSeen ? GameClock.Time : float.NegativeInfinity;
+                touchHeardKey = touchKey.Value.x;
+                touchSeen = true;
+            }
             Vector3? Held(int i)
             {
                 if (digging) return sandAt[i];
+                float since = GameClock.Time - touchHeard;
+                if (i == (int)touch.Value.w && since >= 0f && since <= touchKey.Value.y)
+                {
+                    var reachTurn = Quaternion.Euler(0f, bodyYaw, 0f);
+                    ReachShown = Sailor.Reach(i, robot.Shoulder(i, eyes, reachTurn), robot.ArmLength(i) * 0.95f, touch.Value, reachTurn, since, touchKey.Value.y);
+                    ReachShownAt = GameClock.Time;
+                    return ReachShown;
+                }
                 int index = (hands.Value >> (i * 8) & 0xFF) - 1;
                 var h = on != null && index >= 0 && index < on.Handles.Count ? on.Handles[index] : null;
                 if (h != null && !h.carried) return h.HandAt(robot.Shoulder(i, eyes, Quaternion.Euler(0f, bodyYaw, 0f)), robot.ArmLength(i) * 0.95f);

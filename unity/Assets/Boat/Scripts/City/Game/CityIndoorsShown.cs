@@ -8,7 +8,7 @@ public class CityIndoorsShown : MonoBehaviour, ISharedDoors
 {
     public const float RoomReach = 40f, DoorwayBy = 0.6f, OpenEnough = 25f, LampBeside = 0.45f, LampOut = 0.35f, LampHigh = 0.92f, LampRange = 4.5f, LampBright = 1.4f, LampLightWithin = 30f, LeafReach = 70f, Swings = 140f, StepEvery = 0.2f, ReachOver = 0.6f, BodyRoom = 0.34f, TouchFor = 1.1f, PushAfter = 0.25f, RattleFor = 0.35f, Rattle = 1.5f, SaysEvery = 10f, StatesNear = 60f;
     public const int MadeAFrame = 12, LitRooms = IndoorLight.Rooms;
-    public const float LitReach = 32f, BoxOut = 0.7f, BoxHigh = 5f, DoorOut = 0.3f, FireOver = 0.2f, LampOver = 0.05f, FireDay = 0.45f, FireEvening = 1f, FireAsleep = 0.6f, FireBanked = 0.12f, LampNight = 2.2f, FireFlameFrom = 1f, FireFlame = 1.5f;
+    public const float LitReach = 32f, BoxOut = 0.7f, BoxHigh = 5f, DoorOut = 0.3f, FireOver = 0.2f, LampOver = 0.05f, FireDay = 0.9f, FireEvening = 2.4f, FireAsleep = 1.2f, FireBanked = 0.25f, LampNight = 3.6f, FireFlameFrom = 1f, FireFlame = 1.5f;
     static readonly float[] EdgeAt = { 0.35f, 0.65f, 0.95f };
 
     public static CityIndoorsShown Instance { get; private set; }
@@ -144,7 +144,7 @@ public class CityIndoorsShown : MonoBehaviour, ISharedDoors
                     {
                         sd.Bounds(out _, out var hi);
                         top = Mathf.Max(top, hi.y);
-                        m.Add(sd.Moved(by, to, -1).Looked(KitMesh.Outdoors(sd.look) + shade), kit.corner, kit.turn, kit.mirrored ? kit.recipe.frontage : float.NaN);
+                        m.Add(sd.Moved(by, to, -1).Looked(KitMesh.ByStanding(KitMesh.Outdoors(sd.look), room.furnished.household.standing) + shade), kit.corner, kit.turn, kit.mirrored ? kit.recipe.frontage : float.NaN);
                     }
                     pieces.Add(new PieceMesh { mesh = m, middle = placed.at + Vector3.up * (top * 0.5f), top = placed.at + Vector3.up * top, piece = placed.piece });
                 }

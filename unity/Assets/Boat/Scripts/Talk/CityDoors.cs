@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A city's doors through the day (C62, the owner: "We need doors on the houses that opens if you interact and it's unlocked"): each entered building's door, a home's (the households at one door together), a shop's, the inn's, a works' or a store's, and whether at an hour it stands open, shut or locked, read from its people's days, never stepped and never rolled: a home is unlocked while one of its people is in and awake (at home, sheltering, resting, at a craft at the door), locked when all are out or asleep, and opened for a moment by each of its people passing through it; a shop, the inn or a works stands open while one who works there is at work in it, else is locked; a store is always locked (a store spot, or a building the caller says is one: the bone city's oil store is laid as a works). How a locked door shows from the street: barred outside with a rib when nobody is in, its latch cord drawn in when they sleep inside, the cord hanging out when it is unlocked.
+// A city's doors through the day (C62, the owner: "We need doors on the houses that opens if you interact and it's unlocked"): each entered building's door, a home's (the households at one door together), a shop's, the inn's, a works' or a store's, and whether at an hour it stands open, shut or locked, read from its people's days, never stepped and never rolled: a home is unlocked while one of its people is in and awake (at home, sheltering, resting, at a craft at the door), locked when all are out or asleep, and opened for a moment by each of its people passing through it; a shop or a works stands open while one who works there is at work in it, else is locked; the inn the same but never locked, shut with its cord out when no one works in it (C69, the owner: "Open all night"); a store is always locked (a store spot, or a building the caller says is one: the bone city's oil store is laid as a works). How a locked door shows from the street: barred outside with a rib when nobody is in, its latch cord drawn in when they sleep inside, the cord hanging out when it is unlocked.
 public enum DoorState { Open, Shut, Locked }
 
 public enum DoorKeeping { Home, Shop, Inn, Works, Store }
@@ -93,7 +93,7 @@ public sealed class CityDoors
         {
             foreach (var p in d.people)
                 if (AtWorkIn(folk.Day(p, day, sky).PartAt(hour), d.spot)) return new DoorNow(DoorState.Open, LockSign.CordOut);
-            return new DoorNow(DoorState.Locked, LockSign.Bar);
+            return d.keeping == DoorKeeping.Inn ? new DoorNow(DoorState.Shut, LockSign.CordOut) : new DoorNow(DoorState.Locked, LockSign.Bar);
         }
         bool awake = false, asleep = false;
         foreach (var p in d.people)

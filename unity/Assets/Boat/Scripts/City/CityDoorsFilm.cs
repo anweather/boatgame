@@ -1,11 +1,12 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The city's doors and furnished rooms measured (C64; tools/measure/city/doors.mjs and tools/make/net.mjs's citydoors): LookIn opens a building's first doorway and gives an eye in its inner end looking at the place to stand in its room (a room pictured from its door); Film, at FilmHour, walks LanePoints of the lane with the most houses as a player's own feet go, then the walk-in's own way (CityWalk.WalkInto) into FilmedKinds (a kelp hut, a low rib house, a tall one with its back room, the oil seller): each door opened by hand, in, against its walls and its nearest solid piece, out, and last a locked door pushed and walked into, logging each (CITY FILM); C66: then, at DuskHour, into a tall rib house (DuskKinds), and last the lane looked down from where the film's walk began with every other doorway along it opened (DownTheLane: the far ones dark, the near ones open); a game started with -city-doors-test (two machines) has the crew member open the nearest home door to the market that is shut and unlocked by hand at a shared moment, each machine saying every SaysEvery what it sees of that door (CITY DOOR TEST), beside CityIndoorsShown's CITY DOORS lines.
+// The city's doors and furnished rooms measured (C64; tools/measure/city/doors.mjs and tools/make/net.mjs's citydoors): LookIn opens a building's first doorway and gives an eye in its inner end looking at the place to stand in its room (a room pictured from its door); Film, at FilmHour, walks LanePoints of the lane with the most houses as a player's own feet go, then the walk-in's own way (CityWalk.WalkInto) into FilmedKinds (a kelp hut, a low rib house, a tall one with its back room, the oil seller): each door opened by hand, in, against its walls and its nearest solid piece, out, and last a locked door pushed and walked into, logging each (CITY FILM); C66: then, at DuskHour, into a tall rib house (DuskKinds), and last the lane looked down from where the film's walk began with every other doorway along it opened (DownTheLane: the far ones dark, the near ones open); a game started with -city-doors-test (two machines) has the crew member open the nearest home door to the market that is shut and unlocked by hand at a shared moment, each machine saying every SaysEvery what it sees of that door (CITY DOOR TEST), and the host, watching for ReachWatched, how near the crew member's hand as it shows it came to the middle of the leaf pushed (C69: the hand seen by the other player), beside CityIndoorsShown's CITY DOORS lines.
 public static class CityDoorsFilm
 {
     public const int LanePoints = 8;
     public const string TestFlag = "-city-doors-test", FilmFlag = "-city-doors-film";
+    public const float ReachWatched = 12f;
     public static readonly string[] DuskKinds = { "rib house 1" };
     public const float DuskHour = 18.6f, LaneDoorsWithin = 12f, LaneLookFor = 6f, LaneLooksAlong = 60f;
     public const float FilmHour = 10.5f, StuckUnder = 0.3f, StuckFor = 3f, Settles = 0.5f;
@@ -339,7 +340,25 @@ public static class CityDoorsFilm
             yield return CityWalk.PushByHand(doors, chosen);
             Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY DOOR TEST the crew member pushed doorway {0}: open {1}, {2:0} degrees", chosen, doors.OpenOf(chosen), doors.AngleOf(chosen)));
         }
-        else s.TestLook(() => doors.DoorwayWorld(chosen, 0f) + Vector3.up * 1.2f);
+        else
+        {
+            s.TestLook(() => doors.DoorwayWorld(chosen, 0f) + Vector3.up * 1.2f);
+            var leaf = doors.LeafOf(chosen);
+            float watch = GameClock.Time + ReachWatched, nearest = float.MaxValue;
+            while (GameClock.Time < watch)
+            {
+                foreach (var n in NetSailor.All)
+                {
+                    if (n == null || n.IsOwner || leaf == null) continue;
+                    float d = (n.ReachShown - leaf.bounds.center).magnitude;
+                    if (GameClock.Time - n.ReachShownAt < 0.1f) nearest = Mathf.Min(nearest, d);
+                }
+                yield return null;
+            }
+            Debug.Log(nearest < float.MaxValue
+                ? string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY DOOR TEST the host saw the crew member's hand reach to {0:0.00} m from the middle of the leaf it pushed", nearest)
+                : "CITY DOOR TEST the host never saw the crew member's hand reach");
+        }
         while (true)
         {
             Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY DOOR TEST {0} sees doorway {1} {2} at {3:0} degrees ({4}) at {5:0.0} s, {6:0.000} h", crew ? "the crew member" : "the host", chosen, doors.OpenOf(chosen) ? "open" : "shut", doors.AngleOf(chosen), doors.UnderNow(chosen), GameClock.World, CityFaces.Hour));

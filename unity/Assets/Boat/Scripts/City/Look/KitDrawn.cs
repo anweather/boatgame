@@ -31,13 +31,13 @@ public static class KitDrawn
 
     static readonly Dictionary<Texture, Color> means = new();
 
-    public const uint IndoorNear = 1u << 8, IndoorFar = 1u << 9, IndoorFarthest = 1u << 10;
-    public const float DeepestSky = 0.16f, DoorReach = 1.9f, FireReach = 1.3f, LampReach = 1.5f, DoorLight = 0.9f;
+    public const uint IndoorNear = 1u << 8, IndoorFar = 1u << 9, IndoorFarthest = 1u << 10, UnlitByLamps = 1u << 1;
+    public const float DeepestSky = 0.025f, DoorReach = 1.4f, FireReach = 0.85f, LampReach = 0.75f, DoorLight = 1.8f;
 
     public static uint IndoorLayer(string look)
     {
         float shade = KitMesh.ShadeOf(look);
-        return 1u | (shade >= KitMesh.NearShade ? IndoorNear : shade >= KitMesh.FarShade ? IndoorFar : IndoorFarthest);
+        return UnlitByLamps | (shade >= KitMesh.NearShade ? IndoorNear : shade >= KitMesh.FarShade ? IndoorFar : IndoorFarthest);
     }
 
     static void Indoors()

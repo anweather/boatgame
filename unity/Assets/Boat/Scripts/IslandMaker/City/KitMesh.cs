@@ -419,6 +419,28 @@ public sealed class KitMesh
         return look.EndsWith(Far) ? look.Substring(0, look.Length - Far.Length) : look;
     }
 
+    public const string Worn = " worn", Fine = " fine";
+
+    public static string ByStanding(string look, Standing standing) => standing == Standing.Low ? look + Worn : standing == Standing.High ? look + Fine : look;
+
+    public static string Unworn(string look) => look.EndsWith(Worn) ? look.Substring(0, look.Length - Worn.Length) : look.EndsWith(Fine) ? look.Substring(0, look.Length - Fine.Length) : look;
+
+    public static Color WornOf(string look, Color c)
+    {
+        float grey = (c.r + c.g + c.b) / 3f;
+        var faded = Color.Lerp(c, new Color(grey, grey, grey, c.a), 0.55f);
+        return look == "bone.baleen" ? new Color(0.34f, 0.32f, 0.3f, c.a) : new Color(faded.r * 0.78f, faded.g * 0.77f, faded.b * 0.74f, c.a);
+    }
+
+    public static Color FineOf(string look, Color c) => look switch
+    {
+        "bone.rib" or "bone.vertebra" => new Color(c.r * 0.97f, c.g * 0.84f, c.b * 0.6f, c.a),
+        "bone.rye" => new Color(0.5f, 0.27f, 0.15f, c.a),
+        "bone.baleen" => new Color(0.05f, 0.05f, 0.06f, c.a),
+        "bone.kelp" => new Color(c.r * 0.8f, c.g * 0.85f, c.b * 0.7f, c.a),
+        _ => c,
+    };
+
     public static Color ColourOf(string look)
     {
         if (look.EndsWith(Indoors))
@@ -427,6 +449,8 @@ public sealed class KitMesh
             float shade = ShadeOf(look);
             return new Color(c.r * shade, c.g * shade, c.b * shade, c.a);
         }
+        if (look.EndsWith(Worn)) return WornOf(Unworn(look), ColourOf(Unworn(look)));
+        if (look.EndsWith(Fine)) return FineOf(Unworn(look), ColourOf(Unworn(look)));
         switch (look)
         {
             case CityLooks.Opening: return new Color(0.09f, 0.08f, 0.08f);
@@ -444,7 +468,7 @@ public sealed class KitMesh
 
     public static string PaintOf(string look)
     {
-        look = Outdoors(look);
+        look = Unworn(Outdoors(look));
         switch (look)
         {
             case CityLooks.Opening: return "Opening";
