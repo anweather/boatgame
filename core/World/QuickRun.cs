@@ -868,6 +868,100 @@ public static partial class QuickRun
         return r;
     }
 
+    public enum Oared { Raft, Canoe, Ship }
+
+    public static readonly Oared[] AllOared = { Oared.Raft, Oared.Canoe, Oared.Ship };
+
+    public static string Name(Oared o) => o switch
+    {
+        Oared.Raft => "the raft",
+        Oared.Canoe => "the village canoe",
+        _ => "the ship",
+    };
+
+    public sealed class Headway
+    {
+        public Oared boat;
+        public int players;
+        public float wind, knots, tilt;
+        public string line;
+    }
+
+    public const float HeadwaySettle = 120f, HeadwayMeasured = 120f, ShipHeadwaySettle = 240f, TurnsOnTheSpotPast = 30f;
+
+    static (CoreBoat boat, List<Rower> rowers) OaredAfloat(Oared o, OpenSea sea, float yaw, int players)
+    {
+        if (o == Oared.Ship)
+        {
+            var (ship, at) = Manned(BoatDesign.Ship, sea, yaw, players);
+            Pull(at, 1f, 1f);
+            return (ship, at);
+        }
+        var d = o == Oared.Raft ? BoatDesign.Raft : BoatDesign.Canoe;
+        var boat = new CoreBoat(d, sea, Vector3.zero, yaw);
+        if (o == Oared.Canoe) boat.Outrigger();
+        float aft = o == Oared.Raft ? -d.length * 0.5f + Mathf.Min(1.2f, d.length * 0.2f) : -d.length * 0.25f;
+        boat.crew.Add(new Hand { Place = new Vector3(0f, 0f, aft), HasTiller = true, High = Rest.SitHigh });
+        var rowers = new List<Rower>();
+        bool hands = ByHands(o);
+        for (int i = hands ? 0 : 1; i < players; i++)
+        {
+            var r = new Rower { Place = new Vector3(0f, 0f, aft + 0.8f * (i + 1)), OarPort = 1f, OarStarboard = 1f };
+            rowers.Add(r);
+            boat.crew.Add(r);
+        }
+        if (!hands) boat.row = 1f;
+        boat.step.Sail.set = 0f;
+        boat.Weigh();
+        boat.LayOnSea();
+        return (boat, rowers);
+    }
+
+    public static bool ByHands(Oared o) => o == Oared.Raft;
+
+    static float RowedByHands(CoreBoat boat, List<Rower> rowers, Vector3 want, float settle, float measured, System.Action each)
+    {
+        void Hands()
+        {
+            each?.Invoke();
+            var fwd = Vector3.ProjectOnPlane(boat.body.Forward, Vector3.up).normalized;
+            float error = Vector3.SignedAngle(fwd, want, Vector3.up);
+            float c = Mathf.Clamp(error / 25f - boat.body.angularVelocity.y * Mathf.Rad2Deg / 40f, -1f, 1f);
+            bool round = Mathf.Abs(error) > TurnsOnTheSpotPast;
+            Pull(rowers, round ? Mathf.Sign(c) : Mathf.Clamp(1f + c, -1f, 1f), round ? -Mathf.Sign(c) : Mathf.Clamp(1f - c, -1f, 1f));
+        }
+        Run(boat, settle, Hands);
+        var from = boat.body.position;
+        Run(boat, measured, Hands);
+        var moved = boat.body.position - from;
+        moved.y = 0f;
+        return Vector3.Dot(moved, want) / measured * 1.94384f;
+    }
+
+    public static Headway RowedStraightIntoTheWind(Oared o, float wind, int players = 1)
+    {
+        SwellSaid(out var w);
+        w.windStrength = wind;
+        w.gusts = 0f;
+        w.windToward = new Vector2(0f, 1f);
+        var want = new Vector3(0f, 0f, -1f);
+        var (boat, rowers) = OaredAfloat(o, SeaOf(w), Yaw(want), players);
+        boat.time = TourClock;
+        boat.wind = w.Wind;
+        boat.step.SetAll(0f);
+        float tilt = 0f;
+        void Each()
+        {
+            boat.bailing = boat.step.Bilge.Fill > 0.01f ? 2 : 0;
+            tilt = Mathf.Max(tilt, Tipped(boat.body));
+        }
+        float knots = ByHands(o) ? RowedByHands(boat, rowers, want, HeadwaySettle, HeadwayMeasured, Each) : RowAlong(boat, want, o == Oared.Ship ? ShipHeadwaySettle : HeadwaySettle, HeadwayMeasured, Each);
+        var r = new Headway { boat = o, players = players, wind = wind, knots = knots, tilt = tilt };
+        r.line = string.Format(Inv, "B354 {0} rowed straight into a wind level {1:0}, the sail down, {2}, {3}: {4:0.00} knots made good along her heading; tilted {5:0} degrees at most",
+            Name(o), wind, players == 1 ? "one player at the oars" : players + " players at the oars", ByHands(o) ? "steered by the oars, turning on the spot past " + TurnsOnTheSpotPast.ToString("0", Inv) + " degrees off" : o == Oared.Ship ? "held by the helm on the wheel" : "held by the helm", knots, tilt);
+        return r;
+    }
+
     public sealed class AtTheWheel : ICrew
     {
         public Vector3 Place { get; set; } = ShipPlan.Helm;
