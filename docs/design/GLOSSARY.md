@@ -183,6 +183,13 @@ and the sailing word follows once in brackets.
   two distant storms: lumpy, pointed waves. It is the warning sign of a
   rogue wave (D12).
 
+**Current** (a sea current; proposed, W15's study, not in play)
+: Water moving through the sea, carrying a boat whatever the wind (W15). A **stream** runs down the middle of each
+  **wind belt** with its wind, so the streams of two belts side by side run opposite ways; a **channel current** runs
+  through the gap between two islands whose shores lie close, the way the nearer stream runs, faster the narrower the
+  gap. Fixed by the seed and the islands' places. Read at its edge by a line of foam, a change of the water's colour,
+  and kelp and birds gathered along it. Not the **tide**.
+
 **Crow's nest**
 : The small platform high on the ship's middle mast, reached by the rope ladders (D21). The highest eye on a boat.
 
@@ -1082,6 +1089,13 @@ and the sailing word follows once in brackets.
 
 **Wheel deck** (quarterdeck)
 : The ship's raised deck at the back, up the stairs from the main deck, with the wheel (D21).
+
+**Wind belt** (proposed, W14's study, not in play)
+: A band of steady wind lying east to west across the world (W14), each a seeded width with a seeded wave in its
+  edges: in turn a **trade belt** (from the east-north-east) and a **return belt** (from the west-south-west), with a
+  narrow **slack** of light, wandering air at each edge. The belt's wind takes a share of the weather's own wind's
+  place (none in a storm). Read by the sky: the belt's clouds in lines along its wind, a still bank of heaped cloud
+  over the slack.
 
 **Wind level**
 : The wind's force on a scale of 0 to 6: 0 calm, 1 light, 2 fresh, 3 strong,
