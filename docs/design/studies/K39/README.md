@@ -241,8 +241,11 @@ work go to bed early instead of to the inn, and people moved to fill the works e
 
 ## The checks
 
-- `dotnet test core` (the plain set, 21 projects): see the report commit.
-- Long, `Tests.Islandmaker` (the city plan and the people): see the report commit; new
+- `dotnet test core` (the plain set, 21 projects): 1,097 pass, 0 fail; the same through `node tools/check/picked.mjs
+  origin/integrate/core-waiting-2026-11-29 --run` (21 of 21 projects picked) with the tools' tests 269 pass, 0 fail, 20
+  skipped; `node tools/work/lint.mjs`: no errors.
+- Long, `Tests.Islandmaker` (the city plan and the people, 1 h 7 min): 112 of 113; the one failing fails the same on the
+  merged base (below). Long, `Tests.Goals` (the economy's kept numbers): 3 of 3. New
   `PeopleCityTests.FarWalkersRiseForWorkTheBigWorksShareTheirCrewsAndTheShipwrightsLiveByTheYard` (seed 1's five: 0
   of 1,288 late but for the market in their day, every day's sleep five hours or more, no one at a big works could even
   out the one with the lowest share within their walk, every yard with homes by it and none of their fitting working
