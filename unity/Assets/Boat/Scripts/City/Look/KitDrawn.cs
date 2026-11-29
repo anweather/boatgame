@@ -32,7 +32,7 @@ public static class KitDrawn
     static readonly Dictionary<Texture, Color> means = new();
 
     public const uint IndoorNear = 1u << 8, IndoorFar = 1u << 9, IndoorFarthest = 1u << 10, UnlitByLamps = 1u << 1;
-    public const float DeepestSky = 0.025f, DoorReach = 1.4f, FireReach = 0.85f, LampReach = 0.75f, DoorLight = 1.8f;
+    public const float DeepestSky = 0.025f, DoorReach = 1.4f, FireReach = 0.85f, LampReach = 0.75f, DoorLight = 1.8f, GlowReach = 4.5f, GlowShare = 0.6f, GlowMost = 1f;
 
     public static uint IndoorLayer(string look)
     {
@@ -42,7 +42,7 @@ public static class KitDrawn
 
     static void Indoors()
     {
-        IndoorLight.Reaches(new Vector4(KitMesh.NearShade, KitMesh.FarShade, KitMesh.FarthestShade, DeepestSky), new Vector4(DoorReach, FireReach, LampReach, DoorLight));
+        IndoorLight.Reaches(new Vector4(KitMesh.NearShade, KitMesh.FarShade, KitMesh.FarthestShade, DeepestSky), new Vector4(DoorReach, FireReach, LampReach, DoorLight), new Vector4(GlowReach, GlowShare, GlowMost, 0f));
     }
 
     public static Color Under(Color wanted, Color mean)

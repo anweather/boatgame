@@ -705,6 +705,24 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
   (`DayPlanner`, `c.duskTo`), so its hearth burns and its door lamp is lit all night. Mawas, `doors.mjs --inn`: 19:00
   and 21:00 open, its keeper in, hearth 2.4, lamp 3.6; 02:00 shut, unlocked; no guests at any of the three (the inn's
   company is the people's, K36, K37).
+- **The back of a deep house by day, the inn's fire with nobody in, the dye (C73, the owner: "a little lighter at the back",
+  "Keep red-brown"):** a hearth's embers by day (a hearth no brighter than `KitDrawn.GlowMost`, 1: `FireDay` 0.9 and
+  `FireBanked`) also glow faintly as far as the room's back (`KitIndoors.hlsl`'s `KitGlow`: `GlowShare` 0.6 of the
+  hearth's brightness, falling off as C66's curve, not its square, over `GlowReach` 4.5 m; `_KitHearthGlow` through
+  `IndoorLight.Reaches`); a hearth burning after dark lights only what is near it, as C69. The back third of each room
+  (`doors.mjs --rooms`: the pixels whose ray from the door's picture lands in its walled rooms two thirds or more of their
+  farthest from the door), mean brightness of 255 at 11:00 in Mawas, before / after: the low rib house with its back room
+  11.2, 15.7, 8.5, 9.4 / 30.1, 28.3, 28.7, 28.8; the tall one with its back room 9.9, 9.7, 8.7, 8.4 / 30.9, 22.9, 21.8,
+  27.1; the low one 13.5, 12.6, 12.7, 15.8 / 32.9, 31.8, 28.7, 30.7; the kelp hut's 32.6, 30.4, 33.5, 33.3 / 40.9, 39.4,
+  40.0, 37.6; the shops' (no hearth) unchanged. `--glow <reach>,<share>,<most>` sets it for a picture (`0,0,0`: as before).
+  **The inn with nobody in** (`CityDoors.AnyoneIn`: no one of its people or its guests at it, `CityIndoors.EmptyInn`):
+  its hearth banked (`FireBanked`) and its lamp low (`LampLow` 0.9) in place of C69's evening fire all night; its door
+  stays unlocked with its cord out and its door lamp lit. Mawas (`doors.mjs --inn`, pictures `inn/inn-2000.png`,
+  `inn-0200.png`): 19:00 to 21:00 its keeper in, hearth 2.4, lamp 3.6; 02:00 nobody in, hearth 0.25, lamp 0.9. The guide
+  names red-brown the city's one dye (`docs/design/cities/bone/materials.md`). **"Open over water"** in `CITY laid` had
+  counted every building laid with no box of its own (since C59 every walled recipe's shell, and every open recipe):
+  Rik's 247 of 250; it now counts only those standing in or over the water (`CityBlocks.overWater`: the wading works, a
+  roof on posts over the sea, the slip), with the no-box count beside it: Mawas 4 of 329, Rik 4 of 249.
 - **The quay's deck in slats (C71):** it was one box in the deck's look averaged to a flat colour (no planking seen);
   now the box is drawn dark (`CityLooks.Opening`; the pier's pale look first, whose joints barely read) and its top is laid in slats across it in the deck's look with gaps
   (`CityGround.Slats`, `SlatEvery` 0.32 m; the bone city's rib slats, the kit's worn planks elsewhere), a boardwalk too.
