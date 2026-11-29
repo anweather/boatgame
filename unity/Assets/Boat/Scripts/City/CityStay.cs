@@ -3,11 +3,11 @@ using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 
-// A stay at a great city in the sailing world, saved and loaded there (C75, a measurer; tools/measure/city/stay.mjs): with -sail-in-save the sail-in measure (CityVisit) makes the boat fast at the quay by the painter as a player does at the village's dock (Moor: the painter taken, the nearest quay post looked at, let go), steps ashore, walks the city's way from the quay to the market (CityNetwork.Route), saves (PauseMenu.SaveNow) and writes where the boat, its tie and the player were (<folder>/saved.txt); a game started with -sail-in-loaded <folder> loads that save once its start is ready, waits for the city to be laid round the saved place (PauseMenu.AtTheCity) and says how far the boat and the player are from where they were saved, the boat's tie, and again after LoadedSettle seconds (CITY STAY lines), pictures it and quits.
+// A stay at a great city in the sailing world, saved and loaded there (C75, a measurer; tools/measure/city/stay.mjs): with -sail-in-save the sail-in measure (CityVisit) makes the boat fast at the quay by the painter as a player does at the village's dock (Moor: the boat laid along the quay so her bow lies by the nearest quay post when it is out of the painter's easy reach, as a helmsman brings her in; the painter taken, the post looked at, let go), steps ashore, walks the city's way from the quay to the market (CityNetwork.Route), saves (PauseMenu.SaveNow) and writes where the boat, its tie and the player were (<folder>/saved.txt); a game started with -sail-in-loaded <folder> loads that save once its start is ready, waits for the city to be laid round the saved place (PauseMenu.AtTheCity) and says how far the boat and the player are from where they were saved, the boat's tie, and again after LoadedSettle seconds (CITY STAY lines), pictures it and quits.
 public class CityStay : MonoBehaviour
 {
     public const string SaveFlag = "-sail-in-save", LoadedFlag = "-sail-in-loaded", SavedFile = "saved.txt";
-    public const float MarketWithin = 12f, WalkFor = 240f, LoadedSettle = 10f, ReadyWithin = 120f, CityWithin = 180f;
+    public const float SlidWithin = 1.5f, MarketWithin = 12f, WalkFor = 240f, LoadedSettle = 10f, ReadyWithin = 120f, CityWithin = 180f;
 
     static readonly System.Globalization.CultureInfo Inv = System.Globalization.CultureInfo.InvariantCulture;
 
@@ -37,6 +37,17 @@ public class CityStay : MonoBehaviour
         if (s == null || b == null) yield break;
         var post = NearestPost(b);
         float off = post != null ? (post.Top - b.transform.TransformPoint(b.PainterCleat)).magnitude : -1f;
+        if (post != null && off > Boat.PainterReach - SlidWithin && OwnRafts.Instance != null)
+        {
+            var bow = b.transform.TransformPoint(b.PainterCleat);
+            var along = Vector3.ProjectOnPlane(b.transform.forward, Vector3.up).normalized;
+            var shift = along * Vector3.Dot(post.Top - bow, along);
+            OwnRafts.Instance.Lay(b, b.transform.position + shift, b.transform.rotation);
+            yield return Wait(1f);
+            float was = off;
+            off = (post.Top - b.transform.TransformPoint(b.PainterCleat)).magnitude;
+            Say(string.Format(Inv, "the {0} laid {1:0.0} m along the quay so her bow lies by quay post {2}: {3:0.0} m from it, {4:0.0} before", b.design.name, shift.magnitude, post.Index, off, was));
+        }
         if (post == null || off > Boat.PainterReach)
         {
             Say(string.Format(Inv, "NOT moored: {0}", post == null ? "no quay post laid" : string.Format(Inv, "the nearest quay post {0:0.0} m from the bow, past the painter's {1:0.0}", off, Boat.PainterReach)));
