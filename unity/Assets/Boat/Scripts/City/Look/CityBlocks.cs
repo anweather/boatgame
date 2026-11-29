@@ -122,11 +122,37 @@ public sealed class CityBlocks
         kits.Add(new Laid(recipe, at, Quaternion.LookRotation(new Vector3(-front.x, 0f, -front.y)), false));
         kept.Add((middle, front, wide + MarketClear * 2f, type.depth + MarketClear * 2f));
         marketFront = front;
+        marketRecipe = recipe;
+        marketCorner = at;
         marketWide = wide;
         marketDeep = type.depth;
     }
 
     public Vector2 marketFront = Vector2.up;
+    public KitRecipe marketRecipe;
+    public Vector3 marketCorner;
+    public const float WayInOut = 3f, WayInBefore = 2f;
+
+    public List<Vector2> MarketWayIn()
+    {
+        var way = new List<Vector2>();
+        var r = marketRecipe;
+        if (r == null || r.thresholds.Count == 0 || r.rooms.Count == 0)
+        {
+            way.Add(marketAt);
+            return way;
+        }
+        var t = r.thresholds[0];
+        var room = r.rooms[0];
+        float tx = (t.lo.x + t.hi.x) * 0.5f, rx = (room.lo.x + room.hi.x) * 0.5f, z = (room.lo.z + room.hi.z) * 0.5f;
+        float outward = Mathf.Sign(tx - rx);
+        float outside = outward > 0f ? Mathf.Max(r.frontage, tx) + WayInOut : Mathf.Min(0f, tx) - WayInOut;
+        way.Add(Placed(r, marketCorner, marketFront, false, outside, -WayInBefore));
+        way.Add(Placed(r, marketCorner, marketFront, false, outside, z));
+        way.Add(Placed(r, marketCorner, marketFront, false, tx, z));
+        way.Add(Placed(r, marketCorner, marketFront, false, rx, z));
+        return way;
+    }
     public Vector2 marketAt;
     public float marketFall, marketFallAtPlan;
 

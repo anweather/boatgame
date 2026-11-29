@@ -134,42 +134,12 @@ public class CitiesInWorld : MonoBehaviour
             var (qf, qt) = CityPaving.QuayLine(Laid.Plan);
             var dir = (qt - qf).normalized;
             var rel = p.at - qf;
-            said.Append(string.Format(System.Globalization.CultureInfo.InvariantCulture, " ({0:0.0} along, {1:0.0} across, {2:0.00} up)", Vector2.Dot(rel, dir), Vector2.Dot(rel, new Vector2(dir.y, -dir.x)), at.y));
+            float across = Vector2.Dot(rel, new Vector2(dir.y, -dir.x)), sea = Sea.Instance != null ? Sea.Instance.level : 0f;
+            said.Append(CityFurniture.OnTheQuay(Laid.Plan, p.at)
+                ? string.Format(System.Globalization.CultureInfo.InvariantCulture, " ({0:0.0} along, {1:0.00} across: {2:0.00} m in from the quay's edge, {3:0.00} m over the sea)", Vector2.Dot(rel, dir), across, CityPaving.QuayWide * 0.5f - Mathf.Abs(across), at.y - sea)
+                : string.Format(System.Globalization.CultureInfo.InvariantCulture, " ({0:0.0} along, {1:0.0} across, off the quay: {2:0.00} m over the sea)", Vector2.Dot(rel, dir), across, at.y - sea));
         }
-        int bollards = Posts;
-        foreach (var tie in KerbGaps(Laid.Plan, Sea.Instance != null ? Sea.Instance.level : 0f))
-        {
-            var go = new GameObject("Quay kerb gap " + (Posts - bollards));
-            go.SetActive(false);
-            go.transform.SetParent(Laid.transform, false);
-            go.transform.position = centre + tie;
-            var post = go.AddComponent<Bollard>();
-            post.numbered = Bollard.FirstNumbered + Posts;
-            post.above = KerbHead;
-            go.SetActive(true);
-            Posts++;
-        }
-        Debug.Log("CITY posts to make fast to: " + Posts + " at " + Laid.Plan.name + ", " + bollards + " bollards (from the quay's landward end along and across its line:" + said + ") and " + (Posts - bollards) + " gaps in the quay's kerb where boats tie");
-    }
-
-    public const float KerbHead = 0.3f;
-
-    public static System.Collections.Generic.List<Vector3> KerbGaps(CityPlan plan, float sea)
-    {
-        var ties = new System.Collections.Generic.List<Vector3>();
-        var (from, to) = CityPaving.QuayLine(plan);
-        float len = (to - from).magnitude;
-        if (len < CityFronts.QuayKerbFrom) return ties;
-        var dir = (to - from) / len;
-        var across = new Vector2(dir.y, -dir.x);
-        float half = CityPaving.QuayWide * 0.5f, deck = CityPaving.QuayDeck(sea);
-        for (float t = CityFronts.QuayKerbFrom + CityFronts.KerbLong; t + CityFronts.KerbGap < len; t += CityFronts.KerbLong + CityFronts.KerbGap)
-            for (int sd = -1; sd <= 1; sd += 2)
-            {
-                var at = from + dir * (t + CityFronts.KerbGap * 0.5f) + across * (sd * (half - CityFronts.KerbIn));
-                ties.Add(new Vector3(at.x, deck, at.y));
-            }
-        return ties;
+        Debug.Log("CITY posts to make fast to: " + Posts + " bollards at " + Laid.Plan.name + " (from the quay's landward end along and across its line:" + said + ")");
     }
 
     public bool Waited { get; set; }

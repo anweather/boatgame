@@ -69,16 +69,21 @@ public class CityStay : MonoBehaviour
             : string.Format(Inv, "NOT moored: the painter let go {0:0.0} m from quay post {1} and not made fast", off, post.Index));
     }
 
-    static List<Vector3> ToTheMarket(CityScene c)
+    static List<Vector3> ToTheMarket(CityScene c, Vector3 from)
     {
         var p = c.Plan;
         var net = new CityNetwork(p);
         var route = net.Route(net.Nearest(p.quay), net.Nearest(p.market));
         var way = new List<Vector3>();
-        var (qf, _) = CityPaving.QuayLine(p);
-        way.Add(c.World(new Vector3(qf.x, c.GroundLocal(qf), qf.y)));
+        var (qf, qt) = CityPaving.QuayLine(p);
+        var dir = (qt - qf).normalized;
+        var standing = new Vector2(from.x - c.Centre.x, from.z - c.Centre.y);
+        var onLine = qf + dir * Mathf.Clamp(Vector2.Dot(standing - qf, dir), 0f, (qt - qf).magnitude);
+        float deck = CityPaving.QuayDeck(Sea.Instance != null ? Sea.Instance.level : 0f);
+        way.Add(c.World(new Vector3(onLine.x, deck, onLine.y)));
+        way.Add(c.World(new Vector3(qf.x, Mathf.Max(deck, c.GroundLocal(qf)), qf.y)));
         foreach (var r in route) way.Add(c.World(new Vector3(r.x, c.GroundLocal(r), r.y)));
-        way.Add(c.World(new Vector3(p.market.x, c.GroundLocal(p.market), p.market.y)));
+        foreach (var w in c.Blocks.MarketWayIn()) way.Add(c.World(new Vector3(w.x, c.GroundLocal(w), w.y)));
         return way;
     }
 
@@ -94,9 +99,9 @@ public class CityStay : MonoBehaviour
     {
         var s = Sailor.Mine;
         if (s == null || c == null || b == null) yield break;
-        var walk = CityWalk.Logged(ToTheMarket(c));
+        var walk = CityWalk.Logged(ToTheMarket(c, s.transform.position));
         float until = GameClock.Time + WalkFor;
-        var market = c.World(new Vector3(c.Plan.market.x, 0f, c.Plan.market.y));
+        var market = c.World(new Vector3(c.Blocks.marketAt.x, 0f, c.Blocks.marketAt.y));
         while (GameClock.Time < until && walk != null && !walk.Done && !walk.Stuck)
         {
             film?.Invoke();

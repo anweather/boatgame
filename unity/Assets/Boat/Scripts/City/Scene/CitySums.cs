@@ -92,7 +92,7 @@ public sealed class CitySums
         Took(Signs);
         Begin();
         furniture = new CityFurniture();
-        furniture.Lay(plan, ground, blocks.kept, blocks.stallsHeld, blocks.Doors());
+        furniture.Lay(plan, ground, blocks.kept, blocks.stallsHeld, blocks.Doors(), sea);
         Took(Furniture);
         Begin();
         foreach (var s in paving.skins.Keys)

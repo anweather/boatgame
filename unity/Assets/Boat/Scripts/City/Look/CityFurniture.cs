@@ -87,13 +87,53 @@ public sealed class CityFurniture
 
     static readonly List<(Vector2 at, Vector2 front)> laid = new();
 
-    public void Lay(CityPlan plan, System.Func<Vector2, float> ground, IEnumerable<(Vector2 mid, Vector2 front, float wide, float deep)> kept = null, bool stallsHeld = false, IEnumerable<(Vector2 door, Vector2 front)> laidDoors = null)
+    public const float BollardIn = 0.35f, BollardFirst = 1.5f, BollardEndRoom = 1f, BollardOffEnd = 0.5f, QuayEndBeyond = 2f;
+
+    public static bool OnTheQuay(CityPlan plan, Vector2 at)
     {
+        var (from, to) = CityPaving.QuayLine(plan);
+        float len = (to - from).magnitude;
+        if (len < 1e-3f) return false;
+        var dir = (to - from) / len;
+        var rel = at - from;
+        float along = Vector2.Dot(rel, dir), across = Vector2.Dot(rel, new Vector2(dir.y, -dir.x));
+        return along > -CityPaving.QuayWide * 0.5f && along < len + QuayEndBeyond && Mathf.Abs(across) < CityPaving.QuayWide * 0.5f;
+    }
+
+    public static List<(Vector2 at, Vector2 facing)> QuayBollards(CityPlan plan)
+    {
+        var laid = new List<(Vector2, Vector2)>();
+        var (from, to) = CityPaving.QuayLine(plan);
+        float len = (to - from).magnitude;
+        if (len < CityFronts.QuayKerbFrom) return laid;
+        var dir = (to - from) / len;
+        var across = new Vector2(dir.y, -dir.x);
+        float edge = CityPaving.QuayWide * 0.5f - BollardIn;
+        var along = new List<float> { BollardFirst };
+        float t = CityFronts.QuayKerbFrom;
+        for (; t + CityFronts.Shortest < len; t += CityFronts.KerbLong + CityFronts.KerbGap)
+        {
+            float end = t + Mathf.Min(CityFronts.KerbLong, len - t);
+            if (end + CityFronts.KerbGap < len) along.Add(end + CityFronts.KerbGap * 0.5f);
+            else if (len - end >= BollardEndRoom) along.Add(len - BollardOffEnd);
+        }
+        foreach (float a in along)
+            for (int sd = -1; sd <= 1; sd += 2) laid.Add((from + dir * a + across * (sd * edge), across * sd));
+        return laid;
+    }
+
+    float deck;
+
+    public void Lay(CityPlan plan, System.Func<Vector2, float> ground, IEnumerable<(Vector2 mid, Vector2 front, float wide, float deep)> kept = null, bool stallsHeld = false, IEnumerable<(Vector2 door, Vector2 front)> laidDoors = null, float seaLevel = 0f)
+    {
+        deck = CityPaving.QuayDeck(seaLevel);
         laid.Clear();
         if (laidDoors != null) laid.AddRange(laidDoors);
         var city = KitBuildings.City(CityThemes.KitOf(plan.theme).id);
         var all = new List<Placed>();
-        foreach (var f in plan.furniture) all.Add(new Placed(f.kind, PieceOf(plan.theme.id, f.kind), f.at, f.facing));
+        foreach (var f in plan.furniture)
+            if (f.kind != "bollard" || !OnTheQuay(plan, f.at)) all.Add(new Placed(f.kind, PieceOf(plan.theme.id, f.kind), f.at, f.facing));
+        foreach (var (at, facing) in QuayBollards(plan)) all.Add(new Placed("bollard", PieceOf(plan.theme.id, "bollard"), at, facing));
         foreach (var e in plan.waterfront)
             if (e.kind == CityEdgeKind.Quay)
                 foreach (var m in e.moorings) all.Add(new Placed("bollard", PieceOf(plan.theme.id, "bollard"), m, plan.seaward));
@@ -134,7 +174,7 @@ public sealed class CityFurniture
             }
             var facing = p.facing.sqrMagnitude > 1e-6f ? p.facing.normalized : Vector2.up;
             var recipe = city != null && p.piece != null ? KitBuildings.Furniture(city.id, p.piece) : null;
-            float y = ground(p.at);
+            float y = p.kind == "bollard" && OnTheQuay(plan, p.at) ? Mathf.Max(ground(p.at), deck) : ground(p.at);
             var back = new Vector3(-facing.x, 0f, -facing.y);
             var turn = Quaternion.LookRotation(back, Vector3.up);
             var mesh = TileOf(p.at);
