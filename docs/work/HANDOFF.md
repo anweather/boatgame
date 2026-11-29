@@ -162,7 +162,7 @@ All ADRs are in `docs/design/adr/` (index `docs/design/DECISIONS.md`). The ones 
   2026-11-29): rowed under 1.56 knots, the wheel holds then backs the oars on the side the bow turns toward, fading as the
   rudder grips; a rower's strength goes into the oars he works. Two rowers make 1.9 knots straight into a fresh wind
   (-0.2 before), one rower turns her by the wheel within 38 m; one rower still falls off into the wind (-0.4 knots,
-  `ShipOarsTests` fails as before): the owner's to rule.
+  `ShipOarsTests` fails as before): the owner's to rule. B353 (branch `task/B353-ship-oars`, blocked) traced it to B338's ballast, 0.6 m lower: started at four moments of the sea, one rower makes 0.2 to 0.3 knots at 0.6 m, 0.55 to 0.92 at 0.3 m and 0.75 to 1.04 at 0 (`docs/design/studies/boat-in-water-and-weather.md`, B353).
 - **The cities as the user answered** (C37, on `integrate/core-waiting-2026-11-29`, core only): name signs on main and
   side streets only (1,878 corner signs in the nine studied cities to 622, the lanes named in speech); a long quay of
   quay landings and workshop rows among the houses (at their own door 3% to 28% before, 0% to 5% after; workplaces 23 to
