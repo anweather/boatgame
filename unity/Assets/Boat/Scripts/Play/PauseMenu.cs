@@ -50,6 +50,8 @@ public class PauseMenu : MonoBehaviour
 
     public string Notice => notice;
 
+    public bool LoadingSave => loading;
+
     IEnumerator Start()
     {
         notice = SaveGame.Refused(Store, SaveName, Format, Application.version);
@@ -613,6 +615,8 @@ public class PauseMenu : MonoBehaviour
                 raftThere = raft != null && !raft.Stowed,
                 castaway = cast != null ? cast.Save() : null,
                 chart = CrewChart.SaveText(),
+                islandsSeed = Islands.Instance != null ? Islands.Instance.seed : 0,
+                cityLaid = CitiesInWorld.Instance != null && CitiesInWorld.Instance.LaidHere,
             };
             if (raft != null)
             {
@@ -801,6 +805,25 @@ public class PauseMenu : MonoBehaviour
         return (afloat, raft.Level(sea, afloat, turned));
     }
 
+    public const float CityWaitedFor = 120f;
+
+    static IEnumerator AtTheCity(SaveGame save)
+    {
+        var cities = CitiesInWorld.Instance;
+        if (!save.SeedKept || cities == null) yield break;
+        if (Islands.Instance != null && Islands.Instance.seed != save.islandsSeed) cities.PutOnSeed(save.islandsSeed);
+        if (!save.cityLaid || !cities.enabled) yield break;
+        var s = Sailor.Mine;
+        float waited = 0f;
+        while (!cities.LaidHere && waited < CityWaitedFor)
+        {
+            if (s != null) s.Strand(save.standing, save.yaw);
+            waited += Time.unscaledDeltaTime;
+            yield return null;
+        }
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "SAVE at a city: {0} after {1:0.0} s, {2} posts", cities.LaidHere ? cities.Laid.Plan.name + " laid" : "no city laid", waited, cities.Posts));
+    }
+
     IEnumerator Loading(SaveGame save)
     {
         loading = true;
@@ -813,6 +836,7 @@ public class PauseMenu : MonoBehaviour
             waited += Time.unscaledDeltaTime;
             yield return null;
         }
+        yield return AtTheCity(save);
         // The clock and the hour.
         var pace = PaceSettings.Of(save.pace, save.weather);
         if (pace.Given) Pace.Use(pace);

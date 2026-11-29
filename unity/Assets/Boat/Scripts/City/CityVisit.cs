@@ -62,6 +62,7 @@ public class CityVisit : MonoBehaviour
         }
         float sea = Sea.Instance != null ? Sea.Instance.level : 0f;
         s.Board(b, b.transform.position + Vector3.up * 0.3f);
+        if (CityStay.Asked) yield return CityStay.Moor(b);
         var (qf, qt) = CityPaving.QuayLine(c.Plan);
         var dir = (qt - qf).normalized;
         var at = c.Berth(0f, out _) - c.World(Vector3.zero);
@@ -182,6 +183,9 @@ public class CityVisit : MonoBehaviour
             ScreenCapture.CaptureScreenshot(Path.Combine(folder, "sail-in-ashore.png"));
             yield return Wait(1f);
             Say("SAIL IN " + (Ashore ? "stepped onto the quay" : "NOT ashore") + string.Format(System.Globalization.CultureInfo.InvariantCulture, " from the {0} laid alongside it, {1:0.0} minutes after the jump", raft.design.name, (GameClock.Time - began) / 60f) + (filmed > 0 ? "; " + filmed + " pictures filmed" : ""));
+            var me = Sailor.Mine;
+            if (!Ashore && me != null) Say(string.Format(System.Globalization.CultureInfo.InvariantCulture, "SAIL IN the player at ({0:0.0}, {1:0.00}, {2:0.0}), {3}, the quay's deck at {4:0.00}", me.transform.position.x, me.transform.position.y, me.transform.position.z, me.Aboard ? "aboard" : me.Swimming ? "swimming" : "on their feet", CityPaving.QuayDeck(Sea.Instance != null ? Sea.Instance.level : 0f)));
+            if (CityStay.Asked && me != null && !me.Aboard && !me.Swimming) yield return CityStay.Saving(folder, city, raft, Film);
         }
         Say(string.Format(System.Globalization.CultureInfo.InvariantCulture, "SAIL IN {0}: {1:0.0} minutes of the game's clock ({2:0.0} real) from {3:0} m off to {4:0} m from the quay's end{5}; the slowest frame on the way {6}; the city {7}", left < SailInArrived ? "arrived" : raft.Aground ? "AGROUND" : "NOT arrived", sailed, real / 60f, cities.SailInMetres, left, raft.Aground ? " aground" : "", slowestWhen, city != null && city.Laid ? string.Format(System.Globalization.CultureInfo.InvariantCulture, "laid {0:0.0} s after its island was raised, its slowest frame arriving {1}", city.LaidAfterRaisedReally, city.SlowestArriving) : "NOT laid"));
         Say("done");

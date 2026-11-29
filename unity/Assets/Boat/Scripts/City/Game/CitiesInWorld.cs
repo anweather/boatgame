@@ -25,12 +25,16 @@ public class CitiesInWorld : MonoBehaviour
     void Awake()
     {
         Instance = this;
-        if (!MadeIslandsInPlay.On || CityStart.In || System.Array.IndexOf(System.Environment.GetCommandLineArgs(), OffFlag) >= 0) enabled = false;
+        enabled = Wanted;
     }
+
+    static bool Wanted => MadeIslandsInPlay.On && !CityStart.In && System.Array.IndexOf(System.Environment.GetCommandLineArgs(), OffFlag) < 0;
+
 
     void OnDestroy()
     {
-        if (Instance == this) Instance = null;
+        if (Instance != this) return;
+        Instance = null;
     }
 
     void Update()
@@ -42,6 +46,7 @@ public class CitiesInWorld : MonoBehaviour
         if (Laid != null)
         {
             if (!StillRaised(isles)) LetGo();
+            else if (Laid.Laid && !PostsLaid) LayPosts();
             return;
         }
         var made = IslandPlan.Source as MadeIslands;
@@ -84,9 +89,83 @@ public class CitiesInWorld : MonoBehaviour
         go.SetActive(true);
     }
 
+    public const float PostHead = 0.85f, PostLooksFrom = 30f;
+    public const string PostKind = "bollard";
+
+    public bool PostsLaid { get; private set; }
+    public int Posts { get; private set; }
+
+    void LayPosts()
+    {
+        PostsLaid = true;
+        Posts = 0;
+        if (Laid.Furniture == null) return;
+        var centre = new Vector3(Laid.Centre.x, 0f, Laid.Centre.y);
+        var said = new System.Text.StringBuilder();
+        foreach (var p in Laid.Furniture.placed)
+        {
+            if (p.kind != PostKind) continue;
+            var at = centre + new Vector3(p.at.x, 0f, p.at.y);
+            at.y = Physics.Raycast(at + Vector3.up * PostLooksFrom, Vector3.down, out var hit, PostLooksFrom * 2f, ~0, QueryTriggerInteraction.Ignore) ? hit.point.y : Laid.GroundLocal(p.at);
+            var go = new GameObject("Quay post " + Posts);
+            go.SetActive(false);
+            go.transform.SetParent(Laid.transform, false);
+            go.transform.position = at;
+            var post = go.AddComponent<Bollard>();
+            post.numbered = Bollard.FirstNumbered + Posts;
+            post.above = PostHead;
+            go.SetActive(true);
+            Posts++;
+            var (qf, qt) = CityPaving.QuayLine(Laid.Plan);
+            var dir = (qt - qf).normalized;
+            var rel = p.at - qf;
+            said.Append(string.Format(System.Globalization.CultureInfo.InvariantCulture, " ({0:0.0} along, {1:0.0} across, {2:0.00} up)", Vector2.Dot(rel, dir), Vector2.Dot(rel, new Vector2(dir.y, -dir.x)), at.y));
+        }
+        int bollards = Posts;
+        foreach (var tie in KerbGaps(Laid.Plan, Sea.Instance != null ? Sea.Instance.level : 0f))
+        {
+            var go = new GameObject("Quay kerb gap " + (Posts - bollards));
+            go.SetActive(false);
+            go.transform.SetParent(Laid.transform, false);
+            go.transform.position = centre + tie;
+            var post = go.AddComponent<Bollard>();
+            post.numbered = Bollard.FirstNumbered + Posts;
+            post.above = KerbHead;
+            go.SetActive(true);
+            Posts++;
+        }
+        Debug.Log("CITY posts to make fast to: " + Posts + " at " + Laid.Plan.name + ", " + bollards + " bollards (from the quay's landward end along and across its line:" + said + ") and " + (Posts - bollards) + " gaps in the quay's kerb where boats tie");
+    }
+
+    public const float KerbHead = 0.3f;
+
+    public static System.Collections.Generic.List<Vector3> KerbGaps(CityPlan plan, float sea)
+    {
+        var ties = new System.Collections.Generic.List<Vector3>();
+        var (from, to) = CityPaving.QuayLine(plan);
+        float len = (to - from).magnitude;
+        if (len < CityFronts.QuayKerbFrom) return ties;
+        var dir = (to - from) / len;
+        var across = new Vector2(dir.y, -dir.x);
+        float half = CityPaving.QuayWide * 0.5f, deck = CityPaving.QuayDeck(sea);
+        for (float t = CityFronts.QuayKerbFrom + CityFronts.KerbLong; t + CityFronts.KerbGap < len; t += CityFronts.KerbLong + CityFronts.KerbGap)
+            for (int sd = -1; sd <= 1; sd += 2)
+            {
+                var at = from + dir * (t + CityFronts.KerbGap * 0.5f) + across * (sd * (half - CityFronts.KerbIn));
+                ties.Add(new Vector3(at.x, deck, at.y));
+            }
+        return ties;
+    }
+
+    public bool LaidHere => Laid != null && Laid.Laid && PostsLaid;
+
+    public void PutOnSeed(int seed) => OnSeed(seed);
+
     public void LetGo()
     {
         if (Laid == null) return;
+        PostsLaid = false;
+        Posts = 0;
         Laid.LetGo();
         Destroy(Laid.gameObject);
         Laid = null;

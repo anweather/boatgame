@@ -737,8 +737,19 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
   sent. The doors are the host's (C64): a push or a swing names a doorway by its number only, so it is lost on a machine
   whose city is not laid (the host's too: a joiner's push at the city while the host is away from it goes nowhere), and a
   hand's swing is forgotten when the city is let go (the people's day sets every door again on the next lay).
-- **Not yet:** mooring at the quay and saving there (C65.4); the lay held under 16.6 ms (C65.6); two players sailing there
-  (C65.7).
+- **Moored at the quay (C75):** once a city laid in the world is laid, `CitiesInWorld.LayPosts` puts a `Bollard` on each
+  of its drawn bollards (`CityFurniture.placed` of kind `bollard`, its head `PostHead` 0.85 m over what lies under it)
+  and at each gap in the quay's kerb where boats tie (`KerbGaps`: from `CityFronts.QuayKerbFrom`, a gap after each
+  `KerbLong` piece, on both edges, its head `KerbHead` 0.3 m over the deck), numbered from `Bollard.FirstNumbered`
+  (10,000) in that order, so a city laid or let go never moves the village's numbers and every machine that lays the
+  city names a post alike. A painter is made fast to them as at the village's dock (`Sailor.FindPost`). Mawas: 15
+  bollards and 8 kerb gaps; the plan's six quay bollards stand on the quay's middle line, 4 m from either edge, out of a
+  painter's 6 m reach from a boat alongside, so a boat is tied at the kerb's gaps. **Saved and loaded there:** save
+  version 24 (`../Play/CLAUDE.md`). `tools/measure/city/stay.mjs <folder> [--ship] [--film]` (`CityStay`, with
+  `-sail-in-save` and then `-sail-in-loaded <folder>`): sailed in, made fast, ashore, walked to the market, saved,
+  quit, started again and loaded; how far the boat and the player are from where they were saved, the tie, at the load
+  and 10 s after (`CITY STAY`).
+- **Not yet:** the lay held under 16.6 ms (C65.6, C76).
 
 ## Its frames and two players (C40, Mac builds)
 

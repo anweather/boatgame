@@ -5,7 +5,7 @@ using UnityEngine;
 [System.Serializable]
 public class SaveGame
 {
-    public const int Version = 23;
+    public const int Version = 24;
     public const string Newer = "Saved by a newer version";
     public const string WillNotRead = "The save will not read";
     public const string NothingSaved = "Nothing saved";
@@ -70,6 +70,8 @@ public class SaveGame
     public ChanceShared chance;
     public List<PatchesSaved> patches = new();
     public string chart = "";
+    public int islandsSeed;
+    public bool cityLaid;
 
     [System.Serializable]
     public class Beginning
@@ -141,6 +143,7 @@ public class SaveGame
     public bool BoatsSaved => version >= 19;
 
     public bool ChartKept => version >= 23;
+    public bool SeedKept => version >= 24 && islandsSeed != 0;
 
     public static SaveGame Parse(string json, ISaveFormat format, out string problem)
     {

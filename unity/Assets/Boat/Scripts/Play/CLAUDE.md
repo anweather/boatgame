@@ -440,6 +440,13 @@ The save itself is `SaveGame`, in the core (`../Save/CLAUDE.md`); `PauseMenu` ma
     (`PatchPack.Load` with no text; `../Patches/CLAUDE.md`).
   - 23: the crew's chart (H12, `SaveGame.chart`: `ChartSaved`'s text, `../Chart/CLAUDE.md`); an older save's is empty,
     a new chart. Its core half only: the menu does not fill or read it yet (H11).
+  - 24: the islands' seed (`islandsSeed`, `Islands.seed`) and whether a great city was laid where it was saved
+    (`cityLaid`, `CitiesInWorld.LaidHere`; C75). A load puts the islands and the sky on that seed
+    (`CitiesInWorld.PutOnSeed`, as the sail-in does) and, when a city was laid, holds the player at where they stood
+    until the city is laid round them again with its quay posts (`PauseMenu.AtTheCity`, up to `CityWaitedFor`, 120 s
+    real; `SAVE at a city` in the log), so the boats are put back alongside a laid quay and tied to its posts by
+    number; an older save leaves the seed alone and loads as before. With the generated islands off at the load the
+    seed is still put on, but no city is laid.
 - **A loaded raft is laid on the sea as it is now** (B227, `PauseMenu.OnTheSeaNow`): a load puts the world's
   clock back but not the shared clock the waves run on, so the raft's saved height and tilt meet another
   wave. Over open water (the ground more than `OpenWaterUnder`, 1 m, below the sea) the raft is set afloat

@@ -5,7 +5,7 @@ using System.Text;
 using NUnit.Framework;
 using UnityEngine;
 
-// The save as a plain snapshot (B173): a save of each version from 1 to 22 (the water aboard and the sea anchor from 18, B331; every boat from 19, B335; the game that wrote it from 20, B337; the chance moment from 21, B289; the patches from 22, X17; the crew's chart from 23, H12), written as the code of its day wrote it (the old format, kept here as the fields each version had), loads to the same snapshot through SaveGame as through the old PauseMenu.Parse (kept here too), and to the game it held; and a save goes through the stores whole, its backup kept, written byte for byte as the old PauseMenu.Write wrote it.
+// The save as a plain snapshot (B173): a save of each version from 1 to 24 (the water aboard and the sea anchor from 18, B331; every boat from 19, B335; the game that wrote it from 20, B337; the chance moment from 21, B289; the patches from 22, X17; the crew's chart from 23, H12; the islands' seed and whether a great city was laid from 24, C75), written as the code of its day wrote it (the old format, kept here as the fields each version had), loads to the same snapshot through SaveGame as through the old PauseMenu.Parse (kept here too), and to the game it held; and a save goes through the stores whole, its backup kept, written byte for byte as the old PauseMenu.Write wrote it.
 public class SaveGameTests
 {
     static readonly ISaveFormat Json = new SaveJson();
@@ -179,6 +179,7 @@ public class SaveGameTests
         if (version >= 22)
             n.Add("patches", new object[] { new Node().Add("thing", "the ship").Add("state", ShipPatches).Add("dials", new object[] { new Node().Add("name", "catches").Add("value", 2f) }) });
         if (version >= 23) n.Add("chart", CrewChart);
+        if (version >= 24) n.Add("islandsSeed", 13).Add("cityLaid", true);
         return Text(n);
     }
 
@@ -290,6 +291,11 @@ public class SaveGameTests
         if (version >= 21) e.chance = new ChanceShared { waiting = new ChanceMoment { kind = (int)ChanceKind.ChafedLine, place = ChancePlace, began = ChanceBegan }, quietUntil = ChanceBegan + ChanceBook.Gap };
         if (version >= 22) e.patches.Add(new SaveGame.PatchesSaved { thing = "the ship", state = ShipPatches, dials = { new PaceRecord.Named { name = "catches", value = 2f } } });
         if (version >= 23) e.chart = CrewChart;
+        if (version >= 24)
+        {
+            e.islandsSeed = 13;
+            e.cityLaid = true;
+        }
         e.loomSince = version >= 7 ? LoomSince : World;
         return Loaded(e);
     }
@@ -369,6 +375,21 @@ public class SaveGameTests
         Assert.AreEqual(2040f, kept.span.daySail);
         var again = SaveGame.Parse(Json.Write(today), Json, out _);
         Assert.AreEqual(CrewChart, again.chart, "the chart goes through the save's text whole");
+    }
+
+    [Test]
+    public void ASaveAtACityKeepsTheIslandsSeedAndAnOlderSaveLeavesTheWorldsSeedAlone()
+    {
+        var older = SaveGame.Parse(OldSave(23), Json, out _);
+        Assert.IsFalse(older.SeedKept);
+        Assert.IsFalse(older.cityLaid);
+        var today = SaveGame.Parse(OldSave(SaveGame.Version), Json, out _);
+        Assert.IsTrue(today.SeedKept);
+        Assert.AreEqual(13, today.islandsSeed);
+        Assert.IsTrue(today.cityLaid);
+        var again = SaveGame.Parse(Json.Write(today), Json, out _);
+        Assert.AreEqual(13, again.islandsSeed);
+        Assert.IsTrue(again.cityLaid);
     }
 
     [Test]
