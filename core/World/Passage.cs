@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// A passage from the start to off a great city's quay's end, sailed in the core (C67, C65.1's plan): the way by sea from the starting island and from the village's dock head, on a grid kept clear of every island's ground shoaler than 3 m and then drawn straight between the turns it needs; the islands it passes; then, for a boat whose speed at each angle off the wind and wind level is given (the core's own sailing, QuickRun.SailsAt), the way sailed in the world's own wind (CrossingSea) from a moment: the world's time it takes, the real minutes plain and hurried, and the hurry's stops by their reasons (land within Hurry.Ahead, a weather's first signs as Hurrying looks for them, and dawn and dusk, which stop it no longer).
+// A passage from the start to off a great city's quay's end, sailed in the core (C67, C65.1's plan; C70): the way by sea from the starting island and from the village's dock head, on a grid kept clear of every island's ground shoaler than 3 m and then drawn straight between the turns it needs; the islands it passes; then, for a boat whose speed at each angle off the wind and wind level is given (the core's own sailing, QuickRun.SailsAt), the way sailed in the world's own wind (CrossingSea) from a moment: the world's time it takes, the real minutes plain and hurried, by C70's rules (only real dangers stop it: land within Hurry.Ahead, a storm's first signs, a trader under way within Hurry.BoatStops; at Hurry.TopFor, eight times on open sea easing to four as land or a boat closes; an ordinary weather's signs, a change of wind, dawn and dusk told) and by C67's (four times, every weather's signs a stop), with the stops by their causes and the minutes at each top. A passage may be laid to any island with a city's order of any kind (C70's study of a nearer city), the world itself unchanged.
 public sealed class Passage
 {
     public const float Cell = 100f, Clear = 120f, Shoaler = -3f, OffQuay = 60f, Margin = 8000f, PassedWithin = 600f, Smoothed = 20f, HarbourCells = 3f, HarbourDeeper = -1f;
@@ -18,6 +18,23 @@ public sealed class Passage
     public readonly List<Vector2> way = new(), wayFromDock = new();
     public readonly List<string> passed = new();
     public Func<Vector2, float> ground;
+    public CityPlan plan;
+    public IslandShape cityShape;
+    public Vector2 cityCentre;
+    public WorldSites sites;
+
+    public float TraderNear(Vector2 at, double world)
+    {
+        float nearest = float.PositiveInfinity;
+        if (sites == null) return nearest;
+        foreach (var lane in sites.lanes)
+            for (int t = 0; t < lane.traders; t++)
+            {
+                var b = sites.TraderAt(lane, t, world, out bool docked);
+                if (!docked) nearest = Mathf.Min(nearest, World.Distance(b, at));
+            }
+        return nearest;
+    }
 
     public float Length => LengthOf(way);
     public float LengthFromDock => LengthOf(wayFromDock);
@@ -38,19 +55,31 @@ public sealed class Passage
 
     public static Passage To(int seed, string theme)
     {
-        var home = IslandPlan.Home(seed);
-        var wreck = IslandPlan.Wreck(seed);
-        var forest = IslandPlan.Forest(seed);
-        var avoid = new List<Vector3>();
-        foreach (var p in new[] { home, wreck, forest }) avoid.Add(new Vector3(p.centre.x, p.centre.y, p.half));
-        var placed = IslandLayout.All(seed, avoid);
-        var ws = WorldSites.Make(seed, placed);
+        var (placed, ws) = WorldOf(seed);
         int key = ws.cityKeys.FirstOrDefault(k => ws.ThemeOf(k).id == theme, -1);
         if (key < 0) return null;
         var cp = placed.First(x => x.key == key);
+        return To(seed, placed, ws, cp, ws.OrderOf(cp));
+    }
+
+    public static (List<PlacedIsland> placed, WorldSites sites) WorldOf(int seed)
+    {
+        var avoid = new List<Vector3>();
+        foreach (var p in new[] { IslandPlan.Home(seed), IslandPlan.Wreck(seed), IslandPlan.Forest(seed) }) avoid.Add(new Vector3(p.centre.x, p.centre.y, p.half));
+        var placed = IslandLayout.All(seed, avoid);
+        return (placed, WorldSites.Make(seed, placed));
+    }
+
+    public static Passage To(int seed, List<PlacedIsland> placed, WorldSites ws, PlacedIsland cp, CityOrder order)
+    {
+        var home = IslandPlan.Home(seed);
+        var wreck = IslandPlan.Wreck(seed);
+        var forest = IslandPlan.Forest(seed);
+        int key = cp.key;
+        string theme = order.theme.id;
         var cityShape = IslandMaker.Fitted(cp.recipe, out _);
-        var plan = IslandMaker.Settle(cityShape, SiteGrant.City, ws.OrderOf(cp)).city;
-        var r = new Passage { seed = seed, city = plan.name, theme = theme, startingIsland = wreck.centre, dockHead = home.DockHead };
+        var plan = IslandMaker.Settle(cityShape, SiteGrant.City, order).city;
+        var r = new Passage { seed = seed, city = plan.name, theme = theme, startingIsland = wreck.centre, dockHead = home.DockHead, plan = plan, cityShape = cityShape, cityCentre = cp.centre, sites = ws };
         r.quayEnd = cp.centre + plan.quayEnd;
         r.seaward = plan.seaward.normalized;
         r.goal = r.quayEnd + r.seaward * OffQuay;
@@ -228,21 +257,24 @@ public sealed class Passage
     public sealed class Hour
     {
         public double world;
-        public float hour, level, windFrom, off, knots, km;
-        public bool signs, land;
+        public float hour, level, windFrom, off, knots, km, top, landNear;
+        public bool signs, storm, land;
     }
 
     public sealed class Sailed
     {
         public string boat;
         public double worldSeconds;
-        public float plainMinutes, hurriedMinutes, hurriedBeforeMinutes, stalledMinutes, levelLeast = float.MaxValue, levelMost;
-        public int landStops, weatherStops, lightStopsBefore, lightPassed;
+        public float plainMinutes, hurriedMinutes, hurriedC67Minutes, stalledMinutes, levelLeast = float.MaxValue, levelMost;
+        public float openSeaMinutes, easingMinutes, nearMinutes, stoppedMinutes;
+        public int landStops, stormStops, boatStops, landStopsC67, signStopsC67, signsTold, windTold, lightPassed;
         public readonly List<Hour> hours = new();
         public bool arrived;
+        public int Stops => landStops + stormStops + boatStops;
+        public int StopsC67 => landStopsC67 + signStopsC67;
     }
 
-    public Sailed Sail(string boat, Func<float, float, float> speedAt, Func<Vector2, double, (float level, Vector2 toward)> windAt, Func<Vector2, double, bool> signsAt, PaceSettings pace, double depart = 0.0, float hourShift = 0f, double mostWorld = 3600.0 * 48.0)
+    public Sailed Sail(string boat, Func<float, float, float> speedAt, Func<Vector2, double, (float level, Vector2 toward)> windAt, Func<Vector2, double, Hurry.Why> signsAt, PaceSettings pace, double depart = 0.0, float hourShift = 0f, double mostWorld = 3600.0 * 48.0, Func<Vector2, double, float> boatNearAt = null)
     {
         var s = new Sailed { boat = boat };
         var points = Along(way, Step).ToList();
@@ -251,22 +283,36 @@ public sealed class Passage
         double world = depart;
         (float level, Vector2 toward) wind = default;
         double windRead = double.NegativeInfinity, signsRead = double.NegativeInfinity;
-        bool signs = false, reasonWas = false, reasonWasBefore = false;
-        float hourWas = -1f;
+        var signs = Hurry.Why.None;
+        bool reasonWas = false, reasonWasC67 = false, signWas = false;
+        float hourWas = -1f, toldLevel = float.NaN, toldFrom = 0f, landNear = float.PositiveInfinity, boatNear = float.PositiveInfinity;
         int hourRowed = -1;
-        double plain = 0, hurried = 0, before = 0;
+        double hurried = 0, c67 = 0, plain = 0;
         float sailed = 0f;
         while (at < points.Count - 1 && world - depart < mostWorld)
         {
             var here = Vector2.Lerp(points[at], points[at + 1], into);
             var leg = points[at + 1] - points[at];
             var dir = leg.sqrMagnitude > 1e-6f ? leg.normalized : Vector2.up;
-            if (world - windRead >= WindEvery)
+            bool windNow = world - windRead >= WindEvery;
+            if (windNow)
             {
                 wind = windAt(here, world);
                 windRead = world;
                 s.levelLeast = Mathf.Min(s.levelLeast, wind.level);
                 s.levelMost = Mathf.Max(s.levelMost, wind.level);
+                float from = BearingOf(-wind.toward);
+                if (float.IsNaN(toldLevel))
+                {
+                    toldLevel = wind.level;
+                    toldFrom = from;
+                }
+                else if (Hurry.WindTurned(toldLevel, toldFrom, wind.level, from))
+                {
+                    s.windTold++;
+                    toldLevel = wind.level;
+                    toldFrom = from;
+                }
             }
             if (world - signsRead >= SignsEvery)
             {
@@ -276,31 +322,50 @@ public sealed class Passage
             float off = Vector2.Angle(dir, -wind.toward);
             float level = wind.level;
             float v = MadeGood(o => speedAt(level, o), off);
+            if (windNow)
+            {
+                landNear = Hurry.LandNear(ground, here, Hurry.OpenFrom(v));
+                boatNear = boatNearAt != null ? boatNearAt(here, world) : float.PositiveInfinity;
+            }
+            float top = Hurry.TopFor(landNear, boatNear, v);
             float hour = (float)(pace.Days(world, hourShift) % 1.0 * 24.0);
-            bool light = Hurry.LightTurns(hourWas, hour);
+            if (Hurry.LightTurns(hourWas, hour)) s.lightPassed++;
             hourWas = hour;
             bool land = Hurry.LandAhead(ground, here, dir, v);
+            bool storm = signs == Hurry.Why.Storm;
+            bool anySign = signs != Hurry.Why.None;
+            bool boatClose = Hurry.BoatClose(boatNear);
             if ((int)hour != hourRowed)
             {
-                s.hours.Add(new Hour { world = world, hour = hour, level = level, windFrom = BearingOf(-wind.toward), off = off, knots = v / MetresAKnot, km = sailed / 1000f, signs = signs, land = land });
+                s.hours.Add(new Hour { world = world, hour = hour, level = level, windFrom = BearingOf(-wind.toward), off = off, knots = v / MetresAKnot, km = sailed / 1000f, signs = anySign, storm = storm, land = land, top = top, landNear = landNear });
                 hourRowed = (int)hour;
             }
-            if (light) s.lightPassed++;
-            bool reason = land || signs;
-            bool reasonBefore = reason || light;
+            if (anySign && !storm && !signWas) s.signsTold++;
+            signWas = anySign && !storm;
+            bool reason = land || storm || boatClose;
+            bool reasonC67 = land || anySign;
             if (reason && !reasonWas)
             {
                 if (land) s.landStops++;
-                else s.weatherStops++;
+                else if (storm) s.stormStops++;
+                else s.boatStops++;
             }
-            if (reasonBefore && !reasonWasBefore && light && !reason) s.lightStopsBefore++;
+            if (reasonC67 && !reasonWasC67)
+            {
+                if (land) s.landStopsC67++;
+                else s.signStopsC67++;
+            }
             plain += Step;
-            hurried += reason ? Step : Step / Hurry.Top;
-            before += reasonBefore ? Step : Step / Hurry.Top;
+            hurried += reason ? Step : Step / top;
+            c67 += reasonC67 ? Step : Step / Hurry.Top;
             if (reason && !reasonWas) hurried += StopCosts;
-            if (reasonBefore && !reasonWasBefore) before += StopCosts;
+            if (reasonC67 && !reasonWasC67) c67 += StopCosts;
+            if (reason) s.stoppedMinutes += Step / 60f;
+            else if (top >= Hurry.OpenSea) s.openSeaMinutes += Step / 60f;
+            else if (top > Hurry.Top) s.easingMinutes += Step / 60f;
+            else s.nearMinutes += Step / 60f;
             reasonWas = reason;
-            reasonWasBefore = reasonBefore;
+            reasonWasC67 = reasonC67;
             if (v < Stalled) s.stalledMinutes += Step / 60f;
             float go = v * Step;
             sailed += go;
@@ -325,18 +390,21 @@ public sealed class Passage
         s.worldSeconds = world - depart;
         s.plainMinutes = (float)(plain / 60.0);
         s.hurriedMinutes = (float)(hurried / 60.0);
-        s.hurriedBeforeMinutes = (float)(before / 60.0);
+        s.hurriedC67Minutes = (float)(c67 / 60.0);
         return s;
     }
 
-    public static bool SignsAt(int seed, Vector2 at, double world, PaceSettings pace, float hourShift = 0f)
+    public static Hurry.Why SignsAt(int seed, Vector2 at, double world, PaceSettings pace, float hourShift = 0f)
     {
+        var seen = Hurry.Why.None;
         foreach (var kind in WeatherKinds.All)
         {
             float lead = Mathf.Min(kind.Lead(pace), SignsFurthest);
             if (lead <= 0f) continue;
-            if (!double.IsNaN(WeatherKinds.Next(kind, seed, at, world, 0f, pace, lead, SignsStep, hourShift))) return true;
+            if (double.IsNaN(WeatherKinds.Next(kind, seed, at, world, 0f, pace, lead, SignsStep, hourShift))) continue;
+            if (kind == Storms.Weather) return Hurry.Why.Storm;
+            seen = Hurry.Why.Sign;
         }
-        return false;
+        return seen;
     }
 }

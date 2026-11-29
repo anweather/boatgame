@@ -270,7 +270,11 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   first villages and farmsteads, people a hut before and after), `passage [seed] [kind] [--hours] [--speeds <file>]` (C67:
   the way by sea from the starting island and the dock head to off a city's quay's end, each boat's speed off the wind,
   the raft, the canoe and the ship sailed in the world's wind with their minutes plain and hurried and the stops;
-  `core/World/Passage.cs`, `PassageTests`; `docs/design/studies/C67/`). Tests: `CityThemesTests`, `CityPlanTests` (long).
+  `core/World/Passage.cs`, `PassageTests`; `docs/design/studies/C67/`; since C70 hurried by C70's rules and C67's side by
+  side, the stops by cause and the minutes at each top), `nearer [seed] [--grown] [--sail] [--png <folder>] [--speeds <file>]` (C70: the
+  islands 4 to 10 km from the starting island, each laid as a bone city with the world unchanged, the best of those
+  whose quay lies 6 to 8 km out, the least change (grown, or Rik's island in its place) and the passages;
+  `docs/design/studies/C70/`). Tests: `CityThemesTests`, `CityPlanTests` (long).
 
 - **Filled out (C32):** every city lays its houses (its size at five a house, a quarter poor, the shops and the inn taken
   from houses on top): the theme's own rows first, then, while short, `Infill`: narrower plots (`CityTheme.leastFront`)

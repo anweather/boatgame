@@ -1,4 +1,4 @@
-// The passage to a great city sailed in the core (C67, C65.1): the speed made good off the wind, beating where a boat cannot point; a passage hurried runs through dawn and dusk and still stops for land ahead and a weather's first signs, at four times where nothing stops it; and on the game's own seed the way from the starting island to off Rik's quay's end, about 21 km at bearing 327, keeps clear of every island's ground shoaler than 3 m.
+// The passage to a great city sailed in the core (C67, C65.1; C70): the speed made good off the wind, beating where a boat cannot point; a passage hurried by C70's rules runs at eight times on open sea through dawn and dusk, eases to four as land or a trader closes, is stopped only by real dangers (land ahead, a storm's first signs, a trader close) and tells an ordinary weather's signs and a change of wind, where C67's stopped for every weather's signs at four times; and on the game's own seed the way from the starting island to off Rik's quay's end, about 21 km at bearing 327, keeps clear of every island's ground shoaler than 3 m.
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
@@ -33,43 +33,91 @@ public class PassageTests
         Assert.AreEqual(2.5f, Passage.Between(offs, speeds, 135f), 1e-4f);
     }
 
+    static readonly System.Func<Vector2, double, Hurry.Why> NoSigns = (at, w) => Hurry.Why.None;
+
     [Test]
-    public void AHurriedPassageRunsThroughDawnAndDuskAtFourTimes()
+    public void OnOpenSeaAHurriedPassageRunsAtEightTimesThroughDawnAndDusk()
     {
         var pace = PaceSettings.Default;
         var p = Straight(10000f, _ => -1000f);
-        var s = p.Sail("a boat", Even, (at, w) => (2f, Vector2.down), (at, w) => false, pace);
+        var s = p.Sail("a boat", Even, (at, w) => (2f, Vector2.down), NoSigns, pace);
         Assert.IsTrue(s.arrived);
         Assert.AreEqual(5000.0, s.worldSeconds, Passage.Step);
         Assert.AreEqual(s.worldSeconds / 60.0, s.plainMinutes, 0.2);
-        Assert.AreEqual(s.worldSeconds / 60.0 / Hurry.Top, s.hurriedMinutes, 0.1);
+        Assert.AreEqual(s.worldSeconds / 60.0 / Hurry.OpenSea, s.hurriedMinutes, 0.1);
+        Assert.AreEqual(s.worldSeconds / 60.0 / Hurry.Top, s.hurriedC67Minutes, 0.1);
+        Assert.AreEqual(s.plainMinutes, s.openSeaMinutes, 0.2);
         int turns = (int)(s.worldSeconds / (pace.DaySeconds / 2.0));
-        Assert.That(s.lightPassed, Is.InRange(turns, turns + 1), "a dawn or a dusk every half day");
-        Assert.AreEqual(s.lightPassed, s.lightStopsBefore, "before C67 each was a stop");
-        Assert.AreEqual(0, s.landStops + s.weatherStops);
-        Assert.That(s.hurriedBeforeMinutes, Is.GreaterThan(s.hurriedMinutes + s.lightPassed * Passage.StopCosts / 60f - 0.01f));
+        Assert.That(s.lightPassed, Is.InRange(turns, turns + 1), "a dawn or a dusk every half day, told");
+        Assert.AreEqual(0, s.Stops + s.StopsC67);
         Assert.That(s.hours.Count, Is.GreaterThan(80), "a row each game hour");
         Assert.AreEqual(7f, s.hours[0].hour, 0.01f, "a new world's hour");
     }
 
     [Test]
-    public void ItStillStopsForLandAheadAndAWeathersFirstSigns()
+    public void AStormsSignsStopItAndAnOrdinaryWeathersAreToldAsC67StoppedForBoth()
+    {
+        var pace = PaceSettings.Default;
+        var p = Straight(10000f, _ => -1000f);
+        Hurry.Why Signs(Vector2 at, double w) => w >= 1000.0 && w < 1200.0 ? Hurry.Why.Sign : w >= 2000.0 && w < 2200.0 ? Hurry.Why.Storm : Hurry.Why.None;
+        var s = p.Sail("a boat", Even, (at, w) => (2f, Vector2.down), Signs, pace);
+        Assert.AreEqual(1, s.stormStops);
+        Assert.AreEqual(1, s.signsTold);
+        Assert.AreEqual(1, s.Stops);
+        Assert.AreEqual(2, s.signStopsC67);
+        Assert.AreEqual(200f / 60f, s.stoppedMinutes, 0.2f);
+        float plainShare = 200f;
+        Assert.AreEqual((s.worldSeconds - plainShare) / Hurry.OpenSea / 60.0 + plainShare / 60.0 + Passage.StopCosts / 60f, s.hurriedMinutes, 0.1);
+    }
+
+    [Test]
+    public void AsLandClosesItEasesFromEightToFourAndLandAheadStopsIt()
     {
         var pace = PaceSettings.Default;
         var p = Straight(10000f, q => q.x > 10100f ? 5f : -1000f);
-        var s = p.Sail("a boat", Even, (at, w) => (2f, Vector2.down), (at, w) => w >= 1000.0 && w < 1200.0, pace);
+        var s = p.Sail("a boat", Even, (at, w) => (2f, Vector2.down), NoSigns, pace);
         Assert.IsTrue(s.arrived);
-        Assert.AreEqual(1, s.landStops, "land ahead near the end");
-        Assert.AreEqual(1, s.weatherStops, "the signs between 1000 and 1200 s");
-        float plainShare = (Hurry.Ahead(2f) - 100f) / 2f + 200f;
-        Assert.AreEqual((s.worldSeconds - plainShare) / Hurry.Top / 60.0 + plainShare / 60.0 + 2f * Passage.StopCosts / 60f, s.hurriedMinutes, 0.3);
+        Assert.AreEqual(1, s.landStops);
+        Assert.AreEqual(1, s.landStopsC67);
+        Assert.AreEqual(1, s.Stops);
+        float stopped = Hurry.Ahead(2f) - 100f, near = Hurry.NearFrom(2f) - 100f - stopped, easing = Hurry.OpenFrom(2f) - Hurry.NearFrom(2f);
+        Assert.AreEqual(stopped / 2f / 60f, s.stoppedMinutes, 1.2f);
+        Assert.AreEqual(near / 2f / 60f, s.nearMinutes, 1.2f);
+        Assert.AreEqual(easing / 2f / 60f, s.easingMinutes, 1.2f);
+        Assert.That(s.hurriedMinutes, Is.LessThan(s.hurriedC67Minutes));
+        Assert.That(s.hurriedMinutes, Is.GreaterThan(s.plainMinutes / Hurry.OpenSea));
+    }
+
+    [Test]
+    public void ATraderUnderWayNearHoldsItToFourTimesAndCloseStopsIt()
+    {
+        var pace = PaceSettings.Default;
+        var p = Straight(10000f, _ => -1000f);
+        float Boat(Vector2 at, double w) => w >= 1000.0 && w < 1600.0 ? 500f : w >= 3000.0 && w < 3120.0 ? 100f : float.PositiveInfinity;
+        var s = p.Sail("a boat", Even, (at, w) => (2f, Vector2.down), NoSigns, pace, 0.0, 0f, 3600.0 * 48.0, Boat);
+        Assert.AreEqual(1, s.boatStops);
+        Assert.AreEqual(1, s.Stops);
+        Assert.AreEqual(0, s.StopsC67, "C67 did not look for boats");
+        Assert.AreEqual(10f, s.nearMinutes, 0.2f);
+        Assert.AreEqual(2f, s.stoppedMinutes, 0.2f);
+    }
+
+    [Test]
+    public void AChangeOfWindIsToldAndDoesNotStopIt()
+    {
+        var pace = PaceSettings.Default;
+        var p = Straight(10000f, _ => -1000f);
+        var s = p.Sail("a boat", Even, (at, w) => (w < 1000.0 ? 2f : w < 2000.0 ? 2.5f : 3.2f, w < 3000.0 ? Vector2.down : Vector2.left), NoSigns, pace);
+        Assert.AreEqual(2, s.windTold, "a level's rise, then a 90 degree turn; half a level is not told");
+        Assert.AreEqual(0, s.Stops);
+        Assert.AreEqual(s.worldSeconds / 60.0 / Hurry.OpenSea, s.hurriedMinutes, 0.1);
     }
 
     [Test]
     public void ABoatInACalmMakesNoWayAndIsCounted()
     {
         var p = Straight(1000f, _ => -1000f);
-        var s = p.Sail("a boat", (l, o) => l < 0.5f ? 0f : 2f, (at, w) => (w < 600.0 ? 0f : 2f, Vector2.down), (at, w) => false, PaceSettings.Default);
+        var s = p.Sail("a boat", (l, o) => l < 0.5f ? 0f : 2f, (at, w) => (w < 600.0 ? 0f : 2f, Vector2.down), NoSigns, PaceSettings.Default);
         Assert.IsTrue(s.arrived);
         Assert.AreEqual(10f, s.stalledMinutes, 0.2f);
         Assert.AreEqual(0f, s.levelLeast);
