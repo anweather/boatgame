@@ -223,7 +223,7 @@ half of drawing them: what a scene needs each moment, from their days.
     without a quarter hour there (`DayPlanner.Schedule`); a linger after it ends by bedtime and `lingerMostHours`. K39
     (the owner: "later bedtimes for inn-goers"): the inn's company stays to `DayPlanner.InnUntil`: `innUntilHour` (23:00)
     where the city's dusk ends sooner, but no later than leaves `leastSleepHours` and `innLateHours` before the city wakes
-    (the cone's and the cliff's 22:15, the hulks' and stilt city's 22:45, the white grid's own 22:30, the caps' midnight);
+    (the cone's and the cliff's 22:15, the hulks' and stilt city's 22:45, the white grid's own 22:30, the caps' midnight); the inn's own people (C69) work in it to the evening's end only as late as leaves them `leastSleepHours` and their walks home and back before the next day's work (`WorkHomeHours`: K39's walks joined at the place made a Mawas innkeeper's walk home 1.26 game hours, and he slept 4.2);
     and a walk to or from a place joins the streets at the place itself, not where the spot a person stands at in it
     lies nearest (`TownRoutes.Walk` with the places' points: K37 found the inn's spot joined to a far node). The inn also draws, straight from work, those who work within
     `innWorkWalkMostHours` (0.5) of it and live within `innHomeMostHours` (1.5) of it (`DayPlanner.Make`). The plan lays

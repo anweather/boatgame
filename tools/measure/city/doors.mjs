@@ -27,6 +27,9 @@ const setHour = hourIs(hour);
 const bright = 'var cam = UnityEngine.Camera.main; int W = 640, H = 360; var rt = UnityEngine.RenderTexture.GetTemporary(W, H, 24, UnityEngine.RenderTextureFormat.ARGB32, UnityEngine.RenderTextureReadWrite.sRGB); var was = cam.targetTexture; cam.targetTexture = rt; UnityEngine.Color[] Shot() { cam.Render(); var t = new UnityEngine.Texture2D(W, H, UnityEngine.TextureFormat.RGB24, false); var a = UnityEngine.RenderTexture.active; UnityEngine.RenderTexture.active = rt; t.ReadPixels(new UnityEngine.Rect(0, 0, W, H), 0, 0); t.Apply(); UnityEngine.RenderTexture.active = a; var px = t.GetPixels(); UnityEngine.Object.Destroy(t); return px; } var A = Shot(); var held = new System.Collections.Generic.List<UnityEngine.GameObject>(); var root = c.transform.Find("Doors and furnished rooms"); foreach (UnityEngine.Transform t in root) if (t.name.StartsWith("Furnished, ") && t.gameObject.activeSelf) { t.gameObject.SetActive(false); held.Add(t.gameObject); } var B = Shot(); foreach (var g in held) g.SetActive(true); cam.targetTexture = was; UnityEngine.RenderTexture.ReleaseTemporary(rt); double lum(UnityEngine.Color q) => 255.0 * (0.2126 * q.r + 0.7152 * q.g + 0.0722 * q.b); double sum = 0, all = 0; int n = 0; for (int i = 0; i < A.Length; i++) { all += lum(A[i]); if (UnityEngine.Mathf.Abs(A[i].r - B[i].r) + UnityEngine.Mathf.Abs(A[i].g - B[i].g) + UnityEngine.Mathf.Abs(A[i].b - B[i].b) < 0.02f) continue; sum += lum(A[i]); n++; }';
 const brightSaid = 'string.Format(inv, " ~ furniture {0:0.0} of 255 over {1:0.0}% of the picture, the whole picture {2:0.0}", n > 0 ? sum / n : 0, 100.0 * n / A.Length, all / A.Length)';
 
+const backOf = (id) => `double bs = 0; int bn = 0; float far = 0f; { var kk = d.Indoors.kits[${id}]; int dw = CityDoorsFilm.FirstDoorway(c, ${id}); var door = d.Indoors.doorways[dw]; var root = c.transform.Find("Doors and furnished rooms"); foreach (var q in kk.recipe.rooms) if (q.walled) foreach (var cx in new[] { q.lo.x, q.hi.x }) foreach (var cz in new[] { q.lo.z, q.hi.z }) far = UnityEngine.Mathf.Max(far, new UnityEngine.Vector2(cx - door.middle, cz - door.face).magnitude); cam.aspect = W / (float)H; for (int y = 1; y < H; y += 3) for (int x = 1; x < W; x += 3) { if (!UnityEngine.Physics.Raycast(cam.ViewportPointToRay(new UnityEngine.Vector3((x + 0.5f) / W, (y + 0.5f) / H, 0f)), out var hit, 25f)) continue; var l = kk.Local(root.InverseTransformPoint(hit.point)); bool inRoom = false; foreach (var q in kk.recipe.rooms) if (q.walled && l.x > q.lo.x - 0.5f && l.x < q.hi.x + 0.5f && l.z > q.lo.z - 0.5f && l.z < q.hi.z + 0.5f) inRoom = true; if (!inRoom || new UnityEngine.Vector2(l.x - door.middle, l.z - door.face).magnitude < far * 2f / 3f) continue; bs += lum(A[y * W + x]); bn++; } cam.ResetAspect(); }`;
+const backSaid = 'string.Format(inv, ", the back third {0:0.0} over {1} of its rays ({2:0.0} m and more from the door)", bn > 0 ? bs / bn : 0, bn, far * 2f / 3f)';
+
 let code = 0;
 try {
   await take('doors.mjs');
@@ -52,7 +55,7 @@ try {
       const what = await ev(`string said = CityDoorsFilm.LookIn(c, ${id}, out var eye, out var at); ${hourIs(h)} s.enabled = true; s.Fly(true); var look = (at - eye).normalized; s.Strand(eye - UnityEngine.Vector3.up * s.standHeight, UnityEngine.Mathf.Atan2(look.x, look.z) * UnityEngine.Mathf.Rad2Deg); s.TestLook(() => at); return said;`);
       await editor.frames(45);
       await editor.capture(file);
-      const lit = await ev(`${bright} return ${brightSaid};`);
+      const lit = await ev(`${bright} ${backOf(id)} return ${brightSaid} + ${backSaid};`);
       console.log(`  ${path.basename(file)} at ${h} h: ${what}${lit}`);
     };
     for (const [kind, ids] of Object.entries(kinds)) {
