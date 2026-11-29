@@ -509,6 +509,7 @@ public class CrowdTests
     [TestCase(6, "chalk")]
     public void InTheBoneAndChalkCitiesNobodyIsInTheSeaTheWallOrABuildingAndNobodyJumps(int seed, string which)
     {
+        CityPlanTests.OnlyInPlay(seed, which);
         var (c, shape) = City(seed, which);
         Assert.That(c.town.ground.walls.Count, Is.GreaterThan(0), "a walled city");
         Assert.That(c.town.ground.greens.Count + c.town.ground.open.Count, Is.GreaterThan(0), "greens and open plots");
@@ -531,6 +532,7 @@ public class CrowdTests
     [TestCase(6, "chalk")]
     public void InTheBoneAndChalkCitiesTheDayEndsSpreadWorkmatesGoApartAndChildrenPlayOnTheGreens(int seed, string which)
     {
+        CityPlanTests.OnlyInPlay(seed, which);
         var (c, _) = City(seed, which);
         var ps = c.folk.settings;
         var g = c.town.ground;

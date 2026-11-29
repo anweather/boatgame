@@ -22,7 +22,7 @@ public class TalkCityTests
         return t;
     }
 
-    static readonly string[] Themes = { WorldSites.GameSeedsNearestCity, "giant" };
+    static readonly string[] Themes = new[] { WorldSites.GameSeedsNearestCity, "giant" }.Where(CityPlanTests.InPlay).ToArray();
 
     [Test]
     public void TheTownIsThePlans()

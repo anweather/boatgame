@@ -14,7 +14,7 @@ public class CityYardTests
     {
         if (cities != null) return cities;
         cities = new List<(string, IslandShape, CityPlan)>();
-        foreach (var (seed, theme) in CityShoreTests.FourSeedsACity)
+        foreach (var (seed, theme) in CityShoreTests.InPlay)
         {
             var (shape, sites) = CityPlanTests.Settle(seed, theme);
             cities.Add(($"seed {seed} {theme} {sites.city.name}", shape, sites.city));
@@ -48,7 +48,7 @@ public class CityYardTests
             Assert.IsTrue(plan.slip.Holds, what);
             TestContext.Out?.WriteLine($"{what}: {plan.shipyard.type.name}, {CityYard.Depth(shape, plan.slip.foot):0.0} m at its foot, {(plan.slip.dredged ? "dredged" : "its own water")}, the ship lies {(plan.slip.afloat ? "afloat" : $"with her keel {plan.slip.keelFrom:0.0} to {plan.slip.keelTo:0.0} m")}");
         }
-        Assert.GreaterOrEqual(yards, CityShoreTests.FourSeedsACity.Length - 1, "a yard in every city but one");
+        Assert.GreaterOrEqual(yards, CityShoreTests.InPlay.Length - 1, "a yard in every city but one");
     }
 
     [Test]

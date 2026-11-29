@@ -398,7 +398,7 @@ tip; a guard that breaks becomes a task the next morning.
 (`core/Tests/Tests.csproj` names those, so a file moved into the core leaves the Editor's run by itself; `core/Tests.props` says which test project runs each), and no
 `[Category("Long")]` test; `dotnet test core` runs the rest, and its long set (`--settings
 core/Tests/long.runsettings`) runs the long ones, once before a merge (not again after a rebase that brought
-nothing they cover). `check/tests.mjs --all` runs every class and long test in the Editor, as before T21: for a change to
+nothing they cover). The city tests lay only the cities of the kinds in the game (the user, 2026-11-29: "Bone only, others off", T122): `CityPlanTests.ThemesInPlay` (`core/Tests/CityPlanTests.cs`) is the one list, bone alone today; a test of another kind's city is skipped and says so, and a kind goes back in by its id added to that list. `check/tests.mjs --all` runs every class and long test in the Editor, as before T21: for a change to
 the Editor's own maths (`core/UnityMath/` against Unity's), or when in doubt. `check/tests.mjs --only A,B` runs the
 classes named. A batch's regression is found with `node tools/work/stack.mjs bisect <base> [--unity] -- <the check>`.
 

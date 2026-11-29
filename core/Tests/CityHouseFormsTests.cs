@@ -110,7 +110,7 @@ public class CityHouseFormsTests
     [Category("Long")]
     public void ACityWhoseHouseGivesNoFormsLaysNoPlotForOne()
     {
-        foreach (var (seed, which) in Others)
+        foreach (var (seed, which) in CityPlanTests.InPlayOrLeftOut(Others))
         {
             var (_, sites) = CityPlanTests.Settle(seed, which);
             Assert.IsTrue(sites.city.plots.All(p => p.form < 0 && !p.mirrored), $"seed {seed} {which}");
