@@ -125,7 +125,7 @@ public sealed class BoatStep
             foreach (var s in Crew)
                 if (Mathf.Abs(s.OarPort) + Mathf.Abs(s.OarStarboard) > 0.01f) pullers++;
             bool rowing = Mathf.Abs(row) > 0.01f;
-            Oars.pullers = Mathf.Max(pullers, rowing ? 1 : 0);
+            Oars.manned = pullers > 0 || rowing;
             perSide = Mathf.Max(1, pullers);
             if (!rowing) steer = 0f;
         }
@@ -139,7 +139,7 @@ public sealed class BoatStep
             Oars.port = steer * 0.7f;
             Oars.starboard = -steer * 0.7f;
         }
-        if (blades && design.wheel && Oars.pullers > 0)
+        if (blades && design.wheel && Oars.manned)
             Oars.SteerBy(Rudder.angle / Rudder.Most, Mathf.Abs(Vector3.Dot(body.Velocity - hull.WaterVelocity, body.Forward)));
 
         Bilge.bailers = bailing + buckets;

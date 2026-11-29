@@ -815,7 +815,9 @@ and the sailing word follows once in brackets.
 : The ladders of rope from the ship's rails up each mast (D21), climbed hand over hand.
 
 **Rowing place**
-: Where a player takes the ship's two oar handles on the lower deck (D21): one place works every oar along both sides; more places manned add power.
+: Where a player takes the ship's two oar handles (D21); the ship's **rowing station**. Since B349 it commands every oar
+  she has, manned whether or not a player sits at each: one player there rows her with her whole complement, and a
+  second adds nothing. On the raft and the canoes a player pulls their own oars.
 
 **Take**, **build**, **trail** and **sweep** (Casino)
 : A turn's three plays with one tally: to take mat tallies of its value, sets that add up to it and builds of its
@@ -1306,11 +1308,14 @@ and the sailing word follows once in brackets.
 : A second ship commissioned at a great city's yard as the first was (K27, D34), so a crew can sail two boats at
   once; she needs her own hired hands and their wages.
 
+**Shipped** (oars)
+: Oars drawn in and stowed rather than out through their ports (T116): the ship's, moored at her pier with nobody at
+  her rowing station, lie in a rack along each side of her lower deck.
+
 **Shuffle** and **cut**
 : The shuffle: the shuffler's hands riffling the tallies in full view at the board (D40), the order a pure sum
   of the world's seed, the shared clock's moment the hands let go and the cut. The cut: how deep into the deck
   the shuffler's hand divides it, a number only that hand gives. The same on every machine, foreseen by no one.
-
 **Sideways drift** (leeway)
 : How much a boat slides sideways in the wind. A keel keeps it small: it is a foil, lifting against the slide at a
   few degrees, the more the faster she goes (B285, `Fin`), so a boat that has lost her way slides off.

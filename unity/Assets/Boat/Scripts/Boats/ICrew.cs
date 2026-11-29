@@ -21,4 +21,5 @@ public interface ICrew
 public interface ICrewMember : ICrew
 {
     bool Seated { get; }
+    bool AtTheOars { get; }
 }

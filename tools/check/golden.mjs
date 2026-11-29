@@ -8,11 +8,12 @@ import { root, here } from '../lib/machine.mjs';
 import { readViews } from '../lib/views.mjs';
 import { takeViews, notTaken } from '../views/views.mjs';
 
-const usage = `node tools/check/golden.mjs take [folder] [--editor] [--only a,b] [--tamper fog|palm]
+const usage = `node tools/check/golden.mjs take [folder] [--editor] [--only a,b] [--tamper fog|palm] [--game <arg>]
     takes every view (default folder unity/Builds/golden/take), small JPEGs, from the build (node tools/make/build.mjs first;
     T52: the game takes its own pictures, tools/views/views.mjs) or with --editor in the open Editor's Play mode by the same
     code; --tamper makes a deliberate change first (fog: a fog bank over every view; palm, with --editor: the palm
-    nearest the dock moved 4 m), to prove the comparison finds it
+    nearest the dock moved 4 m), to prove the comparison finds it; --game passes an argument to the build (again for
+    each), e.g. --game -force-d3d11 (T115)
 node tools/check/golden.mjs compare [folder] [--out <folder>] [--golden <folder>]
     each taken view against docs/golden/: a line a view, its regions' difference, PASS or MOVED; compare.json and a
     picture of each view beside its approved one in --out (default <folder>/compare); exits 1 when any moved;
@@ -66,7 +67,7 @@ export function tampered(text, tamper) {
 
 const palmMoved = 'var v = Village.Instance; var home = IslandPlan.Home(v.seed); var way = new UnityEngine.Vector3(home.villageWay.x, 0f, home.villageWay.y).normalized; var side = new UnityEngine.Vector3(way.z, 0f, -way.x); UnityEngine.Transform best = null; float bd = float.MaxValue; foreach (var lg in UnityEngine.Resources.FindObjectsOfTypeAll<UnityEngine.LODGroup>()) { var t = lg.transform; if (t.name != "Palm" || !t.gameObject.scene.IsValid()) continue; float d = (t.position - v.DockHead).magnitude; if (d < bd && d > 30f) { bd = d; best = t; } } best.position += side * 4f; return "the palm nearest the dock moved 4 m";';
 
-async function takeAll(out, only, tamper, inEditor) {
+async function takeAll(out, only, tamper, inEditor, game = []) {
   if (tamper === 'palm' && !inEditor) throw new Error('--tamper palm moves a palm in the open Editor: give --editor too');
   let file = viewsFile;
   if (tamper === 'fog') {
@@ -74,7 +75,7 @@ async function takeAll(out, only, tamper, inEditor) {
     mkdirSync(path.dirname(file), { recursive: true });
     writeFileSync(file, tampered(readFileSync(viewsFile, 'utf8'), 'fog'));
   }
-  const r = await takeViews(file, out, { editor: inEditor, only, keep: !!only, before: tamper === 'palm' ? palmMoved : null });
+  const r = await takeViews(file, out, { editor: inEditor, only, keep: !!only, before: tamper === 'palm' ? palmMoved : null, game });
   process.stdout.write(r.said);
   if (tamper) console.log(`tampered: ${tamper}`);
   const missing = notTaken(out, r.asked);
@@ -116,11 +117,11 @@ async function main() {
   const what = args[0];
   if (!what || args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(what ? 0 : 1); }
   const flag = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
-  const plain = args.slice(1).filter((a, i, all) => !a.startsWith('--') && !['--only', '--tamper', '--out', '--golden'].includes(all[i - 1]));
+  const plain = args.slice(1).filter((a, i, all) => !a.startsWith('--') && !['--only', '--tamper', '--out', '--golden', '--game'].includes(all[i - 1]));
   const takeDir = path.resolve(plain[0] ?? path.join(root, 'unity', 'Builds', 'golden', 'take'));
   try {
     if (what === 'take') {
-      await takeAll(takeDir, flag('--only', null)?.split(','), flag('--tamper', null), args.includes('--editor'));
+      await takeAll(takeDir, flag('--only', null)?.split(','), flag('--tamper', null), args.includes('--editor'), args.flatMap((a, i) => (args[i - 1] === '--game' ? [a] : [])));
       console.log(`taken: ${takeDir}`);
     } else if (what === 'compare') {
       const results = compareFolders(takeDir, path.resolve(flag('--out', path.join(takeDir, 'compare'))), path.resolve(flag('--golden', goldenDir)));

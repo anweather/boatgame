@@ -80,6 +80,7 @@ Scripts/Boats/ShipParts.cs         boats
 Scripts/Boats/ShipWalk.cs          boats
 Scripts/Boats/ShipLook.cs          boats
 Scripts/Boats/ShipMesh.cs          boats
+Scripts/Boats/ShipOars.cs          boats
 Scripts/Ship/                      ship
 Scripts/City/                      city
 Scripts/City/CityWalk.cs           measure

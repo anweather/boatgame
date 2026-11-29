@@ -261,35 +261,51 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   players' power allows (`placePower` 8 kW a player at a rowing place, the sweep found by bisection so the blades'
   drag times their sweep is that power), each blade's drag a plate's (1.2, 0.2 m2, as much of it as is under the sea)
   at its own place, so one side backing turns her. Every hand rowing is a player at a rowing place working every oar
-  (`Oars.pullers`); the helm's steer no longer rows a bladed boat unless she is rowed. `Oars.Catches` and `Dips` count
+  (`Oars.pullers`; since B349 the station commands every oar, below); the helm's steer no longer rows a bladed boat unless she is rowed. `Oars.Catches` and `Dips` count
   the blades in the water at mid-stroke. Every boat without blades is as it was. `node tools/check/sailing.mjs oars`
   (`QuickRun.ShipRowedInACalm`, `ShipTurnedByOars`, `ShipStoppedByOars`, `ShipRowedIntoTheWind`, `ShipRowedUnderSail`,
   `ShipRowedInASwell`); `core/Tests/ShipOarsTests.cs`; the kept table in https://github.com/anweather/boatgame/tree/56cbb66d/docs/backlog/pictures/B273/.
-- **The wheel steers the oars (B343, the user's game rule):** while any oar is rowed and she makes under
-  `Oars.RudderGrips` (0.8 m/s, 1.56 knots through the water along her heading: where her rudder hard over turns her as
-  hard as one rower's oars pulling one side and backing the other, 21,494 against 21,425 N m;
-  `ShipOarsTests.HerRudderHardOverGripsAsHardAsOneRowersOarsAtTheGripSpeed`), `BoatStep` hands `Rudder.angle` to
-  `Oars.SteerBy`: the side the bow turns toward is eased by twice the wheel's share of hard over times the stronger
-  side's effort, so half over holds that side and hard over backs it, the other side pulling as before; the ease fades
-  as `1 - (speed / RudderGrips)^2` (`Oars.WheelShare`), as the rudder's grip grows with the square of her speed, so the
-  two together turn her about as hard at every speed up to the grip. The rudder's angle is the wheel's whoever turns it
-  (a second player at the wheel, `Rudder.set` left by a lone rower before taking the oars, a helm's `Boat.steer`), and the
-  rule reads only that angle, so it is the same on the host for all. An oar nobody works is never worked by the wheel: one
-  side rowed alone, the wheel can hold or back that side (her bow then turns toward it) but cannot pull the other, so a
-  lone rower on one oar still cannot row her straight. **A rower's strength goes into the oars he works**
-  (`Oars.Strength`): a side's share of a player's `placePower` is its effort over both sides' efforts times the stronger
-  one, so both sides pulling or one pulling and one backing are as before (half each), and a side held puts it all into
-  the other (before, a side held threw its half away; one side rowed alone now pulls twice as hard as before B343). The
-  ship's rowing in a calm, her turn and her stop by oars alone are unchanged (3.0, 3.8, 4.3 knots; 270 s and 29 m; 46 s
-  and 30 m); one rower pulling every oar with the wheel hard over turns her within 38 m (307 m before, the rudder alone
-  at 1.8 knots at most). Straight into a fresh wind two rowers make 1.9 knots (-0.2 before) and three 2.4 (2.5); one
-  rower still falls off (-0.4 knots by the kept line's helm, 0.3 held 5 minutes by a second player at the wheel):
-  `ShipOarsTests.SheTurnsAndStopsByOarsAndMakesWayIntoTheWind` still fails, the owner's to rule (the boat study, B343).
-  `node tools/check/sailing.mjs wheel` (`QuickRun.ShipHeldIntoTheWind`, `ShipTurnedByOarsAndWheel`).
-  In play (`tools/measure/boats/wheel-oars.mjs`, Mac, Editor): one rower from rest with the wheel hard over, the side the
-  bow turns toward backed (-0.8 to -0.98) and the other pulling, she turned 90 degrees in 120 s and 57 m (2.0 of her
-  lengths); with the wheel centred, 8 degrees in 180 s. One rower moves her under 0.6 knots, so the wheel's share never
-  fades in that run (it is `Oars.WheelShare`'s, held by the core).
+- **The wheel steers the oars (B343, the user's game rule; its core brought onto the playable branch with B349):** while
+  any oar is rowed and she makes under `Oars.RudderGrips` through the water along her heading, `BoatStep` hands
+  `Rudder.angle` to `Oars.SteerBy`: the side the bow turns toward is eased by twice the wheel's share of hard over times
+  the stronger side's effort (half over holds that side, hard over backs it), fading as `1 - (speed / RudderGrips)^2`
+  (`Oars.WheelShare`), as the rudder's grip grows with the square of her speed. An oar nobody works is never worked by
+  the wheel. The station's strength goes into the oars it works (`Oars.Strength`): a side held puts it all into the other.
+  `RudderGrips` is where her rudder hard over turns her as hard as the station's oars pulling one side and backing the
+  other (`ShipOarsTests.HerRudderHardOverGripsAsHardAsTheStationsOarsAtTheGripSpeed`): 1.15 m/s, 2.24 knots, since B349
+  (B343's 0.8 m/s matched one rower's 8 kW). `node tools/check/sailing.mjs wheel` (`QuickRun.ShipHeldIntoTheWind`,
+  `ShipTurnedByOarsAndWheel`).
+- **Her rowing station commands all her oars (B349, the user: "the boat has people manning the oars, if they're there or
+  not, and so the rowing station effectively commands the rowers' oars"):** on a bladed boat `Oars.manned` (a bool; B273's
+  `pullers`, a count of players, before) is set by `BoatStep` when any hand works an oar or a helm rows, and every oar
+  then pulls with the station's whole power, `placePower` (the ship's `ShipPlan.PlacePower`, 24 kW: B273's 8 kW a place
+  at her three places), whoever and however many are there; the hands' efforts are averaged as before, so a second
+  player at the oars adds nothing and is free for her other jobs. The raft and the canoes are unchanged (their oars are
+  the crew's push, `Oars.Apply`). One player at the station, before (B343 on this branch's ship) and after: in a calm
+  3.0 and 4.3 knots (two players 3.8 before, 4.3 after); straight into a fresh wind 0.8 and 2.3 knots (two 1.8, 2.3);
+  40 degrees off it 0.5 and 1.9; her turn by oars alone 270 s and 179 s within 29 m; stopped from 3 knots 46 s and 25 s;
+  her turn by the wheel within 38 m and 39 m. The stiffer ship's -0.4 knots into the wind (B338, B339, B343 on
+  `integrate/core-waiting-2026-11-29`) went with B349 there too: merged into that branch, `ShipOarsTests` pass, the long
+  ones with them (9 of 9, `SheTurnsAndStopsByOarsAndMakesWayIntoTheWind` among them; B353). `ShipOarsTests`; `QuickRun.RowedInACalm` holds the raft's
+  and the dugout's rowing in a calm (2.703 and 4.416 knots) as they were.
+- **Her oars seen (B349, the user: only the oars are seen for now, a place left for a figure):** `ShipOars` (plain, in the
+  core) poses each of her 24 oars from its port (`ShipPlan.OarPorts`, `OarBlades`): at the drive's middle the blade at
+  the plan's place, `Sweep` (22 degrees, times the effort, at least `Easy` 0.4) forward at the catch and aft at the finish
+  through the water, back over the sea in the recovery lifted `Lift` (0.45 m); backed the other way; a side held keeps
+  its blades still in the water; nobody rowing, every blade lifted clear. Every oar of a side moves together, by the
+  boat's shown stroke (`Boat.ShownStroke`). `ShipLook` draws them (`ShipOars.Parts`, a loom and a blade in the kit's
+  fresh plank) and poses them each frame, with an empty `Place at oar n` on her lower deck beside each
+  (`ShipOars.FigureAt`) for whoever is chosen to be seen there; the two plain oars `Boat.BuildHandles` lays at her rail
+  are hidden (their handles stay). A copy of a boat (`Boat.remote`) keeps its stroke from the host's efforts
+  (`Oars.Keep`), so a second player sees the oars move (before, a copy's stroke stood still). `ShipOarsSeenTests` (core);
+  `make/net.mjs <folder> 130 local shiprow` (`Net/NetShipRowTest`): the host rows her off her pier ahead and backs her,
+  the joiner flies beside her and films her; both machines' speed and oars.
+  **Shipped at her pier (T116):** held alongside (`Boat.Alongside`) with nobody at her rowing station (a crew member
+  `AtTheOars`, both hands on her oars: `Sailor`'s own, a `NetSailor` copy's from its hands' line) and nobody rowing, her
+  oars are drawn in (`ShipOars.Shipped`) and laid fore and aft in a rack on each side of her lower deck, 12 one above
+  another from `RackLow` 0.3 m in `RackStep` 0.12 m, blades to alternate ends, clear of her wall (`ShippedAt`,
+  `ShippedPose`); cast off, or the station taken, they are out at once (no drawing-in shown yet). Before, unrowed
+  alongside, her port oars passed under her pier's deck. `ShipOarsSeenTests`; `unity/Builds/t116/pier/`.
 - **The ship's mooring (B282):** the Debug page's ship (`OwnRafts.LayShip`) is laid at a mooring off the dock's head:
   a pile (`The ship's mooring`, a kit post with a `Bollard` on it, made the first time she is laid) where the water is
   deeper than her draft by `ShipUnderKeel` (0.5 m) at the lowest sea (`LowestSea`, 0.5 m under the sea's level: half

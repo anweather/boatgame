@@ -1919,7 +1919,7 @@ MonoBehaviour:
     - {x: 6.351733, y: -3.15, z: 6.6000004}
     bladeArea: 0.2
     bladeHigh: 0.5
-    placePower: 8000
+    placePower: 24000
     motorPush: 0
     motorSpeed: 12
     planingDrag: 0.00078321685

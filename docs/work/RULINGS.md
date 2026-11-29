@@ -181,6 +181,160 @@ copies), so what is built moves into the world unchanged.
 - C41's picks stand until the user has walked a city: a boardwalk on posts for the giant's back and the stilt city's mud, not streets moved inland; a lee shore takes no less; the quay stays at 1.5 m.
 - The three "stops" T105 proposes, in the test split's own write-up, are the user's to rule; none is set.
 
+## How a city's buildings are drawn (the user, 2026-11-27)
+
+On the Mac's city build: "The buildings look really bad right now ... Be sure to follow the architecture guide for the city. Let's do one building at a time. It can be in a dedicated scene per building type. We probably need 4 variations of the common buildings. As we build if we find skills here for common things, let's save those out. We are gonna do this a lot."
+
+- A city's architecture guide (docs/design/cities/<city>/architecture.md) is the rule for every building drawn; where the guide and a recipe differ, the guide wins and the difference is said.
+- One building type at a time, each in a scene of its own, shown to the user before the next.
+- The common types have four variations each.
+- What is done the same way each time (a building type's scene, its pictures, its variations, its check against the guide) is saved as a skill in .claude/skills as it is found, since there are nine cities to come.
+
+## The city's look is built and tested on its own (the user, 2026-11-27)
+
+"Our goal here is to make this initial development as fast and detailed as what we did with the sky and the sea two weeks ago ... what needs to be true for us to be able to move super fast on iterating on details and getting the look of these right without spending a ton of tokens. Make sure nothing else breaks ... we spent a lot of time ensuring nothing is breaking because our system is still too tightly coupled together: separate assemblies and separate game modules so that these things can be built and tested independently. That's the core thing here: the systems are going to interact, but we need the ability to build and test independently."
+
+What must be true, and the curator's order to reach it:
+
+- The city's look (its recipes, the drawer, the city's scene) is an assembly of its own that the game's other code does not reference, so a change in it cannot break the sea, the boats, the player or the net, and the compiler says so (T111). It is the first module to get its assembly; MODULES.md's last step starts here.
+- A kind is looked at in a workbench scene with a light, a pad and the kit and nothing else, from edit to picture in seconds (T111).
+- A kind's shape is pictured from the core with no Unity, so recipes are iterated in seconds and by cloud jobs side by side (T112).
+- Until the assembly is in, by rule: a change only to a city's recipes, the drawer, the city's scene or its tools runs the city's own test projects, the lint and the kind's pictures, and not the scripted runs, the two-player runs, the guards or the golden views. A builder who must touch a file outside the city for a look says so first.
+- Each kind's cost in tokens and minutes is read from its commits' cost lines (T103) and reported with its pictures; the aim is for the tenth kind to cost a fraction of the first.
+
+## A common building has four blueprints, each mirrored (the user, 2026-11-27)
+
+Glancing at the Mac's city: "the variety of similar houses: there's a residential house ... we should have four different blueprints of that that we can stamp about, and then also add in mirroring as an option, so you have the four different layouts, including maybe two that are one storey and two that are two storey, or whatever the equivalent for that particular region of the world is (maybe there's an underground house in some regions) ... then we can add mirroring so that we get eight different types of houses and have every house unique looking, so we don't have a bunch of the same thing stamped out again and again, while still having some cohesion on the theme of the world design."
+
+- "Four variations" of a common type means four blueprints: four layouts that differ in plan and outline (two lower and two taller, or what that city's guide gives as its equivalent), not one layout with small changes.
+- Each blueprint may be laid mirrored: eight.
+- On top, each house takes small differences from the seed (age, courses, door, wear), so no two in a street look stamped.
+- The cohesion comes from the city's guide: its materials, its proportions, its way of building. A blueprint the guide would not allow is not made for variety's sake.
+
+## The bone city's four rib houses (the user, 2026-11-27)
+
+Asked which four of the PC's eight candidate forms, the user chose: the low house end-on to the street (in the guide), the loft (a tall house over a loft floor, a ladder to a door in its gable: the two-storey equivalent), the side-on house (along its street, its door in the long side under a lifted eave) and the double (two rows of ribs sharing the middle row). The three new forms' lines go into the bone city's architecture guide (on the city branch) in the guide's voice. Side-on and double need wider plots than 5 m: the plan gives them (C47).
+
+## The PC builds the boat game; the Mac goes to the other project for now (the user, 2026-11-27)
+
+"I'd prefer to have the PC working on the stuff the Mac is working on. Let's migrate the work from the Mac to the PC now and have the PC focus on boat game and the decoupling and all of that, and then I'll have the Mac work on the 5E project a little bit more for now. The PC should be faster at building and iterating anyway, since it has a better GPU and more RAM."
+
+- From the Mac's handoff on, the PC owns integrate/core-waiting-2026-11-29 and pushes to it; tasks marked for the Mac are the PC's.
+- The PC's order: the city (its scene's own assembly, the kit's faults, every kind laid in the city, a build for the user), then the decoupling of the next modules, then the faults waiting on the playable branch.
+
+## Bone first, then chalk (the user, 2026-11-27)
+
+Shown that today's world (seed 1) has no bone city and that the chalk city, Rik, is the nearest to home (21.8 km), while the bone city, Mawas, is 104 km from home in seed 13's world: "Let's finish bone. Then we'll take the skills and lessons and bring them to chalk."
+
+- Bone is finished when the user is content with it in the city's scene, in a PC build: every kind laid, the four house forms in its streets, the streets' look, its frame times held.
+- Chalk is the second city, by the city-kind skill and the lessons written into it; its guide is the rule as bone's was.
+
+## The bone city: the user's answers, 2026-11-27
+
+- The kelp hut has two forms: the single hut, and a pair of huts sharing one porch; each also mirrored, with seeded differences. Not the store heap behind, not half dug (the guide's "nothing is dug in" stands).
+- The builders' proposed lines that only add detail to the bone city's architecture guide (the workshop's row and each single building's) are accepted: the "proposed, not yet ruled" marks come off them. The user may still strike a line on seeing the build.
+- The four departures from the guide's words stand, and the guide is rewritten to say what is drawn: the fishmonger's six rib posts are the feet of three low arches; its awning covers the front two thirds with the drying frame in the open behind; the baleen maker's roof is curved to its arches, not steep; the oil store's jaw-bone roof is two jaw halves meeting at a tip along the ridge.
+- The bone city's materials gain two colours: a pale silver-grey for split drying fish, and a matt soot black; hung fish and the try-works' chimney use them.
+- Asked how common the side-on house should be: "we can have empty plots too ... we shouldn't try to fill every single plot of land. There should be some empty space in the city, open space like a park or something for the kids to play in, the bone people's kids." So a city's plan leaves some plots unbuilt and lays open places, a play place for children among them. (The curator's reading for the side-on house: no plot is filled with a form only because nothing else fits; a shallow plot may stay open, which brings the side-on house down toward a quarter. C50.)
+- The children's play place: one small open green in each residential quarter, about the size of three or four house plots, with simple play things of the city's own stuff (for bone: a rib swing, vertebra stepping stones); several across a city. Not one large park.
+
+## Answers that belong to no one city (the user, 2026-11-27)
+
+- **The city branch is merged into the playable branch after the bone city has its people** (the user, 2026-11-28) and the user has walked it and said it is good: one merge, the full slow checks once; not before, not waiting for chalk.
+
+- **Direct3D 11 is the Windows build's first choice** (the user, 2026-11-28, on T115's measurement: 6.4% faster on the middle view, 1 wait on the screen against 8, the 24 golden views alike), Direct3D 12 kept as the fallback (T116).
+
+- None of the three test "stops" T105 proposed is set, for now: real separation between those modules is the better mend; revisit if builders report waiting on them.
+- Direct3D 11 as the Windows build's default: measure more first (several scenes with a storm and the city, three rounds each, and nothing looking different), then switch if it holds (T115).
+- After an update the game's first start closing after about 4 seconds and opening again by itself (T99: the old shader cache set aside) is fine for now; revisit when there is a proper updater.
+- At the ship's oars, for now, only the oars are seen, moving together; a place is left at each for a figure (a crew or spirits of the boat) once the world's people are built.
+- The ship's oars (B344, asked whether one rower should hold her into a fresh wind): "I think we're thinking about rowers wrong still. There's going to be too many jobs on the big ship, and rowing shouldn't necessarily be rowing: it should be telling the people what to row ... less about one rower making headway, more about people manning the rowing stations. Maybe we have a crew, or spirits of the boat, or something simple ... I just assume that the boat has people manning the oars, if they're there or not, and so the rowing station effectively commands the rowers' oars." So on the ship the rowing station commands all her oars, manned whether or not a player sits at each; a player at the station is not one rower pulling one oar. Who or what is seen at the oars (a crew, spirits, nothing yet) is to be kept simple and is asked later (B349).
+- A city with no shore low enough for a ship yard (a cliff city such as Nir) has no yard, and its plan says so; no cave slip, no yard outside the city.
+
+## The bone city, walked in pictures: the user's asks, 2026-11-27
+
+- **A city has an edge.** "Maybe we need some city walls ... certain cities need walls around them ... there's a boundary here. Obviously we don't want walls at the waterfront ... walls that can go around the land part of the city." Which kinds are walled is each kind's guide's, proposed to the user (C52).
+- **A city's wall runs to the water and ends in a coastal tower** (the user, 2026-11-28, asked whether it should stop short of the shore): "Run to the water and end in a coastal tower." At each end of a wall, where it meets the shore (C55).
+- **Houses a road leads out to, beyond the main built ground, stay outside the wall** (the user, 2026-11-28): the wall keeps a simple line and does not follow the road out in a tongue; the few houses beyond sit outside the gate (C56).
+- **Every walled city has at least one gate on its land side, with a path out into the island** (the user, 2026-11-28), also where its roads all leave along the shore (C56).
+- **Fewer people in a city** (the user, 2026-11-28, told the bone city of seed 13 has 1,478 people in 296 homes and that 1,200 stand out of doors at work all day: "That seems like a lot?"): the population itself is cut to two or three a home, and people stay out of doors at their work as now; chosen over keeping the number and putting indoor trades inside (K34).
+- **One or two people a home** (the user, 2026-11-28, on two or three a home: "Seems like too many still"): a city's people are one or two a home (the bone city of seed 13 about 450), still out of doors at their work; chosen over indoor trades going inside. This replaces "two or three a home" above (K34, K35).
+- **A city short of ground has larger houses with several households, like apartments** (the user, 2026-11-28, on the cone city of 37 people and the hulks city of 20 after K34): "More people per home, but larger houses like apartments." Where a city's ground holds few houses, its homes are bigger buildings of several households (each household still one or two), so it stays a city in people (K35).
+- **A mix of home crafts and bigger crews** (the user, 2026-11-28, told 150 of the bone city's 454 work at their own door since a workplace takes eight): the big works by the water (the slip, the try-works, the fish landing) take larger crews, the other workplaces stay small, and some people work at home at a craft, seen doing it; fewer than a third at home (K35).
+- **Villages have fewer people in the same huts** (the user, 2026-11-28): one or two a hut as in the cities (the home village of 6 huts about 9 to 12 people, not 36 to 48); the early game's jobs and stock rebalanced to it (K35).
+- **A wall stopped by outlying houses is carried past them to the water** (the user, 2026-11-28, on the bone city of seed 13's western run): it reaches the shore with its tower, the outlying houses still outside; a walled city has a tower at both flanks where there is shore to reach (C58).
+- **The economy's cities shrink to the real ones, and the drift is accepted** (the user, 2026-11-28): the economy's model cities count 180 to 450 as the plan's do; the crew's second ship on about day 94 and its share 9% at 100 days are the new kept numbers (K28's floor of 10% becomes 9%), no retune (K35).
+- **Inner wall ends get a small turret** (the user, 2026-11-28): the two outermost ends of a city's wall at the water keep the full coastal tower; an inner end (a wall in several runs) ends in a smaller, plainer turret, about half the height with no look-out, not a bare pier (C58).
+- **The inn's evening is seen** (the user, 2026-11-28): some of it spills out of doors: people at benches and tables by the inn's door, a fire or lamp, a few standing; a lit, lively place at dusk (K36).
+- **The chalk city's coastal tower is built as proposed** (the user, 2026-11-28): a round tower of knapped flint with bands of chalk on a sarsen plinth, a thatched cap over a look-out's gallery, a chalk cresset; pictured with its variations for the user before it is laid (with the chalk city's kinds).
+- **A wall that ends on a high sea cliff ends in a tower on the cliff top** (the user, 2026-11-28): the same coastal tower at the cliff's edge above the sea (K36's companion, C59).
+- **An unbroken row of houses along a road out stays inside the wall** (the user, 2026-11-28, on the chalk city Fapa): where there is no gap for the wall to cross, it goes round the row, as C56 laid it; nothing to build.
+- **The other kinds' landward edges are as proposed** (the user, 2026-11-28, C52's table): cone and caps a row of standing stones; the white grid an outer dike; the cliff city a head dyke; giant, stilt and hulks open; towns none. Each goes into its kind's guide as ruled and is built in that city's turn, judged from pictures then.
+- **Every building is made with a real doorway and a floor from the start** (the user, 2026-11-28, asked whether interiors will mean rework: "let's do that now before we get too far on chalk buildings"): a kit recipe has an open door a figure can walk through, a floor and room inside (empty for now), not a shell with a door drawn on; the bone kinds are brought to it before chalk's are drawn, and the city skill says so (C59). Furnished interiors and indoor trades come after.
+- **Doors and furnished rooms (the user, 2026-11-28):** "We need doors on the houses that opens if you interact and it's unlocked. We also need interior furniture. Variety in interior layout and choice furniture". Every entered building gets a real door leaf a hand opens when it is unlocked; rooms are furnished, with variety house to house in both the layout and which pieces. (The curator read "does" as "doors".) Tasks C62 (doors) and C63 (furniture).
+- **Short crews at the works by the water (the user, 2026-11-28):** "Let them walk farther". The walk to work is raised so the slips and works fill from the houses there are; no homes laid by the works, no lodging at them.
+- **Many-household houses for cities short of ground (the user, 2026-11-28):** "Yes, all three": the cone city a stacked terrace house, the hulks city a tiered hull, the white grid a court of many doors; each drawn by its guide at its city's turn.
+- **A city's floor (the user, 2026-11-28):** "Keep 120 households": no city is smaller than about 120 households (about 180 people); below that its homes are many-household houses.
+- **The economy's towns (the user, 2026-11-28):** "Let's do whatever is simplest for now. We are going to need to rebalance the economy anyway here". The curator reads it: towns are left as they are; the economy gets a rebalance of its own later, and until then its counts need not match the people seen.
+- **Niras, a quarter at home at noon (the user, 2026-11-28):** "Leave it".
+- **Outlying houses taken back inside to reach the water (the user, 2026-11-28):** "Yes, inside is fine": Mawas's two houses at the spit road's root, and the same rule elsewhere (up to four).
+- **A wall end that stops at the waterfront's buildings (the user, 2026-11-28):** "Leave it at the waterfront" (Wolo's west end).
+- **The small turret's look (the user, 2026-11-28, from the bone turret's picture):** "Yes, keep it": bone a drum of vertebrae with a shoulder-blade cap and broken coping; chalk a flint drum, flat lid, low parapet, to be shown at chalk's turn.
+- **The inn's evening company (the user, 2026-11-28):** "People come from farther": the evening walk to an inn is raised so an inn has company; inns are not moved.
+- **Children and the play greens (the user, 2026-11-28):** "Children walk farther": a child goes to a green within a longer walk; greens are not moved.
+- **Lingering at the day's end (the user, 2026-11-28):** "Yes, that's fine": people may linger out of doors up to an hour and a quarter past bedtime.
+- **Cliff-top towers by one rule (the user, 2026-11-28):** "Keep all four": Rik, Perinen, Zehor and Ken.
+- **The wall and its cliff-top tower (the user, 2026-11-28):** "No, the cliff is the wall": the wall stops at the cliff's foot, the tower stands alone on top.
+- **A wall end above low terraces to a beach (the user, 2026-11-28):** "Carry it down to the water": Tonos's wall steps down its terraces to a coastal tower at the beach.
+- **The kelp hut's shape (the user, 2026-11-28):** "Yes, the beehive": a pointed beehive 3.3 to 3.7 m with standing room.
+- **The kelp hut's room (the user, 2026-11-28):** "Grow the hut a little": its room widens so a small hearth and two sleeping places fit.
+- **Light in a room (the user, 2026-11-28):** "Darker away from the door": a room's light falls off from its doorways, so a deep room feels deep.
+- **When a door is locked (the user, 2026-11-28):** "Yes, as proposed": a shop unlocked only while its keeper works in it; a home while someone is in and awake; the stores always locked; the city shut 23:30 to 08:00.
+- **A door's signs from the street (the user, 2026-11-28):** "Add a lamp at night": a cord out means it opens, a bar across means nobody is home, neither means asleep; and after dark a lit lamp by a door that is still unlocked.
+- **The bone city's materials indoors (the user, 2026-11-28):** "Keep to the island's own": doors and furniture of bone, baleen, kelp, rye and shingle; no hide, no wood.
+- **When a room's furniture is drawn (the user, 2026-11-28):** "Can we fog open doors until you get closer? Or something like that? Or if you are lined up? Can we cull stuff that's obscured by the edges of a doorway?" The curator reads it: an open doorway seen from afar shows darkness, clearing as the player nears; a room's furnishings are drawn only when the player is inside or can see in through an open doorway (lined up with it), and what the doorway's edges hide is not drawn; no fixed distance at which furniture appears in plain sight.
+- **Furniture underfoot (the user, 2026-11-28):** "Big pieces stop you": beds, tables, benches, chests and casks are solid; mats, hanging things and small stools are not.
+- **Sail to the city (the user, 2026-11-28):** "I'd like to be able to sail to the city and walk streets ... sail all the way there, speed up time [while] we're sailing". The city, built in a scene of its own first, is to be reached by boat from the sailing world, with the passage hurried. Task C65 plans it.
+- **The first city sailed to (the user, 2026-11-28):** "Put a bone city near the start": on the game's own seed the nearest great city to the start is made a bone city, so the first sail-in arrives at the finished look.
+- **Generated islands (the user, 2026-11-28):** "On for everyone": the sailing world always has the generated islands and their cities; the sea game's kept numbers move and are kept again, and its golden pictures that move go to the user to approve.
+- **A hurried passage (the user, 2026-11-28):** "No stops at dawn and dusk": it runs on through them and still stops for land, weather and danger; four times stays the top.
+- **The first sail-in build (the user, 2026-11-28):** "First build with the stutter": the long frames as the city is laid are measured and named in the first build and mended in the rounds after.
+- **Two players and the first sail-in build (the user, 2026-11-28):** "In the first build": two players sail to the city, moor and walk a street in the first sail-in build.
+- **A room by day (the user, 2026-11-28):** "Dim room, bright by the door": the room is dim, with daylight on the floor and furniture by the doorway fading into the room; the hearth's glow shows by day.
+- **The inn's door (the user, 2026-11-28):** "Open all night": an inn never locks; a crew arriving after dark can always go in.
+- **The kelp hut's size (the user, 2026-11-28):** "Keep one size": every hut fills its plot; variety is in the layouts, the plants and the furniture.
+- **The sail to the first city is too long; do both (the user, 2026-11-28).** Asked: the raft takes about 4.6 real hours hurried (ship 1.8) to Rik, 21 km, in light wind with weather-sign stops. The user chose "Both": put the first bone city nearer the start, and ease the hurried passage (only real dangers drop it to plain speed; raise its top above 4x). Aim: a raft reaches the city in about an hour of real time.
+- **What stops a hurried passage (the user, 2026-11-28).** "Only real dangers": a storm coming on, land or shoals close ahead, another boat near, something breaking aboard. A change of wind or a sign of ordinary weather no longer drops it to plain speed; a sound or a line tells the crew instead.
+- **The hurried passage tops at 8x on open sea (the user, 2026-11-28).** Only when no land or boat is near; it eases to 4x and then plain speed as land closes.
+- **The first city lies about 6 to 8 km from the start (the user, 2026-11-28).** Out of sight, a real crossing, half an hour to an hour of real time by raft with the new hurry. Rik (21 km) stays as a second, farther city.
+- **Far walkers rise earlier (the user, 2026-11-28).** Each person leaves home early enough to reach their work on time; the streets fill by degrees before the working day.
+- **Shipwrights live by the slips (the user, 2026-11-28).** The city plan lays a row of homes beside each shipyard and its shipwrights live there, so the slips fill (Mawas had 3 of 18).
+- **Works are filled evenly (the user, 2026-11-28).** Workers are shared out so every works has a like share of its crew, at the cost of longer walks for some (a works among the houses had gone from 19 to 1).
+- **The inn has company late (the user, 2026-11-28).** Mend the way to the inn seats (Rik had 1 guest) and check every city inn in the evening; those who go to the inn stay up to about 23:00.
+- **A door always opens from inside (the user, 2026-11-28).** A door locked from the street opens for anyone already in the building; no one is shut in.
+- **A testing teleport, the map unchanged (the user, 2026-11-28; this replaces "the first city about 6 to 8 km from the start" above).** Asked to weigh a teleport against moving the city, the user chose: a Debug page row that puts the crew and their boat off the city quay; Rik at 21 km stays the first city; the hurried passage at 8x that only dangers stop still stands. C70 nearer-island study is kept in reserve and not merged into the world unless the measured passage is still too long.
+- **The testing teleport lands about five minutes sail from the city (the user, 2026-11-28).** Not off the quay: on the open approach, so the city is sailed into.
+- **The sail-in is tested at Mawas, on seed 13 (the user, 2026-11-28: "Yea, lets use seed 13").** The sailing world is started on Mawas own world for the test, the boat five minutes sail off its quay. The curator reads this as for testing: the game own world stays seed 1 until the user says otherwise.
+- **The testing teleport sets a fair wind (the user, 2026-11-28).** The sail-in jump also sets a steady moderate breeze toward the quay for about ten minutes, then the world own weather returns. Testing only.
+- **The testing teleport brings the boat the crew is aboard and leaves the chart alone (the user, 2026-11-28).** "It shouldnt hard code the raft": whichever boat the crew is aboard jumps with them (the raft only when aboard none). The chart fills only from what is seen; the jump marks nothing.
+- **The passage to Rik is short enough with the teleport (the user, 2026-11-29).** Asked after C70: with the new hurry the raft reaches Rik in about 1 to 1.75 real hours and the ship in about 40 minutes. The user: "Short enough with the teleport". No nearer city; C70 nearer-island study stays a study.
+- **Well-off bone homes keep red-brown bedding (the user, 2026-11-29).** The bone city one dye; it goes into its design guide (with black baleen and honey-coloured oiled bone; poor homes greyed and worn).
+- **Deep rooms a little lighter at the back (the user, 2026-11-29).** Keep dim and bright by the door, but the hearth lights the back of the deep rib houses so what is there can be seen, about as dark as a kelp hut far side.
+- **Finish splitting the game into assemblies, 5e way, after the sailing work (the user, 2026-11-29).** After the review of 5e (all its code in layered assemblies, Net fenced and unreferenced by the game, games as their own, analyzers): a cloud job maps each layer crossings first; then PC rounds bottom-up (World, sea and sky, land, boats, player, life/look/sound, talk/city/goals/games, Net last behind its port), each assembly referencing only the packages it uses, queued behind the sailing and room work.
+- **Code analyzers in the first round of the split (the user, 2026-11-29).** As 5e scopes them (Microsoft and Unity analyzers, our own code only); the warnings already there are listed and only new ones fail.
+- **The sea, the sky and the far view are three assemblies (the user, 2026-11-29).** Not one: 32 crossings to undo and the sea folder split first (T118 plan-apart.txt), so a sky change does not rebuild the sea and the compiler keeps them apart.
+- **The boats plain plans move down below the land (the user, 2026-11-29).** BoatDesign, HullPlan, OwnRaftPlan, SailCloth, Grips, HullShape become a small assembly of their own under Land, used by both land and boats.
+- **Why three: to carry them into future games (the user, 2026-11-29).** "I want to be able to bring parts of this into future games." The sea, the sky and the far view are to be pieces another game can take: each stands on no boat-game code (its needs through small faces the game fills), references only the packages it uses, and has its own tests and scene. The split rounds judge each cut by that.
+- **Clean assemblies now, packages later (the user, 2026-11-29).** The split cuts sea, sky and far view with no boat-game code inside, each with tests and scene; turning one into a package (5e style) is a later step, when a second game wants it.
+- Rowing into the wind and the long passages (2026-11-29, asked after B353 traced one rower failing into a fresh wind): the user worries that no rowing into the wind plus the long distances may not be fun, and chose three directions: **oars always make way** (a game rule: any crew at the oars makes a steady way into any wind short of a gale; sailing stays as real as it is), **winds you can plan around** (seeded wind belts and daily sea and land breezes, a headwind a matter of when to go, not a wall), and **currents and co-op rowing** (fast sea currents between islands, read by foam and kelp; rowers pulling in time go faster). Not chosen for now: shorter legs with islands between. And: "I thought we already decided that one person still means the boat has a crew of npc or spirits ... One person rowing should never exist. When friends join they can take the place of an npc if they want." So a lone player never rows a boat alone that has a crew: the boat's crew (people or spirits) man her oars, and a friend who joins may take one crew member's place. (B349 made this so on the ship on the playable branch; the city work's branch was cut before it, which is why B353's test failed there.)
+- Small crews (2026-11-29): "Canoe yes, raft no". The canoe gets a paddling crew (people or spirits) that a friend may replace, as the ship's oars are manned; the raft stays a craft one or two players paddle themselves, under the rule that oars always make way (B354).
+- The city work into the playable branch (2026-11-29): "After the pause fix, then walk". When the PC's round that spreads the city's laying (C78, C79) is done, its build goes to the user to walk; on the user's yes the PC merges `integrate/core-waiting-2026-11-29` into u1-sailing-test with the full checks (the golden views compared, the horizon guards looked at). Until then u1-sailing-test is merged into the city branch freely.
+- Loading at a city (2026-11-29): "Dark screen, city's name". While a save made at a city loads (about 28 s, 22 of it making the island), the screen stays dark with the city's name and a quiet sea sound until the city stands; the wait itself is shortened in its own task.
+- Cliff-top bollards (2026-11-29): "Leave them out". A landing bollard is laid only where a boat alongside can reach it (about 2 m above the sea at most); Rik's two on cliff tops (7.9 and 13.1 m) go.
+- **A path from the street to each house's door.** "The connection from the road to the house is a little weird too, we need a path or something that goes from the road to the houses" (C51).
+- **The streets have a surface worth looking at.** "Some more texture to the road ... more interesting than just a white and grey slab ... since it's the bone city maybe the road is made of pieces of bone in a cobblestone effect." Each city's streets are paved in its own stuff (C51 for bone).
+- **Plants in the city.** "Some sort of flora in the city itself, maybe people have in front of their house a plant or something, doesn't need to be huge ... not every house has plants ... some variety who has what plants ... or if they have plants at all." The island's own plants, by the seed a house (C51).
+
 ## Releases
 
 - 2026-11-24: `v0.0.11-alpha` published at the user's word on 9c67f93a, and `main` moved to it; its slow set: guards 15

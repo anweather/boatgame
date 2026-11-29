@@ -1094,6 +1094,36 @@ export function skips(logs) {
   return [...after.map((m) => `skips: after ${m[1]}: ${m[2]} m apart; ${m[3]}`), `skips: at most ${f(most, 1)} m apart after a Debug jump (under 5: ${most < 5 ? 'yes' : 'NO'})`];
 }
 
+export function shipRow(logs) {
+  const re = /NET SHIPROW clock=([\d.]+) (\w+) ship=(\w+) alongside=(\d) speed=([-\d.]+) port=([-\d.]+) starboard=([-\d.]+) stroke=([\d.]+) sweep=([-\d.]+)/;
+  const rowsOf = (text) => new Map(linesOf(text).map((l) => re.exec(l)).filter(Boolean).map((m) => [m[1], { laid: m[3] === 'laid', speed: +m[5], port: +m[6], starboard: +m[7], stroke: +m[8], sweep: +m[9] }]));
+  const onHost = rowsOf(logs.host), onJoiner = rowsOf(logs.client);
+  if (!onHost.size || !onJoiner.size) return ['shiprow: no NET SHIPROW lines'];
+  const did = linesOf(logs.host).filter((l) => /NET SHIPROW host /.test(l)).map((l) => /NET SHIPROW host (.*)$/.exec(l)[1]);
+  const median = (a) => { const b = [...a].sort((x, y) => x - y); return b.length ? b[Math.floor(b.length / 2)] : NaN; };
+  let both = 0, rowed = 0, effortsApart = 0;
+  const speedApart = [], sweepApart = [], ahead = [], astern = [];
+  for (const [clock, j] of onJoiner) {
+    const h = onHost.get(clock);
+    if (!h || !h.laid || !j.laid) continue;
+    both++;
+    if (Math.abs(h.port) < 0.01 && Math.abs(h.starboard) < 0.01) continue;
+    rowed++;
+    effortsApart = Math.max(effortsApart, Math.abs(h.port - j.port), Math.abs(h.starboard - j.starboard));
+    speedApart.push(Math.abs(h.speed - j.speed));
+    sweepApart.push(Math.abs(h.sweep - j.sweep));
+    if (h.port > 0.5) ahead.push(h.speed); else if (h.port < -0.5) astern.push(h.speed);
+  }
+  const tail = (a) => a.slice(Math.floor(a.length / 2));
+  const mean = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : NaN);
+  const kn = (x) => f(x * 1.944, 2);
+  return [
+    `shiprow: the host ${did.join('; ')}`,
+    `shiprow: at ${both} moments of the shared clock on both machines, rowed at ${rowed}: the oars' efforts at most ${f(effortsApart, 2)} apart; her speed ${kn(median(speedApart))} kn apart in the median (${kn(Math.max(0, ...speedApart))} at most); the first oar's sweep ${f(median(sweepApart), 1)} degrees apart in the median (${f(Math.max(0, ...sweepApart), 1)} at most, of a stroke's ${f(2 * 22, 0)})`,
+    `shiprow: rowed ahead, her speed over the second half ${kn(mean(tail(ahead)))} kn on the host, ${kn(mean(tail([...onJoiner.values()].filter((r) => r.port > 0.5).map((r) => r.speed))))} on the joiner; backed, ${kn(mean(tail(astern)))} kn on the host`,
+  ];
+}
+
 export function version(logs) {
   const said = (text) => linesOf(text).map((l) => /NET STATUS (.*)$/.exec(l)?.[1]).filter(Boolean);
   return [`version: the host said: ${said(logs.host).join('; ') || 'nothing'}`, `version: the joiner said: ${said(logs.client).join('; ') || 'nothing'}`];

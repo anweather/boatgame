@@ -762,6 +762,20 @@ public static partial class QuickRun
         return Vector3.Dot(moved, want) / measured * 1.94384f;
     }
 
+    public static Rowed RowedInACalm(BoatDesign d)
+    {
+        var boat = new CoreBoat(d, CalmSea(), Vector3.zero, 0f);
+        boat.crew.Add(new Hand { Place = Vector3.zero, HasTiller = true, High = Rest.SitHigh });
+        boat.Weigh();
+        boat.LayOnSea();
+        boat.row = 1f;
+        var r = new Rowed { players = 1, knots = RowAlong(boat, Vector3.forward, RowedSettle, RowedMeasured) };
+        r.line = string.Format(Inv, "B349 the {0} rowed ahead in a calm by one: {1:0.000} knots", d.name, r.knots);
+        return r;
+    }
+
+    public const float RowedSettle = 60f, RowedMeasured = 60f;
+
     public static Rowed ShipRowedInACalm(BoatDesign d, int players)
     {
         var (ship, rowers) = Manned(d, CalmSea(), 0f, players);
@@ -934,8 +948,8 @@ public static partial class QuickRun
     public static Rowed ShipTurnedByOarsAndWheel(BoatDesign d, int players = 1)
     {
         var (ship, rowers) = Manned(d, CalmSea(), 0f, players);
-        ship.step.Rudder.set = Rudder.Most;
         Pull(rowers, 1f, 1f);
+        ship.steer = 1f;
         var start = ship.body.position;
         float last = FlatYaw(ship), turned = 0f, t = 0f, far = 0f, fastest = 0f;
         int most = Mathf.RoundToInt(900f / Dt);
@@ -952,7 +966,7 @@ public static partial class QuickRun
             fastest = Mathf.Max(fastest, Knots(ship));
         }
         var r = new Rowed { players = players, knots = fastest, turnTime = Mathf.Abs(turned) >= 360f ? t : -1f, turnWidth = 2f * far + d.length };
-        r.line = string.Format(Inv, "B343 {0} in a calm from a standstill, the wheel set hard over and left, then {1} pulling every oar: round 360 degrees in {2:0} s, her middle wandering at most {3:0.0} m: she turns within {4:0} m, at most {5:0.0} knots",
+        r.line = string.Format(Inv, "B343 {0} in a calm from a standstill, {1} pulling every oar and the wheel hard over: round 360 degrees in {2:0} s, her middle wandering at most {3:0.0} m: she turns within {4:0} m, at most {5:0.0} knots",
             d.name, players == 1 ? "one player" : players + " players", r.turnTime, far, r.turnWidth, r.knots);
         return r;
     }

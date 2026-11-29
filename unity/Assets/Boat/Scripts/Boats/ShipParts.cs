@@ -8,7 +8,7 @@ public static class ShipParts
     {
         Keel, Stem, Sternpost, Strake, Wale, CastleSide, Transom, Board, Waterway, Collar, Beam, Tread, Stringer, HandRail, Coaming,
         Post, Rail, Cap, Wall, DoorFrame, Door, Window, WindowFrame, Porthole, PortholeFrame, OarPort, OarPortFrame,
-        Mast, Yard, FurledSail, NestFloor, NestRim, Bowsprit, LadderRope, Rung, WheelStand, Wheel, Spoke, Flag,
+        Mast, Yard, FurledSail, NestFloor, NestRim, Bowsprit, LadderRope, Rung, WheelStand, Wheel, Spoke, Flag, Oar, Blade,
     }
 
     public enum Shape { Box, Round, Turned, Ring, Cloth }
