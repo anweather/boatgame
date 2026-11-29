@@ -1,4 +1,4 @@
-// The grey wall of a fog coming over the water (Sky's FogWall, B66): a band standing on the sea where the fog lies, in the fog's own grey, thick at the water and thinning into ragged tops, hazed with distance less than a shape is (_FogWallHazed of its fog factor), as a bank of fog stands out of the haze before it.
+// The grey wall of a fog coming over the water (Sky's FogWall, B66): a band standing on the sea where the fog lies, in the fog's own grey, thick at the water and thinning over its upper two thirds into ragged tops, its ends fading over a way or two and wherever it turns toward the eye (SkyFog.SideFaded, B352), hazed with distance less than a shape is (_FogWallHazed of its fog factor), as a bank of fog stands out of the haze before it.
 Shader "Boat/Fog Wall"
 {
     SubShader
@@ -41,7 +41,7 @@ Shader "Boat/Fog Wall"
             half4 Frag(Varyings i) : SV_Target
             {
                 float y = i.uvFog.y, top = 0.75 + 0.25 * Ragged(i.uvFog.x);
-                float a = saturate(i.color.a * 1.5) * (1.0 - smoothstep(top * 0.8, top, y));
+                float a = smoothstep(0.0, 1.0, saturate(i.color.a * 1.25)) * (1.0 - smoothstep(top * 0.35, top, y));
                 half3 haze = FarHaze(i.toward);
                 half3 wall = dot(haze, half3(0.2126, 0.7152, 0.0722)) * FogWallTint * _FogWallBright;
                 return half4(lerp(haze, wall, AirSeen(i.uvFog.z * _FogWallHazed)), a);

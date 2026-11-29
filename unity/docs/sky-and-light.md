@@ -537,7 +537,11 @@ where the camera is (`Sky.SeeHere`, `Fog.SeeFar`; `weather-and-storms.md`):
   stands on the water where the fog first reaches 0.5, in a grey a little
   darker than the fog's (`WallBright`), hazed by half the scene's fog
   (`WallHazed`), with ragged tops. It fades as the fog closes in round the
-  camera (by the look). `Sky.WallAt(way, out far)` reads it.
+  camera (by the look). `Sky.WallAt(way, out far)` reads it. Its sides and top fade (B352: in C72's film at dusk the
+  wall stood as a grey slab with a hard vertical edge where one way's wall met the next's at another distance, the
+  segment between them running toward the eye): a way's thickness is spread a quarter to each neighbour, a way whose
+  neighbour's wall stands at under half its distance fades out (`SideFaded`, `SideSpread`, `SideFarApart`), and the
+  band thins over its upper two thirds (`FogWall.shader`).
 - **Bench views** (`BenchViews`): `fog-sea`, `fog-island` and `fog-night`
   hold a fog at its thickest (`Sky.heldFog`).
 - `node tools/measure/weather/fog.mjs tell`: a fog brought over the raft and held at its

@@ -89,6 +89,24 @@ public partial class Sky
 
     public static int WallCount => WallWays;
 
+    public const float SideSpread = 0.25f, SideFarApart = 0.5f;
+
+    public static float SideFaded(float[] thick, float[] far, int k)
+    {
+        int n = thick.Length, before = (k + n - 1) % n, after = (k + 1) % n;
+        float spread = Mathf.Clamp01(thick[k]) * (1f - 2f * SideSpread) + (Mathf.Clamp01(thick[before]) + Mathf.Clamp01(thick[after])) * SideSpread;
+        float near = Mathf.Max(far[k], 30f);
+        float apart = Mathf.Min(Along(near, thick[before], far[before]), Along(near, thick[after], far[after]));
+        return spread * apart;
+    }
+
+    static float Along(float near, float thick, float far)
+    {
+        if (thick <= 0.001f) return 1f;
+        float other = Mathf.Max(far, 30f), ratio = Mathf.Min(near, other) / Mathf.Max(near, other);
+        return Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(SideFarApart * 0.5f, SideFarApart, ratio));
+    }
+
     void FogWall()
     {
         if (!Application.isPlaying || fogWall == null) return;
@@ -175,7 +193,7 @@ public partial class Sky
             float high = WallHigh * (0.6f + 0.4f * Mathf.Clamp01(thick)) * (1f + 0.18f * Mathf.Sin(a * 3f + seed) + 0.1f * Mathf.Sin(a * 7f + seed * 0.37f));
             wallPoints[i * 2] = p + Vector3.up * WallLow;
             wallPoints[i * 2 + 1] = p + Vector3.up * high;
-            var c = new Color(1f, 1f, 1f, Mathf.Clamp01(thick) * (1f - FogLook));
+            var c = new Color(1f, 1f, 1f, SideFaded(wallThickShown, wallFarShown, k) * (1f - FogLook));
             wallColors[i * 2] = c;
             wallColors[i * 2 + 1] = c;
         }
