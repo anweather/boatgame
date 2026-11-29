@@ -243,6 +243,17 @@ public class HurryTests
     }
 
     [Test]
+    public void AnHourThatJumpsAsACrewMachinesClockCatchesTheHostsTellsNoDawn()
+    {
+        var h = new Hurry();
+        h.Tell(true, false, 1f, 0f, 5.5f);
+        Assert.AreEqual(Hurry.Why.None, h.Tell(true, false, 1f, 0f, 7.9f));
+        Assert.AreEqual(Hurry.Why.None, h.Tell(true, false, 1f, 0f, 17.95f));
+        Assert.AreEqual(Hurry.Why.None, h.Tell(true, false, 1f, 0f, 17.99f));
+        Assert.AreEqual(Hurry.Why.Light, h.Tell(true, false, 1f, 0f, 18.01f));
+    }
+
+    [Test]
     public void TheTellingSpeaksOfThingsThatPassAndNeverStopsTheHurry()
     {
         foreach (var why in new[] { Hurry.Why.Sign, Hurry.Why.Light, Hurry.Why.Wind })

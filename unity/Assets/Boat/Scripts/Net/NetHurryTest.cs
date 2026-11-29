@@ -2,10 +2,10 @@ using System.Globalization;
 using Unity.Netcode;
 using UnityEngine;
 
-// A test of hurrying a passage with two players (B131; tools/make/net.mjs <folder> 90 local hurry), on both copies (-net-test-hurry; NetSession adds it). Both begin aboard the raft; the host lays it Out off the village's dock on the open sea (C72: no land within Hurry.OpenFrom, so its top is eight times), facing away from the land, and comes aboard. Both stand still in the middle and sit; the whole game eases up to its top on both; then the host stands and it drops back. Twice a second of the shared clock each copy logs a NET HURRY line: the game's multiplier and where it has the raft.
+// A test of hurrying a passage with two players (B131; tools/make/net.mjs <folder> 90 local hurry), on both copies (-net-test-hurry; NetSession adds it). Both begin aboard the raft; the host lays it Out off the village's dock on the open sea (C72: no land within Hurry.OpenFrom, so its top is eight times), facing away from the land, and comes aboard. Both stand still in the middle and sit; the whole game eases up to its top on both, long enough (SitFor of game time, C72) for a dawn or dusk and a change of wind to be told on both; then the host stands and it drops back. Twice a second of the shared clock each copy logs a NET HURRY line: the game's multiplier and where it has the raft.
 public class NetHurryTest : MonoBehaviour
 {
-    public const float Out = 9000f;
+    public const float Out = 9000f, SitFor = 600f;
 
     double nextLog;
     float sitAt = -1f;
@@ -53,7 +53,7 @@ public class NetHurryTest : MonoBehaviour
             s.TestMove(Vector2.zero);
             s.TestRest();
             step = 2;
-            sitAt = GameClock.Time + 120f;
+            sitAt = GameClock.Time + SitFor;
             Debug.Log("NET HURRY the " + (host ? "host" : "joiner") + " sits: " + s.Pose);
             return;
         }
@@ -81,6 +81,6 @@ public class NetHurryTest : MonoBehaviour
         raft.Body.linearVelocity = raft.Body.angularVelocity = Vector3.zero;
         raft.LayOnSeaAgain();
         if (raft.TryGetComponent(out NetBoat shared)) shared.Jump(at, turn);
-        Debug.Log("NET HURRY the host lays the raft 600 m off the village's dock, facing away, and comes aboard");
+        Debug.Log("NET HURRY the host lays the raft " + Out.ToString("0", CultureInfo.InvariantCulture) + " m off the village's dock, facing away, and comes aboard");
     }
 }
