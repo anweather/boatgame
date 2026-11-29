@@ -2,9 +2,11 @@ using System.Globalization;
 using Unity.Netcode;
 using UnityEngine;
 
-// A test of hurrying a passage with two players (B131; tools/make/net.mjs <folder> 90 local hurry), on both copies (-net-test-hurry; NetSession adds it). Both begin aboard the raft; the host lays it 600 m off the village's dock, facing away from the land, and comes aboard. Both stand still in the middle and sit; the whole game eases up to its top on both; then the host stands and it drops back. Twice a second of the shared clock each copy logs a NET HURRY line: the game's multiplier and where it has the raft.
+// A test of hurrying a passage with two players (B131; tools/make/net.mjs <folder> 90 local hurry), on both copies (-net-test-hurry; NetSession adds it). Both begin aboard the raft; the host lays it Out off the village's dock on the open sea (C72: no land within Hurry.OpenFrom, so its top is eight times), facing away from the land, and comes aboard. Both stand still in the middle and sit; the whole game eases up to its top on both; then the host stands and it drops back. Twice a second of the shared clock each copy logs a NET HURRY line: the game's multiplier and where it has the raft.
 public class NetHurryTest : MonoBehaviour
 {
+    public const float Out = 9000f;
+
     double nextLog;
     float sitAt = -1f;
     int step;
@@ -29,7 +31,7 @@ public class NetHurryTest : MonoBehaviour
         {
             nextLog = System.Math.Floor(GameClock.Now * 2.0 + 1.0) / 2.0;
             var p = raft.transform.position;
-            Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET HURRY clock={0:0.0} {1} times={2:0.00} raft=({3:0.00},{4:0.00},{5:0.00}) {6} lift={7:0.000} stretch={8:0.00}", System.Math.Round(GameClock.Now * 2.0) / 2.0, host ? "host" : "joiner", GameClock.Multiplier, p.x, p.y, p.z, s.Pose.ToString().ToLowerInvariant(), Voices.Lift, Hurry.Stretch(GameClock.Multiplier)));
+            Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET HURRY clock={0:0.0} {1} times={2:0.00} raft=({3:0.00},{4:0.00},{5:0.00}) {6} lift={7:0.000} stretch={8:0.00} top={9:0.00}", System.Math.Round(GameClock.Now * 2.0) / 2.0, host ? "host" : "joiner", GameClock.Multiplier, p.x, p.y, p.z, s.Pose.ToString().ToLowerInvariant(), Voices.Lift, Hurry.Stretch(GameClock.Multiplier), Hurrying.Instance != null ? Hurrying.Instance.Top : 0f));
         }
         if (step == 0 && host && GameClock.Time > 12f && Village.Instance != null)
         {
@@ -67,7 +69,7 @@ public class NetHurryTest : MonoBehaviour
     {
         var home = IslandPlan.Home(Village.Instance.seed);
         var way = new Vector3(home.villageWay.x, 0f, home.villageWay.y).normalized;
-        var at = Village.Instance.DockHead + way * 600f;
+        var at = Village.Instance.DockHead + way * Out;
         at.y = 0.2f;
         var turn = Quaternion.LookRotation(way, Vector3.up);
         raft.MakeFast(null, 0f);

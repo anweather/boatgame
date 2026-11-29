@@ -931,10 +931,9 @@ and the sailing word follows once in brackets.
   weather's first signs coming, land, a reef or surf ahead within the safe distance at the boat's speed, the hull
   touching, tipping past 20 degrees, water coming aboard (dawn and dusk pass without a stop since C67, the owner's
   answer). A reason holds it at once until the crew
-  stands and sits again. Since C70 (the owner's "Only real dangers", "8x on open sea"; the core's rules, play to
-  follow) only a **real danger** stops it: a storm coming on, land or shoals close ahead, another boat close,
+  stands and sits again. Since C70 (the owner's "Only real dangers", "8x on open sea"; the core's rules, played since C72) only a **real danger** stops it: a storm coming on, land or shoals close ahead, another boat close,
   something breaking aboard, the hull touching, tipping, water aboard; an ordinary weather's sign, a change of wind,
-  dawn and dusk are **told** (a line or a sound) and the hurry runs on. On **open sea** (no land within about 2 km
+  dawn and dusk are **told** (a line in the log and a sound at the boat, each once as it begins) and the hurry runs on. On **open sea** (no land within about 2 km
   and ten minutes' sailing, no boat within 1 km) its top is 8 times; it eases to 4 as land or a boat closes.
 
 **Hull speed**

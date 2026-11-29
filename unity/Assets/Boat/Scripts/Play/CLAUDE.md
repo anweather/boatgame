@@ -175,25 +175,30 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
 - **Hurrying a passage** (B131, `Hurry`, pure C# built in the core, `HurryTests`; `Hurrying` on the Helm object, on
   the host or alone): every player in the session aboard the host's boat and sitting (`Rest.Seated`) eases the
   game's multiplier (`GameClock.SetMultiplier`, which every crew machine follows through `NetWorld`'s host clock) up
-  to `Hurry.Top` (4) over `Hurry.Rises` (4 s of real time); it drops back over `Hurry.Falls` (1 s) when anyone
-  stands or leaves, or for a reason: `Sky.GustComing` (the gust's band), a weather kind arriving within its lead
-  (`WeatherKinds.Next`, looked at every 10 s of game time), `Boat.Aground` or a strike, a tilt over 20 degrees,
-  the bilge 0.02 m3 up on its least since sitting, land or a reef (`IslandPlan.Height` over -2 m) within
-  `Hurry.Ahead(speed)` (150 m plus 60 s at the boat's speed) along its way. Dawn and dusk (6:00, 18:00) no longer stop
-  it (C67, the owner's answer "No stops at dawn and dusk": `Hurry.StopsFor(Why.Light)` is false, so `Step` lets the
-  light's turning pass; `Hurrying.Why` still returns `Why.Light` until the PC builder takes it out, the exact change in
-  `docs/design/studies/C67/README.md`). **Only real dangers stop it (C70, the owner's "Only real dangers" and "8x on open
-  sea"; the core's half, `docs/design/studies/C70/README.md`):** `Hurry.StopsFor` is false for `Why.Sign` (an ordinary
-  weather's sign: a calm's or fog's), `Why.Wind` (a change of wind, `Hurry.WindTurned`: a level or 45 degrees) and
-  `Why.Light`, which are told (`Hurry.Told`); `Why.Storm` (a storm's first signs), `Why.Land`, `Why.Boat` (a boat within
-  `BoatStops`, 200 m), `Why.Breaking` and the rest stop it. `Step(..., top)` takes the frame's top from
-  `Hurry.TopFor(landNear, boatNear, speed)`: `OpenSea` (8) with no land within `OpenFrom(speed)` (2,000 m and 600 s at
-  the speed) in any direction (`Hurry.LandNear`, 16 rays every 50 m) nor a boat within `BoatSlows` (1,000 m), `Top` (4)
-  within `NearFrom(speed)` (1,000 m and 300 s) or that boat, in a straight line between; land ahead within `Ahead`
-  stops it as before. It rises to its top over `Rises` and falls over `Falls` whatever the top (`reached`). The 5-argument
-  `Step` keeps 4 as the top, so play is as it was until `Hurrying` passes the top and the new reasons (the Unity
-  half's list is in the study). A reason
-  holds it until the crew stands and sits again. A machine that cannot keep up eases the top down (B195): frames
+  to the frame's top over `Hurry.Rises` (4 s of real time); it drops back over `Hurry.Falls` (1 s) when anyone
+  stands or leaves, or for a real danger (C70's rules, played since C72; the owner's "Only real dangers" and "8x on open
+  sea"): `Sky.GustComing` (the gust's band, `Why.Warning`), a storm's first signs within their lead (`Why.Storm`;
+  `WeatherKinds.Next`, looked at every 10 s of game time), `Boat.Aground` or a strike, a tilt over 20 degrees, the bilge
+  0.02 m3 up on its least since sitting, the mast breaking, a sheet parting or a lashing snapping (`Why.Breaking`: the
+  craft's broken masts and parted sheets up or its beams down since the last frame), land or a reef (`IslandPlan.Height`
+  over -2 m) within `Hurry.Ahead(speed)` (150 m plus 60 s at the boat's speed) along its way, another boat under way
+  (not tied, not stowed, not of this craft, over `Hurrying.UnderWay` 0.3 m/s) within `Hurry.BoatStops` (200 m). A
+  reason holds it until the crew stands and sits again. **The top** (`Hurrying.TopFor`, `Hurry.TopFor`, the land looked
+  for every `LandEvery` 1 s of game time by `Hurry.LandNear`: 16 rays every 50 m out to `OpenFrom`): `Hurry.OpenSea` (8)
+  with no land within `OpenFrom(speed)` (2,000 m and 600 s at the speed) nor a boat under way within `BoatSlows`
+  (1,000 m), `Hurry.Top` (4) within `NearFrom(speed)` (1,000 m and 300 s) or with that boat, in a straight line
+  between. **What passes is told** (`Hurry.Tell`, `Hurrying.Tell`, on every machine seated aboard while the game runs
+  faster, each from its own look at the same world, so nothing is sent): an ordinary weather's first signs (a calm's or
+  a fog's: `Why.Sign`, `Hurry: sign`, two low knocks), dawn and dusk (`Why.Light`, `Hurry: light`, a soft chime) and a
+  change of wind (a level or 45 degrees since the last told, the sea's wind looked at every `WindEvery` 60 s of game
+  time: `Why.Wind`, `Hurry: wind`, a rising breath), each once as it begins and never from where it stood as the hurry
+  began, by a `HURRY told: <why>` line and its sound at the boat; the hurry goes on. No words on the screen.
+  **Measured in a build (C72, `measure/play/passage.mjs --rate --frames <n>`, PC, 1920x1080, open sea 9 km out):** at 60
+  frames a second 8.00 world seconds a real second (56 frames a second drawn, a frame's step 0.142 s on the mean): the
+  physics' catch-up cap (Maximum Allowed Timestep, 0.1 s, T85) caps the real frame, not the hurried one, so it does not
+  clip 8 times as C70 inferred; at 30 frames a second B195 eases it to 7.5 (a frame carrying 0.25 s), at 20 to 4.8; a slower machine
+  eases further (below). `measure/play/passage.mjs` also sails the whole passage to the nearest great city hurried
+  (`City/CityPassage`) and films two minutes of it through a told sign (`--film`). A machine that cannot keep up eases the top down (B195): frames
   each carrying over `Hurry.FrameCarries` (0.25 s) of the world for `SlowFor` (0.5 s of real time) lower `Hurry.Most`
   by half a step, to `Hurry.Least` (2) at the least, until the crew stands (`HURRY eased to` in the log); before it,
   the Mac's Editor at 4 times fell to 3.6 frames a second, each frame jumping the waves 1.3 s. It leaves the multiplier alone when nobody sits, so Shift F5 and

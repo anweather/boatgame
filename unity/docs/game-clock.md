@@ -59,6 +59,11 @@ real time and why: D17, `docs/design/adr/0017-one-game-clock.md`.
 - Springs stepped each frame step at most 0.05 s (`StepAtMost`), so above 4
   times they fall behind game time. At 8 times, before that limit, the storm
   threw the view to infinity.
+- The physics' catch-up cap (Maximum Allowed Timestep, 0.1 s, T85) caps a frame's real length, not its game time:
+  at 8 times a 60th of a second carries 0.13 s of the game and the world runs 8.00 times (C72, measured in a build,
+  `measure/play/passage.mjs --rate`; `GameClock.CatchUpAtMost` reads it). What eases a hurry on a slow machine is
+  B195's own rule (`Hurry.FrameCarries`, 0.25 s a frame): 7.5 times at 30 frames a second.
+- `GameClock.RealSeconds` is real time since the start, for a measurer's own waits and films.
 
 ## Chance moments (D23, B289)
 

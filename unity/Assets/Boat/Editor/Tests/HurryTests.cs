@@ -1,7 +1,7 @@
 using NUnit.Framework;
 using UnityEngine;
 
-// Hurrying a passage (B131) without Play mode: every player aboard sitting eases the game up to its top speed; standing, leaving or a reason drops it within a second; a reason holds it until the crew stands and sits again; land ahead within the safe distance at the boat's speed; tipping; dawn and dusk passing without a stop while every other reason still stops it and four times stays the top (C67); only real dangers stopping it, an ordinary weather's sign and a change of wind told and passed, eight times on open sea easing to four as land or a boat closes and land ahead stopping it, a caller that gives no top kept at four (C70); how it shows (B176): the wake and the wind lines stretch and the sound lifts a little, from the multiplier alone; and a seated body's stroke goes at the plain pace hurried and catches up without a jump after (B220).
+// Hurrying a passage (B131) without Play mode: every player aboard sitting eases the game up to its top speed; standing, leaving or a reason drops it within a second; a reason holds it until the crew stands and sits again; land ahead within the safe distance at the boat's speed; tipping; dawn and dusk passing without a stop while every other reason still stops it and four times stays the top (C67); only real dangers stopping it, an ordinary weather's sign and a change of wind told and passed, eight times on open sea easing to four as land or a boat closes and land ahead stopping it, a caller that gives no top kept at four (C70); how it shows (B176): the wake and the wind lines stretch and the sound lifts a little, from the multiplier alone; and a seated body's stroke goes at the plain pace hurried and catches up without a jump after (B220). What passes is told once each as it begins while hurried (C72).
 public class HurryTests
 {
     static void Run(Hurry h, int aboard, int seated, Hurry.Why why, float seconds)
@@ -89,7 +89,7 @@ public class HurryTests
     {
         var h = new Hurry();
         Run(h, 2, 2, Hurry.Why.None, 6f);
-        Assert.IsFalse(System.Enum.IsDefined(typeof(Hurry.Why), "Light"));
+        Assert.IsFalse(Hurry.StopsFor(Hurry.Why.Light));
         Assert.AreEqual(Hurry.Top, h.Times, 1e-4f);
         Assert.AreEqual(Hurry.Why.None, h.Stopped);
         Assert.IsFalse(h.Held);
@@ -214,6 +214,35 @@ public class HurryTests
     }
 
     [Test]
+    public void WhileHurriedASignTheLightAndAChangeOfWindAreEachToldOnceAsTheyBegin()
+    {
+        var h = new Hurry();
+        Assert.AreEqual(Hurry.Why.None, h.Tell(false, true, 2f, 90f, 5.9f));
+        Assert.AreEqual(Hurry.Why.None, h.Tell(true, true, 2f, 90f, 5.9f));
+        Assert.AreEqual(Hurry.Why.Light, h.Tell(true, true, 2f, 90f, 6.01f));
+        Assert.AreEqual(Hurry.Why.None, h.Tell(true, true, 2f, 90f, 6.1f));
+        Assert.AreEqual(Hurry.Why.None, h.Tell(true, false, 2f, 90f, 6.2f));
+        Assert.AreEqual(Hurry.Why.Sign, h.Tell(true, true, 2f, 90f, 6.3f));
+        Assert.AreEqual(Hurry.Why.None, h.Tell(true, true, 2.9f, 130f, 6.4f));
+        Assert.AreEqual(Hurry.Why.Wind, h.Tell(true, true, 3f, 130f, 6.5f));
+        Assert.AreEqual(Hurry.Why.None, h.Tell(true, true, 3.5f, 170f, 6.6f));
+        Assert.AreEqual(Hurry.Why.Wind, h.Tell(true, true, 3.5f, 176f, 6.7f));
+        Assert.AreEqual(Hurry.Why.None, h.Tell(false, false, 1f, 0f, 17.9f));
+        Assert.AreEqual(Hurry.Why.None, h.Tell(true, true, 1f, 0f, 17.95f));
+        Assert.AreEqual(Hurry.Why.Light, h.Tell(true, true, 1f, 0f, 18.05f), "a sign already on when the hurry began is not told");
+    }
+
+    [Test]
+    public void TheTellingSpeaksOfThingsThatPassAndNeverStopsTheHurry()
+    {
+        foreach (var why in new[] { Hurry.Why.Sign, Hurry.Why.Light, Hurry.Why.Wind })
+        {
+            Assert.IsTrue(Hurry.Told(why));
+            Assert.IsFalse(Hurry.StopsFor(why));
+        }
+    }
+
+    [Test]
     public void TheHurryShowsInTheWakeTheWindLinesAndThePitch()
     {
         Assert.AreEqual(1f, Hurry.Stretch(1f));
@@ -228,7 +257,7 @@ public class HurryTests
     }
 
     [Test]
-    public void FramesThatCarryTooMuchOfTheWorldEaseTheTopDownUntilTheCrewStands()
+    public void FramesThatCarryTooMuchOfTheWorldEaseTheTopDownAndStandingPutsItBack()
     {
         var h = new Hurry();
         Run(h, 2, 2, Hurry.Why.None, 6f);
@@ -244,6 +273,22 @@ public class HurryTests
         Run(h, 2, 2, Hurry.Why.None, 6f);
         Assert.AreEqual(Hurry.Top, h.Most, 1e-4f);
         Assert.AreEqual(Hurry.Top, h.Times, 1e-4f);
+    }
+
+    [Test]
+    public void AfterABurstOfLongFramesFramesThatWouldFitBringTheTopBackButASlowMachineStaysWhereItCan()
+    {
+        var h = new Hurry();
+        for (float t = 0f; t < 6f; t += 1f / 60f) h.Step(1, 1, 1, Hurry.Why.None, 1f / 60f, Hurry.OpenSea);
+        Assert.AreEqual(Hurry.OpenSea, h.Times, 1e-3f);
+        for (int i = 0; i < 4; i++) h.Step(1, 1, 1, Hurry.Why.None, 0.3f, Hurry.OpenSea);
+        Assert.LessOrEqual(h.Most, Hurry.OpenSea - 1f);
+        for (float t = 0f; t < Hurry.ComesBackAfter * 6f + 5f; t += 1f / 60f) h.Step(1, 1, 1, Hurry.Why.None, 1f / 60f, Hurry.OpenSea);
+        Assert.AreEqual(Hurry.OpenSea, h.Most, 1e-3f);
+        Assert.AreEqual(Hurry.OpenSea, h.Times, 1e-3f);
+        var slow = new Hurry();
+        for (float t = 0f; t < 60f; t += 1f / 30f) slow.Step(1, 1, 1, Hurry.Why.None, 1f / 30f, Hurry.OpenSea);
+        Assert.AreEqual(Hurry.OpenSea - Hurry.EasesBy, slow.Most, 1e-3f, "at 30 frames a second it holds 7.5 times, never coming back to 8 to ease again");
     }
 
     [Test, Category("Smoke")]

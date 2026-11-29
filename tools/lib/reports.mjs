@@ -842,8 +842,11 @@ export function hurry(logs) {
     apart = Math.max(apart, Math.hypot(...h.raft.map((x, i) => x - j.raft[i])));
   }
   const last = [...onJoiner.values()].pop();
+  const toldOf = (text) => linesOf(text).map((l) => /HURRY told: (\w+)/.exec(l)?.[1]).filter(Boolean);
+  const toldHost = toldOf(logs.host), toldJoiner = toldOf(logs.client);
   return [
     `hurry: the host ${said.join('; ') || 'never hurried'}`,
+    `hurry: told on the host ${toldHost.join(', ') || 'nothing'}; on the joiner ${toldJoiner.join(', ') || 'nothing'}${toldHost.join() === toldJoiner.join() ? ' (the same)' : ' (NOT the same)'}`,
     `hurry: at ${both} moments of the shared clock on both machines: the same multiplier at ${agree}, the most ${f(top, 2)} times; the raft at most ${f(apart, 2)} m apart`,
     `hurry: at the end the joiner has the game at ${f(last.times, 2)} times`,
     ...shows,

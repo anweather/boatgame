@@ -29,7 +29,17 @@ public sealed class AskedSounds : Sounds.IAnswer
             Noise.Knock(m.t, 180f, 0.06f) + 0.6f * Noise.Knock(m.t, 410f, 0.03f) + 0.4f * m.White() * Noise.Decay(m.t, 0.003f))),
         ["Game: falling knock"] = new Made("Game", () => Noise.Once("Game: falling knock", 0.5f, 443u, (ref Maker m) =>
             Noise.Knock(m.t, 140f, 0.09f) + 0.5f * Noise.Knock(m.t, 300f, 0.05f) + 0.35f * m.White() * Noise.Decay(m.t, 0.004f))),
-        ["Bell: flat"] = new Made("Bell", () => Noise.Once("Bell: flat", 0.35f, 433u, (ref Maker m) =>
+        ["Hurry: sign"] = new Made("Hurry", () => Noise.Once("Hurry: sign", 1f, 463u, (ref Maker m) =>
+            0.7f * Noise.Knock(m.t, 220f, 0.35f) + 0.6f * Noise.Knock(m.t - 0.3f, 165f, 0.45f) + 0.2f * m.White() * (Noise.Decay(m.t, 0.004f) + Noise.Decay(m.t - 0.3f, 0.004f)))),
+        ["Hurry: light"] = new Made("Hurry", () => Noise.Once("Hurry: light", 1.4f, 467u, (ref Maker m) =>
+            0.6f * Noise.Knock(m.t, 660f, 0.7f) + 0.35f * Noise.Knock(m.t, 990f * 1.01f, 0.4f) + 0.4f * Noise.Knock(m.t - 0.25f, 880f, 0.6f))),
+        ["Hurry: wind"] = new Made("Hurry", () => Noise.Once("Hurry: wind", 1.2f, 469u, (ref Maker m) =>
+        {
+            m.a += (m.White() - m.a) * (0.03f + 0.05f * Mathf.Clamp01(m.t / 1.2f));
+            float swell = Mathf.Sin(Mathf.Clamp01(m.t / 1.2f) * Mathf.PI);
+            return swell * (0.8f * m.a + 0.12f * Mathf.Sin(m.t * Mathf.PI * 2f * (420f + 180f * m.t)));
+        })),
+        ["Bell: flat"] =new Made("Bell", () => Noise.Once("Bell: flat", 0.35f, 433u, (ref Maker m) =>
             Noise.Knock(m.t, 260f, 0.05f) + 0.5f * Noise.Knock(m.t, 410f, 0.03f) + 0.3f * m.White() * Noise.Decay(m.t, 0.004f))),
         ["Gong"] = new Made("Switch", () => Noise.Once("Gong", 4f, 437u, (ref Maker m) =>
             Noise.Knock(m.t, 110f, 2.6f) + 0.7f * Noise.Knock(m.t, 167f, 1.9f) + 0.45f * Noise.Knock(m.t, 263f * 1.01f, 1.1f) + 0.25f * Noise.Knock(m.t, 410f, 0.5f) + 0.3f * m.White() * Noise.Decay(m.t, 0.006f))),

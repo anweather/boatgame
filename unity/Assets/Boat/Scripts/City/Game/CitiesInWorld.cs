@@ -163,7 +163,7 @@ public class CitiesInWorld : MonoBehaviour
         return b != null ? b.Root : null;
     }
 
-    static Boat Jump(Castaway cast, Boat boat, Vector3 at, Quaternion turned, bool sailSet)
+    public static Boat Jump(Castaway cast, Boat boat, Vector3 at, Quaternion turned, bool sailSet)
     {
         bool own = boat != null && !boat.IsTheRaft && !boat.remote && !boat.Stowed && boat.isActiveAndEnabled;
         if (!own)

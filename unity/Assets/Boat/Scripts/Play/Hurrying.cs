@@ -3,7 +3,7 @@ using System.Globalization;
 using Unity.Netcode;
 using UnityEngine;
 
-// Hurrying a passage in play (B131): on the host (or alone), each frame counts the players aboard the host's boat and those sitting, finds whether the crew must act (the gust's band or a weather's first signs coming, land, a reef or surf ahead within the safe distance at the boat's speed, the hull touching, tipping, water coming aboard; dawn and dusk pass, C67), steps Hurry and sets the whole game's multiplier from it (its top eased down when this machine's frames cannot keep up, B195); the crew's machines follow the host's clock (NetWorld). HURRY lines in the log say when it is at its top and when and where it stopped, and why. Passing time while resting (L16) is worked out here too when no passage is hurried: every player sitting or lying (ashore, or aboard a boat tied up), those lying on a bed (Sailor.InBed), a storm's first signs at the village looked for every PassingTime.LooksEvery of the world's time, dawn and dusk as the mark; PassingTime gives the world's pace and the host moves the world's time ahead by it (GameClock.MoveAhead), which every crew machine follows (NetWorld's worldAhead). PASSING lines in the log.
+// Hurrying a passage in play (B131): on the host (or alone), each frame counts the players aboard the host's boat and those sitting, finds whether the crew must act, only for a real danger (C70, C72: the gust's band, a storm's first signs coming, land, a reef or surf ahead within the safe distance at the boat's speed, another boat under way within Hurry.BoatStops, the hull touching, tipping, water coming aboard, the mast breaking, a sheet parting or a lashing snapping), gives each frame's top (Hurry.TopFor: eight times with no land within Hurry.OpenFrom nor a boat under way within Hurry.BoatSlows, easing to four as either closes; the land looked for every LandEvery of the game's time), steps Hurry and sets the whole game's multiplier from it (its top eased down when this machine's frames cannot keep up, B195); the crew's machines follow the host's clock (NetWorld). What passes is told on every machine seated aboard while the game is hurried, each from its own look at the same world (Hurry.Tell: an ordinary weather's first signs, the light's turning at dawn and dusk, a change of wind looked at every WindEvery of the game's time): a HURRY told line and its own sound (ToldSounds), and the hurry goes on. HURRY lines in the log say when it is at its top and when and where it stopped, and why. Passing time while resting (L16) is worked out here too when no passage is hurried: every player sitting or lying (ashore, or aboard a boat tied up), those lying on a bed (Sailor.InBed), a storm's first signs at the village looked for every PassingTime.LooksEvery of the world's time, dawn and dusk as the mark; PassingTime gives the world's pace and the host moves the world's time ahead by it (GameClock.MoveAhead), which every crew machine follows (NetWorld's worldAhead). PASSING lines in the log.
 public class Hurrying : MonoBehaviour
 {
     public static Hurrying Instance { get; private set; }
@@ -15,11 +15,23 @@ public class Hurrying : MonoBehaviour
     public Vector3 StoppedAt { get; private set; }
     public double StoppedWhen { get; private set; } = double.NaN;
     public Hurry.Why Reason { get; private set; }
+    public Hurry.Why Now { get; private set; }
+    public float Top { get; private set; } = Hurry.Top;
+    public float LandNear { get; private set; } = float.PositiveInfinity;
+    public float BoatNear { get; private set; } = float.PositiveInfinity;
+    public Hurry.Why LastTold { get; private set; }
+    public double ToldWhen { get; private set; } = double.NaN;
+    public int Told { get; private set; }
 
     public const float LooksEvery = 10f, LooksStep = 60f, LooksFurthest = 1800f;
+    public const float LandEvery = 1f, WindEvery = 60f, UnderWay = 0.3f;
+    public static readonly string[] ToldSounds = { "Hurry: sign", "Hurry: light", "Hurry: wind" };
 
-    bool owns, atTop, signsNear, passingWas, villageSigns;
-    float bilgeLeast = float.PositiveInfinity, nextLook, mostWas = Hurry.Top;
+    bool owns, atTop, passingWas, villageSigns, windRead;
+    Hurry.Why signsNear;
+    float bilgeLeast = float.PositiveInfinity, nextLook, nextLand, nextWind, mostWas = Hurry.Top, windLevel, windFrom;
+    int brokenWas = -1, beamsWas = -1;
+    Boat brokenOn;
     static readonly List<IslandPlan> near = new();
 
     void OnEnable() => Instance = this;
@@ -40,9 +52,10 @@ public class Hurrying : MonoBehaviour
         using var cost = Cost.Of("Hurrying.Update");
         var net = NetworkManager.Singleton;
         bool shared = net != null && net.IsListening;
-        if (shared && !net.IsServer) return;
         var me = Sailor.Mine;
         if (me == null) return;
+        Tell(me);
+        if (shared && !net.IsServer) return;
         int players = shared ? net.ConnectedClientsIds.Count : 1;
         var boat = me.boat;
         int aboard = 0, seated = 0;
@@ -55,21 +68,23 @@ public class Hurrying : MonoBehaviour
         bool all = players > 0 && aboard >= players && seated >= players;
         var why = all ? Why(boat) : Hurry.Why.None;
         if (!all) bilgeLeast = float.PositiveInfinity;
-        bool stopped = hurry.Step(players, aboard, seated, why, GameClock.FrameTookSeconds);
+        Now = why;
+        Top = all ? TopFor(boat) : Hurry.Top;
+        bool stopped = hurry.Step(players, aboard, seated, why, GameClock.FrameTookSeconds, Top);
         if (hurry.Hurrying || owns)
         {
             float times = Mathf.Round(hurry.Times * 20f) / 20f;
             if (GameClock.Multiplier != times) GameClock.SetMultiplier(times);
             owns = hurry.Hurrying;
         }
-        if (hurry.Most < mostWas) Debug.Log(Said("HURRY eased to " + hurry.Most.ToString("0.0", CultureInfo.InvariantCulture) + " times: each frame carried over " + Hurry.FrameCarries.ToString("0.00", CultureInfo.InvariantCulture) + " s of the world", boat));
+        if (hurry.Most < mostWas && hurry.Most < hurry.Ceiling) Debug.Log(Said("HURRY eased to " + hurry.Most.ToString("0.0", CultureInfo.InvariantCulture) + " times: each frame carried over " + Hurry.FrameCarries.ToString("0.00", CultureInfo.InvariantCulture) + " s of the world", boat));
         mostWas = hurry.Most;
-        if (!atTop && hurry.Times >= hurry.Most)
+        if (!atTop && hurry.Hurrying && hurry.Times >= hurry.Most - 0.01f)
         {
             atTop = true;
             Debug.Log(Said("HURRY at the top, the whole game " + hurry.Most.ToString("0.#", CultureInfo.InvariantCulture) + " times as fast", boat));
         }
-        if (hurry.Times < hurry.Most) atTop = false;
+        if (hurry.Times < hurry.Most - 0.5f) atTop = false;
         if (!hurry.Hurrying && !owns) PassTime(net, shared, players);
         if (stopped)
         {
@@ -124,7 +139,7 @@ public class Hurrying : MonoBehaviour
     {
         var sky = Sky.Instance;
         if (sky != null && sky.GustComing > 0f) return Hurry.Why.Warning;
-        if (Signs(boat)) return Hurry.Why.Warning;
+        if (Signs(boat) == Hurry.Why.Storm) return Hurry.Why.Storm;
         if (boat.Aground || GameClock.Time - boat.StruckAt < 2f) return Hurry.Why.Touched;
         if (Hurry.Tipped(Vector3.Angle(boat.transform.up, Vector3.up))) return Hurry.Why.Tipped;
         var bilge = boat.Bilge;
@@ -133,11 +148,92 @@ public class Hurrying : MonoBehaviour
             bilgeLeast = Mathf.Min(bilgeLeast, bilge.Water);
             if (bilge.Water - bilgeLeast > Hurry.WaterAt) return Hurry.Why.Water;
         }
+        if (Broke(boat)) return Hurry.Why.Breaking;
         if (LandAhead(boat)) return Hurry.Why.Land;
+        if (Hurry.BoatClose(NearestBoat(boat))) return Hurry.Why.Boat;
         return Hurry.Why.None;
     }
 
-    bool Signs(Boat boat)
+    void Tell(Sailor me)
+    {
+        var boat = me.boat;
+        bool hurried = boat != null && GameClock.Multiplier > 1f && Rest.Seated(me.Pose);
+        var sky = Sky.Instance;
+        var sea = Sea.Instance;
+        if (!hurried) windRead = false;
+        if (hurried && sea != null && (!windRead || GameClock.Reached(nextWind)))
+        {
+            windRead = true;
+            nextWind = GameClock.Next(WindEvery);
+            windLevel = sea.weather.windStrength;
+            var toward = sea.weather.windToward;
+            windFrom = Mathf.Repeat(Mathf.Atan2(-toward.x, -toward.y) * Mathf.Rad2Deg, 360f);
+        }
+        bool sign = hurried && Signs(boat) == Hurry.Why.Sign;
+        var told = hurry.Tell(hurried, sign, windLevel, windFrom, sky != null ? sky.hour : 0f);
+        if (told == Hurry.Why.None) return;
+        LastTold = told;
+        ToldWhen = GameClock.World;
+        Told++;
+        Sounds.Once(told == Hurry.Why.Sign ? ToldSounds[0] : told == Hurry.Why.Light ? ToldSounds[1] : ToldSounds[2], boat.transform.position + Vector3.up * 1.5f, 0.5f, 1f, 2f, 40f);
+        Debug.Log(Said("HURRY told: " + told + (told == Hurry.Why.Wind ? string.Format(CultureInfo.InvariantCulture, " (level {0:0.0} from {1:0} degrees)", windLevel, windFrom) : "") + ", the whole game " + GameClock.Multiplier.ToString("0.#", CultureInfo.InvariantCulture) + " times as fast", boat));
+    }
+
+    float TopFor(Boat boat)
+    {
+        float speed = Speed(boat);
+        if (!GameClock.Reached(nextLand)) return Hurry.TopFor(LandNear, BoatNear, speed);
+        nextLand = GameClock.Next(LandEvery);
+        var islands = Islands.Instance;
+        int seed = islands != null ? islands.seed : 1;
+        var at = new Vector2(boat.transform.position.x, boat.transform.position.z);
+        float far = Hurry.OpenFrom(speed);
+        IslandPlan.Near(seed, at, far + 600f, near);
+        LandNear = near.Count == 0 ? float.PositiveInfinity : Hurry.LandNear(Highest, at, far);
+        BoatNear = NearestBoat(boat);
+        return Hurry.TopFor(LandNear, BoatNear, speed);
+    }
+
+    static float Speed(Boat boat)
+    {
+        var v = boat.Body.linearVelocity;
+        return new Vector2(v.x, v.z).magnitude;
+    }
+
+    static float NearestBoat(Boat boat)
+    {
+        float nearest = float.PositiveInfinity;
+        var root = boat.Root;
+        var at = boat.transform.position;
+        foreach (var b in Every<Boat>.All)
+        {
+            if (b == null || b.Root == root || b.Stowed || b.TiedTo != null || b.Body == null || !b.isActiveAndEnabled) continue;
+            var v = b.Body.linearVelocity;
+            if (new Vector2(v.x, v.z).magnitude < UnderWay) continue;
+            var d = b.transform.position - at;
+            nearest = Mathf.Min(nearest, new Vector2(d.x, d.z).magnitude);
+        }
+        return nearest;
+    }
+
+    bool Broke(Boat boat)
+    {
+        var root = boat.Root;
+        int broken = 0, beams = 0;
+        foreach (var b in root.Craft)
+        {
+            if (b.MastBroken) broken++;
+            for (int m = 0; m < b.MastCount; m++) if (b.SailOf(m).SheetParted) broken++;
+            beams += b.Beams.Count;
+        }
+        bool broke = brokenOn == root && (broken > brokenWas || beams < beamsWas);
+        brokenOn = root;
+        brokenWas = broken;
+        beamsWas = beams;
+        return broke;
+    }
+
+    Hurry.Why Signs(Boat boat)
     {
         if (!GameClock.Reached(nextLook)) return signsNear;
         nextLook = GameClock.Next(LooksEvery);
@@ -146,16 +242,14 @@ public class Hurrying : MonoBehaviour
         int seed = islands != null ? islands.seed : 1;
         var at = new Vector2(boat.transform.position.x, boat.transform.position.z);
         var pace = Pace.Settings;
-        signsNear = false;
+        signsNear = Hurry.Why.None;
         foreach (var kind in WeatherKinds.All)
         {
             float lead = Mathf.Min(kind.Lead(pace), LooksFurthest);
             if (lead <= 0f) continue;
-            if (!double.IsNaN(WeatherKinds.Next(kind, seed, at, GameClock.World, 0f, pace, lead, LooksStep, sky != null ? sky.HourShift : 0f)))
-            {
-                signsNear = true;
-                break;
-            }
+            if (double.IsNaN(WeatherKinds.Next(kind, seed, at, GameClock.World, 0f, pace, lead, LooksStep, sky != null ? sky.HourShift : 0f))) continue;
+            if (kind == Storms.Weather) return signsNear = Hurry.Why.Storm;
+            signsNear = Hurry.Why.Sign;
         }
         return signsNear;
     }

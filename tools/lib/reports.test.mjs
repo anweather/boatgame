@@ -352,9 +352,17 @@ test('the hurry check holds the multiplier and the raft on the two machines agai
   const client = 'NET HURRY clock=20.0 joiner times=1.00 raft=(1.30,0.10,2.40) sitting\nNET HURRY clock=20.5 joiner times=4.00 raft=(1.00,0.10,2.00) sitting\nNET HURRY clock=21.0 joiner times=1.00 raft=(1.00,0.10,2.00) up\n';
   assert.deepEqual(reports.hurry({ host, client }), [
     'hurry: the host HURRY at the top, the whole game 4 times as fast at (1, 2); HURRY stopped: Standing at (1, 2)',
+    'hurry: told on the host nothing; on the joiner nothing (the same)',
     'hurry: at 2 moments of the shared clock on both machines: the same multiplier at 2, the most 4.00 times; the raft at most 0.50 m apart',
     'hurry: at the end the joiner has the game at 1.00 times',
   ]);
+});
+
+test('the hurry check says what each machine told and whether it is the same (C72)', () => {
+  const row = (who) => `NET HURRY clock=20.0 ${who} times=8.00 raft=(1.00,0.10,2.00) sitting\n`;
+  const host = row('host') + 'HURRY told: Light, the whole game 8 times as fast at (1, 2)\nHURRY told: Wind (level 2.0 from 90 degrees), the whole game 8 times as fast at (1, 2)\n';
+  assert.equal(reports.hurry({ host, client: row('joiner') + 'HURRY told: Light, x\nHURRY told: Wind (level 2.0 from 90 degrees), x\n' })[1], 'hurry: told on the host Light, Wind; on the joiner Light, Wind (the same)');
+  assert.equal(reports.hurry({ host, client: row('joiner') + 'HURRY told: Light, x\n' })[1], 'hurry: told on the host Light, Wind; on the joiner Light (NOT the same)');
 });
 
 test('the own-raft check holds both rafts on the two machines against each other by the shared clock', () => {

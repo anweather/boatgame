@@ -103,6 +103,10 @@ public static class GameClock
 
     public static float FrameTookSeconds => UnityEngine.Time.unscaledDeltaTime;
 
+    public static float RealSeconds => UnityEngine.Time.realtimeSinceStartup;
+
+    public static float CatchUpAtMost => UnityEngine.Time.maximumDeltaTime;
+
     public static bool Scripted => SourceKind == Kind.Scripted;
 
     public static float Multiplier { get; private set; } = 1f;
