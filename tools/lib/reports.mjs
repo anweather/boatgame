@@ -1268,22 +1268,20 @@ export function cityTwo(logs) {
   const followed = linesOf(logs.client).some((l) => l.includes('ISLANDS made by the island maker, as the host has them'));
   out.push(`the islands: the joiner ${followed ? 'took the host\'s generated islands' : 'did not switch (it had them, or never followed)'}; the city's plan on the host ${hp.join('; ') || 'none'}, on the joiner ${cp.join('; ') || 'none'}`);
   if (!hp.length || !cp.length || hp[hp.length - 1] !== cp[cp.length - 1]) out.push('FAIL the two machines laid no city or not the same plan');
-  const rounds = (log) => new Map(linesOf(log).map((l) => l.match(/CITY DOORS TWO round (\d+) (the host|the crew member): pushed (\d+), sees ([01]+)/)).filter(Boolean).map((m) => [Number(m[1]), { pushed: Number(m[3]), sees: m[4] }]));
-  const chosen = (log) => linesOf(log).map((l) => l.match(/CITY DOORS TWO chosen at [\d.]+ s, .*?: \d+ doorways ([\d,]+)/)).find(Boolean)?.[1] ?? '';
-  const hc = chosen(logs.host), cc = chosen(logs.client);
-  out.push(`the doors chosen: ${hc === cc && hc ? 'the same on both' : `NOT the same (host ${hc || 'none'}, joiner ${cc || 'none'})`}`);
+  const rounds = (log) => new Map(linesOf(log).map((l) => l.match(/CITY DOORS TWO round (\d+) (?:the host|the crew member): pushed (\d+), the host's (\d+) (\w+), the crew member's (\d+) (\w+); every door pushed so far ([01]+)/)).filter(Boolean).map((m) => [Number(m[1]), { host: m[3], hostNow: m[4], crew: m[5], crewNow: m[6], sees: m[7] }]));
   const h = rounds(logs.host), c = rounds(logs.client);
-  let hostSeen = 0, crewSeen = 0, alike = 0, n = 0;
+  let hostSeen = 0, crewSeen = 0, alike = 0, n = 0, same = 0;
+  const off = [];
   for (const [r, hr] of h) {
     const cr = c.get(r);
     if (!cr) continue;
     n++;
-    const half = hr.sees.length / 2;
-    if (hr.sees[r] === '1' && cr.sees[r] === '1') hostSeen++;
-    if (hr.sees[half + r] === '1' && cr.sees[half + r] === '1') crewSeen++;
+    if (hr.host === cr.host && hr.crew === cr.crew) same++;
+    if (hr.hostNow === 'open' && cr.hostNow === 'open') hostSeen++; else off.push(`round ${r} the host's ${hr.host}: ${hr.hostNow} on the host, ${cr.hostNow} on the joiner`);
+    if (hr.crewNow === 'open' && cr.crewNow === 'open') crewSeen++; else off.push(`round ${r} the joiner's ${hr.crew}: ${hr.crewNow} on the host, ${cr.crewNow} on the joiner`);
     if (hr.sees === cr.sees) alike++;
   }
-  out.push(`the pushes: the host's ${hostSeen} of ${n} seen open on both machines, the joiner's ${crewSeen} of ${n}; every chosen door the same on both after ${alike} of ${n} rounds`);
-  if (n === 0 || hostSeen < n || crewSeen < n) out.push('FAIL a push not seen open on both machines');
+  out.push(`the pushes: ${same} of ${n} rounds chose the same two doors on both; the host's ${hostSeen} of ${n} seen open on both machines, the joiner's ${crewSeen} of ${n}; every door pushed so far the same on both after ${alike} of ${n} rounds${off.length ? ` (${off.join('; ')})` : ''}`);
+  if (n === 0 || hostSeen < n || crewSeen < n || same < n) out.push('FAIL a push not seen open on both machines');
   return out;
 }

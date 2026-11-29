@@ -2,12 +2,12 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-// Two players at a great city in the sailing world pushing its doors (C77, a measurer; tools/make/net.mjs citytwo): a game started with -city-doors-two, once the city laid in the world (CitiesInWorld) has its doors made, picks at a shared moment of the world's clock the Pushes * 2 home doors nearest the market that are shut and unlocked (the same on every machine: the same plan and the same hour), and in each of Pushes rounds, RoundEvery apart, stands the host before the round's first door and the crew member before its second and has each push its own by hand (CityWalk.PushByHand: the crew member's push asked of the host); SaidAfter into each round every machine says what it sees of every chosen door (CITY DOORS TWO round), for the tool to set side by side.
+// Two players at a great city in the sailing world pushing its doors (C77, a measurer; tools/make/net.mjs citytwo): a game started with -city-doors-two, once the city laid in the world (CitiesInWorld) has its doors made, in each of Pushes rounds, RoundEvery apart from StartsAt of the world's clock (one moment for every machine, whenever its doors were made before it), picks the two home doors nearest the market that are shut and unlocked then and not yet pushed (Free: the same on every machine, the same plan and the same hour), stands the host before the first and the crew member before the second and has each push its own by hand (CityWalk.PushByHand: the crew member's push asked of the host); SaidAfter into each round every machine says each door pushed so far as the day and the hands have it now (CityIndoors.Open, not the leaf last read near the eye), for the tool to set side by side (CITY DOORS TWO round).
 public class CityDoorsTwo : MonoBehaviour
 {
     public const string Flag = "-city-doors-two";
     public const int Pushes = 10;
-    public const float StartAfter = 30f, RoundEvery = 10f, SaidAfter = 7f, ReadyWithin = 300f;
+    public const float StartsAt = 180f, StartAfter = 10f, RoundEvery = 10f, SaidAfter = 7f, ReadyWithin = 300f;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Listen()
@@ -23,6 +23,22 @@ public class CityDoorsTwo : MonoBehaviour
         while (GameClock.World < world) yield return null;
     }
 
+    static string Now(CityIndoorsShown doors, int d) => doors.Indoors.Open(d, doors.UnderNow(d)) ? "open" : doors.UnderNow(d).Locked ? "locked" : "shut";
+
+    static List<int> Free(CityIndoorsShown doors, CityScene city, List<int> pushed)
+    {
+        var chosen = new List<(int index, float far)>();
+        foreach (var d in doors.Indoors.doorways)
+        {
+            if (d.door == null || d.door.keeping != DoorKeeping.Home || pushed.Contains(d.index) || !doors.Opens(d.index)) continue;
+            var now = doors.UnderNow(d.index);
+            if (now.state != DoorState.Shut || now.Locked || doors.Indoors.Open(d.index, now)) continue;
+            chosen.Add((d.index, (d.at - city.Plan.market).sqrMagnitude));
+        }
+        chosen.Sort((a, b) => a.far.CompareTo(b.far) != 0 ? a.far.CompareTo(b.far) : a.index.CompareTo(b.index));
+        return chosen.ConvertAll(c => c.index);
+    }
+
     IEnumerator Start()
     {
         float wait = GameClock.Time + ReadyWithin;
@@ -34,28 +50,26 @@ public class CityDoorsTwo : MonoBehaviour
             Say("FAILED: no city with its doors made within " + ReadyWithin + " s");
             yield break;
         }
-        double at = System.Math.Ceiling((GameClock.World + StartAfter) / 30.0) * 30.0;
+        double at = System.Math.Max(StartsAt, System.Math.Ceiling((GameClock.World + StartAfter) / 30.0) * 30.0);
+        if (at > StartsAt) Say(string.Format(System.Globalization.CultureInfo.InvariantCulture, "its doors made late: the rounds begin at {0:0} s of the world, not {1:0}", at, StartsAt));
         yield return Until(at);
-        var chosen = new List<(int index, float far)>();
-        foreach (var d in doors.Indoors.doorways)
-        {
-            if (d.door == null || d.door.keeping != DoorKeeping.Home) continue;
-            var now = doors.UnderNow(d.index);
-            if (now.state != DoorState.Shut || doors.Indoors.Open(d.index, now) || !doors.Opens(d.index)) continue;
-            chosen.Add((d.index, (d.at - city.Plan.market).sqrMagnitude));
-        }
-        chosen.Sort((a, b) => a.far.CompareTo(b.far) != 0 ? a.far.CompareTo(b.far) : a.index.CompareTo(b.index));
-        if (chosen.Count > Pushes * 2) chosen.RemoveRange(Pushes * 2, chosen.Count - Pushes * 2);
-        var ids = chosen.ConvertAll(c => c.index);
-        Say(string.Format(System.Globalization.CultureInfo.InvariantCulture, "chosen at {0:0} s, {1}: {2} doorways {3}", at, Shared.Crew ? "the crew member" : "the host", ids.Count, string.Join(",", ids)));
-        if (ids.Count < Pushes * 2) yield break;
         var s = Sailor.Mine;
         bool crew = Shared.Crew;
+        var pushed = new List<int>();
         for (int r = 0; r < Pushes; r++)
         {
-            double begins = at + 10.0 + r * RoundEvery;
+            double begins = at + r * RoundEvery;
             yield return Until(begins);
-            int mine = crew ? ids[Pushes + r] : ids[r];
+            var free = Free(doors, city, pushed);
+            if (free.Count < 2)
+            {
+                Say("FAILED: no two shut and unlocked home doors left in round " + r);
+                yield break;
+            }
+            int hosts = free[0], crews = free[1], mine = crew ? crews : hosts;
+            pushed.Add(hosts);
+            pushed.Add(crews);
+            Say(string.Format(System.Globalization.CultureInfo.InvariantCulture, "round {0} chosen at {1:0} s by {2}: the host's {3}, the crew member's {4}", r, begins, crew ? "the crew member" : "the host", hosts, crews));
             if (s != null)
             {
                 s.Fly(false);
@@ -68,8 +82,8 @@ public class CityDoorsTwo : MonoBehaviour
             }
             yield return Until(begins + SaidAfter);
             var seen = new System.Text.StringBuilder();
-            foreach (int d in ids) seen.Append(doors.OpenOf(d) ? '1' : '0');
-            Say(string.Format(System.Globalization.CultureInfo.InvariantCulture, "round {0} {1}: pushed {2}, sees {3}", r, crew ? "the crew member" : "the host", mine, seen));
+            foreach (int d in pushed) seen.Append(doors.Indoors.Open(d, doors.UnderNow(d)) ? '1' : '0');
+            Say(string.Format(System.Globalization.CultureInfo.InvariantCulture, "round {0} {1}: pushed {2}, the host's {3} {4}, the crew member's {5} {6}; every door pushed so far {7} ({8})", r, crew ? "the crew member" : "the host", mine, hosts, Now(doors, hosts), crews, Now(doors, crews), seen, string.Join(",", pushed)));
         }
         Say((crew ? "the crew member" : "the host") + " done");
     }
