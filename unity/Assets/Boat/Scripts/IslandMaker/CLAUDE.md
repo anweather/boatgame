@@ -496,7 +496,7 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   (50 m) either way of the point nearest it (`CityWork.FrontAlong`'s and `HouseForms.FrontAlong`'s `to`), marked
   `CityPlot.byYard` (laid first, it moved more of a city: Rik's homes by its great building went); then within `YardRowFar` (100 m), and where that lays none a lane on dry ground (`YardLaneLowest`, kept only if homes front it)
   across the yard's head (`YardLane`); short still, the nearest houses within `YardNearest` (150 m) of its head are kept
-  for it (`NearestToTheYard`). A yard home is never a green, an open plot, the inn or a shop, nor moved by a cross lane.
+  for it (`NearestToTheYard`). A yard home is never a green or an open plot, nor moved by a cross lane (the inn and the shops may still be taken from one, as from any house, so the inn keeps its place and its tables).
   The rest of the houses are as many as before (`CityOpen.Leave` opens the spare). Since C67's `OffCliffs` can leave a
   city a house short at the very end, an open plot with nothing on it is built on again while it is (Rik). The talk
   reads `byYard` into `TalkHome.byYard`. Tool: `yards [seed:which ...] --by-yard <folder> <tag>` (the 260 m round the

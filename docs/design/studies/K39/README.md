@@ -114,8 +114,9 @@ whose job fits lives within its walk. Raising the walk past 350 m makes the day 
 The plan (`CityLayouts.YardRow`, after the house rounds in `Houses`): up to 12 house plots (`YardHomes`) along the
 streets within 60 m of the yard, 50 m either way of the point nearest it; then within 100 m; where that lays none, a
 lane across the yard's head on dry ground, kept only if homes front it; and while short, the nearest houses within
-150 m of the yard's head are kept for it (`NearestToTheYard`). These are marked `CityPlot.byYard`; no green, open plot,
-inn, shop or cross lane takes them. The plan still holds as many houses as before: the spare plots it leaves open are
+150 m of the yard's head are kept for it (`NearestToTheYard`). These are marked `CityPlot.byYard`; no green, open plot or
+cross lane takes them (the inn and the shops may, as from any house: kept from them, Vidukin's inn moved to where its
+tables did not fit). The plan still holds as many houses as before: the spare plots it leaves open are
 others. The people: the households of those homes are the boatwrights first (`Townsfolk.Jobs`), and the yard first
 takes the working people of its homes (`TalkHome.byYard`), and they stay.
 
@@ -248,6 +249,12 @@ work go to bed early instead of to the inn, and people moved to fill the works e
   out the one with the lowest share within their walk, every yard with homes by it and none of their fitting working
   people elsewhere while the yard is short); `CrowdTests.TheInnDrawsItsEveningFromFartherAndItsCompanyStaysToTheEveningsEnd`
   now holds the company to `InnUntil` and someone at the inn at 22:30.
+- **A kept number moved:** `CrowdTests`' Mawas evening at the great building, 5 at 19:00 and 21:00 since K36, is now
+  **7** (`GreatEvening`). Not the evening's rule: the households in the homes kept by the slip now take the boatwright's
+  trade first (`Townsfolk.Jobs`), which hands Mawas's trades to other households, so other people work where and as
+  they do and seven, not five, of those living within the great building's walk go to it (Pewal, Riri, Pegowa, Mopar
+  and Sanoth of the Fane Wrack's growers, Salodus, Zeseruth). The plans' own kept numbers (`CityPlanTests`'
+  counts) did not move; no golden picture is touched (core only).
 - Found on the way: the merged base fails `CityHouseFormsTests.NoTwoOfOneFormAndHandSideBySideAndNoFormMoreThanAThirdOfAStreet`
   (Perinen's Kenos Lane, 3 of 6 one form, after C67's `OffCliffs` took one of its seven houses); it fails the same on
   this branch. And the C67 merge had left conflict markers in two test files (`CityWallTests`, `PeopleCityTests`),

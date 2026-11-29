@@ -1609,14 +1609,14 @@ public static class CityLayouts
     {
         var plan = w.plan;
         var shops = w.theme.All(BuildingRole.Shop);
-        var homes = plan.plots.FindAll(p => p.type.role == BuildingRole.House && p.standing == Standing.Middle && !p.byYard);
+        var homes = plan.plots.FindAll(p => p.type.role == BuildingRole.House && p.standing == Standing.Middle);
         var inn = shops.Find(s => s.name == "inn");
         if (inn != null)
         {
             homes.Sort((a, b) => (a.at - plan.quay).sqrMagnitude.CompareTo((b.at - plan.quay).sqrMagnitude));
             CityPlot put = null;
             bool spareStore = plan.Count(BuildingRole.Store) > 1;
-            var near = plan.plots.FindAll(p => (p.type.role == BuildingRole.House && !p.byYard || spareStore && p.type.role == BuildingRole.Store) && (p.at - plan.quay).magnitude <= InnFromQuay);
+            var near = plan.plots.FindAll(p => (p.type.role == BuildingRole.House || spareStore && p.type.role == BuildingRole.Store) && (p.at - plan.quay).magnitude <= InnFromQuay);
             if (near.Count == 0) near = plan.plots.FindAll(p => p.type.role == BuildingRole.PoorHouse && (p.at - plan.quay).magnitude <= InnFromQuay);
             near.Sort((a, b) => (a.at - plan.quay).sqrMagnitude.CompareTo((b.at - plan.quay).sqrMagnitude));
             if (near.Count > 0)

@@ -560,7 +560,7 @@ public class CrowdTests
             {
                 int great = c.folk.people.Count(p => c.folk.Day(p, Day).PartAt(h) is DayPart x && !x.Walking && x.doing == Doing.Great);
                 TestContext.Out?.WriteLine($"{c.town.name}: {great} at the great building at {h}");
-                if (seed == 13) Assert.AreEqual(GreatEvening, great, $"the great building's evening at {h}, as before K36");
+                if (seed == 13) Assert.AreEqual(GreatEvening, great, $"the great building's evening at {h}, 5 as before K36 until K39 gave the households by the yard the boatwright's trade first");
                 else Assert.That(great, Is.GreaterThan(0), $"someone at the great building at {h}");
             }
         }
@@ -568,7 +568,7 @@ public class CrowdTests
         Assert.That(g.innLights.Count, Is.EqualTo(1), "a light by the inn");
     }
 
-    const int GreatEvening = 5, MostInAMinute = 4;
+    const int GreatEvening = 7, MostInAMinute = 4;
 
     [Test, Category("Long")]
     public void ACallForTheThreeHundredNearestCostsLittleAndIsTheSameOnASecondMaking()
