@@ -79,6 +79,8 @@
     <GameModuleFile Include="$(Game)Sea/Reach.cs"                                    Module="far" />
     <GameModuleFile Include="$(Game)Sea/SphereWorld.cs"                              Module="far" />
     <GameModuleFile Include="$(Game)Sea/WorldShapes.cs"                              Module="far" />
+    <GameModuleFile Include="$(MSBuildThisFileDirectory)World/SeaCurrents.cs"        Module="sky" />
+    <GameModuleFile Include="$(MSBuildThisFileDirectory)World/WindBelts.cs"          Module="sky" />
     <GameModuleFile Include="$(Game)Sea/Atmosphere.cs"                               Module="sky" />
     <GameModuleFile Include="$(Game)Sea/Calm.cs"                                     Module="sky" />
     <GameModuleFile Include="$(Game)Sea/CloudNoise.cs"                               Module="sky" />
@@ -169,6 +171,7 @@
     <GameModuleFile Include="$(Game)Boats/ShipPlan.cs"                               Module="boats" />
     <GameModuleFile Include="$(Game)Boats/ShipWalk.cs"                               Module="boats" />
     <GameModuleFile Include="$(Game)Boats/ShipClimb.cs"                              Module="ship" />
+    <GameModuleFile Include="$(MSBuildThisFileDirectory)World/PassageStudy.cs"       Module="player" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/QuickRun.cs"           Module="player" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/QuickRunCrests.cs"     Module="player" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/QuickRunSeas.cs"       Module="player" />

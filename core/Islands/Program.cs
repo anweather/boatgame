@@ -1,4 +1,4 @@
-// The island tool (D26): `census` counts the islands the world holds today and could hold, `sheet` draws generated islands seen from above into a PNG, `world` draws the island maker's whole world map.
+// The island tool (D26): `census` counts the islands the world holds today and could hold, `sheet` draws generated islands seen from above into a PNG, `world` draws the island maker's whole world map, `winds` and `currents` the W14 and W15 studies' passages.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -71,6 +71,9 @@ public static class Program
             case "mouth":
                 Mouth(seed, args.Length > 2 ? args[2] : "mouth.png");
                 return 0;
+            case "winds":
+            case "currents":
+                return WindsTool.Run(args);
             case "world":
                 WorldMap(seed, args.Length > 2 ? args[2] : "world.png");
                 return 0;
