@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The sums of a great city's lay worked off the main thread (C78): everything CityScene.Lay needs that touches no Unity object, run on a worker once the city's island is raised, in the order the lay took them on the main thread before (so the same plan lays the same city): the paving's streets, squares, door quays and open ground (CityPaving), the plots' buildings (CityBlocks.Add), the market and its floor, the door paths, the fronts (CityFronts), the buildings' tiles and their meshes' vertices (CityHouses.TilesOf), the street signs' spots (CityHouses.SignSpots), the street furniture and its tiles (CityFurniture.Lay), and the bone city's cobbles' pixels for each surface not yet made (CityGround.CobblesWorked), and (C79) the ground's skins cut into tiles with their normals summed (CityGround.CutUp), so each is a mesh made in one short job; the island's ground is read through its own locked tiles (MadeGround). What each part took on the worker is kept (took, GameClock.WorkerSeconds), for the lay's log. The main thread then only makes the meshes, the colliders and the objects from it.
+// The sums of a great city's lay worked off the main thread (C78): everything CityScene.Lay needs that touches no Unity object, run on a worker once the city's island is raised, in the order the lay took them on the main thread before (so the same plan lays the same city): the paving's streets, squares, door quays and open ground (CityPaving), the plots' buildings (CityBlocks.Add), the market and its floor, the door paths, the fronts (CityFronts), the buildings' tiles and their meshes' vertices (CityHouses.TilesOf), the street signs' spots (CityHouses.SignSpots), the street furniture and its tiles (CityFurniture.Lay), and the bone city's cobbles' pixels for each surface not yet made (CityGround.CobblesWorked), and (C79) the ground's skins cut into tiles with their normals summed (CityGround.CutUp), so each is a mesh made in one short job; the island's ground is read through its own locked tiles (MadeGround). Since C79 the cobbles' pixels are worked alongside the rest and the buildings' tiles side by side (each kit's recipe in one tile only, its leaves never read there). What each part took on the worker is kept (took, GameClock.WorkerSeconds), for the lay's log. The main thread then only makes the meshes, the colliders and the objects from it.
 public sealed class CitySums
 {
     public readonly CityPlan plan;
@@ -20,6 +20,7 @@ public sealed class CitySums
     public readonly Dictionary<CityPaving.Surface, Color32[]> cobbles = new();
     public readonly List<CityGround.Cut> cuts = new();
     public readonly List<(string part, double ms)> took = new();
+    public double cobblesAlongside;
 
     public const string Streets = "streets", Plots = "plots", Market = "market", DoorPaths = "door paths", Fronts = "fronts", Tiles = "buildings' tiles", Signs = "signs' spots", Furniture = "furniture", Cobbles = "cobbles", Cut = "the ground cut into tiles";
 
@@ -52,11 +53,24 @@ public sealed class CitySums
     {
         var parts = new List<string>();
         foreach (var (part, ms) in took) parts.Add(string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0} {1:0} ms", part, ms));
-        return string.Join(", ", parts);
+        return string.Join(", ", parts) + string.Format(System.Globalization.CultureInfo.InvariantCulture, " (the cobbles {0:0} ms alongside the rest, the tiles side by side)", cobblesAlongside);
     }
 
     public void Sum()
     {
+        double cobblesFrom = GameClock.WorkerSeconds;
+        var pixels = new System.Collections.Concurrent.ConcurrentDictionary<CityPaving.Surface, Color32[]>();
+        double cobblesTook = 0.0;
+        var cobbling = System.Threading.Tasks.Task.Run(() =>
+        {
+            System.Threading.Tasks.Parallel.ForEach((CityPaving.Surface[])System.Enum.GetValues(typeof(CityPaving.Surface)), s =>
+            {
+                if (cobbledAlready.Contains(s)) return;
+                var p = CityGround.CobblesWorked(plan.theme.id, s);
+                if (p != null) pixels[s] = p;
+            });
+            cobblesTook = (GameClock.WorkerSeconds - cobblesFrom) * 1000.0;
+        });
         Begin();
         paving = new CityPaving();
         foreach (var s in plan.streets) paving.Street(s, ground, line);
@@ -95,13 +109,11 @@ public sealed class CitySums
         furniture.Lay(plan, ground, blocks.kept, blocks.stallsHeld, blocks.Doors(), sea);
         Took(Furniture);
         Begin();
+        cobbling.Wait();
         foreach (var s in paving.skins.Keys)
-        {
-            if (cobbledAlready.Contains(s)) continue;
-            var pixels = CityGround.CobblesWorked(plan.theme.id, s);
-            if (pixels != null) cobbles[s] = pixels;
-        }
+            if (pixels.TryGetValue(s, out var p)) cobbles[s] = p;
         Took(Cobbles);
+        cobblesAlongside = cobblesTook;
         Begin();
         foreach (var k in paving.skins.Values)
             if (k.Count > 0) cuts.AddRange(CityGround.CutUp(k));

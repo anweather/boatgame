@@ -56,6 +56,7 @@ public static class CityHouses
     {
         var made = new Tiled();
         var tiles = new Dictionary<long, HouseTile>();
+        var kitsOf = new List<List<CityBlocks.Laid>>();
         foreach (var k in blocks.kits)
         {
             long key = ((long)Mathf.FloorToInt(k.corner.x / BonesTile) << 32) ^ (uint)Mathf.FloorToInt(k.corner.z / BonesTile);
@@ -63,15 +64,24 @@ public static class CityHouses
             {
                 tiles[key] = t = new HouseTile();
                 made.tiles.Add(t);
+                kitsOf.Add(new List<CityBlocks.Laid>());
             }
+            kitsOf[made.tiles.IndexOf(t)].Add(k);
             t.at += k.corner;
             t.kits++;
-            if (k.WalkedInto) t.walkedInto.Add(k.recipe, k.corner, k.turn, k.mirrored);
-            t.near.Add(k.recipe, k.corner, k.turn, k.mirrored);
-            if (k.recipe.role != BuildingRole.Furniture || BoneWall.Part(k.recipe.type) != null) t.far.Add(k.recipe, k.corner, k.turn, k.mirrored);
-            else made.thinned += k.recipe.near.Count;
+            if (k.recipe.role == BuildingRole.Furniture && BoneWall.Part(k.recipe.type) == null) made.thinned += k.recipe.near.Count;
         }
-        foreach (var t in made.tiles) t.at /= Mathf.Max(1, t.kits);
+        System.Threading.Tasks.Parallel.For(0, made.tiles.Count, i =>
+        {
+            var t = made.tiles[i];
+            foreach (var k in kitsOf[i])
+            {
+                if (k.WalkedInto) t.walkedInto.Add(k.recipe, k.corner, k.turn, k.mirrored);
+                t.near.Add(k.recipe, k.corner, k.turn, k.mirrored);
+                if (k.recipe.role != BuildingRole.Furniture || BoneWall.Part(k.recipe.type) != null) t.far.Add(k.recipe, k.corner, k.turn, k.mirrored);
+            }
+            t.at /= Mathf.Max(1, t.kits);
+        });
         return made;
     }
 
@@ -319,6 +329,16 @@ public static class CityHouses
             t.text = s.name;
             t.GetComponent<MeshRenderer>().sharedMaterial = Lettered(font, letters);
         }
+    }
+
+    public const string SignLetters = " '-.,0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+    static bool warm;
+
+    public static void WarmLetters(string more = "")
+    {
+        if (warm && more.Length == 0) return;
+        warm = true;
+        Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf").RequestCharactersInTexture(SignLetters + more, 64);
     }
 
     public static void SignsLettered()

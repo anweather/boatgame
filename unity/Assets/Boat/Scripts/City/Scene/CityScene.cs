@@ -211,6 +211,8 @@ public class CityScene : MonoBehaviour
     public int MadeFrames { get; private set; }
     public float MadeSeconds { get; private set; }
     public int Jobs { get; private set; }
+    public float LongestJob { get; private set; }
+    public string LongestJobWas { get; private set; } = "";
     public float Budget => (Quickly ? LoadingBudgetMs : BudgetMs) / 1000f;
     public bool Quickly { get; set; }
 
@@ -294,9 +296,16 @@ public class CityScene : MonoBehaviour
             do
             {
                 var j = jobs[i++];
+                float took = GameClock.RealSeconds;
                 Step(j.part);
                 j.make();
                 Stepped();
+                took = GameClock.RealSeconds - took;
+                if (took > LongestJob)
+                {
+                    LongestJob = took;
+                    LongestJobWas = j.part;
+                }
             }
             while (i < jobs.Count && GameClock.RealSeconds - from < Budget);
             LaidFrames++;
@@ -325,7 +334,7 @@ public class CityScene : MonoBehaviour
         }
         Stepped();
         MadeSeconds = GameClock.RealSeconds - began;
-        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY made a few a frame: {0} jobs and {1} colliders baked on a worker over {2} frames, {3:0.00} s, within {4:0} ms a frame", Jobs, baking.Count, MadeFrames, MadeSeconds, Budget * 1000f));
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY made a few a frame: {0} jobs and {1} colliders baked on a worker over {2} frames, {3:0.00} s, within {4:0} ms a frame; the longest job {5:0.0} ms ({6})", Jobs, baking.Count, MadeFrames, MadeSeconds, Budget * 1000f, LongestJob * 1000f, LongestJobWas));
         jobs.Clear();
         baking.Clear();
         Done();
@@ -418,6 +427,10 @@ public class CityScene : MonoBehaviour
                 for (int n = from; n < Mathf.Min(from + BlocksAJob, Blocks.blocks.Count); n++) CityHouses.Block(solid, Blocks.blocks[n]);
             });
         }
+        var named = new System.Text.StringBuilder();
+        foreach (var s in sums.signs) named.Append(s.name);
+        string signNames = named.ToString();
+        First(LaySigns, () => CityHouses.WarmLetters(signNames));
         foreach (var s in sums.signs)
         {
             var sign = s;
