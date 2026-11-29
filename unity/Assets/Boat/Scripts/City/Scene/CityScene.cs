@@ -6,7 +6,7 @@ using UnityEngine;
 [DefaultExecutionOrder(-900)]
 public class CityScene : MonoBehaviour
 {
-    public const int Seed = 13, StreetsAFrame = 12, PlotsAFrame = 40;
+    public const int Seed = 13;
     public const float OffshoreOff = 150f, ReadyAfter = 0.5f, FrameLong = 16.6f, LineWithin = 0.05f, HitchOver = 33f;
     public const int HitchesKept = 200;
     public const string Theme = "bone", SceneName = "City";
@@ -201,27 +201,46 @@ public class CityScene : MonoBehaviour
         stepping = false;
     }
 
+    public const string LaySums = "CityScene.Lay sums on a worker";
+
+    public CitySums Sums { get; private set; }
+    public int SumFrames { get; private set; }
+    public float SumSeconds { get; private set; }
+
     IEnumerator Lay()
     {
+        Step(LaySums);
+        var already = new HashSet<CityPaving.Surface>();
+        foreach (CityPaving.Surface s in System.Enum.GetValues(typeof(CityPaving.Surface)))
+            if (CityGround.CobbledAlready(s)) already.Add(s);
+        var sums = new CitySums(Plan, GroundLocal, Line, CityFaces.SeaLevel, already);
+        float began = GameClock.RealSeconds;
+        var work = System.Threading.Tasks.Task.Run(sums.Sum);
+        Stepped();
+        while (!work.IsCompleted)
+        {
+            SumFrames++;
+            LaidFrames++;
+            yield return null;
+        }
+        SumSeconds = GameClock.RealSeconds - began;
+        if (work.IsFaulted)
+        {
+            Debug.LogError("CITY its sums failed on the worker: " + work.Exception);
+            yield break;
+        }
+        Sums = sums;
+        Paving = sums.paving;
+        Blocks = sums.blocks;
+        Fronts = sums.fronts;
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY sums on a worker: {0:0} ms of work ({1}) over {2} frames, {3:0.00} s", sums.Ms, sums.Said(), SumFrames, SumSeconds));
+        Debug.Log("CITY fronts: " + sums.frontsSaid);
+        foreach (var kv in sums.cobbles) CityGround.Worked(kv.Key, kv.Value);
         Step(LayStreets);
         root = new GameObject("City of " + Plan.name).transform;
         root.SetParent(transform, false);
         root.position = new Vector3(Centre.x, 0f, Centre.y);
-        Paving = new CityPaving();
-        int n = 0;
-        foreach (var s in Plan.streets)
-        {
-            Paving.Street(s, GroundLocal, Line);
-            if (++n % StreetsAFrame == 0) { LaidFrames++; Stepped(); yield return null; Step(LayStreets); }
-        }
-        foreach (var a in Plan.areas)
-            if (a.kind == "market") Paving.Earth(a, GroundLocal, CityPaving.Reach(Plan, a, GroundLocal, CityFaces.SeaLevel));
-            else Paving.Square(a, GroundLocal);
-        foreach (var e in Plan.waterfront) Paving.DoorQuay(e, GroundLocal);
-        Paving.Open(Plan, GroundLocal);
-        LaidFrames++;
         Stepped();
-        yield return null;
         Step(LayGround);
         foreach (var k in Paving.skins.Values) CityGround.Draw(root, k, Plan.theme.id);
         LaidFrames++;
@@ -233,53 +252,31 @@ public class CityScene : MonoBehaviour
         LaidFrames++;
         Stepped();
         yield return null;
-        Step(LayPlots);
-        Blocks = new CityBlocks();
-        float sea = CityFaces.SeaLevel;
-        n = 0;
-        foreach (var p in Plan.plots)
-        {
-            Blocks.Add(p, GroundLocal, sea, Plan.slip);
-            if (++n % PlotsAFrame == 0) { LaidFrames++; Stepped(); yield return null; Step(LayPlots); }
-        }
-        Stepped();
-        Step(LayFronts);
-        using (Cost.Of("CityScene.Lay market"))
-        {
-            Blocks.Market(Plan, GroundLocal);
-            Paving.MarketFloor(Blocks.marketAt, Blocks.marketFront, Blocks.marketWide, Blocks.marketDeep, GroundLocal);
-            if (Paving.skins.TryGetValue(CityPaving.Surface.Square, out var floorSkin)) CityGround.Draw(root, floorSkin, Plan.theme.id);
-        }
-        using (Cost.Of("CityScene.Lay door paths"))
-        {
-            Paving.DoorPaths(Plan, Blocks.Doors(), GroundLocal);
-            if (Paving.skins.TryGetValue(CityPaving.Surface.Path, out var pathSkin)) CityGround.Draw(root, pathSkin, Plan.theme.id);
-        }
-        Fronts = new CityFronts();
-        using (Cost.Of("CityFronts.Lay")) Fronts.Lay(Plan, Blocks, GroundLocal, sea, Paving.paths);
-        Debug.Log("CITY fronts: " + Fronts.Said());
-        LaidFrames++;
-        Stepped();
-        yield return null;
         Step(LayBuildings);
-        CityHouses.Blocks(root, Plan, Blocks);
+        CityHouses.Blocks(root, Plan, Blocks, sums.houses);
         LaidFrames++;
         Stepped();
         yield return null;
         Step(LaySigns);
-        SignsLaid = CityHouses.Signs(root, Plan, GroundLocal, letters);
+        SignsLaid = CityHouses.Signs(root, Plan, GroundLocal, letters, sums.signs);
+        CityHouses.SignsMoved = sums.signsMoved;
+        CityHouses.SignsLeftOut = sums.signsLeftOut;
         LaidFrames++;
         Stepped();
         yield return null;
         Step(LayFurniture);
-        Furniture = new CityFurniture();
-        Furniture.Lay(Plan, GroundLocal, Blocks.kept, Blocks.stallsHeld, Blocks.Doors());
+        Furniture = sums.furniture;
         Furniture.Draw(root);
         Lamps = gameObject.AddComponent<CityLamps>();
         Lamps.Lay(root, Furniture.placed, GroundLocal, glow);
         Smokes = Smoke();
         LaidFrames++;
         Stepped();
+        Done();
+    }
+
+    void Done()
+    {
         Step(LayPeople);
         Debug.Log("CITY street furniture: " + Furniture.Said());
         var plan = Plan;

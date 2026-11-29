@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 // The city's ground drawn (C38): each of CityPaving's skins made a mesh under the city's root in the building kit's look for its surface (paved streets and squares in stone, lanes in trodden earth), lying on the island's own ground and its collider, so no collider of its own; in the bone city its streets, lanes, square and door paths are bone cobbles, a picture made from numbers (BoneCobbles, C51: the paved streets fine, the main street's worn middle smoother, the lanes coarse, their worn middles smooth, the paths sparse; C53: the play greens beaten bone sand and the open plots worn earth) laid over BoneCobbles.Metres; the quay a deck at the plan's freeboard over the sea, solid (a box collider) in the dark of a doorway's opening, its top laid in slats across it in the deck's look, each a dressed slat drawn as its box (a rib look's long box is otherwise drawn as a rib tapering to its tip), with gaps between that show that dark (Slats, C71: it was one box in the deck's averaged colour, no planking seen; over the pier's pale look the joints barely read), on piles to the bed; the plan's waterfront (C41, CityPlan.waterfront): a stone wall along each quay stretch's sea edge from under the bed to its top and bollards at its moorings, and the stretch's fill built solid in stone from under the ground to its top across its width (C43: the ground's grid sags a walled fill narrower than its cells, Banks.Masonry), and a boardwalk stretch a deck at its heights on posts, slatted as the quay, each solid.
@@ -59,14 +60,26 @@ public static class CityGround
     };
 
     public const int CobbleSeed = 151;
-    static readonly System.Collections.Generic.Dictionary<CityPaving.Surface, Material> cobbled = new();
+    static readonly Dictionary<CityPaving.Surface, Material> cobbled = new();
+
+    static readonly Dictionary<CityPaving.Surface, Color32[]> worked = new();
+
+    public static bool CobbledAlready(CityPaving.Surface s) => cobbled.TryGetValue(s, out var m) && m != null;
+
+    public static Color32[] CobblesWorked(string theme, CityPaving.Surface s) => theme == "bone" && CobblesOf(s) is { } rough ? BoneCobbles.Pixels(rough, CobbleSeed + (int)s) : null;
+
+    public static void Worked(CityPaving.Surface s, Color32[] pixels)
+    {
+        if (pixels != null) worked[s] = pixels;
+    }
 
     static Material Cobbled(Material from, CityPaving.Surface s, BoneCobbles.Rough rough)
     {
         if (from == null) return null;
         if (cobbled.TryGetValue(s, out var m) && m != null) return m;
         var tex = new Texture2D(BoneCobbles.Size, BoneCobbles.Size, TextureFormat.RGBA32, true) { name = "Bone cobbles, " + s, wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Trilinear, anisoLevel = 4 };
-        tex.SetPixels32(BoneCobbles.Pixels(rough, CobbleSeed + (int)s));
+        tex.SetPixels32(worked.TryGetValue(s, out var px) ? px : BoneCobbles.Pixels(rough, CobbleSeed + (int)s));
+        worked.Remove(s);
         tex.Apply(true, true);
         m = new Material(from) { name = from.name + " (bone cobbles)" };
         m.SetTexture("_BaseMap", tex);

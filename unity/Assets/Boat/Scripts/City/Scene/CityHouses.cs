@@ -39,83 +39,143 @@ public static class CityHouses
 
     public static int thinned;
 
-    public static void Blocks(Transform root, CityPlan plan, CityBlocks blocks)
+    public sealed class HouseTile
     {
-        thinned = 0;
-        var houses = new GameObject("Buildings").transform;
-        houses.SetParent(root, false);
+        public Vector3 at;
+        public readonly KitMesh near = new() { leavesApart = true }, far = new() { plainBones = true, leavesWithin = true }, walkedInto = new() { plainBones = true, leavesApart = true };
+        public int kits;
+    }
+
+    public sealed class Tiled
+    {
+        public readonly List<HouseTile> tiles = new();
+        public int thinned;
+    }
+
+    public static Tiled TilesOf(CityBlocks blocks)
+    {
+        var made = new Tiled();
+        var tiles = new Dictionary<long, HouseTile>();
+        foreach (var k in blocks.kits)
+        {
+            long key = ((long)Mathf.FloorToInt(k.corner.x / BonesTile) << 32) ^ (uint)Mathf.FloorToInt(k.corner.z / BonesTile);
+            if (!tiles.TryGetValue(key, out var t))
+            {
+                tiles[key] = t = new HouseTile();
+                made.tiles.Add(t);
+            }
+            t.at += k.corner;
+            t.kits++;
+            if (k.WalkedInto) t.walkedInto.Add(k.recipe, k.corner, k.turn, k.mirrored);
+            t.near.Add(k.recipe, k.corner, k.turn, k.mirrored);
+            if (k.recipe.role != BuildingRole.Furniture || BoneWall.Part(k.recipe.type) != null) t.far.Add(k.recipe, k.corner, k.turn, k.mirrored);
+            else made.thinned += k.recipe.near.Count;
+        }
+        foreach (var t in made.tiles) t.at /= Mathf.Max(1, t.kits);
+        return made;
+    }
+
+    public static Transform Houses(Transform root) => Child(root, "Buildings");
+
+    public static Transform Child(Transform parent, string name)
+    {
+        var t = new GameObject(name).transform;
+        t.SetParent(parent, false);
+        return t;
+    }
+
+    public static void Plain(Transform houses, CityPlan plan, CityBlocks blocks)
+    {
         var wall = ColourOf(plan, plan.materials.wall, new Color(0.8f, 0.76f, 0.68f));
         var roof = ColourOf(plan, plan.materials.roof, new Color(0.45f, 0.36f, 0.24f));
         Drawn(houses, "Walls", blocks.walls, Painted("Stone", wall));
         Drawn(houses, "Roofs", blocks.roofs, Painted("Thatch", roof));
         Drawn(houses, "Doors", blocks.doors, Painted("Opening", new Color(0.07f, 0.055f, 0.04f)));
-        if (blocks.cradle.vertices.Count > 0)
-        {
-            Drawn(houses, "The ship's cradle", blocks.cradle, KitPaints.Of("Log"));
-        }
+        if (blocks.cradle.vertices.Count > 0) Drawn(houses, "The ship's cradle", blocks.cradle, KitPaints.Of("Log"));
+    }
+
+    public static void Tile(Transform all, KitMesh near, KitMesh far)
+    {
+        var tile = Child(all, "Tile");
+        var nearDrawn = KitDrawn.Draw(tile, "Near", near, false).GetComponentsInChildren<Renderer>();
+        var farDrawn = KitDrawn.Draw(tile, "Far", far, false).GetComponentsInChildren<Renderer>();
+        Lods(tile, nearDrawn, farDrawn);
+    }
+
+    public static void Lods(Transform tile, Renderer[] near, Renderer[] far)
+    {
+        var lod = tile.GetComponent<LODGroup>();
+        if (lod == null) lod = tile.gameObject.AddComponent<LODGroup>();
+        lod.SetLODs(near == null ? new[] { new LOD(BonesFarOver, far) } : new[] { new LOD(BonesNearOver, near), new LOD(BonesFarOver, far) });
+        lod.RecalculateBounds();
+    }
+
+    public static void WalkedInto(Transform all, KitMesh walkedInto)
+    {
+        if (walkedInto.Triangles <= 0) return;
+        foreach (var r in KitDrawn.Draw(all, "Open buildings, solid", walkedInto, true).GetComponentsInChildren<Renderer>())
+            r.enabled = false;
+    }
+
+    public static void Blocks(Transform root, CityPlan plan, CityBlocks blocks, Tiled tiled = null)
+    {
+        tiled ??= TilesOf(blocks);
+        thinned = tiled.thinned;
+        var houses = Houses(root);
+        Plain(houses, plan, blocks);
         if (blocks.kits.Count > 0)
         {
-            var all = new GameObject("Buildings from their recipes").transform;
-            all.SetParent(houses, false);
-            var tiles = new Dictionary<long, (KitMesh near, KitMesh far)>();
-            var walkedInto = new KitMesh { plainBones = true, leavesApart = true };
-            foreach (var k in blocks.kits)
+            var all = Child(houses, "Buildings from their recipes");
+            foreach (var t in tiled.tiles)
             {
-                if (k.WalkedInto) walkedInto.Add(k.recipe, k.corner, k.turn, k.mirrored);
-                long key = ((long)Mathf.FloorToInt(k.corner.x / BonesTile) << 32) ^ (uint)Mathf.FloorToInt(k.corner.z / BonesTile);
-                if (!tiles.TryGetValue(key, out var t)) tiles[key] = t = (new KitMesh { leavesApart = true }, new KitMesh { plainBones = true, leavesWithin = true });
-                t.near.Add(k.recipe, k.corner, k.turn, k.mirrored);
-                if (k.recipe.role != BuildingRole.Furniture || BoneWall.Part(k.recipe.type) != null) t.far.Add(k.recipe, k.corner, k.turn, k.mirrored);
-                else thinned += k.recipe.near.Count;
+                Tile(all, t.near, t.far);
+                WalkedInto(all, t.walkedInto);
             }
-            foreach (var t in tiles.Values)
-            {
-                var tile = new GameObject("Tile").transform;
-                tile.SetParent(all, false);
-                var near = KitDrawn.Draw(tile, "Near", t.near, false).GetComponentsInChildren<Renderer>();
-                var far = KitDrawn.Draw(tile, "Far", t.far, false).GetComponentsInChildren<Renderer>();
-                var lod = tile.gameObject.AddComponent<LODGroup>();
-                lod.SetLODs(new[] { new LOD(BonesNearOver, near), new LOD(BonesFarOver, far) });
-                lod.RecalculateBounds();
-            }
-            if (walkedInto.Triangles > 0)
-                foreach (var r in KitDrawn.Draw(all, "Open buildings, solid", walkedInto, true).GetComponentsInChildren<Renderer>())
-                    r.enabled = false;
         }
-        var solid = new GameObject("Buildings, solid").transform;
-        solid.SetParent(houses, false);
-        foreach (var (k, boxes) in blocks.held)
+        Solid(houses, blocks);
+    }
+
+    public static void Solid(Transform houses, CityBlocks blocks)
+    {
+        var solid = Solids(houses);
+        foreach (var (k, boxes) in blocks.held) Shell(solid, blocks, k, boxes);
+        foreach (var b in blocks.blocks) Block(solid, b);
+    }
+
+    public static Transform Solids(Transform houses) => Child(houses, "Buildings, solid");
+
+    public static void Shell(Transform solid, CityBlocks blocks, int k, List<(Vector3 centre, Vector3 size, Quaternion turn)> boxes)
+    {
+        var laid = blocks.kits[k];
+        var go = new GameObject("Shell, " + laid.recipe.type);
+        go.transform.SetParent(solid, false);
+        go.transform.localPosition = laid.corner;
+        go.transform.localRotation = laid.turn;
+        foreach (var (centre, size, turn) in boxes)
         {
-            var laid = blocks.kits[k];
-            var go = new GameObject("Shell, " + laid.recipe.type);
-            go.transform.SetParent(solid, false);
-            go.transform.localPosition = laid.corner;
-            go.transform.localRotation = laid.turn;
-            foreach (var (centre, size, turn) in boxes)
+            if (turn == Quaternion.identity)
             {
-                if (turn == Quaternion.identity)
-                {
-                    var c = go.AddComponent<BoxCollider>();
-                    c.center = centre;
-                    c.size = size;
-                    continue;
-                }
-                var tilted = new GameObject("Ramp");
-                tilted.transform.SetParent(go.transform, false);
-                tilted.transform.localPosition = centre;
-                tilted.transform.localRotation = turn;
-                tilted.AddComponent<BoxCollider>().size = size;
+                var c = go.AddComponent<BoxCollider>();
+                c.center = centre;
+                c.size = size;
+                continue;
             }
+            var tilted = new GameObject("Ramp");
+            tilted.transform.SetParent(go.transform, false);
+            tilted.transform.localPosition = centre;
+            tilted.transform.localRotation = turn;
+            tilted.AddComponent<BoxCollider>().size = size;
         }
-        foreach (var b in blocks.blocks)
-        {
-            if (b.open) continue;
-            var go = new GameObject("Block");
-            go.transform.SetParent(solid, false);
-            go.transform.localPosition = b.centre;
-            go.transform.localRotation = Quaternion.Euler(0f, b.yaw, 0f);
-            go.AddComponent<BoxCollider>().size = b.size;
-        }
+    }
+
+    public static void Block(Transform solid, CityBlocks.Block b)
+    {
+        if (b.open) return;
+        var go = new GameObject("Block");
+        go.transform.SetParent(solid, false);
+        go.transform.localPosition = b.centre;
+        go.transform.localRotation = Quaternion.Euler(0f, b.yaw, 0f);
+        go.AddComponent<BoxCollider>().size = b.size;
     }
 
     static Material lettered;
@@ -180,17 +240,29 @@ public static class CityHouses
         return false;
     }
 
-    public static int Signs(Transform root, CityPlan plan, System.Func<Vector2, float> ground, Material letters)
+    public readonly struct SignAt
+    {
+        public readonly string name;
+        public readonly Vector2 at, along;
+        public readonly float foot;
+
+        public SignAt(string name, Vector2 at, Vector2 along, float foot)
+        {
+            this.name = name;
+            this.at = at;
+            this.along = along;
+            this.foot = foot;
+        }
+    }
+
+    public static List<SignAt> SignSpots(CityPlan plan, System.Func<Vector2, float> ground)
     {
         SignsMoved = SignsLeftOut = 0;
+        var spots = new List<SignAt>();
         var bounds = StreetBounds(plan);
-        var signs = new GameObject("Street signs").transform;
-        signs.SetParent(root, false);
-        var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         var byName = new Dictionary<string, CityStreet>();
         foreach (var s in plan.streets)
             if (s.name != null && !byName.ContainsKey(s.name)) byName[s.name] = s;
-        int n = 0;
         foreach (var sign in plan.signs)
         {
             if (sign.on != "street corner" || !byName.TryGetValue(sign.words, out var street)) continue;
@@ -208,39 +280,59 @@ public static class CityHouses
                 SignsLeftOut++;
                 continue;
             }
-            float foot = ground(at);
-            var post = new GameObject("Sign, " + street.name).transform;
-            post.SetParent(signs, false);
-            post.localPosition = new Vector3(at.x, foot, at.y);
-            post.localRotation = Quaternion.LookRotation(new Vector3(along.x, 0f, along.y));
-            KitDrawn.Post(post, post.position, post.position + Vector3.up * (SignHigh + BoardHigh * 0.5f), 0.1f, KitPaints.Of("Pole"));
-            float wide = Mathf.Max(BoardLeast, street.name.Length * LetterWide + 0.3f);
-            var board = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            board.name = "Board";
-            Object.Destroy(board.GetComponent<Collider>());
-            board.transform.SetParent(post, false);
-            board.transform.localPosition = new Vector3(-wide * 0.5f + 0.05f, SignHigh, 0f);
-            board.transform.localScale = new Vector3(wide, BoardHigh, 0.05f);
-            var plank = KitPaints.Of("WornPlank");
-            if (plank != null) board.GetComponent<MeshRenderer>().sharedMaterial = plank;
-            for (int face = 0; face < 2; face++)
-            {
-                var t = new GameObject("Lettering").AddComponent<TextMesh>();
-                t.transform.SetParent(post, false);
-                t.transform.localPosition = new Vector3(-wide * 0.5f + 0.05f, SignHigh, face == 0 ? -0.03f : 0.03f);
-                t.transform.localRotation = Quaternion.Euler(0f, face == 0 ? 0f : 180f, 0f);
-                t.font = font;
-                t.fontSize = 64;
-                t.characterSize = Letters;
-                t.anchor = TextAnchor.MiddleCenter;
-                t.alignment = TextAlignment.Center;
-                t.color = new Color(0.08f, 0.06f, 0.04f);
-                t.text = street.name;
-                t.GetComponent<MeshRenderer>().sharedMaterial = Lettered(font, letters);
-            }
-            n++;
+            spots.Add(new SignAt(street.name, at, along, ground(at)));
         }
+        return spots;
+    }
+
+    public static Transform SignsRoot(Transform root) => Child(root, "Street signs");
+
+    public static void Sign(Transform signs, SignAt s, Material letters)
+    {
+        var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        var post = new GameObject("Sign, " + s.name).transform;
+        post.SetParent(signs, false);
+        post.localPosition = new Vector3(s.at.x, s.foot, s.at.y);
+        post.localRotation = Quaternion.LookRotation(new Vector3(s.along.x, 0f, s.along.y));
+        KitDrawn.Post(post, post.position, post.position + Vector3.up * (SignHigh + BoardHigh * 0.5f), 0.1f, KitPaints.Of("Pole"));
+        float wide = Mathf.Max(BoardLeast, s.name.Length * LetterWide + 0.3f);
+        var board = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        board.name = "Board";
+        Object.Destroy(board.GetComponent<Collider>());
+        board.transform.SetParent(post, false);
+        board.transform.localPosition = new Vector3(-wide * 0.5f + 0.05f, SignHigh, 0f);
+        board.transform.localScale = new Vector3(wide, BoardHigh, 0.05f);
+        var plank = KitPaints.Of("WornPlank");
+        if (plank != null) board.GetComponent<MeshRenderer>().sharedMaterial = plank;
+        for (int face = 0; face < 2; face++)
+        {
+            var t = new GameObject("Lettering").AddComponent<TextMesh>();
+            t.transform.SetParent(post, false);
+            t.transform.localPosition = new Vector3(-wide * 0.5f + 0.05f, SignHigh, face == 0 ? -0.03f : 0.03f);
+            t.transform.localRotation = Quaternion.Euler(0f, face == 0 ? 0f : 180f, 0f);
+            t.font = font;
+            t.fontSize = 64;
+            t.characterSize = Letters;
+            t.anchor = TextAnchor.MiddleCenter;
+            t.alignment = TextAlignment.Center;
+            t.color = new Color(0.08f, 0.06f, 0.04f);
+            t.text = s.name;
+            t.GetComponent<MeshRenderer>().sharedMaterial = Lettered(font, letters);
+        }
+    }
+
+    public static void SignsLettered()
+    {
+        var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         if (lettered != null) lettered.SetTexture("_BaseMap", font.material.mainTexture);
-        return n;
+    }
+
+    public static int Signs(Transform root, CityPlan plan, System.Func<Vector2, float> ground, Material letters, List<SignAt> spots = null)
+    {
+        spots ??= SignSpots(plan, ground);
+        var signs = SignsRoot(root);
+        foreach (var s in spots) Sign(signs, s, letters);
+        SignsLettered();
+        return spots.Count;
     }
 }

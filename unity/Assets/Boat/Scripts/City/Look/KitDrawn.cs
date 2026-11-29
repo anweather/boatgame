@@ -8,25 +8,34 @@ public static class KitDrawn
 
     public static Transform Draw(Transform parent, string name, KitMesh mesh, bool solid)
     {
+        var root = Root(parent, name);
+        foreach (var k in mesh.skins) Skin(root, name, k, solid);
+        return root;
+    }
+
+    public static Transform Root(Transform parent, string name)
+    {
         var root = new GameObject(name).transform;
         root.SetParent(parent, false);
-        foreach (var k in mesh.skins)
-        {
-            if (k.vertices.Count == 0) continue;
-            var go = new GameObject(k.look);
-            go.transform.SetParent(root, false);
-            var m = new Mesh { name = name + ", " + k.look, indexFormat = k.vertices.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
-            m.SetVertices(k.vertices);
-            m.SetNormals(k.normals);
-            m.SetTriangles(k.triangles, 0);
-            m.RecalculateBounds();
-            go.AddComponent<MeshFilter>().sharedMesh = m;
-            var drawn = go.AddComponent<MeshRenderer>();
-            drawn.sharedMaterial = Material(k.look);
-            if (k.look.EndsWith(KitMesh.Indoors)) drawn.renderingLayerMask = IndoorLayer(k.look);
-            if (solid) go.AddComponent<MeshCollider>().sharedMesh = m;
-        }
         return root;
+    }
+
+    public static MeshRenderer Skin(Transform root, string name, KitMesh.Skin k, bool solid)
+    {
+        if (k.vertices.Count == 0) return null;
+        var go = new GameObject(k.look);
+        go.transform.SetParent(root, false);
+        var m = new Mesh { name = name + ", " + k.look, indexFormat = k.vertices.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
+        m.SetVertices(k.vertices);
+        m.SetNormals(k.normals);
+        m.SetTriangles(k.triangles, 0);
+        m.RecalculateBounds();
+        go.AddComponent<MeshFilter>().sharedMesh = m;
+        var drawn = go.AddComponent<MeshRenderer>();
+        drawn.sharedMaterial = Material(k.look);
+        if (k.look.EndsWith(KitMesh.Indoors)) drawn.renderingLayerMask = IndoorLayer(k.look);
+        if (solid) go.AddComponent<MeshCollider>().sharedMesh = m;
+        return drawn;
     }
 
     static readonly Dictionary<Texture, Color> means = new();

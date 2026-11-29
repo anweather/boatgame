@@ -105,6 +105,8 @@ public static class GameClock
 
     public static float RealSeconds => UnityEngine.Time.realtimeSinceStartup;
 
+    public static double WorkerSeconds => System.Diagnostics.Stopwatch.GetTimestamp() / (double)System.Diagnostics.Stopwatch.Frequency;
+
     public static float CatchUpAtMost => UnityEngine.Time.maximumDeltaTime;
 
     public static bool Scripted => SourceKind == Kind.Scripted;
