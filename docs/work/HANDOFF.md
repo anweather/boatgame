@@ -191,6 +191,15 @@ All ADRs are in `docs/design/adr/` (index `docs/design/DECISIONS.md`). The ones 
   each other's door pushes (C77, `net.mjs citytwo`; the pennant check still fails while the city is laid, its cause
   the lay's long frames, C76); a fog bank's grey wall fades at its sides and top (B352). Not yet: the city's lay
   without long frames (C76, blocked with its costs measured). Build `unity/Builds/Boat-sail-to-city-2026-11-30b.zip`.
+- **The batch of 2026-11-30c on `integrate/core-waiting-2026-11-29`** (C78, C79, C81, T121; C76 done by them): a great
+  city is laid with no long frame of its own: its sums on a worker once its island is made (C78), its meshes, colliders
+  and objects made a few a frame within 4 ms, nearest the eye first, its far shape first (C79; Mawas's longest lay frame
+  2.5 s to a 7.2 ms job, Rik's 2.4 s to 4.6 ms; the frames over 33 ms left while sailing in are the game's own at four
+  times); a load at the city 30.4 s to 27.9 s, 22.4 of it the island made after the load puts the world on the city's
+  seed (covering it is the user's question); the quay's bollards at both its edges where a painter reaches, and the
+  stay's walk reaches the market (C81); no measurer's start option falls back to the player's folder and the `own-saves`
+  guard holds every tool that starts a build to `startGame`/`runGame` (T121). Build
+  `unity/Builds/Boat-sail-to-city-2026-11-30c.zip`.
 - **Waiting to merge, on branches:** `task/F11-the-sky-from-the-sky` (the night sea no brighter than its sky: night mended,
   three views fail that passed; the user's to judge on the pictures); the world-design session's
   `origin/claude/boat-game-gameplay-loop-kdgtlr` (the loop and navigation prototypes, the economy's tasks K22 to K26 and
