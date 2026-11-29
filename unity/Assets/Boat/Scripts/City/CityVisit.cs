@@ -48,6 +48,18 @@ public class CityVisit : MonoBehaviour
     }
 
     public bool Ashore { get; private set; }
+    public int Jumps { get; private set; }
+    public string JumpsSaid { get; private set; } = "";
+    public const int SaidJumps = 6;
+
+    static string Under(Sailor s)
+    {
+        string state = s.Aboard ? "aboard" : s.Swimming ? "swimming" : "on its feet";
+        var from = s.transform.position + Vector3.up * 0.5f;
+        return Physics.Raycast(from, Vector3.down, out var hit, 3f, ~0, QueryTriggerInteraction.Ignore)
+            ? string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0} on {1} at {2:0.00}", state, hit.collider.name, hit.point.y)
+            : state + " over nothing";
+    }
 
     IEnumerator StepAshore(CityScene c, Boat b)
     {
@@ -71,17 +83,22 @@ public class CityVisit : MonoBehaviour
         s.TestLook(() => aim);
         s.TestMove(Vector2.up);
         float until = GameClock.Time + AshoreWithin, jump = 0f;
+        var jumps = new System.Text.StringBuilder();
+        Jumps = 0;
         while (GameClock.Time < until && !OnQuay(c, s, sea))
         {
             Film();
-            if ((s.Aboard || s.Swimming) && GameClock.Reached(jump))
+            if (!s.InAir && GameClock.Reached(jump))
             {
+                if (Jumps < SaidJumps) jumps.Append(Jumps == 0 ? "" : ", ").Append(Under(s));
                 s.TestJump();
+                Jumps++;
                 jump = GameClock.Time + 0.7f;
             }
             yield return null;
         }
         Ashore = OnQuay(c, s, sea);
+        JumpsSaid = Jumps + " jumps, from " + jumps;
         s.TestMove(Vector2.zero);
         float look = GameClock.Time + 2f;
         var inland = c.World(new Vector3(c.Plan.centre.x, c.GroundLocal(c.Plan.centre) + 1.7f, c.Plan.centre.y));
@@ -192,7 +209,7 @@ public class CityVisit : MonoBehaviour
             yield return StepAshore(city, raft);
             ScreenCapture.CaptureScreenshot(Path.Combine(folder, "sail-in-ashore.png"));
             yield return Wait(1f);
-            Say("SAIL IN " + (Ashore ? "stepped onto the quay" : "NOT ashore") + string.Format(System.Globalization.CultureInfo.InvariantCulture, " from the {0} laid alongside it, {1:0.0} minutes after the jump", raft.design.name, (GameClock.Time - began) / 60f) + (filmed > 0 ? "; " + filmed + " pictures filmed" : ""));
+            Say("SAIL IN " + (Ashore ? "stepped onto the quay" : "NOT ashore") + string.Format(System.Globalization.CultureInfo.InvariantCulture, " from the {0} laid alongside it, {1:0.0} minutes after the jump ({2})", raft.design.name, (GameClock.Time - began) / 60f, JumpsSaid) + (filmed > 0 ? "; " + filmed + " pictures filmed" : ""));
             var me = Sailor.Mine;
             if (!Ashore && me != null) Say(string.Format(System.Globalization.CultureInfo.InvariantCulture, "SAIL IN the player at ({0:0.0}, {1:0.00}, {2:0.0}), {3}, the quay's deck at {4:0.00}", me.transform.position.x, me.transform.position.y, me.transform.position.z, me.Aboard ? "aboard" : me.Swimming ? "swimming" : "on their feet", CityPaving.QuayDeck(Sea.Instance != null ? Sea.Instance.level : 0f)));
             if (CityStay.Asked && me != null && !me.Aboard && !me.Swimming) yield return CityStay.Saving(folder, city, raft, Film);

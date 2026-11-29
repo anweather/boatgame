@@ -149,6 +149,29 @@ public class CitiesInWorld : MonoBehaviour
 
     public void PutOnSeed(int seed) => OnSeed(seed);
 
+    public const float NamedWithin = 6000f;
+
+    public void Prepare(int seed, Vector3 at)
+    {
+        if (!enabled || !(IslandPlan.Source is MadeIslands made)) return;
+        made.Prepare(seed, new Vector2(at.x, at.z), NamedWithin);
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY the saved game's city island on seed {0} made ahead on a worker, in case it is loaded", seed));
+    }
+
+    public static string CityNear(int seed, Vector3 at, out int key)
+    {
+        key = -1;
+        return IslandPlan.Source is MadeIslands made ? made.CityNameNear(seed, new Vector2(at.x, at.z), NamedWithin, out key) : null;
+    }
+
+    public string IslandSaid(int seed, int key, double since)
+    {
+        var made = IslandPlan.Source as MadeIslands;
+        string said = made != null && key >= 0 ? made.TookSaid(seed, key, since) + "; " + made.JobsSaid(since, GameClock.WorkerSeconds) : "no made island";
+        if (raised != null && raised.makingTo > 0.0) said += string.Format(System.Globalization.CultureInfo.InvariantCulture, "; its ground and plants made {0:0.0} to {1:0.0} s ({2:0.0} s)", raised.makingFrom - since, raised.makingTo - since, raised.makingTo - raised.makingFrom);
+        return said;
+    }
+
     public static string PlanHash(CityPlan plan)
     {
         if (plan == null) return "none";

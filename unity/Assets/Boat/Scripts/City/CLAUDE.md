@@ -737,6 +737,15 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
   sent. The doors are the host's (C64): a push or a swing names a doorway by its number only, so it is lost on a machine
   whose city is not laid (the host's too: a joiner's push at the city while the host is away from it goes nowhere), and a
   hand's swing is forgotten when the city is let go (the people's day sets every door again on the next lay).
+  **Since C80** a push names its city too (`CityScene.Centre`, `Shared.Send.Door(city, ...)`): a machine whose doors
+  there are not made (its city not laid, or laid but its doors not yet made) keeps the swing (`World/KeptDoors`, plain:
+  the last swing of a doorway by its city, `KeptDoorsTests`; `Shared.DoorsKept`, `Shared.DoorAsked`, `DoorShown`), the
+  host tells the other machines as it would, and once that city's doors are made there it takes them
+  (`CityIndoorsShown.TakeKept`, `CITY DOOR n open, as swung while ...`), so a joiner's push reaches a host who is
+  elsewhere and holds until the day next changes that door, as any hand's swing. `make/net.mjs <folder> 620 local
+  cityaway` (`CityDoorsTwo`'s `-city-doors-away`): after citytwo's ten rounds the host is carried 6 km off the quay's end
+  until its city is let go, the joiner pushes ten more home doors, the host comes back, and both say those doors
+  (`reports.cityAway`).
 - **Moored at the quay (C75, C81):** once a city laid in the world is laid, `CitiesInWorld.LayPosts` puts a `Bollard` on
   each of its drawn bollards (`CityFurniture.placed` of kind `bollard`, its head `PostHead` 0.85 m over what lies under
   it), numbered from `Bollard.FirstNumbered` (10,000) in that order, so a city laid or let go never moves the village's
@@ -750,7 +759,9 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
   bollard stands in each gap. Mawas: 18 bollards, 10 on the quay (at 1.5, 9.6, 15.8, 22.0 and 28.2 m along, 0.35 m in
   from each edge, 1.50 m over the sea), 8 at its quay landings 0.61 to 1.25 m over the sea, one left out (0.05 m under);
   Rik: 19, 10 on the quay as Mawas's (the first on its seaward edge slid to 7.5 m along, off a way), 9 at its landings 0.97
-  to 13.12 m over the sea (two on its cliffs' tops, 7.87 and 13.12 m, out of any boat's reach).
+  to 13.12 m over the sea (two on its cliffs' tops, 7.87 and 13.12 m, out of any boat's reach). Since C82 (the user:
+  "Leave them out") a bollard whose ground stands more than `BollardHighest` (2 m) over the sea is left out too
+  (`outOfReach`, said in `CITY street furniture`).
   **Saved and loaded there:** save version 24 (`../Play/CLAUDE.md`). `tools/measure/city/stay.mjs <folder> [--ship]
   [--film]` (`CityStay`, with `-sail-in-save` and then `-sail-in-loaded <folder>`): sailed in, made fast (a boat laid
   along the quay only as far as brings her bow within the painter's easy reach of the nearest post: the ship 7.7 m, 10.2

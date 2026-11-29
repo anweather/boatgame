@@ -301,11 +301,16 @@ public partial class Islands : MonoBehaviour
     static void Make(RaisedIsland b)
     {
         IslandPlan.MakingBegins();
+        b.makingFrom = GameClock.WorkerSeconds;
         try
         {
             foreach (var s in RaisingStep.ByMake) s.Make(b);
         }
-        finally { IslandPlan.MakingEnds(); }
+        finally
+        {
+            b.makingTo = GameClock.WorkerSeconds;
+            IslandPlan.MakingEnds();
+        }
     }
 
     void Raise(RaisedIsland b, bool atOnce)

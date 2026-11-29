@@ -6,7 +6,7 @@ using UnityEngine;
 // A stay at a great city in the sailing world, saved and loaded there (C75, a measurer; tools/measure/city/stay.mjs): with -sail-in-save the sail-in measure (CityVisit) makes the boat fast at the quay by the painter as a player does at the village's dock (Moor: the boat laid along the quay only so far that her bow comes within the painter's easy reach of the nearest quay post when it is out of it, as a helmsman brings her in, C81; the painter taken, the post looked at, let go), steps ashore, walks the city's way from the quay to the market (CityNetwork.Route), saves (PauseMenu.SaveNow) and writes where the boat, its tie and the player were (<folder>/saved.txt); a game started with -sail-in-loaded <folder> loads that save once its start is ready, waits for the city to be laid round the saved place (PauseMenu.AtTheCity) and says how far the boat and the player are from where they were saved, the boat's tie, and again after LoadedSettle seconds (CITY STAY lines), pictures it and quits.
 public class CityStay : MonoBehaviour
 {
-    public const string SaveFlag = "-sail-in-save", LoadedFlag = "-sail-in-loaded", SavedFile = "saved.txt";
+    public const string SaveFlag = "-sail-in-save", LoadedFlag = "-sail-in-loaded", LoadAfterFlag = "-sail-in-load-after", SavedFile = "saved.txt";
     public const float SlidWithin = 1.5f, MarketWithin = 12f, WalkFor = 240f, LoadedSettle = 10f, ReadyWithin = 120f, CityWithin = 180f;
 
     static readonly System.Globalization.CultureInfo Inv = System.Globalization.CultureInfo.InvariantCulture;
@@ -176,9 +176,19 @@ public class CityStay : MonoBehaviour
         int tied = int.Parse(saved[1], Inv);
         var standing = Read(saved[2]);
         string boatName = saved[3];
-        float ready = GameClock.Time + ReadyWithin;
-        while (GameClock.Time < ready && (Sailor.Mine == null || Islands.Instance == null || !Islands.Instance.Ready || Castaway.Instance == null || !Castaway.Instance.CanSkip)) yield return null;
-        yield return Wait(3f);
+        var args = System.Environment.GetCommandLineArgs();
+        int early = System.Array.IndexOf(args, LoadAfterFlag);
+        if (early >= 0 && early + 1 < args.Length && float.TryParse(args[early + 1], System.Globalization.NumberStyles.Float, Inv, out float after))
+        {
+            while (GameClock.RealSeconds < after || Sailor.Mine == null) yield return null;
+            Say(string.Format(Inv, "loading {0:0.0} s of real time after the start", GameClock.RealSeconds));
+        }
+        else
+        {
+            float ready = GameClock.Time + ReadyWithin;
+            while (GameClock.Time < ready && (Sailor.Mine == null || Islands.Instance == null || !Islands.Instance.Ready || Castaway.Instance == null || !Castaway.Instance.CanSkip)) yield return null;
+            yield return Wait(3f);
+        }
         var menu = FindAnyObjectByType<PauseMenu>();
         if (menu == null)
         {

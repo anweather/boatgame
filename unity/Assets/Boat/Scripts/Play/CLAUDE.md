@@ -453,6 +453,19 @@ The save itself is `SaveGame`, in the core (`../Save/CLAUDE.md`); `PauseMenu` ma
     `CitiesInWorld.Waited` lets the city be laid at 50 ms a frame, `CityScene.LoadingBudgetMs`, not 4), so the boats are
     put back alongside a laid quay and tied to its posts by number; an older save leaves the seed alone and loads as before. With the generated islands off at the load the
     seed is still put on, but no city is laid.
+    **Arriving dark (C82, the user: "Dark screen, city's name"):** while it waits the screen is black with the city's name
+    in the middle (`PauseMenu.Arriving`, the nearest great city to where the player stood, `CitiesInWorld.CityNear`, from
+    the world's sites alone, so it shows from the load's first frame) and the world's sound at `ArrivingQuiet` (0.3) of
+    the setting, so only the sea is heard, quietly; it lifts over `ArrivingLifts` (1.5 s of real time) once the city
+    stands. **The city's island made ahead (C82):** of the wait (27.9 s by raft, 28.4 by ship before), 18.4 to 18.9 s is
+    the island maker settling the city's island (its sites and the city's plan, `IslandMaker.Settle`, on its one worker;
+    4.0 s in .NET, in Mono's build about 4.6 times as long), and it begins only once the load puts the world on the
+    city's seed. So at the game's start, when the save on disk was made at a city (`PauseMenu.MakeTheSavedCityAhead`), the
+    city's island is made on a worker of its own (`CitiesInWorld.Prepare`, `MadeIslands.Prepare`; held from being let go
+    while far, `MadeIslands.held`, and not asked of the island maker's worker while it is made); a load after it is made
+    waits only for the island's raising and the city (7.8 s). `SAVE at a city` now also says when the island was asked,
+    shaped and made with its parts' seconds (`MadeIslands.TookSaid`), the island maker's worker's jobs meanwhile
+    (`JobsSaid`, by world seed) and its ground's making (`RaisedIsland.makingFrom`).
 - **A loaded raft is laid on the sea as it is now** (B227, `PauseMenu.OnTheSeaNow`): a load puts the world's
   clock back but not the shared clock the waves run on, so the raft's saved height and tilt meet another
   wave. Over open water (the ground more than `OpenWaterUnder`, 1 m, below the sea) the raft is set afloat

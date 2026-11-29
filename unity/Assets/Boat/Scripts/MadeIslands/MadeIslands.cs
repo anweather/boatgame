@@ -184,6 +184,7 @@ public sealed class MadeIslands : IIslandSource
     {
         public readonly Dictionary<Vector2Int, List<PlacedIsland>> bySquare = new();
         public WorldSites sites;
+        public int seed;
         public readonly Dictionary<int, IslandPlan> made = new();
         public readonly Dictionary<int, IslandSites> plans = new();
         public readonly Dictionary<int, IslandPlan> outlines = new();
@@ -201,6 +202,57 @@ public sealed class MadeIslands : IIslandSource
     bool background;
 
     public static System.Action<int> Making;
+
+    public static System.Func<double> Clock = () => 0.0;
+
+    readonly Dictionary<(int, int), (double asked, double coarseFrom, double coarseTo, double wholeFrom, double wholeTo)> took = new();
+
+    void Took(int seed, int key, int part)
+    {
+        double now = Clock();
+        lock (took)
+        {
+            took.TryGetValue((seed, key), out var t);
+            if (part == 0) t = (now, 0.0, 0.0, 0.0, 0.0);
+            else if (part == 1) t.coarseFrom = now;
+            else if (part == 2) t.coarseTo = now;
+            else if (part == 3) t.wholeFrom = now;
+            else t.wholeTo = now;
+            took[(seed, key)] = t;
+        }
+    }
+
+    public const int JobsKept = 400;
+    readonly List<(int seed, int key, bool whole, double from, double to, float off)> jobs = new();
+
+    public string JobsSaid(double since, double until)
+    {
+        var said = new System.Text.StringBuilder();
+        int n = 0;
+        double busy = 0.0;
+        lock (jobs)
+            foreach (var j in jobs)
+            {
+                if (j.to < since || j.from > until) continue;
+                n++;
+                busy += j.to - j.from;
+                if (j.to - j.from >= 0.2) said.AppendFormat(System.Globalization.CultureInfo.InvariantCulture, " seed {5} {0} {1} {2:0.0} to {3:0.0} s, {4:0} m off;", j.key, j.whole ? "whole" : "coarse", j.from - since, j.to - since, j.off, j.seed);
+            }
+        return string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0} jobs on the island maker's worker, {1:0.0} s of work (those of 0.2 s or more:{2})", n, busy, said);
+    }
+
+    readonly Dictionary<(int, int), (double shape, double sites, double bare, double ground)> parts = new();
+
+    public string TookSaid(int seed, int key, double since)
+    {
+        lock (took)
+        {
+            if (!took.TryGetValue((seed, key), out var t)) return "no making of it seen";
+            string made = parts.TryGetValue((seed, key), out var m) ? string.Format(System.Globalization.CultureInfo.InvariantCulture, " (its shape {0:0.0} s, its sites {1:0.0} s, the city's bare ground {2:0.0} s, its ground's tiles {3:0.0} s)", m.shape, m.sites, m.bare, m.ground) : "";
+            string At(double s) => s > 0.0 ? (s - since).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) : "-";
+            return made + string.Format(System.Globalization.CultureInfo.InvariantCulture, "asked at {0} s, its coarse shape {1} to {2} s ({3:0.0} s), whole {4} to {5} s ({6:0.0} s)", At(t.asked), At(t.coarseFrom), At(t.coarseTo), t.coarseTo - t.coarseFrom, At(t.wholeFrom), At(t.wholeTo), t.wholeTo - t.wholeFrom);
+        }
+    }
 
     public int Made => System.Threading.Volatile.Read(ref madeCount);
 
@@ -245,6 +297,9 @@ public sealed class MadeIslands : IIslandSource
                 List<int> far = null, whole = null;
                 foreach (var pair in w.placed)
                 {
+                    bool kept;
+                    lock (held) kept = held.Contains((w.seed, pair.Key));
+                    if (kept) continue;
                     float off = World.Distance(pair.Value.centre, focus) - pair.Value.recipe.Reach;
                     if (off > LetGoPast) (far ??= new List<int>()).Add(pair.Key);
                     else if (off > WholeLetGoPast && w.made.ContainsKey(pair.Key) && w.coarse.ContainsKey(pair.Key)) (whole ??= new List<int>()).Add(pair.Key);
@@ -333,7 +388,7 @@ public sealed class MadeIslands : IIslandSource
         lock (worlds)
         {
             if (worlds.TryGetValue(worldSeed, out var w)) return w;
-            w = new Laid();
+            w = new Laid { seed = worldSeed };
             var avoid = new List<Vector3>();
             foreach (var p in new[] { IslandPlan.Home(worldSeed), IslandPlan.Wreck(worldSeed), IslandPlan.Forest(worldSeed) }) avoid.Add(new Vector3(p.centre.x, p.centre.y, p.half));
             var placed = IslandLayout.All(worldSeed, avoid);
@@ -362,6 +417,68 @@ public sealed class MadeIslands : IIslandSource
                     if (p.key == key) return p;
         }
         return null;
+    }
+
+    readonly HashSet<(int, int)> held = new(), preparing = new();
+
+    public void Prepare(int worldSeed, Vector2 at, float within)
+    {
+        Task.Run(() =>
+        {
+            try
+            {
+                CityNameNear(worldSeed, at, within, out int key);
+                var w = Of(worldSeed);
+                PlacedIsland p = null;
+                foreach (var list in w.bySquare.Values)
+                    foreach (var q in list)
+                        if (q.key == key) p = q;
+                if (p == null) return;
+                lock (w)
+                {
+                    if (w.made.ContainsKey(key)) return;
+                    lock (held)
+                    {
+                        held.Add((worldSeed, key));
+                        preparing.Add((worldSeed, key));
+                    }
+                }
+                double from = Clock();
+                Took(worldSeed, key, 3);
+                IslandPlan.MakingBegins();
+                try { Make(w, p); }
+                finally
+                {
+                    IslandPlan.MakingEnds();
+                    lock (held) preparing.Remove((worldSeed, key));
+                }
+                Took(worldSeed, key, 4);
+                Prepared = (worldSeed, key);
+                lock (jobs) jobs.Add((worldSeed, key, true, from, Clock(), float.NaN));
+                IslandPlan.Changed();
+            }
+            catch (System.Exception e) { Failed = e; }
+        });
+    }
+
+    public (int seed, int key) Prepared { get; private set; } = (0, -1);
+
+    public string CityNameNear(int worldSeed, Vector2 at, float within, out int key)
+    {
+        var w = Of(worldSeed);
+        string best = null;
+        float nearest = within * within;
+        key = -1;
+        foreach (int k in w.sites.cityKeys)
+        {
+            var c = w.sites.CentreOf(k);
+            float d = (new Vector2(World.Near(c.x, at.x), c.y) - at).sqrMagnitude;
+            if (d >= nearest) continue;
+            nearest = d;
+            best = w.sites.NameOf(k);
+            key = k;
+        }
+        return best;
     }
 
     public PlacedIsland CityAt(int worldSeed, Vector2 centre, out string theme)
@@ -406,10 +523,14 @@ public sealed class MadeIslands : IIslandSource
             if (w.made.TryGetValue(p.key, out var known)) return known;
             if (background)
             {
+                bool waits;
+                lock (held) waits = preparing.Contains((w.seed, p.key));
+                if (waits) return w.outlines.TryGetValue(p.key, out var shown) ? shown : w.outlines[p.key] = Outline(p);
                 if (w.coarse.TryGetValue(p.key, out var rough)) return rough;
                 if (!w.outlines.TryGetValue(p.key, out var outline))
                 {
                     w.outlines[p.key] = outline = Outline(p);
+                    Took(w.seed, p.key, 0);
                     Ask(w, p);
                 }
                 return outline;
@@ -516,8 +637,16 @@ public sealed class MadeIslands : IIslandSource
             IslandPlan.MakingBegins();
             try
             {
+                double from = Clock();
+                Took(next.w.seed, next.p.key, next.whole ? 3 : 1);
                 if (next.whole) Make(next.w, next.p);
                 else Coarse(next.w, next.p);
+                Took(next.w.seed, next.p.key, next.whole ? 4 : 2);
+                lock (jobs)
+                {
+                    if (jobs.Count >= JobsKept) jobs.RemoveAt(0);
+                    jobs.Add((next.w.seed, next.p.key, next.whole, from, Clock(), World.Distance(next.p.centre, IslandPlan.Focus) - next.p.recipe.Reach));
+                }
             }
             catch (System.Exception e) { Failed = e; }
             finally { IslandPlan.MakingEnds(); }
@@ -555,8 +684,11 @@ public sealed class MadeIslands : IIslandSource
     IslandPlan Make(Laid w, PlacedIsland p)
     {
         Making?.Invoke(p.key);
+        double t0 = Clock();
         var shape = IslandMaker.Fitted(p.recipe, out _);
+        double t1 = Clock();
         var sites = IslandMaker.Settle(shape, w.sites.GrantOf(p), w.sites.OrderOf(p));
+        double t2 = Clock();
         var r = shape.recipe;
         var plan = new IslandPlan
         {
@@ -582,9 +714,11 @@ public sealed class MadeIslands : IIslandSource
             plan.bare = bare.Bare;
             plan.built = bare.built;
         }
+        double t3 = Clock();
         var ground = new MadeGround(shape, plan.half, step);
         if (background) ground.Warm();
         plan.made = ground;
+        lock (took) parts[(w.seed, p.key)] = (t1 - t0, t2 - t1, t3 - t2, Clock() - t3);
         lock (w)
         {
             if (w.made.TryGetValue(p.key, out var raced)) return raced;

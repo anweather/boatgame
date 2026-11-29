@@ -18,6 +18,7 @@ public static class MadeIslandsInPlay
         if (On)
         {
             MadeIslands.Use(true);
+            MadeIslands.Clock = () => GameClock.WorkerSeconds;
             MadeIslands.Making = Making;
             Debug.Log("ISLANDS made by the island maker");
         }
@@ -31,6 +32,7 @@ public static class MadeIslandsInPlay
         if (on)
         {
             MadeIslands.Use(true);
+            MadeIslands.Clock = () => GameClock.WorkerSeconds;
             MadeIslands.Making = Making;
         }
         else

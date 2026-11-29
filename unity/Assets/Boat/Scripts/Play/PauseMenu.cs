@@ -55,6 +55,7 @@ public class PauseMenu : MonoBehaviour
     IEnumerator Start()
     {
         notice = SaveGame.Refused(Store, SaveName, Format, Application.version);
+        if (notice == null) MakeTheSavedCityAhead();
         if (notice != null)
         {
             Debug.Log("SAVE refused at the start: " + notice);
@@ -413,8 +414,9 @@ public class PauseMenu : MonoBehaviour
 
     void OnGUI()
     {
-        if (!Open) return;
         using var cost = Cost.Of("PauseMenu.OnGUI");
+        DrawArriving();
+        if (!Open) return;
         if (title == null)
         {
             title = new GUIStyle(GUI.skin.label) { fontSize = 30, alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
@@ -805,14 +807,28 @@ public class PauseMenu : MonoBehaviour
         return (afloat, raft.Level(sea, afloat, turned));
     }
 
-    public const float CityWaitedFor = 120f;
+    void MakeTheSavedCityAhead()
+    {
+        var kept = SaveGame.Read(Store, SaveName, Format, out _);
+        if (kept != null && kept.SeedKept && kept.cityLaid && CitiesInWorld.Instance != null) CitiesInWorld.Instance.Prepare(kept.islandsSeed, kept.standing);
+    }
+
+    public const float CityWaitedFor = 120f, ArrivingLifts = 1.5f, ArrivingQuiet = 0.3f;
+
+    public static string Arriving { get; private set; }
+    public static float ArrivingDark { get; private set; }
+    static GUIStyle arrivingStyle;
 
     static IEnumerator AtTheCity(SaveGame save)
     {
         var cities = CitiesInWorld.Instance;
         if (!save.SeedKept || cities == null) yield break;
+        double began = GameClock.WorkerSeconds;
         if (Islands.Instance != null && Islands.Instance.seed != save.islandsSeed) cities.PutOnSeed(save.islandsSeed);
         if (!save.cityLaid || !cities.enabled) yield break;
+        Arriving = CitiesInWorld.CityNear(save.islandsSeed, save.standing, out int cityKey) ?? "";
+        ArrivingDark = 1f;
+        Quieten();
         var s = Sailor.Mine;
         float waited = 0f, raised = -1f;
         cities.Waited = true;
@@ -824,7 +840,40 @@ public class PauseMenu : MonoBehaviour
             yield return null;
         }
         cities.Waited = false;
-        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "SAVE at a city: {0} after {1:0.0} s, {2} posts; its island raised after {3:0.0} s, the city laid in {4:0.0} s", cities.LaidHere ? cities.Laid.Plan.name + " laid" : "no city laid", waited, cities.Posts, raised, raised >= 0f ? waited - raised : -1f));
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "SAVE at a city: {0} after {1:0.0} s, {2} posts; its island raised after {3:0.0} s, the city laid in {4:0.0} s; the screen dark with the name {5}; its island {6}", cities.LaidHere ? cities.Laid.Plan.name + " laid" : "no city laid", waited, cities.Posts, raised, raised >= 0f ? waited - raised : -1f, Arriving.Length > 0 ? Arriving : "(none found)", cities.IslandSaid(save.islandsSeed, cityKey, began)));
+    }
+
+    static IEnumerator Lifting()
+    {
+        float t = 0f;
+        while (t < ArrivingLifts)
+        {
+            t += Time.unscaledDeltaTime;
+            ArrivingDark = 1f - Mathf.Clamp01(t / ArrivingLifts);
+            Quieten();
+            yield return null;
+        }
+        ArrivingDark = 0f;
+        Arriving = null;
+        Quieten();
+    }
+
+    static void Quieten() => AudioListener.volume = Settings.Sound * Mathf.Lerp(1f, ArrivingQuiet, ArrivingDark);
+
+    static void DrawArriving()
+    {
+        if (ArrivingDark <= 0f) return;
+        GUI.color = new Color(0f, 0f, 0f, ArrivingDark);
+        GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture);
+        if (!string.IsNullOrEmpty(Arriving))
+        {
+            arrivingStyle ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Normal };
+            arrivingStyle.fontSize = Mathf.Max(24, Screen.height / 14);
+            arrivingStyle.normal.textColor = new Color(0.86f, 0.83f, 0.74f);
+            GUI.color = new Color(1f, 1f, 1f, ArrivingDark);
+            GUI.Label(new Rect(0, Screen.height * 0.4f, Screen.width, Screen.height * 0.2f), Arriving, arrivingStyle);
+        }
+        GUI.color = Color.white;
     }
 
     IEnumerator Loading(SaveGame save)
@@ -840,6 +889,7 @@ public class PauseMenu : MonoBehaviour
             yield return null;
         }
         yield return AtTheCity(save);
+        if (ArrivingDark > 0f) StartCoroutine(Lifting());
         // The clock and the hour.
         var pace = PaceSettings.Of(save.pace, save.weather);
         if (pace.Given) Pace.Use(pace);

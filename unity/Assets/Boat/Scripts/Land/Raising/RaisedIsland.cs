@@ -22,6 +22,7 @@ public sealed class RaisedIsland
     public readonly List<Vector2> standing = new();
 
     public Task making, baking;
+    public double makingFrom, makingTo;
     public GameObject root;
     public Renderer ground;
     public MeshCollider collider;
