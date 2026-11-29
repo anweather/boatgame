@@ -1271,6 +1271,7 @@ public static class CityLayouts
             if (plan.Count(BuildingRole.House) == had) break;
         }
         for (int again = 0; again < InfillRounds && OffCliffs(w) > 0; again++) Infill(w, house, frontage, depth, plan.Count(BuildingRole.House), want);
+        OffCliffs(w);
         CityOpen.Leave(w, house, keep);
     }
 
