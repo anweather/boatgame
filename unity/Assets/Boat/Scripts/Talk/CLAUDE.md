@@ -66,7 +66,7 @@ button, no prompt, no panel; at most two short sentences a line; the same seed, 
   `Jobs` gives the boatwright's trade to those households first), and nothing later moves them off it; last, `Even`:
   while a big works has a lower share of its crew (`ShareOf`) than another could spare one to and still have more, the
   one with the lowest share takes the nearest who fits its zone within the walk (`crewWalkMetres`, or their walk now if
-  longer), from a workplace of two or more or from their door. The 37 cities' crews 3,429 to 3,618 of 4,641; the middle
+  longer), from a workplace of two or more or from their door. The 37 cities' crews 3,429 to 3,608 of 4,641; the middle
   city's lowest share 25% to 71%; `docs/design/studies/K39/`.
 - **`AskGivers`** (K32, the owner's answer: every job comes from a person): `Board(folk, boardAsks, day, sky, stock)`
   is the board as the town's tokens: the people's own needs' asks (`Needs.Board`) and every `AskBoard` ask, each with its

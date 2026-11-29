@@ -494,7 +494,7 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
 - **Homes by the yard (K39, the owner: "shipwrights' houses by the slips"):** `CityLayouts.YardRow`, after the house rounds in `Houses`:
   up to `YardHomes` (12) house plots along the streets within `YardRowReach` (60 m) of the yard's middle, `YardRowAlong`
   (50 m) either way of the point nearest it (`CityWork.FrontAlong`'s and `HouseForms.FrontAlong`'s `to`), marked
-  `CityPlot.byYard` (laid first, it moved more of a city: Rik's homes by its great building went); then within `YardRowFar` (100 m), and where that lays none a lane
+  `CityPlot.byYard` (laid first, it moved more of a city: Rik's homes by its great building went); then within `YardRowFar` (100 m), and where that lays none a lane on dry ground (`YardLaneLowest`, kept only if homes front it)
   across the yard's head (`YardLane`); short still, the nearest houses within `YardNearest` (150 m) of its head are kept
   for it (`NearestToTheYard`). A yard home is never a green, an open plot, the inn or a shop, nor moved by a cross lane.
   The rest of the houses are as many as before (`CityOpen.Leave` opens the spare). Since C67's `OffCliffs` can leave a
