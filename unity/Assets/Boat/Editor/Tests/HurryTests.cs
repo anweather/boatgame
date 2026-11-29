@@ -233,6 +233,15 @@ public class HurryTests
     }
 
     [Test]
+    public void WaterAboardStopsTheHurryByWhatTheHullHoldsNotTheRafts()
+    {
+        Assert.AreEqual(Hurry.WaterAt, Hurry.WaterTroubles(0f), "a raft holds none");
+        Assert.AreEqual(Hurry.WaterAt, Hurry.WaterTroubles(0.8f), "a canoe's fiftieth is under the least");
+        Assert.AreEqual(457f * Hurry.WaterShare, Hurry.WaterTroubles(457f), 1e-4f);
+        Assert.Greater(Hurry.WaterTroubles(457f), 10f * Hurry.WaterAt, "a bucket or two aboard the ship does not stop her hurry");
+    }
+
+    [Test]
     public void AHullWithSidesTipsAtThirtyDegreesWhereItsDeckBeginsToSlideOneOffARaftAtTwenty()
     {
         Assert.IsTrue(Hurry.Tipped(21f));

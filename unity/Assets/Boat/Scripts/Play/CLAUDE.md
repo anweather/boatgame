@@ -179,7 +179,9 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   stands or leaves, or for a real danger (C70's rules, played since C72; the owner's "Only real dangers" and "8x on open
   sea"): `Sky.GustComing` (the gust's band, `Why.Warning`), a storm's first signs within their lead (`Why.Storm`;
   `WeatherKinds.Next`, looked at every 10 s of game time), `Boat.Aground` or a strike, a tilt over 20 degrees on a raft and 30 in a hull with sides (`Hurry.TipsAtHull`, C72: where a deck begins to slide one off, `SailorHands.slipRaft`, `slipHull`; the ship rolled past 20 fourteen times in five minutes of a light sea), the bilge
-  0.02 m3 up on its least since sitting, the mast breaking, a sheet parting or a lashing snapping (`Why.Breaking`: the
+  up on its least since sitting by `Hurry.WaterTroubles(hold)` (B351: a fiftieth of what the hull holds before she floats awash, at least
+  `WaterAt` 0.02 m3: the raft, which holds none, and the canoe, 0.80 m3, 0.02 m3; the ship, 457 m3, 9.1 m3, about 1,140 buckets; before, 0.02 m3
+  for every hull, `HurryWaterTests`), the mast breaking, a sheet parting or a lashing snapping (`Why.Breaking`: the
   craft's broken masts and parted sheets up or its beams down since the last frame), land or a reef (`IslandPlan.Height`
   over -2 m) within `Hurry.Ahead(speed)` (150 m plus 60 s at the boat's speed) along its way, another boat under way
   (not tied, not stowed, not of this craft, over `Hurrying.UnderWay` 0.3 m/s) within `Hurry.BoatStops` (200 m). A

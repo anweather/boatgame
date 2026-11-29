@@ -146,7 +146,7 @@ public class Hurrying : MonoBehaviour
         if (bilge != null)
         {
             bilgeLeast = Mathf.Min(bilgeLeast, bilge.Water);
-            if (bilge.Water - bilgeLeast > Hurry.WaterAt) return Hurry.Why.Water;
+            if (bilge.Water - bilgeLeast > Hurry.WaterTroubles(bilge.Hold)) return Hurry.Why.Water;
         }
         if (Broke(boat)) return Hurry.Why.Breaking;
         if (LandAhead(boat)) return Hurry.Why.Land;
