@@ -144,7 +144,7 @@ public class CityPassage : MonoBehaviour
         }
     }
 
-    static IEnumerator Sit()
+    public static IEnumerator Sit()
     {
         var s = Sailor.Mine;
         s.TestTake(null, Vector2.zero);
@@ -155,7 +155,7 @@ public class CityPassage : MonoBehaviour
         yield return Wait(0.6f);
     }
 
-    static IEnumerator Stand()
+    public static IEnumerator Stand()
     {
         Sailor.Mine.TestJump();
         yield return Wait(0.6f);

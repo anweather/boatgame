@@ -24,7 +24,7 @@ public class CityVisit : MonoBehaviour
 
     public const string SailInFlag = "-sail-in-measure";
     public const float SailInArrived = 30f, SailInLongest = 1800f, SailInSays = 20f, SailInTracks = 0.6f, SailInFilmEvery = 1f, AshoreWithin = 25f;
-    public const string FilmFlag = "-sail-in-film";
+    public const string FilmFlag = "-sail-in-film", HurryFlag = "-sail-in-hurry";
 
     int filmed;
     float nextFilm;
@@ -121,6 +121,13 @@ public class CityVisit : MonoBehaviour
             yield break;
         }
         Say("SAIL IN begun: " + cities.SailInSaid);
+        bool hurried = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), HurryFlag) >= 0;
+        if (hurried)
+        {
+            yield return CityPassage.Sit();
+            Say(string.Format(System.Globalization.CultureInfo.InvariantCulture, "SAIL IN sat to hurry: {0:0.00} times", GameClock.Multiplier));
+        }
+        float most = 1f;
         var pilot = raft.GetComponent<Autopilot>() ?? raft.gameObject.AddComponent<Autopilot>();
         pilot.steers = false;
         pilot.trim = true;
@@ -136,10 +143,11 @@ public class CityVisit : MonoBehaviour
             float ms = GameClock.FrameTookSeconds * 1000f;
             string parts = Cost.InAFrame(ref since, 3, 1.0, true);
             real += GameClock.FrameTookSeconds;
+            most = Mathf.Max(most, GameClock.Multiplier);
             if (ms > slowest)
             {
                 slowest = ms;
-                slowestWhen = string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0:0.0} ms {1:0} s in ({2})", ms, GameClock.Time - began, parts);
+                slowestWhen = string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0:0.0} ms {1:0} s in at {3:0.00} times ({2})", ms, GameClock.Time - began, parts, GameClock.Multiplier);
             }
             var sea = Sea.Instance;
             var to = quay - raft.transform.position;
@@ -177,8 +185,10 @@ public class CityVisit : MonoBehaviour
         yield return Wait(1f);
         var city = CitiesInWorld.Instance.Laid;
         float sailed = (GameClock.Time - began) / 60f;
+        if (hurried) Say(string.Format(System.Globalization.CultureInfo.InvariantCulture, "SAIL IN hurried at most {0:0.00} times", most));
         if (left < SailInArrived && city != null && city.Laid)
         {
+            if (hurried) yield return CityPassage.Stand();
             yield return StepAshore(city, raft);
             ScreenCapture.CaptureScreenshot(Path.Combine(folder, "sail-in-ashore.png"));
             yield return Wait(1f);

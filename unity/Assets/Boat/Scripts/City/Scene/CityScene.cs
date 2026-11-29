@@ -201,11 +201,52 @@ public class CityScene : MonoBehaviour
         stepping = false;
     }
 
-    public const string LaySums = "CityScene.Lay sums on a worker";
+    public const string LaySums = "CityScene.Lay sums on a worker", LayColliders = "CityScene.Lay colliders baked";
+    public const float BudgetMs = 4f, LoadingBudgetMs = 50f;
+    public const int BlocksAJob = 16;
 
     public CitySums Sums { get; private set; }
     public int SumFrames { get; private set; }
     public float SumSeconds { get; private set; }
+    public int MadeFrames { get; private set; }
+    public float MadeSeconds { get; private set; }
+    public int Jobs { get; private set; }
+    public float Budget => (Quickly ? LoadingBudgetMs : BudgetMs) / 1000f;
+    public bool Quickly { get; set; }
+
+    readonly struct Job
+    {
+        public readonly int phase, order;
+        public readonly float far;
+        public readonly string part;
+        public readonly System.Action make;
+
+        public Job(int phase, int order, float far, string part, System.Action make)
+        {
+            this.phase = phase;
+            this.order = order;
+            this.far = far;
+            this.part = part;
+            this.make = make;
+        }
+    }
+
+    readonly List<Job> jobs = new();
+    readonly List<(MeshCollider collider, Mesh mesh, System.Threading.Tasks.Task baked)> baking = new();
+
+    public const MeshColliderCookingOptions Cooking = MeshColliderCookingOptions.CookForFasterSimulation | MeshColliderCookingOptions.EnableMeshCleaning | MeshColliderCookingOptions.WeldColocatedVertices | MeshColliderCookingOptions.UseFastMidphase;
+
+    Vector3 EyeLocal()
+    {
+        var cam = Camera.main;
+        return cam != null ? cam.transform.position - new Vector3(Centre.x, 0f, Centre.y) : Vector3.zero;
+    }
+
+    void Add(int phase, Vector3 at, string part, System.Action make) => jobs.Add(new Job(phase, jobs.Count, (at - eye).sqrMagnitude, part, make));
+
+    void First(string part, System.Action make) => jobs.Add(new Job(-1, jobs.Count, 0f, part, make));
+
+    Vector3 eye;
 
     IEnumerator Lay()
     {
@@ -233,46 +274,170 @@ public class CityScene : MonoBehaviour
         Paving = sums.paving;
         Blocks = sums.blocks;
         Fronts = sums.fronts;
+        Furniture = sums.furniture;
+        CityHouses.SignsMoved = sums.signsMoved;
+        CityHouses.SignsLeftOut = sums.signsLeftOut;
+        CityHouses.thinned = sums.houses.thinned;
+        SignsLaid = sums.signs.Count;
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY sums on a worker: {0:0} ms of work ({1}) over {2} frames, {3:0.00} s", sums.Ms, sums.Said(), SumFrames, SumSeconds));
         Debug.Log("CITY fronts: " + sums.frontsSaid);
         foreach (var kv in sums.cobbles) CityGround.Worked(kv.Key, kv.Value);
-        Step(LayStreets);
         root = new GameObject("City of " + Plan.name).transform;
         root.SetParent(transform, false);
         root.position = new Vector3(Centre.x, 0f, Centre.y);
+        Queue(sums);
+        began = GameClock.RealSeconds;
+        int i = 0;
+        while (i < jobs.Count)
+        {
+            float from = GameClock.RealSeconds;
+            do
+            {
+                var j = jobs[i++];
+                Step(j.part);
+                j.make();
+                Stepped();
+            }
+            while (i < jobs.Count && GameClock.RealSeconds - from < Budget);
+            LaidFrames++;
+            MadeFrames++;
+            yield return null;
+        }
+        Step(LayColliders);
+        int k = 0;
+        while (k < baking.Count)
+        {
+            float from = GameClock.RealSeconds;
+            while (k < baking.Count && baking[k].baked.IsCompleted && GameClock.RealSeconds - from < Budget)
+            {
+                var (collider, mesh, _) = baking[k++];
+                collider.cookingOptions = Cooking;
+                collider.sharedMesh = mesh;
+            }
+            Stepped();
+            if (k < baking.Count)
+            {
+                LaidFrames++;
+                MadeFrames++;
+                yield return null;
+                Step(LayColliders);
+            }
+        }
         Stepped();
-        Step(LayGround);
-        foreach (var k in Paving.skins.Values) CityGround.Draw(root, k, Plan.theme.id);
-        LaidFrames++;
-        Stepped();
-        yield return null;
-        Step(LayQuay);
-        CityGround.Quay(root, Plan, CityFaces.SeaLevel, GroundLocal);
-        Waterfront = CityGround.Waterfront(root, Plan, CityFaces.SeaLevel, GroundLocal);
-        LaidFrames++;
-        Stepped();
-        yield return null;
-        Step(LayBuildings);
-        CityHouses.Blocks(root, Plan, Blocks, sums.houses);
-        LaidFrames++;
-        Stepped();
-        yield return null;
-        Step(LaySigns);
-        SignsLaid = CityHouses.Signs(root, Plan, GroundLocal, letters, sums.signs);
-        CityHouses.SignsMoved = sums.signsMoved;
-        CityHouses.SignsLeftOut = sums.signsLeftOut;
-        LaidFrames++;
-        Stepped();
-        yield return null;
-        Step(LayFurniture);
-        Furniture = sums.furniture;
-        Furniture.Draw(root);
-        Lamps = gameObject.AddComponent<CityLamps>();
-        Lamps.Lay(root, Furniture.placed, GroundLocal, glow);
-        Smokes = Smoke();
-        LaidFrames++;
-        Stepped();
+        MadeSeconds = GameClock.RealSeconds - began;
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY made a few a frame: {0} jobs and {1} colliders baked on a worker over {2} frames, {3:0.00} s, within {4:0} ms a frame", Jobs, baking.Count, MadeFrames, MadeSeconds, Budget * 1000f));
+        jobs.Clear();
+        baking.Clear();
         Done();
+    }
+
+    void Queue(CitySums sums)
+    {
+        jobs.Clear();
+        baking.Clear();
+        eye = EyeLocal();
+        string theme = Plan.theme.id;
+        foreach (var cut in sums.cuts) Add(0, cut.middle, LayGround, () => CityGround.Draw(root, cut, theme));
+        var (qf, qt) = CityPaving.QuayLine(Plan);
+        var quayAt = new Vector3((qf.x + qt.x) * 0.5f, 0f, (qf.y + qt.y) * 0.5f);
+        Add(0, quayAt, LayQuay, () => CityGround.Quay(root, Plan, CityFaces.SeaLevel, GroundLocal));
+        Add(0, quayAt, LayQuay, () => Waterfront = CityGround.Waterfront(root, Plan, CityFaces.SeaLevel, GroundLocal));
+        Transform houses = null, all = null, solid = null, signs = null, street = null;
+        First(LayBuildings, () =>
+        {
+            houses = CityHouses.Houses(root);
+            CityHouses.Plain(houses, Plan, Blocks);
+            all = CityHouses.Child(houses, "Buildings from their recipes");
+            solid = CityHouses.Solids(houses);
+            signs = CityHouses.SignsRoot(root);
+            street = CityHouses.Child(root, "Street furniture");
+        });
+        foreach (var t in sums.houses.tiles)
+        {
+            Transform tile = null, nearRoot = null, farRoot = null;
+            var near = new List<Renderer>();
+            var far = new List<Renderer>();
+            var farSkins = t.far.skins.FindAll(s => s.vertices.Count > 0);
+            var nearSkins = t.near.skins.FindAll(s => s.vertices.Count > 0);
+            Add(0, t.at, LayBuildings, () =>
+            {
+                tile = CityHouses.Child(all, "Tile");
+                nearRoot = KitDrawn.Root(tile, "Near");
+                farRoot = KitDrawn.Root(tile, "Far");
+            });
+            for (int s = 0; s < farSkins.Count; s++)
+            {
+                var skin = farSkins[s];
+                bool last = s == farSkins.Count - 1;
+                Add(0, t.at, LayBuildings, () =>
+                {
+                    far.Add(KitDrawn.Skin(farRoot, "Far", skin, false));
+                    if (last) CityHouses.Lods(tile, null, far.ToArray());
+                });
+            }
+            for (int s = 0; s < nearSkins.Count; s++)
+            {
+                var skin = nearSkins[s];
+                bool last = s == nearSkins.Count - 1;
+                Add(1, t.at, LayBuildings, () =>
+                {
+                    var r = KitDrawn.Skin(nearRoot, "Near", skin, false);
+                    r.enabled = false;
+                    near.Add(r);
+                    if (!last) return;
+                    foreach (var n in near) n.enabled = true;
+                    CityHouses.Lods(tile, near.ToArray(), far.ToArray());
+                });
+            }
+            if (t.walkedInto.Triangles > 0)
+                Add(2, t.at, LayBuildings, () =>
+                {
+                    var open = KitDrawn.Root(all, "Open buildings, solid");
+                    foreach (var skin in t.walkedInto.skins)
+                    {
+                        var r = KitDrawn.Skin(open, "Open buildings, solid", skin, false);
+                        if (r == null) continue;
+                        r.enabled = false;
+                        var mesh = r.GetComponent<MeshFilter>().sharedMesh;
+                        int id = mesh.GetInstanceID();
+                        baking.Add((r.gameObject.AddComponent<MeshCollider>(), mesh, System.Threading.Tasks.Task.Run(() => Physics.BakeMesh(id, false, Cooking))));
+                    }
+                });
+        }
+        foreach (var (k, boxes) in Blocks.held)
+        {
+            int at = k;
+            var held = boxes;
+            Add(2, Blocks.kits[at].corner, LayBuildings, () => CityHouses.Shell(solid, Blocks, at, held));
+        }
+        for (int b = 0; b < Blocks.blocks.Count; b += BlocksAJob)
+        {
+            int from = b;
+            Add(2, Blocks.blocks[from].centre, LayBuildings, () =>
+            {
+                for (int n = from; n < Mathf.Min(from + BlocksAJob, Blocks.blocks.Count); n++) CityHouses.Block(solid, Blocks.blocks[n]);
+            });
+        }
+        foreach (var s in sums.signs)
+        {
+            var sign = s;
+            Add(2, new Vector3(sign.at.x, sign.foot, sign.at.y), LaySigns, () => CityHouses.Sign(signs, sign, letters));
+        }
+        foreach (var kv in Furniture.tiles)
+        {
+            var mesh = kv.Value;
+            var at = new Vector3(((int)(kv.Key >> 32) + 0.5f) * CityFurniture.Tile, 0f, ((int)(uint)kv.Key + 0.5f) * CityFurniture.Tile);
+            Add(2, at, LayFurniture, () => Furniture.DrawTile(street, mesh));
+        }
+        Add(2, Vector3.zero, LayFurniture, () =>
+        {
+            CityHouses.SignsLettered();
+            Lamps = gameObject.AddComponent<CityLamps>();
+            Lamps.Lay(root, Furniture.placed, GroundLocal, glow);
+        });
+        Add(2, Vector3.zero, LayFurniture, () => Smokes = Smoke());
+        jobs.Sort((a, b) => a.phase != b.phase ? a.phase.CompareTo(b.phase) : a.far != b.far ? a.far.CompareTo(b.far) : a.order.CompareTo(b.order));
+        Jobs = jobs.Count;
     }
 
     void Done()

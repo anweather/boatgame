@@ -814,14 +814,17 @@ public class PauseMenu : MonoBehaviour
         if (Islands.Instance != null && Islands.Instance.seed != save.islandsSeed) cities.PutOnSeed(save.islandsSeed);
         if (!save.cityLaid || !cities.enabled) yield break;
         var s = Sailor.Mine;
-        float waited = 0f;
+        float waited = 0f, raised = -1f;
+        cities.Waited = true;
         while (!cities.LaidHere && waited < CityWaitedFor)
         {
+            if (raised < 0f && cities.Laid != null) raised = waited;
             if (s != null) s.Strand(save.standing, save.yaw);
             waited += Time.unscaledDeltaTime;
             yield return null;
         }
-        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "SAVE at a city: {0} after {1:0.0} s, {2} posts", cities.LaidHere ? cities.Laid.Plan.name + " laid" : "no city laid", waited, cities.Posts));
+        cities.Waited = false;
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "SAVE at a city: {0} after {1:0.0} s, {2} posts; its island raised after {3:0.0} s, the city laid in {4:0.0} s", cities.LaidHere ? cities.Laid.Plan.name + " laid" : "no city laid", waited, cities.Posts, raised, raised >= 0f ? waited - raised : -1f));
     }
 
     IEnumerator Loading(SaveGame save)

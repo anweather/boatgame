@@ -320,6 +320,17 @@ public sealed class CityFurniture
         return false;
     }
 
+    public void DrawTile(Transform all, KitMesh mesh)
+    {
+        var t = KitDrawn.Draw(all, "Tile", mesh, false);
+        var renderers = t.GetComponentsInChildren<Renderer>();
+        if (renderers.Length == 0) return;
+        var lod = t.gameObject.AddComponent<LODGroup>();
+        lod.SetLODs(new[] { new LOD(CullUnder, renderers) });
+        lod.RecalculateBounds();
+        tilesDrawn++;
+    }
+
     public Transform Draw(Transform root)
     {
         var all = new GameObject("Street furniture").transform;

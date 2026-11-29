@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The sums of a great city's lay worked off the main thread (C78): everything CityScene.Lay needs that touches no Unity object, run on a worker once the city's island is raised, in the order the lay took them on the main thread before (so the same plan lays the same city): the paving's streets, squares, door quays and open ground (CityPaving), the plots' buildings (CityBlocks.Add), the market and its floor, the door paths, the fronts (CityFronts), the buildings' tiles and their meshes' vertices (CityHouses.TilesOf), the street signs' spots (CityHouses.SignSpots), the street furniture and its tiles (CityFurniture.Lay), and the bone city's cobbles' pixels for each surface not yet made (CityGround.CobblesWorked); the island's ground is read through its own locked tiles (MadeGround). What each part took on the worker is kept (took, GameClock.WorkerSeconds), for the lay's log. The main thread then only makes the meshes, the colliders and the objects from it.
+// The sums of a great city's lay worked off the main thread (C78): everything CityScene.Lay needs that touches no Unity object, run on a worker once the city's island is raised, in the order the lay took them on the main thread before (so the same plan lays the same city): the paving's streets, squares, door quays and open ground (CityPaving), the plots' buildings (CityBlocks.Add), the market and its floor, the door paths, the fronts (CityFronts), the buildings' tiles and their meshes' vertices (CityHouses.TilesOf), the street signs' spots (CityHouses.SignSpots), the street furniture and its tiles (CityFurniture.Lay), and the bone city's cobbles' pixels for each surface not yet made (CityGround.CobblesWorked), and (C79) the ground's skins cut into tiles with their normals summed (CityGround.CutUp), so each is a mesh made in one short job; the island's ground is read through its own locked tiles (MadeGround). What each part took on the worker is kept (took, GameClock.WorkerSeconds), for the lay's log. The main thread then only makes the meshes, the colliders and the objects from it.
 public sealed class CitySums
 {
     public readonly CityPlan plan;
@@ -18,9 +18,10 @@ public sealed class CitySums
     public int signsMoved, signsLeftOut;
     public string frontsSaid = "";
     public readonly Dictionary<CityPaving.Surface, Color32[]> cobbles = new();
+    public readonly List<CityGround.Cut> cuts = new();
     public readonly List<(string part, double ms)> took = new();
 
-    public const string Streets = "streets", Plots = "plots", Market = "market", DoorPaths = "door paths", Fronts = "fronts", Tiles = "buildings' tiles", Signs = "signs' spots", Furniture = "furniture", Cobbles = "cobbles";
+    public const string Streets = "streets", Plots = "plots", Market = "market", DoorPaths = "door paths", Fronts = "fronts", Tiles = "buildings' tiles", Signs = "signs' spots", Furniture = "furniture", Cobbles = "cobbles", Cut = "the ground cut into tiles";
 
     public CitySums(CityPlan plan, System.Func<Vector2, float> ground, float line, float sea, HashSet<CityPaving.Surface> cobbledAlready)
     {
@@ -101,5 +102,9 @@ public sealed class CitySums
             if (pixels != null) cobbles[s] = pixels;
         }
         Took(Cobbles);
+        Begin();
+        foreach (var k in paving.skins.Values)
+            if (k.Count > 0) cuts.AddRange(CityGround.CutUp(k));
+        Took(Cut);
     }
 }

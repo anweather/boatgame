@@ -58,6 +58,7 @@ public class CitiesInWorld : MonoBehaviour
         var isles = Islands.Instance;
         if (Laid != null)
         {
+            Laid.Quickly = Waited;
             if (!StillRaised(isles)) LetGo();
             else if (Laid.Laid && !PostsLaid) LayPosts();
             return;
@@ -170,6 +171,8 @@ public class CitiesInWorld : MonoBehaviour
             }
         return ties;
     }
+
+    public bool Waited { get; set; }
 
     public bool LaidHere => Laid != null && Laid.Laid && PostsLaid;
 

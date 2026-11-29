@@ -100,6 +100,79 @@ public static class CityGround
         return KitPaints.Of(look);
     }
 
+    public const float CutTile = 64f;
+
+    public sealed class Cut
+    {
+        public CityPaving.Surface surface;
+        public Vector3 middle;
+        public readonly List<Vector3> vertices = new(), normals = new();
+        public readonly List<Vector2> uvs = new();
+        public readonly List<int> triangles = new();
+    }
+
+    public static List<Cut> CutUp(CityPaving.Skin skin, float tile = CutTile)
+    {
+        var v = skin.vertices;
+        var normals = new Vector3[v.Count];
+        var t = skin.triangles;
+        for (int i = 0; i + 2 < t.Count; i += 3)
+        {
+            var n = Vector3.Cross(v[t[i + 1]] - v[t[i]], v[t[i + 2]] - v[t[i]]);
+            normals[t[i]] += n;
+            normals[t[i + 1]] += n;
+            normals[t[i + 2]] += n;
+        }
+        var cuts = new List<Cut>();
+        var byKey = new Dictionary<long, (Cut cut, Dictionary<int, int> map)>();
+        for (int i = 0; i + 2 < t.Count; i += 3)
+        {
+            var m = (v[t[i]] + v[t[i + 1]] + v[t[i + 2]]) / 3f;
+            long key = ((long)Mathf.FloorToInt(m.x / tile) << 32) ^ (uint)Mathf.FloorToInt(m.z / tile);
+            if (!byKey.TryGetValue(key, out var c))
+            {
+                byKey[key] = c = (new Cut { surface = skin.surface }, new Dictionary<int, int>());
+                cuts.Add(c.cut);
+            }
+            for (int k = 0; k < 3; k++)
+            {
+                int was = t[i + k];
+                if (!c.map.TryGetValue(was, out int at))
+                {
+                    c.map[was] = at = c.cut.vertices.Count;
+                    c.cut.vertices.Add(v[was]);
+                    c.cut.normals.Add(normals[was].sqrMagnitude > 1e-12f ? normals[was].normalized : Vector3.up);
+                    c.cut.uvs.Add(was < skin.uvs.Count ? skin.uvs[was] : Vector2.zero);
+                }
+                c.cut.triangles.Add(at);
+            }
+        }
+        foreach (var c in cuts)
+        {
+            var sum = Vector3.zero;
+            foreach (var p in c.vertices) sum += p;
+            c.middle = sum / Mathf.Max(1, c.vertices.Count);
+        }
+        return cuts;
+    }
+
+    public static Transform Draw(Transform root, Cut cut, string theme)
+    {
+        var go = new GameObject("City ground, " + cut.surface.ToString().ToLowerInvariant());
+        go.transform.SetParent(root, false);
+        var mesh = new Mesh { name = go.name, indexFormat = cut.vertices.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
+        mesh.SetVertices(cut.vertices);
+        mesh.SetNormals(cut.normals);
+        mesh.SetUVs(0, cut.uvs);
+        mesh.SetTriangles(cut.triangles, 0);
+        mesh.RecalculateBounds();
+        go.AddComponent<MeshFilter>().sharedMesh = mesh;
+        var r = go.AddComponent<MeshRenderer>();
+        r.sharedMaterial = MaterialOf(LooksOf(theme), cut.surface, theme);
+        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        return go.transform;
+    }
+
     public static Transform Draw(Transform root, CityPaving.Skin skin, string theme = null)
     {
         var go = new GameObject("City ground, " + skin.surface.ToString().ToLowerInvariant());
