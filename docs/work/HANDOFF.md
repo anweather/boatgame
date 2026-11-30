@@ -218,6 +218,15 @@ All ADRs are in `docs/design/adr/` (index `docs/design/DECISIONS.md`). The ones 
   city and taken when its doors are made, and the two-player check no longer fails on the joiner's first report (C80,
   `net.mjs cityaway`). The full scripted run kept again (869d710e46a4: the playable branch's rowing out of the village).
   Build `unity/Builds/Boat-sail-to-city-2026-11-30d.zip`.
+- **The batch of 2026-11-30e on `integrate/core-waiting-2026-11-29`** (B354, T123, T124): oars always make way into any
+  wind short of a gale (floors raft 1.5, canoe 2.5, ship 2 knots; the canoe's paddles crewed, nobody drawn at them yet;
+  B354, the cloud's, merged and its scene built); the island maker reads only the way segments near a point (the city's
+  island and plan made in 14.6 s in the build, 18.4 to 18.9 before; Mono is still about 5 times .NET's 2.8 s on plain float
+  maths, and IL2CPP is not installed on the PC) and its worker makes only the islands of the seed in view (no seed 1 islands
+  after a load at a city; T123); made islands and their cities kept on disk under the island maker's fingerprint and read
+  back in 0.1 s (a load at Mawas 10 s after the start: the dark screen 20.1 s made, 8.2 s read from the island cache; T124).
+  The full scripted run kept again (7161de9d401d: rowing out of the village 61 m, 55 before, the oars' floor).
+  Build `unity/Builds/Boat-sail-to-city-2026-11-30e.zip`.
 - **Waiting to merge, on branches:** `task/F11-the-sky-from-the-sky` (the night sea no brighter than its sky: night mended,
   three views fail that passed; the user's to judge on the pictures); the world-design session's
   `origin/claude/boat-game-gameplay-loop-kdgtlr` (the loop and navigation prototypes, the economy's tasks K22 to K26 and
