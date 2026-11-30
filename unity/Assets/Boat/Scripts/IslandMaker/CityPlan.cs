@@ -140,6 +140,7 @@ public sealed class CityPlan
     public readonly List<CitySign> signs = new();
     public readonly List<Vector2> quayLandings = new();
     public CityWall wall;
+    public CityJoins.Said joins;
     public readonly List<string> gave = new(), absent = new();
     public readonly List<CityEdge> waterfront = new();
     public readonly List<List<Vector2>> movedLines = new();

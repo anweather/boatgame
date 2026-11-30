@@ -95,6 +95,19 @@ together at one turret. `docs/design/studies/C58/`.
 - No bridges. Terraces 3 m high where the ground is levelled (`bone.terrace`). Every plot fronts a street within
   10 m, lies within 260 m of a major road and 600 m of the market.
 
+## Where the streets meet (C84)
+
+Describes: `CityJoins` and `CityStreetSurface`, the `above` tool's output and pictures in `docs/design/studies/C84/`.
+
+The user, from above Mawas: "the roads just all kind of overlap and clip and they're too wide". Every street now meets
+another as one surface: a lane or back lane laid inside a rib or beside it is taken off there, a street that crosses
+another is cut in two on its edges, every end is laid again square onto the street it meets (or mitred with one it
+meets end to end), and where none of that fits a small square of the streets' own surface is laid over the meeting
+(two major roads crossing always get one). On seed 13: 3,337 m2 of street on street before, 0 after; 70 slivers (a
+meeting under 60 degrees) before, 0; 66 gaps (an end up to 10 m short of the street it meets) before, 0; 59 small
+squares. The widths are the guide's: major roads 12 m, minor streets 8 m, lanes 4 m (a major road the plan demotes to a
+minor street now takes the minor's 8 m).
+
 ## Its streets as one network (C35)
 
 Describes: `CityLayouts.Rungs`, `Knit` and `NameAll`, `CityNetwork`, and the `streets` tool's table in

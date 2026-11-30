@@ -311,6 +311,11 @@ and the sailing word follows once in brackets.
   of kind `market`): each city's design says how many it promises (its `plan.md`, "Squares promised"); today every
   city's one is its market.
 
+**Small square** (where a city's streets meet)
+: A disc of the streets' own surface laid where two or more streets meet and their ends cannot be laid to meet as one
+  surface, or where two major roads cross (C84, `CityJoins`, a `CityArea` of kind `joint`, or `lane joint` where two
+  lanes meet). Not a **square** (where people gather).
+
 **The sea's reach**, **embankment**, **boardwalk** and **mooring**
 : How high the sea runs up a great city's shore (C41, `CityShore`): the game has no tide, so it is the surf's highest
   run-up, 1.2 m (0.4 of a 4 m sea), less only inside a reef away from the channel the city dredged through it. No street,
@@ -511,7 +516,8 @@ and the sailing word follows once in brackets.
   not step-by-step tasks (D6).
 
 **Crossing**
-: A voyage from one island to another, usually several days of game time.
+: A voyage from one island to another, usually several days of game time. In a great city, a **street crossing** is where
+  one street crosses another (C84): the plan cuts the lesser street in two there, each half ending on the other's edge.
 
 **Crossing sea**
 : Two seas running across each other, from a wind that has turned or from

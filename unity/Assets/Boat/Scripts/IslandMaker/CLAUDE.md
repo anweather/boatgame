@@ -417,6 +417,18 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   `CityMajors.Apart` (after `JoinMajors`, after `Ensure`, after the last `Knit`) lifts the later of two such roads there
   and lays its pieces outside again. Tool: `plots [seed:which ...] [--png <folder> <tag>]` (core/Islands); study
   `docs/design/studies/C47/`; tests `CityHouseFormsTests`, `CityMajorsTests` (long but the small ones).
+- **Where streets meet, one surface (C84, the user: "the roads just all kind of overlap and clip and they're too
+  wide"):** `CityJoins.Mend`, once the streets are named (before the signs), so the plan's streets read as streets from
+  above as play draws them: a lower-rank street taken off where it runs inside another or within `AlongBeside` (3 m) of
+  its edge (`Alongside`; two major roads alongside are `CityMajors.Apart`'s); a street cut in two where it crosses
+  another, each half on the other's edge (`Split`; two major roads crossing get a small square); every end on another
+  street, or up to `CityStreetSurface.GapReach` (10 m) short of it, laid again square onto its edge (`Stub`, `Across`) or
+  mitred with a street it meets end to end (`Mitre`), in passes; where none fits, a **small square** (`CityArea` of kind
+  `CityJoins.Joint` or `LaneJoint`, play's `CityPaving.Joint`); a quay landing left off its street moved onto it; a
+  demoted major road narrowed to its new rank (`JoinMajors`). `plan.joins` (`CityJoins.Said`) says what was done and
+  why each square was laid. `CityStreetSurface` measures a plan as play draws it (each street's ribbon on a 0.5 m grid):
+  street on street, slivers, gaps and the widths by rank as laid and as seen. Tool: `above [seed:which ...] [--png
+  <folder> <tag>] [--at x,y ...]` (core/Islands); study `docs/design/studies/C84/`; tests `CityJoinsTests` (long).
 - **Open space (C50, the owner: "we shouldn't try to fill every single plot of land"):** `CityOpen`. `Houses` lays
   `CityOpen.Spare` more house plots than the city needs (`SpareShare` a sixth, and four a quarter for the greens), then
   `CityOpen.Leave`: (1) a **play green** (`CityArea` of kind `CityOpen.Green`, its `plots`, `quarter` and `things`) in each

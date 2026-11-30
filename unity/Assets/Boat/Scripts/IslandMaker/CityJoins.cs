@@ -1,0 +1,632 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// Where a city's streets meet, one surface (C84, the user: "the roads just all kind of overlap and clip"): run once the streets are named, before the signs. First a street of lower rank (or the shorter of one rank) is taken off where it runs inside another (Alongside: its edge within AlongBeside of the other's, at under AlongDegrees to it, where no house could stand between them, away from the other's ends), its pieces of LeastStreet or more kept; then a street that crosses another is cut in two at it, each half ending on the other's edge (Split, the lower rank cut, never a street cut into the ground or an island's own path); a street's end on another (or within GapReach short of it) is laid again to end on that street's edge, square to it: near square already, by a short stub square to it (Stub); at a slant, from where it stands clear of that street straight across to its edge (Across); two streets that meet end to end end on one mitred line (Mitre). A new line is kept only if it keeps StreetClear off every plot and stays over the sea; where none is, and over what CityStreetSurface still finds (a sliver, a crossing, a gap, a patch of street on street, in balls up to JointMost across), a small square is laid (a CityArea of kind Joint, or LaneJoint where two lanes meet), in up to SweepPasses passes. Said says what was done and why each square was laid.
+public static class CityJoins
+{
+    public const string Joint = "joint", LaneJoint = "lane joint";
+    public const int SweepPasses = 3, EndPasses = 4;
+    public const float RankSlack = 0.5f;
+
+    public static bool IsJoint(CityArea a) => a.kind == Joint || a.kind == LaneJoint;
+    public const float Sample = 0.25f, StubPast = 0.5f, AcrossClear = 1f, AcrossMost = 30f, NearSquare = 30f, MitreBend = 100f, JointPad = 1.5f, JointMost = 12f, Least = 2f, BucketSize = 16f;
+
+    public sealed class Said
+    {
+        public int alongside, split, stubs, across, mitres, joints, kept, already, passes, relaid;
+        public float alongsideMetres;
+        public readonly List<string> left = new(), squares = new();
+        public readonly List<int> perPass = new();
+
+        public override string ToString() => $"{alongside} streets taken off where they ran inside another ({alongsideMetres:0} m), {split} crossings cut in two, {stubs} ends squared by a stub, {across} laid across square, {mitres} ends mitred, {joints} squares laid, {already} square already, {kept} left as they were, the ends in {passes} passes ({string.Join(", ", perPass)} laid again)";
+    }
+
+    sealed class Rects
+    {
+        readonly Dictionary<(int, int), List<(Vector2 at, Vector2 front, float w, float d)>> cells = new();
+
+        public void Add(Vector2 at, Vector2 front, float w, float d)
+        {
+            float r = 0.5f * Mathf.Sqrt(w * w + d * d);
+            for (int i = Mathf.FloorToInt((at.x - r) / BucketSize); i <= Mathf.FloorToInt((at.x + r) / BucketSize); i++)
+                for (int j = Mathf.FloorToInt((at.y - r) / BucketSize); j <= Mathf.FloorToInt((at.y + r) / BucketSize); j++)
+                {
+                    if (!cells.TryGetValue((i, j), out var l)) cells[(i, j)] = l = new();
+                    l.Add((at, front, w, d));
+                }
+        }
+
+        public bool Hits(Vector2 p, float pad)
+        {
+            int i0 = Mathf.FloorToInt((p.x - pad) / BucketSize), i1 = Mathf.FloorToInt((p.x + pad) / BucketSize);
+            int j0 = Mathf.FloorToInt((p.y - pad) / BucketSize), j1 = Mathf.FloorToInt((p.y + pad) / BucketSize);
+            for (int i = i0; i <= i1; i++)
+                for (int j = j0; j <= j1; j++)
+                {
+                    if (!cells.TryGetValue((i, j), out var l)) continue;
+                    foreach (var (at, front, w, d) in l)
+                    {
+                        var o = p - at;
+                        var side = new Vector2(front.y, -front.x);
+                        if (Mathf.Abs(Vector2.Dot(o, side)) <= w * 0.5f + pad && Mathf.Abs(Vector2.Dot(o, front)) <= d * 0.5f + pad) return true;
+                    }
+                }
+            return false;
+        }
+    }
+
+    static bool Editable(CityStreet s) => s.kind != CityStreetKind.Bridge && !s.cut && !s.island && s.way.points.Count >= 2;
+
+    static bool Drawn(CityStreet s) => CityStreetSurface.Drawn(s);
+
+    static List<Vector2> Flat(CityStreet s)
+    {
+        var l = new List<Vector2>();
+        foreach (var p in s.way.points)
+            if (l.Count == 0 || (new Vector2(p.x, p.z) - l[l.Count - 1]).sqrMagnitude > 1e-6f) l.Add(new Vector2(p.x, p.z));
+        return l;
+    }
+
+    static float Length(List<Vector2> l)
+    {
+        float sum = 0f;
+        for (int k = 1; k < l.Count; k++) sum += (l[k] - l[k - 1]).magnitude;
+        return sum;
+    }
+
+    static Vector2 AtFromEnd(List<Vector2> l, float back, out int index)
+    {
+        for (int k = l.Count - 1; k > 0; k--)
+        {
+            float seg = (l[k] - l[k - 1]).magnitude;
+            if (back <= seg)
+            {
+                index = k;
+                return Vector2.Lerp(l[k], l[k - 1], seg > 1e-6f ? back / seg : 0f);
+            }
+            back -= seg;
+        }
+        index = 0;
+        return l[0];
+    }
+
+    static List<Vector2> CutFromEnd(List<Vector2> l, float back)
+    {
+        var p = AtFromEnd(l, back, out int k);
+        var kept = l.GetRange(0, Mathf.Max(1, k));
+        if ((kept[kept.Count - 1] - p).sqrMagnitude > 1e-6f) kept.Add(p);
+        return kept;
+    }
+
+    static float Off(List<Vector2> b, Vector2 p, out Vector2 foot, out Vector2 normal)
+    {
+        float d = CityStreetSurface.Nearest(b, p, out int seg, out foot);
+        var along = (b[seg + 1] - b[seg]).normalized;
+        normal = new Vector2(-along.y, along.x);
+        if (Vector2.Dot(p - foot, normal) < 0f) normal = -normal;
+        return d;
+    }
+
+    public static Said Mend(CityWork w)
+    {
+        var plan = w.plan;
+        var said = new Said();
+        var rects = new Rects();
+        foreach (var p in plan.plots) rects.Add(p.at, p.front, p.width, p.depth);
+        foreach (var p in plan.open) rects.Add(p.at, p.front, p.width, p.depth);
+        foreach (var a in plan.areas)
+            if (a.width > 0f && a.depth > 0f) rects.Add(a.at, a.front, a.width, a.depth);
+        bool Clear(List<Vector2> line, float from, float half)
+        {
+            float walked = 0f;
+            for (int k = 1; k < line.Count; k++)
+            {
+                var a = line[k - 1];
+                var ab = line[k] - a;
+                float len = ab.magnitude;
+                if (len < 1e-6f) continue;
+                var side = new Vector2(ab.y, -ab.x) / len;
+                for (float t = 0f; t <= len; t += Sample * 2f)
+                {
+                    if (walked + t < from) continue;
+                    var c = a + ab * (t / len);
+                    if (w.H(c, out bool lake) < 0f || lake) return false;
+                    for (float o = -half; o <= half + 1e-3f; o += Sample * 2f)
+                        if (rects.Hits(c + side * o, CityPlans.StreetClear)) return false;
+                }
+                walked += len;
+            }
+            return true;
+        }
+        bool InMarket(Vector2 p, float half) => (p - plan.market).magnitude <= plan.marketRadius + half;
+
+        var first = new Dictionary<CityStreet, (float length, int order)>();
+        for (int k = 0; k < plan.streets.Count; k++) first[plan.streets[k]] = (plan.streets[k].Length, k);
+        foreach (var a in new List<CityStreet>(plan.streets))
+            if (Editable(a) && plan.streets.Contains(a)) Alongside(w, a, said, first);
+
+        for (int i = 0; i < plan.streets.Count; i++)
+        {
+            var a = plan.streets[i];
+            if (!Drawn(a)) continue;
+            for (int j = 0; j < plan.streets.Count; j++)
+            {
+                if (j == i) continue;
+                var b = plan.streets[j];
+                if (!Drawn(b)) continue;
+                var cut = Cutter(a, b, first);
+                if (cut != a || a.rank == RoadRank.Major && b.rank == RoadRank.Major) continue;
+                var la = Flat(a);
+                var lb = Flat(b);
+                foreach (var (at, _) in CityStreetSurface.Crossings(la, lb))
+                {
+                    if (InMarket(at, a.way.halfWidth)) continue;
+                    if (Split(w, a, b, at, Clear, said, first)) { la = Flat(a); break; }
+                }
+            }
+        }
+
+        var stuck = new List<(Vector2 at, float radius, string why)>();
+        void Ends()
+        {
+            foreach (var a in new List<CityStreet>(plan.streets))
+            {
+                if (!Editable(a)) continue;
+                for (int end = 0; end < 2; end++)
+                {
+                    var la = Flat(a);
+                    if (la.Count < 2) break;
+                    if (end == 0) la.Reverse();
+                    var e = la[la.Count - 1];
+                    if (InMarket(e, a.way.halfWidth)) continue;
+                    CityStreet best = null;
+                    float bestOff = float.MaxValue;
+                    foreach (var b in plan.streets)
+                    {
+                        if (b == a || !Drawn(b)) continue;
+                        float off = CityStreetSurface.Nearest(Flat(b), e, out _, out _) - CityStreetSurface.HalfOf(b);
+                        if (off > CityStreetSurface.GapReach) continue;
+                        bool nearer = off < bestOff - RankSlack || off < bestOff + RankSlack && best != null && b.rank < best.rank || off < bestOff && best != null && b.rank == best.rank;
+                        if (best == null || nearer) { bestOff = off; best = b; }
+                    }
+                    if (best == null) continue;
+                    var lb = Flat(best);
+                    if (Already(la, lb, CityStreetSurface.HalfOf(best))) { said.already++; continue; }
+                    bool atItsEnd = false, atItsStart = false;
+                    if ((lb[0] - e).magnitude <= CityStreetSurface.HalfOf(best) + CityStreetSurface.HalfOf(a) && !Between(plan, a, best, e, lb[0])) atItsStart = true;
+                    else if ((lb[lb.Count - 1] - e).magnitude <= CityStreetSurface.HalfOf(best) + CityStreetSurface.HalfOf(a) && !Between(plan, a, best, e, lb[lb.Count - 1])) atItsEnd = true;
+                    List<Vector2> made = null;
+                    if (atItsStart || atItsEnd)
+                    {
+                        if (atItsEnd) lb.Reverse();
+                        var dA = (la[la.Count - 1] - la[la.Count - 2]).normalized;
+                        var dB = (lb[1] - lb[0]).normalized;
+                        if (Vector2.Angle(dA, dB) <= MitreBend)
+                        {
+                            if (Mitre(w, said, a, la, end == 0, best, lb, atItsEnd, Clear) || Mitre(w, said, a, la, end == 0, best, lb, atItsEnd, Clear, false)) said.mitres++;
+                            else Stuck(plan, said, stuck, a, best, e, lb, "no room to mitre them");
+                            continue;
+                        }
+                        if (atItsEnd) lb.Reverse();
+                    }
+                    made = Onto(la, lb, CityStreetSurface.HalfOf(a), CityStreetSurface.HalfOf(best), Clear, out bool across);
+                    if (made == null)
+                    {
+                        Stuck(plan, said, stuck, a, best, e, lb, Blocked(la, lb, CityStreetSurface.HalfOf(a), CityStreetSurface.HalfOf(best)) ? "a plot or the water in the way" : "no clear square way");
+                        continue;
+                    }
+                    if (end == 0) made.Reverse();
+                    Relay(w, a, made, said);
+                    if (across) said.across++;
+                    else said.stubs++;
+                }
+            }
+        }
+
+        for (int pass = 0; pass < EndPasses; pass++)
+        {
+            int changed = said.relaid;
+            stuck.Clear();
+            said.left.Clear();
+            said.kept = 0;
+            said.already = 0;
+            said.passes++;
+            Ends();
+            said.perPass.Add(said.relaid - changed);
+            if (said.relaid == changed) break;
+        }
+        int Grown = 0;
+        int before = -1;
+        void Lay(Vector2 at, float radius, string kind, string why)
+        {
+            var near = plan.areas.Find(a => IsJoint(a) && (a.at - at).magnitude < a.radius && (a.at - at).magnitude + radius <= JointMost);
+            if (near != null)
+            {
+                float grown = Mathf.Max(near.radius, (at - near.at).magnitude + radius);
+                if (grown > near.radius + 0.01f) Grown++;
+                near.radius = grown;
+                return;
+            }
+            plan.areas.Add(new CityArea { kind = kind, at = at, radius = radius });
+            said.joints++;
+            said.squares.Add($"at {at.x - plan.market.x:0},{at.y - plan.market.y:0}, {radius:0.0} m: {why}");
+        }
+        foreach (var (at, radius, why) in stuck) Lay(at, radius, Joint, why);
+        for (int pass = 0; pass < SweepPasses && said.joints + Grown != before; pass++)
+        {
+        before = said.joints + Grown;
+        var surface = new CityStreetSurface(plan);
+        foreach (var m in surface.meetings)
+        {
+            bool sliver = m.degrees < CityStreetSurface.SquareLeast && !m.squared && !m.ends;
+            bool crossing = !m.end && !m.squared;
+            if (!sliver && !crossing) continue;
+            Lay(m.at, CityStreetSurface.HalfOf(m.street) + CityStreetSurface.HalfOf(m.other) + JointPad, m.street.rank == RoadRank.Lane && m.other.rank == RoadRank.Lane ? LaneJoint : Joint, $"{Named(m.street)} {(m.end ? "ends on" : "crosses")} {Named(m.other)} at {m.degrees:0} degrees");
+        }
+        foreach (var g in surface.gaps) Lay(g.at, CityStreetSurface.HalfOf(g.street) + g.metres + JointPad, g.street.rank == RoadRank.Lane ? LaneJoint : Joint, $"{Named(g.street)} ends {g.metres:0.0} m short");
+        var cells = surface.OverlapCells();
+        var used = new bool[cells.Count];
+        for (int i = 0; i < cells.Count; i++)
+        {
+            if (used[i]) continue;
+            var group = new List<Vector2> { cells[i] };
+            used[i] = true;
+            for (int g = 0; g < group.Count; g++)
+                for (int j = 0; j < cells.Count; j++)
+                    if (!used[j] && (cells[j] - group[g]).sqrMagnitude <= CityStreetSurface.Cell * CityStreetSurface.Cell * 2.1f) { used[j] = true; group.Add(cells[j]); }
+            foreach (var ball in Balls(group, JointMost - JointPad))
+            {
+                var mid = Vector2.zero;
+                foreach (var c in ball) mid += c;
+                mid /= ball.Count;
+                float r = 0f;
+                foreach (var c in ball) r = Mathf.Max(r, (c - mid).magnitude);
+                Lay(mid, r + JointPad, Joint, $"{ball.Count * CityStreetSurface.Cell * CityStreetSurface.Cell:0.0} m2 of two streets on one another");
+            }
+        }
+        }
+        return said;
+    }
+
+    static List<List<Vector2>> Balls(List<Vector2> cells, float most)
+    {
+        var balls = new List<List<Vector2>>();
+        var left = new List<Vector2>(cells);
+        while (left.Count > 0)
+        {
+            var seed = left[0];
+            var ball = left.FindAll(c => (c - seed).magnitude <= most * 0.5f);
+            left.RemoveAll(c => (c - seed).magnitude <= most * 0.5f);
+            balls.Add(ball);
+        }
+        return balls;
+    }
+
+    static void Stuck(CityPlan plan, Said said, List<(Vector2, float, string)> stuck, CityStreet a, CityStreet b, Vector2 e, List<Vector2> lb, string why)
+    {
+        said.kept++;
+        string said1 = $"{Named(a)} at {e.x - plan.market.x:0},{e.y - plan.market.y:0} onto {Named(b)}: {why}";
+        said.left.Add(said1);
+        float hb = CityStreetSurface.HalfOf(b), ha = CityStreetSurface.HalfOf(a);
+        float d = Off(lb, e, out var foot, out var n);
+        var edge = foot + n * Mathf.Min(d, hb);
+        stuck.Add(((e + edge) * 0.5f, Mathf.Max(ha, hb) + (e - edge).magnitude * 0.5f + JointPad, said1));
+    }
+
+    static string Named(CityStreet s) => $"{s.name ?? s.kind.ToString()} ({s.rank})";
+
+    static bool Blocked(List<Vector2> la, List<Vector2> lb, float ha, float hb) => Onto(la, lb, ha, hb, (_, _, _) => true, out _) != null;
+
+    static bool Between(CityPlan plan, CityStreet a, CityStreet b, Vector2 p, Vector2 q)
+    {
+        var mid = (p + q) * 0.5f;
+        foreach (var c in plan.streets)
+            if (c != a && c != b && Drawn(c) && c.way.Nearest(mid, out _) < CityStreetSurface.HalfOf(c)) return true;
+        return false;
+    }
+
+    static bool Already(List<Vector2> la, List<Vector2> lb, float hb)
+    {
+        var e = la[la.Count - 1];
+        var dA = (e - la[la.Count - 2]).normalized;
+        if ((lb[0] - e).magnitude < 0.05f && Vector2.Angle(dA, lb[1] - lb[0]) < 1f) return true;
+        if ((lb[lb.Count - 1] - e).magnitude < 0.05f && Vector2.Angle(dA, lb[lb.Count - 2] - lb[lb.Count - 1]) < 1f) return true;
+        float d = Off(lb, e, out _, out var n);
+        return Mathf.Abs(d - hb) < 0.05f && Vector2.Angle(dA, -n) < 1f;
+    }
+
+    public const float AlongEvery = 1f, AlongDegrees = 45f, AlongBeside = 3f;
+
+    static void Alongside(CityWork w, CityStreet a, Said said, Dictionary<CityStreet, (float length, int order)> firsts)
+    {
+        var plan = w.plan;
+        var la = Flat(a);
+        var pts = new List<Vector2> { la[0] };
+        var vertex = new List<bool> { true };
+        for (int k = 1; k < la.Count; k++)
+        {
+            int n = Mathf.Max(1, Mathf.CeilToInt((la[k] - la[k - 1]).magnitude / AlongEvery));
+            for (int j = 1; j <= n; j++)
+            {
+                pts.Add(Vector2.Lerp(la[k - 1], la[k], j / (float)n));
+                vertex.Add(j == n);
+            }
+        }
+        var inside = new bool[pts.Count];
+        bool any = false;
+        float ha = CityStreetSurface.HalfOf(a);
+        foreach (var b in plan.streets)
+        {
+            if (b == a || !Drawn(b) || Cutter(a, b, firsts) != a || a.rank == RoadRank.Major && b.rank == RoadRank.Major) continue;
+            var lb = Flat(b);
+            float hb = CityStreetSurface.HalfOf(b);
+            for (int k = 0; k < pts.Count; k++)
+            {
+                if (inside[k]) continue;
+                float d = CityStreetSurface.Nearest(lb, pts[k], out int seg, out var foot);
+                if (d > hb + ha + AlongBeside) continue;
+                if ((foot - lb[0]).magnitude <= ha + hb || (foot - lb[lb.Count - 1]).magnitude <= ha + hb) continue;
+                var dir = pts[Mathf.Min(pts.Count - 1, k + 1)] - pts[Mathf.Max(0, k - 1)];
+                float angle = Vector2.Angle(dir, lb[seg + 1] - lb[seg]);
+                if (Mathf.Min(angle, 180f - angle) > AlongDegrees) continue;
+                inside[k] = true;
+                any = true;
+            }
+        }
+        if (!any) return;
+        var pieces = new List<List<Vector2>>();
+        var piece = new List<Vector2>();
+        float taken = 0f;
+        for (int k = 0; k < pts.Count; k++)
+        {
+            if (!inside[k])
+            {
+                bool edge = k == 0 || inside[k - 1] || k == pts.Count - 1 || inside[k + 1];
+                if (vertex[k] || edge) piece.Add(pts[k]);
+                continue;
+            }
+            if (k > 0) taken += (pts[k] - pts[k - 1]).magnitude;
+            if (piece.Count > 0) pieces.Add(piece);
+            piece = new List<Vector2>();
+        }
+        if (piece.Count > 0) pieces.Add(piece);
+        pieces.RemoveAll(p => p.Count < 2 || Length(p) < CityPlans.LeastStreet);
+        said.alongside++;
+        said.alongsideMetres += taken;
+        var made = new List<CityStreet>();
+        if (pieces.Count == 0) w.Take(a);
+        else
+        {
+            int at = plan.streets.IndexOf(a);
+            for (int k = 1; k < pieces.Count; k++)
+            {
+                var other = new CityStreet { name = a.name, kind = a.kind, rank = a.rank, borrowed = true, way = Made(w, a, pieces[k]) };
+                plan.streets.Insert(at + k, other);
+                if (firsts.TryGetValue(a, out var f)) firsts[other] = f;
+                made.Add(other);
+            }
+            a.way = Made(w, a, pieces[0]);
+            made.Insert(0, a);
+        }
+        if (made.Count > 0) return;
+        foreach (var p in plan.plots) if (p.street == a) p.street = NearestOf(plan, p.at, made);
+        foreach (var p in plan.open) if (p.street == a) p.street = NearestOf(plan, p.at, made);
+    }
+
+    static CityStreet NearestOf(CityPlan plan, Vector2 at, List<CityStreet> first)
+    {
+        CityStreet best = null;
+        float bd = float.MaxValue;
+        foreach (var s in first.Count > 0 ? first : plan.streets)
+        {
+            if (!Drawn(s)) continue;
+            float d = s.way.Nearest(at, out _);
+            if (d < bd) { bd = d; best = s; }
+        }
+        return best;
+    }
+
+    static readonly Dictionary<CityStreet, (float length, int order)> NoneFirst = new();
+
+    static CityStreet Cutter(CityStreet a, CityStreet b, Dictionary<CityStreet, (float length, int order)> firsts = null)
+    {
+        bool ea = Editable(a), eb = Editable(b);
+        if (!ea && !eb) return null;
+        if (!eb) return a;
+        if (!ea) return b;
+        if (a.rank != b.rank) return a.rank > b.rank ? a : b;
+        firsts ??= NoneFirst;
+        (float length, int order) fa = firsts.TryGetValue(a, out var x) ? x : (a.Length, int.MaxValue);
+        (float length, int order) fb = firsts.TryGetValue(b, out var y) ? y : (b.Length, int.MaxValue);
+        if (Mathf.Abs(fa.length - fb.length) > 0.01f) return fa.length < fb.length ? a : b;
+        return fa.order >= fb.order ? a : b;
+    }
+
+    static bool Split(CityWork w, CityStreet a, CityStreet b, Vector2 at, System.Func<List<Vector2>, float, float, bool> clear, Said said, Dictionary<CityStreet, (float length, int order)> firsts)
+    {
+        var la = Flat(a);
+        CityStreetSurface.Nearest(la, at, out int seg, out var foot);
+        var first = la.GetRange(0, seg + 1);
+        first.Add(foot);
+        var second = new List<Vector2> { foot };
+        second.AddRange(la.GetRange(seg + 1, la.Count - seg - 1));
+        var lb = Flat(b);
+        float ha = CityStreetSurface.HalfOf(a), hb = CityStreetSurface.HalfOf(b);
+        List<Vector2> one = null, two = null;
+        bool keepOne = Length(first) > hb + ha + Least, keepTwo = Length(second) > hb + ha + Least;
+        if (keepOne)
+        {
+            one = Onto(first, lb, ha, hb, clear, out _);
+            if (one == null) return false;
+        }
+        if (keepTwo)
+        {
+            second.Reverse();
+            two = Onto(second, lb, ha, hb, clear, out _);
+            if (two == null) return false;
+            two.Reverse();
+        }
+        if (one == null && two == null) return false;
+        var plan = w.plan;
+        if (one != null && two != null)
+        {
+            var other = new CityStreet { name = a.name, kind = a.kind, rank = a.rank, borrowed = true, way = Made(w, a, two) };
+            Relay(w, a, one, said);
+            plan.streets.Insert(plan.streets.IndexOf(a) + 1, other);
+            if (firsts.TryGetValue(a, out var f)) firsts[other] = f;
+            Mark(w, other);
+        }
+        else Relay(w, a, one ?? two, said);
+        said.split++;
+        return true;
+    }
+
+    static List<Vector2> Onto(List<Vector2> la, List<Vector2> lb, float ha, float hb, System.Func<List<Vector2>, float, float, bool> clear, out bool across)
+    {
+        across = false;
+        var made = Stub(la, lb, ha, hb, clear);
+        if (made != null) return made;
+        across = true;
+        return Across(la, lb, ha, hb, clear);
+    }
+
+    static List<Vector2> Stub(List<Vector2> la, List<Vector2> lb, float ha, float hb, System.Func<List<Vector2>, float, float, bool> clear)
+    {
+        var e = la[la.Count - 1];
+        float d = Off(lb, e, out _, out _);
+        List<Vector2> line;
+        if (d > hb)
+        {
+            var dir = (la[la.Count - 1] - la[la.Count - 2]).normalized;
+            line = new List<Vector2>(la);
+            var p = e;
+            for (float t = Sample; t <= CityStreetSurface.GapReach + ha * 2f; t += Sample)
+            {
+                p = e + dir * t;
+                if (Off(lb, p, out _, out _) <= hb) break;
+            }
+            if (Off(lb, p, out _, out _) > hb + Sample) return null;
+            line.Add(p);
+        }
+        else
+        {
+            float back = 0f, total = Length(la);
+            while (back < total && Off(lb, AtFromEnd(la, back, out _), out _, out _) < hb) back += Sample;
+            if (back >= total) return null;
+            line = CutFromEnd(la, back);
+            if (line.Count < 2) return null;
+        }
+        var x = line[line.Count - 1];
+        Off(lb, x, out var fx, out var n);
+        var into = (line[line.Count - 1] - line[line.Count - 2]).normalized;
+        float off = Vector2.Angle(into, -n);
+        if (off > NearSquare) return null;
+        x = fx + n * hb;
+        line[line.Count - 1] = x;
+        float stub = ha * Mathf.Tan(off * Mathf.Deg2Rad) + StubPast;
+        if (off < 1f) return Length(line) >= ha + Least && clear(line, Length(line) - stub * 2f - ha, ha) ? line : null;
+        var cutBack = CutFromEnd(line, stub * 2f + StubPast);
+        cutBack.Add(x + n * stub);
+        cutBack.Add(x);
+        if (Length(cutBack) < ha + Least) return null;
+        return clear(cutBack, Length(cutBack) - stub * 3f - StubPast * 2f, ha) ? cutBack : null;
+    }
+
+    static List<Vector2> Across(List<Vector2> la, List<Vector2> lb, float ha, float hb, System.Func<List<Vector2>, float, float, bool> clear)
+    {
+        float need = hb + ha + AcrossClear, back = 0f, most = Mathf.Min(Length(la), AcrossMost);
+        while (back < most && Off(lb, AtFromEnd(la, back, out _), out _, out _) < need) back += Sample;
+        if (back >= most - Sample) return null;
+        var kept = CutFromEnd(la, back);
+        var pk = kept[kept.Count - 1];
+        Off(lb, pk, out var fp, out var np);
+        var x = fp + np * hb;
+        kept.Add(x);
+        if (Length(kept) < ha + Least) return null;
+        return clear(kept, Length(kept) - (pk - x).magnitude - ha * 2f, ha) ? kept : null;
+    }
+
+    static bool Mitre(CityWork w, Said said, CityStreet a, List<Vector2> la, bool aReversed, CityStreet b, List<Vector2> lb, bool bReversed, System.Func<List<Vector2>, float, float, bool> clear, bool both = true)
+    {
+        var m = (la[la.Count - 1] + lb[0]) * 0.5f;
+        var dA = (la[la.Count - 1] - la[la.Count - 2]).normalized;
+        var dB = (lb[1] - lb[0]).normalized;
+        float bend = Vector2.Angle(dA, dB);
+        var mid = (dA + dB).sqrMagnitude > 1e-4f ? (dA + dB).normalized : dA;
+        float h = Mathf.Max(CityStreetSurface.HalfOf(a), CityStreetSurface.HalfOf(b));
+        float stub = h * Mathf.Tan(Mathf.Min(bend, 80f) * 0.5f * Mathf.Deg2Rad) + StubPast;
+        if ((la[la.Count - 1] - m).magnitude < 0.05f && bend < 1f) return true;
+        bool bEditable = both && Editable(b) && b.rank >= a.rank;
+        if (!bEditable)
+        {
+            mid = dB;
+            m = lb[0];
+        }
+        var na = CutFromEnd(la, stub * 2f + (la[la.Count - 1] - m).magnitude + StubPast);
+        na.Add(m - mid * stub);
+        na.Add(m);
+        if (Length(na) < CityStreetSurface.HalfOf(a) + Least || !clear(na, Length(na) - stub * 4f, CityStreetSurface.HalfOf(a))) return false;
+        List<Vector2> nb = null;
+        if (bEditable)
+        {
+            var rb = new List<Vector2>(lb);
+            rb.Reverse();
+            nb = CutFromEnd(rb, stub * 2f + (lb[0] - m).magnitude + StubPast);
+            nb.Add(m + mid * stub);
+            nb.Add(m);
+            if (Length(nb) < CityStreetSurface.HalfOf(b) + Least || !clear(nb, Length(nb) - stub * 4f, CityStreetSurface.HalfOf(b))) return false;
+            nb.Reverse();
+            if (bReversed) nb.Reverse();
+        }
+        if (aReversed) na.Reverse();
+        Relay(w, a, na, said);
+        if (nb != null) Relay(w, b, nb, said);
+        return true;
+    }
+
+    public const float OnTheOld = 0.05f;
+
+    static Way Made(CityWork w, CityStreet like, List<Vector2> line)
+    {
+        var old = like.way;
+        var way = new Way { kind = old.kind, halfWidth = old.halfWidth, grade = old.grade, steps = old.steps, laid = old.laid };
+        var made = new bool[line.Count];
+        for (int k = 0; k < line.Count; k++)
+        {
+            old.Nearest(line[k], out float y);
+            made[k] = !old.points.Exists(q => (new Vector2(q.x, q.z) - line[k]).sqrMagnitude < OnTheOld * OnTheOld);
+            way.points.Add(new Vector3(line[k].x, y, line[k].y));
+        }
+        var pts = way.points;
+        for (int pass = 0; pass < 2; pass++)
+            for (int i = 0; i < pts.Count; i++)
+            {
+                int k = pass == 0 ? i : pts.Count - 1 - i, from = pass == 0 ? k - 1 : k + 1;
+                if (!made[k] || from < 0 || from >= pts.Count) continue;
+                float most = old.grade * new Vector2(pts[k].x - pts[from].x, pts[k].z - pts[from].z).magnitude;
+                pts[k] = new Vector3(pts[k].x, Mathf.Clamp(pts[k].y, pts[from].y - most, pts[from].y + most), pts[k].z);
+            }
+        if (w.afloat)
+            for (int k = 0; k < pts.Count; k++) pts[k] = new Vector3(pts[k].x, CityPlans.Freeboard, pts[k].z);
+        way.Seal();
+        return way;
+    }
+
+    static void Relay(CityWork w, CityStreet s, List<Vector2> line, Said said)
+    {
+        var old = Flat(s);
+        bool same = old.Count == line.Count;
+        for (int k = 0; same && k < line.Count; k++) same = (old[k] - line[k]).sqrMagnitude < 1e-4f;
+        if (same) return;
+        s.way = Made(w, s, line);
+        Mark(w, s);
+        said.relaid++;
+    }
+
+    static void Mark(CityWork w, CityStreet s)
+    {
+        var pts = s.way.points;
+        float half = s.way.halfWidth + CityPlans.StreetClear;
+        for (int k = 1; k < pts.Count; k++) w.Mark(new Vector2(pts[k - 1].x, pts[k - 1].z), new Vector2(pts[k].x, pts[k].z), half, CityWork.Road, CityWork.Free);
+    }
+}
