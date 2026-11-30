@@ -13,6 +13,11 @@ public static class IslandMaker
 
     public static IslandShape Fitted(IslandRecipe recipe, out int tries)
     {
+        if (recipe.Grown)
+        {
+            tries = 1;
+            return new IslandShape(recipe);
+        }
         int first = recipe.seed;
         for (tries = 1; tries <= Tries; tries++)
         {
@@ -22,7 +27,7 @@ public static class IslandMaker
             next.warmth = recipe.warmth;
             next.wetness = recipe.wetness;
             next.strangeness = recipe.strangeness;
-            recipe = recipe.landWanted > 0f ? next.ToLand(recipe.landWanted, recipe.reachMost) : next;
+            recipe = next;
         }
         recipe.cliffs = 0f;
         recipe.reef = ReefKind.None;
@@ -32,6 +37,14 @@ public static class IslandMaker
 
     public static IslandSites Settle(IslandShape shape, SiteGrant grant, CityOrder order = null)
     {
+        if (shape.recipe.Grown)
+        {
+            var bare = new IslandShape(shape.recipe.Bare());
+            var settled = Settle(bare, grant, order);
+            shape.TakeWorks(bare);
+            if (settled.city != null) shape.keep = CityKeep.Of(bare, settled.city);
+            return settled;
+        }
         var plan = SitePlanner.Plan(shape, grant);
         if (grant == SiteGrant.City) plan.order = order ?? new CityOrder { theme = CityThemes.Best(shape.recipe.biome, shape.recipe.form), name = CityNames.For(shape.recipe.seed), key = shape.recipe.seed };
         Shape(shape, plan);

@@ -883,7 +883,13 @@ and the sailing word follows once in brackets.
   cliffs, cap fields), with its villages, farmsteads and fishing hamlets and the roads from the city's gates to them
   (`Hinterland`). The city's **built extent** is the land its plots, greens and streets cover with the closes between
   them (`CityExtent`); a city's island is grown until that is about a tenth of its land (`CityIslands`), but a **trade
-  city**, one that lives by trade alone, may fill its island.
+  city**, one that lives by trade alone (the hulks, the user's answer), may fill its island.
+
+**Grown land**
+: The land added to a great city's island on its far side, away from the city (C95, the user: "the city's own ground
+  stays exactly as it was and the new land is added on the far side"): a rolling island of the same biome joined to it,
+  held down under the city's own ground, so the city is laid as before and only its hinterland grows
+  (`IslandRecipe.grown*`, `CityKeep`).
 
 **Layer**: **canopy**, **understory**, **ground cover**
 : How an island's plants stand (D37): the canopy is its tall trees, the understory the shrubs and small trees under

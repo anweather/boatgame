@@ -67,7 +67,7 @@ public class MadeIslandsBackgroundTests
             {
                 Assert.That(coarseAt, Is.GreaterThanOrEqualTo(0), "the coarse island before the whole one");
                 Assert.That(now.made, Is.Not.Null);
-                Assert.That(now.half, Is.EqualTo(1864f).Within(8f));
+                Assert.That(now.half, Is.EqualTo(1856f).Within(8f));
                 Assert.That(IslandPlan.Changes, Is.GreaterThan(changes));
                 Assert.That(source.Failed, Is.Null);
                 Assert.That(madeHere, Is.EqualTo(0), "every island made on the island maker's worker");

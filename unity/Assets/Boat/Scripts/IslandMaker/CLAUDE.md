@@ -255,23 +255,40 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   the hulks' have a floating quay (`IslandShape.floats`, `FloatingQuay`: a pontoon from the landing out to the ship's
   depth, which `ShipAccess` counts as a quay), and nothing is cut into the giant (`CityTheme.uncut`: every way on it is
   `Way.laid`, which follows the ground without cutting it).
-- **A city's island is ten times the city (C95, the user, 2026-11-30: "City should be like 10% of the island area in most
-  cases ... Only exception would be a city that subsists entirely on trade"):** `WorldSites.Make(seed, placed)` ends by
-  `CityIslands.Grow`, which replaces each city's island's recipe in `placed` with `IslandRecipe.ToLand(LandWanted,
-  ReachMost)`: its radius grown until its `EstimatedLand` is `LandWanted` (`Tenfold` 10 times `CityLand` 22.6 ha, the
-  measured land being about `LandOverEstimate` 1.25 times the estimate), its peak by the size rule (`PeakForRadius`), its
-  scale `Huge` past 560 m; never shrunk, and stopped where its land would come within `IslandLayout.Apart` of another
-  island's (grown cities first in the list's order), of its square's edge, or within `HomeKeep` 4 km of home. A kind in
-  `CityIslands.TradeAlone` (none: no guide says its city lives by trade alone) is not grown. The recipe keeps
-  `landWanted` and `reachMost`, so `IslandMaker.Fitted`'s retry from the next seed is grown the same; `Make` again on the
-  same list grows nothing more, and no other island moves (`CityIslandsTests`). Every caller that makes the world's sites
-  from `IslandLayout.All`'s list sees the grown islands; one that uses that list without `WorldSites.Make`
-  (`MadeIslandStepsCostTests` in the Editor) sees them as placed. Measured by `CityExtent.Of(shape, plan)` (the city's
-  built extent: land within `Pad` 12 m of a plot, a green, a square or a city street, the closes between filled; on the
-  water too for a city that floats) over the island's land; tool `hinterland [seed:which ...] [--png <folder>]`
-  (core/Islands), study `docs/design/studies/C95/`. Before and after: Rik 0.14 to 0.10, Mawas 0.32 to 0.07, Perinen 0.14
-  to 0.09, Woval 0.67 to 0.11, Nelo 0.15 to 0.07; seed 1's giant (Per) 0.17 to 0.07, cone (Niras) 0.35 to 0.09, hulks
-  (Magoth, stopped by a neighbour at 146 ha) 0.19 to 0.13, birds (Fan) 0.15 to 0.10.
+- **A city's island is ten times the city, grown away from it (C95, the user, 2026-11-30: "City should be like 10% of the
+  island area in most cases ... Only exception would be a city that subsists entirely on trade"; and on the first try,
+  which grew the whole island and broke 19 of the city tests: "grow the island away from the city: the city's own ground
+  stays exactly as it was and the new land is added on the far side"):** `WorldSites.Make(seed, placed)` ends by
+  `CityIslands.Grow`, which gives each city's island in `placed` (but a kind in `CityIslands.TradeAlone`, the hulks) its
+  **grown land**: its recipe is the island as fitted (`IslandMaker.Fitted` of the recipe as placed, kept in
+  `PlacedIsland.asPlaced`) and the `grown*` fields, a rolling island of its biome (`IslandRecipe.GrownLand()`: Rolling,
+  or Shelf on a shelf; no reef; its peak by `PeakForRadius`, never over the island's) centred at `GrownAt` on the far
+  side, `Away` from the city's site (`SitePlanner.Plan`'s city on the fitted island, the same place `Settle` lays it),
+  turned up to 40 degrees (`Turns`) where that gives 15% more room. Its size brings the island's `EstimatedLand` to
+  `LandWanted` (`Tenfold` 10 times `CityLand` 22.6 ha over `LandOverEstimate` 1.25; `Overlap` 1.12 for the land it shares),
+  `FullRadius`; smaller where its land would come within `IslandLayout.Apart` of another island, of its square's edge or
+  within `HomeKeep` 4 km of home. Its near edge lies `JoinOverlap` 60 m inside the island's farthest land that way and
+  it is drawn in by `JoinStep` until a line from the middle (or one beside it, up to `JoinWide`) crosses no water. Made
+  once a process for an island and its neighbours (a dictionary), 0.1 to 0.2 s a city in .NET.
+  **How it keeps the city's ground:** `IslandShape.Natural` is the higher of the island's own and the grown land's, and
+  the grown land is held down (`KeepDrop` under it) behind `keepFrom` along `Away` (`KeepAhead` 560 m past the city's site,
+  or `JoinOverlap` inside the far shore if that is nearer; a line bent by `CutBend` and faded over `CutFade`) and, once
+  the city is laid, under `IslandShape.keep` (`CityKeep`, an 8 m grid: the city's built extent, its waterfront, wall,
+  towers, slip and the water its ship swings in, 1 within `Pad` and faded over `KeepFade`). `Settle` on a grown island
+  settles the island as fitted (`IslandRecipe.Bare()`), so its sites, ways, city and all its earthworks are those of
+  before, takes them over (`TakeWorks`) and sets `keep`; `Fitted` of a grown recipe is that recipe (it was fitted
+  before it grew). `BeachAt`, `CliffAt`, `ReefAt` and `LandAt`'s heights answer for whichever ground stands higher
+  (`GrownWins`). `Reach`, `LandReach` and `EstimatedLand` take in the grown land; `OwnReach`, `OwnLandReach` and
+  `OwnEstimatedLand` are the island's own. The coarse step has the grown land without `keep` (it has no city);
+  the stand-in (`MadeIslands.Outline`) is the island's own outline at the grown reach. The
+  city's ground on the grown island is its ground before, cell for cell, and its quay, anchorage and plots are where
+  they were (`CityIslandsTests.TheCitysOwnGroundStaysAsItWasOnTheGrownIsland`, long; the `hinterland` tool's "city's
+  ground" line). Measured by `CityExtent.Of(shape, plan)` (the city's built extent: land within `Pad` 12 m of a plot,
+  a green, a square or a city street, the closes between filled; on the water too for a city that floats) over the
+  island's land; tool `hinterland [seed:which ...] [--png <folder>]` (core/Islands), study `docs/design/studies/C95/`.
+  Before and after: Rik 0.14 to 0.12, Mawas 0.32 to 0.10, Perinen 0.14 to 0.12, Woval 0.67 to 0.11, Nelo 0.15 to 0.08;
+  seed 1's giant (Per) 0.17 to 0.06, cone (Niras) 0.35 to 0.10, birds (Fan) 0.15 to 0.07; the hulks (Magoth) 0.19,
+  not grown.
 - **The hinterland (C95):** `Hinterland.Plan(shape, sites)` plans a city island's land outside the city on an 8 m grid
   (`HinterlandUse` a cell, `areas` by use, `places`: `HinterlandPlace` villages, farmsteads and fishing hamlets, each
   with its `road`, a `Way` from the nearest gate or village, `WayFinder.Find`). It is a plan only: called on demand (not
@@ -282,7 +299,7 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   woods; the rest is wild (beaches, cliffs, high ground). Villages one to every 80 ha of hinterland, 450 m or more from
   the city, 500 m apart, on flat settled ground; farmsteads one to every 15 ha of gardens, fields and pasture, 160 m
   apart; fishing hamlets one to every 60 ha, on a beach 400 m or more from the city, 500 m apart; spread farthest first.
-  The shares by kind (`Hinterland.Kinds`, from each guide's goods and materials, proposed for the owner), of the
+  The shares by kind (`Hinterland.Kinds`, from each guide's goods and materials, accepted by the user 2026-11-30), of the
   hinterland's land: fields only where the biome is farmed (else they are gardens), woods only where it grows trees
   (else pasture), no quarry or mine on an uncut city (the giant):
 

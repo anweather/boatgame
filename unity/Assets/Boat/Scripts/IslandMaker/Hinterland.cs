@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A great city's hinterland (C95, the user: "The rest of the island exists to support the city. People wouldn't build a city on an island without any supporting industry"): the island's land outside the city on a Step grid, given its uses by the city's kind (HinterlandShares) and what the island's biome can give (fields only where the biome is farmed, woods only where it grows trees), filled outward from the city by the walk over land, ragged by a broad noise (RingRag), the nearest first in the order a city needs them (Thunen's rings: gardens, then fields, pasture and woods), a quarry or a mine on the highest rough ground and the kind's own ground (the salt pans, the kelp wrack, the bird cliffs, the cap fields) where it lies; then its villages, farmsteads and fishing hamlets, spread by the farthest first, and the roads from the city's gates to them (roads to the villages, paths to the rest). Planned only: nothing here changes the island's ground, and play does not draw it yet (C96).
+// A great city's hinterland (C95, the user: "The rest of the island exists to support the city. People wouldn't build a city on an island without any supporting industry"): the island's land outside the city on a Step grid, given its uses by the city's kind (HinterlandShares) and what the island's biome can give (fields only where the biome is farmed, woods only where it grows trees), filled outward from the city by the walk over land, ragged by a broad noise (RingRag), the nearest first in the order a city needs them (Thunen's rings: gardens, then fields, pasture and woods), a quarry or a mine on the highest rough ground and the kind's own ground (the salt pans, the kelp wrack, the bird cliffs, the cap fields) where it lies; then its villages, farmsteads and fishing hamlets, spread by the farthest first, and the roads from the city's gates to them (roads to the villages, paths to the rest), each from the nearest gate or village it can be reached from, and a path to a village no road can reach. Planned only: nothing here changes the island's ground, and play does not draw it yet (C96).
 public enum HinterlandUse
 {
     City,
@@ -361,10 +361,15 @@ public sealed class Hinterland
             foreach (var place in places)
             {
                 if (place.kind != kind) continue;
-                var from = ends[0];
-                foreach (var e in ends)
-                    if ((e - place.at).sqrMagnitude < (from - place.at).sqrMagnitude) from = e;
-                place.road = WayFinder.Find(height, from, place.at, kind == HinterlandPlaceKind.Village ? WayKind.Street : WayKind.Path);
+                var from = new List<Vector2>(ends);
+                from.Sort((a, b) => (a - place.at).sqrMagnitude.CompareTo((b - place.at).sqrMagnitude));
+                var wanted = kind == HinterlandPlaceKind.Village ? WayKind.Street : WayKind.Path;
+                foreach (var way in wanted == WayKind.Path ? new[] { wanted } : new[] { wanted, WayKind.Path })
+                {
+                    foreach (var e in from)
+                        if ((place.road = WayFinder.Find(height, e, place.at, way)) != null) break;
+                    if (place.road != null) break;
+                }
                 if (kind == HinterlandPlaceKind.Village) ends.Add(place.at);
             }
     }
