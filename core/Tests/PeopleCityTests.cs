@@ -56,6 +56,11 @@ public class PeopleCityTests
                     Assert.IsNull(p.work, $"{theme}: {p.name}, a child, has no workplace");
                     continue;
                 }
+                if (p.lodger)
+                {
+                    Assert.IsNull(p.work, $"{theme}: {p.name}, a traveller lodging at the inn, works nowhere in the city");
+                    continue;
+                }
                 grown++;
                 if (p.work == null) continue;
                 working++;
@@ -222,7 +227,7 @@ public class PeopleCityTests
     public void TheBigWorksByTheWaterDrawTheirCrewsFromFartherAndTheCrewsDaysFitTheWalk()
     {
         var ps = PeopleSettings.Default;
-        var near = new PeopleSettings { crewWalkMetres = ps.spreadMetres };
+        var near = new PeopleSettings { crewWalkMetres = ps.spreadMetres, hireWalkMetres = ps.spreadMetres };
         int before = 0, after = 0, full = 0, crews = 0, door = 0, far = 0;
         foreach (var (theme, town) in Cities())
         {
@@ -241,7 +246,7 @@ public class PeopleCityTests
                 crews++;
                 Assert.IsTrue(DayPlanner.WalksFar(f, p), $"{theme}: {p.name} at {p.work.name} walks no farther");
                 var d = f.Day(p, 3);
-                Assert.LessOrEqual(d.WalkHours, ps.mostWalkHours * ps.farWalkShare + 1e-3f, $"{theme}: {p.name}");
+                Assert.LessOrEqual(d.WalkHours, DayPlanner.MostWalkHours(f, p) + 1e-3f, $"{theme}: {p.name}");
                 if (d.thrift >= DayPlanner.DoorWork) door++;
                 else if (ways.Metres(p.work, p.home.at) > ps.spreadMetres && d.Hours(Doing.Work) > 4f) far++;
             }

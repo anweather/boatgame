@@ -37,7 +37,8 @@ public class TalkCityTests
             Assert.IsNotNull(town.Spot(TalkSpotKind.Quay), theme);
             Assert.IsNotNull(town.CityVoice, theme);
             var people = Townsfolk.Of(town);
-            Assert.AreEqual(plan.people, people.Count, theme);
+            Assert.AreEqual(plan.people, people.Count(p => !p.lodger), theme);
+            Assert.AreEqual(Townsfolk.LodgersAt(town, PeopleSettings.Default), people.Count(p => p.lodger), $"{theme}: the travellers lodging at the inn");
             foreach (var shop in plan.plots.Where(p => p.type.role == BuildingRole.Shop && p.name != null && p.name.Contains("'s ")))
                 Assert.IsTrue(people.Any(p => p.keeper && shop.name.StartsWith(p.name + "'s ")), $"{theme}: {shop.name} has its keeper");
             var again = Townsfolk.Of(TalkTowns.From(1, town.place, plan));
