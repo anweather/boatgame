@@ -44,21 +44,21 @@ public class NetShipWheelTest : MonoBehaviour
         for (int m = 0; m < ship.MastCount; m++) sets += (m > 0 ? "," : "") + ship.SailOf(m).set.ToString("0.00", CultureInfo.InvariantCulture);
         Vector3? navigator = null;
         bool chart = false;
-        if (host && Sailor.Mine != null)
+        if (host && Sailor.Mine != null && Sailor.Mine.boat == ship)
         {
-            navigator = Sailor.Mine.transform.position;
+            navigator = Sailor.Mine.Place;
             chart = Sailor.Mine.ChartUp;
         }
         foreach (var o in NetSailor.All)
-            if (!host && o != null && o.OwnerClientId == NetworkManager.ServerClientId)
+            if (!host && o != null && o.OwnerClientId == NetworkManager.ServerClientId && o.OnBoat == ship)
             {
-                navigator = o.transform.position;
+                navigator = o.Place;
                 chart = o.ChartUp;
             }
         float nav = -1f;
         if (navigator.HasValue)
         {
-            var off = ship.transform.InverseTransformPoint(navigator.Value) - ShipPlan.Navigator;
+            var off = navigator.Value - ShipPlan.Navigator;
             nav = new Vector2(off.x, off.z).magnitude;
         }
         Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET SHIPWHEEL clock={0:0.0} {1} ship={2} x={3:0.00} z={4:0.00} heading={5:0.0} sets={6} order={7} tied={8} held={9} nav={10:0.00} chart={11}",
