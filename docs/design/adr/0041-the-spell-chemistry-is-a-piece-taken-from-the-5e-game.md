@@ -17,21 +17,31 @@ piece, its rules and their tests in the core (task branch `task/X21-the-chemistr
     `unity/Packages/manifest.json` (a local package by its path in this repository, the step after the city's merge),
     and the core builds and tests it now (`core/ChemLand`, `core/Chemistry`, `core/Tests.Chemistry`; the module
     `chemistry` in `tools/work/modules.txt`, which uses nothing).
-  - **One set of rules.** The rules are the 5e game's four files (`materials.json`, `reactions.json`, `sim.json`,
-    `elements.json`) in `unity/Assets/StreamingAssets/Chemistry`, with only the game's own added, which the sync keeps
-    and the check holds: every chance counted; no raiders and no meteors (their entities and spell are not taken); and
-    material kinds of the game's own, after the 5e ones. A difference between two things that burn is two kinds, never
+  - **One set of rules.** The rules are the 5e game's six files (`materials.json`, `reactions.json`, `sim.json`,
+    `elements.json`, `spells.json`, `groups.json`) in `unity/Assets/StreamingAssets/Chemistry`, with only the game's own
+    added, which the sync keeps and the check holds: every chance counted; no raiders (the user, 2026-11-29: skip them;
+    their entities are not taken); and material kinds of the game's own, after the 5e ones. A difference between two things that burn is two kinds, never
     a second system: the boat's seasoned plank is its own kind beside the 5e game's raw land wood.
   - **The patches' materials are the first kinds,** as data only: plank, mast timber, canvas, hut thatch, tarred plank
     and woven wall (`plank`, `mast-timber`, `canvas`, `hut-thatch`, `tarred-plank`, `wattle`), their numbers converted
-    from `patches.json` (the piece's README gives the units). The patches (D38) are not wired to the cells: how the two
-    meet is asked separately.
+    from `patches.json` (the piece's README gives the units). **A fire keeps its speed, not its time** (the user,
+    2026-11-29): it crosses ground at the metres a second it crosses a deck, so a 1.5 m cell takes six times a 25 cm
+    patch's time to light its neighbour, and burns as long again as its front takes to cross it. **Two thatches:** the
+    5e game's `thatch` (Thatch roof, a flare of 3 s) and the boat game's `hut-thatch` (Hut thatch, packed, 15 s) are
+    two named kinds (the user, 2026-11-29). The patches (D38) are not wired to the cells: how the two meet is asked
+    separately.
+  - **Meteors** (the user, 2026-11-29: "I want meteors. I also want to be able to cast a meteor into the ocean. And
+    from a boat. And onto a boat from the land or from another boat."). The meteor spell and its rules are taken, and a
+    meteor on the cells burns as any fire does, counted. The four cases past the cells (into the sea, from a boat, onto
+    a boat from the land or from another boat) are the user's wish and wait on the cells meeting the sea and the
+    patches; the piece's README lists what each needs.
 - **No hidden rolls (D2, D23).** `sim.json`'s `chance` is `counted` for every site: a chance adds up, place by place,
   until it happens, so the same start gives the same fire every time, on every machine and thread. The dice' stream is
   never drawn (its state is unchanged after five minutes of a meadow fire). What still is not a count: a roll gives the
   dice' average (attack, damage: nothing in these rules uses them), and a choice between places is dealt round by the
   world's seed (react-ticks, react-pick, gas-pick, scatter, strike-lands, hold-spawn; in a fire only gas-pick, the
-  cell a smoke drifts into). That is fixed by the seed and only hidden, as D2 allows; none is a chance moment.
+  cell a smoke drifts into). These seed-dealt picks are allowed under D2 (the user, 2026-11-29): fixed by the seed and
+  only hidden; none is a chance moment.
 - **No new buttons (D7).** Nothing here adds an input. When spells come, what a hand holds casts them.
 - **Why:** the user wants one set of rules, so that a spell's fire and a torch's behave alike, and wants parts that
   other games can take; the 5e core is built, tested and deterministic, and rewriting it here (as D38 rewrote it small

@@ -132,8 +132,9 @@ All ADRs are in `docs/design/adr/` (index `docs/design/DECISIONS.md`). The ones 
 - **The spell chemistry's rules, a piece** (D41, 2026-11-29, `task/X21-the-chemistry-rules-a-piece`, waiting for the
   city's merge): the 5e game's chemistry core read only in `packages/com.anweather.chemistry-core` (its README), its
   rules in `unity/Assets/StreamingAssets/Chemistry` with every chance counted and the patches' materials as kinds of
-  their own, tested in the core (`core/Tests.Chemistry`). Not yet in Unity or in play; the valley island and how the
-  rules meet the patches come after.
+  their own (a fire crossing ground at the patches' metres a second), the meteor spell taken, tested in the core
+  (`core/Tests.Chemistry`). Not yet in Unity or in play; the valley island, how the rules meet the patches, and
+  meteors into the sea and onto boats come after.
 - **The Mac is paused** by the user (moved to another project); no Mac batch until the user says.
 
 ## Baselines not yet set

@@ -140,8 +140,8 @@ and the sailing word follows once in brackets.
   chemistry, taken as a **piece** (`packages/com.anweather.chemistry-core`) with its rules in
   `unity/Assets/StreamingAssets/Chemistry`. They run on **chemistry cells**, squares of ground 1.5 m across in chunks
   of 64 by 64, stepped six **ticks** a second; a chemistry cell is neither a weather cell nor a patch. A **material
-  kind** is one row of the rules' materials (raw land wood, a boat's seasoned plank, tarred plank, hut thatch): where
-  two things burn differently, they are two kinds, not one rule bent. Every chance in them is **counted**.
+  kind** is one row of the rules' materials (raw land wood, a boat's seasoned plank, tarred plank, hut thatch beside the
+  5e thatch roof): where two things burn differently, they are two kinds, not one rule bent. Every chance in them is **counted**.
 
 **Chart**
 : A map the players make. It is a thing to carry: it can be copied, given
