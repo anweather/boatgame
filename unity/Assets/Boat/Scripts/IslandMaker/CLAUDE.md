@@ -453,8 +453,21 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   above a street, where a street stands over its ground and its edges on no other street. Tool: `level [seed:which ...]
   [--png <folder>] [--at x,y]` (core/Islands); study `docs/design/studies/C85/`; tests `StreetBedsTests` (a made
   hillside) and `StreetBedsCityTests` (long, the four bone cities). Mawas: the most tilt 54.4 to 0 degrees, the ground
-  above a street 9,673 points of 637,854 to 3 (3 cm, Sudur Lane onto its quay fill). Not held: Rik's oil seller on a
-  cliff (`docs/design/studies/C85/README.md`).
+  above a street 9,673 points of 637,854 to 3 (3 cm, Sudur Lane onto its quay fill).
+  **A rib off a terrace (C88):** before a street's line is smoothed, one whose waterfront stretch drops off a terrace to
+  the quay steeper than `StairSteepest` (0.55, the guide's vertebra stair, 5.4 m up over 9.9 m) with no more than
+  `PastTheFoot` (16 m) of it past the drop's foot ends at the terrace's edge (`AtTheTerraceEdge`): its line is cut back to
+  the drop's top, its waterfront pieces past that taken off, its corner sign moved to its new end, and a **terrace stair**
+  (`CityStair`, `CityPlan.stairs`: the street, the top and the foot) put in the plan for play to lay; `Undo(shape, plan)`
+  gives all of it back. Play does not draw the stair yet. Woval's ground above a street 363 points to 44, Perinen's 81 to 0.
+  **Plots on the beds (C89):** last in `CityLayouts.Lay` (`OnTheBeds`), a plot left on a cliff by a bed's cut is set down
+  to its street's height: a **plot bed** (`StreetBeds.SetDown`), the ground under its building and `PlotRoom` round it cut
+  level at the height of its street's bed before its door (no more than `Deepest` down, never up), banked at `Bank` beyond
+  but not into another plot's room, in up to `SetDownRounds` (4) rounds as a neighbour's cut leaves the next on a face; its
+  floor is the ground's under it. A house still on a cliff is taken off as `OffCliffsAtTheEnd` takes one (an open plot built
+  on again in its place), then any other plot; a street front so left with no house gets an open plot built on again, or
+  loses its open plots on a cliff (`FrontsBuiltAgain`); every floor is kept over the sea's line. `CityPlan.setDown`,
+  `offTheBeds`; the `level` tool prints both and the stairs. Rik 33 plots on a cliff to 0 (32 set down, 4 taken off).
 - **Open space (C50, the owner: "we shouldn't try to fill every single plot of land"):** `CityOpen`. `Houses` lays
   `CityOpen.Spare` more house plots than the city needs (`SpareShare` a sixth, and four a quarter for the greens), then
   `CityOpen.Leave`: (1) a **play green** (`CityArea` of kind `CityOpen.Green`, its `plots`, `quarter` and `things`) in each

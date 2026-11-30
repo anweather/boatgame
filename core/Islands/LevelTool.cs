@@ -1,4 +1,4 @@
-// The island tool's `level [seed:which ...] [--png <folder>] [--at x,y]` (C85): lays each city twice, once as it is and once with its street beds taken off again (StreetBeds.Undo, the plan before C85), and prints for each its streets as play lays them on the ground as drawn (CityStreetLevel): the most side-to-side tilt of any street, the points where the ground stands above a street's surface, where a street stands more than CityStreetLevel.Floats over its ground and of those its edges on no other street (where play draws its side down to the ground), before and after, by street, with the deepest cut and fill and the streets moved to meet; with --png, round the point that tilted most before (or --at, from the market), a view from above 120 m across (the ground shaded by its height with a line every metre, the streets by their tilt, green level to red at 8 degrees or more, the ground above a street magenta, an edge over its ground cyan), before on the left and after on the right, and a section across that street there at ten pixels a metre (the ground as drawn brown, the street's surface grey, the ground above it magenta), before above and after below.
+// The island tool's `level [seed:which ...] [--png <folder>] [--at x,y]` (C85): lays each city twice, once as it is and once with its street beds taken off again (StreetBeds.Undo, the plan before C85), and prints for each its streets as play lays them on the ground as drawn (CityStreetLevel): the most side-to-side tilt of any street, the points where the ground stands above a street's surface, where a street stands more than CityStreetLevel.Floats over its ground and of those its edges on no other street (where play draws its side down to the ground), before and after, by street, with the deepest cut and fill, the streets moved to meet, the plots set down or taken off a bed's cut face (C89) and the ribs ended at a terrace's edge with a stair (C88); with --png, round the point that tilted most before (or --at, from the market), a view from above 120 m across (the ground shaded by its height with a line every metre, the streets by their tilt, green level to red at 8 degrees or more, the ground above a street magenta, an edge over its ground cyan), before on the left and after on the right, and a section across that street there at ten pixels a metre (the ground as drawn brown, the street's surface grey, the ground above it magenta), before above and after below.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -24,7 +24,7 @@ public static class LevelTool
         var (_, shape, sites, _) = CityTool.Settled(seed, which);
         var plan = sites.city;
         if (plan == null) return null;
-        if (before) StreetBeds.Undo(shape);
+        if (before) StreetBeds.Undo(shape, plan);
         var grid = new IslandPlan { half = Mathf.Ceil(shape.recipe.Reach / 8f) * 8f };
         grid.GridPoints(out float step);
         var laid = new Laid { shape = shape, plan = plan, drawn = new MadeGround(shape, grid.half, step) };
@@ -91,6 +91,7 @@ public static class LevelTool
         var w = new StringWriter();
         w.WriteLine($"## {plan.name} (seed {seed}; places from its market at {plan.market.x:0}, {plan.market.y:0})");
         w.WriteLine($"beds: {now.shape.beds.Count} streets set level across, {now.plan.streets.Count(s => s.level)} of {now.plan.streets.Count}; ends brought to the street they meet: {now.shape.beds.All.Count(b => b.path.Where((q, k) => Mathf.Abs(q.y - b.before[k].y) > 1e-4f).Any())}, the most moved {now.shape.beds.All.SelectMany(b => b.path.Select((q, k) => Mathf.Abs(q.y - b.before[k].y))).DefaultIfEmpty(0f).Max():0.00} m");
+        w.WriteLine($"plots: {plan.setDown} set down to their street's height where a bed's cut left them on a cliff, {plan.offTheBeds} taken off; ribs ended at a terrace's edge with a stair down: {plan.stairs.Count} ({string.Join(", ", plan.stairs.Select(t => $"{t.street.name} {t.top.y:0.0} to {t.foot.y:0.0} m"))})");
         float cut = 0f, fill = 0f;
         foreach (var b in now.shape.beds.All)
         {

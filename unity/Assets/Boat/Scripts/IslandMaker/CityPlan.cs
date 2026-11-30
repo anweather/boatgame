@@ -36,6 +36,12 @@ public enum CityEdgeKind
     Boardwalk,
 }
 
+public sealed class CityStair
+{
+    public CityStreet street;
+    public Vector3 top, foot;
+}
+
 public sealed class CityEdge
 {
     public CityEdgeKind kind;
@@ -138,13 +144,14 @@ public sealed class CityPlan
     public readonly List<CityQuarter> quarters = new();
     public readonly List<CityThing> furniture = new();
     public readonly List<CitySign> signs = new();
+    public readonly List<CityStair> stairs = new();
     public readonly List<Vector2> quayLandings = new();
     public CityWall wall;
     public CityJoins.Said joins;
     public readonly List<string> gave = new(), absent = new();
     public readonly List<CityEdge> waterfront = new();
     public readonly List<List<Vector2>> movedLines = new();
-    public int spurs, knits, rungs, lateRungs, raisedDoors, doorQuays;
+    public int spurs, knits, rungs, lateRungs, raisedDoors, doorQuays, setDown, offTheBeds;
     public float dropped, reach = float.NegativeInfinity, moved;
 
     public int Houses => Count(BuildingRole.House) + Count(BuildingRole.PoorHouse);
