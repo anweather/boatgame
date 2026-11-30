@@ -365,6 +365,7 @@ Shown that today's world (seed 1) has no bone city and that the chalk city, Rik,
 **A canoe on her sea anchor in a gale may capsize** (the user, 2026-11-30): accepted after B362; WhichSeaTests restated.
 **The ship's crew use the city's people figures** (the user, 2026-11-30): B363's plain figures are replaced by the city's people; the boats may reach the city's figures for it.
 **A level street's raised side is a low bone wall** (the user, 2026-11-30): where C85's street beds leave a street's edge over the ground, the side is a low retaining wall in the bone style, by the city-kind way.
+**A floating origin now** (the user, 2026-11-30): F38 is queued next for the PC, to end the hands' flicker at far cities.
 - **A path from the street to each house's door.** "The connection from the road to the house is a little weird too, we need a path or something that goes from the road to the houses" (C51).
 - **The streets have a surface worth looking at.** "Some more texture to the road ... more interesting than just a white and grey slab ... since it's the bone city maybe the road is made of pieces of bone in a cobblestone effect." Each city's streets are paved in its own stuff (C51 for bone).
 - **Plants in the city.** "Some sort of flora in the city itself, maybe people have in front of their house a plant or something, doesn't need to be huge ... not every house has plants ... some variety who has what plants ... or if they have plants at all." The island's own plants, by the seed a house (C51).
