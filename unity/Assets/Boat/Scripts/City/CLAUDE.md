@@ -448,7 +448,7 @@ islandmaker boats talk goals` (talk and goals for its people, C57); `menu` uses 
   meanwhile (the crowd locks while it prepares). Each frame `Seen` gives the nearest out of doors at the sky's hour of
   `GameClock.World` (so the pictures' `ShiftHour` moves them), each with a height, build, skin and cloth from its person
   by the seed (`Person.U`, salts from `CityPeopleFace.Salt`). The city module uses talk and goals for it.
-- **Drawn** (`Scene/CityPeople`, shapes `Look/PeopleShapes`): instanced (`Graphics.RenderMeshInstanced`), a mesh a pose
+- **Drawn** (`Scene/CityPeople`, shapes `../World/PeopleShapes`, in the world's assembly since B368 so the ship's hands are drawn by them too): instanced (`Graphics.RenderMeshInstanced`), a mesh a pose
   frame in four parts (skin; kelp cloth, two shades; baleen dark; bone), about 700 triangles near, a far shape of about
   40 past `PeopleShapes.FarFrom` (45 m, no shadow), none past `CityPeople.Reach` (150 m); at most `CityPeople.Most`
   (the Debug page's "People drawn in the city" row, through `MenuRows`, kept in `PlayerPrefs`: 0, 40, 80, 120 by default,

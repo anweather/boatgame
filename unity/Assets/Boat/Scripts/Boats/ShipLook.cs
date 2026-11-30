@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// The ship drawn from the building kit (B261): her parts (ShipParts, ShipMesh) made into a mesh a kit look, each drawn in that look's material from the scene's kit, in place of the plain hull and deck the boat draws for itself (whose shape, the sea's mask inside her and the sails' cloth stay). The furled sails along each yard show while that mast's sail is down, and the boat's own cloth and yard for that mast only while it is set; the boat's own masts, plain hull and deck stay hidden after she is unstowed (B361: before, unstowing showed them again, the plain deck over her hatch's stair and a yard lying fore and aft through her). It hands the sea her hull's shape (B301: a table of her half-width by length and height, ShipMesh.HullHalves, and where she lies), so the sea is not drawn inside her. Her 24 oars are drawn out through her ports and posed each frame by the stroke her rowing station gives (ShipOars, B349), with an empty place beside each on her lower deck for a figure; with nobody at her oars and nobody rowing a few seconds, moored or under sail, they lie shipped in a rack along her lower deck's sides (T116, B366).
+// The ship drawn from the building kit (B261): her parts (ShipParts, ShipMesh) made into a mesh a kit look, each drawn in that look's material from the scene's kit, in place of the plain hull and deck the boat draws for itself (whose shape, the sea's mask inside her and the sails' cloth stay). The furled sails along each yard show while that mast's sail is down, and the boat's own cloth and yard for that mast only while it is set; the boat's own masts, plain hull and deck stay hidden after she is unstowed (B361: before, unstowing showed them again, the plain deck over her hatch's stair and a yard lying fore and aft through her). It hands the sea her hull's shape (B301: a table of her half-width by length and height, ShipMesh.HullHalves, and where she lies), so the sea is not drawn inside her. Her 24 oars are drawn out through her ports and posed each frame by the stroke her rowing station gives (ShipOars, B349); her hands at her lines (B363) are drawn as the city's people (PeopleShapes, B368), walking, standing and hauling, with an empty place beside each on her lower deck for a figure; with nobody at her oars and nobody rowing a few seconds, moored or under sail, they lie shipped in a rack along her lower deck's sides (T116, B366).
 [RequireComponent(typeof(Boat))]
 public class ShipLook : MonoBehaviour
 {
@@ -100,9 +100,13 @@ public class ShipLook : MonoBehaviour
 
     ShipLineHands hands;
     Transform[] handFigures = new Transform[0];
-    Transform[,] handArms = new Transform[0, 2];
+    MeshFilter[] handShapes = new MeshFilter[0];
+    float[] handWalked = new float[0];
+    Vector3[] handWas = new Vector3[0];
     bool handsPlaced;
     public ShipLineHands Hands => hands;
+    public const float HandTall = 1.72f, StrideMetres = 1.4f;
+    static readonly Dictionary<(PeopleShapes.Frame, int), Mesh> handPoses = new();
 
     void DrawHands(Transform root)
     {
@@ -110,39 +114,52 @@ public class ShipLook : MonoBehaviour
         hands = new ShipLineHands(masts);
         handsPlaced = false;
         handFigures = new Transform[masts];
-        handArms = new Transform[masts, 2];
+        handShapes = new MeshFilter[masts];
+        handWalked = new float[masts];
+        handWas = new Vector3[masts];
         var crew = new GameObject("Hands at the lines").transform;
         crew.SetParent(root, false);
-        var cloth = BuildingKit.Of(KitLook.Cloth, KitTheme.Home, false);
-        var skin = BuildingKit.Of(KitLook.Mat, KitTheme.Home, false);
+        var looks = HandLooks();
         for (int m = 0; m < masts; m++)
         {
             var figure = new GameObject("Hand at mast " + m).transform;
             figure.SetParent(crew, false);
-            Shape(PrimitiveType.Capsule, figure, "Body", cloth, new Vector3(0f, 0.74f, 0f), new Vector3(0.36f, 0.74f, 0.3f));
-            Shape(PrimitiveType.Sphere, figure, "Head", skin, new Vector3(0f, 1.62f, 0f), new Vector3(0.24f, 0.26f, 0.24f));
-            for (int side = 0; side < 2; side++)
-            {
-                var shoulder = new GameObject(side == 0 ? "Left arm" : "Right arm").transform;
-                shoulder.SetParent(figure, false);
-                shoulder.localPosition = new Vector3(side == 0 ? -0.22f : 0.22f, 1.36f, 0f);
-                Shape(PrimitiveType.Cube, shoulder, "Arm", cloth, new Vector3(0f, -0.3f, 0f), new Vector3(0.09f, 0.6f, 0.09f));
-                handArms[m, side] = shoulder;
-            }
+            figure.localScale = Vector3.one * HandTall;
+            handShapes[m] = figure.gameObject.AddComponent<MeshFilter>();
+            handShapes[m].sharedMesh = HandPose(PeopleShapes.Frame.Stand, 0);
+            figure.gameObject.AddComponent<MeshRenderer>().sharedMaterials = looks;
             figure.gameObject.SetActive(false);
             handFigures[m] = figure;
         }
     }
 
-    static void Shape(PrimitiveType type, Transform parent, string name, Material look, Vector3 at, Vector3 size)
+    static Material[] HandLooks()
     {
-        var go = GameObject.CreatePrimitive(type);
-        go.name = name;
-        Destroy(go.GetComponent<Collider>());
-        go.transform.SetParent(parent, false);
-        go.transform.localPosition = at;
-        go.transform.localScale = size;
-        go.GetComponent<Renderer>().sharedMaterial = look;
+        var cloth = BuildingKit.Of(KitLook.Cloth, KitTheme.Home, false);
+        var skin = BuildingKit.Of(KitLook.Mat, KitTheme.Home, false);
+        Material Tinted(Material from, Color c)
+        {
+            if (from == null) return null;
+            var m = new Material(from) { name = "Ship's hand " + c };
+            m.SetColor("_BaseColor", c);
+            return m;
+        }
+        var looks = new Material[PeopleShapes.Parts];
+        looks[PeopleShapes.Skin] = Tinted(skin, new Color(0.55f, 0.38f, 0.26f));
+        looks[PeopleShapes.Cloth] = cloth;
+        looks[PeopleShapes.Dark] = Tinted(skin, new Color(0.09f, 0.08f, 0.075f));
+        looks[PeopleShapes.Bone] = Tinted(skin, new Color(0.86f, 0.84f, 0.76f));
+        return looks;
+    }
+
+    static Mesh HandPose(PeopleShapes.Frame frame, int step)
+    {
+        if (handPoses.TryGetValue((frame, step), out var m) && m != null) return m;
+        int steps = frame == PeopleShapes.Frame.Walk ? PeopleShapes.WalkFrames : frame == PeopleShapes.Frame.Work ? PeopleShapes.WorkFrames * 2 : 1;
+        m = PeopleShapes.Figure(frame, (float)step / steps, false, "Ship's hand " + frame + " " + step);
+        m.hideFlags = HideFlags.DontSave;
+        handPoses[(frame, step)] = m;
+        return m;
     }
 
     void PlaceHands()
@@ -182,13 +199,17 @@ public class ShipLook : MonoBehaviour
             if (!shown) continue;
             handFigures[m].localPosition = hand.at;
             handFigures[m].localRotation = Quaternion.LookRotation(hand.facing, Vector3.up);
-            float up = ShipLineHands.ArmsUp(hand);
-            bool working = hand.doing is ShipLineHands.Doing.Hauling or ShipLineHands.Doing.Trimming;
-            for (int side = 0; side < 2; side++)
+            handWalked[m] += (hand.at - handWas[m]).magnitude;
+            handWas[m] = hand.at;
+            var frame = hand.doing switch
             {
-                float reach = working ? Mathf.Lerp(-150f, -60f, side == 0 ? up : 1f - up) : -8f;
-                handArms[m, side].localRotation = Quaternion.Euler(reach, 0f, 0f);
-            }
+                ShipLineHands.Doing.Walking => PeopleShapes.Frame.Walk,
+                ShipLineHands.Doing.Hauling or ShipLineHands.Doing.Trimming => PeopleShapes.Frame.Work,
+                _ => PeopleShapes.Frame.Stand,
+            };
+            int step = frame == PeopleShapes.Frame.Walk ? (int)(Mathf.Repeat(handWalked[m] / StrideMetres, 1f) * PeopleShapes.WalkFrames) % PeopleShapes.WalkFrames
+                : frame == PeopleShapes.Frame.Work ? (int)(Mathf.Repeat(hand.haulTime / ShipLineHands.HaulPeriod, 1f) * PeopleShapes.WorkFrames * 2) % (PeopleShapes.WorkFrames * 2) : 0;
+            handShapes[m].sharedMesh = HandPose(frame, step);
         }
     }
 
