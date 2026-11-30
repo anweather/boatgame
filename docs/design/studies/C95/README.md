@@ -27,7 +27,7 @@ which float, the water they cover too); land is the island's land above the sea 
 Every island is grown to the same land (`CityIslands.LandWanted`, 181 ha estimated, about 225 ha measured), so the
 share after is the city's own size over that: 0.07 for the compact cities (Per, Mawas, Nelo) to 0.11 (Woval). Magoth
 (the hulks) is the one stopped short: its land would have come within 250 m of a neighbour at 146 ha. No city lives by
-trade alone by its guide, so none fills its island (a question for the owner below).
+trade alone by its guide, so none fills its island (a question for the owner in the report).
 
 ## The hinterlands after (ha)
 
@@ -53,3 +53,22 @@ yellow-green: gardens; gold: fields; green: pasture; dark green: woods; beige: q
 wrack; pale grey: bird cliffs; white: salt pans; the island's own ground, dimmed: wild. Red dots: villages; orange:
 farmsteads; blue: fishing hamlets; yellow: the city's gates; brown lines: the roads to them. Rik and Mawas are the
 task's; the other seven are drawn the same.
+
+## What the grown islands break (the long set, 2026-11-30)
+
+The city maker was tuned on the islands as they were; on the grown ones 19 of the island maker's long tests fail for
+the bone cities (`picked.mjs --long --run`, all on this branch, none on its base):
+
+- Rik: its major roads fall into 4 pieces; 245 homes for 295 wanted; no workshop in a row; a lane dead end of 128 m
+  (120 the rule); two people in one place at 21:00; a comb carver who never sleeps.
+- Mawas: the open plot at (938, 52) outside its wall; a rib house 3.7 m from the wall (4 the rule); no tower carried past
+  its outlying houses; its evening at the great building 7 (11 kept).
+- Nelo: no houses outside its wall. Zel (seed 26): no inner wall end at the water.
+- Perinen: 2 of 3 houses on Raru Rib of one form; Ranor Rib 3.0 m short of the street it meets; three lanes not level
+  across. Woval: 18 m² of street on street; a lane 0.04 m under the drawn ground past a walled fill's edge; its built
+  ground now meets the water all round (no wall).
+- The talk's 300 nearest at noon find 226.
+
+One kept number moved for the plain reason that Rik's island grew: its outline's half reach in
+`MadeIslandsBackgroundTests` 1672 to 1864 m (kept). The rest are the city maker's own rules failing on new ground, and
+are not mended here.
