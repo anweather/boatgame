@@ -166,6 +166,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/IslandDraft.cs"                         Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/IslandLayout.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/IslandMaker.cs"                         Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/IslandNeck.cs"                          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/IslandRecipe.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/IslandShape.cs"                         Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/IslandsKept.cs"                         Module="islandmaker" />

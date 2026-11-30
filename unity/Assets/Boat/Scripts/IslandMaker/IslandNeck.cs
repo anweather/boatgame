@@ -1,9 +1,9 @@
 using UnityEngine;
 
-// How narrow an island's land is at its narrowest (C95, the user, 2026-11-30, on Mawas's grown land read as a second island on a thin neck): the land cut into strips Strip metres wide (wider than the grid's cells, so a strip across them on the slant holds as many as one square to them) across each of Bearings, the narrowest strip with SideShare or more of the land on each side of it against the mean width that way (the land over its length), the worst bearing's; a round island reads about 1.1, a neck about a half.
+// How narrow an island's land is at its narrowest (C95, the user, 2026-11-30, on Mawas's grown land read as a second island on a thin neck): the land cut into strips Strip metres wide and at least StripCells of the grid's cells (so a strip across them on the slant holds as many as one square to them) across each of Bearings, the narrowest strip with SideShare or more of the land on each side of it against the mean width that way (the land over its length), the worst bearing's; a round island reads about 1.1, a neck about a half.
 public readonly struct IslandNeck
 {
-    public const int Bearings = 36;
+    public const int Bearings = 36, StripCells = 4;
     public const float SideShare = 0.2f, Strip = 32f;
 
     public readonly float narrowest, mean, bearing, land;
@@ -38,7 +38,7 @@ public readonly struct IslandNeck
         var worst = new IslandNeck(0f, 0f, 0f, cells.Count * step * step);
         float worstRatio = float.MaxValue;
         if (cells.Count == 0) return worst;
-        float strip = Mathf.Max(Strip, step), cell = step * step;
+        float strip = Mathf.Max(Strip, step * StripCells), cell = step * step;
         for (int b = 0; b < Bearings; b++)
         {
             float a = b * Mathf.PI / Bearings;

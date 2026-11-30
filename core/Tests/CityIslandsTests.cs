@@ -10,7 +10,7 @@ public class CityIslandsTests
 
     public static readonly (int seed, string which)[] BoneCities = { (1, "bone"), (3, "bone"), (9, "bone"), (13, "bone"), (15, "bone") };
 
-    public const float ShareLeast = 0.07f, ShareMost = 0.15f, NeckLeast = 0.85f, NeckStep = 16f;
+    public const float ShareLeast = 0.07f, ShareMost = 0.15f, NeckLeast = 0.85f, NeckStep = 8f;
 
     static List<Vector3> Avoid(int seed) => new() { Hand(IslandPlan.Home(seed)), Hand(IslandPlan.Wreck(seed)), Hand(IslandPlan.Forest(seed)) };
 

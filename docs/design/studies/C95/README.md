@@ -73,7 +73,7 @@ length); the worst bearing's. A round island reads about 1.0 to 1.1; two lobes o
 
 Round 3's narrowest is 0.93 of its mean or more for every city; round 2's was 0.45 to 0.89. Mawas and Nelo read under 1
 before as their crescents. `CityIslandsTests.TheGrownLandRingsTheCityAsOneIslandWithNoNeckAndItsHarbourOpen` holds every
-grown city of five seeds (22) at 0.85 or more on the island's own ground (a 16 m grid), its harbour's water open sea.
+grown city of five seeds (22) at 0.85 or more on the island's own ground (an 8 m grid), its harbour's water open sea.
 
 ## The hinterlands, round 3 (ha)
 
