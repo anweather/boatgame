@@ -205,7 +205,7 @@ public class ShipFireTests
     static T[] InParallel<T>(int n, System.Func<int, T> run)
     {
         var all = new T[n];
-        var options = new System.Threading.Tasks.ParallelOptions { MaxDegreeOfParallelism = Mathf.Min(8, System.Environment.ProcessorCount) };
+        var options = new System.Threading.Tasks.ParallelOptions { MaxDegreeOfParallelism = System.Environment.ProcessorCount };
         System.Threading.Tasks.Parallel.For(0, n, options, i => all[i] = run(i));
         return all;
     }
