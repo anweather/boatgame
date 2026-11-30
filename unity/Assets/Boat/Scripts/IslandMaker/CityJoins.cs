@@ -236,7 +236,7 @@ public static class CityJoins
             if (said.relaid == changed) break;
         }
         foreach (var a in plan.streets)
-            if (Editable(a)) Unhook(w, a, said);
+            if (Editable(a) && a.rank != RoadRank.Major) Unhook(w, a, said);
         int Grown = 0;
         int before = -1;
         void Lay(Vector2 at, float radius, string kind, string why)
@@ -614,7 +614,7 @@ public static class CityJoins
         return way;
     }
 
-    public const float HookBack = 120f, HookReach = 20f, GateHookBack = 90f, GateWithin = 40f;
+    public const float HookBack = 120f, HookReach = 20f, GateHookBack = 90f, GateWithin = 40f, HookSteepest = 2f;
 
     public static bool Hooked(List<Vector2> l, int corner, float most = HookBack) => corner >= 1 && corner + 1 < l.Count && Vector2.Angle(l[corner] - l[corner - 1], l[corner + 1] - l[corner]) > most;
 
@@ -648,14 +648,22 @@ public static class CityJoins
         var gates = new List<Vector2>();
         if (w.plan.wall != null) foreach (var g in w.plan.wall.gates) gates.Add(g.at);
         foreach (var a in w.plan.streets)
-            if (Editable(a)) Unhook(w, a, said, gates);
+            if (Editable(a) && a.rank != RoadRank.Major) Unhook(w, a, said, gates);
     }
 
     static void Unhook(CityWork w, CityStreet s, Said said, List<Vector2> gates = null)
     {
         var line = Flat(s);
         bool changed = false;
-        for (int k; line.Count > 2 && (k = HookNearAnEnd(line, gates)) >= 0; changed = true) line.RemoveAt(k);
+        float most = CityLayouts.GradeOf(s.rank) * HookSteepest;
+        for (int k; line.Count > 2 && (k = HookNearAnEnd(line, gates)) >= 0; changed = true)
+        {
+            var a = line[k - 1];
+            var b = line[k + 1];
+            float run = (b - a).magnitude;
+            if (run > 1e-3f && Mathf.Abs(w.H(b, out _) - w.H(a, out _)) / run > most) break;
+            line.RemoveAt(k);
+        }
         if (!changed) return;
         said.unhooked++;
         Relay(w, s, line, said);

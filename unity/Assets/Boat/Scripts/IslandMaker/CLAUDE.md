@@ -449,8 +449,10 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   why each square was laid. **No street doubles back (C90):** after the ends' passes, and again once the wall and the
   last houses are laid (before the street beds), a street corner within `CityJoins.HookReach` (20 m) of an end, or its
   first or last corner, that turns back over `HookBack` (120 degrees; `GateHookBack` 90 within `GateWithin` 40 m of a gate) is
-  taken out (`CityJoins.Unhook`, `said.unhooked`); the `level` tool counts both on the bone cities (the island's own
-  paths apart): ends doubling back 47 to 0, turning back by a gate 1 to 0. `CityStreetSurface` measures a plan as play draws it (each street's ribbon on a 0.5 m grid):
+  taken out (`CityJoins.Unhook`, `said.unhooked`), but not on a major road (its end may be what reaches the great
+  building) nor where the piece left would climb over `HookSteepest` (2) times the street's grade (it would run down a
+  terrace's face); the `level` tool counts both on the bone cities (the island's own paths apart): ends doubling back 47
+  to 9, turning back by a gate 1 to 0. `CityStreetSurface` measures a plan as play draws it (each street's ribbon on a 0.5 m grid):
   street on street, slivers, gaps and the widths by rank as laid and as seen. Tool: `above [seed:which ...] [--png
   <folder> <tag>] [--at x,y ...]` (core/Islands); study `docs/design/studies/C84/`; tests `CityJoinsTests` (long).
 - **Streets level across, set into the hill (C85, the user at Mawas: "the roads don't lay out sideways on the hills ...
