@@ -136,7 +136,8 @@ and the sailing word follows once in brackets.
 : The works by the water (K35): the quay and its landings, the yard (the slip), and the works by the water (the fish
   landing, the try-works and each city's like): each takes a crew of 15 to 20 by the seed; any other workplace eight at
   most. A crew comes from the homes within a walk of it: a longer walk than to other work since K37 (the owner: "let
-  them walk farther"), the works with fewest homes near drawing first.
+  them walk farther"), the works with fewest homes near drawing first. A works still short after that walk hires from
+  up to about 600 m, nearest first (K40, the owner), and that crew's day may walk as far as its way to work needs.
 
 **Home craft**
 : The work a person does before their own door when no workplace within a walk has room for them (K35, the owner's
@@ -151,7 +152,14 @@ and the sailing word follows once in brackets.
 
 **Walking farther** (a day's)
 : A day's walk is kept to about three game hours, twice that for one the owner let walk farther (K37): a crew at the
-  big works by the water, one whose evening is at the inn, a child who plays on a green.
+  big works by the water (more again for a crew hired from far, K40), one whose evening is at the inn or the great
+  building, a child who plays on a green.
+
+**The inn's regulars** and **lodgers**
+: Where a city's evening is kept at its great building (the bone city), the inn still has its evening (K40, the owner:
+  "regulars and travellers fill the inns"): a regular is one of a household (about a quarter of them, by the seed) that
+  lives within the inn's evening walk but beyond the great building's; a lodger is a traveller staying at the inn (two
+  to four an inn, by the seed), who sleeps there and has no work in the city. Both spend the evening at the inn.
 
 **Terraces** (a wall's)
 : Low cliffs stepping down from a wall's end to a beach, each a few metres with the next terrace at its foot (K37, the

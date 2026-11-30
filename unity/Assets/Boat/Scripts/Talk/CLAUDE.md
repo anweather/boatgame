@@ -68,6 +68,15 @@ button, no prompt, no panel; at most two short sentences a line; the same seed, 
   one with the lowest share takes the nearest who fits its zone within the walk (`crewWalkMetres`, or their walk now if
   longer), from a workplace of two or more or from their door. The 37 cities' crews 3,429 to 3,608 of 4,641; the middle
   city's lowest share 25% to 71%; `docs/design/studies/K39/`.
+  K40 (the owner: "a work still short-handed after the 350 m walk hires from up to about 600 m, nearest first"): `Even`
+  runs twice, at `crewWalkMetres` and then at `hireWalkMetres` (600), and a crew's day may walk twice its way to work
+  and `crewWalkSpareHours` (1) when that is more than `farWalkShare` times `mostWalkHours` (`DayPlanner.MostWalkHours`),
+  so the hired reach the works rather than work at their door. The 37 cities' big works short 169 to 109, by 1,033 to
+  547 hands; at their door on day 0 117 to 11; `docs/design/studies/K40/`.
+  **Lodgers** (K40, the owner: "regulars and travellers fill the inns"): where the city's evening is at the great
+  building and it has an inn, `Townsfolk.LodgersAt` (`lodgersFrom` 2 to `lodgersTo` 4 by the seed) travellers are added
+  after the town's own people (`Person.lodger`, no household, no work, a `TalkHome` at the inn's door not in
+  `town.homes`, a grown job and a name from the town's book), so `folk.people` holds the town's count and them.
 - **`AskGivers`** (K32, the owner's answer: every job comes from a person): `Board(folk, boardAsks, day, sky, stock)`
   is the board as the town's tokens: the people's own needs' asks (`Needs.Board`) and every `AskBoard` ask, each with its
   giver (`AskGiver`: the person, why), `Ask.by` set to their name. `GiverOf(people, ask)` picks by the ask's kind
@@ -227,8 +236,13 @@ half of drawing them: what a scene needs each moment, from their days.
     and a walk to or from a place joins the streets at the place itself, not where the spot a person stands at in it
     lies nearest (`TownRoutes.Walk` with the places' points: K37 found the inn's spot joined to a far node). The inn also draws, straight from work, those who work within
     `innWorkWalkMostHours` (0.5) of it and live within `innHomeMostHours` (1.5) of it (`DayPlanner.Make`). The plan lays
-    the tables, benches and light (`CityLayouts.InnYard`; below). The bone city's dusk is at its great building and is
-    unchanged (five at it at 19:00 and 21:00 in Mawas, before and after).
+    the tables, benches and light (`CityLayouts.InnYard`; below). The bone city's dusk is at its great building (five at it at 19:00 and 21:00 in Mawas, K36). K40 (the owner: "most
+    gather at the great building, but regulars and travellers fill the inns"): `DayPlanner.Regular` is a lodger, or one
+    of a household (`innRegularShare`, a quarter, by the seed on the household) living within the inn's evening walk and
+    beyond the great building's; `EveningOf` is the inn for them, the city's own place for the rest; they go out as the
+    others do (the lodgers always), stay to `InnUntil` (now the same for every inn) and sit out of doors as at any inn.
+    The great building's evening walk is `greatWalkMostHours` (1.5, as the inn's; 0.75 before), and one whose evening is
+    there walks farther (`GreatOfAnEvening`, `WalksFar`).
   - **The greens first:** a child who plays (`DayPlanner.Plays`) is given a play place once a town (`Folk.PlayPlace`, in
     the people's order): the green within `greenMetres` (200; 150 before K37) whose walk is shortest and at most
     `greenWalkMostHours` (1.25, 133 m by the streets; 0.75 and 80 m before K37, the owner: "children walk farther") while it has room (`Folk.Holds`: its area over `playSquareMetres`, 20 m2 a child), else

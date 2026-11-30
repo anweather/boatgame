@@ -12,17 +12,45 @@ public static class DayPlanner
 
     public static bool OutAtTheInn(Folk f, Person p) => Seeded.Unit(f.town.seed, f.town.place, p.index, Salt + 17) < f.settings.innOutShare;
 
-    public static float MostWalkHours(Folk f, Person p) => WalksFar(f, p) ? f.settings.mostWalkHours * f.settings.farWalkShare : f.settings.mostWalkHours;
+    public static float MostWalkHours(Folk f, Person p)
+    {
+        if (!WalksFar(f, p)) return f.settings.mostWalkHours;
+        float far = f.settings.mostWalkHours * f.settings.farWalkShare;
+        return InACrew(p) ? Mathf.Max(far, 2f * WalkHours(f, p.home.at, p.work.at) + f.settings.crewWalkSpareHours) : far;
+    }
+
+    static bool InACrew(Person p) => p.home != null && p.work != null && !p.atDoor && p.age != AgeBand.Child && Townsfolk.BigWorks(p.work);
 
     public static bool WalksFar(Folk f, Person p)
     {
         if (p.home == null) return false;
         if (p.age == AgeBand.Child) return f.town.ground != null && f.PlayPlace(p) is TalkBox b && f.town.ground.greens.Contains(b);
         if (p.work != null && !p.atDoor && Townsfolk.BigWorks(p.work)) return true;
-        return InnOfAnEvening(f, p) != null;
+        return InnOfAnEvening(f, p) != null || GreatOfAnEvening(f, p) != null;
     }
 
-    public static float InnUntil(Folk f) => f.customs.duskWhere == "inn" ? Mathf.Max(f.customs.duskTo, Mathf.Min(f.settings.innUntilHour, f.customs.wake + 24f - f.settings.leastSleepHours - f.settings.innLateHours)) : f.customs.duskTo;
+    public static TalkSpot GreatOfAnEvening(Folk f, Person p)
+    {
+        var ps = f.settings;
+        if (EveningOf(f, p) != "great" || p.age == AgeBand.Child || p.home == null || Seeded.Unit(f.town.seed, f.town.place, p.index, Salt + 16) >= f.customs.duskShare) return null;
+        var great = Townsfolk.WhereOf(f.town, new[] { "great" }, p.home.at);
+        return great != null && (great.at - p.home.at).magnitude <= ps.greatWalkMostHours * ps.MetresAnHour && WalkHours(f, p.home.at, great.at) <= ps.greatWalkMostHours ? great : null;
+    }
+
+    public static float InnUntil(Folk f) => Mathf.Max(f.customs.duskTo, Mathf.Min(f.settings.innUntilHour, f.customs.wake + 24f - f.settings.leastSleepHours - f.settings.innLateHours));
+
+    public static bool Regular(Folk f, Person p)
+    {
+        if (f.customs.duskWhere == "inn" || p.age == AgeBand.Child || p.home == null || f.town.Spot(TalkSpotKind.Inn) is not TalkSpot inn) return false;
+        if (p.lodger) return true;
+        var ps = f.settings;
+        if (p.household < 0 || Seeded.Unit(f.town.seed, f.town.place, p.household, Salt + 18) >= ps.innRegularShare) return false;
+        if ((inn.at - p.home.at).magnitude > ps.innWalkMostHours * ps.MetresAnHour || WalkHours(f, p.home.at, inn.at) > ps.innWalkMostHours) return false;
+        var great = Townsfolk.WhereOf(f.town, new[] { f.customs.duskWhere }, p.home.at);
+        return great == null || (great.at - p.home.at).magnitude > ps.greatWalkMostHours * ps.MetresAnHour || WalkHours(f, p.home.at, great.at) > ps.greatWalkMostHours;
+    }
+
+    public static string EveningOf(Folk f, Person p) => Regular(f, p) ? "inn" : f.customs.duskWhere;
 
     static Vector2 Joins(Stay s) => s.spot != null ? s.spot.at : s.at;
 
@@ -30,8 +58,8 @@ public static class DayPlanner
     {
         var c = f.customs;
         var ps = f.settings;
-        if (c.duskWhere != "inn" || p.age == AgeBand.Child || p.home == null || Seeded.Unit(f.town.seed, f.town.place, p.index, Salt + 16) >= c.duskShare) return null;
-        var inn = Townsfolk.WhereOf(f.town, new[] { c.duskWhere }, p.home.at);
+        if (EveningOf(f, p) != "inn" || p.age == AgeBand.Child || p.home == null || !p.lodger && Seeded.Unit(f.town.seed, f.town.place, p.index, Salt + 16) >= c.duskShare) return null;
+        var inn = Townsfolk.WhereOf(f.town, new[] { "inn" }, p.home.at);
         return inn != null && (inn.at - p.home.at).magnitude <= ps.innWalkMostHours * ps.MetresAnHour && WalkHours(f, p.home.at, inn.at) <= ps.innWalkMostHours ? inn : null;
     }
 
@@ -138,19 +166,20 @@ public static class DayPlanner
                     break;
                 }
         bool worried = needs.Exists(x => x.kind == NeedKind.Worried);
-        if (p.age != AgeBand.Child && Fixed(16) < c.duskShare && hungry == null && !worried)
+        string evening = EveningOf(f, p);
+        if (p.age != AgeBand.Child && (p.lodger || Fixed(16) < c.duskShare) && hungry == null && !worried)
         {
-            var place = Townsfolk.WhereOf(f.town, new[] { c.duskWhere }, p.home != null ? p.home.at : Vector2.zero);
-            float duskWalk = c.duskWhere == "inn" ? ps.innWalkMostHours : ps.duskWalkMostHours;
+            var place = Townsfolk.WhereOf(f.town, new[] { evening }, p.home != null ? p.home.at : Vector2.zero);
+            float duskWalk = evening == "inn" ? ps.innWalkMostHours : evening == "great" ? ps.greatWalkMostHours : ps.duskWalkMostHours;
             bool near = thrift < NoOutings && place != null && p.home != null && (place.at - p.home.at).magnitude <= duskWalk * ps.MetresAnHour && WalkHours(f, p.home.at, place.at) <= duskWalk;
-            bool fromWork = !near && c.duskWhere == "inn" && thrift < NoOutings && works && !atDoor && place != null && p.home != null && c.work.Length > 0 && p.work != null
+            bool fromWork = !near && evening == "inn" && thrift < NoOutings && works && !atDoor && place != null && p.home != null && c.work.Length > 0 && p.work != null
                 && WalkHours(f, p.work.at, place.at) <= ps.innWorkWalkMostHours && WalkHours(f, place.at, p.home.at) <= ps.innHomeMostHours;
             if (near || fromWork)
             {
                 float from = fromWork ? Mathf.Min(c.duskFrom, c.work[c.work.Length - 1].to) : c.duskFrom;
-                float until = InnUntil(f);
-                Paint(from, until, c.duskWhere == "great" ? Doing.Great : Doing.Gather, "gather", c.duskWhere);
-                if (c.duskWhere == "inn" && OutAtTheInn(f, p))
+                float until = evening == "inn" ? InnUntil(f) : c.duskTo;
+                Paint(from, until, evening == "great" ? Doing.Great : Doing.Gather, "gather", evening);
+                if (evening == "inn" && OutAtTheInn(f, p))
                     for (int i = Mathf.RoundToInt(from / sh); i < Mathf.RoundToInt(until / sh) && i < n; i++) w[i].outside = true;
             }
             else Paint(c.duskFrom, c.duskTo, Doing.Gather, "fire", "outside");

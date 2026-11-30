@@ -305,4 +305,36 @@ public class PeopleCityTests
         Assert.Greater(early, 0, "far walkers rise before the city");
         Assert.Greater(byYard, 0, "shipwrights live by the yard");
     }
+
+    [Test]
+    public void AWorkStillShortAfterTheCrewsWalkHiresFromFartherNearestFirstAndTheHiredReachIt()
+    {
+        var ps = PeopleSettings.Default;
+        var before = new PeopleSettings { hireWalkMetres = ps.crewWalkMetres };
+        int shortBefore = 0, shortAfter = 0, lackBefore = 0, lackAfter = 0, hired = 0, door = 0;
+        foreach (var (theme, town) in Cities())
+        {
+            var f = new Folk(town);
+            var was = new Folk(town, before);
+            var ways = new TownWays(f.routes.graph);
+            var big = town.spots.Where(s => System.Array.IndexOf(Townsfolk.Workplaces, s.kind) >= 0 && Townsfolk.BigWorks(s)).ToList();
+            int Crew(Folk x, TalkSpot s) => x.people.Count(p => p.work == s && !p.atDoor && p.age != AgeBand.Child);
+            foreach (var s in big)
+            {
+                int full = Townsfolk.CrewOf(town, s, ps), a = Crew(f, s), b = Crew(was, s);
+                if (b < full) { shortBefore++; lackBefore += full - b; }
+                if (a < full) { shortAfter++; lackAfter += full - a; }
+                var far = f.people.Where(p => p.work == s && !p.atDoor && p.age != AgeBand.Child && ways.Metres(s, p.home.at) > System.Math.Max(ps.crewWalkMetres, ways.Metres(was.people[p.index].work ?? s, p.home.at))).ToList();
+                foreach (var p in far)
+                {
+                    hired++;
+                    Assert.LessOrEqual(ways.Metres(s, p.home.at), ps.hireWalkMetres + 1e-3f, $"{theme}: {p.name} hired from beyond the walk");
+                    if (f.Day(p, 0).thrift >= DayPlanner.DoorWork) door++;
+                }
+            }
+        }
+        TestContext.Out?.WriteLine($"seed 1's five cities: big works short {shortBefore} to {shortAfter}, by {lackBefore} to {lackAfter} hands; {hired} hired from beyond {ps.crewWalkMetres:0} m, {door} of them at their door on day 0");
+        Assert.Less(lackAfter, lackBefore, "the longer walk fills short works");
+        Assert.LessOrEqual(door, hired * MostAtTheirDoor, "the hired reach the works");
+    }
 }
