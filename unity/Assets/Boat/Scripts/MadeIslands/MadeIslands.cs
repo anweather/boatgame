@@ -41,6 +41,32 @@ public sealed class MadeGround : IMadeGround
 
     public Color LookAt(Vector2 local) => shape.recipe.biome.Look(shape.GroundAt(local)).colour;
 
+    public Color Stone(IslandRocks.Kind kind)
+    {
+        lock (stones)
+        {
+            if (stones.TryGetValue(kind, out var known)) return known;
+            var c = RockOf(Natures.Of(shape.recipe.biome.id), kind)?.colour ?? Look(MadeLook.Cliff);
+            stones[kind] = c;
+            return c;
+        }
+    }
+
+    readonly Dictionary<IslandRocks.Kind, Color> stones = new();
+
+    const StonePlace Beach = StonePlace.Beach, River = StonePlace.River, CliffPlace = StonePlace.Cliff, High = StonePlace.High, Low = StonePlace.Low, Anywhere = StonePlace.Everywhere;
+    const StoneKind Shingle = StoneKind.Shingle, Pebbles = StoneKind.Pebbles, Boulders = StoneKind.Boulders, Slabs = StoneKind.Slabs, Columns = StoneKind.Columns, Scree = StoneKind.Scree, Crust = StoneKind.Crust, Crystals = StoneKind.Crystals, Glass = StoneKind.Glass, Bone = StoneKind.Bone, Ice = StoneKind.Ice;
+
+    public static Stone RockOf(Nature nature, IslandRocks.Kind kind) => kind switch
+    {
+        IslandRocks.Kind.Outcrop => nature.StoneLike(true, new[] { High, Anywhere, Low, CliffPlace }, new[] { Slabs, Boulders, Columns, Crystals, Ice, Glass, Bone }),
+        IslandRocks.Kind.Boulder => nature.StoneLike(false, new[] { Anywhere, High, Low, CliffPlace }, new[] { Boulders, Bone, Slabs, Columns, Glass, Crystals, Ice }),
+        IslandRocks.Kind.Scree => nature.StoneLike(false, new[] { Low, High, CliffPlace, Anywhere, River, Beach }, new[] { Scree, Shingle, Pebbles, Glass, Crust, Boulders, Slabs, Bone }),
+        IslandRocks.Kind.Stone => nature.StoneLike(false, new[] { Beach, River, Anywhere, Low, High, CliffPlace }, new[] { Shingle, Pebbles, Crust, Boulders, Bone, Scree, Slabs, Glass }),
+        IslandRocks.Kind.Column => nature.StoneLike(false, new[] { CliffPlace, High, Anywhere, Low }, new[] { Columns, Slabs, Crystals, Ice, Boulders, Glass, Bone }),
+        _ => nature.StoneLike(false, new[] { CliffPlace, High, Anywhere, Low }, new[] { Slabs, Columns, Boulders, Crystals, Ice, Glass, Bone }),
+    };
+
     public MadeLook GroundAt(Vector2 local)
     {
         float fx = (local.x + reach) / cell, fy = (local.y + reach) / cell;
@@ -165,6 +191,11 @@ public sealed class MadeGround : IMadeGround
                 {
                     float gx = heights[c + 1] - heights[c - 1], gz = heights[c + Wide] - heights[c - Wide];
                     g = shape.LandAt(p, h, Mathf.Sqrt(gx * gx + gz * gz) / (2f * cell), beaches[y * Tile + x]);
+                    if (g == IslandGround.Cliff && shape.Worked)
+                    {
+                        float bare = shape.UnworkedSlope(p, cell);
+                        if (bare <= IslandShape.CliffSlope) g = shape.LandAt(p, h, bare, beaches[y * Tile + x]);
+                    }
                 }
                 kinds[y * Tile + x] = (byte)g;
             }

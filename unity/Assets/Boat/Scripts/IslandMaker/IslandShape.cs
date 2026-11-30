@@ -265,9 +265,27 @@ public sealed class IslandShape
 
     public const float BankLooksBehind = 60f, BankStep = 2f;
 
+    public const float CliffSlope = 0.9f;
+
+    public bool Worked => works.Count > 0 || ways.Count > 0 || banks.Count > 0;
+
+    public float Unworked(Vector2 p)
+    {
+        float h = Natural(p);
+        foreach (var r in rivers) h = r.Apply(p, h);
+        return h;
+    }
+
+    public float UnworkedSlope(Vector2 p, float step)
+    {
+        float gx = Unworked(p + new Vector2(step, 0f)) - Unworked(p - new Vector2(step, 0f));
+        float gz = Unworked(p + new Vector2(0f, step)) - Unworked(p - new Vector2(0f, step));
+        return Mathf.Sqrt(gx * gx + gz * gz) / (2f * step);
+    }
+
     public IslandGround LandAt(Vector2 p, float h, float slope, float beach)
     {
-        if (slope > 0.9f) return IslandGround.Cliff;
+        if (slope > CliffSlope) return IslandGround.Cliff;
         foreach (var r in rivers)
             if (r.InWater(p, h)) return IslandGround.River;
         foreach (var w in ways)

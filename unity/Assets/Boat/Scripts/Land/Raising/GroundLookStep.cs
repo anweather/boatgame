@@ -50,6 +50,9 @@ public sealed class GroundLookStep : RaisingStep
             made.SetFloat(MadeLookId, 1f);
             island.ground.SetPropertyBlock(made);
             island.Of<GroundStep.Made>().farPart.SetPropertyBlock(made);
+            var rocks = island.Of<RocksStep.Made>();
+            if (rocks.near != null) rocks.near.SetPropertyBlock(made);
+            if (rocks.farPart != null) rocks.farPart.SetPropertyBlock(made);
         }
         var near = island.near.ToArray();
         var far = island.far.ToArray();

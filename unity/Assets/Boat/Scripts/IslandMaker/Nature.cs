@@ -137,6 +137,29 @@ public sealed class Nature
 
     public Animal Animal(string name) => animals.Find(a => a.name == name);
 
+    public static bool Loose(Stone s) => s.shape == StoneShape.Fine || s.kind == StoneKind.Sand || s.kind == StoneKind.Mud || s.kind == StoneKind.Earth;
+
+    public Stone StoneLike(bool placeFirst, StonePlace[] places, StoneKind[] kinds)
+    {
+        Stone best = null, any = null;
+        int bestScore = int.MaxValue;
+        foreach (var s in stones)
+        {
+            if (Loose(s)) continue;
+            any ??= s;
+            int kind = System.Array.IndexOf(kinds, s.kind), place = System.Array.IndexOf(places, s.place);
+            if (kind < 0) continue;
+            if (place < 0) place = places.Length;
+            int score = placeFirst ? place * 100 + kind : kind * 100 + place;
+            if (score < bestScore)
+            {
+                bestScore = score;
+                best = s;
+            }
+        }
+        return best ?? any;
+    }
+
     public static SiteSize RoomFor(BodySize body) => body switch
     {
         BodySize.Huge => SiteSize.Large,
