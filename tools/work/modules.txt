@@ -117,6 +117,7 @@ Scripts/Boats/Ship*                ship
 Scripts/Boats/ShipPlan.cs          boats
 Scripts/Boats/ShipParts.cs         boats
 Scripts/Boats/ShipWalk.cs          boats
+Scripts/Boats/ShipLineHands.cs     boats
 Scripts/Boats/ShipLook.cs          boats
 Scripts/Boats/ShipMesh.cs          boats
 Scripts/Boats/ShipOars.cs          boats

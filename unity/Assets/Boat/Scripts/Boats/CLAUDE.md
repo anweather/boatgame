@@ -726,7 +726,12 @@ and her untied holds her heading (`Boat.HoldCourse`: the peg's helm, its lashing
 the lashed peg still does). The order is shared (`NetBoat`'s `orders`, `Boat.SailOrdered`, `ShowOrder`) and said in the
 debug panel's news (`WheelOrders.Said`). Hearing the wheel runs before a resting boat's early return, so the order is
 heard alongside. The stations (the sheets, the halyards, the rowing station, the peg) are as they were, for finer
-handling. Nobody is drawn at the lines yet.
+handling. **Her crew are seen at her lines (B363):** a hand for each mast (`ShipLineHands`, plain, in the core; drawn by
+`ShipLook` as a plain figure of the kit's cloth) stands by its mast, and while that mast's sail is raised or lowered
+(and `Lingers`, 1.2 s, after) walks to its halyard at `WalkSpeed` (1.4 m/s) and hauls hand over hand; a sheet trimmed
+faster than `MovesSheet` sends it to the sheet; then it walks back. It reads only the sail's set and sheet, which every
+machine is sent, so every player sees the same hand at the same line; a player holding that mast's halyard or sheet
+takes its place and it is not drawn. `ShipLineHandsTests`.
 
 - **Measured (core):** from the wheel at full sail in a fresh wind she makes 9.39, 9.13 and 7.23 knots across, broad and
   running against `ShipPlan.PlannedKnots` 9.4, 8.8 and 7.6 (`QuickRun.ShipFromTheWheel`, 300 s after 600 s; within a

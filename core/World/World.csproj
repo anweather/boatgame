@@ -62,6 +62,7 @@
     <Compile Include="$(Game)Boats/OwnRaftPlan.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/PegPlan.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/WheelOrders.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Boats/ShipLineHands.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/SwitchPlan.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/SailorIntent.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/SailorStates.cs" Link="Game/%(Filename)%(Extension)" />

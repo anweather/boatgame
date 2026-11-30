@@ -308,6 +308,7 @@
     <GameModuleFile Include="$(Game)Boats/RollWatch.cs"                                 Module="boats" />
     <GameModuleFile Include="$(Game)Boats/Sail.cs"                                      Module="boats" />
     <GameModuleFile Include="$(Game)Boats/SeaAnchor.cs"                                 Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/ShipLineHands.cs"                             Module="boats" />
     <GameModuleFile Include="$(Game)Boats/ShipMesh.cs"                                  Module="boats" />
     <GameModuleFile Include="$(Game)Boats/ShipOars.cs"                                  Module="boats" />
     <GameModuleFile Include="$(Game)Boats/ShipParts.cs"                                 Module="boats" />

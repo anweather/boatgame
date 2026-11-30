@@ -73,6 +73,7 @@ public class ShipLook : MonoBehaviour
         onAxle.localPosition = -ShipPlan.WheelHub;
         foreach (var (key, piece) in ShipMesh.Build(turning)) Make(onAxle, "Wheel " + key.look, key.look, key.wet, piece);
         DrawOars(root);
+        DrawHands(root);
         HidePlainHull();
     }
 
@@ -93,6 +94,100 @@ public class ShipLook : MonoBehaviour
             var place = new GameObject("Place at oar " + i).transform;
             place.SetParent(places, false);
             place.localPosition = ShipOars.FigureAt(i);
+        }
+    }
+
+    ShipLineHands hands;
+    Transform[] handFigures = new Transform[0];
+    Transform[,] handArms = new Transform[0, 2];
+    bool handsPlaced;
+    public ShipLineHands Hands => hands;
+
+    void DrawHands(Transform root)
+    {
+        int masts = Mathf.Max(1, boat.MastCount);
+        hands = new ShipLineHands(masts);
+        handsPlaced = false;
+        handFigures = new Transform[masts];
+        handArms = new Transform[masts, 2];
+        var crew = new GameObject("Hands at the lines").transform;
+        crew.SetParent(root, false);
+        var cloth = BuildingKit.Of(KitLook.Cloth, KitTheme.Home, false);
+        var skin = BuildingKit.Of(KitLook.Mat, KitTheme.Home, false);
+        for (int m = 0; m < masts; m++)
+        {
+            var figure = new GameObject("Hand at mast " + m).transform;
+            figure.SetParent(crew, false);
+            Shape(PrimitiveType.Capsule, figure, "Body", cloth, new Vector3(0f, 0.74f, 0f), new Vector3(0.36f, 0.74f, 0.3f));
+            Shape(PrimitiveType.Sphere, figure, "Head", skin, new Vector3(0f, 1.62f, 0f), new Vector3(0.24f, 0.26f, 0.24f));
+            for (int side = 0; side < 2; side++)
+            {
+                var shoulder = new GameObject(side == 0 ? "Left arm" : "Right arm").transform;
+                shoulder.SetParent(figure, false);
+                shoulder.localPosition = new Vector3(side == 0 ? -0.22f : 0.22f, 1.36f, 0f);
+                Shape(PrimitiveType.Cube, shoulder, "Arm", cloth, new Vector3(0f, -0.3f, 0f), new Vector3(0.09f, 0.6f, 0.09f));
+                handArms[m, side] = shoulder;
+            }
+            figure.gameObject.SetActive(false);
+            handFigures[m] = figure;
+        }
+    }
+
+    static void Shape(PrimitiveType type, Transform parent, string name, Material look, Vector3 at, Vector3 size)
+    {
+        var go = GameObject.CreatePrimitive(type);
+        go.name = name;
+        Destroy(go.GetComponent<Collider>());
+        go.transform.SetParent(parent, false);
+        go.transform.localPosition = at;
+        go.transform.localScale = size;
+        go.GetComponent<Renderer>().sharedMaterial = look;
+    }
+
+    void PlaceHands()
+    {
+        for (int m = 0; m < hands.hands.Length; m++)
+        {
+            Handle halyard = null, sheet = null;
+            foreach (var h in boat.Handles)
+            {
+                if (h == null || h.side != m) continue;
+                if (h.grip == Grip.Halyard) halyard = h;
+                else if (h.grip == Grip.Sheet) sheet = h;
+            }
+            if (halyard == null) return;
+            var line = transform.InverseTransformPoint(halyard.transform.position);
+            var sheetLine = sheet != null ? transform.InverseTransformPoint(sheet.transform.position) : line;
+            hands.Place(m, line, sheetLine, line.y - 0.7f);
+        }
+        handsPlaced = true;
+    }
+
+    void PoseHands()
+    {
+        if (hands == null) return;
+        if (!handsPlaced) PlaceHands();
+        if (!handsPlaced) return;
+        float dt = GameClock.Step;
+        for (int m = 0; m < handFigures.Length; m++)
+        {
+            var sail = boat.SailOf(m);
+            bool held = false;
+            foreach (var h in boat.Handles) held |= h != null && h.side == m && h.HeldBy != null && (h.grip == Grip.Sheet || h.grip == Grip.Halyard);
+            hands.Step(m, sail != null ? sail.set : 0f, sail != null ? sail.sheet : 0f, held, dt);
+            var hand = hands.hands[m];
+            bool shown = !boat.Stowed && hand.Shown;
+            if (handFigures[m].gameObject.activeSelf != shown) handFigures[m].gameObject.SetActive(shown);
+            if (!shown) continue;
+            handFigures[m].localPosition = hand.at;
+            handFigures[m].localRotation = Quaternion.LookRotation(hand.facing, Vector3.up);
+            float up = ShipLineHands.ArmsUp(hand);
+            bool working = hand.doing is ShipLineHands.Doing.Hauling or ShipLineHands.Doing.Trimming;
+            for (int side = 0; side < 2; side++)
+            {
+                float reach = working ? Mathf.Lerp(-150f, -60f, side == 0 ? up : 1f - up) : -8f;
+                handArms[m, side].localRotation = Quaternion.Euler(reach, 0f, 0f);
+            }
         }
     }
 
@@ -205,5 +300,6 @@ public class ShipLook : MonoBehaviour
         ShowSetSails();
         if (wheel != null) wheel.localRotation = Quaternion.Euler(0f, 0f, boat.WheelTurn);
         PoseOars();
+        PoseHands();
     }
 }
