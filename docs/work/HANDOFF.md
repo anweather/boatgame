@@ -276,6 +276,20 @@ All ADRs are in `docs/design/adr/` (index `docs/design/DECISIONS.md`). The ones 
   hooks and doubled-back ends (C90: Mawas 1 hook; 47 ends over five bone cities). The quick and full scripted runs held
   (dcfba8136081, 2c220fae7d11; one full run read the washed-up sound's peak a decibel louder, a second held). Golden
   views against batch -30i's take: 24 held. Build `unity/Builds/Boat-sail-to-city-2026-11-30j.zip`.
+- **The batch of 2026-11-30k on `integrate/core-waiting-2026-11-29`** (B369, B367, C90, B368 on the PC; F40 and F41
+  from the Mac): one place sails each boat, her helm (B369, D52): the ship's wheel and the canoe's and raft's tiller order
+  furled, half or full sail with forward and back; the sheets, halyards and a crewed boat's oars are no player's place; the
+  held mark at a helm shows four arrows (it showed two, the likeliest reason the user never got the sails up); the canoe's
+  crew paddle and steer by her helm and bail; the navigator's place by the ship's chart table, the chart's track ending in
+  an arrowhead. Films `unity/Builds/pictures/B369/` (ship and canoe as meant; the raft cannot come in upwind from her tiller
+  alone: a question). Whirlpools pull to match the faster boats (B367: a raft escapes from 60 and 160 m, 70 and 180 before
+  B362) and four long tests restated by the rulings. No street end doubles back by a gate (C90: 47 ends to 9, gate turns 1
+  to 0; Mawas's major road still folds back outside its gate: open). The ship's hands drawn as the city's people (B368).
+  C94 (8/6/3 m streets) tried and left out: Rik loses its spine slip (a question). Checks: the Editor's tests, the core's
+  plain set and the Boats, Ship, Island maker, Sea and Landplan long sets passed; the scripted runs held (dcfba8136081,
+  2c220fae7d11); body and hands guards passed, the horizon set as batch -30i's; golden views 24 held against -30j's take;
+  two players agree with the guest at the wheel and the host at the navigator's place. Build
+  `unity/Builds/Boat-sail-to-city-2026-11-30k.zip`.
 - **Waiting to merge, on branches:** `task/F11-the-sky-from-the-sky` (the night sea no brighter than its sky: night mended,
   three views fail that passed; the user's to judge on the pictures); the world-design session's
   `origin/claude/boat-game-gameplay-loop-kdgtlr` (the loop and navigation prototypes, the economy's tasks K22 to K26 and
