@@ -15,6 +15,7 @@ built in Unity. Keep the questions apart: "is sailing fun", "is risk fun",
 | U3 | Better boats | Does a new resource make a boat you can feel is better (and different)? | below; not started |
 | P6 | The loop on the chart | Do asks and coins pull a crew out to sea, or feel like chores? Is the pace right from raft to canoe to ship? Is finding things from lookouts fun? (D25, D34, D36) | `tools/loop/` (a browser page on the generated world; below) |
 | E1 | A computer crew | Pacing in numbers: coins an hour by ask kind, hours of play to the canoe and the ship, where the time goes (K09) | `tools/loop/bot.mjs` on P6's rules (below) |
+| P7 | The ship's roles | With up to four players on one ship, does every role (helm, navigator, lookout, bosun) matter, or does anyone stand idle while the helm plays? (the user, 2026-11-30) | `paper/P7-ship-roles.md` |
 | P5 | The village | Does coming home to a village that worked while you were away pull you back out? Are jobs without micromanaging enough to care about? (D6) | not written |
 
 P1 to P3 need: hex paper (or squared paper), pencils, a few tokens, a screen
