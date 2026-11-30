@@ -877,6 +877,14 @@ and the sailing word follows once in brackets.
 : One of the five cities of the world (D29): a great site only they have, a port with its quarters, spread one to
   each fifth of the world and joined by **sea lanes**.
 
+**Hinterland**, a city's **built extent** and **trade city**
+: The land of a great city's island outside the city (C95, the user: "The rest of the island exists to support the
+  city"): its gardens, fields, pasture, woods, quarry or mine and its kind's own ground (salt pans, kelp wrack, bird
+  cliffs, cap fields), with its villages, farmsteads and fishing hamlets and the roads from the city's gates to them
+  (`Hinterland`). The city's **built extent** is the land its plots, greens and streets cover with the closes between
+  them (`CityExtent`); a city's island is grown until that is about a tenth of its land (`CityIslands`), but a **trade
+  city**, one that lives by trade alone, may fill its island.
+
 **Layer**: **canopy**, **understory**, **ground cover**
 : How an island's plants stand (D37): the canopy is its tall trees, the understory the shrubs and small trees under
   them, ground cover what grows on the ground; the shore and the water's edge are layers too.

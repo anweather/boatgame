@@ -156,6 +156,7 @@ public sealed class WorldSites
             if (clear) great.Add((p.centre, false));
         }
         w.Join();
+        CityIslands.Grow(w, placed);
         return w;
     }
 

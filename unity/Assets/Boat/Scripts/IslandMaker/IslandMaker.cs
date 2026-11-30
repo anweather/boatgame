@@ -22,7 +22,7 @@ public static class IslandMaker
             next.warmth = recipe.warmth;
             next.wetness = recipe.wetness;
             next.strangeness = recipe.strangeness;
-            recipe = next;
+            recipe = recipe.landWanted > 0f ? next.ToLand(recipe.landWanted, recipe.reachMost) : next;
         }
         recipe.cliffs = 0f;
         recipe.reef = ReefKind.None;

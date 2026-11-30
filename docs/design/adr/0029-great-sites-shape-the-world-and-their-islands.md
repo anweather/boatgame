@@ -49,5 +49,11 @@ have any gaps.")
   is its own mesh, stitched the same way).
 - **Amended (2026-11-25, K29):** the nearest great city to home lies within the canoe's reach of it (24 km); when none
   does, the one nearest home moves nearer (D34's amendment says how, and which seeds' charts change).
+- **Amended (2026-11-30, C95, the user: "The islands should be bigger if they have a large city ... City should be like
+  10% of the island area in most cases"):** once a world's five cities and their kinds are drawn, each city's island is
+  grown until its land is about ten times the city, but a city that lives by trade alone, which may fill its island
+  (no kind is one yet); the growth stops short of any other island, of its square's edge and of home, so only the
+  cities' islands change. The rest of the island is the city's **hinterland**, planned by the city's kind
+  (`Hinterland`, drawn in play by C96). `CityIslands.cs`, `Hinterland.cs`, `CityExtent.cs`; `core/Tests/CityIslandsTests.cs`.
 - **Built by:** `Scripts/IslandMaker/WorldSites.cs`, `Earthwork.cs`, `CaveMouth.cs`, the planner's grants and mouths;
   `core/Tests/WorldSitesTests.cs`; the island tool's `census`, `world`, `cities` and `mouth`.

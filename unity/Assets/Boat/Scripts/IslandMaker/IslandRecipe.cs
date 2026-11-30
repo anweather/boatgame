@@ -34,6 +34,7 @@ public sealed class IslandRecipe
     public ReefKind reef = ReefKind.None;
     public float reefOut = 60f, reefWidth = 18f, reefTop = 0.4f, lagoon = 3f, deep = 30f;
     public float warmth, wetness, strangeness;
+    public float landWanted, reachMost;
 
     public static IslandRecipe Of(Biome biome, int seed, IslandScale scale = IslandScale.Unset)
     {
@@ -127,6 +128,21 @@ public sealed class IslandRecipe
             case IslandScale.Large: return new Vector2(300f, 560f);
             default: return new Vector2(560f, 900f);
         }
+    }
+
+    public static float PeakForRadius(float radius) => Mathf.Lerp(0.35f, 1.7f, Mathf.InverseLerp(25f, 950f, radius));
+
+    public IslandRecipe ToLand(float wanted, float most)
+    {
+        var r = (IslandRecipe)MemberwiseClone();
+        r.landWanted = wanted;
+        r.reachMost = most;
+        float by = Mathf.Min(Mathf.Sqrt(wanted / EstimatedLand), most / LandReach);
+        if (by <= 1.001f) return r;
+        r.radius = radius * by;
+        if (form != Landform.Shelf) r.peak = peak * PeakForRadius(r.radius) / PeakForRadius(radius);
+        if (r.radius > Radii(IslandScale.Large).y) r.scale = IslandScale.Huge;
+        return r;
     }
 
     public float EstimatedLand => Mathf.PI * radius * radius * stretch * (form == Landform.Twins ? 0.62f : form == Landform.Crescent ? 0.55f : 0.8f);

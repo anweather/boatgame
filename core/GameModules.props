@@ -152,6 +152,9 @@
     <GameModuleFile Include="$(Game)IslandMaker/CityStreetSurface.cs"                   Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityThemes.cs"                          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityWall.cs"                            Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/CityExtent.cs"                          Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/CityIslands.cs"                         Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/Hinterland.cs"                          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityYard.cs"                            Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Earthwork.cs"                           Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Embankment.cs"                          Module="islandmaker" />
