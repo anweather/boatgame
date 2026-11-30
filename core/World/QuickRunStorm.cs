@@ -147,9 +147,17 @@ public static partial class QuickRun
     public static List<StormFate> ShipOverStarts(int way, float gusts = StormGusts, int starts = StormStarts, float seconds = ShipLieSeconds)
     {
         var fates = new StormFate[starts];
-        var options = new System.Threading.Tasks.ParallelOptions { MaxDegreeOfParallelism = Mathf.Min(8, System.Environment.ProcessorCount) };
+        var options = new System.Threading.Tasks.ParallelOptions { MaxDegreeOfParallelism = System.Environment.ProcessorCount };
         System.Threading.Tasks.Parallel.For(0, starts, options, i => fates[i] = ShipFromStart(way, i, gusts, seconds));
         return fates.ToList();
+    }
+
+    public static List<(int way, List<StormFate> fates)> ShipOverStartsEveryWay(float gusts = StormGusts, int starts = StormStarts, float seconds = ShipLieSeconds)
+    {
+        var fates = new StormFate[StormStartWays.Length * starts];
+        var options = new System.Threading.Tasks.ParallelOptions { MaxDegreeOfParallelism = System.Environment.ProcessorCount };
+        System.Threading.Tasks.Parallel.For(0, fates.Length, options, k => fates[k] = ShipFromStart(k / starts, k % starts, gusts, seconds));
+        return Enumerable.Range(0, StormStartWays.Length).Select(w => (w, fates.Skip(w * starts).Take(starts).ToList())).ToList();
     }
 
     public static float Middle(List<StormFate> fates)
