@@ -175,6 +175,7 @@
     <GameModuleFile Include="$(Game)Boats/ShipPlan.cs"                               Module="boats" />
     <GameModuleFile Include="$(Game)Boats/ShipWalk.cs"                               Module="boats" />
     <GameModuleFile Include="$(Game)Boats/ShipClimb.cs"                              Module="ship" />
+    <GameModuleFile Include="$(Game)Meteor/CharmShelfPlan.cs"                        Module="meteor" />
     <GameModuleFile Include="$(Game)Meteor/MeteorAim.cs"                             Module="meteor" />
     <GameModuleFile Include="$(Game)Meteor/MeteorFall.cs"                            Module="meteor" />
     <GameModuleFile Include="$(Game)Meteor/MeteorPlay.cs"                            Module="meteor" />

@@ -125,9 +125,12 @@ try {
       const rings = (log) => reports.linesOf(log).filter((l) => l.includes('NET METEOR ring')).map((l) => l.slice(l.indexOf('NET METEOR ring')));
       for (const l of reports.linesOf(logs.host).filter((l) => l.includes('NET METEOR'))) console.log(`the host: ${l}`);
       for (const l of reports.linesOf(logs.client).filter((l) => l.includes('NET METEOR'))) console.log(`the joiner: ${l}`);
-      const same = rings(logs.host).length === 2 && rings(logs.host).join('|') === rings(logs.client).join('|');
-      console.log(`the meteors: ${same ? 'both copies show the same two strikes and rings' : 'the copies DISAGREE on the strikes or their rings'}`);
-      if (!same) code = 1;
+      const same = rings(logs.host).length === 4 && rings(logs.host).join('|') === rings(logs.client).join('|');
+      console.log(`the meteors: ${same ? 'both copies show the same four strikes and rings' : 'the copies DISAGREE on the strikes or their rings'}`);
+      const charmed = (log) => reports.linesOf(log).some((l) => l.includes('NET METEOR CHARM') && l.includes('holds meteor')) && reports.linesOf(log).some((l) => l.includes('NET METEOR CHARM') && l.includes('cast 1 from the charm'));
+      const both = charmed(logs.host) && charmed(logs.client);
+      console.log(`the charms: ${both ? 'each player took a meteor charm off the home shelf and cast it' : 'a player did NOT take or cast a charm'}`);
+      if (!same || !both) code = 1;
     }
     if (joinerSaves) {
       for (const l of reports.linesOf(logs.host + logs.client).filter((l) => l.includes('NET LEAVE') && !l.includes('NET LEAVE frame'))) console.log(l);

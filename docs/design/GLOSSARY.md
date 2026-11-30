@@ -135,6 +135,14 @@ and the sailing word follows once in brackets.
   line before it parts), then shows what happened. Rare: about one in ten
   minutes of play.
 
+**Charm shelf** (a board with pegs)
+: A board on two legs with a peg for each charm there is and the charm's **symbol** above its peg, painted shapes
+  that read from a few metres (X22; the user, 2026-11-30: "You pull something off it and you get a copy of the charm"):
+  looked at within reach, a free hand closing on a peg takes its own copy and the peg keeps its own, so every player
+  can hold one. Four pegs: the meteor's, and the big wave's, the lightning strike's and the iceberg's, empty until
+  their spells come. One stands at home by the village's dock's foot and one in the ship's cabin; none on the raft or
+  the canoe. A charm let go fades after a while, or sinks in the sea: the shelf has more.
+
 **Chemistry rules** (the spell chemistry's), **chemistry cell** and **material kind**
 : The game's one set of rules for what fire, water, heat and the rest do to things (D41): the 5e game's spell
   chemistry, taken as a **piece** (`packages/com.anweather.chemistry-core`) with its rules in
@@ -609,7 +617,7 @@ and the sailing word follows once in brackets.
 **Meteor charm**
 : A small glowing orange stone a hand holds to cast a meteor (D41, D7; the user, 2026-11-29): looked at and taken
   with a closed hand, it shows where the look meets the sea or the ground as a ring the burst's size, and the other,
-  empty hand closing casts the meteor there. One is laid at the start, by the player.
+  empty hand closing casts the meteor there. Taken off a **charm shelf**, a copy for each hand that takes one.
 
 **Meteor strike** (a strike), its **burst** and **blow**
 : Where a cast meteor lands and what it does there, past the chemistry cells (D41, the module `strike`): the rock falls
