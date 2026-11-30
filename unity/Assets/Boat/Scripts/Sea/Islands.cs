@@ -116,15 +116,21 @@ public partial class Islands : MonoBehaviour
         foreach (var b in built.Values)
         {
             if (b.root == null || b.parts == null) continue;
-            float away = (b.plan.centre - eyes[0]).magnitude;
-            bool show = true;
-            foreach (var s in RaisingStep.ByRaise)
-                if (s.HidesNear(b, away)) show = false;
+            bool show = ShouldShow(b);
             if (show == b.shown) continue;
             b.shown = show;
             foreach (var part in b.parts)
                 if (part != null) part.forceRenderingOff = !show;
         }
+    }
+
+    bool ShouldShow(RaisedIsland b)
+    {
+        if (eyes.Count == 0) return b.shown;
+        float away = (b.plan.centre - eyes[0]).magnitude;
+        foreach (var s in RaisingStep.ByRaise)
+            if (s.HidesNear(b, away)) return false;
+        return true;
     }
 
     public bool ShowsNear(IslandPlan plan) => built.TryGetValue(Key(plan), out var b) && b.root != null && b.parts != null && b.shown;
@@ -204,7 +210,7 @@ public partial class Islands : MonoBehaviour
         {
             if (outlineNear) return false;
             foreach (var b in built.Values)
-                if (b.root == null || b.raising != null || !b.solid || b.later != null) return false;
+                if (b.root == null || b.raising != null || !b.solid || b.later != null || b.shown != ShouldShow(b)) return false;
             return true;
         }
     }

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;
 
-// How far things are drawn (B168, Reach) in the core and the Editor: each island's hand-over from itself to its far shape, inside where it is built; a far shape seen until the air has left less than one step of colour of it (Air.Seen) or its top has gone under the curve of the world; the islands wanted round an eye, nearest first; and the screen shares of the near and coarse ground and palms worked out for the camera's own field of view, so they hand over at the same distance whatever the view's width.
+// How far things are drawn (B168, Reach) in the core and the Editor: each island's hand-over from itself to its far shape, inside where it is built, the island itself shown from the band's far edge and its far shape fading out across the band (F40); a far shape seen until the air has left less than one step of colour of it (Air.Seen) or its top has gone under the curve of the world; the islands wanted round an eye, nearest first; and the screen shares of the near and coarse ground and palms worked out for the camera's own field of view, so they hand over at the same distance whatever the view's width.
 public class ReachTests
 {
     const int Seed = 1;
@@ -20,10 +20,11 @@ public class ReachTests
         {
             float within = Reach.NearWithin(p);
             Assert.AreEqual(p.tall != null ? Reach.TallNear : Reach.LowNear, within, $"{p.kind} at {p.centre}");
-            Assert.That(within - p.half, Is.LessThan(Reach.BuildWithin), $"{p.kind} at {p.centre}: built before its hand-over");
-            Assert.That(within + p.half, Is.LessThan(Reach.DropBeyond + p.half), $"{p.kind} at {p.centre}: dropped past it");
-            Assert.That(Reach.ShownNear(p, within - 1f), Is.True);
-            Assert.That(Reach.ShownNear(p, within), Is.False);
+            float from = Reach.ShownFrom(p);
+            Assert.That(from - p.half, Is.LessThan(Reach.BuildWithin), $"{p.kind} at {p.centre}: built before its hand-over");
+            Assert.That(from + p.half, Is.LessThan(Reach.DropBeyond + p.half), $"{p.kind} at {p.centre}: dropped past it");
+            Assert.That(Reach.ShownNear(p, from - 1f), Is.True);
+            Assert.That(Reach.ShownNear(p, from), Is.False);
             if (p.tall != null) tall++;
             else low++;
         }
@@ -32,6 +33,29 @@ public class ReachTests
         Assert.AreEqual(Reach.TallNear, Reach.NearWithin(IslandPlan.Forest(Seed)));
         Assert.AreEqual(Reach.LowNear, Reach.NearWithin(IslandPlan.Home(Seed)));
         Assert.AreEqual(Reach.LowNear, Reach.NearWithin(IslandPlan.Wreck(Seed)));
+    }
+
+    [Test]
+    public void TheFarShapeFadesOutAcrossTheHandOver()
+    {
+        foreach (var p in new[] { IslandPlan.Home(Seed), IslandPlan.Forest(Seed) })
+        {
+            float within = Reach.NearWithin(p), from = Reach.ShownFrom(p);
+            Assert.AreEqual(within * (1f + Reach.HandOverBand), from, 1e-3f);
+            Assert.That(Reach.ShownNear(p, within + 1f), Is.True, $"{p.kind}: the island itself is under its far shape across the band");
+            Assert.AreEqual(1f, Reach.FarLeft(p, from));
+            Assert.AreEqual(1f, Reach.FarLeft(p, from + 500f));
+            Assert.AreEqual(0f, Reach.FarLeft(p, within));
+            Assert.AreEqual(0f, Reach.FarLeft(p, within - 500f));
+            float last = 0f;
+            for (int i = 1; i <= 20; i++)
+            {
+                float left = Reach.FarLeft(p, Mathf.Lerp(within, from, i / 20f));
+                Assert.That(left - last, Is.InRange(0.01f, 0.06f), $"{p.kind}: a step of the fade at {i} of 20");
+                last = left;
+            }
+            TestContext.Out?.WriteLine($"{p.kind}: shown from {from:0} m, its far shape gone at {within:0} m");
+        }
     }
 
     static IEnumerable<Air> Airs()
