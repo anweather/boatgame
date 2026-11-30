@@ -362,6 +362,7 @@ Shown that today's world (seed 1) has no bone city and that the chalk city, Rik,
 **Whirlpools pull harder to match the faster boats** (the user, 2026-11-30): after B362 a raft at 43 m sails free; the pull is raised so they stay as dangerous as designed.
 **The first gust is left as it is** (the user, 2026-11-30): after B362 it no longer breaks the raft's mast in play; the lesson is dropped, the core test restated.
 **Seed 3's economy accepted for now** (the user, 2026-11-30): its longest poor run (23 h, limit 10) after the forest island moved is accepted; the test loosened, the economy tuned later with the trade speeds.
+**A canoe on her sea anchor in a gale may capsize** (the user, 2026-11-30): accepted after B362; WhichSeaTests restated.
 - **A path from the street to each house's door.** "The connection from the road to the house is a little weird too, we need a path or something that goes from the road to the houses" (C51).
 - **The streets have a surface worth looking at.** "Some more texture to the road ... more interesting than just a white and grey slab ... since it's the bone city maybe the road is made of pieces of bone in a cobblestone effect." Each city's streets are paved in its own stuff (C51 for bone).
 - **Plants in the city.** "Some sort of flora in the city itself, maybe people have in front of their house a plant or something, doesn't need to be huge ... not every house has plants ... some variety who has what plants ... or if they have plants at all." The island's own plants, by the seed a house (C51).
