@@ -6,6 +6,8 @@
 # a way the modules are meant to lean, so every cycle has a side that is a reach.
 #
 #   world    the clock, the world's size and seed, the cost lines, the player's settings, the sounds asked for by name, the crew's face (who is here, who is shared): what every module may use
+#   chemistry the spell chemistry's rules (D41): the 5e game's chemistry core, a piece vendored read only at
+#            packages/com.anweather.chemistry-core, using no game code; none of the game's files is in it yet
 #   goals    the gameplay loop's rules (D25): deeds, asks and their kinds, the board, rewards, cowries and where they are kept, stalls, hirelings
 #   islandmaker the island maker (D26): biomes, recipes, an island's shape from its recipe, the landing check; the islands it makes handed to the islands' plan (K02)
 #   landplan the islands' plan: where the islands, their paths, rocks, trees and plants are, as plain sums of the seed
@@ -28,6 +30,7 @@
 #   tests    the Editor's tests
 
 module world    uses
+module chemistry uses
 module landplan uses world
 module goals    uses world
 module islandmaker uses world landplan

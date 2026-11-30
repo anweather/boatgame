@@ -9,6 +9,7 @@ import { farFindings, bendFindings, screenFindings, MostFarPixelReads } from './
 import { readRows, layerOf } from './rules/layers.mjs';
 import { blanked } from './rules/csharp.mjs';
 import { reachFindings } from './rules/modules.mjs';
+import { check as chemistryFindings, piece as chemistryPiece } from '../make/chemistry.mjs';
 
 export { blanked };
 
@@ -32,7 +33,10 @@ Rules:
                the component, and it leaves every other field empty (B209); set it in Awake or OnEnable
   module       a reference from one module to another that tools/work/modules.txt does not allow (R01, D22) and that is not
                among the old ones in tools/work/modules-known.txt, or an old one used more times than its line there holds (R20):
-               an error wherever it is; one used fewer times is a note; the old ones' count is printed`;
+               an error wherever it is; one used fewer times is a note; the old ones' count is printed
+  vendored     the spell chemistry's piece (packages/com.anweather.chemistry-core, D41) is read only: its files are those
+               the last sync took from the 5e game, and the game's chemistry rules are the 5e ones with only the game's own
+               added (tools/make/chemistry.mjs check); its code is not the game's, so the other rules skip it`;
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const kinds = ['.cs', '.shader', '.hlsl', '.compute'];
@@ -255,6 +259,9 @@ function main() {
   errors.push(...reach.errors);
   for (const n of reach.notes) console.log('note: ' + n);
   console.log(`reaches across the module map (tools/work/modules.txt): ${reach.old} old, listed in tools/work/modules-known.txt${reach.gone.length ? `; ${reach.gone.length} listed and gone from the code (the curator takes them out)` : ''}; ${reach.errors.length} new or grown`);
+  const vendored = chemistryFindings(root);
+  errors.push(...vendored);
+  console.log(`the chemistry piece (${chemistryPiece}): ${vendored.length ? `${vendored.length} problems` : 'as synced'}`);
   const screen = screenFindings([...texts].filter(([p]) => p.startsWith('unity/Assets/Boat/')), (p) => layerOf(p, layerRows));
   errors.push(...screen.errors);
   for (const w of screen.warnings) console.log('warning: ' + w);

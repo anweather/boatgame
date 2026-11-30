@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TestModule>chemistry</TestModule>
+  </PropertyGroup>
+  <Import Project="../Tests.props" />
+  <ItemGroup>
+    <BoatModule Include="world" Why="every test project builds on world (Tests.props); the piece itself uses no game code" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Chemistry/Chemistry.csproj" />
+  </ItemGroup>
+</Project>

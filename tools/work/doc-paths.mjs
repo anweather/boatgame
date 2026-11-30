@@ -3,6 +3,9 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { root } from '../lib/machine.mjs';
+import { piece, ownFiles } from '../make/chemistry.mjs';
+
+const vendored = (f) => f.startsWith(piece + '/') && !ownFiles.includes(f.slice(piece.length + 1));
 
 export const made = ['docs/golden', 'docs/telemetry'];
 export const elsewhere = ['docs/MULTIPLAYER.md', 'docs/RELEASING.md'];
@@ -53,7 +56,7 @@ export function missing({ files, read, exists }) {
 }
 
 export function missingHere(repo = root) {
-  const files = execFileSync('git', ['ls-files'], { cwd: repo, encoding: 'utf8' }).trim().split('\n');
+  const files = execFileSync('git', ['ls-files'], { cwd: repo, encoding: 'utf8' }).trim().split('\n').filter((f) => !vendored(f));
   return missing({ files, read: (f) => readFileSync(path.join(repo, f), 'utf8'), exists: (p) => existsSync(path.join(repo, p)) });
 }
 
