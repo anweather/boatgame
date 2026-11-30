@@ -14,7 +14,7 @@ public sealed class Person
     public TalkHome home;
     public int household = -1;
     public TalkSpot work;
-    public bool keeper, atDoor;
+    public bool keeper, atDoor, lodger;
     public readonly List<Person> kin = new(), friends = new();
     public string[] cares;
     public Person owedBy;
@@ -116,7 +116,34 @@ public static class Townsfolk
             p.work = work;
         }
         Spread(town, all, ps, ways);
+        Lodgers(town, all, ps, book, taken);
         return all;
+    }
+
+    public static int LodgersAt(TalkTown town, PeopleSettings ps)
+    {
+        if (town.kind != SettlementKind.City || town.Spot(TalkSpotKind.Inn) == null || CityDays.Of(town.voice).duskWhere == "inn") return 0;
+        return ps.lodgersFrom + System.Math.Min(ps.lodgersTo - ps.lodgersFrom, (int)(Seeded.Unit(town.seed, town.place, 0, Person.Salt + 83) * (ps.lodgersTo - ps.lodgersFrom + 1)));
+    }
+
+    static void Lodgers(TalkTown town, List<Person> all, PeopleSettings ps, NameBook book, HashSet<string> taken)
+    {
+        int count = LodgersAt(town, ps);
+        if (count <= 0) return;
+        var inn = town.Spot(TalkSpotKind.Inn);
+        var room = new TalkHome { at = inn.at, door = inn.door, front = inn.front, zone = inn.zone, quarter = inn.name };
+        var v = town.CityVoice;
+        int first = all.Count;
+        for (int k = first; k < first + count; k++)
+        {
+            var job = GrownJobs[(int)(Seeded.Unit(town.seed, town.place, k, Person.Salt + 84) * GrownJobs.Length) % GrownJobs.Length];
+            string name;
+            int salt = 0;
+            do name = book.Take(unchecked(town.seed * 1000003 + town.place * 7919 + k), Person.Salt + salt++);
+            while (taken.Contains(name));
+            taken.Add(name);
+            all.Add(new Person { town = town, index = k, job = job, age = AgeBand.Grown, name = name, home = room, lodger = true, trade = v != null ? v.Job(job) : job.ToString().ToLowerInvariant() });
+        }
     }
 
     public static Vector2 Centre(TalkTown town) => town.Spot(TalkSpotKind.Market)?.at ?? (town.homes.Count > 0 ? town.homes[0].at : Vector2.zero);
@@ -473,12 +500,13 @@ public static class Townsfolk
             Move(pick, pickTo, pickWord);
             home.Remove(pick);
         }
-        Even(town, all, ps, crews, at, most, From, Move, ByItsYard);
+        Even(town, all, ps, crews, at, most, From, Move, ByItsYard, ps.crewWalkMetres);
+        Even(town, all, ps, crews, at, most, From, Move, ByItsYard, ps.hireWalkMetres);
     }
 
     public static float ShareOf(int crew, int full) => full > 0 ? crew / (float)full : 1f;
 
-    static void Even(TalkTown town, List<Person> all, PeopleSettings ps, List<TalkSpot> crews, Dictionary<TalkSpot, List<Person>> at, Dictionary<TalkSpot, int> most, System.Func<Person, TalkSpot, float> from, System.Action<Person, TalkSpot, string> move, System.Predicate<Person> anchored)
+    static void Even(TalkTown town, List<Person> all, PeopleSettings ps, List<TalkSpot> crews, Dictionary<TalkSpot, List<Person>> at, Dictionary<TalkSpot, int> most, System.Func<Person, TalkSpot, float> from, System.Action<Person, TalkSpot, string> move, System.Predicate<Person> anchored, float walk)
     {
         var dead = new HashSet<TalkSpot>();
         for (int guard = 0; guard < all.Count * 4; guard++)
@@ -500,7 +528,7 @@ public static class Townsfolk
                     if (BigWorks(p.work) && ShareOf(at[p.work].Count - 1, most[p.work]) <= after) continue;
                 }
                 float e = from(p, s);
-                if (e > System.Math.Max(ps.crewWalkMetres, p.atDoor ? 0f : from(p, p.work)) || e >= d) continue;
+                if (e > System.Math.Max(walk, p.atDoor ? 0f : from(p, p.work)) || e >= d) continue;
                 var word = WorkAs(town, p.job, s, ps);
                 if (word == null) continue;
                 d = e;

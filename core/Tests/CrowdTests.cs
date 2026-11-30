@@ -335,6 +335,49 @@ public class CrowdTests
     }
 
     [Test]
+    public void WhereTheEveningIsAtTheGreatBuildingTheInnHasItsRegularsAndTravellersLodgingThere()
+    {
+        var t = WithAnInn();
+        t.voice = "bone";
+        t.kind = SettlementKind.City;
+        var folk = new Folk(t);
+        var ps = folk.settings;
+        var inn = t.spots.Find(s => s.kind == TalkSpotKind.Inn);
+        var lodgers = folk.people.FindAll(p => p.lodger);
+        int count = Townsfolk.LodgersAt(t, ps);
+        Assert.That(count, Is.InRange(ps.lodgersFrom, ps.lodgersTo));
+        Assert.AreEqual(count, lodgers.Count, "travellers lodge at the inn");
+        Assert.AreEqual(t.people + count, folk.people.Count, "the town's own people and the travellers");
+        Assert.AreEqual(folk.people.Count, folk.people.Select(p => p.name).Distinct().Count(), "every name its own");
+        foreach (var p in lodgers)
+        {
+            Assert.AreEqual(inn.at, p.home.at, $"{p.name} lodges at the inn");
+            Assert.IsNull(p.work, $"{p.name} is a traveller");
+            Assert.IsTrue(DayPlanner.Regular(folk, p), p.name);
+        }
+        int regulars = 0;
+        foreach (var p in folk.people)
+        {
+            if (p.lodger || !DayPlanner.Regular(folk, p)) continue;
+            regulars++;
+            foreach (var q in folk.HouseholdOf(p))
+                if (q.age != AgeBand.Child) Assert.IsTrue(DayPlanner.Regular(folk, q), $"{q.name} shares {p.name}'s household's evening");
+            Assert.LessOrEqual(DayPlanner.WalkHours(folk, p.home.at, inn.at), ps.innWalkMostHours + 1e-3f, $"{p.name} lives near the inn");
+        }
+        TestContext.Out?.WriteLine($"{regulars} regulars, {lodgers.Count} lodgers");
+        foreach (var p in folk.people)
+            foreach (var x in folk.Day(p, Day).parts)
+            {
+                if (x.Walking) continue;
+                if (x.doing == Doing.Gather && x.spot == inn) Assert.IsTrue(DayPlanner.Regular(folk, p), $"{p.name} at the inn's evening is a regular or a traveller");
+                if (x.doing == Doing.Great) Assert.IsFalse(DayPlanner.Regular(folk, p), $"{p.name} at the great building is no regular");
+            }
+        Assert.Greater(folk.people.Count(p => folk.Day(p, Day).PartAt(21f) is DayPart x && !x.Walking && x.doing == Doing.Gather && x.spot == inn), 0, "the inn has company at 21:00");
+        var chalk = new Folk(WithAnInn());
+        Assert.AreEqual(0, chalk.people.Count(p => p.lodger || DayPlanner.Regular(chalk, p)), "where the evening is at the inn, it is everyone's as before");
+    }
+
+    [Test]
     public void AChildWalksFartherToAGreenAndStillTakesTheNearerOne()
     {
         var t = Little();
@@ -562,7 +605,15 @@ public class CrowdTests
             {
                 int great = c.folk.people.Count(p => c.folk.Day(p, Day).PartAt(h) is DayPart x && !x.Walking && x.doing == Doing.Great);
                 TestContext.Out?.WriteLine($"{c.town.name}: {great} at the great building at {h}");
-                if (seed == 13) Assert.AreEqual(GreatEvening, great, $"the great building's evening at {h}, 5 as before K36 until K39 gave the households by the yard the boatwright's trade first");
+                var inn = c.town.Spot(TalkSpotKind.Inn);
+                int atInn = c.folk.people.Count(p => c.folk.Day(p, Day).PartAt(h) is DayPart x && !x.Walking && x.doing == Doing.Gather && x.spot == inn);
+                TestContext.Out?.WriteLine($"{c.town.name}: {atInn} at the inn at {h}");
+                Assert.That(atInn, Is.GreaterThan(0), $"the inn's regulars and lodgers at {h}");
+                if (seed == 13)
+                {
+                    Assert.AreEqual(h < 20f ? GreatEvening : GreatLater, great, $"the great building's evening at {h}: 5 before K36, 7 after K39 gave the households by the yard the boatwright's trade first, then K40's longer evening walk to it");
+                    Assert.Greater(great, atInn, "most gather at the great building");
+                }
                 else Assert.That(great, Is.GreaterThan(0), $"someone at the great building at {h}");
             }
         }
@@ -570,7 +621,7 @@ public class CrowdTests
         Assert.That(g.innLights.Count, Is.EqualTo(1), "a light by the inn");
     }
 
-    const int GreatEvening = 7, MostInAMinute = 4;
+    const int GreatEvening = 12, GreatLater = 11, MostInAMinute = 4;
 
     [Test, Category("Long")]
     public void ACallForTheThreeHundredNearestCostsLittleAndIsTheSameOnASecondMaking()
