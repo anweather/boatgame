@@ -27,7 +27,8 @@ players). They run **once a batch**, never once a task. The full rule is in `doc
    `dotnet test core` (not its long set) and the quick scripted run; then only what the batch's layers call for
    (`node tools/work/layers.mjs <base>`): far or sky, the horizon set and its rules and one round of the sea views' frame
    rate; middle, the golden views; near, the `body` and `hands` guards; the network, saves, startup or the scene,
-   build and two players; the weather, the long tests of the classes touched. **Not** the whole long set, every
+   build and two players; and the long tests that read what the batch changed (`node tools/check/picked.mjs <base> --long --run`,
+   T122: of the picked projects only the long classes reading a changed module; the city tests on bone cities only). **Not** the whole long set, every
    guard, the full scripted run or three rounds of frame rate: those run after the merge in the nightly's clone,
    and a failure there is bisected over the batch. A guard listed as failing on the tip is no regression; a check
    that fails at random is named in the report and not run again. A golden view that moved is named in the report with
