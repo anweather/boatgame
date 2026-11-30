@@ -247,11 +247,7 @@ public static class CityWalls
             wall.gates.Clear();
             Gates(shape, plan, wall);
         }
-        foreach (var g in wall.gates)
-        {
-            wall.piers.Add(g.at + g.along * (g.width * 0.5f + style.pierWide * 0.5f));
-            wall.piers.Add(g.at - g.along * (g.width * 0.5f + style.pierWide * 0.5f));
-        }
+        foreach (var g in wall.gates) wall.piers.AddRange(GatePiers(wall, g));
         foreach (var run in wall.runs)
             if (!run.closed)
             {
@@ -1596,6 +1592,17 @@ public static class CityWalls
         for (int i = 0; i < outside.Count; i++)
             if (!leaves[Find(i)]) kept.Add(new Built(outside[i].at, outside[i].street.way.halfWidth + StreetPad));
         return kept;
+    }
+
+    static Vector2[] GatePiers(CityWall wall, CityGate g) => new[] { g.at + g.along * (g.width * 0.5f + wall.style.pierWide * 0.5f), g.at - g.along * (g.width * 0.5f + wall.style.pierWide * 0.5f) };
+
+    public static void Regate(IslandShape shape, CityPlan plan, CityWall wall)
+    {
+        foreach (var g in wall.gates)
+            foreach (var p in GatePiers(wall, g)) wall.piers.Remove(p);
+        wall.gates.Clear();
+        Gates(shape, plan, wall);
+        foreach (var g in wall.gates) wall.piers.AddRange(GatePiers(wall, g));
     }
 
     static void Gates(IslandShape shape, CityPlan plan, CityWall wall)

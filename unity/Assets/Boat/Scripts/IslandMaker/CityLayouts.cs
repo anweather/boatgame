@@ -179,6 +179,7 @@ public static class CityLayouts
         CityShore.Raise(shape, plan);
         plan.doorQuays = CityYard.DoorQuays(shape, plan);
         plan.wall = CityWalls.Lay(shape, plan, line => w.Lay(line, CityStreetKind.Lane, RoadRank.Lane, null));
+        CityJoins.InsideTheWall(w);
         GateSigns(w);
         Furnish(w);
         OffCliffsAtTheEnd(w);

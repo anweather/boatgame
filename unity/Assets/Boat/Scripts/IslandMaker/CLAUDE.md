@@ -452,7 +452,19 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   taken out (`CityJoins.Unhook`, `said.unhooked`), but not on a major road (its end may be what reaches the great
   building) nor where the piece left would climb over `HookSteepest` (2) times the street's grade (it would run down a
   terrace's face); the `level` tool counts both on the bone cities (the island's own paths apart): ends doubling back 47
-  to 9, turning back by a gate 1 to 0. `CityStreetSurface` measures a plan as play draws it (each street's ribbon on a 0.5 m grid):
+  to 9, turning back by a gate 1 to 0. **No road goes out of one gate and back in by another (C98):** where the wall's
+  line cuts across a street's corner (one street's bend, or two streets meeting end to end) so that it leaves by one gate
+  and comes back within `CityJoins.OutsideMost` (60 m) by another (Mawas's Nene and Rahok Streets: a V outside the wall,
+  the run carried on to the shore across their corner), the corner is cut by a straight piece inside the wall
+  (`CityJoins.InsideTheWall`, right after the wall is laid): each side cut back `CutBackLeast` to `CutBackMost` (8 to
+  40 m) past its crossing, the bends rounded (`RoundMost`, 8 m) and two streets joined in the middle of the new piece, in
+  line; taken only where it keeps `WallRoom` (1 m) past the wall's face, touches no plot, leaves every plot of those
+  streets within `FrontLoss` (3 m) of its old frontage, and every street that ended on the old corner ends on the new one
+  (cut back where it now crosses it, or carried on up to `MeetReach`, 15 m), a small square laid where one now meets it
+  at under 60 degrees; then the gates are laid again (`CityWalls.Regate`). `said.cornersIn` and `cornersLeft`. The `level`
+  tool counts the corners left outside (`CityJoins.CornersOutside`) and the major roads bending back over 90 degrees
+  (15 m either side) within 100 m of a gate, inside or outside the wall: Mawas's corner 1 to 0, the other four bone
+  cities' plans unchanged (Perinen's Ril Road bends 96 degrees among its houses inside the wall). `CityStreetSurface` measures a plan as play draws it (each street's ribbon on a 0.5 m grid):
   street on street, slivers, gaps and the widths by rank as laid and as seen. Tool: `above [seed:which ...] [--png
   <folder> <tag>] [--at x,y ...]` (core/Islands); study `docs/design/studies/C84/`; tests `CityJoinsTests` (long).
 - **Streets level across, set into the hill (C85, the user at Mawas: "the roads don't lay out sideways on the hills ...

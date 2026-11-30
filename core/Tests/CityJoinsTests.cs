@@ -1,4 +1,4 @@
-// Where a city's streets meet, seen from above as play lays them (C84, the user: "the roads just all kind of overlap and clip and they're too wide"): on the four bone cities of CityShoreTests (Mawas, Perinen, Woval, Nelo), no slivers, no street wider or narrower than its rank, no two streets' surfaces on one another outside the market (the island's own paths apart) and no gap between a street's end and the street it meets; and every small square where streets meet stands on a street.
+// Where a city's streets meet, seen from above as play lays them (C84, the user: "the roads just all kind of overlap and clip and they're too wide"): on the four bone cities of CityShoreTests (Mawas, Perinen, Woval, Nelo), no slivers, no street wider or narrower than its rank, no two streets' surfaces on one another outside the market (the island's own paths apart) and no gap between a street's end and the street it meets; and every small square where streets meet stands on a street; and no road goes out of one gate in the wall and back in by another, its corner left outside (C98, Mawas's Nene and Rahok Streets).
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
@@ -45,5 +45,13 @@ public class CityJoinsTests
         var surface = Surface(city.seed, city.which);
         foreach (var a in surface.plan.areas.Where(CityJoins.IsJoint))
             Assert.IsTrue(surface.streets.Any(s => s.way.Nearest(a.at, out _) <= a.radius + s.way.halfWidth), $"a square at {a.at} on no street");
+    }
+
+    [Test]
+    public void NoRoadGoesOutOfOneGateAndBackInByAnother([ValueSource(nameof(Bone))] (int seed, string which) city)
+    {
+        var plan = Surface(city.seed, city.which).plan;
+        var corners = CityJoins.CornersOutside(plan);
+        Assert.IsEmpty(corners, string.Join("; ", corners.Select(c => $"{c.first.name}{(c.second != null ? " into " + c.second.name : "")} at {c.at - plan.market}")));
     }
 }

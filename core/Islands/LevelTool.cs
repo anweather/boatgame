@@ -87,7 +87,7 @@ public static class LevelTool
 
     static void Hooks(StringWriter w, CityPlan plan)
     {
-        int atGates = 0, endsBack = 0, paths = 0;
+        int atGates = 0, endsBack = 0, paths = 0, majorsBack = 0, majorsOut = 0;
         var said = new List<string>();
         foreach (var s in plan.streets)
         {
@@ -110,11 +110,60 @@ public static class LevelTool
                 if (turn > EndTurn && (i == 1 || i + 2 == p.Count)) { endsBack++; if (said.Count < 6) said.Add($"{Name(s)} its end {turn:0} deg back at {Where(plan, at)}"); }
             }
         }
-        w.WriteLine($"  streets turning back over {GateTurn:0} deg within {GateWithin:0} m of a gate: {atGates}; ends doubling back over {EndTurn:0} deg (a first or last piece): {endsBack}; the island's own paths' ends doubling back (not the city's streets): {paths}");
+        var corners = CityJoins.CornersOutside(plan);
+        if (plan.wall != null)
+            foreach (var s in plan.streets)
+                if (!s.island && s.rank == RoadRank.Major)
+                    foreach (var (at, turn) in Folds(s))
+                        if (plan.wall.gates.Any(g => (g.at - at).magnitude <= MajorGateWithin)) { bool outside = OutsideTheWall(plan, at); majorsBack++; if (outside) majorsOut++; said.Add($"{Name(s)} (major) folds {turn:0} deg back over {FoldSpan:0} m either side at {Where(plan, at)}, within {MajorGateWithin:0} m of a gate, {(outside ? "outside the wall" : "inside it")}"); }
+        w.WriteLine($"  streets turning back over {GateTurn:0} deg within {GateWithin:0} m of a gate: {atGates}; ends doubling back over {EndTurn:0} deg (a first or last piece): {endsBack}; the island's own paths' ends doubling back (not the city's streets): {paths}; major roads folding back over {GateTurn:0} deg within {MajorGateWithin:0} m of a gate: {majorsBack}, of them outside the wall {majorsOut}; roads out of one gate and back in by another, their corner outside the wall: {corners.Count} (cut inside by the plan: {plan.joins?.cornersIn ?? 0})");
+        foreach (var c in corners) w.WriteLine($"  outside the wall: {Name(c.first)}{(c.second != null ? " into " + Name(c.second) : "")} its corner at {Where(plan, c.at)}");
         foreach (var x in said) w.WriteLine($"  turned: {x}");
     }
 
-    public const float GateTurn = 90f, GateWithin = 40f, EndTurn = 120f;
+    public const float GateTurn = 90f, GateWithin = 40f, EndTurn = 120f, MajorGateWithin = 100f, FoldSpan = 15f, FoldStep = 1f;
+
+    static bool OutsideTheWall(CityPlan plan, Vector2 p)
+    {
+        int crossings = 0;
+        foreach (var run in plan.wall.runs)
+            foreach (var (a, b) in run.Segments())
+            {
+                var r = p - plan.market;
+                var q = b - a;
+                float d = r.x * q.y - r.y * q.x;
+                if (Mathf.Abs(d) < 1e-6f) continue;
+                var ap = a - plan.market;
+                float t = (ap.x * q.y - ap.y * q.x) / d, u = (ap.x * r.y - ap.y * r.x) / d;
+                if (t >= 0f && t <= 1f && u >= 0f && u <= 1f) crossings++;
+            }
+        return crossings % 2 == 1;
+    }
+
+    public static List<(Vector2 at, float turn)> Folds(CityStreet s)
+    {
+        var line = new List<Vector2>();
+        foreach (var q in s.way.points) line.Add(new Vector2(q.x, q.z));
+        var even = new List<Vector2>();
+        for (int i = 0; i + 1 < line.Count; i++)
+        {
+            float len = (line[i + 1] - line[i]).magnitude;
+            for (float t = 0f; t < len; t += FoldStep) even.Add(Vector2.Lerp(line[i], line[i + 1], t / len));
+        }
+        if (line.Count > 0) even.Add(line[^1]);
+        int k = Mathf.RoundToInt(FoldSpan / FoldStep);
+        var found = new List<(Vector2, float)>();
+        float best = 0f;
+        Vector2 bestAt = default;
+        for (int i = k; i + k < even.Count; i++)
+        {
+            float turn = Vector2.Angle(even[i] - even[i - k], even[i + k] - even[i]);
+            if (turn > GateTurn) { if (turn > best) { best = turn; bestAt = even[i]; } }
+            else if (best > 0f) { found.Add((bestAt, best)); best = 0f; }
+        }
+        if (best > 0f) found.Add((bestAt, best));
+        return found;
+    }
 
     static void Wet(StringWriter w, Laid l, CityPlan plan)
     {
