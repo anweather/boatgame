@@ -36,6 +36,7 @@ public class CityWalk : MonoBehaviour
     public const float StandFor = 20f, StandSettle = 5f, SailOff = 200f, SailSpeed = 12f;
     public const string SailFlag = "-city-sail";
     public const string AboveFlag = "-city-above";
+    public const string AboveAtFlag = "-city-above-at";
     public const float AboveHigh = 30f, AboveBack = 25f, AboveSettle = 6f;
     public const string StreetFlag = "-city-walk-street";
     public const float StreetMetres = 300f, SaysEvery = 2f;
@@ -192,6 +193,7 @@ public class CityWalk : MonoBehaviour
             foreach (var g in p.wall.gates) if (g.street != null && g.street.rank == RoadRank.Major) { gate = g; break; }
             places.Add(("gate", gate.at));
         }
+        places.AddRange(AboveAt(System.Environment.GetCommandLineArgs(), p.market));
         foreach (var (name, at) in places)
         {
             var inland = at - p.quay;
@@ -217,6 +219,22 @@ public class CityWalk : MonoBehaviour
             }
         }
         Debug.Log("CITY ABOVE done");
+    }
+
+    public static List<(string name, Vector2 at)> AboveAt(string[] args, Vector2 market)
+    {
+        var at = new List<(string, Vector2)>();
+        int i = System.Array.IndexOf(args, AboveAtFlag);
+        if (i < 0 || i + 1 >= args.Length) return at;
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        foreach (var one in args[i + 1].Split(';'))
+        {
+            var parts = one.Split('@');
+            if (parts.Length != 2) continue;
+            var xz = parts[1].Split(',');
+            at.Add((parts[0], market + new Vector2(float.Parse(xz[0], inv), float.Parse(xz[1], inv))));
+        }
+        return at;
     }
 
     static System.Collections.IEnumerator Stands(CityScene c)
