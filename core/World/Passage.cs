@@ -77,8 +77,8 @@ public sealed class Passage
         var forest = IslandPlan.Forest(seed);
         int key = cp.key;
         string theme = order.theme.id;
-        var cityShape = IslandMaker.Fitted(cp.recipe, out _);
-        var plan = IslandMaker.Settle(cityShape, SiteGrant.City, order).city;
+        var (cityShape, citySites) = IslandsKeptInTheCore.Settled(seed, cp, SiteGrant.City, order);
+        var plan = citySites.city;
         var r = new Passage { seed = seed, city = plan.name, theme = theme, startingIsland = wreck.centre, dockHead = home.DockHead, plan = plan, cityShape = cityShape, cityCentre = cp.centre, sites = ws };
         r.quayEnd = cp.centre + plan.quayEnd;
         r.seaward = plan.seaward.normalized;

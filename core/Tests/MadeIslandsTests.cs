@@ -22,8 +22,7 @@ public class MadeIslandsTests
             IslandPlan.Near(1, p.centre, 10f, found);
             var plan = found.FirstOrDefault(f => (f.centre - p.centre).magnitude < 1f);
             Assert.IsNotNull(plan, p.recipe.Line());
-            var shape = IslandMaker.Fitted(p.recipe, out _);
-            var settled = IslandMaker.Settle(shape, WorldSites.Make(1, placed).GrantOf(p));
+            var (shape, settled) = IslandsKeptInTheCore.Settled(1, p, WorldSites.Make(1, placed).GrantOf(p), null);
             plan.GridPoints(out float step);
             var ground = (MadeGround)plan.made;
             for (int k = 0; k < 40; k++)

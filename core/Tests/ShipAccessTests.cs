@@ -12,8 +12,7 @@ public class ShipAccessTests
         var squares = WorldSites.Make(1, (i, j) => IslandPlan.For(1, i, j) != null);
         foreach (var c in squares.cities)
         {
-            var shape = IslandMaker.For(1, c.x, c.y);
-            IslandMaker.Settle(shape, SiteGrant.City);
+            var (shape, _) = IslandsKeptInTheCore.For(1, c.x, c.y, SiteGrant.City);
             var best = ShipAccess.Best(shape);
             Assert.IsNotNull(best, shape.recipe.Line());
             Assert.IsTrue(best.quay, shape.recipe.Line());
@@ -23,8 +22,7 @@ public class ShipAccessTests
         var seascapes = WorldSites.Make(1, placed);
         foreach (var key in seascapes.cityKeys)
         {
-            var shape = IslandMaker.Fitted(placed.First(p => p.key == key).recipe, out _);
-            IslandMaker.Settle(shape, SiteGrant.City);
+            var (shape, _) = IslandsKeptInTheCore.Settled(1, placed.First(p => p.key == key), SiteGrant.City, null);
             Assert.IsTrue(ShipAccess.Best(shape).quay, shape.recipe.Line());
         }
     }

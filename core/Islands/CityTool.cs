@@ -142,8 +142,7 @@ public static class CityTool
             Parallel.For(0, band.Count, new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount) }, k =>
             {
                 var p = band[k];
-                var shape = IslandMaker.Fitted(p.recipe, out _);
-                var sites = IslandMaker.Settle(shape, w.ws.GrantOf(p));
+                var (shape, sites) = IslandsKeptInTheCore.Settled(seed, p, w.ws.GrantOf(p), null);
                 tried[k] = (p, shape, TownPlans.Lay(shape, sites, city, w.regions.byKey[p.key].traits, w.ws.NameOf(p.key), weather));
             });
             var (pick, shape, plan) = tried.OrderByDescending(x => Math.Min(1f, x.plan.Houses / (float)Math.Max(1, x.plan.housesWanted))).ThenByDescending(x => x.plan.Houses).First();

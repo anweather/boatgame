@@ -111,8 +111,7 @@ public class WorldSitesTests
     {
         var w = Sites();
         var c = w.cities[2];
-        var shape = IslandMaker.For(1, c.x, c.y);
-        var plan = IslandMaker.Settle(shape, SiteGrant.City);
+        var (shape, plan) = IslandsKeptInTheCore.For(1, c.x, c.y, SiteGrant.City);
         var city = plan.sites.Find(s => s.type.work == SiteWork.City);
         Assert.IsNotNull(city);
         var level = shape.works.Find(x => x.kind == EarthworkKind.Level);

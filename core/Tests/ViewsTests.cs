@@ -11,8 +11,7 @@ public class ViewsTests
     {
         for (int k = 0; k < Biomes.All.Length * 2; k++)
         {
-            var shape = IslandMaker.Fitted(IslandRecipe.Of(Biomes.All[k % Biomes.All.Length], seed * 977 + k * 131, k < Biomes.All.Length ? IslandScale.Medium : IslandScale.Large), out _);
-            yield return (shape, IslandMaker.Settle(shape, SiteGrant.Own));
+            yield return IslandsKeptInTheCore.Of(IslandRecipe.Of(Biomes.All[k % Biomes.All.Length], seed * 977 + k * 131, k < Biomes.All.Length ? IslandScale.Medium : IslandScale.Large), SiteGrant.Own);
         }
     }
 

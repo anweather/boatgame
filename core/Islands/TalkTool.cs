@@ -50,8 +50,7 @@ public static class TalkTool
         int key = ws.cityKeys.FirstOrDefault(k => ws.ThemeOf(k).id == theme);
         if (!ws.cityKeys.Contains(key)) return null;
         var p = placed.First(x => x.key == key);
-        var shape = IslandMaker.Fitted(p.recipe, out _);
-        var sites = IslandMaker.Settle(shape, SiteGrant.City, ws.OrderOf(p));
+        var (shape, sites) = IslandsKeptInTheCore.Settled(seed, p, SiteGrant.City, ws.OrderOf(p));
         var town = TalkTowns.From(seed, key, sites.city);
         var near = placed.Where(x => x.key != key).OrderBy(x => World.Distance(x.centre, p.centre)).ThenBy(x => x.key).Take(NearIslands).ToList();
         var settled = new bool[near.Count];
