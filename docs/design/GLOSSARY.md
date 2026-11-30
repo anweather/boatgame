@@ -123,11 +123,25 @@ and the sailing word follows once in brackets.
   the **collar** the one loop of the grid's own corners round the cut, at the ground's heights, and the **throat**
   the ring inside the hill each collar corner is joined to. The cave's rooms hang from the throat.
 
+**Counted** (a chance, in the chemistry rules)
+: How the chemistry rules answer "might it happen" with no roll (D41, the 5e game's D23): each chance adds up, place by
+  place, until it happens, so dry grass beside a fire catches after a set number of ticks, the same every time, its
+  place alone making the front ragged. A choice between places is dealt round by the world's seed. Not a **chance
+  moment**.
+
 **Chance moment**
 : One of the few things left to chance (D23): it shows that it may happen while
   it is undecided (St Elmo's fire on the mastheads before lightning, a fraying
   line before it parts), then shows what happened. Rare: about one in ten
   minutes of play.
+
+**Chemistry rules** (the spell chemistry's), **chemistry cell** and **material kind**
+: The game's one set of rules for what fire, water, heat and the rest do to things (D41): the 5e game's spell
+  chemistry, taken as a **piece** (`packages/com.anweather.chemistry-core`) with its rules in
+  `unity/Assets/StreamingAssets/Chemistry`. They run on **chemistry cells**, squares of ground 1.5 m across in chunks
+  of 64 by 64, stepped six **ticks** a second; a chemistry cell is neither a weather cell nor a patch. A **material
+  kind** is one row of the rules' materials (raw land wood, a boat's seasoned plank, tarred plank, hut thatch): where
+  two things burn differently, they are two kinds, not one rule bent. Every chance in them is **counted**.
 
 **Chart**
 : A map the players make. It is a thing to carry: it can be copied, given
@@ -651,6 +665,11 @@ and the sailing word follows once in brackets.
   whatever the weather's pace. The waves keep the game clock's time; the
   host's pace is everyone's, a save keeps it, and `pace.json` beside the save
   sets it.
+
+**Piece**
+: A part of the game another game can take, or one this game took from another, standing on no boat-game code (the
+  user, 2026-11-29): its own tests, read only when taken, synced from its home by a tag. The spell chemistry's core is
+  the first (D41); the sea, the sky and the far view are to become pieces.
 
 **Picked set** (of the core's tests)
 : The core's test projects a change runs, and only those (T97, T105, `tools/check/picked.mjs`): every **test

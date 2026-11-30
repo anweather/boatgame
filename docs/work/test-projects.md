@@ -26,6 +26,10 @@ threads (below).
   test file in one project, every module a project's files use compiled by it, a module the map does not allow with
   its `Why`, none compiled for nothing. `--table` prints the table below.
 
+- **A piece's project** (D41, `chemistry`): `core/Tests.Chemistry` compiles `world` as every project does and references the
+  piece's own projects (`core/Chemistry`, `core/ChemLand`, which build `packages/com.anweather.chemistry-core`); the
+  files those compile count as the test project's helpers (`readProject`), so a change to the piece runs it.
+
 A new test file: give it a `BoatTest` row in `core/Tests.props` (an Editor test file is also named in
 `core/Tests/Tests.csproj`, as before); run `--check`, which says what `BoatModule` rows its project needs. A new game
 file in `core/World`: `--write`, then `--check`.
@@ -39,6 +43,7 @@ each other in a ring, so a project for any of them, or for one that uses any of 
 | Project | Files | Compiles | Beyond the map, and why |
 |---|---|---|---|
 | World | 3 | world | none |
+| Chemistry | 1 | world, and the piece's own projects | world: every project builds on it; the piece uses none |
 | Goals | 1 | goals world | none |
 | Sound | 2 | sound world | none |
 | Net | 1 | net world | none |

@@ -39,3 +39,4 @@
 | D35 | [Rivers cut gorges, trails lead to views, and rope bridges cross them](adr/0035-trails-lead-to-views.md) | Proposed |
 | D36 | [Views: sights, the places to see them from, the ways to reach them, and their tells](adr/0036-views-sights-vantages-and-tells.md) | Proposed |
 | D37 | [Islands are alive: plants in layers, stone underfoot, and animals that hunt and are hunted](adr/0037-islands-are-alive.md) | Proposed |
+| D41 | [The spell chemistry's rules are the game's, taken from the 5e game as a read-only piece, every chance counted](adr/0041-the-spell-chemistry-is-a-piece-taken-from-the-5e-game.md) | Accepted |

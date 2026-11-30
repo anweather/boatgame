@@ -1,0 +1,41 @@
+# D41. The spell chemistry's rules are the game's, taken from the 5e game as a read-only piece, every chance counted (2026-11-29)
+
+**Status:** Accepted (the user, 2026-11-29, `docs/work/RULINGS.md`: "the chemistry rules a piece of their own with no
+boat-game code, proved without Unity", and "one set of chemistry rules": the spell chemistry's rules become the game's,
+today's patches its first ingredients, "Maybe boat wood burns slower than wood in the land"). Amends D1. As built: the
+piece, its rules and their tests in the core (task branch `task/X21-the-chemistry-rules-a-piece`); nothing in play yet.
+
+- **Decision:** the 5e game's chemistry core becomes the game's chemistry rules, taken whole, never rewritten here.
+  - **A piece, read only.** `packages/com.anweather.chemistry-core` holds the 5e core at a tag (`chem-core-0.1.0`,
+    8094f6e5): its `package.json`, the `Chemistry` assembly (`Runtime/*.cs`) and `Chem.Land` (`Runtime/Land/`), with
+    their `.meta` files; not its game modes (`Play`, `Golf`, `Dragon`). It uses no game code and the game's code is not
+    in it. `tools/make/chemistry.mjs sync <the 5e clone> <tag>` takes a tag; the lint fails any change to the piece
+    that no sync made (`tools/make/chemistry.mjs check`). A fix goes to the 5e game first and comes back with the next
+    tag. This amends D1, which kept the core out; D1's "copy, don't depend" still holds: the copy is ours, built with
+    nothing from the 5e repository.
+  - **Where it lives:** outside `unity/`, so the Unity project takes it only when its line is added to
+    `unity/Packages/manifest.json` (a local package by its path in this repository, the step after the city's merge),
+    and the core builds and tests it now (`core/ChemLand`, `core/Chemistry`, `core/Tests.Chemistry`; the module
+    `chemistry` in `tools/work/modules.txt`, which uses nothing).
+  - **One set of rules.** The rules are the 5e game's four files (`materials.json`, `reactions.json`, `sim.json`,
+    `elements.json`) in `unity/Assets/StreamingAssets/Chemistry`, with only the game's own added, which the sync keeps
+    and the check holds: every chance counted; no raiders and no meteors (their entities and spell are not taken); and
+    material kinds of the game's own, after the 5e ones. A difference between two things that burn is two kinds, never
+    a second system: the boat's seasoned plank is its own kind beside the 5e game's raw land wood.
+  - **The patches' materials are the first kinds,** as data only: plank, mast timber, canvas, hut thatch, tarred plank
+    and woven wall (`plank`, `mast-timber`, `canvas`, `hut-thatch`, `tarred-plank`, `wattle`), their numbers converted
+    from `patches.json` (the piece's README gives the units). The patches (D38) are not wired to the cells: how the two
+    meet is asked separately.
+- **No hidden rolls (D2, D23).** `sim.json`'s `chance` is `counted` for every site: a chance adds up, place by place,
+  until it happens, so the same start gives the same fire every time, on every machine and thread. The dice' stream is
+  never drawn (its state is unchanged after five minutes of a meadow fire). What still is not a count: a roll gives the
+  dice' average (attack, damage: nothing in these rules uses them), and a choice between places is dealt round by the
+  world's seed (react-ticks, react-pick, gas-pick, scatter, strike-lands, hold-spawn; in a fire only gas-pick, the
+  cell a smoke drifts into). That is fixed by the seed and only hidden, as D2 allows; none is a chance moment.
+- **No new buttons (D7).** Nothing here adds an input. When spells come, what a hand holds casts them.
+- **Why:** the user wants one set of rules, so that a spell's fire and a torch's behave alike, and wants parts that
+  other games can take; the 5e core is built, tested and deterministic, and rewriting it here (as D38 rewrote it small
+  for patches) would fork it.
+- **Reopen if:** the game needs a change the 5e game will not take (then a kind or a rule of the game's own, or the
+  piece forks); the counted fire plays too even or too slow (the counts' numbers first); or a dealt choice is felt as
+  luck.
