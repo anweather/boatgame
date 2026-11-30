@@ -44,3 +44,4 @@
 | D40 | [Chance in games the players choose, shuffled by hand in full view](adr/0040-chance-in-games-the-players-choose.md) | Accepted |
 | D51 | [The ship is sailed from her wheel; her stations are for finer handling](adr/0051-the-ship-is-sailed-from-her-wheel.md) | Amended by D52 |
 | D52 | [A boat's crew have roles, not stations: the helm sails her alone](adr/0052-crew-have-roles-not-stations.md) | Accepted |
+| D53 | [Every thing has stand-ins at distance, made from its own recipe](adr/0053-every-thing-has-stand-ins-made-from-its-own-recipe.md) | Accepted |

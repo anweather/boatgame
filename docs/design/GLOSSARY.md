@@ -553,6 +553,11 @@ and the sailing word follows once in brackets.
 : A voyage from one island to another, usually several days of game time. In a great city, a **street crossing** is where
   one street crosses another (C84): the plan cuts the lesser street in two there, each half ending on the other's edge.
 
+**Cross-fade** (a stand-in's)
+: How one **stand-in** level gives way to the next within a shown island with no **pop** (D53): both drawn for about
+  half a second, the new one dithered in as the old is dithered out (Unity's `LODGroup` cross-fade). Across an
+  island's **hand-over** the far shape fades by its alpha instead (F40).
+
 **Crossing sea**
 : Two seas running across each other, from a wind that has turned or from
   two distant storms: lumpy, pointed waves. It is the warning sign of a
@@ -1223,6 +1228,11 @@ and the sailing word follows once in brackets.
 : A bird that lives by robbing other birds of their catch: the frigatebird.
   It goes where others are fishing and no further (D14).
 
+**Pop**
+: A patch of the picture that changes in one frame and holds the change (T130's survey, `measure/land/survey.py`: a
+  patch of a 64 x 36 grid whose colour jumps by over 14 delta E and holds six frames either side), counted in patches.
+  What a hand-over or a **stand-in**'s change must never make.
+
 **Playtest note**
 : In a build, F10 saves a picture of the view and a line saying where it was
   and what was going on, so a player can say what they found wrong.
@@ -1395,6 +1405,11 @@ and the sailing word follows once in brackets.
   same at dusk, at night, by day).
   In a two-player game the host skips and everyone goes along.
 
+**Skyline** (a great city's)
+: A great city as drawn from far off (D53, F46): a roof on each building's height and its landmarks (the great
+  building, towers) as blocks, with its night lights, drawn beside its island's **far shape** and faded with it. The
+  city's far **stand-in**.
+
 **Slam**
 : A hull coming down hard on the water off a wave's top, measured in the
   boat's own weights (`Boat.Slam`). From 1 up it is felt.
@@ -1433,6 +1448,13 @@ and the sailing word follows once in brackets.
 **Stall** and **glut**
 : Where a place buys and sells goods for coins (D25). It pays little for what its island has plenty of and much
   for what it lacks; every unit sold to it makes the next pay less (a **glut**), wearing off over days.
+
+**Stand-in** and its levels: **whole**, **plain**, **block**, **far**
+: A thing's cheaper shape for drawing it at distance, made by the same recipe as its whole shape, never by hand (D53,
+  the user, 2026-11-30: "Everything needs cheap LoD models for distance"). **Whole** is the full shape; **plain** leaves
+  out its small parts and squares its round ones; **block** is its recipe's block (a box and a roof a building, a hull,
+  mast and sail a boat); **far** is its part of the island's **far shape**, a city's **skyline**. "LoD" (level of
+  detail) is the engine's word for the same.
 
 **Standing**
 : How well a place thinks of the crew (D25): the sum of the asks paid there. Opens better asks and what its
