@@ -52,7 +52,13 @@
     "timber":    { "name": "Timber", "tags": [], "burn": { "catch": 0.15, "fuel": 140, "look": "wood" }, "break": {}, "soak": { "dampens": 0.5 }, "look": { "family": "ground", "color": [0.58, 0.4, 0.22] } },
     "flesh":     { "name": "Flesh", "tags": [], "burn": { "status": 9 }, "scald": {}, "freeze": { "status": 30 }, "soak": { "status": 60 }, "conduct": { "chainsWet": true }, "look": { "family": "ground", "color": [0.6, 0.32, 0.3] } },
     "bone":      { "name": "Bone", "tags": [], "freeze": { "status": 30 }, "soak": { "status": 60 }, "conduct": { "chainsWet": true }, "look": { "family": "ground", "color": [0.85, 0.82, 0.72] } },
-    "chitin":    { "name": "Chitin", "tags": [], "burn": { "status": 9 }, "soak": { "status": 60 }, "conduct": { "chainsWet": true }, "look": { "family": "ground", "color": [0.2, 0.16, 0.14] } }
+    "chitin":    { "name": "Chitin", "tags": [], "burn": { "status": 9 }, "soak": { "status": 60 }, "conduct": { "chainsWet": true }, "look": { "family": "ground", "color": [0.2, 0.16, 0.14] } },
+    "plank":     { "name": "Boat plank (seasoned)", "tags": ["ground"], "burn": { "catch": 0.05, "fuel": 720, "heat": 0.36, "leaves": "pit", "look": "wood" }, "soak": { "dampens": 0.15 }, "look": { "family": "deck", "color": [0.55, 0.38, 0.2] } },
+    "mast-timber": { "name": "Mast timber", "tags": [], "burn": { "catch": 0.036, "fuel": 2880, "heat": 0.55, "leaves": "rubble", "look": "wood" }, "soak": { "dampens": 0.28 }, "look": { "family": "ground", "color": [0.5, 0.35, 0.2] } },
+    "canvas":    { "name": "Canvas", "tags": ["ground"], "burn": { "catch": 0.1, "fuel": 192, "heat": 1, "leaves": "dirt", "look": "flare" }, "soak": { "dampens": 0.38 }, "look": { "family": "ground", "color": [0.86, 0.82, 0.7] } },
+    "hut-thatch": { "name": "Hut thatch", "tags": ["roof"], "burn": { "catch": 0.125, "fuel": 90, "heat": 6, "leaves": "rubble", "look": "flare" }, "soak": { "dampens": 0.9 }, "look": { "family": "ground", "color": [0.62, 0.52, 0.3] } },
+    "tarred-plank": { "name": "Tarred plank", "tags": ["ground"], "burn": { "catch": 0.067, "fuel": 1080, "heat": 1, "leaves": "pit", "look": "wood" }, "soak": { "dampens": 0.35 }, "look": { "family": "deck", "color": [0.22, 0.16, 0.1] } },
+    "wattle":    { "name": "Woven wall", "tags": ["blocking", "trellis"], "burn": { "catch": 0.083, "fuel": 120, "heat": 3, "leaves": "rubble", "look": "wood" }, "soak": { "dampens": 0.8 }, "look": { "family": "wall", "form": "built", "color": [0.45, 0.33, 0.2] } }
   },
   "covers": {
     "oil":      { "name": "Oil", "tags": ["slippery"], "burn": { "catch": 0.95, "fuel": 10, "intensity": 3, "look": "oil" }, "dissolve": { "by": "acid" }, "float": { "every": 16, "reach": 4 }, "look": { "color": [0.03, 0.028, 0.03] } },
