@@ -227,6 +227,16 @@ All ADRs are in `docs/design/adr/` (index `docs/design/DECISIONS.md`). The ones 
   back in 0.1 s (a load at Mawas 10 s after the start: the dark screen 20.1 s made, 8.2 s read from the island cache; T124).
   The full scripted run kept again (7161de9d401d: rowing out of the village 61 m, 55 before, the oars' floor).
   Build `unity/Builds/Boat-sail-to-city-2026-11-30e.zip`.
+- **The batch of 2026-11-30g on `integrate/core-waiting-2026-11-29`** (B359, F35, B360, B361, S03, C86, from the user's
+  play of -30f): the ship is sailed from her wheel (A and D steer, W and S order furled, half or full sail; her crew set,
+  trim and row her and hold her course when let go; D51; to sail out one thing is touched, eight before); aboard her the
+  player stands (eyes 1.6 m, 1.0 before), so her rails are at the waist and her smaller wheel under the eye; her plain
+  deck, masts and yards no longer come back over her kit (the deck over her hatch, a yard through her), her sheets run
+  from her rail, a jump on her deck is a hop (3 of 10 dived through her before, 0 after); the near ground's speckle
+  mended (the land's face normal lost its precision 100 km out: 1.59% of a lane's pixels to 0.01%; the hands' flicker
+  likely the same precision, not mended: a floating origin is the user's question); the surf sheltered by a city's land
+  (100 m in -64 dB, -25 before; the quay as a beach); a sign's letters 3 cm off its board. C83's raft stop at 20 degrees
+  confirmed built (`Hurry.TipsAt`); its crew lines not begun. Build `unity/Builds/Boat-sail-to-city-2026-11-30g.zip`.
 - **Waiting to merge, on branches:** `task/F11-the-sky-from-the-sky` (the night sea no brighter than its sky: night mended,
   three views fail that passed; the user's to judge on the pictures); the world-design session's
   `origin/claude/boat-game-gameplay-loop-kdgtlr` (the loop and navigation prototypes, the economy's tasks K22 to K26 and
