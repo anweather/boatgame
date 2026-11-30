@@ -698,6 +698,17 @@ and a round runs only the long classes that read a changed module (`check/picked
 "Which long tests a round runs"). On a 4-core cloud machine the island maker's long set took 25.8 min (113 tests, 107
 passed, 6 skipped as other kinds' cities; 1 h 7 min on the PC before), and a round for a change in the city's plan, 24
 classes, 24 min with `--run`.
+**The core is built optimized (T122, the user: "Speed up boat and ship long tests too"):** `core/Directory.Build.props`
+sets `Optimize` for every core project, so `dotnet test` runs the JIT's optimized code, not Debug's: the same numbers to
+the bit (the plain set and every kept table pass; the ship in a storm to the last digit of her place and turn), about 1.5
+times as fast. On a 4-core cloud machine the plain set took 1 min 22 s (3 min 53 s before), the boats' long set 89 min
+(`MastTests` 48 s, 77 before) and the ship's 73.7 min (over 72 unfinished before). The ship's storm runs are all four
+ways' 96 starts in one pool (`QuickRun.ShipOverStartsEveryWay`, `ShipInAStormTests`), and they and `ShipFireTests` use
+every core the machine has (eight at most before). What is left is the sailing itself: the ship's water step is 3.1 ms,
+2.35 of it the sea asked at her 325 hull corners (64 waves, four passes to find the water over a point), so the boats'
+and the ship's long sets are bounded by the machine's cores, and a round skips them unless the boats or what they read
+changed (`check/picked.mjs --long`).
+
 
 **The tools' tests on a machine with no build (T100):** `tools/lib/machine.mjs`'s `here` throws on a machine the game is
 not built for (a Linux cloud job), so the four tests that need it (the horizon rules' picture sums, the T73 save

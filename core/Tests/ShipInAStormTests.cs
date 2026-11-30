@@ -15,14 +15,14 @@ public class ShipInAStormTests
     {
         lock (Ran)
         {
-            if (!Ran.TryGetValue(way, out var f))
-            {
-                f = QuickRun.ShipOverStarts(way);
-                Ran[way] = f;
-                TestContext.Out?.WriteLine(QuickRun.StormLine(f));
-                TestContext.Out?.WriteLine(QuickRun.WarningLine(f));
-            }
-            return f;
+            if (Ran.Count == 0)
+                foreach (var (w, f) in QuickRun.ShipOverStartsEveryWay())
+                {
+                    Ran[w] = f;
+                    TestContext.Out?.WriteLine(QuickRun.StormLine(f));
+                    TestContext.Out?.WriteLine(QuickRun.WarningLine(f));
+                }
+            return Ran[way];
         }
     }
 
