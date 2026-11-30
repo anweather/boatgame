@@ -470,7 +470,11 @@ public static class WeatherCells
 
     public static Vector2 Wind(int seed, Vector2 xz, Systems s, out float still) => Wind(seed, xz, s, out still, out _);
 
-    public static Vector2 Wind(int seed, Vector2 xz, Systems s, out float still, out float calm)
+    public static Vector2 Wind(int seed, Vector2 xz, Systems s, out float still, out float calm) => Wind(seed, xz, s, true, out still, out calm);
+
+    public static Vector2 Unbelted(int seed, Vector2 xz, Systems s) => Wind(seed, xz, s, false, out _, out _);
+
+    static Vector2 Wind(int seed, Vector2 xz, Systems s, bool belted, out float still, out float calm)
     {
         const float e = 400f;
         float px = Pressure(xz + new Vector2(e, 0f), s) - Pressure(xz - new Vector2(e, 0f), s);
@@ -481,7 +485,9 @@ public static class WeatherCells
         // A steady breeze under it all, so the sea is never long becalmed.
         float a = Mathf.Atan2(s.ahead.y, s.ahead.x) - 0.5f;
         wind += new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * 3f;
-        float rise = 0f;
+        var broad = wind;
+        var squalls = Vector2.zero;
+        float rise = 0f, front = 0f;
         for (int i = 0; i < s.lowCount; i++)
         {
             var low = s.lows[i];
@@ -493,15 +499,38 @@ public static class WeatherCells
             rise = Mathf.Max(rise, ww * Band(dw * 0.001f, 6f, 2f, -0.5f, -2f));
             float wc = low.depth * S(-10000f, 0f, sc) * S(FrontLength, FrontLength - 20000f, sc);
             float squall = wc * Band(dc * 0.001f, 2.5f, 0.8f, -0.3f, -2f);
+            front = Mathf.Max(front, Mathf.Max(ww * Band(dw * 0.001f, 9f, 6f, -0.5f, -3f), wc * Band(dc * 0.001f, 6f, 3f, -3f, -6f)));
             float c = ColdAngle * Mathf.Deg2Rad;
             var normalC = s.ahead * Mathf.Sin(c) - s.right * Mathf.Cos(c);
             wind += normalC * (9f * squall);
+            squalls += normalC * (9f * squall);
         }
         wind *= 1f + 0.7f * rise;
         float calmed = Calm.Factor(seed, xz, s.weatherTime, s.pace, s, wind.magnitude), fogged = Fog.Eased(seed, xz, s.weatherTime, s.pace);
         calm = Calm.Level(calmed);
         still = Calm.Level(calmed * fogged);
+        if (belted && Belted(seed, s, out var belts)) wind = (belts.Blown(broad, xz, StormAt(xz, s), front) + squalls) * (1f + 0.7f * rise);
         return Storms.Calmed(wind * (calmed * fogged), xz, s);
+    }
+
+    public static bool Belted(int seed, Systems s, out WindBelts belts)
+    {
+        belts = s.background != null ? null : WindBelts.For(seed, s.pace);
+        return belts != null && belts.share > 0f;
+    }
+
+    public static float StormAt(Vector2 xz, Systems s)
+    {
+        float storm = 0f;
+        for (int i = 0; i < s.cellCount; i++)
+        {
+            var c = s.cells[i];
+            if (c.intensity <= 0f || c.storm <= 0f) continue;
+            float dd = (xz - c.at).sqrMagnitude;
+            if (dd >= Sq(1.3f * c.radius)) continue;
+            storm = Mathf.Max(storm, c.storm * c.intensity * Bump(Mathf.Sqrt(dd) / c.radius / 0.8f));
+        }
+        return Mathf.Max(storm, Storms.StormAt(xz, s));
     }
 
     /// <summary>The wind's speed (m/s) as the sea's strength (0 calm .. 6 hurricane; GLOSSARY: Strength).</summary>

@@ -137,6 +137,7 @@ Scripts/Sea/WindGusts.cs         shared
 Scripts/World/World.cs           shared
 Scripts/World/IndoorLight.cs     middle
 Scripts/World/KeptDoors.cs       middle
+Scripts/Sea/WindBelts.cs         shared
 
 Shaders/Air.hlsl                 far
 Shaders/Bird.shader              middle

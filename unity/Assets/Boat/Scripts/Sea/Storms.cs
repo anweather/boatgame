@@ -641,6 +641,24 @@ public static class Storms
             }
     }
 
+    public static float StormAt(Vector2 xz, WeatherCells.Systems s)
+    {
+        if (!Cell(xz, s, out long ci, out long cj)) return 0f;
+        float storm = 0f;
+        long b0 = System.Math.Max(cj - 2, 0), b1 = System.Math.Min(cj + 2, s.siteNj - 1), a0 = System.Math.Max(ci - 2, 0), a1 = System.Math.Min(ci + 2, s.siteNi - 1);
+        for (long b = b0; b <= b1; b++)
+            for (long a = a0; a <= a1; a++)
+            {
+                var site = s.sites[b * s.siteNi + a];
+                if (site.storm <= 0f) continue;
+                bool shares = (site.ground - xz).sqrMagnitude < SharesWithin * SharesWithin;
+                if (!shares && (site.at - xz).magnitude > CloudsWithin) continue;
+                float own = shares ? Share(s, a, b, xz) : 0f;
+                storm = Mathf.Max(storm, Moved(s, a, b, xz, site, own) * site.storm);
+            }
+        return storm;
+    }
+
     public static bool Strongest(Vector2 xz, WeatherCells.Systems s, out long i, out long j)
     {
         i = j = 0;

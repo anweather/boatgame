@@ -532,6 +532,13 @@ and the sailing word follows once in brackets.
   two distant storms: lumpy, pointed waves. It is the warning sign of a
   rogue wave (D12).
 
+**Current** (a sea current; proposed, W15's study, not in play)
+: Water moving through the sea, carrying a boat whatever the wind (W15). A **stream** runs down the middle of each
+  **wind belt** with its wind, so the streams of two belts side by side run opposite ways; a **channel current** runs
+  through the gap between two islands whose shores lie close, the way the nearer stream runs, faster the narrower the
+  gap. Fixed by the seed and the islands' places. Read at its edge by a line of foam, a change of the water's colour,
+  and kelp and birds gathered along it. Not the **tide**.
+
 **Crow's nest**
 : The small platform high on the ship's middle mast, reached by the rope ladders (D21). The highest eye on a boat.
 
@@ -996,13 +1003,13 @@ and the sailing word follows once in brackets.
   still spell in the evening. Out of
   the village on the dawn breeze, home on the afternoon one. Whole for a
   high island, half for an atoll or a cay, none for a rocky islet; it fades
-  out over 3 km from the shore; it does not raise the waves; where it blows
+  out over 6 km from the shore (3 before W16); it does not raise the waves; where it blows
   fully it takes half the weather's own wind's place; it gives way as the weather's own wind rises
   from wind level 2 to 4, and in a storm there is none. Its signs: heaped
   clouds building over the island in the late morning before the sea
   breeze, the village's smoke leaning out to sea in the land breeze, and in
   both a line of darker, ruffled water moving out from the shore. The
-  pace's `seaBreeze` (wind level 2), `landBreeze` (3), `breezeKm` (3) and
+  pace's `seaBreeze` (wind level 2), `landBreeze` (3), `breezeKm` (6) and
   the hours each begins, is strongest and ends. Not the **starting wind**
   (the first breeze), which still wins until the crew has landed.
 
@@ -1741,6 +1748,14 @@ and the sailing word follows once in brackets.
 
 **Wheel deck** (quarterdeck)
 : The ship's raised deck at the back, up the stairs from the main deck, with the wheel (D21).
+
+**Wind belt**
+: A band of steady wind lying east to west across the whole world, home too (W14's study, in the weather since W16),
+  each a seeded width (the pace's `beltKm`) with a seeded wave in its
+  edges: in turn a **trade belt** (from the east-north-east) and a **return belt** (from the west-south-west), with a
+  narrow **slack** of light, wandering air at each edge. The belt's wind takes a share of the weather's own wind's
+  place (the pace's `beltShare`; none in a storm). Read by the sky (W17): the belt's clouds in lines along its wind, a still bank of heaped cloud
+  over the slack.
 
 **Wind level**
 : The wind's force on a scale of 0 to 6: 0 calm, 1 light, 2 fresh, 3 strong,

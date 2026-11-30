@@ -333,7 +333,7 @@ public static class Fog
     {
         WeatherCells.Now(seed, weather, pace, xz, s, WeatherAhead.Near);
         s.weatherTime = double.NaN;
-        own = WeatherCells.Wind(seed, xz, s);
+        own = WeatherCells.Unbelted(seed, xz, s);
         var drifted = WeatherCells.Steering(seed) * 8f;
         var l = WeatherCells.At(seed, xz, new Vector2((float)(drifted.x * weather), (float)(drifted.y * weather)), s);
         storm = l.storm;

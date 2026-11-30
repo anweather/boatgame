@@ -206,6 +206,7 @@ Scripts/Sea/WeatherHere.cs         sky
 Scripts/Sea/WeatherKind.cs         sky
 Scripts/Sea/WeatherMapBlend.cs     sky
 Scripts/Sea/WindGusts.cs           sky
+Scripts/Sea/WindBelts.cs           sky
 Scripts/Sea/WorldShapes.cs         far
 Shaders/Air.hlsl                   far
 Shaders/Kit.shader                 land

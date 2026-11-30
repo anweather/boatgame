@@ -204,6 +204,7 @@
     <GameModuleFile Include="$(Game)Sea/Reach.cs"                                       Module="far" />
     <GameModuleFile Include="$(Game)Sea/SphereWorld.cs"                                 Module="far" />
     <GameModuleFile Include="$(Game)Sea/WorldShapes.cs"                                 Module="far" />
+    <GameModuleFile Include="$(MSBuildThisFileDirectory)World/SeaCurrents.cs"           Module="sky" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/WeatherHereNow.cs"        Module="sky" />
     <GameModuleFile Include="$(Game)Sea/Atmosphere.cs"                                  Module="sky" />
     <GameModuleFile Include="$(Game)Sea/Calm.cs"                                        Module="sky" />
@@ -221,6 +222,7 @@
     <GameModuleFile Include="$(Game)Sea/WeatherHere.cs"                                 Module="sky" />
     <GameModuleFile Include="$(Game)Sea/WeatherKind.cs"                                 Module="sky" />
     <GameModuleFile Include="$(Game)Sea/WeatherMapBlend.cs"                             Module="sky" />
+    <GameModuleFile Include="$(Game)Sea/WindBelts.cs"                                   Module="sky" />
     <GameModuleFile Include="$(Game)Sea/WindGusts.cs"                                   Module="sky" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)SeaLook/Measure.cs"             Module="sea" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)SeaLook/Program.cs"             Module="sea" />
@@ -316,6 +318,7 @@
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/TalkWeather.cs"           Module="city" />
     <GameModuleFile Include="$(Game)City/Game/CityIndoors.cs"                           Module="city" />
     <GameModuleFile Include="$(Game)City/Game/TalkTowns.cs"                             Module="city" />
+    <GameModuleFile Include="$(MSBuildThisFileDirectory)World/PassageStudy.cs"          Module="player" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/QuickRun.cs"              Module="player" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/QuickRunCrests.cs"        Module="player" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/QuickRunSeas.cs"          Module="player" />
