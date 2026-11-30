@@ -1,4 +1,4 @@
-// The spell chemistry's rules as the game's (D41): the 5e game's chemistry core, vendored as a piece, run on the game's four rule files (materials.json, reactions.json, sim.json, elements.json in StreamingAssets/Chemistry) with every chance counted and the patches' materials as kinds of their own, without Unity.
+// The spell chemistry's rules as the game's (D41): the 5e game's chemistry core, vendored as a piece, run on the game's six rule files (materials.json, reactions.json, sim.json, elements.json, spells.json, groups.json in StreamingAssets/Chemistry) with every chance counted and the patches' materials as kinds of their own whose fire crosses ground at the patches' metres a second, without Unity.
 using System;
 using System.IO;
 using System.Linq;
@@ -9,7 +9,7 @@ using CellWorld = Chem.World;
 
 public class ChemistryTests
 {
-    public static readonly string[] RuleFiles = { "materials.json", "reactions.json", "sim.json", "elements.json" };
+    public static readonly string[] RuleFiles = { "materials.json", "reactions.json", "sim.json", "elements.json", "spells.json", "groups.json" };
 
     public sealed class PatchMaterial
     {
@@ -28,9 +28,9 @@ public class ChemistryTests
     };
 
     public const int TicksASecond = 6, LitLevel = 2;
-    public const double HeatUnit = 10;
+    public const double HeatUnit = 10, CellMetres = 1.5, PatchMetres = 0.25, Scale = CellMetres / PatchMetres;
     public const uint Seed = 7;
-    public const string MeadowGolden = "39e9f6e2";
+    public const string MeadowGolden = "39e9f6e2", MeteorGolden = "102e478";
 
     static Rules rules;
 
@@ -110,17 +110,20 @@ public class ChemistryTests
         Assert.That(first, Is.EqualTo(MeadowGolden));
     }
 
+    static double AloneSeconds(PatchMaterial m) => m.CatchHeat / m.HeatOut;
+
+    static double CellTicks(PatchMaterial m) => Scale * AloneSeconds(m) * TicksASecond;
+
     [Test]
     public void ThePatchMaterialsAreKindsWithTheirNumbersConverted()
     {
         foreach (var m in FromPatches)
         {
             var t = TheRules().Terrain[m.Kind];
-            double alone = m.CatchHeat / m.HeatOut;
-            Assert.That(t.Fuel, Is.EqualTo((int)(m.BurnSeconds * TicksASecond)), m.Kind + ": burns its seconds, at 6 ticks a second");
+            Assert.That(t.Fuel, Is.EqualTo((int)(m.BurnSeconds * TicksASecond) + (int)Math.Round(CellTicks(m))), m.Kind + ": burns its seconds at 6 ticks a second, and as long again as its front takes to cross the cell");
             Assert.That(t.Heat, Is.EqualTo(m.HeatOut / HeatUnit).Within(0.005), m.Kind + ": its heat a second, 10 to the core's 1");
-            Assert.That(t.Flammability, Is.EqualTo(HeatUnit / LitLevel / m.CatchHeat).Within(0.0015), m.Kind + ": catches by its catch heat");
-            Assert.That(t.Dampens, Is.EqualTo(m.DampHolds / (alone + m.DampHolds)).Within(0.006), m.Kind + ": damp, holds a flame off its seconds");
+            Assert.That(t.Flammability, Is.EqualTo(HeatUnit / LitLevel / Scale / m.CatchHeat).Within(1).Percent, m.Kind + ": catches by its catch heat, six patches to a cell");
+            Assert.That(t.Dampens, Is.EqualTo(m.DampHolds / (AloneSeconds(m) + m.DampHolds)).Within(0.006), m.Kind + ": damp, holds a flame off its seconds");
         }
     }
 
@@ -130,7 +133,7 @@ public class ChemistryTests
         w.At(10, 10).T = kind;
         w.At(11, 10).T = kind;
         w.Apply(10, 10, "fire");
-        for (int t = 1; t <= 6000; t++)
+        for (int t = 1; t <= 12000; t++)
         {
             w.Step();
             if (w.At(11, 10).Fire > 0) return t;
@@ -139,14 +142,43 @@ public class ChemistryTests
     }
 
     [Test]
-    public void ABurningCellLightsTheNextInThePatchesTime()
+    public void ABurningCellLightsTheNextInSixPatchesTime()
     {
         foreach (var m in FromPatches)
         {
-            double want = m.CatchHeat / m.HeatOut * TicksASecond;
+            double want = CellTicks(m);
             int got = TicksToLightTheNext(m.Kind);
-            TestContext.Out?.WriteLine($"{m.Kind}: lights the next in {got} ticks ({got / (double)TicksASecond:0.0} s); the patches' {m.CatchHeat}/{m.HeatOut} is {want / TicksASecond:0.0} s");
-            Assert.That(got, Is.InRange((int)(want * 7 / 8) - 1, (int)Math.Ceiling(want) + 1), m.Kind);
+            TestContext.Out?.WriteLine($"{m.Kind}: lights the next cell in {got} ticks ({got / (double)TicksASecond:0.0} s); six patches of {m.CatchHeat}/{m.HeatOut} s is {want / TicksASecond:0.0} s");
+            Assert.That(got, Is.InRange((int)(want * 7 / 8) - 1, (int)(want * 1.01) + 1), m.Kind);
+        }
+    }
+
+    static int[] FrontAlongAStrip(string kind, int cells)
+    {
+        var w = new CellWorld(TheRules(), 64, 64, Seed, "dirt");
+        for (int x = 0; x < cells; x++) w.At(10 + x, 10).T = kind;
+        w.Apply(10, 10, "fire");
+        var caught = Enumerable.Repeat(-1, cells).ToArray();
+        caught[0] = 0;
+        for (int t = 1; t <= 40000 && caught[cells - 1] < 0; t++)
+        {
+            w.Step();
+            for (int x = 1; x < cells; x++) if (caught[x] < 0 && w.At(10 + x, 10).Fire > 0) caught[x] = t;
+        }
+        return caught;
+    }
+
+    [Test]
+    public void AFireCrossesTheGroundAtThePatchesMetresASecond()
+    {
+        foreach (var m in FromPatches)
+        {
+            var caught = FrontAlongAStrip(m.Kind, 5);
+            Assert.That(caught.Last(), Is.GreaterThan(0), m.Kind + ": the front reaches the strip's end");
+            double cells = CellMetres * 3 / ((caught[4] - caught[1]) / (double)TicksASecond);
+            double patches = PatchMetres / AloneSeconds(m);
+            TestContext.Out?.WriteLine($"{m.Kind}: the front {cells * 100:0.00} cm a second over cells, {patches * 100:0.00} over patches");
+            Assert.That(cells, Is.EqualTo(patches).Within(15).Percent, m.Kind);
         }
     }
 
@@ -164,5 +196,28 @@ public class ChemistryTests
         TestContext.Out?.WriteLine($"one cell to the next: plank {plankTicks} ticks, land wood {woodTicks}; a 96 m floor lit at its middle, 100 s on: plank {Caught(deck, "plank")} cells caught, land wood {Caught(bridge, "wood")}");
         Assert.That(plankTicks, Is.GreaterThan(woodTicks * 5));
         Assert.That(Caught(deck, "plank"), Is.LessThan(Caught(bridge, "wood")));
+    }
+
+    static CellWorld MeteorOnTheMeadow()
+    {
+        var w = new CellWorld(TheRules(), 64, 64, Seed, "grass");
+        w.Cast("meteor", 32, 32, 0);
+        return w;
+    }
+
+    [Test]
+    public void AMeteorOnTheMeadowLightsAFireThatSpreadsTheSameTwice()
+    {
+        Assert.That(TheRules().Sim.Weather.MeteorSpell, Is.EqualTo("meteor"));
+        var early = Run(MeteorOnTheMeadow(), 12);
+        int burst = Caught(early, "grass");
+        var once = Run(MeteorOnTheMeadow(), 600);
+        string first = once.CellHash(), second = Run(MeteorOnTheMeadow(), 600).CellHash();
+        TestContext.Out?.WriteLine($"a meteor on 96 m of meadow: {burst} cells caught 2 s after, {Caught(once, "grass")} at tick 600, {first}, rng {once.RngState}");
+        Assert.That(burst, Is.GreaterThan(1));
+        Assert.That(Caught(once, "grass"), Is.GreaterThan(burst * 4), "its fire spreads past the burst");
+        Assert.That(second, Is.EqualTo(first));
+        Assert.That(once.RngState, Is.EqualTo(Seed));
+        Assert.That(first, Is.EqualTo(MeteorGolden));
     }
 }

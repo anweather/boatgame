@@ -10,12 +10,11 @@ export const piece = 'packages/com.anweather.chemistry-core';
 export const record = `${piece}/Vendored~/vendored.json`;
 export const upstreamRules = `${piece}/Vendored~/rules`;
 export const rulesDir = 'unity/Assets/StreamingAssets/Chemistry';
-export const ruleFiles = ['materials.json', 'reactions.json', 'sim.json', 'elements.json'];
+export const ruleFiles = ['materials.json', 'reactions.json', 'sim.json', 'elements.json', 'spells.json', 'groups.json'];
 export const ownFiles = ['README.md', 'README.md.meta'];
 export const simOwn = [
   { why: 'every chance counted, none drawn (D2, D23)', find: /"chance":\s*\{[^\n]*\}/g, put: '"chance": { "adapter": "counted", "sites": {} }' },
   { why: "no raiders: the 5e defense field is not the game's, and its kinds are entities the four files do not hold", find: /"kinds":\s*\[[^\]]*\]/g, put: '"kinds": []' },
-  { why: 'no meteors: their spell is not in the four files (spells are not taken yet)', find: /,\s*"spell":\s*"[^"]*"/g, put: '' },
 ];
 
 const from5e = 'packages/com.anweather.chemistry-core';

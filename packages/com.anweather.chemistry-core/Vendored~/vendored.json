@@ -411,6 +411,8 @@
     "materials.json": "b12e6cd6fb45d2c02d8629f83b64a3866207d3742267d569bdbedbebd1b82b0b",
     "reactions.json": "6e2fb85ed90c5d1de18530b5260bede0b64632017ab2b5435468b9c95365ba91",
     "sim.json": "c8bac4127c8dfdff318be9976acaed1351dbe33f0266c38856be9c267834a596",
-    "elements.json": "aa441f50baefc0a374d7455f0a79972f1cba9fa6aee0b52b802b05caa79bbf52"
+    "elements.json": "aa441f50baefc0a374d7455f0a79972f1cba9fa6aee0b52b802b05caa79bbf52",
+    "spells.json": "45acc2f18a013a31d6e4d345076b85f53ef5efada344f8e38ea1f75563a25b75",
+    "groups.json": "d327127b11a728734f37be458d2a5badd9534b9015d29ad13ce296af55cfb1fe"
   }
 }
