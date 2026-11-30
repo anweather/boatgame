@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A building kit recipe (KitRecipe, C31) as mesh data (C45, for C44 too): every shape of its near list (a box, a gable's prism, a pyramid or four-sided thatch, a round post, a cone or round thatch, a dome) laid as flat-shaded faces, outward, each face its own corners and normal, into one skin a look (KitSolid.look), its colour the look's own (ColourOf: a city look's entry's colour, or the shared looks' fixed ones) and its paint the kit's look it is drawn as (PaintOf); many recipes add into the same skins, each placed by where its plot's corner stands and its turn about the vertical, and laid mirrored if asked (left for right across the plot's street axis, x to frontage less x, its normals and winding turned with it: the user's rule, a common building's four blueprints each also mirrored). A box or round post in a bone look (Bones: the bone city's rib and vertebra; C49, the user: more curve and more taper) is drawn as that bone fitted in it: a rib a rod of BoneSides sides along its longest axis, thick at its lower end and tapering to its tip (RibTip, or the solid's course where KitParts joins it to the next, as an arch's segments, then one station and no heads), its heads swollen and long ones bowed, oval as its box; a vertebra a waisted drum with stubs of its processes; so every recipe that stands a bone changes with it and none had to; plainBones draws them as their boxes, the cheaper far form; a recipe's within (C59: its rooms' floors and what hangs in its doorways) is drawn unless leavesWithin (the far shape), in its look's skin of its own (Indoors), its colour a shade of the look's: under a roof the sky does not light a floor as it does the street, and the game's light does not know it; so too each face of the near list that faces into one of the recipe's walled rooms (C61, Indoor: within IndoorReach of the room and up to IndoorOver over its floor, turned toward its eye height, or anything standing within a body's width of it under a head's height), its walls' and roof's inner faces drawn in that look's indoor skin, not in the far shape; since C64 (the owner: "darker away from the door") an indoor skin is one of three by how far it lies from the nearest of the recipe's doorways (IndoorLook: NearShade within FarFrom, FarShade, FarthestShade from FarthestFrom), in place of one even 0.45; its door leaves (C62, KitLeaf) are drawn as leaves says (open by default, a store's barred), near only as its within, or not at all where leavesApart (C64: the city hangs each as a body of its own on its hinge); a solid may ask for its own (KitSolid.bone): a dressed block drawn plain, or a vertebra laid along one of its axes, a waisted drum of three rings with no processes, as a wall's coursed bones show only their ends, in any look (a sooted vertebra in the soot's). Plain sums: the Unity half (City/KitDrawn) makes the meshes.
+// A building kit recipe (KitRecipe, C31) as mesh data (C45, for C44 too): every shape of its near list (a box, a gable's prism, a pyramid or four-sided thatch, a round post, a cone or round thatch, a dome) laid as flat-shaded faces, outward, each face its own corners and normal, into one skin a look (KitSolid.look), its colour the look's own (ColourOf: a city look's entry's colour, or the shared looks' fixed ones) and its paint the kit's look it is drawn as (PaintOf); many recipes add into the same skins, each placed by where its plot's corner stands and its turn about the vertical, and laid mirrored if asked (left for right across the plot's street axis, x to frontage less x, its normals and winding turned with it: the user's rule, a common building's four blueprints each also mirrored). A box or round post in a bone look (Bones: the bone city's rib and vertebra; C49, the user: more curve and more taper) is drawn as that bone fitted in it: a rib a rod of BoneSides sides along its longest axis, thick at its lower end and tapering to its tip (RibTip, or the solid's course where KitParts joins it to the next, as an arch's segments, then one station and no heads), its heads swollen and long ones bowed, oval as its box; a vertebra a waisted drum with stubs of its processes; so every recipe that stands a bone changes with it and none had to; plainBones draws them as their boxes, the cheaper far form; a recipe's within (C59: its rooms' floors and what hangs in its doorways) is drawn unless leavesWithin (the far shape), in its look's skin of its own (Indoors), its colour a shade of the look's: under a roof the sky does not light a floor as it does the street, and the game's light does not know it; so too each face of the near list that faces into one of the recipe's walled rooms (C61, Indoor: within IndoorReach of the room and up to IndoorOver over its floor, turned toward its eye height, or anything standing within a body's width of it under a head's height), its walls' and roof's inner faces drawn in that look's indoor skin, not in the far shape; since C64 (the owner: "darker away from the door") an indoor skin is one of three by how far it lies from the nearest of the recipe's doorways (IndoorLook: NearShade within FarFrom, FarShade, FarthestShade from FarthestFrom), in place of one even 0.45; its door leaves (C62, KitLeaf) are drawn as leaves says (open by default, a store's barred), near only as its within, or not at all where leavesApart (C64: the city hangs each as a body of its own on its hinge); a solid may ask for its own (KitSolid.bone): a dressed block drawn plain, or a vertebra laid along one of its axes, a waisted drum of three rings with no processes, as a wall's coursed bones show only their ends, in any look (a sooted vertebra in the soot's). A city's stand-ins (F47, D53): plain draws a recipe as its plain level, its bones as their boxes, its round shapes squared (Squared: a round post a box, a cone, round thatch or dome a pyramid) and its small parts left out (Small: under PlainLeast on its longest side, or under PlainThin across, a rope, a peg or a thin pole a pixel at 150 m); AddBlock draws its block level, the recipe's block list (C31), or where it has none (the wall's parts) the box of its near list in its largest look (BoundsOf). Plain sums: the Unity half (City/KitDrawn) makes the meshes.
 public sealed class KitMesh
 {
     public sealed class Skin
@@ -18,7 +18,8 @@ public sealed class KitMesh
     public readonly List<Skin> skins = new();
     readonly Dictionary<string, Skin> byLook = new();
     public int recipes, solids;
-    public bool plainBones, leavesWithin, leavesApart;
+    public bool plainBones, leavesWithin, leavesApart, plain;
+    public const float PlainLeast = 0.4f, PlainThin = 0.12f;
     public KitLeaf.Drawn leaves = KitLeaf.Drawn.Open;
 
     public Skin Of(string look)
@@ -65,11 +66,57 @@ public sealed class KitMesh
             foreach (var s in l.As(leaves)) Add(s, corner, turn, mirrored ? r.frontage : float.NaN);
     }
 
+    public void AddBlock(KitRecipe r, Vector3 corner, Quaternion turn, bool mirrored = false)
+    {
+        recipes++;
+        float m = mirrored ? r.frontage : float.NaN;
+        if (r.block.Count > 0)
+        {
+            foreach (var s in r.block) Add(s, corner, turn, m);
+            return;
+        }
+        if (r.near.Count > 0) Add(BoundsOf(r), corner, turn, m);
+    }
+
+    public static KitSolid BoundsOf(KitRecipe r)
+    {
+        var lo = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue);
+        var hi = -lo;
+        var most = new Dictionary<string, float>();
+        string look = null;
+        foreach (var s in r.near)
+        {
+            s.Bounds(out var a, out var b);
+            lo = Vector3.Min(lo, a);
+            hi = Vector3.Max(hi, b);
+            most.TryGetValue(s.look, out float v);
+            v += Mathf.Abs(s.size.x * s.size.y * s.size.z);
+            most[s.look] = v;
+            if (look == null || v > most[look]) look = s.look;
+        }
+        return new KitSolid(SolidShape.Box, look, -1, (lo + hi) * 0.5f, hi - lo, Quaternion.identity, 0, 0f, BoneForm.Plain);
+    }
+
+    public static bool Small(KitSolid s)
+    {
+        float a = Mathf.Abs(s.size.x), b = Mathf.Abs(s.size.y), c = Mathf.Abs(s.size.z);
+        float most = Mathf.Max(a, Mathf.Max(b, c)), least = Mathf.Min(a, Mathf.Min(b, c));
+        return most < PlainLeast || a + b + c - most - least < PlainThin;
+    }
+
+    public static SolidShape Squared(SolidShape shape) => shape switch
+    {
+        SolidShape.Round => SolidShape.Box,
+        SolidShape.Cone or SolidShape.RoundThatch or SolidShape.Dome => SolidShape.Pyramid,
+        _ => shape,
+    };
+
     public void Add(KitSolid s, Vector3 corner, Quaternion turn, float mirrorFrontage = float.NaN)
     {
+        if (plain && Small(s)) return;
         solids++;
         var k = Of(s.look);
-        var form = plainBones || s.bone == BoneForm.Plain ? Bone.None : s.bone != BoneForm.Fitted ? Bone.Vertebra : BoneOf(s.look);
+        var form = plainBones || plain || s.bone == BoneForm.Plain ? Bone.None : s.bone != BoneForm.Fitted ? Bone.Vertebra : BoneOf(s.look);
         if (form != Bone.None && (s.shape == SolidShape.Box || s.shape == SolidShape.Round))
         {
             if (s.bone != BoneForm.Fitted) Laid(k, s, (int)s.bone - (int)BoneForm.AlongX, corner, turn, mirrorFrontage);
@@ -77,7 +124,7 @@ public sealed class KitMesh
             else Vertebra(k, s, corner, turn, mirrorFrontage);
             return;
         }
-        foreach (var face in Faces(s.shape)) Face(k, face, s, corner, turn, mirrorFrontage);
+        foreach (var face in Faces(plain ? Squared(s.shape) : s.shape)) Face(k, face, s, corner, turn, mirrorFrontage);
     }
 
     List<KitRoom> rooms;

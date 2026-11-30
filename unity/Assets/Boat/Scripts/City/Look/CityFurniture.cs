@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A great city's street furniture in play (C45): each thing its plan places (CityPlan.furniture: the market's stalls, well-head and troughs, the quay's bollards and the waterfront's moorings, the lamp posts and benches along the major roads) drawn as its city kit's own piece for that kind (PieceOf: for the bone city the kelp stall, the oil lamp, the jawbone bench and the bone bollard, its furniture.md's lines), or, where the kit has none (the well-head, the troughs; C61: the inn's tables, benches, lamp and fire in a city whose kit has no piece for them), a plain shape in the city's footing look (Plain, said as the guide's silence); and the guide's own street things the plan does not place, by a rule (Guided): for the bone city the jaw gate at the market's way in along the main street when the city has no wall with gates (C52: else its gates are the wall's great jaw gates, BoneWall), the ambergris censer beside it, and a harpoon rack at the quay's landward end "where the boats come in". Every piece stands on the ground at its place, its front (the recipe's street side) the way the plan faces it; gathered into tiles of Tile metres, each one KitMesh, so a tile is a mesh a look (KitDrawn) culled when it is small on the screen (CullUnder of its height); no colliders, so nothing stands in a street's way or a door. A piece the plan puts within a street's own width (and StreetClear) or a doorway's step (InADoorway: DoorHalf either side of the door's middle and DoorClear out from its wall; C66: the plan's doors and each laid recipe's own, which may stand off its front's middle) is slid along its way up to 8 m either side (Slides: the plan's rhythm kept), else moved straight off it, up to MovesMost times, else left out (Cleared; the jaw gate stands over its way by design; within the market's square no street's way counts, the square being open ground); counts by kind, how many were moved or left out, and how many stand within a street's width or at a door after (onWay, atDoor: none).
+// A great city's street furniture in play (C45): each thing its plan places (CityPlan.furniture: the market's stalls, well-head and troughs, the quay's bollards and the waterfront's moorings, the lamp posts and benches along the major roads) drawn as its city kit's own piece for that kind (PieceOf: for the bone city the kelp stall, the oil lamp, the jawbone bench and the bone bollard, its furniture.md's lines), or, where the kit has none (the well-head, the troughs; C61: the inn's tables, benches, lamp and fire in a city whose kit has no piece for them), a plain shape in the city's footing look (Plain, said as the guide's silence); and the guide's own street things the plan does not place, by a rule (Guided): for the bone city the jaw gate at the market's way in along the main street when the city has no wall with gates (C52: else its gates are the wall's great jaw gates, BoneWall), the ambergris censer beside it, and a harpoon rack at the quay's landward end "where the boats come in". Every piece stands on the ground at its place, its front (the recipe's street side) the way the plan faces it; gathered into tiles of Tile metres, each one KitMesh, so a tile is a mesh a look (KitDrawn) drawn to StandIns.CityPlain and faded out there by a dither as the buildings' levels are (F47, KitLevels: before, culled under 0.012 of the screen's height, past the island's own line); no colliders, so nothing stands in a street's way or a door. A piece the plan puts within a street's own width (and StreetClear) or a doorway's step (InADoorway: DoorHalf either side of the door's middle and DoorClear out from its wall; C66: the plan's doors and each laid recipe's own, which may stand off its front's middle) is slid along its way up to 8 m either side (Slides: the plan's rhythm kept), else moved straight off it, up to MovesMost times, else left out (Cleared; the jaw gate stands over its way by design; within the market's square no street's way counts, the square being open ground); counts by kind, how many were moved or left out, and how many stand within a street's width or at a door after (onWay, atDoor: none).
 public sealed class CityFurniture
 {
-    public const float Tile = 64f, CullUnder = 0.012f, DoorClear = 1.6f, DoorHalf = 0.8f, GateBack = 2f, StreetClear = 0.15f;
+    public const float Tile = 64f, DoorClear = 1.6f, DoorHalf = 0.8f, GateBack = 2f, StreetClear = 0.15f;
     public const int MovesMost = 8;
 
     public readonly struct Placed
@@ -380,8 +380,7 @@ public sealed class CityFurniture
         var renderers = t.GetComponentsInChildren<Renderer>();
         if (renderers.Length == 0) return;
         var lod = t.gameObject.AddComponent<LODGroup>();
-        lod.SetLODs(new[] { new LOD(CullUnder, renderers) });
-        lod.RecalculateBounds();
+        KitLevels.Set(lod, new[] { renderers }, new[] { StandIns.CityPlain });
         tilesDrawn++;
     }
 
@@ -395,8 +394,7 @@ public sealed class CityFurniture
             var renderers = t.GetComponentsInChildren<Renderer>();
             if (renderers.Length == 0) continue;
             var lod = t.gameObject.AddComponent<LODGroup>();
-            lod.SetLODs(new[] { new LOD(CullUnder, renderers) });
-            lod.RecalculateBounds();
+            KitLevels.Set(lod, new[] { renderers }, new[] { StandIns.CityPlain });
             tilesDrawn++;
         }
         return all;

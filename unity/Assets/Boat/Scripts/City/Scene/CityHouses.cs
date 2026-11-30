@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The city's buildings and street signs drawn (C39): CityBlocks' walls, roofs and doors as three meshes in the city's own colours (its walls' and roofs' materials as its own looks colour them, CityLooks.ColourOf; the kit's stone, thatch and doorway looks painted so), drawn from both sides, a box collider a walled block (an open one's posts are not solid), and a building made to be entered (C59) its shell's boxes and door ramps (CityBlocks.held) on one object a building, at its corner and turn; and a name sign at each end of every main and side street (the plan's street-corner signs, CitySign "street corner"): a post SignBeside the street and SignIn from its end (C71: never on another street, SignClear off its edge, OnAStreet: tried on the street's other side, then SignIn farther in at a time to SignFarthestIn, else left out; one stood in the main street's way at a corner and stopped the scripted walk in Mawas), a board across the way one walks lettered on both faces with the street's name, readable from 10 m, the letters LettersOff (3 cm) off each face (C86: 5 mm before, under the world's own precision at a city 100 km out, so the board hid them at some distances) (the scene's own letters material, which hides the far face's letters behind the board; the font's own draws through it, mirrored). The buildings from their recipes are drawn in tiles of BonesTile metres, each a near mesh with the bones round (KitMesh's bones) while the tile stands over BonesNearOver of the screen's height and a far one with the bones as their boxes (plainBones) and no rooms' floors (leavesWithin, C59) to BonesFarOver; their door leaves not in either (C64: each a body of its own on its hinge, City/Game/CityIndoorsShown) (C49: a city of round bones is 1.25 million triangles), without the pieces laid between and before the buildings (C53: the fences, walls, racks, lines, middens, plants, play things and the quay's goods, a recipe of the furniture's role; thinned counts their solids), which are a pixel or two past the near mesh's reach.
+// The city's buildings and street signs drawn (C39): CityBlocks' walls, roofs and doors as three meshes in the city's own colours (its walls' and roofs' materials as its own looks colour them, CityLooks.ColourOf; the kit's stone, thatch and doorway looks painted so), drawn from both sides, a box collider a walled block (an open one's posts are not solid), and a building made to be entered (C59) its shell's boxes and door ramps (CityBlocks.held) on one object a building, at its corner and turn; and a name sign at each end of every main and side street (the plan's street-corner signs, CitySign "street corner"): a post SignBeside the street and SignIn from its end (C71: never on another street, SignClear off its edge, OnAStreet: tried on the street's other side, then SignIn farther in at a time to SignFarthestIn, else left out; one stood in the main street's way at a corner and stopped the scripted walk in Mawas), a board across the way one walks lettered on both faces with the street's name, readable from 10 m and drawn to StandIns.CityWhole (F47: past it a board is a few pixels; before, every sign's four draws went on to the island's line), the letters LettersOff (3 cm) off each face (C86: 5 mm before, under the world's own precision at a city 100 km out, so the board hid them at some distances) (the scene's own letters material, which hides the far face's letters behind the board; the font's own draws through it, mirrored). The buildings from their recipes are drawn in tiles of BonesTile metres, each an LODGroup of three levels by StandIns' metres (F47, D53, KitLevels: cross-faded by a dither): whole, the bones round (KitMesh's bones), to StandIns.CityWhole; plain (KitMesh.plain: the bones as their boxes, round shapes squared, small parts left out, no rooms' floors, leavesWithin, C59) to StandIns.CityPlain; and block (KitMesh.AddBlock: the recipes' block lists, the walls' parts as their boxes) to StandIns.CityBlockTo, past the island's shown line; the plain and block levels one mesh a tile in the looks' colours (KitDrawn.Paletted), the whole one a mesh a look; their door leaves in none (C64: each a body of its own on its hinge, City/Game/CityIndoorsShown) (C49: a city of round bones is 1.25 million triangles), without the pieces laid between and before the buildings (C53: the fences, walls, racks, lines, middens, plants, play things and the quay's goods, a recipe of the furniture's role; thinned counts their solids), which are a pixel or two past the near mesh's reach.
 public static class CityHouses
 {
-    public const float BonesTile = 64f, BonesNearOver = 0.25f, BonesFarOver = 0.004f;
+    public const float BonesTile = 64f;
     public const float SignBeside = 0.6f, SignIn = 2f, SignHigh = 2.4f, BoardLeast = 1.2f, LetterWide = 0.17f, BoardHigh = 0.45f, Letters = 0.045f, BoardThick = 0.05f, LettersOff = 0.03f;
 
     public static Color ColourOf(CityPlan plan, string entry, Color otherwise)
@@ -42,7 +42,7 @@ public static class CityHouses
     public sealed class HouseTile
     {
         public Vector3 at;
-        public readonly KitMesh near = new() { leavesApart = true }, far = new() { plainBones = true, leavesWithin = true }, walkedInto = new() { plainBones = true, leavesApart = true };
+        public readonly KitMesh whole = new() { leavesApart = true }, plain = new() { plain = true, plainBones = true, leavesWithin = true, leavesApart = true }, block = new() { plain = true, plainBones = true, leavesWithin = true, leavesApart = true }, walkedInto = new() { plainBones = true, leavesApart = true };
         public int kits;
     }
 
@@ -77,8 +77,10 @@ public static class CityHouses
             foreach (var k in kitsOf[i])
             {
                 if (k.WalkedInto) t.walkedInto.Add(k.recipe, k.corner, k.turn, k.mirrored);
-                t.near.Add(k.recipe, k.corner, k.turn, k.mirrored);
-                if (k.recipe.role != BuildingRole.Furniture || BoneWall.Part(k.recipe.type) != null) t.far.Add(k.recipe, k.corner, k.turn, k.mirrored);
+                t.whole.Add(k.recipe, k.corner, k.turn, k.mirrored);
+                if (k.recipe.role == BuildingRole.Furniture && BoneWall.Part(k.recipe.type) == null) continue;
+                t.plain.Add(k.recipe, k.corner, k.turn, k.mirrored);
+                t.block.AddBlock(k.recipe, k.corner, k.turn, k.mirrored);
             }
             t.at /= Mathf.Max(1, t.kits);
         });
@@ -104,20 +106,22 @@ public static class CityHouses
         if (blocks.cradle.vertices.Count > 0) Drawn(houses, "The ship's cradle", blocks.cradle, KitPaints.Of("Log"));
     }
 
-    public static void Tile(Transform all, KitMesh near, KitMesh far)
+    public const string WholeLevel = "Whole", PlainLevel = "Plain", BlockLevel = "Block";
+
+    public static void Tile(Transform all, HouseTile t)
     {
         var tile = Child(all, "Tile");
-        var nearDrawn = KitDrawn.Draw(tile, "Near", near, false).GetComponentsInChildren<Renderer>();
-        var farDrawn = KitDrawn.Draw(tile, "Far", far, false).GetComponentsInChildren<Renderer>();
-        Lods(tile, nearDrawn, farDrawn);
+        var whole = KitDrawn.Draw(tile, WholeLevel, t.whole, false).GetComponentsInChildren<Renderer>();
+        Lods(tile, whole, One(KitDrawn.Paletted(tile, PlainLevel, t.plain)), One(KitDrawn.Paletted(tile, BlockLevel, t.block)));
     }
 
-    public static void Lods(Transform tile, Renderer[] near, Renderer[] far)
+    public static Renderer[] One(Renderer r) => r == null ? null : new[] { r };
+
+    public static void Lods(Transform tile, Renderer[] whole, Renderer[] plain, Renderer[] block)
     {
         var lod = tile.GetComponent<LODGroup>();
         if (lod == null) lod = tile.gameObject.AddComponent<LODGroup>();
-        lod.SetLODs(near == null ? new[] { new LOD(BonesFarOver, far) } : new[] { new LOD(BonesNearOver, near), new LOD(BonesFarOver, far) });
-        lod.RecalculateBounds();
+        KitLevels.Set(lod, new[] { whole, plain, block }, new[] { StandIns.CityWhole, StandIns.CityPlain, StandIns.CityBlockTo });
     }
 
     public static void WalkedInto(Transform all, KitMesh walkedInto)
@@ -138,7 +142,7 @@ public static class CityHouses
             var all = Child(houses, "Buildings from their recipes");
             foreach (var t in tiled.tiles)
             {
-                Tile(all, t.near, t.far);
+                Tile(all, t);
                 WalkedInto(all, t.walkedInto);
             }
         }
@@ -329,6 +333,7 @@ public static class CityHouses
             t.text = s.name;
             t.GetComponent<MeshRenderer>().sharedMaterial = Lettered(font, letters);
         }
+        KitLevels.Set(post.gameObject.AddComponent<LODGroup>(), new[] { post.GetComponentsInChildren<Renderer>() }, new[] { StandIns.CityWhole });
     }
 
     public const string SignLetters = " '-.,0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";

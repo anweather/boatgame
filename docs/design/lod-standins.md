@@ -175,6 +175,15 @@ Done when:
 - `CITY WEIGHED`: blocks at most 20,000 triangles and 30 draws.
 - `bench.mjs` `city-sea` and the main street's frames no worse than S1's.
 
+Built (F47, 2026-11-30): the city's tiles as three levels in one `LODGroup` each, cross-faded over 0.5 s, the lines
+in metres in `StandIns` (`Scripts/World/`, tested in the core: `StandInsTests`; not beside `Reach`, which the city's
+assemblies may not name) with the LoD bias allowed for; plain (`KitMesh.plain`) and block (`KitMesh.AddBlock`, a
+recipe with no block list its box) one mesh a tile in a palette of the looks' colours (`KitDrawn.Paletted`); the
+street furniture to 600 m and the signs to 150 m. Rik: block 6,082 triangles in 73 draws (C31's bar 20,000 and 30:
+the draws are a tile each; quarters would meet it). Draws from the sea at 1.5 km 3,115 to 1,381. The bench's city
+views nearer than about 1 km put the eye under the island's land, so their pictures show nothing of the levels; the
+arrival film shows them instead.
+
 **S3. Boats and ships.** Whole, plain and block from each boat's own parts (`ShipParts`, `HullShape`); the block drawn
 as a far thing past 2.5 km.
 Done when:

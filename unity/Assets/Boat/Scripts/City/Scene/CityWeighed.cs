@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Profiling;
 
-// A city's meshes weighed and let go (C68, the study's C65.2 and C65.3): Of counts the meshes under a laid city (the streets, buildings, furniture, doors and furnished rooms; its people's are drawn instanced and are its CityPeople's own), their vertices, triangles and bytes on the graphics card (each vertex stream's stride times its vertices, and the indices) and in memory (as much again for a mesh kept readable, as the drawer keeps them); Memory says the game's whole memory as Unity counts it (the managed heap beside it; the graphics driver's share only in a development build); LetGo destroys every mesh the city made under it (never the engine's own primitives, which its posts, slabs and signs' boards share), so letting the city's objects go gives their memory back.
+// A city's meshes weighed and let go (C68, the study's C65.2 and C65.3): Of counts the meshes under a laid city (the streets, buildings, furniture, doors and furnished rooms; its people's are drawn instanced and are its CityPeople's own), their vertices, triangles and bytes on the graphics card (each vertex stream's stride times its vertices, and the indices) and in memory (as much again for a mesh kept readable, as the drawer keeps them); Memory says the game's whole memory as Unity counts it (the managed heap beside it; the graphics driver's share only in a development build); LetGo destroys every mesh the city made under it (never the engine's own primitives, which its posts, slabs and signs' boards share), so letting the city's objects go gives their memory back; Levels counts its buildings' tiles by level (F47: whole, plain, block), each level's draws (a mesh's parts), triangles and vertex bytes.
 public static class CityWeighed
 {
     public struct Weight
@@ -61,6 +61,35 @@ public static class CityWeighed
             }
         }
         return w;
+    }
+
+    public static string Levels(Transform under)
+    {
+        var names = new[] { CityHouses.WholeLevel, CityHouses.PlainLevel, CityHouses.BlockLevel };
+        var draws = new int[names.Length];
+        var triangles = new long[names.Length];
+        var bytes = new long[names.Length];
+        int tiles = 0;
+        foreach (var g in under.GetComponentsInChildren<LODGroup>(true))
+        {
+            bool tile = false;
+            foreach (var r in g.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                int level = -1;
+                for (var t = r.transform; t != null && t != g.transform && level < 0; t = t.parent) level = System.Array.IndexOf(names, t.name);
+                var f = r.GetComponent<MeshFilter>();
+                if (level < 0 || f == null || f.sharedMesh == null) continue;
+                tile = true;
+                var m = f.sharedMesh;
+                draws[level] += m.subMeshCount;
+                for (int sub = 0; sub < m.subMeshCount; sub++) triangles[level] += m.GetIndexCount(sub) / 3;
+                for (int s = 0; s < m.vertexBufferCount; s++) bytes[level] += (long)m.GetVertexBufferStride(s) * m.vertexCount;
+            }
+            if (tile) tiles++;
+        }
+        var said = new System.Text.StringBuilder().Append(tiles).Append(" tiles");
+        for (int i = 0; i < names.Length; i++) said.AppendFormat(System.Globalization.CultureInfo.InvariantCulture, "; {0} {1:N0} draws, {2:N0} triangles, {3:0.00} MB", names[i].ToLowerInvariant(), draws[i], triangles[i], bytes[i] / 1048576.0);
+        return said.ToString();
     }
 
     public static int LetGo(Transform under)

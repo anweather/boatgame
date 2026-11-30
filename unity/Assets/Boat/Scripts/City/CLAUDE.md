@@ -162,11 +162,27 @@ islandmaker boats talk goals` (talk and goals for its people, C57); `menu` uses 
   thin tips (its call shape kept). The jaw gate, the stalls, the stool, the bollard, the houses, huts and workshop
   change with it. The colour is the guide's (`#D6D1BD`, materials.md, averaged over the paint's texture); darker in the
   hollows and at the foot is not done (the kit's paints take no vertex colour).
-- **Near and far:** the city's buildings from their recipes are drawn in 64 m tiles, each a near mesh of round bones and
-  a far one of the bones as their boxes (`KitMesh.plainBones`), handed over at a quarter of the screen's height (about
-  220 m, where a 0.3 m rib is a pixel or two). Mawas: 449,718 triangles before, 1,251,354 with round bones everywhere,
+- **Near and far (C49, replaced by F47's three levels below):** the city's buildings from their recipes were drawn in
+  64 m tiles, each a near mesh of round bones and a far one of the bones as their boxes (`KitMesh.plainBones`), handed
+  over at a quarter of the screen's height (about 220 m, where a 0.3 m rib is a pixel or two). Mawas: 449,718 triangles before, 1,251,354 with round bones everywhere,
   the near and far meshes both kept; a build at 1280x720, the main street's middle frame 19.4 ms before, 20.4 with round
   bones everywhere, 19.5 with the tiles (the market 12.4, 13.4, 12.5).
+- **Three levels, cross-faded (F47, D53 step S2):** since F47 each 64 m tile is an `LODGroup` of three levels set in
+  metres (`StandIns`: whole to 150 m, plain to 600 m, block to 3.2 km, past the island's shown line, which hides the
+  city first), turned into shares by `StandIns.Share` with the camera's field of view and the LoD bias (the PC
+  quality's bias is 2, which halved every line set by screen share before), set again when either moves
+  (`KitLevels.FollowTheView`), each hand-over a dither over 0.5 s (`LODFadeMode.CrossFade`, the kit's shader's
+  `LOD_FADE_CROSSFADE`). Plain is `KitMesh.plain` (bones as boxes, round shapes squared, parts under 0.4 m or thinner
+  than 0.12 m left out, no furniture but the walls); block is `KitMesh.AddBlock` (the recipes' `block` lists, the
+  wall's parts as their boxes). Plain and block are one mesh a tile in one material, the looks' colours in a palette
+  texture (`KitDrawn.Paletted`). The street furniture's tiles are drawn to 600 m and the street signs to 150 m, faded
+  the same way (before: every sign's four draws and the furniture to the island's line). Rik (seed 1): 79 tiles; whole
+  1,453 draws, 3.59 M triangles; plain 73 draws, 667,004 triangles; block 73 draws, 6,082 triangles, 0.4 MB
+  (`CITY WEIGHED levels`, logged with every lay). C31's block bar is 30 draws: a draw a 64 m tile is 73; meeting it
+  wants blocks merged by quarter, whose hand-over would then be measured from the quarter, not the tile. Seen (Mac
+  build, Rik from the sea toward home, 2560x1440): at 600 m draws 2,150 to 1,050 and triangles 11.3 M to 8.7 M; at
+  1.5 km 3,115 to 1,381 and 8.5 M to 6.6 M; frame times within noise (the views are bound by the graphics card, about
+  21 fps). Pictures `unity/Builds/pictures/F47/` (not in git).
 - **A shingle roof's facets meet:** each runs on past its upper end toward the bend or the ridge (`KitParts.ShingleRoof`:
   before, a V gap opened on the outer face at every bend and the ridge; `KitMeshTests.AShingleRoofsFacetsMeetAtEveryBendAndTheRidge`).
 - Pictures: `unity/Builds/pictures/C49/C49-sheet.png` (a rib arch, the stool, the bollard and the jaw gate before and

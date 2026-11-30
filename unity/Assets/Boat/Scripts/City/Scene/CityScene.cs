@@ -108,6 +108,7 @@ public class CityScene : MonoBehaviour
     {
         using var cost = Cost.Of("CityScene.Update");
         Watch();
+        KitLevels.FollowTheView();
         if (!begun) return;
         if (!InWorld && !offshore && GameClock.Time > ReadyAfter)
         {
@@ -390,39 +391,34 @@ public class CityScene : MonoBehaviour
         });
         foreach (var t in sums.houses.tiles)
         {
-            Transform tile = null, nearRoot = null, farRoot = null;
-            var near = new List<Renderer>();
-            var far = new List<Renderer>();
-            var farSkins = t.far.skins.FindAll(s => s.vertices.Count > 0);
-            var nearSkins = t.near.skins.FindAll(s => s.vertices.Count > 0);
+            Transform tile = null, wholeRoot = null;
+            Renderer[] plain = null, block = null;
+            var whole = new List<Renderer>();
+            var wholeSkins = t.whole.skins.FindAll(s => s.vertices.Count > 0);
             Add(0, t.at, LayBuildings, () =>
             {
                 tile = CityHouses.Child(all, "Tile");
-                nearRoot = KitDrawn.Root(tile, "Near");
-                farRoot = KitDrawn.Root(tile, "Far");
+                wholeRoot = KitDrawn.Root(tile, CityHouses.WholeLevel);
+                block = CityHouses.One(KitDrawn.Paletted(tile, CityHouses.BlockLevel, t.block));
+                CityHouses.Lods(tile, null, null, block);
             });
-            for (int s = 0; s < farSkins.Count; s++)
+            Add(0, t.at, LayBuildings, () =>
             {
-                var skin = farSkins[s];
-                bool last = s == farSkins.Count - 1;
-                Add(0, t.at, LayBuildings, () =>
-                {
-                    far.Add(KitDrawn.Skin(farRoot, "Far", skin, false));
-                    if (last) CityHouses.Lods(tile, null, far.ToArray());
-                });
-            }
-            for (int s = 0; s < nearSkins.Count; s++)
+                plain = CityHouses.One(KitDrawn.Paletted(tile, CityHouses.PlainLevel, t.plain));
+                CityHouses.Lods(tile, null, plain, block);
+            });
+            for (int s = 0; s < wholeSkins.Count; s++)
             {
-                var skin = nearSkins[s];
-                bool last = s == nearSkins.Count - 1;
+                var skin = wholeSkins[s];
+                bool last = s == wholeSkins.Count - 1;
                 Add(1, t.at, LayBuildings, () =>
                 {
-                    var r = KitDrawn.Skin(nearRoot, "Near", skin, false);
+                    var r = KitDrawn.Skin(wholeRoot, CityHouses.WholeLevel, skin, false);
                     r.enabled = false;
-                    near.Add(r);
+                    whole.Add(r);
                     if (!last) return;
-                    foreach (var n in near) n.enabled = true;
-                    CityHouses.Lods(tile, near.ToArray(), far.ToArray());
+                    foreach (var n in whole) n.enabled = true;
+                    CityHouses.Lods(tile, whole.ToArray(), plain, block);
                 });
             }
             if (t.walkedInto.Triangles > 0)
@@ -499,6 +495,7 @@ public class CityScene : MonoBehaviour
         Stepped();
         Debug.Log("CITY hulls stepping: " + (CityFaces.Boats != null ? CityFaces.Boats.Stepping() : "none"));
         if (Weighs) Debug.Log("CITY WEIGHED laid, " + Plan.name + "'s meshes: " + CityWeighed.Of(transform) + "; " + CityWeighed.Memory());
+        Debug.Log("CITY WEIGHED levels, " + Plan.name + "'s buildings: " + CityWeighed.Levels(transform));
         if (InWorld) Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY laid in the sailing world: {0} of {1} {2:0.0} s after its island was raised ({4:0.0} s of the game's clock), over {3} frames", Plan.name, theme, LaidAfterRaisedReally, LaidFrames, LaidAfterRaised));
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY laid: {0} streets ({1:0} m, {4:0} m of them under the plan's line, {9:0} m laid by the plan over the ground as drawn), the waterfront ({8}), {2} squares, the quay, {5} buildings ({6} open over water, {18} laid with no box of their own: shells, open recipes and those over water) and {7} street signs ({13} moved off another street, {14} left out) over {3} frames; {10} door quays paved; the yard's cradle {11} blocks and {12} shores; the market laid {15:0} m from the plan's middle on ground falling {16:0.0} m under it ({17:0.0} at the plan's middle)", Paving.streets, Paving.metres, Paving.squares, LaidFrames, Paving.wet, Blocks.blocks.Count, Blocks.overWater, SignsLaid, Waterfront, Paving.raised, Paving.doorQuays, Blocks.cradles, Blocks.shores, CityHouses.SignsMoved, CityHouses.SignsLeftOut, (Blocks.marketAt - Plan.market).magnitude, Blocks.marketFall, Blocks.marketFallAtPlan, Blocks.open));
     }
