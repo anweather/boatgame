@@ -802,7 +802,7 @@ public static class CityJoins
             var squares = new List<(Vector2 at, float radius, string kind, string why)>();
             var met = MetAgain(w.plan, c, whole, a, b, half, squares);
             if (met == null) continue;
-            foreach (var (o, line) in met) Relay(w, o, line, said);
+            foreach (var (o, line) in met) RelayKeepingSigns(w, o, line, said);
             foreach (var (at, radius, kind, why) in squares)
             {
                 w.plan.areas.Add(new CityArea { kind = kind, at = at, radius = radius });
@@ -812,7 +812,7 @@ public static class CityJoins
             if (c.second == null)
             {
                 first.AddRange(second.GetRange(1, second.Count - 1));
-                Relay(w, c.first, Tidy(first), said);
+                RelayKeepingSigns(w, c.first, Tidy(first), said);
             }
             else
             {
@@ -820,8 +820,8 @@ public static class CityJoins
                 if ((was[was.Count - 1] - c.at).sqrMagnitude > 0.25f) first.Reverse();
                 var wasB = Flat(c.second);
                 if ((wasB[0] - c.at).sqrMagnitude > 0.25f) second.Reverse();
-                Relay(w, c.first, Tidy(first), said);
-                Relay(w, c.second, Tidy(second), said);
+                RelayKeepingSigns(w, c.first, Tidy(first), said);
+                RelayKeepingSigns(w, c.second, Tidy(second), said);
             }
             said.cornersIn++;
             return true;
@@ -934,6 +934,19 @@ public static class CityJoins
             l.Add((1f - t) * (1f - t) * p + 2f * (1f - t) * t * corner + t * t * q);
         }
         return l;
+    }
+
+    static void RelayKeepingSigns(CityWork w, CityStreet s, List<Vector2> line, Said said)
+    {
+        var start = CityLayouts.End(s, true);
+        var end = CityLayouts.End(s, false);
+        Relay(w, s, line, said);
+        foreach (var sign in w.plan.signs)
+        {
+            if (sign.on != "street corner" || sign.words != s.name || s.name == null) continue;
+            if ((sign.at - start).sqrMagnitude < 1e-4f) sign.at = CityLayouts.End(s, true);
+            else if ((sign.at - end).sqrMagnitude < 1e-4f) sign.at = CityLayouts.End(s, false);
+        }
     }
 
     static List<Vector2> Tidy(List<Vector2> l)
