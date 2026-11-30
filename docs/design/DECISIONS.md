@@ -42,3 +42,4 @@
 | D38 | [Boats and buildings are cut into patches that get wet and burn by rules with no rolls](adr/0038-boats-and-buildings-are-cut-into-patches.md) | Accepted |
 | D39 | [The game updates itself by a launcher beside it, in small steps, by channel, held or put back](adr/0039-the-game-updates-itself-by-a-launcher-beside-it.md) | Proposed |
 | D40 | [Chance in games the players choose, shuffled by hand in full view](adr/0040-chance-in-games-the-players-choose.md) | Accepted |
+| D51 | [The ship is sailed from her wheel; her stations are for finer handling](adr/0051-the-ship-is-sailed-from-her-wheel.md) | Accepted |

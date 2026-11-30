@@ -15,6 +15,8 @@ public sealed class BoatStep
     public readonly Bilge Bilge;
     public readonly RollWatch Watch = new RollWatch();
     public readonly List<ICrew> Crew;
+    public readonly WheelOrders Orders = new WheelOrders();
+    public readonly bool[] SailHeld;
 
     public IBody body;
     public bool MastBroken { get; private set; }
@@ -62,6 +64,7 @@ public sealed class BoatStep
             Sails[m].lean = d.masts > 1 ? d.sailLean : 0f;
         }
         Sail = Sails[0];
+        SailHeld = new bool[Sails.Length];
         MastStrength = d.MastStrength;
         Oars = new Oars(d);
         Motor = new Motor(d);
@@ -79,6 +82,14 @@ public sealed class BoatStep
         Anchor.Stow();
         SeaAnchor.Stow();
         ConeOnLine = false;
+    }
+
+    public bool HearTheWheel(float dt)
+    {
+        foreach (var s in Crew)
+            if (s.HasTiller) return Orders.Hear(s.Throttle, Sails, dt);
+        Orders.Hear(0f, Sails, dt);
+        return false;
     }
 
     public void SetAll(float set)
@@ -105,6 +116,8 @@ public sealed class BoatStep
 
     public bool Step(BoatDesign design, float row, float throttle, float steer, int bailing, bool manned, float dt)
     {
+        var wind = windAt(body.Position);
+        if (design.wheel) row = Mathf.Clamp(row + Orders.Work(Sails, SailHeld, body.InverseTransformDirection(wind), dt), -1f, 1f);
         float tiller = 0f, lever = 0f, portHands = 0f, starboardHands = 0f;
         bool held = false;
         int buckets = 0;
@@ -157,7 +170,6 @@ public sealed class BoatStep
         Moor();
         Motor.throttle = Mathf.Clamp(throttle + lever, -1f, 1f);
         Motor.Apply(body, seaHeightAt, Rudder.angle);
-        var wind = windAt(body.Position);
         Windage(design, wind);
         Oars.HoldFloor(body, WaterlineOf(design), hull.WaterVelocity, wind, dt);
         float pushed = 0f;

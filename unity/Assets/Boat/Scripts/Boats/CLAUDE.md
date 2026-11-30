@@ -679,7 +679,37 @@ a second: hard over to hard over in 5 s, the tiller's 1.75), and it holds where 
 (`Rudder.set`). The wheel drawn turns `ShipPlan.WheelTurnsOver` (a turn and a quarter) from amidships to hard over,
 its top to the side the bow goes (`ShipPlan.WheelTurn`, `ShipLook`'s "Wheel", by `Rudder.angle`, so a second player
 sees the host's). The rudder is hung at her stern as before; her turning circle is the rudder's (B270, 116 m at 6
-knots), not the wheel's. Rowed slower than her rudder grips, the wheel steers the oars too (B343, the ship's oars above). The autopilot peg stands beside the wheel (`ShipPlan.Peg`). `core/Tests/WheelTests.cs`.
+knots), not the wheel's. Rowed slower than her rudder grips, the wheel steers the oars too (B343, the ship's oars above). The autopilot peg stands beside the wheel (`ShipPlan.Peg`). `core/Tests/WheelTests.cs`. Since B359 the wheel also sails her (below).
+
+## The ship sailed from her wheel (B359, D51)
+
+The user (2026-11-29): "I just wanna be able to move the damn ship". One hand on her wheel sails her (`WheelOrders`, plain,
+in the core, run by `BoatStep` on a design with `wheel`): A and D steer as before; W and S give her crew an order
+(`SailOrder`: furled, half sail, full sail), the hand's forward and back reaching the host as the wheel holder's
+`ICrew.Throttle` (`Sailor.Work`, `NetSailor`'s work line), one step a press and one more each `RepeatAfter` (0.8 s) held,
+the first from how her sails are set (`WheelOrders.Nearest`). Each physics step `WheelOrders.Work` hauls each sail toward
+the order's set at `HaulRate` (0.35 a second, the halyard's own) and trims its sheet to `Sail.BestSheet` at `TrimRate`
+(40 degrees a second), skipping a sail whose sheet or halyard a hand holds or a guest trimmed within
+`Boat.HandTrimHolds` (1 s; `BoatStep.SailHeld`, `Boat.TrimmedByHand`). In a calm (under `Calm`, 1.5 m/s) or a foul wind
+(within `FoulWithin`, 50 degrees, of her bow, until she is `FairPast`, 60, off) with sail ordered, her sails come in and
+her crew row (`row` half or whole for half or full sail, so B354's floor and B343's wheel on the oars hold); furled,
+nobody rows. Sail ordered while she is tied casts her painter off (`WheelOrders.CastOffAsked`, `Boat.WorkTheWheel`, a
+`WHEEL ... cast off` line), so the gangway lifts and she sails off her pier. Letting go of the wheel with an order given
+and her untied holds her heading (`Boat.HoldCourse`: the peg's helm, its lashing shown, but it does not let go near land;
+the lashed peg still does). The order is shared (`NetBoat`'s `orders`, `Boat.SailOrdered`, `ShowOrder`) and said in the
+debug panel's news (`WheelOrders.Said`). Hearing the wheel runs before a resting boat's early return, so the order is
+heard alongside. The stations (the sheets, the halyards, the rowing station, the peg) are as they were, for finer
+handling. Nobody is drawn at the lines yet.
+
+- **Measured (core):** from the wheel at full sail in a fresh wind she makes 9.39, 9.13 and 7.23 knots across, broad and
+  running against `ShipPlan.PlannedKnots` 9.4, 8.8 and 7.6 (`QuickRun.ShipFromTheWheel`, 300 s after 600 s; within a
+  tenth, `WheelOrdersTests.FromTheWheelSheMakesHerPlansSpeedsWithinATenth`, long); head to a fresh wind with full sail
+  ordered her sails come in and she is rowed (`SheRowsWhereTheWindIsFoul`); tacked from 90 degrees off the wind to -90
+  she is round within 20 degrees in 90 s, rowed through the wind, at 1.34 knots at the least (`QuickRun.ShipTacks`,
+  `FromTheWheelSheTacksThroughTheWindHerCrewRowingHerRound`, long).
+- **In play:** `node tools/measure/boats/wheel-sail.mjs [--film <folder>] [--leg 60]`: from her pier in a fresh wind, the
+  wheel taken and nothing else, forward twice, a reach, a tack, a run, the wheel let go, furled and a calm rowed, each
+  leg's speed, set, trim and oars, the things touched (1), and a film from behind the player.
 
 ## The autopilot peg (B253)
 

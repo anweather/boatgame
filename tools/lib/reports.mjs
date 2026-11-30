@@ -1125,6 +1125,34 @@ export function shipRow(logs) {
   ];
 }
 
+export function shipWheel(logs) {
+  const re = /NET SHIPWHEEL clock=([\d.]+) (\w+) ship=(\w+) x=([-\d.]+) z=([-\d.]+) heading=([-\d.]+) sets=([\d.,]+) order=(-?\d+) tied=(\d) held=(\d)/;
+  const rowsOf = (text) => new Map(linesOf(text).map((l) => re.exec(l)).filter(Boolean).map((m) => [m[1], { laid: m[3] === 'laid', x: +m[4], z: +m[5], heading: +m[6], sets: m[7].split(',').map(Number), order: +m[8], tied: m[9] === '1', held: m[10] === '1' }]));
+  const onHost = rowsOf(logs.host), onJoiner = rowsOf(logs.client);
+  if (!onHost.size || !onJoiner.size) return ['shipwheel: no NET SHIPWHEEL lines'];
+  const did = linesOf(logs.client).filter((l) => /NET SHIPWHEEL joiner /.test(l)).map((l) => /NET SHIPWHEEL joiner (.*)$/.exec(l)[1]);
+  let both = 0, placeApart = 0, headingApart = 0, setApart = 0, ordersApart = 0, mostSet = 0, castOff = false;
+  const orders = [];
+  for (const [clock, j] of onJoiner) {
+    const h = onHost.get(clock);
+    if (!h || !h.laid || !j.laid) continue;
+    both++;
+    placeApart = Math.max(placeApart, Math.hypot(h.x - j.x, h.z - j.z));
+    headingApart = Math.max(headingApart, Math.abs(((h.heading - j.heading + 540) % 360) - 180));
+    setApart = Math.max(setApart, ...h.sets.map((v, i) => Math.abs(v - (j.sets[i] ?? 0))));
+    if (h.order !== j.order) ordersApart++;
+    mostSet = Math.max(mostSet, ...h.sets);
+    if (!h.tied) castOff = true;
+    if (orders.at(-1) !== h.order) orders.push(h.order);
+  }
+  const said = (o) => ['furled', 'half sail', 'full sail'][o] ?? 'no order';
+  return [
+    `shipwheel: the joiner ${did.join('; ')}`,
+    `shipwheel: at ${both} moments of the shared clock on both machines: her place ${f(placeApart, 2)} m apart at most, her heading ${f(headingApart, 1)} degrees, her sails' set ${f(setApart, 2)}; the order apart at ${ordersApart} of them`,
+    `shipwheel: the host's orders in turn: ${orders.map(said).join(', ')}; ${castOff ? 'cast off' : 'never cast off'}; her sails set ${f(mostSet, 2)} at the most`,
+  ];
+}
+
 export function version(logs) {
   const said = (text) => linesOf(text).map((l) => /NET STATUS (.*)$/.exec(l)?.[1]).filter(Boolean);
   return [`version: the host said: ${said(logs.host).join('; ') || 'nothing'}`, `version: the joiner said: ${said(logs.client).join('; ') || 'nothing'}`];

@@ -502,6 +502,7 @@ public class Boat : MonoBehaviour
             Oars?.Keep(dt);
             return;
         }
+        if (design.wheel) WorkTheWheel(dt);
         if (Resting)
         {
             if (!Roused)
@@ -1864,6 +1865,55 @@ public class Boat : MonoBehaviour
     Handle spareSpar;
 
     public bool Pegged { get; private set; }
+    bool pegByWheel, wheelWasHeld;
+    readonly float[] trimmedByHandAt = { -100f, -100f, -100f };
+    public const float HandTrimHolds = 1f;
+
+    public int SailOrdered => Step != null && Step.Orders.Given ? (int)Step.Orders.Order : -1;
+    public bool CrewRowing => Step != null && Step.Orders.Rowing;
+    int orderShown = -1;
+
+    public void TrimmedByHand(int mast) => trimmedByHandAt[Mathf.Clamp(mast, 0, trimmedByHandAt.Length - 1)] = GameClock.Time;
+
+    public void ShowOrder(int order)
+    {
+        if (order == orderShown) return;
+        if (order >= 0 && Step != null) Step.Orders.Set((SailOrder)order);
+        if (order >= 0) Tell(WheelOrders.Said((SailOrder)order));
+        orderShown = order;
+    }
+
+    void WorkTheWheel(float dt)
+    {
+        bool held = false;
+        foreach (var c in Crew) held |= c.HasTiller;
+        if (Step.HearTheWheel(dt)) Tell(WheelOrders.Said(Step.Orders.Order));
+        orderShown = SailOrdered;
+        if (Step.Orders.CastOffAsked)
+        {
+            Step.Orders.CastOff();
+            if (TiedTo != null)
+            {
+                MakeFast(null, 0f);
+                Debug.Log("WHEEL " + name + " cast off: " + WheelOrders.Said(Step.Orders.Order));
+            }
+        }
+        if (wheelWasHeld && !held && Step.Orders.Given && TiedTo == null) HoldCourse();
+        wheelWasHeld = held;
+        for (int m = 0; m < Step.SailHeld.Length; m++)
+        {
+            bool hands = GameClock.Time - trimmedByHandAt[Mathf.Min(m, trimmedByHandAt.Length - 1)] < HandTrimHolds;
+            foreach (var h in Handles) hands |= h.side == m && h.HeldBy != null && (h.grip == Grip.Sheet || h.grip == Grip.Halyard);
+            Step.SailHeld[m] = hands;
+        }
+    }
+
+    public void HoldCourse()
+    {
+        Peg(true);
+        pegByWheel = true;
+        Tell("Her crew hold her course.");
+    }
     public float PegHeading { get; private set; }
     public string PegLetGo { get; private set; }
     Transform pegLashing;
@@ -1879,6 +1929,7 @@ public class Boat : MonoBehaviour
     {
         if (on == Pegged) return;
         Pegged = on;
+        pegByWheel = false;
         PegHeading = PegPlan.Heading(transform.forward);
         PegLetGo = on ? null : why;
         if (!on) steer = 0f;
@@ -1910,7 +1961,7 @@ public class Boat : MonoBehaviour
                 Peg(false, "the tiller taken");
                 return;
             }
-        if (GameClock.Time >= pegLookAt)
+        if (!pegByWheel && GameClock.Time >= pegLookAt)
         {
             pegLookAt = GameClock.Time + PegPlan.CheckEvery;
             var at = transform.position;

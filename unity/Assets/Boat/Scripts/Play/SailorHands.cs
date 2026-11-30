@@ -37,7 +37,7 @@ public partial class Sailor
                 case Grip.Tiller:
                     HasTiller = true;
                     Steer = move.x;
-                    Throttle = h.motor ? move.y : 0f;
+                    Throttle = h.motor || boat.design.wheel ? move.y : 0f;
                     anchored = true;
                     break;
                 case Grip.Oar:

@@ -195,6 +195,11 @@ stops only this clone's build, by its path, never another clone's.
   rows ahead 50 s, then backs every oar 20 s (`Net/NetShipRowTest`, which adds itself on `-net-test-ship-row`); the joiner
   flies off her starboard side looking at her and films her (`clientfilm/rowed/`). Prints, by the shared clock, how far
   apart the two machines had the oars' efforts, her speed and the first oar's sweep, and her speed ahead on each.
+- `shipwheel` (150, B359): the host lays the ship alongside her pier, furls her and boards her; the joiner boards her,
+  takes her wheel and nothing else, presses forward twice (her painter cast off and her sails made on the host), steers
+  her 100 degrees off the wind by A and D for 70 s, presses back twice and lets go (`Net/NetShipWheelTest`, which adds
+  itself on `-net-test-ship-wheel`). Prints, by the shared clock, how far apart the two machines had her place, heading
+  and sails' set, at how many moments their order differed, and the host's orders in turn.
 - `boats` (90, B335): the host lays the canoe 500 m off the village's dock and boards her, the joiner boards her; the
   ship at her pier and the first own raft with the woven sail, her mast broken and her anchor down; a loose thing aboard
   the canoe and one aboard the ship; save, move the canoe 200 m, put the own raft back as she began, jump to the open

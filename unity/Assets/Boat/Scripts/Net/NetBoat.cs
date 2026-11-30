@@ -16,6 +16,7 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
     readonly NetworkVariable<bool> stowed = new();   // not in the world yet (a raft not yet built)
     readonly NetworkVariable<bool> spare = new(true);
     readonly NetworkVariable<bool> pegged = new();
+    readonly NetworkVariable<int> orders = new(-1);
     readonly NetworkVariable<Vector4> anchor = new(); // the stone's place, and the line out (negative: it hangs, not on the bed)
     readonly NetworkVariable<Vector4> cone = new();
     readonly NetworkVariable<Vector3> rig2 = new(), rig3 = new();
@@ -71,6 +72,8 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
             if (stowed.Value != b.Stowed) stowed.Value = b.Stowed;
             if (spare.Value != b.HasSpare) spare.Value = b.HasSpare;
             if (pegged.Value != b.Pegged) pegged.Value = b.Pegged;
+            int ordered = b.SailOrdered;
+            if (orders.Value != ordered) orders.Value = ordered;
             var a = new Vector4(b.Anchor.Stone.x, b.Anchor.Stone.y, b.Anchor.Stone.z, b.Anchor.OnBed ? b.Anchor.Out : -b.Anchor.Out);
             if (b.Anchor.Out <= 0f) a = Vector4.zero;
             if ((a - anchor.Value).sqrMagnitude > 1e-4f) anchor.Value = a;
@@ -119,6 +122,7 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
         if (stowed.Value != b.Stowed) b.Stow(stowed.Value);
         if (spare.Value != b.HasSpare) b.Spare(spare.Value);
         b.ShowPeg(pegged.Value);
+        b.ShowOrder(orders.Value);
 
         b.Anchor.Show(anchor.Value, Mathf.Abs(anchor.Value.w), anchor.Value.w > 0f);
         b.ShowCone(cone.Value, Mathf.Abs(cone.Value.w), cone.Value.w > 0f);
@@ -190,6 +194,7 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
     void TrimRpc(int mast, float sheet, float set)
     {
         var own = Boat.SailOf(mast);
+        Boat.TrimmedByHand(mast);
         own.sheet = Mathf.Clamp(sheet, own.minBoom, own.maxBoom);
         own.set = Mathf.Clamp01(set);
     }
