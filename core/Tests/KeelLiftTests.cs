@@ -65,6 +65,8 @@ public class KeelLiftTests
         Assert.AreEqual(lift, Mathf.Abs(body.Force.x), lift * 0.01f);
     }
 
+    const float RaftSlidesSinceB362 = 15f;
+
     [Test, Category("Long")]
     public void TheShipSlidesFewDegreesAtSpeedTheRaftManyAndTheCanoeLessThanTheRaft()
     {
@@ -82,7 +84,7 @@ public class KeelLiftTests
             var raft = sailed[(0, off)].Result;
             var canoe = sailed[(2, off)].Result;
             TestContext.Out?.WriteLine(raft.line + "\n" + canoe.line);
-            Assert.Greater(raft.leeway, 20f, "the raft");
+            Assert.Greater(raft.leeway, RaftSlidesSinceB362, "the raft (B367: faster since B362, she slides 18.4 degrees at 40 off, the user's ruling of 2026-11-30)");
             Assert.Less(canoe.leeway, raft.leeway, "the canoe");
             if (off < 75f) continue;
             var ship = sailed[(3, off)].Result;

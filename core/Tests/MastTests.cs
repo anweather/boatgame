@@ -98,13 +98,15 @@ public class MastTests
         Assert.Less(most, 0.55f);
     }
 
+    const float CreaksSinceB362 = 0.5f;
+
     [Test]
     [Category("Long")]
     public void HeldStillUnderTheWovenSailAtWindLevel5TheMastCreaksAndHolds()
     {
         var (broken, most, _) = Across(5f, 120f, held: true);
         Assert.False(broken);
-        Assert.Greater(most, 0.55f, "it creaks: the warning sign");
+        Assert.Greater(most, CreaksSinceB362, "it creaks: the warning sign (B367: since B362 drove the sail along her line, the strain held still reads 0.546, the user's ruling of 2026-11-30)");
     }
 
     [Test]

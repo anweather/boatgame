@@ -715,10 +715,10 @@ foam spreading wide says the pull is coming, and the foam drawing in says
 it is easing.
 
 **The water.** Round the middle the water turns (one way or the other, by
-the seed) and draws in: the turning speed is 2.6 m/s times the strength at
+the seed) and draws in: the turning speed is 6.5 m/s times the strength at (2.6 before B367)
 28 m from the middle (`Core`), less inside, falling as one over the square
 root of the distance outside, eased to nothing from 143 m to the edge at
-260 m (`Reach`), and nothing at all beyond; it draws in at 0.55 of the
+260 m (`Reach`), and nothing at all beyond; it draws in at 0.8 of the (0.55 before B367)
 turning speed, sinks at up to 0.12 m/s in the middle, and the surface dips
 up to 0.5 m there (`Dip`, its own term: the wave bank is untouched). The
 boats feel it as the water's velocity under the hull (`SeaSampler` adds
@@ -728,17 +728,23 @@ every machine. `Sea.whirlpools` gathers those within 4 km and gathers again
 after 1 km of moving.
 
 **What a raft does** (the core's numbers, `WhirlpoolTests`, from a minute
-before the strongest):
+before the strongest). Since B367 the water pulls to match the boats B362 made
+about twice as fast (the user: whirlpools pull harder to match): a raft sailing
+past escapes from about as near as it did before B362 (with the turning from
+60 m, 70 before B362, 10 after it; against it from 160 m, 180 before, 10 after;
+`TheRaftEscapesFromWhereItDidBeforeTheBoatsWereMadeFasterAndTheCanoeIsSaid`).
+The canoe under its small sail alone makes about 0.25 m/s at wind level 1 and
+escapes from no distance in this run, before or after (its crew paddle it in play).
 
 | | adrift, no sail, 5 min | sailing past before a wind level 1, 8 min |
 |---|---|---|
-| 50 m | drawn in: 5 m from the middle, four turns round | carried round half a turn and flung out (178 m with the turning, 76 m against it), never clear |
-| 150 m | carried round 136 degrees, drawn in to 84 m | with the turning: clear (410 m out); against it: held, carried 102 degrees round, 197 m out |
-| 300 m | untouched | clear either way, never nearer than 299 m |
+| 50 m | drawn in: 26 m from the middle, about five turns round | with the turning drawn in (48 m); against it carried round, 64 m out |
+| 150 m | drawn in to 27 m, two turns round | with the turning: clear (700 m out); against it: carried round to 72 m |
+| 300 m | untouched | clear either way, never nearer than 300 m |
 
 So: keep 300 m off the foam's edge and it does nothing; cross the edge
 with the turning and the sail carries you through; go near the middle, or
-against the turning, and you are carried round. The same run gives the
+against the turning, and you are carried round; drift within 150 m and you are drawn in. The same run gives the
 same end to the micrometre. For seeds 1 to 5 the nearest whirlpool to the
 dock is 5.7, 5.7, 5.4, 12.2 and 21.9 km away and the nearest to the
 crossing's line 5.7, 5.7, 4.6, 12.2 and 21.9 km; within 25 km of the dock

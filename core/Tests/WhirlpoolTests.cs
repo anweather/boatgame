@@ -1,4 +1,4 @@
-// Whirlpools in the core (B162): a raft adrift five minutes from 50, 150 and 300 m off a whirlpool's middle near its strongest, and one sailing eight minutes past it before a wind level 1 on flat water at those distances on either side, where each ends (drawn in, carried round, clear); the field's shape; the cycle and its warning; the places for seeds 1 to 5, kept off the village's waters, the dock and the crossing to the forest island; the same every run.
+// Whirlpools in the core (B162; pulling harder since B367 to hold the boats made faster by B362: a raft sailing past escapes from about as near as before B362): a raft adrift five minutes from 50, 150 and 300 m off a whirlpool's middle near its strongest, and one sailing eight minutes past it before a wind level 1 on flat water at those distances on either side, where each ends (drawn in, carried round, clear); the field's shape; the cycle and its warning; the places for seeds 1 to 5, kept off the village's waters, the dock and the crossing to the forest island; the same every run.
 using System.Collections.Generic;
 using System.Text;
 using NUnit.Framework;
@@ -39,15 +39,17 @@ public class WhirlpoolTests
 
     static Whirlpool Pool() => new Whirlpool { centre = Vector2.zero, turning = 1f, phase = 0.25f };
 
-    public static Run Raft(float off, bool sail, float side = 1f)
+    public static Run Raft(float off, bool sail, float side = 1f) => Sailed(BoatDesign.Raft, off, sail, side);
+
+    public static Run Sailed(BoatDesign design, float off, bool sail, float side = 1f)
     {
         var pool = Pool();
         var weather = new SeaWeather { windStrength = sail ? 1f : 0f, windToward = Vector2.up };
         var waves = new SeaWaves();
         var sea = new OpenSea(waves) { whirlpools = new WhirlpoolWaters(pool), worldFrom = pool.NextPeak(0.0) - 60.0 };
         var start = sail ? new Vector3(side * off, 0f, -Mathf.Sqrt(Mathf.Max(0f, Whirlpool.Reach * Whirlpool.Reach - off * off)) - 30f) : new Vector3(off, 0f, 0f);
-        var boat = new CoreBoat(BoatDesign.Raft, sea, start) { wind = sail ? weather.Wind : Vector3.zero };
-        boat.crew.Add(new Hand { Place = new Vector3(0f, 0f, -1.2f), HasTiller = sail });
+        var boat = new CoreBoat(design, sea, start) { wind = sail ? weather.Wind : Vector3.zero };
+        boat.crew.Add(new Hand { Place = new Vector3(0f, 0f, -design.length * 0.3f), HasTiller = sail });
         boat.step.Sail.set = sail ? 1f : 0f;
         boat.LayOnSea();
         var mark = new Vector3(start.x, 0f, 10000f);
@@ -102,7 +104,7 @@ public class WhirlpoolTests
 
     [Test]
     [Category("Long")]
-    public void ARaftAdriftNearTheMiddleIsDrawnInFurtherOutCarriedRoundAndPastTheEdgeLeftAlone()
+    public void ARaftAdriftNearTheMiddleIsDrawnInFurtherOutCaughtAndPastTheEdgeLeftAlone()
     {
         var near = Runs.Value["adrift 50"];
         var mid = Runs.Value["adrift 150"];
@@ -112,7 +114,7 @@ public class WhirlpoolTests
         TestContext.Out?.WriteLine($"  from 150 m: {Say(mid)}");
         TestContext.Out?.WriteLine($"  from 300 m: {Say(far)}");
         Assert.AreEqual("drawn in", near.Ending);
-        Assert.AreEqual("carried round", mid.Ending);
+        Assert.AreNotEqual("clear", mid.Ending, "B367: pulling to match the faster boats, from 150 m it draws a raft adrift in");
         Assert.Greater(Mathf.Abs(mid.turned), 60f);
         Assert.Less(mid.end, 150f);
         Assert.AreEqual("clear", far.Ending);
@@ -254,4 +256,36 @@ public class WhirlpoolTests
         Assert.AreEqual(a.Count, b.Count);
         for (int i = 0; i < a.Count; i++) Assert.AreEqual(a[i].centre.x + World.Around, b[i].centre.x, 1e-2f);
     }
+
+    public static float EscapesFrom(BoatDesign design, float side)
+    {
+        var offs = new List<float>();
+        for (float o = 10f; o <= 250f; o += 10f) offs.Add(o);
+        var ends = new Run[offs.Count];
+        System.Threading.Tasks.Parallel.For(0, offs.Count, i => ends[i] = Sailed(design, offs[i], true, side));
+        float from = Whirlpool.Reach;
+        for (int i = offs.Count - 1; i >= 0 && ends[i].Ending == "clear"; i--) from = offs[i];
+        return from;
+    }
+
+    [Test]
+    public void TheRaftEscapesFromWhereItDidBeforeTheBoatsWereMadeFasterAndTheCanoeIsSaid()
+    {
+        var cases = new (string name, BoatDesign d, float side, float before)[]
+        {
+            ("the raft with the turning", BoatDesign.Raft, 1f, EscapedBeforeB362[0]),
+            ("the raft against it", BoatDesign.Raft, -1f, EscapedBeforeB362[1]),
+            ("the canoe with the turning", BoatDesign.Canoe, 1f, EscapedBeforeB362[2]),
+            ("the canoe against it", BoatDesign.Canoe, -1f, EscapedBeforeB362[3]),
+        };
+        var now = new float[cases.Length];
+        for (int i = 0; i < cases.Length; i++)
+        {
+            now[i] = EscapesFrom(cases[i].d, cases[i].side);
+            TestContext.Out?.WriteLine($"{cases[i].name}: sails clear from {now[i]:0} m off the middle and further (before B362 from {cases[i].before:0} m, after it {EscapedAfterB362[i]:0} m); from 250 m it {Say(Sailed(cases[i].d, 250f, true, cases[i].side))}");
+        }
+        for (int i = 0; i < 2; i++) Assert.AreEqual(cases[i].before, now[i], 30f, cases[i].name);
+    }
+
+    static readonly float[] EscapedBeforeB362 = { 70f, 180f, 260f, 190f }, EscapedAfterB362 = { 10f, 10f, 260f, 240f };
 }

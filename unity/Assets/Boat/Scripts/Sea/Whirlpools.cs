@@ -6,7 +6,7 @@ public sealed class Whirlpool
 {
     public enum Where { Narrows, Reef }
 
-    public const float Reach = 260f, Core = 28f, Swirl = 2.6f, Inflow = 0.55f, Sink = 0.12f, DipMost = 0.5f;
+    public const float Reach = 260f, Core = 28f, Swirl = 6.5f, Inflow = 0.8f, Sink = 0.12f, DipMost = 0.5f;
     public const float Period = 1800f, Least = 0.12f, FoamLead = 240f, FoamLeast = 0.25f;
 
     public Where where;
