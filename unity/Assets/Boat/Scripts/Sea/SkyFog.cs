@@ -143,6 +143,12 @@ public partial class Sky
         float a = k * Mathf.PI * 2f / WallWays;
         var way = new Vector2(Mathf.Sin(a), Mathf.Cos(a));
         float before = FogHere, from = 0f, most = 0f, mostAt = WallSteps[^1];
+        if (before >= 0.5f)
+        {
+            wallFar[k] = 0f;
+            wallThick[k] = 1f;
+            return;
+        }
         foreach (float s in WallSteps)
         {
             float f = Fog.At(seed, at + way * s, now, pace).fog;

@@ -541,7 +541,10 @@ where the camera is (`Sky.SeeHere`, `Fog.SeeFar`; `weather-and-storms.md`):
   wall stood as a grey slab with a hard vertical edge where one way's wall met the next's at another distance, the
   segment between them running toward the eye): a way's thickness is spread a quarter to each neighbour, a way whose
   neighbour's wall stands at under half its distance fades out (`SideFaded`, `SideSpread`, `SideFarApart`), and the
-  band thins over its upper two thirds (`FogWall.shader`).
+  band thins over its upper two thirds (`FogWall.shader`). An eye standing in the fog (`FogHere` at 0.5 or more) has the
+  wall close round it at its nearest in every way (B356): before, each way looked for the wall from 80 m out, so a way
+  leading out of the fog found none, and as the raft sailed in, the sunset sky stood in the grey as a bright upright
+  band (28 of 255 over the fog beside it in B352's film's frame 1174; none after).
 - **Bench views** (`BenchViews`): `fog-sea`, `fog-island` and `fog-night`
   hold a fog at its thickest (`Sky.heldFog`).
 - `node tools/measure/weather/fog.mjs tell`: a fog brought over the raft and held at its
