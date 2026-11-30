@@ -25,6 +25,10 @@ public interface IMadeGround
 {
     float Shape(Vector2 local, out float coral, out float rock, out float ashore);
 
+    MadeLook UnderAt(Vector2 local, out float sand);
+
+    Vector3 WayAt(Vector2 local);
+
     Color Look(MadeLook look);
 
     Color LookAt(Vector2 local);
@@ -42,12 +46,16 @@ public static class MadeLooks
 
     public static bool Water(MadeLook look) => look == MadeLook.Lake || look == MadeLook.River;
 
-    public static Color Drawn(IMadeGround ground, Vector2 local, out bool water)
+    public const float SandShown = 8f, SandHeld = 7.5f, WayShown = 8f;
+
+    public static Color Drawn(IMadeGround ground, Vector2 local, out bool water, out Vector4 over)
     {
-        var look = ground.GroundAt(local);
+        var look = ground.UnderAt(local, out float sand);
         water = Water(look);
         var c = ground.Look(look).linear;
         c.a = look == MadeLook.Sea ? 0f : 1f;
+        var way = ground.WayAt(local);
+        over = new Vector4(way.x, way.y, way.z > 0f ? way.z + WayShown : 0f, SandShown + Mathf.Clamp(sand, -SandHeld, SandHeld));
         return c;
     }
 

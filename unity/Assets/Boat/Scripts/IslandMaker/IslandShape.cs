@@ -292,10 +292,40 @@ public sealed class IslandShape
             if (w.kind != WayKind.Bridge && w.On(p)) return IslandGround.Road;
         if (banks.Count > 0 && banks.Made(p, Mathf.Max(0f, Natural(p)))) return IslandGround.Road;
         if ((beach > 0.3f && h < 2.6f) || h < 0.9f) return h < 0.9f && BehindABank(p) ? IslandGround.Low : IslandGround.Beach;
+        return Inland(p, h, slope);
+    }
+
+    IslandGround Inland(Vector2 p, float h, float slope)
+    {
         if (slope < FieldPatch.SteepestField)
             foreach (var patch in fields)
                 if (patch.Holds(p)) return IslandGround.Field;
         float f = h / Mathf.Max(recipe.peak, 1f);
         return f < 0.35f ? IslandGround.Low : f < 0.7f ? IslandGround.Mid : IslandGround.High;
+    }
+
+    public const float SandPerBeach = 3f, NoSand = -1f;
+
+    public bool OnAWay(Vector2 p)
+    {
+        foreach (var w in ways)
+            if (w.kind != WayKind.Bridge && w.On(p)) return true;
+        return false;
+    }
+
+    public IslandGround Under(Vector2 p, float h, float slope, float beach, IslandGround ground, out float sand)
+    {
+        bool drawnOver = ground == IslandGround.Beach || (ground == IslandGround.Road && OnAWay(p));
+        bool bare = ground == IslandGround.Cliff || ground == IslandGround.River || ground == IslandGround.Lake || (ground == IslandGround.Road && !drawnOver);
+        bool sea = ground == IslandGround.Deep || ground == IslandGround.Shallows || ground == IslandGround.Reef;
+        sand = bare ? NoSand : sea ? 0.9f - h : Sand(p, h, beach);
+        return drawnOver ? Inland(p, h, slope) : ground;
+    }
+
+    public float Sand(Vector2 p, float h, float beach)
+    {
+        float shore = Mathf.Min((beach - 0.3f) * SandPerBeach, 2.6f - h);
+        if (h < 2.6f && BehindABank(p)) return Mathf.Min(shore, h - 0.9f);
+        return Mathf.Max(shore, 0.9f - h);
     }
 }

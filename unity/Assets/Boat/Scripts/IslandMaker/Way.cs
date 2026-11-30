@@ -73,11 +73,14 @@ public sealed class Way
         return Mathf.Sqrt(best);
     }
 
-    public bool NearestWithin(Vector2 p, float within, out float distance, out float target)
+    public bool NearestWithin(Vector2 p, float within, out float distance, out float target) => NearestWithin(p, within, out distance, out target, out _);
+
+    public bool NearestWithin(Vector2 p, float within, out float distance, out float target, out Vector2 at)
     {
         var index = segments;
         if (index == null || !index.Fits(points.Count, within)) segments = index = new WaySegments(points, within);
         target = 0f;
+        at = p;
         float best = float.MaxValue;
         if (!index.Cell(p, out int from, out int to))
         {
@@ -95,6 +98,7 @@ public sealed class Way
             {
                 best = d;
                 target = Mathf.Lerp(points[k - 1].y, points[k].y, t);
+                at = a + ab * t;
             }
         }
         distance = Mathf.Sqrt(best);

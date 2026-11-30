@@ -113,12 +113,18 @@ public class MadeLookTests
                 if (read == exact) same++;
                 Assert.That(read == MadeLook.Sea, Is.EqualTo(exact == MadeLook.Sea), $"sea or land at {local}");
                 Assert.That(read == MadeLook.Lake, Is.EqualTo(exact == MadeLook.Lake), $"a lake at {local}");
-                var drawn = MadeLooks.Drawn(ground, local, out bool water);
+                var drawn = MadeLooks.Drawn(ground, local, out bool water, out var over);
+                var under = ground.UnderAt(local, out float sand);
                 if (water) wet++;
                 if (read == MadeLook.Sea) sea++;
                 else land++;
                 Assert.That(drawn.a, Is.EqualTo(read == MadeLook.Sea ? 0f : 1f));
-                Assert.That(drawn, Is.EqualTo(new Color(ground.Look(read).linear.r, ground.Look(read).linear.g, ground.Look(read).linear.b, drawn.a)));
+                Assert.That(drawn, Is.EqualTo(new Color(ground.Look(under).linear.r, ground.Look(under).linear.g, ground.Look(under).linear.b, drawn.a)));
+                Assert.That(under, Is.Not.EqualTo(MadeLook.Beach), $"a beach is drawn over the ground under it at {local}");
+                if (read == MadeLook.Beach) Assert.That(sand, Is.GreaterThan(0f), $"the beach at {local} is drawn as sand");
+                if (read == MadeLook.Low || read == MadeLook.Mid || read == MadeLook.High || read == MadeLook.Field) Assert.That(sand, Is.LessThanOrEqualTo(0f), $"no sand drawn on {read} at {local}");
+                if (read != MadeLook.Road && read != MadeLook.Beach) Assert.That(under, Is.EqualTo(read));
+                Assert.That(over.w, Is.GreaterThan(0f));
             }
         TestContext.Out?.WriteLine($"{asked} points: {same} the maker's own ground, {land} land, {sea} sea, {wet} river or lake");
         Assert.That(same, Is.GreaterThan(asked * 0.97f), "the grid's ground is the maker's but for a cliff's edge");
@@ -127,5 +133,139 @@ public class MadeLookTests
         Assert.That(ground.Look(MadeLook.Sea), Is.EqualTo(Biomes.DeepWater.colour));
         foreach (MadeLook look in System.Enum.GetValues(typeof(MadeLook)))
             Assert.That(MadeGround.LookOf(MadeGround.GroundOf(look)), Is.EqualTo(look));
+    }
+
+    static IslandPlan Sus()
+    {
+        MadeIslands.Use();
+        var sus = new Vector2(5911f, 5963f);
+        var near = new List<IslandPlan>();
+        IslandPlan.Near(1, sus, 100f, near);
+        var plan = near.Find(p => (p.centre - sus).magnitude < 1f);
+        Assert.That(plan, Is.Not.Null);
+        return plan;
+    }
+
+    sealed class Drawing
+    {
+        readonly IslandPlan plan;
+        readonly MadeGround ground;
+        readonly float step;
+        readonly int n;
+        readonly Dictionary<int, (MadeLook ground, Vector4 over)> points = new();
+
+        public Drawing(IslandPlan plan)
+        {
+            this.plan = plan;
+            ground = (MadeGround)plan.made;
+            n = plan.GridPoints(out step);
+        }
+
+        (MadeLook ground, Vector4 over) At(int i, int j)
+        {
+            int k = j * n + i;
+            if (points.TryGetValue(k, out var known)) return known;
+            var local = new Vector2(-plan.half + i * step, -plan.half + j * step);
+            MadeLooks.Drawn(ground, local, out _, out var over);
+            return points[k] = (ground.GroundAt(local), over);
+        }
+
+        public bool Inside(Vector2 local) => Mathf.Abs(local.x) < plan.half - step && Mathf.Abs(local.y) < plan.half - step;
+
+        float Mix(Vector2 local, System.Func<(MadeLook ground, Vector4 over), float> of)
+        {
+            float fx = (local.x + plan.half) / step, fy = (local.y + plan.half) / step;
+            int i = (int)fx, j = (int)fy;
+            return IslandPlan.Between(of(At(i, j)), of(At(i + 1, j)), of(At(i, j + 1)), of(At(i + 1, j + 1)), fx - i, fy - j);
+        }
+
+        public bool WayDrawn(Vector2 local)
+        {
+            var o = new Vector4(Mix(local, p => p.over.x), Mix(local, p => p.over.y), Mix(local, p => p.over.z), 0f);
+            return o.z - MadeLooks.WayShown - new Vector2(o.x, o.y).magnitude > 0f;
+        }
+
+        public bool WayDrawnBefore(Vector2 local) => Mix(local, p => p.ground == MadeLook.Road ? 1f : 0f) > 0.5f;
+
+        public bool SandDrawn(Vector2 local) => Mix(local, p => p.over.w) > MadeLooks.SandShown;
+
+        public bool SandDrawnBefore(Vector2 local) => Mix(local, p => p.ground == MadeLook.Beach ? 1f : 0f) > 0.5f;
+
+        public bool NearSandEdge(Vector2 local)
+        {
+            float fx = (local.x + plan.half) / step, fy = (local.y + plan.half) / step;
+            int i = (int)fx, j = (int)fy;
+            bool a = At(i, j).ground == MadeLook.Beach, b = At(i + 1, j).ground == MadeLook.Beach, c = At(i, j + 1).ground == MadeLook.Beach, d = At(i + 1, j + 1).ground == MadeLook.Beach;
+            bool land = At(i, j).ground != MadeLook.Sea && At(i + 1, j).ground != MadeLook.Sea && At(i, j + 1).ground != MadeLook.Sea && At(i + 1, j + 1).ground != MadeLook.Sea;
+            return land && !(a == b && b == c && c == d);
+        }
+    }
+
+    [Test]
+    public void SussWaysAreDrawnWholeNotDotted()
+    {
+        var plan = Sus();
+        var shape = ((MadeGround)plan.made).shape;
+        var drawing = new Drawing(plan);
+        int asked = 0, now = 0, before = 0;
+        foreach (var way in shape.ways)
+        {
+            if (way.kind == WayKind.Bridge) continue;
+            for (int k = 1; k < way.points.Count; k++)
+            {
+                var a = new Vector2(way.points[k - 1].x, way.points[k - 1].z);
+                var b = new Vector2(way.points[k].x, way.points[k].z);
+                int steps = Mathf.CeilToInt((b - a).magnitude / 0.25f);
+                for (int s = 0; s < steps; s++)
+                {
+                    var p = Vector2.Lerp(a, b, s / (float)steps);
+                    if (!drawing.Inside(p) || shape.GroundAt(p) != IslandGround.Road) continue;
+                    asked++;
+                    if (drawing.WayDrawn(p)) now++;
+                    if (drawing.WayDrawnBefore(p)) before++;
+                }
+            }
+        }
+        TestContext.Out?.WriteLine($"Sus: {asked} points along its ways' middles; drawn as way {now} ({100f * now / asked:0.0}%), before F41 {before} ({100f * before / asked:0.0}%)");
+        Assert.That(asked, Is.GreaterThan(200), "Sus has ways");
+        int beside = 0, besideDrawn = 0;
+        for (float y = -plan.half; y < plan.half; y += 0.5f)
+            for (float x = -plan.half; x < plan.half; x += 0.5f)
+            {
+                var p = new Vector2(x + 0.11f, y + 0.37f);
+                if (!drawing.Inside(p) || shape.GroundAt(p) == IslandGround.Road) continue;
+                float nearest = float.MaxValue;
+                foreach (var way in shape.ways) if (way.kind != WayKind.Bridge && way.Near(p)) nearest = Mathf.Min(nearest, way.Nearest(p, out _) - way.halfWidth);
+                if (nearest < 2f || nearest > 12f) continue;
+                beside++;
+                if (drawing.WayDrawn(p)) besideDrawn++;
+            }
+        TestContext.Out?.WriteLine($"Sus: {beside} points 2 to 12 m off its ways; drawn as way {besideDrawn}");
+        Assert.That(besideDrawn, Is.Zero, "no way is drawn off its ways");
+        Assert.That(now, Is.GreaterThanOrEqualTo(asked * 0.99f), "a way is drawn all along its middle, not as dots");
+    }
+
+    [Test]
+    public void SussSandBorderFollowsTheMakersGroundBetweenTheGridsPoints()
+    {
+        var plan = Sus();
+        var shape = ((MadeGround)plan.made).shape;
+        var drawing = new Drawing(plan);
+        int asked = 0, nowWrong = 0, beforeWrong = 0;
+        for (float y = -plan.half; y < plan.half; y += 0.5f)
+            for (float x = -plan.half; x < plan.half; x += 0.5f)
+            {
+                var p = new Vector2(x + 0.13f, y + 0.29f);
+                if (!drawing.Inside(p) || !drawing.NearSandEdge(p)) continue;
+                var exact = shape.GroundAt(p);
+                if (exact != IslandGround.Beach && exact != IslandGround.Low && exact != IslandGround.Mid && exact != IslandGround.High && exact != IslandGround.Field) continue;
+                bool sand = exact == IslandGround.Beach;
+                asked++;
+                if (drawing.SandDrawn(p) != sand) nowWrong++;
+                if (drawing.SandDrawnBefore(p) != sand) beforeWrong++;
+            }
+        TestContext.Out?.WriteLine($"Sus: {asked} points by its sand's edge; drawn on the wrong side {nowWrong} ({100f * nowWrong / asked:0.0}%), before F41 {beforeWrong} ({100f * beforeWrong / asked:0.0}%)");
+        Assert.That(asked, Is.GreaterThan(500), "Sus has a sand border");
+        Assert.That(nowWrong, Is.LessThan(asked * 0.05f), "the sand's edge is drawn where the maker's ground turns, not in the grid's steps");
     }
 }
