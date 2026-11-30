@@ -263,6 +263,19 @@ All ADRs are in `docs/design/adr/` (index `docs/design/DECISIONS.md`). The ones 
   the raft's hurried passage to Rik runs aground off home, the ship's arrives in 11.1 real minutes. The quick and full
   scripted runs held (dcfba8136081, 2c220fae7d11). The horizon set fails the same views at the base (black 2, flat 29,
   haze 5). Build `unity/Builds/Boat-sail-to-city-2026-11-30i.zip`.
+- **The batch of 2026-11-30j on `integrate/core-waiting-2026-11-29`** (C89 and C88 from the cloud, F39 from the Mac;
+  B365, C83's leftover, B366, C92 on the PC; C90's measure only): plots set down on the street beds, no seller on a cut
+  face (C89: the island maker's long set 138 passed, 0 failed, so C85, C88 and C89 done); Woval's ribs end at the
+  terrace's edge (C88: pictured from 30 m up in a build, the ribs stop square over the drop, no stair drawn yet: C91);
+  made rocks and banks take their look (F39); the hurried passage's helm keeps off the land (B365, `City/PassageHelm`:
+  the raft reached Rik in 32.6 real minutes, 189 world minutes, 21 stops, where it lay aground off home before);
+  `wheel-sail.mjs` lays the ship in open water for her legs (as meant at 16 knots); a hurried crew looks at the wind on
+  the shared clock's whole minutes (C83: host and joiner told the same); the ship's oars shipped when nobody rows (B366);
+  a level street counted under the sea by its own surface (C92: Mawas 0 m, 1,886 by the ground cut under it). The
+  island tool's level line prints the terrace stairs' places, the streets under the sea's line both ways, and the gate
+  hooks and doubled-back ends (C90: Mawas 1 hook; 47 ends over five bone cities). The quick and full scripted runs held
+  (dcfba8136081, 2c220fae7d11; one full run read the washed-up sound's peak a decibel louder, a second held). Golden
+  views against batch -30i's take: 24 held. Build `unity/Builds/Boat-sail-to-city-2026-11-30j.zip`.
 - **Waiting to merge, on branches:** `task/F11-the-sky-from-the-sky` (the night sea no brighter than its sky: night mended,
   three views fail that passed; the user's to judge on the pictures); the world-design session's
   `origin/claude/boat-game-gameplay-loop-kdgtlr` (the loop and navigation prototypes, the economy's tasks K22 to K26 and
