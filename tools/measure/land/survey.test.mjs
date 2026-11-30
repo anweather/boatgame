@@ -40,9 +40,9 @@ for k in range(60):
 open(os.path.join(film, 'state.csv'), 'w').write('\\n'.join(rows) + '\\n')
 `;
     writeFileSync(path.join(folder, 'make.py'), make);
-    assert.equal(spawnSync(here.python, ['-I', path.join(folder, 'make.py'), folder]).status, 0);
+    assert.equal(spawnSync(here.python, ['-P', path.join(folder, 'make.py'), folder]).status, 0);
     rmSync(path.join(folder, 'make.py'));
-    const r = spawnSync(here.python, ['-I', path.join(dir, 'survey.py'), folder], { encoding: 'utf8' });
+    const r = spawnSync(here.python, ['-P', path.join(dir, 'survey.py'), folder], { encoding: 'utf8' });
     assert.equal(r.status, 0, r.stderr);
     const [film] = JSON.parse(readFileSync(path.join(folder, 'survey.json'), 'utf8'));
     assert.equal(film.pops, 1);
