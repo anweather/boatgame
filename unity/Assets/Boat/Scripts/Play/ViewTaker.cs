@@ -5,7 +5,7 @@ using System.IO;
 using System.Text;
 using UnityEngine;
 
-// The game takes its own pictures of a list of views (T52; ViewList, tools/views/views.mjs): started by "-views <file> <folder>" in a build, or by ViewTaker.Run in the Editor's Play mode, the same code either way. For each view it holds the clock and the weather, puts the camera (or the player, flown) at the place, waits for the islands and far shapes to be made, and saves the game's own frame as a PNG; a near thing can be taken away for a second picture and drawn alone for its outline, the camera can rock as on a raft, a layer (far or near) can be drawn alone, and a view can be filmed at 60 frames a second of the game's time.
+// The game takes its own pictures of a list of views (T52; ViewList, tools/views/views.mjs): started by "-views <file> <folder>" in a build, or by ViewTaker.Run in the Editor's Play mode, the same code either way. For each view it holds the clock and the weather, puts the camera (or the player, flown) at the place, waits for the islands and far shapes to be made, and saves the game's own frame as a PNG; a near thing can be taken away for a second picture and drawn alone for its outline, the camera can rock as on a raft, a layer (far or near) can be drawn alone, and a view can be filmed at 60 frames a second of the game's time, a survey's drifting slowly across its island and in toward it (T130, IslandSurvey) with what the island is drawn as at each frame (SurveyLook).
 public class ViewTaker : MonoBehaviour
 {
     const string TheViews = "the views";
@@ -117,6 +117,7 @@ public class ViewTaker : MonoBehaviour
         public Vector3 onRaft, onShip;
         public float shipHeading;
         public GameObject thing;
+        public SurveyStop survey;
     }
 
     IEnumerator Take(ViewSpec v)
@@ -225,14 +226,21 @@ public class ViewTaker : MonoBehaviour
         GameClock.AskSource(TheViews, GameClock.Rank.Measurer, () => from + frame / ViewSpec.FilmRate);
         GameClock.StepEachFrame(1f / ViewSpec.FilmRate);
         var start = w.eye;
+        var drifts = v.drift && w.survey != null;
+        var state = drifts ? new StringBuilder(SurveyLook.Head + "\n") : null;
+        float sea = Sea.Instance != null ? Sea.Instance.level : 0f;
         for (; frame < v.FilmFrames; frame++)
         {
+            if (drifts) w.eye = IslandSurvey.Eye(w.survey, v.FilmFrames > 1 ? frame / (v.FilmFrames - 1f) : 0f, sea, v.fov);
             yield return null;
-            w.eye = start + v.FlownIn(frame, yaw);
-            if (!v.swimmer && (!v.flown || v.fly != null)) Put(v, w, yaw, 0);
+            if (!drifts) w.eye = start + v.FlownIn(frame, yaw);
+            if (drifts || (!v.swimmer && (!v.flown || v.fly != null))) Put(v, w, yaw, 0);
             yield return new WaitForEndOfFrame();
             Save(Path.Combine(dir, $"f{frame:0000}.jpg"), true);
+            if (drifts) state.AppendLine(SurveyLook.Line(frame, w.survey, Village.Instance.seed, Camera.main.transform.position));
         }
+        if (drifts) File.WriteAllText(Path.Combine(dir, "state.csv"), state.ToString());
+        if (drifts) File.WriteAllText(Path.Combine(dir, "stop.txt"), string.Format(Inv, "{0} at {1:0},{2:0}, reach {3:0} m, seen from {4:0},{5:0}\n", w.survey.name, w.survey.centre.x, w.survey.centre.y, w.survey.reach, w.survey.from.x, w.survey.from.y));
         GameClock.StepEachFrame(0f);
         GameClock.AskSource(TheViews, GameClock.Rank.Measurer, () => Clock);
         Say(string.Format(Inv, "{0}: a film of {1} frames at {2:0} a second of the game's time in {3}", v.name, v.FilmFrames, ViewSpec.FilmRate, v.FilmFolder));
@@ -386,6 +394,16 @@ public class ViewTaker : MonoBehaviour
             case "xyz":
                 w.eye = new Vector3(N(n, 0), N(n, 1), N(n, 2));
                 break;
+            case "survey":
+                {
+                    var stops = Surveyed(seed);
+                    int at = (int)N(n, 0);
+                    if (at < 0 || at >= stops.Count) { why = $"no survey stop {at} of {stops.Count}"; return false; }
+                    w.survey = stops[at];
+                    w.eye = IslandSurvey.Eye(w.survey, 0f, sea, v.fov);
+                    w.island = new Vector3(w.survey.centre.x, 0f, w.survey.centre.y);
+                    break;
+                }
             case "ship":
                 {
                     var berth = OwnRafts.Instance;
@@ -412,6 +430,19 @@ public class ViewTaker : MonoBehaviour
         return true;
     }
 
+    static int surveyedSeed = int.MinValue;
+    static List<SurveyStop> surveyed;
+
+    static List<SurveyStop> Surveyed(int seed)
+    {
+        if (surveyed == null || surveyedSeed != seed)
+        {
+            surveyed = IslandSurvey.Stops(seed);
+            surveyedSeed = seed;
+        }
+        return surveyed;
+    }
+
     static bool Yaw(string yaw, Where w, out float degrees, out string why)
     {
         degrees = 0f;
@@ -433,6 +464,7 @@ public class ViewTaker : MonoBehaviour
             "sun" => -RenderSettings.sun.transform.forward,
             "village" => new Vector3(home.village.x, w.eye.y, home.village.y) - w.eye,
             "island" => w.island - w.eye,
+            "survey" => w.survey != null ? new Vector3(Mathf.Sin(IslandSurvey.Yaw(w.survey) * Mathf.Deg2Rad), 0f, Mathf.Cos(IslandSurvey.Yaw(w.survey) * Mathf.Deg2Rad)) : null,
             "bow" => w.bow,
             "door" => w.door,
             "ship" => OwnRafts.Instance != null && OwnRafts.Instance.ship != null && !OwnRafts.Instance.ship.Stowed ? OwnRafts.Instance.ship.transform.position - w.eye : null,

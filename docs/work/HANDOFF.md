@@ -112,6 +112,9 @@ All ADRs are in `docs/design/adr/` (index `docs/design/DECISIONS.md`). The ones 
   lint's (re-run it once in each clone: the PC's old hook still writes the trailers, without the checks' and merging's
   minutes); `tools/telemetry/task-costs.mjs` reads them per task and week, and `docs/work/dev-speed-baseline.md` is the
   "before" of how fast tasks land.
+- **Island surveys** (T130, 2026-11-30): `node tools/measure/land/survey.mjs <folder>` films a 20 s drift at 45 degrees
+  down over home, the forest island, the nearest city and the first ten crossings (on the island maker's islands), counts
+  the pops and the frames an island is not drawn as itself, and lays out a contact sheet (`tools/CLAUDE.md`).
 - **In hand** (`backlog.mjs next` lists them with who): chance and combat in the core (B289 to B296), each with its core
   half on a `task/...` branch and its Unity half waiting for a Unity builder.
 - **The boat in water and weather is in play** (B309, 2026-11-24: B274, B284 to B288 and B307 merged): buoyancy at the

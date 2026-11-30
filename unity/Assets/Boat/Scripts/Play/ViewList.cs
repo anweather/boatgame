@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
 
-// A list of views for the game to take pictures of (T52, tools/views/views.mjs; the golden views' syntax, tools/check/golden-views.txt): a line a view, name hour place yaw pitch fov weather with near, the weather a list of key=value read here into what the view holds (the sky's fields, a storm in sight, a flash, fog, the wind, the world's radius, the detail, a rocking camera, a layer, the player flown there or the camera set, a view over 500 m marked high, a film of so many seconds, flown level along its yaw at so many metres a second) and the pictures it makes.
+// A list of views for the game to take pictures of (T52, tools/views/views.mjs; the golden views' syntax, tools/check/golden-views.txt): a line a view, name hour place yaw pitch fov weather with near, the weather a list of key=value read here into what the view holds (the sky's fields, a storm in sight, a flash, fog, the wind, the world's radius, the detail, a rocking camera, a layer, the player flown there or the camera set, a view over 500 m marked high, a film of so many seconds, flown level along its yaw at so many metres a second, a survey's drift over its island) and the pictures it makes.
 public sealed class ViewSpec
 {
     public string name, place, yaw, with, near;
@@ -16,7 +16,7 @@ public sealed class ViewSpec
     public int? detail;
     public float loose = 1f;
     public string layer = "all";
-    public bool flown, swimmer, apart, high, noSea;
+    public bool flown, swimmer, apart, high, noSea, drift;
 
     public const float RockPeriod = 6f;
     public const int RockMoments = 3;
@@ -142,6 +142,7 @@ public static class ViewList
                 case "rock": v.rock = Number(value, v.name); break;
                 case "film": v.film = Number(value, v.name); break;
                 case "fly": v.fly = Number(value, v.name); break;
+                case "drift": v.drift = value != "0"; break;
                 case "layer":
                     if (System.Array.IndexOf(Layers, value) < 0) throw new System.FormatException($"{v.name}: no such layer: {value}");
                     v.layer = value;
