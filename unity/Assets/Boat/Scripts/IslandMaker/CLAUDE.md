@@ -470,7 +470,7 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   out to where two arms under 60 degrees part (`RadiusFor`, to `MostRadius` 30 m), shrunk for a plot that is not a house
   or a green, the houses and open plots in it taken off; its use from the guide (`UseOf`: `Stalls` within `QuayWithin`
   60 m of the quay, `Yard` within `GreatWithin` 45 m of the great building, else `Well`); at the market, a square of
-  stalls at its mouth where two arms part past its edge. `plan.places` (`CityPlaces.Said`) says what was laid. A place is
+  stalls at its mouth where two arms part past its edge. Then `HousedAgain` builds on open plots again while the homes are short of those wanted and makes the poorest homes poor again to the poor wanted, as after a cliff (the places take houses after `Rank`). `plan.places` (`CityPlaces.Said`) says what was laid. A place is
   open ground as the market is (`CityJoins.Mend` leaves its ends, `CityClear.InTheSquare`) and a square to the surface
   (`CityJoins.IsJoint` takes it, so play paves it as a small square); `Furnish` stands its things in the widest gap
   between its arms (`FurnitureOf`: a well-head and a trough, stalls, benches). Tool `meets [seed:which ...] [--png

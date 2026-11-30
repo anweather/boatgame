@@ -104,7 +104,9 @@ houses, as the bone city's ribs off the spine. No grid, and nothing laid to the 
 
 **Mawas:** 7 meetings, 7 places (the market and six named), 8 places laid (one, Petak Square, holds a meeting the ends'
 passes later moved off it, and stays: the minor streets still meet there); 8 houses and 2 open plots taken off for them,
-the homes 296 to 295 (the houses filled in elsewhere).
+the homes 296 to 295, as many as its people want (the houses filled in elsewhere). The places are laid after the plan ranks its houses, so the poor houses fell 74 to 66; `HousedAgain` now builds on open plots while the homes are short and makes the poorest homes poor again to the 74 wanted, as the plan does after a cliff takes a house.
+
+**Moved with it (restated in `CrowdTests`):** Mawas's evening at the rib hall, 11 at 19:00 and 11 at 21:00 before, 9 and 10 after (4 at the inn at both hours, so most still gather at the hall). Not the places' wells: laid without their well-heads, it is 9 at 19:00 as well; the houses moved off the places and the walks changed.
 
 | # | where | angle (before / after) | place | radius | wedge road (m2, before / after) |
 |---|---|---|---|---|---|

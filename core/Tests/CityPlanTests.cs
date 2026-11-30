@@ -415,15 +415,16 @@ public class CityPlanTests
                 Assert.IsFalse(CityClear.AtTheWall(plan, f.at), $"{what}: a {f.kind} at {f.at} at the city's wall");
             }
             int Laid(string kind) => plan.furniture.Count(f => f.kind == kind);
+            int AtTheMarket(string kind) => plan.furniture.Count(f => f.kind == kind && CityPlaces.PlaceAt(plan, f.at) == null);
             var majors = plan.streets.Where(s => s.rank == RoadRank.Major && s.kind != CityStreetKind.Bridge).ToList();
             int Slots(float every) => majors.Sum(s => Mathf.Max(0, Mathf.CeilToInt((s.Length - every * 0.5f) / every)));
             int lamps = Laid("lamp post"), benches = Laid("bench");
             TestContext.Out?.WriteLine($"{what}: {plan.furniture.Count} pieces, {lamps} lamp posts of {Slots(CityPlans.LampEvery)}, {benches} benches of {Slots(CityPlans.BenchEvery)}");
             Assert.GreaterOrEqual(lamps, Slots(CityPlans.LampEvery) * MostOfTheRhythm, $"{what}: lamp posts");
             Assert.GreaterOrEqual(benches, Slots(CityPlans.BenchEvery) * MostOfTheRhythm, $"{what}: benches");
-            Assert.AreEqual(1, Laid("well-head"), what);
-            Assert.AreEqual(CityPlans.Stalls, Laid(plan.theme.layout == CityLayout.StiltRings ? "raft stall" : "stall"), what);
-            Assert.AreEqual(CityPlans.Troughs, Laid("trough"), what);
+            Assert.AreEqual(1, AtTheMarket("well-head"), what);
+            Assert.AreEqual(CityPlans.Stalls, AtTheMarket(plan.theme.layout == CityLayout.StiltRings ? "raft stall" : "stall"), what);
+            Assert.AreEqual(CityPlans.Troughs, AtTheMarket("trough"), what);
             Assert.AreEqual(CityPlans.Bollards + 2 * plan.quayLandings.Count, Laid("bollard"), what);
             if (plan.theme.layout == CityLayout.CliffGalleries) Assert.AreEqual(plan.streets.Count(s => s.kind == CityStreetKind.Gallery), Laid("rope lift"), what);
             if (plan.theme.layout == CityLayout.CapsAndBridges) Assert.AreEqual(2 * plan.streets.Count(s => s.kind == CityStreetKind.Bridge), Laid("lantern"), what);

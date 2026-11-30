@@ -172,6 +172,7 @@ public static class CityLayouts
         plan.places = CityPlaces.Lay(w);
         plan.joins = CityJoins.Mend(w);
         CityPlaces.Lay(w, plan.places);
+        HousedAgain(w);
         plan.quayLandings.Clear();
         QuayLandings(w);
         Quarters(w);
@@ -224,6 +225,31 @@ public static class CityLayouts
             plan.gave.Add($"an open plot built on again for a house a cliff took");
         }
         return off;
+    }
+
+    static void HousedAgain(CityWork w)
+    {
+        var plan = w.plan;
+        var house = plan.theme.Of(BuildingRole.House);
+        foreach (var q in plan.open.ToArray())
+        {
+            if (plan.Houses >= plan.housesWanted) break;
+            if (q.type != house || q.fallback || OnACliff(w.shape, q) || !FormsKept(plan, q)) continue;
+            plan.open.Remove(q);
+            plan.plots.Add(q);
+            q.use = null;
+            plan.gave.Add("an open plot built on again for a house a place took");
+        }
+        var poorType = plan.theme.Of(BuildingRole.PoorHouse);
+        int wanting = plan.poorWanted - plan.Count(BuildingRole.PoorHouse);
+        if (poorType == null || wanting <= 0) return;
+        var homes = plan.plots.FindAll(p => p.type.role == BuildingRole.House && p.standing != Standing.High);
+        homes.Sort((a, b) => PoorScore(plan, a).CompareTo(PoorScore(plan, b)));
+        for (int k = 0; k < Mathf.Min(wanting, homes.Count); k++)
+        {
+            homes[k].type = poorType;
+            homes[k].standing = Standing.Low;
+        }
     }
 
     static void OnTheBeds(CityWork w)
