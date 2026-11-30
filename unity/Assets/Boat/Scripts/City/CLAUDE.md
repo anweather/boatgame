@@ -182,7 +182,12 @@ islandmaker boats talk goals` (talk and goals for its people, C57); `menu` uses 
   wants blocks merged by quarter, whose hand-over would then be measured from the quarter, not the tile. Seen (Mac
   build, Rik from the sea toward home, 2560x1440): at 600 m draws 2,150 to 1,050 and triangles 11.3 M to 8.7 M; at
   1.5 km 3,115 to 1,381 and 8.5 M to 6.6 M; frame times within noise (the views are bound by the graphics card, about
-  21 fps). Pictures `unity/Builds/pictures/F47/` (not in git).
+  21 fps). Mawas: 81 tiles; whole 3.83 M triangles in 1,328 draws, plain 728,112 in 74, block 6,246 in 74; the main
+  street 30.6 to 29.8 ms, the market 22.5 to 21.9, the sea 300 m off 38.3 to 37.2 (`stand.mjs`). T131's arrival film
+  over Rik (local run only) counts no pop on the city at 60, 120 and 150 degrees of view (the wider ones bring the eye
+  to about 200 m over the streets): its only pops are the cut from the arrival to the drift (the eye jumps) and surf
+  at the frame's corner. The bench's city views nearer than about 1 km put the eye under the island's land, so their
+  pictures show the sea (before and after alike). Pictures `unity/Builds/pictures/F47/` (not in git).
 - **A shingle roof's facets meet:** each runs on past its upper end toward the bend or the ridge (`KitParts.ShingleRoof`:
   before, a V gap opened on the outer face at every bend and the ridge; `KitMeshTests.AShingleRoofsFacetsMeetAtEveryBendAndTheRidge`).
 - Pictures: `unity/Builds/pictures/C49/C49-sheet.png` (a rib arch, the stool, the bollard and the jaw gate before and
