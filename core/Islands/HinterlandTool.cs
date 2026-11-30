@@ -43,6 +43,7 @@ public static class HinterlandTool
             lines.Add($"{name} before: {Uses(h0)}");
             lines.Add($"{name} after: {Uses(h1)}");
             lines.Add($"{name}: {h1.shares.why}");
+            lines.Add($"{name}: its quay's end {World.Distance(after.centre + p0.city.quayEnd, World.HomeCentre) / 1000f:0.00} km from home before, {World.Distance(after.centre + p1.city.quayEnd, World.HomeCentre) / 1000f:0.00} km after; moved {(p1.city.quayEnd - p0.city.quayEnd).magnitude:0} m; the island's land reaches {before.recipe.LandReach:0} m before, {after.recipe.LandReach:0} m after");
             if (png != null)
             {
                 Directory.CreateDirectory(png);

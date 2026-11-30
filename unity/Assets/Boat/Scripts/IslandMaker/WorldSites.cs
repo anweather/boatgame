@@ -68,6 +68,7 @@ public sealed class WorldSites
 
     public static WorldSites Make(int worldSeed, List<PlacedIsland> placed, float cityWithinKm = HomeCityWithinKm)
     {
+        CityIslands.AsPlaced(placed);
         var w = new WorldSites(worldSeed);
         foreach (var p in placed) w.centres[p.key] = p.centre;
         var order = new List<(PlacedIsland p, float key)>();
