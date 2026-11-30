@@ -59,7 +59,7 @@ public class ViewTaker : MonoBehaviour
             yield break;
         }
         float waitFrom = GameClock.Time;
-        while ((Village.Instance == null || Islands.Instance == null || Sky.Instance == null || Sea.Instance == null || GameClock.Time < 3f) && GameClock.Time - waitFrom < 120f) yield return null;
+        while ((!PlaceReady || Islands.Instance == null || Sky.Instance == null || Sea.Instance == null || GameClock.Time < 3f) && GameClock.Time - waitFrom < 120f) yield return null;
         var hud = FindFirstObjectByType<HelmHud>();
         if (hud != null) hud.enabled = false;
         var meter = FindFirstObjectByType<FrameMeter>();
@@ -110,9 +110,11 @@ public class ViewTaker : MonoBehaviour
         Pace.Change(wp);
     }
 
+    static bool PlaceReady => CityViews.In ? CityViews.Laid : Village.Instance != null;
+
     sealed class Where
     {
-        public Vector3 eye, island, bow, door;
+        public Vector3 eye, island, bow, door, way;
         public Boat raft, ship;
         public Vector3 onRaft, onShip;
         public float shipHeading;
@@ -314,6 +316,7 @@ public class ViewTaker : MonoBehaviour
     {
         w = new Where();
         why = null;
+        if (CityViews.In) return AtTheCity(v, w, out why);
         var village = Village.Instance;
         int seed = village.seed;
         var home = IslandPlan.Home(seed);
@@ -322,7 +325,7 @@ public class ViewTaker : MonoBehaviour
         float sea = Sea.Instance != null ? Sea.Instance.level : 0f;
         var n = Numbers(v.place);
         string kind = v.place.Split(':')[0];
-        w.bow = w.door = way;
+        w.bow = w.door = w.way = way;
         switch (kind)
         {
             case "sea":
@@ -443,6 +446,22 @@ public class ViewTaker : MonoBehaviour
         return surveyed;
     }
 
+    static bool AtTheCity(ViewSpec v, Where w, out string why)
+    {
+        why = null;
+        string kind = v.place.Split(':')[0];
+        if (kind != "quay")
+        {
+            why = "in the city's scene the only place is quay:<out>,<up>[,<side>], not " + v.place;
+            return false;
+        }
+        var n = Numbers(v.place);
+        float sea = Sea.Instance != null ? Sea.Instance.level : 0f;
+        CityViews.Quay(N(n, 0), N(n, 1), N(n, 2), sea, out w.eye, out var way, out w.island);
+        w.way = w.bow = w.door = way;
+        return true;
+    }
+
     static bool Yaw(string yaw, Where w, out float degrees, out string why)
     {
         degrees = 0f;
@@ -455,14 +474,12 @@ public class ViewTaker : MonoBehaviour
             why = "no such direction: " + yaw;
             return false;
         }
-        var home = IslandPlan.Home(Village.Instance.seed);
-        var way = Way(home);
         Vector3? dir = head switch
         {
-            "out" => way,
-            "in" => -way,
+            "out" => w.way,
+            "in" => -w.way,
             "sun" => -RenderSettings.sun.transform.forward,
-            "village" => new Vector3(home.village.x, w.eye.y, home.village.y) - w.eye,
+            "village" when !CityViews.In => VillageFrom(w.eye),
             "island" => w.island - w.eye,
             "survey" => w.survey != null ? new Vector3(Mathf.Sin(IslandSurvey.Yaw(w.survey) * Mathf.Deg2Rad), 0f, Mathf.Cos(IslandSurvey.Yaw(w.survey) * Mathf.Deg2Rad)) : null,
             "bow" => w.bow,
@@ -488,6 +505,12 @@ public class ViewTaker : MonoBehaviour
         }
         degrees = given + off;
         return true;
+    }
+
+    static Vector3 VillageFrom(Vector3 eye)
+    {
+        var home = IslandPlan.Home(Village.Instance.seed);
+        return new Vector3(home.village.x, eye.y, home.village.y) - eye;
     }
 
     public const float RaftTiltShare = 0.6f;

@@ -113,4 +113,13 @@ public class ViewListTests
         Assert.Throws<System.FormatException>(() => ViewList.Parse("a noon sea:300,2 out 0 60 - - -"));
         Assert.Throws<System.FormatException>(() => ViewList.Parse("a 12 sea:300,2 out 0 60 storm=12 - -"));
     }
+
+    [Test]
+    public void TheCitysFilmsReadAtItsQuay()
+    {
+        var views = ViewList.Parse(File.ReadAllText(Path.Combine(Repo(), "tools", "views", "far", "f36-city-film-views.txt")));
+        Assert.That(views, Is.Not.Empty);
+        Assert.That(views.All(v => v.place.StartsWith("quay:") && v.Films), Is.True);
+        Assert.That(views.Select(v => v.name).Distinct().Count(), Is.EqualTo(views.Count));
+    }
 }

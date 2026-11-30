@@ -1,0 +1,9 @@
+# F36: the far view at the bone city (Mawas, seed 13), filmed at 60 frames a second of the game's time for 10 s, in
+# the city's own weather: from the quay and from 30 m over its end, out to sea and inland. Run in the city's scene:
+# node tools/views/views.mjs tools/views/far/f36-city-film-views.txt <folder> --game -city
+# name  hour  place  yaw  pitch  fov  weather  with  near
+f36-quay-out    12    quay:-20,3.2   out   0   60   film=10   -   -
+f36-high-out    12    quay:0,30      out   -2  60   film=10   -   -
+f36-quay-in     12    quay:-20,3.2   in    0   60   film=10   -   -
+f36-high-in     12    quay:0,30      in    -2  60   film=10   -   -
+f36-high-out-16 16    quay:0,30      out   -2  60   film=10   -   -
