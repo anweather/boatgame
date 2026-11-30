@@ -991,6 +991,11 @@ and the sailing word follows once in brackets.
 : The speed at which a hull starts climbing its own bow wave and the drag
   soars. A longer hull has a higher one.
 
+**Iceberg**, its **spur** and **growlers** (proposed, X25, `spells/iceberg.md`)
+: A berg of ice raised by a charm: three times the ship's length, drifting down the wind, struck as rock. Its **spur**
+  is a shelf of ice just under the surface on one side, which the ship strikes and small boats float over; its
+  **growlers** are lumps of ice round it that knock on a hull and harm nothing.
+
 **Island cache**
 : Made islands kept on disk (T124, `IslandsKept`): an island shaped and settled, with its city's plan, is fixed by its
   recipe, its grant, the city's order and the island maker's code, so it is kept in a file under that code's
@@ -1205,6 +1210,10 @@ and the sailing word follows once in brackets.
   twice as flammable, a tarred hull. A patch burnt through harms its boat no sooner than a set time after it first smoked
   (X16): a hole in her hull under the sea, a sail's pull gone, a mast burnt through falls; a deck burnt through opens
   onto the deck below or her hold, never the sea (X20).
+
+**Broken patch** (proposed, X24 and X25, `spells/README.md`)
+: A patch broken open without burning: wet wood burst by a lightning bolt, a hull stove in on an iceberg. It harms as
+  a burnt-through patch does, with no smoke first; the spell's own sign is its warning.
 
 **Picked set** (of the core's tests)
 : The core's test projects a change runs, and only those (T97, T105, `tools/check/picked.mjs`): every **test
@@ -1735,7 +1744,9 @@ and the sailing word follows once in brackets.
 
 **Wave group**
 : A few big waves travelling together. A rogue wave is one placed where seas
-  cross (D12; not built).
+  cross (D12; not built). Proposed (X23, `spells/rogue-wave.md`): the meteor's ring wave and a charm's **rogue wave**
+  are both a wave group on a ring, the meteor's running out from its middle, the rogue's running in to its
+  **focus**, standing up there and running out past it; where two meet their heights add.
 
 **Wave set**
 : The sea's fixed set of waves for a seed. The weather changes how high each
