@@ -4,6 +4,7 @@
 // with distance and none where the land has no grass, nor where the island keeps its ground clear (C66, _GrassOff: a
 // great city's buildings' floors, IslandPlan.built).
 // On the forest island (B149, GroundPalette) short and sparse, in the moss's colours.
+// On a generated island (F42) in its ground's toned look at each point, grained as the ground is (MadeTurf).
 Shader "Boat/Grass"
 {
     Properties
@@ -60,6 +61,7 @@ Shader "Boat/Grass"
                 float4 positionOS : POSITION;
                 float3 normalOS : NORMAL;
                 half4 color : COLOR;
+                float4 made : TEXCOORD1;
             };
 
             struct Varyings
@@ -99,6 +101,7 @@ Shader "Boat/Grass"
                 o.positionCS = TransformWorldToHClip(WorldBent(p));
                 o.local = q;
                 half3 turf = GroundTurf(layer, _Grass.rgb, _Lush.rgb, _Dry.rgb, _Earth.rgb, rough);
+                turf = lerp(turf, MadeTurf(input.made.rgb, layer, rough), saturate(input.made.a - 1.0));
                 o.turf = GrassBent(turf, wind.bend * h) * (1.0 - palmShade.r);
                 Light light = GetMainLight();
                 o.ambient = SampleSH(half3(0, 1, 0)) * (1.0 - palmShade.g);

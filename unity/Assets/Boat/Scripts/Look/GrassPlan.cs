@@ -5,7 +5,8 @@ using UnityEngine;
 // the grass, from the game's clock; where grass may stand (not in the village, on its way to the dock, on the hill
 // path or round the shrine, nor where the island's plan says the ground is bare: a city's streets, C38; on the drawn grid, cleared a grid's diagonal wider, since the shells' grass is blended
 // between the grid's points and spilled over the path before, B245); and the patch of the ground's grid near the view
-// that the shells of grass are drawn on.
+// that the shells of grass are drawn on, each point with its generated island's look (F42, MadeLooks.Drawn) so the blades
+// take the ground's colour.
 public static class GrassPlan
 {
     public const int Shells = 8;
@@ -20,6 +21,7 @@ public static class GrassPlan
         public Vector2 centre;
         public Vector3[] verts, normals;
         public Color[] colors;
+        public Vector4[] looks;
         public int[] tris;
     }
 
@@ -85,13 +87,14 @@ public static class GrassPlan
     {
         var b = new Builder();
         b.Build(plan, heights, colors, n, step, eye, reach);
-        return new Patch { centre = eye, verts = b.verts.ToArray(), normals = b.normals.ToArray(), colors = b.colors.ToArray(), tris = b.tris.ToArray() };
+        return new Patch { centre = eye, verts = b.verts.ToArray(), normals = b.normals.ToArray(), colors = b.colors.ToArray(), looks = b.looks.ToArray(), tris = b.tris.ToArray() };
     }
 
     public sealed class Builder
     {
         public readonly List<Vector3> verts = new(), normals = new();
         public readonly List<Color> colors = new();
+        public readonly List<Vector4> looks = new();
         public readonly List<int> tris = new();
         public Vector2 centre;
         readonly Dictionary<int, int> index = new();
@@ -114,6 +117,7 @@ public static class GrassPlan
             verts.Clear();
             normals.Clear();
             colors.Clear();
+            looks.Clear();
             tris.Clear();
             index.Clear();
             clear.Clear();
@@ -147,6 +151,14 @@ public static class GrassPlan
             return c;
         }
 
+        Vector4 LookAt(int k)
+        {
+            if (plan.made == null) return Vector4.zero;
+            var p = GroundPoint(heights, n, step, half, k);
+            var c = MadeLooks.Drawn(plan.made, new Vector2(p.x, p.z), out _, out _);
+            return new Vector4(c.r, c.g, c.b, c.a);
+        }
+
         int Take(int k)
         {
             if (index.TryGetValue(k, out int at)) return at;
@@ -155,6 +167,7 @@ public static class GrassPlan
             normals.Add(GroundNormal(heights, n, step, k % n, k / n));
             Color c = colorsAt[k];
             colors.Add(new Color(c.r, c.g, c.b, ClearAt(k)));
+            looks.Add(LookAt(k));
             index[k] = at;
             return at;
         }

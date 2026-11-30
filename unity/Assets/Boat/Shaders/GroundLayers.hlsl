@@ -1,6 +1,7 @@
 // The ground's layers (B93, GroundLayers.cs): how lush, dry and bare the grass is at a place, from the island's
 // layer map (r lush, g dry, b its soft patches, a its worn spots), the palms' shade, how steep it is and finer
 // noise; and the grass's colour from them. For the land's shader and the grass that grows from it.
+// A generated island's toned look (F42, MadeLooks.Toned) is grained by the same layers (MadeTurf), on its ground and its blades alike.
 #ifndef BOAT_GROUND_LAYERS
 #define BOAT_GROUND_LAYERS
 
@@ -69,6 +70,14 @@ half3 GroundTurf(GroundLayer l, half3 grass, half3 lush, half3 dry, half3 earth,
     c = lerp(c, dry, l.dry);
     c *= (0.78 + 0.44 * l.tone) * (0.9 + 0.2 * rough);
     return lerp(c, earth * (0.85 + 0.3 * rough), l.earth);
+}
+
+half3 MadeTurf(half3 toned, GroundLayer l, float rough)
+{
+    half3 c = toned * lerp(half3(1.0, 1.0, 1.0), half3(0.62, 0.8, 0.72), l.lush);
+    c *= lerp(half3(1.0, 1.0, 1.0), half3(1.3, 1.12, 0.62), l.dry);
+    c *= (0.78 + 0.44 * l.tone) * (0.9 + 0.2 * rough);
+    return lerp(c, half3(0.16, 0.1, 0.045) * (0.85 + 0.3 * rough), l.earth * 0.6);
 }
 
 #endif

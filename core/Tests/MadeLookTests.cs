@@ -33,6 +33,81 @@ public class MadeLookTests
         Assert.That(ground.Peak, Is.GreaterThan(1f));
     }
 
+    [Test]
+    public void TheDownsGrassIsTonedAndItsChalkKeptWhite()
+    {
+        var downs = Biomes.All.First(b => b.id == "downs");
+        foreach (var green in new[] { downs.low, downs.mid, downs.high })
+        {
+            var toned = MadeLooks.Toned(green.colour);
+            var was = green.colour.linear;
+            Assert.That(MadeLooks.Pale(green.colour), Is.False, green.name);
+            Assert.That(Bright(toned), Is.EqualTo(Bright(was) * MadeLooks.TonedBright).Within(1e-4f), green.name);
+            Assert.That(Spread(toned), Is.EqualTo(Spread(was) * MadeLooks.TonedBright * MadeLooks.TonedColour).Within(1e-4f), green.name);
+            Assert.That(MadeLooks.Grained(MadeLook.Low, green.colour), Is.True, green.name);
+        }
+        foreach (var white in new[] { downs.cliff, downs.road })
+        {
+            Assert.That(MadeLooks.Pale(white.colour), Is.True, white.name);
+            Assert.That(MadeLooks.Toned(white.colour), Is.EqualTo(white.colour.linear), white.name);
+            Assert.That(MadeLooks.Grained(MadeLook.Cliff, white.colour), Is.False, white.name);
+        }
+        Assert.That(MadeLooks.Grained(MadeLook.Beach, downs.low.colour), Is.False, "the beach");
+        Assert.That(MadeLooks.Grained(MadeLook.Lake, downs.low.colour), Is.False, "a lake");
+        var pale = Biomes.All.SelectMany(b => new[] { b.low, b.mid, b.high, b.cliff, b.road }).Where(g => g != null && MadeLooks.Pale(g.colour)).Select(g => g.name).ToList();
+        TestContext.Out?.WriteLine($"kept white: {string.Join(", ", pale)}");
+    }
+
+    [Test]
+    public void TheBladesTakeTheGroundsLook()
+    {
+        MadeIslands.Use();
+        var city = new Vector2(-11471f, 18858f);
+        var near = new List<IslandPlan>();
+        IslandPlan.Near(1, city, 100f, near);
+        var plan = near.Find(p => (p.centre - city).magnitude < 1f);
+        var ground = (MadeGround)plan.made;
+        int grained = 0, tried = 0;
+        foreach (var at in new[] { new Vector2(plan.half * 0.3f, 0f), new Vector2(0f, -plan.half * 0.3f), new Vector2(-plan.half * 0.3f, plan.half * 0.2f) })
+            foreach (var (local, look) in BladeLooks(plan, at))
+            {
+                var drawn = MadeLooks.Drawn(ground, local, out _, out _);
+                Assert.That(look, Is.EqualTo(new Vector4(drawn.r, drawn.g, drawn.b, drawn.a)), $"the blades' look at {local}");
+                tried++;
+                if (drawn.a > 1.5f) grained++;
+            }
+        TestContext.Out?.WriteLine($"{tried} blade points on {ground.shape.recipe.biome.id}, {grained} in a toned look");
+        Assert.That(tried, Is.GreaterThan(0));
+        Assert.That(grained, Is.GreaterThan(tried / 2), "most of the grass stands on a toned look");
+        MadeIslands.Stop();
+        var home = IslandPlan.Home(1);
+        var homeLooks = BladeLooks(home, new Vector2(home.half * 0.2f, 0f));
+        Assert.That(homeLooks.Count, Is.GreaterThan(0));
+        Assert.That(homeLooks.All(l => l.look.Equals(Vector4.zero)), "the hand-made islands' blades keep their own colours");
+    }
+
+    static List<(Vector2 local, Vector4 look)> BladeLooks(IslandPlan plan, Vector2 at)
+    {
+        int n = plan.GridPoints(out float step);
+        var heights = new float[n * n];
+        var colors = new Color32[n * n];
+        for (int j = 0; j < n; j++)
+            for (int i = 0; i < n; i++)
+            {
+                heights[j * n + i] = plan.Shape(plan.centre + new Vector2(-plan.half + i * step, -plan.half + j * step), out _, out _, out _);
+                colors[j * n + i] = new Color32(0, 0, 0, 255);
+            }
+        var patch = GrassPlan.Near(plan, heights, colors, n, step, plan.centre + at, GrassPlan.Reach);
+        Assert.That(patch.looks.Length, Is.EqualTo(patch.verts.Length));
+        var looks = new List<(Vector2, Vector4)>();
+        for (int k = 0; k < patch.verts.Length; k++) looks.Add((new Vector2(patch.verts[k].x, patch.verts[k].z), patch.looks[k]));
+        return looks;
+    }
+
+    static float Bright(Color c) => 0.2126f * c.r + 0.7152f * c.g + 0.0722f * c.b;
+
+    static float Spread(Color c) => Mathf.Max(c.r, Mathf.Max(c.g, c.b)) - Mathf.Min(c.r, Mathf.Min(c.g, c.b));
+
     [Test, Category("Long")]
     public void NothingOnTheFirstCrossingsAndCitiesIsDrawnWithoutItsLook()
     {
@@ -118,8 +193,10 @@ public class MadeLookTests
                 if (water) wet++;
                 if (read == MadeLook.Sea) sea++;
                 else land++;
-                Assert.That(drawn.a, Is.EqualTo(read == MadeLook.Sea ? 0f : 1f));
-                Assert.That(drawn, Is.EqualTo(new Color(ground.Look(under).linear.r, ground.Look(under).linear.g, ground.Look(under).linear.b, drawn.a)));
+                bool grained = MadeLooks.Grained(under, ground.Look(under));
+                Assert.That(drawn.a, Is.EqualTo(read == MadeLook.Sea ? 0f : grained ? 2f : 1f));
+                var shown = grained ? MadeLooks.Toned(ground.Look(under)) : ground.Look(under).linear;
+                Assert.That(drawn, Is.EqualTo(new Color(shown.r, shown.g, shown.b, drawn.a)));
                 Assert.That(under, Is.Not.EqualTo(MadeLook.Beach), $"a beach is drawn over the ground under it at {local}");
                 if (read == MadeLook.Beach) Assert.That(sand, Is.GreaterThan(0f), $"the beach at {local} is drawn as sand");
                 if (read == MadeLook.Low || read == MadeLook.Mid || read == MadeLook.High || read == MadeLook.Field) Assert.That(sand, Is.LessThanOrEqualTo(0f), $"no sand drawn on {read} at {local}");

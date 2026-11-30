@@ -111,6 +111,7 @@ public sealed class GrassShells
         mesh.SetVertices(builder.verts);
         mesh.SetNormals(builder.normals);
         mesh.SetColors(builder.colors);
+        mesh.SetUVs(1, builder.looks);
         mesh.SetTriangles(builder.tris, 0);
         mesh.RecalculateBounds();
         triangles = builder.tris.Count / 3;
