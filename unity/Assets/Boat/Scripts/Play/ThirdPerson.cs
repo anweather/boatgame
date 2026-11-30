@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The view from behind and above one's own body (B244): where the camera wants to be for the eyes and the look, how far a wall, a sail or the ground lets it go back, kept over the sea, and eased back out once the way is clear. The aim stays the eyes'. Plain C#, built in the core.
+// The view from behind and above one's own body (B244): where the camera wants to be for the eyes and the look, how far a wall, a sail or the ground lets it go back, kept over the sea, and eased back out once the way is clear. The aim stays the eyes'. Flying, one's own body is laid along the way it goes, so it is drawn only for a camera clear of it (P03): never in first person, where flying sideways or backward it would lie across the eyes. Plain C#, built in the core.
 public static class ThirdPerson
 {
     public const float Back = 3f, Over = 0.45f, Room = 0.25f, AboveSea = 0.35f, EasesOut = 0.35f;
@@ -15,6 +15,18 @@ public static class ThirdPerson
 
     public static float Eased(float now, float allowed, float dt) =>
         allowed <= now ? allowed : now + (allowed - now) * (1f - Mathf.Exp(-Mathf.Max(0f, dt) / EasesOut));
+
+    public const float BodyRoom = 0.35f;
+
+    public static bool BodyShown(bool flying, bool third, Vector3 from, Vector3 eyes, Vector3 feet) =>
+        !flying || third && OffTheBody(from, eyes, feet) >= BodyRoom;
+
+    public static float OffTheBody(Vector3 from, Vector3 eyes, Vector3 feet)
+    {
+        var along = eyes - feet;
+        float t = along.sqrMagnitude < 1e-8f ? 0f : Mathf.Clamp01(Vector3.Dot(from - feet, along) / along.sqrMagnitude);
+        return (from - (feet + along * t)).magnitude;
+    }
 
     public static Vector3 OverTheSea(Vector3 at, float sea) => at.y < sea + AboveSea ? new Vector3(at.x, sea + AboveSea, at.z) : at;
 

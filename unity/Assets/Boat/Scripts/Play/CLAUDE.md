@@ -330,6 +330,11 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   speed (`SeaSound`, `FlyingFloor`, `FlyingTop`: before, the wind in the ears took the eye's own speed, 60 m/s, at its
   top and pitch, the likeliest cause of the loud wind the user heard; not heard by the builder). The body lies out in the air, arms swept back
   (`RobotBody.Pose`'s `flying`, along `Sailor.FlightLaid`), and the others see it so (`NetSailor`'s state 4).
+  Laid along the way it goes, it would lie across one's own eyes flying sideways or backward, so in flight one's own
+  body casts its shadow but is not drawn (`Sailor.ShowOwnBody`, `ThirdPerson.BodyShown`, P03) in first person, nor in
+  third person with the drawn camera within `ThirdPerson.BodyRoom` (0.35 m) of the line from its feet to its eyes.
+  `node tools/measure/play/fly-look-back.mjs [--first] [--film <folder>]` flies ahead, with the look turned back, up
+  and down, sideways, backward and low, and fails a sample with the body drawn and the camera in it.
   Nothing is in the way, not the sea nor the land. Stopping drops you where you are: onto the land on your feet, into the sea to swim. Boarding a boat
   (a skip point) stops it. The others see you where you are (`NetSailor`'s place). `node tools/measure/play/fly.mjs [--film
   <folder>]` flies the village to the forest island with a gamepad and back with a keyboard, both made by the Input
