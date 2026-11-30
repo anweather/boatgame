@@ -169,7 +169,7 @@ public partial class Sailor
     void StepToGrips()
     {
         var d = boat.design;
-        var eyes = boat.transform.TransformPoint(feet) + Vector3.up * (eyeHeight - lowered);
+        var eyes = boat.transform.TransformPoint(feet) + Vector3.up * (EyesAboard - lowered);
         var body = Quaternion.Euler(0f, Heading(boat) + yaw, 0f);
         var step = Vector3.zero;
         float leans = 0f, gripsAt = 0f;

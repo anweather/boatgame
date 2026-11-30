@@ -32,6 +32,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
     public Material handMaterial, sleeveMaterial;
     [Tooltip("Eyes above the floor (m): kneeling or sitting in a small boat.")]
     public float eyeHeight = 1.0f;
+    public float EyesAboard => boat != null && ShipWalk.Walks(boat.design) ? standHeight : eyeHeight;
     public float walkSpeed = 1.5f;
     [Tooltip("How far a hand reaches (m).")]
     public float reach = 2.0f;
@@ -646,7 +647,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
 
     void PlaceEyesAndBody()
     {
-        float up = boat != null ? eyeHeight : standHeight, settles = 1f - Mathf.Exp(-GameClock.StepAtMost(0.05f) / 0.3f);
+        float up = boat != null ? EyesAboard : standHeight, settles = 1f - Mathf.Exp(-GameClock.StepAtMost(0.05f) / 0.3f);
         restLowered = up - Rest.Eyes(Pose, boat != null, up);
         lowered = Mathf.Lerp(lowered, restLowered + (boat != null ? lean : 0f), settles);
         backBy = Mathf.Lerp(backBy, Rest.Back(Pose), settles);

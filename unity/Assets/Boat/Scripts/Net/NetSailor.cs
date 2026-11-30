@@ -416,7 +416,7 @@ public class NetSailor : NetworkBehaviour, IShared, ICrewMember
         var facing = Quaternion.Euler(pitch, yaw, 0f);
         var pose = swims || state == 3 ? Rest.Pose.Up : Pose;
         bool edge = OnEdge && pose != Rest.Pose.Up;
-        float up = on != null ? 1.0f : 1.6f, bodyYaw = pose == Rest.Pose.Lying || edge ? rest.Value.y + (yaw - shownYaw) : yaw;
+        float up = on != null && !ShipWalk.Walks(on.design) ? 1.0f : 1.6f, bodyYaw = pose == Rest.Pose.Lying || edge ? rest.Value.y + (yaw - shownYaw) : yaw;
         float leans = 0f;
         if (robot != null && on != null)
             for (int i = 0; i < 2; i++)
@@ -506,7 +506,7 @@ public class NetSailor : NetworkBehaviour, IShared, ICrewMember
             if (hangs) robot.Pose(eyes, yaw, 0f, 0f, true, pitch, grip + turned * new Vector3(-0.2f, 0.03f, 0f), grip + turned * new Vector3(0.2f, 0.03f, 0f));
             else if (flies) robot.Pose(eyes, yaw, 0f, 0f, true, pitch, null, null, going > 1f ? (shown - before) / Mathf.Max(dt, 1e-4f) : turned * new Vector3(0f, -0.15f, 1f), Rest.Pose.Up, false, true);
             else if (state == 3 && going > 0.5f) robot.Pose(eyes, yaw, going, 0f, true, pitch, null, null, (shown - before) / Mathf.Max(dt, 1e-4f));
-            else robot.Pose(eyes, bodyYaw, going, (on != null ? RobotBody.EyeHeight - 1f : 0f) + shownLow, swims, pitch, Held(0), Held(1), null, pose, edge);
+            else robot.Pose(eyes, bodyYaw, going, (on != null ? RobotBody.EyeHeight - up : 0f) + shownLow, swims, pitch, Held(0), Held(1), null, pose, edge);
             return;
         }
 

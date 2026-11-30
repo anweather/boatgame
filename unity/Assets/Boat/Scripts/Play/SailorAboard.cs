@@ -88,7 +88,7 @@ public partial class Sailor
         float dt = GameClock.StepAtMost(0.05f);
         dipSpeed += (-dip * 180f - dipSpeed * 16f) * dt;
         dip += dipSpeed * dt;
-        var eyes = transform.position + Vector3.up * (eyeHeight - lowered + Mathf.Clamp(dip, -0.35f, 0.1f)) + boat.transform.TransformVector(headBack) + Swayed();
+        var eyes = transform.position + Vector3.up * (EyesAboard - lowered + Mathf.Clamp(dip, -0.35f, 0.1f)) + boat.transform.TransformVector(headBack) + Swayed();
         bool seated = Rest.Seated(Pose);
         steadyEyes = seated ? Rest.Steady(steadyEyes, eyes.y, GameClock.FrameTookSeconds) : eyes.y;
         eyes.y = steadyEyes;
@@ -132,7 +132,7 @@ public partial class Sailor
         {
             robot.Deck = boat;
             robot.DeckFloor = FloorHere(boat.design);
-            robot.Pose(eyes, heading + Body, 0f, RobotBody.EyeHeight - eyeHeight + lowered, false, pitch, HandAboard(0, eyes, heading), HandAboard(1, eyes, heading), null, Pose, OnEdge);
+            robot.Pose(eyes, heading + Body, 0f, RobotBody.EyeHeight - EyesAboard + lowered, false, pitch, HandAboard(0, eyes, heading), HandAboard(1, eyes, heading), null, Pose, OnEdge);
         }
     }
 

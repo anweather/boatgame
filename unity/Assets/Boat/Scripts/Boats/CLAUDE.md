@@ -711,6 +711,16 @@ handling. Nobody is drawn at the lines yet.
   wheel taken and nothing else, forward twice, a reach, a tack, a run, the wheel let go, furled and a calm rowed, each
   leg's speed, set, trim and oars, the things touched (1), and a film from behind the player.
 
+## The ship sized to the player (B360)
+
+The user: the wheel's middle and the rails were at his eyes. The ship was the right size: aboard her the player knelt,
+as on the raft (`Sailor.eyeHeight`, 1.0 m over the deck). Now on a walked ship (`ShipWalk.Walks`) the player stands
+(`Sailor.EyesAboard`: `standHeight`, 1.6 m, the plan's `ShipPlan.Eye` 1.62; another player's body the same in `NetSailor`),
+so her rails (`ShipPlan.Rail`, 1 m) are at the waist; her wheel is smaller and its hub higher (`ShipPlan.WheelAxle` 1.1 m,
+0.95 before; `WheelDiameter` 0.9 m, 1.2 before), its top 1.55 m, under the eye. Her decks, doors (headroom 1.95 m) and
+stairs are as they were. Her sailing is unchanged (the crew's weight is still taken kneeling, `ICrew.High`).
+`node tools/measure/boats/ship-sized.mjs <folder> [--eyes 1.0]`: the eyes at her wheel and her rail, and a picture of each.
+
 ## The autopilot peg (B253)
 
 A peg on the stern by the tiller on every boat with a sail (`Grip.Peg`, a handle: look at it and close a hand, D7).
