@@ -346,6 +346,7 @@ Shown that today's world (seed 1) has no bone city and that the chalk city, Rik,
 - **The ship hurries at 5 to 6 times (the user, 2026-11-29):** her physics are not made cheaper for 8x (C72); looked at again only if passages feel long in play.
 - **A raft rolling past 20 degrees stops the hurry (the user, 2026-11-29):** a real danger under C72's rules; the sea's building is its warning.
 - **What a hurry tells is said by a crew mate too (the user, 2026-11-29):** dawn, dusk, a wind's change and a mild sign each get their sound and a crew mate's short line ("Wind's backing").
+- **Bone cities' inns have their evening too (the user, 2026-11-29):** most gather at the great building, but regulars and travellers fill the inns (K39's question).
 - **A path from the street to each house's door.** "The connection from the road to the house is a little weird too, we need a path or something that goes from the road to the houses" (C51).
 - **The streets have a surface worth looking at.** "Some more texture to the road ... more interesting than just a white and grey slab ... since it's the bone city maybe the road is made of pieces of bone in a cobblestone effect." Each city's streets are paved in its own stuff (C51 for bone).
 - **Plants in the city.** "Some sort of flora in the city itself, maybe people have in front of their house a plant or something, doesn't need to be huge ... not every house has plants ... some variety who has what plants ... or if they have plants at all." The island's own plants, by the seed a house (C51).
