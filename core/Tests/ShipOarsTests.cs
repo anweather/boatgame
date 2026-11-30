@@ -72,16 +72,17 @@ public class ShipOarsTests
     [Category("Long")]
     public void SheTurnsAndStopsByOarsAndMakesWayIntoTheWind()
     {
-        var turn = QuickRun.ShipTurnedByOars(BoatDesign.Ship);
-        var stop = QuickRun.ShipStoppedByOars(BoatDesign.Ship);
-        var upwind = QuickRun.ShipRowedIntoTheWind(BoatDesign.Ship, 0f);
-        var close = QuickRun.ShipRowedIntoTheWind(BoatDesign.Ship, 40f);
-        var swell = QuickRun.ShipRowedInASwell(BoatDesign.Ship, 90f);
+        int crew = QuickRun.ShipCrew;
+        var turn = QuickRun.ShipTurnedByOars(BoatDesign.Ship, crew);
+        var stop = QuickRun.ShipStoppedByOars(BoatDesign.Ship, players: crew);
+        var upwind = QuickRun.ShipRowedIntoTheWind(BoatDesign.Ship, 0f, players: crew);
+        var close = QuickRun.ShipRowedIntoTheWind(BoatDesign.Ship, 40f, players: crew);
+        var swell = QuickRun.ShipRowedInASwell(BoatDesign.Ship, 90f, players: crew);
         foreach (var r in new[] { turn, stop, upwind, close, swell }) TestContext.Out?.WriteLine(r.line);
         Assert.Greater(turn.turnTime, 0f, "round");
         Assert.LessOrEqual(turn.turnWidth, 2f * ShipPlan.Length, "within two of her lengths");
         Assert.Less(stop.stopTime, 60f, "stopped within a minute");
-        Assert.Greater(upwind.knots, FreshKnots, "way made straight into the wind by one player at the station");
+        Assert.Greater(upwind.knots, FreshKnots, "way made straight into the wind by her crew");
         Assert.Greater(close.knots, 0.5f, "way made 40 degrees off the wind");
         Assert.Greater(swell.dipShare, 0.9f, "the blades in the water in a 1 m swell");
     }
