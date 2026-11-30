@@ -38,12 +38,10 @@ public sealed class OpenSea : ISeaSurface, IBreakingSea
 
     public void SampleMany(Vector3[] places, int n, float[] height, Vector3[] velocity)
     {
+        waves.SampleMany(places, n, height, velocity, level);
+        if (whirlpools == null) return;
         for (int i = 0; i < n; i++)
         {
-            var (h, v) = waves.Sample(new Vector2(places[i].x, places[i].z));
-            height[i] = level + h;
-            velocity[i] = v;
-            if (whirlpools == null) continue;
             height[i] += whirlpools.Dip(places[i], WorldTime);
             velocity[i] += whirlpools.Flow(places[i], WorldTime);
         }

@@ -38,6 +38,14 @@ remembers the wind (D12, `docs/design/adr/0012-the-sea-is-a-wave-bank-that-remem
   - `Sea.Sample` asks about one place. `Sea.SampleMany` asks about many places
     at once on the worker threads (`SeaSampler`, a Burst job): use it for more
     than a few.
+  - `OpenSea.SampleMany` (the core's, a hull's corners in `HullWater`) is `SeaWaves.SampleMany` (T129): the waves laid
+    out flat once a call with what each pass repeats multiplied out (`FlatWave`), the four passes that find the water
+    over a place taking only the cosine, and the sine and cosine from `SureTrig`, a double-precision polynomial that
+    hands back its own answer only where it is sure `Mathf`'s would round to the same float and asks `Mathf` else (about
+    one angle in a million). The same bits as `SeaWaves.Sample` a place at a time, height and velocity; about half the
+    time (on a 4-core cloud machine 12.7 to 6.0 us a corner in a fresh breeze, 18.9 to 12.4 in a great storm at the
+    world's seam; the ship's minute lying in a great storm, `QuickRun.ShipFromStart(0, 0)`, 22.7 to 16.2 s, ending
+    at the same roll and water). Check: `core/Tests/SeaSampleManyTests.cs`. Keep `SeaWaves.Sample` as it is: it is the test's old.
   - `SeaWavesForJobs.cs` holds the jobs' and the surf's Unity maths, apart
     from `SeaWaves.cs`, so the sea builds without Unity (`../../tools/CLAUDE.md`,
     "Without Unity").
