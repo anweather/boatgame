@@ -38,13 +38,15 @@ public class MadeIslandsBackgroundTests
         IslandPlan.Near(1, city, 3000f, near);
         var all = new List<IslandPlan>();
         IslandPlan.Near(1, city + new Vector2(30000f, 0f), 40000f, all);
-        int standIns = all.FindAll(p => p.outline).Count;
+        var handMade = new[] { IslandPlan.Home(1).seed, IslandPlan.Wreck(1).seed, IslandPlan.Forest(1).seed };
+        var sourced = all.FindAll(p => System.Array.IndexOf(handMade, p.seed) < 0);
+        int standIns = sourced.FindAll(p => p.outline).Count;
         var first = near.Find(p => (p.centre - city).magnitude < 1f);
         Assert.That(first, Is.Not.Null);
         Assert.That(first.outline, Is.True, "the city handed out as its outline at once");
         Assert.That(first.made, Is.Null);
         Assert.That(madeHere, Is.EqualTo(0), "asking for every island within 40 km makes none on the asker's thread");
-        Assert.That(standIns, Is.EqualTo(all.Count), "every island asked for a stand-in, none made by the ask");
+        Assert.That(standIns, Is.EqualTo(sourced.Count).And.GreaterThan(0), "every made island asked for a stand-in, none made by the ask");
         Assert.That((source.Made, source.Coarsened), Is.EqualTo((0, 0)), "nothing made before the outlines were handed out");
         Assert.That(begunBeforeSeen, Is.LessThanOrEqualTo(MadeIslands.Workers), "at most a worker's first island begun, and held");
         long samples = (long)standIns * MadeIslands.OutlineSamples * MadeIslands.OutlineSamples;
@@ -69,7 +71,7 @@ public class MadeIslandsBackgroundTests
                 Assert.That(IslandPlan.Changes, Is.GreaterThan(changes));
                 Assert.That(source.Failed, Is.Null);
                 Assert.That(madeHere, Is.EqualTo(0), "every island made on the island maker's worker");
-                TestContext.Out?.WriteLine($"asked {all.Count} islands: {standIns} stand-ins, {samples} peak samples, none made on the asker's thread; coarse in {coarseAt:0.0} s, whole in {clock.Elapsed.TotalSeconds:0.0} s, {source.Made} made, {source.Waiting} waiting");
+                TestContext.Out?.WriteLine($"asked {all.Count} islands: {standIns} stand-ins (and {all.Count - sourced.Count} hand-made), {samples} peak samples, none made on the asker's thread; coarse in {coarseAt:0.0} s, whole in {clock.Elapsed.TotalSeconds:0.0} s, {source.Made} made, {source.Waiting} waiting");
                 return;
             }
             System.Threading.Thread.Sleep(100);
