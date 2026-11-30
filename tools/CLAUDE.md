@@ -691,6 +691,14 @@ tests, no class over 25 s), the long set 34 tests more, none lost (792 in all). 
 batch's merge of core branches, the nightly's and the after-batch run's `core` step, a release, and
 `check/picked.mjs --long`.
 
+**The long set in minutes for a round (T122, 2026-11-29):** the city tests lay each city once a run and share it
+(`CityPlanTests.Settle`, kept by seed and island, its digest checked at each hand-out; `Lay` for a test that changes its
+city), check bone cities only (`CityPlanTests.ThemesInPlay`, the user's "Bone only, others off"; a kind is put back there),
+and a round runs only the long classes that read a changed module (`check/picked.mjs --long`; `docs/work/how-we-work.md`,
+"Which long tests a round runs"). On a 4-core cloud machine the island maker's long set took 25.8 min (113 tests, 107
+passed, 6 skipped as other kinds' cities; 1 h 7 min on the PC before), and a round for a change in the city's plan, 24
+classes, 24 min with `--run`.
+
 **The tools' tests on a machine with no build (T100):** `tools/lib/machine.mjs`'s `here` throws on a machine the game is
 not built for (a Linux cloud job), so the four tests that need it (the horizon rules' picture sums, the T73 save
 folder's, the two ship-dry ones: each runs the machine's python or names its player's folder) pass there as
