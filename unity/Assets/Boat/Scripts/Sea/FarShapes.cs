@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using UnityEngine;
 
-// Every island seen from far off (B148, B164, B168): the one drawer of the islands' far shapes. Which islands want one, and how far each is seen, is Reach's (over the curve of the world from the eye, and the air not yet hiding it); which islands are wanted is worked out on a worker after the first look (T80: on the main thread it took 16 ms in a frame arriving at the gorge island), each shape is made on a worker from its plan (IslandFar.For), nearest first, and drawn where the island itself is not (Islands shows it within its hand-over, once it is built), and across the hand-over's band over the island itself, pulled a little toward the eye and fading out (F40: handingOver, Reach.FarLeft), leaving clear a circle of the island the game asks for (KeptClear: a great city laid there, drawn over the far shape from far off), in the air (Air.hlsl), sunk by the curve of the world and drawn nearer and smaller past Reach.DrawnAt. ForestBeacon draws the forest island's rain and cloud cap.
+// Every island seen from far off (B148, B164, B168): the one drawer of the islands' far shapes. Which islands want one, and how far each is seen, is Reach's (over the curve of the world from the eye, and the air not yet hiding it); which islands are wanted is worked out on a worker after the first look (T80: on the main thread it took 16 ms in a frame arriving at the gorge island), each shape is made on a worker from its plan (IslandFar.For), nearest first, and drawn where the island itself is not (Islands shows it within its hand-over, once it is built), and across the hand-over's band over the island itself, pulled a little toward the eye and fading out (F40: handingOver, Reach.FarLeft), a great city laid there drawn under it as the island itself is (CitiesInWorld, F44), in the air (Air.hlsl), sunk by the curve of the world and drawn nearer and smaller past Reach.DrawnAt. ForestBeacon draws the forest island's rain and cloud cap.
 [ExecuteAlways]
 [DefaultExecutionOrder(100)]
 public class FarShapes : MonoBehaviour
@@ -10,9 +10,7 @@ public class FarShapes : MonoBehaviour
     public const string IslandShader = "Boat/Far Island";
     public const int Workers = 2;
     public const float LookAgainPast = 250f, LookAgainHigher = Reach.LooksFrom, DropPast = 1.2f, HandOverPull = 0.02f;
-    static readonly int SrcBlendId = Shader.PropertyToID("_SrcBlend"), DstBlendId = Shader.PropertyToID("_DstBlend"), ZWriteId = Shader.PropertyToID("_ZWrite"), PullId = Shader.PropertyToID("_Pull"), FarLeftId = Shader.PropertyToID("_FarLeft"), ClearId = Shader.PropertyToID("_Clear");
-
-    public static System.Func<IslandPlan, Vector4> KeptClear;
+    static readonly int SrcBlendId = Shader.PropertyToID("_SrcBlend"), DstBlendId = Shader.PropertyToID("_DstBlend"), ZWriteId = Shader.PropertyToID("_ZWrite"), PullId = Shader.PropertyToID("_Pull"), FarLeftId = Shader.PropertyToID("_FarLeft");
 
     public static FarShapes Instance { get; private set; }
 
@@ -162,7 +160,6 @@ public class FarShapes : MonoBehaviour
             {
                 f.left ??= new MaterialPropertyBlock();
                 f.left.SetFloat(FarLeftId, left);
-                f.left.SetVector(ClearId, KeptClear?.Invoke(f.plan) ?? Vector4.zero);
                 rp.matProps = f.left;
             }
             Graphics.RenderMesh(rp, f.mesh, 0, Matrix4x4.Translate(at));

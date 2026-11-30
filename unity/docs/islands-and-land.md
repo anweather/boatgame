@@ -255,10 +255,11 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   with `FarShapes`' handing-over material (blended, pulled toward the eye by `HandOverPull`, 2% of its distance, so
   it lies over the island's own ground, its part under the sea left out) and fades out to the hand-over
   (`Reach.FarLeft`), so the shore, surf and roads come in by degrees, not in a frame (Rik from 2.1 km: 38 frames of
-  its far shape and then a pop before, none after); a great city laid on the island is drawn over the far shape from
-  far off, so the far shape leaves its ground clear (`FarShapes.KeptClear`, set by `CitiesInWorld`: the laid city's
-  bounds as a circle with a 60 m soft edge), or it would hide the city at the band's edge; `Islands.Ready` also waits until each island is shown or hidden as its
-  distance says. Out to
+  its far shape and then a pop before, none after); a great city on the island is drawn only once it is laid and only
+  while the island itself is shown (F44, `CitiesInWorld.DrawnAsItsIsland`: before, it was drawn from far off over the
+  far shape the moment it was laid, its houses all at once, and F40 kept the far shape clear of it), so it comes in
+  under the far shape with the rest of the island; `Islands.Ready` also waits until each island is shown or hidden as
+  its distance says, and until a shown island's great city is laid (`Islands.Unlaid`, set by `CitiesInWorld`). Out to
   `Reach.SeenTo`: the nearest of its top going under the curve of the world (`OverHorizon`), the air leaving less than
   1/255 of it (`AirSeenTo`, against `Air.Seen`) and `LowSeenTo` (40 km; the forest island's 60). A shape is dropped
   past 1.2 times how far it is looked for. The near-only fade at 2.25 to 2.5 km (B167) is gone. `FarShapes.Ready`:

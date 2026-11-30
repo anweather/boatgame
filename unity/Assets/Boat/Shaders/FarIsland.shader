@@ -1,4 +1,4 @@
-// The forest island seen from far off (B148, ForestBeacon): its coarse shape with the canopy on it, coloured by what it is (the dark forest, grey rock, black sand), lit by the sun and the sky, shaded by the clouds, sunk by the curve of the world and thinned by the air (Air.hlsl); past the camera's reach it is drawn nearer and smaller, so it looks the same from tens of kilometres. Across an island's hand-over (F40, FarShapes' handing-over material) it is drawn after the sea, blended, pulled toward the eye by _Pull of its distance so it lies over the island itself, its part under the sea left out, and faded by _FarLeft, leaving clear the circle _Clear (centre x and z, radius, soft edge: a great city's ground, drawn over the far shape from far off).
+// The forest island seen from far off (B148, ForestBeacon): its coarse shape with the canopy on it, coloured by what it is (the dark forest, grey rock, black sand), lit by the sun and the sky, shaded by the clouds, sunk by the curve of the world and thinned by the air (Air.hlsl); past the camera's reach it is drawn nearer and smaller, so it looks the same from tens of kilometres. Across an island's hand-over (F40, FarShapes' handing-over material) it is drawn after the sea, blended, pulled toward the eye by _Pull of its distance so it lies over the island itself, its part under the sea left out, and faded by _FarLeft, over a great city laid there as over the rest of the island (F44).
 Shader "Boat/Far Island"
 {
     Properties
@@ -8,7 +8,6 @@ Shader "Boat/Far Island"
         [HideInInspector] _ZWrite ("", Float) = 1
         [HideInInspector] _Pull ("", Float) = 0
         [HideInInspector] _FarLeft ("", Float) = 1
-        [HideInInspector] _Clear ("", Vector) = (0, 0, 0, 0)
     }
     SubShader
     {
@@ -22,13 +21,6 @@ Shader "Boat/Far Island"
 
         float _SeaLevel;
         float _Pull, _FarLeft;
-        float4 _Clear;
-
-        float LeftHere(float3 trueWS)
-        {
-            if (_Clear.z <= 0.0) return _FarLeft;
-            return _FarLeft * saturate((distance(trueWS.xz, _Clear.xy) - _Clear.z) / max(_Clear.w, 1.0));
-        }
 
         float4 PulledClip(float3 trueWS)
         {
@@ -93,7 +85,7 @@ Shader "Boat/Far Island"
                 Light light = GetMainLight();
                 float sunHere = CloudShadow(input.trueWS.xz);
                 half3 lit = light.color * (saturate(dot(n, light.direction)) * sunHere) + SampleSH(n);
-                return half4(AiredToward(DulledFar(input.color.rgb * lit, input.trueWS, 1.0 - input.color.a), input.trueWS), LeftHere(input.trueWS));
+                return half4(AiredToward(DulledFar(input.color.rgb * lit, input.trueWS, 1.0 - input.color.a), input.trueWS), _FarLeft);
             }
             ENDHLSL
         }
