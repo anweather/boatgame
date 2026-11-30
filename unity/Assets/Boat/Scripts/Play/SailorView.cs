@@ -61,6 +61,37 @@ public partial class Sailor
 
     void PlaceDrawnView()
     {
+        PlaceDrawnFrom();
+        if (robot != null) ShowOwnBody(ThirdPerson.BodyShown(Flying, ThirdPersonNow, DrawnFrom, view.transform.position, robot.transform.position));
+    }
+
+    Renderer[] ownBody;
+    UnityEngine.Rendering.ShadowCastingMode[] ownBodyShadows;
+    RobotBody ownBodyOf;
+    bool ownBodyShown = true;
+
+    void ShowOwnBody(bool on)
+    {
+        if (on == ownBodyShown && ownBodyOf == robot) return;
+        if (ownBodyOf != robot)
+        {
+            ownBodyOf = robot;
+            ownBody = robot.GetComponentsInChildren<Renderer>(true);
+            ownBodyShadows = System.Array.ConvertAll(ownBody, r => r.shadowCastingMode);
+        }
+        ownBodyShown = on;
+        for (int i = 0; i < ownBody.Length; i++)
+        {
+            var r = ownBody[i];
+            if (r == null) continue;
+            bool castsNone = ownBodyShadows[i] == UnityEngine.Rendering.ShadowCastingMode.Off;
+            r.shadowCastingMode = on || castsNone ? ownBodyShadows[i] : UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
+            r.forceRenderingOff = !on && castsNone;
+        }
+    }
+
+    void PlaceDrawnFrom()
+    {
         bool third = ThirdPersonNow;
         if (robot != null) robot.ShowsHead(third);
         var eye = view.transform;

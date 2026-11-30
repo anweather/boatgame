@@ -1,4 +1,4 @@
-// The third person view's plan (B244, ThirdPerson): behind and above the eyes along the look, pulled in short of what is in the way with room to spare, never through it, eased back out, kept over the sea, inside a hut's wall and under its wall top, and cut by a sail's cloth.
+// The third person view's plan (B244, ThirdPerson): behind and above the eyes along the look, pulled in short of what is in the way with room to spare, never through it, eased back out, kept over the sea, inside a hut's wall and under its wall top, and cut by a sail's cloth; flying, one's own body drawn only for a camera clear of it (P03).
 using NUnit.Framework;
 using UnityEngine;
 
@@ -65,5 +65,21 @@ public class ThirdPersonTests
         Assert.AreEqual(0.25f, ThirdPerson.GridCut(new Vector3(0.2f, 1f, -1f), new Vector3(0.2f, 1f, 3f), cloth, 2, 2), 1e-4f);
         Assert.AreEqual(float.PositiveInfinity, ThirdPerson.GridCut(new Vector3(3f, 1f, -1f), new Vector3(3f, 1f, 3f), cloth, 2, 2));
         Assert.AreEqual(float.PositiveInfinity, ThirdPerson.GridCut(new Vector3(0.2f, 1f, -3f), new Vector3(0.2f, 1f, -1f), cloth, 2, 2));
+    }
+
+    [Test]
+    public void FlyingTheBodyIsDrawnOnlyForACameraClearOfIt()
+    {
+        var eyes = new Vector3(0f, 20f, 0f);
+        var feet = eyes + new Vector3(0f, 0f, -1.62f);
+        var behindAndOver = ThirdPerson.Wanted(eyes, Quaternion.identity);
+        Assert.IsTrue(ThirdPerson.BodyShown(true, true, behindAndOver, eyes, feet));
+        Assert.IsFalse(ThirdPerson.BodyShown(true, false, eyes, eyes, feet));
+        Assert.IsFalse(ThirdPerson.BodyShown(true, true, eyes + new Vector3(0.1f, 0.2f, -0.8f), eyes, feet));
+        Assert.IsTrue(ThirdPerson.BodyShown(false, false, eyes, eyes, feet));
+        Assert.IsTrue(ThirdPerson.BodyShown(false, true, eyes + new Vector3(0f, 0f, -0.8f), eyes, feet));
+        Assert.AreEqual(1f, ThirdPerson.OffTheBody(feet - new Vector3(0f, 0f, 1f), eyes, feet), 1e-4f);
+        Assert.AreEqual(0.5f, ThirdPerson.OffTheBody(eyes + new Vector3(0f, 0.5f, -1f), eyes, feet), 1e-4f);
+        Assert.AreEqual(0.3f, ThirdPerson.OffTheBody(eyes + new Vector3(0.3f, 0f, 0f), eyes, eyes), 1e-4f);
     }
 }
