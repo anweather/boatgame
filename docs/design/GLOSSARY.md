@@ -606,6 +606,11 @@ and the sailing word follows once in brackets.
 : Esc or Start: go on, play together, save, load, settings, keys, quit. The
   one place the game puts words on the screen, and few of them.
 
+**Meteor charm**
+: A small glowing orange stone a hand holds to cast a meteor (D41, D7; the user, 2026-11-29): looked at and taken
+  with a closed hand, it shows where the look meets the sea or the ground as a ring the burst's size, and the other,
+  empty hand closing casts the meteor there. One is laid at the start, by the player.
+
 **Meteor strike** (a strike), its **burst** and **blow**
 : Where a cast meteor lands and what it does there, past the chemistry cells (D41, the module `strike`): the rock falls
   from the sky onto a point fixed in the world, and what lies there when it lands decides, a boat (the caster's own if

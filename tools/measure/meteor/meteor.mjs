@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// A meteor cast in play (D41), checked in the open Editor's Play mode on a flat sea: one cast from the raft into the sea ahead of her (the rock falling for the spell's fall, the splash, the steam, the ring wave), the raft's rise as the ring passes under her against the ring's own height there and its arrival against RingWave.ArrivesAt; one cast from the eyes where the look meets the sea (Meteors.CastAtLook, the dev cast); one onto the raft herself (the blow on her hull, a smaller ring); one onto the home island's ground (the burst, the cells' cast waiting). With --pictures <folder>: the rock falling, the splash, the steam and the ring, and the ring with the raft on it.
+// A meteor cast in play (D41), checked in the open Editor's Play mode on a flat sea: the meteor charm laid on the raft at the start, taken by looking at it and closing a hand, its aim ring on the sea, a cast by closing the other hand (one at a time) and the charm laid again on letting go; one cast from the raft into the sea ahead of her (the rock falling for the spell's fall, the splash, the steam, the ring wave), the raft's rise as the ring passes under her against the ring's own height there and its arrival against RingWave.ArrivesAt; one cast from the eyes where the look meets the sea (Meteors.CastAtLook, the dev cast); one onto the raft herself (the blow on her hull, a smaller ring); one onto the home island's ground (the burst, the cells' cast waiting). With --pictures <folder>: the rock falling, the splash, the steam and the ring, and the ring with the raft on it.
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import * as editor from '../../lib/editor.mjs';
@@ -48,6 +48,7 @@ const base = Number(await ev('return m.Landed;'));
 const [tps, fallTicks] = numbers(await ev(`return m.Play.Spell.TicksPerSecond + " " + m.Play.Spell.FallTicks;`));
 let landings = 0;
 const landing = (every = 100) => editor.until(`return Meteors.Instance.Landed >= ${base + ++landings};`, { seconds: 20, every });
+
 await wait(6000);
 let hit = '', hitBefore = '', tries = 0;
 while (tries < 6 && !hit.startsWith('Boat')) {
@@ -73,7 +74,44 @@ if (pictures) {
   await picture('0-boat-hit-ring');
   await unview();
 }
-await wait(20000);
+await wait(12000);
+await editor.until('return MeteorCharm.Instance != null && MeteorCharm.Instance.Laid;', { seconds: 30 });
+const charm = (code) => ev(`var c = MeteorCharm.Instance; var s = Sailor.Mine; ${code}`);
+const laid = await charm('return c.transform.parent != null ? c.transform.parent.name : "none";');
+check(laid === 'Log raft', `the meteor charm is laid at the start on the deck she starts on: ${laid}`);
+await charm('var at = c.transform; s.TestLook(() => at.position); return 1;');
+await wait(1500);
+await picture('6-charm-on-the-deck');
+const lookedAtCharm = await charm('return c.LookedAt + " " + (s.LookingAt == null);');
+await charm('s.TestHands(false, true); return 1;');
+await wait(600);
+const inHand = await charm('return c.Hand.ToString();');
+check(lookedAtCharm === 'True True' && inHand === '1', `looked at within reach, a closed right hand takes it (looked at ${lookedAtCharm}, in hand ${inHand})`);
+const [seaX, seaZ] = numbers(await charm('var r = Raft(); var p = r.transform.position + r.transform.forward * 35f; s.TestLook(() => new UnityEngine.Vector3(p.x, 0f, p.z)); s.TestHands(false, true); return F(p.x) + " " + F(p.z);'));
+await wait(1500);
+const aim = numbers(await charm('return (c.Aiming ? 1 : 0) + " " + F(c.AimAt.x) + " " + F(c.AimAt.z) + " " + F((c.AimAt - UnityEngine.Camera.main.transform.position).magnitude);'));
+check(aim[0] === 1 && aim[3] > 25 && aim[3] < 50, `holding it, the look's point on the sea shows as the burst's ring, ${aim[3].toFixed(1)} m off`);
+await picture('7-charm-aim-ring');
+await charm('s.TestHands(true, true); return 1;');
+await wait(900);
+await picture('8-charm-cast-rock');
+await charm('s.TestHands(false, true); return 1;');
+await wait(300);
+await charm('s.TestHands(true, true); return 1;');
+await wait(300);
+const casts = await charm('return c.Casts.ToString();');
+check(casts === '1', `closing the empty left hand casts it there, once: a second close while it falls casts nothing (${casts} cast)`);
+await landing(50);
+const charmStrike = await ev(`var s = m.LastStrike; var c = MeteorCharm.Instance; double dx = s.X - c.CastAt.x, dz = s.Z - c.CastAt.z; return s.On + " " + F(System.Math.Sqrt(dx * dx + dz * dz));`);
+check(charmStrike.startsWith('Sea') && Number(charmStrike.split(' ')[1]) < 0.01, `it lands in the sea where the ring showed as it was cast: ${charmStrike}`);
+await wait(1500);
+await picture('9-charm-splash');
+await charm('s.TestHands(false, false); return 1;');
+await wait(800);
+const letGo = await charm('return c.Hand + " " + (c.transform.parent != null ? c.transform.parent.name : "none");');
+check(letGo === '-1 Log raft', `opening the hand lays it on the deck: ${letGo}`);
+await charm('s.TestLook(() => null); return 1;');
+await wait(15000);
 const [aimX, aimY, aimZ] = numbers(await ev(`var r = Raft(); var p = r.transform.position + r.transform.forward * 26f + r.Body.linearVelocity * 7f; return F(p.x) + " " + F(Meteors.SeaAt(p.x, p.z)) + " " + F(p.z);`));
 if (pictures) await view(aimX, aimZ, 90, 8, 40);
 const [castTick, landsAt] = numbers(await ev(`var r = Raft(); var f = m.Cast(r.transform.position, new UnityEngine.Vector3(${aimX}f, 0f, ${aimZ}f)); return f.Cast.Tick + " " + f.Fall.LandsAt;`));

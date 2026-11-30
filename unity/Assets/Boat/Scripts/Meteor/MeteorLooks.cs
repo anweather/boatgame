@@ -16,6 +16,19 @@ public static class MeteorLooks
 
     static Material Flame => flame != null ? flame : flame = new Material(Named(true)) { name = "Meteor flame", hideFlags = HideFlags.DontSave };
 
+    static Material charm;
+
+    public static Material CharmMaterial
+    {
+        get
+        {
+            if (charm != null) return charm;
+            charm = new Material(Flame) { name = "Meteor charm", hideFlags = HideFlags.DontSave };
+            charm.SetColor("_Tint", new Color(1f, 0.42f, 0.1f, 1f));
+            return charm;
+        }
+    }
+
     static Material Smoke => smoke != null ? smoke : smoke = new Material(Named(false)) { name = "Meteor steam", hideFlags = HideFlags.DontSave };
 
     public static GameObject Rock(Transform under)
@@ -26,7 +39,7 @@ public static class MeteorLooks
         rock.transform.SetParent(under, false);
         rock.transform.localScale = Vector3.one * RockSize;
         var drawn = rock.GetComponent<MeshRenderer>();
-        drawn.sharedMaterial = Flame;
+        drawn.sharedMaterial = CharmMaterial;
         drawn.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         var glow = rock.AddComponent<Light>();
         glow.type = LightType.Point;

@@ -65,18 +65,21 @@ public class Meteors : MonoBehaviour
         if (eyes == null) return null;
         var from = eyes.transform.position;
         var look = eyes.transform.forward;
-        double groundAlong = double.NaN;
-        var hits = Physics.RaycastAll(from, look, (float)MeteorAim.Farthest, ~0, QueryTriggerInteraction.Ignore);
-        float nearest = float.MaxValue;
-        foreach (var hit in hits)
-            if (hit.distance > 0.6f && hit.distance < nearest) nearest = hit.distance;
-        if (nearest < float.MaxValue) groundAlong = nearest;
+        double groundAlong = GroundAlong(from, look);
         if (!MeteorAim.Point((from.x, from.y, from.z), (look.x, look.y, look.z), (x, z) => SeaAt(x, z), groundAlong, out var point, out _))
         {
             Debug.Log("METEOR the look meets neither the sea nor the ground: no cast");
             return null;
         }
         return Cast(from, new Vector3((float)point.x, (float)point.y, (float)point.z));
+    }
+
+    public static double GroundAlong(Vector3 from, Vector3 look)
+    {
+        double along = double.NaN;
+        foreach (var hit in Physics.RaycastAll(from, look, (float)MeteorAim.Farthest, ~0, QueryTriggerInteraction.Ignore))
+            if (hit.distance > 0.6f && (double.IsNaN(along) || hit.distance < along) && hit.collider.GetComponentInParent<Boat>() == null && (Crews.Here == null || !hit.transform.IsChildOf(Crews.Here.transform))) along = hit.distance;
+        return along;
     }
 
     void Place(MeteorFlight flight, double tick)
