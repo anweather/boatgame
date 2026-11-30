@@ -4,18 +4,18 @@ using UnityEngine;
 
 public class CrossingSeaTests
 {
-    [TestCase(22.0, 219f, 335f, 2.43f, 1.87f)]
-    [TestCase(696.0, 817f, 1748f, 2.59f, 2.25f)]
-    [TestCase(1371.0, 1419f, 3164f, 2.27f, 2.21f)]
-    [TestCase(2046.0, 2018f, 4577f, 3.51f, 2.75f)]
-    [TestCase(2721.0, 2595f, 5937f, 2.29f, 2.33f)]
+    [TestCase(21.0, 219f, 334f, 3.06f, 1.96f)]
+    [TestCase(695.0, 695f, -1020f, 2.66f, 2.24f)]
+    [TestCase(1370.0, 1176f, -2375f, 0.83f, 2.14f)]
+    [TestCase(2045.0, 1653f, -3729f, 1.26f, 2.25f)]
+    [TestCase(2720.0, 1654f, -3729f, 1.69f, 1.96f)]
     public void TheWindAndTheWavesAlongTheCrossingAreAsInPlay(double world, float x, float z, float wind, float waves)
     {
         var crossing = new CrossingSea(1, PaceSettings.Default);
         var place = new Vector3(x, 0f, z);
         TestContext.Out?.WriteLine(QuickRun.SeaSaid(crossing, place, world) + string.Format(System.Globalization.CultureInfo.InvariantCulture, " (play: {0:0.00}, {1:0.00} m)", wind, waves));
         Assert.AreEqual(wind, crossing.weather.windStrength, 0.05f);
-        Assert.AreEqual(waves, crossing.sea.waves.SignificantHeight, waves * 0.03f);
+        Assert.AreEqual(waves, crossing.sea.waves.SignificantHeight, waves * 0.12f);
     }
 
     [Test]

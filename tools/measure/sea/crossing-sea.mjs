@@ -47,7 +47,7 @@ try {
   const play = [];
   const w0 = Number(await ev('return GameClock.World.ToString("R", inv);'));
   for (const [i, [name, at]] of points.entries()) {
-    await ev(`var by = ${w0 + (leg * i) / (points.length - 1)} - GameClock.World; if (by > 0) GameClock.Ahead += by; return 1;`);
+    await ev(`var by = ${w0 + (leg * i) / (points.length - 1)} - GameClock.World; if (by > 0) GameClock.MoveAhead(by); return 1;`);
     await ev(`var r = Canoe(); var a = ${at}; var b = Castaway.ForestLanding(seed); var way = b - a; way.y = 0f; var q = r.Floating(sea, a); c.Place(r, q, UnityEngine.Quaternion.LookRotation(way.normalized, up)); r.LayOnSeaAgain(); r.MakeFast(null, 0f); r.Anchor.Stow(); r.row = 0f; return 1;`);
     await wait(4000);
     const off = Number(await ev(`var a = ${at}; var q = Canoe().transform.position; return UnityEngine.Vector2.Distance(new UnityEngine.Vector2(a.x, a.z), new UnityEngine.Vector2(q.x, q.z)).ToString("0.0", inv);`));

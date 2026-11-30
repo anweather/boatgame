@@ -191,7 +191,7 @@ public sealed class IslandPlan
         }
     }
 
-    public const float ForestAway = 6000f, ForestBearing = 25f, ForestClear = 2000f, ForestHalf = 600f;
+    public const float ForestAway = 6000f, ForestBearing = 160f, ForestClear = 2000f, ForestHalf = 600f;
 
 
     public static Vector2 Compass(float bearing) => new Vector2(Mathf.Sin(bearing * Mathf.Deg2Rad), Mathf.Cos(bearing * Mathf.Deg2Rad));

@@ -7,7 +7,7 @@ using UnityEngine;
 public class ChartTests
 {
     const int Seed = 1;
-    const string Golden = "A0D6F0CE7F78E837";
+    const string Golden = "3E942116E96B6BFD";
 
     [SetUp]
     public void Squares() => MadeIslands.Stop();

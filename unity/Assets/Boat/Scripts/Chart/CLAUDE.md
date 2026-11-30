@@ -148,7 +148,7 @@ an island seen from afar drawn nameless; a wide sheet, 4 by 3, held in both hand
   least size, on a voyage's chart and the whole chart; a name only once learned (the wreck cay walked but nameless,
   home named by its village, a glimpsed island nameless until heard, a name heard of an unseen island written once it
   is seen and never growing the span, a name for open sea naming nothing, any order of hearing the same name); the
-  sheet 4 by 3; the same voyage gives the same saved text twice and the text this voyage gave (a hash, `A0D6F0CE7F78E837`
+  sheet 4 by 3; the same voyage gives the same saved text twice and the text this voyage gave (a hash, `3E942116E96B6BFD` since W17 moved the forest island to 160 degrees, `A0D6F0CE7F78E837`
   on Linux in H12; H10's hash was given alike on the PC and on Linux); every eye in any order gives the same chart; a saved
   chart reads back to the same text, box, track and span, with its names learned, an empty one is a new chart, a
   version 1 one reads with a raft's day, a newer one is refused and a broken one will not read; a

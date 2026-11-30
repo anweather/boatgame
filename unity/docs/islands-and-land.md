@@ -71,12 +71,15 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
 - **The forest island (B147; GLOSSARY: forest island).** `IslandPlan.Forest(seed)`, one plan a seed, kept (as
   `Wreck`): kind `IslandKind.Tall`, its ground made by `TallLand` (the same file), which `Shape` hands it to; no flax
   (`Flax.Grows` wants `High`), no palms, no reef, no land or sea breeze yet (`LandAndSeaBreeze.Share` gives a new kind
-  0). **Its place, fixed by rule:** its middle `ForestAway` (6 km) from the village's dock head on `ForestBearing` (25,
-  north-north-east, so the crossing passes the wreck island 650 m out), the same for every seed. The bearing is the
+  0). **Its place, fixed by rule:** its middle `ForestAway` (6 km) from the village's dock head on `ForestBearing` (160,
+  south-south-east, since W17: 25 before, north-north-east, past the wreck island 650 m out, placed for the early wind
+  before the wind belts; home lies in a return belt, the user's ruling of 2026-11-29), the same for every seed. The bearing is the
   rule's answer for seed 1 (as `WreckBearing` was): of the bearings 5 degrees apart whose first kilometre from the dock
   stays off the home island's land, those whose swell (`SeaWaves.FarSwell`) never comes within 30 degrees of dead ahead
   or astern over the world's first 12 hours, the one with the most of the dock's wind (by strength, `WeatherAhead`)
-  45 to 135 degrees off: a reach both ways, 0.67 of those hours, the swell never nearer than 30 degrees.
+  45 to 135 degrees off: a reach both ways, 0.96 of those hours in the belts' wind (0.91 at 155, the bearing W16 found
+  before the island stood there: the squares' islands are kept 2 km clear of it, so its new place changes which of them stand
+  near, and their breezes turn the dock's wind), the swell never nearer than 62 degrees.
   **Its shape:** in its own frame, `along` its length and `weather` (toward `-WeatherCells.Steering`, as
   `GroundLayers.WeatherFrom`) across it, an oval 900 by 500 m (`TallLand.Long`, `Wide`, a shore ragged by noise); a
   ridge `RidgeOff` toward the weather with a peak `Peak` (150 m) on it, gullied; on the weather side the shore is a
