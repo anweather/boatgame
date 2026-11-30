@@ -85,6 +85,31 @@ public static class LevelTool
 
     static string Where(CityPlan plan, Vector2 p) => $"{p.x - plan.market.x:0},{p.y - plan.market.y:0}";
 
+    static void Hooks(StringWriter w, CityPlan plan)
+    {
+        int atGates = 0, endsBack = 0;
+        var said = new List<string>();
+        foreach (var s in plan.streets)
+        {
+            var p = s.way.points;
+            for (int i = 1; i + 1 < p.Count; i++)
+            {
+                var a = new Vector2(p[i].x - p[i - 1].x, p[i].z - p[i - 1].z);
+                var b = new Vector2(p[i + 1].x - p[i].x, p[i + 1].z - p[i].z);
+                if (a.sqrMagnitude < 1e-4f || b.sqrMagnitude < 1e-4f) continue;
+                float turn = Vector2.Angle(a, b);
+                var at = new Vector2(p[i].x, p[i].z);
+                bool nearGate = plan.wall != null && plan.wall.gates.Any(g => (g.at - at).magnitude <= GateWithin);
+                if (turn > GateTurn && nearGate) { atGates++; if (said.Count < 6) said.Add($"{Name(s)} {turn:0} deg at {Where(plan, at)} by a gate"); }
+                if (turn > EndTurn && (i == 1 || i + 2 == p.Count)) { endsBack++; if (said.Count < 6) said.Add($"{Name(s)} its end {turn:0} deg back at {Where(plan, at)}"); }
+            }
+        }
+        w.WriteLine($"  streets turning back over {GateTurn:0} deg within {GateWithin:0} m of a gate: {atGates}; ends doubling back over {EndTurn:0} deg (a first or last piece): {endsBack}");
+        foreach (var x in said) w.WriteLine($"  turned: {x}");
+    }
+
+    public const float GateTurn = 90f, GateWithin = 40f, EndTurn = 120f;
+
     static void Wet(StringWriter w, Laid l, CityPlan plan)
     {
         float line = (plan.reach > float.NegativeInfinity ? plan.reach : 0f) + WetOver;
@@ -148,6 +173,7 @@ public static class LevelTool
             foreach (var kv in l.level.worst.OrderByDescending(kv => kv.Value.by).Take(5)) w.WriteLine($"  tilt {kv.Value.by:0.0} deg: {Name(kv.Key)} {kv.Key.Length:0} m at {Where(plan, kv.Value.at)}");
             foreach (var g in l.level.above.GroupBy(a => a.street).OrderByDescending(g => g.Count()).Take(8)) w.WriteLine($"  ground above: {Name(g.Key)} {g.Count()} points, the most {g.Max(a => a.by):0.00} m at {Where(plan, g.OrderByDescending(a => a.by).First().at)}; its steepest piece 1 in {1f / Mathf.Max(1e-3f, Steepest(g.Key)):0.0}{(StreetBeds.Held(plan, g.Key) ? ", held (the waterfront's or the island's)" : "")}");
             Wet(w, l, plan);
+            if (l == now) Hooks(w, plan);
             int cliff = l.level.above.Count(a => Steepest(a.street, a.at) > StreetBeds.CarriedSlope);
             w.WriteLine($"  ground above on a stretch of street steeper than 1 in 1 (within 8 m): {cliff} points of {l.level.above.Count}; streets with such a stretch {plan.streets.Count(x => x.level && Steepest(x) > StreetBeds.CarriedSlope)}");
             w.WriteLine($"  edges over 0.3 m above their ground on no other street: {l.level.sides.Count} points (about {l.level.sides.Count * CityStreetLevel.SampleEvery:0} m), the most {Most(l.level.sides):0.00} m; over 1 m {l.level.sides.Count(x => x.by > 1f)}");
