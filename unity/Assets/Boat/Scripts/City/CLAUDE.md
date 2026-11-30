@@ -49,7 +49,10 @@ islandmaker boats talk goals` (talk and goals for its people, C57); `menu` uses 
 - **Street signs:** each of the plan's street-corner signs (both ends of every signed street) a post 0.6 m beside the
   street and 2 m in from its end, a board across the way lettered on both faces with the street's name (`TextMesh`, in
   the scene's own "City letters" material: URP's unlit, clipped by the font's alpha and its back culled, as the font's
-  own material draws through the board).
+  own material draws through the board). Since C86 the letters stand `CityHouses.LettersOff` (3 cm) off each face of the
+  board (`BoardThick` 5 cm; 5 mm off before): a great city lies far from the world's middle (Mawas at 101 km), where a
+  position is held to about 8 mm, and the board hid letters at some distances ("Pos Stree:" at 3 m).
+  `node tools/measure/city/sign-distance.mjs <folder>` pictures one sign from 2 to 40 m.
 - **No speckle on the near ground (F35):** the land's shader takes a steep face's normal from the change of the place
   from one pixel to the next; far from the world's middle that change is lost in the place's own precision, so close to
   the eye flat ground lit only by the sky one pixel in seventy (the user: "black-and-white speckling ... static ... only

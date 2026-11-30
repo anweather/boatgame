@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The city's buildings and street signs drawn (C39): CityBlocks' walls, roofs and doors as three meshes in the city's own colours (its walls' and roofs' materials as its own looks colour them, CityLooks.ColourOf; the kit's stone, thatch and doorway looks painted so), drawn from both sides, a box collider a walled block (an open one's posts are not solid), and a building made to be entered (C59) its shell's boxes and door ramps (CityBlocks.held) on one object a building, at its corner and turn; and a name sign at each end of every main and side street (the plan's street-corner signs, CitySign "street corner"): a post SignBeside the street and SignIn from its end (C71: never on another street, SignClear off its edge, OnAStreet: tried on the street's other side, then SignIn farther in at a time to SignFarthestIn, else left out; one stood in the main street's way at a corner and stopped the scripted walk in Mawas), a board across the way one walks lettered on both faces with the street's name, readable from 10 m (the scene's own letters material, which hides the far face's letters behind the board; the font's own draws through it, mirrored). The buildings from their recipes are drawn in tiles of BonesTile metres, each a near mesh with the bones round (KitMesh's bones) while the tile stands over BonesNearOver of the screen's height and a far one with the bones as their boxes (plainBones) and no rooms' floors (leavesWithin, C59) to BonesFarOver; their door leaves not in either (C64: each a body of its own on its hinge, City/Game/CityIndoorsShown) (C49: a city of round bones is 1.25 million triangles), without the pieces laid between and before the buildings (C53: the fences, walls, racks, lines, middens, plants, play things and the quay's goods, a recipe of the furniture's role; thinned counts their solids), which are a pixel or two past the near mesh's reach.
+// The city's buildings and street signs drawn (C39): CityBlocks' walls, roofs and doors as three meshes in the city's own colours (its walls' and roofs' materials as its own looks colour them, CityLooks.ColourOf; the kit's stone, thatch and doorway looks painted so), drawn from both sides, a box collider a walled block (an open one's posts are not solid), and a building made to be entered (C59) its shell's boxes and door ramps (CityBlocks.held) on one object a building, at its corner and turn; and a name sign at each end of every main and side street (the plan's street-corner signs, CitySign "street corner"): a post SignBeside the street and SignIn from its end (C71: never on another street, SignClear off its edge, OnAStreet: tried on the street's other side, then SignIn farther in at a time to SignFarthestIn, else left out; one stood in the main street's way at a corner and stopped the scripted walk in Mawas), a board across the way one walks lettered on both faces with the street's name, readable from 10 m, the letters LettersOff (3 cm) off each face (C86: 5 mm before, under the world's own precision at a city 100 km out, so the board hid them at some distances) (the scene's own letters material, which hides the far face's letters behind the board; the font's own draws through it, mirrored). The buildings from their recipes are drawn in tiles of BonesTile metres, each a near mesh with the bones round (KitMesh's bones) while the tile stands over BonesNearOver of the screen's height and a far one with the bones as their boxes (plainBones) and no rooms' floors (leavesWithin, C59) to BonesFarOver; their door leaves not in either (C64: each a body of its own on its hinge, City/Game/CityIndoorsShown) (C49: a city of round bones is 1.25 million triangles), without the pieces laid between and before the buildings (C53: the fences, walls, racks, lines, middens, plants, play things and the quay's goods, a recipe of the furniture's role; thinned counts their solids), which are a pixel or two past the near mesh's reach.
 public static class CityHouses
 {
     public const float BonesTile = 64f, BonesNearOver = 0.25f, BonesFarOver = 0.004f;
-    public const float SignBeside = 0.6f, SignIn = 2f, SignHigh = 2.4f, BoardLeast = 1.2f, LetterWide = 0.17f, BoardHigh = 0.45f, Letters = 0.045f;
+    public const float SignBeside = 0.6f, SignIn = 2f, SignHigh = 2.4f, BoardLeast = 1.2f, LetterWide = 0.17f, BoardHigh = 0.45f, Letters = 0.045f, BoardThick = 0.05f, LettersOff = 0.03f;
 
     public static Color ColourOf(CityPlan plan, string entry, Color otherwise)
     {
@@ -311,14 +311,14 @@ public static class CityHouses
         Object.Destroy(board.GetComponent<Collider>());
         board.transform.SetParent(post, false);
         board.transform.localPosition = new Vector3(-wide * 0.5f + 0.05f, SignHigh, 0f);
-        board.transform.localScale = new Vector3(wide, BoardHigh, 0.05f);
+        board.transform.localScale = new Vector3(wide, BoardHigh, BoardThick);
         var plank = KitPaints.Of("WornPlank");
         if (plank != null) board.GetComponent<MeshRenderer>().sharedMaterial = plank;
         for (int face = 0; face < 2; face++)
         {
             var t = new GameObject("Lettering").AddComponent<TextMesh>();
             t.transform.SetParent(post, false);
-            t.transform.localPosition = new Vector3(-wide * 0.5f + 0.05f, SignHigh, face == 0 ? -0.03f : 0.03f);
+            t.transform.localPosition = new Vector3(-wide * 0.5f + 0.05f, SignHigh, (face == 0 ? -1f : 1f) * (BoardThick * 0.5f + LettersOff));
             t.transform.localRotation = Quaternion.Euler(0f, face == 0 ? 0f : 180f, 0f);
             t.font = font;
             t.fontSize = 64;
