@@ -99,6 +99,18 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     public void SwitchSound(int kind) => SwitchSoundRpc(kind);
     public void Deed(int deed, float hour, Vector2 place) => DeedRpc(deed, hour, place);
 
+    public void Meteor(Vector3 from, Vector3 aim, long tick, int landedOn, ulong boat)
+    {
+        if (IsServer) MeteorRpc(from, aim, tick, landedOn, boat);
+        else MeteorAskRpc(from, aim, tick, landedOn, boat);
+    }
+
+    [Rpc(SendTo.Server)]
+    public void MeteorAskRpc(Vector3 from, Vector3 aim, long tick, int landedOn, ulong boat) => MeteorRpc(from, aim, tick, landedOn, boat);
+
+    [Rpc(SendTo.Everyone)]
+    public void MeteorRpc(Vector3 from, Vector3 aim, long tick, int landedOn, ulong boat) => Meteors.Heard(from, aim, tick, landedOn, boat);
+
     [Rpc(SendTo.Server)]
     public void StrikeRpc()
     {

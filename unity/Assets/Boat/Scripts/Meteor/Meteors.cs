@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 
-// The meteors in play (D41): made the first time one is cast (Meteors.Here), so nothing of it runs in a game where none is. A cast (Cast, or CastAtLook from the eyes, D7: where the look meets the sea or the ground) falls for the spell's fall (MeteorFall, seen: D24) and lands as MeteorPlay resolves it against what lies there now (MeteorTargets): into the sea a splash, steam and a ring wave the hulls ride (SeaHeightSources); onto a boat the blow on her hull at its point and a smaller ring; on land the burst alone, the chemistry cells' CellsCast waiting until the cells are in play. The heat goes to NoPatchesYet until D38's patches. Alone only for now: in a session the keeper would resolve it and send the strike (METEOR lines say so). METEOR lines in the log.
+// The meteors in play (D41): made the first time one is cast (Meteors.Here), so nothing of it runs in a game where none is. A cast (Cast, or CastAtLook from the eyes, D7: where the look meets the sea or the ground) falls for the spell's fall (MeteorFall, seen: D24) and lands as MeteorPlay resolves it against what lies there now (MeteorTargets): into the sea a splash, steam and a ring wave the hulls ride (SeaHeightSources); onto a boat the blow on her hull at its point and a smaller ring; on land the burst alone, the chemistry cells' CellsCast waiting until the cells are in play. The heat goes to NoPatchesYet until D38's patches. Playing together (D19) a cast goes to every peer (Shared.Send.Meteor) and each draws its fall; the keeper, the domain's wave master, alone resolves it and sends what it landed on and the boat's id, from which every other peer rebuilds the same strike (MeteorPlay.Rebuilt); the blow is the keeper's, who runs the boats. METEOR lines in the log.
 public class Meteors : MonoBehaviour
 {
     public static Meteors Instance { get; private set; }
@@ -49,16 +49,51 @@ public class Meteors : MonoBehaviour
 
     public static double GroundYAt(double x, double z) => MeteorTargets.OverLand(x, z, out float ground) ? ground : SeaAt(x, z);
 
+    public const int CastSent = -1;
+
     public MeteorFlight Cast(Vector3 from, Vector3 aim, int charge = 1)
     {
         long tick = Play.TickAt(GameClock.World);
-        var flight = Play.Cast(new MeteorCast(from.x, from.z, aim.x, aim.z, tick, charge), GroundYAt);
-        if (!Shared.Keeper) Debug.Log("METEOR cast by a crew member: not sent to the keeper yet, played here alone");
-        Debug.Log($"METEOR cast at tick {tick} from ({from.x:0.0}, {from.z:0.0}) at ({aim.x:0.0}, {aim.z:0.0}): lands at ({flight.Fall.ToX:0.0}, {flight.Fall.ToZ:0.0}) at tick {flight.Fall.LandsAt}{(flight.Short ? ", short" : "")}");
+        if (Shared.Together)
+        {
+            Shared.Send.Meteor(from, aim, tick, CastSent, 0);
+            Debug.Log($"METEOR cast at tick {tick} from ({from.x:0.0}, {from.z:0.0}) at ({aim.x:0.0}, {aim.z:0.0}): sent to every peer");
+            return null;
+        }
+        return Fly(new MeteorCast(from.x, from.z, aim.x, aim.z, tick, charge));
+    }
+
+    MeteorFlight Fly(MeteorCast cast)
+    {
+        var flight = Play.Cast(cast, GroundYAt);
+        Debug.Log($"METEOR cast at tick {cast.Tick} from ({cast.FromX:0.0}, {cast.FromZ:0.0}) at ({cast.AimX:0.0}, {cast.AimZ:0.0}): lands at ({flight.Fall.ToX:0.0}, {flight.Fall.ToZ:0.0}) at tick {flight.Fall.LandsAt}{(flight.Short ? ", short" : "")}");
         rocks[flight] = MeteorLooks.Rock(transform);
         Place(flight, Play.TickAt(GameClock.World));
         return flight;
     }
+
+    public static void Heard(Vector3 from, Vector3 aim, long tick, int on, ulong boat)
+    {
+        if (!Application.isPlaying) return;
+        Here.Hear(new MeteorCast(from.x, from.z, aim.x, aim.z, tick), on, boat);
+    }
+
+    void Hear(MeteorCast cast, int on, ulong boat)
+    {
+        Heards++;
+        if (on == CastSent)
+        {
+            Fly(cast);
+            return;
+        }
+        if (Shared.Keeper) return;
+        var targets = MeteorTargets.Now();
+        var strike = Play.Rebuilt(cast, (StrikeOn)on, targets.IdOfShared(boat));
+        Debug.Log($"METEOR heard from the keeper: landed on {strike.On} at tick {strike.LandsAt}");
+        Show(strike, targets);
+    }
+
+    public int Heards { get; private set; }
 
     public MeteorFlight CastAtLook(Camera eyes)
     {
@@ -95,10 +130,19 @@ public class Meteors : MonoBehaviour
         double world = GameClock.World;
         double tick = world * Play.Spell.TicksPerSecond;
         foreach (var flight in Play.Flying) Place(flight, tick);
-        if (Play.Flying.Count > 0)
+        if (Play.Flying.Count > 0 && Shared.Keeper)
         {
             var targets = MeteorTargets.Now();
-            foreach (var strike in Play.Land(Play.TickAt(world), targets)) Show(strike, targets);
+            var landed = Play.Land(Play.TickAt(world), targets);
+            for (int i = 0; i < landed.Count; i++)
+            {
+                Show(landed[i], targets);
+                if (!Shared.Together) continue;
+                var cast = Play.LandedCasts[i];
+                var struck = landed[i].On == StrikeOn.Boat ? targets.BoatOf(landed[i].Boat) : null;
+                ulong id = struck != null && struck.Shared != null ? struck.Shared.Id : 0;
+                Shared.Send.Meteor(new Vector3((float)cast.FromX, 0f, (float)cast.FromZ), new Vector3((float)cast.AimX, 0f, (float)cast.AimZ), cast.Tick, (int)landed[i].On, id);
+            }
         }
         if (rocks.Count > Play.Flying.Count)
             foreach (var gone in new List<MeteorFlight>(rocks.Keys))

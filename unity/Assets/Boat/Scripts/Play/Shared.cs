@@ -29,6 +29,7 @@ public interface ISharedWorld
     void Switch(int kind);
     void SwitchSound(int kind);
     void Deed(int deed, float hour, Vector2 place);
+    void Meteor(Vector3 from, Vector3 aim, long tick, int landedOn, ulong boat);
 }
 
 public sealed class Alone : ISharedWorld
@@ -62,6 +63,7 @@ public sealed class Alone : ISharedWorld
     public void Switch(int kind) { }
     public void SwitchSound(int kind) { }
     public void Deed(int deed, float hour, Vector2 place) { }
+    public void Meteor(Vector3 from, Vector3 aim, long tick, int landedOn, ulong boat) { }
 }
 
 public static class Shared

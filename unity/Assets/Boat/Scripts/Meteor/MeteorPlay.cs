@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-// The meteors cast in play (D41), as plain sums: each cast is held as a fall onto its landing point (the reach applied, MeteorStrike.Landing) until its landing tick, then resolved against what lies there at that tick (MeteorStrike.Resolve with the host's IStrikeTargets) and handed back for the host to show: a ring wave into the sea, a splash, steam, the blow on a boat. A boat's heat goes to an IStrikeHeat, the patches' when they come (D38); until then NoPatchesYet takes it and keeps the sum.
+// The meteors cast in play (D41), as plain sums: each cast is held as a fall onto its landing point (the reach applied, MeteorStrike.Landing) until its landing tick, then resolved against what lies there at that tick (MeteorStrike.Resolve with the host's IStrikeTargets) and handed back for the host to show: a ring wave into the sea, a splash, steam, the blow on a boat. A boat's heat goes to an IStrikeHeat, the patches' when they come (D38); until then NoPatchesYet takes it and keeps the sum. Playing together (D19) the keeper alone resolves a strike and sends what it landed on; every other peer rebuilds it from that (Rebuilt, against HeardTargets: the boat named holding the point, or the ground the keeper said), which gives the same ring wave, splash and steam, as they are sums of the landing point and tick alone.
 public interface IStrikeHeat
 {
     void Heat(int boat, int patch, double amount);
@@ -48,6 +48,8 @@ public sealed class MeteorPlay
 
     public IReadOnlyList<MeteorFlight> Flying => flying;
 
+    public readonly List<MeteorCast> LandedCasts = new List<MeteorCast>();
+
     public long TickAt(double world) => (long)System.Math.Floor(world * Spell.TicksPerSecond);
 
     public MeteorFlight Cast(MeteorCast cast, System.Func<double, double, double> groundY)
@@ -58,9 +60,29 @@ public sealed class MeteorPlay
         return flight;
     }
 
+    public MeteorFlight Heard(MeteorCast cast)
+    {
+        for (int i = 0; i < flying.Count; i++)
+        {
+            var f = flying[i].Cast;
+            if (f.Tick != cast.Tick || f.FromX != cast.FromX || f.FromZ != cast.FromZ || f.AimX != cast.AimX || f.AimZ != cast.AimZ) continue;
+            var found = flying[i];
+            flying.RemoveAt(i);
+            return found;
+        }
+        return null;
+    }
+
+    public MeteorStrike Rebuilt(MeteorCast cast, StrikeOn on, int boat)
+    {
+        Heard(cast);
+        return MeteorStrike.Resolve(cast, Spell, Rules, new HeardTargets(on, boat));
+    }
+
     public List<MeteorStrike> Land(long tick, IStrikeTargets targets)
     {
         var landed = new List<MeteorStrike>();
+        LandedCasts.Clear();
         for (int i = 0; i < flying.Count; i++)
         {
             if (flying[i].Fall.LandsAt > tick) continue;
@@ -69,9 +91,34 @@ public sealed class MeteorPlay
                 foreach (var patch in boat.Heat)
                     Heat.Heat(boat.Boat, patch.Patch, patch.Heat);
             landed.Add(strike);
+            LandedCasts.Add(flying[i].Cast);
             flying.RemoveAt(i);
             i--;
         }
         return landed;
     }
+}
+
+public sealed class HeardTargets : IStrikeTargets
+{
+    sealed class Named : IStruckBoat
+    {
+        public int Id { get; set; }
+        public bool Holds(double x, double z, long tick) => true;
+        public int PatchCount => 0;
+        public (double x, double y, double z) PatchAt(int patch, long tick) => (0, 0, 0);
+    }
+
+    readonly StrikeOn on;
+    readonly IStruckBoat[] boats;
+
+    public HeardTargets(StrikeOn on, int boat)
+    {
+        this.on = on;
+        boats = on == StrikeOn.Boat ? new IStruckBoat[] { new Named { Id = boat } } : new IStruckBoat[0];
+    }
+
+    public IReadOnlyList<IStruckBoat> Boats => boats;
+
+    public StrikeGround GroundAt(double x, double z) => on == StrikeOn.Cells ? StrikeGround.Cells((int)System.Math.Floor(x / 1.5), (int)System.Math.Floor(z / 1.5)) : StrikeGround.Sea;
 }

@@ -10,7 +10,7 @@ GameObjects, one player hosting.
   one who decides), `Shared.Me` (this player's number, 0 alone), `Shared.Joined`, `Shared.Together`, `Shared.Crew`
   (in a session and not the host), and `Shared.Send`, the sends the land makes (take, drop, lay, hang, stand, fit,
   pull, gather, haul, tow, scoop, shelve, stamp, washed up, the mast's take, drop and step, the bell, the switches,
-  the deeds). Two adapters of `ISharedWorld`: `Alone` (the keeper, sends nothing) and `NetWorld`, which sets itself
+  the deeds, a meteor cast and where it landed: `../Meteor/CLAUDE.md`). Two adapters of `ISharedWorld`: `Alone` (the keeper, sends nothing) and `NetWorld`, which sets itself
   as the port in `Awake`. A boat's own port is `ISharedBoat` (`Boat.Shared`: spawned, its id, asking a mooring and
   the peg, a jump), which `NetBoat` is; a sail or boat named over the network is named by that id
   (`ISharedBoat.Id`, Netcode's object id). The networked sailors are `Crews.Shared` (`IShared`: whose, eyes, look,

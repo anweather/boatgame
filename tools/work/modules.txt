@@ -51,7 +51,7 @@ module ship     uses world landplan save sky far sea look land boats
 module meteor   uses world landplan save sky far sea look land boats strike
 module player   uses world landplan save sky far sea look land life boats ship
 module sound    uses world landplan sky far sea land life boats ship player
-module net      uses world landplan save sky far sea look land life boats ship player sound
+module net      uses world landplan save sky far sea look land life boats ship player sound meteor
 module menu     uses world landplan save sky far sea look land life boats ship player sound net
 module measure  uses *
 module editor   uses *

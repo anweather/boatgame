@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-// Two copies of the build on this machine, one hosting and one joining it, for some seconds: do they agree? (node tools/make/build.mjs first.) With --three a second joiner joins too (three players). Modes: dock (three players: the rafts moored at the village dock), pull, warp, build, edge, save, tie, breeze, gust, washup, flax, sail, glass, jump, torch, prints, castles, shelf, rest, hands, ashore, sandhands, hurry, spar, lash, land, leave, haul, canoe, ship, shiprow, boats, skips, version, washupfar, own, moored, fly; "online" meets through Relay and tries the voices.
+// Two copies of the build on this machine, one hosting and one joining it, for some seconds: do they agree? (node tools/make/build.mjs first.) With --three a second joiner joins too (three players). Modes: dock (three players: the rafts moored at the village dock), pull, warp, build, edge, save, tie, breeze, gust, washup, flax, sail, glass, jump, torch, prints, castles, shelf, rest, hands, ashore, sandhands, hurry, spar, lash, land, leave, haul, canoe, ship, shiprow, boats, skips, version, washupfar, own, moored, fly, meteor; "online" meets through Relay and tries the voices.
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { freshFolder, here, startGame, stopGames, toolSaves } from '../lib/machine.mjs';
 import * as reports from '../lib/reports.mjs';
 import { take } from '../lib/lock.mjs';
 
-const usage = `node tools/make/net.mjs <folder> [seconds, default 40] [local|online] [dock|pull|warp|build|edge|save|tie|breeze|gust|washup|flax|sail|glass|jump|torch|prints|trunks|castles|shelf|rest|hands|ashore|sandhands|hurry|spar|lash|land|leave|haul|canoe|ship|shiprow|boats|skips|version|washupfar|switches|own|moored|fly|far|farswap] [--three]
+const usage = `node tools/make/net.mjs <folder> [seconds, default 40] [local|online] [dock|pull|warp|build|edge|save|tie|breeze|gust|washup|flax|sail|glass|jump|torch|prints|trunks|castles|shelf|rest|hands|ashore|sandhands|hurry|spar|lash|land|leave|haul|canoe|ship|shiprow|boats|skips|version|washupfar|switches|own|moored|fly|far|farswap|meteor] [--three]
 The joiner takes the tiller and puts it hard over. Printed: how far apart the two have the raft at the same
 moment of the shared clock, whether each sees both players, the host's rudder and each one's blade as drawn.
 The reports, the logs and a few pictures from each are left in the folder. The save folder and the build's
@@ -63,6 +63,7 @@ const flags = {
   far: { joiner: ['-net-test-far'], hoster: ['-net-test-far'], aboard: true },
   farswap: { joiner: ['-net-test-far', '-net-test-far-swap'], hoster: ['-net-test-far', '-net-test-far-swap'], aboard: true },
   switches: { joiner: ['-net-test-switches'], hoster: ['-net-test-switches'], aboard: true },
+  meteor: { joiner: ['-net-test-meteor'], hoster: ['-net-test-meteor'], aboard: true },
 }[mode ?? 'undefined'] ?? { joiner: ['-net-test-tiller'], hoster: [], aboard: true };
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -120,6 +121,14 @@ try {
     const more = { warp: () => reports.warp(texts), build: () => reports.build(logs.host, logs.client), tie: () => reports.tie(logs, texts), save: () => reports.save(logs, texts), breeze: () => reports.breeze(logs, texts), gust: () => reports.gust(logs), washup: () => reports.washup(logs, texts), flax: () => reports.flax(logs), sail: () => reports.sail(logs), glass: () => reports.glass(logs, texts), jump: () => reports.jump(logs), torch: () => reports.torch(logs), prints: () => reports.prints(logs), trunks: () => reports.trunks(logs), castles: () => reports.castles(logs), shelf: () => reports.shelf(logs), rest: () => reports.rest(logs), hands: () => reports.hands(logs), ashore: () => reports.hands(logs), sandhands: () => reports.sandHands(logs), hurry: () => reports.hurry(logs), own: () => reports.own(logs), moored: () => reports.own(logs), dock: () => reports.dock(logs), haul: () => reports.haul(logs), canoe: () => reports.canoe(logs), ship: () => reports.ship(logs), shiprow: () => reports.shipRow(logs), boats: () => reports.boats(logs), skips: () => reports.skips(logs), version: () => reports.version(logs), washupfar: () => reports.washup(logs, texts), switches: () => reports.switches(logs), fly: () => reports.fly(logs), edge: () => reports.edge(logs, texts) }[mode];
     if (more) for (const l of more()) console.log(l);
     if (mode === 'land' || mode === 'spar' || mode === 'lash') for (const l of reports.linesOf(logs.host + logs.client).filter((l) => l.includes(mode === 'land' ? 'NET LAND' : mode === 'lash' ? 'NET LASH' : 'NET SPAR') || l.includes('NET STEP') || l.includes('NET refused'))) console.log(l);
+    if (mode === 'meteor') {
+      const rings = (log) => reports.linesOf(log).filter((l) => l.includes('NET METEOR ring')).map((l) => l.slice(l.indexOf('NET METEOR ring')));
+      for (const l of reports.linesOf(logs.host).filter((l) => l.includes('NET METEOR'))) console.log(`the host: ${l}`);
+      for (const l of reports.linesOf(logs.client).filter((l) => l.includes('NET METEOR'))) console.log(`the joiner: ${l}`);
+      const same = rings(logs.host).length === 2 && rings(logs.host).join('|') === rings(logs.client).join('|');
+      console.log(`the meteors: ${same ? 'both copies show the same two strikes and rings' : 'the copies DISAGREE on the strikes or their rings'}`);
+      if (!same) code = 1;
+    }
     if (joinerSaves) {
       for (const l of reports.linesOf(logs.host + logs.client).filter((l) => l.includes('NET LEAVE') && !l.includes('NET LEAVE frame'))) console.log(l);
       for (const l of reports.linesOf(logs.client).filter((l) => l.includes('SAVE'))) console.log(`the joiner: ${l}`);

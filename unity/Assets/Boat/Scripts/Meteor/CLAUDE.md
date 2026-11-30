@@ -58,15 +58,25 @@ this folder, the way the dock's bell is struck: look and close a hand.
 - **The cells:** a strike on land shows its burst and logs its `CellsCast`; with the piece in the project and the
   valley isle's cells in play, the host hands it to the core's `Cast(new CastCommand(...))` at its tick, and
   `MeteorTargets.GroundAt` answers with the isle's own cell.
-- **Playing together (D19):** alone only. In a session the wave master of the domain where it lands (the keeper
-  today, `Shared.Keeper`) should resolve it at its landing tick and send the strike (its `MeteorCast`, what it
-  landed on and the boat's id, `ISharedBoat.Id`); every peer then makes the same `RingWave` from those numbers (its
-  heights are whole-number sums, the same on every machine) and draws the rock from the cast. That needs a send on
-  `ISharedWorld` and an RPC in `NetWorld`, both shared files, left for their own task; a crew member's cast logs
-  that it was played alone.
+- **The patches** and **the cells** above are all that waits.
+
+## Playing together (D19)
+
+A cast goes to every peer through the network's port, `Shared.Send.Meteor(from, aim, tick, landedOn, boat)`
+(`ISharedWorld`; `NetWorld` forwards a crew member's to the host, which sends it to everyone), with `landedOn`
+`Meteors.CastSent` (-1): every peer draws its fall. The keeper (the host, the wave master of the domain today)
+alone resolves it at its landing tick, shows it, and sends it again with what it landed on (`StrikeOn`) and the
+struck boat's network id (`ISharedBoat.Id`); every other peer rebuilds the same strike from that
+(`MeteorPlay.Rebuilt`, against `HeardTargets`), whose ring wave, splash and steam are whole-number sums of the
+landing point and tick, so they are the same to the micrometre (`MeteorPlayTests`). The blow and the heat are the
+keeper's, who runs the boats; the others see the boat move as the network moves it. Alone, `Alone.Meteor` sends
+nothing and the cast is played here. With several wave masters (B228), the master of the domain where it lands
+should resolve it; today that is the host.
 
 ## Checks
 
+- `node tools/make/net.mjs <folder> 60 local meteor` (`Net/NetMeteorTest`, after `node tools/make/build.mjs`): the
+  joiner casts into the sea, the host onto the raft; both copies must log the same two strikes and ring heights.
 - `dotnet test core/Tests.Chemistry --filter MeteorPlayTests` (with the strike's own `MeteorStrikeTests`).
 - `node tools/measure/meteor/meteor.mjs [--pictures <folder>]`: in Play mode on a flat sea, the charm laid on the
   raft, taken, aimed, cast by the other hand (once while one falls) and laid again; a cast onto the raft

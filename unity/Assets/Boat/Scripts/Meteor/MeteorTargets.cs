@@ -56,6 +56,16 @@ public sealed class MeteorTargets : IStrikeTargets
         return null;
     }
 
+    public int IdOfShared(ulong shared)
+    {
+        foreach (var b in boats)
+        {
+            var boat = ((StruckBoat)b).Boat;
+            if (boat.Shared != null && boat.Shared.Id == shared) return b.Id;
+        }
+        return -1;
+    }
+
     public static bool OverLand(double x, double z, out float groundY)
     {
         var islands = Islands.Instance;

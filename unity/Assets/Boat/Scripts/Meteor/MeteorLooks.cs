@@ -131,13 +131,15 @@ public static class MeteorLooks
         shape.rotation = new Vector3(-90f, 0f, 0f);
         Fades(fire, new Color(1f, 0.9f, 0.6f), new Color(0.3f, 0.08f, 0.02f));
         fire.Play();
-        var light = holder.AddComponent<Light>();
+        var flash = new GameObject("Flash");
+        flash.transform.SetParent(holder.transform, false);
+        var light = flash.AddComponent<Light>();
         light.type = LightType.Point;
         light.color = new Color(1f, 0.6f, 0.25f);
         light.range = radius * 12f;
         light.intensity = 12f;
         light.shadows = LightShadows.None;
-        Object.Destroy(light, 0.6f);
+        Object.Destroy(flash, 0.6f);
     }
 
     static GameObject Holder(string name, Vector3 at, float lasts)

@@ -156,4 +156,27 @@ public class MeteorPlayTests
         Assert.That((far[0].On, far[0].Short, far[0].Z), Is.EqualTo((StrikeOn.Sea, true, 120.0)), "past the reach it falls short, at 120 m");
         Assert.That(play.Flying, Is.Empty);
     }
+
+    [Test]
+    public void APeerRebuildsTheKeepersStrikeFromWhatItLandedOnAlone()
+    {
+        var sea = new Waters();
+        sea.boats.Add(new Deck { Id = 7, X = 20, Z = 0 });
+        var keeper = new MeteorPlay(Spell(), Rules(), new NoPatchesYet());
+        var peer = new MeteorPlay(Spell(), Rules(), new NoPatchesYet());
+        foreach (var cast in new[] { new MeteorCast(0, 0, 20, 0, 600), new MeteorCast(0, 0, 50, 30, 640), new MeteorCast(-150, 0, -160, 5, 700) })
+        {
+            keeper.Cast(cast, (x, z) => 0.0);
+            peer.Cast(cast, (x, z) => 0.0);
+            var master = keeper.Land(cast.Tick + 11, sea)[0];
+            var rebuilt = peer.Rebuilt(cast, master.On, master.Boat);
+            Assert.That((rebuilt.On, rebuilt.Boat, rebuilt.X, rebuilt.Z, rebuilt.LandsAt), Is.EqualTo((master.On, master.Boat, master.X, master.Z, master.LandsAt)));
+            Assert.That((rebuilt.Splash.Height, rebuilt.Splash.Ticks, rebuilt.Steam.Amount, rebuilt.Cells.X, rebuilt.Cells.Y), Is.EqualTo((master.Splash.Height, master.Splash.Ticks, master.Steam.Amount, master.Cells.X, master.Cells.Y)));
+            if (master.Wave == null) Assert.That(rebuilt.Wave, Is.Null);
+            else
+                for (double r = 7; r < 60; r += 1.3)
+                    Assert.That(rebuilt.Wave.HeightUmAt(master.X + r, master.Z, master.LandsAt + 40.5), Is.EqualTo(master.Wave.HeightUmAt(master.X + r, master.Z, master.LandsAt + 40.5)), "the same ring to the micrometre");
+            Assert.That(peer.Flying, Is.Empty, "the heard cast's own fall is taken off");
+        }
+    }
 }
