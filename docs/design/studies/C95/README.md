@@ -112,8 +112,9 @@ its road from the nearest gate or village that reaches it, and a path where no r
 Round 3, the first run: `ShipAccessTests.EveryGreatCityHasAQuay` failed for the giant's city (Per) and, once that was
 mended, the cone's (Niras): the grown land's beaches ran on into the harbour's, so `IslandCheck.Landings` gave one
 landing at the middle of a long arc, far from the floating quay or the dredged channel, and the ship found no quay.
-Mended in `ShipAccess.All`: a floating quay or a dredged channel no landing lies by is come in to as a landing of its
-own (no other island changes: on every island before, a landing lay by each).
+Mended in `ShipAccess.All`: on a grown island, a floating quay or a dredged channel no landing lies by is come in to as
+a landing of its own. The rule's first draft held for every island and moved Mawas's harbour as its city was laid on its
+own island (7 of the city's long tests failed for Mawas); on a grown island only, every island before is as it was.
 
 The kept number of `MadeIslandsBackgroundTests` (Rik's made island's half reach) is 1680 m in round 3 (1672 before C95, 1856 in round 2, 1864 on the
 first try).

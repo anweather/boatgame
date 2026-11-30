@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Where the ship can lie off an island (D34). The ship draws 2.9 m and turns in about 115 m (ADR 0021), so she anchors where the water is 4.5 m deep with that much room round her to swing, come in from the open sea along a landing's bearing with that depth all the way, and her crew rows the rest; where 4.5 m of water comes within 40 m of a landing she can lie close in (a deep landing), and where that is a great city's dredged harbour she lies alongside its quay; a floating quay or a dredged channel no landing lies by (on a grown island, C95, whose beaches can run on into one long landing whose middle lies elsewhere) is a landing of its own, come in to along its bearing from the island's middle or its channel's line. An island with no anchorage within a long row is for small boats only.
+// Where the ship can lie off an island (D34). The ship draws 2.9 m and turns in about 115 m (ADR 0021), so she anchors where the water is 4.5 m deep with that much room round her to swing, come in from the open sea along a landing's bearing with that depth all the way, and her crew rows the rest; where 4.5 m of water comes within 40 m of a landing she can lie close in (a deep landing), and where that is a great city's dredged harbour she lies alongside its quay; on a grown island (C95), a floating quay or a dredged channel no landing lies by (its whose beaches can run on into one long landing whose middle lies elsewhere) is a landing of its own, come in to along its bearing from the island's middle or its channel's line. An island with no anchorage within a long row is for small boats only.
 public sealed class Anchorage
 {
     public Vector2 at, landing;
@@ -37,6 +37,11 @@ public static class ShipAccess
         float from = shape.recipe.Reach + Swing;
         var landings = IslandCheck.Landings(shape);
         foreach (var l in landings) Approach(shape, from, l.shore, IslandShape.Compass(l.bearing), found);
+        if (!shape.recipe.Grown)
+        {
+            found.Sort((a, b) => a.row.CompareTo(b.row));
+            return found;
+        }
         foreach (var f in shape.floats)
             if (f.at.sqrMagnitude > 1f && !landings.Exists(l => (l.shore - f.at).magnitude < QuayWithin)) Approach(shape, from, f.at, f.at.normalized, found);
         foreach (var w in shape.works)

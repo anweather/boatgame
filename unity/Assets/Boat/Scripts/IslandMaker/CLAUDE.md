@@ -68,7 +68,7 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   for the k-th island of a square. `WorldSites.Make(seed, placed)` grants great sites by distance.
 
 - **The ship** (D34): `ShipAccess.All(shape)` and `Best(shape)` (`Anchorage`: where she lies, the landing, the
-  depth, the row, `close` for a deep landing, `quay` for a city's); `Deep` (4.5 m), `Swing` (58 m). A floating quay
+  depth, the row, `close` for a deep landing, `quay` for a city's); `Deep` (4.5 m), `Swing` (58 m). On a grown island a floating quay
   or a dredged channel (`EarthworkKind.Channel`) with no landing within `QuayWithin` of it is come in to as a landing of
   its own (C95: on a grown island the grown land's beaches can run on into the harbour's, and `IslandCheck.Landings`
   then gives one landing at the middle of the long arc, far from the quay; Per's and Niras's quays were lost so). A city's
