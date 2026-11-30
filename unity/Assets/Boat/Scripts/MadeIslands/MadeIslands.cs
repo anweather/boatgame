@@ -138,12 +138,12 @@ public sealed class MadeGround : IMadeGround
                 bool inside = x >= 0 && y >= 0 && x < Tile && y < Tile;
                 if (!inside)
                 {
-                    heights[(y + 1) * Wide + x + 1] = shape.banks.Drawn(p, shape.Height(p), cell);
+                    heights[(y + 1) * Wide + x + 1] = shape.beds.Drawn(p, shape.banks.Drawn(p, shape.Height(p), cell), cell, shape.banks.ByAWall(p, cell));
                     continue;
                 }
                 int k = (y * Tile + x) * 4;
                 float h = shape.Height(p, out float inland, out lakes[y * Tile + x]);
-                h = shape.banks.Drawn(p, h, cell);
+                h = shape.beds.Drawn(p, shape.banks.Drawn(p, h, cell), cell, shape.banks.ByAWall(p, cell));
                 heights[(y + 1) * Wide + x + 1] = h;
                 made[k] = h;
                 made[k + 3] = inland;

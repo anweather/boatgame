@@ -430,6 +430,32 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   why each square was laid. `CityStreetSurface` measures a plan as play draws it (each street's ribbon on a 0.5 m grid):
   street on street, slivers, gaps and the widths by rank as laid and as seen. Tool: `above [seed:which ...] [--png
   <folder> <tag>] [--at x,y ...]` (core/Islands); study `docs/design/studies/C84/`; tests `CityJoinsTests` (long).
+- **Streets level across, set into the hill (C85, the user at Mawas: "the roads don't lay out sideways on the hills ...
+  the road should run on flat ground when they're running horizontally"; "the hills kinda cut through the grass"):**
+  `StreetBeds.Lay`, last in `CityLayouts.Lay` (taken off first by `StreetBeds.Undo`, which gives the heights and steps
+  back). Each street on land but bridges and walkways (no afloat city) gets a **street bed** (`StreetBed`, in
+  `IslandShape.beds`, applied last in `Height`). Its line first: smoothed along it (`Smooth`, `SmoothPasses` 8; its ends,
+  its stretches on the waterfront's fills, `Kept`, and the island's own ways as they are), so a stair where the old
+  grading could not keep its grade is a steeper stretch; brought to the height of the streets before it wherever it meets
+  or crosses one (`Meet`: the waterfront's first, then by rank and length; a point within `MeetWithin` 2 m of another's
+  edge and `MeetMost` 3 m of its height), ramped back at half its grade; then none left under the sea's line where it or
+  the ground at its middle or edges stood at it, and a stretch steeper than its grade counted with its steps (`Dry`).
+  **The plan's ground** is cut down level across its width at its line's height and `Shoulder` (0.5 m) beside it, banked
+  `Bank` (0.6) up into the hill, never heaped (a heap's edge read as a cliff to the plots beside it), and no bank within
+  `PlotRoom` (2.5 m) of a plot's building (`Keep`); the lower wins where beds overlap. **The drawn grid** (`MadeGround`,
+  `StreetBeds.Drawn`): a grid point any of whose six triangles reaches under a street (`FromAround`, the hexagon they
+  make) takes that street's height carried along each piece of its line that reaches it (at most `CarriedSlope` 1 a
+  metre and `CarriedPast` 2 m past the piece's end), less `DrawnUnder` (5 cm), the lowest under several, never more than
+  `LineUnder` under the sea's line where its ground stood at it; a point in the sea too, but beside a walled quay
+  (`Banks.ByAWall`). So no triangle stands above a street; where the grid falls away from a street's edge (its low side,
+  or an upper terrace beside a lower street) play draws the edge down to the ground (`CityPaving.Side`, the low wall).
+  `CityStreet.level` says play lays the street level across at its line's height (`CityPaving.Street`). `CityStreetLevel`
+  measures a plan as play lays it on the ground as drawn: the side-to-side tilt, the points where the ground stands
+  above a street, where a street stands over its ground and its edges on no other street. Tool: `level [seed:which ...]
+  [--png <folder>] [--at x,y]` (core/Islands); study `docs/design/studies/C85/`; tests `StreetBedsTests` (a made
+  hillside) and `StreetBedsCityTests` (long, the four bone cities). Mawas: the most tilt 54.4 to 0 degrees, the ground
+  above a street 9,673 points of 637,854 to 3 (3 cm, Sudur Lane onto its quay fill). Not held: Rik's oil seller on a
+  cliff (`docs/design/studies/C85/README.md`).
 - **Open space (C50, the owner: "we shouldn't try to fill every single plot of land"):** `CityOpen`. `Houses` lays
   `CityOpen.Spare` more house plots than the city needs (`SpareShare` a sixth, and four a quarter for the greens), then
   `CityOpen.Leave`: (1) a **play green** (`CityArea` of kind `CityOpen.Green`, its `plots`, `quarter` and `things`) in each

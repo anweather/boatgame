@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A great city's ground in play (C38) as plain sums: its streets, squares and quay drawn from its plan (CityPlan) on the island's own ground, each a skin a few centimetres over the ground it lies on, in the island's frame (the plan's own); a street a ribbon along its way's points, as wide as its way, sampled every Step along and every AcrossEvery across (a wide street with only its edges laid sagged under the fill's flat top in its middle, C45), all of it drawn on the island's ground; the plan raises every street by the water to its line (C41), and wet counts the metres whose middle's ground is still under that line, a check that should read 0; raised counts the metres whose way the plan laid RaisedOver above the ground as drawn (the ground's grid smooths the plan's narrow fills); a square a grid over its area, the market's alone (CityYard.Square, C42: a pan or a cap is not one); a door's quay (CityEdge.door, C42) a paved ribbon along its line, as a street on its fill; the quay a deck from the landing out to its end at the plan's freeboard. Which surface each takes is its kind: Paved, Trodden or Planked; a paved street has a kerb strip along each edge (Kerb, KerbWide), a lane a worn strip down its middle (Worn, WornShare of its width), a major road its middle worn smoother (Smooth, SmoothShare, C53), and the market's square is its own (Square, C45), so the city's guide can give each its material. Mesh data only: the component (CityGround) makes the meshes. The market's square is paved out to the buildings round it (Reach, C51): on each of ReachBearings bearings from its middle to the first plot (ReachClear off it), the sea's line or ReachBeyond past its radius, smoothed; since C53 that reach is worn earth just under the streets (Earth, EarthUnder) and only the market's floor is paved, FloorBeyond round the market laid (MarketFloor). The play greens are beaten sand and the open plots worn earth over their rectangles (Open, C53). A path from each door that stands back from its street (DoorPaths, C51, the user: "we need a path or something that goes from the road to the houses"): from the door straight out along its front to PathIn inside the first street it meets, within PathLongest, PathWide wide, laid on the ground as the streets are. Since C54 the open ground's edges are soft (Rect's and Grid's soft band: on a 1 m grid each point kept or sunk SoftSink under the ground by its distance in from the edge against a noise of SoftScale, so worn earth and sand thin out into the ground round them, never a straight line; inward only on the street side and round the market's earth); a play green is beaten sand only round its play things and a worn path across the rest; the open ground lies OpenLift under the streets. Since C84 each small square where the plan's streets meet (CityJoins: a CityArea of kind joint or lane joint) is a disc of rings JointRing apart and JointSpokes round, paved, or trodden where two lanes meet, JointLift over the streets so their kerbs and worn strips stay under it (Joint).
+// A great city's ground in play (C38) as plain sums: its streets, squares and quay drawn from its plan (CityPlan) on the island's own ground, each a skin a few centimetres over the ground it lies on, in the island's frame (the plan's own); a street a ribbon along its way's points, as wide as its way, sampled every Step along and every AcrossEvery across (a wide street with only its edges laid sagged under the fill's flat top in its middle, C45), all of it drawn on the island's ground; the plan raises every street by the water to its line (C41), and wet counts the metres whose middle's ground is still under that line, a check that should read 0; raised counts the metres whose way the plan laid RaisedOver above the ground as drawn (the ground's grid smooths the plan's narrow fills); a square a grid over its area, the market's alone (CityYard.Square, C42: a pan or a cap is not one); a door's quay (CityEdge.door, C42) a paved ribbon along its line, as a street on its fill; the quay a deck from the landing out to its end at the plan's freeboard. Which surface each takes is its kind: Paved, Trodden or Planked; a paved street has a kerb strip along each edge (Kerb, KerbWide), a lane a worn strip down its middle (Worn, WornShare of its width), a major road its middle worn smoother (Smooth, SmoothShare, C53), and the market's square is its own (Square, C45), so the city's guide can give each its material. Mesh data only: the component (CityGround) makes the meshes. The market's square is paved out to the buildings round it (Reach, C51): on each of ReachBearings bearings from its middle to the first plot (ReachClear off it), the sea's line or ReachBeyond past its radius, smoothed; since C53 that reach is worn earth just under the streets (Earth, EarthUnder) and only the market's floor is paved, FloorBeyond round the market laid (MarketFloor). The play greens are beaten sand and the open plots worn earth over their rectangles (Open, C53). A path from each door that stands back from its street (DoorPaths, C51, the user: "we need a path or something that goes from the road to the houses"): from the door straight out along its front to PathIn inside the first street it meets, within PathLongest, PathWide wide, laid on the ground as the streets are. Since C54 the open ground's edges are soft (Rect's and Grid's soft band: on a 1 m grid each point kept or sunk SoftSink under the ground by its distance in from the edge against a noise of SoftScale, so worn earth and sand thin out into the ground round them, never a straight line; inward only on the street side and round the market's earth); a play green is beaten sand only round its play things and a worn path across the rest; the open ground lies OpenLift under the streets. Since C85 a street the plan set into the ground level across (CityStreet.level, IslandMaker/StreetBeds) is laid at its line's height across its whole width, not on the ground at each corner, and each of its edges is carried down to SideUnder under the ground in its kerb's stuff, or a lane's own (Side), so where the ground's grid falls away from a street's edge a low wall shows and not a gap. Since C84 each small square where the plan's streets meet (CityJoins: a CityArea of kind joint or lane joint) is a disc of rings JointRing apart and JointSpokes round, paved, or trodden where two lanes meet, JointLift over the streets so their kerbs and worn strips stay under it (Joint).
 public sealed class CityPaving
 {
     public enum Surface { Paved, Trodden, Planked, Kerb, Worn, Square, Path, Green, Bare, Smooth }
@@ -64,20 +64,29 @@ public sealed class CityPaving
         }
         for (int i = 0; i + 1 < line.Count; i++)
             if (!dry[i] || !dry[i + 1]) wet += (line[i + 1] - line[i]).magnitude;
+        var level = street.level ? laid : null;
         int across = Mathf.Max(1, Mathf.CeilToInt(half * 2f / AcrossEvery));
-        for (int c = 0; c < across; c++) Strip(line, ground, -half + half * 2f * c / across, -half + half * 2f * (c + 1) / across, SurfaceOf(street), 0f);
-        if (SurfaceOf(street) == Surface.Trodden) Strip(line, ground, -half * WornShare, half * WornShare, Surface.Worn, WornLift);
+        for (int c = 0; c < across; c++) Strip(line, ground, -half + half * 2f * c / across, -half + half * 2f * (c + 1) / across, SurfaceOf(street), 0f, level);
+        bool kerbed = false;
+        if (SurfaceOf(street) == Surface.Trodden) Strip(line, ground, -half * WornShare, half * WornShare, Surface.Worn, WornLift, level);
         else if (half > KerbWide * 3f)
         {
-            if (street.rank == RoadRank.Major) Strip(line, ground, -half * SmoothShare, half * SmoothShare, Surface.Smooth, WornLift);
-            Strip(line, ground, -half, -half + KerbWide, Surface.Kerb, KerbLift);
-            Strip(line, ground, half - KerbWide, half, Surface.Kerb, KerbLift);
+            if (street.rank == RoadRank.Major) Strip(line, ground, -half * SmoothShare, half * SmoothShare, Surface.Smooth, WornLift, level);
+            Strip(line, ground, -half, -half + KerbWide, Surface.Kerb, KerbLift, level);
+            Strip(line, ground, half - KerbWide, half, Surface.Kerb, KerbLift, level);
+            kerbed = true;
+        }
+        if (level != null)
+        {
+            var side = kerbed ? Surface.Kerb : SurfaceOf(street);
+            Side(line, level, ground, -half, side, kerbed ? KerbLift : 0f);
+            Side(line, level, ground, half, side, kerbed ? KerbLift : 0f);
         }
         streets++;
         metres += street.Length;
     }
 
-    public void Strip(List<Vector2> line, System.Func<Vector2, float> ground, float from, float to, Surface surface, float lift)
+    public void Strip(List<Vector2> line, System.Func<Vector2, float> ground, float from, float to, Surface surface, float lift, List<float> level = null)
     {
         var k = Of(surface);
         int first = k.Count;
@@ -91,10 +100,41 @@ public sealed class CityPaving
             if (i > 0) along += (line[i] - line[i - 1]).magnitude;
             var l = line[i] + side * from;
             var r = line[i] + side * to;
-            k.vertices.Add(new Vector3(l.x, ground(l) + Above + lift, l.y));
-            k.vertices.Add(new Vector3(r.x, ground(r) + Above + lift, r.y));
+            k.vertices.Add(new Vector3(l.x, (level != null ? level[i] : ground(l)) + Above + lift, l.y));
+            k.vertices.Add(new Vector3(r.x, (level != null ? level[i] : ground(r)) + Above + lift, r.y));
             k.uvs.Add(Tiled(l));
             k.uvs.Add(Tiled(r));
+        }
+        for (int i = 0; i + 1 < line.Count; i++)
+        {
+            int a = first + i * 2;
+            k.triangles.Add(a); k.triangles.Add(a + 2); k.triangles.Add(a + 1);
+            k.triangles.Add(a + 1); k.triangles.Add(a + 2); k.triangles.Add(a + 3);
+        }
+    }
+
+    public const float SideUnder = 0.3f;
+
+    public void Side(List<Vector2> line, List<float> level, System.Func<Vector2, float> ground, float at, Surface surface, float lift)
+    {
+        var k = Of(surface);
+        int first = k.Count;
+        float along = 0f;
+        bool right = at > 0f;
+        for (int i = 0; i < line.Count; i++)
+        {
+            var dir = (i + 1 < line.Count ? line[i + 1] : line[i]) - (i > 0 ? line[i - 1] : line[i]);
+            if (dir.sqrMagnitude < 1e-6f) dir = Vector2.up;
+            dir.Normalize();
+            var p = line[i] + new Vector2(dir.y, -dir.x) * at;
+            if (i > 0) along += (line[i] - line[i - 1]).magnitude;
+            float top = level[i] + Above + lift, foot = Mathf.Min(ground(p), top) - SideUnder;
+            var high = new Vector3(p.x, top, p.y);
+            var low = new Vector3(p.x, foot, p.y);
+            k.vertices.Add(right ? high : low);
+            k.vertices.Add(right ? low : high);
+            k.uvs.Add(new Vector2(along / TileMetres, (right ? top : foot) / TileMetres));
+            k.uvs.Add(new Vector2(along / TileMetres, (right ? foot : top) / TileMetres));
         }
         for (int i = 0; i + 1 < line.Count; i++)
         {

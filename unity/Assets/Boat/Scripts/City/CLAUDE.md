@@ -32,6 +32,12 @@ islandmaker boats talk goals` (talk and goals for its people, C57); `menu` uses 
   its top (`IslandMaker/Banks.Drawn`, on the ground mesh's grid) and a walled quay stretch is built solid in stone across
   its width from under the ground to its top (`CityGround.Waterfront`, "Quay fill"; `Banks.Masonry`, which
   `CityScene.GroundLocal` reads as ground), so the streets' paving lies on ground at the plan's height.
+- **Level across, its edges carried down (C85):** a street the plan set into the ground (`CityStreet.level`,
+  `IslandMaker/StreetBeds`) is laid at its line's height across its whole width, not on the ground at each strip's
+  corners, so it never tilts side to side and the hill never pokes through it; each of its edges is carried down
+  `SideUnder` (0.3 m) into the ground in its kerb's stuff (a lane's own trodden earth) (`CityPaving.Side`), the low wall
+  where the ground's grid falls away from an upper terrace's edge. Compiled here against the core with a stand-in for
+  `CityBlocks`; not yet seen in a build (`docs/design/studies/C85/`).
 - **The small squares where streets meet (C84):** each of the plan's `CityArea`s of kind `joint` or `lane joint`
   (`CityJoins`, where streets meet and could not be laid to meet as one surface) is a disc of rings over the ground
   (`CityPaving.Joint`, `JointRing` 1.5 m apart, `JointSpokes` 32 round), paved or trodden (two lanes), `JointLift` 4 cm

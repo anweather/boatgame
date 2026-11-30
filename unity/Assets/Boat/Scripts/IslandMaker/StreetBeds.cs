@@ -1,0 +1,354 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// A city's streets set into the island's ground (C85, the user at the bone city: "the road should run on flat ground when they're running horizontally"): each street on land has a bed, the plan's ground (IslandShape.Height) cut down level across its width at its line's height and Shoulder beside it, never heaped (a heap's edge read as a cliff to the plots beside it), with a bank up into the hill on its high side at Bank (0.6 m a metre, so two banks meeting at a corner stay under the 0.9 that IslandShape.LandAt calls a cliff) until it meets the island's own ground, but not within PlotRoom of a plot's building (Keep: a bank cut up beside a steep street read as a cliff under the houses there), where the hill stands at the street's edge; on its low side the ground is left as it lies (heaped banks reached over plots and cliff tops) and only the drawn grid (Drawn) is raised to the street, play drawing its side down to the ground, the low wall; a street up a hill climbs with its line and stays level side to side. Before the beds are laid each street's climb is smoothed along it (Smooth, SmoothPasses of a quarter, a half and a quarter; its ends, its stretches on the waterfront's fills, Kept, and the island's own ways as they are), so a step where its grade could not be kept in the ground before is a steeper stretch and not a stair the ground's grid cannot follow, then each is brought to the height of the streets laid before it wherever it meets or crosses one (Meet: a point of its line within MeetWithin of another's edge and no more than MeetMost above or below it), ramped back along it at half its grade, the island's own ways and the streets on the waterfront's fills as they are, then by rank and length, so the beds of two streets that meet agree; after it none is left under the sea's line where it or the ground at its middle or either edge stood at it or over it (a lane on a neighbour's quay fill), and a stretch left steeper than its grade is counted with its steps (Dry). Where beds of two heights overlap the lower wins, so no ground stands above a street. StreetBeds holds an island's beds over a grid of Cell, applied last in IslandShape.Height; the ground's drawn grid carries them (Drawn): a grid point any of whose six triangles of the ground mesh reaches under a street (FromAround: the street's line within its half width of the hexagon they make) takes that street's height there, carried on along each piece of its line that reaches it (at most CarriedSlope a metre, and CarriedPast beyond the piece's end), less DrawnUnder (the lowest, under several; never more than LineUnder under the sea's line where the ground stood at it), so no triangle under a street stands above it (a point in the sea too, under a street at the shore, but beside a walled quay, whose wall stands at the water: Banks.ByAWall) and the triangles under it lie level at its height and not on its bank. Play lays a street with a bed (CityStreet.level) level across at its line's height (CityPaving.Street).
+public sealed class StreetBed
+{
+    public float half;
+    public int steps;
+    public CityStreet street;
+    public readonly List<Vector3> path = new(), before = new();
+
+    public int Segments => Mathf.Max(1, path.Count - 1);
+
+    public void Nearest(int k, Vector2 p, out float off, out float y)
+    {
+        var a3 = path[Mathf.Min(k, path.Count - 1)];
+        var b3 = path[Mathf.Min(k + 1, path.Count - 1)];
+        var a = new Vector2(a3.x, a3.z);
+        var ab = new Vector2(b3.x, b3.z) - a;
+        float t = Mathf.Clamp01(Vector2.Dot(p - a, ab) / Mathf.Max(ab.sqrMagnitude, 1e-6f));
+        off = (a + ab * t - p).magnitude - half;
+        y = Mathf.Lerp(a3.y, b3.y, t);
+    }
+
+    public void Bounds(int k, out Vector2 low, out Vector2 high)
+    {
+        var a = path[Mathf.Min(k, path.Count - 1)];
+        var b = path[Mathf.Min(k + 1, path.Count - 1)];
+        float r = half + StreetBeds.Reach;
+        low = Vector2.Min(new Vector2(a.x, a.z), new Vector2(b.x, b.z)) - new Vector2(r, r);
+        high = Vector2.Max(new Vector2(a.x, a.z), new Vector2(b.x, b.z)) + new Vector2(r, r);
+    }
+}
+
+public sealed class StreetBeds
+{
+    public const float Cell = 16f, Shoulder = 0.5f, Bank = 0.6f, Deepest = 8f, PlotRoom = 2.5f, MeetWithin = 2f, MeetMost = 3f, MeetLeast = 0.01f, RampLeast = 6f;
+    public const int SmoothPasses = 8;
+    public const float CarriedSlope = 1f, CarriedPast = 2f, DrawnUnder = 0.05f, LineUnder = 0.09f;
+    public const float Reach = Shoulder + Deepest / Bank + 2f;
+
+    readonly List<StreetBed> all = new();
+    float line = float.NegativeInfinity;
+    readonly Dictionary<long, List<(StreetBed bed, int segment)>> cells = new();
+
+    public int Count => all.Count;
+
+    public IReadOnlyList<StreetBed> All => all;
+
+    static long Key(int i, int j) => ((long)i << 32) ^ (uint)j;
+
+    static long Key(Vector2 p) => Key(Mathf.FloorToInt(p.x / Cell), Mathf.FloorToInt(p.y / Cell));
+
+    public void Add(StreetBed b)
+    {
+        all.Add(b);
+        for (int k = 0; k < b.Segments; k++)
+        {
+            b.Bounds(k, out var low, out var high);
+            for (int j = Mathf.FloorToInt(low.y / Cell); j <= Mathf.FloorToInt(high.y / Cell); j++)
+                for (int i = Mathf.FloorToInt(low.x / Cell); i <= Mathf.FloorToInt(high.x / Cell); i++)
+                {
+                    long key = Key(i, j);
+                    if (!cells.TryGetValue(key, out var list)) cells[key] = list = new List<(StreetBed, int)>();
+                    list.Add((b, k));
+                }
+        }
+    }
+
+    readonly Dictionary<long, List<(Vector2 at, Vector2 front, float across, float deep)>> kept = new();
+
+    public void Keep(Vector2 at, Vector2 front, float width, float depth)
+    {
+        var f = front.sqrMagnitude > 1e-6f ? front.normalized : Vector2.up;
+        float across = width * 0.5f + PlotRoom, deep = depth * 0.5f + PlotRoom, r = across + deep;
+        for (int j = Mathf.FloorToInt((at.y - r) / Cell); j <= Mathf.FloorToInt((at.y + r) / Cell); j++)
+            for (int i = Mathf.FloorToInt((at.x - r) / Cell); i <= Mathf.FloorToInt((at.x + r) / Cell); i++)
+            {
+                long key = Key(i, j);
+                if (!kept.TryGetValue(key, out var list)) kept[key] = list = new List<(Vector2, Vector2, float, float)>();
+                list.Add((at, f, across, deep));
+            }
+    }
+
+    public bool Kept(Vector2 p)
+    {
+        if (!kept.TryGetValue(Key(p), out var list)) return false;
+        foreach (var (at, f, across, deep) in list)
+        {
+            var d = p - at;
+            if (Mathf.Abs(Vector2.Dot(d, f)) <= deep && Mathf.Abs(d.x * f.y - d.y * f.x) <= across) return true;
+        }
+        return false;
+    }
+
+    public void Clear()
+    {
+        all.Clear();
+        cells.Clear();
+        kept.Clear();
+        line = float.NegativeInfinity;
+    }
+
+    public float Apply(Vector2 p, float h) => Shaped(p, h);
+
+    public float Drawn(Vector2 p, float h, float grid, bool byAWall = false)
+    {
+        if (all.Count == 0 || (h <= 0f && byAWall) || !cells.TryGetValue(Key(p), out var list)) return h;
+        float top = float.MaxValue;
+        foreach (var (b, k) in list)
+        {
+            var a3 = b.path[Mathf.Min(k, b.path.Count - 1)];
+            var b3 = b.path[Mathf.Min(k + 1, b.path.Count - 1)];
+            var a = new Vector2(a3.x, a3.z);
+            var ab = new Vector2(b3.x, b3.z) - a;
+            if (FromAround(p, grid, a, a + ab) > b.half) continue;
+            float t = Vector2.Dot(p - a, ab) / Mathf.Max(ab.sqrMagnitude, 1e-6f), on = Mathf.Clamp01(t), run = ab.magnitude;
+            float slope = Mathf.Clamp((b3.y - a3.y) / Mathf.Max(run, 1e-3f), -CarriedSlope, CarriedSlope);
+            top = Mathf.Min(top, Mathf.Lerp(a3.y, b3.y, on) + slope * Mathf.Clamp((t - on) * run, -CarriedPast, CarriedPast));
+        }
+        if (top < float.MaxValue) return Mathf.Max(top - DrawnUnder, Mathf.Min(h, line) - LineUnder);
+        return h <= 0f ? h : Shaped(p, h);
+    }
+
+    static readonly Vector2[] Around = { new(1f, 0f), new(0f, 1f), new(-1f, 1f), new(-1f, 0f), new(0f, -1f), new(1f, -1f) };
+
+    public static float FromAround(Vector2 p, float grid, Vector2 a, Vector2 b)
+    {
+        if (InAround(p, grid, a) || InAround(p, grid, b)) return 0f;
+        float best = float.MaxValue;
+        for (int k = 0; k < Around.Length; k++)
+        {
+            var c = p + Around[k] * grid;
+            var d = p + Around[(k + 1) % Around.Length] * grid;
+            if (Cross(a, b, c, d)) return 0f;
+            best = Mathf.Min(best, Mathf.Min(Mathf.Min(ToSegment(a, c, d), ToSegment(b, c, d)), Mathf.Min(ToSegment(c, a, b), ToSegment(d, a, b))));
+        }
+        return best;
+    }
+
+    static bool InAround(Vector2 p, float grid, Vector2 q)
+    {
+        for (int k = 0; k < Around.Length; k++)
+        {
+            var c = p + Around[k] * grid;
+            var d = p + Around[(k + 1) % Around.Length] * grid;
+            if ((d.x - c.x) * (q.y - c.y) - (d.y - c.y) * (q.x - c.x) < 0f) return false;
+        }
+        return true;
+    }
+
+    static float Side(Vector2 a, Vector2 b, Vector2 q) => (b.x - a.x) * (q.y - a.y) - (b.y - a.y) * (q.x - a.x);
+
+    static bool Cross(Vector2 a, Vector2 b, Vector2 c, Vector2 d) => Side(a, b, c) * Side(a, b, d) < 0f && Side(c, d, a) * Side(c, d, b) < 0f;
+
+    static float ToSegment(Vector2 q, Vector2 a, Vector2 b)
+    {
+        var ab = b - a;
+        float t = Mathf.Clamp01(Vector2.Dot(q - a, ab) / Mathf.Max(ab.sqrMagnitude, 1e-6f));
+        return (a + ab * t - q).magnitude;
+    }
+
+    float Shaped(Vector2 p, float h)
+    {
+        if (all.Count == 0 || h <= 0f || !cells.TryGetValue(Key(p), out var list)) return h;
+        bool plot = kept.Count > 0 && Kept(p);
+        float hi = float.MaxValue, on = float.MaxValue, nearest = float.MaxValue, height = 0f;
+        StreetBed was = null;
+        foreach (var (bed, k) in list)
+        {
+            if (bed != was)
+            {
+                if (nearest <= Shoulder) on = Mathf.Min(on, height);
+                was = bed;
+                nearest = float.MaxValue;
+            }
+            bed.Nearest(k, p, out float off, out float y);
+            if (off < nearest) { nearest = off; height = y; }
+            float bank = Mathf.Max(0f, off - Shoulder) * Bank;
+            if (bank > Deepest) continue;
+            if (!plot) hi = Mathf.Min(hi, y + bank);
+        }
+        if (nearest <= Shoulder) on = Mathf.Min(on, height);
+        return Mathf.Min(h, Mathf.Min(hi, on));
+    }
+
+    public static bool Beds(CityPlan plan, CityStreet s) => !plan.theme.afloat && s.kind != CityStreetKind.Bridge && s.kind != CityStreetKind.Walkway && s.way.points.Count > 1;
+
+    public static void Lay(IslandShape shape, CityPlan plan)
+    {
+        shape.beds.Clear();
+        foreach (var s in plan.streets) s.level = false;
+        if (plan.theme.afloat) return;
+        var bedded = plan.streets.FindAll(s => Beds(plan, s));
+        var before = bedded.ConvertAll(s => new List<Vector3>(s.way.points));
+        foreach (var s in bedded)
+            if (!s.island) Smooth(s.way.points, SmoothPasses, Kept(plan, s));
+        Meet(plan, bedded);
+        float line = CityShore.Line(shape, plan);
+        shape.beds.line = line;
+        var steps = bedded.ConvertAll(s => s.way.steps);
+        for (int i = 0; i < bedded.Count; i++)
+            if (!bedded[i].island) Dry(shape, bedded[i], before[i], line);
+        for (int i = 0; i < bedded.Count; i++)
+        {
+            var s = bedded[i];
+            var b = new StreetBed { half = s.way.halfWidth, street = s, steps = steps[i] };
+            b.path.AddRange(s.way.points);
+            b.before.AddRange(before[i]);
+            shape.beds.Add(b);
+            s.level = true;
+        }
+        foreach (var p in plan.plots) shape.beds.Keep(p.Building, p.front, p.BuildingWidth, p.BuildingDepth);
+    }
+
+    static void Dry(IslandShape shape, CityStreet s, List<Vector3> before, float line)
+    {
+        var pts = s.way.points;
+        for (int k = 0; k < pts.Count; k++)
+        {
+            var at = new Vector2(pts[k].x, pts[k].z);
+            var dir = new Vector2(pts[Mathf.Min(k + 1, pts.Count - 1)].x - pts[Mathf.Max(k - 1, 0)].x, pts[Mathf.Min(k + 1, pts.Count - 1)].z - pts[Mathf.Max(k - 1, 0)].z);
+            var side = dir.sqrMagnitude > 1e-6f ? new Vector2(dir.y, -dir.x).normalized * s.way.halfWidth : Vector2.zero;
+            float stood = Mathf.Max(before[k].y, Mathf.Max(shape.Height(at), Mathf.Max(shape.Height(at + side), shape.Height(at - side))));
+            pts[k] = new Vector3(pts[k].x, Mathf.Max(pts[k].y, Mathf.Min(stood, line)), pts[k].z);
+        }
+        int over = 0;
+        for (int k = 1; k < pts.Count; k++)
+        {
+            float run = new Vector2(pts[k].x - pts[k - 1].x, pts[k].z - pts[k - 1].z).magnitude;
+            if (run > 1e-3f && Mathf.Abs(pts[k].y - pts[k - 1].y) / run > s.way.grade + 1e-3f) over++;
+        }
+        s.way.steps = Mathf.Max(s.way.steps, (over + 1) / 2);
+    }
+
+    public static void Undo(IslandShape shape)
+    {
+        foreach (var b in shape.beds.All)
+        {
+            for (int k = 0; k < b.before.Count && k < b.street.way.points.Count; k++) b.street.way.points[k] = b.before[k];
+            b.street.way.steps = b.steps;
+            b.street.level = false;
+        }
+        shape.beds.Clear();
+    }
+
+    public static bool[] Kept(CityPlan plan, CityStreet s)
+    {
+        var pts = s.way.points;
+        var kept = new bool[pts.Count];
+        float along = 0f;
+        for (int k = 0; k < pts.Count; k++)
+        {
+            if (k > 0) along += new Vector2(pts[k].x - pts[k - 1].x, pts[k].z - pts[k - 1].z).magnitude;
+            foreach (var e in plan.waterfront)
+                if (e.street == s && along >= e.from - 1e-3f && along <= e.to + 1e-3f) kept[k] = true;
+        }
+        return kept;
+    }
+
+    public static void Smooth(List<Vector3> pts, int passes, bool[] kept = null)
+    {
+        int n = pts.Count;
+        if (n < 3) return;
+        var y = new float[n];
+        for (int k = 0; k < n; k++) y[k] = pts[k].y;
+        for (int pass = 0; pass < passes; pass++)
+        {
+            var s = (float[])y.Clone();
+            for (int k = 1; k < n - 1; k++)
+                if (kept == null || !kept[k]) s[k] = (y[k - 1] + 2f * y[k] + y[k + 1]) * 0.25f;
+            y = s;
+        }
+        for (int k = 0; k < n; k++) pts[k] = new Vector3(pts[k].x, y[k], pts[k].z);
+    }
+
+    public static bool Held(CityPlan plan, CityStreet s) => s.island || plan.waterfront.Exists(e => e.street == s);
+
+    public static int Meet(CityPlan plan, List<CityStreet> streets)
+    {
+        var order = new List<CityStreet>(streets);
+        var index = new Dictionary<CityStreet, int>();
+        for (int k = 0; k < streets.Count; k++) index[streets[k]] = k;
+        order.Sort((a, b) =>
+        {
+            int ha = Held(plan, a) ? 0 : 1, hb = Held(plan, b) ? 0 : 1;
+            if (ha != hb) return ha.CompareTo(hb);
+            if (a.rank != b.rank) return a.rank.CompareTo(b.rank);
+            int c = b.Length.CompareTo(a.Length);
+            return c != 0 ? c : index[a].CompareTo(index[b]);
+        });
+        var set = new List<CityStreet>();
+        int moved = 0;
+        foreach (var s in order)
+        {
+            if (!Held(plan, s) && Ramp(s, set)) moved++;
+            set.Add(s);
+        }
+        return moved;
+    }
+
+    static float Met(List<CityStreet> set, CityStreet s, Vector3 at)
+    {
+        var e = new Vector2(at.x, at.z);
+        float best = float.MaxValue, height = float.NaN;
+        foreach (var o in set)
+        {
+            if (o == s || !o.way.Near(e)) continue;
+            float d = o.way.Nearest(e, out float y) - o.way.halfWidth;
+            if (d > MeetWithin || d >= best || Mathf.Abs(y - at.y) > MeetMost) continue;
+            best = d;
+            height = y;
+        }
+        return height;
+    }
+
+    static bool Ramp(CityStreet s, List<CityStreet> set)
+    {
+        var pts = s.way.points;
+        int n = pts.Count;
+        var along = new float[n];
+        var want = new float[n];
+        bool any = false;
+        for (int k = 0; k < n; k++)
+        {
+            if (k > 0) along[k] = along[k - 1] + new Vector2(pts[k].x - pts[k - 1].x, pts[k].z - pts[k - 1].z).magnitude;
+            float y = Met(set, s, pts[k]);
+            want[k] = float.IsNaN(y) ? float.NaN : y - pts[k].y;
+            if (!float.IsNaN(y) && Mathf.Abs(want[k]) >= MeetLeast) any = true;
+        }
+        if (!any) return false;
+        float grade = Mathf.Max(0.02f, s.way.grade * 0.5f);
+        float Fade(float d, float metres) => d * Mathf.Max(0f, 1f - metres / Mathf.Max(RampLeast, Mathf.Abs(d) / grade));
+        var shift = new float[n];
+        int left = -1;
+        for (int k = 0; k < n; k++)
+        {
+            if (!float.IsNaN(want[k])) { shift[k] = want[k]; left = k; continue; }
+            int right = k + 1;
+            while (right < n && float.IsNaN(want[right])) right++;
+            bool hasLeft = left >= 0, hasRight = right < n;
+            if (hasLeft && hasRight)
+            {
+                float reach = Mathf.Max(RampLeast, Mathf.Abs(want[left]) / grade) + Mathf.Max(RampLeast, Mathf.Abs(want[right]) / grade);
+                if (along[right] - along[left] <= reach) shift[k] = Mathf.Lerp(want[left], want[right], (along[k] - along[left]) / Mathf.Max(1e-4f, along[right] - along[left]));
+                else shift[k] = Fade(want[left], along[k] - along[left]) + Fade(want[right], along[right] - along[k]);
+            }
+            else if (hasLeft) shift[k] = Fade(want[left], along[k] - along[left]);
+            else if (hasRight) shift[k] = Fade(want[right], along[right] - along[k]);
+        }
+        for (int k = 0; k < n; k++) pts[k] = new Vector3(pts[k].x, pts[k].y + shift[k], pts[k].z);
+        return true;
+    }
+}
