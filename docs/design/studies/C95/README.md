@@ -116,13 +116,16 @@ Mended in `ShipAccess.All`: on a grown island, a floating quay or a dredged chan
 a landing of its own. The rule's first draft held for every island and moved Mawas's harbour as its city was laid on its
 own island (7 of the city's long tests failed for Mawas); on a grown island only, every island before is as it was.
 
+On the final code (2026-11-30): the island maker's long set 153 pass, 6 skipped (in the tests), 0 fail; landplan 5 of
+5, measure 1 of 1, patches 5 of 5; goals 2 of 3: `ThePaceAgainstTheReference` fails the same on the base (e4f52902).
+
 The kept number of `MadeIslandsBackgroundTests` (Rik's made island's half reach) is 1680 m in round 3 (1672 before C95, 1856 in round 2, 1864 on the
 first try).
 
 ## The passages
 
 No city's quay moved (0 m for all nine), so the way from home to each quay's end is as long as before; Rik's is 21.19 km
-from home. Sailed (`passage 1 bone`, 2026-11-30): from off the starting island 20.69 km in one straight leg (the same
+from home. Sailed again on round 3 (`passage 1 bone`, 2026-11-30), the same: from off the starting island 20.69 km in one straight leg (the same
 way as C67's; no island but home and the starting island within 600 m of it); the raft 169 real minutes plain and 26 hurried by
 C70's rules, the village canoe 199 and 31, the ship 51 and 9 (stopped for land once, the canoe twice). The other
 cities are past a day's sail and were not sailed.
