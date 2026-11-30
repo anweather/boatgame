@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readMap } from '../work/rules/modules.mjs';
 import { readTestMap, survey, compiled, testClassesIn, pathRow, linksOnly, foundByReflection, implementsIn } from './picked.mjs';
-import { pickProjects, checkSelects, intersect, gameModules, gameModulesText } from './testprojects.mjs';
+import { pickProjects, pickLong, longWhere, checkSelects, intersect, gameModules, gameModulesText } from './testprojects.mjs';
 import { load } from '../check/picked.mjs';
 
 const boat = 'unity/Assets/Boat/';
@@ -237,4 +237,15 @@ test('a type found by reflection is a use: a file that looks up the implementati
   });
   assert.ok(f.s.fileEdges.get(boat + 'Scripts/Sea/Lane.cs').has(boat + 'Scripts/Sea/Finder.cs'));
   assert.ok(!f.s.fileEdges.get(boat + 'Scripts/Sea/Finder.cs').has(boat + 'Scripts/Sea/Lane.cs'));
+});
+
+test('the long tests a change runs: a picked project\'s long classes that read a changed module, by the modules the files they name are in and those modules use (T122)', () => {
+  const f = fixture(testMapText, { 'core/Tests/QuickRunTests.cs': 'using NUnit.Framework;\npublic class QuickRunTests\n{\n    [Test, Category("Long")]\n    public void Runs() { QuickRun.Go(); }\n}' });
+  const long = (changed) => { const r = pick(changed, f); return pickLong(changed, r, f); };
+  assert.deepEqual(long([boat + 'Scripts/Sky/Storms.cs']).classes.map((x) => x.c), ['GreatStormTests', 'QuickRunTests']);
+  assert.deepEqual(long([boat + 'Scripts/Land/Hut.cs']).classes, [], 'the land picks Tests.Sea, but its long class reads only the sea, the sky and the world');
+  assert.deepEqual(long(['core/Tests/QuickRunTests.cs']).classes.map((x) => x.c), ['QuickRunTests']);
+  assert.deepEqual(long(['core/Tests.Sky/Tests.Sky.csproj']).whole, ['core/Tests.Sky/Tests.Sky.csproj']);
+  assert.equal(pickLong([], { everything: 'a file in no module', projects: [], smoke: [], why: [] }, f).everything, 'a file in no module');
+  assert.equal(longWhere(['A', 'B']), 'NUnit.Where=cat == Long && (class == A || class == B)');
 });

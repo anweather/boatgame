@@ -85,7 +85,7 @@ public class CityYardTests
     [Test]
     public void TheCheckFindsAYardsEndInShallowsWithoutItsSlip()
     {
-        var (shape, sites) = CityPlanTests.Settle(13, "bone");
+        var (shape, sites) = CityPlanTests.Lay(13, "bone");
         var plan = sites.city;
         Assert.IsNull(Faults(plan, shape), "Mawas");
         var end = CityYard.Back(plan.shipyard);
@@ -100,7 +100,7 @@ public class CityYardTests
     [Test]
     public void AYardWithNoWayOutHasOneDredged()
     {
-        var (shape, sites) = CityPlanTests.Settle(13, "bone");
+        var (shape, sites) = CityPlanTests.Lay(13, "bone");
         var plan = sites.city;
         var slip = plan.slip;
         CityYard.Undo(shape);
@@ -165,8 +165,10 @@ public class CityYardTests
     [Test]
     public void TheCheckFindsADoorOverWaterOnAPlanLeftWithoutItsQuays()
     {
-        foreach (var (what, shape, plan) in Cities().Where(c => c.plan.doorQuays > 0 && !CityShore.Boards(c.plan)).Take(2))
+        foreach (var (what, _, shared) in Cities().Where(c => c.plan.doorQuays > 0 && !CityShore.Boards(c.plan)).Take(2))
         {
+            var (shape, sites) = CityPlanTests.Lay(int.Parse(what.Split(' ')[1]), what.Split(' ')[2]);
+            var plan = sites.city;
             var kept = shape.banks.All.Take(shape.banks.Count - plan.doorQuays).ToList();
             var all = shape.banks.All.ToList();
             var doors = plan.waterfront.Where(e => e.door).ToList();

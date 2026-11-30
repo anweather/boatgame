@@ -118,10 +118,12 @@ Each project builds alone (`dotnet build core/Tests.<Module>`, from no `bin` or 
 - The Editor's NUnit (Unity's own 3.5) has no `NonParallelizable` and its `Property` is ambiguous beside UnityEngine's:
   the Editor's tests hold a stand-in (`unity/Assets/Boat/Editor/Tests/NonParallelizableAttribute.cs`) and the six
   marked Editor test files name `NUnit.Framework.Property` in full.
-- A test that times itself across processes: `MadeIslandsBackgroundTests.AnOutlineAtOnceThenTheMadeIsland` (long,
-  `Tests.Landplan`) holds the asking thread's milliseconds (under 100 ms and 2 a stand-in: 370 for its 135), and with the
-  other projects running beside it on a loaded machine read 638 ms and failed, twice; alone it passes. Its
-  `NonParallelizable` keeps it alone only in its own project.
+- A test that timed itself across processes: `MadeIslandsBackgroundTests.AnOutlineAtOnceThenTheMadeIsland` (long,
+  `Tests.Landplan`) held the asking thread's milliseconds (under 100 ms and 2 a stand-in: 370 for its 135), and with the
+  other projects running beside it on a loaded machine read 638 ms and failed, twice. Since T125 it counts instead (the
+  user: the order and the work done, not a clock): the island maker's worker held until the test has seen the outlines,
+  no island made on the asking thread, every island asked for a stand-in and none made or coarsened before them; then the
+  coarse island before the whole one. Its `NonParallelizable` keeps it alone only in its own project.
 
 ## Merging with `integrate/core-waiting-2026-11-29`
 

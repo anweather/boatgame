@@ -95,7 +95,7 @@ public class CityShoreTests
     {
         foreach (var (seed, theme) in CityPlanTests.InPlay(new[] { (13, "bone"), (1, "giant") }))
         {
-            var (shape, sites) = CityPlanTests.Settle(seed, theme);
+            var (shape, sites) = CityPlanTests.Lay(seed, theme);
             var plan = sites.city;
             float line = CityShore.Line(shape, plan);
             Assert.IsEmpty(CityShore.Wet(shape, plan, line), $"seed {seed} {theme}");
