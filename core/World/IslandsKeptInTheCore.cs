@@ -60,4 +60,16 @@ public static class IslandsKeptInTheCore
         Use();
         return IslandsKept.Settled(worldSeed, p.key, p.recipe, grant, order);
     }
+
+    public static (IslandShape shape, IslandSites sites) For(int worldSeed, int i, int j, SiteGrant grant, CityOrder order = null)
+    {
+        Use();
+        return IslandsKept.Settled(worldSeed, IslandRecipe.Key(i, j), IslandRecipe.Roll(worldSeed, i, j), grant, order);
+    }
+
+    public static (IslandShape shape, IslandSites sites) Of(IslandRecipe recipe, SiteGrant grant, CityOrder order = null)
+    {
+        Use();
+        return IslandsKept.Settled(0, recipe.seed, recipe, grant, order);
+    }
 }

@@ -138,8 +138,9 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   `Boat_Data`; the Editor's `unity/Builds/island-cache`; a Mac's `Application.temporaryCachePath`), off with
   `-no-island-cache`; `ISLANDS kept in` in the log, and `SAVE at a city` says whether the city's island was read. The
   core's (`core/World/IslandsKeptInTheCore`): `.cache/islands` in the repository, its fingerprint the hash of the files under
-  `Scripts/IslandMaker`, `Scripts/World` and `core/UnityMath`; `CityPlanTests.Settle` and `CityTool.Settled` read
-  through it. Mono and .NET lay different cities (Mawas 329 plots in Mono, 331 in .NET), so the two never share a folder.
+  `Scripts/IslandMaker`, `Scripts/World` and `core/UnityMath`; `CityPlanTests.Settle`, `CityTool.Settled` and (T128) the core's
+  tests and tools that made an island each time read through it (`IslandsKeptInTheCore.For`, `Of`, `Settled`), but three
+  about the making itself (`../../../../../tools/CLAUDE.md`, T128). Mono and .NET lay different cities (Mawas 329 plots in Mono, 331 in .NET), so the two never share a folder.
   `IslandsKeptTests`: a cached Mawas the made one byte for byte and its ground bit for bit, nothing a static holds copied,
   a changed fingerprint or a spoilt file made again. Mawas in the Editor: made 13.0 s, read 0.05 s, 629 KB.
 - **Steps of detail (I14):** a generated island in play comes in three steps, each made on the one worker, nearest first,

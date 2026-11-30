@@ -84,8 +84,7 @@ public static class Program
             case "biome":
                 Tiles(args.Length > 3 ? args[3] : "biome.png", Enumerable.Range(0, 10).Select(k =>
                 {
-                    var shape = IslandMaker.Fitted(IslandRecipe.Of(Biomes.Find(args[2]), seed * 7 + k * 131, k < 2 ? IslandScale.Small : k < 6 ? IslandScale.Medium : k < 9 ? IslandScale.Large : IslandScale.Huge), out _);
-                    return (shape, IslandMaker.Settle(shape, SiteGrant.Own));
+                    return IslandsKeptInTheCore.Of(IslandRecipe.Of(Biomes.Find(args[2]), seed * 7 + k * 131, k < 2 ? IslandScale.Small : k < 6 ? IslandScale.Medium : k < 9 ? IslandScale.Large : IslandScale.Huge), SiteGrant.Own);
                 }).ToList());
                 return 0;
             case "gorge":
@@ -250,8 +249,7 @@ public static class Program
         }
         foreach (var c in ws.cities)
         {
-            var shape = IslandMaker.For(seed, c.x, c.y);
-            IslandMaker.Settle(shape, SiteGrant.City);
+            var (shape, _) = IslandsKeptInTheCore.For(seed, c.x, c.y, SiteGrant.City);
             var a = ShipAccess.Best(shape);
             Console.WriteLine($"  city ({c.x},{c.y}): {(a == null ? "no anchorage" : a.quay ? $"a quay, {a.depth:0.0} m" : a.close ? $"a deep landing, no quay, {a.depth:0.0} m" : $"anchors {a.row:0} m off, {a.depth:0.0} m")}");
         }
@@ -266,8 +264,7 @@ public static class Program
         var shapes = new List<(IslandShape, IslandSites)>();
         foreach (var c in ws.cities)
         {
-            var shape = IslandMaker.For(seed, c.x, c.y);
-            shapes.Add((shape, IslandMaker.Settle(shape, SiteGrant.City)));
+            shapes.Add(IslandsKeptInTheCore.For(seed, c.x, c.y, SiteGrant.City));
         }
         Tiles(path, shapes);
     }
@@ -452,8 +449,7 @@ public static class Program
         var picks = new List<(IslandShape shape, IslandSites plan, IslandSite site)>();
         foreach (var c in ws.cities.Take(2))
         {
-            var shape = IslandMaker.For(seed, c.x, c.y);
-            var plan = IslandMaker.Settle(shape, SiteGrant.City);
+            var (shape, plan) = IslandsKeptInTheCore.For(seed, c.x, c.y, SiteGrant.City);
             picks.Add((shape, plan, plan.draw));
         }
         foreach (var want in new[] { SiteWork.Crag, SiteWork.MarketTown, SiteWork.Farm, SiteWork.Knoll })
@@ -527,8 +523,7 @@ public static class Program
         foreach (var kv in ws.grants.OrderBy(k => k.Key.x * 1000 + k.Key.y))
         {
             if (kv.Value != SiteGrant.Great) continue;
-            var s = IslandMaker.For(seed, kv.Key.x, kv.Key.y);
-            var p = IslandMaker.Settle(s, kv.Value);
+            var (s, p) = IslandsKeptInTheCore.For(seed, kv.Key.x, kv.Key.y, kv.Value);
             if (p.sites.Exists(x => x.mouths.Count > 0 && x.type.tier == SiteTier.Great))
             {
                 shape = s;
@@ -618,14 +613,13 @@ public static class Program
             var made = new List<(IslandShape, IslandSites)>();
             foreach (var (i, j) in squares.OrderBy(s => s.i * s.i + s.j * s.j).Take(count))
             {
-                var shape = IslandMaker.For(seed, i, j);
-                made.Add((shape, IslandMaker.Settle(shape, ws.GrantOf(i, j))));
+                made.Add(IslandsKeptInTheCore.For(seed, i, j, ws.GrantOf(i, j)));
             }
             Tiles(path, made);
             return;
         }
 
-        Tiles(path, IslandMaker.Sheet(seed, count).Select(x => (x, IslandMaker.Settle(x, SiteGrant.Own))).ToList());
+        Tiles(path, IslandMaker.Sheet(seed, count).Select(x => IslandsKeptInTheCore.Of(x.recipe, SiteGrant.Own)).ToList());
     }
 
     static void Draw(Picture pic, IslandShape shape, IslandSites plan, int ox, int oy, int tile)

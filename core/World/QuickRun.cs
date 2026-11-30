@@ -715,6 +715,10 @@ public static partial class QuickRun
 
     static OpenSea CalmSea() => new OpenSea(new SeaWaves());
 
+    public static readonly int ShipCrew = ShipPlan.RowingPlaces.Length;
+
+    static string AtTheOars(int players) => players == ShipCrew ? $"her crew of {ShipCrew} at her rowing places" : players == 1 ? "one player" : players + " players";
+
     static (CoreBoat ship, List<Rower> rowers) Manned(BoatDesign d, OpenSea sea, float yaw, int players)
     {
         var ship = ShipAfloat(d, sea, yaw);
@@ -783,7 +787,7 @@ public static partial class QuickRun
         var (ship, rowers) = Manned(d, CalmSea(), 0f, players);
         Pull(rowers, 1f, 1f);
         var r = new Rowed { players = players, knots = RowAlong(ship, Vector3.forward, RowSettle, RowMeasured) };
-        r.line = string.Format(Inv, "B273 {0} in a calm, {1} at the rowing places, every oar pulling: {2:0.0} knots", d.name, players == 1 ? "one player" : players + " players", r.knots);
+        r.line = string.Format(Inv, "B273 {0} in a calm, {1} at the rowing places, every oar pulling: {2:0.0} knots", d.name, AtTheOars(players), r.knots);
         return r;
     }
 
@@ -807,7 +811,7 @@ public static partial class QuickRun
         }
         var r = new Rowed { players = players, turnTime = Mathf.Abs(turned) >= 360f ? t : -1f, turnWidth = 2f * far + d.length };
         r.line = string.Format(Inv, "B273 {0} in a calm from a standstill, {1}: the port oars pulling and the starboard backing, round 360 degrees in {2:0} s, her middle wandering at most {3:0.0} m: she turns within {4:0} m",
-            d.name, players == 1 ? "one player" : players + " players", r.turnTime, far, r.turnWidth);
+            d.name, AtTheOars(players), r.turnTime, far, r.turnWidth);
         return r;
     }
 
@@ -830,7 +834,7 @@ public static partial class QuickRun
         ship.steer = 0f;
         var coast = ShipCoasts(d, from);
         r.line = string.Format(Inv, "B273 {0} in a calm at {1:0.0} knots, {2} backing every oar: stopped (under 0.1 knots) in {3:0} s and {4:0} m; let coast, she is under 0.1 knots after {5:0} s and {6:0} m",
-            d.name, from, players == 1 ? "one player" : players + " players", r.stopTime, r.stopRun, coast.time, coast.run);
+            d.name, from, AtTheOars(players), r.stopTime, r.stopRun, coast.time, coast.run);
         return r;
     }
 
@@ -866,7 +870,7 @@ public static partial class QuickRun
         var r = new Rowed { players = players, knots = RowAlong(ship, want, RowSettle, RowMeasured, () => ship.bailing = ship.step.Bilge.Fill > 0.01f ? 2 : 0) };
         r.dipShare = ship.step.Oars.Catches > 0 ? (float)ship.step.Oars.Dips / ship.step.Oars.Catches : 0f;
         r.line = string.Format(Inv, "B273 {0} rowed {1:0} degrees off a wind level {2:0.0}, the sails furled, {3}: {4:0.0} knots made good along her heading; {5:P0} of the blades in the water at mid-stroke",
-            d.name, off, wind, players == 1 ? "one player" : players + " players", r.knots, r.dipShare);
+            d.name, off, wind, AtTheOars(players), r.knots, r.dipShare);
         return r;
     }
 
@@ -1077,7 +1081,7 @@ public static partial class QuickRun
         moved.y = 0f;
         var r = new HeldIntoTheWind { players = players, by = by, knots = Vector3.Dot(moved, want) / WanderMeasured * 1.94384f, wander = Mathf.Sqrt(sum / Mathf.Max(1, n)), wanderMost = most, wheel = wheel / Mathf.Max(1, n) };
         r.line = string.Format(Inv, "B343 {0} rowed straight into a wind level {1:0.0}, the sails furled, {2}, {3}: {4:0.0} knots made good over {5:0} minutes (after {6:0} s); her heading off the wind {7:0.0} degrees rms, {8:0} at most; the rudder {9:0} degrees off amidships on average",
-            d.name, wind, players == 1 ? "one player" : players + " players", SteeredSaid(by), r.knots, WanderMeasured / 60f, WanderSettle, r.wander, r.wanderMost, r.wheel);
+            d.name, wind, AtTheOars(players), SteeredSaid(by), r.knots, WanderMeasured / 60f, WanderSettle, r.wander, r.wanderMost, r.wheel);
         return r;
     }
 
@@ -1103,7 +1107,7 @@ public static partial class QuickRun
         }
         var r = new Rowed { players = players, knots = fastest, turnTime = Mathf.Abs(turned) >= 360f ? t : -1f, turnWidth = 2f * far + d.length };
         r.line = string.Format(Inv, "B343 {0} in a calm from a standstill, {1} pulling every oar and the wheel hard over: round 360 degrees in {2:0} s, her middle wandering at most {3:0.0} m: she turns within {4:0} m, at most {5:0.0} knots",
-            d.name, players == 1 ? "one player" : players + " players", r.turnTime, far, r.turnWidth, r.knots);
+            d.name, AtTheOars(players), r.turnTime, far, r.turnWidth, r.knots);
         return r;
     }
 
@@ -1126,7 +1130,7 @@ public static partial class QuickRun
             ship.bailing = ship.step.Bilge.Fill > 0.01f ? 2 : 0;
         }) };
         r.line = string.Format(Inv, "B273 {0} {1:0} degrees off a wind level {2:0.0}, every sail set and {3} rowing: {4:0.0} knots made good along her heading",
-            d.name, off, wind, players == 1 ? "one player" : players + " players", r.knots);
+            d.name, off, wind, AtTheOars(players), r.knots);
         return r;
     }
 
@@ -1145,7 +1149,7 @@ public static partial class QuickRun
         var r = new Rowed { players = players, knots = RowAlong(ship, Vector3.forward, RowSettle * 0.5f, RowMeasured) };
         r.dipShare = ship.step.Oars.Catches > 0 ? (float)ship.step.Oars.Dips / ship.step.Oars.Catches : 0f;
         r.line = string.Format(Inv, "B273 {0} rowed by {1} in a {2:0.0} m swell ({3:0} m long) from {4:0} degrees off her bow, no wind: {5:P0} of the blades in the water at mid-stroke ({6} strokes of every oar), {7:0.0} knots",
-            d.name, players == 1 ? "one player" : players + " players", swell, w.swellLength, off, r.dipShare, ship.step.Oars.Catches, r.knots);
+            d.name, AtTheOars(players), swell, w.swellLength, off, r.dipShare, ship.step.Oars.Catches, r.knots);
         return r;
     }
 

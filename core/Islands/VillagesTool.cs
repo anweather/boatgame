@@ -23,8 +23,7 @@ public static class VillagesTool
                 for (int i = -ring; i <= ring && found < count; i++)
                 {
                     if (Math.Max(Math.Abs(i), Math.Abs(j)) != ring || IslandPlan.For(seed, i, j) == null) continue;
-                    var shape = IslandMaker.Fitted(IslandRecipe.Roll(seed, i, j), out _);
-                    var plan = IslandMaker.Settle(shape, ws.GrantOf(i, j));
+                    var (shape, plan) = IslandsKeptInTheCore.For(seed, i, j, ws.GrantOf(i, j));
                     foreach (var site in plan.sites)
                     {
                         if (found >= count) break;

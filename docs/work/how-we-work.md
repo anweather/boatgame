@@ -107,6 +107,20 @@ machine with .NET 8 or later and git but no Unity can work on them.
   module only through a reach the map does not allow is missed by a round and caught by the whole long set, which runs
   after the merge (the after-batch run, the nightly, `make/nightly.mjs`) and on `picked.mjs --all --long`; a failure there
   is bisected over the batch.
+- **A long class that passed on the same inputs is not run again (T128, the user, 2026-11-29: "Why not work on test
+  optimizations more?"):** `picked.mjs --long` (a round, and `--all --long`, the after-batch run's long step) keeps a
+  **pass record** in `.cache/long-passed.json` (`tools/lib/longpass.mjs`, never committed): for each long class a hash of
+  what it reads (its own file, the test, core and game files it names followed through them, every file of the modules
+  those reach by `tools/work/modules.txt`, the data files named in them by a quoted file name, its project, the build's
+  `.props`, `.targets` and `.runsettings`, and the .NET version) and its last pass. A class whose hash passed is skipped
+  and named with when it passed (`long: N of M classes skipped ...`); with `--run` each class's result is read from the
+  run's trx files (`.cache/long-runs/`) and recorded, a failed one taken out. `--fresh` reads no record (`--all --long
+  --fresh` runs everything; `make/nightly.mjs --after-batch --fresh`). A line added to `Scripts/Boats/Oars.cs` runs 31 of
+  the 63 long classes (the boats', the ship's, the patches', two of the sea's, the quick run's and the weather here, and
+  the five city classes that reach a boat: the passage, the walls, the crowd, the people and the talk) and skips the
+  storms', the fog's, the calm's, the islands' plans and the other cities' (`tools/lib/longpass.test.mjs`). What it does not see:
+  a file a test reads by a folder and not by its name, and a reach the survey's names miss (as a round's picking); the
+  nightly's clone keeps `.cache` through its clean, so the record and the island cache last from night to night there.
 - **The cities are laid once a run (T122):** every city test lays its city by `CityPlanTests.Settle(seed, which)`, kept
   for the run by seed and island (so `(1, "3")` and `(1, "bone")`, both Rik, are laid once) and shared by every class; a
   test that changes the city it is given (undoes its earthworks, strips its quays) lays its own with `CityPlanTests.Lay`.

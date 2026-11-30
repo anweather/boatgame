@@ -109,8 +109,7 @@ public class WaysTests
         int settled = 0;
         foreach (var c in w.cities)
         {
-            var shape = IslandMaker.For(1, c.x, c.y);
-            var plan = IslandMaker.Settle(shape, SiteGrant.City);
+            var (shape, plan) = IslandsKeptInTheCore.For(1, c.x, c.y, SiteGrant.City);
             Assert.IsEmpty(SiteRules.Faults(plan), shape.recipe.Line());
             Assert.Greater(IslandCheck.Landings(shape).Count, 0, shape.recipe.Line());
             Assert.Greater(plan.city.streets.Count, 2, "a city has its streets: " + shape.recipe.Line());
@@ -120,8 +119,7 @@ public class WaysTests
             for (int i = -3; i <= 3; i++)
             {
                 if ((i == 0 && j == 0) || IslandPlan.For(1, i, j) == null) continue;
-                var shape = IslandMaker.For(1, i, j);
-                var plan = IslandMaker.Settle(shape, w.GrantOf(i, j));
+                var (shape, plan) = IslandsKeptInTheCore.For(1, i, j, w.GrantOf(i, j));
                 Assert.IsEmpty(SiteRules.Faults(plan), shape.recipe.Line());
                 Assert.Greater(IslandCheck.Landings(shape).Count, 0, shape.recipe.Line());
                 settled++;
@@ -132,8 +130,7 @@ public class WaysTests
     [Test]
     public void APastoralIslandIsFarmed()
     {
-        var shape = IslandMaker.Fitted(IslandRecipe.Of(Biomes.Find("downs"), 12, IslandScale.Large), out _);
-        IslandMaker.Settle(shape, SiteGrant.Own);
+        var (shape, _) = IslandsKeptInTheCore.Of(IslandRecipe.Of(Biomes.Find("downs"), 12, IslandScale.Large), SiteGrant.Own);
         Assert.Greater(shape.fields.Count, 1);
         var draft = new IslandDraft(shape, 121);
         Assert.Greater(draft.Count(IslandGround.Field) * draft.CellArea, 20000f, "at least two hectares of fields");

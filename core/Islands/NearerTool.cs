@@ -44,8 +44,7 @@ public static class NearerTool
         if (!lay) return list;
         System.Threading.Tasks.Parallel.ForEach(list.Where(t => SiteRules.SizeOf(t.island.recipe.EstimatedLand) >= SiteSize.Small).ToList(), t =>
         {
-            var shape = IslandMaker.Fitted(t.island.recipe, out _);
-            var sites = IslandMaker.Settle(shape, SiteGrant.City, BoneOrder(ws, t.island));
+            var (shape, sites) = IslandsKeptInTheCore.Settled(seed, t.island, SiteGrant.City, BoneOrder(ws, t.island));
             t.shape = shape;
             t.plan = sites.city;
             if (t.plan == null) return;
@@ -148,8 +147,8 @@ public static class NearerTool
                 var others = placed.Where(o => o.key != g.key).ToList();
                 var nearest = others.OrderBy(o => World.Distance(o.centre, g.centre) - o.recipe.Reach).First();
                 float gap = World.Distance(nearest.centre, g.centre) - nearest.recipe.LandReach - r.LandReach;
-                var shape = IslandMaker.Fitted(r, out _);
-                var c = IslandMaker.Settle(shape, SiteGrant.City, BoneOrder(ws, g)).city;
+                var (shape, gSites) = IslandsKeptInTheCore.Settled(seed, g, SiteGrant.City, BoneOrder(ws, g));
+                var c = gSites.city;
                 var w = c.wall;
                 var quay = g.centre + c.quayEnd;
                 string named = scale == IslandScale.Unset ? $"Rik's island ({rikRecipe.biome.id}, {rikRecipe.scale}) in its place" : scale.ToString();
