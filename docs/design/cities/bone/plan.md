@@ -273,6 +273,18 @@ The user's answers of 2026-11-26 (the table of the nine: `docs/design/studies/ci
 - **The middle walk** between two doors 1.404 before, 1.323 after (the cross lanes 35 m apart).
 - **The yard:** a new ship is ordered here (one of the seven shipbuilding cities, D34's one price); its yard mends and refits (2 sailcloth, 3 flax and 4 hours a size).
 
+## Where the main roads meet (C97)
+
+Describes: `CityPlaces`, the `meets` tool's output and pictures in `docs/design/studies/C97/`.
+
+Every meeting of main roads is a place (the rule: `../README.md`, "How a city's main roads meet"). The guide names the
+market alone; the rest are proposed from the guide's own furniture, for the owner: among the houses a **well** (a
+well-head and a trough), within 60 m of the quay a square of **stalls** (the kelp stall, where the catch comes in), by
+the rib hall a **yard** (jawbone benches). In Mawas (seed 13) 7 meetings: the market, a square of stalls at its
+south-west mouth (Har Square, where the road west and the road to the rib hall leave it 18 degrees apart) and six named
+places: Virith, Nili, Hath, Ninen, Takil and Lor Wells (12 to 30 m round), and Petak Square (stalls) on the west shore's
+works spurs; the road left in their sharp wedges 724 m2 before, 59 after. In Rik (seed 1) 2: the market and Samur Well.
+
 ## Squares (C42)
 
 - **Squares promised:** 1: the market, the widest bay between the rib lanes (no rib is laid within its radius and half a rib more: "the market is the widest bay", above). The plan lays it as a square (`CityArea` of kind `market`, the market's radius, at the

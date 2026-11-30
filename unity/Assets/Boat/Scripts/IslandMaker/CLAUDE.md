@@ -455,6 +455,28 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   to 9, turning back by a gate 1 to 0. `CityStreetSurface` measures a plan as play draws it (each street's ribbon on a 0.5 m grid):
   street on street, slivers, gaps and the widths by rank as laid and as seen. Tool: `above [seed:which ...] [--png
   <folder> <tag>] [--at x,y ...]` (core/Islands); study `docs/design/studies/C84/`; tests `CityJoinsTests` (long).
+- **Main roads meet at a place (C97, the user: "how do main roads join together and why ... the places where they join
+  should probably be places of commerce or markets"):** the rule. A main road joins two places the city needs joined
+  (the quay and the market, the market and the great building, a gate and the market, a works and the roads, the theme's
+  own shape); main roads meet only at a place (the market, a square, a well, a shrine, a gate's yard, the great
+  building's yard); a meeting under about `CityPlaces.SquareLeast` (60) degrees is a place sized to the roads, never a
+  wedge of road; minor streets and lanes branch off main roads as C84 joins them; not a grid and not greedy.
+  `CityPlaces.Find` reads every **meeting** (three or more arms of major road leaving one spot: the ends and crossings
+  gathered within `Gather` 24 m, the arms where the roads cross a circle `ArmsOut` 14 m past them; its angle the narrowest
+  between two neighbouring arms). `CityPlaces.Reserve` keeps each meeting's circle from the houses once the majors are
+  laid (after the first `CityMajors.Apart`); `CityPlaces.Lay`, once the streets are named (before `CityJoins.Mend`, and
+  again after it, growing a place whose meeting the ends' passes narrowed), lays each meeting off the market as a
+  **place** (`CityArea` of kind `CityPlaces.Kind`, with `name` and `use`): at least twice the widest road's half round,
+  out to where two arms under 60 degrees part (`RadiusFor`, to `MostRadius` 30 m), shrunk for a plot that is not a house
+  or a green, the houses and open plots in it taken off; its use from the guide (`UseOf`: `Stalls` within `QuayWithin`
+  60 m of the quay, `Yard` within `GreatWithin` 45 m of the great building, else `Well`); at the market, a square of
+  stalls at its mouth where two arms part past its edge. `plan.places` (`CityPlaces.Said`) says what was laid. A place is
+  open ground as the market is (`CityJoins.Mend` leaves its ends, `CityClear.InTheSquare`) and a square to the surface
+  (`CityJoins.IsJoint` takes it, so play paves it as a small square); `Furnish` stands its things in the widest gap
+  between its arms (`FurnitureOf`: a well-head and a trough, stalls, benches). Tool `meets [seed:which ...] [--png
+  <folder> <tag>] [--at x,y ...]` (core/Islands): each meeting, its arms and angle, its place, and the road left in its
+  wedges under 60 degrees. Mawas (seed 13): 7 meetings, a place 1 to 7, wedge road 724 to 59 m2 (one 19 degree fork past
+  the 30 m most); Rik: 2, a place 1 to 2. Study `docs/design/studies/C97/`; tests `CityPlacesTests` (long).
 - **Streets level across, set into the hill (C85, the user at Mawas: "the roads don't lay out sideways on the hills ...
   the road should run on flat ground when they're running horizontally"; "the hills kinda cut through the grass"):**
   `StreetBeds.Lay`, last in `CityLayouts.Lay` (taken off first by `StreetBeds.Undo`, which gives the heights and steps

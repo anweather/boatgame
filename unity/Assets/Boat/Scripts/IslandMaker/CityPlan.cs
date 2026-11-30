@@ -103,7 +103,7 @@ public sealed class CityArea
     public Vector2 at, front = Vector2.up;
     public float width, depth, radius, top = float.NegativeInfinity;
     public int plots;
-    public string quarter;
+    public string quarter, name, use;
     public readonly List<CityThing> things = new();
 }
 
@@ -148,6 +148,7 @@ public sealed class CityPlan
     public readonly List<Vector2> quayLandings = new();
     public CityWall wall;
     public CityJoins.Said joins;
+    public CityPlaces.Said places;
     public readonly List<string> gave = new(), absent = new();
     public readonly List<CityEdge> waterfront = new();
     public readonly List<List<Vector2>> movedLines = new();

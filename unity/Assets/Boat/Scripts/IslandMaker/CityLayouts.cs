@@ -151,6 +151,7 @@ public static class CityLayouts
         QuayRoad(w);
         JoinMajors(w);
         CityMajors.Apart(w);
+        CityPlaces.Reserve(w);
         JoinEnds(w);
         plan.rungs = Rungs(w, false);
         plan.knits = Knit(w, false);
@@ -168,7 +169,9 @@ public static class CityLayouts
         CityMajors.Apart(w);
         HouseForms.Balance(w);
         NameAll(w);
+        plan.places = CityPlaces.Lay(w);
         plan.joins = CityJoins.Mend(w);
+        CityPlaces.Lay(w, plan.places);
         plan.quayLandings.Clear();
         QuayLandings(w);
         Quarters(w);
@@ -2404,6 +2407,8 @@ public static class CityLayouts
             var d = IslandShape.Compass(k * 120f + 60f);
             Put("trough", plan.market + d * (plan.marketRadius + 2f), Vector2.up, Perp(d));
         }
+        foreach (var place in plan.areas.FindAll(CityPlaces.IsPlace))
+            foreach (var (kind, at, facing) in CityPlaces.FurnitureOf(plan, place)) PutBy(kind, at, facing);
         for (int k = 0; k < CityPlans.Bollards; k++) Beside(plan, "bollard", Vector2.Lerp(plan.quay, plan.quayEnd, k / (float)Mathf.Max(1, CityPlans.Bollards - 1)), plan.seaward, 1f, 0f, plan.seaward);
         foreach (var l in plan.quayLandings)
         {
