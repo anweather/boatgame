@@ -140,6 +140,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/StiltKit.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityBare.cs"                            Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityClear.cs"                           Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/CityJoins.cs"                           Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityLayouts.cs"                         Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityMajors.cs"                          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityNetwork.cs"                         Module="islandmaker" />
@@ -147,6 +148,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/CityPlan.cs"                            Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityRegions.cs"                         Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityShore.cs"                           Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/CityStreetSurface.cs"                   Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityThemes.cs"                          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityWall.cs"                            Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityYard.cs"                            Module="islandmaker" />

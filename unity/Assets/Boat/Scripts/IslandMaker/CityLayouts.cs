@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// How each theme lays its great city (C30): roads in three ranks laid in order (the major roads first, a simple shape held in the head and different in each theme, wide and gentle and joining the quay, the market and the great building; then the minor streets that serve the plots; then the lanes, alleys, stairs and footpaths), then the plots by zone (what needs the water on the water, what stinks or smokes downwind of where people live or by the theme's own twist, stores between the quay and the market, each trade where it needs to be, the great building on the best ground in sight of the sea, sacred ground set apart, the inn by the quay, the houses along the streets, the rich high, dry and upwind and the poor low, wet and downwind), then the furniture and the signs. Before the spare house plots are left open (C67), a house whose ground a street laid after it has banked into a cliff is taken out and the houses filled in again as before.
+// How each theme lays its great city (C30): roads in three ranks laid in order (the major roads first, a simple shape held in the head and different in each theme, wide and gentle and joining the quay, the market and the great building; then the minor streets that serve the plots; then the lanes, alleys, stairs and footpaths), then the plots by zone (what needs the water on the water, what stinks or smokes downwind of where people live or by the theme's own twist, stores between the quay and the market, each trade where it needs to be, the great building on the best ground in sight of the sea, sacred ground set apart, the inn by the quay, the houses along the streets, the rich high, dry and upwind and the poor low, wet and downwind), then the furniture and the signs. Before the spare house plots are left open (C67), a house whose ground a street laid after it has banked into a cliff is taken out and the houses filled in again as before. Since C84, once the streets are named, they are made to meet as one surface (CityJoins) and the quay landings are chosen again on them; a major road demoted to a minor street takes its width.
 public enum RoadRank
 {
     Major,
@@ -167,6 +167,9 @@ public static class CityLayouts
         CityMajors.Apart(w);
         HouseForms.Balance(w);
         NameAll(w);
+        plan.joins = CityJoins.Mend(w);
+        plan.quayLandings.Clear();
+        QuayLandings(w);
         Quarters(w);
         Sign(w);
         plan.fieldCells = w.FreeLandCells(1f);
@@ -864,7 +867,11 @@ public static class CityLayouts
         }
         groups = MajorGroups(plan);
         for (int g = 1; g < groups.Count; g++)
-            foreach (var s in groups[g]) s.rank = RoadRank.Minor;
+            foreach (var s in groups[g])
+            {
+                s.rank = RoadRank.Minor;
+                s.way.halfWidth = MinorHalf;
+            }
     }
 
     static void JoinEnds(CityWork w)

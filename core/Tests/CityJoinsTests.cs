@@ -1,0 +1,49 @@
+// Where a city's streets meet, seen from above as play lays them (C84, the user: "the roads just all kind of overlap and clip and they're too wide"): on the four bone cities of CityShoreTests (Mawas, Perinen, Woval, Nelo), no slivers, no street wider or narrower than its rank, no two streets' surfaces on one another outside the market (the island's own paths apart) and no gap between a street's end and the street it meets; and every small square where streets meet stands on a street.
+using System.Linq;
+using NUnit.Framework;
+using UnityEngine;
+
+[Category("Long")]
+public class CityJoinsTests
+{
+    static readonly (int seed, string which)[] Bone = { (13, "bone"), (3, "bone"), (9, "bone"), (15, "bone") };
+
+    static CityStreetSurface Surface(int seed, string which)
+    {
+        CityPlanTests.OnlyInPlay(seed, which);
+        var (_, sites) = CityPlanTests.Settle(seed, which);
+        return new CityStreetSurface(sites.city);
+    }
+
+    [Test]
+    public void NoTwoStreetsMeetInASliverWithNoSquareOverIt([ValueSource(nameof(Bone))] (int seed, string which) city)
+    {
+        var surface = Surface(city.seed, city.which);
+        var slivers = surface.Slivers().ToList();
+        Assert.IsEmpty(slivers, string.Join("; ", slivers.Select(m => $"{m.street.name} on {m.other.name} at {m.degrees:0} degrees")));
+    }
+
+    [Test]
+    public void EveryStreetIsAsWideAsItsRank([ValueSource(nameof(Bone))] (int seed, string which) city)
+    {
+        var surface = Surface(city.seed, city.which);
+        var odd = surface.streets.Where(s => !s.island && Mathf.Abs(s.way.halfWidth - CityLayouts.HalfOf(s.rank)) > 0.01f).ToList();
+        Assert.IsEmpty(odd, string.Join("; ", odd.Select(s => $"{s.name} ({s.rank}, {s.kind}) {s.way.halfWidth * 2f:0.0} m")));
+    }
+
+    [Test]
+    public void NoTwoStreetsLieOnOneAnotherAndNoEndStopsShort([ValueSource(nameof(Bone))] (int seed, string which) city)
+    {
+        var surface = Surface(city.seed, city.which);
+        Assert.AreEqual(0f, surface.OverlapMetres(), $"seed {city.seed}: street on street, m2");
+        Assert.IsEmpty(surface.gaps, string.Join("; ", surface.gaps.Select(g => $"{g.street.name} {g.metres:0.0} m short")));
+    }
+
+    [Test]
+    public void EverySmallSquareStandsOnAStreet([ValueSource(nameof(Bone))] (int seed, string which) city)
+    {
+        var surface = Surface(city.seed, city.which);
+        foreach (var a in surface.plan.areas.Where(CityJoins.IsJoint))
+            Assert.IsTrue(surface.streets.Any(s => s.way.Nearest(a.at, out _) <= a.radius + s.way.halfWidth), $"a square at {a.at} on no street");
+    }
+}

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A great city's ground in play (C38) as plain sums: its streets, squares and quay drawn from its plan (CityPlan) on the island's own ground, each a skin a few centimetres over the ground it lies on, in the island's frame (the plan's own); a street a ribbon along its way's points, as wide as its way, sampled every Step along and every AcrossEvery across (a wide street with only its edges laid sagged under the fill's flat top in its middle, C45), all of it drawn on the island's ground; the plan raises every street by the water to its line (C41), and wet counts the metres whose middle's ground is still under that line, a check that should read 0; raised counts the metres whose way the plan laid RaisedOver above the ground as drawn (the ground's grid smooths the plan's narrow fills); a square a grid over its area, the market's alone (CityYard.Square, C42: a pan or a cap is not one); a door's quay (CityEdge.door, C42) a paved ribbon along its line, as a street on its fill; the quay a deck from the landing out to its end at the plan's freeboard. Which surface each takes is its kind: Paved, Trodden or Planked; a paved street has a kerb strip along each edge (Kerb, KerbWide), a lane a worn strip down its middle (Worn, WornShare of its width), a major road its middle worn smoother (Smooth, SmoothShare, C53), and the market's square is its own (Square, C45), so the city's guide can give each its material. Mesh data only: the component (CityGround) makes the meshes. The market's square is paved out to the buildings round it (Reach, C51): on each of ReachBearings bearings from its middle to the first plot (ReachClear off it), the sea's line or ReachBeyond past its radius, smoothed; since C53 that reach is worn earth just under the streets (Earth, EarthUnder) and only the market's floor is paved, FloorBeyond round the market laid (MarketFloor). The play greens are beaten sand and the open plots worn earth over their rectangles (Open, C53). A path from each door that stands back from its street (DoorPaths, C51, the user: "we need a path or something that goes from the road to the houses"): from the door straight out along its front to PathIn inside the first street it meets, within PathLongest, PathWide wide, laid on the ground as the streets are. Since C54 the open ground's edges are soft (Rect's and Grid's soft band: on a 1 m grid each point kept or sunk SoftSink under the ground by its distance in from the edge against a noise of SoftScale, so worn earth and sand thin out into the ground round them, never a straight line; inward only on the street side and round the market's earth); a play green is beaten sand only round its play things and a worn path across the rest; the open ground lies OpenLift under the streets.
+// A great city's ground in play (C38) as plain sums: its streets, squares and quay drawn from its plan (CityPlan) on the island's own ground, each a skin a few centimetres over the ground it lies on, in the island's frame (the plan's own); a street a ribbon along its way's points, as wide as its way, sampled every Step along and every AcrossEvery across (a wide street with only its edges laid sagged under the fill's flat top in its middle, C45), all of it drawn on the island's ground; the plan raises every street by the water to its line (C41), and wet counts the metres whose middle's ground is still under that line, a check that should read 0; raised counts the metres whose way the plan laid RaisedOver above the ground as drawn (the ground's grid smooths the plan's narrow fills); a square a grid over its area, the market's alone (CityYard.Square, C42: a pan or a cap is not one); a door's quay (CityEdge.door, C42) a paved ribbon along its line, as a street on its fill; the quay a deck from the landing out to its end at the plan's freeboard. Which surface each takes is its kind: Paved, Trodden or Planked; a paved street has a kerb strip along each edge (Kerb, KerbWide), a lane a worn strip down its middle (Worn, WornShare of its width), a major road its middle worn smoother (Smooth, SmoothShare, C53), and the market's square is its own (Square, C45), so the city's guide can give each its material. Mesh data only: the component (CityGround) makes the meshes. The market's square is paved out to the buildings round it (Reach, C51): on each of ReachBearings bearings from its middle to the first plot (ReachClear off it), the sea's line or ReachBeyond past its radius, smoothed; since C53 that reach is worn earth just under the streets (Earth, EarthUnder) and only the market's floor is paved, FloorBeyond round the market laid (MarketFloor). The play greens are beaten sand and the open plots worn earth over their rectangles (Open, C53). A path from each door that stands back from its street (DoorPaths, C51, the user: "we need a path or something that goes from the road to the houses"): from the door straight out along its front to PathIn inside the first street it meets, within PathLongest, PathWide wide, laid on the ground as the streets are. Since C54 the open ground's edges are soft (Rect's and Grid's soft band: on a 1 m grid each point kept or sunk SoftSink under the ground by its distance in from the edge against a noise of SoftScale, so worn earth and sand thin out into the ground round them, never a straight line; inward only on the street side and round the market's earth); a play green is beaten sand only round its play things and a worn path across the rest; the open ground lies OpenLift under the streets. Since C84 each small square where the plan's streets meet (CityJoins: a CityArea of kind joint or lane joint) is a disc of rings JointRing apart and JointSpokes round, paved, or trodden where two lanes meet, JointLift over the streets so their kerbs and worn strips stay under it (Joint).
 public sealed class CityPaving
 {
     public enum Surface { Paved, Trodden, Planked, Kerb, Worn, Square, Path, Green, Bare, Smooth }
@@ -105,6 +105,42 @@ public sealed class CityPaving
     }
 
     public static bool Paved(CityArea area) => area.kind == CityYard.Square;
+
+    public const float JointLift = 0.04f, JointRing = 1.5f;
+    public const int JointSpokes = 32;
+    public int joints;
+
+    public void Joint(CityArea area, System.Func<Vector2, float> ground)
+    {
+        if (!CityJoins.IsJoint(area) || area.radius <= 0f) return;
+        var k = Of(area.kind == CityJoins.LaneJoint ? Surface.Trodden : Surface.Paved);
+        int first = k.Count, rings = Mathf.Max(1, Mathf.CeilToInt(area.radius / JointRing));
+        k.vertices.Add(new Vector3(area.at.x, ground(area.at) + Above + JointLift, area.at.y));
+        k.uvs.Add(Tiled(area.at));
+        for (int r = 1; r <= rings; r++)
+            for (int j = 0; j < JointSpokes; j++)
+            {
+                float t = j * Mathf.PI * 2f / JointSpokes;
+                var p = area.at + new Vector2(Mathf.Cos(t), Mathf.Sin(t)) * (area.radius * r / rings);
+                k.vertices.Add(new Vector3(p.x, ground(p) + Above + JointLift, p.y));
+                k.uvs.Add(Tiled(p));
+            }
+        for (int j = 0; j < JointSpokes; j++)
+        {
+            int next = (j + 1) % JointSpokes;
+            k.triangles.Add(first); k.triangles.Add(first + 1 + next); k.triangles.Add(first + 1 + j);
+        }
+        for (int r = 1; r < rings; r++)
+            for (int j = 0; j < JointSpokes; j++)
+            {
+                int next = (j + 1) % JointSpokes;
+                int inJ = first + 1 + (r - 1) * JointSpokes + j, inN = first + 1 + (r - 1) * JointSpokes + next;
+                int outJ = inJ + JointSpokes, outN = inN + JointSpokes;
+                k.triangles.Add(inJ); k.triangles.Add(inN); k.triangles.Add(outJ);
+                k.triangles.Add(outJ); k.triangles.Add(inN); k.triangles.Add(outN);
+            }
+        joints++;
+    }
 
     public void DoorQuay(CityEdge e, System.Func<Vector2, float> ground)
     {
