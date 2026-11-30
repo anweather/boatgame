@@ -741,7 +741,11 @@ read it through the island cache (`IslandsKeptInTheCore.For(seed, i, j, grant)` 
 recipe alone, `Settled(seed, placed, grant, order)` for a placed island): 28 of T124's 31 direct callers; three still make
 theirs, each about the making itself: `ViewsTests.TheSameIslandGetsTheSameViews` (the same island made twice lays the same
 views), the `census` (it counts the maker's shapings and the islands given beaches by force) and the `city` tool (it times
-the settling).
+the settling). The ship's turn, stop and way under oars (`ShipOarsTests.SheTurnsAndStopsByOarsAndMakesWayIntoTheWind`)
+are rowed by her crew at her three rowing places (`QuickRun.ShipCrew`), not one rower (the user: "One person rowing should
+never exist"): round in 179 s within 29 m, stopped in 25 s, 2.5 knots into a fresh wind and 2.0 at 40 degrees off it, 96%
+of the blades in the water in a 1 m swell. On a 4-core cloud machine (2026-11-30) the boats' long set passed through
+`picked.mjs --long --run` (38 tests, 19 classes recorded), and the same command again ran none of them.
 
 **The tools' tests on a machine with no build (T100):** `tools/lib/machine.mjs`'s `here` throws on a machine the game is
 not built for (a Linux cloud job), so the four tests that need it (the horizon rules' picture sums, the T73 save
