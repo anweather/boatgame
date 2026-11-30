@@ -253,6 +253,16 @@ All ADRs are in `docs/design/adr/` (index `docs/design/DECISIONS.md`). The ones 
   Left failing for the user: WhirlpoolTests (a raft twice as fast gets clear 43 m from a whirlpool's middle), WhichSeaTests'
   canoe on her sea anchor in a gale's sea, PlayedCrewTests' seed 3 economy after the forest island moved. Build
   `unity/Builds/Boat-sail-to-city-2026-11-30h.zip`.
+- **The batch of 2026-11-30i on `integrate/core-waiting-2026-11-29`** (P02, P03, F37, T130 from the Mac; C85 from the
+  cloud, its first Unity build): a city house's walls stop the third-person view (P02); flying, one's own body never cut by
+  the view (P03); the clouds keep their shape when flying (F37); island survey films (T130); the city's streets level
+  across on the hills, the ground shaped to them (C85: Mawas from 30 m up before and after, `stand.mjs --above-at`, no
+  hill through a street; grey street sides stand over slopes; Rik's oil seller on a cut face still fails its long test,
+  for C89). B363's film of the ship's hands at her lines (`wheel-sail.mjs --hands-camera`); its 60 s legs run her onto an
+  island at 15.7 knots. C83's crew lines heard alike by two players but for one (a sixth wind line on the joiner);
+  the raft's hurried passage to Rik runs aground off home, the ship's arrives in 11.1 real minutes. The quick and full
+  scripted runs held (dcfba8136081, 2c220fae7d11). The horizon set fails the same views at the base (black 2, flat 29,
+  haze 5). Build `unity/Builds/Boat-sail-to-city-2026-11-30i.zip`.
 - **Waiting to merge, on branches:** `task/F11-the-sky-from-the-sky` (the night sea no brighter than its sky: night mended,
   three views fail that passed; the user's to judge on the pictures); the world-design session's
   `origin/claude/boat-game-gameplay-loop-kdgtlr` (the loop and navigation prototypes, the economy's tasks K22 to K26 and
