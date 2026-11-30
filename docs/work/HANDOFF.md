@@ -237,6 +237,19 @@ All ADRs are in `docs/design/adr/` (index `docs/design/DECISIONS.md`). The ones 
   likely the same precision, not mended: a floating origin is the user's question); the surf sheltered by a city's land
   (100 m in -64 dB, -25 before; the quay as a beach); a sign's letters 3 cm off its board. C83's raft stop at 20 degrees
   confirmed built (`Hurry.TipsAt`); its crew lines not begun. Build `unity/Builds/Boat-sail-to-city-2026-11-30g.zip`.
+- **The batch of 2026-11-30h on `integrate/core-waiting-2026-11-29`** (T128, T129, K40, C84, W16, W17's half, B362, B363,
+  C83; C85 not pushed, skipped): long tests that passed on the same inputs are skipped (T128); the sea sampled at a hull's
+  corners at about half the cost, the same bits (T129); the bone cities' inns have their regulars and lodgers (K40); the
+  city's streets meet as one surface, pictured from 30 m up in a build (C84, `stand.mjs --above`); the wind belts in the
+  weather (W16) and in play: the Editor's kept answers, the crossing measured again, the forest island moved to 160
+  degrees from the dock, a reach both ways in the belts' wind (W17; its clouds, sea-breeze cloud and chart not begun);
+  every boat about twice as fast, her hull in the water as before and only what drives her stronger (B362: the raft to
+  Rik 34 hurried minutes, 58 before; the ship 21, 40); the ship's hands seen by her masts, walking to her halyards and
+  sheets as her sails are worked (B363); a crew mate's short line on screen with each thing a hurry tells (C83). The
+  quick and full scripted runs kept again (dcfba8136081, 2c220fae7d11), each move bisected between the belts and the speed.
+  Left failing for the user: WhirlpoolTests (a raft twice as fast gets clear 43 m from a whirlpool's middle), WhichSeaTests'
+  canoe on her sea anchor in a gale's sea, PlayedCrewTests' seed 3 economy after the forest island moved. Build
+  `unity/Builds/Boat-sail-to-city-2026-11-30h.zip`.
 - **Waiting to merge, on branches:** `task/F11-the-sky-from-the-sky` (the night sea no brighter than its sky: night mended,
   three views fail that passed; the user's to judge on the pictures); the world-design session's
   `origin/claude/boat-game-gameplay-loop-kdgtlr` (the loop and navigation prototypes, the economy's tasks K22 to K26 and
