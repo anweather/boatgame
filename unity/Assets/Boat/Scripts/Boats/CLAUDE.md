@@ -296,9 +296,21 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   each side's blades' middle), shared between the sides as each pulls (a side backed or held gets none, so the hands'
   steering holds and turning on the spot gets nothing), as hard as how far short she is plus how long she has been
   short (`DigTime` 2 s), never more than `FloorMost` (1 m/s2) of her mass, and nothing once she is at it. The floor's
-  target is the harder-pulled side's effort times the floor. It is whole from a fresh wind (8 m/s) to a gale (20),
-  rises from nothing at a light wind (4) and fades to nothing at a storm (28) (`Oars.FloorStrength`), so in a calm and
-  a light wind every boat rows exactly as before. The floors, about half to two thirds of each boat's way in a calm, a
+  target is the harder-pulled side's effort times the floor. It is whole from a fresh wind (8 m/s) to a strong one (13),
+  rises from nothing at a light wind (4) and fades to nothing at a gale (20) (`Oars.FloorStrength`; to a storm, 28,
+  before B357), so in a calm and a light wind every boat rows exactly as before, and from a gale up as before B354.
+  **No way into a gale (B357, the user: a gale stops the oars' headway, so the crew sits it out, runs before it or
+  anchors):** straight into a gale the raft makes -3.58 knots, the canoe -0.17, the ship -1.36 (1.28, 2.32 and 2.02 with
+  B354's floor); she still turns and makes way across and before it (`QuickRun.RowedOffTheWind`: turned from head to
+  wind by her own steering until within `TurnedWithin` (20 degrees) of the heading, then held there): across a gale the
+  raft 1.18 knots (turned in 4.1 s, 17 degrees a second; she cannot hold right across, ending 68 off), the canoe 4.04
+  (5.9 s), the ship 0.39 (46.5 s, 1.5 degrees a second); before it 4.69 (8.2 s), 5.55 (13.9 s) and 7.44 (the ship never
+  within 20 degrees in 300 s, but held 6 off after the 240 s of settling). With B354's floor in a gale (the turn to
+  within 10 degrees): across 1.20, -2.68 (the canoe knocked round) and 1.84; before 4.69, 5.77, 8.15 (the ship turned in
+  128 s). A bow-wind fade (the floor fading with the wind against her bow only) was tried and dropped: knocked off her
+  head she found her floor again and made 0.75 (canoe) and 0.36 (ship) knots into a gale. Into a strong wind the ship
+  makes 1.56 knots on this branch, under her floor of 2 (2.23 in B354's table), as before B357.
+  `OarsMakeWayTests.InAGaleSheStillTurnsAndMakesWayAcrossAndBeforeIt` (long). The floors, about half to two thirds of each boat's way in a calm, a
   pace that gets somewhere without rivalling a sail: the raft 1.5 knots (a calm 2.9), the canoe 2.5 (4.1), the ship 2
   (4.7; she is the sailing boat). **The canoe's paddles are manned by her crew (`BoatDesign.crewedOars`, the canoe
   and the ship):** the hands' efforts are averaged as on the ship (B349), so one player paddles her with her whole

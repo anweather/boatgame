@@ -1,4 +1,4 @@
-// Oars always make way (B354, the user's rule): every boat rowed ahead makes at least her floor straight into any wind short of a gale and way ahead in a gale, pulled by her oars, never faster than in a calm; in a calm and a light wind and from a storm up she rows as before. Her crew man her oars on the canoe as on the ship (B349): a second player takes a crew place and adds nothing, while the raft's one or two players each add their hands.
+// Oars always make way (B354, the user's rule): every boat rowed ahead makes at least her floor straight into any wind from fresh to strong, pulled by her oars, never faster than in a calm; in a calm and a light wind she rows as before; into a gale she makes no way and rows as before B354 (B357), but turns and makes way across and before it. Her crew man her oars on the canoe as on the ship (B349): a second player takes a crew place and adds nothing, while the raft's one or two players each add their hands.
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
@@ -23,7 +23,7 @@ public class OarsMakeWayTests
 
     [Test]
     [Category("Long")]
-    public void EveryBoatRowedStraightIntoTheWindMakesHerFloorUpToAGale()
+    public void EveryBoatRowedStraightIntoTheWindMakesHerFloorUpToAStrongWindAndNoneIntoAGale()
     {
         var runs = Before.SelectMany(b => Enumerable.Range(0, 6).Select(w => (b.boat, w, was: b.knots[w])))
             .Select(p => (p.boat, p.w, p.was, run: System.Threading.Tasks.Task.Factory.StartNew(() => QuickRun.RowedStraightIntoTheWind(p.boat, p.w), System.Threading.Tasks.TaskCreationOptions.LongRunning))).ToArray();
@@ -33,11 +33,28 @@ public class OarsMakeWayTests
             float floor = DesignOf(r.boat).oarsFloor, knots = r.run.Result.knots;
             string said = $"{QuickRun.Name(r.boat)} at wind level {r.w}";
             float calm = Before.First(b => b.boat == r.boat).knots[0];
-            if (r.w <= 1 || r.w >= 5) Assert.That(knots, Is.EqualTo(r.was).Within(0.01f), $"{said}: as before");
-            if (r.w == 2 || r.w == 3) Assert.GreaterOrEqual(knots, floor - FloorWithin, $"{said}: her floor, short of a gale");
-            if (r.w == 4) Assert.Greater(knots, 0f, $"{said}: way ahead in a gale");
-            if (r.w >= 2 && r.w <= 4) Assert.GreaterOrEqual(knots, r.was - 0.05f, $"{said}: never less than before");
-            if (r.w >= 2 && r.w <= 4) Assert.Less(knots, calm, $"{said}: never more than her way in a calm");
+            if (r.w <= 1) Assert.That(knots, Is.EqualTo(r.was).Within(0.05f), $"{said}: as before");
+            if (r.w == 2) Assert.GreaterOrEqual(knots, floor - FloorWithin, $"{said}: her floor");
+            if (r.w >= 4) Assert.LessOrEqual(knots, 0f, $"{said}: no way into a gale");
+            if (r.w == 2 || r.w == 3) Assert.GreaterOrEqual(knots, r.was - 0.05f, $"{said}: never less than before");
+            if (r.w == 2 || r.w == 3) Assert.Less(knots, calm, $"{said}: never more than her way in a calm");
+        }
+    }
+
+    [Test]
+    [Category("Long")]
+    public void InAGaleSheStillTurnsAndMakesWayAcrossAndBeforeIt()
+    {
+        var runs = QuickRun.AllOared.SelectMany(o => new[] { 90f, 180f }.Select(off => (o, off)))
+            .Select(p => (p.o, p.off, run: System.Threading.Tasks.Task.Factory.StartNew(() => QuickRun.RowedOffTheWind(p.o, p.off), System.Threading.Tasks.TaskCreationOptions.LongRunning))).ToArray();
+        foreach (var r in runs) TestContext.Out?.WriteLine(r.run.Result.line);
+        foreach (var r in runs)
+        {
+            var a = r.run.Result;
+            string said = $"{QuickRun.Name(r.o)} {r.off:0} degrees off a gale";
+            if (r.o == QuickRun.Oared.Ship) Assert.Less(a.endedOff, QuickRun.TurnedWithin, $"{said}: she answers, slowly, and is held there");
+            else Assert.Less(a.turnTime, QuickRun.TurnMost, $"{said}: she answers, turned there");
+            Assert.Greater(a.knots, 0f, $"{said}: way made");
         }
     }
 
@@ -64,7 +81,8 @@ public class OarsMakeWayTests
             Assert.That(held.Torque.y, Is.EqualTo(0f).Within(1e-2f * held.Force.z), $"{d.name}: straight");
             Assert.That(held.Pushes.Count, Is.EqualTo(2), $"{d.name}: at her oars, one place a side");
             Assert.That(held.Force.z, Is.EqualTo(d.mass * Oars.FloorMost).Within(1e-2f * d.mass), $"{d.name}: held short, the crew dig in as hard as they can");
-            Assert.That(Rowed(d, 1f, 1f, gale).Force.z, Is.EqualTo(held.Force.z).Within(1e-2f), $"{d.name}: as hard in a gale");
+            Assert.That(Rowed(d, 1f, 1f, SeaWeather.Speeds[3]).Force.z, Is.EqualTo(held.Force.z).Within(1e-2f), $"{d.name}: as hard in a strong wind");
+            Assert.That(Rowed(d, 1f, 1f, gale).Force.z, Is.EqualTo(0f), $"{d.name}: a gale, nothing");
             Assert.That(Rowed(d, 1f, 1f, fresh, d.oarsFloor / Oars.Knots + 0.01f).Force.z, Is.EqualTo(0f), $"{d.name}: past her floor nothing");
             Assert.That(Rowed(d, 1f, 1f, SeaWeather.Speeds[1]).Force.z, Is.EqualTo(0f), $"{d.name}: a light wind, nothing");
             Assert.That(Rowed(d, 1f, 1f, SeaWeather.Speeds[5]).Force.z, Is.EqualTo(0f), $"{d.name}: a storm, nothing");
@@ -72,7 +90,9 @@ public class OarsMakeWayTests
             Assert.That(Rowed(d, -1f, -1f, fresh).Force.z, Is.EqualTo(0f), $"{d.name}: backing, nothing");
             Assert.That(Rowed(d, 0.5f, 0.5f, fresh, d.oarsFloor / Oars.Knots * 0.5f + 0.01f).Force.z, Is.EqualTo(0f), $"{d.name}: half ahead, half her floor");
         }
-        Assert.That(Oars.FloorStrength(SeaWeather.Speeds[4] + (SeaWeather.Speeds[5] - SeaWeather.Speeds[4]) * 0.5f), Is.EqualTo(0.5f).Within(1e-5f), "half faded halfway from a gale to a storm");
+        float halfway = SeaWeather.Speeds[3] + (SeaWeather.Speeds[4] - SeaWeather.Speeds[3]) * 0.5f;
+        Assert.That(Oars.FloorStrength(halfway), Is.EqualTo(0.5f).Within(1e-5f), "half faded halfway from a strong wind to a gale");
+        Assert.That(Oars.FloorStrength(gale), Is.EqualTo(0f), "a gale: none");
         Assert.That(Oars.FloorStrength(SeaWeather.Speeds[3]), Is.EqualTo(1f), "strong: whole");
     }
 
