@@ -101,3 +101,17 @@ The long set (`--settings core/Tests/long.runsettings`), the projects whose kept
 - The signs: the belts' cloud lines, the slack's heaped cloud and glassy water (W14 section 2), and the chart.
 - `WindBelts.cs.meta` was written by hand (a new GUID); Unity takes it as it is.
 - The starting wind still wins until the crew has landed (unchanged); a bench view's held weather has no belts.
+
+## Questions for the user
+
+1. **Should a calm and a fog still the belt too?** Today they do: a calm's sign is "the wind dies", a fog's "the wind
+   falls light", and both would be untrue in a belt otherwise. It costs the passages most of the gap to the study
+   (raft to Rik 59 real minutes against the study's 41, the ship 36 against 23; still under your "about an hour").
+   **Recommended: yes, as built**; if the passages should be shorter, raise `beltShare` or the belts' levels on the
+   debug panel in the playtest rather than let a belt blow through a calm.
+2. **The forest island's place:** it was set 25 degrees from the dock, the best reach both ways in the early wind
+   before the belts; home lies in a return belt (from 250 degrees), where the best is 155. **Recommended: leave it**
+   (25 degrees is still a broad reach out, and close-hauled at 45 degrees home), and let the curator restate the test.
+3. **The third city** is slower with the belts than without (raft 196 against 180 real minutes) along W14's planned
+   way. A crew sailing it well will find a better way; is that cost of the belts acceptable? **Recommended: yes**, it
+   is W14's "some ways get worse" and W18's currents run that way.
