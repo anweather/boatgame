@@ -30,3 +30,6 @@ f36-fly-wall-noon         12    quay:-150,30   out      -1  60   as=flown,png=1,
 f36-fly-wall-noon-slide   12    quay:-150,30   out      -1  60   as=flown,png=1,film=5,slide=5                            -   -
 f36-fly-wall-dusk         18    quay:-150,30   out      -1  60   as=flown,png=1,film=5                                    -   -
 f36-fly-quay-noon-haze    12    quay:0,30      out      -1  60   humidity=0.85,overcast=0.2,as=flown,png=1,film=5         -   -
+# The fog wall's ragged top (F36's cause), before and after: from 30 m over the quay's end and on the quay, still, 2 s.
+f36-wall-30m              12    quay:0,30      out      -1  60   as=flown,png=1,film=2                                    -   -
+f36-wall-quay             12    quay:-20,3.2   out      0   60   as=flown,png=1,film=2                                    -   -

@@ -198,6 +198,7 @@ Scripts/Sea/SeaWeather.cs          sky
 Scripts/Sea/Sky.cs                 sky
 Scripts/Sea/SkyAmbient.cs          sky
 Scripts/Sea/SkyFigures.cs          sky
+Scripts/Sea/FogWallLook.cs         sky
 Scripts/Sea/SkyFog.cs              sky
 Scripts/Sea/SkyForestCap.cs        sky
 Scripts/Sea/SphereWorld.cs         far

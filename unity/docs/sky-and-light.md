@@ -568,6 +568,11 @@ where the camera is (`Sky.SeeHere`, `Fog.SeeFar`; `weather-and-storms.md`):
   wall close round it at its nearest in every way (B356): before, each way looked for the wall from 80 m out, so a way
   leading out of the fog found none, and as the raft sailed in, the sunset sky stood in the grey as a bright upright
   band (28 of 255 over the fog beside it in B352's film's frame 1174; none after).
+  Its top is ragged only where it stands well off the eye and over it (F36, `FogWallLook.Ragged`: none within 60 m,
+  all of it from 240 m; less as the eye rises from half the wall's height, none at its top or over it; one sine
+  of 11 a turn, the 29 and 67 dropped): from 30 m over Mawas's quay, in the bank, the ragged line stood as tall blurred
+  vertical columns over the sea, 9 to 14 degrees apart, a column spread of 9.6 of 255 (the user's "blurry vertical
+  lines scanning across"); now the wall close round the eye stands WallHigh all round and thins by height alone.
 - **Bench views** (`BenchViews`): `fog-sea`, `fog-island` and `fog-night`
   hold a fog at its thickest (`Sky.heldFog`).
 - `node tools/measure/weather/fog.mjs tell`: a fog brought over the raft and held at its

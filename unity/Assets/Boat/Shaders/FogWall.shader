@@ -1,4 +1,4 @@
-// The grey wall of a fog coming over the water (Sky's FogWall, B66): a band standing on the sea where the fog lies, in the fog's own grey, thick at the water and thinning over its upper two thirds into ragged tops, its ends fading over a way or two and wherever it turns toward the eye (SkyFog.SideFaded, B352), hazed with distance less than a shape is (_FogWallHazed of its fog factor), as a bank of fog stands out of the haze before it.
+// The grey wall of a fog coming over the water (Sky's FogWall, B66): a band standing on the sea where the fog lies, in the fog's own grey, thick at the water and thinning over its upper two thirds into ragged tops (only where it stands well off the eye and over it, FogWallLook, F36: close round the eye or under it the wall thins by height alone), its ends fading over a way or two and wherever it turns toward the eye (SkyFog.SideFaded, B352), hazed with distance less than a shape is (_FogWallHazed of its fog factor), as a bank of fog stands out of the haze before it.
 Shader "Boat/Fog Wall"
 {
     SubShader
@@ -35,12 +35,12 @@ Shader "Boat/Fog Wall"
 
             float Ragged(float x)
             {
-                return 0.5 + 0.25 * sin(x * 6.2832 * 11.0) + 0.15 * sin(x * 6.2832 * 29.0 + 1.3) + 0.1 * sin(x * 6.2832 * 67.0 + 4.1);
+                return 0.5 + 0.25 * sin(x * 6.2832 * 11.0);
             }
 
             half4 Frag(Varyings i) : SV_Target
             {
-                float y = i.uvFog.y, top = 0.75 + 0.25 * Ragged(i.uvFog.x);
+                float y = i.uvFog.y, top = 0.75 + 0.25 * lerp(0.5, Ragged(i.uvFog.x), i.color.r);
                 float a = smoothstep(0.0, 1.0, saturate(i.color.a * 1.25)) * (1.0 - smoothstep(top * 0.35, top, y));
                 half3 haze = FarHaze(i.toward);
                 half3 wall = dot(haze, half3(0.2126, 0.7152, 0.0722)) * FogWallTint * _FogWallBright;
