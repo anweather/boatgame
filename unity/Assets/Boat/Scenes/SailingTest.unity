@@ -255,6 +255,8 @@ MonoBehaviour:
     bladeArea: 0.2
     bladeHigh: 0.5
     placePower: 0
+    oarsFloor: 1.5
+    crewedOars: 0
     motorPush: 0
     motorSpeed: 12
     planingDrag: 0
@@ -650,6 +652,8 @@ MonoBehaviour:
     bladeArea: 0.2
     bladeHigh: 0.5
     placePower: 0
+    oarsFloor: 1.5
+    crewedOars: 0
     motorPush: 0
     motorSpeed: 12
     planingDrag: 0
@@ -995,6 +999,8 @@ MonoBehaviour:
     bladeArea: 0.2
     bladeHigh: 0.5
     placePower: 0
+    oarsFloor: 1.5
+    crewedOars: 0
     motorPush: 0
     motorSpeed: 12
     planingDrag: 0
@@ -1425,6 +1431,8 @@ MonoBehaviour:
     bladeArea: 0.2
     bladeHigh: 0.5
     placePower: 0
+    oarsFloor: 1.5
+    crewedOars: 0
     motorPush: 0
     motorSpeed: 12
     planingDrag: 0
@@ -1920,6 +1928,8 @@ MonoBehaviour:
     bladeArea: 0.2
     bladeHigh: 0.5
     placePower: 24000
+    oarsFloor: 2
+    crewedOars: 1
     motorPush: 0
     motorSpeed: 12
     planingDrag: 0.00078321685
@@ -2397,6 +2407,8 @@ MonoBehaviour:
     bladeArea: 0.2
     bladeHigh: 0.5
     placePower: 0
+    oarsFloor: 2.5
+    crewedOars: 1
     motorPush: 0
     motorSpeed: 12
     planingDrag: 0
@@ -2694,6 +2706,8 @@ MonoBehaviour:
     bladeArea: 0.2
     bladeHigh: 0.5
     placePower: 0
+    oarsFloor: 1.5
+    crewedOars: 0
     motorPush: 0
     motorSpeed: 12
     planingDrag: 0
@@ -3253,6 +3267,8 @@ MonoBehaviour:
     bladeArea: 0.2
     bladeHigh: 0.5
     placePower: 0
+    oarsFloor: 1.5
+    crewedOars: 0
     motorPush: 0
     motorSpeed: 12
     planingDrag: 0
@@ -4036,6 +4052,8 @@ MonoBehaviour:
     bladeArea: 0.2
     bladeHigh: 0.5
     placePower: 0
+    oarsFloor: 0
+    crewedOars: 0
     motorPush: 0
     motorSpeed: 12
     planingDrag: 0
@@ -4344,6 +4362,8 @@ MonoBehaviour:
     bladeArea: 0.2
     bladeHigh: 0.5
     placePower: 0
+    oarsFloor: 0
+    crewedOars: 0
     motorPush: 2600
     motorSpeed: 16
     planingDrag: 0.12
