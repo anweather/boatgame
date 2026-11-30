@@ -91,8 +91,7 @@ public static class CityTool
         var ws = WorldSites.Make(seed, placed);
         int key = int.TryParse(which, out int n) ? ws.cityKeys[n - 1] : ws.cityKeys.FirstOrDefault(k => ws.ThemeOf(k).id == which);
         var p = placed.First(x => x.key == key);
-        var shape = IslandMaker.Fitted(p.recipe, out _);
-        var sites = IslandMaker.Settle(shape, SiteGrant.City, ws.OrderOf(p));
+        var (shape, sites) = IslandsKeptInTheCore.Settled(seed, p, SiteGrant.City, ws.OrderOf(p));
         return (p, shape, sites, ws);
     }
 

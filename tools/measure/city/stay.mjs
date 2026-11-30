@@ -6,7 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { startGame, stopGames, toolSaves } from '../../lib/machine.mjs';
 import { take } from '../../lib/lock.mjs';
 
-const usage = 'node tools/measure/city/stay.mjs <folder> [--size 1920x1080] [--minutes 30] [--sail-in <theme>:<seed>] [--ship] [--film] [--load-after <s>]';
+const usage = 'node tools/measure/city/stay.mjs <folder> [--size 1920x1080] [--minutes 30] [--sail-in <theme>:<seed>] [--ship] [--film] [--load-after <s>] [--no-cache]';
 const args = process.argv.slice(2);
 if (!args[0] || args.includes('--help')) { console.log(usage); process.exit(args[0] ? 0 : 1); }
 const flag = (n, d) => { const i = args.indexOf(n); return i >= 0 && args[i + 1] ? args[i + 1] : d; };
@@ -17,6 +17,7 @@ const sailIn = flag('--sail-in', 'bone:13');
 const ship = args.includes('--ship');
 const film = args.includes('--film');
 const loadAfter = flag('--load-after', '');
+const noCache = args.includes('--no-cache');
 const saves = path.join(toolSaves, `stay-${ship ? 'ship' : 'raft'}`);
 mkdirSync(folder, { recursive: true });
 rmSync(saves, { recursive: true, force: true });
@@ -28,7 +29,7 @@ await take('stay.mjs');
 async function run(name, asked, ended) {
   const log = path.join(folder, `${name}.log`);
   rmSync(log, { force: true });
-  const child = startGame(['-made-islands', '-aboard', ...asked, ...(film ? ['-sail-in-film'] : []), '-save-folder', saves, '-logFile', log, '-screen-width', width, '-screen-height', height, '-screen-fullscreen', '0']);
+  const child = startGame(['-made-islands', '-aboard', ...asked, ...(film ? ['-sail-in-film'] : []), ...(noCache ? ['-no-island-cache'] : []), '-save-folder', saves, '-logFile', log, '-screen-width', width, '-screen-height', height, '-screen-fullscreen', '0']);
   const began = Date.now();
   let text = '';
   while (Date.now() - began < minutes * 60000) {

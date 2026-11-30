@@ -242,13 +242,14 @@ public sealed class MadeIslands : IIslandSource
     }
 
     readonly Dictionary<(int, int), (double shape, double sites, double bare, double ground)> parts = new();
+    readonly HashSet<(int, int)> kept = new();
 
     public string TookSaid(int seed, int key, double since)
     {
         lock (took)
         {
             if (!took.TryGetValue((seed, key), out var t)) return "no making of it seen";
-            string made = parts.TryGetValue((seed, key), out var m) ? string.Format(System.Globalization.CultureInfo.InvariantCulture, " (its shape {0:0.0} s, its sites {1:0.0} s, the city's bare ground {2:0.0} s, its ground's tiles {3:0.0} s)", m.shape, m.sites, m.bare, m.ground) : "";
+            string made = parts.TryGetValue((seed, key), out var m) ? string.Format(System.Globalization.CultureInfo.InvariantCulture, " (its shape and sites {0:0.0} s, {4}, the city's bare ground {2:0.0} s, its ground's tiles {3:0.0} s)", m.shape, m.sites, m.bare, m.ground, kept.Contains((seed, key)) ? "read from the island cache" : "made") : "";
             string At(double s) => s > 0.0 ? (s - since).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) : "-";
             return made + string.Format(System.Globalization.CultureInfo.InvariantCulture, "asked at {0} s, its coarse shape {1} to {2} s ({3:0.0} s), whole {4} to {5} s ({6:0.0} s)", At(t.asked), At(t.coarseFrom), At(t.coarseTo), t.coarseTo - t.coarseFrom, At(t.wholeFrom), At(t.wholeTo), t.wholeTo - t.wholeFrom);
         }
@@ -686,10 +687,9 @@ public sealed class MadeIslands : IIslandSource
     {
         Making?.Invoke(p.key);
         double t0 = Clock();
-        var shape = IslandMaker.Fitted(p.recipe, out _);
-        double t1 = Clock();
-        var sites = IslandMaker.Settle(shape, w.sites.GrantOf(p), w.sites.OrderOf(p));
-        double t2 = Clock();
+        var (shape, sites) = IslandsKept.SettledIn(IslandsKept.Folder, IslandsKept.Fingerprint, w.seed, p.key, p.recipe, w.sites.GrantOf(p), w.sites.OrderOf(p), out bool wasKept);
+        double t1 = Clock(), t2 = t1;
+        if (wasKept) lock (took) kept.Add((w.seed, p.key));
         var r = shape.recipe;
         var plan = new IslandPlan
         {

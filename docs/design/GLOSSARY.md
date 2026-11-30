@@ -944,6 +944,12 @@ and the sailing word follows once in brackets.
 : The speed at which a hull starts climbing its own bow wave and the drag
   soars. A longer hull has a higher one.
 
+**Island cache**
+: Made islands kept on disk (T124, `IslandsKept`): an island shaped and settled, with its city's plan, is fixed by its
+  recipe, its grant, the city's order and the island maker's code, so it is kept in a file under that code's
+  **fingerprint** and read back instead of made again. The core's tests and tools keep theirs in the repository's ignored
+  `.cache/islands`, the game in its own folder beside its data (never the save folder). Deleting it loses nothing.
+
 **Island maker** and **island recipe**
 : The island maker (D26, the `islandmaker` module) shapes an island from its **recipe**: biome, **landform** (dome,
   ridge, caldera, mesa, spires, twins, crescent, shelf), size, stretch, peak, beaches, cliffs and reef. It checks

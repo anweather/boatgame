@@ -20,6 +20,7 @@ public static class MadeIslandsInPlay
             MadeIslands.Use(true);
             MadeIslands.Clock = () => GameClock.WorkerSeconds;
             MadeIslands.Making = Making;
+            Keep();
             Debug.Log("ISLANDS made by the island maker");
         }
         else if (IslandPlan.Source is MadeIslands) MadeIslands.Stop();
@@ -34,6 +35,7 @@ public static class MadeIslandsInPlay
             MadeIslands.Use(true);
             MadeIslands.Clock = () => GameClock.WorkerSeconds;
             MadeIslands.Making = Making;
+            Keep();
         }
         else
         {
@@ -42,6 +44,23 @@ public static class MadeIslandsInPlay
         }
         IslandPlan.Changed();
         Debug.Log("ISLANDS " + (on ? "made by the island maker" : "the plan's own") + ", as the host has them");
+    }
+
+    public const string CacheOff = "-no-island-cache";
+
+    public static string CacheFolder()
+    {
+        var beside = System.IO.Path.GetDirectoryName(Application.dataPath);
+        if (Application.isEditor) return System.IO.Path.Combine(beside, "Builds", "island-cache");
+        if (Application.platform == RuntimePlatform.OSXPlayer) return System.IO.Path.Combine(Application.temporaryCachePath, "IslandCache");
+        return System.IO.Path.Combine(beside, "IslandCache");
+    }
+
+    static void Keep()
+    {
+        bool off = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), CacheOff) >= 0;
+        IslandsKept.Folder = off ? null : CacheFolder();
+        Debug.Log(off ? "ISLANDS kept: off (" + CacheOff + ")" : "ISLANDS kept in " + IslandsKept.Folder + ", fingerprint " + IslandsKept.Fingerprint);
     }
 
     static void Making(int key)

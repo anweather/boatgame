@@ -46,8 +46,7 @@ public class CityPlanTests
         var (placed, ws) = CityThemesTests.World1(seed);
         int key = KeyOf(ws, which);
         var p = placed.First(x => x.key == key);
-        var shape = IslandMaker.Fitted(p.recipe, out _);
-        return (shape, IslandMaker.Settle(shape, SiteGrant.City, ws.OrderOf(p)));
+        return IslandsKeptInTheCore.Settled(seed, p, SiteGrant.City, ws.OrderOf(p));
     }
 
     static List<(string what, IslandShape shape, IslandSites sites)> Cities()

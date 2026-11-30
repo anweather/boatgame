@@ -124,6 +124,24 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   again at the worker's next turn (`LetGoFarFrom`; `Held`, `LetGo`), and given as its outline and made again if asked
   for (I13, `MadeIslandsLetGoTests`); `IslandPlan.Making` counts the islands being made or raised on a worker.
 
+- **The island cache (T124, `IslandsKept`, `KeptGraph`):** `IslandsKept.SettledIn(folder, fingerprint, worldSeed, key, recipe,
+  grant, order, out kept)` is `Fitted` and `Settle` read from a file when one of the same key (`KeyOf`: the world's seed,
+  the island's key, its grant, every field of its recipe and the city's order) is kept under the fingerprint, else made and
+  kept (written to a `.part` and moved in). `KeptGraph` writes every field of every object (floats bit for bit, shared
+  objects shared, lists, arrays, dictionaries and sets rebuilt with their comparer, a delegate by its target and method)
+  and an object of a catalog (`KeptGraph.Catalogs`: `Biomes`, `SiteTypes`, `SightTypes`, `CityThemes`) by its place there,
+  read back as that very object and checked by its own fields; what it cannot keep it refuses and the island is made. A
+  file carries its fingerprint and a hash of its body; one that differs, will not read or is spoilt is made again
+  (`IslandsKept.Refused`, `LastRefusal`); a new fingerprint's folder lets the others' go. The game's fingerprint is its
+  assemblies' (`OfAssemblies`: `Boat.IslandMaker`, `Boat.World` and Unity's core module, each compiled deterministically,
+  so the same code is the same id), its folder `MadeIslandsInPlay.CacheFolder` (the build's `IslandCache` beside
+  `Boat_Data`; the Editor's `unity/Builds/island-cache`; a Mac's `Application.temporaryCachePath`), off with
+  `-no-island-cache`; `ISLANDS kept in` in the log, and `SAVE at a city` says whether the city's island was read. The
+  core's (`core/World/IslandsKeptInTheCore`): `.cache/islands` in the repository, its fingerprint the hash of the files under
+  `Scripts/IslandMaker`, `Scripts/World` and `core/UnityMath`; `CityPlanTests.Settle` and `CityTool.Settled` read
+  through it. Mono and .NET lay different cities (Mawas 329 plots in Mono, 331 in .NET), so the two never share a folder.
+  `IslandsKeptTests`: a cached Mawas the made one byte for byte and its ground bit for bit, nothing a static holds copied,
+  a changed fingerprint or a spoilt file made again. Mawas in the Editor: made 13.0 s, read 0.05 s, 629 KB.
 - **Steps of detail (I14):** a generated island in play comes in three steps, each made on the one worker, nearest first,
   and each drawn by the far view (`FarShapes` remakes its shape when the plan's `Detail` rises, and keeps its shape but
   takes the lighter plan when it falls, so the made ground is let go): the **stand-in** (`outline`, `Detail` 0, the
