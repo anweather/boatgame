@@ -79,7 +79,7 @@ public sealed class CityFronts
 
     public const float WallStep = 0.5f, WallShortest = 1.5f, WallSink = 0.04f, GateBeside = 0.15f, GateDeep = 3f, WallSteepest = 0.45f, StepLong = 2f;
     public float wallMetres, wallGap;
-    public int wallPieces, wallGates, wallTowers, wallSteps, wallEnds, wallTurrets;
+    public int wallPieces, wallGates, wallTowers, wallSteps, wallEnds, wallTurrets, wallWatchtowers;
     public const int WallSamples = 6;
 
     bool AtAGate(CityWall w, Vector2 p)
@@ -193,6 +193,14 @@ public sealed class CityFronts
             towers.Add((turret.at, turret.wide * 0.5f));
             wallTurrets++;
         }
+        foreach (var watch in w.watchtowers)
+        {
+            var recipe = BoneWall.Make(BoneWall.WatchtowerName, 0f, Mathf.FloorToInt(Seeded.Unit(SeedFrom + 35, Mathf.RoundToInt(watch.at.x * 4f), Mathf.RoundToInt(watch.at.y * 4f)) * 1e6f));
+            var inward = watch.facing.sqrMagnitude > 1e-6f ? -watch.facing.normalized : Vector2.up;
+            WallPiece(blocks, ground, recipe, watch.at, inward, watch.foot - WallSink, false);
+            towers.Add((watch.at, watch.wide * 0.5f));
+            wallWatchtowers++;
+        }
         foreach (var run in w.runs)
         {
             var line = new List<Vector2>(run.line);
@@ -218,7 +226,7 @@ public sealed class CityFronts
             {
                 float t = (i + 0.5f) * WallStep;
                 At(line, along, t, out var m, out _);
-                free[i] = t > from && t < to && !AtAGate(w, m);
+                free[i] = t > from && t < to && !AtAGate(w, m) && !AtAWatchtower(w, m);
             }
             for (int a = 0; a < n;)
             {
@@ -244,6 +252,13 @@ public sealed class CityFronts
                 a = b;
             }
         }
+    }
+
+    static bool AtAWatchtower(CityWall w, Vector2 p)
+    {
+        foreach (var t in w.watchtowers)
+            if ((t.at - p).magnitude < BoneWall.WatchBase * 0.5f) return true;
+        return false;
     }
 
     static float TurretOf(CityWall w, Vector2 end)
@@ -895,6 +910,6 @@ public sealed class CityFronts
         sb.Append(greens).Append(" play greens, ").Append(playThings).Append(" play things, ").Append(greenEdges).Append(" fence and kerb pieces round them, ").Append(greenBenches).Append(" benches, ").Append(greenRye).Append(" rye tufts; open plots ");
         foreach (var kv in uses) sb.Append(kv.Key).Append(' ').Append(kv.Value).Append(", ");
         sb.Append(openThings).Append(" things on them; ").Append(onSquare).Append(" on the market's square; ");
-        return sb.Append(string.Format(System.Globalization.CultureInfo.InvariantCulture, "the wall {0:0} m in {1} pieces ({4} stepped down a slope), {2} gates, {5} coastal towers, {7} turrets, {6} end piers, the largest gap under it {3:0} cm", wallMetres, wallPieces, wallGates, wallGap * 100f, wallSteps, wallTowers, wallEnds, wallTurrets)).ToString();
+        return sb.Append(string.Format(System.Globalization.CultureInfo.InvariantCulture, "the wall {0:0} m in {1} pieces ({4} stepped down a slope), {2} gates, {5} coastal towers, {7} turrets, {8} watchtowers, {6} end piers, the largest gap under it {3:0} cm", wallMetres, wallPieces, wallGates, wallGap * 100f, wallSteps, wallTowers, wallEnds, wallTurrets, wallWatchtowers)).ToString();
     }
 }

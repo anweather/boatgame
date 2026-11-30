@@ -565,6 +565,15 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   `TurretShare` turret widths share one (`AtATurret`). `wall.seaEnds` still lists the inner ends. The bone turret's
   recipe: `BoneWall`'s "turret" (`TurretCourses(seed)`); the kind tool draws its four seeds. Study
   `docs/design/studies/C58/`.
+  **Watchtowers (C87, the user: "more towers watch towers on the wall itself"):** laid last (`Watchtowers`), for a
+  kind with a `WallStyle.watchtower` (the bone city's only). Along each run's landward side, between its strong points
+  (a gate with its piers, a coastal tower, a turret, an open run's end), each stretch clear of them by `WatchClear`
+  (40 m) from their side gets one about every `WatchEvery` (150 m), counting the strong points, spaced evenly. One that
+  would stand within `WatchStreetClear` of a street, off the landward side, where the line bends more than `WatchBend`
+  (10 degrees) within `WatchStraight` (4 m) either way, or on ground falling more than `WatchFallMost` (2 m) across it
+  is moved along the run to the nearest clear place within `WatchSearch` (30 m), else left out. Each is a
+  `CityWallTower` in `wall.watchtowers` on the line, `facing` outward (its ladder on the inner side), `foot` the lowest
+  ground round it. Mawas 7 on 1,377 m of landward wall. `walls` prints them and rings them in cyan.
   **A cliff-top tower (C60, the owner: "a tower on the cliff top"):** an end still left inland (and joining no run) is
   looked out from on `ToTheShore`'s bearings by `OnTheCliffTop`: `SeaCliffEdge` walks up to `ShoreReach`, up a cliff and
   across the top beyond (no stream, lake, built ground or outlying room, waterfront or other run), to where the last

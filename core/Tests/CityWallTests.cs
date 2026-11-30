@@ -229,6 +229,43 @@ public class CityWallTests
     }
 
     [Test, Category("Long")]
+    public void TheBoneWallHasAWatchtowerAboutEvery150MetresOnItsLandwardLineClearOfItsGatesTowersAndEnds()
+    {
+        int laid = 0;
+        foreach (var (what, shape, plan) in Some(Walled))
+        {
+            var w = plan.wall;
+            if (w.style.watchtower == null)
+            {
+                Assert.IsEmpty(w.watchtowers, $"{what}: a watchtower on a wall of another kind");
+                continue;
+            }
+            float landward = w.runs.Sum(r => r.Landward().Sum(s => (s.b - s.a).magnitude));
+            foreach (var t in w.watchtowers)
+            {
+                float half = t.wide * 0.5f;
+                Assert.Less(w.Nearest(t.at), 0.01f, $"{what}: the watchtower at {t.at} off the wall's line");
+                Assert.Less(t.run.Landward().Min(s => CityWalls.Segment(t.at, s.a, s.b)), 0.01f, $"{what}: the watchtower at {t.at} not on the landward side");
+                Assert.IsFalse(CityClear.OnAWay(plan, t.at, half), $"{what}: the watchtower at {t.at} on a street");
+                foreach (var g in w.gates)
+                    Assert.GreaterOrEqual((t.at - g.at).magnitude - g.width * 0.5f - w.style.pierWide - half, CityWalls.WatchClear - 1f, $"{what}: the watchtower at {t.at} within 40 m of a gate");
+                foreach (var u in w.towers.Concat(w.turrets))
+                    Assert.GreaterOrEqual((t.at - u.at).magnitude - u.wide * 0.5f - half, CityWalls.WatchClear - 1f, $"{what}: the watchtower at {t.at} within 40 m of a tower or turret");
+                if (!t.run.closed) Assert.GreaterOrEqual(t.fromEnd - half, CityWalls.WatchClear - 1f, $"{what}: the watchtower at {t.at} within 40 m of its run's end");
+                Assert.IsFalse(w.watchtowers.Any(x => x != t && (x.at - t.at).magnitude < CityWalls.WatchEvery * 0.5f), $"{what}: two watchtowers within 75 m at {t.at}");
+                Assert.LessOrEqual(t.foot, shape.Height(t.at) + 0.01f, $"{what}: the watchtower's foot over its ground");
+                Assert.IsFalse(w.Inside(t.at + t.facing * 3f), $"{what}: the watchtower at {t.at} faces into the city (its ladder outside)");
+                Assert.IsTrue(w.Inside(t.at - t.facing * 3f), $"{what}: the watchtower at {t.at}: its ladder's side not inside");
+            }
+            if (landward > CityWalls.WatchEvery * 3f) Assert.GreaterOrEqual(w.watchtowers.Count, Mathf.FloorToInt(landward / (CityWalls.WatchEvery * 2.5f)), $"{what}: too few watchtowers along {landward:0} m");
+            Assert.LessOrEqual(w.watchtowers.Count, Mathf.CeilToInt(landward / (CityWalls.WatchEvery * 0.6f)), $"{what}: too many watchtowers along {landward:0} m");
+            laid += w.watchtowers.Count;
+            TestContext.Out?.WriteLine($"{what}: {w.watchtowers.Count} watchtowers along {landward:0} m of landward wall ({w.Length:0} m in all), {w.gates.Count} gates, {w.towers.Count} towers, {w.turrets.Count} turrets");
+        }
+        Assert.Greater(laid, 0, "no watchtower on any bone wall");
+    }
+
+    [Test, Category("Long")]
     public void AnEndBelowACliffWhoseTopMeetsTheSeaHasItsCoastalTowerOnTheCliffTopItsFootSafe()
     {
         foreach (var (what, shape, plan) in Some(CliffTopped))
