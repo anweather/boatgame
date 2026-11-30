@@ -75,6 +75,14 @@ public sealed class IslandPlan
 
     public int Detail => outline ? 0 : coarse ? 1 : 2;
     public static Vector2 Focus;
+    public const int AnySeed = int.MinValue;
+    public static volatile int FocusSeed = AnySeed;
+
+    public static bool InFocus(int worldSeed)
+    {
+        int seed = FocusSeed;
+        return seed == AnySeed || seed == worldSeed;
+    }
     static int changes;
     public static int Changes => System.Threading.Volatile.Read(ref changes);
     public static void Changed() => System.Threading.Interlocked.Increment(ref changes);

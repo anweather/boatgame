@@ -55,7 +55,11 @@ public partial class Islands : MonoBehaviour
     void OnDisable()
     {
         foreach (var s in RaisingStep.ByRaise) s.End(this);
-        if (Instance == this) Instance = null;
+        if (Instance == this)
+        {
+            Instance = null;
+            IslandPlan.FocusSeed = IslandPlan.AnySeed;
+        }
         foreach (var b in built.Values) Drop(b);
         built.Clear();
     }
@@ -217,6 +221,7 @@ public partial class Islands : MonoBehaviour
     {
         Eyes(eyes);
         IslandPlan.Focus = eyes[0];
+        IslandPlan.FocusSeed = seed;
         outlineNear = false;
         for (int e = 0; e < eyes.Count; e++)
         {

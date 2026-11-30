@@ -51,7 +51,10 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
 
 - **Ways and farmland** (D30): `WayFinder.Find(height, from, to, kind)` gives a `Way` (`WayKind`: `MainStreet`,
   `Street`, `Ramp`, `Path`; its graded `points`, `steps`, `Apply`, `On`); `IslandShape.ways` are applied after the
-  earthworks. `FieldPatch` (`Holds`, `Plot`: crop and hedge); `IslandShape.fields`, `FieldAt`. `IslandMaker.Shape`
+  earthworks; `Way.Apply` reads only the segments its point's cell lists (`WaySegments`, a 16 m grid of each way's
+  segments within its half width, its widest bank and a metre: `NearestWithin`), the same height as a look at all of them
+  (`WaySegmentsTests`; T123: Mawas's settling 21.0 to 16.3 s in the Editor's Mono, 3.35 to 2.84 s in .NET, the plan the same
+  bit for bit in both). `FieldPatch` (`Holds`, `Plot`: crop and hedge); `IslandShape.fields`, `FieldAt`. `IslandMaker.Shape`
   lays earthworks, then farmland (`Farmland`: a farmed biome is one with its own `fields` crops), then the way
   network (`Ways`), dropping harbours or ways that would take the island's last landing.
 - **Sizes:** `IslandScale` and `IslandRecipe.Radii(scale)`; `IslandRecipe.Of(biome, seed, scale)` makes one of a
@@ -113,7 +116,10 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   made and swaps it in when ready); the clouds over land, whirlpools, the swell's bend and the birds the place and
   outline; the raising (`Islands`) only made islands: an outline within reach is not raised and `Islands.Ready` is
   false until it is made. A made or outline island's far shape is laid on at most `IslandFar.MadeMostPoints` (160)
-  points a side. `MadeIslands.Use()` (no argument, the core's tests and tools) makes on the asker's thread as before.
+  points a side. `MadeIslands.Use()` (no argument, the core's tests and tools) makes on the asker's thread as before. The worker makes only the islands of
+  the seed the view is on (`IslandPlan.FocusSeed`, set by `Islands` with `Focus`; `AnySeed` when no islands are in play, the
+  core's tests): an island asked on another seed stays an outline (T123: after a load at a city the old seed 1's islands at
+  the city's place were made whole, 2.8 s of the worker's).
   `MadeIslandsBackgroundTests` (long). A made island whose reach is over `LetGoPast` (15 km) from the focus is let go
   again at the worker's next turn (`LetGoFarFrom`; `Held`, `LetGo`), and given as its outline and made again if asked
   for (I13, `MadeIslandsLetGoTests`); `IslandPlan.Making` counts the islands being made or raised on a worker.

@@ -615,6 +615,7 @@ public sealed class MadeIslands : IIslandSource
                 float nearest = float.MaxValue;
                 for (int k = 0; k < waiting.Count; k++)
                 {
+                    if (!IslandPlan.InFocus(waiting[k].w.seed)) continue;
                     float d = World.Distance(waiting[k].p.centre, focus) - waiting[k].p.recipe.Reach;
                     if (d < (waiting[k].whole ? WholeWithin : MakeWithin) && d < nearest)
                     {

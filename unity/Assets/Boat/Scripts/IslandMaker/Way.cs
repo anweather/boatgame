@@ -22,6 +22,7 @@ public sealed class Way
     public bool laid;
     public readonly List<Vector3> points = new();
     Vector2 min, max;
+    WaySegments segments;
 
     public static float HalfWidthOf(WayKind kind) => kind == WayKind.Track ? 0.6f : kind == WayKind.Bridge ? 0.9f : kind == WayKind.MainStreet ? 5f : kind == WayKind.Street ? 3f : kind == WayKind.Ramp ? 2.5f : 1.2f;
 
@@ -72,12 +73,40 @@ public sealed class Way
         return Mathf.Sqrt(best);
     }
 
+    public bool NearestWithin(Vector2 p, float within, out float distance, out float target)
+    {
+        var index = segments;
+        if (index == null || !index.Fits(points.Count, within)) segments = index = new WaySegments(points, within);
+        target = 0f;
+        float best = float.MaxValue;
+        if (!index.Cell(p, out int from, out int to))
+        {
+            distance = float.MaxValue;
+            return false;
+        }
+        for (int c = from; c < to; c++)
+        {
+            int k = index.segment[c];
+            var a = Flat(points[k - 1]);
+            var ab = Flat(points[k]) - a;
+            float t = ab.sqrMagnitude > 1e-6f ? Mathf.Clamp01(Vector2.Dot(p - a, ab) / ab.sqrMagnitude) : 0f;
+            float d = (a + ab * t - p).sqrMagnitude;
+            if (d < best)
+            {
+                best = d;
+                target = Mathf.Lerp(points[k - 1].y, points[k].y, t);
+            }
+        }
+        distance = Mathf.Sqrt(best);
+        return from < to;
+    }
+
     public bool Near(Vector2 p) => p.x >= min.x && p.y >= min.y && p.x <= max.x && p.y <= max.y;
 
     public float Apply(Vector2 p, float h)
     {
         if (laid || kind == WayKind.Bridge || h <= 0f || !Near(p)) return h;
-        float d = Nearest(p, out float target);
+        if (!NearestWithin(p, halfWidth + WidestBank, out float d, out float target)) return h;
         float bank = Mathf.Min(BankBase + Mathf.Abs(h - target) * BankPerMetre, WidestBank);
         float w = 1f - IslandShape.Edge(halfWidth, halfWidth + bank, d);
         if (w <= 0f) return h;
@@ -87,6 +116,74 @@ public sealed class Way
     }
 
     public bool On(Vector2 p) => Near(p) && Nearest(p, out _) <= halfWidth;
+}
+
+public sealed class WaySegments
+{
+    public const float CellSize = 16f, Slack = 1f;
+
+    readonly int count, across, down;
+    readonly float within;
+    readonly Vector2 origin;
+    readonly int[] start;
+    public readonly int[] segment;
+
+    public WaySegments(List<Vector3> points, float within)
+    {
+        count = points.Count;
+        this.within = within;
+        float reach = within + Slack;
+        var lo = new Vector2(float.MaxValue, float.MaxValue);
+        var hi = new Vector2(float.MinValue, float.MinValue);
+        foreach (var q in points)
+        {
+            lo = Vector2.Min(lo, new Vector2(q.x, q.z));
+            hi = Vector2.Max(hi, new Vector2(q.x, q.z));
+        }
+        if (count < 2)
+        {
+            start = new int[1];
+            segment = new int[0];
+            return;
+        }
+        origin = lo - new Vector2(reach, reach);
+        across = Mathf.FloorToInt((hi.x + reach - origin.x) / CellSize) + 1;
+        down = Mathf.FloorToInt((hi.y + reach - origin.y) / CellSize) + 1;
+        start = new int[across * down + 1];
+        for (int pass = 0; pass < 2; pass++)
+        {
+            var fill = pass == 1 ? (int[])start.Clone() : null;
+            for (int k = 1; k < count; k++)
+            {
+                float x0 = Mathf.Min(points[k - 1].x, points[k].x) - reach, x1 = Mathf.Max(points[k - 1].x, points[k].x) + reach;
+                float y0 = Mathf.Min(points[k - 1].z, points[k].z) - reach, y1 = Mathf.Max(points[k - 1].z, points[k].z) + reach;
+                int i0 = Mathf.Max(0, Mathf.FloorToInt((x0 - origin.x) / CellSize)), i1 = Mathf.Min(across - 1, Mathf.FloorToInt((x1 - origin.x) / CellSize));
+                int j0 = Mathf.Max(0, Mathf.FloorToInt((y0 - origin.y) / CellSize)), j1 = Mathf.Min(down - 1, Mathf.FloorToInt((y1 - origin.y) / CellSize));
+                for (int j = j0; j <= j1; j++)
+                    for (int i = i0; i <= i1; i++)
+                        if (pass == 0) start[j * across + i + 1]++;
+                        else segment[fill[j * across + i]++] = k;
+            }
+            if (pass == 0)
+            {
+                for (int c = 1; c < start.Length; c++) start[c] += start[c - 1];
+                segment = new int[start[start.Length - 1]];
+            }
+        }
+    }
+
+    public bool Fits(int pointCount, float reach) => pointCount == count && reach == within;
+
+    public bool Cell(Vector2 p, out int from, out int to)
+    {
+        from = to = 0;
+        if (across == 0) return false;
+        int i = Mathf.FloorToInt((p.x - origin.x) / CellSize), j = Mathf.FloorToInt((p.y - origin.y) / CellSize);
+        if (i < 0 || j < 0 || i >= across || j >= down) return false;
+        from = start[j * across + i];
+        to = start[j * across + i + 1];
+        return true;
+    }
 }
 
 public static class WayFinder
