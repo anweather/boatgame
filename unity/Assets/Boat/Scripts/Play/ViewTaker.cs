@@ -5,7 +5,7 @@ using System.IO;
 using System.Text;
 using UnityEngine;
 
-// The game takes its own pictures of a list of views (T52; ViewList, tools/views/views.mjs): started by "-views <file> <folder>" in a build, or by ViewTaker.Run in the Editor's Play mode, the same code either way. For each view it holds the clock and the weather, puts the camera (or the player, flown) at the place, waits for the islands and far shapes to be made, and saves the game's own frame as a PNG; a near thing can be taken away for a second picture and drawn alone for its outline, the camera can rock as on a raft, a layer (far or near) can be drawn alone, and a view can be filmed at 60 frames a second of the game's time, a survey's drifting slowly across its island and in toward it (T130, IslandSurvey) with what the island is drawn as at each frame (SurveyLook).
+// The game takes its own pictures of a list of views (T52; ViewList, tools/views/views.mjs): started by "-views <file> <folder>" in a build, or by ViewTaker.Run in the Editor's Play mode, the same code either way. For each view it holds the clock and the weather, puts the camera (or the player, flown) at the place, waits for the islands and far shapes to be made, and saves the game's own frame as a PNG; a near thing can be taken away for a second picture and drawn alone for its outline, the camera can rock as on a raft, a layer (far or near) can be drawn alone, and a view can be filmed at 60 frames a second of the game's time, a survey's drifting slowly across its island and in toward it (T130, IslandSurvey) with what the island is drawn as at each frame (SurveyLook), after its arrival if asked: every island let go and the eye coming in from IslandSurvey.ArriveFrom out, filmed from before the island is raised (T131).
 public class ViewTaker : MonoBehaviour
 {
     const string TheViews = "the views";
@@ -228,20 +228,27 @@ public class ViewTaker : MonoBehaviour
         var drifts = v.drift && w.survey != null;
         var state = drifts ? new StringBuilder(SurveyLook.Head + "\n") : null;
         float sea = Sea.Instance != null ? Sea.Instance.level : 0f;
-        for (; frame < v.FilmFrames; frame++)
+        int arriving = drifts ? v.ArriveFrames : 0;
+        if (arriving > 0)
         {
-            if (drifts) w.eye = IslandSurvey.Eye(w.survey, v.FilmFrames > 1 ? frame / (v.FilmFrames - 1f) : 0f, sea, v.fov);
+            w.eye = IslandSurvey.Arriving(w.survey, 0f, sea, v.fov);
+            Put(v, w, yaw, 0);
+            Islands.Instance?.DropAll();
+        }
+        for (; frame < arriving + v.FilmFrames; frame++)
+        {
+            if (drifts) w.eye = frame < arriving ? IslandSurvey.Arriving(w.survey, frame / (float)arriving, sea, v.fov) : IslandSurvey.Eye(w.survey, v.FilmFrames > 1 ? (frame - arriving) / (v.FilmFrames - 1f) : 0f, sea, v.fov);
             yield return null;
             if (drifts || (!v.swimmer && !v.flown)) Put(v, w, yaw, 0);
             yield return new WaitForEndOfFrame();
             Save(Path.Combine(dir, $"f{frame:0000}.jpg"), true);
-            if (drifts) state.AppendLine(SurveyLook.Line(frame, w.survey, Village.Instance.seed, Camera.main.transform.position));
+            if (drifts) state.AppendLine(SurveyLook.Line(frame, frame < arriving, w.survey, Village.Instance.seed, Camera.main.transform.position));
         }
         if (drifts) File.WriteAllText(Path.Combine(dir, "state.csv"), state.ToString());
         if (drifts) File.WriteAllText(Path.Combine(dir, "stop.txt"), string.Format(Inv, "{0} at {1:0},{2:0}, reach {3:0} m, seen from {4:0},{5:0}\n", w.survey.name, w.survey.centre.x, w.survey.centre.y, w.survey.reach, w.survey.from.x, w.survey.from.y));
         GameClock.StepEachFrame(0f);
         GameClock.AskSource(TheViews, GameClock.Rank.Measurer, () => Clock);
-        Say(string.Format(Inv, "{0}: a film of {1} frames at {2:0} a second of the game's time in {3}", v.name, v.FilmFrames, ViewSpec.FilmRate, v.FilmFolder));
+        Say(string.Format(Inv, "{0}: a film of {1} frames at {2:0} a second of the game's time in {3}", v.name, frame, ViewSpec.FilmRate, v.FilmFolder));
     }
 
     void Record(ViewSpec v, string name, bool apart)

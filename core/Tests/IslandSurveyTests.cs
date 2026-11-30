@@ -1,4 +1,4 @@
-// The islands a survey films (T130): seed 1's thirteen stops, home, the forest island and the nearest city first, then ten crossings each to the nearest island not yet reached; each drift's eye 45 degrees down on the island, moving across it and in toward it.
+// The islands a survey films (T130): seed 1's thirteen stops, home, the forest island and the nearest city first, then ten crossings each to the nearest island not yet reached; each drift's eye 45 degrees down on the island, moving across it and in toward it; the arrival before it from 3 km out (T131); a made island framed to its drawn land (T131).
 using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;
@@ -54,5 +54,38 @@ public class IslandSurveyTests
             var look = new Vector2(Mathf.Sin(yaw), Mathf.Cos(yaw));
             Assert.Greater(Vector2.Dot(look, World.Offset(new Vector2(middle.x, middle.z), s.centre).normalized), 0.99f, s.name);
         }
+    }
+
+    [Test]
+    public void TheArrivalComesInFromThreeKilometresOutToWhereTheDriftBegins()
+    {
+        foreach (var s in Stops())
+        {
+            var first = IslandSurvey.Arriving(s, 0f, 0f);
+            var last = IslandSurvey.Arriving(s, 1f, 0f);
+            Assert.AreEqual(0f, Vector3.Distance(last, IslandSurvey.Eye(s, 0f, 0f)), 0.01f, s.name);
+            var ahead = World.Offset(s.from, s.centre).normalized;
+            var flat = World.Offset(new Vector2(first.x, first.z), s.centre);
+            Assert.AreEqual(IslandSurvey.ArriveFrom, Vector2.Dot(flat, ahead), 1f, s.name);
+            Assert.AreEqual(45f, Mathf.Atan2(first.y, Vector2.Dot(flat, ahead)) * Mathf.Rad2Deg, 0.1f, s.name);
+            Assert.Less(Vector3.Distance(IslandSurvey.Arriving(s, 0.6f, 0f), last), Vector3.Distance(IslandSurvey.Arriving(s, 0.3f, 0f), last), s.name);
+        }
+    }
+
+    [Test]
+    public void AMadeIslandIsFramedToTheFarthestLandOfItsDrawnShape()
+    {
+        foreach (var s in Stops())
+        {
+            if (s.recipe == null) continue;
+            var shape = IslandMaker.Fitted(s.recipe, out _);
+            var draft = new IslandDraft(shape, IslandSurvey.DraftCells);
+            TestContext.Out?.WriteLine($"{s.name}: recipe {IslandSurvey.ReachOf(s.recipe):0} m, drawn {s.reach:0} m");
+            for (int j = 0; j < draft.cells; j++)
+                for (int i = 0; i < draft.cells; i++)
+                    if (draft.heights[j * draft.cells + i] > 0f) Assert.LessOrEqual(draft.At(i, j).magnitude, s.reach, s.name);
+        }
+        var sus = Stops().Find(x => x.name == "crossing3-Sus");
+        Assert.Greater(sus.reach, IslandSurvey.ReachOf(sus.recipe) * 1.5f);
     }
 }

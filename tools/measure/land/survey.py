@@ -1,4 +1,4 @@
-# The island survey's films counted (T130, tools/measure/land/survey.mjs): python3 tools/measure/land/survey.py <folder> [--json out.json] counts, in each <view>-film/ of a take, the patches of the picture whose look changes at once and holds (a pop) and the frames where the game says the island is not drawn as itself (state.csv), and lays out a contact sheet and each film's worst pops before and after.
+# The island survey's films counted (T130, tools/measure/land/survey.mjs): python3 tools/measure/land/survey.py <folder> [--json out.json] counts, in each <view>-film/ of a take, the patches of the picture whose look changes at once and holds (a pop) and the frames where the game says the island is not drawn as itself (state.csv), an arrival's (T131) apart from its drift, with the frames its island was first raised, built and shown, the islands near all built, and its far shape last drawn, and lays out a contact sheet and each film's worst pops before and after.
 import csv
 import json
 import os
@@ -99,7 +99,29 @@ def state_of(film):
 
     def count(test):
         return sum(1 for r in rows if test(r))
+    def first(test):
+        return next((int(r['frame']) for r in rows if test(r)), None)
+
+    def last(test):
+        return next((int(r['frame']) for r in reversed(rows) if test(r)), None)
+    arriving = [r for r in rows if r.get('arriving') == '1']
+    arrival = None
+    if arriving:
+        arrival = {
+            'frames': len(arriving),
+            'raised': first(lambda r: r['raised'] == '1'),
+            'built': first(lambda r: r['built'] == '1'),
+            'shown': first(lambda r: r['near'] == '1' or r['far'] == '1'),
+            'ready': first(lambda r: r.get('ready') == '1' and r['built'] == '1'),
+            'farShapeLast': last(lambda r: r['farShape'] == '1'),
+            'notRaised': sum(1 for r in arriving if r['raised'] == '0'),
+            'notBuilt': sum(1 for r in arriving if r['raised'] == '1' and r['built'] == '0'),
+            'neither': sum(1 for r in arriving if r['farShape'] == '0' and r['near'] == '0' and r['far'] == '0'),
+        }
+    rows = [r for r in rows if r.get('arriving') != '1']
+    n = len(rows)
     return {
+        'arrival': arrival,
         'frames': n,
         'notRaised': count(lambda r: r['raised'] == '0'),
         'notBuilt': count(lambda r: r['raised'] == '1' and r['built'] == '0'),
@@ -113,6 +135,10 @@ def state_of(film):
         'lodChanges': sum(1 for a, b in zip(rows, rows[1:]) if (a['near'], a['far']) != (b['near'], b['far'])),
         'othersNotBuilt': max((int(r['notBuilt']) for r in rows), default=0),
     }
+
+
+def at(k):
+    return '-' if k is None else f'{k / 60:.2f} s'
 
 
 def stop_of(film):
@@ -166,15 +192,25 @@ def main():
         names, grids, magenta = frames_of(film)
         events = pops(grids)
         state = state_of(film)
+        arrival = (state or {}).get('arrival')
+        coming = arrival['frames'] if arrival else 0
         worst = sorted(events, key=lambda e: -e['patches'])[:3]
         for i, e in enumerate(worst):
             pair(film, names, e, os.path.join(folder, f'{view}-pop{i + 1}.jpg'))
         films.append((view, film, names))
-        results.append({'view': view, 'stop': stop_of(film), 'frames': len(names), 'pops': len(events),
-                        'popPatches': sum(e['patches'] for e in events), 'worst': worst,
+        inward = [e for e in events if e['at'] < coming]
+        over = [e for e in events if e['at'] >= coming]
+        results.append({'view': view, 'stop': stop_of(film), 'frames': len(names), 'pops': len(over),
+                        'popPatches': sum(e['patches'] for e in over), 'arrivingPops': len(inward),
+                        'arrivingPatches': sum(e['patches'] for e in inward), 'worst': worst,
                         'magentaFrames': sum(1 for m in magenta if m > 0), 'state': state})
         s = state or {}
-        print(f"{view}: {stop_of(film)}; {len(names)} frames, {len(events)} pops ({sum(e['patches'] for e in events)} patches)"
+        a = arrival
+        print(f"{view}: {stop_of(film)}; {len(names)} frames"
+              + (f"; arriving {a['frames']} frames, {len(inward)} pops ({sum(e['patches'] for e in inward)} patches), raised at {at(a['raised'])},"
+                 f" built {at(a['built'])}, shown {at(a['shown'])}, all near built {at(a['ready'])}, far shape last {at(a['farShapeLast'])},"
+                 f" drawn as neither {a['neither']} frames; drifting" if a else '')
+              + f" {len(over)} pops ({sum(e['patches'] for e in over)} patches)"
               + (f"; not raised {s['notRaised']}, far shape only {s['farShapeOnly']}, not built {s['notBuilt']}, no layers {s['noLayers']}, no own look {s['noOwnLook']}, not whole {s['notWhole']}, detail changes {s['detailChanges']}, LOD changes {s['lodChanges']}" if s else '')
               + (f"; magenta in {results[-1]['magentaFrames']} frames" if results[-1]['magentaFrames'] else ''))
     if films:
