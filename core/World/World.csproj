@@ -71,6 +71,7 @@
     <Compile Include="$(Game)Play/ThirdPerson.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/ScriptedIntent.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/IslandSurvey.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/PassageHelm.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/ViewList.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/SaveFolder.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/PsoLibrary.cs" Link="Game/%(Filename)%(Extension)" />

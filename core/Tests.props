@@ -43,6 +43,7 @@
     <BoatTest Include="$(CoreTests)GorgeTests.cs" Project="islandmaker" />
     <BoatTest Include="$(CoreTests)IslandLayoutTests.cs" Project="islandmaker" />
     <BoatTest Include="$(CoreTests)IslandSurveyTests.cs" Project="measure" />
+    <BoatTest Include="$(CoreTests)PassageHelmTests.cs" Project="measure" />
     <BoatTest Include="$(CoreTests)IslandMakerTests.cs" Project="islandmaker" />
     <BoatTest Include="$(EditorTests)MadeIslandStepsCostTests.cs" Project="islandmaker" />
     <BoatTest Include="$(CoreTests)MadeIslandsSwitchTests.cs" Project="islandmaker" />

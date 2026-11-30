@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The ship sailed from her wheel (B359), checked in play: Play mode in the open Editor, the ship laid alongside her pier in a fresh wind (level 2 by hand) at 10:00, the player aboard taking her wheel and nothing else. Forward twice (half sail, full sail: her painter cast off, her sails hauled up and trimmed by her crew), then the wheel steered by the tool as a player would, A and D, to a reach across the wind, a tack through it (her crew rowing and her sails in while she heads into it), a run before it, furled with back twice, and a calm (the wind 0 by hand) rowed at half sail; the wheel let go after the run and her heading read (her crew hold it). Each leg prints her speed, her sails' set and trim, whether she is rowed, and the things the player touched (1: the wheel). --film <folder>: an MP4 from behind the player (third person) a picture a second of play, and a still of each leg; --look x,y,z the point in her frame the player looks at (0,9,6: her sails); --hands-camera x,y,z films from a camera of its own that far from the middle of the hands at her lines in her frame, looking at them (B363), in place of the player's view.
+// The ship sailed from her wheel (B359), checked in play: Play mode in the open Editor, the ship laid alongside her pier in a fresh wind (level 2 by hand) at 10:00, the player aboard taking her wheel and nothing else. Forward twice (half sail, full sail: her painter cast off, her sails hauled up and trimmed by her crew), then the wheel steered by the tool as a player would, A and D, to a reach across the wind, a tack through it (her crew rowing and her sails in while she heads into it), a run before it, furled with back twice, and a calm (the wind 0 by hand) rowed at half sail; the wheel let go after the run and her heading read (her crew hold it). Once her sails are made she is laid in open water (B365: no island within 3 km, the first such place 3 to 12 km from her pier), so her legs at her speed since B362 (about 16 knots) never reach land. Each leg prints her speed, her sails' set and trim, whether she is rowed, and the things the player touched (1: the wheel). --film <folder>: an MP4 from behind the player (third person) a picture a second of play, and a still of each leg; --look x,y,z the point in her frame the player looks at (0,9,6: her sails); --hands-camera x,y,z films from a camera of its own that far from the middle of the hands at her lines in her frame, looking at them (B363), in place of the player's view.
 import { mkdirSync, rmSync, readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
@@ -15,6 +15,7 @@ const filmTo = flag('--film', null);
 const leg = Number(flag('--leg', '60'));
 const look = flag('--look', '0,9,6').split(',').map(Number);
 const handsCamera = flag('--hands-camera', null)?.split(',').map(Number) ?? null;
+const openFrom = 3000, openClear = 3000;
 
 const pre = `var s = Sailor.Mine; var sea = Sea.Instance; var inv = System.Globalization.CultureInfo.InvariantCulture; var ship = OwnRafts.Instance.ship; var dom = System.AppDomain.CurrentDomain;`;
 const ev = async (code) => editor.text(await editor.evaluate(`${pre} ${code}`, { timeoutSeconds: 120 }));
@@ -114,6 +115,20 @@ fm.StartCoroutine(Run()); return 1;`);
   const made = await state();
   check(made.order === 2 && !made.tied, `forward twice: ${['furled', 'half sail', 'full sail'][made.order] ?? 'no order'}, ${made.tied ? 'still tied' : 'cast off'}; four seconds on her sails set ${made.set.toFixed(2)}`);
   await picture('2-sail-made');
+  await ev('s.TestLetGo(); return 1;');
+  await gameSeconds(0.5);
+  const open = (await ev(`var near = new System.Collections.Generic.List<IslandPlan>(); var dock = ship.transform.position; int seed = Islands.Instance.seed; UnityEngine.Vector2 found = new UnityEngine.Vector2(float.NaN, 0f);
+for (float r = ${openFrom}f; r <= ${openFrom * 4}f && float.IsNaN(found.x); r += 1000f) for (int k = 0; k < 24 && float.IsNaN(found.x); k++) { float a = k * 15f * UnityEngine.Mathf.Deg2Rad; var q = new UnityEngine.Vector2(dock.x + r * UnityEngine.Mathf.Sin(a), dock.z + r * UnityEngine.Mathf.Cos(a)); IslandPlan.Near(seed, q, ${openClear}f, near); if (near.Count == 0) found = q; }
+if (float.IsNaN(found.x)) return "none";
+var turned = UnityEngine.Quaternion.LookRotation(UnityEngine.Vector3.ProjectOnPlane(ship.transform.forward, UnityEngine.Vector3.up).normalized);
+ship.Stir(); ship.HeldBy = null; var floating = ship.Floating(sea, new UnityEngine.Vector3(found.x, 0f, found.y));
+Castaway.Instance.Place(ship, floating, ship.Level(sea, floating, turned)); ship.LayOnSeaAgain(); if (s.Deck != ship) s.BoardAt(ship, ship.transform.position); ship.SetSails(1f);
+return (new UnityEngine.Vector2(ship.transform.position.x, ship.transform.position.z) - found).magnitude < 5f ? string.Format(inv, "{0:0},{1:0}", found.x, found.y) : "not moved";`)).trim();
+  await gameSeconds(3);
+  await ev('s.TestGrab(0, Grip.Tiller); return 1;');
+  await gameSeconds(1);
+  const outThere = await state();
+  check(/^-?\d+,-?\d+$/.test(open) && outThere.aboard, `laid in open water, no island within ${openClear} m, for her legs at her speed: ${open}, ${outThere.aboard ? 'aboard' : 'NOT aboard'}`);
   const reach = await sail('3-a-reach', 90, leg);
   check(!reach.rowing && reach.set > 0.95 && reach.knots > 3, `a reach across the wind: ${said(reach)}`);
   await aim(20);

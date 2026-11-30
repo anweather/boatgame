@@ -4,11 +4,11 @@ using System.Globalization;
 using System.IO;
 using UnityEngine;
 
-// The hurried passage measured in a build (C72, a measurer; tools/measure/play/passage.mjs): a game started with the island maker's islands on, aboard, and -passage <folder> jumps the raft (or with -passage-ship the ship, boarded first) off the village's dock head heading for the great city nearest home, its sail set, the player sitting, and sails it there by the Autopilot (its sheet trimmed; its heading at the city's quay's end, or Beat degrees off the wind on the nearer tack when that is to windward; its sails reefed to ReefedTo when the mast's strain passes ReefStrain or it heels past ReefHeel (a hull with sides ReefHeelHull: the ship rolls past 14 degrees in a light sea), as a crew would, and shaken out after ShakeOutAfter of the game's time easy), standing and sitting again as a crew would once a hurry's stop has passed, or once it has held them HeldLongest of real time (water aboard that does not go down); each SaysEvery of real time a PASSAGE line (the real and world minutes, the metres left, the multiplier and its top, the land nearest, the frames a second and the world's seconds a real second), and at the end the real minutes to within Arrived of the quay's end, the world minutes at each top, the stops by their causes and what was told. -passage-rate instead jumps RateOut metres toward the city and measures the world's speed there for RateFor real seconds plain and then hurried at its top (the world's and the physics' seconds a real second, the frames, each frame's step, the boat's way through the water and its largest step against its way), and -passage-film there films FilmFor real seconds hurried, the world moved to FilmLead of the world's time before an ordinary weather's first signs, so one is told and passes (<folder>/film/*.jpg and film.wav). -passage-frames <n> holds the game to n frames a second. Each step a PASSAGE line; then the game quits.
+// The hurried passage measured in a build (C72, a measurer; tools/measure/play/passage.mjs): a game started with the island maker's islands on, aboard, and -passage <folder> jumps the raft (or with -passage-ship the ship, boarded first) off the village's dock head heading for the great city nearest home, its sail set, the player sitting, and sails it there by the Autopilot (its sheet trimmed; its heading at the city's quay's end, or Beat degrees off the wind on the nearer tack when that is to windward; kept off the land by PassageHelm (B365): the other tack when this one runs at land within its look, held TackHeld, else the nearest heading clear of it, looked again every LookEvery; its sails reefed to ReefedTo when the mast's strain passes ReefStrain or it heels past ReefHeel (a hull with sides ReefHeelHull: the ship rolls past 14 degrees in a light sea), as a crew would, and shaken out after ShakeOutAfter of the game's time easy), standing and sitting again as a crew would once a hurry's stop has passed, or once it has held them HeldLongest of real time (water aboard that does not go down); each SaysEvery of real time a PASSAGE line (the real and world minutes, the metres left, the multiplier and its top, the land nearest, the frames a second and the world's seconds a real second), and at the end the real minutes to within Arrived of the quay's end, the world minutes at each top, the stops by their causes and what was told. -passage-rate instead jumps RateOut metres toward the city and measures the world's speed there for RateFor real seconds plain and then hurried at its top (the world's and the physics' seconds a real second, the frames, each frame's step, the boat's way through the water and its largest step against its way), and -passage-film there films FilmFor real seconds hurried, the world moved to FilmLead of the world's time before an ordinary weather's first signs, so one is told and passes (<folder>/film/*.jpg and film.wav). -passage-frames <n> holds the game to n frames a second. Each step a PASSAGE line; then the game quits.
 public class CityPassage : MonoBehaviour
 {
     public const string Flag = "-passage", ShipFlag = "-passage-ship", RateFlag = "-passage-rate", FilmFlag = "-passage-film", FramesFlag = "-passage-frames";
-    public const float StartOff = 250f, Arrived = 300f, QuayOff = 60f, SaysEvery = 60f, LongestReal = 200f * 60f, SitAgainAfter = 3f, Beat = 52f, BeatShip = 60f, TackPast = 12f;
+    public const float StartOff = 250f, Arrived = 300f, QuayOff = 60f, SaysEvery = 60f, LongestReal = 200f * 60f, SitAgainAfter = 3f, Beat = 52f, BeatShip = 60f, TackPast = 12f, LookEvery = 1f, TackHeld = 600f, DriftMost = 35f;
     public const float RateOut = 9000f, RateFor = 60f, PlainFor = 30f, FilmFor = 120f, FilmLead = 400f, FilmEvery = 1f / 15f, FilmAside = 40f, FilmAstern = 25f;
     public const float HeldLongest = 20f, ReefStrain = 0.6f, ReefHeel = 14f, ReefHeelHull = 24f, ShakeOutStrain = 0.3f, ShakeOutShare = 0.5f, ShakeOutAfter = 300f, ReefedTo = 0.5f;
     public const int FilmWidth = 960, FilmHeight = 540;
@@ -99,7 +99,16 @@ public class CityPassage : MonoBehaviour
         Quit();
     }
 
-    float tack = 1f;
+    float tack = 1f, heldTack, nextLook, kept = float.NaN;
+    int landTacks, landSwings;
+    static readonly List<IslandPlan> near = new();
+
+    static float Highest(Vector2 at)
+    {
+        float most = -1000f;
+        foreach (var plan in near) most = Mathf.Max(most, plan.Height(at));
+        return most;
+    }
 
     void Steer(Boat boat, Autopilot pilot, Vector3 to)
     {
@@ -109,14 +118,45 @@ public class CityPassage : MonoBehaviour
         to.y = 0f;
         float off = Vector3.SignedAngle(windFrom, to.normalized, Vector3.up);
         float beat = boat.design.levels ? BeatShip : Beat;
-        if (Mathf.Abs(off) >= beat)
+        heldTack = Mathf.Max(0f, heldTack - GameClock.Step);
+        bool beating = Mathf.Abs(off) < beat;
+        if (!beating) tack = Mathf.Sign(off);
+        else if (heldTack <= 0f && Mathf.Sign(off) != tack && Mathf.Abs(off) > TackPast) tack = Mathf.Sign(off);
+        float wantedOff = beating ? tack * beat : off;
+        float windFromDeg = Mathf.Atan2(windFrom.x, windFrom.z) * Mathf.Rad2Deg;
+        if (GameClock.Reached(nextLook))
         {
-            pilot.offWind = off;
-            tack = Mathf.Sign(off);
-            return;
+            nextLook = GameClock.Next(LookEvery);
+            var v = boat.Body.linearVelocity;
+            var fwd = boat.transform.forward;
+            float speed = new Vector2(v.x, v.z).magnitude;
+            float drift = speed > 0.3f ? Mathf.DeltaAngle(Mathf.Atan2(fwd.x, fwd.z) * Mathf.Rad2Deg, Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg) : 0f;
+            drift = Mathf.Clamp(drift, -DriftMost, DriftMost);
+            var at = new Vector2(boat.transform.position.x, boat.transform.position.z);
+            float look = PassageHelm.Look(speed);
+            int seed = Islands.Instance != null ? Islands.Instance.seed : 1;
+            IslandPlan.Near(seed, at, look + 600f, near);
+            kept = float.NaN;
+            if (near.Count > 0)
+            {
+                if (beating && PassageHelm.TackAway(Highest, at, windFromDeg, beat, tack, look, drift))
+                {
+                    tack = -tack;
+                    heldTack = TackHeld;
+                    landTacks++;
+                    wantedOff = tack * beat;
+                    Say(F("tacked off the land at ({0:0}, {1:0}): {2} tack", at.x, at.y, tack > 0f ? "starboard" : "port"));
+                }
+                float wanted = windFromDeg + wantedOff;
+                float clear = PassageHelm.Heading(Highest, at, wanted, windFromDeg, beat, look, drift);
+                if (Mathf.Abs(Mathf.DeltaAngle(wanted, clear)) > 0.5f)
+                {
+                    kept = Mathf.DeltaAngle(windFromDeg, clear);
+                    landSwings++;
+                }
+            }
         }
-        if (Mathf.Sign(off) != tack && Mathf.Abs(off) > TackPast) tack = Mathf.Sign(off);
-        pilot.offWind = tack * beat;
+        pilot.offWind = float.IsNaN(kept) ? wantedOff : kept;
     }
 
     float easyFor, heldFor;
@@ -254,9 +294,9 @@ public class CityPassage : MonoBehaviour
             foreach (var kv in d) { parts.Add(kv.Key + " " + kv.Value); all += kv.Value; }
             return all + (parts.Count > 0 ? " (" + string.Join(", ", parts) + ")" : "");
         }
-        Say(F("{0}: the {1} {2:0.0} real minutes and {3:0.0} world minutes ({4:0.00} game hours) from the start to {5:0} m from {6}, {7:0.00} km sailed; world minutes at eight times {8:0.0}, easing between {9:0.0}, at four {10:0.0}, rising or falling under four {11:0.0}, at once {12:0.0}; stops {13}; told {14}; reefed {18} times; {15} frames, {16:0.0} a second, the slowest {17:0.0} ms",
+        Say(F("{0}: the {1} {2:0.0} real minutes and {3:0.0} world minutes ({4:0.00} game hours) from the start to {5:0} m from {6}, {7:0.00} km sailed; world minutes at eight times {8:0.0}, easing between {9:0.0}, at four {10:0.0}, rising or falling under four {11:0.0}, at once {12:0.0}; stops {13}; told {14}; reefed {18} times; tacked off the land {19} times, swung off it {20} looks; {15} frames, {16:0.0} a second, the slowest {17:0.0} ms",
             left < Arrived ? "ARRIVED" : boat.Aground ? "AGROUND" : "NOT ARRIVED", boat.design.name, real / 60f, ((float)GameClock.World - world0) / 60f, ((float)GameClock.World - world0) / 3600f, left, quayKnown ? "off the quay's end" : "the city's middle", sailed / 1000f,
-            at8 / 60f, easing / 60f, at4 / 60f, under / 60f, stopped / 60f, Count(stops), Count(tolds), frames, frames / Mathf.Max(1e-3f, real), slowest, reefs));
+            at8 / 60f, easing / 60f, at4 / 60f, under / 60f, stopped / 60f, Count(stops), Count(tolds), frames, frames / Mathf.Max(1e-3f, real), slowest, reefs, landTacks, landSwings));
     }
 
     static IEnumerator SitAgain(bool seated, System.Action done)

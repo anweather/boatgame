@@ -129,6 +129,7 @@ Scripts/City/CityVisit.cs          measure
 Scripts/City/CityStay.cs           measure
 Scripts/City/CityDoorsTwo.cs       measure
 Scripts/City/CityPassage.cs        measure
+Scripts/City/PassageHelm.cs        measure
 Scripts/Land/                      land
 Scripts/Life/                      life
 Scripts/Look/                      look
