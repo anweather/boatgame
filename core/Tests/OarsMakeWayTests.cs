@@ -7,9 +7,9 @@ public class OarsMakeWayTests
 {
     static readonly (QuickRun.Oared boat, float[] knots)[] Before =
     {
-        (QuickRun.Oared.Raft, new[] { 2.86f, 2.51f, 1.44f, 0.29f, -3.58f, -5.10f }),
-        (QuickRun.Oared.Canoe, new[] { 4.07f, 3.74f, 3.17f, 2.38f, -0.17f, -5.40f }),
-        (QuickRun.Oared.Ship, new[] { 4.71f, 4.08f, 2.33f, 0.06f, -0.88f, -2.20f }),
+        (QuickRun.Oared.Raft, new[] { 5.68f, 5.15f, 4.29f, 3.51f, -5.46f, -7.23f }),
+        (QuickRun.Oared.Canoe, new[] { 8.46f, 7.99f, 7.42f, 6.66f, -0.17f, -5.29f }),
+        (QuickRun.Oared.Ship, new[] { 9.80f, 9.46f, 6.23f, 3.92f, -1.27f, -2.15f }),
     };
 
     public const float FloorWithin = 0.25f;

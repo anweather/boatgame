@@ -54,8 +54,8 @@ if (args.Length > 0 && args[0] == "leg")
     Console.WriteLine(QuickRun.Cross(legSeed, legOut, legCraft, legWorld).line);
     return 0;
 }
-var known = new[] { "trip", "calm", "swell", "way", "cross", "roll", "ship", "course", "oars", "weather", "limit", "today", "lean", "warns", "seas", "old", "reach", "cone", "table", "hull", "crests", "storm", "wheel", "speeds" };
-var asked = args.Length == 0 ? known.Where(k => k != "cross" && k != "roll" && k != "ship" && k != "course" && k != "oars" && k != "weather" && k != "limit" && k != "today" && k != "lean" && k != "warns" && k != "seas" && k != "old" && k != "reach" && k != "cone" && k != "table" && k != "hull" && k != "crests" && k != "storm" && k != "wheel" && k != "speeds").ToArray() : args;
+var known = new[] { "trip", "calm", "swell", "way", "cross", "roll", "ship", "course", "oars", "weather", "limit", "today", "lean", "warns", "seas", "old", "reach", "cone", "table", "hull", "crests", "storm", "wheel", "speeds", "plans" };
+var asked = args.Length == 0 ? known.Where(k => k != "cross" && k != "roll" && k != "ship" && k != "course" && k != "oars" && k != "weather" && k != "limit" && k != "today" && k != "lean" && k != "warns" && k != "seas" && k != "old" && k != "reach" && k != "cone" && k != "table" && k != "hull" && k != "crests" && k != "storm" && k != "wheel" && k != "speeds" && k != "plans").ToArray() : args;
 QuickRun.OldWater = args.Contains("old");
 foreach (var a in asked)
     if (!known.Contains(a))
@@ -345,6 +345,16 @@ foreach (var a in asked)
                     float oo = off;
                     jobs.Add(() => QuickRun.SailsAt(bb, oo).line);
                 }
+            break;
+        case "plans":
+            for (int c = 0; c < QuickRun.ShipCourses.Length; c++)
+            {
+                int cc = c;
+                float off = QuickRun.ShipCourses[c].off;
+                jobs.Add(() => QuickRun.ShipAtThePlansSpeed(BoatDesign.Ship, cc).line);
+                jobs.Add(() => QuickRun.ShipFromTheWheel(off, 2f, SailOrder.Full).line);
+            }
+            jobs.Add(() => QuickRun.ShipTurns(BoatDesign.Ship, QuickRun.TurnWind, "mfa", 90f, QuickRun.TurnSet).line);
             break;
         case "speeds":
             for (int b = 0; b < QuickRun.SeaBoats.Length; b++)

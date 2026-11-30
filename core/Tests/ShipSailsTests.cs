@@ -108,11 +108,11 @@ public class ShipSailsTests
 
     [Test]
     [Category("Long")]
-    public void HardOverAtSixKnotsSheTurnsInFiveOfHerLengths()
+    public void HardOverAtTenKnotsSheTurnsInFiveOfHerLengths()
     {
         var t = QuickRun.ShipTurns(BoatDesign.Ship, QuickRun.TurnWind, "mfa", 90f, QuickRun.TurnSet);
         TestContext.Out?.WriteLine(t.line);
-        Assert.That(t.knots, Is.InRange(5.5f, 6.5f), "about 6 knots");
+        Assert.That(t.knots, Is.InRange(9.5f, 11.5f), "about 10 knots at the set that made 6 before B362");
         Assert.LessOrEqual(t.tactical, 5f * ShipPlan.Length, t.line);
     }
 }

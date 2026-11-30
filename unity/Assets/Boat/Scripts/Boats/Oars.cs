@@ -31,22 +31,42 @@ public class Oars
     public Oars(BoatDesign d)
     {
         rowers = d.rowers;
-        push = d.pushPerRower;
-        strokeSpeed = d.strokeSpeed * HullWater.Swiftness;
+        pushAlone = d.pushPerRower;
+        push = pushAlone * Pulls;
+        strokeAlone = d.strokeSpeed;
+        strokeSpeed = strokeAlone * HullWater.Swiftness;
         period = d.strokePeriod;
         beam = d.beam * 0.5f;
         forward = 0f;
         blades = d.oarBlades ?? new Vector3[0];
         bladeArea = d.bladeArea;
         bladeHigh = d.bladeHigh;
-        placePower = d.placePower * HullWater.Swiftness;
+        powerAlone = d.placePower;
+        placePower = powerAlone * Powers;
         wet = new float[blades.Length];
         floor = d.oarsFloor * HullWater.Swiftness / Knots;
     }
 
+    public const float Pulls = 2.8f, Powers = 5.6f;
+
     public const float Knots = 1.94384f, FloorMost = 1f, WayTime = 1f, DigTime = 2f;
 
     public float floor;
+    float pushAlone, powerAlone, strokeAlone;
+
+    public static float SwiftIn(float wind)
+    {
+        var speeds = SeaWeather.Speeds;
+        return 1f - Mathf.Clamp01((wind - speeds[3]) / (speeds[4] - speeds[3]));
+    }
+
+    public void Swift(float wind)
+    {
+        float s = SwiftIn(wind);
+        push = pushAlone * Mathf.Lerp(1f, Pulls, s);
+        placePower = powerAlone * Mathf.Lerp(1f, Powers, s);
+        strokeSpeed = strokeAlone * Mathf.Lerp(1f, HullWater.Swiftness, s);
+    }
     public float Floored { get; private set; }
     public float Way { get; private set; }
     public float Dig { get; private set; }
@@ -197,7 +217,7 @@ public class Oars
         return both > 0f ? Mathf.Abs(effort) / both * Mathf.Max(Mathf.Abs(port), Mathf.Abs(starboard)) : 0f;
     }
 
-    public const float RudderGrips = 1.4f;
+    public const float RudderGrips = 2f;
 
     public static float WheelShare(float speed) => 1f - Mathf.Clamp01(speed * speed / (RudderGrips * RudderGrips));
 

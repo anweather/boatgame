@@ -1,4 +1,4 @@
-// The ship's speed has a limit (B278): the drag of the waves she makes rises steeply as she nears the speed her waterline allows (a Froude number of 0.4 on the plan's own waterline, about 12.3 knots), so in a strong wind, a gale and a storm, on any wind and under one sail or all three, her speed through the water over any 10 s stays at 13 knots or less (the sea itself may carry her faster over the ground); every other boat has no such wall and is as it was.
+// The ship's speed has a limit (B278): the drag of the waves she makes rises steeply as she nears the speed her waterline allows (a Froude number of 0.4 on the plan's own waterline at half her speed since B362, about 24.6 knots), so in a strong wind, a gale and a storm, on any wind and under one sail or all three, her speed through the water over any 10 s stays at 26 knots or less (13 before B362) (the sea itself may carry her faster over the ground); every other boat has no such wall and is as it was.
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
@@ -21,13 +21,13 @@ public class ShipSpeedTests
 
     [Test]
     [Category("Long")]
-    public void InAStrongWindAGaleAndAStormSheMakesThirteenKnotsAtMost()
+    public void InAStrongWindAGaleAndAStormSheMakesTwentySixKnotsAtMost()
     {
         var jobs = (from wind in new[] { 3f, 4f, 5f }
                     from sails in new[] { "m", "mf", "mfa" }
                     from off in new[] { 90f, 135f, 180f }
                     select System.Threading.Tasks.Task.Factory.StartNew(() => QuickRun.ShipSailsInto(BoatDesign.Ship, wind, sails, off), System.Threading.Tasks.TaskCreationOptions.LongRunning)).ToArray();
         foreach (var j in jobs) TestContext.Out?.WriteLine(j.Result.line);
-        foreach (var j in jobs) Assert.LessOrEqual(j.Result.knots, 13f, j.Result.line);
+        foreach (var j in jobs) Assert.LessOrEqual(j.Result.knots, 13f * HullWater.Swiftness, j.Result.line);
     }
 }

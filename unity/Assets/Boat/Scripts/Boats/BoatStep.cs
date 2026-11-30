@@ -159,6 +159,7 @@ public sealed class BoatStep
         Bilge.ported = Ports(design, dt);
         Bilge.Step(body, hull, dt);
         Watch.Step(body, Bilge, dt);
+        Oars.Swift(new Vector2(wind.x, wind.z).magnitude);
         if (blades && !PortsShut) Oars.ApplyBlades(body, dt, seaHeightAt, hull.WaterVelocity);
         else Oars.Apply(body, WaterlineOf(design), dt, depthAt);
         Rudder.Apply(body, hull.WaterVelocity);

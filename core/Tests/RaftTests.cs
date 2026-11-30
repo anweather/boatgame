@@ -240,7 +240,7 @@ public class RaftTests
     public void UnderSailBeforeAWindLevelOneTheRaftMakesTheScriptedRunsSpeed()
     {
         var (speed, _, heel, _) = BeforeTheWind(1f);
-        Assert.AreEqual(1.09f, speed, 1.09f * 0.15f, "swell.mjs with no swell after B112: 1.09 m/s, within 15%");
+        Assert.AreEqual(1.91f, speed, 1.91f * 0.15f, "the core's own since B362, twice swell.mjs's 1.09 m/s with no swell after B112 (not measured again in Unity), within 15%");
         Assert.Less(heel, 10f);
     }
 

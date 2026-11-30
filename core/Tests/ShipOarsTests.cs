@@ -54,7 +54,7 @@ public class ShipOarsTests
         Assert.That(speeds[1].Result.knots, Is.EqualTo(speeds[0].Result.knots).Within(0.05f), "a second player adds nothing");
     }
 
-    public const float CalmKnots = 4.3f, FreshKnots = 2f, RaftRowed = 2.703f, CanoeRowed = 4.416f;
+    public const float CalmKnots = 6.27f, FreshKnots = 2f, RaftRowed = 4.789f, CanoeRowed = 8.960f;
 
     [Test]
     [Category("Long")]

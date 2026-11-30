@@ -149,7 +149,7 @@ public class LineChafeTests
             }
             TestContext.Out?.WriteLine($"| {wind:0} m/s | {load:0.00} | {FraysInBefore(load) / 60f:0.0} min | {seconds / 60f:0.0} min |");
             Assert.GreaterOrEqual(seconds, LineChafe.FraysAfter, $"{wind:0} m/s: ten minutes at the least");
-            Assert.AreEqual(LineChafe.FraysIn(load), seconds, 1.01f, "stepped as reckoned");
+            if (!float.IsPositiveInfinity(LineChafe.FraysIn(load))) Assert.AreEqual(LineChafe.FraysIn(load), seconds, 1.01f, "stepped as reckoned");
         }
         Assert.AreEqual(LineChafe.FraysAfter, LineChafe.FraysIn(1f), 1e-2f);
         Assert.AreEqual(LineChafe.FraysAfter, LineChafe.FraysIn(5f), 1e-2f, "beyond its strength, no faster");

@@ -178,7 +178,6 @@ public sealed class HullWater
         Vector3 forceSum = Vector3.zero, torqueSum = Vector3.zero;
         for (int k = 0; k < 4; k++) TorqueByKind[k] = Vector3.zero;
         Vector3 waterSum = Vector3.zero;
-        Vector3 fwdAlong = body.Forward;
         foreach (var p in pieces)
         {
             Vector3 n = Vector3.Cross(p.b - p.a, p.c - p.a);
@@ -209,7 +208,6 @@ public sealed class HullWater
             }
 
             Vector3 v = pointVelocity - p.water;
-            v -= fwdAlong * (Vector3.Dot(v, fwdAlong) * (1f - 1f / Swiftness));
             float vm = v.magnitude;
             if (vm > 1e-4f)
             {

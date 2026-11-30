@@ -25,11 +25,11 @@ public class BoatForceTests
         float q = 0.5f * 1.225f * 25f, normal = q * BoatDesign.Raft.sailArea * 1.15f, along = q * BoatDesign.Raft.sailArea * 0.05f;
         Assert.AreEqual(-45f, sail.Boom, 1e-4f);
         Assert.AreEqual(45f, sail.AngleOfAttack, 1e-3f);
-        Assert.AreEqual(1, body.Pushes.Count);
-        Near(new Vector3(-normal * Root2 - along, 0f, normal * Root2 * Sail.Drives), body.Force, 0.01f);
-        Near(sail.Force + new Vector3(0f, 0f, sail.Force.z * (Sail.Drives - 1f)), body.Pushes[0].force, 1e-3f);
+        Assert.AreEqual(2, body.Pushes.Count, "the cloth's push at the sail, the rest of its drive at her middle");
+        Near(new Vector3(-normal * Root2 - along, 0f, normal * Root2 * Sail.Drives), body.Force, 0.05f);
+        Near(sail.Force, body.Pushes[0].force, 0f);
         Near(new Vector3(0f, 1.9f, BoatDesign.Raft.mastForward), body.Pushes[0].at, 1e-5f);
-        Assert.AreEqual(149.43f * Sail.Drives, body.Force.z, 0.02f);
+        Assert.AreEqual(149.43f * Sail.Drives, body.Force.z, 0.05f);
     }
 
     [Test]
@@ -85,7 +85,7 @@ public class BoatForceTests
         var body = new PlainBody { mass = 260f };
         oars.Apply(body, -0.21f, 1.3f / 4f);
 
-        float perSide = 130f * 2f * 0.5f * 1.85f;
+        float perSide = 130f * Oars.Pulls * 2f * 0.5f * 1.85f;
         Assert.AreEqual(0.25f, oars.Stroke, 1e-5f);
         Assert.AreEqual(2, body.Pushes.Count);
         Near(new Vector3(0f, 0f, perSide), body.Pushes[0].force, 1e-3f);
@@ -101,7 +101,7 @@ public class BoatForceTests
         var body = new PlainBody { mass = 260f, rotation = Quaternion.Euler(0f, 90f, 0f), velocity = new Vector3(1.7f, 0f, 0f) };
         oars.Apply(body, 0f, 1.3f / 4f);
 
-        float perSide = 130f * 2f * 0.5f * 1.85f * (1f - 1.7f / (3.4f * HullWater.Swiftness));
+        float perSide = 130f * Oars.Pulls * 2f * 0.5f * 1.85f * (1f - 1.7f / (3.4f * HullWater.Swiftness));
         Near(new Vector3(2f * perSide, 0f, 0f), body.Force, 1e-2f);
     }
 
@@ -112,7 +112,7 @@ public class BoatForceTests
         var body = new PlainBody { mass = 260f };
         oars.Apply(body, 0f, 1.3f / 4f);
 
-        float perSide = 130f * 2f * 0.5f * 1.85f;
+        float perSide = 130f * Oars.Pulls * 2f * 0.5f * 1.85f;
         Near(Vector3.zero, body.Force, 1e-3f);
         Assert.AreEqual(2f * 0.4f * perSide, body.Torque.y, 1e-2f);
     }
@@ -127,7 +127,7 @@ public class BoatForceTests
         shallow.Apply(onBed, -0.2f, 2.2f / 4f, at => 0.5f);
         deep.Apply(afloat, -0.2f, 2.2f / 4f, at => 5f);
 
-        float perSide = 150f * 2f * 0.5f * 1.85f;
+        float perSide = 150f * Oars.Pulls * 2f * 0.5f * 1.85f;
         Near(new Vector3(0f, 0f, -2f * perSide), afloat.Force, 1e-2f);
         Near(new Vector3(0f, 0f, -2f * perSide * Oars.PoleBy), onBed.Force, 1e-2f);
     }

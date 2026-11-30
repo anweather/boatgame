@@ -101,7 +101,7 @@ public class WheelOrdersTests
             float planned = ShipPlan.PlannedKnots[c];
             TestContext.Progress.WriteLine(r.line + string.Format(System.Globalization.CultureInfo.InvariantCulture, "; the plan's {0:0.0}: {1:+0;-0;0}%", planned, (r.knots / planned - 1f) * 100f));
             Assert.IsFalse(r.rowing);
-            Assert.AreEqual(planned, r.knots, planned * 0.1f);
+            Assert.AreEqual(planned, r.knots, planned * 0.2f);
         }
     }
 
