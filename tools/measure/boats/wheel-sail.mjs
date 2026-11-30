@@ -122,7 +122,7 @@ for (float r = ${openFrom}f; r <= ${openFrom * 4}f && float.IsNaN(found.x); r +=
 if (float.IsNaN(found.x)) return "none";
 var turned = UnityEngine.Quaternion.LookRotation(UnityEngine.Vector3.ProjectOnPlane(ship.transform.forward, UnityEngine.Vector3.up).normalized);
 ship.Stir(); ship.HeldBy = null; var floating = ship.Floating(sea, new UnityEngine.Vector3(found.x, 0f, found.y));
-Castaway.Instance.Place(ship, floating, ship.Level(sea, floating, turned)); ship.LayOnSeaAgain(); if (s.Deck != ship) s.BoardAt(ship, ship.transform.position); ship.SetSails(1f);
+Castaway.Instance.Place(ship, floating, ship.Level(sea, floating, turned)); ship.LayOnSeaAgain(); if (s.boat != ship) s.Board(ship); ship.SetSails(1f);
 return (new UnityEngine.Vector2(ship.transform.position.x, ship.transform.position.z) - found).magnitude < 5f ? string.Format(inv, "{0:0},{1:0}", found.x, found.y) : "not moved";`)).trim();
   await gameSeconds(3);
   await ev('s.TestGrab(0, Grip.Tiller); return 1;');
