@@ -674,6 +674,16 @@ unchanged.
 `Surf.cs` stands beside `SurfPeriods.cs` (the part that builds without Unity).
 The surf's sound: `../Assets/Boat/Scripts/Sound/CLAUDE.md`.
 
+## Water added for a while (`SeaHeightSources`, D41)
+
+Something that is not a wave of the wave set can add water to the sea for a while: an `ISeaHeightSource` gives its
+height and its water's motion at a place and a moment of the world's clock, and `SeaSampler` (`One` and `Finish`)
+adds every source's to each sample, so every hull floats on it. A source that is over leaves
+(`SeaHeightSources.DropOver`); one drawn as a ring hands the sea's shader its ring (`SeaHeightSources.Draw`,
+`Shaders/SeaRingWaves.hlsl`, at most 4, the height and the normal's tilt added in `Sea.shader`'s `Vert`; with none
+it returns at once). The first is a meteor's ring wave (`../Assets/Boat/Scripts/Meteor/CLAUDE.md`); whoever adds
+sources calls `DropOver` and `Draw` each frame.
+
 ## Whirlpools (B162)
 
 A danger between islands, read by its foam (the user, 2026-11-19): escaped,
