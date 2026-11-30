@@ -95,6 +95,16 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   from the island's middle: `views/views.mjs tools/views/far/made-island-handover.txt <folder> --game -made-islands`, then
   `python tools/views/handover.py <folder>` sets the land's colour either side against each other). Pictures: `views.mjs tools/views/far/made-island-looks.txt
   <folder> --game -made-islands`; https://github.com/anweather/boatgame/tree/56cbb66d/docs/backlog/pictures/I08/.
+- **Its rocks and its worked banks (F39):** a made island's rocks are each drawn in a stone of its biome
+  (`IMadeGround.Stone(kind)`, `MadeGround.RockOf` over `Nature.StoneLike`: an outcrop the stone of its high ground, a
+  boulder its boulders, scree its scree, a beach stone its shingle, a column or block its cliff's stone; never sand, mud
+  or earth), carried in the rock mesh's second coordinates with `_MadeLook` on both rock renderers, as the ground's
+  looks are. Before F39 they took the palette's rock, the biome's cliff colour, so the downs' boulders stood chalk white.
+  Ground made steep only by the island's works (a city's terrace bank, a cut for a way) is drawn as the land it is, not
+  as cliff (`MadeGround`'s tiles, `IslandShape.UnworkedSlope`: the slope before the works but with the rivers, so a
+  gorge's walls stay cliff); the maker's own `GroundAt` still calls it cliff, so nothing is planned on it (Rik's terrace
+  bank was a white chalk patch). `MadeLookTests.NothingOnTheFirstCrossingsAndCitiesIsDrawnWithoutItsLook` (long) counts
+  both over seed 1's first ten crossings and first four cities: 6998 rocks and 1385 grid points before, none after.
 - **In play, behind a switch** (I07): `MadeIslandsSwitch.On(args, kept)` (plain, `MadeIslandsSwitchTests`): on with
   `-made-islands` on the command line, or with the menu's Debug page's Advanced row "Generated islands" (`Settings.MadeIslandsKept`,
   from the next start); a run a tool drives (`-tour`, `-bench`, `-views`) ignores the kept choice. `../MadeIslands/MadeIslandsInPlay`
