@@ -331,6 +331,16 @@ and the sailing word follows once in brackets.
   its low side the ground as drawn is raised under the street and falls away past its edge, which play carries down to
   the ground as a low **side** in the kerb's stuff. Not an **embankment** (a street raised by the water).
 
+**Plot bed** (a city plot's)
+: The ground under a great city's building cut level at the height of the street before its door, with a bank up into
+  the hill beyond (C89, `StreetBeds.SetDown`): where a street's bed is cut deep into a hill and leaves the house beside
+  it on a face over the street, the house is set down to the street. Not a **street bed**.
+
+**Terrace stair** (a great city's)
+: Where a street on a terrace runs to the terrace's edge over the quay, the street ends at the edge and a stair goes
+  down to the quay (C88, `CityStair`, `CityPlan.stairs`; the bone city's vertebra stair): the plan says where its top and
+  foot are; play does not lay it yet.
+
 **The sea's reach**, **embankment**, **boardwalk** and **mooring**
 : How high the sea runs up a great city's shore (C41, `CityShore`): the game has no tide, so it is the surf's highest
   run-up, 1.2 m (0.4 of a 4 m sea), less only inside a reef away from the channel the city dredged through it. No street,

@@ -32,7 +32,7 @@ public static class CityLayouts
     public const int GridWorkCells = 24;
     static readonly float[] ShoreSteps = { -2f, 0f, 2f, 4f, 7f, 10f, 14f, 18f, 24f };
     static readonly float[] YardTurns = { 0f, 20f, -20f, 40f, -40f };
-    public const int SpotTries = 900, NearTries = 80, InfillRounds = 3, MostSideStreets = 60;
+    public const int SpotTries = 900, NearTries = 80, InfillRounds = 3, SetDownRounds = 4, MostSideStreets = 60;
     public const float LandingApart = 70f, LandingWater = 12f, LandingFromQuayMost = 420f, WorkshopApart = 45f, WorkshopAmong = 40f;
     public const float PontoonOff = 2f;
     public static readonly float[] RowSlack = { 0f, 0.5f, 1f, 1.5f, 2f, 3f, 4f };
@@ -183,6 +183,7 @@ public static class CityLayouts
         Furnish(w);
         OffCliffsAtTheEnd(w);
         StreetBeds.Lay(shape, plan);
+        OnTheBeds(w);
         plan.people = CityPlans.Households(plan, seed);
         return plan;
     }
@@ -201,10 +202,10 @@ public static class CityLayouts
         return off;
     }
 
-    static void OffCliffsAtTheEnd(CityWork w)
+    static int OffCliffsAtTheEnd(CityWork w)
     {
         var took = new List<CityStreet>();
-        OffCliffs(w, took);
+        int off = OffCliffs(w, took);
         var plan = w.plan;
         var house = plan.theme.Of(BuildingRole.House);
         int keep = Mathf.Max(plan.housesWanted, plan.Houses);
@@ -218,6 +219,94 @@ public static class CityLayouts
             q.use = null;
             plan.gave.Add($"an open plot built on again for a house a cliff took");
         }
+        return off;
+    }
+
+    static void OnTheBeds(CityWork w)
+    {
+        var plan = w.plan;
+        var shape = w.shape;
+        if (plan.theme.afloat || shape.beds.Count == 0) return;
+        float line = CityShore.Line(shape, plan);
+        var setDown = new HashSet<CityPlot>();
+        for (int round = 0; round < SetDownRounds; round++)
+        {
+            var off = plan.plots.FindAll(p => !p.type.floating && OnACliff(shape, p));
+            if (off.Count == 0) break;
+            int laid = 0;
+            foreach (var p in off)
+            {
+                if (!StreetHeight(shape, p, out float y)) continue;
+                shape.beds.SetDown(p.Building, p.front, p.BuildingWidth, p.BuildingDepth, y);
+                setDown.Add(p);
+                laid++;
+            }
+            if (laid == 0) break;
+        }
+        foreach (var p in setDown)
+        {
+            if (!plan.plots.Contains(p)) continue;
+            float floor = line;
+            foreach (var q in p.Points(CityPlans.Cell, true)) floor = Mathf.Max(floor, shape.Height(q));
+            p.floor = floor;
+        }
+        plan.setDown = setDown.Count;
+        var was = new List<CityPlot>(plan.plots);
+        plan.offTheBeds = OffCliffsAtTheEnd(w);
+        foreach (var p in plan.plots.ToArray())
+            if (!p.type.floating && OnACliff(shape, p))
+            {
+                w.Unplace(p);
+                plan.offTheBeds++;
+                plan.gave.Add($"a {p.type.name} taken off a street bed's cut face");
+            }
+        FrontsBuiltAgain(w, was);
+        foreach (var p in plan.plots)
+            if (!p.type.floating) p.floor = Mathf.Max(p.floor, line);
+    }
+
+    static void FrontsBuiltAgain(CityWork w, List<CityPlot> was)
+    {
+        var plan = w.plan;
+        var house = plan.theme.Of(BuildingRole.House);
+        var lost = new HashSet<(CityStreet, int)>();
+        foreach (var p in was)
+            if (p.street != null && !plan.plots.Contains(p)) lost.Add((p.street, p.side));
+        foreach (var q in plan.open.ToArray())
+        {
+            if (q.street == null || !lost.Contains((q.street, q.side)) || plan.plots.Exists(p => p.street == q.street && p.side == q.side)) continue;
+            if (q.type != house || q.fallback || OnACliff(w.shape, q) || plan.furniture.Exists(t => Within(q, t.at)) || !FormsKept(plan, q)) continue;
+            plan.open.Remove(q);
+            plan.plots.Add(q);
+            q.use = null;
+            plan.gave.Add("an open plot built on again, as a street bed's cut face took the rest of its street's front");
+        }
+        foreach (var q in plan.open.ToArray())
+        {
+            if (q.street == null || !lost.Contains((q.street, q.side)) || plan.plots.Exists(p => p.street == q.street && p.side == q.side) || !OnACliff(w.shape, q)) continue;
+            plan.open.Remove(q);
+            plan.gave.Add("an open plot taken off a street bed's cut face, with the houses of its street's front");
+        }
+    }
+
+    static bool StreetHeight(IslandShape shape, CityPlot p, out float y)
+    {
+        y = 0f;
+        var door = p.Building + p.front * (p.BuildingDepth * 0.5f);
+        float best = float.MaxValue;
+        foreach (var b in shape.beds.All)
+        {
+            if (p.street != null && b.street != p.street) continue;
+            for (int k = 0; k < b.Segments; k++)
+            {
+                b.Nearest(k, door, out float off, out float at);
+                if (off < best) { best = off; y = at; }
+            }
+        }
+        if (best > FrontWithin) return false;
+        float lowest = float.MaxValue;
+        foreach (var q in p.Points(CityPlans.Cell, true)) lowest = Mathf.Min(lowest, shape.Height(q));
+        return y < lowest && lowest - y <= StreetBeds.Deepest;
     }
 
     static void FormsAgain(CityWork w, BuildingType house, CityStreet street)
