@@ -2,14 +2,17 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using UnityEngine;
 
-// Every island seen from far off (B148, B164, B168): the one drawer of the islands' far shapes. Which islands want one, and how far each is seen, is Reach's (over the curve of the world from the eye, and the air not yet hiding it); which islands are wanted is worked out on a worker after the first look (T80: on the main thread it took 16 ms in a frame arriving at the gorge island), each shape is made on a worker from its plan (IslandFar.For), nearest first, and drawn where the island itself is not (Islands shows it within its hand-over, once it is built), in the air (Air.hlsl), sunk by the curve of the world and drawn nearer and smaller past Reach.DrawnAt. ForestBeacon draws the forest island's rain and cloud cap.
+// Every island seen from far off (B148, B164, B168): the one drawer of the islands' far shapes. Which islands want one, and how far each is seen, is Reach's (over the curve of the world from the eye, and the air not yet hiding it); which islands are wanted is worked out on a worker after the first look (T80: on the main thread it took 16 ms in a frame arriving at the gorge island), each shape is made on a worker from its plan (IslandFar.For), nearest first, and drawn where the island itself is not (Islands shows it within its hand-over, once it is built), and across the hand-over's band over the island itself, pulled a little toward the eye and fading out (F40: handingOver, Reach.FarLeft), leaving clear a circle of the island the game asks for (KeptClear: a great city laid there, drawn over the far shape from far off), in the air (Air.hlsl), sunk by the curve of the world and drawn nearer and smaller past Reach.DrawnAt. ForestBeacon draws the forest island's rain and cloud cap.
 [ExecuteAlways]
 [DefaultExecutionOrder(100)]
 public class FarShapes : MonoBehaviour
 {
     public const string IslandShader = "Boat/Far Island";
     public const int Workers = 2;
-    public const float LookAgainPast = 250f, LookAgainHigher = Reach.LooksFrom, DropPast = 1.2f;
+    public const float LookAgainPast = 250f, LookAgainHigher = Reach.LooksFrom, DropPast = 1.2f, HandOverPull = 0.02f;
+    static readonly int SrcBlendId = Shader.PropertyToID("_SrcBlend"), DstBlendId = Shader.PropertyToID("_DstBlend"), ZWriteId = Shader.PropertyToID("_ZWrite"), PullId = Shader.PropertyToID("_Pull"), FarLeftId = Shader.PropertyToID("_FarLeft"), ClearId = Shader.PropertyToID("_Clear");
+
+    public static System.Func<IslandPlan, Vector4> KeptClear;
 
     public static FarShapes Instance { get; private set; }
 
@@ -21,6 +24,7 @@ public class FarShapes : MonoBehaviour
         public Mesh mesh;
         public float highest;
         public int drawnAt = -1;
+        public MaterialPropertyBlock left;
     }
 
     readonly Dictionary<long, Far> far = new();
@@ -31,7 +35,7 @@ public class FarShapes : MonoBehaviour
     int lookingFor;
     Vector2 lookedFrom;
     float lookedHeight = float.NaN;
-    [System.NonSerialized] Material island;
+    [System.NonSerialized] Material island, handingOver;
 
     public int Drawn { get; private set; }
 
@@ -79,7 +83,11 @@ public class FarShapes : MonoBehaviour
         Instance = this;
         var shader = Shader.Find(IslandShader);
         if (shader == null) Debug.LogError($"FarShapes: no shader {IslandShader} in this build");
-        else island = new Material(shader) { name = IslandShader, hideFlags = HideFlags.DontSave };
+        else
+        {
+            island = new Material(shader) { name = IslandShader, hideFlags = HideFlags.DontSave };
+            handingOver = HandingOver(shader);
+        }
     }
 
     void OnDisable()
@@ -91,7 +99,12 @@ public class FarShapes : MonoBehaviour
             if (Application.isPlaying) Destroy(island);
             else DestroyImmediate(island);
         }
-        island = null;
+        if (handingOver != null)
+        {
+            if (Application.isPlaying) Destroy(handingOver);
+            else DestroyImmediate(handingOver);
+        }
+        island = handingOver = null;
         madeFor = int.MinValue;
     }
 
@@ -136,16 +149,36 @@ public class FarShapes : MonoBehaviour
         var air = AirInPlay.Written;
         foreach (var f in far.Values)
         {
-            if (f.mesh == null || islands != null && islands.ShowsNear(f.plan)) continue;
+            if (f.mesh == null) continue;
             var centre = World.Near(f.plan.centre, eye);
             float away = (centre - eye).magnitude;
+            bool handing = islands != null && islands.ShowsNear(f.plan);
+            float left = handing ? Reach.FarLeft(f.plan, away) : 1f;
+            if (left <= 0f || handing && handingOver == null) continue;
             if (away - f.plan.half > Reach.SeenTo(f.plan, air, height, f.highest)) continue;
             var at = new Vector3(centre.x, 0f, centre.y);
-            var rp = new RenderParams(island) { worldBounds = Bounds(cam.transform.position, at, f.plan.half, f.highest), shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off, receiveShadows = false };
+            var rp = new RenderParams(handing ? handingOver : island) { worldBounds = Bounds(cam.transform.position, at, f.plan.half, f.highest), shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off, receiveShadows = false };
+            if (handing)
+            {
+                f.left ??= new MaterialPropertyBlock();
+                f.left.SetFloat(FarLeftId, left);
+                f.left.SetVector(ClearId, KeptClear?.Invoke(f.plan) ?? Vector4.zero);
+                rp.matProps = f.left;
+            }
             Graphics.RenderMesh(rp, f.mesh, 0, Matrix4x4.Translate(at));
             f.drawnAt = round;
             Drawn++;
         }
+    }
+
+    static Material HandingOver(Shader shader)
+    {
+        var m = new Material(shader) { name = IslandShader + ", handing over", hideFlags = HideFlags.DontSave, renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent };
+        m.SetFloat(SrcBlendId, (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+        m.SetFloat(DstBlendId, (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+        m.SetFloat(ZWriteId, 0f);
+        m.SetFloat(PullId, HandOverPull);
+        return m;
     }
 
     void Look(int seed, Vector2 eye, float height)

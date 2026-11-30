@@ -249,7 +249,16 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   (`LooksTo`; seed 1, from the dock: 97), nearest first, worked out on a worker after the first look (T80: on the main thread a look that met new islands, whose outlines it makes, took 16 to 22 ms in one frame arriving at the gorge island; now 2.7 to 2.9 ms at most), the shapes drawn as they were until it is done; each is made on a worker (two at once in play, all at once
   out of it) and packed to the points its triangles use (`ForestFar.Shape.Packed`, about a twentieth of the grid);
   it is drawn where `Islands` does not show the island itself (`Islands.ShowsNear`: within its hand-over and built;
-  and the island itself stays shown past its hand-over until its far shape is made, `FarShapes.Has`), out to
+  and the island itself stays shown past its hand-over until its far shape is made, `FarShapes.Has`), and **across
+  the hand-over's band** (F40) over it: the island itself is shown from `Reach.ShownFrom` (the hand-over and
+  `HandOverBand`, a quarter, more: 2.5 km, the forest island's 1.5 km) under its far shape, which is drawn after the sea
+  with `FarShapes`' handing-over material (blended, pulled toward the eye by `HandOverPull`, 2% of its distance, so
+  it lies over the island's own ground, its part under the sea left out) and fades out to the hand-over
+  (`Reach.FarLeft`), so the shore, surf and roads come in by degrees, not in a frame (Rik from 2.1 km: 38 frames of
+  its far shape and then a pop before, none after); a great city laid on the island is drawn over the far shape from
+  far off, so the far shape leaves its ground clear (`FarShapes.KeptClear`, set by `CitiesInWorld`: the laid city's
+  bounds as a circle with a 60 m soft edge), or it would hide the city at the band's edge; `Islands.Ready` also waits until each island is shown or hidden as its
+  distance says. Out to
   `Reach.SeenTo`: the nearest of its top going under the curve of the world (`OverHorizon`), the air leaving less than
   1/255 of it (`AirSeenTo`, against `Air.Seen`) and `LowSeenTo` (40 km; the forest island's 60). A shape is dropped
   past 1.2 times how far it is looked for. The near-only fade at 2.25 to 2.5 km (B167) is gone. `FarShapes.Ready`:
