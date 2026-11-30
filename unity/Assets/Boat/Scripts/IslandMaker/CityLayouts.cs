@@ -182,6 +182,7 @@ public static class CityLayouts
         GateSigns(w);
         Furnish(w);
         OffCliffsAtTheEnd(w);
+        CityJoins.Unhook(w);
         StreetBeds.Lay(shape, plan);
         OnTheBeds(w);
         plan.people = CityPlans.Households(plan, seed);

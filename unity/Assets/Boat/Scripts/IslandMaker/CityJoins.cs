@@ -13,12 +13,12 @@ public static class CityJoins
 
     public sealed class Said
     {
-        public int alongside, split, stubs, across, mitres, joints, kept, already, passes, relaid;
+        public int alongside, split, stubs, across, mitres, joints, kept, already, passes, relaid, unhooked;
         public float alongsideMetres;
         public readonly List<string> left = new(), squares = new();
         public readonly List<int> perPass = new();
 
-        public override string ToString() => $"{alongside} streets taken off where they ran inside another ({alongsideMetres:0} m), {split} crossings cut in two, {stubs} ends squared by a stub, {across} laid across square, {mitres} ends mitred, {joints} squares laid, {already} square already, {kept} left as they were, the ends in {passes} passes ({string.Join(", ", perPass)} laid again)";
+        public override string ToString() => $"{alongside} streets taken off where they ran inside another ({alongsideMetres:0} m), {split} crossings cut in two, {stubs} ends squared by a stub, {across} laid across square, {mitres} ends mitred, {joints} squares laid, {already} square already, {kept} left as they were, the ends in {passes} passes ({string.Join(", ", perPass)} laid again), {unhooked} ends that doubled back laid straight";
     }
 
     sealed class Rects
@@ -235,6 +235,8 @@ public static class CityJoins
             said.perPass.Add(said.relaid - changed);
             if (said.relaid == changed) break;
         }
+        foreach (var a in plan.streets)
+            if (Editable(a)) Unhook(w, a, said);
         int Grown = 0;
         int before = -1;
         void Lay(Vector2 at, float radius, string kind, string why)
@@ -610,6 +612,53 @@ public static class CityJoins
             for (int k = 0; k < pts.Count; k++) pts[k] = new Vector3(pts[k].x, CityPlans.Freeboard, pts[k].z);
         way.Seal();
         return way;
+    }
+
+    public const float HookBack = 120f, HookReach = 20f, GateHookBack = 90f, GateWithin = 40f;
+
+    public static bool Hooked(List<Vector2> l, int corner, float most = HookBack) => corner >= 1 && corner + 1 < l.Count && Vector2.Angle(l[corner] - l[corner - 1], l[corner + 1] - l[corner]) > most;
+
+    public static int HookNearAnEnd(List<Vector2> l, List<Vector2> gates = null)
+    {
+        float Most(Vector2 at)
+        {
+            if (gates == null) return HookBack;
+            foreach (var g in gates)
+                if ((g - at).magnitude <= GateWithin) return GateHookBack;
+            return 180f;
+        }
+        float walked = 0f;
+        for (int k = 1; k + 1 < l.Count && (k == 1 || walked <= HookReach); k++)
+        {
+            walked += (l[k] - l[k - 1]).magnitude;
+            if (Hooked(l, k, Most(l[k]))) return k;
+        }
+        walked = 0f;
+        for (int k = l.Count - 2; k >= 1 && (k == l.Count - 2 || walked <= HookReach); k--)
+        {
+            walked += (l[k + 1] - l[k]).magnitude;
+            if (Hooked(l, k, Most(l[k]))) return k;
+        }
+        return -1;
+    }
+
+    public static void Unhook(CityWork w)
+    {
+        var said = w.plan.joins ?? new Said();
+        var gates = new List<Vector2>();
+        if (w.plan.wall != null) foreach (var g in w.plan.wall.gates) gates.Add(g.at);
+        foreach (var a in w.plan.streets)
+            if (Editable(a)) Unhook(w, a, said, gates);
+    }
+
+    static void Unhook(CityWork w, CityStreet s, Said said, List<Vector2> gates = null)
+    {
+        var line = Flat(s);
+        bool changed = false;
+        for (int k; line.Count > 2 && (k = HookNearAnEnd(line, gates)) >= 0; changed = true) line.RemoveAt(k);
+        if (!changed) return;
+        said.unhooked++;
+        Relay(w, s, line, said);
     }
 
     static void Relay(CityWork w, CityStreet s, List<Vector2> line, Said said)

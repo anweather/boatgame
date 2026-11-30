@@ -437,7 +437,11 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   mitred with a street it meets end to end (`Mitre`), in passes; where none fits, a **small square** (`CityArea` of kind
   `CityJoins.Joint` or `LaneJoint`, play's `CityPaving.Joint`); a quay landing left off its street moved onto it; a
   demoted major road narrowed to its new rank (`JoinMajors`). `plan.joins` (`CityJoins.Said`) says what was done and
-  why each square was laid. `CityStreetSurface` measures a plan as play draws it (each street's ribbon on a 0.5 m grid):
+  why each square was laid. **No street doubles back (C90):** after the ends' passes, and again once the wall and the
+  last houses are laid (before the street beds), a street corner within `CityJoins.HookReach` (20 m) of an end, or its
+  first or last corner, that turns back over `HookBack` (120 degrees; `GateHookBack` 90 within `GateWithin` 40 m of a gate) is
+  taken out (`CityJoins.Unhook`, `said.unhooked`); the `level` tool counts both on the bone cities (the island's own
+  paths apart): ends doubling back 47 to 0, turning back by a gate 1 to 0. `CityStreetSurface` measures a plan as play draws it (each street's ribbon on a 0.5 m grid):
   street on street, slivers, gaps and the widths by rank as laid and as seen. Tool: `above [seed:which ...] [--png
   <folder> <tag>] [--at x,y ...]` (core/Islands); study `docs/design/studies/C84/`; tests `CityJoinsTests` (long).
 - **Streets level across, set into the hill (C85, the user at Mawas: "the roads don't lay out sideways on the hills ...

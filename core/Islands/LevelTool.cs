@@ -87,11 +87,17 @@ public static class LevelTool
 
     static void Hooks(StringWriter w, CityPlan plan)
     {
-        int atGates = 0, endsBack = 0;
+        int atGates = 0, endsBack = 0, paths = 0;
         var said = new List<string>();
         foreach (var s in plan.streets)
         {
             var p = s.way.points;
+            if (s.island)
+            {
+                for (int i = 1; i + 1 < p.Count; i++)
+                    if ((i == 1 || i + 2 == p.Count) && Vector2.Angle(new Vector2(p[i].x - p[i - 1].x, p[i].z - p[i - 1].z), new Vector2(p[i + 1].x - p[i].x, p[i + 1].z - p[i].z)) > EndTurn) paths++;
+                continue;
+            }
             for (int i = 1; i + 1 < p.Count; i++)
             {
                 var a = new Vector2(p[i].x - p[i - 1].x, p[i].z - p[i - 1].z);
@@ -104,7 +110,7 @@ public static class LevelTool
                 if (turn > EndTurn && (i == 1 || i + 2 == p.Count)) { endsBack++; if (said.Count < 6) said.Add($"{Name(s)} its end {turn:0} deg back at {Where(plan, at)}"); }
             }
         }
-        w.WriteLine($"  streets turning back over {GateTurn:0} deg within {GateWithin:0} m of a gate: {atGates}; ends doubling back over {EndTurn:0} deg (a first or last piece): {endsBack}");
+        w.WriteLine($"  streets turning back over {GateTurn:0} deg within {GateWithin:0} m of a gate: {atGates}; ends doubling back over {EndTurn:0} deg (a first or last piece): {endsBack}; the island's own paths' ends doubling back (not the city's streets): {paths}");
         foreach (var x in said) w.WriteLine($"  turned: {x}");
     }
 
