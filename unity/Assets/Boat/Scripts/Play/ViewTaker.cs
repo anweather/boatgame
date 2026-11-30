@@ -236,9 +236,9 @@ public class ViewTaker : MonoBehaviour
             if (drifts) w.eye = IslandSurvey.Eye(w.survey, v.FilmFrames > 1 ? frame / (v.FilmFrames - 1f) : 0f, sea, v.fov);
             yield return null;
             if (!drifts) w.eye = start + v.FlownIn(frame, yaw);
-            if (drifts || (!v.swimmer && (!v.flown || v.fly != null))) Put(v, w, yaw, 0);
+            if (drifts || (!v.swimmer && (!v.flown || v.fly != null || v.turn != null || v.slide != null))) Put(v, w, yaw + v.TurnedBy(frame), 0);
             yield return new WaitForEndOfFrame();
-            Save(Path.Combine(dir, $"f{frame:0000}.jpg"), true);
+            Save(Path.Combine(dir, v.FilmFrame(frame)), !v.lossless);
             if (drifts) state.AppendLine(SurveyLook.Line(frame, w.survey, Village.Instance.seed, Camera.main.transform.position));
         }
         if (drifts) File.WriteAllText(Path.Combine(dir, "state.csv"), state.ToString());
