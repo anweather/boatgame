@@ -49,6 +49,8 @@ public class CityPlanTests
         return IslandsKeptInTheCore.Settled(seed, p, SiteGrant.City, ws.OrderOf(p));
     }
 
+    public static (IslandShape shape, IslandSites sites) Lay(int seed, string which) => Settle(seed, which);
+
     static List<(string what, IslandShape shape, IslandSites sites)> Cities()
     {
         if (cities != null) return cities;
