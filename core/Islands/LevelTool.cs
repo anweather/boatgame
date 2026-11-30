@@ -85,6 +85,36 @@ public static class LevelTool
 
     static string Where(CityPlan plan, Vector2 p) => $"{p.x - plan.market.x:0},{p.y - plan.market.y:0}";
 
+    static void Wet(StringWriter w, Laid l, CityPlan plan)
+    {
+        float line = (plan.reach > float.NegativeInfinity ? plan.reach : 0f) + WetOver;
+        var pts = new List<Vector2>();
+        var laid = new List<float>();
+        var byStreet = new List<(CityStreet street, float ground, float surface, Vector2 at, float lowestGround, float lowestSurface)>();
+        float groundWet = 0f, surfaceWet = 0f;
+        foreach (var s in plan.streets)
+        {
+            CityStreetLevel.Line(s, pts, laid);
+            float g = 0f, f = 0f, lowG = float.PositiveInfinity, lowF = float.PositiveInfinity;
+            Vector2 at = Vector2.zero;
+            for (int i = 0; i + 1 < pts.Count; i++)
+            {
+                float len = (pts[i + 1] - pts[i]).magnitude;
+                float g0 = l.Ground(pts[i]), g1 = l.Ground(pts[i + 1]);
+                float s0 = s.level ? laid[i] : g0, s1 = s.level ? laid[i + 1] : g1;
+                if (g0 <= line || g1 <= line) { g += len; if (Mathf.Min(g0, g1) < lowG) { lowG = Mathf.Min(g0, g1); at = pts[i]; lowF = Mathf.Min(s0, s1); } }
+                if (s0 <= line || s1 <= line) f += len;
+            }
+            groundWet += g;
+            surfaceWet += f;
+            if (g > 0f) byStreet.Add((s, g, f, at, lowG, lowF));
+        }
+        w.WriteLine($"  under the sea's line as play's CITY laid counts it (the ground as drawn under a street's middle no more than {line:0.00} m): {groundWet:0} m; of it the street's own surface under that line {surfaceWet:0} m");
+        foreach (var x in byStreet.OrderByDescending(x => x.ground).Take(6)) w.WriteLine($"  under the line: {Name(x.street)} {x.ground:0} m (its surface {x.surface:0} m), the ground lowest {x.lowestGround:0.00} m at {Where(plan, x.at)} with the street at {x.lowestSurface:0.00} m{(x.street.level ? ", set level" : "")}");
+    }
+
+    public const float WetOver = 0.25f;
+
     static string Say(int seed, Laid was, Laid now)
     {
         var plan = now.plan;
@@ -117,6 +147,7 @@ public static class LevelTool
             w.WriteLine($"{tag}: tilt side to side, the middle {Pct(t, 0.5f):0.0} deg, the 95th in a hundred {Pct(t, 0.95f):0.0}, the most {Pct(t, 1f):0.0}; street over 2 deg {metres(2f):0} m, over 5 deg {metres(5f):0} m; ground above a street {l.level.above.Count} points of {l.level.samples} (the most {Most(l.level.above):0.00} m), a street over 0.3 m above its ground {l.level.floating.Count} (the most {Most(l.level.floating):0.00} m)");
             foreach (var kv in l.level.worst.OrderByDescending(kv => kv.Value.by).Take(5)) w.WriteLine($"  tilt {kv.Value.by:0.0} deg: {Name(kv.Key)} {kv.Key.Length:0} m at {Where(plan, kv.Value.at)}");
             foreach (var g in l.level.above.GroupBy(a => a.street).OrderByDescending(g => g.Count()).Take(8)) w.WriteLine($"  ground above: {Name(g.Key)} {g.Count()} points, the most {g.Max(a => a.by):0.00} m at {Where(plan, g.OrderByDescending(a => a.by).First().at)}; its steepest piece 1 in {1f / Mathf.Max(1e-3f, Steepest(g.Key)):0.0}{(StreetBeds.Held(plan, g.Key) ? ", held (the waterfront's or the island's)" : "")}");
+            Wet(w, l, plan);
             int cliff = l.level.above.Count(a => Steepest(a.street, a.at) > StreetBeds.CarriedSlope);
             w.WriteLine($"  ground above on a stretch of street steeper than 1 in 1 (within 8 m): {cliff} points of {l.level.above.Count}; streets with such a stretch {plan.streets.Count(x => x.level && Steepest(x) > StreetBeds.CarriedSlope)}");
             w.WriteLine($"  edges over 0.3 m above their ground on no other street: {l.level.sides.Count} points (about {l.level.sides.Count * CityStreetLevel.SampleEvery:0} m), the most {Most(l.level.sides):0.00} m; over 1 m {l.level.sides.Count(x => x.by > 1f)}");
