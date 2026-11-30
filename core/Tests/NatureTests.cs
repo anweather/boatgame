@@ -13,20 +13,20 @@ public class NatureTests
             var n = Natures.Of(b.id);
             foreach (IslandRocks.Kind kind in System.Enum.GetValues(typeof(IslandRocks.Kind)))
             {
-                var stone = n.RockOf(kind);
+                var stone = MadeGround.RockOf(n, kind);
                 Assert.IsNotNull(stone, $"{b.id}: a stone for its {kind}");
                 Assert.IsFalse(Nature.Loose(stone), $"{b.id}: its {kind} is {stone.name}, which lies loose");
                 Assert.Contains(stone, n.stones, b.id);
             }
         }
         var downs = Natures.Of("downs");
-        Assert.AreEqual("sarsen stones", downs.RockOf(IslandRocks.Kind.Boulder).name);
-        Assert.AreEqual("sarsen stones", downs.RockOf(IslandRocks.Kind.Outcrop).name);
-        Assert.AreEqual("flint nodules", downs.RockOf(IslandRocks.Kind.Scree).name);
-        Assert.AreEqual("shingle", downs.RockOf(IslandRocks.Kind.Stone).name);
-        Assert.AreEqual("chalk", downs.RockOf(IslandRocks.Kind.Block).name);
-        Assert.AreEqual("granite boulders", Natures.Of("pines").RockOf(IslandRocks.Kind.Boulder).name);
-        Assert.AreEqual("vertebra boulders", Natures.Of("whalefall").RockOf(IslandRocks.Kind.Boulder).name);
+        Assert.AreEqual("sarsen stones", MadeGround.RockOf(downs, IslandRocks.Kind.Boulder).name);
+        Assert.AreEqual("sarsen stones", MadeGround.RockOf(downs, IslandRocks.Kind.Outcrop).name);
+        Assert.AreEqual("flint nodules", MadeGround.RockOf(downs, IslandRocks.Kind.Scree).name);
+        Assert.AreEqual("shingle", MadeGround.RockOf(downs, IslandRocks.Kind.Stone).name);
+        Assert.AreEqual("chalk", MadeGround.RockOf(downs, IslandRocks.Kind.Block).name);
+        Assert.AreEqual("granite boulders", MadeGround.RockOf(Natures.Of("pines"), IslandRocks.Kind.Boulder).name);
+        Assert.AreEqual("vertebra boulders", MadeGround.RockOf(Natures.Of("whalefall"), IslandRocks.Kind.Boulder).name);
     }
 
     [Test]

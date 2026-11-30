@@ -46,13 +46,26 @@ public sealed class MadeGround : IMadeGround
         lock (stones)
         {
             if (stones.TryGetValue(kind, out var known)) return known;
-            var c = Natures.Of(shape.recipe.biome.id).RockOf(kind)?.colour ?? Look(MadeLook.Cliff);
+            var c = RockOf(Natures.Of(shape.recipe.biome.id), kind)?.colour ?? Look(MadeLook.Cliff);
             stones[kind] = c;
             return c;
         }
     }
 
     readonly Dictionary<IslandRocks.Kind, Color> stones = new();
+
+    const StonePlace Beach = StonePlace.Beach, River = StonePlace.River, CliffPlace = StonePlace.Cliff, High = StonePlace.High, Low = StonePlace.Low, Anywhere = StonePlace.Everywhere;
+    const StoneKind Shingle = StoneKind.Shingle, Pebbles = StoneKind.Pebbles, Boulders = StoneKind.Boulders, Slabs = StoneKind.Slabs, Columns = StoneKind.Columns, Scree = StoneKind.Scree, Crust = StoneKind.Crust, Crystals = StoneKind.Crystals, Glass = StoneKind.Glass, Bone = StoneKind.Bone, Ice = StoneKind.Ice;
+
+    public static Stone RockOf(Nature nature, IslandRocks.Kind kind) => kind switch
+    {
+        IslandRocks.Kind.Outcrop => nature.StoneLike(true, new[] { High, Anywhere, Low, CliffPlace }, new[] { Slabs, Boulders, Columns, Crystals, Ice, Glass, Bone }),
+        IslandRocks.Kind.Boulder => nature.StoneLike(false, new[] { Anywhere, High, Low, CliffPlace }, new[] { Boulders, Bone, Slabs, Columns, Glass, Crystals, Ice }),
+        IslandRocks.Kind.Scree => nature.StoneLike(false, new[] { Low, High, CliffPlace, Anywhere, River, Beach }, new[] { Scree, Shingle, Pebbles, Glass, Crust, Boulders, Slabs, Bone }),
+        IslandRocks.Kind.Stone => nature.StoneLike(false, new[] { Beach, River, Anywhere, Low, High, CliffPlace }, new[] { Shingle, Pebbles, Crust, Boulders, Bone, Scree, Slabs, Glass }),
+        IslandRocks.Kind.Column => nature.StoneLike(false, new[] { CliffPlace, High, Anywhere, Low }, new[] { Columns, Slabs, Crystals, Ice, Boulders, Glass, Bone }),
+        _ => nature.StoneLike(false, new[] { CliffPlace, High, Anywhere, Low }, new[] { Slabs, Columns, Boulders, Crystals, Ice, Glass, Bone }),
+    };
 
     public MadeLook GroundAt(Vector2 local)
     {
