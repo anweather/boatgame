@@ -1,4 +1,4 @@
-// A great city's island is about ten times the city, grown away from the city (C95): after the world picks its cities each island but the trade city's is given grown land on its far side, joined to it, and still no two islands' land comes within IslandLayout.Apart of each other or of the hand-made islands; it reaches CityIslands.LandWanted or stops at a neighbour; the city's own ground on the grown island is the ground it was laid on, cell for cell; making the world's sites again grows nothing more; every other island stands as it was placed; the bone cities' built extent is about a tenth of their island's land; and each bone city's hinterland is planned: its uses fill the land outside the city, only the uses its kind and biome give, its villages, farmsteads and fishing hamlets each with a road from a gate, the same each time.
+// A great city's island is about ten times the city, grown outward round the city as one island (C95): after the world picks its cities each island but the trade city's is given grown land ringing the city's landward side, inland of its harbour, its harbour still opening on the sea, the whole one island with no neck (IslandNeck, NeckLeast), the giant's a bigger giant of its own form, and still no two islands' land comes within IslandLayout.Apart of each other or of the hand-made islands; it reaches CityIslands.LandWanted or stops at a neighbour; the city's own ground on the grown island is the ground it was laid on, cell for cell; making the world's sites again grows nothing more; every other island stands as it was placed; the bone cities' built extent is about a tenth of their island's land and no less than 7%; and each bone city's hinterland is planned: its uses fill the land outside the city, only the uses its kind and biome give, its villages, farmsteads and fishing hamlets each with a road from a gate, the same each time.
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
@@ -10,7 +10,7 @@ public class CityIslandsTests
 
     public static readonly (int seed, string which)[] BoneCities = { (1, "bone"), (3, "bone"), (9, "bone"), (13, "bone"), (15, "bone") };
 
-    public const float ShareLeast = 0.05f, ShareMost = 0.15f;
+    public const float ShareLeast = 0.07f, ShareMost = 0.15f, NeckLeast = 0.85f, NeckStep = 16f;
 
     static List<Vector3> Avoid(int seed) => new() { Hand(IslandPlan.Home(seed)), Hand(IslandPlan.Wreck(seed)), Hand(IslandPlan.Forest(seed)) };
 
@@ -54,13 +54,13 @@ public class CityIslandsTests
             if (r.OwnEstimatedLand >= CityIslands.LandWanted) continue;
             Assert.IsTrue(r.Grown, $"seed {seed}: {ws.NameOf(key)} is not grown");
             bool reached = r.EstimatedLand >= CityIslands.LandWanted * 0.99f;
-            bool stopped = r.grownRadius < CityIslands.FullRadius(r) - 1f;
+            bool stopped = r.grownRadius < CityIslands.FullRadius(r) * CityIslands.Overlap - 1f;
             Assert.IsTrue(reached || stopped, $"seed {seed}: {ws.NameOf(key)} {r.EstimatedLand / 10000f:0.0} ha of {CityIslands.LandWanted / 10000f:0.0}");
         }
     }
 
     [Test]
-    public void TheGrownLandLiesBeyondTheCityAndIsJoinedToItsIsland([ValueSource(nameof(Seeds))] int seed)
+    public void TheGrownLandRingsTheCityAsOneIslandWithNoNeckAndItsHarbourOpen([ValueSource(nameof(Seeds))] int seed)
     {
         var all = IslandLayout.All(seed, Avoid(seed));
         var ws = WorldSites.Make(seed, all);
@@ -68,18 +68,22 @@ public class CityIslandsTests
         {
             var p = all.First(x => x.key == key);
             if (!p.recipe.Grown) continue;
+            string name = $"seed {seed}: {ws.NameOf(key)}";
             var bare = IslandMaker.Fitted(p.asPlaced, out _);
-            Assert.AreEqual(bare.recipe.seed, p.recipe.seed, $"seed {seed}: {ws.NameOf(key)} keeps its island as fitted");
+            Assert.AreEqual(bare.recipe.seed, p.recipe.seed, $"{name} keeps its island as fitted");
             Assert.AreEqual(bare.recipe.radius, p.recipe.radius);
             var shape = IslandMaker.Fitted(p.recipe, out int tries);
             Assert.AreEqual(1, tries);
             Assert.AreSame(p.recipe, shape.recipe);
             var site = SitePlanner.Plan(bare, SiteGrant.City).sites[0].at;
-            Assert.Greater(Vector2.Dot(p.recipe.GrownAt - site, p.recipe.Away), 0f, $"seed {seed}: {ws.NameOf(key)}'s grown land lies beyond its city");
-            Assert.Greater(Vector2.Dot(-site, p.recipe.Away), Mathf.Cos(41f * Mathf.Deg2Rad) * site.magnitude - 1f, $"seed {seed}: {ws.NameOf(key)} grows away from its city");
-            Assert.LessOrEqual(p.recipe.keepFrom, CityIslands.KeepAhead - site.magnitude + 0.01f);
-            Assert.Greater(shape.Natural(p.recipe.GrownAt), 0f, $"seed {seed}: {ws.NameOf(key)}'s grown land stands above the sea");
-            Assert.Greater(CityIslands.Farthest(shape, p.recipe.Away), CityIslands.Farthest(bare, p.recipe.Away) + 100f, $"seed {seed}: {ws.NameOf(key)} reaches further on its far side");
+            var (shore, seaward) = CityIslands.Harbour(bare, site);
+            Assert.Less(Vector2.Dot(p.recipe.GrownAt - shore, seaward), 0f, $"{name}'s grown land lies inland of its harbour");
+            Assert.Greater(shape.Natural(p.recipe.GrownAt), 0f, $"{name}'s grown land stands above the sea");
+            Assert.LessOrEqual(shape.Natural(shore + seaward * ShipAccess.Swing), 0f, $"{name}'s harbour opens on the sea");
+            var neck = IslandNeck.Of(p.recipe.Reach, NeckStep, q => shape.Natural(q) > 0f);
+            TestContext.Out?.WriteLine($"{name}: {neck}");
+            Assert.GreaterOrEqual(neck.Ratio, NeckLeast, $"{name} has a neck: {neck}");
+            if (CityIslands.IsGiant(bare.recipe)) Assert.AreEqual(bare.recipe.form, p.recipe.GrownLand().form, $"{name} grows as a bigger giant");
         }
     }
 

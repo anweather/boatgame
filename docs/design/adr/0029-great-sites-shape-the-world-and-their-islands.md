@@ -58,7 +58,12 @@ have any gaps.")
   before; the new land, the **grown land**, is a rolling island of its biome joined to its far side and held down under
   the city's own ground, so every city's plan and its ground are as they were. The rest of the island is the city's
   **hinterland**, planned by the city's kind (`Hinterland`, drawn in play by C96); islands grown to about 225 ha (a
-  city 7 to 13% of its land) are close enough. `CityIslands.cs`, `CityKeep.cs`, `Hinterland.cs`, `CityExtent.cs`;
+  city 7 to 13% of its land) are close enough. The user, seeing that the far-side lobe read as a second island on a
+  thin neck: **the island grows outward round the city, as one island**: the grown land is a broad island centred
+  inland of the city's harbour, its shore just inside the city's and round both its flanks, held down seaward of the
+  harbour, so the harbour still opens on the sea; the giant's island grows as a bigger giant (its own form and lie, its
+  farmland on its own back). Grown to 195 ha (no city under 7% of its land: the giant's, 14.5 ha, is the smallest).
+  `CityIslands.cs`, `IslandNeck.cs`, `CityKeep.cs`, `Hinterland.cs`, `CityExtent.cs`;
   `core/Tests/CityIslandsTests.cs`.
 - **Built by:** `Scripts/IslandMaker/WorldSites.cs`, `Earthwork.cs`, `CaveMouth.cs`, the planner's grants and mouths;
   `core/Tests/WorldSitesTests.cs`; the island tool's `census`, `world`, `cities` and `mouth`.

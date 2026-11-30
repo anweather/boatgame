@@ -2,11 +2,12 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using UnityEngine;
 
-// A great city's island is about ten times the city (C95, the user, 2026-11-30: "City should be like 10% of the island area in most cases. The rest of the island exists to support the city"), grown away from the city (the user's answer: "the city's own ground stays exactly as it was and the new land is added on the far side"): once the world has its five cities and their kinds, each city's island as fitted keeps its own recipe and is given grown land, a rolling island of its biome joined to its far side (the side away from where the city stands, turned up to Turns either way for room), as much as brings the island's land to LandWanted; the grown land is held down behind KeepAhead past the city's site (IslandRecipe.keepFrom) and, once the city is laid, under its own ground (CityKeep), and stops where its land would come within IslandLayout.Apart of another island's, of its square's edge or of home's hand-made islands (HomeKeep). The hulks live by trade alone (TradeAlone) and are not grown. Each grown island keeps its recipe as placed, and making the world's sites again starts from those (AsPlaced).
+// A great city's island is about ten times the city (C95, the user, 2026-11-30: "City should be like 10% of the island area in most cases. The rest of the island exists to support the city"), grown outward round the city as one island (the user, on the second try's thin neck: "the island grows outward around the city"): once the world has its five cities and their kinds, each city's island as fitted keeps its own recipe and is given grown land, a broad rolling island of its biome (the giant's a bigger giant, its own form and lie) whose shore runs RimInside inside the city's coast and round both its flanks, centred inland of the city (straight in, or turned up to Turns either way for room), as large as brings the island's land to LandWanted; the grown land is held down seaward of the city's coast (IslandRecipe.keepFrom) and, once the city is laid, under its own ground (CityKeep), and stops where its land would come within IslandLayout.Apart of another island's, of its square's edge or of home's hand-made islands (HomeKeep). The hulks live by trade alone (TradeAlone) and are not grown. Each grown island keeps its recipe as placed, and making the world's sites again starts from those (AsPlaced).
 public static class CityIslands
 {
-    public const float CityLand = 226000f, Tenfold = 10f, LandOverEstimate = 1.25f, HomeKeep = 4000f;
-    public const float KeepAhead = 560f, JoinOverlap = 60f, NearShare = 0.8f, Overlap = 1.12f, LeastGrown = 120f, JoinStep = 20f, JoinWide = 160f, LookStep = 8f;
+    public const float LandWanted = 1950000f, HomeKeep = 4000f;
+    public const float RimInside = 40f, CutPast = 20f, Overlap = 1.6f, LeastGrown = 120f, LookStep = 8f, LandStep = 24f, TurnGain = 1.15f, Reached = 0.99f, MostStretch = 1.3f, MostRough = 0.22f;
+    public const int Halvings = 10;
 
     public static readonly string[] TradeAlone = { "hulks" };
 
@@ -15,8 +16,6 @@ public static class CityIslands
     static readonly ConcurrentDictionary<string, IslandRecipe> made = new();
 
     public static bool Grows(CityTheme theme) => theme != null && System.Array.IndexOf(TradeAlone, theme.id) < 0;
-
-    public static float LandWanted => Tenfold * CityLand / LandOverEstimate;
 
     public static void Grow(WorldSites ws, List<PlacedIsland> placed)
     {
@@ -51,6 +50,9 @@ public static class CityIslands
         bare.grownRadius = from.grownRadius;
         bare.grownPeak = from.grownPeak;
         bare.grownTurn = from.grownTurn;
+        bare.grownStretch = from.grownStretch;
+        bare.grownRough = from.grownRough;
+        bare.grownLand = from.grownLand;
         bare.grownSeed = from.grownSeed;
         bare.awayX = from.awayX;
         bare.awayY = from.awayY;
@@ -88,41 +90,70 @@ public static class CityIslands
     {
         var shape = IslandMaker.Fitted(asPlaced, out _);
         var bare = shape.recipe;
-        if (bare.OwnEstimatedLand >= LandWanted) return bare;
+        float own = LandOf(bare, null);
+        if (own >= LandWanted) return bare;
         var site = SitePlanner.Plan(shape, SiteGrant.City).sites[0].at;
-        var from = site.sqrMagnitude > 1f ? -site.normalized : Vector2.right;
-        float r0 = FullRadius(bare);
+        var (shore, toCity) = Harbour(shape, site);
+        float coast = Vector2.Dot(shore, toCity);
+        var anchor = shore - toCity * RimInside;
         IslandRecipe best = null;
-        float bestLand = 0f;
+        float bestLand = own;
         foreach (float turn in Turns)
         {
-            var away = Turned(from, turn);
-            float far = Farthest(shape, away);
-            float keepFrom = Mathf.Min(KeepAhead - site.magnitude, far - JoinOverlap);
-            float nearEdge = far - JoinOverlap;
-            float lo = 0f, hi = r0;
-            if (!Fits(bare, centre, square, room, away, nearEdge, LeastGrown)) continue;
-            if (Fits(bare, centre, square, room, away, nearEdge, hi)) lo = hi;
-            else
-                for (int k = 0; k < 12; k++)
-                {
-                    float mid = 0.5f * (lo + hi);
-                    if (Fits(bare, centre, square, room, away, nearEdge, mid)) lo = mid;
-                    else hi = mid;
-                }
-            var grown = Joined(bare, away, keepFrom, nearEdge, lo, centre, square, room);
+            var inward = -Turned(toCity, turn);
+            var grown = Sized(bare, toCity, inward, anchor, coast, centre, square, room, out float land);
             if (grown == null) continue;
-            float land = IslandRecipe.GrownLandOf(grown.grownRadius, bare.stretch);
-            if (land > bestLand * 1.15f)
+            if (land > bestLand * TurnGain || (best == null && land > bestLand))
             {
                 best = grown;
                 bestLand = land;
             }
+            if (bestLand >= LandWanted * Reached) break;
         }
-        return best ?? bare;
+        if (best == null) return bare;
+        best.grownLand = bestLand;
+        return best;
     }
 
-    public static float FullRadius(IslandRecipe bare) => Mathf.Sqrt(Mathf.Max(0f, LandWanted - bare.OwnEstimatedLand) * Overlap / (Mathf.PI * bare.stretch * 0.8f));
+    static IslandRecipe Sized(IslandRecipe bare, Vector2 toCity, Vector2 inward, Vector2 anchor, float coast, Vector2 centre, Vector2Int square, List<Vector3> room, out float land)
+    {
+        land = 0f;
+        float lo = LeastGrown, hi = FullRadius(bare) * Overlap;
+        if (!Fits(bare, toCity, inward, anchor, coast, centre, square, room, lo)) return null;
+        if (!Fits(bare, toCity, inward, anchor, coast, centre, square, room, hi))
+            for (int k = 0; k < Halvings; k++)
+            {
+                float mid = 0.5f * (lo + hi);
+                if (Fits(bare, toCity, inward, anchor, coast, centre, square, room, mid)) lo = mid;
+                else hi = mid;
+            }
+        else lo = hi;
+        var most = Grown(bare, toCity, inward, anchor, coast, lo);
+        land = LandOf(most, null);
+        if (land <= LandWanted) return most;
+        float small = LeastGrown, big = lo;
+        IslandRecipe chosen = most;
+        for (int k = 0; k < Halvings; k++)
+        {
+            float mid = 0.5f * (small + big);
+            var g = Grown(bare, toCity, inward, anchor, coast, mid);
+            float l = LandOf(g, null);
+            if (l >= LandWanted)
+            {
+                big = mid;
+                chosen = g;
+                land = l;
+            }
+            else small = mid;
+        }
+        return chosen;
+    }
+
+    public static float FullRadius(IslandRecipe bare) => Mathf.Sqrt(LandWanted / (Mathf.PI * GrownStretch(bare) * 0.8f));
+
+    static float GrownStretch(IslandRecipe bare) => IsGiant(bare) ? bare.stretch : Mathf.Min(bare.stretch, MostStretch);
+
+    public static bool IsGiant(IslandRecipe r) => r.biome != null && r.biome.id == CityThemes.Giant;
 
     static Vector2 Turned(Vector2 v, float degrees)
     {
@@ -130,70 +161,63 @@ public static class CityIslands
         return new Vector2(v.x * c - v.y * s, v.x * s + v.y * c);
     }
 
-    public static float Farthest(IslandShape shape, Vector2 away)
+    public static (Vector2 shore, Vector2 seaward) Harbour(IslandShape shape, Vector2 site)
     {
-        float most = 0f, reach = shape.recipe.LandReach;
-        for (float turn = -60f; turn <= 60f; turn += 10f)
-        {
-            var d = Turned(away, turn);
-            for (float t = 0f; t <= reach; t += LookStep)
-                if (shape.Natural(d * t) > 0f) most = Mathf.Max(most, Vector2.Dot(d * t, away));
-        }
-        return most;
+        Landing best = null;
+        foreach (var l in IslandCheck.Landings(shape))
+            if (best == null || (l.shore - site).sqrMagnitude < (best.shore - site).sqrMagnitude) best = l;
+        if (best != null) return (best.shore, IslandShape.Compass(best.bearing));
+        var out_ = site.sqrMagnitude > 1f ? site.normalized : Vector2.right;
+        float t = Mathf.Max(0f, Vector2.Dot(site, out_));
+        while (t < shape.recipe.LandReach && shape.Natural(out_ * t) > 0f) t += LookStep;
+        return (out_ * t, out_);
     }
 
-    static float CentreAlong(float nearEdge, float r) => nearEdge + r * NearShare;
-
-    static bool Fits(IslandRecipe bare, Vector2 centre, Vector2Int square, List<Vector3> room, Vector2 away, float nearEdge, float r) => FitsAt(bare, centre, square, room, away * CentreAlong(nearEdge, r), r);
-
-    static bool FitsAt(IslandRecipe bare, Vector2 centre, Vector2Int square, List<Vector3> room, Vector2 at, float r)
+    static IslandRecipe Grown(IslandRecipe bare, Vector2 toCity, Vector2 inward, Vector2 anchor, float coast, float r)
     {
-        float reach = bare.GrownReachOf(r);
+        var grown = bare.Bare();
+        bool giant = IsGiant(bare);
+        grown.grownRadius = r;
+        grown.grownSeed = (int)(float)(Seeded.Plan(bare.seed, 950) * 1e9f);
+        grown.grownTurn = giant ? bare.turn : Mathf.Atan2(inward.y, inward.x) + Mathf.PI * 0.5f;
+        grown.grownStretch = GrownStretch(bare);
+        grown.grownRough = giant ? bare.rough : Mathf.Min(bare.rough, MostRough);
+        grown.grownPeak = bare.form == Landform.Shelf ? bare.peak : Mathf.Min(bare.peak, bare.peak * IslandRecipe.PeakForRadius(r) / IslandRecipe.PeakForRadius(bare.radius));
+        var at = anchor + inward * Rim(grown, inward);
+        grown.grownX = at.x;
+        grown.grownY = at.y;
+        grown.awayX = -toCity.x;
+        grown.awayY = -toCity.y;
+        grown.keepFrom = -coast - CutPast;
+        return grown;
+    }
+
+    static float Rim(IslandRecipe grown, Vector2 inward)
+    {
+        float c = Mathf.Cos(-grown.grownTurn), s = Mathf.Sin(-grown.grownTurn);
+        var q = new Vector2(inward.x * c - inward.y * s, inward.x * s + inward.y * c);
+        return grown.grownRadius / new Vector2(q.x / grown.grownStretch, q.y).magnitude;
+    }
+
+    static bool Fits(IslandRecipe bare, Vector2 toCity, Vector2 inward, Vector2 anchor, float coast, Vector2 centre, Vector2Int square, List<Vector3> room, float r)
+    {
+        var g = Grown(bare, toCity, inward, anchor, coast, r);
+        float reach = g.GrownLandReach;
+        var at = g.GrownAt;
         foreach (var o in room)
             if ((new Vector2(o.x, o.y) - at).magnitude - o.z < reach) return false;
         var off = centre + at - WorldSites.Middle(square);
         return Mathf.Max(Mathf.Abs(off.x), Mathf.Abs(off.y)) + reach <= IslandRecipe.Square * 0.5f - IslandLayout.Apart * 0.5f;
     }
 
-    static IslandRecipe Joined(IslandRecipe bare, Vector2 away, float keepFrom, float nearEdge, float r, Vector2 centre, Vector2Int square, List<Vector3> room)
+    public static float LandOf(IslandRecipe r, IslandShape made)
     {
-        if (r < LeastGrown) return null;
-        var grown = bare.Bare();
-        grown.grownRadius = r;
-        grown.grownSeed = (int)(float)(Seeded.Plan(bare.seed, 950) * 1e9f);
-        grown.grownTurn = Seeded.Plan(bare.seed, 952) * Mathf.PI;
-        grown.grownPeak = bare.form == Landform.Shelf ? bare.peak : Mathf.Min(bare.peak, bare.peak * IslandRecipe.PeakForRadius(r) / IslandRecipe.PeakForRadius(bare.radius));
-        grown.awayX = away.x;
-        grown.awayY = away.y;
-        grown.keepFrom = keepFrom;
-        for (float along = CentreAlong(nearEdge, r); along >= keepFrom; along -= JoinStep)
-        {
-            var at = away * along;
-            if (!FitsAt(bare, centre, square, room, at, r)) continue;
-            grown.grownX = at.x;
-            grown.grownY = at.y;
-            if (Joins(new IslandShape(grown), away, along)) return grown;
-        }
-        return null;
-    }
-
-    static bool Joins(IslandShape shape, Vector2 away, float to)
-    {
-        var side = new Vector2(-away.y, away.x);
-        for (float off = 0f; off <= JoinWide; off += JoinStep * 2f)
-            if (JoinsAlong(shape, away, side * off, to) || (off > 0f && JoinsAlong(shape, away, -side * off, to))) return true;
-        return false;
-    }
-
-    static bool JoinsAlong(IslandShape shape, Vector2 away, Vector2 off, float to)
-    {
-        bool seen = false;
-        for (float t = 0f; t <= to; t += LookStep)
-        {
-            shape.Natural(off + away * t, out float inland, out _);
-            if (inland > 0f) seen = true;
-            else if (seen) return false;
-        }
-        return seen;
+        var shape = made ?? new IslandShape(r);
+        float half = r.LandReach + LandStep;
+        int n = Mathf.CeilToInt(2f * half / LandStep), land = 0;
+        for (int j = 0; j < n; j++)
+            for (int i = 0; i < n; i++)
+                if (shape.Natural(new Vector2(-half + (i + 0.5f) * LandStep, -half + (j + 0.5f) * LandStep)) > 0f) land++;
+        return land * LandStep * LandStep;
     }
 }

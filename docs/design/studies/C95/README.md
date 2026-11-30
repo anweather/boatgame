@@ -4,73 +4,100 @@ The user, 2026-11-30: "The islands should be bigger if they have a large city. O
 subsists entirely on trade. Then it can fill the whole island. But overall, the island should have more than just the
 city. City should be like 10% of the island area in most cases. The rest of the island exists to support the city."
 
-The user's answers, 2026-11-30 (`docs/work/RULINGS.md` on `u1-sailing-test`, "City islands grow away from the city"):
-grow the island away from the city, so the city's own ground stays exactly as it was and the new land is added on the far
-side; the hulks are the one trade city (they may fill their island); the hinterland's shares are accepted; islands grown
-to about 225 ha (a city 7 to 13% of its land) are close enough.
+The user's answers, 2026-11-30 (`docs/work/RULINGS.md` on `u1-sailing-test`): the city's own ground stays exactly as it
+was laid; the hulks are the one trade city (they may fill their island); the hinterland's shares are accepted. Round 2
+grew the island away from the city, a second lobe on its far side; seeing Mawas, whose lobe read as a second island
+stuck on by a thin neck, the user: "Redo the approach": **the island grows outward round the city, as one island**
+("City islands grow outward round the city, as one island"), and **the giant's island grows as a bigger giant**, its
+farmland on the giant's own back. This is round 3.
 
 Made by `dotnet run --project core/Islands -c Release -- hinterland --png docs/design/studies/C95` (the island tool's
-`hinterland`, `core/Islands/HinterlandTool.cs`). "Before" is the city laid on its island as `IslandLayout` places it;
-"after" is the island as `WorldSites.Make` now leaves it (`CityIslands.Grow`): the island as it was, with **grown land**
-joined to its far side. City is the **built extent** (`CityExtent`: land within 12 m of a plot, green, square or city
-street, the closes between them filled; for the hulks, which float, the water they cover too); land is the island's land
-above the sea on a 4 m grid.
+`hinterland`, `core/Islands/HinterlandTool.cs`), the necks by `... -- neck docs/design/studies/C95/*.png`. "Before" is
+the city laid on its island as `IslandLayout` places it; round 2 is the far-side lobe (commit 7d9bc565); round 3 is the
+island as `WorldSites.Make` now leaves it (`CityIslands.Grow`). City is the **built extent** (`CityExtent`: land within
+12 m of a plot, green, square or city street, the closes between them filled; for the hulks, which float, the water they
+cover too); land is the island's land above the sea on a 4 m grid.
 
-## How it grows away from the city
+## How it grows round the city (round 3)
 
-- The island keeps its own recipe (as fitted) and gets a second, rolling island of its biome (`IslandRecipe.GrownLand()`),
-  centred on the far side: away from the city's site through the island's middle, turned up to 40 degrees where that
-  gives 15% more room. Its near edge is laid 60 m inside the island's farthest land that way and drawn in until the two
-  are one land with no water between.
-- The ground is the higher of the two, but the grown land is held down behind a bent line 560 m past the city's site
-  (or 60 m inside the far shore, if nearer) and, once the city is laid, under the city's own ground (`CityKeep`: its
-  built extent, waterfront, wall and towers, slip and the water its ship swings in, faded over 40 m).
-- The city is laid on the island as it was (`Settle` settles the island's own recipe, `IslandRecipe.Bare()`, then hands
-  its works to the grown island), so its plan is the same plan, and its ground the same ground: **0 cells moved** for
-  every city below (the tool's "the city's ground" line; `CityIslandsTests.TheCitysOwnGroundStaysAsItWasOnTheGrownIsland`,
-  long, for the five bone cities). Every quay's end is where it was (moved 0 m).
-- The grown land stops where its land would come within 250 m of another island, of its square's edge or within 4 km
-  of home: Rik's (seed 1) and Perinen's are held to 335 and 350 m across by their neighbours.
+- The island keeps its own recipe (as fitted) and gets a broad island of its biome (`IslandRecipe.GrownLand()`): rolling
+  (a shelf on a shelf), no wider than 1.3 times its breadth and no rougher than 0.22, its long axis across the way the
+  harbour faces; on the giant, the giant's own form and lie, so it is one bigger giant.
+- Where: the harbour is the landing nearest the city's site (`CityIslands.Harbour`, as `Port` takes it). The grown
+  land's shore runs 40 m inside the harbour's shore and round both flanks of the city; its middle lies inland of the
+  harbour, straight in or turned up to 40 degrees where that gives 15% more land.
+- How big: as large as brings the island's land to 195 ha (measured, not estimated), so the city is about a tenth and
+  none under 7% (the giant's city, 14.5 ha, is the smallest: 7.5%); smaller where it would come within 250 m of
+  another island, its square's edge or 4 km of home (none of the nine was held back this time).
+- The ground is the higher of the two, but the grown land is held down seaward of a bent line square to the harbour's
+  facing, 20 m past its shore, so a bay the harbour lies in stays open (Mawas's crescent bay: the first draft of round 3,
+  which centred the land on the city's site, closed it into a lake), and, once the city is laid, under the city's own
+  ground (`CityKeep`: its built extent, waterfront, wall and towers, slip and the water its ship swings in).
+- The city is laid on the island as it was (`Settle` settles the island's own recipe, then hands its works to the grown
+  island): **0 cells moved** for every city below, and every quay's end where it was (moved 0 m).
 
 ## The cities, before and after
 
-| City | Seed | Kind | Biome | Island before | Island after | City ha before | Land ha before | Share before | City ha after | Land ha after | Share after |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| Per | 1 | giant | giant | Large 444 m | the same and grown land 577 m | 14.5 | 85.9 | 0.17 | 14.5 | 229.8 | 0.06 |
-| Niras | 1 | cone | ashgarden | Large 379 m | the same and grown land 607 m | 22.9 | 65.8 | 0.35 | 22.9 | 238.3 | 0.10 |
-| Rik | 1 | bone | downs | Large 620 m | the same and grown land 335 m | 25.1 | 177.4 | 0.14 | 25.1 | 216.2 | 0.12 |
-| Magoth | 1 | hulks | downs | Large 544 m | not grown (a trade city) | 20.3 | 108.5 | 0.19 | 20.3 | 108.5 | 0.19 |
-| Fan | 1 | cliff | organ | Large 459 m | the same and grown land 505 m | 16.2 | 110.1 | 0.15 | 16.2 | 219.8 | 0.07 |
-| Perinen | 3 | bone | ice | Huge 708 m | the same and grown land 350 m | 25.9 | 181.6 | 0.14 | 25.9 | 222.3 | 0.12 |
-| Woval | 9 | bone | organ | Medium 248 m | the same and grown land 625 m | 21.8 | 32.4 | 0.67 | 21.8 | 204.6 | 0.11 |
-| Mawas | 13 | bone | whalefall | Huge 506 m | the same and grown land 664 m | 22.7 | 72.1 | 0.32 | 22.7 | 238.5 | 0.10 |
-| Nelo | 15 | bone | whalefall | Huge 670 m | the same and grown land 587 m | 18.1 | 123.4 | 0.15 | 18.1 | 234.4 | 0.08 |
+| City | Seed | Kind | Biome | City ha | Land ha before | Round 2 | Round 3 | Share before | Round 2 | Round 3 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Per | 1 | giant | giant | 14.5 | 85.9 | 229.8 | 194.1 | 0.17 | 0.06 | 0.07 (7.5%) |
+| Niras | 1 | cone | ashgarden | 22.9 | 65.8 | 238.3 | 191.4 | 0.35 | 0.10 | 0.12 |
+| Rik | 1 | bone | downs | 25.1 | 177.4 | 216.2 | 194.7 | 0.14 | 0.12 | 0.13 |
+| Magoth | 1 | hulks | downs | 20.3 | 108.5 | 108.5 | 108.5 | 0.19 | 0.19 | 0.19 (trade city, not grown) |
+| Fan | 1 | cliff | organ | 16.2 | 110.1 | 219.8 | 193.5 | 0.15 | 0.07 | 0.08 |
+| Perinen | 3 | bone | ice | 25.9 | 181.6 | 222.3 | 193.6 | 0.14 | 0.12 | 0.13 |
+| Woval | 9 | bone | organ | 21.8 | 32.4 | 204.6 | 191.2 | 0.67 | 0.11 | 0.11 |
+| Mawas | 13 | bone | whalefall | 22.7 | 72.1 | 238.5 | 195.3 | 0.32 | 0.10 | 0.12 |
+| Nelo | 15 | bone | whalefall | 18.1 | 123.4 | 234.4 | 192.6 | 0.15 | 0.08 | 0.09 |
 
-The city's size is now the same before and after (the first try's city shrank or grew as its ground changed). The share
-after is 0.06 (Per, the giant's small city) to 0.12 (Rik, Perinen, held by neighbours), the land 205 to 238 ha. The
-first try (the whole island grown, 2026-11-30, commit 3aaeca35) read 0.07 to 0.13 at 215 to 246 ha, and broke 19 of
-the island maker's long tests; this one breaks none of them.
+The grown land in round 3 (radius, its middle from the island's): Per a dome 647 m, 408 m out; Niras 676 m, 255 m;
+Rik 657 m, 11 m; Fan 658 m, 189 m; Perinen 691 m, 94 m; Woval 665 m, 493 m; Mawas 639 m, 656 m; Nelo 737 m, 38 m.
 
-## The hinterlands after (ha)
+## The neck
+
+`IslandNeck` (and the tool's `neck`, on these pictures): the land cut into 32 m strips across each of 36 bearings; the
+narrowest strip with a fifth of the land or more on each side, against the mean width that way (the land over its
+length); the worst bearing's. A round island reads about 1.0 to 1.1; two lobes on a neck about a half.
+
+| City | Before: narrowest / mean (ratio) | Round 2 | Round 3 |
+|---|---|---|---|
+| Per | 737 / 671 m (1.10) | 626 / 1024 m (0.61) | 1404 / 1317 m (1.07) |
+| Niras | 658 / 605 m (1.09) | 748 / 1127 m (0.66) | 982 / 997 m (0.98) |
+| Rik | 1331 / 1205 m (1.10) | 867 / 1144 m (0.76) | 1078 / 1085 m (0.99) |
+| Magoth | 1030 / 982 m (1.05) | the same | the same |
+| Fan | 729 / 662 m (1.10) | 921 / 1205 m (0.76) | 1471 / 1407 m (1.05) |
+| Perinen | 1197 / 1207 m (0.99) | 616 / 978 m (0.63) | 1333 / 1260 m (1.06) |
+| Woval | 371 / 362 m (1.02) | 852 / 954 m (0.89) | 1182 / 1271 m (0.93) |
+| Mawas | 510 / 645 m (0.79) | 526 / 1006 m (0.52) | 1111 / 1033 m (1.07) |
+| Nelo | 665 / 896 m (0.74) | 427 / 938 m (0.45) | 1190 / 1227 m (0.97) |
+
+Round 3's narrowest is 0.93 of its mean or more for every city; round 2's was 0.45 to 0.89. Mawas and Nelo read under 1
+before as their crescents. `CityIslandsTests.TheGrownLandRingsTheCityAsOneIslandWithNoNeckAndItsHarbourOpen` holds every
+grown city of five seeds (22) at 0.85 or more on the island's own ground (a 16 m grid), its harbour's water open sea.
+
+## The hinterlands, round 3 (ha)
 
 | City | Hinterland | Gardens | Fields | Pasture | Woods | Quarry | Mine | Its own | Wild | Villages | Farmsteads | Fishing hamlets | Roads |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Per (giant) | 212.1 | 21.2 | | 101.8 | | | | | 89.1 | 3 | 8 | 4 | 8.6 km |
-| Niras (cone) | 210.9 | 42.2 | | 21.1 | 42.2 | 10.5 | 6.3 | | 88.6 | 3 | 4 | 4 | 7.5 km |
-| Rik (bone) | 186.9 | 22.4 | 41.1 | 28.0 | 18.7 | 5.6 | | wrack 18.7 | 52.3 | 2 | 6 | 3 | 6.9 km |
+| Per (giant) | 176.6 | 17.7 | | 84.7 | | | | | 74.2 | 2 | 7 | 3 | 6.9 km |
+| Niras (cone) | 164.2 | 32.8 | | 16.4 | 32.8 | 8.2 | 4.9 | | 69.0 | 2 | 3 | 3 | 5.0 km |
+| Rik (bone) | 165.4 | 19.8 | 36.4 | 24.8 | 16.5 | 5.0 | | wrack 16.5 | 46.3 | 2 | 5 | 3 | 5.9 km |
 | Magoth (hulks) | 86.6 | | 38.0 | 21.7 | 16.3 | 3.3 | | | 27.4 | 1 | 4 | 2 | 3.1 km (6 of 7 found) |
-| Fan (birds) | 198.3 | 29.7 | | 39.7 | | 4.0 | | bird cliffs 20.5 | 104.4 | 2 | 5 | 0 | 7.4 km |
-| Perinen (bone) | 193.4 | 65.8 | | 48.4 | | 5.8 | | wrack 19.3 | 54.2 | 2 | 8 | 3 | 10.1 km |
-| Woval (bone) | 180.0 | 61.2 | | 45.0 | | 5.4 | | wrack 18.0 | 50.4 | 2 | 7 | 1 | 9.5 km |
-| Mawas (bone) | 211.4 | 71.9 | | 52.9 | | 6.3 | | wrack 21.1 | 59.2 | 3 | 8 | 4 | 9.4 km |
-| Nelo (bone) | 213.5 | 72.6 | | 53.4 | | 6.4 | | wrack 21.4 | 59.8 | 3 | 8 | 4 | 9.9 km |
+| Fan (birds) | 171.9 | 25.8 | | 34.4 | | 3.4 | | bird cliffs 20.1 | 88.3 | 2 | 4 | 0 | 5.0 km |
+| Perinen (bone) | 164.9 | 56.1 | | 41.2 | | 4.9 | | wrack 16.5 | 46.2 | 2 | 6 | 3 | 8.3 km |
+| Woval (bone) | 166.4 | 56.6 | | 41.6 | | 5.0 | | wrack 16.6 | 46.6 | 2 | 7 | 1 | 6.6 km |
+| Mawas (bone) | 168.5 | 57.3 | | 42.1 | | 5.1 | | wrack 16.8 | 47.2 | 2 | 7 | 3 | 6.6 km |
+| Nelo (bone) | 171.8 | 58.4 | | 42.9 | | 5.2 | | wrack 17.2 | 48.1 | 2 | 7 | 3 | 7.5 km |
 
 Only Rik's downs and Magoth's downs are farmed biomes, so only they have fields; elsewhere the kind's fields are
-gardens. Whalefall, ice and organ pipes grow no trees, so the bone city's woods there are pasture.
+gardens. Whalefall, ice and organ pipes grow no trees, so the bone city's woods there are pasture. The giant's are its
+own back: gardens and pasture on the bigger giant, no woods, quarry or mine (nothing cut into it).
 
 ## The pictures
 
-`<city>-before.png` and `<city>-after.png`, from above, north up, 4 m a pixel, each pair at one scale. Grey: the city;
+`<city>-before.png`, `<city>-round2.png` (the far-side lobe) and `<city>-round3.png` (round the city), from above,
+north up, 4 m a pixel (before is drawn on round 3's canvas). The two enclosed pools on Fan look like the grown land's own lakes
+(ringed as a rolling island's are); not probed. Grey: the city;
 yellow-green: gardens; gold: fields; green: pasture; dark green: woods; beige: quarry; brown-red: mine; olive: kelp
 wrack; pale grey: bird cliffs; white: salt pans; the island's own ground, dimmed: wild. Red dots: villages; orange:
 farmsteads; blue: fishing hamlets; yellow: the city's gates; brown lines: the roads to them. Rik and Mawas are the

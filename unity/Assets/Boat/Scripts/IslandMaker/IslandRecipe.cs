@@ -34,7 +34,7 @@ public sealed class IslandRecipe
     public ReefKind reef = ReefKind.None;
     public float reefOut = 60f, reefWidth = 18f, reefTop = 0.4f, lagoon = 3f, deep = 30f;
     public float warmth, wetness, strangeness;
-    public float grownX, grownY, grownRadius, grownPeak, grownTurn, awayX, awayY, keepFrom;
+    public float grownX, grownY, grownRadius, grownPeak, grownTurn, grownStretch, grownRough, grownLand, awayX, awayY, keepFrom;
     public int grownSeed;
 
     public static IslandRecipe Of(Biome biome, int seed, IslandScale scale = IslandScale.Unset)
@@ -71,7 +71,7 @@ public sealed class IslandRecipe
 
     public float GrownLandReach => GrownReachOf(grownRadius);
 
-    public float GrownReachOf(float r) => r * stretch * (1f + rough * 1.6f);
+    public float GrownReachOf(float r) => r * grownStretch * (1f + grownRough * 1.6f);
 
     public static Vector3 ClimateOf(int worldSeed, int i, int j)
     {
@@ -148,7 +148,7 @@ public sealed class IslandRecipe
     public IslandRecipe Bare()
     {
         var r = (IslandRecipe)MemberwiseClone();
-        r.grownX = r.grownY = r.grownRadius = r.grownPeak = r.grownTurn = r.awayX = r.awayY = r.keepFrom = 0f;
+        r.grownX = r.grownY = r.grownRadius = r.grownPeak = r.grownTurn = r.grownStretch = r.grownRough = r.grownLand = r.awayX = r.awayY = r.keepFrom = 0f;
         r.grownSeed = 0;
         return r;
     }
@@ -160,16 +160,16 @@ public sealed class IslandRecipe
         r.radius = grownRadius;
         r.peak = grownPeak;
         r.turn = grownTurn;
-        r.form = form == Landform.Shelf ? Landform.Shelf : Landform.Rolling;
+        r.stretch = grownStretch;
+        r.rough = grownRough;
+        r.form = form == Landform.Shelf || biome?.id == CityThemes.Giant ? form : Landform.Rolling;
         r.reef = ReefKind.None;
         r.beachBearing = Seeded.Plan(grownSeed, 951) * 360f;
         r.scale = grownRadius > Radii(IslandScale.Large).y ? IslandScale.Huge : grownRadius > Radii(IslandScale.Medium).y ? IslandScale.Large : IslandScale.Medium;
         return r;
     }
 
-    public static float GrownLandOf(float r, float stretch) => Mathf.PI * r * r * stretch * 0.8f;
-
-    public float EstimatedLand => OwnEstimatedLand + (Grown ? GrownLandOf(grownRadius, stretch) : 0f);
+    public float EstimatedLand => Grown ? grownLand : OwnEstimatedLand;
 
     public float OwnEstimatedLand => Mathf.PI * radius * radius * stretch * (form == Landform.Twins ? 0.62f : form == Landform.Crescent ? 0.55f : 0.8f);
 

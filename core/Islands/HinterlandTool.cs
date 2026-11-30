@@ -1,4 +1,4 @@
-// The island tool's `hinterland [seed:which ...] [--png <folder>]` (C95): each great city before its island was grown (the island as IslandLayout places it) and after (as WorldSites.Make leaves it, CityIslands), its built extent, its island's land and the share, and the hinterland planned on each (Hinterland: its land uses by area, its villages, farmsteads and fishing hamlets and the roads to them); by default seed 1's five and the four bone cities of the city tests; --png draws each island from above before and after at one scale, its land uses in colour.
+// The island tool's `hinterland [seed:which ...] [--png <folder>]` and `neck <png> ...` (C95): each great city before its island was grown (the island as IslandLayout places it) and after (as WorldSites.Make leaves it, CityIslands), its built extent, its island's land and the share, and the hinterland planned on each (Hinterland: its land uses by area, its villages, farmsteads and fishing hamlets and the roads to them); by default seed 1's five and the four bone cities of the city tests; --png draws each island from above before and after at one scale, its land uses in colour; each island's neck (IslandNeck) before and after; `neck` measures it on pictures this tool drew (land is what is not drawn as sea).
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -7,7 +7,7 @@ using UnityEngine;
 
 public static class HinterlandTool
 {
-    public const float Metre = 4f;
+    public const float Metre = 4f, NeckStep = 8f;
 
     public static readonly (int seed, string which)[] Chosen = { (1, "1"), (1, "2"), (1, "3"), (1, "4"), (1, "5"), (3, "bone"), (9, "bone"), (13, "bone"), (15, "bone") };
 
@@ -44,6 +44,7 @@ public static class HinterlandTool
             lines.Add($"{name} after: {Uses(h1)}");
             lines.Add($"{name}: {h1.shares.why}");
             lines.Add($"{name}: {Kept(s0, s1, p0.city)}");
+            lines.Add($"{name}: the neck before {IslandNeck.Of(s0, NeckStep)}; after {IslandNeck.Of(s1, NeckStep)}");
             lines.Add($"{name}: its quay's end {World.Distance(after.centre + p0.city.quayEnd, World.HomeCentre) / 1000f:0.00} km from home before, {World.Distance(after.centre + p1.city.quayEnd, World.HomeCentre) / 1000f:0.00} km after; moved {(p1.city.quayEnd - p0.city.quayEnd).magnitude:0} m; the island's land reaches {before.recipe.LandReach:0} m before, {after.recipe.LandReach:0} m after");
             if (png != null)
             {
@@ -58,6 +59,56 @@ public static class HinterlandTool
         return 0;
     }
 
+    public static int Neck(string[] args)
+    {
+        for (int k = 1; k < args.Length; k++)
+        {
+            var (w, h, rgb) = Read(args[k]);
+            var cells = new List<Vector2>();
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                {
+                    int i = (y * w + x) * 3;
+                    if (rgb[i + 2] - rgb[i] <= SeaBlueOverRed) cells.Add(new Vector2(x * Metre, -y * Metre));
+                }
+            var n = IslandNeck.Of(cells, Metre);
+            Console.WriteLine($"{Path.GetFileName(args[k])}: land {n.land / 10000f:0.0} ha, {n}");
+        }
+        return 0;
+    }
+
+    public const int SeaBlueOverRed = 50;
+
+    static (int w, int h, byte[] rgb) Read(string path)
+    {
+        var bytes = File.ReadAllBytes(path);
+        int at = 8, w = 0, h = 0;
+        var data = new MemoryStream();
+        while (at < bytes.Length)
+        {
+            int len = (bytes[at] << 24) | (bytes[at + 1] << 16) | (bytes[at + 2] << 8) | bytes[at + 3];
+            string type = System.Text.Encoding.ASCII.GetString(bytes, at + 4, 4);
+            if (type == "IHDR")
+            {
+                w = (bytes[at + 8] << 24) | (bytes[at + 9] << 16) | (bytes[at + 10] << 8) | bytes[at + 11];
+                h = (bytes[at + 12] << 24) | (bytes[at + 13] << 16) | (bytes[at + 14] << 8) | bytes[at + 15];
+            }
+            if (type == "IDAT") data.Write(bytes, at + 8, len);
+            at += 12 + len;
+        }
+        data.Position = 0;
+        var raw = new MemoryStream();
+        using (var z = new System.IO.Compression.ZLibStream(data, System.IO.Compression.CompressionMode.Decompress)) z.CopyTo(raw);
+        var r = raw.ToArray();
+        var rgb = new byte[w * h * 3];
+        for (int y = 0; y < h; y++)
+        {
+            if (r[y * (w * 3 + 1)] != 0) throw new InvalidDataException($"{path}: a row filtered, not drawn by this tool");
+            Array.Copy(r, y * (w * 3 + 1) + 1, rgb, y * w * 3, w * 3);
+        }
+        return (w, h, rgb);
+    }
+
     public static string Kept(IslandShape before, IslandShape after, CityPlan plan)
     {
         int cells = 0, moved = 0;
@@ -70,7 +121,7 @@ public static class HinterlandTool
             if (d > 0f) moved++;
             most = Mathf.Max(most, d);
         }
-        return $"the city's ground: {moved} of {cells} cells moved (at most {most:0.00} m); the grown land {(after.recipe.Grown ? $"{after.recipe.grownRadius:0} m across at {after.recipe.GrownAt.magnitude:0} m out, held down behind {after.recipe.keepFrom:0} m" : "none")}";
+        return $"the city's ground: {moved} of {cells} cells moved (at most {most:0.00} m); the grown land {(after.recipe.Grown ? $"{after.recipe.GrownLand().form}, {after.recipe.grownRadius:0} m in radius, its middle {after.recipe.GrownAt.magnitude:0} m from the island's, held down {-after.recipe.keepFrom:0} m out along the harbour's facing" : "none")}";
     }
 
     static string Island(IslandRecipe r) => r.Grown ? $"{r.scale} {r.radius:0} m and grown {r.grownRadius:0} m" : $"{r.scale} {r.radius:0} m";

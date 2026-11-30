@@ -165,16 +165,15 @@ C36 each is a recipe of its own name and shape, none borrowed and none merged (`
 
 The user, 2026-11-30: "City should be like 10% of the island area in most cases. The rest of the island exists to
 support the city." The bone city lives by the whale, not by trade alone, so its island is grown until the city is
-about a tenth of it (`CityIslands`), and grown **away from the city** (the user's answer: "the city's own ground stays
-exactly as it was and the new land is added on the far side"): the island keeps its own ground and its city as laid,
-and **grown land**, a rolling island of its biome, is joined to its far side. Mawas's whalefall crescent from 72 to
-239 ha (the city 22.7 ha, a share of 0.32 to 0.10), Rik's downs from 177 to 216 ha (0.14 to 0.12, held by its
-neighbours). Its hinterland (`Hinterland.Plan`, accepted by the user) is what the whale city's own ground can give:
+about a tenth of it (`CityIslands`), **outward round the city, as one island** (the user, 2026-11-30): the island keeps
+its own ground and its city as laid, and **grown land**, a broad rolling island of its biome, rings the city's landward
+side, its harbour still opening on the sea. Mawas's whalefall crescent from 72 to 195 ha (the city 22.7 ha, a share of
+0.32 to 0.12), its bay kept; Rik's downs from 177 to 195 ha (0.14 to 0.13). Its hinterland (`Hinterland.Plan`, accepted by the user) is what the whale city's own ground can give:
 gardens of beach rye and sea kale nearest the city (12%), fields where its island is farmed (22%: Rik's downs; on a
 whalefall, ice or organ-pipe island they are gardens too), pasture (15%), woods where trees grow (10%: else pasture),
 the **kelp wrack** along the shore within 60 m of the sea (10%), and a bone quarry in the highest hills (3%), the rest
-wild. Mawas's 211 ha of hinterland: gardens 72, pasture 53, wrack 21, quarry 6, wild 59 ha; three villages, eight
-farmsteads, four fishing hamlets, 9.4 km of road and path from its gates. Timber and grain are still bought
+wild. Mawas's 169 ha of hinterland: gardens 57, pasture 42, wrack 17, quarry 5, wild 47 ha; two villages, seven
+farmsteads, three fishing hamlets, 6.6 km of road and path from its gates. Timber and grain are still bought
 (`goods.md`). Pictures before and after: `docs/design/studies/C95/`.
 
 ## Its towns
