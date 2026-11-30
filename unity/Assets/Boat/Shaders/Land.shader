@@ -112,6 +112,34 @@ Shader "Boat/Land"
             return lerp(lerp(Hash(i), Hash(i + float2(1, 0)), u.x), lerp(Hash(i + float2(0, 1)), Hash(i + float2(1, 1)), u.x), u.y);
         }
 
+        float _MadeGrain;
+
+        half3 MadeGrain(half3 c, float2 q, GroundLayer layer, float rough, float bend, float land)
+        {
+            [branch] if (_MadeGrain < 0.5 || land <= 0.0) return c;
+            float grassy = land * saturate(length(c - _Sand.rgb) * 20.0);
+            half luma = dot(c, half3(0.2126, 0.7152, 0.0722));
+            half3 toned = lerp(half3(luma, luma, luma), c, 0.75) * 0.5;
+            if (_MadeGrain > 1.5 && _MadeGrain < 2.5)
+            {
+                float broad = Noise(q * 0.011 + 17.0);
+                float mid = Noise(q * 0.037 + 5.0);
+                float near = Noise(q * 0.13 + 61.0);
+                float lushness = (broad - 0.5) * 1.2 + (mid - 0.5) * 0.7 + (near - 0.5) * 0.35;
+                toned *= lerp(half3(1.25, 1.1, 0.65), half3(0.62, 0.8, 0.74), saturate(lushness + 0.5));
+                toned *= 0.7 + 0.6 * (broad * 0.3 + mid * 0.4 + near * 0.3);
+            }
+            else if (_MadeGrain > 2.5)
+            {
+                toned *= lerp(half3(1.0, 1.0, 1.0), half3(0.62, 0.8, 0.72), layer.lush);
+                toned *= lerp(half3(1.0, 1.0, 1.0), half3(1.3, 1.12, 0.62), layer.dry);
+                toned *= (0.78 + 0.44 * layer.tone) * (0.9 + 0.2 * rough);
+                toned = lerp(toned, half3(0.16, 0.1, 0.045) * (0.85 + 0.3 * rough), layer.earth * 0.6);
+                toned = lerp(toned, GrassBent(toned, bend), 0.25);
+            }
+            return lerp(c, toned, grassy);
+        }
+
         struct SandShape
         {
             float steepen;
@@ -280,6 +308,7 @@ Shader "Boat/Land"
                 half3 turf = GroundTurf(layer, _Grass.rgb, _Lush.rgb, _Dry.rgb, _Earth.rgb, rough);
                 turf = lerp(turf, _Lush.rgb * half3(0.8, 0.85, 0.8), smoothstep(0.58, 0.72, Noise(q * 0.16)) * 0.55 * (1.0 - layer.dry) * (1.0 - layer.earth));
                 turf = GrassBent(turf, input.bend);
+                input.made.rgb = MadeGrain(input.made.rgb, q, layer, rough, input.bend, input.color.a * _MadeLook);
                 color = lerp(color, turf, green);
                 float litter = _LitterShare * (1.0 - layer.dry);
                 half3 leaves = _Litter.rgb * (0.8 + 0.4 * rough) * lerp(half3(0.85, 0.9, 1.0), half3(1.1, 1.0, 0.85), Noise(q * 1.7));
