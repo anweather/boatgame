@@ -1,11 +1,16 @@
 using UnityEngine;
 
-// Walking the ship's levels (B261), the plan without the engine: where the feet stand at a place in the hull's frame (the highest deck, stair or floor under them no more than a step up and no more than a short drop down from where they were; ShipParts.Floors and ShipPlan.Stairs), and a step taken only where a surface carries on and no wall, bulkhead, rail or mast stands across it at the walker's knees to head (ShipParts.Walls); a step against a wall slides along it. Sailor walks the ship by it; ShipWalkTests (core) prove it.
+// Walking the ship's levels (B261), the plan without the engine: where the feet stand at a place in the hull's frame (the highest deck, stair or floor under them no more than a step up and no more than a short drop down from where they were; ShipParts.Floors and ShipPlan.Stairs), and a step taken only where a surface carries on and no wall, bulkhead, rail or mast stands across it at the walker's knees to head (ShipParts.Walls); a step against a wall slides along it. whether a jump goes over her side (OverHerSide: only out past her side or her ends, never into her hatch or against a deck above, B361); Sailor walks the ship by it; ShipWalkTests (core) prove it.
 public static class ShipWalk
 {
     public const float StepUp = 0.35f, Drop = 0.45f, Radius = 0.25f, Knee = 0.3f, Head = 1.75f;
 
     public static bool Walks(BoatDesign d) => d != null && d.levels;
+
+    public const float SideFrom = 0.3f;
+
+    public static bool OverHerSide(BoatDesign d, Vector3 to) =>
+        to.z < ShipPlan.Stern + SideFrom || to.z > ShipPlan.Bow - SideFrom || Mathf.Abs(to.x) > HullPlan.HalfWidthAt(d, to.z, to.y) - SideFrom;
 
     public static bool SurfaceAt(Vector3 feet, out float y)
     {

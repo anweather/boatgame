@@ -721,6 +721,23 @@ so her rails (`ShipPlan.Rail`, 1 m) are at the waist; her wheel is smaller and i
 stairs are as they were. Her sailing is unchanged (the crew's weight is still taken kneeling, `ICrew.High`).
 `node tools/measure/boats/ship-sized.mjs <folder> [--eyes 1.0]`: the eyes at her wheel and her rail, and a picture of each.
 
+## The ship's faults (B361)
+
+- **No plain deck over her hatch, no yard through her:** `ShipLook` hides the boat's own plain hull, deck, masts and rail
+  oars, and keeps them hidden once she is unstowed (`Boat.KeepHidden`: before, unstowing showed every renderer it had hidden
+  at the start, the plain deck at -0.4 m over her hatch's stair and her own masts beside the kit's); a mast's own cloth,
+  yard and lines show only while its sail is set (`ShipLook.ShowSetSails`, `FurledBelow`), the kit's furled sail on its
+  square yard while it is down; her sails start with their yards square (`Sail.Show(maxBoom)`), not fore and aft through
+  her masts and castles.
+- **Her sheets run from blocks on her rail:** each sheet is drawn from its sail's lower corner down to a block on her main
+  deck's rail on that side (`ShipPlan.SheetBlock`, `Boat.ShipSheets`), not across her deck from a cleat amidships, and not
+  at all while the sail is furled.
+- **A jump on her deck is a jump:** a jump goes over only out past her side or her ends (`ShipWalk.OverHerSide`) where
+  no deck is within a step; anywhere else aboard her it is a hop on the spot (`CrewSums.Hop`, 2.4 m/s up, `Sailor.Hops`).
+  Before, any place with no deck within a step 0.7 m ahead (her hatch, a raised deck's edge) was her edge, and the jump
+  dived through her into the sea. `node tools/measure/boats/ship-jumps.mjs`: ten places on her decks and one at her rail;
+  3 of 10 left her before, 0 after. `tools/views/near/ship-faults-views.txt` pictures each fault.
+
 ## The autopilot peg (B253)
 
 A peg on the stern by the tiller on every boat with a sail (`Grip.Peg`, a handle: look at it and close a hand, D7).

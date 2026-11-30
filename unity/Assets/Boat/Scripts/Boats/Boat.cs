@@ -182,6 +182,14 @@ public class Boat : MonoBehaviour
         else if (GameClock.Time - stillSince > RestAfter) Settle();
     }
 
+    public void KeepHidden(Renderer r)
+    {
+        hidden.Remove(r);
+        r.enabled = false;
+    }
+
+    public Transform RigOf(int mast) => mast == 0 ? rig : mast - 1 < otherRigs.Count ? otherRigs[mast - 1].rig : null;
+
     public void HideWhileStowed()
     {
         if (!stowed) return;
@@ -460,6 +468,7 @@ public class Boat : MonoBehaviour
         Hull.slips = design.slips;
         Hull.slipsAcross = design.slipsAcross;
         Step = new BoatStep(design, ClothArea, Hull.Water, Crew, forces, seaHeightAt, bedAt, windAt);
+        if (ShipWalk.Walks(design)) foreach (var s in Step.Sails) s.Show(s.maxBoom);
         if (design.summedInWater) Step.seaHeightsAt = SeaHeights;
         BuildLook(shape);
     }
@@ -1343,6 +1352,11 @@ public class Boat : MonoBehaviour
             float sweep = Mathf.Abs(effort) > 0.01f ? Mathf.Sin(ShownStroke * 2f * Mathf.PI) * 30f * Mathf.Sign(effort) : 0f;
             oarVisual[i].localRotation = Quaternion.Euler(0f, (i == 0 ? 1f : -1f) * sweep, 0f);
         }
+        if (ShipWalk.Walks(design) && design.squareSail)
+        {
+            ShipSheets();
+            return;
+        }
         if (sheetLine != null && boomVisual != null)
         {
             sheetLine.SetPosition(0, sheetHandle.transform.position);
@@ -1377,6 +1391,32 @@ public class Boat : MonoBehaviour
             var starboard = o.boom.TransformPoint(o.points[SailAcross]);
             o.sheet.SetPosition(1, (port - cleat).sqrMagnitude < (starboard - cleat).sqrMagnitude ? port : starboard);
         }
+    }
+
+    void ShipSheets()
+    {
+        if (sheetLine != null && boomVisual != null && sailPoints != null)
+        {
+            bool set = Sail.set >= furledDrawn;
+            Sheet(sheetLine, boomVisual.TransformPoint(sailPoints[0]), set);
+            if (otherSheet != null) Sheet(otherSheet, boomVisual.TransformPoint(sailPoints[SailAcross]), set);
+        }
+        for (int i = 0; i < otherRigs.Count; i++)
+        {
+            var o = otherRigs[i];
+            if (o.sheet == null || o.boom == null || o.points == null) continue;
+            var cleat = o.sheet.transform.position;
+            var port = o.boom.TransformPoint(o.points[0]);
+            var starboard = o.boom.TransformPoint(o.points[SailAcross]);
+            Sheet(o.sheet, (port - cleat).sqrMagnitude < (starboard - cleat).sqrMagnitude ? port : starboard, SailOf(i + 1).set >= furledDrawn);
+        }
+    }
+
+    void Sheet(LineRenderer line, Vector3 clew, bool set)
+    {
+        if (line.enabled != set) line.enabled = set;
+        line.SetPosition(0, transform.TransformPoint(ShipPlan.SheetBlock(design, transform.InverseTransformPoint(clew))));
+        line.SetPosition(1, clew);
     }
 
     LineRenderer SheetOf(int mast) => mast >= 1 && mast - 1 < otherRigs.Count ? otherRigs[mast - 1].sheet : null;

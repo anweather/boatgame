@@ -54,7 +54,7 @@ public partial class Sailor
         {
             var way = Quaternion.Euler(0f, yaw, 0f) * (move.sqrMagnitude > 0.01f ? new Vector3(move.x, 0f, move.y) : Vector3.forward);
             var probe = feet + way.normalized * 0.7f;
-            bool overEdge = ShipWalk.Walks(boat.design) ? !ShipWalk.SurfaceAt(probe, out _) : (Within(boat.design, probe) - new Vector3(probe.x, Floor(boat.design), probe.z)).sqrMagnitude > 0.04f;
+            bool overEdge = ShipWalk.Walks(boat.design) ? ShipWalk.OverHerSide(boat.design, probe) && !ShipWalk.SurfaceAt(probe, out _) : (Within(boat.design, probe) - new Vector3(probe.x, Floor(boat.design), probe.z)).sqrMagnitude > 0.04f;
             if (overEdge)
             {
                 var over = boat.transform.TransformDirection(way);
@@ -62,7 +62,23 @@ public partial class Sailor
                 else if (DeepEnoughToDive(transform.position, over)) Leap(way, true);
                 else JumpOff(way, Bottom(transform.position, over));
             }
+            else if (ShipWalk.Walks(boat.design) && hopAt < 0f) hopAt = GameClock.Time;
         }
+    }
+
+    public const float HopSpeed = 2.4f;
+    float hopAt = -1f;
+
+    public int Hops { get; private set; }
+
+    float Hopped()
+    {
+        if (hopAt < 0f) return 0f;
+        float t = GameClock.Time - hopAt, h = CrewSums.Hop(HopSpeed, t);
+        if (h > 0f) return h;
+        hopAt = -1f;
+        Hops++;
+        return 0f;
     }
 
     void PlaceAboard(Vector3 headBack)
@@ -88,7 +104,7 @@ public partial class Sailor
         float dt = GameClock.StepAtMost(0.05f);
         dipSpeed += (-dip * 180f - dipSpeed * 16f) * dt;
         dip += dipSpeed * dt;
-        var eyes = transform.position + Vector3.up * (EyesAboard - lowered + Mathf.Clamp(dip, -0.35f, 0.1f)) + boat.transform.TransformVector(headBack) + Swayed();
+        var eyes = transform.position + Vector3.up * (EyesAboard - lowered + Mathf.Clamp(dip, -0.35f, 0.1f) + Hopped()) + boat.transform.TransformVector(headBack) + Swayed();
         bool seated = Rest.Seated(Pose);
         steadyEyes = seated ? Rest.Steady(steadyEyes, eyes.y, GameClock.FrameTookSeconds) : eyes.y;
         eyes.y = steadyEyes;

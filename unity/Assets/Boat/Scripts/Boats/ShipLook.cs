@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// The ship drawn from the building kit (B261): her parts (ShipParts, ShipMesh) made into a mesh a kit look, each drawn in that look's material from the scene's kit, in place of the plain hull and deck the boat draws for itself (whose shape, the sea's mask inside her and the sails' cloth stay). The furled sails along each yard show while that mast's sail is down. It hands the sea her hull's shape (B301: a table of her half-width by length and height, ShipMesh.HullHalves, and where she lies), so the sea is not drawn inside her. Her 24 oars are drawn out through her ports and posed each frame by the stroke her rowing station gives (ShipOars, B349), with an empty place beside each on her lower deck for a figure; moored alongside with nobody at her oars they lie shipped in a rack along her lower deck's sides (T116).
+// The ship drawn from the building kit (B261): her parts (ShipParts, ShipMesh) made into a mesh a kit look, each drawn in that look's material from the scene's kit, in place of the plain hull and deck the boat draws for itself (whose shape, the sea's mask inside her and the sails' cloth stay). The furled sails along each yard show while that mast's sail is down, and the boat's own cloth and yard for that mast only while it is set; the boat's own masts, plain hull and deck stay hidden after she is unstowed (B361: before, unstowing showed them again, the plain deck over her hatch's stair and a yard lying fore and aft through her). It hands the sea her hull's shape (B301: a table of her half-width by length and height, ShipMesh.HullHalves, and where she lies), so the sea is not drawn inside her. Her 24 oars are drawn out through her ports and posed each frame by the stroke her rowing station gives (ShipOars, B349), with an empty place beside each on her lower deck for a figure; moored alongside with nobody at her oars they lie shipped in a rack along her lower deck's sides (T116).
 [RequireComponent(typeof(Boat))]
 public class ShipLook : MonoBehaviour
 {
@@ -149,7 +149,13 @@ public class ShipLook : MonoBehaviour
         foreach (var name in new[] { "Hull", "Deck" })
         {
             var t = look.Find(name);
-            if (t != null && t.TryGetComponent<Renderer>(out var r)) r.enabled = false;
+            if (t != null && t.TryGetComponent<Renderer>(out var r)) boat.KeepHidden(r);
+        }
+        for (int m = 0; m < boat.MastCount; m++)
+        {
+            var rig = boat.RigOf(m);
+            if (rig == null) continue;
+            foreach (var r in rig.GetComponentsInChildren<Renderer>(true)) if (r.name == "Mast") boat.KeepHidden(r);
         }
         foreach (var name in new[] { "Port oar", "Starboard oar" })
         {
@@ -158,8 +164,32 @@ public class ShipLook : MonoBehaviour
             foreach (var part in new[] { "Shaft", "Blade" })
             {
                 var drawn = t.Find(part);
-                if (drawn != null && drawn.TryGetComponent<Renderer>(out var r)) r.enabled = false;
+                if (drawn != null && drawn.TryGetComponent<Renderer>(out var r)) boat.KeepHidden(r);
             }
+        }
+    }
+
+    List<Renderer>[] setSails;
+
+    void ShowSetSails()
+    {
+        if (setSails == null || setSails.Length != boat.MastCount)
+        {
+            setSails = new List<Renderer>[boat.MastCount];
+            for (int m = 0; m < setSails.Length; m++)
+            {
+                setSails[m] = new List<Renderer>();
+                var rig = boat.RigOf(m);
+                if (rig == null) continue;
+                foreach (var r in rig.GetComponentsInChildren<Renderer>(true))
+                    if (r.name != "Mast" && r.name != "Pennant") setSails[m].Add(r);
+            }
+        }
+        for (int m = 0; m < setSails.Length; m++)
+        {
+            bool shown = !boat.Stowed && boat.SailOf(m).set >= FurledBelow;
+            foreach (var r in setSails[m])
+                if (r != null && r.enabled != shown) r.enabled = shown;
         }
     }
 
@@ -172,6 +202,7 @@ public class ShipLook : MonoBehaviour
         else SeaKeptOut.Lies(transform.worldToLocalMatrix, d.length, ShipMesh.HullBottom(d), ShipMesh.HullTop(d));
         foreach (var (m, drawn) in furled)
             if (drawn != null && m < boat.MastCount) drawn.enabled = !boat.Stowed && boat.SailOf(m).set < FurledBelow;
+        ShowSetSails();
         if (wheel != null) wheel.localRotation = Quaternion.Euler(0f, 0f, boat.WheelTurn);
         PoseOars();
     }

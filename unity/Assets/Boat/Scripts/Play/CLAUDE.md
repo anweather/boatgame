@@ -32,7 +32,10 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   are plain C# in the core (`SailorIntentTests`).
 - **Aboard:** it slides off a deck tilted past 20 degrees on a raft, 30 on a
   hull, unless a hand is on something fixed; it steps aside from crew nearer
-  than 0.45 m (`KeepRoom`).
+  than 0.45 m (`KeepRoom`). It kneels aboard (`eyeHeight`, 1.0 m) but on the ship, where it stands (`EyesAboard`:
+  `standHeight`, B360). On the ship a jump goes over only past her side or ends (`ShipWalk.OverHerSide`); elsewhere on
+  her decks it is a hop on the spot (`Hops`, B361). At her wheel forward and back give her crew a sail order (B359,
+  `../Boats/CLAUDE.md`).
 - **Ashore:** walking, running, a jump. Running with a loose thing in hand (a log,
   the mast, flax: `CarriesLoose`) is `carriedRuns` (0.8) of running empty-handed
   (`RunsBy`, ashore and on a deck; B76); a log or the mast gets no hard stroke in

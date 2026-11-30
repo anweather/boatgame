@@ -545,6 +545,13 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
     }
 
     public void TestJump() => scripted.jump = true;
+
+    public void TestStandAt(Vector3 local)
+    {
+        if (boat == null) return;
+        feet = local;
+        OnDeck();
+    }
     public Vector3 JumpedFrom { get; private set; }
     public float JumpTop { get; private set; }
 

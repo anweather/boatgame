@@ -211,6 +211,15 @@ public static class ShipPlan
     public static readonly Vector3 WheelHub = Wheel - Vector3.forward * WheelFace;
     public static readonly Vector3 Peg = new Vector3(0.42f, WheelDeck + WheelAxle - 0.35f, WheelAt + 0.12f);
 
+    public const float BlockInboard = 0.12f;
+
+    public static Vector3 SheetBlock(BoatDesign d, Vector3 clew)
+    {
+        float z = Mathf.Clamp(clew.z, Break + 0.5f, Forecastle - 0.5f), top = MainDeck + Rail;
+        float half = HullPlan.HalfWidthAt(d, z, top) - BlockInboard;
+        return new Vector3(clew.x < 0f ? -half : half, top, z);
+    }
+
     public static float WheelTurn(float rudder, float most) => -rudder / most * WheelTurnsOver * 360f;
 
     public static Vector3 WheelGrip(float turn)
