@@ -16,7 +16,7 @@ public class ViewListTests
     [Test]
     public void EveryViewsFileReads()
     {
-        foreach (var name in new[] { "check/golden-views.txt", "views/far/horizon-views.txt", "views/near/near-views.txt", "views/far/f32-film-views.txt", "views/far/f33-height-views.txt", "views/near/l13-views.txt" })
+        foreach (var name in new[] { "check/golden-views.txt", "views/far/horizon-views.txt", "views/near/near-views.txt", "views/far/f32-film-views.txt", "views/far/f33-height-views.txt", "views/near/l13-views.txt", "views/sky/f37-flying-views.txt" })
         {
             var file = Path.Combine(Repo(), "tools", name);
             if (!File.Exists(file)) continue;
@@ -81,6 +81,18 @@ public class ViewListTests
         Assert.That(v.FilmFolder, Is.EqualTo("f32-dock-noon-film"));
         Assert.That(v.Pictures().ToArray(), Is.EqualTo(new[] { "f32-dock-noon" }));
         Assert.That(ViewList.Parse("one 12 sea:300,2 out 0 60 - - -").Single().FilmFrames, Is.EqualTo(0));
+    }
+
+    [Test]
+    public void AFilmFliesLevelAlongItsYaw()
+    {
+        var v = ViewList.Parse("f37-fly 12 sea:2000,400 90 0 60 as=flown,film=20,fly=360 - -").Single();
+        Assert.That(v.fly, Is.EqualTo(360f));
+        var after = v.FlownIn(60, 90f);
+        Assert.That(after.x, Is.EqualTo(360f).Within(0.01f));
+        Assert.That(after.y, Is.EqualTo(0f));
+        Assert.That(after.z, Is.EqualTo(0f).Within(0.01f));
+        Assert.That(ViewList.Parse("one 12 sea:300,2 out 0 60 film=2 - -").Single().FlownIn(60, 0f).magnitude, Is.EqualTo(0f));
     }
 
     [Test]

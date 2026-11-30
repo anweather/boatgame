@@ -542,7 +542,7 @@ the others and exits 1.
   clock apart; on `deck` the raft itself rides a swell that high and the view takes 0.6 of its tilt), `film=<s>` (F32: after
   its picture the view is filmed for that many seconds at 60 frames a second of the game's own time, each frame a 1280x720
   JPEG in `<view>-film/`, the clock and the sea moving a sixtieth of a second a frame however long each takes to draw,
-  the camera following a rocking deck; `views.mjs` makes `<view>-film.mp4` of it with ffmpeg; `tools/views/far/f32-film-views.txt`), `apart=1` (also
+  the camera following a rocking deck; `views.mjs` makes `<view>-film.mp4` of it with ffmpeg; `tools/views/far/f32-film-views.txt`), `fly=<m/s>` (F37: a film flown level along the view's yaw at that speed, the camera or the flown player moved a sixtieth of it a frame; 360 is the flying top speed, `Flight.Top`; `tools/views/sky/f37-flying-views.txt`, and `node tools/views/cloud-steps.mjs <film folder>...` counts its frames where a cloud's brightness steps by over `--step` (24) of 255 against the last frame's best match within 4 pixels, and the sky's lines across against down), `apart=1` (also
   `<view>-without.png`, the near thing hidden, and `<view>-outline.png`, the near thing alone on magenta),
   `layer=far` (only the sea and the sky: no boats, players, islands or near things), `layer=near` (only the boats
   within 40 m and one's own body, on flat grey), `layer=sea` (the sea alone on magenta, F05: `tools/views/far/sea-edge-views.txt`

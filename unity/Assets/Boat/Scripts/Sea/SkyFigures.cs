@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The sky's figures that need no engine (T08): the weather map's size, the sky's own settings as the scene is built with them, the way to the sun at an hour (on an equinox the sun rises due east at 6 and sets due west at 18; x east, z north), where the sun rises and sets on a day (its hours and its bearings from north, for the sky and the tools; with no seasons yet, H01, the sun keeps one path: up at 6 due east, down at 18 due west), the wind a place feels under the weather and a storm of a size, and the wind its sea follows (the same, but at a great storm's heart, which blows harder than the sea it raises, B107). Pure arithmetic, so the .NET build (core/) works the weather out as the game does.
+// The sky's figures that need no engine (T08): the weather map's size, the sky's own settings as the scene is built with them, the way to the sun at an hour (on an equinox the sun rises due east at 6 and sets due west at 18; x east, z north), where the sun rises and sets on a day (its hours and its bearings from north, for the sky and the tools; with no seasons yet, H01, the sun keeps one path: up at 6 due east, down at 18 due west), the wind a place feels under the weather and a storm of a size, and the wind its sea follows (the same, but at a great storm's heart, which blows harder than the sea it raises, B107), and the islands' own clouds drawn: the four nearest within 24 km, each fading in over its last 6 km to the edge, the edge the fifth nearest's distance when there is one, so none comes or goes in one frame (F37). Pure arithmetic, so the .NET build (core/) works the weather out as the game does.
 public partial class Sky
 {
     public const float MapSize = 120000f;
@@ -69,4 +69,30 @@ public partial class Sky
     public static float StormWind(float size) => WeatherHere.StormWind(size);
 
     public static float StormSeaWind(float size) => WeatherHere.StormSeaWind(size);
+
+    public const float LandCloudsGather = 24000f, LandCloudsFade = 6000f;
+    public const int LandCloudsDrawn = 4;
+
+    public static int LandCloudsNearest(float[] apart, int count, int[] nearest, float[] share)
+    {
+        int room = LandCloudsDrawn + 1, kept = 0;
+        for (int i = 0; i < count; i++)
+        {
+            if (apart[i] >= LandCloudsGather) continue;
+            int at;
+            if (kept < room) at = kept++;
+            else if (apart[i] < apart[nearest[room - 1]]) at = room - 1;
+            else continue;
+            while (at > 0 && apart[nearest[at - 1]] > apart[i])
+            {
+                nearest[at] = nearest[at - 1];
+                at--;
+            }
+            nearest[at] = i;
+        }
+        float edge = kept > LandCloudsDrawn ? Mathf.Min(LandCloudsGather, apart[nearest[LandCloudsDrawn]]) : LandCloudsGather;
+        int drawn = Mathf.Min(kept, LandCloudsDrawn);
+        for (int k = 0; k < drawn; k++) share[k] = Mathf.SmoothStep(0f, 1f, (edge - apart[nearest[k]]) / LandCloudsFade);
+        return drawn;
+    }
 }

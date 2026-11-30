@@ -859,8 +859,12 @@ float3 FarCloudMeltsInto(float3 d, float3 behind, float3 own)
     return lerp(behind + glow, own, DeckAlong(d, under, near, beyond) * saturate(_Night.x));
 }
 
+static const float CloudSeenNowhere = 1.0e7;
+static float CloudSeenAt = CloudSeenNowhere;
+
 float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
 {
+    CloudSeenAt = CloudSeenNowhere;
     if (UnderTheHorizon(d)) return float4(0, 0, 0, 1);
     float3 camera = _WorldSpaceCameraPos;
     float3 o = float3(0.0, Earth + camera.y, 0.0);
@@ -943,6 +947,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
     }
     // Near clouds stay crisp; the far ones low on the horizon melt into the haze.
     float far = weight > 0.0 ? weighted / weight : start;
+    CloudSeenAt = far;
     float height = weight > 0.0 ? high / weight : _CloudBase;
     float haze = smoothstep(12000.0, 58000.0, far) * 0.92 * (1.0 - HazeLessHigh * smoothstep(HazeHighFrom, HazeHighTo, height));
     float3 own = light / max(1.0 - transmit, 1e-4);
@@ -1202,10 +1207,6 @@ float4 CloudsAndRain(float3 d, float3 sun, float2 pixel, float jitter, float3 ai
     return float4(rain.rgb + rain.a * c.rgb, rain.a * c.a);
 }
 
-// The cloud pass's view: the camera's axes and the tangents of half its field of view (x, y). A
-// direction maps to a place in the pass's texture and back; the skybox looks clouds up by direction, so
-// it never cares which way the texture is flipped. The previous frame's view is kept for reprojection:
-// the sky is at infinity, so only the camera's turning matters, not where it is.
 float3 _CloudViewRight, _CloudViewUp, _CloudViewForward;
 float2 _CloudViewTan;
 float3 _PrevViewRight, _PrevViewUp, _PrevViewForward;

@@ -67,6 +67,7 @@
     <BoatTest Include="$(EditorTests)WorldShapeTests.cs" Project="far" />
     <BoatTest Include="$(EditorTests)BreezeTests.cs" Project="sky" />
     <BoatTest Include="$(EditorTests)CalmTests.cs" Project="sky" />
+    <BoatTest Include="$(CoreTests)LandCloudsTests.cs" Project="sky" />
     <BoatTest Include="$(CoreTests)CloudNoiseTests.cs" Project="sky" />
     <BoatTest Include="$(CoreTests)CrossingSeaTests.cs" Project="sky" />
     <BoatTest Include="$(EditorTests)FogTests.cs" Project="sky" />

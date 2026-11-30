@@ -89,6 +89,29 @@ shaders in `Assets/Boat/Shaders/`. The day and the night: D15,
     beyond the far side looking down: from 3,000 m the clouds round the horizon were the clouds below drawn again,
     in flat grey slabs and lines. Clouds below the horizon line from height are still not traced (the trace stops
     at `UnderTheHorizon`; F22's).
+  - **Flying: the kept clouds follow the eye's moving (F37, the user, flying: "clouds that look kind of like horizontal
+    stripes").** The resolve finds each pixel's kept value where its cloud was last frame by the camera's turning and by
+    its moving against that cloud: the trace writes the distance it saw the cloud at (`CloudSeenAt`, the march's
+    weighted distance, or where the ray enters the layer when it met none) beside the rays (`Rays traced` is two
+    channels, the second in km), and `CloudFeature` hands the resolve the camera's move since the last frame
+    (`_CloudMoved`; a move over 2 km in a frame, a jump, starts the history afresh). Before, the history was found by the
+    turning alone, as if the clouds were at infinity: at the flying top speed (360 m/s) the clouds 1.5 to 5 km off
+    moved several pixels a frame from where the history looked, and with one pixel in four traced a frame, the three
+    kept ones were the cloud's old place clamped into the new one's neighbourhood: combed, stepped edges and streaks
+    across the sky. Sailing or standing it changes nothing.
+  - **An island's own cloud comes in with distance (F37: "pop in of like big thunderheads while I'm flying").** The
+    four nearest islands within `LandCloudsGather` (24 km; 16 km before) each draw their cloud (`Sky.LandClouds`,
+    gathered with each bake; `LandCloudsNow` weighs them every frame from where the camera is), its strength times
+    `LandCloudsNearest`'s share (`SkyFigures.cs`, `LandCloudsTests` in the core): it fades in over its last
+    `LandCloudsFade` (6 km) to the edge, the edge the fifth nearest island's distance when there is one, so an island
+    coming into the four nearest or leaving them has no cloud at that moment. Before, an island's tower (up to 0.75 of
+    the cloud layer, about 7 km) appeared whole in one frame when it came within 16 km or into the four nearest, and
+    another vanished: flying, about every 20 s. Films: `tools/views/sky/f37-flying-views.txt` (`fly=360`), measured by
+    `tools/views/cloud-steps.mjs`. On 2026-11-30 (Mac, seed 1, noon, 20 s each): frames with a cloud stepping over 24 of
+    255 in one frame, before against after, 2 against 1 at 100 m (the worst 71 against 33), 2 against 0 at 400 m, 1
+    against 0 at 1,000 m, 2 against 0 under the storm 70 km off and 2 against 0 under the one 30 km off (each before's
+    worst an island's tower, 64 to 83); the sky's raggedness 3.16 against 2.68 at 400 m and 3.32 against 2.81 at 100 m
+    at the film's tenth second, where the same sky still is 1.46 and 1.56 (flying still softens and roughens it some).
   - Rays at sunrise and sunset (B62, B68; `SkyCommon.hlsl`, `RaysShade`):
     the clouds' shadows in the air and on the cirrus, from the sun 6
     degrees below the horizon to 15 up (gone by 20; none by moonlight).
