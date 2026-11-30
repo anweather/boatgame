@@ -224,10 +224,12 @@ public class ViewTaker : MonoBehaviour
         int frame = 0;
         GameClock.AskSource(TheViews, GameClock.Rank.Measurer, () => from + frame / ViewSpec.FilmRate);
         GameClock.StepEachFrame(1f / ViewSpec.FilmRate);
+        var start = w.eye;
         for (; frame < v.FilmFrames; frame++)
         {
             yield return null;
-            if (!v.swimmer && !v.flown) Put(v, w, yaw, 0);
+            w.eye = start + v.FlownIn(frame, yaw);
+            if (!v.swimmer && (!v.flown || v.fly != null)) Put(v, w, yaw, 0);
             yield return new WaitForEndOfFrame();
             Save(Path.Combine(dir, $"f{frame:0000}.jpg"), true);
         }
