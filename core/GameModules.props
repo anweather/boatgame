@@ -329,6 +329,7 @@
     <GameModuleFile Include="$(Game)Play/Footing.cs"                                    Module="player" />
     <GameModuleFile Include="$(Game)Play/FreeHands.cs"                                  Module="player" />
     <GameModuleFile Include="$(Game)Play/Hurry.cs"                                      Module="player" />
+    <GameModuleFile Include="$(Game)Play/HurryLines.cs"                                 Module="player" />
     <GameModuleFile Include="$(Game)Play/KnockedDown.cs"                                Module="player" />
     <GameModuleFile Include="$(Game)Play/PassingTime.cs"                                Module="player" />
     <GameModuleFile Include="$(Game)Play/PsoLibrary.cs"                                 Module="player" />

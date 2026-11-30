@@ -197,7 +197,7 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   a fog's: `Why.Sign`, `Hurry: sign`, two low knocks), dawn and dusk (`Why.Light`, `Hurry: light`, a soft chime) and a
   change of wind (a level or 45 degrees since the last told, the sea's wind looked at every `WindEvery` 60 s of game
   time: `Why.Wind`, `Hurry: wind`, a rising breath), each once as it begins and never from where it stood as the hurry
-  began, by a `HURRY told: <why>` line and its sound at the boat; the hurry goes on. No words on the screen.
+  began, by a `HURRY told: <why>` line and its sound at the boat; the hurry goes on. **A crew mate says it (C83, the user: "Wind's backing", "Dawn coming up"):** with its sound a short line in plain words (`HurryLines`, plain, in the core: a sign, dawn, dusk, the wind backing, veering, freshening or easing, two or three lines each, the one said picked by the world's seed, the kind and the world's minute, so every machine seated aboard says the same) is shown low on the screen for `HurryLines.SaidFor` (4 s of real time, fading its last second; `Hurrying.OnGUI`) and logged (`HURRY said by a crew mate`). The only words a hurry puts on the screen.
   **Measured in a build (C72, `measure/play/passage.mjs --rate --frames <n>`, PC, 1920x1080, open sea 9 km out):** at 60
   frames a second 8.00 world seconds a real second (56 frames a second drawn, a frame's step 0.142 s on the mean): the
   physics' catch-up cap (Maximum Allowed Timestep, 0.1 s, T85) caps the real frame, not the hurried one, so it does not

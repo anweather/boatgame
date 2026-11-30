@@ -27,6 +27,10 @@ public sealed class Hurry
     bool signTold;
     float levelTold = float.NaN, fromTold, hourTold = -1f;
 
+    public float LevelTold => levelTold;
+
+    public float FromTold => fromTold;
+
     public Why Tell(bool hurried, bool sign, float level, float from, float hour)
     {
         if (!hurried || float.IsNaN(levelTold))

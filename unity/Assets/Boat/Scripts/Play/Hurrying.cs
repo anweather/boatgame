@@ -27,6 +27,11 @@ public class Hurrying : MonoBehaviour
     public const float LandEvery = 1f, WindEvery = 60f, UnderWay = 0.3f;
     public static readonly string[] ToldSounds = { "Hurry: sign", "Hurry: light", "Hurry: wind" };
 
+    public string SaidLine { get; private set; }
+    public HurryLines.Kind SaidKind { get; private set; }
+    float saidLeft;
+    GUIStyle saidStyle;
+
     bool owns, atTop, passingWas, villageSigns, windRead;
     Hurry.Why signsNear;
     float bilgeLeast = float.PositiveInfinity, nextLook, nextLand, nextWind, mostWas = Hurry.Top, windLevel, windFrom;
@@ -47,9 +52,25 @@ public class Hurrying : MonoBehaviour
         Sounds.Lifted(Hurry.Lift(GameClock.Multiplier));
     }
 
+    void OnGUI()
+    {
+        using var cost = Cost.Of("Hurrying.OnGUI");
+        if (saidLeft <= 0f || string.IsNullOrEmpty(SaidLine) || Event.current.type != EventType.Repaint) return;
+        saidStyle ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = Mathf.Max(18, Screen.height / 40), richText = false };
+        var shade = GUI.color;
+        GUI.color = new Color(1f, 1f, 1f, Mathf.Clamp01(saidLeft));
+        var r = new Rect(0f, Screen.height * 0.82f, Screen.width, Screen.height * 0.06f);
+        saidStyle.normal.textColor = new Color(0f, 0f, 0f, 0.7f);
+        GUI.Label(new Rect(r.x + 2f, r.y + 2f, r.width, r.height), SaidLine, saidStyle);
+        saidStyle.normal.textColor = new Color(1f, 0.95f, 0.85f);
+        GUI.Label(r, SaidLine, saidStyle);
+        GUI.color = shade;
+    }
+
     void Update()
     {
         using var cost = Cost.Of("Hurrying.Update");
+        if (saidLeft > 0f) saidLeft -= GameClock.FrameTookSeconds;
         var net = NetworkManager.Singleton;
         bool shared = net != null && net.IsListening;
         var me = Sailor.Mine;
@@ -170,8 +191,13 @@ public class Hurrying : MonoBehaviour
             windFrom = Mathf.Repeat(Mathf.Atan2(-toward.x, -toward.y) * Mathf.Rad2Deg, 360f);
         }
         bool sign = hurried && Signs(boat) == Hurry.Why.Sign;
+        float levelWas = hurry.LevelTold, fromWas = hurry.FromTold;
         var told = hurry.Tell(hurried, sign, windLevel, windFrom, sky != null ? sky.hour : 0f);
         if (told == Hurry.Why.None) return;
+        SaidKind = HurryLines.KindOf(told, sky != null ? sky.hour : 0f, levelWas, fromWas, windLevel, windFrom);
+        SaidLine = HurryLines.Say(Islands.Instance != null ? Islands.Instance.seed : 1, SaidKind, GameClock.World);
+        saidLeft = HurryLines.SaidFor;
+        Debug.Log(Said("HURRY said by a crew mate: \"" + SaidLine + "\" (" + SaidKind + ")", boat));
         LastTold = told;
         ToldWhen = GameClock.World;
         Told++;
