@@ -14,6 +14,7 @@ Scripts/Boats/Editor/            shared
 Scripts/Land/Editor/             shared
 Scripts/Life/Editor/             shared
 Scripts/Look/Editor/             shared
+Scripts/Meteor/Editor/           shared
 Scripts/Net/Editor/              shared
 Scripts/Play/Editor/             shared
 Scripts/Sea/Editor/              shared
@@ -28,6 +29,7 @@ Scripts/Goals/                   shared
 Scripts/IslandMaker/             middle
 Scripts/Land/                    middle
 Scripts/Life/                    middle
+Scripts/Meteor/                  middle
 Scripts/Look/                    middle
 Scripts/Look/RobotBody.cs        near
 Scripts/Look/RobotKit.cs         near
@@ -100,6 +102,7 @@ Scripts/Sea/Pace.cs              shared
 Scripts/Sea/PaceSettings.cs      shared
 Scripts/Sea/PaceRecord.cs        shared
 Scripts/Sea/SeaSampler.cs        shared
+Scripts/Sea/SeaHeightSources.cs  shared
 Scripts/Sea/SeaAhead.cs          shared
 Scripts/Sea/SeaSound.cs          shared
 Scripts/Sea/SeaWaves.cs          shared
@@ -151,6 +154,7 @@ Shaders/SeaFoam.compute          near
 Shaders/SeaGust.hlsl             near,far
 Shaders/SeaNear.hlsl             near
 Shaders/SeaWaves.hlsl            shared
+Shaders/SeaRingWaves.hlsl        shared
 Shaders/Sky.shader               sky
 Shaders/SkyAmbient.compute       sky
 Shaders/SkyCommon.hlsl           sky

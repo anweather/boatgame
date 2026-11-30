@@ -10,6 +10,8 @@
 #            packages/com.anweather.chemistry-core, using no game code; none of the game's files is in it yet
 #   strike   a meteor's strike past the chemistry cells (D41): where a cast lands, its splash, steam and ring wave in the
 #            sea, its heat and blow on a boat's patches, as plain sums using no other module
+#   meteor   a meteor cast in play (D41): its aim, its fall, the strike's ring in the sea, its splash, steam, burst and
+#            blow on a boat, over the strike's sums and the sea's added heights
 #   goals    the gameplay loop's rules (D25): deeds, asks and their kinds, the board, rewards, cowries and where they are kept, stalls, hirelings
 #   islandmaker the island maker (D26): biomes, recipes, an island's shape from its recipe, the landing check; the islands it makes handed to the islands' plan (K02)
 #   landplan the islands' plan: where the islands, their paths, rocks, trees and plants are, as plain sums of the seed
@@ -46,6 +48,7 @@ module land     uses world landplan save sky far sea look
 module life     uses world landplan sky far sea look land
 module boats    uses world landplan save sky far sea look land
 module ship     uses world landplan save sky far sea look land boats
+module meteor   uses world landplan save sky far sea look land boats strike
 module player   uses world landplan save sky far sea look land life boats ship
 module sound    uses world landplan sky far sea land life boats ship player
 module net      uses world landplan save sky far sea look land life boats ship player sound
@@ -62,6 +65,7 @@ Shaders/                           sea
 Scripts/Boats/                     boats
 Scripts/Goals/                     goals
 Scripts/Strike/                    strike
+Scripts/Meteor/                    meteor
 Scripts/IslandMaker/               islandmaker
 Scripts/Boats/Ship*                ship
 Scripts/Boats/ShipPlan.cs          boats

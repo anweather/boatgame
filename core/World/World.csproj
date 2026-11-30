@@ -137,5 +137,10 @@
     <Compile Include="$(Game)IslandMaker/*.cs" Link="Game/IslandMaker/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Goals/*.cs" Link="Game/Goals/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Strike/*.cs" Link="Game/Strike/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Meteor/MeteorSpell.cs" Link="Game/Meteor/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Meteor/MeteorFall.cs" Link="Game/Meteor/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Meteor/MeteorAim.cs" Link="Game/Meteor/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Meteor/RingRise.cs" Link="Game/Meteor/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Meteor/MeteorPlay.cs" Link="Game/Meteor/%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>
