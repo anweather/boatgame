@@ -668,6 +668,11 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
   because `MadeIslands` plans a city's island with its coarse shape (`CityPlanOf`; before, only once made whole within
   5 km). Rik: 249 buildings, 1,496 triangles, 75 lights, 3 draws at night. `-no-skyline` leaves it out (before and
   after). `CITY SKYLINE` in the log says what was made. The near city does not light its lamp posts yet.
+  Seen (Mac release build, seed 1, Rik, 2560x1440, toward home, noon and 18.6 h): the skyline from 10 km in, its
+  lamps a dotted line at dusk, nothing at 12 km (shown 0 there by the rule); before and after the same at 2 km (the
+  laid city), so no pop; the skyline adds 2 to 3 draws, about 3,000 triangles counted (the depth pass draws it too)
+  and 0.1 MB of meshes, frame times within noise. T131's arrival film (local run with T131): 0 pops arriving and
+  drifting. Pictures `unity/Builds/pictures/F46/` (not in git).
 - **Only with the island maker's islands on** (`MadeIslandsInPlay.On`: `-made-islands` or the Debug page's row); `-no-cities`
   keeps them on without their cities (a measure before and after). A run a tool drives ignores the kept switch, so the
   scripted run, the bench and the views lay none.
