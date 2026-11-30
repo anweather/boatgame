@@ -1,18 +1,20 @@
 #!/usr/bin/env node
-// The ship sailed from her wheel (B359), checked in play: Play mode in the open Editor, the ship laid alongside her pier in a fresh wind (level 2 by hand) at 10:00, the player aboard taking her wheel and nothing else. Forward twice (half sail, full sail: her painter cast off, her sails hauled up and trimmed by her crew), then the wheel steered by the tool as a player would, A and D, to a reach across the wind, a tack through it (her crew rowing and her sails in while she heads into it), a run before it, furled with back twice, and a calm (the wind 0 by hand) rowed at half sail; the wheel let go after the run and her heading read (her crew hold it). Each leg prints her speed, her sails' set and trim, whether she is rowed, and the things the player touched (1: the wheel). --film <folder>: an MP4 from behind the player (third person) a picture a second of play, and a still of each leg.
+// The ship sailed from her wheel (B359), checked in play: Play mode in the open Editor, the ship laid alongside her pier in a fresh wind (level 2 by hand) at 10:00, the player aboard taking her wheel and nothing else. Forward twice (half sail, full sail: her painter cast off, her sails hauled up and trimmed by her crew), then the wheel steered by the tool as a player would, A and D, to a reach across the wind, a tack through it (her crew rowing and her sails in while she heads into it), a run before it, furled with back twice, and a calm (the wind 0 by hand) rowed at half sail; the wheel let go after the run and her heading read (her crew hold it). Each leg prints her speed, her sails' set and trim, whether she is rowed, and the things the player touched (1: the wheel). --film <folder>: an MP4 from behind the player (third person) a picture a second of play, and a still of each leg; --look x,y,z the point in her frame the player looks at (0,9,6: her sails); --hands-camera x,y,z films from a camera of its own that far from the middle of the hands at her lines in her frame, looking at them (B363), in place of the player's view.
 import { mkdirSync, rmSync, readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import * as editor from '../../lib/editor.mjs';
 import { take } from '../../lib/lock.mjs';
 
-const usage = `node tools/measure/boats/wheel-sail.mjs [--film <folder>] [--leg 60]
+const usage = `node tools/measure/boats/wheel-sail.mjs [--film <folder>] [--leg 60] [--look 0,9,6] [--hands-camera 10,8,-2]
     a line a leg, then "wheel-sail: as meant" or "wheel-sail: NOT as meant"`;
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }
 const flag = (name, d) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : d; };
 const filmTo = flag('--film', null);
 const leg = Number(flag('--leg', '60'));
+const look = flag('--look', '0,9,6').split(',').map(Number);
+const handsCamera = flag('--hands-camera', null)?.split(',').map(Number) ?? null;
 
 const pre = `var s = Sailor.Mine; var sea = Sea.Instance; var inv = System.Globalization.CultureInfo.InvariantCulture; var ship = OwnRafts.Instance.ship; var dom = System.AppDomain.CurrentDomain;`;
 const ev = async (code) => editor.text(await editor.evaluate(`${pre} ${code}`, { timeoutSeconds: 120 }));
@@ -87,7 +89,7 @@ try {
   await ev('s.Board(ship); return 1;');
   await gameSeconds(2);
   await ev('for (int m = 0; m < ship.MastCount; m++) ship.SailOf(m).set = 0f; return 1;');
-  await ev('s.TestLook(() => ship.transform.TransformPoint(new UnityEngine.Vector3(0f, 9f, 6f))); return 1;');
+  await ev(`s.TestLook(() => ship.transform.TransformPoint(new UnityEngine.Vector3(${look[0]}f, ${look[1]}f, ${look[2]}f))); return 1;`);
   await gameSeconds(1);
   const touched = [];
   const took = await ev('return s.TestGrab(0, Grip.Tiller) ? "1" : "0";');
@@ -101,7 +103,8 @@ try {
     mkdirSync(framesDir, { recursive: true });
     const dir = framesDir.replace(/\\/g, '/');
     await ev(`Settings.ThirdPerson = true; var fm = UnityEngine.Object.FindFirstObjectByType<FrameMeter>(); if (fm != null) fm.show = false; var hud = UnityEngine.Object.FindFirstObjectByType<HelmHud>(); if (hud != null) hud.show = false;
-System.Collections.IEnumerator Run() { UnityEngine.Time.captureFramerate = 15; int i = 0, k = 0; while (UnityEngine.Time.captureFramerate == 15 && i < 12000) { yield return new UnityEngine.WaitForEndOfFrame(); if (k++ % 15 != 0) continue; var tex = UnityEngine.ScreenCapture.CaptureScreenshotAsTexture(); System.IO.File.WriteAllBytes("${dir}/f" + i.ToString("00000") + ".jpg", tex.EncodeToJPG(80)); UnityEngine.Object.Destroy(tex); i++; } }
+${handsCamera ? `var shipLook = ship.GetComponentInChildren<ShipLook>(); var mid = UnityEngine.Vector3.zero; foreach (var h in shipLook.Hands.hands) mid += h.rest / shipLook.Hands.hands.Length; var cg = new UnityEngine.GameObject("Hands camera"); cg.transform.SetParent(shipLook.transform, false); cg.transform.localPosition = mid + new UnityEngine.Vector3(${handsCamera[0]}f, ${handsCamera[1]}f, ${handsCamera[2]}f); cg.transform.LookAt(shipLook.transform.TransformPoint(mid)); var cam = cg.AddComponent<UnityEngine.Camera>(); cam.fieldOfView = 70f; var rt = new UnityEngine.RenderTexture(1280, 720, 24); cam.targetTexture = rt;` : ''}
+System.Collections.IEnumerator Run() { UnityEngine.Time.captureFramerate = 15; int i = 0, k = 0; while (UnityEngine.Time.captureFramerate == 15 && i < 12000) { yield return new UnityEngine.WaitForEndOfFrame(); if (k++ % 15 != 0) continue; ${handsCamera ? 'UnityEngine.RenderTexture.active = rt; var tex = new UnityEngine.Texture2D(1280, 720, UnityEngine.TextureFormat.RGB24, false); tex.ReadPixels(new UnityEngine.Rect(0, 0, 1280, 720), 0, 0); tex.Apply(); UnityEngine.RenderTexture.active = null;' : 'var tex = UnityEngine.ScreenCapture.CaptureScreenshotAsTexture();'} System.IO.File.WriteAllBytes("${dir}/f" + i.ToString("00000") + ".jpg", tex.EncodeToJPG(80)); UnityEngine.Object.Destroy(tex); i++; } }
 fm.StartCoroutine(Run()); return 1;`);
     filming = true;
   }
