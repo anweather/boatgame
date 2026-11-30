@@ -221,10 +221,10 @@ public class Oars
 
     public static float WheelShare(float speed) => 1f - Mathf.Clamp01(speed * speed / (RudderGrips * RudderGrips));
 
-    public void SteerBy(float wheel, float speed)
+    public void SteerBy(float wheel, float speed, bool atAnySpeed = false)
     {
         float most = Mathf.Max(Mathf.Abs(port), Mathf.Abs(starboard));
-        float ease = 2f * Mathf.Clamp(Mathf.Abs(wheel), 0f, 1f) * WheelShare(speed) * most;
+        float ease = 2f * Mathf.Clamp(Mathf.Abs(wheel), 0f, 1f) * (atAnySpeed ? 1f : WheelShare(speed)) * most;
         if (wheel > 0f && Mathf.Abs(starboard) > 0.01f) starboard = Mathf.Clamp(starboard - ease, -most, most);
         if (wheel < 0f && Mathf.Abs(port) > 0.01f) port = Mathf.Clamp(port - ease, -most, most);
     }

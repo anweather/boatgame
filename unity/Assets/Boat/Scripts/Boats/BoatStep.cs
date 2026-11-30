@@ -84,6 +84,10 @@ public sealed class BoatStep
         ConeOnLine = false;
     }
 
+    public bool CrewBail(BoatDesign design) => design.crewedOars && !design.wheel && Orders.Given && Bilge.Fill > CrewBailsPast;
+
+    public const float CrewBailsPast = 0.01f;
+
     public bool HearTheWheel(float dt)
     {
         foreach (var s in Crew)
@@ -117,7 +121,7 @@ public sealed class BoatStep
     public bool Step(BoatDesign design, float row, float throttle, float steer, int bailing, bool manned, float dt)
     {
         var wind = windAt(body.Position);
-        if (design.wheel) row = Mathf.Clamp(row + Orders.Work(Sails, SailHeld, body.InverseTransformDirection(wind), dt), -1f, 1f);
+        if (WheelOrders.SailsFrom(design)) row = Mathf.Clamp(row + Orders.Work(Sails, SailHeld, body.InverseTransformDirection(wind), dt, design.crewedOars), -1f, 1f);
         float tiller = 0f, lever = 0f, portHands = 0f, starboardHands = 0f;
         bool held = false;
         int buckets = 0;
@@ -152,10 +156,10 @@ public sealed class BoatStep
             Oars.port = steer * 0.7f;
             Oars.starboard = -steer * 0.7f;
         }
-        if (blades && design.wheel && Oars.manned)
-            Oars.SteerBy(Rudder.angle / Rudder.Most, Mathf.Abs(Vector3.Dot(body.Velocity - hull.WaterVelocity, body.Forward)));
+        if ((blades && design.wheel || Orders.Rowing && design.crewedOars) && Oars.manned)
+            Oars.SteerBy(Rudder.angle / Rudder.Most, Mathf.Abs(Vector3.Dot(body.Velocity - hull.WaterVelocity, body.Forward)), !blades);
 
-        Bilge.bailers = bailing + buckets;
+        Bilge.bailers = bailing + buckets + (CrewBail(design) ? 1 : 0);
         Bilge.ported = Ports(design, dt);
         Bilge.Step(body, hull, dt);
         Watch.Step(body, Bilge, dt);

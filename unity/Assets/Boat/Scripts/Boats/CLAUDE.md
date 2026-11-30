@@ -728,9 +728,8 @@ nobody rows. Sail ordered while she is tied casts her painter off (`WheelOrders.
 and her untied holds her heading (`Boat.HoldCourse`: the peg's helm, its lashing shown, but it does not let go near land;
 the lashed peg still does). The order is shared (`NetBoat`'s `orders`, `Boat.SailOrdered`, `ShowOrder`) and said in the
 debug panel's news (`WheelOrders.Said`). Hearing the wheel runs before a resting boat's early return, so the order is
-heard alongside. The stations (the sheets, the halyards, the rowing station, the peg) are as they were, for finer
-handling. **Her crew are seen at her lines (B363):** a hand for each mast (`ShipLineHands`, plain, in the core; drawn by
-`ShipLook` as a plain figure of the kit's cloth) stands by its mast, and while that mast's sail is raised or lowered
+heard alongside. Since B369 (below) the sheets, halyards and rowing station are no longer a player's places. **Her crew are seen at her lines (B363):** a hand for each mast (`ShipLineHands`, plain, in the core; drawn by
+`ShipLook` as one of the city's people, `PeopleShapes`, standing, walking and at work: B368) stands by its mast, and while that mast's sail is raised or lowered
 (and `Lingers`, 1.2 s, after) walks to its halyard at `WalkSpeed` (1.4 m/s) and hauls hand over hand; a sheet trimmed
 faster than `MovesSheet` sends it to the sheet; then it walks back. It reads only the sail's set and sheet, which every
 machine is sent, so every player sees the same hand at the same line; a player holding that mast's halyard or sheet
@@ -747,6 +746,42 @@ takes its place and it is not drawn. `ShipLineHandsTests`.
   leg's speed, set, trim and oars, the things touched (1), and a film from behind the player. Once her sails are made she
   is laid in open water (B365: the first place 3 to 12 km from her pier with no island within 3 km), so her legs at
   about 15 knots never reach land.
+
+## One helm sails every boat; the crew have roles, not stations (B369, D52)
+
+The user (2026-11-30): "I could never get the sails up". `docs/design/adr/0052-crew-have-roles-not-stations.md`.
+
+- **The helm sails each boat alone:** every design with a sail and no motor (`WheelOrders.SailsFrom`: the ship, the
+  canoe, the raft, the longship) runs `WheelOrders` from its helm, the wheel or the tiller (`Boat.WorkTheWheel`,
+  `BoatStep.Step`, `CoreBoat.Tick`): A and D steer, W and S order furled, half or full sail (`Sailor.Work` sends the
+  tiller's forward and back as `Throttle`), her sails are hauled and trimmed by themselves, ordering sail casts her
+  painter off, and letting go of the helm holds her course (the peg). Only a boat with a rowing crew
+  (`BoatDesign.crewedOars`: the ship, the canoe) is rowed in a calm or a foul wind (`WheelOrders.Work`'s `crewRow`); the
+  raft keeps her sail set and drifts. The canoe's paddlers steer by her helm while they paddle on her order, at any speed
+  (`Oars.SteerBy`'s `atAnySpeed`; her rudder alone could not turn her through the wind), and once sail is ordered her crew
+  bail when water lies in her (`BoatStep.CrewBail`, over `CrewBailsPast`, a hundredth of her hold): sailed alone at full
+  sail in a fresh wind she shipped water with nobody to bail.
+- **No stations for a player:** `WheelOrders.PlayersTake(design, grip)` is false for the sheets and halyards of a boat
+  sailed from her helm and for the oars and rowing place of a crewed boat; `Sailor.FindLookingAt` skips them, so no aim
+  ring shows there. The raft's oars and rowing place stay a player's (she has no crew). The handles are still built and
+  still carry the lines drawn and the crew's work, and a test's `TestGrab` still takes one (the hands' guards measure
+  a hand on a line).
+- **What a player can take aboard the ship:** before, the wheel, the oars (port, starboard), the rowing place, three
+  sheets, three halyards, the bucket, the anchor line, the peg, the painter, the horn and the spare spar; now the wheel,
+  the bucket, the anchor line, the peg, the painter, the horn, the spare spar and the chart at her chart table
+  (`tools/measure/boats/helm-sail.mjs` prints both lists for each boat).
+- **The held mark shows the helm's four ways:** at a helm that orders sail (or a motor's tiller) the held mark low in
+  the view has arrows up, down, left and right (`Marks.Keys(mark, design)`, 3); before, it showed only left and right,
+  and nothing told a player that forward set the sail.
+- **The navigator's place:** `ShipPlan.Navigator`, on the wheel deck by the chart table (`ShipPlan.ChartTable`, where
+  `ChartSheet` stands the ship's lectern), one of the wheel deck's places. The chart drawn ends her track with an
+  arrowhead the way she goes (`ChartDrawing.WayGoing`), so the navigator reads where she is and which way. A role a
+  second player takes by standing there; what more it knows is P7's to find on paper.
+- **Checks:** `WheelOrdersTests` (core): `OnlyTheHelmSailsHerTheLinesAndTheCrewedOarsAreNoPlayersPlace`,
+  `TheRaftAndTheCanoeSailFromTheirTillerAlone` (`QuickRun.FromTheTiller`), `TheCanoesCrewPaddleHerInACalmButNobodyRowsTheRaft`.
+  In play: `node tools/measure/boats/helm-sail.mjs --boat ship|canoe|raft [--film <folder>] [--leg 60]`: from her
+  start, the helm taken and nothing else, full sail, out of harbour away from the land, then in open water a reach, a
+  tack, a run, the helm let go, and laid where she left harbour to come in: steered at where she lay and furled near it.
 
 ## The ship sized to the player (B360)
 

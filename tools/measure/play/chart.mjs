@@ -31,7 +31,7 @@ try {
   await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && Village.Instance != null && Islands.Instance.Ready && CrewChart.Instance != null && OwnRafts.Instance != null' });
   await ev('var hud = UnityEngine.Object.FindFirstObjectByType<HelmHud>(); if (hud != null) hud.enabled = false; Sky.Instance.SetHour(11f); OwnRafts.Instance.LayShip(); return 1;');
   await editor.frames(60);
-  await ev('var ship = OwnRafts.Instance.ship; var foot = ship.transform.TransformPoint(ShipPlan.Helm + ChartSheet.ShipLectern + new UnityEngine.Vector3(0f, 0f, 1.1f)); s.Board(ship, foot); s.TestMove(UnityEngine.Vector2.zero); var lectern = ship.transform.Find("Ship\'s chart"); return 1;');
+  await ev('var ship = OwnRafts.Instance.ship; var foot = ship.transform.TransformPoint(ShipPlan.Navigator); s.Board(ship, foot); s.TestMove(UnityEngine.Vector2.zero); var lectern = ship.transform.Find("Ship\'s chart"); return 1;');
   await editor.frames(30);
   await ev('var t = OwnRafts.Instance.ship.transform.Find("Ship\'s chart/Chart"); var at = t != null ? t.position : s.transform.position; s.TestLook(() => at); return t != null ? "lectern" : "no lectern";').then((r) => console.log(`the ship's lectern: ${r}`));
   await editor.until('return Sailor.Mine.LooseAt != null;', { seconds: 20, every: 200, what: 'the aim ring on the chart' });

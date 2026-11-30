@@ -1,4 +1,4 @@
-// The ship sailed from her wheel (B359, D51): what the hand on the wheel orders with forward and back (furled, half sail, full sail), and her crew's work on it each step: each sail hauled up or down to the order and its sheet trimmed to the wind at a hand's pace, so it is seen to move, unless a player holds that sail's line; her oars rowed, and her sails taken in, while the wind is foul or calm; her painter cast off once sail is ordered. Plain C#, built in the core; BoatStep runs it.
+// A boat sailed from her helm (B359, D51; every boat with a sail since B369, D52): what the hand on the wheel or tiller orders with forward and back (furled, half sail, full sail), and her crew's work on it each step: each sail hauled up or down to the order and its sheet trimmed to the wind at a hand's pace, so it is seen to move, unless a player holds that sail's line; her oars rowed, and her sails taken in, while the wind is foul or calm; her painter cast off once sail is ordered. Plain C#, built in the core; BoatStep runs it.
 using UnityEngine;
 
 public enum SailOrder { Furled, Half, Full }
@@ -16,6 +16,15 @@ public sealed class WheelOrders
 
     float heldFor;
     int heldWay;
+
+    public static bool SailsFrom(BoatDesign d) => d.sailArea > 0f && d.motorPush <= 0f;
+
+    public static bool PlayersTake(BoatDesign d, Grip g) => g switch
+    {
+        Grip.Sheet or Grip.Halyard => !SailsFrom(d),
+        Grip.Oar or Grip.Rowing => !d.crewedOars,
+        _ => true,
+    };
 
     public static float SetOf(SailOrder o) => o == SailOrder.Full ? 1f : o == SailOrder.Half ? 0.5f : 0f;
 
@@ -75,8 +84,9 @@ public sealed class WheelOrders
 
     public static float OffTheBow(Vector3 windInBoat) => Mathf.Abs(Mathf.Atan2(-windInBoat.x, -windInBoat.z) * Mathf.Rad2Deg);
 
-    public bool RowsIn(Vector3 windInBoat)
+    public bool RowsIn(Vector3 windInBoat, bool crewRow = true)
     {
+        if (!crewRow) return false;
         var flat = new Vector3(windInBoat.x, 0f, windInBoat.z);
         if (Order == SailOrder.Furled) return false;
         if (flat.magnitude < Calm) return true;
@@ -84,10 +94,10 @@ public sealed class WheelOrders
         return Rowing ? off < FairPast : off < FoulWithin;
     }
 
-    public float Work(Sail[] sails, bool[] handsOn, Vector3 windInBoat, float dt)
+    public float Work(Sail[] sails, bool[] handsOn, Vector3 windInBoat, float dt, bool crewRow = true)
     {
         if (!Given) return 0f;
-        Rowing = RowsIn(windInBoat);
+        Rowing = RowsIn(windInBoat, crewRow);
         float set = Rowing ? 0f : SetOf(Order);
         for (int m = 0; m < sails.Length; m++)
         {

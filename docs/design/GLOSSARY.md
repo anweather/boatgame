@@ -226,6 +226,15 @@ and the sailing word follows once in brackets.
 : A peg by the tiller (B253): take it and it lashes the tiller, and the boat holds the heading it had, trimming its
   sail; take it again, or the tiller, and it lets go. It lets go by itself within about 100 m of land.
 
+**Helm**
+: The one place a boat is sailed from (D52): the ship's wheel, the canoe's and the raft's tiller. A hand on it steers
+  and orders the sail (furled, half, full); the trim and the rowing are the crew's.
+
+**Role** (aboard) and **navigator**
+: A job a player takes by standing at its place aboard, one job each (D52), in place of the old stations (a sheet, a
+  halyard, an oar). The helm sails her; the **navigator**, at the ship's chart table, reads the chart and calls the way.
+  A gunner comes with weapons.
+
 **Band**
 : One of the four reaches of the view, measured from the eye in 3D (D20): the near (hands, deck, one's own body), the
   middle (islands and boats about), the far (the horizon, far islands, storms) and the sky. Each thing drawn says

@@ -37,7 +37,7 @@ public partial class Sailor
                 case Grip.Tiller:
                     HasTiller = true;
                     Steer = move.x;
-                    Throttle = h.motor || boat.design.wheel ? move.y : 0f;
+                    Throttle = h.motor || WheelOrders.SailsFrom(boat.design) ? move.y : 0f;
                     anchored = true;
                     break;
                 case Grip.Oar:
@@ -255,6 +255,7 @@ public partial class Sailor
         foreach (var h in b.Handles)
         {
             if (!h.isActiveAndEnabled) continue;
+            if (!WheelOrders.PlayersTake(b.design, h.grip)) continue;
             if (h.HeldBy != null && !ReferenceEquals(h.HeldBy, this)) continue;
             if (System.Array.IndexOf(Holding, h) >= 0) continue;
             var to = h.transform.position - eye.position;

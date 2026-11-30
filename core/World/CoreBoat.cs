@@ -150,7 +150,7 @@ public sealed class CoreBoat
         }
         step.Fly(clear, slam, dt);
         step.Bilge.pumpers = pumping;
-        if (design.wheel) step.HearTheWheel(dt);
+        if (WheelOrders.SailsFrom(design)) step.HearTheWheel(dt);
         if (step.Step(design, row, throttle, steer, bailing, crew.Count > 0, dt)) step.BreakMast();
         body.Integrate(dt);
         time += dt;

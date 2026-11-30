@@ -5,7 +5,6 @@ using UnityEngine;
 public class ChartSheet : MonoBehaviour
 {
     public const float DrawsEvery = 3f, Wide = 0.6f, High = 0.45f, HeldAt = 0.42f, HeldDown = 0.03f, Reach = 1.4f, LecternHigh = 1.05f, LecternTilt = 25f, VillageOut = 5f, VillageTurn = 120f;
-    public static readonly Vector3 ShipLectern = new(1.3f, 0f, -0.6f);
 
     public static ChartSheet Instance { get; private set; }
 
@@ -162,7 +161,7 @@ public class ChartSheet : MonoBehaviour
         if (ship == null && berth != null && berth.ship != null && !berth.ship.Stowed)
         {
             shipBoat = berth.ship;
-            var foot = ShipPlan.Helm + ShipLectern;
+            var foot = ShipPlan.ChartTable;
             ship = Lectern("Ship's chart", shipBoat.transform, foot, Quaternion.Euler(0f, 180f, 0f));
         }
     }

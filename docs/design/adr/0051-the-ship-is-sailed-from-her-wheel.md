@@ -2,7 +2,8 @@
 
 **Status:** Accepted (the user, 2026-11-29, playing build -30f: "I just wanna be able to move the damn ship without
 having to like run across 1 million different things"; `docs/work/RULINGS.md`, "The ship is sailed from the wheel").
-Builds on D7 (two hands, few actions) and D21 (the ship is the boat the game is played from).
+Builds on D7 (two hands, few actions) and D21 (the ship is the boat the game is played from). **Amended by D52**
+(2026-11-30): the stations are no longer a player's places; the helm sails every boat.
 
 - **Decision:** one hand on the ship's wheel sails her.
   - **Left and right steer**, as the wheel did (B262: it stays where it is left).

@@ -511,7 +511,7 @@ public class Boat : MonoBehaviour
             Oars?.Keep(dt);
             return;
         }
-        if (design.wheel) WorkTheWheel(dt);
+        if (WheelOrders.SailsFrom(design)) WorkTheWheel(dt);
         if (Resting)
         {
             if (!Roused)

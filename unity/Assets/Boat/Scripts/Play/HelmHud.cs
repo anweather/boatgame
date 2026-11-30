@@ -379,7 +379,7 @@ public class HelmHud : MonoBehaviour
         GUI.color = tint;
         GUI.DrawTexture(new Rect(at.x - size * 0.5f, at.y - size * 0.5f, size, size), ring);
         GUI.DrawTexture(new Rect(at.x - size * 0.5f, at.y - size * 0.5f, size, size), Marks.Texture(heldMark));
-        int keys = Marks.Keys(heldMark);
+        int keys = Marks.Keys(heldMark, s.boat != null ? s.boat.design : null);
         float a = size * 0.38f, off = size * 0.72f;
         var arrow = Marks.Arrow();
         void Point(float angle, Vector2 by)
@@ -391,7 +391,8 @@ public class HelmHud : MonoBehaviour
             GUI.matrix = keep;
         }
         if (keys == 1) { Point(0f, new Vector2(0f, -off)); Point(180f, new Vector2(0f, off)); }
-        else if (keys == 2) { Point(-90f, new Vector2(-off, 0f)); Point(90f, new Vector2(off, 0f)); }
+        if (keys >= 2) { Point(-90f, new Vector2(-off, 0f)); Point(90f, new Vector2(off, 0f)); }
+        if (keys == 3) { Point(0f, new Vector2(0f, -off)); Point(180f, new Vector2(0f, off)); }
         GUI.color = Color.white;
     }
 

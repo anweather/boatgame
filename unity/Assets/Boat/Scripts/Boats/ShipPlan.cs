@@ -208,6 +208,8 @@ public static class ShipPlan
 
     public static readonly Vector3 Wheel = new Vector3(0f, WheelDeck + WheelAxle, WheelAt);
     public static readonly Vector3 Helm = new Vector3(0f, WheelDeck, WheelAt - HelmBehind);
+    public static readonly Vector3 ChartTable = Helm + new Vector3(1.3f, 0f, -0.6f);
+    public static readonly Vector3 Navigator = ChartTable + new Vector3(0f, 0f, 1.1f);
     public static readonly Vector3 WheelHub = Wheel - Vector3.forward * WheelFace;
     public static readonly Vector3 Peg = new Vector3(0.42f, WheelDeck + WheelAxle - 0.35f, WheelAt + 0.12f);
 
@@ -430,6 +432,7 @@ public static class ShipPlan
         }
         WheelDeckRoom.blocks.Add(new Box(-0.3f, WheelAt - 0.15f, 0.3f, WheelAt + 0.35f));
         WheelDeckRoom.places.Add(("the wheel", Helm));
+        WheelDeckRoom.places.Add(("the navigator's place", Navigator));
         foreach (var l in Ladders) MainDeckRoom.places.Add(($"the {l.mast.name}'s rope ladder", l.stand));
         foreach (var b in Beds)
         {

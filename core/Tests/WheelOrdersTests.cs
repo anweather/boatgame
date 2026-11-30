@@ -113,5 +113,47 @@ public class WheelOrdersTests
         Assert.IsTrue(r.rowed);
         Assert.GreaterOrEqual(r.seconds, 0f, "round to the other reach");
     }
-}
 
+    [Test]
+    public void OnlyTheHelmSailsHerTheLinesAndTheCrewedOarsAreNoPlayersPlace()
+    {
+        foreach (var d in new[] { BoatDesign.Ship, BoatDesign.Canoe, BoatDesign.Raft })
+        {
+            Assert.IsTrue(WheelOrders.SailsFrom(d), d.name);
+            Assert.IsTrue(WheelOrders.PlayersTake(d, Grip.Tiller), d.name);
+            Assert.IsFalse(WheelOrders.PlayersTake(d, Grip.Sheet), d.name);
+            Assert.IsFalse(WheelOrders.PlayersTake(d, Grip.Halyard), d.name);
+            Assert.IsTrue(WheelOrders.PlayersTake(d, Grip.Anchor), d.name);
+        }
+        Assert.IsFalse(WheelOrders.PlayersTake(BoatDesign.Ship, Grip.Rowing));
+        Assert.IsFalse(WheelOrders.PlayersTake(BoatDesign.Canoe, Grip.Oar));
+        Assert.IsTrue(WheelOrders.PlayersTake(BoatDesign.Raft, Grip.Rowing), "the raft has no crew: her players row her");
+        Assert.IsFalse(WheelOrders.SailsFrom(BoatDesign.MotorCanoe));
+    }
+
+    [Test]
+    public void TheRaftAndTheCanoeSailFromTheirTillerAlone()
+    {
+        foreach (var d in new[] { BoatDesign.Raft, BoatDesign.Canoe })
+        {
+            var r = QuickRun.FromTheTiller(d, 90f, 2f, SailOrder.Full);
+            TestContext.Progress.WriteLine(r.line);
+            Assert.IsFalse(r.rowing, d.name);
+            Assert.Greater(r.set, 0.95f, d.name);
+            Assert.Greater(r.knots, 1f, d.name);
+        }
+    }
+
+    [Test]
+    public void TheCanoesCrewPaddleHerInACalmButNobodyRowsTheRaft()
+    {
+        var canoe = QuickRun.FromTheTiller(BoatDesign.Canoe, 0f, 0.5f, SailOrder.Full, 60f, 60f);
+        TestContext.Progress.WriteLine(canoe.line);
+        Assert.IsTrue(canoe.rowing);
+        Assert.Greater(canoe.knots, 1f);
+        var raft = QuickRun.FromTheTiller(BoatDesign.Raft, 0f, 0.5f, SailOrder.Full, 60f, 60f);
+        TestContext.Progress.WriteLine(raft.line);
+        Assert.IsFalse(raft.rowing);
+        Assert.Greater(raft.set, 0.95f);
+    }
+}

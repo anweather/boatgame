@@ -62,6 +62,8 @@ public static class Marks
         _ => 0,
     };
 
+    public static int Keys(Mark m, BoatDesign d) => m == Mark.Tiller && d != null && (WheelOrders.SailsFrom(d) || d.motorPush > 0f) ? 3 : Keys(m);
+
     static readonly Dictionary<Mark, Texture2D> made = new();
     static Texture2D arrow;
 

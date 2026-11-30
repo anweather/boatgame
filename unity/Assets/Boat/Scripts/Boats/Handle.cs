@@ -31,6 +31,8 @@ public class Handle : MonoBehaviour
 
     bool Wheel => Boat != null && Boat.design.wheel;
 
+    bool SailsFrom => Boat != null && WheelOrders.SailsFrom(Boat.design);
+
     public Vector3 Sway()
     {
         if (Boat == null || grip != Grip.Oar) return Vector3.zero;
@@ -67,6 +69,7 @@ public class Handle : MonoBehaviour
     public string Use => grip switch
     {
         Grip.Tiller when Wheel => "A/D steer (the wheel stays where you leave it), W more sail / S less (furled, half, full; her crew row in a calm or a foul wind); let go and her crew hold her course",
+        Grip.Tiller when SailsFrom => "A/D move the tiller (it stays where you leave it), W more sail / S less (furled, half, full); let go and she holds her course",
         Grip.Tiller => motor ? "A/D move the tiller (it stays where you leave it), W/S the motor ahead / astern" : "A/D move the tiller (it stays where you leave it)",
         Grip.Oar => paddle ? "W/S paddle (a paddle in each hand: A/D turn)" : "W/S row (an oar in each hand: A/D turn)",
         Grip.Sheet => "W ease out / S haul in",

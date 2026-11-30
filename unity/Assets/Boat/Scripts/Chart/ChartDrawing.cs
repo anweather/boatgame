@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The chart drawn (H10, H12), in ink on a wide (4 by 3) bark cloth: the bare cloth where nothing is known, the sea sailed over as a pale wash with wave marks fading into a soft fog at its edge, each island side by side as it was charted (glimpsed sides faint and rough, sides seen from aloft firmer, landed and walked sides exact with hatching for heights, contours, reef stipple and a shore line), small islands drawn larger than true with their own outline, never under the least size unless a neighbour's water forbids it, never overlapping, the crew's track dotted, huts for the settlements visited, the names learned, a wind rose with the pole star at north, and a knotted cord along the sheet's southern edge, a knot each day's sail of the crew's slowest boat, tied again at each redraw. Rows run from the top (north) down; Unity's texture rows run up.
+// The chart drawn (H10, H12), in ink on a wide (4 by 3) bark cloth: the bare cloth where nothing is known, the sea sailed over as a pale wash with wave marks fading into a soft fog at its edge, each island side by side as it was charted (glimpsed sides faint and rough, sides seen from aloft firmer, landed and walked sides exact with hatching for heights, contours, reef stipple and a shore line), small islands drawn larger than true with their own outline, never under the least size unless a neighbour's water forbids it, never overlapping, the crew's track dotted with an arrowhead at its end the way she goes (B369, for the navigator), huts for the settlements visited, the names learned, a wind rose with the pole star at north, and a knotted cord along the sheet's southern edge, a knot each day's sail of the crew's slowest boat, tied again at each redraw. Rows run from the top (north) down; Unity's texture rows run up.
 public sealed class ChartPicture
 {
     public int width, height;
@@ -505,6 +505,26 @@ public static class ChartDrawing
                 cv.Dot(ax + (bx - ax) * t / len, ay + (by - ay) * t / len, 1.1f, 0.75f, true);
             carry = len > 0f ? (carry - len) % cv.look.trackDots : carry;
             if (carry < 0f) carry += cv.look.trackDots;
+        }
+        WayGoing(chart, cv, mpp, PX, PY);
+    }
+
+    static void WayGoing(Chart chart, Canvas cv, float mpp, System.Func<float, float> PX, System.Func<float, float> PY)
+    {
+        int n = chart.track.Count;
+        if (n < 2) return;
+        var a = chart.track[n - 2];
+        var b = chart.track[n - 1];
+        float bx = PX(b.x), by = PY(b.y), dx = (World.Near(b.x, a.x) - a.x) / mpp, dy = by - PY(a.y);
+        float len = Mathf.Sqrt(dx * dx + dy * dy);
+        if (len < 1e-3f) return;
+        dx /= len;
+        dy /= len;
+        float head = cv.look.glyph * 1.6f;
+        for (int side = -1; side <= 1; side += 2)
+        {
+            float wx = -dx * 0.8f - side * dy * 0.6f, wy = -dy * 0.8f + side * dx * 0.6f;
+            for (float t = 0f; t <= head; t += 0.5f) cv.Dot(bx + wx * t, by + wy * t, 1.3f, 0.9f, true);
         }
     }
 
