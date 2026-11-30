@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -30,6 +31,64 @@ public class MadeLookTests
             if (g != IslandGround.Deep && g != IslandGround.Shallows && g != IslandGround.Reef) land.Add(biome.Look(g).colour);
         Assert.That(land, Does.Contain(ground.LookAt(Vector2.zero)), "the island's middle is one of its biome's land looks");
         Assert.That(ground.Peak, Is.GreaterThan(1f));
+    }
+
+    [Test, Category("Long")]
+    public void NothingOnTheFirstCrossingsAndCitiesIsDrawnWithoutItsLook()
+    {
+        const int Seed = 1;
+        MadeIslands.Use();
+        var home = IslandPlan.Home(Seed);
+        var avoid = new List<Vector3>();
+        foreach (var p in new[] { home, IslandPlan.Wreck(Seed), IslandPlan.Forest(Seed) }) avoid.Add(new Vector3(p.centre.x, p.centre.y, p.half));
+        var placed = IslandLayout.All(Seed, avoid);
+        var sites = WorldSites.Make(Seed, placed);
+        var cities = sites.cityKeys.Take(4).Select(k => placed.Find(p => p.key == k)).ToList();
+        var reached = new HashSet<PlacedIsland> { cities.OrderBy(c => World.Distance(c.centre, home.centre)).First() };
+        var islands = new List<PlacedIsland>(cities);
+        var wreck = IslandPlan.Wreck(Seed).centre;
+        bool wreckReached = false;
+        var at = home.centre;
+        for (int n = 0; n < 10; n++)
+        {
+            var next = placed.Where(p => !reached.Contains(p)).OrderBy(p => World.Distance(at, p.centre)).First();
+            if (!wreckReached && World.Distance(at, wreck) < World.Distance(at, next.centre))
+            {
+                wreckReached = true;
+                at = wreck;
+                continue;
+            }
+            reached.Add(next);
+            if (!islands.Contains(next)) islands.Add(next);
+            at = next.centre;
+        }
+        int unlookedRocks = 0, workedCliffs = 0;
+        foreach (var island in islands)
+        {
+            var near = new List<IslandPlan>();
+            IslandPlan.Near(Seed, island.centre, 100f, near);
+            var plan = near.Find(p => (p.centre - island.centre).magnitude < 1f);
+            Assert.That(plan?.made, Is.Not.Null, $"island {island.key}");
+            var ground = (MadeGround)plan.made;
+            var stones = new HashSet<Color>(Natures.Of(ground.shape.recipe.biome.id).stones.Select(s => s.colour.linear));
+            var heights = BeachPlants.Heights(plan, out int cells, out float cell);
+            var rocks = IslandRocks.Build(plan, heights, cells, cell, null);
+            int rocksHere = 0, cliffsHere = 0;
+            foreach (var r in rocks.rocks)
+                if (rocks.looks == null || !stones.Contains(new Color(rocks.looks[r.first].x, rocks.looks[r.first].y, rocks.looks[r.first].z, 1f))) rocksHere++;
+            int points = plan.GridPoints(out float step);
+            for (int j = 0; j < points; j++)
+                for (int i = 0; i < points; i++)
+                {
+                    var local = new Vector2(-plan.half + i * step, -plan.half + j * step);
+                    if (ground.GroundAt(local) == MadeLook.Cliff && ground.shape.UnworkedSlope(local, step) <= IslandShape.CliffSlope) cliffsHere++;
+                }
+            TestContext.Out?.WriteLine($"{(sites.names.TryGetValue(island.key, out var name) ? name : island.key.ToString())} ({ground.shape.recipe.biome.id}): {rocks.rocks.Count} rocks, {rocksHere} not in a stone of the biome; {cliffsHere} points of worked ground drawn as cliff");
+            unlookedRocks += rocksHere;
+            workedCliffs += cliffsHere;
+        }
+        Assert.That(unlookedRocks, Is.Zero, "rocks drawn in no stone of their biome");
+        Assert.That(workedCliffs, Is.Zero, "worked ground (a terrace's bank, a cut) drawn as a cliff");
     }
 
     [Test]

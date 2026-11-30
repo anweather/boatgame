@@ -31,6 +31,7 @@ public static class IslandRocks
         public readonly List<Rock> rocks = new();
         public Vector3[] verts, normals, farVerts, farNormals;
         public Color[] colors, farColors;
+        public Vector4[] looks, farLooks;
         public int[] tris, farTris;
     }
 
@@ -82,12 +83,14 @@ public static class IslandRocks
         made.tris = tris.ToArray();
         made.normals = FlatNormals(made.verts);
         made.colors = Colours(made.rocks, made.verts.Length);
+        made.looks = plan.made != null ? Looks(plan.made, made.rocks, made.verts.Length) : null;
         int far = 0;
         foreach (var r in made.rocks)
             if (r.size.x >= FarFrom) far += r.count;
         made.farVerts = new Vector3[far];
         made.farNormals = new Vector3[far];
         made.farColors = new Color[far];
+        made.farLooks = made.looks != null ? new Vector4[far] : null;
         made.farTris = new int[far];
         int at = 0;
         foreach (var r in made.rocks)
@@ -96,6 +99,7 @@ public static class IslandRocks
             System.Array.Copy(made.verts, r.first, made.farVerts, at, r.count);
             System.Array.Copy(made.normals, r.first, made.farNormals, at, r.count);
             System.Array.Copy(made.colors, r.first, made.farColors, at, r.count);
+            if (made.looks != null) System.Array.Copy(made.looks, r.first, made.farLooks, at, r.count);
             at += r.count;
         }
         for (int k = 0; k < far; k++) made.farTris[k] = k;
@@ -531,6 +535,18 @@ public static class IslandRocks
             normals[k] = normals[k + 1] = normals[k + 2] = nrm;
         }
         return normals;
+    }
+
+    static Vector4[] Looks(IMadeGround ground, List<Rock> rocks, int count)
+    {
+        var looks = new Vector4[count];
+        foreach (var r in rocks)
+        {
+            var c = ground.Stone(r.kind).linear;
+            var look = new Vector4(c.r, c.g, c.b, 1f);
+            for (int k = 0; k < r.count; k++) looks[r.first + k] = look;
+        }
+        return looks;
     }
 
     static Color[] Colours(List<Rock> rocks, int count)

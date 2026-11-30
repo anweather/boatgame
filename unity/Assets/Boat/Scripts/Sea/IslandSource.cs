@@ -31,6 +31,8 @@ public interface IMadeGround
 
     MadeLook GroundAt(Vector2 local);
 
+    Color Stone(IslandRocks.Kind kind);
+
     float Peak { get; }
 }
 

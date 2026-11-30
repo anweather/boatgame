@@ -41,6 +41,19 @@ public sealed class MadeGround : IMadeGround
 
     public Color LookAt(Vector2 local) => shape.recipe.biome.Look(shape.GroundAt(local)).colour;
 
+    public Color Stone(IslandRocks.Kind kind)
+    {
+        lock (stones)
+        {
+            if (stones.TryGetValue(kind, out var known)) return known;
+            var c = Natures.Of(shape.recipe.biome.id).RockOf(kind)?.colour ?? Look(MadeLook.Cliff);
+            stones[kind] = c;
+            return c;
+        }
+    }
+
+    readonly Dictionary<IslandRocks.Kind, Color> stones = new();
+
     public MadeLook GroundAt(Vector2 local)
     {
         float fx = (local.x + reach) / cell, fy = (local.y + reach) / cell;
@@ -165,6 +178,11 @@ public sealed class MadeGround : IMadeGround
                 {
                     float gx = heights[c + 1] - heights[c - 1], gz = heights[c + Wide] - heights[c - Wide];
                     g = shape.LandAt(p, h, Mathf.Sqrt(gx * gx + gz * gz) / (2f * cell), beaches[y * Tile + x]);
+                    if (g == IslandGround.Cliff && shape.Worked)
+                    {
+                        float bare = shape.UnworkedSlope(p, cell);
+                        if (bare <= IslandShape.CliffSlope) g = shape.LandAt(p, h, bare, beaches[y * Tile + x]);
+                    }
                 }
                 kinds[y * Tile + x] = (byte)g;
             }

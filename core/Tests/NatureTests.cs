@@ -6,6 +6,30 @@ using UnityEngine;
 public class NatureTests
 {
     [Test]
+    public void EveryKindOfRockIsAStoneOfItsBiome()
+    {
+        foreach (var b in Biomes.All)
+        {
+            var n = Natures.Of(b.id);
+            foreach (IslandRocks.Kind kind in System.Enum.GetValues(typeof(IslandRocks.Kind)))
+            {
+                var stone = n.RockOf(kind);
+                Assert.IsNotNull(stone, $"{b.id}: a stone for its {kind}");
+                Assert.IsFalse(Nature.Loose(stone), $"{b.id}: its {kind} is {stone.name}, which lies loose");
+                Assert.Contains(stone, n.stones, b.id);
+            }
+        }
+        var downs = Natures.Of("downs");
+        Assert.AreEqual("sarsen stones", downs.RockOf(IslandRocks.Kind.Boulder).name);
+        Assert.AreEqual("sarsen stones", downs.RockOf(IslandRocks.Kind.Outcrop).name);
+        Assert.AreEqual("flint nodules", downs.RockOf(IslandRocks.Kind.Scree).name);
+        Assert.AreEqual("shingle", downs.RockOf(IslandRocks.Kind.Stone).name);
+        Assert.AreEqual("chalk", downs.RockOf(IslandRocks.Kind.Block).name);
+        Assert.AreEqual("granite boulders", Natures.Of("pines").RockOf(IslandRocks.Kind.Boulder).name);
+        Assert.AreEqual("vertebra boulders", Natures.Of("whalefall").RockOf(IslandRocks.Kind.Boulder).name);
+    }
+
+    [Test]
     public void EveryBiomesPlantsGrowInLayersWithTheirPartners()
     {
         foreach (var b in Biomes.All)

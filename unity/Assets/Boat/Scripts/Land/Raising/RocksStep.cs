@@ -8,6 +8,7 @@ public sealed class RocksStep : RaisingStep
         public Mesh mesh, far;
         public MeshCollider collider;
         public GameObject part;
+        public MeshRenderer near, farPart;
     }
 
     public override int MakeOrder => 40;
@@ -24,17 +25,20 @@ public sealed class RocksStep : RaisingStep
         var rocks = g.rocks;
         if (rocks.rocks.Count == 0) return;
         var material = island.owner.material;
-        g.mesh = RaisedIsland.MakeMesh("Rocks", rocks.verts, rocks.normals, rocks.colors, rocks.tris);
+        g.mesh = RaisedIsland.MakeMesh("Rocks", rocks.verts, rocks.normals, rocks.colors, rocks.tris, rocks.looks);
         var near = RaisedIsland.Part(island.root.transform, "Rocks", g.mesh, material);
         g.part = near.gameObject;
+        g.near = near;
         island.near.Add(near);
         if (rocks.farVerts.Length > 0)
         {
-            g.far = RaisedIsland.MakeMesh("Rocks, far", rocks.farVerts, rocks.farNormals, rocks.farColors, rocks.farTris);
-            island.far.Add(RaisedIsland.Part(island.root.transform, "Rocks, far", g.far, material));
+            g.far = RaisedIsland.MakeMesh("Rocks, far", rocks.farVerts, rocks.farNormals, rocks.farColors, rocks.farTris, rocks.farLooks);
+            g.farPart = RaisedIsland.Part(island.root.transform, "Rocks, far", g.far, material);
+            island.far.Add(g.farPart);
         }
         rocks.verts = rocks.normals = rocks.farVerts = rocks.farNormals = null;
         rocks.colors = rocks.farColors = null;
+        rocks.looks = rocks.farLooks = null;
         rocks.tris = rocks.farTris = null;
     }
 

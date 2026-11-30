@@ -137,6 +137,54 @@ public sealed class Nature
 
     public Animal Animal(string name) => animals.Find(a => a.name == name);
 
+    readonly struct RockLike
+    {
+        public readonly StoneKind[] kinds;
+        public readonly StonePlace[] places;
+        public readonly bool placeFirst;
+
+        public RockLike(bool placeFirst, StonePlace[] places, params StoneKind[] kinds)
+        {
+            this.placeFirst = placeFirst;
+            this.places = places;
+            this.kinds = kinds;
+        }
+    }
+
+    static readonly RockLike[] rockLikes =
+    {
+        new(true, new[] { StonePlace.High, StonePlace.Everywhere, StonePlace.Low, StonePlace.Cliff }, StoneKind.Slabs, StoneKind.Boulders, StoneKind.Columns, StoneKind.Crystals, StoneKind.Ice, StoneKind.Glass, StoneKind.Bone),
+        new(false, new[] { StonePlace.Everywhere, StonePlace.High, StonePlace.Low, StonePlace.Cliff }, StoneKind.Boulders, StoneKind.Bone, StoneKind.Slabs, StoneKind.Columns, StoneKind.Glass, StoneKind.Crystals, StoneKind.Ice),
+        new(false, new[] { StonePlace.Low, StonePlace.High, StonePlace.Cliff, StonePlace.Everywhere, StonePlace.River, StonePlace.Beach }, StoneKind.Scree, StoneKind.Shingle, StoneKind.Pebbles, StoneKind.Glass, StoneKind.Crust, StoneKind.Boulders, StoneKind.Slabs, StoneKind.Bone),
+        new(false, new[] { StonePlace.Beach, StonePlace.River, StonePlace.Everywhere, StonePlace.Low, StonePlace.High, StonePlace.Cliff }, StoneKind.Shingle, StoneKind.Pebbles, StoneKind.Crust, StoneKind.Boulders, StoneKind.Bone, StoneKind.Scree, StoneKind.Slabs, StoneKind.Glass),
+        new(false, new[] { StonePlace.Cliff, StonePlace.High, StonePlace.Everywhere, StonePlace.Low }, StoneKind.Columns, StoneKind.Slabs, StoneKind.Crystals, StoneKind.Ice, StoneKind.Boulders, StoneKind.Glass, StoneKind.Bone),
+        new(false, new[] { StonePlace.Cliff, StonePlace.High, StonePlace.Everywhere, StonePlace.Low }, StoneKind.Slabs, StoneKind.Columns, StoneKind.Boulders, StoneKind.Crystals, StoneKind.Ice, StoneKind.Glass, StoneKind.Bone),
+    };
+
+    public static bool Loose(Stone s) => s.shape == StoneShape.Fine || s.kind == StoneKind.Sand || s.kind == StoneKind.Mud || s.kind == StoneKind.Earth;
+
+    public Stone RockOf(IslandRocks.Kind rock)
+    {
+        var like = rockLikes[(int)rock];
+        Stone best = null, any = null;
+        int bestScore = int.MaxValue;
+        foreach (var s in stones)
+        {
+            if (Loose(s)) continue;
+            any ??= s;
+            int kind = System.Array.IndexOf(like.kinds, s.kind), place = System.Array.IndexOf(like.places, s.place);
+            if (kind < 0) continue;
+            if (place < 0) place = like.places.Length;
+            int score = like.placeFirst ? place * 100 + kind : kind * 100 + place;
+            if (score < bestScore)
+            {
+                bestScore = score;
+                best = s;
+            }
+        }
+        return best ?? any;
+    }
+
     public static SiteSize RoomFor(BodySize body) => body switch
     {
         BodySize.Huge => SiteSize.Large,
