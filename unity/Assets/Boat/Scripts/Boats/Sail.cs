@@ -23,6 +23,7 @@ public class Sail
     public float lean;
     public float minBoom, maxBoom, normalCoefficient;
     public const float TackBy = 12f;
+    public const float Drives = 2f;
 
     /// <summary>How far the sheet lets the boom out (degrees from the centreline).</summary>
     public float sheet = 40f;
@@ -154,7 +155,8 @@ public class Sail
         float q = 0.5f * AirDensity * local.sqrMagnitude;
         Vector3 pushLocal = normal * (q * area * set * cn) + w * (q * area * set * 0.05f);
         Force = body.TransformDirection(pushLocal);
-        body.AddForceAtPosition(drivesAlong ? body.TransformDirection(new Vector3(0f, 0f, pushLocal.z)) : Force, at);
+        Vector3 driven = body.TransformDirection(new Vector3(0f, 0f, pushLocal.z * Drives));
+        body.AddForceAtPosition(drivesAlong ? driven : Force + driven - body.TransformDirection(new Vector3(0f, 0f, pushLocal.z)), at);
         if (drivesAlong && lean > 0f) body.AddForceAtPosition(body.TransformDirection(new Vector3(pushLocal.x * lean, 0f, 0f)), body.TransformPoint(new Vector3(0f, height, 0f)));
     }
 }

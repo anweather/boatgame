@@ -639,6 +639,33 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
 - **Netcode** holds a body kinematic until spawned: anything measured from a
   boat's body at startup must allow for it (`Boat.SetUpBody`).
 
+## Every boat about twice as fast (B362, the user: "About 2x faster")
+
+Two levers, the same in the core and in play: the water feels a hull's speed along her own line divided by
+`HullWater.Swiftness` (2): each wet piece's drag and suction take its flow with the part along her line halved, and the
+wave-making drag and the ship's speed wall read her Froude number at half her speed, so at twice her old speed the water
+holds her back as it did at her old speed; what holds her across her line (her faces across it, her lateral plane's fins,
+the rudder) is as it was, so her slide and her turn are not softened. Her oars keep up: `Oars` takes the design's
+`strokeSpeed`, `placePower` and `oarsFloor` times `Swiftness` (a blade sweeps twice as fast, the ship's station pulls
+with twice the power, every floor is twice the knots), and `Oars.RudderGrips` is 1.4 m/s (2.72 knots; 1.15 before), where
+her rudder hard over again turns her as hard as the station's oars. Her sails drive her harder along her line:
+`Sail.Drives` (2) times the part of a sail's push along her line (its push across her, which heels her and makes her slide,
+is as it was; `Sail.Force` is still the cloth's own push, which a sheet carries). `node tools/check/sailing.mjs speeds`:
+every boat 40 to 180 degrees off a fresh wind and rowed in a calm and into a fresh wind, before and after (2026-11-30):
+
+| boat | 40 | 60 | 90 | 135 | 180 | rowed, calm | rowed, fresh |
+|---|---|---|---|---|---|---|---|
+| the raft | 3.01, 4.73 | 3.01, 4.76 | 3.38, 6.60 | 4.28, 8.74 | 4.48, 8.64 | 2.86, 5.23 | 1.71, 3.05 |
+| the village canoe | 1.02, 3.55 | 2.17, 5.95 | 3.15, 7.84 | 3.74, 9.05 | 3.81, 7.92 | 4.07, 7.67 | 3.18, 5.45 |
+| the ship | 2.36, 3.36 | 4.31, 6.97 | 9.42, 14.18 | 8.98, 17.10 | 8.03, 14.13 | 4.68, 9.04 | 2.48, 4.63 |
+
+Heel unchanged (the raft 3.7 to 4.0 degrees on average, the ship 3.6 to 5.2), the raft's slide 33 degrees close-hauled as
+before. The ship's speed upwind and running gains least: upwind she is held by her slide, running by the wind she outruns.
+The passages to the first four cities (`dotnet run --project core/Islands -c Release -- winds 1 <folder> --speeds <file>`,
+the speeds from `passage 1 --speeds <file>`), hurried real minutes, the median of 32 departures, before and after: Rik by
+raft 58, 33 and by ship 40, 21; the second city 139, 79 and 80, 47; the third 203, 113 and 116, 70; the fourth 247, 136 and
+151, 87. The fair-weather paces the asks and the chart read (`BoatPace`) are as they were (the user's question).
+
 ## Seeing past the sail (B77)
 
 Aboard, the sail is drawn see-through in this player's own view where it is in

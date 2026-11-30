@@ -400,8 +400,9 @@ public static class WindsTool
     {
         bool currents = args[0] == "currents";
         int seed = args.Length > 1 ? int.Parse(args[1], Inv) : 1;
-        string folder = args.Length > 2 ? args[2] : currents ? "docs/design/studies/W15" : "docs/design/studies/W14";
-        string speeds = "docs/design/studies/W14/speeds-seed1.txt";
+        string folder = args.Length > 2 && args[2] != "--speeds" ? args[2] : currents ? "docs/design/studies/W15" : "docs/design/studies/W14";
+        int given = Array.IndexOf(args, "--speeds");
+        string speeds = given >= 0 && given + 1 < args.Length ? args[given + 1] : "docs/design/studies/W14/speeds-seed1.txt";
         var st = Make(seed, speeds);
         PrintWorld(st);
         var models = currents ? new[] { Today, Currents, Both } : new[] { Today, Belts };

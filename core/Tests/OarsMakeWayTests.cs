@@ -83,12 +83,12 @@ public class OarsMakeWayTests
             Assert.That(held.Force.z, Is.EqualTo(d.mass * Oars.FloorMost).Within(1e-2f * d.mass), $"{d.name}: held short, the crew dig in as hard as they can");
             Assert.That(Rowed(d, 1f, 1f, SeaWeather.Speeds[3]).Force.z, Is.EqualTo(held.Force.z).Within(1e-2f), $"{d.name}: as hard in a strong wind");
             Assert.That(Rowed(d, 1f, 1f, gale).Force.z, Is.EqualTo(0f), $"{d.name}: a gale, nothing");
-            Assert.That(Rowed(d, 1f, 1f, fresh, d.oarsFloor / Oars.Knots + 0.01f).Force.z, Is.EqualTo(0f), $"{d.name}: past her floor nothing");
+            Assert.That(Rowed(d, 1f, 1f, fresh, d.oarsFloor * HullWater.Swiftness / Oars.Knots + 0.01f).Force.z, Is.EqualTo(0f), $"{d.name}: past her floor nothing");
             Assert.That(Rowed(d, 1f, 1f, SeaWeather.Speeds[1]).Force.z, Is.EqualTo(0f), $"{d.name}: a light wind, nothing");
             Assert.That(Rowed(d, 1f, 1f, SeaWeather.Speeds[5]).Force.z, Is.EqualTo(0f), $"{d.name}: a storm, nothing");
             Assert.That(Rowed(d, 1f, -1f, fresh).Force.z, Is.EqualTo(0f), $"{d.name}: turning on the spot, nothing");
             Assert.That(Rowed(d, -1f, -1f, fresh).Force.z, Is.EqualTo(0f), $"{d.name}: backing, nothing");
-            Assert.That(Rowed(d, 0.5f, 0.5f, fresh, d.oarsFloor / Oars.Knots * 0.5f + 0.01f).Force.z, Is.EqualTo(0f), $"{d.name}: half ahead, half her floor");
+            Assert.That(Rowed(d, 0.5f, 0.5f, fresh, d.oarsFloor * HullWater.Swiftness / Oars.Knots * 0.5f + 0.01f).Force.z, Is.EqualTo(0f), $"{d.name}: half ahead, half her floor");
         }
         float halfway = SeaWeather.Speeds[3] + (SeaWeather.Speeds[4] - SeaWeather.Speeds[3]) * 0.5f;
         Assert.That(Oars.FloorStrength(halfway), Is.EqualTo(0.5f).Within(1e-5f), "half faded halfway from a strong wind to a gale");

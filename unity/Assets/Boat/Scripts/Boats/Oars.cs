@@ -32,16 +32,16 @@ public class Oars
     {
         rowers = d.rowers;
         push = d.pushPerRower;
-        strokeSpeed = d.strokeSpeed;
+        strokeSpeed = d.strokeSpeed * HullWater.Swiftness;
         period = d.strokePeriod;
         beam = d.beam * 0.5f;
         forward = 0f;
         blades = d.oarBlades ?? new Vector3[0];
         bladeArea = d.bladeArea;
         bladeHigh = d.bladeHigh;
-        placePower = d.placePower;
+        placePower = d.placePower * HullWater.Swiftness;
         wet = new float[blades.Length];
-        floor = d.oarsFloor / Knots;
+        floor = d.oarsFloor * HullWater.Swiftness / Knots;
     }
 
     public const float Knots = 1.94384f, FloorMost = 1f, WayTime = 1f, DigTime = 2f;
@@ -197,7 +197,7 @@ public class Oars
         return both > 0f ? Mathf.Abs(effort) / both * Mathf.Max(Mathf.Abs(port), Mathf.Abs(starboard)) : 0f;
     }
 
-    public const float RudderGrips = 1.15f;
+    public const float RudderGrips = 1.4f;
 
     public static float WheelShare(float speed) => 1f - Mathf.Clamp01(speed * speed / (RudderGrips * RudderGrips));
 

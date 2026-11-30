@@ -45,6 +45,7 @@ public sealed class HullWater
     public float planingDrag;
     public float speedWall;
     public const float WallSteepness = 24f;
+    public const float Swiftness = 2f;
 
     public float Submerged { get; private set; }
     public float WettedArea { get; private set; }
@@ -177,6 +178,7 @@ public sealed class HullWater
         Vector3 forceSum = Vector3.zero, torqueSum = Vector3.zero;
         for (int k = 0; k < 4; k++) TorqueByKind[k] = Vector3.zero;
         Vector3 waterSum = Vector3.zero;
+        Vector3 fwdAlong = body.Forward;
         foreach (var p in pieces)
         {
             Vector3 n = Vector3.Cross(p.b - p.a, p.c - p.a);
@@ -207,6 +209,7 @@ public sealed class HullWater
             }
 
             Vector3 v = pointVelocity - p.water;
+            v -= fwdAlong * (Vector3.Dot(v, fwdAlong) * (1f - 1f / Swiftness));
             float vm = v.magnitude;
             if (vm > 1e-4f)
             {
@@ -361,7 +364,7 @@ public sealed class HullWater
         Vector3 fwd = body.Forward;
         Vector3 v = body.Velocity - WaterVelocity;
         float along = Vector3.Dot(v, fwd);
-        float fn = Mathf.Abs(along) / Mathf.Sqrt(Gravity * waterlineLength);
+        float fn = Mathf.Abs(along) / Swiftness / Mathf.Sqrt(Gravity * waterlineLength);
         float x = fn / 0.4f;
         float share = waveDragAtHullSpeed * x * x * x * x * (x > 1f ? x : 1f);
         if (planingDrag > 0f) share = Mathf.Min(share, planingDrag);

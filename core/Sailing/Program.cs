@@ -54,8 +54,8 @@ if (args.Length > 0 && args[0] == "leg")
     Console.WriteLine(QuickRun.Cross(legSeed, legOut, legCraft, legWorld).line);
     return 0;
 }
-var known = new[] { "trip", "calm", "swell", "way", "cross", "roll", "ship", "course", "oars", "weather", "limit", "today", "lean", "warns", "seas", "old", "reach", "cone", "table", "hull", "crests", "storm", "wheel" };
-var asked = args.Length == 0 ? known.Where(k => k != "cross" && k != "roll" && k != "ship" && k != "course" && k != "oars" && k != "weather" && k != "limit" && k != "today" && k != "lean" && k != "warns" && k != "seas" && k != "old" && k != "reach" && k != "cone" && k != "table" && k != "hull" && k != "crests" && k != "storm" && k != "wheel").ToArray() : args;
+var known = new[] { "trip", "calm", "swell", "way", "cross", "roll", "ship", "course", "oars", "weather", "limit", "today", "lean", "warns", "seas", "old", "reach", "cone", "table", "hull", "crests", "storm", "wheel", "speeds" };
+var asked = args.Length == 0 ? known.Where(k => k != "cross" && k != "roll" && k != "ship" && k != "course" && k != "oars" && k != "weather" && k != "limit" && k != "today" && k != "lean" && k != "warns" && k != "seas" && k != "old" && k != "reach" && k != "cone" && k != "table" && k != "hull" && k != "crests" && k != "storm" && k != "wheel" && k != "speeds").ToArray() : args;
 QuickRun.OldWater = args.Contains("old");
 foreach (var a in asked)
     if (!known.Contains(a))
@@ -344,6 +344,22 @@ foreach (var a in asked)
                     int bb = b;
                     float oo = off;
                     jobs.Add(() => QuickRun.SailsAt(bb, oo).line);
+                }
+            break;
+        case "speeds":
+            for (int b = 0; b < QuickRun.SeaBoats.Length; b++)
+                foreach (float off in QuickRun.ReachOffs)
+                {
+                    int bb = b;
+                    float oo = off;
+                    jobs.Add(() => QuickRun.SailsAt(bb, oo).line);
+                }
+            foreach (var o in QuickRun.AllOared)
+                foreach (float wind in new[] { 0f, 2f })
+                {
+                    var oo = o;
+                    float ww = wind;
+                    jobs.Add(() => QuickRun.RowedStraightIntoTheWind(oo, ww, oo == QuickRun.Oared.Ship ? QuickRun.ShipCrew : 1).line);
                 }
             break;
         case "crests":
