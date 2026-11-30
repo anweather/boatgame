@@ -133,8 +133,11 @@ All ADRs are in `docs/design/adr/` (index `docs/design/DECISIONS.md`). The ones 
   city's merge): the 5e game's chemistry core read only in `packages/com.anweather.chemistry-core` (its README), its
   rules in `unity/Assets/StreamingAssets/Chemistry` with every chance counted and the patches' materials as kinds of
   their own (a fire crossing ground at the patches' metres a second), the meteor spell taken, tested in the core
-  (`core/Tests.Chemistry`). Not yet in Unity or in play; the valley island, how the rules meet the patches, and
-  meteors into the sea and onto boats come after.
+  (`core/Tests.Chemistry`); a meteor's strike past the cells (into the sea, from a boat, onto a boat from the land or
+  another boat) as plain data in the module `strike` (`Scripts/Strike/`: a splash, steam and a ring wave in the sea,
+  heat and a blow on a boat's patches, the cells handed to the core's cast). Not yet in Unity or in play; the valley
+  island, how the rules meet the patches, and the strike's Unity side (the wave bank taking the ring, the patches the
+  heat, a hand aiming it) come after.
 - **The Mac is paused** by the user (moved to another project); no Mac batch until the user says.
 
 ## Baselines not yet set

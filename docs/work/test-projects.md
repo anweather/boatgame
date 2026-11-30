@@ -43,7 +43,7 @@ each other in a ring, so a project for any of them, or for one that uses any of 
 | Project | Files | Compiles | Beyond the map, and why |
 |---|---|---|---|
 | World | 3 | world | none |
-| Chemistry | 1 | world, and the piece's own projects | world: every project builds on it; the piece uses none |
+| Chemistry | 2 | world strike, and the piece's own projects | world: every project builds on it; the piece uses none; strike: `MeteorStrikeTests`, the meteor's strike proved beside the piece's own cast |
 | Goals | 1 | goals world | none |
 | Sound | 2 | sound world | none |
 | Net | 1 | net world | none |

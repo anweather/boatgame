@@ -32,9 +32,19 @@ piece, its rules and their tests in the core (task branch `task/X21-the-chemistr
     separately.
   - **Meteors** (the user, 2026-11-29: "I want meteors. I also want to be able to cast a meteor into the ocean. And
     from a boat. And onto a boat from the land or from another boat."). The meteor spell and its rules are taken, and a
-    meteor on the cells burns as any fire does, counted. The four cases past the cells (into the sea, from a boat, onto
-    a boat from the land or from another boat) are the user's wish and wait on the cells meeting the sea and the
-    patches; the piece's README lists what each needs.
+    meteor on the cells burns as any fire does, counted. **The strike past the cells** (the user chose "Boat core, no
+    Unity" to start) is the game's module `strike` (`unity/Assets/Boat/Scripts/Strike/`, using no other module), plain
+    sums proved in the core (`MeteorStrikeTests`): a cast's aim is a point in the world, the rock falls onto it the
+    spell's fall after the cast (11 ticks), an aim past the reach falls short at the reach, and what lies there at the
+    landing tick (asked of the host) decides: a boat that holds the point (the caster's own if she sailed under it),
+    else the cells (handed to the core's own cast, unchanged) or the sea (a splash, steam and a **ring wave** one 12 m
+    wave long, its ring at the deep-water group speed, 2.16 m/s). Every boat inside the burst takes its heat on each
+    patch it covers, the spell's power as the core's heat for 20 s at the patches' 10 to the core's 1 (600 at the
+    middle, 90 at the edge), and a blow. Its numbers are the game's own `strikes.json` beside the six rule files. The
+    ring is whole-number sums of the strike and the files, so every peer that is sent the strike has the same ring; the
+    strike itself is resolved by the wave master of the domain where it lands (D19), because which boat it hits is
+    that master's. Not built: the Unity side (the wave bank taking the ring, the patches the heat, the hand that aims
+    it); the piece's README lists it.
 - **No hidden rolls (D2, D23).** `sim.json`'s `chance` is `counted` for every site: a chance adds up, place by place,
   until it happens, so the same start gives the same fire every time, on every machine and thread. The dice' stream is
   never drawn (its state is unchanged after five minutes of a meadow fire). What still is not a count: a roll gives the

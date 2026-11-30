@@ -27,7 +27,7 @@ the core goes to the 5e game, is tagged there, and comes back by a sync.
 
 `core/ChemLand/ChemLand.csproj` and `core/Chemistry/Chemistry.csproj` build the two assemblies from these files with
 Newtonsoft.Json alone; `core/Tests.Chemistry` runs `core/Tests/ChemistryTests.cs` on the game's rules
-(`dotnet test core/Tests.Chemistry`, 8 tests in about 7 s): the rules load and pass the core's own check; every
+(`dotnet test core/Tests.Chemistry`, 22 tests in about 8 s, the meteor's strike past the cells among them, below): the rules load and pass the core's own check; every
 chance site is counted, and five minutes of a meadow fire leave the dice' stream untouched; 96 m of meadow (64 by 64
 cells) lit at its middle gives the same hash twice and on another thread (kept at tick 600); a meteor cast on the
 meadow lights a fire that spreads past its burst, the same hash twice (kept at tick 600); each patch material's
@@ -100,19 +100,70 @@ each site is answered:
 
 - **Spells' inputs:** the spells are in the rules, but nothing casts one; when it comes, a spell is cast by what a hand
   holds (D7).
-- **Meteors past the cells** (the user, 2026-11-29: "I want meteors. I also want to be able to cast a meteor into the
-  ocean. And from a boat. And onto a boat from the land or from another boat."). A meteor on the cells works now (the
-  weather's, or a cast: `AMeteorOnTheMeadowLightsAFireThatSpreadsTheSameTwice`). Each of the four cases is a
-  requirement on how the cells meet the sea and the patches:
+- **Meteors past the cells: the strike is built, in the core; the Unity side is not** (the user, 2026-11-29: "I want
+  meteors. I also want to be able to cast a meteor into the ocean. And from a boat. And onto a boat from the land or
+  from another boat."; into the sea: "Splash, steam and a wave"). A meteor on the cells works (the weather's, or a
+  cast: `AMeteorOnTheMeadowLightsAFireThatSpreadsTheSameTwice`). Past them, the game's module `strike`
+  (`unity/Assets/Boat/Scripts/Strike/`, plain C# using no other module and no Chem type; the core builds it with
+  `core/World`, `core/Tests/MeteorStrikeTests.cs` proves it in `core/Tests.Chemistry`) resolves a cast as plain data:
+  - **The cast** (`MeteorCast`): the caster's point, an aim point fixed in the world, the tick, the charge. The rock
+    falls from the sky onto the aim the spell's fall after the cast (`meteors.fallTicks` in `sim.json`, 11 ticks,
+    1.83 s), so the deck's motion does not carry it: a moving deck only changes where the boats are when it lands. An
+    aim past the reach (`strikes.json`, 60 m) **falls short**, at the reach along the line to it.
+  - **What lies there** (`IStrikeTargets`, the host's, faked in the tests): asked at the landing point and tick, a
+    boat that holds the point (`IStruckBoat.Holds`) first, the caster's own included, so a caster who sails under
+    their own aim is hit; else the ground, `StrikeGround.Cells(x, y)` or `StrikeGround.Sea` (the host decides; the
+    isle's looks would answer for the valley isle). A boat is a minimal face: her id, whether a point is on her, and
+    each patch's place in the world at a tick (not D38's code).
+  - **What it does** (`MeteorStrike.Resolve`):
 
-  | Case | A target outside the cells | What it does there | Its heat on a boat's patches | Cast from a moving deck |
-  |---|---|---|---|---|
-  | Into the ocean | the sea, which is not the cells' (the boats' waves and surf) | a splash, steam where it lands and a ring wave through the sea that rocks and can swamp boats near it (the user, 2026-11-29: "Splash, steam and a wave"); the wave needs the sea's wave bank to take a push at a point | none, unless a boat is within its burst | if cast from a boat, as below |
-  | From a boat | wherever it is aimed: cells, the sea or a boat | as for that target | the caster's own boat if it falls short | the hand that holds the spell aims from the deck as it moves (D7: no new button); the aim fixed in the world, not the deck |
-  | Onto a boat, from the land | a boat's patches | its burst on the patches it covers | the burst's heat put on each patch it covers (`Heat` or `Light`), its push on the boat as a blow | from the ground: the core's own cast |
-  | Onto a boat, from another boat | a boat's patches | as from the land | as from the land | as from a boat |
+    | Case | Lands on | What it gives |
+    |---|---|---|
+    | Into the ocean (from the land or a boat) | the sea | a `Splash` (the burst's 6.75 m, 8 m high, 2.5 s), a `SteamPuff` (81 cells of the core's steam at level 2, for 20 s) and a `RingWave` |
+    | From a boat | wherever the aim lies at the landing tick | as for that target; the caster's own boat if she is under it |
+    | Onto a boat, from the land | that boat's patches | the burst's heat on each patch it covers, and a `Blow`; no ring |
+    | Onto a boat, from another boat | that boat's patches | as from the land |
+    | On the cells | the chemistry cells | `CellsCast`: the spell, the cell, dir 0, the charge and the landing tick, for the core's own `Cast(new CastCommand(...))`, unchanged (the same hash as the core's cast at that tick) |
 
-  All four need the cells to meet the sea and the patches (below), and the host to run both.
+    In every case each boat with patches inside the burst takes its heat and a blow, so a near miss in the sea still
+    scorches a boat's near end.
+  - **The burst on the patches:** a circle as wide as the core's 9 by 9 cell square, (radius + charge - 1 + 0.5) cells
+    of 1.5 m (6.75 m). A patch d metres from its middle takes `power x charge x 10 x heatSeconds x (1 - (1 - edgeShare)
+    d / R)` of the patches' heat at once (a `Heat(i, amount)` each): the spell's power held as the core's heat for 20 s,
+    the patches taking the core's heat 1 as 10 of theirs a second (the materials' conversion above). The meteor's power
+    3 gives 600 at the middle (more than any patch material's catch heat, mast timber's 140 the most) and 90 at the
+    edge (edgeShare 0.15: canvas, thatch, woven wall and tarred plank catch there, a plank only smokes). The **blow** is
+    an impulse at the covered patch nearest the middle: push 4 x charge x 500 N s, falling to a quarter at the edge,
+    straight down at the middle and outward at the edge (2,000 N s at the middle, about 5 m/s to a 400 kg raft).
+  - **The ring wave** (`RingWave`): one wave of 12 m, by deep-water physics for its length: its crests at the phase
+    speed sqrt(g L / 2 pi) = 4.33 m/s (a period of 2.77 s), the ring itself, where the water rises, at the group
+    speed, half that, 2.16 m/s (0.36 m a tick). It is 1.5 wave lengths wide (18 m, 8.3 s to go by a boat), starts at
+    the burst's edge 1.2 m high, falls as one over the square root of how far it has gone and fades by e every 40 s,
+    and is over when its crest would be under 2 cm (95 s, 221 m out). Highest crest: 0.96 m at 10 m, 0.61 at 20, 0.32
+    at 40, 0.21 at 60, 0.10 at 100. `HeightAt(x, z, tick)` is whole-number sums (millimetres, micrometres, turns and
+    shares in 2^30ths; only its start is worked in double, by + - * / and sqrt, which every machine rounds alike), so a
+    cast gives the same heights to the micrometre on every machine and thread (a kept hash, `RingGolden`).
+  - **The same on every peer (D19):** the ring, the splash and the steam are pure sums of the resolved strike (its
+    landing point and tick, the charge) and the rules' files, with no clock, no seed and no draw: every peer that has
+    the strike has them to the micrometre. Which target it hit depends on where the boats are at the landing tick, so
+    the strike is resolved once, by the wave master of the domain where it lands (the host for the patches, D38), and
+    the strike (where, when, on what) is what is sent; each peer then adds the same ring to its own sea. Two masters'
+    boats differ a little before they meet (D19's drift); the ring does not.
+  - **No draw:** nothing in the strike rolls, and a strike on the cells handed to the core leaves the dice' stream
+    untouched (`RngState` the seed, 600 ticks on).
+  - **The numbers are data:** `unity/Assets/StreamingAssets/Chemistry/strikes.json`, the game's own file beside the
+    six (`StrikeRules`: every number required, a name it does not know or a number out of its range is a fault). The
+    meteor's radius, power, push and fall are the spell's (`spells.json`, `sim.json`), given to the strike by the host
+    as a `StrikeSpell`. The reach and the burst's heat would belong to the spell, but the piece's rules are the 5e
+    game's, read only, so they are the game's own here until a 5e tag takes them.
+  - **What the Unity side must still do:** the wave bank takes the ring (`SeaWaves.Sample` and the shader add each live
+    ring's `HeightAt` and its water's motion; the bank's waves are plane waves, so a ring is a few uniforms of its own,
+    dropped at `EndTick`, not a bank wave), and the boats float on it; the patches take the heat (`Patches.Heat(i,
+    amount)` for each `PatchHeat`, in D38's units) and the hull takes the `Blow` at its point; the splash and steam are
+    drawn (`Wake.Splash` for the rings and foam, a steam puff); the cells take the `CellsCast` at its tick; a hand
+    holding the spell aims it (D7: no new button), the aim a point in the world where the look meets the sea or the
+    ground; the strike is sent to every peer (above); and harm by sight (D24): the rock falling for its 1.83 s is the
+    sign, seen before it lands.
 - **The valley island:** the 5e valley as an island, made through the island maker (a PC round, after these rules).
 - **Meeting the patches** (asked separately). What would be asked:
   1. Do the patches stay on things and the cells on the ground, linked where they touch (a hut on the ground, a
@@ -127,4 +178,5 @@ each site is answered:
      equal by a test on each side?
   6. What the core lacks that the patches have: drying by kind, cooling, "soaked never catches", the signs of smoke
      and scorch before a flame. Asked of the 5e game, or done on the game's side of the seam?
-  7. A meteor's target outside the cells (above): the sea and a boat's patches.
+  7. A meteor's target outside the cells: built as data in the core (above, the strike); what waits is the Unity side,
+     the wave bank taking the ring and the patches taking the heat and the blow, aimed by what a hand holds.

@@ -606,6 +606,14 @@ and the sailing word follows once in brackets.
 : Esc or Start: go on, play together, save, load, settings, keys, quit. The
   one place the game puts words on the screen, and few of them.
 
+**Meteor strike** (a strike), its **burst** and **blow**
+: Where a cast meteor lands and what it does there, past the chemistry cells (D41, the module `strike`): the rock falls
+  from the sky onto a point fixed in the world, and what lies there when it lands decides, a boat (the caster's own if
+  she sailed under it), the chemistry cells (the core's own meteor) or the sea (a splash, steam and a **ring wave**).
+  An aim past the reach **falls short**, at the reach. The **burst** is the circle it fills with heat, 6.75 m across
+  its middle for a meteor; every patch inside it takes heat, the most at the middle. The **blow** is the burst's push
+  on a boat, an impulse at the patch nearest the middle: down through her at the middle, outward at the edge.
+
 **Moon** and **small moon**
 : The moon goes round in a month of 8 days and shows its phase. It has a
   small moon of its own that goes round it in 2.6 days (D15).
@@ -730,6 +738,11 @@ and the sailing word follows once in brackets.
   jump, the water or the air stand you up. Seen by every player; a crew
   sitting or lying low steadies a raft a little. Crouched or sitting on sand and
   looking down at it, you are **down at the sand** (B216).
+
+**Ring wave**
+: The wave a meteor sends through the sea from where it lands (D41): a ring one wave long moving out at the speed deep
+  water carries that wave's energy (half its crests' speed), lower the farther it has gone and fading, until it is
+  under 2 cm. Not a wave of the **wave set**: it is added to the sea where it runs and is gone after it.
 
 **River**
 : Water from an island's high ground to the sea, its bed cut a little into the ground (D35); where it falls, a
