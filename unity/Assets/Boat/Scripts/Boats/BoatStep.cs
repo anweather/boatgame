@@ -159,7 +159,7 @@ public sealed class BoatStep
         Motor.Apply(body, seaHeightAt, Rudder.angle);
         var wind = windAt(body.Position);
         Windage(design, wind);
-        if (!(blades && PortsShut)) Oars.HoldFloor(body, WaterlineOf(design), hull.WaterVelocity, wind, dt);
+        Oars.HoldFloor(body, WaterlineOf(design), hull.WaterVelocity, wind, dt);
         float pushed = 0f;
         foreach (var s in Sails)
         {

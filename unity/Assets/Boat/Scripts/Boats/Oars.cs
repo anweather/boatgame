@@ -10,7 +10,7 @@ using UnityEngine;
 // On the ship the wheel steers the oars while she is rowed slower than her rudder grips (B343): its turn holds, then
 // backs, the oars on the side the bow turns toward, fading out as she gathers way; a rower's strength goes into the oars he works.
 // Her rowing station commands every oar she has (B349): manned, all of them pull with the station's whole power, whoever sits there.
-// Oars always make way (B354): rowed ahead into any wind from fresh to strong, the crew dig in and pull her up to her floor, never past it; past a strong wind it fades, and into a gale they make none; across and before a gale she rows and turns as she did before B354 (B357).
+// Oars always make way (B354): rowed ahead into any wind from fresh to strong, the crew dig in and pull her up to her floor, never past it; past a strong wind it fades, and into a gale they make none; across and before a gale she rows and turns as she did before B354 (B357). The ship's crew dig in with her oar ports shut as with them open (B358).
 public class Oars
 {
     public const float PoleReach = 1.6f, PoleBy = 3f, PoleSpeed = 1.2f;

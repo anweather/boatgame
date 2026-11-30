@@ -34,7 +34,7 @@ public class OarsMakeWayTests
             string said = $"{QuickRun.Name(r.boat)} at wind level {r.w}";
             float calm = Before.First(b => b.boat == r.boat).knots[0];
             if (r.w <= 1) Assert.That(knots, Is.EqualTo(r.was).Within(0.05f), $"{said}: as before");
-            if (r.w == 2) Assert.GreaterOrEqual(knots, floor - FloorWithin, $"{said}: her floor");
+            if (r.w == 2 || r.w == 3) Assert.GreaterOrEqual(knots, floor - FloorWithin, $"{said}: her floor");
             if (r.w >= 4) Assert.LessOrEqual(knots, 0f, $"{said}: no way into a gale");
             if (r.w == 2 || r.w == 3) Assert.GreaterOrEqual(knots, r.was - 0.05f, $"{said}: never less than before");
             if (r.w == 2 || r.w == 3) Assert.Less(knots, calm, $"{said}: never more than her way in a calm");

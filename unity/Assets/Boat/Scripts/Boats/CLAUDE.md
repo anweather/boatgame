@@ -290,7 +290,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   and the dugout's rowing in a calm (2.703 and 4.416 knots) as they were.
 - **Oars always make way (B354, the user's rule, 2026-11-29, `docs/work/RULINGS.md` "Rowing into the wind"):** a boat
   rowed ahead makes at least her floor (`BoatDesign.oarsFloor`, knots) through the water whatever the wind, from fresh to
-  a gale. `Oars.HoldFloor` (from `BoatStep`, after her windage; not with the ship's ports shut) reads her way through the
+  a gale. `Oars.HoldFloor` (from `BoatStep`, after her windage; with the ship's ports shut too, B358) reads her way through the
   water along her heading averaged over `WayTime` (1 s, so a wave's surge does not count) and, while she is short of the
   floor, the crew dig in: a pull forward at her oars (the raft's and the canoe's two sides at the waterline, the ship's
   each side's blades' middle), shared between the sides as each pulls (a side backed or held gets none, so the hands'
@@ -309,7 +309,12 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   within 10 degrees): across 1.20, -2.68 (the canoe knocked round) and 1.84; before 4.69, 5.77, 8.15 (the ship turned in
   128 s). A bow-wind fade (the floor fading with the wind against her bow only) was tried and dropped: knocked off her
   head she found her floor again and made 0.75 (canoe) and 0.36 (ship) knots into a gale. Into a strong wind the ship
-  makes 1.56 knots on this branch, under her floor of 2 (2.23 in B354's table), as before B357.
+  made 1.56 knots after B357, under her floor of 2 (2.23 in B354's table): **B358** found her oar ports shut 11 per cent
+  of that run (the sea at a port shuts them, `PortsOpenAfter` 6 s clear opens them) and the floor skipped while they
+  were, so each spell she fell off and dug back up only to the floor. The floor now holds whether they are shut or not
+  (the oars' own push already did, `Oars.Apply`): into a strong wind 2.15 knots (Way through the water 2.06), the other
+  levels as before (4.68, 4.10, 2.51; a gale -1.36, a storm -2.13); the raft and the canoe have no ports and are unchanged.
+  `OarsMakeWayTests` now holds every boat to her floor into a strong wind as into a fresh one.
   `OarsMakeWayTests.InAGaleSheStillTurnsAndMakesWayAcrossAndBeforeIt` (long). The floors, about half to two thirds of each boat's way in a calm, a
   pace that gets somewhere without rivalling a sail: the raft 1.5 knots (a calm 2.9), the canoe 2.5 (4.1), the ship 2
   (4.7; she is the sailing boat). **The canoe's paddles are manned by her crew (`BoatDesign.crewedOars`, the canoe
