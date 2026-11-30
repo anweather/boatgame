@@ -5,6 +5,7 @@
   <Import Project="../Tests.props" />
   <ItemGroup>
     <BoatModule Include="world" Why="every test project builds on world (Tests.props); the piece itself uses no game code" />
+    <BoatModule Include="strike" Why="a meteor's strike past the cells (MeteorStrikeTests) is proved beside the piece's own meteor cast" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../Chemistry/Chemistry.csproj" />

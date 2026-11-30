@@ -1,0 +1,164 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+
+// The numbers of a meteor's strike past the chemistry cells (D41), read from strikes.json beside the chemistry rules (StreamingAssets/Chemistry): how far a cast reaches, the burst's heat and blow on a boat's patches, the splash, the steam and the ring wave in the sea. Every number is the file's: one missing, one the rules do not know, or one out of its range is a fault. The meteor's own numbers (its radius, power, push and fall) are the spell's, in the chemistry rules (StrikeSpell).
+public sealed class StrikeRules
+{
+    public const string FileName = "strikes.json";
+
+    public double CellMetres { get; private set; }
+    public double PatchHeatPerCoreHeat { get; private set; }
+    public double Reach { get; private set; }
+    public double BurstHeatSeconds { get; private set; }
+    public double BurstEdgeShare { get; private set; }
+    public double BlowPerPush { get; private set; }
+    public double BlowEdgeShare { get; private set; }
+    public double SplashHeight { get; private set; }
+    public double SplashSeconds { get; private set; }
+    public double SteamLevel { get; private set; }
+    public double SteamSeconds { get; private set; }
+    public double WaveHeight { get; private set; }
+    public double WaveLength { get; private set; }
+    public double WaveRingLengths { get; private set; }
+    public double WaveFadeSeconds { get; private set; }
+    public double WaveEndsBelow { get; private set; }
+
+    sealed class Row
+    {
+        public string Path;
+        public double Least, Most;
+        public Action<StrikeRules, double> Put;
+    }
+
+    static readonly Row[] Rows =
+    {
+        new Row { Path = "cellMetres", Least = 0.01, Most = 100, Put = (r, v) => r.CellMetres = v },
+        new Row { Path = "patchHeatPerCoreHeat", Least = 0.001, Most = 1e6, Put = (r, v) => r.PatchHeatPerCoreHeat = v },
+        new Row { Path = "reach", Least = 1, Most = 10000, Put = (r, v) => r.Reach = v },
+        new Row { Path = "burst.heatSeconds", Least = 0.01, Most = 3600, Put = (r, v) => r.BurstHeatSeconds = v },
+        new Row { Path = "burst.edgeShare", Least = 0, Most = 1, Put = (r, v) => r.BurstEdgeShare = v },
+        new Row { Path = "blow.perPush", Least = 0, Most = 1e7, Put = (r, v) => r.BlowPerPush = v },
+        new Row { Path = "blow.edgeShare", Least = 0, Most = 1, Put = (r, v) => r.BlowEdgeShare = v },
+        new Row { Path = "splash.height", Least = 0, Most = 1000, Put = (r, v) => r.SplashHeight = v },
+        new Row { Path = "splash.seconds", Least = 0.01, Most = 3600, Put = (r, v) => r.SplashSeconds = v },
+        new Row { Path = "steam.level", Least = 0, Most = 1000, Put = (r, v) => r.SteamLevel = v },
+        new Row { Path = "steam.seconds", Least = 0.01, Most = 3600, Put = (r, v) => r.SteamSeconds = v },
+        new Row { Path = "wave.height", Least = 0, Most = 100, Put = (r, v) => r.WaveHeight = v },
+        new Row { Path = "wave.length", Least = 0.5, Most = 1000, Put = (r, v) => r.WaveLength = v },
+        new Row { Path = "wave.ringLengths", Least = 0.25, Most = 20, Put = (r, v) => r.WaveRingLengths = v },
+        new Row { Path = "wave.fadeSeconds", Least = 0.1, Most = 36000, Put = (r, v) => r.WaveFadeSeconds = v },
+        new Row { Path = "wave.endsBelow", Least = 0.000001, Most = 100, Put = (r, v) => r.WaveEndsBelow = v },
+    };
+
+    public static IEnumerable<string> Names
+    {
+        get
+        {
+            foreach (var row in Rows) yield return row.Path;
+        }
+    }
+
+    public static StrikeRules FromJson(string text)
+    {
+        var numbers = new Dictionary<string, double>();
+        foreach (var (path, v) in StrikeJson.Numbers(text))
+        {
+            if (numbers.ContainsKey(path)) throw new FormatException($"{FileName}: {path} is given twice");
+            numbers[path] = v;
+        }
+        var rules = new StrikeRules();
+        var known = new HashSet<string>();
+        foreach (var row in Rows)
+        {
+            known.Add(row.Path);
+            if (!numbers.TryGetValue(row.Path, out double v)) throw new FormatException($"{FileName}: {row.Path} is missing");
+            if (double.IsNaN(v) || v < row.Least || v > row.Most) throw new FormatException($"{FileName}: {row.Path} is {v.ToString(CultureInfo.InvariantCulture)}, not between {row.Least.ToString(CultureInfo.InvariantCulture)} and {row.Most.ToString(CultureInfo.InvariantCulture)}");
+            row.Put(rules, v);
+        }
+        foreach (var path in numbers.Keys)
+            if (!known.Contains(path)) throw new FormatException($"{FileName}: {path} is not a number the strike knows");
+        return rules;
+    }
+}
+
+public static class StrikeJson
+{
+    public static List<(string path, double value)> Numbers(string text)
+    {
+        var output = new List<(string, double)>();
+        int at = 0;
+        Space(text, ref at);
+        Object(text, ref at, "", output);
+        Space(text, ref at);
+        if (at != text.Length) throw Fault(text, at, "text after the end");
+        return output;
+    }
+
+    static void Object(string text, ref int at, string prefix, List<(string, double)> output)
+    {
+        Expect(text, ref at, '{');
+        Space(text, ref at);
+        if (Peek(text, at) == '}')
+        {
+            at++;
+            return;
+        }
+        while (true)
+        {
+            Space(text, ref at);
+            string key = Key(text, ref at);
+            Space(text, ref at);
+            Expect(text, ref at, ':');
+            Space(text, ref at);
+            string path = prefix.Length == 0 ? key : prefix + "." + key;
+            if (Peek(text, at) == '{') Object(text, ref at, path, output);
+            else output.Add((path, Number(text, ref at)));
+            Space(text, ref at);
+            char next = Peek(text, at);
+            at++;
+            if (next == '}') return;
+            if (next != ',') throw Fault(text, at - 1, "a ',' or '}'");
+        }
+    }
+
+    static string Key(string text, ref int at)
+    {
+        Expect(text, ref at, '"');
+        int start = at;
+        while (at < text.Length && text[at] != '"')
+        {
+            if (text[at] == '\\') throw Fault(text, at, "a plain key");
+            at++;
+        }
+        if (at >= text.Length) throw Fault(text, at, "the key's closing '\"'");
+        string key = text.Substring(start, at - start);
+        at++;
+        return key;
+    }
+
+    static double Number(string text, ref int at)
+    {
+        int start = at;
+        while (at < text.Length && "+-0123456789.eE".IndexOf(text[at]) >= 0) at++;
+        if (start == at || !double.TryParse(text.Substring(start, at - start), NumberStyles.Float, CultureInfo.InvariantCulture, out double v))
+            throw Fault(text, start, "a number or an object");
+        return v;
+    }
+
+    static char Peek(string text, int at) => at < text.Length ? text[at] : '\0';
+
+    static void Expect(string text, ref int at, char c)
+    {
+        if (Peek(text, at) != c) throw Fault(text, at, $"'{c}'");
+        at++;
+    }
+
+    static void Space(string text, ref int at)
+    {
+        while (at < text.Length && char.IsWhiteSpace(text[at])) at++;
+    }
+
+    static FormatException Fault(string text, int at, string wanted) =>
+        new FormatException($"{StrikeRules.FileName}: {wanted} at character {at}");
+}

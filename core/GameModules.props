@@ -20,6 +20,10 @@
     <GameModuleFile Include="$(Game)Sea/PaceRecord.cs"                               Module="world" />
     <GameModuleFile Include="$(Game)Sea/Seeded.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)Sea/World.cs"                                    Module="world" />
+    <GameModuleFile Include="$(Game)Strike/MeteorStrike.cs"                          Module="strike" />
+    <GameModuleFile Include="$(Game)Strike/RingWave.cs"                              Module="strike" />
+    <GameModuleFile Include="$(Game)Strike/StrikeRules.cs"                           Module="strike" />
+    <GameModuleFile Include="$(Game)Strike/StrikeTargets.cs"                         Module="strike" />
     <GameModuleFile Include="$(Game)Sea/BeachPlants.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)Sea/ForestTrees.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)Sea/HillPath.cs"                                 Module="landplan" />

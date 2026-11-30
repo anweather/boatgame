@@ -71,7 +71,7 @@ public class ChemistryTests
     [Test, Category("Smoke")]
     public void TheRulesLoadAndPassTheCoresOwnCheck()
     {
-        Assert.That(Directory.GetFiles(RulesFolder(), "*.json").Select(Path.GetFileName).OrderBy(f => f), Is.EqualTo(RuleFiles.OrderBy(f => f)));
+        Assert.That(Directory.GetFiles(RulesFolder(), "*.json").Select(Path.GetFileName).OrderBy(f => f), Is.EqualTo(RuleFiles.Append(StrikeRules.FileName).OrderBy(f => f)), "the six rule files and the game's own strikes.json");
         Assert.DoesNotThrow(() => TheRules().WithMods(Array.Empty<ModPatch>()));
         foreach (var m in FromPatches) Assert.That(TheRules().Terrain.ContainsKey(m.Kind), m.Kind);
     }

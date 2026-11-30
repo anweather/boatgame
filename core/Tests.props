@@ -23,6 +23,7 @@
     <BoatTest Include="$(CoreTests)SeededTests.cs" Project="world" />
     <BoatTest Include="$(CoreTests)UnityMathTests.cs" Project="world" />
     <BoatTest Include="$(CoreTests)ChemistryTests.cs" Project="chemistry" />
+    <BoatTest Include="$(CoreTests)MeteorStrikeTests.cs" Project="chemistry" Why="the strike is proved on the piece's own meteor: its numbers from the chemistry rules, its cells handed to the core's cast" />
     <BoatTest Include="$(EditorTests)BeachPlantTests.cs" Project="landplan" />
     <BoatTest Include="$(EditorTests)ForestIslandTests.cs" Project="landplan" />
     <BoatTest Include="$(CoreTests)ForestKindsTests.cs" Project="landplan" />
