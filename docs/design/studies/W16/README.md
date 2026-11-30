@@ -6,7 +6,7 @@ including home, strength and width behind the pace's settings. W16 puts them int
 breezes on top. The breezes reach 6 km out (`breezeKm`, 3 before). The how is in `unity/docs/weather-and-storms.md`
 ("The wind belts"); the class is `unity/Assets/Boat/Scripts/Sea/WindBelts.cs`.
 
-Printed by one tool line, on this branch with .NET alone (19 minutes on 4 cores):
+Printed by one tool line, on this branch with .NET alone (12 minutes on 4 cores):
 
 ```
 dotnet run --project core/Islands -c Release -- winds 1 docs/design/studies/W16
@@ -25,14 +25,14 @@ Hurried by C70's rules, as W14 (checked: printed by the tool; the minutes inferr
 
 | # | boat | before W16 | W14's belts (the study) | in play (W16) | range in play | plain world h, in play |
 |---|---|---|---|---|---|---|
-| 1 (Rik) | the raft | 85 | 41 | **57** | 50 to 65 | 6.5 |
-| | the ship | 43 | 23 | **36** | 25 to 40 | 4.0 |
-| 2 | the raft | 185 | 108 | **140** | 132 to 143 | 16.6 |
-| | the ship | 102 | 58 | **74** | 69 to 80 | 8.3 |
-| 3 | the raft | 180 | 161 | **196** | 182 to 201 | 24.2 |
-| | the ship | 109 | 87 | **117** | 98 to 121 | 14.2 |
-| 4 | the raft | 305 | 190 | **244** | 209 to 252 | 25.8 |
-| | the ship | 173 | 122 | **144** | 139 to 159 | 13.6 |
+| 1 (Rik) | the raft | 85 | 41 | **59** | 50 to 69 | 6.7 |
+| | the ship | 43 | 23 | **36** | 29 to 43 | 4.0 |
+| 2 | the raft | 185 | 108 | **140** | 128 to 143 | 16.9 |
+| | the ship | 102 | 58 | **82** | 71 to 89 | 8.7 |
+| 3 | the raft | 180 | 161 | **196** | 179 to 206 | 24.4 |
+| | the ship | 109 | 87 | **116** | 109 to 136 | 14.2 |
+| 4 | the raft | 305 | 190 | **246** | 220 to 259 | 25.5 |
+| | the ship | 173 | 122 | **148** | 136 to 155 | 13.3 |
 
 Mean wind level on the shortest way to Rik: 0.7 before, 1.4 in the study's belts, **1.0** in play.
 
@@ -41,12 +41,12 @@ Mean wind level on the shortest way to Rik: 0.7 before, 1.4 in the study's belts
 The study blended the belt into the wind after a calm or a fog had stilled it, so its belt blew through every calm and
 fog. In play a calm must still the wind (its signs say "the wind dies"), and a fog's sign is the wind falling light, so
 the belt is blended in before the calm and the fog scale the wind. Along the way to Rik the calm's regional factor
-averages 0.84 and the fog's easing 0.76 (checked: a probe over 400 moments and 21 points of the way; the probe is not
-kept); together they take about a third of the study's wind (the study's model gives a mean level 1.24 on the same
-points, play's 0.80). The other two changes from the study (the belt gives way across a front's band, and a front's
-rise and squall come on top of the belt) are small beside it.
+averages 0.84 and the fog's easing 0.76 (checked: a probe over 400 moments and 21 points of the way, on the branch's first blend, before
+the fronts' and the edges' changes; the probe is not kept); together they take about a third of the study's wind (the study's model gives a mean level 1.24 on the same
+points, play's 0.80). The other changes from the study (the belt gives way across a front's band, a front's rise and
+squall come on top of the belt, the belt's own wind dies away over the slack's inner quarter) are small beside it.
 
-The third city is slower than before W16 (raft 196 against 180): its planned way (W14's, 9 km longer, for a crew that
+The third city is slower than before W16 (raft 196 against 180, ship 116 against 109): its planned way (W14's, 9 km longer, for a crew that
 knows the belts) was planned on the study's belt wind, which in play is weaker, and the shortest way meets a headwind
 40% of the time (8% before).
 
@@ -57,6 +57,9 @@ knows the belts) was planned on the study's belt wind, which in play is weaker, 
   and a cold front's squall come on top. Without it the wind fell under a warm front's rain sheet (2.5 m/s against 3.6
   before it, `WeatherTests.TheWindRisesInTheRainAndTurnsAtTheColdFront`) and hardly turned at the cold front (10
   degrees): two storm signs lost.
+- **The belt's own wind dies away at an edge** (over the slack's inner quarter, 375 m): the study's slack kept level
+  0.6 to the edge and flipped from one way to the other there, a 3.1 m/s leap in 50 m once blended
+  (`WeatherTests.NothingJumps`).
 - **Calms and fogs are planned on the wind without the belts** (`WeatherCells.Unbelted`): a fog forms only where the
   wind is under 7 m/s and a calm only where it is under 8, and the belt keeps it over that, so with the belts fogs
   stopped coming (`WorldWrapTests.ACalmAndAFogOnTheSeam`: no fog in six days). They keep their places and times; when

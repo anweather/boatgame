@@ -29,9 +29,9 @@ The wind from within 45 degrees of the way's heading, at a point every 1 km alon
 | # | all | 07-10 h | 10-13 h | 13-16 h | 16-19 h | 19-22 h | 22-01 h | 01-04 h | 04-07 h | least world day | most world day | wind level, mean |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 1 | 10% | 10% | 6% | 15% | 13% | 1% | 8% | 12% | 14% | 9% | 11% | 1.0 |
-| 2 | 36% | 37% | 35% | 34% | 35% | 32% | 37% | 39% | 37% | 33% | 38% | 1.2 |
-| 3 | 39% | 38% | 41% | 35% | 36% | 44% | 40% | 37% | 38% | 37% | 42% | 0.9 |
-| 4 | 30% | 27% | 31% | 31% | 30% | 35% | 28% | 28% | 26% | 28% | 32% | 1.2 |
+| 2 | 37% | 38% | 36% | 35% | 36% | 33% | 38% | 39% | 38% | 34% | 39% | 1.2 |
+| 3 | 38% | 38% | 41% | 35% | 35% | 43% | 40% | 36% | 37% | 36% | 41% | 0.9 |
+| 4 | 30% | 27% | 31% | 31% | 31% | 35% | 28% | 28% | 26% | 28% | 32% | 1.2 |
 
 ## The passages, hurried real minutes, best and worst of the departures
 
@@ -40,21 +40,21 @@ Each leaves at 4 world hours (0, 6, 12, 18 after a new world's 7:00) and at ever
 | # | boat | wind and sea | way km | hurried min, best | worst | median | plain world h, median | headwind, median | best game hour (mean min) | worst game hour (mean min) | carried km, median | from 7:00 of a new world, min | arrived |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 1 | the raft | before W16 | 20.7 | 51 | 89 | 85 | 10.6 | 4% | 04:00 (74) | 07:00 (76) | 0.0 | 87 | 32 of 32 |
-| 1 | the raft | in play (W16's belts and breezes) | 21.9 | 50 | 65 | 57 | 6.5 | 7% | 01:00 (56) | 07:00 (57) | 0.0 | 59 | 32 of 32 |
+| 1 | the raft | in play (W16's belts and breezes) | 22.0 | 50 | 69 | 59 | 6.7 | 8% | 19:00 (57) | 01:00 (59) | 0.0 | 59 | 32 of 32 |
 | 1 | the ship | before W16 | 20.7 | 35 | 54 | 43 | 5.0 | 3% | 07:00 (42) | 04:00 (45) | 0.0 | 37 | 32 of 32 |
-| 1 | the ship | in play (W16's belts and breezes) | 20.7 | 25 | 40 | 36 | 4.0 | 8% | 22:00 (34) | 10:00 (35) | 0.0 | 26 | 32 of 32 |
+| 1 | the ship | in play (W16's belts and breezes) | 21.3 | 29 | 43 | 36 | 4.0 | 12% | 04:00 (35) | 10:00 (36) | 0.0 | 31 | 32 of 32 |
 | 2 | the raft | before W16 | 50.7 | 160 | 192 | 185 | 20.5 | 62% | 07:00 (178) | 01:00 (180) | 0.0 | 188 | 32 of 32 |
-| 2 | the raft | in play (W16's belts and breezes) | 52.2 | 132 | 143 | 140 | 16.6 | 24% | 04:00 (137) | 07:00 (140) | 0.0 | 143 | 32 of 32 |
+| 2 | the raft | in play (W16's belts and breezes) | 52.0 | 128 | 143 | 140 | 16.9 | 25% | 04:00 (136) | 10:00 (139) | 0.0 | 142 | 32 of 32 |
 | 2 | the ship | before W16 | 50.7 | 95 | 128 | 102 | 11.3 | 68% | 07:00 (102) | 13:00 (108) | 0.0 | 104 | 32 of 32 |
-| 2 | the ship | in play (W16's belts and breezes) | 51.9 | 69 | 80 | 74 | 8.3 | 26% | 22:00 (73) | 01:00 (75) | 0.0 | 73 | 32 of 32 |
+| 2 | the ship | in play (W16's belts and breezes) | 51.5 | 71 | 89 | 82 | 8.7 | 30% | 04:00 (80) | 13:00 (82) | 0.0 | 89 | 32 of 32 |
 | 3 | the raft | before W16 | 81.1 | 167 | 217 | 180 | 23.0 | 9% | 19:00 (181) | 04:00 (185) | 0.0 | 203 | 32 of 32 |
-| 3 | the raft | in play (W16's belts and breezes) | 90.0 | 182 | 201 | 196 | 24.2 | 26% | 04:00 (193) | 07:00 (195) | 0.0 | 198 | 32 of 32 |
+| 3 | the raft | in play (W16's belts and breezes) | 92.0 | 179 | 206 | 196 | 24.4 | 23% | 04:00 (193) | 10:00 (196) | 0.0 | 205 | 32 of 32 |
 | 3 | the ship | before W16 | 81.1 | 81 | 116 | 109 | 13.9 | 9% | 04:00 (103) | 10:00 (105) | 0.0 | 115 | 32 of 32 |
-| 3 | the ship | in play (W16's belts and breezes) | 97.2 | 98 | 121 | 117 | 14.2 | 14% | 01:00 (109) | 04:00 (112) | 0.0 | 104 | 32 of 32 |
+| 3 | the ship | in play (W16's belts and breezes) | 99.1 | 109 | 136 | 116 | 14.2 | 12% | 22:00 (117) | 07:00 (119) | 0.0 | 128 | 32 of 32 |
 | 4 | the raft | before W16 | 88.9 | 286 | 327 | 305 | 33.6 | 24% | 07:00 (299) | 19:00 (311) | 0.0 | 320 | 32 of 32 |
-| 4 | the raft | in play (W16's belts and breezes) | 91.7 | 209 | 252 | 244 | 25.8 | 16% | 07:00 (237) | 16:00 (242) | 0.0 | 245 | 32 of 32 |
+| 4 | the raft | in play (W16's belts and breezes) | 93.0 | 220 | 259 | 246 | 25.5 | 16% | 04:00 (241) | 10:00 (245) | 0.0 | 259 | 32 of 32 |
 | 4 | the ship | before W16 | 88.9 | 149 | 211 | 173 | 17.7 | 24% | 16:00 (170) | 01:00 (177) | 0.0 | 205 | 32 of 32 |
-| 4 | the ship | in play (W16's belts and breezes) | 101.2 | 139 | 159 | 144 | 13.6 | 19% | 22:00 (144) | 04:00 (151) | 0.0 | 148 | 32 of 32 |
+| 4 | the ship | in play (W16's belts and breezes) | 102.7 | 136 | 155 | 148 | 13.3 | 15% | 22:00 (144) | 04:00 (152) | 0.0 | 149 | 32 of 32 |
 
-wrote /tmp/claude-0/-home-user-boatgame/479159a1-7228-524d-bc4c-b9368216c996/scratchpad/w16/belts-seed1.png (840 by 387 px, 200 m a pixel, north up)
-wrote /tmp/claude-0/-home-user-boatgame/479159a1-7228-524d-bc4c-b9368216c996/scratchpad/w16/belts-seed1-rik.png (397 by 504 px, 50 m a pixel, north up)
+wrote /tmp/claude-0/-home-user-boatgame/479159a1-7228-524d-bc4c-b9368216c996/scratchpad/w16b/belts-seed1.png (840 by 387 px, 200 m a pixel, north up)
+wrote /tmp/claude-0/-home-user-boatgame/479159a1-7228-524d-bc4c-b9368216c996/scratchpad/w16b/belts-seed1-rik.png (397 by 504 px, 50 m a pixel, north up)
