@@ -1,7 +1,7 @@
 using System.Collections;
 using UnityEngine;
 
-// The great cities standing in the sailing world (C68, the study's way A, docs/design/studies/C65/): with the island maker's islands on (MadeIslandsInPlay.On) and outside the city's own scene, every LookEvery it looks among the islands raised (Islands.Raised) for a great city's island (MadeIslands.CityAt) and lays that city round it, a CityScene of its own laid in the world (InTheWorld: nothing seeded, installed, moved or left out, and the player never moved) with this object's letters, smoke, fading, doorways' dark and lamp glow, as the city's own scene does with its part's; once the island is dropped (no longer among the islands raised, Reach.DropBeyond off it) it lets the city go: its meshes destroyed (CityScene.LetGo) and its object with its people, doors and furnished rooms. The sailing in (SailIn, the Debug page's row, which begins the start first in a game begun aboard, or -sail-in <theme>:<seed> at the start, the world's islands and sky put on that seed at once on every machine started so (a joiner's too, as the host does not send it) and the host jumping: the user's testing jump, never the game's way there): the crew and the boat the host is aboard (the raft when aboard none; -sail-in-ship boards the ship first, for a measure) jumped as the start's other jumps (Castaway.SkipTo; every crew machine follows the host's jump aboard the host's boat), first NearFirst off the city's island while its plan is made, then SailInSeconds of the boat's pace off its quay's end (BoatPace's fair-weather pace; the ship's as measured sailing in on the fair wind, ShipInTheFairWind, C71: 3.0 m/s where BoatPace says 4.8) on its open-water way in (CityApproach.Fair), heading at the quay, the sail set, with a fair wind on the quarter for Castaway.FairWindFor (C71, the user: "teleport sets a fair wind"), the world's own weather after it. One city at a time (the great cities lie 30 km apart and more, WorldSites.CitiesApartKm; an island is raised within Reach.BuildWithin). Off (or with -no-cities, the generated islands without their cities, for a measure before and after), it does nothing: a run a tool drives ignores the kept switch (MadeIslandsSwitch), so the scripted run, the bench and the views never lay a city.
+// The great cities standing in the sailing world (C68, the study's way A, docs/design/studies/C65/): with the island maker's islands on (MadeIslandsInPlay.On) and outside the city's own scene, every LookEvery it looks among the islands raised (Islands.Raised) for a great city's island (MadeIslands.CityAt) and lays that city round it, a CityScene of its own laid in the world (InTheWorld: nothing seeded, installed, moved or left out, and the player never moved) with this object's letters, smoke, fading, doorways' dark and lamp glow, as the city's own scene does with its part's; across its island's hand-over the island's far shape, fading out over the island itself, leaves the laid city's ground clear (FarShapes.KeptClear, F40), so the city drawn over the far shape from far off is never covered by it; once the island is dropped (no longer among the islands raised, Reach.DropBeyond off it) it lets the city go: its meshes destroyed (CityScene.LetGo) and its object with its people, doors and furnished rooms. The sailing in (SailIn, the Debug page's row, which begins the start first in a game begun aboard, or -sail-in <theme>:<seed> at the start, the world's islands and sky put on that seed at once on every machine started so (a joiner's too, as the host does not send it) and the host jumping: the user's testing jump, never the game's way there): the crew and the boat the host is aboard (the raft when aboard none; -sail-in-ship boards the ship first, for a measure) jumped as the start's other jumps (Castaway.SkipTo; every crew machine follows the host's jump aboard the host's boat), first NearFirst off the city's island while its plan is made, then SailInSeconds of the boat's pace off its quay's end (BoatPace's fair-weather pace; the ship's as measured sailing in on the fair wind, ShipInTheFairWind, C71: 3.0 m/s where BoatPace says 4.8) on its open-water way in (CityApproach.Fair), heading at the quay, the sail set, with a fair wind on the quarter for Castaway.FairWindFor (C71, the user: "teleport sets a fair wind"), the world's own weather after it. One city at a time (the great cities lie 30 km apart and more, WorldSites.CitiesApartKm; an island is raised within Reach.BuildWithin). Off (or with -no-cities, the generated islands without their cities, for a measure before and after), it does nothing: a run a tool drives ignores the kept switch (MadeIslandsSwitch), so the scripted run, the bench and the views never lay a city.
 public class CitiesInWorld : MonoBehaviour
 {
     public const float LookEvery = 0.5f;
@@ -21,6 +21,8 @@ public class CitiesInWorld : MonoBehaviour
 
     RaisedIsland raised;
     float nextLook;
+    Vector4 cleared;
+    public const float ClearSoft = 60f;
 
     void Awake()
     {
@@ -29,6 +31,29 @@ public class CitiesInWorld : MonoBehaviour
         if (Wanted) CityHouses.WarmLetters();
         Shared.IslandsHere = () => IslandsOf(MadeIslandsInPlay.On, Islands.Instance != null ? Islands.Instance.seed : 0);
         Shared.IslandsFollow = asked => FollowTheHost((asked & 1) != 0, asked >> 1);
+        FarShapes.KeptClear = ClearOf;
+    }
+
+    Vector4 ClearOf(IslandPlan plan)
+    {
+        if (Laid == null || raised == null || raised.plan != plan || !Laid.Laid) return Vector4.zero;
+        if (cleared.z <= 0f) cleared = Footprint(Laid.gameObject);
+        return cleared;
+    }
+
+    static Vector4 Footprint(GameObject city)
+    {
+        bool any = false;
+        var all = new Bounds();
+        foreach (var r in city.GetComponentsInChildren<Renderer>())
+        {
+            if (r is ParticleSystemRenderer) continue;
+            if (!any) all = r.bounds;
+            else all.Encapsulate(r.bounds);
+            any = true;
+        }
+        if (!any) return Vector4.zero;
+        return new Vector4(all.center.x, all.center.z, Mathf.Max(all.extents.x, all.extents.z), ClearSoft);
     }
 
     public static int IslandsOf(bool made, int seed) => (made ? 1 : 0) | (seed << 1);
@@ -49,6 +74,7 @@ public class CitiesInWorld : MonoBehaviour
         Instance = null;
         Shared.IslandsHere = null;
         Shared.IslandsFollow = null;
+        FarShapes.KeptClear = null;
     }
 
     void Update()
@@ -195,6 +221,7 @@ public class CitiesInWorld : MonoBehaviour
         Destroy(Laid.gameObject);
         Laid = null;
         raised = null;
+        cleared = Vector4.zero;
         LetGoes++;
     }
 
