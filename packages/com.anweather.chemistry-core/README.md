@@ -107,7 +107,7 @@ each site is answered:
 
   | Case | A target outside the cells | What it does there | Its heat on a boat's patches | Cast from a moving deck |
   |---|---|---|---|---|
-  | Into the ocean | the sea, which is not the cells' (the boats' waves and surf) | a splash, steam where it lands, a wave or none: to be decided | none, unless a boat is within its burst | if cast from a boat, as below |
+  | Into the ocean | the sea, which is not the cells' (the boats' waves and surf) | a splash, steam where it lands and a ring wave through the sea that rocks and can swamp boats near it (the user, 2026-11-29: "Splash, steam and a wave"); the wave needs the sea's wave bank to take a push at a point | none, unless a boat is within its burst | if cast from a boat, as below |
   | From a boat | wherever it is aimed: cells, the sea or a boat | as for that target | the caster's own boat if it falls short | the hand that holds the spell aims from the deck as it moves (D7: no new button); the aim fixed in the world, not the deck |
   | Onto a boat, from the land | a boat's patches | its burst on the patches it covers | the burst's heat put on each patch it covers (`Heat` or `Light`), its push on the boat as a blow | from the ground: the core's own cast |
   | Onto a boat, from another boat | a boat's patches | as from the land | as from the land | as from a boat |
