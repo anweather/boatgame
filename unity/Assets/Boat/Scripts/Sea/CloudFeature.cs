@@ -6,8 +6,8 @@ using UnityEngine.Rendering.Universal;
 
 // The clouds' own pass (phase 2 of docs/design/reports/Realistic sky and weather.md), on URP's Render Graph: for
 // the game camera, trace the clouds at low resolution with a different start each frame, blend the
-// result into a history kept from frame to frame (reprojected by the camera's turning alone: the sky is
-// at infinity, so a rocking boat costs nothing), and hand it to the skybox (Sky.shader), which looks it
+// result into a history kept from frame to frame (reprojected by the camera's turning, and by its moving
+// against each cloud at the distance the trace saw it, F37: flying, near clouds move across the view), and hand it to the skybox (Sky.shader), which looks it
 // up by direction. Shipped games do the same: Horizon traced 1 pixel in 16 and reprojected, Red Dead 2
 // traced at half resolution with a clamped history. For other cameras (the sky's reflection probe, the
 // Scene view) it only says "no clouds from the pass", and the skybox marches them itself, more cheaply.
@@ -27,6 +27,7 @@ public class CloudFeature : ScriptableRendererFeature
     public static bool FullDetail;
     public static bool Still;
     const int TracesInEditor = 32;
+    const float MovedTooFar = 2000f;
     public Shader shader;
 
     Material material;
@@ -74,19 +75,19 @@ public class CloudFeature : ScriptableRendererFeature
         PrevForwardId = Shader.PropertyToID("_PrevViewForward"), PrevTanId = Shader.PropertyToID("_PrevViewTan"),
         StepScaleId = Shader.PropertyToID("_CloudStepScale"),
         RaysId = Shader.PropertyToID("_CloudRaysTex"), RaysTracedId = Shader.PropertyToID("_CloudRaysTraced"),
-        RaysHistoryId = Shader.PropertyToID("_CloudRaysHistory"), RaysBlendId = Shader.PropertyToID("_CloudRaysBlend");
+        RaysHistoryId = Shader.PropertyToID("_CloudRaysHistory"), RaysBlendId = Shader.PropertyToID("_CloudRaysBlend"), MovedId = Shader.PropertyToID("_CloudMoved");
 
     // The camera's axes and half-field-of-view tangents: how a direction maps into the pass's texture.
     struct View
     {
-        public Vector3 right, up, forward;
+        public Vector3 right, up, forward, at;
         public Vector2 tan;
 
         public static View Of(Camera c)
         {
             var t = c.transform;
             float tanY = Mathf.Tan(c.fieldOfView * 0.5f * Mathf.Deg2Rad);
-            return new View { right = t.right, up = t.up, forward = t.forward, tan = new Vector2(tanY * c.aspect, tanY) };
+            return new View { right = t.right, up = t.up, forward = t.forward, at = t.position, tan = new Vector2(tanY * c.aspect, tanY) };
         }
     }
 
@@ -121,6 +122,7 @@ public class CloudFeature : ScriptableRendererFeature
             public TextureHandle traced, kept, raysTraced, raysKept;
             public Vector4 texel;
             public float blend, raysBlend, valid;
+            public Vector3 moved;
         }
 
         public override void RecordRenderGraph(RenderGraph renderGraph, ContextContainer frameData)
@@ -130,6 +132,7 @@ public class CloudFeature : ScriptableRendererFeature
             int w = Mathf.Max(16, Mathf.RoundToInt(target.width * scale)), h = Mathf.Max(16, Mathf.RoundToInt(target.height * scale));
             var desc = new RenderTextureDescriptor(w, h, GraphicsFormat.R16G16B16A16_SFloat, GraphicsFormat.None);
             var raysDesc = new RenderTextureDescriptor(w, h, GraphicsFormat.R16_SFloat, GraphicsFormat.None);
+            var seenDesc = new RenderTextureDescriptor(w, h, GraphicsFormat.R16G16_SFloat, GraphicsFormat.None);
             for (int i = 0; i < 2; i++)
             {
                 RenderingUtils.ReAllocateHandleIfNeeded(ref history[i], desc, FilterMode.Bilinear, TextureWrapMode.Clamp, name: CloudsKept[i]);
@@ -146,12 +149,13 @@ public class CloudFeature : ScriptableRendererFeature
             }
             var view = View.Of(cameraData.camera);
             if (traces > 1) valid = false;
+            if (valid && (view.at - before.at).sqrMagnitude > MovedTooFar * MovedTooFar) valid = false;
             if (!valid) before = view;
             int step = quarter ? 2 : 1;
             var tracedDesc = desc;
             tracedDesc.width = (w + step - 1) / step;
             tracedDesc.height = (h + step - 1) / step;
-            var raysTracedDesc = raysDesc;
+            var raysTracedDesc = seenDesc;
             raysTracedDesc.width = tracedDesc.width;
             raysTracedDesc.height = tracedDesc.height;
             for (int t = 0; t < traces; t++)
@@ -205,6 +209,7 @@ public class CloudFeature : ScriptableRendererFeature
                     data.texel = new Vector4(1f / w, 1f / h, w, h);
                     data.blend = quarter ? Mathf.Min(1f, blend * 2.5f) : blend;
                     data.valid = valid ? 1f : 0f;
+                    data.moved = view.at - before.at;
                     builder.UseTexture(traced, AccessFlags.Read);
                     builder.UseTexture(kept, AccessFlags.Read);
                     builder.UseTexture(raysTraced, AccessFlags.Read);
@@ -225,6 +230,7 @@ public class CloudFeature : ScriptableRendererFeature
                         d.material.SetFloat(BlendId, d.blend);
                         d.material.SetFloat(RaysBlendId, d.raysBlend);
                         d.material.SetFloat(ValidId, d.valid);
+                        d.material.SetVector(MovedId, d.moved);
                         ctx.cmd.SetGlobalFloat(FromPassId, 1f);
                         ctx.cmd.DrawProcedural(Matrix4x4.identity, d.material, 1, MeshTopology.Triangles, 3);
                     });

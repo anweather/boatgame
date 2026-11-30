@@ -4,7 +4,8 @@
 //     march at a different offset every frame (an animated interleaved-gradient pattern: fixed, not
 //     random, so it doesn't break D2);
 //   1 Resolve: blend the new trace into what was kept, found where it was last frame by the camera's
-//     turning alone (the sky is at infinity), clamped to the new frame's neighbourhood so moving clouds
+//     turning and by its moving against the cloud seen there (the trace's distance to it, F37: flying,
+//     the clouds near move across the view), clamped to the new frame's neighbourhood so moving clouds
 //     don't smear. The grain averages out; the skybox (Sky.shader) looks the result up by direction.
 //     The rays at sunrise and sunset go to a second picture, blurred and kept over more frames.
 Shader "Hidden/Boat/Cloud Pass"
@@ -52,7 +53,7 @@ Shader "Hidden/Boat/Cloud Pass"
             struct Traced
             {
                 float4 clouds : SV_Target0;
-                float rays : SV_Target1;
+                float2 rays : SV_Target1;
             };
 
             static const float CloudsUnderTheHorizon = 0.02;
@@ -64,7 +65,7 @@ Shader "Hidden/Boat/Cloud Pass"
                 float2 whole = floor(i.uv * TracedSize()) * _CloudSparse.z + _CloudSparse.xy;
                 float3 d = ViewDirection((whole + 0.5) * _CloudTexel.xy);
                 o.clouds = float4(0.0, 0.0, 0.0, 1.0);
-                o.rays = 1.0;
+                o.rays = float2(1.0, CloudSeenNowhere * 0.001);
                 if (UnderTheHorizon(d + float3(0.0, CloudsUnderTheHorizon, 0.0))) return o;
                 float3 sun = normalize(_SunDirection);
                 // Jimenez's interleaved gradient noise, moved on each frame.
@@ -72,7 +73,8 @@ Shader "Hidden/Boat/Cloud Pass"
                 float jitter = frac(52.9829189 * frac(dot(pixel, float2(0.06711056, 0.00583715))));
                 float3 air = UnderDeck(d, Atmosphere(d, sun), sun);
                 o.clouds = CloudsAndRain(d, sun, whole + 0.5, jitter, air);
-                o.rays = RaysShade(d, sun, jitter, air);
+                float seen = CloudSeenAt * 0.001;
+                o.rays = float2(RaysShade(d, sun, jitter, air), seen);
                 return o;
             }
             ENDHLSL
@@ -92,6 +94,15 @@ Shader "Hidden/Boat/Cloud Pass"
             float _CloudBlend;    // how much of the new frame goes in
             float _CloudRaysBlend;
             float _CloudHistoryValid;
+            float3 _CloudMoved;
+
+            float2 Before(float2 uv, float2 block, float2 size, out bool inside)
+            {
+                float seen = SAMPLE_TEXTURE2D_LOD(_CloudRaysTraced, sampler_CloudRaysTraced, (block + 0.5) / size, 0).g * 1000.0;
+                float3 d = ViewDirection(uv);
+                float3 was = seen < CloudSeenNowhere * 0.5 ? d * seen + _CloudMoved : d;
+                return ViewUV(normalize(was), _PrevViewRight, _PrevViewUp, _PrevViewForward, _PrevViewTan, inside);
+            }
 
             struct Resolved
             {
@@ -129,7 +140,7 @@ Shader "Hidden/Boat/Cloud Pass"
                 o.rays = rays;
                 if (_CloudHistoryValid < 0.5) return o;
                 bool inside;
-                float2 before = ViewUV(ViewDirection(i.uv), _PrevViewRight, _PrevViewUp, _PrevViewForward, _PrevViewTan, inside);
+                float2 before = Before(i.uv, block, size, inside);
                 if (!inside) return o;
                 // The new frame's neighbourhood: the kept value may not leave it.
                 float4 lo = now, hi = now;

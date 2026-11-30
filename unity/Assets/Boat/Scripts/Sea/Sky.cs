@@ -525,6 +525,7 @@ public partial class Sky : MonoBehaviour
         var cam = Camera.main;
         var at = cam != null ? new Vector2(cam.transform.position.x, cam.transform.position.z) : Vector2.zero;
         placeHere = at;
+        LandCloudsNow(at);
         var fall = sea != null && cam != null ? Spray.RainFall(sea.WindAt(cam.transform.position), sea.weather.windStrength) : Vector3.down * 8f;
         SetV(RainFallId, new Vector4(fall.x, fall.y, fall.z, (float)(GameClock.World % 1e5)));
         if (Application.isPlaying && cam != null && GameClock.Time > 2f && GameClock.SourceKind != GameClock.Kind.Host && Pace.StormInAsked(out float stormIn))
@@ -879,18 +880,34 @@ public partial class Sky : MonoBehaviour
     {
         var islands = FindFirstObjectByType<Islands>();
         var pace = Pace.Settings;
-        float day = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(pace[LandAndSeaBreeze.SeaBreezeFrom] - 1.5f, pace[LandAndSeaBreeze.SeaBreezeFrom] + 2f, hour)) * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(pace[LandAndSeaBreeze.SeaBreezeTo] - 2.5f, pace[LandAndSeaBreeze.SeaBreezeTo] - 0.5f, hour))) * LandAndSeaBreeze.Stilled(Here.storm);
-        for (int i = 0; i < 4; i++) landClouds[i] = Vector4.zero;
-        if (islands != null && force == null && landCloudTops > 0f && day > 0f)
+        landDay = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(pace[LandAndSeaBreeze.SeaBreezeFrom] - 1.5f, pace[LandAndSeaBreeze.SeaBreezeFrom] + 2f, hour)) * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(pace[LandAndSeaBreeze.SeaBreezeTo] - 2.5f, pace[LandAndSeaBreeze.SeaBreezeTo] - 0.5f, hour))) * LandAndSeaBreeze.Stilled(Here.storm);
+        if (islands != null && force == null && landCloudTops > 0f && landDay > 0f) IslandPlan.Near(islands.seed, at, LandCloudsGather + LandCloudsMargin, lands);
+        else lands.Clear();
+        LandCloudsNow(at);
+    }
+
+    const float LandCloudsMargin = 1000f;
+    float landDay;
+    float[] landApart = new float[16];
+    readonly int[] landNearest = new int[LandCloudsDrawn + 1];
+    readonly float[] landShare = new float[LandCloudsDrawn];
+
+    void LandCloudsNow(Vector2 at)
+    {
+        if (landApart.Length < lands.Count) landApart = new float[lands.Count * 2];
+        for (int i = 0; i < lands.Count; i++) landApart[i] = (lands[i].centre - at).magnitude;
+        int drawn = LandCloudsNearest(landApart, lands.Count, landNearest, landShare);
+        for (int k = 0; k < landClouds.Length; k++)
         {
-            IslandPlan.Near(islands.seed, at, 16000f, lands);
-            lands.Sort((a, b) => (a.centre - at).sqrMagnitude.CompareTo((b.centre - at).sqrMagnitude));
-            for (int i = 0; i < Mathf.Min(4, lands.Count); i++)
+            if (k >= drawn)
             {
-                float size = Mathf.Clamp(lands[i].half / 450f, 0.6f, 1f);
-                float reach = landCloudReach * size;
-                landClouds[i] = new Vector4(lands[i].centre.x, lands[i].centre.y, 1f / (reach * reach), landCloudTops * size * day);
+                landClouds[k] = Vector4.zero;
+                continue;
             }
+            var land = lands[landNearest[k]];
+            float size = Mathf.Clamp(land.half / 450f, 0.6f, 1f);
+            float reach = landCloudReach * size;
+            landClouds[k] = new Vector4(land.centre.x, land.centre.y, 1f / (reach * reach), landCloudTops * size * landDay * landShare[k]);
         }
         Shader.SetGlobalVectorArray(LandId, landClouds);
     }
