@@ -6,6 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readMap } from '../work/rules/modules.mjs';
 import { readTestMap, survey } from '../lib/picked.mjs';
+import { longClasses, hashed, dotnetVersion, readRecord, writeRecord, pending, readTrxFolder, settle, withTrx, recordFile } from '../lib/longpass.mjs';
 import { check as checkProjects, checkSelects, layout, pickProjects, pickLong, longWhere, intersect, short, classesOf, restProject, isModuleProject } from '../lib/testprojects.mjs';
 
 export const CityLook = ['unity/Assets/Boat/Scripts/City/', 'unity/Assets/Boat/Scripts/IslandMaker/City/', 'unity/Assets/Boat/Scenes/Modules/CityWorkbench.unity', 'core/Tests/KitMeshTests.cs', 'core/Tests/CityBuildingsTests.cs', 'core/Tests/KindPictureTests.cs', 'core/Islands/KindPicture.cs', 'core/Islands/KitRaster.cs', 'tools/measure/city/', 'docs/design/cities/', '.claude/skills/city-kind/'];
@@ -22,6 +23,10 @@ const usage = `node tools/check/picked.mjs [base] [--to <rev>] [--as <path,...>]
                    that read a changed file (the files their types reach, followed through the files those name); a
                    change to how the tests are built, all of a picked project's; everything, the whole long set
   --all            everything, whatever changed (with --long the whole long set, as the nightly runs it)
+                   with --long (T128): a long class whose inputs' hash (its files, the modules they reach, its project and
+                   how the tests are built) already passed on this machine (${recordFile}) is skipped and named;
+                   --run records each class's result there
+  --fresh          with --long: the record not read, every picked long class run (--all --long --fresh: everything)
   --smoke          also the smoke tests ([Category("Smoke")]) of every project not picked
   --again <old>    after a rebase from <old> onto base: only the projects both this change and the commits old..base pick
   --classes        the test classes of the picked projects, a line each
@@ -126,15 +131,34 @@ function main() {
     for (const w of lr.why) console.log(`  long: ${w}`);
     console.log(`long tests: ${lr.whole.length ? `every one of ${lr.whole.map(short).join(', ')}` : ''}${lr.whole.length && lr.classes.length ? '; and ' : ''}${lr.classes.length ? `${lr.classes.length} classes (${lr.classes.map((x) => x.c).join(', ')})` : ''}${!lr.whole.length && !lr.classes.length ? 'none reads a changed file' : ''}`);
   }
-  const runs = long ? longLines(lr, all) : lines(r, all, { smoke: extra });
+  let runs = long ? longLines(lr, all) : lines(r, all, { smoke: extra });
+  let ran = null;
+  if (long) {
+    const fileOf = ctx.s.classes;
+    const candidates = lr.everything ? longClasses(ctx, L) : [...longClasses(ctx, L, lr.whole), ...lr.classes.map((x) => ({ ...x, file: fileOf.get(x.c) }))].filter((x) => x.file);
+    const fresh = args.includes('--fresh');
+    const { run, skipped } = pending(hashed(candidates, ctx, L, asked.now, dotnetVersion()), readRecord(root), fresh);
+    ran = run;
+    if (skipped.length) {
+      console.log(`long: ${skipped.length} of ${candidates.length} classes skipped, each passed on this machine with the same inputs (${recordFile}; --fresh runs them): ${skipped.map((x) => `${x.c} (${x.at.slice(0, 16).replace('T', ' ')})`).join(', ')}`);
+      runs = run.length ? longLines({ everything: null, whole: [], classes: run.map(({ c, p }) => ({ c, p })) }, all) : [];
+    } else if (candidates.length) console.log(`long: none of the ${candidates.length} classes passed on this machine with these inputs${fresh ? ' (--fresh: the record not read)' : ''}`);
+  }
   for (const l of runs) console.log(`run: dotnet ${l.map((a) => (/[|&!~ ]/.test(a) ? `"${a}"` : a)).join(' ')}`);
-  if (!runs.length) console.log('run: no core test (dotnet build core still proves it compiles)');
+  if (!runs.length) console.log(long ? 'run: no long class: every one picked passed on this machine with the same inputs, or none reads a changed file (dotnet build core still proves it compiles)' : 'run: no core test (dotnet build core still proves it compiles)');
   const tools = changed.some((f) => f.startsWith('tools/') || f.endsWith('.md'));
   if (tools) console.log('and: node --test "tools/**/*.test.mjs"');
   if (!args.includes('--run')) process.exit(0);
   let failed = 0;
   const dotnet = process.env.DOTNET ?? 'dotnet';
-  for (const l of runs) failed |= spawnSync(dotnet, l, { cwd: root, stdio: 'inherit' }).status !== 0;
+  const trx = path.join(root, '.cache', 'long-runs', new Date().toISOString().replace(/[:.]/g, '-'));
+  for (const l of runs) failed |= spawnSync(dotnet, ran ? withTrx(l, trx) : l, { cwd: root, stdio: 'inherit' }).status !== 0;
+  if (ran && runs.length && !to) {
+    const record = readRecord(root);
+    const said = settle(record, ran, readTrxFolder(trx), !failed);
+    writeRecord(root, record);
+    console.log(`long: recorded in ${recordFile}: ${said.passed.length} passed${said.failed.length ? `, ${said.failed.length} failed (${said.failed.join(', ')})` : ''}${said.unknown.length ? `, ${said.unknown.length} not seen in the results (${said.unknown.join(', ')})` : ''}`);
+  }
   if (!runs.length) failed |= spawnSync(dotnet, ['build', 'core', '-nologo', '-v', 'q'], { cwd: root, stdio: 'inherit' }).status !== 0;
   if (tools) failed |= spawnSync(process.execPath, ['--test', 'tools/**/*.test.mjs'], { cwd: root, stdio: 'inherit' }).status !== 0;
   process.exit(failed ? 1 : 0);

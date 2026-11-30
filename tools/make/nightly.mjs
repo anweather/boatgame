@@ -10,7 +10,7 @@ import { report, summaryLine, nightOf, gitChanges, benchRows, checksOf, bisectPl
 import { linesFile, loadLines } from '../lib/benchlines.mjs';
 
 const usage = `node tools/make/nightly.mjs [--force] [--home <folder>] [--only build,guards,playthrough,golden,net,bench] [--no-fetch] [--prepare]
-node tools/make/nightly.mjs --after-batch [--branch <b>] [--only build,core,guards,tour,golden,net,bench] [--guards a,b] [--force]
+node tools/make/nightly.mjs --after-batch [--branch <b>] [--only build,core,guards,tour,golden,net,bench] [--guards a,b] [--force] [--fresh]
     the nightly run (T42); started by Windows Task Scheduler at 03:00 (node tools/make/nightly-install.mjs).
     --after-batch (T64): the slow set on the tip after a batch's push (the core's long set, every guard, the full
     scripted run, the golden views, two and three players, and three rounds of the frame rate only when no other
@@ -20,6 +20,8 @@ node tools/make/nightly.mjs --after-batch [--branch <b>] [--only build,core,guar
     already running. --branch runs another branch's tip (a scratch branch, to try it).
     --prepare only makes the clone (and copies the robot figure into it) and sets it to the tip, so the scheduler
     starts the tip's own nightly.mjs
+    --fresh (T128) runs every long core test; without it the long step skips each class that passed in this clone on the
+    same inputs (tools/check/picked.mjs --all --long, its record .cache/long-passed.json, which the clone's clean keeps).
     --force runs even with no new commits since the last night; --only runs those steps alone (with build among them for a
     new build), for trying it by hand; the report goes in <home>/<date>/ (default C:\\Users\\Andrew\\Nightly)`;
 const args = process.argv.slice(2);
@@ -159,7 +161,7 @@ async function main() {
     writeFileSync(runningFile, JSON.stringify({ pid: process.pid, started: new Date().toISOString() }));
     stopAll();
     git('checkout', '--quiet', '--force', '-B', branch, tip);
-    git('clean', '-ffdxq', '-e', 'unity/Library', '-e', 'unity/Assets/Starter Assets', '-e', 'unity/Assets/Starter Assets.meta', '-e', 'unity/UserSettings', '-e', 'unity/Logs');
+    git('clean', '-ffdxq', '-e', '.cache', '-e', 'unity/Library', '-e', 'unity/Assets/Starter Assets', '-e', 'unity/Assets/Starter Assets.meta', '-e', 'unity/UserSettings', '-e', 'unity/Logs');
     say(`the clone at ${tip.slice(0, 7)}: ${git('log', '-1', '--format=%s', tip).slice(0, 120)}`);
     const inner = spawn(node, [path.join(clone, 'tools', 'make', 'nightly.mjs'), '--inside', '--home', home, '--night', night, ...(only ? ['--only', only.join(',')] : [])], { cwd: clone, stdio: 'inherit', windowsHide: true });
     return new Promise((r) => inner.on('exit', (c) => { try { unlinkSync(runningFile); } catch { } r(c ?? 1); }));
@@ -195,9 +197,9 @@ async function outsideAfterBatch() {
     }
     stopAll();
     git('checkout', '--quiet', '--force', '-B', branch, tip);
-    git('clean', '-ffdxq', '-e', 'unity/Library', '-e', 'unity/Assets/Starter Assets', '-e', 'unity/Assets/Starter Assets.meta', '-e', 'unity/UserSettings', '-e', 'unity/Logs');
+    git('clean', '-ffdxq', '-e', '.cache', '-e', 'unity/Library', '-e', 'unity/Assets/Starter Assets', '-e', 'unity/Assets/Starter Assets.meta', '-e', 'unity/UserSettings', '-e', 'unity/Logs');
     say(`after a batch: the clone at ${tip.slice(0, 7)} (${branch}): ${git('log', '-1', '--format=%s', tip).slice(0, 120)}`);
-    const pass = ['--home', home, '--night', night, '--branch', branch, ...(only ? ['--only', only.join(',')] : []), ...(flag('--guards', null) ? ['--guards', flag('--guards')] : [])];
+    const pass = ['--home', home, '--night', night, '--branch', branch, ...(only ? ['--only', only.join(',')] : []), ...(flag('--guards', null) ? ['--guards', flag('--guards')] : []), ...(args.includes('--fresh') ? ['--fresh'] : [])];
     const inner = spawn(node, [path.join(clone, 'tools', 'make', 'nightly.mjs'), '--inside', '--after-batch', ...pass], { cwd: clone, stdio: 'inherit', windowsHide: true });
     return await new Promise((r) => inner.on('exit', (c) => r(c ?? 1)));
   } finally {
@@ -225,7 +227,7 @@ async function insideAfterBatch() {
     if (wanted('build')) steps.build = await run('the build', 'make/build.mjs', [], { timeoutMinutes: 40, log: path.join(out, 'build.log') });
     const built = existsSync(path.join(clone, 'unity', 'Builds', 'Windows', 'Boat.exe'));
     if (wanted('core')) steps.corePlain = await runCommand('the core plain set', 'dotnet', ['test', 'core'], 'dotnet test core', { timeoutMinutes: 30, log: path.join(out, 'core-plain.log') });
-    if (wanted('core')) steps.core = await runCommand('the core long set', 'dotnet', ['test', 'core', '--settings', 'core/Tests/long.runsettings'], 'dotnet test core --settings core/Tests/long.runsettings', { timeoutMinutes: 90, log: path.join(out, 'core.log') });
+    if (wanted('core')) steps.core = await run('the core long set, but the classes that passed here on the same inputs', 'check/picked.mjs', ['--all', '--long', '--run', ...(args.includes('--fresh') ? ['--fresh'] : [])], { timeoutMinutes: 90, log: path.join(out, 'core.log') });
     if (wanted('guards')) steps.guards = await run('the guards, the lock a guard at a time', 'check/guards.mjs', ['--each', '--out', path.join(out, 'guards'), ...guardsNamed], { timeoutMinutes: 60, log: path.join(out, 'guards.log') });
     if (wanted('tour')) steps.tour = await run('the full scripted run', 'check/tour.mjs', [], { timeoutMinutes: 30, log: path.join(out, 'tour.log') });
     if (wanted('golden')) {
