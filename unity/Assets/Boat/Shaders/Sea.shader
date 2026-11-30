@@ -455,7 +455,7 @@ Shader "Boat/Sea"
                 if (_SeaSurf.w > 0.5)
                 {
                     float2 shoreward = SeaShoreWayAt(p.xz);
-                    SurfEnvelope(bedHere, SurfHeight0(SeaRough(p.xz)) * SurfLee(shoreward) * SeaShelterAt(p.xz), surfHigh, surfPresence, surfBroken);
+                    SurfEnvelope(bedHere, SurfHeight0(SeaRough(p.xz)) * SurfLee(shoreward) * SeaShelterAt(p.xz) * _SeaBedShown, surfHigh, surfPresence, surfBroken);
                     float wobble = SurfWobble(p.xz);
                     behindA = SurfBehind(bedHere.y, _SeaSurf.x, _SeaSurfPhase.x, wobble);
                     behindB = SurfBehind(bedHere.y, _SeaSurf.y, _SeaSurfPhase.y, wobble);
@@ -683,7 +683,7 @@ Shader "Boat/Sea"
                 float breaker = surfBroken * surfPresence * saturate(surfHigh / 0.05) * lerp(trailA, trailB, _SeaSurf.z);
                 breaker *= 0.75 + 0.5 * a1.z;
                 float washWobble = SurfWobble(p.xz);
-                float shoreNear = saturate((bedHere.x - _SeaLevel + 1.2) / 0.6);
+                float shoreNear = saturate((bedHere.x - _SeaLevel + 1.2) / 0.6) * _SeaBedShown;
                 float sheetDeep = along * saturate(v.y);
                 float fringe = saturate(WashFringe(p.xz) * 0.75 + 0.5);
                 float edgeAt = shoreNear * (0.003 + 0.065 * fringe * fringe);
@@ -691,7 +691,7 @@ Shader "Boat/Sea"
                 float rising = WashRising(washWobble);
                 float frontLine = exp(-max(sheetDeep - edgeAt, 0.0) / lerp(0.01, 0.028, rising)) * lerp(0.4, 0.85, rising) * (0.45 + 0.55 * (1.0 - fringe));
                 float washFoam = shoreNear * max(frontLine, saturate((0.12 - sheetDeep) / 0.12) * 0.4 * rising);
-                float surf = max(max(breaking * crest * 0.4, breaker), washFoam);
+                float surf = max(max(breaking * crest * 0.4, breaker), washFoam) * _SeaBedShown;
                 float frontA = behindA < 0.0 ? -0.5 : 0.35, frontB = behindB < 0.0 ? -0.5 : 0.35;
                 color *= 1.0 + 0.5 * surfHigh * (1.0 - surfBroken) * lerp(frontA * exp(-behindA * behindA / 0.03), frontB * exp(-behindB * behindB / 0.03), _SeaSurf.z);
                 foam = max(foam, saturate((surf * 1.5 - holes * 0.85) * gain) * (1.0 - 0.3 * holes));

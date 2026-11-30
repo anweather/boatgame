@@ -18,6 +18,12 @@ public sealed class SurfStep : RaisingStep
         public System.Action<ScriptableRenderContext, Camera> drawn;
     }
 
+    sealed class Drawn
+    {
+        public RaisedIsland island;
+        public readonly SurfShown shown = new();
+    }
+
     static readonly int BedId = Shader.PropertyToID("_SeaBed"), BedRectId = Shader.PropertyToID("_SeaBedRect"), ShoreWayId = Shader.PropertyToID("_SeaShoreWay");
 
     public override int MakeOrder => 5;
@@ -35,7 +41,11 @@ public sealed class SurfStep : RaisingStep
     {
         var hook = islands.Kept<Hook>();
         if (hook.drawn != null) RenderPipelineManager.beginCameraRendering -= hook.drawn;
+        var drawn = islands.Kept<Drawn>();
+        drawn.island = null;
+        drawn.shown.Gone();
         Shader.SetGlobalVector(BedRectId, Vector4.zero);
+        SurfDrawn.Shown(0f);
     }
 
     public override void Make(RaisedIsland island)
@@ -65,16 +75,68 @@ public sealed class SurfStep : RaisingStep
         g.shore = g.shoreWays = null;
     }
 
-    public override void Looked(Islands islands, Vector2 eye) => BedFor(islands, eye);
+    public override void Looked(Islands islands, Vector2 eye)
+    {
+        if (Application.isPlaying) ShownFor(islands, eye, GameClock.StepAtMost(0.1f));
+        else BedFor(islands, eye);
+    }
 
     public override void Drop(RaisedIsland island)
     {
+        var drawn = island.owner?.Kept<Drawn>();
+        if (drawn != null && drawn.island == island)
+        {
+            drawn.island = null;
+            drawn.shown.Gone();
+            Shader.SetGlobalVector(BedRectId, Vector4.zero);
+            SurfDrawn.Shown(0f);
+        }
         var g = island.Of<Made>();
         RaisedIsland.Destroy(g.map);
         RaisedIsland.Destroy(g.ways);
         if (g.bed.cells.IsCreated) g.bed.cells.Dispose();
         if (g.bed.ways.IsCreated) g.bed.ways.Dispose();
         g.bed = default;
+    }
+
+    static float Away(RaisedIsland b, Vector2 at) => (b.plan.centre - at).magnitude - b.plan.half;
+
+    static void ShownFor(Islands islands, Vector2 at, float seconds)
+    {
+        var drawn = islands.Kept<Drawn>();
+        RaisedIsland nearest = null;
+        float nearestAt = float.MaxValue;
+        bool drawnHere = false;
+        foreach (var b in islands.Raised)
+        {
+            if (b.owner == null || b.Of<Made>().map == null) continue;
+            drawnHere |= b == drawn.island;
+            float away = Away(b, at);
+            if (away < nearestAt)
+            {
+                nearestAt = away;
+                nearest = b;
+            }
+        }
+        if (!drawnHere && drawn.island != null)
+        {
+            drawn.island = null;
+            drawn.shown.Gone();
+        }
+        var wanted = drawn.island != null && (nearest == null || !SurfShown.Takes(Away(drawn.island, at), nearestAt)) ? drawn.island : nearest;
+        float share = drawn.island != null ? SurfShown.ByDistance(drawn.island.plan, (drawn.island.plan.centre - at).magnitude) : 0f;
+        if (drawn.shown.Step(wanted == drawn.island, share, seconds) && wanted != drawn.island) drawn.island = wanted;
+        if (drawn.island == null)
+        {
+            Shader.SetGlobalVector(BedRectId, Vector4.zero);
+            SurfDrawn.Shown(0f);
+            return;
+        }
+        var g = drawn.island.Of<Made>();
+        Shader.SetGlobalTexture(BedId, g.map);
+        Shader.SetGlobalTexture(ShoreWayId, g.ways);
+        Shader.SetGlobalVector(BedRectId, g.mapRect);
+        SurfDrawn.Shown(drawn.shown.Share);
     }
 
     static void BedFor(Islands islands, Vector2 at)
@@ -97,8 +159,13 @@ public sealed class SurfStep : RaisingStep
             Shader.SetGlobalTexture(BedId, nearest.map);
             Shader.SetGlobalTexture(ShoreWayId, nearest.ways);
             Shader.SetGlobalVector(BedRectId, nearest.mapRect);
+            SurfDrawn.Shown(1f);
         }
-        else Shader.SetGlobalVector(BedRectId, Vector4.zero);
+        else
+        {
+            Shader.SetGlobalVector(BedRectId, Vector4.zero);
+            SurfDrawn.Shown(0f);
+        }
     }
 
     static void DrawnFor(Islands islands, Camera cam)
