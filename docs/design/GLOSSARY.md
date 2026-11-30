@@ -316,6 +316,13 @@ and the sailing word follows once in brackets.
   surface, or where two major roads cross (C84, `CityJoins`, a `CityArea` of kind `joint`, or `lane joint` where two
   lanes meet). Not a **square** (where people gather).
 
+**Street bed** (a city street's)
+: The ground under a great city's street cut or heaped level across its width at its line's height, with a bank up
+  into the hill on its high side and down to the land on its low side (C85, `StreetBeds`, the user: "the road should
+  run on flat ground when they're running horizontally"): a street along a hill is a terrace cut into it, one up a hill
+  climbs and stays level side to side. Where the ground's grid falls away from a street's edge, play carries the edge
+  down to the ground as a low **side** in the kerb's stuff. Not an **embankment** (a street raised by the water).
+
 **The sea's reach**, **embankment**, **boardwalk** and **mooring**
 : How high the sea runs up a great city's shore (C41, `CityShore`): the game has no tide, so it is the surf's highest
   run-up, 1.2 m (0.4 of a 4 m sea), less only inside a reef away from the channel the city dredged through it. No street,

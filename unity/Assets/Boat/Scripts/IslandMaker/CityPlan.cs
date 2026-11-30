@@ -24,7 +24,7 @@ public sealed class CityStreet
     public CityStreetKind kind;
     public RoadRank rank;
     public Way way;
-    public bool cut, island, borrowed;
+    public bool cut, island, borrowed, level;
 
     public float Length => way.Length;
 }

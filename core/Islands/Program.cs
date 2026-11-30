@@ -18,6 +18,7 @@ public static class Program
         if (what == "furnishing") return FurnishingTool.Run(args);
         if (what == "plots") return PlotsTool.Run(args);
         if (what == "above") return AboveTool.Run(args);
+        if (what == "level") return LevelTool.Run(args);
         if (what == "open") return OpenSpaceTool.Run(args);
         if (what == "walls") return WallTool.Run(args);
         if (what == "crowd") return CrowdTool.Run(args);
