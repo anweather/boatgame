@@ -609,7 +609,7 @@ and the sailing word follows once in brackets.
 **Meteor strike** (a strike), its **burst** and **blow**
 : Where a cast meteor lands and what it does there, past the chemistry cells (D41, the module `strike`): the rock falls
   from the sky onto a point fixed in the world, and what lies there when it lands decides, a boat (the caster's own if
-  she sailed under it), the chemistry cells (the core's own meteor) or the sea (a splash, steam and a **ring wave**).
+  she sailed under it; a smaller ring goes out from her), the chemistry cells (the core's own meteor) or the sea (a splash, steam and a **ring wave**).
   An aim past the reach **falls short**, at the reach. The **burst** is the circle it fills with heat, 6.75 m across
   its middle for a meteor; every patch inside it takes heat, the most at the middle. The **blow** is the burst's push
   on a boat, an impulse at the patch nearest the middle: down through her at the middle, outward at the edge.

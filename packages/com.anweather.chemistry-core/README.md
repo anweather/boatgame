@@ -109,7 +109,7 @@ each site is answered:
   - **The cast** (`MeteorCast`): the caster's point, an aim point fixed in the world, the tick, the charge. The rock
     falls from the sky onto the aim the spell's fall after the cast (`meteors.fallTicks` in `sim.json`, 11 ticks,
     1.83 s), so the deck's motion does not carry it: a moving deck only changes where the boats are when it lands. An
-    aim past the reach (`strikes.json`, 60 m) **falls short**, at the reach along the line to it.
+    aim past the reach (`strikes.json`, 120 m; the user, 2026-11-29: a longer reach, 120 m for 60) **falls short**, at the reach along the line to it.
   - **What lies there** (`IStrikeTargets`, the host's, faked in the tests): asked at the landing point and tick, a
     boat that holds the point (`IStruckBoat.Holds`) first, the caster's own included, so a caster who sails under
     their own aim is hit; else the ground, `StrikeGround.Cells(x, y)` or `StrikeGround.Sea` (the host decides; the
@@ -121,7 +121,7 @@ each site is answered:
     |---|---|---|
     | Into the ocean (from the land or a boat) | the sea | a `Splash` (the burst's 6.75 m, 8 m high, 2.5 s), a `SteamPuff` (81 cells of the core's steam at level 2, for 20 s) and a `RingWave` |
     | From a boat | wherever the aim lies at the landing tick | as for that target; the caster's own boat if she is under it |
-    | Onto a boat, from the land | that boat's patches | the burst's heat on each patch it covers, and a `Blow`; no ring |
+    | Onto a boat, from the land | that boat's patches | the burst's heat on each patch it covers, a `Blow`, and a smaller `RingWave` from where she was struck, `wave.boatShare` (0.5) of a sea hit's height (the user, 2026-11-29: "Smaller ring too") |
     | Onto a boat, from another boat | that boat's patches | as from the land |
     | On the cells | the chemistry cells | `CellsCast`: the spell, the cell, dir 0, the charge and the landing tick, for the core's own `Cast(new CastCommand(...))`, unchanged (the same hash as the core's cast at that tick) |
 
@@ -154,8 +154,12 @@ each site is answered:
   - **The numbers are data:** `unity/Assets/StreamingAssets/Chemistry/strikes.json`, the game's own file beside the
     six (`StrikeRules`: every number required, a name it does not know or a number out of its range is a fault). The
     meteor's radius, power, push and fall are the spell's (`spells.json`, `sim.json`), given to the strike by the host
-    as a `StrikeSpell`. The reach and the burst's heat would belong to the spell, but the piece's rules are the 5e
-    game's, read only, so they are the game's own here until a 5e tag takes them.
+    as a `StrikeSpell`. **The plan** (the user, 2026-11-29): the reach and the burst's heat move onto the meteor spell
+    in the 5e game's rules at a later chemistry-core tag, and the strike then reads them from the spell; the sea's and
+    the boats' numbers (splash, steam, ring wave, the boat's ring share, the blow, the cells' metres and the patches'
+    heat unit) stay in `strikes.json`. Until that tag they are here; the piece is not changed. The user kept the
+    burst's heat (600 at the middle, 90 at the edge), the blow (2,000 N s at the middle) and the ring wave as built
+    (2026-11-29).
   - **What the Unity side must still do:** the wave bank takes the ring (`SeaWaves.Sample` and the shader add each live
     ring's `HeightAt` and its water's motion; the bank's waves are plane waves, so a ring is a few uniforms of its own,
     dropped at `EndTick`, not a bank wave), and the boats float on it; the patches take the heat (`Patches.Heat(i,
