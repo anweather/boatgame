@@ -157,6 +157,8 @@ public sealed class Hurry
 
     public static float Ahead(float speed) => AheadLeast + speed * AheadFor;
 
+    public static double NextLook(double world, float every) => (System.Math.Floor(world / every + 1e-6) + 1.0) * every;
+
     public static bool LandAhead(Func<Vector2, float> height, Vector2 at, Vector2 heading, float speed)
     {
         if (heading.sqrMagnitude < 1e-6f) return false;

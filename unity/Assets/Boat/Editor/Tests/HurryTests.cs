@@ -393,4 +393,12 @@ public class HurryTests
         Assert.AreEqual(1f, Hurry.BodyPace(1f));
         Assert.AreEqual(0.25f, Hurry.BodyPace(4f));
     }
+
+    [Test]
+    public void TheWindIsLookedAtOnTheSharedClocksWholeMinutesWhereverAMachineBegan()
+    {
+        Assert.AreEqual(600.0, Hurry.NextLook(545.0, 60f), 1e-9, "the host, its last look at 540");
+        Assert.AreEqual(600.0, Hurry.NextLook(544.9, 60f), 1e-9, "the joiner, 5 s behind it before C83's mend, looks at the same moment");
+        Assert.AreEqual(660.0, Hurry.NextLook(600.0, 60f), 1e-9, "a look on the minute waits for the next");
+    }
 }
