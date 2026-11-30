@@ -82,7 +82,13 @@ knows the belts) was planned on the study's belt wind, which in play is weaker, 
 | `BreezeTests.AFifthByThreeKilometresOutNoneByFive` | the breeze under a fifth 3 km out, none by 5 | (pinned to `breezeKm` 3, passes) | its question is the reach's shape; with 6 km the same shape is twice as far out |
 | `HomeWindTests.TheFirstHoursWindAtTheDockAndTheWreckIsAsBefore` | the first hour's wind at the dock and the wreck as before W02 | (pinned to no belts and `breezeKm` 3, passes) | its question is W02's home grid; the belts change home's wind by the ruling |
 
-The long set: in the task's report (the last commit on `task/W16-wind-belts`).
+The long set (`--settings core/Tests/long.runsettings`), the projects whose kept lines the wind moves:
+
+| Test | Before | Now | Why |
+|---|---|---|---|
+| `EditorNumbersTests`' long answers (`count seas 30 1 1`, `fog village 30 1`, `fog across60 30 1`, `ahead crossing 3 --reach 3.9 --storm-in 600`, `waves 100`) | the Editor's kept answers | the pace's text as above; the fogs' times and counts unchanged, the wind during each fog higher (village 1.79 → 2.10, 2.46 → 3.05 wind levels; the fog stills the belt to 0.4 of it as it does the rest); the stormy seas' heights 9.35 → 9.43, 7.07 → 7.08, 10.00 → 9.99 m | the wind; written again from the Editor (W17) |
+| `StormSeaRaftTests.TheRaftRidesATenMetreSea` (`seas`, `seasout`) | the raft heaves over 0.8 of the 10 m sea | 6.2 m and 7.8 m on the same 10.00 m seas; never thrown off (0.23 m) nor driven under (0.19 m) | the biggest storm sea is as high but made by another wind before it (its memory holds the belts' minutes before the storm), so its waves' make-up differs; the curator's to judge |
+| `WeatherTests.NothingJumps` | no leap in the wind | (passes since the belt's edges were made still) | the study's slack flipped the belt's wind at an edge |
 
 ## What the Unity half (W17) needs
 
