@@ -90,7 +90,10 @@ public partial class Sailor
         float open = most;
         int n = Physics.SphereCastNonAlloc(from, ViewRound, way, hits, most, ~0, QueryTriggerInteraction.Ignore);
         for (int i = 0; i < n; i++)
+        {
             if (hits[i].distance > 0f) open = Mathf.Min(open, hits[i].distance);
+            else if (!hits[i].collider.transform.IsChildOf(transform) && hits[i].collider.Raycast(new Ray(from, way), out var touching, most)) open = Mathf.Min(open, touching.distance);
+        }
         if (GameClock.Time - boatsFound > 2f || GameClock.Time < boatsFound)
         {
             boatsFound = GameClock.Time;

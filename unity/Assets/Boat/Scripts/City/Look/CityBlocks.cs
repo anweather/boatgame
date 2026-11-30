@@ -499,7 +499,7 @@ public sealed class CityBlocks
         if (!water && p.type.kit != null && FromRecipe.Contains(p.type.kit))
             floorAt = Mathf.Max(low, Mathf.Min(floorAt, ground(mid + front * (d * 0.5f)) + KitFloorOverStreet));
         float top = floorAt + Mathf.Max(1, p.type.floors) * FloorHigh;
-        float yaw = Mathf.Atan2(side.x, side.y) * Mathf.Rad2Deg;
+        float yaw = Mathf.Atan2(front.x, front.y) * Mathf.Rad2Deg;
         if (water && HoldsWater(p) && low >= seaLevel - WadesUnder)
         {
             var wet = Recipe(p, w, d, mid, out bool wetMirrored);

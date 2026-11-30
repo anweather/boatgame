@@ -44,7 +44,9 @@ islandmaker boats talk goals` (talk and goals for its people, C57); `menu` uses 
   pitched roof along its frontage (flat on the great building and the market's), a dark door on its front; a plot that
   holds water (a shipyard, a floating or wading building, or one whose ground is under the sea) a roof on posts and no
   walls. Walls and roofs in the city's own colours (its materials' entries as `CityLooks.ColourOf` colours them), three
-  meshes for the whole city drawn from both sides, a box collider a walled block. The same three meshes are the city
+  meshes for the whole city drawn from both sides, a box collider a walled block, turned as its walls are (P02: before,
+  every block's but a square one's lay a quarter turn off its walls, so one walked 2 m into a house and the third-person
+  camera stood in its walls; `CityBlocksTests`). The same three meshes are the city
   from any distance, so its skyline does not change as one sails in.
 - **Street signs:** each of the plan's street-corner signs (both ends of every signed street) a post 0.6 m beside the
   street and 2 m in from its end, a board across the way lettered on both faces with the street's name (`TextMesh`, in
