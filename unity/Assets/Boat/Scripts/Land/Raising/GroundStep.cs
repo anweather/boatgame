@@ -13,7 +13,7 @@ public sealed class GroundStep : RaisingStep
         public Bounds bounds;
         public Vector3[] farVerts, farNormals;
         public Color[] farColors;
-        public Vector4[] farLooks;
+        public Vector4[] farLooks, farOvers;
         public Mesh mesh, far;
         public Renderer farPart;
     }
@@ -30,7 +30,7 @@ public sealed class GroundStep : RaisingStep
     {
         public Vector3 position, normal;
         public Color color;
-        public Vector4 look;
+        public Vector4 look, over;
     }
 
     static readonly VertexAttributeDescriptor[] Layout =
@@ -46,6 +46,7 @@ public sealed class GroundStep : RaisingStep
         new(VertexAttribute.Normal, VertexAttributeFormat.Float32, 3),
         new(VertexAttribute.Color, VertexAttributeFormat.Float32, 4),
         new(VertexAttribute.TexCoord1, VertexAttributeFormat.Float32, 4),
+        new(VertexAttribute.TexCoord2, VertexAttributeFormat.Float32, 4),
     };
 
     public override int MakeOrder => 0;
@@ -63,6 +64,7 @@ public sealed class GroundStep : RaisingStep
         island.colors = new Color[n * n];
         var made = plan.made;
         island.looks = made != null ? new Vector4[n * n] : null;
+        island.overs = made != null ? new Vector4[n * n] : null;
         for (int j = 0; j < n; j++)
             for (int i = 0; i < n; i++)
             {
@@ -72,7 +74,7 @@ public sealed class GroundStep : RaisingStep
                 island.verts[j * n + i] = new Vector3(local.x, h, local.y);
                 island.colors[j * n + i] = new Color(coral, rock, 0f, 1f);
                 if (made == null) continue;
-                island.looks[j * n + i] = MadeLooks.Drawn(made, local, out bool water);
+                island.looks[j * n + i] = MadeLooks.Drawn(made, local, out bool water, out island.overs[j * n + i]);
                 if (water) island.colors[j * n + i].a = 0f;
             }
         for (int j = 0; j < n; j++)
@@ -89,6 +91,7 @@ public sealed class GroundStep : RaisingStep
         g.farNormals = new Vector3[m * m];
         g.farColors = new Color[m * m];
         g.farLooks = made != null ? new Vector4[m * m] : null;
+        g.farOvers = made != null ? new Vector4[m * m] : null;
         for (int j = 0; j < m; j++)
             for (int i = 0; i < m; i++)
             {
@@ -96,7 +99,9 @@ public sealed class GroundStep : RaisingStep
                 g.farVerts[j * m + i] = island.verts[from];
                 g.farNormals[j * m + i] = island.normals[from];
                 g.farColors[j * m + i] = island.colors[from];
-                if (made != null) g.farLooks[j * m + i] = island.looks[from];
+                if (made == null) continue;
+                g.farLooks[j * m + i] = island.looks[from];
+                g.farOvers[j * m + i] = new Vector4(0f, 0f, 0f, island.overs[from].w);
             }
         g.farTris = Grid(m);
     }
@@ -116,7 +121,7 @@ public sealed class GroundStep : RaisingStep
         {
             g.packedLooks = new PackedLooks[count];
             for (int k = 0; k < count; k++)
-                g.packedLooks[k] = new PackedLooks { position = island.verts[k], normal = island.normals[k], color = island.colors[k], look = island.looks[k] };
+                g.packedLooks[k] = new PackedLooks { position = island.verts[k], normal = island.normals[k], color = island.colors[k], look = island.looks[k], over = island.overs[k] };
         }
         else
         {
@@ -160,21 +165,21 @@ public sealed class GroundStep : RaisingStep
         island.near.Add(ground);
         island.verts = island.normals = null;
         island.colors = null;
-        island.looks = null;
+        island.looks = island.overs = null;
         g.tris = null;
     }
 
     public static void RaiseFar(RaisedIsland island)
     {
         var g = island.Of<Made>();
-        g.far = RaisedIsland.MakeMesh("Island, far", g.farVerts, g.farNormals, g.farColors, g.farTris, g.farLooks);
+        g.far = RaisedIsland.MakeMesh("Island, far", g.farVerts, g.farNormals, g.farColors, g.farTris, g.farLooks, g.farOvers);
         var farGround = RaisedIsland.Part(island.root.transform, "Ground, far", g.far, island.owner.material);
         island.far.Add(farGround);
         g.farPart = farGround;
         g.farTris = null;
         g.farVerts = g.farNormals = null;
         g.farColors = null;
-        g.farLooks = null;
+        g.farLooks = g.farOvers = null;
     }
 
     public override Mesh Solid(RaisedIsland island) => island.Of<Made>().mesh;

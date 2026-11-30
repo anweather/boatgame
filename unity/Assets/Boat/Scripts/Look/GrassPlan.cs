@@ -45,6 +45,14 @@ public static class GrassPlan
     {
         float clear = 1f;
         if (plan.bare != null && plan.bare(world - plan.centre)) return 0f;
+        if (plan.made != null)
+        {
+            var local = world - plan.centre;
+            plan.made.UnderAt(local, out float sand);
+            if (sand > 0f) return 0f;
+            var way = plan.made.WayAt(local);
+            if (way.z > 0f) clear = Mathf.SmoothStep(0f, 1f, (new Vector2(way.x, way.y).magnitude - way.z - 0.15f - grid * GridReach) / PathFade);
+        }
         if (plan.villageRound > 0f)
         {
             var v = world - plan.village;

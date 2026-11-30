@@ -163,6 +163,16 @@ Shader "Boat/Land"
             color = lerp(color, half3(0.92, 0.89, 0.82), step(0.94, kind) * 0.35 * seen);
             return lerp(color, color * half3(0.35, 0.32, 0.3), step(kind, 0.05) * 0.5 * seen);
         }
+
+        half3 MadeOver(half3 under, float4 over, float2 q)
+        {
+            float sandEdge = over.w - 8.0 + (Noise(q * 0.31 + 23.0) - 0.5) * 0.24 + (Noise(q * 1.3 + 5.0) - 0.5) * 0.06;
+            float sandSoft = max(fwidth(sandEdge) * 0.75, 0.015);
+            half3 ground = lerp(under, _Sand.rgb, smoothstep(-sandSoft, sandSoft, sandEdge));
+            float wayEdge = over.z - 8.0 - length(over.xy) + (Noise(q * 0.9 + 37.0) - 0.5) * 0.25;
+            float waySoft = max(fwidth(wayEdge) * 0.75, 0.06);
+            return lerp(ground, _Worn.rgb, smoothstep(-waySoft, waySoft, wayEdge));
+        }
         ENDHLSL
 
         Pass
@@ -184,6 +194,7 @@ Shader "Boat/Land"
                 float3 normalOS : NORMAL;
                 half4 color : COLOR;
                 float4 made : TEXCOORD1;
+                float4 over : TEXCOORD2;
             };
 
             struct Varyings
@@ -195,6 +206,7 @@ Shader "Boat/Land"
                 half4 color : COLOR;
                 float bend : TEXCOORD4;
                 float4 made : TEXCOORD5;
+                float4 over : TEXCOORD6;
                 float2 local : TEXCOORD3; // the place on the island (from its middle): the ground's patterns are read here, so they keep their precision far out at sea
             };
 
@@ -213,6 +225,7 @@ Shader "Boat/Land"
                 o.positionCS = TransformWorldToHClip(WorldBent(o.positionWS));
                 o.color = input.color;
                 o.made = input.made * _MadeLook;
+                o.over = input.over * _MadeLook;
                 o.bend = GrassWindAt(o.local, o.positionWS.xz).bend;
                 return o;
             }
@@ -280,7 +293,7 @@ Shader "Boat/Land"
                 float face = _Columns * bare * (1.0 - smoothstep(0.3, 0.6, upright));
                 color = lerp(color, color * (0.55 + 1.0 * Hash(floor(jointed))) * (1.0 - 0.8 * joint), face);
                 float water = (1.0 - input.color.a) * _MadeLook;
-                half3 madeGround = input.made.rgb * (0.84 + 0.32 * rough) * lerp(0.92, 1.08, patchy) * lerp(1.0, 0.75, wet);
+                half3 madeGround = MadeOver(input.made.rgb, input.over, q) * (0.84 + 0.32 * rough) * lerp(0.92, 1.08, patchy) * lerp(1.0, 0.75, wet);
                 color = lerp(color, madeGround, saturate(input.made.a) * (1.0 - water));
                 color = lerp(color, input.made.rgb * lerp(0.9, 1.05, Noise(q * 0.5)), water);
                 float worn = input.color.b * smoothstep(0.15, 0.55, input.color.b + (Noise(q * 2.3) - 0.5) * 0.5);

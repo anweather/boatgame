@@ -5,12 +5,13 @@ using UnityEngine;
 // The island maker's islands handed to the islands' plan (K02): installed as IslandPlan.Source, it lays a world's islands out once a seed (the seascapes, D33; the great sites and the five cities, D29), makes each island the first time it is asked for (shaped, its sites planned and its ground worked, D28 to D30, D34) and gives it as an IslandPlan whose ground is the made island's own (MadeGround: worked out once, on the ground mesh's own grid, in tiles as they are first asked for, and read between its points as the mesh is drawn), wrapped east to west with the world. Home, the wreck cay and the forest island stay the plan's own. Safe to ask from any thread.
 public sealed class MadeGround : IMadeGround
 {
-    public const int Tile = 32, TileBytes = Tile * Tile * (4 * 4 + 1);
+    public const int Tile = 32, TileBytes = Tile * Tile * (5 * 4 + 2);
 
     public readonly IslandShape shape;
     public readonly float reach, cell;
     readonly Dictionary<long, float[]> tiles = new();
     readonly Dictionary<long, byte[]> grounds = new();
+    readonly Dictionary<long, float[]> sands = new();
 
     public MadeGround(IslandShape shape, float half, float cell)
     {
@@ -43,14 +44,59 @@ public sealed class MadeGround : IMadeGround
 
     public MadeLook GroundAt(Vector2 local)
     {
+        if (!PointAt(local, out long key, out int at)) return LookOf(shape.GroundAt(local));
+        byte[] kinds;
+        lock (tiles) kinds = grounds[key];
+        return LookOf((IslandGround)kinds[at]);
+    }
+
+    public MadeLook UnderAt(Vector2 local, out float sand)
+    {
+        if (!PointAt(local, out long key, out int at))
+        {
+            var g = shape.GroundAt(local, cell);
+            float h = shape.Height(local);
+            var under = shape.Under(local, h, 0f, shape.BeachAt(local), g, out sand);
+            return LookOf(under);
+        }
+        byte[] kinds;
+        lock (tiles)
+        {
+            kinds = grounds[key];
+            sand = sands[key][at];
+        }
+        return LookOf((IslandGround)kinds[Tile * Tile + at]);
+    }
+
+    public Vector3 WayAt(Vector2 local)
+    {
+        var best = Vector3.zero;
+        float edge = float.MaxValue;
+        foreach (var w in shape.ways)
+        {
+            if (w.kind == WayKind.Bridge || !w.Near(local)) continue;
+            if (!w.NearestWithin(local, w.halfWidth + Way.WidestBank, out float d, out _, out var at)) continue;
+            if (d > w.halfWidth + WayDrawnWithin * cell || d - w.halfWidth >= edge) continue;
+            edge = d - w.halfWidth;
+            best = new Vector3(at.x - local.x, at.y - local.y, w.halfWidth);
+        }
+        return best;
+    }
+
+    public const float WayDrawnWithin = 2f;
+
+    bool PointAt(Vector2 local, out long key, out int at)
+    {
         float fx = (local.x + reach) / cell, fy = (local.y + reach) / cell;
         int i = Mathf.RoundToInt(fx), j = Mathf.RoundToInt(fy);
-        if (i < 0 || j < 0 || Mathf.Abs(local.x) >= reach || Mathf.Abs(local.y) >= reach) return LookOf(shape.GroundAt(local));
+        key = 0;
+        at = 0;
+        if (i < 0 || j < 0 || Mathf.Abs(local.x) >= reach || Mathf.Abs(local.y) >= reach) return false;
         int ti = i / Tile, tj = j / Tile;
         TileAt(ti, tj);
-        byte[] kinds;
-        lock (tiles) kinds = grounds[((long)ti << 32) | (uint)tj];
-        return LookOf((IslandGround)kinds[(j - tj * Tile) * Tile + (i - ti * Tile)]);
+        key = ((long)ti << 32) | (uint)tj;
+        at = (j - tj * Tile) * Tile + (i - ti * Tile);
+        return true;
     }
 
     public static MadeLook LookOf(IslandGround g)
@@ -151,7 +197,8 @@ public sealed class MadeGround : IMadeGround
                 float beach = beaches[y * Tile + x] = shape.BeachAt(p);
                 made[k + 2] = inland > -10f ? shape.CliffAt(p, beach) * (1f - IslandShape.Edge(20f, 60f, inland)) : 0f;
             }
-        var kinds = new byte[Tile * Tile];
+        var kinds = new byte[Tile * Tile * 2];
+        var sand = new float[Tile * Tile];
         for (int y = 0; y < Tile; y++)
             for (int x = 0; x < Tile; x++)
             {
@@ -167,12 +214,15 @@ public sealed class MadeGround : IMadeGround
                     g = shape.LandAt(p, h, Mathf.Sqrt(gx * gx + gz * gz) / (2f * cell), beaches[y * Tile + x]);
                 }
                 kinds[y * Tile + x] = (byte)g;
+                float gu = heights[c + 1] - heights[c - 1], gv = heights[c + Wide] - heights[c - Wide];
+                kinds[Tile * Tile + y * Tile + x] = (byte)shape.Under(p, h, Mathf.Sqrt(gu * gu + gv * gv) / (2f * cell), beaches[y * Tile + x], g, out sand[y * Tile + x]);
             }
         lock (tiles)
         {
             if (tiles.TryGetValue(key, out var raced)) return raced;
             tiles[key] = made;
             grounds[key] = kinds;
+            sands[key] = sand;
             return made;
         }
     }

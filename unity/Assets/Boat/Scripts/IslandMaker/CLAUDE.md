@@ -89,7 +89,16 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   the mesh's second coordinates, linear colour, a = on land; a river or lake point has the vertex colour's a at 0) and
   `GroundLookStep` sets `_MadeLook` on its ground's two renderers and the biome's palette (`GroundPalette.Of`, for the
   grass) on the island; `Boat/Land` draws the look over its own sand and turf, keeping its grain, wet sand, worn ways and
-  coral, and draws rivers and lakes as still water (flat, glossy). The far shape takes the same looks
+  coral, and draws rivers and lakes as still water (flat, glossy). **Sand and ways between the grid's points (F41):** the
+  look a point carries is the ground under its beach or way (`IMadeGround.UnderAt`, `IslandShape.Under`), and the mesh's
+  third coordinates (`MadeLooks.Drawn`'s `over`) carry the offset to the nearest way's middle and its half width
+  (`IMadeGround.WayAt`, within `MadeGround.WayDrawnWithin` points of its edge, kept `MadeLooks.WayShown` over 0 so a point with none, or a rock's mesh with no third coordinates, draws no way) and the beach rule as a signed field
+  (`IslandShape.Sand`, kept `MadeLooks.SandShown` over 0); the shader's `MadeOver` draws sand where the field is over 0
+  and the way where the offset is within the half width, so the sand's edge follows the maker's rule between points and a
+  2.4 m path on a 2 m grid is a line, not dots, and the grass's shells keep off both (`GrassPlan.Clear`). Before, the
+  biome's colour of each point was blended across the triangles: a stair-stepped sand edge, ways as dotted squares
+  (`MadeLookTests.SussWaysAreDrawnWholeNotDotted`, `SussSandBorderFollowsTheMakersGroundBetweenTheGridsPoints`: Sus's
+  way middles 70% drawn before, 100% after; its sand edge 17.5% on the wrong side before, 1.6% after). The far shape takes the same looks
   (`IslandFar`, `MadeLooks.Far`: 0.9 of the chart's colour in linear light, mottled; before I16 the chart's sRGB colour was
   taken as linear and the far shape stood a third brighter than the raised ground where one hands over to the other, 2 km
   from the island's middle: `views/views.mjs tools/views/far/made-island-handover.txt <folder> --game -made-islands`, then
