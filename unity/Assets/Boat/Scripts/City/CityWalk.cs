@@ -26,7 +26,7 @@ public class CityWalk : MonoBehaviour
     static void Listen()
     {
         var args = System.Environment.GetCommandLineArgs();
-        if (System.Array.IndexOf(args, Flag) < 0 && System.Array.IndexOf(args, StandFlag) < 0 && System.Array.IndexOf(args, SailFlag) < 0 && System.Array.IndexOf(args, StreetFlag) < 0) return;
+        if (System.Array.IndexOf(args, Flag) < 0 && System.Array.IndexOf(args, StandFlag) < 0 && System.Array.IndexOf(args, SailFlag) < 0 && System.Array.IndexOf(args, StreetFlag) < 0 && System.Array.IndexOf(args, AboveFlag) < 0) return;
         CityScene.Ready -= OnReady;
         CityScene.Ready += OnReady;
     }
@@ -35,6 +35,8 @@ public class CityWalk : MonoBehaviour
     public const float StandHour = 12f;
     public const float StandFor = 20f, StandSettle = 5f, SailOff = 200f, SailSpeed = 12f;
     public const string SailFlag = "-city-sail";
+    public const string AboveFlag = "-city-above";
+    public const float AboveHigh = 30f, AboveBack = 25f, AboveSettle = 6f;
     public const string StreetFlag = "-city-walk-street";
     public const float StreetMetres = 300f, SaysEvery = 2f;
 
@@ -44,6 +46,13 @@ public class CityWalk : MonoBehaviour
         if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), SailFlag) >= 0)
         {
             Begin(new List<Vector3>()).StartCoroutine(SailRound(city));
+            return;
+        }
+        int above = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), AboveFlag);
+        if (above >= 0)
+        {
+            var given = System.Environment.GetCommandLineArgs();
+            Begin(new List<Vector3>()).StartCoroutine(Above(city, above + 1 < given.Length ? given[above + 1] : "city-above"));
             return;
         }
         if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), StandFlag) >= 0)
@@ -167,6 +176,47 @@ public class CityWalk : MonoBehaviour
         var costs = Cost.Report().Split('\n');
         Debug.Log("CITY SAIL costs: " + string.Join("\n", costs, 0, Mathf.Min(costs.Length, 14)));
         Debug.Log("CITY SAIL done");
+    }
+
+    static System.Collections.IEnumerator Above(CityScene c, string folder)
+    {
+        var p = c.Plan;
+        System.IO.Directory.CreateDirectory(folder);
+        if (Sky.Instance != null) Sky.Instance.ShiftHour(Mathf.Repeat(StandHour - Sky.Instance.hour, 24f));
+        float waitDoors = GameClock.Time + 120f;
+        while (GameClock.Time < waitDoors && (CityIndoorsShown.Instance == null || !CityIndoorsShown.Instance.Ready)) yield return null;
+        var places = new List<(string name, Vector2 at)> { ("middle", p.centre), ("market", p.market) };
+        if (p.wall != null && p.wall.gates.Count > 0)
+        {
+            var gate = p.wall.gates[0];
+            foreach (var g in p.wall.gates) if (g.street != null && g.street.rank == RoadRank.Major) { gate = g; break; }
+            places.Add(("gate", gate.at));
+        }
+        foreach (var (name, at) in places)
+        {
+            var inland = at - p.quay;
+            if (inland.sqrMagnitude < 1f) inland = -p.seaward;
+            inland.Normalize();
+            var target = c.World(new Vector3(at.x, c.GroundLocal(at), at.y));
+            foreach (var (view, back) in new[] { ("", AboveBack), ("-down", 0.5f) })
+            {
+                var e2 = at - inland * back;
+                var eye = c.World(new Vector3(e2.x, c.GroundLocal(at) + AboveHigh, e2.y));
+                var s = Sailor.Mine;
+                if (s == null) yield break;
+                s.Fly(true);
+                var look = target - eye;
+                s.Strand(eye - Vector3.up * s.standHeight, Mathf.Atan2(look.x, look.z) * Mathf.Rad2Deg);
+                s.TestLook(() => target);
+                float until = GameClock.Time + AboveSettle;
+                while (GameClock.Time < until) yield return null;
+                string file = System.IO.Path.Combine(folder, name + view + ".png");
+                ScreenCapture.CaptureScreenshot(file);
+                for (int k = 0; k < 5; k++) yield return null;
+                Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY ABOVE {0}{1}: {2}, the eye {3:0.0} m over the ground at {4:0},{5:0}", name, view, file, AboveHigh, at.x, at.y));
+            }
+        }
+        Debug.Log("CITY ABOVE done");
     }
 
     static System.Collections.IEnumerator Stands(CityScene c)
