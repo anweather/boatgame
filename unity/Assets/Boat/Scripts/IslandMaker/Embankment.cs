@@ -122,6 +122,18 @@ public sealed class Banks
         return most;
     }
 
+    public bool ByAWall(Vector2 p, float grid)
+    {
+        if (all.Count == 0 || !cells.TryGetValue(Key(p), out var list)) return false;
+        foreach (var (bank, k) in list)
+        {
+            if (bank.face < Embankment.WalledFace) continue;
+            bank.Nearest(k, p, out float off, out _);
+            if (off <= grid * Embankment.DrawnReach) return true;
+        }
+        return false;
+    }
+
     public float Masonry(Vector2 p)
     {
         float top = float.NegativeInfinity;

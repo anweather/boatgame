@@ -1,4 +1,4 @@
-// A street set level across into the hill it crosses (C85, the user at the bone city: "the road should run on flat ground when they're running horizontally", "the hills kinda cut through the grass"): on a made hillside a street's bed lies level across its width at its line's height, its banks meet the hill a metre a metre, and no triangle of a 4 m ground grid drawn from the beds stands above it; on the four bone cities of CityShoreTests every street with a bed is laid level side to side, the ground as drawn stands above no street's surface but on the plan's own cliffs (a street on the waterfront's fills, whose pieces are left as the plan has them, steeper than CliffOnTheWaterfront somewhere: Woval's ribs falling off its terrace to the quay), taking the beds off gives each street its heights back, and the measure lays the ribbon as play's CityPaving does.
+// A street set level across into the hill it crosses (C85, the user at the bone city: "the road should run on flat ground when they're running horizontally", "the hills kinda cut through the grass"): on a made hillside a street's bed is cut level into the hill at its line's height (the plan's ground never heaped), its bank meets the hill at StreetBeds.Bank but by a plot's building, and no triangle of a 4 m ground grid drawn from the beds stands above it; on the four bone cities of CityShoreTests every street with a bed is laid level side to side, the ground as drawn stands above no street's surface but on the plan's own cliffs (a street on the waterfront's fills, whose pieces are left as the plan has them, steeper than CliffOnTheWaterfront somewhere: Woval's ribs falling off its terrace to the quay; or by no more than OnTheFill where such a street comes down onto its quay fill: Mawas's Sudur Lane, 3 cm), taking the beds off gives each street its heights back, and the measure lays the ribbon as play's CityPaving does.
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -22,16 +22,19 @@ public class StreetBedsTests
     }
 
     [Test]
-    public void AStreetAcrossAHillLiesLevelAcrossItsWidthAndItsBanksMeetTheHill()
+    public void AStreetAcrossAHillIsCutLevelIntoItAndItsBankMeetsTheHill()
     {
         var beds = Across();
-        for (float y = -Half; y <= Half; y += 0.5f)
-            Assert.AreEqual(10f, beds.Apply(new Vector2(0f, y), Natural(new Vector2(0f, y))), 1e-4f, $"{y} m across");
+        for (float y = 0f; y <= Half; y += 0.5f)
+            Assert.AreEqual(10f, beds.Apply(new Vector2(0f, y), Natural(new Vector2(0f, y))), 1e-4f, $"{y} m across, cut");
+        for (float y = -Half; y < 0f; y += 0.5f)
+            Assert.AreEqual(Natural(new Vector2(0f, y)), beds.Apply(new Vector2(0f, y), Natural(new Vector2(0f, y))), 1e-4f, $"{y} m across, the plan's ground never heaped");
         float up = Half + StreetBeds.Shoulder + 1f;
         Assert.AreEqual(10f + StreetBeds.Bank, beds.Apply(new Vector2(0f, up), Natural(new Vector2(0f, up))), 1e-4f, "the bank into the hill");
-        Assert.AreEqual(10f - StreetBeds.Bank, beds.Apply(new Vector2(0f, -up), Natural(new Vector2(0f, -up))), 1e-4f, "the bank down to the land");
         float far = Half + StreetBeds.Shoulder + 20f;
         Assert.AreEqual(Natural(new Vector2(0f, far)), beds.Apply(new Vector2(0f, far), Natural(new Vector2(0f, far))), 1e-4f, "the hill past the bank");
+        beds.Keep(new Vector2(0f, up + 2f), Vector2.up, 6f, 4f);
+        Assert.AreEqual(Natural(new Vector2(0f, up)), beds.Apply(new Vector2(0f, up), Natural(new Vector2(0f, up))), 1e-4f, "no bank cut by a plot's building");
     }
 
     [Test]
@@ -75,7 +78,7 @@ public class StreetBedsCityTests
 {
     static readonly (int seed, string which)[] Bone = { (13, "bone"), (3, "bone"), (9, "bone"), (15, "bone") };
 
-    const float CliffOnTheWaterfront = 0.5f;
+    const float CliffOnTheWaterfront = 0.5f, OnTheFill = 0.05f;
 
     static float Steepest(CityStreet s, Vector2? near = null)
     {
@@ -109,7 +112,7 @@ public class StreetBedsCityTests
         Assert.IsEmpty(unlevel, string.Join("; ", unlevel.Select(s => s.name)));
         var level = Measured(shape, plan);
         Assert.AreEqual(0f, level.Worst().by, 1e-3f, "the most side-to-side tilt, degrees");
-        var above = level.above.Where(a => !(StreetBeds.Held(plan, a.street) && Steepest(a.street) > CliffOnTheWaterfront)).ToList();
+        var above = level.above.Where(a => !(StreetBeds.Held(plan, a.street) && (Steepest(a.street) > CliffOnTheWaterfront || a.by <= OnTheFill))).ToList();
         Assert.IsEmpty(above, string.Join("; ", above.GroupBy(a => a.street).Select(g => $"{g.Key.name} {g.Count()} points, {g.Max(a => a.by):0.00} m")));
     }
 

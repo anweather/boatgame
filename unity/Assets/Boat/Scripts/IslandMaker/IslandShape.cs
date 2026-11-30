@@ -273,7 +273,6 @@ public sealed class IslandShape
         foreach (var w in ways)
             if (w.kind != WayKind.Bridge && w.On(p)) return IslandGround.Road;
         if (banks.Count > 0 && banks.Made(p, Mathf.Max(0f, Natural(p)))) return IslandGround.Road;
-        if (beds.Count > 0 && beds.On(p, Natural(p))) return IslandGround.Road;
         if ((beach > 0.3f && h < 2.6f) || h < 0.9f) return h < 0.9f && BehindABank(p) ? IslandGround.Low : IslandGround.Beach;
         if (slope < FieldPatch.SteepestField)
             foreach (var patch in fields)
