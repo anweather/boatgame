@@ -1,0 +1,90 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// The islands a survey films from above (T130, tools/measure/land/survey.mjs): the home island, the forest island, the city nearest home, then the islands the seed's first crossings reach (from home, each crossing to the nearest island not yet reached), and for each the eye of a slow drift at 45 degrees down: across the island and in toward it, framed to its usual radius along its length.
+public sealed class SurveyStop
+{
+    public string name;
+    public Vector2 centre, from;
+    public float reach;
+    public int key = -1;
+}
+
+public static class IslandSurvey
+{
+    public const int Crossings = 10;
+    public const float Down = 45f, Across = 0.3f, InFrom = 1.3f, InTo = 0.9f, LeastReach = 80f, Fov = 60f;
+
+    public static int Count => 3 + Crossings;
+
+    public static List<SurveyStop> Stops(int worldSeed, int crossings = Crossings)
+    {
+        var home = IslandPlan.Home(worldSeed);
+        var forest = IslandPlan.Forest(worldSeed);
+        var wreck = IslandPlan.Wreck(worldSeed);
+        var avoid = new List<Vector3>();
+        foreach (var p in new[] { home, wreck, forest }) avoid.Add(new Vector3(p.centre.x, p.centre.y, p.half));
+        var placed = IslandLayout.All(worldSeed, avoid);
+        var sites = WorldSites.Make(worldSeed, placed);
+        var all = new List<SurveyStop>
+        {
+            new SurveyStop { name = "wreck", centre = wreck.centre, reach = ReachOf(wreck) },
+        };
+        foreach (var p in placed) all.Add(new SurveyStop { name = Named(sites, p.key), centre = p.centre, reach = ReachOf(p.recipe), key = p.key });
+        var stops = new List<SurveyStop>
+        {
+            new SurveyStop { name = "home", centre = home.centre, from = home.centre + home.villageWay.normalized * 1000f, reach = ReachOf(home) },
+            new SurveyStop { name = "forest", centre = forest.centre, from = home.centre, reach = ReachOf(forest) },
+        };
+        SurveyStop city = null;
+        foreach (var s in all)
+            if (sites.cityKeys.Contains(s.key) && (city == null || World.Distance(s.centre, home.centre) < World.Distance(city.centre, home.centre))) city = s;
+        if (city != null) stops.Add(new SurveyStop { name = "city-" + city.name, centre = city.centre, from = home.centre, reach = city.reach, key = city.key });
+        var reached = new HashSet<SurveyStop>();
+        if (city != null) reached.Add(city);
+        var at = home.centre;
+        for (int n = 0; n < crossings; n++)
+        {
+            SurveyStop next = null;
+            float best = float.MaxValue;
+            foreach (var s in all)
+            {
+                if (reached.Contains(s)) continue;
+                float d = World.Distance(at, s.centre);
+                if (d < best) { best = d; next = s; }
+            }
+            if (next == null) break;
+            reached.Add(next);
+            stops.Add(new SurveyStop { name = $"crossing{n + 1}-{next.name}", centre = next.centre, from = at, reach = next.reach, key = next.key });
+            at = next.centre;
+        }
+        return stops;
+    }
+
+    static string Named(WorldSites sites, int key) => sites.names.TryGetValue(key, out var n) ? n : "island" + key;
+
+    public static float ReachOf(IslandPlan p) => p.radius * Mathf.Max(1f, p.stretch);
+
+    public static float ReachOf(IslandRecipe r) => r.radius * Mathf.Max(1f, r.form == Landform.Twins ? 1.4f : r.stretch);
+
+    public static float Distance(SurveyStop s, float fovDegrees = Fov) => Mathf.Max(s.reach, LeastReach) / Mathf.Tan(fovDegrees * 0.5f * Mathf.Deg2Rad);
+
+    public static Vector3 Eye(SurveyStop s, float t, float seaLevel, float fovDegrees = Fov)
+    {
+        var toward = World.Offset(s.from, s.centre);
+        if (toward.sqrMagnitude < 1f) toward = Vector2.up;
+        toward.Normalize();
+        var side = new Vector2(toward.y, -toward.x);
+        float d = Distance(s, fovDegrees) * Mathf.Lerp(InFrom, InTo, t);
+        float down = Down * Mathf.Deg2Rad;
+        var flat = s.centre - toward * (d * Mathf.Cos(down)) + side * (Distance(s, fovDegrees) * Across * (t - 0.5f));
+        return new Vector3(flat.x, seaLevel + d * Mathf.Sin(down), flat.y);
+    }
+
+    public static float Yaw(SurveyStop s)
+    {
+        var toward = World.Offset(s.from, s.centre);
+        if (toward.sqrMagnitude < 1f) toward = Vector2.up;
+        return Mathf.Atan2(toward.x, toward.y) * Mathf.Rad2Deg;
+    }
+}

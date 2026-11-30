@@ -1,0 +1,16 @@
+# The island survey's views (T130, node tools/measure/land/survey.mjs): a drift of 20 s at 45 degrees down over each of
+# IslandSurvey's stops (survey:<n>: home, the forest island, the city nearest home, then the first ten crossings, each to
+# the nearest island not yet reached), at noon under a fair sky; the views file's columns are the golden views'.
+survey-00-home       12  survey:0   survey  -45  60  humidity=0.2,film=20,drift=1  -  -
+survey-01-forest     12  survey:1   survey  -45  60  humidity=0.2,film=20,drift=1  -  -
+survey-02-city       12  survey:2   survey  -45  60  humidity=0.2,film=20,drift=1  -  -
+survey-03-crossing1  12  survey:3   survey  -45  60  humidity=0.2,film=20,drift=1  -  -
+survey-04-crossing2  12  survey:4   survey  -45  60  humidity=0.2,film=20,drift=1  -  -
+survey-05-crossing3  12  survey:5   survey  -45  60  humidity=0.2,film=20,drift=1  -  -
+survey-06-crossing4  12  survey:6   survey  -45  60  humidity=0.2,film=20,drift=1  -  -
+survey-07-crossing5  12  survey:7   survey  -45  60  humidity=0.2,film=20,drift=1  -  -
+survey-08-crossing6  12  survey:8   survey  -45  60  humidity=0.2,film=20,drift=1  -  -
+survey-09-crossing7  12  survey:9   survey  -45  60  humidity=0.2,film=20,drift=1  -  -
+survey-10-crossing8  12  survey:10  survey  -45  60  humidity=0.2,film=20,drift=1  -  -
+survey-11-crossing9  12  survey:11  survey  -45  60  humidity=0.2,film=20,drift=1  -  -
+survey-12-crossing10 12  survey:12  survey  -45  60  humidity=0.2,film=20,drift=1  -  -

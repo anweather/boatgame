@@ -16,7 +16,7 @@ public class ViewListTests
     [Test]
     public void EveryViewsFileReads()
     {
-        foreach (var name in new[] { "check/golden-views.txt", "views/far/horizon-views.txt", "views/near/near-views.txt", "views/far/f32-film-views.txt", "views/far/f33-height-views.txt", "views/near/l13-views.txt" })
+        foreach (var name in new[] { "check/golden-views.txt", "views/far/horizon-views.txt", "views/near/near-views.txt", "views/far/f32-film-views.txt", "views/far/f33-height-views.txt", "views/near/l13-views.txt", "measure/land/survey-views.txt" })
         {
             var file = Path.Combine(Repo(), "tools", name);
             if (!File.Exists(file)) continue;
@@ -81,6 +81,15 @@ public class ViewListTests
         Assert.That(v.FilmFolder, Is.EqualTo("f32-dock-noon-film"));
         Assert.That(v.Pictures().ToArray(), Is.EqualTo(new[] { "f32-dock-noon" }));
         Assert.That(ViewList.Parse("one 12 sea:300,2 out 0 60 - - -").Single().FilmFrames, Is.EqualTo(0));
+    }
+
+    [Test]
+    public void ASurveysViewDriftsOverItsIslandForTwentySeconds()
+    {
+        var v = ViewList.Parse(File.ReadAllText(Path.Combine(Repo(), "tools", "measure/land/survey-views.txt")));
+        Assert.That(v.Count, Is.EqualTo(IslandSurvey.Count));
+        Assert.That(v.All(x => x.drift && x.FilmFrames == 1200 && x.pitch == -45f && x.place.StartsWith("survey:")), Is.True);
+        Assert.That(ViewList.Parse("a 12 survey:0 survey -45 60 film=20 - -").Single().drift, Is.False);
     }
 
     [Test]
