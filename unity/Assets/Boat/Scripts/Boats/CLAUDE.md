@@ -358,12 +358,14 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   (`Oars.Keep`), so a second player sees the oars move (before, a copy's stroke stood still). `ShipOarsSeenTests` (core);
   `make/net.mjs <folder> 130 local shiprow` (`Net/NetShipRowTest`): the host rows her off her pier ahead and backs her,
   the joiner flies beside her and films her; both machines' speed and oars.
-  **Shipped at her pier (T116):** held alongside (`Boat.Alongside`) with nobody at her rowing station (a crew member
+  **Shipped when nobody rows (T116, B366):** with nobody at her rowing station (a crew member
   `AtTheOars`, both hands on her oars: `Sailor`'s own, a `NetSailor` copy's from its hands' line) and nobody rowing, her
-  oars are drawn in (`ShipOars.Shipped`) and laid fore and aft in a rack on each side of her lower deck, 12 one above
+  oars are drawn in (`ShipOars.Shipped`, once `ShipAfter` 4 s have passed since a blade last pulled, so a pause between
+  strokes leaves them out) and laid fore and aft in a rack on each side of her lower deck, 12 one above
   another from `RackLow` 0.3 m in `RackStep` 0.12 m, blades to alternate ends, clear of her wall (`ShippedAt`,
-  `ShippedPose`); cast off, or the station taken, they are out at once (no drawing-in shown yet). Before, unrowed
-  alongside, her port oars passed under her pier's deck. `ShipOarsSeenTests`; `unity/Builds/t116/pier/`.
+  `ShippedPose`), moored or under sail; the station taken or her crew rowing (a calm or a foul wind, B354), they are out
+  at once (no drawing-in shown yet). Before T116, unrowed alongside, her port oars passed under her pier's deck; before
+  B366 only alongside, so under full sail her 24 oars hung out of her ports into the sea (`unity/Builds/pictures/B366/`). `ShipOarsSeenTests`; `unity/Builds/t116/pier/`.
 - **The ship's mooring (B282):** the Debug page's ship (`OwnRafts.LayShip`) is laid at a mooring off the dock's head:
   a pile (`The ship's mooring`, a kit post with a `Bollard` on it, made the first time she is laid) where the water is
   deeper than her draft by `ShipUnderKeel` (0.5 m) at the lowest sea (`LowestSea`, 0.5 m under the sea's level: half
@@ -742,7 +744,9 @@ takes its place and it is not drawn. `ShipLineHandsTests`.
   `FromTheWheelSheTacksThroughTheWindHerCrewRowingHerRound`, long).
 - **In play:** `node tools/measure/boats/wheel-sail.mjs [--film <folder>] [--leg 60]`: from her pier in a fresh wind, the
   wheel taken and nothing else, forward twice, a reach, a tack, a run, the wheel let go, furled and a calm rowed, each
-  leg's speed, set, trim and oars, the things touched (1), and a film from behind the player.
+  leg's speed, set, trim and oars, the things touched (1), and a film from behind the player. Once her sails are made she
+  is laid in open water (B365: the first place 3 to 12 km from her pier with no island within 3 km), so her legs at
+  about 15 knots never reach land.
 
 ## The ship sized to the player (B360)
 

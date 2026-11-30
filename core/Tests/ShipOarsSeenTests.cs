@@ -55,12 +55,13 @@ public class ShipOarsSeenTests
     }
 
     [Test]
-    public void ShippedOnlyAlongsideWithNobodyAtTheOarsAndNobodyRowing()
+    public void ShippedWithNobodyAtTheOarsAndNobodyRowingAWhileMooredOrUnderSail()
     {
-        Assert.IsTrue(ShipOars.Shipped(true, false, false), "moored, nobody at them");
-        Assert.IsFalse(ShipOars.Shipped(false, false, false), "cast off");
-        Assert.IsFalse(ShipOars.Shipped(true, true, false), "the station taken");
-        Assert.IsFalse(ShipOars.Shipped(true, false, true), "rowed");
+        Assert.IsTrue(ShipOars.Shipped(false, false, float.PositiveInfinity), "moored or under sail, never rowed");
+        Assert.IsTrue(ShipOars.Shipped(false, false, ShipOars.ShipAfter), "under sail, the rowing stopped a while ago");
+        Assert.IsFalse(ShipOars.Shipped(false, false, ShipOars.ShipAfter * 0.5f), "between strokes or just stopped: still out");
+        Assert.IsFalse(ShipOars.Shipped(true, false, float.PositiveInfinity), "the station taken");
+        Assert.IsFalse(ShipOars.Shipped(false, true, 0f), "rowed");
     }
 
     [Test]

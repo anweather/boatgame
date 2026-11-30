@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// The ship drawn from the building kit (B261): her parts (ShipParts, ShipMesh) made into a mesh a kit look, each drawn in that look's material from the scene's kit, in place of the plain hull and deck the boat draws for itself (whose shape, the sea's mask inside her and the sails' cloth stay). The furled sails along each yard show while that mast's sail is down, and the boat's own cloth and yard for that mast only while it is set; the boat's own masts, plain hull and deck stay hidden after she is unstowed (B361: before, unstowing showed them again, the plain deck over her hatch's stair and a yard lying fore and aft through her). It hands the sea her hull's shape (B301: a table of her half-width by length and height, ShipMesh.HullHalves, and where she lies), so the sea is not drawn inside her. Her 24 oars are drawn out through her ports and posed each frame by the stroke her rowing station gives (ShipOars, B349), with an empty place beside each on her lower deck for a figure; moored alongside with nobody at her oars they lie shipped in a rack along her lower deck's sides (T116).
+// The ship drawn from the building kit (B261): her parts (ShipParts, ShipMesh) made into a mesh a kit look, each drawn in that look's material from the scene's kit, in place of the plain hull and deck the boat draws for itself (whose shape, the sea's mask inside her and the sails' cloth stay). The furled sails along each yard show while that mast's sail is down, and the boat's own cloth and yard for that mast only while it is set; the boat's own masts, plain hull and deck stay hidden after she is unstowed (B361: before, unstowing showed them again, the plain deck over her hatch's stair and a yard lying fore and aft through her). It hands the sea her hull's shape (B301: a table of her half-width by length and height, ShipMesh.HullHalves, and where she lies), so the sea is not drawn inside her. Her 24 oars are drawn out through her ports and posed each frame by the stroke her rowing station gives (ShipOars, B349), with an empty place beside each on her lower deck for a figure; with nobody at her oars and nobody rowing a few seconds, moored or under sail, they lie shipped in a rack along her lower deck's sides (T116, B366).
 [RequireComponent(typeof(Boat))]
 public class ShipLook : MonoBehaviour
 {
@@ -12,6 +12,7 @@ public class ShipLook : MonoBehaviour
     readonly List<(int mast, Renderer drawn)> furled = new List<(int, Renderer)>();
     Transform wheel;
     Transform[] oars = new Transform[0];
+    float lastRowed = float.NegativeInfinity;
     Boat boat;
     Texture2D hullHalves;
     float hullMost;
@@ -196,7 +197,8 @@ public class ShipLook : MonoBehaviour
         var o = boat.Oars;
         if (o == null) return;
         bool rowed = Mathf.Abs(o.port) > 0.01f || Mathf.Abs(o.starboard) > 0.01f;
-        bool shipped = ShipOars.Shipped(boat.Alongside, AtTheOars(), rowed);
+        if (rowed) lastRowed = GameClock.Time;
+        bool shipped = ShipOars.Shipped(AtTheOars(), rowed, GameClock.Time - lastRowed);
         float stroke = boat.ShownStroke;
         for (int i = 0; i < oars.Length; i++)
         {

@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The ship's oars as they are seen (B349): one oar out through each of her 24 ports, its blade at the plan's place in the middle of the drive (ShipPlan.OarBlades), all of a side swept together with the stroke her rowing station gives: forward to the catch, aft through the water in the drive and back over the sea in the recovery; backed, the other way; a side held keeps its blades still in the water, and with nobody rowing every blade is lifted clear. Moored alongside with nobody at her rowing station and nobody rowing, her oars are shipped (T116): drawn in and laid fore and aft in a rack along each side of her lower deck, one above another, blades to alternate ends. Beside each oar a plain place on the lower deck for whoever is seen working it, once that is chosen. In the hull's frame; an oar's own frame has its pivot at its port and its length along +z.
+// The ship's oars as they are seen (B349): one oar out through each of her 24 ports, its blade at the plan's place in the middle of the drive (ShipPlan.OarBlades), all of a side swept together with the stroke her rowing station gives: forward to the catch, aft through the water in the drive and back over the sea in the recovery; backed, the other way; a side held keeps its blades still in the water, and with nobody rowing every blade is lifted clear. With nobody at her rowing station and nobody rowing for ShipAfter seconds, moored or under sail, her oars are shipped (T116, B366: before, only alongside, so under sail they hung out of her ports into the sea): drawn in and laid fore and aft in a rack along each side of her lower deck, one above another, blades to alternate ends. Beside each oar a plain place on the lower deck for whoever is seen working it, once that is chosen. In the hull's frame; an oar's own frame has its pivot at its port and its length along +z.
 public static class ShipOars
 {
     public const float Sweep = 22f, Lift = 0.45f, Loom = 0.08f, BladeLong = 1.1f, BladeWide = 0.22f, BladeThick = 0.035f, Easy = 0.4f;
-    public const float RackLow = 0.3f, RackStep = 0.12f, RackClear = 0.03f, RackMiddle = 0f;
+    public const float RackLow = 0.3f, RackStep = 0.12f, RackClear = 0.03f, RackMiddle = 0f, ShipAfter = 4f;
 
     public static readonly Vector3[] Ports = new List<Vector3>(ShipPlan.OarPorts()).ToArray();
     public static readonly Vector3[] Blades = new List<Vector3>(ShipPlan.OarBlades()).ToArray();
@@ -52,7 +52,7 @@ public static class ShipOars
 
     public static Vector3 BladeAt(int i, float stroke, float effort, bool rowed) => Ports[i] + Along(i, stroke, effort, rowed) * Outboard;
 
-    public static bool Shipped(bool alongside, bool atTheOars, bool rowed) => alongside && !atTheOars && !rowed;
+    public static bool Shipped(bool atTheOars, bool rowed, float sinceRowed) => !atTheOars && !rowed && sinceRowed >= ShipAfter;
 
     public static int RackRow(int i) => i / 2;
 
