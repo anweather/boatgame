@@ -1,4 +1,4 @@
-// The great cities in the sailing world (C68): an object holding what a city laid in the world draws with (CitiesInWorld: its signs' letters, its try-works' smoke, its people's fading, its far doorways' dark and its lamps' glow, as the city's own scene part gives them) and the kit's paints its look draws with (KitPaints); laid into the sailing test, never the city's own scene (which lays its own city, CityPart). It lays a city only with the island maker's islands on.
+// The great cities in the sailing world (C68): an object holding what a city laid in the world draws with (CitiesInWorld: its signs' letters, its try-works' smoke, its people's fading, its far doorways' dark, its lamps' glow and its lights seen from far off (F46), as the city's own scene part gives them) and the kit's paints its look draws with (KitPaints); laid into the sailing test, never the city's own scene (which lays its own city, CityPart). It lays a city only with the island maker's islands on.
 using UnityEngine;
 
 public class CitiesPart : ScenePart
@@ -18,6 +18,7 @@ public class CitiesPart : ScenePart
         cities.fade = Shader.Find("Boat/PersonFade");
         cities.doorwayDark = Shader.Find("Boat/DoorwayDark");
         cities.glow = SceneKit.Mat("City lamp glow", Shader.Find("Universal Render Pipeline/Unlit"), CityLamps.Flame);
+        cities.farLights = Shader.Find("Boat/Far Lights");
         WorkbenchPart.Paints(cities.gameObject);
     }
 }

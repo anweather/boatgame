@@ -158,6 +158,16 @@ Done when:
 - `bench.mjs` `city-sea` on the Mac within its line; the new counters in its output.
 - `work/layers.mjs` names the layers touched (far and middle); lint "no errors".
 
+Built (F46, 2026-11-30): `CitySkyline` (the city's plan and its recipes' block lists; a roof quad and two crossed walls
+a building, since a roof quad alone is edge-on from a deck; the great building as blocks; lamp posts, inns' lamps and
+fires and smoky works as points), handed by `CitiesInWorld` to `FarShapes.Beside` and drawn with the far shape's
+shader (`_Cull` off) and its fade, lights by `FarLights.shader`. Rik: 1,496 triangles and 75 lights (1,646 with the
+points), 2 draws by day and 3 at night with the far shape. What the plan had wrong: a city's plan was made only with
+its island whole (within 5 km), not at 12 km; the island maker now plans a great city's island with its coarse shape
+(`MadeIslands.CityPlanOf`). A release build reads Unity's render counters (draws, batches, SetPass, triangles,
+vertices) but not "Mesh Memory" (0): the bench counts the meshes held from their buffers instead. Measured with
+`bench.mjs -bench-city` (views of the city nearest home toward home), before with `-no-skyline`.
+
 **S2. A city's block level and its cross-fades.** The recipes' `block` lists merged by tile from 600 m to 2.5 km; the
 plain level from 150 to 600 m; cross-fade on every city tile.
 Done when:

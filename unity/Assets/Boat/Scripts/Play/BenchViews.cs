@@ -116,6 +116,7 @@ public struct BenchView
     public float yaw, pitch;
     public bool aboard, torch, castles, ship, sail, past, ownSky, underWay;
     public int fire;
+    public float city;
     public string place, arrive;
     public ViewWeather weather;
 }
@@ -202,6 +203,42 @@ public static class BenchViews
     public static List<BenchView> AskedArrivals(string[] args) => Asked(args, "-bench-arrive", false);
 
     public static List<BenchView> AskedSails(string[] args) => Asked(args, "-bench-sail", true);
+
+    public const string CityFlag = "-bench-city", CityHoursFlag = "-bench-city-hours";
+    public const float CityEyeOver = 3f, CityLooksUp = 1f, CitySettleMost = 120f, CityShownWithin = 2500f;
+
+    public static List<BenchView> AskedCities(string[] args)
+    {
+        var asked = new List<BenchView>();
+        int k = System.Array.IndexOf(args, CityFlag);
+        if (k < 0 || k + 1 >= args.Length) return asked;
+        int h = System.Array.IndexOf(args, CityHoursFlag);
+        var hours = h >= 0 && h + 1 < args.Length ? args[h + 1].Split(',') : new[] { "15.5" };
+        var inv = CultureInfo.InvariantCulture;
+        foreach (var hour in hours)
+            foreach (var km in args[k + 1].Split(','))
+                asked.Add(new BenchView { name = $"city-{km}km-h{hour}", clock = 2400, hour = float.Parse(hour, inv), city = float.Parse(km, inv) * 1000f, weather = Fair });
+        return asked;
+    }
+
+    static int citySeed = int.MinValue;
+    static Vector2 cityAt;
+
+    public static Vector2 NearestCityTo(int seed)
+    {
+        if (citySeed == seed) return cityAt;
+        citySeed = seed;
+        if (!new NearestCity().Find(seed, World.HomeCentre, out cityAt)) cityAt = World.HomeCentre;
+        return cityAt;
+    }
+
+    public static Vector3 CityEye(Vector2 city, float away, float level)
+    {
+        var toHome = World.HomeCentre - city;
+        var way = toHome.sqrMagnitude > 1f ? toHome.normalized : Vector2.up;
+        var at = city + way * away;
+        return new Vector3(at.x, level + CityEyeOver, at.y);
+    }
 
     static List<BenchView> Asked(string[] args, string flag, bool sail)
     {

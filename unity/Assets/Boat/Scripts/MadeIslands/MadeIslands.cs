@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using UnityEngine;
 
-// The island maker's islands handed to the islands' plan (K02): installed as IslandPlan.Source, it lays a world's islands out once a seed (the seascapes, D33; the great sites and the five cities, D29), makes each island the first time it is asked for (shaped, its sites planned and its ground worked, D28 to D30, D34) and gives it as an IslandPlan whose ground is the made island's own (MadeGround: worked out once, on the ground mesh's own grid, in tiles as they are first asked for, and read between its points as the mesh is drawn), wrapped east to west with the world. Home, the wreck cay and the forest island stay the plan's own. Safe to ask from any thread.
+// The island maker's islands handed to the islands' plan (K02): installed as IslandPlan.Source, it lays a world's islands out once a seed (the seascapes, D33; the great sites and the five cities, D29), makes each island the first time it is asked for (shaped, its sites planned and its ground worked, D28 to D30, D34; a great city's island shaped and its city planned with its coarse shape, within MakeWithin, and the two kept until it is let go, so its skyline is drawn from far off, F46) and gives it as an IslandPlan whose ground is the made island's own (MadeGround: worked out once, on the ground mesh's own grid, in tiles as they are first asked for, and read between its points as the mesh is drawn), wrapped east to west with the world. Home, the wreck cay and the forest island stay the plan's own. Safe to ask from any thread.
 public sealed class MadeGround : IMadeGround
 {
     public const int Tile = 32, TileBytes = Tile * Tile * (5 * 4 + 2);
@@ -268,6 +268,7 @@ public sealed class MadeIslands : IIslandSource
         public int seed;
         public readonly Dictionary<int, IslandPlan> made = new();
         public readonly Dictionary<int, IslandSites> plans = new();
+        public readonly Dictionary<int, (IslandShape shape, IslandSites sites)> settled = new();
         public readonly Dictionary<int, IslandPlan> outlines = new();
         public readonly Dictionary<int, IslandPlan> coarse = new();
         public readonly Dictionary<int, PlacedIsland> placed = new();
@@ -403,6 +404,7 @@ public sealed class MadeIslands : IIslandSource
                     w.outlines.Remove(key);
                     w.coarse.Remove(key);
                     w.placed.Remove(key);
+                    w.settled.Remove(key);
                     lock (waiting) waiting.RemoveAll(x => x.w == w && x.p.key == key);
                     System.Threading.Interlocked.Increment(ref letGo);
                     any = true;
@@ -588,6 +590,22 @@ public sealed class MadeIslands : IIslandSource
         lock (w) return w.plans.TryGetValue(key, out var s) ? s : null;
     }
 
+    public CityPlan CityPlanOf(int worldSeed, int key, out IslandShape shape)
+    {
+        var w = Of(worldSeed);
+        shape = null;
+        lock (w)
+        {
+            if (!w.settled.TryGetValue(key, out var s)) return null;
+            shape = s.shape;
+            return s.sites?.city;
+        }
+    }
+
+    public Vector2 CentreOf(int worldSeed, int key) => Of(worldSeed).sites.CentreOf(key);
+
+    public bool IsCity(int worldSeed, int key) => Of(worldSeed).sites.cityKeys.Contains(key);
+
     public void In(int worldSeed, int i, int j, List<IslandPlan> into)
     {
         long round = World.Rounds(i, 0.0, IslandRecipe.Square, World.SquaresAround);
@@ -752,23 +770,36 @@ public sealed class MadeIslands : IIslandSource
     void Coarse(Laid w, PlacedIsland p)
     {
         Making?.Invoke(p.key);
-        var plan = CoarseOf(p, IslandMaker.Fitted(p.recipe, out _));
+        var city = w.sites.cityKeys.Contains(p.key) ? Settle(w, p, out _) : default;
+        var plan = CoarseOf(p, city.shape ?? IslandMaker.Fitted(p.recipe, out _));
         lock (w)
         {
             if (w.coarse.ContainsKey(p.key) || w.made.ContainsKey(p.key)) return;
             w.coarse[p.key] = plan;
             w.placed[p.key] = p;
+            if (city.shape != null) w.settled[p.key] = city;
         }
         lock (waiting) waiting.Add((w, p, true));
         System.Threading.Interlocked.Increment(ref coarseCount);
         IslandPlan.Changed();
     }
 
+    (IslandShape shape, IslandSites sites) Settle(Laid w, PlacedIsland p, out bool wasKept)
+    {
+        lock (w)
+            if (w.settled.TryGetValue(p.key, out var had))
+            {
+                wasKept = false;
+                return had;
+            }
+        return IslandsKept.SettledIn(IslandsKept.Folder, IslandsKept.Fingerprint, w.seed, p.key, p.recipe, w.sites.GrantOf(p), w.sites.OrderOf(p), out wasKept);
+    }
+
     IslandPlan Make(Laid w, PlacedIsland p)
     {
         Making?.Invoke(p.key);
         double t0 = Clock();
-        var (shape, sites) = IslandsKept.SettledIn(IslandsKept.Folder, IslandsKept.Fingerprint, w.seed, p.key, p.recipe, w.sites.GrantOf(p), w.sites.OrderOf(p), out bool wasKept);
+        var (shape, sites) = Settle(w, p, out bool wasKept);
         double t1 = Clock(), t2 = t1;
         if (wasKept) lock (took) kept.Add((w.seed, p.key));
         var r = shape.recipe;
@@ -807,6 +838,7 @@ public sealed class MadeIslands : IIslandSource
             w.made[p.key] = plan;
             w.plans[p.key] = sites;
             w.placed[p.key] = p;
+            if (w.sites.cityKeys.Contains(p.key)) w.settled[p.key] = (shape, sites);
         }
         System.Threading.Interlocked.Increment(ref madeCount);
         IslandPlan.Changed();

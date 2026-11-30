@@ -657,6 +657,17 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
   3 km): no pop of the city on either; the arrival's one pop (6 patches at 1.6 s, 2.9 km) is the far shape's look
   coming in, not the city; the city laid 7.8 s in, at 2.44 km, under the far shape, Ready false for those 39 frames;
   no drift frame not ready. Pictures `unity/Builds/pictures/F44/` (not in git).
+- **Its skyline from the sea (F46, D53):** from 12 km in, the nearest great city whose plan is made is drawn beside its
+  island's far shape as its skyline (`CitySkyline`, plain C# in `IslandMaker/City/`, tested in the core:
+  `CitySkylineTests`): every building a roof on its recipe's block height with two crossed walls (the largest first
+  while C31's 2,000-triangle bar lasts), the great building as its recipe's blocks, the lamp posts, inns' lamps and
+  fires and smoky works' fires as points lit by `CityLamps`' hours (`FarLights.shader`, `CitiesInWorld.LitAt`). Made on a
+  worker by `CitiesInWorld.Skyline` and handed to `FarShapes.Beside`, which draws it with the far shape's shader
+  (`_Cull` off), air and pull, shown by degrees from 12 to 10 km (`CitySkyline.Shown`) and over `BesideComesIn` s once
+  handed, and faded out over the island across the hand-over band with the far shape. The plan is there from 12 km
+  because `MadeIslands` plans a city's island with its coarse shape (`CityPlanOf`; before, only once made whole within
+  5 km). Rik: 249 buildings, 1,496 triangles, 75 lights, 3 draws at night. `-no-skyline` leaves it out (before and
+  after). `CITY SKYLINE` in the log says what was made. The near city does not light its lamp posts yet.
 - **Only with the island maker's islands on** (`MadeIslandsInPlay.On`: `-made-islands` or the Debug page's row); `-no-cities`
   keeps them on without their cities (a measure before and after). A run a tool drives ignores the kept switch, so the
   scripted run, the bench and the views lay none.

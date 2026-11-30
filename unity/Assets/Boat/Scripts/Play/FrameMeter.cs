@@ -12,7 +12,10 @@ using UnityEngine;
 // Started with "-bench <file>" on the command line (a build), it runs the views in BenchViews one after
 // another, each for a few seconds with the clock running from a fixed moment and in the weather the view
 // gives, writes a table of the times to the file and what weather each drew beside it, and quits: the same
-// views every run (D2), so a change can be measured.
+// views every run (D2), so a change can be measured. Beside each view's times, the means of Unity's render counters
+// (draws, batches, SetPass calls, triangles, vertices) and the most mesh memory (F46, D53: <file>.counts.txt);
+// -bench-city <km,...> [-bench-city-hours <h,...>] adds views of the great city nearest home from the sea at those
+// distances (toward home, BenchViews.CityEye), and -bench-shots <folder> keeps a picture of each view.
 public class FrameMeter : MonoBehaviour
 {
     const string TheBench = "the bench";
@@ -79,6 +82,7 @@ public class FrameMeter : MonoBehaviour
         if (measuring != null)
         {
             measuring.Add(ms);
+            CountFrame();
             if (allocated.Valid && !begunThisFrame) allocatedSum += allocated.LastValue;
             begunThisFrame = false;
             long heap = System.GC.GetTotalMemory(false);
@@ -191,6 +195,7 @@ public class FrameMeter : MonoBehaviour
         if (!allocated.Valid) allocated = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Memory, "GC Allocated In Frame");
         allocatedSum = 0; heapGrew = 0; heapFrames = 0; heapWas = System.GC.GetTotalMemory(false); threadFrom = System.GC.GetAllocatedBytesForCurrentThread(); collectionsFrom = System.GC.CollectionCount(0);
         begunThisFrame = true;
+        CountFrom();
         FramePhases.Install(); unmatched.Clear(); began = Time.realtimeSinceStartup; pieces.Clear(); lastGc = System.GC.CollectionCount(0); overLong = 0; Cost.DearestSinceLastLook(0, double.MaxValue, false);
     }
 
@@ -251,6 +256,14 @@ public class FrameMeter : MonoBehaviour
             var p = BenchViews.Arriving(v.arrive, sky != null ? sky.seed : 1);
             var at = BenchViews.ArriveAt(p, BenchViews.From(v) + BenchViews.OffShore(v, p), sea != null ? sea.level : 0f);
             cam.transform.SetPositionAndRotation(at, Quaternion.LookRotation(new Vector3(p.centre.x - at.x, 0f, p.centre.y - at.z)) * Quaternion.Euler(-2f, 0f, 0f));
+            cam.fieldOfView = 60f;
+            return;
+        }
+        if (v.city > 0f)
+        {
+            var city = BenchViews.NearestCityTo(sky != null ? sky.seed : 1);
+            var at = BenchViews.CityEye(city, v.city, sea != null ? sea.level : 0f);
+            cam.transform.SetPositionAndRotation(at, Quaternion.LookRotation(new Vector3(city.x - at.x, 0f, city.y - at.z)) * Quaternion.Euler(-BenchViews.CityLooksUp, 0f, 0f));
             cam.fieldOfView = 60f;
             return;
         }
@@ -416,6 +429,10 @@ public class FrameMeter : MonoBehaviour
         var views = new List<BenchView>(BenchViews.All);
         views.AddRange(asked);
         views.AddRange(BenchViews.AskedSails(args));
+        views.AddRange(BenchViews.AskedCities(args));
+        string shots = Text("-bench-shots");
+        if (shots != null) Directory.CreateDirectory(shots);
+        bool skylined = System.Array.IndexOf(args, CitiesInWorld.SkylineOffFlag) < 0;
         seen = new StringBuilder().AppendLine("view,off_km,step,far,near,drawn_px,want_px,ok,heap_mb");
         seenFile = Path.ChangeExtension(benchFile, ".seen.txt");
         for (int n = 0; n < views.Count; n++)
@@ -428,6 +445,7 @@ public class FrameMeter : MonoBehaviour
             // The islands near the view are built on other threads; the kept clouds settle.
             float until = Time.realtimeSinceStartup + settle;
             while (Time.realtimeSinceStartup < until || (Islands.Instance != null && !Islands.Instance.Ready && Time.realtimeSinceStartup < until + 30f)) yield return null;
+            if (v.city > 0f) yield return CitySettled(v, skylined, until + BenchViews.CitySettleMost);
             double settledFrom = 0.0;
             string heldFrom = null;
             if (v.sail)
@@ -444,6 +462,13 @@ public class FrameMeter : MonoBehaviour
             if (v.arrive != null) yield return Arrive(v);
             else yield return new WaitForSecondsRealtime(seconds);
             var t = Stop();
+            counted.AppendLine(Counted(v.name));
+            File.WriteAllText(Path.ChangeExtension(benchFile, ".counts.txt"), counted.ToString());
+            if (shots != null)
+            {
+                ScreenCapture.CaptureScreenshot(Path.Combine(shots, v.name + ".png"));
+                for (int i = 0; i < 3; i++) yield return null;
+            }
             if (!profileFirst) yield return Profiled(v.name);
             if (v.sail)
             {
@@ -470,6 +495,78 @@ public class FrameMeter : MonoBehaviour
 
     static StringBuilder seen;
     static string seenFile;
+
+    static IEnumerator CitySettled(BenchView v, bool skylined, float most)
+    {
+        var city = BenchViews.NearestCityTo(Sky.Instance != null ? Sky.Instance.seed : 1);
+        bool near = v.city < BenchViews.CityShownWithin;
+        while (Time.realtimeSinceStartup < most)
+        {
+            bool ready = Islands.Instance == null || Islands.Instance.Ready;
+            bool drawn = near ? CitiesInWorld.Instance != null && CitiesInWorld.Instance.LaidHere : !skylined || v.city >= CitySkyline.From || FarShapes.HasBeside(city);
+            if (ready && drawn) break;
+            yield return null;
+        }
+        float lit = Time.realtimeSinceStartup + FarShapes.BesideComesIn + 1f;
+        while (Time.realtimeSinceStartup < lit) yield return null;
+    }
+
+    Unity.Profiling.ProfilerRecorder draws, batches, setPass, triangles, vertices, meshMemory, meshes;
+    double drawsSum, batchesSum, setPassSum, trianglesSum, verticesSum;
+    long meshMemoryMost, meshesMost;
+    int countedFrames;
+    readonly StringBuilder counted = new StringBuilder().AppendLine("# the means a frame of Unity's render counters and the most of its mesh memory over the view (a counter a release build does not keep reads -1; a release build keeps no mesh memory, so the meshes held are counted from their buffers, said in mesh_from)").AppendLine("view,draws,batches,setpass,triangles,vertices,mesh_mb,meshes,mesh_from,far_drawn,beside_drawn");
+
+    void CountFrom()
+    {
+        static Unity.Profiling.ProfilerRecorder Start(Unity.Profiling.ProfilerRecorder r, Unity.Profiling.ProfilerCategory c, string name) => r.Valid ? r : Unity.Profiling.ProfilerRecorder.StartNew(c, name);
+        draws = Start(draws, Unity.Profiling.ProfilerCategory.Render, "Draw Calls Count");
+        batches = Start(batches, Unity.Profiling.ProfilerCategory.Render, "Batches Count");
+        setPass = Start(setPass, Unity.Profiling.ProfilerCategory.Render, "SetPass Calls Count");
+        triangles = Start(triangles, Unity.Profiling.ProfilerCategory.Render, "Triangles Count");
+        vertices = Start(vertices, Unity.Profiling.ProfilerCategory.Render, "Vertices Count");
+        meshMemory = Start(meshMemory, Unity.Profiling.ProfilerCategory.Memory, "Mesh Memory");
+        meshes = Start(meshes, Unity.Profiling.ProfilerCategory.Memory, "Mesh Count");
+        drawsSum = batchesSum = setPassSum = trianglesSum = verticesSum = 0.0;
+        meshMemoryMost = meshesMost = 0;
+        countedFrames = 0;
+    }
+
+    void CountFrame()
+    {
+        countedFrames++;
+        drawsSum += draws.Valid ? draws.LastValue : -1;
+        batchesSum += batches.Valid ? batches.LastValue : -1;
+        setPassSum += setPass.Valid ? setPass.LastValue : -1;
+        trianglesSum += triangles.Valid ? triangles.LastValue : -1;
+        verticesSum += vertices.Valid ? vertices.LastValue : -1;
+        meshMemoryMost = System.Math.Max(meshMemoryMost, meshMemory.Valid ? meshMemory.LastValue : -1);
+        meshesMost = System.Math.Max(meshesMost, meshes.Valid ? meshes.LastValue : -1);
+    }
+
+    string Counted(string view)
+    {
+        double n = System.Math.Max(1, countedFrames);
+        var far = FarShapes.Instance;
+        bool kept = meshMemoryMost > 0;
+        double mb = kept ? meshMemoryMost / 1048576.0 : MeshBytes(out meshesMost) / 1048576.0;
+        return string.Format(CultureInfo.InvariantCulture, "{0},{1:0},{2:0},{3:0},{4:0},{5:0},{6:0.0},{7},{8},{9},{10}", view, drawsSum / n, batchesSum / n, setPassSum / n, trianglesSum / n, verticesSum / n, mb, meshesMost, kept ? "profiler" : "counted", far != null ? far.Drawn : 0, far != null ? far.DrawnBeside : 0);
+    }
+
+    static long MeshBytes(out long count)
+    {
+        var all = Resources.FindObjectsOfTypeAll<Mesh>();
+        count = all.Length;
+        long bytes = 0;
+        foreach (var m in all)
+        {
+            for (int s = 0; s < m.vertexBufferCount; s++) bytes += (long)m.GetVertexBufferStride(s) * m.vertexCount;
+            long indices = 0;
+            for (int k = 0; k < m.subMeshCount; k++) indices += (long)m.GetIndexCount(k);
+            bytes += indices * (m.indexFormat == UnityEngine.Rendering.IndexFormat.UInt16 ? 2 : 4);
+        }
+        return bytes;
+    }
 
     static IEnumerator Arrive(BenchView v)
     {

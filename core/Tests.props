@@ -31,6 +31,7 @@
     <BoatTest Include="$(CoreTests)IslandRocksTests.cs" Project="landplan" />
     <BoatTest Include="$(EditorTests)IslandTests.cs" Project="landplan" />
     <BoatTest Include="$(EditorTests)MadeIslandsBackgroundTests.cs" Project="landplan" />
+    <BoatTest Include="$(CoreTests)MadeIslandsCityTests.cs" Project="landplan" />
     <BoatTest Include="$(CoreTests)MadeIslandsLetGoTests.cs" Project="landplan" />
     <BoatTest Include="$(CoreTests)MadeIslandsMemoryTests.cs" Project="landplan" />
     <BoatTest Include="$(CoreTests)MadeIslandsOutlineSeenTests.cs" Project="landplan" />
@@ -216,6 +217,7 @@
     <BoatTest Include="$(CoreTests)CityShoreTests.cs" Project="islandmaker" />
     <BoatTest Include="$(CoreTests)CityThemesTests.cs" Project="islandmaker" />
     <BoatTest Include="$(CoreTests)CityWallTests.cs" Project="islandmaker" />
+    <BoatTest Include="$(CoreTests)CitySkylineTests.cs" Project="islandmaker" Why="it uses CityPlanTests" />
     <BoatTest Include="$(CoreTests)CityYardTests.cs" Project="islandmaker" />
     <BoatTest Include="$(CoreTests)KitMeshTests.cs" Project="islandmaker" />
     <BoatTest Include="$(CoreTests)KitRoomTests.cs" Project="islandmaker" />
