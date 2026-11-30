@@ -98,6 +98,7 @@ public class CityScene : MonoBehaviour
 
     void OnDestroy()
     {
+        if (Sounds.LandBetween == LandBetween) Sounds.LandBetween = null;
         if (Instance != this) return;
         Instance = null;
         if (begun) Isles?.End();
@@ -139,6 +140,7 @@ public class CityScene : MonoBehaviour
         {
             Debug.Log("CITY the slowest frame arriving: " + SlowestArriving + "; frames over 16.6 ms so far " + FramesOver);
             Arrived = true;
+            Sounds.LandBetween = LandBetween;
             if (InWorld) Ready?.Invoke(this);
             else Arrive();
         }
@@ -183,6 +185,19 @@ public class CityScene : MonoBehaviour
         float h = isles.Height(local + Centre);
         var shape = isles.Shape;
         return shape != null ? Mathf.Max(h, shape.banks.Masonry(local)) : h;
+    }
+
+    public const float LandOver = 0.5f;
+
+    public float LandBetween(Vector3 ear, Vector3 from)
+    {
+        var a = new Vector2(ear.x - Centre.x, ear.z - Centre.y);
+        var b = new Vector2(from.x - Centre.x, from.z - Centre.y);
+        float length = (b - a).magnitude, land = 0f, sea = CityFaces.SeaLevel + LandOver;
+        int steps = Mathf.Max(1, Mathf.CeilToInt(length / Sounds.ShelterStep));
+        for (int i = 0; i < steps; i++)
+            if (GroundLocal(Vector2.Lerp(a, b, (i + 0.5f) / steps)) > sea) land += length / steps;
+        return land;
     }
 
     public Vector3 World(Vector3 local) => new Vector3(local.x + Centre.x, local.y, local.z + Centre.y);

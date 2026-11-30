@@ -1,13 +1,14 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The world's own sounds where they come from (B05): each of the village's fires, a crackle and a low roar by its size, banked low by day; the surf at the nearest water where the open sea's waves break (SurfHeard: a reef's crest even in a calm, never its lagoon), heard from 200 m off in a calm to 700 m in a metre's swell, a wash that crashes and runs out with the breaking waves' period there (Surf, the same numbers the waves are drawn and floated with); and the cries of the birds of a colony near the ears, each bird at moments fixed by the seed and the clock (D2), more often when alarmed and none on the roost at night.
+// The world's own sounds where they come from (B05): each of the village's fires, a crackle and a low roar by its size, banked low by day; the surf at the nearest water where the open sea's waves break (SurfHeard: a reef's crest even in a calm, never its lagoon), heard from 200 m off in a calm to 700 m in a metre's swell, a wash that crashes and runs out with the breaking waves' period there (Surf, the same numbers the waves are drawn and floated with), sheltered by a great city's land between the ears and it (Sounds.Shelter, S03); and the cries of the birds of a colony near the ears, each bird at moments fixed by the seed and the clock (D2), more often when alarmed and none on the roost at night.
 public class WorldSound : MonoBehaviour
 {
     public const float FireLevel = 0.55f, BankedShare = 0.3f, SurfLevel = 1f, CryLevel = 0.35f, CriesWithin = 260f, ColoniesWithin = 2500f;
 
     readonly List<Voice> fires = new();
     Voice surf;
+    float sheltered = 1f;
     Vector2 breakAt;
     readonly List<SurfBed> beds = new();
     bool breaking;
@@ -144,6 +145,7 @@ public class WorldSound : MonoBehaviour
                 breakAt = found;
                 best = (found - xz).magnitude;
             }
+            if (breaking) sheltered = Sounds.Shelter(ear, new Vector3(breakAt.x, level, breakAt.y));
         }
         float k = 1f - Mathf.Exp(-GameClock.Step / 0.08f);
         var breakBed = Holding(beds, breakAt);
@@ -159,7 +161,7 @@ public class WorldSound : MonoBehaviour
         float wobble = Surf.Wobble(at);
         float crash = Mathf.Lerp(Crash(Surf.Behind(cell.y, s.periodA, s.phaseA, wobble)), Crash(Surf.Behind(cell.y, s.periodB, s.phaseB, wobble)), s.blend);
         surf.source.transform.position = new Vector3(breakAt.x, sea.level + 0.5f, breakAt.y);
-        float want = SurfLevel * (0.3f + 0.7f * crash);
+        float want = SurfLevel * (0.3f + 0.7f * crash) * sheltered;
         surf.source.volume = Mathf.Lerp(surf.source.volume, want, k);
         surf.source.pitch = 0.85f + 0.25f * Mathf.Clamp01(h0 / 3f);
     }

@@ -46,7 +46,13 @@ Nobody has listened to it yet: the levels are sane by number only.
     within reach (`SurfHeard.Nearest`, `Islands.BedsNear`); heard to `SurfHeard.Reach` (200 m in a calm to 700 m
     in a metre's swell), full within 200 m and falling half as steeply as one point does (a line of breakers),
     fading out past the reach; crashing and running out with the breaking waves' period there (`Surf.Behind`).
-    `SurfHeardTests`; `node tools/measure/weather/fog.mjs reef`;
+    `SurfHeardTests`; `node tools/measure/weather/fog.mjs reef`. **Sheltered in a great city (S03, the user: "it's
+    like the only thing I can hear in the city"):** a laid city tells the world's sounds how many metres of its land
+    lie between the ears and the breaking water (`Sounds.LandBetween`, `CityScene.LandBetween`: ground over the sea by
+    `LandOver` 0.5 m, read every `ShelterStep` 4 m along the line), and the surf halves each `Sounds.ShelterHalves`
+    (10 m) of land past `ShelterFrom` (15 m) (`Sounds.Shelter`, looked at with the breaking water every 0.5 s);
+    elsewhere nothing shelters it. `node tools/measure/sound/city-surf.mjs [--before]` (Mawas: the quay, 100 m in, the
+    market, the wall, and the starting beach);
   - birds' cries from colonies within 260 m (`Colony.At`, each bird at moments
     from the seed and the clock, none roosting or sheltering); the colonies are
     those of the islands within 2.5 km of the ears (`WorldSound.ColoniesWithin`),
