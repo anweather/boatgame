@@ -513,6 +513,87 @@ public sealed partial class SeaWaves
 
     static (float, Vector3) Faded((float h, Vector3 v) a, (float h, Vector3 v) b, float t) => (Mathf.LerpUnclamped(a.h, b.h, t), Vector3.LerpUnclamped(a.v, b.v, t));
 
+    struct FlatWave
+    {
+        public float k, dirX, dirZ, sideX, sideZ, up, flowX, flowZ, flowDown;
+    }
+
+    readonly FlatWave[] flat = new FlatWave[MaxDrawn], flatHere = new FlatWave[MaxDrawn];
+
+    void Flatten(ref FlatWave into, int i, float a)
+    {
+        ref var w = ref waves[i];
+        float qa = w.q * a;
+        into.k = w.k;
+        into.dirX = w.dir.x;
+        into.dirZ = w.dir.y;
+        into.sideX = qa * w.dir.x;
+        into.sideZ = qa * w.dir.y;
+        into.up = a;
+        into.flowX = a * w.dir.x * w.omega;
+        into.flowZ = a * w.dir.y * w.omega;
+        into.flowDown = a * w.omega;
+    }
+
+    public void SampleMany(Vector3[] places, int n, float[] height, Vector3[] velocity, float level)
+    {
+        for (int i = 0; i < count; i++)
+        {
+            Flatten(ref flat[i], i, floatA[i]);
+            flatHere[i] = flat[i];
+        }
+        var phaseNow = new System.ReadOnlySpan<float>(phase, 0, count);
+        var phaseAcross = new System.ReadOnlySpan<float>(phaseOther, 0, count);
+        int stale = 0;
+        for (int p = 0; p < n; p++)
+        {
+            var xz = new Vector2(places[p].x, places[p].z);
+            Shares(xz);
+            for (int i = shared; i < stale; i++) flatHere[i] = flat[i];
+            for (int i = 0; i < shared; i++) Flatten(ref flatHere[i], i, floatA[i] * shareNow[i]);
+            stale = shared;
+            var here = new System.ReadOnlySpan<FlatWave>(shared > 0 ? flatHere : flat, 0, count);
+            Vector2 x0 = xz;
+            for (int step = 0; step < 4; step++)
+            {
+                Vector2 side = seamNow <= 0f ? SideBy(here, phaseNow, x0) : seamNow >= 1f ? SideBy(here, phaseAcross, x0) : Vector2.LerpUnclamped(SideBy(here, phaseNow, x0), SideBy(here, phaseAcross, x0), seamNow);
+                x0 = xz - side;
+            }
+            var (h, v) = seamNow <= 0f ? HeightBy(here, phaseNow, x0) : seamNow >= 1f ? HeightBy(here, phaseAcross, x0) : Faded(HeightBy(here, phaseNow, x0), HeightBy(here, phaseAcross, x0), seamNow);
+            height[p] = level + h;
+            velocity[p] = v;
+        }
+    }
+
+    static Vector2 SideBy(System.ReadOnlySpan<FlatWave> here, System.ReadOnlySpan<float> phase, Vector2 x0)
+    {
+        float x = 0f, z = 0f;
+        for (int i = 0; i < here.Length && i < phase.Length; i++)
+        {
+            ref readonly var w = ref here[i];
+            float c = SureTrig.Cos(w.k * (w.dirX * x0.x + w.dirZ * x0.y) - phase[i]);
+            x += w.sideX * c;
+            z += w.sideZ * c;
+        }
+        return new Vector2(x, z);
+    }
+
+    static (float, Vector3) HeightBy(System.ReadOnlySpan<FlatWave> here, System.ReadOnlySpan<float> phase, Vector2 x0)
+    {
+        float height = 0f;
+        Vector3 v = Vector3.zero;
+        for (int i = 0; i < here.Length && i < phase.Length; i++)
+        {
+            ref readonly var w = ref here[i];
+            var (s, c) = SureTrig.SinCos(w.k * (w.dirX * x0.x + w.dirZ * x0.y) - phase[i]);
+            height += w.up * s;
+            v.x += w.flowX * s;
+            v.z += w.flowZ * s;
+            v.y -= w.flowDown * c;
+        }
+        return (height, v);
+    }
+
     (float, Vector3) HeightBy(float[] phase, Vector2 x0)
     {
         float height = 0f;
@@ -585,4 +666,61 @@ public sealed partial class SeaWaves
     }
 
     public static float Period(float wavelength) => Mathf.Sqrt(2f * Mathf.PI * Mathf.Max(wavelength, 1f) / Gravity);
+}
+
+public static class SureTrig
+{
+    public const float Farthest = 100000f;
+    const double TwoOverPi = 6.36619772367581382433e-01, Pio2A = 1.57079632673412561417e+00, Pio2B = 6.07710050630396597660e-11, Pio2C = 2.02226624871116645580e-21;
+    const double Doubt = 2.8421709430404007e-14, Rounder = 6755399441055744.0;
+    const double S1 = -1.66666666666666324348e-01, S2 = 8.33333333332248946124e-03, S3 = -1.98412698298579493134e-04, S4 = 2.75573137070700676789e-06, S5 = -2.50507602534068634195e-08, S6 = 1.58969099521155010221e-10;
+    const double C1 = 4.16666666666666019037e-02, C2 = -1.38888888888741095749e-03, C3 = 2.48015872894767294178e-05, C4 = -2.75573143513906633035e-07, C5 = 2.08757232129817482790e-09, C6 = -1.13596475577881948265e-11;
+    const long Sign = long.MinValue;
+
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+    public static float Cos(float f)
+    {
+        if (!(System.Math.Abs(f) <= Farthest)) return Mathf.Cos(f);
+        long q = Quarter(f, out long sin, out long cos), odd = -(q & 1);
+        double c = Bits((cos & ~odd | sin & odd) ^ ((q + 1) << 62 & Sign));
+        return Sure(c, out float sure) ? sure : Mathf.Cos(f);
+    }
+
+    public static float Sin(float f)
+    {
+        if (!(System.Math.Abs(f) <= Farthest) || f == 0f) return Mathf.Sin(f);
+        long q = Quarter(f, out long sin, out long cos), odd = -(q & 1);
+        double s = Bits((sin & ~odd | cos & odd) ^ (q << 62 & Sign));
+        return Sure(s, out float sure) ? sure : Mathf.Sin(f);
+    }
+
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+    public static (float sin, float cos) SinCos(float f)
+    {
+        if (!(System.Math.Abs(f) <= Farthest) || f == 0f) return (Mathf.Sin(f), Mathf.Cos(f));
+        long q = Quarter(f, out long sin, out long cos), odd = -(q & 1);
+        double s = Bits((sin & ~odd | cos & odd) ^ (q << 62 & Sign)), c = Bits((cos & ~odd | sin & odd) ^ ((q + 1) << 62 & Sign));
+        return (Sure(s, out float sureSin) ? sureSin : Mathf.Sin(f), Sure(c, out float sureCos) ? sureCos : Mathf.Cos(f));
+    }
+
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+    public static bool Sure(double v, out float rounded)
+    {
+        double doubt = System.Math.Abs(v) * Doubt;
+        rounded = (float)(v - doubt);
+        return rounded == (float)(v + doubt);
+    }
+
+    static double Bits(long bits) => System.BitConverter.Int64BitsToDouble(bits);
+
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+    static long Quarter(double x, out long sin, out long cos)
+    {
+        double big = x * TwoOverPi + Rounder, n = big - Rounder;
+        double r = x - n * Pio2A - n * Pio2B - n * Pio2C, z = r * r, v = z * r;
+        double h = 0.5 * z, w = 1.0 - h;
+        sin = System.BitConverter.DoubleToInt64Bits(r + v * (S1 + z * (S2 + z * (S3 + z * (S4 + z * (S5 + z * S6))))));
+        cos = System.BitConverter.DoubleToInt64Bits(w + (1.0 - w - h + z * (z * (C1 + z * (C2 + z * (C3 + z * (C4 + z * (C5 + z * C6))))))));
+        return System.BitConverter.DoubleToInt64Bits(big);
+    }
 }
