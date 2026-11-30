@@ -180,8 +180,8 @@ walled the way the whale is, by its ribs.
   it with a whale-oil lamp in a vertebra's cup, as the coastal tower's. 8.9 to 9.7 m high, under the coastal tower,
   7,000 to 7,300 triangles. The guide's own stuff: the vertebra pier is the gate's, the deck and lamp the coastal
   tower's, the kelp hood the houses' roof. Laid one every 150 m or so along the landward line, counting the gates and
-  towers, none within 40 m of a gate, a tower, a turret or a run's end, only where the line runs straight for 8 m and
-  off the streets: Mawas 7 on its 1,516 m wall. `unity/Builds/pictures/C87/` on the Mac.
+  towers, none within 40 m of a gate, a tower, a turret or a run's end, only where the line runs straight for 12 m and
+  off the streets: Mawas 6 on its wall (4 gates, 2 coastal towers, 1,442 m of wall drawn in play). `unity/Builds/pictures/C87/` on the Mac.
 - Nothing stands within 4 m of the wall inside or out; the play greens and open plots stay inside.
 
 ## Made to be entered (C59, the user: "let's do that now before we get too far on chalk buildings")

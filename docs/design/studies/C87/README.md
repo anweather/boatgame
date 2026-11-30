@@ -11,5 +11,20 @@ are in the branch's `unity/Builds/pictures/C87/*/*.md`.
   - four great ribs up to a shoulder-blade deck 6.2–7.4 m up, with a baleen breastwork and a rib ladder;
   - a kelp hood or a jaw with a lamp on top;
   - 8.9–9.7 m high.
-- **Proposed spacing:** one watchtower every 150 m, none within 40 m of a gate, tower, turret or run end, about 10 on
-  Mawas.
+- **Spacing (approved, laid):** one watchtower about every 150 m along the landward wall, counting the gates and
+  towers; none within 40 m of a gate, tower, turret or run end, nor on a street or a bend.
+
+## Mawas, before and after (each picture: before on the left, after on the right)
+
+| | before | after |
+|---|---|---|
+| coastal towers | 2 | 2, bigger |
+| turrets | 0 | 0 |
+| watchtowers | 0 | 6 |
+| gates | 4 | 4 |
+| wall drawn | 1,458 m | 1,442 m (gaps at the watchtowers' piers) |
+
+- `mawas-wall-outside-before-after.jpg`: the wall from 25 m outside, at eye height.
+- `mawas-wall-30m-up-before-after.jpg`: the same stretch from 30 m up.
+- `mawas-coastal-tower-before-after.jpg`: the west coastal tower from outside.
+- `mawas-plan-before-after.jpg`: the plan from above. Watchtowers are the cyan rings.
