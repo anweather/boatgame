@@ -103,16 +103,19 @@ wrack; pale grey: bird cliffs; white: salt pans; the island's own ground, dimmed
 farmsteads; blue: fishing hamlets; yellow: the city's gates; brown lines: the roads to them. Rik and Mawas are the
 task's; the other seven are drawn the same.
 
-## The long tests (2026-11-30, the grown land)
+## The long tests
 
-The island maker's long set passes but for none of the city's rules: the 19 that failed for the bone cities on the
-first try's grown ground (Rik's roads in pieces, Mawas's open plot outside its wall, Perinen's lanes, Woval's street on
-street, the talk's 300 nearest and the rest) pass again, as the city's ground is the ground it was laid on. One new
-failure on the way, mended: a village on Woval's grown land had no road (its nearest gate's road could not reach it over
-the neck its grown land joins by); a village now takes its road from the nearest gate or village that reaches it, and a
-path where no road can.
+Round 2: the island maker's long set passed (the 19 city failures of the first try passed again, as the city's ground
+is the ground it was laid on); a village on Woval's grown land had no road over its neck and was mended (a village takes
+its road from the nearest gate or village that reaches it, and a path where no road can).
 
-The kept number of `MadeIslandsBackgroundTests` (Rik's made island's half reach) is 1856 m (1672 before C95, 1864 on the
+Round 3, the first run: `ShipAccessTests.EveryGreatCityHasAQuay` failed for the giant's city (Per) and, once that was
+mended, the cone's (Niras): the grown land's beaches ran on into the harbour's, so `IslandCheck.Landings` gave one
+landing at the middle of a long arc, far from the floating quay or the dredged channel, and the ship found no quay.
+Mended in `ShipAccess.All`: a floating quay or a dredged channel no landing lies by is come in to as a landing of its
+own (no other island changes: on every island before, a landing lay by each).
+
+The kept number of `MadeIslandsBackgroundTests` (Rik's made island's half reach) is 1680 m in round 3 (1672 before C95, 1856 in round 2, 1864 on the
 first try).
 
 ## The passages
