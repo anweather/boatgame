@@ -50,6 +50,12 @@ islandmaker boats talk goals` (talk and goals for its people, C57); `menu` uses 
   street and 2 m in from its end, a board across the way lettered on both faces with the street's name (`TextMesh`, in
   the scene's own "City letters" material: URP's unlit, clipped by the font's alpha and its back culled, as the font's
   own material draws through the board).
+- **No speckle on the near ground (F35):** the land's shader takes a steep face's normal from the change of the place
+  from one pixel to the next; far from the world's middle that change is lost in the place's own precision, so close to
+  the eye flat ground lit only by the sky one pixel in seventy (the user: "black-and-white speckling ... static ... only
+  when I'm close"). It now reads it from the place less the eye's, worked out per corner (`Land.shader`'s `fromEye`):
+  1.59% of a lane's pixels speckled at Mawas before, 0.01% after (`node tools/measure/city/still-flicker.mjs`). The
+  same precision moves a body's corners about 8 mm there, which is likely the hands' flicker held out close to the eye.
 - **A yard (C42):** the plan's slip (`plan.slip`, `CitySlip`; the core's `CityYard` cuts its ground, so the island's
   ground already runs down it) is drawn as an open shed on posts down its bed, each post on its own ground, its roof
   over the head by the ship's height, with the ship's cradle from `shipFrom` to `shipTo` at her keel's heights (keel

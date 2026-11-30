@@ -191,6 +191,7 @@ Shader "Boat/Land"
                 float4 positionCS : SV_POSITION;
                 float3 positionWS : TEXCOORD0;
                 float3 normalWS : TEXCOORD1;
+                float3 fromEye : TEXCOORD2;
                 half4 color : COLOR;
                 float bend : TEXCOORD4;
                 float4 made : TEXCOORD5;
@@ -208,6 +209,7 @@ Shader "Boat/Land"
                 o.normalWS = TransformObjectToWorldNormal(input.normalOS);
                 o.local = input.positionOS.xz;
                 #endif
+                o.fromEye = o.positionWS - _WorldSpaceCameraPos;
                 o.positionCS = TransformWorldToHClip(WorldBent(o.positionWS));
                 o.color = input.color;
                 o.made = input.made * _MadeLook;
@@ -219,7 +221,7 @@ Shader "Boat/Land"
             {
                 float3 p = input.positionWS;
                 float3 n = normalize(input.normalWS);
-                float3 faceN = normalize(cross(ddy(p), ddx(p)));
+                float3 faceN = normalize(cross(ddy(input.fromEye), ddx(input.fromEye)));
                 faceN *= sign(dot(faceN, n) + 1e-4);
                 n = normalize(lerp(n, faceN, 1.0 - smoothstep(0.35, 0.6, abs(faceN.y))));
                 SandCut(p);
