@@ -83,14 +83,14 @@ public class MeteorStrikeTests
     public void TheStrikeRulesLoadFromTheirFileAndAreChecked()
     {
         var r = Rules();
-        Assert.That(StrikeRules.Names.Count(), Is.EqualTo(16));
+        Assert.That(StrikeRules.Names.Count(), Is.EqualTo(17));
         Assert.That(r.CellMetres, Is.EqualTo(ChemistryTests.CellMetres));
         Assert.That(r.PatchHeatPerCoreHeat, Is.EqualTo(ChemistryTests.HeatUnit), "the patches take the core's heat 1 as 10 of theirs a second, as the materials' rows do");
         string text = File.ReadAllText(Path.Combine(ChemistryTests.RulesFolder(), StrikeRules.FileName));
-        Assert.Throws<FormatException>(() => StrikeRules.FromJson(text.Replace("\"reach\": 60,", "")), "a number missing");
-        Assert.Throws<FormatException>(() => StrikeRules.FromJson(text.Replace("\"reach\": 60,", "\"reach\": 60, \"range\": 4,")), "a number the strike does not know");
+        Assert.Throws<FormatException>(() => StrikeRules.FromJson(text.Replace("\"reach\": 120,", "")), "a number missing");
+        Assert.Throws<FormatException>(() => StrikeRules.FromJson(text.Replace("\"reach\": 120,", "\"reach\": 120, \"range\": 4,")), "a number the strike does not know");
         Assert.Throws<FormatException>(() => StrikeRules.FromJson(text.Replace("\"edgeShare\": 0.15", "\"edgeShare\": 1.5")), "a share past 1");
-        Assert.Throws<FormatException>(() => StrikeRules.FromJson(text.Replace("\"reach\": 60,", "\"reach\": [60],")), "not a number");
+        Assert.Throws<FormatException>(() => StrikeRules.FromJson(text.Replace("\"reach\": 120,", "\"reach\": [120],")), "not a number");
     }
 
     [Test]
@@ -148,7 +148,9 @@ public class MeteorStrikeTests
         Print("from the isle onto a canoe", s);
         Assert.That(s.On, Is.EqualTo(StrikeOn.Boat));
         Assert.That(s.Boat, Is.EqualTo(7));
-        Assert.That(s.Wave, Is.Null, "the boat takes the rock: no ring in the sea");
+        Assert.That((s.Wave.X, s.Wave.Z, s.Wave.StartTick, s.Wave.StartRadius), Is.EqualTo((s.X, s.Z, s.LandsAt, 6.75)), "a smaller ring from where she was struck (the user, 2026-11-29: \"Smaller ring too\")");
+        Assert.That(s.Wave.Height, Is.EqualTo(Rules().WaveBoatShare * Rules().WaveHeight).And.EqualTo(0.6), "half a sea hit's");
+        Assert.That(s.Wave.EndTick - s.Wave.StartTick, Is.LessThan(Strike(new Host(), -20, 0, 30, 0).Wave.EndTick - 11), "and over sooner");
         var hit = s.Boats.Single();
         Assert.That(hit.Boat, Is.EqualTo(7));
         Assert.That(hit.Heat.Count, Is.EqualTo(canoe.PatchCount), "a 6 m canoe lies inside a 6.75 m burst at its middle");
@@ -190,10 +192,14 @@ public class MeteorStrikeTests
         Assert.That(s.On, Is.EqualTo(StrikeOn.Boat), "she sails 7.3 m in the 1.83 s fall: the rock falls short onto her own deck");
         Assert.That(s.Boat, Is.EqualTo(1));
         Assert.That(s.Boats.Single().Boat, Is.EqualTo(1));
-        var past = Strike(host, 2, 30, 102, 30);
-        Print("aimed 100 m off, past the 60 m reach", past);
+        var far = Strike(host, 2, 30, 102, 30);
+        Print("aimed 100 m off, inside the 120 m reach", far);
+        Assert.That(far.Short, Is.False);
+        Assert.That((far.X, far.Z), Is.EqualTo((102.0, 30.0)), "where it was aimed (the user, 2026-11-29: a longer reach)");
+        var past = Strike(host, 2, 30, 152, 30);
+        Print("aimed 150 m off, past the 120 m reach", past);
         Assert.That(past.Short, Is.True);
-        Assert.That((past.X, past.Z), Is.EqualTo((62.0, 30.0)), "at the reach along the line to the aim");
+        Assert.That((past.X, past.Z), Is.EqualTo((122.0, 30.0)), "at the reach along the line to the aim");
         Assert.That(past.On, Is.EqualTo(StrikeOn.Sea));
     }
 

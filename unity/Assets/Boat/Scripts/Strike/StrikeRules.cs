@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 
-// The numbers of a meteor's strike past the chemistry cells (D41), read from strikes.json beside the chemistry rules (StreamingAssets/Chemistry): how far a cast reaches, the burst's heat and blow on a boat's patches, the splash, the steam and the ring wave in the sea. Every number is the file's: one missing, one the rules do not know, or one out of its range is a fault. The meteor's own numbers (its radius, power, push and fall) are the spell's, in the chemistry rules (StrikeSpell).
+// The numbers of a meteor's strike past the chemistry cells (D41), read from strikes.json beside the chemistry rules (StreamingAssets/Chemistry): how far a cast reaches, the burst's heat and blow on a boat's patches, the splash, the steam and the ring wave in the sea (a smaller ring from a boat struck, boatShare of a sea hit's height). Every number is the file's: one missing, one the rules do not know, or one out of its range is a fault. The meteor's own numbers (its radius, power, push and fall) are the spell's, in the chemistry rules (StrikeSpell).
 public sealed class StrikeRules
 {
     public const string FileName = "strikes.json";
@@ -23,6 +23,7 @@ public sealed class StrikeRules
     public double WaveRingLengths { get; private set; }
     public double WaveFadeSeconds { get; private set; }
     public double WaveEndsBelow { get; private set; }
+    public double WaveBoatShare { get; private set; }
 
     sealed class Row
     {
@@ -49,6 +50,7 @@ public sealed class StrikeRules
         new Row { Path = "wave.ringLengths", Least = 0.25, Most = 20, Put = (r, v) => r.WaveRingLengths = v },
         new Row { Path = "wave.fadeSeconds", Least = 0.1, Most = 36000, Put = (r, v) => r.WaveFadeSeconds = v },
         new Row { Path = "wave.endsBelow", Least = 0.000001, Most = 100, Put = (r, v) => r.WaveEndsBelow = v },
+        new Row { Path = "wave.boatShare", Least = 0, Most = 1, Put = (r, v) => r.WaveBoatShare = v },
     };
 
     public static IEnumerable<string> Names

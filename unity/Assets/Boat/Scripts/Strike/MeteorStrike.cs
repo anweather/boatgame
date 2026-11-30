@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-// Where a cast meteor lands and what it does there (D41; the user: "I want meteors. I also want to be able to cast a meteor into the ocean. And from a boat. And onto a boat from the land or from another boat."), as plain sums with no engine and no draw. The aim is a point fixed in the world, not on the deck: the rock falls from the sky onto it the spell's fall after the cast (the chemistry rules' meteors.fallTicks), so the caster's deck moving under it changes nothing but where the boats are when it lands, and a point past the rules' reach falls short, at the reach along the line to it. What lies there at the landing tick, asked of the host (IStrikeTargets), decides: a boat that holds the point (the caster's own, if she sailed under it), else the chemistry cells (handed to the core's own meteor cast, unchanged) or the sea (a splash, a puff of steam and a ring wave). Every boat with patches inside the burst takes its heat, in the patches' units, and a blow at the patch nearest its middle.
+// Where a cast meteor lands and what it does there (D41; the user: "I want meteors. I also want to be able to cast a meteor into the ocean. And from a boat. And onto a boat from the land or from another boat."), as plain sums with no engine and no draw. The aim is a point fixed in the world, not on the deck: the rock falls from the sky onto it the spell's fall after the cast (the chemistry rules' meteors.fallTicks), so the caster's deck moving under it changes nothing but where the boats are when it lands, and a point past the rules' reach falls short, at the reach along the line to it. What lies there at the landing tick, asked of the host (IStrikeTargets), decides: a boat that holds the point (the caster's own, if she sailed under it; a smaller ring goes into the sea from her, the user: "Smaller ring too"), else the chemistry cells (handed to the core's own meteor cast, unchanged) or the sea (a splash, a puff of steam and a ring wave). Every boat with patches inside the burst takes its heat, in the patches' units, and a blow at the patch nearest its middle.
 public readonly struct StrikeSpell
 {
     public readonly string Id;
@@ -168,6 +168,7 @@ public sealed class MeteorStrike
             if (!boat.Holds(x, z, lands)) continue;
             strike.On = StrikeOn.Boat;
             strike.Boat = boat.Id;
+            strike.Wave = strike.Ring(spell, cast.Charge, rules, rules.WaveBoatShare);
             break;
         }
         if (strike.On != StrikeOn.Boat)
@@ -194,8 +195,11 @@ public sealed class MeteorStrike
         int side = 2 * (spell.Radius + charge - 1) + 1;
         Splash = new Splash(X, Z, LandsAt, BurstRadius, rules.SplashHeight * charge, (long)Math.Round(rules.SplashSeconds * tps));
         Steam = new SteamPuff(X, Z, LandsAt, BurstRadius, side * side * rules.SteamLevel, (long)Math.Round(rules.SteamSeconds * tps));
-        Wave = new RingWave(X, Z, LandsAt, tps, rules.WaveHeight * charge, rules.WaveLength, BurstRadius, rules.WaveRingLengths, rules.WaveFadeSeconds, rules.WaveEndsBelow);
+        Wave = Ring(spell, charge, rules, 1.0);
     }
+
+    RingWave Ring(StrikeSpell spell, int charge, StrikeRules rules, double share) =>
+        new RingWave(X, Z, LandsAt, spell.TicksPerSecond, rules.WaveHeight * charge * share, rules.WaveLength, BurstRadius, rules.WaveRingLengths, rules.WaveFadeSeconds, rules.WaveEndsBelow);
 
     List<BoatStruck> BoatsInTheBurst(StrikeSpell spell, int charge, StrikeRules rules, IStrikeTargets targets)
     {
