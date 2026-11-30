@@ -3,7 +3,13 @@ using UnityEngine;
 // The view from behind and above one's own body (B244): where the camera wants to be for the eyes and the look, how far a wall, a sail or the ground lets it go back, kept over the sea, and eased back out once the way is clear. The aim stays the eyes'. Flying, one's own body is laid along the way it goes, so it is drawn only for a camera clear of it (P03): never in first person, where flying sideways or backward it would lie across the eyes. Plain C#, built in the core.
 public static class ThirdPerson
 {
-    public const float Back = 3f, Over = 0.45f, Room = 0.25f, AboveSea = 0.35f, EasesOut = 0.35f;
+    public const float Back = 3f, Over = 0.45f, Room = 0.25f, AboveSea = 0.35f, EasesOut = 0.35f, HelmBack = 4.5f, HelmOver = 1.2f;
+
+    public static float BackFor(bool atHelm, bool onADeck = false) => atHelm && !onADeck ? HelmBack : Back;
+
+    public static float OverFor(bool atHelm) => atHelm ? HelmOver : Over;
+
+    public static float Begun(float now, float allowed, bool wasThird, float dt) => wasThird ? Eased(now, allowed, dt) : allowed;
 
     public static Vector3 Pivot(Vector3 eyes) => eyes + Vector3.up * Over;
 

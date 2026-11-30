@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// A boat sailed from her helm alone (B369, D52), checked in play for each boat: Play mode in the open Editor, a fresh wind (level 2 by hand) at 10:00, the player aboard the ship at her pier (her wheel), the village canoe launched at the village (her tiller) or the raft off the village (her tiller), taking the helm and nothing else. Forward twice (full sail: cast off, her sails hauled up and trimmed by her crew), out of harbour away from the land for a leg, then laid in open water (no island within 3 km) for a reach across the wind, a tack through it (the ship's and the canoe's crew row her through it; the raft, with no crew, goes about as she can), a run before it, the helm let go (she holds her course), and laid again where her leg out of harbour ended to come in: steered at where she lay, furled with back twice near it, and the nearest she came. The tool only holds the helm and moves it as a player's keys would (A, D, W, S). Prints the things aboard a player can take (each grip the look finds) before B369 and now, and the things touched (1: the helm). --film <folder>: an MP4 from behind the player (third person), a picture a second of play, and a still of each leg.
-import { mkdirSync, rmSync, readdirSync } from 'node:fs';
+// A boat sailed from her helm alone (B369, D52), checked in play for each boat: Play mode in the open Editor, a fresh wind (level 2 by hand) at 10:00, the player aboard the ship at her pier (her wheel), the village canoe launched at the village (her tiller) or the raft off the village (her tiller), taking the helm and nothing else. Forward twice (full sail: cast off, her sails hauled up and trimmed by her crew), out of harbour away from the land for a leg, then laid in open water (no island within 3 km) for a reach across the wind, a tack through it (the ship's and the canoe's crew row her through it; the raft, with no crew, goes about as she can), a run before it, the helm let go (she holds her course), and laid again where her leg out of harbour ended to come in: steered at where she lay, furled with back twice near it, and the nearest she came. The tool only holds the helm and moves it as a player's keys would (A, D, W, S). Prints the things aboard a player can take (each grip the look finds) before B369 and now, and the things touched (1: the helm). --film <folder>: an MP4 from behind the player (third person), a picture a second of play, and a still of each leg, with how much of the view the player's own head and hat take from the drawn camera in each filmed frame and still (P04: `head-<boat>.csv`, the frames and stills over a tenth).
+import { mkdirSync, rmSync, readdirSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import * as editor from '../../lib/editor.mjs';
@@ -28,7 +28,14 @@ let ok = true;
 const check = (good, line) => { console.log(`${good ? 'ok  ' : 'NOT '} ${line}`); ok = ok && good; };
 let filming = false;
 const framesDir = filmTo ? path.resolve(filmTo, 'frames') : null;
-const picture = async (name) => { if (filmTo) await editor.capture(path.join(path.resolve(filmTo), `${kind}-${name}.png`)); };
+const stills = [];
+const picture = async (name) => {
+  if (!filmTo) return;
+  await editor.capture(path.join(path.resolve(filmTo), `${kind}-${name}.png`));
+  const share = Number(await ev(`${headShare} return HeadShare().ToString(inv);`));
+  stills.push(share);
+  console.log(`  still ${name}: the head and hat ${(share * 100).toFixed(1)}% of the view`);
+};
 const aim = (off) => ev(`dom.SetData("wheel.off", ${off === null ? 'float.NaN' : `${off}f`}); return 1;`);
 const press = async (way, times = 1) => {
   for (let i = 0; i < times; i++) {
@@ -58,6 +65,10 @@ const sail = async (name, off, seconds) => {
   return { ...last, mean: sum / n };
 };
 
+const headShare = `float HeadShare() { var me = Sailor.Mine; var cam = me.view; var robot = me.Robot; if (robot == null || cam == null || !me.ThirdPersonNow) return -1f; var anim = robot.GetComponentInChildren<UnityEngine.Animator>(); var head = anim != null ? anim.GetBoneTransform(UnityEngine.HumanBodyBones.Head) : null; if (head == null) return 0f;
+  var b = new UnityEngine.Bounds(head.position, UnityEngine.Vector3.one * 0.3f); foreach (var r in robot.GetComponentsInChildren<UnityEngine.Renderer>()) if (r.name == "Hat seen" && r.enabled) b.Encapsulate(r.bounds);
+  float x0 = float.MaxValue, y0 = float.MaxValue, x1 = float.MinValue, y1 = float.MinValue; for (int c = 0; c < 8; c++) { var p = b.center + UnityEngine.Vector3.Scale(b.extents, new UnityEngine.Vector3((c & 1) == 0 ? -1 : 1, (c & 2) == 0 ? -1 : 1, (c & 4) == 0 ? -1 : 1)); var q = ThirdPersonView.Seen(cam, p); if (q.z <= 0.01f) return 1f; x0 = UnityEngine.Mathf.Min(x0, q.x); x1 = UnityEngine.Mathf.Max(x1, q.x); y0 = UnityEngine.Mathf.Min(y0, q.y); y1 = UnityEngine.Mathf.Max(y1, q.y); }
+  float w = UnityEngine.Mathf.Clamp(x1, 0, cam.pixelWidth) - UnityEngine.Mathf.Clamp(x0, 0, cam.pixelWidth), h = UnityEngine.Mathf.Clamp(y1, 0, cam.pixelHeight) - UnityEngine.Mathf.Clamp(y0, 0, cam.pixelHeight); return UnityEngine.Mathf.Max(0f, w) * UnityEngine.Mathf.Max(0f, h) / (cam.pixelWidth * (float)cam.pixelHeight); }`;
 const steerer = `
 System.Collections.IEnumerator Steer() {
   while (UnityEngine.Application.isPlaying && dom.GetData("wheel.run") is bool run && run) {
@@ -121,7 +132,8 @@ try {
     const dir = framesDir.replace(/\\/g, '/');
     await ev(`Settings.ThirdPerson = true; var fm = UnityEngine.Object.FindFirstObjectByType<FrameMeter>(); if (fm != null) fm.show = false; var hud = UnityEngine.Object.FindFirstObjectByType<HelmHud>(); if (hud != null) hud.show = false;
 ${handsCamera ? `var shipLook = ship.GetComponentInChildren<ShipLook>(); var mid = UnityEngine.Vector3.zero; foreach (var h in shipLook.Hands.hands) mid += h.rest / shipLook.Hands.hands.Length; var cg = new UnityEngine.GameObject("Hands camera"); cg.transform.SetParent(shipLook.transform, false); cg.transform.localPosition = mid + new UnityEngine.Vector3(${handsCamera[0]}f, ${handsCamera[1]}f, ${handsCamera[2]}f); cg.transform.LookAt(shipLook.transform.TransformPoint(mid)); var cam = cg.AddComponent<UnityEngine.Camera>(); cam.fieldOfView = 70f; var rt = new UnityEngine.RenderTexture(1280, 720, 24); cam.targetTexture = rt;` : ''}
-System.Collections.IEnumerator Run() { UnityEngine.Time.captureFramerate = 15; int i = 0, k = 0; while (UnityEngine.Time.captureFramerate == 15 && i < 12000) { yield return new UnityEngine.WaitForEndOfFrame(); if (k++ % 15 != 0) continue; ${handsCamera ? 'UnityEngine.RenderTexture.active = rt; var tex = new UnityEngine.Texture2D(1280, 720, UnityEngine.TextureFormat.RGB24, false); tex.ReadPixels(new UnityEngine.Rect(0, 0, 1280, 720), 0, 0); tex.Apply(); UnityEngine.RenderTexture.active = null;' : 'var tex = UnityEngine.ScreenCapture.CaptureScreenshotAsTexture();'} System.IO.File.WriteAllBytes("${dir}/f" + i.ToString("00000") + ".jpg", tex.EncodeToJPG(80)); UnityEngine.Object.Destroy(tex); i++; } }
+System.Collections.IEnumerator Run() { UnityEngine.Time.captureFramerate = 15; int i = 0, k = 0; while (UnityEngine.Time.captureFramerate == 15 && i < 12000) { yield return new UnityEngine.WaitForEndOfFrame(); if (k++ % 15 != 0) continue; ${handsCamera ? 'UnityEngine.RenderTexture.active = rt; var tex = new UnityEngine.Texture2D(1280, 720, UnityEngine.TextureFormat.RGB24, false); tex.ReadPixels(new UnityEngine.Rect(0, 0, 1280, 720), 0, 0); tex.Apply(); UnityEngine.RenderTexture.active = null;' : 'var tex = UnityEngine.ScreenCapture.CaptureScreenshotAsTexture();'} System.IO.File.WriteAllBytes("${dir}/f" + i.ToString("00000") + ".jpg", tex.EncodeToJPG(80)); UnityEngine.Object.Destroy(tex); System.IO.File.AppendAllText("${dir}/head.csv", HeadShare().ToString("0.0000", inv) + System.Environment.NewLine); i++; } }
+${headShare}
 fm.StartCoroutine(Run()); return 1;`);
     filming = true;
   }
@@ -207,6 +219,11 @@ if (filming) {
   const n = readdirSync(framesDir).filter((f) => f.endsWith('.jpg')).length;
   const out = path.resolve(filmTo, `helm-sail-${kind}.mp4`);
   const made = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', '10', '-i', `${framesDir}/f%05d.jpg`, '-vf', 'scale=960:-2', '-c:v', 'libx264', '-preset', 'slow', '-crf', '30', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', out], { stdio: 'inherit' });
+  const shares = existsSync(path.join(framesDir, 'head.csv')) ? readFileSync(path.join(framesDir, 'head.csv'), 'utf8').split(/\r?\n/).filter(Boolean).map(Number).filter((x) => x >= 0) : [];
+  const big = shares.filter((x) => x > 0.1).length;
+  const sorted = [...shares].sort((a, b) => a - b);
+  console.log(`  the head and hat from the drawn camera (P04): over a tenth of the view in ${big} of ${shares.length} filmed frames and ${stills.filter((x) => x > 0.1).length} of ${stills.length} stills; the most ${(Math.max(0, ...shares) * 100).toFixed(1)}% (stills ${(Math.max(0, ...stills) * 100).toFixed(1)}%), the median ${((sorted[Math.floor(sorted.length / 2)] ?? 0) * 100).toFixed(1)}%`);
+  if (shares.length) writeFileSync(path.resolve(filmTo, `head-${kind}.csv`), shares.join('\n') + '\n');
   if (made.status === 0) rmSync(framesDir, { recursive: true, force: true });
   console.log(made.status === 0 ? `${out}: ${n} frames, a picture a second of play shown ten a second` : `ffmpeg failed; the frames are in ${framesDir}`);
 }

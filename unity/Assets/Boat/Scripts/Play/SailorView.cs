@@ -57,6 +57,7 @@ public partial class Sailor
     public Vector3 DrawnFrom { get; private set; }
     public float DrawnBack => drawnBack;
     float drawnBack;
+    bool drawnThird;
     const float ViewRound = 0.12f;
 
     void PlaceDrawnView()
@@ -100,17 +101,21 @@ public partial class Sailor
         {
             DrawnFrom = eyes;
             drawnBack = 0f;
+            drawnThird = false;
             return;
         }
-        float over = ThirdPerson.Allowed(ThirdPerson.Over, OpenTo(eyes, Vector3.up, ThirdPerson.Over + ThirdPerson.Room));
+        bool atHelm = System.Array.Exists(Holding, h => h != null && h.grip == Grip.Tiller);
+        float wantOver = ThirdPerson.OverFor(atHelm), wantBack = ThirdPerson.BackFor(atHelm, boat != null && ShipWalk.Walks(boat.design));
+        float over = ThirdPerson.Allowed(wantOver, OpenTo(eyes, Vector3.up, wantOver + ThirdPerson.Room));
         var pivot = eyes + Vector3.up * over;
         var behind = ThirdPerson.Behind(eye.rotation);
-        float open = OpenTo(pivot, behind, ThirdPerson.Back + ThirdPerson.Room);
+        float open = OpenTo(pivot, behind, wantBack + ThirdPerson.Room);
         var village = Village.Instance;
         if (village != null)
             foreach (var h in village.Huts)
                 if (HutPlan.Inside(h, eyes)) open = Mathf.Min(open, ThirdPerson.InRoom(pivot, behind, open, h.middle, h.r - ThirdPerson.Room, h.middle.y + h.wall) + ThirdPerson.Room);
-        drawnBack = ThirdPerson.Eased(drawnBack, ThirdPerson.Allowed(ThirdPerson.Back, open), GameClock.FrameTookSeconds);
+        drawnBack = ThirdPerson.Begun(drawnBack, ThirdPerson.Allowed(wantBack, open), drawnThird, GameClock.FrameTookSeconds);
+        drawnThird = true;
         var at = pivot + behind * drawnBack;
         var sea = Sea.Instance;
         DrawnFrom = sea != null ? ThirdPerson.OverTheSea(at, sea.HeightAt(at)) : at;

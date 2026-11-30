@@ -145,7 +145,12 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   `ThirdPerson.Back` (3 m) back along the look, pulled in `Room` (0.25 m) short of any collider (a sphere cast of
   0.12 m: walls, the ground, a hull, a mast; one the sphere already touches at its start, as with one's back to a
   wall, by a ray along the way, P02), a sail's cloth (`Boat.SailCut`, every mast's) and, with the eyes in a hut,
-  the hut's wall and wall top (`ThirdPerson.InRoom`); pulled in at once, eased back out over `EasesOut` (0.35 s); and
+  the hut's wall and wall top (`ThirdPerson.InRoom`); pulled in at once, eased back out over `EasesOut` (0.35 s), but
+  turned on it begins where it belongs, not eased out from the eyes (`ThirdPerson.Begun`, P04); at a helm (a hand on the
+  tiller or the wheel) `HelmOver` (1.2 m) over and `HelmBack` (4.5 m) back (on a walked ship's deck `Back`, 3 m, so the
+  camera stays inboard of her stern rail), so one's own head and hat sit under the
+  look and the boat ahead is seen over them (P04: `measure/boats/helm-sail.mjs --film` says how much of each filmed frame
+  and still the head and hat take); and
   never under `AboveSea` (0.35 m) over the sea. `ThirdPersonView` moves the camera there just before it draws
   (`RenderPipelineManager.beginCameraRendering`) and back to the eyes after; the aim ring and the raft frame's empty
   places are put where the drawn camera sees them (`ThirdPersonView.Seen`); under water is never drawn in third person.

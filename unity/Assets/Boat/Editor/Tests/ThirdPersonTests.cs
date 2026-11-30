@@ -1,4 +1,4 @@
-// The third person view's plan (B244, ThirdPerson): behind and above the eyes along the look, pulled in short of what is in the way with room to spare, never through it, eased back out, kept over the sea, inside a hut's wall and under its wall top, and cut by a sail's cloth; flying, one's own body drawn only for a camera clear of it (P03).
+// The third person view's plan (B244, ThirdPerson): behind and above the eyes along the look, pulled in short of what is in the way with room to spare, never through it, eased back out, kept over the sea, inside a hut's wall and under its wall top, and cut by a sail's cloth; at a helm further back and higher, so one's own head sits well under the look (P04); turned on, it begins where it belongs, not at the eyes (P04); flying, one's own body drawn only for a camera clear of it (P03).
 using NUnit.Framework;
 using UnityEngine;
 
@@ -34,6 +34,26 @@ public class ThirdPersonTests
         Assert.Less(back, 1f);
         for (int i = 0; i < 120; i++) back = ThirdPerson.Eased(back, 3f, 0.016f);
         Assert.AreEqual(3f, back, 0.01f);
+    }
+
+    [Test]
+    public void AtAHelmItStandsFurtherBackAndHigherSoTheHeadSitsUnderTheLook()
+    {
+        Assert.Greater(ThirdPerson.BackFor(true), ThirdPerson.BackFor(false));
+        Assert.AreEqual(ThirdPerson.Back, ThirdPerson.BackFor(true, true), "on a walked deck it stays inboard of her rail");
+        Assert.Greater(ThirdPerson.OverFor(true), ThirdPerson.OverFor(false));
+        Assert.AreEqual(ThirdPerson.Back, ThirdPerson.BackFor(false));
+        Assert.AreEqual(ThirdPerson.Over, ThirdPerson.OverFor(false));
+        Assert.GreaterOrEqual(Mathf.Atan2(ThirdPerson.HelmOver, ThirdPerson.HelmBack) * Mathf.Rad2Deg, 12f);
+        Assert.GreaterOrEqual(Mathf.Atan2(ThirdPerson.HelmOver, ThirdPerson.Back) * Mathf.Rad2Deg, 12f);
+    }
+
+    [Test]
+    public void TurnedOnItBeginsWhereItBelongsNotAtTheEyes()
+    {
+        Assert.AreEqual(ThirdPerson.HelmBack, ThirdPerson.Begun(0f, ThirdPerson.HelmBack, false, 0.016f), 1e-5f);
+        Assert.AreEqual(1.2f, ThirdPerson.Begun(3f, 1.2f, true, 0.016f), 1e-5f);
+        Assert.Less(ThirdPerson.Begun(0.8f, 3f, true, 0.016f), 1f);
     }
 
     [Test]
