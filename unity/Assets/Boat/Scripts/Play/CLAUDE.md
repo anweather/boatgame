@@ -198,15 +198,18 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   between. **What passes is told** (`Hurry.Tell`, `Hurrying.Tell`, on every machine seated aboard while the game runs
   faster, each from its own look at the same world, so nothing is sent): an ordinary weather's first signs (a calm's or
   a fog's: `Why.Sign`, `Hurry: sign`, two low knocks), dawn and dusk (`Why.Light`, `Hurry: light`, a soft chime) and a
-  change of wind (a level or 45 degrees since the last told, the sea's wind looked at every `WindEvery` 60 s of game
-  time: `Why.Wind`, `Hurry: wind`, a rising breath), each once as it begins and never from where it stood as the hurry
+  change of wind (a level or 45 degrees since the last told, the sea's wind looked at each whole `WindEvery` 60 s of
+  the shared world clock, `Hurry.NextLook`, so every machine looks at the same moments (C83: before, each looked 60 s on
+  from its own first look, and a joiner told a veer its host never saw): `Why.Wind`, `Hurry: wind`, a rising breath), each once as it begins and never from where it stood as the hurry
   began, by a `HURRY told: <why>` line and its sound at the boat; the hurry goes on. **A crew mate says it (C83, the user: "Wind's backing", "Dawn coming up"):** with its sound a short line in plain words (`HurryLines`, plain, in the core: a sign, dawn, dusk, the wind backing, veering, freshening or easing, two or three lines each, the one said picked by the world's seed, the kind and the world's minute, so every machine seated aboard says the same) is shown low on the screen for `HurryLines.SaidFor` (4 s of real time, fading its last second; `Hurrying.OnGUI`) and logged (`HURRY said by a crew mate`). The only words a hurry puts on the screen.
   **Measured in a build (C72, `measure/play/passage.mjs --rate --frames <n>`, PC, 1920x1080, open sea 9 km out):** at 60
   frames a second 8.00 world seconds a real second (56 frames a second drawn, a frame's step 0.142 s on the mean): the
   physics' catch-up cap (Maximum Allowed Timestep, 0.1 s, T85) caps the real frame, not the hurried one, so it does not
   clip 8 times as C70 inferred; at 30 frames a second B195 eases it to 7.5 (a frame carrying 0.25 s), at 20 to 4.8; a slower machine
   eases further (below). `measure/play/passage.mjs` also sails the whole passage to the nearest great city hurried
-  (`City/CityPassage`) and films two minutes of it through a told sign (`--film`). A machine that cannot keep up eases the top down (B195): frames
+  (`City/CityPassage`; its helm kept off the land by `City/PassageHelm`, B365: on a beat it goes about when its tack runs
+  at land within 2.5 times the hurry's own look ahead and the other is clear, holding the new tack 600 s, else it bears
+  off to the nearest clear heading it can sail) and films two minutes of it through a told sign (`--film`). A machine that cannot keep up eases the top down (B195): frames
   each carrying over `Hurry.FrameCarries` (0.25 s) of the world for `SlowFor` (0.5 s of real time) lower `Hurry.Most`
   by half a step, to `Hurry.Least` (2) at the least (`HURRY eased to` in the log); since C72 `Hurry.ComesBackAfter` (5 s of real time) of frames that would carry no more than 0.25 s at half a step more bring it back up that half step, so a burst of long frames (an island raised on the way) no longer holds a passage down to the end, and a machine that cannot keep up stays where it can (30 frames a second: 7.5, never back to 8 to ease again); before it,
   the Mac's Editor at 4 times fell to 3.6 frames a second, each frame jumping the waves 1.3 s. It leaves the multiplier alone when nobody sits, so Shift F5 and
