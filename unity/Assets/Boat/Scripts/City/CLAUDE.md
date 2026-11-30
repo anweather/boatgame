@@ -646,6 +646,17 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
   kept), then its object goes with its streets, buildings, signs, furniture, lamps, smoke, people (`CityPeople` destroys
   its meshes and materials and ends the crowd: `ICityPeople.End`; a crowd still being made for a city let go is never
   shown), doors and rooms (`IndoorLight.None`, `Shared.Doors` cleared). One city at a time.
+- **Drawn with its island (F44):** the city is drawn only once it is laid and only while its island itself is shown
+  (`CitiesInWorld.DrawnAsItsIsland`: every renderer under the city but the smoke's kept from drawing,
+  `forceRenderingOff`, as `Islands` hides an island's own parts; looked again whenever its hierarchy grows while
+  hidden), so it comes in under the far shape fading out across the island's hand-over band (F40, 2.5 to 2.0 km for Rik)
+  and never as all its houses in one frame; the smoke still shows from far off. `Islands.Ready` waits for a shown city
+  island's city to be laid (`Islands.Unlaid`). Before, the city was drawn from far off the moment it was laid, about
+  2.7 km out on the survey's arrival (17 to 19 patches of the survey's grid in one frame, F40's view; T131's arrival
+  film at 6.2 s). Seen (Mac build, seed 1, T131's `survey.mjs --arrive` on Rik and F40's 34-degree view, both from
+  3 km): no pop of the city on either; the arrival's one pop (6 patches at 1.6 s, 2.9 km) is the far shape's look
+  coming in, not the city; the city laid 7.8 s in, at 2.44 km, under the far shape, Ready false for those 39 frames;
+  no drift frame not ready. Pictures `unity/Builds/pictures/F44/` (not in git).
 - **Only with the island maker's islands on** (`MadeIslandsInPlay.On`: `-made-islands` or the Debug page's row); `-no-cities`
   keeps them on without their cities (a measure before and after). A run a tool drives ignores the kept switch, so the
   scripted run, the bench and the views lay none.
