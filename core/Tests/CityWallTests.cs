@@ -372,7 +372,48 @@ public class CityWallTests
     }
 
     [Test]
-    public void TheBoneCoastalTowerIsItsOwnBoneUnderEightThousandTrianglesInFourShapes()
+    public void TheBoneCoastalTowerIsBiggerThanC55sAboutAFifthTallerAndAQuarterWider()
+    {
+        Assert.That(BoneWall.TowerHigh, Is.InRange(10.5f, 11.5f), "C87: about 11 m at most, 9.1 m before");
+        Assert.That(BoneWall.DrumRadius * 2f, Is.InRange(4.4f, 4.6f), "C87: a drum 4.5 m across, 3.5 m before");
+    }
+
+    [Test]
+    public void TheBoneWatchtowerIsItsOwnBoneAstrideTheWallWithALookOutInTwoCrownsAndFourShapes()
+    {
+        var own = new HashSet<string> { "bone.rib", "bone.vertebra", "bone.baleen", "bone.soot", "bone.shingle", "bone.kelp", CityLooks.Rope };
+        var shapes = new HashSet<string>();
+        var crowns = new HashSet<bool>();
+        for (int seed = 1; seed <= 4; seed++)
+        {
+            var r = BoneWall.Make(BoneWall.WatchtowerName, 0f, seed);
+            Assert.IsNotEmpty(r.near, $"seed {seed}");
+            Assert.IsTrue(r.near.All(s => own.Contains(s.look)), string.Join(", ", r.near.Select(s => s.look).Distinct()));
+            r.Footprint(out var lo, out var hi);
+            Assert.LessOrEqual(hi.x - lo.x, BoneWall.WatchWide + 0.2f, $"seed {seed}");
+            Assert.LessOrEqual(hi.z - lo.z, BoneWall.WatchWide + 0.2f, $"seed {seed}");
+            Assert.Greater(BoneWall.WatchBase, BoneWall.Deep + BoneWall.RibBow, $"seed {seed}: its pier wider than the wall it stands astride");
+            Assert.Greater(hi.y, BoneWall.RibTop * 2.5f, $"seed {seed}: it stands well over the wall's ribs");
+            Assert.LessOrEqual(hi.y, BoneWall.WatchHigh + 0.3f, $"seed {seed}");
+            Assert.Less(hi.y, BoneWall.TowerHigh, $"seed {seed}: lower than the coastal tower");
+            float deck = BoneWall.WatchDeckHigh(seed);
+            Assert.IsTrue(r.near.Any(s => s.look == "bone.baleen" && s.at.y > deck), $"seed {seed}: a breastwork of baleen on its deck");
+            Assert.GreaterOrEqual(r.near.Count(s => s.look == "bone.vertebra" && s.at.y < BoneWall.WatchBaseHigh), 40, $"seed {seed}: a pier of coursed vertebrae");
+            bool hooded = BoneWall.WatchHooded(seed);
+            Assert.AreEqual(hooded, r.near.Any(s => s.look == "bone.kelp"), $"seed {seed}: a kelp hood or none");
+            Assert.AreEqual(!hooded, r.near.Any(s => s.look == "bone.soot"), $"seed {seed}: the open crown's lamp");
+            crowns.Add(hooded);
+            int tris = KitMesh.Of(r).Triangles;
+            TestContext.Out?.WriteLine($"seed {seed}: deck {deck:0.0} m, {(hooded ? "hooded" : "open")}, {hi.y:0.0} m high, {tris} triangles");
+            Assert.Less(tris, 8000, $"seed {seed}");
+            shapes.Add(string.Join(";", r.near.Select(s => $"{s.at.x:0.00},{s.at.y:0.00},{s.at.z:0.00}")));
+        }
+        Assert.AreEqual(4, shapes.Count, "four shapes");
+        Assert.AreEqual(2, crowns.Count, "both crowns among the four");
+    }
+
+    [Test]
+    public void TheBoneCoastalTowerIsItsOwnBoneUnderTwelveThousandTrianglesInFourShapes()
     {
         var own = new HashSet<string> { "bone.rib", "bone.vertebra", "bone.baleen", "bone.soot", "bone.shingle", CityLooks.Rope };
         var shapes = new HashSet<string>();
@@ -392,7 +433,7 @@ public class CityWallTests
             Assert.IsTrue(r.near.Any(s => s.look == "bone.soot" && s.at.y > drum), $"seed {seed}: the lamp's oil burns up on the crown");
             int tris = KitMesh.Of(r).Triangles;
             TestContext.Out?.WriteLine($"seed {seed}: {BoneWall.DrumCourses(seed)} courses, {hi.y:0.0} m high, {tris} triangles");
-            Assert.Less(tris, 8000, $"seed {seed}");
+            Assert.Less(tris, 12000, $"seed {seed}");
             shapes.Add(string.Join(";", r.near.Select(s => $"{s.at.x:0.00},{s.at.y:0.00},{s.at.z:0.00}")));
             heights.Add(BoneWall.DrumCourses(seed));
         }

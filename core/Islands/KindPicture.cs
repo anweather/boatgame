@@ -105,7 +105,7 @@ public static class KindPicture
 
     public static List<KitRecipe> One(KitCity city, string piece)
     {
-        if (city.id == "bone" && (piece == BoneWall.TowerName || piece == BoneWall.TurretName))
+        if (city.id == "bone" && (piece == BoneWall.TowerName || piece == BoneWall.TurretName || piece == BoneWall.WatchtowerName))
             return Enumerable.Range(1, Variations).Select(seed => BoneWall.Make(piece, 0f, seed)).ToList();
         var r = KitBuildings.Furniture(city.id, piece) ?? (city.id == "bone" ? BoneWall.Make(piece) : null);
         return r == null ? new List<KitRecipe>() : new List<KitRecipe> { r };

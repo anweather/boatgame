@@ -168,6 +168,20 @@ walled the way the whale is, by its ribs.
   to 4.2 m) round a core of shingle, capped with one round of shoulder blade and a coping of vertebrae stood on it in a
   broken ring; no look-out, no jaws, no lamp, no ladder. 4.4 to 5 m high, about half the tower, 2,400 to 2,800 triangles. People sit at its foot
   out of the wind and read the tide on its courses. `docs/design/studies/C58/`.
+- **Bigger towers and the watchtower** (C87, the user playing Mawas: "the towers I think could be a bit bigger ... more
+  towers watch towers on the wall itself"; proposed, pictured for the user before the city is laid with them). The coastal
+  tower's drum 4.5 m across (3.5 before), 10 to 12 courses (6 to 7.2 m), its crown of jaws 3.2 m (2.6), so 9.6 to 11 m
+  high (7.8 to 9): about a fifth taller and a quarter wider, 9,100 to 10,400 triangles. The turret kept about half of it:
+  7 or 8 courses, 5 to 5.6 m. **The watchtower**, a look-out standing astride the rib wall on its landward line: a square
+  pier 2.6 m of great vertebrae coursed crosswise, 3.6 m high as the gate's piers, the wall's courses running into it;
+  from its corners four great ribs stood to a deck of shoulder blades 6.2 to 7.4 m up, braced crosswise with thin ribs;
+  round the deck a breastwork of baleen plates to 1 m with a rib rail, open where the rib ladder comes up its inner side;
+  over the deck either a hood of kelp on two rib arches (a house's roof in small, out of the wind) or one jaw stood over
+  it with a whale-oil lamp in a vertebra's cup, as the coastal tower's. 8.9 to 9.7 m high, under the coastal tower,
+  7,000 to 7,300 triangles. The guide's own stuff: the vertebra pier is the gate's, the deck and lamp the coastal
+  tower's, the kelp hood the houses' roof. Proposed spacing for the user: one every 150 m or so along the landward
+  line, none within 40 m of a gate, a tower, a turret or a run's end, and only where the line runs straight for 8 m.
+  `unity/Builds/pictures/C87/` on the Mac.
 - Nothing stands within 4 m of the wall inside or out; the play greens and open plots stay inside.
 
 ## Made to be entered (C59, the user: "let's do that now before we get too far on chalk buildings")
