@@ -611,7 +611,7 @@ public class CrowdTests
                 Assert.That(atInn, Is.GreaterThan(0), $"the inn's regulars and lodgers at {h}");
                 if (seed == 13)
                 {
-                    Assert.AreEqual(h < 20f ? GreatEvening : GreatLater, great, $"the great building's evening at {h}: 5 before K36, 7 after K39 gave the households by the yard the boatwright's trade first, then K40's longer evening walk to it");
+                    Assert.AreEqual(h < 20f ? GreatEvening : GreatLater, great, $"the great building's evening at {h}: 5 before K36, 7 after K39 gave the households by the yard the boatwright's trade first, then K40's longer evening walk to it, 11 at 19 since C84 mended the streets");
                     Assert.Greater(great, atInn, "most gather at the great building");
                 }
                 else Assert.That(great, Is.GreaterThan(0), $"someone at the great building at {h}");
@@ -621,7 +621,7 @@ public class CrowdTests
         Assert.That(g.innLights.Count, Is.EqualTo(1), "a light by the inn");
     }
 
-    const int GreatEvening = 12, GreatLater = 11, MostInAMinute = 4;
+    const int GreatEvening = 11, GreatLater = 11, MostInAMinute = 4;
 
     [Test, Category("Long")]
     public void ACallForTheThreeHundredNearestCostsLittleAndIsTheSameOnASecondMaking()

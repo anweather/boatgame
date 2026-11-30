@@ -106,8 +106,8 @@ public class LineChafeTests
             TestContext.Out?.WriteLine($"the raft's sheet hauled hard in {wind:0} m/s: {pull:0} N, {load:0.00} of its {strength:0} N ({pull / mast:0.00} of the mast's {mast:0} N, before), frayed {ChanceRule.ChafedLine.Odds(load):0.00} a minute that it parts");
         }
         float fresh = HauledHard(LineChafe.FreshBreeze) / strength;
-        Assert.That(fresh, Is.InRange(0.45f, 0.9f), "a fresh breeze, hauled hard: loaded hard");
-        Assert.That(ChanceRule.ChafedLine.Odds(fresh), Is.InRange(0.15f, 0.3f), "about 1 in 4 to 1 in 6 a minute once frayed");
+        Assert.That(fresh, Is.InRange(0.6f, 0.9f), "a fresh breeze, hauled hard: loaded hard");
+        Assert.That(ChanceRule.ChafedLine.Odds(fresh), Is.InRange(0.2f, 0.3f), "about 1 in 4 a minute once frayed");
         Assert.AreEqual(0f, ChanceRule.ChafedLine.Odds(HauledHard(6f) / strength), "a light wind: none");
         var book = new ChanceBook(Seed);
         var line = new LineChafe(7, strength);
