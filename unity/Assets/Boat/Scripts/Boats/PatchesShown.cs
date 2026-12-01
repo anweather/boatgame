@@ -10,7 +10,6 @@ public class PatchesShown : MonoBehaviour
     public const byte There = 255, ThereAndOpens = 160, ThereAndBroken = 240, NearABreak = 248;
     public const int NearAlong = 5, NearAcross = 2;
     public const float SpurtsPerLitre = 30f;
-    public static int HoleLook;
 
     public static PatchesShown Instance { get; private set; }
 
@@ -35,10 +34,10 @@ public class PatchesShown : MonoBehaviour
     float owed, nextWrite, nextEmit, nextSoak, nextLeak, leakGiven;
     int[] hull;
     bool[] isHull, nearBreak;
-    int breaksSeen = -1, piecesLook = -1;
+    int breaksSeen = -1;
     ParticleSystem spurt;
     GameObject pieces;
-    int spurtLook = -1;
+    Material splinterWood;
     public const float LeaksEvery = 0.25f;
     public int Holes { get; private set; }
     public int Leaks { get; private set; }
@@ -165,6 +164,12 @@ public class PatchesShown : MonoBehaviour
         nearBreak = new bool[Set.Count];
         foreach (int i in hull) isHull[i] = true;
         spurt = Particles("Ship's leaks", SmokeMaterial(), 900);
+        var pour = spurt.GetComponent<ParticleSystemRenderer>();
+        pour.renderMode = ParticleSystemRenderMode.Stretch;
+        pour.velocityScale = 0.08f;
+        pour.lengthScale = 1.2f;
+        var falls = spurt.main;
+        falls.gravityModifier = 0.3f;
         flames = Particles("Ship flames", Village.Instance != null ? Village.Instance.FlameMaterial : null, 400);
         Flames(flames);
         var smokeShader = Shader.Find("Boat/Smoke");
@@ -273,8 +278,7 @@ public class PatchesShown : MonoBehaviour
         }
         var box = Matrix4x4.Scale(new Vector3(1f / size.x, 1f / size.y, 1f / size.z)) * Matrix4x4.Translate(-min) * transform.worldToLocalMatrix;
         KitPatches.Show(tex, box, GameClock.Time);
-        KitPatches.Holes(n, HoleLook);
-        if (piecesLook != HoleLook) Pieces();
+        KitPatches.Holes(n);
         if (GameClock.Reached(nextEmit))
         {
             nextEmit = GameClock.Next(EmitsEvery);
@@ -373,8 +377,10 @@ public class PatchesShown : MonoBehaviour
         byte wet = Set.WetnessOf(i) switch { Wetness.Soaked => 255, Wetness.Damp => 128, _ => 0 };
         byte burnt = (byte)(Set.Open(i) ? 255 : Set.Caught(i) ? 128 + Mathf.RoundToInt(Set.BurntShare(i) * 110f) : Set.Scorched(i) ? 110 : Set.Glows(i) ? 60 : 0);
         byte burning = (byte)(Set.Burning(i) ? 255 : Set.Glows(i) ? 90 : 0);
-        return new Color32(wet, burnt, burning, OpensOnto(i) || Set.Broken(i) && RowGone(i) ? ThereAndOpens : isHull[i] && Set.Broken(i) ? ThereAndBroken : nearBreak[i] ? NearABreak : There);
+        return new Color32(wet, burnt, burning, MarkOf(OpensOnto(i) || Set.Broken(i) && RowGone(i), isHull[i] && Set.Broken(i), nearBreak[i], Set.Caught(i) || Set.Scorched(i) || Set.Glows(i)));
     }
+
+    public static byte MarkOf(bool opens, bool brokenHull, bool nearABreak, bool fireMarked) => opens ? ThereAndOpens : brokenHull ? ThereAndBroken : nearABreak && !fireMarked ? NearABreak : There;
 
     void NearBreaks()
     {
@@ -400,15 +406,9 @@ public class PatchesShown : MonoBehaviour
 
     void Pieces()
     {
-        piecesLook = HoleLook;
         if (pieces != null) Destroy(pieces);
-        pieces = null;
-        if (HoleLook != 4) return;
         pieces = new GameObject("Ship's splinters");
         pieces.transform.SetParent(transform, false);
-        var lit = Shader.Find("Universal Render Pipeline/Lit");
-        var wood = new Material(lit) { color = new Color(0.72f, 0.56f, 0.36f), hideFlags = HideFlags.DontSave };
-        wood.SetFloat("_Smoothness", 0.15f);
         foreach (int i in hull)
         {
             if (!Set.Broken(i)) continue;
@@ -431,7 +431,13 @@ public class PatchesShown : MonoBehaviour
                 go.transform.localScale = new Vector3(0.018f + 0.016f * v, 0.03f + 0.03f * w, length);
                 go.transform.localPosition = p + new Vector3(side * 0.02f, (dr * 0.3f + (v - 0.5f) * 0.2f) * size, dc * size * (0.4f + 0.3f * w));
                 go.transform.localRotation = Quaternion.Euler((w - 0.5f) * 24f, side * dc * (k % 2 == 0 ? 1f : -1f) * (14f + 26f * v), (u - 0.5f) * 30f);
-                go.GetComponent<Renderer>().sharedMaterial = wood;
+                var drawn = go.GetComponent<Renderer>();
+                if (splinterWood == null)
+                {
+                    splinterWood = new Material(drawn.sharedMaterial) { color = new Color(0.72f, 0.56f, 0.36f), hideFlags = HideFlags.DontSave };
+                    splinterWood.SetFloat("_Smoothness", 0.15f);
+                }
+                drawn.sharedMaterial = splinterWood;
             }
         }
     }
@@ -439,18 +445,7 @@ public class PatchesShown : MonoBehaviour
     void Spurt()
     {
         var sea = Sea.Instance;
-        if (sea == null || HoleLook == 0) return;
-        if (spurtLook != HoleLook)
-        {
-            spurtLook = HoleLook;
-            var r = spurt.GetComponent<ParticleSystemRenderer>();
-            bool gush = HoleLook == 2;
-            r.renderMode = gush ? ParticleSystemRenderMode.Billboard : ParticleSystemRenderMode.Stretch;
-            r.velocityScale = 0.08f;
-            r.lengthScale = 1.2f;
-            var main = spurt.main;
-            main.gravityModifier = gush ? 1f : 0.3f;
-        }
+        if (sea == null || breaksSeen <= 0) return;
         var ep = new ParticleSystem.EmitParams();
         float perPatch = Bilge.HoledBy(BoatFire.HoleIsABlowOf);
         foreach (int i in hull)
@@ -462,8 +457,7 @@ public class PatchesShown : MonoBehaviour
             float share = BoatFire.UnderShare(p, Set.SizeOf(i), _ => over);
             if (share <= 0f) continue;
             var outward = transform.TransformDirection(new Vector3(Mathf.Sign(p.x), 0f, 0f));
-            float depth = Mathf.Max(0.05f, over - p.y);
-            float speed = Mathf.Min(Mathf.Sqrt(2f * 9.81f * depth), 4f);
+            float speed = Mathf.Min(Mathf.Sqrt(2f * 9.81f * Mathf.Max(0.05f, over - p.y)), 4f);
             int count = Mathf.CeilToInt(share * perPatch * SpurtsPerLitre * EmitsEvery);
             var surface = transform.TransformPoint(new Vector3(p.x, Mathf.Min(over, p.y + Set.SizeOf(i) * 0.5f), p.z));
             for (int k = 0; k < count; k++)
@@ -471,23 +465,12 @@ public class PatchesShown : MonoBehaviour
                 uint h = (uint)(i * 2654435761u) ^ (uint)((burnStride * 31 + k) * 40503);
                 float u = (h & 1023) / 1023f, v = ((h >> 10) & 1023) / 1023f, s = ((h >> 20) & 1023) / 1023f;
                 var along = transform.forward * ((u - 0.5f) * 0.3f);
-                if (HoleLook == 2)
-                {
-                    ep.position = surface + outward * (0.05f + 0.15f * v) + along;
-                    ep.velocity = outward * (0.4f + 0.6f * s) * speed * 0.4f + Vector3.up * (0.8f + 1.4f * v) * speed * 0.5f + along * 2f;
-                    ep.startSize = 0.18f + 0.22f * s;
-                    ep.startLifetime = 0.5f + 0.4f * u;
-                    ep.startColor = new Color(0.92f, 0.95f, 0.96f, 0.85f);
-                }
-                else
-                {
-                    float off = 0.3f + 0.6f * v;
-                    ep.position = surface + outward * off + along * 2f + Vector3.up * 0.05f;
-                    ep.velocity = (-outward * speed - along * 2f / Mathf.Max(off, 0.1f) + Vector3.down * 0.2f) * (0.8f + 0.4f * s);
-                    ep.startSize = 0.12f + 0.14f * s;
-                    ep.startLifetime = off / Mathf.Max(speed * 0.8f, 0.3f) + 0.2f;
-                    ep.startColor = new Color(0.88f, 0.93f, 0.95f, 0.9f);
-                }
+                float off = 0.3f + 0.6f * v;
+                ep.position = surface + outward * off + along * 2f + Vector3.up * 0.05f;
+                ep.velocity = (-outward * speed - along * 2f / Mathf.Max(off, 0.1f) + Vector3.down * 0.2f) * (0.8f + 0.4f * s);
+                ep.startSize = 0.12f + 0.14f * s;
+                ep.startLifetime = off / Mathf.Max(speed * 0.8f, 0.3f) + 0.2f;
+                ep.startColor = new Color(0.88f, 0.93f, 0.95f, 0.9f);
                 spurt.Emit(ep, 1);
             }
         }
@@ -655,6 +638,37 @@ public class PatchesShown : MonoBehaviour
             }
         Debug.Log("PATCHES the ship: " + put + " burning or smoking patches doused");
         return put;
+    }
+
+    public Vector3 WaterlineAt(float along)
+    {
+        var sea = Sea.Instance;
+        var mid = transform.TransformPoint(new Vector3(0f, 0f, along));
+        float level = sea != null ? transform.InverseTransformPoint(new Vector3(mid.x, sea.HeightAt(mid), mid.z)).y : 0f;
+        int best = -1;
+        float nearest = float.MaxValue;
+        foreach (int i in hull)
+        {
+            var p = Set.PlaceOf(i);
+            if (p.x <= 0f) continue;
+            float d = (p.y - level) * (p.y - level) + (p.z - along) * (p.z - along);
+            if (d >= nearest) continue;
+            nearest = d;
+            best = i;
+        }
+        return best >= 0 ? Set.PlaceOf(best) : new Vector3(0f, level, along);
+    }
+
+    public int BreakAround(Vector3 local, int count)
+    {
+        var near = new List<(float d, int i)>();
+        foreach (int i in hull) near.Add(((Set.PlaceOf(i) - local).sqrMagnitude, i));
+        near.Sort((a, b) => a.d.CompareTo(b.d));
+        int broken = 0;
+        for (int k = 0; k < near.Count && broken < count; k++)
+            if (Set.Break(near[k].i)) broken++;
+        Debug.Log("PATCHES the ship: " + broken + " hull patches broken for the bench");
+        return broken;
     }
 
     public bool OnDeck(int i) => BoatPatches.RoleOf(Set.SkinOf(i)).part == BoatPatches.Part.Other && Set.SkinOf(i).material.name == PatchMaterial.Plank.name;

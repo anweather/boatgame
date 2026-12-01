@@ -15,13 +15,9 @@ public static class KitPatches
 
     public static void Hide() => Shader.SetGlobalFloat(OnId, 0f);
 
-    static readonly int CountsId = Shader.PropertyToID("_PatchCells"), HoleLookId = Shader.PropertyToID("_HoleLook");
+    static readonly int CountsId = Shader.PropertyToID("_PatchCells");
 
-    public static void Holes(Vector3Int cells, int look)
-    {
-        Shader.SetGlobalVector(CountsId, new Vector4(cells.x, cells.y, cells.z, 0f));
-        Shader.SetGlobalFloat(HoleLookId, look);
-    }
+    public static void Holes(Vector3Int cells) => Shader.SetGlobalVector(CountsId, new Vector4(cells.x, cells.y, cells.z, 0f));
 
     static readonly int CellsId = Shader.PropertyToID("_Cells"), ChangesId = Shader.PropertyToID("_Changes"), CountId = Shader.PropertyToID("_Count"), SizeId = Shader.PropertyToID("_Size");
 

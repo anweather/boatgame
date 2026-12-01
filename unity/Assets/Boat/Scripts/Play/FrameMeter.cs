@@ -258,6 +258,15 @@ public class FrameMeter : MonoBehaviour
         {
             ship.Settle();
             if (v.fire > 0 && ship.GetComponent<PatchesShown>() is { } patches) patches.LightAcrossDeck(v.fire, true);
+            if (v.beside && ship.GetComponent<PatchesShown>() is { } side)
+            {
+                var hole = side.WaterlineAt(BenchViews.HoleAlong);
+                if (v.holes > 0) side.BreakAround(hole, v.holes);
+                var at = ship.transform.TransformPoint(hole + Vector3.right * BenchViews.BesideBy + Vector3.up * 0.8f);
+                cam.transform.SetPositionAndRotation(at, Quaternion.LookRotation(ship.transform.TransformPoint(hole) - at));
+                cam.fieldOfView = 60f;
+                return;
+            }
             var eye = ship.transform.TransformPoint(ShipPlan.HelmEye);
             cam.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(ship.transform.forward) * Quaternion.Euler(8f, 0f, 0f));
             cam.fieldOfView = 60f;

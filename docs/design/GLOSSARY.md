@@ -1290,7 +1290,9 @@ and the sailing word follows once in brackets.
 **Broken patch** (X24, `spells/README.md`; the iceberg's stove-in hull, X25, to come)
 : A patch broken open without burning: wet wood burst by a lightning bolt, a hull stove in on an iceberg. It harms as
   a burnt-through patch does, at once, with no smoke first; the spell's own sign is its warning. It takes no heat and
-  never burns, and is drawn as a charred split; a mast's row broken all round is cut away (a masthead blown off).
+  never burns, and is drawn as a charred split; a mast's row broken all round is cut away (a masthead blown off). A
+  broken hull patch is drawn as a torn hole (B375): jagged along the planks, splinters round it, her dark wet hold
+  painted behind it, the sea pouring in while it is under; the inside is painted on her outside, not seen through.
 
 **Picked set** (of the core's tests)
 : The core's test projects a change runs, and only those (T97, T105, `tools/check/picked.mjs`): every **test

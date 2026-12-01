@@ -68,6 +68,12 @@ boat that hesitates; a boat on the outline is refused outright.
 - **Breaking:** a strike's harm is laid on the hull as broken patches at the contact, nearest first, as many as
   `HoledBy` over one patch's leak (rounded to the nearest; none under half). They leak as X16's holes do, and a
   broken deck patch opens onto the deck below (X20), so nothing new is needed past the broken state itself.
+- **Seen (B375, the user's pick of four looks: "pieces"):** a broken hull patch is a jagged hole along the planks'
+  grain with torn plank ends, a rim of bare splintered wood and a few small splinters standing round it; through it her
+  hold's dark, wet shadow and a frame or two. The inside is **painted** on her outer face by the kit's shader, not seen
+  through a cut: her hull is never opened, so the sea and the sky can never show through her. From inside her hold no
+  hole is drawn, and the sea coming in is drawn only outside her, a white stream into the hole at B373's rate while
+  the sea stands over it (a crest over a hole above her waterline gives a short burst).
 - **Heat and burning:** none from the berg. A fire aboard alongside it burns as anywhere.
 
 ## The chemistry
