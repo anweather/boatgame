@@ -474,7 +474,7 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   would (`RoadOut`) are laid to them by `CityLayouts.Spur`: `SpurLead` (24 m) straight from the join, then by the way
   finder, the whole taken back where it runs beside another major road away from its two ends (`Beside`). A plot no
   join serves tries the joins without that test, and only then, after every spot is tried, a major road's nearest point
-  as before (`CityWork.nearestSpur`, counted in `plan.nearestSpurs`: Rik's yard and fish landing by the market).
+  as before (`CityWork.nearestSpur`, counted in `plan.nearestSpurs`: Rik's spine slip by the market, 1; Mawas none).
   `CityPlaces.Unfork` (after `JoinMajors`, and after `Ensure`) lays again, from its far end to another join, any spur or
   join (`CityWork.joining`, kept through `CityMajors.Apart`) that ends at a meeting where two arms part under 60 degrees,
   kept only if the forks fall (`plan.unforked`). `CityPlaces.Find` reads every **meeting** (three or more arms of major
@@ -498,8 +498,8 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   censer with a bench either side, play's ambergris censer; a trough and a bench at a gate; stalls; benches). Tool `meets
   [seed:which ...] [--png <folder> <tag>] [--at x,y ...] [--across m] [--whole]` (core/Islands): each meeting, its arms
   and angle, its place, the road left in its wedges under 60 degrees, every place and its size, the gates, the houses
-  and poor houses, the spurs and those to a nearest point. Mawas (seed 13): 7 meetings to 3 (angles 18 to 93 before, 58
-  to 92 after), its major roads 1,864 to 1,168 m; Rik: 2 to 3 (the market's 31 to 42). Study `docs/design/studies/C97/`;
+  and poor houses, the spurs and those to a nearest point. Mawas (seed 13): 7 meetings to 6 (angles 18 to 93 before, 61
+  to 102 after), its major roads 1,864 to 1,642 m; Rik: 2 to 3 (the market's 31 to 42, parting inside it). Study `docs/design/studies/C97/`;
   tests `CityPlacesTests` (long).
 - **Streets level across, set into the hill (C85, the user at Mawas: "the roads don't lay out sideways on the hills ...
   the road should run on flat ground when they're running horizontally"; "the hills kinda cut through the grass"):**

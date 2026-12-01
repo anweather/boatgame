@@ -78,8 +78,7 @@ houses, as the bone city's ribs off the spine. No grid, and nothing laid to the 
    the market, where two arms part past its edge, a square at its mouth.
 4. **Lanes and minor streets** branch off main roads as now (C84's joins, `CityJoins`).
 5. **Not a grid, and not greedy:** the places come from what the roads join, not from a pattern; a road is not laid to
-   another's nearest point only because it is nearest. (This task names every meeting the plan makes; laying the spurs to
-   a place rather than to the nearest point is the next step, a question below.)
+   another's nearest point only because it is nearest (round 2, below).
 
 ## In the plan (`CityPlaces`)
 
@@ -155,3 +154,65 @@ market and the places orange; plots brown; street furniture white dots.
 - **Big places:** a fork of 12 m roads under 20 degrees asks a place 60 m across (Virith and Ninen Wells on Mawas). Is
   that a square the bone city would have, or should such forks not be laid at all (the next step: lay the works spurs to
   a place, not to the nearest point of a road)?
+
+## Round 2: the cause mended (the user, 2026-11-30: "fix the cause")
+
+The user's answers to round 1: keep every meeting a named place, but the works spurs and the road joins run to a place
+or meet a main road near square, never straight to its nearest point, so no fork under about 60 degrees is made and no
+place need be over about 30 m round; and the bone city's places: a well and trough among the houses, kelp stalls by the
+quay and at the market's mouth, jawbone benches by the rib hall, a shrine with the ambergris censer, a gate's yard where
+a road leaves the wall (written in `docs/design/cities/bone/plan.md`).
+
+**What the cause was, looked at closer.** Mawas's west-shore fan (round 1's meetings 3 to 6, Ninen, Takil, Hath and
+Nili Wells) was not works spurs: it was the quay road (`Link`). It tried twelve straight lines from the quay to the
+twelve nearest points of the major roads; none reached the quay whole (each was cut where it crossed a plot or wet
+ground), and every failed try was kept, so the fan was twelve pieces of failed road. Virith Well (round 1's 19 degree,
+30 m place) was the try-works spur run from the market's edge on the side the road to the rib hall later took, and the
+road out curling along the market's rim onto the spine. Rik's one spur meeting was a works spur to Newa Road's nearest
+point.
+
+**What the plan does now** (`CityPlaces.Joiner`, `CityLayouts.Spur`, `CityPlaces.Unfork`; the island maker's
+`CLAUDE.md`): a works spur, the quay road, a join between pieces of main road, the bone city's road to the rib hall
+where it would leave the market at a slant and the road out where it would, each go to the cheapest of: the market's
+edge or a place already made (at 0.8 of its distance), where the new road leaves 60 degrees or more from every road
+there (at the market, or where the two part inside it); the dead end of a works road (run on, not forked); or a point
+of a main road met at 60 degrees or more, 30 m from its ends, 45 m past every meeting and clear of the market; the line
+there crossing no main road and keeping off every one but near the join. Each is laid straight for its first 24 m from
+the join, then by the way finder, and taken back where it runs beside another main road. A failed try is taken back;
+the quay road keeps only the try that came nearest the quay when none reached it. A spur or join that still ends at a
+fork under 60 degrees is laid again from its far end (after the joins and after the works). Only a plot no join serves
+falls back to the old nearest point, after every spot is tried (Rik's spine slip by the market: 1).
+
+**Before (main) / round 1 / round 2**, core, Mawas seed 13 and Rik seed 1 (`meets 13:bone 1:bone`):
+
+| | Mawas base | Mawas round 1 | Mawas round 2 | Rik base | Rik round 1 | Rik round 2 |
+|---|---|---|---|---|---|---|
+| main-road meetings | 7 | 7 | 6 | 2 | 2 | 3 |
+| a place (the market or named) | 1 | 7 | 6 | 1 | 2 | 3 |
+| angles (degrees) | 18 20 93 20 74 40 79 | 18 19 79 84 27 40 75 | 61 92 102 72 66 79 | 31 102 | 31 106 | 42 81 90 |
+| meetings under 60 degrees | 4 | 4 | 0 | 1 (the market) | 1 (the market) | 1 (the market) |
+| arms a meeting (the market first) | 4 4 3 4 3 4 3 | 4 4 3 3 4 4 3 | 4 3 3 3 3 3 | 7 3 | 7 3 | 5 3 3 |
+| wedge road under 60 degrees, m2 | 724 | 59 | 0 | 0 | 0 | 0 |
+| places and their radius, m | none | 8: 11.5 30 30 12.9 30 12 12 23.6 | 6: 18 12 12 12 14.1 12 | none | 1: 12 | 2: 12 22 |
+| the places | | Har Square, Virith, Nili, Ninen, Lor, Hath, Takil Wells, Petak Square | Har Shrine, Nili Square (stalls), Virith, Ninen, Petak Wells, Tanes Gate (a gate's yard) | | Samur Well | Samur Shrine, Kamerar Well |
+| major roads | 16, 1,864 m | 16, 1,885 m | 16, 1,642 m | 8, 1,805 m | 8, 1,804 m | 13, 1,818 m |
+| houses / poor houses (homes) | 222 / 74 (296) | 221 / 74 (295) | 221 / 74 (295) | 167 / 56 (223) | 167 / 56 (223) | 167 / 56 (223) |
+| works absent | none | none | none | none | none | none |
+
+Rik's market keeps a 42 degree pair (its spine and the main street from the quay, the theme's own shape), parting about
+17 m from its middle, inside its 30 m; its road out (Newa Road, 31 degrees off the spine at the market before) no longer
+leaves the market, where no direction is 60 degrees clear of the five roads there: it runs from a join on a main road
+away from the market (a place, a dead end or a square point), and Kamerar Well is a meeting far out on it. The other bone cities (`meets 3:bone 9:bone 15:bone`), round 2: Perinen 34 90
+(the market's 34), Woval 19 83 (the market's 19, Mohok Square of stalls at its mouth), Nelo 90 110; none off a market
+under 60.
+
+**Pictures** (left base, middle round 1, right round 2; the same spot, 100 m across, or the whole city 800 m across at a
+metre a pixel; colours as round 1's): `round2-mawas-whole.png`, `round2-rik-whole.png`, `round2-mawas-1-market.png`,
+`-2-har-shrine`, `-3-virith-well`, `-4-ninen-well`, `-5-nili-square`, `-6-petak-well`, `-7-west-shore` (round 1's fan),
+`round2-rik-1-market.png`, `-2-samur-shrine`, `-3-kamerar-well`, `-4-old-spur` (round 1's Samur Well).
+
+**What it moved elsewhere (the long set, below):** with the roads laid otherwise, cases other tasks stated on the old
+plans no longer hold: Mawas's houses along the road west outside its wall (C56, C58), Zel's inner wall end at the water
+(C58), Woval's landward side, and small breaks of other rules in the new plans (a Nelo house 3.65 m from its wall, a
+Rik house 1.995 m from a rib's edge, 0.75 m2 of a lane on a street in Perinen, a Perinen rib of three houses of one
+form, Mawas's rib hall at 19:00 8 against 9). Not restated: the report asks.

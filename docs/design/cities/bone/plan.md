@@ -296,11 +296,13 @@ so no main roads fork under about 60 degrees and no place is laid over 30 m roun
 - **A gate's yard** inside each gate of the rib wall where a road leaves the city, when 8 m or more round it is free
   of every plot and place (up to 12 m): a trough for the beasts coming in and a jawbone bench.
 
-In Mawas (seed 13): 3 meetings of main roads (7 before), at 58 to 92 degrees (18 to 93 before): the market, Har Shrine
-(18 m, its censer) on the road to the rib hall and Virith Well (24 m) among the houses west of the market; no gate's
-yard (its one gate is a lane's, with no room). In Rik (seed 1): 3 meetings (2 before): the market, Samur Shrine (12 m)
-on the spine and Kamerar Well (22 m) on the road out; no gate's yard (its three gates are lanes', with no room). Neither
-has a square of stalls now: no main road meets within 60 m of their quays and none leaves their markets at a slant.
+In Mawas (seed 13): 6 meetings of main roads (7 before), at 61 to 102 degrees (18 to 93 before; the road left in their
+sharp wedges 724 m2 before, none now): the market; Har Shrine (18 m, its censer) where the road to the rib hall leaves
+the main street from the quay; Nili Square (kelp stalls, 12 m) by the quay; Virith, Ninen and Petak Wells (12 to 14 m) among the houses
+west of the market; and Tanes Gate (12 m), a gate's yard inside the rib wall. In Rik (seed 1): 3 meetings (2 before):
+the market (its spine and main street 42 degrees apart, parting inside it), Samur Shrine (12 m) on the spine and Kamerar
+Well (22 m) on the road out; no gate's yard (its three gates are lanes', with no room) and no square of stalls (no main
+road meets within 60 m of its quay).
 
 ## Squares (C42)
 
