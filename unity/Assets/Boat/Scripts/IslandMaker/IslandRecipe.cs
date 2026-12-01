@@ -34,6 +34,8 @@ public sealed class IslandRecipe
     public ReefKind reef = ReefKind.None;
     public float reefOut = 60f, reefWidth = 18f, reefTop = 0.4f, lagoon = 3f, deep = 30f;
     public float warmth, wetness, strangeness;
+    public float grownX, grownY, grownRadius, grownPeak, grownTurn, grownStretch, grownRough, grownLand, awayX, awayY, keepFrom;
+    public int grownSeed;
 
     public static IslandRecipe Of(Biome biome, int seed, IslandScale scale = IslandScale.Unset)
     {
@@ -57,7 +59,19 @@ public sealed class IslandRecipe
         return r;
     }
 
-    public float LandReach => radius * (form == Landform.Twins ? 1.4f : stretch) * (1f + rough * 1.6f);
+    public float OwnLandReach => radius * (form == Landform.Twins ? 1.4f : stretch) * (1f + rough * 1.6f);
+
+    public float LandReach => Grown ? Mathf.Max(OwnLandReach, GrownAt.magnitude + GrownLandReach) : OwnLandReach;
+
+    public bool Grown => grownRadius > 0f;
+
+    public Vector2 GrownAt => new Vector2(grownX, grownY);
+
+    public Vector2 Away => new Vector2(awayX, awayY);
+
+    public float GrownLandReach => GrownReachOf(grownRadius);
+
+    public float GrownReachOf(float r) => r * grownStretch * (1f + grownRough * 1.6f);
 
     public static Vector3 ClimateOf(int worldSeed, int i, int j)
     {
@@ -129,9 +143,39 @@ public sealed class IslandRecipe
         }
     }
 
-    public float EstimatedLand => Mathf.PI * radius * radius * stretch * (form == Landform.Twins ? 0.62f : form == Landform.Crescent ? 0.55f : 0.8f);
+    public static float PeakForRadius(float radius) => Mathf.Lerp(0.35f, 1.7f, Mathf.InverseLerp(25f, 950f, radius));
 
-    public float Reach => radius * stretch * (1f + rough * 1.6f) + (reef != ReefKind.None ? reefOut + reefWidth : 0f) + 140f;
+    public IslandRecipe Bare()
+    {
+        var r = (IslandRecipe)MemberwiseClone();
+        r.grownX = r.grownY = r.grownRadius = r.grownPeak = r.grownTurn = r.grownStretch = r.grownRough = r.grownLand = r.awayX = r.awayY = r.keepFrom = 0f;
+        r.grownSeed = 0;
+        return r;
+    }
+
+    public IslandRecipe GrownLand()
+    {
+        var r = Bare();
+        r.seed = grownSeed;
+        r.radius = grownRadius;
+        r.peak = grownPeak;
+        r.turn = grownTurn;
+        r.stretch = grownStretch;
+        r.rough = grownRough;
+        r.form = form == Landform.Shelf || biome?.id == CityThemes.Giant ? form : Landform.Rolling;
+        r.reef = ReefKind.None;
+        r.beachBearing = Seeded.Plan(grownSeed, 951) * 360f;
+        r.scale = grownRadius > Radii(IslandScale.Large).y ? IslandScale.Huge : grownRadius > Radii(IslandScale.Medium).y ? IslandScale.Large : IslandScale.Medium;
+        return r;
+    }
+
+    public float EstimatedLand => Grown ? grownLand : OwnEstimatedLand;
+
+    public float OwnEstimatedLand => Mathf.PI * radius * radius * stretch * (form == Landform.Twins ? 0.62f : form == Landform.Crescent ? 0.55f : 0.8f);
+
+    public float OwnReach => radius * stretch * (1f + rough * 1.6f) + (reef != ReefKind.None ? reefOut + reefWidth : 0f) + 140f;
+
+    public float Reach => Grown ? Mathf.Max(OwnReach, GrownAt.magnitude + GrownLandReach + 140f) : OwnReach;
 
     public string Line() => $"{biome.name} ({biome.id}), {scale} {form}, {radius:0} m x{stretch:0.0}, peak {peak:0} m, {beaches} beach{(beaches == 1 ? "" : "es")}, cliffs {cliffs:0.00}, reef {reef}";
 }

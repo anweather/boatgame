@@ -12,10 +12,19 @@ public sealed class IslandShape
     readonly Vector2 ridgeWay, bayAt;
     readonly float bayRadius;
     readonly List<Vector3> spires = new();
+    readonly IslandShape grown;
+    readonly Vector2 grownAt, away;
+    public CityKeep keep;
 
     public IslandShape(IslandRecipe recipe)
     {
         this.recipe = recipe;
+        if (recipe.Grown)
+        {
+            grown = new IslandShape(recipe.GrownLand());
+            grownAt = recipe.GrownAt;
+            away = recipe.Away;
+        }
         noiseAt = new Vector2(P(100) * 5000f, P(101) * 5000f);
         float ridge = P(102) * Mathf.PI;
         ridgeWay = new Vector2(Mathf.Cos(ridge), Mathf.Sin(ridge));
@@ -105,7 +114,9 @@ public sealed class IslandShape
         }
     }
 
-    public float BeachAt(Vector2 p)
+    public float BeachAt(Vector2 p) => GrownWins(p) ? grown.BeachAt(p - grownAt) : OwnBeachAt(p);
+
+    float OwnBeachAt(Vector2 p)
     {
         float bearing = Bearing(p), most = 0f;
         foreach (var at in beachBearings)
@@ -116,7 +127,9 @@ public sealed class IslandShape
         return most;
     }
 
-    public float CliffAt(Vector2 p, float beach)
+    public float CliffAt(Vector2 p, float beach) => GrownWins(p) ? grown.CliffAt(p - grownAt, beach) : OwnCliffAt(p, beach);
+
+    float OwnCliffAt(Vector2 p, float beach)
     {
         if (recipe.cliffs <= 0f) return 0f;
         var d = Compass(Bearing(p));
@@ -169,7 +182,9 @@ public sealed class IslandShape
         return h + peak * 0.1f * Fbm(q / 40f) * u;
     }
 
-    public float ReefAt(Vector2 p, float inland)
+    public float ReefAt(Vector2 p, float inland) => GrownWins(p) ? 0f : OwnReefAt(p, inland);
+
+    float OwnReefAt(Vector2 p, float inland)
     {
         if (recipe.reef == ReefKind.None) return 0f;
         float beyond = -inland - recipe.reefOut;
@@ -188,8 +203,8 @@ public sealed class IslandShape
     public readonly List<FieldPatch> fields = new();
     public readonly List<RiverWork> rivers = new();
     public readonly List<FloatingQuay> floats = new();
-    public readonly Banks banks = new();
-    public readonly StreetBeds beds = new();
+    public Banks banks = new();
+    public StreetBeds beds = new();
     public GorgePlan gorge;
 
     public float Height(Vector2 p, out float inland, out bool lake)
@@ -209,9 +224,51 @@ public sealed class IslandShape
 
     public float Natural(Vector2 p, out float inland, out bool lake)
     {
+        float own = OwnNatural(p, out inland, out lake);
+        if (grown == null) return own;
+        float h = GrownNatural(p, out float grownInland, out bool grownLake);
+        if (h <= own) return own;
+        inland = grownInland;
+        lake = grownLake;
+        return h;
+    }
+
+    public const float KeepDrop = 400f, KeepFade = 40f, CutFade = 60f, CutBend = 80f, CutBendEvery = 160f;
+
+    public bool GrownWins(Vector2 p) => grown != null && GrownNatural(p, out _, out _) > OwnNatural(p, out _, out _);
+
+    public float Kept(Vector2 p)
+    {
+        if (grown == null) return 1f;
+        float lateral = Vector2.Dot(p, new Vector2(-away.y, away.x));
+        float bend = CutBend * Noise(new Vector2(lateral / CutBendEvery, 7.3f));
+        float behind = 1f - Edge(0f, CutFade, Vector2.Dot(p, away) - recipe.keepFrom - bend);
+        return keep == null ? behind : Mathf.Max(behind, keep.At(p));
+    }
+
+    float GrownNatural(Vector2 p, out float inland, out bool lake)
+    {
+        float kept = Kept(p);
+        if (kept >= 1f)
+        {
+            inland = -1f;
+            lake = false;
+            return float.NegativeInfinity;
+        }
+        float h = grown.Natural(p - grownAt, out inland, out lake) - kept * KeepDrop;
+        if (kept > 0f && h < LandFloor)
+        {
+            lake = false;
+            if (h < 0f) inland = Mathf.Min(inland, -1f);
+        }
+        return h;
+    }
+
+    float OwnNatural(Vector2 p, out float inland, out bool lake)
+    {
         inland = Inland(p, out float size);
         lake = false;
-        float beach = BeachAt(p), cliff = CliffAt(p, beach);
+        float beach = OwnBeachAt(p), cliff = OwnCliffAt(p, beach);
         if (inland > 0f)
         {
             float raised = Raised(p, inland, size);
@@ -231,7 +288,7 @@ public sealed class IslandShape
         slope *= 0.75f + 0.5f * (Noise(p / 90f) * 0.5f + 0.5f);
         float floor = -Mathf.Min(recipe.deep, 0.2f + slope * Mathf.Min(dd, ShoreShelf) + OpenSlope * Mathf.Max(0f, dd - ShoreShelf));
         if (InsideReef(inland)) floor = Mathf.Max(floor, -recipe.lagoon);
-        float reef = ReefAt(p, inland);
+        float reef = OwnReefAt(p, inland);
         if (reef > 0f) floor = Mathf.Lerp(floor, -recipe.reefTop, reef);
         return floor;
     }
@@ -248,6 +305,23 @@ public sealed class IslandShape
         float gx = Height(p + new Vector2(step, 0f)) - Height(p - new Vector2(step, 0f));
         float gz = Height(p + new Vector2(0f, step)) - Height(p - new Vector2(0f, step));
         return LandAt(p, h, Mathf.Sqrt(gx * gx + gz * gz) / (2f * step), BeachAt(p));
+    }
+
+    public void TakeWorks(IslandShape from)
+    {
+        works.Clear();
+        works.AddRange(from.works);
+        ways.Clear();
+        ways.AddRange(from.ways);
+        fields.Clear();
+        fields.AddRange(from.fields);
+        rivers.Clear();
+        rivers.AddRange(from.rivers);
+        floats.Clear();
+        floats.AddRange(from.floats);
+        banks = from.banks;
+        beds = from.beds;
+        gorge = from.gorge;
     }
 
     public bool BehindABank(Vector2 p)
@@ -300,7 +374,7 @@ public sealed class IslandShape
         if (slope < FieldPatch.SteepestField)
             foreach (var patch in fields)
                 if (patch.Holds(p)) return IslandGround.Field;
-        float f = h / Mathf.Max(recipe.peak, 1f);
+        float f = h / Mathf.Max(grown != null && GrownWins(p) ? grown.recipe.peak : recipe.peak, 1f);
         return f < 0.35f ? IslandGround.Low : f < 0.7f ? IslandGround.Mid : IslandGround.High;
     }
 

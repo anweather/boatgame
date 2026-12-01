@@ -14,7 +14,7 @@ public sealed class PlacedIsland
     public int key, i, j, k;
     public Vector2 centre;
     public Seascape sea;
-    public IslandRecipe recipe;
+    public IslandRecipe recipe, asPlaced;
 }
 
 public static class IslandLayout

@@ -1,0 +1,384 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// A great city's hinterland (C95, the user: "The rest of the island exists to support the city. People wouldn't build a city on an island without any supporting industry"): the island's land outside the city on a Step grid, given its uses by the city's kind (HinterlandShares) and what the island's biome can give (fields only where the biome is farmed, woods only where it grows trees), filled outward from the city by the walk over land, ragged by a broad noise (RingRag), the nearest first in the order a city needs them (Thunen's rings: gardens, then fields, pasture and woods), a quarry or a mine on the highest rough ground and the kind's own ground (the salt pans, the kelp wrack, the bird cliffs, the cap fields) where it lies; then its villages, farmsteads and fishing hamlets, spread by the farthest first, and the roads from the city's gates to them (roads to the villages, paths to the rest), each from the nearest gate or village it can be reached from, and a path to a village no road can reach. Planned only: nothing here changes the island's ground, and play does not draw it yet (C96).
+public enum HinterlandUse
+{
+    City,
+    Gardens,
+    Farmland,
+    Pasture,
+    Woods,
+    Quarry,
+    Mine,
+    Pans,
+    Wrack,
+    CapFields,
+    BirdCliffs,
+    Wild,
+}
+
+public enum HinterlandPlaceKind
+{
+    Village,
+    Farmstead,
+    Hamlet,
+}
+
+public sealed class HinterlandPlace
+{
+    public HinterlandPlaceKind kind;
+    public Vector2 at;
+    public Way road;
+}
+
+public sealed class HinterlandShares
+{
+    public string kind, why;
+    public readonly Dictionary<HinterlandUse, float> shares = new();
+
+    public float Of(HinterlandUse use) => shares.TryGetValue(use, out var s) ? s : 0f;
+}
+
+public sealed class Hinterland
+{
+    public const float Step = 8f, CityMargin = 16f, SteepestField = 0.3f, SteepestPasture = 0.5f, LowestPan = 3f, WrackFromSea = 60f, RingRag = 90f, RagScale = 110f;
+    public const float VillageLand = 800000f, FarmsteadLand = 150000f, HamletLand = 600000f;
+    public const float VillageFromCity = 450f, VillagesApart = 500f, FarmsteadsApart = 160f, HamletFromCity = 400f, HamletsApart = 500f, RockFromCity = 150f;
+
+    public static readonly string[] TreeWords = { "oak", "pine", "palm", "mangrove", "bamboo", "ohia", "birch", "cedar", "fig", "willow", "tree", "thicket", "date" };
+
+    public HinterlandShares shares;
+    public int cells;
+    public Vector2 origin;
+    public HinterlandUse[] uses;
+    public readonly Dictionary<HinterlandUse, float> areas = new();
+    public readonly List<HinterlandPlace> places = new();
+    public float land, city;
+
+    public float Hinter => land - city;
+
+    public float AreaOf(HinterlandUse use) => areas.TryGetValue(use, out var a) ? a : 0f;
+
+    public HinterlandUse UseAt(Vector2 p)
+    {
+        int i = Mathf.RoundToInt((p.x - origin.x) / Step), j = Mathf.RoundToInt((p.y - origin.y) / Step);
+        return i < 0 || j < 0 || i >= cells || j >= cells ? HinterlandUse.Wild : uses[j * cells + i];
+    }
+
+    public static readonly HinterlandShares[] Kinds =
+    {
+        Kind("chalk", "it farms sheep and apples, wheat, barley, flax and hay, and sells grain to the cities that grow none (chalk/goods.md, region.md)", (HinterlandUse.Farmland, 0.40f), (HinterlandUse.Pasture, 0.30f), (HinterlandUse.Woods, 0.12f), (HinterlandUse.Quarry, 0.02f)),
+        Kind(CityThemes.Bone, "its trade is the whale; its own ground gives kelp, beach rye and sea kale and its hills are bone, and it buys grain and timber where its island grows none (bone/goods.md, materials.md)", (HinterlandUse.Gardens, 0.12f), (HinterlandUse.Farmland, 0.22f), (HinterlandUse.Pasture, 0.15f), (HinterlandUse.Woods, 0.10f), (HinterlandUse.Wrack, 0.10f), (HinterlandUse.Quarry, 0.03f)),
+        Kind("cone", "fire, stone and glass: obsidian, pumice and sulphur, short ohia wood, fern-slope gardens; grain is bought (cone/goods.md, materials.md)", (HinterlandUse.Gardens, 0.20f), (HinterlandUse.Pasture, 0.10f), (HinterlandUse.Woods, 0.20f), (HinterlandUse.Quarry, 0.05f), (HinterlandUse.Mine, 0.03f)),
+        Kind(CityThemes.Giant, "goats on the weed meadow, thicket poles, nothing cut into the back (giant/goods.md, plan.md)", (HinterlandUse.Gardens, 0.10f), (HinterlandUse.Pasture, 0.40f), (HinterlandUse.Woods, 0.08f)),
+        Kind(CityThemes.Hulks, "it floats beside its island and buys food from the ground, stone and fuel from its own island and villages (hulks/materials.md, goods.md)", (HinterlandUse.Farmland, 0.35f), (HinterlandUse.Pasture, 0.20f), (HinterlandUse.Woods, 0.15f), (HinterlandUse.Quarry, 0.03f)),
+        Kind("cliff", "eggs, guano and nets from the bird cliffs, turf gardens the guano feeds, scrub; grain and timber bought (rookery/goods.md, region.md)", (HinterlandUse.BirdCliffs, 0.15f), (HinterlandUse.Gardens, 0.15f), (HinterlandUse.Pasture, 0.20f), (HinterlandUse.Quarry, 0.02f)),
+        Kind("grid", "salt from the pans in the low ground, dates and goats; grain, fruit and meat come by sea (salt/goods.md, materials.md)", (HinterlandUse.Pans, 0.30f), (HinterlandUse.Gardens, 0.10f), (HinterlandUse.Pasture, 0.10f)),
+        Kind("stilt", "mangrove poles, tannin bark, nipa thatch, honey and crab; nothing is farmed on the mud (stilt/goods.md, materials.md)", (HinterlandUse.Gardens, 0.15f), (HinterlandUse.Woods, 0.35f)),
+        Kind("caps", "spore flour, dyes and lantern caps from the cap fields, truffle boar in the wood; the rest bought (cap/goods.md, region.md)", (HinterlandUse.CapFields, 0.30f), (HinterlandUse.Gardens, 0.10f), (HinterlandUse.Woods, 0.20f)),
+    };
+
+    static HinterlandShares Kind(string kind, string why, params (HinterlandUse use, float share)[] uses)
+    {
+        var s = new HinterlandShares { kind = kind, why = why };
+        foreach (var (use, share) in uses) s.shares[use] = share;
+        return s;
+    }
+
+    public static HinterlandShares SharesOf(string kind)
+    {
+        foreach (var k in Kinds)
+            if (k.kind == kind) return k;
+        return Kinds[0];
+    }
+
+    public static bool Farmed(Biome b) => b.fields.Length > 0;
+
+    public static bool Wooded(Biome b)
+    {
+        if (b.canopy > 0f) return true;
+        foreach (var g in b.growth)
+            foreach (var w in TreeWords)
+                if (g.Contains(w)) return true;
+        return false;
+    }
+
+    public static HinterlandShares For(CityTheme theme, Biome biome)
+    {
+        var want = SharesOf(theme.id);
+        var s = new HinterlandShares { kind = want.kind, why = want.why };
+        foreach (var kv in want.shares) s.shares[kv.Key] = kv.Value;
+        if (!Farmed(biome)) Move(s, HinterlandUse.Farmland, HinterlandUse.Gardens);
+        if (!Wooded(biome)) Move(s, HinterlandUse.Woods, HinterlandUse.Pasture);
+        if (theme.uncut)
+        {
+            Move(s, HinterlandUse.Quarry, HinterlandUse.Wild);
+            Move(s, HinterlandUse.Mine, HinterlandUse.Wild);
+        }
+        s.shares.Remove(HinterlandUse.Wild);
+        return s;
+    }
+
+    static void Move(HinterlandShares s, HinterlandUse from, HinterlandUse to)
+    {
+        float v = s.Of(from);
+        if (v <= 0f) return;
+        s.shares.Remove(from);
+        s.shares[to] = s.Of(to) + v;
+    }
+
+    public static Hinterland Plan(IslandShape shape, IslandSites sites)
+    {
+        var plan = sites.city;
+        var h = new Hinterland { shares = For(plan.theme, shape.recipe.biome) };
+        float reach = shape.recipe.Reach;
+        h.cells = Mathf.CeilToInt(2f * reach / Step) + 1;
+        h.origin = new Vector2(-reach, -reach);
+        int n = h.cells, count = n * n;
+        var height = new float[count];
+        var steep = new float[count];
+        var ground = new IslandGround[count];
+        for (int j = 0; j < n; j++)
+            for (int i = 0; i < n; i++)
+            {
+                var p = h.At(i, j);
+                height[j * n + i] = shape.Height(p);
+                ground[j * n + i] = shape.GroundAt(p, Step * 0.5f);
+            }
+        for (int j = 0; j < n; j++)
+            for (int i = 0; i < n; i++)
+            {
+                int c = j * n + i;
+                float dx = (height[j * n + Mathf.Min(i + 1, n - 1)] - height[j * n + Mathf.Max(i - 1, 0)]) / (2f * Step);
+                float dy = (height[Mathf.Min(j + 1, n - 1) * n + i] - height[Mathf.Max(j - 1, 0) * n + i]) / (2f * Step);
+                steep[c] = Mathf.Sqrt(dx * dx + dy * dy);
+            }
+        h.uses = new HinterlandUse[count];
+        var isLand = new bool[count];
+        for (int c = 0; c < count; c++)
+        {
+            isLand[c] = height[c] > 0f;
+            h.uses[c] = HinterlandUse.Wild;
+        }
+        var walk = new float[count];
+        for (int c = 0; c < count; c++) walk[c] = float.MaxValue;
+        var front = new Queue<int>();
+        foreach (var cell in CityExtent.Cells(shape, plan))
+        {
+            var p = CityExtent.Centre(cell);
+            int i = Mathf.RoundToInt((p.x - h.origin.x) / Step), j = Mathf.RoundToInt((p.y - h.origin.y) / Step);
+            if (i < 0 || j < 0 || i >= n || j >= n) continue;
+            int c = j * n + i;
+            if (h.uses[c] == HinterlandUse.City) continue;
+            h.uses[c] = HinterlandUse.City;
+            walk[c] = 0f;
+            front.Enqueue(c);
+        }
+        while (front.Count > 0)
+        {
+            int c = front.Dequeue();
+            int ci = c % n, cj = c / n;
+            for (int dj = -1; dj <= 1; dj++)
+                for (int di = -1; di <= 1; di++)
+                {
+                    int i = ci + di, j = cj + dj;
+                    if ((di == 0 && dj == 0) || i < 0 || j < 0 || i >= n || j >= n) continue;
+                    int o = j * n + i;
+                    if (!isLand[o]) continue;
+                    float d = walk[c] + Step * ((di != 0 && dj != 0) ? 1.4142f : 1f);
+                    if (d >= walk[o]) continue;
+                    walk[o] = d;
+                    front.Enqueue(o);
+                }
+        }
+        for (int c = 0; c < count; c++)
+            if (h.uses[c] != HinterlandUse.City && walk[c] < CityMargin && isLand[c]) h.uses[c] = HinterlandUse.City;
+        float cellArea = Step * Step;
+        int landCells = 0, cityCells = 0;
+        for (int c = 0; c < count; c++)
+        {
+            if (isLand[c]) landCells++;
+            if (h.uses[c] == HinterlandUse.City && (isLand[c] || plan.theme.afloat)) cityCells++;
+        }
+        h.land = landCells * cellArea;
+        h.city = cityCells * cellArea;
+        float hinterCells = Mathf.Max(0, landCells - (plan.theme.afloat ? 0 : cityCells));
+        var near = new List<int>();
+        for (int c = 0; c < count; c++)
+            if (isLand[c] && h.uses[c] == HinterlandUse.Wild && walk[c] < float.MaxValue) near.Add(c);
+        var rank = new Dictionary<int, float>();
+        foreach (int c in near) rank[c] = walk[c] + RingRag * shape.Noise(h.At(c % n, c / n) / RagScale);
+        near.Sort((a, b) => rank[a] != rank[b] ? rank[a].CompareTo(rank[b]) : a.CompareTo(b));
+        int Want(HinterlandUse use) => Mathf.RoundToInt(h.shares.Of(use) * hinterCells);
+        bool Free(int c) => h.uses[c] == HinterlandUse.Wild;
+        bool Beach(int c) => ground[c] == IslandGround.Beach;
+        bool Cliff(int c) => ground[c] == IslandGround.Cliff;
+        bool Water(int c) => ground[c] == IslandGround.Lake || ground[c] == IslandGround.River;
+        void Rock(HinterlandUse use, int salt)
+        {
+            int want = Want(use);
+            if (want <= 0) return;
+            int best = -1;
+            float most = float.MinValue;
+            foreach (int c in near)
+            {
+                if (!Free(c) || Beach(c) || Water(c) || walk[c] < RockFromCity) continue;
+                float score = height[c] + 40f * steep[c] + 0.001f * Seeded.Plan(shape.recipe.seed, salt + c % 977);
+                if (score > most)
+                {
+                    most = score;
+                    best = c;
+                }
+            }
+            if (best < 0) return;
+            int bi = best % n, bj = best / n;
+            var patch = new List<int> { best };
+            var seen = new HashSet<int> { best };
+            for (int q = 0; q < patch.Count && patch.Count < want * 3; q++)
+                for (int dj = -1; dj <= 1; dj++)
+                    for (int di = -1; di <= 1; di++)
+                    {
+                        int i = patch[q] % n + di, j = patch[q] / n + dj;
+                        if (i < 0 || j < 0 || i >= n || j >= n) continue;
+                        int c = j * n + i;
+                        if (!seen.Add(c) || !Free(c) || !isLand[c] || Water(c) || Beach(c)) continue;
+                        patch.Add(c);
+                    }
+            float Off(int c) => Step * Mathf.Sqrt((c % n - bi) * (c % n - bi) + (c / n - bj) * (c / n - bj)) + RingRag * 0.5f * shape.Noise(h.At(c % n, c / n) / RagScale + new Vector2(salt, 0f));
+            patch.Sort((a, b) => Off(a) != Off(b) ? Off(a).CompareTo(Off(b)) : a.CompareTo(b));
+            for (int k = 0; k < Mathf.Min(want, patch.Count); k++) h.uses[patch[k]] = use;
+        }
+        void Ring(HinterlandUse use, System.Func<int, bool> fits)
+        {
+            int want = Want(use);
+            foreach (int c in near)
+            {
+                if (want <= 0) return;
+                if (!Free(c) || Water(c) || !fits(c)) continue;
+                h.uses[c] = use;
+                want--;
+            }
+        }
+        Rock(HinterlandUse.Quarry, 1100);
+        Rock(HinterlandUse.Mine, 1200);
+        Ring(HinterlandUse.BirdCliffs, c => Cliff(c) || steep[c] > 1f);
+        Ring(HinterlandUse.Pans, c => height[c] < LowestPan && steep[c] < 0.05f);
+        Ring(HinterlandUse.Wrack, c => !Cliff(c) && Shore(h, isLand, c) <= WrackFromSea);
+        Ring(HinterlandUse.Gardens, c => !Beach(c) && !Cliff(c) && steep[c] <= SteepestField);
+        Ring(HinterlandUse.CapFields, c => !Beach(c) && !Cliff(c) && steep[c] <= SteepestPasture);
+        Ring(HinterlandUse.Farmland, c => !Beach(c) && !Cliff(c) && steep[c] <= SteepestField);
+        Ring(HinterlandUse.Pasture, c => !Beach(c) && !Cliff(c) && steep[c] <= SteepestPasture);
+        Ring(HinterlandUse.Woods, c => !Beach(c) && !Cliff(c));
+        for (int c = 0; c < count; c++)
+            if (isLand[c] || h.uses[c] == HinterlandUse.City)
+            {
+                if (!isLand[c] && !plan.theme.afloat) continue;
+                h.areas[h.uses[c]] = h.AreaOf(h.uses[c]) + cellArea;
+            }
+        float hinter = hinterCells * cellArea;
+        var gates = Gates(plan);
+        h.Spread(HinterlandPlaceKind.Village, Mathf.Max(1, Mathf.RoundToInt(hinter / VillageLand)), VillagesApart, c => walk[c] >= VillageFromCity && walk[c] < float.MaxValue && Settled(h.uses[c]) && !Beach(c) && !Cliff(c) && steep[c] <= SteepestField, walk);
+        int farmsteads = Mathf.RoundToInt((h.AreaOf(HinterlandUse.Farmland) + h.AreaOf(HinterlandUse.Pasture) + h.AreaOf(HinterlandUse.Gardens) + h.AreaOf(HinterlandUse.CapFields)) / FarmsteadLand);
+        h.Spread(HinterlandPlaceKind.Farmstead, farmsteads, FarmsteadsApart, c => walk[c] >= VillageFromCity * 0.5f && walk[c] < float.MaxValue && Tilled(h.uses[c]) && steep[c] <= SteepestPasture, walk);
+        h.Spread(HinterlandPlaceKind.Hamlet, Mathf.Max(1, Mathf.RoundToInt(hinter / HamletLand)), HamletsApart, c => walk[c] >= HamletFromCity && walk[c] < float.MaxValue && Beach(c), walk);
+        h.Roads(shape, gates);
+        return h;
+    }
+
+    static bool Settled(HinterlandUse u) => Tilled(u) || u == HinterlandUse.Woods || u == HinterlandUse.Wild || u == HinterlandUse.Wrack;
+
+    static bool Tilled(HinterlandUse u) => u == HinterlandUse.Farmland || u == HinterlandUse.Pasture || u == HinterlandUse.Gardens || u == HinterlandUse.CapFields;
+
+    static float Shore(Hinterland h, bool[] isLand, int c)
+    {
+        int n = h.cells, ci = c % n, cj = c / n, r = Mathf.CeilToInt(WrackFromSea / Step);
+        float best = float.MaxValue;
+        for (int j = cj - r; j <= cj + r; j++)
+            for (int i = ci - r; i <= ci + r; i++)
+            {
+                if (i < 0 || j < 0 || i >= n || j >= n || isLand[j * n + i]) continue;
+                best = Mathf.Min(best, Step * Mathf.Sqrt((i - ci) * (i - ci) + (j - cj) * (j - cj)));
+            }
+        return best;
+    }
+
+    public Vector2 At(int i, int j) => origin + new Vector2(i * Step, j * Step);
+
+    public static List<Vector2> Gates(CityPlan plan)
+    {
+        var gates = new List<Vector2>();
+        if (plan.wall != null)
+            foreach (var g in plan.wall.gates) gates.Add(g.at);
+        if (gates.Count > 0) return gates;
+        foreach (var s in plan.streets)
+            if (s.rank == RoadRank.Major && !s.island && s.way != null && s.way.points.Count > 0)
+            {
+                var last = s.way.points[s.way.points.Count - 1];
+                gates.Add(new Vector2(last.x, last.z));
+            }
+        if (gates.Count == 0) gates.Add(plan.market);
+        return gates;
+    }
+
+    void Spread(HinterlandPlaceKind kind, int want, float apart, System.Func<int, bool> fits, float[] walk)
+    {
+        var candidates = new List<int>();
+        for (int c = 0; c < uses.Length; c++)
+            if ((c % cells) % 2 == 0 && (c / cells) % 2 == 0 && fits(c)) candidates.Add(c);
+        for (int k = 0; k < want; k++)
+        {
+            int best = -1;
+            float most = float.MinValue;
+            foreach (int c in candidates)
+            {
+                var p = At(c % cells, c / cells);
+                float nearest = walk[c];
+                bool crowded = false;
+                foreach (var o in places)
+                {
+                    float d = (o.at - p).magnitude;
+                    crowded |= d < (o.kind == kind ? apart : FarmsteadsApart);
+                    if (o.kind == kind) nearest = Mathf.Min(nearest, d);
+                }
+                if (crowded) continue;
+                if (nearest > most)
+                {
+                    most = nearest;
+                    best = c;
+                }
+            }
+            if (best < 0) break;
+            places.Add(new HinterlandPlace { kind = kind, at = At(best % cells, best / cells) });
+        }
+    }
+
+    void Roads(IslandShape shape, List<Vector2> gates)
+    {
+        System.Func<Vector2, float> height = shape.Height;
+        var ends = new List<Vector2>(gates);
+        foreach (var kind in new[] { HinterlandPlaceKind.Village, HinterlandPlaceKind.Farmstead, HinterlandPlaceKind.Hamlet })
+            foreach (var place in places)
+            {
+                if (place.kind != kind) continue;
+                var from = new List<Vector2>(ends);
+                from.Sort((a, b) => (a - place.at).sqrMagnitude.CompareTo((b - place.at).sqrMagnitude));
+                var wanted = kind == HinterlandPlaceKind.Village ? WayKind.Street : WayKind.Path;
+                foreach (var way in wanted == WayKind.Path ? new[] { wanted } : new[] { wanted, WayKind.Path })
+                {
+                    foreach (var e in from)
+                        if ((place.road = WayFinder.Find(height, e, place.at, way)) != null) break;
+                    if (place.road != null) break;
+                }
+                if (kind == HinterlandPlaceKind.Village) ends.Add(place.at);
+            }
+    }
+
+    public int Count(HinterlandPlaceKind kind)
+    {
+        int k = 0;
+        foreach (var p in places)
+            if (p.kind == kind) k++;
+        return k;
+    }
+}

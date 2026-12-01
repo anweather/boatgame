@@ -890,6 +890,26 @@ and the sailing word follows once in brackets.
 : One of the five cities of the world (D29): a great site only they have, a port with its quarters, spread one to
   each fifth of the world and joined by **sea lanes**.
 
+**Hinterland**, a city's **built extent** and **trade city**
+: The land of a great city's island outside the city (C95, the user: "The rest of the island exists to support the
+  city"): its gardens, fields, pasture, woods, quarry or mine and its kind's own ground (salt pans, kelp wrack, bird
+  cliffs, cap fields), with its villages, farmsteads and fishing hamlets and the roads from the city's gates to them
+  (`Hinterland`). The city's **built extent** is the land its plots, greens and streets cover with the closes between
+  them (`CityExtent`); a city's island is grown until that is about a tenth of its land (`CityIslands`), but a **trade
+  city**, one that lives by trade alone (the hulks, the user's answer), may fill its island.
+
+**Grown land**
+: The land added round a great city's island so the city is about a tenth of it (C95, the user: "the island grows
+  outward around the city" as one island): a broad rolling island of the same biome (on the giant, a bigger giant)
+  whose shore runs just inside the city's own and round both its flanks, centred inland of the city's harbour, held down
+  seaward of the harbour and under the city's own ground, so the city is laid as before, its harbour still opens on the
+  sea, and only its hinterland grows (`IslandRecipe.grown*`, `CityKeep`). Before it, a city's island grew a second lobe
+  on its far side, which read as another island on a thin neck.
+
+**Neck** (of an island)
+: Where an island's land is narrowest across it, between two parts each holding a fifth of its land or more, against
+  its mean width that way (`IslandNeck`): about 1 for a round island, about a half where two lobes meet.
+
 **Layer**: **canopy**, **understory**, **ground cover**
 : How an island's plants stand (D37): the canopy is its tall trees, the understory the shrubs and small trees under
   them, ground cover what grows on the ground; the shore and the water's edge are layers too.

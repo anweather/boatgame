@@ -49,5 +49,21 @@ have any gaps.")
   is its own mesh, stitched the same way).
 - **Amended (2026-11-25, K29):** the nearest great city to home lies within the canoe's reach of it (24 km); when none
   does, the one nearest home moves nearer (D34's amendment says how, and which seeds' charts change).
+- **Amended (2026-11-30, C95, the user: "The islands should be bigger if they have a large city ... City should be like
+  10% of the island area in most cases"):** once a world's five cities and their kinds are drawn, each city's island is
+  grown until its land is about ten times the city, but a city that lives by trade alone, which may fill its island
+  (the hulks, the user's answer); the growth stops short of any other island, of its square's edge and of home, so only
+  the cities' islands change. The user's answer on the first try (which grew the whole island and broke the cities laid
+  on it): **the island grows away from the city**: the island as placed keeps its recipe and the city is laid on it as
+  before; the new land, the **grown land**, is a rolling island of its biome joined to its far side and held down under
+  the city's own ground, so every city's plan and its ground are as they were. The rest of the island is the city's
+  **hinterland**, planned by the city's kind (`Hinterland`, drawn in play by C96); islands grown to about 225 ha (a
+  city 7 to 13% of its land) are close enough. The user, seeing that the far-side lobe read as a second island on a
+  thin neck: **the island grows outward round the city, as one island**: the grown land is a broad island centred
+  inland of the city's harbour, its shore just inside the city's and round both its flanks, held down seaward of the
+  harbour, so the harbour still opens on the sea; the giant's island grows as a bigger giant (its own form and lie, its
+  farmland on its own back). Grown to 195 ha (no city under 7% of its land: the giant's, 14.5 ha, is the smallest).
+  `CityIslands.cs`, `IslandNeck.cs`, `CityKeep.cs`, `Hinterland.cs`, `CityExtent.cs`;
+  `core/Tests/CityIslandsTests.cs`.
 - **Built by:** `Scripts/IslandMaker/WorldSites.cs`, `Earthwork.cs`, `CaveMouth.cs`, the planner's grants and mouths;
   `core/Tests/WorldSitesTests.cs`; the island tool's `census`, `world`, `cities` and `mouth`.
